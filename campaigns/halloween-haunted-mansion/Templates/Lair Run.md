@@ -28,7 +28,9 @@ tags:
 -
 
 ## Essence
-- Grabbed by: · Wis save (DC 15): pass (bottled) / fail (absorbed: mark = )
+- Essence type · collector · voluntary absorption / containment attempt · Wis save DC 15 result (if applicable) · bottled / absorbed:
+- Vial holder (if bottled) · hero buff and usage limit (if absorbed) · mark · cumulative corruption stage (0–5):
+- Shared Essence count after clear: /5 · duplicate count by type:
 
 ## Alistair
 - Clue found (#):
