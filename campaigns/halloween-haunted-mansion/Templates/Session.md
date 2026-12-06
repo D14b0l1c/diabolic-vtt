@@ -4,7 +4,14 @@ date: {{date}}
 players: []
 lairs: []
 tags:
-  - dnd/session
+  - "dnd/session"
+  - "dnd"
+  - "dnd/5e"
+  - "campaign/halloween-haunted-mansion"
+  - "halloween-mansion"
+  - "audience/dm"
+  - "halloween-mansion/session"
+audience: dm
 ---
 # Session — {{title}}
 

@@ -4,11 +4,17 @@ type: "npc"
 tags:
   - "dnd/ally"
   - "halloween-mansion"
+  - "dnd"
+  - "dnd/5e"
+  - "campaign/halloween-haunted-mansion"
+  - "audience/dm"
+  - "halloween-mansion/shadeclaw"
 creature: "Tiny dragon, neutral good"
 ac: 13
 hp: 7
 speed: "15 ft., fly 60 ft."
 image: "[[Shadeclaw.jpg]]"
+audience: dm
 ---
 # Shadeclaw
 
