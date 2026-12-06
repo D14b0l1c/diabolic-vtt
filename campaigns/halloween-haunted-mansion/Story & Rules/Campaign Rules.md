@@ -33,7 +33,7 @@ You're trapped inside the mansion until dawn. The only way out is to **summon it
 
 ## Getting stronger
 - Each time the party gains an Essence, **every hero gains 1 level**, even those who weren't in that lair.
-- Clear a lair and you get a **Tricks-or-Treats** roll ([[Tricks-or-Treats]]).
+- At the start each hero must roll **1d4 then 1d20** for [[Tricks-or-Treats]] (odd D4 = Trick, even = Treat). After each cleared lair, participating heroes may choose whether to roll again. All previously acquired modifiers persist and stack; declining keeps them.
 - **Short rest** after each lair. **Long rest** between game nights.
 
 ## The butler
