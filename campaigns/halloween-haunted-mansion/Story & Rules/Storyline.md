@@ -16,6 +16,8 @@ tags:
 - Umbraeth sleeps **inside the walls**. Only when it's summoned in flesh, with 5 Essences, can it be killed. That's why Alistair needs the heroes. He has watched every group before them fail.
 - The **heroes' Essence marks** (pale skin, hollow eyes, pumpkin smell...) are the first step toward becoming monsters themselves. Destroying Umbraeth before dawn reverses them.
 
+**Alistair's loophole (DM only):** Although bound to Umbraeth, Alistair can offer hospitality as the butler. He uses the enchanted Trick-or-Treat bowl to indirectly aid the heroes without choosing the outcome: the D4 determines Trick or Treat and the D20 determines the effect. The cumulative blessings and monster penalties persist through the campaign. He offers the opening roll and optional additional rolls after cleared lairs; keep his underlying motive secret until the clues reveal it. This does not replace the existing trust-dependent aid or Shadeclaw rules.
+
 ## Act 1: The Invitation (session 1, [[00 Start]])
 **Clock: 7:00 PM.**
 
