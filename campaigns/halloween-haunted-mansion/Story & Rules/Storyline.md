@@ -4,6 +4,11 @@ type: "planning"
 tags:
   - "dnd/planning"
   - "halloween-mansion"
+  - "dnd"
+  - "dnd/5e"
+  - "campaign/halloween-haunted-mansion"
+  - "audience/dm"
+audience: dm
 ---
 # Storyline: Halloween Haunted Mansion
 
