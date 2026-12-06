@@ -30,7 +30,7 @@ tags:
 ## Essence
 - Essence type · collector · voluntary absorption / containment attempt · Wis save DC 15 result (if applicable) · bottled / absorbed:
 - Vial holder (if bottled) · hero buff and usage limit (if absorbed) · mark · cumulative corruption stage (0–5+):
-- Unique bottled types after clear: /5 · new type? · spare bottles by type · consumed types by hero · level/clock/clue milestone:
+- Unique bottled types after clear: /5 · new type? · spare bottles by type · consumed types by hero · level/clue milestone · clock +30 minutes per resolved roll:
 
 ## Alistair
 - Clue found (#):
