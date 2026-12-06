@@ -68,4 +68,4 @@ Start: [[00 Start]]
 | Templates | Session and Lair Run note templates |
 | Views | the tables shown on this page (don't edit) |
 
-Death removes personal Treats and consumed Essence powers. Alistair can resurrect a hero in exchange for a bottled Essence; see [[Campaign Rules]].
+Death removes personal Treats and consumed Essence powers. Alistair can resurrect a hero in exchange for a bottled Essence; see [[Dungeon Master's Guide]].

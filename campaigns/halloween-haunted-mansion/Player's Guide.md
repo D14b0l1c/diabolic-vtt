@@ -8,9 +8,9 @@ tags:
   - "halloween-mansion"
   - "audience/player"
 ---
-# Halloween Haunted Mansion — Player's Guide
+# Halloween Haunted Mansion — Player's Handbook
 
-D&D 5e (2014). Read the adventure premise and character preparation before play; the DM introduces the mansion rules during the opening scene.
+**Player-facing campaign reference.** This is a campaign supplement, not a replacement for the D&D 5e (2014) core rules. Read the adventure premise and character preparation before play; the DM introduces the mansion rules during the opening scene.
 
 ## Preparing your hero
 Bring a level 1–4 character, character sheet, token and Halloween costume concept. Confirm starting level with the DM and discuss horror boundaries.

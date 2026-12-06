@@ -24,7 +24,7 @@ audience: dm
 
 ## Scene
 
-Numbers for every lair: [[Lair Scaling]] (L = highest hero level). Clue: give the next clue from [[Storyline]] (1st lair cleared = clue 1, and so on).
+Numbers for every lair: [[Lair Scaling]] (L = highest hero level). Clue: reveal the next ordered clue from [[Storyline]] only for a newly achieved highest unique bottled Essence milestone, after all groups reunite. Consumed, duplicate or replacement Essences do not unlock repeated clues. DM only.
 
 > *Read aloud:* The door opens onto a forest that cannot possibly fit inside a house, under a moon so big it fills half the sky. The trees are hung with things: torn cloaks, a child's mitten, ribs picked clean and tied up with string like wind chimes. They clatter in the breeze. Somewhere close, something is breathing in your direction. Then a howl, right behind you.
 >

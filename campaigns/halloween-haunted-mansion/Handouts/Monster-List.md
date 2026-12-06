@@ -13,6 +13,8 @@ audience: dm
 ---
 # Monster-List
 
+**DM only.** Do not distribute the full monster roster to players.
+
 List of the 20 Monsters featured in the haunted mansion campaign:
 
 1. Banshee

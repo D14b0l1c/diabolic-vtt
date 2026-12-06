@@ -13,17 +13,16 @@ A self-hosted virtual tabletop for home games, plus ready-to-run campaign packs.
 ## Campaigns
 
 ### 🎃 Halloween Haunted Mansion
-*A horror campaign for D&D 5E (2014 rules), levels 1–10: 20 lairs behind 20 doors, and 5 rolls of the Devil's Die decide which ones the heroes face.*
+*A horror campaign for D&D 5E (2014 rules), starting levels 1–4: 20 lairs behind 20 doors, with up to ten expedition rounds before midnight.*
 
 Ordinary trick-or-treaters step into the wrong house. The door slams, they transform into heroes, and a polite, very old butler explains the only way out before dawn: wake the master of the house and destroy him. To wake him, they need **five Evil Essences**, torn from the monsters behind the mansion's **20 doors**.
 
-- **The Devil's Die picks the lairs.** Before each door, the heroes tell the butler whether they team up or split and who rolls; then the roller rolls 1d20 and they're committed to that lair. 5 rolls in all, and a repeated number means going back in.
-- **20 Essences**, each one a power for the hero who absorbs it, a creepy mark on their body, and a new power for the final boss.
-- **Umbraeth, Lord of Shadows**: a final boss that changes with the 5 Essences the party brings (15,504 combinations), scaled for levels 1–20.
-- **Alistair**, the cursed butler, with a hidden trust track and 5 clues that reveal his secret.
+- **The Devil's Die picks the lairs.** Before each door, the heroes tell the butler whether they team up or split and who rolls; then the roller rolls 1d20 and they're committed to that lair. Each expedition round advances the clock by 30 minutes, even when groups split; a repeated number means going back in.
+- **20 Essences** with mysterious powers and difficult choices. Five distinct bottled types are required to escape.
+- A variable final encounter and a mansion full of secrets to uncover.
 - Tone: spooky-fun with gore and tension. Every read-aloud has a "turn it down" line.
 
-**Open it:** download this repo, then in Obsidian choose *Open folder as vault* → `campaigns/halloween-haunted-mansion`. Start at **00 Campaign Home**.
+**Open it:** download this repo, then in Obsidian choose *Open folder as vault* → `campaigns/halloween-haunted-mansion`. DMs start at **00 Campaign Home**. Players should receive only the [Player’s Handbook](campaigns/halloween-haunted-mansion/Player%27s%20Guide.md), not the complete vault. Public GitHub files and the current honor-system VTT are not spoiler access controls.
 
 **What's inside:** the entrance hall plus 20 lairs, each with its map and an encounter setup (boss, rolled minions, d6 lair twists); full read-aloud scenes for the hall and lairs 1–5 (more coming); 20 monsters with art and tokens, the villain, NPCs, handouts (Essences, Tricks-or-Treats candy tables, Monster List), the storyline, rules and scaling tables.
 

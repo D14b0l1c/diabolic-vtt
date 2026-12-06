@@ -15,6 +15,9 @@ tags:
 ## Start here
 Use [[Player's Guide]] as the player-facing reference. Give rules during Alistair's introduction; keep this guide and linked resources private. [[00 Start]] is the detailed entrance runbook. [[Storyline]] is the narrative authority; [[Lair Scaling]] governs encounters; [[Campaign Rules]] is the compatibility link to public rules. Existing maps, tokens, stat blocks and original artwork remain in place.
 
+## Audience and distribution policy
+The Player’s Handbook ([[Player's Guide]]) and its [[Campaign Rules]] compatibility note are the only player-facing campaign notes. The campaign README is public promotional information. All other campaign notes, including handouts, maps with GM annotations, monsters, lairs, NPCs, villain, templates and search index, are DM resources. Reveal individual Essence powers, revival options, clues and other discoveries only when unlocked. Copy the player handbook directly; do not share the full vault as a spoiler-free package. Tags and VTT role labels are not access controls. Preserve existing Obsidian paths and wikilinks. Review audience classification for every addition or revision.
+
 ## Preparation
 Confirm 2014 characters starting at levels 1–4, horror boundaries, sheets and tokens. Set clock 7 PM, expedition rounds 0/10, unique bottles 0/5, highest milestone 0, clues 0/5, shared trust 0. Use [[Session]] and [[Lair Run]].
 

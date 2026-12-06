@@ -24,7 +24,7 @@ audience: dm
 
 ## Scene
 
-Numbers for every lair: [[Lair Scaling]] (L = highest hero level). Clue: give the next clue from [[Storyline]] (1st lair cleared = clue 1, and so on).
+Numbers for every lair: [[Lair Scaling]] (L = highest hero level). Clue: reveal the next ordered clue from [[Storyline]] only for a newly achieved highest unique bottled Essence milestone, after all groups reunite. Consumed, duplicate or replacement Essences do not unlock repeated clues. DM only.
 
 > *Read aloud:* A child's bedroom, frozen in time. Dust lies thick on a rocking horse that is still rocking. Your breath fogs. Words write themselves in the frost on the window, letter by letter: **G E T O U T**. Then the wallpaper starts to bleed, thick red rivulets running down from the ceiling, and a little voice behind you asks: "Will you play with me? Forever?"
 >
