@@ -14,7 +14,7 @@ audience: dm
 
 **DM only.** Contains secret boss powers and adjudication. Reveal individual player powers as acquired; do not distribute this complete file.
 
-> **Scaled version:** the Umbraeth Buffs below are the original high-level numbers. At the table, use [[Umbraeth Essence Powers]] (the Roll20 handout now matches that version).
+> **Scaled version:** the Umbraeth Buffs below are the original high-level numbers. At the table, use [[Umbraeth Essence Powers]] (DM reference; never share the complete boss-power table).
 
 To summon [[Umbraeth, Lord of Shadows|Umbraeth]], you must gather 5 unique, bottled Evil Essences. Each combination of essences dramatically changes Umbraeth, transforming him into a terrifying demon that embodies the specific evils the players have collected. This creates a highly dynamic and replayable encounter, as Umbraeth evolves based on the lairs the Devil's Die sends the players into, morphing to reflect the dark powers they’ve gathered throughout the campaign.
 
@@ -226,4 +226,4 @@ Visual Effect: Your skin has an orange tint, and your scent has a faint pumpkin 
 
 Umbraeth Buff:  Harvest Reaper  – Umbraeth can summon a swarm of cursed pumpkin creatures once per round as a lair action. These creatures attack targets in the area, dealing 2d10 slashing damage each.
 
-A bottled Essence may be sacrificed to resurrect a dead hero through Alistair. Only losing the last bottle of a type reduces summoning progress. Confirmed death removes absorbed powers and marks; resurrection does not restore them. See [[Campaign Rules]].
+A bottled Essence may be sacrificed to resurrect a dead hero through Alistair. Only losing the last bottle of a type reduces summoning progress. Confirmed death removes absorbed powers and marks; resurrection does not restore them. See [[Dungeon Master's Guide]].

@@ -24,7 +24,7 @@ audience: dm
 
 ## Scene
 
-Numbers for every lair: [[Lair Scaling]] (L = highest hero level). Clue: give the next clue from [[Storyline]] (1st lair cleared = clue 1, and so on).
+Numbers for every lair: [[Lair Scaling]] (L = highest hero level). Clue: reveal the next ordered clue from [[Storyline]] only for a newly achieved highest unique bottled Essence milestone, after all groups reunite. Consumed, duplicate or replacement Essences do not unlock repeated clues. DM only.
 
 > *Read aloud:* A round stone room lit by a cauldron the size of a bathtub. Something bobs in the green soup: an eye, a finger, a little rubber duck. Herbs, bones and jars line the walls, and one jar holds a pickled hand that **waves** at you. The witch doesn't even look up. "Ah, fresh ingredients. Toes first, I think. Toes are always first."
 >

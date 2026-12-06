@@ -58,4 +58,4 @@ Once per solo hero per lair, choose one Shadeclaw aid: **Winged Distraction** (b
 Shadeclaw takes a liking to one hero but assists all eligible heroes equally. Genuine affection, protection or rescue may earn +1 shared Alistair trust; deliberate endangerment, using him as bait or attacking him may earn −1. Score distinct meaningful interactions only. His original stat block remains reference material; the campaign assistance rules govern his participation.
 
 ## Recall of fallen heroes
-On confirmed solo hero death, automatically return the body and equipment to Alistair's hall, independent of trust or remaining solo aid. Recall is not resurrection and grants no unearned Essence. Other groups continue in the shared round. See [[Campaign Rules]].
+On confirmed solo hero death, automatically return the body and equipment to Alistair's hall, independent of trust or remaining solo aid. Recall is not resurrection and grants no unearned Essence. Other groups continue in the shared round. See [[Dungeon Master's Guide]].

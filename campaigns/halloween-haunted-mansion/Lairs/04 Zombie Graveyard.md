@@ -24,7 +24,7 @@ audience: dm
 
 ## Scene
 
-Numbers for every lair: [[Lair Scaling]] (L = highest hero level). Clue: give the next clue from [[Storyline]] (1st lair cleared = clue 1, and so on).
+Numbers for every lair: [[Lair Scaling]] (L = highest hero level). Clue: reveal the next ordered clue from [[Storyline]] only for a newly achieved highest unique bottled Essence milestone, after all groups reunite. Consumed, duplicate or replacement Essences do not unlock repeated clues. DM only.
 
 > *Read aloud:* Cold rain on your faces, though there's a ceiling above. A graveyard stretches out under a sky the color of a bruise. The headstones read like a class photo: **Tommy, age 9 · Sally, age 11 · Pete, age 10**, all dated October 31st. The mud at your feet moves. A hand pushes out of it, gray and swollen, the fingers missing their nails, and grabs your ankle.
 >
