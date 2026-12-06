@@ -13,16 +13,16 @@ tags:
 You're trapped inside the mansion until dawn. The only way out is to **summon its master and destroy him**, and that takes **5 unique bottled Evil Essences**.
 
 ## The Twenty Doors
-- The entrance hall has **20 doors**, numbered 1–20. Each leads to a monster's lair, and each lair holds **one Essence**. Keep rolling until the party holds five different bottled Essence types. There is no fixed roll limit.
+- The entrance hall has **20 doors**, numbered 1–20. Each leads to a monster's lair, and each lair holds **one Essence**. Keep rolling until the party holds five different bottled Essence types. There are at most ten rolls before midnight.
 - **1. Tell Alistair your plan.** Before any door opens, tell him whether you're **teaming up** or **splitting up**, and **how**: who goes with whom, and **who rolls**.
 - **2. Roll the Devil's Die (1d20).** A team picks **one hero to roll for the whole team**. A hero going alone **rolls for themself**. Each roll opens the door with that number.
 - **3. You're committed.** The moment the die lands, that door opens and locks behind you. **No swapping, no rerolls, no backing out** until the lair's Essence is taken.
 - **Same number twice? You go into that lair again.** The monster is back, angrier, and holding another copy of its Essence.
 - **Two groups roll the same number?** You all end up in the **same lair at the same time**: each group brings its own monsters, and everyone fights together.
-- Splitting up uses several rolls at once. Declare all groups before rolling. Finish every committed expedition before summoning; no new expedition starts once five distinct types are bottled.
+- Splitting up uses several rolls at once. Declare all groups before rolling. Finish every committed expedition before summoning; no new expedition starts once five distinct types are bottled or ten rolls are committed. Each group requires one remaining slot.
 - **The house measures everyone by the strongest hero in the whole party.** Every lair is built for the highest-level hero, **even if that hero isn't there**. A level 1 hero who goes alone while a level 4 hero waits in the hall still faces **level 4 monsters**.
 - **Stick together.** Splitting is faster, but a weak hero on their own can be torn apart.
-- The **Grandfather Clock** in the hall strikes once for each newly secured unique bottled type: 8, 9, 10, 11... and at **midnight** the master comes.
+- **Grandfather Clock:** The mansion starts at 7:00 PM. Each resolved Devil's Die roll costs 30 minutes regardless of Essence outcome (including each roll in a simultaneous or matching expedition). Maximum ten rolls; reserve one remaining slot per group before committing. Stop new rolls at five unique bottled types or midnight. If five types are secured early, prepare in the hall and summon at midnight; no extra expeditions or reward rolls while waiting. If fewer than five distinct types are bottled after the tenth roll, the heroes are consumed by the mansion forever; use the trapped-souls failure ending. The tenth roll may complete the objective.
 
 ## Essences
 - Only distinct bottled Essence types count in the **party's summoning pool**. Consumed Essences grant personal powers but are removed from the pool; duplicates do not advance it.
