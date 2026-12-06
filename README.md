@@ -67,3 +67,8 @@ Coming next: fog of war, initiative tracker.
 An original Halloween-themed haunted mansion tabletop RPG adventure for D&D 5th Edition (2014), with an Obsidian campaign vault, virtual tabletop (VTT) maps and tokens, a player guide, and a Dungeon Master's reference. Heroes explore randomized monster lairs, collect magical Essences and race a midnight deadline. Starting characters are levels 1–4.
 
 Explore the [Halloween Haunted Mansion campaign](campaigns/halloween-haunted-mansion/README.md) or read the [player guide](campaigns/halloween-haunted-mansion/Player%27s%20Guide.md). The public repository also contains DM spoilers; players should avoid those files.
+
+
+## Offline and online multiplayer — local or geographically distributed
+
+Run Diabolic VTT offline on a local LAN or home lab, online with geographically distributed players, or in a hybrid configuration. The same self-hosted Docker campaign supports browser-based local play and remote access over private networks such as Tailscale or ZeroTier. Remote players join the chosen private network, then open the host's VTT address on port 30001. No public port forwarding is normally necessary. See the [local LAN, Tailscale and ZeroTier setup guide](docs/networking.md) for setup and security limitations.
