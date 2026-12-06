@@ -5,10 +5,16 @@ order: 14
 tags:
   - "dnd/lair"
   - "halloween-mansion"
+  - "dnd"
+  - "dnd/5e"
+  - "campaign/halloween-haunted-mansion"
+  - "audience/dm"
+  - "halloween-mansion/14-troll-cave"
 monster: "[[Troll]]"
 essence:
   - "Essence of Regeneration"
 image: "[[14 Troll Cave map.jpg]]"
+audience: dm
 ---
 # Troll Cave
 

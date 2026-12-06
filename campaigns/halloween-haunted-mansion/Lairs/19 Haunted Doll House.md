@@ -5,10 +5,16 @@ order: 19
 tags:
   - "dnd/lair"
   - "halloween-mansion"
+  - "dnd"
+  - "dnd/5e"
+  - "campaign/halloween-haunted-mansion"
+  - "audience/dm"
+  - "halloween-mansion/19-haunted-doll-house"
 monster: "[[Haunted Doll]]"
 essence:
   - "Essence of Madness"
 image: "[[19 Haunted Doll House map.jpg]]"
+audience: dm
 ---
 # Haunted Doll House
 

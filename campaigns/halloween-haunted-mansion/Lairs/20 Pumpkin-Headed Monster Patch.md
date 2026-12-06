@@ -5,10 +5,16 @@ order: 20
 tags:
   - "dnd/lair"
   - "halloween-mansion"
+  - "dnd"
+  - "dnd/5e"
+  - "campaign/halloween-haunted-mansion"
+  - "audience/dm"
+  - "halloween-mansion/20-pumpkin-headed-monster-patch"
 monster: "[[Pumpkin-Headed Monster]]"
 essence:
   - "Essence of Harvest"
 image: "[[20 Pumpkin-Headed Monster Patch map.jpg]]"
+audience: dm
 ---
 # Pumpkin-Headed Monster Patch
 
