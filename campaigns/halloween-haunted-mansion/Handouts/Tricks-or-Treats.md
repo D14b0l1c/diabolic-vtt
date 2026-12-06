@@ -7,6 +7,15 @@ tags:
 ---
 # Tricks-or-Treats
 
+## Rolling and stacking
+
+- At the entrance hall (00 Start), every hero makes one mandatory candy roll sequence: roll **1d4**, then **1d20**.
+- D4 results **1 or 3 = Trick** (monster penalty); **2 or 4 = Treat** (hero bonus). Players never choose the table. Once the D4 is rolled, resolve the D20 on that table; no voluntary reroll.
+- After each cleared lair, each participating hero may accept or decline one additional roll sequence, plus any earned bonus opportunities. Declining does not remove earlier effects.
+- Reset the opportunity to roll after each lair, not the accumulated effects. Keep all acquired modifiers through the campaign, including duplicates; the campaign-duration rule supersedes the older “temporary” labels for speed and AC. Restoration is an instantaneous effect, not a repeatable heal carried into later encounters.
+- Record the hero, D4, D20, effect and cumulative modifiers. Treats apply to the receiving hero. For Tricks, the suggested DM implementation is a shared monster-penalty ledger applied to subsequent lairs; exact target scope and final-boss applicability remain to be finalized.
+- Candy rolls are separate from the five Devil's Die rolls.
+
 Here’s the complete list of Tricks or Treats :
 
 Treats (Roll d20 for +1 Candy Boost) :
