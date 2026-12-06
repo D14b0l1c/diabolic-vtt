@@ -19,7 +19,7 @@ image: "[[00 Start map.jpg]]"
 
 - Confirm each player's 2014 D&D 5E character, starting level (1–4), sheet and token. Characters are supplied by the players. Ask what Halloween costume each is wearing before the transformation.
 - Review the table's horror boundaries and the Roll20 Safety Deck or equivalent. Use the gentler narration whenever needed.
-- Create a Session note. Record starting hero levels, highest level L, trust = 0 (secret, shared, clamped −10 to +10), unique bottled Essences = 0/5, Devil's Die rolls used = 0/10, clues revealed = 0/5, clock = 7:00 PM, and any candy effects.
+- Create a Session note. Record starting hero levels, highest level L, trust = 0 (secret, shared, clamped −10 to +10), unique bottled Essences = 0/5, expedition rounds = 0/10, Devil's Die rolls tracked separately, clues revealed = 0/5, clock = 7:00 PM, and any candy effects.
 - Prepare the original map and existing NPC assets. Keep monster pages, secret clues and trust on the GM side. Share [[Campaign Rules]] as the player-facing handout when Alistair explains the challenge.
 - The opening is not counted as a lair, Essence, level-up or Devil's Die roll.
 
@@ -85,7 +85,7 @@ Use these objects as interactive points; allow inspection without a mandatory ro
 |---|---|
 | Front door | "It will open at dawn, if you have defeated the master." |
 | Twenty numbered doors | "Each leads to a creature that carries an Essence." |
-| Grandfather Clock | "Every journey costs half an hour, whether you return with an Essence or not. By midnight, you must summon the master with five different bottled Essences. Destroy him before dawn, or the house will claim you forever." |
+| Grandfather Clock | "Every expedition round costs half an hour, whether you return with an Essence or not. By midnight, you must summon the master with five different bottled Essences. Destroy him before dawn, or the house will claim you forever." |
 | Five-hollow altar | "Five different bottled Essences will wake the master." |
 | Devil's Die | "The house chooses its games. You choose your company." |
 | Candy bowl | "A little something for the journey. Let the die decide: trick or treat." |
@@ -132,8 +132,8 @@ This is a one-time party-wide discovery, separate from the mandatory opening D4 
 
 ### 7. Launch a lair — repeat this every time
 
-1. Check unique bottled progress and remaining slots (10 minus committed rolls); no new expeditions after 5/5 or ten rolls. Ask the heroes to declare their plan to Alistair **before** any roll: together or split, who goes with whom, and who rolls.
-2. Together: one nominated hero rolls for everyone. Split: one roller per group; solo heroes roll for themselves. All split rolls happen before entry. Reserve one remaining slot per group; combine groups or have some wait if necessary. Finish all committed groups before summoning.
+1. Check unique bottled progress and remaining slots (10 minus completed rounds); no new expeditions after 5/5 or ten rounds. Ask the heroes to declare their plan to Alistair **before** any roll: together or split, who goes with whom, and who rolls.
+2. Together: one nominated hero rolls for everyone. Split: one roller per group; solo heroes roll for themselves. All split rolls happen before entry. All simultaneous groups share one remaining round slot. Finish all committed groups before summoning.
 3. The first time splitting is suggested, give Alistair's warning:
 
 > "A word of caution, honored guests. The house measures you by your strongest. Whatever waits behind that door was made for the mightiest among you, whether or not the mightiest walks through it. Go alone only if you are ready to die alone."
@@ -151,7 +151,7 @@ This is a one-time party-wide discovery, separate from the mandatory opening D4 
 | Tries to swap, reroll or change plan after rolling | Trust −1; enforce original result; no short rest after that lair. |
 | Undecided after one real-time minute | Alistair rolls for everyone as one team. |
 
-5. Roll the Devil's Die (1d20) for each committed group. Record each result in the ten-roll expedition ledger. Open the corresponding numbered lair. No swapping, rerolls or backing out.
+5. Roll the Devil's Die (1d20) for each committed group. Record each result in the ten-round expedition ledger. Open the corresponding numbered lair. No swapping, rerolls or backing out.
 6. Open the appropriate lair note and create a Lair Run note. Build the encounter using the highest-level hero in the campaign (excluding Alistair), H = ceil(L/2), party size, boss HP/attacks, minion count and toughness, twist, and trap DC from [[Lair Scaling]].
 7. For same-number simultaneous rolls, use one boss with combined hero HP scaling and +1 attack per turn; each group rolls its own minions and twist, merge matching twists; award an Essence per roll; release ordered clues only as new unique bottled types advance progress. For repeat visits use the repeat rules in [[Storyline]]. For different split lairs, alternate every 15–20 minutes on cliffhangers.
 
@@ -163,9 +163,9 @@ If the number has already been played, the carved face grins. The door locks beh
 
 ### 8. Returning to the hall — Act 2 hub
 
-For each resolved roll, record the Essence (bottled or absorbed, recipient and mark), the next ordered clue and one level increase for every hero only for each new unique bottled type (maximum five), one optional Tricks-or-Treats roll sequence for each participating hero plus any earned bonus opportunities (retain all previous effects), and short rest unless forfeited. Long rests only between game nights. For split groups, reunite after their lairs and apply all progress, level-ups and candy rewards after reunification. Advance the clock 30 minutes per resolved roll regardless of Essence outcome, including simultaneous matching rolls. Levels and clues still depend on unique bottled types.
+For each resolved roll, record the Essence (bottled or absorbed, recipient and mark), the next ordered clue and one level increase for every hero only for each new unique bottled type (maximum five), one optional Tricks-or-Treats roll sequence for each participating hero plus any earned bonus opportunities (retain all previous effects), and short rest unless forfeited. Long rests only between game nights. For split groups, reunite after their lairs and apply all progress, level-ups and candy rewards after reunification. Advance the clock 30 minutes per completed expedition round regardless of Essence outcome, including simultaneous matching rolls (advance once for the entire round). Levels and clues still depend on unique bottled types.
 
-| Resolved rolls | Clock | Hall escalation |
+| Completed rounds | Clock | Hall escalation |
 |---|---|---|
 | 0 | 7:00 PM | The hall is safe for now. |
 | 2 | 8:00 PM | Portrait eyes follow the heroes; a painted guest silently screams. |
@@ -184,14 +184,14 @@ Allow questions, roleplay and trust moments. Kindness, asking about his past, ge
 
 Follow [[Storyline]] for the five ordered revelations and Alistair's responses. Unlock one clue only per new distinct bottled type; consumed and duplicate Essences advance time but not clues. Deliver missed clues automatically, including the clock note at 5/5. Optional investigation and questions cost no clock time; meaningful distinct interactions may earn trust once, never gate required clues. Do not reveal later secrets early.
 
-**Deadline:** The mansion starts at 7:00 PM. Each resolved Devil's Die roll costs 30 minutes regardless of Essence outcome (including each roll in a simultaneous or matching expedition). Maximum ten rolls; reserve one remaining slot per group before committing. Stop new rolls at five unique bottled types or midnight. If five types are secured early, prepare in the hall and summon at midnight; no extra expeditions or reward rolls while waiting. If fewer than five distinct types are bottled after the tenth roll, the heroes are consumed by the mansion forever; use the trapped-souls failure ending. The tenth roll may complete the objective. The final summoning may occur at 12:00 AM (midnight), including immediately after the tenth resolved roll. Umbraeth must be summoned no later than midnight and defeated before dawn. Failure to summon by midnight or defeat him before dawn traps the heroes forever. Do not reserve a lair slot for the final battle. Build Umbraeth using [[Umbraeth Scaling]] and [[Umbraeth Essence Powers]], using only the five distinct summoning types and Alistair's trust-dependent participation. Use the existing Act 3 and ending text.
+**Deadline:** The mansion starts at 7:00 PM. Each expedition round costs 30 minutes total, whether the party stays together or splits into simultaneous groups. Each group rolls once; matching destinations still yield one Essence per successful committed group roll. Resolve all groups and reunite survivors before advancing the clock once, including failed rounds. Maximum ten expedition rounds, not ten individual rolls. Stop launching rounds at five unique bottled types or midnight. The tenth round may supply the final type; summon at midnight and defeat Umbraeth before dawn or be trapped forever. No extra expedition rewards while waiting for midnight. Build Umbraeth using [[Umbraeth Scaling]] and [[Umbraeth Essence Powers]], using only the five distinct summoning types and Alistair's trust-dependent participation. Use the existing Act 3 and ending text.
 
 ### 9. DM continuity checklist
 
 - [ ] Character introductions and transformations completed.
 - [ ] Alistair and Shadeclaw introduced; first trust test logged.
 - [ ] Rules shared; opening candy rolls logged.
-- [ ] Plan declared before each roll; no new rolls after 5/5 unique bottled types or ten committed rolls.
+- [ ] Plan declared before each roll; no new rolls after 5/5 unique bottled types or ten completed expedition rounds.
 - [ ] Lair Run created and encounter numbers logged for each group.
 - [ ] Essences, clues, levels, rewards, rest and clock reconciled after return.
 - [ ] At five unique bottled Essences, prepare for midnight; at midnight summon or resolve permanent failure.
@@ -210,3 +210,13 @@ Size: 30 x 30 squares
 | - | - | objects | - |
 | - | - | objects | - |
 | TRICK or TREAT | - | objects | Here’s the complete list of Tricks or Treats :  Treats (Roll d20 for +1 Candy Boost) :  1-2: Candy of Strength = +1 to Strength  3-4: Candy of Dexterity = +1 to Dexterity  5-6: Candy of Constitution = +1 to Constitution  7-8: Candy of Intelligence = +1 to Intelligence  9-10: Candy of Wisdom = +1 to Wisdom  11-12: Candy of Charisma = +1 to Charisma  13-14: Candy of Speed = +1 to Movement Speed (temporary)  15-16: Candy of Protection = +1 to AC (temporary)  17-18: Candy of Power = +1 to Attack Rolls  19: Candy of Critical Focus = +1 to Critical Hit range (e.g., crits on 19-20)  20: Candy of Restoration = Fully restores health to incapacitated player for the room.  Tricks (Roll d20 for -1 Penalty to Monsters):  1-2: Trick of Weakness = -1 to Strength  3-4: Trick of Clumsiness = -1 to Dexterity  5-6: Trick of Frailty = -1 to Constitution  7-8: Trick of Confusion = -1 to Intelligence  9-10: Trick of Misjudgment = -1 to Wisdom  11-12: Trick of Mistrust = -1 to Charisma  13-14: Sticky Trick = -1 to Movement Speed (temporary)  15-16: Trick of the Wrapper = -1 to AC (temporary)  17-18: Trick of Weakening = -1 to Attack Rolls  19: Trick of Blunders = -1 to Critical Hit range (e.g., crits only on 20)  20: Rotten Trick = -1 to a random stat (GM rolls). |
+
+## Death, recall and resurrection
+
+- Use D&D 5e (2014) death saves: at the start of an unstable hero's turn at 0 HP roll d20; 1 = two failures, 2–9 = one failure, 10–19 = one success, 20 = regain 1 HP. Three successes stabilize; three failures kill. Normal damage-at-zero and massive-damage death rules apply, subject to existing campaign monster scaling. Confirmed death means actual death, not unconsciousness or stabilization.
+- On confirmed death immediately remove all personal Treat modifiers, consumed Essence abilities and corruption marks. Retain level, equipment, bottled Essence inventory and shared Trick penalties. The hidden opening candy conversion cannot be claimed again. Lost consumed types may be absorbed again after revival.
+- Shadeclaw automatically recalls a deceased solo hero and their equipment to Alistair in the entrance hall, independent of trust or remaining solo aid. This does not revive the hero. A failed expedition grants no unearned Essence; already acquired bottles are retained. Surviving group members may finish their encounter and bring back fallen companions. If an entire split group dies, recover their bodies to the hall by the same recall as a DM fallback. Other groups continue. If the entire party dies, the mansion claims them forever.
+- Alistair preserves dead heroes in magical stasis until the party can sacrifice one bottled Essence per resurrection in the entrance hall. The party chooses the bottle; a duplicate spare can be used. Destroy the bottle permanently, reducing summoning progress only if it was the last bottle of its type. Revive at half maximum HP (round down, minimum 1), with no restored Treat or consumed Essence powers. No additional clock cost. Resolve resurrection before midnight summoning; no resurrection through Alistair during the final battle. Other permitted resurrection magic does not restore lost buffs.
+- Level and clue milestones are awarded only once per ordinal progress milestone (1–5), even if a sacrificed bottle later has to be replaced. No level or clue farming. A revived hero may earn new buffs normally.
+
+**Alistair:** "I can restore your life, but I cannot restore the gifts the mansion once bestowed upon you. Death has stripped you of those powers. You must earn them again."
