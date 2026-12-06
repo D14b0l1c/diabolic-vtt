@@ -88,17 +88,31 @@ When a split party's rolls land on the **same number**, every group goes through
 - **Twist:** roll the d6 again; on a repeat, use the next row down.
 - **Trap:** the old trap is still there **and** the heroes know it (advantage on the save), but there's a new one at hard DC.
 - **Essence:** a second copy of the same Essence. A hero can't absorb the same kind twice (bottle it, or another hero takes it).
-- **Clue:** still counts as a cleared lair, so it gives the next clue.
+- **Clue:** unlock the next ordered clue only if a new distinct bottled type advances the summoning objective.
 - **Umbraeth:** duplicates and consumed Essences do not empower him. Only the five distinct bottled summoning types determine his powers. See [[Umbraeth Essence Powers]].
 
-### Alistair clues (one per lair, in the order lairs are cleared, whichever lair it is)
-| Lair # cleared | Clue found in the lair | What it reveals |
+### Alistair clues (one per unique bottled Essence milestone, in order)
+| Unique bottled Essence milestone | Clue discovered | What it reveals |
 |---|---|---|
 | 1st | A **family portrait**, 250 years old: parents, a little girl, and a young man with platinum hair. A brass plate: *The Drevans*. | Alistair was the family's son, not a servant. |
 | 2nd | A **diary page** in his handwriting: *"Mara's fever won't break. The voice in the cellar says it can save her. It only wants the house."* | He made a bargain to save his sister. |
 | 3rd | A **contract signed in blood**: *"...to serve until the master is destroyed by those who carry five evils."* | He's bound, and he needs the heroes to win. |
 | 4th | The boss's dying words, in a child's voice: *"Trick or treat..."*, and a **trick-or-treat bag** with a name from 1952 sewn on it. | The monsters were guests like them. |
 | 5th | A **note tucked into the clock**: *"If these ones fail, I'll be alone again. Please let it be them."* | He wants to be free, and he's scared they'll fail. |
+
+### Clue delivery and optional investigation (DM only)
+
+Unlock exactly one ordered clue for each newly secured distinct bottled Essence, not each lair clear. Consumed or duplicate Essences still cost 30 minutes but unlock no clue. Resolve simultaneous expeditions at reunion and deliver any newly unlocked clues in order before summoning. Clues 1–4 may appear in a lair or among recovered possessions in the hall if the containment result is not known until return; clue 5 is inside the Grandfather Clock. Never require a successful check, positive trust, or a specific door to obtain a required clue. Do not expose future revelations early.
+
+| Clue | Alistair's response |
+|---|---|
+| Family portrait | "Some memories are better left undisturbed. That was a very different lifetime." |
+| Diary | "Tell me, honored guests. What would you sacrifice to save someone you loved?" |
+| Contract | "I thought I understood the agreement. I was young, frightened and desperate. I have paid for that mistake ever since." |
+| Candy bag and child's voice | "You were not the first to enter these doors. I had hoped you would never learn what became of those who came before you." |
+| Clock note | "For two hundred and fifty years, I have welcomed guests into this house. Not one has escaped. Perhaps tonight will be different." |
+
+Optional investigations cost no mansion clock time. Examining the portrait, sincerely asking about Mara or Shadeclaw's relationship with Alistair may earn +1 shared trust for a distinct meaningful interaction; do not award repeated or automatic points. Investigating the contract after clue 3 explains the binding. Asking about past trick-or-treaters after clue 4 reveals that absorbed Essence marks foreshadow becoming a monster if the party fails. Investigating the clock after milestone 5 reveals the note; provide it automatically if overlooked. Earlier examination may foreshadow but never reveal a locked clue. By clue 5, explain that Alistair's candy, vials, Shadeclaw and tactical advice were his indirect efforts to help the party break the curse. Required information remains accessible at every trust tier.
 
 ### Trust track (DM keeps this secret, starts at 0)
 Use one shared party score, clamped to −10…+10. Award +1 for meaningful kindness, sincere interest in Alistair's past, gentle confrontation with clues, protecting, rescuing or showing genuine affection to Shadeclaw or polite requests for advice; −1 for cruelty, mockery, threats, treating him as furniture, deliberately endangering, attacking or using Shadeclaw as bait or attempting to change a committed roll. Score each distinct interaction once; repeated requests or scripted pleasantries do not farm trust. Existing plan-related hint, initiative, twist and rest rules remain in effect. Record changes privately and show relationship through roleplay, not numbers.
