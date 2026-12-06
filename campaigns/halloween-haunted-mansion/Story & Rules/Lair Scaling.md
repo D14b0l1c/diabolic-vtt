@@ -107,7 +107,7 @@ The **numbers above don't change** with who shows up. Only these do:
 
 ## After each lair
 - The party gains **1 Essence** ([[Essence]]) and **everyone gains 1 level** (see [[Campaign Rules]]).
-- The hero(es) who cleared it get **1 Tricks-or-Treats roll** each ([[Tricks-or-Treats]]).
+- The hero(es) who cleared it may take **1 additional Tricks-or-Treats roll sequence (D4 → D20)** each, retaining and stacking previous effects ([[Tricks-or-Treats]]).
 - A **short rest** on the way back to the hall; a **long rest** only between game nights.
 
 ## Worked examples
