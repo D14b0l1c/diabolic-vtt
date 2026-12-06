@@ -35,7 +35,8 @@ tags:
 - Trust track change: (now: )
 
 ## Loot & candy
-- Tricks-or-Treats rolls:
+- Tricks-or-Treats: hero · accept/decline · D4 · D20 · effect · cumulative modifiers:
+- Existing modifiers retained; monster penalty ledger:
 
 ## Cliffhanger / next
 -
