@@ -4,6 +4,11 @@ type: "monster"
 tags:
   - "dnd/monster"
   - "halloween-mansion"
+  - "dnd"
+  - "dnd/5e"
+  - "campaign/halloween-haunted-mansion"
+  - "audience/dm"
+  - "halloween-mansion/headless-horseman"
 cr: 10
 creature: "Large Undead, Lawful Evil"
 ac: 17
@@ -13,6 +18,7 @@ lair: "[[11 Headless Horseman Haunted Stable]]"
 essence:
   - "Essence of Despair"
 image: "[[Headless Horseman.webp]]"
+audience: dm
 ---
 # Headless Horseman
 

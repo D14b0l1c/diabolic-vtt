@@ -4,6 +4,11 @@ type: "monster"
 tags:
   - "dnd/monster"
   - "halloween-mansion"
+  - "dnd"
+  - "dnd/5e"
+  - "campaign/halloween-haunted-mansion"
+  - "audience/dm"
+  - "halloween-mansion/demon"
 cr: 12
 creature: "Large Fiend (Demon), Chaotic Evil"
 ac: 18
@@ -12,6 +17,7 @@ lair: "[[09 Demon Inferno Pit]]"
 essence:
   - "Essence of Annihilation"
 image: "[[Demon.webp]]"
+audience: dm
 ---
 # Demon
 

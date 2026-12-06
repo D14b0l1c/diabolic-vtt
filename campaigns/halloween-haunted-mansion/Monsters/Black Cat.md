@@ -4,6 +4,11 @@ type: "monster"
 tags:
   - "dnd/monster"
   - "halloween-mansion"
+  - "dnd"
+  - "dnd/5e"
+  - "campaign/halloween-haunted-mansion"
+  - "audience/dm"
+  - "halloween-mansion/black-cat"
 cr: 1
 creature: "Small Monstrosity, Neutral Evil"
 ac: 12
@@ -13,6 +18,7 @@ lair: "[[17 Black Cat Library]]"
 essence:
   - "Essence of Mischief"
 image: "[[Black Cat.webp]]"
+audience: dm
 ---
 # Black Cat
 

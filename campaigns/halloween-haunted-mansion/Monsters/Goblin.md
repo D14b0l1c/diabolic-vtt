@@ -4,10 +4,16 @@ type: "monster"
 tags:
   - "dnd/monster"
   - "halloween-mansion"
+  - "dnd"
+  - "dnd/5e"
+  - "campaign/halloween-haunted-mansion"
+  - "audience/dm"
+  - "halloween-mansion/goblin"
 lair: "[[08 Goblin Barracks]]"
 essence:
   - "Essence of Trickery"
 image: "[[Goblin.webp]]"
+audience: dm
 ---
 # Goblin
 
