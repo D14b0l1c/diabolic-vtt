@@ -22,27 +22,29 @@ audience: dm
 
 ![[12 Banshee Phantom Courtyard map.jpg]]
 
-## Scene (to write)
+## Scene — DM runbook
 
-- **What they see:** 
-- **Trick / trap / puzzle:** 
-- **The fight:** 
-- **Treasure / essence:** 
-- **Exits:** 
+D20 result 1 leads here; 12 is the original map asset identifier. Use the existing 25 × 25 map. Place described props only in accessible locations; they need not be printed on the map.
+
+> The courtyard lies under a motionless Halloween moon. A paper lantern swings without wind, and a tiny voice hums a tune from a forgotten doorstep. The sound becomes a woman's sob. Silver mist gathers into figures.
+
+- **Whispering lanterns:** before combat, place a haunted lantern on an accessible route. A hero crossing within 5 ft. for the first time makes a medium Wisdom save (12 + floor(L/3)); failure H d8 psychic, success half. A successful medium Religion or Investigation check quiets the lantern. One trigger per hero.
+- **Lost locket:** when its twist applies, a medium Investigation check reveals a locket tucked beneath a lantern. Returning it to one Banshee costs an action; that Banshee cannot take actions until the end of its next turn. Do not disclose whose memory it represents before the appropriate campaign clue.
+- **Combat:** use the rolled Banshees and their level-gated [[Banshee]] profile. Wailing spirits are atmospheric whispers, not additional combatants. Wail unlocks at L3 and at most one Banshee uses Wail per round.
+- **Essence:** after all required monsters are defeated, one Essence of Dread per successful committed group roll appears as a tear of cold silver light. Resolve containment at reunion. Preserve original absorbed power.
+- **Exit:** the lanterns go dark; the passage to the entrance hall reappears. Reveal the next ordered clue only at a new highest unique bottled milestone.
 
 ## Encounter setup
 
-Build it with [[Lair Scaling]] (boss = the L row, × heroes present ÷ 3 for HP).
+Build with [[Banshee]] and [[Dynamic Monster Profiles]]. D4 quantity per declared group; sum matching destinations. All use locked L, without party-size HP reduction. Each group rolls one D6 twist; identical effects apply once.
 
-- **Boss:** [[Banshee]]
-- **Minions:** **wailing spirits** (small wisps that moan: concentration checks are at disadvantage within 10 ft). Count: T1 **1d4** · T2 **1d4+2** · T3 **1d6+4**, then −1 per missing hero (min 1). Toughness: **1d6** (1–2 weak · 3–5 normal · 6 one elite).
 - **Lair twist (roll 1d6):**
 
 | d6 | Twist |
 |---|---|
 | 1–2 | **Grief storm:** cold wind. Ranged attacks have disadvantage in the courtyard. |
-| 3–4 | **Her lost locket:** if a hero finds it (Investigation, medium DC) and returns it, the banshee hesitates for 1 round. |
-| 5–6 | **The wail comes early:** she uses her big wail (2 × H d10 psychic, Con save for half) in round 1. |
+| 3–4 | **Her lost locket:** if a hero finds it (Investigation, medium DC) and returns it, one Banshee hesitates as specified above. |
+| 5–6 | **The wail comes early:** one Banshee uses Wail in round 1 if L3+; at L1–2 one uses Horrifying Visage instead. Respect shared Wail limit. |
 
 Size: 25 x 25 squares
 
@@ -53,3 +55,7 @@ Size: 25 x 25 squares
 | - | - | objects | - |
 | - | - | objects | - |
 | - | - | objects | - |
+
+## Repeat visits
+
+Roll fresh D4 quantities. If the prior twist effect repeats, advance to the next distinct effect, wrapping to the first. Familiar-trap checks have advantage; add a telegraphed hard trap: a cracked lantern releases a shriek (Wisdom save DC 14 + floor(L/2), H d10 psychic, half on success) when touched. No extra attacks or elite minions. Follow [[Dungeon Master's Guide]] for reunion, death, rewards and clock.

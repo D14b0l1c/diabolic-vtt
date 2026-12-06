@@ -1,0 +1,201 @@
+{
+  "name": "Mummy",
+  "baseLevel": 1,
+  "maxLevel": 20,
+  "baseAttributes": {
+    "str": 14,
+    "dex": 8,
+    "con": 15,
+    "int": 10,
+    "wis": 12,
+    "cha": 13
+  },
+  "attributeIncreases": [
+    {
+      "level": 4,
+      "str": 1,
+      "con": 1,
+      "wis": 1,
+      "cha": 1
+    },
+    {
+      "level": 8,
+      "str": 1,
+      "con": 1,
+      "int": 1,
+      "wis": 1,
+      "cha": 1
+    },
+    {
+      "level": 12,
+      "str": 2,
+      "con": 1,
+      "wis": 1,
+      "cha": 1
+    },
+    {
+      "level": 16,
+      "str": 1,
+      "con": 1,
+      "int": 1,
+      "wis": 1,
+      "cha": 2
+    },
+    {
+      "level": 20,
+      "str": 1,
+      "con": 1,
+      "wis": 2,
+      "cha": 2
+    }
+  ],
+  "skills": {
+    "athletics": "str",
+    "religion": "int",
+    "history": "int",
+    "perception": "wis",
+    "intimidation": "cha"
+  },
+  "saves": [
+    "con",
+    "wis",
+    "cha"
+  ],
+  "abilities": [
+    {
+      "level": 1,
+      "name": "Rotting Fist",
+      "kind": "attack",
+      "description": "Melee reach 5 ft.; scaled normal bludgeoning damage."
+    },
+    {
+      "level": 1,
+      "name": "Undead Nature",
+      "kind": "trait",
+      "description": "Requires no air, food, drink or sleep; darkvision 60 ft., speed 20 ft."
+    },
+    {
+      "level": 1,
+      "name": "Ancient Weaknesses",
+      "kind": "trait",
+      "description": "Fire deals double damage. Consecrated ground suppresses Rotting Presence and Mummy Rot."
+    },
+    {
+      "level": 2,
+      "name": "Cursed Strength",
+      "kind": "trait",
+      "description": "Split normal fist damage into bludgeoning (rounded up) and necrotic (rounded down); no extra dice."
+    },
+    {
+      "level": 3,
+      "name": "Dreadful Glare",
+      "kind": "action",
+      "description": "One visible enemy within 60 ft.; scaled Wisdom save or frightened for up to 1 minute; repeat at end of turn. Successful save grants immunity to this Mummy's Glare for 24 hours."
+    },
+    {
+      "level": 5,
+      "name": "Multiattack",
+      "kind": "trait",
+      "description": "Two fist attacks per Attack action."
+    },
+    {
+      "level": 5,
+      "name": "Necrotic Immunity",
+      "kind": "trait",
+      "description": "Immune to necrotic damage."
+    },
+    {
+      "level": 6,
+      "name": "Undead Resistance",
+      "kind": "trait",
+      "description": "Resistant to nonmagical bludgeoning, piercing and slashing."
+    },
+    {
+      "level": 7,
+      "name": "Undead Fortitude",
+      "kind": "trait",
+      "description": "Once per encounter at 0 HP, Constitution save DC 5 + damage taken, success leaves 1 HP. Fire or radiant damage bypasses this trait."
+    },
+    {
+      "level": 9,
+      "name": "Rotting Presence",
+      "kind": "trait",
+      "description": "Enemy starting turn within 10 ft. makes scaled Constitution save or poisoned until start of next turn. One save per turn across all Mummies; nonstacking."
+    },
+    {
+      "level": 10,
+      "name": "Mummy Rot",
+      "kind": "trait",
+      "description": "Fist hit: scaled Constitution save or cannot regain HP until end of target's next turn. Remove curse ends effect. Once per target per round, no permanent curse."
+    },
+    {
+      "level": 10,
+      "name": "Paralysis Immunity",
+      "kind": "trait",
+      "description": "Immune to paralyzed condition."
+    },
+    {
+      "level": 11,
+      "name": "Greater Multiattack",
+      "kind": "trait",
+      "description": "Three fist attacks per Attack action."
+    },
+    {
+      "level": 13,
+      "name": "Sands of Time",
+      "kind": "action",
+      "description": "Recharge 5–6; enemies in 15-ft radius within 60 ft. make scaled Constitution save or blinded until end of next turn. One activation per encounter round across Mummies."
+    },
+    {
+      "level": 14,
+      "name": "Greater Dreadful Glare",
+      "kind": "trait",
+      "description": "Failure by 5 or more also paralyzes until end of target's next turn; original fear duration unchanged."
+    },
+    {
+      "level": 15,
+      "name": "Tomb Guardians",
+      "kind": "action",
+      "description": "Once per day awaken one mummified servant using normal Lair Scaling minion statistics; one active summoned servant across encounter, no Essence."
+    },
+    {
+      "level": 17,
+      "name": "Legendary Resistance",
+      "kind": "trait",
+      "description": "Once per day succeed on a failed save."
+    },
+    {
+      "level": 18,
+      "name": "Legendary Curse",
+      "kind": "legendary action",
+      "description": "Once per round at end of another creature's turn, visible enemy within 30 ft. makes scaled Wisdom save or has disadvantage on next ability check before end of next turn; no stacking, no extra attacks."
+    },
+    {
+      "level": 19,
+      "name": "Greater Mummy Rot",
+      "kind": "trait",
+      "description": "Failed Rot save additionally reduces maximum HP by H until end of encounter or remove curse, minimum 1. Nonstacking."
+    },
+    {
+      "level": 20,
+      "name": "Eternal Pharaoh",
+      "kind": "trait",
+      "description": "Legendary Resistance twice per day."
+    }
+  ],
+  "defenses": {
+    "conditionImmunities": [
+      "charmed",
+      "exhaustion",
+      "frightened",
+      "poisoned"
+    ],
+    "damageImmunities": [
+      "poison"
+    ],
+    "resistances": [],
+    "vulnerabilities": [
+      "fire"
+    ]
+  }
+}
