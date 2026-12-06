@@ -153,3 +153,6 @@ image: "[[Alistair Drevan.jpg]]"
 - Bound servant of [[Umbraeth, Lord of Shadows]] until his master is defeated.
 - Familiar (Pact of the Chain): [[Shadeclaw]]
 - Greets the heroes at [[00 Start]].
+
+## Campaign trust and encounter restrictions (DM only)
+Use the shared five-tier trust track and final battle support rules in [[Storyline]]. His candy and vial hospitality is independent of trust. His full NPC stat block is reference material, not an unrestricted combat option in the entrance hall or final battle.
