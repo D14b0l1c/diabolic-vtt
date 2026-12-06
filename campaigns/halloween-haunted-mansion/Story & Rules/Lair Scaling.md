@@ -105,10 +105,12 @@ The **numbers above don't change** with who shows up. Only these do:
 - **Boss:** one boss, HP × **all** heroes present ÷ 3, +1 attack per turn.
 - **Minions:** **each group rolls its own** count (−1 per hero short of 3, minimum 1) and toughness; add them together.
 - **Twist:** each group rolls its own d6; both apply (once if they match).
-- **Rewards:** one Essence and one clue **per roll** that opened the lair.
+- **Rewards:** one Essence per roll; one ordered clue only per new unique bottled type.
 
 ## After each lair
-- The party gains **1 Essence** ([[Essence]]) per cleared roll and **everyone gains 1 level** (see [[Campaign Rules]]). The collector chooses voluntary absorption or attempts containment (DC 15 Wisdom save); apply duplicate limits and record the vial or cumulative hero power and mark.
+
+For simultaneous expeditions, settle new level-ups, clock milestones, ordered clues and candy effects after all committed groups return. Do not change another group's encounter stats mid-fight.
+- The party gains **1 Essence** ([[Essence]]) per cleared roll ; **everyone gains 1 level only per new unique bottled type**, up to five total (see [[Campaign Rules]]). The collector chooses voluntary absorption or attempts containment (DC 15 Wisdom save); apply duplicate limits and record the vial or cumulative hero power and mark.
 - The hero(es) who cleared it may take **1 additional Tricks-or-Treats roll sequence (D4 → D20)** each, retaining and stacking previous effects ([[Tricks-or-Treats]]).
 - A **short rest** on the way back to the hall; a **long rest** only between game nights.
 
