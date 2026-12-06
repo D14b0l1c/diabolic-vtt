@@ -62,7 +62,7 @@ Repeated rolls and shared lairs can give the party **several copies of the same 
 
 So Umbraeth has **fewer different powers but one terrifying one**. Example: 3 × Regeneration + Dread + Harvest = 3 powers, with Regeneration two tiers higher and +5 × L HP.
 
-**Smashing a spare copy (player trick):** a bottled copy of an Essence Umbraeth is using can be **smashed during the fight** (action). That power stops working until the end of his next turn. This is the reward for bottling instead of absorbing.
+**Smashing a bottled Essence (player tactic):** At awakening Umbraeth receives an echo of all five collected Essences; the physical bottles and absorbed hero powers remain intact. A hero holding a filled vial can smash it as an action, permanently destroying that copy and suppressing the entire corresponding power, including a stacked version, until the end of Umbraeth's next turn. Summoning, the original power tier and bonus HP are not undone. The five-identical-Essence protection against DM difficulty fixes does not prevent this earned player tactic.
 
 ## Random Umbraeth
 Roll **1d20 five times** and use those essences (reroll repeats). There are 15,504 possible combinations.
