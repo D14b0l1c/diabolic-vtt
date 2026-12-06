@@ -22,34 +22,30 @@ audience: dm
 
 ![[08 Goblin Barracks map.webp]]
 
-## Scene (to write)
+## Scene — DM runbook
 
-- **What they see:** 
-- **Trick / trap / puzzle:** 
-- **The fight:** 
-- **Treasure / essence:** 
-- **Exits:** 
+D20 result 15; original map 16 x 13. Place props in accessible positions, not necessarily printed on map. L is locked highest active hero level, H = ceil(L/2).
+
+> Candy wrappers carpet a cramped barracks. A sign reads 'NO TRICKS WITHOUT PAYMENT.' A tiny goblin peeks over a barricade and pulls a string attached to a bell.
+
+- **Puzzle / counterplay:** The Candy Toll: three marked candy sacks are tied to harmless decoy alarm strings. Medium Investigation reveals the safe sack; medium Sleight of Hand disarms alarm; offering ordinary prop candy or a clever riddle with medium Persuasion distracts one Goblin until end of next turn, once per encounter. No permanent candy ledger changes.
+- **Fight:** D4 [[Goblin]] per committed group; sum matching destinations, full individual HP, no automatic minions. Use unlocked profile abilities only; special actions replace Attack action.
+- **Essence:** a tiny pouch that appears empty until opened. One Essence of Trickery per successful committed group roll after all required monsters fall; resolve containment at reunion.
+- **Clue:** an appropriate prop may deliver the next ordered clue only upon new highest unique bottled milestone. No premature guest identities or storyline revelations.
+- **Exit:** painted barracks hatch opens to hall.
 
 ## Encounter setup
 
-Build it with [[Lair Scaling]] (boss = the L row, × heroes present ÷ 3 for HP).
+Each group rolls D6; identical twist effects apply once. Scaled save DC uses profile; medium DC 12 + floor(L/3), easy DC 10 + floor(L/4).
 
-- **Boss:** [[Goblin]]
-- **Minions:** **goblin raiders** (Nimble Escape: Disengage or Hide as a bonus action). Count: T1 **1d4** · T2 **1d4+2** · T3 **1d6+4**, then −1 per missing hero (min 1). Toughness: **1d6** (1–2 weak · 3–5 normal · 6 one elite).
-- **Lair twist (roll 1d6):**
-
-| d6 | Twist |
+| D6 | Twist |
 |---|---|
-| 1–2 | **Ambush:** the goblins act first in the first round no matter what initiative says. |
-| 3–4 | **Candy hoard:** the goblins guard stolen candy. If a hero offers them candy, half of them stop fighting to grab it. |
-| 5–6 | **Booby-trapped barracks:** tripwires everywhere (Perception, medium DC): a fail drops a net (restrained, Strength DC to escape). |
+| 1–2 | Ambush: Goblins begin behind designated cover and roll initiative with advantage; normal surprise adjudication, no automatic first turn. |
+| 3–4 | Candy hoard: one hero may spend action offering ordinary prop candy; up to half the rolled Goblins (round up) spend next action collecting it, once per encounter. |
+| 5–6 | Booby-trapped barracks: designate two tripwires, medium Perception detects each; crossing triggers Dexterity save or restrained by net; adjacent action Strength check scaled DC to escape. |
 
 Size: 16 x 13 squares
 
-## Tokens on this page
+## Repeat visits
 
-| Token | Represents | Layer | GM notes |
-|---|---|---|---|
-| - | - | objects | - |
-| - | - | objects | - |
-| - | - | objects | - |
+Roll fresh D4 quantities. Repeated twist effect advances to next distinct effect, wrapping. Familiar trap checks have advantage; add one telegraphed hard trap: Spring-loaded Candy Chest: Dexterity save, bludgeoning damage; prone on failure. DC 14 + floor(L/2), H d10 damage, half on success; once. Monsters remember heroes, props rearrange; no extra attacks or automatic elite minions. Follow [[Dungeon Master's Guide]] for death, reunion and clock.
