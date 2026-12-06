@@ -43,6 +43,21 @@ tags:
     3. **10:00:** a door you didn't open is scratched from the inside.
     4. **11:00:** you hear your own voices calling for help from behind the walls.
 
+### Telling Alistair the plan (before every door)
+Each time the heroes are in the hall with a glowing door left, they must tell Alistair their plan: **team up** (everyone through one door) or **split up** (who goes through which door). He opens exactly those doors. Play it in character; *how* they tell him matters:
+
+| How they tell him | What happens |
+|---|---|
+| Politely, or they ask his advice | **Trust +1.** He gives one honest hint about the lair behind their door (its trap, its weakness, or its twist). |
+| They explain a clever plan (who covers whom, why) | He nods approvingly. The group gets **advantage on initiative** in that lair. |
+| They split up and one hero goes **alone** | He quietly sends **[[Shadeclaw]]** with the lone hero ("He gets bored."). This is the solo helper from [[Lair Scaling]]. |
+| Rudely, as orders, or with threats | **Trust −1.** He opens the doors without a word. No hint, and the lair's twist is rolled **twice** (DM picks the worse one). |
+| They lie about the plan, or sneak through a door they didn't name | The house notices. The door slams behind them: **no short rest** after that lair, and **trust −1**. |
+| They won't decide | The clock ticks. After a minute of real-time arguing, Alistair picks for them: everyone goes through the **lowest-numbered** glowing door. |
+
+- **Splitting up** speeds things up but is riskier (fewer heroes = less boss HP, but less help). **Teaming up** is safer.
+- **Running a split:** play each group's lair in turns of 15–20 minutes, cutting away on a cliffhanger. Groups meet back in the hall when both are done; only then does the clock strike.
+
 ### Going back into a lair (a repeated roll)
 - The lair has **reset**: the boss is back, with a fresh scar from last time, and it **remembers the heroes**.
 - **Boss:** use the boss row for the current L, then add **+1 attack per turn** (or legendary action if it has them).
