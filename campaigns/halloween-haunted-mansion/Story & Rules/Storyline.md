@@ -34,7 +34,7 @@ tags:
 - **First trust test:** Alistair spills a candle and burns his hand. It heals instantly, smoking. How do the heroes react? (kindness +1, mockery or threats −1)
 
 ## Act 2: The Twenty Doors (variable number of sessions)
-**Clock:** each newly secured unique bottled type = the clock grows a hand and strikes: **8, 9, 10, 11, midnight.**
+**Clock:** The mansion starts at 7:00 PM. Each resolved Devil's Die roll costs 30 minutes regardless of Essence outcome (including each roll in a simultaneous or matching expedition). Maximum ten rolls; reserve one remaining slot per group before committing. Stop new rolls at five unique bottled types or midnight. If five types are secured early, prepare in the hall and summon at midnight; no extra expeditions or reward rolls while waiting. If fewer than five distinct types are bottled after the tenth roll, the heroes are consumed by the mansion forever; use the trapped-souls failure ending. The tenth roll may complete the objective.
 
 - Lairs can be run **together or split** (see [[Lair Scaling]]). Split runs: alternate between groups every 15–20 minutes and **end each switch on a cliffhanger**.
 - Between lairs, back in the hall:
@@ -50,7 +50,7 @@ tags:
 
 - **Team up:** the team picks **one** hero to roll for everyone.
 - **Split up:** each group picks its roller; a hero alone rolls for themself. All rolls happen together, before anyone goes in.
-- **No total roll limit.** Stop starting expeditions at five unique bottled types. Resolve all committed groups before summoning; apply progress, clues, levels and candy effects when all groups return.
+- **Ten-roll limit.** Stop starting expeditions at five unique bottled types or ten committed rolls. Reserve a slot per group. Resolve all committed groups before summoning; apply progress, clues, levels and candy effects when all groups return.
 
 **Alistair's warning (say it the first time anyone suggests splitting up):**
 > "A word of caution, honored guests. The house measures you by your **strongest**. Whatever waits behind that door was made for the mightiest among you, whether or not the mightiest walks through it. Go alone only if you are ready to die alone."
@@ -69,7 +69,7 @@ This is on purpose: the campaign **pushes the party to team up**. A lower-level 
 | They won't decide | The clock ticks. After a minute of real-time arguing, Alistair rolls the die himself and sends **everyone** through as one team. |
 
 - **Splitting** gets more lairs done per hour but is riskier (fewer heroes means less help, even though the boss's HP also drops). **Teaming up** is safer.
-- **Running a split:** play each group's lair in turns of 15–20 minutes, cutting away on a cliffhanger. Groups meet back in the hall when all are done; the clock strikes once per new unique bottled type.
+- **Running a split:** play each group's lair in turns of 15–20 minutes, cutting away on a cliffhanger. Groups meet back in the hall when all are done; the clock advances 30 minutes per resolved roll.
 
 ### Two groups roll the same lair (at the same time)
 When a split party's rolls land on the **same number**, every group goes through to the **same lair**: they burst in from different sides and **everyone fights together**.
@@ -102,6 +102,8 @@ When a split party's rolls land on the **same number**, every group goes through
 - **−1:** threats, cruelty, using Shadeclaw as bait, treating him like furniture.
 
 ## Act 3: Midnight (final session)
+
+If the tenth roll resolves without five distinct bottled types, the heroes are consumed forever: use the trapped-souls portrait ending without summoning. If the objective is reached early, advance to midnight after preparation in the hall; no further expedition rewards.
 > *Read aloud:* The clock strikes twelve, and the twelfth chime doesn't stop. It stretches into a scream. Five streams of dark energy rise from the five distinct summoning vials, pouring into the altar. The vials remain in your hands; the marks flare with unnatural light. The shadows of the hall peel off the walls like wet wallpaper and stand up. They pile into something huge. Twelve feet of night with a crown of horns and a mouth full of every scream this house has ever swallowed. **Umbraeth** opens its eyes. "Thank you for bringing me my dinner."
 >
 > *Turn it down:* "...the shadows gather into a towering shape with a crown of horns and eyes like dying stars."
