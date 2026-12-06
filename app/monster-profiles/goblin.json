@@ -1,0 +1,194 @@
+{
+  "name": "Goblin",
+  "baseLevel": 1,
+  "maxLevel": 20,
+  "baseAttributes": {
+    "str": 8,
+    "dex": 15,
+    "con": 11,
+    "int": 10,
+    "wis": 10,
+    "cha": 12
+  },
+  "attributeIncreases": [
+    {
+      "level": 4,
+      "dex": 1,
+      "con": 1,
+      "int": 1,
+      "cha": 1
+    },
+    {
+      "level": 8,
+      "dex": 1,
+      "con": 1,
+      "int": 1,
+      "cha": 1
+    },
+    {
+      "level": 12,
+      "dex": 1,
+      "con": 1,
+      "int": 1,
+      "cha": 1
+    },
+    {
+      "level": 16,
+      "dex": 1,
+      "con": 1,
+      "int": 1,
+      "cha": 1
+    },
+    {
+      "level": 20,
+      "dex": 1,
+      "con": 1,
+      "int": 1,
+      "cha": 1
+    }
+  ],
+  "skills": {
+    "stealth": "dex",
+    "sleightOfHand": "dex",
+    "deception": "cha",
+    "acrobatics": "dex",
+    "perception": "wis"
+  },
+  "saves": [
+    "dex",
+    "int"
+  ],
+  "scaling": {
+    "hp": {
+      "base": 8,
+      "perLevel": 7
+    },
+    "ac": {
+      "base": 13,
+      "levelDivisor": 3
+    },
+    "dc": {
+      "base": 10,
+      "levelDivisor": 2
+    },
+    "damage": {
+      "dieSides": 6
+    }
+  },
+  "abilities": [
+    {
+      "level": 1,
+      "name": "Rusty Blade",
+      "kind": "attack",
+      "description": "5-ft melee slashing."
+    },
+    {
+      "level": 1,
+      "name": "Candy Sling",
+      "kind": "attack",
+      "description": "30/90-ft ranged bludgeoning; ordinary ammunition."
+    },
+    {
+      "level": 1,
+      "name": "Nimble Escape",
+      "kind": "bonus action",
+      "description": "Disengage or Hide; darkvision 60 ft., Common and Goblin."
+    },
+    {
+      "level": 2,
+      "name": "Pocket Sand",
+      "kind": "action",
+      "description": "Visible target within 5 ft. Dexterity save or blinded until end of next turn; once per encounter."
+    },
+    {
+      "level": 3,
+      "name": "Tripwire Tinkerer",
+      "kind": "action",
+      "description": "Place one visible tripwire in adjacent empty square; first enemy crossing Dexterity save or prone; one active per Goblin."
+    },
+    {
+      "level": 5,
+      "name": "Multiattack",
+      "kind": "trait",
+      "description": "Two blade/sling attacks per Attack action."
+    },
+    {
+      "level": 6,
+      "name": "Stolen Candy",
+      "kind": "bonus action",
+      "description": "Once per encounter consume own ordinary candy for H temporary HP, no permanent ledger change."
+    },
+    {
+      "level": 7,
+      "name": "Decoy Sack",
+      "kind": "reaction",
+      "description": "When targeted by visible attack, once per encounter impose disadvantage by revealing a decoy; no automatic miss."
+    },
+    {
+      "level": 9,
+      "name": "Sneaky Strike",
+      "kind": "trait",
+      "description": "Once per turn hit with advantage adds H damage, not another attack."
+    },
+    {
+      "level": 10,
+      "name": "Vanishing Trick",
+      "kind": "action",
+      "description": "Once per encounter invisible until end of next turn, ends on attack or spell; concentration."
+    },
+    {
+      "level": 11,
+      "name": "Greater Multiattack",
+      "kind": "trait",
+      "description": "Three blade/sling attacks per Attack action."
+    },
+    {
+      "level": 13,
+      "name": "Prank Grenade",
+      "kind": "action",
+      "description": "Recharge 5–6; 10-ft radius within 30 ft. Dexterity save H d8 thunder half; one activation across Goblins per round."
+    },
+    {
+      "level": 14,
+      "name": "Switcheroo",
+      "kind": "bonus action",
+      "description": "Once per encounter swap positions with willing Goblin within 15 ft. via accessible route, no opportunity attacks."
+    },
+    {
+      "level": 15,
+      "name": "Wind-up Decoy",
+      "kind": "action",
+      "description": "Once per encounter summon one mechanical decoy with normal summoned-ally stats, one active across encounter; no recursion/Essence."
+    },
+    {
+      "level": 17,
+      "name": "Legendary Resistance",
+      "kind": "trait",
+      "description": "Once per day."
+    },
+    {
+      "level": 18,
+      "name": "Scurry",
+      "kind": "legendary action",
+      "description": "Once per round move half speed without opportunity attacks."
+    },
+    {
+      "level": 19,
+      "name": "Master Prankster",
+      "kind": "trait",
+      "description": "Tripwire may restrain instead of prone until target spends action on scaled Strength check; one active per encounter."
+    },
+    {
+      "level": 20,
+      "name": "King of Tricks",
+      "kind": "trait",
+      "description": "Legendary Resistance twice/day; Vanishing Trick twice per encounter."
+    }
+  ],
+  "defenses": {
+    "conditionImmunities": [],
+    "damageImmunities": [],
+    "resistances": [],
+    "vulnerabilities": []
+  }
+}

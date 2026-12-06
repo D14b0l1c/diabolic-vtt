@@ -22,34 +22,30 @@ audience: dm
 
 ![[15 Scarecrow Field map.jpg]]
 
-## Scene (to write)
+## Scene — DM runbook
 
-- **What they see:** 
-- **Trick / trap / puzzle:** 
-- **The fight:** 
-- **Treasure / essence:** 
-- **Exits:** 
+D20 result 16; original map 41 x 25. Place props in accessible positions, not necessarily printed on map. L is locked highest active hero level, H = ceil(L/2).
+
+> A cornfield stretches beneath an impossible harvest moon. Every scarecrow wears a different Halloween mask. When you look away, the nearest one changes position.
+
+- **Puzzle / counterplay:** The Lantern Trail: light or uncover three marked lanterns along safe paths (one action each; medium Survival or Investigation to locate). Lit lanterns reveal living scarecrows within 15 ft. and suppress Terrifying Glare against heroes beside them. Ordinary light works; no fire spread unless twist applies.
+- **Fight:** D4 [[Scarecrow]] per committed group; sum matching destinations, full individual HP, no automatic minions. Use unlocked profile abilities only; special actions replace Attack action.
+- **Essence:** a black button sewn to a bundle of whispering straw. One Essence of Fear per successful committed group roll after all required monsters fall; resolve containment at reunion.
+- **Clue:** an appropriate prop may deliver the next ordered clue only upon new highest unique bottled milestone. No premature guest identities or storyline revelations.
+- **Exit:** lantern-lit field gate opens to hall.
 
 ## Encounter setup
 
-Build it with [[Lair Scaling]] (boss = the L row, × heroes present ÷ 3 for HP).
+Each group rolls D6; identical twist effects apply once. Scaled save DC uses profile; medium DC 12 + floor(L/3), easy DC 10 + floor(L/4).
 
-- **Boss:** [[Scarecrow]]
-- **Minions:** **crow swarms** (they go for the eyes: a hit means blinded until the end of the target's next turn) or **straw men**. Count: T1 **1d4** · T2 **1d4+2** · T3 **1d6+4**, then −1 per missing hero (min 1). Toughness: **1d6** (1–2 weak · 3–5 normal · 6 one elite).
-- **Lair twist (roll 1d6):**
-
-| d6 | Twist |
+| D6 | Twist |
 |---|---|
-| 1–2 | **Corn maze:** the field is a maze. Heroes get separated: each starts the fight in a different spot. |
-| 3–4 | **Harvest moon:** the scarecrow can't be seen until it moves (it's one of many scarecrows). |
-| 5–6 | **Burning field:** if any fire is used, the field catches. The fire spreads 10 ft each round in a random direction. |
+| 1–2 | Corn maze: designate accessible starting squares within 15 ft. of each other, with paths between; heroes choose positions, no involuntary party split. |
+| 3–4 | Harvest moon: rolled Scarecrows start among ordinary props, revealed by movement, attack, lantern light or successful Investigation against scaled DC. |
+| 5–6 | Burning field: first fire damage ignites one marked 5-ft crop square; at initiative 20 spreads to one adjacent marked square, maximum three burning squares. Enter/start there Dexterity save H d6 fire half once per turn; adjacent action extinguishes one square. |
 
 Size: 41 x 25 squares
 
-## Tokens on this page
+## Repeat visits
 
-| Token | Represents | Layer | GM notes |
-|---|---|---|---|
-| - | - | objects | - |
-| - | - | objects | - |
-| - | - | objects | - |
+Roll fresh D4 quantities. Repeated twist effect advances to next distinct effect, wrapping. Familiar trap checks have advantage; add one telegraphed hard trap: Harvest Tripline: Dexterity save, slashing damage and prone on failure. DC 14 + floor(L/2), H d10 damage, half on success; once. Monsters remember heroes, props rearrange; no extra attacks or automatic elite minions. Follow [[Dungeon Master's Guide]] for death, reunion and clock.
