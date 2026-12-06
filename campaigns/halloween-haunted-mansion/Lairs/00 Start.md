@@ -19,7 +19,7 @@ image: "[[00 Start map.jpg]]"
 
 - Confirm each player's 2014 D&D 5E character, starting level (1–4), sheet and token. Characters are supplied by the players. Ask what Halloween costume each is wearing before the transformation.
 - Review the table's horror boundaries and the Roll20 Safety Deck or equivalent. Use the gentler narration whenever needed.
-- Create a Session note. Record starting hero levels, highest level L, trust = 0 (secret), unique bottled Essences = 0/5, Devil's Die rolls used = 0/10, clues revealed = 0/5, clock = 7:00 PM, and any candy effects.
+- Create a Session note. Record starting hero levels, highest level L, trust = 0 (secret, shared, clamped −10 to +10), unique bottled Essences = 0/5, Devil's Die rolls used = 0/10, clues revealed = 0/5, clock = 7:00 PM, and any candy effects.
 - Prepare the original map and existing NPC assets. Keep monster pages, secret clues and trust on the GM side. Share [[Campaign Rules]] as the player-facing handout when Alistair explains the challenge.
 - The opening is not counted as a lair, Essence, level-up or Devil's Die roll.
 
@@ -128,7 +128,7 @@ After each cleared lair, each participating hero may accept or decline another D
 >
 > *Turn it down:* "The house measures you by your strongest. I strongly recommend that you stay together."
 
-4. Evaluate how the plan was communicated; record trust and applicable benefits/penalties.
+4. Evaluate how the plan was communicated; record trust and applicable benefits/penalties. Use the five trust tiers in [[Storyline]]: Devoted +6…+10, Trusted +3…+5, Neutral −2…+2, Distrustful −5…−3, Hostile −10…−6. Score distinct meaningful interactions once; no repeated-request farming. Trusted volunteers one hint, Devoted two, replacing the ordinary polite hint; rude plans suppress hints. Required rules, candy, vials and clues remain available at every tier.
 
 | Behavior | DM response |
 |---|---|
