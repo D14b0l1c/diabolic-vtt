@@ -121,7 +121,7 @@ Give the next clue in [[Storyline]], in order of cleared rolls, not numbered doo
 >
 > *Turn it down:* A faint waltz echoes once more as the return doorway opens.
 
-Return to [[00 Start]]. Award one party Essence and one level to every hero per cleared roll, one Tricks-or-Treats roll per participating hero (plus earned trap bonus), and a short rest unless forfeited. Long rests only between game nights. Record trust/clue/rewards in the Lair Run note. Advance the clock once per Essence returned and use the matching hall escalation from [[Storyline]]. At five Essences go to Act 3, not another door.
+Return to [[00 Start]]. Award one party Essence and one level to every hero per cleared roll, one optional Tricks-or-Treats D4 → D20 sequence per participating hero (plus earned trap bonus); retain and stack previous effects, and a short rest unless forfeited. Long rests only between game nights. Record trust/clue/rewards in the Lair Run note. Advance the clock once per Essence returned and use the matching hall escalation from [[Storyline]]. At five Essences go to Act 3, not another door.
 
 ### 8. Repeat and simultaneous rolls
 
