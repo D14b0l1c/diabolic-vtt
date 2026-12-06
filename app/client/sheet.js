@@ -1,0 +1,207 @@
+// Diabolic VTT - 2014 5E character sheets
+const ABILS = [["str", "Strength"], ["dex", "Dexterity"], ["con", "Constitution"], ["int", "Intelligence"], ["wis", "Wisdom"], ["cha", "Charisma"]];
+const SKILLS = [["Acrobatics", "dex"], ["Animal Handling", "wis"], ["Arcana", "int"], ["Athletics", "str"], ["Deception", "cha"],
+  ["History", "int"], ["Insight", "wis"], ["Intimidation", "cha"], ["Investigation", "int"], ["Medicine", "wis"], ["Nature", "int"],
+  ["Perception", "wis"], ["Performance", "cha"], ["Persuasion", "cha"], ["Religion", "int"], ["Sleight of Hand", "dex"],
+  ["Stealth", "dex"], ["Survival", "wis"]];
+const mod = s => Math.floor((s - 10) / 2);
+const prof = s => 2 + Math.floor((s.level - 1) / 4);
+const sg = n => (n >= 0 ? "+" : "") + n;
+const esc = v => String(v ?? "").replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+const newId = () => "c" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+const canEdit = s => isDM() || s.owner === me.name;
+let cur = null, saveTimer = null, adv = "";
+
+// ---------- sidebar list ----------
+function renderSheets() {
+  const list = $("#charList"), sheets = state.sheets || [];
+  list.innerHTML = sheets.length ? "" : `<span class="hint">No characters yet. Click + New.</span>`;
+  for (const s of sheets) {
+    const d = document.createElement("div"); d.className = "char";
+    const pct = Math.max(0, Math.min(100, 100 * s.hp / s.hpMax));
+    d.innerHTML = `<b></b> <small></small><div class="bar"><i style="width:${pct}%"></i></div>`;
+    d.querySelector("b").textContent = s.name;
+    d.querySelector("small").textContent = `${s.cls || "?"} ${s.level} · HP ${s.hp}/${s.hpMax} · AC ${s.ac}`;
+    d.onclick = () => openSheet(s.id);
+    list.appendChild(d);
+  }
+  // DM: campaign scaling numbers
+  if (sheets.length) {
+    const L = Math.max(...sheets.map(s => s.level)), H = Math.ceil(L / 2), T = L <= 4 ? 1 : L <= 10 ? 2 : 3;
+    $("#partyInfo").textContent = `Party level L = ${L} · H = ${H} · Tier T${T}`;
+  } else $("#partyInfo").textContent = "No heroes yet";
+  // keep an open sheet in step with others' edits (but never under the cursor)
+  if (cur) {
+    const srv = sheets.find(s => s.id === cur.id);
+    if (!srv) return closeSheet();
+    if (!saveTimer && !$("#sheet").contains(document.activeElement)) { cur = structuredClone(srv); drawSheet(); }
+  }
+}
+$("#newChar").onclick = () => {
+  const s = { id: newId(), name: me.role === "dm" ? "New NPC" : me.name, level: 1, hp: 10, hpMax: 10, ac: 10, speed: 30,
+    abil: { str: 10, dex: 10, con: 10, int: 10, wis: 10, cha: 10 }, saves: {}, skills: {}, attacks: [], death: { s: 0, f: 0 } };
+  (state.sheets = state.sheets || []).push({ ...s, owner: me.name });
+  send({ type: "sheet", sheet: s });
+  openSheet(s.id);
+};
+$("#levelUp").onclick = () => send({ type: "levelUp" });
+
+// ---------- the sheet ----------
+function openSheet(id) {
+  const s = (state.sheets || []).find(x => x.id === id); if (!s) return;
+  cur = structuredClone(s); $("#sheet").hidden = false; drawSheet();
+}
+function closeSheet() { flush(); cur = null; $("#sheet").hidden = true; }
+
+function drawSheet() {
+  const s = cur, edit = canEdit(s);
+  const f = (k, v, type = "text", attrs = "") => `<input data-k="${k}" type="${type}" value="${esc(v)}" ${attrs}>`;
+  const area = (k, ph) => `<textarea data-k="${k}" placeholder="${ph}">${esc(s[k])}</textarea>`;
+  $("#sheetBody").innerHTML = `
+  <div class="sh-head">
+    ${f("name", s.name, "text", 'class="big" maxlength="40" placeholder="Character name"')}
+    <label>Class ${f("cls", s.cls || "", "text", 'placeholder="Fighter"')}</label>
+    <label>Race ${f("race", s.race || "", "text", 'placeholder="Human"')}</label>
+    <label>Level ${f("level", s.level, "number", 'min="1" max="20"')}</label>
+    <div class="sh-tools">
+      <select id="adv"><option value="">Normal</option><option value="adv">Advantage</option><option value="dis">Disadvantage</option></select>
+      <label class="btn edit">Token picture<input type="file" id="sheetToken" accept="image/*" hidden></label>
+      <button id="placeTok">Place token</button>
+      <button id="delSheet" class="danger edit">Delete</button>
+      <button id="closeSheet">✕</button>
+    </div>
+  </div>
+  <div class="sh-grid">
+    <div class="col">
+      <h4>Abilities</h4>
+      <div class="abils">${ABILS.map(([k, n]) => `<div class="abil"><small>${n}</small>
+        <button class="r big" data-roll="abil:${k}"></button>${f("abil." + k, s.abil[k], "number", 'min="1" max="30"')}</div>`).join("")}</div>
+      <h4>Saving throws</h4>
+      ${ABILS.map(([k, n]) => `<div class="line"><input type="checkbox" data-k="saves.${k}" ${s.saves[k] ? "checked" : ""}>
+        <button class="r" data-roll="save:${k}"></button> ${n}</div>`).join("")}
+    </div>
+    <div class="col">
+      <h4>Combat</h4>
+      <div class="stats">
+        <label>AC ${f("ac", s.ac, "number")}</label><label>Speed ${f("speed", s.speed, "number")}</label>
+        <label>Initiative <button class="r" data-roll="init"></button></label>
+        <label>Proficiency <b data-c="prof"></b></label><label>Passive Perception <b data-c="pp"></b></label>
+      </div>
+      <div class="hp">
+        <label>HP ${f("hp", s.hp, "number")}</label><span>/</span><label>Max ${f("hpMax", s.hpMax, "number")}</label>
+        <label>Temp ${f("temp", s.temp || 0, "number")}</label>
+      </div>
+      <div class="bar big"><i data-c="hpbar"></i></div>
+      <div class="dmg edit-row"><input id="hpAmt" type="number" min="0" placeholder="amount">
+        <button id="hurt" class="danger">Damage</button><button id="heal">Heal</button></div>
+      <div class="stats">
+        <label>Hit dice ${f("hitDice", s.hitDice || "", "text", 'placeholder="1d10"')}</label>
+        <label class="chk"><input type="checkbox" data-k="insp" ${s.insp ? "checked" : ""}> Inspiration</label>
+      </div>
+      <div class="death">Death saves:
+        ✓ ${f("death.s", s.death.s, "number", 'min="0" max="3"')} ✗ ${f("death.f", s.death.f, "number", 'min="0" max="3"')}
+        <button class="r" data-roll="death">Roll</button></div>
+      <label>Conditions ${f("conditions", s.conditions || "", "text", 'placeholder="poisoned, frightened..."')}</label>
+      <h4>Attacks <button id="addAtk" class="mini edit">+ add</button></h4>
+      <div class="atks">${(s.attacks || []).map((a, i) => `<div class="atk">
+        ${f(`attacks.${i}.name`, a.name, "text", 'placeholder="Longsword"')}
+        ${f(`attacks.${i}.hit`, a.hit, "number", 'title="to-hit bonus"')}
+        ${f(`attacks.${i}.dmg`, a.dmg, "text", 'placeholder="1d8+3 slashing"')}
+        <button class="r" data-roll="atk:${i}">Hit</button><button class="r" data-roll="dmg:${i}">Dmg</button>
+        <button class="mini edit" data-del="${i}">✕</button></div>`).join("")}</div>
+      <h4>Spellcasting</h4>
+      <div class="stats"><label>Ability <select data-k="spellAbil">
+        ${["", "int", "wis", "cha"].map(k => `<option value="${k}" ${s.spellAbil === k ? "selected" : ""}>${k ? k.toUpperCase() : "none"}</option>`).join("")}
+        </select></label><label>Save DC <b data-c="dc"></b></label><label>Spell attack <button class="r" data-roll="spell"></button></label></div>
+    </div>
+    <div class="col">
+      <h4>Skills <small>(click the dot: proficient / expertise)</small></h4>
+      ${SKILLS.map(([n, a]) => `<div class="line"><span class="dot edit" data-skill="${n}">${["○", "●", "◆"][s.skills[n] || 0]}</span>
+        <button class="r" data-roll="skill:${n}"></button> ${n} <small>(${a})</small></div>`).join("")}
+    </div>
+  </div>
+  <div class="sh-notes">
+    <label>Features &amp; traits ${area("features", "Class features, racial traits, feats...")}</label>
+    <label>Spells ${area("spells", "Cantrips, prepared spells, slots...")}</label>
+    <label>Inventory ${area("inventory", "Gear, gold, candy, bottled Essences...")}</label>
+    <label>Notes ${area("notes", "Backstory, bonds, clues...")}</label>
+  </div>`;
+  $("#adv").value = adv;
+  if (!edit) $("#sheetBody").querySelectorAll("input, select:not(#adv), textarea, .edit, .edit-row button").forEach(e => { e.disabled = true; e.classList.add("ro"); });
+  computed();
+}
+
+// value of anything rollable
+function bonus(key) {
+  const s = cur, p = prof(s), [kind, arg] = key.split(":");
+  if (kind === "abil") return mod(s.abil[arg]);
+  if (kind === "save") return mod(s.abil[arg]) + (s.saves[arg] ? p : 0);
+  if (kind === "skill") { const a = SKILLS.find(x => x[0] === arg)[1]; return mod(s.abil[a]) + (s.skills[arg] || 0) * p; }
+  if (kind === "init") return mod(s.abil.dex);
+  if (kind === "spell") return s.spellAbil ? p + mod(s.abil[s.spellAbil]) : 0;
+  if (kind === "atk") return s.attacks[arg].hit;
+  return 0;
+}
+function computed() {
+  const s = cur; if (!s) return;
+  document.querySelectorAll("#sheetBody [data-roll]").forEach(b => {
+    const k = b.dataset.roll; if (/^(dmg|death|atk)/.test(k)) return;
+    b.textContent = sg(bonus(k));
+  });
+  const set = (k, v) => { const e = document.querySelector(`#sheetBody [data-c="${k}"]`); if (e) e.textContent = v; };
+  set("prof", sg(prof(s)));
+  set("pp", 10 + bonus("skill:Perception"));
+  set("dc", s.spellAbil ? 8 + bonus("spell") : "—");
+  const bar = document.querySelector('#sheetBody [data-c="hpbar"]');
+  if (bar) bar.style.width = Math.max(0, Math.min(100, 100 * s.hp / s.hpMax)) + "%";
+}
+
+// ---------- editing ----------
+function setPath(obj, path, v) { const ks = path.split("."); let o = obj; while (ks.length > 1) { const k = ks.shift(); o = o[k] = o[k] ?? {}; } o[ks[0]] = v; }
+function changed() { computed(); clearTimeout(saveTimer); saveTimer = setTimeout(flush, 400); }
+function flush() { if (!saveTimer || !cur) return; clearTimeout(saveTimer); saveTimer = null; send({ type: "sheet", sheet: cur }); }
+$("#sheetBody").addEventListener("input", e => {
+  const k = e.target.dataset.k; if (!k || !cur) return;
+  const v = e.target.type === "checkbox" ? e.target.checked : e.target.type === "number" ? Number(e.target.value) : e.target.value;
+  setPath(cur, k, v); changed();
+});
+$("#sheetBody").addEventListener("change", e => { if (e.target.id === "adv") adv = e.target.value; });
+$("#sheetBody").addEventListener("click", async e => {
+  const t = e.target, s = cur; if (!s) return;
+  if (t.id === "closeSheet") return closeSheet();
+  if (t.dataset.roll) {
+    const [kind, arg] = t.dataset.roll.split(":");
+    const names = { abil: n => ABILS.find(a => a[0] === n)[1] + " check", save: n => ABILS.find(a => a[0] === n)[1] + " save",
+      skill: n => n, init: () => "Initiative", spell: () => "Spell attack", atk: i => (s.attacks[i].name || "Attack") + " to hit",
+      dmg: i => (s.attacks[i].name || "Attack") + " damage", death: () => "Death save" };
+    let expr = "1d20" + sg(bonus(t.dataset.roll)), a = adv;
+    if (kind === "dmg") { expr = ((s.attacks[arg].dmg || "").match(/^[\dd+\-\s]+/i) || [""])[0].replace(/\s/g, "").replace(/[+-]$/, ""); a = ""; }
+    if (kind === "death") expr = "1d20";
+    if (!expr) return;
+    return send({ type: "roll", expr, adv: a, label: `${s.name}: ${names[kind](arg)}` });
+  }
+  if (!canEdit(s)) return;
+  if (t.dataset.skill) { const n = t.dataset.skill; s.skills[n] = ((s.skills[n] || 0) + 1) % 3; t.textContent = ["○", "●", "◆"][s.skills[n]]; return changed(); }
+  if (t.id === "addAtk") { s.attacks.push({ name: "", hit: 0, dmg: "" }); changed(); return drawSheet(); }
+  if (t.dataset.del) { s.attacks.splice(Number(t.dataset.del), 1); changed(); return drawSheet(); }
+  if (t.id === "hurt" || t.id === "heal") {
+    let n = Math.abs(Number($("#hpAmt").value) || 0); if (!n) return;
+    if (t.id === "heal") s.hp = Math.min(s.hpMax, Math.max(s.hp, 0) + n);
+    else { const fromTemp = Math.min(s.temp || 0, n); s.temp = (s.temp || 0) - fromTemp; s.hp -= n - fromTemp; }
+    $("#hpAmt").value = ""; changed(); return drawSheet();
+  }
+  if (t.id === "placeTok") {
+    if (!s.token) return alertLog("Give the sheet a token picture first.");
+    return send({ type: "add", url: s.token, name: s.name, kind: "player", sheetId: s.id, x: 0.5, y: 0.5 });
+  }
+  if (t.id === "delSheet" && confirm(`Delete ${s.name}? This can't be undone.`)) { send({ type: "sheetDelete", id: s.id }); closeSheet(); }
+});
+$("#sheetBody").addEventListener("change", async e => {
+  if (e.target.id !== "sheetToken" || !cur) return;
+  const file = e.target.files[0]; if (!file) return;
+  const r = await fetch("/api/upload", { method: "POST", headers: { "Content-Type": file.type, "X-Name": cur.name }, body: file });
+  if (!r.ok) return alertLog(await r.text());
+  cur.token = (await r.json()).url; changed(); flush();
+  alertLog("Token picture saved. Click Place token to put it on the map.");
+});
+$("#sheet").addEventListener("pointerdown", e => { if (e.target.id === "sheet") closeSheet(); });

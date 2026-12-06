@@ -43,3 +43,40 @@ aside h3 { margin: 6px 0; font-size: 13px; text-transform: uppercase; letter-spa
 #menu { position: fixed; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 4px; z-index: 10; display: flex; flex-direction: column; }
 #menu button { border: 0; text-align: left; background: transparent; }
 body:not(.dm) .dm-only { display: none; }
+
+/* characters */
+.mini { padding: 1px 6px; font-size: 11px; }
+.char { padding: 4px 6px; border-radius: 6px; cursor: pointer; } .char:hover { background: #ffffff0d; }
+.char small { color: var(--dim); }
+.bar { height: 4px; background: #0008; border-radius: 2px; overflow: hidden; } .bar i { display: block; height: 100%; background: #3fbf5f; }
+.bar.big { height: 8px; margin: 4px 0; }
+.party { font-size: 12px; color: var(--accent); margin-top: 4px; }
+.tbar { position: absolute; left: 0; right: 0; bottom: -4px; height: 4px; background: #000a; } .tbar i { display: block; height: 100%; background: #3fbf5f; }
+#sheet { position: fixed; inset: 0; background: #000a; display: grid; place-items: center; z-index: 20; }
+.sheet-card { width: min(1100px, 96vw); max-height: 94vh; overflow-y: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px; }
+.sheet-card input[type=number] { width: 58px; } .sheet-card label { font-size: 12px; color: var(--dim); }
+.sh-head { display: flex; flex-wrap: wrap; gap: 8px; align-items: end; border-bottom: 1px solid var(--line); padding-bottom: 8px; }
+.sh-head .big { font-size: 20px; font-family: Georgia, serif; color: var(--accent); width: 240px; }
+.sh-head label input { display: block; width: 110px; } .sh-head label input[type=number] { width: 58px; }
+.sh-tools { margin-left: auto; display: flex; gap: 6px; align-items: center; }
+.btn { border: 1px solid var(--line); border-radius: 6px; padding: 6px 10px; cursor: pointer; color: var(--ink) !important; background: #2a2033; }
+.danger { border-color: var(--blood); }
+.sh-grid { display: grid; grid-template-columns: 1fr 1.4fr 1fr; gap: 14px; margin-top: 8px; }
+.sh-grid h4 { margin: 10px 0 4px; color: var(--accent); font-size: 12px; text-transform: uppercase; letter-spacing: 1px; }
+.abils { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.abil { background: #0003; border: 1px solid var(--line); border-radius: 8px; text-align: center; padding: 4px; }
+.abil small { display: block; color: var(--dim); font-size: 10px; text-transform: uppercase; }
+.abil input { width: 50px; text-align: center; padding: 2px; }
+.r { min-width: 40px; padding: 2px 6px; color: var(--accent); } .r.big { font-size: 18px; display: block; margin: 2px auto; }
+.line { display: flex; align-items: center; gap: 6px; margin: 2px 0; } .line small { color: var(--dim); }
+.dot { cursor: pointer; color: var(--accent); width: 14px; text-align: center; }
+.stats { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 4px 0; } .stats label { display: flex; align-items: center; gap: 4px; }
+.hp { display: flex; gap: 6px; align-items: end; } .hp input { width: 64px; font-size: 18px; }
+.dmg { display: flex; gap: 4px; } .dmg input { width: 90px; }
+.death { margin: 6px 0; font-size: 13px; } .death input { width: 44px; }
+.atk { display: grid; grid-template-columns: 1.3fr 54px 1.3fr auto auto auto; gap: 4px; margin: 3px 0; } .atk input { width: 100%; }
+.sh-notes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+.sh-notes textarea { width: 100%; height: 110px; display: block; color: var(--ink); background: #2a2033; border: 1px solid var(--line); border-radius: 6px; padding: 6px; font: inherit; resize: vertical; }
+.ro { opacity: .75; }
+#log em { font-style: normal; color: var(--dim); }
+@media (max-width: 800px) { .sh-grid, .sh-notes { grid-template-columns: 1fr; } }
