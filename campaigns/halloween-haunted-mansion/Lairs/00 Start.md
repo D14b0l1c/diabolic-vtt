@@ -5,7 +5,12 @@ order: 0
 tags:
   - "dnd/lair"
   - "halloween-mansion"
+  - "dnd"
+  - "dnd/5e"
+  - "campaign/halloween-haunted-mansion"
+  - "audience/dm"
 image: "[[00 Start map.jpg]]"
+audience: dm
 ---
 # Start
 
