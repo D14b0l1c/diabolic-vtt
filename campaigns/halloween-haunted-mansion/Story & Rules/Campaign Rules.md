@@ -25,7 +25,8 @@ You're trapped inside the mansion until dawn. The only way out is to **summon it
 
 ## Essences
 - Essences go into the **party's pool**. Five in the pool means you can summon the master.
-- **Two of the same Essence:** a hero can only absorb each kind once. A second copy has to be bottled, or absorbed by a different hero.
+- **More than one of the same Essence:** you can collect copies (by going back into a lair, or two groups in one lair). A hero can only absorb each kind **once**, so extra copies are bottled or taken by another hero.
+- **Copies make the master's version of that power much stronger**, but a **bottled copy smashed during the final fight** shuts that power off for a moment.
 - The hero who grabs an Essence must hold it: **Wisdom save (DC 15)**. Fail, and it **sinks into you**: you gain its power and its mark (see [[Essence]]). Succeed, and you can bottle it.
 - Careful: **every Essence you bring makes the master stronger, too.**
 

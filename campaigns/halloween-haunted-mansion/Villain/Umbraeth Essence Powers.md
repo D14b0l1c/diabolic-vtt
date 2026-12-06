@@ -49,8 +49,20 @@ The party used Dread, Annihilation, Regeneration, Mischief and Harvest:
 - **Bad Luck Aura** 20 ft: −1d4 to attacks and saves.
 - **Pumpkins:** 2 circles of 10 ft at initiative 20, 4d10 slashing, Dex DC 14.
 
-## Doubled Essences
-If the party brings **two copies** of the same Essence (a lair rolled twice), Umbraeth gets that power **one tier higher** instead of a second power: T1 → T2, T2 → T3, T3 → double the dice. He then has 4 powers instead of 5, but one of them is nasty.
+## Stacked Essences (the same Essence more than once)
+Repeated rolls and shared lairs can give the party **several copies of the same Essence**. The altar still takes **5 Essences** in total, but copies of one kind **merge into one stronger power** instead of separate powers:
+
+| Copies of one Essence | Umbraeth's version of that power |
+|---|---|
+| 1 | Normal, at the party's tier |
+| 2 | **One tier higher** (T1 → T2, T2 → T3, T3 → T3 with **double dice**) |
+| 3 | **Two tiers higher**, and he gains **+5 × L HP** |
+| 4 | **Top tier with double dice**, +10 × L HP, and he can use that power **one extra time per round** (or its recharge works on 4–6) |
+| 5 (all five the same!) | All of the above, and that power can't be turned off by the "too hard?" fixes. **Very rare (1 in 160,000)**: make it a legendary night. |
+
+So Umbraeth has **fewer different powers but one terrifying one**. Example: 3 × Regeneration + Dread + Harvest = 3 powers, with Regeneration two tiers higher and +5 × L HP.
+
+**Smashing a spare copy (player trick):** a bottled copy of an Essence Umbraeth is using can be **smashed during the fight** (action). That power stops working until the end of his next turn. This is the reward for bottling instead of absorbing.
 
 ## Random Umbraeth
 Roll **1d20 five times** and use those essences (reroll repeats). There are 15,504 possible combinations.
