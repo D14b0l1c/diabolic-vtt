@@ -27,14 +27,15 @@ document.querySelectorAll("#join button").forEach(b => b.onclick = () => {
 
 // ---------- live connection ----------
 function connect() {
-  const es = new EventSource(`/api/events?role=${me.role}&name=${encodeURIComponent(me.name)}`);
+  const es = window.es = new EventSource(`/api/events?role=${me.role}&name=${encodeURIComponent(me.name)}`);
   es.onmessage = e => {
     const m = JSON.parse(e.data);
     if (m.type === "hello") { catalog = m.catalog; state = m.state; $("#gtitle").textContent = catalog.title; renderCatalog(); renderMap(true); renderSheets(); renderMonster(); $("#log").innerHTML = ""; m.state.chat.forEach(addLog); }
     if (m.type === "state") { const changed = m.state.map !== state.map; state = m.state; renderMap(changed); renderSheets(); renderMonster(); }
     if (m.type === "catalog") { catalog = m.catalog; renderCatalog(); }
     if (m.type === "chat") addLog(m.entry);
-    if (m.type === "presence") { users = m.users; renderChannels(); }
+    if (m.type === "presence") { users = m.users; renderChannels(); renderOnline(); }
+    if (m.type === "kicked") { es.close(); location.reload(); }
     if (m.type === "state" || m.type === "hello") renderChannels();
   };
 }
@@ -206,6 +207,20 @@ $("#say").onsubmit = e => {
   $("#msg").value = "";
 };
 function alertLog(text) { addLog({ sys: true, text }); }
+// who is connected; the DM can send someone back to the home page
+function renderOnline() {
+  const box = $("#online"); if (!box) return;
+  box.innerHTML = "";
+  for (const u of users) {
+    const d = document.createElement("div"); d.className = "who";
+    d.innerHTML = `<span></span>${u.name === me.name ? " <small>(you)</small>" : `<button class="mini danger">Remove</button>`}`;
+    d.querySelector("span").textContent = u.name + (u.dm ? " (DM)" : " (player)");
+    const b = d.querySelector("button");
+    if (b) b.onclick = () => { if (confirm(`Send ${u.name} back to the home page?`)) send({ type: "kick", name: u.name }); };
+    box.appendChild(d);
+  }
+}
+$("#leave").onclick = () => { if (window.es) window.es.close(); location.reload(); };
 // chat channels: public, to the DM, private to one person, groups (+ new group)
 function renderChannels() {
   const sel = $("#chan"), keep = sel.value, others = new Set(users.map(u => u.name));
