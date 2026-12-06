@@ -13,16 +13,18 @@ tags:
 **DM only.** Monster stats, secrets and GM notes live here.
 
 ## Start here
+- [[Player's Guide]] — player-facing rules; distribute this document only, not the repository.
+- [[Dungeon Master's Guide]] — private DM runbook, secrets and reference library.
 - [[Storyline]]: the secret, the 3 acts, Alistair's clues and trust track, the ending, the session plan
-- [[Campaign Rules]]: the player-facing rules (variable lairs rolled on a d20, levels, Essences)
+- [[Campaign Rules]]: compatibility link to the Player's Guide
 - [[Lair Scaling]]: one table to run any lair at any level, together or split
 
 ## The big idea
-Every lair drops an **Essence**. Gather **5 unique bottled types** to summon [[Umbraeth, Lord of Shadows]]. The **Devil's Die** (1d20, up to ten expedition rounds before midnight, 30 minutes per roll) decides which lairs they face, so luck and player choices decide his powers. Consuming Essences grants personal abilities but delays summoning; duplicates do not count. Summon Umbraeth with five distinct bottled types no later than midnight (the tenth round may supply the final type), then defeat him before dawn. Failure at either deadline traps the heroes forever.
+Every lair drops an **Essence**. Gather **5 unique bottled types** to summon [[Umbraeth, Lord of Shadows]]. The **Devil's Die** (1d20, up to ten expedition rounds before midnight, 30 minutes per expedition round) decides which lairs they face, so luck and player choices decide his powers. Consuming Essences grants personal abilities but delays summoning; duplicates do not count. Summon Umbraeth with five distinct bottled types no later than midnight (the tenth round may supply the final type), then defeat him before dawn. Failure at either deadline traps the heroes forever.
 
-## Rules & handouts
-- [[Essence]]: the 20 essences (player buffs and visual effects)
-- [[Tricks-or-Treats]]: candy d20 tables
+## DM reference materials — do not distribute these complete files
+- [[Essence]]: the 20 essences, player buffs and secret boss powers
+- [[Tricks-or-Treats]]: candy d20 tables and hidden opening reward
 - [[Monster-List]]: which monster is in which lair
 - [[Umbraeth Scaling]]: his base stats by party level
 - [[Umbraeth Essence Powers]]: his 20 essence powers, scaled
