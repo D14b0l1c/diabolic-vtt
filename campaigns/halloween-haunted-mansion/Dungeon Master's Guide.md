@@ -1,6 +1,12 @@
 ---
 type: guide
 audience: dm
+tags:
+  - "dnd"
+  - "dnd/5e"
+  - "campaign/halloween-haunted-mansion"
+  - "halloween-mansion"
+  - "audience/dm"
 ---
 # Halloween Haunted Mansion — Dungeon Master's Guide
 
