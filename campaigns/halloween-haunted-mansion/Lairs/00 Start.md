@@ -86,7 +86,7 @@ Use these objects as interactive points; allow inspection without a mandatory ro
 | Grandfather Clock | "Each Essence you return will bring us one hour closer to midnight." |
 | Five-hollow altar | "Five Essences will wake the master." |
 | Devil's Die | "The house chooses its games. You choose your company." |
-| Candy bowl | "A little something for the journey. Trick or treat?" |
+| Candy bowl | "A little something for the journey. Let the die decide: trick or treat." |
 | Portraits | "The house has entertained many guests." Do not disclose who they were. |
 
 **Alistair's central explanation (from [[Storyline]]):**
@@ -97,9 +97,9 @@ If asked about leaving, his past, the master or the origin of the house, keep th
 
 ### 6. TRICK or TREAT — opening reward
 
-Each hero receives one opening roll on [[Tricks-or-Treats]] before the first lair. Use the existing Treat d20 table (hero bonus) or Trick d20 table (monster penalty). This is separate from the Devil's Die and does not consume any of its five rolls.
+Each hero makes one mandatory roll sequence before the first lair: **1d4** (1 or 3 = Trick; 2 or 4 = Treat), then **1d20** on the resulting table in [[Tricks-or-Treats]]. No player chooses the table. Candy rolls do not consume Devil's Die rolls.
 
-**Suggested table ruling pending clarification:** let the player declare Trick or Treat before rolling; record the effect, recipient/target and duration. The existing handout does not specify a universal duration, selection procedure, or stacking rule, so agree on those before applying bonuses; do not invent permanent bonuses silently. Preserve the existing candy tables.
+After each cleared lair, each participating hero may accept or decline another D4 → D20 sequence, plus earned bonus opportunities. All previously acquired modifiers remain and stack across the campaign; only the opportunity to roll resets. Record cumulative effects. See [[Tricks-or-Treats]] for the authoritative rules and outstanding target-scope decisions.
 
 ### 7. Launch a lair — repeat this every time
 
@@ -134,7 +134,7 @@ If the number has already been played, the carved face grins. The door locks beh
 
 ### 8. Returning to the hall — Act 2 hub
 
-For each resolved roll, record the Essence (bottled or absorbed, recipient and mark), the next ordered clue, level increase for every hero, one Tricks-or-Treats roll for each participating hero plus any earned bonus, and short rest unless forfeited. Long rests only between game nights. For split groups, reunite after their lairs and advance the clock once per returned Essence. The clock follows Essences, not elapsed real time.
+For each resolved roll, record the Essence (bottled or absorbed, recipient and mark), the next ordered clue, level increase for every hero, one optional Tricks-or-Treats roll sequence for each participating hero plus any earned bonus opportunities (retain all previous effects), and short rest unless forfeited. Long rests only between game nights. For split groups, reunite after their lairs and advance the clock once per returned Essence. The clock follows Essences, not elapsed real time.
 
 | Essences returned | Clock | Hall escalation |
 |---|---|---|
