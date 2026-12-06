@@ -1,0 +1,60 @@
+---
+type: "home"
+tags:
+  - "halloween-mansion"
+---
+
+# 🎃 Halloween Haunted Mansion
+
+> Step into a spine-chilling D&D 5E Halloween adventure! Mere mortals are drawn into a haunted mansion and transformed, gaining the powers of their chosen class. Unravel the mansion's twisted history, face terrifying creatures, and see if you can survive the night.
+
+**DM only.** Monster stats, secrets and GM notes live here.
+
+## Start here
+- [[Storyline]]: the secret, the 3 acts, Alistair's clues and trust track, the ending, the session plan
+- [[Campaign Rules]]: the player-facing rules (5 lairs, levels, Essences)
+- [[Lair Scaling]]: one table to run any lair at any level, together or split
+
+## The big idea
+Every lair drops an **Essence**. Gather **5** to summon [[Umbraeth, Lord of Shadows]]. Which essences the party picks decides his powers.
+
+## Rules & handouts
+- [[Essence]]: the 20 essences (player buffs and visual effects)
+- [[Tricks-or-Treats]]: candy d20 tables
+- [[Monster-List]]: which monster is in which lair
+- [[Umbraeth Scaling]]: his base stats by party level
+- [[Umbraeth Essence Powers]]: his 20 essence powers, scaled
+
+
+## Heroes
+Players bring their own characters (any 2014 5E class, level 1–4 to start). The campaign scales to the highest-level hero; see [[Lair Scaling]].
+
+## NPCs
+- [[Alistair Drevan]]: the mansion's cursed servant (DM-run, level 20)
+- [[Shadeclaw]]: Alistair's tiny dragon familiar
+
+## Villain
+- [[Umbraeth, Lord of Shadows]]
+
+## Lairs
+Start: [[00 Start]]
+
+![[Lairs.base#Table]]
+
+## Monsters
+![[Monsters.base#Table]]
+
+## Running a game
+- Before each lair, fill in a *Lair Run* note from the Templates folder.
+
+## Folders
+| Folder | What's in it |
+|---|---|
+| NPCs | Alistair and Shadeclaw |
+| Villain | Umbraeth and his scaling rules |
+| Monsters | 20 monster stat blocks |
+| Lairs | 21 maps and scenes (00 Start to 20) |
+| Handouts | Essence, Tricks-or-Treats, Monster-List |
+| Story & Rules | Storyline, Campaign Rules, Lair Scaling |
+| Templates | Session and Lair Run note templates |
+| Views | the tables shown on this page (don't edit) |

@@ -1,0 +1,39 @@
+# Diabolic VTT
+
+A self-hosted virtual tabletop for home games, plus ready-to-run campaign packs.
+
+- **Play offline** on your own network: players only need a browser.
+- **One Docker profile per campaign**: Halloween now, more to come.
+- **Campaign packs are Obsidian vaults**: read, prep and customize them in [Obsidian](https://obsidian.md), or run them on any tabletop (Roll20, Foundry, or in person).
+
+> **Status:** v0.1.0 ships the first campaign pack. The VTT app (Docker) is in development.
+
+## Campaigns
+
+### 🎃 Halloween Haunted Mansion
+*A 5-lair horror campaign for D&D 5E (2014 rules), levels 1–10.*
+
+Ordinary trick-or-treaters step into the wrong house. The door slams, they transform into heroes, and a polite, very old butler explains the only way out before dawn: wake the master of the house and destroy him. To wake him, they need **five Evil Essences**, torn from the monsters behind the mansion's **20 doors**.
+
+- **Pick any 5 of 20 lairs**, together or split up. Every lair scales to the **highest-level hero** with one simple table.
+- **20 Essences**, each one a power for the hero who absorbs it, a creepy mark on their body, and a new power for the final boss.
+- **Umbraeth, Lord of Shadows**: a final boss that changes with the 5 Essences the party brings (15,504 combinations), scaled for levels 1–20.
+- **Alistair**, the cursed butler, with a hidden trust track and 5 clues that reveal his secret.
+- Tone: spooky-fun with gore and tension. Every read-aloud has a "turn it down" line.
+
+**Open it:** download this repo, then in Obsidian choose *Open folder as vault* → `campaigns/halloween-haunted-mansion`. Start at **00 Campaign Home**.
+
+**What's inside:** 21 lair maps and scenes, 20 monsters with art and tokens, the villain, NPCs, handouts (Essences, Tricks-or-Treats candy tables, Monster List), the storyline, rules and scaling tables.
+
+*Player characters aren't included: players bring their own.*
+
+## Roadmap
+- [x] v0.1.0: Halloween Haunted Mansion content pack
+- [ ] Diabolic VTT app: maps, tokens, uploads, 5E sheets, dice, fog of war, initiative, journals
+- [ ] `docker compose --profile halloween up -d` → play at `http://<host>:30001`
+- [ ] More campaign packs
+
+## License
+- Original writing, maps and art: © the author, licensed **CC BY-NC 4.0** (see `LICENSE`): play it, share it, remix it, just don't sell it.
+- Rules text from the D&D 5E System Reference Document 5.1 is used under **CC BY 4.0** (see `LICENSE-SRD.md`).
+- Not affiliated with or endorsed by Wizards of the Coast.

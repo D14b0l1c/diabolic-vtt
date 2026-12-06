@@ -1,0 +1,44 @@
+---
+campaign: "[[00 Campaign Home]]"
+type: "npc"
+tags:
+  - "dnd/ally"
+  - "halloween-mansion"
+creature: "Tiny dragon, neutral good"
+ac: 13
+hp: 7
+speed: "15 ft., fly 60 ft."
+image: "[[Shadeclaw.jpg]]"
+---
+# Shadeclaw
+
+![[Shadeclaw.jpg|320]]  ![[Shadeclaw token.png|120]]
+
+*Tiny dragon, neutral good*
+
+| AC | HP | Speed | CR | XP |
+|---|---|---|---|---|
+| 13 Natural Armor | 7 (2d4+2) | 15 ft., fly 60 ft. |  |  |
+
+| STR | DEX | CON | INT | WIS | CHA |
+|---|---|---|---|---|---|
+| 6 | 15 | 13 | 10 | 12 | 10 |
+
+- **Senses:** Blindsight 10 ft., Darkvision 60 ft., Passive Perception 13
+- **Languages:** Understands Common and Draconic but can't speak
+
+## Traits
+
+- **Keen Senses** — The pseudodragon has advantage on Wisdom (Perception) checks that rely on sight, hearing, or smell.
+- **Magic Resistance** — The pseudodragon has advantage on saving throws against spells and other magical effects.
+- **Limited Telepathy** — The pseudodragon can magically communicate simple ideas, emotions, and images telepathically with any creature within 100 feet of it that can understand a language.
+- **Telepathic Bond** — Alistair can communicate telepathically with the pseudodragon while it is within 100 feet. He can also see through its eyes and hear what it hears as long as they are on the same plane of existence.
+- **Pseudodragon's Combat** — When Alistair takes the Attack action, he can forgo one of his own attacks to allow the pseudodragon to make an attack with its Sting.
+
+## Actions
+
+- **Bite** (attack_tohit: +4; attack_damage: 1d4+2; attack_damagetype: piercing; attack_range: 5 ft.)
+- **Sting** (attack_tohit: +4; attack_damage: 1d4 +2; attack_damagetype: piercing; attack_range: 5 ft.) — The target must succeed on a DC 11 Constitution saving throw or become poisoned for 1 hour. If the saving throw fails by 5 or more, the target falls unconscious while poisoned in this way. The target wakes up if it takes damage or another creature takes an action to shake it awake.
+
+## Connections
+- Familiar of [[Alistair Drevan]] (Pact of the Chain).

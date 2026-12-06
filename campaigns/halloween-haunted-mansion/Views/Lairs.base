@@ -1,0 +1,21 @@
+filters:
+  and:
+    - file.inFolder("Lairs")
+    - file.ext == "md"
+views:
+  - type: table
+    name: Table
+    order:
+      - file.name
+      - note.monster
+      - note.essence
+    sort:
+      - property: note.order
+        direction: ASC
+  - type: cards
+    name: Gallery
+    image: note.image
+    order:
+      - file.name
+      - note.monster
+      - note.essence
