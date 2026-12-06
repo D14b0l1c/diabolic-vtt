@@ -97,6 +97,13 @@ If asked about leaving, his past, the master or the origin of the house, keep th
 
 ### 6. TRICK or TREAT — opening reward
 
+**DM-only lore — Alistair's loophole:** Bound to Umbraeth, Alistair cannot freely fight the mansion's creatures for the heroes. Hospitality is part of his duties, however. He uses enchanted candy and chance to indirectly help the guests: Treats strengthen individual heroes, while Tricks weaken hostile creatures. He cannot choose the outcome. Do not disclose the binding or the true reason for his help before the appropriate storyline clues.
+
+> *Read aloud (Alistair):* "As caretaker of this establishment, I am permitted to offer certain courtesies to our honored guests. I cannot choose what fortune grants you, but surely there is no harm in offering a little Halloween candy. Shall we allow fate to decide? Trick... or Treat?"
+>
+> *Turn it down:* "A little Halloween magic for our guests. Let the dice decide your gift."
+
+
 Each hero makes one mandatory roll sequence before the first lair: **1d4** (1 or 3 = Trick; 2 or 4 = Treat), then **1d20** on the resulting table in [[Tricks-or-Treats]]. No player chooses the table. Candy rolls do not consume Devil's Die rolls.
 
 After each cleared lair, each participating hero may accept or decline another D4 → D20 sequence, plus earned bonus opportunities. All previously acquired modifiers remain and stack across the campaign; only the opportunity to roll resets. Record cumulative effects. Treats affect only the receiving hero. Tricks accumulate in a shared ledger affecting all hostile monsters, including lair bosses, minions and Umbraeth; Alistair and Shadeclaw are excluded. See [[Tricks-or-Treats]] for the authoritative rules.
@@ -146,6 +153,8 @@ For each resolved roll, record the Essence (bottled or absorbed, recipient and m
 | 5 | Midnight | The master awakens. Go directly to Act 3 in [[Storyline]]. |
 
 Gentler alternatives: portraits glance toward the heroes; the rug feels cold and damp; a quiet knock comes from a door; distant echoes repeat the heroes' words.
+
+**Candy on return:** After each cleared lair, Alistair offers the eligible heroes another optional D4 → D20 roll. "Another little courtesy, honored guests? Your previous gifts remain yours. Would you care to test your fortune again?" Declining retains all accumulated effects. Do not condition these offers on trust.
 
 **Alistair on return:** "Welcome back, honored guests. Another hour closer. May I see what you have brought?"
 
