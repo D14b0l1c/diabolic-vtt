@@ -23,7 +23,7 @@
 <div id="app" hidden>
   <div id="stage"><div id="board"><img id="map" alt="map"><div id="tokens"></div></div></div>
   <aside>
-    <header><b id="gtitle"></b><span id="me"></span></header>
+    <header><b id="gtitle"></b><span><span id="me"></span> <button id="leave" class="mini">Leave</button></span></header>
     <div class="room">Room: <b id="roomName"></b></div>
     <section>
       <h3>Characters <button id="newChar" class="mini">+ New</button></h3>
@@ -31,6 +31,10 @@
       <select id="charPick" class="player-only"></select>
       <div id="charList" class="dm-only"></div>
       <div class="dm-only party"><span id="partyInfo"></span> <button id="levelUp" class="mini" title="Every hero gains a level (one per Essence)">+1 level to all</button></div>
+    </section>
+    <section class="dm-only">
+      <h3>Online</h3>
+      <div id="online"></div>
     </section>
     <section class="dm-only">
       <h3>Map <small>(what you are viewing)</small></h3>

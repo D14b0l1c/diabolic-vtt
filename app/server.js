@@ -177,6 +177,13 @@ function act(a) {
       state.sheets = state.sheets.filter(y => y !== x); state.tokens = state.tokens.filter(t => t.sheetId !== x.id); chat({ sys: true, text: `${x.name} was removed from the game.` }); break;
     }
     case "grid": if (dm && catalog().maps.some(m => m.url === a.url)) state.grid[a.url] = num(a.cols, 5, 120, 30); break;
+    case "kick": { // DM sends someone back to the home page
+      const name = clean(a.name); if (!dm || !name || name === who) return;
+      for (const c of [...clients]) if (c.name === name) { c.res.write(`data: ${JSON.stringify({ type: "kicked" })}
+
+`); c.res.end(); clients.delete(c); }
+      presence(); chat({ sys: true, text: `${name} was sent back to the entrance.` }); return;
+    }
     case "levelUp": {
       if (!dm || !state.sheets.length) return;
       state.sheets.forEach(x => x.level = Math.min(20, x.level + 1));

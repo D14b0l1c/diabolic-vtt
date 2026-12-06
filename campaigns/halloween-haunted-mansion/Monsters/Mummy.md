@@ -10,9 +10,11 @@ tags:
   - "audience/dm"
   - "halloween-mansion/mummy"
 cr: 6
+base_level: 1
+max_level: 20
 creature: "Medium Undead, Lawful Evil"
-ac: 17
-hp: 97
+ac: 12
+hp: 25
 speed: "20 ft."
 lair: "[[06 Mummy Cursed Tomb]]"
 essence:
@@ -30,29 +32,69 @@ audience: dm
 
 | AC | HP | Speed | CR | XP |
 |---|---|---|---|---|
-| 17 Natural Armor | 97 (13d8 + 39) | 20 ft. | 6 | 2300 |
+| 12 | 25 | 20 ft. | 6 (legacy reference) | — |
 
 | STR | DEX | CON | INT | WIS | CHA |
 |---|---|---|---|---|---|
-| 18 | 10 | 16 | 10 | 14 | 16 |
+| 14 | 8 | 15 | 10 | 12 | 13 |
 
-- **Senses:** Darkvision 60 ft., Passive Perception 12 
+- **Senses:** Darkvision 60 ft., Passive Perception 13 
 - **Languages:** Common, any language it knew in life 
-- **Damage immunities:** Necrotic, Poison
-- **Resistances:** Bludgeoning, Piercing, and Slashing from Nonmagical Attacks 
-- **Condition immunities:** Charmed, Exhaustion, Frightened, Paralyzed, Poisoned  
+- **Damage immunities:** Poison; necrotic unlocks L5
+- **Resistances:** Nonmagical bludgeoning, piercing and slashing unlock L6 
+- **Condition immunities:** Charmed, Exhaustion, Frightened, Poisoned; paralyzed unlocks L10  
 
-## Traits
 
-- **Rotting Presence** — Any creature that starts its turn within 10 feet of the mummy must succeed on a DC 15 Constitution saving throw or be poisoned until the start of its next turn. While poisoned in this way, the creature has disadvantage on all attack rolls and ability checks.
-- **Undead Fortitude** — If damage reduces the mummy to 0 hit points, it must make a Constitution saving throw with a DC of 5 + the damage taken unless the damage is fire or radiant. On a success, the mummy drops to 1 hit point instead.
-- **Cursed Strength** — The mummy’s attacks deal an additional 2d6 necrotic damage.
-- **Weaknesses** — Fire Vulnerability: The mummy takes double damage from firebased attacks. Holy Ground: While on consecrated ground, the mummy's Rotting Presence and Mummy Rot are suppressed.
+## Dynamic campaign profile
 
-## Actions
+D20 destination 4. Highest active hero level L (1–20) is locked per expedition. H = ceil(L/2). D4 Mummies per declared group; sum matching destinations. Individual HP = 15 + 10L, AC = 12 + floor(L/3), attack = 3 + H, DC = 10 + floor(L/2), normal damage = (1 + floor(L/4))d8 + H. No party-size discount. Shared Tricks apply after scaling. Special actions replace Attack action. Skills and saves use modifier + proficiency. See [[Dynamic Monster Profiles]].
 
-- **Multiattack** — The mummy makes two attacks: one with its Rotting Fist and one with Dreadful Glare.
-- **Rotting Fist** (attack_tohit: +7; attack_damage: 2d6 + 4 + 3d6; attack_damagetype: bludgeoning and necrotic; attack_range: 5 ft.) — If the target is a creature, it must succeed on a DC 15 Constitution saving throw or be cursed with Mummy Rot. The cursed target can’t regain hit points, and its hit point maximum decreases by 10 (3d6) for every 24 hours that elapse. If the curse reduces the target’s hit point maximum to 0, the target dies, and its body turns to dust. The curse lasts until removed by a remove curse spell or similar magic.
-- **Dreadful Glare** — The mummy targets one creature it can see within 60 feet. The target must succeed on a DC 15 Wisdom saving throw or be paralyzed with fear for 1 minute. A paralyzed target can repeat the saving throw at the end of each of its turns, ending the effect on itself on a success. If the target fails the saving throw by 5 or more, it is frightened and paralyzed.
-- **Legendary Actions** — The mummy can take 2 legendary actions, choosing from the options below. Only one legendary action option can be used at a time and only at the end of another creature's turn. The mummy regains spent legendary actions at the start of its turn. Rotting Fist Attack: The mummy makes one Rotting Fist attack. Dreadful Glare (Costs 2 Actions): The mummy uses Dreadful Glare against a creature it can see.
-- **Lair Actions** — If the mummy is in its lair (such as a tomb or crypt), it can use the following lair actions on initiative count 20 (losing ties): Sands of Time: The mummy can summon swirling sands to fill the lair. Each creature that starts its turn in the lair must succeed on a DC 14 Constitution saving throw or be blinded until the end of its next turn. Tomb Guardians: The mummy awakens 1d4 mummified servants that rise from nearby sarcophagi or walls. These servants act on the mummy’s initiative count and last until destroyed or dismissed by the mummy.
+| L | STR | DEX | CON | INT | WIS | CHA | PB | Unlock |
+|---|---|---|---|---|---|---|---|---|
+| 1 | 14 | 8 | 15 | 10 | 12 | 13 | +2 | Rotting Fist, Undead Nature, Ancient Weaknesses |
+| 2 | 14 | 8 | 15 | 10 | 12 | 13 | +2 | Cursed Strength |
+| 3 | 14 | 8 | 15 | 10 | 12 | 13 | +2 | Dreadful Glare |
+| 4 | 15 | 8 | 16 | 10 | 13 | 14 | +2 | Scaled statistics / attributes |
+| 5 | 15 | 8 | 16 | 10 | 13 | 14 | +3 | Multiattack, Necrotic Immunity |
+| 6 | 15 | 8 | 16 | 10 | 13 | 14 | +3 | Undead Resistance |
+| 7 | 15 | 8 | 16 | 10 | 13 | 14 | +3 | Undead Fortitude |
+| 8 | 16 | 8 | 17 | 11 | 14 | 15 | +3 | Scaled statistics / attributes |
+| 9 | 16 | 8 | 17 | 11 | 14 | 15 | +4 | Rotting Presence |
+| 10 | 16 | 8 | 17 | 11 | 14 | 15 | +4 | Mummy Rot, Paralysis Immunity |
+| 11 | 16 | 8 | 17 | 11 | 14 | 15 | +4 | Greater Multiattack |
+| 12 | 18 | 8 | 18 | 11 | 15 | 16 | +4 | Scaled statistics / attributes |
+| 13 | 18 | 8 | 18 | 11 | 15 | 16 | +5 | Sands of Time |
+| 14 | 18 | 8 | 18 | 11 | 15 | 16 | +5 | Greater Dreadful Glare |
+| 15 | 18 | 8 | 18 | 11 | 15 | 16 | +5 | Tomb Guardians |
+| 16 | 19 | 8 | 19 | 12 | 16 | 18 | +5 | Scaled statistics / attributes |
+| 17 | 19 | 8 | 19 | 12 | 16 | 18 | +6 | Legendary Resistance |
+| 18 | 19 | 8 | 19 | 12 | 16 | 18 | +6 | Legendary Curse |
+| 19 | 19 | 8 | 19 | 12 | 16 | 18 | +6 | Greater Mummy Rot |
+| 20 | 20 | 8 | 20 | 12 | 18 | 20 | +6 | Eternal Pharaoh |
+
+**Skills:** Athletics, Religion, History, Perception, Intimidation. **Saves:** Constitution, Wisdom, Charisma.
+
+## Level-gated traits and actions
+
+- **L1 — Rotting Fist (attack):** Melee reach 5 ft.; scaled normal bludgeoning damage.
+- **L1 — Undead Nature (trait):** Requires no air, food, drink or sleep; darkvision 60 ft., speed 20 ft.
+- **L1 — Ancient Weaknesses (trait):** Fire deals double damage. Consecrated ground suppresses Rotting Presence and Mummy Rot.
+- **L2 — Cursed Strength (trait):** Split normal fist damage into bludgeoning (rounded up) and necrotic (rounded down); no extra dice.
+- **L3 — Dreadful Glare (action):** One visible enemy within 60 ft.; scaled Wisdom save or frightened for up to 1 minute; repeat at end of turn. Successful save grants immunity to this Mummy's Glare for 24 hours.
+- **L5 — Multiattack (trait):** Two fist attacks per Attack action.
+- **L5 — Necrotic Immunity (trait):** Immune to necrotic damage.
+- **L6 — Undead Resistance (trait):** Resistant to nonmagical bludgeoning, piercing and slashing.
+- **L7 — Undead Fortitude (trait):** Once per encounter at 0 HP, Constitution save DC 5 + damage taken, success leaves 1 HP. Fire or radiant damage bypasses this trait.
+- **L9 — Rotting Presence (trait):** Enemy starting turn within 10 ft. makes scaled Constitution save or poisoned until start of next turn. One save per turn across all Mummies; nonstacking.
+- **L10 — Mummy Rot (trait):** Fist hit: scaled Constitution save or cannot regain HP until end of target's next turn. Remove curse ends effect. Once per target per round, no permanent curse.
+- **L10 — Paralysis Immunity (trait):** Immune to paralyzed condition.
+- **L11 — Greater Multiattack (trait):** Three fist attacks per Attack action.
+- **L13 — Sands of Time (action):** Recharge 5–6; enemies in 15-ft radius within 60 ft. make scaled Constitution save or blinded until end of next turn. One activation per encounter round across Mummies.
+- **L14 — Greater Dreadful Glare (trait):** Failure by 5 or more also paralyzes until end of target's next turn; original fear duration unchanged.
+- **L15 — Tomb Guardians (action):** Once per day awaken one mummified servant using normal Lair Scaling minion statistics; one active summoned servant across encounter, no Essence.
+- **L17 — Legendary Resistance (trait):** Once per day succeed on a failed save.
+- **L18 — Legendary Curse (legendary action):** Once per round at end of another creature's turn, visible enemy within 30 ft. makes scaled Wisdom save or has disadvantage on next ability check before end of next turn; no stacking, no extra attacks.
+- **L19 — Greater Mummy Rot (trait):** Failed Rot save additionally reduces maximum HP by H until end of encounter or remove curse, minimum 1. Nonstacking.
+- **L20 — Eternal Pharaoh (trait):** Legendary Resistance twice per day.
+
+Essence of Decay remains +1d4 necrotic damage on attacks and withered/cracked fingers on absorption. Preserve art and token. This profile supersedes legacy fixed CR and single-boss scaling. Playtesting required.
