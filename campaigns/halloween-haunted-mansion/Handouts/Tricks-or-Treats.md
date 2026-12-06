@@ -7,6 +7,8 @@ tags:
 ---
 # Tricks-or-Treats
 
+Alistair offers enchanted Halloween candy as a courtesy to the mansion's guests. Fate determines whether the gift strengthens a hero or weakens the creatures ahead.
+
 ## Rolling and stacking
 
 - At the entrance hall (00 Start), every hero makes one mandatory candy roll sequence: roll **1d4**, then **1d20**.
