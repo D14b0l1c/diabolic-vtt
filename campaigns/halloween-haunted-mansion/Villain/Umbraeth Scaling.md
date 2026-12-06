@@ -2,8 +2,14 @@
 campaign: "[[00 Campaign Home]]"
 type: rules
 tags:
-  - dnd/rules
-  - halloween-mansion
+  - "dnd/rules"
+  - "halloween-mansion"
+  - "dnd"
+  - "dnd/5e"
+  - "campaign/halloween-haunted-mansion"
+  - "audience/dm"
+  - "halloween-mansion/umbraeth-scaling"
+audience: dm
 ---
 # Umbraeth Scaling: base form (no essences)
 

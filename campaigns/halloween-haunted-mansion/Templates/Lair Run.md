@@ -6,7 +6,14 @@ lair: ""
 level_L:
 heroes_present:
 tags:
-  - dnd/session
+  - "dnd/session"
+  - "dnd"
+  - "dnd/5e"
+  - "campaign/halloween-haunted-mansion"
+  - "halloween-mansion"
+  - "audience/dm"
+  - "halloween-mansion/lair-run"
+audience: dm
 ---
 # Lair run - {{title}}
 

@@ -4,7 +4,13 @@ type: "villain"
 tags:
   - "dnd/villain"
   - "halloween-mansion"
+  - "dnd"
+  - "dnd/5e"
+  - "campaign/halloween-haunted-mansion"
+  - "audience/dm"
+  - "halloween-mansion/umbraeth-lord-of-shadows"
 image: "[[Umbraeth, Lord of Shadows.jpg]]"
+audience: dm
 ---
 # Umbraeth, Lord of Shadows
 

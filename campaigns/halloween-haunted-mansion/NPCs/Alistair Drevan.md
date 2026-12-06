@@ -4,6 +4,11 @@ type: "npc"
 tags:
   - "dnd/npc"
   - "halloween-mansion"
+  - "dnd"
+  - "dnd/5e"
+  - "campaign/halloween-haunted-mansion"
+  - "audience/dm"
+  - "halloween-mansion/alistair-drevan"
 class: "Warlock"
 level: 20
 race: "Dhampir"
@@ -11,6 +16,7 @@ ac: 16
 hp: 145
 played_by: "DM"
 image: "[[Alistair Drevan.jpg]]"
+audience: dm
 ---
 # Alistair Drevan
 
