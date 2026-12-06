@@ -11,16 +11,157 @@ image: "[[00 Start map.jpg]]"
 
 ![[00 Start map.jpg]]
 
-## Scene: Act 1, The Invitation
+## Scene: Act 1 — The Invitation (DM runbook)
 
-**Clock: 7:00 PM.** Full read-aloud, Alistair's lines and the first trust test are in [[Storyline]] (Act 1).
+**DM only.** Starting clock: **7:00 PM**. No combat, trap or mandatory puzzle in the entrance hall. This is the recurring hub for all five Essence rolls. Follow [[Storyline]], [[Campaign Rules]], [[Lair Scaling]], [[Session]] and [[Lair Run]]. Use the original 30 × 30 map.
 
-- **What they see:** a grand entrance hall: black-and-white tiles, a crystal chandelier dripping wax like tears, a sweeping staircase, **20 doors** each carved with a monster's face, a **Grandfather Clock with no hands**, and a stone **altar with 5 hollows**.
-- **Trick / trap / puzzle:** none here; the hall is safe... for now. Each time they return, use the next "house gets worse" moment from [[Storyline]].
-- **The fight:** none. If the heroes attack Alistair, he simply isn't there anymore, and the trust track drops by 1.
-- **Treasure / essence:** the **TRICK or TREAT** bowl: each hero rolls once on [[Tricks-or-Treats]] before the first lair.
-- **Before every door:** the heroes tell Alistair the plan (team up or split, who rolls), then roll the Devil's Die (1d20). They're committed to the door that comes up (see [[Storyline]]).
-- **Exits:** the door matching each roll of the Devil's Die (5 rolls in all; a repeated number = that lair again). The front door won't open until dawn.
+### 1. DM preparation
+
+- Confirm each player's 2014 D&D 5E character, starting level (1–4), sheet and token. Characters are supplied by the players. Ask what Halloween costume each is wearing before the transformation.
+- Review the table's horror boundaries and the Roll20 Safety Deck or equivalent. Use the gentler narration whenever needed.
+- Create a Session note. Record starting hero levels, highest level L, trust = 0 (secret), Essences = 0/5, Devil's Die rolls used = 0/5, clues revealed = 0/5, clock = 7:00 PM, and any candy effects.
+- Prepare the original map and existing NPC assets. Keep monster pages, secret clues and trust on the GM side. Share [[Campaign Rules]] as the player-facing handout when Alistair explains the challenge.
+- The opening is not counted as a lair, Essence, level-up or Devil's Die roll.
+
+![[Alistair Drevan.jpg|260]] ![[Alistair Drevan token.png|100]]
+![[Shadeclaw.jpg|200]] ![[Shadeclaw token.png|80]]
+
+### 2. Map staging
+
+The original map depicts a single ornate entrance hall, a central rug and chandelier, portraits, tiled floor and stairways. It does not visibly depict twenty individual numbered portals. Keep the map intact; use VTT object markers or descriptive staging for the magical doors and other required props.
+
+| Map area (top of image = north) | Suggested staging |
+|---|---|
+| South central stairs | Arrival threshold and eventual exit; place hero tokens just inside. |
+| Central rug | Main gathering area; place the five-hollow altar and Devil's Die where accessible without obstructing movement. |
+| West staircase | Alistair's initial position, Shadeclaw nearby. |
+| East wall / portrait area | Grandfather Clock marker and recurring portrait clues. |
+| Near entry or a side table | TRICK or TREAT bowl marker. |
+| Perimeter walls | Numbered portal markers or a separate door-selection handout; the corresponding portal manifests when rolled. |
+
+These are suggested placements, not alterations to the original artwork. Do not require players to navigate an invented corridor to reach the doors.
+
+### 3. Opening — Halloween night
+
+> *Read aloud:* Halloween night. Your candy bags are growing heavier, and the houses along the street are beginning to turn off their lights. One house remains at the end of the street. Its porch is dark, its front door stands open, and somewhere inside, a bowl of candy rattles like teeth. A faint light spills across the threshold.
+>
+> *Turn it down:* A faint light shines from the open doorway, and you hear the rustle of candy wrappers inside.
+
+Ask each player to describe their costume and what they do. Give them a moment to interact before the adventure begins. The premise requires entering the mansion; if someone hesitates, let the others invite them or use an eerie invitation rather than forcing an unannounced action.
+
+Once the group crosses the threshold:
+
+> *Read aloud:* The door slams. The candles flare green. Your skin splits like a costume being torn off, and what crawls out underneath is you, but sharper: steel in your hand, magic in your blood, a heartbeat like a war drum. Above you, a crystal chandelier casts long shadows across the black-and-white tiles. On the staircase, a tall, pale man in a butler's coat bows. "Welcome, honored guests. We have been expecting you for a very long time."
+>
+> *Turn it down:* Your costumes shimmer and become real: real armor, real holy symbols, real power. A tall butler bows in greeting.
+
+Pause for each hero to describe their transformation using their chosen class and character sheet. No damage, saving throw, or extra power is imposed by this transformation.
+
+### 4. Meet Alistair and Shadeclaw
+
+Introduce [[Alistair Drevan]] in character: courteous, formal, ancient, careful with the truth. He is a DM-run NPC, not a player character and not included in L.
+
+**Alistair:** "My name is Alistair Drevan. I attend to the affairs of this house. I do apologize for the abrupt arrival. The house has its own peculiar manners."
+
+A tiny dragon, [[Shadeclaw]], emerges beside him, studies the heroes and takes a liking to one. Let that hero respond. Shadeclaw communicates simple impressions telepathically rather than speaking.
+
+**First trust test:** Alistair spills a candle and burns his hand; the wound immediately heals with a faint curl of smoke. Ask what the heroes do. Kindness +1 trust; mockery or threats −1. Keep the score private.
+
+> *Turn it down:* A candle splashes hot wax onto his hand. He brushes it away, apparently unharmed.
+
+If attacked in the hall, Alistair simply is not there anymore; trust −1, as in the original scene. Do not start a level-20 NPC battle. He may resume the tour when the heroes are ready.
+
+### 5. Tour and player questions
+
+> *Read aloud:* Alistair gestures around the hall. Along the walls, twenty numbered doors bear carved faces of creatures you recognize from Halloween stories. A grandfather clock stands without hands, yet you hear it ticking. On a stone altar lie five empty hollows. A large die carved from bone rests beside them.
+>
+> *Turn it down:* Twenty mysterious door faces, a silent-looking clock and an unusual altar await your attention.
+
+Use these objects as interactive points; allow inspection without a mandatory roll.
+
+| Object | What Alistair can explain |
+|---|---|
+| Front door | "It will open at dawn, if you have defeated the master." |
+| Twenty numbered doors | "Each leads to a creature that carries an Essence." |
+| Grandfather Clock | "Each Essence you return will bring us one hour closer to midnight." |
+| Five-hollow altar | "Five Essences will wake the master." |
+| Devil's Die | "The house chooses its games. You choose your company." |
+| Candy bowl | "A little something for the journey. Trick or treat?" |
+| Portraits | "The house has entertained many guests." Do not disclose who they were. |
+
+**Alistair's central explanation (from [[Storyline]]):**
+
+> "The master of this house sleeps. Wake him, defeat him, and the doors open at dawn. To wake him you need five Essences, and the creatures behind these doors carry them."
+
+If asked about leaving, his past, the master or the origin of the house, keep the answers limited to what the heroes know. Do not reveal Mara, the bargain, the former guests, the binding, or the true meaning of the Essence marks. Those revelations follow the five ordered clues. Give the player-facing rules now.
+
+### 6. TRICK or TREAT — opening reward
+
+Each hero receives one opening roll on [[Tricks-or-Treats]] before the first lair. Use the existing Treat d20 table (hero bonus) or Trick d20 table (monster penalty). This is separate from the Devil's Die and does not consume any of its five rolls.
+
+**Suggested table ruling pending clarification:** let the player declare Trick or Treat before rolling; record the effect, recipient/target and duration. The existing handout does not specify a universal duration, selection procedure, or stacking rule, so agree on those before applying bonuses; do not invent permanent bonuses silently. Preserve the existing candy tables.
+
+### 7. Launch a lair — repeat this every time
+
+1. Check remaining rolls (5 minus rolls used). Ask the heroes to declare their plan to Alistair **before** any roll: together or split, who goes with whom, and who rolls.
+2. Together: one nominated hero rolls for everyone. Split: one roller per group; solo heroes roll for themselves. All split rolls happen before entry. If there are fewer rolls left than groups, someone must wait in the hall.
+3. The first time splitting is suggested, give Alistair's warning:
+
+> "A word of caution, honored guests. The house measures you by your strongest. Whatever waits behind that door was made for the mightiest among you, whether or not the mightiest walks through it. Go alone only if you are ready to die alone."
+>
+> *Turn it down:* "The house measures you by your strongest. I strongly recommend that you stay together."
+
+4. Evaluate how the plan was communicated; record trust and applicable benefits/penalties.
+
+| Behavior | DM response |
+|---|---|
+| Polite / asks advice | Trust +1; one honest lair hint after the roll. |
+| Clever plan | Advantage on initiative for that group. |
+| Solo hero | Shadeclaw accompanies them; one use of his solo aid per lair. |
+| Rude / threatening | Trust −1; no hint; roll the lair twist twice, use worse. |
+| Tries to swap, reroll or change plan after rolling | Trust −1; enforce original result; no short rest after that lair. |
+| Undecided after one real-time minute | Alistair rolls for everyone as one team. |
+
+5. Roll the Devil's Die (1d20) for each committed group. Record each result against the five-roll budget. Open the corresponding numbered lair. No swapping, rerolls or backing out.
+6. Open the appropriate lair note and create a Lair Run note. Build the encounter using the highest-level hero in the campaign (excluding Alistair), H = ceil(L/2), party size, boss HP/attacks, minion count and toughness, twist, and trap DC from [[Lair Scaling]].
+7. For same-number simultaneous rolls, use one boss with combined hero HP scaling and +1 attack per turn; each group rolls its own minions and twist, merge matching twists; award an Essence and clue per roll. For repeat visits use the repeat rules in [[Storyline]]. For different split lairs, alternate every 15–20 minutes on cliffhangers.
+
+> *Read aloud:* The bone die clatters across the altar. A carved face opens its eyes. The numbered door swings open, and the air beyond it pulls you toward the darkness.
+>
+> *Turn it down:* The matching door glows and opens, revealing the next challenge.
+
+If the number has already been played, the carved face grins. The door locks behind its assigned heroes until the Essence is taken.
+
+### 8. Returning to the hall — Act 2 hub
+
+For each resolved roll, record the Essence (bottled or absorbed, recipient and mark), the next ordered clue, level increase for every hero, one Tricks-or-Treats roll for each participating hero plus any earned bonus, and short rest unless forfeited. Long rests only between game nights. For split groups, reunite after their lairs and advance the clock once per returned Essence. The clock follows Essences, not elapsed real time.
+
+| Essences returned | Clock | Hall escalation |
+|---|---|---|
+| 0 | 7:00 PM | The hall is safe for now. |
+| 1 | 8:00 PM | Portrait eyes follow the heroes; a painted guest silently screams. |
+| 2 | 9:00 PM | The carpet is wet; it is not water. |
+| 3 | 10:00 PM | An unopened door is scratched from inside. |
+| 4 | 11:00 PM | The heroes hear their own voices calling from the walls. |
+| 5 | Midnight | The master awakens. Go directly to Act 3 in [[Storyline]]. |
+
+Gentler alternatives: portraits glance toward the heroes; the rug feels cold and damp; a quiet knock comes from a door; distant echoes repeat the heroes' words.
+
+**Alistair on return:** "Welcome back, honored guests. Another hour closer. May I see what you have brought?"
+
+Allow questions, roleplay and trust moments. Kindness, asking about his past, gentle confrontation with discovered evidence or protecting Shadeclaw may earn +1; cruelty, threats or using Shadeclaw as bait may cost −1. Do not reveal the numerical score. The fifth clue is the note tucked into the clock; deliver it before the midnight awakening narration. Never tie the clue to a particular door number.
+
+After the fifth Essence, no additional Devil's Die roll is permitted. Build Umbraeth using [[Umbraeth Scaling]] and [[Umbraeth Essence Powers]], including duplicate stacks and Alistair's trust-dependent participation. Use the existing Act 3 and ending text.
+
+### 9. DM continuity checklist
+
+- [ ] Character introductions and transformations completed.
+- [ ] Alistair and Shadeclaw introduced; first trust test logged.
+- [ ] Rules shared; opening candy rolls logged.
+- [ ] Plan declared before each roll; no more than five total.
+- [ ] Lair Run created and encounter numbers logged for each group.
+- [ ] Essences, clues, levels, rewards, rest and clock reconciled after return.
+- [ ] At five Essences, transition to midnight encounter.
 
 Size: 30 x 30 squares
 
