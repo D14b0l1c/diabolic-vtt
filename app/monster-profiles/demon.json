@@ -1,0 +1,203 @@
+{
+  "name": "Demon",
+  "baseLevel": 1,
+  "maxLevel": 20,
+  "baseAttributes": {
+    "str": 15,
+    "dex": 12,
+    "con": 15,
+    "int": 11,
+    "wis": 10,
+    "cha": 14
+  },
+  "attributeIncreases": [
+    {
+      "level": 4,
+      "str": 1,
+      "con": 1,
+      "cha": 1,
+      "dex": 1
+    },
+    {
+      "level": 8,
+      "str": 1,
+      "con": 1,
+      "cha": 1,
+      "dex": 1
+    },
+    {
+      "level": 12,
+      "str": 1,
+      "con": 1,
+      "cha": 1,
+      "dex": 1
+    },
+    {
+      "level": 16,
+      "str": 1,
+      "con": 1,
+      "cha": 1,
+      "dex": 1
+    },
+    {
+      "level": 20,
+      "str": 1,
+      "con": 1,
+      "cha": 1,
+      "dex": 1
+    }
+  ],
+  "skills": {
+    "athletics": "str",
+    "arcana": "int",
+    "intimidation": "cha",
+    "deception": "cha",
+    "perception": "wis"
+  },
+  "saves": [
+    "con",
+    "wis",
+    "cha"
+  ],
+  "scaling": {
+    "hp": {
+      "base": 16,
+      "perLevel": 10
+    },
+    "ac": {
+      "base": 12,
+      "levelDivisor": 3
+    },
+    "dc": {
+      "base": 11,
+      "levelDivisor": 2
+    },
+    "damage": {
+      "dieSides": 8
+    }
+  },
+  "abilities": [
+    {
+      "level": 1,
+      "name": "Claws",
+      "kind": "attack",
+      "description": "5-ft melee slashing damage."
+    },
+    {
+      "level": 1,
+      "name": "Bite",
+      "kind": "attack",
+      "description": "5-ft melee piercing damage."
+    },
+    {
+      "level": 1,
+      "name": "Infernal Nature",
+      "kind": "trait",
+      "description": "Darkvision 120 ft., Abyssal and Infernal, telepathy 120 ft.; radiant vulnerability; consecrated ground halves attack/spell damage and suppresses aura."
+    },
+    {
+      "level": 2,
+      "name": "Ember Spit",
+      "kind": "action",
+      "description": "One visible enemy within 30 ft. Dexterity save, H d6 fire, half on success."
+    },
+    {
+      "level": 3,
+      "name": "Corrupting Presence",
+      "kind": "action",
+      "description": "One enemy within 30 ft. Wisdom save or frightened until end of next turn."
+    },
+    {
+      "level": 5,
+      "name": "Multiattack",
+      "kind": "trait",
+      "description": "Two claws/bites per Attack action; fire resistance."
+    },
+    {
+      "level": 6,
+      "name": "Infernal Flail",
+      "kind": "action",
+      "description": "Recharge 5–6; 10-ft melee scaled normal damage split bludgeoning/fire, Strength save or prone on hit; no extra attacks."
+    },
+    {
+      "level": 7,
+      "name": "Fiery Aura",
+      "kind": "bonus action",
+      "description": "Once per encounter for three rounds, enemies starting within 10 ft. Constitution save, H d4 fire half on success; one exposure per turn across Demons. Suppressed by seals or consecrated ground."
+    },
+    {
+      "level": 9,
+      "name": "Infernal Rage",
+      "kind": "bonus action",
+      "description": "Once per encounter for two rounds gain advantage on first attack each turn and +10 ft. speed; must approach nearest visible creature, no bonus damage. Gain cold/lightning resistance."
+    },
+    {
+      "level": 10,
+      "name": "Magic Resistance",
+      "kind": "trait",
+      "description": "Advantage on saves against spells; nonmagical weapon resistance."
+    },
+    {
+      "level": 11,
+      "name": "Greater Multiattack",
+      "kind": "trait",
+      "description": "Three claws/bites per Attack action."
+    },
+    {
+      "level": 13,
+      "name": "Hellfire Blast",
+      "kind": "action",
+      "description": "Recharge 6; 30-ft line Dexterity save, 2H d10 fire half on success; at most one activation across Demons per round; ordinary death rules."
+    },
+    {
+      "level": 14,
+      "name": "Demonic Resilience",
+      "kind": "reaction",
+      "description": "Once per round reduce incoming damage by H, minimum zero, except radiant/psychic."
+    },
+    {
+      "level": 15,
+      "name": "Summon Imp",
+      "kind": "action",
+      "description": "Once per encounter summon one ally with normal summoned-ally stats; fire resistance, one active across encounter, no recursive summon or Essence."
+    },
+    {
+      "level": 17,
+      "name": "Legendary Resistance",
+      "kind": "trait",
+      "description": "Once per day."
+    },
+    {
+      "level": 18,
+      "name": "Infernal Stride",
+      "kind": "legendary action",
+      "description": "Once per round move up to speed without opportunity attacks; no attack."
+    },
+    {
+      "level": 19,
+      "name": "Hellfire Eruption",
+      "kind": "action",
+      "description": "Once per encounter mark 15-ft radius within 60 ft.; erupts at start of next Demon turn, Dexterity save 2H d10 fire half; one active marker across encounter."
+    },
+    {
+      "level": 20,
+      "name": "Lord of the Furnace",
+      "kind": "trait",
+      "description": "Legendary Resistance twice/day; Hellfire Blast recharge 5–6; aura lasts five rounds."
+    }
+  ],
+  "defenses": {
+    "conditionImmunities": [
+      "charmed",
+      "frightened",
+      "poisoned"
+    ],
+    "damageImmunities": [
+      "poison"
+    ],
+    "resistances": [],
+    "vulnerabilities": [
+      "radiant"
+    ]
+  }
+}

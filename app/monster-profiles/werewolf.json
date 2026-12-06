@@ -1,0 +1,200 @@
+{
+  "name": "Werewolf",
+  "baseLevel": 1,
+  "maxLevel": 20,
+  "baseAttributes": {
+    "str": 15,
+    "dex": 13,
+    "con": 14,
+    "int": 10,
+    "wis": 11,
+    "cha": 10
+  },
+  "attributeIncreases": [
+    {
+      "level": 4,
+      "str": 1,
+      "dex": 1,
+      "con": 1
+    },
+    {
+      "level": 8,
+      "str": 1,
+      "dex": 1,
+      "con": 1,
+      "wis": 1
+    },
+    {
+      "level": 12,
+      "str": 1,
+      "dex": 1,
+      "con": 2,
+      "cha": 1
+    },
+    {
+      "level": 16,
+      "str": 1,
+      "dex": 1,
+      "con": 1,
+      "wis": 2
+    },
+    {
+      "level": 20,
+      "str": 1,
+      "dex": 1,
+      "con": 1,
+      "cha": 1
+    }
+  ],
+  "skills": {
+    "athletics": "str",
+    "perception": "wis",
+    "survival": "wis",
+    "stealth": "dex",
+    "intimidation": "cha"
+  },
+  "saves": [
+    "str",
+    "con"
+  ],
+  "abilities": [
+    {
+      "level": 1,
+      "name": "Shapechanger",
+      "kind": "action",
+      "description": "Transform between human, hybrid and wolf forms. Human and hybrid speed 30 ft.; wolf speed 40 ft. All use scaled AC and attributes. Equipment does not transform. Cannot speak in wolf form. Reverts to human on death."
+    },
+    {
+      "level": 1,
+      "name": "Keen Hearing and Smell",
+      "kind": "trait",
+      "description": "Advantage on Wisdom (Perception) checks relying on hearing or smell. Darkvision 60 ft."
+    },
+    {
+      "level": 1,
+      "name": "Bite",
+      "kind": "attack",
+      "description": "Wolf or hybrid only; melee attack, reach 5 ft., scaled normal piercing damage. Cursed Bite applies only at L10+."
+    },
+    {
+      "level": 1,
+      "name": "Claws",
+      "kind": "attack",
+      "description": "Hybrid only; melee attack, reach 5 ft., scaled normal slashing damage."
+    },
+    {
+      "level": 1,
+      "name": "Spear",
+      "kind": "attack",
+      "description": "Human only; melee or thrown weapon attack, reach 5 ft. or range 20/60 ft., scaled normal piercing damage. Disadvantage at long range."
+    },
+    {
+      "level": 1,
+      "name": "Werewolf Weaknesses",
+      "kind": "trait",
+      "description": "Silvered weapons and fire deal normal damage and suppress regeneration at the next start of turn. Magical weapons bypass nonmagical weapon resistance. A full moon triggers hybrid or wolf form; Moon Frenzy mechanics only unlock at L13."
+    },
+    {
+      "level": 2,
+      "name": "Predator's Pursuit",
+      "kind": "bonus action",
+      "description": "Once per short rest, move up to half speed toward a visible enemy without provoking opportunity attacks."
+    },
+    {
+      "level": 3,
+      "name": "Pack Tactics",
+      "kind": "trait",
+      "description": "Advantage on attacks against a creature if at least one conscious ally is within 5 ft. of the target."
+    },
+    {
+      "level": 5,
+      "name": "Regeneration",
+      "kind": "trait",
+      "description": "Regain L HP at start of turn if at least 1 HP, unless damaged by silver or fire since last turn or currently in contact with silver. No party-size modifier."
+    },
+    {
+      "level": 5,
+      "name": "Multiattack",
+      "kind": "trait",
+      "description": "Two attacks per Attack action using weapons available in current form."
+    },
+    {
+      "level": 6,
+      "name": "Lycanthropic Resistance",
+      "kind": "trait",
+      "description": "Resistance to bludgeoning, piercing and slashing damage from nonmagical, nonsilvered weapons. No weapon immunity."
+    },
+    {
+      "level": 7,
+      "name": "Howl of Terror",
+      "kind": "action",
+      "description": "Hybrid or wolf form; recharge 6. Enemies within 30 ft. who can hear it make a scaled Wisdom save or become frightened for up to 1 minute; repeat save at end of each turn. Success grants immunity to this werewolf's Howl for 24 hours."
+    },
+    {
+      "level": 9,
+      "name": "Pounce",
+      "kind": "trait",
+      "description": "Once on its turn, after moving at least 20 ft. straight toward a target and hitting with Bite or Claws, target makes scaled Strength save or falls prone. No additional attack."
+    },
+    {
+      "level": 10,
+      "name": "Cursed Bite",
+      "kind": "trait",
+      "description": "Humanoid damaged by Bite makes scaled Constitution save or is temporarily afflicted with lycanthropic fever: disadvantage on Wisdom checks for 1 minute. Repeat save at end of each turn; remove curse or end of encounter also ends effect. Does not permanently transform heroes; repeated applications do not stack."
+    },
+    {
+      "level": 11,
+      "name": "Greater Multiattack",
+      "kind": "trait",
+      "description": "Three attacks per Attack action using current-form weapons."
+    },
+    {
+      "level": 13,
+      "name": "Moon Frenzy",
+      "kind": "bonus action",
+      "description": "Under a full moon, recharge 5–6. Gain advantage on attacks and saving throws for up to 1 minute. While active, must pursue or attack enemies if able. Cannot reactivate while active; advantage never stacks."
+    },
+    {
+      "level": 14,
+      "name": "Relentless Hunter",
+      "kind": "trait",
+      "description": "Advantage on saving throws and ability checks to avoid or escape restraint or being knocked prone."
+    },
+    {
+      "level": 15,
+      "name": "Alpha Howl",
+      "kind": "action",
+      "description": "Once per short rest, other werewolf allies within 30 ft. who hear the howl gain temporary HP equal to H and may move up to 10 ft. toward a visible enemy using their reaction. No stacking of temporary HP or repeated Alpha Howl movement on the same round."
+    },
+    {
+      "level": 17,
+      "name": "Legendary Resistance",
+      "kind": "trait",
+      "description": "Once per day turn a failed save into success."
+    },
+    {
+      "level": 18,
+      "name": "Legendary Pursuit",
+      "kind": "legendary action",
+      "description": "Once per round at the end of another creature's turn, move up to speed without provoking opportunity attacks. No additional attacks."
+    },
+    {
+      "level": 19,
+      "name": "Greater Regeneration",
+      "kind": "trait",
+      "description": "Regeneration becomes 2L HP per turn; same suppression rules."
+    },
+    {
+      "level": 20,
+      "name": "Apex Werewolf",
+      "kind": "trait",
+      "description": "Legendary Resistance becomes twice per day. Moon Frenzy recharges on 4–6 instead of 5–6; still cannot reactivate while active."
+    }
+  ],
+  "defenses": {
+    "conditionImmunities": [],
+    "damageImmunities": [],
+    "resistances": [],
+    "vulnerabilities": []
+  }
+}

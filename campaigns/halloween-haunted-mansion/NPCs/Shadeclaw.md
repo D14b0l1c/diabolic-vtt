@@ -51,7 +51,7 @@ audience: dm
 
 ## Campaign-specific assistance (DM only)
 
-Once per solo hero per lair, choose one Shadeclaw aid: **Winged Distraction** (boss has disadvantage on its next attack); **Dragon's Fortune** (reroll one attack, ability check or saving throw, including the DC 15 Essence containment save, accepting the new result); or **Protective Instinct** (reduce incoming damage to that hero by 1d6 + their proficiency bonus, minimum zero damage). The three options share one use, refreshed each lair. No rerolls of Devil's Die, candy dice or encounter-generation dice. Multiple simultaneous solo heroes may each receive a magical projection of the single familiar. This aid is independent of Alistair's trust. Shadeclaw has no independent combat turn, cannot collect Essences or receive candy effects, and may communicate simple warnings without resolving mandatory clues or traps for the heroes.
+Once per solo hero per lair, choose one Shadeclaw aid: **Winged Distraction** (one chosen hostile monster has disadvantage on its next attack); **Dragon's Fortune** (reroll one attack, ability check or saving throw, including the DC 15 Essence containment save, accepting the new result); or **Protective Instinct** (reduce incoming damage to that hero by 1d6 + their proficiency bonus, minimum zero damage). The three options share one use, refreshed each lair. No rerolls of Devil's Die, candy dice or encounter-generation dice. Multiple simultaneous solo heroes may each receive a magical projection of the single familiar. This aid is independent of Alistair's trust. Shadeclaw has no independent combat turn, cannot collect Essences or receive candy effects, and may communicate simple warnings without resolving mandatory clues or traps for the heroes.
 
 **Shadeclaw's Sacrifice:** once per final battle, independent of trust, when damage would reduce a hero to 0 HP, Shadeclaw intervenes and the hero remains at 1 HP instead. Shadeclaw vanishes in smoke, cannot assist again during that fight, and returns at dawn if Umbraeth is defeated.
 
@@ -59,3 +59,5 @@ Shadeclaw takes a liking to one hero but assists all eligible heroes equally. Ge
 
 ## Recall of fallen heroes
 On confirmed solo hero death, automatically return the body and equipment to Alistair's hall, independent of trust or remaining solo aid. Recall is not resurrection and grants no unearned Essence. Other groups continue in the shared round. See [[Dungeon Master's Guide]].
+
+**Solo eligibility:** Determine actual encounter membership after matching destinations merge. Merged groups receive no selectable solo aid; losing allies mid-combat does not unlock it. Automatic body recall remains independent of aid eligibility. See [[Dungeon Master's Guide]].

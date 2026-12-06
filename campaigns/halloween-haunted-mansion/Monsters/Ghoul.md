@@ -12,46 +12,74 @@ tags:
 cr: 1
 creature: "Medium Undead, Chaotic Evil"
 ac: 12
-hp: 30
+hp: 21
 speed: "30 ft."
 lair: "[[13 Ghoul Cold Storage]]"
 essence:
   - "Essence of Torment"
 image: "[[Ghoul.webp]]"
 audience: dm
+base_level: 1
+max_level: 20
 ---
+
 # Ghoul
 
 ![[Ghoul.webp|320]]  ![[Ghoul token.png|120]]
 
 **Lair:** [[13 Ghoul Cold Storage]] · **Drops:** Essence of Torment (see [[Essence]])
 
+
 *Medium Undead, Chaotic Evil*
 
-| AC | HP | Speed | CR | XP |
-|---|---|---|---|---|
-| 12  | 30 (4d8 + 12) | 30 ft. | 1 | 200 |
+Insatiable hunger and torment; it hoards the remains of a Halloween feast that never satisfies it.
 
-| STR | DEX | CON | INT | WIS | CHA |
-|---|---|---|---|---|---|
-| 13 | 15 | 16 | 7 | 10 | 6 |
+L = locked highest active hero level (1–20); H = ceil(L/2). D20 14; D4 per group, sum matching destinations. HP 12 + 9L, AC 12 + floor(L/3), DC 10 + floor(L/2), attack 3 + H, damage (1 + floor(L/4))d8 + H. One attack L1–4, two L5–10, three L11–20. Special actions replace Attack action. Shared Tricks after scaling. No group-size discount. Speed 30 ft.. Skills stealth, perception, athletics, survival; saves dex, con. Base condition immunities: charmed, exhaustion, poisoned. Damage immunities: poison. Vulnerabilities: none. Later defenses unlock below.
 
-- **Senses:** Darkvision 60 ft., Passive Perception 12
-- **Languages:** Common
-- **Damage immunities:** Poison
-- **Resistances:** Necrotic
-- **Condition immunities:** Charmed, Exhaustion, Poisoned  
+| L | HP | AC | STR | DEX | CON | INT | WIS | CHA | PB | Unlock |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | 21 | 12 | 13 | 15 | 13 | 7 | 10 | 6 | +2 | Bite, Claws, Undead Hunger |
+| 2 | 30 | 12 | 13 | 15 | 13 | 7 | 10 | 6 | +2 | Numbing Claw |
+| 3 | 39 | 13 | 13 | 15 | 13 | 7 | 10 | 6 | +2 | Savage Hunger |
+| 4 | 48 | 13 | 14 | 16 | 14 | 7 | 11 | 6 | +2 | Scaled stats / attributes |
+| 5 | 57 | 13 | 14 | 16 | 14 | 7 | 11 | 6 | +3 | Multiattack |
+| 6 | 66 | 14 | 14 | 16 | 14 | 7 | 11 | 6 | +3 | Ravenous Leap |
+| 7 | 75 | 14 | 14 | 16 | 14 | 7 | 11 | 6 | +3 | Undead Fortitude |
+| 8 | 84 | 14 | 15 | 17 | 15 | 7 | 12 | 6 | +3 | Scaled stats / attributes |
+| 9 | 93 | 15 | 15 | 17 | 15 | 7 | 12 | 6 | +4 | Foul Stench |
+| 10 | 102 | 15 | 15 | 17 | 15 | 7 | 12 | 6 | +4 | Paralyzing Claw |
+| 11 | 111 | 15 | 15 | 17 | 15 | 7 | 12 | 6 | +4 | Greater Multiattack |
+| 12 | 120 | 16 | 16 | 18 | 16 | 7 | 13 | 6 | +4 | Scaled stats / attributes |
+| 13 | 129 | 16 | 16 | 18 | 16 | 7 | 13 | 6 | +5 | Rising Hands |
+| 14 | 138 | 16 | 16 | 18 | 16 | 7 | 13 | 6 | +5 | Feast of Torment |
+| 15 | 147 | 17 | 16 | 18 | 16 | 7 | 13 | 6 | +5 | Maggot Swarm |
+| 16 | 156 | 17 | 17 | 19 | 17 | 7 | 14 | 6 | +5 | Scaled stats / attributes |
+| 17 | 165 | 17 | 17 | 19 | 17 | 7 | 14 | 6 | +6 | Legendary Resistance |
+| 18 | 174 | 18 | 17 | 19 | 17 | 7 | 14 | 6 | +6 | Ravenous Pursuit |
+| 19 | 183 | 18 | 17 | 19 | 17 | 7 | 14 | 6 | +6 | Frozen Hunger |
+| 20 | 192 | 18 | 18 | 20 | 18 | 7 | 15 | 6 | +6 | Never Sated |
 
-## Traits
+## Level-gated abilities
 
-- **Undead Fortitude** — If damage reduces the ghoul to 0 hit points, it must make a Constitution saving throw with a DC of 5 + the damage taken, unless the damage is radiant or from a critical hit. On a success, the ghoul drops to 1 hit point instead.
-- **Keen Smell** — The ghoul has advantage on Wisdom (Perception) checks that rely on smell.
-- **Savage Hunger** — The ghoul can feast on the corpse of a humanoid. If it does so for 1 minute, it regains 2d8 hit points. Once used, it can't do this again until it finishes a short or long rest.
+- **L1 — Bite (attack):** 5-ft melee piercing damage.
+- **L1 — Claws (attack):** 5-ft melee slashing damage.
+- **L1 — Undead Hunger (trait):** Darkvision 60 ft., Common; no air, food, drink or sleep; advantage on smell-based Perception.
+- **L2 — Numbing Claw (trait):** Once per turn on claw hit living target Constitution save or no reactions until start of next turn; nonstacking.
+- **L3 — Savage Hunger (action):** Once per encounter feast on unattended lair ration within reach to heal L HP; consumes ration, no attack on downed hero.
+- **L5 — Multiattack (trait):** Two bites/claws per Attack action; necrotic resistance.
+- **L6 — Ravenous Leap (action):** Move up to speed toward visible living enemy; one melee attack if in reach. No bonus attack beyond action.
+- **L7 — Undead Fortitude (trait):** Once per encounter at 0 HP Constitution save DC5+damage, success 1 HP; radiant or critical hit bypass.
+- **L9 — Foul Stench (trait):** Enemies starting within 5 ft. Constitution save or poisoned until start of next turn; one save per turn across Ghouls.
+- **L10 — Paralyzing Claw (trait):** Once per turn after claw hit non-undead target Constitution save or paralyzed until end of next turn; one active paralysis across encounter; successful save grants encounter immunity to paralysis.
+- **L11 — Greater Multiattack (trait):** Three bites/claws per Attack action.
+- **L13 — Rising Hands (action):** Recharge 5–6; 10-ft square within 30 ft. Dexterity save or restrained until end of next turn; target or adjacent ally action to escape with scaled Strength check. One active zone.
+- **L14 — Feast of Torment (trait):** Once per turn bite against frightened living target heals H HP, limited to damage dealt.
+- **L15 — Maggot Swarm (action):** Once per encounter summon one swarm with normal summoned-ally stats, one active ally across encounter; no recursion or Essence.
+- **L17 — Legendary Resistance (trait):** Once per day.
+- **L18 — Ravenous Pursuit (legendary action):** Once per round move half speed toward visible living creature without opportunity attacks.
+- **L19 — Frozen Hunger (trait):** Savage Hunger heals 2L; gain cold resistance.
+- **L20 — Never Sated (trait):** Legendary Resistance twice/day; Fortitude twice per encounter.
 
-## Actions
+## Essence of Torment
 
-- **Multiattack** — The ghoul makes two attacks: one with its bite and one with its claws.
-- **Bite** (attack_tohit: +3; attack_damage: 2d6 + 3; attack_damagetype: piercing; attack_range: 5 ft.)
-- **Claws** (attack_tohit: +4; attack_damage: 2d4 + 2; attack_damagetype: slashing; attack_range: 5 ft.) — If the target is a creature other than an undead, it must succeed on a DC 10 Constitution saving throw or be paralyzed for 1 minute. The target can repeat the saving throw at the end of each of its turns, ending the effect on itself on a success
-- **Legendary Actions** — The ghoul can take 1 legendary action at the end of another creature’s turn, choosing from the options below: Ravenous Leap: The ghoul moves up to its speed toward a target without provoking opportunity attacks. Feast (Costs 1 Action): The ghoul makes a bite attack against a prone target.
-- **Lair Actions** — If the ghoul is in its lair (like a crypt or graveyard), it can use the following lair actions on initiative count 20 (losing ties): Foul Stench: The lair fills with a rancid smell. Each creature in the lair must succeed on a DC 12 Constitution saving throw or become poisoned for 1 minute. Rising Dead: 1d4 skeletal hands rise from the ground in a 10foot area, grappling creatures. Each creature in the area must succeed on a DC 12 Dexterity saving throw or be restrained by the hands.
+Immunity to being frightened; dark circles under eyes as if haunted by hunger. Original Essence rules unchanged; see [[Essence]]. Keep original art and token. Playtesting pending.

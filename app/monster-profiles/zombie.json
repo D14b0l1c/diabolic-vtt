@@ -1,0 +1,199 @@
+{
+  "name": "Zombie",
+  "baseLevel": 1,
+  "maxLevel": 20,
+  "baseAttributes": {
+    "str": 13,
+    "dex": 6,
+    "con": 16,
+    "int": 3,
+    "wis": 6,
+    "cha": 5
+  },
+  "attributeIncreases": [
+    {
+      "level": 4,
+      "str": 1,
+      "con": 1
+    },
+    {
+      "level": 8,
+      "str": 1,
+      "con": 1,
+      "wis": 1
+    },
+    {
+      "level": 10,
+      "dex": 1
+    },
+    {
+      "level": 12,
+      "str": 2,
+      "con": 1
+    },
+    {
+      "level": 16,
+      "str": 1,
+      "con": 1,
+      "wis": 1
+    },
+    {
+      "level": 20,
+      "str": 2,
+      "dex": 1
+    }
+  ],
+  "skills": {
+    "athletics": "str",
+    "perception": "wis"
+  },
+  "saves": [
+    "con",
+    "wis"
+  ],
+  "scaling": {
+    "hp": {
+      "base": 20,
+      "perLevel": 12
+    },
+    "ac": {
+      "base": 8,
+      "levelDivisor": 3
+    }
+  },
+  "abilities": [
+    {
+      "level": 1,
+      "name": "Gravedigger's Slam",
+      "kind": "attack",
+      "description": "Melee reach 5 ft.; scaled normal bludgeoning damage with hands or shovel."
+    },
+    {
+      "level": 1,
+      "name": "Ravenous Bite",
+      "kind": "attack",
+      "description": "Melee reach 5 ft.; scaled normal piercing damage. Infection unlocks at L10."
+    },
+    {
+      "level": 1,
+      "name": "Undead Fortitude",
+      "kind": "trait",
+      "description": "Once per encounter when reduced to 0 HP, make a Constitution save DC 5 + damage taken; success leaves 1 HP. Radiant damage and critical hits bypass this trait. A bypass does not expend an attempt."
+    },
+    {
+      "level": 1,
+      "name": "Undead Nature",
+      "kind": "trait",
+      "description": "Needs no air, food, drink or sleep. Darkvision 60 ft.; speed 20 ft.; understands languages known in life but cannot speak."
+    },
+    {
+      "level": 2,
+      "name": "Relentless Hunger",
+      "kind": "trait",
+      "description": "Senses incapacitated living creatures within 30 ft. that are not behind total cover. May prioritize approaching them using normal movement and actions. No automatic attacks or death-save exceptions."
+    },
+    {
+      "level": 3,
+      "name": "Graveyard Grasp",
+      "kind": "attack",
+      "description": "Replace one Slam with a normal 2014 grapple contest using Athletics; only one target grappled by this Zombie at a time."
+    },
+    {
+      "level": 5,
+      "name": "Multiattack",
+      "kind": "trait",
+      "description": "Two attacks per Attack action, using Slam or Bite; Graveyard Grasp may replace one Slam."
+    },
+    {
+      "level": 6,
+      "name": "Rotting Flesh",
+      "kind": "trait",
+      "description": "Resistance to necrotic damage."
+    },
+    {
+      "level": 7,
+      "name": "Suffering Burst",
+      "kind": "trait",
+      "description": "Once per encounter when critically hit, creatures within 10 ft. other than this Zombie make scaled Constitution saves or are poisoned until end of their next turn. Resolve even if the critical hit destroys it. Poison immunity applies."
+    },
+    {
+      "level": 9,
+      "name": "Crawling Dead",
+      "kind": "trait",
+      "description": "Crawling while prone costs no additional movement; ordinary difficult terrain and prone attack modifiers still apply."
+    },
+    {
+      "level": 10,
+      "name": "Zombie Rot",
+      "kind": "trait",
+      "description": "Once per target per round, a humanoid damaged by Bite makes scaled Constitution save or cannot regain HP until end of its next turn. Repeat save at end of turn to end infection early. Lesser restoration or remove curse ends it. No stacking; ends at encounter resolution."
+    },
+    {
+      "level": 10,
+      "name": "Paralysis Immunity",
+      "kind": "trait",
+      "description": "Immune to the paralyzed condition."
+    },
+    {
+      "level": 11,
+      "name": "Greater Multiattack",
+      "kind": "trait",
+      "description": "Three attacks per Attack action; Graveyard Grasp may replace at most one Slam."
+    },
+    {
+      "level": 13,
+      "name": "Death's Embrace",
+      "kind": "trait",
+      "description": "At start of this Zombie's turn, one living creature grappled by it takes H necrotic damage. A target takes this effect at most once per round across Zombies."
+    },
+    {
+      "level": 14,
+      "name": "Unearthed",
+      "kind": "action",
+      "description": "Once per encounter, move through grave soil to a visible unoccupied square of soil within 20 ft. without provoking opportunity attacks. Cannot pass through stone, walls or occupied spaces. Movement consumes the action."
+    },
+    {
+      "level": 15,
+      "name": "Rising Dead",
+      "kind": "action",
+      "description": "Once per encounter animate one corpse in an accessible grave as a summoned ally with normal summoned-ally statistics from Lair Scaling, no profile abilities. At most one active summoned ally across the encounter; no recursive summoning or additional Essence."
+    },
+    {
+      "level": 17,
+      "name": "Refusal to Rest",
+      "kind": "trait",
+      "description": "Undead Fortitude allows two attempts per encounter instead of one."
+    },
+    {
+      "level": 18,
+      "name": "Graveborn Pursuit",
+      "kind": "legendary action",
+      "description": "Once per round at end of another creature's turn, move up to half speed toward a visible living enemy without provoking opportunity attacks. No additional attacks."
+    },
+    {
+      "level": 19,
+      "name": "Greater Zombie Rot",
+      "kind": "trait",
+      "description": "Zombie Rot now lasts up to 1 minute, repeats Constitution save at end of each turn, deals H d4 necrotic at start of infected target's turn and prevents healing while active. Ends on successful save, lesser restoration, remove curse or encounter resolution. One infection per target; no stacking."
+    },
+    {
+      "level": 20,
+      "name": "Eternal Suffering",
+      "kind": "trait",
+      "description": "Undead Fortitude allows three attempts per encounter instead of two. Increased HP follows the unique Zombie scaling formula; no additional unlisted HP bonus."
+    }
+  ],
+  "defenses": {
+    "conditionImmunities": [
+      "charmed",
+      "exhaustion",
+      "frightened",
+      "poisoned"
+    ],
+    "damageImmunities": [
+      "poison"
+    ],
+    "resistances": [],
+    "vulnerabilities": []
+  }
+}

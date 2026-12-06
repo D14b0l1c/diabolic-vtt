@@ -11,47 +11,74 @@ tags:
   - "halloween-mansion/pumpkin-headed-monster"
 cr: 5
 creature: "Medium Plant, Neutral Evil"
-ac: 14
-hp: 85
+ac: 12
+hp: 27
 speed: "30 ft."
 lair: "[[20 Pumpkin-Headed Monster Patch]]"
 essence:
   - "Essence of Harvest"
 image: "[[Pumpkin-Headed Monster.webp]]"
 audience: dm
+base_level: 1
+max_level: 20
 ---
+
 # Pumpkin-Headed Monster
 
 ![[Pumpkin-Headed Monster.webp|320]]  ![[Pumpkin-Headed Monster token.png|120]]
 
 **Lair:** [[20 Pumpkin-Headed Monster Patch]] · **Drops:** Essence of Harvest (see [[Essence]])
 
+
 *Medium Plant, Neutral Evil*
 
-| AC | HP | Speed | CR | XP |
-|---|---|---|---|---|
-| 14  | 85  (10d8 + 40) | 30 ft. | 5 | 1800 |
+Corrupted Halloween harvest; living jack-o'-lanterns guard seeds that should never have been planted.
 
-| STR | DEX | CON | INT | WIS | CHA |
-|---|---|---|---|---|---|
-| 18 | 12 | 18 | 6 |  | 8 |
+L = locked highest active hero level (1–20); H = ceil(L/2). D20 19; D4 per group, sum matching destinations. HP 17 + 10L, AC 12 + floor(L/3), DC 10 + floor(L/2), attack 3 + H, damage (1 + floor(L/4))d8 + H. One attack L1–4, two L5–10, three L11–20. Special actions replace Attack action. Shared Tricks after scaling. No group-size discount. Speed 30 ft.. Skills athletics, perception, stealth, survival; saves str, con. Base condition immunities: charmed, frightened, poisoned. Damage immunities: poison. Vulnerabilities: fire. Later defenses unlock below.
 
-- **Senses:** Darkvision 60 ft., Passive Perception 13
-- **Languages:** Common, understands but cannot speak
-- **Damage immunities:** Poison, Necrotic
-- **Resistances:** Bludgeoning, Piercing, and Slashing from non-magical weapons
-- **Vulnerabilities:** Fire
-- **Condition immunities:** Charmed, Frightened, Poisoned
+| L | HP | AC | STR | DEX | CON | INT | WIS | CHA | PB | Unlock |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | 27 | 12 | 14 | 12 | 15 | 6 | 10 | 8 | +2 | Claw, Cursed Harvest |
+| 2 | 37 | 12 | 14 | 12 | 15 | 6 | 10 | 8 | +2 | Pumpkin Bomb |
+| 3 | 47 | 13 | 14 | 12 | 15 | 6 | 10 | 8 | +2 | Fearful Gaze |
+| 4 | 57 | 13 | 15 | 13 | 16 | 6 | 11 | 8 | +2 | Scaled stats / attributes |
+| 5 | 67 | 13 | 15 | 13 | 16 | 6 | 11 | 8 | +3 | Multiattack |
+| 6 | 77 | 14 | 15 | 13 | 16 | 6 | 11 | 8 | +3 | Pumpkin Regeneration |
+| 7 | 87 | 14 | 15 | 13 | 16 | 6 | 11 | 8 | +3 | Vine Entangle |
+| 8 | 97 | 14 | 16 | 14 | 17 | 6 | 12 | 8 | +3 | Scaled stats / attributes |
+| 9 | 107 | 15 | 16 | 14 | 17 | 6 | 12 | 8 | +4 | Rotten Aura |
+| 10 | 117 | 15 | 16 | 14 | 17 | 6 | 12 | 8 | +4 | Hardened Rind |
+| 11 | 127 | 15 | 16 | 14 | 17 | 6 | 12 | 8 | +4 | Greater Multiattack |
+| 12 | 137 | 16 | 17 | 15 | 18 | 6 | 13 | 8 | +4 | Scaled stats / attributes |
+| 13 | 147 | 16 | 17 | 15 | 18 | 6 | 13 | 8 | +5 | Seedling Servant |
+| 14 | 157 | 16 | 17 | 15 | 18 | 6 | 13 | 8 | +5 | Lantern Flare |
+| 15 | 167 | 17 | 17 | 15 | 18 | 6 | 13 | 8 | +5 | Harvest Reaper |
+| 16 | 177 | 17 | 18 | 16 | 19 | 6 | 14 | 8 | +5 | Scaled stats / attributes |
+| 17 | 187 | 17 | 18 | 16 | 19 | 6 | 14 | 8 | +6 | Legendary Resistance |
+| 18 | 197 | 18 | 18 | 16 | 19 | 6 | 14 | 8 | +6 | Rootwalk |
+| 19 | 207 | 18 | 18 | 16 | 19 | 6 | 14 | 8 | +6 | Undying Harvest |
+| 20 | 217 | 18 | 19 | 17 | 20 | 6 | 15 | 8 | +6 | King of the Pumpkin Patch |
 
-## Traits
+## Level-gated abilities
 
-- **Undying Regeneration** — The Pumpkin-headed Monster regains 10 hit points at the start of its turn if it has at least 1 hit point remaining. It does not regenerate if it has taken fire damage on the previous turn.
-- **Fearful Gaze** — As an action, the Pumpkin-headed Monster can force a creature it can see within 30 feet to make a DC 14 Wisdom saving throw. On a failed save, the creature is frightened of the monster for 1 minute. The creature can repeat the saving throw at the end of each of its turns, ending the effect on itself on a success.
-- **Pumpkin Bombs** — Ranged Weapon Attack: +5 to hit, range 30/60 ft., one target. Hit: 13 (3d6 + 4) fire damage. On a hit, the bomb explodes in a 10-foot radius. Each creature within the radius must succeed on a DC 14 Dexterity saving throw or take 9 (2d8) fire damage.
-- **Pumpkin Vine Entangle (Recharge 5-6)** — The monster can summon vines from the ground in a 20-foot radius centered on itself. Each creature in the area must succeed on a DC 14 Strength saving throw or become restrained for 1 minute. A creature can use its action to make a DC 14 Strength check to free itself or another creature within reach.
-- **Rotten Aura** — The Pumpkin-headed Monster exudes a foul, rotting stench. Any creature that starts its turn within 5 feet of the monster must succeed on a DC 14 Constitution saving throw or be poisoned until the start of its next turn.
+- **L1 — Claw (attack):** 5-ft melee slashing damage.
+- **L1 — Cursed Harvest (trait):** Darkvision 60 ft.; understands Common but cannot speak; fire vulnerability.
+- **L2 — Pumpkin Bomb (action):** One 10-ft radius within 30 ft. Dexterity save H d6 fire half; no separate impact damage; one activation across Pumpkin monsters per round.
+- **L3 — Fearful Gaze (action):** Visible enemy within 30 ft. Wisdom save or frightened until end of next turn; success grants encounter immunity.
+- **L5 — Multiattack (trait):** Two claws per Attack action.
+- **L6 — Pumpkin Regeneration (trait):** Heal L at start of turn while at least 1 HP; fire damage since previous turn or severed roots suppresses.
+- **L7 — Vine Entangle (action):** Recharge 5–6; 10-ft radius within 30 ft. Strength save or restrained until end of next turn; target/adjacent ally action scaled Strength check to escape. One active zone.
+- **L9 — Rotten Aura (trait):** Enemy starting within 5 ft. Constitution save or poisoned until start of next turn; one save per turn across Pumpkin monsters.
+- **L10 — Hardened Rind (trait):** Necrotic immunity and nonmagical weapon resistance.
+- **L11 — Greater Multiattack (trait):** Three claws per Attack action.
+- **L13 — Seedling Servant (action):** Once per encounter summon one vine ally with normal summoned-ally stats; one active across encounter, no recursion or Essence.
+- **L14 — Lantern Flare (action):** Recharge 6; enemies within 15 ft. Constitution save H d8 fire half, blinded until end of next turn on failure; one activation per round across monsters.
+- **L15 — Harvest Reaper (action):** Once per encounter 15-ft radius within 30 ft. Dexterity save 2H d10 slashing half; one activation across monsters per round.
+- **L17 — Legendary Resistance (trait):** Once per day.
+- **L18 — Rootwalk (legendary action):** Once per round move half speed through vegetation without opportunity attacks.
+- **L19 — Undying Harvest (trait):** Regeneration increases to 2L; suppression unchanged.
+- **L20 — King of the Pumpkin Patch (trait):** Legendary Resistance twice/day; Vine Entangle recharge 4–6.
 
-## Actions
+## Essence of Harvest
 
-- **Multiattack** — The Pumpkin-headed Monster makes two claw attacks.
-- **Claw** (attack_tohit: +6; attack_damage: 2d6 + 4; attack_damagetype: slashing; attack_range: 5 ft.)
+Critical hits deal an additional die of damage; skin develops orange tint and faint pumpkin-spice scent. Original Essence rules unchanged; see [[Essence]]. Keep original art and token. Playtesting pending.

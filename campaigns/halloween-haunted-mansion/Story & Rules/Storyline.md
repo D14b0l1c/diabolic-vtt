@@ -42,7 +42,7 @@ audience: dm
 If any hero asks about their existing Halloween candy before the first expedition, Alistair unlocks a one-time reward for all heroes: each rolls 1d20 for the number of magical Treats, then that many d20s on the Treat table only. No D4, no clock cost, no trust requirement; cumulative individual modifiers stack. Do not volunteer this secret. See [[00 Start]] and [[Tricks-or-Treats]].
 
 ## Act 2: The Twenty Doors (variable number of sessions)
-**Clock:** The mansion starts at 7:00 PM. Each expedition round costs 30 minutes total, whether the party stays together or splits into simultaneous groups. Each group rolls once; matching destinations still yield one Essence per successful committed group roll. Resolve all groups and reunite survivors before advancing the clock once, including failed rounds. Maximum ten expedition rounds, not ten individual rolls. Stop launching rounds at five unique bottled types or midnight. The tenth round may supply the final type; summon at midnight and defeat Umbraeth before dawn or be trapped forever. No extra expedition rewards while waiting for midnight.
+**Clock:** The mansion starts at 7:00 PM. Each expedition round costs 30 minutes total, whether the party stays together or splits into simultaneous groups. Each group rolls one D20 destination and one D4 monster quantity; matching destinations still yield one Essence per successful committed group roll. Resolve all groups and reunite survivors before advancing the clock once, including failed rounds. Maximum ten expedition rounds, not ten individual rolls. Stop launching rounds at five unique bottled types or midnight. The tenth round may supply the final type; summon at midnight and defeat Umbraeth before dawn or be trapped forever. No extra expedition rewards while waiting for midnight.
 
 - Lairs can be run **together or split** (see [[Lair Scaling]]). Split runs: alternate between groups every 15–20 minutes and **end each switch on a cliffhanger**.
 - Between lairs, back in the hall:
@@ -63,7 +63,7 @@ If any hero asks about their existing Halloween candy before the first expeditio
 **Alistair's warning (say it the first time anyone suggests splitting up):**
 > "A word of caution, honored guests. The house measures you by your **strongest**. Whatever waits behind that door was made for the mightiest among you, whether or not the mightiest walks through it. Go alone only if you are ready to die alone."
 
-This is on purpose: the campaign **pushes the party to team up**. A lower-level hero who goes alone faces monsters built for the highest-level hero (L), with no level catch-up. Only the usual solo help applies (⅓ boss HP, at most 1 minion, Shadeclaw once).
+This is on purpose: the campaign **pushes the party to team up**. A lower-level hero who goes alone faces monsters built for the highest-level hero (L), with no level catch-up. Individual monster stats do not decrease for solo heroes; Shadeclaw's one use applies only to actual solo encounters.
 
 **How they tell him matters (play it in character):**
 
@@ -76,21 +76,21 @@ This is on purpose: the campaign **pushes the party to team up**. A lower-level 
 | They try to swap rolls, reroll, or change the plan after rolling | The house won't allow it: the doors slam and drag the heroes through as rolled. **No short rest** after that lair, and **trust −1**. |
 | They won't decide | The clock ticks. After a minute of real-time arguing, Alistair rolls the die himself and sends **everyone** through as one team. |
 
-- **Splitting** gets more lairs done per hour but is riskier (fewer heroes means less help, even though the boss's HP also drops). **Teaming up** is safer.
+- **Splitting** gets more lairs done per hour but is riskier (fewer heroes means less help and more independent D4 quantity rolls). **Teaming up** is safer.
 - **Running a split:** play each group's lair in turns of 15–20 minutes, cutting away on a cliffhanger. Groups meet back in the hall when all are done; the clock advances 30 minutes per completed expedition round.
 
 ### Two groups roll the same lair (at the same time)
 When a split party's rolls land on the **same number**, every group goes through to the **same lair**: they burst in from different sides and **everyone fights together**.
-- **Each group rolls its own monster setup**, using its own size (−1 per hero short of 3): its own **minion count** and **toughness roll**, and its own **lair twist**. All of it is on the field at once. If two twists match, use it once.
-- **One boss** for the whole fight: its HP uses **all heroes present** (× heroes ÷ 3). Because two doors opened onto it, it's **angry**: +1 attack per turn, the same as a second visit.
+- **Each group rolls its own D4 monster quantity and D6 twist.** Sum quantities for matching destinations; identical twists apply once.
+- **All rolled monsters use the locked L** with full individual HP and no extra attack modifier for merged groups.
 - Each committed roll yields one Essence (two matching groups = two copies). Only the first bottled copy of each type advances progress and unlocks the next ordered clue; a hero cannot absorb the same kind twice.
 - Initiative: everyone rolls together; groups can help each other freely.
 
 ### Going back into a lair (a repeated roll)
 - The lair has **reset**: the boss is back, with a fresh scar from last time, and it **remembers the heroes**.
-- **Boss:** use the boss row for the current L, then add **+1 attack per turn** (or legendary action if it has them).
-- **Minions:** roll as normal, but the toughness roll is **automatically 6** (one elite).
-- **Twist:** roll the d6 again; on a repeat, use the next row down.
+- **Monsters:** recalculate L before the next expedition and roll fresh D4 quantities.
+- **No automatic minions or elite toughness**; use only explicit unlocked summoning abilities.
+- **Twist:** roll the d6 again; on a repeat, use the next row down (6 wraps to 1).
 - **Trap:** the old trap is still there **and** the heroes know it (advantage on the save), but there's a new one at hard DC.
 - **Essence:** a second copy of the same Essence. A hero can't absorb the same kind twice (bottle it, or another hero takes it).
 - **Clue:** unlock the next ordered clue only if a new distinct bottled type advances the summoning objective.
@@ -186,3 +186,15 @@ Each lair's **Scene** section has a read-aloud, trap, fight, clue spot and Essen
 - A long rest is granted between real-world game sessions, not on demand. It costs no mansion clock time; apply 2014 recovery rules (full HP, spent Hit Dice up to half total, minimum one, and appropriate class resources). These are campaign-specific exceptions to normal rest durations. Dead heroes cannot rest.
 - Personal Treats, shared Tricks and absorbed Essence powers persist through rests, subject to their original usage limits. Confirmed death still removes personal Treats, absorbed powers and marks.
 - Record pending milestone levels for heroes in Alistair's stasis. Apply them upon resurrection before calculating half maximum HP (rounded down, minimum 1); do not restore lost buffs or grant a second award. 
+
+## Approved Devil's Die adjudication
+
+- A cocked die, a die off the table, or a roll before the plan is declared is invalid; correct it without penalty. For accidental duplicate physical or digital rolls, retain the first valid recorded result. Natural 1 and 20 select doors 01 and 20 normally.
+- The Devil's Die is a destination selector, not an attack, check or save. No advantage, disadvantage, Inspiration, magic or other reroll abilities apply. Deliberate attempts to change a committed plan or result are refused and may forfeit the short rest.
+- Tactical retreat within a lair is allowed; voluntary abandonment to return to the hall is not. The mansion releases successful expeditions and the DM resolves recovery of fallen heroes. All groups resolve before the next expedition round.
+
+- Penalize deliberate manipulation or refusal after commitment once per meaningful violation: enforce original groups and destinations, shared trust −1, and forfeit the offending group's short rest. No penalty for genuine physical or technical errors. If no plan is declared after one real-time minute, Alistair rolls for the whole party before any valid commitment.
+- Merge all matching destinations before generating encounters. Freeze encounter scaling during simultaneous fights. Sum each original group's D4 quantity; each rolls a twist separately; identical effects apply once. Award one Essence per successful committed roll.
+- Repeat visits roll fresh quantities and twists; repeated effects advance to the next distinct effect, wrapping. Familiar-trap checks have advantage; add one telegraphed hard trap. No extra attacks or automatic elite minions.
+- Shadeclaw's selectable solo aid is available only to a hero whose actual encounter begins solo, after matching groups merge. A merged group receives no solo aid; losing allies mid-combat does not unlock it. Automatic body recall remains independent of aid eligibility.
+- Resolve the round in order: declare groups and rollers; validate and commit rolls; merge destinations; generate and resolve encounters; recover bodies and reunite; reconcile Essence collection and resurrection sacrifices; award previously unachieved highest unique milestones and ordered clues; apply candy rewards; resolve eligible short rests; advance the Grandfather Clock once by 30 minutes. Failed groups receive no unearned Essence. If all heroes die, use the permanent failure ending.

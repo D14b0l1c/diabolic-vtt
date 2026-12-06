@@ -1,0 +1,230 @@
+{
+  "name": "Haunted Doll",
+  "baseLevel": 1,
+  "maxLevel": 20,
+  "baseAttributes": {
+    "str": 8,
+    "dex": 14,
+    "con": 12,
+    "int": 12,
+    "wis": 12,
+    "cha": 15
+  },
+  "attributeIncreases": [
+    {
+      "level": 4,
+      "dex": 1,
+      "con": 1,
+      "wis": 1,
+      "cha": 1
+    },
+    {
+      "level": 8,
+      "dex": 1,
+      "con": 1,
+      "int": 1,
+      "wis": 1,
+      "cha": 1
+    },
+    {
+      "level": 10,
+      "str": 1
+    },
+    {
+      "level": 12,
+      "dex": 1,
+      "con": 1,
+      "int": 1,
+      "wis": 1,
+      "cha": 1
+    },
+    {
+      "level": 16,
+      "dex": 1,
+      "con": 1,
+      "int": 1,
+      "wis": 1,
+      "cha": 1
+    },
+    {
+      "level": 20,
+      "str": 1,
+      "dex": 2,
+      "con": 1,
+      "int": 1,
+      "wis": 1,
+      "cha": 1
+    }
+  ],
+  "skills": {
+    "stealth": "dex",
+    "sleightOfHand": "dex",
+    "deception": "cha",
+    "performance": "cha",
+    "insight": "wis",
+    "perception": "wis"
+  },
+  "saves": [
+    "dex",
+    "wis",
+    "cha"
+  ],
+  "scaling": {
+    "hp": {
+      "base": 8,
+      "perLevel": 7
+    },
+    "ac": {
+      "base": 14,
+      "levelDivisor": 3
+    },
+    "dc": {
+      "base": 11,
+      "levelDivisor": 2
+    },
+    "damage": {
+      "dieSides": 6
+    }
+  },
+  "abilities": [
+    {
+      "level": 1,
+      "name": "Spectral Hand",
+      "kind": "attack",
+      "description": "5-ft melee necrotic damage."
+    },
+    {
+      "level": 1,
+      "name": "False Innocence",
+      "kind": "trait",
+      "description": "Motionless appears ordinary; Investigation against scaled DC reveals it; movement or attack reveals automatically."
+    },
+    {
+      "level": 1,
+      "name": "Porcelain Shatter",
+      "kind": "trait",
+      "description": "First destruction per encounter: creatures within 5 ft. make scaled Dexterity save, H d4 piercing, half on success. Resolve once even after transfer."
+    },
+    {
+      "level": 1,
+      "name": "Undead Nature",
+      "kind": "trait",
+      "description": "Darkvision 60 ft.; no air, food, drink or sleep. Holy water damage doubled; radiant vulnerability."
+    },
+    {
+      "level": 2,
+      "name": "Don't Blink",
+      "kind": "reaction",
+      "description": "When a hero within 30 ft. ends turn unable to see Doll (cover, darkness or distraction adjudicated openly), move 10 ft. without opportunity attacks."
+    },
+    {
+      "level": 3,
+      "name": "Pull the Strings",
+      "kind": "action",
+      "description": "Visible hero within 30 ft. makes scaled Wisdom save or moves up to 10 ft. along safe accessible ground; one forced movement per hero per round."
+    },
+    {
+      "level": 5,
+      "name": "Multiattack",
+      "kind": "trait",
+      "description": "Two hands per Attack action; cold resistance."
+    },
+    {
+      "level": 6,
+      "name": "Evil Presence",
+      "kind": "trait",
+      "description": "Enemies starting within 10 ft. make scaled Wisdom save or frightened until start of next turn; one save per turn across Dolls, success grants encounter immunity. Gain necrotic resistance."
+    },
+    {
+      "level": 7,
+      "name": "Soulbound",
+      "kind": "trait",
+      "description": "Once per encounter on destruction, transfer to available empty vessel within 30 ft. and return at H HP; consume vessel. Requires intact shared music box; no additional Essence."
+    },
+    {
+      "level": 8,
+      "name": "Poison Resistance",
+      "kind": "trait",
+      "description": "Gain poison damage resistance."
+    },
+    {
+      "level": 9,
+      "name": "Curse of the Doll",
+      "kind": "action",
+      "description": "Recharge 5–6; visible target within 30 ft. Charisma save or H d6 psychic and disadvantage on next attack before end of next turn; half damage and no curse on success. Nonstacking."
+    },
+    {
+      "level": 10,
+      "name": "Magic Resistance",
+      "kind": "trait",
+      "description": "Advantage on saves against spells and magical effects."
+    },
+    {
+      "level": 11,
+      "name": "Greater Multiattack",
+      "kind": "trait",
+      "description": "Three hands per Attack action."
+    },
+    {
+      "level": 12,
+      "name": "Paralysis Immunity",
+      "kind": "trait",
+      "description": "Immune to paralyzed condition."
+    },
+    {
+      "level": 13,
+      "name": "Dollmaker's Workshop",
+      "kind": "action",
+      "description": "Once per encounter animate one unattended non-vessel toy using normal summoned-ally stats; one active ally across encounter, no recursive summon or Essence."
+    },
+    {
+      "level": 14,
+      "name": "Mirror Marionette",
+      "kind": "action",
+      "description": "Visible hero within 30 ft. Charisma save or disadvantage on next attack and no reactions until end of next turn; ally within reach may spend action to sever strings. Nonstacking."
+    },
+    {
+      "level": 15,
+      "name": "Puppet Possession",
+      "kind": "action",
+      "description": "Recharge 6; humanoid within 5 ft. Charisma save or puppet strings control movement and one ordinary melee attack (scaled attack, H d6 bludgeoning) on next turn; cannot spend resources or intentionally self-harm. Ends at end of that turn, on severing strings by adjacent ally action or remove curse. One active across encounter; target immune after save or effect ends."
+    },
+    {
+      "level": 17,
+      "name": "Legendary Resistance",
+      "kind": "trait",
+      "description": "Once per day succeed on failed save."
+    },
+    {
+      "level": 18,
+      "name": "Strings Unseen",
+      "kind": "legendary action",
+      "description": "Once per round move up to speed without opportunity attacks; no attack."
+    },
+    {
+      "level": 19,
+      "name": "Living Dollhouse",
+      "kind": "action",
+      "description": "Once per encounter place up to three temporary 5-ft wall segments within 30 ft., AC12 HP15, lasting three rounds; leave accessible routes and never occupy creatures' squares."
+    },
+    {
+      "level": 20,
+      "name": "Master Puppeteer",
+      "kind": "trait",
+      "description": "Soulbound twice if vessels remain; Legendary Resistance twice/day; Pull the Strings targets up to two heroes with separate saves."
+    }
+  ],
+  "defenses": {
+    "conditionImmunities": [
+      "charmed",
+      "exhaustion",
+      "frightened",
+      "poisoned"
+    ],
+    "damageImmunities": [],
+    "resistances": [],
+    "vulnerabilities": [
+      "radiant"
+    ]
+  }
+}

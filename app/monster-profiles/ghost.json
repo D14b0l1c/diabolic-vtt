@@ -1,0 +1,246 @@
+{
+  "name": "Ghost",
+  "baseLevel": 1,
+  "maxLevel": 20,
+  "baseAttributes": {
+    "str": 7,
+    "dex": 13,
+    "con": 10,
+    "int": 10,
+    "wis": 12,
+    "cha": 15
+  },
+  "attributeIncreases": [
+    {
+      "level": 4,
+      "dex": 1,
+      "int": 1,
+      "wis": 1,
+      "cha": 1
+    },
+    {
+      "level": 5,
+      "con": 1
+    },
+    {
+      "level": 8,
+      "dex": 1,
+      "int": 1,
+      "wis": 1,
+      "cha": 1
+    },
+    {
+      "level": 10,
+      "con": 1
+    },
+    {
+      "level": 12,
+      "dex": 1,
+      "int": 1,
+      "wis": 1,
+      "cha": 1
+    },
+    {
+      "level": 15,
+      "con": 1
+    },
+    {
+      "level": 16,
+      "dex": 1,
+      "int": 1,
+      "wis": 1,
+      "cha": 1
+    },
+    {
+      "level": 20,
+      "dex": 1,
+      "con": 1,
+      "int": 1,
+      "wis": 2,
+      "cha": 1
+    }
+  ],
+  "skills": {
+    "deception": "cha",
+    "stealth": "dex",
+    "perception": "wis",
+    "insight": "wis",
+    "performance": "cha"
+  },
+  "saves": [
+    "wis",
+    "cha"
+  ],
+  "scaling": {
+    "hp": {
+      "base": 12,
+      "perLevel": 8
+    },
+    "ac": {
+      "base": 13,
+      "levelDivisor": 3
+    }
+  },
+  "abilities": [
+    {
+      "level": 1,
+      "name": "Withering Touch",
+      "kind": "attack",
+      "description": "Melee reach 5 ft.; scaled normal necrotic damage."
+    },
+    {
+      "level": 1,
+      "name": "Ethereal Sight",
+      "kind": "trait",
+      "description": "See 60 ft. into the Border Ethereal from Material Plane and vice versa."
+    },
+    {
+      "level": 1,
+      "name": "Incorporeal Movement",
+      "kind": "trait",
+      "description": "Move through creatures and objects as difficult terrain. Ending turn inside an object deals 1d10 force damage; move to nearest accessible unoccupied space if still embedded."
+    },
+    {
+      "level": 1,
+      "name": "Undead Nature",
+      "kind": "trait",
+      "description": "Requires no air, food, drink or sleep; darkvision 60 ft.; fly 40 ft. (hover)."
+    },
+    {
+      "level": 1,
+      "name": "Haunting Weaknesses",
+      "kind": "trait",
+      "description": "Disadvantage on attack rolls and ability checks in sunlight; disadvantage on attacks against a creature visibly presenting a holy symbol."
+    },
+    {
+      "level": 2,
+      "name": "Play with Me",
+      "kind": "action",
+      "description": "One visible hero within 30 ft. makes scaled Wisdom save or must use up to half their available movement on their next turn approaching a visible haunted toy by a safe route. No forced movement into known damaging hazards; no effect if no safe route. One application per target per round."
+    },
+    {
+      "level": 3,
+      "name": "Poltergeist",
+      "kind": "action",
+      "description": "Hurl an unattended small object at one visible enemy within 30 ft.; scaled Dexterity save, H d6 bludgeoning on failure, half on success."
+    },
+    {
+      "level": 5,
+      "name": "Multiattack",
+      "kind": "trait",
+      "description": "Two Withering Touch attacks per Attack action."
+    },
+    {
+      "level": 5,
+      "name": "Cold Immunity",
+      "kind": "trait",
+      "description": "Immune to cold damage."
+    },
+    {
+      "level": 6,
+      "name": "Phantom Chill",
+      "kind": "action",
+      "description": "Enemies within 15 ft. make scaled Constitution saves; H d6 cold and speed reduced by 10 ft. until end of next turn on failure; half damage and no slow on success. Nonstacking, one activation across Ghosts per round."
+    },
+    {
+      "level": 6,
+      "name": "Necrotic Immunity",
+      "kind": "trait",
+      "description": "Immune to necrotic damage."
+    },
+    {
+      "level": 7,
+      "name": "Etherealness",
+      "kind": "action",
+      "description": "Once per encounter enter Border Ethereal; visible from Material Plane but cannot affect or be affected by creatures there. May return as action; automatically returns at start of next turn. No indefinite immunity or encounter escape."
+    },
+    {
+      "level": 8,
+      "name": "Elemental Resistance",
+      "kind": "trait",
+      "description": "Resistant to acid, fire, lightning and thunder."
+    },
+    {
+      "level": 9,
+      "name": "You're It!",
+      "kind": "bonus action",
+      "description": "Once per encounter mark one visible hero within 60 ft. for up to three rounds. Know marked target's location within 60 ft. on same plane and gain 10 ft. movement when pursuing. Marked hero can transfer mark by spending an action to touch a willing ally, or hitting another hero with a touch attack. One mark per encounter at a time; no stacked speed boosts."
+    },
+    {
+      "level": 10,
+      "name": "Possession",
+      "kind": "action",
+      "description": "Recharge 6. Visible humanoid within 5 ft. makes scaled Charisma save. On failure Ghost disappears into target for up to 1 minute; target remains aware but incapacitated and loses control. On possessed target's turn Ghost may move using target's speed and make one melee attack (scaled attack bonus, H d6 bludgeoning), never use class features, spell slots or intentional self-harm. Target repeats Charisma save at end of each turn. Ends on success, body at 0 HP, Ghost ending as bonus action, turn undead forcing it out or similar exorcism; Ghost reappears in accessible unoccupied space within 5 ft. Ghost cannot be directly targeted while possessing except by effects that expel or turn it. After successful initial save or possession ending, target immune for encounter. Maximum one concurrent possession across Ghosts."
+    },
+    {
+      "level": 10,
+      "name": "Spectral Defenses",
+      "kind": "trait",
+      "description": "Resistant to nonmagical bludgeoning, piercing and slashing; immune to paralyzed and petrified conditions."
+    },
+    {
+      "level": 11,
+      "name": "Greater Multiattack",
+      "kind": "trait",
+      "description": "Three Withering Touch attacks per Attack action."
+    },
+    {
+      "level": 13,
+      "name": "Living Playthings",
+      "kind": "action",
+      "description": "Once per encounter animate one nearby unattended haunted toy using normal summoned-ally statistics from Lair Scaling. Maximum one active summoned toy across encounter; no recursive summoning or extra Essence."
+    },
+    {
+      "level": 14,
+      "name": "Spectral Grasp",
+      "kind": "action",
+      "description": "One enemy within 5 ft. makes scaled Constitution save or is restrained until end of its next turn. No damage or additional attacks."
+    },
+    {
+      "level": 15,
+      "name": "Terrifying Shriek",
+      "kind": "action",
+      "description": "Recharge 5–6. Enemies within 30 ft. who can hear make scaled Constitution save or stunned until end of their next turn. At most one Shriek across Ghosts per round; successful save grants immunity to Shriek for remainder of encounter."
+    },
+    {
+      "level": 17,
+      "name": "Legendary Resistance",
+      "kind": "trait",
+      "description": "Once per day turn a failed save into success."
+    },
+    {
+      "level": 18,
+      "name": "Flicker",
+      "kind": "legendary action",
+      "description": "Once per round at end of another creature's turn, move up to 10 ft. without provoking opportunity attacks. No additional attacks."
+    },
+    {
+      "level": 19,
+      "name": "Forgotten Memories",
+      "kind": "action",
+      "description": "Once per encounter create a familiar, illusory memory in a 15-ft radius within 60 ft. Enemies in area make scaled Wisdom save or cannot take reactions and have disadvantage on next attack before end of their next turn. Do not invent a hero's personal history; invite player to describe a harmless memory. No stacking or early campaign clue."
+    },
+    {
+      "level": 20,
+      "name": "Forever Playtime",
+      "kind": "trait",
+      "description": "Possession recharges on 5–6; Legendary Resistance twice per day. All possession duration, immunity and concurrent limits remain."
+    }
+  ],
+  "defenses": {
+    "conditionImmunities": [
+      "charmed",
+      "exhaustion",
+      "frightened",
+      "grappled",
+      "poisoned",
+      "prone",
+      "restrained"
+    ],
+    "damageImmunities": [
+      "poison"
+    ],
+    "resistances": [],
+    "vulnerabilities": []
+  }
+}

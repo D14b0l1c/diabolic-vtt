@@ -22,34 +22,30 @@ audience: dm
 
 ![[07 Skeleton Bone Crypt map.webp]]
 
-## Scene (to write)
+## Scene — DM runbook
 
-- **What they see:** 
-- **Trick / trap / puzzle:** 
-- **The fight:** 
-- **Treasure / essence:** 
-- **Exits:** 
+D20 result 12; original map 18 x 21. Place props in accessible positions, not necessarily printed on map. L is locked highest active hero level, H = ceil(L/2).
+
+> Rows of empty skulls turn as you enter. Paper masks hang from old shields. A bone key turns in a lock by itself, and the sentries raise their weapons.
+
+- **Puzzle / counterplay:** The Nameless Choir: three loose nameplates match three marked empty niches by symbol, not actual guest names. Medium Investigation or Religion action per match. Three matches silence Skull Choir and prevent twist reassembly; no mandatory clue gate. Bludgeoning damage visibly shatters bones.
+- **Fight:** D4 [[Skeleton]] per committed group; sum matching destinations, full individual HP, no automatic minions. Use unlocked profile abilities only; special actions replace Attack action.
+- **Essence:** a small bone key that rattles without being touched. One Essence of Undeath per successful committed group roll after all required monsters fall; resolve containment at reunion.
+- **Clue:** an appropriate prop may deliver the next ordered clue only upon new highest unique bottled milestone. No premature guest identities or storyline revelations.
+- **Exit:** bone-key arch opens to hall.
 
 ## Encounter setup
 
-Build it with [[Lair Scaling]] (boss = the L row, × heroes present ÷ 3 for HP).
+Each group rolls D6; identical twist effects apply once.
 
-- **Boss:** [[Skeleton]]
-- **Minions:** **skeletons** (vulnerable to bludgeoning: they shatter in a spray of bone splinters). Count: T1 **1d4** · T2 **1d4+2** · T3 **1d6+4**, then −1 per missing hero (min 1). Toughness: **1d6** (1–2 weak · 3–5 normal · 6 one elite).
-- **Lair twist (roll 1d6):**
-
-| d6 | Twist |
+| D6 | Twist |
 |---|---|
-| 1–2 | **Bone rain:** the crypt ceiling is made of bones. Loud noises bring down a shower: H d6 bludgeoning to everyone in a 10-ft area. |
-| 3–4 | **Reassembly:** destroyed skeletons rebuild themselves at the end of the next round unless the bones are scattered (bonus action) or hit with radiant. |
-| 5–6 | **Skull choir:** a wall of skulls chants. Spellcasters must make a Con save (lair DC) to cast spells with a verbal component. |
+| 1–2 | Bone rain: once per round after a loud impact (DM telegraphs danger), a marked 10-ft area collapses at next initiative 20; Dexterity save H d6 bludgeoning half. |
+| 3–4 | Reassembly: one destroyed rolled Skeleton returns once with H HP at end of next round unless bones scattered with adjacent action, radiant damage dealt to remains, or puzzle solved; no new monster or Essence. |
+| 5–6 | Skull choir: verbal spellcasters starting within 10 ft. of choir make Constitution save or disadvantage on next spell attack before end of next turn; no spell-slot loss; silence choir by puzzle or AC12 HP10+2L. |
 
 Size: 18 x 21 squares
 
-## Tokens on this page
+## Repeat visits
 
-| Token | Represents | Layer | GM notes |
-|---|---|---|---|
-| - | - | objects | - |
-| - | - | objects | - |
-| - | - | objects | - |
+Roll fresh D4 quantities. Repeated twist effect advances to next distinct effect, wrapping. Familiar trap checks have advantage; add one telegraphed hard trap: Bone Lock: concealed bone jaws; Dexterity save, piercing damage and speed 0 until end of next turn on failure. DC 14 + floor(L/2), H d10 damage, half on success; once. Monsters remember the heroes, props rearrange, no extra attacks or automatic elite minions. Follow [[Dungeon Master's Guide]] for death, reunion and clock.

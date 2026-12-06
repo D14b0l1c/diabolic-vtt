@@ -10,9 +10,11 @@ tags:
   - "audience/dm"
   - "halloween-mansion/vampire"
 cr: 13
+base_level: 1
+max_level: 20
 creature: "Medium Undead (Shapechanger), Neutral Evil"
-ac: 16
-hp: 144
+ac: 12
+hp: 25
 speed: "30 ft."
 lair: "[[01 Vampire Lair]]"
 essence:
@@ -30,32 +32,69 @@ audience: dm
 
 | AC | HP | Speed | CR | XP |
 |---|---|---|---|---|
-| 16  Natural Armor | 144 (17d8 + 68) | 30 ft. | 13 | 10000 |
+| 12 | 25 | 30 ft. | 13 (legacy reference) | — |
 
 | STR | DEX | CON | INT | WIS | CHA |
 |---|---|---|---|---|---|
-| 18 | 18 | 18 | 17 | 15 | 18 |
+| 12 | 14 | 12 | 12 | 11 | 14 |
 
-- **Senses:** 120 ft., Passive Perception 17
+- **Senses:** Darkvision 120 ft., Passive Perception 12
 - **Languages:** Common, any two other languages  
 - **Damage immunities:** Poison
-- **Resistances:** Bludgeoning, Piercing, and Slashing from Nonmagical Attacks
+- **Resistances:** Nonmagical bludgeoning, piercing and slashing unlock at level 6
 - **Condition immunities:** Charmed, Exhaustion, Poisoned
 
-## Traits
 
-- **Shapechanger** — The vampire can use its action to polymorph into a bat (speed 30 ft. fly 60 ft.), a wolf (speed 40 ft.), or a cloud of mist (speed 20 ft., fly 20 ft., hover), or back into its true form. While in mist form, the vampire can't take any actions, speak, or manipulate objects. It is weightless, has advantage on Strength, Dexterity, and Constitution saving throws, and it can pass through small holes, narrow openings, and even mere cracks, though it treats liquids as though they were solid surfaces. In bat or wolf form, its statistics, other than its size and speed, are unchanged.
-- **Regeneration** — The vampire regains 20 hit points at the start of its turn if it has at least 1 hit point and isn't in sunlight or running water. If the vampire takes radiant damage or damage from holy water, this trait doesn't function at the start of the vampire's next turn.
-- **Misty Escape** — When reduced to 0 hit points outside its resting place, the vampire transforms into a cloud of mist (as in the Shapechanger trait) instead of falling unconscious, provided that it isn't in sunlight or running water. If it can't transform, it is destroyed. While it has 0 hit points in mist form, it can't revert to its vampire form and must reach its resting place within 2 hours or be destroyed. Once in its resting place, it reverts to its vampire form. It is then paralyzed until it regains at least 1 hit point. After spending 1 hour in its resting place with 0 hit points, it regains 1 hit point.
-- **Legendary Resistance (3/Day)** — If the vampire fails a saving throw, it can choose to succeed instead.
-- **Spider Climb** — The vampire can climb difficult surfaces, including upside down on ceilings, without needing to make an ability check.
-- **Vampire Weaknesses** — Forbiddance: The vampire can't enter a residence without an invitation from one of the occupants. Harmed by Running Water: The vampire takes 20 acid damage if it ends its turn in running water. Stake to the Heart: If a piercing weapon made of wood is driven into the vampire's heart while the vampire is incapacitated in its resting place, the vampire is paralyzed until the stake is removed. Sunlight Hypersensitivity: The vampire takes 20 radiant damage when it starts its turn in sunlight. While in sunlight, it has disadvantage on attack rolls and ability checks.
+## Dynamic campaign profile
 
-## Actions
+D20 destination 2. Level L is the highest active hero level (1–20), frozen for the expedition round. H = ceil(L/2). Roll one d4 Vampires per independently declared group; add matching groups' quantities. Individual HP = 15 + 10L; AC = 12 + floor(L/3); attack = 3 + H; save DC = 10 + floor(L/2); normal damage = (1 + floor(L/4))d8 + H. No group-size HP reduction. Shared Tricks apply after scaling. Special actions replace the Attack action. Skills and saves use attribute modifier plus proficiency; passive Perception = 10 + Perception. Original CR 13 is historical, not scaling level. See [[Dynamic Monster Profiles]].
 
-- **Multiattack (Vampire Form Only)** — The vampire makes two attacks, only one of which can be a bite attack.
-- **Unarmed Strike** (attack_tohit: +9; attack_damage: 1d8+4; attack_damagetype: bludgeoning; attack_range: 5 ft.) — Instead of dealing damage, the vampire can grapple the target (escape DC 18).
-- **Bite** (attack_tohit: +9; attack_damage: 1d6+4; attack_damagetype: piercing; attack_range: 5 ft.) — The target's hit point maximum is reduced by an amount equal to the necrotic damage taken, and the vampire regains hit points equal to that amount. The reduction lasts until the target finishes a long rest. The target dies if this effect reduces its hit point maximum to 0.
-- **Charm** — The vampire targets one humanoid it can see within 30 feet of it. If the target can see the vampire, the target must succeed on a DC 17 Wisdom saving throw against this magic or be charmed by the vampire. The charmed target regards the vampire as a trusted friend to be heeded and protected. Although the target isn't under the vampire's control, it takes the vampire's requests or actions in the most favorable way it can, and it is a willing target for the vampire's bite attack. Each time the vampire or the vampire's companions do anything harmful to the target, the target can repeat the saving throw, ending the effect on itself on a success. Otherwise, the effect lasts 24 hours or until the vampire is destroyed, is on a different plane of existence than the target or takes a bonus action to end the effect.
-- **Children of the Night (1/Day)** — The vampire magically calls 2d4 swarms of bats or rats, provided that the sun isn't up. While outdoors, the vampire can call 3d6 wolves instead. The called creatures arrive in 1d4 rounds, acting as allies of the vampire and obeying its spoken commands. The beasts remain for 1 hour, until the vampire dies, or until the vampire dismisses them as a bonus action.
-- **Legendary Actions (3/Turn)** — The vampire can take 3 legendary actions, choosing from the options below. Only one legendary action option can be used at a time and only at the end of another creature's turn. The vampire regains spent legendary actions at the start of its turn. Move: The vampire moves up to its speed without provoking opportunity attacks. Unarmed Strike: The vampire makes one unarmed strike. Bite (Costs 2 Actions): The vampire makes one bite attack.
+| L | STR | DEX | CON | INT | WIS | CHA | PB | Unlock |
+|---|---|---|---|---|---|---|---|---|
+| 1 | 12 | 14 | 12 | 12 | 11 | 14 | +2 | Unarmed Strike, Bite, Darkvision, Vampire Weaknesses |
+| 2 | 12 | 14 | 12 | 12 | 11 | 14 | +2 | Spider Climb |
+| 3 | 12 | 14 | 12 | 12 | 11 | 14 | +2 | Charm |
+| 4 | 13 | 15 | 13 | 12 | 12 | 15 | +2 | Scaled statistics |
+| 5 | 13 | 15 | 13 | 12 | 12 | 15 | +3 | Regeneration, Multiattack |
+| 6 | 13 | 15 | 13 | 12 | 12 | 15 | +3 | Undead Resistance |
+| 7 | 13 | 15 | 13 | 12 | 12 | 15 | +3 | Bat Form |
+| 8 | 14 | 16 | 14 | 13 | 13 | 16 | +3 | Scaled statistics |
+| 9 | 14 | 16 | 14 | 13 | 13 | 16 | +4 | Wolf Form |
+| 10 | 14 | 16 | 14 | 13 | 13 | 16 | +4 | Enhanced Bite |
+| 11 | 14 | 16 | 14 | 13 | 13 | 16 | +4 | Greater Multiattack |
+| 12 | 16 | 17 | 16 | 14 | 14 | 18 | +4 | Scaled statistics |
+| 13 | 16 | 17 | 16 | 14 | 14 | 18 | +5 | Mist Form |
+| 14 | 16 | 17 | 16 | 14 | 14 | 18 | +5 | Misty Escape |
+| 15 | 16 | 17 | 16 | 14 | 14 | 18 | +5 | Children of the Night |
+| 16 | 18 | 18 | 18 | 15 | 15 | 19 | +5 | Scaled statistics |
+| 17 | 18 | 18 | 18 | 15 | 15 | 19 | +6 | Legendary Resistance |
+| 18 | 18 | 18 | 18 | 15 | 15 | 19 | +6 | Legendary Movement |
+| 19 | 18 | 20 | 18 | 15 | 15 | 19 | +6 | Greater Regeneration |
+| 20 | 20 | 20 | 20 | 17 | 16 | 20 | +6 | Vampire Lord |
+
+**Skills:** Deception, Persuasion, Stealth, Perception, Athletics. **Saving throws:** Dexterity, Wisdom, Charisma.
+
+## Level-gated traits and actions
+
+- **L1 — Unarmed Strike (attack):** Melee attack, reach 5 ft.; scaled normal bludgeoning damage. Instead of damage, grapple a target of eligible size; escape DC equals scaled save DC.
+- **L1 — Bite (attack):** Melee attack, reach 5 ft.; target must be willing, grappled by this vampire, restrained or incapacitated. Split scaled normal damage into piercing (rounded up) and necrotic (rounded down). Heal actual necrotic HP lost, capped at L HP between starts of this vampire's turns. At most one Bite per Attack action.
+- **L1 — Darkvision (trait):** Darkvision 120 ft.
+- **L1 — Vampire Weaknesses (trait):** Sunlight at start of turn deals H d10 radiant; disadvantage on attacks and ability checks while in sunlight. Running water at end of turn deals H d10 acid. Radiant damage or holy water suppresses regeneration at next start of turn. Cannot enter a residence without an occupant's invitation. A wooden stake driven into the heart while incapacitated in its resting place paralyzes it until removed.
+- **L2 — Spider Climb (trait):** Climb difficult surfaces including ceilings without a check.
+- **L3 — Charm (action):** One humanoid within 30 ft. who can see the vampire makes a Wisdom save against scaled DC. On failure charmed for up to 24 hours, treats vampire as trusted friend, and is willing for Bite; not direct mind control. Repeat save whenever vampire or its allies harm target. Ends on success, vampire's destruction, different plane, or vampire ending it as bonus action.
+- **L5 — Regeneration (trait):** Regain L HP at start of turn if at least 1 HP, not in sunlight or running water, unless radiant damage or holy water suppressed it since last turn. Independent of Bite healing cap.
+- **L5 — Multiattack (trait):** Two attacks per Attack action, maximum one Bite.
+- **L6 — Undead Resistance (trait):** Resistance to bludgeoning, piercing and slashing from nonmagical attacks.
+- **L7 — Bat Form (action):** Transform into a Tiny bat or revert; walking 30 ft., flying 60 ft. Other statistics unchanged. No Bite or Unarmed Strike in bat form.
+- **L9 — Wolf Form (action):** Transform into a Medium wolf or revert; speed 40 ft. Other statistics unchanged. No vampire-form attacks in wolf form.
+- **L10 — Enhanced Bite (trait):** Reduce target maximum HP by actual necrotic damage dealt, until long rest; minimum maximum HP 1. Bite healing remains capped at L per turn cycle.
+- **L11 — Greater Multiattack (trait):** Three attacks per Attack action, maximum one Bite.
+- **L13 — Mist Form (action):** Transform into mist or revert; fly/hover 20 ft., walking 20 ft.; no attacks, speech or object manipulation; may revert as action. Pass through small openings, treat liquids as solid, advantage on Strength, Dexterity and Constitution saves.
+- **L14 — Misty Escape (trait):** At 0 HP outside resting place, become mist unless in sunlight or running water, otherwise destroyed. Cannot revert at 0 HP; must reach designated coffin within 2 hours or be destroyed. Reverts there, paralyzed until at least 1 HP; regains 1 HP after 1 hour at 0 HP. Party must resolve coffin weakness before Essence award; these are creature recovery durations, not extra expedition rounds.
+- **L15 — Children of the Night (action):** Once per day, summon one bat or rat swarm (wolf outdoors), using normal scaled minion statistics from Lair Scaling. Arrives in 1d4 combat rounds, lasts 1 hour or until dismissed or summoner destroyed. At most one active summoned ally across all vampires in encounter; does not generate Essence.
+- **L17 — Legendary Resistance (trait):** Once per day turn a failed save into success.
+- **L18 — Legendary Movement (legendary action):** Once per round at end of another creature's turn, move up to speed without provoking opportunity attacks. No additional attacks.
+- **L19 — Greater Regeneration (trait):** Regeneration becomes 2L HP per turn, same suppression rules.
+- **L20 — Vampire Lord (trait):** Legendary Resistance becomes twice per day.
+
+Retain Essence of Corruption (necrotic resistance on absorption; pale skin and dark veins), original art, token and map. This profile supersedes the legacy fixed-CR statistics and single-boss/minion encounter rules for this lair. Numerical balance requires playtesting.

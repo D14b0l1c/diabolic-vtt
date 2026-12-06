@@ -22,34 +22,31 @@ audience: dm
 
 ![[05 Witch Ritual Chamber map.jpg]]
 
-## Scene
+## Scene — DM runbook
 
-Numbers for every lair: [[Lair Scaling]] (L = highest hero level). Clue: reveal the next ordered clue from [[Storyline]] only for a newly achieved highest unique bottled Essence milestone, after all groups reunite. Consumed, duplicate or replacement Essences do not unlock repeated clues. DM only.
+D20 result 7 leads here; 05 is the original asset identifier. Use original 19 × 16 map. L locked highest active hero level; H = ceil(L/2). Place props on accessible squares; do not assume printed positions.
 
-> *Read aloud:* A round stone room lit by a cauldron the size of a bathtub. Something bobs in the green soup: an eye, a finger, a little rubber duck. Herbs, bones and jars line the walls, and one jar holds a pickled hand that **waves** at you. The witch doesn't even look up. "Ah, fresh ingredients. Toes first, I think. Toes are always first."
->
-> *Turn it down:* "...something bobs in the green soup, an eyeball, a turnip, a little rubber duck."
+> A round stone chamber glows with a bubbling green cauldron. A little rubber duck bobs among herbs and mysterious ingredients. A pickled hand waves from a shelf. The Witch smiles: 'Fresh ingredients. Toes first, I think.'
 
-- **Trick / trap / puzzle:** **The Recipe** (puzzle). A spell book on a lectern lists the witch's protection ward: "*Eye of newt, tooth of child, hair of the one who smiles the wild...*" Adding the right 3 jars to the cauldron (Arcana or Nature, medium DC each; or clever player guesses) **breaks her ward**, so she loses her advantage on saves against spells. A wrong ingredient makes the cauldron **erupt**: everyone within 10 ft, Dex save (medium DC) or H d8 acid.
-- **The fight:** the **Witch** + minions: **animated brooms** and a cat-sized **familiar** (a three-eyed toad). She casts at level L (see [[Lair Scaling]]) and loves *Hex* and *Witch Bolt*. Gross-out beat: she drinks from the cauldron mid-fight to heal herself (L HP, once).
-- **Clue spot:** a **hand-drawn family tree** in the spell book. Next to "Alistair" someone wrote *still alive?!* in red ink.
-- **Treasure / essence:** the **Essence of Witchcraft** sits in the last jar: a swirling purple smoke shaped like a screaming face.
-- **Exits:** a trapdoor under the cauldron (yes, really). Cliffhanger: the pickled hand jumps out of its jar and follows them, and nobody notices.
-
+- **The Recipe:** spellbook lists 'Eye of newt, tooth of child, hair of the one who smiles the wild.' Use harmless labeled prop substitutes (newt-shaped bead, tooth-shaped candy, ribbon from a smiling mask); do not require harming a creature. Identify each using Arcana or Nature DC 12 + floor(L/3), or correct interpretation without a roll. Adding three correct props removes ward from every Witch. Wrong ingredient erupts within 10 ft.; medium Dexterity save, H d8 acid on failure, half on success. A failed attempt does not block completion or combat. One interaction action per attempt in combat.
+- **Cauldron:** AC 12, HP 10 + 2L, immune poison and psychic; damage to 0 disables it, stops ward, spill hazards and Cauldron of Misfortune. Alternatively adjacent hero may spend action on medium Arcana or Athletics check to safely disable; failure triggers one recipe eruption. One Witch may spend action drinking potion once per encounter, restoring L HP if cauldron active. This is not automatic regeneration.
+- **Effigies:** place visible doll when Voodoo Effigy succeeds; linked hero can identify tether without check. Use profile object AC and HP. Brooms, jars, three-eyed toad and waving hand are atmospheric unless Double, Double animates an object. Cursed Confection never changes permanent Tricks-or-Treats ledger.
+- **Combat:** D4 Witches, locked [[Witch]] profile, restricted spells, one spell or attack per action. No automatic minions. Enforce shared control and Counterspell limits. Cauldron ward provides counterplay; breaking it does not award extra Essence.
+- **Clue:** spellbook family tree can deliver next ordered clue only at appropriate highest unique bottled milestone; conceal names and marginalia until then. Never reveal former guests or Alistair's history prematurely.
+- **Essence:** purple smoke in a jar resembles a screaming face. One Essence of Witchcraft per successful committed group roll after required Witches defeated; resolve containment at reunion.
+- **Exit:** trapdoor beneath cauldron returns to hall whether cauldron active or disabled. The pickled hand slips out and follows unnoticed as a narrative beat, not a hostile token.
 
 ## Encounter setup
 
-Build it with [[Lair Scaling]] (boss = the L row, × heroes present ÷ 3 for HP).
+Use [[Witch]] and [[Dynamic Monster Profiles]]. One D4 per committed group; sum matching quantities. No party-size reduction. Each group rolls one twist; identical effects apply once.
 
-- **Boss:** [[Witch]]
-- **Minions:** **animated brooms** and a three-eyed **toad familiar**. Count: T1 **1d4** · T2 **1d4+2** · T3 **1d6+4**, then −1 per missing hero (min 1). Toughness: **1d6** (1–2 weak · 3–5 normal · 6 one elite).
 - **Lair twist (roll 1d6):**
 
 | d6 | Twist |
 |---|---|
-| 1–2 | **Bubbling over:** the cauldron spills each round in a 10-ft line: Dex save (lair DC) or H d6 acid. |
-| 3–4 | **Hexed:** the witch starts the fight with *Hex* already on the hero with the highest Charisma. |
-| 5–6 | **Recipe card:** the ward-breaking recipe is pinned to the wall in plain sight (no checks needed), but the witch knows they've seen it. |
+| 1–2 | **Bubbling over:** on initiative 20, active cauldron spills in one telegraphed 10-ft line; scaled Dexterity save, H d6 acid on failure, half on success. Disabled cauldron stops spills. |
+| 3–4 | **Hexed:** one Witch starts with Hex on highest-Charisma hero if L3+, within normal range and concentration; consumes one spell use. At L1–2 harmless illusory omen instead. |
+| 5–6 | **Recipe card:** correct ingredient labels and recipe visible; no identification checks, still requires adding ingredients. Witch knows heroes saw it. |
 
 Size: 19 x 16 squares
 
@@ -60,3 +57,7 @@ Size: 19 x 16 squares
 | - | - | objects | - |
 | - | - | objects | - |
 | - | - | objects | - |
+
+## Repeat and simultaneous visits
+
+Sum matching D4 quantities. Repeat visits roll fresh quantities; repeated twist effect advances to next distinct effect, wrapping. Ingredients change places and labels become misleading, but clues remain fair. Familiar trap checks have advantage. Add one telegraphed hard trap: Cursed Ingredient Cabinet, protective seal warns of eruption (Dexterity save DC 14 + floor(L/2), H d10 acid, half on success; once). No bonus attacks or elite minions. Follow [[Dungeon Master's Guide]] for death, reunion, milestones and clock.

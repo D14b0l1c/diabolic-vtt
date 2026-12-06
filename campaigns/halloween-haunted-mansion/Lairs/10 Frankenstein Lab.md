@@ -22,34 +22,30 @@ audience: dm
 
 ![[10 Frankenstein Lab map.jpg]]
 
-## Scene (to write)
+## Scene — DM runbook
 
-- **What they see:** 
-- **Trick / trap / puzzle:** 
-- **The fight:** 
-- **Treasure / essence:** 
-- **Exits:** 
+D20 result 13; original map 42 x 31. Place props in accessible positions, not necessarily printed on map. L is locked highest active hero level, H = ceil(L/2).
+
+> Lightning flashes across a laboratory. A cracked Halloween mask lies on an operating table beside a note reading 'Not finished.' A stitched giant rises and reaches toward the mask.
+
+- **Puzzle / counterplay:** Complete the Circuit: three marked switches must be grounded with separate medium Arcana or Investigation actions. Failed check triggers H d8 lightning, medium Dexterity save half. All grounded switches disable coil hazards and Lightning Absorption until encounter ends. A marked shallow water trough imposes disadvantage on the Monster's attacks/checks while it stands there.
+- **Fight:** D4 [[Frankenstein's Monster]] per committed group; sum matching destinations, full individual HP, no automatic minions. Use unlocked profile abilities only; special actions replace Attack action.
+- **Essence:** a copper heart pulsing with blue electricity. One Essence of Malice per successful committed group roll after all required monsters fall; resolve containment at reunion.
+- **Clue:** an appropriate prop may deliver the next ordered clue only upon new highest unique bottled milestone. No premature guest identities or storyline revelations.
+- **Exit:** steel laboratory doors opens to hall.
 
 ## Encounter setup
 
-Build it with [[Lair Scaling]] (boss = the L row, × heroes present ÷ 3 for HP).
+Each group rolls D6; identical twist effects apply once. Scaled save DC uses profile; medium DC 12 + floor(L/3), easy DC 10 + floor(L/4).
 
-- **Boss:** [[Frankenstein's Monster]]
-- **Minions:** **stitched creations** (they fall apart when crit: the limbs keep crawling for 1 round) or **electrified rats**. Count: T1 **1d4** · T2 **1d4+2** · T3 **1d6+4**, then −1 per missing hero (min 1). Toughness: **1d6** (1–2 weak · 3–5 normal · 6 one elite).
-- **Lair twist (roll 1d6):**
-
-| d6 | Twist |
+| D6 | Twist |
 |---|---|
-| 1–2 | **Power surge:** the lab's coils arc each round. A random creature in metal armor takes H d6 lightning. |
-| 3–4 | **Not quite finished:** the monster starts the fight strapped to the table: it spends round 1 breaking free. |
-| 5–6 | **It's alive!:** a second, smaller creation wakes up mid-fight (use the boss row for L − 2). |
+| 1–2 | Power surge: telegraph one metal-armored creature or marked coil-adjacent square at initiative 20; next initiative 20 Dexterity save H d6 lightning, half. Grounding circuit stops surges. |
+| 3–4 | Not quite finished: one already rolled Monster starts strapped to table and uses first action to break free; no additional creature. |
+| 5–6 | It's alive!: one already rolled Monster begins dormant at table and activates at start of round two; remains targetable before awakening. No new Monster. |
 
 Size: 42 x 31 squares
 
-## Tokens on this page
+## Repeat visits
 
-| Token | Represents | Layer | GM notes |
-|---|---|---|---|
-| - | - | objects | - |
-| - | - | objects | - |
-| - | - | objects | - |
+Roll fresh D4 quantities. Repeated twist effect advances to next distinct effect, wrapping. Familiar trap checks have advantage; add one telegraphed hard trap: Overloaded Coil: Dexterity save, lightning damage; on failure no reactions until end of next turn. DC 14 + floor(L/2), H d10 damage, half on success; once. Monsters remember heroes, props rearrange; no extra attacks or automatic elite minions. Follow [[Dungeon Master's Guide]] for death, reunion and clock.

@@ -58,27 +58,27 @@ List of the 20 Monsters featured in the haunted mansion campaign:
 20. Troll
 
 ## Door roll (d20)
-The team's roller (or a solo hero) rolls 1d20 after telling Alistair the plan. 5 rolls in all; a number rolled again = enter that lair again.
+Each independently declared expedition group rolls one d20, followed by one d4 for the quantity of the listed monster. Matching destinations add their d4 results; one predeclared group rolls only once regardless of size. Existing lair filenames are asset identifiers, not door numbers. Ten 30-minute expedition rounds maximum; no separate cap on individual rolls.
 
 | d20 | Lair |
 |---|---|
-| 1 | [[01 Vampire Lair]] |
-| 2 | [[02 Werewolf Hunting Grounds]] |
-| 3 | [[03 Ghost Haunting Chamber]] |
-| 4 | [[04 Zombie Graveyard]] |
-| 5 | [[05 Witch Ritual Chamber]] |
-| 6 | [[06 Mummy Cursed Tomb]] |
-| 7 | [[07 Skeleton Bone Crypt]] |
-| 8 | [[08 Goblin Barracks]] |
-| 9 | [[09 Demon Inferno Pit]] |
-| 10 | [[10 Frankenstein Lab]] |
-| 11 | [[11 Headless Horseman Haunted Stable]] |
-| 12 | [[12 Banshee Phantom Courtyard]] |
-| 13 | [[13 Ghoul Cold Storage]] |
-| 14 | [[14 Troll Cave]] |
-| 15 | [[15 Scarecrow Field]] |
-| 16 | [[16 Sinister Clown Tent]] |
-| 17 | [[17 Black Cat Library]] |
-| 18 | [[18 Grim Reaper Crossroad]] |
-| 19 | [[19 Haunted Doll House]] |
-| 20 | [[20 Pumpkin-Headed Monster Patch]] |
+| 1 | [[12 Banshee Phantom Courtyard]] |
+| 2 | [[01 Vampire Lair]] |
+| 3 | [[02 Werewolf Hunting Grounds]] |
+| 4 | [[06 Mummy Cursed Tomb]] |
+| 5 | [[04 Zombie Graveyard]] |
+| 6 | [[03 Ghost Haunting Chamber]] |
+| 7 | [[05 Witch Ritual Chamber]] |
+| 8 | [[18 Grim Reaper Crossroad]] |
+| 9 | [[19 Haunted Doll House]] |
+| 10 | [[11 Headless Horseman Haunted Stable]] |
+| 11 | [[09 Demon Inferno Pit]] |
+| 12 | [[07 Skeleton Bone Crypt]] |
+| 13 | [[10 Frankenstein Lab]] |
+| 14 | [[13 Ghoul Cold Storage]] |
+| 15 | [[08 Goblin Barracks]] |
+| 16 | [[15 Scarecrow Field]] |
+| 17 | [[16 Sinister Clown Tent]] |
+| 18 | [[17 Black Cat Library]] |
+| 19 | [[20 Pumpkin-Headed Monster Patch]] |
+| 20 | [[14 Troll Cave]] |
