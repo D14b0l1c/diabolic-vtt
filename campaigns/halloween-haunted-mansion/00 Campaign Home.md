@@ -2,6 +2,11 @@
 type: "home"
 tags:
   - "halloween-mansion"
+  - "dnd"
+  - "dnd/5e"
+  - "campaign/halloween-haunted-mansion"
+  - "audience/dm"
+audience: dm
 ---
 
 # 🎃 Halloween Haunted Mansion
