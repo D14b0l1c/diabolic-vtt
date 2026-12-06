@@ -1,5 +1,7 @@
 # Diabolic VTT
 
+![Halloween Haunted Mansion](assets/halloween-haunted-mansion-cover.webp)
+
 A self-hosted virtual tabletop for home games, plus ready-to-run campaign packs.
 
 - **Play offline** on your own network: players only need a browser.

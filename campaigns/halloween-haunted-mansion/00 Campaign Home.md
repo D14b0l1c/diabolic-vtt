@@ -6,6 +6,8 @@ tags:
 
 # 🎃 Halloween Haunted Mansion
 
+![[Mansion Cover.webp]]
+
 > Step into a spine-chilling D&D 5E Halloween adventure! Mere mortals are drawn into a haunted mansion and transformed, gaining the powers of their chosen class. Unravel the mansion's twisted history, face terrifying creatures, and see if you can survive the night.
 
 **DM only.** Monster stats, secrets and GM notes live here.
