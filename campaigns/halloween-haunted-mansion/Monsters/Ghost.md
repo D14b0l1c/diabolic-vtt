@@ -4,6 +4,11 @@ type: "monster"
 tags:
   - "dnd/monster"
   - "halloween-mansion"
+  - "dnd"
+  - "dnd/5e"
+  - "campaign/halloween-haunted-mansion"
+  - "audience/dm"
+  - "halloween-mansion/ghost"
 cr: 4
 creature: "Medium Undead, Neutral Evil"
 ac: 11
@@ -13,6 +18,7 @@ lair: "[[03 Ghost Haunting Chamber]]"
 essence:
   - "Essence of Terror"
 image: "[[Ghost.webp]]"
+audience: dm
 ---
 # Ghost
 

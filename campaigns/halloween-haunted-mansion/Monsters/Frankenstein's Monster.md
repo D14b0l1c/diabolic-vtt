@@ -4,6 +4,11 @@ type: "monster"
 tags:
   - "dnd/monster"
   - "halloween-mansion"
+  - "dnd"
+  - "dnd/5e"
+  - "campaign/halloween-haunted-mansion"
+  - "audience/dm"
+  - "halloween-mansion/frankensteins-monster"
 cr: 8
 creature: "Large Construct, Neutral Evil"
 ac: 14
@@ -13,6 +18,7 @@ lair: "[[10 Frankenstein Lab]]"
 essence:
   - "Essence of Malice"
 image: "[[Frankenstein's Monster.webp]]"
+audience: dm
 ---
 # Frankenstein's Monster
 

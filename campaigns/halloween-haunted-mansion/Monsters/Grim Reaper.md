@@ -4,6 +4,11 @@ type: "monster"
 tags:
   - "dnd/monster"
   - "halloween-mansion"
+  - "dnd"
+  - "dnd/5e"
+  - "campaign/halloween-haunted-mansion"
+  - "audience/dm"
+  - "halloween-mansion/grim-reaper"
 cr: 15
 creature: "Large Undead, Neutral Evil"
 ac: 18
@@ -13,6 +18,7 @@ lair: "[[18 Grim Reaper Crossroad]]"
 essence:
   - "Essence of Mortality"
 image: "[[Grim Reaper.webp]]"
+audience: dm
 ---
 # Grim Reaper
 

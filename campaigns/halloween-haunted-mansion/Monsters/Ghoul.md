@@ -4,6 +4,11 @@ type: "monster"
 tags:
   - "dnd/monster"
   - "halloween-mansion"
+  - "dnd"
+  - "dnd/5e"
+  - "campaign/halloween-haunted-mansion"
+  - "audience/dm"
+  - "halloween-mansion/ghoul"
 cr: 1
 creature: "Medium Undead, Chaotic Evil"
 ac: 12
@@ -13,6 +18,7 @@ lair: "[[13 Ghoul Cold Storage]]"
 essence:
   - "Essence of Torment"
 image: "[[Ghoul.webp]]"
+audience: dm
 ---
 # Ghoul
 

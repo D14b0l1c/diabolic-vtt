@@ -4,6 +4,11 @@ type: "monster"
 tags:
   - "dnd/monster"
   - "halloween-mansion"
+  - "dnd"
+  - "dnd/5e"
+  - "campaign/halloween-haunted-mansion"
+  - "audience/dm"
+  - "halloween-mansion/haunted-doll"
 cr: 4
 creature: "Small Undead, Chaotic Evil"
 ac: 13
@@ -13,6 +18,7 @@ lair: "[[19 Haunted Doll House]]"
 essence:
   - "Essence of Madness"
 image: "[[Haunted Doll.webp]]"
+audience: dm
 ---
 # Haunted Doll
 

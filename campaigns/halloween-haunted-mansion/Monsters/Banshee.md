@@ -4,6 +4,11 @@ type: "monster"
 tags:
   - "dnd/monster"
   - "halloween-mansion"
+  - "dnd"
+  - "dnd/5e"
+  - "campaign/halloween-haunted-mansion"
+  - "audience/dm"
+  - "halloween-mansion/banshee"
 cr: 4
 creature: "Medium Undead, Chaotic Evil"
 ac: 12
@@ -13,6 +18,7 @@ lair: "[[12 Banshee Phantom Courtyard]]"
 essence:
   - "Essence of Dread"
 image: "[[Banshee.webp]]"
+audience: dm
 ---
 # Banshee
 
