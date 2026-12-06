@@ -22,34 +22,31 @@ audience: dm
 
 ![[04 Zombie Graveyard map.webp]]
 
-## Scene
+## Scene — DM runbook
 
-Numbers for every lair: [[Lair Scaling]] (L = highest hero level). Clue: reveal the next ordered clue from [[Storyline]] only for a newly achieved highest unique bottled Essence milestone, after all groups reunite. Consumed, duplicate or replacement Essences do not unlock repeated clues. DM only.
+D20 result 5 leads here; 04 is the original asset identifier. Use the existing 27 × 32 map. L is the locked highest active hero level; H = ceil(L/2). Place described props in accessible map positions without assuming they are printed on the map.
 
-> *Read aloud:* Cold rain on your faces, though there's a ceiling above. A graveyard stretches out under a sky the color of a bruise. The headstones read like a class photo: **Tommy, age 9 · Sally, age 11 · Pete, age 10**, all dated October 31st. The mud at your feet moves. A hand pushes out of it, gray and swollen, the fingers missing their nails, and grabs your ankle.
->
-> *Turn it down:* "...a muddy hand pushes up out of the ground and grabs your ankle."
+> Cold rain falls beneath an impossible ceiling. A graveyard stretches beneath a bruised sky. Headstones lean in the mud, their names and dates worn away. A muddy hand pushes from the earth and grasps at your ankle. Somewhere in the darkness a funeral bell tolls.
 
-- **Trick / trap / puzzle:** **Open Graves** (hard). Hidden pits filled with rotting bodies: Perception vs hard DC to spot. Falling in: H d6 bludgeoning, and zombie hands try to pull you under (Strength, medium DC, each turn or H d6 more). The rain makes the ground **difficult terrain**. A **funeral bell** in the mausoleum, if rung (Athletics, easy DC), makes all zombies freeze for 1 round, once.
-- **The fight:** the **Zombie** boss: a huge, bloated **gravedigger** zombie with a shovel. Minions: zombies that keep their **Undead Fortitude** (Con save, DC 5 + damage taken, to drop to 1 HP instead of 0; not against radiant damage or crits). When the boss takes a crit, it bursts and sprays rot: everyone within 10 ft makes a Con save (lair DC) or is **poisoned** until the end of their next turn. Fun beat: one minion is still wearing its Halloween costume (a cardboard robot) and fights very carefully to not damage it.
-- **Clue spot:** carved inside the mausoleum on a crypt for the **Drevan family**. One slot has a name: **Mara Drevan**. One is blank.
-- **Treasure / essence:** the **Essence of Suffering** sits in a coffin as a gray, beating heart. It never stops beating.
-- **Exits:** a rusted gate. Cliffhanger: as they leave, they hear digging **from inside** one of the graves, and the headstone now shows one of the heroes' names.
-
+- **Open Graves (hard trap):** telegraph disturbed earth. Perception DC 14 + floor(L/2) to spot a concealed pit. Falling in deals H d6 bludgeoning and the grasping hands restrain the hero. At the start of each turn the hero may attempt Strength DC 12 + floor(L/3) to escape, ending restraint on success; failure deals H d6 bludgeoning. An adjacent ally may spend an action to attempt the same check to free them. Muddy ground is difficult terrain. Avoid extra trap checks for every square.
+- **Funeral Bell:** a hero at the mausoleum may spend an action on Athletics DC 10 + floor(L/4) to ring it. One successful activation per encounter: all currently active Zombies are incapacitated and have speed 0 until the end of their respective next turns. Failed checks do not consume the activation. Ringing is separate from the automatic round-three twist; the twist does not override the freeze.
+- **Costumes:** one Zombie still wears a battered cardboard robot costume. A hero may use an action to distract it by mimicking a toy robot or offering a harmless costume prop; medium Deception or Performance check, success gives that Zombie disadvantage on its next attack before the end of its next turn. One successful distraction per encounter. No mandatory clue or reward.
+- **Combat:** roll D4 Zombies, each a gravedigger variant with the [[Zombie]] profile, including its unique HP and AC. Suffering Burst unlocks only at L7; Fortitude and Rot use the profile's limits. No automatic minions. Rising Dead may add a capped summoned ally at L15+.
+- **Clues:** the mausoleum and crypt inscriptions are potential delivery locations for the next ordered clue only. Keep identifiable children's names, dates, Drevan names and the 1952 candy bag hidden until the applicable [[Storyline]] milestone. A newly achieved highest unique bottled milestone grants the next clue without a mandatory check. Do not imply extra canon from the concealed inscriptions.
+- **Essence:** after all required Zombies are defeated, the gray beating heart in the coffin yields one Essence of Suffering per successful committed group roll; never per monster. Resolve containment at reunion. The heart continues beating until the Essence is collected.
+- **Exit:** a rusted gate opens toward the mansion. Digging sounds from inside a grave; a headstone briefly bears a hero's name. On repeat visits, the graves rearrange and costumes deteriorate further.
 
 ## Encounter setup
 
-Build it with [[Lair Scaling]] (boss = the L row, × heroes present ÷ 3 for HP).
+Use [[Zombie]] and [[Dynamic Monster Profiles]]. One D4 per committed group; add matching quantities, no group-size HP discount. One twist roll per group; identical effects apply once.
 
-- **Boss:** [[Zombie]]
-- **Minions:** **zombies** (Undead Fortitude: Con save, DC 5 + damage taken, to drop to 1 HP instead of 0; not vs radiant or crits). Count: T1 **1d4** · T2 **1d4+2** · T3 **1d6+4**, then −1 per missing hero (min 1). Toughness: **1d6** (1–2 weak · 3–5 normal · 6 one elite).
 - **Lair twist (roll 1d6):**
 
 | d6 | Twist |
 |---|---|
-| 1–2 | **Rain of rot:** the ground is mud. Difficult terrain everywhere, and a fall is Dex save or prone. |
-| 3–4 | **Fresh graves:** 1 extra zombie bursts out of the ground under a random hero (Dex save or grappled). |
-| 5–6 | **The bell:** the funeral bell rings on its own at the start of round 3. All zombies get a free move toward the nearest hero. |
+| 1–2 | **Rain of rot:** the ground is mud; difficult terrain everywhere. A creature that Dashes through mud makes a scaled Dexterity save or falls prone at the end of its movement. |
+| 3–4 | **Fresh graves:** one already rolled Zombie begins concealed in a grave and emerges into an accessible adjacent square at the start of its first turn. A randomly selected adjacent hero makes a scaled Dexterity save or is grappled by it (escape scaled DC). No additional Zombie. |
+| 5–6 | **The bell:** the funeral bell rings on its own at the start of round 3. all active Zombies may move up to their speed toward the nearest living hero without additional attacks; ordinary opportunity attacks apply. A Zombie frozen by the bell cannot move. |
 
 Size: 27 x 32 squares
 
@@ -60,3 +57,7 @@ Size: 27 x 32 squares
 | - | - | objects | - |
 | - | - | objects | - |
 | - | - | objects | - |
+
+## Repeat and simultaneous visits
+
+Sum D4 quantities for matching destinations. Roll fresh quantities on repeat visits; a repeated twist effect advances to the next distinct effect, wrapping to the first. Familiar trap checks have advantage. Add a telegraphed hard trap: a shifting headstone tips when approached (Dexterity save DC 14 + floor(L/2), H d10 bludgeoning, half on success; once). No bonus attacks or elite minions. Follow [[Dungeon Master's Guide]] for death, reunion, milestone rewards and the shared 30-minute clock.
