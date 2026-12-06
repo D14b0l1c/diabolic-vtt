@@ -33,7 +33,7 @@ audience: dm
 - Have the heroes declare team/split, group membership and rollers to Alistair **before** rolling the Devil's Die. All split rolls happen together. ten-round cap; stop new expeditions at five unique bottled types or ten completed expedition rounds. No swapping or rerolls.
 - Record clock, Essence count, trust, group plan and whether this is a repeat or simultaneous matching roll.
 - Polite/requesting advice: trust +1 and give an honest hint after the roll. Clever plan: advantage on initiative. Rude/threatening: trust −1 and roll the twist twice, choosing the worse. Attempt to change plan after rolling: trust −1 and no short rest after this lair. If undecided for one real-time minute, Alistair rolls for the whole party.
-- If a hero goes alone, send Shadeclaw; once during the lair he can impose disadvantage on the boss's next attack or grant the hero one free reroll. Remind the party of the strongest-hero rule when they first suggest splitting.
+- If the actual encounter begins solo after matching groups merge, send Shadeclaw; the hero may choose one of the three aids in [[Shadeclaw]]. Remind the party of the strongest-hero rule when they first suggest splitting.
 - Calculate L from the highest-level hero in the entire campaign, H = ceil(L/2), tier, boss HP rounded up after party-size adjustment, attacks, save DC, minion count/toughness and medium trap DC. Roll the twist before revealing the room. Use the encounter setup below and log results.
 
 > *Read aloud:* The bone die stops on one. The carved vampire face opens its eyes, and a waltz drifts through the opening door. The stone beneath your feet seems to slide forward. The door draws you inside, then locks behind you.
@@ -131,7 +131,7 @@ Return to [[00 Start]]. Award one Essence per cleared roll and one level to ever
 
 ### 8. Repeat and simultaneous rolls
 
-- **Repeat visit:** vampire returns with a scar and remembers the heroes. Recalculate current L; +1 attack per turn (or legendary action under the storyline rule). Minion toughness automatically 6. Reroll twist; if repeated use the next row (suggested wrap from last row to first). Old Blood Waltz remains, grant advantage on its check; add a hard trap.
+- **Repeat visit:** vampire returns with a scar and remembers the heroes. Recalculate current L; +1 attack per turn. Minion toughness automatically 6. Reroll twist; if repeated use the next row (suggested wrap from last row to first). Old Blood Waltz remains, grant advantage on its check; add a hard trap.
 - **Suggested repeat-only hard trap — Coffin Grasp:** as a hero opens the resting coffin, spectral hands reach out; Dexterity save vs hard DC (14 + floor(L/2)), H d10 necrotic on failure, half on success. Telegraphed by scratching inside the coffin. No extra condition.
 - **Matching split rolls:** groups enter from different accessible sides, fight together against one boss with HP based on total heroes and +1 attack per turn. Each group rolls its own minion count, toughness and twist; combine them, apply matching twists once. Award one Essence per roll. Clues and levels advance only per new unique bottled type; the clock advances 30 minutes per completed expedition round after all groups return.
 - **Different split rolls:** alternate groups every 15–20 minutes, ending on a cliffhanger. Reunite in the hall when the groups finish.
@@ -170,3 +170,5 @@ Use [[Dungeon Master's Guide]] for death, recall and resurrection; a failed expe
 - A long rest is granted between real-world game sessions, not on demand. It costs no mansion clock time; apply 2014 recovery rules (full HP, spent Hit Dice up to half total, minimum one, and appropriate class resources). These are campaign-specific exceptions to normal rest durations. Dead heroes cannot rest.
 - Personal Treats, shared Tricks and absorbed Essence powers persist through rests, subject to their original usage limits. Confirmed death still removes personal Treats, absorbed powers and marks.
 - Record pending milestone levels for heroes in Alistair's stasis. Apply them upon resurrection before calculating half maximum HP (rounded down, minimum 1); do not restore lost buffs or grant a second award. 
+
+**Approved Devil's Die edge cases:** Follow [[Dungeon Master's Guide]] for validation, commitment, retreat, merged encounters, noncumulative repeat modifiers (combined maximum +1 boss attack), actual solo eligibility and reunion order. Advance the clock once per expedition round.

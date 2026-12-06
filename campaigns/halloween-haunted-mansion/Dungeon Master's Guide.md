@@ -29,6 +29,18 @@ Confirm 2014 characters starting at levels 1–4, horror boundaries, sheets and 
 5. Resolve collection, resurrection costs, new highest unique milestones, ordered clues, candy rewards and rests. Advance clock once by 30 minutes for the entire round, regardless of split count. Ten rounds maximum, no individual roll cap.
 6. At five unique bottles stop expeditions and prepare for midnight. At midnight summon or permanently trap the party. Defeat Umbraeth before dawn.
 
+## Approved Devil's Die adjudication
+
+- A cocked die, a die off the table, or a roll before the plan is declared is invalid; correct it without penalty. For accidental duplicate physical or digital rolls, retain the first valid recorded result. Natural 1 and 20 select doors 01 and 20 normally.
+- The Devil's Die is a destination selector, not an attack, check or save. No advantage, disadvantage, Inspiration, magic or other reroll abilities apply. Deliberate attempts to change a committed plan or result are refused and may forfeit the short rest.
+- Tactical retreat within a lair is allowed; voluntary abandonment to return to the hall is not. The mansion releases successful expeditions and the DM resolves recovery of fallen heroes. All groups resolve before the next expedition round.
+
+- Penalize deliberate manipulation or refusal after commitment once per meaningful violation: enforce original groups and destinations, shared trust −1, and forfeit the offending group's short rest. No penalty for genuine physical or technical errors. If no plan is declared after one real-time minute, Alistair rolls for the whole party before any valid commitment.
+- Merge all matching destinations before generating encounters. Freeze encounter scaling during simultaneous fights. One boss uses combined heroes-present HP; each original group generates minions and twist separately; identical twists apply once. Award one Essence per successful committed roll.
+- Repeat visits grant fixed, noncumulative bonuses: +1 boss attack per turn, elite minion toughness, a different twist, advantage on applicable familiar-trap checks, and one additional hard trap. If a twist repeats the prior result, use the next row (6 wraps to 1). A merged encounter also grants +1 boss attack, but the repeat and merged bonuses together are capped at +1; do not add a legendary action as a substitute. Existing ordinary boss abilities remain intact.
+- Shadeclaw's selectable solo aid is available only to a hero whose actual encounter begins solo, after matching groups merge. A merged group receives no solo aid; losing allies mid-combat does not unlock it. Automatic body recall remains independent of aid eligibility.
+- Resolve the round in order: declare groups and rollers; validate and commit rolls; merge destinations; generate and resolve encounters; recover bodies and reunite; reconcile Essence collection and resurrection sacrifices; award previously unachieved highest unique milestones and ordered clues; apply candy rewards; resolve eligible short rests; advance the Grandfather Clock once by 30 minutes. Failed groups receive no unearned Essence. If all heroes die, use the permanent failure ending.
+
 ## Hidden opening reward
 Do not volunteer this. If any hero asks about existing Halloween candy before the first expedition, every hero rolls d20 for quantity (1–20), then that many d20s on the Treat table only. One-time party-wide discovery; no D4, trust requirement or clock cost. Track separately from mandatory opening candy. See [[Tricks-or-Treats]] for the original effects.
 
@@ -65,4 +77,4 @@ At midnight use [[Umbraeth Scaling]] and [[Umbraeth Essence Powers]], exactly fi
 - Lairs 01–20 and monster sheets remain DM resources.
 
 ## Outstanding review
-Final combat timing and remaining Devil's Die edge cases are not fully finalized. Balance and full repository consistency still require review. Do not expose hidden information by sharing the repository root or DM handouts.
+Final combat timing remains to be finalized after the individual lairs. Balance and full repository consistency still require review. Do not expose hidden information by sharing the repository root or DM handouts.

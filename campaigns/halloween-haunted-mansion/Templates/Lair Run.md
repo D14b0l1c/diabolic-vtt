@@ -67,3 +67,6 @@ audience: dm
 - Hero · old/new maximum HP · current HP increase · new Hit Dice/slots/features:
 - Short rest eligibility / forfeiture · Hit Dice spent · resources recovered:
 - Between-session long rest recorded (no clock cost):
+
+- First valid Devil's Die result · invalid/duplicate correction · deliberate violation (if any):
+- Actual encounter members after merge · solo aid eligibility · repeat/merge attack modifier (maximum +1 combined) · prior and current twists:

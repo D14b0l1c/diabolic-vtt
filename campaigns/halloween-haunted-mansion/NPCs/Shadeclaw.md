@@ -59,3 +59,5 @@ Shadeclaw takes a liking to one hero but assists all eligible heroes equally. Ge
 
 ## Recall of fallen heroes
 On confirmed solo hero death, automatically return the body and equipment to Alistair's hall, independent of trust or remaining solo aid. Recall is not resurrection and grants no unearned Essence. Other groups continue in the shared round. See [[Dungeon Master's Guide]].
+
+**Solo eligibility:** Determine actual encounter membership after matching destinations merge. Merged groups receive no selectable solo aid; losing allies mid-combat does not unlock it. Automatic body recall remains independent of aid eligibility. See [[Dungeon Master's Guide]].
