@@ -42,3 +42,8 @@ tags:
 
 ## Cliffhanger / next
 -
+
+## Shadeclaw solo assistance
+- Eligible solo hero(s):
+- One use per hero: available / used · Winged Distraction / Dragon's Fortune / Protective Instinct · result:
+- Trust interaction (if applicable):
