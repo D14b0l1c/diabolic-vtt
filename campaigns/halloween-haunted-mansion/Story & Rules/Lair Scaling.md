@@ -109,7 +109,7 @@ The **numbers above don't change** with who shows up. Only these do:
 
 ## After each lair
 
-For simultaneous expeditions, settle new level-ups, clock milestones, ordered clues and candy effects after all committed groups return. Do not change another group's encounter stats mid-fight.
+For simultaneous expeditions, settle new level-ups, clock milestones, ordered clues and candy effects after all committed groups return. Do not change another group's encounter stats mid-fight. Advance the clock 30 minutes per resolved Devil's Die roll regardless of Essence outcome; reserve at most ten total roll slots. Levels and clues still follow unique bottled milestones.
 - The party gains **1 Essence** ([[Essence]]) per cleared roll ; **everyone gains 1 level only per new unique bottled type**, up to five total (see [[Campaign Rules]]). The collector chooses voluntary absorption or attempts containment (DC 15 Wisdom save); apply duplicate limits and record the vial or cumulative hero power and mark.
 - The hero(es) who cleared it may take **1 additional Tricks-or-Treats roll sequence (D4 → D20)** each, retaining and stacking previous effects ([[Tricks-or-Treats]]).
 - A **short rest** on the way back to the hall; a **long rest** only between game nights.
