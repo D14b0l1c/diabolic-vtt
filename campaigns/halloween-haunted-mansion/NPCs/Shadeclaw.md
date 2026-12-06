@@ -42,3 +42,11 @@ image: "[[Shadeclaw.jpg]]"
 
 ## Connections
 - Familiar of [[Alistair Drevan]] (Pact of the Chain).
+
+## Campaign-specific assistance (DM only)
+
+Once per solo hero per lair, choose one Shadeclaw aid: **Winged Distraction** (boss has disadvantage on its next attack); **Dragon's Fortune** (reroll one attack, ability check or saving throw, including the DC 15 Essence containment save, accepting the new result); or **Protective Instinct** (reduce incoming damage to that hero by 1d6 + their proficiency bonus, minimum zero damage). The three options share one use, refreshed each lair. No rerolls of Devil's Die, candy dice or encounter-generation dice. Multiple simultaneous solo heroes may each receive a magical projection of the single familiar. This aid is independent of Alistair's trust. Shadeclaw has no independent combat turn, cannot collect Essences or receive candy effects, and may communicate simple warnings without resolving mandatory clues or traps for the heroes.
+
+**Shadeclaw's Sacrifice:** once per final battle, independent of trust, when damage would reduce a hero to 0 HP, Shadeclaw intervenes and the hero remains at 1 HP instead. Shadeclaw vanishes in smoke, cannot assist again during that fight, and returns at dawn if Umbraeth is defeated.
+
+Shadeclaw takes a liking to one hero but assists all eligible heroes equally. Genuine affection, protection or rescue may earn +1 shared Alistair trust; deliberate endangerment, using him as bait or attacking him may earn −1. Score distinct meaningful interactions only. His original stat block remains reference material; the campaign assistance rules govern his participation.
