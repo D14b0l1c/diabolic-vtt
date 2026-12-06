@@ -4,6 +4,12 @@ type: "handout"
 tags:
   - "dnd/handout"
   - "halloween-mansion"
+  - "dnd"
+  - "dnd/5e"
+  - "campaign/halloween-haunted-mansion"
+  - "audience/dm"
+  - "halloween-mansion/monster-list"
+audience: dm
 ---
 # Monster-List
 

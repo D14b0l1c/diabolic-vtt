@@ -5,10 +5,16 @@ order: 7
 tags:
   - "dnd/lair"
   - "halloween-mansion"
+  - "dnd"
+  - "dnd/5e"
+  - "campaign/halloween-haunted-mansion"
+  - "audience/dm"
+  - "halloween-mansion/07-skeleton-bone-crypt"
 monster: "[[Skeleton]]"
 essence:
   - "Essence of Undeath"
 image: "[[07 Skeleton Bone Crypt map.webp]]"
+audience: dm
 ---
 # Skeleton Bone Crypt
 

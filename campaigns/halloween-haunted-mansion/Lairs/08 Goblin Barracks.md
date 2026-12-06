@@ -5,10 +5,16 @@ order: 8
 tags:
   - "dnd/lair"
   - "halloween-mansion"
+  - "dnd"
+  - "dnd/5e"
+  - "campaign/halloween-haunted-mansion"
+  - "audience/dm"
+  - "halloween-mansion/08-goblin-barracks"
 monster: "[[Goblin]]"
 essence:
   - "Essence of Trickery"
 image: "[[08 Goblin Barracks map.webp]]"
+audience: dm
 ---
 # Goblin Barracks
 

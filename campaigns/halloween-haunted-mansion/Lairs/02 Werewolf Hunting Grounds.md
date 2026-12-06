@@ -5,10 +5,16 @@ order: 2
 tags:
   - "dnd/lair"
   - "halloween-mansion"
+  - "dnd"
+  - "dnd/5e"
+  - "campaign/halloween-haunted-mansion"
+  - "audience/dm"
+  - "halloween-mansion/02-werewolf-hunting-grounds"
 monster: "[[Werewolf]]"
 essence:
   - "Essence of Frenzy"
 image: "[[02 Werewolf Hunting Grounds map.webp]]"
+audience: dm
 ---
 # Werewolf Hunting Grounds
 

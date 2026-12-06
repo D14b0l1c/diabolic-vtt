@@ -5,10 +5,16 @@ order: 5
 tags:
   - "dnd/lair"
   - "halloween-mansion"
+  - "dnd"
+  - "dnd/5e"
+  - "campaign/halloween-haunted-mansion"
+  - "audience/dm"
+  - "halloween-mansion/05-witch-ritual-chamber"
 monster: "[[Witch]]"
 essence:
   - "Essence of Witchcraft"
 image: "[[05 Witch Ritual Chamber map.jpg]]"
+audience: dm
 ---
 # Witch Ritual Chamber
 

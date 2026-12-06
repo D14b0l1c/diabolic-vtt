@@ -5,10 +5,16 @@ order: 4
 tags:
   - "dnd/lair"
   - "halloween-mansion"
+  - "dnd"
+  - "dnd/5e"
+  - "campaign/halloween-haunted-mansion"
+  - "audience/dm"
+  - "halloween-mansion/04-zombie-graveyard"
 monster: "[[Zombie]]"
 essence:
   - "Essence of Suffering"
 image: "[[04 Zombie Graveyard map.webp]]"
+audience: dm
 ---
 # Zombie Graveyard
 
