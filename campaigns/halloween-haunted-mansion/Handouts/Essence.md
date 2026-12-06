@@ -11,7 +11,13 @@ tags:
 
 To summon [[Umbraeth, Lord of Shadows|Umbraeth]], you must gather 5 Evil Essences. Each combination of essences dramatically changes Umbraeth, transforming him into a terrifying demon that embodies the specific evils the players have collected. This creates a highly dynamic and replayable encounter, as Umbraeth evolves based on the lairs the Devil's Die sends the players into, morphing to reflect the dark powers they’ve gathered throughout the campaign.
 
-When a player acquires an essence, they must make a Wisdom saving throw DC 15. If they fail, they consume the essence and gain the following buffs based on the type of essence.
+## Collection and corruption
+
+- Alistair gives the party five empty Essence vials in the entrance hall. Each defeated lair yields one Essence per committed Devil's Die roll. Both bottled and absorbed Essences count toward the shared total of five.
+- The party chooses a collector. The collector may voluntarily absorb the Essence without a roll, or attempt to contain it with a fixed **DC 15 Wisdom saving throw**. Success bottles it; failure absorbs it. A hero who already absorbed that type cannot absorb it again; assign an eligible collector, or bottle the duplicate without a save if no eligible collector is available (DM fallback to avoid blocking progression).
+- Absorbed powers and their marks accumulate across different types, persist through rests and the final battle, and disappear when Umbraeth is defeated (a harmless cosmetic trace may remain). Existing once-per-day limits still apply. Identical powers cannot be absorbed twice by one hero.
+- Corruption stages are descriptive only: 0 Uncorrupted; 1 Touched; 2 Marked; 3 Corrupted; 4 Consumed; 5 Ascendant. Describe only mutations consistent with the actual Essences; do not add mechanical penalties or new powers.
+- At midnight Umbraeth draws an echo of each of the five Essences into himself, not their physical substance. Bottles remain with the heroes; absorbed powers remain active. Each bottle may be smashed as an action during the final fight, permanently destroying that copy and suppressing its associated boss power (including a stacked version) until the end of Umbraeth's next turn. This does not reverse summoning or change the original five-Essence count.
 
 ### 1. Essence of Dread
 Monster: [[Banshee]]
