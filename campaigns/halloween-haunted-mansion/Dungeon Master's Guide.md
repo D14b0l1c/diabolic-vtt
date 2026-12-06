@@ -1,0 +1,50 @@
+---
+type: guide
+audience: dm
+---
+# Halloween Haunted Mansion — Dungeon Master's Guide
+
+**DM only — spoilers and hidden mechanics. Do not distribute to players.**
+
+## Start here
+Use [[Player's Guide]] as the player-facing reference. Give rules during Alistair's introduction; keep this guide and linked resources private. [[00 Start]] is the detailed entrance runbook. [[Storyline]] is the narrative authority; [[Lair Scaling]] governs encounters; [[Campaign Rules]] is the compatibility link to public rules. Existing maps, tokens, stat blocks and original artwork remain in place.
+
+## Preparation
+Confirm 2014 characters starting at levels 1–4, horror boundaries, sheets and tokens. Set clock 7 PM, expedition rounds 0/10, unique bottles 0/5, highest milestone 0, clues 0/5, shared trust 0. Use [[Session]] and [[Lair Run]].
+
+## Round procedure
+1. Declare all groups and rollers before rolling; one d20 per group.
+2. Commit destinations; no voluntary rerolls or swaps. Matching destinations share one boss; each group generates minions and twist, matching twists apply once. Award one Essence per successful committed roll.
+3. Scale by highest hero level; boss HP by heroes present; apply shared Trick modifiers after scaling. Repeat visits follow [[Storyline]] and [[Lair Scaling]].
+4. Resolve all groups, including failures; recover bodies and reunite.
+5. Resolve collection, resurrection costs, new highest unique milestones, ordered clues, candy rewards and rests. Advance clock once by 30 minutes for the entire round, regardless of split count. Ten rounds maximum, no individual roll cap.
+6. At five unique bottles stop expeditions and prepare for midnight. At midnight summon or permanently trap the party. Defeat Umbraeth before dawn.
+
+## Hidden opening reward
+Do not volunteer this. If any hero asks about existing Halloween candy before the first expedition, every hero rolls d20 for quantity (1–20), then that many d20s on the Treat table only. One-time party-wide discovery; no D4, trust requirement or clock cost. Track separately from mandatory opening candy. See [[Tricks-or-Treats]] for the original effects.
+
+## Alistair and Shadeclaw
+Alistair's hospitality loophole permits candy and vials irrespective of trust. Keep one hidden score, −10 to +10, starting 0; distinct meaningful interactions only. Devoted +6…+10, Trusted +3…+5, Neutral −2…+2, Distrustful −5…−3, Hostile −10…−6. See [[Storyline]] for hints, penalties and final battle support. Solo heroes each get one Shadeclaw aid per lair: boss disadvantage on next attack, reroll attack/check/save (including Essence save), or reduce damage by d6 + proficiency bonus. No Devil's Die or candy rerolls. Simultaneous solo heroes receive projections. See [[Shadeclaw]].
+
+## Essence and corruption
+DC 15 Wisdom containment, voluntary consumption permitted. Consumed powers and marks accumulate, no identical type twice per hero. If no eligible collector remains, bottle without a save. Five distinct bottled types only; spare duplicates may be used for resurrection. Corruption stages 0–5+ are descriptive, no extra mechanical penalties. Full original player powers and legacy boss powers: [[Essence]] (DM only); use [[Umbraeth Essence Powers]] for actual scaled boss powers.
+
+## Death
+Confirmed death removes personal Treats, absorbed powers and marks; retain shared Tricks, levels, equipment and bottles. No repeat hidden candy reward. Shadeclaw recalls dead solo heroes automatically; surviving companions recover group bodies; entire failed split groups may be recalled. No unearned Essence. Entire party death ends campaign. Alistair preserves bodies in stasis; sacrifice one bottle per resurrection before summoning, revive at half maximum HP rounded down (minimum 1). No extra clock cost. Losing the last bottle of a type reduces progress; highest milestone never repeats. No Alistair resurrection during final combat. Reveal revival options when relevant.
+
+## Ordered revelations
+One per highest unique bottled milestone, not per lair: Drevan portrait; Mara diary; contract; 1952 candy bag and child's voice; clock note. No mandatory check or trust gate; optional investigations may earn trust once per meaningful interaction. Never reveal unreached clues. See [[Storyline]] for full lore and dialogue.
+
+## Final encounter
+At midnight use [[Umbraeth Scaling]] and [[Umbraeth Essence Powers]], exactly five distinct selected bottled types. Consumed and duplicate Essences do not empower him. Bottles and absorbed hero powers remain; smash a bottle of a summoning type as an action to suppress its power until end of boss's next turn. Trust determines Alistair's support or compelled attacks. Shadeclaw once saves a hero from dropping to 0 HP, leaving 1 HP. Apply shared Tricks and surviving personal Treats. Victory releases souls and ends corruption; failure to summon or defeat before dawn traps heroes forever.
+
+## DM reference library
+- [[00 Start]], [[Storyline]], [[Lair Scaling]]
+- [[Alistair Drevan]], [[Shadeclaw]]
+- [[Monster-List]], [[Essence]], [[Tricks-or-Treats]]
+- [[Umbraeth, Lord of Shadows]], [[Umbraeth Scaling]], [[Umbraeth Essence Powers]]
+- [[Session]], [[Lair Run]]
+- Lairs 01–20 and monster sheets remain DM resources.
+
+## Outstanding review
+Character health on leveling, rest recovery, final combat timing and remaining Devil's Die edge cases are not fully finalized. Balance and full repository consistency still require review. Do not expose hidden information by sharing the repository root or DM handouts.
