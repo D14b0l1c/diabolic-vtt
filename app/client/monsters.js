@@ -1,47 +1,48 @@
-// Diabolic VTT - DM monster panel, scaled to the highest hero level (Lair Scaling / Umbraeth Scaling)
-let monster = null, monsterMd = "", lairMd = "", present = 3;
-const fl = Math.floor;
+// Diabolic VTT - DM monster panel. Each monster is built from its level 1-20 profile (app/monster-profiles)
+// at L = the highest hero level, frozen for the expedition round once the Devil's Die is rolled.
+let monster = null, monsterMd = "", lairMd = "", groupsIn = 1;
+const profCache = {};
 function partyLevel() { const s = state.sheets || []; return s.length ? Math.max(...s.map(x => x.level)) : 1; }
-
-function bossStats(L) {
-  const H = Math.ceil(L / 2), T = L <= 4 ? 1 : L <= 10 ? 2 : 3;
-  return { L, H, T, hp: Math.ceil((15 + 10 * L) * present / 3), ac: 12 + fl(L / 3), atk: 3 + H, dc: 10 + fl(L / 2),
-    dmg: `${1 + fl(L / 4)}d8+${H}`, attacks: T, special: `${H}d10`, big: `${2 * H}d10`, heal: present === 3 ? 2 * L : L,
-    minion: { hp: 5 * H, ac: 11 + fl(L / 4), atk: 2 + H, dmg: `1d6+${H}`, count: ["1d4", "1d4+2", "1d6+4"][T - 1] } };
+function monsterLevel() { return (state.campaign && state.campaign.L) || partyLevel(); }
+function preloadProfiles() {
+  for (const m of catalog.monsters || []) if (m.profile && !(m.name in profCache)) {
+    profCache[m.name] = null;
+    fetch(m.profile).then(r => r.json()).then(p => { profCache[m.name] = p; if (monster && monster.name === m.name) renderMonster(); }).catch(() => {});
+  }
 }
-function umbraethStats(L) {
-  const H = Math.ceil(L / 2), T = L <= 4 ? 1 : L <= 10 ? 2 : 3;
-  return { L, H, T, hp: 20 + 15 * L, ac: 13 + fl(L / 3), atk: 3 + H, dc: 11 + fl(L / 2), saves: 1 + H,
-    claw: `${1 + fl(L / 3)}d8+${2 + fl(L / 4)}`, claws: T, grasp: `${L + 1}d6`, graspSize: [10, 20, 30][T - 1],
-    legendary: T, resist: L <= 4 ? 0 : L <= 8 ? 1 : L <= 12 ? 2 : 3 };
-}
+function monsterStats(m, L) { return m.villain ? Scaling.umbraeth(L) : Scaling.build(profCache[m.name], L); }
 
 $("#monsters").onchange = async e => {
   const m = catalog.monsters.find(m => m.name === e.target.value);
   if (!m) { monster = null; $("#mpanel").hidden = true; return; }
   monster = m; monsterMd = ""; lairMd = "";
-  $("#mpanel").hidden = false; renderMonster();
+  $("#mpanel").hidden = false; preloadProfiles(); renderMonster();
   monsterMd = await fetch(m.note).then(r => r.text()).catch(() => "");
   if (m.lair) lairMd = await fetch(m.lair).then(r => r.text()).catch(() => "");
   renderMonster();
 };
 
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 function renderMonster() {
   if (!monster || $("#mpanel").hidden) return;
-  const L = partyLevel(), m = monster, who = m.name, u = m.villain;
-  const s = u ? umbraethStats(L) : bossStats(L);
+  const L = monsterLevel(), m = monster, who = m.name, u = m.villain, c = state.campaign || {};
+  const s = monsterStats(m, L), S = Scaling.sign;
   const r = (expr, label, txt) => `<button class="r" data-expr="${expr}" data-label="${esc(who + ": " + label)}">${txt || expr}</button>`;
-  const heroes = (state.sheets || []).length;
+  const heroes = (state.sheets || []).length, ex = state.expedition, dest = ex && !u && ex.dest.find(x => x.monster === who && !x.built);
+  const lvl = c.lockL ? `<b>L ${L}</b> <span class="lock">locked for this round</span>` :
+    heroes ? `Scaled to the highest hero: <b>L ${L}</b>` : `<b>L 1</b> (no heroes yet)`;
   let html = `
   <div class="mp-head">
     ${m.token ? `<img src="${m.token}">` : ""}<div><h2>${esc(who)}</h2>
-    <small>${heroes ? `Scaled to the highest hero: <b>L ${L}</b>` : `<b>L 1</b> (no heroes yet; updates as soon as a hero sheet exists)`} · H ${s.H} · Tier T${s.T}</small></div>
+    <small>${lvl} · H ${s.H} · Tier T${s.T}</small></div>
     <button id="mClose">✕</button>
   </div>
   <div class="mp-tools">
-    ${u ? "" : `Heroes in this lair: <select id="mPresent">${[1, 2, 3].map(n => `<option ${n === present ? "selected" : ""}>${n}</option>`).join("")}</select>`}
-    <button id="mPlace">Place token (hidden)</button>
-    <button id="mEnc" class="enc">⚔ Build encounter in this room</button>
+    <button id="mPlace">Place one (hidden)</button>
+    ${u ? `<button id="mEnc" class="enc">Place ${esc(who)} here</button>` : dest ?
+      `<button id="mEncDie" class="enc">Build from the Devil's Die: ${dest.groups.map(g => g.d4).join(" + ")} = ${dest.groups.reduce((a, g) => a + g.d4, 0)}</button>` :
+      `Groups entering: <select id="mGroups">${[1, 2, 3, 4].map(n => `<option ${n === groupsIn ? "selected" : ""}>${n}</option>`).join("")}</select>
+       <button id="mEnc" class="enc">Build encounter here (${groupsIn}d4)</button>`}
   </div>`;
   if (u) html += `
   <table class="mp-stats">
@@ -53,25 +54,36 @@ function renderMonster() {
     <tr><th>Initiative</th><td colspan="3">${r("1d20+" + s.H, "initiative", "+" + s.H)}</td></tr>
   </table>
   <p class="hint">Add his Essence powers from Umbraeth Essence Powers (damage = H dice, DC = his Save DC).</p>`;
-  else html += `
-  <h4>Boss</h4>
+  else {
+    const prof = profCache[m.name];
+    html += `
+  <p class="hint">Each group that enters rolls 1d4 ${esc(who)}s; matching doors add up. Every one has these full stats (no discount for small groups).</p>
   <table class="mp-stats">
-    <tr><th>HP</th><td>${s.hp}${present < 3 ? ` <small>(${present} of 3 heroes)</small>` : ""}</td><th>AC</th><td>${s.ac}</td></tr>
-    <tr><th>Attack</th><td>${r("1d20+" + s.atk, "attack", "+" + s.atk)} × ${s.attacks}/turn</td><th>Damage</th><td>${r(s.dmg, "damage")}</td></tr>
-    <tr><th>Save DC</th><td>${s.dc}</td><th>Initiative</th><td>${r("1d20+" + s.H, "initiative", "+" + s.H)}</td></tr>
-    <tr><th>Special</th><td>${r(s.special, "special damage")}</td><th>Recharge / 1×</th><td>${r(s.big, "big special damage")}</td></tr>
-    <tr><th>Healing</th><td colspan="3">${s.heal} HP per turn (if it regenerates)</td></tr>
-  </table>
-  <h4>Minions</h4>
-  <table class="mp-stats">
-    <tr><th>HP</th><td>${s.minion.hp}</td><th>AC</th><td>${s.minion.ac}</td></tr>
-    <tr><th>Attack</th><td>${r("1d20+" + s.minion.atk, "minion attack", "+" + s.minion.atk)}</td><th>Damage</th><td>${r(s.minion.dmg, "minion damage")}</td></tr>
-    <tr><th>How many</th><td>${r(s.minion.count, "minion count (then -" + (3 - present) + " for missing heroes, min 1)")}</td><th>Toughness</th><td>${r("1d6", "minion toughness (1-2 weak, 3-5 normal, 6 elite)", "1d6")}</td></tr>
-    <tr><th>Lair twist</th><td colspan="3">${r("1d6", "lair twist", "1d6")}</td></tr>
+    <tr><th>HP</th><td>${s.hp}</td><th>AC</th><td>${s.ac}</td></tr>
+    <tr><th>Attack</th><td>${r("1d20+" + s.atk, "attack", "+" + s.atk)} × ${s.attacks}/action</td><th>Damage</th><td>${r(s.dmg, "damage")}</td></tr>
+    <tr><th>Save DC</th><td>${s.dc}</td><th>Initiative</th><td>${r("1d20+" + s.init, "initiative", "+" + s.init)}</td></tr>
+    <tr><th>Special</th><td>${r(s.special, "special damage")}</td><th>Major / recharge</th><td>${r(s.big, "major special damage")}</td></tr>
+    <tr><th>Proficiency</th><td>+${s.pb}</td><th>Passive Perc.</th><td>${s.passive}</td></tr>
   </table>`;
+    if (!prof) html += `<p class="hint">${m.profile ? "Loading the level 1-20 profile..." : "No level profile for this monster yet: baseline numbers shown."}</p>`;
+    else {
+      html += `<table class="mp-abil"><tr>${Scaling.ABIL.map(k => `<th>${k.toUpperCase()}</th>`).join("")}</tr>
+        <tr>${Scaling.ABIL.map(k => `<td>${s.abil[k]} (${S(Scaling.mod(s.abil[k]))})</td>`).join("")}</tr>
+        <tr>${Scaling.ABIL.map(k => `<td>${r("1d20" + S(s.saves[k]), k.toUpperCase() + " save", "save " + S(s.saves[k]))}</td>`).join("")}</tr></table>`;
+      if (s.skills.length) html += `<p><b>Skills:</b> ${s.skills.map(k => r("1d20" + S(k.bonus), cap(k.name), cap(k.name) + " " + S(k.bonus))).join(" ")}</p>`;
+      const df = s.defenses, list = (l, t) => (df[l] || []).length ? `<p><b>${t}:</b> ${df[l].map(esc).join(", ")}</p>` : "";
+      html += list("vulnerabilities", "Vulnerable") + list("resistances", "Resists") + list("damageImmunities", "Immune (damage)") + list("conditionImmunities", "Immune (conditions)");
+      html += `<h4>What it can do at L ${L}</h4>` + s.abilities.map(a =>
+        `<div class="ab"><b>${esc(a.name)}</b> <span class="kind">${esc(a.kind)}${a.level > 1 ? " · L" + a.level : ""}</span><div>${esc(a.description)}</div></div>`).join("");
+      if (s.spells) html += `<h4>Spellcasting (${s.spells.ability.toUpperCase()}, DC ${s.dc}) · ${s.spells.uses} spells per encounter up to level ${s.spells.maxSpellLevel}</h4>
+        <p>${s.spells.list.map(x => esc(x.name) + (x.spellLevel ? ` <small>(${x.spellLevel})</small>` : " <small>(cantrip)</small>")).join(", ")}</p>`;
+      if (s.next.length) html += `<details><summary>Unlocks at higher levels (${s.next.length})</summary>${s.next.map(a =>
+        `<div class="ab dim"><b>L${a.level} ${esc(a.name)}</b> <span class="kind">${esc(a.kind)}</span><div>${esc(a.description)}</div></div>`).join("")}</details>`;
+    }
+  }
   const enc = lairMd && section(lairMd, "Encounter setup");
-  if (enc) html += `<details open><summary>Lair encounter setup</summary>${md(enc)}</details>`;
-  if (monsterMd) html += `<details><summary>Monster page (abilities; use the scaled numbers above)</summary>${md(monsterMd)}</details>`;
+  if (enc) html += `<details><summary>Lair encounter setup</summary>${md(enc)}</details>`;
+  if (monsterMd) html += `<details><summary>Monster page</summary>${md(monsterMd)}</details>`;
   else html += `<p class="hint">Loading the monster page...</p>`;
   $("#mpanel").innerHTML = html;
 }
@@ -80,13 +92,17 @@ $("#mpanel").addEventListener("click", e => {
   if (t.dataset.expr) return roll(t.dataset.expr, t.dataset.label);
   if (t.id === "mClose") { $("#mpanel").hidden = true; $("#monsters").value = ""; monster = null; }
   if (t.id === "mPlace" && monster && monster.token) send({ type: "add", map: viewMap(), url: monster.token, name: monster.name, kind: monster.villain ? "villain" : "monster", x: 0.5, y: 0.5, hidden: true,
-    hpMax: monster.villain ? umbraethStats(partyLevel()).hp : bossStats(partyLevel()).hp, size: monster.villain ? 2 : 1 });
-  if (t.id === "mEnc" && monster) buildEncounter(monster.name);
+    hpMax: monsterStats(monster, monsterLevel()).hp, size: monster.villain ? 2 : 1 });
+  if (t.id === "mEnc" && monster) buildEncounter(monster.name, groupsIn, true);
+  if (t.id === "mEncDie" && monster) buildEncounter(monster.name);
 });
-$("#mpanel").addEventListener("change", e => { if (e.target.id === "mPresent") { present = Number(e.target.value); renderMonster(); } });
+$("#mpanel").addEventListener("change", e => { if (e.target.id === "mGroups") { groupsIn = Number(e.target.value); renderMonster(); } });
 
-function buildEncounter(name) {
+// fromPanel: the DM picked the group count by hand, so roll fresh d4s instead of using this round's Devil's Die
+function buildEncounter(name, groups, fromPanel) {
   const room = (catalog.maps.find(m => m.url === viewMap()) || {}).name || "this room";
-  if (!confirm(`Build the ${name} encounter in ${room}? The boss and rolled minions are placed hidden; the rolls go to your secret chat.`)) return;
-  send({ type: "encounter", monster: name, map: viewMap(), present });
+  const ex = state.expedition, dest = ex && !fromPanel && ex.dest.find(x => x.monster === name && !x.built);
+  const how = dest ? `this round's rolls (${dest.groups.map(g => "d4 " + g.d4).join(" + ")})` : `${groups || 1}d4 rolled now`;
+  if (!confirm(`Build the ${name} encounter in ${room} from ${how}? Monsters are placed hidden; the details go to your secret chat.`)) return;
+  send({ type: "encounter", monster: name, map: viewMap(), groups: groups || 1, fresh: !!fromPanel });
 }

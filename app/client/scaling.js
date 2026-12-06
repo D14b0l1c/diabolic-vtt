@@ -1,0 +1,47 @@
+// Diabolic VTT - monster scaling shared by the server and the DM panel.
+// Reads a profile from app/monster-profiles (see "Dynamic Monster Profiles") and builds the monster at level L.
+(function (root) {
+  const fl = Math.floor, ABIL = ["str", "dex", "con", "int", "wis", "cha"];
+  const pos = (v, max) => Number.isFinite(v) && v > 0 && v <= max;
+  const tier = L => (L <= 4 ? 1 : L <= 10 ? 2 : 3);
+  const mod = s => fl((s - 10) / 2);
+  const sign = n => (n >= 0 ? "+" : "") + n;
+  const clampL = L => Math.min(20, Math.max(1, fl(Number(L)) || 1));
+  // the shared baseline (Lair Scaling), with each profile's validated overrides on top
+  function build(p, L) {
+    L = clampL(L);
+    const H = Math.ceil(L / 2), T = tier(L), pb = 2 + fl((L - 1) / 4), sc = (p && p.scaling) || {};
+    const lin = (o, b, d) => (o && Number.isFinite(o.base) && (o.levelDivisor === undefined || pos(o.levelDivisor, 20)) ? o : null) ? o.base + fl(L / (o.levelDivisor || d)) : b + fl(L / d);
+    const hp = sc.hp && Number.isFinite(sc.hp.base) && Number.isFinite(sc.hp.perLevel) ? sc.hp.base + sc.hp.perLevel * L : 15 + 10 * L;
+    const die = sc.damage && [4, 6, 8, 10, 12].includes(sc.damage.dieSides) ? sc.damage.dieSides : 8;
+    const attacks = sc.attacks && pos(sc.attacks.fixed, 5) ? sc.attacks.fixed : T;
+    const abil = {};
+    for (const k of ABIL) abil[k] = Number((p && p.baseAttributes || {})[k]) || 10;
+    for (const inc of (p && p.attributeIncreases) || []) if (inc.level <= L) for (const k of ABIL) if (inc[k]) abil[k] = Math.min(20, abil[k] + inc[k]);
+    const saves = {}; for (const k of ABIL) saves[k] = mod(abil[k]) + (((p && p.saves) || []).includes(k) ? pb : 0);
+    const skills = Object.entries((p && p.skills) || {}).map(([s, k]) => ({ name: s, bonus: mod(abil[k] || 10) + pb }));
+    const passive = 10 + ((skills.find(s => s.name === "perception") || {}).bonus ?? mod(abil.wis));
+    const abilities = ((p && p.abilities) || []).filter(a => a.level <= L);
+    const next = ((p && p.abilities) || []).filter(a => a.level > L);
+    let spells = null;
+    if (p && p.spellcasting) {
+      const sp = p.spellcasting, row = (sp.budget || []).filter(b => b.level <= L).pop();
+      spells = { ability: sp.ability, maxSpellLevel: row ? row.maxSpellLevel : 0, uses: row ? row.uses : 0,
+        list: (sp.spells || []).filter(s => s.level <= L && (!row || s.spellLevel <= row.maxSpellLevel)) };
+    }
+    return { L, H, T, pb, hp, ac: lin(sc.ac, 12, 3), dc: lin(sc.dc, 10, 2), atk: 3 + H, dmg: `${1 + fl(L / 4)}d${die}+${H}`,
+      attacks, init: H, special: `${H}d10`, big: `${2 * H}d10`, abil, saves, skills, passive, abilities, next, spells,
+      defenses: (p && p.defenses) || {} };
+  }
+  function umbraeth(L) {
+    L = clampL(L);
+    const H = Math.ceil(L / 2), T = tier(L);
+    return { L, H, T, hp: 20 + 15 * L, ac: 13 + fl(L / 3), atk: 3 + H, dc: 11 + fl(L / 2), saves: 1 + H,
+      claw: `${1 + fl(L / 3)}d8+${2 + fl(L / 4)}`, claws: T, grasp: `${L + 1}d6`, graspSize: [10, 20, 30][T - 1],
+      legendary: T, resist: L <= 4 ? 0 : L <= 8 ? 1 : L <= 12 ? 2 : 3 };
+  }
+  // "Haunted Dolls" / "Frankenstein’s Monster" -> "haunteddoll" / "frankensteinsmonster"
+  const key = n => String(n || "").toLowerCase().replace(/[’']/g, "").replace(/[^a-z]/g, "").replace(/s$/, "");
+  const api = { build, umbraeth, key, mod, sign, tier, clampL, ABIL };
+  if (typeof module !== "undefined" && module.exports) module.exports = api; else root.Scaling = api;
+})(this);

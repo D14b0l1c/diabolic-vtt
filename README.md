@@ -40,7 +40,7 @@ Ordinary trick-or-treaters step into the wrong house. The door slams, they trans
 - Not affiliated with or endorsed by Wizards of the Coast.
 
 ## Run the tabletop (Docker)
-**Preview (v0.3):** a small self-hosted tabletop that loads this campaign's maps, tokens and monsters. Players join from any browser on your network: no installs, no accounts, and no internet needed once it's built. **Everything is on the honor system**: anyone can join as DM, and everyone can open and edit every character sheet.
+**Preview (v0.4):** a small self-hosted tabletop that loads this campaign's maps, tokens and monsters. Players join from any browser on your network: no installs, no accounts, and no internet needed once it's built. **Everything is on the honor system**: anyone can join as DM, and everyone can open and edit every character sheet.
 
 ```
 docker compose --profile halloween up -d --build
@@ -51,7 +51,7 @@ Then open `http://<this computer's IP>:30001`.
 
 **Tokens:** drag them, or click to select. Arrow keys then move one square, and clicking anywhere on the map teleports it. The grid size comes from the lair note (for example "34 x 34 map") and the DM can change it. Players move player tokens only; DM-placed monsters start hidden until revealed.
 
-**Monsters (DM):** pick a monster to see its stats, scaled from *Lair Scaling* to the **highest hero level L**. That is level 1 with no heroes, and it updates when heroes level up or are deleted. The panel has a heroes-present HP setting, clickable attack, damage, special, minion count, toughness and twist rolls, the lair's encounter setup, and the monster page. Umbraeth uses his own scaling.
+**Monsters (DM):** every monster has its own level 1-20 build in `app/monster-profiles/*.json` (ability scores, saves, skills, defenses, and abilities that unlock by level; the Witch also has a spell list). The panel builds the monster at **L = the highest hero level** (level 1 with no heroes), shows only what it can do at that level (with a fold-out list of later unlocks), and has clickable attack, damage, save and skill rolls, the lair's encounter setup and the monster page. Umbraeth uses his own scaling.
 
 **Character sheets (5E 2014):** click any ability, save, skill, initiative, attack, damage or death save to roll it, with advantage/disadvantage. HP damage and heal, spell DC, features, inventory and notes. A token linked to a sheet shows an HP bar. The DM sees party **L / H / tier** and has **+1 level to all**.
 
@@ -60,11 +60,12 @@ Then open `http://<this computer's IP>:30001`.
 **DM screen (v0.3):** the right sidebar has tabs (DM: Party, Map, Chat; players: Party, Chat, with an unread badge) for heroes, monsters, initiative, tokens and chat. Scene material sits in a collapsible panel on the left of the map.
 - **Initiative:** one tracker per room, shown as a strip over the map. Heroes roll d20 + DEX, monsters d20 + H (monster rolls are secret). The DM has Next/Prev/End and can edit values; the active token pulses. Players see hidden monsters as ???.
 - **Monster HP and conditions:** select a token for a card with HP, Damage/Heal and condition chips. Monster HP is DM-only; condition badges show to everyone.
-- **One-click encounter:** *Build encounter in this room* places the boss with scaled HP and the rolled minions (count, toughness, champion on a 6), all hidden, and posts the d6 twist in a secret summary.
+- **The Devil's Die:** say how many groups the heroes declared and roll: each group gets a d20 door (from the Monster List), a d4 for how many of that monster, and a d6 lair twist. Groups that land on the same door enter together and their d4s add up. Door numbers go to public chat; quantities stay secret. The monster level **locks** for the round and unlocks when the clock strikes.
+- **One-click encounter:** *Build here* (or *Build encounter* in the monster panel) places that many monsters with full HP (no discount for small groups), all hidden, and posts a secret summary with the twist, repeat-visit notes and merged-group notes.
 - **Scene panel (left):** the campaign tracker (clock from 7:00 PM, round n/10, unique Essences out of 5, secret trust, the 5 Alistair clues), the current room's lair note as stages you tick off, with read-aloud boxes highlighted, and a reference dropdown for the guides, story and handouts.
 - Secret DM information (hidden tokens, monster HP, trust, clues) is never sent to players' browsers.
 
-**Phones and tablets:** on narrow screens the sidebar becomes a slide-up **☰ Menu** and the DM's scene panel slides in from the left. Pinch to zoom, drag with two fingers to pan, tap the map to teleport a selected token, and press and hold a token for its menu. A link like `http://<IP>:30001/?join=player&name=Ali` (or `join=dm`) skips the join screen.
+**Phones and tablets:** on narrow screens the sidebar becomes a slide-up **☰ Menu** and the DM's scene panel slides in from the left. Pinch to zoom, drag with two fingers to pan, tap the map to teleport a selected token, and press and hold a token for its menu. A link like `http://<IP>:30001/?join=player&name=Hero` (or `join=dm`) skips the join screen.
 
 Game state lives in the `diabolic-halloween-data` volume. `docker compose --profile halloween down -v` resets it.
 

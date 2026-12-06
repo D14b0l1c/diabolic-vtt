@@ -4,6 +4,7 @@ const http = require("http");
 const fs = require("fs");
 const path = require("path");
 const crypto = require("crypto");
+const Scaling = require("./client/scaling.js");
 
 const PORT = Number(process.env.PORT || 3000);
 const CONTENT = path.resolve(process.env.CONTENT_DIR || "/content"); // campaign pack (read-only)
@@ -12,6 +13,7 @@ const CLIENT = path.join(__dirname, "client");
 const TITLE = process.env.GAME_TITLE || "Diabolic VTT";
 const UPLOADS = path.join(DATA, "uploads");
 const STATE_FILE = path.join(DATA, "state.json");
+const PROFILES = path.join(__dirname, "monster-profiles");
 fs.mkdirSync(UPLOADS, { recursive: true });
 
 const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css",
@@ -27,6 +29,13 @@ function listImages(dir) {
   catch { return []; }
 }
 const listMd = dir => { try { return fs.readdirSync(path.join(CONTENT, dir)).filter(f => f.endsWith(".md")).sort(); } catch { return []; } };
+// monster profiles (app/monster-profiles/*.json): level 1-20 builds, matched to monsters by name
+const profiles = {};
+try { for (const f of fs.readdirSync(PROFILES).filter(f => f.endsWith(".json"))) {
+  try { const pr = JSON.parse(fs.readFileSync(path.join(PROFILES, f), "utf8")); profiles[Scaling.key(pr.name)] = { file: f, data: pr }; }
+  catch (e) { console.error("bad monster profile", f, e.message); }
+} } catch {}
+const profileOf = name => profiles[Scaling.key(name)];
 let catCache = null, catTime = 0;
 function catalog() {
   if (catCache && Date.now() - catTime < 10000) return catCache;
@@ -43,8 +52,9 @@ function catalog() {
       const name = f.slice(0, -3), lair = (text.match(/^lair:\s*"\[\[([^\]|]+)/m) || [])[1];
       const essence = (text.match(/^essence:\s*\n\s*-\s*"([^"]+)"/m) || [])[1] || null;
       const tok = `${dir}/images/${name} token.png`;
+      const pr = profileOf(name);
       monsters.push({ name, villain, essence, note: enc(`${dir}/${f}`), lair: lair ? enc(`Lairs/${lair}.md`) : null,
-        token: fs.existsSync(path.join(CONTENT, tok)) ? enc(tok) : null });
+        token: fs.existsSync(path.join(CONTENT, tok)) ? enc(tok) : null, profile: pr ? "/monster-profiles/" + pr.file : null });
     }
   }
   const notes = [];
@@ -58,14 +68,20 @@ function catalog() {
   const uploads = fs.readdirSync(UPLOADS).filter(f => IMG.test(f))
     .map(f => ({ name: f.replace(/^\w+-/, "").replace(IMG, ""), url: "/uploads/" + encodeURIComponent(f), kind: "player" }));
   const cover = listImages("Handouts").find(i => /cover/i.test(i.file));
-  catCache = { title: TITLE, maps, monsters, notes, tokens: tokens.concat(uploads), cover: cover && cover.url };
+  // the Devil's Die: d20 -> lair, from the Monster List's "Door roll" table
+  const doors = [];
+  for (const m of read("Handouts/Monster-List.md").matchAll(/^\|\s*(\d{1,2})\s*\|\s*\[\[([^\]|]+)/gm)) {
+    const lair = m[2].trim(), mon = monsters.find(x => x.lair === enc(`Lairs/${lair}.md`)), map = maps.find(x => x.name === lair);
+    doors.push({ n: Number(m[1]), lair, monster: mon ? mon.name : null, map: map ? map.url : null });
+  }
+  catCache = { title: TITLE, maps, monsters, notes, doors, tokens: tokens.concat(uploads), cover: cover && cover.url };
   catTime = Date.now();
   return catCache;
 }
 
 // ---------- state ----------
-let state = { map: null, tokens: [], chat: [], sheets: [], grid: {}, groups: [], init: {}, progress: {},
-  campaign: { round: 0, trust: 0, essences: [], clues: [false, false, false, false, false] } };
+let state = { map: null, tokens: [], chat: [], sheets: [], grid: {}, groups: [], init: {}, progress: {}, visits: {}, expedition: null,
+  campaign: { round: 0, trust: 0, essences: [], clues: [false, false, false, false, false], lockL: null } };
 try { state = Object.assign(state, JSON.parse(fs.readFileSync(STATE_FILE, "utf8"))); } catch {}
 if (!state.map) { const m = catalog().maps[0]; state.map = m ? m.url : null; }
 state.tokens.forEach(t => { if (!t.map) t.map = state.map; });
@@ -85,7 +101,8 @@ const clients = new Set();
 const isMonster = t => t.kind !== "player" && !t.sheetId;
 function viewFor(c) {
   const base = { map: state.map, sheets: state.sheets, grid: state.grid, groups: state.groups };
-  if (c.dm) return { ...base, tokens: state.tokens, init: state.init, progress: state.progress, campaign: state.campaign };
+  if (c.dm) return { ...base, tokens: state.tokens, init: state.init, progress: state.progress, campaign: { ...state.campaign, partyL: partyL(), L: monsterL() },
+    expedition: state.expedition, visits: state.visits };
   const tokens = state.tokens.filter(t => !t.hidden).map(t => isMonster(t) ? { ...t, hp: undefined, hpMax: undefined } : t);
   const init = {};
   for (const [m, it] of Object.entries(state.init))
@@ -168,29 +185,26 @@ function cleanSheet(a) {
 }
 
 // ---------- scaling (Lair Scaling / Umbraeth Scaling) ----------
+// L = highest active hero level; frozen for an expedition round once the Devil's Die is rolled (unfrozen when the clock strikes)
 const partyL = () => state.sheets.length ? Math.max(...state.sheets.map(s => s.level)) : 1;
-function scale(L, present) {
-  const H = Math.ceil(L / 2), T = L <= 4 ? 1 : L <= 10 ? 2 : 3;
-  return { L, H, T, bossHp: Math.ceil((15 + 10 * L) * present / 3), umbraethHp: 20 + 15 * L, minionHp: 5 * H, count: ["1d4", "1d4+2", "1d6+4"][T - 1] };
-}
+const monsterL = () => state.campaign.lockL || partyL();
 const CONDS = ["blinded", "charmed", "deafened", "frightened", "grappled", "incapacitated", "invisible", "paralyzed",
   "petrified", "poisoned", "prone", "restrained", "stunned", "unconscious", "exhaustion 1", "exhaustion 2", "exhaustion 3",
   "exhaustion 4", "exhaustion 5", "exhaustion 6", "concentrating", "bloodied"];
 
-// lair note -> minion type and d6 twist table
-function lairSetup(lairUrl) {
+// lair note -> its d6 twist table (rows like "| 1-2 | **Name:** effect |")
+function lairTwists(lairUrl) {
   const rel = lairUrl ? decodeURI(lairUrl.replace(/^\/content\//, "")) : "";
   const text = read(rel), i = text.indexOf("## Encounter setup");
   const sec = i < 0 ? "" : text.slice(i, (text.indexOf("\n## ", i + 5) + 1 || text.length + 1) - 1);
-  const minion = ((sec.match(/\*\*Minions:\*\*\s*\*\*([^*]+)\*\*/) || [])[1] || "minion").trim();
-  const twists = [...sec.matchAll(/^\|\s*(\d)(?:\s*[-–]\s*(\d))?\s*\|\s*(.+?)\s*\|\s*$/gm)].map(m => ({ lo: +m[1], hi: +(m[2] || m[1]), text: m[3].replace(/\*\*/g, "") }));
-  return { minion, twists };
+  return [...sec.matchAll(/^\|\s*(\d)(?:\s*[-–]\s*(\d))?\s*\|\s*(.+?)\s*\|\s*$/gm)].map(m => ({ lo: +m[1], hi: +(m[2] || m[1]), text: m[3].replace(/\*\*/g, "") }));
 }
+const d = n => crypto.randomInt(1, n + 1);
 
 // ---------- initiative (per room) ----------
 function tokenInitMod(t) {
   const sh = t.sheetId && state.sheets.find(s => s.id === t.sheetId);
-  return sh ? Math.floor((sh.abil.dex - 10) / 2) : Math.ceil(partyL() / 2);
+  return sh ? Math.floor((sh.abil.dex - 10) / 2) : Math.ceil(monsterL() / 2);
 }
 function initEntry(t) {
   const mod = tokenInitMod(t), r = crypto.randomInt(1, 21);
@@ -263,32 +277,66 @@ function act(a) {
       chat({ sys: true, text: `The Essence surges through the party: every hero gains a level!` }); break;
     }
 
-    // ----- one-click encounter: boss + rolled minions, hidden, with a secret summary -----
+    // ----- the Devil's Die: every declared group rolls d20 (door), d4 (how many) and d6 (twist); L freezes -----
+    case "expedition": {
+      if (!dm) return;
+      const n = num(a.groups, 1, 6, 1), doors = catalog().doors;
+      if (!doors.length) return;
+      const L = state.campaign.lockL = partyL();
+      const groups = [...Array(n)].map((_, i) => ({ g: i + 1, d20: d(20), d4: d(4), d6: d(6) }));
+      const dest = {};
+      for (const g of groups) { const door = doors.find(x => x.n === g.d20) || {}; (dest[g.d20] = dest[g.d20] || { ...door, n: g.d20, groups: [], built: false }).groups.push(g); }
+      state.expedition = { round: state.campaign.round + 1, L, groups, dest: Object.values(dest).sort((x, y) => x.n - y.n) };
+      chat({ sys: true, text: `🎲 The Devil's Die (expedition round ${state.campaign.round + 1}): ` + groups.map(g => `Group ${g.g} → door ${g.d20}`).join(", ") +
+        (state.expedition.dest.some(x => x.groups.length > 1) ? ". Matching doors: those groups enter together." : ".") });
+      chat({ sys: true, secret: true, text: `🔒 Monster level locked at L ${L} until the clock strikes. ` + state.expedition.dest.map(x =>
+        `Door ${x.n} ${x.lair || "?"}: ${x.groups.map(g => g.d4).join(" + ")} = ${x.groups.reduce((s, g) => s + g.d4, 0)} ${x.monster || "?"}` +
+        ` (twist d6 ${x.groups.map(g => g.d6).join(", ")})${state.visits[x.lair] ? " · REPEAT VISIT" : ""}`).join(" · ") });
+      break;
+    }
+
+    // ----- one-click encounter: d4 monsters per group at the locked level, hidden, with a secret summary -----
     case "encounter": {
       if (!dm) return;
       const m = catalog().monsters.find(m => m.name === a.monster); if (!m) return;
-      const map = validMap(a.map) ? a.map : state.map, present = num(a.present, 1, 3, 3), s = scale(partyL(), present);
+      const map = validMap(a.map) ? a.map : state.map, L = monsterL();
+      if (state.campaign.lockL == null) state.campaign.lockL = L;
       const cols = state.grid[map] || (catalog().maps.find(x => x.url === map) || {}).cols || 30, cell = 1 / cols;
-      const boss = { id: crypto.randomUUID(), url: m.token || "/minion.svg", name: m.name, kind: m.villain ? "villain" : "monster", owner: who,
-        map, x: 0.5, y: 0.5, size: m.villain ? 2 : 1, hidden: true, conds: [], hpMax: m.villain ? s.umbraethHp : s.bossHp };
-      boss.hp = boss.hpMax; state.tokens.push(boss);
-      let summary = `🔒 Encounter (L ${s.L}, T${s.T}, ${present} hero${present > 1 ? "es" : ""}): ${m.name} ${boss.hpMax} HP`;
-      if (!m.villain) {
-        const setup = lairSetup(m.lair), count = Math.max(1, roll(s.count).total - (3 - present));
-        const tough = crypto.randomInt(1, 7), twist = crypto.randomInt(1, 7);
-        const kind = tough <= 2 ? "weak" : tough <= 5 ? "normal" : "elite";
-        const hp = kind === "weak" ? Math.max(1, Math.floor(s.minionHp / 2)) : s.minionHp;
-        for (let i = 0; i < count; i++) {
-          const ang = (2 * Math.PI * i) / count, champ = kind === "elite" && i === 0;
-          const t = { id: crypto.randomUUID(), url: "/minion.svg", name: `${setup.minion} ${i + 1}${champ ? " (champion)" : ""}`, kind: "minion", owner: who,
-            map, x: Math.min(Math.max(0.5 + Math.cos(ang) * cell * 3, 0), 1), y: Math.min(Math.max(0.5 + Math.sin(ang) * cell * 3, 0), 1),
-            size: 1, hidden: true, conds: [], hpMax: champ ? hp * 2 : hp };
-          t.hp = t.hpMax; state.tokens.push(t);
-        }
-        const tw = setup.twists.find(x => twist >= x.lo && twist <= x.hi);
-        summary += ` · ${count} ${setup.minion} (toughness d6 ${tough}: ${kind}, ${hp} HP${kind === "elite" ? ", one champion " + hp * 2 + " HP" : ""}) · Twist d6 ${twist}${tw ? ": " + tw.text : ""}`;
+      const ring = (i, n, r) => { const ang = (2 * Math.PI * i) / n; return { x: Math.min(Math.max(0.5 + Math.cos(ang) * cell * r, 0), 1), y: Math.min(Math.max(0.5 + Math.sin(ang) * cell * r, 0), 1) }; };
+      if (m.villain) {
+        const u = Scaling.umbraeth(L), t = { id: crypto.randomUUID(), url: m.token || "/minion.svg", name: m.name, kind: "villain", owner: who,
+          map, x: 0.5, y: 0.5, size: 2, hidden: true, conds: [], hpMax: u.hp, hp: u.hp };
+        state.tokens.push(t);
+        chat({ sys: true, secret: true, text: `🔒 ${m.name} (L ${L}): ${u.hp} HP, AC ${u.ac}. Placed hidden: right-click to reveal.` });
+        break;
       }
-      chat({ sys: true, secret: true, text: summary + ". All placed hidden: right-click to reveal." });
+      const lairName = m.lair ? decodeURI(m.lair).replace(/^.*\/|\.md$/g, "") : m.name;
+      // use this round's Devil's Die rolls for this lair if there are any; otherwise roll for the declared groups now
+      const ex = state.expedition, dest = ex && !a.fresh && ex.dest.find(x => x.monster === m.name && !x.built);
+      const groups = dest ? dest.groups : [...Array(num(a.groups, 1, 6, 1))].map((_, i) => ({ g: i + 1, d4: d(4), d6: d(6) }));
+      if (dest) dest.built = true;
+      const qty = groups.reduce((s, g) => s + g.d4, 0), st = Scaling.build((profileOf(m.name) || {}).data, L);
+      const prev = state.visits[lairName], twists = lairTwists(m.lair), rowOf = r => twists.findIndex(x => r >= x.lo && r <= x.hi);
+      // twists: each group's d6; identical effects apply once; on a repeat visit a twist used last time moves to the next distinct one
+      const used = [];
+      for (const g of groups) {
+        let i = rowOf(g.d6);
+        if (i >= 0 && prev && prev.twists.includes(i)) for (let k = 1; k <= twists.length; k++) { const j = (i + k) % twists.length; if (!prev.twists.includes(j)) { i = j; break; } }
+        if (i >= 0 && !used.includes(i)) used.push(i);
+      }
+      state.visits[lairName] = { count: ((prev || {}).count || 0) + 1, twists: used };
+      const r = qty <= 4 ? 3 : qty <= 8 ? 4 : 5;
+      for (let i = 0; i < qty; i++) {
+        const t = { id: crypto.randomUUID(), url: m.token || "/minion.svg", name: qty > 1 ? `${m.name} ${i + 1}` : m.name, kind: "monster", owner: who,
+          map, ...(qty > 1 ? ring(i, qty, r) : { x: 0.5, y: 0.5 }), size: 1, hidden: true, conds: [], hpMax: st.hp, hp: st.hp };
+        state.tokens.push(t);
+      }
+      chat({ sys: true, secret: true, text: `🔒 Encounter in ${lairName} (L ${L}): ` +
+        `${groups.length > 1 ? groups.map(g => "d4 " + g.d4).join(" + ") + " = " : "d4 = "}${qty} × ${m.name}, each ${st.hp} HP, AC ${st.ac}, ` +
+        `+${st.atk} to hit ×${st.attacks}, ${st.dmg}, DC ${st.dc}. ` +
+        (used.length ? "Twist: " + used.map(i => twists[i].text.replace(/\.\s*$/, "")).join(" | ") + ". " : "") +
+        (prev ? `Repeat visit #${prev.count + 1}: familiar trap checks have advantage; add one telegraphed hard trap. ` : "") +
+        (groups.length > 1 ? "Groups merged: no Shadeclaw solo aid. " : "") + "All placed hidden: right-click to reveal." });
       break;
     }
 
@@ -327,7 +375,8 @@ function act(a) {
     // ----- campaign tracker and story progress (DM) -----
     case "campaign": {
       if (!dm) return; const c = state.campaign;
-      if ("round" in a) c.round = num(a.round, 0, 10, c.round);
+      if ("round" in a) { const r = num(a.round, 0, 10, c.round); if (r !== c.round) { c.lockL = null; if (r > c.round) state.expedition = null; } c.round = r; }
+      if ("lock" in a) c.lockL = a.lock ? partyL() : null;
       if ("trust" in a) c.trust = num(a.trust, -10, 10, c.trust);
       if (Array.isArray(a.essences)) c.essences = [...new Set(a.essences.map(e => clean(e, 40)))].slice(0, 20);
       if (Array.isArray(a.clues)) c.clues = [0, 1, 2, 3, 4].map(i => !!a.clues[i]);
@@ -384,6 +433,7 @@ http.createServer((req, res) => {
     broadcast({ type: "catalog", catalog: catalog() });
   });
   if (p.startsWith("/content/")) { const f = safeJoin(CONTENT, p.slice(9)); return f ? sendFile(res, f) : (res.writeHead(403), res.end()); }
+  if (p.startsWith("/monster-profiles/")) { const f = safeJoin(PROFILES, p.slice(18)); return f ? sendFile(res, f) : (res.writeHead(403), res.end()); }
   if (p.startsWith("/uploads/")) { const f = safeJoin(UPLOADS, p.slice(9)); return f ? sendFile(res, f) : (res.writeHead(403), res.end()); }
   const f = safeJoin(CLIENT, p === "/" ? "index.html" : p.slice(1));
   return f ? sendFile(res, f) : (res.writeHead(403), res.end());

@@ -222,3 +222,12 @@ body.menu-closed aside:not(#scene) { display: none; }
   #join .card { width: 92vw; }
   aside .tab.chat #log { min-height: 120px; }
 }
+
+/* Devil's Die and profile-based monster panel */
+.die { border: 1px solid var(--line); border-radius: 8px; padding: 6px; margin: 4px 0; }
+.die select { margin: 4px 4px 0 0; }
+.die-res .door { border-top: 1px dashed var(--line); padding: 4px 0; } .die-res .door.done { opacity: .55; }
+.lock { color: var(--accent); font-size: 11px; border: 1px solid var(--accent); border-radius: 4px; padding: 0 4px; }
+#mpanel .mp-abil td, #mpanel .mp-abil th { text-align: center; font-size: 11px; padding: 2px; }
+#mpanel .ab { margin: 5px 0; font-size: 12px; } #mpanel .ab .kind { color: var(--dim); font-size: 11px; }
+#mpanel .ab.dim { opacity: .7; }
