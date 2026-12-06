@@ -1,0 +1,207 @@
+{
+  "name": "Grim Reaper",
+  "baseLevel": 1,
+  "maxLevel": 20,
+  "baseAttributes": {
+    "str": 14,
+    "dex": 12,
+    "con": 13,
+    "int": 12,
+    "wis": 14,
+    "cha": 15
+  },
+  "attributeIncreases": [
+    {
+      "level": 4,
+      "str": 1,
+      "dex": 1,
+      "con": 1,
+      "wis": 1,
+      "cha": 1
+    },
+    {
+      "level": 8,
+      "str": 1,
+      "dex": 1,
+      "con": 1,
+      "int": 1,
+      "wis": 1,
+      "cha": 1
+    },
+    {
+      "level": 12,
+      "str": 1,
+      "dex": 1,
+      "con": 1,
+      "int": 1,
+      "wis": 1,
+      "cha": 1
+    },
+    {
+      "level": 16,
+      "str": 1,
+      "dex": 1,
+      "con": 1,
+      "int": 1,
+      "wis": 1,
+      "cha": 1
+    },
+    {
+      "level": 20,
+      "str": 2,
+      "dex": 2,
+      "con": 1,
+      "int": 1,
+      "wis": 2,
+      "cha": 1
+    }
+  ],
+  "skills": {
+    "athletics": "str",
+    "insight": "wis",
+    "perception": "wis",
+    "religion": "int",
+    "intimidation": "cha"
+  },
+  "saves": [
+    "con",
+    "wis",
+    "cha"
+  ],
+  "scaling": {
+    "hp": {
+      "base": 18,
+      "perLevel": 11
+    },
+    "dc": {
+      "base": 11,
+      "levelDivisor": 2
+    },
+    "damage": {
+      "dieSides": 10
+    }
+  },
+  "abilities": [
+    {
+      "level": 1,
+      "name": "Death's Scythe",
+      "kind": "attack",
+      "description": "Magical melee weapon, reach 10 ft.; normal scaled damage using d10 instead of d8. Split total into slashing (rounded up) and necrotic (rounded down). Respect resistance, immunity and normal death saves; no instant death."
+    },
+    {
+      "level": 1,
+      "name": "Undead Nature",
+      "kind": "trait",
+      "description": "Needs no air, food, drink or sleep. Large, walk 40 ft., darkvision 120 ft.; understands and speaks all languages, telepathy 120 ft. Radiant vulnerability. Consecrated ground suppresses Aura of Dread, Reaping Soul and The Last Grain while Reaper stands there."
+    },
+    {
+      "level": 1,
+      "name": "The Final Toll",
+      "kind": "trait",
+      "description": "Senses living creatures at 0 HP within 60 ft. on same plane, unless behind total cover; no automatic attack, damage or death-save effect."
+    },
+    {
+      "level": 2,
+      "name": "Marked for Death",
+      "kind": "bonus action",
+      "description": "Once per encounter mark one visible living enemy within 60 ft. for up to three rounds. Know location on same plane within 60 ft. and gain 10 ft. movement while pursuing. One active mark across encounter; ends when marked creature or marker is defeated."
+    },
+    {
+      "level": 3,
+      "name": "Soul Cage",
+      "kind": "action",
+      "description": "One visible enemy within 30 ft. makes scaled Dexterity save or restrained until end of its next turn. Target may spend action on same save to escape; adjacent ally may spend action on medium Athletics or Arcana check to break chains. One active cage across encounter."
+    },
+    {
+      "level": 5,
+      "name": "Multiattack",
+      "kind": "trait",
+      "description": "Two Death's Scythe attacks per Attack action. Gain cold and poison damage resistance."
+    },
+    {
+      "level": 6,
+      "name": "Aura of Dread",
+      "kind": "trait",
+      "description": "Enemies starting turn within 10 ft. make scaled Wisdom save or frightened of Reaper until start of next turn. One save per turn across Reapers; success grants immunity to this aura for encounter. Suppressed on consecrated ground."
+    },
+    {
+      "level": 7,
+      "name": "Ethereal Jaunt",
+      "kind": "bonus action",
+      "description": "Recharge 5–6; enter Border Ethereal and move up to current speed using remaining movement, return at start of next turn to accessible unoccupied space. Cannot affect or be affected by Material Plane while shifted; no attacks after shifting that turn. Gain necrotic resistance and fly 60 ft. (hover)."
+    },
+    {
+      "level": 9,
+      "name": "Stolen Seconds",
+      "kind": "action",
+      "description": "One visible hero within 30 ft. makes scaled Wisdom save or speed halved and no reactions until end of next turn. Nonstacking. Does not advance mansion clock. Gain psychic damage immunity."
+    },
+    {
+      "level": 10,
+      "name": "Soul Rend",
+      "kind": "action",
+      "description": "Recharge 6; one visible enemy within 30 ft. makes scaled Constitution save; failure H d10 necrotic and paralyzed until end of next turn; success half damage and no paralysis. Maximum one active Soul Rend paralysis across encounter. Gain resistance to nonmagical bludgeoning, piercing and slashing."
+    },
+    {
+      "level": 11,
+      "name": "Greater Multiattack",
+      "kind": "trait",
+      "description": "Three Death's Scythe attacks per Attack action."
+    },
+    {
+      "level": 13,
+      "name": "Necrotic Fog",
+      "kind": "action",
+      "description": "Once per encounter create heavily obscured 20-ft-radius fog within 60 ft. for up to three rounds. Enemies starting turn or first entering on a turn make scaled Constitution save, H d6 necrotic on failure, half on success. One exposure per turn across fogs; maximum one active fog across encounter. Gain paralyzed condition immunity."
+    },
+    {
+      "level": 14,
+      "name": "Deathly Wail",
+      "kind": "action",
+      "description": "Recharge 5–6; enemies within 30 ft. who hear it make scaled Wisdom save, H d10 psychic and frightened until end of next turn on failure, half damage and no fear on success. At most one Wail across Reapers per round."
+    },
+    {
+      "level": 15,
+      "name": "Reaping Soul",
+      "kind": "action",
+      "description": "Once per encounter per Reaper, one visible living target with at least 1 HP within 60 ft. makes scaled Charisma save; 2H d10 necrotic on failure, half on success. At most one activation across Reapers per round. No automatic reduction to 0 HP, instant death or bypass of resistance. Suppressed on consecrated ground. Gain stunned immunity and truesight 60 ft."
+    },
+    {
+      "level": 17,
+      "name": "Legendary Resistance",
+      "kind": "trait",
+      "description": "Once per day turn failed save into success."
+    },
+    {
+      "level": 18,
+      "name": "Misty Escape",
+      "kind": "legendary action",
+      "description": "Once per round at end of another creature's turn, move up to 30 ft. using current movement mode without provoking opportunity attacks. No additional attack or spell."
+    },
+    {
+      "level": 19,
+      "name": "The Last Grain",
+      "kind": "action",
+      "description": "Once per encounter per Reaper, draw supernatural energy from a living unconscious creature at 0 HP within 10 ft., regain L HP. No damage, death-save failure or automatic death for target. At most one activation across Reapers per round. Suppressed on consecrated ground."
+    },
+    {
+      "level": 20,
+      "name": "Master of the Final Hour",
+      "kind": "trait",
+      "description": "Legendary Resistance twice per day. Stolen Seconds may target up to two visible heroes within range, separate saves, nonstacking. Other limits unchanged."
+    }
+  ],
+  "defenses": {
+    "conditionImmunities": [
+      "charmed",
+      "exhaustion",
+      "frightened",
+      "poisoned"
+    ],
+    "damageImmunities": [],
+    "resistances": [],
+    "vulnerabilities": [
+      "radiant"
+    ]
+  }
+}
