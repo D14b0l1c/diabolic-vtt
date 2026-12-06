@@ -72,3 +72,10 @@ Explore the [Halloween Haunted Mansion campaign](campaigns/halloween-haunted-man
 ## Offline and online multiplayer — local or geographically distributed
 
 Run Diabolic VTT offline on a local LAN or home lab, online with geographically distributed players, or in a hybrid configuration. The same self-hosted Docker campaign supports browser-based local play and remote access over private networks such as Tailscale or ZeroTier. Remote players join the chosen private network, then open the host's VTT address on port 30001. No public port forwarding is normally necessary. See the [local LAN, Tailscale and ZeroTier setup guide](docs/networking.md) for setup and security limitations.
+
+### Official remote networking setup documentation
+
+- **Tailscale:** [Quickstart](https://tailscale.com/docs/how-to/quickstart) · [Installation](https://tailscale.com/docs/install) · [Share a host with players](https://tailscale.com/docs/features/sharing)
+- **ZeroTier:** [Quickstart: create, join and authorize a private network](https://docs.zerotier.com/quickstart/) · [Network administration](https://docs.zerotier.com/networks/) · [CLI](https://docs.zerotier.com/cli/)
+
+These are optional third-party networking tools for geographically distributed play; neither is required for offline LAN play.
