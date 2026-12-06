@@ -83,7 +83,7 @@ Use these objects as interactive points; allow inspection without a mandatory ro
 |---|---|
 | Front door | "It will open at dawn, if you have defeated the master." |
 | Twenty numbered doors | "Each leads to a creature that carries an Essence." |
-| Grandfather Clock | "Every journey costs half an hour, whether you return with an Essence or not. At midnight, five different bottled Essences must be ready, or the house will claim you forever." |
+| Grandfather Clock | "Every journey costs half an hour, whether you return with an Essence or not. By midnight, you must summon the master with five different bottled Essences. Destroy him before dawn, or the house will claim you forever." |
 | Five-hollow altar | "Five different bottled Essences will wake the master." |
 | Devil's Die | "The house chooses its games. You choose your company." |
 | Candy bowl | "A little something for the journey. Let the die decide: trick or treat." |
@@ -170,7 +170,7 @@ Gentler alternatives: portraits glance toward the heroes; the rug feels cold and
 
 Allow questions, roleplay and trust moments. Kindness, asking about his past, gentle confrontation with discovered evidence or protecting Shadeclaw may earn +1; cruelty, threats or using Shadeclaw as bait may cost −1. Do not reveal the numerical score. The fifth clue is the note tucked into the clock; deliver it before the midnight awakening narration. Never tie the clue to a particular door number.
 
-**Deadline:** The mansion starts at 7:00 PM. Each resolved Devil's Die roll costs 30 minutes regardless of Essence outcome (including each roll in a simultaneous or matching expedition). Maximum ten rolls; reserve one remaining slot per group before committing. Stop new rolls at five unique bottled types or midnight. If five types are secured early, prepare in the hall and summon at midnight; no extra expeditions or reward rolls while waiting. If fewer than five distinct types are bottled after the tenth roll, the heroes are consumed by the mansion forever; use the trapped-souls failure ending. The tenth roll may complete the objective. Build Umbraeth using [[Umbraeth Scaling]] and [[Umbraeth Essence Powers]], using only the five distinct summoning types and Alistair's trust-dependent participation. Use the existing Act 3 and ending text.
+**Deadline:** The mansion starts at 7:00 PM. Each resolved Devil's Die roll costs 30 minutes regardless of Essence outcome (including each roll in a simultaneous or matching expedition). Maximum ten rolls; reserve one remaining slot per group before committing. Stop new rolls at five unique bottled types or midnight. If five types are secured early, prepare in the hall and summon at midnight; no extra expeditions or reward rolls while waiting. If fewer than five distinct types are bottled after the tenth roll, the heroes are consumed by the mansion forever; use the trapped-souls failure ending. The tenth roll may complete the objective. The final summoning may occur at 12:00 AM (midnight), including immediately after the tenth resolved roll. Umbraeth must be summoned no later than midnight and defeated before dawn. Failure to summon by midnight or defeat him before dawn traps the heroes forever. Do not reserve a lair slot for the final battle. Build Umbraeth using [[Umbraeth Scaling]] and [[Umbraeth Essence Powers]], using only the five distinct summoning types and Alistair's trust-dependent participation. Use the existing Act 3 and ending text.
 
 ### 9. DM continuity checklist
 
