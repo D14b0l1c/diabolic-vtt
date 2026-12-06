@@ -7,6 +7,8 @@ tags:
 ---
 # Tricks-or-Treats
 
+**DM only.** Contains a hidden reward. The safe public candy tables are in [[Player's Guide]].
+
 Alistair offers enchanted Halloween candy as a courtesy to the mansion's guests. Fate determines whether the gift strengthens a hero or weakens the creatures ahead.
 
 ## Rolling and stacking
