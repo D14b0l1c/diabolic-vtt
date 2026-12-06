@@ -16,7 +16,7 @@ tags:
 - [[Lair Scaling]]: one table to run any lair at any level, together or split
 
 ## The big idea
-Every lair drops an **Essence**. Gather **5 unique bottled types** to summon [[Umbraeth, Lord of Shadows]]. The **Devil's Die** (1d20, up to ten rolls before midnight, 30 minutes per roll) decides which lairs they face, so luck and player choices decide his powers. Consuming Essences grants personal abilities but delays summoning; duplicates do not count. Without five distinct bottled types at midnight, the mansion consumes the heroes forever.
+Every lair drops an **Essence**. Gather **5 unique bottled types** to summon [[Umbraeth, Lord of Shadows]]. The **Devil's Die** (1d20, up to ten rolls before midnight, 30 minutes per roll) decides which lairs they face, so luck and player choices decide his powers. Consuming Essences grants personal abilities but delays summoning; duplicates do not count. Summon Umbraeth with five distinct bottled types no later than midnight (the tenth lair may supply the final type), then defeat him before dawn. Failure at either deadline traps the heroes forever.
 
 ## Rules & handouts
 - [[Essence]]: the 20 essences (player buffs and visual effects)
