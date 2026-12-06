@@ -29,7 +29,7 @@ tags:
 - What he says: "The master of this house sleeps. Wake him, defeat him, and the doors open at dawn. To wake him you need five Essences, and the creatures behind these doors carry them."
 - What he hides: that he's bound to Umbraeth, that the monsters were once guests, and what the Essence marks do.
 - **Shadeclaw** (his tiny dragon familiar) takes a liking to one hero and follows them around. He's the solo-run helper.
-- Hand out [[Campaign Rules]].
+- Alistair supplies five empty Essence vials as permitted hospitality and explains containment (DC 15 Wisdom) or voluntary absorption. Keep the true origin and long-term consequences secret. Hand out [[Campaign Rules]].
 - **The Devil's Die:** Alistair sets a huge bone d20 on the altar. "The house chooses its games. You choose your company." The heroes tell him their plan first (team up or split, who goes with whom, who rolls), **then** roll. Each roll makes that door's carved face open its eyes; the door swings open and the chosen heroes are pulled through. A number that has already been played makes the face **grin**: that lair is entered a second time.
 - **First trust test:** Alistair spills a candle and burns his hand. It heals instantly, smoking. How do the heroes react? (kindness +1, mockery or threats −1)
 
@@ -102,12 +102,12 @@ When a split party's rolls land on the **same number**, every group goes through
 - **−1:** threats, cruelty, using Shadeclaw as bait, treating him like furniture.
 
 ## Act 3: Midnight (final session)
-> *Read aloud:* The clock strikes twelve, and the twelfth chime doesn't stop. It stretches into a scream. The five Essences tear themselves out of their bottles (and out of you), and pour into the altar. The shadows of the hall peel off the walls like wet wallpaper and stand up. They pile into something huge. Twelve feet of night with a crown of horns and a mouth full of every scream this house has ever swallowed. **Umbraeth** opens its eyes. "Thank you for bringing me my dinner."
+> *Read aloud:* The clock strikes twelve, and the twelfth chime doesn't stop. It stretches into a scream. Five streams of dark energy rise from the filled vials and the heroes bearing Essence marks, pouring into the altar. The vials remain in your hands; the marks flare with unnatural light. The shadows of the hall peel off the walls like wet wallpaper and stand up. They pile into something huge. Twelve feet of night with a crown of horns and a mouth full of every scream this house has ever swallowed. **Umbraeth** opens its eyes. "Thank you for bringing me my dinner."
 >
 > *Turn it down:* "...the shadows gather into a towering shape with a crown of horns and eyes like dying stars."
 
 - Build Umbraeth with [[Umbraeth Scaling]] (L = highest hero level) and the 5 powers from [[Umbraeth Essence Powers]].
-- Heroes who absorbed an Essence feel it **pulled out** (no damage, but their mark flares for the whole fight).
+- Umbraeth draws an echo of each Essence, not its physical substance. Absorbed heroes retain their powers and marks (no damage; marks flare throughout the fight). Bottled Essences remain available to smash as an action, suppressing the corresponding power until the end of his next turn. See [[Umbraeth Essence Powers]].
 - **Alistair's choice (by trust):**
   - **+2 or higher:** he turns on his master. Each round he does **one** helpful thing: breaks a hero out of Night's Grasp, ends a frightened condition, or makes Umbraeth lose its Shroud of Shadow for a round. When Umbraeth drops below half HP he shouts the master's weakness: *"It's afraid of the light!"* (radiant damage counts double for 1 round).
   - **0 to +1:** he stands frozen by the altar until Umbraeth drops below half HP, then joins as above.
@@ -115,9 +115,9 @@ When a split party's rolls land on the **same number**, every group goes through
 - **Shadeclaw** can save one hero from dropping to 0 HP once in the fight (he takes the hit and vanishes in smoke, then returns at dawn).
 
 ## Ending
-- **Umbraeth destroyed:** it splits like an overripe pumpkin, and **hundreds of trapped souls** pour out as glowing wisps: kids in costumes from every decade, laughing. The Essence marks fade from the heroes (each may keep one harmless trace: a pumpkin-spice smell, a glow in their eyes).
+- **Umbraeth destroyed:** it splits like an overripe pumpkin, and **hundreds of trapped souls** pour out as glowing wisps: kids in costumes from every decade, laughing. The Essence powers and marks fade from the heroes (each may keep one harmless trace: a pumpkin-spice smell, a glow in their eyes).
 - **Alistair:** at high trust, he ages 250 years in a heartbeat and smiles: "Mara, I'm coming." He leaves dust and a gold pocket watch for the heroes. At low trust, he simply walks out the front door into the sunrise without a word.
-- **Dawn:** the heroes wake on the porch of a burnt-out ruin, in their costumes, with **candy bags full**. In each bag is something that proves it was real (an Essence vial, now empty).
+- **Dawn:** the heroes wake on the porch of a burnt-out ruin, in their costumes, with **candy bags full**. In each bag is something that proves it was real (an empty Essence vial or a harmless shard from one that was smashed).
 - **If the heroes lose:** they wake in the hall at 7:00 PM... as portraits on the wall. A new group of trick-or-treaters walks in. (Sequel hook!)
 
 ## Session plan (4–6 game nights)
