@@ -46,3 +46,11 @@ tags:
 - Discovered / claimed (once for entire party):
 - Triggering hero:
 - Each hero: quantity D20 · individual Treat D20 results · cumulative modifiers:
+
+## Ordered storyline clues (DM only)
+- 1/5 portrait · unlocked / delivered / discussed:
+- 2/5 diary · unlocked / delivered / discussed:
+- 3/5 contract · unlocked / delivered / discussed:
+- 4/5 child's voice and 1952 candy bag · unlocked / delivered / discussed:
+- 5/5 clock note · unlocked / delivered / discussed:
+- Optional investigations and distinct trust adjustments:
