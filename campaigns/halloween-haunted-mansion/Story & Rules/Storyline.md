@@ -50,6 +50,11 @@ tags:
 - **Split up:** each group picks its roller; a hero alone rolls for themself. All rolls happen together, before anyone goes in.
 - **Total rolls = 5** (one per lair). If splitting would use more rolls than are left, someone waits in the hall (they can help Alistair, look for clues, or rest).
 
+**Alistair's warning (say it the first time anyone suggests splitting up):**
+> "A word of caution, honored guests. The house measures you by your **strongest**. Whatever waits behind that door was made for the mightiest among you, whether or not the mightiest walks through it. Go alone only if you are ready to die alone."
+
+This is on purpose: the campaign **pushes the party to team up**. A lower-level hero who goes alone faces monsters built for the highest-level hero (L), with no level catch-up. Only the usual solo help applies (⅓ boss HP, at most 1 minion, Shadeclaw once).
+
 **How they tell him matters (play it in character):**
 
 | How they tell him | What happens |

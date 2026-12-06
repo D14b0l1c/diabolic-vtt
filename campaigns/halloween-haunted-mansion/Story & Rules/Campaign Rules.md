@@ -20,7 +20,8 @@ You're trapped inside the mansion until dawn. The only way out is to **summon it
 - **Same number twice? You go into that lair again.** The monster is back, angrier, and holding another copy of its Essence.
 - **Two groups roll the same number?** You all end up in the **same lair at the same time**: each group brings its own monsters, and everyone fights together.
 - Splitting up uses several rolls at once. You can't roll more than the lairs you have left (5 in total), so a group may have to wait in the hall.
-- The mansion doesn't care who goes where: every lair is as dangerous as the **strongest hero** in your group.
+- **The house measures everyone by the strongest hero in the whole party.** Every lair is built for the highest-level hero, **even if that hero isn't there**. A level 1 hero who goes alone while a level 4 hero waits in the hall still faces **level 4 monsters**.
+- **Stick together.** Splitting is faster, but a weak hero on their own can be torn apart.
 - The **Grandfather Clock** in the hall strikes once for each Essence you bring back: 8, 9, 10, 11... and at **midnight** the master comes.
 
 ## Essences
