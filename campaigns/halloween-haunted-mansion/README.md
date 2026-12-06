@@ -1,3 +1,12 @@
+---
+tags:
+  - "dnd"
+  - "dnd/5e"
+  - "campaign/halloween-haunted-mansion"
+  - "halloween-mansion"
+  - "audience/public"
+audience: public
+---
 # Halloween Haunted Mansion
 
 ![Halloween Haunted Mansion](Handouts/Mansion%20Cover.webp)
