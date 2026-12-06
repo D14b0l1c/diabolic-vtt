@@ -28,7 +28,7 @@ tags:
 - What he hides: that he's bound to Umbraeth, that the monsters were once guests, and what the Essence marks do.
 - **Shadeclaw** (his tiny dragon familiar) takes a liking to one hero and follows them around. He's the solo-run helper.
 - Hand out [[Campaign Rules]].
-- **The Devil's Die:** Alistair sets a huge bone d20 on the altar. "The house chooses its games." The heroes roll it **5 times**, taking turns. Each number makes that door's carved face open its eyes and glow. A number rolled twice makes the face **grin**: that lair must be entered twice. Write the 5 rolls in a Lair Run note. The heroes pick which glowing door to open first.
+- **The Devil's Die:** Alistair sets a huge bone d20 on the altar. "The house chooses its games. You choose your company." The heroes tell him their plan first (team up or split, who goes with whom, who rolls), **then** roll. Each roll makes that door's carved face open its eyes; the door swings open and the chosen heroes are pulled through. A number that has already been played makes the face **grin**: that lair is entered a second time.
 - **First trust test:** Alistair spills a candle and burns his hand. It heals instantly, smoking. How do the heroes react? (kindness +1, mockery or threats −1)
 
 ## Act 2: The Five Doors (sessions 1–4, the 5 rolled doors)
@@ -43,20 +43,26 @@ tags:
     3. **10:00:** a door you didn't open is scratched from the inside.
     4. **11:00:** you hear your own voices calling for help from behind the walls.
 
-### Telling Alistair the plan (before every door)
-Each time the heroes are in the hall with a glowing door left, they must tell Alistair their plan: **team up** (everyone through one door) or **split up** (who goes through which door). He opens exactly those doors. Play it in character; *how* they tell him matters:
+### Telling Alistair the plan, then rolling (before every door)
+**Order every time:** (1) the heroes tell Alistair the plan, (2) the chosen roller(s) roll the Devil's Die, (3) they're **committed** to the door that comes up. The door locks behind them until the Essence is taken.
+
+- **Team up:** the team picks **one** hero to roll for everyone.
+- **Split up:** each group picks its roller; a hero alone rolls for themself. All rolls happen together, before anyone goes in.
+- **Total rolls = 5** (one per lair). If splitting would use more rolls than are left, someone waits in the hall (they can help Alistair, look for clues, or rest).
+
+**How they tell him matters (play it in character):**
 
 | How they tell him | What happens |
 |---|---|
-| Politely, or they ask his advice | **Trust +1.** He gives one honest hint about the lair behind their door (its trap, its weakness, or its twist). |
-| They explain a clever plan (who covers whom, why) | He nods approvingly. The group gets **advantage on initiative** in that lair. |
-| They split up and one hero goes **alone** | He quietly sends **[[Shadeclaw]]** with the lone hero ("He gets bored."). This is the solo helper from [[Lair Scaling]]. |
-| Rudely, as orders, or with threats | **Trust −1.** He opens the doors without a word. No hint, and the lair's twist is rolled **twice** (DM picks the worse one). |
-| They lie about the plan, or sneak through a door they didn't name | The house notices. The door slams behind them: **no short rest** after that lair, and **trust −1**. |
-| They won't decide | The clock ticks. After a minute of real-time arguing, Alistair picks for them: everyone goes through the **lowest-numbered** glowing door. |
+| Politely, or they ask his advice | **Trust +1.** After the roll, he whispers one honest hint about that lair (its trap, its weakness, or its twist). |
+| They explain a clever plan (who covers whom, why) | He nods approvingly. That group gets **advantage on initiative** in its lair. |
+| A hero goes **alone** | He quietly sends **[[Shadeclaw]]** with them ("He gets bored."). This is the solo helper from [[Lair Scaling]]. |
+| Rudely, as orders, or with threats | **Trust −1.** No hint, and the lair's twist is rolled **twice** (DM picks the worse one). |
+| They try to swap rolls, reroll, or change the plan after rolling | The house won't allow it: the doors slam and drag the heroes through as rolled. **No short rest** after that lair, and **trust −1**. |
+| They won't decide | The clock ticks. After a minute of real-time arguing, Alistair rolls the die himself and sends **everyone** through as one team. |
 
-- **Splitting up** speeds things up but is riskier (fewer heroes = less boss HP, but less help). **Teaming up** is safer.
-- **Running a split:** play each group's lair in turns of 15–20 minutes, cutting away on a cliffhanger. Groups meet back in the hall when both are done; only then does the clock strike.
+- **Splitting** gets more lairs done per hour but is riskier (fewer heroes means less help, even though the boss's HP also drops). **Teaming up** is safer.
+- **Running a split:** play each group's lair in turns of 15–20 minutes, cutting away on a cliffhanger. Groups meet back in the hall when all are done; the clock strikes once per Essence brought back.
 
 ### Going back into a lair (a repeated roll)
 - The lair has **reset**: the boss is back, with a fresh scar from last time, and it **remembers the heroes**.

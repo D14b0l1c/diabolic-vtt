@@ -50,7 +50,7 @@ List of the 20 Monsters featured in the haunted mansion campaign:
 20. Troll
 
 ## Door roll (d20)
-Roll 1d20 five times. A number rolled twice = enter that lair twice.
+The team's roller (or a solo hero) rolls 1d20 after telling Alistair the plan. 5 rolls in all; a number rolled again = enter that lair again.
 
 | d20 | Lair |
 |---|---|
