@@ -14,7 +14,7 @@ tags:
 **Clock before:** · **Essences in pool before:** /5
 
 ## Plan told to Alistair
-- Team up / split: · Who goes where:
+- Team up / split: · Who goes where: · Who rolled: · Devil's Die result (d20):
 - How they told him (polite / clever / rude / lie): · Trust change: · Hint given:
 
 ## Numbers from [[Lair Scaling]]
