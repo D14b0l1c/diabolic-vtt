@@ -56,3 +56,10 @@ Then open `http://<this computer's IP>:30001`.
 - Game state lives in the `diabolic-halloween-data` volume. `docker compose --profile halloween down -v` resets it.
 
 Coming next: fog of war, initiative tracker, monster stat blocks.
+
+
+## Halloween Haunted Mansion — Dungeons & Dragons 5e campaign
+
+An original Halloween-themed haunted mansion tabletop RPG adventure for D&D 5th Edition (2014), with an Obsidian campaign vault, virtual tabletop (VTT) maps and tokens, a player guide, and a Dungeon Master's reference. Heroes explore randomized monster lairs, collect magical Essences and race a midnight deadline. Starting characters are levels 1–4.
+
+Explore the [Halloween Haunted Mansion campaign](campaigns/halloween-haunted-mansion/README.md) or read the [player guide](campaigns/halloween-haunted-mansion/Player%27s%20Guide.md). The public repository also contains DM spoilers; players should avoid those files.
