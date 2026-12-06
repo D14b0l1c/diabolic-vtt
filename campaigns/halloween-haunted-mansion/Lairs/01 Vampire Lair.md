@@ -16,20 +16,119 @@ image: "[[01 Vampire Lair map.webp]]"
 
 ![[01 Vampire Lair map.webp]]
 
-## Scene
+## Scene — DM runbook
 
-Numbers for every lair: [[Lair Scaling]] (L = highest hero level). Clue: give the next clue from [[Storyline]] (1st lair cleared = clue 1, and so on).
+**DM only.** Door 01 is not necessarily the first encounter. Use [[Storyline]], [[Campaign Rules]], [[Lair Scaling]] and a fresh note from [[Lair Run]]. Keep the original map and monster art; the room labels below are suggested placements on that map, not new map assets.
 
-> *Read aloud:* Behind the door, a ballroom where the party never ended. Dancers in rotted silk still turn in slow circles, their throats opened like red smiles, their feet not quite touching the floor. A string quartet plays with bows made of finger bones. At the head of the room, on a throne of stacked coffins, a beautiful woman lowers a goblet and licks her lips. "More guests. And so warm."
+![[Vampire.webp|320]] ![[Vampire token.png|120]]
+
+### 1. Before opening the door (in the entrance hall)
+
+- Have the heroes declare team/split, group membership and rollers to Alistair **before** rolling the Devil's Die. All split rolls happen together. Only five rolls total; no swapping or rerolls.
+- Record clock, Essence count, trust, group plan and whether this is a repeat or simultaneous matching roll.
+- Polite/requesting advice: trust +1 and give an honest hint after the roll. Clever plan: advantage on initiative. Rude/threatening: trust −1 and roll the twist twice, choosing the worse. Attempt to change plan after rolling: trust −1 and no short rest after this lair. If undecided for one real-time minute, Alistair rolls for the whole party.
+- If a hero goes alone, send Shadeclaw; once during the lair he can impose disadvantage on the boss's next attack or grant the hero one free reroll. Remind the party of the strongest-hero rule when they first suggest splitting.
+- Calculate L from the highest-level hero in the entire campaign, H = ceil(L/2), tier, boss HP rounded up after party-size adjustment, attacks, save DC, minion count/toughness and medium trap DC. Roll the twist before revealing the room. Use the encounter setup below and log results.
+
+> *Read aloud:* The bone die stops on one. The carved vampire face opens its eyes, and a waltz drifts through the opening door. The stone beneath your feet seems to slide forward. The door draws you inside, then locks behind you.
 >
-> *Turn it down:* "...pale dancers in old-fashioned gowns turn in slow circles, eyes glassy, as if hypnotized."
+> *Turn it down:* The carved face glows crimson, and distant music welcomes you through the door.
 
-- **Trick / trap / puzzle:** **Blood Waltz** (medium). Anyone crossing the dance floor must dance or be grabbed: **Dex (Performance or Acrobatics)** check vs medium DC. Fail: a dancer bites (H d8 necrotic) and the hero is pulled 10 ft toward the throne. A hero who stops the music (destroys the quartet's sheet music, AC 10, 5 HP) frees the dancers. They collapse into dust and whisper "thank you" (+1 Tricks-or-Treats roll).
-- **The fight:** the **Vampire** + minions: **bloated bats** that burst into blood spray when killed (the hero who killed it is blinded until the end of its next turn, no save). The vampire's **Charm** uses the lair Save DC (Wis); her **Bite** heals her for the necrotic damage dealt. Sunlight and radiant damage make her shriek and smoke. Fun beat: she's furious about a blood stain on her favorite gown.
-- **Clue spot:** behind the throne, in a coffin lined with old letters.
-- **Treasure / essence:** the **Essence of Corruption** pools in her goblet like dark wine. It *moves* when you look at it.
-- **Exits:** a stained-glass door back to the hall. Cliffhanger: as they leave, one of the "dead" dancers turns her head and smiles.
+**Alistair's optional earned hint:** "The musicians are rather particular about their sheet music. I wonder what would happen if someone interrupted their performance." Do not give the hint automatically to rude groups.
 
+### 2. Reveal the map and introduce the hostess
+
+Use the existing 34 × 34 map. Suggested staging (north = top of image):
+
+| Map area | DM placement / purpose |
+|---|---|
+| South central passage | Entry; place the entering group here. |
+| Central dining hall | Banquet table, goblets, first sight of thralled guests. |
+| North circular chamber | Blood Waltz dance floor; use its circular motif as the trap boundary. |
+| Northwest coffin-like chamber | Vampire's resting place and letter-lined clue coffin; place a portable throne nearby. |
+| Northeast chamber | Optional alternate entry for a matching split roll; suitable coffin/minion staging. |
+| East or west side rooms | Exploration and quartet staging; choose an accessible room beside the dance floor before play. |
+| South passage | Stained-glass return portal appears after the Essence is taken. |
+
+Keep access routes consistent with the visible walls and openings. The throne, musicians, goblet and portal can be represented by tokens or described; do not assume they are printed on the map. Reveal rooms as explored.
+
+> *Read aloud:* A long banquet table waits beneath flickering candles. The silver has tarnished, and dark liquid fills the goblets. Beyond the hall, a circular chamber echoes with a waltz. Dancers in rotted silk turn in slow circles, their throats opened like red smiles, their feet barely touching the floor. A string quartet plays with bows made of finger bones. A pale, elegant woman raises a goblet from her throne near the adjoining coffin chamber. "More guests. And so warm."
+>
+> *Turn it down:* Pale dancers in old-fashioned gowns turn in slow circles, eyes glassy as if hypnotized. An elegant hostess raises her goblet in greeting.
+
+Ask the heroes what they do. Do not force them to cross the dance floor or start combat immediately.
+
+### 3. Exploration and roleplay
+
+- Banquet: the goblets contain blood; the guests ignore the heroes until approached or the music is disrupted. No automatic damage for inspecting them.
+- Quartet: the dancers move to the same rhythm even when obstructed. A hero observing the music can discover its connection to the dance; use the medium DC if a check is needed.
+- Coffin chamber: contains the resting coffin and the clue location. The clue itself follows campaign progression, not the door number.
+- Windows: describe shuttered or dark openings; only grant the damaging sunlight shaft if the Dawn Draught twist applies or a hero supplies a legitimate source of sunlight.
+
+**Vampire dialogue (use only as appropriate):**
+
+- Greeting: "Come, honored guests. Surely you have time for one dance."
+- Asked about the house: "The house provides music, company and refreshments. What more could a guest desire?"
+- Asked about the master: "Even the walls have ears. I would not speak that name so freely."
+- Asked for the Essence: "You would take my favorite possession? How terribly impolite."
+- Feeding Time deal: "A dance, perhaps, before we discuss business?" She may negotiate or stall, but the Essence is awarded only when the encounter is resolved; no additional mandatory bargain mechanic.
+- Threatened: "Very well. Let us see how gracefully you dance."
+
+Avoid revealing Mara, the origin of the monsters or Alistair's binding ahead of the appropriate clue.
+
+### 4. Blood Waltz (medium trap)
+
+The first time a hero crosses the circular dance floor while the music is active, resolve the existing Dexterity (Performance or Acrobatics) check against medium DC (12 + floor(L/3)). On success, the hero passes safely. On failure, a dancer bites for H d8 necrotic and pulls the hero 10 ft toward the throne (stop at solid obstacles). Apply again if a hero leaves and deliberately crosses anew; do not charge a check for every square.
+
+The quartet's sheet music has AC 10 and 5 HP. Destroying it ends the trap and frees the enthralled ballroom dancers. They collapse into dust and whisper thanks. Award the existing +1 Tricks-or-Treats roll (record the bonus separately; suggested recipient is the hero who freed them). If thralled dancers were selected as combat minions, freeing them also removes those dancers; bats are unaffected.
+
+> *Read aloud:* The last note shivers through the room. The dancers stop, their faces briefly clear, and one whispers, "Thank you." They collapse into dust. The hostess rises. "You have ruined my ball."
+>
+> *Turn it down:* The dancers bow, fade like candle smoke, and the hostess angrily sets down her goblet.
+
+### 5. Combat
+
+Roll initiative when hostilities begin (apply any earned advantage). Place the rolled minions on the map. The vampire keeps the personality and special abilities in [[Vampire]], but uses [[Lair Scaling]] for numbers instead of the printed CR 13 stat block.
+
+- She uses Charm (Wisdom, scaled save DC), movement and Bite to isolate a target; respect the scaled attack count and the Charm repeat-save conditions.
+- Bloated bats burst when killed: the hero responsible is blinded until the end of that hero's next turn, no save.
+- Radiant damage or holy water suppresses her Regeneration as described in her monster entry. Use the scaling rule for regeneration (L HP per turn, or 2L for three heroes).
+- The monster entry retains Misty Escape. If she reaches 0 HP and can turn to mist, narrate her retreat to the designated resting coffin; resolve the resting-place weakness before awarding the Essence. Do not declare her destroyed while that trait still applies.
+- Use the selected twist below. For Dawn Draught, mark the sunlight square/area before combat; describe the beam and apply its H d6 radiant push effect.
+- Roleplay beat: she becomes furious if her gown is stained during combat.
+
+> *Read aloud:* The hostess bares her fangs. Wings beat in the darkness, and the candles flicker. "If you refuse to be my guests, then you shall become my feast!"
+>
+> *Turn it down:* Her smile vanishes as shadows gather and wings rustle overhead.
+
+**DM scaling review (not a campaign-wide rules change):** The existing files do not fully specify how Bite healing interacts with the general healing cap, or how legendary actions/resistances, nonmagical resistance, Children of the Night and sunlight weakness damage should be budgeted at low levels. Suggested provisional ruling: cap Bite healing at the scaled healing amount, use the rolled minions rather than a second unrestricted summon, and do not add offensive legendary actions beyond the scaled attack budget until a campaign-wide ruling is made. Record any table ruling. Apply the scaling rule replacing instant-death effects with damage.
+
+### 6. Defeat and Essence of Corruption
+
+Only after the vampire is destroyed:
+
+> *Read aloud:* The hostess falls silent. Her fingers loosen around the goblet, and her body dissolves into ash. The goblet remains, filling with a dark liquid that moves against the tilt of the cup.
+>
+> *Turn it down:* The hostess fades into shadow, leaving a goblet of swirling crimson light.
+
+Ask who takes the Essence. Resolve DC 15 Wisdom save: success = bottled; failure = absorbed. See [[Essence]]: resistance to necrotic damage and unnaturally pale skin with visible dark veins. Record the recipient, mark, and bottled/absorbed state. Umbraeth gains the corresponding power from [[Umbraeth Essence Powers]]; duplicate copies stack. A hero cannot absorb the same type twice.
+
+### 7. Clue and return
+
+Give the next clue in [[Storyline]], in order of cleared rolls, not numbered doors. The letter-lined coffin is the default clue location. For clue four use the dying words "Trick or treat..." and the dated candy bag; do not use those words on earlier clears. For clue five use the note in the hall clock as specified in the storyline. Ensure the appropriate clue can be found without a mandatory successful check blocking campaign progress.
+
+> *Read aloud:* A stained-glass doorway appears at the end of the passage. Beyond it waits the entrance hall. Behind you a single violin note sounds. One of the fallen dancers turns her head and smiles.
+>
+> *Turn it down:* A faint waltz echoes once more as the return doorway opens.
+
+Return to [[00 Start]]. Award one party Essence and one level to every hero per cleared roll, one Tricks-or-Treats roll per participating hero (plus earned trap bonus), and a short rest unless forfeited. Long rests only between game nights. Record trust/clue/rewards in the Lair Run note. Advance the clock once per Essence returned and use the matching hall escalation from [[Storyline]]. At five Essences go to Act 3, not another door.
+
+### 8. Repeat and simultaneous rolls
+
+- **Repeat visit:** vampire returns with a scar and remembers the heroes. Recalculate current L; +1 attack per turn (or legendary action under the storyline rule). Minion toughness automatically 6. Reroll twist; if repeated use the next row (suggested wrap from last row to first). Old Blood Waltz remains, grant advantage on its check; add a hard trap.
+- **Suggested repeat-only hard trap — Coffin Grasp:** as a hero opens the resting coffin, spectral hands reach out; Dexterity save vs hard DC (14 + floor(L/2)), H d10 necrotic on failure, half on success. Telegraphed by scratching inside the coffin. No extra condition.
+- **Matching split rolls:** groups enter from different accessible sides, fight together against one boss with HP based on total heroes and +1 attack per turn. Each group rolls its own minion count, toughness and twist; combine them, apply matching twists once. Award one Essence and one clue per roll. All heroes gain one level per Essence; advance the clock per Essence returned.
+- **Different split rolls:** alternate groups every 15–20 minutes, ending on a cliffhanger. Reunite in the hall when the groups finish.
 
 ## Encounter setup
 
