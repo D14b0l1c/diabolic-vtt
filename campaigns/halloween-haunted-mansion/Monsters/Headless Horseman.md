@@ -11,50 +11,74 @@ tags:
   - "halloween-mansion/headless-horseman"
 cr: 10
 creature: "Large Undead, Lawful Evil"
-ac: 17
-hp: 187
-speed: "40 ft. (60 ft. when mounted on spectral horse)"
+ac: 13
+hp: 26
+speed: "40 ft."
 lair: "[[11 Headless Horseman Haunted Stable]]"
 essence:
   - "Essence of Despair"
 image: "[[Headless Horseman.webp]]"
 audience: dm
+base_level: 1
+max_level: 20
 ---
+
 # Headless Horseman
 
 ![[Headless Horseman.webp|320]]  ![[Headless Horseman token.png|120]]
 
 **Lair:** [[11 Headless Horseman Haunted Stable]] · **Drops:** Essence of Despair (see [[Essence]])
 
+
 *Large Undead, Lawful Evil*
 
-| AC | HP | Speed | CR | XP |
-|---|---|---|---|---|
-| 17 Natural Armor | 187 (22d10 + 66) | 40 ft. (60 ft. when mounted on spectral horse) | 10 | 5900 |
+Despair and vengeance; a rider searching for a lost head through endless Halloween night.
 
-| STR | DEX | CON | INT | WIS | CHA |
-|---|---|---|---|---|---|
-| 20 | 14 | 16 | 12 | 14 | 18 |
+L = locked highest active hero level (1–20); H = ceil(L/2). D20 10; D4 per group, sum matching destinations. HP 16 + 10L, AC 13 + floor(L/3), DC 10 + floor(L/2), attack 3 + H, damage (1 + floor(L/4))d8 + H. One attack L1–4, two L5–10, three L11–20. Special actions replace Attack action. Shared Tricks after scaling. No group-size discount. Speed 40 ft.. Skills athletics, animalHandling, perception, intimidation, survival; saves str, con, wis. Base condition immunities: charmed, exhaustion, frightened, poisoned. Damage immunities: poison. Vulnerabilities: radiant. Later defenses unlock below.
 
-- **Senses:** Darkvision 120 ft., Passive Perception 16  
-- **Languages:** Common, Infernal
-- **Damage immunities:** Poison, Psychic
-- **Resistances:** Cold, Necrotic; Bludgeoning, Piercing, and Slashing from Nonmagical Attacks 
-- **Condition immunities:** Charmed, Exhaustion, Frightened, Paralyzed, Poisoned 
+| L | HP | AC | STR | DEX | CON | INT | WIS | CHA | PB | Unlock |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | 26 | 13 | 15 | 12 | 14 | 10 | 12 | 14 | +2 | Cursed Axe, Undead Rider |
+| 2 | 36 | 13 | 15 | 12 | 14 | 10 | 12 | 14 | +2 | Revenant's Vengeance |
+| 3 | 46 | 14 | 15 | 12 | 14 | 10 | 12 | 14 | +2 | Throwing Head |
+| 4 | 56 | 14 | 16 | 12 | 15 | 10 | 13 | 15 | +2 | Scaled stats / attributes |
+| 5 | 66 | 14 | 16 | 12 | 15 | 10 | 13 | 15 | +3 | Multiattack |
+| 6 | 76 | 15 | 16 | 12 | 15 | 10 | 13 | 15 | +3 | Spectral Rider |
+| 7 | 86 | 15 | 16 | 12 | 15 | 10 | 13 | 15 | +3 | Phantom Charge |
+| 8 | 96 | 15 | 17 | 12 | 16 | 10 | 14 | 16 | +3 | Scaled stats / attributes |
+| 9 | 106 | 16 | 17 | 12 | 16 | 10 | 14 | 16 | +4 | Dullahan's Curse |
+| 10 | 116 | 16 | 17 | 12 | 16 | 10 | 14 | 16 | +4 | Fear Aura |
+| 11 | 126 | 16 | 17 | 12 | 16 | 10 | 14 | 16 | +4 | Greater Multiattack |
+| 12 | 136 | 17 | 18 | 12 | 17 | 10 | 15 | 17 | +4 | Scaled stats / attributes |
+| 13 | 146 | 17 | 18 | 12 | 17 | 10 | 15 | 17 | +5 | Deathly Fog |
+| 14 | 156 | 17 | 18 | 12 | 17 | 10 | 15 | 17 | +5 | Terrifying Visage |
+| 15 | 166 | 18 | 18 | 12 | 17 | 10 | 15 | 17 | +5 | Galloping Specters |
+| 16 | 176 | 18 | 19 | 12 | 18 | 10 | 16 | 18 | +5 | Scaled stats / attributes |
+| 17 | 186 | 18 | 19 | 12 | 18 | 10 | 16 | 18 | +6 | Legendary Resistance |
+| 18 | 196 | 19 | 19 | 12 | 18 | 10 | 16 | 18 | +6 | Relentless Ride |
+| 19 | 206 | 19 | 19 | 12 | 18 | 10 | 16 | 18 | +6 | Despairing Strike |
+| 20 | 216 | 19 | 20 | 12 | 19 | 10 | 17 | 19 | +6 | Endless Pursuit |
 
-## Traits
+## Level-gated abilities
 
-- **Spectral Rider** — The Headless Horseman can summon a spectral steed as an action. The steed has the same stats as a Nightmare but without its fiery aura or ethereal stride. If the horse is destroyed, the Horseman can summon it again after a long rest.
-- **Dullahan’s Curse** — When the Headless Horseman reduces a creature to 0 hit points, that creature must succeed on a DC 16 Wisdom saving throw or be cursed. A cursed creature suffers disadvantage on all attack rolls, saving throws, and ability checks until a remove curse spell or similar magic is cast.
-- **Fear Aura** — The Headless Horseman radiates an aura of terror in a 30foot radius. Any creature that starts its turn within the aura must succeed on a DC 16 Wisdom saving throw or be frightened until the start of its next turn. A creature that succeeds on the saving throw is immune to this aura for 24 hours.
-- **Revenant’s Vengeance** — The Headless Horseman will pursue a creature that has damaged it relentlessly. It can sense the direction of the creature up to 1 mile away and will stop at nothing to exact its revenge.
-- **Weaknesses** — Radiant Weakness: The Headless Horseman takes double damage from radiant damage. Holy Ground: While on consecrated ground, the Horseman loses its Fear Aura and cannot use its Phantom Charge ability.
+- **L1 — Cursed Axe (attack):** 5-ft melee; split scaled damage slashing/necrotic (odd point slashing); ordinary death saves and resurrection.
+- **L1 — Undead Rider (trait):** Darkvision 120 ft., Common and Infernal; no air, food, drink or sleep. Radiant vulnerability.
+- **L2 — Revenant's Vengeance (trait):** Once per encounter mark attacker within 60 ft. for three rounds; knows direction on same plane; +10 ft. movement pursuing; one mark per rider.
+- **L3 — Throwing Head (attack):** Ranged 30/90 ft.; split normal bludgeoning/psychic damage; head returns at end of attack, no additional action.
+- **L5 — Multiattack (trait):** Two axe/head attacks per Attack action; cold resistance.
+- **L6 — Spectral Rider (bonus action):** Once per encounter summon integrated steed, speed 60 ft. while mounted; no separate turn or attack. Steed can be dismissed by bridle puzzle or radiant hit to rider until end of next turn.
+- **L7 — Phantom Charge (action):** Recharge 5–6; while mounted move up to speed in accessible lane, one target within reach makes Dexterity save, H d10 slashing and prone on failure, half damage/no prone on success. Suppressed on consecrated ground.
+- **L9 — Dullahan's Curse (action):** Visible enemy within 30 ft. Wisdom save or disadvantage on next attack and ability check before end of next turn; no death trigger or permanent curse.
+- **L10 — Fear Aura (trait):** Enemies starting within 10 ft. Wisdom save or frightened until start of next turn; one save per turn across riders; success grants encounter immunity. Suppressed on consecrated ground. Gain necrotic resistance.
+- **L11 — Greater Multiattack (trait):** Three axe/head attacks per Attack action.
+- **L13 — Deathly Fog (action):** Once per encounter create heavily obscured 15-ft radius within 30 ft. for two rounds; one active fog across encounter.
+- **L14 — Terrifying Visage (action):** One enemy within 30 ft. Wisdom save or frightened until end of next turn; fail by 5 also speed 0. No paralysis.
+- **L15 — Galloping Specters (action):** Recharge 6; 30-ft line Dexterity save, H d10 necrotic and prone on failure, half/no prone on success; one use across riders per round. Gain psychic immunity and nonmagical weapon resistance.
+- **L17 — Legendary Resistance (trait):** Once per day; gain paralyzed immunity.
+- **L18 — Relentless Ride (legendary action):** Once per round move half current speed without opportunity attacks, no attack.
+- **L19 — Despairing Strike (trait):** Once per turn on axe hit target Wisdom save or cannot take reactions until end of next turn; nonstacking.
+- **L20 — Endless Pursuit (trait):** Legendary Resistance twice/day; Phantom Charge recharge 4–6.
 
-## Actions
+## Essence of Despair
 
-- **Multiattack** — The Headless Horseman makes two attacks: one with his Cursed Axe and one with his Throwing Head.
-- **Cursed Axe** (attack_tohit: +9; attack_damage: 3d10 + 5 + 3d6; attack_damagetype: slashing and necrotic; attack_range: 5 ft.) — If the target is reduced to 0 hit points by this attack, it must make a DC 16 Constitution saving throw or its soul is captured by the Horseman, preventing resurrection until the curse is lifted.
-- **Throwing Head** (attack_tohit: +9; attack_damage: 3d8 + 5 + 2d8; attack_damagetype: bludgeoning and psychic; attack_range: range 30/90 ft.) — The Headless Horseman can retrieve its head as a bonus action or summon it back telekinetically if separated by more than 90 feet.
-- **Phantom Charge (Recharge 56)** — While mounted, the Headless Horseman can move up to its speed and make a Cursed Axe attack against each creature within reach during the movement. Each target hit must make a DC 16 Dexterity saving throw or be knocked prone.
-- ** Legendary Actions (3/Turn)** — The Headless Horseman can take 3 legendary actions, choosing from the options below. Only one legendary action option can be used at a time and only at the end of another creature's turn. The Headless Horseman regains spent legendary actions at the start of its turn. Move: The Headless Horseman moves up to half its speed. Cursed Axe Attack: The Headless Horseman makes one Cursed Axe attack. Terrifying Visage (Costs 2 Actions): The Headless Horseman targets one creature it can see within 30 feet. The target must succeed on a DC 16 Wisdom saving throw or be paralyzed with fear for 1 minute. The target can repeat the saving throw at the end of each of its turns, ending the effect on a success.
-- **Lair Actions** — If the Headless Horseman is in its lair (a haunted forest, ancient battlefield, or cursed graveyard), it can use the following lair actions on initiative count 20 (losing ties): Deathly Fog: A thick fog rolls in, heavily obscuring a 60foot radius around the Horseman for 1 minute. Galloping Specters: Ghostly horses gallop through the lair. Each creature within 30 feet must make a DC 15 Dexterity saving throw or take 14 (4d6) necrotic damage and be knocked prone.
+Once per day cause an enemy to be frightened of you for 1 minute; voice takes on a faint echo of sorrow. Original Essence rules unchanged; see [[Essence]]. Keep original art and token. Playtesting pending.

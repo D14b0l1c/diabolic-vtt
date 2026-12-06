@@ -22,34 +22,30 @@ audience: dm
 
 ![[09 Demon Inferno Pit map.jpg]]
 
-## Scene (to write)
+## Scene — DM runbook
 
-- **What they see:** 
-- **Trick / trap / puzzle:** 
-- **The fight:** 
-- **Treasure / essence:** 
-- **Exits:** 
+D20 result 11; original map 41 x 39. Place props in accessible positions, not necessarily printed on map. L is locked highest active hero level, H = ceil(L/2).
+
+> A pit of red lantern fire lights a ring of cracked stone. A horned silhouette offers a bargain: 'One little gift, and you need never fear the flames.'
+
+- **Puzzle / counterplay:** Seal the Furnace: three marked infernal seals on accessible platforms; medium Arcana or Religion action per seal. Completing all extinguishes fiery aura and lava surge hazards for encounter. Each failed attempt triggers nearby H d8 fire, medium Dexterity save half. Consecrated platform halves Demon attack/spell damage while standing on it and suppresses aura.
+- **Fight:** D4 [[Demon]] per committed group; sum matching destinations, full individual HP, no automatic minions. Use unlocked profile abilities only; special actions replace Attack action.
+- **Essence:** a coal glowing beneath a glass-black shell. One Essence of Annihilation per successful committed group roll after all required monsters fall; resolve containment at reunion.
+- **Clue:** an appropriate prop may deliver the next ordered clue only upon new highest unique bottled milestone. No premature guest identities or storyline revelations.
+- **Exit:** obsidian arch opens to hall.
 
 ## Encounter setup
 
-Build it with [[Lair Scaling]] (boss = the L row, × heroes present ÷ 3 for HP).
+Each group rolls D6; identical twist effects apply once.
 
-- **Boss:** [[Demon]]
-- **Minions:** **imps** (invisible until they attack; fire resistant). Count: T1 **1d4** · T2 **1d4+2** · T3 **1d6+4**, then −1 per missing hero (min 1). Toughness: **1d6** (1–2 weak · 3–5 normal · 6 one elite).
-- **Lair twist (roll 1d6):**
-
-| d6 | Twist |
+| D6 | Twist |
 |---|---|
-| 1–2 | **Lava surge:** at initiative 20, lava floods a random 10-ft square. Anyone in it takes H d10 fire. |
-| 3–4 | **The pit breathes:** a hot updraft. Flying creatures (including imps) gain +10 ft speed; anyone who falls into the pit is pulled up 20 ft instead of down. |
-| 5–6 | **Soul bargain:** the demon offers one hero power (+2 to attack for the fight) in exchange for a lock of hair. Accepting gives the demon advantage on all saves against that hero. |
+| 1–2 | Lava surge: telegraph one accessible 10-ft square on initiative 20; next initiative 20 creatures there Dexterity save, H d10 fire, half on success; one zone at a time. |
+| 3–4 | The pit breathes: flying creatures gain 10 ft. speed; a creature falling into marked pit is lifted to accessible edge, takes H d6 fire (Dexterity save half), no instant death. |
+| 5–6 | Soul bargain: one willing hero may offer a harmless lock of hair for +2 attack until encounter ends; Demons gain advantage on saves against that hero. Disclose both effects; no obligation, permanent price or candy ledger change. |
 
 Size: 41 x 39 squares
 
-## Tokens on this page
+## Repeat visits
 
-| Token | Represents | Layer | GM notes |
-|---|---|---|---|
-| - | - | objects | - |
-| - | - | objects | - |
-| - | - | objects | - |
+Roll fresh D4 quantities. Repeated twist effect advances to next distinct effect, wrapping. Familiar trap checks have advantage; add one telegraphed hard trap: Infernal Seal: marked stone erupts; Dexterity save, fire damage. DC 14 + floor(L/2), H d10 damage, half on success; once. Monsters remember the heroes, props rearrange, no extra attacks or automatic elite minions. Follow [[Dungeon Master's Guide]] for death, reunion and clock.
