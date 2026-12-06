@@ -31,3 +31,9 @@ tags:
 - Level-up milestones awarded (maximum 5):
 - Clock (7 PM + 30 minutes per resolved roll) · ordered clues (unique bottled milestones):
 - Final five selected types (if more than five arrive together):
+
+## Hidden Alistair trust (DM only)
+- Shared score (starts 0; clamp −10 to +10):
+- Tier: Devoted +6…+10 / Trusted +3…+5 / Neutral −2…+2 / Distrustful −5…−3 / Hostile −10…−6
+- Distinct interaction log (event · change · new score):
+- Final summoning trust tier and combat role:
