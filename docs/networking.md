@@ -1,0 +1,50 @@
+# Diabolic VTT — Offline and online deployment
+
+Diabolic VTT supports self-hosted tabletop campaigns for local, geographically distributed, or hybrid groups. Run the campaign offline on a local area network (LAN), or online over a private virtual network such as Tailscale or ZeroTier. Players use a browser; remote participants also need the chosen overlay client unless their network already provides access.
+
+## Start the tabletop
+
+With Docker and Docker Compose installed, from the repository root:
+
+```sh
+docker compose --profile halloween up -d --build
+docker compose --profile halloween ps
+```
+
+The Halloween profile maps host TCP port 30001 to container port 3000. Open http://localhost:30001 on the host. Initial setup and image builds may require internet access; once built, local play does not require internet.
+
+## Offline: local LAN or home lab
+
+Find the host's LAN IP (Linux: `ip -br address`; Windows: `ipconfig`; macOS: network settings). Share a URL such as `http://192.168.1.50:30001` (substitute the actual host address) with players on the same trusted network. No overlay client is required. Check that guest Wi-Fi isolation and firewall settings do not block communication.
+
+## Online: geographically distributed or hybrid play
+
+Host the same Docker instance at home or in a lab. Local participants can continue using its LAN address; remote participants connect through a private overlay. Normally no public router port forwarding is required. Choose either option below.
+
+### Tailscale
+
+1. Install [Tailscale](https://tailscale.com/download) on the host and remote devices. On Linux follow the official instructions and authenticate with `sudo tailscale up`.
+2. Find the host overlay address with `tailscale ip -4`.
+3. In the [admin console](https://login.tailscale.com/admin/machines), share the host with specific players using machine sharing or invite them to a dedicated tailnet. Each player accepts the invitation with their own identity.
+4. Configure grants/ACLs to restrict access to the host's TCP port 30001; review existing broad grants too.
+5. Players open `http://<HOST_TAILSCALE_IP>:30001` in their browser.
+
+Official documentation: https://tailscale.com/kb/1084/sharing and https://tailscale.com/kb/1017/install.
+
+### ZeroTier
+
+1. Create a private network in [ZeroTier Central](https://central.zerotier.com/) and copy its network ID. Choose a managed address range that does not overlap local networks.
+2. Install [ZeroTier](https://www.zerotier.com/download/) on the host and remote devices.
+3. Join the network from each device; on Linux use `sudo zerotier-cli join <NETWORK_ID>`.
+4. Authorize each known device individually in Central. Obtain the host's managed IP in Central or with `sudo zerotier-cli listnetworks`.
+5. Players open `http://<HOST_ZEROTIER_IP>:30001`. Restrict access using flow rules and host firewall policy.
+
+Official documentation: https://docs.zerotier.com/start/.
+
+## Security and troubleshooting
+
+The current VTT preview uses an honor system, not application-level authentication. Anyone who can reach the service may access campaign content, edit sheets or join as DM. Only invite trusted players. Overlay encryption protects remote network traffic; ordinary LAN HTTP is not encrypted.
+
+The existing Compose port mapping publishes on host interfaces by default. Restrict TCP 30001 to trusted networks using appropriate Docker-aware firewall rules or bind to an intended host interface. Docker-published ports can bypass ordinary UFW rules; see https://docs.docker.com/engine/network/packet-filtering-firewalls/. Do not expose the preview directly to the public internet or enable public Funnel. Revoke departing players' network access.
+
+If connections fail, check the container status, test localhost first, confirm the host IP and remote network membership, then inspect firewall and overlay rules. Online play requires internet connectivity. Local offline play and remote online play use the same campaign and persistent Docker volume. No application code changes are needed for these deployment options.
