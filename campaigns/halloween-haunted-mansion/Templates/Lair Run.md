@@ -11,7 +11,7 @@ tags:
 # Lair run - {{title}}
 
 **Lair:** [[ ]] · **L (highest hero level):** · **H:** · **Heroes present:**
-**Clock before:** · **Essences in pool before:** /5
+**Clock before:** · **Unique bottled types before:** /5
 
 ## Plan told to Alistair
 - Team up / split: · Who goes where: · Who rolled: · Devil's Die result (d20):
@@ -29,8 +29,8 @@ tags:
 
 ## Essence
 - Essence type · collector · voluntary absorption / containment attempt · Wis save DC 15 result (if applicable) · bottled / absorbed:
-- Vial holder (if bottled) · hero buff and usage limit (if absorbed) · mark · cumulative corruption stage (0–5):
-- Shared Essence count after clear: /5 · duplicate count by type:
+- Vial holder (if bottled) · hero buff and usage limit (if absorbed) · mark · cumulative corruption stage (0–5+):
+- Unique bottled types after clear: /5 · new type? · spare bottles by type · consumed types by hero · level/clock/clue milestone:
 
 ## Alistair
 - Clue found (#):
