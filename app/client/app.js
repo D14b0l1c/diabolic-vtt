@@ -1,9 +1,17 @@
-// Diabolic VTT v0.1 client
+// Diabolic VTT client
 const $ = s => document.querySelector(s);
 let me = { name: localStorage.getItem("dvtt-name") || "", role: "player" };
-let catalog = { maps: [], tokens: [] }, state = { map: null, tokens: [] };
-let view = { x: 0, y: 0, z: 1 };
-const send = a => fetch("/api/action", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...a, who: me.name, role: me.role }) });
+let catalog = { maps: [], tokens: [], monsters: [] }, state = { map: null, tokens: [], sheets: [], grid: {} };
+let view = { x: 0, y: 0, z: 1 }, sel = null, dmView = null;
+let users = [];
+const send = a => {
+  if ((a.type === "chat" || a.type === "roll") && !a.channel) a.channel = $("#chan").value || "public"; // every roll follows the chat channel
+  return fetch("/api/action", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...a, who: me.name, role: me.role }) });
+};
+const isDM = () => me.role === "dm";
+// which room this screen shows: the DM picks freely; a player sees the room of the hero they play
+function playing() { const s = state.sheets || [], id = localStorage.getItem("dvtt-play"); return s.find(x => x.id === id) || s.find(x => x.owner === me.name) || null; }
+function viewMap() { if (isDM()) return dmView || state.map; const p = playing(); return (p && p.room) || state.map; }
 
 // ---------- join ----------
 $("#name").value = me.name;
@@ -19,25 +27,30 @@ document.querySelectorAll("#join button").forEach(b => b.onclick = () => {
 
 // ---------- live connection ----------
 function connect() {
-  const es = new EventSource("/api/events");
+  const es = new EventSource(`/api/events?role=${me.role}&name=${encodeURIComponent(me.name)}`);
   es.onmessage = e => {
     const m = JSON.parse(e.data);
-    if (m.type === "hello") { catalog = m.catalog; state = m.state; $("#gtitle").textContent = catalog.title; renderCatalog(); renderMap(true); renderSheets(); $("#log").innerHTML = ""; m.state.chat.forEach(addLog); }
-    if (m.type === "state") { const changed = m.state.map !== state.map; state = m.state; renderMap(changed); renderSheets(); }
+    if (m.type === "hello") { catalog = m.catalog; state = m.state; $("#gtitle").textContent = catalog.title; renderCatalog(); renderMap(true); renderSheets(); renderMonster(); $("#log").innerHTML = ""; m.state.chat.forEach(addLog); }
+    if (m.type === "state") { const changed = m.state.map !== state.map; state = m.state; renderMap(changed); renderSheets(); renderMonster(); }
     if (m.type === "catalog") { catalog = m.catalog; renderCatalog(); }
     if (m.type === "chat") addLog(m.entry);
+    if (m.type === "presence") { users = m.users; renderChannels(); }
+    if (m.type === "state" || m.type === "hello") renderChannels();
   };
 }
 
-// ---------- map + tokens ----------
-const isDM = () => me.role === "dm";
+// ---------- map, grid ----------
 function renderMap(newMap) {
   const img = $("#map");
-  if (newMap || img.getAttribute("src") !== state.map) {
+  const vm = viewMap();
+  if (newMap || img.getAttribute("src") !== vm) {
+    sel = null;
     img.onload = () => { fit(); renderTokens(); };
-    img.src = state.map || "";
-    $("#maps").value = state.map;
+    img.src = vm || "";
+    $("#maps").value = vm;
+    const m = catalog.maps.find(m => m.url === vm); $("#roomName").textContent = m ? m.name : "";
   } else renderTokens();
+  $("#gridCols").value = cols();
 }
 function fit() {
   const s = $("#stage"), img = $("#map");
@@ -46,15 +59,33 @@ function fit() {
   apply();
 }
 function apply() { $("#board").style.transform = `translate(${view.x}px,${view.y}px) scale(${view.z})`; }
-const cell = () => ($("#map").naturalWidth || 1500) / 30; // maps are about 30 squares wide
+function cols() {
+  const vm = viewMap(), m = catalog.maps.find(m => m.url === vm);
+  return (state.grid || {})[vm] || (m && m.cols) || 30;
+}
+const W = () => $("#map").naturalWidth || 1500, Hh = () => $("#map").naturalHeight || 1500;
+const cell = () => W() / cols();
+// snap a token centre (in map pixels) to the grid: odd sizes sit in a square, even sizes on a corner
+function snap(px, size) { const c = cell(), s = Math.max(1, Math.round(size)); return s % 2 ? (Math.floor(px / c) + 0.5) * c : Math.round(px / c) * c; }
+function placeAt(t, px, py) {
+  t.x = Math.min(Math.max(snap(px, t.size) / W(), 0), 1); t.y = Math.min(Math.max(snap(py, t.size) / Hh(), 0), 1);
+  send({ type: "move", id: t.id, x: t.x, y: t.y }); renderTokens();
+}
+function drawGrid() {
+  const on = localStorage.getItem("dvtt-grid") !== "0", c = cell();
+  $("#tokens").style.backgroundImage = on ? "linear-gradient(#0006 1px, transparent 1px), linear-gradient(90deg, #0006 1px, transparent 1px)" : "none";
+  $("#tokens").style.backgroundSize = `${c}px ${c}px`;
+  $("#gridOn").checked = on;
+}
 
+// ---------- tokens ----------
 function renderTokens() {
   const box = $("#tokens"), img = $("#map");
-  box.innerHTML = "";
+  box.innerHTML = ""; drawGrid();
   for (const t of state.tokens) {
-    if (t.hidden && !isDM()) continue;
+    if (t.map !== viewMap() || (t.hidden && !isDM())) continue;
     const el = document.createElement("div");
-    el.className = "token" + (t.hidden ? " hidden" : "");
+    el.className = "token" + (t.hidden ? " hidden" : "") + (t.id === sel ? " sel" : "");
     const px = cell() * t.size;
     Object.assign(el.style, { left: t.x * img.naturalWidth + "px", top: t.y * img.naturalHeight + "px", width: px + "px", height: px + "px" });
     el.innerHTML = `<img src="${t.url}"><span></span>`;
@@ -65,38 +96,65 @@ function renderTokens() {
     el.oncontextmenu = e => { e.preventDefault(); tokenMenu(e, t); };
     box.appendChild(el);
   }
+  const t = state.tokens.find(t => t.id === sel);
+  $("#selInfo").textContent = t ? `Selected: ${t.name}. Arrows move 1 square, click the map to teleport, Esc to let go.` : "";
 }
-const canMove = t => isDM() || t.owner === me.name || t.kind === "player";
+const canMove = t => isDM() || t.kind === "player"; // players move player tokens only
 function dragToken(e, t, el) {
   if (e.button !== 0 || !canMove(t)) return;
   e.stopPropagation(); el.setPointerCapture(e.pointerId);
-  const img = $("#map"); let last = 0;
+  const img = $("#map"), sx = e.clientX, sy = e.clientY; let last = 0, moved = false;
   el.onpointermove = ev => {
-    const r = $("#map").getBoundingClientRect();
+    if (!moved && Math.hypot(ev.clientX - sx, ev.clientY - sy) < 5) return;
+    moved = true;
+    const r = img.getBoundingClientRect();
     t.x = Math.min(Math.max((ev.clientX - r.left) / r.width, 0), 1); t.y = Math.min(Math.max((ev.clientY - r.top) / r.height, 0), 1);
     el.style.left = t.x * img.naturalWidth + "px"; el.style.top = t.y * img.naturalHeight + "px";
     if (Date.now() - last > 80) { last = Date.now(); send({ type: "move", id: t.id, x: t.x, y: t.y }); }
   };
-  el.onpointerup = () => { el.onpointermove = null; send({ type: "move", id: t.id, x: t.x, y: t.y }); };
+  el.onpointerup = () => {
+    el.onpointermove = null;
+    if (moved) { sel = t.id; placeAt(t, t.x * W(), t.y * Hh()); }
+    else { sel = sel === t.id ? null : t.id; renderTokens(); }
+  };
 }
 function tokenMenu(e, t) {
   const m = $("#menu"); m.innerHTML = ""; m.hidden = false;
   Object.assign(m.style, { left: e.clientX + "px", top: e.clientY + "px" });
   const item = (label, fn) => { const b = document.createElement("button"); b.textContent = label; b.onclick = () => { m.hidden = true; fn(); }; m.appendChild(b); };
-  item("Bigger", () => send({ type: "update", id: t.id, size: t.size + 0.5 }));
-  item("Smaller", () => send({ type: "update", id: t.id, size: t.size - 0.5 }));
+  item("Bigger", () => send({ type: "update", id: t.id, size: t.size + 1 }));
+  item("Smaller", () => send({ type: "update", id: t.id, size: t.size - 1 }));
   if (isDM()) item(t.hidden ? "Show to players" : "Hide from players", () => send({ type: "update", id: t.id, hidden: !t.hidden }));
-  if (canMove(t)) item("Remove", () => send({ type: "remove", id: t.id }));
+  if (canMove(t)) item("Remove", () => { if (sel === t.id) sel = null; send({ type: "remove", id: t.id }); });
 }
 document.addEventListener("click", () => $("#menu").hidden = true);
 
-// pan + zoom
+// keyboard: arrows move the selected token one square
+document.addEventListener("keydown", e => {
+  if (/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName) || !$("#sheet").hidden) return;
+  const t = state.tokens.find(t => t.id === sel); if (!t) return;
+  const d = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] }[e.key];
+  if (e.key === "Escape") { sel = null; return renderTokens(); }
+  if (!d) return;
+  e.preventDefault();
+  placeAt(t, t.x * W() + d[0] * cell(), t.y * Hh() + d[1] * cell());
+});
+
+// pan (drag) + teleport (click the map while a token is selected) + zoom
 $("#stage").onpointerdown = e => {
   if (e.button !== 0) return;
-  const sx = e.clientX - view.x, sy = e.clientY - view.y, s = $("#stage");
+  const s = $("#stage"), ox = view.x, oy = view.y, sx = e.clientX, sy = e.clientY; let moved = false;
   s.setPointerCapture(e.pointerId); s.style.cursor = "grabbing";
-  s.onpointermove = ev => { view.x = ev.clientX - sx; view.y = ev.clientY - sy; apply(); };
-  s.onpointerup = () => { s.onpointermove = null; s.style.cursor = ""; };
+  s.onpointermove = ev => { if (Math.hypot(ev.clientX - sx, ev.clientY - sy) > 4) moved = true; view.x = ox + ev.clientX - sx; view.y = oy + ev.clientY - sy; apply(); };
+  s.onpointerup = ev => {
+    s.onpointermove = null; s.style.cursor = "";
+    const t = state.tokens.find(t => t.id === sel);
+    if (!moved && t) {
+      const r = $("#map").getBoundingClientRect();
+      if (ev.clientX >= r.left && ev.clientX <= r.right && ev.clientY >= r.top && ev.clientY <= r.bottom)
+        placeAt(t, (ev.clientX - r.left) / r.width * W(), (ev.clientY - r.top) / r.height * Hh());
+    }
+  };
 };
 $("#stage").onwheel = e => {
   e.preventDefault();
@@ -105,17 +163,22 @@ $("#stage").onwheel = e => {
   view.x = mx - (mx - view.x) * f; view.y = my - (my - view.y) * f; view.z *= f; apply();
 };
 window.onresize = () => fit();
+$("#gridOn").onchange = e => { localStorage.setItem("dvtt-grid", e.target.checked ? "1" : "0"); drawGrid(); };
+$("#gridCols").onchange = e => send({ type: "grid", url: viewMap(), cols: Number(e.target.value) });
 
-// ---------- palette, maps, upload ----------
+// ---------- palette, maps, monsters, upload ----------
 function renderCatalog() {
   $("#maps").innerHTML = catalog.maps.map(m => `<option value="${m.url}">${m.name}</option>`).join("");
   $("#maps").value = state.map;
-  $("#maps").onchange = e => send({ type: "map", url: e.target.value });
+  $("#maps").onchange = e => { dmView = e.target.value; renderMap(true); renderMonster(); };
+  $("#allHere").onclick = () => send({ type: "map", url: viewMap() });
+  $("#monsters").innerHTML = `<option value="">Pick a monster to see its stats...</option>` +
+    catalog.monsters.map(m => `<option value="${esc(m.name)}">${esc(m.name)}${m.villain ? " (villain)" : ""}</option>`).join("");
   const pal = $("#palette"); pal.innerHTML = "";
   for (const t of catalog.tokens) {
-    if (!isDM() && t.kind !== "player") continue; // monsters are the DM's
+    if (!isDM() && t.kind !== "player") continue; // monster tokens are the DM's to place
     const i = document.createElement("img"); i.src = t.url; i.title = t.name;
-    i.onclick = () => send({ type: "add", url: t.url, name: t.name, kind: t.kind, x: 0.5, y: 0.5, hidden: isDM() && t.kind !== "player" && t.kind !== "npc" });
+    i.onclick = () => send({ type: "add", map: viewMap(), url: t.url, name: t.name, kind: t.kind, x: 0.5, y: 0.5, hidden: isDM() && t.kind !== "player" && t.kind !== "npc" });
     pal.appendChild(i);
   }
   if (!pal.children.length) pal.innerHTML = `<span class="hint" style="grid-column:1/-1">Upload a picture to make your token.</span>`;
@@ -125,27 +188,62 @@ $("#upload").onchange = async e => {
   const r = await fetch("/api/upload", { method: "POST", headers: { "Content-Type": f.type, "X-Name": me.name }, body: f });
   if (!r.ok) return alertLog(await r.text());
   const t = await r.json();
-  send({ type: "add", url: t.url, name: me.name, kind: "player", x: 0.5, y: 0.5 });
+  send({ type: "add", map: viewMap(), url: t.url, name: me.name, kind: "player", x: 0.5, y: 0.5 });
   e.target.value = "";
 };
 
 // ---------- dice + chat ----------
-document.querySelectorAll(".dice button").forEach(b => b.onclick = () => send({ type: "roll", expr: "1" + b.textContent }));
+const secret = () => isDM() && $("#secret").checked;
+function roll(expr, label, adv) { send({ type: "roll", expr, label, adv, secret: secret() }); }
+document.querySelectorAll(".dice button").forEach(b => b.onclick = () => {
+  const q = Math.min(Math.max(Number($("#qty").value) || 1, 1), 50), m = Number($("#dmod").value) || 0;
+  roll(`${q}${b.textContent}${m ? (m > 0 ? "+" : "") + m : ""}`);
+});
 $("#say").onsubmit = e => {
   e.preventDefault(); const v = $("#msg").value.trim(); if (!v) return;
   const r = v.match(/^\/r(oll)?\s+(.+)$/i);
-  send(r ? { type: "roll", expr: r[2] } : { type: "chat", text: v }); $("#msg").value = "";
+  if (r) roll(r[2]); else send({ type: "chat", text: v });
+  $("#msg").value = "";
 };
 function alertLog(text) { addLog({ sys: true, text }); }
+// chat channels: public, to the DM, private to one person, groups (+ new group)
+function renderChannels() {
+  const sel = $("#chan"), keep = sel.value, others = new Set(users.map(u => u.name));
+  (state.sheets || []).forEach(s => s.owner && others.add(s.owner)); others.delete(me.name);
+  const mine = (state.groups || []).filter(g => g.members.includes(me.name));
+  sel.innerHTML = `<option value="public">Public message</option>` +
+    (isDM() ? "" : `<option value="dm">To the DM (private)</option>`) +
+    [...others].map(n => `<option value="to:${esc(n)}">Private: ${esc(n)}${users.some(u => u.name === n) ? " ●" : ""}</option>`).join("") +
+    mine.map(g => `<option value="group:${g.id}">Group: ${esc(g.name)}</option>`).join("") +
+    `<option value="new">+ New group chat...</option>`;
+  sel.value = [...sel.options].some(o => o.value === keep) && keep !== "new" ? keep : "public";
+  $("#groupMembers").innerHTML = [...others].map(n => `<label><input type="checkbox" value="${esc(n)}"> ${esc(n)}</label>`).join("") || `<span class="hint">Nobody else here yet.</span>`;
+}
+$("#chan").onchange = e => { $("#newGroup").hidden = e.target.value !== "new"; };
+$("#groupMake").onclick = () => {
+  const name = $("#groupName").value.trim(), members = [...document.querySelectorAll("#groupMembers input:checked")].map(i => i.value);
+  if (!name || !members.length) return alertLog("Give the group a name and pick at least one person.");
+  send({ type: "group", name, members }); $("#groupName").value = ""; $("#newGroup").hidden = true; $("#chan").value = "public";
+};
+$("#groupCancel").onclick = () => { $("#newGroup").hidden = true; $("#chan").value = "public"; };
+function tag(m) {
+  if (m.secret) return "🔒 DM only";
+  if (m.toDM) return m.who === me.name && !isDM() ? "to the DM" : "private to the DM";
+  if (m.to) return m.who === me.name ? `private to ${m.to.join(", ")}` : "private to you";
+  if (m.group) return `group: ${m.groupName || "?"}`;
+  return "";
+}
 function addLog(m) {
   const d = document.createElement("div");
   if (m.sys) { d.className = "sys"; d.textContent = m.text; }
   else if (m.roll) {
     const r = m.roll, nat = r.nat ?? (r.dice.length === 1 && /d20/.test(r.expr) ? r.dice[0] : 0);
-    d.className = "roll" + (nat === 20 ? " crit" : nat === 1 ? " fumble" : "");
-    d.innerHTML = `<i></i> <em></em>${r.expr}: [${r.dice.join(", ")}]${r.adv ? ` (${r.adv === "adv" ? "advantage" : "disadvantage"}, dropped ${r.dropped})` : ""} = <b>${r.total}</b>`;
+    d.className = "roll" + (nat === 20 ? " crit" : nat === 1 ? " fumble" : "") + (tag(m) ? " private" : "");
+    d.innerHTML = `<u></u><i></i> <em></em>${r.expr}: [${r.dice.join(", ")}]${r.adv ? ` (${r.adv === "adv" ? "advantage" : "disadvantage"}, dropped ${r.dropped})` : ""} = <b>${r.total}</b>`;
     d.querySelector("em").textContent = m.label ? m.label + " " : "rolled ";
     d.querySelector("i").textContent = m.who;
-  } else { d.innerHTML = "<i></i>: <span></span>"; d.querySelector("i").textContent = m.who; d.querySelector("span").textContent = m.text; }
+  } else { d.innerHTML = "<u></u><i></i>: <span></span>"; d.querySelector("i").textContent = m.who; d.querySelector("span").textContent = m.text; if (tag(m)) d.className = "private"; }
+  const u = d.querySelector("u"); if (u) u.textContent = tag(m) ? `[${tag(m)}] ` : "";
+  if (m.sys && m.group) d.textContent = `[group: ${m.groupName}] ${m.text}`;
   $("#log").appendChild(d); $("#log").scrollTop = 1e9;
 }

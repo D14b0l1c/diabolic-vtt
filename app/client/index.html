@@ -24,14 +24,22 @@
   <div id="stage"><div id="board"><img id="map" alt="map"><div id="tokens"></div></div></div>
   <aside>
     <header><b id="gtitle"></b><span id="me"></span></header>
+    <div class="room">Room: <b id="roomName"></b></div>
     <section>
       <h3>Characters <button id="newChar" class="mini">+ New</button></h3>
-      <div id="charList"></div>
+      <label class="player-only playas">Playing as <select id="playAs"></select></label>
+      <select id="charPick" class="player-only"></select>
+      <div id="charList" class="dm-only"></div>
       <div class="dm-only party"><span id="partyInfo"></span> <button id="levelUp" class="mini" title="Every hero gains a level (one per Essence)">+1 level to all</button></div>
     </section>
     <section class="dm-only">
-      <h3>Map</h3>
+      <h3>Map <small>(what you are viewing)</small></h3>
       <select id="maps"></select>
+      <button id="allHere" class="mini">Send all heroes here</button>
+      <div class="gridrow"><label><input type="checkbox" id="gridOn"> Grid</label>
+        <label>Squares across <input type="number" id="gridCols" min="5" max="120"></label></div>
+      <h3>Monsters</h3>
+      <select id="monsters"></select>
     </section>
     <section>
       <h3>Tokens <small>(click to place)</small></h3>
@@ -41,18 +49,28 @@
     </section>
     <section class="chat">
       <h3>Dice &amp; chat</h3>
+      <div class="qty"><label>Qty <input type="number" id="qty" value="1" min="1" max="50"></label><label>Mod <input type="number" id="dmod" value="0"></label><label class="dm-only"><input type="checkbox" id="secret"> Secret (DM only)</label></div>
       <div class="dice">
         <button>d4</button><button>d6</button><button>d8</button><button>d10</button><button>d12</button><button class="d20">d20</button>
       </div>
       <div id="log"></div>
+      <div id="newGroup" hidden>
+        <input id="groupName" placeholder="Group name" maxlength="30">
+        <div id="groupMembers"></div>
+        <button id="groupMake" class="mini">Create group</button> <button id="groupCancel" class="mini">Cancel</button>
+      </div>
+      <select id="chan"><option value="public">Public message</option></select>
       <form id="say"><input id="msg" placeholder="Message, or /r 2d6+3" autocomplete="off"></form>
     </section>
+    <p id="selInfo" class="sel-info"></p>
     <p class="hint">Drag tokens to move. Scroll to zoom, drag the map to pan. Right-click a token for options.</p>
   </aside>
 </div>
 <div id="menu" hidden></div>
+<div id="mpanel" hidden></div>
 <div id="sheet" hidden><div class="sheet-card" id="sheetBody"></div></div>
 <script src="app.js"></script>
 <script src="sheet.js"></script>
+<script src="monsters.js"></script>
 </body>
 </html>

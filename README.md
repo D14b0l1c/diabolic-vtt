@@ -41,22 +41,26 @@ Ordinary trick-or-treaters step into the wrong house. The door slams, they trans
 - Not affiliated with or endorsed by Wizards of the Coast.
 
 ## Run the tabletop (Docker)
-**Preview (v0.1):** a small self-hosted tabletop that loads this campaign's maps and tokens. Players join from any browser on your network: no installs, no accounts, and no internet needed once it's built.
+**Preview (v0.2):** a small self-hosted tabletop that loads this campaign's maps, tokens and monsters. Players join from any browser on your network: no installs, no accounts, and no internet needed once it's built. **Everything is on the honor system**: anyone can join as DM, and everyone can open and edit every character sheet.
 
 ```
 docker compose --profile halloween up -d --build
 ```
 Then open `http://<this computer's IP>:30001`.
-- **DM:** switch maps, place monster/NPC tokens (hidden from players until revealed), resize/remove tokens.
-- **Players:** upload a picture as their token and drag it around; everyone sees moves live.
-- **Character sheets (5E 2014):** click any ability, save, skill, initiative, attack, damage or death save to roll it into chat, with an advantage/disadvantage toggle. HP damage and heal buttons, spellcasting DC, features, inventory and notes. Link a token picture and the token shows an HP bar (double-click it to open the sheet).
-- **DM:** sees every sheet, the party level **L / H / tier** for lair scaling, and a "+1 level to all" button for each Essence.
-- **Dice & chat:** d4 to d20 buttons, or type rolls like `/r 2d6+3` or `/r 1d8+2d6+4`. A natural 20 shows green, a natural 1 red.
-- **DM mode is on the honor system** (anyone can join as DM) for home games.
-- Game state lives in the `diabolic-halloween-data` volume. `docker compose --profile halloween down -v` resets it.
 
-Coming next: fog of war, initiative tracker, monster stat blocks.
+**Rooms (split parties):** each hero is in a room (a lair map). Players see only their hero's room ("Playing as"). The DM views any map without moving anyone, sends each hero to a room (or **Send all heroes here**), places their tokens, and deletes players.
 
+**Tokens:** drag them, or click to select. Arrow keys then move one square, and clicking anywhere on the map teleports it. The grid size comes from the lair note (for example "34 x 34 map") and the DM can change it. Players move player tokens only; DM-placed monsters start hidden until revealed.
+
+**Monsters (DM):** pick a monster to see its stats, scaled from *Lair Scaling* to the **highest hero level L**. That is level 1 with no heroes, and it updates when heroes level up or are deleted. The panel has a heroes-present HP setting, clickable attack, damage, special, minion count, toughness and twist rolls, the lair's encounter setup, and the monster page. Umbraeth uses his own scaling.
+
+**Character sheets (5E 2014):** click any ability, save, skill, initiative, attack, damage or death save to roll it, with advantage/disadvantage. HP damage and heal, spell DC, features, inventory and notes. A token linked to a sheet shows an HP bar. The DM sees party **L / H / tier** and has **+1 level to all**.
+
+**Dice & chat:** a quantity and modifier box with d4 to d20, or type rolls like `/r 2d6+3` or `/r 1d8+2d6+4`. Chat to **Public**, **To the DM**, **Private** to one person, or a **group chat** anyone can create; rolls follow the chosen channel. The DM also has **Secret (DM only)** rolls.
+
+Game state lives in the `diabolic-halloween-data` volume. `docker compose --profile halloween down -v` resets it.
+
+Coming next: fog of war, initiative tracker.
 
 ## Halloween Haunted Mansion — Dungeons & Dragons 5e campaign
 

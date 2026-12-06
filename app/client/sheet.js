@@ -9,7 +9,7 @@ const prof = s => 2 + Math.floor((s.level - 1) / 4);
 const sg = n => (n >= 0 ? "+" : "") + n;
 const esc = v => String(v ?? "").replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
 const newId = () => "c" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
-const canEdit = s => isDM() || s.owner === me.name;
+const canEdit = s => true; // honor system: everyone can open and edit every sheet
 let cur = null, saveTimer = null, adv = "";
 
 // ---------- sidebar list ----------
@@ -19,12 +19,27 @@ function renderSheets() {
   for (const s of sheets) {
     const d = document.createElement("div"); d.className = "char";
     const pct = Math.max(0, Math.min(100, 100 * s.hp / s.hpMax));
-    d.innerHTML = `<b></b> <small></small><div class="bar"><i style="width:${pct}%"></i></div>`;
+    d.innerHTML = `<b></b> <small></small><div class="bar"><i style="width:${pct}%"></i></div>
+      <div class="roomrow">Room <select>${catalog.maps.map(m => `<option value="${esc(m.url)}">${esc(m.name)}</option>`).join("")}</select>
+      <button class="mini">Place token</button><button class="mini danger del">Delete</button></div>`;
     d.querySelector("b").textContent = s.name;
     d.querySelector("small").textContent = `${s.cls || "?"} ${s.level} · HP ${s.hp}/${s.hpMax} · AC ${s.ac}`;
+    const rs = d.querySelector("select"); rs.value = s.room || state.map;
+    rs.onclick = e => e.stopPropagation();
+    rs.onchange = e => send({ type: "room", id: s.id, url: e.target.value });
+    d.querySelector(".roomrow button").onclick = e => { e.stopPropagation(); if (!s.token) return alertLog(`${s.name} has no token picture yet: open the sheet and add one.`); send({ type: "place", id: s.id }); dmView = s.room; renderMap(true); };
+    d.querySelector(".del").onclick = e => { e.stopPropagation(); if (confirm(`Delete ${s.name}? Their sheet and token are removed and can't be restored.`)) send({ type: "sheetDelete", id: s.id }); };
     d.onclick = () => openSheet(s.id);
     list.appendChild(d);
   }
+  // players: character dropdown (same idea as the DM's monster dropdown)
+  const pick = $("#charPick");
+  pick.innerHTML = `<option value="">${sheets.length ? "Pick a character to open its sheet..." : "No characters yet. Click + New."}</option>` +
+    sheets.map(s => `<option value="${esc(s.id)}">${esc(s.name)} (${esc(s.cls || "?")} ${s.level}) HP ${s.hp}/${s.hpMax}</option>`).join("");
+  pick.value = cur ? cur.id : "";
+  const pa = $("#playAs"), p = playing();
+  pa.innerHTML = `<option value="">Who are you playing?</option>` + sheets.map(s => `<option value="${esc(s.id)}">${esc(s.name)}</option>`).join("");
+  pa.value = p ? p.id : "";
   // DM: campaign scaling numbers
   if (sheets.length) {
     const L = Math.max(...sheets.map(s => s.level)), H = Math.ceil(L / 2), T = L <= 4 ? 1 : L <= 10 ? 2 : 3;
@@ -51,7 +66,9 @@ function openSheet(id) {
   const s = (state.sheets || []).find(x => x.id === id); if (!s) return;
   cur = structuredClone(s); $("#sheet").hidden = false; drawSheet();
 }
-function closeSheet() { flush(); cur = null; $("#sheet").hidden = true; }
+function closeSheet() { flush(); cur = null; $("#sheet").hidden = true; $("#charPick").value = ""; }
+$("#charPick").onchange = e => { if (e.target.value) openSheet(e.target.value); };
+$("#playAs").onchange = e => { localStorage.setItem("dvtt-play", e.target.value); renderMap(true); };
 
 function drawSheet() {
   const s = cur, edit = canEdit(s);
@@ -192,7 +209,7 @@ $("#sheetBody").addEventListener("click", async e => {
   }
   if (t.id === "placeTok") {
     if (!s.token) return alertLog("Give the sheet a token picture first.");
-    return send({ type: "add", url: s.token, name: s.name, kind: "player", sheetId: s.id, x: 0.5, y: 0.5 });
+    return send({ type: "place", id: s.id });
   }
   if (t.id === "delSheet" && confirm(`Delete ${s.name}? This can't be undone.`)) { send({ type: "sheetDelete", id: s.id }); closeSheet(); }
 });

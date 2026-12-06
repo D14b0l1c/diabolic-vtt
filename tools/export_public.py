@@ -44,8 +44,9 @@ for f in os.listdir(SRC):
     if f.endswith(".md") and f != "00 Campaign Home.md":
         shutil.copy2(os.path.join(SRC, f), os.path.join(OUT, f))
 
-# --- folder README so GitHub shows the cover when browsing this campaign ---
-open(os.path.join(OUT, "README.md"), "w", encoding="utf-8", newline="\n").write(
+# --- folder README so GitHub shows the cover (only if the vault has none of its own) ---
+if not os.path.exists(os.path.join(SRC, "README.md")):
+  open(os.path.join(OUT, "README.md"), "w", encoding="utf-8", newline="\n").write(
     "# Halloween Haunted Mansion\n\n"
     "![Halloween Haunted Mansion](Handouts/Mansion%20Cover.webp)\n\n"
     "A D&D 5E (2014) horror campaign for levels 1-10. Open this folder as an Obsidian vault and start at "
