@@ -4,6 +4,11 @@ type: "monster"
 tags:
   - "dnd/monster"
   - "halloween-mansion"
+  - "dnd"
+  - "dnd/5e"
+  - "campaign/halloween-haunted-mansion"
+  - "audience/dm"
+  - "halloween-mansion/scarecrow"
 creature: "Medium Construct, Neutral Evil"
 ac: 11
 hp: 36
@@ -12,6 +17,7 @@ lair: "[[15 Scarecrow Field]]"
 essence:
   - "Essence of Fear"
 image: "[[Scarecrow.webp]]"
+audience: dm
 ---
 # Scarecrow
 

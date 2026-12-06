@@ -4,6 +4,11 @@ type: "monster"
 tags:
   - "dnd/monster"
   - "halloween-mansion"
+  - "dnd"
+  - "dnd/5e"
+  - "campaign/halloween-haunted-mansion"
+  - "audience/dm"
+  - "halloween-mansion/zombie"
 cr: 0.25
 creature: "Medium Undead, Neutral Evil"
 ac: 8
@@ -13,6 +18,7 @@ lair: "[[04 Zombie Graveyard]]"
 essence:
   - "Essence of Suffering"
 image: "[[Zombie.webp]]"
+audience: dm
 ---
 # Zombie
 

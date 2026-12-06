@@ -4,6 +4,11 @@ type: "monster"
 tags:
   - "dnd/monster"
   - "halloween-mansion"
+  - "dnd"
+  - "dnd/5e"
+  - "campaign/halloween-haunted-mansion"
+  - "audience/dm"
+  - "halloween-mansion/witch"
 cr: 6
 creature: "Medium Humanoid (Spellcaster), Chaotic Evil"
 ac: 13
@@ -13,6 +18,7 @@ lair: "[[05 Witch Ritual Chamber]]"
 essence:
   - "Essence of Witchcraft"
 image: "[[Witch.webp]]"
+audience: dm
 ---
 # Witch
 

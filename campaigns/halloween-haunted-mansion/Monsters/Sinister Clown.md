@@ -4,6 +4,11 @@ type: "monster"
 tags:
   - "dnd/monster"
   - "halloween-mansion"
+  - "dnd"
+  - "dnd/5e"
+  - "campaign/halloween-haunted-mansion"
+  - "audience/dm"
+  - "halloween-mansion/sinister-clown"
 cr: 3
 creature: "Medium Humanoid (Fiend), Chaotic Evil"
 ac: 13
@@ -13,6 +18,7 @@ lair: "[[16 Sinister Clown Tent]]"
 essence:
   - "Essence of Deception"
 image: "[[Sinister Clown.webp]]"
+audience: dm
 ---
 # Sinister Clown
 

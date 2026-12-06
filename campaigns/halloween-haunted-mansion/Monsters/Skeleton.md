@@ -4,6 +4,11 @@ type: "monster"
 tags:
   - "dnd/monster"
   - "halloween-mansion"
+  - "dnd"
+  - "dnd/5e"
+  - "campaign/halloween-haunted-mansion"
+  - "audience/dm"
+  - "halloween-mansion/skeleton"
 cr: 2
 creature: "Medium Undead, Lawful Evil"
 ac: 13
@@ -13,6 +18,7 @@ lair: "[[07 Skeleton Bone Crypt]]"
 essence:
   - "Essence of Undeath"
 image: "[[Skeleton.webp]]"
+audience: dm
 ---
 # Skeleton
 
