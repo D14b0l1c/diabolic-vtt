@@ -39,3 +39,17 @@ Ordinary trick-or-treaters step into the wrong house. The door slams, they trans
 - Original writing, maps and art: © the author, licensed **CC BY-NC 4.0** (see `LICENSE`): play it, share it, remix it, just don't sell it.
 - Rules text from the D&D 5E System Reference Document 5.1 is used under **CC BY 4.0** (see `LICENSE-SRD.md`).
 - Not affiliated with or endorsed by Wizards of the Coast.
+
+## Run the tabletop (Docker)
+**Preview (v0.1):** a small self-hosted tabletop that loads this campaign's maps and tokens. Players join from any browser on your network: no installs, no accounts, and no internet needed once it's built.
+
+```
+docker compose --profile halloween up -d --build
+```
+Then open `http://<this computer's IP>:30001`.
+- **DM:** switch maps, place monster/NPC tokens (hidden from players until revealed), resize/remove tokens.
+- **Players:** upload a picture as their token and drag it around; everyone sees moves live.
+- **Dice & chat:** d4 to d20 buttons, or type `/r 2d6+3`.
+- Game state lives in the `diabolic-halloween-data` volume. `docker compose --profile halloween down -v` resets it.
+
+Coming next: character sheets, fog of war, initiative tracker, DM password.

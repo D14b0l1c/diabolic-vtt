@@ -1,0 +1,25 @@
+# Diabolic VTT: one profile per game.
+#   docker compose --profile halloween up -d --build     (start)
+#   docker compose --profile halloween down              (stop)
+# Players open http://<this computer's IP>:<port>
+services:
+  diabolic-halloween:
+    profiles: ["halloween"]
+    build: ./app
+    image: diabolic-vtt:0.1.0
+    container_name: diabolic-halloween
+    restart: unless-stopped
+    ports: ["30001:3000"]
+    environment:
+      GAME_TITLE: "Halloween Haunted Mansion"
+    volumes:
+      - ./campaigns/halloween-haunted-mansion:/content:ro
+      - diabolic-halloween-data:/data
+    labels:
+      diabolic.game: "halloween"
+      diabolic.title: "Halloween Haunted Mansion"
+      diabolic.version: "0.1.0"
+
+volumes:
+  diabolic-halloween-data:
+    name: diabolic-halloween-data
