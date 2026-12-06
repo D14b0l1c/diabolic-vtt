@@ -12,11 +12,11 @@ tags:
 
 ## Start here
 - [[Storyline]]: the secret, the 3 acts, Alistair's clues and trust track, the ending, the session plan
-- [[Campaign Rules]]: the player-facing rules (5 lairs rolled on a d20, levels, Essences)
+- [[Campaign Rules]]: the player-facing rules (variable lairs rolled on a d20, levels, Essences)
 - [[Lair Scaling]]: one table to run any lair at any level, together or split
 
 ## The big idea
-Every lair drops an **Essence**. Gather **5** to summon [[Umbraeth, Lord of Shadows]]. The **Devil's Die** (1d20, rolled 5 times) decides which lairs they face, so luck decides his powers.
+Every lair drops an **Essence**. Gather **5 unique bottled types** to summon [[Umbraeth, Lord of Shadows]]. The **Devil's Die** (1d20, rolled until the objective is met) decides which lairs they face, so luck and player choices decide his powers. Consuming Essences grants personal abilities but delays summoning; duplicates do not count.
 
 ## Rules & handouts
 - [[Essence]]: the 20 essences (player buffs and visual effects)
