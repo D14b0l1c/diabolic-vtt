@@ -31,6 +31,7 @@ async function renderTracker() {
     <div class="trk">
       <div>🕰 <b>${time}</b> · Round <b>${r}</b>/10
         <button class="mini" data-a="rminus">−</button><button class="mini" data-a="rplus">Next round (clock strikes)</button></div>
+      ${dieBox(c)}
       <div>Essences bottled (unique): <b class="${n >= 5 ? "ok" : ""}">${n}/5</b>${n >= 5 ? " · ready to summon Umbraeth!" : ""}</div>
       <details data-k="trk-ess" ${openKeys.has("trk-ess") ? "open" : ""}><summary>Pick bottled Essences</summary>
         <div class="ess">${essences.map(e => `<label><input type="checkbox" data-ess="${esc(e)}" ${have.includes(e) ? "checked" : ""}> ${esc(e.replace(/^Essence of /, ""))}</label>`).join("")}</div></details>
@@ -40,13 +41,38 @@ async function renderTracker() {
           <span><b>${i + 1}.</b> ${inline(row[1] || "")} <small>${inline(row[2] || "")}</small></span></label>`).join("")}</details>
     </div>`;
 }
+// the Devil's Die: one d20 + d4 (+ d6 twist) per declared group; results and "go / build" per door
+let dieGroups = 1;
+function dieBox(c) {
+  const ex = state.expedition, L = c.L || 1;
+  let h = `<div class="die"><b>Devil's Die</b> · monster level <b>L ${L}</b> ${c.lockL ? `<span class="lock">locked</span> <button class="mini" data-a="unlock" title="Use the current highest hero level again">unlock</button>`
+    : `<small>(highest hero${c.partyL ? "" : ", none yet"})</small>`}
+    <div>Groups declared: <select data-a="dieGroups">${[1, 2, 3, 4, 5, 6].map(n => `<option ${n === dieGroups ? "selected" : ""}>${n}</option>`).join("")}</select>
+    <button class="mini enc" data-a="dieRoll">Roll the Devil's Die</button></div>`;
+  if (ex) h += `<div class="die-res"><small>Round ${ex.round} rolls (L ${ex.L}):</small>` + ex.dest.map(d => {
+    const qty = d.groups.reduce((s, g) => s + g.d4, 0), go = d.map && d.map !== viewMap();
+    return `<div class="door ${d.built ? "done" : ""}"><b>Door ${d.n}</b> ${esc(d.lair || "?")}<br>
+      <small>${d.groups.map(g => "Group " + g.g).join(" + ")} · ${d.groups.map(g => "d4 " + g.d4).join(" + ")} = <b>${qty} ${esc(d.monster || "?")}</b>${(state.visits || {})[d.lair] && !d.built ? " · repeat visit" : ""}</small>
+      ${go ? `<button class="mini" data-go="${esc(d.map)}">Go there</button>` : ""}
+      ${d.built ? " <small>built</small>" : d.monster && !go ? `<button class="mini enc" data-build="${esc(d.monster)}">Build here</button>` : ""}</div>`;
+  }).join("") + `</div>`;
+  return h + `</div>`;
+}
 $("#tracker").addEventListener("click", e => {
   const a = e.target.dataset.a, r = (state.campaign || {}).round || 0;
+  if (e.target.dataset.go) return jumpTo(e.target.dataset.go);
+  if (e.target.dataset.build) return buildEncounter(e.target.dataset.build);
+  if (a === "unlock") return send({ type: "campaign", lock: false });
+  if (a === "dieRoll") {
+    if (state.expedition && state.expedition.round === r + 1 && !confirm("This round's Devil's Die was already rolled. Roll again?")) return;
+    return send({ type: "expedition", groups: dieGroups });
+  }
   if (a === "rplus") return send({ type: "campaign", round: r + 1, announce: true });
   if (a === "rminus") return send({ type: "campaign", round: r - 1 });
 });
 $("#tracker").addEventListener("change", e => {
   const c = state.campaign || {};
+  if (e.target.dataset.a === "dieGroups") { dieGroups = Number(e.target.value); e.target.blur(); return renderTracker(); }
   if (e.target.dataset.a === "trust") { e.target.blur(); return send({ type: "campaign", trust: Number(e.target.value) }); }
   if (e.target.dataset.ess !== undefined) {
     const set = new Set(c.essences || []); e.target.checked ? set.add(e.target.dataset.ess) : set.delete(e.target.dataset.ess);

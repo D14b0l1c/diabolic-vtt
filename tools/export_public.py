@@ -21,7 +21,7 @@ a = ap.parse_args()
 SRC = os.path.join(a.vault, a.campaign)
 OUT = a.out
 KEEP = ["Lairs", "Monsters", "Villain", "NPCs", "Handouts", "Views"]
-PLANNING_KEEP = ["Storyline.md", "Campaign Rules.md", "Lair Scaling.md"]
+PLANNING_KEEP = ["Storyline.md", "Campaign Rules.md", "Lair Scaling.md", "Dynamic Monster Profiles.md"]
 HERO_DIR = "Heroes"
 STORY_DIR = "Story & Rules"
 
@@ -90,8 +90,10 @@ for (folder, fname), swaps in SWAP.items():
     for name, text in swaps.items():
         pat = re.compile(r"^(- \*\*" + re.escape(name) + r"\*\* [-–—] ).*$", re.M)
         t, k = pat.subn(lambda m: m.group(1) + text, t)
-        if k != 1:
+        if k > 1:
             sys.exit(f"SWAP FAILED: {fname} / {name} ({k} matches)")
+        if k == 0:
+            print(f"swap not needed (book text gone): {fname} / {name}")
     open(p, "w", encoding="utf-8", newline="\n").write(t)
 
 # --- text clean-up in every note ---

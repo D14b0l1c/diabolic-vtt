@@ -283,13 +283,14 @@ function renderCatalog() {
   $("#allHere").onclick = () => send({ type: "map", url: viewMap() });
   $("#monsters").innerHTML = `<option value="">Pick a monster to see its stats...</option>` +
     catalog.monsters.map(m => `<option value="${esc(m.name)}">${esc(m.name)}${m.villain ? " (villain)" : ""}</option>`).join("");
+  if (isDM()) preloadProfiles();
   const pal = $(isDM() ? "#palette" : "#palettePlayer"); pal.innerHTML = "";
   for (const t of catalog.tokens) {
     if (!isDM() && t.kind !== "player") continue; // monster tokens are the DM's to place
     const i = document.createElement("img"); i.src = t.url; i.title = t.name;
     const mon = catalog.monsters.find(m => m.name === t.name);
     i.onclick = () => send({ type: "add", map: viewMap(), url: t.url, name: t.name, kind: t.kind, x: 0.5, y: 0.5, hidden: isDM() && t.kind !== "player" && t.kind !== "npc",
-      hpMax: isDM() && mon ? (mon.villain ? umbraethStats(partyLevel()).hp : bossStats(partyLevel()).hp) : undefined });
+      hpMax: isDM() && mon ? monsterStats(mon, monsterLevel()).hp : undefined });
     pal.appendChild(i);
   }
   if (!pal.children.length) pal.innerHTML = `<span class="hint" style="grid-column:1/-1">Upload a picture to make your token.</span>`;
