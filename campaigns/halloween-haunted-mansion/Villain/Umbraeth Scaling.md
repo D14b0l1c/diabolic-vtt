@@ -13,16 +13,16 @@ audience: dm
 ---
 # Umbraeth Scaling: base form (no essences)
 
-Run [[Umbraeth, Lord of Shadows]] at any level without help. Essence buffs come later, as a separate add-on.
+Run [[Umbraeth, Lord of Shadows]] using the base statistics below, exactly five selected powers from [[Umbraeth Essence Powers]], and the trust-dependent assistance in [[Umbraeth Final Encounter]].
 
-**L** = the level of the **highest-level player character** (don't count [[Alistair Drevan]]).
+**L** = highest-level active hero at summoning, after reunion advancement; exclude NPCs and dead heroes awaiting resurrection. Lock L for the entire final fight.
 **H** = **half of L, rounded up**.
 
 | L | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
 |---|---|---|---|---|---|---|---|---|---|---|
 | **H** | 1 | 1 | 2 | 2 | 3 | 3 | 4 | 4 | 5 | 5 |
 
-> Recommended **stop point: level 10.** Rows 11–20 are there if the campaign keeps going.
+> Normal campaign starting levels 1–4 and up to five unique milestones produce final levels 6–9 if all five milestones are earned. Rows 1–20 support alternative starting configurations and tests.
 
 ---
 
@@ -30,7 +30,7 @@ Run [[Umbraeth, Lord of Shadows]] at any level without help. Essence buffs come 
 
 *Large fiend, neutral evil. Darkvision 120 ft. Immune to poison and to being charmed, frightened or poisoned. Resistant to cold and necrotic.*
 
-| L | HP | AC | Attack | Save DC | His saves | Claw damage | Claws per turn | Night's Grasp | Legendary actions | Legendary resist |
+| L | HP | AC | Attack | Save DC | His saves | Claw damage | Claws per Attack action | Night's Grasp | Legendary actions | Legendary resist |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 1 | 35 | 13 | +4 | 11 | +2 | 1d8+2 | 1 | 2d6, 10 ft | 1 | 0 |
 | 2 | 50 | 13 | +4 | 12 | +2 | 1d8+2 | 1 | 3d6, 10 ft | 1 | 0 |
@@ -81,10 +81,10 @@ All divisions round **down**, except H, which rounds **up**.
 
 - **Shroud of Shadow.** While he stands in dim light or darkness, the **first** attack against him each round has disadvantage. **Radiant damage** or a light spell removes the shroud until the end of his next turn.
 - **Shadow Claw** (action, melee, reach 10 ft): Attack and Claw damage from the table, slashing.
-- **Night's Grasp** (action, recharge 5–6): a circle of shadow tendrils within 60 ft (size from the table). Dexterity save vs his DC. Fail: full necrotic damage and **restrained** (escape: Strength or Dexterity check vs his DC). Success: half damage, not restrained.
-- **Dread Gaze** (action, **L3+**): one creature within 60 ft (two creatures from L11) makes a Wisdom save or is **frightened** until the end of its next turn. From L5 it lasts 1 minute, repeating the save at the end of each of its turns.
-- **Shadow Step** (bonus action): teleport up to 30 ft from shadow to shadow.
-- **Legendary actions** (number from the table, used at the end of another creature's turn): move half his speed **or** one Shadow Claw **or** Shadow Step.
+- **Night's Grasp** (action, recharge 5–6): choose a visible point within 60 ft., circle radius from the table. Place a visible warning marker when the action is used; at the start of his next turn resolve Dexterity saves for enemies still inside. Failure: full necrotic damage and restrained until end of target's next turn; success: half damage, no restraint. Target or adjacent ally can spend an action on Strength or Dexterity check vs his DC to free target. Only one pending Grasp marker. If Umbraeth is defeated before resolution, remove marker. Initial charge available; roll recharge on subsequent turns after resolution.
+- **Dread Gaze** (action, **L3+**): one creature within 60 ft (two creatures from L11) makes a Wisdom save or is **frightened** until the end of its next turn. From L5 it lasts up to 1 minute, repeating the save at the end of each of its turns. Successful initial or repeat save grants immunity to Dread Gaze for this fight.
+- **Shadow Step** (bonus action): teleport up to 30 ft between visible unoccupied dim-light or dark spaces. Cannot escape the arena.
+- **Legendary actions** (budget from the table, replenished at start of his turn, initially full): at end of another creature's turn spend one to move half speed or Shadow Step. At T2/T3 only, spend two for one Shadow Claw, maximum one legendary attack per combat round; at T1 none. No additional Essence action. Shared empowered-hit limit applies. Against a lone conscious hero use movement options only.
 - **Legendary resistance** (uses from the table, per day): when he fails a save, he can succeed instead.
 
 ---
@@ -92,12 +92,12 @@ All divisions round **down**, except H, which rounds **up**.
 ## How to run it (60-second checklist)
 1. Find **L** (highest player character level) and **H**.
 2. Copy that row onto his sheet: HP, AC, attack, DC, saves, claw, Night's Grasp, legendary actions/resist.
-3. Add one power per essence from [[Umbraeth Essence Powers]].
-4. On his turn: Claws (or Night's Grasp when it recharges, or Dread Gaze), then Shadow Step to stay in the dark.
+3. Add exactly five distinct selected powers from [[Umbraeth Essence Powers]] and apply their shared limits.
+4. Follow [[Umbraeth Final Encounter]] for phase changes, round order, clock and NPC support. One normal action (claws or a special action), then legal bonus action and bounded legendary options.
 
 ### Too hard or too easy?
-- **Party struggling:** skip his legendary actions for a round, or let a lit candle/lantern strip his Shroud.
-- **Party crushing him:** add 1 legendary action, or give him +H×5 HP.
+- **Party struggling:** choose the lower-pressure tactical approach (movement instead of legendary attacks, telegraphed Grasp, avoid concentrating damage on one hero). Do not secretly change locked HP or dice. Light spells and radiant damage suppress Shroud as written.
+- **Party crushing him:** use his remaining legal powers and movement; do not add HP, actions or unselected powers mid-fight.
 
 ### Leveling the heroes (recommended)
 - **1 level for every 2 lairs cleared**, stopping at **level 10**.
