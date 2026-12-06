@@ -7,7 +7,6 @@ const SKILLS = [["Acrobatics", "dex"], ["Animal Handling", "wis"], ["Arcana", "i
 const mod = s => Math.floor((s - 10) / 2);
 const prof = s => 2 + Math.floor((s.level - 1) / 4);
 const sg = n => (n >= 0 ? "+" : "") + n;
-const esc = v => String(v ?? "").replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
 const newId = () => "c" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 const canEdit = s => true; // honor system: everyone can open and edit every sheet
 let cur = null, saveTimer = null, adv = "";

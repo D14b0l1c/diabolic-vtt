@@ -41,6 +41,7 @@ function renderMonster() {
   <div class="mp-tools">
     ${u ? "" : `Heroes in this lair: <select id="mPresent">${[1, 2, 3].map(n => `<option ${n === present ? "selected" : ""}>${n}</option>`).join("")}</select>`}
     <button id="mPlace">Place token (hidden)</button>
+    <button id="mEnc" class="enc">⚔ Build encounter in this room</button>
   </div>`;
   if (u) html += `
   <table class="mp-stats">
@@ -78,39 +79,14 @@ $("#mpanel").addEventListener("click", e => {
   const t = e.target;
   if (t.dataset.expr) return roll(t.dataset.expr, t.dataset.label);
   if (t.id === "mClose") { $("#mpanel").hidden = true; $("#monsters").value = ""; monster = null; }
-  if (t.id === "mPlace" && monster && monster.token) send({ type: "add", map: viewMap(), url: monster.token, name: monster.name, kind: "monster", x: 0.5, y: 0.5, hidden: true });
+  if (t.id === "mPlace" && monster && monster.token) send({ type: "add", map: viewMap(), url: monster.token, name: monster.name, kind: monster.villain ? "villain" : "monster", x: 0.5, y: 0.5, hidden: true,
+    hpMax: monster.villain ? umbraethStats(partyLevel()).hp : bossStats(partyLevel()).hp, size: monster.villain ? 2 : 1 });
+  if (t.id === "mEnc" && monster) buildEncounter(monster.name);
 });
 $("#mpanel").addEventListener("change", e => { if (e.target.id === "mPresent") { present = Number(e.target.value); renderMonster(); } });
 
-// --- tiny markdown renderer for the Obsidian notes ---
-function section(text, title) {
-  const lines = text.split(/\r?\n/), i = lines.findIndex(l => /^#{2,3}\s/.test(l) && l.includes(title));
-  if (i < 0) return "";
-  const lvl = lines[i].match(/^#+/)[0].length, out = [];
-  for (let j = i + 1; j < lines.length && !(new RegExp(`^#{1,${lvl}}\\s`).test(lines[j])); j++) out.push(lines[j]);
-  return out.join("\n");
-}
-function inline(s) {
-  return esc(s).replace(/!\[\[[^\]]*\]\]/g, "").replace(/\[\[([^\]|]+)\|([^\]]+)\]\]/g, "$2").replace(/\[\[([^\]]+)\]\]/g, "$1")
-    .replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>").replace(/\*([^*]+)\*/g, "<i>$1</i>");
-}
-function md(text) {
-  text = text.replace(/^---[\s\S]*?\n---\n/, "");
-  const lines = text.split(/\r?\n/); let html = "", i = 0;
-  while (i < lines.length) {
-    const l = lines[i];
-    if (/^\|/.test(l)) {
-      const rows = []; while (i < lines.length && /^\|/.test(lines[i])) rows.push(lines[i++]);
-      html += "<table>" + rows.filter(r => !/^\|[\s|:-]+\|$/.test(r)).map((r, n) =>
-        "<tr>" + r.replace(/^\||\|$/g, "").split("|").map(c => `<${n ? "td" : "th"}>${inline(c.trim())}</${n ? "td" : "th"}>`).join("") + "</tr>").join("") + "</table>";
-      continue;
-    }
-    if (/^\s*- /.test(l)) { const it = []; while (i < lines.length && /^\s*- /.test(lines[i])) it.push(lines[i++].replace(/^\s*- /, "")); html += "<ul>" + it.map(x => `<li>${inline(x)}</li>`).join("") + "</ul>"; continue; }
-    const h = l.match(/^(#{1,4})\s+(.*)/);
-    if (h) html += `<h5>${inline(h[2])}</h5>`;
-    else if (/^>/.test(l)) html += `<blockquote>${inline(l.replace(/^>\s?/, ""))}</blockquote>`;
-    else if (l.trim()) html += `<p>${inline(l)}</p>`;
-    i++;
-  }
-  return html;
+function buildEncounter(name) {
+  const room = (catalog.maps.find(m => m.url === viewMap()) || {}).name || "this room";
+  if (!confirm(`Build the ${name} encounter in ${room}? The boss and rolled minions are placed hidden; the rolls go to your secret chat.`)) return;
+  send({ type: "encounter", monster: name, map: viewMap(), present });
 }

@@ -22,6 +22,7 @@ document.querySelectorAll("#join button").forEach(b => b.onclick = () => {
   $("#join").hidden = true; $("#app").hidden = false;
   document.body.classList.toggle("dm", me.role === "dm");
   $("#me").textContent = `${me.name} (${me.role === "dm" ? "DM" : "Player"})`;
+  showTab(localStorage.getItem("dvtt-tab") || (isDM() ? "map" : "party"));
   connect();
 });
 
@@ -30,8 +31,8 @@ function connect() {
   const es = window.es = new EventSource(`/api/events?role=${me.role}&name=${encodeURIComponent(me.name)}`);
   es.onmessage = e => {
     const m = JSON.parse(e.data);
-    if (m.type === "hello") { catalog = m.catalog; state = m.state; $("#gtitle").textContent = catalog.title; renderCatalog(); renderMap(true); renderSheets(); renderMonster(); $("#log").innerHTML = ""; m.state.chat.forEach(addLog); }
-    if (m.type === "state") { const changed = m.state.map !== state.map; state = m.state; renderMap(changed); renderSheets(); renderMonster(); }
+    if (m.type === "hello") { catalog = m.catalog; state = m.state; $("#gtitle").textContent = catalog.title; renderCatalog(); renderMap(true); renderSheets(); renderMonster(); $("#log").innerHTML = ""; m.state.chat.forEach(e => addLog(e, true)); renderAll(); }
+    if (m.type === "state") { const changed = m.state.map !== state.map; state = m.state; renderMap(changed); renderSheets(); renderMonster(); renderAll(); }
     if (m.type === "catalog") { catalog = m.catalog; renderCatalog(); }
     if (m.type === "chat") addLog(m.entry);
     if (m.type === "presence") { users = m.users; renderChannels(); renderOnline(); }
@@ -39,6 +40,36 @@ function connect() {
     if (m.type === "state" || m.type === "hello") renderChannels();
   };
 }
+
+function renderAll() { renderInit(); renderStory(); renderTokCard(); renderClock(); renderRoomJump(); }
+// DM only, and only when the party has split up: one button per room that has heroes in it
+function renderRoomJump() {
+  const box = $("#roomJump"), rooms = new Map();
+  for (const s of state.sheets || []) { const r = s.room || state.map; if (!rooms.has(r)) rooms.set(r, []); rooms.get(r).push(s.name); }
+  if (!isDM() || rooms.size < 2) { box.hidden = true; return; }
+  box.hidden = false;
+  box.innerHTML = `<b>Party split</b>` + [...rooms].map(([url, names]) => {
+    const m = catalog.maps.find(m => m.url === url), fight = (state.init || {})[url];
+    return `<button class="${url === viewMap() ? "on" : ""}" data-room="${esc(url)}" title="${esc(names.join(", "))}">${fight ? "⚔ " : ""}${esc(m ? m.name : "?")}<small>${esc(names.join(", "))}</small></button>`;
+  }).join("");
+}
+function jumpTo(url) { dmView = url; sel = null; renderMap(true); renderMonster(); renderAll(); }
+$("#roomJump").onclick = e => { const b = e.target.closest("button"); if (b) jumpTo(b.dataset.room); };
+function renderClock() {
+  const r = (state.campaign || {}).round || 0, min = 19 * 60 + 30 * r, h = Math.floor(min / 60), mm = String(min % 60).padStart(2, "0");
+  $("#clock").textContent = `· 🕰 ${((h + 11) % 12) + 1}:${mm} ${h >= 12 && h < 24 ? "PM" : "AM"} · Round ${r}/10`;
+}
+
+// ---------- sidebar tabs ----------
+function showTab(name) {
+  if (!isDM() && (name === "map" || name === "story")) name = "party";
+  document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.tab === name));
+  document.querySelectorAll("aside .tab").forEach(t => t.hidden = t.dataset.tab !== name);
+  localStorage.setItem("dvtt-tab", name);
+  if (name === "chat") { $("#unread").hidden = true; $("#unread").textContent = ""; $("#log").scrollTop = 1e9; }
+}
+document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => showTab(b.dataset.tab));
+const tabNow = () => (document.querySelector("#tabs button.on") || {}).dataset?.tab;
 
 // ---------- map, grid ----------
 function renderMap(newMap) {
@@ -86,19 +117,23 @@ function renderTokens() {
   for (const t of state.tokens) {
     if (t.map !== viewMap() || (t.hidden && !isDM())) continue;
     const el = document.createElement("div");
-    el.className = "token" + (t.hidden ? " hidden" : "") + (t.id === sel ? " sel" : "");
+    const it = (state.init || {})[viewMap()], act = it && it.order[it.turn];
+    el.className = "token" + (t.hidden ? " hidden" : "") + (t.id === sel ? " sel" : "") + (act && act.tokenId === t.id ? " turn" : "");
     const px = cell() * t.size;
     Object.assign(el.style, { left: t.x * img.naturalWidth + "px", top: t.y * img.naturalHeight + "px", width: px + "px", height: px + "px" });
     el.innerHTML = `<img src="${t.url}"><span></span>`;
     el.querySelector("span").textContent = t.name;
     const sh = t.sheetId && (state.sheets || []).find(s => s.id === t.sheetId);
     if (sh) { const b = document.createElement("div"); b.className = "tbar"; b.innerHTML = `<i style="width:${Math.max(0, Math.min(100, 100 * sh.hp / sh.hpMax))}%"></i>`; el.appendChild(b); el.ondblclick = () => openSheet(sh.id); }
+    if (!sh && t.hpMax && isDM()) { const b = document.createElement("div"); b.className = "tbar mon"; b.innerHTML = `<i style="width:${Math.max(0, Math.min(100, 100 * t.hp / t.hpMax))}%"></i>`; el.appendChild(b); }
+    if ((t.conds || []).length) { const c = document.createElement("div"); c.className = "conds"; c.textContent = t.conds.map(x => CICON[x] || "•").join(""); c.title = t.conds.join(", "); el.appendChild(c); }
     el.onpointerdown = e => dragToken(e, t, el);
     el.oncontextmenu = e => { e.preventDefault(); tokenMenu(e, t); };
     box.appendChild(el);
   }
   const t = state.tokens.find(t => t.id === sel);
   $("#selInfo").textContent = t ? `Selected: ${t.name}. Arrows move 1 square, click the map to teleport, Esc to let go.` : "";
+  renderTokCard();
 }
 const canMove = t => isDM() || t.kind === "player"; // players move player tokens only
 function dragToken(e, t, el) {
@@ -171,19 +206,23 @@ $("#gridCols").onchange = e => send({ type: "grid", url: viewMap(), cols: Number
 function renderCatalog() {
   $("#maps").innerHTML = catalog.maps.map(m => `<option value="${m.url}">${m.name}</option>`).join("");
   $("#maps").value = state.map;
-  $("#maps").onchange = e => { dmView = e.target.value; renderMap(true); renderMonster(); };
+  $("#maps").onchange = e => jumpTo(e.target.value);
   $("#allHere").onclick = () => send({ type: "map", url: viewMap() });
   $("#monsters").innerHTML = `<option value="">Pick a monster to see its stats...</option>` +
     catalog.monsters.map(m => `<option value="${esc(m.name)}">${esc(m.name)}${m.villain ? " (villain)" : ""}</option>`).join("");
-  const pal = $("#palette"); pal.innerHTML = "";
+  const pal = $(isDM() ? "#palette" : "#palettePlayer"); pal.innerHTML = "";
   for (const t of catalog.tokens) {
     if (!isDM() && t.kind !== "player") continue; // monster tokens are the DM's to place
     const i = document.createElement("img"); i.src = t.url; i.title = t.name;
-    i.onclick = () => send({ type: "add", map: viewMap(), url: t.url, name: t.name, kind: t.kind, x: 0.5, y: 0.5, hidden: isDM() && t.kind !== "player" && t.kind !== "npc" });
+    const mon = catalog.monsters.find(m => m.name === t.name);
+    i.onclick = () => send({ type: "add", map: viewMap(), url: t.url, name: t.name, kind: t.kind, x: 0.5, y: 0.5, hidden: isDM() && t.kind !== "player" && t.kind !== "npc",
+      hpMax: isDM() && mon ? (mon.villain ? umbraethStats(partyLevel()).hp : bossStats(partyLevel()).hp) : undefined });
     pal.appendChild(i);
   }
   if (!pal.children.length) pal.innerHTML = `<span class="hint" style="grid-column:1/-1">Upload a picture to make your token.</span>`;
+  $("#storyRoom").textContent = "";
 }
+$("#uploadPlayer").onchange = e => $("#upload").onchange(e);
 $("#upload").onchange = async e => {
   const f = e.target.files[0]; if (!f) return;
   const r = await fetch("/api/upload", { method: "POST", headers: { "Content-Type": f.type, "X-Name": me.name }, body: f });
@@ -248,9 +287,10 @@ function tag(m) {
   if (m.group) return `group: ${m.groupName || "?"}`;
   return "";
 }
-function addLog(m) {
+function addLog(m, old) {
+  if (!old && tabNow() !== "chat") { const u = $("#unread"); u.hidden = false; u.textContent = Number(u.textContent || 0) + 1; }
   const d = document.createElement("div");
-  if (m.sys) { d.className = "sys"; d.textContent = m.text; }
+  if (m.sys) { d.className = "sys" + (m.secret ? " private" : ""); d.textContent = m.text; }
   else if (m.roll) {
     const r = m.roll, nat = r.nat ?? (r.dice.length === 1 && /d20/.test(r.expr) ? r.dice[0] : 0);
     d.className = "roll" + (nat === 20 ? " crit" : nat === 1 ? " fumble" : "") + (tag(m) ? " private" : "");
@@ -261,4 +301,49 @@ function addLog(m) {
   const u = d.querySelector("u"); if (u) u.textContent = tag(m) ? `[${tag(m)}] ` : "";
   if (m.sys && m.group) d.textContent = `[group: ${m.groupName}] ${m.text}`;
   $("#log").appendChild(d); $("#log").scrollTop = 1e9;
+}
+
+// ---------- token card: HP and conditions for the selected token ----------
+const CONDS = ["blinded", "charmed", "deafened", "frightened", "grappled", "incapacitated", "invisible", "paralyzed", "petrified",
+  "poisoned", "prone", "restrained", "stunned", "unconscious", "exhaustion 1", "exhaustion 2", "exhaustion 3", "exhaustion 4",
+  "exhaustion 5", "exhaustion 6", "concentrating", "bloodied"];
+const CICON = { blinded: "🙈", charmed: "💘", deafened: "🙉", frightened: "😱", grappled: "🤼", incapacitated: "💫", invisible: "👻",
+  paralyzed: "⚡", petrified: "🗿", poisoned: "🤢", prone: "⤵", restrained: "⛓", stunned: "😵", unconscious: "💤", concentrating: "🎯", bloodied: "🩸" };
+function renderTokCard() {
+  const card = $("#tokCard"), t = state.tokens.find(t => t.id === sel);
+  if (!t || t.map !== viewMap() || (!isDM() && t.kind !== "player")) { card.hidden = true; return; }
+  if (card.contains(document.activeElement) && card.dataset.id === t.id) return; // don't redraw under the cursor
+  card.hidden = false; card.dataset.id = t.id;
+  const sh = t.sheetId && (state.sheets || []).find(s => s.id === t.sheetId);
+  const it = (state.init || {})[viewMap()], inInit = it && it.order.some(o => o.tokenId === t.id);
+  const mon = catalog.monsters.find(m => t.name.startsWith(m.name));
+  const hp = sh ? `${sh.hp}/${sh.hpMax}` : t.hpMax ? `${t.hp}/${t.hpMax}` : "";
+  card.innerHTML = `<div class="tc-head"><b></b> <button class="mini" data-a="close">✕</button></div>
+    ${isDM() && !sh ? `<div class="tc-hp">HP <input type="number" data-a="hp" value="${t.hp ?? ""}" placeholder="—"> / <input type="number" data-a="hpMax" value="${t.hpMax ?? ""}" placeholder="max"></div>
+      <div class="bar big"><i style="width:${t.hpMax ? Math.max(0, Math.min(100, 100 * t.hp / t.hpMax)) : 0}%"></i></div>
+      <div class="tc-row"><input type="number" min="0" data-a="amt" placeholder="amount"><button class="mini danger" data-a="dmg">Damage</button><button class="mini" data-a="heal">Heal</button></div>` : ""}
+    ${sh ? `<div class="tc-row">HP ${hp} <button class="mini" data-a="sheet">Open sheet</button></div>` : ""}
+    <div class="tc-conds">${CONDS.map(c => `<button class="chip ${(t.conds || []).includes(c) ? "on" : ""}" data-c="${c}">${CICON[c] || ""} ${c}</button>`).join("")}</div>
+    ${isDM() ? `<div class="tc-row">
+      <button class="mini" data-a="hide">${t.hidden ? "Reveal to players" : "Hide"}</button>
+      ${it && !inInit ? `<button class="mini" data-a="init">Add to initiative</button>` : ""}
+      ${mon ? `<button class="mini" data-a="stats">Open stats</button>` : ""}</div>` : ""}`;
+  card.querySelector("b").textContent = t.name;
+  card.onclick = e => {
+    const a = e.target.dataset.a, c = e.target.dataset.c;
+    if (c) { const set = new Set(t.conds || []); set.has(c) ? set.delete(c) : set.add(c); return send({ type: "update", id: t.id, conds: [...set] }); }
+    if (a === "close") { sel = null; return renderTokens(); }
+    if (a === "dmg" || a === "heal") {
+      const n = Math.abs(Number(card.querySelector('[data-a="amt"]').value) || 0); if (!n || !t.hpMax) return;
+      const hpNew = a === "dmg" ? t.hp - n : Math.min(t.hpMax, Math.max(t.hp, 0) + n);
+      const conds = new Set(t.conds || []); hpNew <= t.hpMax / 2 ? conds.add("bloodied") : conds.delete("bloodied");
+      if (hpNew <= 0) alertLog(`${t.name} drops to ${hpNew} HP.`);
+      return send({ type: "update", id: t.id, hp: hpNew, conds: [...conds] });
+    }
+    if (a === "sheet") return openSheet(sh.id);
+    if (a === "hide") return send({ type: "update", id: t.id, hidden: !t.hidden });
+    if (a === "init") return send({ type: "initAdd", map: viewMap(), tokenId: t.id });
+    if (a === "stats") { $("#monsters").value = mon.name; $("#monsters").onchange({ target: $("#monsters") }); }
+  };
+  card.onchange = e => { const a = e.target.dataset.a; if (a === "hp" || a === "hpMax") send({ type: "update", id: t.id, [a]: Number(e.target.value) }); };
 }

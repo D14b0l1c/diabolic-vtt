@@ -40,14 +40,14 @@ Ordinary trick-or-treaters step into the wrong house. The door slams, they trans
 - Not affiliated with or endorsed by Wizards of the Coast.
 
 ## Run the tabletop (Docker)
-**Preview (v0.2):** a small self-hosted tabletop that loads this campaign's maps, tokens and monsters. Players join from any browser on your network: no installs, no accounts, and no internet needed once it's built. **Everything is on the honor system**: anyone can join as DM, and everyone can open and edit every character sheet.
+**Preview (v0.3):** a small self-hosted tabletop that loads this campaign's maps, tokens and monsters. Players join from any browser on your network: no installs, no accounts, and no internet needed once it's built. **Everything is on the honor system**: anyone can join as DM, and everyone can open and edit every character sheet.
 
 ```
 docker compose --profile halloween up -d --build
 ```
 Then open `http://<this computer's IP>:30001`.
 
-**Rooms (split parties):** each hero is in a room (a lair map). Players see only their hero's room ("Playing as"). The DM views any map without moving anyone, sends each hero to a room (or **Send all heroes here**), places their tokens, and deletes players.
+**Rooms (split parties):** each hero is in a room (a lair map). Players see only their hero's room ("Playing as"). The DM views any map without moving anyone, sends each hero to a room (or **Send all heroes here**), places their tokens, and deletes players. When the party splits up, a **Party split** box appears on the DM's map with one button per occupied room (⚔ marks a room in combat) to jump between them.
 
 **Tokens:** drag them, or click to select. Arrow keys then move one square, and clicking anywhere on the map teleports it. The grid size comes from the lair note (for example "34 x 34 map") and the DM can change it. Players move player tokens only; DM-placed monsters start hidden until revealed.
 
@@ -57,9 +57,16 @@ Then open `http://<this computer's IP>:30001`.
 
 **Dice & chat:** a quantity and modifier box with d4 to d20, or type rolls like `/r 2d6+3` or `/r 1d8+2d6+4`. Chat to **Public**, **To the DM**, **Private** to one person, or a **group chat** anyone can create; rolls follow the chosen channel. The DM also has **Secret (DM only)** rolls.
 
+**DM screen (v0.3):** the sidebar has tabs (DM: Party, Map, Story, Chat; players: Party, Chat, with an unread badge).
+- **Initiative:** one tracker per room, shown as a strip over the map. Heroes roll d20 + DEX, monsters d20 + H (monster rolls are secret). The DM has Next/Prev/End and can edit values; the active token pulses. Players see hidden monsters as ???.
+- **Monster HP and conditions:** select a token for a card with HP, Damage/Heal and condition chips. Monster HP is DM-only; condition badges show to everyone.
+- **One-click encounter:** *Build encounter in this room* places the boss with scaled HP and the rolled minions (count, toughness, champion on a 6), all hidden, and posts the d6 twist in a secret summary.
+- **Story tab:** the campaign tracker (clock from 7:00 PM, round n/10, unique Essences out of 5, secret trust, the 5 Alistair clues), the current room's lair note as stages you tick off, with read-aloud boxes highlighted, and a reference dropdown for the guides, story and handouts.
+- Secret DM information (hidden tokens, monster HP, trust, clues) is never sent to players' browsers.
+
 Game state lives in the `diabolic-halloween-data` volume. `docker compose --profile halloween down -v` resets it.
 
-Coming next: fog of war, initiative tracker.
+Coming next: fog of war.
 
 ## Halloween Haunted Mansion — Dungeons & Dragons 5e campaign
 

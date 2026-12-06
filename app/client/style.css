@@ -115,3 +115,56 @@ body.dm .player-only { display: none; }
 
 .who { display: flex; justify-content: space-between; align-items: center; font-size: 12px; padding: 1px 0; } .who small { color: var(--dim); }
 aside { overflow-y: auto; }
+
+/* ---------- v0.3: tabs ---------- */
+#tabs { display: flex; gap: 2px; border-bottom: 1px solid var(--line); margin: 4px 0; }
+#tabs button { flex: 1; border: 0; border-radius: 6px 6px 0 0; background: transparent; color: var(--dim); padding: 6px 4px; }
+#tabs button.on { background: #2a2033; color: var(--accent); }
+#unread { background: var(--blood); color: #fff; border-radius: 8px; padding: 0 5px; font-size: 10px; }
+aside .tab { display: flex; flex-direction: column; gap: 6px; min-height: 0; }
+aside .tab.chat { flex: 1; }
+aside .tab.chat #log { min-height: 200px; }
+aside section { margin-bottom: 4px; }
+#clock { color: var(--accent); }
+body:not(.dm) #tabs .dm-only { display: none; }
+/* initiative strip */
+#initBar { position: absolute; top: 8px; left: 8px; right: 8px; display: flex; gap: 6px; align-items: center; overflow-x: auto; background: #120d16e6; border: 1px solid var(--line); border-radius: 10px; padding: 6px; z-index: 5; }
+#initBar .rnd { color: var(--accent); font-weight: 600; white-space: nowrap; padding: 0 4px; }
+.ini { display: flex; align-items: center; gap: 4px; background: #2a2033; border: 1px solid var(--line); border-radius: 18px; padding: 2px 8px 2px 2px; white-space: nowrap; cursor: pointer; font-size: 12px; }
+.ini img, .ini .unk { width: 26px; height: 26px; border-radius: 50%; } .ini .unk { display: grid; place-items: center; background: #000; }
+.ini.now { border-color: var(--accent); box-shadow: 0 0 10px var(--accent); } .ini.hid { opacity: .55; border-style: dashed; }
+.ini input { width: 42px; padding: 0 2px; } .ini .x { border: 0; background: none; padding: 0 2px; color: var(--dim); }
+#initBar .ctl { display: flex; gap: 4px; margin-left: auto; } #initBar .next { color: var(--accent); }
+.token.turn { outline: 3px solid #4cff7a; outline-offset: 3px; border-radius: 50%; animation: pulse 1.2s infinite; }
+@keyframes pulse { 50% { outline-color: #4cff7a33; } }
+/* token HP / conditions */
+.tbar.mon i { background: var(--blood); }
+.conds { position: absolute; top: -6px; right: -6px; font-size: 11px; background: #000c; border-radius: 8px; padding: 0 2px; white-space: nowrap; }
+#tokCard { position: absolute; left: 8px; bottom: 8px; width: 290px; max-height: 60%; overflow-y: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 8px; z-index: 6; box-shadow: 0 4px 20px #000a; font-size: 12px; }
+.tc-head { display: flex; justify-content: space-between; color: var(--accent); font-size: 14px; }
+.tc-hp, .tc-row { display: flex; gap: 4px; align-items: center; margin: 4px 0; } .tc-hp input { width: 60px; } .tc-row input { width: 70px; }
+.tc-conds { display: flex; flex-wrap: wrap; gap: 3px; margin: 6px 0; }
+.chip { font-size: 10px; padding: 1px 5px; border-radius: 10px; background: transparent; } .chip.on { background: var(--accent); color: #1a0d00; border-color: var(--accent); }
+/* monster panel encounter button */
+.enc { border-color: var(--accent); color: var(--accent); }
+/* story tab */
+.trk { display: flex; flex-direction: column; gap: 5px; font-size: 12px; } .trk .ok { color: #4cff7a; }
+.trk input[type=range] { width: 120px; vertical-align: middle; }
+.ess { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; margin: 4px 0; font-size: 11px; }
+.clue { display: flex; gap: 6px; margin: 4px 0; opacity: .55; } .clue.unlocked { opacity: 1; } .clue small { color: var(--dim); display: block; }
+.stage-group h4 { margin: 10px 0 4px; color: var(--accent); font-size: 12px; text-transform: uppercase; letter-spacing: 1px; }
+.stage { border: 1px solid var(--line); border-radius: 6px; margin: 3px 0; padding: 2px 6px; font-size: 12px; }
+.stage summary { cursor: pointer; padding: 3px 0; } .stage.is-done summary { color: var(--dim); text-decoration: line-through; }
+.note-body { font-size: 12px; } .note-body p, .note-body li { margin: 3px 0; } .note-body h5 { margin: 6px 0 2px; color: var(--accent); }
+.note-body table { width: 100%; border-collapse: collapse; margin: 4px 0; } .note-body th, .note-body td { border: 1px solid var(--line); padding: 2px 4px; text-align: left; vertical-align: top; }
+blockquote { margin: 4px 0; padding: 4px 8px; border-left: 3px solid var(--line); color: var(--dim); }
+blockquote.readaloud { border-left-color: var(--accent); background: #ff7a1a14; color: var(--ink); font-family: Georgia, serif; }
+.enc-group { border-left: 2px solid var(--accent); padding-left: 6px; }
+#refPick { width: 100%; margin-bottom: 4px; }
+
+/* party split: DM room jumper */
+#roomJump { position: absolute; right: 8px; bottom: 8px; display: flex; flex-direction: column; gap: 4px; background: #120d16e6; border: 1px solid var(--accent); border-radius: 10px; padding: 6px; z-index: 6; max-width: 240px; font-size: 12px; }
+#roomJump b { color: var(--accent); }
+#roomJump button { text-align: left; display: flex; flex-direction: column; padding: 4px 8px; }
+#roomJump button.on { background: var(--accent); color: #1a0d00; }
+#roomJump small { color: inherit; opacity: .75; font-size: 10px; }

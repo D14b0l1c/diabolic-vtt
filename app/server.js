@@ -1,5 +1,5 @@
-// Diabolic VTT v0.1 - a tiny self-hosted virtual tabletop.
-// No dependencies: Node's http server, Server-Sent Events for live sync, JSON file for state.
+// Diabolic VTT - a small self-hosted virtual tabletop.
+// No dependencies: Node's http server, Server-Sent Events for live sync, one JSON file for state.
 const http = require("http");
 const fs = require("fs");
 const path = require("path");
@@ -18,33 +18,39 @@ const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", "
   ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webp": "image/webp", ".gif": "image/gif",
   ".svg": "image/svg+xml", ".json": "application/json", ".md": "text/plain; charset=utf-8" };
 const IMG = /\.(png|jpe?g|webp|gif)$/i;
+const enc = rel => "/content/" + encodeURI(rel);
+const read = rel => { try { return fs.readFileSync(path.join(CONTENT, rel), "utf8"); } catch { return ""; } };
 
-// ---------- catalog: maps and tokens found in the campaign pack ----------
+// ---------- catalog: maps, monsters, notes and tokens found in the campaign pack ----------
 function listImages(dir) {
-  const full = path.join(CONTENT, dir);
-  try { return fs.readdirSync(full).filter(f => IMG.test(f)).map(f => ({ file: f, url: "/content/" + encodeURI(dir + "/" + f) })); }
+  try { return fs.readdirSync(path.join(CONTENT, dir)).filter(f => IMG.test(f)).map(f => ({ file: f, url: enc(dir + "/" + f) })); }
   catch { return []; }
 }
+const listMd = dir => { try { return fs.readdirSync(path.join(CONTENT, dir)).filter(f => f.endsWith(".md")).sort(); } catch { return []; } };
+let catCache = null, catTime = 0;
 function catalog() {
+  if (catCache && Date.now() - catTime < 10000) return catCache;
   const maps = listImages("Lairs/images").filter(i => / map\./i.test(i.file)).map(i => {
-    const name = i.file.replace(/ map\.\w+$/i, "");
-    let cols = null;
-    try { const m = fs.readFileSync(path.join(CONTENT, "Lairs", name + ".md"), "utf8").match(/(\d{1,3})\s*[x\u00d7]\s*\d{1,3}\s+map/i); if (m) cols = Number(m[1]); } catch {}
-    return { name, url: i.url, cols };
+    const name = i.file.replace(/ map\.\w+$/i, ""), note = read(`Lairs/${name}.md`);
+    const g = note.match(/(\d{1,3})\s*[x×]\s*\d{1,3}\s+map/i);
+    return { name, url: i.url, cols: g ? Number(g[1]) : null, note: note ? enc(`Lairs/${name}.md`) : null };
   });
   const monsters = [];
   for (const [dir, villain] of [["Monsters", false], ["Villain", true]]) {
-    let files = []; try { files = fs.readdirSync(path.join(CONTENT, dir)).filter(f => f.endsWith(".md")); } catch {}
-    for (const f of files) {
-      const text = fs.readFileSync(path.join(CONTENT, dir, f), "utf8");
+    for (const f of listMd(dir)) {
+      const text = read(`${dir}/${f}`);
       if (!/^type:\s*"?(monster|villain)/m.test(text)) continue;
       const name = f.slice(0, -3), lair = (text.match(/^lair:\s*"\[\[([^\]|]+)/m) || [])[1];
-      const tok = path.join(CONTENT, dir, "images", name + " token.png");
-      monsters.push({ name, villain, note: "/content/" + encodeURI(dir + "/" + f),
-        lair: lair ? "/content/" + encodeURI("Lairs/" + lair + ".md") : null,
-        token: fs.existsSync(tok) ? "/content/" + encodeURI(dir + "/images/" + name + " token.png") : null });
+      const essence = (text.match(/^essence:\s*\n\s*-\s*"([^"]+)"/m) || [])[1] || null;
+      const tok = `${dir}/images/${name} token.png`;
+      monsters.push({ name, villain, essence, note: enc(`${dir}/${f}`), lair: lair ? enc(`Lairs/${lair}.md`) : null,
+        token: fs.existsSync(path.join(CONTENT, tok)) ? enc(tok) : null });
     }
   }
+  const notes = [];
+  for (const f of listMd("")) if (f !== "README.md") notes.push({ group: "Guides", name: f.slice(0, -3), url: enc(f) });
+  for (const [dir, group] of [["Story & Rules", "Story & rules"], ["Handouts", "Handouts"], ["NPCs", "NPCs"], ["Villain", "Villain"]])
+    for (const f of listMd(dir)) notes.push({ group, name: f.slice(0, -3), url: enc(`${dir}/${f}`) });
   const tokens = [];
   for (const [dir, kind] of [["Monsters/images", "monster"], ["NPCs/images", "npc"], ["Villain/images", "villain"]])
     for (const i of listImages(dir).filter(i => / token\./i.test(i.file)))
@@ -52,11 +58,14 @@ function catalog() {
   const uploads = fs.readdirSync(UPLOADS).filter(f => IMG.test(f))
     .map(f => ({ name: f.replace(/^\w+-/, "").replace(IMG, ""), url: "/uploads/" + encodeURIComponent(f), kind: "player" }));
   const cover = listImages("Handouts").find(i => /cover/i.test(i.file));
-  return { title: TITLE, maps, monsters, tokens: tokens.concat(uploads), cover: cover && cover.url };
+  catCache = { title: TITLE, maps, monsters, notes, tokens: tokens.concat(uploads), cover: cover && cover.url };
+  catTime = Date.now();
+  return catCache;
 }
 
 // ---------- state ----------
-let state = { map: null, tokens: [], chat: [], sheets: [], grid: {}, groups: [] };
+let state = { map: null, tokens: [], chat: [], sheets: [], grid: {}, groups: [], init: {}, progress: {},
+  campaign: { round: 0, trust: 0, essences: [], clues: [false, false, false, false, false] } };
 try { state = Object.assign(state, JSON.parse(fs.readFileSync(STATE_FILE, "utf8"))); } catch {}
 if (!state.map) { const m = catalog().maps[0]; state.map = m ? m.url : null; }
 state.tokens.forEach(t => { if (!t.map) t.map = state.map; });
@@ -71,8 +80,22 @@ function putSheetToken(sh, map) { // move (or create) a hero's token into a room
 let saveTimer = null;
 function save() { clearTimeout(saveTimer); saveTimer = setTimeout(() => fs.writeFile(STATE_FILE, JSON.stringify(state), () => {}), 300); }
 
+// ---------- what each screen may see ----------
 const clients = new Set();
-function broadcast(msg, dmOnly) { const s = `data: ${JSON.stringify(msg)}\n\n`; for (const c of clients) if (!dmOnly || c.dm) c.res.write(s); }
+const isMonster = t => t.kind !== "player" && !t.sheetId;
+function viewFor(c) {
+  const base = { map: state.map, sheets: state.sheets, grid: state.grid, groups: state.groups };
+  if (c.dm) return { ...base, tokens: state.tokens, init: state.init, progress: state.progress, campaign: state.campaign };
+  const tokens = state.tokens.filter(t => !t.hidden).map(t => isMonster(t) ? { ...t, hp: undefined, hpMax: undefined } : t);
+  const init = {};
+  for (const [m, it] of Object.entries(state.init))
+    init[m] = { ...it, order: it.order.map(o => o.hidden ? { id: o.id, name: "???", hidden: true } : { id: o.id, name: o.name, tokenId: o.tokenId, value: o.hero ? o.value : undefined, hero: o.hero }) };
+  return { ...base, tokens, init, campaign: { round: state.campaign.round } };
+}
+function send(c, msg) { c.res.write(`data: ${JSON.stringify(msg)}\n\n`); }
+function broadcast(msg, dmOnly) { for (const c of clients) if (!dmOnly || c.dm) send(c, msg); }
+function broadcastState() { for (const c of clients) send(c, { type: "state", state: viewFor(c) }); }
+
 // who may see a chat entry: public, DM-only (secret rolls), to the DM, private to people, or a group
 function canSee(e, c) {
   if (e.who && e.who === c.name) return true;
@@ -84,15 +107,14 @@ function canSee(e, c) {
 }
 function chat(entry) {
   entry.t = Date.now(); state.chat.push(entry); state.chat = state.chat.slice(-300);
-  const s = `data: ${JSON.stringify({ type: "chat", entry })}\n\n`;
-  for (const c of clients) if (canSee(entry, c)) c.res.write(s);
+  for (const c of clients) if (canSee(entry, c)) send(c, { type: "chat", entry });
 }
 function channel(a) { // "public" | "dm" | "to:<name>" | "group:<id>"
   const ch = String(a.channel || "public");
   if (ch === "dm") return { toDM: true };
   if (ch.startsWith("to:")) return { to: [clean(ch.slice(3))] };
-  if (ch.startsWith("group:") && state.groups.some(g => g.id === ch.slice(6))) { const g = state.groups.find(g => g.id === ch.slice(6)); return { group: g.id, groupName: g.name }; }
-  return {};
+  const g = ch.startsWith("group:") && state.groups.find(g => g.id === ch.slice(6));
+  return g ? { group: g.id, groupName: g.name } : {};
 }
 function presence() {
   const users = [...new Map([...clients].filter(c => c.name).map(c => [c.name, { name: c.name, dm: c.dm }])).values()];
@@ -125,6 +147,7 @@ function roll(expr, adv) {
 
 // ---------- character sheets (2014 5E) ----------
 const num = (v, lo, hi, d) => { v = Number(v); return Number.isFinite(v) ? Math.min(Math.max(Math.round(v), lo), hi) : d; };
+const clean = (s, n = 40) => String(s || "").replace(/[<>]/g, "").slice(0, n);
 const ABIL = ["str", "dex", "con", "int", "wis", "cha"];
 function cleanSheet(a) {
   const t = (v, n) => String(v ?? "").slice(0, n);
@@ -144,18 +167,68 @@ function cleanSheet(a) {
   return s;
 }
 
-const clean = (s, n = 40) => String(s || "").replace(/[<>]/g, "").slice(0, n);
+// ---------- scaling (Lair Scaling / Umbraeth Scaling) ----------
+const partyL = () => state.sheets.length ? Math.max(...state.sheets.map(s => s.level)) : 1;
+function scale(L, present) {
+  const H = Math.ceil(L / 2), T = L <= 4 ? 1 : L <= 10 ? 2 : 3;
+  return { L, H, T, bossHp: Math.ceil((15 + 10 * L) * present / 3), umbraethHp: 20 + 15 * L, minionHp: 5 * H, count: ["1d4", "1d4+2", "1d6+4"][T - 1] };
+}
+const CONDS = ["blinded", "charmed", "deafened", "frightened", "grappled", "incapacitated", "invisible", "paralyzed",
+  "petrified", "poisoned", "prone", "restrained", "stunned", "unconscious", "exhaustion 1", "exhaustion 2", "exhaustion 3",
+  "exhaustion 4", "exhaustion 5", "exhaustion 6", "concentrating", "bloodied"];
+
+// lair note -> minion type and d6 twist table
+function lairSetup(lairUrl) {
+  const rel = lairUrl ? decodeURI(lairUrl.replace(/^\/content\//, "")) : "";
+  const text = read(rel), i = text.indexOf("## Encounter setup");
+  const sec = i < 0 ? "" : text.slice(i, (text.indexOf("\n## ", i + 5) + 1 || text.length + 1) - 1);
+  const minion = ((sec.match(/\*\*Minions:\*\*\s*\*\*([^*]+)\*\*/) || [])[1] || "minion").trim();
+  const twists = [...sec.matchAll(/^\|\s*(\d)(?:\s*[-–]\s*(\d))?\s*\|\s*(.+?)\s*\|\s*$/gm)].map(m => ({ lo: +m[1], hi: +(m[2] || m[1]), text: m[3].replace(/\*\*/g, "") }));
+  return { minion, twists };
+}
+
+// ---------- initiative (per room) ----------
+function tokenInitMod(t) {
+  const sh = t.sheetId && state.sheets.find(s => s.id === t.sheetId);
+  return sh ? Math.floor((sh.abil.dex - 10) / 2) : Math.ceil(partyL() / 2);
+}
+function initEntry(t) {
+  const mod = tokenInitMod(t), r = crypto.randomInt(1, 21);
+  return { id: crypto.randomBytes(4).toString("hex"), tokenId: t.id, name: t.name, value: r + mod, mod, die: r, hero: !!t.sheetId, hidden: !!t.hidden };
+}
+const sortInit = o => o.sort((a, b) => b.value - a.value || b.mod - a.mod || a.name.localeCompare(b.name));
+function initAnnounce(entries) {
+  const heroes = entries.filter(e => e.hero), others = entries.filter(e => !e.hero);
+  const fmt = e => `${e.name} ${e.value} (d20 ${e.die}${e.mod >= 0 ? "+" : ""}${e.mod})`;
+  if (heroes.length) chat({ sys: true, text: "Initiative: " + heroes.map(fmt).join(", ") });
+  if (others.length) chat({ sys: true, secret: true, text: "🔒 Monster initiative: " + others.map(fmt).join(", ") });
+}
+
+// ---------- actions ----------
 function act(a) {
   const who = clean(a.who) || "Someone", dm = a.role === "dm";
   switch (a.type) {
     case "map": if (dm && validMap(a.url)) { state.map = a.url; state.sheets.forEach(s => { s.room = a.url; putSheetToken(s, a.url); }); chat({ sys: true, text: `The whole party moves to a new room.` }); } break;
     case "room": { const sh = state.sheets.find(s => s.id === a.id); if (!dm || !sh || !validMap(a.url)) return; sh.room = a.url; putSheetToken(sh, a.url); chat({ sys: true, text: `${sh.name} is sent to another room.` }); break; }
-    case "place": { const sh = state.sheets.find(s => s.id === a.id); if (!sh) return; if (!sh.token) return; putSheetToken(sh, sh.room || state.map); break; }
-    case "add": state.tokens.push({ id: crypto.randomUUID(), url: String(a.url), name: clean(a.name), kind: clean(a.kind, 10),
-      owner: who, sheetId: clean(a.sheetId), map: validMap(a.map) ? a.map : state.map, x: Number(a.x) || 0.5, y: Number(a.y) || 0.5, size: Number(a.size) || 1, hidden: !!a.hidden }); break;
+    case "place": { const sh = state.sheets.find(s => s.id === a.id); if (!sh || !sh.token) return; putSheetToken(sh, sh.room || state.map); break; }
+    case "add": {
+      const t = { id: crypto.randomUUID(), url: String(a.url).slice(0, 300), name: clean(a.name), kind: clean(a.kind, 10), owner: who,
+        sheetId: clean(a.sheetId), map: validMap(a.map) ? a.map : state.map, x: Number(a.x) || 0.5, y: Number(a.y) || 0.5,
+        size: Number(a.size) || 1, hidden: !!a.hidden, conds: [] };
+      if (dm && a.hpMax) { t.hpMax = num(a.hpMax, 1, 9999, 10); t.hp = t.hpMax; }
+      state.tokens.push(t); break;
+    }
     case "move": { const t = state.tokens.find(t => t.id === a.id); if (t && (dm || t.kind === "player")) { t.x = Math.min(Math.max(+a.x, 0), 1); t.y = Math.min(Math.max(+a.y, 0), 1); } break; }
-    case "update": { const t = state.tokens.find(t => t.id === a.id); if (t) { if ("size" in a) t.size = Math.min(Math.max(+a.size, 0.5), 6); if ("hidden" in a) t.hidden = !!a.hidden; } break; }
-    case "remove": state.tokens = state.tokens.filter(t => t.id !== a.id); break;
+    case "update": {
+      const t = state.tokens.find(t => t.id === a.id); if (!t) return;
+      if ("size" in a) t.size = Math.min(Math.max(+a.size, 0.5), 6);
+      if (dm && "hidden" in a) { t.hidden = !!a.hidden; for (const it of Object.values(state.init)) it.order.forEach(o => { if (o.tokenId === t.id) o.hidden = t.hidden; }); }
+      if (dm && "hpMax" in a) t.hpMax = num(a.hpMax, 1, 9999, 10);
+      if (dm && "hp" in a) t.hp = num(a.hp, -999, t.hpMax || 9999, 0);
+      if ((dm || t.kind === "player") && Array.isArray(a.conds)) t.conds = [...new Set(a.conds.filter(c => CONDS.includes(c)))];
+      break;
+    }
+    case "remove": state.tokens = state.tokens.filter(t => t.id !== a.id); for (const it of Object.values(state.init)) it.order = it.order.filter(o => o.tokenId !== a.id); break;
     case "chat": if (clean(a.text, 500)) chat({ who, text: clean(a.text, 500), ...channel(a) }); return;
     case "group": {
       const name = clean(a.name, 30), members = [...new Set([who, ...(Array.isArray(a.members) ? a.members : []).map(m => clean(m)).filter(Boolean)])].slice(0, 12);
@@ -168,20 +241,20 @@ function act(a) {
     case "sheet": {
       const s = cleanSheet(a.sheet || {}), i = state.sheets.findIndex(x => x.id === s.id);
       if (i < 0) { s.owner = who; s.room = state.map; state.sheets.push(s); chat({ sys: true, text: `${who} created a character sheet.` }); }
-      else { s.owner = state.sheets[i].owner; s.room = state.sheets[i].room; state.sheets[i] = s; state.tokens.forEach(t => { if (t.sheetId === s.id) { t.name = s.name; if (s.token) t.url = s.token; } }); } // honor system: anyone may edit
+      else { s.owner = state.sheets[i].owner; s.room = state.sheets[i].room; state.sheets[i] = s; state.tokens.forEach(t => { if (t.sheetId === s.id) { t.name = s.name; if (s.token) t.url = s.token; } }); }
       break;
     }
     case "sheetDelete": {
-      const x = state.sheets.find(x => x.id === a.id);
-      if (!x) return;
-      state.sheets = state.sheets.filter(y => y !== x); state.tokens = state.tokens.filter(t => t.sheetId !== x.id); chat({ sys: true, text: `${x.name} was removed from the game.` }); break;
+      const x = state.sheets.find(x => x.id === a.id); if (!x) return;
+      const gone = state.tokens.filter(t => t.sheetId === x.id).map(t => t.id);
+      state.sheets = state.sheets.filter(y => y !== x); state.tokens = state.tokens.filter(t => t.sheetId !== x.id);
+      for (const it of Object.values(state.init)) it.order = it.order.filter(o => !gone.includes(o.tokenId));
+      chat({ sys: true, text: `${x.name} was removed from the game.` }); break;
     }
-    case "grid": if (dm && catalog().maps.some(m => m.url === a.url)) state.grid[a.url] = num(a.cols, 5, 120, 30); break;
-    case "kick": { // DM sends someone back to the home page
+    case "grid": if (dm && validMap(a.url)) state.grid[a.url] = num(a.cols, 5, 120, 30); break;
+    case "kick": {
       const name = clean(a.name); if (!dm || !name || name === who) return;
-      for (const c of [...clients]) if (c.name === name) { c.res.write(`data: ${JSON.stringify({ type: "kicked" })}
-
-`); c.res.end(); clients.delete(c); }
+      for (const c of [...clients]) if (c.name === name) { send(c, { type: "kicked" }); c.res.end(); clients.delete(c); }
       presence(); chat({ sys: true, text: `${name} was sent back to the entrance.` }); return;
     }
     case "levelUp": {
@@ -189,9 +262,86 @@ function act(a) {
       state.sheets.forEach(x => x.level = Math.min(20, x.level + 1));
       chat({ sys: true, text: `The Essence surges through the party: every hero gains a level!` }); break;
     }
+
+    // ----- one-click encounter: boss + rolled minions, hidden, with a secret summary -----
+    case "encounter": {
+      if (!dm) return;
+      const m = catalog().monsters.find(m => m.name === a.monster); if (!m) return;
+      const map = validMap(a.map) ? a.map : state.map, present = num(a.present, 1, 3, 3), s = scale(partyL(), present);
+      const cols = state.grid[map] || (catalog().maps.find(x => x.url === map) || {}).cols || 30, cell = 1 / cols;
+      const boss = { id: crypto.randomUUID(), url: m.token || "/minion.svg", name: m.name, kind: m.villain ? "villain" : "monster", owner: who,
+        map, x: 0.5, y: 0.5, size: m.villain ? 2 : 1, hidden: true, conds: [], hpMax: m.villain ? s.umbraethHp : s.bossHp };
+      boss.hp = boss.hpMax; state.tokens.push(boss);
+      let summary = `🔒 Encounter (L ${s.L}, T${s.T}, ${present} hero${present > 1 ? "es" : ""}): ${m.name} ${boss.hpMax} HP`;
+      if (!m.villain) {
+        const setup = lairSetup(m.lair), count = Math.max(1, roll(s.count).total - (3 - present));
+        const tough = crypto.randomInt(1, 7), twist = crypto.randomInt(1, 7);
+        const kind = tough <= 2 ? "weak" : tough <= 5 ? "normal" : "elite";
+        const hp = kind === "weak" ? Math.max(1, Math.floor(s.minionHp / 2)) : s.minionHp;
+        for (let i = 0; i < count; i++) {
+          const ang = (2 * Math.PI * i) / count, champ = kind === "elite" && i === 0;
+          const t = { id: crypto.randomUUID(), url: "/minion.svg", name: `${setup.minion} ${i + 1}${champ ? " (champion)" : ""}`, kind: "minion", owner: who,
+            map, x: Math.min(Math.max(0.5 + Math.cos(ang) * cell * 3, 0), 1), y: Math.min(Math.max(0.5 + Math.sin(ang) * cell * 3, 0), 1),
+            size: 1, hidden: true, conds: [], hpMax: champ ? hp * 2 : hp };
+          t.hp = t.hpMax; state.tokens.push(t);
+        }
+        const tw = setup.twists.find(x => twist >= x.lo && twist <= x.hi);
+        summary += ` · ${count} ${setup.minion} (toughness d6 ${tough}: ${kind}, ${hp} HP${kind === "elite" ? ", one champion " + hp * 2 + " HP" : ""}) · Twist d6 ${twist}${tw ? ": " + tw.text : ""}`;
+      }
+      chat({ sys: true, secret: true, text: summary + ". All placed hidden: right-click to reveal." });
+      break;
+    }
+
+    // ----- initiative -----
+    case "initRoll": {
+      if (!dm || !validMap(a.map)) return;
+      const entries = state.tokens.filter(t => t.map === a.map).map(initEntry);
+      if (!entries.length) return;
+      state.init[a.map] = { round: 1, turn: 0, order: sortInit(entries) };
+      initAnnounce(entries); break;
+    }
+    case "initAdd": {
+      const it = state.init[a.map], t = state.tokens.find(t => t.id === a.tokenId);
+      if (!dm || !it || !t || it.order.some(o => o.tokenId === t.id)) return;
+      const cur = it.order[it.turn], e = initEntry(t); it.order.push(e); sortInit(it.order);
+      it.turn = Math.max(0, it.order.indexOf(cur)); initAnnounce([e]); break;
+    }
+    case "initSet": {
+      const it = state.init[a.map]; if (!dm || !it) return;
+      const o = it.order.find(o => o.id === a.id); if (!o) return;
+      const cur = it.order[it.turn]; o.value = num(a.value, -10, 60, o.value); sortInit(it.order); it.turn = Math.max(0, it.order.indexOf(cur)); break;
+    }
+    case "initRemove": {
+      const it = state.init[a.map]; if (!dm || !it) return;
+      const cur = it.order[it.turn]; it.order = it.order.filter(o => o.id !== a.id);
+      it.turn = cur && it.order.includes(cur) ? it.order.indexOf(cur) : Math.min(it.turn, Math.max(0, it.order.length - 1)); break;
+    }
+    case "initNext": case "initPrev": {
+      const it = state.init[a.map]; if (!dm || !it || !it.order.length) return;
+      if (a.type === "initNext") { it.turn++; if (it.turn >= it.order.length) { it.turn = 0; it.round++; } }
+      else { it.turn--; if (it.turn < 0) { it.turn = it.order.length - 1; it.round = Math.max(1, it.round - 1); } }
+      break;
+    }
+    case "initEnd": if (!dm) return; delete state.init[a.map]; break;
+
+    // ----- campaign tracker and story progress (DM) -----
+    case "campaign": {
+      if (!dm) return; const c = state.campaign;
+      if ("round" in a) c.round = num(a.round, 0, 10, c.round);
+      if ("trust" in a) c.trust = num(a.trust, -10, 10, c.trust);
+      if (Array.isArray(a.essences)) c.essences = [...new Set(a.essences.map(e => clean(e, 40)))].slice(0, 20);
+      if (Array.isArray(a.clues)) c.clues = [0, 1, 2, 3, 4].map(i => !!a.clues[i]);
+      if (a.announce) chat({ sys: true, text: `🕰 The Grandfather Clock strikes. Expedition round ${c.round} of 10.` });
+      break;
+    }
+    case "progress": {
+      if (!dm || !validMap(a.map)) return;
+      const p = state.progress[a.map] = state.progress[a.map] || {};
+      p[clean(a.key, 80)] = !!a.done; break;
+    }
     default: return;
   }
-  save(); broadcast({ type: "state", state: { map: state.map, tokens: state.tokens, sheets: state.sheets, grid: state.grid, groups: state.groups } });
+  save(); broadcastState();
 }
 
 // ---------- http ----------
@@ -216,13 +366,12 @@ http.createServer((req, res) => {
   if (p === "/api/events") {
     res.writeHead(200, { "Content-Type": "text/event-stream", "Cache-Control": "no-cache", Connection: "keep-alive" });
     const c = { res, dm: url.searchParams.get("role") === "dm", name: clean(url.searchParams.get("name")) };
-    const view = { ...state, chat: state.chat.filter(e => canSee(e, c)) };
-    res.write(`data: ${JSON.stringify({ type: "hello", catalog: catalog(), state: view })}\n\n`);
+    send(c, { type: "hello", catalog: catalog(), state: { ...viewFor(c), chat: state.chat.filter(e => canSee(e, c)) } });
     clients.add(c); presence(); req.on("close", () => { clients.delete(c); presence(); }); return;
   }
   if (p === "/api/catalog") { res.writeHead(200, { "Content-Type": "application/json" }); return res.end(JSON.stringify(catalog())); }
   if (p === "/api/action" && req.method === "POST") return body(req, 1e5, b => {
-    try { act(JSON.parse(b)); res.writeHead(204); } catch { res.writeHead(400); } res.end();
+    try { act(JSON.parse(b)); res.writeHead(204); } catch (e) { console.error(e); res.writeHead(400); } res.end();
   });
   if (p === "/api/upload" && req.method === "POST") return body(req, 5e6, b => {
     const ext = (req.headers["content-type"] || "").match(/image\/(png|jpeg|webp|gif)/);
@@ -230,6 +379,7 @@ http.createServer((req, res) => {
     const name = clean(req.headers["x-name"], 30).replace(/[^\w -]/g, "") || "token";
     const f = `${crypto.randomBytes(3).toString("hex")}-${name}.${ext[1] === "jpeg" ? "jpg" : ext[1]}`;
     fs.writeFileSync(path.join(UPLOADS, f), b);
+    catCache = null;
     res.writeHead(200, { "Content-Type": "application/json" }); res.end(JSON.stringify({ url: "/uploads/" + encodeURIComponent(f), name }));
     broadcast({ type: "catalog", catalog: catalog() });
   });

@@ -16,43 +16,85 @@
       <button data-role="player">Join as Player</button>
       <button data-role="dm" class="ghost">Join as DM</button>
     </div>
-    <p class="hint">Local game on your network. DM mode is on the honor system in this preview.</p>
+    <p class="hint">Local game on your network. Everything is on the honor system.</p>
   </div>
 </div>
 
 <div id="app" hidden>
-  <div id="stage"><div id="board"><img id="map" alt="map"><div id="tokens"></div></div></div>
+  <div id="stage">
+    <div id="board"><img id="map" alt="map"><div id="tokens"></div></div>
+    <div id="initBar" hidden></div>
+    <div id="tokCard" hidden></div>
+    <div id="roomJump" hidden></div>
+  </div>
   <aside>
     <header><b id="gtitle"></b><span><span id="me"></span> <button id="leave" class="mini">Leave</button></span></header>
-    <div class="room">Room: <b id="roomName"></b></div>
-    <section>
-      <h3>Characters <button id="newChar" class="mini">+ New</button></h3>
-      <label class="player-only playas">Playing as <select id="playAs"></select></label>
-      <select id="charPick" class="player-only"></select>
-      <div id="charList" class="dm-only"></div>
-      <div class="dm-only party"><span id="partyInfo"></span> <button id="levelUp" class="mini" title="Every hero gains a level (one per Essence)">+1 level to all</button></div>
-    </section>
-    <section class="dm-only">
-      <h3>Online</h3>
-      <div id="online"></div>
-    </section>
-    <section class="dm-only">
-      <h3>Map <small>(what you are viewing)</small></h3>
-      <select id="maps"></select>
-      <button id="allHere" class="mini">Send all heroes here</button>
-      <div class="gridrow"><label><input type="checkbox" id="gridOn"> Grid</label>
-        <label>Squares across <input type="number" id="gridCols" min="5" max="120"></label></div>
-      <h3>Monsters</h3>
-      <select id="monsters"></select>
-    </section>
-    <section>
-      <h3>Tokens <small>(click to place)</small></h3>
-      <div id="palette"></div>
-      <label class="upload">Upload your token
-        <input type="file" id="upload" accept="image/png,image/jpeg,image/webp,image/gif"></label>
-    </section>
-    <section class="chat">
-      <h3>Dice &amp; chat</h3>
+    <div class="room">Room: <b id="roomName"></b> <span id="clock"></span></div>
+    <nav id="tabs">
+      <button data-tab="party">Party</button>
+      <button data-tab="map" class="dm-only">Map</button>
+      <button data-tab="story" class="dm-only">Story</button>
+      <button data-tab="chat">Chat <span id="unread" hidden></span></button>
+    </nav>
+
+    <div class="tab" data-tab="party">
+      <section>
+        <h3>Characters <button id="newChar" class="mini">+ New</button></h3>
+        <label class="player-only playas">Playing as <select id="playAs"></select></label>
+        <select id="charPick" class="player-only"></select>
+        <div id="charList" class="dm-only"></div>
+        <div class="dm-only party"><span id="partyInfo"></span> <button id="levelUp" class="mini" title="Every hero gains a level (one per Essence)">+1 level to all</button></div>
+      </section>
+      <section class="dm-only">
+        <h3>Online</h3>
+        <div id="online"></div>
+      </section>
+      <section class="player-only">
+        <h3>Tokens</h3>
+        <div id="palettePlayer"></div>
+        <label class="upload">Upload your token
+          <input type="file" id="uploadPlayer" accept="image/png,image/jpeg,image/webp,image/gif"></label>
+      </section>
+    </div>
+
+    <div class="tab dm-only" data-tab="map">
+      <section>
+        <h3>Map <small>(what you are viewing)</small></h3>
+        <select id="maps"></select>
+        <button id="allHere" class="mini">Send all heroes here</button>
+        <div class="gridrow"><label><input type="checkbox" id="gridOn"> Grid</label>
+          <label>Squares across <input type="number" id="gridCols" min="5" max="120"></label></div>
+      </section>
+      <section>
+        <h3>Monsters</h3>
+        <select id="monsters"></select>
+      </section>
+      <section>
+        <h3>Initiative <small>(this room)</small></h3>
+        <button id="initRoll" class="mini">Roll initiative for everyone here</button>
+      </section>
+      <section>
+        <h3>Tokens <small>(click to place)</small></h3>
+        <div id="palette"></div>
+        <label class="upload">Upload a token
+          <input type="file" id="upload" accept="image/png,image/jpeg,image/webp,image/gif"></label>
+      </section>
+    </div>
+
+    <div class="tab dm-only" data-tab="story">
+      <section id="tracker"></section>
+      <section>
+        <h3>This room <small id="storyRoom"></small></h3>
+        <div id="roomNotes"></div>
+      </section>
+      <section>
+        <h3>Reference</h3>
+        <select id="refPick"></select>
+        <div id="refNotes"></div>
+      </section>
+    </div>
+
+    <div class="tab chat" data-tab="chat">
       <div class="qty"><label>Qty <input type="number" id="qty" value="1" min="1" max="50"></label><label>Mod <input type="number" id="dmod" value="0"></label><label class="dm-only"><input type="checkbox" id="secret"> Secret (DM only)</label></div>
       <div class="dice">
         <button>d4</button><button>d6</button><button>d8</button><button>d10</button><button>d12</button><button class="d20">d20</button>
@@ -65,16 +107,18 @@
       </div>
       <select id="chan"><option value="public">Public message</option></select>
       <form id="say"><input id="msg" placeholder="Message, or /r 2d6+3" autocomplete="off"></form>
-    </section>
+    </div>
     <p id="selInfo" class="sel-info"></p>
-    <p class="hint">Drag tokens to move. Scroll to zoom, drag the map to pan. Right-click a token for options.</p>
   </aside>
 </div>
 <div id="menu" hidden></div>
 <div id="mpanel" hidden></div>
 <div id="sheet" hidden><div class="sheet-card" id="sheetBody"></div></div>
+<script src="notes.js"></script>
 <script src="app.js"></script>
 <script src="sheet.js"></script>
 <script src="monsters.js"></script>
+<script src="initiative.js"></script>
+<script src="story.js"></script>
 </body>
 </html>
