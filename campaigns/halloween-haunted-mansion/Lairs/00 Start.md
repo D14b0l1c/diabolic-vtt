@@ -156,9 +156,9 @@ This is a one-time party-wide discovery, separate from the mandatory opening D4 
 | Tries to swap, reroll or change plan after rolling | Trust −1; enforce original result; no short rest after that lair. |
 | Undecided after one real-time minute | Alistair rolls for everyone as one team. |
 
-5. Roll the Devil's Die (1d20) for each committed group. Record each result in the ten-round expedition ledger. Open the corresponding numbered lair. No swapping, rerolls or backing out.
-6. Open the appropriate lair note and create a Lair Run note. Build the encounter using the highest-level hero in the campaign (excluding Alistair), H = ceil(L/2), party size, boss HP/attacks, minion count and toughness, twist, and trap DC from [[Lair Scaling]].
-7. For same-number simultaneous rolls, use one boss with combined hero HP scaling and +1 attack per turn; each group rolls its own minions and twist, merge matching twists; award an Essence per roll; release ordered clues only as new unique bottled types advance progress. For repeat visits use the repeat rules in [[Storyline]]. For different split lairs, alternate every 15–20 minutes on cliffhangers.
+5. Roll the Devil's Die (1d20) for each committed group. Record each result in the ten-round expedition ledger. Roll one D4 monster quantity per committed group. Open the lair identified by [[Monster-List]], not the filename prefix. No swapping, rerolls or backing out.
+6. Open the appropriate lair note and create a Lair Run note. Build each monster using the highest active hero level locked for the expedition (excluding NPCs), H = ceil(L/2), D4 quantity, level-gated profile, twist and trap DC from [[Lair Scaling]]. No group-size HP adjustment.
+7. For same-number simultaneous rolls, sum each group's D4 monster quantity and merge identical twist effects; award an Essence per roll; release ordered clues only as new unique bottled types advance progress. For repeat visits use the repeat rules in [[Storyline]]. For different split lairs, alternate every 15–20 minutes on cliffhangers.
 
 > *Read aloud:* The bone die clatters across the altar. A carved face opens its eyes. The numbered door swings open, and the air beyond it pulls you toward the darkness.
 >
@@ -234,3 +234,5 @@ Size: 30 x 30 squares
 - A long rest is granted between real-world game sessions, not on demand. It costs no mansion clock time; apply 2014 recovery rules (full HP, spent Hit Dice up to half total, minimum one, and appropriate class resources). These are campaign-specific exceptions to normal rest durations. Dead heroes cannot rest.
 - Personal Treats, shared Tricks and absorbed Essence powers persist through rests, subject to their original usage limits. Confirmed death still removes personal Treats, absorbed powers and marks.
 - Record pending milestone levels for heroes in Alistair's stasis. Apply them upon resurrection before calculating half maximum HP (rounded down, minimum 1); do not restore lost buffs or grant a second award. 
+
+**Approved Devil's Die edge cases:** Follow [[Dungeon Master's Guide]] for validation, commitment, retreat, merged encounters, repeat trap and twist rules, actual solo eligibility and reunion order. Advance the clock once per expedition round.

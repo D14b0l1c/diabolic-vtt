@@ -22,34 +22,30 @@ audience: dm
 
 ![[03 Ghost Haunting Chamber map.jpg]]
 
-## Scene
+## Scene — DM runbook
 
-Numbers for every lair: [[Lair Scaling]] (L = highest hero level). Clue: reveal the next ordered clue from [[Storyline]] only for a newly achieved highest unique bottled Essence milestone, after all groups reunite. Consumed, duplicate or replacement Essences do not unlock repeated clues. DM only.
+D20 result 6 leads here; 03 is the original asset identifier. Use the existing 14 × 17 map. L is locked highest active hero level; H = ceil(L/2). Place props on accessible squares, not necessarily printed on the map.
 
-> *Read aloud:* A child's bedroom, frozen in time. Dust lies thick on a rocking horse that is still rocking. Your breath fogs. Words write themselves in the frost on the window, letter by letter: **G E T O U T**. Then the wallpaper starts to bleed, thick red rivulets running down from the ceiling, and a little voice behind you asks: "Will you play with me? Forever?"
->
-> *Turn it down:* "...the wallpaper peels and curls on its own, and a little voice asks, 'Will you play with me?'"
+> A child's bedroom, frozen in time. Dust lies thick on a rocking horse that is still rocking. Your breath fogs. Letters form in frost on the window: G E T O U T. Wallpaper peels by itself. A little voice asks, 'Will you play with me? Forever?'
 
-- **Trick / trap / puzzle:** **Hide and Seek** (puzzle). The ghost won't fight until she's "found". Three objects in the room are her favorites (a music box, a doll with no face, a hidden drawing under the bed). Each needs an **Investigation** check vs easy DC. Each wrong guess = **poltergeist**: furniture flies, H d6 bludgeoning to the guesser (Dex save, easy DC, for half). Finding all 3 gives the heroes **advantage on their first attacks** in the fight.
-- **The fight:** the **Ghost** + minion **toys** (marionettes and wind-up soldiers). The ghost moves through walls; her **Possession** uses the lair Save DC (Cha). A possessed hero speaks in her voice and tries to hug an ally a little too hard (H d6). Fun beat: she cheats at every game and gets furious if called a cheater.
-- **Clue spot:** inside the music box, the clue is the paper the song is punched on. Playing it makes the ghost stop and cry for 1 round.
-- **Treasure / essence:** the **Essence of Terror** is the ghost's last scream, trapped in a snow globe. Shaking it makes everyone within 10 ft shiver.
-- **Exits:** the closet. Cliffhanger: the rocking horse keeps rocking after they leave, and they hear it all the way down the hall.
-
+- **Hide and Seek:** find three favorite objects: music box, faceless doll, hidden drawing under bed. Each discovery uses Investigation DC 10 + floor(L/4). Each incorrect guess or failed check triggers flying furniture: Dexterity save at easy DC, H d6 bludgeoning, half on success. Resolve one attempt per object per hero; party may stop searching and begin combat at any time. Finding all three before combat grants each participating hero advantage on their first attack in that encounter. No mandatory puzzle gate.
+- **Music box:** once discovered, a hero may use an action to play its familiar tune once per encounter. One chosen Ghost within 30 ft. that hears it cannot take actions or reactions until end of its next turn. If possessing, it releases its host immediately. The tune does not disclose any clue early.
+- **Other objects:** the rocking horse indicates nearby spectral activity; light can counter Lights Out. Toys are environmental props unless animated by Living Playthings. The Ghost cheats at games and protests when called a cheater. Drawings and music-box paper can deliver the next ordered clue only; no premature names, dates or revelations.
+- **Combat:** use D4 Ghosts, each with the locked [[Ghost]] profile, unique HP and AC. Only unlocked abilities apply. Possession L10+, maximum one concurrent across encounter; player agency restored by repeated saves, duration cap or exorcism. No automatic toys or other minions.
+- **Essence:** after required Ghosts are defeated, a snow globe holds their final scream; shaking it makes creatures within 10 ft. shiver narratively. Award one Essence of Terror per successful committed group roll, not per monster; resolve containment at reunion.
+- **Exit:** the closet opens onto the mansion hall. The rocking horse continues to rock after departure, audible down the corridor. Reveal the next ordered clue only on a new highest unique bottled milestone.
 
 ## Encounter setup
 
-Build it with [[Lair Scaling]] (boss = the L row, × heroes present ÷ 3 for HP).
+Use [[Ghost]] and [[Dynamic Monster Profiles]]. One D4 per committed group, sum matching quantities, no group-size discount. Each group rolls a twist; identical effects apply once.
 
-- **Boss:** [[Ghost]]
-- **Minions:** **possessed toys** (marionettes, wind-up soldiers, a jack-in-the-box). Count: T1 **1d4** · T2 **1d4+2** · T3 **1d6+4**, then −1 per missing hero (min 1). Toughness: **1d6** (1–2 weak · 3–5 normal · 6 one elite).
 - **Lair twist (roll 1d6):**
 
 | d6 | Twist |
 |---|---|
-| 1–2 | **Lights out:** the room goes dark. Everyone without darkvision is blinded until a light is lit. |
-| 3–4 | **She wants a friend:** the ghost tries to possess the youngest-looking hero first, every round. |
-| 5–6 | **Playtime:** the toys sing. Any hero who starts their turn next to a toy makes a Wis save (lair DC) or dances in place (speed 0) until its next turn. |
+| 1–2 | **Lights out:** the room goes dark. Normal darkness applies until light is produced; darkvision works according to 2014 rules. |
+| 3–4 | **She wants a friend:** one Ghost prioritizes a visible hero for its first available Play with Me (L2+) or Possession (L10+) action, respecting range, saves, recharge and immunity. At L1 it approaches and asks to play; no extra action. |
+| 5–6 | **Playtime:** the toys sing. Any hero starting their turn adjacent to a designated haunted toy makes a scaled Wisdom save or dances in place (speed 0) until start of their next turn. At most one save per turn across toys; a hero may use an action to silence or move a toy away. |
 
 Size: 14 x 17 squares
 
@@ -60,3 +56,7 @@ Size: 14 x 17 squares
 | - | - | objects | - |
 | - | - | objects | - |
 | - | - | objects | - |
+
+## Repeat and simultaneous visits
+
+Sum matching D4 quantities; roll fresh quantities on repeat visits. Furniture and favorite object placements rearrange within accessible squares. Ghosts remember previous games; the rocking horse moves before the door opens. Repeated twist effect advances to next distinct effect, wrapping. Familiar trap checks have advantage. Add one telegraphed hard trap: a haunted jack-in-the-box springs open (Wisdom save DC 14 + floor(L/2), H d10 psychic, half on success; once). No bonus attacks or elite minions. Follow [[Dungeon Master's Guide]] for death, reunion, milestones and shared clock.

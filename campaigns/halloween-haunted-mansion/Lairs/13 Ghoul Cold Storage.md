@@ -22,34 +22,30 @@ audience: dm
 
 ![[13 Ghoul Cold Storage map.webp]]
 
-## Scene (to write)
+## Scene — DM runbook
 
-- **What they see:** 
-- **Trick / trap / puzzle:** 
-- **The fight:** 
-- **Treasure / essence:** 
-- **Exits:** 
+D20 result 14; original map 54 x 30. Place props in accessible positions, not necessarily printed on map. L is locked highest active hero level, H = ceil(L/2).
+
+> Frost coats a long row of hanging hooks. A table is set for a feast, but the covered dishes scrape against their lids. A hungry figure whispers, 'Just one more bite.'
+
+- **Puzzle / counterplay:** The Empty Feast: find three marked pantry tins with medium Investigation or Survival checks; place them on the banquet table as actions. One Ghoul per round may be distracted by a tin, spending its next action feeding rather than attacking; each tin used once. A marked freezer switch can be disabled with medium Athletics or Arcana, ending freezer burn.
+- **Fight:** D4 [[Ghoul]] per committed group; sum matching destinations, full individual HP, no automatic minions. Use unlocked profile abilities only; special actions replace Attack action.
+- **Essence:** a frost-covered silver banquet fork. One Essence of Torment per successful committed group roll after all required monsters fall; resolve containment at reunion.
+- **Clue:** an appropriate prop may deliver the next ordered clue only upon new highest unique bottled milestone. No premature guest identities or storyline revelations.
+- **Exit:** frosted pantry door opens to hall.
 
 ## Encounter setup
 
-Build it with [[Lair Scaling]] (boss = the L row, × heroes present ÷ 3 for HP).
+Each group rolls D6; identical twist effects apply once. Scaled save DC uses profile; medium DC 12 + floor(L/3), easy DC 10 + floor(L/4).
 
-- **Boss:** [[Ghoul]]
-- **Minions:** **ghouls** (their claws numb: a hit means no reactions until the target's next turn) or **maggot swarms**. Count: T1 **1d4** · T2 **1d4+2** · T3 **1d6+4**, then −1 per missing hero (min 1). Toughness: **1d6** (1–2 weak · 3–5 normal · 6 one elite).
-- **Lair twist (roll 1d6):**
-
-| d6 | Twist |
+| D6 | Twist |
 |---|---|
-| 1–2 | **Meat hooks:** the room is full of hanging carcasses. Total cover everywhere, and something moves behind them. |
-| 3–4 | **Freezer burn:** it's freezing. Each hero makes a Con save (easy DC) every 3 rounds or gains 1 level of exhaustion (ends when they leave). |
-| 5–6 | **Hungry:** the ghouls ignore the heroes for 1 round to fight over a fresh body, giving the heroes a free round. |
+| 1–2 | Meat hooks: designate three hanging-curtain segments as total cover; creatures can move them aside with adjacent action. |
+| 3–4 | Freezer burn: every third round conscious heroes Constitution save easy DC or speed reduced 10 ft. until end of next turn; no persistent exhaustion. Disable freezer to end. |
+| 5–6 | Hungry: once at start of round one all Ghouls spend their first action fighting over an unattended illusory feast; may still move normally. |
 
 Size: 54 x 30 squares
 
-## Tokens on this page
+## Repeat visits
 
-| Token | Represents | Layer | GM notes |
-|---|---|---|---|
-| - | - | objects | - |
-| - | - | objects | - |
-| - | - | objects | - |
+Roll fresh D4 quantities. Repeated twist effect advances to next distinct effect, wrapping. Familiar trap checks have advantage; add one telegraphed hard trap: Swinging Hook: Dexterity save, piercing damage; failed save also pulls target 5 ft. to safe ground. DC 14 + floor(L/2), H d10 damage, half on success; once. Monsters remember heroes, props rearrange; no extra attacks or automatic elite minions. Follow [[Dungeon Master's Guide]] for death, reunion and clock.

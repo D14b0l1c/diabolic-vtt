@@ -1,0 +1,346 @@
+{
+  "name": "Witch",
+  "baseLevel": 1,
+  "maxLevel": 20,
+  "baseAttributes": {
+    "str": 8,
+    "dex": 12,
+    "con": 12,
+    "int": 14,
+    "wis": 13,
+    "cha": 15
+  },
+  "attributeIncreases": [
+    {
+      "level": 4,
+      "con": 1,
+      "int": 1,
+      "wis": 1,
+      "cha": 1
+    },
+    {
+      "level": 8,
+      "dex": 1,
+      "con": 1,
+      "int": 1,
+      "wis": 1,
+      "cha": 1
+    },
+    {
+      "level": 12,
+      "con": 1,
+      "int": 1,
+      "wis": 1,
+      "cha": 1
+    },
+    {
+      "level": 16,
+      "dex": 1,
+      "con": 1,
+      "int": 1,
+      "wis": 1,
+      "cha": 1
+    },
+    {
+      "level": 20,
+      "int": 2,
+      "wis": 1,
+      "cha": 1
+    }
+  ],
+  "skills": {
+    "arcana": "int",
+    "nature": "int",
+    "religion": "int",
+    "deception": "cha",
+    "insight": "wis",
+    "medicine": "wis",
+    "persuasion": "cha"
+  },
+  "saves": [
+    "int",
+    "wis",
+    "cha"
+  ],
+  "scaling": {
+    "hp": {
+      "base": 10,
+      "perLevel": 8
+    },
+    "ac": {
+      "base": 11,
+      "levelDivisor": 3
+    },
+    "dc": {
+      "base": 11,
+      "levelDivisor": 2
+    },
+    "attacks": {
+      "fixed": 1
+    }
+  },
+  "spellcasting": {
+    "ability": "cha",
+    "budget": [
+      {
+        "level": 1,
+        "maxSpellLevel": 1,
+        "uses": 2
+      },
+      {
+        "level": 3,
+        "maxSpellLevel": 2,
+        "uses": 3
+      },
+      {
+        "level": 5,
+        "maxSpellLevel": 3,
+        "uses": 4
+      },
+      {
+        "level": 7,
+        "maxSpellLevel": 4,
+        "uses": 4
+      },
+      {
+        "level": 9,
+        "maxSpellLevel": 5,
+        "uses": 5
+      },
+      {
+        "level": 13,
+        "maxSpellLevel": 5,
+        "uses": 6
+      },
+      {
+        "level": 17,
+        "maxSpellLevel": 5,
+        "uses": 7
+      }
+    ],
+    "spells": [
+      {
+        "name": "Chill Touch",
+        "spellLevel": 0,
+        "level": 1
+      },
+      {
+        "name": "Mage Hand",
+        "spellLevel": 0,
+        "level": 1
+      },
+      {
+        "name": "Minor Illusion",
+        "spellLevel": 0,
+        "level": 1
+      },
+      {
+        "name": "Prestidigitation",
+        "spellLevel": 0,
+        "level": 1
+      },
+      {
+        "name": "Charm Person",
+        "spellLevel": 1,
+        "level": 1
+      },
+      {
+        "name": "Disguise Self",
+        "spellLevel": 1,
+        "level": 1
+      },
+      {
+        "name": "Hex",
+        "spellLevel": 1,
+        "level": 3
+      },
+      {
+        "name": "Witch Bolt",
+        "spellLevel": 1,
+        "level": 3
+      },
+      {
+        "name": "Hold Person",
+        "spellLevel": 2,
+        "level": 5
+      },
+      {
+        "name": "Mirror Image",
+        "spellLevel": 2,
+        "level": 5
+      },
+      {
+        "name": "Invisibility",
+        "spellLevel": 2,
+        "level": 5
+      },
+      {
+        "name": "Fly",
+        "spellLevel": 3,
+        "level": 7
+      },
+      {
+        "name": "Fear",
+        "spellLevel": 3,
+        "level": 11
+      },
+      {
+        "name": "Counterspell",
+        "spellLevel": 3,
+        "level": 10
+      },
+      {
+        "name": "Polymorph",
+        "spellLevel": 4,
+        "level": 11
+      },
+      {
+        "name": "Phantasmal Killer",
+        "spellLevel": 4,
+        "level": 11
+      },
+      {
+        "name": "Cloudkill",
+        "spellLevel": 5,
+        "level": 15
+      },
+      {
+        "name": "Dominate Person",
+        "spellLevel": 5,
+        "level": 19
+      }
+    ],
+    "concentrationLimit": 1,
+    "sharedControlLimit": 1
+  },
+  "abilities": [
+    {
+      "level": 1,
+      "name": "Claws",
+      "kind": "attack",
+      "description": "Melee reach 5 ft.; scaled normal slashing damage. One attack per action at every level."
+    },
+    {
+      "level": 1,
+      "name": "Chill Touch",
+      "kind": "spell",
+      "description": "Ranged spell attack 120 ft.; scaled normal necrotic damage. Target cannot regain HP until start of Witch's next turn. Use 2014 cantrip's undead disadvantage effect; no stacked healing restriction."
+    },
+    {
+      "level": 1,
+      "name": "Minor Witchcraft",
+      "kind": "trait",
+      "description": "Mage Hand, Minor Illusion and Prestidigitation at will; ordinary 2014 restrictions. Darkvision 60 ft., speed 30 ft.; Common, Infernal, Sylvan."
+    },
+    {
+      "level": 1,
+      "name": "Cauldron Ward",
+      "kind": "trait",
+      "description": "Advantage on saves against spells while chamber's ritual ward is intact. Correct recipe or disabled cauldron removes this benefit from every Witch. No ward outside a functioning ritual chamber."
+    },
+    {
+      "level": 1,
+      "name": "Spellcasting",
+      "kind": "trait",
+      "description": "Charisma caster; use profile spell budget and eligibility, one concentration spell per Witch. One spell or one attack per action; cantrips free, leveled spells consume one encounter use including reactions. Use base spell level only; no upcasting. Scaled spell attack and DC; damage caps and shared control limits below."
+    },
+    {
+      "level": 2,
+      "name": "Cursed Confection",
+      "kind": "action",
+      "description": "One visible hero within 30 ft. makes scaled Dexterity save; failure H d6 acid and speed reduced 5 ft. until end of next turn; success half damage and no slow. No stacking or permanent candy ledger change."
+    },
+    {
+      "level": 3,
+      "name": "Hex",
+      "kind": "spell",
+      "description": "Unlock Hex and Witch Bolt; use 2014 concentration and targeting. Hex adds 1d6 necrotic once per turn to a hit by its caster; no other Witch's Hex damage stacks on the same hit."
+    },
+    {
+      "level": 5,
+      "name": "Mirror Image",
+      "kind": "spell",
+      "description": "Unlock Mirror Image, Hold Person and Invisibility; use budget and shared control limit. Gain poison damage resistance."
+    },
+    {
+      "level": 6,
+      "name": "Curse of Weakness",
+      "kind": "action",
+      "description": "Recharge 5–6; visible enemy within 60 ft. makes scaled Constitution save or has disadvantage on Strength-based attacks and checks until end of its next turn. No ability score reduction, no paralysis, no stacking."
+    },
+    {
+      "level": 7,
+      "name": "Witch's Flight",
+      "kind": "bonus action",
+      "description": "Recharge 5–6; summon spectral broom granting fly speed 60 ft. for up to 1 minute. Cannot reactivate while active. Unlock Fly; casting that spell still uses budget. Gain necrotic resistance."
+    },
+    {
+      "level": 9,
+      "name": "Voodoo Effigy",
+      "kind": "action",
+      "description": "Once per encounter link a doll within reach to a visible hero within 60 ft. on failed scaled Wisdom save. Marked doll AC 10, HP 5+H, visible magical tether within 60 ft. On later actions while within 60 ft. of both doll and hero, force scaled Wisdom save; H d8 psychic on failure, half on success. Destroy doll, remove curse, caster defeat or encounter end breaks link. Maximum one active effigy across encounter. Gain frightened condition immunity."
+    },
+    {
+      "level": 10,
+      "name": "Counterspell",
+      "kind": "reaction",
+      "description": "Unlock 2014 Counterspell at base third level. Consumes one spell use; at most one Counterspell across Witches per round."
+    },
+    {
+      "level": 11,
+      "name": "Greater Witchcraft",
+      "kind": "trait",
+      "description": "Unlock Fear, Polymorph and Phantasmal Killer subject to spell budget, concentration and shared control limit. No additional attack or spell per action."
+    },
+    {
+      "level": 13,
+      "name": "Double, Double",
+      "kind": "action",
+      "description": "Once per encounter animate one unattended chamber object using normal summoned-ally statistics from Lair Scaling. Maximum one active summoned object across encounter; no recursive summoning or Essence."
+    },
+    {
+      "level": 14,
+      "name": "Nightmare Touch",
+      "kind": "action",
+      "description": "Recharge 6; one target within 5 ft. makes scaled Wisdom save; failure H d10 psychic and incapacitated until end of its next turn; success half damage and no condition. Counts against shared control limit."
+    },
+    {
+      "level": 15,
+      "name": "Cauldron of Misfortune",
+      "kind": "action",
+      "description": "Once per encounter while within 30 ft. of active cauldron, create a 15-ft-radius cursed zone centered within 30 ft. for up to 1 minute, concentration. First entry on a turn or starting turn there: scaled Constitution save, H d8 poison on failure, half on success. One exposure per turn across Witch zones; one such zone per encounter. Disabling cauldron ends effect. Unlock Cloudkill."
+    },
+    {
+      "level": 17,
+      "name": "Cursed Resistance",
+      "kind": "trait",
+      "description": "Once per encounter when reduced to 0 HP, instead drop to 1 HP and teleport to accessible unoccupied space within 30 ft. If none, remain in place."
+    },
+    {
+      "level": 18,
+      "name": "Legendary Flight",
+      "kind": "legendary action",
+      "description": "Once per round at end of another creature's turn, move up to current speed without opportunity attacks; flying requires active flight. No extra attacks or spells."
+    },
+    {
+      "level": 19,
+      "name": "Coven of Shadows",
+      "kind": "bonus action",
+      "description": "Once per encounter round across Witches, grant another visible Witch within 30 ft. advantage on its next spell attack before end of its next turn. A lone Witch may instead gain H temporary HP once per encounter. Unlock Dominate Person, subject to shared control limit."
+    },
+    {
+      "level": 20,
+      "name": "Mistress of Witchcraft",
+      "kind": "trait",
+      "description": "Cursed Resistance twice per encounter; Curse of Weakness recharges on 4–6 instead of 5–6. All other spell budgets and shared limits remain."
+    }
+  ],
+  "defenses": {
+    "conditionImmunities": [
+      "charmed"
+    ],
+    "damageImmunities": [],
+    "resistances": [],
+    "vulnerabilities": []
+  }
+}

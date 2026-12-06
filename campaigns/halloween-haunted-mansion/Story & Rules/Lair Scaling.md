@@ -10,17 +10,13 @@ tags:
   - "audience/dm"
 audience: dm
 ---
-# Lair Scaling: run any lair at any level
+# Lair Scaling: dynamic monsters
 
-Every lair uses the same numbers, whichever monster lives there. The monster keeps its **look, personality and special abilities** from its Monster page. Its **numbers come from this table.**
+The approved D4 quantity system supersedes the old one-boss/minion setup. L is the highest active hero level (1–20), excluding NPCs, sampled at expedition start and frozen until reunion. H = ceil(L/2). Joining, leaving or leveling affects the next expedition. Every declared group rolls one D20 destination using [[Monster-List]], then one D4 quantity; sum quantities for matching destinations. Each monster uses full individual stats, regardless of group size. No automatic minions or extra attacks for repeats or merges.
 
-**L** = level of the **highest-level hero in the campaign** (not Alistair), even if that hero isn't in this lair.
-**H** = half of L, rounded up.
-**Heroes present** = how many heroes are actually in this lair run (1, 2 or 3).
+## Individual monster baseline
 
-## Lair boss (the lair's monster)
-
-| L | HP (3 heroes) | AC | Attack | Save DC | Damage per hit | Attacks |
+| L | HP | AC | Attack | Save DC | Damage per hit | Attacks |
 |---|---|---|---|---|---|---|
 | 1 | 25 | 12 | +4 | 10 | 1d8+1 | 1 |
 | 2 | 35 | 12 | +4 | 11 | 1d8+1 | 1 |
@@ -42,35 +38,13 @@ Every lair uses the same numbers, whichever monster lives there. The monster kee
 | 18 | 195 | 18 | +12 | 19 | 5d8+9 | 3 |
 | 19 | 205 | 18 | +13 | 19 | 5d8+10 | 3 |
 | 20 | 215 | 18 | +13 | 20 | 6d8+10 | 3 |
-| **formula** | 15 + 10 × L | 12 + L ÷ 3 | 3 + H | 10 + L ÷ 2 | (1 + L ÷ 4)d8 + H | 1 (L1–4) · 2 (L5–10) · 3 (L11+) |
 
-All divisions round **down** (except H, which rounds up).
+HP = 15 + 10L; AC = 12 + floor(L/3); attack = 3 + H; DC = 10 + floor(L/2); damage = (1 + floor(L/4))d8 + H. Attacks per Attack action: 1 at L1–4, 2 at L5–10, 3 at L11–20. These are the existing VTT formulas, now authoritative over the inconsistent old table. Skills and saving throws use thematic attributes and proficiency. See [[Dynamic Monster Profiles]]. Zombie overrides baseline HP and AC with 20 + 12L and 8 + floor(L/3); Ghost uses 12 + 8L and 13 + floor(L/3). Witch uses HP 10 + 8L, AC 11 + floor(L/3), DC 11 + floor(L/2), and one attack or spell per action. Grim Reaper uses HP 18 + 11L, DC 11 + floor(L/2), and d10 normal damage dice instead of d8. Other monsters may also override HP, AC, DC and damage dice; use their individual profiles. Special actions replace the Attack action. Use profile-specific damage, regeneration, defenses and unlocks. Default special damage H d10 or 2H d10 for major/recharge effects; replace instant-death effects with damage, never automatic death. Apply shared Tricks after scaling, individually to each hostile creature; personal Treats remain with receiving heroes.
 
-### The boss's special abilities
-Use the abilities on its Monster page, with these swaps:
-- **Any save DC** → the Save DC above.
-- **Any special damage** (breath, wail, curse, spell) → **H d10**, or **2 × H d10** if it recharges / is once per fight.
-- **"Drops to 0 HP" or "dies" effects** → **2 × H d10** damage instead (half on a successful save). No instant death in a lair.
-- **Healing / regeneration** → **L** HP per turn (**2 × L** if 3 heroes are present).
-- **Spellcasters** cast at level L (spell slots up to level H, max 5th) and pick 3 spells that fit their theme.
+All twenty monster profiles are authored. Use the numerical overrides and ability descriptions in each specific profile as authoritative over baseline values. The baseline table applies only to fields without overrides. All profiles require balance testing, particularly maximum D4 quantities against low-level or solo heroes.
 
-## Minions (each lair's own type, see its Encounter setup)
-
-### How many: roll it
-| Tier | Roll |
-|---|---|
-| **T1** (L1–4) | **1d4** |
-| **T2** (L5–10) | **1d4 + 2** |
-| **T3** (L11+) | **1d6 + 4** |
-
-Then **−1 for each hero missing** from a full party of 3 (minimum 1).
-
-### How tough: roll 1d6 for the group
-| d6 | Result |
-|---|---|
-| 1–2 | **Weak:** minion HP halved, attack −2 (they're half-rotted, scared, or hungry) |
-| 3–5 | **Normal:** use the table below |
-| 6 | **Elite:** one minion is a **champion**: double HP, +2 attack, and it attacks twice |
+## Summoned allies only
+No automatic minion quantity or toughness rolls. Where an unlocked ability explicitly summons an ally, use its stated cap and these normal statistics:
 
 ### Minion stats
 | | Formula | L = 4 | L = 8 |
@@ -80,14 +54,13 @@ Then **−1 for each hero missing** from a full party of 3 (minimum 1).
 | Attack | +2 + H | +4 | +6 |
 | Damage | 1d6 + H | 1d6+2 | 1d6+4 |
 
-## Encounter builder (2 minutes, before the lair)
 
-Apply the shared cumulative [[Tricks-or-Treats]] penalties to every hostile boss and minion after building their scaled stats. Apply individual Treat bonuses only to the receiving hero. Do not multiply the shared penalties by party size.
-1. Find **L** (highest hero level in the campaign), **H**, the tier, and how many heroes are present.
-2. **Boss:** copy the L row from the boss table (HP × heroes present ÷ 3).
-3. **Minions:** roll **how many** and **how tough** (above); use the lair's minion type.
-4. **Lair twist:** roll **1d6** on the lair's own twist table (its *Encounter setup* section).
-5. **Trap:** the DC from the trap table. Write it all in a *Lair Run* note.
+## Encounter builder
+1. Declare groups and rollers; lock L. Record each D20 and D4 separately.
+2. Merge matching destinations, add quantities, and retain each group's twist roll. Identical effects apply once.
+3. Build each monster from its level-gated profile. Apply shared Tricks; assign individual HP and track independently.
+4. Resolve the lair trap and twists. Repeat visits roll fresh quantities; if a twist effect repeats, move to the next distinct effect, wrapping. Familiar trap checks have advantage; add one telegraphed hard trap. No elite minions or bonus attacks from repeats/merges.
+5. Shadeclaw's one selectable aid applies only if the actual merged encounter begins solo; Winged Distraction affects one chosen hostile monster's next attack. Body recall remains independent. See [[Shadeclaw]].
 
 ## Traps and puzzles
 
@@ -99,19 +72,6 @@ Apply the shared cumulative [[Tricks-or-Treats]] penalties to every hostile boss
 
 Half damage on a success unless the trap says otherwise.
 
-## Together or separately
-The **numbers above don't change** with who shows up. Only these do:
-- **Boss HP** = table HP × heroes present ÷ 3, rounded up (solo = ⅓, duo = ⅔).
-- **Minions:** roll from the minion table (−1 per missing hero, minimum 1).
-- **Solo hero:** may call [[Shadeclaw]] once per lair, choosing Winged Distraction (boss disadvantage on next attack), Dragon's Fortune (reroll one attack, ability check or saving throw, including Essence containment; accept new result), or Protective Instinct (reduce incoming damage by 1d6 + hero proficiency bonus, minimum zero). One shared use across all three options. No Devil's Die, candy or encounter-generation rerolls. Simultaneous solo heroes each receive one projection; no trust restriction. See [[Shadeclaw]] for full rules.
-- Boss **healing** stays at L per turn for 1–2 heroes.
-
-### Two groups in one lair (both rolled the same door)
-- **Boss:** one boss, HP × **all** heroes present ÷ 3, +1 attack per turn.
-- **Minions:** **each group rolls its own** count (−1 per hero short of 3, minimum 1) and toughness; add them together.
-- **Twist:** each group rolls its own d6; both apply (once if they match).
-- **Rewards:** one Essence per roll; one ordered clue only per new unique bottled type.
-
 ## After each lair
 
 For simultaneous expeditions, settle new level-ups, clock milestones, ordered clues and candy effects after all committed groups return. Do not change another group's encounter stats mid-fight. Advance the clock 30 minutes per completed expedition round regardless of Essence outcome; allow at most ten expedition rounds. Levels and clues still follow unique bottled milestones.
@@ -119,14 +79,8 @@ For simultaneous expeditions, settle new level-ups, clock milestones, ordered cl
 - The hero(es) who cleared it may take **1 additional Tricks-or-Treats roll sequence (D4 → D20)** each, retaining and stacking previous effects ([[Tricks-or-Treats]]).
 - One **short rest** per participating living hero after a cleared lair, unless forfeited; resolve at reunion. **Long rest** only between game nights. Neither advances the clock.
 
-## Worked examples
-**Solo level-1 hero while the party's best is level 4** (L = 4, even though the level-4 hero stayed in the hall): the boss uses the **L4 row**: HP 55 ÷ 3 = **19**, AC 13, +5 to hit, 2d8+2 per hit. The level-1 hero has about 10 HP, so one or two hits can drop them. This is intended: **the house wants them to team up.**
-
-**Solo level-4 hero vs Troll Cave** (L = 4, H = 2, 1 hero): Troll HP 55 ÷ 3 = **19**, AC 13, +5 to hit, 1 attack of 2d8+2, regenerates **4** per turn (fire or acid stops it). Minions: roll 1d4, −2 for missing heroes, minimum 1 → usually **1** rat swarm (HP 10, AC 12, +4, 1d6+2). Trap: medium DC 13, 2d8. Can call Shadeclaw once.
-
-**Group of 3 at level 8 vs Demon Inferno Pit** (L = 8, H = 4): Demon HP **95**, AC 14, +7, 2 attacks of 3d8+4. Fire burst (recharge): 2 × 4d10 = **8d10**, Dex DC 14, half on a success. Minions: roll 1d4 + 2 → **3–6 imps** (HP 20, AC 13, +6, 1d6+4); on a 6 for toughness, one is an imp champion.
-
-Failed groups yield no unearned Essence. Resolve all groups before advancing the shared expedition round once. See [[Dungeon Master's Guide]] for confirmed death, recall and resurrection.
+## Worked example
+At L4, a group of two rolls D20=2 and D4=3; a solo rolls D20=2 and D4=2. Five Vampires share the existing Vampire Lair; each has 55 HP, AC13, +5 attack, DC12, 2d8+2 damage and one attack per Attack action. Only abilities unlocked through L4 apply. Two successful committed group rolls yield two Essences of Corruption, not five. The shared round advances 30 minutes once. There is no solo aid after merging.
 
 ## Character advancement and recovery
 
@@ -136,3 +90,5 @@ Failed groups yield no unearned Essence. Resolve all groups before advancing the
 - A long rest is granted between real-world game sessions, not on demand. It costs no mansion clock time; apply 2014 recovery rules (full HP, spent Hit Dice up to half total, minimum one, and appropriate class resources). These are campaign-specific exceptions to normal rest durations. Dead heroes cannot rest.
 - Personal Treats, shared Tricks and absorbed Essence powers persist through rests, subject to their original usage limits. Confirmed death still removes personal Treats, absorbed powers and marks.
 - Record pending milestone levels for heroes in Alistair's stasis. Apply them upon resurrection before calculating half maximum HP (rounded down, minimum 1); do not restore lost buffs or grant a second award. 
+
+Follow [[Dungeon Master's Guide]] for validation, commitment, retreat, actual solo eligibility and reunion order.

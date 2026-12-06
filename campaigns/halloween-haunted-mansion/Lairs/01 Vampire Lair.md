@@ -24,7 +24,7 @@ audience: dm
 
 ## Scene — DM runbook
 
-**DM only.** Door 01 is not necessarily the first encounter. Use [[Storyline]], [[Campaign Rules]], [[Lair Scaling]] and a fresh note from [[Lair Run]]. Keep the original map and monster art; the room labels below are suggested placements on that map, not new map assets.
+**DM only.** D20 result 2 leads here; the existing 01 filename is an asset identifier, not an encounter order. Use [[Storyline]], [[Campaign Rules]], [[Lair Scaling]] and a fresh note from [[Lair Run]]. Keep the original map and monster art; the room labels below are suggested placements on that map, not new map assets.
 
 ![[Vampire.webp|320]] ![[Vampire token.png|120]]
 
@@ -33,10 +33,10 @@ audience: dm
 - Have the heroes declare team/split, group membership and rollers to Alistair **before** rolling the Devil's Die. All split rolls happen together. ten-round cap; stop new expeditions at five unique bottled types or ten completed expedition rounds. No swapping or rerolls.
 - Record clock, Essence count, trust, group plan and whether this is a repeat or simultaneous matching roll.
 - Polite/requesting advice: trust +1 and give an honest hint after the roll. Clever plan: advantage on initiative. Rude/threatening: trust −1 and roll the twist twice, choosing the worse. Attempt to change plan after rolling: trust −1 and no short rest after this lair. If undecided for one real-time minute, Alistair rolls for the whole party.
-- If a hero goes alone, send Shadeclaw; once during the lair he can impose disadvantage on the boss's next attack or grant the hero one free reroll. Remind the party of the strongest-hero rule when they first suggest splitting.
-- Calculate L from the highest-level hero in the entire campaign, H = ceil(L/2), tier, boss HP rounded up after party-size adjustment, attacks, save DC, minion count/toughness and medium trap DC. Roll the twist before revealing the room. Use the encounter setup below and log results.
+- If the actual encounter begins solo after matching groups merge, send Shadeclaw; the hero may choose one of the three aids in [[Shadeclaw]]. Remind the party of the strongest-hero rule when they first suggest splitting.
+- Lock L from the highest-level active hero in the campaign, H = ceil(L/2). Roll one d4 Vampires per independently declared group, adding quantities for matching destinations. Each Vampire uses its full scaled profile, without a party-size HP adjustment. Calculate medium trap DC. Roll the twist before revealing the room. Use the encounter setup below and log results.
 
-> *Read aloud:* The bone die stops on one. The carved vampire face opens its eyes, and a waltz drifts through the opening door. The stone beneath your feet seems to slide forward. The door draws you inside, then locks behind you.
+> *Read aloud:* The bone die stops on two. The carved vampire face opens its eyes, and a waltz drifts through the opening door. The stone beneath your feet seems to slide forward. The door draws you inside, then locks behind you.
 >
 > *Turn it down:* The carved face glows crimson, and distant music welcomes you through the door.
 
@@ -52,7 +52,7 @@ Use the existing 34 × 34 map. Suggested staging (north = top of image):
 | Central dining hall | Banquet table, goblets, first sight of thralled guests. |
 | North circular chamber | Blood Waltz dance floor; use its circular motif as the trap boundary. |
 | Northwest coffin-like chamber | Vampire's resting place and letter-lined clue coffin; place a portable throne nearby. |
-| Northeast chamber | Optional alternate entry for a matching split roll; suitable coffin/minion staging. |
+| Northeast chamber | Optional alternate entry for a matching split roll; suitable coffin/Vampire staging. |
 | East or west side rooms | Exploration and quartet staging; choose an accessible room beside the dance floor before play. |
 | South passage | Stained-glass return portal appears after the Essence is taken. |
 
@@ -86,7 +86,7 @@ Avoid revealing Mara, the origin of the monsters or Alistair's binding ahead of 
 
 The first time a hero crosses the circular dance floor while the music is active, resolve the existing Dexterity (Performance or Acrobatics) check against medium DC (12 + floor(L/3)). On success, the hero passes safely. On failure, a dancer bites for H d8 necrotic and pulls the hero 10 ft toward the throne (stop at solid obstacles). Apply again if a hero leaves and deliberately crosses anew; do not charge a check for every square.
 
-The quartet's sheet music has AC 10 and 5 HP. Destroying it ends the trap and frees the enthralled ballroom dancers. They collapse into dust and whisper thanks. Award the existing +1 Tricks-or-Treats roll (record the bonus separately; suggested recipient is the hero who freed them). If thralled dancers were selected as combat minions, freeing them also removes those dancers; bats are unaffected.
+The quartet's sheet music has AC 10 and 5 HP. Destroying it ends the trap and frees the enthralled ballroom dancers. They collapse into dust and whisper thanks. Award the existing +1 Tricks-or-Treats roll (record the bonus separately; suggested recipient is the hero who freed them). Dancers and bats are atmospheric features, not additional automatically generated combatants.
 
 > *Read aloud:* The last note shivers through the room. The dancers stop, their faces briefly clear, and one whispers, "Thank you." They collapse into dust. The hostess rises. "You have ruined my ball."
 >
@@ -94,12 +94,11 @@ The quartet's sheet music has AC 10 and 5 HP. Destroying it ends the trap and fr
 
 ### 5. Combat
 
-Roll initiative when hostilities begin (apply any earned advantage). Place the rolled minions on the map. The vampire keeps the personality and special abilities in [[Vampire]], but uses [[Lair Scaling]] for numbers instead of the printed CR 13 stat block.
+Roll initiative when hostilities begin (apply any earned advantage). Place the D4 quantity of Vampires on the map, each using the level-gated [[Vampire]] profile.
 
-- She uses Charm (Wisdom, scaled save DC), movement and Bite to isolate a target; respect the scaled attack count and the Charm repeat-save conditions.
-- Bloated bats burst when killed: the hero responsible is blinded until the end of that hero's next turn, no save.
-- Radiant damage or holy water suppresses her Regeneration as described in her monster entry. Use the scaling rule for regeneration (L HP per turn, or 2L for three heroes).
-- The monster entry retains Misty Escape. If she reaches 0 HP and can turn to mist, narrate her retreat to the designated resting coffin; resolve the resting-place weakness before awarding the Essence. Do not declare her destroyed while that trait still applies.
+- Use movement, Bite and unlocked Charm (L3+) to isolate a target; respect the scaled attack count and repeat-save conditions.
+- Radiant damage or holy water suppresses her Regeneration as described in her monster entry. Regeneration unlocks at L5 (L HP per turn), increases to 2L at L19, independently of party size.
+- Misty Escape unlocks at L14. If a Vampire reaches 0 HP and can turn to mist, resolve its retreat and designated resting coffin before awarding the Essence. Lower-level Vampires are defeated at 0 HP. Designate resting places before combat.
 - Use the selected twist below. For Dawn Draught, mark the sunlight square/area before combat; describe the beam and apply its H d6 radiant push effect.
 - Roleplay beat: she becomes furious if her gown is stained during combat.
 
@@ -107,11 +106,11 @@ Roll initiative when hostilities begin (apply any earned advantage). Place the r
 >
 > *Turn it down:* Her smile vanishes as shadows gather and wings rustle overhead.
 
-**DM scaling review (not a campaign-wide rules change):** The existing files do not fully specify how Bite healing interacts with the general healing cap, or how legendary actions/resistances, nonmagical resistance, Children of the Night and sunlight weakness damage should be budgeted at low levels. Suggested provisional ruling: cap Bite healing at the scaled healing amount, use the rolled minions rather than a second unrestricted summon, and do not add offensive legendary actions beyond the scaled attack budget until a campaign-wide ruling is made. Record any table ruling. Apply the scaling rule replacing instant-death effects with damage.
+**DM scaling:** Use the level-gated Vampire profile. Bite healing is capped at L HP per turn cycle; maximum HP reduction cannot lower maximum HP below 1. Do not generate extra combatants except the unlocked, limited Children of the Night ability. Legendary Movement grants no extra attacks.
 
 ### 6. Defeat and Essence of Corruption
 
-Only after the vampire is destroyed:
+Only after all required Vampires are defeated, including any applicable Misty Escape:
 
 > *Read aloud:* The hostess falls silent. Her fingers loosen around the goblet, and her body dissolves into ash. The goblet remains, filling with a dark liquid that moves against the tilt of the cup.
 >
@@ -131,23 +130,23 @@ Return to [[00 Start]]. Award one Essence per cleared roll and one level to ever
 
 ### 8. Repeat and simultaneous rolls
 
-- **Repeat visit:** vampire returns with a scar and remembers the heroes. Recalculate current L; +1 attack per turn (or legendary action under the storyline rule). Minion toughness automatically 6. Reroll twist; if repeated use the next row (suggested wrap from last row to first). Old Blood Waltz remains, grant advantage on its check; add a hard trap.
+- **Repeat visit:** Vampires return scarred and remember the heroes. Recalculate L at the next expedition. Roll fresh D4 quantities; no automatic elite minions or extra attacks. Reroll twist; if the same effect repeats, advance to the next distinct effect, wrapping to the first. Old Blood Waltz remains, grant advantage on its check; add a hard trap.
 - **Suggested repeat-only hard trap — Coffin Grasp:** as a hero opens the resting coffin, spectral hands reach out; Dexterity save vs hard DC (14 + floor(L/2)), H d10 necrotic on failure, half on success. Telegraphed by scratching inside the coffin. No extra condition.
-- **Matching split rolls:** groups enter from different accessible sides, fight together against one boss with HP based on total heroes and +1 attack per turn. Each group rolls its own minion count, toughness and twist; combine them, apply matching twists once. Award one Essence per roll. Clues and levels advance only per new unique bottled type; the clock advances 30 minutes per completed expedition round after all groups return.
+- **Matching split rolls:** groups enter from different accessible sides and fight the combined D4 Vampire quantities. Each group rolls its own twist; apply identical effects once. No extra attack or group-size HP modifier. Award one Essence per roll. Clues and levels advance only per new unique bottled type; the clock advances 30 minutes per completed expedition round after all groups return.
 - **Different split rolls:** alternate groups every 15–20 minutes, ending on a cliffhanger. Reunite in the hall when the groups finish.
 
 ## Encounter setup
 
-Build it with [[Lair Scaling]] (boss = the L row, × heroes present ÷ 3 for HP).
+Build it with [[Vampire]] and [[Dynamic Monster Profiles]].
 
-- **Boss:** [[Vampire]]
-- **Minions:** **bloated bats** (burst into blood spray when killed: the killer is blinded until the end of its next turn) or **thralled dancers**. Count: T1 **1d4** · T2 **1d4+2** · T3 **1d6+4**, then −1 per missing hero (min 1). Toughness: **1d6** (1–2 weak · 3–5 normal · 6 one elite).
+- **Monster quantity:** one D4 per declared group, sum matching destinations; all Vampires use locked L.
+- **Atmosphere:** bloated bats and thralled dancers remain narrative features; no automatic minion rolls.
 - **Lair twist (roll 1d6):**
 
 | d6 | Twist |
 |---|---|
-| 1–2 | **Feeding time:** the vampire has just fed. She starts at full HP + L and is in a great mood: she offers a deal first. |
-| 3–4 | **The coffins are open:** 1 extra minion climbs out of a coffin each round for 2 rounds. |
+| 1–2 | **Feeding time:** one Vampire has just fed. It begins with L temporary HP and offers a deal first. |
+| 3–4 | **The coffins are open:** up to two already rolled Vampires begin concealed in coffins and emerge one per round for the first two rounds; at least one Vampire is initially present. No additional monsters. |
 | 5–6 | **Dawn draught:** a cracked window lets in a sliver of moonlight-turned-sunlight. Any creature pushed into it takes H d6 radiant. |
 
 Size: 34 x 34 squares
@@ -170,3 +169,5 @@ Use [[Dungeon Master's Guide]] for death, recall and resurrection; a failed expe
 - A long rest is granted between real-world game sessions, not on demand. It costs no mansion clock time; apply 2014 recovery rules (full HP, spent Hit Dice up to half total, minimum one, and appropriate class resources). These are campaign-specific exceptions to normal rest durations. Dead heroes cannot rest.
 - Personal Treats, shared Tricks and absorbed Essence powers persist through rests, subject to their original usage limits. Confirmed death still removes personal Treats, absorbed powers and marks.
 - Record pending milestone levels for heroes in Alistair's stasis. Apply them upon resurrection before calculating half maximum HP (rounded down, minimum 1); do not restore lost buffs or grant a second award. 
+
+**Approved Devil's Die edge cases:** Follow [[Dungeon Master's Guide]] for validation, commitment, retreat, merged encounters, repeat trap and twist rules (Vampire-specific quantity and level progression override legacy boss/minion modifiers), actual solo eligibility and reunion order. Advance the clock once per expedition round.

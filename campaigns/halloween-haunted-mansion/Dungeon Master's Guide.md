@@ -22,18 +22,30 @@ The Player’s Handbook ([[Player's Guide]]) and its [[Campaign Rules]] compatib
 Confirm 2014 characters starting at levels 1–4, horror boundaries, sheets and tokens. Set clock 7 PM, expedition rounds 0/10, unique bottles 0/5, highest milestone 0, clues 0/5, shared trust 0. Use [[Session]] and [[Lair Run]].
 
 ## Round procedure
-1. Declare all groups and rollers before rolling; one d20 per group.
-2. Commit destinations; no voluntary rerolls or swaps. Matching destinations share one boss; each group generates minions and twist, matching twists apply once. Award one Essence per successful committed roll.
-3. Scale by highest hero level; boss HP by heroes present; apply shared Trick modifiers after scaling. Repeat visits follow [[Storyline]] and [[Lair Scaling]].
+1. Declare all groups and rollers before rolling; lock highest active hero level for this expedition. One d20 destination and one d4 monster quantity per group.
+2. Commit destinations; no voluntary rerolls or swaps. Matching destinations sum monster quantities; each group rolls its twist, matching effects apply once. Award one Essence per successful committed roll.
+3. Build each monster using its level-gated profile at locked L; no group-size HP adjustment; apply shared Trick modifiers after scaling. Repeat visits follow [[Storyline]] and [[Lair Scaling]].
 4. Resolve all groups, including failures; recover bodies and reunite.
 5. Resolve collection, resurrection costs, new highest unique milestones, ordered clues, candy rewards and rests. Advance clock once by 30 minutes for the entire round, regardless of split count. Ten rounds maximum, no individual roll cap.
 6. At five unique bottles stop expeditions and prepare for midnight. At midnight summon or permanently trap the party. Defeat Umbraeth before dawn.
+
+## Approved Devil's Die adjudication
+
+- A cocked die, a die off the table, or a roll before the plan is declared is invalid; correct it without penalty. For accidental duplicate physical or digital rolls, retain the first valid recorded result. Natural 1 and 20 select doors 01 and 20 normally.
+- The Devil's Die is a destination selector, not an attack, check or save. No advantage, disadvantage, Inspiration, magic or other reroll abilities apply. Deliberate attempts to change a committed plan or result are refused and may forfeit the short rest.
+- Tactical retreat within a lair is allowed; voluntary abandonment to return to the hall is not. The mansion releases successful expeditions and the DM resolves recovery of fallen heroes. All groups resolve before the next expedition round.
+
+- Penalize deliberate manipulation or refusal after commitment once per meaningful violation: enforce original groups and destinations, shared trust −1, and forfeit the offending group's short rest. No penalty for genuine physical or technical errors. If no plan is declared after one real-time minute, Alistair rolls for the whole party before any valid commitment.
+- Merge all matching destinations before generating encounters. Freeze encounter scaling during simultaneous fights. Add the D4 monster quantities from each original group; each rolls its own twist, identical effects apply once. Award one Essence per successful committed roll.
+- Repeat visits roll fresh D4 quantities and twists. If the prior twist effect repeats, advance to the next distinct effect (wrap to first). Grant advantage on applicable familiar-trap checks and add one telegraphed hard trap. No bonus attacks, automatic elite minions or additional monsters from repeats or merges.
+- Shadeclaw's selectable solo aid is available only to a hero whose actual encounter begins solo, after matching groups merge. A merged group receives no solo aid; losing allies mid-combat does not unlock it. Automatic body recall remains independent of aid eligibility.
+- Resolve the round in order: declare groups and rollers; validate and commit rolls; merge destinations; generate and resolve encounters; recover bodies and reunite; reconcile Essence collection and resurrection sacrifices; award previously unachieved highest unique milestones and ordered clues; apply candy rewards; resolve eligible short rests; advance the Grandfather Clock once by 30 minutes. Failed groups receive no unearned Essence. If all heroes die, use the permanent failure ending.
 
 ## Hidden opening reward
 Do not volunteer this. If any hero asks about existing Halloween candy before the first expedition, every hero rolls d20 for quantity (1–20), then that many d20s on the Treat table only. One-time party-wide discovery; no D4, trust requirement or clock cost. Track separately from mandatory opening candy. See [[Tricks-or-Treats]] for the original effects.
 
 ## Alistair and Shadeclaw
-Alistair's hospitality loophole permits candy and vials irrespective of trust. Keep one hidden score, −10 to +10, starting 0; distinct meaningful interactions only. Devoted +6…+10, Trusted +3…+5, Neutral −2…+2, Distrustful −5…−3, Hostile −10…−6. See [[Storyline]] for hints, penalties and final battle support. Solo heroes each get one Shadeclaw aid per lair: boss disadvantage on next attack, reroll attack/check/save (including Essence save), or reduce damage by d6 + proficiency bonus. No Devil's Die or candy rerolls. Simultaneous solo heroes receive projections. See [[Shadeclaw]].
+Alistair's hospitality loophole permits candy and vials irrespective of trust. Keep one hidden score, −10 to +10, starting 0; distinct meaningful interactions only. Devoted +6…+10, Trusted +3…+5, Neutral −2…+2, Distrustful −5…−3, Hostile −10…−6. See [[Storyline]] for hints, penalties and final battle support. Solo heroes each get one Shadeclaw aid per lair: one chosen hostile monster disadvantage on its next attack, reroll attack/check/save (including Essence save), or reduce damage by d6 + proficiency bonus. No Devil's Die or candy rerolls. Simultaneous solo heroes receive projections. See [[Shadeclaw]].
 
 ## Essence and corruption
 DC 15 Wisdom containment, voluntary consumption permitted. Consumed powers and marks accumulate, no identical type twice per hero. If no eligible collector remains, bottle without a save. Five distinct bottled types only; spare duplicates may be used for resurrection. Corruption stages 0–5+ are descriptive, no extra mechanical penalties. Full original player powers and legacy boss powers: [[Essence]] (DM only); use [[Umbraeth Essence Powers]] for actual scaled boss powers.
@@ -62,7 +74,7 @@ At midnight use [[Umbraeth Scaling]] and [[Umbraeth Essence Powers]], exactly fi
 - [[Monster-List]], [[Essence]], [[Tricks-or-Treats]]
 - [[Umbraeth, Lord of Shadows]], [[Umbraeth Scaling]], [[Umbraeth Essence Powers]]
 - [[Session]], [[Lair Run]]
-- Lairs 01–20 and monster sheets remain DM resources.
+- Existing numbered lair filenames are asset identifiers; use [[Monster-List]] for destinations. All lairs and monster sheets remain DM resources.
 
 ## Outstanding review
-Final combat timing and remaining Devil's Die edge cases are not fully finalized. Balance and full repository consistency still require review. Do not expose hidden information by sharing the repository root or DM handouts.
+Final combat timing remains to be finalized after the individual lairs. Balance and full repository consistency still require review. Do not expose hidden information by sharing the repository root or DM handouts.

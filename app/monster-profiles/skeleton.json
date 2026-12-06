@@ -1,0 +1,200 @@
+{
+  "name": "Skeleton",
+  "baseLevel": 1,
+  "maxLevel": 20,
+  "baseAttributes": {
+    "str": 12,
+    "dex": 14,
+    "con": 12,
+    "int": 6,
+    "wis": 8,
+    "cha": 5
+  },
+  "attributeIncreases": [
+    {
+      "level": 4,
+      "str": 1,
+      "dex": 1,
+      "con": 1,
+      "wis": 1
+    },
+    {
+      "level": 8,
+      "str": 1,
+      "dex": 1,
+      "con": 1,
+      "wis": 1
+    },
+    {
+      "level": 12,
+      "str": 1,
+      "dex": 1,
+      "con": 1,
+      "wis": 1
+    },
+    {
+      "level": 16,
+      "str": 1,
+      "dex": 1,
+      "con": 1,
+      "wis": 1
+    },
+    {
+      "level": 20,
+      "str": 1,
+      "dex": 1,
+      "con": 1,
+      "wis": 1
+    }
+  ],
+  "skills": {
+    "athletics": "str",
+    "acrobatics": "dex",
+    "perception": "wis",
+    "stealth": "dex"
+  },
+  "saves": [
+    "dex",
+    "con"
+  ],
+  "scaling": {
+    "hp": {
+      "base": 10,
+      "perLevel": 8
+    },
+    "ac": {
+      "base": 13,
+      "levelDivisor": 3
+    },
+    "dc": {
+      "base": 10,
+      "levelDivisor": 2
+    },
+    "damage": {
+      "dieSides": 8
+    }
+  },
+  "abilities": [
+    {
+      "level": 1,
+      "name": "Sword Slash",
+      "kind": "attack",
+      "description": "5-ft melee scaled slashing."
+    },
+    {
+      "level": 1,
+      "name": "Shortbow",
+      "kind": "attack",
+      "description": "80/320-ft ranged scaled piercing using d6 instead of d8."
+    },
+    {
+      "level": 1,
+      "name": "Undead Nature",
+      "kind": "trait",
+      "description": "Darkvision 60 ft.; understands Common, cannot speak; no air, food, drink or sleep; bludgeoning vulnerability."
+    },
+    {
+      "level": 2,
+      "name": "Rattle Signal",
+      "kind": "bonus action",
+      "description": "Once per round across Skeletons, signal an ally within 30 ft.; ally may move 5 ft. using reaction, no attack."
+    },
+    {
+      "level": 3,
+      "name": "Shield of Scraps",
+      "kind": "reaction",
+      "description": "Once per round add 2 AC against one visible incoming attack; no stacking."
+    },
+    {
+      "level": 5,
+      "name": "Multiattack",
+      "kind": "trait",
+      "description": "Two sword/bow attacks per Attack action."
+    },
+    {
+      "level": 6,
+      "name": "Unholy Resilience",
+      "kind": "trait",
+      "description": "Advantage on saves against turning."
+    },
+    {
+      "level": 7,
+      "name": "Undead Fortitude",
+      "kind": "trait",
+      "description": "Once per encounter on 0 HP Constitution save DC5+damage, success 1 HP; radiant, bludgeoning or critical hit bypass."
+    },
+    {
+      "level": 9,
+      "name": "Bone Barricade",
+      "kind": "action",
+      "description": "Once per encounter create one 5-ft half-cover bone pile within reach, AC10 HP5+H; no combatant."
+    },
+    {
+      "level": 10,
+      "name": "Hardened Bones",
+      "kind": "trait",
+      "description": "Resistance to nonmagical piercing/slashing; bludgeoning vulnerability unchanged."
+    },
+    {
+      "level": 11,
+      "name": "Greater Multiattack",
+      "kind": "trait",
+      "description": "Three attacks per Attack action."
+    },
+    {
+      "level": 13,
+      "name": "Skull Choir",
+      "kind": "action",
+      "description": "Once per encounter enemies within 15 ft. Wisdom save or frightened until end of next turn; one activation across Skeletons per round."
+    },
+    {
+      "level": 14,
+      "name": "Reassemble",
+      "kind": "trait",
+      "description": "Once per encounter if Fortitude fails, remain as bones and return at H HP end of next round unless scattered (adjacent action) or radiant/bludgeoning damage to remains. Shares one reassembly per Skeleton with twist; no recursive returns."
+    },
+    {
+      "level": 15,
+      "name": "Bone Guard",
+      "kind": "action",
+      "description": "Once per encounter raise one bone sentry with normal summoned-ally stats; one active across encounter, no reassembly or Essence."
+    },
+    {
+      "level": 17,
+      "name": "Legendary Resistance",
+      "kind": "trait",
+      "description": "Once per day."
+    },
+    {
+      "level": 18,
+      "name": "March of Bones",
+      "kind": "legendary action",
+      "description": "Once per round move half speed without opportunity attacks."
+    },
+    {
+      "level": 19,
+      "name": "Splintering Strike",
+      "kind": "trait",
+      "description": "Once per turn sword hit forces Dexterity save or speed reduced 10 ft. until end of next turn; nonstacking."
+    },
+    {
+      "level": 20,
+      "name": "Nameless Legion",
+      "kind": "trait",
+      "description": "Legendary Resistance twice/day; Fortitude twice per encounter; reassembly still once."
+    }
+  ],
+  "defenses": {
+    "conditionImmunities": [
+      "exhaustion",
+      "poisoned"
+    ],
+    "damageImmunities": [
+      "poison"
+    ],
+    "resistances": [],
+    "vulnerabilities": [
+      "bludgeoning"
+    ]
+  }
+}

@@ -10,9 +10,11 @@ tags:
   - "audience/dm"
   - "halloween-mansion/ghost"
 cr: 4
+base_level: 1
+max_level: 20
 creature: "Medium Undead, Neutral Evil"
-ac: 11
-hp: 45
+ac: 13
+hp: 20
 speed: "fly 40 ft. (hover)"
 lair: "[[03 Ghost Haunting Chamber]]"
 essence:
@@ -30,31 +32,75 @@ audience: dm
 
 | AC | HP | Speed | CR | XP |
 |---|---|---|---|---|
-| 11  | 45 (10d8) | fly 40 ft. (hover) | 4 | 1100 |
+| 13 | 20 | fly 40 ft. (hover) | 4 (legacy reference) | — |
 
 | STR | DEX | CON | INT | WIS | CHA |
 |---|---|---|---|---|---|
-| 7 | 13 | 10 | 10 | 12 | 17 |
+| 7 | 13 | 10 | 10 | 12 | 15 |
 
-- **Senses:** Darkvision 60 ft., Passive Perception 11 
+- **Senses:** Darkvision 60 ft., Passive Perception 13 
 - **Languages:** Common, any languages it knew in life 
-- **Damage immunities:** Cold, Necrotic, Poison
-- **Resistances:** Acid, Fire, Lightning, Thunder; Bludgeoning, Piercing, and Slashing from Nonmagical Attacks
-- **Condition immunities:** Charmed, Exhaustion, Frightened, Grappled, Paralyzed, Petrified, Poisoned, Prone, Restrained
+- **Damage immunities:** Poison; cold unlocks L5; necrotic L6
+- **Resistances:** Acid, fire, lightning and thunder unlock L8; nonmagical bludgeoning, piercing and slashing L10
+- **Condition immunities:** Charmed, Exhaustion, Frightened, Grappled, Poisoned, Prone, Restrained; paralyzed and petrified unlock L10
 
-## Traits
 
-- **Ethereal Sight** — The ghost can see 60 feet into the Ethereal Plane when it is on the Material Plane, and vice versa.
-- **Incorporeal Movement** — The ghost can move through other creatures and objects as if they were difficult terrain. It takes 5 (1d10) force damage if it ends its turn inside an object.
-- **Horrifying Visage** — Each nonundead creature within 60 feet of the ghost that can see it must succeed on a DC 13 Wisdom saving throw or be frightened for 1 minute. A frightened target can repeat the saving throw at the end of each of its turns, with disadvantage if the ghost is within line of sight, ending the effect on itself on a success. If a target's saving throw is successful or the effect ends for it, the target is immune to the ghost's Horrifying Visage for the next 24 hours.
-- **Possession (Recharge 6)** — One humanoid that the ghost can see within 5 feet of it must succeed on a DC 13 Charisma saving throw or be possessed by the ghost; the ghost then disappears, and the target is incapacitated and loses control of its body. The ghost now controls the body but doesn't deprive the target of awareness. The ghost can't be targeted by any attack, spell, or other effect, except ones that turn undead, and it retains its alignment, Intelligence, Wisdom, and Charisma. It otherwise uses the possessed target's statistics but doesn't gain access to the target's knowledge, class features, or proficiencies. The possession lasts until the body drops to 0 hit points, the ghost ends it as a bonus action, or the ghost is forced out by an effect like the dispel evil and good spell. When the possession ends, the ghost reappears in an unoccupied space within 5 feet of the body. The target is immune to this ghost's Possession for 24 hours after succeeding on the saving throw or after the possession ends.
-- ** Weaknesses** — Sunlight Weakness: The ghost has disadvantage on attack rolls and ability checks while in sunlight. Holy Symbols: The ghost has disadvantage on attack rolls against creatures carrying holy symbols.
+## Dynamic campaign profile
 
-## Actions
+D20 destination 6. L = highest active hero level (1–20), locked for the expedition; H = ceil(L/2). One D4 Ghosts per committed group; sum matching destinations. Unique individual HP = 12 + 8L; AC = 13 + floor(L/3). Attack = 3 + H; save DC = 10 + floor(L/2); normal damage = (1 + floor(L/4))d8 + H. No group-size discount. Shared Tricks apply after scaling. Special actions replace Attack action. One attack at L1–4, two L5–10, three L11–20. Skills and saves use ability modifier plus proficiency. See [[Dynamic Monster Profiles]].
 
-- **Multiattack** — The ghost makes two spectral touch attacks.
-- **Withering Touch** (attack_tohit: 17; attack_damage: 4d6 + 3; attack_damagetype: necrotic; attack_range: 5 ft.)
-- **Etherealness** — The ghost enters the Ethereal Plane from the Material Plane, or vice versa. It is visible on the Material Plane while it is in the Border Ethereal, and vice versa, yet it can't affect or be affected by anything on the other plane.
-- **Shriek (Recharge 56)** — The ghost lets out a terrifying shriek. Each creature within 30 feet of the ghost that can hear it must succeed on a DC 14 Constitution saving throw or be stunned until the end of the ghost’s next turn.
-- **Legendary Actions** — The ghost can take 1 legendary action at the end of another creature’s turn, choosing from the options below: Flicker: The ghost moves up to 10 feet without provoking opportunity attacks. Spectral Grasp (Costs 1 Action): The ghost reaches into the body of one creature within 5 feet. The creature must succeed on a DC 14 Constitution saving throw or take 9 (2d8) necrotic damage and be grappled until the end of the ghost’s next turn.
-- **Lair Actions** — If the ghost is in its lair (an abandoned building, crypt, or haunted mansion), it can use the following lair actions on initiative count 20 (losing ties): Phantom Chill: The temperature drops dramatically in the ghost’s lair. All creatures within 30 feet must succeed on a DC 13 Constitution saving throw or take 7 (2d6) cold damage and have their movement speed reduced by 10 feet for 1 minute. Illusory Haunt: The ghost creates a haunting illusion, filling an area up to 20 feet within its lair with flickering images of its past life. Each creature in the area must succeed on a DC 14 Wisdom saving throw or become frightened for 1 minute.
+| L | HP | AC | STR | DEX | CON | INT | WIS | CHA | PB | Unlock |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | 20 | 13 | 7 | 13 | 10 | 10 | 12 | 15 | +2 | Withering Touch, Ethereal Sight, Incorporeal Movement, Undead Nature, Haunting Weaknesses |
+| 2 | 28 | 13 | 7 | 13 | 10 | 10 | 12 | 15 | +2 | Play with Me |
+| 3 | 36 | 14 | 7 | 13 | 10 | 10 | 12 | 15 | +2 | Poltergeist |
+| 4 | 44 | 14 | 7 | 14 | 10 | 11 | 13 | 16 | +2 | Scaled statistics / attribute improvements |
+| 5 | 52 | 14 | 7 | 14 | 11 | 11 | 13 | 16 | +3 | Multiattack, Cold Immunity |
+| 6 | 60 | 15 | 7 | 14 | 11 | 11 | 13 | 16 | +3 | Phantom Chill, Necrotic Immunity |
+| 7 | 68 | 15 | 7 | 14 | 11 | 11 | 13 | 16 | +3 | Etherealness |
+| 8 | 76 | 15 | 7 | 15 | 11 | 12 | 14 | 17 | +3 | Elemental Resistance |
+| 9 | 84 | 16 | 7 | 15 | 11 | 12 | 14 | 17 | +4 | You're It! |
+| 10 | 92 | 16 | 7 | 15 | 12 | 12 | 14 | 17 | +4 | Possession, Spectral Defenses |
+| 11 | 100 | 16 | 7 | 15 | 12 | 12 | 14 | 17 | +4 | Greater Multiattack |
+| 12 | 108 | 17 | 7 | 16 | 12 | 13 | 15 | 18 | +4 | Scaled statistics / attribute improvements |
+| 13 | 116 | 17 | 7 | 16 | 12 | 13 | 15 | 18 | +5 | Living Playthings |
+| 14 | 124 | 17 | 7 | 16 | 12 | 13 | 15 | 18 | +5 | Spectral Grasp |
+| 15 | 132 | 18 | 7 | 16 | 13 | 13 | 15 | 18 | +5 | Terrifying Shriek |
+| 16 | 140 | 18 | 7 | 17 | 13 | 14 | 16 | 19 | +5 | Scaled statistics / attribute improvements |
+| 17 | 148 | 18 | 7 | 17 | 13 | 14 | 16 | 19 | +6 | Legendary Resistance |
+| 18 | 156 | 19 | 7 | 17 | 13 | 14 | 16 | 19 | +6 | Flicker |
+| 19 | 164 | 19 | 7 | 17 | 13 | 14 | 16 | 19 | +6 | Forgotten Memories |
+| 20 | 172 | 19 | 7 | 18 | 14 | 15 | 18 | 20 | +6 | Forever Playtime |
+
+**Skills:** Deception, Stealth, Perception, Insight, Performance. **Saving throws:** Wisdom, Charisma.
+
+## Level-gated traits and actions
+
+- **L1 — Withering Touch (attack):** Melee reach 5 ft.; scaled normal necrotic damage.
+- **L1 — Ethereal Sight (trait):** See 60 ft. into the Border Ethereal from Material Plane and vice versa.
+- **L1 — Incorporeal Movement (trait):** Move through creatures and objects as difficult terrain. Ending turn inside an object deals 1d10 force damage; move to nearest accessible unoccupied space if still embedded.
+- **L1 — Undead Nature (trait):** Requires no air, food, drink or sleep; darkvision 60 ft.; fly 40 ft. (hover).
+- **L1 — Haunting Weaknesses (trait):** Disadvantage on attack rolls and ability checks in sunlight; disadvantage on attacks against a creature visibly presenting a holy symbol.
+- **L2 — Play with Me (action):** One visible hero within 30 ft. makes scaled Wisdom save or must use up to half their available movement on their next turn approaching a visible haunted toy by a safe route. No forced movement into known damaging hazards; no effect if no safe route. One application per target per round.
+- **L3 — Poltergeist (action):** Hurl an unattended small object at one visible enemy within 30 ft.; scaled Dexterity save, H d6 bludgeoning on failure, half on success.
+- **L5 — Multiattack (trait):** Two Withering Touch attacks per Attack action.
+- **L5 — Cold Immunity (trait):** Immune to cold damage.
+- **L6 — Phantom Chill (action):** Enemies within 15 ft. make scaled Constitution saves; H d6 cold and speed reduced by 10 ft. until end of next turn on failure; half damage and no slow on success. Nonstacking, one activation across Ghosts per round.
+- **L6 — Necrotic Immunity (trait):** Immune to necrotic damage.
+- **L7 — Etherealness (action):** Once per encounter enter Border Ethereal; visible from Material Plane but cannot affect or be affected by creatures there. May return as action; automatically returns at start of next turn. No indefinite immunity or encounter escape.
+- **L8 — Elemental Resistance (trait):** Resistant to acid, fire, lightning and thunder.
+- **L9 — You're It! (bonus action):** Once per encounter mark one visible hero within 60 ft. for up to three rounds. Know marked target's location within 60 ft. on same plane and gain 10 ft. movement when pursuing. Marked hero can transfer mark by spending an action to touch a willing ally, or hitting another hero with a touch attack. One mark per encounter at a time; no stacked speed boosts.
+- **L10 — Possession (action):** Recharge 6. Visible humanoid within 5 ft. makes scaled Charisma save. On failure Ghost disappears into target for up to 1 minute; target remains aware but incapacitated and loses control. On possessed target's turn Ghost may move using target's speed and make one melee attack (scaled attack bonus, H d6 bludgeoning), never use class features, spell slots or intentional self-harm. Target repeats Charisma save at end of each turn. Ends on success, body at 0 HP, Ghost ending as bonus action, turn undead forcing it out or similar exorcism; Ghost reappears in accessible unoccupied space within 5 ft. Ghost cannot be directly targeted while possessing except by effects that expel or turn it. After successful initial save or possession ending, target immune for encounter. Maximum one concurrent possession across Ghosts.
+- **L10 — Spectral Defenses (trait):** Resistant to nonmagical bludgeoning, piercing and slashing; immune to paralyzed and petrified conditions.
+- **L11 — Greater Multiattack (trait):** Three Withering Touch attacks per Attack action.
+- **L13 — Living Playthings (action):** Once per encounter animate one nearby unattended haunted toy using normal summoned-ally statistics from Lair Scaling. Maximum one active summoned toy across encounter; no recursive summoning or extra Essence.
+- **L14 — Spectral Grasp (action):** One enemy within 5 ft. makes scaled Constitution save or is restrained until end of its next turn. No damage or additional attacks.
+- **L15 — Terrifying Shriek (action):** Recharge 5–6. Enemies within 30 ft. who can hear make scaled Constitution save or stunned until end of their next turn. At most one Shriek across Ghosts per round; successful save grants immunity to Shriek for remainder of encounter.
+- **L17 — Legendary Resistance (trait):** Once per day turn a failed save into success.
+- **L18 — Flicker (legendary action):** Once per round at end of another creature's turn, move up to 10 ft. without provoking opportunity attacks. No additional attacks.
+- **L19 — Forgotten Memories (action):** Once per encounter create a familiar, illusory memory in a 15-ft radius within 60 ft. Enemies in area make scaled Wisdom save or cannot take reactions and have disadvantage on next attack before end of their next turn. Do not invent a hero's personal history; invite player to describe a harmless memory. No stacking or early campaign clue.
+- **L20 — Forever Playtime (trait):** Possession recharges on 5–6; Legendary Resistance twice per day. All possession duration, immunity and concurrent limits remain.
+
+## Campaign identity
+
+The Ghost embodies the mansion's stolen childhood and loneliness; it wants playmates forever. Its supernatural games, toys and music box distinguish it from the Banshee's grief. Do not reveal former identities before the appropriate ordered clue. Essence of Terror remains the ability to cast Fear once per day, with a ghostly shimmer clinging to the hero's shadow. Preserve original art, token and map. This profile supersedes fixed CR and legacy boss/minion rules. Playtesting pending.

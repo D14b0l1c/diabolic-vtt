@@ -1,0 +1,195 @@
+{
+  "name": "Frankenstein's Monster",
+  "baseLevel": 1,
+  "maxLevel": 20,
+  "baseAttributes": {
+    "str": 16,
+    "dex": 10,
+    "con": 15,
+    "int": 10,
+    "wis": 11,
+    "cha": 7
+  },
+  "attributeIncreases": [
+    {
+      "level": 4,
+      "str": 1,
+      "con": 1,
+      "wis": 1,
+      "int": 1
+    },
+    {
+      "level": 8,
+      "str": 1,
+      "con": 1,
+      "wis": 1,
+      "int": 1
+    },
+    {
+      "level": 12,
+      "str": 1,
+      "con": 1,
+      "wis": 1,
+      "int": 1
+    },
+    {
+      "level": 16,
+      "str": 1,
+      "con": 1,
+      "wis": 1,
+      "int": 1
+    },
+    {
+      "level": 20,
+      "str": 1,
+      "con": 1,
+      "wis": 1,
+      "int": 1
+    }
+  ],
+  "skills": {
+    "athletics": "str",
+    "perception": "wis",
+    "intimidation": "cha"
+  },
+  "saves": [
+    "str",
+    "con"
+  ],
+  "scaling": {
+    "hp": {
+      "base": 20,
+      "perLevel": 12
+    },
+    "ac": {
+      "base": 12,
+      "levelDivisor": 3
+    },
+    "dc": {
+      "base": 10,
+      "levelDivisor": 2
+    },
+    "damage": {
+      "dieSides": 10
+    }
+  },
+  "abilities": [
+    {
+      "level": 1,
+      "name": "Slam",
+      "kind": "attack",
+      "description": "5-ft melee bludgeoning damage using d10."
+    },
+    {
+      "level": 1,
+      "name": "Construct Nature",
+      "kind": "trait",
+      "description": "Darkvision 60 ft.; understands creator's language but cannot speak. Immune to effects altering its form. Fire vulnerability; disadvantage on attacks and checks while standing in water."
+    },
+    {
+      "level": 2,
+      "name": "Grasping Strike",
+      "kind": "attack",
+      "description": "Replace one slam with normal 2014 grapple contest; one grapple per Monster."
+    },
+    {
+      "level": 3,
+      "name": "Unnatural Vitality",
+      "kind": "trait",
+      "description": "Advantage on saves against max-HP reduction; no immunity to ordinary damage."
+    },
+    {
+      "level": 5,
+      "name": "Multiattack",
+      "kind": "trait",
+      "description": "Two slams per Attack action; gain cold resistance."
+    },
+    {
+      "level": 6,
+      "name": "Stitched Regeneration",
+      "kind": "trait",
+      "description": "At start of turn with at least 1 HP heal L HP; fire or radiant damage since last turn suppresses next regeneration."
+    },
+    {
+      "level": 7,
+      "name": "Lightning Absorption",
+      "kind": "trait",
+      "description": "Lightning damage instead heals up to L HP total per round; grounded circuit disables conversion (normal lightning damage). Gain necrotic immunity."
+    },
+    {
+      "level": 9,
+      "name": "Enraged",
+      "kind": "bonus action",
+      "description": "Once per encounter after losing at least 2H HP in one turn, rage for two rounds: advantage on first attack each turn, speed +10 ft., no reactions; approach nearest visible enemy."
+    },
+    {
+      "level": 10,
+      "name": "Crushing Grip",
+      "kind": "trait",
+      "description": "Creature grappled by Monster also restrained; Monster can attack only that creature while maintaining grip. Gain paralyzed immunity."
+    },
+    {
+      "level": 11,
+      "name": "Greater Multiattack",
+      "kind": "trait",
+      "description": "Three slams per Attack action; one may be grapple."
+    },
+    {
+      "level": 13,
+      "name": "Thunderous Roar",
+      "kind": "action",
+      "description": "Recharge 6; enemies within 15 ft. Constitution save, H d10 thunder and stunned until end of next turn on failure, half/no stun success; one activation across Monsters per round."
+    },
+    {
+      "level": 14,
+      "name": "Brutal Charge",
+      "kind": "action",
+      "description": "Move up to speed then one target within reach makes Strength save, H d10 bludgeoning and prone on failure, half/no prone success."
+    },
+    {
+      "level": 15,
+      "name": "Electric Surge",
+      "kind": "action",
+      "description": "Once per encounter while circuit active, one target within 30 ft. Dexterity save 2H d10 lightning, half on success; one activation across Monsters per round."
+    },
+    {
+      "level": 17,
+      "name": "Legendary Resistance",
+      "kind": "trait",
+      "description": "Once per day."
+    },
+    {
+      "level": 18,
+      "name": "Staggering Advance",
+      "kind": "legendary action",
+      "description": "Once per round move half speed without opportunity attacks; no attack."
+    },
+    {
+      "level": 19,
+      "name": "Reinforced Stitches",
+      "kind": "trait",
+      "description": "Regeneration increases to 2L HP; same suppression and living requirement."
+    },
+    {
+      "level": 20,
+      "name": "Unfinished Creation",
+      "kind": "trait",
+      "description": "Legendary Resistance twice/day; Enraged lasts three rounds."
+    }
+  ],
+  "defenses": {
+    "conditionImmunities": [
+      "charmed",
+      "exhaustion",
+      "frightened",
+      "poisoned"
+    ],
+    "damageImmunities": [
+      "poison"
+    ],
+    "resistances": [],
+    "vulnerabilities": [
+      "fire"
+    ]
+  }
+}

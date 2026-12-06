@@ -22,34 +22,30 @@ audience: dm
 
 ![[17 Black Cat Library map.jpg]]
 
-## Scene (to write)
+## Scene — DM runbook
 
-- **What they see:** 
-- **Trick / trap / puzzle:** 
-- **The fight:** 
-- **Treasure / essence:** 
-- **Exits:** 
+D20 result 18; original map 35 x 30. Place props in accessible positions, not necessarily printed on map. L is locked highest active hero level, H = ceil(L/2).
+
+> Books turn their own pages beneath a crooked ladder. A black cat crosses your path, then another reflection crosses in the opposite direction. A book falls open to a page titled 'Nine Lives.'
+
+- **Puzzle / counterplay:** Reverse the Omen: find a horseshoe, silver bell and unbroken mirror using medium Investigation or Perception; place them on marked reading desk (one action per object). Completion disables Nine Lives and bad-luck twist for encounter. Each item is a harmless prop, not an extra reward.
+- **Fight:** D4 [[Black Cat]] per committed group; sum matching destinations, full individual HP, no automatic minions. Use unlocked profile abilities only; special actions replace Attack action.
+- **Essence:** a tiny black paw print suspended in silver mist. One Essence of Mischief per successful committed group roll after all required monsters fall; resolve containment at reunion.
+- **Clue:** an appropriate prop may deliver the next ordered clue only upon new highest unique bottled milestone. No premature guest identities or storyline revelations.
+- **Exit:** bookcase passage opens to hall.
 
 ## Encounter setup
 
-Build it with [[Lair Scaling]] (boss = the L row, × heroes present ÷ 3 for HP).
+Each group rolls D6; identical twist effects apply once. Scaled save DC uses profile; medium DC 12 + floor(L/3), easy DC 10 + floor(L/4).
 
-- **Boss:** [[Black Cat]]
-- **Minions:** **alley cats** (they always flank) or **shadow kittens** (they teleport 15 ft between shadows). Count: T1 **1d4** · T2 **1d4+2** · T3 **1d6+4**, then −1 per missing hero (min 1). Toughness: **1d6** (1–2 weak · 3–5 normal · 6 one elite).
-- **Lair twist (roll 1d6):**
-
-| d6 | Twist |
+| D6 | Twist |
 |---|---|
-| 1–2 | **Bad luck:** the first natural 20 rolled by a hero in this lair counts as a natural 1. |
-| 3–4 | **Toppling shelves:** books crash down at initiative 20 in a 10-ft square: Dex save (lair DC) or H d6 and prone. |
-| 5–6 | **Nine lives:** the cat comes back once with half HP when killed (in addition to its own abilities). |
+| 1–2 | Bad luck: first successful attack roll by each hero may be rerolled once, keeping lower result, except natural 20, death saves and campaign dice. Ends when puzzle solved. |
+| 3–4 | Toppling shelves: mark a 10-ft square on initiative 20; at next initiative 20 Dexterity save H d6 bludgeoning half, prone on failure. One marker at a time. |
+| 5–6 | Nine lives: one chosen rolled Cat gains one additional Nine Lives use if unlocked; at L1–4 may instead return once at 1 HP. Puzzle disables this return too. |
 
 Size: 35 x 30 squares
 
-## Tokens on this page
+## Repeat visits
 
-| Token | Represents | Layer | GM notes |
-|---|---|---|---|
-| - | - | objects | - |
-| - | - | objects | - |
-| - | - | objects | - |
+Roll fresh D4 quantities. Repeated twist effect advances to next distinct effect, wrapping. Familiar trap checks have advantage; add one telegraphed hard trap: Cursed Ladder: Dexterity save, bludgeoning damage; prone on failure. DC 14 + floor(L/2), H d10 damage, half on success; once. Monsters remember heroes, props rearrange; no extra attacks or automatic elite minions. Follow [[Dungeon Master's Guide]] for death, reunion and clock.
