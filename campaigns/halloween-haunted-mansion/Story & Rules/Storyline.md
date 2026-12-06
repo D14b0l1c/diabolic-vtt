@@ -79,7 +79,7 @@ When a split party's rolls land on the **same number**, every group goes through
 - **Trap:** the old trap is still there **and** the heroes know it (advantage on the save), but there's a new one at hard DC.
 - **Essence:** a second copy of the same Essence. A hero can't absorb the same kind twice (bottle it, or another hero takes it).
 - **Clue:** still counts as a cleared lair, so it gives the next clue.
-- **Umbraeth:** two copies of the same Essence give him that power at **one tier higher** (T1 → T2, T2 → T3, T3 → double the dice) instead of a second power.
+- **Umbraeth:** copies of the same Essence **stack** into one stronger power (2 copies = one tier higher, 3 = two tiers + HP, and so on). See *Stacked Essences* in [[Umbraeth Essence Powers]].
 
 ### Alistair clues (one per lair, in the order lairs are cleared, whichever lair it is)
 | Lair # cleared | Clue found in the lair | What it reveals |
