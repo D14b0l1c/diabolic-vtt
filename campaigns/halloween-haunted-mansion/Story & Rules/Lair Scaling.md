@@ -4,6 +4,11 @@ type: "rules"
 tags:
   - "dnd/rules"
   - "halloween-mansion"
+  - "dnd"
+  - "dnd/5e"
+  - "campaign/halloween-haunted-mansion"
+  - "audience/dm"
+audience: dm
 ---
 # Lair Scaling: run any lair at any level
 
