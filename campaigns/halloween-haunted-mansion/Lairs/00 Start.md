@@ -120,6 +120,16 @@ Each hero makes one mandatory roll sequence before the first lair: **1d4** (1 or
 
 After each cleared lair, each participating hero may accept or decline another D4 → D20 sequence, plus earned bonus opportunities. All previously acquired modifiers remain and stack across the campaign; only the opportunity to roll resets. Record cumulative effects. Treats affect only the receiving hero. Tricks accumulate in a shared ledger affecting all hostile monsters, including lair bosses, minions and Umbraeth; Alistair and Shadeclaw are excluded. See [[Tricks-or-Treats]] for the authoritative rules.
 
+## Hidden opening reward — Existing Halloween candy (DM only)
+
+Before the first Devil's Die expedition, if any hero asks Alistair about the Halloween candy they brought into the mansion, unlock this reward for **every hero**, regardless of who asked or the party's trust. Alistair does not volunteer the information.
+
+> Alistair: "Ah, the sweets you brought with you! It appears the mansion has imbued them with a rather unusual enchantment. Allow me to show you."
+
+Each hero rolls **1d20 once for quantity** (1–20 magical Treats), then rolls **one additional d20 per Treat** on the existing Treat table. No D4 is rolled; all results are Treats. Apply the results to that hero individually, stacking duplicate modifiers with all existing and future candy effects throughout the campaign. Candy of Restoration retains its original instantaneous effect, not a stored repeatable heal.
+
+This is a one-time party-wide discovery, separate from the mandatory opening D4 → D20 roll. It costs no clock time or Devil's Die slots. Record each hero's quantity, effect rolls and cumulative bonuses; mark the reward claimed so subsequent questions cannot trigger it again.
+
 ### 7. Launch a lair — repeat this every time
 
 1. Check unique bottled progress and remaining slots (10 minus committed rolls); no new expeditions after 5/5 or ten rolls. Ask the heroes to declare their plan to Alistair **before** any roll: together or split, who goes with whom, and who rolls.
