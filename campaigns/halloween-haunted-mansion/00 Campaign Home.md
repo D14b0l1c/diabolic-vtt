@@ -16,7 +16,7 @@ tags:
 - [[Lair Scaling]]: one table to run any lair at any level, together or split
 
 ## The big idea
-Every lair drops an **Essence**. Gather **5** to summon [[Umbraeth, Lord of Shadows]]. Which essences the party picks decides his powers.
+Every lair drops an **Essence**. Gather **5** to summon [[Umbraeth, Lord of Shadows]]. The **Devil's Die** (1d20, rolled 5 times) decides which lairs they face, so luck decides his powers.
 
 ## Rules & handouts
 - [[Essence]]: the 20 essences (player buffs and visual effects)
