@@ -19,6 +19,7 @@ image: "[[00 Start map.jpg]]"
 - **Trick / trap / puzzle:** none here; the hall is safe... for now. Each time they return, use the next "house gets worse" moment from [[Storyline]].
 - **The fight:** none. If the heroes attack Alistair, he simply isn't there anymore, and the trust track drops by 1.
 - **Treasure / essence:** the **TRICK or TREAT** bowl: each hero rolls once on [[Tricks-or-Treats]] before the first lair.
+- **Before every door:** the heroes tell Alistair whether they team up or split, and who goes where (see [[Storyline]]).
 - **Exits:** the doors chosen by rolling **1d20 five times**; a number rolled twice = that lair is entered twice. The other doors stay locked. The front door won't open until dawn.
 
 Size: 30 x 30 squares
