@@ -17,18 +17,18 @@ audience: dm
 ---
 # Lair run - {{title}}
 
-**Lair:** [[ ]] · **L (highest hero level):** · **H:** · **Heroes present:**
+**Lair:** [[ ]] · **Locked L (highest active hero level):** · **H:** · **Heroes present:**
 **Clock before:** · **Unique bottled types before:** /5
 
 ## Plan told to Alistair
-- Team up / split: · Who goes where: · Who rolled: · Devil's Die result (d20):
+- Team up / split: · Who goes where: · Who rolled: · Devil's Die result (d20): · Monster quantity (d4):
 - How they told him (polite / clever / rude / lie): · Trust change: · Hint given:
 
-- Other group in this lair (same roll)? Their minions/twist:
+- Other group in this lair (same roll)? Their D4 quantity/twist: · Combined quantity:
 
 ## Numbers from [[Lair Scaling]]
-- Boss HP (× heroes ÷ 3): · AC: · Attack: · DC: · Damage:
-- Minions: × (HP · AC · attack · damage)
+- Individual monster HP: · AC: · Attack: · DC: · Damage:
+- Monster IDs · current/max HP · unlocked abilities · usage/recharge · conditions · summoned allies if applicable:
 - Trap DC:
 
 ## What happened
@@ -69,4 +69,4 @@ audience: dm
 - Between-session long rest recorded (no clock cost):
 
 - First valid Devil's Die result · invalid/duplicate correction · deliberate violation (if any):
-- Actual encounter members after merge · solo aid eligibility · repeat/merge attack modifier (maximum +1 combined) · prior and current twists:
+- Actual encounter members after merge · solo aid eligibility · repeat trap and distinct twist · prior and current twists:
