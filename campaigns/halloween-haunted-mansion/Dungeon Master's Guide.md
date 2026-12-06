@@ -38,6 +38,15 @@ DC 15 Wisdom containment, voluntary consumption permitted. Consumed powers and m
 ## Death
 Confirmed death removes personal Treats, absorbed powers and marks; retain shared Tricks, levels, equipment and bottles. No repeat hidden candy reward. Shadeclaw recalls dead solo heroes automatically; surviving companions recover group bodies; entire failed split groups may be recalled. No unearned Essence. Entire party death ends campaign. Alistair preserves bodies in stasis; sacrifice one bottle per resurrection before summoning, revive at half maximum HP rounded down (minimum 1). No extra clock cost. Losing the last bottle of a type reduces progress; highest milestone never repeats. No Alistair resurrection during final combat. Reveal revival options when relevant.
 
+## Character advancement and recovery
+
+- Starting characters are levels 1–4. Each newly achieved highest unique bottled Essence milestone (1–5) grants every hero one level, up to five increases. Consumed Essences, duplicates and replacement bottles for previously achieved milestones do not grant levels.
+- Apply advancement only after all simultaneous groups resolve and reunite. Follow 2014 class advancement for maximum HP, Hit Dice, proficiency, features and spellcasting. For a living hero, increase current HP by the increase in maximum HP (not a full heal); this does not revive a dead hero. Newly gained spell slots and class abilities are available; previously expended resources remain expended until their normal recovery condition. An increase to a resource's capacity grants the additional capacity, not a refill of spent uses.
+- Each participating living hero receives one short rest after a successful lair, unless forfeited. Resolve it at reunion; no extra clock cost. Spend available Hit Dice and recover short-rest resources according to the class rules. No repeated discretionary rests in the hall, including while waiting for midnight.
+- A long rest is granted between real-world game sessions, not on demand. It costs no mansion clock time; apply 2014 recovery rules (full HP, spent Hit Dice up to half total, minimum one, and appropriate class resources). These are campaign-specific exceptions to normal rest durations. Dead heroes cannot rest.
+- Personal Treats, shared Tricks and absorbed Essence powers persist through rests, subject to their original usage limits. Confirmed death still removes personal Treats, absorbed powers and marks.
+- Record pending milestone levels for heroes in Alistair's stasis. Apply them upon resurrection before calculating half maximum HP (rounded down, minimum 1); do not restore lost buffs or grant a second award. 
+
 ## Ordered revelations
 One per highest unique bottled milestone, not per lair: Drevan portrait; Mara diary; contract; 1952 candy bag and child's voice; clock note. No mandatory check or trust gate; optional investigations may earn trust once per meaningful interaction. Never reveal unreached clues. See [[Storyline]] for full lore and dialogue.
 
@@ -53,4 +62,4 @@ At midnight use [[Umbraeth Scaling]] and [[Umbraeth Essence Powers]], exactly fi
 - Lairs 01–20 and monster sheets remain DM resources.
 
 ## Outstanding review
-Character health on leveling, rest recovery, final combat timing and remaining Devil's Die edge cases are not fully finalized. Balance and full repository consistency still require review. Do not expose hidden information by sharing the repository root or DM handouts.
+Final combat timing and remaining Devil's Die edge cases are not fully finalized. Balance and full repository consistency still require review. Do not expose hidden information by sharing the repository root or DM handouts.
