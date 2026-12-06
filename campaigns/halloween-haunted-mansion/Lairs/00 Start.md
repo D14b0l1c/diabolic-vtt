@@ -13,13 +13,13 @@ image: "[[00 Start map.jpg]]"
 
 ## Scene: Act 1 — The Invitation (DM runbook)
 
-**DM only.** Starting clock: **7:00 PM**. No combat, trap or mandatory puzzle in the entrance hall. This is the recurring hub for all five Essence rolls. Follow [[Storyline]], [[Campaign Rules]], [[Lair Scaling]], [[Session]] and [[Lair Run]]. Use the original 30 × 30 map.
+**DM only.** Starting clock: **7:00 PM**. No combat, trap or mandatory puzzle in the entrance hall. This is the recurring hub for all expeditions until five unique bottled Essences are secured. Follow [[Storyline]], [[Campaign Rules]], [[Lair Scaling]], [[Session]] and [[Lair Run]]. Use the original 30 × 30 map.
 
 ### 1. DM preparation
 
 - Confirm each player's 2014 D&D 5E character, starting level (1–4), sheet and token. Characters are supplied by the players. Ask what Halloween costume each is wearing before the transformation.
 - Review the table's horror boundaries and the Roll20 Safety Deck or equivalent. Use the gentler narration whenever needed.
-- Create a Session note. Record starting hero levels, highest level L, trust = 0 (secret), Essences = 0/5, Devil's Die rolls used = 0/5, clues revealed = 0/5, clock = 7:00 PM, and any candy effects.
+- Create a Session note. Record starting hero levels, highest level L, trust = 0 (secret), unique bottled Essences = 0/5, Devil's Die rolls used = 0 (no cap), clues revealed = 0/5, clock = 7:00 PM, and any candy effects.
 - Prepare the original map and existing NPC assets. Keep monster pages, secret clues and trust on the GM side. Share [[Campaign Rules]] as the player-facing handout when Alistair explains the challenge.
 - The opening is not counted as a lair, Essence, level-up or Devil's Die roll.
 
@@ -83,27 +83,27 @@ Use these objects as interactive points; allow inspection without a mandatory ro
 |---|---|
 | Front door | "It will open at dawn, if you have defeated the master." |
 | Twenty numbered doors | "Each leads to a creature that carries an Essence." |
-| Grandfather Clock | "Each Essence you return will bring us one hour closer to midnight." |
-| Five-hollow altar | "Five Essences will wake the master." |
+| Grandfather Clock | "Each different Essence you safely bottle will bring us one hour closer to midnight." |
+| Five-hollow altar | "Five different bottled Essences will wake the master." |
 | Devil's Die | "The house chooses its games. You choose your company." |
 | Candy bowl | "A little something for the journey. Let the die decide: trick or treat." |
 | Portraits | "The house has entertained many guests." Do not disclose who they were. |
 
 **Alistair's central explanation (from [[Storyline]]):**
 
-> "The master of this house sleeps. Wake him, defeat him, and the doors open at dawn. To wake him you need five Essences, and the creatures behind these doors carry them."
+> "The master of this house sleeps. Wake him, defeat him, and the doors open at dawn. To wake him you need five different bottled Essences, and the creatures behind these doors carry them."
 
 If asked about leaving, his past, the master or the origin of the house, keep the answers limited to what the heroes know. Do not reveal Mara, the bargain, the former guests, the binding, or the true meaning of the Essence marks. Those revelations follow the five ordered clues. Give the player-facing rules now.
 
 ### Essence collection — Alistair's vials
 
-Alistair provides five empty engraved glass vials as another form of permitted hospitality. This is not trust-gated and does not grant an Essence or consume a Devil's Die roll.
+Alistair provides five empty engraved glass vials (additional vials supplied as needed) as another form of permitted hospitality. This is not trust-gated and does not grant an Essence or consume a Devil's Die roll.
 
-> *Read aloud (Alistair):* "There is one more matter, honored guests. The creatures behind these doors possess Evil Essences. You must retrieve five. Should you possess the strength of will to resist their influence, these vessels will contain them. Should you fail, their power will become your own. You may also embrace their power willingly. But I caution you, not every gift comes without a price."
+> *Read aloud (Alistair):* "There is one more matter, honored guests. The creatures behind these doors possess Evil Essences. You must return with five different Essences safely bottled. If you consume one, its power is yours, but it cannot wake the master. Should you possess the strength of will to resist their influence, these vessels will contain them. Should you fail, their power will become your own. You may also embrace their power willingly. But I caution you, not every gift comes without a price."
 
 > *Turn it down:* "These five vessels can hold the magic you find. You may keep it safely bottled or accept its power."
 
-Explain the fixed DC 15 Wisdom save for attempted containment, voluntary absorption without a roll, and the one-of-each-type-per-hero limit. Record each Essence in the shared pool and its collector, state, buff, mark and corruption stage in the Lair Run note. Do not reveal the true origin of the Essences or the ultimate corruption consequence early. At midnight physical vials and absorbed abilities remain with the heroes; explain the opportunity to smash a filled vial to temporarily suppress the matching boss power. See [[Essence]] and [[Umbraeth Essence Powers]].
+Explain the fixed DC 15 Wisdom save for attempted containment, voluntary absorption without a roll, and the one-of-each-type-per-hero limit. Record only unique bottled types in the summoning pool; track every acquisition and its collector, state, buff, mark and corruption stage in the Lair Run note. Do not reveal the true origin of the Essences or the ultimate corruption consequence early. At midnight physical vials and absorbed abilities remain with the heroes; explain the opportunity to smash a filled vial to temporarily suppress the matching boss power. See [[Essence]] and [[Umbraeth Essence Powers]].
 
 ### 6. TRICK or TREAT — opening reward
 
@@ -120,8 +120,8 @@ After each cleared lair, each participating hero may accept or decline another D
 
 ### 7. Launch a lair — repeat this every time
 
-1. Check remaining rolls (5 minus rolls used). Ask the heroes to declare their plan to Alistair **before** any roll: together or split, who goes with whom, and who rolls.
-2. Together: one nominated hero rolls for everyone. Split: one roller per group; solo heroes roll for themselves. All split rolls happen before entry. If there are fewer rolls left than groups, someone must wait in the hall.
+1. Check unique bottled progress; no new expeditions after 5/5. There is no total roll cap. Ask the heroes to declare their plan to Alistair **before** any roll: together or split, who goes with whom, and who rolls.
+2. Together: one nominated hero rolls for everyone. Split: one roller per group; solo heroes roll for themselves. All split rolls happen before entry. Finish all committed groups before summoning.
 3. The first time splitting is suggested, give Alistair's warning:
 
 > "A word of caution, honored guests. The house measures you by your strongest. Whatever waits behind that door was made for the mightiest among you, whether or not the mightiest walks through it. Go alone only if you are ready to die alone."
@@ -139,9 +139,9 @@ After each cleared lair, each participating hero may accept or decline another D
 | Tries to swap, reroll or change plan after rolling | Trust −1; enforce original result; no short rest after that lair. |
 | Undecided after one real-time minute | Alistair rolls for everyone as one team. |
 
-5. Roll the Devil's Die (1d20) for each committed group. Record each result against the five-roll budget. Open the corresponding numbered lair. No swapping, rerolls or backing out.
+5. Roll the Devil's Die (1d20) for each committed group. Record each result in the unlimited expedition ledger. Open the corresponding numbered lair. No swapping, rerolls or backing out.
 6. Open the appropriate lair note and create a Lair Run note. Build the encounter using the highest-level hero in the campaign (excluding Alistair), H = ceil(L/2), party size, boss HP/attacks, minion count and toughness, twist, and trap DC from [[Lair Scaling]].
-7. For same-number simultaneous rolls, use one boss with combined hero HP scaling and +1 attack per turn; each group rolls its own minions and twist, merge matching twists; award an Essence and clue per roll. For repeat visits use the repeat rules in [[Storyline]]. For different split lairs, alternate every 15–20 minutes on cliffhangers.
+7. For same-number simultaneous rolls, use one boss with combined hero HP scaling and +1 attack per turn; each group rolls its own minions and twist, merge matching twists; award an Essence per roll; release ordered clues only as new unique bottled types advance progress. For repeat visits use the repeat rules in [[Storyline]]. For different split lairs, alternate every 15–20 minutes on cliffhangers.
 
 > *Read aloud:* The bone die clatters across the altar. A carved face opens its eyes. The numbered door swings open, and the air beyond it pulls you toward the darkness.
 >
@@ -151,9 +151,9 @@ If the number has already been played, the carved face grins. The door locks beh
 
 ### 8. Returning to the hall — Act 2 hub
 
-For each resolved roll, record the Essence (bottled or absorbed, recipient and mark), the next ordered clue, level increase for every hero, one optional Tricks-or-Treats roll sequence for each participating hero plus any earned bonus opportunities (retain all previous effects), and short rest unless forfeited. Long rests only between game nights. For split groups, reunite after their lairs and advance the clock once per returned Essence. The clock follows Essences, not elapsed real time.
+For each resolved roll, record the Essence (bottled or absorbed, recipient and mark), the next ordered clue and one level increase for every hero only for each new unique bottled type (maximum five), one optional Tricks-or-Treats roll sequence for each participating hero plus any earned bonus opportunities (retain all previous effects), and short rest unless forfeited. Long rests only between game nights. For split groups, reunite after their lairs and apply all progress, level-ups and candy rewards after reunification. Advance the clock only for each new unique bottled type, not duplicates, consumed Essences or elapsed time.
 
-| Essences returned | Clock | Hall escalation |
+| Unique bottled types | Clock | Hall escalation |
 |---|---|---|
 | 0 | 7:00 PM | The hall is safe for now. |
 | 1 | 8:00 PM | Portrait eyes follow the heroes; a painted guest silently screams. |
@@ -170,17 +170,17 @@ Gentler alternatives: portraits glance toward the heroes; the rug feels cold and
 
 Allow questions, roleplay and trust moments. Kindness, asking about his past, gentle confrontation with discovered evidence or protecting Shadeclaw may earn +1; cruelty, threats or using Shadeclaw as bait may cost −1. Do not reveal the numerical score. The fifth clue is the note tucked into the clock; deliver it before the midnight awakening narration. Never tie the clue to a particular door number.
 
-After the fifth Essence, no additional Devil's Die roll is permitted. Build Umbraeth using [[Umbraeth Scaling]] and [[Umbraeth Essence Powers]], including duplicate stacks and Alistair's trust-dependent participation. Use the existing Act 3 and ending text.
+After five unique bottled types are secured and all committed groups return, no additional Devil's Die roll is permitted. Build Umbraeth using [[Umbraeth Scaling]] and [[Umbraeth Essence Powers]], using only the five distinct summoning types and Alistair's trust-dependent participation. Use the existing Act 3 and ending text.
 
 ### 9. DM continuity checklist
 
 - [ ] Character introductions and transformations completed.
 - [ ] Alistair and Shadeclaw introduced; first trust test logged.
 - [ ] Rules shared; opening candy rolls logged.
-- [ ] Plan declared before each roll; no more than five total.
+- [ ] Plan declared before each roll; no new rolls after 5/5 unique bottled types.
 - [ ] Lair Run created and encounter numbers logged for each group.
 - [ ] Essences, clues, levels, rewards, rest and clock reconciled after return.
-- [ ] At five Essences, transition to midnight encounter.
+- [ ] At five unique bottled Essences, transition to midnight encounter.
 
 Size: 30 x 30 squares
 
