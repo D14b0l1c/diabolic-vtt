@@ -80,8 +80,15 @@ Tricks (Roll d20 for -1 Penalty to Monsters):
 20: Rotten Trick = -1 to a random stat (GM rolls).
 
 
-## Progression and rests
-Each new highest unique bottled milestone (1–5) grants every hero one level, including absent heroes. Replacing a sacrificed type cannot grant another level for an already achieved milestone. Rewards settle after reunion. Short rest after a cleared lair unless forfeited; long rest between game nights. Further recovery details remain subject to DM review.
+## Character advancement and recovery
+
+- Starting characters are levels 1–4. Each newly achieved highest unique bottled Essence milestone (1–5) grants every hero one level, up to five increases. Consumed Essences, duplicates and replacement bottles for previously achieved milestones do not grant levels.
+- Apply advancement only after all simultaneous groups resolve and reunite. Follow 2014 class advancement for maximum HP, Hit Dice, proficiency, features and spellcasting. For a living hero, increase current HP by the increase in maximum HP (not a full heal); this does not revive a dead hero. Newly gained spell slots and class abilities are available; previously expended resources remain expended until their normal recovery condition. An increase to a resource's capacity grants the additional capacity, not a refill of spent uses.
+- Each participating living hero receives one short rest after a successful lair, unless forfeited. Resolve it at reunion; no extra clock cost. Spend available Hit Dice and recover short-rest resources according to the class rules. No repeated discretionary rests in the hall, including while waiting for midnight.
+- A long rest is granted between real-world game sessions, not on demand. It costs no mansion clock time; apply 2014 recovery rules (full HP, spent Hit Dice up to half total, minimum one, and appropriate class resources). These are campaign-specific exceptions to normal rest durations. Dead heroes cannot rest.
+- Personal Treats, shared Tricks and absorbed Essence powers persist through rests, subject to their original usage limits. Confirmed death still removes personal Treats, absorbed powers and marks.
+- Heroes who die retain earned level milestones and receive any additional pending milestones when revived. The DM explains the revival procedure when relevant.
+
 
 ## Death and revival
 At 0 HP, use standard 2014 death saving throws: 1 = two failures; 2–9 = one failure; 10–19 = one success; 20 = regain 1 HP. Three successes stabilize; three failures kill. Normal damage and massive-damage rules apply. Unconsciousness is not death. Confirmed death removes all personal Treats, consumed Essence powers and marks; shared Tricks, levels, equipment and bottles remain. The DM resolves body recovery and explains available revival options when relevant. If the entire party dies, it is trapped forever.

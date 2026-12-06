@@ -117,7 +117,7 @@ The **numbers above don't change** with who shows up. Only these do:
 For simultaneous expeditions, settle new level-ups, clock milestones, ordered clues and candy effects after all committed groups return. Do not change another group's encounter stats mid-fight. Advance the clock 30 minutes per completed expedition round regardless of Essence outcome; allow at most ten expedition rounds. Levels and clues still follow unique bottled milestones.
 - The party gains **1 Essence** ([[Essence]]) per cleared roll ; **everyone gains 1 level only per new unique bottled type**, up to five total (see [[Campaign Rules]]). The collector chooses voluntary absorption or attempts containment (DC 15 Wisdom save); apply duplicate limits and record the vial or cumulative hero power and mark.
 - The hero(es) who cleared it may take **1 additional Tricks-or-Treats roll sequence (D4 → D20)** each, retaining and stacking previous effects ([[Tricks-or-Treats]]).
-- A **short rest** on the way back to the hall; a **long rest** only between game nights.
+- One **short rest** per participating living hero after a cleared lair, unless forfeited; resolve at reunion. **Long rest** only between game nights. Neither advances the clock.
 
 ## Worked examples
 **Solo level-1 hero while the party's best is level 4** (L = 4, even though the level-4 hero stayed in the hall): the boss uses the **L4 row**: HP 55 ÷ 3 = **19**, AC 13, +5 to hit, 2d8+2 per hit. The level-1 hero has about 10 HP, so one or two hits can drop them. This is intended: **the house wants them to team up.**
@@ -126,4 +126,13 @@ For simultaneous expeditions, settle new level-ups, clock milestones, ordered cl
 
 **Group of 3 at level 8 vs Demon Inferno Pit** (L = 8, H = 4): Demon HP **95**, AC 14, +7, 2 attacks of 3d8+4. Fire burst (recharge): 2 × 4d10 = **8d10**, Dex DC 14, half on a success. Minions: roll 1d4 + 2 → **3–6 imps** (HP 20, AC 13, +6, 1d6+4); on a 6 for toughness, one is an imp champion.
 
-Failed groups yield no unearned Essence. Resolve all groups before advancing the shared expedition round once. See [[Campaign Rules]] for confirmed death, recall and resurrection.
+Failed groups yield no unearned Essence. Resolve all groups before advancing the shared expedition round once. See [[Dungeon Master's Guide]] for confirmed death, recall and resurrection.
+
+## Character advancement and recovery
+
+- Starting characters are levels 1–4. Each newly achieved highest unique bottled Essence milestone (1–5) grants every hero one level, up to five increases. Consumed Essences, duplicates and replacement bottles for previously achieved milestones do not grant levels.
+- Apply advancement only after all simultaneous groups resolve and reunite. Follow 2014 class advancement for maximum HP, Hit Dice, proficiency, features and spellcasting. For a living hero, increase current HP by the increase in maximum HP (not a full heal); this does not revive a dead hero. Newly gained spell slots and class abilities are available; previously expended resources remain expended until their normal recovery condition. An increase to a resource's capacity grants the additional capacity, not a refill of spent uses.
+- Each participating living hero receives one short rest after a successful lair, unless forfeited. Resolve it at reunion; no extra clock cost. Spend available Hit Dice and recover short-rest resources according to the class rules. No repeated discretionary rests in the hall, including while waiting for midnight.
+- A long rest is granted between real-world game sessions, not on demand. It costs no mansion clock time; apply 2014 recovery rules (full HP, spent Hit Dice up to half total, minimum one, and appropriate class resources). These are campaign-specific exceptions to normal rest durations. Dead heroes cannot rest.
+- Personal Treats, shared Tricks and absorbed Essence powers persist through rests, subject to their original usage limits. Confirmed death still removes personal Treats, absorbed powers and marks.
+- Record pending milestone levels for heroes in Alistair's stasis. Apply them upon resurrection before calculating half maximum HP (rounded down, minimum 1); do not restore lost buffs or grant a second award. 

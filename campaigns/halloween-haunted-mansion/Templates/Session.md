@@ -66,3 +66,9 @@ audience: dm
 - Hero · confirmed death · lost Treats / absorbed powers / marks · body recovered:
 - Stasis / resurrected · sacrificed bottle type · unique count before/after · HP:
 - Highest level/clue milestone already awarded (never repeat):
+
+## Advancement and recovery tracking
+- Highest unique milestone before/after · levels granted · pending levels for dead heroes:
+- Hero · old/new maximum HP · current HP increase · new Hit Dice/slots/features:
+- Short rest eligibility / forfeiture · Hit Dice spent · resources recovered:
+- Between-session long rest recorded (no clock cost):

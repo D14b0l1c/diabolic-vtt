@@ -61,3 +61,9 @@ audience: dm
 - Optional investigation / distinct trust adjustment (no clock cost):
 
 - Expedition round ID (shared by simultaneous groups) · success/failure · confirmed deaths · recall / body recovery · buffs removed:
+
+## Advancement and recovery tracking
+- Highest unique milestone before/after · levels granted · pending levels for dead heroes:
+- Hero · old/new maximum HP · current HP increase · new Hit Dice/slots/features:
+- Short rest eligibility / forfeiture · Hit Dice spent · resources recovered:
+- Between-session long rest recorded (no clock cost):
