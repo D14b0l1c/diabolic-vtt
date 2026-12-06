@@ -5,10 +5,16 @@ order: 17
 tags:
   - "dnd/lair"
   - "halloween-mansion"
+  - "dnd"
+  - "dnd/5e"
+  - "campaign/halloween-haunted-mansion"
+  - "audience/dm"
+  - "halloween-mansion/17-black-cat-library"
 monster: "[[Black Cat]]"
 essence:
   - "Essence of Mischief"
 image: "[[17 Black Cat Library map.jpg]]"
+audience: dm
 ---
 # Black Cat Library
 

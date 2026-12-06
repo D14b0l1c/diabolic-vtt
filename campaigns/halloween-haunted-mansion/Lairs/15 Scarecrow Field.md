@@ -5,10 +5,16 @@ order: 15
 tags:
   - "dnd/lair"
   - "halloween-mansion"
+  - "dnd"
+  - "dnd/5e"
+  - "campaign/halloween-haunted-mansion"
+  - "audience/dm"
+  - "halloween-mansion/15-scarecrow-field"
 monster: "[[Scarecrow]]"
 essence:
   - "Essence of Fear"
 image: "[[15 Scarecrow Field map.jpg]]"
+audience: dm
 ---
 # Scarecrow Field
 

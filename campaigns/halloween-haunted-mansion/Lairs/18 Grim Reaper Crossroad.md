@@ -5,10 +5,16 @@ order: 18
 tags:
   - "dnd/lair"
   - "halloween-mansion"
+  - "dnd"
+  - "dnd/5e"
+  - "campaign/halloween-haunted-mansion"
+  - "audience/dm"
+  - "halloween-mansion/18-grim-reaper-crossroad"
 monster: "[[Grim Reaper]]"
 essence:
   - "Essence of Mortality"
 image: "[[18 Grim Reaper Crossroad map.jpg]]"
+audience: dm
 ---
 # Grim Reaper Crossroad
 

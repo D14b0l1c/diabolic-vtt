@@ -5,10 +5,16 @@ order: 16
 tags:
   - "dnd/lair"
   - "halloween-mansion"
+  - "dnd"
+  - "dnd/5e"
+  - "campaign/halloween-haunted-mansion"
+  - "audience/dm"
+  - "halloween-mansion/16-sinister-clown-tent"
 monster: "[[Sinister Clown]]"
 essence:
   - "Essence of Deception"
 image: "[[16 Sinister Clown Tent map.jpg]]"
+audience: dm
 ---
 # Sinister Clown Tent
 

@@ -5,10 +5,16 @@ order: 13
 tags:
   - "dnd/lair"
   - "halloween-mansion"
+  - "dnd"
+  - "dnd/5e"
+  - "campaign/halloween-haunted-mansion"
+  - "audience/dm"
+  - "halloween-mansion/13-ghoul-cold-storage"
 monster: "[[Ghoul]]"
 essence:
   - "Essence of Torment"
 image: "[[13 Ghoul Cold Storage map.webp]]"
+audience: dm
 ---
 # Ghoul Cold Storage
 

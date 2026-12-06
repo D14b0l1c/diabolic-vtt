@@ -5,10 +5,16 @@ order: 12
 tags:
   - "dnd/lair"
   - "halloween-mansion"
+  - "dnd"
+  - "dnd/5e"
+  - "campaign/halloween-haunted-mansion"
+  - "audience/dm"
+  - "halloween-mansion/12-banshee-phantom-courtyard"
 monster: "[[Banshee]]"
 essence:
   - "Essence of Dread"
 image: "[[12 Banshee Phantom Courtyard map.jpg]]"
+audience: dm
 ---
 # Banshee Phantom Courtyard
 
