@@ -76,6 +76,8 @@ Then **−1 for each hero missing** from a full party of 3 (minimum 1).
 | Damage | 1d6 + H | 1d6+2 | 1d6+4 |
 
 ## Encounter builder (2 minutes, before the lair)
+
+Apply the shared cumulative [[Tricks-or-Treats]] penalties to every hostile boss and minion after building their scaled stats. Apply individual Treat bonuses only to the receiving hero. Do not multiply the shared penalties by party size.
 1. Find **L** (highest hero level in the campaign), **H**, the tier, and how many heroes are present.
 2. **Boss:** copy the L row from the boss table (HP × heroes present ÷ 3).
 3. **Minions:** roll **how many** and **how tough** (above); use the lair's minion type.
