@@ -1,0 +1,87 @@
+---
+campaign: "[[00 Campaign Home]]"
+type: "planning"
+tags:
+  - "dnd/planning"
+  - "halloween-mansion"
+---
+# Storyline: Halloween Haunted Mansion
+
+**DM only.** Tone: spooky-fun with **gore and tension**. Every read-aloud box has a *Turn it down* line you can swap in if the table needs a breather. Keep Roll20's **Safety Deck** handy.
+
+## The secret (what's really going on)
+- **250 years ago** the mansion belonged to the Drevan family. Young **Alistair Drevan** made a bargain with a shadow-thing called **Umbraeth** to save his little sister from the plague.
+- Umbraeth kept the bargain... and then **ate the house**. It turned Alistair into a **dhampir** and bound him as its servant "until the master is destroyed by those who carry five evils."
+- Every Halloween since, the house **lures trick-or-treaters inside**. The ones who failed became the **monsters in the lairs**. The Essences are what's left of their souls, twisted into evil.
+- Umbraeth sleeps **inside the walls**. Only when it's summoned in flesh, with 5 Essences, can it be killed. That's why Alistair needs the heroes. He has watched every group before them fail.
+- The **heroes' Essence marks** (pale skin, hollow eyes, pumpkin smell...) are the first step toward becoming monsters themselves. Destroying Umbraeth before dawn reverses them.
+
+## Act 1: The Invitation (session 1, [[00 Start]])
+**Clock: 7:00 PM.**
+
+> *Read aloud:* The last house on the street has no porch light, but the door is open, and somewhere inside a bowl of candy rattles like teeth. The moment you step over the threshold, the door slams. The candles flare green. Your skin splits like a costume being torn off, and what crawls out underneath is **you**, but sharper: steel in your hand, magic in your blood, a heartbeat like a war drum. On the stairs, a tall, pale man in a butler's coat bows. "Welcome, honored guests. We have been expecting you for a very long time."
+>
+> *Turn it down:* "...your costumes shimmer and become real: real armor, real holy symbols, real power."
+
+- **Alistair** gives the tour: the hall, the **20 doors** (each with a carved monster face), the **Grandfather Clock** with no hands, and the empty **altar** with 5 hollows.
+- What he says: "The master of this house sleeps. Wake him, defeat him, and the doors open at dawn. To wake him you need five Essences, and the creatures behind these doors carry them."
+- What he hides: that he's bound to Umbraeth, that the monsters were once guests, and what the Essence marks do.
+- **Shadeclaw** (his tiny dragon familiar) takes a liking to one hero and follows them around. He's the solo-run helper.
+- Hand out [[Campaign Rules]]. The heroes pick their first door.
+- **First trust test:** Alistair spills a candle and burns his hand. It heals instantly, smoking. How do the heroes react? (kindness +1, mockery or threats −1)
+
+## Act 2: The Five Doors (sessions 1–4, any 5 lairs)
+**Clock:** each Essence brought back = the clock grows a hand and strikes: **8, 9, 10, 11, midnight.**
+
+- Lairs can be run **together or split** (see [[Lair Scaling]]). Split runs: alternate between groups every 15–20 minutes and **end each switch on a cliffhanger**.
+- Between lairs, back in the hall:
+  - The heroes level up, roll Tricks-or-Treats and talk to Alistair (trust moments).
+  - **The house gets worse each hour** (use one per return):
+    1. **8:00:** the portraits' eyes follow you; one painted guest is screaming silently.
+    2. **9:00:** the carpet is wet. It's not water.
+    3. **10:00:** a door you didn't open is scratched from the inside.
+    4. **11:00:** you hear your own voices calling for help from behind the walls.
+
+### Alistair clues (one per lair, in the order lairs are cleared, whichever lair it is)
+| Lair # cleared | Clue found in the lair | What it reveals |
+|---|---|---|
+| 1st | A **family portrait**, 250 years old: parents, a little girl, and a young man with platinum hair. A brass plate: *The Drevans*. | Alistair was the family's son, not a servant. |
+| 2nd | A **diary page** in his handwriting: *"Mara's fever won't break. The voice in the cellar says it can save her. It only wants the house."* | He made a bargain to save his sister. |
+| 3rd | A **contract signed in blood**: *"...to serve until the master is destroyed by those who carry five evils."* | He's bound, and he needs the heroes to win. |
+| 4th | The boss's dying words, in a child's voice: *"Trick or treat..."*, and a **trick-or-treat bag** with a name from 1952 sewn on it. | The monsters were guests like them. |
+| 5th | A **note tucked into the clock**: *"If these ones fail, I'll be alone again. Please let it be them."* | He wants to be free, and he's scared they'll fail. |
+
+### Trust track (DM keeps this secret, starts at 0)
+- **+1:** kindness to Alistair, asking about his past, confronting him gently with a clue, protecting Shadeclaw.
+- **−1:** threats, cruelty, using Shadeclaw as bait, treating him like furniture.
+
+## Act 3: Midnight (final session)
+> *Read aloud:* The clock strikes twelve, and the twelfth chime doesn't stop. It stretches into a scream. The five Essences tear themselves out of their bottles (and out of you), and pour into the altar. The shadows of the hall peel off the walls like wet wallpaper and stand up. They pile into something huge. Twelve feet of night with a crown of horns and a mouth full of every scream this house has ever swallowed. **Umbraeth** opens its eyes. "Thank you for bringing me my dinner."
+>
+> *Turn it down:* "...the shadows gather into a towering shape with a crown of horns and eyes like dying stars."
+
+- Build Umbraeth with [[Umbraeth Scaling]] (L = highest hero level) and the 5 powers from [[Umbraeth Essence Powers]].
+- Heroes who absorbed an Essence feel it **pulled out** (no damage, but their mark flares for the whole fight).
+- **Alistair's choice (by trust):**
+  - **+2 or higher:** he turns on his master. Each round he does **one** helpful thing: breaks a hero out of Night's Grasp, ends a frightened condition, or makes Umbraeth lose its Shroud of Shadow for a round. When Umbraeth drops below half HP he shouts the master's weakness: *"It's afraid of the light!"* (radiant damage counts double for 1 round).
+  - **0 to +1:** he stands frozen by the altar until Umbraeth drops below half HP, then joins as above.
+  - **−1 or lower:** Umbraeth commands him to fight for **2 rounds** (one Eldritch Blast per round: +7 to hit, H d10 force). After that, the binding breaks and he collapses.
+- **Shadeclaw** can save one hero from dropping to 0 HP once in the fight (he takes the hit and vanishes in smoke, then returns at dawn).
+
+## Ending
+- **Umbraeth destroyed:** it splits like an overripe pumpkin, and **hundreds of trapped souls** pour out as glowing wisps: kids in costumes from every decade, laughing. The Essence marks fade from the heroes (each may keep one harmless trace: a pumpkin-spice smell, a glow in their eyes).
+- **Alistair:** at high trust, he ages 250 years in a heartbeat and smiles: "Mara, I'm coming." He leaves dust and a gold pocket watch for the heroes. At low trust, he simply walks out the front door into the sunrise without a word.
+- **Dawn:** the heroes wake on the porch of a burnt-out ruin, in their costumes, with **candy bags full**. In each bag is something that proves it was real (an Essence vial, now empty).
+- **If the heroes lose:** they wake in the hall at 7:00 PM... as portraits on the wall. A new group of trick-or-treaters walks in. (Sequel hook!)
+
+## Session plan (4–6 game nights)
+| Night | What happens |
+|---|---|
+| 1 | Act 1 + first lair (together) |
+| 2 | Lairs 2–3 (try a split night) |
+| 3 | Lairs 4–5 |
+| 4 | Midnight: Umbraeth + ending |
+| (5–6) | Extra if lairs run long or the group wants a split night per hero |
+
+## Next: lair scenes
+Each lair's **Scene** section has a read-aloud, trap, fight, clue spot and Essence moment. See the Lairs table on [[00 Campaign Home]].

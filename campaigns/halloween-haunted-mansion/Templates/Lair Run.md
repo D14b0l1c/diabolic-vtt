@@ -1,0 +1,35 @@
+---
+type: session
+date: {{date}}
+players: []
+lair: ""
+level_L:
+heroes_present:
+tags:
+  - dnd/session
+---
+# Lair run - {{title}}
+
+**Lair:** [[ ]] · **L (highest hero level):** · **H:** · **Heroes present:**
+**Clock before:** · **Essences in pool before:** /5
+
+## Numbers from [[Lair Scaling]]
+- Boss HP (× heroes ÷ 3): · AC: · Attack: · DC: · Damage:
+- Minions: × (HP · AC · attack · damage)
+- Trap DC:
+
+## What happened
+-
+
+## Essence
+- Grabbed by: · Wis save (DC 15): pass (bottled) / fail (absorbed: mark = )
+
+## Alistair
+- Clue found (#):
+- Trust track change: (now: )
+
+## Loot & candy
+- Tricks-or-Treats rolls:
+
+## Cliffhanger / next
+-

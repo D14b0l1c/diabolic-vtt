@@ -1,0 +1,214 @@
+---
+campaign: "[[00 Campaign Home]]"
+type: "handout"
+tags:
+  - "dnd/handout"
+  - "halloween-mansion"
+---
+# Essence
+
+> **Scaled version:** the Umbraeth Buffs below are the original high-level numbers. At the table, use [[Umbraeth Essence Powers]] (the Roll20 handout now matches that version).
+
+To summon [[Umbraeth, Lord of Shadows|Umbraeth]], you must gather 5 Evil Essences. Each combination of essences dramatically changes Umbraeth, transforming him into a terrifying demon that embodies the specific evils the players have collected. This creates a highly dynamic and replayable encounter, as Umbraeth evolves based on the players' choices, morphing to reflect the dark powers they’ve gathered throughout the campaign.
+
+When a player acquires an essence, they must make a Wisdom saving throw DC 15. If they fail, they consume the essence and gain the following buffs based on the type of essence.
+
+### 1. Essence of Dread
+Monster: [[Banshee]]
+Extracted from the haunting wail that embodies fear.
+
+Buff: Permanent advantage on Intimidation checks.
+
+Visual Effect: Eyes become slightly haunted or hollow.
+
+Umbraeth Buff:  Aura of Dread  – A 40 foot radius around Umbraeth causes creatures to be Paralyzed with fear if they fail a DC 23 Wisdom saving throw. Creatures within this aura are Frightened, and if they fail 3 saves in a row, they suffer 4d10 psychic damage and become incapacitated for 1 minute.
+
+### 2. Essence of Corruption
+Monster: [[Vampire]]
+Drawn from the seductive and dark power of the undead.
+
+Buff: Resistance to necrotic damage.
+
+Visual Effect: Skin becomes unnaturally pale, with dark veins visible.
+
+Umbraeth Buff:  Corrupting Bite  – Umbraeth’s bite deals 10d6 necrotic damage, and the target's Strength and Dexterity are reduced by 1d4 for 1 minute. Those reduced to 0 in either stat become thralls of Umbraeth.
+
+### 3. Essence of Frenzy
+Monster: [[Werewolf]]
+Reflects the primal, uncontrollable rage within the beast.
+
+Buff: Once per day, you can reroll a failed attack roll.
+
+Visual Effect: Slightly sharper teeth and nails.
+
+Umbraeth Buff:  Blood Frenzy  – Umbraeth gains advantage on melee attack rolls against creatures that aren’t at full health. Critical hits allow him to regain hit points equal to half the damage dealt.
+
+### 4. Essence of Decay
+Monster: [[Mummy]]
+Symbolizes the rot and decay of those who refuse to rest in death.
+
+Buff: Your attacks deal an additional 1d4 necrotic damage.
+
+Visual Effect: Fingers appear slightly withered or cracked.
+
+Umbraeth Buff:  Rotting Touch  – Umbraeth’s melee attacks deal an additional 6d8 necrotic damage. Any target hit must succeed on a DC 22 Constitution saving throw or suffer the *Mummy Rot* curse, reducing healing magic effectiveness by half.
+
+### 5. Essence of Suffering
+Monster: [[Zombie]]
+Reflects the pain and torment of a life prolonged unnaturally.
+
+Buff: Advantage on death saving throws.
+
+Visual Effect: A faint, sickly aura surrounds you.
+
+Umbraeth Buff:  Undying Resilience  – Umbraeth gains resistance to all non magical damage and can make a Constitution saving throw (DC 15) when reduced to 0 hit points to drop to 1 hit point instead, up to 3 times per encounter.
+
+### 6. Essence of Terror
+Monster: [[Ghost]]
+Captured from the unrelenting fear that the spirit brings.
+
+Buff: Gain the ability to cast *Fear* once per day.
+
+Visual Effect: A ghostly shimmer clings to your shadow.
+
+Umbraeth Buff:  Spectral Terror  – Umbraeth can phase through solid objects. Once per turn, he can also cause a creature to make a DC 22 Charisma saving throw or be possessed by his spirit for 1 minute.
+
+### 7. Essence of Witchcraft
+Monster: [[Witch]]
+Drawn from the arcane and sinister magic that fuels dark sorcery.
+
+Buff: Learn one additional spell from any school of magic (1st level or lower).
+
+Visual Effect: Eyes sparkle with arcane energy.
+
+Umbraeth Buff:  Dark Arcana  – Umbraeth can cast spells like *Finger of Death*, *Chain Lightning*, *True Seeing*, and *Disintegrate*. Additionally, he has advantage on all saving throws against magic.
+
+### 8. Essence of Mortality
+Monster: [[Grim Reaper]]
+Represents the inevitable power of death and the soul's passage.
+
+Buff: Once per day, you can stabilize a dying creature within 30 feet as a reaction.
+
+Visual Effect: A subtle black mist surrounds you.
+
+Umbraeth Buff:  Reaper’s Scythe  – Umbraeth wields a spectral scythe. Creatures reduced to 0 hit points by it must make a DC 22 Wisdom saving throw or be instantly killed, with their souls trapped by Umbraeth.
+
+### 9. Essence of Madness
+Monster: [[Haunted Doll|Creepy Dolls]]
+Reflects the twisted, fractured mind, instilling terror through innocence warped.
+
+Buff: Gain resistance to psychic damage.
+
+Visual Effect: Eyes occasionally shift unnaturally.
+
+Umbraeth Buff:  Mind Shatter  – Umbraeth’s presence warps reality. Any creature within 20 feet of him must succeed on a DC 22 Intelligence saving throw or suffer 3d10 psychic damage and become Confused as if affected by the *Confusion* spell.
+
+### 10. Essence of Despair
+Monster: [[Headless Horseman]]
+Symbolizes the endless search for what is lost and the despair it breeds.
+
+Buff: Once per day, cause an enemy to be frightened of you for 1 minute.
+
+Visual Effect: Your voice takes on a faint echo of sorrow.
+
+Umbraeth Buff:  Despairing Strike  – Umbraeth’s attacks cause mental anguish. Any creature hit must succeed on a DC 22 Charisma saving throw or have disadvantage on attack rolls and saving throws for 1 minute.
+
+### 11. Essence of Annihilation
+Monster: [[Demon]]
+Represents pure destruction and chaos, born from infernal realms.
+
+Buff: Once per day, deal an extra 2d6 fire damage on an attack.
+
+Visual Effect: Faint embers flicker around your hands.
+
+Umbraeth Buff:  Infernal Annihilation  – Umbraeth’s attacks deal an extra 4d10 fire or necrotic damage. Once per round, he can release a burst of chaotic energy dealing 10d8 fire and necrotic damage in a 30 foot radius.
+
+### 12. Essence of Undeath
+Monster: [[Skeleton]]
+Embodies the eternal, unnatural existence of animated remains.
+
+Buff: Resistance to poison damage.
+
+Visual Effect: Your bones occasionally crackle with energy.
+
+Umbraeth Buff:  Raise Undead  – Umbraeth can animate up to 10 skeletons or zombies within 120 feet. These undead remain under his control for 1 hour or until destroyed.
+
+### 13. Essence of Malice
+Monster: [[Frankenstein's Monster|Frankenstein’s Monster]]
+Represents the anger and hatred born from rejection and isolation.
+
+Buff: Advantage on all Strength checks.
+
+Visual Effect: Muscles seem slightly overgrown or strained.
+
+Umbraeth Buff:  Charged Malice  – Umbraeth’s attacks deal an additional 3d10 lightning or necrotic damage. If struck with a melee attack, the attacker takes 2d10 lightning damage in retaliation.
+
+### 14. Essence of Torment
+Monster: [[Ghoul|Ghoul]]
+Drawn from the never ending hunger and torment of the ghoul’s existence.
+
+Buff: Immunity to being frightened.
+
+Visual Effect: Dark circles under eyes, as if haunted by hunger.
+
+Umbraeth Buff:  Tormented Hunger  – Umbraeth gains a hunger for flesh, dealing an extra 4d8 psychic damage with his attacks. Any creature he bites must succeed on a DC 22 Constitution saving throw or be Paralyzed for 1 minute.
+
+### 15. Essence of Regeneration
+Monster: [[Troll]]
+Torn from the troll's endless hunger to heal and keep fighting.
+
+Buff: Once per day, as a bonus action, you regenerate 1d4 hit points at the start of each of your turns for 1 minute (only while you have at least 1 hit point).
+
+Visual Effect: A faint greenish tint creeps into your skin, and small cuts close on their own.
+
+Umbraeth Buff:  Unending Regeneration  – Umbraeth regains 20 hit points at the start of each of his turns. If he takes fire or acid damage, this does not work on his next turn.
+
+### 16. Essence of Trickery
+Monster: [[Goblin]]
+Drawn from their mischievous and deceptive nature.
+
+Buff: Gain the ability to cast *Invisibility* once per day.
+
+Visual Effect: A mischievous grin is often present.
+
+Umbraeth Buff:  Master of Deception  – Umbraeth can create up to 3 illusory duplicates of himself as per the *Mirror Image* spell. These duplicates last for 1 minute and can be re cast as a bonus action.
+
+### 17. Essence of Fear
+Monster: [[Scarecrow]]
+Represents fear manifesting in the heart of those who witness its eerie presence.
+
+Buff: Immunity to fear effects.
+
+Visual Effect: Your features become slightly more rigid and lifeless.
+
+Umbraeth Buff:  Fearful Gaze  – Umbraeth can target one creature within 60 feet. That creature must succeed on a DC 22 Wisdom saving throw or be Frightened for 1 minute. A Frightened creature must use its turn to move away from Umbraeth.
+
+### 18. Essence of Deception
+Monster: [[Sinister Clown|Clown]]
+Drawn from the twisted, misleading facade that clowns present.
+
+Buff: Gain proficiency in Deception if not already proficient.
+
+Visual Effect: Your smile becomes unnervingly wide.
+
+Umbraeth Buff:  Illusions of Madness  – Umbraeth can cast *Phantasmal Killer* at will. Creatures affected must make a DC 23 Intelligence saving throw or be Confused and frightened for 1 minute, taking psychic damage each turn.
+
+### 19. Essence of Mischief
+Monster: [[Black Cat|Black Cats]]
+Symbolizes bad luck, superstition, and the subtle workings of chaos.
+
+Buff: Advantage on Sleight of Hand checks.
+
+Visual Effect: Subtle cat like pupils in your eyes.
+
+Umbraeth Buff:  Bad Luck Aura  – Creatures within 20 feet of Umbraeth have disadvantage on attack rolls, saving throws, and skill checks.
+
+### 20. Essence of Harvest
+Monster: [[Pumpkin-Headed Monster|Pumpkin headed Monsters]]
+Embodies the dark, sinister power of a cursed harvest.
+
+Buff: Your critical hits deal an additional die of damage.
+
+Visual Effect: Your skin has an orange tint, and your scent has a faint pumpkin spice.
+
+Umbraeth Buff:  Harvest Reaper  – Umbraeth can summon a swarm of cursed pumpkin creatures once per round as a lair action. These creatures attack targets in the area, dealing 2d10 slashing damage each.
