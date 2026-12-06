@@ -9,7 +9,7 @@ tags:
 
 > **Scaled version:** the Umbraeth Buffs below are the original high-level numbers. At the table, use [[Umbraeth Essence Powers]] (the Roll20 handout now matches that version).
 
-To summon [[Umbraeth, Lord of Shadows|Umbraeth]], you must gather 5 Evil Essences. Each combination of essences dramatically changes Umbraeth, transforming him into a terrifying demon that embodies the specific evils the players have collected. This creates a highly dynamic and replayable encounter, as Umbraeth evolves based on the players' choices, morphing to reflect the dark powers they’ve gathered throughout the campaign.
+To summon [[Umbraeth, Lord of Shadows|Umbraeth]], you must gather 5 Evil Essences. Each combination of essences dramatically changes Umbraeth, transforming him into a terrifying demon that embodies the specific evils the players have collected. This creates a highly dynamic and replayable encounter, as Umbraeth evolves based on the lairs the Devil's Die sends the players into, morphing to reflect the dark powers they’ve gathered throughout the campaign.
 
 When a player acquires an essence, they must make a Wisdom saving throw DC 15. If they fail, they consume the essence and gain the following buffs based on the type of essence.
 

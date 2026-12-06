@@ -42,7 +42,7 @@ These add onto his base form from [[Umbraeth Scaling]]. He gains **one power for
 | 20 | Harvest (Pumpkin-Headed Monster) | **Harvest Reaper:** at initiative 20 each round, cursed pumpkins burst in 10-ft circles he picks: Dex save, **H d10 slashing**, half on a success. | 1 circle | 2 circles | 3 circles |
 
 ## Quick example (L = 7, H = 4, Save DC 14, tier T2)
-The party used Dread, Annihilation, Regeneration, Mischief and Harvest:
+The Devil's Die sent the party to the lairs holding Dread, Annihilation, Regeneration, Mischief and Harvest:
 - **Aura of Dread** 40 ft, Wis DC 14. Third failed save in a row: 4d10 psychic.
 - **Claws** add 4d6 fire. **Burst** (recharge 6), 20 ft: 4d8 fire + 4d8 necrotic, Dex DC 14.
 - **Regenerates 14 HP** each turn (fire or acid stops it).
