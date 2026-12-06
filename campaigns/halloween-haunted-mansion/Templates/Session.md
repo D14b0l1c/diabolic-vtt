@@ -41,3 +41,8 @@ tags:
 ## Shadeclaw final battle
 - Sacrifice (once per final fight): available / used · rescued hero:
 - Returns at dawn if Umbraeth is defeated:
+
+## Hidden opening candy conversion (DM only)
+- Discovered / claimed (once for entire party):
+- Triggering hero:
+- Each hero: quantity D20 · individual Treat D20 results · cumulative modifiers:
