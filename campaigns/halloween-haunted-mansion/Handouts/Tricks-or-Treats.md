@@ -67,3 +67,14 @@ Tricks (Roll d20 for -1 Penalty to Monsters):
 19: Trick of Blunders = -1 to Critical Hit range (e.g., crits only on 20)
 
 20: Rotten Trick = -1 to a random stat (GM rolls).
+
+## Hidden opening reward — Existing Halloween candy (DM only)
+
+Before the first Devil's Die expedition, if any hero asks Alistair about the Halloween candy they brought into the mansion, unlock this reward for **every hero**, regardless of who asked or the party's trust. Alistair does not volunteer the information.
+
+> Alistair: "Ah, the sweets you brought with you! It appears the mansion has imbued them with a rather unusual enchantment. Allow me to show you."
+
+Each hero rolls **1d20 once for quantity** (1–20 magical Treats), then rolls **one additional d20 per Treat** on the existing Treat table. No D4 is rolled; all results are Treats. Apply the results to that hero individually, stacking duplicate modifiers with all existing and future candy effects throughout the campaign. Candy of Restoration retains its original instantaneous effect, not a stored repeatable heal.
+
+This is a one-time party-wide discovery, separate from the mandatory opening D4 → D20 roll. It costs no clock time or Devil's Die slots. Record each hero's quantity, effect rolls and cumulative bonuses; mark the reward claimed so subsequent questions cannot trigger it again.
+
