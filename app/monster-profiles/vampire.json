@@ -1,0 +1,208 @@
+{
+  "name": "Vampire",
+  "baseLevel": 1,
+  "maxLevel": 20,
+  "baseAttributes": {
+    "str": 12,
+    "dex": 14,
+    "con": 12,
+    "int": 12,
+    "wis": 11,
+    "cha": 14
+  },
+  "attributeIncreases": [
+    {
+      "level": 4,
+      "str": 1,
+      "dex": 1,
+      "con": 1,
+      "wis": 1,
+      "cha": 1
+    },
+    {
+      "level": 8,
+      "str": 1,
+      "dex": 1,
+      "con": 1,
+      "int": 1,
+      "wis": 1,
+      "cha": 1
+    },
+    {
+      "level": 12,
+      "str": 2,
+      "dex": 1,
+      "con": 2,
+      "int": 1,
+      "wis": 1,
+      "cha": 2
+    },
+    {
+      "level": 16,
+      "str": 2,
+      "dex": 1,
+      "con": 2,
+      "int": 1,
+      "wis": 1,
+      "cha": 1
+    },
+    {
+      "level": 19,
+      "dex": 2
+    },
+    {
+      "level": 20,
+      "str": 2,
+      "con": 2,
+      "int": 2,
+      "wis": 1,
+      "cha": 1
+    }
+  ],
+  "skills": {
+    "deception": "cha",
+    "persuasion": "cha",
+    "stealth": "dex",
+    "perception": "wis",
+    "athletics": "str"
+  },
+  "saves": [
+    "dex",
+    "wis",
+    "cha"
+  ],
+  "abilities": [
+    {
+      "level": 1,
+      "name": "Unarmed Strike",
+      "kind": "attack",
+      "description": "Melee attack, reach 5 ft.; scaled normal bludgeoning damage. Instead of damage, grapple a target of eligible size; escape DC equals scaled save DC."
+    },
+    {
+      "level": 1,
+      "name": "Bite",
+      "kind": "attack",
+      "description": "Melee attack, reach 5 ft.; target must be willing, grappled by this vampire, restrained or incapacitated. Split scaled normal damage into piercing (rounded up) and necrotic (rounded down). Heal actual necrotic HP lost, capped at L HP between starts of this vampire's turns. At most one Bite per Attack action."
+    },
+    {
+      "level": 1,
+      "name": "Darkvision",
+      "kind": "trait",
+      "description": "Darkvision 120 ft."
+    },
+    {
+      "level": 1,
+      "name": "Vampire Weaknesses",
+      "kind": "trait",
+      "description": "Sunlight at start of turn deals H d10 radiant; disadvantage on attacks and ability checks while in sunlight. Running water at end of turn deals H d10 acid. Radiant damage or holy water suppresses regeneration at next start of turn. Cannot enter a residence without an occupant's invitation. A wooden stake driven into the heart while incapacitated in its resting place paralyzes it until removed."
+    },
+    {
+      "level": 2,
+      "name": "Spider Climb",
+      "kind": "trait",
+      "description": "Climb difficult surfaces including ceilings without a check."
+    },
+    {
+      "level": 3,
+      "name": "Charm",
+      "kind": "action",
+      "description": "One humanoid within 30 ft. who can see the vampire makes a Wisdom save against scaled DC. On failure charmed for up to 24 hours, treats vampire as trusted friend, and is willing for Bite; not direct mind control. Repeat save whenever vampire or its allies harm target. Ends on success, vampire's destruction, different plane, or vampire ending it as bonus action."
+    },
+    {
+      "level": 5,
+      "name": "Regeneration",
+      "kind": "trait",
+      "description": "Regain L HP at start of turn if at least 1 HP, not in sunlight or running water, unless radiant damage or holy water suppressed it since last turn. Independent of Bite healing cap."
+    },
+    {
+      "level": 5,
+      "name": "Multiattack",
+      "kind": "trait",
+      "description": "Two attacks per Attack action, maximum one Bite."
+    },
+    {
+      "level": 6,
+      "name": "Undead Resistance",
+      "kind": "trait",
+      "description": "Resistance to bludgeoning, piercing and slashing from nonmagical attacks."
+    },
+    {
+      "level": 7,
+      "name": "Bat Form",
+      "kind": "action",
+      "description": "Transform into a Tiny bat or revert; walking 30 ft., flying 60 ft. Other statistics unchanged. No Bite or Unarmed Strike in bat form."
+    },
+    {
+      "level": 9,
+      "name": "Wolf Form",
+      "kind": "action",
+      "description": "Transform into a Medium wolf or revert; speed 40 ft. Other statistics unchanged. No vampire-form attacks in wolf form."
+    },
+    {
+      "level": 10,
+      "name": "Enhanced Bite",
+      "kind": "trait",
+      "description": "Reduce target maximum HP by actual necrotic damage dealt, until long rest; minimum maximum HP 1. Bite healing remains capped at L per turn cycle."
+    },
+    {
+      "level": 11,
+      "name": "Greater Multiattack",
+      "kind": "trait",
+      "description": "Three attacks per Attack action, maximum one Bite."
+    },
+    {
+      "level": 13,
+      "name": "Mist Form",
+      "kind": "action",
+      "description": "Transform into mist or revert; fly/hover 20 ft., walking 20 ft.; no attacks, speech or object manipulation; may revert as action. Pass through small openings, treat liquids as solid, advantage on Strength, Dexterity and Constitution saves."
+    },
+    {
+      "level": 14,
+      "name": "Misty Escape",
+      "kind": "trait",
+      "description": "At 0 HP outside resting place, become mist unless in sunlight or running water, otherwise destroyed. Cannot revert at 0 HP; must reach designated coffin within 2 hours or be destroyed. Reverts there, paralyzed until at least 1 HP; regains 1 HP after 1 hour at 0 HP. Party must resolve coffin weakness before Essence award; these are creature recovery durations, not extra expedition rounds."
+    },
+    {
+      "level": 15,
+      "name": "Children of the Night",
+      "kind": "action",
+      "description": "Once per day, summon one bat or rat swarm (wolf outdoors), using normal scaled minion statistics from Lair Scaling. Arrives in 1d4 combat rounds, lasts 1 hour or until dismissed or summoner destroyed. At most one active summoned ally across all vampires in encounter; does not generate Essence."
+    },
+    {
+      "level": 17,
+      "name": "Legendary Resistance",
+      "kind": "trait",
+      "description": "Once per day turn a failed save into success."
+    },
+    {
+      "level": 18,
+      "name": "Legendary Movement",
+      "kind": "legendary action",
+      "description": "Once per round at end of another creature's turn, move up to speed without provoking opportunity attacks. No additional attacks."
+    },
+    {
+      "level": 19,
+      "name": "Greater Regeneration",
+      "kind": "trait",
+      "description": "Regeneration becomes 2L HP per turn, same suppression rules."
+    },
+    {
+      "level": 20,
+      "name": "Vampire Lord",
+      "kind": "trait",
+      "description": "Legendary Resistance becomes twice per day."
+    }
+  ],
+  "defenses": {
+    "conditionImmunities": [
+      "charmed",
+      "exhaustion",
+      "poisoned"
+    ],
+    "damageImmunities": [
+      "poison"
+    ],
+    "resistances": [],
+    "vulnerabilities": []
+  }
+}
