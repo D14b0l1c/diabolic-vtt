@@ -63,7 +63,9 @@ Introduce [[Alistair Drevan]] in character: courteous, formal, ancient, careful 
 
 **Alistair:** "My name is Alistair Drevan. I attend to the affairs of this house. I do apologize for the abrupt arrival. The house has its own peculiar manners."
 
-A tiny dragon, [[Shadeclaw]], emerges beside him, studies the heroes and takes a liking to one. Let that hero respond. Shadeclaw communicates simple impressions telepathically rather than speaking.
+A tiny dragon, [[Shadeclaw]], emerges beside him, studies the heroes and takes a liking to one. Let that hero respond. Shadeclaw communicates simple impressions telepathically rather than speaking. His affection does not restrict assistance to that hero.
+
+> *Read aloud:* A small dragon glides from behind Alistair's shoulder. An image of a piece of candy enters your mind, accompanied by unmistakable excitement. Alistair sighs. "Shadeclaw. Forgive him, honored guests. He has grown rather lonely in this house."
 
 **First trust test:** Alistair spills a candle and burns his hand; the wound immediately heals with a faint curl of smoke. Ask what the heroes do. Kindness +1 trust; mockery or threats −1. Keep the score private.
 
@@ -134,7 +136,7 @@ After each cleared lair, each participating hero may accept or decline another D
 |---|---|
 | Polite / asks advice | Trust +1; one honest lair hint after the roll. |
 | Clever plan | Advantage on initiative for that group. |
-| Solo hero | Shadeclaw accompanies them; one use of his solo aid per lair. |
+| Solo hero | Shadeclaw accompanies them (or projects himself into simultaneous solo lairs). Choose one aid per hero per lair: Winged Distraction, Dragon's Fortune or Protective Instinct. See [[Shadeclaw]] and [[Lair Scaling]]. Not trust-gated. |
 | Rude / threatening | Trust −1; no hint; roll the lair twist twice, use worse. |
 | Tries to swap, reroll or change plan after rolling | Trust −1; enforce original result; no short rest after that lair. |
 | Undecided after one real-time minute | Alistair rolls for everyone as one team. |
@@ -168,7 +170,7 @@ Gentler alternatives: portraits glance toward the heroes; the rug feels cold and
 
 **Alistair on return:** "Welcome back, honored guests. Another hour closer. May I see what you have brought?"
 
-Allow questions, roleplay and trust moments. Kindness, asking about his past, gentle confrontation with discovered evidence or protecting Shadeclaw may earn +1; cruelty, threats or using Shadeclaw as bait may cost −1. Do not reveal the numerical score. The fifth clue is the note tucked into the clock; deliver it before the midnight awakening narration. Never tie the clue to a particular door number.
+Allow questions, roleplay and trust moments. Kindness, asking about his past, gentle confrontation with discovered evidence, protecting, rescuing or showing genuine affection to Shadeclaw may earn +1; cruelty, threats, attacking or deliberately endangering Shadeclaw or using him as bait may cost −1. Score distinct interactions once. Do not reveal the numerical score. The fifth clue is the note tucked into the clock; deliver it before the midnight awakening narration. Never tie the clue to a particular door number.
 
 **Deadline:** The mansion starts at 7:00 PM. Each resolved Devil's Die roll costs 30 minutes regardless of Essence outcome (including each roll in a simultaneous or matching expedition). Maximum ten rolls; reserve one remaining slot per group before committing. Stop new rolls at five unique bottled types or midnight. If five types are secured early, prepare in the hall and summon at midnight; no extra expeditions or reward rolls while waiting. If fewer than five distinct types are bottled after the tenth roll, the heroes are consumed by the mansion forever; use the trapped-souls failure ending. The tenth roll may complete the objective. The final summoning may occur at 12:00 AM (midnight), including immediately after the tenth resolved roll. Umbraeth must be summoned no later than midnight and defeated before dawn. Failure to summon by midnight or defeat him before dawn traps the heroes forever. Do not reserve a lair slot for the final battle. Build Umbraeth using [[Umbraeth Scaling]] and [[Umbraeth Essence Powers]], using only the five distinct summoning types and Alistair's trust-dependent participation. Use the existing Act 3 and ending text.
 
