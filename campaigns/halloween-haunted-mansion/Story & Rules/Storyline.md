@@ -28,7 +28,7 @@ tags:
 - **Alistair** gives the tour: the hall, the **20 doors** (each with a carved monster face), the **Grandfather Clock** with no hands, and the empty **altar** with 5 hollows.
 - What he says: "The master of this house sleeps. Wake him, defeat him, and the doors open at dawn. To wake him you need five unique bottled Essences, and the creatures behind these doors carry them."
 - What he hides: that he's bound to Umbraeth, that the monsters were once guests, and what the Essence marks do.
-- **Shadeclaw** (his tiny dragon familiar) takes a liking to one hero and follows them around. He's the solo-run helper.
+- **Shadeclaw** (his tiny dragon familiar) takes a liking to one hero and follows them around. He's the solo-run helper; his affection for one hero does not restrict assistance to others. See [[Shadeclaw]] for the three selectable solo aids and simultaneous projections.
 - Alistair supplies five empty Essence vials (and extras as needed) as permitted hospitality and explains containment (DC 15 Wisdom) or voluntary absorption. Keep the true origin and long-term consequences secret. Hand out [[Campaign Rules]].
 - **The Devil's Die:** Alistair sets a huge bone d20 on the altar. "The house chooses its games. You choose your company." The heroes tell him their plan first (team up or split, who goes with whom, who rolls), **then** roll. Each roll makes that door's carved face open its eyes; the door swings open and the chosen heroes are pulled through. A number that has already been played makes the face **grin**: that lair is entered a second time.
 - **First trust test:** Alistair spills a candle and burns his hand. It heals instantly, smoking. How do the heroes react? (kindness +1, mockery or threats −1)
@@ -63,7 +63,7 @@ This is on purpose: the campaign **pushes the party to team up**. A lower-level 
 |---|---|
 | Politely, or they ask his advice | **Trust +1.** After the roll, he whispers one honest hint about that lair (its trap, its weakness, or its twist). |
 | They explain a clever plan (who covers whom, why) | He nods approvingly. That group gets **advantage on initiative** in its lair. |
-| A hero goes **alone** | He quietly sends **[[Shadeclaw]]** with them ("He gets bored."). This is the solo helper from [[Lair Scaling]]. |
+| A hero goes **alone** | He quietly sends **[[Shadeclaw]]** with them ("He gets bored."). Each solo hero can choose one aid per lair from [[Lair Scaling]], regardless of trust. |
 | Rudely, as orders, or with threats | **Trust −1.** No hint, and the lair's twist is rolled **twice** (DM picks the worse one). |
 | They try to swap rolls, reroll, or change the plan after rolling | The house won't allow it: the doors slam and drag the heroes through as rolled. **No short rest** after that lair, and **trust −1**. |
 | They won't decide | The clock ticks. After a minute of real-time arguing, Alistair rolls the die himself and sends **everyone** through as one team. |
@@ -98,7 +98,7 @@ When a split party's rolls land on the **same number**, every group goes through
 | 5th | A **note tucked into the clock**: *"If these ones fail, I'll be alone again. Please let it be them."* | He wants to be free, and he's scared they'll fail. |
 
 ### Trust track (DM keeps this secret, starts at 0)
-Use one shared party score, clamped to −10…+10. Award +1 for meaningful kindness, sincere interest in Alistair's past, gentle confrontation with clues, protecting Shadeclaw or polite requests for advice; −1 for cruelty, mockery, threats, treating him as furniture, using Shadeclaw as bait or attempting to change a committed roll. Score each distinct interaction once; repeated requests or scripted pleasantries do not farm trust. Existing plan-related hint, initiative, twist and rest rules remain in effect. Record changes privately and show relationship through roleplay, not numbers.
+Use one shared party score, clamped to −10…+10. Award +1 for meaningful kindness, sincere interest in Alistair's past, gentle confrontation with clues, protecting, rescuing or showing genuine affection to Shadeclaw or polite requests for advice; −1 for cruelty, mockery, threats, treating him as furniture, deliberately endangering, attacking or using Shadeclaw as bait or attempting to change a committed roll. Score each distinct interaction once; repeated requests or scripted pleasantries do not farm trust. Existing plan-related hint, initiative, twist and rest rules remain in effect. Record changes privately and show relationship through roleplay, not numbers.
 
 | Score | Relationship | Entrance-hall behavior |
 |---|---|---|
@@ -126,7 +126,7 @@ If the tenth roll resolves without five distinct bottled types, the heroes are c
   - **Distrustful (−5 to −3):** compelled to attack the heroes for one round (one Eldritch Blast: +7 to hit, H d10 force), then collapses when the binding breaks.
   - **Hostile (−10 to −6):** compelled to attack for two rounds (one Eldritch Blast per round: +7 to hit, H d10 force), then collapses when the binding breaks.
   - Support actions: free one hero from Night's Grasp, end one frightened condition, or suppress Umbraeth's Shroud of Shadow for one round. Do not use Alistair's unrestricted NPC stat block in this encounter.
-- **Shadeclaw** can save one hero from dropping to 0 HP once in the fight (he takes the hit and vanishes in smoke, then returns at dawn).
+- **Shadeclaw's Sacrifice:** once per final battle, independent of trust, when damage would reduce a hero to 0 HP, Shadeclaw intervenes and the hero remains at 1 HP instead. Shadeclaw vanishes in smoke, cannot assist again during that fight, and returns at dawn if Umbraeth is defeated.
 
 ## Ending
 - **Umbraeth destroyed:** it splits like an overripe pumpkin, and **hundreds of trapped souls** pour out as glowing wisps: kids in costumes from every decade, laughing. The Essence powers and marks fade from the heroes (each may keep one harmless trace: a pumpkin-spice smell, a glow in their eyes).
