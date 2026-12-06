@@ -13,7 +13,7 @@ tags:
 - D4 results **1 or 3 = Trick** (monster penalty); **2 or 4 = Treat** (hero bonus). Players never choose the table. Once the D4 is rolled, resolve the D20 on that table; no voluntary reroll.
 - After each cleared lair, each participating hero may accept or decline one additional roll sequence, plus any earned bonus opportunities. Declining does not remove earlier effects.
 - Reset the opportunity to roll after each lair, not the accumulated effects. Keep all acquired modifiers through the campaign, including duplicates; the campaign-duration rule supersedes the older “temporary” labels for speed and AC. Restoration is an instantaneous effect, not a repeatable heal carried into later encounters.
-- Record the hero, D4, D20, effect and cumulative modifiers. Treats apply to the receiving hero. For Tricks, the suggested DM implementation is a shared monster-penalty ledger applied to subsequent lairs; exact target scope and final-boss applicability remain to be finalized.
+- Record the hero, D4, D20, effect and cumulative modifiers. Treats apply to the receiving hero. Tricks accumulate in a shared party-wide monster-penalty ledger and apply to every hostile monster in subsequent encounters, including lair bosses, minions and Umbraeth. Alistair and Shadeclaw are excluded. Apply the cumulative modifiers once per hostile creature, not once per hero. Treats remain individual to the hero who rolled them.
 - Candy rolls are separate from the five Devil's Die rolls.
 
 Here’s the complete list of Tricks or Treats :
