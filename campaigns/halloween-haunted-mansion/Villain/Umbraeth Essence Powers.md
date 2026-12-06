@@ -49,6 +49,9 @@ The party used Dread, Annihilation, Regeneration, Mischief and Harvest:
 - **Bad Luck Aura** 20 ft: −1d4 to attacks and saves.
 - **Pumpkins:** 2 circles of 10 ft at initiative 20, 4d10 slashing, Dex DC 14.
 
+## Doubled Essences
+If the party brings **two copies** of the same Essence (a lair rolled twice), Umbraeth gets that power **one tier higher** instead of a second power: T1 → T2, T2 → T3, T3 → double the dice. He then has 4 powers instead of 5, but one of them is nasty.
+
 ## Random Umbraeth
 Roll **1d20 five times** and use those essences (reroll repeats). There are 15,504 possible combinations.
 

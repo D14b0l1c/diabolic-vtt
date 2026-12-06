@@ -27,10 +27,11 @@ tags:
 - What he says: "The master of this house sleeps. Wake him, defeat him, and the doors open at dawn. To wake him you need five Essences, and the creatures behind these doors carry them."
 - What he hides: that he's bound to Umbraeth, that the monsters were once guests, and what the Essence marks do.
 - **Shadeclaw** (his tiny dragon familiar) takes a liking to one hero and follows them around. He's the solo-run helper.
-- Hand out [[Campaign Rules]]. The heroes pick their first door.
+- Hand out [[Campaign Rules]].
+- **The Devil's Die:** Alistair sets a huge bone d20 on the altar. "The house chooses its games." The heroes roll it **5 times**, taking turns. Each number makes that door's carved face open its eyes and glow. A number rolled twice makes the face **grin**: that lair must be entered twice. Write the 5 rolls in a Lair Run note. The heroes pick which glowing door to open first.
 - **First trust test:** Alistair spills a candle and burns his hand. It heals instantly, smoking. How do the heroes react? (kindness +1, mockery or threats −1)
 
-## Act 2: The Five Doors (sessions 1–4, any 5 lairs)
+## Act 2: The Five Doors (sessions 1–4, the 5 rolled doors)
 **Clock:** each Essence brought back = the clock grows a hand and strikes: **8, 9, 10, 11, midnight.**
 
 - Lairs can be run **together or split** (see [[Lair Scaling]]). Split runs: alternate between groups every 15–20 minutes and **end each switch on a cliffhanger**.
@@ -41,6 +42,16 @@ tags:
     2. **9:00:** the carpet is wet. It's not water.
     3. **10:00:** a door you didn't open is scratched from the inside.
     4. **11:00:** you hear your own voices calling for help from behind the walls.
+
+### Going back into a lair (a repeated roll)
+- The lair has **reset**: the boss is back, with a fresh scar from last time, and it **remembers the heroes**.
+- **Boss:** use the boss row for the current L, then add **+1 attack per turn** (or legendary action if it has them).
+- **Minions:** roll as normal, but the toughness roll is **automatically 6** (one elite).
+- **Twist:** roll the d6 again; on a repeat, use the next row down.
+- **Trap:** the old trap is still there **and** the heroes know it (advantage on the save), but there's a new one at hard DC.
+- **Essence:** a second copy of the same Essence. A hero can't absorb the same kind twice (bottle it, or another hero takes it).
+- **Clue:** still counts as a cleared lair, so it gives the next clue.
+- **Umbraeth:** two copies of the same Essence give him that power at **one tier higher** (T1 → T2, T2 → T3, T3 → double the dice) instead of a second power.
 
 ### Alistair clues (one per lair, in the order lairs are cleared, whichever lair it is)
 | Lair # cleared | Clue found in the lair | What it reveals |

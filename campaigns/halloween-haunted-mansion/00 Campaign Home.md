@@ -12,7 +12,7 @@ tags:
 
 ## Start here
 - [[Storyline]]: the secret, the 3 acts, Alistair's clues and trust track, the ending, the session plan
-- [[Campaign Rules]]: the player-facing rules (5 lairs, levels, Essences)
+- [[Campaign Rules]]: the player-facing rules (5 lairs rolled on a d20, levels, Essences)
 - [[Lair Scaling]]: one table to run any lair at any level, together or split
 
 ## The big idea
