@@ -95,6 +95,16 @@ Use these objects as interactive points; allow inspection without a mandatory ro
 
 If asked about leaving, his past, the master or the origin of the house, keep the answers limited to what the heroes know. Do not reveal Mara, the bargain, the former guests, the binding, or the true meaning of the Essence marks. Those revelations follow the five ordered clues. Give the player-facing rules now.
 
+### Essence collection — Alistair's vials
+
+Alistair provides five empty engraved glass vials as another form of permitted hospitality. This is not trust-gated and does not grant an Essence or consume a Devil's Die roll.
+
+> *Read aloud (Alistair):* "There is one more matter, honored guests. The creatures behind these doors possess Evil Essences. You must retrieve five. Should you possess the strength of will to resist their influence, these vessels will contain them. Should you fail, their power will become your own. You may also embrace their power willingly. But I caution you, not every gift comes without a price."
+
+> *Turn it down:* "These five vessels can hold the magic you find. You may keep it safely bottled or accept its power."
+
+Explain the fixed DC 15 Wisdom save for attempted containment, voluntary absorption without a roll, and the one-of-each-type-per-hero limit. Record each Essence in the shared pool and its collector, state, buff, mark and corruption stage in the Lair Run note. Do not reveal the true origin of the Essences or the ultimate corruption consequence early. At midnight physical vials and absorbed abilities remain with the heroes; explain the opportunity to smash a filled vial to temporarily suppress the matching boss power. See [[Essence]] and [[Umbraeth Essence Powers]].
+
 ### 6. TRICK or TREAT — opening reward
 
 **DM-only lore — Alistair's loophole:** Bound to Umbraeth, Alistair cannot freely fight the mansion's creatures for the heroes. Hospitality is part of his duties, however. He uses enchanted candy and chance to indirectly help the guests: Treats strengthen individual heroes, while Tricks weaken hostile creatures. He cannot choose the outcome. Do not disclose the binding or the true reason for his help before the appropriate storyline clues.
