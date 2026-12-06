@@ -24,6 +24,7 @@ document.querySelectorAll("#join button").forEach(b => b.onclick = () => {
   $("#me").textContent = `${me.name} (${me.role === "dm" ? "DM" : "Player"})`;
   showTab(localStorage.getItem("dvtt-tab") || (isDM() ? "map" : "party"));
   if (isDM()) sceneOpen(!phone() && localStorage.getItem("dvtt-scene") !== "0");
+  menuOpen(phone() || localStorage.getItem("dvtt-menu") !== "0");
   connect();
 });
 
@@ -77,12 +78,18 @@ function showTab(name) {
 document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => showTab(b.dataset.tab));
 // DM scene panel on the left: can be tucked away to give the map more room
 function sceneOpen(open) {
-  $("#scene").hidden = !open; $("#sceneShow").hidden = open; localStorage.setItem("dvtt-scene", open ? "1" : "0");
+  $("#scene").hidden = !open; $("#sceneShow").hidden = open; if (!phone()) localStorage.setItem("dvtt-scene", open ? "1" : "0"); // phones always start closed
   document.body.classList.toggle("scene-open", open); if (open && phone()) drawer(false); else if ($("#map").naturalWidth && !phone()) fit();
 }
 const phone = () => matchMedia("(max-width: 900px)").matches;
 function drawer(open) { document.body.classList.toggle("drawer-open", open); if (open && phone() && !$("#scene").hidden) sceneOpen(false); }
 $("#drawerBtn").onclick = () => drawer(!document.body.classList.contains("drawer-open"));
+function menuOpen(open) {
+  document.body.classList.toggle("menu-closed", !open); $("#menuShow").hidden = open; localStorage.setItem("dvtt-menu", open ? "1" : "0");
+  if ($("#map").naturalWidth) setTimeout(fit, 0);
+}
+$("#menuHide").onclick = () => phone() ? drawer(false) : menuOpen(false);
+$("#menuShow").onclick = () => menuOpen(true);
 $("#sceneHide").onclick = () => sceneOpen(false);
 $("#sceneShow").onclick = () => sceneOpen(true);
 const tabNow = () => (document.querySelector("#tabs button.on") || {}).dataset?.tab;
@@ -104,6 +111,14 @@ function fit() {
   const s = $("#stage"), img = $("#map");
   view.z = Math.min(s.clientWidth / img.naturalWidth, s.clientHeight / img.naturalHeight);
   view.x = (s.clientWidth - img.naturalWidth * view.z) / 2; view.y = (s.clientHeight - img.naturalHeight * view.z) / 2;
+  if (phone() && img.naturalWidth) { // a square should be about a fingertip (36 px); centre on my hero, or the middle of the map
+    const z = Math.min(Math.max(view.z, 36 / cell()), 2);
+    if (z > view.z) {
+      const p = playing(), t = p && state.tokens.find(t => t.sheetId === p.id && t.map === viewMap());
+      const fx = (t ? t.x : 0.5) * img.naturalWidth, fy = (t ? t.y : 0.5) * img.naturalHeight;
+      view.z = z; view.x = s.clientWidth / 2 - fx * z; view.y = s.clientHeight / 2 - fy * z;
+    }
+  }
   apply();
 }
 function apply() { $("#board").style.transform = `translate(${view.x}px,${view.y}px) scale(${view.z})`; }
@@ -142,7 +157,7 @@ function renderTokens() {
     const sh = t.sheetId && (state.sheets || []).find(s => s.id === t.sheetId);
     if (sh) { const b = document.createElement("div"); b.className = "tbar"; b.innerHTML = `<i style="width:${Math.max(0, Math.min(100, 100 * sh.hp / sh.hpMax))}%"></i>`; el.appendChild(b); el.ondblclick = () => openSheet(sh.id); }
     if (!sh && t.hpMax && isDM()) { const b = document.createElement("div"); b.className = "tbar mon"; b.innerHTML = `<i style="width:${Math.max(0, Math.min(100, 100 * t.hp / t.hpMax))}%"></i>`; el.appendChild(b); }
-    if ((t.conds || []).length) { const c = document.createElement("div"); c.className = "conds"; c.textContent = t.conds.map(x => CICON[x] || "•").join(""); c.title = t.conds.join(", "); el.appendChild(c); }
+    if ((t.conds || []).length) { const c = document.createElement("div"); c.className = "conds"; c.textContent = t.conds.map(CSHORT).join(" · "); c.title = t.conds.join(", "); el.appendChild(c); }
     el.onpointerdown = e => dragToken(e, t, el);
     el.oncontextmenu = e => { e.preventDefault(); tokenMenu(e, t); };
     box.appendChild(el);
@@ -365,12 +380,13 @@ function addLog(m, old) {
 const CONDS = ["blinded", "charmed", "deafened", "frightened", "grappled", "incapacitated", "invisible", "paralyzed", "petrified",
   "poisoned", "prone", "restrained", "stunned", "unconscious", "exhaustion 1", "exhaustion 2", "exhaustion 3", "exhaustion 4",
   "exhaustion 5", "exhaustion 6", "concentrating", "bloodied"];
-const CICON = { blinded: "🙈", charmed: "💘", deafened: "🙉", frightened: "😱", grappled: "🤼", incapacitated: "💫", invisible: "👻",
-  paralyzed: "⚡", petrified: "🗿", poisoned: "🤢", prone: "⤵", restrained: "⛓", stunned: "😵", unconscious: "💤", concentrating: "🎯", bloodied: "🩸" };
+// short labels for the badge on a token (no icons): "Prone", "Pois", "Exh 2"
+const CSHORT = c => c.startsWith("exhaustion") ? "Exh " + c.slice(-1) : c.length <= 5 ? c[0].toUpperCase() + c.slice(1) : c[0].toUpperCase() + c.slice(1, 4);
 function renderTokCard() {
   const card = $("#tokCard"), t = state.tokens.find(t => t.id === sel);
   if (!t || t.map !== viewMap() || (!isDM() && t.kind !== "player")) { card.hidden = true; return; }
   if (card.contains(document.activeElement) && card.dataset.id === t.id) return; // don't redraw under the cursor
+  const wasOpen = card.querySelector(".tc-fold") && card.dataset.id === t.id ? card.querySelector(".tc-fold").open : null;
   card.hidden = false; card.dataset.id = t.id;
   const sh = t.sheetId && (state.sheets || []).find(s => s.id === t.sheetId);
   const it = (state.init || {})[viewMap()], inInit = it && it.order.some(o => o.tokenId === t.id);
@@ -381,12 +397,14 @@ function renderTokCard() {
       <div class="bar big"><i style="width:${t.hpMax ? Math.max(0, Math.min(100, 100 * t.hp / t.hpMax)) : 0}%"></i></div>
       <div class="tc-row"><input type="number" min="0" data-a="amt" placeholder="amount"><button class="mini danger" data-a="dmg">Damage</button><button class="mini" data-a="heal">Heal</button></div>` : ""}
     ${sh ? `<div class="tc-row">HP ${hp} <button class="mini" data-a="sheet">Open sheet</button></div>` : ""}
-    <div class="tc-conds">${CONDS.map(c => `<button class="chip ${(t.conds || []).includes(c) ? "on" : ""}" data-c="${c}">${CICON[c] || ""} ${c}</button>`).join("")}</div>
+    <details class="tc-fold" ${phone() ? "" : "open"}><summary>Conditions${(t.conds || []).length ? ": " + t.conds.join(", ") : ""}</summary>
+    <div class="tc-conds">${CONDS.map(c => `<button class="chip ${(t.conds || []).includes(c) ? "on" : ""}" data-c="${c}">${c}</button>`).join("")}</div></details>
     ${isDM() ? `<div class="tc-row">
       <button class="mini" data-a="hide">${t.hidden ? "Reveal to players" : "Hide"}</button>
       ${it && !inInit ? `<button class="mini" data-a="init">Add to initiative</button>` : ""}
       ${mon ? `<button class="mini" data-a="stats">Open stats</button>` : ""}</div>` : ""}`;
   card.querySelector("b").textContent = t.name;
+  if (wasOpen !== null) card.querySelector(".tc-fold").open = wasOpen;
   card.onclick = e => {
     const a = e.target.dataset.a, c = e.target.dataset.c;
     if (c) { const set = new Set(t.conds || []); set.has(c) ? set.delete(c) : set.add(c); return send({ type: "update", id: t.id, conds: [...set] }); }
