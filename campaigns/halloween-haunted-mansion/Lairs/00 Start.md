@@ -99,7 +99,7 @@ If asked about leaving, his past, the master or the origin of the house, keep th
 
 Each hero makes one mandatory roll sequence before the first lair: **1d4** (1 or 3 = Trick; 2 or 4 = Treat), then **1d20** on the resulting table in [[Tricks-or-Treats]]. No player chooses the table. Candy rolls do not consume Devil's Die rolls.
 
-After each cleared lair, each participating hero may accept or decline another D4 → D20 sequence, plus earned bonus opportunities. All previously acquired modifiers remain and stack across the campaign; only the opportunity to roll resets. Record cumulative effects. See [[Tricks-or-Treats]] for the authoritative rules and outstanding target-scope decisions.
+After each cleared lair, each participating hero may accept or decline another D4 → D20 sequence, plus earned bonus opportunities. All previously acquired modifiers remain and stack across the campaign; only the opportunity to roll resets. Record cumulative effects. Treats affect only the receiving hero. Tricks accumulate in a shared ledger affecting all hostile monsters, including lair bosses, minions and Umbraeth; Alistair and Shadeclaw are excluded. See [[Tricks-or-Treats]] for the authoritative rules.
 
 ### 7. Launch a lair — repeat this every time
 
