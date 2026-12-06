@@ -24,7 +24,7 @@ image: "[[01 Vampire Lair map.webp]]"
 
 ### 1. Before opening the door (in the entrance hall)
 
-- Have the heroes declare team/split, group membership and rollers to Alistair **before** rolling the Devil's Die. All split rolls happen together. Only five rolls total; no swapping or rerolls.
+- Have the heroes declare team/split, group membership and rollers to Alistair **before** rolling the Devil's Die. All split rolls happen together. No fixed roll cap; stop new expeditions at five unique bottled types. No swapping or rerolls.
 - Record clock, Essence count, trust, group plan and whether this is a repeat or simultaneous matching roll.
 - Polite/requesting advice: trust +1 and give an honest hint after the roll. Clever plan: advantage on initiative. Rude/threatening: trust −1 and roll the twist twice, choosing the worse. Attempt to change plan after rolling: trust −1 and no short rest after this lair. If undecided for one real-time minute, Alistair rolls for the whole party.
 - If a hero goes alone, send Shadeclaw; once during the lair he can impose disadvantage on the boss's next attack or grant the hero one free reroll. Remind the party of the strongest-hero rule when they first suggest splitting.
@@ -111,23 +111,23 @@ Only after the vampire is destroyed:
 >
 > *Turn it down:* The hostess fades into shadow, leaving a goblet of swirling crimson light.
 
-Ask who takes the Essence. The collector may voluntarily absorb it without a roll or attempt a DC 15 Wisdom save: success = bottled; failure = absorbed. Follow [[Essence]] for duplicate handling. See [[Essence]]: resistance to necrotic damage and unnaturally pale skin with visible dark veins. Record the recipient, mark, cumulative corruption stage, and bottled/absorbed state. Retain the absorbed ability through rests and the final fight; a filled vial can instead suppress the matching Umbraeth power when smashed as an action. Umbraeth gains the corresponding power from [[Umbraeth Essence Powers]]; duplicate copies stack. A hero cannot absorb the same type twice.
+Ask who takes the Essence. The collector may voluntarily absorb it without a roll or attempt a DC 15 Wisdom save: success = bottled; failure = absorbed. Follow [[Essence]] for duplicate handling. See [[Essence]]: resistance to necrotic damage and unnaturally pale skin with visible dark veins. Record the recipient, mark, cumulative corruption stage, and bottled/absorbed state. Retain the absorbed ability through rests and the final fight; a filled vial can instead suppress the matching Umbraeth power when smashed as an action. Umbraeth gains the corresponding power only if this type is one of the five unique bottled summoning Essences. Consumed and duplicate Essences do not advance progress or empower him. A hero cannot absorb the same type twice.
 
 ### 7. Clue and return
 
-Give the next clue in [[Storyline]], in order of cleared rolls, not numbered doors. The letter-lined coffin is the default clue location. For clue four use the dying words "Trick or treat..." and the dated candy bag; do not use those words on earlier clears. For clue five use the note in the hall clock as specified in the storyline. Ensure the appropriate clue can be found without a mandatory successful check blocking campaign progress.
+Give the next clue in [[Storyline]] only when a new unique bottled type advances progress, not by numbered door or raw clear count. The letter-lined coffin is the default clue location. For clue four use the dying words "Trick or treat..." and the dated candy bag; do not use those words on earlier clears. For clue five use the note in the hall clock as specified in the storyline. Ensure the appropriate clue can be found without a mandatory successful check blocking campaign progress.
 
 > *Read aloud:* A stained-glass doorway appears at the end of the passage. Beyond it waits the entrance hall. Behind you a single violin note sounds. One of the fallen dancers turns her head and smiles.
 >
 > *Turn it down:* A faint waltz echoes once more as the return doorway opens.
 
-Return to [[00 Start]]. Award one party Essence and one level to every hero per cleared roll, one optional Tricks-or-Treats D4 → D20 sequence per participating hero (plus earned trap bonus); retain and stack previous effects, and a short rest unless forfeited. Long rests only between game nights. Record trust/clue/rewards in the Lair Run note. Advance the clock once per Essence returned and use the matching hall escalation from [[Storyline]]. At five Essences go to Act 3, not another door.
+Return to [[00 Start]]. Award one Essence per cleared roll and one level to every hero only per new unique bottled type (maximum five), one optional Tricks-or-Treats D4 → D20 sequence per participating hero (plus earned trap bonus); retain and stack previous effects, and a short rest unless forfeited. Long rests only between game nights. Record trust/clue/rewards in the Lair Run note. Advance the clock once per new unique bottled type and use the matching hall escalation from [[Storyline]]. At five unique bottled types and after all committed groups return, go to Act 3, not another door.
 
 ### 8. Repeat and simultaneous rolls
 
 - **Repeat visit:** vampire returns with a scar and remembers the heroes. Recalculate current L; +1 attack per turn (or legendary action under the storyline rule). Minion toughness automatically 6. Reroll twist; if repeated use the next row (suggested wrap from last row to first). Old Blood Waltz remains, grant advantage on its check; add a hard trap.
 - **Suggested repeat-only hard trap — Coffin Grasp:** as a hero opens the resting coffin, spectral hands reach out; Dexterity save vs hard DC (14 + floor(L/2)), H d10 necrotic on failure, half on success. Telegraphed by scratching inside the coffin. No extra condition.
-- **Matching split rolls:** groups enter from different accessible sides, fight together against one boss with HP based on total heroes and +1 attack per turn. Each group rolls its own minion count, toughness and twist; combine them, apply matching twists once. Award one Essence and one clue per roll. All heroes gain one level per Essence; advance the clock per Essence returned.
+- **Matching split rolls:** groups enter from different accessible sides, fight together against one boss with HP based on total heroes and +1 attack per turn. Each group rolls its own minion count, toughness and twist; combine them, apply matching twists once. Award one Essence per roll. Clues, levels and clock progress advance only per new unique bottled type after all groups return.
 - **Different split rolls:** alternate groups every 15–20 minutes, ending on a cliffhanger. Reunite in the hall when the groups finish.
 
 ## Encounter setup
