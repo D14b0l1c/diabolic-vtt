@@ -27,9 +27,9 @@ tags:
 - Unique bottled types (0–5):
 - Spare bottles by type and holder:
 - Consumed types by hero and corruption marks:
-- Devil's Die rolls committed / resolved (maximum 10):
+- Expedition rounds completed (maximum 10) · Devil's Die rolls tracked separately:
 - Level-up milestones awarded (maximum 5):
-- Clock (7 PM + 30 minutes per resolved roll) · ordered clues (unique bottled milestones):
+- Clock (7 PM + 30 minutes per completed expedition round) · ordered clues (unique bottled milestones):
 - Final five selected types (if more than five arrive together):
 
 ## Hidden Alistair trust (DM only)
@@ -54,3 +54,8 @@ tags:
 - 4/5 child's voice and 1952 candy bag · unlocked / delivered / discussed:
 - 5/5 clock note · unlocked / delivered / discussed:
 - Optional investigations and distinct trust adjustments:
+
+## Death and resurrection
+- Hero · confirmed death · lost Treats / absorbed powers / marks · body recovered:
+- Stasis / resurrected · sacrificed bottle type · unique count before/after · HP:
+- Highest level/clue milestone already awarded (never repeat):
