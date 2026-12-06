@@ -6,7 +6,7 @@ services:
   diabolic-halloween:
     profiles: ["halloween"]
     build: ./app
-    image: diabolic-vtt:0.1.0
+    image: diabolic-vtt:0.2.0
     container_name: diabolic-halloween
     restart: unless-stopped
     ports: ["30001:3000"]
@@ -18,7 +18,7 @@ services:
     labels:
       diabolic.game: "halloween"
       diabolic.title: "Halloween Haunted Mansion"
-      diabolic.version: "0.1.0"
+      diabolic.version: "0.2.0"
 
 volumes:
   diabolic-halloween-data:

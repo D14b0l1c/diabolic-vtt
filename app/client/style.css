@@ -22,6 +22,7 @@ button { cursor: pointer; } button:hover { border-color: var(--accent); }
 #tokens { position: absolute; inset: 0; }
 .token { position: absolute; transform: translate(-50%, -50%); cursor: move; touch-action: none; }
 .token img { width: 100%; height: 100%; border-radius: 50%; pointer-events: none; box-shadow: 0 2px 8px #000a; }
+.token.sel { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 50%; box-shadow: 0 0 18px var(--accent); }
 .token.hidden { opacity: .4; outline: 2px dashed var(--blood); border-radius: 50%; }
 .token span { position: absolute; top: 100%; left: 50%; transform: translateX(-50%); white-space: nowrap; font-size: 11px; background: #000b; padding: 0 4px; border-radius: 3px; }
 
@@ -80,3 +81,34 @@ body:not(.dm) .dm-only { display: none; }
 .ro { opacity: .75; }
 #log em { font-style: normal; color: var(--dim); }
 @media (max-width: 800px) { .sh-grid, .sh-notes { grid-template-columns: 1fr; } }
+
+/* grid, selection, dice qty */
+.gridrow { display: flex; gap: 10px; margin-top: 4px; font-size: 12px; color: var(--dim); align-items: center; } .gridrow input[type=number] { width: 56px; padding: 2px 4px; }
+.sel-info { color: var(--accent); font-size: 12px; margin: 0; }
+.qty { display: flex; gap: 8px; margin-bottom: 4px; font-size: 12px; color: var(--dim); align-items: center; } .qty input[type=number] { width: 48px; padding: 2px 4px; }
+#log .secret { background: #b3122e22; border-radius: 4px; }
+/* monster panel */
+#mpanel { position: fixed; top: 10px; right: 330px; width: min(440px, 60vw); max-height: calc(100vh - 20px); overflow-y: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 10px; z-index: 15; box-shadow: 0 6px 30px #000c; }
+.mp-head { display: flex; gap: 10px; align-items: center; } .mp-head img { width: 56px; height: 56px; border-radius: 50%; }
+.mp-head h2 { margin: 0; color: var(--accent); font-family: Georgia, serif; } .mp-head small { color: var(--dim); } .mp-head button { margin-left: auto; }
+.mp-tools { display: flex; gap: 8px; align-items: center; margin: 8px 0; font-size: 12px; color: var(--dim); }
+#mpanel h4 { margin: 8px 0 4px; color: var(--accent); font-size: 12px; text-transform: uppercase; letter-spacing: 1px; }
+#mpanel table { width: 100%; border-collapse: collapse; font-size: 12px; margin: 4px 0; }
+#mpanel th, #mpanel td { border: 1px solid var(--line); padding: 3px 5px; text-align: left; vertical-align: top; } #mpanel th { color: var(--dim); font-weight: normal; }
+.mp-stats td { font-size: 14px; }
+#mpanel details { margin-top: 8px; font-size: 12px; } #mpanel summary { cursor: pointer; color: var(--accent); }
+#mpanel p, #mpanel li { margin: 3px 0; } #mpanel h5 { margin: 8px 0 2px; color: var(--accent); } #mpanel blockquote { margin: 4px 0; padding-left: 8px; border-left: 2px solid var(--line); color: var(--dim); }
+
+body.dm .player-only { display: none; }
+#charPick { width: 100%; }
+
+.roomrow { display: flex; gap: 4px; align-items: center; font-size: 11px; color: var(--dim); margin-top: 3px; } .roomrow select { flex: 1; padding: 1px 4px; font-size: 11px; }
+.room { font-size: 12px; color: var(--dim); } .room b { color: var(--ink); }
+.playas { display: flex; gap: 6px; align-items: center; font-size: 12px; color: var(--dim); margin-bottom: 4px; } .playas select { flex: 1; }
+#allHere { margin-top: 4px; }
+
+#chan { width: 100%; margin-bottom: 4px; font-size: 12px; }
+#log .private { background: #3b6cff1f; border-left: 2px solid #6d8cff; padding-left: 4px; border-radius: 3px; }
+#log u { text-decoration: none; color: #8da4ff; font-size: 11px; }
+#newGroup { background: #0004; border-radius: 6px; padding: 6px; margin-bottom: 4px; } #newGroup input[type=text], #groupName { width: 100%; margin-bottom: 4px; }
+#groupMembers { display: flex; flex-wrap: wrap; gap: 6px; font-size: 12px; margin-bottom: 4px; }
