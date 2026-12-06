@@ -47,3 +47,8 @@ tags:
 - Eligible solo hero(s):
 - One use per hero: available / used · Winged Distraction / Dragon's Fortune / Protective Instinct · result:
 - Trust interaction (if applicable):
+
+## Storyline revelation
+- New distinct bottled type secured? If yes, next ordered clue unlocked:
+- Delivery location / delivered at reunion:
+- Optional investigation / distinct trust adjustment (no clock cost):
