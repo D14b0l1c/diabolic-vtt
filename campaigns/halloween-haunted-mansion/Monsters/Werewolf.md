@@ -4,6 +4,11 @@ type: "monster"
 tags:
   - "dnd/monster"
   - "halloween-mansion"
+  - "dnd"
+  - "dnd/5e"
+  - "campaign/halloween-haunted-mansion"
+  - "audience/dm"
+  - "halloween-mansion/werewolf"
 cr: 3
 creature: "Medium Humanoid (Human, Shapechanger), Chaotic Evil"
 hp: 58
@@ -12,6 +17,7 @@ lair: "[[02 Werewolf Hunting Grounds]]"
 essence:
   - "Essence of Frenzy"
 image: "[[Werewolf.webp]]"
+audience: dm
 ---
 # Werewolf
 

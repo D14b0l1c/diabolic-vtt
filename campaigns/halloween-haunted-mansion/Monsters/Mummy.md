@@ -4,6 +4,11 @@ type: "monster"
 tags:
   - "dnd/monster"
   - "halloween-mansion"
+  - "dnd"
+  - "dnd/5e"
+  - "campaign/halloween-haunted-mansion"
+  - "audience/dm"
+  - "halloween-mansion/mummy"
 cr: 6
 creature: "Medium Undead, Lawful Evil"
 ac: 17
@@ -13,6 +18,7 @@ lair: "[[06 Mummy Cursed Tomb]]"
 essence:
   - "Essence of Decay"
 image: "[[Mummy.webp]]"
+audience: dm
 ---
 # Mummy
 

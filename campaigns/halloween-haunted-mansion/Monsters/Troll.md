@@ -4,6 +4,11 @@ type: "monster"
 tags:
   - "dnd/monster"
   - "halloween-mansion"
+  - "dnd"
+  - "dnd/5e"
+  - "campaign/halloween-haunted-mansion"
+  - "audience/dm"
+  - "halloween-mansion/troll"
 cr: 5
 creature: "Large Giant, Chaotic Evil"
 ac: 15
@@ -13,6 +18,7 @@ lair: "[[14 Troll Cave]]"
 essence:
   - "Essence of Regeneration"
 image: "[[Troll.webp]]"
+audience: dm
 ---
 # Troll
 

@@ -4,6 +4,11 @@ type: "monster"
 tags:
   - "dnd/monster"
   - "halloween-mansion"
+  - "dnd"
+  - "dnd/5e"
+  - "campaign/halloween-haunted-mansion"
+  - "audience/dm"
+  - "halloween-mansion/pumpkin-headed-monster"
 cr: 5
 creature: "Medium Plant, Neutral Evil"
 ac: 14
@@ -13,6 +18,7 @@ lair: "[[20 Pumpkin-Headed Monster Patch]]"
 essence:
   - "Essence of Harvest"
 image: "[[Pumpkin-Headed Monster.webp]]"
+audience: dm
 ---
 # Pumpkin-Headed Monster
 

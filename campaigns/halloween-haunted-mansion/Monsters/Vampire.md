@@ -4,6 +4,11 @@ type: "monster"
 tags:
   - "dnd/monster"
   - "halloween-mansion"
+  - "dnd"
+  - "dnd/5e"
+  - "campaign/halloween-haunted-mansion"
+  - "audience/dm"
+  - "halloween-mansion/vampire"
 cr: 13
 creature: "Medium Undead (Shapechanger), Neutral Evil"
 ac: 16
@@ -13,6 +18,7 @@ lair: "[[01 Vampire Lair]]"
 essence:
   - "Essence of Corruption"
 image: "[[Vampire.webp]]"
+audience: dm
 ---
 # Vampire
 
