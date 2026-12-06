@@ -88,9 +88,9 @@ When a split party's rolls land on the **same number**, every group goes through
 
 ### Going back into a lair (a repeated roll)
 - The lair has **reset**: the boss is back, with a fresh scar from last time, and it **remembers the heroes**.
-- **Boss:** use the boss row for the current L, then add **+1 attack per turn** (or legendary action if it has them).
+- **Boss:** use the boss row for the current L, then add **+1 attack per turn**.
 - **Minions:** roll as normal, but the toughness roll is **automatically 6** (one elite).
-- **Twist:** roll the d6 again; on a repeat, use the next row down.
+- **Twist:** roll the d6 again; on a repeat, use the next row down (6 wraps to 1).
 - **Trap:** the old trap is still there **and** the heroes know it (advantage on the save), but there's a new one at hard DC.
 - **Essence:** a second copy of the same Essence. A hero can't absorb the same kind twice (bottle it, or another hero takes it).
 - **Clue:** unlock the next ordered clue only if a new distinct bottled type advances the summoning objective.
@@ -186,3 +186,15 @@ Each lair's **Scene** section has a read-aloud, trap, fight, clue spot and Essen
 - A long rest is granted between real-world game sessions, not on demand. It costs no mansion clock time; apply 2014 recovery rules (full HP, spent Hit Dice up to half total, minimum one, and appropriate class resources). These are campaign-specific exceptions to normal rest durations. Dead heroes cannot rest.
 - Personal Treats, shared Tricks and absorbed Essence powers persist through rests, subject to their original usage limits. Confirmed death still removes personal Treats, absorbed powers and marks.
 - Record pending milestone levels for heroes in Alistair's stasis. Apply them upon resurrection before calculating half maximum HP (rounded down, minimum 1); do not restore lost buffs or grant a second award. 
+
+## Approved Devil's Die adjudication
+
+- A cocked die, a die off the table, or a roll before the plan is declared is invalid; correct it without penalty. For accidental duplicate physical or digital rolls, retain the first valid recorded result. Natural 1 and 20 select doors 01 and 20 normally.
+- The Devil's Die is a destination selector, not an attack, check or save. No advantage, disadvantage, Inspiration, magic or other reroll abilities apply. Deliberate attempts to change a committed plan or result are refused and may forfeit the short rest.
+- Tactical retreat within a lair is allowed; voluntary abandonment to return to the hall is not. The mansion releases successful expeditions and the DM resolves recovery of fallen heroes. All groups resolve before the next expedition round.
+
+- Penalize deliberate manipulation or refusal after commitment once per meaningful violation: enforce original groups and destinations, shared trust −1, and forfeit the offending group's short rest. No penalty for genuine physical or technical errors. If no plan is declared after one real-time minute, Alistair rolls for the whole party before any valid commitment.
+- Merge all matching destinations before generating encounters. Freeze encounter scaling during simultaneous fights. One boss uses combined heroes-present HP; each original group generates minions and twist separately; identical twists apply once. Award one Essence per successful committed roll.
+- Repeat visits grant fixed, noncumulative bonuses: +1 boss attack per turn, elite minion toughness, a different twist, advantage on applicable familiar-trap checks, and one additional hard trap. If a twist repeats the prior result, use the next row (6 wraps to 1). A merged encounter also grants +1 boss attack, but the repeat and merged bonuses together are capped at +1; do not add a legendary action as a substitute. Existing ordinary boss abilities remain intact.
+- Shadeclaw's selectable solo aid is available only to a hero whose actual encounter begins solo, after matching groups merge. A merged group receives no solo aid; losing allies mid-combat does not unlock it. Automatic body recall remains independent of aid eligibility.
+- Resolve the round in order: declare groups and rollers; validate and commit rolls; merge destinations; generate and resolve encounters; recover bodies and reunite; reconcile Essence collection and resurrection sacrifices; award previously unachieved highest unique milestones and ordered clues; apply candy rewards; resolve eligible short rests; advance the Grandfather Clock once by 30 minutes. Failed groups receive no unearned Essence. If all heroes die, use the permanent failure ending.
