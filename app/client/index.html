@@ -21,6 +21,20 @@
 </div>
 
 <div id="app" hidden>
+  <aside id="scene" class="dm-only">
+    <header><b>Scene (DM)</b> <button id="sceneHide" class="mini" title="Hide the scene panel">◀</button></header>
+    <section id="tracker"></section>
+    <section>
+      <h3>This room <small id="storyRoom"></small></h3>
+      <div id="roomNotes"></div>
+    </section>
+    <section>
+      <h3>Reference</h3>
+      <select id="refPick"></select>
+      <div id="refNotes"></div>
+    </section>
+  </aside>
+  <button id="sceneShow" class="dm-only" hidden title="Show the scene panel">Scene ▶</button>
   <div id="stage">
     <div id="board"><img id="map" alt="map"><div id="tokens"></div></div>
     <div id="initBar" hidden></div>
@@ -33,7 +47,6 @@
     <nav id="tabs">
       <button data-tab="party">Party</button>
       <button data-tab="map" class="dm-only">Map</button>
-      <button data-tab="story" class="dm-only">Story</button>
       <button data-tab="chat">Chat <span id="unread" hidden></span></button>
     </nav>
 
@@ -78,19 +91,6 @@
         <div id="palette"></div>
         <label class="upload">Upload a token
           <input type="file" id="upload" accept="image/png,image/jpeg,image/webp,image/gif"></label>
-      </section>
-    </div>
-
-    <div class="tab dm-only" data-tab="story">
-      <section id="tracker"></section>
-      <section>
-        <h3>This room <small id="storyRoom"></small></h3>
-        <div id="roomNotes"></div>
-      </section>
-      <section>
-        <h3>Reference</h3>
-        <select id="refPick"></select>
-        <div id="refNotes"></div>
       </section>
     </div>
 

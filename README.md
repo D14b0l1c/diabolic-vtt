@@ -57,11 +57,11 @@ Then open `http://<this computer's IP>:30001`.
 
 **Dice & chat:** a quantity and modifier box with d4 to d20, or type rolls like `/r 2d6+3` or `/r 1d8+2d6+4`. Chat to **Public**, **To the DM**, **Private** to one person, or a **group chat** anyone can create; rolls follow the chosen channel. The DM also has **Secret (DM only)** rolls.
 
-**DM screen (v0.3):** the sidebar has tabs (DM: Party, Map, Story, Chat; players: Party, Chat, with an unread badge).
+**DM screen (v0.3):** the right sidebar has tabs (DM: Party, Map, Chat; players: Party, Chat, with an unread badge) for heroes, monsters, initiative, tokens and chat. Scene material sits in a collapsible panel on the left of the map.
 - **Initiative:** one tracker per room, shown as a strip over the map. Heroes roll d20 + DEX, monsters d20 + H (monster rolls are secret). The DM has Next/Prev/End and can edit values; the active token pulses. Players see hidden monsters as ???.
 - **Monster HP and conditions:** select a token for a card with HP, Damage/Heal and condition chips. Monster HP is DM-only; condition badges show to everyone.
 - **One-click encounter:** *Build encounter in this room* places the boss with scaled HP and the rolled minions (count, toughness, champion on a 6), all hidden, and posts the d6 twist in a secret summary.
-- **Story tab:** the campaign tracker (clock from 7:00 PM, round n/10, unique Essences out of 5, secret trust, the 5 Alistair clues), the current room's lair note as stages you tick off, with read-aloud boxes highlighted, and a reference dropdown for the guides, story and handouts.
+- **Scene panel (left):** the campaign tracker (clock from 7:00 PM, round n/10, unique Essences out of 5, secret trust, the 5 Alistair clues), the current room's lair note as stages you tick off, with read-aloud boxes highlighted, and a reference dropdown for the guides, story and handouts.
 - Secret DM information (hidden tokens, monster HP, trust, clues) is never sent to players' browsers.
 
 Game state lives in the `diabolic-halloween-data` volume. `docker compose --profile halloween down -v` resets it.

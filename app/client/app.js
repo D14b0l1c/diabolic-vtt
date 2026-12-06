@@ -23,6 +23,7 @@ document.querySelectorAll("#join button").forEach(b => b.onclick = () => {
   document.body.classList.toggle("dm", me.role === "dm");
   $("#me").textContent = `${me.name} (${me.role === "dm" ? "DM" : "Player"})`;
   showTab(localStorage.getItem("dvtt-tab") || (isDM() ? "map" : "party"));
+  if (isDM()) sceneOpen(localStorage.getItem("dvtt-scene") !== "0");
   connect();
 });
 
@@ -62,13 +63,21 @@ function renderClock() {
 
 // ---------- sidebar tabs ----------
 function showTab(name) {
-  if (!isDM() && (name === "map" || name === "story")) name = "party";
+  if (!isDM() && name === "map") name = "party";
+  if (!document.querySelector(`#tabs button[data-tab="${name}"]`)) name = isDM() ? "map" : "party";
   document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.tab === name));
   document.querySelectorAll("aside .tab").forEach(t => t.hidden = t.dataset.tab !== name);
   localStorage.setItem("dvtt-tab", name);
   if (name === "chat") { $("#unread").hidden = true; $("#unread").textContent = ""; $("#log").scrollTop = 1e9; }
 }
 document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => showTab(b.dataset.tab));
+// DM scene panel on the left: can be tucked away to give the map more room
+function sceneOpen(open) {
+  $("#scene").hidden = !open; $("#sceneShow").hidden = open; localStorage.setItem("dvtt-scene", open ? "1" : "0");
+  document.body.classList.toggle("scene-open", open); if ($("#map").naturalWidth) fit();
+}
+$("#sceneHide").onclick = () => sceneOpen(false);
+$("#sceneShow").onclick = () => sceneOpen(true);
 const tabNow = () => (document.querySelector("#tabs button.on") || {}).dataset?.tab;
 
 // ---------- map, grid ----------
