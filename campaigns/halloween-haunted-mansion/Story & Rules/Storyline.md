@@ -34,7 +34,7 @@ tags:
 - **First trust test:** Alistair spills a candle and burns his hand. It heals instantly, smoking. How do the heroes react? (kindness +1, mockery or threats −1)
 
 ## Act 2: The Twenty Doors (variable number of sessions)
-**Clock:** The mansion starts at 7:00 PM. Each resolved Devil's Die roll costs 30 minutes regardless of Essence outcome (including each roll in a simultaneous or matching expedition). Maximum ten rolls; reserve one remaining slot per group before committing. Stop new rolls at five unique bottled types or midnight. If five types are secured early, prepare in the hall and summon at midnight; no extra expeditions or reward rolls while waiting. If fewer than five distinct types are bottled after the tenth roll, the heroes are consumed by the mansion forever; use the trapped-souls failure ending. The tenth roll may complete the objective.
+**Clock:** The mansion starts at 7:00 PM. Each resolved Devil's Die roll costs 30 minutes regardless of Essence outcome (including each roll in a simultaneous or matching expedition). Maximum ten rolls; reserve one remaining slot per group before committing. Stop new rolls at five unique bottled types or midnight. If five types are secured early, prepare in the hall and summon at midnight; no extra expeditions or reward rolls while waiting. If fewer than five distinct types are bottled after the tenth roll, the heroes are consumed by the mansion forever; use the trapped-souls failure ending. The tenth roll may complete the objective. The final summoning may occur at 12:00 AM (midnight), including immediately after the tenth resolved roll. Umbraeth must be summoned no later than midnight and defeated before dawn. Failure to summon by midnight or defeat him before dawn traps the heroes forever. Do not reserve a lair slot for the final battle.
 
 - Lairs can be run **together or split** (see [[Lair Scaling]]). Split runs: alternate between groups every 15–20 minutes and **end each switch on a cliffhanger**.
 - Between lairs, back in the hall:
@@ -103,7 +103,7 @@ When a split party's rolls land on the **same number**, every group goes through
 
 ## Act 3: Midnight (final session)
 
-If the tenth roll resolves without five distinct bottled types, the heroes are consumed forever: use the trapped-souls portrait ending without summoning. If the objective is reached early, advance to midnight after preparation in the hall; no further expedition rewards.
+If the tenth roll resolves without five distinct bottled types, the heroes are consumed forever: use the trapped-souls portrait ending without summoning. If the objective is reached early, advance to midnight after preparation in the hall; no further expedition rewards. Midnight is the last permitted summoning time, not the victory deadline. If Umbraeth remains undefeated at dawn, use the permanent trapped-souls ending.
 > *Read aloud:* The clock strikes twelve, and the twelfth chime doesn't stop. It stretches into a scream. Five streams of dark energy rise from the five distinct summoning vials, pouring into the altar. The vials remain in your hands; the marks flare with unnatural light. The shadows of the hall peel off the walls like wet wallpaper and stand up. They pile into something huge. Twelve feet of night with a crown of horns and a mouth full of every scream this house has ever swallowed. **Umbraeth** opens its eyes. "Thank you for bringing me my dinner."
 >
 > *Turn it down:* "...the shadows gather into a towering shape with a crown of horns and eyes like dying stars."
