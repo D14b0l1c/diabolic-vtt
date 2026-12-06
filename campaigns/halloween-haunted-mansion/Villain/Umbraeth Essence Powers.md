@@ -7,7 +7,7 @@ tags:
 ---
 # Umbraeth Essence Powers (scaled)
 
-These add onto his base form from [[Umbraeth Scaling]]. He gains **one power for each essence** used to summon him (normally 5). The original, unscaled buffs are in [[Essence]].
+These add onto his base form from [[Umbraeth Scaling]]. He gains **one power for each of the five distinct bottled Essence types** used to summon him. The original, unscaled buffs are in [[Essence]].
 
 **Use the same L and H as the base table:** L = highest player character level, H = half of L rounded up.
 
@@ -49,23 +49,14 @@ The Devil's Die sent the party to the lairs holding Dread, Annihilation, Regener
 - **Bad Luck Aura** 20 ft: −1d4 to attacks and saves.
 - **Pumpkins:** 2 circles of 10 ft at initiative 20, 4d10 slashing, Dex DC 14.
 
-## Stacked Essences (the same Essence more than once)
-Repeated rolls and shared lairs can give the party **several copies of the same Essence**. The altar still takes **5 Essences** in total, but copies of one kind **merge into one stronger power** instead of separate powers:
+## Unique summoning Essences and spare bottles
 
-| Copies of one Essence | Umbraeth's version of that power |
-|---|---|
-| 1 | Normal, at the party's tier |
-| 2 | **One tier higher** (T1 → T2, T2 → T3, T3 → T3 with **double dice**) |
-| 3 | **Two tiers higher**, and he gains **+5 × L HP** |
-| 4 | **Top tier with double dice**, +10 × L HP, and he can use that power **one extra time per round** (or its recharge works on 4–6) |
-| 5 (all five the same!) | All of the above, and that power can't be turned off by the "too hard?" fixes. **Very rare (1 in 160,000)**: make it a legendary night. |
+Only five distinct bottled types determine Umbraeth's powers. Consumed Essences and duplicate bottles do not grant extra powers, higher tiers or bonus HP. If more than five distinct types are acquired in the final simultaneous expedition, the party selects five before summoning.
 
-So Umbraeth has **fewer different powers but one terrifying one**. Example: 3 × Regeneration + Dread + Harvest = 3 powers, with Regeneration two tiers higher and +5 × L HP.
-
-**Smashing a bottled Essence (player tactic):** At awakening Umbraeth receives an echo of all five collected Essences; the physical bottles and absorbed hero powers remain intact. A hero holding a filled vial can smash it as an action, permanently destroying that copy and suppressing the entire corresponding power, including a stacked version, until the end of Umbraeth's next turn. Summoning, the original power tier and bonus HP are not undone. The five-identical-Essence protection against DM difficulty fixes does not prevent this earned player tactic.
+**Smashing a bottled Essence (player tactic):** Umbraeth receives an echo of the five selected types. Heroes retain their absorbed abilities and physical bottles. A hero holding a filled vial of one of his five types can smash it as an action, permanently destroying that copy and suppressing its corresponding power until the end of Umbraeth's next turn. Spare bottles of the same type can also be used. This does not reverse summoning.
 
 ## Random Umbraeth
 Roll **1d20 five times** and use those essences (reroll repeats). There are 15,504 possible combinations.
 
 ## Too strong?
-Five powers on top of the base form is a lot at **T1**. At L1–4, use **3 essences** instead of 5, or let him "fail to absorb" the two weakest.
+Five powers on top of the base form is a lot at **T1**. At L1–4, retain the five unique bottled summoning requirement; if necessary, reduce the strength or frequency of two powers as a DM difficulty adjustment.
