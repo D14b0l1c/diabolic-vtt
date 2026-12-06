@@ -1,6 +1,12 @@
 ---
 type: guide
 audience: player
+tags:
+  - "dnd"
+  - "dnd/5e"
+  - "campaign/halloween-haunted-mansion"
+  - "halloween-mansion"
+  - "audience/player"
 ---
 # Halloween Haunted Mansion — Player's Guide
 
