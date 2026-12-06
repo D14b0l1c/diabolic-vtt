@@ -98,7 +98,7 @@ Half damage on a success unless the trap says otherwise.
 The **numbers above don't change** with who shows up. Only these do:
 - **Boss HP** = table HP × heroes present ÷ 3, rounded up (solo = ⅓, duo = ⅔).
 - **Minions:** roll from the minion table (−1 per missing hero, minimum 1).
-- **Solo hero:** may call **[[Shadeclaw]]** once per lair (he flies in, distracts the boss: the boss has disadvantage on its next attack, or the hero gets one free reroll).
+- **Solo hero:** may call [[Shadeclaw]] once per lair, choosing Winged Distraction (boss disadvantage on next attack), Dragon's Fortune (reroll one attack, ability check or saving throw, including Essence containment; accept new result), or Protective Instinct (reduce incoming damage by 1d6 + hero proficiency bonus, minimum zero). One shared use across all three options. No Devil's Die, candy or encounter-generation rerolls. Simultaneous solo heroes each receive one projection; no trust restriction. See [[Shadeclaw]] for full rules.
 - Boss **healing** stays at L per turn for 1–2 heroes.
 
 ### Two groups in one lair (both rolled the same door)
