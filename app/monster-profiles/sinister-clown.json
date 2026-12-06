@@ -1,0 +1,199 @@
+{
+  "name": "Sinister Clown",
+  "baseLevel": 1,
+  "maxLevel": 20,
+  "baseAttributes": {
+    "str": 10,
+    "dex": 16,
+    "con": 12,
+    "int": 12,
+    "wis": 10,
+    "cha": 15
+  },
+  "attributeIncreases": [
+    {
+      "level": 4,
+      "dex": 1,
+      "con": 1,
+      "cha": 1,
+      "int": 1
+    },
+    {
+      "level": 8,
+      "dex": 1,
+      "con": 1,
+      "cha": 1,
+      "int": 1
+    },
+    {
+      "level": 12,
+      "dex": 1,
+      "con": 1,
+      "cha": 1,
+      "int": 1
+    },
+    {
+      "level": 16,
+      "dex": 1,
+      "con": 1,
+      "cha": 1,
+      "int": 1
+    },
+    {
+      "level": 20,
+      "dex": 1,
+      "con": 1,
+      "cha": 1,
+      "int": 1
+    }
+  ],
+  "skills": {
+    "acrobatics": "dex",
+    "deception": "cha",
+    "performance": "cha",
+    "sleightOfHand": "dex",
+    "stealth": "dex"
+  },
+  "saves": [
+    "dex",
+    "cha"
+  ],
+  "scaling": {
+    "hp": {
+      "base": 10,
+      "perLevel": 8
+    },
+    "ac": {
+      "base": 13,
+      "levelDivisor": 3
+    },
+    "dc": {
+      "base": 11,
+      "levelDivisor": 2
+    },
+    "damage": {
+      "dieSides": 6
+    }
+  },
+  "abilities": [
+    {
+      "level": 1,
+      "name": "Slash",
+      "kind": "attack",
+      "description": "5-ft melee slashing damage."
+    },
+    {
+      "level": 1,
+      "name": "Deadly Balloon",
+      "kind": "attack",
+      "description": "30-ft ranged necrotic damage against one target; no extra explosion damage."
+    },
+    {
+      "level": 1,
+      "name": "Carnival Performer",
+      "kind": "trait",
+      "description": "Darkvision 60 ft.; Common and Infernal; radiant vulnerability."
+    },
+    {
+      "level": 2,
+      "name": "Twisted Reflexes",
+      "kind": "bonus action",
+      "description": "Disengage or Hide."
+    },
+    {
+      "level": 3,
+      "name": "Evil Laughter",
+      "kind": "action",
+      "description": "Enemies within 15 ft. that hear it Wisdom save or frightened until end of next turn; success grants encounter immunity; one use across Clowns per round."
+    },
+    {
+      "level": 5,
+      "name": "Multiattack",
+      "kind": "trait",
+      "description": "Two slash/balloon attacks per Attack action; psychic resistance."
+    },
+    {
+      "level": 6,
+      "name": "Chaotic Trickster",
+      "kind": "trait",
+      "description": "Advantage on first attack each turn against target frightened or charmed by this Clown."
+    },
+    {
+      "level": 7,
+      "name": "Mirror Act",
+      "kind": "action",
+      "description": "Once per encounter create three duplicates as 2014 Mirror Image for one minute; stage controls end effect."
+    },
+    {
+      "level": 9,
+      "name": "Laughing Gas",
+      "kind": "action",
+      "description": "Recharge 5–6; enemies within 15 ft. Constitution save or poisoned and H d6 psychic, half damage/no poison success; condition ends at end of next turn. One activation across Clowns per round."
+    },
+    {
+      "level": 10,
+      "name": "Necrotic Resistance",
+      "kind": "trait",
+      "description": "Resistant to necrotic damage."
+    },
+    {
+      "level": 11,
+      "name": "Greater Multiattack",
+      "kind": "trait",
+      "description": "Three slash/balloon attacks per Attack action."
+    },
+    {
+      "level": 13,
+      "name": "Balloon Menagerie",
+      "kind": "action",
+      "description": "Once per encounter animate one balloon animal with normal summoned-ally stats; one active across encounter, no recursive summoning or Essence."
+    },
+    {
+      "level": 14,
+      "name": "Wrong Punchline",
+      "kind": "reaction",
+      "description": "Once per encounter when hit, impose disadvantage on that attack before damage by forcing reroll and retaining lower result; no stacking."
+    },
+    {
+      "level": 15,
+      "name": "Grand Finale",
+      "kind": "action",
+      "description": "Once per encounter enemies within 15 ft. Dexterity save, 2H d10 thunder half; failed save also prone; one activation across Clowns per round."
+    },
+    {
+      "level": 17,
+      "name": "Legendary Resistance",
+      "kind": "trait",
+      "description": "Once per day."
+    },
+    {
+      "level": 18,
+      "name": "Curtain Call",
+      "kind": "legendary action",
+      "description": "Once per round move up to half speed without opportunity attacks."
+    },
+    {
+      "level": 19,
+      "name": "False Finale",
+      "kind": "trait",
+      "description": "Once per encounter at 0 HP replace self with a burst of confetti and return to an accessible square within 15 ft. at H HP; disabled if stage controls solved."
+    },
+    {
+      "level": 20,
+      "name": "Ringmaster of Deception",
+      "kind": "trait",
+      "description": "Legendary Resistance twice/day; Laughing Gas recharge 4–6."
+    }
+  ],
+  "defenses": {
+    "conditionImmunities": [
+      "charmed",
+      "frightened"
+    ],
+    "damageImmunities": [],
+    "resistances": [],
+    "vulnerabilities": [
+      "radiant"
+    ]
+  }
+}

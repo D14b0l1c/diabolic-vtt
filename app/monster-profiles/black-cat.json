@@ -1,0 +1,197 @@
+{
+  "name": "Black Cat",
+  "baseLevel": 1,
+  "maxLevel": 20,
+  "baseAttributes": {
+    "str": 3,
+    "dex": 15,
+    "con": 10,
+    "int": 6,
+    "wis": 12,
+    "cha": 9
+  },
+  "attributeIncreases": [
+    {
+      "level": 4,
+      "dex": 1,
+      "con": 1,
+      "wis": 1,
+      "cha": 1
+    },
+    {
+      "level": 8,
+      "dex": 1,
+      "con": 1,
+      "wis": 1,
+      "cha": 1
+    },
+    {
+      "level": 12,
+      "dex": 1,
+      "con": 1,
+      "wis": 1,
+      "cha": 1
+    },
+    {
+      "level": 16,
+      "dex": 1,
+      "con": 1,
+      "wis": 1,
+      "cha": 1
+    },
+    {
+      "level": 20,
+      "dex": 1,
+      "con": 1,
+      "wis": 1,
+      "cha": 1
+    }
+  ],
+  "skills": {
+    "acrobatics": "dex",
+    "stealth": "dex",
+    "perception": "wis",
+    "sleightOfHand": "dex"
+  },
+  "saves": [
+    "dex",
+    "wis"
+  ],
+  "scaling": {
+    "hp": {
+      "base": 6,
+      "perLevel": 6
+    },
+    "ac": {
+      "base": 14,
+      "levelDivisor": 3
+    },
+    "dc": {
+      "base": 10,
+      "levelDivisor": 2
+    },
+    "damage": {
+      "dieSides": 6
+    }
+  },
+  "abilities": [
+    {
+      "level": 1,
+      "name": "Claw",
+      "kind": "attack",
+      "description": "5-ft melee scaled slashing damage."
+    },
+    {
+      "level": 1,
+      "name": "Keen Smell",
+      "kind": "trait",
+      "description": "Advantage on smell-based Perception; darkvision 120 ft.; understands Common, cannot speak; fire vulnerability."
+    },
+    {
+      "level": 1,
+      "name": "Nimble Escape",
+      "kind": "bonus action",
+      "description": "Disengage or Hide."
+    },
+    {
+      "level": 2,
+      "name": "Cross Your Path",
+      "kind": "reaction",
+      "description": "Once per encounter impose disadvantage on one visible enemy attack within 10 ft. before roll; never campaign dice or death saves."
+    },
+    {
+      "level": 3,
+      "name": "Shadowstep",
+      "kind": "bonus action",
+      "description": "Recharge 5–6; teleport to visible unoccupied dim-light or dark square within 20 ft.; no free attack."
+    },
+    {
+      "level": 5,
+      "name": "Multiattack",
+      "kind": "trait",
+      "description": "Two claws per Attack action; cold resistance; Nine Lives once per encounter return to 1 HP on destruction unless omen reversed or fatal fire damage."
+    },
+    {
+      "level": 6,
+      "name": "Ghostly Swipe",
+      "kind": "action",
+      "description": "Enemies within 5 ft. Dexterity save H d6 necrotic half; one activation across Cats per round."
+    },
+    {
+      "level": 7,
+      "name": "Unlucky Footfall",
+      "kind": "action",
+      "description": "One enemy within 30 ft. Wisdom save or speed reduced 10 ft. and no reactions until end of next turn."
+    },
+    {
+      "level": 9,
+      "name": "Thunderproof",
+      "kind": "trait",
+      "description": "Thunder immunity."
+    },
+    {
+      "level": 10,
+      "name": "Lightningproof",
+      "kind": "trait",
+      "description": "Lightning immunity."
+    },
+    {
+      "level": 11,
+      "name": "Greater Multiattack",
+      "kind": "trait",
+      "description": "Three claws per Attack action; Nine Lives twice per encounter."
+    },
+    {
+      "level": 13,
+      "name": "Shadow Kitten",
+      "kind": "action",
+      "description": "Once per encounter summon one shadow ally using normal summoned-ally stats; one active across encounter, no Nine Lives or Essence."
+    },
+    {
+      "level": 14,
+      "name": "Bad Luck Aura",
+      "kind": "trait",
+      "description": "Once per round across Cats, enemy beginning within 10 ft. Wisdom save or disadvantage on next attack before end of turn; no death/campaign dice."
+    },
+    {
+      "level": 15,
+      "name": "Nine Lives",
+      "kind": "trait",
+      "description": "Three uses per encounter total; no additional use from previous unlocks."
+    },
+    {
+      "level": 17,
+      "name": "Legendary Resistance",
+      "kind": "trait",
+      "description": "Once per day."
+    },
+    {
+      "level": 18,
+      "name": "Midnight Leap",
+      "kind": "legendary action",
+      "description": "Once per round move half speed without opportunity attacks."
+    },
+    {
+      "level": 19,
+      "name": "Stolen Fortune",
+      "kind": "reaction",
+      "description": "Once per encounter after enemy misses Cat, Cat gains H temporary HP; no stacking."
+    },
+    {
+      "level": 20,
+      "name": "Master of Mischief",
+      "kind": "trait",
+      "description": "Legendary Resistance twice/day; Shadowstep recharge 4–6; Nine Lives remains three plus possible twist."
+    }
+  ],
+  "defenses": {
+    "conditionImmunities": [
+      "charmed"
+    ],
+    "damageImmunities": [],
+    "resistances": [],
+    "vulnerabilities": [
+      "fire"
+    ]
+  }
+}

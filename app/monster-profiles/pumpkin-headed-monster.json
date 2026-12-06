@@ -1,0 +1,195 @@
+{
+  "name": "Pumpkin-Headed Monster",
+  "baseLevel": 1,
+  "maxLevel": 20,
+  "baseAttributes": {
+    "str": 14,
+    "dex": 12,
+    "con": 15,
+    "int": 6,
+    "wis": 10,
+    "cha": 8
+  },
+  "attributeIncreases": [
+    {
+      "level": 4,
+      "str": 1,
+      "con": 1,
+      "wis": 1,
+      "dex": 1
+    },
+    {
+      "level": 8,
+      "str": 1,
+      "con": 1,
+      "wis": 1,
+      "dex": 1
+    },
+    {
+      "level": 12,
+      "str": 1,
+      "con": 1,
+      "wis": 1,
+      "dex": 1
+    },
+    {
+      "level": 16,
+      "str": 1,
+      "con": 1,
+      "wis": 1,
+      "dex": 1
+    },
+    {
+      "level": 20,
+      "str": 1,
+      "con": 1,
+      "wis": 1,
+      "dex": 1
+    }
+  ],
+  "skills": {
+    "athletics": "str",
+    "perception": "wis",
+    "stealth": "dex",
+    "survival": "wis"
+  },
+  "saves": [
+    "str",
+    "con"
+  ],
+  "scaling": {
+    "hp": {
+      "base": 17,
+      "perLevel": 10
+    },
+    "ac": {
+      "base": 12,
+      "levelDivisor": 3
+    },
+    "dc": {
+      "base": 10,
+      "levelDivisor": 2
+    },
+    "damage": {
+      "dieSides": 8
+    }
+  },
+  "abilities": [
+    {
+      "level": 1,
+      "name": "Claw",
+      "kind": "attack",
+      "description": "5-ft melee slashing damage."
+    },
+    {
+      "level": 1,
+      "name": "Cursed Harvest",
+      "kind": "trait",
+      "description": "Darkvision 60 ft.; understands Common but cannot speak; fire vulnerability."
+    },
+    {
+      "level": 2,
+      "name": "Pumpkin Bomb",
+      "kind": "action",
+      "description": "One 10-ft radius within 30 ft. Dexterity save H d6 fire half; no separate impact damage; one activation across Pumpkin monsters per round."
+    },
+    {
+      "level": 3,
+      "name": "Fearful Gaze",
+      "kind": "action",
+      "description": "Visible enemy within 30 ft. Wisdom save or frightened until end of next turn; success grants encounter immunity."
+    },
+    {
+      "level": 5,
+      "name": "Multiattack",
+      "kind": "trait",
+      "description": "Two claws per Attack action."
+    },
+    {
+      "level": 6,
+      "name": "Pumpkin Regeneration",
+      "kind": "trait",
+      "description": "Heal L at start of turn while at least 1 HP; fire damage since previous turn or severed roots suppresses."
+    },
+    {
+      "level": 7,
+      "name": "Vine Entangle",
+      "kind": "action",
+      "description": "Recharge 5–6; 10-ft radius within 30 ft. Strength save or restrained until end of next turn; target/adjacent ally action scaled Strength check to escape. One active zone."
+    },
+    {
+      "level": 9,
+      "name": "Rotten Aura",
+      "kind": "trait",
+      "description": "Enemy starting within 5 ft. Constitution save or poisoned until start of next turn; one save per turn across Pumpkin monsters."
+    },
+    {
+      "level": 10,
+      "name": "Hardened Rind",
+      "kind": "trait",
+      "description": "Necrotic immunity and nonmagical weapon resistance."
+    },
+    {
+      "level": 11,
+      "name": "Greater Multiattack",
+      "kind": "trait",
+      "description": "Three claws per Attack action."
+    },
+    {
+      "level": 13,
+      "name": "Seedling Servant",
+      "kind": "action",
+      "description": "Once per encounter summon one vine ally with normal summoned-ally stats; one active across encounter, no recursion or Essence."
+    },
+    {
+      "level": 14,
+      "name": "Lantern Flare",
+      "kind": "action",
+      "description": "Recharge 6; enemies within 15 ft. Constitution save H d8 fire half, blinded until end of next turn on failure; one activation per round across monsters."
+    },
+    {
+      "level": 15,
+      "name": "Harvest Reaper",
+      "kind": "action",
+      "description": "Once per encounter 15-ft radius within 30 ft. Dexterity save 2H d10 slashing half; one activation across monsters per round."
+    },
+    {
+      "level": 17,
+      "name": "Legendary Resistance",
+      "kind": "trait",
+      "description": "Once per day."
+    },
+    {
+      "level": 18,
+      "name": "Rootwalk",
+      "kind": "legendary action",
+      "description": "Once per round move half speed through vegetation without opportunity attacks."
+    },
+    {
+      "level": 19,
+      "name": "Undying Harvest",
+      "kind": "trait",
+      "description": "Regeneration increases to 2L; suppression unchanged."
+    },
+    {
+      "level": 20,
+      "name": "King of the Pumpkin Patch",
+      "kind": "trait",
+      "description": "Legendary Resistance twice/day; Vine Entangle recharge 4–6."
+    }
+  ],
+  "defenses": {
+    "conditionImmunities": [
+      "charmed",
+      "frightened",
+      "poisoned"
+    ],
+    "damageImmunities": [
+      "poison"
+    ],
+    "resistances": [],
+    "vulnerabilities": [
+      "fire"
+    ]
+  }
+}

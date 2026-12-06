@@ -22,34 +22,30 @@ audience: dm
 
 ![[16 Sinister Clown Tent map.jpg]]
 
-## Scene (to write)
+## Scene — DM runbook
 
-- **What they see:** 
-- **Trick / trap / puzzle:** 
-- **The fight:** 
-- **Treasure / essence:** 
-- **Exits:** 
+D20 result 17; original map 25 x 25. Place props in accessible positions, not necessarily printed on map. L is locked highest active hero level, H = ceil(L/2).
+
+> A circus spotlight illuminates an empty ring. Painted smiles stare from the canvas. A balloon animal bows, and a clown announces, 'For my next trick, I make your courage disappear!'
+
+- **Puzzle / counterplay:** The Last Laugh: locate three marked stage controls using medium Investigation or Performance. Each requires an action to switch off; completing all stops mirror and gas hazards and removes active illusory duplicates. A hero may instead destroy each control (AC12 HP5+H).
+- **Fight:** D4 [[Sinister Clown]] per committed group; sum matching destinations, full individual HP, no automatic minions. Use unlocked profile abilities only; special actions replace Attack action.
+- **Essence:** a tiny cracked comedy mask. One Essence of Deception per successful committed group roll after all required monsters fall; resolve containment at reunion.
+- **Clue:** an appropriate prop may deliver the next ordered clue only upon new highest unique bottled milestone. No premature guest identities or storyline revelations.
+- **Exit:** striped canvas curtain opens to hall.
 
 ## Encounter setup
 
-Build it with [[Lair Scaling]] (boss = the L row, × heroes present ÷ 3 for HP).
+Each group rolls D6; identical twist effects apply once. Scaled save DC uses profile; medium DC 12 + floor(L/3), easy DC 10 + floor(L/4).
 
-- **Boss:** [[Sinister Clown]]
-- **Minions:** **clown henchmen** or **balloon animals** (they pop for H d6 thunder, 5-ft radius). Count: T1 **1d4** · T2 **1d4+2** · T3 **1d6+4**, then −1 per missing hero (min 1). Toughness: **1d6** (1–2 weak · 3–5 normal · 6 one elite).
-- **Lair twist (roll 1d6):**
-
-| d6 | Twist |
+| D6 | Twist |
 |---|---|
-| 1–2 | **Funhouse mirrors:** the clown has 3 mirror images (see *Master of Deception*); a hit on a mirror shatters it and splashes glass (H d4). |
-| 3–4 | **Laughing gas:** pink gas in the tent. Con save (lair DC) at the start of each turn or the hero is incapacitated with laughter until its next turn. |
-| 5–6 | **The big top:** a trapeze lets anyone swing 30 ft as their move (Acrobatics, easy DC, or fall prone). |
+| 1–2 | Funhouse mirrors: one Clown begins with three illusory images, using 2014 Mirror Image targeting and duplicate AC; destroyed image showers adjacent creatures (Dexterity save H d4 piercing half). Stage controls disable images. |
+| 3–4 | Laughing gas: telegraph two 5-ft gas squares at initiative 20; creatures entering or starting there Constitution save or poisoned until end of next turn; one save per turn, no incapacitation. Controls vent gas. |
+| 5–6 | Big top: a creature at trapeze can spend movement to swing up to 30 ft. between accessible points, easy Acrobatics check or lands prone at nearest safe square. |
 
 Size: 25 x 25 squares
 
-## Tokens on this page
+## Repeat visits
 
-| Token | Represents | Layer | GM notes |
-|---|---|---|---|
-| - | - | objects | - |
-| - | - | objects | - |
-| - | - | objects | - |
+Roll fresh D4 quantities. Repeated twist effect advances to next distinct effect, wrapping. Familiar trap checks have advantage; add one telegraphed hard trap: Spring-loaded Spotlight: Dexterity save, radiant damage; failed save also blinds until end of next turn. DC 14 + floor(L/2), H d10 damage, half on success; once. Monsters remember heroes, props rearrange; no extra attacks or automatic elite minions. Follow [[Dungeon Master's Guide]] for death, reunion and clock.
