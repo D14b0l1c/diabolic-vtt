@@ -98,8 +98,17 @@ When a split party's rolls land on the **same number**, every group goes through
 | 5th | A **note tucked into the clock**: *"If these ones fail, I'll be alone again. Please let it be them."* | He wants to be free, and he's scared they'll fail. |
 
 ### Trust track (DM keeps this secret, starts at 0)
-- **+1:** kindness to Alistair, asking about his past, confronting him gently with a clue, protecting Shadeclaw.
-- **−1:** threats, cruelty, using Shadeclaw as bait, treating him like furniture.
+Use one shared party score, clamped to −10…+10. Award +1 for meaningful kindness, sincere interest in Alistair's past, gentle confrontation with clues, protecting Shadeclaw or polite requests for advice; −1 for cruelty, mockery, threats, treating him as furniture, using Shadeclaw as bait or attempting to change a committed roll. Score each distinct interaction once; repeated requests or scripted pleasantries do not farm trust. Existing plan-related hint, initiative, twist and rest rules remain in effect. Record changes privately and show relationship through roleplay, not numbers.
+
+| Score | Relationship | Entrance-hall behavior |
+|---|---|---|
+| +6 to +10 | Devoted | Warm, protective; volunteers an additional honest tactical hint after each committed roll. |
+| +3 to +5 | Trusted | Friendly; volunteers one honest tactical hint after each committed roll. |
+| −2 to +2 | Neutral | Formal; existing polite-request hint rule applies. |
+| −5 to −3 | Distrustful | Cold, terse; gives required rules and ordinary polite-request hints only. |
+| −10 to −6 | Hostile | Resentful, distant; gives required rules and ordinary polite-request hints only. |
+
+At Trusted and Devoted, the automatic first hint replaces (does not stack with) the ordinary polite-request hint; Devoted receives one additional hint. Rude or threatening plan communication overrides automatic hints for that expedition. Hints never reveal unreached story clues. Candy, vials, mandatory clues and essential rules are never trust-gated. Evaluate the final score when summoning begins.
 
 ## Act 3: Midnight (final session)
 
@@ -111,14 +120,17 @@ If the tenth roll resolves without five distinct bottled types, the heroes are c
 - Build Umbraeth with [[Umbraeth Scaling]] (L = highest hero level) and the 5 powers from [[Umbraeth Essence Powers]].
 - Umbraeth draws an echo of only the five unique bottled summoning Essences, not their physical substance. Absorbed heroes retain their powers and marks (no damage; marks flare throughout the fight). Bottled Essences of his summoning types remain available to smash as an action, suppressing the corresponding power until the end of his next turn. See [[Umbraeth Essence Powers]].
 - **Alistair's choice (by trust):**
-  - **+2 or higher:** he turns on his master. Each round he does **one** helpful thing: breaks a hero out of Night's Grasp, ends a frightened condition, or makes Umbraeth lose its Shroud of Shadow for a round. When Umbraeth drops below half HP he shouts the master's weakness: *"It's afraid of the light!"* (radiant damage counts double for 1 round).
-  - **0 to +1:** he stands frozen by the altar until Umbraeth drops below half HP, then joins as above.
-  - **−1 or lower:** Umbraeth commands him to fight for **2 rounds** (one Eldritch Blast per round: +7 to hit, H d10 force). After that, the binding breaks and he collapses.
+  - **Devoted (+6 to +10):** aids the party immediately. Each round performs one existing support action; once per fight may perform a second different support action in the same round. Reveals the light weakness at the start of combat (radiant damage counts double for one round).
+  - **Trusted (+3 to +5):** aids immediately, one support action per round. Reveals the light weakness when Umbraeth falls below half HP (radiant damage counts double for one round).
+  - **Neutral (−2 to +2):** waits until Umbraeth falls below half HP, then provides one support action per round and reveals the light weakness for one round.
+  - **Distrustful (−5 to −3):** compelled to attack the heroes for one round (one Eldritch Blast: +7 to hit, H d10 force), then collapses when the binding breaks.
+  - **Hostile (−10 to −6):** compelled to attack for two rounds (one Eldritch Blast per round: +7 to hit, H d10 force), then collapses when the binding breaks.
+  - Support actions: free one hero from Night's Grasp, end one frightened condition, or suppress Umbraeth's Shroud of Shadow for one round. Do not use Alistair's unrestricted NPC stat block in this encounter.
 - **Shadeclaw** can save one hero from dropping to 0 HP once in the fight (he takes the hit and vanishes in smoke, then returns at dawn).
 
 ## Ending
 - **Umbraeth destroyed:** it splits like an overripe pumpkin, and **hundreds of trapped souls** pour out as glowing wisps: kids in costumes from every decade, laughing. The Essence powers and marks fade from the heroes (each may keep one harmless trace: a pumpkin-spice smell, a glow in their eyes).
-- **Alistair:** at high trust, he ages 250 years in a heartbeat and smiles: "Mara, I'm coming." He leaves dust and a gold pocket watch for the heroes. At low trust, he simply walks out the front door into the sunrise without a word.
+- **Alistair:** at Trusted or Devoted, he ages 250 years in a heartbeat and smiles: "Mara, I'm coming." He leaves dust and a gold pocket watch for the heroes. At Neutral, Distrustful or Hostile, he simply walks out the front door into the sunrise without a word.
 - **Dawn:** the heroes wake on the porch of a burnt-out ruin, in their costumes, with **candy bags full**. In each bag is something that proves it was real (an empty Essence vial or a harmless shard from one that was smashed).
 - **If the heroes lose:** they wake in the hall at 7:00 PM... as portraits on the wall. A new group of trick-or-treaters walks in. (Sequel hook!)
 
