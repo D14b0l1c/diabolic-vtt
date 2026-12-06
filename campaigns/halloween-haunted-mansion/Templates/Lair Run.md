@@ -17,6 +17,8 @@ tags:
 - Team up / split: · Who goes where: · Who rolled: · Devil's Die result (d20):
 - How they told him (polite / clever / rude / lie): · Trust change: · Hint given:
 
+- Other group in this lair (same roll)? Their minions/twist:
+
 ## Numbers from [[Lair Scaling]]
 - Boss HP (× heroes ÷ 3): · AC: · Attack: · DC: · Damage:
 - Minions: × (HP · AC · attack · damage)

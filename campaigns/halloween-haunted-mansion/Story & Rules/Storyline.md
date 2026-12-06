@@ -64,6 +64,13 @@ tags:
 - **Splitting** gets more lairs done per hour but is riskier (fewer heroes means less help, even though the boss's HP also drops). **Teaming up** is safer.
 - **Running a split:** play each group's lair in turns of 15–20 minutes, cutting away on a cliffhanger. Groups meet back in the hall when all are done; the clock strikes once per Essence brought back.
 
+### Two groups roll the same lair (at the same time)
+When a split party's rolls land on the **same number**, every group goes through to the **same lair**: they burst in from different sides and **everyone fights together**.
+- **Each group rolls its own monster setup**, using its own size (−1 per hero short of 3): its own **minion count** and **toughness roll**, and its own **lair twist**. All of it is on the field at once. If two twists match, use it once.
+- **One boss** for the whole fight: its HP uses **all heroes present** (× heroes ÷ 3). Because two doors opened onto it, it's **angry**: +1 attack per turn, the same as a second visit.
+- **Each roll still counts as one of the 5.** The lair holds **one Essence per roll** that opened it (two groups = two copies; a hero can't absorb the same kind twice), and it gives **one clue per roll**.
+- Initiative: everyone rolls together; groups can help each other freely.
+
 ### Going back into a lair (a repeated roll)
 - The lair has **reset**: the boss is back, with a fresh scar from last time, and it **remembers the heroes**.
 - **Boss:** use the boss row for the current L, then add **+1 attack per turn** (or legendary action if it has them).

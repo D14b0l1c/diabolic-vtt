@@ -18,6 +18,7 @@ You're trapped inside the mansion until dawn. The only way out is to **summon it
 - **2. Roll the Devil's Die (1d20).** A team picks **one hero to roll for the whole team**. A hero going alone **rolls for themself**. Each roll opens the door with that number.
 - **3. You're committed.** The moment the die lands, that door opens and locks behind you. **No swapping, no rerolls, no backing out** until the lair's Essence is taken.
 - **Same number twice? You go into that lair again.** The monster is back, angrier, and holding another copy of its Essence.
+- **Two groups roll the same number?** You all end up in the **same lair at the same time**: each group brings its own monsters, and everyone fights together.
 - Splitting up uses several rolls at once. You can't roll more than the lairs you have left (5 in total), so a group may have to wait in the hall.
 - The mansion doesn't care who goes where: every lair is as dangerous as the **strongest hero** in your group.
 - The **Grandfather Clock** in the hall strikes once for each Essence you bring back: 8, 9, 10, 11... and at **midnight** the master comes.

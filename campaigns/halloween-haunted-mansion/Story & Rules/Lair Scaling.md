@@ -99,6 +99,12 @@ The **numbers above don't change** with who shows up. Only these do:
 - **Solo hero:** may call **[[Shadeclaw]]** once per lair (he flies in, distracts the boss: the boss has disadvantage on its next attack, or the hero gets one free reroll).
 - Boss **healing** stays at L per turn for 1–2 heroes.
 
+### Two groups in one lair (both rolled the same door)
+- **Boss:** one boss, HP × **all** heroes present ÷ 3, +1 attack per turn.
+- **Minions:** **each group rolls its own** count (−1 per hero short of 3, minimum 1) and toughness; add them together.
+- **Twist:** each group rolls its own d6; both apply (once if they match).
+- **Rewards:** one Essence and one clue **per roll** that opened the lair.
+
 ## After each lair
 - The party gains **1 Essence** ([[Essence]]) and **everyone gains 1 level** (see [[Campaign Rules]]).
 - The hero(es) who cleared it get **1 Tricks-or-Treats roll** each ([[Tricks-or-Treats]]).
