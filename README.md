@@ -15,7 +15,7 @@ A self-hosted virtual tabletop for home games, plus ready-to-run campaign packs.
 
 Ordinary trick-or-treaters step into the wrong house. The door slams, they transform into heroes, and a polite, very old butler explains the only way out before dawn: wake the master of the house and destroy him. To wake him, they need **five Evil Essences**, torn from the monsters behind the mansion's **20 doors**.
 
-- **Pick any 5 of 20 lairs**, together or split up. Every lair scales to the **highest-level hero** with one simple table.
+- **Roll 1d20 five times** to pick the night's lairs out of 20. Roll a number twice and you go into that lair twice. Play them in any order, together or split up. Every lair scales to the **highest-level hero** with one simple table.
 - **20 Essences**, each one a power for the hero who absorbs it, a creepy mark on their body, and a new power for the final boss.
 - **Umbraeth, Lord of Shadows**: a final boss that changes with the 5 Essences the party brings (15,504 combinations), scaled for levels 1–20.
 - **Alistair**, the cursed butler, with a hidden trust track and 5 clues that reveal his secret.

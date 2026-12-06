@@ -48,3 +48,29 @@ List of the 20 Monsters featured in the haunted mansion campaign:
 19. Pumpkin-headed Monsters
 
 20. Troll
+
+## Door roll (d20)
+Roll 1d20 five times. A number rolled twice = enter that lair twice.
+
+| d20 | Lair |
+|---|---|
+| 1 | [[01 Vampire Lair]] |
+| 2 | [[02 Werewolf Hunting Grounds]] |
+| 3 | [[03 Ghost Haunting Chamber]] |
+| 4 | [[04 Zombie Graveyard]] |
+| 5 | [[05 Witch Ritual Chamber]] |
+| 6 | [[06 Mummy Cursed Tomb]] |
+| 7 | [[07 Skeleton Bone Crypt]] |
+| 8 | [[08 Goblin Barracks]] |
+| 9 | [[09 Demon Inferno Pit]] |
+| 10 | [[10 Frankenstein Lab]] |
+| 11 | [[11 Headless Horseman Haunted Stable]] |
+| 12 | [[12 Banshee Phantom Courtyard]] |
+| 13 | [[13 Ghoul Cold Storage]] |
+| 14 | [[14 Troll Cave]] |
+| 15 | [[15 Scarecrow Field]] |
+| 16 | [[16 Sinister Clown Tent]] |
+| 17 | [[17 Black Cat Library]] |
+| 18 | [[18 Grim Reaper Crossroad]] |
+| 19 | [[19 Haunted Doll House]] |
+| 20 | [[20 Pumpkin-Headed Monster Patch]] |
