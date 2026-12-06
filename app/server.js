@@ -39,7 +39,7 @@ function catalog() {
 }
 
 // ---------- state ----------
-let state = { map: null, tokens: [], chat: [] };
+let state = { map: null, tokens: [], chat: [], sheets: [] };
 try { state = Object.assign(state, JSON.parse(fs.readFileSync(STATE_FILE, "utf8"))); } catch {}
 if (!state.map) { const m = catalog().maps[0]; state.map = m ? m.url : null; }
 let saveTimer = null;
@@ -49,29 +49,82 @@ const clients = new Set();
 function broadcast(msg) { const s = `data: ${JSON.stringify(msg)}\n\n`; for (const c of clients) c.write(s); }
 function chat(entry) { entry.t = Date.now(); state.chat.push(entry); state.chat = state.chat.slice(-200); broadcast({ type: "chat", entry }); }
 
-function roll(expr) {
-  const m = String(expr).replace(/\s/g, "").toLowerCase().match(/^(\d{0,2})d(\d{1,3})([+-]\d{1,3})?$/);
-  if (!m) return null;
-  const n = Math.min(Math.max(Number(m[1] || 1), 1), 50), sides = Math.max(Number(m[2]), 2), mod = Number(m[3] || 0);
-  const dice = Array.from({ length: n }, () => crypto.randomInt(1, sides + 1));
-  return { expr: `${n}d${sides}${mod ? (mod > 0 ? "+" : "") + mod : ""}`, dice, mod, total: dice.reduce((a, b) => a + b, 0) + mod };
+function roll(expr, adv) {
+  const e = String(expr).replace(/\s/g, "").toLowerCase();
+  if (!/^[+-]?(\d{0,2}d\d{1,3}|\d{1,3})([+-](\d{0,2}d\d{1,3}|\d{1,3}))*$/.test(e)) return null;
+  let dice = [], total = 0, count = 0, d20s = 0, nat = null, dropped = null; const parts = [];
+  for (const m of e.matchAll(/([+-]?)(?:(\d{0,2})d(\d{1,3})|(\d{1,3}))/g)) {
+    const sign = m[1] === "-" ? -1 : 1;
+    if (m[3]) {
+      const n = Math.max(1, Number(m[2] || 1)), sides = Math.max(2, Number(m[3]));
+      if ((count += n) > 50) return null;
+      for (let i = 0; i < n; i++) {
+        let v = crypto.randomInt(1, sides + 1);
+        if (sides === 20 && n === 1 && adv && dropped === null) {
+          const w = crypto.randomInt(1, 21), keep = adv === "adv" ? Math.max(v, w) : Math.min(v, w);
+          dropped = v === keep ? w : v; v = keep;
+        }
+        if (sides === 20) { d20s++; nat = v; }
+        dice.push(v); total += sign * v;
+      }
+      parts.push(`${m[1] || "+"}${n}d${sides}`);
+    } else { total += sign * Number(m[4]); parts.push(`${m[1] || "+"}${m[4]}`); }
+  }
+  return { expr: parts.join("").replace(/^\+/, ""), dice, total, nat: d20s === 1 ? nat : null, dropped, adv: dropped !== null ? adv : null };
+}
+
+// ---------- character sheets (2014 5E) ----------
+const num = (v, lo, hi, d) => { v = Number(v); return Number.isFinite(v) ? Math.min(Math.max(Math.round(v), lo), hi) : d; };
+const ABIL = ["str", "dex", "con", "int", "wis", "cha"];
+function cleanSheet(a) {
+  const t = (v, n) => String(v ?? "").slice(0, n);
+  const s = {
+    id: /^[\w-]{6,40}$/.test(a.id) ? a.id : crypto.randomBytes(8).toString("hex"),
+    name: t(a.name, 40) || "New hero", cls: t(a.cls, 40), race: t(a.race, 40), level: num(a.level, 1, 20, 1),
+    ac: num(a.ac, 0, 40, 10), hp: num(a.hp, -999, 999, 10), hpMax: num(a.hpMax, 1, 999, 10), temp: num(a.temp, 0, 999, 0),
+    speed: num(a.speed, 0, 200, 30), hitDice: t(a.hitDice, 40), conditions: t(a.conditions, 200), insp: !!a.insp,
+    abil: {}, saves: {}, skills: {}, spellAbil: ["int", "wis", "cha"].includes(a.spellAbil) ? a.spellAbil : "",
+    attacks: (Array.isArray(a.attacks) ? a.attacks : []).slice(0, 12).map(x => ({ name: t(x && x.name, 40), hit: num(x && x.hit, -10, 30, 0), dmg: t(x && x.dmg, 40) })),
+    death: { s: num(a.death && a.death.s, 0, 3, 0), f: num(a.death && a.death.f, 0, 3, 0) },
+    features: t(a.features, 6000), spells: t(a.spells, 6000), inventory: t(a.inventory, 6000), notes: t(a.notes, 6000),
+    token: /^\/(uploads|content)\//.test(a.token || "") ? t(a.token, 300) : "",
+  };
+  for (const k of ABIL) { s.abil[k] = num(a.abil && a.abil[k], 1, 30, 10); s.saves[k] = !!(a.saves && a.saves[k]); }
+  for (const [k, v] of Object.entries(a.skills || {}).slice(0, 30)) s.skills[t(k, 20)] = num(v, 0, 2, 0);
+  return s;
 }
 
 const clean = (s, n = 40) => String(s || "").replace(/[<>]/g, "").slice(0, n);
 function act(a) {
-  const who = clean(a.who) || "Someone";
+  const who = clean(a.who) || "Someone", dm = a.role === "dm";
   switch (a.type) {
     case "map": if (catalog().maps.some(m => m.url === a.url)) { state.map = a.url; state.tokens = state.tokens.filter(t => t.kind === "player"); chat({ sys: true, text: `${who} opened a new map.` }); } break;
     case "add": state.tokens.push({ id: crypto.randomUUID(), url: String(a.url), name: clean(a.name), kind: clean(a.kind, 10),
-      owner: who, x: Number(a.x) || 0.5, y: Number(a.y) || 0.5, size: Number(a.size) || 1, hidden: !!a.hidden }); break;
+      owner: who, sheetId: clean(a.sheetId), x: Number(a.x) || 0.5, y: Number(a.y) || 0.5, size: Number(a.size) || 1, hidden: !!a.hidden }); break;
     case "move": { const t = state.tokens.find(t => t.id === a.id); if (t) { t.x = Math.min(Math.max(+a.x, 0), 1); t.y = Math.min(Math.max(+a.y, 0), 1); } break; }
     case "update": { const t = state.tokens.find(t => t.id === a.id); if (t) { if ("size" in a) t.size = Math.min(Math.max(+a.size, 0.5), 6); if ("hidden" in a) t.hidden = !!a.hidden; } break; }
     case "remove": state.tokens = state.tokens.filter(t => t.id !== a.id); break;
     case "chat": if (clean(a.text, 500)) chat({ who, text: clean(a.text, 500) }); return;
-    case "roll": { const r = roll(a.expr); if (r) chat({ who, roll: r, secret: !!a.secret }); return; }
+    case "roll": { const r = roll(a.expr, ["adv", "dis"].includes(a.adv) ? a.adv : null); if (r) chat({ who, roll: r, label: clean(a.label, 60) }); return; }
+    case "sheet": {
+      const s = cleanSheet(a.sheet || {}), i = state.sheets.findIndex(x => x.id === s.id);
+      if (i < 0) { s.owner = who; state.sheets.push(s); chat({ sys: true, text: `${who} created a character sheet.` }); }
+      else { if (!dm && state.sheets[i].owner !== who) return; s.owner = state.sheets[i].owner; state.sheets[i] = s; }
+      break;
+    }
+    case "sheetDelete": {
+      const x = state.sheets.find(x => x.id === a.id);
+      if (!x || (!dm && x.owner !== who)) return;
+      state.sheets = state.sheets.filter(y => y !== x); state.tokens = state.tokens.filter(t => t.sheetId !== x.id); break;
+    }
+    case "levelUp": {
+      if (!dm || !state.sheets.length) return;
+      state.sheets.forEach(x => x.level = Math.min(20, x.level + 1));
+      chat({ sys: true, text: `The Essence surges through the party: every hero gains a level!` }); break;
+    }
     default: return;
   }
-  save(); broadcast({ type: "state", state: { map: state.map, tokens: state.tokens } });
+  save(); broadcast({ type: "state", state: { map: state.map, tokens: state.tokens, sheets: state.sheets } });
 }
 
 // ---------- http ----------

@@ -24,6 +24,11 @@
   <div id="stage"><div id="board"><img id="map" alt="map"><div id="tokens"></div></div></div>
   <aside>
     <header><b id="gtitle"></b><span id="me"></span></header>
+    <section>
+      <h3>Characters <button id="newChar" class="mini">+ New</button></h3>
+      <div id="charList"></div>
+      <div class="dm-only party"><span id="partyInfo"></span> <button id="levelUp" class="mini" title="Every hero gains a level (one per Essence)">+1 level to all</button></div>
+    </section>
     <section class="dm-only">
       <h3>Map</h3>
       <select id="maps"></select>
@@ -46,6 +51,8 @@
   </aside>
 </div>
 <div id="menu" hidden></div>
+<div id="sheet" hidden><div class="sheet-card" id="sheetBody"></div></div>
 <script src="app.js"></script>
+<script src="sheet.js"></script>
 </body>
 </html>

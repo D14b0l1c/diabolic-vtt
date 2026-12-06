@@ -3,7 +3,7 @@ const $ = s => document.querySelector(s);
 let me = { name: localStorage.getItem("dvtt-name") || "", role: "player" };
 let catalog = { maps: [], tokens: [] }, state = { map: null, tokens: [] };
 let view = { x: 0, y: 0, z: 1 };
-const send = a => fetch("/api/action", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...a, who: me.name }) });
+const send = a => fetch("/api/action", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...a, who: me.name, role: me.role }) });
 
 // ---------- join ----------
 $("#name").value = me.name;
@@ -22,8 +22,8 @@ function connect() {
   const es = new EventSource("/api/events");
   es.onmessage = e => {
     const m = JSON.parse(e.data);
-    if (m.type === "hello") { catalog = m.catalog; state = m.state; $("#gtitle").textContent = catalog.title; renderCatalog(); renderMap(true); $("#log").innerHTML = ""; m.state.chat.forEach(addLog); }
-    if (m.type === "state") { const changed = m.state.map !== state.map; state = m.state; renderMap(changed); }
+    if (m.type === "hello") { catalog = m.catalog; state = m.state; $("#gtitle").textContent = catalog.title; renderCatalog(); renderMap(true); renderSheets(); $("#log").innerHTML = ""; m.state.chat.forEach(addLog); }
+    if (m.type === "state") { const changed = m.state.map !== state.map; state = m.state; renderMap(changed); renderSheets(); }
     if (m.type === "catalog") { catalog = m.catalog; renderCatalog(); }
     if (m.type === "chat") addLog(m.entry);
   };
@@ -59,6 +59,8 @@ function renderTokens() {
     Object.assign(el.style, { left: t.x * img.naturalWidth + "px", top: t.y * img.naturalHeight + "px", width: px + "px", height: px + "px" });
     el.innerHTML = `<img src="${t.url}"><span></span>`;
     el.querySelector("span").textContent = t.name;
+    const sh = t.sheetId && (state.sheets || []).find(s => s.id === t.sheetId);
+    if (sh) { const b = document.createElement("div"); b.className = "tbar"; b.innerHTML = `<i style="width:${Math.max(0, Math.min(100, 100 * sh.hp / sh.hpMax))}%"></i>`; el.appendChild(b); el.ondblclick = () => openSheet(sh.id); }
     el.onpointerdown = e => dragToken(e, t, el);
     el.oncontextmenu = e => { e.preventDefault(); tokenMenu(e, t); };
     box.appendChild(el);
@@ -139,9 +141,10 @@ function addLog(m) {
   const d = document.createElement("div");
   if (m.sys) { d.className = "sys"; d.textContent = m.text; }
   else if (m.roll) {
-    const r = m.roll, nat = r.dice.length === 1 && /d20/.test(r.expr) ? r.dice[0] : 0;
+    const r = m.roll, nat = r.nat ?? (r.dice.length === 1 && /d20/.test(r.expr) ? r.dice[0] : 0);
     d.className = "roll" + (nat === 20 ? " crit" : nat === 1 ? " fumble" : "");
-    d.innerHTML = `<i></i> rolled ${r.expr}: [${r.dice.join(", ")}] = <b>${r.total}</b>`;
+    d.innerHTML = `<i></i> <em></em>${r.expr}: [${r.dice.join(", ")}]${r.adv ? ` (${r.adv === "adv" ? "advantage" : "disadvantage"}, dropped ${r.dropped})` : ""} = <b>${r.total}</b>`;
+    d.querySelector("em").textContent = m.label ? m.label + " " : "rolled ";
     d.querySelector("i").textContent = m.who;
   } else { d.innerHTML = "<i></i>: <span></span>"; d.querySelector("i").textContent = m.who; d.querySelector("span").textContent = m.text; }
   $("#log").appendChild(d); $("#log").scrollTop = 1e9;

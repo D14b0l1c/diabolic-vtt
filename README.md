@@ -49,7 +49,10 @@ docker compose --profile halloween up -d --build
 Then open `http://<this computer's IP>:30001`.
 - **DM:** switch maps, place monster/NPC tokens (hidden from players until revealed), resize/remove tokens.
 - **Players:** upload a picture as their token and drag it around; everyone sees moves live.
-- **Dice & chat:** d4 to d20 buttons, or type `/r 2d6+3`.
+- **Character sheets (5E 2014):** click any ability, save, skill, initiative, attack, damage or death save to roll it into chat, with an advantage/disadvantage toggle. HP damage and heal buttons, spellcasting DC, features, inventory and notes. Link a token picture and the token shows an HP bar (double-click it to open the sheet).
+- **DM:** sees every sheet, the party level **L / H / tier** for lair scaling, and a "+1 level to all" button for each Essence.
+- **Dice & chat:** d4 to d20 buttons, or type rolls like `/r 2d6+3` or `/r 1d8+2d6+4`. A natural 20 shows green, a natural 1 red.
+- **DM mode is on the honor system** (anyone can join as DM) for home games.
 - Game state lives in the `diabolic-halloween-data` volume. `docker compose --profile halloween down -v` resets it.
 
-Coming next: character sheets, fog of war, initiative tracker, DM password.
+Coming next: fog of war, initiative tracker, monster stat blocks.
