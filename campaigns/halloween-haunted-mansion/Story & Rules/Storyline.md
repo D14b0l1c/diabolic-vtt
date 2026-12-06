@@ -13,7 +13,7 @@ tags:
 - **250 years ago** the mansion belonged to the Drevan family. Young **Alistair Drevan** made a bargain with a shadow-thing called **Umbraeth** to save his little sister from the plague.
 - Umbraeth kept the bargain... and then **ate the house**. It turned Alistair into a **dhampir** and bound him as its servant "until the master is destroyed by those who carry five evils."
 - Every Halloween since, the house **lures trick-or-treaters inside**. The ones who failed became the **monsters in the lairs**. The Essences are what's left of their souls, twisted into evil.
-- Umbraeth sleeps **inside the walls**. Only when it's summoned in flesh, with 5 Essences, can it be killed. That's why Alistair needs the heroes. He has watched every group before them fail.
+- Umbraeth sleeps **inside the walls**. Only when it's summoned in flesh, with 5 unique bottled Essences, can it be killed. That's why Alistair needs the heroes. He has watched every group before them fail.
 - The **heroes' Essence marks** (pale skin, hollow eyes, pumpkin smell...) are the first step toward becoming monsters themselves. Destroying Umbraeth before dawn reverses them.
 
 **Alistair's loophole (DM only):** Although bound to Umbraeth, Alistair can offer hospitality as the butler. He uses the enchanted Trick-or-Treat bowl to indirectly aid the heroes without choosing the outcome: the D4 determines Trick or Treat and the D20 determines the effect. The cumulative blessings and monster penalties persist through the campaign. He offers the opening roll and optional additional rolls after cleared lairs; keep his underlying motive secret until the clues reveal it. This does not replace the existing trust-dependent aid or Shadeclaw rules.
@@ -26,19 +26,19 @@ tags:
 > *Turn it down:* "...your costumes shimmer and become real: real armor, real holy symbols, real power."
 
 - **Alistair** gives the tour: the hall, the **20 doors** (each with a carved monster face), the **Grandfather Clock** with no hands, and the empty **altar** with 5 hollows.
-- What he says: "The master of this house sleeps. Wake him, defeat him, and the doors open at dawn. To wake him you need five Essences, and the creatures behind these doors carry them."
+- What he says: "The master of this house sleeps. Wake him, defeat him, and the doors open at dawn. To wake him you need five unique bottled Essences, and the creatures behind these doors carry them."
 - What he hides: that he's bound to Umbraeth, that the monsters were once guests, and what the Essence marks do.
 - **Shadeclaw** (his tiny dragon familiar) takes a liking to one hero and follows them around. He's the solo-run helper.
-- Alistair supplies five empty Essence vials as permitted hospitality and explains containment (DC 15 Wisdom) or voluntary absorption. Keep the true origin and long-term consequences secret. Hand out [[Campaign Rules]].
+- Alistair supplies five empty Essence vials (and extras as needed) as permitted hospitality and explains containment (DC 15 Wisdom) or voluntary absorption. Keep the true origin and long-term consequences secret. Hand out [[Campaign Rules]].
 - **The Devil's Die:** Alistair sets a huge bone d20 on the altar. "The house chooses its games. You choose your company." The heroes tell him their plan first (team up or split, who goes with whom, who rolls), **then** roll. Each roll makes that door's carved face open its eyes; the door swings open and the chosen heroes are pulled through. A number that has already been played makes the face **grin**: that lair is entered a second time.
 - **First trust test:** Alistair spills a candle and burns his hand. It heals instantly, smoking. How do the heroes react? (kindness +1, mockery or threats −1)
 
-## Act 2: The Five Doors (sessions 1–4, the 5 rolled doors)
-**Clock:** each Essence brought back = the clock grows a hand and strikes: **8, 9, 10, 11, midnight.**
+## Act 2: The Twenty Doors (variable number of sessions)
+**Clock:** each newly secured unique bottled type = the clock grows a hand and strikes: **8, 9, 10, 11, midnight.**
 
 - Lairs can be run **together or split** (see [[Lair Scaling]]). Split runs: alternate between groups every 15–20 minutes and **end each switch on a cliffhanger**.
 - Between lairs, back in the hall:
-  - The heroes level up, roll Tricks-or-Treats and talk to Alistair (trust moments).
+  - The heroes level up only for new unique bottled types (maximum five levels), may roll Tricks-or-Treats after every cleared lair and talk to Alistair (trust moments).
   - **The house gets worse each hour** (use one per return):
     1. **8:00:** the portraits' eyes follow you; one painted guest is screaming silently.
     2. **9:00:** the carpet is wet. It's not water.
@@ -50,7 +50,7 @@ tags:
 
 - **Team up:** the team picks **one** hero to roll for everyone.
 - **Split up:** each group picks its roller; a hero alone rolls for themself. All rolls happen together, before anyone goes in.
-- **Total rolls = 5** (one per lair). If splitting would use more rolls than are left, someone waits in the hall (they can help Alistair, look for clues, or rest).
+- **No total roll limit.** Stop starting expeditions at five unique bottled types. Resolve all committed groups before summoning; apply progress, clues, levels and candy effects when all groups return.
 
 **Alistair's warning (say it the first time anyone suggests splitting up):**
 > "A word of caution, honored guests. The house measures you by your **strongest**. Whatever waits behind that door was made for the mightiest among you, whether or not the mightiest walks through it. Go alone only if you are ready to die alone."
@@ -69,13 +69,13 @@ This is on purpose: the campaign **pushes the party to team up**. A lower-level 
 | They won't decide | The clock ticks. After a minute of real-time arguing, Alistair rolls the die himself and sends **everyone** through as one team. |
 
 - **Splitting** gets more lairs done per hour but is riskier (fewer heroes means less help, even though the boss's HP also drops). **Teaming up** is safer.
-- **Running a split:** play each group's lair in turns of 15–20 minutes, cutting away on a cliffhanger. Groups meet back in the hall when all are done; the clock strikes once per Essence brought back.
+- **Running a split:** play each group's lair in turns of 15–20 minutes, cutting away on a cliffhanger. Groups meet back in the hall when all are done; the clock strikes once per new unique bottled type.
 
 ### Two groups roll the same lair (at the same time)
 When a split party's rolls land on the **same number**, every group goes through to the **same lair**: they burst in from different sides and **everyone fights together**.
 - **Each group rolls its own monster setup**, using its own size (−1 per hero short of 3): its own **minion count** and **toughness roll**, and its own **lair twist**. All of it is on the field at once. If two twists match, use it once.
 - **One boss** for the whole fight: its HP uses **all heroes present** (× heroes ÷ 3). Because two doors opened onto it, it's **angry**: +1 attack per turn, the same as a second visit.
-- **Each roll still counts as one of the 5.** The lair holds **one Essence per roll** that opened it (two groups = two copies; a hero can't absorb the same kind twice), and it gives **one clue per roll**.
+- Each committed roll yields one Essence (two matching groups = two copies). Only the first bottled copy of each type advances progress and unlocks the next ordered clue; a hero cannot absorb the same kind twice.
 - Initiative: everyone rolls together; groups can help each other freely.
 
 ### Going back into a lair (a repeated roll)
@@ -86,7 +86,7 @@ When a split party's rolls land on the **same number**, every group goes through
 - **Trap:** the old trap is still there **and** the heroes know it (advantage on the save), but there's a new one at hard DC.
 - **Essence:** a second copy of the same Essence. A hero can't absorb the same kind twice (bottle it, or another hero takes it).
 - **Clue:** still counts as a cleared lair, so it gives the next clue.
-- **Umbraeth:** copies of the same Essence **stack** into one stronger power (2 copies = one tier higher, 3 = two tiers + HP, and so on). See *Stacked Essences* in [[Umbraeth Essence Powers]].
+- **Umbraeth:** duplicates and consumed Essences do not empower him. Only the five distinct bottled summoning types determine his powers. See [[Umbraeth Essence Powers]].
 
 ### Alistair clues (one per lair, in the order lairs are cleared, whichever lair it is)
 | Lair # cleared | Clue found in the lair | What it reveals |
@@ -102,12 +102,12 @@ When a split party's rolls land on the **same number**, every group goes through
 - **−1:** threats, cruelty, using Shadeclaw as bait, treating him like furniture.
 
 ## Act 3: Midnight (final session)
-> *Read aloud:* The clock strikes twelve, and the twelfth chime doesn't stop. It stretches into a scream. Five streams of dark energy rise from the filled vials and the heroes bearing Essence marks, pouring into the altar. The vials remain in your hands; the marks flare with unnatural light. The shadows of the hall peel off the walls like wet wallpaper and stand up. They pile into something huge. Twelve feet of night with a crown of horns and a mouth full of every scream this house has ever swallowed. **Umbraeth** opens its eyes. "Thank you for bringing me my dinner."
+> *Read aloud:* The clock strikes twelve, and the twelfth chime doesn't stop. It stretches into a scream. Five streams of dark energy rise from the five distinct summoning vials, pouring into the altar. The vials remain in your hands; the marks flare with unnatural light. The shadows of the hall peel off the walls like wet wallpaper and stand up. They pile into something huge. Twelve feet of night with a crown of horns and a mouth full of every scream this house has ever swallowed. **Umbraeth** opens its eyes. "Thank you for bringing me my dinner."
 >
 > *Turn it down:* "...the shadows gather into a towering shape with a crown of horns and eyes like dying stars."
 
 - Build Umbraeth with [[Umbraeth Scaling]] (L = highest hero level) and the 5 powers from [[Umbraeth Essence Powers]].
-- Umbraeth draws an echo of each Essence, not its physical substance. Absorbed heroes retain their powers and marks (no damage; marks flare throughout the fight). Bottled Essences remain available to smash as an action, suppressing the corresponding power until the end of his next turn. See [[Umbraeth Essence Powers]].
+- Umbraeth draws an echo of only the five unique bottled summoning Essences, not their physical substance. Absorbed heroes retain their powers and marks (no damage; marks flare throughout the fight). Bottled Essences of his summoning types remain available to smash as an action, suppressing the corresponding power until the end of his next turn. See [[Umbraeth Essence Powers]].
 - **Alistair's choice (by trust):**
   - **+2 or higher:** he turns on his master. Each round he does **one** helpful thing: breaks a hero out of Night's Grasp, ends a frightened condition, or makes Umbraeth lose its Shroud of Shadow for a round. When Umbraeth drops below half HP he shouts the master's weakness: *"It's afraid of the light!"* (radiant damage counts double for 1 round).
   - **0 to +1:** he stands frozen by the altar until Umbraeth drops below half HP, then joins as above.
@@ -130,4 +130,6 @@ When a split party's rolls land on the **same number**, every group goes through
 | (5–6) | Extra if lairs run long or the group wants a split night per hero |
 
 ## Next: lair scenes
+Session counts above are illustrative only; extra lairs are required for consumed and duplicate Essences. Release the five ordered clues at unique bottled progress milestones, not raw lair clears. If several new types arrive together, reveal their clues in order before midnight.
+
 Each lair's **Scene** section has a read-aloud, trap, fight, clue spot and Essence moment. See the Lairs table on [[00 Campaign Home]].
