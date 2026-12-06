@@ -64,6 +64,8 @@ Then open `http://<this computer's IP>:30001`.
 - **Scene panel (left):** the campaign tracker (clock from 7:00 PM, round n/10, unique Essences out of 5, secret trust, the 5 Alistair clues), the current room's lair note as stages you tick off, with read-aloud boxes highlighted, and a reference dropdown for the guides, story and handouts.
 - Secret DM information (hidden tokens, monster HP, trust, clues) is never sent to players' browsers.
 
+**Phones and tablets:** on narrow screens the sidebar becomes a slide-up **☰ Menu** and the DM's scene panel slides in from the left. Pinch to zoom, drag with two fingers to pan, tap the map to teleport a selected token, and press and hold a token for its menu. A link like `http://<IP>:30001/?join=player&name=Player` (or `join=dm`) skips the join screen.
+
 Game state lives in the `diabolic-halloween-data` volume. `docker compose --profile halloween down -v` resets it.
 
 Coming next: fog of war.

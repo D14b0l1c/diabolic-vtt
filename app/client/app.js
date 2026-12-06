@@ -23,9 +23,13 @@ document.querySelectorAll("#join button").forEach(b => b.onclick = () => {
   document.body.classList.toggle("dm", me.role === "dm");
   $("#me").textContent = `${me.name} (${me.role === "dm" ? "DM" : "Player"})`;
   showTab(localStorage.getItem("dvtt-tab") || (isDM() ? "map" : "party"));
-  if (isDM()) sceneOpen(localStorage.getItem("dvtt-scene") !== "0");
+  if (isDM()) sceneOpen(!phone() && localStorage.getItem("dvtt-scene") !== "0");
   connect();
 });
+
+// a link like /?join=dm&name=DM (or join=player) skips the join screen
+addEventListener("load", () => { const q = new URLSearchParams(location.search), j = q.get("join");
+  if (j === "dm" || j === "player") { if (q.get("name")) $("#name").value = q.get("name").slice(0, 30); document.querySelector(`#join button[data-role="${j}"]`).click(); } });
 
 // ---------- live connection ----------
 function connect() {
@@ -68,14 +72,17 @@ function showTab(name) {
   document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.tab === name));
   document.querySelectorAll("aside .tab").forEach(t => t.hidden = t.dataset.tab !== name);
   localStorage.setItem("dvtt-tab", name);
-  if (name === "chat") { $("#unread").hidden = true; $("#unread").textContent = ""; $("#log").scrollTop = 1e9; }
+  if (name === "chat") { for (const u of [$("#unread"), $("#unread2")]) { u.hidden = true; u.textContent = ""; } $("#log").scrollTop = 1e9; }
 }
 document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => showTab(b.dataset.tab));
 // DM scene panel on the left: can be tucked away to give the map more room
 function sceneOpen(open) {
   $("#scene").hidden = !open; $("#sceneShow").hidden = open; localStorage.setItem("dvtt-scene", open ? "1" : "0");
-  document.body.classList.toggle("scene-open", open); if ($("#map").naturalWidth) fit();
+  document.body.classList.toggle("scene-open", open); if (open && phone()) drawer(false); else if ($("#map").naturalWidth && !phone()) fit();
 }
+const phone = () => matchMedia("(max-width: 900px)").matches;
+function drawer(open) { document.body.classList.toggle("drawer-open", open); if (open && phone() && !$("#scene").hidden) sceneOpen(false); }
+$("#drawerBtn").onclick = () => drawer(!document.body.classList.contains("drawer-open"));
 $("#sceneHide").onclick = () => sceneOpen(false);
 $("#sceneShow").onclick = () => sceneOpen(true);
 const tabNow = () => (document.querySelector("#tabs button.on") || {}).dataset?.tab;
@@ -141,43 +148,56 @@ function renderTokens() {
     box.appendChild(el);
   }
   const t = state.tokens.find(t => t.id === sel);
-  $("#selInfo").textContent = t ? `Selected: ${t.name}. Arrows move 1 square, click the map to teleport, Esc to let go.` : "";
+  $("#selInfo").textContent = t ? (canMove(t) ? `Selected: ${t.name}. Arrows move 1 square, click or tap the map to teleport, Esc to let go.` : `Selected: ${t.name}.`) : "";
   renderTokCard();
 }
 const canMove = t => isDM() || t.kind === "player"; // players move player tokens only
 function dragToken(e, t, el) {
-  if (e.button !== 0 || !canMove(t)) return;
+  if (e.pointerType === "mouse" && e.button !== 0) return;
+  let held = false;
+  const lp = e.pointerType !== "mouse" && setTimeout(() => { held = true; tokenMenu({ clientX: e.clientX, clientY: e.clientY }, t); }, 550);
+  if (!canMove(t)) { // can't drag it: a tap still selects it for its card, a long-press still opens the menu
+    e.stopPropagation();
+    el.onpointerup = el.onpointercancel = () => { clearTimeout(lp); if (!held) { sel = sel === t.id ? null : t.id; renderTokens(); } };
+    return;
+  }
   e.stopPropagation(); el.setPointerCapture(e.pointerId);
   const img = $("#map"), sx = e.clientX, sy = e.clientY; let last = 0, moved = false;
   el.onpointermove = ev => {
-    if (!moved && Math.hypot(ev.clientX - sx, ev.clientY - sy) < 5) return;
-    moved = true;
+    if (!moved && Math.hypot(ev.clientX - sx, ev.clientY - sy) < 8) return;
+    if (held) return;
+    moved = true; clearTimeout(lp);
     const r = img.getBoundingClientRect();
     t.x = Math.min(Math.max((ev.clientX - r.left) / r.width, 0), 1); t.y = Math.min(Math.max((ev.clientY - r.top) / r.height, 0), 1);
     el.style.left = t.x * img.naturalWidth + "px"; el.style.top = t.y * img.naturalHeight + "px";
     if (Date.now() - last > 80) { last = Date.now(); send({ type: "move", id: t.id, x: t.x, y: t.y }); }
   };
+  el.onpointercancel = () => { clearTimeout(lp); el.onpointermove = null; };
   el.onpointerup = () => {
-    el.onpointermove = null;
+    el.onpointermove = null; clearTimeout(lp);
+    if (held) return;
     if (moved) { sel = t.id; placeAt(t, t.x * W(), t.y * Hh()); }
     else { sel = sel === t.id ? null : t.id; renderTokens(); }
   };
 }
 function tokenMenu(e, t) {
-  const m = $("#menu"); m.innerHTML = ""; m.hidden = false;
-  Object.assign(m.style, { left: e.clientX + "px", top: e.clientY + "px" });
+  const m = $("#menu"); m.innerHTML = ""; m.hidden = false; menuAt = Date.now();
+  Object.assign(m.style, { left: Math.min(e.clientX, innerWidth - 170) + "px", top: Math.min(e.clientY, innerHeight - 180) + "px" });
   const item = (label, fn) => { const b = document.createElement("button"); b.textContent = label; b.onclick = () => { m.hidden = true; fn(); }; m.appendChild(b); };
   item("Bigger", () => send({ type: "update", id: t.id, size: t.size + 1 }));
   item("Smaller", () => send({ type: "update", id: t.id, size: t.size - 1 }));
   if (isDM()) item(t.hidden ? "Show to players" : "Hide from players", () => send({ type: "update", id: t.id, hidden: !t.hidden }));
   if (canMove(t)) item("Remove", () => { if (sel === t.id) sel = null; send({ type: "remove", id: t.id }); });
+  const sh = t.sheetId && (state.sheets || []).find(s => s.id === t.sheetId);
+  if (sh) item("Open character sheet", () => openSheet(sh.id));
 }
-document.addEventListener("click", () => $("#menu").hidden = true);
+let menuAt = 0;
+document.addEventListener("click", e => { if (Date.now() - menuAt > 400 && !e.target.closest("#menu")) $("#menu").hidden = true; });
 
 // keyboard: arrows move the selected token one square
 document.addEventListener("keydown", e => {
   if (/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName) || !$("#sheet").hidden) return;
-  const t = state.tokens.find(t => t.id === sel); if (!t) return;
+  const t = state.tokens.find(t => t.id === sel); if (!t || !canMove(t)) return;
   const d = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] }[e.key];
   if (e.key === "Escape") { sel = null; return renderTokens(); }
   if (!d) return;
@@ -186,28 +206,57 @@ document.addEventListener("keydown", e => {
 });
 
 // pan (drag) + teleport (click the map while a token is selected) + zoom
+const pts = new Map(); let gest = null;
+function gestStart() { // (re)start a pan with one finger/mouse, or a pinch with two
+  const p = [...pts.values()], r = $("#stage").getBoundingClientRect();
+  if (p.length >= 2) {
+    const mx = (p[0].x + p[1].x) / 2 - r.left, my = (p[0].y + p[1].y) / 2 - r.top;
+    gest = { pinch: true, d: Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y) || 1, z: view.z, bx: (mx - view.x) / view.z, by: (my - view.y) / view.z, moved: true };
+  } else if (p.length === 1) gest = { sx: p[0].x, sy: p[0].y, ox: view.x, oy: view.y, moved: gest ? gest.moved : false };
+}
 $("#stage").onpointerdown = e => {
-  if (e.button !== 0) return;
-  const s = $("#stage"), ox = view.x, oy = view.y, sx = e.clientX, sy = e.clientY; let moved = false;
-  s.setPointerCapture(e.pointerId); s.style.cursor = "grabbing";
-  s.onpointermove = ev => { if (Math.hypot(ev.clientX - sx, ev.clientY - sy) > 4) moved = true; view.x = ox + ev.clientX - sx; view.y = oy + ev.clientY - sy; apply(); };
-  s.onpointerup = ev => {
-    s.onpointermove = null; s.style.cursor = "";
-    const t = state.tokens.find(t => t.id === sel);
-    if (!moved && t) {
-      const r = $("#map").getBoundingClientRect();
-      if (ev.clientX >= r.left && ev.clientX <= r.right && ev.clientY >= r.top && ev.clientY <= r.bottom)
-        placeAt(t, (ev.clientX - r.left) / r.width * W(), (ev.clientY - r.top) / r.height * Hh());
-    }
-  };
+  if (e.pointerType === "mouse" && e.button !== 0) return;
+  if (e.target.closest("#initBar,#tokCard,#roomJump,#drawerBtn")) return;
+  if (!pts.size) gest = null;
+  pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  $("#stage").setPointerCapture(e.pointerId); $("#stage").style.cursor = "grabbing";
+  gestStart();
 };
+$("#stage").onpointermove = e => {
+  if (!pts.has(e.pointerId) || !gest) return;
+  pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  const p = [...pts.values()], r = $("#stage").getBoundingClientRect();
+  if (gest.pinch && p.length >= 2) {
+    const d = Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y), mx = (p[0].x + p[1].x) / 2 - r.left, my = (p[0].y + p[1].y) / 2 - r.top;
+    view.z = Math.min(Math.max(gest.z * d / gest.d, 0.05), 8); view.x = mx - gest.bx * view.z; view.y = my - gest.by * view.z;
+  } else if (!gest.pinch) {
+    if (Math.hypot(e.clientX - gest.sx, e.clientY - gest.sy) > 6) gest.moved = true;
+    view.x = gest.ox + e.clientX - gest.sx; view.y = gest.oy + e.clientY - gest.sy;
+  }
+  apply();
+};
+function stageUp(e) {
+  if (!pts.has(e.pointerId)) return;
+  pts.delete(e.pointerId);
+  if (pts.size) { gest.pinch = false; return gestStart(); } // lifted one finger of a pinch: keep panning with the other
+  $("#stage").style.cursor = "";
+  const t = state.tokens.find(t => t.id === sel);
+  if (e.type === "pointerup" && gest && !gest.moved && t && canMove(t)) { // tap/click on the map teleports the selected token
+    const r = $("#map").getBoundingClientRect();
+    if (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom)
+      placeAt(t, (e.clientX - r.left) / r.width * W(), (e.clientY - r.top) / r.height * Hh());
+  }
+  gest = null;
+}
+$("#stage").onpointerup = stageUp; $("#stage").onpointercancel = stageUp;
 $("#stage").onwheel = e => {
   e.preventDefault();
   const f = e.deltaY < 0 ? 1.15 : 1 / 1.15, r = $("#stage").getBoundingClientRect();
   const mx = e.clientX - r.left, my = e.clientY - r.top;
   view.x = mx - (mx - view.x) * f; view.y = my - (my - view.y) * f; view.z *= f; apply();
 };
-window.onresize = () => fit();
+let lastW = innerWidth; // phones resize when the address bar hides: only re-fit when the width really changes
+window.onresize = () => { if (Math.abs(innerWidth - lastW) > 40) { lastW = innerWidth; fit(); } };
 $("#gridOn").onchange = e => { localStorage.setItem("dvtt-grid", e.target.checked ? "1" : "0"); drawGrid(); };
 $("#gridCols").onchange = e => send({ type: "grid", url: viewMap(), cols: Number(e.target.value) });
 
@@ -297,7 +346,7 @@ function tag(m) {
   return "";
 }
 function addLog(m, old) {
-  if (!old && tabNow() !== "chat") { const u = $("#unread"); u.hidden = false; u.textContent = Number(u.textContent || 0) + 1; }
+  if (!old && (tabNow() !== "chat" || (phone() && !document.body.classList.contains("drawer-open")))) for (const u of [$("#unread"), $("#unread2")]) { u.hidden = false; u.textContent = Number(u.textContent || 0) + 1; }
   const d = document.createElement("div");
   if (m.sys) { d.className = "sys" + (m.secret ? " private" : ""); d.textContent = m.text; }
   else if (m.roll) {

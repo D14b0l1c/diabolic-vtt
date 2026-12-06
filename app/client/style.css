@@ -41,7 +41,7 @@ aside h3 { margin: 6px 0; font-size: 13px; text-transform: uppercase; letter-spa
 #log div { margin-bottom: 4px; } #log .sys { color: var(--dim); font-style: italic; }
 #log .roll b { color: var(--accent); font-size: 16px; } #log .crit b { color: #4cff7a; } #log .fumble b { color: var(--blood); }
 #say input { width: 100%; }
-#menu { position: fixed; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 4px; z-index: 10; display: flex; flex-direction: column; }
+#menu { position: fixed; z-index: 30; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 4px; z-index: 10; display: flex; flex-direction: column; }
 #menu button { border: 0; text-align: left; background: transparent; }
 body:not(.dm) .dm-only { display: none; }
 
@@ -175,3 +175,40 @@ aside#scene[hidden] { display: none; }
 #scene #refPick { width: 100%; margin-bottom: 4px; }
 #sceneShow { position: fixed; left: 0; top: 50%; transform: translateY(-50%); z-index: 7; writing-mode: vertical-rl; padding: 10px 4px; border-radius: 0 8px 8px 0; color: var(--accent); }
 #sceneShow[hidden] { display: none; }
+
+/* ---------- touch screens and phones ---------- */
+#stage { touch-action: none; }
+#drawerBtn { display: none; }
+#unread2 { background: var(--blood); color: #fff; border-radius: 8px; padding: 0 5px; font-size: 11px; }
+@media (pointer: coarse), (max-width: 900px) {
+  button, select, input:not([type=checkbox]):not([type=radio]):not([type=range]) { min-height: 38px; }
+  input[type=checkbox] { width: 20px; height: 20px; vertical-align: middle; }
+  .mini { min-height: 32px; padding: 4px 10px; font-size: 13px; }
+  input, select, textarea { font-size: 16px; } /* stops phones zooming in when you type */
+  .chip { min-height: 30px; font-size: 12px; padding: 3px 8px; }
+  #menu button { padding: 10px 14px; font-size: 15px; }
+  .dice button { min-height: 44px; }
+  .stage summary { padding: 8px 0; }
+  .ini input { min-height: 30px; width: 48px; }
+}
+@media (max-width: 900px) {
+  #app { height: 100dvh; }
+  #stage { width: 100vw; }
+  aside { position: fixed; left: 0; right: 0; bottom: 0; width: auto; height: 62dvh; z-index: 12; border-left: 0; border-top: 2px solid var(--accent);
+    border-radius: 14px 14px 0 0; transform: translateY(105%); transition: transform .2s; padding-bottom: calc(10px + env(safe-area-inset-bottom)); }
+  body.drawer-open aside:not(#scene) { transform: none; }
+  aside#scene { top: 0; bottom: 0; right: auto; width: min(420px, 92vw); height: auto; transform: none; border-radius: 0 14px 14px 0; border-top: 0; border-right: 2px solid var(--accent); z-index: 13; }
+  #drawerBtn { display: block; position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(10px + env(safe-area-inset-bottom)); z-index: 14;
+    border-color: var(--accent); color: var(--accent); background: #120d16ee; border-radius: 22px; padding: 8px 18px; box-shadow: 0 4px 14px #000a; }
+  body.drawer-open #drawerBtn { bottom: calc(62dvh + 8px); }
+  body.scene-open #drawerBtn { display: none; }
+  body.drawer-open #drawerBtn::before { content: "✕ "; }
+  #sceneShow { top: 64px; transform: none; }
+  #initBar { top: 6px; left: 6px; right: 6px; }
+  #tokCard { left: 6px; right: 6px; width: auto; bottom: 64px; max-height: 45dvh; }
+  #roomJump { top: 64px; bottom: auto; right: 6px; max-width: 46vw; }
+  #mpanel { left: 0 !important; right: 0; top: 0; width: 100vw; max-height: 100dvh; border-radius: 0; z-index: 16; }
+  .sheet-card { width: 100vw; max-height: 100dvh; border-radius: 0; }
+  #join .card { width: 92vw; }
+  aside .tab.chat #log { min-height: 120px; }
+}
