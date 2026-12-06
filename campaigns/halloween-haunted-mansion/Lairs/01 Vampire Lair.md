@@ -24,7 +24,7 @@ image: "[[01 Vampire Lair map.webp]]"
 
 ### 1. Before opening the door (in the entrance hall)
 
-- Have the heroes declare team/split, group membership and rollers to Alistair **before** rolling the Devil's Die. All split rolls happen together. Ten-roll cap; stop new expeditions at five unique bottled types or ten committed rolls. No swapping or rerolls.
+- Have the heroes declare team/split, group membership and rollers to Alistair **before** rolling the Devil's Die. All split rolls happen together. ten-round cap; stop new expeditions at five unique bottled types or ten completed expedition rounds. No swapping or rerolls.
 - Record clock, Essence count, trust, group plan and whether this is a repeat or simultaneous matching roll.
 - Polite/requesting advice: trust +1 and give an honest hint after the roll. Clever plan: advantage on initiative. Rude/threatening: trust −1 and roll the twist twice, choosing the worse. Attempt to change plan after rolling: trust −1 and no short rest after this lair. If undecided for one real-time minute, Alistair rolls for the whole party.
 - If a hero goes alone, send Shadeclaw; once during the lair he can impose disadvantage on the boss's next attack or grant the hero one free reroll. Remind the party of the strongest-hero rule when they first suggest splitting.
@@ -121,13 +121,13 @@ Give the next clue in [[Storyline]] only when a new unique bottled type advances
 >
 > *Turn it down:* A faint waltz echoes once more as the return doorway opens.
 
-Return to [[00 Start]]. Award one Essence per cleared roll and one level to every hero only per new unique bottled type (maximum five), one optional Tricks-or-Treats D4 → D20 sequence per participating hero (plus earned trap bonus); retain and stack previous effects, and a short rest unless forfeited. Long rests only between game nights. Record trust/clue/rewards in the Lair Run note. Advance the clock 30 minutes per resolved roll, regardless of outcome and use the matching hall escalation from [[Storyline]]. At five unique bottled types and after all committed groups return, prepare for midnight; if ten rolls resolve without five types, use the permanent failure ending.
+Return to [[00 Start]]. Award one Essence per cleared roll and one level to every hero only per new unique bottled type (maximum five), one optional Tricks-or-Treats D4 → D20 sequence per participating hero (plus earned trap bonus); retain and stack previous effects, and a short rest unless forfeited. Long rests only between game nights. Record trust/clue/rewards in the Lair Run note. Advance the clock 30 minutes per completed expedition round, regardless of outcome and use the matching hall escalation from [[Storyline]]. At five unique bottled types and after all committed groups return, prepare for midnight; if ten rounds resolve without five types, use the permanent failure ending.
 
 ### 8. Repeat and simultaneous rolls
 
 - **Repeat visit:** vampire returns with a scar and remembers the heroes. Recalculate current L; +1 attack per turn (or legendary action under the storyline rule). Minion toughness automatically 6. Reroll twist; if repeated use the next row (suggested wrap from last row to first). Old Blood Waltz remains, grant advantage on its check; add a hard trap.
 - **Suggested repeat-only hard trap — Coffin Grasp:** as a hero opens the resting coffin, spectral hands reach out; Dexterity save vs hard DC (14 + floor(L/2)), H d10 necrotic on failure, half on success. Telegraphed by scratching inside the coffin. No extra condition.
-- **Matching split rolls:** groups enter from different accessible sides, fight together against one boss with HP based on total heroes and +1 attack per turn. Each group rolls its own minion count, toughness and twist; combine them, apply matching twists once. Award one Essence per roll. Clues and levels advance only per new unique bottled type; the clock advances 30 minutes per resolved roll after all groups return.
+- **Matching split rolls:** groups enter from different accessible sides, fight together against one boss with HP based on total heroes and +1 attack per turn. Each group rolls its own minion count, toughness and twist; combine them, apply matching twists once. Award one Essence per roll. Clues and levels advance only per new unique bottled type; the clock advances 30 minutes per completed expedition round after all groups return.
 - **Different split rolls:** alternate groups every 15–20 minutes, ending on a cliffhanger. Reunite in the hall when the groups finish.
 
 ## Encounter setup
@@ -153,3 +153,5 @@ Size: 34 x 34 squares
 | - | - | objects | - |
 | - | - | objects | - |
 | - | - | objects | - |
+
+Use [[Campaign Rules]] for death, recall and resurrection; a failed expedition grants no unearned Essence and the shared round still advances once.
