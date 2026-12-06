@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Diabolic VTT</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="join">
+  <div class="card">
+    <img id="cover" alt="">
+    <h1 id="title">Diabolic VTT</h1>
+    <input id="name" placeholder="Your name" maxlength="30" autocomplete="off">
+    <div class="row">
+      <button data-role="player">Join as Player</button>
+      <button data-role="dm" class="ghost">Join as DM</button>
+    </div>
+    <p class="hint">Local game on your network. DM mode is on the honor system in this preview.</p>
+  </div>
+</div>
+
+<div id="app" hidden>
+  <div id="stage"><div id="board"><img id="map" alt="map"><div id="tokens"></div></div></div>
+  <aside>
+    <header><b id="gtitle"></b><span id="me"></span></header>
+    <section class="dm-only">
+      <h3>Map</h3>
+      <select id="maps"></select>
+    </section>
+    <section>
+      <h3>Tokens <small>(click to place)</small></h3>
+      <div id="palette"></div>
+      <label class="upload">Upload your token
+        <input type="file" id="upload" accept="image/png,image/jpeg,image/webp,image/gif"></label>
+    </section>
+    <section class="chat">
+      <h3>Dice &amp; chat</h3>
+      <div class="dice">
+        <button>d4</button><button>d6</button><button>d8</button><button>d10</button><button>d12</button><button class="d20">d20</button>
+      </div>
+      <div id="log"></div>
+      <form id="say"><input id="msg" placeholder="Message, or /r 2d6+3" autocomplete="off"></form>
+    </section>
+    <p class="hint">Drag tokens to move. Scroll to zoom, drag the map to pan. Right-click a token for options.</p>
+  </aside>
+</div>
+<div id="menu" hidden></div>
+<script src="app.js"></script>
+</body>
+</html>
