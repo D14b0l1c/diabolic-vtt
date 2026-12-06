@@ -11,7 +11,7 @@ A self-hosted virtual tabletop for home games, plus ready-to-run campaign packs.
 ## Campaigns
 
 ### 🎃 Halloween Haunted Mansion
-*A 5-lair horror campaign for D&D 5E (2014 rules), levels 1–10.*
+*A horror campaign for D&D 5E (2014 rules), levels 1–10: 20 lairs behind 20 doors, and 5 rolls of the Devil's Die decide which ones the heroes face.*
 
 Ordinary trick-or-treaters step into the wrong house. The door slams, they transform into heroes, and a polite, very old butler explains the only way out before dawn: wake the master of the house and destroy him. To wake him, they need **five Evil Essences**, torn from the monsters behind the mansion's **20 doors**.
 
@@ -23,7 +23,7 @@ Ordinary trick-or-treaters step into the wrong house. The door slams, they trans
 
 **Open it:** download this repo, then in Obsidian choose *Open folder as vault* → `campaigns/halloween-haunted-mansion`. Start at **00 Campaign Home**.
 
-**What's inside:** 21 lair maps and scenes, 20 monsters with art and tokens, the villain, NPCs, handouts (Essences, Tricks-or-Treats candy tables, Monster List), the storyline, rules and scaling tables.
+**What's inside:** the entrance hall plus 20 lairs, each with its map and an encounter setup (boss, rolled minions, d6 lair twists); full read-aloud scenes for the hall and lairs 1–5 (more coming); 20 monsters with art and tokens, the villain, NPCs, handouts (Essences, Tricks-or-Treats candy tables, Monster List), the storyline, rules and scaling tables.
 
 *Player characters aren't included: players bring their own.*
 
