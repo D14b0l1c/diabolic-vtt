@@ -5,10 +5,16 @@ order: 10
 tags:
   - "dnd/lair"
   - "halloween-mansion"
+  - "dnd"
+  - "dnd/5e"
+  - "campaign/halloween-haunted-mansion"
+  - "audience/dm"
+  - "halloween-mansion/10-frankenstein-lab"
 monster: "[[Frankenstein's Monster]]"
 essence:
   - "Essence of Malice"
 image: "[[10 Frankenstein Lab map.jpg]]"
+audience: dm
 ---
 # Frankenstein Lab
 

@@ -5,10 +5,16 @@ order: 1
 tags:
   - "dnd/lair"
   - "halloween-mansion"
+  - "dnd"
+  - "dnd/5e"
+  - "campaign/halloween-haunted-mansion"
+  - "audience/dm"
+  - "halloween-mansion/01-vampire-lair"
 monster: "[[Vampire]]"
 essence:
   - "Essence of Corruption"
 image: "[[01 Vampire Lair map.webp]]"
+audience: dm
 ---
 # Vampire Lair
 

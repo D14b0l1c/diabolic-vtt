@@ -5,10 +5,16 @@ order: 3
 tags:
   - "dnd/lair"
   - "halloween-mansion"
+  - "dnd"
+  - "dnd/5e"
+  - "campaign/halloween-haunted-mansion"
+  - "audience/dm"
+  - "halloween-mansion/03-ghost-haunting-chamber"
 monster: "[[Ghost]]"
 essence:
   - "Essence of Terror"
 image: "[[03 Ghost Haunting Chamber map.jpg]]"
+audience: dm
 ---
 # Ghost Haunting Chamber
 

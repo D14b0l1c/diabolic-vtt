@@ -5,10 +5,16 @@ order: 6
 tags:
   - "dnd/lair"
   - "halloween-mansion"
+  - "dnd"
+  - "dnd/5e"
+  - "campaign/halloween-haunted-mansion"
+  - "audience/dm"
+  - "halloween-mansion/06-mummy-cursed-tomb"
 monster: "[[Mummy]]"
 essence:
   - "Essence of Decay"
 image: "[[06 Mummy Cursed Tomb map.jpg]]"
+audience: dm
 ---
 # Mummy Cursed Tomb
 

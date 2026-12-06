@@ -5,10 +5,16 @@ order: 11
 tags:
   - "dnd/lair"
   - "halloween-mansion"
+  - "dnd"
+  - "dnd/5e"
+  - "campaign/halloween-haunted-mansion"
+  - "audience/dm"
+  - "halloween-mansion/11-headless-horseman-haunted-stable"
 monster: "[[Headless Horseman]]"
 essence:
   - "Essence of Despair"
 image: "[[11 Headless Horseman Haunted Stable map.jpg]]"
+audience: dm
 ---
 # Headless Horseman Haunted Stable
 

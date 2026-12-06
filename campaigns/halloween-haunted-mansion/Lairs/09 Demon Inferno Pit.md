@@ -5,10 +5,16 @@ order: 9
 tags:
   - "dnd/lair"
   - "halloween-mansion"
+  - "dnd"
+  - "dnd/5e"
+  - "campaign/halloween-haunted-mansion"
+  - "audience/dm"
+  - "halloween-mansion/09-demon-inferno-pit"
 monster: "[[Demon]]"
 essence:
   - "Essence of Annihilation"
 image: "[[09 Demon Inferno Pit map.jpg]]"
+audience: dm
 ---
 # Demon Inferno Pit
 
