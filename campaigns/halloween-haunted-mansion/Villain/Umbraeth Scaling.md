@@ -95,3 +95,7 @@ All divisions round **down**, except H, which rounds **up**.
 
 ### Leveling the heroes (recommended)
 - **1 level for every 2 lairs cleared**, stopping at **level 10**.
+
+## Cumulative Trick-or-Treat modifiers
+
+After building Umbraeth from the scaling and Essence rules, apply the shared cumulative Trick penalties from [[Tricks-or-Treats]] once to Umbraeth and each hostile minion. Individual Treat bonuses remain on their receiving heroes. Alistair and Shadeclaw are excluded from Trick penalties.
