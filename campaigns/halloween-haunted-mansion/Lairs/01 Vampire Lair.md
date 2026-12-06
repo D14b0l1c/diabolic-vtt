@@ -111,7 +111,7 @@ Only after the vampire is destroyed:
 >
 > *Turn it down:* The hostess fades into shadow, leaving a goblet of swirling crimson light.
 
-Ask who takes the Essence. Resolve DC 15 Wisdom save: success = bottled; failure = absorbed. See [[Essence]]: resistance to necrotic damage and unnaturally pale skin with visible dark veins. Record the recipient, mark, and bottled/absorbed state. Umbraeth gains the corresponding power from [[Umbraeth Essence Powers]]; duplicate copies stack. A hero cannot absorb the same type twice.
+Ask who takes the Essence. The collector may voluntarily absorb it without a roll or attempt a DC 15 Wisdom save: success = bottled; failure = absorbed. Follow [[Essence]] for duplicate handling. See [[Essence]]: resistance to necrotic damage and unnaturally pale skin with visible dark veins. Record the recipient, mark, cumulative corruption stage, and bottled/absorbed state. Retain the absorbed ability through rests and the final fight; a filled vial can instead suppress the matching Umbraeth power when smashed as an action. Umbraeth gains the corresponding power from [[Umbraeth Essence Powers]]; duplicate copies stack. A hero cannot absorb the same type twice.
 
 ### 7. Clue and return
 
