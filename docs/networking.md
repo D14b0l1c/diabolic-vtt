@@ -29,7 +29,7 @@ Host the same Docker instance at home or in a lab. Local participants can contin
 4. Configure grants/ACLs to restrict access to the host's TCP port 30001; review existing broad grants too.
 5. Players open `http://<HOST_TAILSCALE_IP>:30001` in their browser.
 
-Official documentation: https://tailscale.com/kb/1084/sharing and https://tailscale.com/kb/1017/install.
+Official documentation: [Quickstart](https://tailscale.com/docs/how-to/quickstart), [Installation](https://tailscale.com/docs/install), [Linux installation](https://tailscale.com/docs/install/linux), [Device sharing](https://tailscale.com/docs/features/sharing), [Access control grants](https://tailscale.com/docs/features/access-control/grants), and [Connecting to devices](https://tailscale.com/docs/how-to/connect-to-devices).
 
 ### ZeroTier
 
@@ -39,7 +39,7 @@ Official documentation: https://tailscale.com/kb/1084/sharing and https://tailsc
 4. Authorize each known device individually in Central. Obtain the host's managed IP in Central or with `sudo zerotier-cli listnetworks`.
 5. Players open `http://<HOST_ZEROTIER_IP>:30001`. Restrict access using flow rules and host firewall policy.
 
-Official documentation: https://docs.zerotier.com/start/.
+Official documentation: [Quickstart](https://docs.zerotier.com/quickstart/), [Network administration and device authorization](https://docs.zerotier.com/networks/), [CLI reference](https://docs.zerotier.com/cli/), and [Documentation home](https://docs.zerotier.com/).
 
 ## Security and troubleshooting
 
