@@ -37,3 +37,7 @@ tags:
 - Tier: Devoted +6…+10 / Trusted +3…+5 / Neutral −2…+2 / Distrustful −5…−3 / Hostile −10…−6
 - Distinct interaction log (event · change · new score):
 - Final summoning trust tier and combat role:
+
+## Shadeclaw final battle
+- Sacrifice (once per final fight): available / used · rescued hero:
+- Returns at dawn if Umbraeth is defeated:
