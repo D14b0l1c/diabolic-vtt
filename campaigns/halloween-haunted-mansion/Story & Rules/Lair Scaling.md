@@ -109,7 +109,7 @@ The **numbers above don't change** with who shows up. Only these do:
 
 ## After each lair
 
-For simultaneous expeditions, settle new level-ups, clock milestones, ordered clues and candy effects after all committed groups return. Do not change another group's encounter stats mid-fight. Advance the clock 30 minutes per resolved Devil's Die roll regardless of Essence outcome; reserve at most ten total roll slots. Levels and clues still follow unique bottled milestones.
+For simultaneous expeditions, settle new level-ups, clock milestones, ordered clues and candy effects after all committed groups return. Do not change another group's encounter stats mid-fight. Advance the clock 30 minutes per completed expedition round regardless of Essence outcome; allow at most ten expedition rounds. Levels and clues still follow unique bottled milestones.
 - The party gains **1 Essence** ([[Essence]]) per cleared roll ; **everyone gains 1 level only per new unique bottled type**, up to five total (see [[Campaign Rules]]). The collector chooses voluntary absorption or attempts containment (DC 15 Wisdom save); apply duplicate limits and record the vial or cumulative hero power and mark.
 - The hero(es) who cleared it may take **1 additional Tricks-or-Treats roll sequence (D4 → D20)** each, retaining and stacking previous effects ([[Tricks-or-Treats]]).
 - A **short rest** on the way back to the hall; a **long rest** only between game nights.
@@ -120,3 +120,5 @@ For simultaneous expeditions, settle new level-ups, clock milestones, ordered cl
 **Solo level-4 hero vs Troll Cave** (L = 4, H = 2, 1 hero): Troll HP 55 ÷ 3 = **19**, AC 13, +5 to hit, 1 attack of 2d8+2, regenerates **4** per turn (fire or acid stops it). Minions: roll 1d4, −2 for missing heroes, minimum 1 → usually **1** rat swarm (HP 10, AC 12, +4, 1d6+2). Trap: medium DC 13, 2d8. Can call Shadeclaw once.
 
 **Group of 3 at level 8 vs Demon Inferno Pit** (L = 8, H = 4): Demon HP **95**, AC 14, +7, 2 attacks of 3d8+4. Fire burst (recharge): 2 × 4d10 = **8d10**, Dex DC 14, half on a success. Minions: roll 1d4 + 2 → **3–6 imps** (HP 20, AC 13, +6, 1d6+4); on a 6 for toughness, one is an imp champion.
+
+Failed groups yield no unearned Essence. Resolve all groups before advancing the shared expedition round once. See [[Campaign Rules]] for confirmed death, recall and resurrection.
