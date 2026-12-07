@@ -5,6 +5,7 @@ const saveOpen = () => localStorage.setItem("dvtt-open", JSON.stringify([...open
 
 function renderStory() {
   if (!isDM()) return;
+  renderDMDiceGuide();
   renderTracker();
   if (storyMap !== viewMap()) { storyMap = viewMap(); drawRoomNotes(); }
   else markProgress();
