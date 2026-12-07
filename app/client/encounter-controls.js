@@ -139,6 +139,7 @@ function renderRoomScene(map,L){
  const scaleDice=(text,showOriginal=false)=>String(text).replace(/\bH\s*d(\d+)\b/gi,(original,d)=>showOriginal?original+" ("+H+"d"+d+")":H+"d"+d);
  const add=(tag,text,cls)=>{const el=document.createElement(tag);el.textContent=text;if(cls)el.className=cls;box.append(el);return el;};
  add("h4",s.title+": this room at a glance");
+ if(s.player)add("p","Players see: "+s.player);
  if(s.dm)add("p",scaleDice(s.dm,true));
  if(repeat)add("p","Repeat visit: familiar trap checks have advantage, and the repeat-only trap applies.","hint");
  for(const r of s.rolls||[]){
