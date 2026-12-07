@@ -19,7 +19,7 @@ function renderStory() {
 
 // ---------- campaign tracker ----------
 async function renderTracker() {
-  const box = $("#tracker"), c = state.campaign || {}; if (!c || (box.contains(document.activeElement) && document.activeElement.matches('input[type="text"], input:not([type]), input[type="number"], select, textarea'))) return;
+  const box = $("#tracker"), c = state.campaign || {}; if (!c || (box.contains(document.activeElement) && !document.activeElement.matches('button'))) return;
   if (!clueRows) {
     const story = (catalog.notes || []).find(n => n.name === "Storyline");
     const sec = section(await getNote(story && story.url), "Alistair clues");
@@ -89,7 +89,8 @@ $("#tracker").addEventListener("click", e => {
   if (e.target.dataset.build) {
     if (e.target.disabled) return;
     e.target.disabled = true;
-    return buildEncounter(e.target.dataset.build);
+    if (!buildEncounter(e.target.dataset.build)) e.target.disabled = false;
+    return;
   }
   if (e.target.dataset.embark) { const d = state.expedition.dest.find(x => String(x.n) === e.target.dataset.embark); send({ type: "embark", n: d.n }); return jumpTo(d.map); }
   if (a === "unlock") return send({ type: "campaign", lock: false });
