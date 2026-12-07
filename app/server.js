@@ -525,10 +525,7 @@ function act(a) {
         if (ex) {
           const committed = [...new Set((dest?.groups||[]).flatMap(g=>g.heroes||[]))];
           if (!dest || committed.length!==a.members.length || committed.some(id=>!a.members.includes(id))) throw Error("Use the complete committed destination group");
-          if (dest.built) {
-            if (selected.some(sh=>sh.room!==map)) throw Error("Built encounter cannot move heroes again");
-            break;
-          }
+          if (dest.built) throw Error("This expedition encounter has already been built. Open the existing lair group instead.");
         } else if (a.manual!==true) throw Error("Manual encounter requires confirmation");
         if (state.init[map]?.order?.length) throw Error("End existing initiative before opening a new encounter");
         if (state.sheets.some(sh=>sh.room===map&&!a.members.includes(sh.id))) throw Error("Lair already contains another hero");
