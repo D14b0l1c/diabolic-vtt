@@ -281,6 +281,33 @@
           0.74
         ]
       }
+    },
+    "11 Headless Horseman Haunted Stable": {
+      "player": "Invisible hooves rattle the stalls as ghostly horses stand in the moonlight and a headless rider turns toward you.",
+      "dm": "Enter and return via the west steps; stage heroes on the timber floor just inside and Riders in clear aisles. Place three horse-name plaque tokens by reachable gates at the northwest, southwest and northeast stalls, and the bridle near the tack; the southeast hay stall is the empty stall. Printed horses are apparitions, not extra mount combatants. The Lost Bridle: identify all three plaques using medium Investigation or Animal Handling checks, then hang the matching bridle on the empty stall as an action; all riders lose mounted movement until the end of their next turns, once per encounter. Alternatively open a marked stall gate with medium Athletics to create half cover; leave the route open. Mark a consecrated threshold near the central aisle; it suppresses Fear Aura and Phantom Charge while a rider stands there. The ride twist: at initiative 20 telegraph one reachable 30-ft lane along the central timber aisle or east passage without crossing walls; next initiative 20 spectral hoofprints rush through it, Dexterity save or H d8 bludgeoning and prone, half damage and no prone on success; repeat with a different lane. Looking for a head twist: one rider prioritizes a visible hero chosen by costume or distinctive mask; no extra attacks or soul capture. Burning stable twist: mark hay; smoke lightly obscures the room, then after three rounds heavily obscures one marked stall. An adjacent action and medium Athletics or Survival check extinguishes fire; no escalating automatic damage. On repeat visits mark the Falling Stall Gate separately: hard Dexterity save, H d10 bludgeoning and prone on failure, half damage on success; once. Award the spectral spur (Essence of Despair) where the last required Rider falls, one per successful committed group roll; earned clue by the tack only at the applicable milestone. Return via the west steps.",
+      "rolls": [
+        {
+          "label": "The ride (half on successful save)",
+          "dice": "H d8"
+        },
+        {
+          "label": "Falling Stall Gate (half on successful save)",
+          "dice": "H d10",
+          "repeat": true
+        }
+      ],
+      "arrival": {
+        "x": [
+          0.14,
+          0.18,
+          0.22,
+          0.26
+        ],
+        "y": [
+          0.46,
+          0.52
+        ]
+      }
     }
   }
 }
