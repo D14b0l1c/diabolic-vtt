@@ -38,13 +38,74 @@ try { for (const f of fs.readdirSync(PROFILES).filter(f => f.endsWith(".json")))
   catch (e) { console.error("bad monster profile", f, e.message); }
 } } catch {}
 const profileOf = name => profiles[Scaling.key(name)];
+// Read dimensions by signature, not filename: campaign artwork may use a different extension.
+function imageDimensions(b) {
+  const dimensions = (width, height) => width > 0 && height > 0 ? { width, height } : null;
+  if (b.length >= 24 && b.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10])) &&
+      b.readUInt32BE(8) === 13 && b.toString("ascii", 12, 16) === "IHDR")
+    return dimensions(b.readUInt32BE(16), b.readUInt32BE(20));
+  if (b.length >= 12 && b.toString("ascii", 0, 4) === "RIFF" && b.toString("ascii", 8, 12) === "WEBP") {
+    for (let i = 12; i + 8 <= b.length;) {
+      const type = b.toString("ascii", i, i + 4), size = b.readUInt32LE(i + 4), p = i + 8;
+      if (type === "VP8X" && size >= 10 && p + 10 <= b.length)
+        return dimensions(1 + b.readUIntLE(p + 4, 3), 1 + b.readUIntLE(p + 7, 3));
+      if (type === "VP8 " && size >= 10 && p + 10 <= b.length && !(b[p] & 1) &&
+          b[p + 3] === 0x9d && b[p + 4] === 1 && b[p + 5] === 0x2a)
+        return dimensions(b.readUInt16LE(p + 6) & 0x3fff, b.readUInt16LE(p + 8) & 0x3fff);
+      if (type === "VP8L" && size >= 5 && p + 5 <= b.length && b[p] === 0x2f) {
+        const bits = b.readUInt32LE(p + 1);
+        return dimensions(1 + (bits & 0x3fff), 1 + ((bits >>> 14) & 0x3fff));
+      }
+      i = p + size + (size & 1);
+    }
+  }
+  if (b.length >= 2 && b[0] === 0xff && b[1] === 0xd8) {
+    const sof = new Set([0xc0, 0xc1, 0xc2, 0xc3, 0xc5, 0xc6, 0xc7, 0xc9, 0xca, 0xcb, 0xcd, 0xce, 0xcf]);
+    for (let i = 2; i < b.length;) {
+      if (b[i++] !== 0xff) break;
+      while (i < b.length && b[i] === 0xff) i++;
+      if (i >= b.length) break;
+      const marker = b[i++];
+      if (marker === 0xd9 || marker === 0xda) break;
+      if (marker === 0x01 || (marker >= 0xd0 && marker <= 0xd7)) continue;
+      if (i + 2 > b.length) break;
+      const size = b.readUInt16BE(i);
+      if (size < 2) break;
+      if (sof.has(marker) && size >= 8 && i + 8 <= b.length)
+        return dimensions(b.readUInt16BE(i + 5), b.readUInt16BE(i + 3));
+      i += size;
+    }
+  }
+  return null;
+}
+const mapDimensionCache = new Map();
+function mapDimensions(file) {
+  if (!mapDimensionCache.has(file)) {
+    let result = null, fd;
+    try {
+      fd = fs.openSync(file, "r");
+      // Most headers fit in the first 64 KiB. Grow for JPEG metadata before SOF.
+      const size = fs.fstatSync(fd).size;
+      let limit = Math.min(size, 65536);
+      while (limit > 0) {
+        const header = Buffer.alloc(limit);
+        const count = fs.readSync(fd, header, 0, limit, 0);
+        result = imageDimensions(header.subarray(0, count));
+        if (result || limit >= size || count < limit) break;
+        limit = Math.min(size, limit * 2);
+      }
+    } catch {} finally { if (fd !== undefined) fs.closeSync(fd); }
+    mapDimensionCache.set(file, result || { width: 1, height: 1 });
+  }
+  return mapDimensionCache.get(file);
+}
 let catCache = null, catTime = 0;
 function catalog() {
   if (catCache && Date.now() - catTime < 10000) return catCache;
   const maps = listImages("Lairs/images").filter(i => / map\./i.test(i.file)).map(i => {
     const name = i.file.replace(/ map\.\w+$/i, ""), note = read(`Lairs/${name}.md`);
     const g = note.match(/(\d{1,3})\s*[x×]\s*\d{1,3}\s+map/i);
-    return { name, url: i.url, cols: g ? Number(g[1]) : null, note: note ? enc(`Lairs/${name}.md`) : null };
+    return { name, url: i.url, cols: g ? Number(g[1]) : null, ...mapDimensions(path.join(CONTENT, "Lairs/images", i.file)), note: note ? enc(`Lairs/${name}.md`) : null };
   });
   const monsters = [];
   for (const [dir, villain] of [["Monsters", false], ["Villain", true]]) {
@@ -119,10 +180,11 @@ function putSheetToken(sh, map) { // move (or create) a hero's token into a room
   const room = catalog().maps.find(m => m.url === map), arr = room && roomScenes()[room.name]?.arrival;
   if (arr && Array.isArray(arr.x) && Array.isArray(arr.y) && arr.x.length && arr.y.length === 2 && [...arr.x, ...arr.y].every(v => typeof v === "number" && v >= 0 && v <= 1)) {
     const cols = state.grid[map] || room.cols || 30, occupied = state.tokens.filter(o => o !== t && o.map === map && o.sheetId);
-    const r0 = Math.floor(cols * arr.y[0]), r1 = Math.floor(cols * arr.y[1]), step = r0 > r1 ? -1 : 1, candidates = [];
+    const rows = cols * (room.height || 1) / (room.width || 1);
+    const r0 = Math.floor(rows * arr.y[0]), r1 = Math.floor(rows * arr.y[1]), step = r0 > r1 ? -1 : 1, candidates = [];
     for (let row = r0; step > 0 ? row <= r1 : row >= r1; row += step)
-      for (const fx of arr.x.slice(0, 12)) candidates.push({ x: (Math.floor(cols * fx) + 0.5) / cols, y: (row + 0.5) / cols });
-    const spot = candidates.find(p => !occupied.some(o => Math.abs(o.x - p.x) < 0.9 / cols && Math.abs(o.y - p.y) < 0.9 / cols));
+      for (const fx of arr.x.slice(0, 12)) candidates.push({ x: (Math.floor(cols * fx) + 0.5) / cols, y: (row + 0.5) / rows });
+    const spot = candidates.find(p => !occupied.some(o => Math.abs(o.x - p.x) < 0.9 / cols && Math.abs(o.y - p.y) < 0.9 / rows));
     ({ x, y } = spot || candidates[n % candidates.length]);
   }
   Object.assign(t, { map, x, y, url: heroUrl(sh), name: sh.name });
