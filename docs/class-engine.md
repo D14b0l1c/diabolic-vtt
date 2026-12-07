@@ -1,7 +1,7 @@
 # 2014 class engine
 
 Standalone class catalog based on SRD 5.1, attributed in LICENSE-SRD.md.
-References: https://5thsrd.org/character/classes/ and https://www.dndbeyond.com/sources/dnd/basic-rules-2014/classes.
+References: the official SRD 5.1 download at https://www.dndbeyond.com/srd and https://www.dndbeyond.com/sources/dnd/basic-rules-2014/classes.
 Consult the Player's Handbook chapter 3 privately for additional options.
 
 The catalog defines twelve classes, starting armor and weapon proficiency categories, saving throw proficiencies, skill choices, tool grants and choices, Hit Dice and average HP gain, subclass feature levels, ASI levels, spellcasting type and ability. Class progression returns ordered level records with feature labels, ASI and subclass flags. It also returns single-class full/half caster spell slot tables and a separate Pact Magic slot pool.

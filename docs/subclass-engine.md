@@ -1,6 +1,6 @@
 # 2014 subclass engine
 
-The module app/engine/subclasses-2014.js includes one SRD 5.1 subclass for each of the twelve core classes. See LICENSE-SRD.md, https://5thsrd.org/character/classes/ and the 2014 class rules at https://www.dndbeyond.com/sources/dnd/basic-rules-2014/classes. The Player's Handbook chapter 3 is the local reference for additional options.
+The module app/engine/subclasses-2014.js includes one SRD 5.1 subclass for each of the twelve core classes. See LICENSE-SRD.md, the official SRD 5.1 download at https://www.dndbeyond.com/srd and the 2014 class rules at https://www.dndbeyond.com/sources/dnd/basic-rules-2014/classes. The Player's Handbook chapter 3 is the local reference for additional options.
 
 The resolver takes a class identifier, subclass identifier and individual class level. It returns locked, choice-required or selected status; invalid selections throw. Selected feature labels unlock by class level. These are metadata, not executable effects or automatic spell/proficiency grants.
 

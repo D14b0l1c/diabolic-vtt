@@ -4,6 +4,10 @@ This work includes material taken from the System Reference Document 5.1 ("SRD 5
 
 Diabolic VTT is not affiliated with, endorsed, sponsored, or specifically approved by Wizards of the Coast LLC.
 
+## Source
+
+Use only the official SRD 5.1 document published by Wizards of the Coast as the reference for rules material: https://www.dndbeyond.com/srd (previous releases, version 5.1). Community copies and wikis are not the source of record; check anything taken from them against the official document.
+
 ## Where SRD 5.1 material is used
 
 | Path | What comes from the SRD 5.1 |

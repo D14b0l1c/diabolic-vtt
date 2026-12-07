@@ -2,7 +2,7 @@
 
 The standalone app/engine/races-2014.js module uses the SRD 5.1 rules (see LICENSE-SRD.md). It contains nine base races and the four SRD subraces: hill dwarf, high elf, rock gnome and lightfoot halfling.
 
-Reference: https://www.dndbeyond.com/sources/dnd/basic-rules-2014/races and https://5thsrd.org/character/races. The Player's Handbook chapter 2 contains additional options. Do not copy non-SRD descriptions or artwork into the public repository.
+Reference: https://www.dndbeyond.com/sources/dnd/basic-rules-2014/races and the official SRD 5.1 download at https://www.dndbeyond.com/srd. The Player's Handbook chapter 2 contains additional options. Do not copy non-SRD descriptions or artwork into the public repository.
 
 The resolver combines base and subrace adjustments, requires valid selections for racial choices, and returns independent data for the caller. Base ability scores are not mutated. Effective score limits and creation-method validation belong to the later ability engine. Trait identifiers are metadata, not automated effects. Breath weapon geometry and damage type are represented; level scaling, save DC, recharge, racial spell casting and other trait execution remain future work. High elf cantrip validation depends on a trusted caller-supplied wizard cantrip catalog. Language choices use a fixed standard/exotic list; DM permission for exotic languages and additional languages remain future configuration.
 

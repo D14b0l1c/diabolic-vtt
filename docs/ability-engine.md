@@ -1,6 +1,6 @@
 # 2014 ability engine
 
-References: Player's Handbook (2014), chapters 1, 3 and 7; https://www.dndbeyond.com/sources/dnd/basic-rules-2014/step-by-step-characters and https://5thsrd.org/. SRD 5.1 attribution: LICENSE-SRD.md.
+References: Player's Handbook (2014), chapters 1, 3 and 7; https://www.dndbeyond.com/sources/dnd/basic-rules-2014/step-by-step-characters and the official SRD 5.1 download at https://www.dndbeyond.com/srd. SRD 5.1 attribution: LICENSE-SRD.md.
 
 The standalone module app/engine/abilities-2014.js supports standard array assignment, optional 27-point buy, 4d6 drop lowest with six recorded rolls, and explicitly approved manual scores. Point buy permits unused points. Default random rolls use the server cryptographic random generator; a deterministic dice source can be injected for tests. Verification of supplied rolls is arithmetic only, not proof of provenance. Server integration must retain roll records and enforce the selected creation policy.
 
