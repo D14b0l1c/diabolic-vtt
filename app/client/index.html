@@ -40,6 +40,8 @@
     <div id="board"><img id="map" alt="map"><div id="tokens"></div></div>
     <div id="initBar" hidden></div>
     <div id="tokCard" hidden></div>
+    <div id="turn" hidden></div>
+    <div id="toast" hidden></div>
     <div id="roomJump" hidden></div>
     <button id="drawerBtn" title="Open the menu">☰ Menu <span id="unread2" hidden></span></button>
   </div>
@@ -47,13 +49,14 @@
     <header class="menu-head"><button id="menuHide" class="mini" title="Hide the menu">▶</button><b id="gtitle"></b><span class="who"><span id="me"></span> <button id="leave" class="mini">Leave</button></span></header>
     <div class="room">Room: <b id="roomName"></b> <span id="clock"></span></div>
     <nav id="tabs">
-      <button data-tab="party">Party</button>
+      <button data-tab="party"><span class="dm-only">Party</span><span class="player-only">My hero</span></button>
       <button data-tab="map" class="dm-only">Map</button>
       <button data-tab="chat">Chat <span id="unread" hidden></span></button>
     </nav>
 
     <div class="tab" data-tab="party">
-      <section>
+      <section id="myHero" class="player-only"></section>
+      <section class="player-more">
         <h3>Characters <button id="newChar" class="mini">+ New</button></h3>
         <label class="player-only playas">Playing as <select id="playAs"></select></label>
         <select id="charPick" class="player-only"></select>
@@ -64,13 +67,13 @@
         <h3>Online</h3>
         <div id="online"></div>
       </section>
-      <section class="player-only">
+      <section class="player-only player-more">
         <h3>Tokens</h3>
         <div id="palettePlayer"></div>
         <label class="upload">Make a token from a picture
           <input type="file" id="uploadPlayer" accept="image/png,image/jpeg,image/webp,image/gif"></label>
       </section>
-      <section id="booksBox" hidden>
+      <section id="booksBox" class="player-more" hidden>
         <h3>Rulebooks</h3>
         <div id="books"></div>
       </section>
@@ -128,5 +131,6 @@
 <script src="monsters.js"></script>
 <script src="initiative.js"></script>
 <script src="story.js"></script>
+<script src="player.js"></script>
 </body>
 </html>

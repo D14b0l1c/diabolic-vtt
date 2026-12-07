@@ -100,7 +100,9 @@ const heroUrl = sh => sh.token || letterUrl(sh.name);
 function putSheetToken(sh, map) { // move (or create) a hero's token into a room
   let t = state.tokens.find(t => t.sheetId === sh.id);
   if (!t) { t = { id: crypto.randomUUID(), url: heroUrl(sh), name: sh.name, kind: "player", owner: sh.owner, sheetId: sh.id, size: 1, hidden: false }; state.tokens.push(t); }
-  Object.assign(t, { map, x: 0.5, y: 0.5, url: heroUrl(sh), name: sh.name });
+  const SPOT = [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, 1], [1, -1], [-1, -1]]; // heroes arrive side by side, not stacked
+  const n = state.tokens.filter(o => o !== t && o.sheetId && o.map === map).length, [dx, dy] = SPOT[n % SPOT.length];
+  Object.assign(t, { map, x: 0.5 + dx * 0.06, y: 0.5 + dy * 0.06, url: heroUrl(sh), name: sh.name });
 }
 let saveTimer = null;
 function save() { clearTimeout(saveTimer); saveTimer = setTimeout(() => fs.writeFile(STATE_FILE, JSON.stringify(state), () => {}), 300); }
@@ -263,7 +265,8 @@ function act(a) {
     case "roll": { const r = roll(a.expr, ["adv", "dis"].includes(a.adv) ? a.adv : null); if (r) chat({ who, roll: r, label: clean(a.label, 90), secret: dm && !!a.secret, ...channel(a) }); return; }
     case "sheet": {
       const s = cleanSheet(a.sheet || {}), i = state.sheets.findIndex(x => x.id === s.id);
-      if (i < 0) { s.owner = who; s.room = state.map; state.sheets.push(s); chat({ sys: true, text: `${who} created a character sheet.` }); }
+      if (i < 0) { s.owner = who; s.room = state.map; state.sheets.push(s); if (!dm) putSheetToken(s, state.map); // a player's new hero walks straight onto the map
+        chat({ sys: true, text: `${who} created a character sheet.` }); }
       else { s.owner = state.sheets[i].owner; s.room = state.sheets[i].room; state.sheets[i] = s; state.tokens.forEach(t => { if (t.sheetId === s.id) { t.name = s.name; t.url = heroUrl(s); } }); }
       break;
     }
@@ -289,10 +292,13 @@ function act(a) {
     // ----- the Devil's Die: every declared group rolls d20 (door), d4 (how many) and d6 (twist); L freezes -----
     case "expedition": {
       if (!dm) return;
-      const n = num(a.groups, 1, 6, 1), doors = catalog().doors;
+      // teams: which heroes travel together, e.g. [["id1","id2"],["id3"]]; without it, just a number of groups
+      const ids = new Set(state.sheets.map(s => s.id)), seen = new Set();
+      const teams = (Array.isArray(a.teams) ? a.teams : []).slice(0, 6).map(t => (Array.isArray(t) ? t : []).filter(id => ids.has(id) && !seen.has(id) && seen.add(id))).filter(t => t.length);
+      const n = teams.length || num(a.groups, 1, 6, 1), doors = catalog().doors;
       if (!doors.length) return;
       const L = state.campaign.lockL = partyL();
-      const groups = [...Array(n)].map((_, i) => ({ g: i + 1, d20: d(20), d4: d(4), d6: d(6) }));
+      const groups = [...Array(n)].map((_, i) => ({ g: i + 1, d20: d(20), d4: d(4), d6: d(6), heroes: teams[i] || [] }));
       const dest = {};
       for (const g of groups) { const door = doors.find(x => x.n === g.d20) || {}; (dest[g.d20] = dest[g.d20] || { ...door, n: g.d20, groups: [], built: false }).groups.push(g); }
       state.expedition = { round: state.campaign.round + 1, L, groups, dest: Object.values(dest).sort((x, y) => x.n - y.n) };
@@ -301,6 +307,17 @@ function act(a) {
       chat({ sys: true, secret: true, text: `🔒 Monster level locked at L ${L} until the clock strikes. ` + state.expedition.dest.map(x =>
         `Door ${x.n} ${x.lair || "?"}: ${x.groups.map(g => g.d4).join(" + ")} = ${x.groups.reduce((s, g) => s + g.d4, 0)} ${x.monster || "?"}` +
         ` (twist d6 ${x.groups.map(g => g.d6).join(", ")})${state.visits[x.lair] ? " · REPEAT VISIT" : ""}`).join(" · ") });
+      break;
+    }
+
+    // send every hero of the groups that rolled this door into its lair
+    case "embark": {
+      const x = dm && state.expedition && state.expedition.dest.find(x => x.n === Number(a.n));
+      if (!x || !validMap(x.map)) return;
+      const who2 = state.sheets.filter(s => x.groups.some(g => (g.heroes || []).includes(s.id)));
+      if (!who2.length) return;
+      who2.forEach(s => { s.room = x.map; putSheetToken(s, x.map); });
+      chat({ sys: true, text: `${who2.map(s => s.name).join(", ")} ${who2.length > 1 ? "step" : "steps"} through door ${x.n}.` });
       break;
     }
 
