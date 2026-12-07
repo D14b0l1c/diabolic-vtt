@@ -89,3 +89,8 @@ audience: dm
 - Reunion finalized / reward identifiers / milestones awarded / clock advanced once:
 - Early completion / midnight transition recorded / final selected types:
 - Final countdown approved? If not, no automatic twelve-round deadline:
+
+## Narrative outcome
+- Clues unlocked / delivered / fallback prop / disclosed information:
+- Selected manifestation motifs / phase narration / trust snapshot:
+- Outcome reason / surviving heroes / confirmed deaths / Shadeclaw sacrifice and return / epilogue:
