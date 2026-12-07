@@ -139,7 +139,7 @@ If the tenth round resolves without five distinct bottled types, the heroes are 
 >
 > *Turn it down:* "...the shadows gather into a towering shape with a crown of horns and eyes like dying stars."
 
-- Build Umbraeth with [[Umbraeth Scaling]] (L = highest hero level) and the 5 powers from [[Umbraeth Essence Powers]].
+- Build Umbraeth with [[Umbraeth Scaling]] (L = highest active living hero level, locked at summoning) and the 5 powers from [[Umbraeth Essence Powers]]. Follow [[Umbraeth Final Encounter]] for action limits, phase thresholds, suppression and assistance order; the proposed explicit dawn countdown requires approval before use.
 - Umbraeth draws an echo of only the five unique bottled summoning Essences, not their physical substance. Absorbed heroes retain their powers and marks (no damage; marks flare throughout the fight). Bottled Essences of his summoning types remain available to smash as an action, suppressing the corresponding power until the end of his next turn. See [[Umbraeth Essence Powers]].
 - **Alistair's choice (by trust):**
   - **Devoted (+6 to +10):** aids the party immediately. Each round performs one existing support action; once per fight may perform a second different support action in the same round. Reveals the light weakness at the start of combat (radiant damage counts double for one round).
