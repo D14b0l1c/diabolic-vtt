@@ -197,6 +197,27 @@
           0.72
         ]
       }
+    },
+    "08 Goblin Barracks": {
+      "player": "Candy wrappers litter the cramped barracks beneath a sign that reads, 'NO TRICKS WITHOUT PAYMENT.' A little bell rings behind a barricade.",
+      "dm": "Enter by the south gap; keep a connected route to the north alley, the alternate entry. Central table and chairs give half cover when blocking attacks; adjacent clutter may be difficult terrain. Candy Toll: place two marked candy sacks near the west bed and northwest supplies, and the third sack and alarm bell prop near the northeast shelves and stair base. The alarm strings are harmless decoys; medium Investigation reveals the safe sack, medium Sleight of Hand disarms an alarm. Ordinary prop candy or a clever riddle with medium Persuasion distracts one Goblin until the end of its next turn, once per encounter; no permanent candy ledger changes. Stage rolled Goblins behind furniture or partitions, including near the northeast stair base. Ambush: Goblins begin behind designated cover and roll initiative with advantage; adjudicate surprise normally, no automatic first turn. Candy hoard: one hero may spend an action offering ordinary prop candy; up to half the rolled Goblins (round up) spend their next action collecting it, once per encounter. Booby-trapped barracks only: mark two reachable tripwires near southwest supplies and southeast broken stairs, retaining a safe path; medium Perception detects each. Crossing triggers a Dexterity save or restraint by a net; adjacent action Strength check at scaled DC to escape. No damaging alarms. On repeat visits place the telegraphed Spring-loaded Candy Chest in southwest supplies: hard Dexterity save, H d10 bludgeoning, half on success; prone on failure; once. Award the pouch (Essence of Trickery) by the central table only after all required Goblins fall, one per successful committed group roll; earned clue in storage only at the applicable milestone. The south hatch returns to the hall.",
+      "rolls": [
+        {
+          "label": "Spring-loaded Candy Chest (half on successful save)",
+          "dice": "H d10",
+          "repeat": true
+        }
+      ],
+      "arrival": {
+        "x": [
+          0.5,
+          0.47
+        ],
+        "y": [
+          0.94,
+          0.72
+        ]
+      }
     }
   }
 }
