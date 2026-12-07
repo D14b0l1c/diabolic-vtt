@@ -51,6 +51,14 @@
 <section id="encounterControls" class="dm-only"><details open><summary><b>Ask a hero to roll · damage and healing</b></summary>
 <p class="hint"><b id="encounterRoom"></b> · <span id="encounterDC"></span></p>
 <div id="encounterQuick"></div>
+<details id="roomCheckPanel" open><summary><b>Room-specific checks</b></summary>
+<p id="roomCheckStatus" class="hint" role="status"></p>
+<label>Encounter trigger <select id="roomCheckPick"></select></label>
+<label>Skill alternative <select id="roomCheckSkill"></select></label>
+<div id="roomCheckDetail"></div>
+<button id="roomCheckUse" class="mini" disabled>Fill roll request</button>
+<p class="hint">Confirm the trigger, twist and repeat-visit eligibility first. This does not roll or apply consequences.</p>
+</details>
 <label>Hero <select id="encounterHero"></select></label>
 <label>Check / save <select id="encounterKind"><option value="check">Ability check</option><option value="save">Saving throw</option></select></label>
 <label>Ability <select id="encounterAbility"><option value="str">STR</option><option value="dex">DEX</option><option value="con">CON</option><option value="int">INT</option><option value="wis">WIS</option><option value="cha">CHA</option></select></label>
@@ -200,5 +208,6 @@
 <script src="story.js"></script>
 <script src="player.js"></script>
 <script src="encounter-controls.js"></script>
+<script src="room-check-controls.js"></script>
 </body>
 </html>
