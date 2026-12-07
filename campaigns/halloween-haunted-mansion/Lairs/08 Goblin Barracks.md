@@ -34,6 +34,22 @@ D20 result 15; original map 16 x 13. Place props in accessible positions, not ne
 - **Clue:** an appropriate prop may deliver the next ordered clue only upon new highest unique bottled milestone. No premature guest identities or storyline revelations.
 - **Exit:** painted barracks hatch opens to hall.
 
+## Original map — tactical staging
+
+**Encounter identity:** Use cramped cover and the candy toll to outwit ambushers.
+
+North is the top of the original map. Place props and monsters on reachable grid squares; solid terrain blocks movement, and cover applies when it obstructs an attack. Printed scenery is not an extra combatant. These staging notes use the existing scaling, traps, twists, repeat rules, clue milestones and Essence awards, not additional mandatory checks or damage. Preserve the original map, dimensions and assets.
+
+| Visible feature | DM staging and interaction |
+|---|---|
+| South gap and north alley | Entry/alternate entry; maintain connected route. |
+| Central table and chairs | Half cover when blocking attacks; adjacent clutter may be difficult terrain. |
+| West bed and northwest supplies | Place two candy sacks near accessible furnishings. |
+| Northeast shelves and stairs | Third sack, alarm bell prop and Goblin staging near stair base. |
+| Southwest supplies and southeast broken stairs | Place two tripwires on reachable routes only for selected twist; retain safe path. |
+
+**Run at the table:** Stage rolled Goblins behind furniture or partitions. Existing alarm checks and prop-candy bargaining apply; do not add damaging alarms. Repeat chest in southwest supplies; pouch Essence by central table, clue in storage; south hatch returns.
+
 ## Encounter setup
 
 Each group rolls D6; identical twist effects apply once. Scaled save DC uses profile; medium DC 12 + floor(L/3), easy DC 10 + floor(L/4).
