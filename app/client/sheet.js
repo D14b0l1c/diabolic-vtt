@@ -22,7 +22,7 @@ function renderSheets() {
       <div class="roomrow">Room <select>${catalog.maps.map(m => `<option value="${esc(m.url)}">${esc(m.name)}</option>`).join("")}</select>
       <button class="mini go" title="Show me the room this hero is in">Go to room</button><button class="mini place" title="Put this hero's token in the middle of their room">Place token</button><button class="mini danger del">Delete</button></div>`;
     d.querySelector("b").textContent = s.name;
-    d.querySelector("small").textContent = `${s.cls || "?"} ${s.level} · HP ${s.hp}/${s.hpMax} · AC ${s.ac} · Passive Perception ${10 + mod(s.abil.wis) + (s.skills.Perception || 0) * prof(s)}`;
+    d.querySelector("small").textContent = `${s.cls || "?"}${s.classes ? "" : " " + s.level} · HP ${s.hp}/${s.hpMax} · AC ${s.ac} · Passive Perception ${10 + mod(s.abil.wis) + (s.skills.Perception || 0) * prof(s)}`;
     const rs = d.querySelector("select"); rs.value = s.room || state.map;
     rs.onclick = e => e.stopPropagation();
     rs.onchange = e => send({ type: "room", id: s.id, url: e.target.value });
@@ -35,10 +35,10 @@ function renderSheets() {
   // players: character dropdown (same idea as the DM's monster dropdown)
   const pick = $("#charPick");
   pick.innerHTML = `<option value="">${sheets.length ? "Pick a character to open its sheet..." : "No characters yet. Click + New."}</option>` +
-    sheets.map(s => `<option value="${esc(s.id)}">${esc(s.name)} (${esc(s.cls || "?")} ${s.level}) HP ${s.hp}/${s.hpMax}</option>`).join("");
+    sheets.map(s => `<option value="${esc(s.id)}">${esc(s.name)} (${esc(s.cls || "?")}${s.classes ? "" : " " + s.level}) HP ${s.hp}/${s.hpMax}</option>`).join("");
   pick.value = cur ? cur.id : "";
   const pa = $("#playAs"), p = playing();
-  pa.innerHTML = `<option value="">Who are you playing?</option>` + sheets.map(s => `<option value="${esc(s.id)}">${esc(s.name)}</option>`).join("");
+  pa.innerHTML = `<option value="">Who are you playing?</option>` + sheets.map(s => `<option value="${esc(s.id)}">${esc(s.name)}${s.classes ? " (" + esc(s.cls) + ")" : ""}</option>`).join("");
   pa.value = p ? p.id : "";
   // DM: campaign scaling numbers
   if (sheets.length) {
@@ -77,9 +77,9 @@ function drawSheet() {
   $("#sheetBody").innerHTML = `
   <div class="sh-head">
     ${f("name", s.name, "text", 'class="big" maxlength="40" placeholder="Character name"')}
-    <label>Class ${f("cls", s.cls || "", "text", 'placeholder="Fighter"')}</label>
+    ${s.classes ? `<div><small>Classes</small><div>${esc(s.cls)}</div><button type="button" id="editClasses" class="mini edit">Edit classes</button></div>` : `<label>Class ${f("cls", s.cls || "", "text", 'placeholder="Fighter"')}</label><button type="button" id="editClasses" class="mini edit">Add classes</button>`}
     <label>Race ${f("race", s.race || "", "text", 'placeholder="Human"')}</label>
-    <label>Level ${f("level", s.level, "number", 'min="1" max="20"')}</label>
+    <label>Level ${s.classes ? `<b>${s.level}</b>` : f("level", s.level, "number", 'min="1" max="20"')}</label>
     <div class="sh-tools">
       <select id="adv"><option value="">Normal</option><option value="adv">Advantage</option><option value="dis">Disadvantage</option></select>
       <label class="btn edit" title="Pick a picture and turn it into a round token">Make token<input type="file" id="sheetToken" accept="image/*" hidden></label>
@@ -112,7 +112,7 @@ function drawSheet() {
       <div class="dmg edit-row"><input id="hpAmt" type="number" min="0" placeholder="amount">
         <button id="hurt" class="danger">Damage</button><button id="heal">Heal</button></div>
       <div class="stats">
-        <label>Hit dice ${f("hitDice", s.hitDice || "", "text", 'placeholder="1d10"')}</label>
+        <label>Hit dice ${s.classes ? `<b>${esc(s.hitDice)}</b>` : f("hitDice", s.hitDice || "", "text", 'placeholder="1d10"')}</label>
         <label class="chk"><input type="checkbox" data-k="insp" ${s.insp ? "checked" : ""}> Inspiration</label>
       </div>
       <div class="death">Death saves:
@@ -174,6 +174,43 @@ function computed() {
 }
 
 // ---------- editing ----------
+function editHeroClasses(s) {
+  if (!canEdit(s)) return;
+  const names = Object.keys(KITS);
+  const legacy = names.find(n => n.toLowerCase() === String(s.cls || "").trim().toLowerCase());
+  const rows = s.classes ? structuredClone(s.classes) : [{ classId: (legacy || names[0]).toLowerCase(), level: s.level }];
+  const box = document.createElement("div"); box.id = "wiz";
+  box.innerHTML = `<div class="tm-card"><h2>Edit classes</h2><p class="hint">Choose classes and their levels. Combined levels cannot exceed 20. Other sheet values remain editable.</p><div id="classRows"></div><button type="button" id="classAdd">Add another class</button><p class="hint" id="classError" role="alert"></p><div class="tm-row"><button type="button" id="classCancel">Cancel</button><button type="button" id="classSave" class="go">Save classes</button></div></div>`;
+  document.body.appendChild(box);
+  const list = box.querySelector("#classRows"), error = box.querySelector("#classError");
+  function draw() {
+    list.innerHTML = rows.map((c, i) => `<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px"><label>Class <select data-class-row="${i}">${names.filter(n => n.toLowerCase() === c.classId || !rows.some(x => x.classId === n.toLowerCase())).map(n => `<option value="${n.toLowerCase()}" ${n.toLowerCase() === c.classId ? "selected" : ""}>${n}</option>`).join("")}</select></label><label>Level <input type="number" min="1" max="20" data-class-level="${i}" aria-label="Class level" value="${c.level}" style="width:64px"></label>${rows.length > 1 ? `<button type="button" data-class-remove="${i}">Remove</button>` : ""}</div>`).join("");
+    box.querySelector("#classAdd").disabled = rows.length >= names.length;
+  }
+  list.oninput = e => { if (e.target.dataset.classLevel !== undefined) rows[Number(e.target.dataset.classLevel)].level = Number(e.target.value); };
+  list.onchange = e => { if (e.target.dataset.classRow !== undefined) { rows[Number(e.target.dataset.classRow)].classId = e.target.value; draw(); } };
+  box.onclick = async e => {
+    const t = e.target;
+    if (t.id === "classCancel") return box.remove();
+    if (t.id === "classAdd") { const next = names.find(n => !rows.some(c => c.classId === n.toLowerCase())); if (next) rows.push({ classId: next.toLowerCase(), level: 1 }); draw(); }
+    if (t.dataset.classRemove !== undefined && rows.length > 1) { rows.splice(Number(t.dataset.classRemove), 1); draw(); }
+    if (t.id !== "classSave") return;
+    const total = rows.reduce((n, c) => n + c.level, 0);
+    if (rows.some(c => !Number.isInteger(c.level) || c.level < 1) || total > 20) { error.textContent = "Use whole class levels of at least 1, with a combined maximum of 20."; return; }
+    if (!cur || cur.id !== s.id || !canEdit(cur)) return box.remove();
+    flush();
+    t.disabled = true;
+    try {
+      const response = await send({ type: "sheet", sheet: { ...cur, classes: rows } });
+      if (!response.ok) { error.textContent = await response.text(); t.disabled = false; return; }
+      box.remove();
+      const latest = state.sheets.find(x => x.id === s.id);
+      if (cur && cur.id === s.id && latest) { cur = structuredClone(latest); drawSheet(); }
+    } catch { error.textContent = "Could not save classes. Try again."; t.disabled = false; }
+  };
+  draw();
+}
+
 function setPath(obj, path, v) { const ks = path.split("."); let o = obj; while (ks.length > 1) { const k = ks.shift(); o = o[k] = o[k] ?? {}; } o[ks[0]] = v; }
 function changed() { computed(); clearTimeout(saveTimer); saveTimer = setTimeout(flush, 400); }
 function flush() { if (!saveTimer || !cur) return; clearTimeout(saveTimer); saveTimer = null; send({ type: "sheet", sheet: cur }); }
@@ -198,6 +235,7 @@ $("#sheetBody").addEventListener("click", async e => {
     return send({ type: "roll", expr, adv: a, label: `${s.name}: ${names[kind](arg)}` });
   }
   if (!canEdit(s)) return;
+  if (t.id === "editClasses") return editHeroClasses(s);
   if (t.dataset.skill) { const n = t.dataset.skill; s.skills[n] = ((s.skills[n] || 0) + 1) % 3; t.textContent = ["○", "●", "◆"][s.skills[n]]; return changed(); }
   if (t.id === "addAtk") { s.attacks.push({ name: "", hit: 0, dmg: "" }); changed(); return drawSheet(); }
   if (t.dataset.del) { s.attacks.splice(Number(t.dataset.del), 1); changed(); return drawSheet(); }
