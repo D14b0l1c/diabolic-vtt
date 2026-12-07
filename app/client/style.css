@@ -130,13 +130,16 @@ aside section { margin-bottom: 4px; }
 #clock { color: var(--accent); }
 body:not(.dm) #tabs .dm-only { display: none; }
 /* initiative strip */
-#initBar { position: absolute; top: 8px; left: 8px; right: 8px; display: flex; gap: 6px; align-items: center; overflow-x: auto; background: #120d16e6; border: 1px solid var(--line); border-radius: 10px; padding: 6px; z-index: 5; }
+#initBar { position: absolute; top: 8px; left: 8px; right: 8px; display: flex; flex-direction: column; gap: 4px; align-items: stretch; min-width: 0; background: #120d16e6; border: 1px solid var(--line); border-radius: 10px; padding: 6px; z-index: 5; cursor: default; }
+#initBar .init-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px; min-width: 0; }
+#initBar .init-list { display: flex; gap: 6px; align-items: center; min-width: 0; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; touch-action: pan-x; padding: 3px; }
+#initBar .init-list .ini { flex: 0 0 auto; }
 #initBar .rnd { color: var(--accent); font-weight: 600; white-space: nowrap; padding: 0 4px; }
 .ini { display: flex; align-items: center; gap: 4px; background: #2a2033; border: 1px solid var(--line); border-radius: 18px; padding: 2px 8px 2px 2px; white-space: nowrap; cursor: pointer; font-size: 12px; }
 .ini img, .ini .unk { width: 26px; height: 26px; border-radius: 50%; } .ini .unk { display: grid; place-items: center; background: #000; }
 .ini.now { border-color: var(--accent); box-shadow: 0 0 10px var(--accent); } .ini.hid { opacity: .55; border-style: dashed; }
 .ini input { width: 42px; padding: 0 2px; } .ini .x { border: 0; background: none; padding: 0 2px; color: var(--dim); }
-#initBar .ctl { display: flex; gap: 4px; margin-left: auto; } #initBar .next { color: var(--accent); }
+#initBar .ctl { display: flex; flex-wrap: wrap; gap: 4px; margin-left: auto; } #initBar .ctl button { white-space: nowrap; } #initBar .next { color: var(--accent); }
 .token.turn { outline: 3px solid #4cff7a; outline-offset: 3px; border-radius: 50%; animation: pulse 1.2s infinite; }
 @keyframes pulse { 50% { outline-color: #4cff7a33; } }
 /* token HP / conditions */
