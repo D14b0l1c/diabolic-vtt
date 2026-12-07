@@ -49,6 +49,7 @@ function connect() {
 
 function renderAll() { renderInit(); renderStory(); renderTokCard(); renderClock(); renderRoomJump(); renderEncounterControls(); renderMonsterCombat(); }
 function renderAll() { renderInit(); renderStory(); renderTokCard(); renderClock(); renderRoomJump(); renderEncounterControls(); renderLairGroups(); }
+function renderAll() { renderInit(); renderStory(); renderTokCard(); renderClock(); renderRoomJump(); renderEncounterControls(); renderLairCombatGuide(); }
 // DM only, and only when the party has split up: one button per room that has heroes in it
 function renderRoomJump() {
   const box = $("#roomJump"), rooms = new Map();
