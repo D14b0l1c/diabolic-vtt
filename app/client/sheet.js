@@ -81,7 +81,7 @@ function drawSheet() {
     <label>Level ${f("level", s.level, "number", 'min="1" max="20"')}</label>
     <div class="sh-tools">
       <select id="adv"><option value="">Normal</option><option value="adv">Advantage</option><option value="dis">Disadvantage</option></select>
-      <label class="btn edit">Token picture<input type="file" id="sheetToken" accept="image/*" hidden></label>
+      <label class="btn edit" title="Pick a picture and turn it into a round token">Make token<input type="file" id="sheetToken" accept="image/*" hidden></label>
       <button id="placeTok">Place token</button>
       <button id="delSheet" class="danger edit">Delete</button>
       <button id="closeSheet">✕</button>
@@ -214,10 +214,10 @@ $("#sheetBody").addEventListener("click", async e => {
 });
 $("#sheetBody").addEventListener("change", async e => {
   if (e.target.id !== "sheetToken" || !cur) return;
-  const file = e.target.files[0]; if (!file) return;
-  const r = await fetch("/api/upload", { method: "POST", headers: { "Content-Type": file.type, "X-Name": cur.name }, body: file });
-  if (!r.ok) return alertLog(await r.text());
-  cur.token = (await r.json()).url; changed(); flush();
-  alertLog("Token picture saved. Click Place token to put it on the map.");
+  const file = e.target.files[0], id = cur.id; e.target.value = ""; if (!file) return;
+  const blob = await makeToken(file); if (!blob) return;
+  const url = await uploadToken(blob, cur && cur.id === id ? cur.name : "token"); if (!url || !cur || cur.id !== id) return; // cur is re-cloned on every state update: compare ids
+  cur.token = url; changed(); flush();
+  alertLog("Token made and saved to this sheet. Click Place token to put it on the map.");
 });
 $("#sheet").addEventListener("pointerdown", e => { if (e.target.id === "sheet") closeSheet(); });

@@ -42,7 +42,7 @@ function connect() {
     if (m.type === "catalog") { catalog = m.catalog; renderCatalog(); }
     if (m.type === "chat") addLog(m.entry);
     if (m.type === "presence") { users = m.users; renderChannels(); renderOnline(); }
-    if (m.type === "kicked") { es.close(); location.reload(); }
+    if (m.type === "kicked") { es.close(); goHome(); }
     if (m.type === "state" || m.type === "hello") renderChannels();
   };
 }
@@ -199,12 +199,15 @@ function tokenMenu(e, t) {
   const m = $("#menu"); m.innerHTML = ""; m.hidden = false; menuAt = Date.now();
   Object.assign(m.style, { left: Math.min(e.clientX, innerWidth - 170) + "px", top: Math.min(e.clientY, innerHeight - 180) + "px" });
   const item = (label, fn) => { const b = document.createElement("button"); b.textContent = label; b.onclick = () => { m.hidden = true; fn(); }; m.appendChild(b); };
-  item("Bigger", () => send({ type: "update", id: t.id, size: t.size + 1 }));
-  item("Smaller", () => send({ type: "update", id: t.id, size: t.size - 1 }));
+  if (canMove(t)) { // players resize player tokens only
+    item("Bigger", () => send({ type: "update", id: t.id, size: t.size + 1 }));
+    item("Smaller", () => send({ type: "update", id: t.id, size: t.size - 1 }));
+  }
   if (isDM()) item(t.hidden ? "Show to players" : "Hide from players", () => send({ type: "update", id: t.id, hidden: !t.hidden }));
   if (canMove(t)) item("Remove", () => { if (sel === t.id) sel = null; send({ type: "remove", id: t.id }); });
   const sh = t.sheetId && (state.sheets || []).find(s => s.id === t.sheetId);
   if (sh) item("Open character sheet", () => openSheet(sh.id));
+  if (!m.children.length) m.hidden = true; // nothing this person may do with that token
 }
 let menuAt = 0;
 document.addEventListener("click", e => { if (Date.now() - menuAt > 400 && !e.target.closest("#menu")) $("#menu").hidden = true; });
@@ -296,17 +299,15 @@ function renderCatalog() {
       hpMax: isDM() && mon ? monsterStats(mon, monsterLevel()).hp : undefined });
     pal.appendChild(i);
   }
-  if (!pal.children.length) pal.innerHTML = `<span class="hint" style="grid-column:1/-1">Upload a picture to make your token.</span>`;
+  if (!pal.children.length) pal.innerHTML = `<span class="hint" style="grid-column:1/-1">No tokens yet. Make one from any picture below.</span>`;
   $("#storyRoom").textContent = "";
 }
 $("#uploadPlayer").onchange = e => $("#upload").onchange(e);
 $("#upload").onchange = async e => {
-  const f = e.target.files[0]; if (!f) return;
-  const r = await fetch("/api/upload", { method: "POST", headers: { "Content-Type": f.type, "X-Name": me.name }, body: f });
-  if (!r.ok) return alertLog(await r.text());
-  const t = await r.json();
-  send({ type: "add", map: viewMap(), url: t.url, name: me.name, kind: "player", x: 0.5, y: 0.5 });
-  e.target.value = "";
+  const f = e.target.files[0]; e.target.value = ""; if (!f) return;
+  const blob = await makeToken(f); if (!blob) return;
+  const url = await uploadToken(blob, me.name); if (!url) return;
+  send({ type: "add", map: viewMap(), url, name: me.name, kind: "player", x: 0.5, y: 0.5 });
 };
 
 // ---------- dice + chat ----------
@@ -336,7 +337,9 @@ function renderOnline() {
     box.appendChild(d);
   }
 }
-$("#leave").onclick = () => { if (window.es) window.es.close(); location.reload(); };
+// back to the join screen; drop a ?join=... link from the address so the page does not walk straight back in
+function goHome() { if (window.es) window.es.close(); location.href = location.pathname; }
+$("#leave").onclick = goHome;
 // chat channels: public, to the DM, private to one person, groups (+ new group)
 function renderChannels() {
   const sel = $("#chan"), keep = sel.value, others = new Set(users.map(u => u.name));
