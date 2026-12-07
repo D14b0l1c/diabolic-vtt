@@ -1,4 +1,5 @@
 # 2014 ability engine
+Note: the official SRD 5.1 covers ability scores and modifiers but not how starting scores are generated. The generation methods in this module are general procedures, not SRD material; see LICENSE-SRD.md.
 
 References: Player's Handbook (2014), chapters 1, 3 and 7; https://www.dndbeyond.com/sources/dnd/basic-rules-2014/step-by-step-characters and the official SRD 5.1 download at https://www.dndbeyond.com/srd. SRD 5.1 attribution: LICENSE-SRD.md.
 

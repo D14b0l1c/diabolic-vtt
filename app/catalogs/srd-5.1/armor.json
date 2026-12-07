@@ -1,0 +1,15 @@
+[
+{"id":"padded","name":"Padded","category":"light","cost":{"amount":5,"unit":"gp"},"ac":"11 + Dex modifier","baseAc":11,"dex":"full","strength":null,"stealthDisadvantage":true,"weight":8},
+{"id":"leather","name":"Leather","category":"light","cost":{"amount":10,"unit":"gp"},"ac":"11 + Dex modifier","baseAc":11,"dex":"full","strength":null,"stealthDisadvantage":false,"weight":10},
+{"id":"studded-leather","name":"Studded leather","category":"light","cost":{"amount":45,"unit":"gp"},"ac":"12 + Dex modifier","baseAc":12,"dex":"full","strength":null,"stealthDisadvantage":false,"weight":13},
+{"id":"hide","name":"Hide","category":"medium","cost":{"amount":10,"unit":"gp"},"ac":"12 + Dex modifier (max 2)","baseAc":12,"dex":"max2","strength":null,"stealthDisadvantage":false,"weight":12},
+{"id":"chain-shirt","name":"Chain shirt","category":"medium","cost":{"amount":50,"unit":"gp"},"ac":"13 + Dex modifier (max 2)","baseAc":13,"dex":"max2","strength":null,"stealthDisadvantage":false,"weight":20},
+{"id":"scale-mail","name":"Scale mail","category":"medium","cost":{"amount":50,"unit":"gp"},"ac":"14 + Dex modifier (max 2)","baseAc":14,"dex":"max2","strength":null,"stealthDisadvantage":true,"weight":45},
+{"id":"breastplate","name":"Breastplate","category":"medium","cost":{"amount":400,"unit":"gp"},"ac":"14 + Dex modifier (max 2)","baseAc":14,"dex":"max2","strength":null,"stealthDisadvantage":false,"weight":20},
+{"id":"half-plate","name":"Half plate","category":"medium","cost":{"amount":750,"unit":"gp"},"ac":"15 + Dex modifier (max 2)","baseAc":15,"dex":"max2","strength":null,"stealthDisadvantage":true,"weight":40},
+{"id":"ring-mail","name":"Ring mail","category":"heavy","cost":{"amount":30,"unit":"gp"},"ac":"14","baseAc":14,"dex":"none","strength":null,"stealthDisadvantage":true,"weight":40},
+{"id":"chain-mail","name":"Chain mail","category":"heavy","cost":{"amount":75,"unit":"gp"},"ac":"16","baseAc":16,"dex":"none","strength":13,"stealthDisadvantage":true,"weight":55},
+{"id":"splint","name":"Splint","category":"heavy","cost":{"amount":200,"unit":"gp"},"ac":"17","baseAc":17,"dex":"none","strength":15,"stealthDisadvantage":true,"weight":60},
+{"id":"plate","name":"Plate","category":"heavy","cost":{"amount":1500,"unit":"gp"},"ac":"18","baseAc":18,"dex":"none","strength":15,"stealthDisadvantage":true,"weight":65},
+{"id":"shield","name":"Shield","category":"shield","cost":{"amount":10,"unit":"gp"},"ac":"+2","baseAc":2,"dex":"none","strength":null,"stealthDisadvantage":false,"weight":6}
+]

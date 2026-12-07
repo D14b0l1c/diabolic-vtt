@@ -12,13 +12,19 @@ Use only the official SRD 5.1 document published by Wizards of the Coast as the 
 
 | Path | What comes from the SRD 5.1 |
 |---|---|
-| `app/engine/*-2014.js` | Ability score rules, the nine races and four subraces, the twelve classes and one subclass each, the Acolyte background and multiclass rules, restated as data |
+| `app/catalogs/srd-5.1/` | The official SRD 5.1 PDF, unmodified, and catalogs extracted from it: spells, monsters, magic items, equipment, conditions and the feat, in the SRD's own wording |
+| `app/client/lookup.js` | Displays those catalogs |
+| `app/engine/*-2014.js` | Ability modifiers, the nine races and four subraces, the twelve classes and one subclass each, the Acolyte background and multiclass rules, restated as data |
 | `app/client/player.js` | Hit dice, saving throws and starting gear in the new-hero kits |
 | `app/client/sheet.js`, `app/client/index.html` | Skill, condition and check names; the standard difficulty ladder and check wording |
 | `app/monster-profiles/` | Names of SRD spells, conditions and damage types used by original monsters |
 | `campaigns/` | References to the same rules terms inside original campaign writing |
 
 Everything else in this repository is original work: campaign content under the terms in `LICENSE-CONTENT`, software under the MIT License in `LICENSE`. SRD-derived data inside the software stays under CC BY 4.0 with the attribution above.
+
+## Checked against the official document
+
+The class, race, subclass, multiclass and background data in `app/engine/` was compared with the official SRD 5.1 PDF and matches it. One part of `abilities-2014.js` is not from the SRD: the document does not describe how starting ability scores are generated, so the fixed array, point budget and rolled-score methods in that module are implemented as general game procedures and are not SRD material.
 
 ## What is not included
 
