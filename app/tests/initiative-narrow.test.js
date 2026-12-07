@@ -12,16 +12,23 @@ function fixture(dm) {
     assert.equal(selector, ".ini.now"); return active;
   }, getBoundingClientRect: () => ({ left: 10, right: 370 }), scrollTo: options => scrolls.push(options.left) };
   const input = { matches: selector => selector === "input[data-id]" };
-  const document = { activeElement: { matches: () => false } };
-  const bar = { innerHTML: "", contains: el => el === input, querySelector: selector => {
+  const offsets = new Map(), stageOffsets = new Map(), attributes = new Set();
+  const style = values => ({ setProperty: (key, value) => values.set(key, value), removeProperty: key => values.delete(key) });
+  const root = { style: style(offsets), setAttribute: key => attributes.add(key), removeAttribute: key => attributes.delete(key) };
+  const stage = { style: style(stageOffsets), clientTop: 0, getBoundingClientRect: () => ({ top: 48 }) };
+  const document = { activeElement: { matches: () => false }, documentElement: root };
+  const resizeHandlers = {}, observed = [];
+  const bar = { innerHTML: "", getBoundingClientRect: () => ({ bottom: 175 }), contains: el => el === input, querySelector: selector => {
     assert.equal(selector, ".init-list"); return list;
   } };
   const order = Array.from({ length: 8 }, (_, i) => ({ id: "i" + i, name: "Hero " + i, value: 20 - i }));
   const state = { init: { room: { round: 2, turn: 7, order } }, tokens: [] };
   const render = vm.runInNewContext(source.slice(0, source.indexOf('$("#initBar").addEventListener')) + "\nrenderInit", {
-    $: () => bar, state, viewMap: () => "room", document, isDM: () => dm, esc: String
+    $: selector => selector === "#stage" ? stage : bar, state, viewMap: () => "room", document, isDM: () => dm, esc: String,
+    window: { addEventListener: (type, fn) => { resizeHandlers[type] = fn; } },
+    ResizeObserver: function(fn) { resizeHandlers.observer = fn; this.observe = el => observed.push(el); }
   });
-  return { render, bar, list, active, scrolls, state, document, input };
+  return { render, bar, list, active, scrolls, state, document, input, offsets, stageOffsets, attributes, stage, resizeHandlers, observed };
 }
 
 test("initiative round and DM controls are outside the independently scrolling list", () => {
@@ -65,4 +72,54 @@ test("render preserves focused initiative input and resumes after editing", () =
   f.render();
   assert.notEqual(f.bar.innerHTML, before);
   assert.equal(f.scrolls.length, 2);
+});
+
+test("initiative overlays use measured strip bottom and restore their default positions when hidden", () => {
+  const f = fixture(true);
+  f.render();
+  assert.equal(f.attributes.has("data-init-visible"), true);
+  assert.equal(f.offsets.get("--init-overlay-top"), "183px");
+  assert.equal(f.stageOffsets.get("--init-room-top"), "135px");
+  assert.deepEqual(f.observed, [f.bar, f.stage]);
+
+  // A different viewport / wrapped strip changes both offsets, even during inline editing.
+  f.document.activeElement = f.input;
+  f.bar.getBoundingClientRect = () => ({ bottom: 147.5 });
+  f.stage.getBoundingClientRect = () => ({ top: 42 });
+  f.stage.clientTop = 1;
+  f.resizeHandlers.observer();
+  assert.equal(f.offsets.get("--init-overlay-top"), "156px");
+  assert.equal(f.stageOffsets.get("--init-room-top"), "113px");
+
+  f.bar.getBoundingClientRect = () => ({ bottom: 200 });
+  f.resizeHandlers.resize();
+  assert.equal(f.offsets.get("--init-overlay-top"), "208px");
+  assert.equal(f.stageOffsets.get("--init-room-top"), "165px");
+
+  delete f.state.init.room;
+  f.render();
+  assert.equal(f.bar.hidden, true);
+  assert.equal(f.attributes.has("data-init-visible"), false);
+  assert.equal(f.offsets.has("--init-overlay-top"), false);
+  assert.equal(f.stageOffsets.has("--init-room-top"), false);
+  // Extract complete 900px media blocks, including nested rule braces.
+  const phoneBlocks = [...css.matchAll(/@media\s*\(max-width:\s*900px\)\s*\{/g)].map(match => {
+    const start = match.index + match[0].length;
+    let depth = 1, end = start;
+    while (end < css.length && depth) {
+      if (css[end] === "{") depth++;
+      if (css[end] === "}") depth--;
+      end++;
+    }
+    assert.equal(depth, 0);
+    return { start: match.index, end, body: css.slice(start, end - 1) };
+  });
+  const phoneCss = phoneBlocks.map(block => block.body).join("\n");
+  assert.match(phoneCss, /html\[data-init-visible\] #roomJump\s*\{[^}]*top: var\(--init-room-top\)/);
+  assert.match(phoneCss, /html\[data-init-visible\] #sceneShow\s*\{[^}]*top: var\(--init-overlay-top\)/);
+  // Every combat-specific overlay selector must be inside a phone block.
+  for (const match of css.matchAll(/html\[data-init-visible\]\s+#(?:roomJump|sceneShow|menuShow)\b/g)) {
+    assert.ok(phoneBlocks.some(block => match.index >= block.start && match.index < block.end));
+  }
+  assert.doesNotMatch(css, /html\[data-init-visible\]\s+#menuShow\b/);
 });
