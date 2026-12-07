@@ -56,13 +56,13 @@ function renderMyHero() {
     const dms = dmNames(), mine = sheets.filter(x => !dms.has(x.owner));
     box.innerHTML = `<h2 class="mh-title">Who is your hero?</h2>
       <p class="hint">${mine.length ? "Tap your hero. If you do not have one yet, make a new one." : "Nobody has a hero yet. Make yours!"}</p>
-      <div class="mh-pick">${mine.map(x => `<button data-pick="${esc(x.id)}">${heroPic(x, "mh-pic")}<span><b>${esc(x.name)}</b><small>${esc(x.cls || "Hero")} · Level ${x.level}</small></span></button>`).join("")}</div>
+      <div class="mh-pick">${mine.map(x => `<button data-pick="${esc(x.id)}">${heroPic(x, "mh-pic")}<span><b>${esc(x.name)}</b><small>${esc(x.cls || "Hero")}${x.classes ? "" : ` · Level ${x.level}`}</small></span></button>`).join("")}</div>
       <button class="mh-big go" data-a="new">＋ Make a new hero</button>`;
     return;
   }
   const pct = Math.max(0, Math.min(100, 100 * s.hp / s.hpMax)), it = (state.init || {})[viewMap()];
   box.innerHTML = `
-    <div class="mh-card">${heroPic(s, "mh-pic")}<div><b class="mh-name">${esc(s.name)}</b><small>${esc(s.cls || "Hero")} · Level ${s.level} · Armor ${s.ac}</small></div></div>
+    <div class="mh-card">${heroPic(s, "mh-pic")}<div><b class="mh-name">${esc(s.name)}</b><small>${esc(s.cls || "Hero")}${s.classes ? "" : ` · Level ${s.level}`} · Armor ${s.ac}</small></div></div>
     <div class="mh-hp"><b>Health: ${s.hp} of ${s.hpMax}</b>${s.hp <= 0 ? ` <span class="mh-down">You are down!</span>` : ""}
       <div class="bar big"><i style="width:${pct}%"></i></div>
       <div class="mh-hprow"><button data-a="hurt" class="danger">− I got hurt</button><input id="mhAmt" type="number" min="1" value="${mhAmt}" title="How many points"><button data-a="heal">＋ I got healed</button></div>
@@ -153,13 +153,25 @@ function heroWizard() {
     <label class="wz">1. What is your hero's name?<input id="wzName" maxlength="40" value="${esc(me.name)}"></label>
     <div class="wz">2. What kind of hero?<div class="wz-cls">${Object.keys(KITS).map(c => `<button type="button" data-cls="${c}">${c}${KITS[c].easy ? `<small>easy to start</small>` : ""}</button>`).join("")}</div>
       <p class="hint" id="wzAbout">Tap one to see what it is like. Not sure? Fighter is the easiest.</p></div>
+    <div id="wzMulti" class="wz" hidden><button type="button" id="wzAddClass">Add another class</button><div id="wzClasses"></div><p id="wzClassError" class="hint" role="alert"></p></div>
     <div class="wz">3. Your token on the map
       <div class="wz-tok"><span id="wzPrev" class="mh-pic mh-letter">?</span>
         <div class="wz-tokbtns"><label class="btn" id="wzPicBtn">Use a picture<input type="file" id="wzPic" accept="image/*" hidden></label><button type="button" id="wzLetter" class="on">Use a letter</button></div></div></div>
     <p class="hint">Then tap Start playing. You can change the picture and fill in your hero sheet any time.</p>
     <div class="tm-row"><span></span><button type="button" id="wzCancel" class="ghost">Cancel</button><button type="button" id="wzGo" class="go">Start playing</button></div></div>`;
   document.body.appendChild(box);
-  let blob = null, blobUrl = "";
+  let blob = null, blobUrl = "", classes = [];
+  const classRows = box.querySelector("#wzClasses");
+  const drawClasses = () => {
+    classRows.innerHTML = classes.map((c, i) => `<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px"><label>Class <select data-wz-class="${i}" ${i === 0 ? "disabled" : ""}>${Object.keys(KITS).filter(k => k === c.name || !classes.some(x => x.name === k)).map(k => `<option ${k === c.name ? "selected" : ""}>${k}</option>`).join("")}</select></label><label>Level <input aria-label="Class level" data-wz-level="${i}" type="number" min="1" max="20" value="${c.level}" style="width:64px"></label>${i ? `<button type="button" data-wz-remove="${i}">Remove</button>` : ""}</div>`).join("");
+    box.querySelector("#wzAddClass").disabled = classes.length >= Object.keys(KITS).length;
+  };
+  classRows.onchange = e => {
+    const t = e.target;
+    if (t.dataset.wzClass !== undefined) { classes[Number(t.dataset.wzClass)].name = t.value; drawClasses(); }
+    if (t.dataset.wzLevel !== undefined) classes[Number(t.dataset.wzLevel)].level = Number(t.value);
+  };
+  classRows.oninput = e => { if (e.target.dataset.wzLevel !== undefined) classes[Number(e.target.dataset.wzLevel)].level = Number(e.target.value); };
   const prev = () => { // show the picture token, or the first letter of the name
     const p = box.querySelector("#wzPrev"), n = box.querySelector("#wzName").value.trim();
     if (blob) { p.className = "mh-pic"; p.style.backgroundImage = `url(${blobUrl})`; p.textContent = ""; }
@@ -178,15 +190,38 @@ function heroWizard() {
     if (t.id === "wzLetter") { blob = null; prev(); }
     const cb = t.closest("[data-cls]");
     if (cb) { cls = cb.dataset.cls; box.querySelectorAll("[data-cls]").forEach(b => b.classList.toggle("on", b === cb)); box.querySelector("#wzAbout").textContent = KITS[cls].about + " Your numbers, armor and weapon are filled in for you."; }
+    if (cb) {
+      box.querySelector("#wzMulti").hidden = false;
+      if (classes.length) { classes = classes.filter((c, i) => i === 0 || c.name !== cls); classes[0].name = cls; drawClasses(); }
+    }
+    if (t.id === "wzAddClass" && cls) {
+      if (!classes.length) classes.push({ name: cls, level: 1 });
+      const next = Object.keys(KITS).find(k => !classes.some(c => c.name === k));
+      if (next) classes.push({ name: next, level: 1 });
+      drawClasses();
+    }
+    if (t.dataset.wzRemove !== undefined) { classes.splice(Number(t.dataset.wzRemove), 1); drawClasses(); }
     if (t.id === "wzCancel") box.remove();
     if (t.id === "wzGo") {
       const name = box.querySelector("#wzName").value.trim() || me.name;
       if (!cls) { box.querySelector("#wzAbout").innerHTML = "<b>Pick a kind of hero first.</b> Not sure? Fighter is the easiest."; return; }
+      const chosen = classes.length ? classes : [{ name: cls, level: 1 }];
+      const total = chosen.reduce((n, c) => n + c.level, 0);
+      if (chosen.some(c => !Number.isInteger(c.level) || c.level < 1) || total > 20) {
+        box.querySelector("#wzClassError").textContent = "Each class needs a whole level of at least 1; combined levels cannot exceed 20."; return;
+      }
       t.disabled = true; const token = blob ? await uploadToken(blob, name) : "";
-      const s = { id: newId(), ...kitSheet(name, cls), ...(token ? { token } : {}) };
+      const s = { id: newId(), ...kitSheet(name, cls), classes: chosen.map(c => ({ classId: c.name.toLowerCase(), level: c.level })), level: total, ...(token ? { token } : {}) };
+      s.cls = chosen.map(c => c.name + " " + c.level).join(" / ");
+      if (total > 1) {
+        const hpGain = chosen.reduce((n, c, i) => n + (c.level - (i === 0 ? 1 : 0)) * Math.max(1, KITS[c.name].die / 2 + 1 + mod(s.abil.con)), 0);
+        s.hp += hpGain; s.hpMax += hpGain;
+      }
+      const response = await send({ type: "sheet", sheet: s });
+      if (!response.ok) { t.disabled = false; box.querySelector("#wzClassError").textContent = await response.text(); return; }
       (state.sheets = state.sheets || []).push({ ...s, owner: me.name });
       localStorage.setItem("dvtt-play", s.id); mhChoosing = false;
-      send({ type: "sheet", sheet: s }); box.remove(); renderSheets(); toast(`Welcome, ${name}!`, "good");
+      box.remove(); renderSheets(); toast(`Welcome, ${name}!`, "good");
     }
   };
   box.querySelector("#wzName").select();
