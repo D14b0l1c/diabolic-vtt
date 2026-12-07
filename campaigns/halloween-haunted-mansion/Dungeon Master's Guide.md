@@ -80,3 +80,5 @@ At midnight follow [[Umbraeth Final Encounter]], [[Umbraeth Scaling]] and [[Umbr
 Final combat timing remains to be finalized after the individual lairs. Balance and full repository consistency still require review. Do not expose hidden information by sharing the repository root or DM handouts.
 
 For candy reward resolution, persistent modifier tracking and proposed numerical boundaries, see [[Candy Adjudication]].
+
+See [[Gameplay Balance Review]] for analytical pressure estimates, collection probabilities and the pending playtest matrix. No numerical balance changes are authorized by that review.
