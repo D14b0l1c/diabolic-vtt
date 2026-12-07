@@ -85,3 +85,4 @@ Each hero rolls **1d20 once for quantity** (1–20 magical Treats), then rolls *
 
 This is a one-time party-wide discovery, separate from the mandatory opening D4 → D20 roll. It costs no clock time or Devil's Die slots. Record each hero's quantity, effect rolls and cumulative bonuses; mark the reward claimed so subsequent questions cannot trigger it again.
 
+See [[Candy Adjudication]] for cumulative tracking, reward resolution and proposed numerical boundaries. The original table remains authoritative.
