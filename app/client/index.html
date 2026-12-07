@@ -24,6 +24,28 @@
   <aside id="scene" class="dm-only">
     <header><b>Scene (DM)</b> <button id="sceneHide" class="mini" title="Hide the scene panel">◀</button></header>
     <section id="tracker"></section>
+    <section id="dmDiceGuide" class="dm-only">
+      <details open>
+        <summary><b>Dice &amp; Checks</b></summary>
+        <p class="hint">Rolls here appear in Chat. Resolve consequences separately; do not repeat committed campaign rolls.</p>
+        <label>Dice expression <input id="dmDiceExpr" value="1d20" maxlength="80"></label>
+        <label>Modifier <input id="dmDiceMod" type="number" min="-99" max="99" value="0"></label>
+        <label>Roll mode <select id="dmDiceAdv"><option value="">Normal</option><option value="adv">Advantage</option><option value="dis">Disadvantage</option></select></label>
+        <label><input id="dmDiceSecret" type="checkbox" checked> Secret DM roll</label>
+        <label>Purpose / DC <input id="dmDiceLabel" maxlength="80" placeholder="e.g. Wisdom save DC 15"></label>
+        <button id="dmDiceRoll" class="mini">Roll dice</button>
+        <p id="dmDiceStatus" role="status" class="hint"></p>
+        <details><summary>Standard 2014 checks</summary>
+          <p>Ability check: d20 + ability modifier + proficiency if applicable. Roll only when the outcome is uncertain and meaningful. DC 5 / 10 / 15 / 20 / 25 / 30 from very easy to nearly impossible. A result equal to the DC succeeds.</p>
+          <p>Saving throw: d20 + the specified save modifier against the effect's DC. Attack: d20 + attack modifier against AC; natural 1 misses, natural 20 hits and crits. Ordinary checks and saves have no automatic natural 1 or 20 outcome unless a rule says otherwise.</p>
+          <p>Initiative: normally d20 + DEX modifier; use the campaign or creature's specific initiative rule. Death save: normally unmodified d20; 10+ success, 1 two failures, 20 regain 1 HP. Three successes stabilize; three failures mean death.</p>
+          <p>Damage: use the attack or spell's dice and modifiers. Critical hits double the attack's damage dice, not flat bonuses. Short rest: spend available Hit Dice and add CON modifier to each, minimum zero healing per die. Use specific campaign rest eligibility.</p>
+          <p>Advantage/disadvantage: roll two d20s and retain higher/lower; opposing modes cancel. Do not apply to random table rolls.</p>
+        </details>
+        <div id="dmCampaignDice"></div>
+        <div id="dmRoomDice"></div>
+      </details>
+    </section>
     <section>
       <h3>This room <small id="storyRoom"></small></h3>
       <div id="roomNotes"></div>
@@ -130,6 +152,7 @@
 <script src="scaling.js"></script>
 <script src="monsters.js"></script>
 <script src="initiative.js"></script>
+<script src="dm-dice.js"></script>
 <script src="story.js"></script>
 <script src="player.js"></script>
 </body>
