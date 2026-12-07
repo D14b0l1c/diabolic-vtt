@@ -83,7 +83,7 @@ function catalog() {
 }
 
 // ---------- state ----------
-let state = { map: null, tokens: [], chat: [], sheets: [], grid: {}, groups: [], init: {}, progress: {}, visits: {}, expedition: null, encounterRolls: [],
+let state = { map: null, tokens: [], chat: [], sheets: [], grid: {}, groups: [], init: {}, progress: {}, visits: {}, expedition: null, encounterRolls: [], monsterCombatRolls: [],
   campaign: { round: 0, trust: 0, essences: [], clues: [false, false, false, false, false], lockL: null } };
 try { state = Object.assign(state, JSON.parse(fs.readFileSync(STATE_FILE, "utf8"))); } catch {}
 if (!state.map) { const m = catalog().maps[0]; state.map = m ? m.url : null; }
@@ -113,7 +113,7 @@ const isMonster = t => t.kind !== "player" && !t.sheetId;
 function viewFor(c) {
   const base = { map: state.map, sheets: state.sheets, grid: state.grid, groups: state.groups };
   if (c.dm) return { ...base, tokens: state.tokens, init: state.init, progress: state.progress, campaign: { ...state.campaign, partyL: partyL(), L: monsterL() },
-    expedition: state.expedition, visits: state.visits, encounterRolls: state.encounterRolls };
+    expedition: state.expedition, visits: state.visits, encounterRolls: state.encounterRolls, monsterCombatRolls: state.monsterCombatRolls };
   const tokens = state.tokens.filter(t => !t.hidden).map(t => isMonster(t) ? { ...t, hp: undefined, hpMax: undefined } : t);
   const init = {};
   for (const [m, it] of Object.entries(state.init))
@@ -263,6 +263,45 @@ function act(a) {
       break;
     }
     case "roll": { const r = roll(a.expr, ["adv", "dis"].includes(a.adv) ? a.adv : null); if (r) chat({ who, roll: r, label: clean(a.label, 90), secret: dm && !!a.secret, ...channel(a) }); return; }
+    case "monsterCombatRoll": {
+      if(!dm||!validMap(a.map))throw Error("DM room required");
+      const t=state.tokens.find(t=>t.id===a.tokenId&&t.map===a.map&&!t.sheetId&&["monster","villain"].includes(t.kind));
+      const sh=state.sheets.find(s=>s.id===a.sheetId&&s.room===a.map);
+      if(!t||!sh||!(t.hp>0))throw Error("Select active monster and hero in room");
+      const p=profileOf(t.name)?.data, L=monsterL(), boss=t.kind==="villain";
+      if(!p&&!boss)throw Error("Monster profile unavailable");
+      const stats=boss?Scaling.umbraeth(L):Scaling.build(p,L);
+      const adj=Number(a.adjustment??0), ac=Number(a.ac??sh.ac);
+      if(!Number.isInteger(adj)||Math.abs(adj)>99||!Number.isInteger(ac)||ac<0||ac>100)throw Error("Invalid attack adjustment");
+      const adv=["adv","dis"].includes(a.adv)?a.adv:null;
+      const bonus=stats.atk+adj;
+      const attack=roll("1d20"+Scaling.sign(bonus),adv);
+      const hit=attack.nat===20||(attack.nat!==1&&attack.total>=ac);
+      const critical=attack.nat===20;
+      const expr=boss?stats.claw:stats.dmg;
+      const damage=hit?roll(critical?expr.replace(/(\d+)d(\d+)/g,(_,n,d)=>2*Number(n)+"d"+d):expr):null;
+      const rec={id:crypto.randomUUID(),map:a.map,tokenId:t.id,sheetId:sh.id,monster:t.name,hero:sh.name,L,ac,attack,hit,critical,damage,created:Date.now(),status:hit?"pending":"miss"};
+      state.monsterCombatRolls.push(rec);state.monsterCombatRolls=state.monsterCombatRolls.slice(-300);
+      chat({who,roll:attack,label:t.name+" vs "+sh.name+" (AC "+ac+")",secret:true});
+      if(damage)chat({who,roll:damage,label:t.name+" baseline damage (before defenses)",secret:true});
+      break;
+    }
+    case "monsterCombatResolve": {
+      if(!dm)throw Error("DM required");
+      const r=state.monsterCombatRolls.find(r=>r.id===a.id&&r.status==="pending");
+      if(!r)throw Error("Attack already resolved or unavailable");
+      if(a.discard===true){r.status="discarded";break;}
+      const sh=state.sheets.find(s=>s.id===r.sheetId&&s.room===r.map);
+      const amount=Number(a.amount);
+      if(!sh||!Number.isInteger(amount)||amount<0||amount>999||sh.death?.f>=3)throw Error("Invalid damage or target");
+      if(!Number.isFinite(sh.hp)||!Number.isFinite(sh.hpMax)||sh.hp<=0)throw Error("Target at zero HP requires manual death adjudication");
+      const before=sh.hp, absorbed=Math.min(sh.temp||0,amount);
+      sh.temp=(sh.temp||0)-absorbed;
+      sh.hp=Math.max(0,sh.hp-(amount-absorbed));
+      r.status="applied";r.applied={amount,absorbed,before,after:sh.hp};
+      chat({sys:true,secret:true,text:r.monster+" → "+sh.name+": "+amount+" confirmed damage; HP "+before+" → "+sh.hp+". Review concentration, massive damage and other consequences."});
+      break;
+    }
     case "encounterRequest": {
       if (!dm) throw Error("DM required");
       const sh=state.sheets.find(s=>s.id===a.sheetId);
