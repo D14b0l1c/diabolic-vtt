@@ -14,6 +14,7 @@ tags:
 
 ## Start here
 New to running D&D? Read [[First-Time Dungeon Master Guide]] before preparing the session.
+Use [[DM Dice and Checks]] for the dice reference from entrance through final combat.
 
 Use [[Player's Guide]] as the player-facing reference. Give rules during Alistair's introduction; keep this guide and linked resources private. [[00 Start]] is the detailed entrance runbook. [[Storyline]] is the narrative authority; [[Lair Scaling]] governs encounters; [[Campaign Rules]] is the compatibility link to public rules. Existing maps, tokens, stat blocks and original artwork remain in place.
 
