@@ -152,6 +152,11 @@ try { state = Object.assign(state, JSON.parse(fs.readFileSync(STATE_FILE, "utf8"
 if (!state.map) { const m = catalog().maps[0]; state.map = m ? m.url : null; }
 state.tokens.forEach(t => { if (!t.map) t.map = state.map; });
 state.sheets.forEach(s => { if (!s.room) s.room = state.map; });
+// Older saved visits have no open flag; infer it from current hero occupancy once.
+for (const room of catalog().maps) {
+  const visit = state.visits[room.name];
+  if (visit && visit.open === undefined) visit.open = state.sheets.some(sh => sh.room === room.url);
+}
 const validMap = u => catalog().maps.some(m => m.url === u);
 // a hero with no picture gets a lettered token: first letter of the name, colour picked from the name
 function letterUrl(name) {
@@ -319,6 +324,9 @@ function initAnnounce(entries) {
 // ---------- actions ----------
 function act(a) {
   const who = clean(a.who) || "Someone", dm = a.role === "dm";
+  // Track departures across every room-changing action, independent of how the DM moves heroes.
+  const priorRooms = ["map", "room", "embark", "lairGroupOpen", "sheetDelete", "campaignReset"].includes(a.type)
+    ? new Set(state.sheets.map(sh => sh.room)) : null;
   switch (a.type) {
     case "map": if (dm && validMap(a.url)) { state.map = a.url; state.sheets.forEach(s => { s.room = a.url; putSheetToken(s, a.url); }); chat({ sys: true, text: `The whole party moves to a new room.` }); } break;
     case "room": { const sh = state.sheets.find(s => s.id === a.id); if (!dm || !sh || !validMap(a.url)) return; sh.room = a.url; putSheetToken(sh, a.url); chat({ sys: true, text: `${sh.name} is sent to another room.` }); break; }
@@ -487,7 +495,6 @@ function act(a) {
       if (!x || !validMap(x.map)) return;
       const who2 = state.sheets.filter(s => x.groups.some(g => (g.heroes || []).includes(s.id)));
       if (!who2.length) return;
-      if (!x.built && who2.some(s => s.room !== x.map)) x.enteredForBuild = true;
       who2.forEach(s => { s.room = x.map; putSheetToken(s, x.map); });
       chat({ sys: true, text: `${who2.map(s => s.name).join(", ")} ${who2.length > 1 ? "step" : "steps"} through door ${x.n}.` });
       break;
@@ -535,13 +542,11 @@ function act(a) {
       // use this round's Devil's Die rolls for this lair if there are any; otherwise roll for the declared groups now
       const ex = state.expedition, dest = ex && (groupOpen || !a.fresh) && ex.dest.find(x => x.monster === m.name && !x.built && (!groupOpen || x.map===map));
       const groups = dest ? dest.groups : [...Array(groupOpen ? 1 : num(a.groups, 1, 6, 1))].map((_, i) => ({ g: i + 1, d4: d(4), d6: d(6) }));
-      // Capture entry before moving heroes; the separate embark action records entry for its pending build.
-      const entered = (groupOpen && selected.some(sh => sh.room !== map)) || !!(dest && dest.map === map && dest.enteredForBuild);
-      if (dest) { dest.built = true; delete dest.enteredForBuild; }
+      if (dest) dest.built = true;
       const qty = groups.reduce((s, g) => s + g.d4, 0), st = Scaling.build((profileOf(m.name) || {}).data, L);
       const prev = state.visits[lairName], twists = lairTwists(m.lair), rowOf = r => twists.findIndex(x => r >= x.lo && r <= x.hi);
       const previousCount = prev?.count || 0;
-      const newVisit = !previousCount || entered;
+      const newVisit = !previousCount || prev.open === false;
       const repeatVisit = previousCount > 0 && newVisit;
       const visitCount = previousCount + (newVisit ? 1 : 0);
       // twists: each group's d6; identical effects apply once; on a repeat visit a twist used last time moves to the next distinct one
@@ -551,7 +556,7 @@ function act(a) {
         if (i >= 0 && repeatVisit && prev.twists.includes(i)) for (let k = 1; k <= twists.length; k++) { const j = (i + k) % twists.length; if (!prev.twists.includes(j)) { i = j; break; } }
         if (i >= 0 && !used.includes(i)) used.push(i);
       }
-      state.visits[lairName] = { count: visitCount, twists: used };
+      state.visits[lairName] = { count: visitCount, twists: used, open: true };
       const r = qty <= 4 ? 3 : qty <= 8 ? 4 : 5;
       for (let i = 0; i < qty; i++) {
         const t = { id: crypto.randomUUID(), url: m.token || "/minion.svg", name: qty > 1 ? `${m.name} ${i + 1}` : m.name, kind: "monster", owner: who,
@@ -645,6 +650,13 @@ function act(a) {
       p[clean(a.key, 80)] = !!a.done; break;
     }
     default: return;
+  }
+  if (priorRooms) {
+    const occupied = new Set(state.sheets.map(sh => sh.room));
+    for (const room of catalog().maps) {
+      const visit = state.visits[room.name];
+      if (visit && priorRooms.has(room.url) && !occupied.has(room.url)) visit.open = false;
+    }
   }
   save(); broadcastState();
 }
