@@ -78,3 +78,5 @@ At midnight follow [[Umbraeth Final Encounter]], [[Umbraeth Scaling]] and [[Umbr
 
 ## Outstanding review
 Final combat timing remains to be finalized after the individual lairs. Balance and full repository consistency still require review. Do not expose hidden information by sharing the repository root or DM handouts.
+
+For detailed trust scoring, plan adjudication, solo assistance timing and resurrection sequencing, see [[NPC Assistance and Trust]].
