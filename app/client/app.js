@@ -40,6 +40,10 @@ function connect() {
     if (m.type === "hello") { catalog = m.catalog; state = m.state; $("#gtitle").textContent = catalog.title; renderCatalog(); renderMap(true); renderSheets(); renderMonster(); $("#log").innerHTML = ""; m.state.chat.forEach(e => addLog(e, true)); renderAll(); }
     if (m.type === "state") { const changed = m.state.map !== state.map; state = m.state; renderMap(changed); renderSheets(); renderMonster(); renderAll(); }
     if (m.type === "catalog") { catalog = m.catalog; renderCatalog(); }
+    if (m.type === "chatReset") {
+      $("#log").innerHTML = "";
+      for (const u of [$("#unread"), $("#unread2")]) { u.hidden = true; u.textContent = ""; }
+    }
     if (m.type === "chat") addLog(m.entry);
     if (m.type === "presence") { users = m.users; renderChannels(); renderOnline(); }
     if (m.type === "kicked") { es.close(); goHome(); }
