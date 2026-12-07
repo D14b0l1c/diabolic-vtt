@@ -102,7 +102,22 @@ function putSheetToken(sh, map) { // move (or create) a hero's token into a room
   if (!t) { t = { id: crypto.randomUUID(), url: heroUrl(sh), name: sh.name, kind: "player", owner: sh.owner, sheetId: sh.id, size: 1, hidden: false }; state.tokens.push(t); }
   const SPOT = [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, 1], [1, -1], [-1, -1]]; // heroes arrive side by side, not stacked
   const n = state.tokens.filter(o => o !== t && o.sheetId && o.map === map).length, [dx, dy] = SPOT[n % SPOT.length];
-  Object.assign(t, { map, x: 0.5 + dx * 0.06, y: 0.5 + dy * 0.06, url: heroUrl(sh), name: sh.name });
+  // Vampire map: three clear columns in the south-central entry corridor.
+  // Grid coordinates are zero-based; use square centres and avoid occupied hero squares.
+  const entry = catalog().maps.find(m => m.url === map)?.name === "01 Vampire Lair";
+  let x = 0.5 + dx * 0.06, y = 0.5 + dy * 0.06;
+  if (entry) {
+    const cols = state.grid[map] || 34;
+    const occupied = state.tokens.filter(o => o !== t && o.map === map && o.sheetId);
+    const candidates = [];
+    for (let row = Math.floor(cols * 0.95); row >= Math.floor(cols * 0.77); row--)
+      for (const col of [Math.floor(cols * 0.5), Math.floor(cols * 0.5)-1, Math.floor(cols * 0.5)+1])
+        candidates.push({ x: (col+0.5)/cols, y: (row+0.5)/cols });
+    const spot = candidates.find(p => !occupied.some(o => Math.abs(o.x-p.x)<0.9/cols && Math.abs(o.y-p.y)<0.9/cols));
+    // Keep unusually large groups at the entrance even if all marked squares are filled.
+    ({x,y} = spot || candidates[n % candidates.length]);
+  }
+  Object.assign(t, { map, x, y, url: heroUrl(sh), name: sh.name });
 }
 let saveTimer = null;
 function save() { clearTimeout(saveTimer); saveTimer = setTimeout(() => fs.writeFile(STATE_FILE, JSON.stringify(state), () => {}), 300); }
