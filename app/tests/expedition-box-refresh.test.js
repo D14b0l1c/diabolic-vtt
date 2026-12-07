@@ -4,21 +4,14 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 
+const monsters = fs.readFileSync(path.join(__dirname, '../client/monsters.js'), 'utf8');
 const source = fs.readFileSync(path.join(__dirname, '../client/story.js'), 'utf8');
 
-function tracker(tagName, type, inside = true) {
+function tracker(tagName, type, inside = true, accepted = true) {
   const handlers = {};
   const active = {
     tagName, type,
-    matches(selector) {
-      return selector.split(',').some(part => {
-        const s = part.trim();
-        if (s === 'select' || s === 'textarea') return tagName.toLowerCase() === s;
-        if (tagName !== 'INPUT') return false;
-        if (s === 'input:not([type])') return type === undefined;
-        return s === 'input[type="' + type + '"]';
-      });
-    }
+    matches(selector) { return tagName.toLowerCase() === selector; }
   };
   const box = {
     innerHTML: 'old',
@@ -31,9 +24,12 @@ function tracker(tagName, type, inside = true) {
     document: { activeElement: active, addEventListener() {} },
     localStorage: { getItem: () => null },
     state: { campaign: {} },
-    catalog: { monsters: [] },
-    buildEncounter: name => builds.push(name)
+    catalog: { monsters: [], maps: [] },
+    viewMap: () => 'room',
+    confirm: () => accepted,
+    send: message => builds.push(message.monster)
   });
+  vm.runInContext(monsters.slice(monsters.indexOf('function buildEncounter(')), context);
   vm.runInContext(source + '\nclueRows = [];', context);
   return { box, handlers, builds, render: () => vm.runInContext('renderTracker()', context) };
 }
@@ -47,7 +43,7 @@ test('tracker refreshes with a focused button or a control outside the tracker',
 });
 
 test('tracker preserves focus on editable controls inside the tracker', async () => {
-  for (const [tag, type] of [['INPUT', 'text'], ['INPUT', 'number'], ['INPUT'], ['SELECT'], ['TEXTAREA']]) {
+  for (const [tag, type] of [['INPUT', 'text'], ['INPUT', 'number'], ['INPUT'], ['INPUT', 'range'], ['INPUT', 'checkbox'], ['SELECT'], ['TEXTAREA']]) {
     const t = tracker(tag, type);
     await t.render();
     assert.equal(t.box.innerHTML, 'old');
@@ -60,5 +56,13 @@ test('encounter build button disables immediately and ignores a duplicate click'
   t.handlers.click({ target });
   assert.equal(target.disabled, true);
   t.handlers.click({ target });
-  assert.deepEqual(t.builds, ['Witch']);
+  assert.deepEqual([...t.builds], ['Witch']);
+});
+
+test('cancelled encounter build re-enables the button without sending', () => {
+  const t = tracker('BUTTON', undefined, true, false);
+  const target = { dataset: { build: 'Witch' }, disabled: false };
+  t.handlers.click({ target });
+  assert.equal(target.disabled, false);
+  assert.equal(t.builds.length, 0);
 });
