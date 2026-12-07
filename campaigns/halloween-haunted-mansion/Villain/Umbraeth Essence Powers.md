@@ -44,12 +44,12 @@ Use exactly five distinct bottled summoning types selected before initiative. L 
 | 12 | Undeath | Raise Undead | one summon use | two uses | three uses |
 | 13 | Malice | Charged Malice | H d6 lightning | same, retaliation H d4 | same, retaliation H d6 |
 | 14 | Torment | Tormented Hunger | restrained | paralyzed | paralyzed |
-| 15 | Regeneration | Unending Regeneration | heal L | heal 2L | heal 3L |
-| 16 | Trickery | Master of Deception | one copy | two copies | three copies |
-| 17 | Fear | Fearful Gaze | Dread Gaze at L1 | one target | two targets |
-| 18 | Deception | Illusions of Madness | one target | one target | two targets |
-| 19 | Mischief | Bad Luck Aura | 10-ft aura | 15-ft aura | 20-ft aura |
-| 20 | Harvest | Harvest Reaper | one circle | two circles | three circles |
+| 15 | Trickery | Master of Deception | one copy | two copies | three copies |
+| 16 | Fear | Fearful Gaze | Dread Gaze at L1 | one target | two targets |
+| 17 | Deception | Illusions of Madness | one target | one target | two targets |
+| 18 | Mischief | Bad Luck Aura | 10-ft aura | 15-ft aura | 20-ft aura |
+| 19 | Harvest | Harvest Reaper | one circle | two circles | three circles |
+| 20 | Regeneration | Unending Regeneration | heal L | heal 2L | heal 3L |
 
 ### Adjudication
 
@@ -67,12 +67,12 @@ Use exactly five distinct bottled summoning types selected before initiative. L 
 12. **Raise Undead:** action, summon one adjacent undead in accessible empty space, acts immediately after Umbraeth starting next round. Uses by tier, one active at a time. No bonus-action summon.
 13. **Charged Malice:** empowered hit adds H d6 lightning. At T2/T3 once per round when hit by melee, reaction deals listed lightning to attacker within reach, Constitution save half. Shared exposure cap; no automatic retaliation on every hit.
 14. **Tormented Hunger:** empowered hit adds H d6 psychic; Constitution save or listed condition until end of next turn. Shared hard-control limit; success grants immunity to this control effect for encounter.
-15. **Unending Regeneration:** heals listed amount at start of turn while at least 1 HP; fire or acid since previous turn suppresses next regeneration. Shared healing budget.
-16. **Master of Deception:** begins with listed copies using 2014 Mirror Image targeting probabilities for current copy count, copy AC10+current Dexterity modifier (use +2/+3/+4 by tier if no score tracked). Action once per encounter restores original copy count. No extra turns, attacks, or repeated recharge. Suppression removes copies; restoration does not recreate them for free.
-17. **Fearful Gaze:** Dread Gaze available from L1; affected hero must use available movement to retreat by safe route if possible, no forced Dash or hazard entry. Same saves/duration as base gaze; at T3 up to two targets.
-18. **Illusions of Madness:** action, visible enemy within 60 ft. Intelligence save or H d10 psychic and frightened until end of next turn; half damage/no fear on success. At T3 up to two targets, separate saves.
-19. **Bad Luck Aura:** first attack roll by an enemy within aura each round subtracts 1d4 (1d6 T3); never changes natural 20/1, saving throws, death saves or campaign dice. Cannot stack with itself.
-20. **Harvest Reaper:** at initiative 20 mark listed number of nonoverlapping 10-ft-radius circles within 60 ft., visible warning; at next initiative 20 circles erupt, Dexterity save H d10 slashing half, then disappear. Mark fresh circles only after resolving previous ones. Shared exposure cap; no monsters spawned.
+15. **Master of Deception:** begins with listed copies using 2014 Mirror Image targeting probabilities for current copy count, copy AC10+current Dexterity modifier (use +2/+3/+4 by tier if no score tracked). Action once per encounter restores original copy count. No extra turns, attacks, or repeated recharge. Suppression removes copies; restoration does not recreate them for free.
+16. **Fearful Gaze:** Dread Gaze available from L1; affected hero must use available movement to retreat by safe route if possible, no forced Dash or hazard entry. Same saves/duration as base gaze; at T3 up to two targets.
+17. **Illusions of Madness:** action, visible enemy within 60 ft. Intelligence save or H d10 psychic and frightened until end of next turn; half damage/no fear on success. At T3 up to two targets, separate saves.
+18. **Bad Luck Aura:** first attack roll by an enemy within aura each round subtracts 1d4 (1d6 T3); never changes natural 20/1, saving throws, death saves or campaign dice. Cannot stack with itself.
+19. **Harvest Reaper:** at initiative 20 mark listed number of nonoverlapping 10-ft-radius circles within 60 ft., visible warning; at next initiative 20 circles erupt, Dexterity save H d10 slashing half, then disappear. Mark fresh circles only after resolving previous ones. Shared exposure cap; no monsters spawned.
+20. **Unending Regeneration:** heals listed amount at start of turn while at least 1 HP; fire or acid since previous turn suppresses next regeneration. Shared healing budget.
 
 ## Bottles and suppression
 
