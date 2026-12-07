@@ -14,7 +14,7 @@ Diabolic VTT is not affiliated with, endorsed, sponsored, or specifically approv
 | `app/monster-profiles/` | Names of SRD spells, conditions and damage types used by original monsters |
 | `campaigns/` | References to the same rules terms inside original campaign writing |
 
-Everything else in this repository is original work: campaign content under the terms in `LICENSE`, software under the MIT License in `LICENSE-CODE`. SRD-derived data inside the software stays under CC BY 4.0 with the attribution above.
+Everything else in this repository is original work: campaign content under the terms in `LICENSE-CONTENT`, software under the MIT License in `LICENSE`. SRD-derived data inside the software stays under CC BY 4.0 with the attribution above.
 
 ## What is not included
 
