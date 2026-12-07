@@ -103,6 +103,7 @@ function buildEncounter(name, groups, fromPanel) {
   const room = (catalog.maps.find(m => m.url === viewMap()) || {}).name || "this room";
   const ex = state.expedition, dest = ex && !fromPanel && ex.dest.find(x => x.monster === name && !x.built);
   const how = dest ? `this round's rolls (${dest.groups.map(g => "d4 " + g.d4).join(" + ")})` : `${groups || 1}d4 rolled now`;
-  if (!confirm(`Build the ${name} encounter in ${room} from ${how}? Monsters are placed hidden; the details go to your secret chat.`)) return;
+  if (!confirm(`Build the ${name} encounter in ${room} from ${how}? Monsters are placed hidden; the details go to your secret chat.`)) return false;
   send({ type: "encounter", monster: name, map: viewMap(), groups: groups || 1, fresh: !!fromPanel });
+  return true;
 }
