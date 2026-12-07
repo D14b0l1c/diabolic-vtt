@@ -25,7 +25,8 @@
     <header><b>Scene (DM)</b> <button id="sceneHide" class="mini" title="Hide the scene panel">◀</button></header>
     <section id="tracker"></section>
     <section id="dmDiceGuide" class="dm-only">
-      <details open>
+      <!-- Standard check wording below paraphrases the System Reference Document 5.1 (CC BY 4.0), see LICENSE-SRD.md -->
+      <details>
         <summary><b>Dice &amp; Checks</b></summary>
         <p class="hint">Rolls here appear in Chat. Resolve consequences separately; do not repeat committed campaign rolls.</p>
         <label>Dice expression <input id="dmDiceExpr" value="1d20" maxlength="80"></label>
@@ -36,6 +37,7 @@
         <button id="dmDiceRoll" class="mini">Roll dice</button>
         <p id="dmDiceStatus" role="status" class="hint"></p>
         <details><summary>Standard 2014 checks</summary>
+          <p>A hero notices hidden things without rolling when their Passive Perception (Party tab) beats the DC. Most checks are DC 10, 15 or 20.</p>
           <p>Ability check: d20 + ability modifier + proficiency if applicable. Roll only when the outcome is uncertain and meaningful. DC 5 / 10 / 15 / 20 / 25 / 30 from very easy to nearly impossible. A result equal to the DC succeeds.</p>
           <p>Saving throw: d20 + the specified save modifier against the effect's DC. Attack: d20 + attack modifier against AC; natural 1 misses, natural 20 hits and crits. Ordinary checks and saves have no automatic natural 1 or 20 outcome unless a rule says otherwise.</p>
           <p>Initiative: normally d20 + DEX modifier; use the campaign or creature's specific initiative rule. Death save: normally unmodified d20; 10+ success, 1 two failures, 20 regain 1 HP. Three successes stabilize; three failures mean death.</p>
@@ -46,8 +48,9 @@
         <div id="dmRoomDice"></div>
       </details>
     </section>
-<section id="encounterControls" class="dm-only"><details open><summary><b>Encounter controls</b></summary>
-<p id="encounterRoom"></p><p id="encounterDC"></p>
+<section id="encounterControls" class="dm-only"><details open><summary><b>Ask a hero to roll · damage and healing</b></summary>
+<p class="hint"><b id="encounterRoom"></b> · <span id="encounterDC"></span></p>
+<div id="encounterQuick"></div>
 <label>Hero <select id="encounterHero"></select></label>
 <label>Check / save <select id="encounterKind"><option value="check">Ability check</option><option value="save">Saving throw</option></select></label>
 <label>Ability <select id="encounterAbility"><option value="str">STR</option><option value="dex">DEX</option><option value="con">CON</option><option value="int">INT</option><option value="wis">WIS</option><option value="cha">CHA</option></select></label>
@@ -56,7 +59,8 @@
 <label>Modifier <input id="encounterBonus" type="number" min="-99" max="99" value="0"></label>
 <label>Mode <select id="encounterAdv"><option value="">Normal</option><option value="adv">Advantage</option><option value="dis">Disadvantage</option></select></label>
 <label>Purpose <input id="encounterLabel" maxlength="90" placeholder="Trap, spell or check"></label>
-<button id="encounterRequest" class="mini">Request player roll</button>
+<button id="encounterRequest" class="enc">Ask the player to roll</button>
+<p class="hint">The player gets one Roll button. The result and success or failure appear in the history below and in your chat only.</p>
 <details><summary>Roll history (current room)</summary><div id="encounterHistory"></div></details>
 <details><summary>Damage and healing</summary>
 <label>Target <select id="encounterHPTarget"></select></label>
@@ -98,27 +102,26 @@
     </nav>
 
     <div class="tab" data-tab="party">
+      <section id="encounterRequests" class="player-only" hidden></section>
       <section id="myHero" class="player-only"></section>
-      <section class="player-only player-more">
+      <section class="player-only" id="howTo">
         <details>
-          <summary><b>New to D&amp;D? Start here</b></summary>
-          <p>Choose a hero you will enjoy playing. Ask your DM which 2014 options, starting level and score generation methods are allowed.</p>
+          <summary><b>New to the game? Start here</b></summary>
+          <h4>Make your hero</h4>
           <ol>
-            <li><b>Race:</b> choose ancestry and any subrace; record traits, speed, languages and ability bonuses.</li>
-            <li><b>Class:</b> choose how your hero adventures. Review starting proficiencies, Hit Dice, features and any spells. Ask the DM before using optional multiclassing or feats.</li>
-            <li><b>Abilities:</b> assign Strength, Dexterity, Constitution, Intelligence, Wisdom and Charisma using the approved method. The standard array is 15, 14, 13, 12, 10, 8 before racial bonuses.</li>
-            <li><b>Identity and background:</b> choose a name, appearance, motivation, background, two personality traits, ideal, bond and flaw. Record background proficiencies and feature.</li>
-            <li><b>Equipment:</b> choose approved starting gear, armor and weapons. Record attack bonuses, damage, AC and HP. Spellcasters also record spells and available slots.</li>
-            <li><b>Party:</b> discuss how your hero knows the others and why they cooperate.</li>
+            <li>Tap <b>Make a new hero</b> and give your hero a name.</li>
+            <li>Pick a kind of hero. Fighter, Barbarian and Rogue are the easiest to start with. Your health, armor, weapon and numbers are filled in for you.</li>
+            <li>Pick a picture or a letter for your token, then tap <b>Start playing</b>.</li>
+            <li>Later, open <b>My hero sheet</b> to pick the skills you are good at. Ask the DM before changing other numbers.</li>
           </ol>
-          <h4>Your first game</h4>
-          <p>Describe what you want to attempt; the DM decides whether a roll is needed. For checks and saves, roll a d20 and add the relevant modifier and proficiency if applicable. Attacks generally compare a roll against AC. Damage is rolled separately.</p>
-          <p>In combat, follow initiative. On your turn, move and take an action; use a bonus action only if a rule grants one. Reactions have their own triggers. Ask about a feature before spending it. Track HP, spell slots and conditions.</p>
-          <p>In this VTT, use + New to create a manual sheet, select Playing as, and check your token and room. The guided rules builder is still under development; the DM should verify your entries.</p>
-          <p>References: 2014 Player's Handbook chapters 1, 4, 5, 7–11. <a href="https://www.dndbeyond.com/sources/dnd/basic-rules-2014" target="_blank" rel="noopener noreferrer">2014 basic rules</a>.</p>
+          <h4>How to play</h4>
+          <p>Say what your hero wants to do. The DM tells you if you need to roll and which button to tap. A high roll is good.</p>
+          <p>When the DM asks <i>you</i> for a roll, a box appears here with one <b>Roll</b> button. Tap it once.</p>
+          <p>In a fight everyone takes turns. A green banner tells you when it is your turn: move your token, then do one thing, like attack.</p>
+          <p>If you get hurt, type the number and tap <b>I got hurt</b>. At 0 health you are knocked out and the panel shows what to roll.</p>
+          <p class="hint">The game uses the 2014 fifth edition rules. Free rules: <a href="https://www.dndbeyond.com/sources/dnd/basic-rules-2014" target="_blank" rel="noopener noreferrer">2014 basic rules</a>.</p>
         </details>
       </section>
-<section id="encounterRequests" class="player-only" hidden></section>
       <section class="player-more">
         <h3>Characters <button id="newChar" class="mini">+ New</button></h3>
         <label class="player-only playas">Playing as <select id="playAs"></select></label>

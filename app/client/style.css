@@ -303,3 +303,9 @@ button:disabled { opacity: .4; cursor: default; }
 .mh-down-box { border: 2px solid #ff6b6b; border-radius: 8px; padding: 8px; background: #ff6b6b14; display: flex; flex-direction: column; gap: 6px; } .mh-down-box.dead { border-color: #888; background: #0006; }
 .pips { display: flex; align-items: center; gap: 4px; } .pip { width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--dim); display: inline-block; } .pip.ok { background: #3fbf5f; border-color: #3fbf5f; } .pip.bad { background: #ff6b6b; border-color: #ff6b6b; }
 .wz-cls button { display: flex; flex-direction: column; align-items: center; justify-content: center; } .wz-cls small { font-size: 10px; color: #6fe08a; }
+#dmDiceGuide label, #encounterControls label { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--dim); margin: 3px 0; }
+#dmDiceGuide label input:not([type=checkbox]), #dmDiceGuide select, #encounterControls label input, #encounterControls select { width: 55%; }
+#dmDiceGuide label:has(input[type=checkbox]) { justify-content: flex-start; } #encounterHistory p { font-size: 12px; margin: 3px 0; }
+.enc-quick { display: flex; flex-wrap: wrap; gap: 6px; } .enc-quick span { display: inline-flex; gap: 2px; }
+.enc-ask { border: 2px solid var(--acc, #ff8c1a); border-radius: 8px; padding: 8px; display: flex; flex-direction: column; gap: 6px; margin-bottom: 6px; }
+#howTo ol { padding-left: 18px; } #howTo li, #howTo p { margin: 4px 0; }

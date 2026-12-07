@@ -38,9 +38,6 @@ async function renderTracker() {
       <div>Essences bottled (unique): <b class="${n >= 5 ? "ok" : ""}">${n}/5</b>${n >= 5 ? " · ready to summon Umbraeth!" : ""}</div>
       <details data-k="trk-ess" ${openKeys.has("trk-ess") ? "open" : ""}><summary>Pick bottled Essences</summary>
         <div class="ess">${essences.map(e => `<label><input type="checkbox" data-ess="${esc(e)}" ${have.includes(e) ? "checked" : ""}> ${esc(e.replace(/^Essence of /, ""))}</label>`).join("")}</div></details>
-      <details data-k="trk-dc" ${openKeys.has("trk-dc") ? "open" : ""}><summary>How hard is it? (DC guide)</summary>
-        <div class="dcs">Very easy <b>5</b> · Easy <b>10</b> · Medium <b>15</b> · Hard <b>20</b> · Very hard <b>25</b> · Nearly impossible <b>30</b></div>
-        <small class="dimtxt">Most checks are 10, 15 or 20. A hero notices hidden things without rolling when their Passive Perception (Party tab) beats the DC.</small></details>
       <div>Trust (secret): <input type="range" min="-10" max="10" value="${trust}" data-a="trust"> <b>${trust > 0 ? "+" : ""}${trust}</b></div>
       <details data-k="trk-clue" ${openKeys.has("trk-clue") ? "open" : ""}><summary>Clues revealed: ${(c.clues || []).filter(Boolean).length}/5 (unlocked: ${Math.min(n, 5)})</summary>
         ${(clueRows || []).map((row, i) => `<label class="clue ${i < n ? "unlocked" : ""}"><input type="checkbox" data-clue="${i}" ${(c.clues || [])[i] ? "checked" : ""}>

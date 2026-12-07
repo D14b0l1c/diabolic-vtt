@@ -26,16 +26,22 @@ async function encounterSend(action,button){
   else alert(e.message);
  }finally{if(button)button.disabled=false;}
 }
+let encounterSeen=0;
 function renderEncounterControls(){
  const records=state.encounterRolls||[];
  const playerBox=$("#encounterRequests");
  if(!isDM()){
   playerBox.hidden=!records.length;
   playerBox.replaceChildren();
+  if(records.length>encounterSeen&&typeof toast==="function")toast("The DM asks you to roll!","good");
+  encounterSeen=records.length;
   for(const r of records){
    const row=document.createElement("div");
-   row.textContent=r.label+" — "+r.expr+(r.adv?" ("+(r.adv==="adv"?"advantage":"disadvantage")+")":"")+" ";
-   const b=document.createElement("button");b.textContent="Roll";b.className="mini";
+   row.className="enc-ask";
+   const txt=document.createElement("div");txt.innerHTML="<b>The DM asks you to roll</b>";
+   const what=document.createElement("div");what.textContent=r.label+(r.adv?" ("+(r.adv==="adv"?"advantage":"disadvantage")+")":"");
+   txt.append(what);row.append(txt);
+   const b=document.createElement("button");b.textContent="Roll";b.className="mh-big go";
    b.onclick=()=>encounterSend({type:"encounterRespond",id:r.id},b);
    row.append(b);playerBox.append(row);
   }
@@ -64,7 +70,18 @@ function renderEncounterControls(){
   }
   history.append(row);
  }
+ // this campaign's scaled difficulties for the locked encounter level: tap one to fill in the DC
+ const quick=$("#encounterQuick"),key=String(L);
+ if(quick.dataset.l!==key&&typeof Scaling!=="undefined"&&Scaling.traps){
+  quick.dataset.l=key;
+  quick.innerHTML='<div class="enc-quick">'+Scaling.traps(L).map(t=>'<span><button class="mini" data-dc="'+t.dc+'" data-name="'+t.name+'">'+t.name+' DC '+t.dc+'</button><button class="r" data-expr="'+t.dmg+'" data-label="'+t.name+' trap damage">'+t.dmg+'</button></span>').join("")+'</div><p class="hint">Trap and hazard difficulty for level '+L+'. Tap a DC to use it, or the dice to roll the damage on a failure. A room note that names its own DC or damage wins.</p>';
+ }
 }
+$("#encounterQuick").addEventListener("click",e=>{
+ const t=e.target;
+ if(t.dataset.dc){$("#encounterTargetDC").value=t.dataset.dc;if(!$("#encounterLabel").value)$("#encounterLabel").placeholder=t.dataset.name+" trap or check";}
+ if(t.dataset.expr)send({type:"roll",expr:t.dataset.expr,label:t.dataset.label,secret:true});
+});
 encounterOptions($("#encounterSkill"),[["","No skill"],...SKILLS.map(([name])=>[name,name])]);
 for(const k of ["encounterHero","encounterAbility","encounterSkill","encounterKind"])$("#"+k).onchange=encounterBonus;
 $("#encounterRequest").onclick=()=>encounterSend({type:"encounterRequest",map:viewMap(),sheetId:$("#encounterHero").value,dc:Number($("#encounterTargetDC").value),bonus:Number($("#encounterBonus").value),adv:$("#encounterAdv").value,label:$("#encounterLabel").value||($("#encounterAbility").value.toUpperCase()+" "+$("#encounterKind").value)},$("#encounterRequest"));

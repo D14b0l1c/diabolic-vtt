@@ -42,6 +42,11 @@
   }
   // "Haunted Dolls" / "Frankenstein’s Monster" -> "haunteddoll" / "frankensteinsmonster"
   const key = n => String(n || "").toLowerCase().replace(/[’']/g, "").replace(/[^a-z]/g, "").replace(/s$/, "");
-  const api = { build, umbraeth, key, mod, sign, tier, clampL, ABIL };
+  // scaled trap and hazard difficulties (campaign note: Lair Scaling). H = half the level, rounded up
+  function traps(L) {
+    L = clampL(L); const H = Math.ceil(L / 2);
+    return [{ name: "Easy", dc: 10 + fl(L / 4), dmg: `${H}d6` }, { name: "Medium", dc: 12 + fl(L / 3), dmg: `${H}d8` }, { name: "Hard", dc: 14 + fl(L / 2), dmg: `${H}d10` }];
+  }
+  const api = { build, umbraeth, traps, key, mod, sign, tier, clampL, ABIL };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.Scaling = api;
 })(this);

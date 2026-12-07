@@ -1,0 +1,25 @@
+# Rules engine modules
+
+Stand-alone modules in `app/engine/`. None of them is loaded by `app/server.js` yet, and the Docker image does not copy them. All data in them is System Reference Document 5.1 material (CC BY 4.0, see `LICENSE-SRD.md`) or original structure; options from the printed books belong in private local content.
+
+| Module | Guide | What it does |
+|---|---|---|
+| `abilities-2014.js` | [ability-engine.md](ability-engine.md) | Standard array, point buy, rolled scores, modifiers, layered permanent and temporary scores |
+| `races-2014.js` | [race-engine.md](race-engine.md) | Nine races and four subraces with validated choices |
+| `classes-2014.js` | [class-engine.md](class-engine.md) | Twelve classes: hit dice, saves, proficiencies, level progression, spell slots |
+| `subclasses-2014.js` | [subclass-engine.md](subclass-engine.md) | One subclass per class, unlock levels, local extensions |
+| `multiclass-2014.js` | [multiclass-engine.md](multiclass-engine.md) | Prerequisites and ordered advancement (off by default) |
+| `backgrounds-2014.js` | [background-engine.md](background-engine.md) | Acolyte plus custom background definitions |
+| `character-build.js` | [character-and-companion-builders.md](character-and-companion-builders.md) | Versioned build records; companion builder proposal |
+| `effects.js` | [effects-engine.md](effects-engine.md) | Declarative modifiers with stacking, duration and removal events |
+| `content-catalog.js` | [content-catalog.md](content-catalog.md) | Registry for core, local and campaign content packs |
+
+## Status
+
+- All modules are on `main`. Sentences in the individual guides that say other modules are "not yet merged" or that tests were "not executed" describe the moment each was written.
+- `node --test app/tests/*.test.js` runs every module test, the monster profile tests and `client-kits.test.js`. All pass.
+- `client-kits.test.js` checks the new-hero kits in `app/client/player.js` against `classes-2014.js`, and the tabletop's trap difficulty table against the Halloween campaign's Lair Scaling rule.
+
+## How the campaign uses them today
+
+The Halloween Haunted Mansion campaign starts heroes at levels 1 to 4 under the 2014 rules. The tabletop's new-hero steps build a level 1 hero from the class catalog facts. Candy modifiers, Essence powers and the companion are still tracked by the DM; they are the intended first users of `effects.js` and `content-catalog.js`, as campaign content packs, once those modules are connected.
