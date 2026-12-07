@@ -32,6 +32,10 @@ Ordinary trick-or-treaters step into the wrong house. The door slams, they trans
 
 *Player characters aren't included: players bring their own.*
 
+## Contributing
+
+Campaign content and VTT features are maintained as separate workstreams. See the [contribution workflow](CONTRIBUTING.md) for branch conventions, review and testing, and the [architecture guide](docs/architecture.md) for current application boundaries and the proposed reusable campaign interface.
+
 ## Roadmap
 - [x] v0.1.0: Halloween Haunted Mansion content pack
 - [ ] Diabolic VTT app: maps, tokens, uploads, 5E sheets, dice, fog of war, initiative, journals
