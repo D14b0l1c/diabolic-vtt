@@ -37,6 +37,16 @@ D20 result 3 leads here; 02 is the existing asset identifier. Use [[Werewolf]] a
 - **Exits:** the moon goes out like a candle, and the forest becomes a hallway. Cliffhanger: the heroes find **claw marks on the inside of the door** they came through.
 
 
+## Map-specific DM staging
+
+**Original image — visible layout:** South dirt path entry/return; northeast path alternate if passable. Trees enclose clearing with northwest lodge and stairs, blue barrel, crates, bloodstains, broken wood.
+
+**Exploration, terrain, counterplay and recovery:** Lodge staircase is a chokepoint, crates provide cover, marked debris difficult terrain. Blood trail toward tree margin supports existing Hunt checks; bear traps in marked leaf litter, not obvious path. Trophy clue in lodge; ember at defeated token. Reveal the next ordered clue only at the eligible highest unique bottled Essence milestone; any unprinted clue/reward item is an overlay.
+
+**D6 twist and repeat placement:** Full Moon: tree margins. Lost Mitten: prop beside blue barrel. Hunt Is On: accessible tree-edge staging. Repeat: distinct leaf patch, not a duplicate bear trap.
+
+**DM/VTT procedure:** North is top of original image. Keep original grid, walls and art; unprinted props are removable DM overlays, not map edits. Before reveal, lock L and H, roll committed group quantity and D6 twist, mark reachable start squares, hazard boundaries, object locations and exit. Roll normal initiative when hostilities begin (d20 + Dexterity modifier, earned advantage where applicable). Use the existing check, save, damage and action cost; do not charge duplicate checks or grant extra monster turns. At initiative 20 (losing ties), resolve only the selected twist or an explicitly timed existing hazard; telegraph when specified. Track puzzle/hazard use and apply profile attacks, damage, HP and conditions. Award Essence after existing defeat conditions, with existing group/repeat, clue, reward and clock rules.
+
 ## Encounter setup
 
 Build it with [[Werewolf]] and [[Dynamic Monster Profiles]].

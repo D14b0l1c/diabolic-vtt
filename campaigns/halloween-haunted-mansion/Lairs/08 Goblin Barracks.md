@@ -34,6 +34,16 @@ D20 result 15; original map 16 x 13. Place props in accessible positions, not ne
 - **Clue:** an appropriate prop may deliver the next ordered clue only upon new highest unique bottled milestone. No premature guest identities or storyline revelations.
 - **Exit:** painted barracks hatch opens to hall.
 
+## Map-specific DM staging
+
+**Original image — visible layout:** South center gap entry/return; north center alternate. Beds, hay, barrels, table/chairs, side storage partitions, east stairs.
+
+**Exploration, terrain, counterplay and recovery:** Candy sack overlays at northwest rope/barrels, northeast storage, southwest clutter. Alarm string at real passage, table and storage offer cover where obstructing. Mark hay/clutter difficult terrain as needed. Rolled Goblins behind accessible partitions. Pouch and clue at table; hatch overlay south. Reveal the next ordered clue only at the eligible highest unique bottled Essence milestone; any unprinted clue/reward item is an overlay.
+
+**D6 twist and repeat placement:** Ambush: table edge/side bay. Candy Hoard: central table. Booby Traps: two walkable passage entrances. Repeat chest in southwest storage.
+
+**DM/VTT procedure:** North is top of original image. Keep original grid, walls and art; unprinted props are removable DM overlays, not map edits. Before reveal, lock L and H, roll committed group quantity and D6 twist, mark reachable start squares, hazard boundaries, object locations and exit. Roll normal initiative when hostilities begin (d20 + Dexterity modifier, earned advantage where applicable). Use the existing check, save, damage and action cost; do not charge duplicate checks or grant extra monster turns. At initiative 20 (losing ties), resolve only the selected twist or an explicitly timed existing hazard; telegraph when specified. Track puzzle/hazard use and apply profile attacks, damage, HP and conditions. Award Essence after existing defeat conditions, with existing group/repeat, clue, reward and clock rules.
+
 ## Encounter setup
 
 Each group rolls D6; identical twist effects apply once. Scaled save DC uses profile; medium DC 12 + floor(L/3), easy DC 10 + floor(L/4).

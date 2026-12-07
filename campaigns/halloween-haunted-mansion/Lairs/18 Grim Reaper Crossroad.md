@@ -35,6 +35,16 @@ D20 result 8 leads here; 18 is original asset identifier. Use original 26 × 27 
 - **Essence:** when required Reapers are defeated, a black grain remains suspended in a miniature spectral hourglass. One Essence of Mortality per successful committed group roll, not per monster. Resolve containment at reunion. Ordered clues follow highest unique bottled milestones only.
 - **Exit:** Road of Return opens to hall; other roads fade. A distant voice counts down to midnight, purely narrative.
 
+## Map-specific DM staging
+
+**Original image — visible layout:** Four cardinal roads meet at central circular seal; four walled burial courts have dead trees, stones and angled steps. South road entry/return; matching groups enter other accessible roads.
+
+**Exploration, terrain, counterplay and recovery:** Label north Memory, east Forgotten, west Regret, south Return. Hourglass overlay on center seal beside token; three seals at northwest/northeast/southwest reachable stair landings, consecrated stone in southeast court. Printed central Reaper is scenery; black grain and clue at seal. Reveal the next ordered clue only at the eligible highest unique bottled Essence milestone; any unprinted clue/reward item is an overlay.
+
+**D6 twist and repeat placement:** Hourglass: visible ten-grain counter, end-round tick. Friendly Face: chosen court. Crossroads: marked accessible unoccupied road square. Repeat hard trap: separate court away from seals.
+
+**DM/VTT procedure:** North is top of original image. Keep original grid, walls and art; unprinted props are removable DM overlays, not map edits. Before reveal, lock L and H, roll committed group quantity and D6 twist, mark reachable start squares, hazard boundaries, object locations and exit. Roll normal initiative when hostilities begin (d20 + Dexterity modifier, earned advantage where applicable). Use the existing check, save, damage and action cost; do not charge duplicate checks or grant extra monster turns. At initiative 20 (losing ties), resolve only the selected twist or an explicitly timed existing hazard; telegraph when specified. Track puzzle/hazard use and apply profile attacks, damage, HP and conditions. Award Essence after existing defeat conditions, with existing group/repeat, clue, reward and clock rules.
+
 ## Encounter setup
 
 Use [[Grim Reaper]] and [[Dynamic Monster Profiles]]. One D4 per committed group; sum matching quantities; no group-size discount. Each group rolls one twist; identical effects apply once.

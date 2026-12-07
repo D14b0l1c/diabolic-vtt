@@ -135,6 +135,16 @@ Return to [[00 Start]]. Award one Essence per cleared roll and one level to ever
 - **Matching split rolls:** groups enter from different accessible sides and fight the combined D4 Vampire quantities. Each group rolls its own twist; apply identical effects once. No extra attack or group-size HP modifier. Award one Essence per roll. Clues and levels advance only per new unique bottled type; the clock advances 30 minutes per completed expedition round after all groups return.
 - **Different split rolls:** alternate groups every 15–20 minutes, ending on a cliffhanger. Reunite in the hall when the groups finish.
 
+## Map-specific DM staging
+
+**Original image — visible layout:** South central aisle; alternate accessible side openings or north stair. Printed north circular chamber, northwest coffin-shaped stone, northeast raised slabs, central dining table, side rooms.
+
+**Exploration, terrain, counterplay and recovery:** Blood Waltz boundary is the northern circle. Quartet, sheet music and throne are overlays beside circle/coffin. Tables supply cover where they obstruct attacks. Northwest coffin holds clue; central table holds goblet after defeat. Return portal on southern aisle. Reveal the next ordered clue only at the eligible highest unique bottled Essence milestone; any unprinted clue/reward item is an overlay.
+
+**D6 twist and repeat placement:** Feeding Time: banquet table. Open Coffins: northwest/northeast resting places. Dawn Draught: mark shaft by accessible outer wall. Repeat Coffin Grasp: northwest coffin.
+
+**DM/VTT procedure:** North is top of original image. Keep original grid, walls and art; unprinted props are removable DM overlays, not map edits. Before reveal, lock L and H, roll committed group quantity and D6 twist, mark reachable start squares, hazard boundaries, object locations and exit. Roll normal initiative when hostilities begin (d20 + Dexterity modifier, earned advantage where applicable). Use the existing check, save, damage and action cost; do not charge duplicate checks or grant extra monster turns. At initiative 20 (losing ties), resolve only the selected twist or an explicitly timed existing hazard; telegraph when specified. Track puzzle/hazard use and apply profile attacks, damage, HP and conditions. Award Essence after existing defeat conditions, with existing group/repeat, clue, reward and clock rules.
+
 ## Encounter setup
 
 Build it with [[Vampire]] and [[Dynamic Monster Profiles]].

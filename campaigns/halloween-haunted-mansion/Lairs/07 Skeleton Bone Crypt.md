@@ -34,6 +34,16 @@ D20 result 12; original map 18 x 21. Place props in accessible positions, not ne
 - **Clue:** an appropriate prop may deliver the next ordered clue only upon new highest unique bottled milestone. No premature guest identities or storyline revelations.
 - **Exit:** bone-key arch opens to hall.
 
+## Map-specific DM staging
+
+**Original image — visible layout:** South steps lead to central aisle and north raised altar; flanking burial niches, low partitions and bones.
+
+**Exploration, terrain, counterplay and recovery:** Mark three accessible niches northwest, northeast, lower side bay; nameplate overlays on altar/ledges. Bones difficult terrain in marked bays, aisle passable. Rolled Skeletons in reachable niches, painted skeletons scenery. Bone key and clue at altar; return south. Reveal the next ordered clue only at the eligible highest unique bottled Essence milestone; any unprinted clue/reward item is an overlay.
+
+**D6 twist and repeat placement:** Bone Rain: mark damaged alcove. Reassembly: defeated token location. Skull Choir: north altar skulls. Repeat Bone Lock: loose bone at altar steps.
+
+**DM/VTT procedure:** North is top of original image. Keep original grid, walls and art; unprinted props are removable DM overlays, not map edits. Before reveal, lock L and H, roll committed group quantity and D6 twist, mark reachable start squares, hazard boundaries, object locations and exit. Roll normal initiative when hostilities begin (d20 + Dexterity modifier, earned advantage where applicable). Use the existing check, save, damage and action cost; do not charge duplicate checks or grant extra monster turns. At initiative 20 (losing ties), resolve only the selected twist or an explicitly timed existing hazard; telegraph when specified. Track puzzle/hazard use and apply profile attacks, damage, HP and conditions. Award Essence after existing defeat conditions, with existing group/repeat, clue, reward and clock rules.
+
 ## Encounter setup
 
 Each group rolls D6; identical twist effects apply once.

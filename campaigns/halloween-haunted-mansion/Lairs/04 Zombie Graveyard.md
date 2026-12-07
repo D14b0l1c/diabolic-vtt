@@ -36,6 +36,16 @@ D20 result 5 leads here; 04 is the original asset identifier. Use the existing 2
 - **Essence:** after all required Zombies are defeated, the gray beating heart in the coffin yields one Essence of Suffering per successful committed group roll; never per monster. Resolve containment at reunion. The heart continues beating until the Essence is collected.
 - **Exit:** a rusted gate opens toward the mansion. Digging sounds from inside a grave; a headstone briefly bears a hero's name. On repeat visits, the graves rearrange and costumes deteriorate further.
 
+## Map-specific DM staging
+
+**Original image — visible layout:** South stair entry/return; north opening or side breaches alternate if reachable. Northwest/southwest raised tombs, northeast dark pit, scattered headstones, central damaged grave, southeast sarcophagus.
+
+**Exploration, terrain, counterplay and recovery:** Mark concealed Open Grave near dark pit or disturbed central grave; telegraph soil. Headstones give cover; broken rubble difficult terrain, intact stairs traversable. Funeral bell overlay at northwest tomb. Heart overlay in southeast sarcophagus; clue at raised tomb. Reveal the next ordered clue only at the eligible highest unique bottled Essence milestone; any unprinted clue/reward item is an overlay.
+
+**D6 twist and repeat placement:** Rain of Rot: walkable muddy floor. Fresh Graves: rolled Zombie at marked grave. Bell: northwest overlay. Repeat headstone at distinct central/east stone.
+
+**DM/VTT procedure:** North is top of original image. Keep original grid, walls and art; unprinted props are removable DM overlays, not map edits. Before reveal, lock L and H, roll committed group quantity and D6 twist, mark reachable start squares, hazard boundaries, object locations and exit. Roll normal initiative when hostilities begin (d20 + Dexterity modifier, earned advantage where applicable). Use the existing check, save, damage and action cost; do not charge duplicate checks or grant extra monster turns. At initiative 20 (losing ties), resolve only the selected twist or an explicitly timed existing hazard; telegraph when specified. Track puzzle/hazard use and apply profile attacks, damage, HP and conditions. Award Essence after existing defeat conditions, with existing group/repeat, clue, reward and clock rules.
+
 ## Encounter setup
 
 Use [[Zombie]] and [[Dynamic Monster Profiles]]. One D4 per committed group; add matching quantities, no group-size HP discount. One twist roll per group; identical effects apply once.
