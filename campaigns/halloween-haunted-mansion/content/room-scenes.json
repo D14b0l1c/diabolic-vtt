@@ -172,6 +172,31 @@
           0.8
         ]
       }
+    },
+    "07 Skeleton Bone Crypt": {
+      "player": "Rows of empty skulls turn toward you as paper masks hang from old shields and a bone key turns in a lock by itself.",
+      "dm": "Enter by the south stairs and hold the narrow central aisle; low partitions give cover when obstructing attacks. Stage rolled Skeletons in the aisle and accessible niche openings; one may start at the north stepped altar and circle. Printed skeletons and bone-covered side bays are scenery. Nameless Choir: mark three reachable niche fronts with matching symbols and place three loose nameplate tokens; medium Investigation or Religion action per match. Three matches silence Skull Choir and prevent twist reassembly; no mandatory clue gate. Bone rain: select a side bay; once per round after a loud impact telegraph a marked 10-ft area that collapses at next initiative 20 (Dexterity save, H d6 bludgeoning, half on success). Reassembly: one destroyed rolled Skeleton returns once with H HP at the end of the next round unless remains are scattered with an adjacent action, dealt radiant damage, or the puzzle is solved; no new monster or Essence. Skull choir twist only: mark the choir object in the north central recess (AC 12, HP 10 + 2L); verbal spellcasters starting within 10 ft make a Constitution save or have disadvantage on their next spell attack before the end of their next turn, with no spell-slot loss. Silence it by solving the puzzle or destroying the object. On repeat visits telegraph Bone Lock at a marked niche or the altar: hard Dexterity save, H d10 piercing, half on success; failure also sets speed to 0 until the end of the next turn; once. Award the bone key (Essence of Undeath) at the north altar only after all required Skeletons fall, one per successful committed group roll; clues only at earned milestones. The bone-key arch back to the hall is at the south steps.",
+      "rolls": [
+        {
+          "label": "Bone rain (half on successful save)",
+          "dice": "H d6"
+        },
+        {
+          "label": "Bone Lock (half on successful save)",
+          "dice": "H d10",
+          "repeat": true
+        }
+      ],
+      "arrival": {
+        "x": [
+          0.47,
+          0.53
+        ],
+        "y": [
+          0.93,
+          0.72
+        ]
+      }
     }
   }
 }
