@@ -136,13 +136,14 @@ function renderRoomScene(map,L){
  if(box.dataset.key===key)return;
  box.dataset.key=key;box.replaceChildren();
  const H=Math.ceil(L/2);
+ const scaleDice=(text,showOriginal=false)=>String(text).replace(/\bH\s*d(\d+)\b/gi,(original,d)=>showOriginal?original+" ("+H+"d"+d+")":H+"d"+d);
  const add=(tag,text,cls)=>{const el=document.createElement(tag);el.textContent=text;if(cls)el.className=cls;box.append(el);return el;};
  add("h4",s.title+": this room at a glance");
- if(s.dm)add("p",s.dm);
+ if(s.dm)add("p",scaleDice(s.dm,true));
  if(repeat)add("p","Repeat visit: familiar trap checks have advantage, and the repeat-only trap applies.","hint");
  for(const r of s.rolls||[]){
   if(r.repeat&&!repeat)continue;
-  const expr=String(r.dice).replace(/\bH\s*d(\d+)\b/gi,(_,d)=>H+"d"+d);
+  const expr=scaleDice(r.dice);
   if(!/^\d+d\d+([+-]\d+)?$/.test(expr))continue;
   const b=add("button",r.label+" · "+expr,"mini");
   b.onclick=()=>send({type:"roll",expr,label:r.label,secret:true});box.append(" ");
