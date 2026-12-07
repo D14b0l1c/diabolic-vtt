@@ -50,3 +50,28 @@ test("the hero builder applies the caster kit to the sheet it sends", () => {
   const go = src.slice(src.indexOf('if (t.id === "wzGo")'), src.indexOf("box.querySelector(\"#wzName\").select()"));
   assert.ok(go.indexOf("addCasterKit(s, chosen)") > 0 && go.indexOf("addCasterKit(s, chosen)") < go.indexOf("await send("));
 });
+
+// The server broadcasts the new sheet on the event stream and then answers the request; either can reach the browser first.
+test("a new hero already delivered by the server update is not added a second time", () => {
+  const { addSheetOnce } = load(["addSheetOnce"]);
+  assert.equal(typeof addSheetOnce, "function");
+  const local = { id: "cnew123", name: "Hero", owner: "Player" };
+  const fromServer = { id: "cnew123", name: "Hero", owner: "Player", room: "/content/maps/a.png" };
+  // update first, reply second: the server's copy stays and stays single
+  const early = [{ id: "cold111", name: "Other" }, fromServer];
+  assert.equal(addSheetOnce(early, local), early);
+  assert.deepEqual(early.map(s => s.id), ["cold111", "cnew123"]);
+  assert.equal(early[1], fromServer);
+  // reply first, update second: the local copy fills in until the update replaces the list
+  const late = [{ id: "cold111", name: "Other" }];
+  addSheetOnce(late, local);
+  assert.deepEqual(late.map(s => s.id), ["cold111", "cnew123"]);
+  assert.equal(late[1], local);
+});
+
+test("the hero builder adds its new sheet through the id check, after the reply", () => {
+  const go = src.slice(src.indexOf('if (t.id === "wzGo")'), src.indexOf("box.querySelector(\"#wzName\").select()"));
+  const after = go.slice(go.indexOf("await send("));
+  assert.match(after, /addSheetOnce\(state\.sheets = state\.sheets \|\| \[\], \{ \.\.\.s, owner: me\.name \}\)/);
+  assert.doesNotMatch(after, /\.push\(/);
+});

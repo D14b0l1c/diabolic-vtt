@@ -50,6 +50,12 @@ function addCasterKit(s, chosen) {
   s.attacks = [...(s.attacks || []), ...k.attacks.filter(a => a[1] === "cast").map(([n, , die, type]) => ({ name: n, hit: 2 + m, dmg: `${die} ${type}` }))];
   return s;
 }
+// The server's update can arrive before the reply to the request that made the sheet, so the list may already hold it.
+// Add the local copy only when no sheet has that id; the server's copy always wins.
+function addSheetOnce(sheets, sheet) {
+  if (!sheets.some(x => x.id === sheet.id)) sheets.push(sheet);
+  return sheets;
+}
 let mhSave = false, mhMore = false, mhChoosing = false, mhAmt = 1, mhAdv = "";
 const heroTok = s => state.tokens.find(t => t.sheetId === s.id);
 function heroPic(s, cls) {
@@ -231,7 +237,7 @@ function heroWizard() {
       }
       const response = await send({ type: "sheet", sheet: s });
       if (!response.ok) { t.disabled = false; box.querySelector("#wzClassError").textContent = await response.text(); return; }
-      (state.sheets = state.sheets || []).push({ ...s, owner: me.name });
+      addSheetOnce(state.sheets = state.sheets || [], { ...s, owner: me.name });
       localStorage.setItem("dvtt-play", s.id); mhChoosing = false;
       box.remove(); renderSheets(); toast(`Welcome, ${name}!`, "good");
     }
