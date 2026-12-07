@@ -102,6 +102,24 @@ test("initiative overlays use measured strip bottom and restore their default po
   assert.equal(f.attributes.has("data-init-visible"), false);
   assert.equal(f.offsets.has("--init-overlay-top"), false);
   assert.equal(f.stageOffsets.has("--init-room-top"), false);
-  assert.match(css, /html\[data-init-visible\] #roomJump\s*\{[^}]*top: var\(--init-room-top\)/);
-  assert.match(css, /html\[data-init-visible\] #sceneShow,\s*html\[data-init-visible\] #menuShow\s*\{[^}]*top: var\(--init-overlay-top\)/);
+  // Extract complete 900px media blocks, including nested rule braces.
+  const phoneBlocks = [...css.matchAll(/@media\s*\(max-width:\s*900px\)\s*\{/g)].map(match => {
+    const start = match.index + match[0].length;
+    let depth = 1, end = start;
+    while (end < css.length && depth) {
+      if (css[end] === "{") depth++;
+      if (css[end] === "}") depth--;
+      end++;
+    }
+    assert.equal(depth, 0);
+    return { start: match.index, end, body: css.slice(start, end - 1) };
+  });
+  const phoneCss = phoneBlocks.map(block => block.body).join("\n");
+  assert.match(phoneCss, /html\[data-init-visible\] #roomJump\s*\{[^}]*top: var\(--init-room-top\)/);
+  assert.match(phoneCss, /html\[data-init-visible\] #sceneShow\s*\{[^}]*top: var\(--init-overlay-top\)/);
+  // Every combat-specific overlay selector must be inside a phone block.
+  for (const match of css.matchAll(/html\[data-init-visible\]\s+#(?:roomJump|sceneShow|menuShow)\b/g)) {
+    assert.ok(phoneBlocks.some(block => match.index >= block.start && match.index < block.end));
+  }
+  assert.doesNotMatch(css, /html\[data-init-visible\]\s+#menuShow\b/);
 });
