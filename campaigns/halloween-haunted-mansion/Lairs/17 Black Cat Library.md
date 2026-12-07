@@ -34,6 +34,22 @@ D20 result 18; original map 35 x 30. Place props in accessible positions, not ne
 - **Clue:** an appropriate prop may deliver the next ordered clue only upon new highest unique bottled milestone. No premature guest identities or storyline revelations.
 - **Exit:** bookcase passage opens to hall.
 
+## Original map — tactical staging
+
+**Encounter identity:** Reverse the omen while navigating bookcase lanes.
+
+North is the top of the original map. Place props and monsters on reachable grid squares; solid terrain blocks movement, and cover applies when it obstructs an attack. Printed scenery is not an extra combatant. These staging notes use the existing scaling, traps, twists, repeat rules, clue milestones and Essence awards, not additional mandatory checks or damage. Preserve the original map, dimensions and assets.
+
+| Visible feature | DM staging and interaction |
+|---|---|
+| South stairs and north luminous arch | Entry and alternate/return; light not sunlight damage. |
+| Central long shelf and southern freestanding shelves | Solid obstacles and cover; mark reachable Toppling Shelves zone near shelf ends. |
+| Four northern reading desks | Place horseshoe, bell and mirror props at northwest, middle-left and northeast desks. |
+| Southwest and southeast desks | Clue location and marked Reverse the Omen assembly desk. |
+| Printed black cats and wall bookcases | Printed cats are scenery/decoys; only rolled Cats act; place ladder prop for repeat trap. |
+
+**Run at the table:** Stage Cats on clear aisle squares. Heroes collect props or hunt around shelves. Existing reroll/return limits apply; no extra penalty for crossing printed cats. Paw-print Essence at assembly desk or last defeat; return bookcase portal near south stairs.
+
 ## Encounter setup
 
 Each group rolls D6; identical twist effects apply once. Scaled save DC uses profile; medium DC 12 + floor(L/3), easy DC 10 + floor(L/4).

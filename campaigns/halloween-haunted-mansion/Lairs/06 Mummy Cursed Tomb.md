@@ -34,6 +34,22 @@ D20 result 4 leads here; 06 is the original asset identifier. Use the original 1
 - **Essence:** after all required Mummies fall, one Essence of Decay per successful committed group roll emerges as brittle amber dust. Resolve containment at reunion; no new clue without a highest unique bottled milestone.
 - **Exit:** sand settles into the outline of a doorway to the hall. Do not reveal the trapped guest history early.
 
+## Original map — tactical staging
+
+**Encounter identity:** Decipher the burial seal and maneuver around the sarcophagus.
+
+North is the top of the original map. Place props and monsters on reachable grid squares; solid terrain blocks movement, and cover applies when it obstructs an attack. Printed scenery is not an extra combatant. These staging notes use the existing scaling, traps, twists, repeat rules, clue milestones and Essence awards, not additional mandatory checks or damage. Preserve the original map, dimensions and assets.
+
+| Visible feature | DM staging and interaction |
+|---|---|
+| South and north stairs | Entry and alternate/return approach. |
+| Central open sarcophagus | Place relic token alongside; printed mummy is not an extra combatant. |
+| Hieroglyph-covered walls | Telegraph curse; decipher with existing check from reachable adjacent square. |
+| Northwest open urns and northeast jars | Stage rolled Mummies and clue props on accessible adjacent squares. |
+| Southeast circular seal and burial vessel | Consecrated square beside seal; repeat trap at marked vessel. |
+
+**Run at the table:** Stage Mummies beside coffin and urns in distinct lanes. Keep path around coffin. Players can decipher or fight directly. Apply selected sand twist as written. Amber dust and earned clue appear by central coffin; north stairs return.
+
 ## Encounter setup
 
 Use [[Mummy]] and [[Dynamic Monster Profiles]]. One D4 per declared group, sum matching destinations; lock L, no individual HP discount. One D6 twist per group, identical effects once.

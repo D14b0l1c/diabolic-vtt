@@ -36,6 +36,22 @@ D20 result 5 leads here; 04 is the original asset identifier. Use the existing 2
 - **Essence:** after all required Zombies are defeated, the gray beating heart in the coffin yields one Essence of Suffering per successful committed group roll; never per monster. Resolve containment at reunion. The heart continues beating until the Essence is collected.
 - **Exit:** a rusted gate opens toward the mansion. Digging sounds from inside a grave; a headstone briefly bears a hero's name. On repeat visits, the graves rearrange and costumes deteriorate further.
 
+## Original map — tactical staging
+
+**Encounter identity:** Navigate graves, rescue allies and control the funeral bell.
+
+North is the top of the original map. Place props and monsters on reachable grid squares; solid terrain blocks movement, and cover applies when it obstructs an attack. Printed scenery is not an extra combatant. These staging notes use the existing scaling, traps, twists, repeat rules, clue milestones and Essence awards, not additional mandatory checks or damage. Preserve the original map, dimensions and assets.
+
+| Visible feature | DM staging and interaction |
+|---|---|
+| South steps, north/east/west openings | Entry and alternate reachable approaches. |
+| Central headstones | Cover when obstructing attacks; marked loose soil is difficult terrain. |
+| Northwest raised tomb and southwest stairs | Northwest mausoleum staging; bell token beside reachable steps. |
+| Northeast and southeast sarcophagi | Concealed rolled Zombie staging; choose beating-heart coffin. |
+| Dark pit near east-central stairs | Telegraph Open Graves; additional trap squares only in disturbed grave area. |
+
+**Run at the table:** Stage rolled Zombies in tomb and headstone lanes. Keep an approach to bell and a bypass around marked grave hazards. Use existing adjacent rescue and bell freeze; automatic bell twist must respect freeze. Heart appears in selected coffin after victory; clue in mausoleum; south gate returns.
+
 ## Encounter setup
 
 Use [[Zombie]] and [[Dynamic Monster Profiles]]. One D4 per committed group; add matching quantities, no group-size HP discount. One twist roll per group; identical effects apply once.

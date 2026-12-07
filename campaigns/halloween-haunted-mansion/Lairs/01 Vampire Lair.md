@@ -135,6 +135,22 @@ Return to [[00 Start]]. Award one Essence per cleared roll and one level to ever
 - **Matching split rolls:** groups enter from different accessible sides and fight the combined D4 Vampire quantities. Each group rolls its own twist; apply identical effects once. No extra attack or group-size HP modifier. Award one Essence per roll. Clues and levels advance only per new unique bottled type; the clock advances 30 minutes per completed expedition round after all groups return.
 - **Different split rolls:** alternate groups every 15–20 minutes, ending on a cliffhanger. Reunite in the hall when the groups finish.
 
+## Original map — tactical staging
+
+**Encounter identity:** Interrupt the ball, then corner the Vampire.
+
+North is the top of the original map. Place props and monsters on reachable grid squares; solid terrain blocks movement, and cover applies when it obstructs an attack. Printed scenery is not an extra combatant. These staging notes use the existing scaling, traps, twists, repeat rules, clue milestones and Essence awards, not additional mandatory checks or damage. Preserve the original map, dimensions and assets.
+
+| Visible feature | DM staging and interaction |
+|---|---|
+| Central banquet table and chairs | Half cover when they obstruct an attack; goblets and guests are placed props. |
+| Northern circular chamber | Existing Blood Waltz boundary; place quartet and sheet music by accessible side-room opening. |
+| Northwest coffin-shaped furnishing | Designated resting coffin, clue and repeat Coffin Grasp. Northeast long furnishings can stage additional coffins. |
+| Side chambers and columns | Use visible passages and walls; do not treat patterned side rooms as extra dance floor. |
+| Southern aisle | Entry and post-victory portal. |
+
+**Run at the table:** Stage the rolled Vampires near the ballroom and banquet; at least one is initially accessible. Players can investigate the quartet, disrupt sheet music, approach the coffin or fight directly. Dawn Draught beam is a marked prop zone only when selected. Essence goblet appears at the last accessible defeat; clue at designated coffin only when earned.
+
 ## Encounter setup
 
 Build it with [[Vampire]] and [[Dynamic Monster Profiles]].

@@ -34,6 +34,22 @@ D20 result 11; original map 41 x 39. Place props in accessible positions, not ne
 - **Clue:** an appropriate prop may deliver the next ordered clue only upon new highest unique bottled milestone. No premature guest identities or storyline revelations.
 - **Exit:** obsidian arch opens to hall.
 
+## Original map — tactical staging
+
+**Encounter identity:** Cross safe stone and disable infernal seals.
+
+North is the top of the original map. Place props and monsters on reachable grid squares; solid terrain blocks movement, and cover applies when it obstructs an attack. Printed scenery is not an extra combatant. These staging notes use the existing scaling, traps, twists, repeat rules, clue milestones and Essence awards, not additional mandatory checks or damage. Preserve the original map, dimensions and assets.
+
+| Visible feature | DM staging and interaction |
+|---|---|
+| Central stone platform and glowing pentagram | Main arena; pentagram is not automatically damaging. |
+| North twin chambers and southern recesses | Place three seal tokens on reachable stone near northwest, northeast and southern central glyphs. |
+| Cracks, vents and rocks | Cover where appropriate; mark one surge area only when twist applies. |
+| Outer lava and isolated ledges | Impassable to ordinary walking; use the existing Pit Breath rescue/damage rule when active; otherwise announce terrain ruling before play. |
+| East/west connected stone arms | Entry/alternate entry; mark consecrated square at inner end of one arm. |
+
+**Run at the table:** Place rolled Demons on central stone and connected recesses. Mark seals and safe ground before initiative. Heroes can disable seals or fight directly. Do not add extra lava pulses. Coal Essence at central ritual after victory; clue at seal; return portal on entry arm.
+
 ## Encounter setup
 
 Each group rolls D6; identical twist effects apply once.

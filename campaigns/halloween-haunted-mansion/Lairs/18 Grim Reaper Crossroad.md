@@ -35,6 +35,22 @@ D20 result 8 leads here; 18 is original asset identifier. Use original 26 × 27 
 - **Essence:** when required Reapers are defeated, a black grain remains suspended in a miniature spectral hourglass. One Essence of Mortality per successful committed group roll, not per monster. Resolve containment at reunion. Ordered clues follow highest unique bottled milestones only.
 - **Exit:** Road of Return opens to hall; other roads fade. A distant voice counts down to midnight, purely narrative.
 
+## Original map — tactical staging
+
+**Encounter identity:** Contest road mobility and disrupt the hourglass.
+
+North is the top of the original map. Place props and monsters on reachable grid squares; solid terrain blocks movement, and cover applies when it obstructs an attack. Printed scenery is not an extra combatant. These staging notes use the existing scaling, traps, twists, repeat rules, clue milestones and Essence awards, not additional mandatory checks or damage. Preserve the original map, dimensions and assets.
+
+| Visible feature | DM staging and interaction |
+|---|---|
+| Four cardinal corridors | North Memory, east Regret, west Forgotten, south Return; south entry. |
+| Central circular design and printed Reaper | Hourglass token beside center on reachable square; printed figure not extra combatant. |
+| Four curved stairways | Connected approaches into corner enclosures; preserve walls. |
+| Dead trees and headstones | Place seals on reachable squares in northwest, northeast and southwest courtyards; cover where appropriate. |
+| Southeast courtyard stone | Mark consecrated square beside headstone. |
+
+**Run at the table:** Stage rolled Reapers on ring and connected roads. Keep routes from courtyards open; teleport only to legal marked road squares. Countdown only activates with Hourglass twist; use existing disruption or destruction. Black grain at central ring; clue at headstone; south Road of Return leads to hall.
+
 ## Encounter setup
 
 Use [[Grim Reaper]] and [[Dynamic Monster Profiles]]. One D4 per committed group; sum matching quantities; no group-size discount. Each group rolls one twist; identical effects apply once.

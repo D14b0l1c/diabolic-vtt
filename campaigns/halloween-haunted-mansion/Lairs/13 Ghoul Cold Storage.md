@@ -34,6 +34,22 @@ D20 result 14; original map 54 x 30. Place props in accessible positions, not ne
 - **Clue:** an appropriate prop may deliver the next ordered clue only upon new highest unique bottled milestone. No premature guest identities or storyline revelations.
 - **Exit:** frosted pantry door opens to hall.
 
+## Original map — tactical staging
+
+**Encounter identity:** Exploit the morgue's aisles and feeding distractions.
+
+North is the top of the original map. Place props and monsters on reachable grid squares; solid terrain blocks movement, and cover applies when it obstructs an attack. Printed scenery is not an extra combatant. These staging notes use the existing scaling, traps, twists, repeat rules, clue milestones and Essence awards, not additional mandatory checks or damage. Preserve the original map, dimensions and assets.
+
+| Visible feature | DM staging and interaction |
+|---|---|
+| North open door | Entry and return; merged group stages at separate connected squares. |
+| Central covered examination slab | Use as the described banquet table; place feast props here. |
+| East/west specimen drawers and cabinets | Block movement and give cover as appropriate; printed bodies remain inert. |
+| Open drawers and instrument trays | Place three marked pantry-tin props by accessible northwest, west-middle and southeast work surfaces. |
+| South instrument stations | Place freezer switch; hanging-curtain tokens beside cabinet ends only for Meat Hooks twist, leaving path. |
+
+**Run at the table:** Stage Ghouls at open aisle ends and beside slab. Players use tins, disable freezer when relevant, or fight normally. Mark repeat hook beside a cabinet. Fork Essence on central slab; clue at south station; north door returns.
+
 ## Encounter setup
 
 Each group rolls D6; identical twist effects apply once. Scaled save DC uses profile; medium DC 12 + floor(L/3), easy DC 10 + floor(L/4).
