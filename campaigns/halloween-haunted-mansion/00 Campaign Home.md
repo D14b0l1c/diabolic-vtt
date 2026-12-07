@@ -75,3 +75,9 @@ Death removes personal Treats and consumed Essence powers. Alistair can resurrec
 - [[Essence Collection and Corruption]] — inventory and milestone adjudication.
 - [[Candy Adjudication]] — cumulative modifiers and pending numerical defaults.
 - [[Umbraeth Final Encounter]] — final combat procedure.
+
+## Integrated campaign references (DM only)
+- [[NPC Assistance and Trust]] — Trust and solo assistance.
+- [[Campaign Clock and Progression]] — Expedition timing and milestones.
+- [[Narrative and Endings]] — Clue delivery and outcome narration.
+- [[Gameplay Balance Review]] — Balance analysis and playtest matrix.
