@@ -18,6 +18,7 @@ audience: dm
 **DM only.** Monster stats, secrets and GM notes live here.
 
 ## Start here
+- [[First-Time Dungeon Master Guide]] — beginner DM preparation and session walkthrough.
 - [[Player's Guide]] — player-facing rules; distribute this document only, not the repository.
 - [[Dungeon Master's Guide]] — private DM runbook, secrets and reference library.
 - [[Storyline]]: the secret, the 3 acts, Alistair's clues and trust track, the ending, the session plan
