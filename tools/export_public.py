@@ -126,6 +126,7 @@ HOME = HOME.replace("| Planning | Storyline, Campaign Rules, Lair Scaling, Campa
 HOME = re.sub(r"## Planning & sessions\n.*?(?=\n## Folders)",
               "## Running a game\n- Before each lair, fill in a *Lair Run* note from the Templates folder.\n", HOME, flags=re.S)
 HOME = re.sub(r"^.*roll20\.net.*\n", "", HOME, flags=re.M)  # private game links stay private
+HOME = re.sub(r"^.*\[\[Rulebooks\]\].*\n", "", HOME, flags=re.M)  # private rulebook PDFs are never exported
 HOME = fix(HOME)
 open(os.path.join(OUT, "00 Campaign Home.md"), "w", encoding="utf-8", newline="\n").write(HOME)
 
