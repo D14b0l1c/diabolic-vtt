@@ -181,7 +181,9 @@ function putSheetToken(sh, map) { // move (or create) a hero's token into a room
   if (arr && Array.isArray(arr.x) && Array.isArray(arr.y) && arr.x.length && arr.y.length === 2 && [...arr.x, ...arr.y].every(v => typeof v === "number" && v >= 0 && v <= 1)) {
     const cols = state.grid[map] || room.cols || 30, occupied = state.tokens.filter(o => o !== t && o.map === map && o.sheetId);
     const rows = cols * (room.height || 1) / (room.width || 1);
-    const r0 = Math.floor(rows * arr.y[0]), r1 = Math.floor(rows * arr.y[1]), step = r0 > r1 ? -1 : 1, candidates = [];
+    const lastFullRow = Math.max(0, Math.floor(rows) - 1);
+    const arrivalRow = y => Math.max(0, Math.min(lastFullRow, Math.floor(rows * y)));
+    const r0 = arrivalRow(arr.y[0]), r1 = arrivalRow(arr.y[1]), step = r0 > r1 ? -1 : 1, candidates = [];
     for (let row = r0; step > 0 ? row <= r1 : row >= r1; row += step)
       for (const fx of arr.x.slice(0, 12)) candidates.push({ x: (Math.floor(cols * fx) + 0.5) / cols, y: (row + 0.5) / rows });
     const spot = candidates.find(p => !occupied.some(o => Math.abs(o.x - p.x) < 0.9 / cols && Math.abs(o.y - p.y) < 0.9 / rows));
