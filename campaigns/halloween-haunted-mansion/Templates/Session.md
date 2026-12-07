@@ -72,3 +72,7 @@ audience: dm
 - Hero · old/new maximum HP · current HP increase · new Hit Dice/slots/features:
 - Short rest eligibility / forfeiture · Hit Dice spent · resources recovered:
 - Between-session long rest recorded (no clock cost):
+## NPC adjudication record
+- Distinct event identifier / score before and after / group communication:
+- Trust snapshot at summoning / support used this round / extra support used / light revelation expiry:
+- Stasis hero / sacrificed bottle identifier / pending and newly earned levels / updated maximum HP / return HP:
