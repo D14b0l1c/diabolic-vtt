@@ -13,7 +13,8 @@
         "dc": "medium",
         "trigger": "Cross active dance floor",
         "success": "Pass safely",
-        "failure": "H d8 necrotic; pull 10 ft toward throne"
+        "failure": "H d8 necrotic; pull 10 ft toward throne",
+        "fixedAbility": true
       },
       {
         "label": "Coffin Grasp",
