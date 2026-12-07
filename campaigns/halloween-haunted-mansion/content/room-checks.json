@@ -1,0 +1,776 @@
+{
+  "version": 1,
+  "rooms": {
+    "01 Vampire Lair": [
+      {
+        "label": "Blood Waltz",
+        "kind": "check",
+        "ability": "dex",
+        "skills": [
+          "Performance",
+          "Acrobatics"
+        ],
+        "dc": "medium",
+        "trigger": "Cross active dance floor",
+        "success": "Pass safely",
+        "failure": "H d8 necrotic; pull 10 ft toward throne"
+      },
+      {
+        "label": "Coffin Grasp",
+        "kind": "save",
+        "ability": "dex",
+        "skills": [],
+        "dc": "hard",
+        "trigger": "Repeat only; suggested trap, opening resting coffin",
+        "success": "Half damage",
+        "failure": "H d10 necrotic"
+      }
+    ],
+    "02 Werewolf Hunting Grounds": [
+      {
+        "label": "The Hunt: move",
+        "kind": "check",
+        "ability": "dex",
+        "skills": [
+          "Stealth"
+        ],
+        "dc": "medium",
+        "trigger": "Choose to move before combat",
+        "success": "Avoid rake",
+        "failure": "One hero takes H d8 slashing"
+      },
+      {
+        "label": "The Hunt: trap",
+        "kind": "check",
+        "ability": "wis",
+        "skills": [
+          "Survival",
+          ""
+        ],
+        "dc": "medium",
+        "trigger": "Choose to set trap before combat",
+        "success": "One Werewolf restrained for 1 round at fight start",
+        "failure": "No restraint"
+      },
+      {
+        "label": "Bear trap detection",
+        "kind": "check",
+        "ability": "wis",
+        "skills": [
+          "Perception"
+        ],
+        "dc": "hard",
+        "trigger": "Search leaves",
+        "success": "Spot trap",
+        "failure": "Unspotted; trigger deals H d10 piercing and stuck"
+      },
+      {
+        "label": "Bear trap escape",
+        "kind": "check",
+        "ability": "str",
+        "skills": [],
+        "dc": "medium",
+        "trigger": "Pull free",
+        "success": "Free hero",
+        "failure": "Remains stuck"
+      },
+      {
+        "label": "Lost mitten",
+        "kind": "check",
+        "ability": "wis",
+        "skills": [
+          "Perception"
+        ],
+        "dc": "easy",
+        "trigger": "Only mitten twist",
+        "success": "Find prop to lure one Werewolf once",
+        "failure": "Not found"
+      }
+    ],
+    "03 Ghost Haunting Chamber": [
+      {
+        "label": "Hide and Seek",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Investigation"
+        ],
+        "dc": "easy",
+        "trigger": "Search one object; one attempt per hero per object",
+        "success": "Find object; all three grant first attack advantage",
+        "failure": "Flying furniture"
+      },
+      {
+        "label": "Flying furniture",
+        "kind": "save",
+        "ability": "dex",
+        "skills": [],
+        "dc": "easy",
+        "trigger": "Incorrect guess or failed search",
+        "success": "Half damage",
+        "failure": "H d6 bludgeoning"
+      }
+    ],
+    "04 Zombie Graveyard": [
+      {
+        "label": "Open Graves",
+        "kind": "check",
+        "ability": "wis",
+        "skills": [
+          "Perception"
+        ],
+        "dc": "hard",
+        "trigger": "Spot concealed pit",
+        "success": "Spot pit",
+        "failure": "Unspotted; falling deals H d6 bludgeoning and restraint"
+      },
+      {
+        "label": "Escape grave",
+        "kind": "check",
+        "ability": "str",
+        "skills": [],
+        "dc": "medium",
+        "trigger": "Start of restrained hero turn or adjacent ally action",
+        "success": "End restraint",
+        "failure": "H d6 bludgeoning on trapped hero's failed attempt"
+      },
+      {
+        "label": "Funeral Bell",
+        "kind": "check",
+        "ability": "str",
+        "skills": [
+          "Athletics"
+        ],
+        "dc": "easy",
+        "trigger": "Action at mausoleum; one successful activation",
+        "success": "All active Zombies incapacitated and speed 0 through end of respective next turns",
+        "failure": "Activation not consumed"
+      },
+      {
+        "label": "Costume distraction",
+        "kind": "check",
+        "ability": "cha",
+        "skills": [
+          "Deception",
+          "Performance"
+        ],
+        "dc": "medium",
+        "trigger": "Action; one successful distraction per encounter",
+        "success": "One Zombie disadvantage next attack before end of next turn",
+        "failure": "No distraction"
+      }
+    ],
+    "05 Witch Ritual Chamber": [
+      {
+        "label": "Identify ingredient",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Arcana",
+          "Nature"
+        ],
+        "dc": "medium",
+        "trigger": "Identify prop; correct interpretation can bypass roll",
+        "success": "Identify correct prop",
+        "failure": "No identification"
+      },
+      {
+        "label": "Recipe eruption",
+        "kind": "save",
+        "ability": "dex",
+        "skills": [],
+        "dc": "medium",
+        "trigger": "Wrong ingredient or failed safe disable; within 10 ft",
+        "success": "Half damage",
+        "failure": "H d8 acid"
+      },
+      {
+        "label": "Disable cauldron",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Arcana",
+          "Athletics"
+        ],
+        "dc": "medium",
+        "trigger": "Adjacent action; use STR for Athletics",
+        "success": "Disable ward and hazards",
+        "failure": "One recipe eruption"
+      }
+    ],
+    "06 Mummy Cursed Tomb": [
+      {
+        "label": "Decipher seal",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Religion",
+          "Investigation"
+        ],
+        "dc": "medium",
+        "trigger": "Before disturbing burial relic",
+        "success": "Disarm seal",
+        "failure": "Seal remains"
+      },
+      {
+        "label": "Curse of Pharaoh",
+        "kind": "save",
+        "ability": "wis",
+        "skills": [],
+        "dc": "medium",
+        "trigger": "Disturb sealed relic; once",
+        "success": "Half damage",
+        "failure": "H d8 necrotic"
+      },
+      {
+        "label": "Sand blast",
+        "kind": "save",
+        "ability": "dex",
+        "skills": [],
+        "dc": "hard",
+        "trigger": "Repeat only; open marked sarcophagus",
+        "success": "Half damage",
+        "failure": "H d10 bludgeoning"
+      }
+    ],
+    "07 Skeleton Bone Crypt": [
+      {
+        "label": "Nameless Choir",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Investigation",
+          "Religion"
+        ],
+        "dc": "medium",
+        "trigger": "Action per nameplate match",
+        "success": "Three matches silence choir and prevent twist reassembly",
+        "failure": "No match"
+      },
+      {
+        "label": "Bone Lock",
+        "kind": "save",
+        "ability": "dex",
+        "skills": [],
+        "dc": "hard",
+        "trigger": "Repeat only; concealed jaws; once",
+        "success": "Half damage",
+        "failure": "H d10 piercing; speed 0 until end of next turn"
+      }
+    ],
+    "08 Goblin Barracks": [
+      {
+        "label": "Safe sack",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Investigation"
+        ],
+        "dc": "medium",
+        "trigger": "Inspect candy sacks",
+        "success": "Reveal safe sack",
+        "failure": "Not revealed"
+      },
+      {
+        "label": "Disarm alarm",
+        "kind": "check",
+        "ability": "dex",
+        "skills": [
+          "Sleight of Hand"
+        ],
+        "dc": "medium",
+        "trigger": "Disarm decoy alarm",
+        "success": "Disarm",
+        "failure": "Alarm remains"
+      },
+      {
+        "label": "Candy Toll distraction",
+        "kind": "check",
+        "ability": "cha",
+        "skills": [
+          "Persuasion"
+        ],
+        "dc": "medium",
+        "trigger": "Clever riddle or prop candy; once per encounter",
+        "success": "Distract one Goblin through end of next turn",
+        "failure": "No distraction"
+      },
+      {
+        "label": "Tripwire detection",
+        "kind": "check",
+        "ability": "wis",
+        "skills": [
+          "Perception"
+        ],
+        "dc": "medium",
+        "trigger": "Booby-trapped barracks twist",
+        "success": "Detect tripwire",
+        "failure": "Unspotted"
+      },
+      {
+        "label": "Spring-loaded Candy Chest",
+        "kind": "save",
+        "ability": "dex",
+        "skills": [],
+        "dc": "hard",
+        "trigger": "Repeat only; once",
+        "success": "Half damage",
+        "failure": "H d10 bludgeoning; prone"
+      }
+    ],
+    "09 Demon Inferno Pit": [
+      {
+        "label": "Seal furnace",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Arcana",
+          "Religion"
+        ],
+        "dc": "medium",
+        "trigger": "Action per infernal seal",
+        "success": "Three seals extinguish aura and lava hazards",
+        "failure": "Nearby fire eruption"
+      },
+      {
+        "label": "Seal eruption",
+        "kind": "save",
+        "ability": "dex",
+        "skills": [],
+        "dc": "medium",
+        "trigger": "Failed seal attempt",
+        "success": "Half damage",
+        "failure": "H d8 fire"
+      },
+      {
+        "label": "Infernal Seal",
+        "kind": "save",
+        "ability": "dex",
+        "skills": [],
+        "dc": "hard",
+        "trigger": "Repeat only; marked stone; once",
+        "success": "Half damage",
+        "failure": "H d10 fire"
+      }
+    ],
+    "10 Frankenstein Lab": [
+      {
+        "label": "Complete circuit",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Arcana",
+          "Investigation"
+        ],
+        "dc": "medium",
+        "trigger": "Action per marked switch",
+        "success": "Three grounded switches disable hazards and absorption",
+        "failure": "Lightning eruption"
+      },
+      {
+        "label": "Circuit eruption",
+        "kind": "save",
+        "ability": "dex",
+        "skills": [],
+        "dc": "medium",
+        "trigger": "Failed grounding check",
+        "success": "Half damage",
+        "failure": "H d8 lightning"
+      },
+      {
+        "label": "Overloaded Coil",
+        "kind": "save",
+        "ability": "dex",
+        "skills": [],
+        "dc": "hard",
+        "trigger": "Repeat only; once",
+        "success": "Half damage",
+        "failure": "H d10 lightning; no reactions through end of next turn"
+      }
+    ],
+    "11 Headless Horseman Haunted Stable": [
+      {
+        "label": "Lost Bridle",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Investigation",
+          "Animal Handling"
+        ],
+        "dc": "medium",
+        "trigger": "Identify plaque; use WIS for Animal Handling",
+        "success": "Identify plaque; matching bridle action removes mounted movement temporarily",
+        "failure": "Not identified"
+      },
+      {
+        "label": "Stall gate",
+        "kind": "check",
+        "ability": "str",
+        "skills": [
+          "Athletics"
+        ],
+        "dc": "medium",
+        "trigger": "Open marked gate",
+        "success": "Create half cover",
+        "failure": "Gate remains"
+      },
+      {
+        "label": "Burning stable",
+        "kind": "check",
+        "ability": "str",
+        "skills": [
+          "Athletics",
+          "Survival"
+        ],
+        "dc": "medium",
+        "trigger": "Burning stable twist; adjacent action; use WIS for Survival",
+        "success": "Extinguish fire",
+        "failure": "Fire remains"
+      },
+      {
+        "label": "Falling Stall Gate",
+        "kind": "save",
+        "ability": "dex",
+        "skills": [],
+        "dc": "hard",
+        "trigger": "Repeat only; once",
+        "success": "Half damage",
+        "failure": "H d10 bludgeoning; prone"
+      }
+    ],
+    "12 Banshee Phantom Courtyard": [
+      {
+        "label": "Whispering lantern",
+        "kind": "save",
+        "ability": "wis",
+        "skills": [],
+        "dc": "medium",
+        "trigger": "First crossing within 5 ft; once per hero",
+        "success": "Half damage",
+        "failure": "H d8 psychic"
+      },
+      {
+        "label": "Quiet lantern",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Religion",
+          "Investigation"
+        ],
+        "dc": "medium",
+        "trigger": "Attempt to quiet lantern",
+        "success": "Quiet lantern",
+        "failure": "Still active"
+      },
+      {
+        "label": "Lost locket",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Investigation"
+        ],
+        "dc": "medium",
+        "trigger": "Locket twist",
+        "success": "Find locket; return as action for hesitation",
+        "failure": "Not found"
+      },
+      {
+        "label": "Cracked lantern",
+        "kind": "save",
+        "ability": "wis",
+        "skills": [],
+        "dc": "hard",
+        "trigger": "Repeat only; touch cracked lantern",
+        "success": "Half damage",
+        "failure": "H d10 psychic"
+      }
+    ],
+    "13 Ghoul Cold Storage": [
+      {
+        "label": "Empty Feast",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Investigation",
+          "Survival"
+        ],
+        "dc": "medium",
+        "trigger": "Find marked tin; use WIS for Survival",
+        "success": "Find tin; use as action to distract Ghoul",
+        "failure": "Not found"
+      },
+      {
+        "label": "Freezer switch",
+        "kind": "check",
+        "ability": "str",
+        "skills": [
+          "Athletics",
+          "Arcana"
+        ],
+        "dc": "medium",
+        "trigger": "Disable switch; use INT for Arcana",
+        "success": "End freezer burn",
+        "failure": "Switch remains"
+      },
+      {
+        "label": "Freezer burn",
+        "kind": "save",
+        "ability": "con",
+        "skills": [],
+        "dc": "easy",
+        "trigger": "Twist; every third round conscious heroes",
+        "success": "No speed penalty",
+        "failure": "Speed -10 ft through end of next turn"
+      },
+      {
+        "label": "Swinging Hook",
+        "kind": "save",
+        "ability": "dex",
+        "skills": [],
+        "dc": "hard",
+        "trigger": "Repeat only; once",
+        "success": "Half damage",
+        "failure": "H d10 piercing; pull 5 ft to safe ground"
+      }
+    ],
+    "14 Troll Cave": [
+      {
+        "label": "Sour Stew",
+        "kind": "check",
+        "ability": "wis",
+        "skills": [
+          "Survival",
+          "Investigation"
+        ],
+        "dc": "medium",
+        "trigger": "Find jar; use INT for Investigation",
+        "success": "Find jar; add as action",
+        "failure": "Not found"
+      },
+      {
+        "label": "No fire here",
+        "kind": "check",
+        "ability": "wis",
+        "skills": [
+          "Survival"
+        ],
+        "dc": "medium",
+        "trigger": "Twist; light nonmagical flame",
+        "success": "Flame remains",
+        "failure": "Flame extinguishes"
+      },
+      {
+        "label": "Falling Stalactite",
+        "kind": "save",
+        "ability": "dex",
+        "skills": [],
+        "dc": "hard",
+        "trigger": "Repeat only; once",
+        "success": "Half damage",
+        "failure": "H d10 bludgeoning; prone"
+      }
+    ],
+    "15 Scarecrow Field": [
+      {
+        "label": "Lantern Trail",
+        "kind": "check",
+        "ability": "wis",
+        "skills": [
+          "Survival",
+          "Investigation"
+        ],
+        "dc": "medium",
+        "trigger": "Locate lantern; use INT for Investigation",
+        "success": "Locate lantern; light or uncover as action",
+        "failure": "Not located"
+      },
+      {
+        "label": "Harvest Tripline",
+        "kind": "save",
+        "ability": "dex",
+        "skills": [],
+        "dc": "hard",
+        "trigger": "Repeat only; once",
+        "success": "Half damage",
+        "failure": "H d10 slashing; prone"
+      }
+    ],
+    "16 Sinister Clown Tent": [
+      {
+        "label": "Last Laugh",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Investigation",
+          "Performance"
+        ],
+        "dc": "medium",
+        "trigger": "Locate control; use CHA for Performance",
+        "success": "Locate control; switch off as action",
+        "failure": "Not located"
+      },
+      {
+        "label": "Big top",
+        "kind": "check",
+        "ability": "dex",
+        "skills": [
+          "Acrobatics"
+        ],
+        "dc": "easy",
+        "trigger": "Trapeze twist; spend movement",
+        "success": "Swing up to 30 ft",
+        "failure": "Land prone at nearest safe square"
+      },
+      {
+        "label": "Spring-loaded Spotlight",
+        "kind": "save",
+        "ability": "dex",
+        "skills": [],
+        "dc": "hard",
+        "trigger": "Repeat only; once",
+        "success": "Half damage",
+        "failure": "H d10 radiant; blinded through end of next turn"
+      }
+    ],
+    "17 Black Cat Library": [
+      {
+        "label": "Reverse Omen",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Investigation",
+          "Perception"
+        ],
+        "dc": "medium",
+        "trigger": "Find prop; use WIS for Perception",
+        "success": "Find prop; place as action",
+        "failure": "Not found"
+      },
+      {
+        "label": "Cursed Ladder",
+        "kind": "save",
+        "ability": "dex",
+        "skills": [],
+        "dc": "hard",
+        "trigger": "Repeat only; once",
+        "success": "Half damage",
+        "failure": "H d10 bludgeoning; prone"
+      }
+    ],
+    "18 Grim Reaper Crossroad": [
+      {
+        "label": "Sands of Mortality",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Arcana",
+          "Religion"
+        ],
+        "dc": "medium",
+        "trigger": "Hourglass twist; adjacent action per distinct seal",
+        "success": "Three disrupted seals stop countdown",
+        "failure": "Seal remains"
+      },
+      {
+        "label": "Consecrated stones",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Religion"
+        ],
+        "dc": "medium",
+        "trigger": "Identify protective inscriptions; observation may suffice",
+        "success": "Reveal suppression zone",
+        "failure": "Not identified"
+      }
+    ],
+    "19 Haunted Doll House": [
+      {
+        "label": "Identify threads",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Arcana",
+          "Investigation"
+        ],
+        "dc": "medium",
+        "trigger": "Inspect threads",
+        "success": "Identify threads",
+        "failure": "Not identified"
+      },
+      {
+        "label": "Locate music box",
+        "kind": "check",
+        "ability": "wis",
+        "skills": [
+          "Perception"
+        ],
+        "dc": "medium",
+        "trigger": "Search room",
+        "success": "Locate box",
+        "failure": "Not located"
+      },
+      {
+        "label": "Cut strings",
+        "kind": "check",
+        "ability": "dex",
+        "skills": [
+          "Sleight of Hand",
+          "Arcana"
+        ],
+        "dc": "medium",
+        "trigger": "Action per distinct thread; use INT for Arcana",
+        "success": "Three successes disable Soulbound transfers",
+        "failure": "Thread remains"
+      },
+      {
+        "label": "Marionette Snare",
+        "kind": "save",
+        "ability": "dex",
+        "skills": [],
+        "dc": "hard",
+        "trigger": "Repeat only; once",
+        "success": "Half damage",
+        "failure": "H d10 piercing; restrained through end of next turn"
+      }
+    ],
+    "20 Pumpkin-Headed Monster Patch": [
+      {
+        "label": "Locate roots",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Nature",
+          "Investigation"
+        ],
+        "dc": "medium",
+        "trigger": "Find lantern root",
+        "success": "Locate root",
+        "failure": "Not located"
+      },
+      {
+        "label": "Sever root",
+        "kind": "check",
+        "ability": "str",
+        "skills": [
+          "Athletics",
+          "Nature"
+        ],
+        "dc": "medium",
+        "trigger": "Adjacent action; use INT for Nature",
+        "success": "Sever root; all three suppress regeneration and vine hazards",
+        "failure": "Root remains"
+      },
+      {
+        "label": "Bursting Jack-o'-Lantern",
+        "kind": "save",
+        "ability": "dex",
+        "skills": [],
+        "dc": "hard",
+        "trigger": "Repeat only; once",
+        "success": "Half damage",
+        "failure": "H d10 fire"
+      }
+    ]
+  }
+}
