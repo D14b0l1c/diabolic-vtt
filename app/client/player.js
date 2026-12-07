@@ -39,6 +39,17 @@ function kitSheet(name, cls) {
   return { name, cls, level: 1, hp, hpMax: hp, ac: k.ac, speed: 30, hitDice: "1d" + k.die, abil, saves, skills: {}, attacks, death: { s: 0, f: 0 }, spellAbil: k.cast || "",
     features: `${cls}: ${k.about}\nTo finish your hero: pick ${k.skills} skills you are good at (tap the dot next to a skill).`, inventory: k.gear };
 }
+// A hero with more than one class starts with the first class's kit only. A later class adds no scores, saving throws,
+// armour, hit points, weapons or gear. Its one contribution: when the first class's kit set no spellcasting ability, the
+// first spellcasting class in the list supplies its spellcasting ability and its kit's spell attack lines, appended.
+function addCasterKit(s, chosen) {
+  if (s.spellAbil) return s;
+  const c = chosen.find(x => KITS[x.name] && KITS[x.name].cast); if (!c) return s;
+  const k = KITS[c.name], m = mod(s.abil[k.cast]);
+  s.spellAbil = k.cast;
+  s.attacks = [...(s.attacks || []), ...k.attacks.filter(a => a[1] === "cast").map(([n, , die, type]) => ({ name: n, hit: 2 + m, dmg: `${die} ${type}` }))];
+  return s;
+}
 let mhSave = false, mhMore = false, mhChoosing = false, mhAmt = 1, mhAdv = "";
 const heroTok = s => state.tokens.find(t => t.sheetId === s.id);
 function heroPic(s, cls) {
@@ -213,6 +224,7 @@ function heroWizard() {
       t.disabled = true; const token = blob ? await uploadToken(blob, name) : "";
       const s = { id: newId(), ...kitSheet(name, cls), classes: chosen.map(c => ({ classId: c.name.toLowerCase(), level: c.level })), level: total, ...(token ? { token } : {}) };
       s.cls = chosen.map(c => c.name + " " + c.level).join(" / ");
+      addCasterKit(s, chosen);
       if (total > 1) {
         const hpGain = chosen.reduce((n, c, i) => n + (c.level - (i === 0 ? 1 : 0)) * Math.max(1, KITS[c.name].die / 2 + 1 + mod(s.abil.con)), 0);
         s.hp += hpGain; s.hpMax += hpGain;
