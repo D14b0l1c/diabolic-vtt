@@ -90,11 +90,17 @@ if (!state.map) { const m = catalog().maps[0]; state.map = m ? m.url : null; }
 state.tokens.forEach(t => { if (!t.map) t.map = state.map; });
 state.sheets.forEach(s => { if (!s.room) s.room = state.map; });
 const validMap = u => catalog().maps.some(m => m.url === u);
+// a hero with no picture gets a lettered token: first letter of the name, colour picked from the name
+function letterUrl(name) {
+  const n = String(name || "?").trim(), ch = (n.match(/[A-Za-z0-9]/) || ["_"])[0].toUpperCase();
+  let h = 0; for (const c of n) h = (h * 31 + c.charCodeAt(0)) % 360;
+  return `/letter/${ch}-${h}.svg`;
+}
+const heroUrl = sh => sh.token || letterUrl(sh.name);
 function putSheetToken(sh, map) { // move (or create) a hero's token into a room
   let t = state.tokens.find(t => t.sheetId === sh.id);
-  if (!t && !sh.token) return;
-  if (!t) { t = { id: crypto.randomUUID(), url: sh.token, name: sh.name, kind: "player", owner: sh.owner, sheetId: sh.id, size: 1, hidden: false }; state.tokens.push(t); }
-  Object.assign(t, { map, x: 0.5, y: 0.5, url: sh.token || t.url, name: sh.name });
+  if (!t) { t = { id: crypto.randomUUID(), url: heroUrl(sh), name: sh.name, kind: "player", owner: sh.owner, sheetId: sh.id, size: 1, hidden: false }; state.tokens.push(t); }
+  Object.assign(t, { map, x: 0.5, y: 0.5, url: heroUrl(sh), name: sh.name });
 }
 let saveTimer = null;
 function save() { clearTimeout(saveTimer); saveTimer = setTimeout(() => fs.writeFile(STATE_FILE, JSON.stringify(state), () => {}), 300); }
@@ -227,7 +233,7 @@ function act(a) {
   switch (a.type) {
     case "map": if (dm && validMap(a.url)) { state.map = a.url; state.sheets.forEach(s => { s.room = a.url; putSheetToken(s, a.url); }); chat({ sys: true, text: `The whole party moves to a new room.` }); } break;
     case "room": { const sh = state.sheets.find(s => s.id === a.id); if (!dm || !sh || !validMap(a.url)) return; sh.room = a.url; putSheetToken(sh, a.url); chat({ sys: true, text: `${sh.name} is sent to another room.` }); break; }
-    case "place": { const sh = state.sheets.find(s => s.id === a.id); if (!sh || !sh.token) return; putSheetToken(sh, sh.room || state.map); break; }
+    case "place": { const sh = state.sheets.find(s => s.id === a.id); if (!sh) return; putSheetToken(sh, sh.room || state.map); break; }
     case "add": {
       const t = { id: crypto.randomUUID(), url: String(a.url).slice(0, 300), name: clean(a.name), kind: clean(a.kind, 10), owner: who,
         sheetId: clean(a.sheetId), map: validMap(a.map) ? a.map : state.map, x: Number(a.x) || 0.5, y: Number(a.y) || 0.5,
@@ -258,7 +264,7 @@ function act(a) {
     case "sheet": {
       const s = cleanSheet(a.sheet || {}), i = state.sheets.findIndex(x => x.id === s.id);
       if (i < 0) { s.owner = who; s.room = state.map; state.sheets.push(s); chat({ sys: true, text: `${who} created a character sheet.` }); }
-      else { s.owner = state.sheets[i].owner; s.room = state.sheets[i].room; state.sheets[i] = s; state.tokens.forEach(t => { if (t.sheetId === s.id) { t.name = s.name; if (s.token) t.url = s.token; } }); }
+      else { s.owner = state.sheets[i].owner; s.room = state.sheets[i].room; state.sheets[i] = s; state.tokens.forEach(t => { if (t.sheetId === s.id) { t.name = s.name; t.url = heroUrl(s); } }); }
       break;
     }
     case "sheetDelete": {
@@ -420,6 +426,14 @@ http.createServer((req, res) => {
     const c = { res, dm: url.searchParams.get("role") === "dm", name: clean(url.searchParams.get("name")) };
     send(c, { type: "hello", catalog: catalog(), state: { ...viewFor(c), chat: state.chat.filter(e => canSee(e, c)) } });
     clients.add(c); presence(); req.on("close", () => { clients.delete(c); presence(); }); return;
+  }
+  const lt = p.match(/^\/letter\/([A-Z0-9_])-(\d{1,3})\.svg$/);
+  if (lt) { // lettered hero token, drawn on request
+    const ch = lt[1] === "_" ? "?" : lt[1], h = Number(lt[2]) % 360;
+    res.writeHead(200, { "Content-Type": "image/svg+xml", "Cache-Control": "public, max-age=86400" });
+    return res.end(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="hsl(${h},55%,48%)"/><stop offset="1" stop-color="hsl(${h},60%,24%)"/></linearGradient></defs>` +
+      `<circle cx="128" cy="128" r="120" fill="url(#g)" stroke="#b89c7c" stroke-width="14"/><circle cx="128" cy="128" r="112" fill="none" stroke="#0008" stroke-width="2"/>` +
+      `<text x="128" y="136" font-family="Georgia,serif" font-size="150" font-weight="bold" fill="#fff" stroke="#0009" stroke-width="3" text-anchor="middle" dominant-baseline="middle">${ch}</text></svg>`);
   }
   if (p === "/api/catalog") { res.writeHead(200, { "Content-Type": "application/json" }); return res.end(JSON.stringify(catalog())); }
   if (p === "/api/action" && req.method === "POST") return body(req, 1e5, b => {
