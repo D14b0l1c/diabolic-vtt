@@ -84,3 +84,37 @@ for (const [name, width, height, cols] of [["square", 512, 512, 16], ["wide", 43
     assert.equal(new Set(state.tokens.map(t => t.x + "," + t.y)).size, 4);
   });
 }
+
+
+for (const [name, width, height, cols, expected] of [
+  ["tall", 835, 892, 14, [13, 12, 11, 10]],
+  ["square", 512, 512, 14, [13, 12, 11, 10, 9]]
+]) {
+  test("arrival avoids partial bottom rows on " + name + " maps", () => {
+    const map = { name: "Test room", url: "/map", width, height, cols };
+    const state = { tokens: [], grid: {} };
+    const arr = { x: [0.5], y: [0.95, 0.7] };
+    const start = source.indexOf("function putSheetToken("), end = source.indexOf("let saveTimer", start);
+    const put = vm.runInNewContext(source.slice(start, end) + "\nputSheetToken", {
+      state, crypto, heroUrl: () => "/token", catalog: () => ({ maps: [map] }),
+      roomScenes: () => ({ [map.name]: { arrival: arr } })
+    });
+    const rows = cols * height / width;
+    const verify = (range, expectedRows) => {
+      arr.y = range;
+      state.tokens.length = 0;
+      for (let i = 0; i < expectedRows.length; i++) {
+        put({ id: "hero-" + i, name: "Hero" }, map.url);
+        const t = state.tokens[i], row = expectedRows[i];
+        assert.ok(Math.abs(t.y * rows - (row + 0.5)) < 1e-9);
+        assert.ok(t.y - 0.5 / rows >= -1e-9);
+        assert.ok(t.y + 0.5 / rows <= 1 + 1e-9);
+      }
+    };
+    verify([0.95, 0.7], expected);
+    // Clamp the other end as well when the arrival direction is reversed.
+    verify([0.7, 1], name === "tall" ? [10, 11, 12, 13, 10] : [9, 10, 11, 12, 13, 9]);
+    verify([1, 1], [13]);
+    verify([0, 0], [0]);
+  });
+}
