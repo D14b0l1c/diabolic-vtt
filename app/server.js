@@ -104,7 +104,9 @@ function putSheetToken(sh, map) { // move (or create) a hero's token into a room
   const n = state.tokens.filter(o => o !== t && o.sheetId && o.map === map).length, [dx, dy] = SPOT[n % SPOT.length];
   // Vampire map: three clear columns in the south-central entry corridor.
   // Grid coordinates are zero-based; use square centres and avoid occupied hero squares.
-  const entry = catalog().maps.find(m => m.url === map)?.name === "01 Vampire Lair";
+  const roomName = catalog().maps.find(m => m.url === map)?.name;
+  const entry = roomName === "01 Vampire Lair";
+  const hunting = roomName === "02 Werewolf Hunting Grounds";
   let x = 0.5 + dx * 0.06, y = 0.5 + dy * 0.06;
   if (entry) {
     const cols = state.grid[map] || 34;
@@ -115,6 +117,17 @@ function putSheetToken(sh, map) { // move (or create) a hero's token into a room
         candidates.push({ x: (col+0.5)/cols, y: (row+0.5)/cols });
     const spot = candidates.find(p => !occupied.some(o => Math.abs(o.x-p.x)<0.9/cols && Math.abs(o.y-p.y)<0.9/cols));
     // Keep unusually large groups at the entrance even if all marked squares are filled.
+    ({x,y} = spot || candidates[n % candidates.length]);
+  }
+  if (hunting) {
+    const cols = state.grid[map] || 19;
+    const occupied = state.tokens.filter(o => o !== t && o.map === map && o.sheetId);
+    // Southern path: keep arrival points above the forest border and on the open path.
+    const candidates = [];
+    for (let row = Math.floor(cols * 0.88); row >= Math.floor(cols * 0.70); row--)
+      for (const col of [Math.floor(cols * 0.59), Math.floor(cols * 0.64), Math.floor(cols * 0.54)])
+        candidates.push({ x: (col+0.5)/cols, y: (row+0.5)/cols });
+    const spot = candidates.find(p => !occupied.some(o => Math.abs(o.x-p.x)<0.9/cols && Math.abs(o.y-p.y)<0.9/cols));
     ({x,y} = spot || candidates[n % candidates.length]);
   }
   Object.assign(t, { map, x, y, url: heroUrl(sh), name: sh.name });
