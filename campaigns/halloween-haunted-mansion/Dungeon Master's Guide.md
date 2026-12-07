@@ -84,3 +84,5 @@ For detailed trust scoring, plan adjudication, solo assistance timing and resurr
 See [[Campaign Clock and Progression]] for expedition finalization, early completion, midnight summoning and the separation of expedition time from final combat rounds.
 
 See [[Narrative and Endings]] for optional lair staging, gated clue delivery, manifestation motifs and outcome narration. Existing mechanics and lore remain authoritative.
+
+See [[Gameplay Balance Review]] for analytical pressure estimates, collection probabilities and the pending playtest matrix. No numerical balance changes are authorized by that review.
