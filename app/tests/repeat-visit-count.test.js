@@ -1,0 +1,132 @@
+const { test } = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const vm = require("node:vm");
+const crypto = require("node:crypto");
+const source = fs.readFileSync(path.join(__dirname, "../server.js"), "utf8");
+
+function fixture() {
+  const map = "/lair", hall = "/hall", lair = "Test lair";
+  const monster = { name: "Creature", lair: "/content/Test%20lair.md" };
+  const hero = { id: "hero-1", name: "Hero", room: map };
+  const state = { sheets: [hero], tokens: [], grid: {}, init: {}, visits: {}, campaign: {}, expedition: null, map };
+  const messages = [];
+  const start = source.indexOf("function act(a)"), end = source.indexOf("// ---------- http ----------", start);
+  const act = vm.runInNewContext(source.slice(start, end) + "\nact", {
+    state, crypto, clean: value => value || "", save() {}, broadcastState() {}, catalog: () => ({
+      maps: [{ url: map, name: lair, note: monster.lair, cols: 20 }, { url: hall }],
+      monsters: [monster]
+    }),
+    validMap: url => url === map || url === hall, monsterL: () => 1,
+    num: () => 1, d: () => 1, profileOf: () => ({}),
+    Scaling: { build: () => ({ hp: 10, ac: 12, atk: 2, attacks: 1, dmg: "1d6", dc: 10 }) },
+    lairTwists: () => [{ lo: 1, hi: 2, text: "First twist" }, { lo: 3, hi: 4, text: "Second twist" }, { lo: 5, hi: 6, text: "Third twist" }],
+    putSheetToken() {}, chat: entry => messages.push(entry.text)
+  });
+  const run = a => act({ ...a, role: "dm", who: "DM" });
+  const build = () => run({ type: "encounter", map, monster: monster.name });
+  const open = () => run({ type: "lairGroupOpen", map, monster: monster.name, members: [hero.id], manual: true });
+  const move = (id, url) => run({ type: "room", id, url });
+  return { state, hero, map, hall, lair, monster, run, build, open, move, messages };
+}
+
+test("first build counts one and rebuilding inside does not increment or advance twists", () => {
+  const f = fixture();
+  f.build();
+  assert.equal(f.state.visits[f.lair].count, 1);
+  assert.equal(f.state.visits[f.lair].open, true);
+  assert.deepEqual(Array.from(f.state.visits[f.lair].twists), [0]);
+  f.build();
+  assert.equal(f.state.visits[f.lair].count, 1);
+  assert.deepEqual(Array.from(f.state.visits[f.lair].twists), [0]);
+  assert.doesNotMatch(f.messages.at(-1), /Repeat visit/);
+});
+
+test("plain room changes and a plain encounter build count a real repeat", () => {
+  const f = fixture();
+  f.build();
+  f.move(f.hero.id, f.hall);
+  assert.equal(f.state.visits[f.lair].open, false);
+  f.move(f.hero.id, f.map);
+  assert.equal(f.state.visits[f.lair].open, false);
+  f.build();
+  assert.equal(f.state.visits[f.lair].count, 2);
+  assert.equal(f.state.visits[f.lair].open, true);
+  assert.deepEqual(Array.from(f.state.visits[f.lair].twists), [1]);
+  assert.match(f.messages.at(-1), /Repeat visit #2/);
+  f.build();
+  assert.equal(f.state.visits[f.lair].count, 2);
+  assert.doesNotMatch(f.messages.at(-1), /Repeat visit #3/);
+});
+
+test("returning via lairGroupOpen counts a repeat and advances its twist", () => {
+  const f = fixture();
+  f.build();
+  f.move(f.hero.id, f.hall);
+  f.state.tokens = [];
+  f.open();
+  assert.equal(f.hero.room, f.map);
+  assert.equal(f.state.visits[f.lair].count, 2);
+  assert.equal(f.state.visits[f.lair].open, true);
+  assert.deepEqual(Array.from(f.state.visits[f.lair].twists), [1]);
+});
+
+test("one departing hero does not close a visit, but the last departing hero does", () => {
+  const f = fixture();
+  f.state.sheets.push({ id: "hero-2", name: "Second", room: f.map });
+  f.build();
+  f.move(f.hero.id, f.hall);
+  assert.equal(f.state.visits[f.lair].open, true);
+  f.move("hero-2", f.hall);
+  assert.equal(f.state.visits[f.lair].open, false);
+  f.move(f.hero.id, f.map);
+  f.build();
+  assert.equal(f.state.visits[f.lair].count, 2);
+});
+
+test("whole-party room changes and hero deletion close a vacated lair", () => {
+  const f = fixture();
+  f.build();
+  f.run({ type: "map", url: f.hall });
+  assert.equal(f.state.visits[f.lair].open, false);
+  f.run({ type: "map", url: f.map });
+  f.build();
+  assert.equal(f.state.visits[f.lair].count, 2);
+  f.run({ type: "sheetDelete", id: f.hero.id });
+  assert.equal(f.state.visits[f.lair].open, false);
+});
+
+test("separate Devil's Die embark and build count a real repeat exactly once", () => {
+  const f = fixture();
+  f.build();
+  f.move(f.hero.id, f.hall);
+  f.state.tokens = [];
+  const dest = { n: 1, map: f.map, monster: f.monster.name, built: false,
+    groups: [{ heroes: [f.hero.id], d4: 1, d6: 1 }] };
+  f.state.expedition = { dest: [dest] };
+  f.run({ type: "embark", n: 1 });
+  assert.equal(f.hero.room, f.map);
+  assert.equal(f.state.visits[f.lair].count, 1);
+  f.build();
+  assert.equal(f.state.visits[f.lair].count, 2);
+  assert.deepEqual(Array.from(f.state.visits[f.lair].twists), [1]);
+  assert.equal(dest.built, true);
+  f.build();
+  assert.equal(f.state.visits[f.lair].count, 2);
+});
+
+test("campaign reset still clears counted visits", () => {
+  const start = source.indexOf('case "campaignReset":');
+  const end = source.indexOf('case "campaign":', start);
+  const run = vm.runInNewContext("(function(a, dm, state) { switch(a.type) {" + source.slice(start, end) + "} })", {
+    fs: { writeFileSync() {} }, path, DATA: "/test",
+    catalog: () => ({ maps: [{ url: "/hall" }] }),
+    putSheetToken() {}, broadcast() {}, chat() {}
+  });
+  for (const heroes of ["keep", "delete"]) {
+    const state = { visits: { "Test lair": { count: 2, twists: [1] } }, sheets: [], tokens: [] };
+    run({ type: "campaignReset", heroes }, true, state);
+    assert.equal(Object.keys(state.visits).length, 0);
+  }
+});
