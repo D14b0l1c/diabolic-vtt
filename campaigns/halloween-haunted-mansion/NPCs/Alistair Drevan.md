@@ -162,3 +162,5 @@ audience: dm
 
 ## Campaign trust and encounter restrictions (DM only)
 Use the shared five-tier trust track and final battle support rules in [[Storyline]]. His candy and vial hospitality is independent of trust. His full NPC stat block is reference material, not an unrestricted combat option in the entrance hall or final battle.
+
+For operational trust scoring, hint allocation, stasis and resurrection, follow [[NPC Assistance and Trust]]. Final combat support follows [[Umbraeth Final Encounter]].
