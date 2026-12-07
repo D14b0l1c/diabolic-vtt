@@ -487,6 +487,7 @@ function act(a) {
       if (!x || !validMap(x.map)) return;
       const who2 = state.sheets.filter(s => x.groups.some(g => (g.heroes || []).includes(s.id)));
       if (!who2.length) return;
+      if (!x.built && who2.some(s => s.room !== x.map)) x.enteredForBuild = true;
       who2.forEach(s => { s.room = x.map; putSheetToken(s, x.map); });
       chat({ sys: true, text: `${who2.map(s => s.name).join(", ")} ${who2.length > 1 ? "step" : "steps"} through door ${x.n}.` });
       break;
@@ -534,17 +535,23 @@ function act(a) {
       // use this round's Devil's Die rolls for this lair if there are any; otherwise roll for the declared groups now
       const ex = state.expedition, dest = ex && (groupOpen || !a.fresh) && ex.dest.find(x => x.monster === m.name && !x.built && (!groupOpen || x.map===map));
       const groups = dest ? dest.groups : [...Array(groupOpen ? 1 : num(a.groups, 1, 6, 1))].map((_, i) => ({ g: i + 1, d4: d(4), d6: d(6) }));
-      if (dest) dest.built = true;
+      // Capture entry before moving heroes; the separate embark action records entry for its pending build.
+      const entered = (groupOpen && selected.some(sh => sh.room !== map)) || !!(dest && dest.map === map && dest.enteredForBuild);
+      if (dest) { dest.built = true; delete dest.enteredForBuild; }
       const qty = groups.reduce((s, g) => s + g.d4, 0), st = Scaling.build((profileOf(m.name) || {}).data, L);
       const prev = state.visits[lairName], twists = lairTwists(m.lair), rowOf = r => twists.findIndex(x => r >= x.lo && r <= x.hi);
+      const previousCount = prev?.count || 0;
+      const newVisit = !previousCount || entered;
+      const repeatVisit = previousCount > 0 && newVisit;
+      const visitCount = previousCount + (newVisit ? 1 : 0);
       // twists: each group's d6; identical effects apply once; on a repeat visit a twist used last time moves to the next distinct one
       const used = [];
       for (const g of groups) {
         let i = rowOf(g.d6);
-        if (i >= 0 && prev && prev.twists.includes(i)) for (let k = 1; k <= twists.length; k++) { const j = (i + k) % twists.length; if (!prev.twists.includes(j)) { i = j; break; } }
+        if (i >= 0 && repeatVisit && prev.twists.includes(i)) for (let k = 1; k <= twists.length; k++) { const j = (i + k) % twists.length; if (!prev.twists.includes(j)) { i = j; break; } }
         if (i >= 0 && !used.includes(i)) used.push(i);
       }
-      state.visits[lairName] = { count: ((prev || {}).count || 0) + 1, twists: used };
+      state.visits[lairName] = { count: visitCount, twists: used };
       const r = qty <= 4 ? 3 : qty <= 8 ? 4 : 5;
       for (let i = 0; i < qty; i++) {
         const t = { id: crypto.randomUUID(), url: m.token || "/minion.svg", name: qty > 1 ? `${m.name} ${i + 1}` : m.name, kind: "monster", owner: who,
@@ -559,7 +566,7 @@ function act(a) {
         `${groups.length > 1 ? groups.map(g => "d4 " + g.d4).join(" + ") + " = " : "d4 = "}${qty} × ${m.name}, each ${st.hp} HP, AC ${st.ac}, ` +
         `+${st.atk} to hit ×${st.attacks}, ${st.dmg}, DC ${st.dc}. ` +
         (used.length ? "Twist: " + used.map(i => twists[i].text.replace(/\.\s*$/, "")).join(" | ") + ". " : "") +
-        (prev ? `Repeat visit #${prev.count + 1}: familiar trap checks have advantage; add one telegraphed hard trap. ` : "") +
+        (repeatVisit ? `Repeat visit #${visitCount}: familiar trap checks have advantage; add one telegraphed hard trap. ` : "") +
         (groups.length > 1 ? "Groups merged: no Shadeclaw solo aid. " : "") + "All placed hidden: right-click to reveal." });
       break;
     }
