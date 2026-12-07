@@ -11,58 +11,73 @@ tags:
   - "halloween-mansion/umbraeth-essence-powers"
 audience: dm
 ---
-# Umbraeth Essence Powers (scaled)
+# Umbraeth Essence Powers (scaled, DM only)
 
-These add onto his base form from [[Umbraeth Scaling]]. He gains **one power for each of the five distinct bottled Essence types** used to summon him. The original, unscaled buffs are in [[Essence]].
+Use exactly five distinct bottled summoning types selected before initiative. L is locked at summoning, H = ceil(L/2), T1 L1–4, T2 L5–10, T3 L11–20. Save DC is Umbraeth's current scaled DC. All powers are available from the start unless suppressed; transformations reveal them rather than unlock extra powers.
 
-**Use the same L and H as the base table:** L = highest player character level, H = half of L rounded up.
+## Shared limits
 
-## The 5 rules
-1. **Save DC** = his Save DC from [[Umbraeth Scaling]] (11 + L ÷ 2).
-2. **Damage** = **H dice** of the listed type. "H d8" at L = 7 means **4d8**.
-3. **Tiers:** **T1** = L1–4 · **T2** = L5–10 · **T3** = L11+. Each power says what changes by tier.
-4. **T1 is gentle:** effects last only **until the end of the target's next turn**.
-5. **No instant death and nothing permanent.** Everything ends when the fight ends.
+- Umbraeth has one normal action per turn. An Essence action replaces Claws, Night's Grasp or Dread Gaze. No additional spell or full action from an Essence.
+- **One empowered hit per combat round:** choose one unsuppressed on-hit Essence before resolving a successful claw hit. Only its damage and rider apply; other on-hit Essence riders cannot be added to that hit or another hit in the same round. Passive reach, resistance and advantage remain. Track round counter even across legendary actions.
+- **One damaging aura/hazard exposure per hero per round:** if Mind Shatter, Harvest or Charged Malice retaliation could deal damage to that hero again in the same round, resolve only the first such damage; later effects may still apply their bounded non-damage rider. Night's Grasp and ordinary actions are separate.
+- **One hard-control target at a time across Essence powers:** possession, paralysis, incapacitation or equivalent loss of agency. Do not activate a second until the first ends. A solo conscious hero cannot be possessed, paralyzed or incapacitated by an Essence; substitute no reactions and half speed for the same duration. No forced self-harm, expenditure of limited hero resources or automatic failed death saves.
+- Identical conditions do not stack. No Essence can reduce an ability score below 1, cause instant death, bypass normal death saves, or permanently alter a hero. No extra attacks against unconscious heroes from Essence powers. Effects expire at fight end.
+- **Healing budget:** total healing from Essence powers per round cannot exceed L (T1), 2L (T2), 3L (T3). Resolve in order of occurrence; excess is lost. Undying Resilience returning to 1 HP is not healing and has its own limit.
+- **Summons:** at most one active summoned undead at any tier. Use normal summoned-ally stats (HP 5H, AC 11+floor(L/4), attack 2+H, 1d6+H damage, one attack); no recursive summoning or Essence rewards. Shared Tricks apply once. Summons disappear at victory or when their power is suppressed; a later summon spends a remaining use.
+- All listed durations are maximums; no new effect while suppressed. Effects dependent on a power (including ongoing curses, possession, aura, copies, summons and marked harvest circles) end immediately when that power is suppressed. Already resolved damage/healing is not reversed. Spent uses do not reset on restoration.
 
-| # | Essence (monster) | Power | T1 (L1–4) | T2 (L5–10) | T3 (L11+) |
+## Twenty powers
+
+| # | Essence | Power | T1 | T2 | T3 |
 |---|---|---|---|---|---|
-| 1 | Dread (Banshee) | **Aura of Dread:** creatures that start their turn in the aura make a Wis save or are **frightened**. On a 3rd failed save in a row: **H d10 psychic** and **incapacitated** until the end of their next turn. | 20 ft | 40 ft | 60 ft |
-| 2 | Corruption (Vampire) | **Corrupting Bite:** once per turn, a claw hit adds **H d6 necrotic** and lowers the target's Strength until the fight ends. Strength 0 = **unconscious**. | −1 Str | −1d4 Str | −1d4 Str, and he heals the necrotic damage |
-| 3 | Frenzy (Werewolf) | **Blood Frenzy:** advantage on claws against any creature not at full HP. | heals 0 | heals half the damage of a critical hit | heals half the damage of any claw hit while he is below half HP |
-| 4 | Decay (Mummy) | **Rotting Touch:** claws add **H d8 necrotic**. Con save or **healing on the target is halved**. | until its next turn ends | until the fight ends | healing is zero until the fight ends |
-| 5 | Suffering (Zombie) | **Undying Resilience:** when he drops to 0 HP, Con save (DC 5 + damage taken) to drop to 1 HP instead. Doesn't work against radiant damage or critical hits. | 1 use | 2 uses, and resistant to non-magical weapons | 3 uses, and resistant to non-magical weapons |
-| 6 | Terror (Ghost) | **Spectral Terror:** he moves through creatures and objects. Once per round, Cha save or the target is **possessed** and uses its next action to attack an ally. | 1 turn | 1 minute, repeat the save each turn | 1 minute, 2 targets per round |
-| 7 | Witchcraft (Witch) | **Dark Arcana:** advantage on saves against spells. New action **Arcane Bolt:** ranged spell attack, 60 ft, **H d10** (lightning, force or necrotic). | 1 target | jumps to a 2nd creature within 10 ft for half damage | jumps to 2 more creatures, half damage each |
-| 8 | Mortality (Grim Reaper) | **Reaper's Scythe:** claw reach +5 ft. A creature he drops to 0 HP automatically fails death saves. | 1 failed save | 2 failed saves | 2 failed saves, and no healing above 1 HP until the start of its next turn |
-| 9 | Madness (Haunted Doll) | **Mind Shatter:** creatures that start their turn in the aura make an Int save or take **H d6 psychic**, can't take reactions, and have disadvantage on their next attack. | 10 ft | 20 ft | 30 ft |
-| 10 | Despair (Headless Horseman) | **Despairing Strike:** a creature hit by a claw makes a Cha save or has **disadvantage on attacks and saves**. | until its next turn ends | 1 minute, repeat the save each turn | 1 minute, and it can't regain HP from spells |
-| 11 | Annihilation (Demon) | **Infernal Annihilation:** claws add **H d6 fire**. **Burst** (recharge 6) around him: Dex save, **H d8 fire + H d8 necrotic**, half on a success. | 10 ft | 20 ft | 30 ft, recharge 5–6 |
-| 12 | Undeath (Skeleton) | **Raise Undead:** bonus action, **H** skeletons or zombies rise next to him. | once per fight | recharge 5–6 | recharge 5–6, ogre zombies instead |
-| 13 | Malice (Frankenstein's Monster) | **Charged Malice:** claws add **H d6 lightning**. A creature that hits him in melee takes **H d4 lightning**. | — | target can't take reactions until its next turn | as T2, and metal armor gives disadvantage on the save against Night's Grasp |
-| 14 | Torment (Ghoul) | **Tormented Hunger:** claws add **H d6 psychic**. Once per round on a claw hit: Con save or the target is held. | restrained, 1 turn | paralyzed, 1 turn | paralyzed, 1 minute, repeat the save each turn |
-| 15 | Regeneration (Troll) | **Unending Regeneration:** regains **2 × L HP** at the start of each of his turns. Fire or acid damage stops it on his next turn. | 2 × L | 2 × L | 3 × L |
-| 16 | Trickery (Goblin) | **Master of Deception:** starts the fight with **shadow copies** (like *mirror image*). Bonus action (recharge 5–6): recreate them. | 2 copies | 3 copies | 3 copies, and he can swap places with one as a reaction |
-| 17 | Fear (Scarecrow) | **Fearful Gaze:** his Dread Gaze works from L1, and a frightened creature must use its movement to get away from him. | as base | as base | Dread Gaze targets 1 extra creature |
-| 18 | Deception (Sinister Clown) | **Illusions of Madness:** action, one creature within 60 ft: Int save or **frightened**, taking **H d10 psychic** at the start of each of its turns. | 1 turn only | repeat the save each turn | 2 targets |
-| 19 | Mischief (Black Cat) | **Bad Luck Aura:** creatures in the aura **subtract 1d4** from attack rolls and saving throws. | 10 ft | 20 ft | 30 ft, subtract 1d6 |
-| 20 | Harvest (Pumpkin-Headed Monster) | **Harvest Reaper:** at initiative 20 each round, cursed pumpkins burst in 10-ft circles he picks: Dex save, **H d10 slashing**, half on a success. | 1 circle | 2 circles | 3 circles |
+| 1 | Dread | Aura of Dread | 10-ft aura | 20-ft aura | 30-ft aura |
+| 2 | Corruption | Corrupting Bite | H d6 necrotic | same, heal H | same, heal L |
+| 3 | Frenzy | Blood Frenzy | advantage on first claw against wounded target | critical hit heals H | critical hit heals L |
+| 4 | Decay | Rotting Touch | H d8 necrotic, half healing | same | H d10 necrotic, half healing |
+| 5 | Suffering | Undying Resilience | 1 attempt | 2 attempts, nonmagical weapon resistance | 3 attempts, same resistance |
+| 6 | Terror | Spectral Terror | one target, one turn | same | same, range 60 ft. |
+| 7 | Witchcraft | Dark Arcana | Arcane Bolt one target | one secondary target | two secondary targets |
+| 8 | Mortality | Reaper's Scythe | +5-ft reach, H d6 necrotic | H d8 necrotic | H d10 necrotic |
+| 9 | Madness | Mind Shatter | 10-ft aura | 15-ft aura | 20-ft aura |
+| 10 | Despair | Despairing Strike | disadvantage on next attack | also no reactions | also half speed |
+| 11 | Annihilation | Infernal Annihilation | 10-ft burst | 20-ft burst | 30-ft burst |
+| 12 | Undeath | Raise Undead | one summon use | two uses | three uses |
+| 13 | Malice | Charged Malice | H d6 lightning | same, retaliation H d4 | same, retaliation H d6 |
+| 14 | Torment | Tormented Hunger | restrained | paralyzed | paralyzed |
+| 15 | Regeneration | Unending Regeneration | heal L | heal 2L | heal 3L |
+| 16 | Trickery | Master of Deception | one copy | two copies | three copies |
+| 17 | Fear | Fearful Gaze | Dread Gaze at L1 | one target | two targets |
+| 18 | Deception | Illusions of Madness | one target | one target | two targets |
+| 19 | Mischief | Bad Luck Aura | 10-ft aura | 15-ft aura | 20-ft aura |
+| 20 | Harvest | Harvest Reaper | one circle | two circles | three circles |
 
-## Quick example (L = 7, H = 4, Save DC 14, tier T2)
-The Devil's Die sent the party to the lairs holding Dread, Annihilation, Regeneration, Mischief and Harvest:
-- **Aura of Dread** 40 ft, Wis DC 14. Third failed save in a row: 4d10 psychic.
-- **Claws** add 4d6 fire. **Burst** (recharge 6), 20 ft: 4d8 fire + 4d8 necrotic, Dex DC 14.
-- **Regenerates 14 HP** each turn (fire or acid stops it).
-- **Bad Luck Aura** 20 ft: −1d4 to attacks and saves.
-- **Pumpkins:** 2 circles of 10 ft at initiative 20, 4d10 slashing, Dex DC 14.
+### Adjudication
 
-## Unique summoning Essences and spare bottles
+1. **Aura of Dread:** conscious enemies starting within aura make Wisdom save or frightened until end of next turn. Success grants immunity to this aura for encounter. No accumulating paralysis or automatic damage.
+2. **Corrupting Bite:** empowered hit adds listed necrotic damage; Constitution save or disadvantage on next Strength check/attack before end of next turn. At T2/T3 heal up to listed amount and actual necrotic damage dealt, subject to shared budget. No ability score reduction.
+3. **Blood Frenzy:** passive advantage on first claw each turn against a living target below maximum HP. At T2/T3 a critical claw may heal listed amount, subject to budget; no additional damage.
+4. **Rotting Touch:** empowered hit adds listed necrotic; Constitution save or healing received halved (round down) until end of target's next turn. Does not prevent stabilization or Shadeclaw's Sacrifice. No stacking.
+5. **Undying Resilience:** on 0 HP Constitution save DC5+damage taken; success leaves 1 HP. Radiant damage or critical hit bypass without spending attempt. At T2/T3 resist nonmagical bludgeoning, piercing and slashing while active.
+6. **Spectral Terror:** move through creatures/objects as difficult terrain, take 1d10 force if ending inside object and move to nearest legal space. Action recharge 6: one conscious humanoid within 30 ft. (60 at T3) Charisma save or controlled for next turn only; may move safely and make one ordinary melee attack (boss attack bonus, H d6 bludgeoning) instead of normal action. Ends at end of that turn or earlier if expelled/suppressed. Target immune for encounter after save or effect ends. Shared hard-control limit applies.
+7. **Dark Arcana:** advantage on saves against spells. Arcane Bolt action, ranged spell attack 60 ft., H d10 lightning, force or necrotic (choose before roll). On hit, secondary enemies within 10 ft. of initial target make Dexterity saves or take half rolled damage; no damage on success. No repeated targets.
+8. **Reaper's Scythe:** passive claw reach +5 ft.; empowered hit adds listed necrotic. No death-save penalty, soul capture or resurrection restriction.
+9. **Mind Shatter:** enemy starting within aura Intelligence save or H d6 psychic, no reactions and disadvantage on next attack before end of turn. One save per target per turn, no stacking; shared exposure cap.
+10. **Despairing Strike:** empowered hit Charisma save or listed penalties until end of next turn. Never disadvantage on all saving throws. No additional damage.
+11. **Infernal Annihilation:** empowered hit adds H d6 fire. Alternatively Burst action recharge 6 (5–6 T3), enemies within listed radius Dexterity save, H d8 fire + H d8 necrotic, half each on success; no additional claws that turn.
+12. **Raise Undead:** action, summon one adjacent undead in accessible empty space, acts immediately after Umbraeth starting next round. Uses by tier, one active at a time. No bonus-action summon.
+13. **Charged Malice:** empowered hit adds H d6 lightning. At T2/T3 once per round when hit by melee, reaction deals listed lightning to attacker within reach, Constitution save half. Shared exposure cap; no automatic retaliation on every hit.
+14. **Tormented Hunger:** empowered hit adds H d6 psychic; Constitution save or listed condition until end of next turn. Shared hard-control limit; success grants immunity to this control effect for encounter.
+15. **Unending Regeneration:** heals listed amount at start of turn while at least 1 HP; fire or acid since previous turn suppresses next regeneration. Shared healing budget.
+16. **Master of Deception:** begins with listed copies using 2014 Mirror Image targeting probabilities for current copy count, copy AC10+current Dexterity modifier (use +2/+3/+4 by tier if no score tracked). Action once per encounter restores original copy count. No extra turns, attacks, or repeated recharge. Suppression removes copies; restoration does not recreate them for free.
+17. **Fearful Gaze:** Dread Gaze available from L1; affected hero must use available movement to retreat by safe route if possible, no forced Dash or hazard entry. Same saves/duration as base gaze; at T3 up to two targets.
+18. **Illusions of Madness:** action, visible enemy within 60 ft. Intelligence save or H d10 psychic and frightened until end of next turn; half damage/no fear on success. At T3 up to two targets, separate saves.
+19. **Bad Luck Aura:** first attack roll by an enemy within aura each round subtracts 1d4 (1d6 T3); never changes natural 20/1, saving throws, death saves or campaign dice. Cannot stack with itself.
+20. **Harvest Reaper:** at initiative 20 mark listed number of nonoverlapping 10-ft-radius circles within 60 ft., visible warning; at next initiative 20 circles erupt, Dexterity save H d10 slashing half, then disappear. Mark fresh circles only after resolving previous ones. Shared exposure cap; no monsters spawned.
 
-Only five distinct bottled types determine Umbraeth's powers. Consumed Essences and duplicate bottles do not grant extra powers, higher tiers or bonus HP. If more than five distinct types are acquired in the final simultaneous expedition, the party selects five before summoning.
+## Bottles and suppression
 
-**Smashing a bottled Essence (player tactic):** Umbraeth receives an echo of the five selected types. Heroes retain their absorbed abilities and physical bottles. A hero holding a filled vial of one of his five types can smash it as an action, permanently destroying that copy and suppressing its corresponding power until the end of Umbraeth's next turn. Spare bottles of the same type can also be used. This does not reverse summoning.
+A hero holding a filled vial of any selected summoning type may smash it as an action. Permanently destroy that copy; suppress corresponding power immediately until end of Umbraeth's next turn (including that turn). Spare copies of selected types work. Simultaneous suppression of different powers is legal. Re-smashing a currently suppressed type refreshes the same expiry rule, never stacks durations. Suppression does not reset uses, undo summoning, reduce base HP, or remove absorbed hero powers. Nonselected bottles do not suppress any power.
 
-## Random Umbraeth
-Roll **1d20 five times** and use those essences (reroll repeats). There are 15,504 possible combinations.
+## Combination review
 
-## Too strong?
-Five powers on top of the base form is a lot at **T1**. At L1–4, retain the five unique bottled summoning requirement; if necessary, reduce the strength or frequency of two powers as a DM difficulty adjustment.
+There are C(20,5) = 15,504 combinations. Shared limits apply to every combination; do not reroll the actual collected types. High-risk examples: Corruption/Decay/Annihilation/Malice/Torment share one empowered hit; Terror/Torment/Dread/Madness/Despair share control limits; Frenzy/Corruption/Suffering/Regeneration/Trickery share healing budget, bounded return attempts and copies. These are structural protections, not evidence of successful playtesting. Use [[Umbraeth Final Encounter]] for round order, clock and assistance.

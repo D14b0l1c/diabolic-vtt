@@ -16,10 +16,14 @@ audience: dm
 
 ![[Umbraeth, Lord of Shadows.jpg|320]]  ![[Umbraeth, Lord of Shadows token.png|120]]
 
-*This sheet is still blank in Roll20. Build it out in `planning/`.*
+*Large fiend, neutral evil. The mansion's master takes physical form only after midnight summoning.*
 
 ## Stats
-Base stats by party level: [[Umbraeth Scaling]] (essence buffs to be added later).
+Base statistics: [[Umbraeth Scaling]]. Exactly five selected powers: [[Umbraeth Essence Powers]]. Run the fight with [[Umbraeth Final Encounter]], including trust, suppression and phase tracking. No additional powers from consumed or duplicate Essences.
+
+## Manifestation
+
+His body incorporates visible motifs from the five selected types. At below half HP the shadow fractures; at one-quarter HP the trapped souls become audible. Neither threshold restores HP or grants extra attacks. Preserve the original art and token; describe the transformations aloud.
 
 ## Connections
 - Servant: [[Alistair Drevan]]
