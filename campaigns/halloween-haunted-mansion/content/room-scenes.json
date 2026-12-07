@@ -146,6 +146,32 @@
           0.3
         ]
       }
+    },
+    "06 Mummy Cursed Tomb": {
+      "player": "Fading orange lanterns light a sandy tomb, where scratching echoes beneath linen shrouds and a voice whispers, 'All gifts have a price.'",
+      "dm": "Enter by the south stairs; the north stairs are the alternate approach and where the sand doorway back to the hall forms. Keep a path around the central open sarcophagus and place the sealed burial relic token alongside it. Stage rolled Mummies on separate accessible squares beside the coffin, northwest urns and northeast jars; printed mummy and other scenery are not extra combatants. Telegraph Curse of the Pharaoh with the wall hieroglyphs: medium Religion or Investigation from a reachable adjacent square disarms the seal before touching the relic. Disturbing the sealed relic triggers a medium Wisdom save, H d8 necrotic, half on success; once. Heroes may decipher the seal or fight directly. The consecrated square beside the southeast circular seal prevents Mummies standing there from using Rotting Presence or Mummy Rot; discover it with medium Religion or observe the curse fading as a creature enters. Sandstorm heavily obscures everything beyond 15 ft. The curse awakes: the first hero touching treasure makes a scaled Wisdom save or has disadvantage on saves against Mummy abilities until the encounter ends or remove curse; once. Sealed tomb halves the speed of creatures moving on the floor after 5 rounds as sand reaches waist height; no automatic damage or further burial. On repeat visits place the marked sarcophagus token beside the southeast seal and telegraph the sand blast: opening it triggers a hard Dexterity save, H d10 bludgeoning, half on success. Award amber dust (Essence of Decay) beside the central coffin only after all required Mummies fall, one per successful committed group roll; clues only at earned milestones.",
+      "rolls": [
+        {
+          "label": "Curse of the Pharaoh (half on successful save)",
+          "dice": "H d8"
+        },
+        {
+          "label": "Sand blast (half on successful save)",
+          "dice": "H d10",
+          "repeat": true
+        }
+      ],
+      "arrival": {
+        "x": [
+          0.5,
+          0.44,
+          0.56
+        ],
+        "y": [
+          0.9,
+          0.8
+        ]
+      }
     }
   }
 }
