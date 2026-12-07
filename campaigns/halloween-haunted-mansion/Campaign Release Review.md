@@ -12,18 +12,11 @@ tags:
 
 Audit baseline: eadb1048975b6a75c68b07a79ec60255f1d1d047. This review distinguishes authored content, integrated content, implemented behavior and verified behavior. It does not authorize a release or merge other branches.
 
-## Integration blockers
+## Integration verification
 
-The baseline tree contains twenty monster profiles, twenty monster reference notes, twenty lairs plus entrance, two NPCs, the villain, player and DM guides and session templates. Essence Collection and Corruption and Candy Adjudication are present. The following supplemental notes are absent from this baseline and their source branches still exist:
+Rechecked remote main at 028054b0a289f1ab265b8c166a0a0be6f8411943. The complete tree includes all four previously missing supplemental documents: [[NPC Assistance and Trust]], [[Campaign Clock and Progression]], [[Narrative and Endings]] and [[Gameplay Balance Review]]. [[Essence Collection and Corruption]] and [[Candy Adjudication]] remain present. The DM guide links the four recovered notes. The Candy Adjudication reference to NPC Assistance and Trust now has a matching document. Umbraeth Scaling uses the highest reconciled unique bottled milestone progression, replacing the obsolete two-lair advancement rule. Umbraeth Final Encounter explicitly conditions the proposed numerical countdown on approval.
 
-| Missing note | Source branch | Source branch tip at prior handoff |
-|---|---|---|
-| NPC Assistance and Trust.md | dev/npc-final-review | 8b0d41444ef9a14b3158345364de80c26e6ab2dd |
-| Campaign Clock and Progression.md | dev/campaign-timing | 7358e38be083ae2d89380a4a4cf253dc68ac2f8a |
-| Narrative and Endings.md | dev/narrative-finalization | 911fb47323d3107b3304d78b9ea16f0c515fdf56 |
-| Gameplay Balance Review.md | dev/gameplay-balance | 22ac2f44b57810571ed011da0667f8e75e90fc9f |
-
-The Candy Adjudication note references the missing NPC note. The current villain scaling note should be checked for the superseded two-clears-per-level guidance after integrating the balance branch. Integrate or selectively reconcile the missing content through the normal maintainer workflow; verify retained files and links after vault synchronization. Do not assume a prior handoff means content was merged. Do not overwrite newer notes with entire older versions without comparing changes.
+The identified missing-document blocker is resolved. This is a targeted integration check, not a full wiki-link, asset-integrity or playtest audit. The earlier runtime inspection below remains historical; application development and release verification belong to the separate VTT workstream.
 
 ## Navigation and distribution
 
@@ -55,7 +48,7 @@ For a DM-assisted release, disclose manual procedures and use the Session and La
 
 ## Release gates
 
-- [ ] Integrate and verify the missing supplemental references; reconcile overlapping edits.
+- [x] Verify presence of the previously missing supplemental references and targeted progression/countdown corrections on the integrated tree.
 - [ ] Resolve all wiki links and asset references against the final tree, including Obsidian base views; check ambiguous basenames and aliases.
 - [ ] Verify original artwork and token paths remain intact and no private player details are introduced.
 - [ ] Run node --test app/tests/campaign-profiles.test.js against the final merged tree. The earlier maintainer report of 22 passing tests is historical, not a result for this baseline.
@@ -69,4 +62,8 @@ For a DM-assisted release, disclose manual procedures and use the Session and La
 
 ## Release disposition
 
-Campaign content is substantially authored, but integration, full link validation, runtime verification, explicit rule approvals and playtesting remain open. Do not label the campaign fully tested or the service secure. This review is documentation only; no application code, security controls, profile values or assets were changed.
+Campaign content development is complete for the planned scope. The identified integration blocker is resolved; full link validation, explicit rule approvals and playtesting remain open. Runtime verification belongs to the independent VTT workstream. A DM-assisted campaign playtest does not require completion of the generic engine or automated campaign mechanics. Do not label the campaign fully tested or the service secure. This review is documentation only; no application code, security controls, profile values or assets were changed.
+
+## Campaign playtest freeze
+
+Do not expand the storyline, add lairs or change approved numerical scaling during final validation. Record the chosen DM rulings for unresolved candy boundaries, granted Essence spells and daily use recovery, and whether the separate proposed countdown is approved. Until approved, the final countdown remains inactive. Use the existing gameplay balance matrix to record observations and propose changes after a trial. Separate campaign corrections from application defects; route the latter to independent dev/vtt-* branches. No new rule is approved merely by this checklist.
