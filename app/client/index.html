@@ -24,6 +24,19 @@
   <aside id="scene" class="dm-only">
     <header><b>Scene (DM)</b> <button id="sceneHide" class="mini" title="Hide the scene panel">◀</button></header>
     <section id="tracker"></section>
+<section id="monsterCombat" class="dm-only"><details><summary><b>Monster combat</b></summary>
+<label>Attacker <select id="mcAttacker"></select></label>
+<label>Target hero <select id="mcHero"></select></label>
+<p id="mcStats" class="hint"></p>
+<label>Effective target AC <input id="mcAC" type="number" min="0" max="100" value="10"></label>
+<label>Attack adjustment <input id="mcAdj" type="number" min="-99" max="99" value="0"></label>
+<label>Mode <select id="mcAdv"><option value="">Normal</option><option value="adv">Advantage</option><option value="dis">Disadvantage</option></select></label>
+<p class="hint">Confirm eligibility, range, action economy, candy modifiers and critical rules. Baseline damage only; use the profile for special attacks.</p>
+<button id="mcRoll" class="mini">Roll baseline attack</button>
+<details><summary>Level-gated abilities</summary><div id="mcAbilities"></div></details>
+<details open><summary>Attack results and confirmed damage</summary><div id="mcHistory"></div></details>
+<p id="mcStatus" role="status"></p>
+</details></section>
     <section id="dmDiceGuide" class="dm-only">
       <!-- Standard check wording below paraphrases the System Reference Document 5.1 (CC BY 4.0), see LICENSE-SRD.md -->
       <details>
@@ -216,5 +229,6 @@
 <script src="lookup.js"></script>
 <script src="encounter-controls.js"></script>
 <script src="room-check-controls.js"></script>
+<script src="monster-combat.js"></script>
 </body>
 </html>
