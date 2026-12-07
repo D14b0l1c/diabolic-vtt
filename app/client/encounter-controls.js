@@ -34,13 +34,18 @@ function renderEncounterControls(){
   const hero=playing();
   const roomRecords=records.filter(r=>r.sheetId===hero?.id);
   const vampire=catalog.maps.find(m=>m.url===viewMap())?.name==="01 Vampire Lair";
-  playerBox.hidden=!vampire&&!roomRecords.length;
+  const werewolf=catalog.maps.find(m=>m.url===viewMap())?.name==="02 Werewolf Hunting Grounds";
+  playerBox.hidden=!vampire&&!werewolf&&!roomRecords.length;
   playerBox.replaceChildren();
   if(roomRecords.length>encounterSeen&&typeof toast==="function")toast("The DM asks you to roll!","good");
   encounterSeen=roomRecords.length;
   if(vampire){
    const heading=document.createElement("h3");heading.textContent="Vampire Lair";playerBox.append(heading);
    const intro=document.createElement("p");intro.textContent="A faint waltz echoes through the chamber. Candlelight illuminates an ornate banquet table. Tell the DM what you want to investigate, touch or attempt.";playerBox.append(intro);
+  }
+  if(werewolf){
+   const heading=document.createElement("h3");heading.textContent="Werewolf Hunting Grounds";playerBox.append(heading);
+   const intro=document.createElement("p");intro.textContent="A moonlit clearing surrounds a wooden hunting lodge. Bloodstained grass and scattered debris lie ahead. Tell the DM whether you move quietly, investigate, hide, set a trap or explore.";playerBox.append(intro);
   }
   for(const r of roomRecords){
    const row=document.createElement("div");
@@ -79,6 +84,7 @@ function renderEncounterControls(){
  }
  // this campaign's scaled difficulties for the locked encounter level: tap one to fill in the DC
  renderVampireControls(map,L);
+ renderWerewolfControls(map,L);
  const quick=$("#encounterQuick"),key=String(L);
  if(quick.dataset.l!==key&&typeof Scaling!=="undefined"&&Scaling.traps){
   quick.dataset.l=key;
@@ -144,3 +150,41 @@ $("#encounterMonster").onclick=()=>{
    const b=document.createElement("button");b.className="mini";b.textContent=label+" · "+expr;b.onclick=()=>send({type:"roll",expr,label,secret:true});box.append(b," ");
   }
  }
+
+function renderWerewolfControls(map,L){
+ let box=$("#werewolfControls");
+ if(!box){box=document.createElement("section");box.id="werewolfControls";$("#encounterQuick").after(box);}
+ box.hidden=map?.name!=="02 Werewolf Hunting Grounds";
+ if(box.hidden)return;
+ const repeat=(state.visits?.[map.name]?.count||0)>1;
+ const key=L+":"+repeat;
+ if(box.dataset.key===key)return;
+ box.dataset.key=key;box.replaceChildren();
+ const H=Math.ceil(L/2),medium=12+Math.floor(L/3),hard=14+Math.floor(L/2),easy=10+Math.floor(L/4),dc=10+Math.floor(L/2);
+ const add=(tag,value)=>{const el=document.createElement(tag);el.textContent=value;box.append(el);};
+ add("h3","Werewolf Hunting Grounds — DM runbook");
+ add("p","South dirt path entry; northwest lodge clue; bloodstained clearing and surrounding trees. Each precombat round: move quietly or set a trap. Stealth failure: one werewolf rakes one hero and vanishes. Successful trap setup restrains one werewolf for one round at combat start. Bear trap: piercing damage and stuck until freed. Once per encounter, first surviving werewolf below half HP may retreat into accessible trees and return one round later.");
+ add("p","Twists: 1–2 Full Moon (first attack per round advantage); 3–4 Lost Child's Mitten (easy Perception, one lure); 5–6 Hunt Is On (surround using existing monsters). Do not reroll committed expedition dice or add minions.");
+ const checks=[
+ ["Move quietly","dex","Stealth","check",medium,repeat],
+ ["Set a hunting trap","wis","Survival","check",medium,repeat],
+ ["Set a trap — Wisdom","wis","","check",medium,repeat],
+ ["Track the werewolf","wis","Survival","check",medium,false],
+ ["Search surroundings","wis","Perception","check",hard,repeat],
+ ["Pull free","str","","check",medium,false],
+ ["Investigate blood and remains","int","Investigation","check",medium,false],
+ ["Search for mitten (twist only)","wis","Perception","check",easy,false],
+ ["Search hunting lodge","int","Investigation","check",medium,false],
+ ["Bottle Essence of Frenzy","wis","","save",15,false],
+ ...(L>=7?[["Howl of Terror","wis","","save",dc,false]]:[]),
+ ...(L>=9?[["Pounce","str","","save",dc,false]]:[]),
+ ...(L>=10?[["Cursed Bite","con","","save",dc,false]]:[])
+ ];
+ for(const [label,ability,skill,kind,target,adv] of checks){
+  const b=document.createElement("button");b.className="mini";b.textContent=label+" · DC "+target;
+  b.onclick=()=>{$("#encounterKind").value=kind;$("#encounterAbility").value=ability;$("#encounterSkill").value=skill;$("#encounterTargetDC").value=target;$("#encounterAdv").value=adv?"adv":"";$("#encounterLabel").value=label;encounterBonus();};box.append(b," ");
+ }
+ add("p","Silver or fire suppresses regeneration; magical and silvered weapons bypass resistance at L6+. Resolve damage, restraint and other consequences manually. Stick distraction: werewolf Wisdom save DC 10. Award Essence only after all required monsters are defeated.");
+ const rolls=[["Failed stealth — slashing",H+"d8"],["Bear trap — piercing",H+"d10"],["Werewolf attack","1d20+"+(3+H)],["Bite / Claws / Spear",(1+Math.floor(L/4))+"d8+"+H],...(L>=7?[["Howl recharge (6)","1d6"]]:[]),...(L>=13?[["Moon Frenzy recharge ("+(L>=20?"4–6":"5–6")+")","1d6"]]:[])];
+ for(const [label,expr] of rolls){const b=document.createElement("button");b.className="mini";b.textContent=label+" · "+expr;b.onclick=()=>send({type:"roll",expr,label,secret:true});box.append(b," ");}
+}
