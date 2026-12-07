@@ -1,8 +1,22 @@
 // Diabolic VTT - initiative tracker (one per room), shown as a strip across the top of the map
+// The room jumper is stage-relative, but the scene/menu tabs are viewport-relative.
+function syncInitOverlayOffset() {
+  const bar = $("#initBar"), stage = $("#stage"), root = document.documentElement;
+  if (bar.hidden) {
+    root.removeAttribute("data-init-visible");
+    root.style.removeProperty("--init-overlay-top");
+    stage.style.removeProperty("--init-room-top");
+    return;
+  }
+  const bottom = bar.getBoundingClientRect().bottom, gap = 8;
+  root.style.setProperty("--init-overlay-top", Math.ceil(bottom + gap) + "px");
+  stage.style.setProperty("--init-room-top", Math.ceil(bottom - stage.getBoundingClientRect().top - stage.clientTop + gap) + "px");
+  root.setAttribute("data-init-visible", "");
+}
 function renderInit() {
   const bar = $("#initBar"), it = (state.init || {})[viewMap()];
-  if (!it || !it.order.length) { bar.hidden = true; return; }
-  if (document.activeElement?.matches("input[data-id]") && bar.contains(document.activeElement)) return; // DM is typing a value
+  if (!it || !it.order.length) { bar.hidden = true; syncInitOverlayOffset(); return; }
+  if (document.activeElement?.matches("input[data-id]") && bar.contains(document.activeElement)) { syncInitOverlayOffset(); return; } // DM is typing a value
   bar.hidden = false;
   const dm = isDM();
   bar.innerHTML = `<div class="init-head"><span class="rnd">Round ${it.round}</span>` + (dm ? `<span class="ctl"><button data-a="initPrev" aria-label="Previous turn">◀</button><button data-a="initNext" class="next">Next turn ▶</button><button data-a="initEnd">End</button></span>` : "") + `</div><div class="init-list" aria-label="Initiative order">` + it.order.map((o, i) => {
@@ -21,7 +35,15 @@ function renderInit() {
     if (entry.left < viewport.left || entry.right > viewport.right)
       list.scrollTo({ left: list.scrollLeft + entry.left - viewport.left, behavior: "instant" });
   }
+  syncInitOverlayOffset();
 }
+// Recalculate when wrapping, viewport resizing or layout changes alter the strip size.
+if (typeof ResizeObserver !== "undefined") {
+  const initOverlayObserver = new ResizeObserver(syncInitOverlayOffset);
+  initOverlayObserver.observe($("#initBar"));
+  initOverlayObserver.observe($("#stage"));
+}
+window.addEventListener("resize", syncInitOverlayOffset);
 $("#initBar").addEventListener("click", e => {
   const a = e.target.dataset.a, rm = e.target.dataset.rm;
   if (a === "initEnd" && !confirm("End combat in this room?")) return;

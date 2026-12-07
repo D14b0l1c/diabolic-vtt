@@ -228,6 +228,17 @@ body.menu-closed aside:not(#scene) { display: none; }
   aside .tab.chat #log { min-height: 120px; }
 }
 
+/* Phone-width combat overlays use the measured bottom of the initiative strip. */
+@media (max-width: 900px) {
+  html[data-init-visible] #roomJump {
+    top: var(--init-room-top); bottom: auto;
+    max-height: calc(100% - var(--init-room-top) - 8px); overflow-y: auto;
+  }
+  html[data-init-visible] #sceneShow {
+    top: var(--init-overlay-top); transform: none;
+  }
+}
+
 /* Devil's Die and profile-based monster panel */
 .die { border: 1px solid var(--line); border-radius: 8px; padding: 6px; margin: 4px 0; }
 .die select { margin: 4px 4px 0 0; }
