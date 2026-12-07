@@ -40,6 +40,22 @@ Read the current lair's entrance, encounter setup, twists and repeat sections be
 | Medium | 12 + floor(L/3) | H d8 |
 | Hard | 14 + floor(L/2) | H d10 |
 
+Worked values for the levels this campaign can reach (starting levels 1–4 plus up to five milestones). Each cell is DC · failed damage.
+
+| L | H | Easy | Medium | Hard |
+|---|---|---|---|---|
+| 1 | 1 | 10 · 1d6 | 12 · 1d8 | 14 · 1d10 |
+| 2 | 1 | 10 · 1d6 | 12 · 1d8 | 15 · 1d10 |
+| 3 | 2 | 10 · 2d6 | 13 · 2d8 | 15 · 2d10 |
+| 4 | 2 | 11 · 2d6 | 13 · 2d8 | 16 · 2d10 |
+| 5 | 3 | 11 · 3d6 | 13 · 3d8 | 16 · 3d10 |
+| 6 | 3 | 11 · 3d6 | 14 · 3d8 | 17 · 3d10 |
+| 7 | 4 | 11 · 4d6 | 14 · 4d8 | 17 · 4d10 |
+| 8 | 4 | 12 · 4d6 | 14 · 4d8 | 18 · 4d10 |
+| 9 | 5 | 12 · 5d6 | 15 · 5d8 | 18 · 5d10 |
+
+In the tabletop, the Scene panel shows the three values for the locked level: tap a DC to use it for a requested roll, or tap the dice to roll the damage in secret.
+
 Use the specific check or save named in the lair. Half damage on a successful save/check only when applicable under the trap's rules; explicit room consequences override the baseline. Do not roll damage before a trigger occurs. Do not ask for repeated rolls for the same action unless the room specifies a repeat trigger. Use passive perception where appropriate. Ordered milestone clues must not be blocked by a successful check requirement.
 
 Example: Vampire Lair dance-floor crossing uses Dexterity (Performance or Acrobatics) against medium DC; on failure H d8 necrotic and pull 10 ft toward the throne. At L4 this is DC13, 2d8 damage. Consult the complete room note for the trigger and repeat crossing.
