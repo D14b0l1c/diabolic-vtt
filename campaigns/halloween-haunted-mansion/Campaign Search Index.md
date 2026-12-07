@@ -30,3 +30,9 @@ DM reference. Search Obsidian by tag: #halloween-mansion, #dnd/5e, #audience/pla
 Suggested GitHub repository topics: dnd, dungeons-and-dragons, dnd-5e, halloween, haunted-mansion, tabletop-rpg, virtual-tabletop, obsidian, campaign, ttrpg, dungeon-master, adventure.
 
 Git commit and blob SHA hashes provide version identification, not search ranking. Search engines decide whether and when to index public pages. Do not publish DM-only information as marketing copy.
+
+## Release verification
+- [[Campaign Release Review]] — integration gaps, manual VTT procedures and release gates.
+- [[Essence Collection and Corruption]] — inventory and milestone adjudication.
+- [[Candy Adjudication]] — cumulative modifiers and pending numerical defaults.
+- [[Umbraeth Final Encounter]] — final combat procedure.
