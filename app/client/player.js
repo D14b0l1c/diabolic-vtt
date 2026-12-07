@@ -96,16 +96,35 @@ function heroWizard() {
   box.innerHTML = `<div class="tm-card"><h2>Make a new hero</h2>
     <label class="wz">1. What is your hero's name?<input id="wzName" maxlength="40" value="${esc(me.name)}"></label>
     <div class="wz">2. What kind of hero?<div class="wz-cls">${Object.keys(HIT_DIE).map(c => `<button type="button" data-cls="${c}">${c}</button>`).join("")}</div></div>
-    <p class="hint">3. Tap Start playing. You can add a picture and fill in your hero sheet afterwards.</p>
+    <div class="wz">3. Your token on the map
+      <div class="wz-tok"><span id="wzPrev" class="mh-pic mh-letter">?</span>
+        <div class="wz-tokbtns"><label class="btn" id="wzPicBtn">Use a picture<input type="file" id="wzPic" accept="image/*" hidden></label><button type="button" id="wzLetter" class="on">Use a letter</button></div></div></div>
+    <p class="hint">Then tap Start playing. You can change the picture and fill in your hero sheet any time.</p>
     <div class="tm-row"><span></span><button type="button" id="wzCancel" class="ghost">Cancel</button><button type="button" id="wzGo" class="go">Start playing</button></div></div>`;
   document.body.appendChild(box);
-  box.onclick = e => {
+  let blob = null, blobUrl = "";
+  const prev = () => { // show the picture token, or the first letter of the name
+    const p = box.querySelector("#wzPrev"), n = box.querySelector("#wzName").value.trim();
+    if (blob) { p.className = "mh-pic"; p.style.backgroundImage = `url(${blobUrl})`; p.textContent = ""; }
+    else { p.className = "mh-pic mh-letter"; p.style.backgroundImage = ""; p.textContent = (n.match(/[A-Za-z0-9]/) || ["?"])[0].toUpperCase(); }
+    box.querySelector("#wzLetter").classList.toggle("on", !blob); box.querySelector("#wzPicBtn").classList.toggle("on", !!blob);
+  };
+  box.querySelector("#wzName").oninput = prev;
+  box.querySelector("#wzPic").onchange = async e => {
+    const f = e.target.files[0]; e.target.value = ""; if (!f) return;
+    const b = await makeToken(f); if (!b) return;
+    if (blobUrl) URL.revokeObjectURL(blobUrl); blob = b; blobUrl = URL.createObjectURL(b); prev();
+  };
+  prev();
+  box.onclick = async e => {
     const t = e.target;
+    if (t.id === "wzLetter") { blob = null; prev(); }
     if (t.dataset.cls) { cls = t.dataset.cls; box.querySelectorAll("[data-cls]").forEach(b => b.classList.toggle("on", b === t)); }
     if (t.id === "wzCancel") box.remove();
     if (t.id === "wzGo") {
       const name = box.querySelector("#wzName").value.trim() || me.name, hp = HIT_DIE[cls] || 8;
-      const s = { id: newId(), name, cls, level: 1, hp, hpMax: hp, ac: 10, speed: 30, hitDice: "1d" + hp,
+      t.disabled = true; const token = blob ? await uploadToken(blob, name) : "";
+      const s = { id: newId(), name, cls, level: 1, hp, hpMax: hp, ac: 10, speed: 30, hitDice: "1d" + hp, ...(token ? { token } : {}),
         abil: { str: 10, dex: 10, con: 10, int: 10, wis: 10, cha: 10 }, saves: {}, skills: {}, attacks: [], death: { s: 0, f: 0 } };
       (state.sheets = state.sheets || []).push({ ...s, owner: me.name });
       localStorage.setItem("dvtt-play", s.id); mhChoosing = false;

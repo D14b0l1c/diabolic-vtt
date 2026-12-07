@@ -402,6 +402,7 @@ function act(a) {
     case "campaign": {
       if (!dm) return; const c = state.campaign;
       if ("round" in a) { const r = num(a.round, 0, 10, c.round); if (r !== c.round) { c.lockL = null; if (r > c.round) state.expedition = null; } c.round = r; }
+      if (a.reset) { c.round = 0; c.lockL = null; state.expedition = null; chat({ sys: true, secret: true, text: "🔒 Clock reset to 7:00 PM (round 0)." }); }
       if ("lock" in a) c.lockL = a.lock ? partyL() : null;
       if ("trust" in a) c.trust = num(a.trust, -10, 10, c.trust);
       if (Array.isArray(a.essences)) c.essences = [...new Set(a.essences.map(e => clean(e, 40)))].slice(0, 20);

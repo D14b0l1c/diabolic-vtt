@@ -29,8 +29,10 @@ async function renderTracker() {
   const min = 19 * 60 + 30 * r, h = Math.floor(min / 60), time = `${((h + 11) % 12) + 1}:${String(min % 60).padStart(2, "0")} ${h >= 12 && h < 24 ? "PM" : "AM"}`;
   box.innerHTML = `<h3>Campaign tracker</h3>
     <div class="trk">
-      <div>🕰 <b>${time}</b> · Round <b>${r}</b>/10
-        <button class="mini" data-a="rminus">−</button><button class="mini" data-a="rplus">Next round (clock strikes)</button></div>
+      <div class="clock-now">🕰 <b>${time}</b> · Round <b>${r}</b>/10</div>
+      <div class="clock-btns"><button class="mini" data-a="rminus" title="Move the clock back 30 minutes (one round)" ${r <= 0 ? "disabled" : ""}>− 30 min</button><button class="mini" data-a="rup" title="Move the clock forward 30 minutes (one round) without announcing it" ${r >= 10 ? "disabled" : ""}>+ 30 min</button><button class="mini" data-a="rreset" title="Back to 7:00 PM, round 0">Reset clock</button></div>
+      <div><button class="mini enc" data-a="rplus" title="Advance one round and announce it to everyone" ${r >= 10 ? "disabled" : ""}>Next round (clock strikes)</button>
+        <small class="dimtxt">+ / − fix the clock quietly. "Next round" tells the players.</small></div>
       ${dieBox(c)}
       <div>Essences bottled (unique): <b class="${n >= 5 ? "ok" : ""}">${n}/5</b>${n >= 5 ? " · ready to summon Umbraeth!" : ""}</div>
       <details data-k="trk-ess" ${openKeys.has("trk-ess") ? "open" : ""}><summary>Pick bottled Essences</summary>
@@ -84,6 +86,8 @@ $("#tracker").addEventListener("click", e => {
   }
   if (a === "rplus") return send({ type: "campaign", round: r + 1, announce: true });
   if (a === "rminus") return send({ type: "campaign", round: r - 1 });
+  if (a === "rup") return send({ type: "campaign", round: r + 1 });
+  if (a === "rreset") { if (confirm("Reset the clock to 7:00 PM, round 0? This also clears this round's Devil's Die rolls.")) send({ type: "campaign", round: 0, reset: true }); return; }
 });
 $("#tracker").addEventListener("change", e => {
   const c = state.campaign || {};
