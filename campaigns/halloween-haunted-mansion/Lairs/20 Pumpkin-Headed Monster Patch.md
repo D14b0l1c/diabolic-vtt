@@ -34,6 +34,22 @@ D20 result 19; original map 21 x 23. Place props in accessible positions, not ne
 - **Clue:** an appropriate prop may deliver the next ordered clue only upon new highest unique bottled milestone. No premature guest identities or storyline revelations.
 - **Exit:** harvest arch opens to hall.
 
+## Original map — tactical staging
+
+**Encounter identity:** Sever the glowing roots in the cluttered pumpkin enclosure.
+
+North is the top of the original map. Place props and monsters on reachable grid squares; solid terrain blocks movement, and cover applies when it obstructs an attack. Printed scenery is not an extra combatant. These staging notes use the existing scaling, traps, twists, repeat rules, clue milestones and Essence awards, not additional mandatory checks or damage. Preserve the original map, dimensions and assets.
+
+| Visible feature | DM staging and interaction |
+|---|---|
+| South plank threshold and north lit opening | Entry and alternate/return where accessible. |
+| Large glowing northwest, northeast and southeast pumpkins | Place three lantern-root tokens on reachable adjacent floor; other pumpkins scenery. |
+| Northeast wooden stair platform | Approach to northeast root; no invented upper room. |
+| Central planks and tangled vines | Keep navigable lane; mark selected vine-heavy squares for difficult terrain or twist. |
+| West crates, southwest slatted platform and east barrels | Cover/difficult terrain as appropriate; choose one carved pumpkin for effigy and a different one for repeat burst. |
+
+**Run at the table:** Stage rolled Monsters on open floor near lanterns. Players identify and sever or attack roots using existing rules; fight directly remains possible. Use active vine zone/effigy only as written. Seed Essence near last defeat or center; clue at accessible crate; north harvest opening returns.
+
 ## Encounter setup
 
 Each group rolls D6; identical twist effects apply once. Scaled save DC uses profile; medium DC 12 + floor(L/3), easy DC 10 + floor(L/4).

@@ -34,6 +34,22 @@ D20 result 9; original map 21 x 24. Place props in accessible positions, not nec
 - **Clue:** an appropriate prop may deliver the next ordered clue only upon new highest unique bottled milestone. No premature guest identities or storyline revelations.
 - **Exit:** miniature front door opens to hall.
 
+## Original map — tactical staging
+
+**Encounter identity:** Cut the shared tether before dolls transfer to spare bodies.
+
+North is the top of the original map. Place props and monsters on reachable grid squares; solid terrain blocks movement, and cover applies when it obstructs an attack. Printed scenery is not an extra combatant. These staging notes use the existing scaling, traps, twists, repeat rules, clue milestones and Essence awards, not additional mandatory checks or damage. Preserve the original map, dimensions and assets.
+
+| Visible feature | DM staging and interaction |
+|---|---|
+| North double door | Entry and return; south window is not exit. |
+| Northwest staircase and railing | Cover where appropriate; no invented second floor. |
+| Central rug and tea table | Tea Party interaction at reachable adjacent seats. |
+| West sideboard and east cabinet | Place music box token at accessible west sideboard edge; clue at cabinet. |
+| Printed dolls along north/east walls and scattered chairs | Assign rolled Dolls and empty-vessel tokens to distinct accessible squares; other printed figures inert. |
+
+**Run at the table:** Mark three thread interaction points at north doll row, east cabinet and rug edge; use existing Cut the Strings or box counterplay and exact vessel limits. Dollhouse walls leave path to entry/table; Strings moves only on safe ground. Repeat snare near chandelier. Heart Essence on tea table after required defeats; north door returns.
+
 ## Encounter setup
 
 Each group rolls D6; identical twist effects apply once.
