@@ -83,7 +83,7 @@ This is on purpose: the campaign **pushes the party to team up**. A lower-level 
 When a split party's rolls land on the **same number**, every group goes through to the **same lair**: they burst in from different sides and **everyone fights together**.
 - **Each group rolls its own D4 monster quantity and D6 twist.** Sum quantities for matching destinations; identical twists apply once.
 - **All rolled monsters use the locked L** with full individual HP and no extra attack modifier for merged groups.
-- Each committed roll yields one Essence (two matching groups = two copies). Only the first bottled copy of each type advances progress and unlocks the next ordered clue; a hero cannot absorb the same kind twice.
+- Each committed roll yields one Essence (two matching groups = two copies). Only the first existing bottled copy of each type advances current progress; only a newly achieved highest reconciled milestone unlocks the next ordered clue; a hero cannot absorb the same kind twice.
 - Initiative: everyone rolls together; groups can help each other freely.
 
 ### Going back into a lair (a repeated roll)
@@ -93,7 +93,7 @@ When a split party's rolls land on the **same number**, every group goes through
 - **Twist:** roll the d6 again; on a repeat, use the next row down (6 wraps to 1).
 - **Trap:** the old trap is still there **and** the heroes know it (advantage on the save), but there's a new one at hard DC.
 - **Essence:** a second copy of the same Essence. A hero can't absorb the same kind twice (bottle it, or another hero takes it).
-- **Clue:** unlock the next ordered clue only if a new distinct bottled type advances the summoning objective.
+- **Clue:** unlock the next ordered clue only if the reconciled count reaches a previously unachieved highest milestone.
 - **Umbraeth:** duplicates and consumed Essences do not empower him. Only the five distinct bottled summoning types determine his powers. See [[Umbraeth Essence Powers]].
 
 ### Alistair clues (one per unique bottled Essence milestone, in order)
@@ -107,7 +107,7 @@ When a split party's rolls land on the **same number**, every group goes through
 
 ### Clue delivery and optional investigation (DM only)
 
-Unlock exactly one ordered clue for each newly secured distinct bottled Essence, not each lair clear. Consumed or duplicate Essences unlock no clue; the expedition round still costs 30 minutes. Resolve simultaneous expeditions at reunion and deliver any newly unlocked clues in order before summoning. Clues 1–4 may appear in a lair or among recovered possessions in the hall if the containment result is not known until return; clue 5 is inside the Grandfather Clock. Never require a successful check, positive trust, or a specific door to obtain a required clue. Do not expose future revelations early.
+Unlock exactly one ordered clue for each newly achieved highest reconciled unique bottled milestone, not each lair clear or replacement bottle. Consumed or duplicate Essences unlock no clue; the expedition round still costs 30 minutes. Resolve simultaneous expeditions at reunion and deliver any newly unlocked clues in order before summoning. Clues 1–4 may appear in a lair or among recovered possessions in the hall if the containment result is not known until return; clue 5 is inside the Grandfather Clock. Never require a successful check, positive trust, or a specific door to obtain a required clue. Do not expose future revelations early.
 
 | Clue | Alistair's response |
 |---|---|
@@ -201,3 +201,4 @@ Each lair's **Scene** section has a read-aloud, trap, fight, clue spot and Essen
 
 For operational NPC adjudication, including distinct trust events, merged groups and stasis, follow [[NPC Assistance and Trust]].
 See [[Campaign Clock and Progression]] for expedition finalization, early completion, midnight summoning and the separation of expedition time from final combat rounds.
+See [[Narrative and Endings]] for optional lair staging, gated clue delivery, manifestation motifs and outcome narration. Existing mechanics and lore remain authoritative.
