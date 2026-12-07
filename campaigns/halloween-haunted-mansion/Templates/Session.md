@@ -78,3 +78,7 @@ audience: dm
 - Shared cumulative Trick totals by attribute, speed, AC, attack and critical range:
 - Rotten Trick selected statistic / Restoration resolution / death-related personal reset:
 - Hidden discovery claimed / quantity and resolved result count per hero:
+## NPC adjudication record
+- Distinct event identifier / score before and after / group communication:
+- Trust snapshot at summoning / support used this round / extra support used / light revelation expiry:
+- Stasis hero / sacrificed bottle identifier / pending and newly earned levels / updated maximum HP / return HP:
