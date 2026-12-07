@@ -39,6 +39,9 @@ os.makedirs(os.path.join(OUT, STORY_DIR))
 for f in PLANNING_KEEP:
     shutil.copy2(os.path.join(SRC, "Planning", f), os.path.join(OUT, STORY_DIR, f))
 shutil.copytree(os.path.join(a.vault, "Templates"), os.path.join(OUT, "Templates"))
+# structured room data for the tabletop (room checks, room scenes), if the campaign has any
+if os.path.isdir(os.path.join(SRC, "content")):
+    shutil.copytree(os.path.join(SRC, "content"), os.path.join(OUT, "content"))
 
 # --- ROOT NOTES: guides and other top-level notes (Home is rewritten below) ---
 for f in os.listdir(SRC):

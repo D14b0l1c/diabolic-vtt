@@ -99,38 +99,31 @@ function letterUrl(name) {
   return `/letter/${ch}-${h}.svg`;
 }
 const heroUrl = sh => sh.token || letterUrl(sh.name);
+let sceneCache = { at: 0, rooms: {} };
+function roomScenes() { // optional campaign data, re-read at most every 5 s
+  if (Date.now() - sceneCache.at > 5000) {
+    let rooms = {};
+    try { const p = JSON.parse(read("content/room-scenes.json") || "{}"); if (p.version === 1 && p.rooms && typeof p.rooms === "object") rooms = p.rooms; } catch {}
+    sceneCache = { at: Date.now(), rooms };
+  }
+  return sceneCache.rooms;
+}
 function putSheetToken(sh, map) { // move (or create) a hero's token into a room
   let t = state.tokens.find(t => t.sheetId === sh.id);
   if (!t) { t = { id: crypto.randomUUID(), url: heroUrl(sh), name: sh.name, kind: "player", owner: sh.owner, sheetId: sh.id, size: 1, hidden: false }; state.tokens.push(t); }
   const SPOT = [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, 1], [1, -1], [-1, -1]]; // heroes arrive side by side, not stacked
   const n = state.tokens.filter(o => o !== t && o.sheetId && o.map === map).length, [dx, dy] = SPOT[n % SPOT.length];
-  // Vampire map: three clear columns in the south-central entry corridor.
-  // Grid coordinates are zero-based; use square centres and avoid occupied hero squares.
-  const roomName = catalog().maps.find(m => m.url === map)?.name;
-  const entry = roomName === "01 Vampire Lair";
-  const hunting = roomName === "02 Werewolf Hunting Grounds";
+  // A campaign can say where heroes arrive in a room (content/room-scenes.json: arrival.x / arrival.y as fractions of the map,
+  // x = preferred columns, y = [first row, last row]); they fill free squares from the first row. Otherwise: around the middle.
   let x = 0.5 + dx * 0.06, y = 0.5 + dy * 0.06;
-  if (entry) {
-    const cols = state.grid[map] || 34;
-    const occupied = state.tokens.filter(o => o !== t && o.map === map && o.sheetId);
-    const candidates = [];
-    for (let row = Math.floor(cols * 0.95); row >= Math.floor(cols * 0.77); row--)
-      for (const col of [Math.floor(cols * 0.5), Math.floor(cols * 0.5)-1, Math.floor(cols * 0.5)+1])
-        candidates.push({ x: (col+0.5)/cols, y: (row+0.5)/cols });
-    const spot = candidates.find(p => !occupied.some(o => Math.abs(o.x-p.x)<0.9/cols && Math.abs(o.y-p.y)<0.9/cols));
-    // Keep unusually large groups at the entrance even if all marked squares are filled.
-    ({x,y} = spot || candidates[n % candidates.length]);
-  }
-  if (hunting) {
-    const cols = state.grid[map] || 19;
-    const occupied = state.tokens.filter(o => o !== t && o.map === map && o.sheetId);
-    // Southern path: keep arrival points above the forest border and on the open path.
-    const candidates = [];
-    for (let row = Math.floor(cols * 0.88); row >= Math.floor(cols * 0.70); row--)
-      for (const col of [Math.floor(cols * 0.59), Math.floor(cols * 0.64), Math.floor(cols * 0.54)])
-        candidates.push({ x: (col+0.5)/cols, y: (row+0.5)/cols });
-    const spot = candidates.find(p => !occupied.some(o => Math.abs(o.x-p.x)<0.9/cols && Math.abs(o.y-p.y)<0.9/cols));
-    ({x,y} = spot || candidates[n % candidates.length]);
+  const room = catalog().maps.find(m => m.url === map), arr = room && roomScenes()[room.name]?.arrival;
+  if (arr && Array.isArray(arr.x) && Array.isArray(arr.y) && arr.x.length && arr.y.length === 2 && [...arr.x, ...arr.y].every(v => typeof v === "number" && v >= 0 && v <= 1)) {
+    const cols = state.grid[map] || room.cols || 30, occupied = state.tokens.filter(o => o !== t && o.map === map && o.sheetId);
+    const r0 = Math.floor(cols * arr.y[0]), r1 = Math.floor(cols * arr.y[1]), step = r0 > r1 ? -1 : 1, candidates = [];
+    for (let row = r0; step > 0 ? row <= r1 : row >= r1; row += step)
+      for (const fx of arr.x.slice(0, 12)) candidates.push({ x: (Math.floor(cols * fx) + 0.5) / cols, y: (row + 0.5) / cols });
+    const spot = candidates.find(p => !occupied.some(o => Math.abs(o.x - p.x) < 0.9 / cols && Math.abs(o.y - p.y) < 0.9 / cols));
+    ({ x, y } = spot || candidates[n % candidates.length]);
   }
   Object.assign(t, { map, x, y, url: heroUrl(sh), name: sh.name });
 }
@@ -540,6 +533,29 @@ function act(a) {
     case "initEnd": if (!dm) return; delete state.init[a.map]; break;
 
     // ----- campaign tracker and story progress (DM) -----
+    // start the campaign over: clock, Devil's Die, Essences, trust, clues, visits, story ticks, fights, monsters and roll history.
+    // Heroes are kept (healed, back in the first room, same level) unless a.heroes === "delete".
+    // The previous state is written next to the state file first, so a mistaken reset can be undone by hand.
+    case "campaignReset": {
+      if (!dm) return;
+      try { fs.writeFileSync(path.join(DATA, "state-before-reset.json"), JSON.stringify(state)); } catch {}
+      const first = (catalog().maps[0] || {}).url || state.map;
+      state.campaign = { round: 0, trust: 0, essences: [], clues: [false, false, false, false, false], lockL: null };
+      state.expedition = null; state.visits = {}; state.progress = {}; state.init = {}; state.encounterRolls = []; state.monsterCombatRolls = [];
+      state.map = first;
+      if (a.heroes === "delete") { state.sheets = []; state.tokens = []; }
+      else {
+        state.tokens = state.tokens.filter(t => t.sheetId);
+        for (const sh of state.sheets) {
+          if (Number.isFinite(sh.hpMax)) sh.hp = sh.hpMax;
+          sh.temp = 0; delete sh.death; sh.room = first; putSheetToken(sh, first);
+        }
+        state.tokens.forEach(t => { t.conds = []; t.hidden = false; });
+      }
+      state.chat = [];
+      chat({ sys: true, text: "🕰 A new night begins. The Grandfather Clock reads 7:00 PM." });
+      break;
+    }
     case "campaign": {
       if (!dm) return; const c = state.campaign;
       if ("round" in a) { const r = num(a.round, 0, 10, c.round); if (r !== c.round) { c.lockL = null; if (r > c.round) state.expedition = null; } c.round = r; }

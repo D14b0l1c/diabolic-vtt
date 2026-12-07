@@ -6,12 +6,12 @@ function renderLairGroups(){
  if(!isDM())return;
  const heroes=state.sheets||[],ex=state.expedition,maps=(catalog.maps||[]).filter(m=>lairMonster(m.url));
  const available=ex?maps.filter(m=>ex.dest.some(d=>d.map===m.url)):maps;
- const key=JSON.stringify([heroes.map(h=>[h.id,h.name]),available.map(m=>[m.url,m.name]),ex?.dest?.map(d=>[d.map,d.groups])]);
+ const key=JSON.stringify([heroes.map(h=>[h.id,h.name,h.owner]),available.map(m=>[m.url,m.name]),ex?.dest?.map(d=>[d.map,d.groups])]);
  if(key!==lairFormKey){
   lairFormKey=key;
   const box=$("#lairGroupMembers"),old=new Set([...box.querySelectorAll("input:checked")].map(c=>c.value));
   box.replaceChildren();
-  for(const h of heroes){const label=document.createElement("label"),c=document.createElement("input");c.type="checkbox";c.value=h.id;c.checked=old.has(h.id);label.append(c,document.createTextNode(" "+h.name));box.append(label,document.createElement("br"));}
+  for(const h of heroes){const label=document.createElement("label"),c=document.createElement("input");c.type="checkbox";c.value=h.id;c.checked=old.has(h.id);label.append(c,document.createTextNode(" "+h.name+(h.owner?" ("+h.owner+")":"")));box.append(label,document.createElement("br"));}
   encounterOptions($("#lairGroupMap"),available.map(m=>[m.url,m.name]));
   lairSelectCommitted();
  }
@@ -25,7 +25,7 @@ function renderLairGroups(){
  }
  const m=lairMonster(viewMap()),group=groups.find(g=>g.map.url===viewMap());
  const context=$("#lairGroupContext");
- context.textContent=group?"Members: "+group.heroes.map(h=>h.name).join(", ")+" · "+group.monster.name: "";
+ context.textContent=group?"In this lair: "+group.heroes.map(h=>h.name).join(", ")+" · "+group.monster.name:groups.length?"Click a group to open its lair.":"No groups yet. Create one below, or roll the Devil's Die in the Expedition box.";
  const ck=JSON.stringify([viewMap(),m?.name]);
  if(ck!==lairContextKey){
   lairContextKey=ck;
@@ -48,7 +48,7 @@ $("#lairGroupOpen").onclick=async()=>{
  const map=$("#lairGroupMap").value,m=lairMonster(map),members=[...$("#lairGroupMembers").querySelectorAll("input:checked")].map(c=>c.value),status=$("#lairGroupStatus"),button=$("#lairGroupOpen");
  if(!m||!members.length){status.textContent="Select a lair and at least one hero.";return;}
  const manual=!state.expedition;
- if(!confirm(manual?"Open a manual encounter outside the Devil's Die? This does not award expedition credit.":"Open the committed group and generate its encounter?"))return;
+ if(!confirm(manual?"Send these characters into this lair and place its monsters (hidden)? Use this when the door was chosen at the table instead of with the Devil's Die button.":"Send this round's Devil's Die group into its lair and place its monsters (hidden)?"))return;
  button.disabled=true;
- try{const response=await send({type:"lairGroupOpen",map,monster:m.name,members,manual});if(!response.ok)throw Error("Group rejected. Check committed membership, active combat and existing room tokens.");jumpTo(map);$("#lairGroupCreate").open=false;status.textContent="Group opened. Player maps update automatically.";}catch(e){status.textContent=e.message;}finally{button.disabled=false;}
+ try{const response=await send({type:"lairGroupOpen",map,monster:m.name,members,manual});if(!response.ok)throw Error(manual?"Could not create the group. The lair must be empty (no other heroes, monsters or running fight), and none of these characters may be in a running fight.":"Could not open. After the Devil's Die is rolled, tick exactly the characters who rolled this door.");jumpTo(map);$("#lairGroupCreate").open=false;status.textContent="Group created. Their players now see this lair.";}catch(e){status.textContent=e.message;}finally{button.disabled=false;}
 };

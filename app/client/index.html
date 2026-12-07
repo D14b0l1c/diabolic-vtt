@@ -23,31 +23,17 @@
 <div id="app" hidden>
   <aside id="scene" class="dm-only">
     <header><b>Scene (DM)</b> <button id="sceneHide" class="mini" title="Hide the scene panel">◀</button></header>
-    <section id="tracker"></section>
-<section id="monsterCombat" class="dm-only"><details><summary><b>Monster combat</b></summary>
-<label>Attacker <select id="mcAttacker"></select></label>
-<label>Target hero <select id="mcHero"></select></label>
-<p id="mcStats" class="hint"></p>
-<label>Effective target AC <input id="mcAC" type="number" min="0" max="100" value="10"></label>
-<label>Attack adjustment <input id="mcAdj" type="number" min="-99" max="99" value="0"></label>
-<label>Mode <select id="mcAdv"><option value="">Normal</option><option value="adv">Advantage</option><option value="dis">Disadvantage</option></select></label>
-<p class="hint">Confirm eligibility, range, action economy, candy modifiers and critical rules. Baseline damage only; use the profile for special attacks.</p>
-<button id="mcRoll" class="mini">Roll baseline attack</button>
-<details><summary>Level-gated abilities</summary><div id="mcAbilities"></div></details>
-<details open><summary>Attack results and confirmed damage</summary><div id="mcHistory"></div></details>
-<p id="mcStatus" role="status"></p>
-</details></section>
     <section id="lairGroups" class="dm-only">
-<h3>Encounter groups</h3>
-<div id="lairGroupTabs" role="group" aria-label="Open encounter groups"></div>
+<h3>Groups and lairs</h3>
+<div id="lairGroupTabs" role="group" aria-label="Groups: click one to open its lair"></div>
+<p id="lairGroupContext" class="hint"></p>
 <details id="lairGroupCreate"><summary><b>+ Create group</b></summary>
-<p class="hint">Select heroes and a lair. Committed Devil's Die groups must stay together, including matching destinations.</p>
+<p class="hint">Tick the characters who go together (one player can run more than one), pick their lair, then create the group. They are sent into that lair and its monsters are placed hidden. Afterwards click the group above to open its lair.</p>
 <div id="lairGroupMembers"></div>
 <label>Lair <select id="lairGroupMap"></select></label>
-<button id="lairGroupOpen" class="enc">Open group encounter</button>
+<button id="lairGroupOpen" class="enc">Create group and open the lair</button>
 <p id="lairGroupStatus" role="status"></p>
 </details>
-<div id="lairGroupContext"></div>
 </section>
 <section id="tracker"></section>
     <section id="lairCombatGuide" class="dm-only" hidden>
@@ -87,6 +73,19 @@
         <p id="lcStatus" role="status" class="hint"></p>
       </details>
     </section>
+<section id="monsterCombat" class="dm-only"><details><summary><b>Monster combat</b></summary>
+<label>Attacker <select id="mcAttacker"></select></label>
+<label>Target hero <select id="mcHero"></select></label>
+<p id="mcStats" class="hint"></p>
+<label>Effective target AC <input id="mcAC" type="number" min="0" max="100" value="10"></label>
+<label>Attack adjustment <input id="mcAdj" type="number" min="-99" max="99" value="0"></label>
+<label>Mode <select id="mcAdv"><option value="">Normal</option><option value="adv">Advantage</option><option value="dis">Disadvantage</option></select></label>
+<p class="hint">Confirm eligibility, range, action economy, candy modifiers and critical rules. Baseline damage only; use the profile for special attacks.</p>
+<button id="mcRoll" class="mini">Roll baseline attack</button>
+<details><summary>Level-gated abilities</summary><div id="mcAbilities"></div></details>
+<details open><summary>Attack results and confirmed damage</summary><div id="mcHistory"></div></details>
+<p id="mcStatus" role="status"></p>
+</details></section>
     <section id="dmDiceGuide" class="dm-only">
       <!-- Standard check wording below paraphrases the System Reference Document 5.1 (CC BY 4.0), see LICENSE-SRD.md -->
       <details>
