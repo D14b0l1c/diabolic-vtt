@@ -1,0 +1,117 @@
+---
+campaign: "[[00 Campaign Home]]"
+type: rules
+audience: dm
+---
+# Essence Collection and Corruption
+
+DM-only operational reference. [[Essence]] contains the original player powers and visual marks; [[Umbraeth Essence Powers]] governs the actual final boss powers. Preserve the twenty original player benefits. The numbered Essence list, door table and final boss power list use the same door order.
+
+## Inventory and collection
+
+Track a unique acquisition identifier for each earned Essence, its type, originating committed group, collector, current holder and disposition. Use four dispositions: unresolved reward, bottled, absorbed, destroyed. An absorbed reward records the recipient and active benefit; it is never a physical bottle again. A destroyed bottle remains in the historical ledger but cannot be used again. Empty vials are supplies, not rewards.
+
+- At reunion, award exactly one unresolved reward for each successful committed group roll, including each successful roll in a merged encounter. No reward for individual kills, summoned creatures, failed groups or recalled bodies. A group that failed before its destination was cleared does not gain a reward merely because a different group succeeded elsewhere.
+- Resolve all earned rewards in a declared order. Choose a living eligible collector for each reward. A hero already possessing that absorbed type is ineligible to attempt absorption or containment for that type; choose another eligible collector. If no eligible collector remains, bottle without a save. Do not use this fallback to bypass a save when an eligible collector exists.
+- Voluntary absorption requires no roll; attempted containment requires a fixed DC 15 Wisdom saving throw with normal character modifiers and permitted assistance. Success bottles; failure absorbs. The Devil's Die reroll prohibition does not apply to this saving throw. Resolve any eligible Shadeclaw reroll before committing disposition. No repeat containment attempt after final resolution.
+- A hero can possess multiple different absorbed types, but not two instances of the same type. Update eligibility immediately after each reward. A collector can bottle a type already represented in the party's physical inventory if that hero has not absorbed it. Duplicate physical bottles remain useful spares.
+- Record a physical holder for each bottle. Transfer between willing heroes in the hall without a save or new reward; no arbitrary inventory deletion or duplication. During final combat use normal object interaction rules for handing over a vial and a full action for smashing it. A bottle is a separate object even when carried by a hero with the same absorbed power.
+
+## Three independent counts
+
+| Count | Meaning |
+|---|---|
+| Current unique bottled types | Number of distinct types among existing filled vials, regardless of holder. Determines summoning eligibility; can decrease. |
+| Highest milestone awarded | Greatest reconciled unique progress previously awarded, capped at five. Never decreases. |
+| Personal corruption count | Number of distinct currently absorbed types possessed by one hero. Never counts bottles, other heroes' powers or destroyed vials. |
+
+Do not subtract a consumed reward from the current unique count unless an actual counted bottle was lost through an approved bottle expenditure. An unresolved reward that is absorbed simply never enters the bottled inventory. No general rule allows reopening an already bottled Essence to gain a second collection opportunity; a bottle is retained, transferred, sacrificed for resurrection or smashed under the final encounter rules. This is an adjudication clarification of the existing collection choice, not a new consumption mechanism.
+
+## Reunion and advancement
+
+1. Resolve all committed encounters, body recovery and earned reward eligibility.
+2. Resolve each earned Essence, including eligible containment rerolls; reconcile actual bottles.
+3. Resolve optional resurrection sacrifices before calculating new milestone awards. Show the cost and resulting unique count; one physical filled copy per resurrection. Prefer no automatic choice of which bottle to spend.
+4. Calculate current unique count after sacrifices. Award every previously unachieved ordinal milestone up through min(5, current unique count), in ascending order. Grant one level per milestone to every hero; record pending levels for those still dead. Reveal the corresponding ordered clue exactly once.
+5. For resurrected heroes apply pending and newly awarded levels before setting half updated maximum HP, as specified in [[NPC Assistance and Trust]]. Apply normal advancement to other living heroes.
+6. Resolve earned candy opportunities and eligible short rests; advance the shared clock 30 minutes once. A duplicate, consumption or replacement of a previously achieved milestone never awards a level or clue by itself.
+
+If five unique types are reached, stop expeditions after reunion. If a subsequent permitted pre-summoning resurrection sacrifice reduces the count below five, additional expeditions are possible only within the existing ten-round and midnight limits. Never extend the clock for a sacrifice or reward resolution. At midnight fewer than five types means failure.
+
+## Worked examples
+
+| Situation | Result |
+|---|---|
+| Four monsters in one committed lair | One reward, not four. |
+| Two successful groups merge into the Vampire Lair | Two Corruption rewards; resolve separately. |
+| First Corruption reward absorbed, second bottled by an eligible collector | One bottled type, one personal absorbed power. |
+| Two Corruption bottles exist; one sacrificed | One remaining Corruption bottle, same unique count. |
+| Last Corruption bottle sacrificed | Unique count decreases by one; awarded milestones remain. |
+| Highest milestone 3; reconciled progress goes from 2 to 4 | Award only milestone 4, one level and clue. |
+| Progress 3; three new types bottled, no sacrifices | Six distinct types exist, award milestones 4 and 5 only; choose five at summoning. |
+| Progress 4; fifth type bottled but sacrificed in same reunion | Reconciled progress stays 4; no fifth milestone yet. |
+| All living heroes already absorbed the incoming type | Bottle once without a containment save. |
+| Hero dies with three absorbed types | Remove those three benefits and marks; personal count returns to zero. Bottles remain. |
+
+## Corruption stages
+
+| Active absorbed types | Stage | Description guidance |
+|---|---|---|
+| 0 | Uncorrupted | No Essence marks. |
+| 1 | Touched | First subtle mark appears. |
+| 2 | Marked | Both actual marks are visible. |
+| 3 | Corrupted | Existing marks become more pronounced. |
+| 4 | Consumed | The marks suggest a deepening transformation. |
+| 5 or more | Ascendant | All acquired marks coexist; describe the unsettling combination. |
+
+The stage name Consumed is descriptive, not confirmed death or automatic loss of character control. Ascendant has no extra power or numerical penalty. Do not invent mutations unrelated to absorbed types. Do not reveal the ultimate fate of former guests before the ordered clue allows it. Confirmed death removes active absorbed powers and marks; normal revival permits acquiring those types again, but does not restore old instances. Victory removes supernatural benefits and corruption marks; a harmless cosmetic trace may remain.
+
+## Original player benefits: table adjudication
+
+The original Buff and Visual Effect lines in [[Essence]] remain authoritative. The following are interpretation notes, not replacement effects. Use normal 2014 rules where the original benefit names a spell or condition. Distinct benefits coexist, but identical advantage, resistance, immunity and proficiency do not multiply. Track once-per-day uses per hero and per type; no short-rest recharge. Proposed table defaults for underspecified spell/activation details below require approval before enforcing; do not silently alter an existing character's power.
+
+| Door | Essence | Existing benefit | Adjudication |
+|---|---|---|---|
+| 1 | Dread | Advantage on Intimidation | Normal advantage; not automatic success. |
+| 2 | Corruption | Necrotic resistance | Normal damage resistance, not immunity. |
+| 3 | Frenzy | Reroll failed attack once/day | Accept reroll; no campaign dice. |
+| 4 | Decay | Extra 1d4 necrotic on attacks | Apply on a damaging hit, not on a miss or ability check. |
+| 5 | Suffering | Advantage on death saves | Normal death saves and advantage; not automatic stabilization. |
+| 6 | Terror | Cast Fear once/day | Use 2014 spell rules, including concentration. |
+| 7 | Witchcraft | Learn one extra spell, level 1 or lower, any school | No automatic extra spell slot or free cast stated; see proposed defaults. |
+| 8 | Mortality | Stabilize dying creature within 30 ft. as reaction once/day | Stabilizes a living creature at 0 HP; does not heal or resurrect. |
+| 9 | Madness | Psychic resistance | Normal resistance. |
+| 10 | Despair | Frighten an enemy for 1 minute once/day | Original text lacks range, action and saving throw; see proposed defaults. |
+| 11 | Annihilation | Extra 2d6 fire on an attack once/day | Apply to one damaging hit; record spent use. |
+| 12 | Undeath | Poison resistance | Damage resistance only; no poisoned-condition immunity granted. |
+| 13 | Malice | Advantage on Strength checks | Not Strength attacks or saving throws. |
+| 14 | Torment | Immunity to frightened | Normal frightened-condition immunity. |
+| 15 | Trickery | Cast Invisibility once/day | Use 2014 spell rules, including concentration. |
+| 16 | Fear | Immunity to fear effects | Applies to fear effects; does not grant general psychic immunity. |
+| 17 | Deception | Proficiency in Deception if absent | No extra expertise if already proficient. |
+| 18 | Mischief | Advantage on Sleight of Hand | Normal advantage. |
+| 19 | Harvest | Critical hits deal one extra damage die | Original grants one die, not a full additional damage roll. |
+| 20 | Regeneration | Bonus action, 1d4 HP at start of turns for 1 minute once/day | Only while at least 1 HP; no revival or free activation. |
+
+### Proposed defaults for underspecified benefits
+
+For review only; until approved, the DM should announce a consistent ruling before a hero chooses or receives the affected benefit.
+
+- Once-per-day powers refresh after the permitted between-session long rest, not a short rest or the midnight chime. Ordinary spellcasting resource recovery follows class rules.
+- Terror and Trickery are granted single casts without spending spell slots; normal casting time, range, components and concentration apply. Choose the hero's existing spellcasting ability, or Charisma if none; use DC 8 + proficiency + ability modifier. No minimum spellcaster level for these expressly granted casts.
+- Witchcraft adds a chosen cantrip or first-level spell to the hero's known/available spells without counting against normal known/prepared limits. A cantrip is at will; a first-level spell uses an available normal spell slot. A hero with no spell slots may select a cantrip; a first-level spell remains learned but requires a slot from a later feature. No extra slot is added. This distinction needs approval because the original does not specify noncaster access.
+- Despair: action, one visible enemy within 30 ft., Wisdom save against the above DC, frightened for up to one minute, repeat save at end of each target turn. This proposed save and action are not in the original text and require approval.
+- Harvest: one additional die of a damage type already dealt by the critical attack, chosen from its existing damage dice; do not double this bonus die again.
+- Frenzy: reroll underlying failed attack with original modifiers and advantage/disadvantage, before consequences, accepting new result.
+
+## Summoning and suppression
+
+Select exactly five distinct existing bottled types at midnight. If more than five exist, record the party's selection; the others remain physical bottles but grant no final boss power. Never select an absorbed power or use duplicate bottles to fill multiple slots. All five echoes manifest; do not spend the actual bottles at summoning.
+
+During combat a hero holding a selected-type filled bottle can spend an action to destroy that copy and suppress its matching power until the end of Umbraeth's next turn. Extra copies of the same selected type work. Multiple distinct suppressions can coexist; repeated suppression refreshes expiry under the boss rule, never resets limited uses. Nonselected bottles have no suppression effect. The selected set is frozen; reducing physical inventory does not undo the ritual or replace a power. Absorbed hero powers remain active. No Alistair resurrection after summoning.
+
+Track the active/suppressed state, expiry and remaining uses of each power using [[Umbraeth Final Encounter]]. The proposed explicit dawn timer remains pending approval.
+
+## Implementation boundary
+
+This reference is DM adjudication. Do not treat inventory persistence, absorption, corruption, resurrection transactions, milestone awards or final suppression as automated unless separately implemented and tested. Use character identifiers rather than real player names. Keep this note and the full Essence list on the DM side; reveal only acquired benefits and authorized discoveries.
