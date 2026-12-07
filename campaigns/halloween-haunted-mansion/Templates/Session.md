@@ -72,3 +72,10 @@ audience: dm
 - Hero · old/new maximum HP · current HP increase · new Hit Dice/slots/features:
 - Short rest eligibility / forfeiture · Hit Dice spent · resources recovered:
 - Between-session long rest recorded (no clock cost):
+
+## Expedition clock tracking
+- Active round identifier / phase / locked L / committed group identifiers:
+- Completed-round count / clock before and after / all encounters resolved:
+- Reunion finalized / reward identifiers / milestones awarded / clock advanced once:
+- Early completion / midnight transition recorded / final selected types:
+- Final countdown approved? If not, no automatic twelve-round deadline:
