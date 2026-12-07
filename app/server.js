@@ -104,7 +104,7 @@ function catalog() {
   if (catCache && Date.now() - catTime < 10000) return catCache;
   const maps = listImages("Lairs/images").filter(i => / map\./i.test(i.file)).map(i => {
     const name = i.file.replace(/ map\.\w+$/i, ""), note = read(`Lairs/${name}.md`);
-    const g = note.match(/(\d{1,3})\s*[x×]\s*\d{1,3}\s+map/i);
+    const g = note.match(/^[ \t]*Size:[ \t]*(\d{1,3})[ \t]*[x×][ \t]*\d{1,3}\b/im) || note.match(/(\d{1,3})\s*[x×]\s*\d{1,3}\s+map/i);
     return { name, url: i.url, cols: g ? Number(g[1]) : null, ...mapDimensions(path.join(CONTENT, "Lairs/images", i.file)), note: note ? enc(`Lairs/${name}.md`) : null };
   });
   const monsters = [];
