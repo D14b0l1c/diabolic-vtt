@@ -456,7 +456,14 @@ function act(a) {
       for (const it of Object.values(state.init)) it.order = it.order.filter(o => !gone.includes(o.tokenId));
       chat({ sys: true, text: `${x.name} was removed from the game.` }); break;
     }
-    case "grid": if (dm && validMap(a.url)) state.grid[a.url] = num(a.cols, 5, 120, 30); break;
+    case "grid": {
+      if (dm && validMap(a.url)) {
+        const cols = Number(a.cols);
+        if (!Number.isFinite(cols) || cols === 0) delete state.grid[a.url];
+        else state.grid[a.url] = num(cols, 5, 120, 30);
+      }
+      break;
+    }
     case "kick": {
       const name = clean(a.name); if (!dm || !name || name === who) return;
       for (const c of [...clients]) if (c.name === name) { send(c, { type: "kicked" }); c.res.end(); clients.delete(c); }
