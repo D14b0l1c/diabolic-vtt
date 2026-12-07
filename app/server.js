@@ -408,10 +408,33 @@ function act(a) {
     }
 
     // ----- one-click encounter: d4 monsters per group at the locked level, hidden, with a secret summary -----
+    case "lairGroupOpen":
     case "encounter": {
       if (!dm) return;
+      const groupOpen = a.type === "lairGroupOpen";
+      let selected = [];
       const m = catalog().monsters.find(m => m.name === a.monster); if (!m) return;
       const map = validMap(a.map) ? a.map : state.map, L = monsterL();
+      if (groupOpen) {
+        const room = catalog().maps.find(x=>x.url===a.map);
+        if (!room || !m.lair || m.lair!==room.note || m.villain) throw Error("Select a linked monster lair");
+        if (!Array.isArray(a.members) || !a.members.length || new Set(a.members).size!==a.members.length) throw Error("Select unique group members");
+        selected = a.members.map(id=>state.sheets.find(sh=>sh.id===id));
+        if (selected.some(sh=>!sh)) throw Error("Unknown hero");
+        const ex = state.expedition, dest = ex?.dest.find(x=>x.map===map && x.monster===m.name);
+        if (ex) {
+          const committed = [...new Set((dest?.groups||[]).flatMap(g=>g.heroes||[]))];
+          if (!dest || committed.length!==a.members.length || committed.some(id=>!a.members.includes(id))) throw Error("Use the complete committed destination group");
+          if (dest.built) {
+            if (selected.some(sh=>sh.room!==map)) throw Error("Built encounter cannot move heroes again");
+            break;
+          }
+        } else if (a.manual!==true) throw Error("Manual encounter requires confirmation");
+        if (state.init[map]?.order?.length) throw Error("End existing initiative before opening a new encounter");
+        if (state.sheets.some(sh=>sh.room===map&&!a.members.includes(sh.id))) throw Error("Lair already contains another hero");
+        if (selected.some(sh=>sh.room!==map && state.init[sh.room]?.order?.length)) throw Error("A selected hero is in another active combat");
+        if (state.tokens.some(t=>t.map===map&&(!t.sheetId||!a.members.includes(t.sheetId)))) throw Error("Clear existing unrelated or prior encounter tokens before opening");
+      }
       if (state.campaign.lockL == null) state.campaign.lockL = L;
       const cols = state.grid[map] || (catalog().maps.find(x => x.url === map) || {}).cols || 30, cell = 1 / cols;
       const ring = (i, n, r) => { const ang = (2 * Math.PI * i) / n; return { x: Math.min(Math.max(0.5 + Math.cos(ang) * cell * r, 0), 1), y: Math.min(Math.max(0.5 + Math.sin(ang) * cell * r, 0), 1) }; };
@@ -424,8 +447,8 @@ function act(a) {
       }
       const lairName = m.lair ? decodeURI(m.lair).replace(/^.*\/|\.md$/g, "") : m.name;
       // use this round's Devil's Die rolls for this lair if there are any; otherwise roll for the declared groups now
-      const ex = state.expedition, dest = ex && !a.fresh && ex.dest.find(x => x.monster === m.name && !x.built);
-      const groups = dest ? dest.groups : [...Array(num(a.groups, 1, 6, 1))].map((_, i) => ({ g: i + 1, d4: d(4), d6: d(6) }));
+      const ex = state.expedition, dest = ex && (groupOpen || !a.fresh) && ex.dest.find(x => x.monster === m.name && !x.built && (!groupOpen || x.map===map));
+      const groups = dest ? dest.groups : [...Array(groupOpen ? 1 : num(a.groups, 1, 6, 1))].map((_, i) => ({ g: i + 1, d4: d(4), d6: d(6) }));
       if (dest) dest.built = true;
       const qty = groups.reduce((s, g) => s + g.d4, 0), st = Scaling.build((profileOf(m.name) || {}).data, L);
       const prev = state.visits[lairName], twists = lairTwists(m.lair), rowOf = r => twists.findIndex(x => r >= x.lo && r <= x.hi);
@@ -442,6 +465,10 @@ function act(a) {
         const t = { id: crypto.randomUUID(), url: m.token || "/minion.svg", name: qty > 1 ? `${m.name} ${i + 1}` : m.name, kind: "monster", owner: who,
           map, ...(qty > 1 ? ring(i, qty, r) : { x: 0.5, y: 0.5 }), size: 1, hidden: true, conds: [], hpMax: st.hp, hp: st.hp };
         state.tokens.push(t);
+      }
+      if (groupOpen) {
+        selected.forEach(sh=>{sh.room=map;putSheetToken(sh,map);});
+        chat({sys:true,secret:true,text:"Opened lair group: "+selected.map(sh=>sh.name).join(", ")+" → "+lairName+(dest?" (committed expedition)":" (manual encounter setup; no expedition credit)")});
       }
       chat({ sys: true, secret: true, text: `🔒 Encounter in ${lairName} (L ${L}): ` +
         `${groups.length > 1 ? groups.map(g => "d4 " + g.d4).join(" + ") + " = " : "d4 = "}${qty} × ${m.name}, each ${st.hp} HP, AC ${st.ac}, ` +

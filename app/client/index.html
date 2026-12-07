@@ -37,6 +37,19 @@
 <details open><summary>Attack results and confirmed damage</summary><div id="mcHistory"></div></details>
 <p id="mcStatus" role="status"></p>
 </details></section>
+    <section id="lairGroups" class="dm-only">
+<h3>Encounter groups</h3>
+<div id="lairGroupTabs" role="group" aria-label="Open encounter groups"></div>
+<details id="lairGroupCreate"><summary><b>+ Create group</b></summary>
+<p class="hint">Select heroes and a lair. Committed Devil's Die groups must stay together, including matching destinations.</p>
+<div id="lairGroupMembers"></div>
+<label>Lair <select id="lairGroupMap"></select></label>
+<button id="lairGroupOpen" class="enc">Open group encounter</button>
+<p id="lairGroupStatus" role="status"></p>
+</details>
+<div id="lairGroupContext"></div>
+</section>
+<section id="tracker"></section>
     <section id="dmDiceGuide" class="dm-only">
       <!-- Standard check wording below paraphrases the System Reference Document 5.1 (CC BY 4.0), see LICENSE-SRD.md -->
       <details>
@@ -230,5 +243,6 @@
 <script src="encounter-controls.js"></script>
 <script src="room-check-controls.js"></script>
 <script src="monster-combat.js"></script>
+<script src="lair-groups.js"></script>
 </body>
 </html>
