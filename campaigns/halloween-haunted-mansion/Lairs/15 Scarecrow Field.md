@@ -34,6 +34,22 @@ D20 result 16; original map 41 x 25. Place props in accessible positions, not ne
 - **Clue:** an appropriate prop may deliver the next ordered clue only upon new highest unique bottled milestone. No premature guest identities or storyline revelations.
 - **Exit:** lantern-lit field gate opens to hall.
 
+## Original map — tactical staging
+
+**Encounter identity:** Expose living scarecrows among decoys and maintain a clear path.
+
+North is the top of the original map. Place props and monsters on reachable grid squares; solid terrain blocks movement, and cover applies when it obstructs an attack. Printed scenery is not an extra combatant. These staging notes use the existing scaling, traps, twists, repeat rules, clue milestones and Essence awards, not additional mandatory checks or damage. Preserve the original map, dimensions and assets.
+
+| Visible feature | DM staging and interaction |
+|---|---|
+| South gate and north fenced path | Entry and alternate/return on connected ground. |
+| Central clearing and printed scarecrows | Decoys by default; only rolled Scarecrows receive tokens. |
+| Dense perimeter corn | Mark accessible crop squares as difficult terrain and lightly obscured; fences are obstacles. |
+| West shed/porch and southwest broken fence | First and second lantern tokens by reachable features. |
+| Northeast broken fence/crop edge | Third lantern; mark up to three connected burning crop squares only with active twist, away from sole exit. |
+
+**Run at the table:** Use Lantern Trail to reveal threats or fight directly. Corn Maze does not forcibly split groups. Apply existing fire-spread cap and extinguishing rules. Repeat tripline near broken fence. Button Essence beside last defeat; clue at shed; south gate returns.
+
 ## Encounter setup
 
 Each group rolls D6; identical twist effects apply once. Scaled save DC uses profile; medium DC 12 + floor(L/3), easy DC 10 + floor(L/4).

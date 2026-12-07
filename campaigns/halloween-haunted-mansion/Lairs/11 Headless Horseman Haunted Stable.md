@@ -34,6 +34,22 @@ D20 result 10; original map 23 x 16. Place props in accessible positions, not ne
 - **Clue:** an appropriate prop may deliver the next ordered clue only upon new highest unique bottled milestone. No premature guest identities or storyline revelations.
 - **Exit:** stable doors opens to hall.
 
+## Original map — tactical staging
+
+**Encounter identity:** Interrupt charge lanes and recover the bridle.
+
+North is the top of the original map. Place props and monsters on reachable grid squares; solid terrain blocks movement, and cover applies when it obstructs an attack. Printed scenery is not an extra combatant. These staging notes use the existing scaling, traps, twists, repeat rules, clue milestones and Essence awards, not additional mandatory checks or damage. Preserve the original map, dimensions and assets.
+
+| Visible feature | DM staging and interaction |
+|---|---|
+| West steps and south central passage | Entry and return/alternate approach on connected ground. |
+| Northwest/southwest horse stalls and northeast moonlit stall | Place three plaque tokens by accessible gates; northeast is designated spectral empty stall; printed horses are apparitions. |
+| Central timber aisle and east passage | Mark reachable 30-ft Ride lane without crossing walls. |
+| Stall gates and partitions | Use existing gate interaction to create half cover, leaving route open. |
+| Hay, tack and stair landing | Place bridle near tack; select hay for fire twist, gate for repeat trap. |
+
+**Run at the table:** Stage Riders in clear aisles. Players may recover bridle or fight from cover; mark consecrated threshold near central aisle. Printed horses are not additional mount combatants. Essence spur by designated stall or last defeat; clue by tack and return via entry.
+
 ## Encounter setup
 
 Each group rolls D6; identical twist effects apply once.

@@ -34,6 +34,22 @@ D20 result 13; original map 42 x 31. Place props in accessible positions, not ne
 - **Clue:** an appropriate prop may deliver the next ordered clue only upon new highest unique bottled milestone. No premature guest identities or storyline revelations.
 - **Exit:** steel laboratory doors opens to hall.
 
+## Original map — tactical staging
+
+**Encounter identity:** Ground the circuit and fight through equipment aisles.
+
+North is the top of the original map. Place props and monsters on reachable grid squares; solid terrain blocks movement, and cover applies when it obstructs an attack. Printed scenery is not an extra combatant. These staging notes use the existing scaling, traps, twists, repeat rules, clue milestones and Essence awards, not additional mandatory checks or damage. Preserve the original map, dimensions and assets.
+
+| Visible feature | DM staging and interaction |
+|---|---|
+| South opening and north barred door | Entry and return/alternate approach. |
+| Four glowing corner tanks | Place switches beside northwest, northeast and southeast tanks; southwest tank-adjacent square is a separate shallow trough prop. |
+| Central operating slabs and suspended cable | Stage strapped/dormant rolled Monster beside slab; mark coil hazard by cable. |
+| Metal cabinet banks | Block movement and give cover where appropriate; leave aisles open. |
+| Wall shelves and work surfaces | Place mask/note/clue on reachable table; printed specimens are inert. |
+
+**Run at the table:** Players may ground three switches or fight directly around cabinets; trough effect and grounding limits follow existing mechanics. Repeat coil trap near cable. Copper heart at designated slab after victory; north steel door returns.
+
 ## Encounter setup
 
 Each group rolls D6; identical twist effects apply once. Scaled save DC uses profile; medium DC 12 + floor(L/3), easy DC 10 + floor(L/4).

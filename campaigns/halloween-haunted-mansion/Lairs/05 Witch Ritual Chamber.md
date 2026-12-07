@@ -36,6 +36,22 @@ D20 result 7 leads here; 05 is the original asset identifier. Use original 19 ×
 - **Essence:** purple smoke in a jar resembles a screaming face. One Essence of Witchcraft per successful committed group roll after required Witches defeated; resolve containment at reunion.
 - **Exit:** trapdoor beneath cauldron returns to hall whether cauldron active or disabled. The pickled hand slips out and follows unnoticed as a narrative beat, not a hostile token.
 
+## Original map — tactical staging
+
+**Encounter identity:** Break the ritual ward through ingredients or the cauldron.
+
+North is the top of the original map. Place props and monsters on reachable grid squares; solid terrain blocks movement, and cover applies when it obstructs an attack. Printed scenery is not an extra combatant. These staging notes use the existing scaling, traps, twists, repeat rules, clue milestones and Essence awards, not additional mandatory checks or damage. Preserve the original map, dimensions and assets.
+
+| Visible feature | DM staging and interaction |
+|---|---|
+| North barred doorway and steps | Entry; west stair alternate only if connected. |
+| Central octagonal pentagram altar | Place cauldron token on reachable adjacent square; cauldron is not drawn. |
+| South table and open books | Recipe and clue; place labeled ingredients near table/perimeter. |
+| Perimeter candles, skulls and jars | Lighting and clues; place repeat cabinet token near southeast clutter. |
+| East bloodstain and open floor | Mark spill line here when Bubbling Over applies; stain alone does not deal damage. |
+
+**Run at the table:** Stage Witches around altar/workspace; preserve access to books and cauldron. Recipe interpretation, checks or disabling cauldron are existing alternatives. Effigies use tokens. Place Essence jar at altar and return trapdoor beside cauldron; no additional attacks from scenery.
+
 ## Encounter setup
 
 Use [[Witch]] and [[Dynamic Monster Profiles]]. One D4 per committed group; sum matching quantities. No party-size reduction. Each group rolls one twist; identical effects apply once.

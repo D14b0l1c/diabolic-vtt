@@ -34,6 +34,22 @@ D20 result 12; original map 18 x 21. Place props in accessible positions, not ne
 - **Clue:** an appropriate prop may deliver the next ordered clue only upon new highest unique bottled milestone. No premature guest identities or storyline revelations.
 - **Exit:** bone-key arch opens to hall.
 
+## Original map — tactical staging
+
+**Encounter identity:** Silence the choir before the sentries reassemble.
+
+North is the top of the original map. Place props and monsters on reachable grid squares; solid terrain blocks movement, and cover applies when it obstructs an attack. Printed scenery is not an extra combatant. These staging notes use the existing scaling, traps, twists, repeat rules, clue milestones and Essence awards, not additional mandatory checks or damage. Preserve the original map, dimensions and assets.
+
+| Visible feature | DM staging and interaction |
+|---|---|
+| South stairs and central aisle | Entry/main battle lane; low partitions give cover as appropriate. |
+| North stepped altar and circle | Lead Skeleton staging; bone key and earned clue. |
+| Side niches with printed skeletons | Mark three reachable niche fronts with matching symbols and place nameplate tokens. |
+| Bone-covered side bays | Difficult terrain in marked accessible debris; use a selected bay for Bone Rain when active. |
+| North central recess | Mark Skull Choir object with existing AC/HP. |
+
+**Run at the table:** Place rolled Skeletons in aisle and accessible niche openings; printed skeletons remain scenery. Players can match plates, destroy choir, scatter remains or fight normally. Repeat Bone Lock at marked niche or altar; south steps return after key recovered.
+
 ## Encounter setup
 
 Each group rolls D6; identical twist effects apply once.

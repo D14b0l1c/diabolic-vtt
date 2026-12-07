@@ -37,6 +37,22 @@ D20 result 3 leads here; 02 is the existing asset identifier. Use [[Werewolf]] a
 - **Exits:** the moon goes out like a candle, and the forest becomes a hallway. Cliffhanger: the heroes find **claw marks on the inside of the door** they came through.
 
 
+## Original map — tactical staging
+
+**Encounter identity:** Track the predator, set an ambush and use the lodge.
+
+North is the top of the original map. Place props and monsters on reachable grid squares; solid terrain blocks movement, and cover applies when it obstructs an attack. Printed scenery is not an extra combatant. These staging notes use the existing scaling, traps, twists, repeat rules, clue milestones and Essence awards, not additional mandatory checks or damage. Preserve the original map, dimensions and assets.
+
+| Visible feature | DM staging and interaction |
+|---|---|
+| South dirt path, east/northeast path | Primary and alternate approach on connected ground. |
+| Surrounding tree ring | Dense accessible vegetation is difficult terrain and lightly obscured; solid trunks obstruct movement. |
+| Northwest lodge and steps | Trophy/clue staging; stairs are a chokepoint. |
+| Blood patches and broken timber | Telegraph stalking direction and bear traps; debris is difficult terrain. |
+| Blue barrel, crates and east barrel | Cover where appropriate; loose object can serve as existing distraction or lure. |
+
+**Run at the table:** Stage D4 Werewolves at distinct reachable tree-line squares. Offer existing Hunt choices before initiative; suggest at most two precombat rounds for pacing. Mark bear traps in undergrowth, not every bloodstain. A retreating Werewolf returns via another reachable tree edge. Printed remains are scenery. Ember appears after last required defeat; clue in lodge; south path returns to hall.
+
 ## Encounter setup
 
 Build it with [[Werewolf]] and [[Dynamic Monster Profiles]].
