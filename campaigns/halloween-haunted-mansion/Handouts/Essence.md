@@ -166,17 +166,7 @@ Visual Effect: Dark circles under eyes, as if haunted by hunger.
 
 Umbraeth Buff:  Tormented Hunger  – Umbraeth gains a hunger for flesh, dealing an extra 4d8 psychic damage with his attacks. Any creature he bites must succeed on a DC 22 Constitution saving throw or be Paralyzed for 1 minute.
 
-### 15. Essence of Regeneration
-Monster: [[Troll]]
-Torn from the troll's endless hunger to heal and keep fighting.
-
-Buff: Once per day, as a bonus action, you regenerate 1d4 hit points at the start of each of your turns for 1 minute (only while you have at least 1 hit point).
-
-Visual Effect: A faint greenish tint creeps into your skin, and small cuts close on their own.
-
-Umbraeth Buff:  Unending Regeneration  – Umbraeth regains 20 hit points at the start of each of his turns. If he takes fire or acid damage, this does not work on his next turn.
-
-### 16. Essence of Trickery
+### 15. Essence of Trickery
 Monster: [[Goblin]]
 Drawn from their mischievous and deceptive nature.
 
@@ -186,7 +176,7 @@ Visual Effect: A mischievous grin is often present.
 
 Umbraeth Buff:  Master of Deception  – Umbraeth can create up to 3 illusory duplicates of himself as per the *Mirror Image* spell. These duplicates last for 1 minute and can be re cast as a bonus action.
 
-### 17. Essence of Fear
+### 16. Essence of Fear
 Monster: [[Scarecrow]]
 Represents fear manifesting in the heart of those who witness its eerie presence.
 
@@ -196,7 +186,7 @@ Visual Effect: Your features become slightly more rigid and lifeless.
 
 Umbraeth Buff:  Fearful Gaze  – Umbraeth can target one creature within 60 feet. That creature must succeed on a DC 22 Wisdom saving throw or be Frightened for 1 minute. A Frightened creature must use its turn to move away from Umbraeth.
 
-### 18. Essence of Deception
+### 17. Essence of Deception
 Monster: [[Sinister Clown|Clown]]
 Drawn from the twisted, misleading facade that clowns present.
 
@@ -206,7 +196,7 @@ Visual Effect: Your smile becomes unnervingly wide.
 
 Umbraeth Buff:  Illusions of Madness  – Umbraeth can cast *Phantasmal Killer* at will. Creatures affected must make a DC 23 Intelligence saving throw or be Confused and frightened for 1 minute, taking psychic damage each turn.
 
-### 19. Essence of Mischief
+### 18. Essence of Mischief
 Monster: [[Black Cat|Black Cats]]
 Symbolizes bad luck, superstition, and the subtle workings of chaos.
 
@@ -216,7 +206,7 @@ Visual Effect: Subtle cat like pupils in your eyes.
 
 Umbraeth Buff:  Bad Luck Aura  – Creatures within 20 feet of Umbraeth have disadvantage on attack rolls, saving throws, and skill checks.
 
-### 20. Essence of Harvest
+### 19. Essence of Harvest
 Monster: [[Pumpkin-Headed Monster|Pumpkin headed Monsters]]
 Embodies the dark, sinister power of a cursed harvest.
 
@@ -227,3 +217,13 @@ Visual Effect: Your skin has an orange tint, and your scent has a faint pumpkin 
 Umbraeth Buff:  Harvest Reaper  – Umbraeth can summon a swarm of cursed pumpkin creatures once per round as a lair action. These creatures attack targets in the area, dealing 2d10 slashing damage each.
 
 A bottled Essence may be sacrificed to resurrect a dead hero through Alistair. Only losing the last bottle of a type reduces summoning progress. Confirmed death removes absorbed powers and marks; resurrection does not restore them. See [[Dungeon Master's Guide]].
+
+### 20. Essence of Regeneration
+Monster: [[Troll]]
+Torn from the troll's endless hunger to heal and keep fighting.
+
+Buff: Once per day, as a bonus action, you regenerate 1d4 hit points at the start of each of your turns for 1 minute (only while you have at least 1 hit point).
+
+Visual Effect: A faint greenish tint creeps into your skin, and small cuts close on their own.
+
+Umbraeth Buff:  Unending Regeneration  – Umbraeth regains 20 hit points at the start of each of his turns. If he takes fire or acid damage, this does not work on his next turn.
