@@ -104,7 +104,35 @@ function putSheetToken(sh, map) { // move (or create) a hero's token into a room
   if (!t) { t = { id: crypto.randomUUID(), url: heroUrl(sh), name: sh.name, kind: "player", owner: sh.owner, sheetId: sh.id, size: 1, hidden: false }; state.tokens.push(t); }
   const SPOT = [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, 1], [1, -1], [-1, -1]]; // heroes arrive side by side, not stacked
   const n = state.tokens.filter(o => o !== t && o.sheetId && o.map === map).length, [dx, dy] = SPOT[n % SPOT.length];
-  Object.assign(t, { map, x: 0.5 + dx * 0.06, y: 0.5 + dy * 0.06, url: heroUrl(sh), name: sh.name });
+  // Vampire map: three clear columns in the south-central entry corridor.
+  // Grid coordinates are zero-based; use square centres and avoid occupied hero squares.
+  const roomName = catalog().maps.find(m => m.url === map)?.name;
+  const entry = roomName === "01 Vampire Lair";
+  const hunting = roomName === "02 Werewolf Hunting Grounds";
+  let x = 0.5 + dx * 0.06, y = 0.5 + dy * 0.06;
+  if (entry) {
+    const cols = state.grid[map] || 34;
+    const occupied = state.tokens.filter(o => o !== t && o.map === map && o.sheetId);
+    const candidates = [];
+    for (let row = Math.floor(cols * 0.95); row >= Math.floor(cols * 0.77); row--)
+      for (const col of [Math.floor(cols * 0.5), Math.floor(cols * 0.5)-1, Math.floor(cols * 0.5)+1])
+        candidates.push({ x: (col+0.5)/cols, y: (row+0.5)/cols });
+    const spot = candidates.find(p => !occupied.some(o => Math.abs(o.x-p.x)<0.9/cols && Math.abs(o.y-p.y)<0.9/cols));
+    // Keep unusually large groups at the entrance even if all marked squares are filled.
+    ({x,y} = spot || candidates[n % candidates.length]);
+  }
+  if (hunting) {
+    const cols = state.grid[map] || 19;
+    const occupied = state.tokens.filter(o => o !== t && o.map === map && o.sheetId);
+    // Southern path: keep arrival points above the forest border and on the open path.
+    const candidates = [];
+    for (let row = Math.floor(cols * 0.88); row >= Math.floor(cols * 0.70); row--)
+      for (const col of [Math.floor(cols * 0.59), Math.floor(cols * 0.64), Math.floor(cols * 0.54)])
+        candidates.push({ x: (col+0.5)/cols, y: (row+0.5)/cols });
+    const spot = candidates.find(p => !occupied.some(o => Math.abs(o.x-p.x)<0.9/cols && Math.abs(o.y-p.y)<0.9/cols));
+    ({x,y} = spot || candidates[n % candidates.length]);
+  }
+  Object.assign(t, { map, x, y, url: heroUrl(sh), name: sh.name });
 }
 let saveTimer = null;
 function save() { clearTimeout(saveTimer); saveTimer = setTimeout(() => fs.writeFile(STATE_FILE, JSON.stringify(state), () => {}), 300); }
@@ -120,7 +148,7 @@ function viewFor(c) {
   const init = {};
   for (const [m, it] of Object.entries(state.init))
     init[m] = { ...it, order: it.order.map(o => o.hidden ? { id: o.id, name: "???", hidden: true } : { id: o.id, name: o.name, tokenId: o.tokenId, value: o.hero ? o.value : undefined, hero: o.hero }) };
-  return { ...base, tokens, init, encounterRolls: state.encounterRolls.filter(r => r.owner === c.name && r.status === "pending").map(({id,label,sheetId,expr,adv})=>({id,label,sheetId,expr,adv})), campaign: { round: state.campaign.round } };
+  return { ...base, tokens, init, encounterRolls: state.encounterRolls.filter(r => r.owner === c.name && r.status === "pending" && state.sheets.some(sh => sh.id === r.sheetId && sh.owner === c.name && sh.room === r.map)).map(({id,label,sheetId,expr,adv})=>({id,label,sheetId,expr,adv})), campaign: { round: state.campaign.round } };
 }
 function send(c, msg) { c.res.write(`data: ${JSON.stringify(msg)}\n\n`); }
 function broadcast(msg, dmOnly) { for (const c of clients) if (!dmOnly || c.dm) send(c, msg); }
