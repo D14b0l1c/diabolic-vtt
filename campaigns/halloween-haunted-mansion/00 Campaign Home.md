@@ -69,3 +69,9 @@ Start: [[00 Start]]
 | Views | the tables shown on this page (don't edit) |
 
 Death removes personal Treats and consumed Essence powers. Alistair can resurrect a hero in exchange for a bottled Essence; see [[Dungeon Master's Guide]].
+
+## Release verification
+- [[Campaign Release Review]] — integration gaps, manual VTT procedures and release gates.
+- [[Essence Collection and Corruption]] — inventory and milestone adjudication.
+- [[Candy Adjudication]] — cumulative modifiers and pending numerical defaults.
+- [[Umbraeth Final Encounter]] — final combat procedure.
