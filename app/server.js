@@ -560,7 +560,8 @@ function act(a) {
         if (i >= 0 && repeatVisit && prev.twists.includes(i)) for (let k = 1; k <= twists.length; k++) { const j = (i + k) % twists.length; if (!prev.twists.includes(j)) { i = j; break; } }
         if (i >= 0 && !used.includes(i)) used.push(i);
       }
-      state.visits[lairName] = { count: visitCount, twists: used, open: true };
+      // Keep the full twist history of this visit, in first-seen order, until the next visit begins.
+      state.visits[lairName] = { count: visitCount, twists: newVisit ? used : [...new Set([...prev.twists, ...used])], open: true };
       const r = qty <= 4 ? 3 : qty <= 8 ? 4 : 5;
       for (let i = 0; i < qty; i++) {
         const t = { id: crypto.randomUUID(), url: m.token || "/minion.svg", name: qty > 1 ? `${m.name} ${i + 1}` : m.name, kind: "monster", owner: who,
