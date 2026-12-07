@@ -12,6 +12,7 @@ function fixture() {
   const hero = { id: "hero-1", name: "Hero", room: map };
   const state = { sheets: [hero], tokens: [], grid: {}, init: {}, visits: {}, campaign: {}, expedition: null, map };
   const messages = [];
+  let twistRoll = 1;
   const start = source.indexOf("function act(a)"), end = source.indexOf("// ---------- http ----------", start);
   const act = vm.runInNewContext(source.slice(start, end) + "\nact", {
     state, crypto, clean: value => value || "", save() {}, broadcastState() {}, catalog: () => ({
@@ -19,7 +20,7 @@ function fixture() {
       monsters: [monster]
     }),
     validMap: url => url === map || url === hall, monsterL: () => 1,
-    num: () => 1, d: () => 1, profileOf: () => ({}),
+    num: () => 1, d: sides => sides === 6 ? twistRoll : 1, profileOf: () => ({}),
     Scaling: { build: () => ({ hp: 10, ac: 12, atk: 2, attacks: 1, dmg: "1d6", dc: 10 }) },
     lairTwists: () => [{ lo: 1, hi: 2, text: "First twist" }, { lo: 3, hi: 4, text: "Second twist" }, { lo: 5, hi: 6, text: "Third twist" }],
     putSheetToken() {}, chat: entry => messages.push(entry.text)
@@ -28,7 +29,7 @@ function fixture() {
   const build = () => run({ type: "encounter", map, monster: monster.name });
   const open = () => run({ type: "lairGroupOpen", map, monster: monster.name, members: [hero.id], manual: true });
   const move = (id, url) => run({ type: "room", id, url });
-  return { state, hero, map, hall, lair, monster, run, build, open, move, messages };
+  return { state, hero, map, hall, lair, monster, run, build, open, move, messages, setTwist: roll => { twistRoll = roll; } };
 }
 
 test("first build counts one and rebuilding inside does not increment or advance twists", () => {
@@ -174,4 +175,45 @@ test("already built expedition group rejects instead of reporting success; dialo
   assert.equal(JSON.stringify(f.state), before);
   f.move(f.hero.id, f.hall);
   assert.throws(() => f.open(), { message });
+});
+
+test("same open visit accumulates distinct twists in first-seen order", () => {
+  const f = fixture();
+  f.setTwist(3);
+  f.build();
+  f.setTwist(1);
+  f.build();
+  assert.deepEqual(Array.from(f.state.visits[f.lair].twists), [1, 0]);
+  f.setTwist(3);
+  f.build();
+  assert.deepEqual(Array.from(f.state.visits[f.lair].twists), [1, 0]);
+  assert.equal(f.state.visits[f.lair].count, 1);
+  assert.match(f.messages.at(-1), /Twist: Second twist/);
+  assert.doesNotMatch(f.messages.at(-1), /First twist/);
+});
+
+test("real repeat avoids every twist from the previous visit and starts fresh history", () => {
+  for (const repeatedRoll of [1, 3]) {
+    const f = fixture();
+    f.build();
+    f.setTwist(3);
+    f.build();
+    assert.deepEqual(Array.from(f.state.visits[f.lair].twists), [0, 1]);
+    f.move(f.hero.id, f.hall);
+    f.move(f.hero.id, f.map);
+    f.setTwist(repeatedRoll);
+    f.build();
+    assert.equal(f.state.visits[f.lair].count, 2);
+    assert.deepEqual(Array.from(f.state.visits[f.lair].twists), [2]);
+    assert.match(f.messages.at(-1), /Twist: Third twist/);
+    f.setTwist(1);
+    f.build();
+    assert.deepEqual(Array.from(f.state.visits[f.lair].twists), [2, 0]);
+    assert.equal(f.state.visits[f.lair].count, 2);
+    f.move(f.hero.id, f.hall);
+    f.move(f.hero.id, f.map);
+    f.build();
+    assert.equal(f.state.visits[f.lair].count, 3);
+    assert.deepEqual(Array.from(f.state.visits[f.lair].twists), [1]);
+  }
 });
