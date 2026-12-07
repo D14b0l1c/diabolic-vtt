@@ -87,6 +87,34 @@
           0.7
         ]
       }
+    },
+    "04 Zombie Graveyard": {
+      "player": "Cold rain falls over leaning headstones and muddy graves as a funeral bell tolls somewhere in the darkness.",
+      "dm": "Enter by the south-centre steps; other openings are north, east and west. Central headstones provide cover when obstructing attacks; marked loose soil is difficult terrain. The dark pit east of centre telegraphs Open Graves: hard Perception to spot; falling deals H d6 bludgeoning and restrains. At the start of each turn, medium Strength to escape (failure H d6 bludgeoning); an adjacent ally can attempt the same check as an action. Keep a bypass and an approach to the northwest raised tomb (mausoleum); place the Funeral Bell token beside reachable steps. Ring as an action with easy Athletics: one successful activation per encounter incapacitates all active Zombies and sets their speed to 0 until the end of their respective next turns. Failed checks do not consume it. Distract the robot-costumed Zombie as an action with medium Deception or Performance, once successfully per encounter, for disadvantage on its next attack before the end of its next turn. Rain of rot makes all ground difficult terrain; Dashing through mud requires a scaled Dexterity save or prone. Fresh graves only: conceal one already rolled Zombie in a northeast or southeast sarcophagus; it emerges at the start of its first turn and a random adjacent hero makes a scaled Dexterity save or is grappled (scaled escape DC). The bell twist allows active Zombies to move toward the nearest living hero at the start of round 3, with ordinary opportunity attacks but no additional attacks; frozen Zombies cannot move. Repeat visits: telegraph the shifting headstone, hard Dexterity save, H d10 bludgeoning, half on success; once. Award Essence of Suffering from the beating heart in a selected sarcophagus only after all required Zombies are defeated, one per successful committed group roll; clues only at earned milestones.",
+      "rolls": [
+        {
+          "label": "Open Graves (falling into pit)",
+          "dice": "H d6"
+        },
+        {
+          "label": "Escape grave (failed trapped hero check)",
+          "dice": "H d6"
+        },
+        {
+          "label": "Shifting headstone (half on successful save)",
+          "dice": "H d10",
+          "repeat": true
+        }
+      ],
+      "arrival": {
+        "x": [
+          0.5
+        ],
+        "y": [
+          1.13,
+          0.98
+        ]
+      }
     }
   }
 }
