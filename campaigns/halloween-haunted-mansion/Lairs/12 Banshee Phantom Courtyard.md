@@ -34,6 +34,22 @@ D20 result 1 leads here; 12 is the original map asset identifier. Use the existi
 - **Essence:** after all required monsters are defeated, one Essence of Dread per successful committed group roll appears as a tear of cold silver light. Resolve containment at reunion. Preserve original absorbed power.
 - **Exit:** the lanterns go dark; the passage to the entrance hall reappears. Reveal the next ordered clue only at a new highest unique bottled milestone.
 
+## Original map — tactical staging
+
+**Encounter identity:** Navigate the monuments and silence the source of grief.
+
+North is the top of the original map. Place props and monsters on reachable grid squares; solid terrain blocks movement, and cover applies when it obstructs an attack. Printed scenery is not an extra combatant. These staging notes use the existing scaling, traps, twists, repeat rules, clue milestones and Essence awards, not additional mandatory checks or damage. Preserve the original map, dimensions and assets.
+
+| Visible feature | DM staging and interaction |
+|---|---|
+| South opening and north arch/stairs | Entry and alternate/return. |
+| Central mosaic and statue | Banshee staging; place haunted lantern on reachable square beside mosaic, leaving bypass. |
+| North stepped pedestal and statues | Locket under placed lantern only with appropriate twist; pedestal holds earned clue. |
+| Leafless tree beds | Mark roots as difficult terrain where appropriate; trees and monuments can provide cover. |
+| Cracked paving and fallen slabs | Movement obstacles only where marked, no automatic damage. |
+
+**Run at the table:** Distribute rolled Banshees near accessible statue squares. Quiet lantern, find locket when applicable, or fight directly. Apply shared Wail cap and selected twist. Silver tear beside memorial after defeat; return through north arch.
+
 ## Encounter setup
 
 Build with [[Banshee]] and [[Dynamic Monster Profiles]]. D4 quantity per declared group; sum matching destinations. All use locked L, without party-size HP reduction. Each group rolls one D6 twist; identical effects apply once.
