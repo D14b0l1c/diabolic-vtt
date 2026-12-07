@@ -16,7 +16,7 @@ function tracker(tagName, type, inside = true, accepted = true) {
   const box = {
     innerHTML: 'old',
     contains: el => inside && el === active,
-    addEventListener: (name, fn) => { handlers[name] = fn; }
+    addEventListener: (name, fn) => { if (!handlers[name]) handlers[name] = fn; }
   };
   const builds = [];
   const context = vm.createContext({
