@@ -116,6 +116,34 @@
           0.78
         ]
       }
+    },
+    "05 Witch Ritual Chamber": {
+      "player": "A green cauldron bubbles beside a glowing pentagram altar, with a little rubber duck bobbing among strange ingredients.",
+      "dm": "Enter at the north barred doorway and steps; west and east grates are not entrances. Place the cauldron token on a reachable square beside the central octagonal pentagram altar; it is not drawn. The south table with two open books holds the recipe and potential clue. Place harmless labeled ingredient props near the table or perimeter: newt-shaped bead, tooth-shaped candy and ribbon from a smiling mask. Identify each with medium Arcana or Nature, or correct interpretation without a roll; adding all three correct props removes the ward from every Witch. Wrong ingredients erupt within 10 ft (medium Dexterity save, H d8 acid, half on success); failures do not prevent completion or combat. One interaction action per attempt in combat. Disable the cauldron by reducing it to 0 HP (AC 12, HP 10 + 2L, immune to poison and psychic) or an adjacent action with medium Arcana or Athletics; failure triggers one recipe eruption. Disabling it ends the ward, spills and Cauldron of Misfortune. For Bubbling over, mark a telegraphed 10-ft spill line at the east bloodstain/open floor on initiative 20 while the cauldron is active: scaled Dexterity save, H d6 acid, half on success; the stain alone deals no damage. Hexed uses the note's level, range, concentration and spell-use restrictions; at L1–2 use the harmless omen. Recipe card reveals correct labels and recipe without identification checks but ingredients must still be added. Stage Witches around the workspace, use visible effigy tokens when applicable, and keep access to the books and cauldron. On repeat visits mark the Cursed Ingredient Cabinet near southeast clutter; telegraph its protective seal, hard Dexterity save, H d10 acid, half on success; once. Award the Essence of Witchcraft jar at the altar only after all required Witches are defeated, one per successful committed group roll; clues only at earned milestones. The return trapdoor opens beneath the cauldron token whether active or disabled.",
+      "rolls": [
+        {
+          "label": "Recipe eruption (wrong ingredient or failed disable; half on successful save)",
+          "dice": "H d8"
+        },
+        {
+          "label": "Bubbling over spill (half on successful save)",
+          "dice": "H d6"
+        },
+        {
+          "label": "Cursed Ingredient Cabinet (half on successful save)",
+          "dice": "H d10",
+          "repeat": true
+        }
+      ],
+      "arrival": {
+        "x": [
+          0.5
+        ],
+        "y": [
+          0.1,
+          0.25
+        ]
+      }
     }
   }
 }
