@@ -83,7 +83,7 @@ function catalog() {
 }
 
 // ---------- state ----------
-let state = { map: null, tokens: [], chat: [], sheets: [], grid: {}, groups: [], init: {}, progress: {}, visits: {}, expedition: null,
+let state = { map: null, tokens: [], chat: [], sheets: [], grid: {}, groups: [], init: {}, progress: {}, visits: {}, expedition: null, encounterRolls: [],
   campaign: { round: 0, trust: 0, essences: [], clues: [false, false, false, false, false], lockL: null } };
 try { state = Object.assign(state, JSON.parse(fs.readFileSync(STATE_FILE, "utf8"))); } catch {}
 if (!state.map) { const m = catalog().maps[0]; state.map = m ? m.url : null; }
@@ -113,12 +113,12 @@ const isMonster = t => t.kind !== "player" && !t.sheetId;
 function viewFor(c) {
   const base = { map: state.map, sheets: state.sheets, grid: state.grid, groups: state.groups };
   if (c.dm) return { ...base, tokens: state.tokens, init: state.init, progress: state.progress, campaign: { ...state.campaign, partyL: partyL(), L: monsterL() },
-    expedition: state.expedition, visits: state.visits };
+    expedition: state.expedition, visits: state.visits, encounterRolls: state.encounterRolls };
   const tokens = state.tokens.filter(t => !t.hidden).map(t => isMonster(t) ? { ...t, hp: undefined, hpMax: undefined } : t);
   const init = {};
   for (const [m, it] of Object.entries(state.init))
     init[m] = { ...it, order: it.order.map(o => o.hidden ? { id: o.id, name: "???", hidden: true } : { id: o.id, name: o.name, tokenId: o.tokenId, value: o.hero ? o.value : undefined, hero: o.hero }) };
-  return { ...base, tokens, init, campaign: { round: state.campaign.round } };
+  return { ...base, tokens, init, encounterRolls: state.encounterRolls.filter(r => r.owner === c.name && r.status === "pending").map(({id,label,sheetId,expr,adv})=>({id,label,sheetId,expr,adv})), campaign: { round: state.campaign.round } };
 }
 function send(c, msg) { c.res.write(`data: ${JSON.stringify(msg)}\n\n`); }
 function broadcast(msg, dmOnly) { for (const c of clients) if (!dmOnly || c.dm) send(c, msg); }
@@ -263,6 +263,52 @@ function act(a) {
       break;
     }
     case "roll": { const r = roll(a.expr, ["adv", "dis"].includes(a.adv) ? a.adv : null); if (r) chat({ who, roll: r, label: clean(a.label, 90), secret: dm && !!a.secret, ...channel(a) }); return; }
+    case "encounterRequest": {
+      if (!dm) throw Error("DM required");
+      const sh=state.sheets.find(s=>s.id===a.sheetId);
+      if(!sh || !validMap(a.map) || sh.room!==a.map) throw Error("Select hero in this room");
+      if(state.encounterRolls.length>=2000) throw Error("Encounter history full");
+      const bonus=Number(a.bonus), dc=Number(a.dc);
+      if(!Number.isInteger(bonus)||Math.abs(bonus)>99||!Number.isInteger(dc)||dc<1||dc>40)throw Error("Invalid check");
+      const adv=["adv","dis"].includes(a.adv)?a.adv:null;
+      const label=clean(a.label,90)||"Ability check";
+      const r={id:crypto.randomUUID(),sheetId:sh.id,owner:sh.owner,name:sh.name,map:a.map,label,dc,expr:"1d20"+(bonus>=0?"+":"")+bonus,adv,status:"pending",created:Date.now()};
+      state.encounterRolls.push(r);break;
+    }
+    case "encounterRespond": {
+      const r=state.encounterRolls.find(x=>x.id===a.id);
+      if(!r||r.status!=="pending"||(!dm&&r.owner!==who))throw Error("Invalid request");
+      const sh=state.sheets.find(s=>s.id===r.sheetId);
+      if(!sh||sh.room!==r.map||sh.owner!==r.owner)throw Error("Hero moved or changed");
+      r.result=roll(r.expr,r.adv);r.status="rolled";r.success=r.result.total>=r.dc;
+      chat({who,roll:r.result,label:r.name+": "+r.label,toDM:true});break;
+    }
+    case "encounterCancel": {
+      const r=state.encounterRolls.find(x=>x.id===a.id);
+      if(!dm||!r||r.status!=="pending")throw Error("Invalid cancellation");
+      r.status="cancelled";break;
+    }
+    case "encounterHP": {
+      if(!dm||!validMap(a.map))throw Error("DM room required");
+      const amount=Number(a.amount);
+      if(!Number.isInteger(amount)||amount<1||amount>999||!["damage","heal"].includes(a.mode))throw Error("Invalid HP adjustment");
+      const sh=state.sheets.find(s=>s.id===a.sheetId&&s.room===a.map);
+      const t=state.tokens.find(t=>t.id===a.tokenId&&t.map===a.map&&!t.sheetId);
+      if(Boolean(sh)===Boolean(t))throw Error("Select one target");
+      const target=sh||t;
+      if(!Number.isFinite(target.hp)||!Number.isFinite(target.hpMax))throw Error("Target lacks HP");
+      if(sh&&sh.death?.f>=3)throw Error("Confirmed death requires separate adjudication");
+      const before=target.hp;
+      if(a.mode==="heal"){
+        target.hp=Math.min(target.hpMax,Math.max(0,target.hp)+amount);
+        if(sh&&target.hp>0)sh.death={s:0,f:0};
+      }else{
+        const absorbed=sh?Math.min(sh.temp||0,amount):0;
+        if(sh)sh.temp=(sh.temp||0)-absorbed;
+        target.hp=Math.max(0,target.hp-(amount-absorbed));
+      }
+      chat({sys:true,secret:true,text:target.name+": "+a.mode+" "+amount+"; HP "+before+" → "+target.hp+". Review death, concentration and other consequences."});break;
+    }
     case "sheet": {
       const s = cleanSheet(a.sheet || {}), i = state.sheets.findIndex(x => x.id === s.id);
       if (i < 0) { s.owner = who; s.room = state.map; state.sheets.push(s); if (!dm) putSheetToken(s, state.map); // a player's new hero walks straight onto the map
