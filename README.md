@@ -10,6 +10,10 @@ A self-hosted virtual tabletop for home games, plus ready-to-run campaign packs.
 
 > **Status:** v0.1.0 ships the first campaign pack. The VTT app (Docker) is in development.
 
+## Fork and build your own campaign
+
+Create your own copy of Diabolic VTT on GitHub, develop an adventure in a separate campaign directory, and run it locally with Docker. The [campaign authoring guide](docs/campaign-authoring.md) explains forking, local setup, campaign and VTT development separation, and includes a copyable prompt for repository-connected development assistants. Custom campaign support is evolving; check the current engine capabilities before introducing new mechanics.
+
 ## Campaigns
 
 ### 🎃 Halloween Haunted Mansion
