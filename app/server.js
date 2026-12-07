@@ -269,6 +269,30 @@ function roll(expr, adv) {
 const num = (v, lo, hi, d) => { v = Number(v); return Number.isFinite(v) ? Math.min(Math.max(Math.round(v), lo), hi) : d; };
 const clean = (s, n = 40) => String(s || "").replace(/[<>]/g, "").slice(0, n);
 const ABIL = ["str", "dex", "con", "int", "wis", "cha"];
+// Class lists are explicit opt-in; legacy free-text sheets remain manual.
+function applyHeroClasses(s, entries) {
+  if (!Array.isArray(entries)) return s;
+  const { CLASSES, VERSION, RULESET, summarizeBuild } = require("./engine/character-build");
+  const { validateHistory } = require("./engine/multiclass-2014");
+  const advancement = [];
+  for (const e of entries) {
+    if (!e || !CLASSES.includes(e.classId) || !Number.isInteger(e.level) || e.level < 1) continue;
+    if (advancement.length + e.level > 20) throw new RangeError("Total class level cannot exceed 20");
+    for (let i = 0; i < e.level; i++) advancement.push({ classId: e.classId });
+  }
+  if (!advancement.length) return s;
+  // The engine requires build metadata for its summary; this transient record
+  // does not infer or persist race, background, or base ability choices.
+  const summary = summarizeBuild({ version: VERSION, ruleset: RULESET,
+    race: { id: "unspecified" }, baseAbilities: Object.fromEntries(ABIL.map(k => [k, 10])), advancement });
+  // Prerequisite issues are deliberately advisory for this sheet editor.
+  const dice = validateHistory(advancement, { enabled: true }).hitDice;
+  s.classes = summary.classes.map(({ id, level }) => ({ classId: id, level }));
+  s.level = summary.totalLevel;
+  s.cls = s.classes.map(c => c.classId[0].toUpperCase() + c.classId.slice(1) + " " + c.level).join(" / ");
+  s.hitDice = Object.entries(dice).sort((a, b) => Number(b[0]) - Number(a[0])).map(([die, count]) => count + "d" + die).join(" + ");
+  return s;
+}
 function cleanSheet(a) {
   const t = (v, n) => String(v ?? "").slice(0, n);
   const s = {
@@ -284,7 +308,7 @@ function cleanSheet(a) {
   };
   for (const k of ABIL) { s.abil[k] = num(a.abil && a.abil[k], 1, 30, 10); s.saves[k] = !!(a.saves && a.saves[k]); }
   for (const [k, v] of Object.entries(a.skills || {}).slice(0, 30)) s.skills[t(k, 20)] = num(v, 0, 2, 0);
-  return s;
+  return applyHeroClasses(s, a.classes);
 }
 
 // ---------- scaling (Lair Scaling / Umbraeth Scaling) ----------
@@ -471,7 +495,14 @@ function act(a) {
     }
     case "levelUp": {
       if (!dm || !state.sheets.length) return;
-      state.sheets.forEach(x => x.level = Math.min(20, x.level + 1));
+      state.sheets.forEach(x => {
+        if (x.level >= 20) return;
+        if (Array.isArray(x.classes) && x.classes.length) {
+          // Party-wide advancement goes to the starting class; players can edit it later.
+          const classes = x.classes.map((c, i) => ({ ...c, level: c.level + (i === 0 ? 1 : 0) }));
+          applyHeroClasses(x, classes);
+        } else x.level = Math.min(20, x.level + 1);
+      });
       chat({ sys: true, text: `The Essence surges through the party: every hero gains a level!` }); break;
     }
 
