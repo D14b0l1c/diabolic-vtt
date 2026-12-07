@@ -177,15 +177,17 @@ function computed() {
 function editHeroClasses(s) {
   if (!canEdit(s)) return;
   const names = Object.keys(KITS);
-  const legacy = names.find(n => n.toLowerCase() === String(s.cls || "").trim().toLowerCase());
-  const rows = s.classes ? structuredClone(s.classes) : [{ classId: (legacy || names[0]).toLowerCase(), level: s.level }];
+  // An old sheet has only hand-typed class text: read it, and if it cannot be read leave the class unchosen.
+  const rows = ClassText.editorRows(s, names);
+  const unread = !ClassText.ready(rows, names) && String(s.cls || "").trim();
   const box = document.createElement("div"); box.id = "wiz";
-  box.innerHTML = `<div class="tm-card"><h2>Edit classes</h2><p class="hint">Choose classes and their levels. Combined levels cannot exceed 20. Other sheet values remain editable.</p><div id="classRows"></div><button type="button" id="classAdd">Add another class</button><p class="hint" id="classError" role="alert"></p><div class="tm-row"><button type="button" id="classCancel">Cancel</button><button type="button" id="classSave" class="go">Save classes</button></div></div>`;
+  box.innerHTML = `<div class="tm-card"><h2>Edit classes</h2><p class="hint">Choose classes and their levels. Combined levels cannot exceed 20. Other sheet values remain editable.</p>${unread ? `<p class="hint">The class text "${esc(unread)}" could not be read as classes and levels. Choose each class yourself; nothing changes until you save, and the old text is kept on the sheet as a class note.</p>` : ""}<div id="classRows"></div><button type="button" id="classAdd">Add another class</button><p class="hint" id="classError" role="alert"></p><div class="tm-row"><button type="button" id="classCancel">Cancel</button><button type="button" id="classSave" class="go">Save classes</button></div></div>`;
   document.body.appendChild(box);
   const list = box.querySelector("#classRows"), error = box.querySelector("#classError");
   function draw() {
-    list.innerHTML = rows.map((c, i) => `<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px"><label>Class <select data-class-row="${i}">${names.filter(n => n.toLowerCase() === c.classId || !rows.some(x => x.classId === n.toLowerCase())).map(n => `<option value="${n.toLowerCase()}" ${n.toLowerCase() === c.classId ? "selected" : ""}>${n}</option>`).join("")}</select></label><label>Level <input type="number" min="1" max="20" data-class-level="${i}" aria-label="Class level" value="${c.level}" style="width:64px"></label>${rows.length > 1 ? `<button type="button" data-class-remove="${i}">Remove</button>` : ""}</div>`).join("");
+    list.innerHTML = rows.map((c, i) => `<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px"><label>Class <select data-class-row="${i}">${c.classId ? "" : `<option value="" selected>Choose a class...</option>`}${names.filter(n => n.toLowerCase() === c.classId || !rows.some(x => x.classId === n.toLowerCase())).map(n => `<option value="${n.toLowerCase()}" ${n.toLowerCase() === c.classId ? "selected" : ""}>${n}</option>`).join("")}</select></label><label>Level <input type="number" min="1" max="20" data-class-level="${i}" aria-label="Class level" value="${c.level}" style="width:64px"></label>${rows.length > 1 ? `<button type="button" data-class-remove="${i}">Remove</button>` : ""}</div>`).join("");
     box.querySelector("#classAdd").disabled = rows.length >= names.length;
+    box.querySelector("#classSave").disabled = !ClassText.ready(rows, names);
   }
   list.oninput = e => { if (e.target.dataset.classLevel !== undefined) rows[Number(e.target.dataset.classLevel)].level = Number(e.target.value); };
   list.onchange = e => { if (e.target.dataset.classRow !== undefined) { rows[Number(e.target.dataset.classRow)].classId = e.target.value; draw(); } };
@@ -195,13 +197,16 @@ function editHeroClasses(s) {
     if (t.id === "classAdd") { const next = names.find(n => !rows.some(c => c.classId === n.toLowerCase())); if (next) rows.push({ classId: next.toLowerCase(), level: 1 }); draw(); }
     if (t.dataset.classRemove !== undefined && rows.length > 1) { rows.splice(Number(t.dataset.classRemove), 1); draw(); }
     if (t.id !== "classSave") return;
+    if (!ClassText.ready(rows, names)) { error.textContent = "Choose a class for every row first."; return; }
     const total = rows.reduce((n, c) => n + c.level, 0);
     if (rows.some(c => !Number.isInteger(c.level) || c.level < 1) || total > 20) { error.textContent = "Use whole class levels of at least 1, with a combined maximum of 20."; return; }
     if (!cur || cur.id !== s.id || !canEdit(cur)) return box.remove();
+    const keep = ClassText.keepText(cur, rows, names);
+    if (!keep) { error.textContent = "There is no room left to keep the old class text. Shorten Features & traits or Notes, then try again."; return; }
     flush();
     t.disabled = true;
     try {
-      const response = await send({ type: "sheet", sheet: { ...cur, classes: rows } });
+      const response = await send({ type: "sheet", sheet: { ...cur, ...(keep.field ? { [keep.field]: keep.value } : {}), classes: rows } });
       if (!response.ok) { error.textContent = await response.text(); t.disabled = false; return; }
       box.remove();
       const latest = state.sheets.find(x => x.id === s.id);
