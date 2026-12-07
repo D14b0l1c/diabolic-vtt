@@ -1,9 +1,9 @@
 // Structured room checks are optional campaign data, not hardcoded room rules.
 let roomCheckPack=null, roomCheckLoad="idle", roomCheckKey="";
 const roomCheckAbilities=["str","dex","con","int","wis","cha"];
-const roomCheckDC=(tier,L)=>({easy:10+Math.floor(L/4),medium:12+Math.floor(L/3),hard:14+Math.floor(L/2)})[tier];
+const roomCheckDC=(tier,L)=>Number.isInteger(tier)?tier:({easy:10+Math.floor(L/4),medium:12+Math.floor(L/3),hard:14+Math.floor(L/2)})[tier];
 function roomCheckValid(r){
- return r&&typeof r.label==="string"&&r.label.length<=90&&["check","save"].includes(r.kind)&&roomCheckAbilities.includes(r.ability)&&Array.isArray(r.skills)&&r.skills.length<=18&&r.skills.every(s=>s===""||SKILLS.some(([name])=>name===s))&&["easy","medium","hard"].includes(r.dc)&&["trigger","success","failure"].every(k=>typeof r[k]==="string"&&r[k].length<=2000)&&(r.fixedAbility===undefined||typeof r.fixedAbility==="boolean")&&(r.kind!=="save"||!r.skills.length);
+ return r&&typeof r.label==="string"&&r.label.length<=90&&["check","save"].includes(r.kind)&&roomCheckAbilities.includes(r.ability)&&Array.isArray(r.skills)&&r.skills.length<=18&&r.skills.every(s=>s===""||SKILLS.some(([name])=>name===s))&&(["easy","medium","hard"].includes(r.dc)||(Number.isInteger(r.dc)&&r.dc>=1&&r.dc<=30))&&["trigger","success","failure"].every(k=>typeof r[k]==="string"&&r[k].length<=2000)&&(r.fixedAbility===undefined||typeof r.fixedAbility==="boolean")&&(r.kind!=="save"||!r.skills.length);
 }
 function loadRoomChecks(){
  if(roomCheckLoad!=="idle")return;
@@ -19,7 +19,10 @@ function loadRoomChecks(){
 }
 function roomCheckRows(){
  const m=(catalog.maps||[]).find(m=>m.url===viewMap());
- return m&&roomCheckPack&&Object.hasOwn(roomCheckPack.rooms,m.name)?roomCheckPack.rooms[m.name]:[];
+ if(!m||!roomCheckPack)return [];
+ const own=Object.hasOwn(roomCheckPack.rooms,m.name)?roomCheckPack.rooms[m.name]:[];
+ // rows under "*" apply in every room that has its own rows (campaign-wide checks such as bottling an Essence)
+ return own.length&&Object.hasOwn(roomCheckPack.rooms,"*")?[...own,...roomCheckPack.rooms["*"]]:own;
 }
 function roomCheckLevel(){return Math.max(1,Math.min(20,Number(state.campaign?.L)||1));}
 function roomCheckSelected(){const v=$("#roomCheckPick").value;return v===""?null:roomCheckRows()[Number(v)];}

@@ -42,6 +42,18 @@ Campaign content and VTT features are maintained as separate workstreams. See th
 - [ ] `docker compose --profile halloween up -d` → play at `http://<host>:30001`
 - [ ] More campaign packs
 
+## Running a lair as DM
+The Scene panel walks the DM through an encounter:
+
+- **Groups and lairs**: tick the characters who travel together (one player can run several), pick a lair and create the group. Click a group to open its lair.
+- **Clock**: step it 30 minutes either way, set the time directly, or strike the next round for everyone.
+- **Run this encounter**: a short checklist before combat and a reminder of what happens on each turn.
+- **Monster combat**: roll one monster's attack against a hero and apply the damage you confirm.
+- **Room-specific checks**: the campaign's own checks for the room on screen, with the difficulty worked out for the current level.
+- **Start the campaign over**: resets the clock and all progress; heroes are kept unless you choose to delete them.
+
+Room checks and room summaries come from the campaign pack (`content/room-checks.json`, `content/room-scenes.json`), so the tabletop itself contains no campaign-specific rooms.
+
 ## Free rules built in
 The official System Reference Document 5.1 ships with the tabletop (`app/catalogs/srd-5.1/`, CC BY 4.0). Everyone sees the PDF under **Rulebooks**, and **Look it up** in the Party tab finds any SRD spell, condition, piece of equipment or magic item by name; the DM can also look up the 317 SRD monsters. No internet needed.
 

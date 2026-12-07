@@ -320,3 +320,7 @@ button:disabled { opacity: .4; cursor: default; }
 #lairGroupMembers { max-height:180px; overflow:auto; margin:6px 0; }
 #lairGroupContext { font-size:12px; margin-top:6px; }
 #palette img[hidden] { display:none; }
+.clock-box { border: 1px solid var(--line, #3a3344); border-radius: 8px; padding: 8px; margin-bottom: 8px; display: grid; gap: 6px; }
+.clock-set select { width: auto; }
+button.danger { border-color: #c0392b; color: #ff7b6b; }
+#roomSceneBox { margin: 8px 0; font-size: 12px; }

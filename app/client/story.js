@@ -30,10 +30,13 @@ async function renderTracker() {
   const min = 19 * 60 + 30 * r, h = Math.floor(min / 60), time = `${((h + 11) % 12) + 1}:${String(min % 60).padStart(2, "0")} ${h >= 12 && h < 24 ? "PM" : "AM"}`;
   box.innerHTML = `<h3>Campaign tracker</h3>
     <div class="trk">
-      <div class="clock-now">🕰 <b>${time}</b> · Round <b>${r}</b>/10</div>
-      <div class="clock-btns"><button class="mini" data-a="rminus" title="Move the clock back 30 minutes (one round)" ${r <= 0 ? "disabled" : ""}>− 30 min</button><button class="mini" data-a="rup" title="Move the clock forward 30 minutes (one round) without announcing it" ${r >= 10 ? "disabled" : ""}>+ 30 min</button><button class="mini" data-a="rreset" title="Back to 7:00 PM, round 0">Reset clock</button></div>
-      <div><button class="mini enc" data-a="rplus" title="Advance one round and announce it to everyone" ${r >= 10 ? "disabled" : ""}>Next round (clock strikes)</button>
-        <small class="dimtxt">+ / − fix the clock quietly. "Next round" tells the players.</small></div>
+      <div class="clock-box">
+        <div class="clock-now">🕰 <b>${time}</b> · Round <b>${r}</b>/10</div>
+        <div class="clock-btns"><button class="mini" data-a="rminus" title="Move the clock back 30 minutes (one round)" ${r <= 0 ? "disabled" : ""}>− 30 min</button><button class="mini" data-a="rup" title="Move the clock forward 30 minutes (one round) without announcing it" ${r >= 10 ? "disabled" : ""}>+ 30 min</button><button class="mini" data-a="rreset" title="Back to 7:00 PM, round 0">Reset clock</button></div>
+        <label class="clock-set">Set the time <select data-a="rset">${[...Array(11)].map((_, i) => { const mm = 19 * 60 + 30 * i, hh = Math.floor(mm / 60); return `<option value="${i}" ${i === r ? "selected" : ""}>${((hh + 11) % 12) + 1}:${String(mm % 60).padStart(2, "0")} ${hh >= 12 && hh < 24 ? "PM" : "AM"} · round ${i}</option>`; }).join("")}</select></label>
+        <div><button class="mini enc" data-a="rplus" title="Advance one round and announce it to everyone" ${r >= 10 ? "disabled" : ""}>Next round (clock strikes)</button></div>
+        <small class="dimtxt">+ / − and "Set the time" change the clock quietly. "Next round" tells the players.</small>
+      </div>
       ${dieBox(c)}
       <div>Essences bottled (unique): <b class="${n >= 5 ? "ok" : ""}">${n}/5</b>${n >= 5 ? " · ready to summon Umbraeth!" : ""}</div>
       <details data-k="trk-ess" ${openKeys.has("trk-ess") ? "open" : ""}><summary>Pick bottled Essences</summary>
@@ -42,6 +45,11 @@ async function renderTracker() {
       <details data-k="trk-clue" ${openKeys.has("trk-clue") ? "open" : ""}><summary>Clues revealed: ${(c.clues || []).filter(Boolean).length}/5 (unlocked: ${Math.min(n, 5)})</summary>
         ${(clueRows || []).map((row, i) => `<label class="clue ${i < n ? "unlocked" : ""}"><input type="checkbox" data-clue="${i}" ${(c.clues || [])[i] ? "checked" : ""}>
           <span><b>${i + 1}.</b> ${inline(row[1] || "")} <small>${inline(row[2] || "")}</small></span></label>`).join("")}</details>
+      <details data-k="trk-reset" ${openKeys.has("trk-reset") ? "open" : ""}><summary>Start the campaign over</summary>
+        <p class="hint">Puts the clock back to 7:00 PM and clears the Devil's Die, Essences, trust, clues, repeat visits, ticked story steps, fights, monsters and the chat.</p>
+        <label><input type="radio" name="resetHeroes" value="keep" checked> Keep the heroes (healed, back in the first room, levels unchanged)</label><br>
+        <label><input type="radio" name="resetHeroes" value="delete"> Delete the heroes too</label><br>
+        <button class="mini danger" data-a="campReset">Reset the campaign</button></details>
     </div>`;
 }
 // the expedition, step by step: 1 who goes together, 2 roll the Devil's Die (a d20 door, d4 monsters and d6 twist per group),
@@ -88,11 +96,18 @@ $("#tracker").addEventListener("click", e => {
   if (a === "rplus") return send({ type: "campaign", round: r + 1, announce: true });
   if (a === "rminus") return send({ type: "campaign", round: r - 1 });
   if (a === "rup") return send({ type: "campaign", round: r + 1 });
+  if (a === "campReset") {
+    const how = (document.querySelector('input[name="resetHeroes"]:checked') || {}).value || "keep";
+    if (!confirm("Start the whole campaign over" + (how === "delete" ? " AND delete every hero" : " (heroes are kept)") + "? This cannot be undone from the screen.")) return;
+    localStorage.removeItem("dvtt-teams");
+    return send({ type: "campaignReset", heroes: how === "delete" ? "delete" : "keep" });
+  }
   if (a === "rreset") { if (confirm("Reset the clock to 7:00 PM, round 0? This also clears this round's Devil's Die rolls.")) send({ type: "campaign", round: 0, reset: true }); return; }
 });
 $("#tracker").addEventListener("change", e => {
   const c = state.campaign || {};
   if (e.target.dataset.team) { const of = teamOf(); of[e.target.dataset.team] = Number(e.target.value); localStorage.setItem("dvtt-teams", JSON.stringify(of)); e.target.blur(); return renderTracker(); }
+  if (e.target.dataset.a === "rset") { e.target.blur(); return send({ type: "campaign", round: Number(e.target.value) }); }
   if (e.target.dataset.a === "trust") { e.target.blur(); return send({ type: "campaign", trust: Number(e.target.value) }); }
   if (e.target.dataset.ess !== undefined) {
     const set = new Set(c.essences || []); e.target.checked ? set.add(e.target.dataset.ess) : set.delete(e.target.dataset.ess);
