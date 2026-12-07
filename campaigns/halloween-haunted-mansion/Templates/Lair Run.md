@@ -70,3 +70,8 @@ audience: dm
 
 - First valid Devil's Die result · invalid/duplicate correction · deliberate violation (if any):
 - Actual encounter members after merge · solo aid eligibility · repeat trap and distinct twist · prior and current twists:
+## NPC assistance detail
+- Original group communication / hint allocation / clever plan initiative eligibility:
+- Rude twist candidates / selected effect after repeat rule:
+- Actual solo eligibility after merge / aid trigger / use spent / containment reroll at reunion:
+- Body recovery / confirmed death / stasis referral:
