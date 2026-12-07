@@ -118,7 +118,7 @@ function viewFor(c) {
   const init = {};
   for (const [m, it] of Object.entries(state.init))
     init[m] = { ...it, order: it.order.map(o => o.hidden ? { id: o.id, name: "???", hidden: true } : { id: o.id, name: o.name, tokenId: o.tokenId, value: o.hero ? o.value : undefined, hero: o.hero }) };
-  return { ...base, tokens, init, encounterRolls: state.encounterRolls.filter(r => r.owner === c.name && r.status === "pending").map(({id,label,sheetId,expr,adv})=>({id,label,sheetId,expr,adv})), campaign: { round: state.campaign.round } };
+  return { ...base, tokens, init, encounterRolls: state.encounterRolls.filter(r => r.owner === c.name && r.status === "pending" && state.sheets.some(sh => sh.id === r.sheetId && sh.owner === c.name && sh.room === r.map)).map(({id,label,sheetId,expr,adv})=>({id,label,sheetId,expr,adv})), campaign: { round: state.campaign.round } };
 }
 function send(c, msg) { c.res.write(`data: ${JSON.stringify(msg)}\n\n`); }
 function broadcast(msg, dmOnly) { for (const c of clients) if (!dmOnly || c.dm) send(c, msg); }
