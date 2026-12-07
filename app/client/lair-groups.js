@@ -50,5 +50,5 @@ $("#lairGroupOpen").onclick=async()=>{
  const manual=!state.expedition;
  if(!confirm(manual?"Send these characters into this lair and place its monsters (hidden)? Use this when the door was chosen at the table instead of with the Devil's Die button.":"Send this round's Devil's Die group into its lair and place its monsters (hidden)?"))return;
  button.disabled=true;
- try{const response=await send({type:"lairGroupOpen",map,monster:m.name,members,manual});if(!response.ok)throw Error(manual?"Could not create the group. The lair must be empty (no other heroes, monsters or running fight), and none of these characters may be in a running fight.":"Could not open. After the Devil's Die is rolled, tick exactly the characters who rolled this door.");jumpTo(map);$("#lairGroupCreate").open=false;status.textContent="Group created. Their players now see this lair.";}catch(e){status.textContent=e.message;}finally{button.disabled=false;}
+ try{const response=await send({type:"lairGroupOpen",map,monster:m.name,members,manual});if(!response.ok)throw Error((await response.text()).trim() || "Could not open the lair group. Please try again.");jumpTo(map);$("#lairGroupCreate").open=false;status.textContent="Group created. Their players now see this lair.";}catch(e){status.textContent=e.message;}finally{button.disabled=false;}
 };

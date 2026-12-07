@@ -203,7 +203,7 @@ const ABIL = ["str", "dex", "con", "int", "wis", "cha"];
 function cleanSheet(a) {
   const t = (v, n) => String(v ?? "").slice(0, n);
   const s = {
-    id: /^[\w-]{6,40}$/.test(a.id) ? a.id : crypto.randomBytes(8).toString("hex"),
+    id: typeof a.id === "string" && /^[\w-]{6,40}$/.test(a.id) ? a.id : crypto.randomBytes(8).toString("hex"),
     name: t(a.name, 40) || "New hero", cls: t(a.cls, 40), race: t(a.race, 40), level: num(a.level, 1, 20, 1),
     ac: num(a.ac, 0, 40, 10), hp: num(a.hp, -999, 999, 10), hpMax: num(a.hpMax, 1, 999, 10), temp: num(a.temp, 0, 999, 0),
     speed: num(a.speed, 0, 200, 30), hitDice: t(a.hitDice, 40), conditions: t(a.conditions, 200), insp: !!a.insp,
@@ -612,7 +612,7 @@ http.createServer((req, res) => {
   }
   if (p === "/api/catalog") { res.writeHead(200, { "Content-Type": "application/json" }); return res.end(JSON.stringify(catalog())); }
   if (p === "/api/action" && req.method === "POST") return body(req, 1e5, b => {
-    try { act(JSON.parse(b)); res.writeHead(204); } catch (e) { console.error(e); res.writeHead(400); } res.end();
+    try { act(JSON.parse(b)); res.writeHead(204); res.end(); } catch (e) { console.error(e); res.writeHead(400, { "Content-Type": "text/plain; charset=utf-8" }); res.end(e.message); }
   });
   if (p === "/api/upload" && req.method === "POST") return body(req, 5e6, b => {
     const ext = (req.headers["content-type"] || "").match(/image\/(png|jpeg|webp|gif)/);
