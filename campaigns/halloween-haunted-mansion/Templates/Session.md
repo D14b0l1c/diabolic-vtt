@@ -78,3 +78,8 @@ audience: dm
 - Shared cumulative Trick totals by attribute, speed, AC, attack and critical range:
 - Rotten Trick selected statistic / Restoration resolution / death-related personal reset:
 - Hidden discovery claimed / quantity and resolved result count per hero:
+
+## Narrative outcome
+- Clues unlocked / delivered / fallback prop / disclosed information:
+- Selected manifestation motifs / phase narration / trust snapshot:
+- Outcome reason / surviving heroes / confirmed deaths / Shadeclaw sacrifice and return / epilogue:
