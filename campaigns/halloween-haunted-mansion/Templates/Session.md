@@ -72,3 +72,9 @@ audience: dm
 - Hero · old/new maximum HP · current HP increase · new Hit Dice/slots/features:
 - Short rest eligibility / forfeiture · Hit Dice spent · resources recovered:
 - Between-session long rest recorded (no clock cost):
+## Candy ledger
+- Hero identifier / reward identifier / source / D4 (if applicable) / D20 / effect:
+- Personal cumulative Treat totals by attribute, speed, AC, attack and critical range:
+- Shared cumulative Trick totals by attribute, speed, AC, attack and critical range:
+- Rotten Trick selected statistic / Restoration resolution / death-related personal reset:
+- Hidden discovery claimed / quantity and resolved result count per hero:
