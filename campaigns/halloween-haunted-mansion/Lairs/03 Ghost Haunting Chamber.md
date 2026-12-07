@@ -26,14 +26,24 @@ audience: dm
 
 D20 result 6 leads here; 03 is the original asset identifier. Use the existing 14 × 17 map. L is locked highest active hero level; H = ceil(L/2). Place props on accessible squares, not necessarily printed on the map.
 
-> A child's bedroom, frozen in time. Dust lies thick on a rocking horse that is still rocking. Your breath fogs. Letters form in frost on the window: G E T O U T. Wallpaper peels by itself. A little voice asks, 'Will you play with me? Forever?'
+> A ruined music chamber, frozen in time. A broken piano strikes a note by itself; a rocking horse can be heard in the shadows. Your breath fogs. Letters form in frost on the window: G E T O U T. Wallpaper peels by itself. A little voice asks, 'Will you play with me? Forever?'
 
-- **Hide and Seek:** find three favorite objects: music box, faceless doll, hidden drawing under bed. Each discovery uses Investigation DC 10 + floor(L/4). Each incorrect guess or failed check triggers flying furniture: Dexterity save at easy DC, H d6 bludgeoning, half on success. Resolve one attempt per object per hero; party may stop searching and begin combat at any time. Finding all three before combat grants each participating hero advantage on their first attack in that encounter. No mandatory puzzle gate.
+- **Hide and Seek:** find three favorite objects: music box, faceless doll, hidden drawing beneath fallen furniture. Each discovery uses Investigation DC 10 + floor(L/4). Each incorrect guess or failed check triggers flying furniture: Dexterity save at easy DC, H d6 bludgeoning, half on success. Resolve one attempt per object per hero; party may stop searching and begin combat at any time. Finding all three before combat grants each participating hero advantage on their first attack in that encounter. No mandatory puzzle gate.
 - **Music box:** once discovered, a hero may use an action to play its familiar tune once per encounter. One chosen Ghost within 30 ft. that hears it cannot take actions or reactions until end of its next turn. If possessing, it releases its host immediately. The tune does not disclose any clue early.
 - **Other objects:** the rocking horse indicates nearby spectral activity; light can counter Lights Out. Toys are environmental props unless animated by Living Playthings. The Ghost cheats at games and protests when called a cheater. Drawings and music-box paper can deliver the next ordered clue only; no premature names, dates or revelations.
 - **Combat:** use D4 Ghosts, each with the locked [[Ghost]] profile, unique HP and AC. Only unlocked abilities apply. Possession L10+, maximum one concurrent across encounter; player agency restored by repeated saves, duration cap or exorcism. No automatic toys or other minions.
 - **Essence:** after required Ghosts are defeated, a snow globe holds their final scream; shaking it makes creatures within 10 ft. shiver narratively. Award one Essence of Terror per successful committed group roll, not per monster; resolve containment at reunion.
 - **Exit:** the closet opens onto the mansion hall. The rocking horse continues to rock after departure, audible down the corridor. Reveal the next ordered clue only on a new highest unique bottled milestone.
+
+## Map-specific DM staging
+
+**Original image — visible layout:** South center gap entry; northern luminous opening alternate/return. Ruined piano northwest, shelves/stairs northeast, central circular mark, fallen chairs, southwest desk, southeast rubble; two painted ghosts are scenery.
+
+**Exploration, terrain, counterplay and recovery:** Music box overlay on southwest desk, faceless doll among northwest debris, drawing under northeast shelf or fallen furniture. Reflavor bedroom as ruined music/play chamber. Furniture blocks or gives cover as appropriate; central circle observation point. Snow globe and clue at desk. Reveal the next ordered clue only at the eligible highest unique bottled Essence milestone; any unprinted clue/reward item is an overlay.
+
+**D6 twist and repeat placement:** Lights Out: darken room. Wants Friend: east wall staging. Playtime: toy overlays by piano, desk, chairs. Repeat jack-in-box at northeast shelf.
+
+**DM/VTT procedure:** North is top of original image. Keep original grid, walls and art; unprinted props are removable DM overlays, not map edits. Before reveal, lock L and H, roll committed group quantity and D6 twist, mark reachable start squares, hazard boundaries, object locations and exit. Roll normal initiative when hostilities begin (d20 + Dexterity modifier, earned advantage where applicable). Use the existing check, save, damage and action cost; do not charge duplicate checks or grant extra monster turns. At initiative 20 (losing ties), resolve only the selected twist or an explicitly timed existing hazard; telegraph when specified. Track puzzle/hazard use and apply profile attacks, damage, HP and conditions. Award Essence after existing defeat conditions, with existing group/repeat, clue, reward and clock rules.
 
 ## Encounter setup
 

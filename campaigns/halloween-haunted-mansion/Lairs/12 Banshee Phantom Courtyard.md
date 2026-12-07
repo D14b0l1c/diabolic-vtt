@@ -34,6 +34,16 @@ D20 result 1 leads here; 12 is the original map asset identifier. Use the existi
 - **Essence:** after all required monsters are defeated, one Essence of Dread per successful committed group roll appears as a tear of cold silver light. Resolve containment at reunion. Preserve original absorbed power.
 - **Exit:** the lanterns go dark; the passage to the entrance hall reappears. Reveal the next ordered clue only at a new highest unique bottled milestone.
 
+## Map-specific DM staging
+
+**Original image — visible layout:** South central gap entry; north arch/stairs alternate/return. Central statue on patterned tile, north raised monument/dais, stone monuments, bare trees and cracked paving.
+
+**Exploration, terrain, counterplay and recovery:** Haunted lantern overlay on approach to central statue; locket at statue base or northern tomb. Statues/trees offer cover only if obstructing; marked rubble difficult terrain. Rolled Banshees stage by accessible monuments. Silver tear and clue at central statue. Reveal the next ordered clue only at the eligible highest unique bottled Essence milestone; any unprinted clue/reward item is an overlay.
+
+**D6 twist and repeat placement:** Grief Storm: courtyard. Lost Locket: marked lantern/monument. Early Wail: profile action and shared cap. Repeat hard trap: locate existing hazard by marked broken monument.
+
+**DM/VTT procedure:** North is top of original image. Keep original grid, walls and art; unprinted props are removable DM overlays, not map edits. Before reveal, lock L and H, roll committed group quantity and D6 twist, mark reachable start squares, hazard boundaries, object locations and exit. Roll normal initiative when hostilities begin (d20 + Dexterity modifier, earned advantage where applicable). Use the existing check, save, damage and action cost; do not charge duplicate checks or grant extra monster turns. At initiative 20 (losing ties), resolve only the selected twist or an explicitly timed existing hazard; telegraph when specified. Track puzzle/hazard use and apply profile attacks, damage, HP and conditions. Award Essence after existing defeat conditions, with existing group/repeat, clue, reward and clock rules.
+
 ## Encounter setup
 
 Build with [[Banshee]] and [[Dynamic Monster Profiles]]. D4 quantity per declared group; sum matching destinations. All use locked L, without party-size HP reduction. Each group rolls one D6 twist; identical effects apply once.

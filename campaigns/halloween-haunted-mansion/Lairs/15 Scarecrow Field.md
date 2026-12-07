@@ -34,6 +34,16 @@ D20 result 16; original map 41 x 25. Place props in accessible positions, not ne
 - **Clue:** an appropriate prop may deliver the next ordered clue only upon new highest unique bottled milestone. No premature guest identities or storyline revelations.
 - **Exit:** lantern-lit field gate opens to hall.
 
+## Map-specific DM staging
+
+**Original image — visible layout:** South center gate entry/return; north gap or west wooden platform alternate if accessible. Corn borders central clearing filled with painted scarecrows, broken fences and planks.
+
+**Exploration, terrain, counterplay and recovery:** Lantern overlays at south gate, west steps, north opening. Mark crop patches difficult terrain/concealment; intact fences block movement. Only rolled scarecrows receive tokens beside selected figures, remaining painted figures inert. Button and clue at last token or west platform. Reveal the next ordered clue only at the eligible highest unique bottled Essence milestone; any unprinted clue/reward item is an overlay.
+
+**D6 twist and repeat placement:** Corn Maze: reachable south clearing. Harvest Moon: selected printed figure locations. Burning Field: marked adjacent crop squares, existing three-square cap. Repeat Tripline: broken fence gap.
+
+**DM/VTT procedure:** North is top of original image. Keep original grid, walls and art; unprinted props are removable DM overlays, not map edits. Before reveal, lock L and H, roll committed group quantity and D6 twist, mark reachable start squares, hazard boundaries, object locations and exit. Roll normal initiative when hostilities begin (d20 + Dexterity modifier, earned advantage where applicable). Use the existing check, save, damage and action cost; do not charge duplicate checks or grant extra monster turns. At initiative 20 (losing ties), resolve only the selected twist or an explicitly timed existing hazard; telegraph when specified. Track puzzle/hazard use and apply profile attacks, damage, HP and conditions. Award Essence after existing defeat conditions, with existing group/repeat, clue, reward and clock rules.
+
 ## Encounter setup
 
 Each group rolls D6; identical twist effects apply once. Scaled save DC uses profile; medium DC 12 + floor(L/3), easy DC 10 + floor(L/4).

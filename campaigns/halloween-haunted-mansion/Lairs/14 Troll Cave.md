@@ -34,6 +34,16 @@ D20 result 20; original map 31 x 28. Place props in accessible positions, not ne
 - **Clue:** an appropriate prop may deliver the next ordered clue only upon new highest unique bottled milestone. No premature guest identities or storyline revelations.
 - **Exit:** stone cave mouth opens to hall.
 
+## Map-specific DM staging
+
+**Original image — visible layout:** Southwest wooden steps entry/return; northeast wooden platform alternate if reachable. Boulders, bones, central animal skeleton, straw shelters/mats, crates and rock walls.
+
+**Exploration, terrain, counterplay and recovery:** Pot overlay near north straw shelter; ingredient jars at northeast platform, southeast crate and central mat edge. Boulders provide cover; shelter can block sight, keep routes between rocks. Mark bones as difficult terrain as specified. Stage rolled Trolls beside shelter; green stone and clue there. Reveal the next ordered clue only at the eligible highest unique bottled Essence milestone; any unprinted clue/reward item is an overlay.
+
+**D6 twist and repeat placement:** Bone Pile: marked actual bones. No Fire: existing damp-flame check. Troll Stew: accessible pot. Repeat Falling Stalactite: telegraph overhead warning on narrow boulder-side path.
+
+**DM/VTT procedure:** North is top of original image. Keep original grid, walls and art; unprinted props are removable DM overlays, not map edits. Before reveal, lock L and H, roll committed group quantity and D6 twist, mark reachable start squares, hazard boundaries, object locations and exit. Roll normal initiative when hostilities begin (d20 + Dexterity modifier, earned advantage where applicable). Use the existing check, save, damage and action cost; do not charge duplicate checks or grant extra monster turns. At initiative 20 (losing ties), resolve only the selected twist or an explicitly timed existing hazard; telegraph when specified. Track puzzle/hazard use and apply profile attacks, damage, HP and conditions. Award Essence after existing defeat conditions, with existing group/repeat, clue, reward and clock rules.
+
 ## Encounter setup
 
 Each group rolls D6; identical twist effects apply once. Scaled save DC uses profile; medium DC 12 + floor(L/3), easy DC 10 + floor(L/4).

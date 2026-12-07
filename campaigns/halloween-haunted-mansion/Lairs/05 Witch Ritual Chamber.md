@@ -26,7 +26,7 @@ audience: dm
 
 D20 result 7 leads here; 05 is the original asset identifier. Use original 19 × 16 map. L locked highest active hero level; H = ceil(L/2). Place props on accessible squares; do not assume printed positions.
 
-> A round stone chamber glows with a bubbling green cauldron. A little rubber duck bobs among herbs and mysterious ingredients. A pickled hand waves from a shelf. The Witch smiles: 'Fresh ingredients. Toes first, I think.'
+> A square ritual chamber glows around a pentagram altar; a bubbling green cauldron rests upon it. A little rubber duck bobs among herbs and mysterious ingredients. A pickled hand waves from a shelf. The Witch smiles: 'Fresh ingredients. Toes first, I think.'
 
 - **The Recipe:** spellbook lists 'Eye of newt, tooth of child, hair of the one who smiles the wild.' Use harmless labeled prop substitutes (newt-shaped bead, tooth-shaped candy, ribbon from a smiling mask); do not require harming a creature. Identify each using Arcana or Nature DC 12 + floor(L/3), or correct interpretation without a roll. Adding three correct props removes ward from every Witch. Wrong ingredient erupts within 10 ft.; medium Dexterity save, H d8 acid on failure, half on success. A failed attempt does not block completion or combat. One interaction action per attempt in combat.
 - **Cauldron:** AC 12, HP 10 + 2L, immune poison and psychic; damage to 0 disables it, stops ward, spill hazards and Cauldron of Misfortune. Alternatively adjacent hero may spend action on medium Arcana or Athletics check to safely disable; failure triggers one recipe eruption. One Witch may spend action drinking potion once per encounter, restoring L HP if cauldron active. This is not automatic regeneration.
@@ -35,6 +35,16 @@ D20 result 7 leads here; 05 is the original asset identifier. Use original 19 ×
 - **Clue:** spellbook family tree can deliver next ordered clue only at appropriate highest unique bottled milestone; conceal names and marginalia until then. Never reveal former guests or Alistair's history prematurely.
 - **Essence:** purple smoke in a jar resembles a screaming face. One Essence of Witchcraft per successful committed group roll after required Witches defeated; resolve containment at reunion.
 - **Exit:** trapdoor beneath cauldron returns to hall whether cauldron active or disabled. The pickled hand slips out and follows unnoticed as a narrative beat, not a hostile token.
+
+## Map-specific DM staging
+
+**Original image — visible layout:** North barred door and west steps; central octagonal pentagram dais, candles, skulls, south table with open books. Enter north or accessible west steps.
+
+**Exploration, terrain, counterplay and recovery:** Cauldron overlay on pentagram dais, recipe props at south books, west candle cluster and east skull/jar cluster. Keep approach clear, circle is ward boundary not automatic damage. Purple jar at south table; return trapdoor overlay beside dais. Reveal the next ordered clue only at the eligible highest unique bottled Essence milestone; any unprinted clue/reward item is an overlay.
+
+**D6 twist and repeat placement:** Bubbling Over: telegraph 10-ft spill from dais toward lane. Hexed: Witch beside dais within range. Recipe Card: south table. Repeat cabinet eruption at marked perimeter cache.
+
+**DM/VTT procedure:** North is top of original image. Keep original grid, walls and art; unprinted props are removable DM overlays, not map edits. Before reveal, lock L and H, roll committed group quantity and D6 twist, mark reachable start squares, hazard boundaries, object locations and exit. Roll normal initiative when hostilities begin (d20 + Dexterity modifier, earned advantage where applicable). Use the existing check, save, damage and action cost; do not charge duplicate checks or grant extra monster turns. At initiative 20 (losing ties), resolve only the selected twist or an explicitly timed existing hazard; telegraph when specified. Track puzzle/hazard use and apply profile attacks, damage, HP and conditions. Award Essence after existing defeat conditions, with existing group/repeat, clue, reward and clock rules.
 
 ## Encounter setup
 

@@ -26,13 +26,23 @@ audience: dm
 
 D20 result 17; original map 25 x 25. Place props in accessible positions, not necessarily printed on map. L is locked highest active hero level, H = ceil(L/2).
 
-> A circus spotlight illuminates an empty ring. Painted smiles stare from the canvas. A balloon animal bows, and a clown announces, 'For my next trick, I make your courage disappear!'
+> String lights illuminate a cracked circus ring, a painted clown face and a raised stage. Painted smiles stare from the canvas. A balloon animal bows, and a clown announces, 'For my next trick, I make your courage disappear!'
 
 - **Puzzle / counterplay:** The Last Laugh: locate three marked stage controls using medium Investigation or Performance. Each requires an action to switch off; completing all stops mirror and gas hazards and removes active illusory duplicates. A hero may instead destroy each control (AC12 HP5+H).
 - **Fight:** D4 [[Sinister Clown]] per committed group; sum matching destinations, full individual HP, no automatic minions. Use unlocked profile abilities only; special actions replace Attack action.
 - **Essence:** a tiny cracked comedy mask. One Essence of Deception per successful committed group roll after all required monsters fall; resolve containment at reunion.
 - **Clue:** an appropriate prop may deliver the next ordered clue only upon new highest unique bottled milestone. No premature guest identities or storyline revelations.
 - **Exit:** striped canvas curtain opens to hall.
+
+## Map-specific DM staging
+
+**Original image — visible layout:** South central steps entry/return; north curtain seam alternate if passable. Striped canopy, lit perimeter, northwest giant clown mask, west spiral target, northeast raised platform/stairs, central blue clown-face patch and lower booths.
+
+**Exploration, terrain, counterplay and recovery:** Controls overlay at northwest mask, northeast stage, lower left booth. Central blue patch show-ring landmark, not automatic hazard. Stage/steps and booth walls provide cover when obstructing. Painted face scenery; comedy mask and clue by northwest mask. Reveal the next ordered clue only at the eligible highest unique bottled Essence milestone; any unprinted clue/reward item is an overlay.
+
+**D6 twist and repeat placement:** Funhouse Mirrors: illusion markers by chosen Clown. Laughing Gas: two accessible squares near blue patch. Big Top: trapeze overlay between accessible stage and clearing, not through walls. Repeat spotlight: warning near lower booth.
+
+**DM/VTT procedure:** North is top of original image. Keep original grid, walls and art; unprinted props are removable DM overlays, not map edits. Before reveal, lock L and H, roll committed group quantity and D6 twist, mark reachable start squares, hazard boundaries, object locations and exit. Roll normal initiative when hostilities begin (d20 + Dexterity modifier, earned advantage where applicable). Use the existing check, save, damage and action cost; do not charge duplicate checks or grant extra monster turns. At initiative 20 (losing ties), resolve only the selected twist or an explicitly timed existing hazard; telegraph when specified. Track puzzle/hazard use and apply profile attacks, damage, HP and conditions. Award Essence after existing defeat conditions, with existing group/repeat, clue, reward and clock rules.
 
 ## Encounter setup
 

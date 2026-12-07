@@ -34,6 +34,16 @@ D20 result 4 leads here; 06 is the original asset identifier. Use the original 1
 - **Essence:** after all required Mummies fall, one Essence of Decay per successful committed group roll emerges as brittle amber dust. Resolve containment at reunion; no new clue without a highest unique bottled milestone.
 - **Exit:** sand settles into the outline of a doorway to the hall. Do not reveal the trapped guest history early.
 
+## Map-specific DM staging
+
+**Original image — visible layout:** South stairs entry/return; north stairs alternate. Central open sarcophagus, carved walls, north/east urns, west vessels and southeast floor medallion.
+
+**Exploration, terrain, counterplay and recovery:** Central sarcophagus is sealed burial relic; inscriptions on walls give disarm clue. Southeast medallion is consecrated square. Urns occupy squares; rolled Mummies stage adjacent; printed mummy is scenery. Amber dust in coffin. Reveal the next ordered clue only at the eligible highest unique bottled Essence milestone; any unprinted clue/reward item is an overlay.
+
+**D6 twist and repeat placement:** Sandstorm: open floor. Curse Awakes: first touch sarcophagus/urn. Sealed Tomb: announce sand at both stairs. Repeat trap: distinct marked urn as burial container overlay.
+
+**DM/VTT procedure:** North is top of original image. Keep original grid, walls and art; unprinted props are removable DM overlays, not map edits. Before reveal, lock L and H, roll committed group quantity and D6 twist, mark reachable start squares, hazard boundaries, object locations and exit. Roll normal initiative when hostilities begin (d20 + Dexterity modifier, earned advantage where applicable). Use the existing check, save, damage and action cost; do not charge duplicate checks or grant extra monster turns. At initiative 20 (losing ties), resolve only the selected twist or an explicitly timed existing hazard; telegraph when specified. Track puzzle/hazard use and apply profile attacks, damage, HP and conditions. Award Essence after existing defeat conditions, with existing group/repeat, clue, reward and clock rules.
+
 ## Encounter setup
 
 Use [[Mummy]] and [[Dynamic Monster Profiles]]. One D4 per declared group, sum matching destinations; lock L, no individual HP discount. One D6 twist per group, identical effects once.
