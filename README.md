@@ -46,6 +46,7 @@ Campaign content and VTT features are maintained as separate workstreams. See th
 `app/engine/` holds stand-alone 2014 rules modules: ability scores, races, classes, subclasses, multiclassing, backgrounds, character build records, an effects ledger and a content catalog. They are tested but not yet used by the running tabletop, except that the new-hero kits are checked against the class catalog. See [docs/engine-modules.md](docs/engine-modules.md). Run every test with `node --test app/tests/*.test.js`.
 
 ## License
+- Software (`app/`, `tools/`, `docker-compose.yml`): **MIT** (see `LICENSE-CODE`): use it, change it, ship it, keep the notice.
 - Original writing, maps and art: © the author, licensed **CC BY-NC 4.0** (see `LICENSE`): play it, share it, remix it, just don't sell it.
 - Rules material from the D&D 5E System Reference Document 5.1 is used under **CC BY 4.0**. `LICENSE-SRD.md` has the required attribution and lists the files that use it.
 - Campaign packs under `campaigns/` are original writing, maps and art under the same CC BY-NC 4.0 terms unless a pack says otherwise.

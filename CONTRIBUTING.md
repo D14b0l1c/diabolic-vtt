@@ -1,5 +1,7 @@
 # Contributing to Diabolic VTT
 
+By contributing you agree that software changes are licensed under MIT (`LICENSE-CODE`) and campaign content under CC BY-NC 4.0 (`LICENSE`). Use only System Reference Document 5.1 rules material (`LICENSE-SRD.md`).
+
 Contributions are welcome to both campaign content and the tabletop application. Begin with the [campaign authoring guide](docs/campaign-authoring.md) and [architecture guide](docs/architecture.md).
 
 ## Choose a workstream
