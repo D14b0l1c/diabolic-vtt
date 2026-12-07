@@ -2,10 +2,10 @@
 function renderInit() {
   const bar = $("#initBar"), it = (state.init || {})[viewMap()];
   if (!it || !it.order.length) { bar.hidden = true; return; }
-  if (bar.contains(document.activeElement)) return; // DM is typing a value
+  if (document.activeElement?.matches("input[data-id]") && bar.contains(document.activeElement)) return; // DM is typing a value
   bar.hidden = false;
   const dm = isDM();
-  bar.innerHTML = `<span class="rnd">Round ${it.round}</span>` + it.order.map((o, i) => {
+  bar.innerHTML = `<div class="init-head"><span class="rnd">Round ${it.round}</span>` + (dm ? `<span class="ctl"><button data-a="initPrev" aria-label="Previous turn">◀</button><button data-a="initNext" class="next">Next turn ▶</button><button data-a="initEnd">End</button></span>` : "") + `</div><div class="init-list" aria-label="Initiative order">` + it.order.map((o, i) => {
     const t = state.tokens.find(t => t.id === o.tokenId);
     const img = t && !o.hidden || dm ? (t ? `<img src="${esc(t.url)}">` : "") : `<span class="unk">?</span>`;
     return `<div class="ini ${i === it.turn ? "now" : ""} ${o.hidden ? "hid" : ""}" data-tok="${esc(o.tokenId || "")}">
@@ -13,7 +13,14 @@ function renderInit() {
       ${dm ? `<input type="number" data-id="${o.id}" value="${o.value}"><button class="x" data-rm="${o.id}" title="Remove">✕</button>`
            : o.value !== undefined ? `<b>${o.value}</b>` : ""}
     </div>`;
-  }).join("") + (dm ? `<span class="ctl"><button data-a="initPrev">◀</button><button data-a="initNext" class="next">Next turn ▶</button><button data-a="initEnd">End</button></span>` : "");
+  }).join("") + `</div>`;
+  const list = bar.querySelector(".init-list"), active = list.querySelector(".ini.now");
+  if (active) {
+    // Scroll only the combatant list, not the map, its ancestors or the page.
+    const viewport = list.getBoundingClientRect(), entry = active.getBoundingClientRect();
+    if (entry.left < viewport.left || entry.right > viewport.right)
+      list.scrollTo({ left: list.scrollLeft + entry.left - viewport.left, behavior: "instant" });
+  }
 }
 $("#initBar").addEventListener("click", e => {
   const a = e.target.dataset.a, rm = e.target.dataset.rm;
