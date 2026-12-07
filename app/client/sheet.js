@@ -26,7 +26,7 @@ function renderSheets() {
     const rs = d.querySelector("select"); rs.value = s.room || state.map;
     rs.onclick = e => e.stopPropagation();
     rs.onchange = e => send({ type: "room", id: s.id, url: e.target.value });
-    d.querySelector(".roomrow button").onclick = e => { e.stopPropagation(); if (!s.token) return alertLog(`${s.name} has no token picture yet: open the sheet and add one.`); send({ type: "place", id: s.id }); dmView = s.room; renderMap(true); };
+    d.querySelector(".roomrow button").onclick = e => { e.stopPropagation(); send({ type: "place", id: s.id }); dmView = s.room; renderMap(true); };
     d.querySelector(".del").onclick = e => { e.stopPropagation(); if (confirm(`Delete ${s.name}? Their sheet and token are removed and can't be restored.`)) send({ type: "sheetDelete", id: s.id }); };
     d.onclick = () => openSheet(s.id);
     list.appendChild(d);
@@ -207,7 +207,6 @@ $("#sheetBody").addEventListener("click", async e => {
     $("#hpAmt").value = ""; changed(); return drawSheet();
   }
   if (t.id === "placeTok") {
-    if (!s.token) return alertLog("Give the sheet a token picture first.");
     return send({ type: "place", id: s.id });
   }
   if (t.id === "delSheet" && confirm(`Delete ${s.name}? This can't be undone.`)) { send({ type: "sheetDelete", id: s.id }); closeSheet(); }
