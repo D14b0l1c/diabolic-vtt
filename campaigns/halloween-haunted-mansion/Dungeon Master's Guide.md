@@ -81,3 +81,4 @@ Final combat timing remains to be finalized after the individual lairs. Balance 
 
 For candy reward resolution, persistent modifier tracking and proposed numerical boundaries, see [[Candy Adjudication]].
 For detailed trust scoring, plan adjudication, solo assistance timing and resurrection sequencing, see [[NPC Assistance and Trust]].
+See [[Campaign Clock and Progression]] for expedition finalization, early completion, midnight summoning and the separation of expedition time from final combat rounds.

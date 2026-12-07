@@ -82,3 +82,10 @@ audience: dm
 - Distinct event identifier / score before and after / group communication:
 - Trust snapshot at summoning / support used this round / extra support used / light revelation expiry:
 - Stasis hero / sacrificed bottle identifier / pending and newly earned levels / updated maximum HP / return HP:
+
+## Expedition clock tracking
+- Active round identifier / phase / locked L / committed group identifiers:
+- Completed-round count / clock before and after / all encounters resolved:
+- Reunion finalized / reward identifiers / milestones awarded / clock advanced once:
+- Early completion / midnight transition recorded / final selected types:
+- Final countdown approved? If not, no automatic twelve-round deadline:
