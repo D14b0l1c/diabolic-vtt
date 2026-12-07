@@ -1,0 +1,9 @@
+# 2014 background engine
+
+Reference: Player's Handbook (2014), chapter 4, backgrounds and customizing a background; Dungeon Master's Guide (2014), chapter 9, creating a background. Public baseline: SRD 5.1, see LICENSE-SRD.md. The supplied handbook and guide were consulted for proficiency replacement, customization, starting equipment and campaign-specific background design.
+
+The standalone catalog bundles Acolyte, the SRD 5.1 background. Additional locally supplied or original campaign backgrounds may be passed as definitions. Each definition specifies two distinct skills, two total tool/language grants, a narrative feature, equipment and coin. Tool and language pools are supplied by trusted callers. The resolver requires replacements when fixed skill/tool grants duplicate existing proficiencies; it rejects already known languages and duplicate selections. Wealth mode excludes background equipment and coin; class equipment and starting wealth must be resolved separately.
+
+Personal characteristics support up to two traits and one ideal, bond and flaw. Empty fields are allowed for drafts. Narrative features are metadata, not automatic mechanical bonuses. Custom definitions can model the handbook's background customization options; choosing arbitrary features, restricted tool/language categories, selecting equipment alternatives (including the Acolyte prayer book or wheel), and approval workflows need later UI/catalog integration. The Lantern Keeper in tests is an original illustrative example, not a Halloween campaign addition.
+
+The registry, class/race and other foundation branches are not yet merged into the inspected main. No server, campaign, Docker or live character UI changes are included. Run node --test app/tests/backgrounds-2014.test.js. Eight tests authored; execution not verified during branch creation.
