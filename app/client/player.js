@@ -1,6 +1,44 @@
 // Diabolic VTT - the player's "My hero" panel: pick a hero, then everything is one big, plainly worded button
-const HIT_DIE = { Barbarian: 12, Fighter: 10, Paladin: 10, Ranger: 10, Bard: 8, Cleric: 8, Druid: 8, Monk: 8, Rogue: 8, Warlock: 8, Sorcerer: 6, Wizard: 6 };
-let mhSave = false, mhMore = false, mhChoosing = false, mhAmt = 1;
+// Starting kit per class (2014 rules): the standard scores 15 14 13 12 10 8 placed for that class, its saving throws,
+// armour, one or two ready attacks and a plain line on how it plays. A player can change any of it on the hero sheet.
+const KITS = {
+  Barbarian: { die: 12, order: ["str", "con", "dex", "wis", "cha", "int"], saves: ["str", "con"], ac: 13, skills: 2, easy: true, about: "Tough and simple. Get angry (Rage) to hit harder and take less damage.",
+    attacks: [["Greataxe", "str", "1d12", "slashing"]], gear: "Greataxe, two handaxes, explorer's pack. No armor: your toughness protects you." },
+  Bard: { die: 8, order: ["cha", "dex", "con", "wis", "int", "str"], saves: ["dex", "cha"], ac: 13, skills: 3, cast: "cha", about: "A performer with magic. Helps friends, talks out of trouble, has a trick for everything.",
+    attacks: [["Rapier", "dex", "1d8", "piercing"]], gear: "Rapier, leather armor, a musical instrument." },
+  Cleric: { die: 8, order: ["wis", "con", "str", "cha", "dex", "int"], saves: ["wis", "cha"], ac: 16, skills: 2, cast: "wis", about: "An armored healer. Keeps everyone alive and smites with holy magic.",
+    attacks: [["Mace", "str", "1d6", "bludgeoning"]], gear: "Mace, scale mail, shield, holy symbol." },
+  Druid: { die: 8, order: ["wis", "con", "dex", "int", "cha", "str"], saves: ["int", "wis"], ac: 14, skills: 2, cast: "wis", about: "Nature magic, and later the power to turn into animals. More to keep track of.",
+    attacks: [["Scimitar", "dex", "1d6", "slashing"]], gear: "Scimitar, leather armor, wooden shield, druidic focus." },
+  Fighter: { die: 10, order: ["str", "con", "dex", "wis", "cha", "int"], saves: ["str", "con"], ac: 18, skills: 2, easy: true, about: "The easiest hero to start with. Strong armor, a good weapon, and you just keep swinging.",
+    attacks: [["Longsword", "str", "1d8", "slashing"]], gear: "Longsword, shield, chain mail. Second Wind: once per rest, heal 1d10 + your level." },
+  Monk: { die: 8, order: ["dex", "wis", "con", "str", "cha", "int"], saves: ["str", "dex"], ac: 14, skills: 2, about: "A fast martial artist with no armor who makes lots of quick hits.",
+    attacks: [["Unarmed strike", "dex", "1d4", "bludgeoning"], ["Shortsword", "dex", "1d6", "piercing"]], gear: "Shortsword. No armor: your speed protects you." },
+  Paladin: { die: 10, order: ["str", "cha", "con", "wis", "dex", "int"], saves: ["wis", "cha"], ac: 18, skills: 2, cast: "cha", about: "A holy knight. Heavy armor, heals by touch, big hits against evil.",
+    attacks: [["Longsword", "str", "1d8", "slashing"]], gear: "Longsword, shield, chain mail, holy symbol. Lay on Hands: heal 5 points per level each day." },
+  Ranger: { die: 10, order: ["dex", "wis", "con", "str", "int", "cha"], saves: ["str", "dex"], ac: 16, skills: 3, cast: "wis", about: "A wilderness scout who is deadly with a bow and tracks anything.",
+    attacks: [["Longbow", "dex", "1d8", "piercing"], ["Shortsword", "dex", "1d6", "piercing"]], gear: "Longbow and 20 arrows, two shortswords, scale mail." },
+  Rogue: { die: 8, order: ["dex", "cha", "con", "int", "wis", "str"], saves: ["dex", "int"], ac: 13, skills: 4, easy: true, about: "Sneaky and clever. One big precise hit each turn, and great at skills.",
+    attacks: [["Rapier", "dex", "1d8", "piercing"], ["Shortbow", "dex", "1d6", "piercing"]], gear: "Rapier, shortbow, leather armor, thieves' tools. Sneak Attack: +1d6 damage once a turn when a friend is next to your target." },
+  Sorcerer: { die: 6, order: ["cha", "con", "dex", "wis", "int", "str"], saves: ["con", "cha"], ac: 11, skills: 2, cast: "cha", about: "Born with magic. A few powerful spells, but easy to hurt.",
+    attacks: [["Fire Bolt (spell)", "cast", "1d10", "fire"], ["Dagger", "dex", "1d4", "piercing"]], gear: "Two daggers, arcane focus." },
+  Warlock: { die: 8, order: ["cha", "con", "dex", "wis", "int", "str"], saves: ["wis", "cha"], ac: 12, skills: 2, cast: "cha", about: "Magic from a mysterious patron. A strong blast you can use every turn.",
+    attacks: [["Eldritch Blast (spell)", "cast", "1d10", "force"], ["Dagger", "dex", "1d4", "piercing"]], gear: "Leather armor, two daggers, arcane focus." },
+  Wizard: { die: 6, order: ["int", "con", "dex", "wis", "cha", "str"], saves: ["int", "wis"], ac: 11, skills: 2, cast: "int", about: "A scholar of magic with the most spells to choose from, but very fragile.",
+    attacks: [["Fire Bolt (spell)", "cast", "1d10", "fire"], ["Quarterstaff", "str", "1d6", "bludgeoning"]], gear: "Quarterstaff, spellbook, arcane focus." },
+};
+const HIT_DIE = Object.fromEntries(Object.entries(KITS).map(([k, v]) => [k, v.die]));
+// a level 1 hero of that class with every number already worked out
+function kitSheet(name, cls) {
+  const k = KITS[cls], abil = { str: 10, dex: 10, con: 10, int: 10, wis: 10, cha: 10 };
+  if (!k) return { name, cls, level: 1, hp: 8, hpMax: 8, ac: 10, speed: 30, hitDice: "1d8", abil, saves: {}, skills: {}, attacks: [], death: { s: 0, f: 0 } };
+  [15, 14, 13, 12, 10, 8].forEach((v, i) => { abil[k.order[i]] = v; });
+  const hp = k.die + mod(abil.con), saves = Object.fromEntries(k.saves.map(a => [a, true]));
+  const attacks = k.attacks.map(([n, a, die, type]) => { const m = mod(abil[a === "cast" ? k.cast : a]); return { name: n, hit: 2 + m, dmg: a === "cast" ? `${die} ${type}` : `${die}${m ? sg(m) : ""} ${type}` }; });
+  return { name, cls, level: 1, hp, hpMax: hp, ac: k.ac, speed: 30, hitDice: "1d" + k.die, abil, saves, skills: {}, attacks, death: { s: 0, f: 0 }, spellAbil: k.cast || "",
+    features: `${cls}: ${k.about}\nTo finish your hero: pick ${k.skills} skills you are good at (tap the dot next to a skill).`, inventory: k.gear };
+}
+let mhSave = false, mhMore = false, mhChoosing = false, mhAmt = 1, mhAdv = "";
 const heroTok = s => state.tokens.find(t => t.sheetId === s.id);
 function heroPic(s, cls) {
   const t = heroTok(s), url = s.token || (t && t.url);
@@ -28,13 +66,15 @@ function renderMyHero() {
       <div class="bar big"><i style="width:${pct}%"></i></div>
       <div class="mh-hprow"><button data-a="hurt" class="danger">− I got hurt</button><input id="mhAmt" type="number" min="1" value="${mhAmt}" title="How many points"><button data-a="heal">＋ I got healed</button></div>
       <p class="hint">Type how many points, then tap hurt or healed.</p></div>
+    ${s.hp <= 0 ? downBox(s) : ""}
     <h3>Roll a die</h3>
     <div class="mh-dice"><button class="d20" data-die="d20">d20</button>${["d4", "d6", "d8", "d10", "d12"].map(d => `<button data-die="${d}">${d}</button>`).join("")}</div>
     <p class="hint">The d20 is the one you roll most. Your roll pops up on the map.</p>
     <h3>Try something</h3>
     <div class="mh-toggle"><button data-a="modeCheck" class="${mhSave ? "" : "on"}">Check</button><button data-a="modeSave" class="${mhSave ? "on" : ""}">Saving throw</button></div>
+    <div class="mh-toggle three"><button data-adv="" class="${mhAdv === "" ? "on" : ""}">Normal</button><button data-adv="adv" class="${mhAdv === "adv" ? "on" : ""}">Advantage</button><button data-adv="dis" class="${mhAdv === "dis" ? "on" : ""}">Disadvantage</button></div>
     <div class="mh-abils">${ABILS.map(([k, n]) => `<button data-abil="${k}">${n} <b>${sg(mod(s.abil[k]) + (mhSave && s.saves[k] ? prof(s) : 0))}</b></button>`).join("")}</div>
-    <p class="hint">The DM says which one, like "roll a Dexterity ${mhSave ? "saving throw" : "check"}". Tap it.</p>
+    <p class="hint">The DM says which one, like "roll a Dexterity ${mhSave ? "saving throw" : "check"}". Tap it. ${mhAdv ? `<b>${mhAdv === "adv" ? "Advantage" : "Disadvantage"} is on for your next roll</b>: two d20s, keep the ${mhAdv === "adv" ? "higher" : "lower"}.` : "Only pick Advantage or Disadvantage when the DM says so."}</p>
     <h3>Fight</h3>
     <button class="mh-big" data-a="init">Roll initiative${it ? "" : " <small>(who goes first)</small>"}</button>
     ${(s.attacks || []).filter(a => a.name || a.dmg).map((a, i) => `<div class="mh-atk"><b>${esc(a.name || "Attack")}</b>
@@ -43,12 +83,23 @@ function renderMyHero() {
     ${(s.attacks || []).some(a => a.name || a.dmg) ? `<p class="hint">Tap Attack first. If the DM says it hits, tap Damage.</p>` : ""}
     <h3>My hero</h3>
     <div class="mh-grid"><button data-a="find">Show me on the map</button><button data-a="sheet">My hero sheet</button>
-      <label class="btn">Change my picture<input type="file" id="mhPic" accept="image/*" hidden></label><button data-a="switch">Play a different hero</button></div>
+      <label class="btn">Change my picture<input type="file" id="mhPic" accept="image/*" hidden></label><button data-a="rest" title="A full night's sleep: back to full health">Long rest</button></div>
     <p class="hint">To move: drag your hero on the map, or tap your hero and then tap where to go.</p>
-    <button class="mini" data-a="more">${mhMore ? "Hide extra options" : "More options"}</button>`;
+    <div class="mh-foot"><button class="mini" data-a="more">${mhMore ? "Hide extra options" : "More options"}</button><button class="mini" data-a="switch">Play a different hero</button></div>`;
 }
 
+// at 0 health: the death saving throws, explained
+function downBox(s) {
+  const d = s.death || { s: 0, f: 0 }, pips = (n, cls) => [0, 1, 2].map(i => `<i class="pip ${i < n ? cls : ""}"></i>`).join("");
+  if (d.f >= 3) return `<div class="mh-down-box dead"><b>${esc(s.name)} has died.</b><p class="hint">Tell the DM. Powerful magic, or the story, may bring a hero back.</p></div>`;
+  if (d.s >= 3) return `<div class="mh-down-box"><b>You are stable.</b><p class="hint">You are knocked out but safe. Any healing wakes you up.</p></div>`;
+  return `<div class="mh-down-box"><b>You are knocked out!</b>
+    <div class="pips">Saved ${pips(d.s, "ok")} &nbsp; Failed ${pips(d.f, "bad")}</div>
+    <button class="mh-big go" data-a="death">Roll a death save</button>
+    <p class="hint">Roll once at the start of each of your turns. 10 or more is a save. Three saves and you are safe; three fails and your hero dies. A 20 wakes you up with 1 health. Any healing wakes you up too.</p></div>`;
+}
 function heroSave(s) { send({ type: "sheet", sheet: s }); }
+const d20 = (s, bonus, label) => { const adv = mhAdv; mhAdv = ""; send({ type: "roll", expr: "1d20" + sg(bonus), adv, label: `${s.name}: ${label}` }); renderMyHero(); };
 $("#myHero").addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b) return;
   const d = b.dataset, a = d.a;
@@ -58,16 +109,20 @@ $("#myHero").addEventListener("click", e => {
   if (a === "more") { mhMore = !mhMore; return renderMyHero(); }
   if (a === "switch") { mhChoosing = true; return renderMyHero(); }
   if (a === "modeCheck" || a === "modeSave") { mhSave = a === "modeSave"; return renderMyHero(); }
+  if ("adv" in d) { mhAdv = d.adv; return renderMyHero(); }
+  if (a === "death") return send({ type: "roll", expr: "1d20", label: `${s.name}: Death save` });
+  if (a === "rest") { if (!confirm("Take a long rest? Your hero sleeps for the night and wakes at full health. Only do this when the DM says you can.")) return;
+    const c = structuredClone(s); c.hp = c.hpMax; c.temp = 0; c.death = { s: 0, f: 0 }; Object.assign(s, c); heroSave(c); toast("Fully rested!", "good"); return renderMyHero(); }
   if (d.die) return send({ type: "roll", expr: "1" + d.die });
   if (d.abil) { const n = ABILS.find(x => x[0] === d.abil)[1];
-    return send({ type: "roll", expr: "1d20" + sg(mod(s.abil[d.abil]) + (mhSave && s.saves[d.abil] ? prof(s) : 0)), label: `${s.name}: ${n} ${mhSave ? "save" : "check"}` }); }
-  if (a === "init") return send({ type: "roll", expr: "1d20" + sg(mod(s.abil.dex)), label: `${s.name}: Initiative` });
-  if (d.atk) { const x = s.attacks[d.atk]; return send({ type: "roll", expr: "1d20" + sg(Number(x.hit) || 0), label: `${s.name}: ${x.name || "Attack"} to hit` }); }
+    return d20(s, mod(s.abil[d.abil]) + (mhSave && s.saves[d.abil] ? prof(s) : 0), `${n} ${mhSave ? "save" : "check"}`); }
+  if (a === "init") return d20(s, mod(s.abil.dex), "Initiative");
+  if (d.atk) { const x = s.attacks[d.atk]; return d20(s, Number(x.hit) || 0, `${x.name || "Attack"} to hit`); }
   if (d.dmg) { const x = s.attacks[d.dmg], expr = ((x.dmg || "").match(/^[\dd+\-\s]+/i) || [""])[0].replace(/\s/g, "").replace(/[+-]$/, "");
     return expr ? send({ type: "roll", expr, label: `${s.name}: ${x.name || "Attack"} damage` }) : alertLog("That attack has no damage dice yet. Add them on your hero sheet, like 1d8+3."); }
   if (a === "hurt" || a === "heal") {
     const n = Math.max(1, Math.abs(Number($("#mhAmt").value) || 1)), c = structuredClone(s);
-    if (a === "heal") c.hp = Math.min(c.hpMax, Math.max(c.hp, 0) + n);
+    if (a === "heal") { c.hp = Math.min(c.hpMax, Math.max(c.hp, 0) + n); c.death = { s: 0, f: 0 }; }
     else { const fromTemp = Math.min(c.temp || 0, n); c.temp = (c.temp || 0) - fromTemp; c.hp -= n - fromTemp; }
     Object.assign(s, c); heroSave(c); toast(a === "heal" ? `＋${n} health` : `−${n} health`, a === "heal" ? "good" : "bad"); return renderMyHero();
   }
@@ -95,7 +150,8 @@ function heroWizard() {
   const box = document.createElement("div"); box.id = "wiz"; let cls = "";
   box.innerHTML = `<div class="tm-card"><h2>Make a new hero</h2>
     <label class="wz">1. What is your hero's name?<input id="wzName" maxlength="40" value="${esc(me.name)}"></label>
-    <div class="wz">2. What kind of hero?<div class="wz-cls">${Object.keys(HIT_DIE).map(c => `<button type="button" data-cls="${c}">${c}</button>`).join("")}</div></div>
+    <div class="wz">2. What kind of hero?<div class="wz-cls">${Object.keys(KITS).map(c => `<button type="button" data-cls="${c}">${c}${KITS[c].easy ? `<small>easy to start</small>` : ""}</button>`).join("")}</div>
+      <p class="hint" id="wzAbout">Tap one to see what it is like. Not sure? Fighter is the easiest.</p></div>
     <div class="wz">3. Your token on the map
       <div class="wz-tok"><span id="wzPrev" class="mh-pic mh-letter">?</span>
         <div class="wz-tokbtns"><label class="btn" id="wzPicBtn">Use a picture<input type="file" id="wzPic" accept="image/*" hidden></label><button type="button" id="wzLetter" class="on">Use a letter</button></div></div></div>
@@ -119,13 +175,14 @@ function heroWizard() {
   box.onclick = async e => {
     const t = e.target;
     if (t.id === "wzLetter") { blob = null; prev(); }
-    if (t.dataset.cls) { cls = t.dataset.cls; box.querySelectorAll("[data-cls]").forEach(b => b.classList.toggle("on", b === t)); }
+    const cb = t.closest("[data-cls]");
+    if (cb) { cls = cb.dataset.cls; box.querySelectorAll("[data-cls]").forEach(b => b.classList.toggle("on", b === cb)); box.querySelector("#wzAbout").textContent = KITS[cls].about + " Your numbers, armor and weapon are filled in for you."; }
     if (t.id === "wzCancel") box.remove();
     if (t.id === "wzGo") {
-      const name = box.querySelector("#wzName").value.trim() || me.name, hp = HIT_DIE[cls] || 8;
+      const name = box.querySelector("#wzName").value.trim() || me.name;
+      if (!cls) { box.querySelector("#wzAbout").innerHTML = "<b>Pick a kind of hero first.</b> Not sure? Fighter is the easiest."; return; }
       t.disabled = true; const token = blob ? await uploadToken(blob, name) : "";
-      const s = { id: newId(), name, cls, level: 1, hp, hpMax: hp, ac: 10, speed: 30, hitDice: "1d" + hp, ...(token ? { token } : {}),
-        abil: { str: 10, dex: 10, con: 10, int: 10, wis: 10, cha: 10 }, saves: {}, skills: {}, attacks: [], death: { s: 0, f: 0 } };
+      const s = { id: newId(), ...kitSheet(name, cls), ...(token ? { token } : {}) };
       (state.sheets = state.sheets || []).push({ ...s, owner: me.name });
       localStorage.setItem("dvtt-play", s.id); mhChoosing = false;
       send({ type: "sheet", sheet: s }); box.remove(); renderSheets(); toast(`Welcome, ${name}!`, "good");
@@ -144,6 +201,12 @@ addLog = function (m, old) {
   addLogBase(m, old);
   if (old || isDM() || !m.roll || m.who !== me.name) return;
   const r = m.roll, nat = r.nat ?? (r.dice.length === 1 && /d20/.test(r.expr) ? r.dice[0] : 0);
+  const hero = playing();
+  if (hero && hero.hp <= 0 && m.label === `${hero.name}: Death save` && nat) { // keep the count for them
+    const c = structuredClone(hero); c.death = { s: (c.death || {}).s || 0, f: (c.death || {}).f || 0 };
+    if (nat === 20) { c.hp = 1; c.death = { s: 0, f: 0 }; } else if (nat === 1) c.death.f = Math.min(3, c.death.f + 2); else if (nat >= 10) c.death.s = Math.min(3, c.death.s + 1); else c.death.f = Math.min(3, c.death.f + 1);
+    Object.assign(hero, c); heroSave(c); renderMyHero();
+  }
   const t = $("#toast"); t.innerHTML = `<small></small><b>${r.total}</b><i>${nat === 20 ? "Natural 20!" : nat === 1 ? "Natural 1…" : esc(r.expr)}</i>`;
   t.querySelector("small").textContent = m.label ? m.label.replace(/^[^:]+: /, "") : "You rolled";
   t.className = "rollpop" + (nat === 20 ? " good" : nat === 1 ? " bad" : ""); t.hidden = false;

@@ -22,7 +22,7 @@ function renderSheets() {
       <div class="roomrow">Room <select>${catalog.maps.map(m => `<option value="${esc(m.url)}">${esc(m.name)}</option>`).join("")}</select>
       <button class="mini go" title="Show me the room this hero is in">Go to room</button><button class="mini place" title="Put this hero's token in the middle of their room">Place token</button><button class="mini danger del">Delete</button></div>`;
     d.querySelector("b").textContent = s.name;
-    d.querySelector("small").textContent = `${s.cls || "?"} ${s.level} · HP ${s.hp}/${s.hpMax} · AC ${s.ac}`;
+    d.querySelector("small").textContent = `${s.cls || "?"} ${s.level} · HP ${s.hp}/${s.hpMax} · AC ${s.ac} · Passive Perception ${10 + mod(s.abil.wis) + (s.skills.Perception || 0) * prof(s)}`;
     const rs = d.querySelector("select"); rs.value = s.room || state.map;
     rs.onclick = e => e.stopPropagation();
     rs.onchange = e => send({ type: "room", id: s.id, url: e.target.value });

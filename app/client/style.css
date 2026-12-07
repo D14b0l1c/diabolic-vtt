@@ -299,3 +299,7 @@ body:not(.dm):not(.more-open) .player-more { display: none; }
 .wz-tokbtns .on { border-color: var(--accent); color: var(--accent); background: #ff7a1a22; }
 .clock-now { font-size: 15px; } .clock-btns { display: flex; gap: 4px; flex-wrap: wrap; margin: 4px 0; } .dimtxt { color: var(--dim); display: block; }
 button:disabled { opacity: .4; cursor: default; }
+.mh-toggle.three button { font-size: 13px; padding: 4px; } .mh-foot { display: flex; gap: 6px; flex-wrap: wrap; }
+.mh-down-box { border: 2px solid #ff6b6b; border-radius: 8px; padding: 8px; background: #ff6b6b14; display: flex; flex-direction: column; gap: 6px; } .mh-down-box.dead { border-color: #888; background: #0006; }
+.pips { display: flex; align-items: center; gap: 4px; } .pip { width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--dim); display: inline-block; } .pip.ok { background: #3fbf5f; border-color: #3fbf5f; } .pip.bad { background: #ff6b6b; border-color: #ff6b6b; }
+.wz-cls button { display: flex; flex-direction: column; align-items: center; justify-content: center; } .wz-cls small { font-size: 10px; color: #6fe08a; }
