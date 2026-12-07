@@ -309,3 +309,12 @@ button:disabled { opacity: .4; cursor: default; }
 .enc-quick { display: flex; flex-wrap: wrap; gap: 6px; } .enc-quick span { display: inline-flex; gap: 2px; }
 .enc-ask { border: 2px solid var(--acc, #ff8c1a); border-radius: 8px; padding: 8px; display: flex; flex-direction: column; gap: 6px; margin-bottom: 6px; }
 #howTo ol { padding-left: 18px; } #howTo li, #howTo p { margin: 4px 0; }
+
+/* Encounter group tabs */
+#lairGroupTabs { display:flex; flex-wrap:wrap; gap:5px; margin-bottom:8px; }
+#lairGroupTabs button { text-align:left; flex:1 1 120px; }
+#lairGroupTabs button small { display:block; font-size:11px; opacity:.8; }
+#lairGroupTabs button.on { border-color:var(--accent); color:var(--accent); }
+#lairGroupMembers { max-height:180px; overflow:auto; margin:6px 0; }
+#lairGroupContext { font-size:12px; margin-top:6px; }
+#palette img[hidden] { display:none; }
