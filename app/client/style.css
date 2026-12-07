@@ -294,3 +294,8 @@ body:not(.dm):not(.more-open) .player-more { display: none; }
 .die .team select { margin: 0; } .die .ok { color: #6fe08a; }
 .roomrow { flex-wrap: wrap; } .roomrow .mini.go { background: none; color: var(--accent); border-color: var(--accent); font-weight: normal; }
 #wiz .hint { font-size: 14px; }
+.wz-tok { display: flex; align-items: center; gap: 12px; } .wz-tok .mh-pic { width: 72px; height: 72px; background-size: cover; background-position: center; font-size: 34px; }
+.wz-tokbtns { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; flex: 1; } .wz-tokbtns > * { min-height: 44px; display: grid; place-items: center; text-align: center; cursor: pointer; background: #2a2033; border: 1px solid var(--line); border-radius: 6px; color: var(--ink); font-size: 15px; }
+.wz-tokbtns .on { border-color: var(--accent); color: var(--accent); background: #ff7a1a22; }
+.clock-now { font-size: 15px; } .clock-btns { display: flex; gap: 4px; flex-wrap: wrap; margin: 4px 0; } .dimtxt { color: var(--dim); display: block; }
+button:disabled { opacity: .4; cursor: default; }
