@@ -34,6 +34,22 @@ D20 result 17; original map 25 x 25. Place props in accessible positions, not ne
 - **Clue:** an appropriate prop may deliver the next ordered clue only upon new highest unique bottled milestone. No premature guest identities or storyline revelations.
 - **Exit:** striped canvas curtain opens to hall.
 
+## Original map — tactical staging
+
+**Encounter identity:** Disable stage controls to defeat the performance's tricks.
+
+North is the top of the original map. Place props and monsters on reachable grid squares; solid terrain blocks movement, and cover applies when it obstructs an attack. Printed scenery is not an extra combatant. These staging notes use the existing scaling, traps, twists, repeat rules, clue milestones and Essence awards, not additional mandatory checks or damage. Preserve the original map, dimensions and assets.
+
+| Visible feature | DM staging and interaction |
+|---|---|
+| South steps and north canvas opening | Entry and alternate/return where accessible. |
+| Central blue clown-face stain and northwest oversized mask | Stage rolled Clowns near center; mask is scenery. |
+| Northeast stairs/platform | First stage-control token at reachable stair base. |
+| West wheel and southwest booth | Second and third controls beside reachable features. |
+| Southeast booth and string lights | Mark gas/mirror/trapeze props only for selected twist; partitions block movement. |
+
+**Run at the table:** Players may disable/destroy controls or fight. Gas markers go near central stain; illusion tokens are not extra Clowns. For Big Top choose two reachable swing endpoints in clearing/platform without crossing walls. Repeat spotlight by string lights. Mask Essence by oversized mask; clue at booth; south return.
+
 ## Encounter setup
 
 Each group rolls D6; identical twist effects apply once. Scaled save DC uses profile; medium DC 12 + floor(L/3), easy DC 10 + floor(L/4).
