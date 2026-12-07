@@ -1,5 +1,6 @@
 "use strict";
-// SRD 5.1 ability generation and modifiers. See LICENSE-SRD.md.
+// Ability modifiers follow the SRD 5.1 (see LICENSE-SRD.md). The score generation methods here (fixed array, point
+// budget, rolled scores) are not described in the SRD; they are general procedures a table can enable or replace.
 const {randomInt}=require("node:crypto");
 const KEYS=Object.freeze(["str","dex","con","int","wis","cha"]);
 const STANDARD=Object.freeze([15,14,13,12,10,8]);

@@ -1,0 +1,41 @@
+// Diabolic VTT - rules lookup. Data: System Reference Document 5.1 (CC BY 4.0), served from /srd/. See LICENSE-SRD.md.
+// Players can search spells, conditions, equipment and magic items; the DM can also search monsters.
+let srdData = null, srdLoading = null;
+const SRD_FILES = [["spells", "Spell"], ["conditions", "Condition"], ["weapons", "Weapon"], ["armor", "Armor"], ["gear", "Gear"], ["tools", "Tool"], ["magic-items", "Magic item"], ["feats", "Feat"], ["monsters", "Monster"]];
+function srdLoad() {
+  return srdLoading || (srdLoading = Promise.all(SRD_FILES.map(([f, kind]) => fetch(`/srd/${f}.json`).then(r => r.json()).then(a => a.map(e => ({ ...e, _k: kind }))).catch(() => [])))
+    .then(all => { srdData = all.flat(); }));
+}
+const ord = n => n + (["th", "st", "nd", "rd"][n % 100 > 10 && n % 100 < 14 ? 0 : n % 10] || "th");
+const coin = c => c ? `${c.amount} ${c.unit}` : "—";
+const pars = a => (a || []).map(p => `<p>${esc(p)}</p>`).join("");
+function srdCard(e) {
+  const pg = e.page ? `<p class="hint">Free rules PDF, page ${e.page}.</p>` : "";
+  if (e._k === "Spell") return `<p><i>${e.level ? ord(e.level) + "-level " + esc(e.school) : esc(e.school) + " cantrip"}${e.ritual ? " (ritual)" : ""}</i> · ${e.classes.map(esc).join(", ")}</p>
+    <p><b>Casting time:</b> ${esc(e.castingTime)}<br><b>Range:</b> ${esc(e.range)}<br><b>Components:</b> ${e.components.join(", ")}${e.material ? " (" + esc(e.material) + ")" : ""}<br><b>Duration:</b> ${esc(e.duration)}</p>
+    ${pars(e.description)}${e.higherLevels ? `<p><b>At higher levels.</b> ${esc(e.higherLevels)}</p>` : ""}${pg}`;
+  if (e._k === "Condition") return pars(e.description) + (e.effects ? `<ul>${e.effects.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : "") + (e.levels ? `<ol>${e.levels.map(x => `<li>${esc(x)}</li>`).join("")}</ol>` : "");
+  if (e._k === "Weapon") return `<p>${esc(e.category)} ${esc(e.kind)} weapon · ${e.damage ? esc(e.damage + " " + e.damageType) : "special"} · ${coin(e.cost)} · ${e.weight ?? "—"} lb.</p><p>${e.properties.length ? "Properties: " + e.properties.map(esc).join(", ") : "No special properties"}${e.range ? ` · range ${e.range.join("/")}` : ""}${e.versatile ? ` · two-handed ${esc(e.versatile)}` : ""}</p>`;
+  if (e._k === "Armor") return `<p>${esc(e.category)} · AC ${esc(e.ac)} · ${coin(e.cost)} · ${e.weight ?? "—"} lb.</p><p>${e.strength ? "Needs Strength " + e.strength + ". " : ""}${e.stealthDisadvantage ? "Disadvantage on Stealth." : ""}</p>`;
+  if (e._k === "Gear" || e._k === "Tool") return `<p>${e.group ? esc(e.group) + " · " : ""}${coin(e.cost)} · ${e.weight ?? "—"}${typeof e.weight === "number" ? " lb." : ""}</p>`;
+  if (e._k === "Magic item") return `<p><i>${esc(e.type)}</i></p>${pars(e.description)}${pg}`;
+  if (e._k === "Feat") return `<p><i>Prerequisite: ${esc(e.prerequisite)}</i></p>${pars(e.description)}<ul>${e.benefits.map(x => `<li>${esc(x)}</li>`).join("")}</ul>`;
+  const m = e, mod = v => { const x = Math.floor((v - 10) / 2); return (x >= 0 ? "+" : "") + x; }, row = (k, v) => v ? `<b>${k}</b> ${esc(v)}<br>` : "",
+    list = (t, a) => a ? `<h4>${t}</h4>${a.map(x => `<p><b>${esc(x.name)}.</b> ${esc(x.text)}</p>`).join("")}` : "";
+  return `<p><i>${esc(m.size)} ${esc(m.type)}${m.tags ? " (" + esc(m.tags) + ")" : ""}, ${esc(m.alignment)}</i></p>
+    <p><b>AC</b> ${m.ac}${m.acNote ? " (" + esc(m.acNote) + ")" : ""} · <b>HP</b> ${m.hp}${m.hitDice ? " (" + esc(m.hitDice) + ")" : ""} · <b>Speed</b> ${esc(m.speed)}</p>
+    <p>${Object.entries(m.abilities).map(([k, v]) => `<b>${k.toUpperCase()}</b> ${v} (${mod(v)})`).join(" · ")}</p>
+    <p>${row("Saves", m.saves)}${row("Skills", m.skills)}${row("Vulnerable", m.vulnerabilities)}${row("Resists", m.resistances)}${row("Immune", m.immunities)}${row("Condition immunities", m.conditionImmunities)}${row("Senses", m.senses)}${row("Languages", m.languages)}<b>Challenge</b> ${esc(m.cr)} (${m.xp} XP)</p>
+    ${list("Traits", m.traits)}${list("Actions", m.actions)}${list("Reactions", m.reactions)}${m.legendaryIntro ? `<h4>Legendary actions</h4><p>${esc(m.legendaryIntro)}</p>` : ""}${list(m.legendaryIntro ? "" : "Legendary actions", m.legendaryActions).replace("<h4></h4>", "")}${pg}`;
+}
+function srdSearch() {
+  const q = $("#lookupQ").value.trim().toLowerCase(), out = $("#lookupOut");
+  if (q.length < 2) { out.innerHTML = ""; return; }
+  if (!srdData) { out.innerHTML = `<p class="hint">Loading the rules...</p>`; return srdLoad().then(srdSearch); }
+  const pool = srdData.filter(e => isDM() || e._k !== "Monster");
+  const hits = pool.filter(e => e.name.toLowerCase().startsWith(q)).concat(pool.filter(e => !e.name.toLowerCase().startsWith(q) && e.name.toLowerCase().includes(q))).slice(0, 15);
+  out.innerHTML = hits.length ? hits.map((e, i) => `<details class="lk" ${hits.length === 1 ? "open" : ""}><summary><b>${esc(e.name)}</b> <small>${e._k}</small></summary><div class="note-body">${srdCard(e)}</div></details>`).join("")
+    : `<p class="hint">Nothing with that name in the free rules.</p>`;
+}
+$("#lookupQ").addEventListener("input", srdSearch);
+$("#lookupQ").addEventListener("focus", () => { srdLoad(); $("#lookupQ").placeholder = isDM() ? "Spell, item, condition or monster..." : "Spell, item or condition..."; }, { once: true });

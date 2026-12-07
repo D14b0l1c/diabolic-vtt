@@ -14,6 +14,7 @@ const TITLE = process.env.GAME_TITLE || "Diabolic VTT";
 const UPLOADS = path.join(DATA, "uploads");
 const STATE_FILE = path.join(DATA, "state.json");
 const PROFILES = path.join(__dirname, "monster-profiles");
+const SRD = path.join(__dirname, "catalogs", "srd-5.1"); // System Reference Document 5.1 (CC BY 4.0): the free rules and catalogs
 const BOOKS = path.resolve(process.env.BOOKS_DIR || "/books"); // optional read-only rulebook PDFs (never in the repo)
 fs.mkdirSync(UPLOADS, { recursive: true });
 
@@ -76,7 +77,8 @@ function catalog() {
     doors.push({ n: Number(m[1]), lair, monster: mon ? mon.name : null, map: map ? map.url : null });
   }
   let books = [];
-  try { books = fs.readdirSync(BOOKS).filter(f => /\.pdf$/i.test(f)).sort().map(f => ({ name: f.replace(/\.pdf$/i, ""), url: "/books/" + encodeURIComponent(f) })); } catch {}
+  if (fs.existsSync(path.join(SRD, "SRD_CC_v5.1.pdf"))) books.push({ name: "Free rules: System Reference Document 5.1", url: "/srd/SRD_CC_v5.1.pdf" });
+  try { books = books.concat(fs.readdirSync(BOOKS).filter(f => /\.pdf$/i.test(f)).sort().map(f => ({ name: f.replace(/\.pdf$/i, ""), url: "/books/" + encodeURIComponent(f) }))); } catch {}
   catCache = { title: TITLE, maps, monsters, notes, doors, books, tokens: tokens.concat(uploads), cover: cover && cover.url };
   catTime = Date.now();
   return catCache;
@@ -513,6 +515,7 @@ http.createServer((req, res) => {
     broadcast({ type: "catalog", catalog: catalog() });
   });
   if (p.startsWith("/content/")) { const f = safeJoin(CONTENT, p.slice(9)); return f ? sendFile(res, f) : (res.writeHead(403), res.end()); }
+  if (p.startsWith("/srd/")) { const f = safeJoin(SRD, p.slice(5)); return f ? sendFile(res, f) : (res.writeHead(403), res.end()); }
   if (p.startsWith("/books/")) { const f = safeJoin(BOOKS, p.slice(7)); return f ? sendFile(res, f) : (res.writeHead(403), res.end()); }
   if (p.startsWith("/monster-profiles/")) { const f = safeJoin(PROFILES, p.slice(18)); return f ? sendFile(res, f) : (res.writeHead(403), res.end()); }
   if (p.startsWith("/uploads/")) { const f = safeJoin(UPLOADS, p.slice(9)); return f ? sendFile(res, f) : (res.writeHead(403), res.end()); }

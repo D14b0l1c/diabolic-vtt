@@ -42,11 +42,14 @@ Campaign content and VTT features are maintained as separate workstreams. See th
 - [ ] `docker compose --profile halloween up -d` → play at `http://<host>:30001`
 - [ ] More campaign packs
 
+## Free rules built in
+The official System Reference Document 5.1 ships with the tabletop (`app/catalogs/srd-5.1/`, CC BY 4.0). Everyone sees the PDF under **Rulebooks**, and **Look it up** in the Party tab finds any SRD spell, condition, piece of equipment or magic item by name; the DM can also look up the 317 SRD monsters. No internet needed.
+
 ## Rules engine modules (in development)
 `app/engine/` holds stand-alone 2014 rules modules: ability scores, races, classes, subclasses, multiclassing, backgrounds, character build records, an effects ledger and a content catalog. They are tested but not yet used by the running tabletop, except that the new-hero kits are checked against the class catalog. See [docs/engine-modules.md](docs/engine-modules.md). Run every test with `node --test app/tests/*.test.js`.
 
 ## License
-- Software (`app/`, `tools/`, `docker-compose.yml`): **MIT** (see `LICENSE`): use it, change it, ship it, keep the notice.
+- Software (`app/`, `tools/`, `docker-compose.yml`, except `app/catalogs/srd-5.1/`): **MIT** (see `LICENSE`): use it, change it, ship it, keep the notice.
 - Original writing, maps and art: © the author, licensed **CC BY-NC 4.0** (see `LICENSE-CONTENT`): play it, share it, remix it, just don't sell it.
 - Rules material from the D&D 5E System Reference Document 5.1 is used under **CC BY 4.0**. `LICENSE-SRD.md` has the required attribution and lists the files that use it.
 - Campaign packs under `campaigns/` are original writing, maps and art under the same CC BY-NC 4.0 terms unless a pack says otherwise.

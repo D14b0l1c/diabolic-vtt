@@ -20,6 +20,14 @@ Stand-alone modules in `app/engine/`. None of them is loaded by `app/server.js` 
 - `node --test app/tests/*.test.js` runs every module test, the monster profile tests and `client-kits.test.js`. All pass.
 - `client-kits.test.js` checks the new-hero kits in `app/client/player.js` against `classes-2014.js`, and the tabletop's trap difficulty table against the Halloween campaign's Lair Scaling rule.
 
+## Checked against the official document
+
+Every class table (hit dice, proficiencies, saving throws, skill lists, features by level, subclass and ability score improvement levels), every race and subrace, the twelve subclasses, the multiclass prerequisites and proficiencies and the Acolyte background were compared with the official SRD 5.1 PDF. No differences were found. Ability score generation methods are not in the SRD (see `LICENSE-SRD.md`).
+
+## SRD catalogs
+
+`app/catalogs/srd-5.1/` holds the official PDF and JSON catalogs extracted from it (319 spells, 317 stat blocks, 238 magic items, equipment tables, 15 conditions, 1 feat). The tabletop serves them at `/srd/`: the PDF appears under Rulebooks for everyone, and the **Look it up** box in the Party tab searches the catalogs. Monsters are searchable by the DM only.
+
 ## How the campaign uses them today
 
 The Halloween Haunted Mansion campaign starts heroes at levels 1 to 4 under the 2014 rules. The tabletop's new-hero steps build a level 1 hero from the class catalog facts. Candy modifiers, Essence powers and the companion are still tracked by the DM; they are the intended first users of `effects.js` and `content-catalog.js`, as campaign content packs, once those modules are connected.
