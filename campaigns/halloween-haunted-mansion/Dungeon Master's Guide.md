@@ -78,3 +78,5 @@ At midnight follow [[Umbraeth Final Encounter]], [[Umbraeth Scaling]] and [[Umbr
 
 ## Outstanding review
 Final combat timing remains to be finalized after the individual lairs. Balance and full repository consistency still require review. Do not expose hidden information by sharing the repository root or DM handouts.
+
+See [[Campaign Clock and Progression]] for expedition finalization, early completion, midnight summoning and the separation of expedition time from final combat rounds.
