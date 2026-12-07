@@ -12,10 +12,9 @@ function fixture() {
   const hero = { id: "hero-1", name: "Hero", room: map };
   const state = { sheets: [hero], tokens: [], grid: {}, init: {}, visits: {}, campaign: {}, expedition: null, map };
   const messages = [];
-  const start = source.indexOf('case "embark":');
-  const end = source.indexOf("// ----- initiative -----", start);
-  const run = vm.runInNewContext("(function(a, dm = true) { switch(a.type) {" + source.slice(start, end) + "} })", {
-    state, crypto, who: "DM", catalog: () => ({
+  const start = source.indexOf("function act(a)"), end = source.indexOf("// ---------- http ----------", start);
+  const act = vm.runInNewContext(source.slice(start, end) + "\nact", {
+    state, crypto, clean: value => value || "", save() {}, broadcastState() {}, catalog: () => ({
       maps: [{ url: map, name: lair, note: monster.lair, cols: 20 }, { url: hall }],
       monsters: [monster]
     }),
@@ -25,39 +24,84 @@ function fixture() {
     lairTwists: () => [{ lo: 1, hi: 2, text: "First twist" }, { lo: 3, hi: 4, text: "Second twist" }, { lo: 5, hi: 6, text: "Third twist" }],
     putSheetToken() {}, chat: entry => messages.push(entry.text)
   });
+  const run = a => act({ ...a, role: "dm", who: "DM" });
   const build = () => run({ type: "encounter", map, monster: monster.name });
   const open = () => run({ type: "lairGroupOpen", map, monster: monster.name, members: [hero.id], manual: true });
-  return { state, hero, map, hall, lair, monster, run, build, open, messages };
+  const move = (id, url) => run({ type: "room", id, url });
+  return { state, hero, map, hall, lair, monster, run, build, open, move, messages };
 }
 
-test("first build counts one, rebuilding inside does not increment, and group re-entry counts two", () => {
+test("first build counts one and rebuilding inside does not increment or advance twists", () => {
   const f = fixture();
   f.build();
   assert.equal(f.state.visits[f.lair].count, 1);
+  assert.equal(f.state.visits[f.lair].open, true);
   assert.deepEqual(Array.from(f.state.visits[f.lair].twists), [0]);
   f.build();
   assert.equal(f.state.visits[f.lair].count, 1);
   assert.deepEqual(Array.from(f.state.visits[f.lair].twists), [0]);
   assert.doesNotMatch(f.messages.at(-1), /Repeat visit/);
-  // Simulate cleanup and the hero returning to the hall before opening the lair again.
-  f.state.tokens = [];
-  f.hero.room = f.hall;
-  f.open();
-  assert.equal(f.hero.room, f.map);
+});
+
+test("plain room changes and a plain encounter build count a real repeat", () => {
+  const f = fixture();
+  f.build();
+  f.move(f.hero.id, f.hall);
+  assert.equal(f.state.visits[f.lair].open, false);
+  f.move(f.hero.id, f.map);
+  assert.equal(f.state.visits[f.lair].open, false);
+  f.build();
   assert.equal(f.state.visits[f.lair].count, 2);
+  assert.equal(f.state.visits[f.lair].open, true);
   assert.deepEqual(Array.from(f.state.visits[f.lair].twists), [1]);
   assert.match(f.messages.at(-1), /Repeat visit #2/);
   f.build();
   assert.equal(f.state.visits[f.lair].count, 2);
-  assert.deepEqual(Array.from(f.state.visits[f.lair].twists), [0]);
   assert.doesNotMatch(f.messages.at(-1), /Repeat visit #3/);
 });
 
-test("separate Devil's Die embark records entry for exactly one encounter build", () => {
+test("returning via lairGroupOpen counts a repeat and advances its twist", () => {
   const f = fixture();
   f.build();
+  f.move(f.hero.id, f.hall);
   f.state.tokens = [];
-  f.hero.room = f.hall;
+  f.open();
+  assert.equal(f.hero.room, f.map);
+  assert.equal(f.state.visits[f.lair].count, 2);
+  assert.equal(f.state.visits[f.lair].open, true);
+  assert.deepEqual(Array.from(f.state.visits[f.lair].twists), [1]);
+});
+
+test("one departing hero does not close a visit, but the last departing hero does", () => {
+  const f = fixture();
+  f.state.sheets.push({ id: "hero-2", name: "Second", room: f.map });
+  f.build();
+  f.move(f.hero.id, f.hall);
+  assert.equal(f.state.visits[f.lair].open, true);
+  f.move("hero-2", f.hall);
+  assert.equal(f.state.visits[f.lair].open, false);
+  f.move(f.hero.id, f.map);
+  f.build();
+  assert.equal(f.state.visits[f.lair].count, 2);
+});
+
+test("whole-party room changes and hero deletion close a vacated lair", () => {
+  const f = fixture();
+  f.build();
+  f.run({ type: "map", url: f.hall });
+  assert.equal(f.state.visits[f.lair].open, false);
+  f.run({ type: "map", url: f.map });
+  f.build();
+  assert.equal(f.state.visits[f.lair].count, 2);
+  f.run({ type: "sheetDelete", id: f.hero.id });
+  assert.equal(f.state.visits[f.lair].open, false);
+});
+
+test("separate Devil's Die embark and build count a real repeat exactly once", () => {
+  const f = fixture();
+  f.build();
+  f.move(f.hero.id, f.hall);
+  f.state.tokens = [];
   const dest = { n: 1, map: f.map, monster: f.monster.name, built: false,
     groups: [{ heroes: [f.hero.id], d4: 1, d6: 1 }] };
   f.state.expedition = { dest: [dest] };
@@ -68,7 +112,6 @@ test("separate Devil's Die embark records entry for exactly one encounter build"
   assert.equal(f.state.visits[f.lair].count, 2);
   assert.deepEqual(Array.from(f.state.visits[f.lair].twists), [1]);
   assert.equal(dest.built, true);
-  assert.equal(dest.enteredForBuild, undefined);
   f.build();
   assert.equal(f.state.visits[f.lair].count, 2);
 });
