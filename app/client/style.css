@@ -310,3 +310,4 @@ button:disabled { opacity: .4; cursor: default; }
 .enc-ask { border: 2px solid var(--acc, #ff8c1a); border-radius: 8px; padding: 8px; display: flex; flex-direction: column; gap: 6px; margin-bottom: 6px; }
 #howTo ol { padding-left: 18px; } #howTo li, #howTo p { margin: 4px 0; }
 #lookupQ { width: 100%; font-size: 15px; padding: 7px; } .lk { border-bottom: 1px solid #ffffff14; padding: 3px 0; } .lk summary small { color: var(--dim); } .lk .note-body { font-size: 13px; max-height: 50vh; overflow: auto; }
+.lk-own { border-left: 3px solid var(--acc, #ff8c1a); padding-left: 6px; }

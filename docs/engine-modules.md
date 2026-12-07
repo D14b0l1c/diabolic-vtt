@@ -28,6 +28,10 @@ Every class table (hit dice, proficiencies, saving throws, skill lists, features
 
 `app/catalogs/srd-5.1/` holds the official PDF and JSON catalogs extracted from it (319 spells, 317 stat blocks, 238 magic items, equipment tables, 15 conditions, 1 feat). The tabletop serves them at `/srd/`: the PDF appears under Rulebooks for everyone, and the **Look it up** box in the Party tab searches the catalogs. Monsters are searchable by the DM only.
 
+## Campaign content comes first
+
+The SRD catalogs are reference material only. A campaign's own monsters, scaling, encounter rules and special mechanics stay in the campaign pack and its profiles, and the tabletop's monster panel, encounter builder and expedition use only those. When the DM looks up an SRD monster that shares a name with a campaign monster, the lookup says so and points to the campaign version.
+
 ## How the campaign uses them today
 
 The Halloween Haunted Mansion campaign starts heroes at levels 1 to 4 under the 2014 rules. The tabletop's new-hero steps build a level 1 hero from the class catalog facts. Candy modifiers, Essence powers and the companion are still tracked by the DM; they are the intended first users of `effects.js` and `content-catalog.js`, as campaign content packs, once those modules are connected.
