@@ -1,4 +1,5 @@
 // Diabolic VTT - the player's "My hero" panel: pick a hero, then everything is one big, plainly worded button
+// Class facts (hit die, saving throws, starting gear) are from the System Reference Document 5.1, CC BY 4.0: see LICENSE-SRD.md.
 // Starting kit per class (2014 rules): the standard scores 15 14 13 12 10 8 placed for that class, its saving throws,
 // armour, one or two ready attacks and a plain line on how it plays. A player can change any of it on the hero sheet.
 const KITS = {

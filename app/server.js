@@ -267,13 +267,12 @@ function act(a) {
       if (!dm) throw Error("DM required");
       const sh=state.sheets.find(s=>s.id===a.sheetId);
       if(!sh || !validMap(a.map) || sh.room!==a.map) throw Error("Select hero in this room");
-      if(state.encounterRolls.length>=2000) throw Error("Encounter history full");
       const bonus=Number(a.bonus), dc=Number(a.dc);
       if(!Number.isInteger(bonus)||Math.abs(bonus)>99||!Number.isInteger(dc)||dc<1||dc>40)throw Error("Invalid check");
       const adv=["adv","dis"].includes(a.adv)?a.adv:null;
       const label=clean(a.label,90)||"Ability check";
       const r={id:crypto.randomUUID(),sheetId:sh.id,owner:sh.owner,name:sh.name,map:a.map,label,dc,expr:"1d20"+(bonus>=0?"+":"")+bonus,adv,status:"pending",created:Date.now()};
-      state.encounterRolls.push(r);break;
+      state.encounterRolls.push(r); state.encounterRolls = state.encounterRolls.slice(-300); break;
     }
     case "encounterRespond": {
       const r=state.encounterRolls.find(x=>x.id===a.id);
@@ -448,7 +447,7 @@ function act(a) {
     case "campaign": {
       if (!dm) return; const c = state.campaign;
       if ("round" in a) { const r = num(a.round, 0, 10, c.round); if (r !== c.round) { c.lockL = null; if (r > c.round) state.expedition = null; } c.round = r; }
-      if (a.reset) { c.round = 0; c.lockL = null; state.expedition = null; chat({ sys: true, secret: true, text: "🔒 Clock reset to 7:00 PM (round 0)." }); }
+      if (a.reset) { c.round = 0; c.lockL = null; state.expedition = null; state.encounterRolls = []; chat({ sys: true, secret: true, text: "🔒 Clock reset to 7:00 PM (round 0)." }); }
       if ("lock" in a) c.lockL = a.lock ? partyL() : null;
       if ("trust" in a) c.trust = num(a.trust, -10, 10, c.trust);
       if (Array.isArray(a.essences)) c.essences = [...new Set(a.essences.map(e => clean(e, 40)))].slice(0, 20);

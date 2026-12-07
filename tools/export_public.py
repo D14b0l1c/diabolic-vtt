@@ -22,7 +22,7 @@ SRC = os.path.join(a.vault, a.campaign)
 OUT = a.out
 KEEP = ["Lairs", "Monsters", "Villain", "NPCs", "Handouts", "Views"]
 PLANNING_KEEP = ["Storyline.md", "Campaign Rules.md", "Lair Scaling.md", "Dynamic Monster Profiles.md", "Essence Collection and Corruption.md", "Candy Adjudication.md",
-                 "NPC Assistance and Trust.md", "Campaign Clock and Progression.md", "Narrative and Endings.md", "Gameplay Balance Review.md"]
+                 "NPC Assistance and Trust.md", "Campaign Clock and Progression.md", "Narrative and Endings.md", "Gameplay Balance Review.md", "DM Dice and Checks.md"]
 HERO_DIR = "Heroes"
 STORY_DIR = "Story & Rules"
 
