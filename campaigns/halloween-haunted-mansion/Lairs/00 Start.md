@@ -137,7 +137,7 @@ This is a one-time party-wide discovery, separate from the mandatory opening D4 
 
 ### 7. Launch a lair — repeat this every time
 
-1. Check unique bottled progress and remaining slots (10 minus completed rounds); no new expeditions after 5/5 or ten rounds. Ask the heroes to declare their plan to Alistair **before** any roll: together or split, who goes with whom, and who rolls.
+1. Check unique bottled progress and remaining slots (10 minus completed rounds); no new expeditions while five distinct types are bottled or after ten rounds; a pre-midnight resurrection sacrifice that reduces progress below five may reopen remaining expedition slots before the midnight transition. Ask the heroes to declare their plan to Alistair **before** any roll: together or split, who goes with whom, and who rolls.
 2. Together: one nominated hero rolls for everyone. Split: one roller per group; solo heroes roll for themselves. All split rolls happen before entry. All simultaneous groups share one remaining round slot. Finish all committed groups before summoning.
 3. The first time splitting is suggested, give Alistair's warning:
 
@@ -187,7 +187,7 @@ Gentler alternatives: portraits glance toward the heroes; the rug feels cold and
 
 Allow questions, roleplay and trust moments. Kindness, asking about his past, gentle confrontation with discovered evidence, protecting, rescuing or showing genuine affection to Shadeclaw may earn +1; cruelty, threats, attacking or deliberately endangering Shadeclaw or using him as bait may cost −1. Score distinct interactions once. Do not reveal the numerical score. The fifth clue is the note tucked into the clock; deliver it before the midnight awakening narration. Never tie the clue to a particular door number.
 
-Follow [[Storyline]] for the five ordered revelations and Alistair's responses. Unlock one clue only per new distinct bottled type; consumed and duplicate Essences advance time but not clues. Deliver missed clues automatically, including the clock note at 5/5. Optional investigation and questions cost no clock time; meaningful distinct interactions may earn trust once, never gate required clues. Do not reveal later secrets early.
+Follow [[Storyline]] for the five ordered revelations and Alistair's responses. Unlock one clue only per newly achieved highest unique bottled milestone; consumed and duplicate Essences do not award clues. The expedition round advances time once regardless of reward outcome. Deliver missed clues automatically, including the clock note at 5/5. Optional investigation and questions cost no clock time; meaningful distinct interactions may earn trust once, never gate required clues. Do not reveal later secrets early.
 
 **Deadline:** The mansion starts at 7:00 PM. Each expedition round costs 30 minutes total, whether the party stays together or splits into simultaneous groups. Each group rolls once; matching destinations still yield one Essence per successful committed group roll. Resolve all groups and reunite survivors before advancing the clock once, including failed rounds. Maximum ten expedition rounds, not ten individual rolls. Stop launching rounds at five unique bottled types or midnight. The tenth round may supply the final type; summon at midnight and defeat Umbraeth before dawn or be trapped forever. No extra expedition rewards while waiting for midnight. Build Umbraeth using [[Umbraeth Scaling]] and [[Umbraeth Essence Powers]], using only the five distinct summoning types and Alistair's trust-dependent participation. Use the existing Act 3 and ending text.
 
@@ -236,3 +236,6 @@ Size: 30 x 30 squares
 - Record pending milestone levels for heroes in Alistair's stasis. Apply them upon resurrection before calculating half maximum HP (rounded down, minimum 1); do not restore lost buffs or grant a second award. 
 
 **Approved Devil's Die edge cases:** Follow [[Dungeon Master's Guide]] for validation, commitment, retreat, merged encounters, repeat trap and twist rules, actual solo eligibility and reunion order. Advance the clock once per expedition round.
+
+
+See [[Campaign Clock and Progression]] for the round-close sequence and midnight transition.
