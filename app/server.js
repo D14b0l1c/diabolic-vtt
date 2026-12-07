@@ -553,6 +553,7 @@ function act(a) {
         state.tokens.forEach(t => { t.conds = []; t.hidden = false; });
       }
       state.chat = [];
+      broadcast({ type: "chatReset" });
       chat({ sys: true, text: "🕰 A new night begins. The Grandfather Clock reads 7:00 PM." });
       break;
     }
