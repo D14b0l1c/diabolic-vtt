@@ -130,3 +130,48 @@ test("campaign reset still clears counted visits", () => {
     assert.equal(Object.keys(state.visits).length, 0);
   }
 });
+
+
+test("already built expedition group rejects instead of reporting success; dialog displays server reason", async () => {
+  const f = fixture();
+  const dest = { n: 1, map: f.map, monster: f.monster.name, built: false,
+    groups: [{ heroes: [f.hero.id], d4: 1, d6: 1 }] };
+  f.state.expedition = { dest: [dest] };
+  const elements = {
+    "#lairGroupMap": { value: f.map },
+    "#lairGroupMembers": { querySelectorAll: () => [{ value: f.hero.id }] },
+    "#lairGroupStatus": { textContent: "" },
+    "#lairGroupOpen": { disabled: false },
+    "#lairGroupCreate": { open: true }
+  };
+  const jumps = [], responses = [];
+  const client = fs.readFileSync(path.join(__dirname, "../client/lair-groups.js"), "utf8");
+  const message = "This expedition encounter has already been built. Open the existing lair group instead.";
+  // Use the production action and the same HTTP status/text contract as /api/action.
+  vm.runInNewContext(client, {
+    $: selector => elements[selector], isDM: () => true, confirm: () => true,
+    catalog: { maps: [{ url: f.map, note: f.monster.lair }], monsters: [f.monster] },
+    state: f.state, jumpTo: url => jumps.push(url),
+    send: async action => {
+      try { f.run(action); responses.push(204); return { ok: true }; }
+      catch (e) { responses.push(400); return { ok: false, text: async () => e.message }; }
+    }
+  });
+  await elements["#lairGroupOpen"].onclick();
+  assert.equal(dest.built, true);
+  assert.equal(elements["#lairGroupStatus"].textContent, "Group created. Their players now see this lair.");
+  assert.equal(elements["#lairGroupCreate"].open, false);
+  assert.equal(elements["#lairGroupOpen"].disabled, false);
+  assert.deepEqual(jumps, [f.map]);
+  const before = JSON.stringify(f.state);
+  elements["#lairGroupCreate"].open = true;
+  await elements["#lairGroupOpen"].onclick();
+  assert.equal(elements["#lairGroupStatus"].textContent, message);
+  assert.equal(elements["#lairGroupCreate"].open, true);
+  assert.equal(elements["#lairGroupOpen"].disabled, false);
+  assert.deepEqual(jumps, [f.map]);
+  assert.deepEqual(responses, [204, 400]);
+  assert.equal(JSON.stringify(f.state), before);
+  f.move(f.hero.id, f.hall);
+  assert.throws(() => f.open(), { message });
+});
