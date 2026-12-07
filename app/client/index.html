@@ -24,6 +24,27 @@
   <aside id="scene" class="dm-only">
     <header><b>Scene (DM)</b> <button id="sceneHide" class="mini" title="Hide the scene panel">◀</button></header>
     <section id="tracker"></section>
+<section id="encounterControls" class="dm-only"><details open><summary><b>Encounter controls</b></summary>
+<p id="encounterRoom"></p><p id="encounterDC"></p>
+<label>Hero <select id="encounterHero"></select></label>
+<label>Check / save <select id="encounterKind"><option value="check">Ability check</option><option value="save">Saving throw</option></select></label>
+<label>Ability <select id="encounterAbility"><option value="str">STR</option><option value="dex">DEX</option><option value="con">CON</option><option value="int">INT</option><option value="wis">WIS</option><option value="cha">CHA</option></select></label>
+<label>Skill (optional) <select id="encounterSkill"></select></label>
+<label>DC <input id="encounterTargetDC" type="number" min="1" max="40" value="15"></label>
+<label>Modifier <input id="encounterBonus" type="number" min="-99" max="99" value="0"></label>
+<label>Mode <select id="encounterAdv"><option value="">Normal</option><option value="adv">Advantage</option><option value="dis">Disadvantage</option></select></label>
+<label>Purpose <input id="encounterLabel" maxlength="90" placeholder="Trap, spell or check"></label>
+<button id="encounterRequest" class="mini">Request player roll</button>
+<details><summary>Roll history (current room)</summary><div id="encounterHistory"></div></details>
+<details><summary>Damage and healing</summary>
+<label>Target <select id="encounterHPTarget"></select></label>
+<label>Final amount <input id="encounterAmount" type="number" min="1" max="999" value="1"></label>
+<p class="hint">Resolve defenses, saves and other modifiers first. Review death saves and concentration separately.</p>
+<button id="encounterDamage" class="mini">Apply damage</button> <button id="encounterHeal" class="mini">Apply healing</button>
+</details>
+<details><summary>Encounter and reward sequence</summary><p>Use the active campaign reference and room notes for entry triggers, traps, twists, monster abilities and rewards. Use existing initiative and monster controls for battle rolls. Confirm all groups resolve before advancing campaign time.</p><button id="encounterMonster" class="mini">Open room monster profile</button></details>
+<p id="encounterStatus" role="status"></p>
+</details></section>
     <section>
       <h3>This room <small id="storyRoom"></small></h3>
       <div id="roomNotes"></div>
@@ -56,6 +77,7 @@
 
     <div class="tab" data-tab="party">
       <section id="myHero" class="player-only"></section>
+<section id="encounterRequests" class="player-only" hidden></section>
       <section class="player-more">
         <h3>Characters <button id="newChar" class="mini">+ New</button></h3>
         <label class="player-only playas">Playing as <select id="playAs"></select></label>
@@ -132,5 +154,6 @@
 <script src="initiative.js"></script>
 <script src="story.js"></script>
 <script src="player.js"></script>
+<script src="encounter-controls.js"></script>
 </body>
 </html>
