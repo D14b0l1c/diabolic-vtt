@@ -3,3 +3,5 @@
 .trash/
 .DS_Store
 Thumbs.db
+.env
+books/

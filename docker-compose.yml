@@ -15,6 +15,8 @@ services:
     volumes:
       - ./campaigns/halloween-haunted-mansion:/content:ro
       - diabolic-halloween-data:/data
+      # optional: your own rulebook PDFs, shown in Party > Rulebooks (set DVTT_BOOKS in a local .env; never commit books)
+      - ${DVTT_BOOKS:-./books}:/books:ro
     labels:
       diabolic.game: "halloween"
       diabolic.title: "Halloween Haunted Mansion"

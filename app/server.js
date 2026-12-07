@@ -14,11 +14,12 @@ const TITLE = process.env.GAME_TITLE || "Diabolic VTT";
 const UPLOADS = path.join(DATA, "uploads");
 const STATE_FILE = path.join(DATA, "state.json");
 const PROFILES = path.join(__dirname, "monster-profiles");
+const BOOKS = path.resolve(process.env.BOOKS_DIR || "/books"); // optional read-only rulebook PDFs (never in the repo)
 fs.mkdirSync(UPLOADS, { recursive: true });
 
 const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css",
   ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webp": "image/webp", ".gif": "image/gif",
-  ".svg": "image/svg+xml", ".json": "application/json", ".md": "text/plain; charset=utf-8" };
+  ".svg": "image/svg+xml", ".json": "application/json", ".md": "text/plain; charset=utf-8", ".pdf": "application/pdf" };
 const IMG = /\.(png|jpe?g|webp|gif)$/i;
 const enc = rel => "/content/" + encodeURI(rel);
 const read = rel => { try { return fs.readFileSync(path.join(CONTENT, rel), "utf8"); } catch { return ""; } };
@@ -74,7 +75,9 @@ function catalog() {
     const lair = m[2].trim(), mon = monsters.find(x => x.lair === enc(`Lairs/${lair}.md`)), map = maps.find(x => x.name === lair);
     doors.push({ n: Number(m[1]), lair, monster: mon ? mon.name : null, map: map ? map.url : null });
   }
-  catCache = { title: TITLE, maps, monsters, notes, doors, tokens: tokens.concat(uploads), cover: cover && cover.url };
+  let books = [];
+  try { books = fs.readdirSync(BOOKS).filter(f => /\.pdf$/i.test(f)).sort().map(f => ({ name: f.replace(/\.pdf$/i, ""), url: "/books/" + encodeURIComponent(f) })); } catch {}
+  catCache = { title: TITLE, maps, monsters, notes, doors, books, tokens: tokens.concat(uploads), cover: cover && cover.url };
   catTime = Date.now();
   return catCache;
 }
@@ -433,6 +436,7 @@ http.createServer((req, res) => {
     broadcast({ type: "catalog", catalog: catalog() });
   });
   if (p.startsWith("/content/")) { const f = safeJoin(CONTENT, p.slice(9)); return f ? sendFile(res, f) : (res.writeHead(403), res.end()); }
+  if (p.startsWith("/books/")) { const f = safeJoin(BOOKS, p.slice(7)); return f ? sendFile(res, f) : (res.writeHead(403), res.end()); }
   if (p.startsWith("/monster-profiles/")) { const f = safeJoin(PROFILES, p.slice(18)); return f ? sendFile(res, f) : (res.writeHead(403), res.end()); }
   if (p.startsWith("/uploads/")) { const f = safeJoin(UPLOADS, p.slice(9)); return f ? sendFile(res, f) : (res.writeHead(403), res.end()); }
   const f = safeJoin(CLIENT, p === "/" ? "index.html" : p.slice(1));

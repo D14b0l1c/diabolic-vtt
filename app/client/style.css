@@ -233,3 +233,8 @@ body.menu-closed aside:not(#scene) { display: none; }
 #mpanel .mp-abil td, #mpanel .mp-abil th { text-align: center; font-size: 11px; padding: 2px; }
 #mpanel .ab { margin: 5px 0; font-size: 12px; } #mpanel .ab .kind { color: var(--dim); font-size: 11px; }
 #mpanel .ab.dim { opacity: .7; }
+
+/* rulebooks */
+#books { display: flex; flex-direction: column; gap: 4px; }
+#books .book { color: var(--accent); text-decoration: none; padding: 4px 6px; border: 1px solid var(--line); border-radius: 6px; }
+#books .book:hover { background: #ffffff10; }
