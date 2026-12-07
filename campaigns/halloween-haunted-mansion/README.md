@@ -16,4 +16,6 @@ A D&D 5E (2014) horror campaign for starting levels 1–4, with up to five miles
 - Players: [Player’s Handbook](Player%27s%20Guide.md) (share this document only).
 - DM: [Dungeon Master's Guide](Dungeon%20Master's%20Guide.md)
 
+**Licence:** original writing, maps and art © the author, CC BY-NC 4.0 (see the repository `LICENSE`). Rules terms from the System Reference Document 5.1 are used under CC BY 4.0 (see `LICENSE-SRD.md`). Not affiliated with or endorsed by Wizards of the Coast.
+
 **Spoiler notice:** All other campaign reference notes are DM-only except the player rules compatibility note. The public repository and VTT preview do not enforce access restrictions. Players should receive only the handbook and individually revealed information.

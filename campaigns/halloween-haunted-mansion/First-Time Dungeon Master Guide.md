@@ -47,6 +47,17 @@ Use [[Lair Run]] and the exact round procedure in [[Dungeon Master's Guide]].
 
 Roll initiative, establish positions and describe threats. Follow the initiative order and ask each player what they intend to do. Resolve movement and legal actions, applicable bonus actions and triggered reactions. Compare attacks to AC, resolve damage and defenses, and track HP, conditions and concentration. Use the 2014 PHB chapters 9–10 and the creature profile. Track limited-use abilities and remind new players of options without choosing for them. At zero HP follow the applicable death-save and death procedures; use the campaign guide for confirmed death and resurrection. Do not grant automatic short rests outside the approved reunion procedure.
 
+## Using the tabletop
+
+The tabletop keeps track of the table state; you still make every ruling.
+
+- **Clock and round:** the Scene panel shows the mansion clock. **Next round (clock strikes)** announces it to players; **− 30 min**, **+ 30 min** and **Reset clock** correct it quietly.
+- **Expedition:** three numbered steps. Give each hero a group number, roll the Devil's Die once for each group, then **Send them in and go there**. Do not re-roll committed results with the ordinary dice.
+- **Finding a group:** **Go to room** on a hero in the Party tab takes you to the map that hero is on.
+- **Checks:** **Ask a hero to roll** sends one Roll button to that player and shows you the result against the DC. The Easy, Medium and Hard buttons use the values in [[DM Dice and Checks]] for the locked level.
+- **Combat:** build the encounter from the room, roll initiative, and use the token card or **Damage and healing** for hit points. Monster hit points and hidden tokens are not sent to players' screens.
+- **Not automated:** trust, candy, Essence bottling, clues and rests. Record them with the tracker tick boxes and [[Session]].
+
 ## Finale and session close
 
 Stop new expeditions when the campaign conditions require it. Follow the midnight summoning gate and dawn victory deadline in [[Umbraeth Final Encounter]] and [[Campaign Clock and Progression]]. Use [[Narrative and Endings]] for the appropriate ending. Do not invent a combat countdown or silently approve proposed numerical boundaries. If a ruling is unresolved, record a clear table decision before applying it.
