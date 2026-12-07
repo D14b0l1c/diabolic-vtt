@@ -38,9 +38,6 @@ Ordinary trick-or-treaters step into the wrong house. The door slams, they trans
 - [ ] `docker compose --profile halloween up -d` → play at `http://<host>:30001`
 - [ ] More campaign packs
 
-## Make it your own
-Want your own campaign on this tabletop? **Fork** the repo (your own copy on GitHub, yours to change), clone it, and build your campaign next to the Halloween one. [docs/FORKING.md](docs/FORKING.md) explains forking step by step, how to give your campaign its own tabletop, how to pull later updates, and includes a ready-made prompt for an AI assistant to help you write a campaign in the same format.
-
 ## License
 - Original writing, maps and art: © the author, licensed **CC BY-NC 4.0** (see `LICENSE`): play it, share it, remix it, just don't sell it.
 - Rules text from the D&D 5E System Reference Document 5.1 is used under **CC BY 4.0** (see `LICENSE-SRD.md`).

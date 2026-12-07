@@ -67,6 +67,11 @@ Guide me through configuring a separate Docker service or profile, content
 mount, port and persistent data volume for my campaign, then testing and
 running it locally. Preserve the existing campaign and its saved games.
 
+Use only rules text from the D&D 5E SRD 5.1; write anything else in your own
+words and never copy text from published books. Do not add rulebook PDFs,
+real names, join links, network addresses or credentials to the repository.
+Keep the licence files and credit the original project.
+
 Work with me interactively. Do not invent successful tests, expose DM
 spoilers to players, commit personal information or redistribute materials
 without permission. Ask for approval before major rule changes or merges.
@@ -88,12 +93,59 @@ docker compose --profile halloween down
 
 See the [root README](../README.md) and [networking guide](networking.md) for more details. The current preview is an honor-system tabletop, not an authenticated public multiplayer service.
 
+The campaign folder is also an Obsidian vault: open `campaigns/halloween-haunted-mansion` in Obsidian and start at `00 Campaign Home`. Everything is plain Markdown, so any text editor works too.
+
 ## Build and run your own campaign
 
 Use the existing campaign directory as a reference and create a separate pack with its own maps, tokens, notes, monster definitions and guides. The current Compose file mounts the Halloween pack at /content and keeps saved state in a separate data volume. For a custom campaign, use a distinct service/profile, title, content directory, host port and data volume. Do not reuse the Halloween data volume.
 
+For example, add a second service to `docker-compose.yml` next to the Halloween one, and add `diabolic-mygame-data:` under `volumes:` at the bottom:
+
+```yaml
+  diabolic-mygame:
+    profiles: ["mygame"]
+    build: ./app
+    container_name: diabolic-mygame
+    restart: unless-stopped
+    ports: ["30002:3000"]
+    environment:
+      GAME_TITLE: "My Campaign"
+    volumes:
+      - ./campaigns/your-campaign-name:/content:ro
+      - diabolic-mygame-data:/data
+```
+
+Then start it with `docker compose --profile mygame up -d --build` and open http://localhost:30002.
+
+What the tabletop reads from a campaign pack today: lair notes and their map images under `Lairs/`, monster notes under `Monsters/`, the door table in `Handouts/Monster-List.md` (one row per door, linking a lair), the villain under `Villain/`, and the guides and `Story & Rules` notes for the DM's reference list. A monster's level 1-20 numbers come from a profile file named after it in `app/monster-profiles`; a monster without one gets baseline numbers.
+
 Campaign-independent configuration is an architectural goal still under development. Current monster profiles live under app/monster-profiles, and some encounter and story features are specific to Halloween. A new campaign may require configuration or separate VTT feature work before it is fully playable. Simply copying a campaign directory does not guarantee all custom mechanics are supported.
 
 Keep creative campaign changes and application changes independent so both can evolve, be tested and contributed separately. See the repository license and SRD license for the applicable terms; original campaign material is licensed CC BY-NC 4.0, not an unrestricted commercial-use grant. Check the rights for any new third-party content and assets.
+
+## Save your work and get later updates
+
+```sh
+git add -A
+git commit -m "Start my campaign"
+git push
+```
+
+To bring in new maps, fixes and tabletop features from the original project:
+
+```sh
+git remote add upstream https://github.com/D14b0l1c/diabolic-vtt.git
+git fetch upstream
+git merge upstream/main
+```
+
+A campaign kept in its own directory is not touched by those updates.
+
+## Keep private things out of the repository
+
+- **Rulebooks you bought:** keep the PDFs in a folder outside the repository and point `DVTT_BOOKS` at it in a local `.env` file; they then appear for your table under **Party > Rulebooks**. `.env` and `books/` are git-ignored. Never commit them.
+- **Rules text:** only text from the D&D 5E SRD 5.1 may be copied (CC BY 4.0, see `LICENSE-SRD.md`). Describe anything else in your own words.
+- **Your players:** no real names, character sheets, join links or home network addresses in a public fork.
+- **Your network:** joining as DM is on the honor system and there are no accounts, so do not expose the tabletop directly to the internet.
 
 Once configured, your campaign can run on your own computer or trusted local network, without an external service for ordinary play.
