@@ -41,20 +41,34 @@ async function renderTracker() {
           <span><b>${i + 1}.</b> ${inline(row[1] || "")} <small>${inline(row[2] || "")}</small></span></label>`).join("")}</details>
     </div>`;
 }
-// the Devil's Die: one d20 + d4 (+ d6 twist) per declared group; results and "go / build" per door
-let dieGroups = 1;
+// the expedition, step by step: 1 who goes together, 2 roll the Devil's Die (a d20 door, d4 monsters and d6 twist per group),
+// 3 send each group through its door, go to that room and build the encounter
+const teamOf = () => { try { return JSON.parse(localStorage.getItem("dvtt-teams") || "{}"); } catch { return {}; } };
+function teams() { // heroes grouped by their number, in number order
+  const by = {}, of = teamOf();
+  for (const s of state.sheets || []) (by[of[s.id] || 1] = by[of[s.id] || 1] || []).push(s.id);
+  return Object.keys(by).sort((x, y) => x - y).map(k => by[k]);
+}
 function dieBox(c) {
-  const ex = state.expedition, L = c.L || 1;
-  let h = `<div class="die"><b>Devil's Die</b> · monster level <b>L ${L}</b> ${c.lockL ? `<span class="lock">locked</span> <button class="mini" data-a="unlock" title="Use the current highest hero level again">unlock</button>`
+  const ex = state.expedition, L = c.L || 1, heroes = state.sheets || [], of = teamOf(), name = id => (heroes.find(s => s.id === id) || {}).name;
+  let h = `<div class="die"><b>Expedition</b> · monster level <b>L ${L}</b> ${c.lockL ? `<span class="lock">locked</span> <button class="mini" data-a="unlock" title="Use the current highest hero level again">unlock</button>`
     : `<small>(highest hero${c.partyL ? "" : ", none yet"})</small>`}
-    <div>Groups declared: <select data-a="dieGroups">${[1, 2, 3, 4, 5, 6].map(n => `<option ${n === dieGroups ? "selected" : ""}>${n}</option>`).join("")}</select>
-    <button class="mini enc" data-a="dieRoll">Roll the Devil's Die</button></div>`;
-  if (ex) h += `<div class="die-res"><small>Round ${ex.round} rolls (L ${ex.L}):</small>` + ex.dest.map(d => {
-    const qty = d.groups.reduce((s, g) => s + g.d4, 0), go = d.map && d.map !== viewMap();
+    <div class="step"><b>1. Who goes together?</b>
+      ${heroes.length ? heroes.map(s => `<label class="team"><span>${esc(s.name)}</span><select data-team="${esc(s.id)}">${[1, 2, 3, 4, 5, 6].map(n => `<option value="${n}" ${(of[s.id] || 1) === n ? "selected" : ""}>Group ${n}</option>`).join("")}</select></label>`).join("")
+        + `<small>Same group number = same door. Give a hero a number of their own to go solo.</small>`
+        : `<small>No heroes yet. Players make them from their "My hero" tab.</small>`}</div>
+    <div class="step"><b>2. Roll for each group</b><br>
+      <button class="mini enc" data-a="dieRoll">Roll the Devil's Die (${Math.max(1, teams().length)} ${teams().length > 1 ? "groups" : "group"})</button></div>`;
+  if (ex) h += `<div class="step die-res"><b>3. Send them in</b> <small>(round ${ex.round}, L ${ex.L})</small>` + ex.dest.map(d => {
+    const qty = d.groups.reduce((s, g) => s + g.d4, 0), here = d.map === viewMap();
+    const ids = d.groups.flatMap(g => g.heroes || []), inside = ids.length && ids.every(id => (heroes.find(s => s.id === id) || {}).room === d.map);
     return `<div class="door ${d.built ? "done" : ""}"><b>Door ${d.n}</b> ${esc(d.lair || "?")}<br>
-      <small>${d.groups.map(g => "Group " + g.g).join(" + ")} · ${d.groups.map(g => "d4 " + g.d4).join(" + ")} = <b>${qty} ${esc(d.monster || "?")}</b>${(state.visits || {})[d.lair] && !d.built ? " · repeat visit" : ""}</small>
-      ${go ? `<button class="mini" data-go="${esc(d.map)}">Go there</button>` : ""}
-      ${d.built ? " <small>built</small>" : d.monster && !go ? `<button class="mini enc" data-build="${esc(d.monster)}">Build here</button>` : ""}</div>`;
+      ${d.groups.map(g => `<small>Group ${g.g}${(g.heroes || []).length ? ": " + g.heroes.map(name).filter(Boolean).map(esc).join(", ") : ""} · rolled ${g.d4}</small><br>`).join("")}
+      <small>${d.groups.length > 1 ? "Same door: they enter together. " : ""}<b>${qty} × ${esc(d.monster || "?")}</b>${(state.visits || {})[d.lair] && !d.built ? " · repeat visit" : ""}</small><br>
+      ${ids.length && !inside && d.map ? `<button class="mini enc" data-embark="${d.n}">Send them in and go there</button>` : ""}
+      ${(inside || !ids.length) && !here && d.map ? `<button class="mini" data-go="${esc(d.map)}">Go to this room</button>` : ""}
+      ${here && inside ? `<small class="ok">Heroes are here.</small> ` : ""}
+      ${d.built ? `<small>Encounter built.</small>` : here && d.monster ? `<button class="mini enc" data-build="${esc(d.monster)}">Build the encounter</button>` : ""}</div>`;
   }).join("") + `</div>`;
   return h + `</div>`;
 }
@@ -62,17 +76,18 @@ $("#tracker").addEventListener("click", e => {
   const a = e.target.dataset.a, r = (state.campaign || {}).round || 0;
   if (e.target.dataset.go) return jumpTo(e.target.dataset.go);
   if (e.target.dataset.build) return buildEncounter(e.target.dataset.build);
+  if (e.target.dataset.embark) { const d = state.expedition.dest.find(x => String(x.n) === e.target.dataset.embark); send({ type: "embark", n: d.n }); return jumpTo(d.map); }
   if (a === "unlock") return send({ type: "campaign", lock: false });
   if (a === "dieRoll") {
     if (state.expedition && state.expedition.round === r + 1 && !confirm("This round's Devil's Die was already rolled. Roll again?")) return;
-    return send({ type: "expedition", groups: dieGroups });
+    return send({ type: "expedition", teams: teams(), groups: 1 });
   }
   if (a === "rplus") return send({ type: "campaign", round: r + 1, announce: true });
   if (a === "rminus") return send({ type: "campaign", round: r - 1 });
 });
 $("#tracker").addEventListener("change", e => {
   const c = state.campaign || {};
-  if (e.target.dataset.a === "dieGroups") { dieGroups = Number(e.target.value); e.target.blur(); return renderTracker(); }
+  if (e.target.dataset.team) { const of = teamOf(); of[e.target.dataset.team] = Number(e.target.value); localStorage.setItem("dvtt-teams", JSON.stringify(of)); e.target.blur(); return renderTracker(); }
   if (e.target.dataset.a === "trust") { e.target.blur(); return send({ type: "campaign", trust: Number(e.target.value) }); }
   if (e.target.dataset.ess !== undefined) {
     const set = new Set(c.essences || []); e.target.checked ? set.add(e.target.dataset.ess) : set.delete(e.target.dataset.ess);
