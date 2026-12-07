@@ -35,6 +35,23 @@ D20 result 6 leads here; 03 is the original asset identifier. Use the existing 1
 - **Essence:** after required Ghosts are defeated, a snow globe holds their final scream; shaking it makes creatures within 10 ft. shiver narratively. Award one Essence of Terror per successful committed group roll, not per monster; resolve containment at reunion.
 - **Exit:** the closet opens onto the mansion hall. The rocking horse continues to rock after departure, audible down the corridor. Reveal the next ordered clue only on a new highest unique bottled milestone.
 
+## Original map — tactical staging
+
+**Encounter identity:** Search the haunted furniture and interrupt the Ghost's play.
+
+North is the top of the original map. Place props and monsters on reachable grid squares; solid terrain blocks movement, and cover applies when it obstructs an attack. Printed scenery is not an extra combatant. These staging notes use the existing scaling, traps, twists, repeat rules, clue milestones and Essence awards, not additional mandatory checks or damage. Preserve the original map, dimensions and assets.
+
+| Visible feature | DM staging and interaction |
+|---|---|
+| South gap, glowing north opening | Entry and post-victory return; light is not sunlight damage. |
+| Northwest overturned ornate furniture | Place music box token beside furniture. |
+| West recessed table, southwest desk | Place doll near west table and drawing beneath southwest desk, adapting the described bed to visible furniture. |
+| Northeast cabinet, southeast stairs | Repeat search locations; do not invent another floor. |
+| Central circular mark and scattered chairs | Haunting focal point; debris/cover as appropriate. |
+| Printed spectral figures | Scenery, not extra Ghosts. |
+
+**Run at the table:** Place rolled Ghosts near printed spectral figures on open squares. Use existing Hide and Seek checks and music-box counterplay; no compulsory puzzle. For Playtime mark three toy tokens around accessible west furniture. Snow globe appears near central mark; clue via drawing or music box only at earned milestone.
+
 ## Encounter setup
 
 Use [[Ghost]] and [[Dynamic Monster Profiles]]. One D4 per committed group, sum matching quantities, no group-size discount. Each group rolls a twist; identical effects apply once.
