@@ -200,3 +200,4 @@ Each lair's **Scene** section has a read-aloud, trap, fight, clue spot and Essen
 - Resolve the round in order: declare groups and rollers; validate and commit rolls; merge destinations; generate and resolve encounters; recover bodies and reunite; reconcile Essence collection and resurrection sacrifices; award previously unachieved highest unique milestones and ordered clues; apply candy rewards; resolve eligible short rests; advance the Grandfather Clock once by 30 minutes. Failed groups receive no unearned Essence. If all heroes die, use the permanent failure ending.
 
 For operational NPC adjudication, including distinct trust events, merged groups and stasis, follow [[NPC Assistance and Trust]].
+See [[Campaign Clock and Progression]] for expedition finalization, early completion, midnight summoning and the separation of expedition time from final combat rounds.
