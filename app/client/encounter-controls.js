@@ -31,16 +31,23 @@ function renderEncounterControls(){
  const records=state.encounterRolls||[];
  const playerBox=$("#encounterRequests");
  if(!isDM()){
-  playerBox.hidden=!records.length;
+  const hero=playing();
+  const roomRecords=records.filter(r=>r.sheetId===hero?.id);
+  const vampire=catalog.maps.find(m=>m.url===viewMap())?.name==="01 Vampire Lair";
+  playerBox.hidden=!vampire&&!roomRecords.length;
   playerBox.replaceChildren();
-  if(records.length>encounterSeen&&typeof toast==="function")toast("The DM asks you to roll!","good");
-  encounterSeen=records.length;
-  for(const r of records){
+  if(roomRecords.length>encounterSeen&&typeof toast==="function")toast("The DM asks you to roll!","good");
+  encounterSeen=roomRecords.length;
+  if(vampire){
+   const heading=document.createElement("h3");heading.textContent="Vampire Lair";playerBox.append(heading);
+   const intro=document.createElement("p");intro.textContent="A faint waltz echoes through the chamber. Candlelight illuminates an ornate banquet table. Tell the DM what you want to investigate, touch or attempt.";playerBox.append(intro);
+  }
+  for(const r of roomRecords){
    const row=document.createElement("div");
    row.className="enc-ask";
    const txt=document.createElement("div");txt.innerHTML="<b>The DM asks you to roll</b>";
    const what=document.createElement("div");what.textContent=r.label+(r.adv?" ("+(r.adv==="adv"?"advantage":"disadvantage")+")":"");
-   txt.append(what);row.append(txt);
+   txt.append(what);const dice=document.createElement("small");dice.textContent="Roll: "+r.expr;txt.append(dice);row.append(txt);
    const b=document.createElement("button");b.textContent="Roll";b.className="mh-big go";
    b.onclick=()=>encounterSend({type:"encounterRespond",id:r.id},b);
    row.append(b);playerBox.append(row);
@@ -71,6 +78,7 @@ function renderEncounterControls(){
   history.append(row);
  }
  // this campaign's scaled difficulties for the locked encounter level: tap one to fill in the DC
+ renderVampireControls(map,L);
  const quick=$("#encounterQuick"),key=String(L);
  if(quick.dataset.l!==key&&typeof Scaling!=="undefined"&&Scaling.traps){
   quick.dataset.l=key;
@@ -100,3 +108,39 @@ $("#encounterMonster").onclick=()=>{
  if(!m){$("#encounterStatus").textContent="No room-linked profile; choose a monster from Map.";return;}
  $("#monsters").value=m.name;$("#monsters").dispatchEvent(new Event("change"));
 };
+
+ // Map-specific DM presets. All checks use the existing room-scoped roll request.
+ function renderVampireControls(map,L){
+  let box=$("#vampireControls");
+  if(!box){box=document.createElement("section");box.id="vampireControls";$("#encounterQuick").after(box);}
+  const active=map?.name==="01 Vampire Lair";
+  box.hidden=!active;
+  if(!active)return;
+  const repeat=(state.visits?.[map.name]?.count||0)>1;
+  const key=L+":"+repeat;
+  if(box.dataset.key===key)return;
+  box.dataset.key=key;box.replaceChildren();
+  const heading=document.createElement("h3");heading.textContent="Vampire Lair — DM runbook";box.append(heading);
+  const note=document.createElement("p");note.textContent="South entrance; banquet in center; Blood Waltz north; coffins northwest and northeast. Use expedition dice once per group. Reveal vampires manually. Essence of Corruption after all required vampires are defeated.";box.append(note);
+  const H=Math.ceil(L/2),medium=12+Math.floor(L/3),hard=14+Math.floor(L/2);
+  const checks=[
+   ["Blood Waltz — Acrobatics","dex","Acrobatics","check",medium,repeat],
+   ["Blood Waltz — Performance","dex","Performance","check",medium,repeat],
+   ["Observe the music","wis","Perception","check",medium,false],
+   ["Essence of Corruption — bottling","wis","","save",15,false],
+   ...(L>=3?[["Vampire Charm","wis","","save",10+Math.floor(L/2),false]]:[]),
+   ...(repeat?[["Coffin Grasp","dex","","save",hard,false]]:[])
+  ];
+  for(const [label,ability,skill,kind,dc,adv] of checks){
+   const b=document.createElement("button");b.className="mini";b.textContent=label+" · DC "+dc;
+   b.onclick=()=>{
+    $("#encounterKind").value=kind;$("#encounterAbility").value=ability;$("#encounterSkill").value=skill;
+    $("#encounterTargetDC").value=dc;$("#encounterAdv").value=adv?"adv":"";$("#encounterLabel").value=label;encounterBonus();
+   };box.append(b," ");
+  }
+  const p=document.createElement("p");p.textContent="Blood Waltz failure: necrotic damage and pull 10 ft. Sheet music AC 10 / 5 HP; destroy to end trap and award bonus Tricks-or-Treats roll. Coffin Grasp (repeat): half damage on successful save. Dawn Draught only when selected. Apply damage after defenses using existing HP controls.";box.append(p);
+  const rolls=[["Blood Waltz",H+"d8"],["Dawn Draught",H+"d6"],["Sunlight weakness",H+"d10"],["Running water",H+"d10"],["Vampire attack","1d20+"+(3+H)],["Vampire normal damage",(1+Math.floor(L/4))+"d8+"+H],...(repeat?[["Coffin Grasp",H+"d10"]]:[])];
+  for(const [label,expr] of rolls){
+   const b=document.createElement("button");b.className="mini";b.textContent=label+" · "+expr;b.onclick=()=>send({type:"roll",expr,label,secret:true});box.append(b," ");
+  }
+ }
