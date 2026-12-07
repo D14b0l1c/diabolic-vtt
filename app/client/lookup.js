@@ -20,9 +20,11 @@ function srdCard(e) {
   if (e._k === "Gear" || e._k === "Tool") return `<p>${e.group ? esc(e.group) + " · " : ""}${coin(e.cost)} · ${e.weight ?? "—"}${typeof e.weight === "number" ? " lb." : ""}</p>`;
   if (e._k === "Magic item") return `<p><i>${esc(e.type)}</i></p>${pars(e.description)}${pg}`;
   if (e._k === "Feat") return `<p><i>Prerequisite: ${esc(e.prerequisite)}</i></p>${pars(e.description)}<ul>${e.benefits.map(x => `<li>${esc(x)}</li>`).join("")}</ul>`;
+  const own = typeof Scaling !== "undefined" && (catalog.monsters || []).find(x => Scaling.key(x.name) === Scaling.key(e.name));
+  const warn = own ? `<p class="lk-own"><b>This campaign has its own ${esc(own.name)}.</b> Use the campaign version from Map → Monsters; this free-rules stat block is only for comparison.</p>` : `<p class="hint">Free-rules creature, not part of this campaign's monster list.</p>`;
   const m = e, mod = v => { const x = Math.floor((v - 10) / 2); return (x >= 0 ? "+" : "") + x; }, row = (k, v) => v ? `<b>${k}</b> ${esc(v)}<br>` : "",
     list = (t, a) => a ? `<h4>${t}</h4>${a.map(x => `<p><b>${esc(x.name)}.</b> ${esc(x.text)}</p>`).join("")}` : "";
-  return `<p><i>${esc(m.size)} ${esc(m.type)}${m.tags ? " (" + esc(m.tags) + ")" : ""}, ${esc(m.alignment)}</i></p>
+  return warn + `<p><i>${esc(m.size)} ${esc(m.type)}${m.tags ? " (" + esc(m.tags) + ")" : ""}, ${esc(m.alignment)}</i></p>
     <p><b>AC</b> ${m.ac}${m.acNote ? " (" + esc(m.acNote) + ")" : ""} · <b>HP</b> ${m.hp}${m.hitDice ? " (" + esc(m.hitDice) + ")" : ""} · <b>Speed</b> ${esc(m.speed)}</p>
     <p>${Object.entries(m.abilities).map(([k, v]) => `<b>${k.toUpperCase()}</b> ${v} (${mod(v)})`).join(" · ")}</p>
     <p>${row("Saves", m.saves)}${row("Skills", m.skills)}${row("Vulnerable", m.vulnerabilities)}${row("Resists", m.resistances)}${row("Immune", m.immunities)}${row("Condition immunities", m.conditionImmunities)}${row("Senses", m.senses)}${row("Languages", m.languages)}<b>Challenge</b> ${esc(m.cr)} (${m.xp} XP)</p>
@@ -34,7 +36,7 @@ function srdSearch() {
   if (!srdData) { out.innerHTML = `<p class="hint">Loading the rules...</p>`; return srdLoad().then(srdSearch); }
   const pool = srdData.filter(e => isDM() || e._k !== "Monster");
   const hits = pool.filter(e => e.name.toLowerCase().startsWith(q)).concat(pool.filter(e => !e.name.toLowerCase().startsWith(q) && e.name.toLowerCase().includes(q))).slice(0, 15);
-  out.innerHTML = hits.length ? hits.map((e, i) => `<details class="lk" ${hits.length === 1 ? "open" : ""}><summary><b>${esc(e.name)}</b> <small>${e._k}</small></summary><div class="note-body">${srdCard(e)}</div></details>`).join("")
+  out.innerHTML = hits.length ? hits.map((e, i) => `<details class="lk" ${hits.length === 1 ? "open" : ""}><summary><b>${esc(e.name)}</b> <small>${e._k === "Monster" ? "Free-rules monster" : e._k}</small></summary><div class="note-body">${srdCard(e)}</div></details>`).join("")
     : `<p class="hint">Nothing with that name in the free rules.</p>`;
 }
 $("#lookupQ").addEventListener("input", srdSearch);
