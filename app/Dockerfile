@@ -2,6 +2,7 @@ FROM node:22-alpine
 WORKDIR /app
 COPY server.js ./
 COPY client ./client
+COPY engine ./engine
 COPY monster-profiles ./monster-profiles
 COPY catalogs ./catalogs
 ENV PORT=3000 CONTENT_DIR=/content DATA_DIR=/data
