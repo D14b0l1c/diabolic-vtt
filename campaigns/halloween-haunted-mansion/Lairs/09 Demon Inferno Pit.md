@@ -46,9 +46,9 @@ North is the top of the original map. Place props and monsters on reachable grid
 | North twin chambers and southern recesses | Place three seal tokens on reachable stone near northwest, northeast and southern central glyphs. |
 | Cracks, vents and rocks | Cover where appropriate; mark one surge area only when twist applies. |
 | Outer lava and isolated ledges | Impassable to ordinary walking; use the existing Pit Breath rescue/damage rule when active; otherwise announce terrain ruling before play. |
-| East/west connected stone arms | Entry/alternate entry; mark consecrated square at inner end of one arm. |
+| East/west connected stone arms | Entry/alternate entry; mark the consecrated platform at the inner end of one arm. |
 
-**Run at the table:** Place rolled Demons on central stone and connected recesses. Mark seals and safe ground before initiative. Heroes can disable seals or fight directly. Do not add extra lava pulses. Coal Essence at central ritual after victory; clue at seal; return portal on entry arm.
+**Run at the table:** Place rolled Demons on central stone and connected recesses. Mark seals and safe ground before initiative. Heroes can disable seals or fight directly. Do not add extra lava pulses. Coal Essence at the central pentagram after victory; the clue, when earned, at a seal. On a repeat visit the Infernal Seal trap goes in a northern alcove, separate from the three puzzle seals. The obsidian arch back to the hall appears on the entry arm.
 
 ## Encounter setup
 

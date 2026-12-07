@@ -46,9 +46,9 @@ North is the top of the original map. Place props and monsters on reachable grid
 | Visible feature | DM staging and interaction |
 |---|---|
 | South dirt path, east/northeast path | Primary and alternate approach on connected ground. |
-| Surrounding tree ring | Dense accessible vegetation is difficult terrain and lightly obscured; solid trunks obstruct movement. |
+| Surrounding tree ring | Solid trunks block movement and give cover when they stand between attacker and target. No extra terrain penalty. |
 | Northwest lodge and steps | Trophy/clue staging; stairs are a chokepoint. |
-| Blood patches and broken timber | Telegraph stalking direction and bear traps; debris is difficult terrain. |
+| Blood patches and broken timber | Telegraph stalking direction and bear traps; debris is scenery. |
 | Blue barrel, crates and east barrel | Cover where appropriate; loose object can serve as existing distraction or lure. |
 
 **Run at the table:** Stage D4 Werewolves at distinct reachable tree-line squares. Offer existing Hunt choices before initiative; suggest at most two precombat rounds for pacing. Mark bear traps in undergrowth, not every bloodstain. A retreating Werewolf returns via another reachable tree edge. Printed remains are scenery. Ember appears after last required defeat; clue in lodge; south path returns to hall.

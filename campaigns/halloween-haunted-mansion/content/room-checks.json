@@ -98,7 +98,7 @@
         ],
         "dc": "easy",
         "trigger": "Search one object; one attempt per hero per object",
-        "success": "Find object; all three grant first attack advantage",
+        "success": "Object found. Finding all three before combat gives each participating hero advantage on their first attack in that encounter",
         "failure": "Flying furniture"
       },
       {
@@ -110,6 +110,16 @@
         "trigger": "Incorrect guess or failed search",
         "success": "Half damage",
         "failure": "H d6 bludgeoning"
+      },
+      {
+        "label": "Haunted jack-in-the-box",
+        "kind": "save",
+        "ability": "wis",
+        "skills": [],
+        "dc": "hard",
+        "trigger": "Repeat visit only; telegraphed. The jack-in-the-box springs; once",
+        "success": "Half damage",
+        "failure": "H d10 psychic"
       }
     ],
     "04 Zombie Graveyard": [
@@ -159,6 +169,16 @@
         "trigger": "Action; one successful distraction per encounter",
         "success": "One Zombie disadvantage next attack before end of next turn",
         "failure": "No distraction"
+      },
+      {
+        "label": "Shifting headstone",
+        "kind": "save",
+        "ability": "dex",
+        "skills": [],
+        "dc": "hard",
+        "trigger": "Repeat visit only; telegraphed. The marked headstone shifts; once",
+        "success": "Half damage",
+        "failure": "H d10 bludgeoning"
       }
     ],
     "05 Witch Ritual Chamber": [
@@ -197,6 +217,16 @@
         "trigger": "Adjacent action; use STR for Athletics",
         "success": "Disable ward and hazards",
         "failure": "One recipe eruption"
+      },
+      {
+        "label": "Cursed Ingredient Cabinet",
+        "kind": "save",
+        "ability": "dex",
+        "skills": [],
+        "dc": "hard",
+        "trigger": "Repeat visit only; telegraphed. The marked cabinet erupts; once",
+        "success": "Half damage",
+        "failure": "H d10 acid"
       }
     ],
     "06 Mummy Cursed Tomb": [
@@ -214,7 +244,7 @@
         "failure": "Seal remains"
       },
       {
-        "label": "Curse of Pharaoh",
+        "label": "Curse of the Pharaoh",
         "kind": "save",
         "ability": "wis",
         "skills": [],
@@ -232,6 +262,18 @@
         "trigger": "Repeat only; open marked sarcophagus",
         "success": "Half damage",
         "failure": "H d10 bludgeoning"
+      },
+      {
+        "label": "Consecrated altar",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Religion"
+        ],
+        "dc": "medium",
+        "trigger": "Study the visible protective seal (or simply watch the curse fade as a creature enters)",
+        "success": "Consecrated square found: Mummies there cannot use Rotting Presence or Mummy Rot",
+        "failure": "Not recognised yet"
       }
     ],
     "07 Skeleton Bone Crypt": [
@@ -293,7 +335,7 @@
         ],
         "dc": "medium",
         "trigger": "Clever riddle or prop candy; once per encounter",
-        "success": "Distract one Goblin through end of next turn",
+        "success": "Distract one Goblin until end of next turn",
         "failure": "No distraction"
       },
       {
@@ -321,7 +363,7 @@
     ],
     "09 Demon Inferno Pit": [
       {
-        "label": "Seal furnace",
+        "label": "Seal the Furnace",
         "kind": "check",
         "ability": "int",
         "skills": [
@@ -356,7 +398,7 @@
     ],
     "10 Frankenstein Lab": [
       {
-        "label": "Complete circuit",
+        "label": "Complete the Circuit",
         "kind": "check",
         "ability": "int",
         "skills": [
@@ -386,7 +428,7 @@
         "dc": "hard",
         "trigger": "Repeat only; once",
         "success": "Half damage",
-        "failure": "H d10 lightning; no reactions through end of next turn"
+        "failure": "H d10 lightning; no reactions until end of next turn"
       }
     ],
     "11 Headless Horseman Haunted Stable": [
@@ -400,7 +442,7 @@
         ],
         "dc": "medium",
         "trigger": "Identify plaque; use WIS for Animal Handling",
-        "success": "Identify plaque; matching bridle action removes mounted movement temporarily",
+        "success": "Plaque identified. Hanging the matching bridle on the empty stall (once per encounter): all riders lose mounted movement until end of their next turns",
         "failure": "Not identified"
       },
       {
@@ -497,7 +539,7 @@
         ],
         "dc": "medium",
         "trigger": "Find marked tin; use WIS for Survival",
-        "success": "Find tin; use as action to distract Ghoul",
+        "success": "Find a tin. As an action, place it on the banquet table to distract one Ghoul per round; each tin is used once",
         "failure": "Not found"
       },
       {
@@ -521,7 +563,7 @@
         "dc": "easy",
         "trigger": "Twist; every third round conscious heroes",
         "success": "No speed penalty",
-        "failure": "Speed -10 ft through end of next turn"
+        "failure": "Speed -10 ft until end of next turn"
       },
       {
         "label": "Swinging Hook",
@@ -598,7 +640,7 @@
     ],
     "16 Sinister Clown Tent": [
       {
-        "label": "Last Laugh",
+        "label": "The Last Laugh",
         "kind": "check",
         "ability": "int",
         "skills": [
@@ -630,12 +672,12 @@
         "dc": "hard",
         "trigger": "Repeat only; once",
         "success": "Half damage",
-        "failure": "H d10 radiant; blinded through end of next turn"
+        "failure": "H d10 radiant; blinded until end of next turn"
       }
     ],
     "17 Black Cat Library": [
       {
-        "label": "Reverse Omen",
+        "label": "Reverse the Omen",
         "kind": "check",
         "ability": "int",
         "skills": [
@@ -681,8 +723,18 @@
         ],
         "dc": "medium",
         "trigger": "Identify protective inscriptions; observation may suffice",
-        "success": "Reveal suppression zone",
+        "success": "Reveal the consecrated ground: Reapers standing there lose Aura of Dread and cannot use Reaping Soul or The Last Grain",
         "failure": "Not identified"
+      },
+      {
+        "label": "Chains of the Departed",
+        "kind": "save",
+        "ability": "dex",
+        "skills": [],
+        "dc": "hard",
+        "trigger": "Repeat visit only; telegraphed. Chains rise from a marked road; once",
+        "success": "Half damage",
+        "failure": "H d10 necrotic; restrained until end of next turn"
       }
     ],
     "19 Haunted Doll House": [
@@ -712,7 +764,7 @@
         "failure": "Not located"
       },
       {
-        "label": "Cut strings",
+        "label": "Cut the Strings",
         "kind": "check",
         "ability": "dex",
         "skills": [
@@ -721,18 +773,18 @@
         ],
         "dc": "medium",
         "trigger": "Action per distinct thread; use INT for Arcana",
-        "success": "Three successes disable Soulbound transfers",
+        "success": "One thread severed (one action each); three distinct successes sever the threads",
         "failure": "Thread remains"
       },
       {
-        "label": "Marionette Snare",
+        "label": "Marionette's Snare",
         "kind": "save",
         "ability": "dex",
         "skills": [],
         "dc": "hard",
         "trigger": "Repeat only; once",
         "success": "Half damage",
-        "failure": "H d10 piercing; restrained through end of next turn"
+        "failure": "H d10 piercing; restrained until end of next turn"
       }
     ],
     "20 Pumpkin-Headed Monster Patch": [
@@ -771,6 +823,18 @@
         "trigger": "Repeat only; once",
         "success": "Half damage",
         "failure": "H d10 fire"
+      }
+    ],
+    "*": [
+      {
+        "label": "Bottle the Essence",
+        "kind": "save",
+        "ability": "wis",
+        "skills": [],
+        "dc": 15,
+        "trigger": "After the lair is cleared, the collector tries to bottle the Essence instead of absorbing it by choice",
+        "success": "Bottled",
+        "failure": "Absorbed"
       }
     ]
   }

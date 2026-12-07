@@ -42,13 +42,13 @@ North is the top of the original map. Place props and monsters on reachable grid
 
 | Visible feature | DM staging and interaction |
 |---|---|
-| South opening and north barred door | Entry and return/alternate approach. |
+| South opening and north barred door | The south opening is the entry; the north steel door is the return. |
 | Four glowing corner tanks | Place switches beside northwest, northeast and southeast tanks; southwest tank-adjacent square is a separate shallow trough prop. |
-| Central operating slabs and suspended cable | Stage strapped/dormant rolled Monster beside slab; mark coil hazard by cable. |
+| Central operating slabs and suspended cable | Stage the strapped or dormant rolled Monster on the central slab; mark coil hazard by cable. |
 | Metal cabinet banks | Block movement and give cover where appropriate; leave aisles open. |
 | Wall shelves and work surfaces | Place mask/note/clue on reachable table; printed specimens are inert. |
 
-**Run at the table:** Players may ground three switches or fight directly around cabinets; trough effect and grounding limits follow existing mechanics. Repeat coil trap near cable. Copper heart at designated slab after victory; north steel door returns.
+**Run at the table:** Players may ground three switches or fight directly around cabinets; the trough and switches work exactly as the scene describes. Repeat coil trap near cable. Copper heart at designated slab after victory; north steel door returns.
 
 ## Encounter setup
 

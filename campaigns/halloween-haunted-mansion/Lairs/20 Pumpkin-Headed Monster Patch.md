@@ -26,7 +26,7 @@ audience: dm
 
 D20 result 19; original map 21 x 23. Place props in accessible positions, not necessarily printed on map. L is locked highest active hero level, H = ceil(L/2).
 
-> Jack-o'-lanterns line a path through twisted vines. Each lantern smiles until you pass, then turns to watch. A towering pumpkin-headed figure lifts a glowing seed from the soil.
+> Jack-o'-lanterns line a path through twisted vines. Each lantern smiles until you pass, then turns to watch. A towering pumpkin-headed figure lifts a glowing seed from the tangled vines.
 
 - **Puzzle / counterplay:** Extinguish the Harvest: find three lantern roots using medium Nature or Investigation; adjacent action with medium Athletics or Nature severs each. All severed suppress Pumpkin Regeneration and vine hazards for encounter. Lantern roots AC10 HP5+H each; fire damage to roots works normally.
 - **Fight:** D4 [[Pumpkin-Headed Monster]] per committed group; sum matching destinations, full individual HP, no automatic minions. Use unlocked profile abilities only; special actions replace Attack action.
@@ -45,8 +45,8 @@ North is the top of the original map. Place props and monsters on reachable grid
 | South plank threshold and north lit opening | Entry and alternate/return where accessible. |
 | Large glowing northwest, northeast and southeast pumpkins | Place three lantern-root tokens on reachable adjacent floor; other pumpkins scenery. |
 | Northeast wooden stair platform | Approach to northeast root; no invented upper room. |
-| Central planks and tangled vines | Keep navigable lane; mark selected vine-heavy squares for difficult terrain or twist. |
-| West crates, southwest slatted platform and east barrels | Cover/difficult terrain as appropriate; choose one carved pumpkin for effigy and a different one for repeat burst. |
+| Central planks and tangled vines | Keep navigable lane; vines are difficult terrain only when a twist says so. |
+| West crates, southwest slatted platform and east barrels | Cover where they block an attack; choose one carved pumpkin for effigy and a different one for repeat burst. |
 
 **Run at the table:** Stage rolled Monsters on open floor near lanterns. Players identify and sever or attack roots using existing rules; fight directly remains possible. Use active vine zone/effigy only as written. Seed Essence near last defeat or center; clue at accessible crate; north harvest opening returns.
 

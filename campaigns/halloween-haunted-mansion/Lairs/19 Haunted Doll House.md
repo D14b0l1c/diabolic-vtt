@@ -42,13 +42,13 @@ North is the top of the original map. Place props and monsters on reachable grid
 
 | Visible feature | DM staging and interaction |
 |---|---|
-| North double door | Entry and return; south window is not exit. |
+| North door | Entry and return; south window is not exit. |
 | Northwest staircase and railing | Cover where appropriate; no invented second floor. |
 | Central rug and tea table | Tea Party interaction at reachable adjacent seats. |
 | West sideboard and east cabinet | Place music box token at accessible west sideboard edge; clue at cabinet. |
-| Printed dolls along north/east walls and scattered chairs | Assign rolled Dolls and empty-vessel tokens to distinct accessible squares; other printed figures inert. |
+| Printed dolls along the walls and by the staircase, and scattered chairs | Assign rolled Dolls and empty-vessel tokens to distinct accessible squares; other printed figures inert. |
 
-**Run at the table:** Mark three thread interaction points at north doll row, east cabinet and rug edge; use existing Cut the Strings or box counterplay and exact vessel limits. Dollhouse walls leave path to entry/table; Strings moves only on safe ground. Repeat snare near chandelier. Heart Essence on tea table after required defeats; north door returns.
+**Run at the table:** Mark three thread interaction points at north doll row, east cabinet and rug edge; use existing Cut the Strings or box counterplay and exact vessel limits. Dollhouse walls leave path to entry/table; Strings moves only on safe ground. Repeat snare over the rug, away from the door. Heart Essence on tea table after required defeats; north door returns.
 
 ## Encounter setup
 

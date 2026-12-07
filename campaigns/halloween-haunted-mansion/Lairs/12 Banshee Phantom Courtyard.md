@@ -36,7 +36,7 @@ D20 result 1 leads here; 12 is the original map asset identifier. Use the existi
 
 ## Original map — tactical staging
 
-**Encounter identity:** Navigate the monuments and silence the source of grief.
+**Encounter identity:** Navigate the monuments and quiet the haunted lantern.
 
 North is the top of the original map. Place props and monsters on reachable grid squares; solid terrain blocks movement, and cover applies when it obstructs an attack. Printed scenery is not an extra combatant. These staging notes use the existing scaling, traps, twists, repeat rules, clue milestones and Essence awards, not additional mandatory checks or damage. Preserve the original map, dimensions and assets.
 
@@ -44,11 +44,11 @@ North is the top of the original map. Place props and monsters on reachable grid
 |---|---|
 | South opening and north arch/stairs | Entry and alternate/return. |
 | Central mosaic and statue | Banshee staging; place haunted lantern on reachable square beside mosaic, leaving bypass. |
-| North stepped pedestal and statues | Locket under placed lantern only with appropriate twist; pedestal holds earned clue. |
-| Leafless tree beds | Mark roots as difficult terrain where appropriate; trees and monuments can provide cover. |
+| North stepped pedestal and statues | Pedestal holds the earned clue. Lost locket twist only: the locket is under the one haunted lantern by the mosaic. |
+| Leafless tree beds | Trees and monuments can provide cover. |
 | Cracked paving and fallen slabs | Movement obstacles only where marked, no automatic damage. |
 
-**Run at the table:** Distribute rolled Banshees near accessible statue squares. Quiet lantern, find locket when applicable, or fight directly. Apply shared Wail cap and selected twist. Silver tear beside memorial after defeat; return through north arch.
+**Run at the table:** Distribute rolled Banshees near accessible statue squares. Quiet lantern, find locket when applicable, or fight directly. Apply shared Wail cap and selected twist. Silver tear beside the central statue after defeat; return through north arch.
 
 ## Encounter setup
 
