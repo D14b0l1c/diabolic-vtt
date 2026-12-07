@@ -92,3 +92,5 @@ At L4, a group of two rolls D20=2 and D4=3; a solo rolls D20=2 and D4=2. Five Va
 - Record pending milestone levels for heroes in Alistair's stasis. Apply them upon resurrection before calculating half maximum HP (rounded down, minimum 1); do not restore lost buffs or grant a second award. 
 
 Follow [[Dungeon Master's Guide]] for validation, commitment, retreat, actual solo eligibility and reunion order.
+
+See [[Gameplay Balance Review]] for analytical pressure estimates, collection probabilities and the pending playtest matrix. No numerical balance changes are authorized by that review.

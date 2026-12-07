@@ -99,9 +99,11 @@ All divisions round **down**, except H, which rounds **up**.
 - **Party struggling:** choose the lower-pressure tactical approach (movement instead of legendary attacks, telegraphed Grasp, avoid concentrating damage on one hero). Do not secretly change locked HP or dice. Light spells and radiant damage suppress Shroud as written.
 - **Party crushing him:** use his remaining legal powers and movement; do not add HP, actions or unselected powers mid-fight.
 
-### Leveling the heroes (recommended)
-- **1 level for every 2 lairs cleared**, stopping at **level 10**.
+### Hero progression
+Award one level per newly achieved highest reconciled unique bottled Essence milestone, maximum five increases. No level for duplicate, absorbed or replacement Essences. Starting levels 1–4 normally produce final levels 6–9. See [[Campaign Clock and Progression]].
 
 ## Cumulative Trick-or-Treat modifiers
 
 After building Umbraeth from the scaling and Essence rules, apply the shared cumulative Trick penalties from [[Tricks-or-Treats]] once to Umbraeth and each hostile minion. Individual Treat bonuses remain on their receiving heroes. Alistair and Shadeclaw are excluded from Trick penalties.
+
+See [[Gameplay Balance Review]] for analytical pressure estimates, collection probabilities and the pending playtest matrix. No numerical balance changes are authorized by that review.
