@@ -26,9 +26,9 @@ audience: dm
 
 D20 result 6 leads here; 03 is the original asset identifier. Use the existing 14 × 17 map. L is locked highest active hero level; H = ceil(L/2). Place props on accessible squares, not necessarily printed on the map.
 
-> A child's bedroom, frozen in time. Dust lies thick on a rocking horse that is still rocking. Your breath fogs. Letters form in frost on the window: G E T O U T. Wallpaper peels by itself. A little voice asks, 'Will you play with me? Forever?'
+> A ruined music room that was once a playroom, frozen in time. A broken piano strikes a note by itself; a rocking horse can be heard in the shadows. Your breath fogs. Letters form in frost on the window: G E T O U T. Wallpaper peels by itself. A little voice asks, 'Will you play with me? Forever?'
 
-- **Hide and Seek:** find three favorite objects: music box, faceless doll, hidden drawing under bed. Each discovery uses Investigation DC 10 + floor(L/4). Each incorrect guess or failed check triggers flying furniture: Dexterity save at easy DC, H d6 bludgeoning, half on success. Resolve one attempt per object per hero; party may stop searching and begin combat at any time. Finding all three before combat grants each participating hero advantage on their first attack in that encounter. No mandatory puzzle gate.
+- **Hide and Seek:** find three favorite objects: music box, faceless doll, hidden drawing beneath fallen furniture. Each discovery uses Investigation DC 10 + floor(L/4). Each incorrect guess or failed check triggers flying furniture: Dexterity save at easy DC, H d6 bludgeoning, half on success. Resolve one attempt per object per hero; party may stop searching and begin combat at any time. Finding all three before combat grants each participating hero advantage on their first attack in that encounter. No mandatory puzzle gate.
 - **Music box:** once discovered, a hero may use an action to play its familiar tune once per encounter. One chosen Ghost within 30 ft. that hears it cannot take actions or reactions until end of its next turn. If possessing, it releases its host immediately. The tune does not disclose any clue early.
 - **Other objects:** the rocking horse indicates nearby spectral activity; light can counter Lights Out. Toys are environmental props unless animated by Living Playthings. The Ghost cheats at games and protests when called a cheater. Drawings and music-box paper can deliver the next ordered clue only; no premature names, dates or revelations.
 - **Combat:** use D4 Ghosts, each with the locked [[Ghost]] profile, unique HP and AC. Only unlocked abilities apply. Possession L10+, maximum one concurrent across encounter; player agency restored by repeated saves, duration cap or exorcism. No automatic toys or other minions.
@@ -43,14 +43,14 @@ North is the top of the original map. Place props and monsters on reachable grid
 
 | Visible feature | DM staging and interaction |
 |---|---|
-| South gap, glowing north opening | Entry and post-victory return; light is not sunlight damage. |
-| Northwest overturned ornate furniture | Place music box token beside furniture. |
+| South gap, glowing north opening | Enter by the south gap. The closet door back to the hall is the glowing north opening. |
+| Northwest piano and stool | Place music box token beside furniture. |
 | West recessed table, southwest desk | Place doll near west table and drawing beneath southwest desk, adapting the described bed to visible furniture. |
-| Northeast cabinet, southeast stairs | Repeat search locations; do not invent another floor. |
+| Northeast cabinet, southeast stairs | Spots for the repeat-visit jack-in-the-box and spare search props; the stairs do not lead to another floor. |
 | Central circular mark and scattered chairs | Haunting focal point; debris/cover as appropriate. |
 | Printed spectral figures | Scenery, not extra Ghosts. |
 
-**Run at the table:** Place rolled Ghosts near printed spectral figures on open squares. Use existing Hide and Seek checks and music-box counterplay; no compulsory puzzle. For Playtime mark three toy tokens around accessible west furniture. Snow globe appears near central mark; clue via drawing or music box only at earned milestone.
+**Run at the table:** Place rolled Ghosts near printed spectral figures on open squares. Use existing Hide and Seek checks and music-box counterplay; no compulsory puzzle. For Playtime mark the designated haunted toy by the west furniture. Snow globe appears near central mark; clue via drawing or music box only at earned milestone.
 
 ## Encounter setup
 

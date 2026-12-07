@@ -42,13 +42,13 @@ North is the top of the original map. Place props and monsters on reachable grid
 
 | Visible feature | DM staging and interaction |
 |---|---|
-| South gate and north fenced path | Entry and alternate/return on connected ground. |
+| South gate | Entry and return. The north gap is fenced off unless you choose to open it. |
 | Central clearing and printed scarecrows | Decoys by default; only rolled Scarecrows receive tokens. |
-| Dense perimeter corn | Mark accessible crop squares as difficult terrain and lightly obscured; fences are obstacles. |
+| Dense perimeter corn | Corn and fences are obstacles; no extra terrain penalty. |
 | West shed/porch and southwest broken fence | First and second lantern tokens by reachable features. |
 | Northeast broken fence/crop edge | Third lantern; mark up to three connected burning crop squares only with active twist, away from sole exit. |
 
-**Run at the table:** Use Lantern Trail to reveal threats or fight directly. Corn Maze does not forcibly split groups. Apply existing fire-spread cap and extinguishing rules. Repeat tripline near broken fence. Button Essence beside last defeat; clue at shed; south gate returns.
+**Run at the table:** Use Lantern Trail to reveal threats or fight directly. Corn Maze does not forcibly split groups. Apply existing fire-spread cap and extinguishing rules. Repeat tripline at the southwest broken fence. Button Essence beside last defeat; the clue, when earned, at the shed; south gate returns.
 
 ## Encounter setup
 

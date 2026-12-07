@@ -26,7 +26,7 @@ audience: dm
 
 D20 result 17; original map 25 x 25. Place props in accessible positions, not necessarily printed on map. L is locked highest active hero level, H = ceil(L/2).
 
-> A circus spotlight illuminates an empty ring. Painted smiles stare from the canvas. A balloon animal bows, and a clown announces, 'For my next trick, I make your courage disappear!'
+> String lights and one swinging spotlight show a cracked floor, a huge clown face and a raised stage. Painted smiles stare from the canvas. A balloon animal bows, and a clown announces, 'For my next trick, I make your courage disappear!'
 
 - **Puzzle / counterplay:** The Last Laugh: locate three marked stage controls using medium Investigation or Performance. Each requires an action to switch off; completing all stops mirror and gas hazards and removes active illusory duplicates. A hero may instead destroy each control (AC12 HP5+H).
 - **Fight:** D4 [[Sinister Clown]] per committed group; sum matching destinations, full individual HP, no automatic minions. Use unlocked profile abilities only; special actions replace Attack action.
@@ -42,13 +42,13 @@ North is the top of the original map. Place props and monsters on reachable grid
 
 | Visible feature | DM staging and interaction |
 |---|---|
-| South steps and north canvas opening | Entry and alternate/return where accessible. |
+| South steps and north striped curtain | Enter by the south steps; the striped curtain at the north is the way back to the hall. |
 | Central blue clown-face stain and northwest oversized mask | Stage rolled Clowns near center; mask is scenery. |
 | Northeast stairs/platform | First stage-control token at reachable stair base. |
 | West wheel and southwest booth | Second and third controls beside reachable features. |
 | Southeast booth and string lights | Mark gas/mirror/trapeze props only for selected twist; partitions block movement. |
 
-**Run at the table:** Players may disable/destroy controls or fight. Gas markers go near central stain; illusion tokens are not extra Clowns. For Big Top choose two reachable swing endpoints in clearing/platform without crossing walls. Repeat spotlight by string lights. Mask Essence by oversized mask; clue at booth; south return.
+**Run at the table:** Players may disable/destroy controls or fight. Gas markers go near central stain; illusion tokens are not extra Clowns. For Big Top choose two reachable swing endpoints in clearing/platform without crossing walls. Repeat spotlight by string lights. The tiny comedy-mask Essence appears where the last Clown falls; the clue, when earned, at a booth.
 
 ## Encounter setup
 

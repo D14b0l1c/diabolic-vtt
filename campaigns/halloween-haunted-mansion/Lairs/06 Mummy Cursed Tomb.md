@@ -45,10 +45,10 @@ North is the top of the original map. Place props and monsters on reachable grid
 | South and north stairs | Entry and alternate/return approach. |
 | Central open sarcophagus | Place relic token alongside; printed mummy is not an extra combatant. |
 | Hieroglyph-covered walls | Telegraph curse; decipher with existing check from reachable adjacent square. |
-| Northwest open urns and northeast jars | Stage rolled Mummies and clue props on accessible adjacent squares. |
-| Southeast circular seal and burial vessel | Consecrated square beside seal; repeat trap at marked vessel. |
+| Northwest open urns and northeast jars | Stage rolled Mummies on accessible adjacent squares. |
+| Southeast circular seal and burial vessel | Consecrated square beside the seal. On a repeat visit, place the marked sarcophagus token for the sand blast here. |
 
-**Run at the table:** Stage Mummies beside coffin and urns in distinct lanes. Keep path around coffin. Players can decipher or fight directly. Apply selected sand twist as written. Amber dust and earned clue appear by central coffin; north stairs return.
+**Run at the table:** Stage Mummies beside the coffin and urns on separate squares. Keep path around coffin. Players can decipher or fight directly. Apply selected sand twist as written. Amber dust and earned clue appear by central coffin; the sand doorway back to the hall forms at the north stairs.
 
 ## Encounter setup
 

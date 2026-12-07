@@ -49,7 +49,7 @@ North is the top of the original map. Place props and monsters on reachable grid
 | Dead trees and headstones | Place seals on reachable squares in northwest, northeast and southwest courtyards; cover where appropriate. |
 | Southeast courtyard stone | Mark consecrated square beside headstone. |
 
-**Run at the table:** Stage rolled Reapers on ring and connected roads. Keep routes from courtyards open; teleport only to legal marked road squares. Countdown only activates with Hourglass twist; use existing disruption or destruction. Black grain at central ring; clue at headstone; south Road of Return leads to hall.
+**Run at the table:** Stage rolled Reapers on ring and connected roads. Keep routes from courtyards open; teleport only to legal marked road squares. Countdown only activates with Hourglass twist; use existing disruption or destruction. Black grain at central ring; the clue, when earned, at the southeast headstone. On a repeat visit, Chains of the Departed rise from one marked road; south Road of Return leads to hall.
 
 ## Encounter setup
 

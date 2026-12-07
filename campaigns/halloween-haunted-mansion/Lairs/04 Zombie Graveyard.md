@@ -47,10 +47,10 @@ North is the top of the original map. Place props and monsters on reachable grid
 | South steps, north/east/west openings | Entry and alternate reachable approaches. |
 | Central headstones | Cover when obstructing attacks; marked loose soil is difficult terrain. |
 | Northwest raised tomb and southwest stairs | Northwest mausoleum staging; bell token beside reachable steps. |
-| Northeast and southeast sarcophagi | Concealed rolled Zombie staging; choose beating-heart coffin. |
+| Northeast and southeast sarcophagi | Fresh graves twist only: the one concealed, already rolled Zombie starts here. Pick one sarcophagus to hold the beating heart after victory. |
 | Dark pit near east-central stairs | Telegraph Open Graves; additional trap squares only in disturbed grave area. |
 
-**Run at the table:** Stage rolled Zombies in tomb and headstone lanes. Keep an approach to bell and a bypass around marked grave hazards. Use existing adjacent rescue and bell freeze; automatic bell twist must respect freeze. Heart appears in selected coffin after victory; clue in mausoleum; south gate returns.
+**Run at the table:** Stage rolled Zombies in tomb and headstone lanes. Keep an approach to bell and a bypass around marked grave hazards. Use existing adjacent rescue and bell freeze; a Zombie frozen by the bell cannot move, including during the bell twist. Heart appears in selected coffin after victory; clue in mausoleum; south gate returns.
 
 ## Encounter setup
 

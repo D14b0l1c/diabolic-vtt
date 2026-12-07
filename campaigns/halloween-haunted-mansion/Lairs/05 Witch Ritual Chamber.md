@@ -26,7 +26,7 @@ audience: dm
 
 D20 result 7 leads here; 05 is the original asset identifier. Use original 19 × 16 map. L locked highest active hero level; H = ceil(L/2). Place props on accessible squares; do not assume printed positions.
 
-> A round stone chamber glows with a bubbling green cauldron. A little rubber duck bobs among herbs and mysterious ingredients. A pickled hand waves from a shelf. The Witch smiles: 'Fresh ingredients. Toes first, I think.'
+> A stone ritual chamber glows around a pentagram altar; beside it bubbles a green cauldron. A little rubber duck bobs among herbs and mysterious ingredients. A pickled hand waves from a shelf. The Witch smiles: 'Fresh ingredients. Toes first, I think.'
 
 - **The Recipe:** spellbook lists 'Eye of newt, tooth of child, hair of the one who smiles the wild.' Use harmless labeled prop substitutes (newt-shaped bead, tooth-shaped candy, ribbon from a smiling mask); do not require harming a creature. Identify each using Arcana or Nature DC 12 + floor(L/3), or correct interpretation without a roll. Adding three correct props removes ward from every Witch. Wrong ingredient erupts within 10 ft.; medium Dexterity save, H d8 acid on failure, half on success. A failed attempt does not block completion or combat. One interaction action per attempt in combat.
 - **Cauldron:** AC 12, HP 10 + 2L, immune poison and psychic; damage to 0 disables it, stops ward, spill hazards and Cauldron of Misfortune. Alternatively adjacent hero may spend action on medium Arcana or Athletics check to safely disable; failure triggers one recipe eruption. One Witch may spend action drinking potion once per encounter, restoring L HP if cauldron active. This is not automatic regeneration.
@@ -44,13 +44,13 @@ North is the top of the original map. Place props and monsters on reachable grid
 
 | Visible feature | DM staging and interaction |
 |---|---|
-| North barred doorway and steps | Entry; west stair alternate only if connected. |
+| North barred doorway and steps | Entry. The west and east grates are barred and are not entrances. |
 | Central octagonal pentagram altar | Place cauldron token on reachable adjacent square; cauldron is not drawn. |
 | South table and open books | Recipe and clue; place labeled ingredients near table/perimeter. |
-| Perimeter candles, skulls and jars | Lighting and clues; place repeat cabinet token near southeast clutter. |
+| Perimeter candles, skulls and jars | Lighting and atmosphere; place repeat cabinet token near southeast clutter. |
 | East bloodstain and open floor | Mark spill line here when Bubbling Over applies; stain alone does not deal damage. |
 
-**Run at the table:** Stage Witches around altar/workspace; preserve access to books and cauldron. Recipe interpretation, checks or disabling cauldron are existing alternatives. Effigies use tokens. Place Essence jar at altar and return trapdoor beside cauldron; no additional attacks from scenery.
+**Run at the table:** Stage Witches around altar/workspace; preserve access to books and cauldron. The heroes can work out the recipe, roll the ingredient checks or disable the cauldron, as the scene describes. Effigies use tokens. Place Essence jar at altar and the return trapdoor opens beneath the cauldron token; no additional attacks from scenery.
 
 ## Encounter setup
 

@@ -1,0 +1,68 @@
+{
+  "version": 1,
+  "rooms": {
+    "01 Vampire Lair": {
+      "player": "A faint waltz echoes through the hall. Candlelight flickers over a long banquet table. Tell the DM what you want to look at, touch or try.",
+      "dm": "Heroes enter by the south passage. Banquet table in the centre; the Blood Waltz dance floor is the round chamber to the north; the resting coffin and clue are in the northwest chamber. The first time a hero crosses the dance floor while the music plays: Dexterity (Performance or Acrobatics), medium DC; on a failure H d8 necrotic and pulled 10 ft toward the throne. The sheet music (AC 10, 5 HP) ends the trap when destroyed and earns one bonus Tricks-or-Treats roll. Reveal the hidden Vampires yourself. The Essence of Corruption is awarded only after every required Vampire is defeated.",
+      "rolls": [
+        {
+          "label": "Blood Waltz bite (failed check)",
+          "dice": "H d8"
+        },
+        {
+          "label": "Dawn Draught twist: pushed into the sunbeam",
+          "dice": "H d6"
+        },
+        {
+          "label": "Vampire in sunlight (start of its turn)",
+          "dice": "H d10"
+        },
+        {
+          "label": "Vampire in running water (end of its turn)",
+          "dice": "H d10"
+        },
+        {
+          "label": "Coffin Grasp (half on a successful save)",
+          "dice": "H d10",
+          "repeat": true
+        }
+      ],
+      "arrival": {
+        "x": [
+          0.5,
+          0.48,
+          0.53
+        ],
+        "y": [
+          0.95,
+          0.77
+        ]
+      }
+    },
+    "02 Werewolf Hunting Grounds": {
+      "player": "A moonlit clearing surrounds a wooden hunting lodge. Old lanterns clatter in the trees, and something is breathing nearby. Tell the DM whether you move on quietly, set a trap or explore.",
+      "dm": "Heroes enter by the south dirt path. The hunting lodge (clue spot) is in the northwest; trees ring the clearing. Each round before the fight every hero chooses: move on (Stealth, medium DC; on a failure one Werewolf rakes one hero for H d8 slashing and vanishes) or set a trap (Survival or Wisdom, medium DC; on a success one Werewolf starts the fight restrained for 1 round). Bear traps hide in the leaves: Perception, hard DC, to spot; H d10 piercing and stuck; Strength, medium DC, to pull free. Once per encounter the first surviving Werewolf below half HP may retreat into the trees and return 1 round later. A thrown stick may distract one Werewolf (its Wisdom save, DC 10). No extra monsters. The Essence of Frenzy is awarded only after every required Werewolf is defeated.",
+      "rolls": [
+        {
+          "label": "Werewolf rake (failed Stealth)",
+          "dice": "H d8"
+        },
+        {
+          "label": "Bear trap",
+          "dice": "H d10"
+        }
+      ],
+      "arrival": {
+        "x": [
+          0.59,
+          0.64,
+          0.54
+        ],
+        "y": [
+          0.88,
+          0.7
+        ]
+      }
+    }
+  }
+}

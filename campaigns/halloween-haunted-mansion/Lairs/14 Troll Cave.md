@@ -45,10 +45,10 @@ North is the top of the original map. Place props and monsters on reachable grid
 | Southwest stone steps | Entry and return. |
 | Central/west boulders | Solid rocks block movement and provide cover where appropriate. |
 | Northern straw shelter | Place stew pot token and first sour jar on reachable adjacent squares. |
-| Northeast wooden ramp and east crate | Place other two jars beside accessible features; no invented upper floor. |
+| Northeast wooden ramp and southeast crate | Place other two jars beside accessible features; no invented upper floor. |
 | Central bones and straw piles | Mark Bone Pile difficult terrain when twist applies; printed remains are inert. |
 
-**Run at the table:** Stage Trolls near straw beds and boulder lanes. Apply existing sour-stew or hot-pot effect once for the pot; fire and acid remain alternatives per twist. Telegraph repeat stalactite at marked cave edge. Green stone near shelter after victory; clue at east crate; southwest return.
+**Run at the table:** Stage Trolls near straw beds and boulder lanes. The pot is tipped as the scene and the Troll stew twist describe; ordinary fire and acid still work against regeneration, as the puzzle says. Telegraph repeat stalactite at marked cave edge. Green stone near shelter after victory; clue at southeast crate; southwest return.
 
 ## Encounter setup
 

@@ -42,10 +42,10 @@ North is the top of the original map. Place props and monsters on reachable grid
 
 | Visible feature | DM staging and interaction |
 |---|---|
-| South stairs and north luminous arch | Entry and alternate/return; light not sunlight damage. |
+| South stairs and north luminous arch | Enter by the south stairs. The north arch is barred. |
 | Central long shelf and southern freestanding shelves | Solid obstacles and cover; mark reachable Toppling Shelves zone near shelf ends. |
 | Four northern reading desks | Place horseshoe, bell and mirror props at northwest, middle-left and northeast desks. |
-| Southwest and southeast desks | Clue location and marked Reverse the Omen assembly desk. |
+| Middle-row desks (west and east) | Clue location and marked Reverse the Omen assembly desk. |
 | Printed black cats and wall bookcases | Printed cats are scenery/decoys; only rolled Cats act; place ladder prop for repeat trap. |
 
 **Run at the table:** Stage Cats on clear aisle squares. Heroes collect props or hunt around shelves. Existing reroll/return limits apply; no extra penalty for crossing printed cats. Paw-print Essence at assembly desk or last defeat; return bookcase portal near south stairs.

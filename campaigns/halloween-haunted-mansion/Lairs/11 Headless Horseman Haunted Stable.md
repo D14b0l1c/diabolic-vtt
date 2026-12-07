@@ -26,7 +26,7 @@ audience: dm
 
 D20 result 10; original map 23 x 16. Place props in accessible positions, not necessarily printed on map. L is locked highest active hero level, H = ceil(L/2).
 
-> Empty stalls rattle with invisible hooves. A headless rider turns toward you as a lantern carved into a grinning face rolls across the hay.
+> Stalls rattle with invisible hooves; ghostly horse shapes stand in the moonlight. A headless rider turns toward you as a lantern carved into a grinning face rolls across the hay.
 
 - **Puzzle / counterplay:** The Lost Bridle: identify three horse-name plaques using medium Investigation or Animal Handling checks, then hang the matching bridle on the empty stall (action). All riders lose mounted movement until end of their next turns; once per encounter. Alternatively open a marked stall gate with medium Athletics to create half cover. Consecrated threshold suppresses Fear Aura and Phantom Charge while rider stands there.
 - **Fight:** D4 [[Headless Horseman]] per committed group; sum matching destinations, full individual HP, no automatic minions. Use unlocked profile abilities only; special actions replace Attack action.
@@ -42,13 +42,13 @@ North is the top of the original map. Place props and monsters on reachable grid
 
 | Visible feature | DM staging and interaction |
 |---|---|
-| West steps and south central passage | Entry and return/alternate approach on connected ground. |
-| Northwest/southwest horse stalls and northeast moonlit stall | Place three plaque tokens by accessible gates; northeast is designated spectral empty stall; printed horses are apparitions. |
+| West steps | Entry and return. |
+| Northwest/southwest horse stalls and northeast moonlit stall | Place three plaque tokens by accessible gates; the southeast hay stall (no horses printed) is the empty stall for the bridle; printed horses are apparitions. |
 | Central timber aisle and east passage | Mark reachable 30-ft Ride lane without crossing walls. |
 | Stall gates and partitions | Use existing gate interaction to create half cover, leaving route open. |
 | Hay, tack and stair landing | Place bridle near tack; select hay for fire twist, gate for repeat trap. |
 
-**Run at the table:** Stage Riders in clear aisles. Players may recover bridle or fight from cover; mark consecrated threshold near central aisle. Printed horses are not additional mount combatants. Essence spur by designated stall or last defeat; clue by tack and return via entry.
+**Run at the table:** Stage Riders in clear aisles. Players may recover bridle or fight from cover; mark consecrated threshold near central aisle. Printed horses are not additional mount combatants. Essence spur where the last Rider falls; the clue, when earned, by the tack and return via entry.
 
 ## Encounter setup
 

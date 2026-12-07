@@ -36,19 +36,19 @@ D20 result 14; original map 54 x 30. Place props in accessible positions, not ne
 
 ## Original map — tactical staging
 
-**Encounter identity:** Exploit the morgue's aisles and feeding distractions.
+**Encounter identity:** Use the room's cover and the pantry tins to distract the Ghouls.
 
 North is the top of the original map. Place props and monsters on reachable grid squares; solid terrain blocks movement, and cover applies when it obstructs an attack. Printed scenery is not an extra combatant. These staging notes use the existing scaling, traps, twists, repeat rules, clue milestones and Essence awards, not additional mandatory checks or damage. Preserve the original map, dimensions and assets.
 
 | Visible feature | DM staging and interaction |
 |---|---|
-| North open door | Entry and return; merged group stages at separate connected squares. |
+| North open door | Entry and return; groups that arrive together start on separate squares by the door. |
 | Central covered examination slab | Use as the described banquet table; place feast props here. |
 | East/west specimen drawers and cabinets | Block movement and give cover as appropriate; printed bodies remain inert. |
 | Open drawers and instrument trays | Place three marked pantry-tin props by accessible northwest, west-middle and southeast work surfaces. |
 | South instrument stations | Place freezer switch; hanging-curtain tokens beside cabinet ends only for Meat Hooks twist, leaving path. |
 
-**Run at the table:** Stage Ghouls at open aisle ends and beside slab. Players use tins, disable freezer when relevant, or fight normally. Mark repeat hook beside a cabinet. Fork Essence on central slab; clue at south station; north door returns.
+**Run at the table:** The picture is a morgue: the hooks, tins and feast are props you place and describe. Stage Ghouls on the open floor around the slab. Players use tins, disable freezer when relevant, or fight normally. Mark repeat hook beside a cabinet. Fork Essence on central slab; clue at south station; north door returns.
 
 ## Encounter setup
 
