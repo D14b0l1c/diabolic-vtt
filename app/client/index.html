@@ -50,6 +50,43 @@
 <div id="lairGroupContext"></div>
 </section>
 <section id="tracker"></section>
+    <section id="lairCombatGuide" class="dm-only" hidden>
+      <details open>
+        <summary><b>Run this encounter — 2014 combat</b></summary>
+        <p id="lcRoom"></p>
+        <div id="lcSetup">
+          <h4>1. Before combat</h4>
+          <label><input type="checkbox" id="lcSurprise"> Determine surprise for each participant</label>
+          <p class="hint">Compare hiding creatures' Stealth to opposing passive Perception when applicable. Identify who is surprised. No separate surprise round.</p>
+          <label><input type="checkbox" id="lcPosition"> Place heroes and monsters; establish distances and terrain</label>
+          <label><input type="checkbox" id="lcReady"> Resolve applicable entry checks, traps and twists</label>
+          <button id="lcStart" class="enc">Roll initiative and begin combat</button>
+          <p class="hint">Heroes use Dexterity and applicable bonuses. Campaign monsters use their existing scaled initiative. The DM can edit initiative totals.</p>
+        </div>
+        <div id="lcBattle" hidden>
+          <h4>2. Current turn</h4>
+          <p id="lcCurrent"></p>
+          <p id="lcTime" class="hint"></p>
+          <details open><summary>Start of turn</summary>
+            <p>Refresh the creature's reaction. Resolve applicable start-of-turn effects, recharge rolls, regeneration and death saves. A surprised creature cannot move or take actions on its first turn; reactions remain unavailable until that turn ends.</p>
+          </details>
+          <details open><summary>Movement and actions</summary>
+            <p>Move up to available speed, splitting movement around actions. Normally take one action and a bonus action only if granted. Extra Attack and Multiattack are not extra actions. Brief speech and one ordinary object interaction are usually available without spending an action.</p>
+            <p>Attack, cast a spell, Dash, Disengage, Dodge, Help, Hide, Ready, Search or Use an Object as appropriate. Check specific class and creature restrictions.</p>
+          </details>
+          <details><summary>Reactions and legendary actions</summary>
+            <p>A reaction requires its trigger and refreshes at the start of the creature's next turn. An opportunity attack normally uses a reaction when a visible hostile creature leaves reach using its movement, action or reaction, unless Disengage or another exception applies. Legendary actions follow their own timing and budget.</p>
+          </details>
+          <details open><summary>End of turn</summary>
+            <p>Resolve end-of-turn saves, effects and durations; offer eligible legendary actions. After the last participant, advance to the next combat round.</p>
+          </details>
+          <button id="lcNext" class="enc">Finish turn / next participant</button>
+          <button id="lcEnd" class="mini">End this room's combat</button>
+        </div>
+        <details><summary>After battle</summary><p>Confirm the encounter is resolved; consult the lair notes for Essence containment, rewards, reunion and rest. Ending initiative does not award rewards or advance the expedition clock.</p></details>
+        <p id="lcStatus" role="status" class="hint"></p>
+      </details>
+    </section>
     <section id="dmDiceGuide" class="dm-only">
       <!-- Standard check wording below paraphrases the System Reference Document 5.1 (CC BY 4.0), see LICENSE-SRD.md -->
       <details>
@@ -244,5 +281,6 @@
 <script src="room-check-controls.js"></script>
 <script src="monster-combat.js"></script>
 <script src="lair-groups.js"></script>
+<script src="lair-combat-guide.js"></script>
 </body>
 </html>
