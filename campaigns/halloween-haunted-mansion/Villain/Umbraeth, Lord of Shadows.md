@@ -29,3 +29,5 @@ His body incorporates visible motifs from the five selected types. At below half
 - Servant: [[Alistair Drevan]]
 - Summoned with 5 essences: [[Essence]]
 - Stats: [[Umbraeth Scaling]] · Essence powers: [[Umbraeth Essence Powers]]
+
+See [[Narrative and Endings]] for optional lair staging, gated clue delivery, manifestation motifs and outcome narration. Existing mechanics and lore remain authoritative.
