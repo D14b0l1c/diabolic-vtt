@@ -34,6 +34,22 @@ D20 result 20; original map 31 x 28. Place props in accessible positions, not ne
 - **Clue:** an appropriate prop may deliver the next ordered clue only upon new highest unique bottled milestone. No premature guest identities or storyline revelations.
 - **Exit:** stone cave mouth opens to hall.
 
+## Original map — tactical staging
+
+**Encounter identity:** Use shelter and stew to counter regeneration.
+
+North is the top of the original map. Place props and monsters on reachable grid squares; solid terrain blocks movement, and cover applies when it obstructs an attack. Printed scenery is not an extra combatant. These staging notes use the existing scaling, traps, twists, repeat rules, clue milestones and Essence awards, not additional mandatory checks or damage. Preserve the original map, dimensions and assets.
+
+| Visible feature | DM staging and interaction |
+|---|---|
+| Southwest stone steps | Entry and return. |
+| Central/west boulders | Solid rocks block movement and provide cover where appropriate. |
+| Northern straw shelter | Place stew pot token and first sour jar on reachable adjacent squares. |
+| Northeast wooden ramp and east crate | Place other two jars beside accessible features; no invented upper floor. |
+| Central bones and straw piles | Mark Bone Pile difficult terrain when twist applies; printed remains are inert. |
+
+**Run at the table:** Stage Trolls near straw beds and boulder lanes. Apply existing sour-stew or hot-pot effect once for the pot; fire and acid remain alternatives per twist. Telegraph repeat stalactite at marked cave edge. Green stone near shelter after victory; clue at east crate; southwest return.
+
 ## Encounter setup
 
 Each group rolls D6; identical twist effects apply once. Scaled save DC uses profile; medium DC 12 + floor(L/3), easy DC 10 + floor(L/4).
