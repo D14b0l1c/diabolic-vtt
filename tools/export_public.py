@@ -21,7 +21,7 @@ a = ap.parse_args()
 SRC = os.path.join(a.vault, a.campaign)
 OUT = a.out
 KEEP = ["Lairs", "Monsters", "Villain", "NPCs", "Handouts", "Views"]
-PLANNING_KEEP = ["Storyline.md", "Campaign Rules.md", "Lair Scaling.md", "Dynamic Monster Profiles.md", "Essence Collection and Corruption.md"]
+PLANNING_KEEP = ["Storyline.md", "Campaign Rules.md", "Lair Scaling.md", "Dynamic Monster Profiles.md", "Essence Collection and Corruption.md", "Candy Adjudication.md"]
 HERO_DIR = "Heroes"
 STORY_DIR = "Story & Rules"
 
