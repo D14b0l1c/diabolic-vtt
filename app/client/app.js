@@ -277,6 +277,9 @@ $("#gridCols").onchange = e => send({ type: "grid", url: viewMap(), cols: Number
 
 // ---------- palette, maps, monsters, upload ----------
 function renderCatalog() {
+  const bk = catalog.books || [];
+  $("#booksBox").hidden = !bk.length;
+  $("#books").innerHTML = bk.map(b => `<a class="book" href="${b.url}" target="_blank" rel="noopener">${esc(b.name)}</a>`).join("");
   $("#maps").innerHTML = catalog.maps.map(m => `<option value="${m.url}">${m.name}</option>`).join("");
   $("#maps").value = state.map;
   $("#maps").onchange = e => jumpTo(e.target.value);
