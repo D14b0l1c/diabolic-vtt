@@ -6,7 +6,7 @@
 })(typeof globalThis === "object" ? globalThis : this, function factory() {
   "use strict";
   const EPS = 1e-10, ANGLE_EPS = 1e-7, TAU = 2 * Math.PI;
-  const LIMITS = Object.freeze({ segments: 500, lights: 64, radiusFeet: 100000, imageDimension: 100000, squaresAcross: 120 });
+  const LIMITS = Object.freeze({ segments: 500, lights: 64, crossings: 128, rayTests: 4500000, radiusFeet: 100000, imageDimension: 100000, squaresAcross: 120 });
   const levels = ["dark", "dim", "bright"];
   function record(v, keys, label) {
     if (!v || typeof v !== "object" || Array.isArray(v) || ![Object.prototype, null].includes(Object.getPrototypeOf(v))) throw new TypeError(label + " must be a plain object");
@@ -49,7 +49,9 @@
       const dimFeet = number(l.dimFeet, brightFeet, LIMITS.radiusFeet, label + ".dimFeet");
       return { position: point(l.position, label + ".position"), brightFeet, dimFeet };
     });
-    return { ambient: v.ambient, walls, doors, windows, lights };
+    const config = { ambient: v.ambient, walls, doors, windows, lights };
+    checkComplexity(config);
+    return config;
   }
   function validateGrid(v) {
     const calibrated = v && Object.prototype.hasOwnProperty.call(v, "squareSizePx");
@@ -89,16 +91,24 @@
   ];
   function prepare(s) {
     const { a, b } = s;
-    return { x: a.x, y: a.y, dx: b.x - a.x, dy: b.y - a.y, a, b };
+    return { x: a.x, y: a.y, dx: b.x - a.x, dy: b.y - a.y, length: Math.hypot(b.x - a.x, b.y - a.y), a, b };
   }
   function sightSegments(c) { return c.walls.concat(c.doors.filter(d => d.state === "closed")).map(prepare); }
   function movementSegments(c) { return c.walls.concat(c.doors.filter(d => d.state === "closed"), c.windows).map(prepare); }
-  // Distance along a ray; contact at the origin alone never blocks. Collinear overlap
-  // beyond the origin blocks (including a viewer looking along a wall).
+  // The tolerance is a distance in normalized image coordinates, not an
+  // unscaled cross product. Tiny and long segments use the same contact rule.
+  function onSegment(p, s) {
+    const qx = p.x - s.x, qy = p.y - s.y;
+    if (Math.abs(cross(qx, qy, s.dx, s.dy)) > EPS * s.length) return false;
+    const along = (qx * s.dx + qy * s.dy) / s.length;
+    return along >= -EPS && along <= s.length + EPS;
+  }
+  // Distance along a unit ray. Positive collinear overlap blocks; a lone
+  // contact at the origin does not. Point queries also allow target contact.
   function hit(ox, oy, dx, dy, s, max = Infinity) {
     const qx = s.x - ox, qy = s.y - oy;
     const det = cross(dx, dy, s.dx, s.dy);
-    if (Math.abs(det) <= EPS * Math.hypot(s.dx, s.dy)) {
+    if (Math.abs(det) <= EPS * s.length) {
       if (Math.abs(cross(qx, qy, dx, dy)) > EPS) return Infinity;
       const a = qx * dx + qy * dy, b = a + s.dx * dx + s.dy * dy;
       const lo = Math.min(a, b), hi = Math.max(a, b);
@@ -111,9 +121,24 @@
   }
   function clear(a, b, segments) {
     if (!inside(a) || !inside(b)) return false;
+    // Canonicalize endpoints so the floating-point computation is identical
+    // in both directions, even for a near-parallel ray or endpoint contact.
+    if (a.x > b.x || (a.x === b.x && a.y > b.y)) [a, b] = [b, a];
     const dx = b.x - a.x, dy = b.y - a.y, length = Math.hypot(dx, dy);
     if (length <= EPS) return true;
-    for (const s of segments) if (hit(a.x, a.y, dx / length, dy / length, s, length) <= length + EPS) return false;
+    const ux = dx / length, uy = dy / length;
+    for (const s of segments) {
+      if (onSegment(a, s) || onSegment(b, s)) {
+        // Endpoint-only contact is allowed at either end. An interval of the
+        // sight line lying on the barrier still blocks in both directions.
+        if (Math.abs(cross(ux, uy, s.dx, s.dy)) > EPS * s.length) continue;
+        const t0 = (s.x - a.x) * ux + (s.y - a.y) * uy;
+        const t1 = t0 + s.dx * ux + s.dy * uy;
+        if (Math.min(length, Math.max(t0, t1)) - Math.max(0, Math.min(t0, t1)) > EPS) return false;
+        continue;
+      }
+      if (hit(a.x, a.y, ux, uy, s, length) < length - EPS) return false;
+    }
     return true;
   }
   function lineOfSight(config, from, to) {
@@ -126,11 +151,26 @@
   // or crossing walls can produce an incorrect edge between endpoint rays.
   function crossing(a, b) {
     const det = cross(a.dx, a.dy, b.dx, b.dy);
-    if (Math.abs(det) <= EPS * Math.hypot(a.dx, a.dy) * Math.hypot(b.dx, b.dy)) return null;
+    if (Math.abs(det) <= EPS * a.length * b.length) return null;
     const qx = b.x - a.x, qy = b.y - a.y;
     const t = cross(qx, qy, b.dx, b.dy) / det, u = cross(qx, qy, a.dx, a.dy) / det;
     if (t <= EPS || t >= 1 - EPS || u <= EPS || u >= 1 - EPS) return null;
     return { x: a.x + t * a.dx, y: a.y + t * a.dy };
+  }
+  // Validate against the geometry with every door closed, and reserve a
+  // viewer LOS, darkvision footprint and one footprint per light. This bounds
+  // cold calls (including cache construction) without dropping occluders.
+  function checkComplexity(c) {
+    const segments = c.walls.concat(c.doors).map(prepare), n = segments.length;
+    let crossings = 0;
+    for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) {
+      if (crossing(segments[i], segments[j]) && ++crossings > LIMITS.crossings)
+        throw new RangeError("vision: too many proper segment crossings (maximum " + LIMITS.crossings + ")");
+    }
+    // 6 endpoint rays per segment, 2 circle intersections, 128 regular
+    // angles, 28 boundary/cardinal rays and at most 2 traces per crossing.
+    const work = (8 * n + 156 + 2 * crossings) * n * (c.lights.length + 2);
+    if (work > LIMITS.rayTests) throw new RangeError("vision: combined segment/light complexity exceeds ray budget");
   }
   function eventsFor(segments) {
     const points = [];
@@ -143,6 +183,10 @@
   }
   function polygon(origin, blockers, events, g, radiusFeet = null) {
     if (radiusFeet === 0) return [{ ...origin }];
+    // A segment containing the source cannot occlude a positive-area wedge
+    // under the symmetric endpoint-contact rule. Ignore it for polygon rays;
+    // the exact point query still blocks collinear overlap on that segment.
+    blockers = blockers.filter(s => !onSegment(origin, s));
     const scaleY = g.height / g.width;
     const radiusX = radiusFeet === null ? Infinity : radiusXFor(radiusFeet, g);
     const rays = [];

@@ -34,7 +34,8 @@ test("single full-height wall divides map in half",()=>{
   assert.ok(v.polygon.every(a=>a.x<=.500001));
   assert.equal(v.classify(p(.8,.5)),"unseen");
   assert.equal(v.classify(p(.4,.5)),"bright");
-  assert.equal(e.lineOfSight(p(.2,.5),p(.5,.5)),false);
+  assert.equal(e.lineOfSight(p(.2,.5),p(.5,.5)),true);
+  assert.equal(e.lineOfSight(p(.5,.5),p(.2,.5)),true);
 });
 test("corner occludes behind both arms",()=>{
   const e=V.createVision(config({walls:[s(p(.5,0),p(.5,.5)),s(p(.5,.5),p(1,.5))]}),square);
@@ -85,11 +86,13 @@ test("darkvision upgrades darkness to dim and dim to bright within radius",()=>{
   assert.equal(dim.classify(viewer(.5,.5,20),p(.6,.5)),"bright");
   assert.equal(dim.classify(viewer(.5,.5,20),p(.8,.5)),"dim");
 });
-test("viewer exactly at wall endpoint: departure allowed, overlap blocked",()=>{
+test("viewer exactly at wall endpoint: contact allowed at both ends, overlap blocked",()=>{
   const e=V.createVision(config({walls:[s(p(.5,.5),p(.5,.9))]}),square);
   assert.equal(e.lineOfSight(p(.5,.5),p(.4,.5)),true);
+  assert.equal(e.lineOfSight(p(.4,.5),p(.5,.5)),true);
   assert.equal(e.lineOfSight(p(.5,.5),p(.6,.5)),true);
   assert.equal(e.lineOfSight(p(.5,.5),p(.5,.8)),false);
+  assert.equal(e.lineOfSight(p(.5,.8),p(.5,.5)),false);
   assert.equal(e.lineOfSight(p(.5,.5),p(.5,.5)),true);
   assert.ok(e.visibility(viewer(.5,.5)).polygon.every(q=>Number.isFinite(q.x)&&Number.isFinite(q.y)));
 });
@@ -99,7 +102,7 @@ test("zero length rejected; overlapping and crossing segments deterministic",()=
   assert.equal(e.lineOfSight(p(.2,.25),p(.8,.25)),false);
   assert.equal(e.lineOfSight(p(.2,.25),p(.3,.75)),false);
   const v=viewer(.2,.25);
-  assert.deepEqual(e.visibility(v).polygon,e.visibility(v).polygon);
+  assertPolygonMatches(e,v,1200);
 });
 test("points outside map are unseen and movement is disallowed",()=>{
   const e=V.createVision(config(),grid);
@@ -132,12 +135,92 @@ test("plain browser script exports Vision",()=>{
   assert.equal(typeof context.Vision.createVision,"function");
   assert.equal(vm.runInContext('Vision.lineOfSight({ambient:"bright",walls:[],doors:[],windows:[],lights:[]},{x:0,y:0},{x:1,y:1})',context),true);
 });
-test("500 segments timing guard and deterministic outline",()=>{
-  const walls=Array.from({length:500},(_,i)=>{const x=(i%25+1)/27,y=(Math.floor(i/25)+1)/22;return s(p(x,y),p(x+.008,y+.004));});
+// Deterministic samples avoid relying on a visual-only outline or a
+// self-comparison of two results produced by exactly the same calculation.
+function inPolygon(q, poly) {
+  let inside=false;
+  for(let i=0,j=poly.length-1;i<poly.length;j=i++){
+    const a=poly[i], b=poly[j];
+    if((a.y>q.y)!==(b.y>q.y) && q.x<(b.x-a.x)*(q.y-a.y)/(b.y-a.y)+a.x) inside=!inside;
+  }
+  return inside;
+}
+function samplePoints(n) {
+  let seed=123456789;
+  const next=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)+.5)/4294967296;
+  return Array.from({length:n},()=>p(next(),next()));
+}
+function assertPolygonMatches(e,v,n) {
+  const poly=e.visibility(v).losPolygon;
+  for(const q of samplePoints(n)) {
+    assert.equal(inPolygon(q,poly),e.lineOfSight(v.position,q),JSON.stringify(q));
+    assert.equal(e.lineOfSight(v.position,q),e.lineOfSight(q,v.position));
+  }
+}
+test("sloped wall source and wall end do not cast a spurious wedge",()=>{
+  const w=s(p(.25,.5),p(.1,.8)),c=config({walls:[w]});
+  const e=V.createVision(c,square);
+  for(const v of [viewer(.2,.6),viewer(.25,.5),viewer(.1,.8)]){
+    close(area(e.visibility(v).polygon),1);
+    assertPolygonMatches(e,v,1000);
+  }
+  const e2=V.createVision(config({walls:[w,s(p(.8,0),p(.8,1))]}),square);
+  close(area(e2.visibility(viewer(.2,.6)).polygon),.8);
+  assertPolygonMatches(e2,viewer(.2,.6),1000);
+});
+test("wall sconces illuminate symmetrically without losing a circular wedge",()=>{
+  const w=s(p(.65,.2),p(.35,.8)),source=p(.5,.5);
+  const e=V.createVision(config({ambient:"dark",walls:[w],lights:[{position:source,brightFeet:20,dimFeet:40}]}),square);
+  const v=e.visibility(viewer(.3,.5));
+  close(area(v.illuminationMasks[0]),Math.PI*.16,.001);
+  for(const target of [p(.4,.5),p(.6,.5),source]) {
+    assert.equal(e.lineOfSight(source,target),e.lineOfSight(target,source));
+    assert.equal(e.classify(viewer(source.x,source.y),target),"bright");
+  }
+  assert.equal(e.lineOfSight(p(.5,.5),p(.65,.2)),false);
+  assert.equal(e.lineOfSight(p(.65,.2),p(.5,.5)),false);
+  for(const q of samplePoints(1500)){
+    // Exclude the polygon's intentional circular sampling error.
+    const d=Math.hypot(q.x-.5,q.y-.5);
+    if(Math.abs(d-.4)<.001)continue;
+    assert.equal(inPolygon(q,v.illuminationMasks[0]),d<.4&&e.lineOfSight(source,q));
+  }
+});
+test("bounded cold visibility at maximum lights and near ray-work limit",t=>{
+  const walls=[];
+  // All 8 x 16 intersections are proper crossings: exactly the limit.
+  for(let i=0;i<8;i++)walls.push(s(p(.25+i*.06,.2),p(.25+i*.06,.8)));
+  for(let i=0;i<16;i++)walls.push(s(p(.2,.25+i*.03),p(.8,.25+i*.03)));
+  // 70 segments, 128 crossings, 64 lights: 4,490,640 of 4,500,000
+  // permitted ray/segment tests, before any geometric early exits.
+  for(let i=0;i<46;i++)walls.push(s(p(.02,.005+i*.0035),p(.98,.005+i*.0035)));
+  const lights=Array.from({length:V.LIMITS.lights},(_,i)=>({position:p(.03+(i%8)*.13,.03+Math.floor(i/8)*.13),brightFeet:30,dimFeet:80}));
+  const c=config({ambient:"dark",walls,lights});
+  const times=[];
+  for(let i=0;i<3;i++){
+    const start=performance.now(),e=V.createVision(c,square),vis=e.visibility(viewer(.11,.91,60));
+    times.push(performance.now()-start);
+    assert.equal(vis.illuminationMasks.length,V.LIMITS.lights+1);
+    assert.ok(vis.losPolygon.length>2);
+  }
+  t.diagnostic("cold dense crossing/light visibility (ms): "+times.map(n=>n.toFixed(2)).join(", "));
+  assert.ok(Math.max(...times)<250,"cold crossing/light visibility exceeded 250 ms");
+  const dense=[];
+  for(let i=0;i<250;i++){
+    const z=(i+1)/251;
+    dense.push(s(p(z,0),p(z,1)),s(p(0,z),p(1,z)));
+  }
+  assert.throws(()=>V.createVision(config({walls:dense,lights}),square),/too many proper segment crossings/);
+  const maxSegments=walls.slice(0,24);
+  for(let i=0;i<476;i++)maxSegments.push(s(p(.02,.0001+i*.00035),p(.98,.0001+i*.00035)));
   const start=performance.now();
-  const e=V.createVision(config({walls}),square);
-  const a=e.visibility(viewer(.01,.01)).polygon;
-  assert.ok(a.length>3);
-  assert.deepEqual(a,e.visibility(viewer(.01,.01)).polygon);
-  assert.ok(performance.now()-start<5000,"500 segments exceeded 5 second budget");
+  const maxVis=V.createVision(config({ambient:"dark",walls:maxSegments}),square).visibility(viewer(.11,.91,60));
+  const maxTime=performance.now()-start;
+  t.diagnostic("cold 500-segment/128-crossing visibility (ms): "+maxTime.toFixed(2));
+  assert.ok(maxVis.polygon.length>2);
+  assert.ok(maxTime<250,"cold maximum segment visibility exceeded 250 ms");
+  const parallel=Array.from({length:500},(_,i)=>s(p(0,(i+1)/501),p(1,(i+1)/501)));
+  assert.throws(()=>V.validateConfig(config({walls:parallel,lights})),/ray budget/);
+  // The previously accepted 500-segment configurations without lights remain valid.
+  assert.equal(V.validateConfig(config({walls:parallel})).walls.length,500);
 });
