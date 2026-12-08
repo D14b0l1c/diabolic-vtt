@@ -48,6 +48,7 @@
   // ----- Check room setups: the columns, the words of one cell, of a row's last cell and of the line under the table -----
   const STEPS=Object.freeze([["grid","Grid"],["outerWalls","Outer walls"],["innerWalls","Inner walls"],["doors","Doors"],["lights","Lights"],
     ["ambient","Room light"],["oneWay","One-way"],["vision","Vision"],["pins","Pins"],["areas","Areas"]].map(Object.freeze));
+  const SHORT_HEADINGS=Object.freeze(["Grid","Outer","Inner","Doors","Lights","Light","1-way","Vision","Pins","Areas"]);
   const COUNTED=["innerWalls","doors","lights","oneWay","pins","areas"];
   const whole=n=>Number.isInteger(n)&&n>=0;
   // A tick or a dash, with the count where the step has one; "?" for a step that could not be judged. title: the step's note.
@@ -65,7 +66,7 @@
     const unsure=maps.some(m=>STEPS.some(([key])=>cell(list(m&&m.steps).find(s=>s&&s.key===key)).text==="?"));
     return "Overall: "+(progress(sum)||"?")+" steps done in "+rooms(maps.length)+"."+(unsure?" A ? is a step that could not be checked; it is not counted.":"");
   }
-  return Object.freeze({MAX_BYTES,FILE:"map-setups.json",summary,canLoad,question,result,blocked,tooBig,STEPS,cell,progress,overall});
+  return Object.freeze({MAX_BYTES,FILE:"map-setups.json",summary,canLoad,question,result,blocked,tooBig,STEPS,SHORT_HEADINGS,cell,progress,overall});
 });
 
 // ---------- the page ----------
@@ -136,9 +137,10 @@
   const row=cells=>{const tr=document.createElement("tr");tr.append(...cells);return tr;};
   // A room's name views that map the way the map list does (jumpTo in app.js): the heroes stay where they are.
   function name(room){
-    const td=document.createElement("td");
-    if(typeof jumpTo!=="function"){td.textContent=String(room.name);return td;}
-    const b=make("button",String(room.name),"View this map");
+    const td=document.createElement("td"),full=String(room.name);
+    if(typeof jumpTo!=="function"){td.textContent=full;td.title=full;return td;}
+    const b=make("button",full,full);
+    b.setAttribute("aria-label",full);
     b.type="button";b.className="mini";b.onclick=()=>jumpTo(room.map);
     td.append(b);
     return td;
@@ -146,7 +148,7 @@
   function draw(answer){
     const maps=(Array.isArray(answer&&answer.maps)?answer.maps:[]).filter(m=>m&&typeof m==="object");
     const sums=answer&&answer.summary&&Array.isArray(answer.summary.maps)?answer.summary.maps:[];
-    const rows=maps.length?[row([make("th","Room"),...MapSetupsUI.STEPS.map(([,heading])=>make("th",heading)),make("th","Done")])]:[];
+    const rows=maps.length?[row([make("th","Room","Room"),...MapSetupsUI.STEPS.map(([,heading],i)=>make("th",MapSetupsUI.SHORT_HEADINGS[i],heading)),make("th","Done","Done")])]:[];
     for(const m of maps){
       const steps=Array.isArray(m.steps)?m.steps:[];
       rows.push(row([name(m),...MapSetupsUI.STEPS.map(([key])=>{const c=MapSetupsUI.cell(steps.find(s=>s&&s.key===key));return make("td",c.text,c.title);}),
