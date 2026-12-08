@@ -2,6 +2,7 @@
 campaign: "[[00 Campaign Home]]"
 type: "lair"
 order: 15
+door: 16
 tags:
   - "dnd/lair"
   - "halloween-mansion"
@@ -26,7 +27,9 @@ audience: dm
 
 D20 result 16; original map 41 x 25. Place props in accessible positions, not necessarily printed on map. L is locked highest active hero level, H = ceil(L/2).
 
-> A cornfield stretches beneath an impossible harvest moon. Every scarecrow wears a different Halloween mask. When you look away, the nearest one changes position.
+> *Read aloud:* A cornfield stretches beneath an impossible harvest moon. Every scarecrow wears a different Halloween mask. When you look away, the nearest one changes position.
+>
+> *Turn it down:* Straw figures sway although the wind is still.
 
 - **Puzzle / counterplay:** The Lantern Trail: light or uncover three marked lanterns along safe paths (one action each; medium Survival or Investigation to locate). Lit lanterns reveal living scarecrows within 15 ft. and suppress Terrifying Glare against heroes beside them. Ordinary light works; no fire spread unless twist applies.
 - **Fight:** D4 [[Scarecrow]] per committed group; sum matching destinations, full individual HP, no automatic minions. Use unlocked profile abilities only; special actions replace Attack action.

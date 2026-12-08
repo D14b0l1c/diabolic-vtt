@@ -15,7 +15,7 @@ audience: dm
 
 > Step into a spine-chilling D&D 5E Halloween adventure! Mere mortals are drawn into a haunted mansion and transformed, gaining the powers of their chosen class. Unravel the mansion's twisted history, face terrifying creatures, and see if you can survive the night.
 
-**DM only.** Monster stats, secrets and GM notes live here.
+**DM only.** Monster stats, secrets and DM notes live here.
 
 ## Start here
 - [[First-Time Dungeon Master Guide]] — beginner DM preparation and session walkthrough.
@@ -47,7 +47,7 @@ Players bring their own characters (any 2014 5E class, level 1–4 to start). Th
 - [[Umbraeth, Lord of Shadows]]
 
 ## Lairs
-Start: [[00 Start]]
+Start: [[00 Start]]. **The number in a lair's file name is not its door number.** The Devil's Die result picks the door from the *door* column below, which matches [[Monster-List]].
 
 ![[Lairs.base#Table]]
 

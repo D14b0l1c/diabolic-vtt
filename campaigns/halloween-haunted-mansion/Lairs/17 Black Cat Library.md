@@ -2,6 +2,7 @@
 campaign: "[[00 Campaign Home]]"
 type: "lair"
 order: 17
+door: 18
 tags:
   - "dnd/lair"
   - "halloween-mansion"
@@ -26,7 +27,9 @@ audience: dm
 
 D20 result 18; original map 35 x 30. Place props in accessible positions, not necessarily printed on map. L is locked highest active hero level, H = ceil(L/2).
 
-> Books turn their own pages beneath a crooked ladder. A black cat crosses your path, then another reflection crosses in the opposite direction. A book falls open to a page titled 'Nine Lives.'
+> *Read aloud:* Books turn their own pages beneath a crooked ladder. A black cat crosses your path, then another reflection crosses in the opposite direction. A book falls open to a page titled 'Nine Lives.'
+>
+> *Turn it down:* Books turn their own pages as a cat watches.
 
 - **Puzzle / counterplay:** Reverse the Omen: find a horseshoe, silver bell and unbroken mirror using medium Investigation or Perception; place them on marked reading desk (one action per object). Completion disables Nine Lives and bad-luck twist for encounter. Each item is a harmless prop, not an extra reward.
 - **Fight:** D4 [[Black Cat]] per committed group; sum matching destinations, full individual HP, no automatic minions. Use unlocked profile abilities only; special actions replace Attack action.

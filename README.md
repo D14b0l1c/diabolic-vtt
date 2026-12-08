@@ -8,7 +8,7 @@ A self-hosted virtual tabletop for home games, plus ready-to-run campaign packs.
 - **One Docker profile per campaign**: Halloween now, more to come.
 - **Campaign packs are Obsidian vaults**: read, prep and customize them in [Obsidian](https://obsidian.md), or run them on any tabletop (Roll20, Foundry, or in person).
 
-> **Status:** v0.1.0 ships the first campaign pack. The VTT app (Docker) is in development.
+> **Status:** v0.1.0 ships the first campaign pack. The VTT app (Docker) is a playable preview (v0.4).
 
 ## Fork and build your own campaign
 
@@ -26,9 +26,9 @@ Ordinary trick-or-treaters step into the wrong house. The door slams, they trans
 - A variable final encounter and a mansion full of secrets to uncover.
 - Tone: spooky-fun with gore and tension. Every read-aloud has a "turn it down" line.
 
-**Open it:** download this repo, then in Obsidian choose *Open folder as vault* → `campaigns/halloween-haunted-mansion`. DMs start at **00 Campaign Home**. Players should receive only the [Player’s Handbook](campaigns/halloween-haunted-mansion/Player%27s%20Guide.md), not the complete vault. Public GitHub files and the current honor-system VTT are not spoiler access controls.
+**Open it:** download this repo, then in Obsidian choose *Open folder as vault* → `campaigns/halloween-haunted-mansion`. DMs start at **00 Campaign Home**. Players should receive only the [Player's Guide](campaigns/halloween-haunted-mansion/Player%27s%20Guide.md), not the complete vault. Public GitHub files and the current honor-system VTT are not spoiler access controls.
 
-**What's inside:** the entrance hall plus 20 lairs, each with its map and an encounter setup (boss, rolled minions, d6 lair twists); full read-aloud scenes for the hall and lairs 1–5 (more coming); 20 monsters with art and tokens, the villain, NPCs, handouts (Essences, Tricks-or-Treats candy tables, Monster List), the storyline, rules and scaling tables.
+**What's inside:** the entrance hall plus 20 lairs, each with its map and an encounter setup (1d4 of the lair's monster per group, d6 lair twists); read-aloud openings for the hall and all 20 lairs; 20 monsters with art and tokens, the villain, NPCs, handouts (Essences, Tricks-or-Treats candy tables, Monster List), the storyline, rules and scaling tables.
 
 *Player characters aren't included: players bring their own.*
 
@@ -38,8 +38,9 @@ Campaign content and VTT features are maintained as separate workstreams. See th
 
 ## Roadmap
 - [x] v0.1.0: Halloween Haunted Mansion content pack
-- [ ] Diabolic VTT app: maps, tokens, uploads, 5E sheets, dice, fog of war, initiative, journals
-- [ ] `docker compose --profile halloween up -d` → play at `http://<host>:30001`
+- [x] Diabolic VTT app (preview): maps, tokens, uploads, 5E sheets, dice, initiative, journals
+- [ ] Fog of war
+- [x] `docker compose --profile halloween up -d` → play at `http://<host>:30001`
 - [ ] More campaign packs
 
 ## Running a lair as DM
@@ -95,7 +96,7 @@ Then open `http://<this computer's IP>:30001`.
 **DM screen (v0.3):** the right sidebar has tabs (DM: Party, Map, Chat; players: Party, Chat, with an unread badge) for heroes, monsters, initiative, tokens and chat. Scene material sits in a collapsible panel on the left of the map.
 - **Initiative:** one tracker per room, shown as a strip over the map. Heroes roll d20 + DEX, monsters d20 + H (monster rolls are secret). The DM has Next/Prev/End and can edit values; the active token pulses. Players see hidden monsters as ???.
 - **Monster HP and conditions:** select a token for a card with HP, Damage/Heal and condition chips. Monster HP is DM-only; condition badges show to everyone.
-- **The Devil's Die:** say how many groups the heroes declared and roll: each group gets a d20 door (from the Monster List), a d4 for how many of that monster, and a d6 lair twist. Groups that land on the same door enter together and their d4s add up. Door numbers go to public chat; quantities stay secret. The monster level **locks** for the round and unlocks when the clock strikes.
+- **The Devil's Die:** give each hero a group number in the Expedition steps and roll: each group gets a d20 door (from the Monster List), a d4 for how many of that monster, and a d6 lair twist. Groups that land on the same door enter together and their d4s add up. Door numbers go to public chat; quantities stay secret. The monster level **locks** for the round and unlocks when the clock strikes.
 - **One-click encounter:** *Build here* (or *Build encounter* in the monster panel) places that many monsters with full HP (no discount for small groups), all hidden, and posts a secret summary with the twist, repeat-visit notes and merged-group notes.
 - **Scene panel (left):** the campaign tracker (clock from 7:00 PM, round n/10, unique Essences out of 5, secret trust, the 5 Alistair clues), the current room's lair note as stages you tick off, with read-aloud boxes highlighted, and a reference dropdown for the guides, story and handouts.
 - Secret DM information (hidden tokens, monster HP, trust, clues) is never sent to players' browsers.

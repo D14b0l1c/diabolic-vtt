@@ -8,7 +8,7 @@ tags:
   - "halloween-mansion"
   - "audience/player"
 ---
-# Halloween Haunted Mansion — Player's Handbook
+# Halloween Haunted Mansion — Player's Guide
 
 **Player-facing campaign reference.** This is a campaign supplement, not a replacement for the D&D 5e (2014) core rules. Read the adventure premise and character preparation before play; the DM introduces the mansion rules during the opening scene.
 
@@ -30,7 +30,7 @@ Each expedition round costs 30 minutes total, even if the party splits or fails.
 - Tactical retreat within a lair is allowed; voluntary abandonment to return to the hall is not. The mansion releases successful expeditions and the DM resolves recovery of fallen heroes. All groups resolve before the next expedition round.
 
 ## Evil Essences
-Alistair provides vials. Choose a collector: voluntarily consume the Essence or attempt a DC 15 Wisdom saving throw. Success bottles it; failure consumes it. Consumption grants a power and mark but removes the Essence from the summoning inventory. Only distinct bottled types count; duplicate bottles are spares. A hero cannot absorb a type they already possess. Different absorbed powers accumulate with their original usage limits. The DM reveals powers as acquired.
+Alistair, the mansion's butler, gives the party empty vials. Choose a collector: voluntarily consume the Essence or attempt a DC 15 Wisdom saving throw. Success bottles it; failure consumes it. Consumption grants a power and mark but removes the Essence from the summoning inventory. Only distinct bottled types count; duplicate bottles are spares. A hero cannot absorb a type they already possess. Different absorbed powers accumulate with their original usage limits. The DM reveals powers as acquired.
 
 ## Candy
 Every hero rolls d4 then d20 at the entrance. Odd d4 = Trick; even = Treat. After clearing a lair, participating heroes may accept or decline another sequence, plus earned bonus opportunities. No voluntary rerolls. Treats benefit the receiving hero; Tricks weaken hostile monsters. Modifiers stack across encounters. Restoration is instantaneous, not stored. Candy rolls cost no clock time.
@@ -83,7 +83,7 @@ Tricks (Roll d20 for -1 Penalty to Monsters):
 
 19: Trick of Blunders = -1 to Critical Hit range (e.g., crits only on 20)
 
-20: Rotten Trick = -1 to a random stat (GM rolls).
+20: Rotten Trick = -1 to a random stat (DM rolls).
 
 
 ## Character advancement and recovery

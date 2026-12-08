@@ -34,7 +34,7 @@ max_level: 20
 
 Forgotten identities and disciplined bone sentries; rattling bones recall discarded Halloween costumes.
 
-L = locked highest active hero level (1–20); H = ceil(L/2). D20 12; D4 per group, sum matching destinations. HP 10 + 8L, AC 13 + floor(L/3), DC 10 + floor(L/2), attack 3 + H, damage (1 + floor(L/4))d8 + H. One attack L1–4, two L5–10, three L11–20. Special actions replace Attack action. Shared Tricks after scaling. No group-size discount. Speed 30 ft.. Skills athletics, acrobatics, perception, stealth; saves dex, con. Base condition immunities: exhaustion, poisoned. Damage immunities: poison. Vulnerabilities: bludgeoning. Later defenses unlock below.
+L = locked highest active hero level (1–20); H = ceil(L/2). D20 12; D4 per group, sum matching destinations. HP 10 + 8L, AC 13 + floor(L/3), DC 10 + floor(L/2), attack 3 + H, damage (1 + floor(L/4))d8 + H. One attack L1–4, two L5–10, three L11–20. Special actions replace Attack action. Shared Tricks after scaling. No group-size discount. Speed 30 ft. Skills athletics, acrobatics, perception, stealth; saves dex, con. Base condition immunities: exhaustion, poisoned. Damage immunities: poison. Vulnerabilities: bludgeoning. Later defenses unlock below.
 
 | L | HP | AC | STR | DEX | CON | INT | WIS | CHA | PB | Unlock |
 |---|---|---|---|---|---|---|---|---|---|---|

@@ -16,10 +16,21 @@ tags:
 New to running D&D? Read [[First-Time Dungeon Master Guide]] before preparing the session.
 Use [[DM Dice and Checks]] for the dice reference from entrance through final combat.
 
+**Words this campaign uses**
+- **L**: the highest hero level, fixed when the Devil's Die is rolled. **H**: half of L, rounded up (L 4 means H 2, so "H d8" is 2d8).
+- **Easy / medium / hard**: a DC that grows with L. The tabletop works out the number.
+- **Tier (T1, T2, T3)**: L 1–4, 5–10, 11–20. Only Umbraeth's Essence powers use it.
+- **Expedition round**: one trip through the doors by everyone. It costs 30 minutes; ten rounds reach midnight.
+- **Group**: heroes who go through one door together. Each group rolls one d20 (which door), one d4 (how many monsters) and one d6 (the lair's twist).
+- **Committed**: the die has been rolled, so there is no changing the plan.
+- **Bottled / absorbed**: an Essence saved in a vial (counts toward the five) or taken into a hero (gives a power, does not count).
+- **Milestone**: the first time the party holds 1, 2, 3, 4 or 5 different bottled Essences. Each gives every hero a level and unlocks the next clue, once.
+- **Reunion**: everyone back in the hall after a round, where Essences, clues, levels, candy and rests are settled.
+
 Use [[Player's Guide]] as the player-facing reference. Give rules during Alistair's introduction; keep this guide and linked resources private. [[00 Start]] is the detailed entrance runbook. [[Storyline]] is the narrative authority; [[Lair Scaling]] governs encounters; [[Campaign Rules]] is the compatibility link to public rules. Existing maps, tokens, stat blocks and original artwork remain in place.
 
 ## Audience and distribution policy
-The Player’s Handbook ([[Player's Guide]]) and its [[Campaign Rules]] compatibility note are the only player-facing campaign notes. The campaign README is public promotional information. All other campaign notes, including handouts, maps with GM annotations, monsters, lairs, NPCs, villain, templates and search index, are DM resources. Reveal individual Essence powers, revival options, clues and other discoveries only when unlocked. Copy the player handbook directly; do not share the full vault as a spoiler-free package. Tags and VTT role labels are not access controls. Preserve existing Obsidian paths and wikilinks. Review audience classification for every addition or revision.
+The [[Player's Guide]] and its [[Campaign Rules]] compatibility note are the only player-facing campaign notes. The campaign README is public promotional information. All other campaign notes, including handouts, maps with GM annotations, monsters, lairs, NPCs, villain, templates and search index, are DM resources. Reveal individual Essence powers, revival options, clues and other discoveries only when unlocked. Copy the Player's Guide directly; do not share the full vault as a spoiler-free package. Tags and VTT role labels are not access controls. Preserve existing Obsidian paths and wikilinks. Review audience classification for every addition or revision.
 
 ## Preparation
 Confirm 2014 characters starting at levels 1–4, horror boundaries, sheets and tokens. Set clock 7 PM, expedition rounds 0/10, unique bottles 0/5, highest milestone 0, clues 0/5, shared trust 0. Use [[Session]] and [[Lair Run]].

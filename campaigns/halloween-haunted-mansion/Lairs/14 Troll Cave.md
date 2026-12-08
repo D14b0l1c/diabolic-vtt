@@ -2,6 +2,7 @@
 campaign: "[[00 Campaign Home]]"
 type: "lair"
 order: 14
+door: 20
 tags:
   - "dnd/lair"
   - "halloween-mansion"
@@ -26,7 +27,9 @@ audience: dm
 
 D20 result 20; original map 31 x 28. Place props in accessible positions, not necessarily printed on map. L is locked highest active hero level, H = ceil(L/2).
 
-> A damp cave smells of burnt sugar. Broken candy buckets sit beside a bubbling stew pot. A huge figure scratches a wound that closes before your eyes and grumbles, 'My treats. All mine.'
+> *Read aloud:* A damp cave smells of burnt sugar. Broken candy buckets sit beside a bubbling stew pot. A huge figure scratches a wound that closes before your eyes and grumbles, 'My treats. All mine.'
+>
+> *Turn it down:* Heavy footsteps echo beyond the cavern bend.
 
 - **Puzzle / counterplay:** Sour Stew: find three harmless sour ingredient jars with medium Survival or Investigation; add them to stew using one action each. Completed pot can be tipped once by adjacent action, one Troll within 5 ft. Dexterity save H d6 acid half; suppresses its regeneration next turn. Ordinary fire/acid remain alternatives.
 - **Fight:** D4 [[Troll]] per committed group; sum matching destinations, full individual HP, no automatic minions. Use unlocked profile abilities only; special actions replace Attack action.

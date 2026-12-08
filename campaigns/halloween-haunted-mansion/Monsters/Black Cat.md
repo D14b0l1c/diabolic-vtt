@@ -34,7 +34,7 @@ max_level: 20
 
 Superstition and stolen luck; mischievous familiars patrol a library of cursed Halloween omens.
 
-L = locked highest active hero level (1–20); H = ceil(L/2). D20 18; D4 per group, sum matching destinations. HP 6 + 6L, AC 14 + floor(L/3), DC 10 + floor(L/2), attack 3 + H, damage (1 + floor(L/4))d6 + H. One attack L1–4, two L5–10, three L11–20. Special actions replace Attack action. Shared Tricks after scaling. No group-size discount. Speed 40 ft., climb 30 ft.. Skills acrobatics, stealth, perception, sleightOfHand; saves dex, wis. Base condition immunities: charmed. Damage immunities: none. Vulnerabilities: fire. Later defenses unlock below.
+L = locked highest active hero level (1–20); H = ceil(L/2). D20 18; D4 per group, sum matching destinations. HP 6 + 6L, AC 14 + floor(L/3), DC 10 + floor(L/2), attack 3 + H, damage (1 + floor(L/4))d6 + H. One attack L1–4, two L5–10, three L11–20. Special actions replace Attack action. Shared Tricks after scaling. No group-size discount. Speed 40 ft., climb 30 ft. Skills acrobatics, stealth, perception, sleightOfHand; saves dex, wis. Base condition immunities: charmed. Damage immunities: none. Vulnerabilities: fire. Later defenses unlock below.
 
 | L | HP | AC | STR | DEX | CON | INT | WIS | CHA | PB | Unlock |
 |---|---|---|---|---|---|---|---|---|---|---|

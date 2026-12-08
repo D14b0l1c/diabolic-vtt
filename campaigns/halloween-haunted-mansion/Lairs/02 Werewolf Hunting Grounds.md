@@ -2,6 +2,7 @@
 campaign: "[[00 Campaign Home]]"
 type: "lair"
 order: 2
+door: 3
 tags:
   - "dnd/lair"
   - "halloween-mansion"
@@ -22,7 +23,7 @@ audience: dm
 
 ![[02 Werewolf Hunting Grounds map.webp]]
 
-## Scene
+## Scene — DM runbook
 
 D20 result 3 leads here; 02 is the existing asset identifier. Use [[Werewolf]] and [[Dynamic Monster Profiles]] (L = highest active hero level locked for this expedition). Clue: reveal the next ordered clue from [[Storyline]] only for a newly achieved highest unique bottled Essence milestone, after all groups reunite. Consumed, duplicate or replacement Essences do not unlock repeated clues. DM only.
 

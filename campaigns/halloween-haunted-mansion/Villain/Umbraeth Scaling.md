@@ -28,7 +28,7 @@ Run [[Umbraeth, Lord of Shadows]] using the base statistics below, exactly five 
 
 ## Stat table
 
-*Large fiend, neutral evil. Darkvision 120 ft. Immune to poison and to being charmed, frightened or poisoned. Resistant to cold and necrotic.*
+*Large fiend, neutral evil. Darkvision 120 ft. Immune to poison damage and to being charmed, frightened or poisoned. Resistant to cold and necrotic.*
 
 | L | HP | AC | Attack | Save DC | His saves | Claw damage | Claws per Attack action | Night's Grasp | Legendary actions | Legendary resist |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -104,6 +104,6 @@ Award one level per newly achieved highest reconciled unique bottled Essence mil
 
 ## Cumulative Trick-or-Treat modifiers
 
-After building Umbraeth from the scaling and Essence rules, apply the shared cumulative Trick penalties from [[Tricks-or-Treats]] once to Umbraeth and each hostile minion. Individual Treat bonuses remain on their receiving heroes. Alistair and Shadeclaw are excluded from Trick penalties.
+After building Umbraeth from the scaling and Essence rules, apply the shared cumulative Trick penalties from [[Tricks-or-Treats]] once to Umbraeth and each hostile summoned ally. Individual Treat bonuses remain on their receiving heroes. Alistair and Shadeclaw are excluded from Trick penalties.
 
 See [[Gameplay Balance Review]] for analytical pressure estimates, collection probabilities and the pending playtest matrix. No numerical balance changes are authorized by that review.
