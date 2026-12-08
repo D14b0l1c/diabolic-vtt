@@ -11,6 +11,7 @@ const MapGrid = require("./engine/map-grid.js");
 const BuildSheet = require("./engine/build-sheet.js");
 const PictureUrl = require("./engine/picture-url.js");
 const VisionRuntime = require("./engine/vision-runtime.js");
+const SightShape = require("./engine/sight-shape.js");
 
 const PORT = Number(process.env.PORT || 3000);
 const CONTENT = path.resolve(process.env.CONTENT_DIR || "/content"); // campaign pack (read-only)
@@ -529,18 +530,43 @@ function darkvisionFeet(sh) {
   darkvisionOf.set(sh.build, { catalogs, feet });
   return feet;
 }
+// The picture of what a screen's viewers see on one map (engine/sight-shape.js): { map, ambient, see }, polygons in fractions of
+// the picture and nothing else. Walls, doors, lights and the configuration stay here. viewers: the same token positions the
+// token filter looks from. Kept with the map's prepared engine, so it is worked out again only when a viewer stands somewhere
+// else or the engine was made again. A shape that cannot be made (the engine failed, more points than a shape may hold) is
+// one that sees nothing, never no shape: the screen then draws the whole room dark. Logged once for an engine.
+function sightShapeFor(url, v, viewers) {
+  let shape = false;
+  if (!v.failed) {
+    const key = JSON.stringify(viewers), kept = v.shapes || (v.shapes = new Map());
+    if (kept.has(key)) shape = kept.get(key);
+    else {
+      try { shape = SightShape.sightShape({ engine: v.engine, grid: v.grid, viewers, ambient: v.config.ambient }); }
+      catch (e) {
+        if (!v.shapeLogged) { v.shapeLogged = true; console.error("What is seen could not be drawn for " + url + ": players are shown that room dark. " + (e && e.message)); }
+      }
+      if (kept.size >= 64) kept.clear();
+      kept.set(key, shape);
+    }
+  }
+  return { map: url, ...(shape || { ambient: "dark", see: [] }) };
+}
 // What one player's screen can see on the maps vision is applied to; null for the DM and when it is applied nowhere.
 // The viewer is the hero this screen shows (c.heroId, while that sheet is still a hero) with its companions; a screen with no
 // hero gets the table view, what all the heroes see together. seen: map -> ids of the tokens sent · unseen: ids of the tokens
-// on those maps that are not sent · sees(id): false also for a token that is no longer on any map.
+// on those maps that are not sent · sees(id): false also for a token that is no longer on any map · at: for the room this
+// screen is in (its hero's, or the party's), when vision is applied there: what sightShapeFor needs.
 function sightFor(c, maps = visionMaps()) {
   if (c.dm || !maps.size) return null;
   const describe = h => ({ heroId: h.id, darkvisionFeet: darkvisionFeet(h), companionIds: state.sheets.filter(s => companionHero(s) === h).map(s => s.id) });
   const hero = c.heroId ? state.sheets.find(s => s.id === c.heroId && !s.role) : null;
   const viewer = hero ? describe(hero) : { heroId: null, darkvisionFeet: 0, companionIds: [] }, heroes = hero ? [] : state.sheets.filter(s => !s.role).map(describe);
-  const seen = new Map(), unseen = new Set();
+  const seen = new Map(), unseen = new Set(), room = (hero && hero.room) || state.map;
+  let at = null;
   for (const [url, v] of maps) {
     const tokens = state.tokens.filter(t => t.map === url);
+    // looked from where the token filter looks from (engine/vision-runtime.js): the hero's own shown token, for the table every hero's in the room
+    if (url === room) at = [url, v, (hero ? [viewer] : heroes).flatMap(h => { const t = tokens.find(t => !t.hidden && t.sheetId === h.heroId); return t ? [{ position: { x: t.x, y: t.y }, darkvisionFeet: h.darkvisionFeet }] : []; })];
     let list;
     try {
       if (v.failed) throw null;
@@ -556,7 +582,7 @@ function sightFor(c, maps = visionMaps()) {
     for (const t of tokens) if (!ids.has(t.id)) unseen.add(t.id);
   }
   let all;
-  return { seen, unseen, sees: id => !unseen.has(id) && (all || (all = new Set(state.tokens.map(t => t.id)))).has(id) };
+  return { seen, unseen, at, sees: id => !unseen.has(id) && (all || (all = new Set(state.tokens.map(t => t.id)))).has(id) };
 }
 function viewFor(c, sight = sightFor(c)) {
   // a private group chat is its members' business: each screen is sent only the groups its own name is in
@@ -566,7 +592,8 @@ function viewFor(c, sight = sightFor(c)) {
   const tokens = state.tokens.filter(t => !t.hidden && !(sight && sight.unseen.has(t.id))).map(t => isMonster(t) ? { ...t, hp: undefined, hpMax: undefined, ...(t.hpMax && t.hp <= 0 ? { down: true } : {}) } : t);
   const init = {};
   for (const [m, it] of Object.entries(state.init)) init[m] = playerInit(it, sight ? sight.seen.get(m) : undefined);
-  return { ...base, tokens, init, encounterRolls: state.encounterRolls.filter(r => r.owner === c.name && r.status === "pending" && state.sheets.some(sh => sh.id === r.sheetId && sh.owner === c.name && sh.room === r.map)).map(({id,label,sheetId,expr,adv})=>({id,label,sheetId,expr,adv})), campaign: { round: state.campaign.round },
+  // sight: where vision is applied to this screen's room, the shape of what it sees there. Without it everything is shown, as ever.
+  return { ...base, tokens, init, ...(sight && sight.at ? { sight: sightShapeFor(...sight.at) } : {}), encounterRolls: state.encounterRolls.filter(r => r.owner === c.name && r.status === "pending" && state.sheets.some(sh => sh.id === r.sheetId && sh.owner === c.name && sh.room === r.map)).map(({id,label,sheetId,expr,adv})=>({id,label,sheetId,expr,adv})), campaign: { round: state.campaign.round },
     expedition: playerExpedition(), sent: (state.sent || []).map(({ key, lair, heroes }) => ({ key, lair, heroes })) };
 }
 function send(c, msg) { c.res.write(`data: ${JSON.stringify(msg)}\n\n`); }
