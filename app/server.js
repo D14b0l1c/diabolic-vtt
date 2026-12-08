@@ -14,6 +14,12 @@ const CLIENT = path.join(__dirname, "client");
 const TITLE = process.env.GAME_TITLE || "Diabolic VTT";
 const UPLOADS = path.join(DATA, "uploads");
 const MAP_UPLOADS = path.join(DATA, "map-uploads");
+const positiveLimit = (value, fallback) => Number.isSafeInteger(Number(value)) && Number(value) > 0 ? Number(value) : fallback;
+const MAP_COUNT_LIMIT = positiveLimit(process.env.MAP_COUNT_LIMIT, 100);
+const MAP_BYTES_LIMIT = positiveLimit(process.env.MAP_BYTES_LIMIT, 500e6);
+const MAP_NAMES = path.join(DATA, "map-names.json");
+let mapNames = {};
+try { mapNames = JSON.parse(fs.readFileSync(MAP_NAMES, "utf8")); } catch {}
 const STATE_FILE = path.join(DATA, "state.json");
 const PROFILES = path.join(__dirname, "monster-profiles");
 const SRD = path.join(__dirname, "catalogs", "srd-5.1"); // System Reference Document 5.1 (CC BY 4.0): the free rules and catalogs
@@ -143,7 +149,7 @@ function catalog() {
   }
   for (const f of fs.readdirSync(MAP_UPLOADS).filter(f => IMG.test(f))) {
     const match = f.match(/^[a-f0-9]{24}-(.+)\.(png|jpg|webp)$/);
-    if (match) maps.push({ name: match[1], url: "/map-uploads/" + encodeURIComponent(f), cols: null, ...mapDimensions(path.join(MAP_UPLOADS, f)), note: null, custom: true });
+    if (match) maps.push({ name: mapNames[f] || match[1], url: "/map-uploads/" + encodeURIComponent(f), cols: null, ...mapDimensions(path.join(MAP_UPLOADS, f)), note: null, custom: true });
   }
   let books = [];
   if (fs.existsSync(path.join(SRD, "SRD_CC_v5.1.pdf"))) books.push({ name: "Free rules: System Reference Document 5.1", url: "/srd/SRD_CC_v5.1.pdf" });
@@ -206,7 +212,13 @@ function putSheetToken(sh, map) { // move (or create) a hero's token into a room
   Object.assign(t, { map, x, y, url: heroUrl(sh), name: sh.name });
 }
 let saveTimer = null;
-function save() { clearTimeout(saveTimer); saveTimer = setTimeout(() => fs.writeFile(STATE_FILE, JSON.stringify(state), () => {}), 300); }
+function save(immediate = false) {
+  clearTimeout(saveTimer);
+  if (immediate) {
+    fs.writeFileSync(STATE_FILE + ".tmp", JSON.stringify(state));
+    fs.renameSync(STATE_FILE + ".tmp", STATE_FILE);
+  } else saveTimer = setTimeout(() => fs.writeFile(STATE_FILE, JSON.stringify(state), () => {}), 300);
+}
 
 // ---------- rules catalog: the option lists for building and equipping characters ----------
 // One merged catalog (engine/rules-catalog.js) of the SRD 5.1 files, the campaign's optional content/rules-catalog.json and the
@@ -900,11 +912,11 @@ function tellOwner(sh, mode, amount) {
 }
 
 // ---------- http ----------
-function sendFile(res, file) {
+function sendFile(res, file, extra = {}) {
   fs.stat(file, (err, st) => {
     if (err || !st.isFile()) { res.writeHead(404); return res.end("not found"); }
     res.writeHead(200, { "Content-Type": TYPES[path.extname(file).toLowerCase()] || "application/octet-stream",
-      "Content-Length": st.size, "Cache-Control": file.startsWith(CLIENT) ? "no-cache" : "max-age=300" }); // app files: always check for a new version
+      ...extra, "Content-Length": st.size, "Cache-Control": file.startsWith(CLIENT) ? "no-cache" : "max-age=300" }); // app files: always check for a new version
     fs.createReadStream(file).pipe(res);
   });
 }
@@ -913,6 +925,49 @@ function body(req, limit, cb) {
   const parts = []; let size = 0;
   req.on("data", d => { size += d.length; if (size > limit) req.destroy(); else parts.push(d); });
   req.on("end", () => cb(Buffer.concat(parts)));
+}
+
+function mapDM(req) {
+  return req.headers["x-role"] === "dm" && [...clients].some(c => c.dm && c.name === clean(req.headers["x-name"]));
+}
+function mapName(value) { return clean(value, 80).replace(/[^\w -]/g, "").trim() || "Custom map"; }
+// Unlike the token body reader, return a readable 413 and drain excess bytes.
+function mapBody(req, res, limit, cb) {
+  let size = 0, rejected = false; const parts = [];
+  req.on("data", d => {
+    if (rejected) return;
+    size += d.length;
+    if (size > limit) { rejected = true; parts.length = 0; res.writeHead(413); res.end("Map request exceeds size limit"); }
+    else parts.push(d);
+  });
+  req.on("end", () => { if (!rejected) cb(Buffer.concat(parts)); });
+}
+// Structural completeness checks; these are not a full image decoder.
+function completeMapImage(b, ext) {
+  if (ext === "png") {
+    let data = false;
+    for (let i = 8; i + 12 <= b.length;) {
+      const size = b.readUInt32BE(i), end = i + 12 + size, type = b.toString("ascii", i + 4, i + 8);
+      if (end > b.length) return false;
+      if (type === "IDAT" && size) data = true;
+      if (type === "IEND") return data && size === 0 && end === b.length;
+      i = end;
+    }
+    return false;
+  }
+  if (ext === "jpg") return b.length > 12 && b[b.length-2] === 255 && b[b.length-1] === 217 && b.includes(Buffer.from([255,218]));
+  if (ext === "webp") {
+    if (b.length < 20 || b.readUInt32LE(4) + 8 !== b.length) return false;
+    let image = false, i = 12;
+    for (; i + 8 <= b.length;) {
+      const type = b.toString("ascii", i, i+4), size = b.readUInt32LE(i+4);
+      if ((type === "VP8 " && size > 10) || (type === "VP8L" && size > 5) || (type === "ANMF" && size > 16)) image = true;
+      i += 8 + size + (size & 1);
+      if (i > b.length) return false;
+    }
+    return image && i === b.length;
+  }
+  return false;
 }
 
 http.createServer((req, res) => {
@@ -941,17 +996,62 @@ http.createServer((req, res) => {
   if (p === "/api/action" && req.method === "POST") return body(req, 1e5, b => {
     try { act(JSON.parse(b)); res.writeHead(204); res.end(); } catch (e) { console.error(e); res.writeHead(400, { "Content-Type": "text/plain; charset=utf-8" }); res.end(e.message); }
   });
+  if (p === "/api/map-manage" && req.method === "POST") {
+    if (!mapDM(req)) { res.writeHead(403); return res.end("DM connection required"); }
+    return mapBody(req, res, 10000, b => {
+      try {
+        const action = JSON.parse(b), map = catalog().maps.find(m => m.custom && m.url === action.url);
+        if (!map) { res.writeHead(404); return res.end("Uploaded map not found"); }
+        const file = decodeURIComponent(map.url.slice(13)), full = safeJoin(MAP_UPLOADS, file);
+        if (action.type === "rename") {
+          // Keep the original filename and URL stable; only the display name changes.
+          const names = { ...mapNames, [file]: mapName(action.name) };
+          fs.writeFileSync(MAP_NAMES + ".tmp", JSON.stringify(names));
+          fs.renameSync(MAP_NAMES + ".tmp", MAP_NAMES); mapNames = names;
+        } else if (action.type === "delete") {
+          const start = catalog().maps.find(m => !m.custom && /^00 Start\b/i.test(m.name)) || catalog().maps.find(m => !m.custom);
+          if (!start) { res.writeHead(409); return res.end("A campaign start map is required before deletion"); }
+          // Prepare relocation on a copy; retain the original state if preparation or persistence fails.
+          const previous = state;
+          state = JSON.parse(JSON.stringify(state));
+          try {
+          for (const sh of state.sheets.filter(sh => !sh.role && sh.room === map.url)) moveHero(sh, start.url);
+          for (const sh of state.sheets) if (sh.room === map.url) sh.room = start.url;
+          for (const t of state.tokens.filter(t => t.map === map.url)) {
+            Object.assign(t, { map: start.url }, freeSquare(start.url, 0.5, 0.5, state.tokens.filter(o => o !== t && o.map === start.url)));
+          }
+          if (state.map === map.url) state.map = start.url;
+          delete state.grid[map.url]; delete state.init[map.url]; delete state.progress[map.url];
+          state.encounterRolls = state.encounterRolls.filter(r => r.map !== map.url);
+          state.monsterCombatRolls = state.monsterCombatRolls.filter(r => r.map !== map.url);
+          save(true);
+          } catch (e) { state = previous; throw e; }
+          // The persisted state no longer references this room. If unlink fails, the file remains retryable.
+          fs.unlinkSync(full);
+          mapDimensionCache.delete(full);
+          delete mapNames[file];
+          try { fs.writeFileSync(MAP_NAMES + ".tmp", JSON.stringify(mapNames)); fs.renameSync(MAP_NAMES + ".tmp", MAP_NAMES); } catch (e) { console.error("Map name cleanup failed", e); }
+        } else { res.writeHead(400); return res.end("Unknown map action"); }
+        catCache = null; broadcastState(); broadcast({ type: "catalog", catalog: catalog() });
+        res.writeHead(204); res.end();
+      } catch (e) { console.error("Map management failed", e); res.writeHead(400); res.end("Map management failed"); }
+    });
+  }
   if (p === "/api/map-upload" && req.method === "POST") {
-    if (req.headers["x-role"] !== "dm" || ![...clients].some(c => c.dm && c.name === clean(req.headers["x-name"]))) { res.writeHead(403); return res.end("DM connection required"); }
-    return body(req, 20e6, b => {
+    if (!mapDM(req)) { res.writeHead(403); return res.end("DM connection required"); }
+    return mapBody(req, res, 20e6, b => {
       const png = b.length >= 24 && b.subarray(0, 8).equals(Buffer.from([137,80,78,71,13,10,26,10]));
       const jpg = b.length >= 4 && b[0] === 255 && b[1] === 216 && b[2] === 255;
       const webp = b.length >= 16 && b.toString("ascii",0,4) === "RIFF" && b.toString("ascii",8,12) === "WEBP";
       const ext = png ? "png" : jpg ? "jpg" : webp ? "webp" : null, dims = imageDimensions(b);
-      if (!ext || !dims || dims.width > 16000 || dims.height > 16000 || dims.width * dims.height > 64000000) { res.writeHead(400); return res.end("Valid PNG, JPEG or WebP required (up to 64 megapixels)"); }
-      const name = clean(req.headers["x-map-name"], 80).replace(/[^\w -]/g, "").trim() || "Custom map";
+      if (!ext || !completeMapImage(b, ext) || !dims || dims.width > 16000 || dims.height > 16000 || dims.width * dims.height > 64000000) { res.writeHead(400); return res.end("Valid PNG, JPEG or WebP required (up to 64 megapixels)"); }
+      const files = fs.readdirSync(MAP_UPLOADS, { withFileTypes: true }).filter(f => f.isFile());
+      if (files.length >= MAP_COUNT_LIMIT || files.reduce((sum, f) => sum + fs.statSync(path.join(MAP_UPLOADS, f.name)).size, 0) + b.length > MAP_BYTES_LIMIT) {
+        res.writeHead(507); return res.end(`Map storage limit reached (${MAP_COUNT_LIMIT} maps or ${MAP_BYTES_LIMIT} bytes). Delete unused maps first.`);
+      }
+      const name = mapName(req.headers["x-map-name"]);
       const f = `${crypto.randomBytes(12).toString("hex")}-${name}.${ext}`;
-      try { fs.writeFileSync(path.join(MAP_UPLOADS, f), b, { flag: "wx" }); } catch { res.writeHead(500); return res.end("Could not store map"); }
+      try { fs.writeFileSync(path.join(MAP_UPLOADS, f), b, { flag: "wx" }); } catch (e) { console.error("Map upload write failed", e); res.writeHead(500); return res.end("Could not store map"); }
       catCache = null;
       const map = catalog().maps.find(m => m.url === "/map-uploads/" + encodeURIComponent(f));
       res.writeHead(200, { "Content-Type": "application/json" }); res.end(JSON.stringify(map));
@@ -972,9 +1072,9 @@ http.createServer((req, res) => {
   if (p.startsWith("/srd/")) { const f = safeJoin(SRD, p.slice(5)); return f ? sendFile(res, f) : (res.writeHead(403), res.end()); }
   if (p.startsWith("/books/")) { const f = safeJoin(BOOKS, p.slice(7)); return f ? sendFile(res, f) : (res.writeHead(403), res.end()); }
   if (p.startsWith("/monster-profiles/")) { const f = safeJoin(PROFILES, p.slice(18)); return f ? sendFile(res, f) : (res.writeHead(403), res.end()); }
-  if (p.startsWith("/map-uploads/")) { const f = safeJoin(MAP_UPLOADS, p.slice(13)); return f ? sendFile(res, f) : (res.writeHead(403), res.end()); }
+  if (p.startsWith("/map-uploads/")) { const f = safeJoin(MAP_UPLOADS, p.slice(13)); return f ? sendFile(res, f, { "X-Content-Type-Options": "nosniff" }) : (res.writeHead(403), res.end()); }
   if (p.startsWith("/uploads/")) { const f = safeJoin(UPLOADS, p.slice(9)); return f ? sendFile(res, f) : (res.writeHead(403), res.end()); }
   const f = safeJoin(CLIENT, p === "/" ? "index.html" : p.slice(1));
   return f ? sendFile(res, f) : (res.writeHead(403), res.end());
-}).listen(PORT, () => console.log(`${TITLE} on :${PORT} (content ${CONTENT})`));
+}).listen(PORT, function () { console.log(`${TITLE} on :${this.address().port} (content ${CONTENT})`); });
 setInterval(() => broadcast({ type: "ping" }), 25000);

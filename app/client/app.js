@@ -39,7 +39,7 @@ function connect() {
     const m = JSON.parse(e.data);
     if (m.type === "hello") { catalog = m.catalog; state = m.state; $("#gtitle").textContent = catalog.title; renderCatalog(); renderMap(true); renderSheets(); renderMonster(); $("#log").innerHTML = ""; m.state.chat.forEach(e => addLog(e, true)); renderAll(); }
     if (m.type === "state") { const changed = m.state.map !== state.map; state = m.state; renderState(changed); }
-    if (m.type === "catalog") { catalog = m.catalog; renderCatalog(); }
+    if (m.type === "catalog") { catalog = m.catalog; if (dmView && !catalog.maps.some(x => x.url === dmView)) dmView = null; renderCatalog(); renderState(false); }
     if (m.type === "chatReset") {
       $("#log").innerHTML = "";
       for (const u of [$("#unread"), $("#unread2")]) { u.hidden = true; u.textContent = ""; }
@@ -113,6 +113,7 @@ function renderMap(newMap) {
     const m = catalog.maps.find(m => m.url === vm); $("#roomName").textContent = m ? m.name : "";
   } else renderTokens();
   $("#gridCols").value = cols();
+  if (typeof isDM === "function" && $("#mapManage")) $("#mapManage").hidden = !isDM() || !catalog.maps.some(m => m.url === vm && m.custom);
 }
 function fit() {
   const s = $("#stage"), img = $("#map");
@@ -313,6 +314,20 @@ function renderCatalog() {
   if (!pal.children.length) pal.innerHTML = `<span class="hint" style="grid-column:1/-1">No tokens yet. Make one from any picture below.</span>`;
   $("#storyRoom").textContent = "";
 }
+async function manageMap(type) {
+  if (!isDM()) return;
+  const map = catalog.maps.find(m => m.custom && m.url === viewMap()); if (!map) return;
+  const name = type === "rename" ? prompt("Rename map", map.name) : null;
+  if (type === "rename" && name === null) return;
+  if (type === "delete" && !confirm("Delete this uploaded map and return its occupants to the start room?")) return;
+  try {
+    const r = await fetch("/api/map-manage", { method: "POST", headers: { "Content-Type": "application/json", "X-Role": me.role, "X-Name": me.name }, body: JSON.stringify({ type, url: map.url, name }) });
+    if (!r.ok) throw Error(await r.text());
+    $("#mapUploadStatus").textContent = type === "rename" ? "Map renamed." : "Map deleted.";
+  } catch (e) { $("#mapUploadStatus").textContent = e.message; }
+}
+$("#mapRename").onclick = () => manageMap("rename");
+$("#mapDelete").onclick = () => manageMap("delete");
 $("#mapUploadForm").onsubmit = async e => {
   e.preventDefault();
   if (!isDM()) return;
