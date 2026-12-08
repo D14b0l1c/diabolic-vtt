@@ -13,6 +13,17 @@ tags:
 
 The 2014 Dungeon Master's Guide introduction and chapter 8 describe the DM's roles as adventure designer, narrator, actor and referee. This campaign supplies the setting and encounters so you can concentrate on describing the world, playing its inhabitants, listening to decisions and resolving uncertain outcomes fairly. You are not competing against the heroes.
 
+**Words this campaign uses**
+- **L**: the highest hero level, fixed when the Devil's Die is rolled. **H**: half of L, rounded up (L 4 means H 2, so "H d8" is 2d8).
+- **Easy / medium / hard**: a DC that grows with L. The tabletop works out the number.
+- **Tier (T1, T2, T3)**: L 1–4, 5–10, 11–20. Only Umbraeth's Essence powers use it.
+- **Expedition round**: one trip through the doors by everyone. It costs 30 minutes; ten rounds reach midnight.
+- **Group**: heroes who go through one door together. Each group rolls one d20 (which door), one d4 (how many monsters) and one d6 (the lair's twist).
+- **Committed**: the die has been rolled, so there is no changing the plan.
+- **Bottled / absorbed**: an Essence saved in a vial (counts toward the five) or taken into a hero (gives a power, does not count).
+- **Milestone**: the first time the party holds 1, 2, 3, 4 or 5 different bottled Essences. Each gives every hero a level and unlocks the next clue, once.
+- **Reunion**: everyone back in the hall after a round, where Essences, clues, levels, candy and rests are settled.
+
 ## Before the first session
 
 - Read [[Storyline]], [[00 Start]], [[Dungeon Master's Guide]] and [[Lair Scaling]]. Review the ending and [[Umbraeth Final Encounter]] privately.
@@ -32,7 +43,17 @@ For ordinary uncertain checks, choose the ability and DC, apply relevant profici
 
 ## Run the entrance
 
-Use [[00 Start]] for the opening scene and [[Alistair Drevan]] for the host. Describe the setting, introduce the character transformation, and allow questions. Apply the established trust procedure and mandatory opening candy from [[Tricks-or-Treats]]. Keep the hidden reward private unless its discovery condition is met. Explain the Devil's Die, objective and expedition restrictions through the existing player-facing instructions.
+Session one, in order (everything below is in [[00 Start]]):
+1. Read the two opening boxes. Ask each player what costume they wore and what they turned into.
+2. Play Alistair, the polite butler. Shadeclaw, his tiny dragon, takes a liking to one hero.
+3. He spills a candle and his burn heals. Kind reaction: trust +1. Mockery: trust −1. Keep the number secret.
+4. Read the tour box. He explains the goal: bottle five different Essences, wake the master by midnight, beat him before dawn.
+5. He hands over five empty vials: bottle an Essence with a DC 15 Wisdom save, or absorb it for a power.
+6. Candy: every hero rolls 1d4 (odd = Trick, even = Treat), then 1d20 on that table in the Player's Guide.
+7. Ask for the plan: together or split, and who rolls. Then roll the Devil's Die (in the tabletop: Expedition steps 1–3).
+8. The die gives the door. Open that lair (use the door table in [[Monster-List]], not the file number) and read its read-aloud box.
+9. Run the lair: trap or puzzle, fight, then the Essence appears.
+10. Back in the hall: bottle or absorb, give the next clue and a level if it is a new bottled type, offer candy, take a short rest, move the clock 30 minutes.
 
 ## Run an expedition
 

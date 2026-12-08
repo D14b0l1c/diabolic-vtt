@@ -7,19 +7,17 @@ views:
     name: Table
     order:
       - file.name
-      - note.cr
       - note.creature
       - note.ac
       - note.hp
       - note.lair
       - note.essence
     sort:
-      - property: note.cr
+      - property: file.name
         direction: ASC
   - type: cards
     name: Gallery
     image: note.image
     order:
       - file.name
-      - note.cr
       - note.creature
