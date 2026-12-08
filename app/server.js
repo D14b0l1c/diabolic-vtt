@@ -155,7 +155,7 @@ state.sheets.forEach(s => { if (!s.room) s.room = state.map; });
 // Older saved visits have no open flag; infer it from current hero occupancy once.
 for (const room of catalog().maps) {
   const visit = state.visits[room.name];
-  if (visit && visit.open === undefined) visit.open = state.sheets.some(sh => sh.room === room.url);
+  if (visit && visit.open === undefined) visit.open = state.sheets.some(sh => !sh.role && sh.room === room.url);
 }
 const validMap = u => catalog().maps.some(m => m.url === u);
 // a hero with no picture gets a lettered token: first letter of the name, colour picked from the name
@@ -308,12 +308,18 @@ function cleanSheet(a) {
   };
   for (const k of ABIL) { s.abil[k] = num(a.abil && a.abil[k], 1, 30, 10); s.saves[k] = !!(a.saves && a.saves[k]); }
   for (const [k, v] of Object.entries(a.skills || {}).slice(0, 30)) s.skills[t(k, 20)] = num(v, 0, 2, 0);
+  // Who the sheet is for. A hero has no role field (so every older sheet is a hero); "npc" and "monster" are characters the DM
+  // built by hand. Anything else means hero. Everywhere below, "!sheet.role" therefore reads "this is a hero".
+  if (a.role === "npc" || a.role === "monster") s.role = a.role;
+  // an NPC may be the companion of one hero: that hero's sheet id
+  if (s.role === "npc" && typeof a.companionOf === "string" && /^[\w-]{6,40}$/.test(a.companionOf) && a.companionOf !== s.id) s.companionOf = a.companionOf;
   return applyHeroClasses(s, a.classes);
 }
 
 // ---------- scaling (Lair Scaling / Umbraeth Scaling) ----------
 // L = highest active hero level; frozen for an expedition round once the Devil's Die is rolled (unfrozen when the clock strikes)
-const partyL = () => state.sheets.length ? Math.max(...state.sheets.map(s => s.level)) : 1;
+// NPC and monster sheets are not the party and never count.
+const partyL = () => Math.max(1, ...state.sheets.filter(s => !s.role).map(s => s.level));
 const monsterL = () => state.campaign.lockL || partyL();
 const CONDS = ["blinded", "charmed", "deafened", "frightened", "grappled", "incapacitated", "invisible", "paralyzed",
   "petrified", "poisoned", "prone", "restrained", "stunned", "unconscious", "exhaustion 1", "exhaustion 2", "exhaustion 3",
@@ -335,7 +341,9 @@ function tokenInitMod(t) {
 }
 function initEntry(t) {
   const mod = tokenInitMod(t), r = crypto.randomInt(1, 21);
-  return { id: crypto.randomBytes(4).toString("hex"), tokenId: t.id, name: t.name, value: r + mod, mod, die: r, hero: !!t.sheetId, hidden: !!t.hidden };
+  // a hidden NPC or monster with a sheet is rolled in secret, like any other hidden monster
+  const sh = t.sheetId && state.sheets.find(s => s.id === t.sheetId), secret = t.hidden && sh && sh.role;
+  return { id: crypto.randomBytes(4).toString("hex"), tokenId: t.id, name: t.name, value: r + mod, mod, die: r, hero: !!t.sheetId && !secret, hidden: !!t.hidden };
 }
 const sortInit = o => o.sort((a, b) => b.value - a.value || b.mod - a.mod || a.name.localeCompare(b.name));
 function initAnnounce(entries) {
@@ -350,16 +358,19 @@ function act(a) {
   const who = clean(a.who) || "Someone", dm = a.role === "dm";
   // Track departures across every room-changing action, independent of how the DM moves heroes.
   const priorRooms = ["map", "room", "embark", "lairGroupOpen", "sheetDelete", "campaignReset"].includes(a.type)
-    ? new Set(state.sheets.map(sh => sh.room)) : null;
+    ? new Set(state.sheets.filter(sh => !sh.role).map(sh => sh.room)) : null;
   switch (a.type) {
-    case "map": if (dm && validMap(a.url)) { state.map = a.url; state.sheets.forEach(s => { s.room = a.url; putSheetToken(s, a.url); }); chat({ sys: true, text: `The whole party moves to a new room.` }); } break;
-    case "room": { const sh = state.sheets.find(s => s.id === a.id); if (!dm || !sh || !validMap(a.url)) return; sh.room = a.url; putSheetToken(sh, a.url); chat({ sys: true, text: `${sh.name} is sent to another room.` }); break; }
-    case "place": { const sh = state.sheets.find(s => s.id === a.id); if (!sh) return; putSheetToken(sh, sh.room || state.map); break; }
+    case "map": if (dm && validMap(a.url)) { state.map = a.url; state.sheets.filter(s => !s.role).forEach(s => { s.room = a.url; putSheetToken(s, a.url); }); chat({ sys: true, text: `The whole party moves to a new room.` }); } break;
+    case "room": { const sh = state.sheets.find(s => s.id === a.id); if (!dm || !sh || sh.role || !validMap(a.url)) return; sh.room = a.url; putSheetToken(sh, a.url); chat({ sys: true, text: `${sh.name} is sent to another room.` }); break; }
+    case "place": { const sh = state.sheets.find(s => s.id === a.id); if (!sh || sh.role) return; /* NPC and monster sheets are placed by the DM with "add" */ putSheetToken(sh, sh.room || state.map); break; }
     case "add": {
       const t = { id: crypto.randomUUID(), url: String(a.url).slice(0, 300), name: clean(a.name), kind: clean(a.kind, 10), owner: who,
         sheetId: clean(a.sheetId), map: validMap(a.map) ? a.map : state.map, x: Number(a.x) || 0.5, y: Number(a.y) || 0.5,
         size: Number(a.size) || 1, hidden: !!a.hidden, conds: [] };
       if (dm && a.hpMax) { t.hpMax = num(a.hpMax, 1, 9999, 10); t.hp = t.hpMax; }
+      // the DM placing an NPC or monster sheet: the token takes the sheet's name and picture, as a hero's token does
+      const sh = dm && t.sheetId && state.sheets.find(s => s.id === t.sheetId && s.role);
+      if (sh) { t.name = sh.name; t.url = heroUrl(sh); }
       state.tokens.push(t); break;
     }
     case "move": { const t = state.tokens.find(t => t.id === a.id); if (t && (dm || t.kind === "player")) { t.x = Math.min(Math.max(+a.x, 0), 1); t.y = Math.min(Math.max(+a.y, 0), 1); } break; }
@@ -467,10 +478,16 @@ function act(a) {
       chat({sys:true,secret:true,text:target.name+": "+a.mode+" "+amount+"; HP "+before+" → "+target.hp+". Review death, concentration and other consequences."});break;
     }
     case "sheet": {
-      const s = cleanSheet(a.sheet || {}), i = state.sheets.findIndex(x => x.id === s.id);
-      if (i < 0) { s.owner = who; s.room = state.map; state.sheets.push(s); if (!dm) putSheetToken(s, state.map); // a player's new hero walks straight onto the map
+      const s = cleanSheet(a.sheet || {}), i = state.sheets.findIndex(x => x.id === s.id), old = state.sheets[i] || {};
+      // Only the DM assigns a sheet: to a player (a.owner, when building for someone or handing a hero over), or as an NPC or monster.
+      // From anyone else the stored assignment is kept, whatever the request says.
+      if (!dm) { delete s.role; delete s.companionOf; if (old.role) s.role = old.role; if (old.companionOf) s.companionOf = old.companionOf; }
+      const owner = dm ? clean(a.owner) : "";
+      if (i < 0) { s.owner = owner || who; s.room = state.map; state.sheets.push(s);
+        if (!s.role && (!dm || s.owner !== who)) putSheetToken(s, state.map); // a player's new hero walks straight onto the map, also when the DM built it for them
         chat({ sys: true, text: `${who} created a character sheet.` }); }
-      else { s.owner = state.sheets[i].owner; s.room = state.sheets[i].room; state.sheets[i] = s; state.tokens.forEach(t => { if (t.sheetId === s.id) { t.name = s.name; t.url = heroUrl(s); } }); }
+      else { s.owner = owner || old.owner; s.room = old.room; state.sheets[i] = s;
+        state.tokens.forEach(t => { if (t.sheetId === s.id) { t.name = s.name; t.url = heroUrl(s); if (old.role !== s.role) t.kind = s.role || "player"; } }); }
       break;
     }
     case "sheetDelete": {
@@ -496,7 +513,7 @@ function act(a) {
     case "levelUp": {
       if (!dm || !state.sheets.length) return;
       state.sheets.forEach(x => {
-        if (x.level >= 20) return;
+        if (x.role || x.level >= 20) return; // heroes only
         if (Array.isArray(x.classes) && x.classes.length) {
           // Party-wide advancement goes to the starting class; players can edit it later.
           const classes = x.classes.map((c, i) => ({ ...c, level: c.level + (i === 0 ? 1 : 0) }));
@@ -510,7 +527,7 @@ function act(a) {
     case "expedition": {
       if (!dm) return;
       // teams: which heroes travel together, e.g. [["id1","id2"],["id3"]]; without it, just a number of groups
-      const ids = new Set(state.sheets.map(s => s.id)), seen = new Set();
+      const ids = new Set(state.sheets.filter(s => !s.role).map(s => s.id)), seen = new Set();
       const teams = (Array.isArray(a.teams) ? a.teams : []).slice(0, 6).map(t => (Array.isArray(t) ? t : []).filter(id => ids.has(id) && !seen.has(id) && seen.add(id))).filter(t => t.length);
       const n = teams.length || num(a.groups, 1, 6, 1), doors = catalog().doors;
       if (!doors.length) return;
@@ -531,7 +548,7 @@ function act(a) {
     case "embark": {
       const x = dm && state.expedition && state.expedition.dest.find(x => x.n === Number(a.n));
       if (!x || !validMap(x.map)) return;
-      const who2 = state.sheets.filter(s => x.groups.some(g => (g.heroes || []).includes(s.id)));
+      const who2 = state.sheets.filter(s => !s.role && x.groups.some(g => (g.heroes || []).includes(s.id)));
       if (!who2.length) return;
       who2.forEach(s => { s.room = x.map; putSheetToken(s, x.map); });
       chat({ sys: true, text: `${who2.map(s => s.name).join(", ")} ${who2.length > 1 ? "step" : "steps"} through door ${x.n}.` });
@@ -550,7 +567,7 @@ function act(a) {
         const room = catalog().maps.find(x=>x.url===a.map);
         if (!room || !m.lair || m.lair!==room.note || m.villain) throw Error("Select a linked monster lair");
         if (!Array.isArray(a.members) || !a.members.length || new Set(a.members).size!==a.members.length) throw Error("Select unique group members");
-        selected = a.members.map(id=>state.sheets.find(sh=>sh.id===id));
+        selected = a.members.map(id=>state.sheets.find(sh=>sh.id===id&&!sh.role));
         if (selected.some(sh=>!sh)) throw Error("Unknown hero");
         const ex = state.expedition, dest = ex?.dest.find(x=>x.map===map && x.monster===m.name);
         if (ex) {
@@ -559,7 +576,7 @@ function act(a) {
           if (dest.built) throw Error("This expedition encounter has already been built. Open the existing lair group instead.");
         } else if (a.manual!==true) throw Error("Manual encounter requires confirmation");
         if (state.init[map]?.order?.length) throw Error("End existing initiative before opening a new encounter");
-        if (state.sheets.some(sh=>sh.room===map&&!a.members.includes(sh.id))) throw Error("Lair already contains another hero");
+        if (state.sheets.some(sh=>!sh.role&&sh.room===map&&!a.members.includes(sh.id))) throw Error("Lair already contains another hero");
         if (selected.some(sh=>sh.room!==map && state.init[sh.room]?.order?.length)) throw Error("A selected hero is in another active combat");
         if (state.tokens.some(t=>t.map===map&&(!t.sheetId||!a.members.includes(t.sheetId)))) throw Error("Clear existing unrelated or prior encounter tokens before opening");
       }
@@ -657,10 +674,13 @@ function act(a) {
       state.map = first;
       if (a.heroes === "delete") { state.sheets = []; state.tokens = []; }
       else {
-        state.tokens = state.tokens.filter(t => t.sheetId);
+        // hand-built NPC and monster sheets are kept and healed too, but their tokens leave the map with the other monsters
+        const built = new Set(state.sheets.filter(sh => sh.role).map(sh => sh.id));
+        state.tokens = state.tokens.filter(t => t.sheetId && !built.has(t.sheetId));
         for (const sh of state.sheets) {
           if (Number.isFinite(sh.hpMax)) sh.hp = sh.hpMax;
-          sh.temp = 0; delete sh.death; sh.room = first; putSheetToken(sh, first);
+          sh.temp = 0; delete sh.death; if (sh.role) continue;
+          sh.room = first; putSheetToken(sh, first);
         }
         state.tokens.forEach(t => { t.conds = []; t.hidden = false; });
       }
@@ -688,7 +708,7 @@ function act(a) {
     default: return;
   }
   if (priorRooms) {
-    const occupied = new Set(state.sheets.map(sh => sh.room));
+    const occupied = new Set(state.sheets.filter(sh => !sh.role).map(sh => sh.room));
     for (const room of catalog().maps) {
       const visit = state.visits[room.name];
       if (visit && priorRooms.has(room.url) && !occupied.has(room.url)) visit.open = false;
