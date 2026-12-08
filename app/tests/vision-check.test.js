@@ -101,3 +101,45 @@ test("arrival separation is reported once for the room with every affected point
  assert.equal(run(c,arrival.slice(0,4)).findings.filter(f=>f.code==="arrival-separated").length,0);
  const invalid=run(c,[...arrival,p(-1,.5)]).findings.find(f=>f.code==="arrival-separated");assert.deepEqual(invalid.where.points,arrival);
 });
+
+test("doorless rooms each give one selectable advice and remain ready",()=>{
+ const walls=[...rectangle(.1,.1,.2,.2),...rectangle(.6,.6,.2,.2)];
+ const r=run(config({walls})),advice=r.findings.filter(f=>f.code==="room-no-door");
+ assert.equal(r.ok,true);assert.equal(r.findings.length,2);
+ assert.deepEqual(advice,walls.filter((_,i)=>i===0||i===4).map((w,i)=>({
+   level:"advice",code:"room-no-door",text:"A closed room has no door. Nobody can see into it or walk in.",
+   where:{kind:"wall",index:i*4,points:walls.slice(i*4,i*4+4).map(s=>s.a)}
+ })));
+ const View=require("../client/vision-check-view");
+ assert.equal(View.summary(r),"Ready to switch vision on, with 2 pieces of advice.");
+ assert.deepEqual(View.rows(r).map(x=>x.target),[{kind:"wall",index:0},{kind:"wall",index:4}]);
+ const marks=View.highlights(r,{...grid,vision:config({walls})});
+ assert.equal(marks.filter(x=>x.shape==="line").length,2);
+ assert.equal(marks.filter(x=>x.shape==="circle").length,8);
+});
+test("whole-picture loops, door-connected loops and sub-square loops give no doorless advice",()=>{
+ const none=(walls,doors=[])=>assert.equal(run(config({walls,doors})).findings.filter(f=>f.code==="room-no-door").length,0);
+ none(rectangle(0,0,1,1));none(rectangle(.04,.04,.92,.92));
+ none(rectangle(.2,.2,.08,.08));
+ const walls=rectangle(.2,.2,.4,.4);
+ for(const state of ["open","closed"])none(walls,[{...s(p(.3,.2),p(.4,.2)),state}]);
+ none(walls.slice(0,3));
+});
+test("one square qualifies and area uses the physical grid on a rectangular picture",()=>{
+ const count=r=>r.findings.filter(f=>f.code==="room-no-door").length;
+ assert.equal(count(run(config({walls:rectangle(.3,.3,.1,.1)}))),1);
+ assert.equal(count(run(config({walls:rectangle(.3,.3,.099,.1)}))),0);
+ const g={width:1000,height:500,squaresAcross:10};
+ assert.equal(count(check({config:config({walls:rectangle(.3,.3,.1,.2)}),grid:g})),1);
+ assert.equal(count(check({config:config({walls:rectangle(.3,.3,.1,.19)}),grid:g})),0);
+});
+test("trapped arrival suppresses advice only for its own loop, including nested loops",()=>{
+ const walls=[...rectangle(.1,.1,.3,.3),...rectangle(.6,.6,.2,.2)];
+ const r=run(config({walls}),[p(.2,.2),p(.25,.25)]);
+ assert.equal(r.ok,false);
+ assert.equal(r.findings.filter(f=>f.code==="arrival-trapped").length,2);
+ assert.deepEqual(r.findings.filter(f=>f.code==="room-no-door").map(f=>f.where.index),[4]);
+ const nested=run(config({walls:[...rectangle(.1,.1,.7,.7),...rectangle(.3,.3,.2,.2)]}),[p(.4,.4)]);
+ assert.equal(nested.findings.filter(f=>f.code==="arrival-trapped").length,1);
+ assert.equal(nested.findings.filter(f=>f.code==="room-no-door").length,0);
+});
