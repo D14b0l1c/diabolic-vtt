@@ -315,6 +315,17 @@ function cleanSheet(a) {
   if (s.role === "npc" && typeof a.companionOf === "string" && /^[\w-]{6,40}$/.test(a.companionOf) && a.companionOf !== s.id) s.companionOf = a.companionOf;
   return applyHeroClasses(s, a.classes);
 }
+// A stored sheet that lacks a part cleanSheet always writes (an older save, or one damaged by an earlier campaign reset) gets that
+// part back in the same shape, so every screen can count on it. Everything else on the sheet is left as it is.
+function healSheet(sh) {
+  if (!sh || typeof sh !== "object") return sh;
+  const part = v => (v && typeof v === "object" && !Array.isArray(v) ? v : {});
+  sh.abil = part(sh.abil); sh.saves = part(sh.saves); sh.skills = part(sh.skills);
+  for (const k of ABIL) { sh.abil[k] = num(sh.abil[k], 1, 30, 10); sh.saves[k] = !!sh.saves[k]; }
+  if (!Array.isArray(sh.attacks)) sh.attacks = [];
+  sh.death = { s: num(sh.death && sh.death.s, 0, 3, 0), f: num(sh.death && sh.death.f, 0, 3, 0) };
+  return sh;
+}
 
 // ---------- scaling (Lair Scaling / Umbraeth Scaling) ----------
 // L = highest active hero level; frozen for an expedition round once the Devil's Die is rolled (unfrozen when the clock strikes)
@@ -324,6 +335,7 @@ const monsterL = () => state.campaign.lockL || partyL();
 const CONDS = ["blinded", "charmed", "deafened", "frightened", "grappled", "incapacitated", "invisible", "paralyzed",
   "petrified", "poisoned", "prone", "restrained", "stunned", "unconscious", "exhaustion 1", "exhaustion 2", "exhaustion 3",
   "exhaustion 4", "exhaustion 5", "exhaustion 6", "concentrating", "bloodied"];
+state.sheets.forEach(healSheet); // sheets loaded from the state file: repair any that were saved incomplete
 
 // lair note -> its d6 twist table (rows like "| 1-2 | **Name:** effect |")
 function lairTwists(lairUrl) {
@@ -679,7 +691,7 @@ function act(a) {
         state.tokens = state.tokens.filter(t => t.sheetId && !built.has(t.sheetId));
         for (const sh of state.sheets) {
           if (Number.isFinite(sh.hpMax)) sh.hp = sh.hpMax;
-          sh.temp = 0; delete sh.death; if (sh.role) continue;
+          sh.temp = 0; sh.death = { s: 0, f: 0 }; if (sh.role) continue;
           sh.room = first; putSheetToken(sh, first);
         }
         state.tokens.forEach(t => { t.conds = []; t.hidden = false; });
