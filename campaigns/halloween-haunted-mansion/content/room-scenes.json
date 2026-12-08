@@ -488,6 +488,28 @@
           0.94
         ]
       }
+    },
+    "19 Haunted Doll House": {
+      "player": "A miniature tea set waits on a table in the middle of a worn rug. Porcelain dolls stand along the walls and beside the staircase, every painted face turned toward you. The chairs lie tipped over, all but one, which waits upright at the table. Above you, a voice whispers, 'Sit still. You will be our favorite toy.'",
+      "dm": "Enter and return through the north door; the south window is not an exit. Stage heroes on clear floor inside the north door. The northwest stairs and railing provide cover where appropriate; no second floor. Solid terrain blocks movement and provides cover where it obstructs attacks. Assign rolled Dolls and empty-vessel tokens to distinct reachable squares; other printed dolls are inert. Cut the Strings: mark thread points at the north doll row, east cabinet and rug edge. Medium Arcana or Investigation identifies threads; medium Perception locates the shared music box at the west sideboard edge. Three distinct medium Sleight of Hand or Arcana successes (one action each) sever threads; alternatively destroy the box (AC 12, HP 10 + 2L) or consecrate it with holy water or appropriate magic. This disables all Soulbound transfers. Place one empty vessel per rolled Doll plus one reserve per Doll at L20 (AC 10, HP 5 each); destroyed or consecrated vessels are unavailable. Use unlocked profile abilities only; special actions replace Attack action. Dollhouse twist: place up to three destructible toy wall segments (AC 12, HP 15), leaving an accessible route to entry and table. Tea party twist: once per hero, an action sitting at a reachable seat by the tea table grants immunity to targeted Doll attacks until start of next turn, ending early if the hero attacks; then scaled Strength save or restrained until end of next turn. Strings twist: at initiative 20 one hero makes a scaled Wisdom save or moves 10 ft. along safe accessible ground; no forced hazards. On repeat visits telegraph Marionette's Snare over the rug away from the door: hard Dexterity save against H d10 piercing, half on success; restrained until end of next turn on failure; once. Familiar trap checks have advantage. No extra attacks or automatic minions. Award the cracked porcelain heart containing a tiny moving marionette (Essence of Madness) on the tea table after all required Dolls fall, one per successful committed group roll; resolve containment at reunion. Deliver an earned ordered clue at the east cabinet only at a new highest unique bottled milestone. The north door opens to the hall.",
+      "rolls": [
+        {
+          "label": "Marionette's Snare (half on successful save)",
+          "dice": "H d10",
+          "repeat": true
+        }
+      ],
+      "arrival": {
+        "x": [
+          0.45,
+          0.5,
+          0.55
+        ],
+        "y": [
+          0.35,
+          0.39
+        ]
+      }
     }
   }
 }
