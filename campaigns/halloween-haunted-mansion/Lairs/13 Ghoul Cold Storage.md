@@ -2,6 +2,7 @@
 campaign: "[[00 Campaign Home]]"
 type: "lair"
 order: 13
+door: 14
 tags:
   - "dnd/lair"
   - "halloween-mansion"
@@ -26,7 +27,9 @@ audience: dm
 
 D20 result 14; original map 54 x 30. Place props in accessible positions, not necessarily printed on map. L is locked highest active hero level, H = ceil(L/2).
 
-> Frost coats steel drawers and trays of tools along every wall. Hooks sway overhead on rattling chains. In the middle of the tiled floor a long table draped in a white sheet is set as if for a feast, and the covered dishes scrape against their lids. A hungry figure whispers, 'Just one more bite.'
+> *Read aloud:* Frost coats steel drawers and trays of tools along every wall. Hooks sway overhead on rattling chains. In the middle of the tiled floor a long table draped in a white sheet is set as if for a feast, and the covered dishes scrape against their lids. A hungry figure whispers, 'Just one more bite.'
+>
+> *Turn it down:* Frost covers the doors and a distant scrape echoes.
 
 - **Puzzle / counterplay:** The Empty Feast: find three marked pantry tins with medium Investigation or Survival checks; place them on the banquet table as actions. One Ghoul per round may be distracted by a tin, spending its next action feeding rather than attacking; each tin used once. A marked freezer switch can be disabled with medium Athletics or Arcana, ending freezer burn.
 - **Fight:** D4 [[Ghoul]] per committed group; sum matching destinations, full individual HP, no automatic minions. Use unlocked profile abilities only; special actions replace Attack action.

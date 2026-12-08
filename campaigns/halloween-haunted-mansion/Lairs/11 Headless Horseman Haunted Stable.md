@@ -2,6 +2,7 @@
 campaign: "[[00 Campaign Home]]"
 type: "lair"
 order: 11
+door: 10
 tags:
   - "dnd/lair"
   - "halloween-mansion"
@@ -26,13 +27,15 @@ audience: dm
 
 D20 result 10; original map 23 x 16. Place props in accessible positions, not necessarily printed on map. L is locked highest active hero level, H = ceil(L/2).
 
-> Stalls rattle with invisible hooves; ghostly horse shapes stand in the moonlight. A headless rider turns toward you as a lantern carved into a grinning face rolls across the hay.
+> *Read aloud:* Stalls rattle with invisible hooves; ghostly horse shapes stand in the moonlight. A headless rider turns toward you as a lantern carved into a grinning face rolls across the hay.
+>
+> *Turn it down:* Hooves echo from an apparently empty stable.
 
 - **Puzzle / counterplay:** The Lost Bridle: identify three horse-name plaques using medium Investigation or Animal Handling checks, then hang the matching bridle on the empty stall (action). All riders lose mounted movement until end of their next turns; once per encounter. Alternatively open a marked stall gate with medium Athletics to create half cover. Consecrated threshold suppresses Fear Aura and Phantom Charge while rider stands there.
 - **Fight:** D4 [[Headless Horseman]] per committed group; sum matching destinations, full individual HP, no automatic minions. Use unlocked profile abilities only; special actions replace Attack action.
 - **Essence:** a spectral riding spur filled with cold blue flame. One Essence of Despair per successful committed group roll after all required monsters fall; resolve containment at reunion.
 - **Clue:** an appropriate prop may deliver the next ordered clue only upon new highest unique bottled milestone. No premature guest identities or storyline revelations.
-- **Exit:** stable doors opens to hall.
+- **Exit:** stable doors open to the hall.
 
 ## Original map — tactical staging
 

@@ -2,6 +2,7 @@
 campaign: "[[00 Campaign Home]]"
 type: "lair"
 order: 16
+door: 17
 tags:
   - "dnd/lair"
   - "halloween-mansion"
@@ -26,7 +27,9 @@ audience: dm
 
 D20 result 17; original map 25 x 25. Place props in accessible positions, not necessarily printed on map. L is locked highest active hero level, H = ceil(L/2).
 
-> String lights and one swinging spotlight show a cracked floor, a huge clown face and a raised stage. Painted smiles stare from the canvas. A balloon animal bows, and a clown announces, 'For my next trick, I make your courage disappear!'
+> *Read aloud:* String lights and one swinging spotlight show a cracked floor, a huge clown face and a raised stage. Painted smiles stare from the canvas. A balloon animal bows, and a clown announces, 'For my next trick, I make your courage disappear!'
+>
+> *Turn it down:* A spotlight sweeps across an empty ring.
 
 - **Puzzle / counterplay:** The Last Laugh: locate three marked stage controls using medium Investigation or Performance. Each requires an action to switch off; completing all stops mirror and gas hazards and removes active illusory duplicates. A hero may instead destroy each control (AC12 HP5+H).
 - **Fight:** D4 [[Sinister Clown]] per committed group; sum matching destinations, full individual HP, no automatic minions. Use unlocked profile abilities only; special actions replace Attack action.
