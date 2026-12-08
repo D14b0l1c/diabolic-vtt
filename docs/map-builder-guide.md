@@ -381,8 +381,8 @@ In the same **Room setups** block, **Check room setups** shows how far the setup
 The table has one row for each map, in the order of the map list, and one column for each step:
 
 - **Grid**: the size of a square is known for this map, from the grid alignment you saved, the squares across you chose, or the size written in the room's note.
-- **Outer walls**: how many of the four edges of the picture have a wall along them, for example **2 of 4**. A wall counts as an edge wall when it runs within half a square of the edge. Gaps for doors are fine. A building drawn inside a margin of the picture counts as well: when its outer wall, doors included, closes all the way round at least half of the picture, the step is ticked and reads **4 of 4**.
-- **Inner walls**, **Doors**, **Lights**, **One-way**: how many of each the saved setup holds.
+- **Outer walls**: how many of the four edges of the picture have a wall along them, for example **2 of 4**. A wall counts as an edge wall when it runs within half a square of the edge. Gaps for doors are fine. A building drawn inside a margin of the picture counts as well: when its outer wall, doors and windows included, closes all the way round at least half of the picture, the step is ticked and reads **4 of 4**.
+- **Inner walls**, **Doors**, **Lights**, **One-way**: how many of each the saved setup holds; the Outer and Inner wall notes also count windows by the same picture-edge rule, without adding a step or counting windows as walls.
 - **Room light**: the saved setup says how light the room is.
 - **Vision**: **Switch vision on for this map** is ticked.
 - **Pins** and **Areas**: how many pins and hand-made areas the map has.

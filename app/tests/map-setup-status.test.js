@@ -55,10 +55,12 @@ test("edge tolerance is half a physical square on both axes and counts represent
  const r=byKey(status({grid:{width:600,height:300,squaresAcross:30},config:config({walls:[wall(p(.1,.03),p(.9,.03)),wall(p(.03,.1),p(.03,.9))]})}));
  assert.equal(r.outerWalls.count,1);assert.equal(r.innerWalls.count,1);
 });
-test("doors and windows are not inner or outer walls and flags are counted separately",()=>{
+test("doors and windows are not counted as walls, but close the outline, and door flags are counted separately",()=>{
  const v=config({walls:outline.slice(0,3),doors:[door,{...door,a:p(.6,.6),b:p(.7,.6),secret:false},{...door,a:p(.2,.2),b:p(.3,.2),locked:false}],windows:[wall(p(0,0),p(0,1))]});
  const r=byKey(status({grid,config:v}));
- assert.equal(r.outerWalls.count,3);assert.equal(r.innerWalls.count,0);assert.equal(r.doors.count,3);
+ assert.equal(r.outerWalls.count,4);assert.equal(r.innerWalls.count,0);assert.equal(r.doors.count,3);
+ assert.equal(r.outerWalls.done,true);
+ assert.equal(r.outerWalls.note,"A closed outer wall is drawn inside the picture edge. 1 window is in the outer walls.");
  assert.equal(r.doors.note,"3 doors recorded, including 2 locked and 2 secret.");
  assert.equal(byKey(status({config:config({doors:[door,{...door,a:p(.6,.6),b:p(.7,.6),secret:false}]})})).doors.note,"2 doors recorded, including 2 locked and 1 secret.");
  assert.equal(byKey(status({})).doors.note,"0 doors recorded, including 0 locked and 0 secret.");
@@ -118,4 +120,44 @@ test("a closed outer wall inside the picture edge completes the outer walls step
  assert.equal(byKey(s).innerWalls.count,4);
  assert.deepEqual(require("../client/map-setups").cell(closed),{text:"✓ 4 of 4",title:closed.note});
  assert.equal(byKey(status({config:config({walls:shell})})).outerWalls.count,null);
+});
+
+test("window notes use the same picture-edge rule as walls without changing wall counts or progress",()=>{
+ const walls=[...outline,wall(p(.3,.3),p(.3,.7))];
+ const edge=wall(p(.2,1/60),p(.3,1/60)),otherEdge=wall(p(.7,0),p(.8,0));
+ const inside=wall(p(.2,1/60+1e-6),p(.3,1/60+1e-6)),otherInside=wall(p(.4,.4),p(.5,.4));
+ const base=status({grid,config:config({walls})}),b=byKey(base);
+ for(const [windows,outerNote,innerNote] of [
+   [[edge,otherEdge]," 2 windows are in the outer walls.",""],
+   [[inside],""," 1 window is in the inner walls."],
+   [[edge,inside,otherInside]," 1 window is in the outer walls."," 2 windows are in the inner walls."],
+   [[],"",""]
+ ]){
+   const r=status({grid,config:config({walls,windows})}),s=byKey(r);
+   assert.deepEqual(s.outerWalls,{...b.outerWalls,note:b.outerWalls.note+outerNote});
+   assert.deepEqual(s.innerWalls,{...b.innerWalls,note:b.innerWalls.note+innerNote});
+   assert.deepEqual(r.steps.map(x=>[x.key,x.done,x.count]),base.steps.map(x=>[x.key,x.done,x.count]));
+   assert.deepEqual(S.summary([r]),S.summary([base]));
+   assert.deepEqual(require("../client/map-setups").cell(s.outerWalls),{text:"✓ 4 of 4",title:s.outerWalls.note});
+   assert.deepEqual(require("../client/map-setups").cell(s.innerWalls),{text:"✓ 1",title:s.innerWalls.note});
+ }
+});
+test("an inset building with a window cut into its shell still completes the outer walls step",()=>{
+ const walls=[wall(p(.1,.1),p(.4,.1)),wall(p(.5,.1),p(.9,.1)),wall(p(.9,.1),p(.9,.9)),wall(p(.9,.9),p(.1,.9)),wall(p(.1,.9),p(.1,.1))];
+ const windows=[wall(p(.4,.1),p(.5,.1))];
+ const without=byKey(status({grid,config:config({walls})}));
+ assert.equal(without.outerWalls.done,false);
+ const r=status({grid,config:config({walls,windows})}),s=byKey(r);
+ assert.deepEqual(s.outerWalls,{key:"outerWalls",done:true,count:4,note:"A closed outer wall is drawn inside the picture edge."});
+ assert.deepEqual(s.innerWalls,{key:"innerWalls",done:true,count:5,note:"5 inner walls recorded. 1 window is in the inner walls."});
+ assert.equal(s.doors.count,0);
+ assert.deepEqual(require("../client/map-setups").cell(s.outerWalls),{text:"✓ 4 of 4",title:s.outerWalls.note});
+ assert.deepEqual(S.summary([r]),{maps:[{map,done:4,total:10}],done:4,total:10});
+});
+test("a window alone does not complete a wall or any other feature step",()=>{
+ const base=status({grid}),r=status({grid,config:config({windows:[wall(p(.2,0),p(.3,0))]})}),s=byKey(r);
+ assert.deepEqual(r.steps.map(x=>[x.key,x.done,x.count]),base.steps.map(x=>[x.key,x.done,x.count]));
+ assert.deepEqual(s.outerWalls,{key:"outerWalls",done:false,count:0,note:"0 of 4 picture edges have walls. 1 window is in the outer walls."});
+ assert.equal(s.innerWalls.done,false);
+ assert.deepEqual(S.summary([r]),{maps:[{map,done:2,total:10}],done:2,total:10});
 });
