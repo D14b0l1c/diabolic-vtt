@@ -217,6 +217,29 @@ If there is nothing to preview, the reason appears under the list and the map st
 
 The preview is only on your screen. Players are sent nothing, no hero is selected for anyone, and nothing in the game changes. Looking does not add to what a hero has explored.
 
+## Heroes carrying a light
+
+A hero can carry a light into a dark room. Select the hero's token on the map. On the card that opens, the list **Carrying a light:** offers **None**, **Candle**, **Torch**, **Lamp**, **Hooded lantern** and **Light spell**.
+
+- The DM can choose for any hero. A player can choose for their own hero only. The list is not shown for monsters, NPCs or companions.
+- The light is centred on the hero's token and moves with it, also into another room.
+- In a room with vision on, everyone with a line of sight to the lit area sees it, not just the hero carrying the light. Walls and closed doors stop the light as they stop any other light.
+- It makes a difference in dark and dim rooms. In a bright room, and in a room with vision off, nothing changes.
+- A hero whose token is hidden by the DM gives no light.
+- The choice is saved with the game. It stays until somebody sets it back to **None**, so put the torch out when it burns down.
+
+| Light | Bright light | Dim light beyond that, out to |
+| --- | --- | --- |
+| Candle | 5 feet | 10 feet |
+| Torch | 20 feet | 40 feet |
+| Lamp | 15 feet | 45 feet |
+| Hooded lantern | 30 feet | 60 feet |
+| Light spell | 20 feet | 40 feet |
+
+Nothing new is drawn on the DM's map, which shows the whole picture anyway. To check what a torch does, use **See the map as**.
+
+A room can hold only so many lights (see Limits). If the heroes carry more than still fit beside the room's own lights, the extra ones are left out and the DM gets a private line in the log saying so.
+
 ## What is not built yet
 
 As of this version:
