@@ -27,7 +27,7 @@ function renderSheets() {
       <button class="mini go" title="Show me the room this hero is in">Go to room</button><button class="mini place" title="Put this hero's token in the middle of their room">Place token</button>`
       : `<span class="role-note"></span><button class="mini place" title="Put this character's token on the map you are viewing${SheetRoles.tokenFor(s).hidden ? " (hidden from the players)" : ""}">Place token here</button>`}<button class="mini danger del">Delete</button></div>`;
     d.querySelector("b").textContent = s.name;
-    d.querySelector("small").textContent = `${s.cls || "?"}${s.classes ? "" : " " + s.level} · HP ${s.hp}/${s.hpMax} · AC ${s.ac} · Passive Perception ${10 + mod(s.abil.wis) + (s.skills.Perception || 0) * prof(s)}`;
+    d.querySelector("small").textContent = `${s.cls || "?"}${s.classes ? "" : " " + s.level} · HP ${s.hp}/${s.hpMax} · AC ${s.ac} · Passive Perception ${10 + mod((s.abil || {}).wis ?? 10) + ((s.skills || {}).Perception || 0) * prof(s)}`;
     if (hero) {
       const rs = d.querySelector("select"); rs.value = s.room || state.map;
       rs.onclick = e => e.stopPropagation();
@@ -65,7 +65,7 @@ function renderSheets() {
   if (cur) {
     const srv = sheets.find(s => s.id === cur.id);
     if (!srv) return closeSheet();
-    if (!saveTimer && !$("#sheet").contains(document.activeElement)) { cur = structuredClone(srv); drawSheet(); }
+    if (!saveTimer && !$("#sheet").contains(document.activeElement)) showSheet(srv);
   }
 }
 $("#newChar").onclick = () => {
@@ -103,16 +103,42 @@ function companionLinks(s) {
 }
 
 // ---------- the sheet ----------
+// A sheet from an older save may lack a part every sheet now has (the death saves, for one): fill those in before using it.
+function whole(s) {
+  const part = v => (v && typeof v === "object" && !Array.isArray(v) ? v : {});
+  s.abil = part(s.abil); s.saves = part(s.saves); s.skills = part(s.skills);
+  for (const [k] of ABILS) if (!Number.isFinite(s.abil[k])) s.abil[k] = 10;
+  if (!Array.isArray(s.attacks)) s.attacks = [];
+  const d = part(s.death); s.death = { s: Number(d.s) || 0, f: Number(d.f) || 0 };
+  return s;
+}
+// Put one sheet in the overlay. The form on screen always belongs to the open sheet: the old form is emptied before the new one
+// is drawn, and if the sheet cannot be drawn the overlay closes instead of showing the sheet that was open before.
+function showSheet(s) {
+  const body = $("#sheetBody");
+  cur = structuredClone(s); body.innerHTML = ""; delete body.dataset.sheet;
+  try { drawSheet(); $("#sheet").hidden = false; return true; }
+  catch (e) {
+    console.error(e);
+    clearTimeout(saveTimer); saveTimer = null; cur = null; body.innerHTML = ""; delete body.dataset.sheet;
+    $("#sheet").hidden = true; $("#charPick").value = "";
+    toast("That sheet could not be opened.", "bad");
+    return false;
+  }
+}
+// the form on screen is the open sheet's own: anything typed or clicked in any other form is ignored, never saved
+const formIsCur = () => !!cur && $("#sheetBody").dataset.sheet === cur.id;
 function openSheet(id) {
   const s = (state.sheets || []).find(x => x.id === id); if (!s) return;
-  cur = structuredClone(s); $("#sheet").hidden = false; drawSheet();
+  flush(); // edits still waiting to be saved belong to the sheet that was open: send them before changing sheets
+  showSheet(s);
 }
 function closeSheet() { flush(); cur = null; $("#sheet").hidden = true; $("#charPick").value = ""; }
 $("#charPick").onchange = e => { if (e.target.value) openSheet(e.target.value); };
 $("#playAs").onchange = e => { localStorage.setItem("dvtt-play", e.target.value); renderMap(true); };
 
 function drawSheet() {
-  const s = cur, edit = canEdit(s);
+  const s = whole(cur), edit = canEdit(s);
   const f = (k, v, type = "text", attrs = "") => `<input data-k="${k}" type="${type}" value="${esc(v)}" ${attrs}>`;
   const area = (k, ph) => `<textarea data-k="${k}" placeholder="${ph}">${esc(s[k])}</textarea>`;
   $("#sheetBody").innerHTML = `
@@ -185,6 +211,7 @@ function drawSheet() {
     <label>Inventory ${area("inventory", "Gear, gold, candy, bottled Essences...")}</label>
     <label>Notes ${area("notes", "Backstory, bonds, clues...")}</label>
   </div>`;
+  $("#sheetBody").dataset.sheet = s.id;
   $("#adv").value = adv;
   if (!edit) $("#sheetBody").querySelectorAll("input, select:not(#adv), textarea, .edit, .edit-row button").forEach(e => { e.disabled = true; e.classList.add("ro"); });
   computed();
@@ -252,7 +279,7 @@ function editHeroClasses(s) {
       if (!response.ok) { error.textContent = await response.text(); t.disabled = false; return; }
       box.remove();
       const latest = state.sheets.find(x => x.id === s.id);
-      if (cur && cur.id === s.id && latest) { cur = structuredClone(latest); drawSheet(); }
+      if (cur && cur.id === s.id && latest) showSheet(latest);
     } catch { error.textContent = "Could not save classes. Try again."; t.disabled = false; }
   };
   draw();
@@ -262,14 +289,14 @@ function setPath(obj, path, v) { const ks = path.split("."); let o = obj; while 
 function changed() { computed(); clearTimeout(saveTimer); saveTimer = setTimeout(flush, 400); }
 function flush() { if (!saveTimer || !cur) return; clearTimeout(saveTimer); saveTimer = null; send({ type: "sheet", sheet: cur }); }
 $("#sheetBody").addEventListener("input", e => {
-  const k = e.target.dataset.k; if (!k || !cur) return;
+  const k = e.target.dataset.k; if (!k || !formIsCur()) return;
   const v = e.target.type === "checkbox" ? e.target.checked : e.target.type === "number" ? Number(e.target.value) : e.target.value;
   setPath(cur, k, v); changed();
 });
 $("#sheetBody").addEventListener("change", e => { if (e.target.id === "adv") adv = e.target.value; });
 // the DM changes who the sheet is for: a player's hero, an NPC (perhaps a hero's companion) or a monster
 $("#sheetBody").addEventListener("change", e => {
-  const t = e.target; if (!cur || !isDM() || !["shRole", "shOwner", "shComp"].includes(t.id)) return;
+  const t = e.target; if (!formIsCur() || !isDM() || !["shRole", "shOwner", "shComp"].includes(t.id)) return;
   let owner = "";
   if (t.id === "shRole") { // an NPC or monster is run by the DM; a hero keeps its owner until the DM picks the player
     if (t.value === "hero") delete cur.role; else { cur.role = t.value; owner = me.name; }
@@ -287,6 +314,7 @@ $("#sheetBody").addEventListener("change", e => {
 $("#sheetBody").addEventListener("click", async e => {
   const t = e.target, s = cur; if (!s) return;
   if (t.id === "closeSheet") return closeSheet();
+  if (!formIsCur()) return;
   if (t.dataset.open) { flush(); return openSheet(t.dataset.open); }
   if (t.dataset.roll) {
     const [kind, arg] = t.dataset.roll.split(":");
@@ -316,7 +344,7 @@ $("#sheetBody").addEventListener("click", async e => {
   if (t.id === "delSheet" && confirm(`Delete ${s.name}? This can't be undone.`)) { send({ type: "sheetDelete", id: s.id }); closeSheet(); }
 });
 $("#sheetBody").addEventListener("change", async e => {
-  if (e.target.id !== "sheetToken" || !cur) return;
+  if (e.target.id !== "sheetToken" || !formIsCur()) return;
   const file = e.target.files[0], id = cur.id; e.target.value = ""; if (!file) return;
   const blob = await makeToken(file); if (!blob) return;
   const url = await uploadToken(blob, cur && cur.id === id ? cur.name : "token"); if (!url || !cur || cur.id !== id) return; // cur is re-cloned on every state update: compare ids
