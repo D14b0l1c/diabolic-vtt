@@ -1,0 +1,118 @@
+"use strict";
+// Pure reporting over saved per-map inputs; never resolve defaults or write
+// configuration. Browser hosts supply the same engine modules as Node.
+(function(root,factory){
+  if(typeof module==="object"&&module.exports)module.exports=factory(
+    require("./vision"),require("./map-grid"),require("./map-configuration"),
+    require("./map-pins"),require("./reveal-areas"));
+  else root.MapSetupStatus=factory(root.Vision,root.MapGrid,root.MapConfiguration,root.MapPins,root.RevealAreas);
+})(typeof globalThis==="object"?globalThis:this,function(Vision,MapGrid,Configuration,Pins,Areas){
+  "use strict";
+  const KEYS=Object.freeze(["grid","outerWalls","innerWalls","doors","lights","ambient","oneWay","vision","pins","areas"]);
+  const own=(v,k)=>Object.hasOwn(v,k);
+  const plain=v=>!!v&&typeof v==="object"&&!Array.isArray(v)&&[Object.prototype,null].includes(Object.getPrototypeOf(v));
+  const mapName=v=>typeof v==="string"&&v.length&&!/[\x00-\x1f\x7f]/.test(v)&&!own(Object.prototype,v)&&v!=="prototype"?v:null;
+  const step=(key,done,count,note)=>({key,done,count,note});
+  const notSet=map=>({map,steps:KEYS.map(k=>step(k,false,0,"Not set up yet"))});
+  // null count means the step cannot be judged, not that zero features exist.
+  const unknown=(key,note)=>step(key,false,null,note);
+  const amount=(key,n,singular,plural=singular+"s")=>step(key,n>0,n,n+" "+(n===1?singular:plural)+" recorded.");
+  function readConfig(config,map){
+    if(!plain(config))throw Error("Invalid configuration");
+    // Support the saved envelope (preferred) or its exact vision member.
+    // No synthetic ambient value is supplied: validateConfig requires it.
+    if(own(config,"vision")||own(config,"version")){
+      const saved=Configuration.validateEnvelope(config,map);
+      return {vision:saved.vision,calibration:saved.grid};
+    }
+    const vision=Vision.validateConfig(config);
+    return {vision,calibration:undefined};
+  }
+  function readGrid(grid,calibration){
+    if(!plain(grid))throw Error("Missing grid dimensions");
+    // grid is the caller's recorded per-map geometry, not a fallback
+    // assembled from the catalog. The saved calibration takes precedence.
+    const input=calibration?{width:grid.width,height:grid.height,...calibration}:grid;
+    const g=Vision.validateGrid(input);
+    const m=MapGrid.createGrid(g.width,g.height,g.squaresAcross??30,
+      g.squareSizePx===undefined?undefined:{squareSizePx:g.squareSizePx,offsetXPx:g.offsetXPx,offsetYPx:g.offsetYPx});
+    if(m.lastCol<0||m.lastRow<0||g.height<m.squareSizePx+ m.offsetYPx||g.width<m.squareSizePx+m.offsetXPx)
+      throw Error("No complete square");
+    return m;
+  }
+  function edgeNames(w,g){
+    const {a,b}=w,tx=g.squareSizePx/(2*g.width),ty=g.squareSizePx/(2*g.height);
+    // Both endpoints must be in the same edge strip. Count represented
+    // sides, not closed perimeter coverage; door gaps are legitimate.
+    const near=(x,y,t)=>Math.max(x,y)<=t+8*Number.EPSILON;
+    const edges=[];
+    if(near(a.y,b.y,ty))edges.push("top");
+    if(near(1-a.x,1-b.x,tx))edges.push("right");
+    if(near(1-a.y,1-b.y,ty))edges.push("bottom");
+    if(near(a.x,b.x,tx))edges.push("left");
+    return edges;
+  }
+  function countList(key,list,validator,label){
+    if(list===undefined)return amount(key,0,label);
+    try{return amount(key,validator(list).length,label);}
+    catch{return unknown(key,"The saved "+label+" list cannot be read.");}
+  }
+  function status(input){
+    let map=null;
+    try{
+      if(!plain(input))return notSet(map);
+      map=mapName(input.map);
+      if(map===null)return notSet(map);
+      const {vision:v,calibration}=readConfig(input.config,map);
+      let g=null;
+      try{g=readGrid(input.grid,calibration);}catch{}
+      const gridStep=step("grid",!!g,g?1:0,g?"A usable grid size is recorded.":"No usable grid size is recorded.");
+      let outer,inner;
+      if(!g){
+        outer=v.walls.length?unknown("outerWalls","A usable grid is needed to judge picture edges."):step("outerWalls",false,0,"No outer walls are recorded.");
+        inner=v.walls.length?unknown("innerWalls","A usable grid is needed to distinguish inner walls."):amount("innerWalls",0,"inner wall");
+      }else{
+        const edges=new Set();let inside=0;
+        for(const w of v.walls){
+          const sides=edgeNames(w,g);
+          if(!sides.length)inside++;
+          for(const side of sides)edges.add(side);
+        }
+        outer=step("outerWalls",edges.size===4,edges.size,edges.size+" of 4 picture edges have walls.");
+        inner=amount("innerWalls",inside,"inner wall");
+      }
+      const locked=v.doors.filter(d=>d.locked===true).length,secret=v.doors.filter(d=>d.secret===true).length;
+      const doors=step("doors",v.doors.length>0,v.doors.length,v.doors.length+" doors recorded, including "+locked+" locked and "+secret+" secret.");
+      const lights=amount("lights",v.lights.length,"light");
+      const ambient=step("ambient",true,1,"Light in the room is set to "+v.ambient+".");
+      const oneWay=amount("oneWay",v.walls.filter(w=>w.blocks==="left"||w.blocks==="right").length,"one-way wall");
+      const enabled=input.visionEnabled;
+      const vision=enabled===undefined||typeof enabled==="boolean"?step("vision",enabled===true,enabled===true?1:0,enabled===true?"Vision is on.":"Vision is not on."):unknown("vision","The saved vision switch cannot be read.");
+      return {map,steps:[gridStep,outer,inner,doors,lights,ambient,oneWay,vision,
+        countList("pins",input.pins,x=>Pins.validate(x),"pin"),
+        countList("areas",input.areas,x=>Areas.validate(x),"hand-made area")]};
+    }catch{return notSet(map);}
+  }
+  function summary(list){
+    const maps=[];
+    let done=0,total=0;
+    try{
+      if(Array.isArray(list))for(const s of list){
+        try{
+          if(!plain(s)||mapName(s.map)===null||!Array.isArray(s.steps))continue;
+          let d=0,t=0;
+          const seen=new Set();
+          for(const x of s.steps){
+            if(!plain(x)||!KEYS.includes(x.key)||seen.has(x.key)||typeof x.done!=="boolean")continue;
+            seen.add(x.key);
+            if(!Number.isInteger(x.count)||x.count<0)continue;
+            t++;if(x.done)d++;
+          }
+          maps.push({map:s.map,done:d,total:t});done+=d;total+=t;
+        }catch{}
+      }
+    }catch{}
+    return {maps,done,total};
+  }
+  return Object.freeze({status,summary});
+});
