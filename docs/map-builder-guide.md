@@ -312,6 +312,21 @@ A note is shown exactly as typed. It is plain text: no formatting, links or pict
 
 **Add a pin** is not available while **Edit walls and lights** or **Click two crossings** is open. It switches **Measure** off and cancels **Reveal an area** or **Hide an area**, and choosing one of those cancels **Add a pin**. While the wall editor is open, the markers are dimmed and cannot be clicked. **See the map as** does not change which pins you see: you always see all of them.
 
+## Carry room setups to another game
+
+In the **Map** tab, under **Edit walls and lights**, the block **Room setups** takes the setups you saved for your rooms to another game: the walls, doors, windows, lights, light in the room and grid alignment of each room.
+
+**Save all room setups to a file** downloads one file, **map-setups.json**, holding the saved setup of every room of this game that has one. Changes in an open wall editor that you have not saved are not in it. The file holds the setups and the address of each map picture, and nothing else: no heroes, players, tokens, pins or chat.
+
+To load such a file, open the other game as DM and choose the file under **Load room setups from a file**. Nothing is changed yet. A line tells you what the file would do, for example: **3 rooms will be set up: Hall, Crypt, Attic · 1 of them already has a setup and will be replaced: Crypt · 2 are for maps this game does not have · 1 entry could not be read**. Then choose **Load these setups**. If a room already has a saved setup, you are asked first; Cancel leaves everything as it is. The line below then reads **Loaded: 3 rooms set up (Hall, Crypt, Attic). Vision was not switched on or off for any map.**
+
+- Loading does not switch vision on or off. Each map keeps its own **Switch vision on for this map** setting; tick it yourself where you want it.
+- A setup belongs to a map picture by its address. Rooms of the same campaign have the same address in every game. A map you uploaded yourself gets a new address each time it is uploaded, so its setup is counted under **maps this game does not have** in a game where the picture was uploaded again.
+- A setup replaces the whole saved setup of its room. Rooms the file does not mention are left alone.
+- Either every setup the line named is loaded or none is. If the server cannot write one of them, it puts the others back as they were and says so.
+- A file may be 5 MB at most. A file that is not a room setup file is refused with one sentence.
+- You cannot load a file while the wall editor is open. Save or cancel your changes first.
+
 ## What is not built yet
 
 As of this version:

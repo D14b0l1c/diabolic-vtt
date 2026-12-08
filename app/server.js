@@ -7,6 +7,7 @@ const crypto = require("crypto");
 const Scaling = require("./client/scaling.js");
 const RulesCatalog = require("./engine/rules-catalog.js");
 const MapConfiguration = require("./engine/map-configuration.js");
+const MapSetupBundle = require("./engine/map-setup-bundle.js");
 const MapGrid = require("./engine/map-grid.js");
 const GridStyle = require("./client/grid-style.js");
 const BuildSheet = require("./engine/build-sheet.js");
@@ -2012,21 +2013,34 @@ function writeMapConfiguration(url,config) {
   try { fs.writeFileSync(tmp,raw); fs.renameSync(tmp,file); }
   finally { try { fs.unlinkSync(tmp); } catch(e) { if(e.code!=="ENOENT") console.error("Configuration temporary file cleanup failed",e); } }
 }
+// The checks of a save, with nothing written. Shared by the save action and a loaded room setup file.
+function checkedMapSave(url,configuration) {
+  const config=MapConfiguration.validateEnvelope(configuration,url);
+  if (config.grid) {
+    const room=catalog().maps.find(m=>m.url===url);
+    if(knownGridDimensions(room)) {
+      const g=MapGrid.createGrid(room.width,room.height,30,config.grid);
+      if(g.lastCol<0||g.lastRow<0) throw new Error("Grid must contain a complete square inside the map");
+    }
+  }
+  return config;
+}
+const mapGridText=url=>{ try { return JSON.stringify(resolvedMapConfig(url).configuration?.grid ?? null); } catch { return "?"; } };
+// After a map's configuration or preference changed: the catalog and the prepared engine are made again.
+function mapConfigChanged(url,gridBefore,cleared) {
+  catCache=null; dropVision(url);
+  // What the heroes explored there is forgotten when the grid it was counted in changed, and when the vision setup is gone.
+  const status=mapConfigStatus(url);
+  if(cleared || !status.visionSetup || mapGridText(url)!==gridBefore) { const was=explored; forgetExplored(url); if(explored!==was) save(); }
+  return status;
+}
 function mapConfigAction(a) {
   if (!a || typeof a!=="object" || Array.isArray(a) || !validMap(a.url)) throw new Error("Unknown map");
   const keys = a.type==="save" ? ["type","url","configuration"] : a.type==="toggle" ? ["type","url","enabled"] : ["type","url"];
   if(Object.keys(a).some(k=>!keys.includes(k))) throw new Error("Unknown map configuration action field");
-  const gridOf=()=>{ try { return JSON.stringify(resolvedMapConfig(a.url).configuration?.grid ?? null); } catch { return "?"; } }, gridBefore=gridOf();
+  const gridBefore=mapGridText(a.url);
   if(a.type==="save") {
-    const config=MapConfiguration.validateEnvelope(a.configuration,a.url);
-    if (config.grid) {
-      const room=catalog().maps.find(m=>m.url===a.url);
-      if(knownGridDimensions(room)) {
-        const g=MapGrid.createGrid(room.width,room.height,30,config.grid);
-        if(g.lastCol<0||g.lastRow<0) throw new Error("Grid must contain a complete square inside the map");
-      }
-    }
-    writeMapConfiguration(a.url,config);
+    writeMapConfiguration(a.url,checkedMapSave(a.url,a.configuration));
     // Publishing configuration never enables vision.
   } else if(a.type==="clear") {
     const file=mapConfigFile(a.url);
@@ -2055,11 +2069,52 @@ function mapConfigAction(a) {
     if(a.enabled) state.visionEnabled[a.url]=true; else delete state.visionEnabled[a.url];
     try { save(true); } catch(e) { state.visionEnabled=previous; throw e; }
   } else throw new Error("Unknown map configuration action");
-  catCache=null; dropVision(a.url);
-  // What the heroes explored there is forgotten when the grid it was counted in changed, and when the vision setup is gone.
-  const status=mapConfigStatus(a.url);
-  if(a.type==="clear" || !status.visionSetup || gridOf()!==gridBefore) { const was=explored; forgetExplored(a.url); if(explored!==was) save(); }
-  return status;
+  return mapConfigChanged(a.url,gridBefore,a.type==="clear");
+}
+// ----- room setups carried from one game to another (engine/map-setup-bundle.js) -----
+// The file holds the saved setup (the override file) of every map of this game that has one, and nothing else.
+function mapSetupsExport() {
+  const entries=[];
+  for(const m of catalog().maps) {
+    const saved=MapConfiguration.resolveConfiguration(m.url,()=>readMapConfigFile(mapConfigFile(m.url)),()=>null).configuration;
+    if(saved) entries.push({map:m.url,configuration:saved});
+  }
+  return MapSetupBundle.pack(entries);
+}
+// What an uploaded file would do here, with nothing changed. Only what unpack lets through is looked at, and each entry
+// for a map of this game then passes the checks of an ordinary save.
+function mapSetupsPlan(text) {
+  const read=MapSetupBundle.unpack(text), maps=catalog().maps;
+  const {applicable,missing}=MapSetupBundle.plan(read.entries,maps.map(m=>m.url));
+  const jobs=[], problems=[...read.problems];
+  for(const e of applicable) {
+    const name=maps.find(m=>m.url===e.map).name, file=mapConfigFile(e.map);
+    try { jobs.push({url:e.map,name,file,config:checkedMapSave(e.map,e.configuration),replaces:fs.existsSync(file)}); }
+    catch { problems.push("The setup for "+name+" was left out because its grid does not fit this game's picture of that map."); }
+  }
+  return {jobs,answer:{rooms:jobs.map(j=>({map:j.url,name:j.name,replaces:j.replaces})),missing:missing.map(e=>e.map),problems}};
+}
+// All or nothing. Each file is written as a save writes it; when one cannot be written, those already written are put
+// back as they were (or taken away, where there was none) before anything else is told of them.
+function mapSetupsApply(jobs) {
+  const before=jobs.map(j=>{ try { return fs.readFileSync(j.file); } catch(e) { if(e.code==="ENOENT") return null; throw e; } });
+  const grids=jobs.map(j=>mapGridText(j.url));
+  let done=0;
+  try { for(;done<jobs.length;done++) writeMapConfiguration(jobs[done].url,jobs[done].config); }
+  catch(e) {
+    console.error("Room setups could not be loaded",e);
+    let lost=0;
+    while(done-->0) {
+      const file=jobs[done].file,tmp=file+".tmp";
+      try { if(before[done]===null) fs.unlinkSync(file); else { fs.writeFileSync(tmp,before[done]); fs.renameSync(tmp,file); } }
+      catch(x) { lost++; console.error("Room setup could not be put back",jobs[done].url,x); }
+    }
+    catCache=null; for(const j of jobs) dropVision(j.url);
+    throw new Error("Nothing was loaded: a room setup could not be written. "+(lost
+      ? lost+" of the setups written before it could not be put back as "+(lost===1?"it was":"they were")+". Check those rooms."
+      : "The setups written before it were put back as they were."));
+  }
+  jobs.forEach((j,i)=>mapConfigChanged(j.url,grids[i],false));
 }
 function mapDM(req) {
   return req.headers["x-role"] === "dm" && [...clients].some(c => c.dm && c.name === clean(req.headers["x-name"]));
@@ -2269,6 +2324,32 @@ function route(req, res, url, p) {
       }
       catch(e) { fail(e); }
     });
+  }
+  if (p === "/api/map-setups/export" && req.method === "GET") {
+    if (!mapDM(req)) { res.writeHead(403); return res.end("DM connection required"); }
+    try {
+      const text=mapSetupsExport();
+      res.writeHead(200,{"Content-Type":"application/json","Content-Disposition":'attachment; filename="map-setups.json"',"Cache-Control":"no-store"}); return res.end(text);
+    } catch(e) { res.writeHead(400,{"Content-Type":"text/plain; charset=utf-8"}); return res.end(e.message); }
+  }
+  // step=check answers what the file would do and changes nothing; step=apply, with the same text, does it.
+  if (p === "/api/map-setups/import" && req.method === "POST") {
+    if (!mapDM(req)) { res.writeHead(403); return res.end("DM connection required"); }
+    const step=url.searchParams.get("step");
+    if (step!=="check" && step!=="apply") { res.writeHead(400); return res.end("Unknown step"); }
+    return mapBody(req,res,MapSetupBundle.MAX_BYTES,b=>{
+      try {
+        const {jobs,answer}=mapSetupsPlan(b.toString("utf8")), write=step==="apply" && jobs.length>0;
+        // players of a map where vision was or now is applied get their new view at once
+        const before=write ? visionMaps() : new Map(), was=jobs.some(j=>before.has(j.url));
+        if(write) { mapSetupsApply(jobs); catCache=null; }
+        res.writeHead(200,{"Content-Type":"application/json","Cache-Control":"no-store"}); res.end(JSON.stringify({...answer,loaded:write}));
+        if(!write) return;
+        broadcastCatalog(); broadcast({type:"mapConfiguration"},true);
+        const now=visionMaps();
+        if(was || jobs.some(j=>now.has(j.url))) broadcastState();
+      } catch(e) { res.writeHead(500,{"Content-Type":"text/plain; charset=utf-8"}); res.end(e.message); }
+    },"A room setup file may be 5 MB at most.");
   }
   if (p === "/api/map-manage" && req.method === "POST") {
     if (!mapDM(req)) { res.writeHead(403); return res.end("DM connection required"); }
