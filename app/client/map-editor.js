@@ -13,7 +13,7 @@
   else root.MapEditor=factory(root.MapEditorCore,root.MapEditorShapes,()=>({check:root.VisionCheck,view:root.VisionCheckView}));
 })(typeof globalThis==="object"?globalThis:this,function(Core,Shapes,checkers){
   const KINDS={wall:"walls",door:"doors",window:"windows",light:"lights"};
-  const HIT_PX=8, SNAP_PX=8, DRAG_PX=4, HISTORY=100; // screen pixels; HISTORY is the core's undo depth
+  const HIT_PX=8, SNAP_PX=8, DRAG_PX=4, TICK_PX=14, HISTORY=100; // screen pixels; HISTORY is the core's undo depth
   const COLOURS=Object.freeze({wall:"#ff4d4d",door:"#ffb020",window:"#4cc9f0",light:"#ffe866",selected:"#ffffff",under:"#000000"});
   const NAMES={wall:"Wall",door:"Door",window:"Window",light:"Light"};
   const empty=url=>({version:1,map:url,vision:{ambient:"bright",walls:[],doors:[],windows:[],lights:[]},doorIds:[],lightIds:[]});
@@ -200,6 +200,16 @@
         if(!r||r.kind!=="door"||!["locked","secret"].includes(ev.flag)||(r.item[ev.flag]===true)===(ev.value===true))return S;
         return {doc:Core.setDoorFlag(doc,r.id,ev.flag,ev.value===true),ui};
       }
+      case "oneWay": { // the selected wall's One-way box
+        const r=resolve(doc,ui.selection);
+        if(!r||r.kind!=="wall"||!!r.item.blocks===(ev.value===true))return S;
+        return {doc:Core.setOneWay(doc,r.index,ev.value===true),ui};
+      }
+      case "flip": { // the side the selected one-way wall blocks from
+        const r=resolve(doc,ui.selection);
+        if(!r||r.kind!=="wall"||!r.item.blocks)return S;
+        return {doc:Core.flipOneWay(doc,r.index),ui};
+      }
       case "lightRadii": { // the core has no radius edit: the light is put back with its new reach, as one undo step
         const r=resolve(doc,ui.selection);
         if(!r||r.kind!=="light")return S;
@@ -290,7 +300,8 @@
     let selection=null;
     if(r){
       const segment=r.kind!=="light";
-      selection={kind:r.kind,label:NAMES[r.kind]+" selected"+(r.kind==="door"?" ("+doorWords(r.item)+")":""),
+      selection={kind:r.kind,label:NAMES[r.kind]+" selected"+(r.kind==="door"?" ("+doorWords(r.item)+")":r.item.blocks?" (one-way)":""),
+        wall:r.kind==="wall"?{oneWay:!!r.item.blocks}:null,
         convert:segment?["wall","door","window"].filter(k=>k!==r.kind):[],canSplit:segment&&r.kind!=="door",
         door:r.kind==="door"?{state:r.item.state,label:r.item.state==="open"?"Close this door":"Open this door",
           locked:r.item.locked===true,secret:isSecret(r.item),canSecret:r.item.state==="closed"}:null,
@@ -338,10 +349,18 @@
   // ---------- drawing ----------
   // The draw list is in picture pixels. Line widths, dashes and handle sizes are in screen pixels (handles are divided by
   // the zoom here; strokes keep their width through vector-effect). Flat strokes and fills only.
-  function segmentShapes(out,vision,g,selection){
+  function segmentShapes(out,vision,g,selection,z=1){
     const line=(kind,s,index,extra)=>out.push({shape:"line",role:kind,index,x1:s.a.x*g.width,y1:s.a.y*g.height,x2:s.b.x*g.width,y2:s.b.y*g.height,
       stroke:COLOURS[kind],width:kind==="door"?4:3,dash:"",selected:!!selection&&selection.kind===kind&&selection.index===index,...extra});
-    vision.walls.forEach((s,i)=>line("wall",s,i));
+    vision.walls.forEach((s,i)=>{
+      line("wall",s,i);
+      if(!s.blocks)return;
+      // a one-way wall: a short tick from its middle, on the side it cannot be seen through from (engine/one-way.js: left
+      // and right of the way from a to b, in the picture, where y grows downwards)
+      const dx=(s.b.x-s.a.x)*g.width,dy=(s.b.y-s.a.y)*g.height,len=Math.hypot(dx,dy)||1,side=(s.blocks==="left"?1:-1)*TICK_PX/z;
+      const x=(s.a.x+s.b.x)/2*g.width,y=(s.a.y+s.b.y)/2*g.height;
+      out.push({shape:"line",role:"one-way",index:i,blocks:s.blocks,x1:x,y1:y,x2:x+dy/len*side,y2:y-dx/len*side,stroke:COLOURS.wall,width:3,dash:"",selected:false});
+    });
     vision.windows.forEach((s,i)=>line("window",s,i,{dash:"3 6"}));
     vision.doors.forEach((s,i)=>line("door",s,i,{open:s.state==="open",locked:s.locked===true,secret:isSecret(s),dash:s.state==="open"?"10 7":isSecret(s)?"2 7":""}));
   }
@@ -353,7 +372,7 @@
       out.push({shape:"circle",role:"bright",index,cx,cy,r:feetToPx(l.brightFeet,g),stroke:COLOURS.light,width:1.5,dash:"",fill:"none"});
       out.push({shape:"circle",role:"light",index,cx,cy,r:6/z,stroke:selected?COLOURS.selected:COLOURS.under,width:selected?3:1.5,dash:"",fill:COLOURS.light,selected});
     });
-    segmentShapes(out,v,g,sel);
+    segmentShapes(out,v,g,sel,z);
     if(sel&&sel.kind!=="light")for(const end of ["a","b"])
       out.push({shape:"circle",role:"handle",end,cx:sel.item[end].x*g.width,cy:sel.item[end].y*g.height,r:5/z,stroke:COLOURS.under,width:1.5,dash:"",fill:COLOURS.selected});
     if(ui.chain){
@@ -646,6 +665,9 @@
       const kinds=part("DoorKinds"),door=m.selection.door; // the selected door's Locked and Secret boxes
       kinds.hidden=!door;
       if(door){part("Locked").checked=door.locked;part("Secret").checked=door.secret;part("Secret").disabled=!door.canSecret;}
+      const wall=m.selection.wall; // the selected wall's One-way box and its Flip side button
+      part("WallKinds").hidden=!wall;
+      if(wall){part("OneWay").checked=wall.oneWay;part("Flip").disabled=!wall.oneWay;}
       part("LightFields").hidden=!m.selection.light;
       if(m.selection.light){put(part("SelBright"),m.selection.light.brightFeet);put(part("SelDim"),m.selection.light.dimFeet);}
     }
@@ -695,6 +717,7 @@
   part("SelBright").onchange=part("SelDim").onchange=()=>panel.dispatch({type:"lightRadii",brightFeet:number(part("SelBright")),dimFeet:number(part("SelDim"))});
   part("Locked").onchange=e=>panel.dispatch({type:"doorFlag",flag:"locked",value:!!e.target.checked});
   part("Secret").onchange=e=>panel.dispatch({type:"doorFlag",flag:"secret",value:!!e.target.checked});
+  part("OneWay").onchange=e=>panel.dispatch({type:"oneWay",value:!!e.target.checked});
   part("Selection").addEventListener("click",e=>{
     const b=e.target.closest("[data-action]");
     if(b)panel.dispatch(b.dataset.action==="convert"?{type:"convert",kind:b.dataset.kind}:{type:b.dataset.action});

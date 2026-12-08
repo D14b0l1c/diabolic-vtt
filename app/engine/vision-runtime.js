@@ -1,5 +1,6 @@
 "use strict";
 const Vision = require("./vision");
+const OneWay = require("./one-way");
 
 // viewer is { heroId, darkvisionFeet, companionIds: [] }; heroes is the
 // list of those descriptors for table view. The caller passes heroId null
@@ -8,8 +9,12 @@ const Vision = require("./vision");
 // A prepared engine belongs to this exact map config and grid: discard it
 // whenever either changes, including a door state change.
 // No mutation, persistence, network access or server state dependencies.
+// This is the one place a room's one-way walls are turned into the walls a viewer or a light is worked out against:
+// OneWay.wallsFor, asked by the engine for each place it looks or shines from. A room with none gets the plain engine.
 function prepare(config, grid) {
-  return Vision.createVision(config, grid);
+  const oneWay = Array.isArray(config?.walls) ? config.walls.filter(w => w && Object.hasOwn(w, "blocks")) : [];
+  if (!oneWay.length) return Vision.createVision(config, grid);
+  return Vision.createVision(config, grid, point => OneWay.wallsFor({oneWay, point}));
 }
 
 function tokenRadius(size, grid) {

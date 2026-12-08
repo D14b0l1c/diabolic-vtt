@@ -89,6 +89,19 @@
       r.list[r.index]=value?{...item,[flag]:true}:item;
     });
   }
+  // A one-way wall blocks sight and light from one side only: blocks is "left" or "right" of the way from a to b, as
+  // engine/one-way.js reads it. Stored only on a one-way wall. A wall made one-way blocks from its left until it is flipped.
+  function setOneWay(doc,index,value){
+    if(typeof value!=="boolean")throw new TypeError("One-way must be on or off");
+    return edit(doc,s=>{const r=refOf(s,{kind:"wall",index}),{blocks,...item}=r.item;r.list[r.index]=value?{...item,blocks:blocks||"left"}:item;});
+  }
+  function flipOneWay(doc,index){
+    return edit(doc,s=>{
+      const r=refOf(s,{kind:"wall",index});
+      if(!r.item.blocks)throw new RangeError("This wall is not one-way");
+      r.list[r.index]={...r.item,blocks:r.item.blocks==="left"?"right":"left"};
+    });
+  }
   function setAmbient(doc,value){if(!["bright","dim","dark"].includes(value))throw new TypeError("Invalid ambient");return edit(doc,s=>{s.vision.ambient=value;});}
   function convertSegment(doc,ref,kind){
     if(!Object.hasOwn(kinds,kind)||kind==="light")throw new TypeError("Unknown segment kind");
@@ -182,5 +195,5 @@
     return MapConfiguration?MapConfiguration.validateEnvelope(e,url):e;
   }
   function budget(doc){const V=engine();return V?V.complexity(doc.current.vision):null;}
-  return Object.freeze({create,addSegment,addSegments,addLight,moveEndpoint,moveSegment,moveLight,remove,setDoorState,setDoorFlag,setAmbient,convertSegment,splitSegment,snap,hitTest,undo,redo,toEnvelope,budget});
+  return Object.freeze({create,addSegment,addSegments,addLight,moveEndpoint,moveSegment,moveLight,remove,setDoorState,setDoorFlag,setOneWay,flipOneWay,setAmbient,convertSegment,splitSegment,snap,hitTest,undo,redo,toEnvelope,budget});
 });

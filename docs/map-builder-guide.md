@@ -54,6 +54,7 @@ A vision setup tells the game how to work out what a hero can see. It is separat
 | Feature | What it does |
 | --- | --- |
 | Wall | Blocks sight and light. |
+| One-way wall | A wall that blocks sight and light from one side only: a balcony rail, a one-way mirror, a cliff edge. |
 | Closed door | Blocks sight and light like a wall. |
 | Open door | Allows sight and light through the opening. |
 | Locked door | A door the DM has marked as locked. It blocks sight and light like any closed door. Only the DM opens, closes, locks and unlocks doors. |
@@ -132,6 +133,16 @@ Use Select / Move (V). Click the wall where the opening should go. Choose **Put 
 You can also select a line and choose **Make it a wall**, **Make it a door** or **Make it a window**. This changes its type without moving its ends. Use **Open this door** or **Close this door** to set a selected door's state in the editor.
 
 A selected door also has two boxes: **Locked** and **Secret (players see a wall)**. Tick or clear them as you like; Undo and Redo cover them. A door must be closed before it can be made secret, and opening a secret door clears the box. In the editor a secret door is drawn as a dotted line.
+
+### Make a wall one-way
+
+A one-way wall can be seen through from one side and not from the other. Use it for a balcony rail, a cliff edge or a one-way mirror: the heroes on the balcony look down into the hall, and the heroes in the hall do not see up onto it.
+
+Use Select / Move (V) and click the wall. Tick **One-way wall**. A short tick appears at the middle of the wall. Heroes on the side with the tick cannot see through; heroes on the other side can. Choose **Flip side** to move the tick to the other side. Clear the box to make it an ordinary wall again. Undo and Redo cover each of these.
+
+Light follows the same rule from where the light stands. A lamp or a carried torch on the side with the tick is stopped by the wall; one on the other side shines through. A hero standing exactly on the line of the wall is not blocked by it.
+
+A one-way wall counts as one wall in the room's limits, and a room can have at most 100 of them. Only walls can be one-way. Making the line a door or a window removes the setting. The room check treats a one-way wall as a wall.
 
 ### Undo, redo and check the status
 

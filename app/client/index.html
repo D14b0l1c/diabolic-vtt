@@ -325,6 +325,9 @@
               <button class="mini" data-action="door">Open this door</button>
               <span id="mapEditorDoorKinds" class="gridrow"><label>Locked <input id="mapEditorLocked" type="checkbox"></label>
                 <label>Secret (players see a wall) <input id="mapEditorSecret" type="checkbox"></label></span>
+              <span id="mapEditorWallKinds" class="gridrow"><label>One-way wall <input id="mapEditorOneWay" type="checkbox"></label>
+                <button class="mini" id="mapEditorFlip" data-action="flip">Flip side</button>
+                <small>Heroes on the side with the tick cannot see through; heroes on the other side can.</small></span>
               <span id="mapEditorLightFields" class="gridrow"><label>Bright (feet) <input id="mapEditorSelBright" type="number" min="0" step="5"></label>
                 <label>Dim (feet) <input id="mapEditorSelDim" type="number" min="0" step="5"></label></span>
               <button class="mini" data-action="delete">Delete (Del)</button>
