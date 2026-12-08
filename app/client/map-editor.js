@@ -109,26 +109,26 @@
     }
     return {doc,ui:{...S.ui,drag:{...drag,moved:true},message:""}};
   }
-  // A door one square wide inside the selected wall, at the place the wall was clicked.
-  function splitDoor(S,env){
+  // An opening one square wide inside the selected wall, at the place the wall was clicked.
+  function splitOpening(S,env,kind){
     const sel=S.ui.selection,r=resolve(S.doc,sel);
-    if(!r||r.kind==="light"||r.kind==="door")return S;
-    const {a,b}=r.item,w=env.grid.width,h=env.grid.height,door=env.grid.squareSizePx;
+    if(!r||r.kind==="light"||r.kind==="door"||r.kind===kind)return S;
+    const {a,b}=r.item,w=env.grid.width,h=env.grid.height,opening=env.grid.squareSizePx;
     const ax=a.x*w,ay=a.y*h,dx=b.x*w-ax,dy=b.y*h-ay,len=Math.hypot(dx,dy);
     const along=p=>((p.x*w-ax)*dx+(p.y*h-ay)*dy)/len; // picture pixels from a, along the wall
     let doc=S.doc,index=r.index;
-    if(len>door*1.001){
-      let at=Math.min(Math.max(along(S.ui.grab||{x:(a.x+b.x)/2,y:(a.y+b.y)/2})-door/2,0),len-door);
-      if(S.ui.snapMode!=="none"){ // a wall that runs along the grid gets its door on a whole square
+    if(len>opening*1.001){
+      let at=Math.min(Math.max(along(S.ui.grab||{x:(a.x+b.x)/2,y:(a.y+b.y)/2})-opening/2,0),len-opening);
+      if(S.ui.snapMode!=="none"){ // a wall that runs along the grid gets its opening on a whole square
         const q=snapPoint(S,{x:(ax+dx*at/len)/w,y:(ay+dy*at/len)/h},env,false,false),s=along(q);
-        if(Math.hypot(q.x*w-(ax+dx*s/len),q.y*h-(ay+dy*s/len))<.01)at=Math.min(Math.max(s,0),len-door);
+        if(Math.hypot(q.x*w-(ax+dx*s/len),q.y*h-(ay+dy*s/len))<.01)at=Math.min(Math.max(s,0),len-opening);
       }
-      const t1=at/len,t2=(at+door)/len,second=t2<1-1e-9;
+      const t1=at/len,t2=(at+opening)/len,second=t2<1-1e-9;
       if(second)doc=Core.splitSegment(doc,{kind:r.kind,index},t2);
       if(t1>1e-9){doc=Core.splitSegment(doc,{kind:r.kind,index},second?t1/t2:t1);index++;}
     }
-    doc=Core.convertSegment(doc,{kind:r.kind,index},"door");
-    return {doc:oneStep(S.doc,doc),ui:{...S.ui,selection:lastOf(doc,"door"),grab:null}};
+    doc=Core.convertSegment(doc,{kind:r.kind,index},kind);
+    return {doc:oneStep(S.doc,doc),ui:{...S.ui,selection:lastOf(doc,kind),grab:null}};
   }
   // A whole shape (a room, the walls around the picture) as one undo step, without the walls that are already there.
   // More than the room can hold is refused whole, in the same words as one wall too many.
@@ -188,7 +188,8 @@
         const next=Core.convertSegment(doc,coreRef(ui.selection),ev.kind);
         return {doc:next,ui:{...ui,selection:lastOf(next,ev.kind),grab:null}};
       }
-      case "split": return splitDoor(S,env);
+      case "split": return splitOpening(S,env,"door");
+      case "splitWindow": return splitOpening(S,env,"window");
       case "outline": return addWalls(S,Shapes.outline(0),"The walls around the whole picture are already there.");
       case "door": { // open or close the selected door
         const r=resolve(doc,ui.selection);
@@ -302,7 +303,7 @@
       const segment=r.kind!=="light";
       selection={kind:r.kind,label:NAMES[r.kind]+" selected"+(r.kind==="door"?" ("+doorWords(r.item)+")":r.item.blocks?" (one-way)":""),
         wall:r.kind==="wall"?{oneWay:!!r.item.blocks}:null,
-        convert:segment?["wall","door","window"].filter(k=>k!==r.kind):[],canSplit:segment&&r.kind!=="door",
+        convert:segment?["wall","door","window"].filter(k=>k!==r.kind):[],canSplit:segment&&r.kind!=="door",canSplitWindow:r.kind==="wall",
         door:r.kind==="door"?{state:r.item.state,label:r.item.state==="open"?"Close this door":"Open this door",
           locked:r.item.locked===true,secret:isSecret(r.item),canSecret:r.item.state==="closed"}:null,
         light:r.kind==="light"?{brightFeet:r.item.brightFeet,dimFeet:r.item.dimFeet}:null};
@@ -660,7 +661,7 @@
       part("Selected").textContent=m.selection.label;
       for(const b of part("Selection").querySelectorAll("[data-action]")){
         const a=b.dataset.action;
-        b.hidden=a==="convert"?!m.selection.convert.includes(b.dataset.kind):a==="split"?!m.selection.canSplit:a==="door"?!m.selection.door:false;
+        b.hidden=a==="convert"?!m.selection.convert.includes(b.dataset.kind):a==="split"?!m.selection.canSplit:a==="splitWindow"?!m.selection.canSplitWindow:a==="door"?!m.selection.door:false;
         if(a==="door"&&m.selection.door)b.textContent=m.selection.door.label;
       }
       const kinds=part("DoorKinds"),door=m.selection.door; // the selected door's Locked and Secret boxes
