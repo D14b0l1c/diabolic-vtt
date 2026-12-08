@@ -57,10 +57,17 @@ const slug=s=>String(s).toLowerCase().replace(/['’`]/g,"").replace(/[^a-z0-9]+
 const title=id=>String(id).split("-").map(w=>w?w[0].toUpperCase()+w.slice(1):w).join(" ");
 const arr=v=>Array.isArray(v)?v:[];
 const obj=v=>v&&typeof v==="object"&&!Array.isArray(v)?v:{};
-const num=v=>typeof v==="number"&&Number.isFinite(v)?v:0;
+// Every number read from a build or a catalog goes through num: a finite number, kept within a range no real sheet leaves, so
+// that no sum of them can overflow. Anything else counts as 0.
+const NUM_LIMIT=100000;
+const num=v=>typeof v==="number"&&Number.isFinite(v)?Math.max(-NUM_LIMIT,Math.min(NUM_LIMIT,v)):0;
 const uniq=list=>[...new Set(list)];
 const sum=list=>list.reduce((n,x)=>n+x.value,0);
-const clamp=(n,lo,hi)=>Math.max(lo,Math.min(hi,n));
+// n kept within lo..hi; what is not a finite number becomes the fallback.
+const clamp=(n,lo,hi,fallback=lo)=>typeof n==="number"&&Number.isFinite(n)?Math.max(lo,Math.min(hi,n)):fallback;
+const whole=(v,lo,hi)=>Number.isInteger(v)&&v>=lo&&v<=hi;
+const strings=(v,count,max)=>arr(v).filter(x=>typeof x==="string"&&x.trim()).slice(0,count).map(x=>x.slice(0,max));
+const ENTRY_ID=/^[A-Za-z0-9][A-Za-z0-9:_-]{0,119}$/;
 const ordinal=n=>n+(["th","st","nd","rd"][n%100>10&&n%100<14?0:n%10]||"th");
 function byId(...lists){
  const map=new Map();
@@ -94,6 +101,45 @@ function damageText(dice,bonus){
  return dice+(bonus>0?"+"+bonus:bonus<0?String(bonus):"");
 }
 
+// ---- Manual overrides: the numbers a player may type over on the sheet and in
+// the builder's review step. Whole numbers within these ranges; any other key
+// or value is not an override.
+const OVERRIDES=Object.freeze({ac:[0,40],hpMax:[1,999],speed:[0,200],...Object.fromEntries(ABIL.map(k=>["abilities."+k,[1,30]]))});
+function cleanOverrides(raw){
+ const out={};
+ for(const [k,v] of Object.entries(obj(raw)))if(Object.hasOwn(OVERRIDES,k)&&whole(v,OVERRIDES[k][0],OVERRIDES[k][1]))out[k]=v;
+ return out;
+}
+// ---- A campaign race (race.custom), reduced to the fields and ranges the
+// rules catalog allows a race. What does not fit is left out.
+const RACE_LISTS=[["languages",8,30],["skills",6,20],["tools",6,60],["weapons",12,60],["resistances",10,20],["traits",12,60]];
+function cleanRaceCustom(raw){
+ const d=obj(raw),out={};
+ if(typeof d.name==="string"&&d.name.trim())out.name=d.name.trim().slice(0,80);
+ if(["small","medium","large"].includes(d.size))out.size=d.size;
+ if(whole(d.speed,0,120))out.speed=d.speed;
+ if(whole(d.darkvision,0,300))out.darkvision=d.darkvision;
+ const bonuses={};
+ for(const k of ABIL)if(whole(obj(d.bonuses)[k],-4,4)&&obj(d.bonuses)[k]!==0)bonuses[k]=d.bonuses[k];
+ if(Object.keys(bonuses).length)out.bonuses=bonuses;
+ for(const [k,count,max] of RACE_LISTS){const list=strings(d[k],count,max);if(list.length)out[k]=list;}
+ if(whole(d.hpPerLevel,1,5))out.hpPerLevel=d.hpPerLevel;
+ const innate=arr(d.innateSpells).slice(0,20).map(x=>{
+  const s=obj(x);
+  if(typeof s.id!=="string"||!ENTRY_ID.test(s.id))return null;
+  return {id:s.id,level:whole(s.level,1,20)?s.level:1,...(whole(s.slotLevel,1,9)?{slotLevel:s.slotLevel}:{}),...(whole(s.uses,1,20)?{uses:s.uses}:{}),...(s.recovery==="long-rest"||s.recovery==="short-or-long-rest"?{recovery:s.recovery}:{})};
+ }).filter(Boolean);
+ if(innate.length)out.innateSpells=innate;
+ if(ABIL.includes(d.spellAbility))out.spellAbility=d.spellAbility;
+ return out;
+}
+// A limited use of a feat or feature: a whole number of uses, or none.
+function cleanUses(u){
+ const o=obj(u);
+ if(!whole(o.max,1,999))return null;
+ return {max:o.max,recharge:typeof o.recharge==="string"&&/^[a-z][a-z-]{0,29}$/.test(o.recharge)?o.recharge:"long-rest",...(typeof o.unit==="string"&&o.unit?{unit:o.unit.slice(0,30)}:{})};
+}
+
 // ---- Equipment. An entry is an id or an object: {id, name, equipped,
 // attuned, quantity, bonus, baseItemId, offHand} plus any inline numbers.
 function resolveItem(raw,cat,warn){
@@ -123,7 +169,7 @@ function resolveItem(raw,cat,warn){
  const baseMissing=!isWeapon&&!isArmor&&["weapon","armor","shield"].includes(baseKind);
  if(baseMissing)warn("item-base-missing",name+": name the base item with baseItemId to use it as "+baseKind,{itemId:id});
  const requiresAttunement=stated("attunement")===true;
- const out={id:id||slug(name),name,kind:"item",quantity:Number.isInteger(e.quantity)&&e.quantity>0?e.quantity:1,equipped:e.equipped!==false,attuned:e.attuned===true,requiresAttunement,attunementBy:stated("attunementBy")||null,offHand:e.offHand===true,weapon:null,armor:null,numbers,charges:stated("charges")||null,consumable:stated("consumable")===true};
+ const out={id:id||slug(name),name,kind:"item",quantity:whole(e.quantity,1,9999)?e.quantity:1,equipped:e.equipped!==false,attuned:e.attuned===true,requiresAttunement,attunementBy:stated("attunementBy")||null,offHand:e.offHand===true,weapon:null,armor:null,numbers,charges:stated("charges")||null,consumable:stated("consumable")===true};
  out.active=out.equipped&&(!requiresAttunement||out.attuned);
  const own=key=>numbers[key]!==undefined?num(numbers[key]):null;
  out.saveBonus=own("saveBonus")??num(bonus.saves);
@@ -153,8 +199,8 @@ function resolveItem(raw,cat,warn){
 // ---- Race. resolveRace is strict; here missing or surplus choices become
 // pending entries or warnings and the sheet is still derived.
 function neutralRace(id,subraceId,data){
- const d=obj(data);
- return {id,subraceId:subraceId||null,name:d.name||title(id),size:d.size||"medium",speed:Number.isInteger(d.speed)?d.speed:30,darkvision:num(d.darkvision),bonuses:{...obj(d.bonuses)},languages:arr(d.languages).length?[...d.languages]:["Common"],skills:[...arr(d.skills)],tools:[...arr(d.tools)],weapons:[...arr(d.weapons)],traits:[...arr(d.traits)],hpPerLevel:num(d.hpPerLevel),resistances:[...arr(d.resistances)],breathWeapon:null,ancestry:null,wizardCantrip:null,innateSpells:[...arr(d.innateSpells)],spellAbility:d.spellAbility||null};
+ const d=cleanRaceCustom(data);
+ return {id,subraceId:subraceId||null,name:d.name||title(id),size:d.size||"medium",speed:d.speed===undefined?30:d.speed,darkvision:num(d.darkvision),bonuses:{...obj(d.bonuses)},languages:arr(d.languages).length?[...d.languages]:["Common"],skills:[...arr(d.skills)],tools:[...arr(d.tools)],weapons:[...arr(d.weapons)],traits:[...arr(d.traits)],hpPerLevel:num(d.hpPerLevel),resistances:[...arr(d.resistances)],breathWeapon:null,ancestry:null,wizardCantrip:null,innateSpells:[...arr(d.innateSpells)],spellAbility:d.spellAbility||null};
 }
 function resolveRace(core,build,cat,warn,pending){
  const sel={id:core.race.id,subraceId:core.race.subraceId};
@@ -212,18 +258,22 @@ function resolveBackground(core,build,cat,warn,pending){
  if(!def){warn("background-unknown","Unknown background: "+core.backgroundId,{backgroundId:core.backgroundId});return null;}
  return def;
 }
-function effectSummary(build,options,warn){
+// build.effects is a list of effect definitions. Each one is checked by
+// effects.js (normalizeDefinition) before it counts, so every number an
+// effect brings is a whole number in the range effects.js allows. Anything
+// else, a ready-made ledger included, is not read.
+const MAX_EFFECTS=32;
+function effectSummary(build,warn){
  const empty={additions:{},minimums:{},maximums:{},fixed:{},rollModes:{},defenses:{},grants:[],limited:[]};
- const target=options.effectTargetId||build.effectTargetId||"hero";
- let ledger=null;
- if(Array.isArray(build.effects)){
-  ledger=E.effects.createLedger();
-  build.effects.forEach((definition,i)=>{
-   try{ledger=E.effects.applyEffect(ledger,definition,{instanceId:"build-"+i,targetId:target,sourceId:"build"}).ledger;}
-   catch(err){warn("effect-invalid","Effect "+(i+1)+" ignored ("+err.message+")");}
-  });
- }else if(build.effects&&Array.isArray(build.effects.effects))ledger=build.effects;
- if(!ledger)return empty;
+ if(build.effects==null)return empty;
+ if(!Array.isArray(build.effects)){warn("effect-invalid","Effects ignored (a list of effect definitions is expected)");return empty;}
+ const target="hero";
+ let ledger=E.effects.createLedger();
+ if(build.effects.length>MAX_EFFECTS)warn("effect-invalid","Only the first "+MAX_EFFECTS+" effects are read");
+ build.effects.slice(0,MAX_EFFECTS).forEach((definition,i)=>{
+  try{ledger=E.effects.applyEffect(ledger,definition,{instanceId:"build-"+i,targetId:target,sourceId:"build"}).ledger;}
+  catch(err){warn("effect-invalid","Effect "+(i+1)+" ignored ("+err.message+")");}
+ });
  try{return E.effects.summarizeEffects(ledger,target);}
  catch(err){warn("effects-conflict","Effects ignored ("+err.message+")");return empty;}
 }
@@ -244,10 +294,10 @@ function cantripNumbers(spell){
 }
 const RECHARGE_BOTH="short-or-long-rest",LONG="long-rest";
 
-function deriveSheet(input,catalogs,options){
- catalogs=obj(catalogs);options=obj(options);
+function deriveSheet(input,catalogs){
+ catalogs=obj(catalogs);
  const core=E.build.normalizeBuild(input),summary=E.build.summarizeBuild(input);
- const build=input,custom=obj(build.custom),choices=obj(build.choices),picks=obj(choices.options),overrides=obj(build.overrides);
+ const build=input,custom=obj(build.custom),choices=obj(build.choices),picks=obj(choices.options),overrides=cleanOverrides(build.overrides);
  const warnings=[],pending=[],rollNotes=[],overridden=[];
  const warn=(code,message,more)=>{warnings.push({code,message,...(more||{})});};
  const cat=indexCatalogs(catalogs,custom);
@@ -263,7 +313,7 @@ function deriveSheet(input,catalogs,options){
  const sub=id=>{const c=classes.find(x=>x.id===id);return c?c.subclassId:null;};
  const picked=(classId,kind)=>arr(obj(picks[classId])[kind]).filter(x=>typeof x==="string");
  const resources=Object.fromEntries(classes.map(c=>[c.id,E.options.classResources(c.id,c.level,c.subclassId)]));
- const fx=effectSummary(build,options,warn);
+ const fx=effectSummary(build,warn);
  const granted=id=>fx.grants.some(g=>g.id===id);
 
  // ---- Options chosen against the options that have fallen due.
@@ -328,14 +378,14 @@ function deriveSheet(input,catalogs,options){
   if(has("damageBonus"))M.damage.push({source,value:num(b.damageBonus),weapons:Array.isArray(b.damageBonusWeapons)?b.damageBonusWeapons:null});
   for(const [key,list] of [["saveBonus",M.saves],["abilityCheckBonus",M.checks],["initiativeBonus",M.initiative],["speedBonus",M.speed],["hpMaxBonus",M.hpMax],["hpPerLevel",M.hpPerLevel],["spellAttackBonus",M.spellAttack],["spellDcBonus",M.spellDc]])if(has(key))push(list,source,num(b[key]));
   for(const k of ABIL){
-   if(num(obj(b.abilityBonus)[k]))M.abilityBonus.push({source,ability:k,value:num(obj(b.abilityBonus)[k])});
+   if(has("abilityBonus")&&num(obj(b.abilityBonus)[k]))M.abilityBonus.push({source,ability:k,value:num(obj(b.abilityBonus)[k])});
    if(num(obj(b.abilitySet)[k]))M.abilitySet.push({source,ability:k,value:num(obj(b.abilitySet)[k])});
   }
-  for(const k of ["resistances","immunities","vulnerabilities","expertise","spells"])if(has(k))M[k].push(...arr(b[k]));
+  for(const k of ["resistances","immunities","vulnerabilities","expertise","spells"])if(has(k))M[k].push(...arr(b[k]).filter(x=>typeof x==="string"));
   for(const [k,v] of Object.entries(obj(b.senses)))M.senses[k]=Math.max(M.senses[k]||0,num(v));
   for(const [k,v] of Object.entries(obj(b.speeds)))M.speeds[k]=Math.max(M.speeds[k]||0,num(v));
   if(has("unarmoredAc")&&b.unarmoredAc&&typeof b.unarmoredAc==="object")M.unarmoredAc.push({source,...b.unarmoredAc});
-  for(const k of Object.keys(M.profs))M.profs[k].push(...arr(obj(b.proficiencies)[k]));
+  for(const k of Object.keys(M.profs))M.profs[k].push(...arr(obj(b.proficiencies)[k]).filter(x=>typeof x==="string"));
  }
  for(const i of items.filter(x=>x.active)){
   // The weapon's or armour's own bonus is applied where it is used.
@@ -365,20 +415,27 @@ function deriveSheet(input,catalogs,options){
    if(!due)warn("asi-not-due","No ability score improvement at "+where,{characterLevel:e.characterLevel});
   }else if(due)pending.push({source:"class:"+e.classId,kind:"asi-or-feat",count:1,classLevel:e.classLevel});
  });
- for(const f of feats)addBag(f.def,f.name);
+ // A feat's ability score increase is part of the permanent score and stops
+ // at 20 like an improvement; its other numbers go in the bags.
+ const featBonus=Object.fromEntries(ABIL.map(k=>[k,0]));
+ for(const f of feats){
+  addBag(f.def,f.name,["abilityBonus"]);
+  for(const k of ABIL)featBonus[k]+=clamp(Math.round(num(obj(f.def.abilityBonus)[k])),-4,4,0);
+ }
  for(const f of customFeatures)addBag(f,f.name||f.id||"Feature");
  for(const k of ABIL){
   const cap=lv("barbarian")>=20&&(k==="str"||k==="con")?24:20;
   let score=core.baseAbilities[k]+num(race.bonuses[k]);
   if(score+improvements[k]>20&&improvements[k]>0){warn("asi-above-20",k.toUpperCase()+" cannot be improved above 20",{ability:k});score=Math.max(score,Math.min(20,score+improvements[k]));}
   else score+=improvements[k];
+  if(featBonus[k]>0&&score+featBonus[k]>20){warn("feat-above-20",k.toUpperCase()+" cannot be raised above 20 by a feat",{ability:k});score=Math.max(score,20);}
+  else score+=featBonus[k];
   if(cap===24)score=Math.min(24,score+4);
-  permanent[k]=clamp(score,1,30);
+  permanent[k]=clamp(score,1,30,10);
   for(const x of M.abilityBonus)if(x.ability===k)score+=x.value;
   for(const x of M.abilitySet)if(x.ability===k)score=Math.max(score,x.value);
-  score=clamp(applyEffectStat(fx,"ability."+k,score),1,30);
-  const forced=overrides["abilities."+k];
-  if(Number.isInteger(forced)){overridden.push({field:"abilities."+k,derived:score,value:forced});score=clamp(forced,1,30);}
+  score=clamp(Math.round(applyEffectStat(fx,"ability."+k,score)),1,30,10);
+  if(Object.hasOwn(overrides,"abilities."+k)){const forced=overrides["abilities."+k];overridden.push({field:"abilities."+k,derived:score,value:forced});score=forced;}
   abilities[k]={score,mod:mod(score),permanent:permanent[k]};
  }
  const am=k=>abilities[k].mod;
@@ -676,7 +733,7 @@ function deriveSheet(input,catalogs,options){
  const raging=granted("rage")&&lv("barbarian")>0&&!heavy;
  if(granted("rage")&&!lv("barbarian"))warn("rage-without-class","Rage effect ignored: no barbarian levels");
  const critFloor=Math.min(resources.fighter&&sub("fighter")==="champion"?resources.fighter.criticalRange:20,Object.hasOwn(fx.fixed,"criticalThreshold")?fx.fixed.criticalThreshold:20,Object.hasOwn(fx.maximums,"criticalThreshold")?fx.maximums.criticalThreshold:20);
- const criticalRange=clamp(critFloor+num(fx.additions.criticalThreshold),2,20);
+ const criticalRange=clamp(critFloor+num(fx.additions.criticalThreshold),2,20,20);
  const sneakDice=lv("rogue")?resources.rogue.sneakAttackDice:0;
  const offHandInUse=items.some(i=>i.kind==="weapon"&&i.equipped&&i.offHand);
  const armorPenalty=!armorProficient||!shieldProficient;
@@ -820,8 +877,8 @@ function deriveSheet(input,catalogs,options){
   features.push(f);
  }
  if(background)features.push({id:background.feature.id,name:background.feature.name,source:"background",level:1,uses:null});
- for(const f of feats)features.push({id:f.id,name:f.name,source:f.source,level:null,uses:f.def.uses&&typeof f.def.uses==="object"?{max:f.def.uses.max,recharge:f.def.uses.recharge||LONG}:null});
- for(const f of customFeatures)features.push({id:f.id||slug(f.name||"feature"),name:f.name||title(f.id),source:f.source||"custom",level:Number.isInteger(f.level)?f.level:null,uses:f.uses&&typeof f.uses==="object"?{max:f.uses.max,recharge:f.uses.recharge||LONG}:null,...(f.values?{values:f.values}:{})});
+ for(const f of feats)features.push({id:f.id,name:f.name,source:f.source,level:null,uses:cleanUses(f.def.uses)});
+ for(const f of customFeatures)features.push({id:f.id||slug(f.name||"feature"),name:f.name||title(f.id),source:f.source||"custom",level:Number.isInteger(f.level)?f.level:null,uses:cleanUses(f.uses),...(f.values?{values:f.values}:{})});
 
  // ---- Defences and senses.
  const defenses={resistance:new Set([...race.resistances,...M.resistances]),immunity:new Set(M.immunities),vulnerability:new Set(M.vulnerabilities)};
@@ -853,24 +910,26 @@ function deriveSheet(input,catalogs,options){
   pending,warnings,overridden
  };
 
+ // ---- Every number another screen reads is a finite number in a sane range,
+ // whatever the build held.
+ sheet.hp.max=clamp(Math.round(sheet.hp.max),1,9999,1);
+ sheet.ac.value=clamp(Math.round(sheet.ac.value),0,99,10);
+ sheet.speed=clamp(Math.round(sheet.speed),0,1000,0);
+ for(const k of Object.keys(sheet.speeds))sheet.speeds[k]=clamp(Math.round(sheet.speeds[k]),0,1000,0);
+ for(const k of Object.keys(sheet.senses))sheet.senses[k]=clamp(Math.round(sheet.senses[k]),0,1000,0);
+ sheet.initiative=clamp(Math.round(sheet.initiative),-99,99,0);
+ for(const k of Object.keys(passive))passive[k]=clamp(Math.round(passive[k]),0,99,10);
+ for(const k of ABIL){checks[k]=clamp(Math.round(checks[k]),-99,99,0);saves[k].bonus=clamp(Math.round(saves[k].bonus),-99,99,0);}
+ for(const s of Object.values(skills))s.bonus=clamp(Math.round(s.bonus),-99,99,0);
+
  // ---- Manual overrides win over derived values (ability scores were
- // applied above so that everything depending on them follows).
- const alias={ac:"ac.value",hpMax:"hp.max",passivePerception:"passive.perception",passiveInvestigation:"passive.investigation",passiveInsight:"passive.insight"};
+ // applied above so that everything depending on them follows). Only the
+ // fields of OVERRIDES can be overridden, each with a whole number in its range.
+ for(const field of Object.keys(obj(build.overrides)))if(!Object.hasOwn(overrides,field))warn(Object.hasOwn(OVERRIDES,field)?"override-invalid":"override-unknown",Object.hasOwn(OVERRIDES,field)?"Override out of range, not used: "+field:"Unknown override field: "+String(field).slice(0,60),{field:String(field).slice(0,60)});
  for(const [field,value] of Object.entries(overrides)){
-  if(/^abilities\.(str|dex|con|int|wis|cha)$/.test(field))continue;
-  let path=(alias[field]||field).split(".");
-  if(path[0]==="saves"||path[0]==="skills")path=["proficiencies",...path];
-  let parent=sheet;
-  for(const key of path.slice(0,-1))parent=parent&&typeof parent==="object"&&Object.hasOwn(parent,key)?parent[key]:null;
-  const last=path[path.length-1];
-  if(!parent||typeof parent!=="object"||!Object.hasOwn(parent,last)){warn("override-unknown","Unknown override field: "+field,{field});continue;}
-  const current=parent[last];
-  if(current&&typeof current==="object"&&!Array.isArray(current)){
-   const inner=["value","bonus","max"].find(k=>Object.hasOwn(current,k));
-   if(!inner){warn("override-unknown","Unknown override field: "+field,{field});continue;}
-   overridden.push({field,derived:current[inner],value});current[inner]=value;
-  }else{overridden.push({field,derived:current,value});parent[last]=value;}
-  if(field==="speed")sheet.speeds.walk=value;
+  if(field==="ac"){overridden.push({field,derived:sheet.ac.value,value});sheet.ac.value=value;}
+  else if(field==="hpMax"){overridden.push({field,derived:sheet.hp.max,value});sheet.hp.max=value;}
+  else if(field==="speed"){overridden.push({field,derived:sheet.speed,value});sheet.speed=value;sheet.speeds.walk=value;}
  }
  return sheet;
 }
@@ -930,9 +989,9 @@ function deriveLevelUp(input,classId,catalogs){
 // tracker all roll what the derived sheet says.
 function rollBonuses(derived){
  const p=derived.proficiencies,first=Object.values(derived.spellcasting.classes)[0]||derived.spellcasting.racial;
- const whole=v=>clamp(Math.round(num(v)),-99,99);
- const out={init:whole(derived.initiative),saves:Object.fromEntries(ABIL.map(k=>[k,whole(p.saves[k].bonus)])),checks:Object.fromEntries(ABIL.map(k=>[k,whole(derived.checks[k])])),skills:Object.fromEntries(SKILL_NAMES.map(n=>[n,whole(p.skills[n].bonus)]))};
- if(first)out.spell=whole(first.attackBonus);
+ const bonus=v=>clamp(Math.round(num(v)),-99,99,0);
+ const out={init:bonus(derived.initiative),saves:Object.fromEntries(ABIL.map(k=>[k,bonus(p.saves[k].bonus)])),checks:Object.fromEntries(ABIL.map(k=>[k,bonus(derived.checks[k])])),skills:Object.fromEntries(SKILL_NAMES.map(n=>[n,bonus(p.skills[n].bonus)]))};
+ if(first)out.spell=bonus(first.attackBonus);
  return out;
 }
 // One row of the sheet's attack list. A spell that calls for a saving throw
@@ -940,8 +999,8 @@ function rollBonuses(derived){
 // dice and the damage type.
 function attackRow(a,text){
  const saving=a.toHit==null&&a.saveDc;
- const row={name:text(a.name,40),hit:clamp(a.toHit==null?0:a.toHit,-10,30)};
- if(saving&&ABIL.includes(a.save)){row.dmg=text(a.damage+(a.damageType?" "+a.damageType:""),40);row.save={dc:clamp(Math.round(a.saveDc),1,40),abil:a.save};}
+ const row={name:text(a.name,40),hit:clamp(a.toHit==null?0:Math.round(a.toHit),-10,30,0)};
+ if(saving&&ABIL.includes(a.save)){row.dmg=text(a.damage+(a.damageType?" "+a.damageType:""),40);row.save={dc:clamp(Math.round(a.saveDc),1,40,10),abil:a.save};}
  else row.dmg=text((saving?"DC "+a.saveDc+" ":"")+a.damage+(a.damageType?" "+a.damageType:""),40);
  return row;
 }
@@ -966,10 +1025,10 @@ function toLegacySheet(derived,build){
  return {
   cls:text(derived.classes.map(c=>c.name+" "+c.level).join(" / "),40),
   race:text(derived.race.name,40),
-  level:derived.level,ac:clamp(Math.round(derived.ac.value),0,40),hpMax:clamp(Math.round(derived.hp.max),1,999),speed:clamp(Math.round(derived.speed),0,200),
+  level:clamp(Math.round(derived.level),1,20,1),ac:clamp(Math.round(derived.ac.value),0,40,10),hpMax:clamp(Math.round(derived.hp.max),1,999,1),speed:clamp(Math.round(derived.speed),0,200,30),
   hitDice:text(derived.hp.hitDiceText,40),
-  abil:Object.fromEntries(ABIL.map(k=>[k,derived.abilities[k].score])),
-  saves:Object.fromEntries(ABIL.map(k=>[k,derived.proficiencies.saves[k].proficient])),
+  abil:Object.fromEntries(ABIL.map(k=>[k,clamp(Math.round(derived.abilities[k].score),1,30,10)])),
+  saves:Object.fromEntries(ABIL.map(k=>[k,derived.proficiencies.saves[k].proficient===true])),
   skills:Object.fromEntries(SKILL_NAMES.map(n=>[n,derived.proficiencies.skills[n].expertise?2:derived.proficiencies.skills[n].proficient?1:0])),
   spellAbil:first&&["int","wis","cha"].includes(first.ability)?first.ability:"",
   attacks:derived.attacks.slice(0,12).map(a=>attackRow(a,text)),
@@ -985,5 +1044,5 @@ const effectTemplates={
  rage:()=>({id:"rage",stack:"unique",duration:{kind:"rounds",rounds:10},operations:[{kind:"grant",category:"ability",id:"rage"},...["bludgeoning","piercing","slashing"].map(damage=>({kind:"defense",damage,mode:"resistance"}))]}),
  mageArmor:()=>({id:"mage-armor",stack:"unique",duration:{kind:"event",event:"dismiss"},removeOn:["long-rest"],operations:[{kind:"grant",category:"spell",id:"mage-armor"}]})
 };
-return {deriveSheet,deriveLevelUp,toLegacySheet,rollBonuses,effectTemplates,SKILLS:{...SKILLS},CONDITIONS:Object.keys(CONDITIONS)};
+return {deriveSheet,deriveLevelUp,toLegacySheet,rollBonuses,effectTemplates,OVERRIDES,cleanOverrides,cleanRaceCustom,cleanUses,SKILLS:{...SKILLS},CONDITIONS:Object.keys(CONDITIONS)};
 });

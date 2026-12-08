@@ -4,7 +4,7 @@
 
 ```js
 const { deriveSheet, deriveLevelUp, toLegacySheet, effectTemplates } = require("./engine/derive-sheet");
-const sheet = deriveSheet(build, catalogs, options);
+const sheet = deriveSheet(build, catalogs);
 ```
 
 Rules numbers follow the SRD 5.1 (`app/catalogs/srd-5.1/SRD_CC_v5.1.pdf`, see `LICENSE-SRD.md`). The module stores numbers, ids and short names only.
@@ -13,8 +13,6 @@ Rules numbers follow the SRD 5.1 (`app/catalogs/srd-5.1/SRD_CC_v5.1.pdf`, see `L
 
 `catalogs` is a plain object of arrays; every key is optional: `weapons`, `armor`, `gear`, `tools`, `packs`, `magicItems`, `spells`, `feats`, `conditions` (the JSON files in `app/catalogs/srd-5.1/`), plus `subclasses` and `backgrounds` (local definitions in the shapes `subclasses-2014.js` and `backgrounds-2014.js` accept) and `languages`.
 
-`options.effectTargetId` names the ledger target to read (default `"hero"`).
-
 ## Build record
 
 The record is the version 1 record of `character-build.js` with more optional fields. `normalizeBuild` still accepts it unchanged (it ignores the fields it does not know), and `deriveSheet` calls `normalizeBuild` first, so a record that fails there fails here.
@@ -22,7 +20,7 @@ The record is the version 1 record of `character-build.js` with more optional fi
 | Field | Meaning |
 |---|---|
 | `version`, `ruleset`, `baseAbilities`, `backgroundId`, `subclasses` | As in `character-build.js` |
-| `race` | `{id, subraceId}` as before, plus `choices: {ability, skill, language, tool, ancestry, wizardCantrip}` (arrays, the keys `races-2014.js` uses) or `custom: {name, size, speed, darkvision, bonuses, languages, skills, tools, weapons, resistances, traits, hpPerLevel}` for a campaign race |
+| `race` | `{id, subraceId}` as before, plus `choices: {ability, skill, language, tool, ancestry, wizardCantrip}` (arrays, the keys `races-2014.js` uses) or `custom: {name, size, speed, darkvision, bonuses, languages, skills, tools, weapons, resistances, traits, hpPerLevel, innateSpells: [{id, level, slotLevel, uses, recovery}], spellAbility}` for a campaign race. `custom` is read through `cleanRaceCustom`: the ranges of a rules-catalog race, whole numbers only, bounded lists; what does not fit is left out |
 | `advancement[]` | `{classId, hpRoll}` as before, plus `asi: {str: 2}` or `{str: 1, dex: 1}`, or `feat: "id"` or an inline feat, at that class level |
 | `background` | `{skillReplacements, toolReplacements, tools, languages}`: the picks for `backgroundId` |
 | `choices.skills` | `{classId: [skill names]}`: class skill picks (first class: its full count; later classes: the multiclass grant) |
@@ -32,7 +30,7 @@ The record is the version 1 record of `character-build.js` with more optional fi
 | `equipment[]` | An id, or `{id, name, equipped, attuned, quantity, bonus, baseItemId, offHand}` plus inline numbers. `equipped` defaults to true. `bonus` picks +1, +2 or +3 for a catalog item that offers it; `baseItemId` names the weapon or armour a generic magic item is made of |
 | `spells[]` | An id, or `{id, classId, prepared, source, arcanum, anyList}` plus inline spell fields. Only entries with no `source` (or `"class"`) count against known, prepared and cantrip limits |
 | `feats[]`, `features[]` | Ids (looked up in `custom`) or inline entries |
-| `effects` | A ledger from `effects.js`, or an array of effect definitions applied to the target |
+| `effects` | An array of effect definitions (at most 32). Each is checked by `normalizeDefinition` in `effects.js`; one that fails is ignored with a warning. A ready-made ledger is not read |
 | `conditions[]` | Condition ids, or `{id: "exhaustion", level: 3}` |
 | `custom` | Campaign entries looked up before the SRD catalogs: `{weapons, armor, items, spells, feats, features, subclasses, backgrounds}` |
 | `overrides` | `{field: value}`, see below |
@@ -53,7 +51,7 @@ On a weapon, `attackBonus` and `damageBonus` belong to that weapon. On any other
 | Field | Contents |
 |---|---|
 | `level`, `proficiencyBonus`, `classes[]`, `race`, `background`, `size` | Identity |
-| `abilities.<key>` | `{score, mod, permanent}`. `permanent` is base + race + improvements; `score` adds items and effects |
+| `abilities.<key>` | `{score, mod, permanent}`. `permanent` is base + race + improvements + the ability increases of feats (neither goes above 20); `score` adds items and effects |
 | `hp` | `{max, hitDice: {die: count}, hitDiceText, sources[]}` |
 | `ac` | `{value, formula, sources[]}` |
 | `speed`, `speeds`, `senses`, `passive`, `initiative`, `checks`, `languages` | `checks`: plain ability checks by ability |
@@ -82,13 +80,15 @@ On a weapon, `attackBonus` and `damageBonus` belong to that weapon. On any other
 
 ## Effects and conditions
 
-Effect operations are read through `summarizeEffects`: `add`, then `set`, then `minimum` and `maximum`, on ability scores, `ac`, `speed`, `attack`, `damage`, `criticalThreshold`, `saves`, `abilityChecks`, `spellAttack`, `spellDc`, `hpMax` and `initiative`. `attack` applies to weapon and spell attacks. Roll modes and defences are passed through. The ledger is never changed.
+Effect operations are read through `summarizeEffects`: `add`, then `set`, then `minimum` and `maximum`, on ability scores, `ac`, `speed`, `attack`, `damage`, `criticalThreshold`, `saves`, `abilityChecks`, `spellAttack`, `spellDc`, `hpMax` and `initiative`. `attack` applies to weapon and spell attacks. Roll modes and defences are passed through.
 
 Two states are recognised by a `grant` operation: id `rage` (rage damage on melee Strength attacks, by barbarian level) and id `mage-armor` (13 + Dex without armour). `effectTemplates.rage()` and `effectTemplates.mageArmor()` return ready definitions.
 
 ## Overrides
 
-`overrides` keys: `ac`, `hpMax`, `speed`, `initiative`, `proficiencyBonus`, `passivePerception`, `abilities.<key>`, `saves.<key>`, `skills.<name>`, or any dotted path into the output. An `abilities.<key>` override is applied early, so everything that depends on the score follows. Every other override replaces the final value only.
+`overrides` keys are the numbers the sheet and the builder let a player type over, each a whole number in its range (`OVERRIDES` in `derive-sheet.js`): `ac` 0 to 40, `hpMax` 1 to 999, `speed` 0 to 200, `abilities.<key>` 1 to 30. An `abilities.<key>` override is applied early, so everything that depends on the score follows. The others replace the final value only. Any other key, and a value that is not a whole number in range, is not applied (warning `override-unknown` or `override-invalid`) and `cleanBuild` leaves it out of what is stored.
+
+Every number the derived sheet hands on (hit points, Armor Class, speeds, senses, initiative, passive scores, check, save and skill bonuses) is a finite whole number in a fixed range, whatever the build held: numbers read from a build are kept within ±100000 before they are summed, and `toLegacySheet` keeps `level` within 1 to 20 and each ability score within 1 to 30.
 
 ## Level up and the current sheet
 
@@ -121,7 +121,8 @@ function load(name, sources) {            // sources: {name: file text}
 
 A sheet may carry an optional `build` record. `app/engine/build-sheet.js` connects the two, for the server and for the browser:
 
-- `cleanBuild(raw)` keeps the known build fields as plain data, runs `normalizeBuild`, and refuses a build over 30000 characters of JSON. A refused build fails the whole `sheet` action with status 400 and the reason `Character build not saved: ...`; nothing is stored.
+- `cleanBuild(raw)` keeps the known build fields as plain data, runs `normalizeBuild`, and refuses a build over 30000 characters of JSON. A refused build fails the whole `sheet` action with status 400 and the reason `Character build not saved: ...`; nothing is stored. Inside the known fields it keeps only what is on its lists (`PARTS`, `ITEM`, `FEAT`, `FEATURE`, `SPELL`, `BAG` in `build-sheet.js`): every inline number of an item, feat, feature or campaign entry is a whole number in the range the rules catalog gives that field, texts and lists have a length, an improvement is one or two whole points on known abilities, `effects` are definitions `effects.js` accepts, `conditions` are known ids, `race.custom` goes through `cleanRaceCustom` and `overrides` through `cleanOverrides`. A field or value that does not fit is left out, not refused, so a sheet stored under older rules still saves.
+- `repairStored(sheet, catalogs)` runs once per stored sheet when the server starts: the build is cleaned as above and, when that changed it or a stored number is not usable, the sheet is derived again.
 - `catalogsFor(srdFiles, extras)` gives `deriveSheet` its catalogs: the SRD files as they are, plus the campaign's and the table's own weapons, armour, items, magic items, spells and feats from the rules catalog. Those keep their full id (`custom:weapon:moon-blade-k3x9q1`); SRD entries are named by the file's own id (`longsword`).
 - `applyBuild(sheet, catalogs)` derives and writes the flat fields with `toLegacySheet`, plus `classes`. It runs on every save or patch of such a sheet, on the party-wide level up (one more level of the starting class) and when the class editor changes its class levels.
 
@@ -190,6 +191,8 @@ The three helper files also load under Node (`require`) and are tested in `app/t
 
 Nothing is written until "Save character". "New character" asks Quick (the earlier flow, unchanged) or Guided. A sheet
 without a build shows "Rebuild with the guided builder"; it changes nothing until the builder is saved and the question
-it asks is confirmed, and the old class, race, features, spells and inventory text is then copied into the notes.
+it asks is confirmed, and the old class, race, attack rows, features, spells and inventory text is then copied into the notes
+(`rebuildNotes` in `builder-core.js`). When that does not fit in the 6000 characters of Notes the question says so, the notes
+already there are kept whole and the copy ends with `(cut: too long)`.
 On a built sheet the fields the build fills in are read-only, numbers typed into Armor Class, Max HP, Speed or an
 ability score are stored as `build.overrides`, and the counters under the hit points write `sheet.play`.

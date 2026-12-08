@@ -32,7 +32,6 @@
     return PICKERS.map(([id, label, kind]) => ({ id, label, custom: id === "pack" ? null : kind,
       options: arr(lists[kind]).filter(o => (id === "pack" ? o.pack === true : id === "gear" ? !o.pack : true)).map(o => ({ id: o.id, name: o.name, source: o.source, hint: hint(id, o, context), entry: o })) }));
   }
-  const findOption = (context, id) => PICKERS.flatMap(p => arr(obj(obj(context).options)[p[2]])).find(o => o.id === id);
   // the weapons or armor a "+1 weapon" style magic item can be made from
   function baseOptions(baseItem, context) {
     const b = obj(baseItem), cat = obj(obj(context).catalogs), pool = b.kind === "weapon" ? arr(cat.weapons) : b.kind === "armor" ? arr(cat.armor).filter(a => a.category !== "shield") : b.kind === "shield" ? arr(cat.armor).filter(a => a.category === "shield") : [];
@@ -127,21 +126,21 @@
 
   // ---------- drawing ----------
   function summaryHtml(derived) {
-    const attacks = derived.attacks.map(a => `<div class="eq-atk"><b>${esc(a.name)}</b><span>${a.toHit == null ? "save DC " + a.saveDc + (a.save ? " " + esc(String(a.save).toUpperCase()) : "") : esc(signed(a.toHit)) + " to hit"}</span><span>${esc(a.damage)} ${esc(a.damageType || "")}</span>${
+    const attacks = derived.attacks.map(a => `<div class="eq-atk"><b>${esc(a.name)}</b><span>${a.toHit == null ? "save DC " + esc(a.saveDc) + (a.save ? " " + esc(String(a.save).toUpperCase()) : "") : esc(signed(a.toHit)) + " to hit"}</span><span>${esc(a.damage)} ${esc(a.damageType || "")}</span>${
       a.notes.length ? `<small>${esc(a.notes.join("; "))}</small>` : ""}</div>`).join("");
-    return `<div class="eq-sum"><div class="eq-ac"><b>Armor Class ${derived.ac.value}</b><small>${esc(derived.ac.formula)}</small></div>
-      <h4>Attacks <small>${derived.attacksPerAction > 1 ? derived.attacksPerAction + " attacks each time you take the Attack action" : ""}</small></h4>${attacks}
-      <p class="hint">Attuned magic items: ${derived.attunement.used} of ${derived.attunement.max}.</p></div>`;
+    return `<div class="eq-sum"><div class="eq-ac"><b>Armor Class ${esc(derived.ac.value)}</b><small>${esc(derived.ac.formula)}</small></div>
+      <h4>Attacks <small>${derived.attacksPerAction > 1 ? esc(derived.attacksPerAction) + " attacks each time you take the Attack action" : ""}</small></h4>${attacks}
+      <p class="hint">Attuned magic items: ${esc(derived.attunement.used)} of ${esc(derived.attunement.max)}.</p></div>`;
   }
   function rowsHtml(list) {
     if (!list.length) return `<p class="hint">Nothing yet. Add what your hero carries from the lists below.</p>`;
-    return list.map(r => `<div class="eq-row${r.active || !r.wearable ? "" : " off"}" data-eq="${r.index}"><span class="eq-name"><b>${r.quantity > 1 ? r.quantity + " x " : ""}${esc(r.name)}</b>${r.note ? `<small>${esc(r.note)}</small>` : ""}</span>
+    return list.map(r => `<div class="eq-row${r.active || !r.wearable ? "" : " off"}" data-eq="${r.index}"><span class="eq-name"><b>${r.quantity > 1 ? esc(r.quantity) + " x " : ""}${esc(r.name)}</b>${r.note ? `<small>${esc(r.note)}</small>` : ""}</span>
       ${r.wearable ? `<label class="bd-tog"><input type="checkbox" data-eq-equipped="${r.index}"${r.equipped ? " checked" : ""}> ${r.kind === "weapon" ? "In hand" : r.kind === "armor" || r.kind === "shield" ? "Wearing" : "Using"}</label>` : ""}
       ${r.requiresAttunement ? `<label class="bd-tog"><input type="checkbox" data-eq-attuned="${r.index}"${r.attuned ? " checked" : ""}> Attuned</label>` : ""}
       ${r.kind === "weapon" && r.equipped ? `<label class="bd-tog"><input type="checkbox" data-eq-offhand="${r.index}"${r.offHand ? " checked" : ""}> Off hand</label>` : ""}
-      ${r.bonusChoices ? `<select data-eq-bonus="${r.index}" aria-label="Bonus">${r.bonusChoices.map(n => `<option value="${n}"${n === r.bonus ? " selected" : ""}>+${n}</option>`).join("")}</select>` : ""}
+      ${r.bonusChoices ? `<select data-eq-bonus="${r.index}" aria-label="Bonus">${r.bonusChoices.map(n => `<option value="${esc(n)}"${n === r.bonus ? " selected" : ""}>+${esc(n)}</option>`).join("")}</select>` : ""}
       ${r.baseOptions.length ? `<select data-eq-base="${r.index}" aria-label="Made from">${r.baseOptions.map(o => `<option value="${esc(o.id)}"${o.id === r.baseItemId ? " selected" : ""}>${esc(o.name)}</option>`).join("")}</select>` : ""}
-      ${!r.wearable ? `<input type="number" min="1" max="9999" value="${r.quantity}" data-eq-qty="${r.index}" aria-label="How many">` : ""}
+      ${!r.wearable ? `<input type="number" min="1" max="9999" value="${esc(r.quantity)}" data-eq-qty="${r.index}" aria-label="How many">` : ""}
       <button type="button" class="mini" data-eq-remove="${r.index}">Remove</button></div>`).join("");
   }
   function pickersHtml(list) {
@@ -153,11 +152,11 @@
     const sel = arr(selections);
     return `<div class="bd-group"><h4>Starting equipment for a ${esc(title(kit.classId))}</h4><p class="hint">What a new ${esc(title(kit.classId))} sets out with. Choose one from each list, then add it all at once.</p>${
       kit.choices.map((c, i) => { const cur = c.options.find(o => o.key === obj(sel[i]).key) || c.options[0];
-        return `<select data-start="${i}" class="bd-select">${c.options.map(o => `<option value="${o.key}"${o === cur ? " selected" : ""}>${esc(o.label)}${o.ifProficient ? " (if you are trained with it)" : ""}</option>`).join("")}</select>` +
+        return `<select data-start="${i}" class="bd-select">${c.options.map(o => `<option value="${esc(o.key)}"${o === cur ? " selected" : ""}>${esc(o.label)}${o.ifProficient ? " (if you are trained with it)" : ""}</option>`).join("")}</select>` +
           cur.items.filter(x => x.category).map((x, n) => `<select data-start-pick="${i}" data-n="${n}" class="bd-select" aria-label="${esc(x.label)}">${x.choices.map(o => `<option value="${esc(o.id)}"${o.id === arr(obj(sel[i]).picks)[n] ? " selected" : ""}>${esc(o.name)}</option>`).join("")}</select>`).join(""); }).join("")}
       <p class="hint">And always: ${esc(kit.fixed.label)}.</p><button type="button" data-start-go="1">Add this starting equipment</button></div>`;
   }
 
-  const api = { MAX_ATTUNED, pickers, findOption, baseOptions, rows, addItem, setItem, removeItem, starting, applyStarting, summaryHtml, rowsHtml, pickersHtml, startingHtml };
+  const api = { MAX_ATTUNED, pickers, baseOptions, rows, addItem, setItem, removeItem, starting, applyStarting, summaryHtml, rowsHtml, pickersHtml, startingHtml };
   if (node) module.exports = api; else root.BuilderEquipment = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);

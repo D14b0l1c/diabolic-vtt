@@ -601,9 +601,10 @@ const CONDS = ["blinded", "charmed", "deafened", "frightened", "grappled", "inca
   "petrified", "poisoned", "prone", "restrained", "stunned", "unconscious", "exhaustion 1", "exhaustion 2", "exhaustion 3",
   "exhaustion 4", "exhaustion 5", "exhaustion 6", "concentrating", "bloodied"];
 state.sheets.forEach(healSheet); // sheets loaded from the state file: repair any that were saved incomplete
-// A sheet with a build that was saved before the bonus of each roll was stored with it (sheet.rolls): worked out again now, so
-// the hero panel and the initiative tracker use the derived numbers from the first roll. One that cannot be is left as stored.
-state.sheets.forEach(sh => { if (sh && sh.build && !sh.rolls) { try { BuildSheet.applyBuild(sh, deriveCatalogs()); } catch (e) { console.error("sheet not derived again:", sh.id, e.message); } } });
+// A sheet with a build that was saved before the bonus of each roll was stored with it (sheet.rolls), or before the build was
+// checked as it is now (BuildSheet.repairStored): cleaned and worked out again now, so the hero panel and the initiative tracker
+// use the derived numbers from the first roll. One that cannot be is left as stored.
+state.sheets.forEach(sh => { if (sh && sh.build) { try { BuildSheet.repairStored(sh, deriveCatalogs); } catch (e) { console.error("sheet not derived again:", sh.id, e.message); } } });
 
 // lair note -> its d6 twist table (rows like "| 1-2 | **Name:** effect |")
 function lairTwists(lairUrl) {

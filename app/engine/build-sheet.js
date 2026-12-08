@@ -2,12 +2,14 @@
 // A sheet may carry an optional build record (see docs/derive-sheet.md). This module is the one place that connects such a
 // sheet to the derived-sheet engine, for the server (on every save) and for the browser (through /engine/bundle.js):
 //   cleanBuild   what a client sent, made safe and size-limited, or an error
+//   repairStored a sheet stored before a rule of cleanBuild existed: its build cleaned and its numbers worked out again
 //   catalogsFor  the catalogs deriveSheet reads: the SRD 5.1 files plus campaign and custom entries of the rules catalog
 //   applyBuild   derive and write the flat sheet fields the rest of the tabletop uses; play state is only clamped
 //   trackers / cleanPlay / restPlay   spell slots and limited-use features as counters of what has been used
 // Pure: no I/O, no clock, no randomness.
-const { deriveSheet, toLegacySheet } = require("./derive-sheet");
-const { normalizeBuild } = require("./character-build");
+const { deriveSheet, toLegacySheet, cleanOverrides, cleanRaceCustom, cleanUses, CONDITIONS } = require("./derive-sheet");
+const { normalizeBuild, CLASSES, ABILITIES } = require("./character-build");
+const { normalizeDefinition } = require("./effects");
 
 const BUILD_LIMIT = 30000; // characters of JSON
 const KEYS = ["version", "ruleset", "race", "backgroundId", "background", "baseAbilities", "abilityMethod", "advancement", "subclasses", "choices",
@@ -30,16 +32,108 @@ function plain(v, depth = 0) {
   }
   return out;
 }
+
+// ---- What each part of a build may hold. A check returns the value to keep, or undefined: a field that is not on these lists,
+// or whose value is of the wrong kind or out of range, is left out. Every number is a whole number with a range, every text and
+// list has a length, so nothing a client sends reaches the derived sheet unchecked. The ranges are those the rules catalog
+// gives the same fields (rules-catalog.js FIELDS).
+const ENTRY_ID = /^[A-Za-z0-9][A-Za-z0-9:_-]{0,119}$/;
+const isObj = v => !!v && typeof v === "object" && !Array.isArray(v);
+const int = (lo, hi) => v => (Number.isInteger(v) && v >= lo && v <= hi ? v : undefined);
+const bool = v => (typeof v === "boolean" ? v : undefined);
+const str = max => v => (typeof v === "string" && v.trim() ? v.slice(0, max) : undefined);
+const id = v => (typeof v === "string" && ENTRY_ID.test(v) ? v : undefined);
+const oneOf = (...options) => v => (options.includes(v) ? v : undefined);
+const any = (...checks) => v => { for (const check of checks) { const x = check(v); if (x !== undefined) return x; } return undefined; };
+const list = (count, check) => v => (Array.isArray(v) ? v.map(check).filter(x => x !== undefined).slice(0, count) : undefined);
+const names = (count, max) => list(count, str(max));
+const shape = parts => v => {
+  if (!isObj(v)) return undefined;
+  const out = {};
+  for (const [k, check] of Object.entries(parts)) { if (v[k] == null) continue; const x = check(v[k]); if (x !== undefined) out[k] = x; }
+  return out;
+};
+// an object with free keys: every key passes keyOk, every value its check
+const table = (keyOk, check, max) => v => {
+  if (!isObj(v)) return undefined;
+  const out = {};
+  for (const [k, x] of Object.entries(v)) { if (Object.keys(out).length >= max || !keyOk(k)) continue; const y = check(x); if (y !== undefined) out[k] = y; }
+  return out;
+};
+const dice = any(v => (typeof v === "string" && /^(\d{1,2}d\d{1,3}|\d{1,3})$/.test(v) ? v : undefined), int(0, 999));
+const bonus = int(-10, 10), ability = oneOf(...ABILITIES), classKey = k => CLASSES.includes(k), word = max => k => new RegExp("^[A-Za-z][A-Za-z0-9-]{0," + (max - 1) + "}$").test(k);
+const abilityMap = (lo, hi) => shape(Object.fromEntries(ABILITIES.map(k => [k, int(lo, hi)])));
+const uses = v => cleanUses(v) || undefined;
+// the numbers an item, a feat or a feature may add (docs/derive-sheet.md, "Inline and campaign entries")
+const BAG = { acBonus: bonus, acBonusUnarmoredOnly: bool, attackBonus: bonus, damageBonus: bonus, damageBonusWeapons: list(20, id), saveBonus: bonus, abilityCheckBonus: bonus,
+  initiativeBonus: bonus, speedBonus: int(-60, 60), hpMaxBonus: int(0, 100), hpPerLevel: int(0, 5), spellAttackBonus: bonus, spellDcBonus: bonus,
+  abilityBonus: abilityMap(-4, 4), abilitySet: abilityMap(1, 30), resistances: names(20, 20), immunities: names(20, 20), vulnerabilities: names(20, 20), expertise: names(20, 30),
+  spells: list(20, id), proficiencies: shape({ armor: names(20, 60), weapons: names(20, 60), tools: names(20, 60), skills: names(20, 30), saves: list(6, ability), languages: names(20, 40) }),
+  senses: table(word(30), int(0, 1000), 8), speeds: table(word(30), int(0, 1000), 8), unarmoredAc: shape({ base: int(0, 30), abilities: list(3, ability), allowShield: bool }) };
+const ITEM = { id, name: str(80), equipped: bool, attuned: bool, quantity: int(1, 9999), bonus, baseItemId: id, offHand: bool, proficient: bool,
+  kind: oneOf("weapon", "armor", "shield", "melee", "ranged"), category: oneOf("simple", "martial", "light", "medium", "heavy", "shield"), damage: dice, damageType: str(20), properties: names(10, 30),
+  range: v => (Array.isArray(v) && v.length === 2 && v.every(x => int(0, 5000)(x) !== undefined) ? [v[0], v[1]] : undefined), versatile: dice, baseAc: int(0, 30),
+  dex: any(oneOf("full", "none", "max2", false), v => (typeof v === "string" && /^max\d$/.test(v) ? v : undefined), int(0, 10)), strength: int(0, 30), stealthDisadvantage: bool,
+  attunement: bool, attunementBy: shape({ kind: oneOf("class", "race", "alignment", "spellcaster"), values: names(12, 30) }), charges: shape({ max: int(0, 999), roll: str(20), recharge: str(80) }),
+  consumable: bool, ...BAG };
+const FEAT = { id, name: str(80), prerequisite: str(200), uses, ...BAG };
+const FEATURE = { id, name: str(80), source: str(60), level: int(1, 20), uses, values: table(word(30), any(int(-100000, 100000), str(60)), 12), ...BAG };
+const SPELL = { id, name: str(80), classId: oneOf(...CLASSES), source: v => (typeof v === "string" && /^[a-z][a-z0-9-]{0,39}$/.test(v) ? v : undefined), prepared: bool, arcanum: bool, anyList: bool,
+  ability, level: int(0, 9), school: str(30), ritual: bool, concentration: bool, castingTime: str(160), range: str(80), components: names(3, 2), duration: str(80), classes: names(12, 30),
+  description: names(10, 600), damage: dice, damageType: str(20), attack: oneOf("ranged", "melee"), save: ability, beams: bool };
+// one inline entry: an object with at least an id or a name
+const entry = parts => v => { const out = shape(parts)(v); return out && (out.id !== undefined || out.name !== undefined) ? out : undefined; };
+const ref = parts => any(id, entry(parts)); // named by id, or given inline
+const condition = any(oneOf("exhaustion", ...CONDITIONS), v => (isObj(v) && v.id === "exhaustion" ? { id: "exhaustion", ...(int(1, 6)(v.level) ? { level: v.level } : {}) } : isObj(v) && CONDITIONS.includes(v.id) ? { id: v.id } : undefined));
+const effect = v => { try { return normalizeDefinition(v); } catch { return undefined; } };
+// one improvement: whole points on known abilities, two in all (one while the second is still to be chosen)
+function cleanAsi(v) {
+  if (!isObj(v)) return undefined;
+  const out = {}; let total = 0;
+  for (const k of ABILITIES) if (int(1, 2)(v[k]) !== undefined) { out[k] = v[k]; total += v[k]; }
+  return total === 1 || total === 2 ? out : undefined;
+}
+const PARTS = {
+  choices: shape({ skills: table(classKey, names(20, 30), 12), tools: table(classKey, names(20, 60), 12), languages: names(40, 40), options: table(classKey, table(word(40), names(30, 60), 30), 12) }),
+  background: shape({ skillReplacements: names(4, 30), toolReplacements: names(4, 60), tools: names(4, 60), languages: names(4, 40) }),
+  equipment: list(400, ref(ITEM)), spells: list(400, ref(SPELL)), feats: list(40, ref(FEAT)), features: list(40, ref(FEATURE)), conditions: list(20, condition), effects: list(32, effect),
+  // campaign entries looked up before the catalogs. Subclasses and backgrounds are checked in full by the engine's own
+  // catalogs (subclasses-2014.js, backgrounds-2014.js) each time the sheet is derived; here they are only counted.
+  custom: shape({ weapons: list(40, entry(ITEM)), armor: list(40, entry(ITEM)), items: list(40, entry(ITEM)), spells: list(40, entry(SPELL)), feats: list(40, entry(FEAT)),
+    features: list(40, entry(FEATURE)), subclasses: list(20, v => (isObj(v) ? v : undefined)), backgrounds: list(20, v => (isObj(v) ? v : undefined)) }),
+};
 function cleanBuild(raw) {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) throw new TypeError("Invalid build");
   const b = {};
   for (const k of KEYS) if (raw[k] !== undefined && raw[k] !== null) b[k] = plain(raw[k]);
   for (const k of ["equipment", "spells", "feats", "features", "conditions"]) if (b[k] !== undefined && !Array.isArray(b[k])) throw new TypeError("Invalid " + k);
   for (const k of ["choices", "custom", "background", "overrides"]) if (b[k] !== undefined && (typeof b[k] !== "object" || Array.isArray(b[k]))) throw new TypeError("Invalid " + k);
+  for (const [k, check] of Object.entries(PARTS)) if (b[k] !== undefined) { const v = check(b[k]); if (v === undefined) delete b[k]; else b[k] = v; }
+  // Overrides: only the numbers the sheet and the builder offer to change, each a whole number in its range (OVERRIDES in
+  // derive-sheet.js). Any other key or number is left out, so a sheet stored before this rule still saves.
   if (b.overrides) {
-    const entries = Object.entries(b.overrides);
-    if (entries.length > 40 || entries.some(([k, v]) => !/^[A-Za-z][\w .'-]{0,59}$/.test(k) || typeof v !== "number")) throw new TypeError("Invalid overrides");
+    if (Object.values(b.overrides).some(v => typeof v !== "number")) throw new TypeError("Invalid overrides");
+    b.overrides = cleanOverrides(b.overrides);
+    if (!Object.keys(b.overrides).length) delete b.overrides;
   }
+  if (isObj(b.race)) {
+    const r = b.race, race = { id: r.id };
+    if (r.subraceId !== undefined) race.subraceId = r.subraceId;
+    const picks = table(word(20), names(10, 60), 8)(r.choices), from = id(r.ref);
+    if (picks) race.choices = picks;
+    if (from !== undefined) race.ref = from;
+    if (isObj(r.custom)) race.custom = cleanRaceCustom(r.custom);
+    b.race = race;
+  }
+  if (isObj(b.baseAbilities)) b.baseAbilities = Object.fromEntries(ABILITIES.map(k => [k, b.baseAbilities[k]]));
+  if (Array.isArray(b.advancement)) b.advancement = b.advancement.map(e => {
+    if (!isObj(e)) return e; // normalizeBuild refuses it below
+    const out = { classId: e.classId }, asi = cleanAsi(e.asi), feat = ref(FEAT)(e.feat);
+    if (e.hpRoll != null) out.hpRoll = e.hpRoll;
+    if (asi) out.asi = asi;
+    if (feat !== undefined) out.feat = feat;
+    return out;
+  });
   if (b.abilityMethod !== undefined && !["standard", "point-buy", "manual"].includes(b.abilityMethod)) delete b.abilityMethod;
   if (b.inventoryNotes !== undefined && typeof b.inventoryNotes !== "string") delete b.inventoryNotes;
   normalizeBuild(b); // version, ruleset, race, classes, levels, base scores: throws on anything it does not accept
@@ -105,9 +199,27 @@ function applyBuild(sheet, catalogs) {
   const derived = deriveSheet(sheet.build, catalogs);
   Object.assign(sheet, toLegacySheet(derived, sheet.build));
   sheet.classes = derived.classes.map(c => ({ classId: c.id, level: c.level }));
-  if (Number.isFinite(sheet.hp)) sheet.hp = Math.min(sheet.hp, sheet.hpMax);
+  sheet.hp = Number.isFinite(sheet.hp) ? Math.min(sheet.hp, sheet.hpMax) : sheet.hpMax;
   sheet.play = cleanPlay(sheet.play, derived);
   return derived;
+}
+// A sheet as it was stored, perhaps before a rule of cleanBuild existed: its build is cleaned and, when that changed it or a
+// stored number is not usable, the sheet is derived again. Throws when the build cannot be read at all; true when the sheet
+// was changed. catalogs: a function giving the catalogs, called only when they are needed.
+function repairStored(sheet, catalogs) {
+  if (!sheet || typeof sheet !== "object" || sheet.build == null) return false;
+  const build = cleanBuild(sheet.build);
+  const sound = Number.isInteger(sheet.level) && sheet.level >= 1 && sheet.level <= 20 && Number.isFinite(sheet.hpMax) && Number.isFinite(sheet.hp) && Number.isFinite(sheet.ac) && !!sheet.rolls;
+  if (sound && sameData(build, sheet.build)) return false;
+  sheet.build = build;
+  applyBuild(sheet, catalogs());
+  return true;
+}
+function sameData(a, b) {
+  if (a === b) return true;
+  if (!a || !b || typeof a !== "object" || typeof b !== "object" || Array.isArray(a) !== Array.isArray(b)) return false;
+  const keys = Object.keys(a);
+  return keys.length === Object.keys(b).length && keys.every(k => Object.hasOwn(b, k) && sameData(a[k], b[k]));
 }
 // One more level in the starting class (the party-wide "+1 level"); the player can move it to another class in the builder.
 function levelUp(build) {
@@ -137,4 +249,4 @@ function setClassLevels(build, rows) {
   return b;
 }
 
-module.exports = { BUILD_LIMIT, EXTRA_KINDS, cleanBuild, catalogsFor, applyBuild, trackers, cleanPlay, restPlay, levelUp, setClassLevels };
+module.exports = { BUILD_LIMIT, EXTRA_KINDS, cleanBuild, repairStored, catalogsFor, applyBuild, trackers, cleanPlay, restPlay, levelUp, setClassLevels };
