@@ -6,6 +6,84 @@ const sub=(a,b)=>({x:a.x-b.x,y:a.y-b.y});
 const finitePoint=p=>p&&Number.isFinite(p.x)&&Number.isFinite(p.y);
 const inside=p=>finitePoint(p)&&p.x>=0&&p.x<=1&&p.y>=0&&p.y<=1;
 const copy=p=>({x:p.x,y:p.y});
+const on=(p,s)=>{
+  const a=sub(p,s.a),b=sub(s.b,s.a),len=Math.hypot(b.x,b.y);
+  return len>0&&Math.abs(cross(a,b))<=EPS*len&&a.x*b.x+a.y*b.y>=-EPS*len&&a.x*b.x+a.y*b.y<=len*len+EPS*len;
+};
+function contains(poly,p){
+  let hit=false;
+  for(let i=0,j=poly.length-1;i<poly.length;j=i++){
+    const a=poly[i],b=poly[j];
+    if((a.y>p.y)!==(b.y>p.y)&&p.x<(b.x-a.x)*(p.y-a.y)/(b.y-a.y)+a.x)hit=!hit;
+  }
+  return hit;
+}
+// Enclosed regions: the bounded faces of the planar arrangement of the wall
+// and door lines. Every line is cut where another ends on it or crosses it
+// (T-junctions, shared and overlapping walls), equal pieces are merged, and
+// each face is walked once with its inside on the left. This is exact for
+// walls in any direction, diagonal ones included; a fill over squares is not.
+// Coordinates and areas are fractions of the picture. Each region has its
+// corners in order (poly), the area inside its outer boundary (area), the
+// area inside the outline of the joined walls it belongs to (outline), its
+// boundary pieces (edges: a, b, wall, door, and outer when the other side is
+// not a region) and door: a door lies on its boundary, inner islands included.
+function regions(walls,doors){
+  const lines=[...walls.map(w=>({wall:w,a:w.a,b:w.b})),...doors.map(d=>({a:d.a,b:d.b}))].filter(l=>l.a.x!==l.b.x||l.a.y!==l.b.y);
+  for(const l of lines)l.cuts=[l.a,l.b];
+  for(let i=0;i<lines.length;i++)for(let j=i+1;j<lines.length;j++){
+    const s=lines[i],t=lines[j],u=sub(s.b,s.a),v=sub(t.b,t.a),det=cross(u,v);
+    for(const p of [t.a,t.b])if(on(p,s))s.cuts.push(p);
+    for(const p of [s.a,s.b])if(on(p,t))t.cuts.push(p);
+    if(Math.abs(det)<=EPS*Math.hypot(u.x,u.y)*Math.hypot(v.x,v.y))continue;
+    const q=sub(t.a,s.a),k=cross(q,v)/det,z=cross(q,u)/det;
+    if(k>EPS&&k<1-EPS&&z>EPS&&z<1-EPS){const p={x:s.a.x+k*u.x,y:s.a.y+k*u.y};s.cuts.push(p);t.cuts.push(p);}
+  }
+  const nodes=new Map(),halves=new Map();
+  const node=p=>{const k=Math.round(p.x*1e9)+","+Math.round(p.y*1e9);if(!nodes.has(k))nodes.set(k,{k,p,out:[]});return nodes.get(k);};
+  for(const l of lines){
+    const d=sub(l.b,l.a),at=p=>(p.x-l.a.x)*d.x+(p.y-l.a.y)*d.y,stops=l.cuts.slice().sort((p,q)=>at(p)-at(q)).map(node);
+    for(let i=1;i<stops.length;i++){
+      const from=stops[i-1],to=stops[i];
+      if(from===to)continue;
+      let h=halves.get(from.k+">"+to.k);
+      if(!h){
+        const piece={wall:l.wall,door:false},back={from:to,to:from,piece};
+        h={from,to,piece,twin:back};back.twin=h;from.out.push(h);to.out.push(back);
+        halves.set(from.k+">"+to.k,h);halves.set(to.k+">"+from.k,back);
+      }
+      h.piece.wall??=l.wall;if(!l.wall)h.piece.door=true;
+    }
+  }
+  let groups=0;
+  for(const n of nodes.values()){
+    const angle=h=>Math.atan2(h.to.p.y-n.p.y,h.to.p.x-n.p.x);
+    n.out.sort((x,y)=>angle(x)-angle(y));
+    if(n.group)continue;
+    groups++;
+    for(const todo=[n];todo.length;){const m=todo.pop();if(!m.group){m.group=groups;for(const h of m.out)todo.push(h.to);}}
+  }
+  const found=[],rest=[];
+  for(const first of halves.values()){
+    if(first.face)continue;
+    const face={ring:[],area:0};let h=first;
+    do{h.face=face;face.ring.push(h);face.area+=cross(h.from.p,h.to.p)/2;const o=h.to.out;h=o[(o.indexOf(h.twin)+o.length-1)%o.length];}while(h!==first);
+    (face.area>EPS?found:rest).push(face);
+  }
+  for(const r of found){
+    r.group=r.ring[0].from.group;r.poly=r.ring.map(h=>h.from.p);r.door=r.ring.some(h=>h.piece.door);
+    r.edges=r.ring.map(h=>({a:h.from.p,b:h.to.p,wall:h.piece.wall,door:h.piece.door,outer:!(h.twin.face.area>EPS)}));
+  }
+  // The other faces are the outlines of joined walls, seen from outside. One
+  // lying inside a region of other walls is an island on that region's boundary.
+  for(const o of rest){
+    const group=o.ring[0].from.group,p=o.ring[0].from.p;
+    for(const r of found)if(r.group===group)r.outline=-o.area;
+    const around=found.filter(r=>r.group!==group&&contains(r.poly,p)).sort((x,y)=>x.area-y.area)[0];
+    if(around&&o.ring.some(h=>h.piece.door))around.door=true;
+  }
+  return found.map(({poly,area,outline,edges,door})=>({poly,area,outline,edges,door}));
+}
 function check({config,grid,picture,arrival=[]}){
   const findings=[];
   const add=(level,code,text,where={})=>findings.push({level,code,text,where});
@@ -16,10 +94,6 @@ function check({config,grid,picture,arrival=[]}){
   if(width!==g.width||height!==g.height){add("problem","picture","The grid and picture sizes do not match.");return result();}
   const square=g.squareSizePx??width/g.squaresAcross;
   const distance=(a,b)=>Math.hypot((a.x-b.x)*width,(a.y-b.y)*height)/square;
-  const on=(p,s)=>{
-    const a=sub(p,s.a),b=sub(s.b,s.a),len=Math.hypot(b.x,b.y);
-    return len>0&&Math.abs(cross(a,b))<=EPS*len&&a.x*b.x+a.y*b.y>=-EPS*len&&a.x*b.x+a.y*b.y<=len*len+EPS*len;
-  };
   if(!config){add("advice","empty","Nothing has been set up for this room.");return result();}
   const segments=[];
   for(const [kind,list] of [["wall",config.walls],["door",config.doors],["window",config.windows]]){
@@ -56,67 +130,47 @@ function check({config,grid,picture,arrival=[]}){
     const a=loose[i],b=loose[j],d=distance(a.p,b.p);
     if(a.wall!==b.wall&&d>EPS&&d<1/3)add("problem","gap","Two wall ends almost meet. Sight and light can leak through the gap.",{segments:[ref(a.wall),ref(b.wall)],points:[a.p,b.p]});
   }
-  // Detect fully closed simple wall loops using endpoint-connected components.
-  // Door and window edges are not treated as walls for the trapped-arrival
-  // check. Junctions and crossings are conservatively not called closed loops.
-  const nodes=new Map(),edges=[];
-  const node=p=>{const k=p.x+","+p.y;if(!nodes.has(k))nodes.set(k,{p,edges:[]});return nodes.get(k);};
-  for(const w of walls){
-    if(distance(w.a,w.b)===0)continue;
-    const a=node(w.a),b=node(w.b),e={a,b,wall:w};a.edges.push(e);b.edges.push(e);edges.push(e);
-  }
-  const visited=new Set(),loops=[];
-  // A loop whose every wall runs along a picture edge (within half a square,
-  // as in map-setup-status.js) and which has a wall on all four edges is the
-  // boundary of the whole picture. Arriving inside it is not being trapped.
+  // A region is the whole picture when every boundary piece with no other
+  // region behind it runs along a picture edge (within half a square, as in
+  // map-setup-status.js) and all four edges have one. Arriving inside it is
+  // not being trapped.
   const tx=square/(2*width),ty=square/(2*height),near=(x,y,t)=>Math.max(x,y)<=t+8*Number.EPSILON;
-  const sides=({a:{p:a},b:{p:b}})=>[near(a.y,b.y,ty),near(1-a.x,1-b.x,tx),near(1-a.y,1-b.y,ty),near(a.x,b.x,tx)];
-  for(const first of edges){
-    if(visited.has(first))continue;
-    const component=[],pending=[first],ns=new Set();
-    while(pending.length){const e=pending.pop();if(visited.has(e))continue;visited.add(e);component.push(e);
-      for(const n of [e.a,e.b]){ns.add(n);for(const next of n.edges)if(!visited.has(next))pending.push(next);}}
-    if(component.length<3||[...ns].some(n=>n.edges.length!==2))continue;
-    const poly=[],start=first.a;let cur=start,prev=null;
-    do{poly.push(cur.p);const e=cur.edges.find(e=>e!==prev);prev=e;cur=e.a===cur?e.b:e.a;}while(cur!==start&&poly.length<=component.length);
-    if(cur!==start||poly.length!==component.length)continue;
-    // A door meeting the boundary is an escape option; don't declare trapped.
-    const door=segments.some(s=>s.kind==="door"&&ends(s).some(p=>component.some(e=>on(p,{a:e.a.p,b:e.b.p}))));
-    let area=0;for(let i=0;i<poly.length;i++)area+=cross(poly[i],poly[(i+1)%poly.length]);
-    const along=component.map(sides),whole=along.every(s=>s.includes(true))&&[0,1,2,3].every(i=>along.some(s=>s[i]));
-    loops.push({poly,door,whole,area:Math.abs(area)*width*height/(2*square*square),wall:first.wall});
-  }
-  function contains(poly,p){
-    let hit=false;
-    for(let i=0,j=poly.length-1;i<poly.length;j=i++){
-      const a=poly[i],b=poly[j];
-      if((a.y>p.y)!==(b.y>p.y)&&p.x<(b.x-a.x)*(p.y-a.y)/(b.y-a.y)+a.x)hit=!hit;
-    }
-    return hit;
-  }
+  const sides=({a,b})=>[near(a.y,b.y,ty),near(1-a.x,1-b.x,tx),near(1-a.y,1-b.y,ty),near(a.x,b.x,tx)];
+  const rooms=regions(walls,segments.filter(s=>s.kind==="door")).map(r=>{
+    const along=r.edges.filter(e=>e.outer).map(sides),share=e=>distance(e.a,e.b)/distance(e.wall.a,e.wall.b);
+    // Point at the boundary wall most fully on this region's boundary.
+    const wall=r.edges.filter(e=>e.wall).reduce((best,e)=>best&&share(best)>=share(e)?best:e,null)?.wall;
+    const corners=r.poly.filter((p,i,l)=>Math.abs(cross(sub(p,l[(i||l.length)-1]),sub(l[(i+1)%l.length],p)))>EPS);
+    return {...r,wall,corners,area:r.area*width*height/(square*square),
+      whole:along.every(s=>s.includes(true))&&[0,1,2,3].every(i=>along.some(s=>s[i]))};
+  });
+  const around=p=>rooms.filter(r=>contains(r.poly,p)).sort((a,b)=>a.area-b.area);
   lights.forEach((l,index)=>{
     const p=l?.position;if(!inside(p)){add("problem","light-outside","A light is outside the picture.",{kind:"light",index,...(finitePoint(p)?{point:copy(p)}:{})});return;}
     if(walls.some(w=>on(p,w)))add("problem","light-on-wall","Move this light off the wall.",{kind:"light",index,point:copy(p)});
-    else if(loops.some(l=>!l.door&&l.area<1&&contains(l.poly,p)))add("problem","light-small-room","This light is inside a closed space smaller than one square.",{kind:"light",index,point:copy(p)});
+    else if(around(p).slice(0,1).some(r=>!r.door&&r.area<1))add("problem","light-small-room","This light is inside a closed space smaller than one square.",{kind:"light",index,point:copy(p)});
   });
   const positions=Array.isArray(arrival)?arrival:[];
-  const trappedLoops=new Set();
+  const shut=new Set();
   positions.forEach((p,index)=>{
     if(!inside(p)){add("problem","arrival-outside","A hero arrival point is outside the picture.",{index});return;}
     if(blockers.some(s=>on(p,s)))add("problem","arrival-on-wall","A hero would arrive on a wall or closed door.",{index,point:copy(p)});
     else{
-      const trapped=loops.filter(l=>!l.door&&!l.whole&&contains(l.poly,p));
-      if(trapped.length){
+      // Trapped: the innermost region around the arrival has no door anywhere
+      // on its boundary and is not the whole picture. Where its doors lead is
+      // not followed. The doorless regions around it then give no advice.
+      const [own,...outer]=around(p),sealed=r=>!r.door&&!r.whole;
+      if(own&&sealed(own)){
         add("problem","arrival-trapped","A hero would arrive inside walls with no door.",{index,point:copy(p)});
-        for(const l of trapped)trappedLoops.add(l);
+        for(const r of [own,...outer.filter(sealed)])shut.add(r);
       }
     }
   });
-  // The existing view can select one wall and mark every corner of a loop.
-  // A trapped arrival is already a stronger finding for that same loop.
-  for(const l of loops){
-    if(!l.door&&!l.whole&&l.area>=1-EPS&&!trappedLoops.has(l))
-      add("advice","room-no-door","A closed room has no door. Nobody can see into it or walk in.",{...ref(l.wall),points:l.poly.map(copy)});
+  // The existing view can select one wall and mark every corner of a region.
+  // A trapped arrival is already a stronger finding for that same region.
+  for(const r of rooms){
+    if(!r.door&&!r.whole&&r.area>=1-EPS&&!shut.has(r))
+      add("advice","room-no-door","A closed room has no door. Nobody can see into it or walk in.",{...ref(r.wall),points:r.corners.map(copy)});
   }
   if(config.ambient==="dark"&&!lights.some(l=>l?.dimFeet>0))
     add("advice","dark","This room has no light. Only heroes with darkvision can see.");
@@ -164,4 +218,4 @@ function check({config,grid,picture,arrival=[]}){
   }
   return {...result(),budget};
 }
-module.exports=Object.freeze({check});
+module.exports=Object.freeze({check,regions});
