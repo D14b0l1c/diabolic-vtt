@@ -101,6 +101,7 @@
   function snap(p,grid,mode="crossing",options={}){
     p=point(p);
     const {width,height}=sizeOf(grid);
+    let endpoint=null;
     if(options.doc){
       const tolerance=number(options.tolerancePx??0,0,100000,"snap tolerance");
       let best=null;
@@ -108,21 +109,29 @@
         const d=Math.hypot((p.x-e.point.x)*width,(p.y-e.point.y)*height);
         if(d<=tolerance&&(!best||d<best.d))best={d,point:e.point};
       }
-      if(best)return {...best.point};
+      if(best)endpoint=best.point;
     }
-    if(mode==="none")return p;
+    if(mode==="none")return endpoint?{...endpoint}:p;
     if(!["crossing","centre","half"].includes(mode))throw new TypeError("Unknown snap mode");
     const size=number(grid.squareSizePx??width/grid.squaresAcross,Number.MIN_VALUE,100000,"square size");
     const ox=number(grid.offsetXPx??0,0,size,"x offset"),oy=number(grid.offsetYPx??0,0,size,"y offset");
     if(ox===size||oy===size)throw new RangeError("Grid offsets must be smaller than a square");
     const step=mode==="half"?size/2:size,phase=mode==="centre"?size/2:0;
-    function axis(v,limit,offset){
+    function axis(v,limit,offset,joined){
       const origin=offset+phase,min=Math.ceil(-origin/step),max=Math.floor((limit-origin)/step);
-      if(max<min)throw new RangeError("No grid snap point inside picture");
-      const n=Math.min(max,Math.max(min,Math.round((v*limit-origin)/step)));
-      return Math.max(0,Math.min(1,(origin+n*step)/limit));
+      const pixel=v*limit;
+      const n=Math.min(max,Math.max(min,Math.round((pixel-origin)/step)));
+      const lattice=max>=min?Math.max(0,Math.min(limit,origin+n*step)):null;
+      const edge=pixel<=limit/2?0:limit,edgeDistance=Math.abs(pixel-edge);
+      // The picture boundary is an additional snap target, even when the
+      // final square is incomplete. Exact edge clicks stay on that edge.
+      if(edgeDistance<=size/2&&(edgeDistance===0||lattice===null||edgeDistance<Math.abs(pixel-lattice)))
+        return edge/limit;
+      if(joined!==undefined)return joined;
+      if(lattice===null)return edge/limit;
+      return lattice/limit;
     }
-    return {x:axis(p.x,width,ox),y:axis(p.y,height,oy)};
+    return {x:axis(p.x,width,ox,endpoint?.x),y:axis(p.y,height,oy,endpoint?.y)};
   }
   // Distances are measured in picture pixels, not normalized coordinates.
   // Nearest candidate wins; at equal distance prefer endpoint over light
