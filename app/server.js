@@ -161,6 +161,7 @@ function catalog() {
 
 // ---------- state ----------
 let state = { map: null, tokens: [], chat: [], sheets: [], grid: {}, groups: [], init: {}, progress: {}, visits: {}, expedition: null, encounterRolls: [], monsterCombatRolls: [],
+  teams: {}, sent: [], fought: {}, // expedition group per hero id (1-6) · groups sent into a lair and not back yet · rooms fought in this round
   campaign: { round: 0, trust: 0, essences: [], clues: [false, false, false, false, false], lockL: null } };
 try { state = Object.assign(state, JSON.parse(fs.readFileSync(STATE_FILE, "utf8"))); } catch {}
 if (!state.map) { const m = catalog().maps[0]; state.map = m ? m.url : null; }
@@ -263,16 +264,26 @@ try { rulesCatalog(); } catch (e) { console.error("rules catalog unavailable", e
 
 // ---------- what each screen may see ----------
 const clients = new Set();
+const playingBy = new Map(); // player name -> the hero that player's screen shows right now. Presence only: never saved.
 const isMonster = t => t.kind !== "player" && !t.sheetId;
+// every hero's expedition group number (1 when the DM has not chosen one). Companions have none: they go with their hero.
+function teamsView() { const of = state.teams || {}; return Object.fromEntries(state.sheets.filter(s => !s.role).map(s => [s.id, of[s.id] || 1])); }
+// What players may know of this round's Devil's Die: who is in which group, the door it rolled and that lair's name.
+// Never the monster, how many there are, the twist or the locked level.
+function playerExpedition() {
+  const ex = state.expedition; if (!ex) return null;
+  return { round: ex.round, groups: ex.dest.flatMap(x => x.groups.map(g => ({ g: g.g, heroes: g.heroes || [], door: x.n, lair: x.lair || null }))).sort((a, b) => a.g - b.g) };
+}
 function viewFor(c) {
-  const base = { map: state.map, sheets: state.sheets, grid: state.grid, groups: state.groups };
+  const base = { map: state.map, sheets: state.sheets, grid: state.grid, groups: state.groups, teams: teamsView() };
   if (c.dm) return { ...base, tokens: state.tokens, init: state.init, progress: state.progress, campaign: { ...state.campaign, partyL: partyL(), L: monsterL() },
-    expedition: state.expedition, visits: state.visits, encounterRolls: state.encounterRolls, monsterCombatRolls: state.monsterCombatRolls };
+    expedition: state.expedition, sent: state.sent || [], fought: state.fought || {}, visits: state.visits, encounterRolls: state.encounterRolls, monsterCombatRolls: state.monsterCombatRolls };
   const tokens = state.tokens.filter(t => !t.hidden).map(t => isMonster(t) ? { ...t, hp: undefined, hpMax: undefined, ...(t.hpMax && t.hp <= 0 ? { down: true } : {}) } : t);
   const init = {};
   for (const [m, it] of Object.entries(state.init))
-    init[m] = { ...it, order: it.order.map(o => o.hidden ? { id: o.id, name: "???", hidden: true } : { id: o.id, name: o.name, tokenId: o.tokenId, value: o.hero ? o.value : undefined, hero: o.hero }) };
-  return { ...base, tokens, init, encounterRolls: state.encounterRolls.filter(r => r.owner === c.name && r.status === "pending" && state.sheets.some(sh => sh.id === r.sheetId && sh.owner === c.name && sh.room === r.map)).map(({id,label,sheetId,expr,adv})=>({id,label,sheetId,expr,adv})), campaign: { round: state.campaign.round } };
+    init[m] = { ...it, order: it.order.map(o => o.hidden ? { id: o.id, name: "???", hidden: true } : { id: o.id, name: o.name, tokenId: o.tokenId, value: o.hero && !o.pending ? o.value : undefined, hero: o.hero, ...(o.pending ? { pending: true } : {}) }) };
+  return { ...base, tokens, init, encounterRolls: state.encounterRolls.filter(r => r.owner === c.name && r.status === "pending" && state.sheets.some(sh => sh.id === r.sheetId && sh.owner === c.name && sh.room === r.map)).map(({id,label,sheetId,expr,adv})=>({id,label,sheetId,expr,adv})), campaign: { round: state.campaign.round },
+    expedition: playerExpedition(), sent: (state.sent || []).map(({ key, lair, heroes }) => ({ key, lair, heroes })) };
 }
 function send(c, msg) { c.res.write(`data: ${JSON.stringify(msg)}\n\n`); }
 function broadcast(msg, dmOnly) { for (const c of clients) if (!dmOnly || c.dm) send(c, msg); }
@@ -298,10 +309,14 @@ function channel(a) { // "public" | "dm" | "to:<name>" | "group:<id>"
   const g = ch.startsWith("group:") && state.groups.find(g => g.id === ch.slice(6));
   return g ? { group: g.id, groupName: g.name } : {};
 }
-function presence() {
-  const users = [...new Map([...clients].filter(c => c.name).map(c => [c.name, { name: c.name, dm: c.dm }])).values()];
-  broadcast({ type: "presence", users });
+// who is connected, and for a player the hero their screen shows (when they have told us and it is still a hero)
+function presenceUsers() {
+  const here = new Set([...clients].map(c => c.name));
+  for (const n of [...playingBy.keys()]) if (!here.has(n)) playingBy.delete(n);
+  const hero = n => { const id = playingBy.get(n); return id && state.sheets.some(s => s.id === id && !s.role) ? { playing: id } : {}; };
+  return [...new Map([...clients].filter(c => c.name).map(c => [c.name, { name: c.name, dm: c.dm, ...(c.dm ? {} : hero(c.name)) }])).values()];
 }
+function presence() { broadcast({ type: "presence", users: presenceUsers() }); }
 
 function roll(expr, adv) {
   const e = String(expr).replace(/\s/g, "").toLowerCase();
@@ -409,17 +424,28 @@ function lairTwists(lairUrl) {
 const d = n => crypto.randomInt(1, n + 1);
 
 // ---------- initiative (per room) ----------
+// A sheet's initiative modifier comes from one function (client/hero-cues.js initMod), shared with the player's screen.
 function tokenInitMod(t) {
   const sh = t.sheetId && state.sheets.find(s => s.id === t.sheetId);
-  return sh ? Math.floor((sh.abil.dex - 10) / 2) : Math.ceil(monsterL() / 2);
+  return sh ? require("./client/hero-cues.js").initMod(sh) : Math.ceil(monsterL() / 2);
 }
-function initEntry(t) {
-  const mod = tokenInitMod(t), r = crypto.randomInt(1, 21);
+// ask: the DM asked the players to roll. A hero whose token the players can see then waits for its player (pending, no value yet).
+function initEntry(t, ask) {
+  const mod = tokenInitMod(t);
   // a hidden NPC or monster with a sheet is rolled in secret, like any other hidden monster
   const sh = t.sheetId && state.sheets.find(s => s.id === t.sheetId), secret = t.hidden && sh && sh.role;
-  return { id: crypto.randomBytes(4).toString("hex"), tokenId: t.id, name: t.name, value: r + mod, mod, die: r, hero: !!t.sheetId && !secret, hidden: !!t.hidden };
+  const pending = !!ask && !!sh && !sh.role && !t.hidden, r = pending ? null : crypto.randomInt(1, 21);
+  return { id: crypto.randomBytes(4).toString("hex"), tokenId: t.id, name: t.name, value: pending ? null : r + mod, mod, die: r, hero: !!t.sheetId && !secret, hidden: !!t.hidden, ...(pending ? { pending: true } : {}) };
 }
-const sortInit = o => o.sort((a, b) => b.value - a.value || b.mod - a.mod || a.name.localeCompare(b.name));
+// highest first; a hero still waiting for its roll stands at the end
+const sortInit = o => o.sort((a, b) => !!a.pending - !!b.pending || b.value - a.value || b.mod - a.mod || a.name.localeCompare(b.name));
+// after a value changed: sort again and keep the turn on whoever had it (while rolls are awaited nobody has the turn yet)
+function initResort(it, cur) { sortInit(it.order); it.turn = it.waiting ? 0 : Math.max(0, it.order.indexOf(cur)); }
+// one step through the order, forward or back: the DM's Next and Previous, and a player's "End my turn"
+function initStep(it, dir) {
+  if (dir > 0) { it.turn++; if (it.turn >= it.order.length) { it.turn = 0; it.round++; } }
+  else { it.turn--; if (it.turn < 0) { it.turn = it.order.length - 1; it.round = Math.max(1, it.round - 1); } }
+}
 function initAnnounce(entries) {
   const heroes = entries.filter(e => e.hero), others = entries.filter(e => !e.hero);
   const fmt = e => `${e.name} ${e.value} (d20 ${e.die}${e.mod >= 0 ? "+" : ""}${e.mod})`;
@@ -459,6 +485,25 @@ function act(a) {
       break;
     }
     case "remove": state.tokens = state.tokens.filter(t => t.id !== a.id); for (const it of Object.values(state.init)) it.order = it.order.filter(o => o.tokenId !== a.id); break;
+    // which hero a player's screen shows: told to the DM's Online list, not saved, no state change
+    case "playing": {
+      if (dm) return;
+      const sh = state.sheets.find(s => s.id === a.id && !s.role);
+      if (sh) playingBy.set(who, sh.id); else playingBy.delete(who);
+      presence(); return;
+    }
+    // ----- expedition groups: the DM gives each hero a group number (1-6); it is stored with the game -----
+    case "team": {
+      const sh = state.sheets.find(s => s.id === a.id); if (!dm || !sh || sh.role) return; // heroes only: a companion goes with its hero
+      (state.teams = state.teams || {})[sh.id] = num(a.group, 1, 6, 1); break;
+    }
+    // once, from a DM browser that used to keep the groups itself: fills in only the heroes the game has no group for yet
+    case "teamsImport": {
+      if (!dm || !a.teams || typeof a.teams !== "object") return;
+      const of = state.teams = state.teams || {};
+      for (const s of state.sheets) if (!s.role && !Object.hasOwn(of, s.id) && Object.hasOwn(a.teams, s.id) && Number.isFinite(Number(a.teams[s.id]))) of[s.id] = num(a.teams[s.id], 1, 6, 1);
+      break;
+    }
     case "chat": if (clean(a.text, 500)) chat({ who, text: clean(a.text, 500), ...channel(a) }); return;
     case "group": {
       const name = clean(a.name, 30), members = [...new Set([who, ...(Array.isArray(a.members) ? a.members : []).map(m => clean(m)).filter(Boolean)])].slice(0, 12);
@@ -619,11 +664,17 @@ function act(a) {
       if (!dm) return;
       // teams: which heroes travel together, e.g. [["id1","id2"],["id3"]]; without it, just a number of groups
       const ids = new Set(state.sheets.filter(s => !s.role).map(s => s.id)), seen = new Set();
-      const teams = (Array.isArray(a.teams) ? a.teams : []).slice(0, 6).map(t => (Array.isArray(t) ? t : []).filter(id => ids.has(id) && !seen.has(id) && seen.add(id))).filter(t => t.length);
+      let teams = (Array.isArray(a.teams) ? a.teams : []).slice(0, 6).map(t => (Array.isArray(t) ? t : []).filter(id => ids.has(id) && !seen.has(id) && seen.add(id))).filter(t => t.length);
+      // the usual way: neither teams nor a number of groups is sent, and the stored group numbers decide. Each group keeps its number.
+      let numbers = null;
+      if (!Array.isArray(a.teams) && a.groups === undefined) {
+        const by = {}; for (const id of ids) { const k = (state.teams || {})[id] || 1; (by[k] = by[k] || []).push(id); }
+        numbers = Object.keys(by).map(Number).sort((x, y) => x - y); teams = numbers.map(k => by[k]);
+      }
       const n = teams.length || num(a.groups, 1, 6, 1), doors = catalog().doors;
       if (!doors.length) return;
       const L = state.campaign.lockL = partyL();
-      const groups = [...Array(n)].map((_, i) => ({ g: i + 1, d20: d(20), d4: d(4), d6: d(6), heroes: teams[i] || [] }));
+      const groups = [...Array(n)].map((_, i) => ({ g: numbers ? numbers[i] : i + 1, d20: d(20), d4: d(4), d6: d(6), heroes: teams[i] || [] }));
       const dest = {};
       for (const g of groups) { const door = doors.find(x => x.n === g.d20) || {}; (dest[g.d20] = dest[g.d20] || { ...door, n: g.d20, groups: [], built: false }).groups.push(g); }
       state.expedition = { round: state.campaign.round + 1, L, groups, dest: Object.values(dest).sort((x, y) => x.n - y.n) };
@@ -642,6 +693,7 @@ function act(a) {
       const who2 = state.sheets.filter(s => !s.role && x.groups.some(g => (g.heroes || []).includes(s.id)));
       if (!who2.length) return;
       who2.forEach(s => moveHero(s, x.map));
+      markSent(x.map, x.lair || roomLabel(x.map, "a lair"), who2.map(s => s.id));
       chat({ sys: true, text: `${who2.map(s => s.name).join(", ")} ${who2.length > 1 ? "step" : "steps"} through door ${x.n}.` });
       break;
     }
@@ -709,6 +761,7 @@ function act(a) {
       }
       if (groupOpen) {
         selected.forEach(sh=>moveHero(sh,map));
+        markSent(map, lairName, selected.map(sh=>sh.id));
         chat({sys:true,secret:true,text:"Opened lair group: "+selected.map(sh=>sh.name).join(", ")+" → "+lairName+(dest?" (committed expedition)":" (manual encounter setup; no expedition credit)")});
       }
       chat({ sys: true, secret: true, text: `🔒 Encounter in ${lairName} (L ${L}): ` +
@@ -723,10 +776,44 @@ function act(a) {
     // ----- initiative -----
     case "initRoll": {
       if (!dm || !validMap(a.map)) return;
-      const entries = state.tokens.filter(t => t.map === a.map).map(initEntry);
+      const entries = state.tokens.filter(t => t.map === a.map).map(t => initEntry(t));
       if (!entries.length) return;
       state.init[a.map] = { round: 1, turn: 0, order: sortInit(entries) };
+      (state.fought = state.fought || {})[a.map] = true;
       initAnnounce(entries); break;
+    }
+    // "Ask players to roll initiative": monsters, NPCs and companions are rolled now; each hero waits for its player's own roll
+    // (initMine). The DM can roll for whoever is missing (initFill), type a value (initSet) or roll for everyone (initRoll).
+    case "initAsk": {
+      if (!dm || !validMap(a.map)) return;
+      const entries = state.tokens.filter(t => t.map === a.map).map(t => initEntry(t, true));
+      if (!entries.length) return;
+      const waiting = entries.filter(e => e.pending);
+      state.init[a.map] = { round: 1, turn: 0, order: sortInit(entries), ...(waiting.length ? { waiting: true } : {}) };
+      (state.fought = state.fought || {})[a.map] = true;
+      initAnnounce(entries.filter(e => !e.pending));
+      if (waiting.length) chat({ sys: true, text: `Roll initiative! Waiting for: ${waiting.map(e => e.name).join(", ")}.` });
+      break;
+    }
+    // a player's own "Roll initiative": fills in the hero the tracker is waiting for, or joins a fight that is already going.
+    // A hero that already has a value is not rolled again. Honour system, like the hero chooser: no owner check.
+    case "initMine": {
+      const sh = state.sheets.find(s => s.id === a.sheetId && !s.role), t = sh && state.tokens.find(t => t.sheetId === sh.id), it = t && state.init[t.map];
+      if (!it) return;
+      let o = it.order.find(o => o.tokenId === t.id);
+      if (o && !o.pending) return;
+      const cur = it.order[it.turn];
+      if (!o) { o = initEntry(t, true); it.order.push(o); }
+      const r = roll("1d20" + (o.mod >= 0 ? "+" : "") + o.mod);
+      o.die = r.nat; o.value = r.total; delete o.pending;
+      chat({ who, roll: r, label: `${sh.name}: Initiative` });
+      initResort(it, cur); break;
+    }
+    case "initFill": { // the DM rolls for every hero still waiting
+      const it = state.init[a.map]; if (!dm || !it) return;
+      const missing = it.order.filter(o => o.pending); if (!missing.length) return;
+      for (const o of missing) { o.die = crypto.randomInt(1, 21); o.value = o.die + o.mod; delete o.pending; }
+      initAnnounce(missing); initResort(it, it.order[it.turn]); break;
     }
     case "initAdd": {
       const it = state.init[a.map], t = state.tokens.find(t => t.id === a.tokenId);
@@ -737,7 +824,9 @@ function act(a) {
     case "initSet": {
       const it = state.init[a.map]; if (!dm || !it) return;
       const o = it.order.find(o => o.id === a.id); if (!o) return;
-      const cur = it.order[it.turn]; o.value = num(a.value, -10, 60, o.value); sortInit(it.order); it.turn = Math.max(0, it.order.indexOf(cur)); break;
+      const cur = it.order[it.turn], v = num(a.value, -10, 60, o.value);
+      if (v !== null) { o.value = v; if (o.pending) { delete o.pending; o.die = null; } } // a typed value also answers for a hero still waiting
+      initResort(it, cur); break;
     }
     case "initRemove": {
       const it = state.init[a.map]; if (!dm || !it) return;
@@ -745,10 +834,16 @@ function act(a) {
       it.turn = cur && it.order.includes(cur) ? it.order.indexOf(cur) : Math.min(it.turn, Math.max(0, it.order.length - 1)); break;
     }
     case "initNext": case "initPrev": {
-      const it = state.init[a.map]; if (!dm || !it || !it.order.length) return;
-      if (a.type === "initNext") { it.turn++; if (it.turn >= it.order.length) { it.turn = 0; it.round++; } }
-      else { it.turn--; if (it.turn < 0) { it.turn = it.order.length - 1; it.round = Math.max(1, it.round - 1); } }
+      const it = state.init[a.map]; if (!dm || !it || !it.order.length || it.waiting) return; // no turns while rolls are awaited
+      initStep(it, a.type === "initNext" ? 1 : -1);
       break;
+    }
+    // a player's "End my turn": only while the named hero is the one whose turn it is; then exactly the DM's Next.
+    case "initDone": {
+      const it = state.init[a.map], o = it && !it.waiting && it.order[it.turn], t = o && state.tokens.find(t => t.id === o.tokenId);
+      const sh = t && t.sheetId && state.sheets.find(s => s.id === t.sheetId && !s.role);
+      if (!sh || sh.id !== a.sheetId) return;
+      initStep(it, 1); break;
     }
     case "initEnd": if (!dm) return; delete state.init[a.map]; if (a.removeDefeated) removeDefeated(a.map); break;
     // take the defeated (0 HP) campaign monsters of one room off the map; nothing else is touched
@@ -764,6 +859,7 @@ function act(a) {
       const first = (catalog().maps[0] || {}).url || state.map;
       state.campaign = { round: 0, trust: 0, essences: [], clues: [false, false, false, false, false], lockL: null };
       state.expedition = null; state.visits = {}; state.progress = {}; state.init = {}; state.encounterRolls = []; state.monsterCombatRolls = [];
+      state.teams = {}; state.sent = []; state.fought = {}; // every hero is back in group 1, nobody is in a lair
       state.map = first;
       if (a.heroes === "delete") { state.sheets = []; state.tokens = []; }
       else {
@@ -785,8 +881,8 @@ function act(a) {
     }
     case "campaign": {
       if (!dm) return; const c = state.campaign;
-      if ("round" in a) { const r = num(a.round, 0, 10, c.round); if (r !== c.round) { c.lockL = null; if (r > c.round) { state.expedition = null; clearEmptyLairs(); } } c.round = r; }
-      if (a.reset) { c.round = 0; c.lockL = null; state.expedition = null; state.encounterRolls = []; chat({ sys: true, secret: true, text: "🔒 Clock reset to 7:00 PM (round 0)." }); }
+      if ("round" in a) { const r = num(a.round, 0, 10, c.round); if (r !== c.round) { c.lockL = null; if (r > c.round) { state.expedition = null; state.sent = []; state.fought = {}; clearEmptyLairs(); } } c.round = r; }
+      if (a.reset) { c.round = 0; c.lockL = null; state.expedition = null; state.sent = []; state.fought = {}; state.encounterRolls = []; chat({ sys: true, secret: true, text: "🔒 Clock reset to 7:00 PM (expedition round 1 of 10)." }); }
       if ("lock" in a) c.lockL = a.lock ? partyL() : null;
       if ("trust" in a) c.trust = num(a.trust, -10, 10, c.trust);
       if (Array.isArray(a.essences)) { // milestones are never revoked: essenceHigh keeps the most unique Essences bottled at once (campaignReset starts a new campaign object)
@@ -794,7 +890,8 @@ function act(a) {
         c.essenceHigh = Math.min(5, Math.max(Number(c.essenceHigh) || 0, was, c.essences.length));
       }
       if (Array.isArray(a.clues)) c.clues = [0, 1, 2, 3, 4].map(i => !!a.clues[i]);
-      if (a.announce) chat({ sys: true, text: `🕰 The Grandfather Clock strikes. Expedition round ${c.round} of 10.` });
+      // c.round counts the rounds that are over; the round now beginning is the next one (client/expedition.js roundLabel)
+      if (a.announce) chat({ sys: true, text: `🕰 The Grandfather Clock strikes. ${require("./client/expedition.js").roundLabel(c.round)}.` });
       break;
     }
     case "progress": {
@@ -823,7 +920,35 @@ function act(a) {
       if (visit && priorRooms.has(room.url) && !occupied.has(room.url)) visit.open = false;
     }
   }
+  trackRound();
   save(); broadcastState();
+}
+// ----- what follows from an action, kept in one place -----
+// a group that was sent into a lair (embark, or a lair group opened by hand): the players of its heroes are told
+function markSent(map, lair, heroes) {
+  state.sent = (state.sent || []).filter(x => x.map !== map);
+  state.sent.push({ key: crypto.randomBytes(4).toString("hex"), map, lair, heroes });
+}
+function trackRound() {
+  const heroes = state.sheets.filter(sh => !sh.role), ids = new Set(heroes.map(sh => sh.id)), room = id => (heroes.find(sh => sh.id === id) || {}).room;
+  // a group number belongs to a hero: it goes when the hero is deleted or stops being a hero
+  const of = state.teams = state.teams || {};
+  for (const id of Object.keys(of)) if (!ids.has(id)) delete of[id];
+  // this round's doors: sent once every hero of the door is in its lair (however they got there), back once they have all left again
+  for (const x of (state.expedition && state.expedition.dest) || []) {
+    const who = [...new Set(x.groups.flatMap(g => g.heroes || []))].filter(id => ids.has(id));
+    if (!who.length || !x.map) continue;
+    if (who.every(id => room(id) === x.map)) { x.sent = true; x.back = false; }
+    else if (x.sent && !who.some(id => room(id) === x.map)) x.back = true;
+  }
+  // a sent group is forgotten when none of its heroes is in that lair any more
+  state.sent = (state.sent || []).map(x => ({ ...x, heroes: x.heroes.filter(id => ids.has(id)) })).filter(x => x.heroes.some(id => room(id) === x.map));
+  // a tracker that was waiting for rolls starts as soon as nobody is waiting (the last roll came in, or that hero was taken out)
+  for (const it of Object.values(state.init || {})) {
+    if (!it.waiting || it.order.some(o => o.pending)) continue;
+    delete it.waiting; sortInit(it.order); it.turn = 0;
+    if (it.order.length) chat({ sys: true, text: "Everyone has rolled initiative. The fight begins!" });
+  }
 }
 // The middle of the free grid square nearest a spot on a map (x and y as fractions of the map), given the tokens whose squares
 // count as taken. Used wherever a sheet's token is put down without a square being chosen: a hero arriving in a room with no

@@ -5,6 +5,7 @@ const saveOpen = () => localStorage.setItem("dvtt-open", JSON.stringify([...open
 
 function renderStory() {
   if (!isDM()) return;
+  migrateTeams();
   renderDMDiceGuide();
   renderTracker();
   if (storyMap !== viewMap()) { storyMap = viewMap(); drawRoomNotes(); }
@@ -34,10 +35,10 @@ async function renderTracker() {
   box.innerHTML = `<h3>Campaign tracker</h3>
     <div class="trk">
       <div class="clock-box">
-        <div class="clock-now">🕰 <b>${time}</b> · Round <b>${r}</b>/10</div>
-        <div class="clock-btns"><button class="mini" data-a="rminus" title="Move the clock back 30 minutes (one round)" ${r <= 0 ? "disabled" : ""}>− 30 min</button><button class="mini" data-a="rup" title="Move the clock forward 30 minutes (one round) without announcing it" ${r >= 10 ? "disabled" : ""}>+ 30 min</button><button class="mini" data-a="rreset" title="Back to 7:00 PM, round 0">Reset clock</button></div>
-        <label class="clock-set">Set the time <select data-a="rset">${[...Array(11)].map((_, i) => { const mm = 19 * 60 + 30 * i, hh = Math.floor(mm / 60); return `<option value="${i}" ${i === r ? "selected" : ""}>${((hh + 11) % 12) + 1}:${String(mm % 60).padStart(2, "0")} ${hh >= 12 && hh < 24 ? "PM" : "AM"} · round ${i}</option>`; }).join("")}</select></label>
-        <div><button class="mini enc" data-a="rplus" title="Advance one round and announce it to everyone" ${r >= 10 ? "disabled" : ""}>Next round (clock strikes)</button></div>
+        <div class="clock-now">🕰 <b>${time}</b> · <b>${Expedition.roundLabel(r)}</b></div>
+        <div class="clock-btns"><button class="mini" data-a="rminus" title="Move the clock back 30 minutes (one round)" ${r <= 0 ? "disabled" : ""}>− 30 min</button><button class="mini" data-a="rup" title="Move the clock forward 30 minutes (one round) without announcing it" ${r >= 10 ? "disabled" : ""}>+ 30 min</button><button class="mini" data-a="rreset" title="Back to 7:00 PM, expedition round 1">Reset clock</button></div>
+        <label class="clock-set">Set the time <select data-a="rset">${[...Array(11)].map((_, i) => { const mm = 19 * 60 + 30 * i, hh = Math.floor(mm / 60); return `<option value="${i}" ${i === r ? "selected" : ""}>${((hh + 11) % 12) + 1}:${String(mm % 60).padStart(2, "0")} ${hh >= 12 && hh < 24 ? "PM" : "AM"} · ${i >= Expedition.ROUNDS ? "all rounds played" : "round " + Expedition.roundNow(i)}</option>`; }).join("")}</select></label>
+        <div><button class="mini enc" data-a="rplus" title="This round is over: advance the clock 30 minutes and announce the next round to everyone" ${r >= 10 ? "disabled" : ""}>Next round (clock strikes)</button></div>
         <small class="dimtxt">+ / − and "Set the time" change the clock quietly. "Next round" tells the players.</small>
       </div>
       ${dieBox(c)}
@@ -59,32 +60,40 @@ async function renderTracker() {
 // 3 send each group through its door, go to that room and build the encounter
 // the party: hero sheets only. The server stores a role only on NPC and monster sheets, which never join an expedition.
 const partySheets = () => (state.sheets || []).filter(s => !s.role);
-const teamOf = () => { try { return JSON.parse(localStorage.getItem("dvtt-teams") || "{}"); } catch { return {}; } };
-function teams() { // heroes grouped by their number, in number order
-  const by = {}, of = teamOf();
-  for (const s of partySheets()) (by[of[s.id] || 1] = by[of[s.id] || 1] || []).push(s.id);
-  return Object.keys(by).sort((x, y) => x - y).map(k => by[k]);
+// Each hero's group number is kept by the server (state.teams), so it is the same on every device and the players see it.
+// An older version kept it in this browser: that choice is handed to the server once, then forgotten here. The server only
+// fills in heroes it has no group for, so a newer choice made elsewhere is never overwritten.
+let teamsMoved = false;
+function migrateTeams() {
+  if (teamsMoved || !(state.sheets || []).length) return;
+  teamsMoved = true;
+  let old = null; try { old = JSON.parse(localStorage.getItem("dvtt-teams") || "null"); } catch {}
+  if (!old || typeof old !== "object" || !Object.keys(old).length) return localStorage.removeItem("dvtt-teams");
+  Promise.resolve(send({ type: "teamsImport", teams: old })).then(r => { if (r && r.ok) localStorage.removeItem("dvtt-teams"); }).catch(() => {});
 }
 function dieBox(c) {
-  const ex = state.expedition, L = c.L || 1, heroes = partySheets(), of = teamOf(), name = id => (heroes.find(s => s.id === id) || {}).name;
+  const ex = state.expedition, L = c.L || 1, heroes = partySheets(), name = id => (heroes.find(s => s.id === id) || {}).name;
+  const rows = Expedition.teamRows(state.sheets, state.teams), groupsN = Math.max(1, Expedition.groupCount(state.sheets, state.teams));
   let h = `<div class="die"><b>Expedition</b> · monster level <b>L ${L}</b> ${c.lockL ? `<span class="lock">locked</span> <button class="mini" data-a="unlock" title="Use the current highest hero level again">unlock</button>`
     : `<small>(highest hero${c.partyL ? "" : ", none yet"})</small>`}
     <div class="step"><b>1. Who goes together?</b>
-      ${heroes.length ? heroes.map(s => `<label class="team"><span>${esc(s.name)}</span><select data-team="${esc(s.id)}">${[1, 2, 3, 4, 5, 6].map(n => `<option value="${n}" ${(of[s.id] || 1) === n ? "selected" : ""}>Group ${n}</option>`).join("")}</select></label>`).join("")
-        + `<small>Same group number = same door. Give a hero a number of their own to go solo.</small>`
+      ${rows.length ? rows.map(s => `<label class="team"><span>${esc(s.name)} <small class="team-owner">${s.owner ? esc(s.owner) : "no player"}</small></span><select data-team="${esc(s.id)}">${[1, 2, 3, 4, 5, 6].map(n => `<option value="${n}" ${s.group === n ? "selected" : ""}>Group ${n}</option>`).join("")}</select></label>`
+          + s.companions.map(c => `<div class="team-comp">↳ ${esc(c)} <small>companion, goes with ${esc(s.name)}</small></div>`).join("")).join("")
+        + `<small>Same group number = same door. Give a hero a number of their own to go solo. The players see their group.</small>`
         : `<small>No heroes yet. Players make them from their "My hero" tab.</small>`}</div>
     <div class="step"><b>2. Roll for each group</b><br>
-      <button class="mini enc" data-a="dieRoll">Roll the Devil's Die (${Math.max(1, teams().length)} ${teams().length > 1 ? "groups" : "group"})</button></div>`;
-  if (ex) h += `<div class="step die-res"><b>3. Send them in</b> <small>(round ${ex.round}, L ${ex.L})</small>` + ex.dest.map(d => {
-    const qty = d.groups.reduce((s, g) => s + g.d4, 0), here = d.map === viewMap();
-    const ids = d.groups.flatMap(g => g.heroes || []), inside = ids.length && ids.every(id => (heroes.find(s => s.id === id) || {}).room === d.map);
-    return `<div class="door ${d.built ? "done" : ""}"><b>Door ${d.n}</b> ${esc(d.lair || "?")}<br>
+      <button class="mini enc" data-a="dieRoll">Roll the Devil's Die (${groupsN} ${groupsN > 1 ? "groups" : "group"})</button></div>`;
+  if (ex) h += `<div class="step die-res"><b>3. Send them in</b> <small>(expedition round ${ex.round}, L ${ex.L})</small>` + ex.dest.map(d => {
+    // a door whose group went in and came back is done for this round: nothing more to send
+    const qty = d.groups.reduce((s, g) => s + g.d4, 0), { ids, inside, here, back } = Expedition.doorState(d, state.sheets, viewMap());
+    return `<div class="door ${back ? "done" : ""}"><b>Door ${d.n}</b> ${esc(d.lair || "?")}<br>
       ${d.groups.map(g => `<small>Group ${g.g}${(g.heroes || []).length ? ": " + g.heroes.map(name).filter(Boolean).map(esc).join(", ") : ""} · rolled ${g.d4}</small><br>`).join("")}
       <small>${d.groups.length > 1 ? "Same door: they enter together. " : ""}<b>${qty} × ${esc(d.monster || "?")}</b>${(state.visits || {})[d.lair] && !d.built ? " · repeat visit" : ""}</small><br>
-      ${ids.length && !inside && d.map ? `<button class="mini enc" data-embark="${d.n}">Send them in and go there</button>` : ""}
+      ${back ? `<small class="ok">Done for this round: the group went in and is back.</small> ` : ""}
+      ${ids.length && !inside && !back && d.map ? `<button class="mini enc" data-embark="${d.n}">Send them in and go there</button>` : ""}
       ${(inside || !ids.length) && !here && d.map ? `<button class="mini" data-go="${esc(d.map)}">Go to this room</button>` : ""}
       ${here && inside ? `<small class="ok">Heroes are here.</small> ` : ""}
-      ${d.built ? `<small>Encounter built.</small>` : here && d.monster ? `<button class="mini enc" data-build="${esc(d.monster)}">Build the encounter</button>` : ""}</div>`;
+      ${d.built ? `<small>Encounter built.</small>` : here && d.monster && !back ? `<button class="mini enc" data-build="${esc(d.monster)}">Build the encounter</button>` : ""}</div>`;
   }).join("") + `</div>`;
   return h + `</div>`;
 }
@@ -101,7 +110,7 @@ $("#tracker").addEventListener("click", e => {
   if (a === "unlock") return send({ type: "campaign", lock: false });
   if (a === "dieRoll") {
     if (state.expedition && state.expedition.round === r + 1 && !confirm("This round's Devil's Die was already rolled. Roll again?")) return;
-    return send({ type: "expedition", teams: teams(), groups: 1 });
+    return send({ type: "expedition" }); // the stored group numbers decide who goes together
   }
   if (a === "rplus") return send({ type: "campaign", round: r + 1, announce: true });
   if (a === "rminus") return send({ type: "campaign", round: r - 1 });
@@ -109,14 +118,14 @@ $("#tracker").addEventListener("click", e => {
   if (a === "campReset") {
     const how = (document.querySelector('input[name="resetHeroes"]:checked') || {}).value || "keep";
     if (!confirm("Start the whole campaign over" + (how === "delete" ? " AND delete every hero" : " (heroes are kept)") + "? This cannot be undone from the screen.")) return;
-    localStorage.removeItem("dvtt-teams");
+    localStorage.removeItem("dvtt-teams"); // an old browser-kept choice must not come back; the server starts its groups over
     return send({ type: "campaignReset", heroes: how === "delete" ? "delete" : "keep" });
   }
-  if (a === "rreset") { if (confirm("Reset the clock to 7:00 PM, round 0? This also clears this round's Devil's Die rolls.")) send({ type: "campaign", round: 0, reset: true }); return; }
+  if (a === "rreset") { if (confirm("Reset the clock to 7:00 PM, expedition round 1? This also clears this round's Devil's Die rolls.")) send({ type: "campaign", round: 0, reset: true }); return; }
 });
 $("#tracker").addEventListener("change", e => {
   const c = state.campaign || {};
-  if (e.target.dataset.team) { const of = teamOf(); of[e.target.dataset.team] = Number(e.target.value); localStorage.setItem("dvtt-teams", JSON.stringify(of)); e.target.blur(); return renderTracker(); }
+  if (e.target.dataset.team) { e.target.blur(); return send({ type: "team", id: e.target.dataset.team, group: Number(e.target.value) }); }
   if (e.target.dataset.a === "rset") { e.target.blur(); return send({ type: "campaign", round: Number(e.target.value) }); }
   if (e.target.dataset.a === "trust") { e.target.blur(); return send({ type: "campaign", trust: Number(e.target.value) }); }
   if (e.target.dataset.ess !== undefined) {

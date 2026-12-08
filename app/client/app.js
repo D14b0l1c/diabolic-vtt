@@ -4,6 +4,7 @@ let me = { name: localStorage.getItem("dvtt-name") || "", role: "player" };
 let catalog = { maps: [], tokens: [], monsters: [] }, state = { map: null, tokens: [], sheets: [], grid: {} };
 let view = { x: 0, y: 0, z: 1 }, sel = null, dmView = null;
 let users = [];
+let toldPlaying = null; // the hero this screen last told the server it is playing
 const send = a => {
   if ((a.type === "chat" || a.type === "roll") && !a.channel) a.channel = $("#chan").value || "public"; // every roll follows the chat channel
   return fetch("/api/action", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...a, who: me.name, role: me.role }) });
@@ -37,7 +38,7 @@ function connect() {
   const es = window.es = new EventSource(`/api/events?role=${me.role}&name=${encodeURIComponent(me.name)}`);
   es.onmessage = e => {
     const m = JSON.parse(e.data);
-    if (m.type === "hello") { catalog = m.catalog; state = m.state; $("#gtitle").textContent = catalog.title; renderCatalog(); renderMap(true); renderSheets(); renderMonster(); $("#log").innerHTML = ""; m.state.chat.forEach(e => addLog(e, true)); renderAll(); }
+    if (m.type === "hello") { toldPlaying = null; catalog = m.catalog; state = m.state; $("#gtitle").textContent = catalog.title; renderCatalog(); renderMap(true); renderSheets(); renderMonster(); $("#log").innerHTML = ""; m.state.chat.forEach(e => addLog(e, true)); renderAll(); }
     if (m.type === "state") { const changed = m.state.map !== state.map; state = m.state; renderState(changed); }
     if (m.type === "catalog") { catalog = m.catalog; if (dmView && !catalog.maps.some(x => x.url === dmView)) dmView = null; renderCatalog(); renderState(false); }
     if (m.type === "chatReset") {
@@ -70,7 +71,7 @@ function jumpTo(url) { dmView = url; sel = null; renderMap(true); renderMonster(
 $("#roomJump").onclick = e => { const b = e.target.closest("button"); if (b) jumpTo(b.dataset.room); };
 function renderClock() {
   const r = (state.campaign || {}).round || 0, min = 19 * 60 + 30 * r, h = Math.floor(min / 60), mm = String(min % 60).padStart(2, "0");
-  $("#clock").textContent = `· 🕰 ${((h + 11) % 12) + 1}:${mm} ${h >= 12 && h < 24 ? "PM" : "AM"} · Round ${r}/10`;
+  $("#clock").textContent = `· 🕰 ${((h + 11) % 12) + 1}:${mm} ${h >= 12 && h < 24 ? "PM" : "AM"} · ${Expedition.roundLabel(r)}`;
 }
 
 // ---------- sidebar tabs ----------
@@ -156,7 +157,7 @@ function renderTokens() {
   for (const t of state.tokens) {
     if (t.map !== viewMap() || (t.hidden && !isDM())) continue;
     const el = document.createElement("div");
-    const it = (state.init || {})[viewMap()], act = it && it.order[it.turn];
+    const it = (state.init || {})[viewMap()], act = it && !it.waiting && it.order[it.turn];
     const sh = t.sheetId && (state.sheets || []).find(s => s.id === t.sheetId), down = HeroCues.isDown(t, sh); // at 0 health: greyed out, badge "Down"
     el.className = "token" + (t.hidden ? " hidden" : "") + (t.id === sel ? " sel" : "") + (act && act.tokenId === t.id ? " turn" : "") + (down ? " down" : "");
     const px = cell() * t.size;
@@ -375,7 +376,7 @@ function renderOnline() {
   for (const u of users) {
     const d = document.createElement("div"); d.className = "who";
     d.innerHTML = `<span></span>${u.name === me.name ? " <small>(you)</small>" : `<button class="mini danger">Remove</button>`}`;
-    d.querySelector("span").textContent = u.name + (u.dm ? " (DM)" : " (player)");
+    d.querySelector("span").textContent = HeroCues.presenceLine(u, state.sheets); // for a player: the hero being played and the others they own
     const b = d.querySelector("button");
     if (b) b.onclick = () => { if (confirm(`Send ${u.name} back to the home page?`)) send({ type: "kick", name: u.name }); };
     box.appendChild(d);
@@ -396,6 +397,7 @@ function renderChannels() {
     `<option value="new">+ New group chat...</option>`;
   sel.value = [...sel.options].some(o => o.value === keep) && keep !== "new" ? keep : "public";
   $("#groupMembers").innerHTML = [...others].map(n => `<label><input type="checkbox" value="${esc(n)}"> ${esc(n)}</label>`).join("") || `<span class="hint">Nobody else here yet.</span>`;
+  if (isDM()) renderOnline(); // hero names in the Online list follow the sheets
 }
 $("#chan").onchange = e => { $("#newGroup").hidden = e.target.value !== "new"; };
 $("#groupMake").onclick = () => {

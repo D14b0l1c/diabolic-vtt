@@ -71,10 +71,12 @@ function renderMyHero() {
   const now = playing(), s = mhChoosing ? null : now, sheets = state.sheets || [];
   const up = new Set(HeroCues.turns(state).map(t => t.sheetId).filter(Boolean)); // the heroes whose turn it is, in any room
   const turnMark = x => up.has(x.id) ? ` <span class="mh-turn">Their turn!</span>` : "";
+  // the hero's expedition group, once the server has told this screen about groups: "Group 2 → Door 9"
+  const grp = x => { const g = Expedition.groupShort(state, x.id); return g ? `<small class="mh-grp">${esc(g)}</small>` : ""; };
   if (!s) {
     // heroes only, never an NPC or a monster: the player's own first, then everybody else's
     const dms = dmNames(), mine = SheetRoles.pickable(sheets, dms), list = HeroCues.chooser(mine, me.name), any = mine.length;
-    const card = x => `<button data-pick="${esc(x.id)}" class="${now && now.id === x.id ? "on" : ""}">${heroPic(x, "mh-pic")}<span><b>${esc(x.name)}${turnMark(x)}</b><small>${esc(x.cls || "Hero")}${x.classes ? "" : ` · Level ${x.level}`}</small><small>${HeroCues.heroLine(x, catalog.maps, me.name).map(esc).join(" · ")}</small></span></button>`;
+    const card = x => `<button data-pick="${esc(x.id)}" class="${now && now.id === x.id ? "on" : ""}">${heroPic(x, "mh-pic")}<span><b>${esc(x.name)}${turnMark(x)}</b><small>${esc(x.cls || "Hero")}${x.classes ? "" : ` · Level ${x.level}`}</small><small>${HeroCues.heroLine(x, catalog.maps, me.name).map(esc).join(" · ")}</small>${grp(x)}</span></button>`;
     delete box.dataset.hero;
     box.innerHTML = `<h2 class="mh-title">Who is your hero?</h2>
       <p class="hint">${any ? "Tap your hero. If you do not have one yet, make a new one." : "Nobody has a hero yet. Make yours!"}</p>
@@ -86,9 +88,12 @@ function renderMyHero() {
   }
   box.dataset.hero = s.id; // the hero this panel shows: its buttons act only while that is still the hero being played
   const own = HeroCues.owned(sheets, me.name), strip = own.length > 1 ? `<div class="mh-strip"><b>My heroes</b>${own.map(x =>
-    `<button data-pick="${esc(x.id)}" class="${x.id === s.id ? "on" : ""}" title="${x.id === s.id ? "You are playing this hero" : "Switch to " + esc(x.name)}"><span>${esc(x.name)}${x.id === s.id ? " (playing)" : ""}${turnMark(x)}</span><small>${HeroCues.heroLine(x, catalog.maps, me.name).slice(0, 2).map(esc).join(" · ")}</small></button>`).join("")}</div>` : "";
+    `<button data-pick="${esc(x.id)}" class="${x.id === s.id ? "on" : ""}" title="${x.id === s.id ? "You are playing this hero" : "Switch to " + esc(x.name)}"><span>${esc(x.name)}${x.id === s.id ? " (playing)" : ""}${turnMark(x)}</span><small>${HeroCues.heroLine(x, catalog.maps, me.name).slice(0, 2).map(esc).join(" · ")}</small>${grp(x)}</button>`).join("")}</div>` : "";
+  // which group this hero is in and where it is going: "Group 2 with Hero C → Door 9: Haunted Doll House"
+  const line = Expedition.groupLine(state, s.id), group = line ? `<div class="mh-group"><b>${esc(Expedition.roundLabel((state.campaign || {}).round))}</b><span>${esc(line)}</span></div>` : "";
+  const need = HeroCues.initNeed(state, s), myTurn = up.has(s.id);
   const pct = Math.max(0, Math.min(100, 100 * s.hp / s.hpMax)), it = (state.init || {})[viewMap()], comps = SheetRoles.companions(s, sheets);
-  box.innerHTML = `${strip}
+  box.innerHTML = `${strip}${group}
     <div class="mh-card">${heroPic(s, "mh-pic")}<div><b class="mh-name">${esc(s.name)}</b><small>${esc(s.cls || "Hero")}${s.classes ? "" : ` · Level ${s.level}`} · Armor ${s.ac}</small></div></div>
     <div class="mh-hp"><b>Health: ${s.hp} of ${s.hpMax}</b>${s.hp <= 0 ? ` <span class="mh-down">You are down!</span>` : ""}
       <div class="bar big"><i style="width:${pct}%"></i></div>
@@ -104,7 +109,11 @@ function renderMyHero() {
     <div class="mh-abils">${ABILS.map(([k, n]) => `<button data-abil="${k}">${n} <b>${sg(mod(s.abil[k]) + (mhSave && s.saves[k] ? prof(s) : 0))}</b></button>`).join("")}</div>
     <p class="hint">The DM says which one, like "roll a Dexterity ${mhSave ? "saving throw" : "check"}". Tap it. ${mhAdv ? `<b>${mhAdv === "adv" ? "Advantage" : "Disadvantage"} is on for your next roll</b>: two d20s, keep the ${mhAdv === "adv" ? "higher" : "lower"}.` : "Only pick Advantage or Disadvantage when the DM says so."}</p>
     <h3>Fight</h3>
-    <button class="mh-big" data-a="init">Roll initiative${it ? "" : " <small>(who goes first)</small>"}</button>
+    ${myTurn ? `<button class="mh-big go" data-a="endTurn">End my turn</button>` : ""}
+    ${need.need === "rolled" ? `<p class="mh-init">Initiative: <b>${need.value}</b> <small>(you are in the turn order)</small></p>`
+      : need.need === "ask" ? `<button class="mh-big go" data-a="init">Roll initiative <small>(the DM is waiting for your roll)</small></button>`
+      : need.need === "join" ? `<button class="mh-big" data-a="init">Roll initiative <small>(join the fight)</small></button>`
+      : `<button class="mh-big" data-a="init">Roll initiative${it ? "" : " <small>(who goes first)</small>"}</button>`}
     ${(s.attacks || []).filter(a => a.name || a.dmg).map((a, i) => `<div class="mh-atk"><b>${esc(a.name || "Attack")}</b>
       <button data-atk="${i}">Attack ${sg(Number(a.hit) || 0)}</button><button data-dmg="${i}">Damage ${esc((a.dmg || "").split(" ")[0])}</button></div>`).join("")
       || `<p class="hint">No attacks yet. Tap "My hero sheet" to add your weapons and spells.</p>`}
@@ -153,7 +162,13 @@ $("#myHero").addEventListener("click", e => {
   if (d.die) return send({ type: "roll", expr: "1" + d.die });
   if (d.abil) { const n = ABILS.find(x => x[0] === d.abil)[1];
     return d20(s, mod(s.abil[d.abil]) + (mhSave && s.saves[d.abil] ? prof(s) : 0), `${n} ${mhSave ? "save" : "check"}`); }
-  if (a === "init") return d20(s, mod(s.abil.dex), "Initiative");
+  if (a === "init") { // into the room's tracker when the DM has one open (the server rolls d20 + the same modifier); otherwise a plain roll in the chat
+    const need = HeroCues.initNeed(state, s).need;
+    if (need === "ask" || need === "join") return send({ type: "initMine", sheetId: s.id });
+    if (need === "rolled") return renderMyHero();
+    return d20(s, HeroCues.initMod(s), "Initiative");
+  }
+  if (a === "endTurn") { const t = HeroCues.turns(state).find(t => t.sheetId === s.id); return t ? endMyTurn(t.map, s.id) : renderMyHero(); }
   if (d.atk) { const x = s.attacks[d.atk]; return d20(s, Number(x.hit) || 0, `${x.name || "Attack"} to hit`); }
   if (d.dmg) { const x = s.attacks[d.dmg], expr = ((x.dmg || "").match(/^[\dd+\-\s]+/i) || [""])[0].replace(/\s/g, "").replace(/[+-]$/, "");
     return expr ? send({ type: "roll", expr, label: `${s.name}: ${x.name || "Attack"} damage` }) : alertLog("That attack has no damage dice yet. Add them on your hero sheet, like 1d8+3."); }
@@ -181,6 +196,14 @@ function switchHero(id) {
   renderState(viewMap() !== before);
   const s = playing(); if (s && !heroTok(s)) send({ type: "place", id: s.id });
   return s;
+}
+// The DM's Online list shows which hero each player is playing. The browser stays the source of that choice; the server is
+// only told, when the choice or the connection changes, and keeps it for as long as the player is connected.
+function tellPlaying() {
+  if (isDM()) return;
+  const p = playing(), id = p ? p.id : "";
+  if (toldPlaying === id) return;
+  toldPlaying = id; send({ type: "playing", id });
 }
 // the panel still shows a hero other than the one being played
 const panelStale = (shown, s) => !!shown && !!s && shown !== s.id;
@@ -324,24 +347,31 @@ const renderInitBase = renderInit;
 renderInit = function () { renderInitBase(); renderTurnCues(); };
 // Turn banners, docked above the map so they never cover a token. One per hero of mine whose turn it is, in any room: green
 // for the hero on screen, orange with a "Switch to" button for a hero in another room, red when that hero is at 0 health.
-// Each can be dismissed; it comes back the next time that hero is up.
+// Each has "End my turn", also for a hero in another room. Each can be dismissed; it comes back the next time that hero is up.
+// A second kind, orange too: a group was sent into a lair with another hero of mine in it, while the hero I am playing is not
+// in that group. One tap switches. It goes away when the group is back, or when I switch.
+// A third kind: the DM is waiting for the initiative roll of a hero of mine, in any room, with its own Roll button.
 const cueGone = new Set(); let cueSeen = new Set();
 function renderTurnCues() {
   const b = $("#turn"); if (isDM()) { b.hidden = true; return; }
-  const p = playing(), cues = HeroCues.turnCues(state, me.name, p && p.id), live = new Set(cues.map(c => c.key));
+  const p = playing(), cues = [...HeroCues.turnCues(state, me.name, p && p.id), ...HeroCues.askCues(state, me.name, p && p.id), ...HeroCues.sentCues(state, me.name, p && p.id)], live = new Set(cues.map(c => c.key));
   for (const k of [...cueGone]) if (!live.has(k)) cueGone.delete(k);
   const here = c => !!p && c.hero.id === p.id && c.map === viewMap(), room = c => HeroCues.roomName(catalog.maps, c.map);
   const fresh = cues.find(c => !cueSeen.has(c.key)); cueSeen = live;
-  if (fresh) toast(here(fresh) ? "It is your turn!" : `${fresh.hero.name}'s turn in ${room(fresh)}!`, "good");
+  if (fresh) toast(fresh.sent ? HeroCues.sentText(fresh) : fresh.ask ? HeroCues.askText(fresh, here(fresh)) : here(fresh) ? "It is your turn!" : `${fresh.hero.name}'s turn in ${room(fresh)}!`, "good");
   const rows = cues.filter(c => !cueGone.has(c.key));
   b.hidden = !rows.length;
-  b.innerHTML = rows.map(c => `<div class="cue${here(c) ? "" : " other"}${c.hero.hp <= 0 ? " down" : ""}"><span>${esc(HeroCues.cueText(c, here(c), room(c)))}</span>${
+  b.innerHTML = rows.map(c => c.sent ? `<div class="cue other sent"><span>${esc(HeroCues.sentText(c))}</span><button data-switch="${esc(c.hero.id)}">Switch to ${esc(c.hero.name)}</button><button class="cue-x" data-x="${esc(c.key)}" title="Hide this banner" aria-label="Hide this banner">✕</button></div>`
+    : c.ask ? `<div class="cue${here(c) ? "" : " other"} ask"><span>${esc(HeroCues.askText(c, here(c)))}</span><button data-roll="${esc(c.hero.id)}">Roll initiative</button><button class="cue-x" data-x="${esc(c.key)}" title="Hide this banner" aria-label="Hide this banner">✕</button></div>`
+    : `<div class="cue${here(c) ? "" : " other"}${c.hero.hp <= 0 ? " down" : ""}"><span>${esc(HeroCues.cueText(c, here(c), room(c)))}</span><button data-end="${esc(c.hero.id)}" data-map="${esc(c.map)}">End my turn</button>${
     here(c) ? "" : `<button data-switch="${esc(c.hero.id)}">Switch to ${esc(c.hero.name)}</button>`}<button class="cue-x" data-x="${esc(c.key)}" title="Hide this banner" aria-label="Hide this banner">✕</button></div>`).join("");
 }
 $("#turn").addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b) return;
   if (b.dataset.switch) return switchHero(b.dataset.switch);
+  if (b.dataset.end) return endMyTurn(b.dataset.map, b.dataset.end);
+  if (b.dataset.roll) return send({ type: "initMine", sheetId: b.dataset.roll });
   if (b.dataset.x) { cueGone.add(b.dataset.x); renderTurnCues(); }
 });
 const renderSheetsBase = renderSheets;
-renderSheets = function () { renderSheetsBase(); renderMyHero(); };
+renderSheets = function () { renderSheetsBase(); renderMyHero(); tellPlaying(); };

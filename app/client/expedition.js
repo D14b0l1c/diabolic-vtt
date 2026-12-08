@@ -1,0 +1,81 @@
+// Diabolic VTT - the expedition round in words and steps: how a round is numbered, which group a hero is in and which door it
+// rolled, when a door is done for the round, and the DM's "After the fight" checklist.
+// Shared by the browser, the server and the tests; pure, no DOM.
+(function (root) {
+  const isHero = s => !!s && s.role !== "npc" && s.role !== "monster";
+  const ROUNDS = 10;
+  // The one convention for round numbers. The clock counts the rounds that are over (0 at 7:00 PM, one more each time it strikes);
+  // what is shown and announced is the round being played, which is the next one: "Expedition round 3 of 10" after two strikes.
+  const roundNow = done => Math.min(ROUNDS, Math.max(0, Number(done) || 0) + 1);
+  const roundLabel = done => (Number(done) || 0) >= ROUNDS ? `All ${ROUNDS} expedition rounds are played` : `Expedition round ${roundNow(done)} of ${ROUNDS}`;
+
+  // ----- groups -----
+  // The group a hero is in. After the Devil's Die was rolled this round: the group it rolled in, its door and the lair's name.
+  // Before: the stored group number and who shares it. null when the game has told this screen nothing about groups.
+  function heroGroup(state, heroId) {
+    const st = state || {}, heroes = (st.sheets || []).filter(isHero), names = ids => ids.filter(id => id !== heroId).map(id => (heroes.find(s => s.id === id) || {}).name).filter(Boolean);
+    const g = ((st.expedition && st.expedition.groups) || []).find(g => (g.heroes || []).includes(heroId));
+    if (g) return { n: g.g, mates: names(g.heroes), rolled: true, door: g.door, lair: g.lair || null };
+    if (!st.teams) return null;
+    const n = st.teams[heroId] || 1;
+    return { n, mates: names(heroes.filter(s => (st.teams[s.id] || 1) === n).map(s => s.id)), rolled: false };
+  }
+  const withMates = g => (g.mates.length ? ` with ${g.mates.join(", ")}` : " (on their own)");
+  // "Group 2 with Hero C → Door 9: Haunted Doll House" · "Group 2 with Hero C · waiting for the Devil's Die"
+  function groupLine(state, heroId) {
+    const g = heroGroup(state, heroId); if (!g) return "";
+    return `Group ${g.n}${withMates(g)}` + (g.rolled ? ` → Door ${g.door}${g.lair ? ": " + g.lair : ""}` : " · waiting for the Devil's Die");
+  }
+  // the short form for a list of heroes: "Group 2 → Door 9" · "Group 2"
+  function groupShort(state, heroId) {
+    const g = heroGroup(state, heroId); if (!g) return "";
+    return `Group ${g.n}` + (g.rolled ? ` → Door ${g.door}` : "");
+  }
+  // "Who goes together?": every hero with its player and group number, its companions listed under it. A companion has no
+  // group of its own and is never a member: it goes where its hero goes.
+  function teamRows(sheets, teams) {
+    const all = sheets || [];
+    return all.filter(isHero).map(h => ({ id: h.id, name: h.name, owner: h.owner || "", group: (teams || {})[h.id] || 1,
+      companions: all.filter(c => c.role === "npc" && c.companionOf === h.id).map(c => c.name) }));
+  }
+  const groupCount = (sheets, teams) => new Set(teamRows(sheets, teams).map(r => r.group)).size;
+
+  // ----- step 3 of the expedition: one door -----
+  // ids: the heroes who rolled this door. inside: they are all in its lair. back: they went in and have all left again, so the
+  // door is done for this round (the server keeps sent/back on the door).
+  function doorState(door, sheets, viewing) {
+    const heroes = (sheets || []).filter(isHero), ids = (door.groups || []).flatMap(g => g.heroes || []);
+    const inside = ids.length > 0 && ids.every(id => (heroes.find(s => s.id === id) || {}).room === door.map);
+    return { ids, inside, here: door.map === viewing, back: !!door.back && !inside, sent: !!door.sent };
+  }
+
+  // ----- after the fight -----
+  // For every lair fought in this round (state.fought, or a tracker still running): is the fight over, how many defeated monsters
+  // are still on the map, is its Essence ticked, are its heroes back. "here" marks the lair on screen. ready: nobody is in a lair,
+  // no fight is running and every door of this round's Devil's Die is done, so the clock can strike (waiting names what is
+  // still open). null when no lair was fought in.
+  function afterFight(state, catalog, viewing) {
+    const st = state || {}, maps = (catalog && catalog.maps) || [], monsters = (catalog && catalog.monsters) || [];
+    const monsterOf = m => monsters.find(x => !x.villain && x.lair && x.lair === m.note), heroes = (st.sheets || []).filter(isHero);
+    const hall = maps.find(m => !monsterOf(m)) || null, have = (st.campaign && st.campaign.essences) || [];
+    const lairs = maps.filter(m => monsterOf(m) && ((st.fought || {})[m.url] || (st.init || {})[m.url])).map(m => {
+      const mon = monsterOf(m), inside = heroes.filter(s => s.room === m.url);
+      return { map: m.url, name: m.name, monster: mon.name, essence: mon.essence || null, here: m.url === viewing,
+        fightOver: !(st.init || {})[m.url],
+        defeated: (st.tokens || []).filter(t => t.map === m.url && !t.sheetId && (t.kind === "monster" || t.kind === "villain") && Number.isFinite(t.hp) && t.hp <= 0).length,
+        essenceDone: !!mon.essence && have.includes(mon.essence),
+        heroes: inside.map(s => ({ id: s.id, name: s.name })), back: !inside.length };
+    });
+    if (!lairs.length) return null;
+    const out = maps.filter(m => monsterOf(m) && heroes.some(s => s.room === m.url)).map(m => m.name);
+    const fighting = lairs.filter(l => !l.fightOver).map(l => l.name);
+    // a door of this round whose group has not been in and back yet
+    const doors = ((st.expedition && st.expedition.dest) || []).filter(d => (d.groups || []).some(g => (g.heroes || []).length) && !d.back)
+      .map(d => d.lair || "Door " + d.n).filter(n => !out.includes(n) && !fighting.includes(n)).map(n => n + " (not done yet)");
+    const round = Number(st.campaign && st.campaign.round) || 0, waiting = [...new Set([...out, ...fighting, ...doors])];
+    return { hall: hall ? { url: hall.url, name: hall.name } : null, lairs, here: lairs.find(l => l.here) || null, waiting, ready: !waiting.length && round < ROUNDS };
+  }
+
+  const api = { ROUNDS, roundNow, roundLabel, heroGroup, groupLine, groupShort, teamRows, groupCount, doorState, afterFight };
+  if (typeof module !== "undefined" && module.exports) module.exports = api; else root.Expedition = api;
+})(this);

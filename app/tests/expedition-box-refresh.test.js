@@ -25,6 +25,7 @@ function tracker(tagName, type, inside = true, accepted = true) {
     localStorage: { getItem: () => null },
     state: { campaign: {} },
     catalog: { monsters: [], maps: [] },
+    Expedition: require('../client/expedition.js'),
     viewMap: () => 'room',
     confirm: () => accepted,
     send: message => builds.push(message.monster)

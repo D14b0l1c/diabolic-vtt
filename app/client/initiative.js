@@ -18,14 +18,18 @@ function renderInit() {
   if (!it || !it.order.length) { bar.hidden = true; syncInitOverlayOffset(); return; }
   if (document.activeElement?.matches("input[data-id]") && bar.contains(document.activeElement)) { syncInitOverlayOffset(); return; } // DM is typing a value
   bar.hidden = false;
-  const dm = isDM();
-  bar.innerHTML = `<div class="init-head"><span class="rnd">Round ${it.round}</span>` + (dm ? `<span class="ctl"><button data-a="initPrev" aria-label="Previous turn">◀</button><button data-a="initNext" class="next">Next turn ▶</button><button data-a="initEnd">End</button></span>` : "") + `</div><div class="init-list" aria-label="Initiative order">` + it.order.map((o, i) => {
+  const dm = isDM(), waiting = !!it.waiting, mine = dm || waiting ? null : myTurnHere();
+  // While the DM waits for the players' rolls there are no turns yet: the DM can roll for whoever is missing.
+  const ctl = dm ? (waiting ? `<button data-a="initFill" class="next" title="Roll for every hero whose player has not rolled yet">Roll for those still waiting</button><button data-a="initEnd">End</button>`
+      : `<button data-a="initPrev" aria-label="Previous turn">◀</button><button data-a="initNext" class="next">Next turn ▶</button><button data-a="initEnd">End</button>`)
+    : mine ? `<button data-end="${esc(mine.hero.id)}" class="next">End my turn</button>` : "";
+  bar.innerHTML = `<div class="init-head"><span class="rnd">${waiting ? "Waiting for initiative rolls" : "Round " + it.round}</span>` + (ctl ? `<span class="ctl">${ctl}</span>` : "") + `</div><div class="init-list" aria-label="Initiative order">` + it.order.map((o, i) => {
     const t = state.tokens.find(t => t.id === o.tokenId);
     const img = t && !o.hidden || dm ? (t ? `<img src="${esc(t.url)}">` : "") : `<span class="unk">?</span>`;
-    return `<div class="ini ${i === it.turn ? "now" : ""} ${o.hidden ? "hid" : ""}" data-tok="${esc(o.tokenId || "")}">
+    return `<div class="ini ${!waiting && i === it.turn ? "now" : ""} ${o.hidden ? "hid" : ""} ${o.pending ? "wait" : ""}" data-tok="${esc(o.tokenId || "")}">
       ${img}<span class="nm">${esc(o.name)}</span>
-      ${dm ? `<input type="number" data-id="${o.id}" value="${o.value}"><button class="x" data-rm="${o.id}" title="Remove">✕</button>`
-           : o.value !== undefined ? `<b>${o.value}</b>` : ""}
+      ${dm ? `<input type="number" data-id="${o.id}" value="${o.pending ? "" : o.value}" ${o.pending ? `placeholder="…" title="Waiting for the player's roll. Type a value to set it yourself."` : ""}><button class="x" data-rm="${o.id}" title="Remove">✕</button>`
+           : o.pending ? `<b class="waiting">waiting</b>` : o.value !== undefined && o.value !== null ? `<b>${o.value}</b>` : ""}
     </div>`;
   }).join("") + `</div>`;
   const list = bar.querySelector(".init-list"), active = list.querySelector(".ini.now");
@@ -37,6 +41,14 @@ function renderInit() {
   }
   syncInitOverlayOffset();
 }
+// The turn in the room on screen, when it belongs to a hero this player answers for: that player may end it.
+function myTurnHere() {
+  if (!HeroCues.turns(state).some(t => t.map === viewMap() && t.sheetId)) return null;
+  const p = playing();
+  return HeroCues.turnCues(state, me.name, p && p.id).find(c => c.map === viewMap()) || null;
+}
+// "End my turn": moves the tracker on exactly like the DM's Next, and only while that hero is still the one who is up
+function endMyTurn(map, sheetId) { return send({ type: "initDone", map, sheetId }); }
 // Recalculate when wrapping, viewport resizing or layout changes alter the strip size.
 if (typeof ResizeObserver !== "undefined") {
   const initOverlayObserver = new ResizeObserver(syncInitOverlayOffset);
@@ -53,6 +65,7 @@ function endCombatAction(map) {
 }
 $("#initBar").addEventListener("click", e => {
   const a = e.target.dataset.a, rm = e.target.dataset.rm;
+  if (e.target.dataset.end) return endMyTurn(viewMap(), e.target.dataset.end);
   if (a === "initEnd") { if (confirm("End combat in this room?")) send(endCombatAction(viewMap())); return; }
   if (a) return send({ type: a, map: viewMap() });
   if (rm) return send({ type: "initRemove", map: viewMap(), id: rm });
@@ -66,6 +79,14 @@ $("#initRoll").onclick = () => {
   if ((state.init || {})[viewMap()] && !confirm("Re-roll initiative for everyone in this room?")) return;
   send({ type: "initRoll", map: viewMap() });
 };
+$("#initAsk").onclick = () => askInitiative(viewMap());
+// The DM asks the players to roll: the tracker opens with every hero "waiting" and everyone else already rolled.
+function askInitiative(map) {
+  if (!isDM()) return null;
+  if (!state.tokens.some(t => t.map === map)) { alertLog("Place some tokens in this room first."); return null; }
+  if ((state.init || {})[map] && !confirm("Start initiative again in this room? The players roll again.")) return null;
+  return send({ type: "initAsk", map });
+}
 $("#removeDefeated").onclick = () => {
   const n = HeroCues.defeated(state.tokens, viewMap()).length;
   if (!n) return alertLog("No monsters at 0 HP in this room.");
