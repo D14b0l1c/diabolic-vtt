@@ -1,6 +1,15 @@
 // Individual monster attacks and level-gated ability reference.
 function mcToken(){return (state.tokens||[]).find(t=>t.id===$("#mcAttacker").value);}
 function mcProfile(t){return t&&(catalog.monsters||[]).find(m=>Scaling.key(m.name)===Scaling.key(t.name));}
+// An attacker reads "Name (18 HP)". Only tokens that share a name get a number, so "Sinister Clown 1" is not numbered twice.
+function mcAttackerLabel(t,tokens){
+ const same=tokens.filter(x=>x.name===t.name);
+ return t.name+(same.length>1?" #"+(same.indexOf(t)+1):"")+" ("+t.hp+" HP)";
+}
+// One line of the attack history. A miss says so once; other results add what happened to the damage.
+function mcResultLine(r){
+ return r.monster+" → "+r.hero+": "+r.attack.total+" vs AC "+r.ac+" · "+(r.critical?"Critical":r.hit?"Hit":"Miss")+(r.damage?" · "+r.damage.total+" raw damage":"")+(r.status==="miss"?"":" · "+r.status);
+}
 function mcHeroAC(){const h=(state.sheets||[]).find(s=>s.id===$("#mcHero").value);if(h)$("#mcAC").value=h.ac;}
 let mcAbilityKey="";
 function renderMonsterCombat(){
@@ -9,7 +18,7 @@ function renderMonsterCombat(){
  const tokens=(state.tokens||[]).filter(t=>t.map===room&&["monster","villain"].includes(t.kind)&&!t.sheetId&&t.hp>0);
  const heroes=SheetRoles.heroes(state.sheets).filter(s=>s.room===room);
  const oldHero=$("#mcHero").value;
- encounterOptions($("#mcAttacker"),tokens.map((t,i)=>[t.id,t.name+" #"+(i+1)+" ("+t.hp+" HP)"]));
+ encounterOptions($("#mcAttacker"),tokens.map(t=>[t.id,mcAttackerLabel(t,tokens)]));
  encounterOptions($("#mcHero"),heroes.map(h=>[h.id,h.name]));
  if(oldHero!==$("#mcHero").value)mcHeroAC();
  const t=mcToken(), m=mcProfile(t), p=m&&profCache[m.name];
@@ -37,7 +46,7 @@ function renderMonsterCombat(){
  history.replaceChildren();
  for(const r of (state.monsterCombatRolls||[]).filter(r=>r.map===room).slice(-50).reverse()){
   const p=document.createElement("div");p.className="ab";
-  const text=document.createElement("p");text.textContent=r.monster+" → "+r.hero+": "+r.attack.total+" vs AC "+r.ac+" · "+(r.critical?"Critical":r.hit?"Hit":"Miss")+(r.damage?" · "+r.damage.total+" raw damage":"")+" · "+r.status;p.append(text);
+  const text=document.createElement("p");text.textContent=mcResultLine(r);p.append(text);
   if(r.status==="pending"){
    const n=document.createElement("input");n.type="number";n.min="0";n.max="999";n.value=r.damage.total;n.setAttribute("aria-label","Confirmed damage after defenses");
    const b=document.createElement("button");b.className="mini";b.textContent="Apply confirmed damage";
