@@ -6,6 +6,7 @@ const path = require("path");
 const crypto = require("crypto");
 const Scaling = require("./client/scaling.js");
 const RulesCatalog = require("./engine/rules-catalog.js");
+const MapConfiguration = require("./engine/map-configuration.js");
 
 const PORT = Number(process.env.PORT || 3000);
 const CONTENT = path.resolve(process.env.CONTENT_DIR || "/content"); // campaign pack (read-only)
@@ -14,6 +15,7 @@ const CLIENT = path.join(__dirname, "client");
 const TITLE = process.env.GAME_TITLE || "Diabolic VTT";
 const UPLOADS = path.join(DATA, "uploads");
 const MAP_UPLOADS = path.join(DATA, "map-uploads");
+const MAP_CONFIGS = path.join(DATA, "map-configs");
 const positiveLimit = (value, fallback) => Number.isSafeInteger(Number(value)) && Number(value) > 0 ? Number(value) : fallback;
 const MAP_COUNT_LIMIT = positiveLimit(process.env.MAP_COUNT_LIMIT, 100);
 const MAP_BYTES_LIMIT = positiveLimit(process.env.MAP_BYTES_LIMIT, 500e6);
@@ -26,6 +28,7 @@ const SRD = path.join(__dirname, "catalogs", "srd-5.1"); // System Reference Doc
 const BOOKS = path.resolve(process.env.BOOKS_DIR || "/books"); // optional read-only rulebook PDFs (never in the repo)
 fs.mkdirSync(UPLOADS, { recursive: true });
 fs.mkdirSync(MAP_UPLOADS, { recursive: true });
+fs.mkdirSync(MAP_CONFIGS, { recursive: true });
 
 const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css",
   ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webp": "image/webp", ".gif": "image/gif",
@@ -160,10 +163,11 @@ function catalog() {
 }
 
 // ---------- state ----------
-let state = { map: null, tokens: [], chat: [], sheets: [], grid: {}, groups: [], init: {}, progress: {}, visits: {}, expedition: null, encounterRolls: [], monsterCombatRolls: [],
+let state = { visionEnabled: {}, map: null, tokens: [], chat: [], sheets: [], grid: {}, groups: [], init: {}, progress: {}, visits: {}, expedition: null, encounterRolls: [], monsterCombatRolls: [],
   teams: {}, sent: [], fought: {}, // expedition group per hero id (1-6) · groups sent into a lair and not back yet · rooms fought in this round
   campaign: { round: 0, trust: 0, essences: [], clues: [false, false, false, false, false], lockL: null } };
 try { state = Object.assign(state, JSON.parse(fs.readFileSync(STATE_FILE, "utf8"))); } catch {}
+if (!state.visionEnabled || typeof state.visionEnabled !== "object" || Array.isArray(state.visionEnabled)) state.visionEnabled = {};
 if (!state.map) { const m = catalog().maps[0]; state.map = m ? m.url : null; }
 state.tokens.forEach(t => { if (!t.map) t.map = state.map; });
 state.sheets.forEach(s => { if (!s.room) s.room = state.map; });
@@ -1052,6 +1056,51 @@ function body(req, limit, cb) {
   req.on("end", () => cb(Buffer.concat(parts)));
 }
 
+// Stage 4 only: configuration data and an opt-in preference. No gameplay consumes it.
+function mapConfigFile(url) {
+  return path.join(MAP_CONFIGS, crypto.createHash("sha256").update(url).digest("hex") + ".json");
+}
+function readMapConfigFile(file) {
+  if (!file) return null;
+  try {
+    if (fs.statSync(file).size > MapConfiguration.MAX_BYTES) throw new Error("Configuration exceeds size limit");
+    return fs.readFileSync(file,"utf8");
+  } catch(e) { if(e.code==="ENOENT") return null; throw e; }
+}
+function resolvedMapConfig(url) {
+  return MapConfiguration.resolveConfiguration(url,
+    () => readMapConfigFile(mapConfigFile(url)),
+    () => { const name=MapConfiguration.campaignFilename(url); return name ? readMapConfigFile(path.join(CONTENT,"content","map-configs",name)) : null; });
+}
+function mapConfigStatus(url) {
+  const r=resolvedMapConfig(url);
+  return {...r, enabled: !!r.configuration && state.visionEnabled[url]===true, runtimeActive:false};
+}
+function mapConfigAction(a) {
+  if (!a || typeof a!=="object" || Array.isArray(a) || !validMap(a.url)) throw new Error("Unknown map");
+  const keys = a.type==="save" ? ["type","url","configuration"] : a.type==="toggle" ? ["type","url","enabled"] : ["type","url"];
+  if(Object.keys(a).some(k=>!keys.includes(k))) throw new Error("Unknown map configuration action field");
+  if(a.type==="save") {
+    const config=MapConfiguration.validateEnvelope(a.configuration,a.url);
+    const file=mapConfigFile(a.url), tmp=file+".tmp";
+    fs.writeFileSync(tmp,JSON.stringify(config,null,2)+"\n"); fs.renameSync(tmp,file);
+    // Publishing configuration never enables vision.
+  } else if(a.type==="clear") {
+    const file=mapConfigFile(a.url);
+    try { fs.unlinkSync(file); } catch(e) { if(e.code!=="ENOENT") throw e; }
+    if (!resolvedMapConfig(a.url).configuration) {
+      delete state.visionEnabled[a.url]; save(true);
+    }
+  } else if(a.type==="toggle") {
+    if(typeof a.enabled!=="boolean") throw new Error("enabled must be boolean");
+    if(a.enabled && !resolvedMapConfig(a.url).configuration) throw new Error("Valid map configuration required");
+    const previous=state.visionEnabled;
+    state.visionEnabled={...previous};
+    if(a.enabled) state.visionEnabled[a.url]=true; else delete state.visionEnabled[a.url];
+    try { save(true); } catch(e) { state.visionEnabled=previous; throw e; }
+  } else throw new Error("Unknown map configuration action");
+  return mapConfigStatus(a.url);
+}
 function mapDM(req) {
   return req.headers["x-role"] === "dm" && [...clients].some(c => c.dm && c.name === clean(req.headers["x-name"]));
 }
@@ -1121,6 +1170,22 @@ http.createServer((req, res) => {
   if (p === "/api/action" && req.method === "POST") return body(req, 1e5, b => {
     try { act(JSON.parse(b)); res.writeHead(204); res.end(); } catch (e) { console.error(e); res.writeHead(400, { "Content-Type": "text/plain; charset=utf-8" }); res.end(e.message); }
   });
+  if (p === "/api/map-configuration" && ["GET","POST"].includes(req.method)) {
+    if (!mapDM(req)) { res.writeHead(403); return res.end("DM connection required"); }
+    const reply = result => { res.writeHead(200,{"Content-Type":"application/json","Cache-Control":"no-store"}); res.end(JSON.stringify(result)); };
+    const fail = e => { res.writeHead(400,{"Content-Type":"text/plain; charset=utf-8"}); res.end(e.message); };
+    if(req.method==="GET") {
+      try {
+        const url=new URL(req.url,"http://localhost").searchParams.get("map");
+        if(!validMap(url)) throw new Error("Unknown map");
+        return reply(mapConfigStatus(url));
+      } catch(e) { return fail(e); }
+    }
+    return mapBody(req,res,MapConfiguration.MAX_BYTES,b=>{
+      try { reply(mapConfigAction(JSON.parse(b))); broadcast({type:"mapConfiguration"},true); }
+      catch(e) { fail(e); }
+    });
+  }
   if (p === "/api/map-manage" && req.method === "POST") {
     if (!mapDM(req)) { res.writeHead(403); return res.end("DM connection required"); }
     return mapBody(req, res, 10000, b => {
@@ -1147,12 +1212,14 @@ http.createServer((req, res) => {
           }
           if (state.map === map.url) state.map = start.url;
           delete state.grid[map.url]; delete state.init[map.url]; delete state.progress[map.url];
+          delete state.visionEnabled[map.url];
           state.encounterRolls = state.encounterRolls.filter(r => r.map !== map.url);
           state.monsterCombatRolls = state.monsterCombatRolls.filter(r => r.map !== map.url);
           save(true);
           } catch (e) { state = previous; throw e; }
           // The persisted state no longer references this room. If unlink fails, the file remains retryable.
           fs.unlinkSync(full);
+          try { fs.unlinkSync(mapConfigFile(map.url)); } catch(e) { if(e.code!=="ENOENT") console.error("Map configuration cleanup failed",e); }
           mapDimensionCache.delete(full);
           delete mapNames[file];
           try { fs.writeFileSync(MAP_NAMES + ".tmp", JSON.stringify(mapNames)); fs.renameSync(MAP_NAMES + ".tmp", MAP_NAMES); } catch (e) { console.error("Map name cleanup failed", e); }
