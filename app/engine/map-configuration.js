@@ -1,5 +1,6 @@
 "use strict";
 const Vision = require("./vision.js");
+const OneWay = require("./one-way.js");
 const MAX_BYTES = 128 * 1024;
 function object(v, required, optional, label) {
   if (!v || typeof v !== "object" || Array.isArray(v) || ![Object.prototype,null].includes(Object.getPrototypeOf(v))) throw new TypeError(label+" must be an object");
@@ -30,6 +31,8 @@ function validateEnvelope(v, expectedMap) {
   const map = mapURL(v.map);
   if (expectedMap !== undefined && map !== expectedMap) throw new Error("Configuration map URL does not match selected map");
   const vision = Vision.validateConfig(v.vision), seen = new Set();
+  const oneWay = vision.walls.filter(w => w.blocks);
+  if (oneWay.length) OneWay.validate(oneWay); // a room with none is not looked at
   const doorIds = ids(v.doorIds,vision.doors.length,"doorIds",seen), lightIds = ids(v.lightIds,vision.lights.length,"lightIds",seen);
   const out = {version:1,map,vision,doorIds,lightIds};
   if (Object.hasOwn(v,"grid")) {

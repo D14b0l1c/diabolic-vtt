@@ -189,6 +189,21 @@ Use the controls in the DM's **Map** tab under **Forget what heroes explored her
 
 Clear the temporary hand-made areas in both test rooms before finishing.
 
+## L. One-way walls
+
+Use a fresh temporary Bright setup in 00 Start with no lights: one vertical wall from the exact top picture edge to the exact bottom edge, and nothing else. Place Hero 1 at a square centre a few squares left of it and Hero 2 a few squares right of it. Put one small public probe on each side, well away from the wall. Keep both player screens and the table screen visible, and tick **Switch vision on for this map** after the first save.
+
+| Done | Case | Setup | Exact steps | Must see | Failure |
+| --- | --- | --- | --- | --- | --- |
+| [ ] | 88 — One-way box, tick and history | Editor open; the fixture wall drawn; nothing selected | Place a temporary light, select it and inspect the selection controls, then delete it. Select the wall with V. Tick **One-way wall**. Choose **Flip side** twice. Undo three times, then Redo three times. Clear the box and tick it again. | The box and **Flip side** appear only for a selected wall; **Flip side** is unavailable until the box is ticked. The label reads **Wall selected (one-way)**. A short flat tick in the wall colour stands at the middle of the wall and changes side with each flip. The words beside the box read **Heroes on the side with the tick cannot see through; heroes on the other side can.** Each change is one undo step. The status line still counts one wall. | Box shown for a light; tick missing, on both sides or not moving; one change takes two undo steps; wall count changes. |
+| [ ] | 89 — Sight from each side | Case 88 with the tick on Hero 2's side; saved; vision on | Compare both player screens and the table. As DM, drag Hero 2 across to Hero 1's side, compare again, and drag it back to where it stood. | Hero 1 sees the whole room, the far probe and Hero 2. Hero 2 sees only its own side: no far probe, no Hero 1, darkness beyond the wall. The table sees what the two heroes see between them. While Hero 2 stands on Hero 1's side it sees through like Hero 1; back on its own side the far half is the lighter explored shade and the far probe is withheld again. | Both heroes blocked, neither blocked, the wrong hero blocked, or Hero 2 keeps current sight of the far side after returning. |
+| [ ] | 90 — Flip side in play | Case 89; both heroes back on their own sides | Open the editor, select the wall, choose **Flip side**, save. Compare both player screens. Reload both player screens. | The views swap without moving a hero: Hero 2 now sees through and Hero 1 does not. Hero 1 keeps the far half only as explored, without the far probe. Reload gives the same result. No player screen shows the wall, the tick or the editor controls. | Views do not swap, a reload changes them, or a player sees a wall line or tick. |
+| [ ] | 91 — DM preview agrees | Case 90; editor closed | In **See the map as**, choose Hero 1 and compare with Hero 1's screen; repeat for Hero 2. Choose **Back to DM view**. | Each preview has the same darkness, explored shade and withheld tokens as that hero's own screen. Back returns the full DM picture. | Preview treats the wall as two-sided or as absent, or differs from the player's screen. |
+| [ ] | 92 — Light through a one-way wall | Same wall; change **Light in the room** to Dark; tick on Hero 2's side; saved; vision on; both heroes within three squares of the wall; both choices **None** | Give Hero 1 a **Torch**. Compare both screens. Set it to **None** and give Hero 2 a **Torch**. Then place one editor light on each side in turn instead of a torch. | Hero 1's torch, on the side without the tick, lights both sides; Hero 2 sees the lit squares on its own side but not Hero 1. Hero 2's torch, on the side with the tick, stops at the wall; Hero 1 looks through and sees Hero 2 in its light. A placed light behaves like a torch standing in the same place. | Light crosses from the tick side, is stopped from the other side, or the blocked hero sees the bearer through the wall. |
+| [ ] | 93 — Ordinary again, room check and reload | Case 92; set both choices to **None**; Bright again | Read **Check this room** with the wall one-way. Clear **One-way wall**, save, compare both screens. Tick it again, save, reload the DM screen and reopen the editor. Choose **Make it a window**, then Undo. | The room check lists nothing new for a one-way wall and does not call it a gap. As an ordinary wall it blocks both heroes. The saved one-way wall and its side survive the reload. Making it a window removes the tick and the box; Undo restores the one-way wall. | Room check reports the one-way wall as a problem, the side is lost on reload, or a window keeps a tick. |
+
+Clear the temporary setup and set both heroes' choices to **None** before finishing.
+
 ## Finish
 
 Turn off vision in the test room. Close all test browsers and stop the disposable server. Remove only the disposable data directory or volume after collecting the case results. Keep the campaign artwork and live game untouched.
@@ -201,5 +216,4 @@ These pure helpers have been built but are not yet wired into the browser contro
 
 - Map pins: DM-only and player-visible location notes.
 - Grid colour and strength: per-map line appearance.
-- One-way walls: directional sight and light barriers.
 - Room shapes: rectangle, outline, polygon, door gap and shared-wall helpers.

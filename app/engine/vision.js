@@ -30,11 +30,17 @@
   // A door may also be locked or secret. Both are optional and stored only when true, so a setup without them is unchanged.
   // Neither changes sight or movement here: a closed door blocks and an open one does not, whatever its kind.
   const DOOR_FLAGS = ["locked", "secret"];
-  function segment(v, label, door = false) {
-    record(v, door ? ["a", "b", "state"] : ["a", "b"], label, door ? DOOR_FLAGS : []);
+  // A wall may be one-way: blocks names the side it cannot be seen through from, "left" or "right" of the way from a to b
+  // (engine/one-way.js). Optional and stored only when set, so a setup without it is unchanged.
+  function segment(v, label, door = false, wall = false) {
+    record(v, door ? ["a", "b", "state"] : ["a", "b"], label, door ? DOOR_FLAGS : wall ? ["blocks"] : []);
     const a = point(v.a, label + ".a"), b = point(v.b, label + ".b");
     if (a.x === b.x && a.y === b.y) throw new RangeError(label + ": zero-length segment");
     if (door && !["open", "closed"].includes(v.state)) throw new RangeError(label + ".state must be open or closed");
+    if (wall && Object.prototype.hasOwnProperty.call(v, "blocks")) {
+      if (v.blocks !== "left" && v.blocks !== "right") throw new RangeError(label + ".blocks must be left or right");
+      return { a, b, blocks: v.blocks };
+    }
     if (!door) return { a, b };
     const out = { a, b, state: v.state };
     for (const k of DOOR_FLAGS) if (Object.prototype.hasOwnProperty.call(v, k)) {
@@ -48,7 +54,7 @@
     if (!levels.includes(v.ambient)) throw new RangeError("vision.ambient must be bright, dim or dark");
     for (const k of ["walls", "doors", "windows"]) list(v[k], LIMITS.segments, "vision." + k);
     if (v.walls.length + v.doors.length + v.windows.length > LIMITS.segments) throw new RangeError("vision: at most " + LIMITS.segments + " total segments");
-    const walls = v.walls.map((s, i) => segment(s, "walls[" + i + "]"));
+    const walls = v.walls.map((s, i) => segment(s, "walls[" + i + "]", false, true));
     const doors = v.doors.map((s, i) => segment(s, "doors[" + i + "]", true));
     const windows = v.windows.map((s, i) => segment(s, "windows[" + i + "]"));
     const lights = list(v.lights, LIMITS.lights, "vision.lights").map((l, i) => {
@@ -269,25 +275,49 @@
     if (result.length > 1 && Math.hypot(result[0].x - result.at(-1).x, result[0].y - result.at(-1).y) <= EPS) result.pop();
     return result;
   }
-  function createVision(config, grid) {
-    const c = validateConfig(config), g = validateGrid(grid), blockers = sightSegments(c), movers = movementSegments(c);
+  // sided: for a room with one-way walls, a function from a point to the one-way walls that block from there, as ordinary
+  // walls (engine/one-way.js wallsFor). Each viewer and each light is then worked out against the walls that block from
+  // where it stands. Without it, and in a room with no one-way wall, every wall blocks from both sides and there is one
+  // set of walls for everybody, as ever. What sided throws is thrown on: the caller shows less, never more.
+  function createVision(config, grid, sided) {
+    const c = validateConfig(config), g = validateGrid(grid), movers = movementSegments(c);
+    const oneWay = typeof sided === "function" ? c.walls.filter(w => w.blocks).length : 0;
+    const scene = blockers => ({ blockers, events: eventsFor(blockers.concat(boundary.map(prepare))) });
+    const whole = oneWay ? null : scene(sightSegments(c));
+    const plain = oneWay ? sightSegments({ walls: c.walls.filter(w => !w.blocks), doors: c.doors }) : null;
+    // One scene for each set of one-way walls in force, and the scene of each place asked about. Both are bounded.
+    const scenes = new Map(), places = new Map();
+    function from(origin) {
+      if (!oneWay) return whole;
+      const at = origin.x + "," + origin.y;
+      let s = places.get(at);
+      if (!s) {
+        const active = list(sided({ x: origin.x, y: origin.y }), oneWay, "one-way walls").map((w, i) => segment(w, "one-way[" + i + "]"));
+        const key = JSON.stringify(active);
+        s = scenes.get(key);
+        if (!s) { if (scenes.size >= 32) { scenes.clear(); places.clear(); } scenes.set(key, s = scene(plain.concat(active.map(prepare)))); }
+        if (places.size >= 256) places.clear();
+        places.set(at, s);
+      }
+      return s;
+    }
+    const lit = [], lightScene = i => oneWay ? lit[i] || (lit[i] = from(c.lights[i].position)) : whole;
     const distance = (a, b) => g.squareSizePx === undefined
       ? 5 * g.squaresAcross * Math.hypot(a.x - b.x, (a.y - b.y) * g.height / g.width)
       : Math.hypot((a.x - b.x) * g.width, (a.y - b.y) * g.height) / g.squareSizePx * 5;
-    const events = eventsFor(blockers.concat(boundary.map(prepare)));
     // Cache footprints lazily; each light's geometry is independent of the viewer.
     let lightMasks;
-    const masks = work => lightMasks || (lightMasks = c.lights.filter(l => l.dimFeet > 0).map(l => polygon(l.position, blockers, events, g, l.dimFeet, work)));
+    const masks = work => lightMasks || (lightMasks = c.lights.map((l, i) => l.dimFeet > 0 ? polygon(l.position, lightScene(i).blockers, lightScene(i).events, g, l.dimFeet, work) : null).filter(Boolean));
     function viewerInfo(v) {
       record(v, ["position", "darkvisionFeet"], "viewer");
       return { position: point(v.position, "viewer.position"), darkvisionFeet: number(v.darkvisionFeet, 0, LIMITS.radiusFeet, "viewer.darkvisionFeet") };
     }
     function classifyPrepared(v, p) {
-      if (!clear(v.position, p, blockers)) return "unseen";
+      if (!clear(v.position, p, from(v.position).blockers)) return "unseen";
       let level = levels.indexOf(c.ambient);
-      if (level < 2) for (const l of c.lights) {
-        const d = distance(l.position, p);
-        if (d > l.dimFeet + EPS || !clear(l.position, p, blockers)) continue;
+      if (level < 2) for (let i = 0; i < c.lights.length; i++) {
+        const l = c.lights[i], d = distance(l.position, p);
+        if (d > l.dimFeet + EPS || !clear(l.position, p, lightScene(i).blockers)) continue;
         const n = l.brightFeet > 0 && d <= l.brightFeet + EPS ? 2 : l.dimFeet > 0 ? 1 : 0;
         level = Math.max(level, n);
         if (level === 2) break;
@@ -296,13 +326,13 @@
       return levels[level];
     }
     return Object.freeze({
-      lineOfSight: (a, b) => clear(point(a, "from", false), point(b, "to", false), blockers),
+      lineOfSight: (a, b) => { const p = point(a, "from", false); return clear(p, point(b, "to", false), from(p).blockers); },
       canMove: (a, b) => clear(point(a, "from", false), point(b, "to", false), movers),
       distanceFeet: (a, b) => distance(point(a, "from"), point(b, "to")),
       classify: (viewer, target) => classifyPrepared(viewerInfo(viewer), point(target, "target", false)),
       visibility(viewer) {
         const work = { rayTests: 0 };
-        const v = viewerInfo(viewer), losPolygon = polygon(v.position, blockers, events, g, null, work);
+        const v = viewerInfo(viewer), { blockers, events } = from(v.position), losPolygon = polygon(v.position, blockers, events, g, null, work);
         // Visible area is LOS intersected with the union of illumination masks.
         // Bright/dim ambient needs no mask; dark ambient can have disconnected islands.
         const illumination = c.ambient !== "dark" ? null : [
