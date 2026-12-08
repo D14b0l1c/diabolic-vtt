@@ -169,8 +169,19 @@
     }
     // 6 endpoint rays per segment, 2 circle intersections, 128 regular
     // angles, 28 boundary/cardinal rays and at most 2 traces per crossing.
-    const work = (8 * n + 156 + 2 * crossings) * n * (c.lights.length + 2);
-    if (work > LIMITS.rayTests) throw new RangeError("vision: combined segment/light complexity exceeds ray budget");
+    const perFootprint = (8 * n + 156 + 2 * crossings) * n;
+    const work = perFootprint * (c.lights.length + 2);
+    const maxLights = perFootprint === 0 ? LIMITS.lights : Math.max(0, Math.min(LIMITS.lights, Math.floor(LIMITS.rayTests / perFootprint) - 2));
+    if (work > LIMITS.rayTests) throw new RangeError(
+      "vision: combined segment/light complexity exceeds ray budget: " + n +
+      " sight-blocking segments (" + (n + c.windows.length) + " total), " +
+      c.lights.length + " lights, " + crossings + " proper crossings; at most " +
+      maxLights + " lights fit with this geometry. Remove lights or simplify walls and doors.");
+    return { segments: n, crossings, lights: c.lights.length, maxLights, rayTests: work };
+  }
+  // Public diagnostic uses exactly the same validated budget as construction.
+  function complexity(config) {
+    return checkComplexity(validateConfig(config));
   }
   function eventsFor(segments) {
     const points = [];
@@ -181,7 +192,7 @@
     }
     return { points, crossings };
   }
-  function polygon(origin, blockers, events, g, radiusFeet = null) {
+  function polygon(origin, blockers, events, g, radiusFeet = null, work = null) {
     if (radiusFeet === 0) return [{ ...origin }];
     // A segment containing the source cannot occlude a positive-area wedge
     // under the symmetric endpoint-contact rule. Ignore it for polygon rays;
@@ -217,6 +228,7 @@
       let t = Math.min(radiusX / Math.hypot(dx, dy * scaleY),
         dx > EPS ? (1 - origin.x) / dx : dx < -EPS ? -origin.x / dx : Infinity,
         dy > EPS ? (1 - origin.y) / dy : dy < -EPS ? -origin.y / dy : Infinity);
+      if (work) work.rayTests += blockers.length;
       for (const s of blockers) {
         const h = hit(origin.x, origin.y, dx, dy, s, t);
         if (h < t) t = h;
@@ -256,7 +268,7 @@
     const events = eventsFor(blockers.concat(boundary.map(prepare)));
     // Cache footprints lazily; each light's geometry is independent of the viewer.
     let lightMasks;
-    const masks = () => lightMasks || (lightMasks = c.lights.filter(l => l.dimFeet > 0).map(l => polygon(l.position, blockers, events, g, l.dimFeet)));
+    const masks = work => lightMasks || (lightMasks = c.lights.filter(l => l.dimFeet > 0).map(l => polygon(l.position, blockers, events, g, l.dimFeet, work)));
     function viewerInfo(v) {
       record(v, ["position", "darkvisionFeet"], "viewer");
       return { position: point(v.position, "viewer.position"), darkvisionFeet: number(v.darkvisionFeet, 0, LIMITS.radiusFeet, "viewer.darkvisionFeet") };
@@ -280,20 +292,21 @@
       distanceFeet: (a, b) => distance(point(a, "from"), point(b, "to")),
       classify: (viewer, target) => classifyPrepared(viewerInfo(viewer), point(target, "target", false)),
       visibility(viewer) {
-        const v = viewerInfo(viewer), losPolygon = polygon(v.position, blockers, events, g);
+        const work = { rayTests: 0 };
+        const v = viewerInfo(viewer), losPolygon = polygon(v.position, blockers, events, g, null, work);
         // Visible area is LOS intersected with the union of illumination masks.
         // Bright/dim ambient needs no mask; dark ambient can have disconnected islands.
         const illumination = c.ambient !== "dark" ? null : [
-          ...(v.darkvisionFeet > 0 ? [polygon(v.position, blockers, events, g, v.darkvisionFeet)] : []),
-          ...masks()
+          ...(v.darkvisionFeet > 0 ? [polygon(v.position, blockers, events, g, v.darkvisionFeet, work)] : []),
+          ...masks(work)
         ];
         // Single polygon where possible; otherwise LOS polygon plus the union masks.
         const single = illumination === null ? losPolygon : illumination.length === 0 ? [] :
           c.lights.every(l => l.dimFeet === 0) ? illumination[0] : null;
-        return { polygon: single || losPolygon, losPolygon, illuminationMasks: illumination, singlePolygon: single !== null,
+        return { polygon: single || losPolygon, losPolygon, illuminationMasks: illumination, singlePolygon: single !== null, rayTests: work.rayTests,
           classify: target => classifyPrepared(v, point(target, "target", false)) };
       }
     });
   }
-  return Object.freeze({ LIMITS, validateConfig, validateGrid, feetToMapUnits, lineOfSight, canMove, createVision });
+  return Object.freeze({ LIMITS, validateConfig, validateGrid, feetToMapUnits, lineOfSight, canMove, createVision, complexity });
 });

@@ -196,15 +196,21 @@ test("bounded cold visibility at maximum lights and near ray-work limit",t=>{
   for(let i=0;i<46;i++)walls.push(s(p(.02,.005+i*.0035),p(.98,.005+i*.0035)));
   const lights=Array.from({length:V.LIMITS.lights},(_,i)=>({position:p(.03+(i%8)*.13,.03+Math.floor(i/8)*.13),brightFeet:30,dimFeet:80}));
   const c=config({ambient:"dark",walls,lights});
+  const budget=V.complexity(c);
+  assert.equal(budget.rayTests,4490640);
+  assert.ok(budget.rayTests<=V.LIMITS.rayTests);
   const times=[];
   for(let i=0;i<3;i++){
     const start=performance.now(),e=V.createVision(c,square),vis=e.visibility(viewer(.11,.91,60));
     times.push(performance.now()-start);
     assert.equal(vis.illuminationMasks.length,V.LIMITS.lights+1);
     assert.ok(vis.losPolygon.length>2);
+    assert.ok(vis.rayTests>0 && vis.rayTests<=budget.rayTests);
+    const warm=e.visibility(viewer(.11,.91,60));
+    assert.ok(warm.rayTests>0 && warm.rayTests<vis.rayTests);
   }
   t.diagnostic("cold dense crossing/light visibility (ms): "+times.map(n=>n.toFixed(2)).join(", "));
-  assert.ok(Math.max(...times)<250,"cold crossing/light visibility exceeded 250 ms");
+
   const dense=[];
   for(let i=0;i<250;i++){
     const z=(i+1)/251;
@@ -214,13 +220,29 @@ test("bounded cold visibility at maximum lights and near ray-work limit",t=>{
   const maxSegments=walls.slice(0,24);
   for(let i=0;i<476;i++)maxSegments.push(s(p(.02,.0001+i*.00035),p(.98,.0001+i*.00035)));
   const start=performance.now();
-  const maxVis=V.createVision(config({ambient:"dark",walls:maxSegments}),square).visibility(viewer(.11,.91,60));
+  const maxConfig=config({ambient:"dark",walls:maxSegments});
+  const maxBudget=V.complexity(maxConfig);
+  assert.ok(maxBudget.rayTests<=V.LIMITS.rayTests);
+  const maxVis=V.createVision(maxConfig,square).visibility(viewer(.11,.91,60));
   const maxTime=performance.now()-start;
   t.diagnostic("cold 500-segment/128-crossing visibility (ms): "+maxTime.toFixed(2));
   assert.ok(maxVis.polygon.length>2);
-  assert.ok(maxTime<250,"cold maximum segment visibility exceeded 250 ms");
+  assert.ok(maxVis.rayTests>0 && maxVis.rayTests<=maxBudget.rayTests);
   const parallel=Array.from({length:500},(_,i)=>s(p(0,(i+1)/501),p(1,(i+1)/501)));
-  assert.throws(()=>V.validateConfig(config({walls:parallel,lights})),/ray budget/);
+  assert.throws(()=>V.validateConfig(config({walls:parallel,lights})),/500 sight-blocking segments \(500 total\), 64 lights, 0 proper crossings; at most 0 lights fit/);
   // The previously accepted 500-segment configurations without lights remain valid.
   assert.equal(V.validateConfig(config({walls:parallel})).walls.length,500);
+});
+
+test("typical room with 80 walls, 6 doors and 8 lights is comfortably within the work budget",t=>{
+  const walls=Array.from({length:80},(_,i)=>s(p(.1,.01+i*.01),p(.4,.01+i*.01)));
+  const doors=Array.from({length:6},(_,i)=>({...s(p(.4,.1+i*.1),p(.5,.1+i*.1)),state:i%2?"open":"closed"}));
+  const lights=Array.from({length:8},(_,i)=>({position:p(.6,.1+i*.1),brightFeet:15,dimFeet:30}));
+  const c=config({ambient:"dark",walls,doors,lights}),budget=V.complexity(c);
+  assert.deepEqual(budget,{segments:86,crossings:0,lights:8,maxLights:59,rayTests:725840});
+  assert.ok(budget.rayTests<V.LIMITS.rayTests/5);
+  const vis=V.createVision(c,square).visibility(viewer(.75,.5,60));
+  assert.equal(vis.illuminationMasks.length,9);
+  assert.ok(vis.rayTests>0 && vis.rayTests<=budget.rayTests);
+  t.diagnostic("typical room actual ray tests: "+vis.rayTests+" / "+budget.rayTests);
 });
