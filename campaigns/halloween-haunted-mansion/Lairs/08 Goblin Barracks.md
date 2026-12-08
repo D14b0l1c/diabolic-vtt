@@ -2,6 +2,7 @@
 campaign: "[[00 Campaign Home]]"
 type: "lair"
 order: 8
+door: 15
 tags:
   - "dnd/lair"
   - "halloween-mansion"
@@ -26,7 +27,9 @@ audience: dm
 
 D20 result 15; original map 16 x 13. Place props in accessible positions, not necessarily printed on map. L is locked highest active hero level, H = ceil(L/2).
 
-> Candy wrappers carpet a cramped barracks. A sign reads 'NO TRICKS WITHOUT PAYMENT.' A tiny goblin peeks over a barricade and pulls a string attached to a bell.
+> *Read aloud:* Candy wrappers carpet a cramped barracks. A sign reads 'NO TRICKS WITHOUT PAYMENT.' A tiny goblin peeks over a barricade and pulls a string attached to a bell.
+>
+> *Turn it down:* Small voices argue over a pile of trinkets.
 
 - **Puzzle / counterplay:** The Candy Toll: three marked candy sacks are tied to harmless decoy alarm strings. Medium Investigation reveals the safe sack; medium Sleight of Hand disarms alarm; offering ordinary prop candy or a clever riddle with medium Persuasion distracts one Goblin until end of next turn, once per encounter. No permanent candy ledger changes.
 - **Fight:** D4 [[Goblin]] per committed group; sum matching destinations, full individual HP, no automatic minions. Use unlocked profile abilities only; special actions replace Attack action.

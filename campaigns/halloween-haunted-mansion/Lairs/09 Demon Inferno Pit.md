@@ -2,6 +2,7 @@
 campaign: "[[00 Campaign Home]]"
 type: "lair"
 order: 9
+door: 11
 tags:
   - "dnd/lair"
   - "halloween-mansion"
@@ -26,7 +27,9 @@ audience: dm
 
 D20 result 11; original map 41 x 39. Place props in accessible positions, not necessarily printed on map. L is locked highest active hero level, H = ceil(L/2).
 
-> A pit of red lantern fire lights a ring of cracked stone. A horned silhouette offers a bargain: 'One little gift, and you need never fear the flames.'
+> *Read aloud:* A pit of red lantern fire lights a ring of cracked stone. A horned silhouette offers a bargain: 'One little gift, and you need never fear the flames.'
+>
+> *Turn it down:* Embers rise through a cavern of glowing stone.
 
 - **Puzzle / counterplay:** Seal the Furnace: three marked infernal seals on accessible platforms; medium Arcana or Religion action per seal. Completing all extinguishes fiery aura and lava surge hazards for encounter. Each failed attempt triggers nearby H d8 fire, medium Dexterity save half. Consecrated platform halves Demon attack/spell damage while standing on it and suppresses aura.
 - **Fight:** D4 [[Demon]] per committed group; sum matching destinations, full individual HP, no automatic minions. Use unlocked profile abilities only; special actions replace Attack action.

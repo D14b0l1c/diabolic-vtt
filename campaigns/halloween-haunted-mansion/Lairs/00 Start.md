@@ -23,9 +23,9 @@ audience: dm
 ### 1. DM preparation
 
 - Confirm each player's 2014 D&D 5E character, starting level (1–4), sheet and token. Characters are supplied by the players. Ask what Halloween costume each is wearing before the transformation.
-- Review the table's horror boundaries and the Roll20 Safety Deck or equivalent. Use the gentler narration whenever needed.
+- Review the table's horror boundaries and agree a stop word. Use the gentler narration whenever needed.
 - Create a Session note. Record starting hero levels, highest level L, trust = 0 (secret, shared, clamped −10 to +10), unique bottled Essences = 0/5, expedition rounds = 0/10, Devil's Die rolls tracked separately, clues revealed = 0/5, clock = 7:00 PM, and any candy effects.
-- Prepare the original map and existing NPC assets. Keep monster pages, secret clues and trust on the GM side. Share [[Player's Guide]] as the player-facing handout when Alistair explains the challenge.
+- Prepare the original map and existing NPC assets. Keep monster pages, secret clues and trust on the DM side. Share [[Player's Guide]] as the player-facing handout when Alistair explains the challenge.
 - The opening is not counted as a lair, Essence, level-up or Devil's Die roll.
 
 ![[Alistair Drevan.jpg|260]] ![[Alistair Drevan token.png|100]]
@@ -102,7 +102,7 @@ Use these objects as interactive points; allow inspection without a mandatory ro
 
 If asked about leaving, his past, the master or the origin of the house, keep the answers limited to what the heroes know. Do not reveal Mara, the bargain, the former guests, the binding, or the true meaning of the Essence marks. Those revelations follow the five ordered clues. Give the player-facing rules now.
 
-### Essence collection — Alistair's vials
+### 5b. Essence collection — Alistair's vials
 
 Alistair provides five empty engraved glass vials (additional vials supplied as needed) as another form of permitted hospitality. This is not trust-gated and does not grant an Essence or consume a Devil's Die roll.
 
@@ -123,9 +123,9 @@ Explain the fixed DC 15 Wisdom save for attempted containment, voluntary absorpt
 
 Each hero makes one mandatory roll sequence before the first lair: **1d4** (1 or 3 = Trick; 2 or 4 = Treat), then **1d20** on the resulting table in [[Tricks-or-Treats]]. No player chooses the table. Candy rolls do not consume Devil's Die rolls.
 
-After each cleared lair, each participating hero may accept or decline another D4 → D20 sequence, plus earned bonus opportunities. All previously acquired modifiers remain and stack across the campaign; only the opportunity to roll resets. Record cumulative effects. Treats affect only the receiving hero. Tricks accumulate in a shared ledger affecting all hostile monsters, including lair bosses, minions and Umbraeth; Alistair and Shadeclaw are excluded. See [[Tricks-or-Treats]] for the authoritative rules.
+After each cleared lair, each participating hero may accept or decline another D4 → D20 sequence, plus earned bonus opportunities. All previously acquired modifiers remain and stack across the campaign; only the opportunity to roll resets. Record cumulative effects. Treats affect only the receiving hero. Tricks accumulate in a shared ledger affecting all hostile monsters, including every lair monster, any summoned ally and Umbraeth; Alistair and Shadeclaw are excluded. See [[Tricks-or-Treats]] for the authoritative rules.
 
-## Hidden opening reward — Existing Halloween candy (DM only)
+### 6b. Hidden opening reward — Existing Halloween candy (DM only)
 
 Before the first Devil's Die expedition, if any hero asks Alistair about the Halloween candy they brought into the mansion, unlock this reward for **every hero**, regardless of who asked or the party's trust. Alistair does not volunteer the information.
 
@@ -183,7 +183,7 @@ Gentler alternatives: portraits glance toward the heroes; the rug feels cold and
 
 **Candy on return:** After each cleared lair, Alistair offers the eligible heroes another optional D4 → D20 roll. "Another little courtesy, honored guests? Your previous gifts remain yours. Would you care to test your fortune again?" Declining retains all accumulated effects. Do not condition these offers on trust.
 
-**Alistair on return:** "Welcome back, honored guests. Another hour closer. May I see what you have brought?"
+**Alistair on return:** "Welcome back, honored guests. Another half hour gone. May I see what you have brought?"
 
 Allow questions, roleplay and trust moments. Kindness, asking about his past, gentle confrontation with discovered evidence, protecting, rescuing or showing genuine affection to Shadeclaw may earn +1; cruelty, threats, attacking or deliberately endangering Shadeclaw or using him as bait may cost −1. Score distinct interactions once. Do not reveal the numerical score. The fifth clue is the note tucked into the clock; deliver it before the midnight awakening narration. Never tie the clue to a particular door number.
 

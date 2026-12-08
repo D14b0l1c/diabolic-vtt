@@ -34,7 +34,7 @@ max_level: 20
 
 Brutality and endless healing; the troll guards a cauldron of stolen Halloween sweets that cannot fill its appetite.
 
-L = locked highest active hero level (1–20); H = ceil(L/2). D20 20; D4 per group, sum matching destinations. HP 20 + 12L, AC 11 + floor(L/3), DC 10 + floor(L/2), attack 3 + H, damage (1 + floor(L/4))d10 + H. One attack L1–4, two L5–10, three L11–20. Special actions replace Attack action. Shared Tricks after scaling. No group-size discount. Speed 30 ft.. Skills athletics, perception, survival, intimidation; saves str, con. Base condition immunities: none. Damage immunities: none. Vulnerabilities: fire, acid. Later defenses unlock below.
+L = locked highest active hero level (1–20); H = ceil(L/2). D20 20; D4 per group, sum matching destinations. HP 20 + 12L, AC 11 + floor(L/3), DC 10 + floor(L/2), attack 3 + H, damage (1 + floor(L/4))d10 + H. One attack L1–4, two L5–10, three L11–20. Special actions replace Attack action. Shared Tricks after scaling. No group-size discount. Speed 30 ft. Skills athletics, perception, survival, intimidation; saves str, con. Base condition immunities: none. Damage immunities: none. Vulnerabilities: fire, acid. Later defenses unlock below.
 
 | L | HP | AC | STR | DEX | CON | INT | WIS | CHA | PB | Unlock |
 |---|---|---|---|---|---|---|---|---|---|---|

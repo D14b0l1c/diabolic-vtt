@@ -2,6 +2,7 @@
 campaign: "[[00 Campaign Home]]"
 type: "lair"
 order: 18
+door: 8
 tags:
   - "dnd/lair"
   - "halloween-mansion"
@@ -26,7 +27,9 @@ audience: dm
 
 D20 result 8 leads here; 18 is original asset identifier. Use original 26 × 27 map. L locked highest active hero level; H = ceil(L/2). Place road markers, hourglass and stones in accessible positions, adapting to actual map rather than replacing it.
 
-> Four roads stretch into darkness beneath a moon like a broken clock face. An enormous hourglass stands at their intersection. Each falling grain whispers a name. A cloaked figure steps forward, dragging a scythe across the stones. 'The house has borrowed your time. I have come to collect it.'
+> *Read aloud:* Four roads stretch into darkness beneath a moon like a broken clock face. An enormous hourglass stands at their intersection. Each falling grain whispers a name. A cloaked figure steps forward, dragging a scythe across the stones. 'The house has borrowed your time. I have come to collect it.'
+>
+> *Turn it down:* Four roads vanish into moonlit fog.
 
 - **Four roads:** mark accessible destinations as Road of Regret, Memory, Forgotten and Return. Whispers and drifting souls are atmospheric, not automatic combatants. A friendly soul may offer a tactical hint when the twist applies; invite the player to describe a familiar harmless figure, or use an anonymous soul. Do not invent personal history or reveal ordered campaign secrets.
 - **The Sands of Mortality:** the hourglass is visible but activates its countdown only with the Hourglass twist. Ten glowing grains, one removed at end of each combat round. Three distinct seals can be disrupted with one adjacent hero action and medium Arcana or Religion check each (DC 12 + floor(L/3)). Alternatively destroy hourglass (AC12, HP 10 + 2L, immune poison and psychic). Either method stops countdown. At zero grains, conscious living heroes make scaled Wisdom save or frightened of nearest visible Reaper until end of next turn; if no visible Reaper, no effect. Resolve once. No automatic failed death saves or campaign clock change.

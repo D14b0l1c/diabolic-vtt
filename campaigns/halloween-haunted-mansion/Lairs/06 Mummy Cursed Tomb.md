@@ -2,6 +2,7 @@
 campaign: "[[00 Campaign Home]]"
 type: "lair"
 order: 6
+door: 4
 tags:
   - "dnd/lair"
   - "halloween-mansion"
@@ -26,7 +27,9 @@ audience: dm
 
 D20 result 4 leads here; 06 is the original asset identifier. Use the original 16 × 16 map. Place props in accessible locations; do not assume they are printed on the map.
 
-> A carved stone door opens upon a tomb lit by dying orange lanterns. Sand drifts over a faded trick-or-treat bag beside a sealed burial relic. Scratching comes from beneath the linen shrouds. A voice whispers, 'All gifts have a price.'
+> *Read aloud:* A carved stone door opens upon a tomb lit by dying orange lanterns. Sand drifts over a faded trick-or-treat bag beside a sealed burial relic. Scratching comes from beneath the linen shrouds. A voice whispers, 'All gifts have a price.'
+>
+> *Turn it down:* Dry dust drifts across ancient stone.
 
 - **Curse of the Pharaoh:** disturbing the sealed burial relic triggers a medium Wisdom save (DC 12 + floor(L/3)); H d8 necrotic on failure, half on success. A medium Religion or Investigation check deciphers protective hieroglyphs and disarms the seal before touching it. Trigger once.
 - **Consecrated altar:** a visible protective seal identifies consecrated ground in one accessible square; Mummies there cannot use Rotting Presence or Mummy Rot. Discover with medium Religion, or observe the curse fading as a creature enters.

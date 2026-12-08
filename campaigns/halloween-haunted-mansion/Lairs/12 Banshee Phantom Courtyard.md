@@ -2,6 +2,7 @@
 campaign: "[[00 Campaign Home]]"
 type: "lair"
 order: 12
+door: 1
 tags:
   - "dnd/lair"
   - "halloween-mansion"
@@ -26,7 +27,9 @@ audience: dm
 
 D20 result 1 leads here; 12 is the original map asset identifier. Use the existing 25 × 25 map. Place described props only in accessible locations; they need not be printed on the map.
 
-> The courtyard lies under a motionless Halloween moon. A paper lantern swings without wind, and a tiny voice hums a tune from a forgotten doorstep. The sound becomes a woman's sob. Silver mist gathers into figures.
+> *Read aloud:* The courtyard lies under a motionless Halloween moon. A paper lantern swings without wind, and a tiny voice hums a tune from a forgotten doorstep. The sound becomes a woman's sob. Silver mist gathers into figures.
+>
+> *Turn it down:* Wind carries a distant song through the courtyard.
 
 - **Whispering lanterns:** before combat, place a haunted lantern on an accessible route. A hero crossing within 5 ft. for the first time makes a medium Wisdom save (12 + floor(L/3)); failure H d8 psychic, success half. A successful medium Religion or Investigation check quiets the lantern. One trigger per hero.
 - **Lost locket:** when its twist applies, a medium Investigation check reveals a locket tucked beneath a lantern. Returning it to one Banshee costs an action; that Banshee cannot take actions until the end of its next turn. Do not disclose whose memory it represents before the appropriate campaign clue.

@@ -2,6 +2,7 @@
 campaign: "[[00 Campaign Home]]"
 type: "lair"
 order: 1
+door: 2
 tags:
   - "dnd/lair"
   - "halloween-mansion"
@@ -30,7 +31,7 @@ audience: dm
 
 ### 1. Before opening the door (in the entrance hall)
 
-- Have the heroes declare team/split, group membership and rollers to Alistair **before** rolling the Devil's Die. All split rolls happen together. ten-round cap; stop new expeditions at five unique bottled types or ten completed expedition rounds. No swapping or rerolls.
+- Have the heroes declare team/split, group membership and rollers to Alistair **before** rolling the Devil's Die. All split rolls happen together. Ten-round cap: stop new expeditions at five unique bottled types or ten completed expedition rounds. No swapping or rerolls.
 - Record clock, Essence count, trust, group plan and whether this is a repeat or simultaneous matching roll.
 - Polite/requesting advice: trust +1 and give an honest hint after the roll. Clever plan: advantage on initiative. Rude/threatening: trust −1 and roll the twist twice, choosing the worse. Attempt to change plan after rolling: trust −1 and no short rest after this lair. If undecided for one real-time minute, Alistair rolls for the whole party.
 - If the actual encounter begins solo after matching groups merge, send Shadeclaw; the hero may choose one of the three aids in [[Shadeclaw]]. Remind the party of the strongest-hero rule when they first suggest splitting.

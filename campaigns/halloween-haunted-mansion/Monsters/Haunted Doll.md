@@ -34,7 +34,7 @@ max_level: 20
 
 Corrupted innocence and invisible strings; the dolls want to make the heroes their playthings.
 
-L = locked highest active hero level (1–20); H = ceil(L/2). D20 9; D4 per group, sum matching destinations. HP 8 + 7L, AC 14 + floor(L/3), DC 11 + floor(L/2), attack 3 + H, damage (1 + floor(L/4))d6 + H. One attack L1–4, two L5–10, three L11–20. Special actions replace Attack action. Shared Tricks after scaling. No group-size discount. Speed 25 ft.. Skills stealth, sleightOfHand, deception, performance, insight, perception; saves dex, wis, cha. Base condition immunities: charmed, exhaustion, frightened, poisoned. Damage immunities: none. Vulnerabilities: radiant. Later defenses unlock below.
+L = locked highest active hero level (1–20); H = ceil(L/2). D20 9; D4 per group, sum matching destinations. HP 8 + 7L, AC 14 + floor(L/3), DC 11 + floor(L/2), attack 3 + H, damage (1 + floor(L/4))d6 + H. One attack L1–4, two L5–10, three L11–20. Special actions replace Attack action. Shared Tricks after scaling. No group-size discount. Speed 25 ft. Skills stealth, sleightOfHand, deception, performance, insight, perception; saves dex, wis, cha. Base condition immunities: charmed, exhaustion, frightened, poisoned. Damage immunities: none. Vulnerabilities: radiant. Later defenses unlock below.
 
 | L | HP | AC | STR | DEX | CON | INT | WIS | CHA | PB | Unlock |
 |---|---|---|---|---|---|---|---|---|---|---|

@@ -6,11 +6,12 @@ views:
   - type: table
     name: Table
     order:
+      - note.door
       - file.name
       - note.monster
       - note.essence
     sort:
-      - property: note.order
+      - property: note.door
         direction: ASC
   - type: cards
     name: Gallery

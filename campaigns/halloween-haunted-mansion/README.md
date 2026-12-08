@@ -13,7 +13,7 @@ audience: public
 
 A D&D 5E (2014) horror campaign for starting levels 1–4, with up to five milestone levels. DMs can open this folder as an Obsidian vault and start at [00 Campaign Home](00%20Campaign%20Home.md).
 
-- Players: [Player’s Handbook](Player%27s%20Guide.md) (share this document only).
+- Players: [Player's Guide](Player%27s%20Guide.md) (share this document only).
 - DM: [Dungeon Master's Guide](Dungeon%20Master's%20Guide.md)
 
 **Licence:** original writing, maps and art © the author, CC BY-NC 4.0 (see the repository `LICENSE-CONTENT`). Rules terms from the System Reference Document 5.1 are used under CC BY 4.0 (see `LICENSE-SRD.md`). Not affiliated with or endorsed by Wizards of the Coast.
