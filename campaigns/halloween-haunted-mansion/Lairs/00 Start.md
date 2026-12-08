@@ -191,6 +191,32 @@ Follow [[Storyline]] for the five ordered revelations and Alistair's responses. 
 
 **Deadline:** The mansion starts at 7:00 PM. Each expedition round costs 30 minutes total, whether the party stays together or splits into simultaneous groups. Each group rolls once; matching destinations still yield one Essence per successful committed group roll. Resolve all groups and reunite survivors before advancing the clock once, including failed rounds. Maximum ten expedition rounds, not ten individual rolls. Stop launching rounds at five unique bottled types or midnight. The tenth round may supply the final type; summon at midnight and defeat Umbraeth before dawn or be trapped forever. No extra expedition rewards while waiting for midnight. Build Umbraeth using [[Umbraeth Scaling]] and [[Umbraeth Essence Powers]], using only the five distinct summoning types and Alistair's trust-dependent participation. Use the existing Act 3 and ending text.
 
+### 8b. The Fifth Toll — return with the final Essence
+
+**Trigger (DM only):** Begin this transition only after every committed group has resolved its encounter and returned or had its outcome and body recovery resolved, and reunion rewards and bottled inventory are reconciled. Five distinct bottled types, not five vials or absorbed powers, qualify. If a group brings a possible fifth type while others remain in lairs, let the candles tremble and Alistair say, "Your companions must return. What comes next concerns you all." This is foreshadowing only: no recall of living heroes from unfinished encounters, ritual, clock advance or new reward.
+
+> *Read aloud:* The chandelier falls still. Every candle leans toward the stone altar, and the handless clock gives one clear toll. The portraits seem to listen. Alistair looks from the five vials to the faces of his guests. "Five. After all these years ... five."
+>
+> *Turn it down:* The candles flicker, the clock chimes once, and Alistair quietly acknowledges that the party has gathered what it needs.
+
+**Alistair and Shadeclaw:** Keep the trust score private. At Devoted, Alistair shows open relief and concern; at Trusted, quiet hope; at Neutral, solemn courtesy; at Distrustful, terse formality; at Hostile, cold restraint. Essential information and the fifth clue remain available at every tier. Shadeclaw settles near the heroes and shares a simple impression of unease, then reassurance; this is narration, not an aid expenditure or a new effect.
+
+**Preparation and confirmation (DM):**
+
+- Finish the existing reunion checklist: resolve all earned Essences, recovery of bodies, permitted resurrection sacrifices, milestones, ordered clues (including the note in the clock), earned candy opportunities and eligible short rests. Close the expedition once, advancing thirty mansion minutes. The tenth round can supply the fifth type.
+- Recheck the reconciled distinct count. If a permitted sacrifice reduces it below five before summoning, follow [[Campaign Clock and Progression]] for remaining slots or permanent failure. Do not launch another expedition while five distinct types remain.
+- Allow authorized questions, transfers and preparation only; no extra rewards or discretionary rests. Select exactly five distinct bottled types if more are available. Physical bottles stay with their owners; surviving Treats and absorbed powers remain active within their existing limits; shared Tricks apply to hostile creatures under the established rules.
+- Ask the DM to confirm that reunion is complete, the required clues are delivered, five types remain, the party is ready to summon and the final encounter record is prepared. This confirmation is bookkeeping, not a new check or cost.
+- Advance directly to midnight if early; do not add completed expeditions or rewards. If the party cannot or will not summon at midnight, use the existing failure ending. Lock the final living hero level and trust at summoning, using [[Umbraeth Final Encounter]].
+
+> *Read aloud — midnight:* The clock strikes twelve. Five echoes rise from the vials toward the altar, and the shadows gather above the central rug. The glass remains in your hands. A figure takes shape where the darkness meets the stone: the master has awakened.
+>
+> *Turn it down:* At midnight five lights gather above the altar, forming Umbraeth. Your vials remain with you.
+
+Stage Umbraeth at the altar on this same 00 Start entrance map, using the original artwork and token. Choose accessible positions with the DM; do not prescribe exact squares. Explain the existing bottle suppression tactic and lighting, then begin ordinary initiative, following [[Umbraeth Final Encounter]] for phases, Alistair's trust-dependent participation and Shadeclaw's one final sacrifice. No new mechanical effect is attached to the toll.
+
+**Owner decision pending:** the proposed twelve-round dawn countdown, the exact recharge interpretation of once-per-day Essence powers at midnight, and exact final-fight placements. Keep the existing narrative dawn deadline and resource rules; no automatic countdown or recharge is introduced here.
+
 ### 9. DM continuity checklist
 
 - [ ] Character introductions and transformations completed.

@@ -18,6 +18,8 @@ Bring a level 1–4 character, character sheet, token and Halloween costume conc
 ## Your objective
 Enter at 7 PM. Collect five different bottled Evil Essences, summon the master no later than midnight and defeat him before dawn. Failure means permanent imprisonment.
 
+When the party returns with five different bottled Essences, finish the current expedition together and prepare in the entrance hall before the midnight ritual.
+
 ## Expedition rounds
 Declare all groups and designated rollers before rolling. Each group rolls one Devil's Die (d20); solo heroes roll for themselves. Valid results bind the groups to their numbered doors. No swapping or voluntary rerolls. After the d20, each independently declared group rolls one d4 for monster quantity (not a candy roll). A group of any size rolls once. Matching destinations combine their quantities into one encounter, with one Essence per successful committed group roll, not per monster. Repeat visits are possible and more dangerous.
 

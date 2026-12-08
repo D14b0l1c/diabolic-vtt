@@ -48,6 +48,8 @@ Once preparation is complete, move the clock directly to midnight without fabric
 
 Select exactly five distinct bottled types from the reconciled inventory, retain physical bottles, lock the final hero level and trust snapshot, and begin the ritual. No additional expedition, Alistair resurrection sacrifice or reopening of the preparation phase after summoning. If the party cannot or will not summon at midnight, resolve the permanent failure ending.
 
+For the narrative return, DM confirmation and entrance-hall staging, use [[00 Start#8b. The Fifth Toll — return with the final Essence]] and [[Umbraeth Final Encounter]]. The toll follows reconciliation; it adds no time, reward or mechanical trigger. The proposed final countdown and midnight Essence recharge interpretation remain owner decisions pending.
+
 ## Clock-free activity
 
 Opening roleplay, mandatory candy, the hidden opening discovery, optional investigations, reward processing, vial transfers, permitted resurrection, level advancement and earned rests do not separately advance the mansion clock. The one-real-minute indecision procedure concerns commitment, not the fictional clock. Real-world session duration and split-party spotlight time are not mansion time.
