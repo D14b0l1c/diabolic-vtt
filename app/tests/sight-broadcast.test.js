@@ -119,18 +119,51 @@ test("a configuration that cannot be read: the shape sees nothing, the field is 
   await until("a shape again", () => one.state().sight.see.length === 1);
 });
 
-test("a shape with more points than one may hold sees nothing, is logged once, and the game goes on", async t => {
-  // 40 lamps in a dark room: every lamp's area is part of every shape, about 130 points each
+test("a large dark-room shape is reduced without hiding the whole room or logging an error", async t => {
+  // Same 40-lamp fixture as the old point-cap refusal regression.
   const lights = Array.from({ length: 40 }, (x, i) => ({ position: { x: 0.05 + 0.1 * (i % 10), y: 0.1 + 0.2 * Math.floor(i / 10) }, brightFeet: 5, dimFeet: 10 }));
   const f = await fixture(t, { configuration: envelope(HALL, { ambient: "dark", lights }, { lightIds: lights.map((l, i) => "lamp-" + i) }) });
   const { one, two, table } = await f.players();
-  for (const s of [one, two, table]) assert.deepEqual(s.state().sight, { map: HALL, ambient: "dark", see: [] }, s.name);
+  function check() {
+    for (const [screen, hero] of [[one, "Hero A"], [two, "Hero B"], [table, null]]) {
+      const state = screen.state(), sight = state.sight;
+      assert.equal(sight.map, HALL);
+      assert.equal(sight.ambient, "dark");
+      assert.ok(sight.see.length > 0, screen.name + " sees something");
+      assert.ok(["dropped", "simplified", "minimal"].includes(sight.reduced), screen.name + " reduction");
+      const count = sight.see.reduce((n, r) => n + (Array.isArray(r) ? r.length : r.los.length + r.lit.reduce((m, p) => m + p.length, 0)), 0);
+      assert.ok(count > 0 && count <= SightShape.MAX_POINTS, count + " points");
+      assert.ok(Buffer.byteLength(JSON.stringify(sight)) < BOUND);
+      assert.equal(SECRET.test(screen.raw), false, screen.name + " received configuration");
+      assert.equal(/lamp-\d+/.test(JSON.stringify(sight)), false);
+      for (const name of hero ? [hero] : ["Hero A", "Hero B"])
+        assert.ok(state.tokens.some(k => k.name === name), screen.name + " keeps " + name);
+    }
+    assert.doesNotMatch(f.output, /What is seen could not be drawn|Vision could not be worked out|Exploration is not recorded|\bError:|\bUnhandled/);
+  }
+  check();
   await f.move("Hero A", 0.125, 0.275);
   await f.move("Hero A", 0.125, 0.325);
   await f.sync(one, two, table);
-  assert.deepEqual(one.state().sight.see, []);
-  assert.deepEqual(one.state().tokens.map(k => k.name).sort(), ["Hero A", "Hero B"], "tokens follow the token rule: the lamps light both");
-  assert.equal((f.output.match(/What is seen could not be drawn/g) || []).length, 1, "logged once: " + f.output);
+  check();
+});
+
+test("an invalid stored setup still fails closed and logs once", async t => {
+  const f = await fixture(t);
+  const { one, two, table } = await f.players();
+  // A valid JSON envelope that the vision engine refuses: zero-length wall.
+  // Write it directly so the normal save validator cannot reject it first.
+  fs.writeFileSync(f.configFile(HALL), JSON.stringify(envelope(HALL, { walls: [seg(0.5, 0.5, 0.5, 0.5)] })));
+  await f.move("Hero A", 0.125, 0.275);
+  await f.move("Hero A", 0.125, 0.325);
+  await f.sync(one, two, table);
+  for (const screen of [one, two, table])
+    assert.deepEqual(screen.state().sight, { map: HALL, ambient: "dark", see: [] }, screen.name);
+  assert.deepEqual(one.state().tokens.map(k => k.name), ["Hero A"]);
+  assert.deepEqual(two.state().tokens.map(k => k.name), ["Hero B"]);
+  assert.equal((f.output.match(/Vision could not be worked out/g) || []).length, 1, f.output);
+  await f.config({ type: "save", url: HALL, configuration: room("closed") });
+  await until("vision recovers", () => one.state().sight.see.length === 1);
 });
 
 test("the largest shape stays under 64 KiB of JSON", async t => {
