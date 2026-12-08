@@ -19,7 +19,7 @@ function contains(poly,p){
   return hit;
 }
 // Enclosed regions: the bounded faces of the planar arrangement of the wall
-// and door lines. Every line is cut where another ends on it or crosses it
+// door and window lines. Every line is cut where another ends on it or crosses it
 // (T-junctions, shared and overlapping walls), equal pieces are merged, and
 // each face is walked once with its inside on the left. This is exact for
 // walls in any direction, diagonal ones included; a fill over squares is not.
@@ -28,9 +28,9 @@ function contains(poly,p){
 // area inside the outline of the joined walls it belongs to (outline), the
 // connected group number (group, stable for the same input order), its
 // boundary pieces (edges: a, b, wall, door, and outer when the other side is
-// not a region) and door: a door lies on its boundary, inner islands included.
-function regions(walls,doors){
-  const lines=[...walls.map(w=>({wall:w,a:w.a,b:w.b})),...doors.map(d=>({a:d.a,b:d.b}))].filter(l=>l.a.x!==l.b.x||l.a.y!==l.b.y);
+// not a region), door and window: whether either lies on its boundary, inner islands included.
+function regions(walls,doors,windows=[]){
+  const lines=[...walls.map(w=>({wall:w,a:w.a,b:w.b})),...doors.map(d=>({a:d.a,b:d.b,door:true})),...windows.map(w=>({a:w.a,b:w.b,window:true}))].filter(l=>l.a.x!==l.b.x||l.a.y!==l.b.y);
   for(const l of lines)l.cuts=[l.a,l.b];
   for(let i=0;i<lines.length;i++)for(let j=i+1;j<lines.length;j++){
     const s=lines[i],t=lines[j],u=sub(s.b,s.a),v=sub(t.b,t.a),det=cross(u,v);
@@ -49,11 +49,11 @@ function regions(walls,doors){
       if(from===to)continue;
       let h=halves.get(from.k+">"+to.k);
       if(!h){
-        const piece={wall:l.wall,door:false},back={from:to,to:from,piece};
+        const piece={wall:l.wall,door:false,window:false},back={from:to,to:from,piece};
         h={from,to,piece,twin:back};back.twin=h;from.out.push(h);to.out.push(back);
         halves.set(from.k+">"+to.k,h);halves.set(to.k+">"+from.k,back);
       }
-      h.piece.wall??=l.wall;if(!l.wall)h.piece.door=true;
+      h.piece.wall??=l.wall;if(l.door)h.piece.door=true;if(l.window)h.piece.window=true;
     }
   }
   let groups=0;
@@ -72,7 +72,7 @@ function regions(walls,doors){
     (face.area>EPS?found:rest).push(face);
   }
   for(const r of found){
-    r.group=r.ring[0].from.group;r.poly=r.ring.map(h=>h.from.p);r.door=r.ring.some(h=>h.piece.door);
+    r.group=r.ring[0].from.group;r.poly=r.ring.map(h=>h.from.p);r.door=r.ring.some(h=>h.piece.door);r.window=r.ring.some(h=>h.piece.window);
     r.edges=r.ring.map(h=>({a:h.from.p,b:h.to.p,wall:h.piece.wall,door:h.piece.door,outer:!(h.twin.face.area>EPS)}));
   }
   // The other faces are the outlines of joined walls, seen from outside. One
@@ -82,8 +82,9 @@ function regions(walls,doors){
     for(const r of found)if(r.group===group)r.outline=-o.area;
     const around=found.filter(r=>r.group!==group&&contains(r.poly,p)).sort((x,y)=>x.area-y.area)[0];
     if(around&&o.ring.some(h=>h.piece.door))around.door=true;
+    if(around&&o.ring.some(h=>h.piece.window))around.window=true;
   }
-  return found.map(({poly,area,outline,edges,door,group})=>({poly,area,outline,edges,door,group}));
+  return found.map(({poly,area,outline,edges,door,window,group})=>({poly,area,outline,edges,door,window,group}));
 }
 function check({config,grid,picture,arrival=[]}){
   const findings=[];
@@ -137,7 +138,7 @@ function check({config,grid,picture,arrival=[]}){
   // not being trapped.
   const tx=square/(2*width),ty=square/(2*height),near=(x,y,t)=>Math.max(x,y)<=t+8*Number.EPSILON;
   const sides=({a,b})=>[near(a.y,b.y,ty),near(1-a.x,1-b.x,tx),near(1-a.y,1-b.y,ty),near(a.x,b.x,tx)];
-  const rooms=regions(walls,segments.filter(s=>s.kind==="door")).map(r=>{
+  const rooms=regions(walls,segments.filter(s=>s.kind==="door"),segments.filter(s=>s.kind==="window")).map(r=>{
     const along=r.edges.filter(e=>e.outer).map(sides),share=e=>distance(e.a,e.b)/distance(e.wall.a,e.wall.b);
     // Point at the boundary wall most fully on this region's boundary.
     const wall=r.edges.filter(e=>e.wall).reduce((best,e)=>best&&share(best)>=share(e)?best:e,null)?.wall;
@@ -146,10 +147,11 @@ function check({config,grid,picture,arrival=[]}){
       whole:along.every(s=>s.includes(true))&&[0,1,2,3].every(i=>along.some(s=>s[i]))};
   });
   const around=p=>rooms.filter(r=>contains(r.poly,p)).sort((a,b)=>a.area-b.area);
+  const lightRooms=segments.some(s=>s.kind==="window")?regions(walls,segments.filter(s=>s.kind==="door")).map(r=>({...r,area:r.area*width*height/(square*square)})):rooms;
   lights.forEach((l,index)=>{
     const p=l?.position;if(!inside(p)){add("problem","light-outside","A light is outside the picture.",{kind:"light",index,...(finitePoint(p)?{point:copy(p)}:{})});return;}
     if(walls.some(w=>on(p,w)))add("problem","light-on-wall","Move this light off the wall.",{kind:"light",index,point:copy(p)});
-    else if(around(p).slice(0,1).some(r=>!r.door&&r.area<1))add("problem","light-small-room","This light is inside a closed space smaller than one square.",{kind:"light",index,point:copy(p)});
+    else if(lightRooms.filter(r=>contains(r.poly,p)).sort((a,b)=>a.area-b.area).slice(0,1).some(r=>!r.door&&r.area<1))add("problem","light-small-room","This light is inside a closed space smaller than one square.",{kind:"light",index,point:copy(p)});
   });
   const positions=Array.isArray(arrival)?arrival:[];
   // Compare innermost regions, not just containment in a larger outline.
@@ -178,8 +180,11 @@ function check({config,grid,picture,arrival=[]}){
   // The existing view can select one wall and mark every corner of a region.
   // A trapped arrival is already a stronger finding for that same region.
   for(const r of rooms){
-    if(sealed(r)&&r!==main&&r.area>=1-EPS&&!shut.has(r))
-      add("advice","room-no-door","A closed room has no door. Nobody can see into it or walk in.",{...ref(r.wall),points:r.corners.map(copy)});
+    if(sealed(r)&&r!==main&&r.area>=1-EPS&&!shut.has(r)){
+      const where={...(r.wall?ref(r.wall):{}),points:r.corners.map(copy)};
+      if(r.window)add("advice","room-windows-only","A closed room has windows but no door. Heroes can see in, but nobody can walk in.",where);
+      else add("advice","room-no-door","A closed room has no door. Nobody can see into it or walk in.",where);
+    }
   }
   if(config.ambient==="dark"&&!lights.some(l=>l?.dimFeet>0))
     add("advice","dark","This room has no light. Only heroes with darkvision can see.");
