@@ -92,19 +92,34 @@ test("HTTP upload rejects unsupported, truncated, oversized and over-dimension i
   const pixels=Buffer.from(png); pixels.writeUInt32BE(9000,16); pixels.writeUInt32BE(9000,20);
   for (const b of [Buffer.from("<svg/>"),Buffer.from("<html/>"),Buffer.from("GIF89a"),png.subarray(0,24),jpeg.subarray(0,-2),webp.subarray(0,-2),huge,pixels]) assert.equal((await f.upload(b)).status,400);
   assert.equal((await f.upload(Buffer.alloc(20000001))).status,413);
+  // each refusal names its own cause
+  const why=async b=>(await f.upload(b)).text();
+  assert.equal(await why(Buffer.from("GIF89a")),"This file type is not accepted: the map must be a PNG, JPEG or WebP image.");
+  assert.equal(await why(jpeg.subarray(0,-2)),"This JPG file is damaged or incomplete and cannot be used as a map.");
+  assert.equal(await why(huge),"The image is 16001 × 2 px: a map may be at most 16000 px on its longest side.");
+  assert.equal(await why(pixels),"The image is 9000 × 9000 px (81 megapixels): a map may be at most 64 megapixels.");
+  assert.equal(await why(Buffer.alloc(20000001)),"The file is larger than 20 MB: a map may be at most 20 MB.");
   assert.equal((await f.catalog()).maps.filter(m=>m.custom).length,0);
 });
 test("HTTP upload enforces count quota", async t => {
   const f=await fixture(t,{MAP_COUNT_LIMIT:"1"}); await f.connect();
   await accepted(await f.upload(png));
-  const r=await f.upload(png); assert.equal(r.status,507); assert.match(await r.text(),/storage limit/i);
+  const r=await f.upload(png); assert.equal(r.status,507); assert.equal(await r.text(),"Map storage is full: 1 uploaded map at most. Delete unused maps first.");
 });
 test("HTTP upload enforces byte quota", async t => {
   const f=await fixture(t,{MAP_BYTES_LIMIT:String(png.length*2-1)}); await f.connect();
   await accepted(await f.upload(png));
-  assert.equal((await f.upload(png)).status,507);
+  const full=await f.upload(png); assert.equal(full.status,507);
+  assert.match(await full.text(),/^Map storage is full: uploaded maps may take [\d.]+ MB in all\. Delete unused maps first\.$/);
 });
-test("HTTP rename and grid survive restart; delete relocates occupants to 00 Start and protects campaign maps", async t => {
+test("HTTP: the storage limit is given in MB, a missing favicon is an empty answer, a guest gets a name", async t => {
+  const f=await fixture(t,{MAP_BYTES_LIMIT:"500000000",MAP_COUNT_LIMIT:"2"}); await f.connect();
+  await accepted(await f.upload(png)); await accepted(await f.upload(png));
+  assert.equal(await (await f.upload(png)).text(),"Map storage is full: 2 uploaded maps at most. Delete unused maps first.");
+  const icon=await f.get("/favicon.ico"); assert.equal(icon.status,204);
+  const guest=await f.get("/api/guest-name"); assert.equal(guest.status,200); assert.equal(await guest.text(),"Adventurer");
+});
+test("HTTP rename and grid survive restart; delete moves heroes and companions to 00 Start, removes the room's other tokens and protects campaign maps", async t => {
   const f=await fixture(t); await f.connect();
   const m=await accepted(await f.upload(png,"Original"));
   const start=(await f.catalog()).maps.find(x=>x.name==="00 Start");
@@ -123,8 +138,11 @@ test("HTTP rename and grid survive restart; delete relocates occupants to 00 Sta
   await act({type:"add",map:start.url,sheetId:"pet-0001",kind:"npc",name:"Wolf",x:.5,y:.5});
   await act({type:"map",url:m.url});
   await act({type:"add",map:m.url,kind:"monster",name:"Monster",x:.5,y:.5});
+  await act({type:"add",map:m.url,kind:"monster",name:"Lurker",x:.4,y:.4,hidden:true});
+  await act({type:"add",map:m.url,kind:"player",name:"Marker",x:.3,y:.3});
+  await act({type:"add",map:start.url,kind:"monster",name:"Hall guard",x:.2,y:.2});
   await act({type:"initRoll",map:m.url});
-  const before=await persisted(f,s=>s.map===m.url && s.tokens.length===3);
+  const before=await persisted(f,s=>s.map===m.url && s.tokens.length===6);
   // Use an explicit persisted tracker in case the action name differs; restart against that exact state.
   await f.stop();
   before.init[m.url]={round:1,turn:0,order:[]};
@@ -137,7 +155,8 @@ test("HTTP rename and grid survive restart; delete relocates occupants to 00 Sta
   assert.equal(fs.existsSync(path.join(f.data,"map-uploads",decodeURIComponent(m.url.slice(13)))),false);
   const after=await persisted(f,s=>s.map===start.url);
   assert.equal(after.sheets.length,2); assert.ok(after.sheets.every(s=>s.room===start.url));
-  assert.equal(after.tokens.length,3); assert.ok(after.tokens.every(x=>x.map===start.url));
+  // the hero and its companion moved; the monster of the deleted room is gone, not brought along
+  assert.deepEqual(after.tokens.map(x=>x.name).sort(),["Hall guard","Hero","Wolf"]); assert.ok(after.tokens.every(x=>x.map===start.url));
   assert.equal(after.init[m.url],undefined); assert.ok(after.init[other.url]);
   assert.equal(after.grid[m.url],undefined);
   assert.ok((await f.catalog()).maps.some(x=>x.url===start.url));

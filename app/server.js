@@ -359,6 +359,11 @@ function presenceUsers() {
   const hero = n => { const id = playingBy.get(n); return id && state.sheets.some(s => s.id === id && !s.role) ? { playing: id } : {}; };
   return [...new Map([...clients].filter(c => c.name).map(c => [c.name, { name: c.name, dm: c.dm, ...(c.dm ? {} : hero(c.name)) }])).values()];
 }
+// A name nobody connected has and no sheet belongs to, so two people who typed no name do not share one (and each other's heroes).
+function guestName() {
+  const taken = new Set([...[...clients].map(c => c.name), ...state.sheets.map(s => s.owner)]);
+  for (let n = 1; ; n++) { const name = n > 1 ? "Adventurer " + n : "Adventurer"; if (!taken.has(name)) return name; }
+}
 function presence() { broadcast({ type: "presence", users: presenceUsers() }); }
 
 function roll(expr, adv) {
@@ -494,6 +499,7 @@ function initResort(it, cur) { sortInit(it.order); it.turn = it.waiting ? 0 : Ma
 // one step through the order, forward or back: the DM's Next and Previous, and a player's "End my turn"
 function initStep(it, dir) {
   if (dir > 0) { it.turn++; if (it.turn >= it.order.length) { it.turn = 0; it.round++; } }
+  else if (it.turn <= 0 && it.round <= 1) return; // the first turn of round 1: there is nothing before it
   else { it.turn--; if (it.turn < 0) { it.turn = it.order.length - 1; it.round = Math.max(1, it.round - 1); } }
 }
 function initAnnounce(entries) {
@@ -554,7 +560,8 @@ function act(a) {
       for (const s of state.sheets) if (!s.role && !Object.hasOwn(of, s.id) && Object.hasOwn(a.teams, s.id) && Number.isFinite(Number(a.teams[s.id]))) of[s.id] = num(a.teams[s.id], 1, 6, 1);
       break;
     }
-    case "chat": if (clean(a.text, 500)) chat({ who, text: clean(a.text, 500), ...channel(a) }); return;
+    // a message or a plain roll changes nothing the screens draw from the state, but it is part of the saved game
+    case "chat": if (clean(a.text, 500)) { chat({ who, text: clean(a.text, 500), ...channel(a) }); save(); } return;
     case "group": {
       const name = clean(a.name, 30), members = [...new Set([who, ...(Array.isArray(a.members) ? a.members : []).map(m => clean(m)).filter(Boolean)])].slice(0, 12);
       if (!name || members.length < 2) return;
@@ -562,7 +569,7 @@ function act(a) {
       chat({ sys: true, text: `${who} started the group chat "${name}" (${members.join(", ")}).`, group: g.id, groupName: name });
       break;
     }
-    case "roll": { const r = roll(a.expr, ["adv", "dis"].includes(a.adv) ? a.adv : null); if (r) chat({ who, roll: r, label: clean(a.label, 90), secret: dm && !!a.secret, ...channel(a) }); return; }
+    case "roll": { const r = roll(a.expr, ["adv", "dis"].includes(a.adv) ? a.adv : null); if (r) { chat({ who, roll: r, label: clean(a.label, 90), secret: dm && !!a.secret, ...channel(a) }); save(); } return; }
     case "monsterCombatRoll": {
       if(!dm||!validMap(a.map))throw Error("DM room required");
       const t=state.tokens.find(t=>t.id===a.tokenId&&t.map===a.map&&!t.sheetId&&["monster","villain"].includes(t.kind));
@@ -694,7 +701,7 @@ function act(a) {
     case "kick": {
       const name = clean(a.name); if (!dm || !name || name === who) return;
       for (const c of [...clients]) if (c.name === name) { send(c, { type: "kicked" }); c.res.end(); clients.delete(c); }
-      presence(); chat({ sys: true, text: `${name} was sent back to the entrance.` }); return;
+      presence(); chat({ sys: true, text: `${name} was sent back to the entrance.` }); save(); return;
     }
     case "levelUp": {
       if (!dm || !state.sheets.length) return;
@@ -717,6 +724,8 @@ function act(a) {
     // ----- the Devil's Die: every declared group rolls d20 (door), d4 (how many) and d6 (twist); L freezes -----
     case "expedition": {
       if (!dm) return;
+      const ROUNDS = require("./client/expedition.js").ROUNDS;
+      if (state.campaign.round >= ROUNDS) throw Error(`All ${ROUNDS} expedition rounds are played: the Devil's Die is not rolled again.`);
       // teams: which heroes travel together, e.g. [["id1","id2"],["id3"]]; without it, just a number of groups
       const ids = new Set(state.sheets.filter(s => !s.role).map(s => s.id)), seen = new Set();
       let teams = (Array.isArray(a.teams) ? a.teams : []).slice(0, 6).map(t => (Array.isArray(t) ? t : []).filter(id => ids.has(id) && !seen.has(id) && seen.add(id))).filter(t => t.length);
@@ -733,7 +742,7 @@ function act(a) {
       const dest = {};
       for (const g of groups) { const door = doors.find(x => x.n === g.d20) || {}; (dest[g.d20] = dest[g.d20] || { ...door, n: g.d20, groups: [], built: false }).groups.push(g); }
       state.expedition = { round: state.campaign.round + 1, L, groups, dest: Object.values(dest).sort((x, y) => x.n - y.n) };
-      chat({ sys: true, text: `🎲 The Devil's Die (expedition round ${state.campaign.round + 1}): ` + groups.map(g => `Group ${g.g} → door ${g.d20}`).join(", ") +
+      chat({ sys: true, text: `🎲 The Devil's Die (expedition round ${state.campaign.round + 1} of ${ROUNDS}): ` + groups.map(g => `Group ${g.g} → door ${g.d20}`).join(", ") +
         (state.expedition.dest.some(x => x.groups.length > 1) ? ". Matching doors: those groups enter together." : ".") });
       chat({ sys: true, secret: true, text: `🔒 Monster level locked at L ${L} until the clock strikes. ` + state.expedition.dest.map(x =>
         `Door ${x.n} ${x.lair || "?"}: ${x.groups.map(g => g.d4).join(" + ")} = ${x.groups.reduce((s, g) => s + g.d4, 0)} ${x.monster || "?"}` +
@@ -916,8 +925,11 @@ function act(a) {
       state.expedition = null; state.visits = {}; state.progress = {}; state.init = {}; state.encounterRolls = []; state.monsterCombatRolls = [];
       state.teams = {}; state.sent = []; state.fought = {}; // every hero is back in group 1, nobody is in a lair
       state.map = first;
-      if (a.heroes === "delete") { state.sheets = []; state.tokens = []; }
-      else {
+      if (a.heroes === "delete") {
+        // the heroes go, and each companion with its hero. The NPC and monster sheets the DM built are kept (healed, off the map).
+        state.sheets = state.sheets.filter(sh => sh.role && !companionHero(sh)); state.tokens = [];
+        for (const sh of state.sheets) { if (Number.isFinite(sh.hpMax)) sh.hp = sh.hpMax; sh.temp = 0; sh.death = { s: 0, f: 0 }; sh.room = first; }
+      } else {
         // hand-built NPC and monster sheets are kept and healed too, but their tokens leave the map with the other monsters
         // (a companion goes with its hero instead)
         const built = new Set(state.sheets.filter(sh => sh.role && !companionHero(sh)).map(sh => sh.id));
@@ -1155,14 +1167,15 @@ function mapConfigAction(a) {
 function mapDM(req) {
   return req.headers["x-role"] === "dm" && [...clients].some(c => c.dm && c.name === clean(req.headers["x-name"]));
 }
+const mb = bytes => String(Math.round(bytes / 1e5) / 10); // a size in MB (20 MB = 20e6 bytes, as the upload limit is written), one decimal at most
 function mapName(value) { return clean(value, 80).replace(/[^\w -]/g, "").trim() || "Custom map"; }
 // Unlike the token body reader, return a readable 413 and drain excess bytes.
-function mapBody(req, res, limit, cb) {
+function mapBody(req, res, limit, cb, tooBig = "Map request exceeds size limit") {
   let size = 0, rejected = false; const parts = [];
   req.on("data", d => {
     if (rejected) return;
     size += d.length;
-    if (size > limit) { rejected = true; parts.length = 0; res.writeHead(413); res.end("Map request exceeds size limit"); }
+    if (size > limit) { rejected = true; parts.length = 0; res.writeHead(413); res.end(tooBig); }
     else parts.push(d);
   });
   req.on("end", () => { if (!rejected) cb(Buffer.concat(parts)); });
@@ -1212,6 +1225,9 @@ http.createServer((req, res) => {
       `<circle cx="128" cy="128" r="120" fill="url(#g)" stroke="#b89c7c" stroke-width="14"/><circle cx="128" cy="128" r="112" fill="none" stroke="#0008" stroke-width="2"/>` +
       `<text x="128" y="136" font-family="Georgia,serif" font-size="150" font-weight="bold" fill="#fff" stroke="#0009" stroke-width="3" text-anchor="middle" dominant-baseline="middle">${ch}</text></svg>`);
   }
+  if (p === "/favicon.ico") { res.writeHead(204, { "Cache-Control": "public, max-age=86400" }); return res.end(); } // no icon: an empty answer, not a 404
+  // the name for somebody who joins without typing one: "Adventurer", then "Adventurer 2", "Adventurer 3"...
+  if (p === "/api/guest-name") { res.writeHead(200, { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" }); return res.end(guestName()); }
   if (p === "/api/catalog") { res.writeHead(200, { "Content-Type": "application/json" }); return res.end(JSON.stringify(catalog())); }
   if (p === "/api/rules-catalog" || p === "/api/rules-catalog/entry") {
     let status, out;
@@ -1265,9 +1281,9 @@ http.createServer((req, res) => {
           try {
           for (const sh of state.sheets.filter(sh => !sh.role && sh.room === map.url)) moveHero(sh, start.url);
           for (const sh of state.sheets) if (sh.room === map.url) sh.room = start.url;
-          for (const t of state.tokens.filter(t => t.map === map.url)) {
-            Object.assign(t, { map: start.url }, freeSquare(start.url, 0.5, 0.5, state.tokens.filter(o => o !== t && o.map === start.url)));
-          }
+          // Heroes and their companions have moved (moveHero). Whatever is still on the deleted map goes with it: monsters,
+          // hidden ones too, and every other token that is not a hero's or a companion's.
+          dropTokens(state.tokens.filter(t => t.map === map.url));
           if (state.map === map.url) state.map = start.url;
           delete state.grid[map.url]; delete state.init[map.url]; delete state.progress[map.url];
           delete state.visionEnabled[map.url];
@@ -1294,11 +1310,16 @@ http.createServer((req, res) => {
       const jpg = b.length >= 4 && b[0] === 255 && b[1] === 216 && b[2] === 255;
       const webp = b.length >= 16 && b.toString("ascii",0,4) === "RIFF" && b.toString("ascii",8,12) === "WEBP";
       const ext = png ? "png" : jpg ? "jpg" : webp ? "webp" : null, dims = imageDimensions(b);
-      if (!ext || !completeMapImage(b, ext) || !dims || dims.width > 16000 || dims.height > 16000 || dims.width * dims.height > 64000000) { res.writeHead(400); return res.end("Valid PNG, JPEG or WebP required (up to 64 megapixels)"); }
+      // say which limit was hit
+      const refuse = (status, text) => { res.writeHead(status, { "Content-Type": "text/plain; charset=utf-8" }); res.end(text); };
+      if (!ext) return refuse(400, "This file type is not accepted: the map must be a PNG, JPEG or WebP image.");
+      if (!dims || !completeMapImage(b, ext)) return refuse(400, `This ${ext.toUpperCase()} file is damaged or incomplete and cannot be used as a map.`);
+      if (dims.width > 16000 || dims.height > 16000) return refuse(400, `The image is ${dims.width} × ${dims.height} px: a map may be at most 16000 px on its longest side.`);
+      if (dims.width * dims.height > 64000000) return refuse(400, `The image is ${dims.width} × ${dims.height} px (${Math.round(dims.width * dims.height / 1e6)} megapixels): a map may be at most 64 megapixels.`);
       const files = fs.readdirSync(MAP_UPLOADS, { withFileTypes: true }).filter(f => f.isFile());
-      if (files.length >= MAP_COUNT_LIMIT || files.reduce((sum, f) => sum + fs.statSync(path.join(MAP_UPLOADS, f.name)).size, 0) + b.length > MAP_BYTES_LIMIT) {
-        res.writeHead(507); return res.end(`Map storage limit reached (${MAP_COUNT_LIMIT} maps or ${MAP_BYTES_LIMIT} bytes). Delete unused maps first.`);
-      }
+      if (files.length >= MAP_COUNT_LIMIT) return refuse(507, `Map storage is full: ${MAP_COUNT_LIMIT} uploaded ${MAP_COUNT_LIMIT === 1 ? "map" : "maps"} at most. Delete unused maps first.`);
+      if (files.reduce((sum, f) => sum + fs.statSync(path.join(MAP_UPLOADS, f.name)).size, 0) + b.length > MAP_BYTES_LIMIT)
+        return refuse(507, `Map storage is full: uploaded maps may take ${mb(MAP_BYTES_LIMIT)} MB in all. Delete unused maps first.`);
       const name = mapName(req.headers["x-map-name"]);
       const f = `${crypto.randomBytes(12).toString("hex")}-${name}.${ext}`;
       try { fs.writeFileSync(path.join(MAP_UPLOADS, f), b, { flag: "wx" }); } catch (e) { console.error("Map upload write failed", e); res.writeHead(500); return res.end("Could not store map"); }
@@ -1306,7 +1327,7 @@ http.createServer((req, res) => {
       const map = catalog().maps.find(m => m.url === "/map-uploads/" + encodeURIComponent(f));
       res.writeHead(200, { "Content-Type": "application/json" }); res.end(JSON.stringify(map));
       broadcast({ type: "catalog", catalog: catalog() });
-    });
+    }, "The file is larger than 20 MB: a map may be at most 20 MB.");
   }
   if (p === "/api/upload" && req.method === "POST") return body(req, 5e6, b => {
     const ext = (req.headers["content-type"] || "").match(/image\/(png|jpeg|webp|gif)/);

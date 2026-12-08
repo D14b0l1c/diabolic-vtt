@@ -17,8 +17,14 @@ function viewMap() { if (isDM()) return dmView || state.map; const p = playing()
 // ---------- join ----------
 $("#name").value = me.name;
 fetch("/api/catalog").then(r => r.json()).then(c => { $("#title").textContent = c.title; if (c.cover) $("#cover").src = c.cover; document.title = c.title; });
+// Somebody who types no name is given one by the server that nobody else has: "Adventurer", "Adventurer 2", "Adventurer 3"...
 document.querySelectorAll("#join button").forEach(b => b.onclick = () => {
-  me.name = $("#name").value.trim() || "Adventurer"; me.role = b.dataset.role;
+  const typed = $("#name").value.trim();
+  if (typed) return joinAs(typed, b.dataset.role);
+  fetch("/api/guest-name").then(r => (r.ok ? r.text() : "")).catch(() => "").then(n => joinAs(n.trim() || "Adventurer", b.dataset.role));
+});
+function joinAs(name, role) {
+  me.name = name; me.role = role;
   localStorage.setItem("dvtt-name", me.name);
   $("#join").hidden = true; $("#app").hidden = false;
   document.body.classList.toggle("dm", me.role === "dm");
@@ -27,7 +33,7 @@ document.querySelectorAll("#join button").forEach(b => b.onclick = () => {
   if (isDM()) sceneOpen(!phone() && localStorage.getItem("dvtt-scene") !== "0");
   menuOpen(phone() || localStorage.getItem("dvtt-menu") !== "0");
   connect();
-});
+}
 
 // a link like /?join=dm&name=DM (or join=player) skips the join screen
 addEventListener("load", () => { const q = new URLSearchParams(location.search), j = q.get("join");
@@ -110,19 +116,33 @@ function renderMap(newMap) {
   const vm = viewMap();
   if (newMap || img.getAttribute("src") !== vm) {
     sel = null;
-    img.onload = () => { fit(); renderTokens(); };
+    img.onload = () => { mapShown(true); fit(); renderTokens(); };
+    img.onerror = () => { if (!vm) return; mapShown(false); fit(); renderTokens(); }; // the tokens are drawn all the same
     img.src = vm || "";
     $("#maps").value = vm;
-    const m = catalog.maps.find(m => m.url === vm); $("#roomName").textContent = m ? m.name : "";
   } else renderTokens();
+  // the room's name follows the catalog: a renamed map shows its new name at once, not at the next room change
+  const m = catalog.maps.find(m => m.url === vm); $("#roomName").textContent = m ? m.name : "";
   $("#gridCols").value = cols();
   if (typeof refreshMapConfiguration === "function") refreshMapConfiguration(vm);
   if (typeof isDM === "function" && $("#mapManage")) $("#mapManage").hidden = !isDM() || !catalog.maps.some(m => m.url === vm && m.custom);
 }
+// A map image that failed to load: the board becomes a plain rectangle of the map's size (the catalog's, or a square), the
+// tokens are drawn on it and a line says the picture could not be shown.
+function mapShown(ok) {
+  const img = $("#map"), d = ok ? null : mapSize();
+  img.style.width = d ? d.w + "px" : ""; img.style.height = d ? d.h + "px" : "";
+  $("#board").classList.toggle("nomap", !ok); $("#mapError").hidden = ok;
+}
+function mapSize() {
+  const img = $("#map"); if (img.naturalWidth) return { w: img.naturalWidth, h: img.naturalHeight };
+  const m = catalog.maps.find(m => m.url === viewMap());
+  return m && m.width > 1 && m.height > 1 ? { w: m.width, h: m.height } : { w: 1500, h: 1500 };
+}
 function fit() {
-  const s = $("#stage"), img = $("#map");
-  view.z = Math.min(s.clientWidth / img.naturalWidth, s.clientHeight / img.naturalHeight);
-  view.x = (s.clientWidth - img.naturalWidth * view.z) / 2; view.y = (s.clientHeight - img.naturalHeight * view.z) / 2;
+  const s = $("#stage"), img = $("#map"), d = mapSize();
+  view.z = Math.min(s.clientWidth / d.w, s.clientHeight / d.h);
+  view.x = (s.clientWidth - d.w * view.z) / 2; view.y = (s.clientHeight - d.h * view.z) / 2;
   if (phone() && img.naturalWidth) { // a square should be about a fingertip (36 px); centre on my hero, or the middle of the map
     const z = Math.min(Math.max(view.z, 36 / cell()), 2);
     if (z > view.z) {
@@ -138,7 +158,7 @@ function cols() {
   const vm = viewMap(), m = catalog.maps.find(m => m.url === vm);
   return (state.grid || {})[vm] || (m && m.cols) || 30;
 }
-const W = () => $("#map").naturalWidth || 1500, Hh = () => $("#map").naturalHeight || 1500;
+const W = () => mapSize().w, Hh = () => mapSize().h;
 const cell = () => W() / cols();
 // snap a token centre (in map pixels) to the grid: odd sizes sit in a square, even sizes on a corner
 function snap(px, size) { const c = cell(), s = Math.max(1, Math.round(size)); return s % 2 ? (Math.floor(px / c) + 0.5) * c : Math.round(px / c) * c; }
@@ -164,7 +184,7 @@ function renderTokens() {
     const sh = t.sheetId && (state.sheets || []).find(s => s.id === t.sheetId), down = HeroCues.isDown(t, sh); // at 0 health: greyed out, badge "Down"
     el.className = "token" + (t.hidden ? " hidden" : "") + (t.id === sel ? " sel" : "") + (act && act.tokenId === t.id ? " turn" : "") + (down ? " down" : "");
     const px = cell() * t.size;
-    Object.assign(el.style, { left: t.x * img.naturalWidth + "px", top: t.y * img.naturalHeight + "px", width: px + "px", height: px + "px" });
+    Object.assign(el.style, { left: t.x * W() + "px", top: t.y * Hh() + "px", width: px + "px", height: px + "px" });
     el.innerHTML = `<img src="${t.url}"><span></span>`;
     el.querySelector("span").textContent = t.name;
     if (sh) { const b = document.createElement("div"); b.className = "tbar"; b.innerHTML = `<i style="width:${Math.max(0, Math.min(100, 100 * sh.hp / sh.hpMax))}%"></i>`; el.appendChild(b); el.ondblclick = () => openSheet(sh.id); }
@@ -200,7 +220,7 @@ function dragToken(e, t, el) {
     moved = true; clearTimeout(lp);
     const r = img.getBoundingClientRect();
     t.x = Math.min(Math.max((ev.clientX - r.left) / r.width, 0), 1); t.y = Math.min(Math.max((ev.clientY - r.top) / r.height, 0), 1);
-    el.style.left = t.x * img.naturalWidth + "px"; el.style.top = t.y * img.naturalHeight + "px";
+    el.style.left = t.x * W() + "px"; el.style.top = t.y * Hh() + "px";
     if (Date.now() - last > 80) { last = Date.now(); send({ type: "move", id: t.id, x: t.x, y: t.y }); }
   };
   el.onpointercancel = () => { clearTimeout(lp); el.onpointermove = null; };
@@ -323,7 +343,7 @@ async function manageMap(type) {
   const map = catalog.maps.find(m => m.custom && m.url === viewMap()); if (!map) return;
   const name = type === "rename" ? prompt("Rename map", map.name) : null;
   if (type === "rename" && name === null) return;
-  if (type === "delete" && !confirm("Delete this uploaded map and return its occupants to the start room?")) return;
+  if (type === "delete" && !confirm("Delete this uploaded map? Heroes and their companions in it go back to the start room; monsters and other tokens in it are removed.")) return;
   try {
     const r = await fetch("/api/map-manage", { method: "POST", headers: { "Content-Type": "application/json", "X-Role": me.role, "X-Name": me.name }, body: JSON.stringify({ type, url: map.url, name }) });
     if (!r.ok) throw Error(await r.text());
@@ -336,8 +356,8 @@ $("#mapUploadForm").onsubmit = async e => {
   e.preventDefault();
   if (!isDM()) return;
   const file = $("#mapUploadFile").files[0], status = $("#mapUploadStatus"), button = $("#mapUploadSubmit");
-  if (!file) return;
-  if (file.size > 20e6) { status.textContent = "Map exceeds 20 MB."; return; }
+  if (!file) { status.textContent = "Choose a map image first."; return; }
+  if (file.size > 20e6) { status.textContent = "The file is larger than 20 MB: a map may be at most 20 MB."; return; }
   button.disabled = true; status.textContent = "Uploading map...";
   try {
     const name = ($("#mapUploadName").value.trim() || file.name.replace(/\.[^.]+$/, "")).replace(/[^\w -]/g, "").slice(0,80) || "Custom map";

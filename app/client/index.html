@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>Diabolic VTT</title>
+<link rel="icon" href="data:,">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -23,11 +24,13 @@
 <div id="app" hidden>
   <aside id="scene" class="dm-only">
     <header><b>Scene (DM)</b> <button id="sceneHide" class="mini" title="Hide the scene panel">◀</button></header>
+    <p id="dmStart" class="hint">Start here: 1. wait for players to make heroes · 2. read 'This room' below · 3. set groups and roll the Devil's Die.</p>
     <section id="lairGroups" class="dm-only">
 <h3>Groups and lairs</h3>
 <div id="lairGroupTabs" role="group" aria-label="Groups: click one to open its lair"></div>
 <p id="lairGroupContext" class="hint"></p>
-<details id="lairGroupCreate"><summary><b>+ Create group</b></summary>
+<details id="lairGroupCreate"><summary><b>Send a group in by hand (door chosen at the table)</b></summary>
+<p class="hint">Normally use the Expedition box below.</p>
 <p class="hint">Tick the characters who go together (one player can run more than one), pick their lair, then create the group. They are sent into that lair and its monsters are placed hidden. Afterwards click the group above to open its lair.</p>
 <div id="lairGroupMembers"></div>
 <label>Lair <select id="lairGroupMap"></select></label>
@@ -69,7 +72,7 @@
             <p>Resolve end-of-turn saves, effects and durations; offer eligible legendary actions. After the last participant, advance to the next combat round.</p>
           </details>
           <button id="lcNext" class="enc">Finish turn / next participant</button>
-          <button id="lcEnd" class="mini">End this room's combat</button>
+          <button id="lcEnd" class="mini">End the fight</button>
         </div>
         <div id="afterFight"></div>
         <p id="lcStatus" role="status" class="hint"></p>
@@ -166,6 +169,7 @@
       <div id="initBar" hidden></div>
       <div id="tokCard" hidden></div>
       <div id="toast" hidden></div>
+      <p id="mapError" role="status" hidden>This map image could not be shown.</p>
       <div id="roomJump" hidden></div>
       <button id="drawerBtn" title="Open the menu">☰ Menu <span id="unread2" hidden></span></button>
     </div>
@@ -201,7 +205,7 @@
         </details>
       </section>
       <section class="player-more">
-        <h3>Characters <button id="newChar" class="mini">+ New</button> <button id="buildChar" class="mini dm-only" title="Build a character for a player, or an NPC or monster of your own">Build a character</button></h3>
+        <h3>Characters <button id="newChar" class="mini" title="A blank character sheet to fill in by hand">+ Blank sheet</button> <button id="buildChar" class="mini dm-only" title="Build a character for a player, or an NPC or monster of your own">Build a character</button></h3>
         <label class="player-only playas">Playing as <select id="playAs"></select></label>
         <select id="charPick" class="player-only"></select>
         <div id="charList" class="dm-only"></div>
@@ -244,7 +248,7 @@
         <h3>Upload battle map</h3>
         <form id="mapUploadForm">
           <label>Map name <input id="mapUploadName" maxlength="80" placeholder="Custom map"></label>
-          <label class="upload">Choose map image <input type="file" id="mapUploadFile" accept="image/png,image/jpeg,image/webp" required></label>
+          <label class="upload">Choose map image <input type="file" id="mapUploadFile" accept="image/png,image/jpeg,image/webp"></label>
           <button id="mapUploadSubmit" type="submit" class="mini">Upload map</button>
           <small id="mapUploadStatus" role="status" aria-live="polite">PNG, JPEG or WebP, up to 20 MB. Original artwork is preserved.</small>
         </form>

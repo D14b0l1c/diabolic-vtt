@@ -69,7 +69,7 @@ function renderSheets() {
   }
 }
 $("#newChar").onclick = () => {
-  const s = { id: newId(), name: me.role === "dm" ? "New NPC" : me.name, level: 1, hp: 10, hpMax: 10, ac: 10, speed: 30,
+  const s = { id: newId(), name: me.role === "dm" ? "New character" : me.name, level: 1, hp: 10, hpMax: 10, ac: 10, speed: 30,
     abil: { str: 10, dex: 10, con: 10, int: 10, wis: 10, cha: 10 }, saves: {}, skills: {}, attacks: [], death: { s: 0, f: 0 } };
   (state.sheets = state.sheets || []).push({ ...s, owner: me.name });
   send({ type: "sheet", sheet: s });

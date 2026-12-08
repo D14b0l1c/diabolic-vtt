@@ -20,8 +20,8 @@ function renderInit() {
   bar.hidden = false;
   const dm = isDM(), waiting = !!it.waiting, mine = dm || waiting ? null : myTurnHere();
   // While the DM waits for the players' rolls there are no turns yet: the DM can roll for whoever is missing.
-  const ctl = dm ? (waiting ? `<button data-a="initFill" class="next" title="Roll for every hero whose player has not rolled yet">Roll for those still waiting</button><button data-a="initEnd">End</button>`
-      : `<button data-a="initPrev" aria-label="Previous turn">◀</button><button data-a="initNext" class="next">Next turn ▶</button><button data-a="initEnd">End</button>`)
+  const ctl = dm ? (waiting ? `<button data-a="initFill" class="next" title="Roll for every hero whose player has not rolled yet">Roll for those still waiting</button><button data-a="initEnd">End the fight</button>`
+      : `<button data-a="initPrev" aria-label="Previous turn">◀</button><button data-a="initNext" class="next">Next turn ▶</button><button data-a="initEnd">End the fight</button>`)
     : mine ? `<button data-end="${esc(mine.hero.id)}" class="next">End my turn</button>` : "";
   bar.innerHTML = `<div class="init-head"><span class="rnd">${waiting ? "Waiting for initiative rolls" : "Round " + it.round}</span>` + (ctl ? `<span class="ctl">${ctl}</span>` : "") + `</div><div class="init-list" aria-label="Initiative order">` + it.order.map((o, i) => {
     const t = state.tokens.find(t => t.id === o.tokenId);
@@ -66,7 +66,7 @@ function endCombatAction(map) {
 $("#initBar").addEventListener("click", e => {
   const a = e.target.dataset.a, rm = e.target.dataset.rm;
   if (e.target.dataset.end) return endMyTurn(viewMap(), e.target.dataset.end);
-  if (a === "initEnd") { if (confirm("End combat in this room?")) send(endCombatAction(viewMap())); return; }
+  if (a === "initEnd") { if (confirm("End the fight in this room?")) send(endCombatAction(viewMap())); return; }
   if (a) return send({ type: a, map: viewMap() });
   if (rm) return send({ type: "initRemove", map: viewMap(), id: rm });
   const card = e.target.closest(".ini");

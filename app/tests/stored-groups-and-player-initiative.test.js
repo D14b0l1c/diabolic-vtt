@@ -92,7 +92,8 @@ test("a stored group goes with a deleted hero and with a hero turned into an NPC
   assert.equal(g.view("Player one").teams["hero-001"], 1);
   g.dm({ type: "team", id: "hero-001", group: 4 });
   g.dm({ type: "campaignReset", heroes: "delete" });
-  assert.deepEqual([plain(g.state.teams), g.state.sheets.length], [{}, 0]);
+  // the heroes and the companion are gone; the hero that was turned into a plain NPC is the DM's own sheet and is kept
+  assert.deepEqual([plain(g.state.teams), g.state.sheets.map(s => s.id)], [{}, ["hero-002"]]);
 });
 
 test("a group choice an older DM browser kept is taken over once, without overwriting what the server already has", () => {
@@ -114,7 +115,7 @@ test("the Devil's Die rolls for the stored groups, each keeping its number; a co
   const ex = g.state.expedition;
   assert.deepEqual(plain(ex.groups.map(x => [x.g, x.d20, x.heroes])), [[2, 9, ["hero-001", "hero-003"]], [4, 4, ["hero-002"]]]);
   assert.equal(JSON.stringify(ex).includes("pet-0001"), false);
-  assert.match(g.texts().find(t => /Devil's Die/.test(t)), /expedition round 1\): Group 2 → door 9, Group 4 → door 4\./);
+  assert.match(g.texts().find(t => /Devil's Die/.test(t)), /expedition round 1 of 10\): Group 2 → door 9, Group 4 → door 4\./);
   // the older forms still work: explicit teams, or just a number of groups
   g.dice.d20.push(4);
   g.dm({ type: "expedition", teams: [["hero-002", "pet-0001"]] });
@@ -409,12 +410,12 @@ test("round numbers: the clock counts finished rounds, every label and announcem
   const g = game(); g.party();
   // the die and the clock agree: with no round finished, both say round 1
   g.dm({ type: "expedition" });
-  assert.match(g.texts().find(t => /Devil's Die/.test(t)), /\(expedition round 1\)/);
+  assert.match(g.texts().find(t => /Devil's Die/.test(t)), /\(expedition round 1 of 10\)/);
   assert.equal(g.state.expedition.round, Expedition.roundNow(g.state.campaign.round));
   g.dm({ type: "campaign", round: 1, announce: true });
   assert.equal(g.texts().at(-1), "🕰 The Grandfather Clock strikes. Expedition round 2 of 10.");
   g.dm({ type: "expedition" });
-  assert.match(g.texts().findLast(t => /Devil's Die/.test(t)), /\(expedition round 2\)/);
+  assert.match(g.texts().findLast(t => /Devil's Die/.test(t)), /\(expedition round 2 of 10\)/);
   g.dm({ type: "campaign", round: 10, announce: true });
   assert.equal(g.texts().at(-1), "🕰 The Grandfather Clock strikes. All 10 expedition rounds are played.");
   g.dm({ type: "campaign", round: 0, reset: true });
@@ -423,8 +424,8 @@ test("round numbers: the clock counts finished rounds, every label and announcem
   const app = read("client/app.js"), story = read("client/story.js"), player = read("client/player.js");
   assert.match(app, /\$\("#clock"\)\.textContent = `[^`]*\$\{Expedition\.roundLabel\(r\)\}`/);
   assert.match(story, /class="clock-now">🕰 <b>\$\{time\}<\/b> · <b>\$\{Expedition\.roundLabel\(r\)\}<\/b>/);
-  assert.match(story, /"all rounds played" : "round " \+ Expedition\.roundNow\(i\)/);
-  assert.match(story, /<small>\(expedition round \$\{ex\.round\}, L \$\{ex\.L\}\)<\/small>/);
+  assert.match(story, /"all rounds played" : "round " \+ Expedition\.roundNow\(i\) \+ " of " \+ Expedition\.ROUNDS/);
+  assert.match(story, /<small>\(expedition round \$\{ex\.round\} of \$\{Expedition\.ROUNDS\}, L \$\{ex\.L\}\)<\/small>/);
   assert.match(player, /Expedition\.roundLabel\(\(state\.campaign \|\| \{\}\)\.round\)/);
   for (const [name, text] of [["app.js", app], ["story.js", story], ["server.js", server]]) assert.equal(/Round \$\{r\}\/10|<\/b>\/10|round 0\b|Expedition round \$\{c\.round\}/.test(text), false, name);
 });
@@ -613,7 +614,7 @@ test("the After the fight checklist is drawn with done and to-do marks and short
   Object.assign(state, { sheets: [hero], fought: { "/lair": true }, init: { "/lair": { round: 2, turn: 0, order: [{ id: "i", name: "Aldric" }] } },
     tokens: [{ id: "m", map: "/lair", kind: "monster", hp: 0, hpMax: 5 }] });
   let html = draw();
-  assert.match(html, /<h4>After the fight<\/h4><div class="af-step"><span class="af-mark ">○ to do<\/span> <b>1\. End the fight<\/b><br><button class="mini" data-af="end">End initiative<\/button> <button class="mini" data-af="clear">Remove defeated \(1\)<\/button>/);
+  assert.match(html, /<h4>After the fight<\/h4><div class="af-step"><span class="af-mark ">○ to do<\/span> <b>1\. End the fight<\/b><br><button class="mini" data-af="end">End the fight<\/button> <button class="mini" data-af="clear">Remove defeated \(1\)<\/button>/);
   assert.match(html, /○ to do<\/span> <b>2\. The Essence appears<\/b>[^]*data-af="bottle"[^]*<input type="checkbox" data-af-ess="Essence of Fear" > Essence of Fear is bottled/);
   assert.match(html, /○ to do<\/span> <b>3\. Send the group back to 00 Start<\/b><br><button class="mini enc" data-af="back">Send back: Aldric<\/button>/);
   assert.match(html, /○ not yet<\/span> <b>4\. All groups back: next round<\/b><br><small>Still busy: 16 Lair\.<\/small>/);

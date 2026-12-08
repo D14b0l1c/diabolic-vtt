@@ -162,13 +162,14 @@ function sceneStages(body) {
     const b = l.match(/^[-*+]\s+\*\*([^*]+?)(?::\*\*|\*\*:)\s*(.*)$/);
     if (quoting && /^>/.test(l)) { quote.push(l); continue; }
     if (quoting) { quoting = false; quoted = true; }
-    if (b) { cur = { title: b[1].trim(), body: [b[2]] }; bullets.push(cur); continue; }
+    if (b) { const name = b[1].trim(); cur = { title: name.charAt(0).toUpperCase() + name.slice(1), body: [b[2]] }; bullets.push(cur); continue; }
     if (!quoted && /^>/.test(l)) { quoting = true; cur = null; quote.push(l); continue; }
     if (cur && (!l.trim() || /^\s/.test(l))) { cur.body.push(l); continue; } // wrapped text or a list inside the bullet
     cur = null; (bullets.length ? outro : intro).push(l);
   }
   if (bullets.length < 2) return null;
   const seen = {}, stages = bullets.map(s => { const n = seen[s.title] = (seen[s.title] || 0) + 1; return { title: n > 1 ? `${s.title} (${n})` : s.title, body: s.body.join("\n").trim() }; });
-  if (quote.length) stages.unshift({ title: "Read aloud", body: quote.join("\n"), readAloud: true });
+  // the stage is already titled "Read aloud": a plain "Read aloud:" label at the start of the quote is not shown a second time
+  if (quote.length) stages.unshift({ title: "Read aloud", body: quote.join("\n").replace(/^(>\s?)(?:[*_]{1,2}Read aloud:?[*_]{1,2}:?|Read aloud:)\s*/i, "$1"), readAloud: true });
   return { intro: intro.join("\n").trim(), stages, outro: outro.join("\n").trim() };
 }
