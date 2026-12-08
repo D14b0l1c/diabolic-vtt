@@ -81,7 +81,7 @@ function page(sheetList) {
     $: sel => elements[sel] || (elements[sel] = element()),
     document: { querySelectorAll: () => [], querySelector: () => null, createElement: element, activeElement: null },
     state: { map: "/hall", sheets: sheetList, tokens: [] }, catalog: { maps: [{ url: "/hall", name: "Hall" }] },
-    me: { name: "DM", role: "dm" }, users: [], SheetRoles: Roles, failDraw: false,
+    me: { name: "DM", role: "dm" }, users: [], SheetRoles: Roles, SheetSync: require("../client/sheet-sync.js"), failDraw: false,
     isDM() { if (ctx.failDraw) throw new Error("this sheet cannot be drawn"); return true; },
     esc: v => String(v ?? "").replace(/[&<>"]/g, c => "&#" + c.charCodeAt(0) + ";"),
     playing: () => null, localStorage: { getItem: () => null, setItem() {} },
@@ -180,10 +180,11 @@ test("an edit still waiting to be saved goes to the sheet it was typed on when a
   p.type("name", "Aldric the Bold");
   p.open("hero-002");
   p.runTimers();
-  assert.deepEqual(p.sent.map(a => [a.type, a.sheet.id, a.sheet.name]), [["sheet", "hero-001", "Aldric the Bold"]]);
+  // what was typed is sent as a patch for that sheet: the one field, not the whole sheet
+  assert.deepEqual(p.sent, [{ type: "sheetPatch", id: "hero-001", patch: { name: "Aldric the Bold" } }]);
   assert.match(p.body.innerHTML, /value="Brenna"/);
   // edits on the newly opened sheet are saved to it
   p.type("name", "Brenna the Wise");
   p.runTimers();
-  assert.deepEqual(p.sent.map(a => [a.sheet.id, a.sheet.name]), [["hero-001", "Aldric the Bold"], ["hero-002", "Brenna the Wise"]]);
+  assert.deepEqual(p.sent.map(a => [a.id, a.patch]), [["hero-001", { name: "Aldric the Bold" }], ["hero-002", { name: "Brenna the Wise" }]]);
 });

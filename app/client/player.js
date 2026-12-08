@@ -138,7 +138,9 @@ function downBox(s) {
     <button class="mh-big go" data-a="death">Roll a death save</button>
     <p class="hint">Roll once at the start of each of your turns. 10 or more is a save. Three saves and you are safe; three fails and your hero dies. A 20 wakes you up with 1 health. Any healing wakes you up too.</p></div>`;
 }
-function heroSave(s) { send({ type: "sheet", sheet: s }); }
+// The hero panel never sends a whole sheet: a change to one thing is sent as that thing (client/sheet-sync.js), so a panel
+// that has not caught up yet cannot undo what somebody else did to the hero in the meantime.
+function heroPatch(id, patch) { return send({ type: "sheetPatch", id, patch }); }
 const d20 = (s, bonus, label) => { const adv = mhAdv; mhAdv = ""; send({ type: "roll", expr: "1d20" + sg(bonus), adv, label: `${s.name}: ${label}` }); renderMyHero(); };
 $("#myHero").addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b) return;
@@ -159,7 +161,7 @@ $("#myHero").addEventListener("click", e => {
     return send({ type: "roll", expr: "1d20", label: `${s.name}: Death save` });
   }
   if (a === "rest") { if (!confirm("Take a long rest? Your hero sleeps for the night and wakes at full health. Only do this when the DM says you can.")) return;
-    const c = structuredClone(s); c.hp = c.hpMax; c.temp = 0; c.death = { s: 0, f: 0 }; if (c.build) c.play = { used: {} }; /* spell slots and features come back too */ Object.assign(s, c); heroSave(c); toast("Fully rested!", "good"); return renderMyHero(); }
+    SheetSync.longRest(s); /* spell slots and features come back too */ send({ type: "sheetRest", id: s.id }); toast("Fully rested!", "good"); return renderMyHero(); }
   if (d.die) return send({ type: "roll", expr: "1" + d.die });
   if (d.abil) { const n = ABILS.find(x => x[0] === d.abil)[1];
     return d20(s, mod(s.abil[d.abil]) + (mhSave && s.saves[d.abil] ? prof(s) : 0), `${n} ${mhSave ? "save" : "check"}`); }
@@ -174,10 +176,10 @@ $("#myHero").addEventListener("click", e => {
   if (d.dmg) { const x = s.attacks[d.dmg], expr = ((x.dmg || "").match(/^[\dd+\-\s]+/i) || [""])[0].replace(/\s/g, "").replace(/[+-]$/, "");
     return expr ? send({ type: "roll", expr, label: `${s.name}: ${x.name || "Attack"} damage` }) : alertLog("That attack has no damage dice yet. Add them on your hero sheet, like 1d8+3."); }
   if (a === "hurt" || a === "heal") {
-    const n = Math.max(1, Math.abs(Number($("#mhAmt").value) || 1)), c = structuredClone(s);
-    if (a === "heal") { c.hp = Math.min(c.hpMax, Math.max(c.hp, 0) + n); c.death = { s: 0, f: 0 }; }
-    else { const fromTemp = Math.min(c.temp || 0, n); c.temp = (c.temp || 0) - fromTemp; c.hp -= n - fromTemp; }
-    Object.assign(s, c); heroSave(c); toast(a === "heal" ? `＋${n} health` : `−${n} health`, a === "heal" ? "good" : "bad"); return renderMyHero();
+    // sent as an amount and worked out by the server from the health the hero has at that moment: two taps at once both count
+    const n = Math.min(999, Math.max(1, Math.round(Math.abs(Number($("#mhAmt").value) || 1)))), mode = a === "heal" ? "heal" : "damage";
+    SheetSync.hpChange(s, mode, n); // shown at once; the server's numbers follow
+    send({ type: "sheetHp", id: s.id, mode, amount: n }); toast(a === "heal" ? `＋${n} health` : `−${n} health`, a === "heal" ? "good" : "bad"); return renderMyHero();
   }
   if (a === "sheet") return openSheet(s.id);
   if (a === "find") {
@@ -216,7 +218,7 @@ $("#myHero").addEventListener("change", async e => {
   const blob = await makeToken(file); if (!blob) return;
   const url = await uploadToken(blob, s.name); if (!url) return;
   const now = (state.sheets || []).find(x => x.id === s.id); if (!now) return;
-  heroSave({ ...structuredClone(now), token: url }); toast("New picture saved!", "good");
+  heroPatch(now.id, { token: url }); toast("New picture saved!", "good");
 });
 
 // three questions, then you are playing.
@@ -309,6 +311,8 @@ function heroWizard(opts = {}) {
       if (total > 1) {
         const hpGain = chosen.reduce((n, c, i) => n + (c.level - (i === 0 ? 1 : 0)) * Math.max(1, KITS[c.name].die / 2 + 1 + mod(s.abil.con)), 0);
         s.hp += hpGain; s.hpMax += hpGain;
+        // the kit's attack lines are written for level 1: a hero made at a higher level has that level's proficiency bonus
+        for (const x of s.attacks) x.hit += prof(s) - 2;
       }
       const response = await send({ type: "sheet", sheet: s, ...(target.owner ? { owner: target.owner } : {}) });
       if (!response.ok) { t.disabled = false; box.querySelector("#wzClassError").textContent = await response.text(); return; }
@@ -331,13 +335,14 @@ const addLogBase = addLog;
 addLog = function (m, old) {
   addLogBase(m, old);
   if (!old && !isDM() && m.hpNote && m.sys) toast(m.text, m.hpNote === "heal" ? "good" : "bad"); // the DM hurt or healed my hero
+  if (!old && !isDM() && m.levelNote && m.sys) toast(m.text, "good"); // my hero's level or classes changed: the new level, hit points and proficiency
   if (old || isDM() || !m.roll || m.who !== me.name) return;
   const r = m.roll, nat = r.nat ?? (r.dice.length === 1 && /d20/.test(r.expr) ? r.dice[0] : 0);
   const hero = HeroCues.mine(state.sheets, me.name, (playing() || {}).id).find(h => HeroCues.canDeathSave(h) && m.label === `${h.name}: Death save`);
   if (hero && nat) { // keep the count for them
     const c = structuredClone(hero); c.death = { s: (c.death || {}).s || 0, f: (c.death || {}).f || 0 };
     if (nat === 20) { c.hp = 1; c.death = { s: 0, f: 0 }; } else if (nat === 1) c.death.f = Math.min(3, c.death.f + 2); else if (nat >= 10) c.death.s = Math.min(3, c.death.s + 1); else c.death.f = Math.min(3, c.death.f + 1);
-    Object.assign(hero, c); heroSave(c); renderMyHero();
+    Object.assign(hero, c); heroPatch(c.id, { "death.s": c.death.s, "death.f": c.death.f, ...(nat === 20 ? { hp: 1 } : {}) }); renderMyHero();
   }
   const t = $("#toast"); t.innerHTML = `<small></small><b>${r.total}</b><i>${nat === 20 ? "Natural 20!" : nat === 1 ? "Natural 1…" : esc(r.expr)}</i>`;
   t.querySelector("small").textContent = m.label ? m.label.replace(/^[^:]+: /, "") : "You rolled";

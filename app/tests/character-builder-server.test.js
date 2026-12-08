@@ -82,17 +82,17 @@ test("GET /engine/bundle.js: the engine for the browser, revalidated with an ETa
 test("a sheet without a build is stored exactly as before and is never converted", async () => {
   assert.equal((await server.post({ type: "sheet", who: "Ann", sheet: legacy() }))[0], 204);
   const s = await server.sheet("legacy-1");
-  assert.deepEqual(Object.keys(s).sort(), ["abil", "ac", "attacks", "cls", "conditions", "death", "features", "hitDice", "hp", "hpMax", "id", "insp", "inventory", "level", "name", "notes", "owner", "race", "room", "saves", "skills", "speed", "spellAbil", "spells", "temp", "token"].sort());
+  assert.deepEqual(Object.keys(s).sort(), ["abil", "ac", "attacks", "cls", "conditions", "death", "features", "hitDice", "hp", "hpMax", "id", "insp", "inventory", "level", "name", "notes", "owner", "race", "rev", "room", "saves", "skills", "speed", "spellAbil", "spells", "temp", "token"].sort());
   for (const [k, v] of Object.entries(legacy())) assert.deepEqual(s[k], k === "saves" ? { str: true, dex: false, con: true, int: false, wis: false, cha: false } : v, k);
   // build: null is no build
   await server.post({ type: "sheet", who: "Ann", sheet: { ...legacy(), build: null, play: { used: { "slot:1": 2 } } } });
   const again = await server.sheet("legacy-1");
   assert.equal("build" in again, false); assert.equal("play" in again, false);
   assert.equal(again.ac, 17);
-  // the party-wide level up still only raises its level
+  // the party-wide level up raises its level and its hit points (a d10 class with Constitution 14: 6 + 2), and never adds a build
   await server.post({ type: "levelUp", who: "DM", role: "dm" });
   const up = await server.sheet("legacy-1");
-  assert.deepEqual([up.level, up.hpMax, up.ac, "build" in up], [4, 28, 17, false]);
+  assert.deepEqual([up.level, up.hpMax, up.hp, up.hitDice, up.ac, "build" in up], [4, 36, 28, "4d10", 17, false]);
 });
 
 test("a build is checked: what the engine cannot read, or what is too large, is refused and nothing is stored", async () => {
