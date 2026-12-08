@@ -46,7 +46,7 @@ All twenty monster profiles are authored. Use the numerical overrides and abilit
 ## Summoned allies only
 No automatic minion quantity or toughness rolls. Where an unlocked ability explicitly summons an ally, use its stated cap and these normal statistics:
 
-### Minion stats
+### Summoned ally stats
 | | Formula | L = 4 | L = 8 |
 |---|---|---|---|
 | HP | 5 × H | 10 | 20 |

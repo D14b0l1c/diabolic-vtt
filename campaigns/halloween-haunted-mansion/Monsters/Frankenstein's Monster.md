@@ -34,7 +34,7 @@ max_level: 20
 
 Rejection, isolation and stolen life; a creation that mistakes Halloween masks for the faces of its creator.
 
-L = locked highest active hero level (1–20); H = ceil(L/2). D20 13; D4 per group, sum matching destinations. HP 20 + 12L, AC 12 + floor(L/3), DC 10 + floor(L/2), attack 3 + H, damage (1 + floor(L/4))d10 + H. One attack L1–4, two L5–10, three L11–20. Special actions replace Attack action. Shared Tricks after scaling. No group-size discount. Speed 30 ft.. Skills athletics, perception, intimidation; saves str, con. Base condition immunities: charmed, exhaustion, frightened, poisoned. Damage immunities: poison. Vulnerabilities: fire. Later defenses unlock below.
+L = locked highest active hero level (1–20); H = ceil(L/2). D20 13; D4 per group, sum matching destinations. HP 20 + 12L, AC 12 + floor(L/3), DC 10 + floor(L/2), attack 3 + H, damage (1 + floor(L/4))d10 + H. One attack L1–4, two L5–10, three L11–20. Special actions replace Attack action. Shared Tricks after scaling. No group-size discount. Speed 30 ft. Skills athletics, perception, intimidation; saves str, con. Base condition immunities: charmed, exhaustion, frightened, poisoned. Damage immunities: poison. Vulnerabilities: fire. Later defenses unlock below.
 
 | L | HP | AC | STR | DEX | CON | INT | WIS | CHA | PB | Unlock |
 |---|---|---|---|---|---|---|---|---|---|---|

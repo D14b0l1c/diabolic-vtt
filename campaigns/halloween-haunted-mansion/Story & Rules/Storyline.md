@@ -12,7 +12,7 @@ audience: dm
 ---
 # Storyline: Halloween Haunted Mansion
 
-**DM only.** Tone: spooky-fun with **gore and tension**. Every read-aloud box has a *Turn it down* line you can swap in if the table needs a breather. Keep Roll20's **Safety Deck** handy.
+**DM only.** Tone: spooky-fun with **gore and tension**. Every read-aloud box has a *Turn it down* line you can swap in if the table needs a breather. Agree a stop word with the table before you start.
 
 ## The secret (what's really going on)
 - **250 years ago** the mansion belonged to the Drevan family. Young **Alistair Drevan** made a bargain with a shadow-thing called **Umbraeth** to save his little sister from the plague.
@@ -34,7 +34,7 @@ audience: dm
 - What he says: "The master of this house sleeps. Wake him, defeat him, and the doors open at dawn. To wake him you need five unique bottled Essences, and the creatures behind these doors carry them."
 - What he hides: that he's bound to Umbraeth, that the monsters were once guests, and what the Essence marks do.
 - **Shadeclaw** (his tiny dragon familiar) takes a liking to one hero and follows them around. He's the solo-run helper; his affection for one hero does not restrict assistance to others. See [[Shadeclaw]] for the three selectable solo aids and simultaneous projections.
-- Alistair supplies five empty Essence vials (and extras as needed) as permitted hospitality and explains containment (DC 15 Wisdom) or voluntary absorption. Keep the true origin and long-term consequences secret. Hand out [[Campaign Rules]].
+- Alistair supplies five empty Essence vials (and extras as needed) as permitted hospitality and explains containment (DC 15 Wisdom) or voluntary absorption. Keep the true origin and long-term consequences secret. Hand out the [[Player's Guide]].
 - **The Devil's Die:** Alistair sets a huge bone d20 on the altar. "The house chooses its games. You choose your company." The heroes tell him their plan first (team up or split, who goes with whom, who rolls), **then** roll. Each roll makes that door's carved face open its eyes; the door swings open and the chosen heroes are pulled through. A number that has already been played makes the face **grin**: that lair is entered a second time.
 - **First trust test:** Alistair spills a candle and burns his hand. It heals instantly, smoking. How do the heroes react? (kindness +1, mockery or threats −1)
 
@@ -47,7 +47,7 @@ If any hero asks about their existing Halloween candy before the first expeditio
 - Lairs can be run **together or split** (see [[Lair Scaling]]). Split runs: alternate between groups every 15–20 minutes and **end each switch on a cliffhanger**.
 - Between lairs, back in the hall:
   - The heroes level up only for new unique bottled types (maximum five levels), may roll Tricks-or-Treats after every cleared lair and talk to Alistair (trust moments).
-  - **The house gets worse each hour** (use one per return):
+  - **The house gets worse each hour** (use the one that matches the clock; see the table in [[00 Start]]):
     1. **8:00:** the portraits' eyes follow you; one painted guest is screaming silently.
     2. **9:00:** the carpet is wet. It's not water.
     3. **10:00:** a door you didn't open is scratched from the inside.
@@ -58,7 +58,7 @@ If any hero asks about their existing Halloween candy before the first expeditio
 
 - **Team up:** the team picks **one** hero to roll for everyone.
 - **Split up:** each group picks its roller; a hero alone rolls for themself. All rolls happen together, before anyone goes in.
-- **ten-round limit.** Stop starting expeditions at five unique bottled types or ten completed expedition rounds. All groups share one round slot. Resolve all committed groups before summoning; apply progress, clues, levels and candy effects when all groups return.
+- **Ten-round limit.** Stop starting expeditions at five unique bottled types or ten completed expedition rounds. All groups share one round slot. Resolve all committed groups before summoning; apply progress, clues, levels and candy effects when all groups return.
 
 **Alistair's warning (say it the first time anyone suggests splitting up):**
 > "A word of caution, honored guests. The house measures you by your **strongest**. Whatever waits behind that door was made for the mightiest among you, whether or not the mightiest walks through it. Go alone only if you are ready to die alone."
@@ -69,14 +69,14 @@ This is on purpose: the campaign **pushes the party to team up**. A lower-level 
 
 | How they tell him | What happens |
 |---|---|
-| Politely, or they ask his advice | **Trust +1.** After the roll, he whispers one honest hint about that lair (its trap, its weakness, or its twist). |
+| Politely, or they ask his advice | **Trust +1.** After the roll, he whispers one honest hint about that lair (its trap, its weakness, or its twist). Only [[01 Vampire Lair]] has a scripted hint; for any other lair, say that lair note's **Encounter identity** line in Alistair's voice. |
 | They explain a clever plan (who covers whom, why) | He nods approvingly. That group gets **advantage on initiative** in its lair. |
-| A hero goes **alone** | He quietly sends **[[Shadeclaw]]** with them ("He gets bored."). Each solo hero can choose one aid per lair from [[Lair Scaling]], regardless of trust. |
+| A hero goes **alone** | He quietly sends **[[Shadeclaw]]** with them ("He gets bored."). Each solo hero can choose one aid per lair (the three are listed in [[Shadeclaw]]), regardless of trust. |
 | Rudely, as orders, or with threats | **Trust −1.** No hint, and the lair's twist is rolled **twice** (DM picks the worse one). |
 | They try to swap rolls, reroll, or change the plan after rolling | The house won't allow it: the doors slam and drag the heroes through as rolled. **No short rest** after that lair, and **trust −1**. |
 | They won't decide | The clock ticks. After a minute of real-time arguing, Alistair rolls the die himself and sends **everyone** through as one team. |
 
-- **Splitting** gets more lairs done per hour but is riskier (fewer heroes means less help and more independent D4 quantity rolls). **Teaming up** is safer.
+- **Splitting** gets more lairs done per expedition round but is riskier (fewer heroes means less help and more independent D4 quantity rolls). **Teaming up** is safer.
 - **Running a split:** play each group's lair in turns of 15–20 minutes, cutting away on a cliffhanger. Groups meet back in the hall when all are done; the clock advances 30 minutes per completed expedition round.
 
 ### Two groups roll the same lair (at the same time)
@@ -87,7 +87,7 @@ When a split party's rolls land on the **same number**, every group goes through
 - Initiative: everyone rolls together; groups can help each other freely.
 
 ### Going back into a lair (a repeated roll)
-- The lair has **reset**: the boss is back, with a fresh scar from last time, and it **remembers the heroes**.
+- The lair has **reset**: the monsters are back, each with a fresh scar from last time, and they **remember the heroes**.
 - **Monsters:** recalculate L before the next expedition and roll fresh D4 quantities.
 - **No automatic minions or elite toughness**; use only explicit unlocked summoning abilities.
 - **Twist:** roll the d6 again; on a repeat, use the next row down (6 wraps to 1).
@@ -102,7 +102,7 @@ When a split party's rolls land on the **same number**, every group goes through
 | 1st | A **family portrait**, 250 years old: parents, a little girl, and a young man with platinum hair. A brass plate: *The Drevans*. | Alistair was the family's son, not a servant. |
 | 2nd | A **diary page** in his handwriting: *"Mara's fever won't break. The voice in the cellar says it can save her. It only wants the house."* | He made a bargain to save his sister. |
 | 3rd | A **contract signed in blood**: *"...to serve until the master is destroyed by those who carry five evils."* | He's bound, and he needs the heroes to win. |
-| 4th | The boss's dying words, in a child's voice: *"Trick or treat..."*, and a **trick-or-treat bag** with a name from 1952 sewn on it. | The monsters were guests like them. |
+| 4th | The last monster's dying words, in a child's voice: *"Trick or treat..."*, and a **trick-or-treat bag** with a name from 1952 sewn on it. | The monsters were guests like them. |
 | 5th | A **note tucked into the clock**: *"If these ones fail, I'll be alone again. Please let it be them."* | He wants to be free, and he's scared they'll fail. |
 
 ### Clue delivery and optional investigation (DM only)

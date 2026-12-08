@@ -26,7 +26,7 @@ audience: dm
 
 - Background: Cursed Servant
 - HP: 145 / 145   AC: 16   Speed: 35
-- Player-facing: GM only
+- Player-facing: DM only
 
 | STR | DEX | CON | INT | WIS | CHA |
 |---|---|---|---|---|---|

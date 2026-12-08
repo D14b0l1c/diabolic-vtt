@@ -22,7 +22,7 @@ Alistair offers enchanted Halloween candy as a courtesy to the mansion's guests.
 - D4 results **1 or 3 = Trick** (monster penalty); **2 or 4 = Treat** (hero bonus). Players never choose the table. Once the D4 is rolled, resolve the D20 on that table; no voluntary reroll.
 - After each cleared lair, each participating hero may accept or decline one additional roll sequence, plus any earned bonus opportunities. Declining does not remove earlier effects.
 - Reset the opportunity to roll after each lair, not the accumulated effects. Keep all acquired modifiers through the campaign, including duplicates; the campaign-duration rule supersedes the older “temporary” labels for speed and AC. Restoration is an instantaneous effect, not a repeatable heal carried into later encounters.
-- Record the hero, D4, D20, effect and cumulative modifiers. Treats apply to the receiving hero. Tricks accumulate in a shared party-wide monster-penalty ledger and apply to every hostile monster in subsequent encounters, including lair bosses, minions and Umbraeth. Alistair and Shadeclaw are excluded. Apply the cumulative modifiers once per hostile creature, not once per hero. Treats remain individual to the hero who rolled them.
+- Record the hero, D4, D20, effect and cumulative modifiers. Treats apply to the receiving hero. Tricks accumulate in a shared party-wide monster-penalty ledger and apply to every hostile monster in subsequent encounters, including every lair monster, any summoned ally and Umbraeth. Alistair and Shadeclaw are excluded. Apply the cumulative modifiers once per hostile creature, not once per hero. Treats remain individual to the hero who rolled them.
 - Candy rolls are separate from Devil's Die rolls.
 
 Here’s the complete list of Tricks or Treats :
@@ -41,9 +41,9 @@ Treats (Roll d20 for +1 Candy Boost) :
 
 11-12: Candy of Charisma = +1 to Charisma
 
-13-14: Candy of Speed = +1 to Movement Speed (temporary)
+13-14: Candy of Speed = +1 to Movement Speed
 
-15-16: Candy of Protection = +1 to AC (temporary)
+15-16: Candy of Protection = +1 to AC
 
 17-18: Candy of Power = +1 to Attack Rolls
 
@@ -65,15 +65,15 @@ Tricks (Roll d20 for -1 Penalty to Monsters):
 
 11-12: Trick of Mistrust = -1 to Charisma
 
-13-14: Sticky Trick = -1 to Movement Speed (temporary)
+13-14: Sticky Trick = -1 to Movement Speed
 
-15-16: Trick of the Wrapper = -1 to AC (temporary)
+15-16: Trick of the Wrapper = -1 to AC
 
 17-18: Trick of Weakening = -1 to Attack Rolls
 
 19: Trick of Blunders = -1 to Critical Hit range (e.g., crits only on 20)
 
-20: Rotten Trick = -1 to a random stat (GM rolls).
+20: Rotten Trick = -1 to a random stat (DM rolls).
 
 ## Hidden opening reward — Existing Halloween candy (DM only)
 

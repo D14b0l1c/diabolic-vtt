@@ -107,7 +107,7 @@ Visual Effect: A subtle black mist surrounds you.
 Umbraeth Buff:  Reaper’s Scythe  – Umbraeth wields a spectral scythe. Creatures reduced to 0 hit points by it must make a DC 22 Wisdom saving throw or be instantly killed, with their souls trapped by Umbraeth.
 
 ### 9. Essence of Madness
-Monster: [[Haunted Doll|Creepy Dolls]]
+Monster: [[Haunted Doll]]
 Reflects the twisted, fractured mind, instilling terror through innocence warped.
 
 Buff: Gain resistance to psychic damage.
@@ -157,7 +157,7 @@ Visual Effect: Muscles seem slightly overgrown or strained.
 Umbraeth Buff:  Charged Malice  – Umbraeth’s attacks deal an additional 3d10 lightning or necrotic damage. If struck with a melee attack, the attacker takes 2d10 lightning damage in retaliation.
 
 ### 14. Essence of Torment
-Monster: [[Ghoul|Ghoul]]
+Monster: [[Ghoul]]
 Drawn from the never ending hunger and torment of the ghoul’s existence.
 
 Buff: Immunity to being frightened.
@@ -187,7 +187,7 @@ Visual Effect: Your features become slightly more rigid and lifeless.
 Umbraeth Buff:  Fearful Gaze  – Umbraeth can target one creature within 60 feet. That creature must succeed on a DC 22 Wisdom saving throw or be Frightened for 1 minute. A Frightened creature must use its turn to move away from Umbraeth.
 
 ### 17. Essence of Deception
-Monster: [[Sinister Clown|Clown]]
+Monster: [[Sinister Clown]]
 Drawn from the twisted, misleading facade that clowns present.
 
 Buff: Gain proficiency in Deception if not already proficient.
@@ -197,7 +197,7 @@ Visual Effect: Your smile becomes unnervingly wide.
 Umbraeth Buff:  Illusions of Madness  – Umbraeth can cast *Phantasmal Killer* at will. Creatures affected must make a DC 23 Intelligence saving throw or be Confused and frightened for 1 minute, taking psychic damage each turn.
 
 ### 18. Essence of Mischief
-Monster: [[Black Cat|Black Cats]]
+Monster: [[Black Cat]]
 Symbolizes bad luck, superstition, and the subtle workings of chaos.
 
 Buff: Advantage on Sleight of Hand checks.
@@ -207,7 +207,7 @@ Visual Effect: Subtle cat like pupils in your eyes.
 Umbraeth Buff:  Bad Luck Aura  – Creatures within 20 feet of Umbraeth have disadvantage on attack rolls, saving throws, and skill checks.
 
 ### 19. Essence of Harvest
-Monster: [[Pumpkin-Headed Monster|Pumpkin headed Monsters]]
+Monster: [[Pumpkin-Headed Monster]]
 Embodies the dark, sinister power of a cursed harvest.
 
 Buff: Your critical hits deal an additional die of damage.
@@ -215,8 +215,6 @@ Buff: Your critical hits deal an additional die of damage.
 Visual Effect: Your skin has an orange tint, and your scent has a faint pumpkin spice.
 
 Umbraeth Buff:  Harvest Reaper  – Umbraeth can summon a swarm of cursed pumpkin creatures once per round as a lair action. These creatures attack targets in the area, dealing 2d10 slashing damage each.
-
-A bottled Essence may be sacrificed to resurrect a dead hero through Alistair. Only losing the last bottle of a type reduces summoning progress. Confirmed death removes absorbed powers and marks; resurrection does not restore them. See [[Dungeon Master's Guide]].
 
 ### 20. Essence of Regeneration
 Monster: [[Troll]]
@@ -227,3 +225,5 @@ Buff: Once per day, as a bonus action, you regenerate 1d4 hit points at the star
 Visual Effect: A faint greenish tint creeps into your skin, and small cuts close on their own.
 
 Umbraeth Buff:  Unending Regeneration  – Umbraeth regains 20 hit points at the start of each of his turns. If he takes fire or acid damage, this does not work on his next turn.
+
+A bottled Essence may be sacrificed to resurrect a dead hero through Alistair. Only losing the last bottle of a type reduces summoning progress. Confirmed death removes absorbed powers and marks; resurrection does not restore them. See [[Dungeon Master's Guide]].

@@ -33,7 +33,7 @@ max_level: 20
 
 Mischief and greed; goblins have stolen the mansion's candy and turned their barracks into a Halloween prank fortress.
 
-L = locked highest active hero level (1–20); H = ceil(L/2). D20 15; D4 per group, sum matching destinations. HP 8 + 7L, AC 13 + floor(L/3), DC 10 + floor(L/2), attack 3 + H, damage (1 + floor(L/4))d6 + H. One attack L1–4, two L5–10, three L11–20. Special actions replace Attack action. Shared Tricks after scaling. No group-size discount. Speed 30 ft.. Skills stealth, sleightOfHand, deception, acrobatics, perception; saves dex, int. Base condition immunities: none. Damage immunities: none. Vulnerabilities: none. Later defenses unlock below.
+L = locked highest active hero level (1–20); H = ceil(L/2). D20 15; D4 per group, sum matching destinations. HP 8 + 7L, AC 13 + floor(L/3), DC 10 + floor(L/2), attack 3 + H, damage (1 + floor(L/4))d6 + H. One attack L1–4, two L5–10, three L11–20. Special actions replace Attack action. Shared Tricks after scaling. No group-size discount. Speed 30 ft. Skills stealth, sleightOfHand, deception, acrobatics, perception; saves dex, int. Base condition immunities: none. Damage immunities: none. Vulnerabilities: none. Later defenses unlock below.
 
 | L | HP | AC | STR | DEX | CON | INT | WIS | CHA | PB | Unlock |
 |---|---|---|---|---|---|---|---|---|---|---|

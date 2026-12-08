@@ -33,7 +33,7 @@ List of the 20 Monsters featured in the haunted mansion campaign:
 
 8. Grim Reaper
 
-9. Haunted Dolls
+9. Haunted Doll
 
 10. Headless Horseman
 
@@ -51,9 +51,9 @@ List of the 20 Monsters featured in the haunted mansion campaign:
 
 17. Sinister Clown
 
-18. Black Cats
+18. Black Cat
 
-19. Pumpkin-headed Monsters
+19. Pumpkin-Headed Monster
 
 20. Troll
 
