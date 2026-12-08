@@ -4,6 +4,8 @@ New to the builder? Follow [your first room, from empty map to ready to play](ma
 
 For the DM. Open the **Map** tab and choose the room in the map list. These controls work on the map you are viewing. Choosing a map does not send the party there. Use **Send all heroes here** only if you want to move them.
 
+When a lair's monster card covers part of the map, starting **Edit walls and lights**, **Click two crossings**, a **Sketch on the map** tool, **Add a pin**, **Reveal an area** or **Hide an area** puts it away. As with closing the card yourself, it stays closed when you return to that room in this session. Pick the monster from the **Monsters** list to open its card again.
+
 You can also upload your own battle map. Enter a name, choose a PNG, JPEG or WebP image, and select **Upload map**. The limit is 20 MB. The original artwork is preserved.
 
 ## Line up the grid
