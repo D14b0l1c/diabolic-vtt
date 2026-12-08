@@ -5,7 +5,7 @@ const slug=/^[a-z0-9][a-z0-9-]{0,79}$/;
 function id(v){if(typeof v!=="string"||!slug.test(v))throw new TypeError("Invalid identifier");return v;}
 function str(v,max=120){if(typeof v!=="string"||!v.trim()||v.length>max)throw new TypeError("Invalid text");return v;}
 function unique(v,allowed,count){if(!Array.isArray(v)||v.length!==count||new Set(v).size!==count||v.some(x=>!allowed.includes(x)))throw new RangeError("Invalid selections");return [...v];}
-const core={id:"acolyte",name:"Acolyte",skills:["Insight","Religion"],tools:[],toolChoices:0,languageChoices:2,feature:{id:"shelter-of-the-faithful",name:"Shelter of the Faithful"},equipment:[{id:"holy-symbol",quantity:1},{id:"prayer-book-or-wheel",quantity:1},{id:"incense-stick",quantity:5},{id:"vestments",quantity:1},{id:"common-clothes",quantity:1},{id:"pouch",quantity:1}],gold:15};
+const core={id:"acolyte",name:"Acolyte",skills:["Insight","Religion"],tools:[],toolChoices:0,languageChoices:2,feature:{id:"shelter-of-the-faithful",name:"Shelter of the Faithful"},equipment:[{id:"holy-symbol-amulet",quantity:1},{id:"prayer-book",quantity:1},{id:"incense-stick",quantity:5},{id:"vestments",quantity:1},{id:"clothes-common",quantity:1},{id:"pouch",quantity:1}],gold:15};
 function normalize(d,tools){
  if(!d||typeof d!=="object")throw new TypeError("Invalid background");
  const skill=unique(d.skills,SKILLS,2);

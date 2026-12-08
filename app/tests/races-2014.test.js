@@ -6,7 +6,7 @@ test("nine core races and four SRD subraces",()=>{
  const r=listRaces();assert.equal(r.length,9);assert.equal(r.reduce((n,x)=>n+x.subraces.length,0),4);
 });
 test("hill dwarf combines bonuses and toughness",()=>{
- const r=resolveRace({id:"dwarf",subraceId:"hill-dwarf"},{tool:["smith"]});
+ const r=resolveRace({id:"dwarf",subraceId:"hill-dwarf"},{tool:["smiths-tools"]});
  assert.deepEqual(r.bonuses,{con:2,wis:1});assert.equal(r.hpPerLevel,1);assert.equal(r.speed,25);assert.equal(r.darkvision,60);
 });
 test("high elf combines proficiencies and validated cantrip choice",()=>{
