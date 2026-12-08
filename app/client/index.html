@@ -47,6 +47,7 @@
           <label><input type="checkbox" id="lcPosition"> Place heroes and monsters; establish distances and terrain</label>
           <label><input type="checkbox" id="lcReady"> Resolve applicable entry checks, traps and twists</label>
           <button id="lcStart" class="enc">Roll initiative and begin combat</button>
+          <p id="lcWhy" class="hint" role="status"></p>
           <p class="hint">Heroes use Dexterity and applicable bonuses. Campaign monsters use their existing scaled initiative. The DM can edit initiative totals.</p>
         </div>
         <div id="lcBattle" hidden>
@@ -153,14 +154,20 @@
   </aside>
   <button id="sceneShow" class="dm-only" hidden title="Show the scene panel">Scene ▶</button>
   <button id="menuShow" hidden title="Show the menu">◀ Menu</button>
-  <div id="stage">
-    <div id="board"><img id="map" alt="map"><div id="tokens"></div></div>
-    <div id="initBar" hidden></div>
-    <div id="tokCard" hidden></div>
-    <div id="turn" hidden></div>
-    <div id="toast" hidden></div>
-    <div id="roomJump" hidden></div>
-    <button id="drawerBtn" title="Open the menu">☰ Menu <span id="unread2" hidden></span></button>
+  <div id="stageCol">
+    <!-- docked above the map, never over it: whose turn it is (players) and what is selected -->
+    <div id="dock">
+      <div id="turn" role="status" hidden></div>
+      <p id="selInfo" class="sel-info"></p>
+    </div>
+    <div id="stage">
+      <div id="board"><img id="map" alt="map"><div id="tokens"></div></div>
+      <div id="initBar" hidden></div>
+      <div id="tokCard" hidden></div>
+      <div id="toast" hidden></div>
+      <div id="roomJump" hidden></div>
+      <button id="drawerBtn" title="Open the menu">☰ Menu <span id="unread2" hidden></span></button>
+    </div>
   </div>
   <aside>
     <header class="menu-head"><button id="menuHide" class="mini" title="Hide the menu">▶</button><b id="gtitle"></b><span class="who"><span id="me"></span> <button id="leave" class="mini">Leave</button></span></header>
@@ -187,7 +194,7 @@
           <h4>How to play</h4>
           <p>Say what your hero wants to do. The DM tells you if you need to roll and which button to tap. A high roll is good.</p>
           <p>When the DM asks <i>you</i> for a roll, a box appears here with one <b>Roll</b> button. Tap it once.</p>
-          <p>In a fight everyone takes turns. A green banner tells you when it is your turn: move your token, then do one thing, like attack.</p>
+          <p>In a fight everyone takes turns. A green banner above the map tells you when it is your turn: move your token, then do one thing, like attack. If you play more than one hero, an orange banner tells you when another of your heroes is up in a different room.</p>
           <p>If you get hurt, type the number and tap <b>I got hurt</b>. At 0 health you are knocked out and the panel shows what to roll.</p>
           <p class="hint">The game uses the 2014 fifth edition rules. Free rules: <a href="https://www.dndbeyond.com/sources/dnd/basic-rules-2014" target="_blank" rel="noopener noreferrer">2014 basic rules</a>.</p>
         </details>
@@ -236,6 +243,7 @@
       <section>
         <h3>Initiative <small>(this room)</small></h3>
         <button id="initRoll" class="mini">Roll initiative for everyone here</button>
+        <button id="removeDefeated" class="mini" title="Take the monsters at 0 HP in this room off the map. Heroes, NPCs and companions stay.">Remove defeated monsters</button>
       </section>
       <section>
         <h3>Tokens <small>(click to place)</small></h3>
@@ -259,7 +267,6 @@
       <select id="chan"><option value="public">Public message</option></select>
       <form id="say"><input id="msg" placeholder="Message, or /r 2d6+3" autocomplete="off"></form>
     </div>
-    <p id="selInfo" class="sel-info"></p>
   </aside>
 </div>
 <div id="menu" hidden></div>
@@ -268,6 +275,7 @@
 <script src="notes.js"></script>
 <script src="tokenmaker.js"></script>
 <script src="sheet-roles.js"></script>
+<script src="hero-cues.js"></script>
 <script src="app.js"></script>
 <script src="class-text.js"></script>
 <script src="sheet.js"></script>

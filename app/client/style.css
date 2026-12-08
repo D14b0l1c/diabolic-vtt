@@ -16,7 +16,10 @@ button { cursor: pointer; } button:hover { border-color: var(--accent); }
 .ghost { background: transparent; }
 
 #app { display: flex; height: 100vh; }
-#stage { flex: 1; overflow: hidden; position: relative; cursor: grab; background: #000; }
+#stageCol { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+#stage { flex: 1; min-height: 0; overflow: hidden; position: relative; cursor: grab; background: #000; }
+/* the dock sits above the map and takes its own room, so nothing in it can cover a token */
+#dock { flex: none; background: var(--bg); }
 #board { position: absolute; transform-origin: 0 0; }
 #map { display: block; user-select: none; -webkit-user-drag: none; }
 #tokens { position: absolute; inset: 0; }
@@ -86,7 +89,7 @@ body:not(.dm) .dm-only { display: none; }
 
 /* grid, selection, dice qty */
 .gridrow { display: flex; gap: 10px; margin-top: 4px; font-size: 12px; color: var(--dim); align-items: center; } .gridrow input[type=number] { width: 56px; padding: 2px 4px; }
-.sel-info { color: var(--accent); font-size: 12px; margin: 0; }
+.sel-info { color: var(--accent); font-size: 12px; margin: 0; } .sel-info:not(:empty) { padding: 4px 10px; border-bottom: 1px solid var(--line); }
 .qty { display: flex; gap: 8px; margin-bottom: 4px; font-size: 12px; color: var(--dim); align-items: center; } .qty input[type=number] { width: 48px; padding: 2px 4px; }
 #log .secret { background: #b3122e22; border-radius: 4px; }
 /* monster panel */
@@ -140,6 +143,8 @@ body:not(.dm) #tabs .dm-only { display: none; }
 .ini.now { border-color: var(--accent); box-shadow: 0 0 10px var(--accent); } .ini.hid { opacity: .55; border-style: dashed; }
 .ini input { width: 42px; padding: 0 2px; } .ini .x { border: 0; background: none; padding: 0 2px; color: var(--dim); }
 #initBar .ctl { display: flex; flex-wrap: wrap; gap: 4px; margin-left: auto; } #initBar .ctl button { white-space: nowrap; } #initBar .next { color: var(--accent); }
+.token.down img { filter: grayscale(1) brightness(.55); }
+.token.down .conds { color: #ff8f8f; background: #000d; border-color: #ff6b6b; font-weight: bold; }
 .token.turn { outline: 3px solid #4cff7a; outline-offset: 3px; border-radius: 50%; animation: pulse 1.2s infinite; }
 @keyframes pulse { 50% { outline-color: #4cff7a33; } }
 /* token HP / conditions */
@@ -206,7 +211,7 @@ body.menu-closed aside:not(#scene) { display: none; }
   #menuShow { display: none; }
 
   #app { height: 100dvh; }
-  #stage { width: 100vw; }
+  #stageCol { width: 100vw; }
   aside { position: fixed; left: 0; right: 0; bottom: 0; width: auto; height: 62dvh; z-index: 12; border-left: 0; border-top: 2px solid var(--accent);
     border-radius: 14px 14px 0 0; transform: translateY(105%); transition: transform .2s; padding-bottom: calc(10px + env(safe-area-inset-bottom)); }
   body.drawer-open aside:not(#scene) { transform: none; }
@@ -298,9 +303,20 @@ body:not(.dm):not(.more-open) .player-more { display: none; }
 #toast small { font-size: 15px; color: var(--dim); } #toast i { font-size: 14px; color: var(--dim); font-style: normal; }
 #toast.good { border-color: #3fbf5f; } #toast.good b { color: #6fe08a; } #toast.bad { border-color: #ff6b6b; } #toast.bad b { color: #ff6b6b; }
 #toast[hidden], #turn[hidden] { display: none; }
-#turn { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 11; pointer-events: none; background: #3fbf5f; color: #06210e; font-weight: bold;
-  font-size: 18px; padding: 10px 20px; border-radius: 999px; box-shadow: 0 4px 16px #000a; white-space: nowrap; max-width: 94%; overflow: hidden; text-overflow: ellipsis; }
-@media (max-width: 900px) { #turn { bottom: calc(64px + env(safe-area-inset-bottom)); font-size: 15px; } }
+/* turn banners, in the dock above the map: green for the hero on screen, orange for another of my heroes, red when down */
+#turn { display: flex; flex-direction: column; gap: 4px; padding: 6px 8px; }
+.cue { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; border-radius: 10px; padding: 6px 10px; font-weight: bold; font-size: 16px; background: #3fbf5f; color: #06210e; }
+.cue span { flex: 1 1 200px; min-width: 0; overflow-wrap: anywhere; }
+.cue.other { background: #ffb347; color: #2a1500; } .cue.down { background: #ff6b6b; color: #2a0505; }
+.cue button { background: #0003; color: inherit; border-color: #0006; font-weight: bold; padding: 4px 10px; } .cue .cue-x { padding: 4px 8px; }
+@media (max-width: 900px) { .cue { font-size: 14px; } }
+/* my heroes: one row per hero I own, shown when I own more than one */
+.mh-strip { display: flex; flex-direction: column; gap: 4px; border: 1px solid var(--line); border-radius: 8px; padding: 6px; background: #0003; }
+.mh-strip > b { font-size: 12px; text-transform: uppercase; letter-spacing: 1px; color: var(--dim); }
+#myHero .mh-strip button { min-height: 38px; display: flex; flex-direction: column; align-items: flex-start; text-align: left; padding: 4px 8px; font-size: 14px; }
+.mh-strip button.on { border-color: var(--accent); } .mh-strip small { color: var(--dim); font-size: 12px; }
+.mh-turn { color: #06210e; background: #3fbf5f; border-radius: 999px; padding: 0 8px; font-size: 12px; font-weight: bold; white-space: nowrap; }
+.mh-pick button.on { border-color: var(--accent); } .mh-pick h3 { margin: 6px 0 0; } .mh-pick span.mh-turn { display: inline-block; margin-left: 6px; }
 
 /* expedition steps */
 .die .step { border-top: 1px dashed var(--line); margin-top: 6px; padding-top: 6px; } .die .step small { color: var(--dim); display: inline-block; }

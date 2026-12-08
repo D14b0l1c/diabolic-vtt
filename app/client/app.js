@@ -38,7 +38,7 @@ function connect() {
   es.onmessage = e => {
     const m = JSON.parse(e.data);
     if (m.type === "hello") { catalog = m.catalog; state = m.state; $("#gtitle").textContent = catalog.title; renderCatalog(); renderMap(true); renderSheets(); renderMonster(); $("#log").innerHTML = ""; m.state.chat.forEach(e => addLog(e, true)); renderAll(); }
-    if (m.type === "state") { const changed = m.state.map !== state.map; state = m.state; renderMap(changed); renderSheets(); renderMonster(); renderAll(); }
+    if (m.type === "state") { const changed = m.state.map !== state.map; state = m.state; renderState(changed); }
     if (m.type === "catalog") { catalog = m.catalog; renderCatalog(); }
     if (m.type === "chatReset") {
       $("#log").innerHTML = "";
@@ -51,6 +51,9 @@ function connect() {
   };
 }
 
+// Everything a state update redraws. Also used when this screen changes what it looks at (a player switching hero), so that
+// no part of the page is left showing the previous hero's room.
+function renderState(newMap) { renderMap(newMap); renderSheets(); renderMonster(); renderAll(); }
 function renderAll() { renderInit(); renderStory(); renderTokCard(); renderClock(); renderRoomJump(); renderEncounterControls(); renderMonsterCombat(); renderLairGroups(); renderLairCombatGuide(); }
 // DM only, and only when the party has split up: one button per room that has heroes in it
 function renderRoomJump() {
@@ -153,15 +156,16 @@ function renderTokens() {
     if (t.map !== viewMap() || (t.hidden && !isDM())) continue;
     const el = document.createElement("div");
     const it = (state.init || {})[viewMap()], act = it && it.order[it.turn];
-    el.className = "token" + (t.hidden ? " hidden" : "") + (t.id === sel ? " sel" : "") + (act && act.tokenId === t.id ? " turn" : "");
+    const sh = t.sheetId && (state.sheets || []).find(s => s.id === t.sheetId), down = HeroCues.isDown(t, sh); // at 0 health: greyed out, badge "Down"
+    el.className = "token" + (t.hidden ? " hidden" : "") + (t.id === sel ? " sel" : "") + (act && act.tokenId === t.id ? " turn" : "") + (down ? " down" : "");
     const px = cell() * t.size;
     Object.assign(el.style, { left: t.x * img.naturalWidth + "px", top: t.y * img.naturalHeight + "px", width: px + "px", height: px + "px" });
     el.innerHTML = `<img src="${t.url}"><span></span>`;
     el.querySelector("span").textContent = t.name;
-    const sh = t.sheetId && (state.sheets || []).find(s => s.id === t.sheetId);
     if (sh) { const b = document.createElement("div"); b.className = "tbar"; b.innerHTML = `<i style="width:${Math.max(0, Math.min(100, 100 * sh.hp / sh.hpMax))}%"></i>`; el.appendChild(b); el.ondblclick = () => openSheet(sh.id); }
     if (!sh && t.hpMax && isDM()) { const b = document.createElement("div"); b.className = "tbar mon"; b.innerHTML = `<i style="width:${Math.max(0, Math.min(100, 100 * t.hp / t.hpMax))}%"></i>`; el.appendChild(b); }
-    if ((t.conds || []).length) { const c = document.createElement("div"); c.className = "conds"; c.textContent = t.conds.map(CSHORT).join(" · "); c.title = t.conds.join(", "); el.appendChild(c); }
+    const badges = tokenBadges(t.conds, down);
+    if (badges.length) { const c = document.createElement("div"); c.className = "conds"; c.textContent = badges.join(" · "); c.title = [...(down ? ["down (0 HP)"] : []), ...(t.conds || [])].join(", "); el.appendChild(c); }
     el.onpointerdown = e => dragToken(e, t, el);
     el.oncontextmenu = e => { e.preventDefault(); tokenMenu(e, t); };
     box.appendChild(el);
@@ -170,7 +174,10 @@ function renderTokens() {
   $("#selInfo").textContent = t ? (canMove(t) ? `Selected: ${t.name}. Arrows move 1 square, click or tap the map to teleport, Esc to let go.` : `Selected: ${t.name}.`) : "";
   renderTokCard();
 }
-const canMove = t => isDM() || t.kind === "player"; // players move player tokens only
+const ownToken = t => isDM() || t.kind === "player"; // players resize and remove player tokens only
+// a companion's token is also its hero's player's to move
+const myCompanion = t => { const s = t.sheetId && (state.sheets || []).find(x => x.id === t.sheetId), h = s && SheetRoles.companionHero(s, state.sheets); return !!h && h.owner === me.name; };
+const canMove = t => ownToken(t) || myCompanion(t);
 function dragToken(e, t, el) {
   if (e.pointerType === "mouse" && e.button !== 0) return;
   let held = false;
@@ -203,12 +210,12 @@ function tokenMenu(e, t) {
   const m = $("#menu"); m.innerHTML = ""; m.hidden = false; menuAt = Date.now();
   Object.assign(m.style, { left: Math.min(e.clientX, innerWidth - 170) + "px", top: Math.min(e.clientY, innerHeight - 180) + "px" });
   const item = (label, fn) => { const b = document.createElement("button"); b.textContent = label; b.onclick = () => { m.hidden = true; fn(); }; m.appendChild(b); };
-  if (canMove(t)) { // players resize player tokens only
+  if (ownToken(t)) { // players resize player tokens only
     item("Bigger", () => send({ type: "update", id: t.id, size: t.size + 1 }));
     item("Smaller", () => send({ type: "update", id: t.id, size: t.size - 1 }));
   }
   if (isDM()) item(t.hidden ? "Show to players" : "Hide from players", () => send({ type: "update", id: t.id, hidden: !t.hidden }));
-  if (canMove(t)) item("Remove", () => { if (sel === t.id) sel = null; send({ type: "remove", id: t.id }); });
+  if (ownToken(t)) item("Remove", () => { if (sel === t.id) sel = null; send({ type: "remove", id: t.id }); });
   const sh = t.sheetId && (state.sheets || []).find(s => s.id === t.sheetId);
   if (sh) item("Open character sheet", () => openSheet(sh.id));
   if (!m.children.length) m.hidden = true; // nothing this person may do with that token
@@ -391,23 +398,33 @@ function addLog(m, old) {
 const CONDS = ["blinded", "charmed", "deafened", "frightened", "grappled", "incapacitated", "invisible", "paralyzed", "petrified",
   "poisoned", "prone", "restrained", "stunned", "unconscious", "exhaustion 1", "exhaustion 2", "exhaustion 3", "exhaustion 4",
   "exhaustion 5", "exhaustion 6", "concentrating", "bloodied"];
-// short labels for the badge on a token (no icons): "Prone", "Pois", "Exh 2"
-const CSHORT = c => c.startsWith("exhaustion") ? "Exh " + c.slice(-1) : c.length <= 5 ? c[0].toUpperCase() + c.slice(1) : c[0].toUpperCase() + c.slice(1, 4);
+// short labels for the badge on a token (no icons): "Prone", "Pois", "Exh 2"; "Bloodied" is written out
+const CSHORT = c => c.startsWith("exhaustion") ? "Exh " + c.slice(-1) : c === "bloodied" || c.length <= 5 ? c[0].toUpperCase() + c.slice(1) : c[0].toUpperCase() + c.slice(1, 4);
+// what the badge on a token reads: "Down" at 0 health (it replaces "Bloodied"), then the conditions
+const tokenBadges = (conds, down) => [...(down ? ["Down"] : []), ...(conds || []).filter(c => !(down && c === "bloodied")).map(CSHORT)];
+// The card is redrawn from the state on every update, also right after one of its own buttons was used, so it never shows an
+// old health or an old "Reveal". The one exception: while a number is being typed in the card its fields are left alone and
+// only what stands around them is brought up to date. The buttons always act on the token as it is now, never on a copy
+// from an earlier update.
+const cardToken = () => state.tokens.find(t => t.id === $("#tokCard").dataset.id && t.id === sel);
+const cardSheet = t => (t.sheetId && (state.sheets || []).find(s => s.id === t.sheetId)) || null;
+const cardMonster = t => catalog.monsters.find(m => t.name.startsWith(m.name));
+const hpPct = t => t.hpMax ? Math.max(0, Math.min(100, 100 * t.hp / t.hpMax)) : 0;
 function renderTokCard() {
   const card = $("#tokCard"), t = state.tokens.find(t => t.id === sel);
   if (!t || t.map !== viewMap() || (!isDM() && t.kind !== "player")) { card.hidden = true; return; }
-  if (card.contains(document.activeElement) && card.dataset.id === t.id) return; // don't redraw under the cursor
+  const sh = cardSheet(t), focus = document.activeElement;
+  if (!card.hidden && card.dataset.id === t.id && focus && card.contains(focus) && /^(INPUT|SELECT|TEXTAREA)$/.test(focus.tagName)) return patchTokCard(card, t, sh);
   const wasOpen = card.querySelector(".tc-fold") && card.dataset.id === t.id ? card.querySelector(".tc-fold").open : null;
+  const scroll = card.dataset.id === t.id ? card.scrollTop : 0;
   card.hidden = false; card.dataset.id = t.id;
-  const sh = t.sheetId && (state.sheets || []).find(s => s.id === t.sheetId);
   const it = (state.init || {})[viewMap()], inInit = it && it.order.some(o => o.tokenId === t.id);
-  const mon = catalog.monsters.find(m => t.name.startsWith(m.name));
-  const hp = sh ? `${sh.hp}/${sh.hpMax}` : t.hpMax ? `${t.hp}/${t.hpMax}` : "";
+  const mon = cardMonster(t);
   card.innerHTML = `<div class="tc-head"><b></b> <button class="mini" data-a="close">✕</button></div>
     ${isDM() && !sh ? `<div class="tc-hp">HP <input type="number" data-a="hp" value="${t.hp ?? ""}" placeholder="—"> / <input type="number" data-a="hpMax" value="${t.hpMax ?? ""}" placeholder="max"></div>
-      <div class="bar big"><i style="width:${t.hpMax ? Math.max(0, Math.min(100, 100 * t.hp / t.hpMax)) : 0}%"></i></div>
+      <div class="bar big"><i style="width:${hpPct(t)}%"></i></div>
       <div class="tc-row"><input type="number" min="0" data-a="amt" placeholder="amount"><button class="mini danger" data-a="dmg">Damage</button><button class="mini" data-a="heal">Heal</button></div>` : ""}
-    ${sh ? `<div class="tc-row">HP ${hp} <button class="mini" data-a="sheet">Open sheet</button></div>` : ""}
+    ${sh ? `<div class="tc-row"><span class="tc-hpline">HP ${sh.hp}/${sh.hpMax}${sh.hp <= 0 ? " · down" : ""}</span> <button class="mini" data-a="sheet">Open sheet</button></div>` : ""}
     <details class="tc-fold" ${phone() ? "" : "open"}><summary>Conditions${(t.conds || []).length ? ": " + t.conds.join(", ") : ""}</summary>
     <div class="tc-conds">${CONDS.map(c => `<button class="chip ${(t.conds || []).includes(c) ? "on" : ""}" data-c="${c}">${c}</button>`).join("")}</div></details>
     ${isDM() ? `<div class="tc-row">
@@ -416,21 +433,33 @@ function renderTokCard() {
       ${mon ? `<button class="mini" data-a="stats">Open stats</button>` : ""}</div>` : ""}`;
   card.querySelector("b").textContent = t.name;
   if (wasOpen !== null) card.querySelector(".tc-fold").open = wasOpen;
-  card.onclick = e => {
-    const a = e.target.dataset.a, c = e.target.dataset.c;
-    if (c) { const set = new Set(t.conds || []); set.has(c) ? set.delete(c) : set.add(c); return send({ type: "update", id: t.id, conds: [...set] }); }
-    if (a === "close") { sel = null; return renderTokens(); }
-    if (a === "dmg" || a === "heal") {
-      const n = Math.abs(Number(card.querySelector('[data-a="amt"]').value) || 0); if (!n || !t.hpMax) return;
-      const hpNew = a === "dmg" ? t.hp - n : Math.min(t.hpMax, Math.max(t.hp, 0) + n);
-      const conds = new Set(t.conds || []); hpNew <= t.hpMax / 2 ? conds.add("bloodied") : conds.delete("bloodied");
-      if (hpNew <= 0) alertLog(`${t.name} drops to ${hpNew} HP.`);
-      return send({ type: "update", id: t.id, hp: hpNew, conds: [...conds] });
-    }
-    if (a === "sheet") return openSheet(sh.id);
-    if (a === "hide") return send({ type: "update", id: t.id, hidden: !t.hidden });
-    if (a === "init") return send({ type: "initAdd", map: viewMap(), tokenId: t.id });
-    if (a === "stats") { $("#monsters").value = mon.name; $("#monsters").onchange({ target: $("#monsters") }); }
-  };
-  card.onchange = e => { const a = e.target.dataset.a; if (a === "hp" || a === "hpMax") send({ type: "update", id: t.id, [a]: Number(e.target.value) }); };
+  card.scrollTop = scroll;
 }
+// a number is being typed in the card: leave that field alone, bring the rest up to date
+function patchTokCard(card, t, sh) {
+  const set = (q, fn) => { const e = card.querySelector(q); if (e && e !== document.activeElement) fn(e); };
+  set('[data-a="hp"]', e => { e.value = t.hp ?? ""; });
+  set('[data-a="hpMax"]', e => { e.value = t.hpMax ?? ""; });
+  set(".bar i", e => { e.style.width = hpPct(t) + "%"; });
+  set('[data-a="hide"]', e => { e.textContent = t.hidden ? "Reveal to players" : "Hide"; });
+  if (sh) set(".tc-hpline", e => { e.textContent = `HP ${sh.hp}/${sh.hpMax}${sh.hp <= 0 ? " · down" : ""}`; });
+}
+$("#tokCard").onclick = e => {
+  const card = $("#tokCard"), a = e.target.dataset.a, c = e.target.dataset.c;
+  if (a === "close") { sel = null; return renderTokens(); }
+  const t = cardToken(); if (!t) return;
+  if (c) { const set = new Set(t.conds || []); set.has(c) ? set.delete(c) : set.add(c); return send({ type: "update", id: t.id, conds: [...set] }); }
+  if (a === "dmg" || a === "heal") {
+    const n = Math.abs(Number(card.querySelector('[data-a="amt"]').value) || 0); if (!n || !t.hpMax) return;
+    const hpNew = a === "dmg" ? t.hp - n : Math.min(t.hpMax, Math.max(t.hp, 0) + n);
+    const conds = new Set(t.conds || []); hpNew <= t.hpMax / 2 ? conds.add("bloodied") : conds.delete("bloodied");
+    if (hpNew <= 0) alertLog(`${t.name} drops to ${hpNew} HP.`);
+    card.querySelector('[data-a="amt"]').value = "";
+    return send({ type: "update", id: t.id, hp: hpNew, conds: [...conds] });
+  }
+  if (a === "sheet") { const sh = cardSheet(t); return sh && openSheet(sh.id); }
+  if (a === "hide") return send({ type: "update", id: t.id, hidden: !t.hidden });
+  if (a === "init") return send({ type: "initAdd", map: viewMap(), tokenId: t.id });
+  if (a === "stats") { const mon = cardMonster(t); if (mon) { $("#monsters").value = mon.name; $("#monsters").onchange({ target: $("#monsters") }); } }
+};
+$("#tokCard").onchange = e => { const a = e.target.dataset.a, t = cardToken(); if (t && (a === "hp" || a === "hpMax")) send({ type: "update", id: t.id, [a]: Number(e.target.value) }); };

@@ -250,8 +250,9 @@ test("the DM's control opens the players' builder, and building for someone neve
   assert.equal(player.split("function heroWizard(").length, 2);
   assert.match(player, /Who is this for\?/);
   const go = player.slice(player.indexOf('if (t.id === "wzGo")'), player.indexOf('box.querySelector("#wzName").select()'));
-  const sent = go.indexOf("await send("), dmDone = go.indexOf("if (dm) { box.remove(); return"), remembers = go.indexOf('localStorage.setItem("dvtt-play"');
+  const sent = go.indexOf("await send("), dmDone = go.indexOf("if (dm) { box.remove(); return"), remembers = go.indexOf("switchHero(s.id)");
   assert.ok(sent > 0 && dmDone > sent && remembers > dmDone, "the DM path returns before the playing choice is stored");
-  assert.equal(go.split('localStorage.setItem("dvtt-play"').length, 2);
+  assert.equal(go.split("switchHero(").length, 2);
+  assert.equal(go.includes('localStorage.setItem("dvtt-play"'), false, "the choice is stored by the one switch function");
   assert.match(go, /owner: target\.owner/);
 });
