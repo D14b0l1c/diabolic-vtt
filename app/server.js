@@ -1784,6 +1784,11 @@ function route(req, res, url, p) {
     res.writeHead(200, { "Content-Type": "text/event-stream", "Cache-Control": "no-cache", Connection: "keep-alive" });
     const c = { res, id: crypto.randomUUID(), heroId: null, dm: url.searchParams.get("role") === "dm", name: clean(url.searchParams.get("name")), device: clean(url.searchParams.get("device"), 40) };
     if (url.searchParams.get("guest") === "1") c.name = guestNameFor(c.name, c.device);
+    // A player's screen may name the hero it remembers, so its very first view is that hero's and not the table's. It counts
+    // only when it is the id of a sheet that is a hero now; anything else is the same as no hero. Kept for this connection, never saved.
+    const asked = c.dm ? [] : url.searchParams.getAll("hero");
+    const hero = asked.length === 1 && /^[\w-]{6,40}$/.test(asked[0]) ? state.sheets.find(s => s.id === asked[0] && !s.role) : null;
+    if (hero) { c.heroId = hero.id; c.heroPick = ++heroPicks; }
     // you: the name this screen is connected under (a guest's may differ from the one it asked for) and its connection id,
     // which only this screen is told and which it sends back with its hero choice
     const sight = sightFor(c);
