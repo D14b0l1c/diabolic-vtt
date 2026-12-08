@@ -68,17 +68,27 @@ function renderMyHero() {
   const box = $("#myHero"); if (!box || isDM()) return;
   document.body.classList.toggle("more-open", mhMore);
   if (box.contains(document.activeElement) && document.activeElement.tagName === "INPUT") return; // typing a number
-  const s = mhChoosing ? null : playing(), sheets = state.sheets || [];
+  const now = playing(), s = mhChoosing ? null : now, sheets = state.sheets || [];
+  const up = new Set(HeroCues.turns(state).map(t => t.sheetId).filter(Boolean)); // the heroes whose turn it is, in any room
+  const turnMark = x => up.has(x.id) ? ` <span class="mh-turn">Their turn!</span>` : "";
   if (!s) {
-    const dms = dmNames(), mine = SheetRoles.pickable(sheets, dms); // heroes only: never an NPC or a monster
+    // heroes only, never an NPC or a monster: the player's own first, then everybody else's
+    const dms = dmNames(), mine = SheetRoles.pickable(sheets, dms), list = HeroCues.chooser(mine, me.name), any = mine.length;
+    const card = x => `<button data-pick="${esc(x.id)}" class="${now && now.id === x.id ? "on" : ""}">${heroPic(x, "mh-pic")}<span><b>${esc(x.name)}${turnMark(x)}</b><small>${esc(x.cls || "Hero")}${x.classes ? "" : ` · Level ${x.level}`}</small><small>${HeroCues.heroLine(x, catalog.maps, me.name).map(esc).join(" · ")}</small></span></button>`;
+    delete box.dataset.hero;
     box.innerHTML = `<h2 class="mh-title">Who is your hero?</h2>
-      <p class="hint">${mine.length ? "Tap your hero. If you do not have one yet, make a new one." : "Nobody has a hero yet. Make yours!"}</p>
-      <div class="mh-pick">${mine.map(x => `<button data-pick="${esc(x.id)}">${heroPic(x, "mh-pic")}<span><b>${esc(x.name)}</b><small>${esc(x.cls || "Hero")}${x.classes ? "" : ` · Level ${x.level}`}</small></span></button>`).join("")}</div>
-      <button class="mh-big go" data-a="new">＋ Make a new hero</button>`;
+      <p class="hint">${any ? "Tap your hero. If you do not have one yet, make a new one." : "Nobody has a hero yet. Make yours!"}</p>
+      <div class="mh-pick">${list.mine.length ? `<h3>Your heroes</h3>` + list.mine.map(card).join("") : ""}
+      ${list.others.length ? `<h3>Not yours</h3><p class="hint">These heroes belong to other players. Only pick one when its player or the DM asks you to.</p>` + list.others.map(card).join("") : ""}</div>
+      <button class="mh-big go" data-a="new">＋ Make a new hero</button>
+      ${now ? `<button class="mh-big" data-a="cancel">Cancel: keep playing ${esc(now.name)}</button>` : ""}`;
     return;
   }
+  box.dataset.hero = s.id; // the hero this panel shows: its buttons act only while that is still the hero being played
+  const own = HeroCues.owned(sheets, me.name), strip = own.length > 1 ? `<div class="mh-strip"><b>My heroes</b>${own.map(x =>
+    `<button data-pick="${esc(x.id)}" class="${x.id === s.id ? "on" : ""}" title="${x.id === s.id ? "You are playing this hero" : "Switch to " + esc(x.name)}"><span>${esc(x.name)}${x.id === s.id ? " (playing)" : ""}${turnMark(x)}</span><small>${HeroCues.heroLine(x, catalog.maps, me.name).slice(0, 2).map(esc).join(" · ")}</small></button>`).join("")}</div>` : "";
   const pct = Math.max(0, Math.min(100, 100 * s.hp / s.hpMax)), it = (state.init || {})[viewMap()], comps = SheetRoles.companions(s, sheets);
-  box.innerHTML = `
+  box.innerHTML = `${strip}
     <div class="mh-card">${heroPic(s, "mh-pic")}<div><b class="mh-name">${esc(s.name)}</b><small>${esc(s.cls || "Hero")}${s.classes ? "" : ` · Level ${s.level}`} · Armor ${s.ac}</small></div></div>
     <div class="mh-hp"><b>Health: ${s.hp} of ${s.hpMax}</b>${s.hp <= 0 ? ` <span class="mh-down">You are down!</span>` : ""}
       <div class="bar big"><i style="width:${pct}%"></i></div>
@@ -104,7 +114,7 @@ function renderMyHero() {
       <label class="btn">Change my picture<input type="file" id="mhPic" accept="image/*" hidden></label><button data-a="rest" title="A full night's sleep: back to full health">Long rest</button></div>
     <p class="hint">To move: drag your hero on the map, or tap your hero and then tap where to go.</p>
     ${comps.length ? `<h3>${comps.length > 1 ? "My companions" : "My companion"}</h3><div class="mh-grid">${comps.map(c => `<button data-comp="${esc(c.id)}">${esc(c.name)}: open sheet</button>`).join("")}</div>
-    <p class="hint">A companion travels with your hero. The DM puts its token on the map.</p>` : ""}
+    <p class="hint">A companion travels with your hero: once the DM has put its token on the map it follows your hero from room to room, and you can move it.</p>` : ""}
     <div class="mh-foot"><button class="mini" data-a="more">${mhMore ? "Hide extra options" : "More options"}</button><button class="mini" data-a="switch">Play a different hero</button></div>`;
 }
 
@@ -123,15 +133,21 @@ const d20 = (s, bonus, label) => { const adv = mhAdv; mhAdv = ""; send({ type: "
 $("#myHero").addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b) return;
   const d = b.dataset, a = d.a;
-  if (d.pick) { localStorage.setItem("dvtt-play", d.pick); mhChoosing = false; renderMap(true); renderSheets(); const s = playing(); if (s && !heroTok(s)) send({ type: "place", id: s.id }); return; }
+  if (d.pick) { switchHero(d.pick); return panelTop(); }
   if (a === "new") return heroWizard();
+  if (a === "cancel") { mhChoosing = false; renderMyHero(); return panelTop(); } // back to the hero being played
   if (d.comp) return openSheet(d.comp);
+  // Every button acts on the hero being played at the moment of the click. A panel still showing another hero is redrawn instead.
   const s = playing(); if (!s) return;
+  if (panelStale(e.currentTarget.dataset.hero, s)) return renderMyHero();
   if (a === "more") { mhMore = !mhMore; return renderMyHero(); }
-  if (a === "switch") { mhChoosing = true; return renderMyHero(); }
+  if (a === "switch") { mhChoosing = true; renderMyHero(); return panelTop(); } // the chooser opens at the top: bring it into view
   if (a === "modeCheck" || a === "modeSave") { mhSave = a === "modeSave"; return renderMyHero(); }
   if ("adv" in d) { mhAdv = d.adv; return renderMyHero(); }
-  if (a === "death") return send({ type: "roll", expr: "1d20", label: `${s.name}: Death save` });
+  if (a === "death") { // only for the hero shown, and only at 0 health
+    if (!HeroCues.canDeathSave(s)) { toast("Death saves are only rolled at 0 health.", "bad"); return renderMyHero(); }
+    return send({ type: "roll", expr: "1d20", label: `${s.name}: Death save` });
+  }
   if (a === "rest") { if (!confirm("Take a long rest? Your hero sleeps for the night and wakes at full health. Only do this when the DM says you can.")) return;
     const c = structuredClone(s); c.hp = c.hpMax; c.temp = 0; c.death = { s: 0, f: 0 }; Object.assign(s, c); heroSave(c); toast("Fully rested!", "good"); return renderMyHero(); }
   if (d.die) return send({ type: "roll", expr: "1" + d.die });
@@ -156,6 +172,19 @@ $("#myHero").addEventListener("click", e => {
     if (phone()) drawer(false);
   }
 });
+// The one way to change which hero this screen plays: the chooser cards, the "My heroes" strip, the "Playing as" list and the
+// turn banner all come here. It stores the choice and redraws everything a state update would (map, tokens, room text,
+// initiative, turn banners, the hero panel), so nothing is left showing the previous hero's room.
+function switchHero(id) {
+  const before = viewMap();
+  localStorage.setItem("dvtt-play", id || ""); mhChoosing = false; sel = null;
+  renderState(viewMap() !== before);
+  const s = playing(); if (s && !heroTok(s)) send({ type: "place", id: s.id });
+  return s;
+}
+// the panel still shows a hero other than the one being played
+const panelStale = (shown, s) => !!shown && !!s && shown !== s.id;
+function panelTop() { const box = $("#myHero"); if (box && box.scrollIntoView) box.scrollIntoView({ block: "start" }); }
 $("#myHero").addEventListener("input", e => { if (e.target.id === "mhAmt") mhAmt = Math.max(1, Number(e.target.value) || 1); });
 $("#myHero").addEventListener("change", async e => {
   if (e.target.id !== "mhPic") return;
@@ -262,8 +291,7 @@ function heroWizard(opts = {}) {
       // The DM built it for someone else: the server's update brings the sheet to every screen, and the DM's own "playing" choice is left alone.
       if (dm) { box.remove(); return toast(`${name} is ready.`, "good"); }
       addSheetOnce(state.sheets = state.sheets || [], { ...s, owner: me.name });
-      localStorage.setItem("dvtt-play", s.id); mhChoosing = false;
-      box.remove(); renderSheets(); toast(`Welcome, ${name}!`, "good");
+      box.remove(); switchHero(s.id); toast(`Welcome, ${name}!`, "good"); // the new hero is played at once: the same full switch
     }
   };
   box.querySelector("#wzName").select();
@@ -278,10 +306,11 @@ function toast(text, cls) {
 const addLogBase = addLog;
 addLog = function (m, old) {
   addLogBase(m, old);
+  if (!old && !isDM() && m.hpNote && m.sys) toast(m.text, m.hpNote === "heal" ? "good" : "bad"); // the DM hurt or healed my hero
   if (old || isDM() || !m.roll || m.who !== me.name) return;
   const r = m.roll, nat = r.nat ?? (r.dice.length === 1 && /d20/.test(r.expr) ? r.dice[0] : 0);
-  const hero = playing();
-  if (hero && hero.hp <= 0 && m.label === `${hero.name}: Death save` && nat) { // keep the count for them
+  const hero = HeroCues.mine(state.sheets, me.name, (playing() || {}).id).find(h => HeroCues.canDeathSave(h) && m.label === `${h.name}: Death save`);
+  if (hero && nat) { // keep the count for them
     const c = structuredClone(hero); c.death = { s: (c.death || {}).s || 0, f: (c.death || {}).f || 0 };
     if (nat === 20) { c.hp = 1; c.death = { s: 0, f: 0 }; } else if (nat === 1) c.death.f = Math.min(3, c.death.f + 2); else if (nat >= 10) c.death.s = Math.min(3, c.death.s + 1); else c.death.f = Math.min(3, c.death.f + 1);
     Object.assign(hero, c); heroSave(c); renderMyHero();
@@ -292,13 +321,27 @@ addLog = function (m, old) {
   clearTimeout(toast.timer); toast.timer = setTimeout(() => { t.hidden = true; }, 3200);
 };
 const renderInitBase = renderInit;
-renderInit = function () {
-  renderInitBase();
+renderInit = function () { renderInitBase(); renderTurnCues(); };
+// Turn banners, docked above the map so they never cover a token. One per hero of mine whose turn it is, in any room: green
+// for the hero on screen, orange with a "Switch to" button for a hero in another room, red when that hero is at 0 health.
+// Each can be dismissed; it comes back the next time that hero is up.
+const cueGone = new Set(); let cueSeen = new Set();
+function renderTurnCues() {
   const b = $("#turn"); if (isDM()) { b.hidden = true; return; }
-  const it = (state.init || {})[viewMap()], act = it && it.order[it.turn], s = playing(), t = s && heroTok(s);
-  const mine = !!(act && t && act.tokenId === t.id);
-  if (mine && b.hidden) toast("It is your turn!", "good");
-  b.hidden = !mine; b.textContent = mine ? `Your turn, ${s.name}! Move, then do one thing.` : "";
-};
+  const p = playing(), cues = HeroCues.turnCues(state, me.name, p && p.id), live = new Set(cues.map(c => c.key));
+  for (const k of [...cueGone]) if (!live.has(k)) cueGone.delete(k);
+  const here = c => !!p && c.hero.id === p.id && c.map === viewMap(), room = c => HeroCues.roomName(catalog.maps, c.map);
+  const fresh = cues.find(c => !cueSeen.has(c.key)); cueSeen = live;
+  if (fresh) toast(here(fresh) ? "It is your turn!" : `${fresh.hero.name}'s turn in ${room(fresh)}!`, "good");
+  const rows = cues.filter(c => !cueGone.has(c.key));
+  b.hidden = !rows.length;
+  b.innerHTML = rows.map(c => `<div class="cue${here(c) ? "" : " other"}${c.hero.hp <= 0 ? " down" : ""}"><span>${esc(HeroCues.cueText(c, here(c), room(c)))}</span>${
+    here(c) ? "" : `<button data-switch="${esc(c.hero.id)}">Switch to ${esc(c.hero.name)}</button>`}<button class="cue-x" data-x="${esc(c.key)}" title="Hide this banner" aria-label="Hide this banner">✕</button></div>`).join("");
+}
+$("#turn").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.switch) return switchHero(b.dataset.switch);
+  if (b.dataset.x) { cueGone.add(b.dataset.x); renderTurnCues(); }
+});
 const renderSheetsBase = renderSheets;
 renderSheets = function () { renderSheetsBase(); renderMyHero(); };
