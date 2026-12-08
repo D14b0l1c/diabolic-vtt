@@ -41,7 +41,8 @@
   const clone = v => JSON.parse(JSON.stringify(v));
   const title = id => String(id).split("-").map(w => (w ? w[0].toUpperCase() + w.slice(1) : w)).join(" ");
   const slug = s => String(s).toLowerCase().replace(/['’`]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60) || "entry";
-  const signed = n => (n >= 0 ? "+" : "") + n;
+  // a bonus with its sign, for a page: always a number, whatever was handed in
+  const signed = n => { const v = typeof n === "number" && Number.isFinite(n) ? n : 0; return (v >= 0 ? "+" : "") + v; };
   const esc = v => String(v ?? "").replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/'/g, "&#39;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
   const mod = score => Math.floor((score - 10) / 2);
   // A rules-catalog option is named in a build by the SRD file's own id ("longsword"), or in full when it is the campaign's or
@@ -435,6 +436,23 @@
     return b;
   }
 
+  // ---------- rebuilding a hand-filled sheet ----------
+  // What was typed on the old sheet and would be replaced, as text for its Notes: class, race, attack rows, features, spells
+  // and inventory, after the notes already there. { notes, cut }: cut is true when it does not all fit in `limit` characters.
+  // Then the notes already there are kept whole, as much of the copy as fits follows, and the text ends with "(cut: too long)".
+  const CUT_MARK = "\n(cut: too long)";
+  function rebuildNotes(old, limit = 6000) {
+    const o = obj(old), text = v => String(v == null ? "" : v).trim(), before = text(o.notes) ? String(o.notes) : "";
+    const attacks = arr(o.attacks).map(obj).filter(a => text(a.name) || text(a.dmg)).map(a => [text(a.name) || "Attack",
+      a.save && a.save.dc ? "DC " + text(a.save.dc) + " " + text(a.save.abil).toUpperCase() + " save" : signed(Number(a.hit)) + " to hit", text(a.dmg)].filter(Boolean).join(", ")).join("; ");
+    const kept = [["Class", o.cls], ["Race", o.race], ["Attacks", attacks], ["Features", o.features], ["Spells", o.spells], ["Inventory", o.inventory]].filter(x => text(x[1])).map(x => x[0] + ": " + x[1]).join("\n");
+    if (!kept) return { notes: before, cut: false };
+    const full = (before ? before + "\n\n" : "") + "From the sheet before the guided rebuild:\n" + kept;
+    if (full.length <= limit) return { notes: full, cut: false };
+    const room = limit - CUT_MARK.length;
+    return { notes: before.length > room ? before.slice(0, limit) : full.slice(0, room) + CUT_MARK, cut: true };
+  }
+
   // ---------- the step list ----------
   // Driven by what the derived sheet still reports as pending: every pending choice is counted under exactly one step.
   function steps(build, derived, ctx, extra) {
@@ -512,7 +530,7 @@
   // ---------- drawing a group (a string of HTML: every name and hint is escaped) ----------
   const CUSTOM = "__custom__";
   function groupHtml(g) {
-    const pick = g.options.find(o => g.chosen.includes(o.id)), counter = g.count == null ? "" : g.count === 1 ? "" : `<span class="bd-count${g.missing ? " todo" : ""}">${g.chosen.length} of ${g.count} chosen</span>`;
+    const pick = g.options.find(o => g.chosen.includes(o.id)), counter = g.count == null ? "" : g.count === 1 ? "" : `<span class="bd-count${g.missing ? " todo" : ""}">${esc(g.chosen.length)} of ${esc(g.count)} chosen</span>`;
     const src = o => (o.source && o.source !== "srd" ? " (" + (o.source === "campaign" ? "campaign" : "your table") + ")" : "");
     let body;
     if (g.count === 1) {
@@ -540,8 +558,8 @@
     const name = (typed && typed !== opened.name ? typed : base.name || typed) || fallback;
     const sheet = { ...copy(base), ...play, name, build, ...(isNew || !base.build || base.hp >= base.hpMax ? { hp: 999 } : {}) };
     if (rebuild) { // keep what was typed on the hand-filled sheet
-      const kept = [["Class", base.cls], ["Race", base.race], ["Features", base.features], ["Spells", base.spells], ["Inventory", base.inventory]].filter(x => String(x[1] || "").trim()).map(x => x[0] + ": " + x[1]).join("\n");
-      if (kept) sheet.notes = ((base.notes ? base.notes + "\n\n" : "") + "From the sheet before the guided rebuild:\n" + kept).slice(0, 6000);
+      const moved = rebuildNotes(base); // attack rows included; cut with a marker when it does not all fit
+      if (moved.notes) sheet.notes = moved.notes;
       delete sheet.classes;
     }
     return sheet;
@@ -550,6 +568,6 @@
   const api = { saveSheet, ABILS, KEYS, STANDARD, POINTS, POINT_COST, STEPS, CUSTOM, LANGUAGES: LANGUAGES(), newBuild, suggestAbilities, derive, refOf, localId, title, esc, mod, signed,
     raceOptions, raceHint, raceCustomFrom, classOptions, classRows, classHint, multiclassNeeds, addLevel, removeLevel, changeClass, subclassOptions, subclassDef, backgroundOptions, backgroundDef,
     groups, setChoice, toggle, pointCost, abilityIssues, abilityRows, setAbilityMethod, setAbility, improvementSlots, setImprovement, featOptions, hpRows, setHpRoll, setOverride,
-    steps, formFields, customEntry, groupHtml };
+    rebuildNotes, steps, formFields, customEntry, groupHtml };
   if (node) module.exports = api; else root.BuilderCore = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);

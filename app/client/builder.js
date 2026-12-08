@@ -2,7 +2,8 @@
 // checklists; every list also offers "Add your own", which stores a custom entry in the rules catalog and selects it. The
 // numbers shown are derived in the page with the same engine the server uses when the sheet is saved (/engine/bundle.js).
 // Nothing is saved until "Save character" is tapped. What can be chosen lives in builder-core.js, builder-spells.js and
-// builder-equipment.js; this file only draws and listens.
+// builder-equipment.js; this file only draws and listens. Everything written into the page goes through esc, numbers too: a
+// derived sheet is worked out from a build that any screen may have sent.
 const Builder = (() => {
   const C = BuilderCore, S = BuilderSpells, Q = BuilderEquipment, esc = C.esc;
   const SRD_FILES = ["weapons", "armor", "gear", "tools", "packs", "magic-items", "spells", "feats", "conditions"];
@@ -94,9 +95,9 @@ const Builder = (() => {
     if (!B.steps.some(s => s.id === B.step)) B.step = "review";
     const at = B.steps.findIndex(s => s.id === B.step);
     document.querySelector("#bdSteps").innerHTML = B.steps.map((s, i) => `<button type="button" data-step="${s.id}" class="${s.id === B.step ? "on" : ""}"><span>${i + 1}. ${esc(s.label)}</span>${
-      s.id !== "review" && s.todo ? `<i class="bd-badge" title="Choices still to make">${s.todo}</i>` : s.warnings.length ? `<i class="bd-badge warn" title="Something to check">!</i>` : ""}</button>`).join("");
-    document.querySelector("#bdSum").innerHTML = `<b>Level ${derived.level} ${esc(derived.race.name)} ${esc(derived.classes.map(c => c.name + (derived.classes.length > 1 ? " " + c.level : "")).join(" / "))}</b>
-      <span>Hit points ${derived.hp.max}</span><span>Armor Class ${derived.ac.value}</span><span>Speed ${derived.speed}</span><span>Proficiency ${C.signed(derived.proficiencyBonus)}</span>`;
+      s.id !== "review" && s.todo ? `<i class="bd-badge" title="Choices still to make">${esc(s.todo)}</i>` : s.warnings.length ? `<i class="bd-badge warn" title="Something to check">!</i>` : ""}</button>`).join("");
+    document.querySelector("#bdSum").innerHTML = `<b>Level ${esc(derived.level)} ${esc(derived.race.name)} ${esc(derived.classes.map(c => c.name + (derived.classes.length > 1 ? " " + c.level : "")).join(" / "))}</b>
+      <span>Hit points ${esc(derived.hp.max)}</span><span>Armor Class ${esc(derived.ac.value)}</span><span>Speed ${esc(derived.speed)}</span><span>Proficiency ${C.signed(derived.proficiencyBonus)}</span>`;
     document.querySelector("#bdMsg").innerHTML = B.message ? `<p class="bd-warn">${esc(B.message)}</p>` : "";
     const step = B.steps[at];
     body.innerHTML = `<h3>${esc(step.label)}</h3>` + DRAW[B.step]() + (B.step !== "review" && step.warnings.length ? `<div class="bd-warn"><b>To check</b>${step.warnings.map(w => `<p>${esc(w)}</p>`).join("")}</div>` : "");
@@ -120,9 +121,9 @@ const Builder = (() => {
     class() {
       const rows = C.classRows(B.build, B.derived), all = C.classOptions(B.build, B.derived), single = rows.length === 1, total = B.build.advancement.length;
       return `<div class="bd-group"><h4>${single ? "Your class" : "Your classes"}</h4><p class="hint">Your class is what your hero does: it sets hit points, what you are trained with and the features you gain at each level.</p>
-        ${single ? select(`data-first-class="${rows[0].classId}"`, all.map(c => [c.id, c.name]), rows[0].classId) + `<p class="bd-gives"><b>${esc(rows[0].name)} gives:</b> ${esc(C.classHint(rows[0].classId))}</p>` : ""}
-        ${rows.map(r => `<div class="bd-level"><span><b>${esc(r.name)}</b> level ${r.level}${r.subclassName ? ` <small>${esc(r.subclassName)}</small>` : r.level < r.subclassAt ? ` <small>subclass at level ${r.subclassAt}</small>` : ""}<small>${esc(nextLevel(r.classId))}</small></span>
-          <button type="button" data-level-down="${r.classId}"${total <= 1 ? " disabled" : ""} aria-label="One level less">−</button><button type="button" data-level-up="${r.classId}"${total >= 20 ? " disabled" : ""} aria-label="One level more">+</button></div>`).join("")}
+        ${single ? select(`data-first-class="${esc(rows[0].classId)}"`, all.map(c => [c.id, c.name]), rows[0].classId) + `<p class="bd-gives"><b>${esc(rows[0].name)} gives:</b> ${esc(C.classHint(rows[0].classId))}</p>` : ""}
+        ${rows.map(r => `<div class="bd-level"><span><b>${esc(r.name)}</b> level ${esc(r.level)}${r.subclassName ? ` <small>${esc(r.subclassName)}</small>` : r.level < r.subclassAt ? ` <small>subclass at level ${esc(r.subclassAt)}</small>` : ""}<small>${esc(nextLevel(r.classId))}</small></span>
+          <button type="button" data-level-down="${esc(r.classId)}"${total <= 1 ? " disabled" : ""} aria-label="One level less">−</button><button type="button" data-level-up="${esc(r.classId)}"${total >= 20 ? " disabled" : ""} aria-label="One level more">+</button></div>`).join("")}
         <p class="hint">Character level ${total}. Use + and − to set the level.</p></div>
         ${drawGroups("class")}
         <div class="bd-group"><h4>Another class (multiclass)</h4><p class="hint">Optional, and best left until you know the game. A new class starts at level 1 and adds to your total level.</p>
@@ -132,13 +133,13 @@ const Builder = (() => {
     abilities() {
       const method = B.build.abilityMethod || "manual", rows = C.abilityRows(B.build, B.derived), issues = C.abilityIssues(B.build), cost = C.pointCost(B.build.baseAbilities);
       const control = r => method === "standard" ? select(`data-abil="${r.key}"`, C.STANDARD.map(v => [v, v]), r.base)
-        : method === "point-buy" ? `<button type="button" data-pb="${r.key}" data-d="-1" aria-label="Lower">−</button><b class="bd-score">${r.base}</b><button type="button" data-pb="${r.key}" data-d="1" aria-label="Raise">+</button>`
-        : `<input type="number" min="1" max="20" value="${r.base}" data-abil="${r.key}" aria-label="${esc(r.name)}">`;
+        : method === "point-buy" ? `<button type="button" data-pb="${r.key}" data-d="-1" aria-label="Lower">−</button><b class="bd-score">${esc(r.base)}</b><button type="button" data-pb="${r.key}" data-d="1" aria-label="Raise">+</button>`
+        : `<input type="number" min="1" max="20" value="${esc(r.base)}" data-abil="${r.key}" aria-label="${esc(r.name)}">`;
       return `<div class="bd-group"><h4>How do you set your scores?</h4>${select(`id="bdMethod"`, [["standard", "Standard set: 15, 14, 13, 12, 10, 8"], ["point-buy", "Point buy: 27 points to spend"], ["manual", "Type them in (rolled dice, or the DM's numbers)"]], method)}
         <p class="hint">${method === "standard" ? "Put each number on one ability. Choosing a number swaps it with the ability that had it." : method === "point-buy" ? `Every score starts at 8. Points left: <b>${cost === null ? "?" : C.POINTS - cost}</b> of ${C.POINTS}.` : "Roll four six-sided dice, drop the lowest, six times, and type the totals here. Or type what your DM gives you."}
         ${method === "standard" ? ` <button type="button" class="mini" data-suggest="1">Place them for my class</button>` : ""}</p>
         ${issues.map(i => `<p class="bd-warn">${esc(i)}</p>`).join("")}
-        ${rows.map(r => `<div class="bd-abil"><b>${esc(r.name)}</b><span class="bd-abil-in">${control(r)}</span><small>${r.bonus ? C.signed(r.bonus) + " from race and improvements" : ""}</small><span class="bd-total">${r.score} <i>(${C.signed(r.mod)})</i></span></div>`).join("")}
+        ${rows.map(r => `<div class="bd-abil"><b>${esc(r.name)}</b><span class="bd-abil-in">${control(r)}</span><small>${r.bonus ? C.signed(r.bonus) + " from race and improvements" : ""}</small><span class="bd-total">${esc(r.score)} <i>(${C.signed(r.mod)})</i></span></div>`).join("")}
         <p class="hint">The last number is your score with everything added; the one in brackets is the modifier you add to rolls.</p></div>`;
     },
     skills: () => drawGroups("skills"),
@@ -146,8 +147,8 @@ const Builder = (() => {
     improvements() {
       const feats = C.featOptions(data.ctx), abil = [["", "Choose..."], ...C.ABILS];
       return `<p class="hint">At some levels you make two ability scores one point better (or one score two points better), or take a feat instead. A score cannot go above 20 this way.</p>` + C.improvementSlots(B.build).map(s => {
-        const picks = s.asi ? Object.entries(s.asi).flatMap(([k, n]) => Array(n).fill(k)) : [], feat = typeof s.feat === "string" ? s.feat : "";
-        return `<div class="bd-group" data-imp="${s.index}"><h4>${esc(C.title(s.classId))} level ${s.classLevel} ${s.done ? "" : `<span class="bd-count todo">${s.asi ? "one more point to place" : "not chosen"}</span>`}</h4>
+        const picks = s.asi ? Object.entries(s.asi).flatMap(([k, n]) => (n === 1 || n === 2 ? Array(n).fill(k) : [])).slice(0, 2) : [], feat = typeof s.feat === "string" ? s.feat : "";
+        return `<div class="bd-group" data-imp="${esc(s.index)}"><h4>${esc(C.title(s.classId))} level ${esc(s.classLevel)} ${s.done ? "" : `<span class="bd-count todo">${s.asi ? "one more point to place" : "not chosen"}</span>`}</h4>
           <label>+1 to ${select(`data-imp-a="${s.index}"`, abil, picks[0] || "")}</label><label>and +1 to ${select(`data-imp-b="${s.index}"`, abil, picks[1] || "")}</label>
           <label>or a feat ${select(`data-imp-feat="${s.index}"`, [["", "No feat"], ...feats.map(f => [f.id, f.name + (f.source === "custom" ? " (your table)" : "")]), [C.CUSTOM, "Add your own..."]], feat)}</label>
           ${feat && feats.find(f => f.id === feat) ? `<p class="bd-gives"><b>${esc(feats.find(f => f.id === feat).name)}:</b> ${esc(feats.find(f => f.id === feat).hint)}</p>` : ""}</div>`; }).join("");
@@ -155,9 +156,9 @@ const Builder = (() => {
     hp() {
       const d = B.derived;
       return `<p class="hint">At level 1 you get the most your hit die can give. For every level after that, take the average, or roll the die and type what you rolled. Your Constitution modifier (${C.signed(d.abilities.con.mod)}) is added to each level.</p>` +
-        C.hpRows(B.build, d).map(r => `<div class="bd-abil"><b>Level ${r.index + 1}</b><small>${esc(r.name)} d${r.die}</small>${r.fixed ? `<span class="bd-total">${r.die} <i>(full die)</i></span>`
-          : `<span class="bd-abil-in"><input type="number" min="1" max="${r.die}" value="${r.roll ?? ""}" placeholder="${r.average}" data-hp="${r.index}" aria-label="Roll for level ${r.index + 1}"></span><small>${r.roll == null ? "average " + r.average : "rolled"}</small>`}</div>`).join("") +
-        `<div class="bd-gives"><b>Hit points: ${d.hp.max}</b> ${esc(d.hp.sources.map(s => s.source + " " + s.value).join(" + "))} · hit dice ${esc(d.hp.hitDiceText)}</div>`;
+        C.hpRows(B.build, d).map(r => `<div class="bd-abil"><b>Level ${r.index + 1}</b><small>${esc(r.name)} d${esc(r.die)}</small>${r.fixed ? `<span class="bd-total">${esc(r.die)} <i>(full die)</i></span>`
+          : `<span class="bd-abil-in"><input type="number" min="1" max="${esc(r.die)}" value="${esc(r.roll ?? "")}" placeholder="${esc(r.average)}" data-hp="${r.index}" aria-label="Roll for level ${r.index + 1}"></span><small>${r.roll == null ? "average " + esc(r.average) : "rolled"}</small>`}</div>`).join("") +
+        `<div class="bd-gives"><b>Hit points: ${esc(d.hp.max)}</b> ${esc(d.hp.sources.map(s => s.source + " " + s.value).join(" + "))} · hit dice ${esc(d.hp.hitDiceText)}</div>`;
     },
     equipment() {
       const first = B.build.advancement[0].classId, kit = Q.starting(first, data.ctx);
@@ -169,22 +170,22 @@ const Builder = (() => {
     spells() {
       const d = B.derived, sc = d.spellcasting, slots = sc.slots.length ? "Spell slots: " + sc.slots.map((n, i) => S.levelName(i + 1) + " " + n).join(", ") + "." : "";
       const others = d.spells.filter(s => !s.classId || (s.source !== "class" && s.source !== "subclass" && !B.views.some(v => v.bonus.some(g => g.key === s.source))));
-      return `<p class="bd-gives">${esc(slots)}${sc.pact ? ` Pact slots: ${sc.pact.count} of ${esc(S.levelName(sc.pact.slotLevel))}, back after a short rest.` : ""}${sc.table === "multiclass" ? " Your classes share these slots; each class still picks its own spells." : ""}</p>` +
+      return `<p class="bd-gives">${esc(slots)}${sc.pact ? ` Pact slots: ${esc(sc.pact.count)} of ${esc(S.levelName(sc.pact.slotLevel))}, back after a short rest.` : ""}${sc.table === "multiclass" ? " Your classes share these slots; each class still picks its own spells." : ""}</p>` +
         B.views.map(v => S.castingHtml(v, B.ui.spells[v.classId], data.ctx)).join("") +
-        (others.length ? `<div class="sp-level"><h4>From your race and other features</h4>${others.map(s => `<div class="sp-row on locked"><span><b>${esc(s.name)}</b><small>${esc(S.levelName(s.level))} · from your ${esc(s.source)}${s.uses ? " · " + s.uses.max + " a day" : ""}</small></span></div>`).join("")}</div>` : "") +
+        (others.length ? `<div class="sp-level"><h4>From your race and other features</h4>${others.map(s => `<div class="sp-row on locked"><span><b>${esc(s.name)}</b><small>${esc(S.levelName(s.level))} · from your ${esc(s.source)}${s.uses ? " · " + esc(s.uses.max) + " a day" : ""}</small></span></div>`).join("")}</div>` : "") +
         (B.views.length ? "" : `<p class="hint">Your class does not cast spells${d.spells.length ? "; these come from elsewhere" : ""}.</p>`);
     },
     review() {
       const d = B.derived, skills = Object.entries(d.proficiencies.skills).filter(([, s]) => s.proficient).map(([n, s]) => n + " " + C.signed(s.bonus) + (s.expertise ? " (doubled)" : ""));
       const open = B.steps.filter(s => s.id !== "review" && s.todo), over = B.build.overrides || {};
-      const field = (key, label, derivedValue) => `<label>${label} <input type="number" data-override="${key}" value="${over[key] ?? ""}" placeholder="${derivedValue}"></label>`;
-      return (open.length ? `<div class="bd-warn"><b>Still to choose</b>${open.map(s => `<p><button type="button" class="mini" data-step="${s.id}">${esc(s.label)}</button> ${s.todo} to pick</p>`).join("")}<p>You can save now and finish later.</p></div>` : `<p class="bd-gives"><b>Everything is chosen.</b> Tap Save character.</p>`) +
+      const field = (key, label, derivedValue) => `<label>${label} <input type="number" data-override="${esc(key)}" value="${esc(over[key] ?? "")}" placeholder="${esc(derivedValue)}"></label>`;
+      return (open.length ? `<div class="bd-warn"><b>Still to choose</b>${open.map(s => `<p><button type="button" class="mini" data-step="${esc(s.id)}">${esc(s.label)}</button> ${esc(s.todo)} to pick</p>`).join("")}<p>You can save now and finish later.</p></div>` : `<p class="bd-gives"><b>Everything is chosen.</b> Tap Save character.</p>`) +
         (d.warnings.length ? `<div class="bd-warn"><b>To check</b>${d.warnings.map(w => `<p>${esc(w.message)}</p>`).join("")}</div>` : "") +
         `<div class="bd-group"><h4>Your hero</h4>
-        <p>${C.ABILS.map(([k, n]) => `<span class="bd-chip">${n} <b>${d.abilities[k].score}</b> (${C.signed(d.abilities[k].mod)})</span>`).join("")}</p>
+        <p>${C.ABILS.map(([k, n]) => `<span class="bd-chip">${n} <b>${esc(d.abilities[k].score)}</b> (${C.signed(d.abilities[k].mod)})</span>`).join("")}</p>
         <p><b>Saving throws:</b> ${C.ABILS.map(([k, n]) => n + " " + C.signed(d.proficiencies.saves[k].bonus) + (d.proficiencies.saves[k].proficient ? " (trained)" : "")).join(", ")}</p>
         <p><b>Trained skills:</b> ${esc(skills.join(", ") || "none yet")}</p>
-        <p><b>Languages:</b> ${esc(d.languages.join(", "))} · <b>Passive Perception:</b> ${d.passive.perception} · <b>Initiative:</b> ${C.signed(d.initiative)}</p>
+        <p><b>Languages:</b> ${esc(d.languages.join(", "))} · <b>Passive Perception:</b> ${esc(d.passive.perception)} · <b>Initiative:</b> ${C.signed(d.initiative)}</p>
         <p><b>Trained with:</b> ${esc([...d.proficiencies.armor.map(a => (/^shields?$/.test(a) ? "shields" : a + " armor")), ...d.proficiencies.weapons.map(w => (/^(simple|martial)$/.test(w) ? w + " weapons" : C.title(w).toLowerCase())), ...d.proficiencies.tools.map(t => C.title(t.id).toLowerCase())].join(", ") || "nothing special")}</p>
         <p><b>Features:</b> ${esc(d.features.map(f => f.name + (f.uses ? " (" + f.uses.max + (f.uses.unit ? " " + f.uses.unit : "") + ")" : "")).join(", "))}</p></div>
         <details class="bd-group"><summary>Change a number by hand</summary><p class="hint">Only when your DM says so. Leave a box empty to use the number worked out from your choices (shown in grey).</p>
@@ -305,11 +306,13 @@ const Builder = (() => {
     if (d.startGo) return change(b => Q.applyStarting(b, b.advancement[0].classId, B.ui.start, data.ctx));
   }
   async function save(button) {
-    if (B.rebuild && !confirm("Rebuild this sheet with the guided builder?\n\nClass, race, level, ability scores, Armor Class, maximum hit points, attacks, features, spells and inventory will be replaced by what you chose here. The old text is copied into Notes. Current hit points, notes and the picture stay.")) return;
     // The builder changes the build and nothing else. Everything else on the sheet (notes, picture, a name changed elsewhere, the
     // play state with its revision) is taken from the sheet as it is now, not from the copy made when the builder was opened:
     // see BuilderCore.saveSheet. The server can still tell (and say) when the play state has changed since.
     const live = B.isNew ? null : (state.sheets || []).find(x => x.id === B.sheet.id) || null;
+    const moved = B.rebuild ? C.rebuildNotes(live || B.sheet) : null; // what was typed on the hand-filled sheet, as text for its Notes
+    if (B.rebuild && !confirm("Rebuild this sheet with the guided builder?\n\nClass, race, level, ability scores, Armor Class, maximum hit points, attacks, features, spells and inventory will be replaced by what you chose here. The old text, attack rows included, is copied into Notes. Current hit points, notes and the picture stay." +
+      (moved.cut ? "\n\nThe old text is too long to fit in Notes whole: your notes stay, and the copy is cut where the room ends (marked \"cut: too long\"). Copy what you need from the sheet before you go on." : ""))) return;
     const play = live ? Object.fromEntries(["rev", ...SheetSync.PLAY_FIELDS].filter(k => live[k] !== undefined).map(k => [k, structuredClone(live[k])])) : {};
     const sheet = C.saveSheet({ opened: B.sheet, live, play, typed: document.querySelector("#bdName").value.trim(), fallback: isDM() ? "New character" : me.name,
       build: B.build, isNew: B.isNew, rebuild: B.rebuild }), name = sheet.name;

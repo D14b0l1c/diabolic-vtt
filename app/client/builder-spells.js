@@ -108,7 +108,7 @@
       if (view.mode !== "spellbook" && !room) return { build, error: limit };
     }
     if (offList && !custom && !o.anyList) return { build, error: def.name + " is not on the " + view.name + " spell list." };
-    if (offList && !custom && view.secrets.max && view.secrets.have >= view.secrets.max && !o.allow) return { build, error: "Magical Secrets gives you " + view.secrets.max + " spells from other lists, and you have chosen them." };
+    if (offList && !custom && view.secrets.max && view.secrets.have >= view.secrets.max) return { build, error: "Magical Secrets gives you " + view.secrets.max + " spells from other lists, and you have chosen them." };
     b.spells.push({ id: spellId, classId, ...(view.mode === "prepared" && level > 0 ? { prepared: true } : {}), ...(offList ? { anyList: true } : {}) });
     return { build: b };
   }
@@ -144,7 +144,7 @@
     if (!list.length) return "";
     const pips = t => t.max <= 12 ? Array.from({ length: t.max }, (_, i) => `<i class="pip${i < t.max - t.used ? " ok" : ""}"></i>`).join("") : "";
     const row = t => `<div class="trk" data-trk="${esc(t.key)}"><span class="trk-name"><b>${esc(t.name)}</b><small>${esc(RECHARGE[t.recharge] || t.recharge)}</small></span>
-      <span class="trk-pips">${pips(t)}</span><span class="trk-num">${t.max - t.used} of ${t.max}${t.unit ? " " + esc(t.unit) : ""} left</span>
+      <span class="trk-pips">${pips(t)}</span><span class="trk-num">${esc(t.max - t.used)} of ${esc(t.max)}${t.unit ? " " + esc(t.unit) : ""} left</span>
       <button type="button" class="mini" data-trk-use="${esc(t.key)}"${t.used >= t.max ? " disabled" : ""}>Use</button><button type="button" class="mini" data-trk-back="${esc(t.key)}"${t.used <= 0 ? " disabled" : ""}>Undo</button></div>`;
     const part = (name, group) => { const rows = list.filter(t => group.includes(t.group)); return rows.length ? `<h4>${name}</h4>` + rows.map(row).join("") : ""; };
     return part("Spell slots", ["slot", "pact"]) + part("Features and spells that run out", ["feature", "spell"]) +
@@ -156,10 +156,10 @@
   function castingHtml(view, ui, context) {
     const u = obj(ui), q = String(u.filter || "").trim().toLowerCase(), match = s => !q || s.name.toLowerCase().includes(q);
     const full = n => n.have >= n.max, tag = s => [s.school, s.ritual ? "ritual" : "", s.concentration ? "concentration" : "", s.castingTime, s.range].filter(Boolean).join(" · ");
-    const counter = (n, label) => `<span class="bd-count${n.have < n.max ? " todo" : n.have > n.max ? " over" : ""}">${n.have} of ${n.max} ${esc(label)}</span>`;
-    const head = `<div class="sp-head"><b>${esc(view.name)} spells</b> <small>spell save DC ${view.saveDc} · spell attack ${Core.signed(view.attackBonus)} · uses ${esc(Core.ABILS.find(a => a[0] === view.ability)[1])}</small>
+    const counter = (n, label) => `<span class="bd-count${n.have < n.max ? " todo" : n.have > n.max ? " over" : ""}">${esc(n.have)} of ${esc(n.max)} ${esc(label)}</span>`;
+    const head = `<div class="sp-head"><b>${esc(view.name)} spells</b> <small>spell save DC ${esc(view.saveDc)} · spell attack ${Core.signed(view.attackBonus)} · uses ${esc(Core.ABILS.find(a => a[0] === view.ability)[1])}</small>
       <div class="sp-counts">${view.cantrips.max ? counter(view.cantrips, "cantrips") : ""}${view.spells.max != null ? counter(view.spells, view.spells.label) : ""}${
-      view.book ? `<span class="bd-count${view.book.have < view.book.min ? " todo" : ""}">${view.book.have} in your spellbook (your level gives ${view.book.min})</span>` : ""}${
+      view.book ? `<span class="bd-count${view.book.have < view.book.min ? " todo" : ""}">${esc(view.book.have)} in your spellbook (your level gives ${esc(view.book.min)})</span>` : ""}${
       view.secrets.max ? counter(view.secrets, "from other lists (Magical Secrets)") : ""}</div>
       <p class="hint">${view.mode === "known" ? "You know these spells and can cast any of them with a spell slot. You can swap one when you gain a level."
       : view.mode === "prepared" ? "You can prepare any spell on your list. Tick the ones you have ready today; you can change them after a long rest."
@@ -177,14 +177,14 @@
           view.mode === "spellbook" && level > 0 && s.chosen ? `<label class="sp-ready"><input type="checkbox" data-ready="${esc(s.id)}" data-class="${esc(view.classId)}"${s.prepared ? " checked" : ""}${!s.prepared && full(view.spells) ? " disabled" : ""}> Ready</label>` : ""}
           <button type="button" class="mini" data-lookup="${esc(s.id)}" title="Read the spell">?</button></div>`; }).join("") + `</div>`;
     }).join("");
-    const bonus = view.bonus.map(g => `<div class="sp-level"><h4>${esc(g.label)} <span class="bd-count${g.chosen.length < g.count ? " todo" : ""}">${g.chosen.length} of ${g.count} chosen</span></h4><p class="hint">${esc(g.help)}</p>
+    const bonus = view.bonus.map(g => `<div class="sp-level"><h4>${esc(g.label)} <span class="bd-count${g.chosen.length < g.count ? " todo" : ""}">${esc(g.chosen.length)} of ${esc(g.count)} chosen</span></h4><p class="hint">${esc(g.help)}</p>
       <select data-bonus="${esc(g.key)}" data-class="${esc(view.classId)}"><option value="">${g.count === 1 && g.chosen.length ? "Change to..." : "Add a spell..."}</option>${g.options.filter(s => !g.chosen.includes(s.id)).map(s => `<option value="${esc(s.id)}">${esc(s.name)} (${esc(levelName(s.level))})</option>`).join("")}</select>
       ${g.chosen.map(id => { const s = g.options.find(x => x.id === id) || { id, name: title(id) }; return `<div class="sp-row on"><span><b>${esc(s.name)}</b></span><button type="button" class="mini" data-bonus-off="${esc(id)}" data-bonus-key="${esc(g.key)}" data-class="${esc(view.classId)}">Remove</button></div>`; }).join("")}</div>`).join("");
     const others = u.any ? otherSpells(view, context) : [];
     const any = `<div class="sp-level"><h4>Something else</h4>
       <button type="button" class="mini" data-custom="spell" data-class="${esc(view.classId)}">Add your own spell...</button>
       <button type="button" class="mini" data-any="${esc(view.classId)}">${u.any ? "Hide the other classes' spells" : "Show spells from other classes' lists"}</button>
-      ${u.any ? `<p class="hint">${view.secrets.max ? "Magical Secrets lets you take " + view.secrets.max + " of these." : "Only take one of these when a feature or your DM says you can."}</p>
+      ${u.any ? `<p class="hint">${view.secrets.max ? "Magical Secrets lets you take " + esc(view.secrets.max) + " of these." : "Only take one of these when a feature or your DM says you can."}</p>
       <select data-other="${esc(view.classId)}"><option value="">Add a spell from another list...</option>${others.map(s => `<option value="${esc(s.id)}">${esc(s.name)} (${esc(levelName(s.level))}; ${esc(s.classes.map(title).join(", "))})</option>`).join("")}</select>` : ""}</div>`;
     return `<section class="sp-class" data-class="${esc(view.classId)}">${head}<input type="search" class="sp-filter" data-filter="${esc(view.classId)}" placeholder="Find a spell by name" value="${esc(u.filter || "")}">${always}${body || `<p class="hint">No spell matches.</p>`}${bonus}${any}</section>`;
   }

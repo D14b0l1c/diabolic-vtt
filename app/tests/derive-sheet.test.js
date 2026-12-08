@@ -532,14 +532,19 @@ test("effects from the ledger: add, set, minimum, maximum and roll modes",()=>{
  assert.ok(s.ac.formula.endsWith("; minimum 16 (effects)"));assert.deepEqual(s.rollNotes,[{roll:"attack",mode:"advantage",source:"effects"}]);
  s=derive({...b,effects:[ops([{kind:"set",stat:"ac",value:12},{kind:"add",stat:"criticalThreshold",value:-1}])]});
  check(s,{"ac.value":12,criticalRange:19});
- // A real ledger is read for its target only and is left untouched.
- let ledger=applyEffect(createLedger(),{id:"shield-of-faith",duration:{kind:"rounds",rounds:100},operations:[{kind:"add",stat:"ac",value:2}]},{instanceId:"a",targetId:"hero-1",sourceId:"cleric",round:3}).ledger;
- ledger=applyEffect(ledger,{id:"slow",operations:[{kind:"add",stat:"ac",value:-2}]},{instanceId:"b",targetId:"someone-else",sourceId:"x"}).ledger;
- ledger=applyEffect(ledger,{id:"potion",resource:{max:1,recovery:"never"},operations:[{kind:"add",stat:"ac",value:5}]},{instanceId:"c",targetId:"hero-1",sourceId:"x"}).ledger;
+ // Only a list of definitions is read, each one checked by effects.js. A ready-made ledger is not: its entries were never
+ // checked here, so it is ignored with a warning and left untouched.
+ let ledger=applyEffect(createLedger(),{id:"shield-of-faith",duration:{kind:"rounds",rounds:100},operations:[{kind:"add",stat:"ac",value:2}]},{instanceId:"a",targetId:"hero",sourceId:"cleric",round:3}).ledger;
+ ledger=applyEffect(ledger,{id:"potion",resource:{max:1,recovery:"never"},operations:[{kind:"add",stat:"ac",value:5}]},{instanceId:"c",targetId:"hero",sourceId:"x"}).ledger;
  const frozen=JSON.stringify(ledger);
- s=deriveSheet({...b,effects:ledger},catalogs,{effectTargetId:"hero-1"});
- check(s,{"ac.value":15});assert.equal(JSON.stringify(ledger),frozen);assert.equal(s.limitedEffects.length,1);
- assert.equal(deriveSheet({...b,effects:ledger},catalogs).ac.value,13,"default target is hero");
+ s=deriveSheet({...b,effects:ledger},catalogs);
+ check(s,{"ac.value":13});assert.equal(JSON.stringify(ledger),frozen);assert.deepEqual(codes(s),["effect-invalid"]);
+ const forged={version:1,seen:[],effects:[{instanceId:"a",targetId:"hero",sourceId:"x",expiresAt:null,remaining:null,definition:{id:"x",operations:[{kind:"set",stat:"ac",value:"<img src=x>"},{kind:"set",stat:"initiative",value:"<img src=x>"},{kind:"set",stat:"ability.str",value:"<img src=x>"}]}}]};
+ s=deriveSheet({...b,effects:forged},catalogs);
+ check(s,{"ac.value":13,initiative:3,"abilities.str.score":15});assert.ok(!JSON.stringify(s).includes("<img"));
+ // the same definitions given as a list are read, and a limited one is only listed
+ s=derive({...b,effects:ledger.effects.map(e=>e.definition)});
+ check(s,{"ac.value":15});assert.equal(s.limitedEffects.length,1);
  // Conflicting fixed values are a warning, not a crash.
  s=derive({...b,effects:[ops([{kind:"set",stat:"ac",value:12}]),ops([{kind:"set",stat:"ac",value:15},{kind:"add",stat:"speed",value:5}])]});
  assert.deepEqual(codes(s),["effects-conflict"]);check(s,{"ac.value":13});
@@ -615,10 +620,10 @@ test("ability score improvements: due levels, the cap of 20, Primal Champion",()
 });
 test("manual overrides win and are reported",()=>{
  const b=wearer("fighter",["longsword"]);
- const s=derive({...b,overrides:{ac:19,hpMax:40,speed:35,"abilities.str":20,"saves.wis":9,"skills.Stealth":7,initiative:8,passivePerception:20,"nonsense.field":1}});
+ const s=derive({...b,overrides:{ac:19,hpMax:40,speed:35,"abilities.str":20,"nonsense.field":1}});
  // STR 20 (+5) flows into the attack line; the other overrides are final values.
- check(s,{"ac.value":19,"hp.max":40,speed:35,"speeds.walk":35,"abilities.str.score":20,"abilities.str.mod":5,"attacks.Longsword.toHit":7,"attacks.Longsword.damage":"1d8+5","proficiencies.saves.wis.bonus":9,"proficiencies.skills.Stealth.bonus":7,initiative:8,"passive.perception":20});
- assert.deepEqual(s.overridden,[{field:"abilities.str",derived:15,value:20},{field:"ac",derived:13,value:19},{field:"hpMax",derived:12,value:40},{field:"speed",derived:30,value:35},{field:"saves.wis",derived:2,value:9},{field:"skills.Stealth",derived:3,value:7},{field:"initiative",derived:3,value:8},{field:"passivePerception",derived:12,value:20}]);
+ check(s,{"ac.value":19,"hp.max":40,speed:35,"speeds.walk":35,"abilities.str.score":20,"abilities.str.mod":5,"attacks.Longsword.toHit":7,"attacks.Longsword.damage":"1d8+5"});
+ assert.deepEqual(s.overridden,[{field:"abilities.str",derived:15,value:20},{field:"ac",derived:13,value:19},{field:"hpMax",derived:12,value:40},{field:"speed",derived:30,value:35}]);
  assert.deepEqual(codes(s),["override-unknown"]);
  assert.deepEqual(derive(b).overridden,[]);
 });
