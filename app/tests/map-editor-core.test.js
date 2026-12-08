@@ -108,3 +108,24 @@ test("scripted 00 Start editor session saves twelve walls two doors three lights
  for(const x of [.25,.5,.75])d=apply(d,E.addLight,p(x,.5),10,20);
  const e=E.toEnvelope(d);assert.equal(e.map,url);assert.deepEqual([e.vision.walls.length,e.vision.doors.length,e.vision.lights.length],[12,2,3]);assert.deepEqual(M.validateEnvelope(e,url),e);
 });
+
+test("00 Start partial bottom square and calibrated picture edges are snap targets",()=>{
+ const g={width:524,height:495,squaresAcross:30};
+ const calibrated={width:524,height:495,squareSizePx:17.5,offsetXPx:3,offsetYPx:5};
+ for(const grid of [g,calibrated])for(const mode of ["crossing","half","centre"]){
+   assert.deepEqual(E.snap(p(1,1),grid,mode),p(1,1));
+   assert.deepEqual(E.snap(p(0,0),grid,mode),p(0,0));
+   assert.equal(E.snap(p(.99999,.99999),grid,mode).y,1);
+   assert.equal(E.snap(p(.99999,.99999),grid,mode).x,1);
+   assert.equal(E.snap(p(.00001,.00001),grid,mode).x,0);
+   assert.equal(E.snap(p(.00001,.00001),grid,mode).y,0);
+ }
+ const end=E.snap(p(.5,.999),g,"crossing");
+ assert.equal(end.y,1);
+ assert.equal(E.snap(p(.5,.988),g,"crossing").y,28*(524/30)/495);
+ assert.deepEqual(E.snap(p(.999,.999),g,"none"),p(.999,.999));
+ const d=apply(start(),E.addSegment,"wall",p(.5,.988),p(.5,.4));
+ assert.equal(E.snap(p(.5,1),g,"crossing",{doc:d,tolerancePx:8}).y,1);
+ const wall=apply(start(),E.addSegment,"wall",E.snap(p(.5,0),g),end);
+ assert.equal(V.createVision(wall.current.vision,g).lineOfSight(p(.4,.999),p(.6,.999)),false);
+});
