@@ -40,7 +40,7 @@ function connect() {
     const m = JSON.parse(e.data);
     if (m.type === "hello") { toldPlaying = null; catalog = m.catalog; state = m.state; $("#gtitle").textContent = catalog.title; renderCatalog(); renderMap(true); renderSheets(); renderMonster(); $("#log").innerHTML = ""; m.state.chat.forEach(e => addLog(e, true)); renderAll(); }
     if (m.type === "state") { const changed = m.state.map !== state.map; state = m.state; renderState(changed); }
-    if (m.type === "mapConfiguration" && isDM()) refreshMapConfiguration(viewMap(), true);
+    if (m.type === "mapConfiguration" && typeof refreshMapConfiguration === "function") refreshMapConfiguration(viewMap(), true);
     if (m.type === "catalog") { catalog = m.catalog; if (dmView && !catalog.maps.some(x => x.url === dmView)) dmView = null; renderCatalog(); renderState(false); }
     if (m.type === "chatReset") {
       $("#log").innerHTML = "";
@@ -118,38 +118,6 @@ function renderMap(newMap) {
   if (typeof refreshMapConfiguration === "function") refreshMapConfiguration(vm);
   if (typeof isDM === "function" && $("#mapManage")) $("#mapManage").hidden = !isDM() || !catalog.maps.some(m => m.url === vm && m.custom);
 }
-let configMap = null, configRequest = 0;
-async function refreshMapConfiguration(url, force = false) {
-  if(!isDM() || !$("#mapVisionStatus")) return;
-  if(!force && configMap===url) return;
-  configMap=url; const seq=++configRequest;
-  const status=$("#mapVisionStatus"), toggle=$("#mapVisionToggle"), clear=$("#mapVisionClear");
-  toggle.disabled=true; clear.disabled=true; status.textContent="Vision: checking configuration…";
-  if(!url) {status.textContent="Vision: no map"; return;}
-  try {
-    const r=await fetch("/api/map-configuration?map="+encodeURIComponent(url),{headers:{"X-Role":me.role,"X-Name":me.name}});
-    if(!r.ok) throw Error(await r.text());
-    const v=await r.json();
-    if(seq!==configRequest||viewMap()!==url) return;
-    status.textContent="Vision: "+(v.configuration ? (v.enabled?"enabled preference":"off")+" ("+v.source+") — runtime not integrated" : "off (no valid configuration)")+(v.warnings.length?" · "+v.warnings.join("; "):"");
-    toggle.checked=v.enabled; toggle.disabled=!v.configuration;
-    clear.disabled=v.source!=="override"&&!v.warnings.some(w=>w.startsWith("override:"));
-  } catch(e) { if(seq===configRequest) {configMap=null; status.textContent="Vision: "+e.message;} }
-}
-async function mapConfigurationAction(type) {
-  if(!isDM()) return;
-  const url=viewMap(), toggle=$("#mapVisionToggle");
-  const action={type,url}; if(type==="toggle") action.enabled=toggle.checked;
-  if(type==="clear"&&!confirm("Clear saved map configuration override? Campaign defaults will remain.")) return;
-  toggle.disabled=true; $("#mapVisionClear").disabled=true;
-  try {
-    const r=await fetch("/api/map-configuration",{method:"POST",headers:{"Content-Type":"application/json","X-Role":me.role,"X-Name":me.name},body:JSON.stringify(action)});
-    if(!r.ok) throw Error(await r.text());
-    await refreshMapConfiguration(viewMap(),true);
-  } catch(e) { await refreshMapConfiguration(viewMap(),true); alert(e.message); }
-}
-$("#mapVisionToggle").onchange=()=>mapConfigurationAction("toggle");
-$("#mapVisionClear").onclick=()=>mapConfigurationAction("clear");
 function fit() {
   const s = $("#stage"), img = $("#map");
   view.z = Math.min(s.clientWidth / img.naturalWidth, s.clientHeight / img.naturalHeight);

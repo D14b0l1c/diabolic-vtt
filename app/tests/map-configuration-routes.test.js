@@ -59,7 +59,7 @@ async function fixture(t, env = {}) {
   const action = a => fetch(base + "/api/action", {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...a,who:"Test DM",role:"dm"})});
   const catalog = async () => (await fetch(base + "/api/catalog")).json();
   await start();
-  return { data, start, stop, connect, upload, manage, action, catalog, get: url => fetch(base+url), request: (url,options) => fetch(base+url,options) };
+  return { data, start, stop, connect, upload, manage, action, catalog, get: url => fetch(base+url), request: (url,options) => fetch(base+url,options), base: () => base };
 }
 async function accepted(r) { assert.equal(r.status,200,await r.clone().text()); return r.json(); }
 async function persisted(f, predicate) {
@@ -127,4 +127,74 @@ test("campaign default, override precedence, rename identity and delete cleanup"
  await persisted(f,s=>!s.visionEnabled?.[m.url]);
  assert.equal((await f.manage("delete",url)).status,404);
  assert.ok(fs.existsSync(defaultFile));
+});
+
+async function configurationFixture(f) {
+  const url=(await f.catalog()).maps.find(m=>m.name==="00 Start").url;
+  const post=a=>f.request("/api/map-configuration",{method:"POST",headers:{...dm,"Content-Type":"application/json"},body:JSON.stringify({url,...a})});
+  const file=path.join(f.data,"map-configs",crypto.createHash("sha256").update(url).digest("hex")+".json");
+  return {url,post,file};
+}
+test("campaign reset with either hero policy retains vision preference and override",async t=>{
+ const f=await fixture(t);await f.connect();const {url,post,file}=await configurationFixture(f);
+ const cfg={...envelope(url),grid:{squareSizePx:31.25,offsetXPx:2.5,offsetYPx:0}};
+ assert.equal((await post({type:"save",configuration:cfg})).status,200);
+ assert.equal((await post({type:"toggle",enabled:true})).status,200);
+ const original=fs.readFileSync(file,"utf8");
+ for(const heroes of ["keep","delete"]) {
+   assert.equal((await f.action({type:"campaign",round:2})).status,204);
+   await persisted(f,s=>s.campaign.round===2);
+   assert.equal((await f.action({type:"campaignReset",heroes})).status,204);
+   const state=await persisted(f,s=>s.campaign.round===0);
+   assert.equal(state.visionEnabled[url],true);
+   assert.equal(fs.readFileSync(file,"utf8"),original);
+ }
+});
+test("old save without visionEnabled round trips with only empty additive field",async t=>{
+ const f=await fixture(t);const url=(await f.catalog()).maps[0].url;
+ assert.equal((await f.action({type:"grid",url,cols:42})).status,204);
+ const baseline=await persisted(f,s=>s.grid[url]===42);
+ delete baseline.visionEnabled;
+ await f.stop();fs.writeFileSync(path.join(f.data,"state.json"),JSON.stringify(baseline));
+ await f.start();
+ // Reapply the existing grid value to trigger normal persistence without changing gameplay.
+ assert.equal((await f.action({type:"grid",url,cols:42})).status,204);
+ const saved=await persisted(f,s=>Object.hasOwn(s,"visionEnabled"));
+ assert.deepEqual(saved,{...baseline,visionEnabled:{}});
+});
+async function playerPayload(f) {
+ return new Promise((resolve,reject)=>{
+   let req;const timer=setTimeout(()=>{req?.destroy();reject(Error("Player hello timeout"));},5000);
+   req=http.get(f.base()+"/api/events?role=player&name=Test%20Player",res=>{
+     let buffer="";
+     res.on("data",chunk=>{
+       buffer+=chunk;
+       for(const line of buffer.split("\n")) {
+         if(!line.startsWith("data: ")) continue;
+         try {
+           const raw=line.slice(6),msg=JSON.parse(raw);
+           if(msg.type!=="hello") continue;
+           // Compare the exact serialized state suffix, not normalized objects.
+           const marker='"state":', at=raw.indexOf(marker);
+           assert.ok(at>=0);
+           // The state may not be the last hello property; extract its raw JSON span.
+           const tail=raw.slice(at+marker.length);
+           const serialized=JSON.stringify(msg.state);
+           assert.ok(tail.startsWith(serialized));
+           clearTimeout(timer);resolve(serialized);req.destroy();return;
+         } catch(e) { if(e instanceof SyntaxError) continue; clearTimeout(timer);reject(e);req.destroy();return; }
+       }
+     });
+     res.on("error",()=>{});
+   });
+   req.on("error",e=>{clearTimeout(timer);reject(e);});
+ });
+}
+test("player state payload is byte-identical before configuration, after save and with preference on",async t=>{
+ const f=await fixture(t);await f.connect();const {url,post}=await configurationFixture(f);
+ const before=await playerPayload(f);
+ assert.equal((await post({type:"save",configuration:envelope(url)})).status,200);
+ assert.equal(await playerPayload(f),before);
+ assert.equal((await post({type:"toggle",enabled:true})).status,200);
+ assert.equal(await playerPayload(f),before);
 });

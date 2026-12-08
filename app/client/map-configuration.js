@@ -1,0 +1,32 @@
+let configMap = null, configRequest = 0;
+async function refreshMapConfiguration(url, force = false) {
+  if(typeof isDM !== "function" || !isDM() || !$("#mapVisionStatus") || !$("#mapVisionToggle") || !$("#mapVisionClear")) return;
+  if(!force && configMap===url) return;
+  configMap=url; const seq=++configRequest;
+  const status=$("#mapVisionStatus"), toggle=$("#mapVisionToggle"), clear=$("#mapVisionClear");
+  toggle.disabled=true; clear.disabled=true; status.textContent="Vision: checking configuration…";
+  if(!url) {status.textContent="Vision: no map"; return;}
+  try {
+    const r=await fetch("/api/map-configuration?map="+encodeURIComponent(url),{headers:{"X-Role":me.role,"X-Name":me.name}});
+    if(!r.ok) throw Error(await r.text());
+    const v=await r.json();
+    if(seq!==configRequest||viewMap()!==url) return;
+    status.textContent=(v.configuration ? (v.enabled?"Vision: switched on (not active in play yet)":"Vision: set up, switched off") : "Vision: not set up for this map")+(v.warnings.length?" · "+v.warnings.join("; "):"");
+    toggle.checked=v.enabled; toggle.disabled=!v.configuration;
+    clear.disabled=v.source!=="override"&&!v.warnings.some(w=>w.startsWith("override:"));
+  } catch(e) { if(seq===configRequest) {configMap=null; status.textContent="Vision: "+e.message;} }
+}
+async function mapConfigurationAction(type) {
+  if(typeof isDM !== "function" || !isDM() || !$("#mapVisionStatus") || !$("#mapVisionToggle") || !$("#mapVisionClear")) return;
+  const url=viewMap(), toggle=$("#mapVisionToggle");
+  const action={type,url}; if(type==="toggle") action.enabled=toggle.checked;
+  if(type==="clear"&&!confirm("Clear saved map configuration override? Campaign defaults will remain.")) return;
+  toggle.disabled=true; $("#mapVisionClear").disabled=true;
+  try {
+    const r=await fetch("/api/map-configuration",{method:"POST",headers:{"Content-Type":"application/json","X-Role":me.role,"X-Name":me.name},body:JSON.stringify(action)});
+    if(!r.ok) throw Error(await r.text());
+    await refreshMapConfiguration(viewMap(),true);
+  } catch(e) { await refreshMapConfiguration(viewMap(),true); if(viewMap()===url) $("#mapVisionStatus").textContent += " · "+e.message; }
+}
+if ($("#mapVisionToggle")) $("#mapVisionToggle").onchange=()=>mapConfigurationAction("toggle");
+if ($("#mapVisionClear")) $("#mapVisionClear").onclick=()=>mapConfigurationAction("clear");
