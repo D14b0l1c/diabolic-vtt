@@ -112,3 +112,86 @@ test("a save that does not change the role leaves the token's hidden state alone
   assert.deepEqual([h.kind, h.hidden, h.owner], ["player", true, "Player one"]);
   assert.deepEqual([m.kind, m.hidden, m.owner], ["monster", false, "DM"]);
 });
+
+// ----- where a sheet's token lands -----
+const grid = map => { const m = MAPS.find(x => x.url === map); return { cols: m.cols, rows: m.cols * m.height / m.width }; };
+const square = t => { const { cols, rows } = grid(t.map); return [t.x * cols - 0.5, t.y * rows - 0.5]; };
+function assertOnOwnSquares(tokens, message) {
+  const keys = tokens.map(t => t.map + ":" + square(t).map(Math.round).join(","));
+  assert.equal(new Set(keys).size, tokens.length, message + ": " + keys.join(" "));
+  for (const t of tokens) {
+    const { cols, rows } = grid(t.map), [c, r] = square(t);
+    assert.ok(Math.abs(c - Math.round(c)) < 1e-9 && Math.abs(r - Math.round(r)) < 1e-9, t.name + " stands in the middle of a square");
+    assert.ok(Math.round(c) >= 0 && Math.round(c) < cols && Math.round(r) >= 0 && Math.round(r) < Math.floor(rows), t.name + " stands on the map");
+  }
+}
+
+test("an NPC or monster placed by the DM lands on the nearest free square, not on a hero or on each other", () => {
+  const g = game();
+  g.dm({ type: "sheet", sheet: build("hero-001", { name: "Aldric" }), owner: "Player one" });
+  g.dm({ type: "sheet", sheet: build("npc-0001", { role: "npc", name: "Guide" }) });
+  g.dm({ type: "sheet", sheet: build("npc-0002", { role: "npc", name: "Porter" }) });
+  g.dm({ type: "sheet", sheet: build("mon-0001", { role: "monster", name: "Brute" }) });
+  g.dm({ type: "sheet", sheet: build("mon-0002", { role: "monster", name: "Lurker" }) });
+  for (const map of ["/hall", "/lair"]) { // a square map and a wide one
+    g.dm({ type: "room", id: "hero-001", url: map });
+    for (const id of ["npc-0001", "npc-0002", "mon-0001", "mon-0002"]) {
+      const old = g.token(id); if (old) g.dm({ type: "remove", id: old.id }); // "Place token here" takes the earlier token off first
+      g.place(id, map);
+    }
+    const here = g.state.tokens.filter(t => t.map === map);
+    assert.equal(here.length, 5);
+    assertOnOwnSquares(here, "every token has a square of its own in " + map);
+    const { cols, rows } = grid(map);
+    for (const t of here) {
+      const [c, r] = square(t);
+      assert.ok(Math.abs(c - Math.floor(cols * 0.5)) <= 1 && Math.abs(r - Math.floor(rows * 0.5)) <= 1, t.name + " is next to the spot asked for");
+    }
+    // placing does not change what the token is
+    assert.deepEqual(here.filter(t => t.sheetId !== "hero-001").map(t => [t.kind, t.hidden]), [["npc", false], ["npc", false], ["monster", true], ["monster", true]]);
+  }
+});
+
+test("a companion placed next to its hero takes that square, or the nearest free one when it is taken", () => {
+  const g = game();
+  g.dm({ type: "sheet", sheet: build("hero-001", { name: "Aldric" }), owner: "Player one" });
+  g.dm({ type: "sheet", sheet: build("npc-0001", { role: "npc", name: "Hound", companionOf: "hero-001" }) });
+  g.dm({ type: "sheet", sheet: build("npc-0002", { role: "npc", name: "Hawk", companionOf: "hero-001" }) });
+  const h = g.token("hero-001"), { cols } = grid("/hall"), beside = { x: h.x + 1 / cols, y: h.y };
+  g.place("npc-0001", "/hall", beside);
+  g.place("npc-0002", "/hall", beside);
+  const [hc, hr] = square(h).map(Math.round);
+  assert.deepEqual(square(g.token("npc-0001")).map(Math.round), [hc + 1, hr], "the square beside the hero");
+  assertOnOwnSquares([h, g.token("npc-0001"), g.token("npc-0002")], "hero and companions do not share a square");
+  const [c, r] = square(g.token("npc-0002")).map(Math.round);
+  assert.ok(Math.abs(c - (hc + 1)) <= 1 && Math.abs(r - hr) <= 1, "the second companion is right next to the spot asked for");
+  // a spot off the edge of the map still lands on a whole square of the map
+  g.dm({ type: "sheet", sheet: build("mon-0001", { role: "monster", name: "Brute" }) });
+  g.place("mon-0001", "/lair", { x: 1, y: 1 });
+  assert.deepEqual(square(g.token("mon-0001")).map(Math.round), [19, 9]);
+});
+
+test("heroes arriving in a room with no arrival squares each get a free square", () => {
+  const g = game();
+  const ids = [...Array(12)].map((_, i) => "hero-0" + String(i).padStart(2, "0"));
+  for (const id of ids.slice(0, 3)) g.dm({ type: "sheet", sheet: build(id), owner: "Player " + id });
+  assertOnOwnSquares(g.state.tokens, "three new heroes");
+  // one hero leaves and another walks in: the newcomer does not land on a hero who stayed
+  g.dm({ type: "room", id: ids[0], url: "/lair" });
+  g.dm({ type: "sheet", sheet: build(ids[3]), owner: "Player " + ids[3] });
+  assertOnOwnSquares(g.state.tokens, "after one hero left and another arrived");
+  // a hero who was moved by hand is not walked into either, and nor is a placed NPC
+  const moved = g.token(ids[1]);
+  g.dm({ type: "move", id: moved.id, x: 0.525, y: 0.575 });
+  g.dm({ type: "sheet", sheet: build("npc-0001", { role: "npc", name: "Guide" }) });
+  g.place("npc-0001", "/hall");
+  for (const id of ids.slice(4)) g.dm({ type: "sheet", sheet: build(id), owner: "Player " + id });
+  assertOnOwnSquares(g.state.tokens, "a large party");
+  // the whole party moves to another room, and back: still one square each
+  g.dm({ type: "map", url: "/lair" });
+  assertOnOwnSquares(g.state.tokens.filter(t => t.map === "/lair"), "the party in the next room");
+  assert.equal(g.state.tokens.filter(t => t.map === "/lair").length, 12);
+  // "Place token" puts a hero back by the middle without taking anyone's square
+  g.player("Player " + ids[5], { type: "place", id: ids[5] });
+  assertOnOwnSquares(g.state.tokens.filter(t => t.map === "/lair"), "after a hero's token is placed again");
+});
