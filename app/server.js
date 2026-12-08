@@ -1814,6 +1814,7 @@ function route(req, res, url, p) {
     res.writeHead(status, { "Content-Type": "application/json", "Cache-Control": "no-store" }); return res.end(JSON.stringify(out));
   }
   if (p === "/engine/map-grid.js") return sendFile(res,path.join(__dirname,"engine","map-grid.js"));
+  if (p === "/engine/vision.js") return sendFile(res,path.join(__dirname,"engine","vision.js")); // the DM's wall editor checks limits with the server's own engine
   if (p === "/engine/bundle.js") {
     let bundle;
     try { bundle = engineBundle(); } catch (e) { console.error(e); res.writeHead(500); return res.end("engine unavailable"); }

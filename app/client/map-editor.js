@@ -1,0 +1,592 @@
+"use strict";
+// The DM's wall, door, window and light editor for the map being shown, and the door markers the DM clicks during play.
+// Three layers, the first two free of the page so they run in tests as they do in the browser:
+//   MapEditor            pure functions: picture coordinates, the tool state machine (step), the draw list and its SVG text
+//   MapEditor.controller loads, saves, asks before leaving and toggles doors through a host object (fetch, confirm, isDM...)
+//   the block at the end the page itself: the overlay on the map, the buttons of the Map tab and the keyboard
+// Nothing here runs for a player: every path that asks the server or draws is behind the host's isDM().
+(function(root,factory){
+  if(typeof module==="object"&&module.exports)module.exports=factory(require("./map-editor-core"));
+  else root.MapEditor=factory(root.MapEditorCore);
+})(typeof globalThis==="object"?globalThis:this,function(Core){
+  const KINDS={wall:"walls",door:"doors",window:"windows",light:"lights"};
+  const HIT_PX=8, SNAP_PX=8, DRAG_PX=4, HISTORY=100; // screen pixels; HISTORY is the core's undo depth
+  const COLOURS=Object.freeze({wall:"#ff4d4d",door:"#ffb020",window:"#4cc9f0",light:"#ffe866",selected:"#ffffff",under:"#000000"});
+  const NAMES={wall:"Wall",door:"Door",window:"Window",light:"Light"};
+  const empty=url=>({version:1,map:url,vision:{ambient:"bright",walls:[],doors:[],windows:[],lights:[]},doorIds:[],lightIds:[]});
+  const clamp=n=>Math.min(1,Math.max(0,n));
+  const same=(a,b)=>a.x===b.x&&a.y===b.y;
+
+  // ---------- coordinates ----------
+  // The map picture's rectangle on screen already holds zoom and pan: it is what the tokens use (app.js takes the same
+  // fraction of the picture's getBoundingClientRect). rectFromView gives that rectangle from the board's transform.
+  function rectFromView(view,stage,size){return {left:stage.left+view.x,top:stage.top+view.y,width:size.width*view.z,height:size.height*view.z};}
+  function toPicture(rect,clientX,clientY){return {x:clamp((clientX-rect.left)/rect.width),y:clamp((clientY-rect.top)/rect.height)};}
+  const scale=env=>env.rect.width/env.grid.width; // screen pixels per picture pixel
+  const feetToPx=(feet,grid)=>feet/5*grid.squareSizePx; // 5 ft per square
+
+  function snapPoint(S,p,env,alt,endpoints){
+    if(alt)return p;
+    try{return Core.snap(p,env.grid,S.ui.snapMode,endpoints?{doc:S.doc,tolerancePx:SNAP_PX/scale(env)}:{});}
+    catch{return p;}
+  }
+
+  // ---------- selection ----------
+  function resolve(doc,sel){
+    if(!sel||!Object.hasOwn(KINDS,sel.kind))return null;
+    const cur=doc.current,list=cur.vision[KINDS[sel.kind]];
+    const index=sel.id!==undefined?cur[sel.kind+"Ids"].indexOf(sel.id):sel.index;
+    if(!Number.isInteger(index)||index<0||index>=list.length)return null;
+    return {kind:sel.kind,index,item:list[index],...(sel.id!==undefined?{id:sel.id}:{})};
+  }
+  const pick=r=>r&&({kind:r.kind,index:r.index,...(r.id!==undefined?{id:r.id}:{})});
+  const coreRef=sel=>sel.id!==undefined?{kind:sel.kind,id:sel.id}:{kind:sel.kind,index:sel.index};
+  function lastOf(doc,kind){
+    const n=doc.current.vision[KINDS[kind]].length-1;
+    return kind==="door"||kind==="light"?{kind,index:n,id:doc.current[kind+"Ids"][n]}:{kind,index:n};
+  }
+  // Several core edits that are one thing to the DM (a door put into a wall) undo in one step.
+  function oneStep(before,after){
+    if(after===before)return before;
+    return Object.freeze({...after,past:Object.freeze([...before.past,before.current].slice(-HISTORY))});
+  }
+
+  // ---------- wording ----------
+  function plain(e){
+    const m=String(e&&e.message||e);
+    if(/^vision: (combined|too many|at most)|vision\.lights must be an array/.test(m))return "That does not fit in this room. "+m;
+    if(/Zero-length|zero-length/.test(m))return "A wall needs two different points.";
+    if(/dim radius/.test(m))return "Dim light must reach at least as far as bright light.";
+    if(/bright radius/.test(m))return "Bright light must be 0 feet or more.";
+    return m;
+  }
+  function feet(v,label){
+    if(typeof v!=="number"||!Number.isFinite(v)||v<0||v>100000)throw new RangeError("Invalid "+label+" radius");
+    return v;
+  }
+
+  // ---------- the editor's state ----------
+  // S = {doc, ui}. doc is a MapEditorCore document; ui is what the screen remembers between events.
+  function start(configuration,url){
+    const doc=Core.create(configuration||empty(url));
+    return {doc,ui:{tool:"select",snapMode:"crossing",brightFeet:20,dimFeet:40,chain:null,hover:null,selection:null,grab:null,drag:null,message:"",saved:doc.current}};
+  }
+  const dirty=S=>S.doc.current!==S.ui.saved;
+  const saved=S=>({doc:S.doc,ui:{...S.ui,saved:S.doc.current,message:""}});
+
+  function keyEvent(key,mods={}){
+    const k=String(key).length===1?String(key).toLowerCase():String(key);
+    if(mods.ctrl)return k==="z"?{type:mods.shift?"redo":"undo"}:k==="y"?{type:"redo"}:null;
+    const tools={v:"select",w:"wall",d:"door",n:"window",l:"light",x:"delete"};
+    if(Object.hasOwn(tools,k))return mods.alt?null:{type:"tool",tool:tools[k]};
+    if(k==="Escape")return {type:"escape"};
+    if(k==="Delete"||k==="Backspace")return {type:"delete"};
+    const arrows={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]};
+    if(Object.hasOwn(arrows,k))return {type:"nudge",dx:arrows[k][0],dy:arrows[k][1],alt:!!mods.alt};
+    return null;
+  }
+
+  // Keep a segment inside the picture when it is moved as a whole.
+  function shiftInside(item,dx,dy){
+    const lo=k=>-Math.min(item.a[k],item.b[k]),hi=k=>1-Math.max(item.a[k],item.b[k]);
+    return {dx:Math.min(Math.max(dx,lo("x")),hi("x")),dy:Math.min(Math.max(dy,lo("y")),hi("y"))};
+  }
+  function dragTo(S,ev,env){
+    const drag=S.ui.drag,p=toPicture(env.rect,ev.clientX,ev.clientY);
+    if(!drag.moved&&Math.hypot(ev.clientX-drag.client.x,ev.clientY-drag.client.y)<DRAG_PX)return S;
+    // every move starts again from the document at pointer-down, so one drag is one undo step
+    const from={doc:drag.doc,ui:S.ui},r=resolve(drag.doc,S.ui.selection),ref=coreRef(S.ui.selection);
+    let doc=drag.doc;
+    if(drag.part==="a"||drag.part==="b")doc=Core.moveEndpoint(doc,ref,drag.part,snapPoint(from,p,env,ev.alt,true));
+    else if(drag.part==="light")doc=Core.moveLight(doc,ref,snapPoint(from,p,env,ev.alt,false));
+    else {
+      const a=r.item.a,to=snapPoint(from,{x:clamp(a.x+p.x-drag.from.x),y:clamp(a.y+p.y-drag.from.y)},env,ev.alt,true);
+      const d=shiftInside(r.item,to.x-a.x,to.y-a.y);
+      if(d.dx||d.dy)doc=Core.moveSegment(doc,ref,d);
+    }
+    return {doc,ui:{...S.ui,drag:{...drag,moved:true},message:""}};
+  }
+  // A door one square wide inside the selected wall, at the place the wall was clicked.
+  function splitDoor(S,env){
+    const sel=S.ui.selection,r=resolve(S.doc,sel);
+    if(!r||r.kind==="light"||r.kind==="door")return S;
+    const {a,b}=r.item,w=env.grid.width,h=env.grid.height,door=env.grid.squareSizePx;
+    const ax=a.x*w,ay=a.y*h,dx=b.x*w-ax,dy=b.y*h-ay,len=Math.hypot(dx,dy);
+    const along=p=>((p.x*w-ax)*dx+(p.y*h-ay)*dy)/len; // picture pixels from a, along the wall
+    let doc=S.doc,index=r.index;
+    if(len>door*1.001){
+      let at=Math.min(Math.max(along(S.ui.grab||{x:(a.x+b.x)/2,y:(a.y+b.y)/2})-door/2,0),len-door);
+      if(S.ui.snapMode!=="none"){ // a wall that runs along the grid gets its door on a whole square
+        const q=snapPoint(S,{x:(ax+dx*at/len)/w,y:(ay+dy*at/len)/h},env,false,false),s=along(q);
+        if(Math.hypot(q.x*w-(ax+dx*s/len),q.y*h-(ay+dy*s/len))<.01)at=Math.min(Math.max(s,0),len-door);
+      }
+      const t1=at/len,t2=(at+door)/len,second=t2<1-1e-9;
+      if(second)doc=Core.splitSegment(doc,{kind:r.kind,index},t2);
+      if(t1>1e-9){doc=Core.splitSegment(doc,{kind:r.kind,index},second?t1/t2:t1);index++;}
+    }
+    doc=Core.convertSegment(doc,{kind:r.kind,index},"door");
+    return {doc:oneStep(S.doc,doc),ui:{...S.ui,selection:lastOf(doc,"door"),grab:null}};
+  }
+  function nudge(S,ev,env){
+    const r=resolve(S.doc,S.ui.selection);
+    if(!r)return S;
+    const size=env.grid.squareSizePx,px=ev.alt||S.ui.snapMode==="none"?1:S.ui.snapMode==="half"?size/2:size;
+    const dx=ev.dx*px/env.grid.width,dy=ev.dy*px/env.grid.height,ref=coreRef(S.ui.selection);
+    if(r.kind==="light"){
+      const to={x:clamp(r.item.position.x+dx),y:clamp(r.item.position.y+dy)};
+      return same(to,r.item.position)?S:{doc:Core.moveLight(S.doc,ref,to),ui:S.ui};
+    }
+    const d=shiftInside(r.item,dx,dy);
+    return d.dx||d.dy?{doc:Core.moveSegment(S.doc,ref,d),ui:S.ui}:S;
+  }
+
+  function reduce(S,ev,env){
+    const ui=S.ui,doc=S.doc;
+    switch(ev.type){
+      case "tool":
+        if(!["select","wall","door","window","light","delete"].includes(ev.tool))return S;
+        return {doc,ui:{...ui,tool:ev.tool,chain:null,hover:null,drag:null}};
+      case "snap":
+        if(!["crossing","half","centre","none"].includes(ev.mode))return S;
+        return {doc,ui:{...ui,snapMode:ev.mode}};
+      case "radii": // the two fields for the next light
+        feet(ev.brightFeet,"bright");feet(ev.dimFeet,"dim");
+        if(ev.dimFeet<ev.brightFeet)throw new RangeError("Invalid dim radius");
+        return {doc,ui:{...ui,brightFeet:ev.brightFeet,dimFeet:ev.dimFeet}};
+      case "ambient":
+        return ev.value===doc.current.vision.ambient?S:{doc:Core.setAmbient(doc,ev.value),ui};
+      case "undo": return {doc:Core.undo(doc),ui:{...ui,chain:null,drag:null,selection:null,grab:null}};
+      case "redo": return {doc:Core.redo(doc),ui:{...ui,chain:null,drag:null,selection:null,grab:null}};
+      case "escape":
+        if(ui.chain)return {doc,ui:{...ui,chain:null,hover:null}};
+        return {doc,ui:{...ui,selection:null,grab:null,drag:null}};
+      case "dblclick": return ui.chain?{doc,ui:{...ui,chain:null,hover:null}}:S;
+      case "delete":
+        if(!resolve(doc,ui.selection))return S;
+        return {doc:Core.remove(doc,coreRef(ui.selection)),ui:{...ui,selection:null,grab:null,drag:null}};
+      case "convert": {
+        const r=resolve(doc,ui.selection);
+        if(!r||r.kind==="light"||r.kind===ev.kind)return S;
+        const next=Core.convertSegment(doc,coreRef(ui.selection),ev.kind);
+        return {doc:next,ui:{...ui,selection:lastOf(next,ev.kind),grab:null}};
+      }
+      case "split": return splitDoor(S,env);
+      case "door": { // open or close the selected door
+        const r=resolve(doc,ui.selection);
+        if(!r||r.kind!=="door")return S;
+        return {doc:Core.setDoorState(doc,r.id,r.item.state==="open"?"closed":"open"),ui};
+      }
+      case "lightRadii": { // the core has no radius edit: the light is put back with its new reach, as one undo step
+        const r=resolve(doc,ui.selection);
+        if(!r||r.kind!=="light")return S;
+        feet(ev.brightFeet,"bright");feet(ev.dimFeet,"dim");
+        if(ev.brightFeet===r.item.brightFeet&&ev.dimFeet===r.item.dimFeet)return S;
+        const next=Core.addLight(Core.remove(doc,coreRef(ui.selection)),r.item.position,ev.brightFeet,ev.dimFeet);
+        return {doc:oneStep(doc,next),ui:{...ui,selection:lastOf(next,"light")}};
+      }
+      case "nudge": return nudge(S,ev,env);
+      case "down": {
+        const raw=toPicture(env.rect,ev.clientX,ev.clientY);
+        if(ui.tool==="wall"||ui.tool==="door"||ui.tool==="window"){
+          const p=snapPoint(S,raw,env,ev.alt,true);
+          if(!ui.chain)return {doc,ui:{...ui,chain:p,hover:p,selection:null,grab:null}};
+          if(same(p,ui.chain))return S; // the second press of a double-click
+          const next=Core.addSegment(doc,ui.tool,ui.chain,p);
+          return {doc:next,ui:{...ui,chain:ui.tool==="wall"?p:null,hover:p}}; // only walls go on from their last corner
+        }
+        if(ui.tool==="light"){
+          const p=snapPoint(S,raw,env,ev.alt,false),on=resolve(doc,ui.selection);
+          if(on&&on.kind==="light"&&same(on.item.position,p))return S; // a double-click is one light, not two
+          const next=Core.addLight(doc,p,ui.brightFeet,ui.dimFeet);
+          return {doc:next,ui:{...ui,selection:lastOf(next,"light"),grab:null}};
+        }
+        const hit=Core.hitTest(doc,raw,HIT_PX/scale(env),env.grid);
+        if(ui.tool==="delete")return hit?{doc:Core.remove(doc,coreRef(hit)),ui:{...ui,selection:null,grab:null}}:S;
+        if(!hit)return {doc,ui:{...ui,selection:null,grab:null,drag:null}};
+        return {doc,ui:{...ui,selection:pick(hit),grab:hit.point,
+          drag:{part:hit.part,from:raw,client:{x:ev.clientX,y:ev.clientY},doc,moved:false}}};
+      }
+      case "move":
+        if(ui.drag)return dragTo(S,ev,env);
+        if(!ui.chain)return S;
+        return {doc,ui:{...ui,hover:snapPoint(S,toPicture(env.rect,ev.clientX,ev.clientY),env,ev.alt,true)}};
+      case "up": return ui.drag?{doc,ui:{...ui,drag:null}}:S;
+      default: return S;
+    }
+  }
+  // One event in, the next state out. A refused edit (the engine's limits, a zero-length wall) leaves the document as it
+  // was and puts the reason in ui.message.
+  function step(S,ev,env){
+    let next;
+    try{
+      next=reduce(ev.type==="move"||ev.type==="up"||!S.ui.message?S:{doc:S.doc,ui:{...S.ui,message:""}},ev,env);
+    }catch(e){return {doc:S.doc,ui:{...S.ui,message:plain(e)}};}
+    if(next===S)return S;
+    const selection=pick(resolve(next.doc,next.ui.selection));
+    return {doc:next.doc,ui:{...next.ui,selection,...(selection?{}:{grab:null,drag:null})}};
+  }
+
+  // ---------- what the panel shows ----------
+  function status(S){
+    const v=S.doc.current.vision,count=(n,one)=>n+" "+one+(n===1?"":"s");
+    let fits=null,warning=S.ui.message||"";
+    try{const b=Core.budget(S.doc);if(b)fits=Math.max(0,b.maxLights-b.lights);}
+    catch(e){warning=plain(e);}
+    const unsaved=dirty(S);
+    return {walls:v.walls.length,doors:v.doors.length,windows:v.windows.length,lights:v.lights.length,fits,warning,dirty:unsaved,
+      text:[count(v.walls.length,"wall"),count(v.doors.length,"door"),count(v.windows.length,"window"),count(v.lights.length,"light")].join(", ")+
+        " · lights that still fit: "+(fits===null?"not known":fits)+" · "+(unsaved?"unsaved changes":"no unsaved changes")};
+  }
+  function hint(S){
+    const ui=S.ui;
+    if(ui.tool==="wall")return ui.chain?"Click the next corner. Double-click or press Escape to stop.":"Click where the wall starts.";
+    if(ui.tool==="door"||ui.tool==="window")return ui.chain?"Click where the "+ui.tool+" ends.":"Click where the "+ui.tool+" starts.";
+    if(ui.tool==="light")return "Click the map to put a light there.";
+    if(ui.tool==="delete")return "Click a wall, door, window or light to remove it.";
+    return ui.selection?"Drag it to move it, or drag one end. Arrow keys move it one step.":"Click a wall, door, window or light to select it.";
+  }
+  function panelModel(S){
+    const r=resolve(S.doc,S.ui.selection);
+    let selection=null;
+    if(r){
+      const segment=r.kind!=="light";
+      selection={kind:r.kind,label:NAMES[r.kind]+" selected"+(r.kind==="door"?" ("+r.item.state+")":""),
+        convert:segment?["wall","door","window"].filter(k=>k!==r.kind):[],canSplit:segment&&r.kind!=="door",
+        door:r.kind==="door"?{state:r.item.state,label:r.item.state==="open"?"Close this door":"Open this door"}:null,
+        light:r.kind==="light"?{brightFeet:r.item.brightFeet,dimFeet:r.item.dimFeet}:null};
+    }
+    return {tool:S.ui.tool,snapMode:S.ui.snapMode,ambient:S.doc.current.vision.ambient,brightFeet:S.ui.brightFeet,dimFeet:S.ui.dimFeet,
+      canUndo:S.doc.past.length>0,canRedo:S.doc.future.length>0,selection,hint:hint(S),status:status(S)};
+  }
+
+  // ---------- drawing ----------
+  // The draw list is in picture pixels. Line widths, dashes and handle sizes are in screen pixels (handles are divided by
+  // the zoom here; strokes keep their width through vector-effect). Flat strokes and fills only.
+  function segmentShapes(out,vision,g,selection){
+    const line=(kind,s,index,extra)=>out.push({shape:"line",role:kind,index,x1:s.a.x*g.width,y1:s.a.y*g.height,x2:s.b.x*g.width,y2:s.b.y*g.height,
+      stroke:COLOURS[kind],width:kind==="door"?4:3,dash:"",selected:!!selection&&selection.kind===kind&&selection.index===index,...extra});
+    vision.walls.forEach((s,i)=>line("wall",s,i));
+    vision.windows.forEach((s,i)=>line("window",s,i,{dash:"3 6"}));
+    vision.doors.forEach((s,i)=>line("door",s,i,{open:s.state==="open",dash:s.state==="open"?"10 7":""}));
+  }
+  function drawList(S,env){
+    const g=env.grid,z=scale(env),v=S.doc.current.vision,ui=S.ui,out=[],sel=resolve(S.doc,ui.selection);
+    v.lights.forEach((l,index)=>{
+      const cx=l.position.x*g.width,cy=l.position.y*g.height,selected=!!sel&&sel.kind==="light"&&sel.index===index;
+      out.push({shape:"circle",role:"dim",index,cx,cy,r:feetToPx(l.dimFeet,g),stroke:COLOURS.light,width:1.5,dash:"8 6",fill:"none"});
+      out.push({shape:"circle",role:"bright",index,cx,cy,r:feetToPx(l.brightFeet,g),stroke:COLOURS.light,width:1.5,dash:"",fill:"none"});
+      out.push({shape:"circle",role:"light",index,cx,cy,r:6/z,stroke:selected?COLOURS.selected:COLOURS.under,width:selected?3:1.5,dash:"",fill:COLOURS.light,selected});
+    });
+    segmentShapes(out,v,g,sel);
+    if(sel&&sel.kind!=="light")for(const end of ["a","b"])
+      out.push({shape:"circle",role:"handle",end,cx:sel.item[end].x*g.width,cy:sel.item[end].y*g.height,r:5/z,stroke:COLOURS.under,width:1.5,dash:"",fill:COLOURS.selected});
+    if(ui.chain){
+      const x=ui.chain.x*g.width,y=ui.chain.y*g.height;
+      if(ui.hover&&!same(ui.hover,ui.chain))out.push({shape:"line",role:"preview",x1:x,y1:y,x2:ui.hover.x*g.width,y2:ui.hover.y*g.height,stroke:COLOURS[ui.tool]||COLOURS.selected,width:2,dash:"6 6",selected:false});
+      out.push({shape:"circle",role:"start",cx:x,cy:y,r:4/z,stroke:COLOURS.under,width:1.5,dash:"",fill:COLOURS[ui.tool]||COLOURS.selected});
+    }
+    return out;
+  }
+  // During play: each door as its line and a small round marker the DM clicks.
+  function doorMarkers(configuration,env){
+    const out=[];
+    if(!configuration||!configuration.vision)return out;
+    const g=env.grid,z=scale(env),v=configuration.vision;
+    segmentShapes(out,{walls:[],windows:[],doors:v.doors},g,null);
+    v.doors.forEach((d,index)=>{
+      const open=d.state==="open";
+      out.push({shape:"circle",role:"marker",index,id:configuration.doorIds[index],open,cx:(d.a.x+d.b.x)/2*g.width,cy:(d.a.y+d.b.y)/2*g.height,r:7/z,
+        stroke:open?COLOURS.door:COLOURS.under,width:2,dash:"",fill:open?COLOURS.under:COLOURS.door,
+        label:"Door "+(index+1)+" is "+(open?"open":"closed")+". Click to "+(open?"close":"open")+" it."});
+    });
+    return out;
+  }
+  const esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+  function svgMarkup(list){
+    const n=v=>Math.round(v*100)/100, fixed=' vector-effect="non-scaling-stroke"';
+    const stroke=(colour,width,dash)=>' fill="none" stroke="'+colour+'" stroke-width="'+width+'"'+(dash?' stroke-dasharray="'+dash+'"':"")+' stroke-linecap="round"'+fixed;
+    return list.map(d=>{
+      if(d.shape==="line"){
+        const at=' x1="'+n(d.x1)+'" y1="'+n(d.y1)+'" x2="'+n(d.x2)+'" y2="'+n(d.y2)+'"',width=d.width+(d.selected?2:0);
+        return "<line"+at+stroke(d.selected?COLOURS.selected:COLOURS.under,width+3,"")+"/><line"+at+stroke(d.stroke,width,d.dash)+"/>";
+      }
+      const at=' cx="'+n(d.cx)+'" cy="'+n(d.cy)+'" r="'+n(d.r)+'"',paint=' fill="'+d.fill+'" stroke="'+d.stroke+'" stroke-width="'+d.width+'"'+(d.dash?' stroke-dasharray="'+d.dash+'"':"")+fixed;
+      if(d.role==="marker")return '<circle class="door-marker" data-door="'+esc(d.id)+'" tabindex="0" role="button" aria-label="'+esc(d.label)+'"'+at+paint+"><title>"+esc(d.label)+"</title></circle>";
+      return "<circle"+at+paint+"/>";
+    }).join("");
+  }
+
+  // ---------- loading, saving, leaving, doors in play ----------
+  // host: {isDM(), viewMap(), headers(), fetch(url, options), confirm(text), env(), render(), refreshPanel(url), opened(on)}
+  function controller(host){
+    const c={session:null,latest:null,busy:false,notice:"",shown:undefined};
+    const dm=()=>{try{return host.isDM()===true;}catch{return false;}};
+    const draw=()=>{try{host.render();}catch(e){if(typeof console==="object")console.error(e);}};
+    async function load(url){
+      const r=await host.fetch("/api/map-configuration?map="+encodeURIComponent(url),{headers:host.headers()});
+      if(!r.ok)throw Error((await r.text()).trim()||"The room's setup could not be read.");
+      return r.json();
+    }
+    async function post(url,configuration){
+      const r=await host.fetch("/api/map-configuration",{method:"POST",headers:{"Content-Type":"application/json",...host.headers()},body:JSON.stringify({type:"save",url,configuration})});
+      if(!r.ok)throw Error((await r.text()).trim()||"The server refused the save.");
+      return r.json();
+    }
+    // What is saved: the editor's walls, doors, windows and lights, and the grid calibration exactly as the server holds
+    // it now (the alignment tools own it; the editor never changes it).
+    function envelope(s){
+      const out={...Core.toEnvelope(s.S.doc,s.url)};
+      const held=c.latest&&c.latest.url===s.url?c.latest.configuration:undefined;
+      const grid=held===undefined?s.S.doc.current.grid:held&&held.grid;
+      delete out.grid;
+      if(grid)out.grid={squareSizePx:grid.squareSizePx,offsetXPx:grid.offsetXPx,offsetYPx:grid.offsetYPx};
+      return out;
+    }
+    c.dirty=()=>!!c.session&&dirty(c.session.S);
+    c.open=async()=>{
+      if(!dm()||c.session||c.busy)return false;
+      const url=host.viewMap();
+      if(!url)return false;
+      c.busy=true;c.notice="";draw();
+      try{
+        const v=await load(url);
+        if(host.viewMap()!==url||!dm())return false;
+        c.latest={url,configuration:v.configuration||null};
+        c.session={url,S:start(v.configuration,url),saving:false};
+        host.opened(true);
+        return true;
+      }catch(e){c.notice="The editor could not open. "+plain(e);return false;}
+      finally{c.busy=false;draw();}
+    };
+    c.dispatch=ev=>{
+      const s=c.session;
+      if(!dm()||!s||s.saving)return;
+      const next=step(s.S,ev,host.env());
+      if(next!==s.S){s.S=next;draw();}
+    };
+    c.close=()=>{if(!c.session)return;c.session=null;host.opened(false);draw();};
+    c.save=async()=>{
+      const s=c.session;
+      if(!dm()||!s||s.saving)return false;
+      let configuration;
+      try{configuration=envelope(s);}
+      catch(e){s.S={doc:s.S.doc,ui:{...s.S.ui,message:"Not saved. "+plain(e)}};draw();return false;}
+      s.saving=true;draw();
+      try{
+        const v=await post(s.url,configuration);
+        c.latest={url:s.url,configuration:v&&v.configuration||configuration};
+        s.S=saved(s.S);s.saving=false;
+        if(c.session===s){c.notice="Walls and lights saved.";c.close();}
+        if(host.viewMap()===s.url)host.refreshPanel(s.url);
+        return true;
+      }catch(e){ // refused: stay in the editor with the server's words
+        s.saving=false;s.S={doc:s.S.doc,ui:{...s.S.ui,message:"Not saved. "+plain(e)}};draw();
+        return false;
+      }
+    };
+    c.cancel=()=>{
+      if(!c.session)return true;
+      if(c.dirty()&&!host.confirm("Throw away your unsaved wall and light changes?"))return false;
+      c.notice="";c.close();return true;
+    };
+    // Asked before the DM's own screen goes to another room.
+    c.mayLeave=url=>{
+      if(!c.session||url===c.session.url||!c.dirty())return true;
+      if(!host.confirm("You have unsaved wall and light changes for this room. Leave the room and throw them away?"))return false;
+      c.notice="";c.close();return true;
+    };
+    // Called whenever the map being shown is drawn. A room change nobody could ask about first (the party was moved, the
+    // map was deleted) still does not lose work silently: the DM chooses between saving and throwing away.
+    c.roomShown=url=>{
+      if(!dm()){ // no longer the DM: everything goes, and nothing is asked of the server
+        const was=c.session||c.latest;
+        if(c.session){c.session=null;host.opened(false);}
+        c.latest=null;c.shown=undefined;
+        if(was)draw();
+        return;
+      }
+      const s=c.session;
+      let left=false;
+      if(s&&s.url!==url){
+        const keep=c.dirty()&&host.confirm("The room changed while you were editing walls and lights. OK: save your changes for the room you were editing. Cancel: throw them away.");
+        let configuration=null;
+        c.notice="";left=true;
+        if(keep)try{configuration=envelope(s);}catch(e){c.notice="Your changes were not saved. "+plain(e);}
+        c.close();
+        if(configuration)post(s.url,configuration).then(()=>{c.notice="Walls and lights saved for the room you left.";},e=>{c.notice="Your changes for the room you left were not saved. "+plain(e);}).then(draw);
+      }
+      if(c.shown===url)return;
+      c.shown=url;
+      if(c.latest&&c.latest.url!==url)c.latest=null;
+      if(!c.session&&!left)c.notice="";
+      draw();
+    };
+    // The vision panel hands over what it just read (null when it could not), so the door markers need no request of
+    // their own.
+    c.configurationLoaded=(url,v)=>{
+      if(!dm())return;
+      c.latest=v?{url,configuration:v.configuration||null}:null;
+      draw();
+    };
+    c.playList=env=>{
+      if(!dm()||c.session||!c.latest||c.latest.url!==host.viewMap())return [];
+      return doorMarkers(c.latest.configuration,env);
+    };
+    // One request: the stored setup with this one door flipped, through the same save as the editor.
+    c.toggleDoor=async id=>{
+      if(!dm()||c.session||c.busy||!c.latest||!c.latest.configuration||c.latest.url!==host.viewMap())return false;
+      const {url,configuration}=c.latest;
+      c.busy=true;
+      try{
+        let doc=Core.create(configuration);
+        const i=doc.current.doorIds.indexOf(id);
+        if(i<0)return false;
+        doc=Core.setDoorState(doc,id,doc.current.vision.doors[i].state==="open"?"closed":"open");
+        const sent={...Core.toEnvelope(doc,url)},v=await post(url,sent);
+        c.latest={url,configuration:v&&v.configuration||sent};c.notice="";
+        return true;
+      }catch(e){c.notice="The door did not move. "+plain(e);return false;}
+      finally{c.busy=false;draw();}
+    };
+    return c;
+  }
+
+  return Object.freeze({COLOURS,HIT_PX,SNAP_PX,empty,rectFromView,toPicture,scale,feetToPx,start,step,keyEvent,dirty,status,panelModel,drawList,doorMarkers,svgMarkup,controller});
+});
+
+// ---------- the page ----------
+(function(){
+  if(typeof document!=="object"||typeof $!=="function"||typeof MapEditor!=="object")return;
+  const part=k=>$("#mapEditor"+k);
+  if(!$("#board")||!$("#map")||!$("#stage")||["Open","Panel","Tools","Undo","Redo","Snap","Ambient","Bright","Dim","Hint","Selection","Selected","SelBright","SelDim","LightFields","Status","Message","Notice","Save","Cancel"].some(k=>!part(k)))return;
+  const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");
+  svg.setAttribute("id","mapEditorOverlay");svg.setAttribute("preserveAspectRatio","none");
+  $("#board").appendChild(svg);
+  let space=false,queued=false,focus=null;
+  const dm=()=>typeof isDM==="function"&&isDM();
+  // The grid the alignment overlay paints (calibrated or not) and the picture's rectangle on screen, zoom and pan included.
+  function env(){
+    const g=currentMapGrid(),r=$("#map").getBoundingClientRect();
+    return {grid:{width:W(),height:Hh(),squareSizePx:g.squareSizePx,offsetXPx:g.offsetXPx,offsetYPx:g.offsetYPx},rect:{left:r.left,top:r.top,width:r.width,height:r.height}};
+  }
+  const panel=MapEditor.controller({
+    isDM:dm, viewMap:()=>viewMap(), headers:()=>({"X-Role":me.role,"X-Name":me.name}),
+    fetch:(url,options)=>fetch(url,options), confirm:text=>confirm(text), env, render,
+    refreshPanel:url=>{if(typeof refreshMapConfiguration==="function")refreshMapConfiguration(url,true);},
+    opened(on){ // while editing nothing on the map is selected, so no click or arrow key can move a token
+      $("#board").classList.toggle("map-editing",on);
+      // the button that was pressed is about to be hidden: the keyboard goes on to the tools, or back to the Open button
+      const at=document.activeElement,root=$("#mapEditor");
+      if(at&&root&&typeof root.contains==="function"&&root.contains(at))focus=on?"tools":"open";
+      if(on&&typeof sel!=="undefined"&&sel!==null){sel=null;if(typeof renderTokens==="function")renderTokens();}
+    }
+  });
+  globalThis.MapEditorPanel=panel;
+
+  const put=(field,value)=>{if(document.activeElement!==field&&field.value!==String(value))field.value=String(value);};
+  const able=(button,on)=>button.setAttribute("aria-disabled",String(!on));
+  function render(){
+    const s=dm()?panel.session:null,url=dm()?viewMap():null;
+    let markup="";
+    if(url){
+      const e=env(),door=document.activeElement&&document.activeElement.dataset?document.activeElement.dataset.door:undefined;
+      svg.setAttribute("viewBox","0 0 "+e.grid.width+" "+e.grid.height);
+      markup=MapEditor.svgMarkup(s?MapEditor.drawList(s.S,e):panel.playList(e));
+      svg.innerHTML=markup;
+      if(door!==undefined&&!s)for(const m of svg.querySelectorAll(".door-marker"))if(m.dataset.door===door)m.focus(); // a redraw keeps the keyboard on the door
+    }else svg.innerHTML="";
+    part("Open").hidden=!!s;part("Open").disabled=!url||panel.busy;
+    part("Panel").hidden=!s;part("Notice").textContent=panel.notice;
+    const to=focus;focus=null;
+    if(to==="open"&&!s)part("Open").focus();
+    if(!s)return;
+    const m=MapEditor.panelModel(s.S);
+    for(const b of part("Tools").querySelectorAll("[data-tool]"))b.setAttribute("aria-pressed",String(b.dataset.tool===m.tool));
+    able(part("Undo"),m.canUndo);able(part("Redo"),m.canRedo);
+    put(part("Snap"),m.snapMode);put(part("Ambient"),m.ambient);put(part("Bright"),m.brightFeet);put(part("Dim"),m.dimFeet);
+    part("Hint").textContent=m.hint;
+    part("Selection").hidden=!m.selection;
+    if(m.selection){
+      part("Selected").textContent=m.selection.label;
+      for(const b of part("Selection").querySelectorAll("[data-action]")){
+        const a=b.dataset.action;
+        b.hidden=a==="convert"?!m.selection.convert.includes(b.dataset.kind):a==="split"?!m.selection.canSplit:a==="door"?!m.selection.door:false;
+        if(a==="door"&&m.selection.door)b.textContent=m.selection.door.label;
+      }
+      part("LightFields").hidden=!m.selection.light;
+      if(m.selection.light){put(part("SelBright"),m.selection.light.brightFeet);put(part("SelDim"),m.selection.light.dimFeet);}
+    }
+    part("Status").textContent=m.status.text;part("Message").textContent=m.status.warning;
+    part("Save").disabled=s.saving;part("Save").textContent=s.saving?"Saving…":"Save walls and lights";
+    if(to==="tools")for(const b of part("Tools").querySelectorAll("[data-tool]"))if(b.dataset.tool===m.tool)b.focus();
+  }
+  // zoom, a new picture or a resized window change the screen size of handles and markers: draw again once things settle
+  function later(){if(queued)return;queued=true;setTimeout(()=>{queued=false;if(dm())render();},0);}
+
+  // the overlay: in the editor every press belongs to the tool; in play only a door marker takes a press
+  const point=e=>({clientX:e.clientX,clientY:e.clientY,alt:!!e.altKey});
+  svg.addEventListener("pointerdown",e=>{
+    if(!panel.session){if(e.target.closest&&e.target.closest(".door-marker"))e.stopPropagation();return;}
+    if(space&&e.button===0)return; // Space held: the map underneath pans as usual
+    e.stopPropagation();
+    if(e.pointerType==="mouse"&&e.button!==0)return;
+    e.preventDefault();
+    try{svg.setPointerCapture(e.pointerId);}catch{}
+    panel.dispatch({type:"down",...point(e)});
+  });
+  svg.addEventListener("pointermove",e=>{if(panel.session)panel.dispatch({type:"move",...point(e)});});
+  for(const type of ["pointerup","pointercancel"])svg.addEventListener(type,e=>{if(panel.session)panel.dispatch({type:"up",...point(e)});});
+  svg.addEventListener("dblclick",e=>{if(panel.session){e.stopPropagation();panel.dispatch({type:"dblclick"});}});
+  svg.addEventListener("click",e=>{
+    const m=!panel.session&&e.target.closest&&e.target.closest(".door-marker");
+    if(m){e.stopPropagation();panel.toggleDoor(m.dataset.door);}
+  });
+  svg.addEventListener("keydown",e=>{
+    const m=!panel.session&&e.target.closest&&e.target.closest(".door-marker");
+    if(m&&(e.key==="Enter"||e.key===" ")){e.preventDefault();e.stopPropagation();panel.toggleDoor(m.dataset.door);}
+  });
+
+  // the panel in the Map tab
+  part("Open").onclick=()=>panel.open();
+  part("Save").onclick=()=>panel.save();
+  part("Cancel").onclick=()=>panel.cancel();
+  part("Tools").addEventListener("click",e=>{const b=e.target.closest("[data-tool]");if(b)panel.dispatch({type:"tool",tool:b.dataset.tool});});
+  part("Undo").onclick=()=>panel.dispatch({type:"undo"});
+  part("Redo").onclick=()=>panel.dispatch({type:"redo"});
+  part("Snap").onchange=e=>panel.dispatch({type:"snap",mode:e.target.value});
+  part("Ambient").onchange=e=>panel.dispatch({type:"ambient",value:e.target.value});
+  const number=field=>field.value.trim()===""?NaN:Number(field.value);
+  part("Bright").onchange=part("Dim").onchange=()=>panel.dispatch({type:"radii",brightFeet:number(part("Bright")),dimFeet:number(part("Dim"))});
+  part("SelBright").onchange=part("SelDim").onchange=()=>panel.dispatch({type:"lightRadii",brightFeet:number(part("SelBright")),dimFeet:number(part("SelDim"))});
+  part("Selection").addEventListener("click",e=>{
+    const b=e.target.closest("[data-action]");
+    if(b)panel.dispatch(b.dataset.action==="convert"?{type:"convert",kind:b.dataset.kind}:{type:b.dataset.action});
+  });
+
+  // the keyboard: tool letters, undo and redo, Delete, Escape and the arrow keys, but never while typing in a field
+  document.addEventListener("keydown",e=>{
+    if(!panel.session)return;
+    const at=document.activeElement,tag=at&&at.tagName||"",typing=/INPUT|TEXTAREA|SELECT/.test(tag);
+    if($("#sheet")&&!$("#sheet").hidden)return;
+    if(e.key===" "){if(!typing&&tag!=="BUTTON"){space=true;e.preventDefault();}return;}
+    if(e.key==="Alt"){e.preventDefault();return;} // Alt only switches snapping off; it must not open the browser's menu
+    if(typing&&e.key!=="Escape")return;
+    const ev=MapEditor.keyEvent(e.key,{ctrl:e.ctrlKey||e.metaKey,shift:e.shiftKey,alt:e.altKey});
+    if(!ev)return;
+    e.preventDefault();panel.dispatch(ev);
+  });
+  document.addEventListener("keyup",e=>{
+    if(e.key===" ")space=false;
+    if(e.key==="Alt"&&panel.session)e.preventDefault();
+  });
+  if(typeof window==="object"&&window.addEventListener){
+    window.addEventListener("blur",()=>{space=false;});
+    window.addEventListener("resize",later);
+    window.addEventListener("beforeunload",e=>{if(panel.dirty()){e.preventDefault();e.returnValue="";}}); // closing the page asks too
+  }
+  $("#stage").addEventListener("wheel",later);
+  $("#stage").addEventListener("pointerup",later);
+  $("#map").addEventListener("load",later);
+  $("#map").addEventListener("error",later);
+  render();
+})();

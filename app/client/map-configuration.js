@@ -1,5 +1,6 @@
 let configMap = null, configRequest = 0;
 async function refreshMapConfiguration(url, force = false) {
+  if(typeof MapEditorPanel==="object") MapEditorPanel.roomShown(url); // map-editor.js: the wall editor follows the room being shown
   if(typeof isDM !== "function" || !isDM() || !$("#mapVisionStatus") || !$("#mapVisionToggle") || !$("#mapVisionClear")) return;
   if(!force && configMap===url) return;
   configMap=url; const seq=++configRequest;
@@ -11,10 +12,11 @@ async function refreshMapConfiguration(url, force = false) {
     if(!r.ok) throw Error(await r.text());
     const v=await r.json();
     if(seq!==configRequest||viewMap()!==url) return;
+    if(typeof MapEditorPanel==="object") MapEditorPanel.configurationLoaded(url,v); // the DM's door markers use what was just read
     status.textContent=(v.visionSetup ? (v.enabled?"Vision: switched on (not active in play yet)":"Vision: set up, switched off") : v.configuration?.grid ? "Grid aligned; vision not set up" : "Vision: not set up for this map")+(v.warnings.length?" · "+v.warnings.join("; "):"");
     toggle.checked=v.enabled; toggle.disabled=!v.visionSetup;
     clear.disabled=v.source!=="override"&&!v.warnings.some(w=>w.startsWith("override:"));
-  } catch(e) { if(seq===configRequest) {configMap=null; status.textContent="Vision: "+e.message;} }
+  } catch(e) { if(seq===configRequest) {configMap=null; status.textContent="Vision: "+e.message; if(typeof MapEditorPanel==="object") MapEditorPanel.configurationLoaded(url,null);} }
 }
 async function mapConfigurationAction(type) {
   if(typeof isDM !== "function" || !isDM() || !$("#mapVisionStatus") || !$("#mapVisionToggle") || !$("#mapVisionClear")) return;

@@ -101,7 +101,10 @@ function renderRoomJump() {
     return `<button class="${url === viewMap() ? "on" : ""}" data-room="${esc(url)}" title="${esc(names.join(", "))}">${fight ? "⚔ " : ""}${esc(m ? m.name : "?")}<small>${esc(names.join(", "))}</small></button>`;
   }).join("");
 }
-function jumpTo(url) { dmView = url; sel = null; renderMap(true); renderMonster(); renderAll(); }
+function jumpTo(url) {
+  if (typeof MapEditorPanel === "object" && !MapEditorPanel.mayLeave(url)) { $("#maps").value = viewMap(); return; } // unsaved walls and lights: the DM chose to stay
+  dmView = url; sel = null; renderMap(true); renderMonster(); renderAll();
+}
 $("#roomJump").onclick = e => { const b = e.target.closest("button"); if (b) jumpTo(b.dataset.room); };
 function renderClock() {
   const r = (state.campaign || {}).round || 0, min = 19 * 60 + 30 * r, h = Math.floor(min / 60), mm = String(min % 60).padStart(2, "0");
