@@ -78,13 +78,18 @@
           if(!sides.length)inside++;
           for(const side of sides)edges.add(side);
         }
-        // A building drawn inside the picture's margin: its joined walls and
-        // doors close an outline around at least half of the picture.
+        // A building drawn inside the picture's margin: its joined walls,
+        // doors and windows close an outline around at least half of the picture.
         let closed=false;
-        try{closed=edges.size<4&&Check.regions(v.walls,v.doors).some(r=>r.outline>=.5);}catch{}
+        try{closed=edges.size<4&&Check.regions(v.walls,[...v.doors,...v.windows]).some(r=>r.outline>=.5);}catch{}
         outer=closed?step("outerWalls",true,4,"A closed outer wall is drawn inside the picture edge."):
           step("outerWalls",edges.size===4,edges.size,edges.size+" of 4 picture edges have walls.");
         inner=amount("innerWalls",inside,"inner wall");
+        const outerWindows=v.windows.filter(w=>edgeNames(w,g).length>0).length;
+        const innerWindows=v.windows.length-outerWindows;
+        for(const [result,n,where] of [[outer,outerWindows,"outer"],[inner,innerWindows,"inner"]]){
+          if(n)result.note+=" "+n+(n===1?" window is":" windows are")+" in the "+where+" walls.";
+        }
       }
       const locked=v.doors.filter(d=>d.locked===true).length,secret=v.doors.filter(d=>d.secret===true).length;
       const doors=step("doors",v.doors.length>0,v.doors.length,v.doors.length+(v.doors.length===1?" door":" doors")+" recorded, including "+locked+" locked and "+secret+" secret.");
