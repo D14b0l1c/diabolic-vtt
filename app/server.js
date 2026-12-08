@@ -13,11 +13,13 @@ const DATA = path.resolve(process.env.DATA_DIR || "/data");          // live gam
 const CLIENT = path.join(__dirname, "client");
 const TITLE = process.env.GAME_TITLE || "Diabolic VTT";
 const UPLOADS = path.join(DATA, "uploads");
+const MAP_UPLOADS = path.join(DATA, "map-uploads");
 const STATE_FILE = path.join(DATA, "state.json");
 const PROFILES = path.join(__dirname, "monster-profiles");
 const SRD = path.join(__dirname, "catalogs", "srd-5.1"); // System Reference Document 5.1 (CC BY 4.0): the free rules and catalogs
 const BOOKS = path.resolve(process.env.BOOKS_DIR || "/books"); // optional read-only rulebook PDFs (never in the repo)
 fs.mkdirSync(UPLOADS, { recursive: true });
+fs.mkdirSync(MAP_UPLOADS, { recursive: true });
 
 const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css",
   ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webp": "image/webp", ".gif": "image/gif",
@@ -138,6 +140,10 @@ function catalog() {
   for (const m of read("Handouts/Monster-List.md").matchAll(/^\|\s*(\d{1,2})\s*\|\s*\[\[([^\]|]+)/gm)) {
     const lair = m[2].trim(), mon = monsters.find(x => x.lair === enc(`Lairs/${lair}.md`)), map = maps.find(x => x.name === lair);
     doors.push({ n: Number(m[1]), lair, monster: mon ? mon.name : null, map: map ? map.url : null });
+  }
+  for (const f of fs.readdirSync(MAP_UPLOADS).filter(f => IMG.test(f))) {
+    const match = f.match(/^[a-f0-9]{24}-(.+)\.(png|jpg|webp)$/);
+    if (match) maps.push({ name: match[1], url: "/map-uploads/" + encodeURIComponent(f), cols: null, ...mapDimensions(path.join(MAP_UPLOADS, f)), note: null, custom: true });
   }
   let books = [];
   if (fs.existsSync(path.join(SRD, "SRD_CC_v5.1.pdf"))) books.push({ name: "Free rules: System Reference Document 5.1", url: "/srd/SRD_CC_v5.1.pdf" });
@@ -935,6 +941,23 @@ http.createServer((req, res) => {
   if (p === "/api/action" && req.method === "POST") return body(req, 1e5, b => {
     try { act(JSON.parse(b)); res.writeHead(204); res.end(); } catch (e) { console.error(e); res.writeHead(400, { "Content-Type": "text/plain; charset=utf-8" }); res.end(e.message); }
   });
+  if (p === "/api/map-upload" && req.method === "POST") {
+    if (req.headers["x-role"] !== "dm" || ![...clients].some(c => c.dm && c.name === clean(req.headers["x-name"]))) { res.writeHead(403); return res.end("DM connection required"); }
+    return body(req, 20e6, b => {
+      const png = b.length >= 24 && b.subarray(0, 8).equals(Buffer.from([137,80,78,71,13,10,26,10]));
+      const jpg = b.length >= 4 && b[0] === 255 && b[1] === 216 && b[2] === 255;
+      const webp = b.length >= 16 && b.toString("ascii",0,4) === "RIFF" && b.toString("ascii",8,12) === "WEBP";
+      const ext = png ? "png" : jpg ? "jpg" : webp ? "webp" : null, dims = imageDimensions(b);
+      if (!ext || !dims || dims.width > 16000 || dims.height > 16000 || dims.width * dims.height > 64000000) { res.writeHead(400); return res.end("Valid PNG, JPEG or WebP required (up to 64 megapixels)"); }
+      const name = clean(req.headers["x-map-name"], 80).replace(/[^\w -]/g, "").trim() || "Custom map";
+      const f = `${crypto.randomBytes(12).toString("hex")}-${name}.${ext}`;
+      try { fs.writeFileSync(path.join(MAP_UPLOADS, f), b, { flag: "wx" }); } catch { res.writeHead(500); return res.end("Could not store map"); }
+      catCache = null;
+      const map = catalog().maps.find(m => m.url === "/map-uploads/" + encodeURIComponent(f));
+      res.writeHead(200, { "Content-Type": "application/json" }); res.end(JSON.stringify(map));
+      broadcast({ type: "catalog", catalog: catalog() });
+    });
+  }
   if (p === "/api/upload" && req.method === "POST") return body(req, 5e6, b => {
     const ext = (req.headers["content-type"] || "").match(/image\/(png|jpeg|webp|gif)/);
     if (!ext || !b.length) { res.writeHead(400); return res.end("PNG, JPG, WEBP or GIF up to 5 MB"); }
@@ -949,6 +972,7 @@ http.createServer((req, res) => {
   if (p.startsWith("/srd/")) { const f = safeJoin(SRD, p.slice(5)); return f ? sendFile(res, f) : (res.writeHead(403), res.end()); }
   if (p.startsWith("/books/")) { const f = safeJoin(BOOKS, p.slice(7)); return f ? sendFile(res, f) : (res.writeHead(403), res.end()); }
   if (p.startsWith("/monster-profiles/")) { const f = safeJoin(PROFILES, p.slice(18)); return f ? sendFile(res, f) : (res.writeHead(403), res.end()); }
+  if (p.startsWith("/map-uploads/")) { const f = safeJoin(MAP_UPLOADS, p.slice(13)); return f ? sendFile(res, f) : (res.writeHead(403), res.end()); }
   if (p.startsWith("/uploads/")) { const f = safeJoin(UPLOADS, p.slice(9)); return f ? sendFile(res, f) : (res.writeHead(403), res.end()); }
   const f = safeJoin(CLIENT, p === "/" ? "index.html" : p.slice(1));
   return f ? sendFile(res, f) : (res.writeHead(403), res.end());
