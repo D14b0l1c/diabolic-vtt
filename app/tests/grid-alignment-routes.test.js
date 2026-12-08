@@ -91,7 +91,8 @@ test("grid-only save publishes calibration alone, preserves state, survives rest
  assert.deepEqual(published.calibration,grid);for(const key of ["vision","walls","doors","windows","lights","doorIds","lightIds"])assert.equal(Object.hasOwn(published,key),false);
  assert.deepEqual(JSON.parse(fs.readFileSync(path.join(f.data,"state.json"),"utf8")),baseline);
  const status=await (await f.request("/api/map-configuration?map="+encodeURIComponent(m.url),{headers:dm})).json();
- assert.equal(status.enabled,false);
+ assert.equal(status.enabled,false);assert.equal(status.visionSetup,false);
+ assert.equal((await f.request("/api/map-configuration",{method:"POST",headers:{...dm,"Content-Type":"application/json"},body:JSON.stringify({type:"toggle",url:m.url,enabled:true})})).status,400);
  assert.equal((await f.get("/api/map-configuration?map="+encodeURIComponent(m.url))).status,403);
  const script=await f.get("/engine/map-grid.js");assert.equal(script.status,200);assert.match(await script.text(),/MapGrid/);
  await f.stop();await f.start();await f.connect();
@@ -125,4 +126,46 @@ test("all campaign arrival rows preserve the old arithmetic",()=>{
    for(let r=a;step>0?r<=b:r>=b;r+=step)for(const x of arr.x.slice(0,12))expected.push({x:(Math.floor(cols*x)+.5)/cols,y:(r+.5)/rows});
    assert.deepEqual(g.arrivalCandidates(arr),expected,name);
  }
+});
+
+test("unknown or tiny built-in map size defers calibration without rejecting save or arrivals",async t=>{
+ const f=await fixture(t);await f.connect();
+ const m=(await f.catalog()).maps.find(x=>x.name==="00 Start");
+ const grid={squareSizePx:31.25,offsetXPx:2.5,offsetYPx:0};
+ const config={...envelope(m.url),grid};
+ const response=await f.request("/api/map-configuration",{method:"POST",headers:{...dm,"Content-Type":"application/json"},body:JSON.stringify({type:"save",url:m.url,configuration:config})});
+ assert.equal(response.status,200,await response.clone().text());
+ assert.deepEqual((await response.json()).configuration.grid,grid);
+ assert.equal((await f.catalog()).maps.find(x=>x.url===m.url).calibration,undefined);
+});
+test("player hello and state omit private vision geometry even when configured",async t=>{
+ const f=await fixture(t);await f.connect();
+ const m=await accepted(await f.upload(png,"Privacy map"));
+ const grid={squareSizePx:1.25,offsetXPx:.125,offsetYPx:.25};
+ const a={x:.123456789,y:.234567891},b={x:.345678912,y:.456789123};
+ const config={...envelope(m.url),grid,vision:{ambient:"dim",walls:[{a,b}],doors:[{a,b,state:"closed"}],windows:[],lights:[{position:a,brightFeet:5,dimFeet:10}]},doorIds:["private-door"],lightIds:["private-light"]};
+ const response=await f.request("/api/map-configuration",{method:"POST",headers:{...dm,"Content-Type":"application/json"},body:JSON.stringify({type:"save",url:m.url,configuration:config})});
+ assert.equal(response.status,200,await response.clone().text());
+ let req;
+ const messages=await new Promise((resolve,reject)=>{
+   let pending="",hello,state;
+   const timer=setTimeout(()=>{req?.destroy();reject(Error("player SSE timeout"));},5000);
+   req=http.get(f.base()+"/api/events?role=player&name=Test%20Hero%20A",res=>{
+     res.on("data",chunk=>{
+       pending+=chunk;
+       let i;while((i=pending.indexOf("\n\n"))>=0){
+         const frame=pending.slice(0,i);pending=pending.slice(i+2);
+         if(!frame.startsWith("data: "))continue;
+         const msg=JSON.parse(frame.slice(6));
+         if(msg.type==="hello"){hello=msg;f.action({type:"grid",url:m.url,cols:42}).catch(reject);}
+         if(msg.type==="state")state=msg;
+         if(hello&&state){clearTimeout(timer);req.destroy();resolve({hello,state});}
+       }
+     });res.on("error",e=>{clearTimeout(timer);reject(e);});
+   });req.on("error",e=>{clearTimeout(timer);reject(e);});
+ });
+ assert.deepEqual(messages.hello.catalog.maps.find(x=>x.url===m.url).calibration,grid);
+ function noPrivate(v){if(!v||typeof v!=="object")return;for(const [k,x] of Object.entries(v)){assert.ok(!["vision","visionEnabled","walls","doors","windows","lights","doorIds","lightIds"].includes(k)||k==="doors"&&v===messages.hello.catalog,"private key "+k);noPrivate(x);}}
+ noPrivate(messages.hello);noPrivate(messages.state);
+ const serialized=JSON.stringify(messages);for(const secret of ["private-door","private-light","0.123456789","0.456789123"])assert.ok(!serialized.includes(secret),secret);
 });

@@ -113,6 +113,16 @@ function mapDimensions(file) {
   }
   return mapDimensionCache.get(file);
 }
+// A one-pixel sentinel or a tiny built-in placeholder is not reliable battle-map geometry.
+// Uploaded images retain their actual dimensions, including deliberately small test images.
+function knownGridDimensions(room) {
+  return !!room && [room.width,room.height].every(n=>Number.isInteger(n)&&n>= (room.custom?2:5)&&n<=100000);
+}
+function placementGrid(room,cols) {
+  if (!knownGridDimensions(room)) return null;
+  if (!Number.isInteger(cols)||cols<5||cols>120) return null;
+  return MapGrid.createGrid(room.width,room.height,cols,room.calibration);
+}
 let catCache = null, catTime = 0;
 function catalog() {
   if (catCache && Date.now() - catTime < 10000) return catCache;
@@ -161,7 +171,7 @@ function catalog() {
   try { books = books.concat(fs.readdirSync(BOOKS).filter(f => /\.pdf$/i.test(f)).sort().map(f => ({ name: f.replace(/\.pdf$/i, ""), url: "/books/" + encodeURIComponent(f) }))); } catch {}
   for (const map of maps) {
     const grid = resolvedMapConfig(map.url).configuration?.grid;
-    if (grid) {
+    if (grid && knownGridDimensions(map)) {
       const g = MapGrid.createGrid(map.width, map.height, 30, grid);
       if (g.lastCol >= 0 && g.lastRow >= 0) map.calibration = grid;
     }
@@ -215,7 +225,7 @@ function putSheetToken(sh, map) { // move (or create) a hero's token into a room
   const room = catalog().maps.find(m => m.url === map), arr = room && roomScenes()[room.name]?.arrival;
   if (arr && Array.isArray(arr.x) && Array.isArray(arr.y) && arr.x.length && arr.y.length === 2 && [...arr.x, ...arr.y].every(v => typeof v === "number" && v >= 0 && v <= 1)) {
     const cols = state.grid[map] || room.cols || 30;
-    const grid = typeof MapGrid !== "undefined" ? MapGrid.createGrid(room.width || 1, room.height || 1, cols, room.calibration) : null;
+    const grid = typeof placementGrid === "function" ? placementGrid(room,cols) : null;
     if (grid) {
       const candidates = grid.arrivalCandidates(arr);
       const spot = candidates.find(p => grid.isFree(p,occupied));
@@ -1144,7 +1154,7 @@ function trackRound() {
 function freeSquare(map, x, y, taken) {
   const room = catalog().maps.find(m => m.url === map) || {}, cols = state.grid[map] || room.cols || 30;
   // Source-extraction tests have no module binding; retain their legacy path.
-  const grid = typeof MapGrid !== "undefined" ? MapGrid.createGrid(room.width || 1, room.height || 1, cols, room.calibration) : null;
+  const grid = typeof placementGrid === "function" ? placementGrid(room,cols) : null;
   const rows = cols * (room.height || 1) / (room.width || 1);
   const lastCol = grid ? grid.lastCol : Math.max(0, Math.floor(cols) - 1), lastRow = grid ? grid.lastRow : Math.max(0, Math.floor(rows) - 1); // whole squares only
   const cellOf = (v, last) => Math.max(0, Math.min(last, Math.floor(Number.isFinite(v) ? v : 0)));
@@ -1259,9 +1269,14 @@ function resolvedMapConfig(url) {
     () => readMapConfigFile(mapConfigFile(url)),
     () => { const name=MapConfiguration.campaignFilename(url); return name ? readMapConfigFile(path.join(CONTENT,"content","map-configs",name)) : null; });
 }
+function hasVisionSetup(config) {
+  const v=config?.vision;
+  // Preserve the legacy explicit empty vision envelope; grid-only envelopes are not vision setup.
+  return !!v && (!config.grid || v.ambient!=="bright" || v.walls.length+v.doors.length+v.windows.length+v.lights.length>0);
+}
 function mapConfigStatus(url) {
-  const r=resolvedMapConfig(url);
-  return {...r, enabled: !!r.configuration && state.visionEnabled[url]===true, runtimeActive:false};
+  const r=resolvedMapConfig(url), visionSetup=hasVisionSetup(r.configuration);
+  return {...r, visionSetup, enabled: visionSetup && state.visionEnabled[url]===true, runtimeActive:false};
 }
 function mapConfigAction(a) {
   if (!a || typeof a!=="object" || Array.isArray(a) || !validMap(a.url)) throw new Error("Unknown map");
@@ -1271,8 +1286,10 @@ function mapConfigAction(a) {
     const config=MapConfiguration.validateEnvelope(a.configuration,a.url);
     if (config.grid) {
       const room=catalog().maps.find(m=>m.url===a.url);
-      const g=MapGrid.createGrid(room.width,room.height,30,config.grid);
-      if(g.lastCol<0||g.lastRow<0) throw new Error("Grid must contain a complete square inside the map");
+      if(knownGridDimensions(room)) {
+        const g=MapGrid.createGrid(room.width,room.height,30,config.grid);
+        if(g.lastCol<0||g.lastRow<0) throw new Error("Grid must contain a complete square inside the map");
+      }
     }
     const file=mapConfigFile(a.url), tmp=file+".tmp";
     fs.writeFileSync(tmp,JSON.stringify(config,null,2)+"\n"); fs.renameSync(tmp,file);
@@ -1296,7 +1313,7 @@ function mapConfigAction(a) {
     }
   } else if(a.type==="toggle") {
     if(typeof a.enabled!=="boolean") throw new Error("enabled must be boolean");
-    if(a.enabled && !resolvedMapConfig(a.url).configuration) throw new Error("Valid map configuration required");
+    if(a.enabled && !hasVisionSetup(resolvedMapConfig(a.url).configuration)) throw new Error("Valid map configuration required; set up vision first");
     const previous=state.visionEnabled;
     state.visionEnabled={...previous};
     if(a.enabled) state.visionEnabled[a.url]=true; else delete state.visionEnabled[a.url];
