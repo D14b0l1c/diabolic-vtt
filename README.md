@@ -42,10 +42,14 @@ Campaign content and VTT features are maintained as separate workstreams. See th
 ## Roadmap
 - [x] v0.1.0: Halloween Haunted Mansion content pack
 - [x] Diabolic VTT app (preview): maps, tokens, uploads, 5E sheets, dice, initiative, journals
-- [ ] Fog of war
+- [ ] Map Builder: grid alignment, lighting, walls and doors, line of sight, fog of war (in development)
 - [x] `docker compose --profile halloween up -d` → play at `http://<host>:30001`
-- [ ] Next campaign pack: 🎄 Winter Wonderland: A Not So Silent Night (coming soon)
+- [ ] Halloween Haunted Mansion as the first fully configured showcase campaign: all 21 maps set up with the Map Builder
+- [ ] Campaign Creator with import and export
+- [ ] Next campaign pack: 🎄 Winter Wonderland: A Not So Silent Night (coming soon, after the Halloween showcase is complete)
 - [ ] More campaign packs
+
+The full development order is in the [roadmap](docs/roadmap.md).
 
 ## Running a lair as DM
 The Scene panel walks the DM through an encounter:
