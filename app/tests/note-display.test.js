@@ -475,3 +475,24 @@ test("the monster card explains L, H and Tier in tooltips", () => {
   assert.match(html, /Each group that enters rolls 1d4 Witches; matching doors add up\./);
   assert.ok(!html.includes("Witchs"));
 });
+
+// ---------- A12: the reference menu ----------
+test("housekeeping notes are marked by the server and left out of the reference menu, but stay openable by link", () => {
+  const line = server.split(/\r?\n/).find(l => l.includes('group: "Guides"'));
+  assert.ok(line, "the Guides line of the catalog");
+  const files = fs.readdirSync(camp).filter(f => f.endsWith(".md"));
+  const list = vm.runInNewContext("(function() { const notes = [];\n" + line + "\nreturn notes; })()", { listMd: () => files, enc: rel => "/content/" + encodeURI(rel) });
+  const hidden = [...list].filter(n => n.hidden).map(n => n.name).sort();
+  assert.deepEqual(hidden, ["Campaign Release Review", "Campaign Search Index", "Vault Validation"]);
+  assert.ok(!list.some(n => n.name === "README"));
+  const menu = [...notes.menuNotes(list)].map(n => n.name);
+  for (const keep of ["00 Campaign Home", "Dungeon Master's Guide", "First-Time Dungeon Master Guide", "Player's Guide"]) assert.ok(menu.includes(keep), keep);
+  for (const gone of hidden) assert.ok(!menu.includes(gone), gone);
+  assert.equal(menu.length, list.length - 3);
+  assert.deepEqual([...notes.menuNotes(undefined)], []);
+  // the menu is built from the filtered list, and a wikilink to a hidden note still resolves
+  assert.match(client("story.js"), /for \(const n of menuNotes\(catalog\.notes\)\)/);
+  const withHidden = vm.runInNewContext(client("notes.js") + "\n" + NOTE_API, { catalog: { notes: JSON.parse(JSON.stringify(list)) }, isDM: () => true });
+  assert.equal(withHidden.noteLink("Vault Validation"), "/content/Vault%20Validation.md");
+  assert.match(withHidden.inline("[[Vault Validation]]"), /^<a class="wl" href="\/content\/Vault%20Validation\.md"/);
+});

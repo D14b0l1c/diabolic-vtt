@@ -11,7 +11,7 @@ function renderStory() {
   else markProgress();
   if (!$("#refPick").options.length) {
     const groups = {};
-    for (const n of catalog.notes || []) (groups[n.group] = groups[n.group] || []).push(n);
+    for (const n of menuNotes(catalog.notes)) (groups[n.group] = groups[n.group] || []).push(n);
     $("#refPick").innerHTML = `<option value="">Open a note...</option>` + Object.entries(groups).map(([g, ns]) =>
       `<optgroup label="${esc(g)}">${ns.map(n => `<option value="${esc(n.url)}">${esc(n.name)}</option>`).join("")}</optgroup>`).join("");
   }

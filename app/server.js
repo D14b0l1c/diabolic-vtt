@@ -122,7 +122,8 @@ function catalog() {
     }
   }
   const notes = [];
-  for (const f of listMd("")) if (f !== "README.md") notes.push({ group: "Guides", name: f.slice(0, -3), url: enc(f) });
+  // vault housekeeping notes are marked hidden: the reference menu leaves them out, a link to them still opens
+  for (const f of listMd("")) if (f !== "README.md") notes.push({ group: "Guides", name: f.slice(0, -3), url: enc(f), ...(/^(Campaign Release Review|Campaign Search Index|Vault Validation)\.md$/i.test(f) ? { hidden: true } : {}) });
   for (const [dir, group] of [["Story & Rules", "Story & rules"], ["Handouts", "Handouts"], ["NPCs", "NPCs"], ["Villain", "Villain"]])
     for (const f of listMd(dir)) notes.push({ group, name: f.slice(0, -3), url: enc(`${dir}/${f}`) });
   const tokens = [];
