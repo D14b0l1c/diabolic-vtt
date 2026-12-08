@@ -61,11 +61,12 @@ The official System Reference Document 5.1 ships with the tabletop (`app/catalog
 `app/engine/` holds stand-alone 2014 rules modules: ability scores, races, classes, subclasses, multiclassing, backgrounds, character build records, an effects ledger and a content catalog. They are tested but not yet used by the running tabletop, except that the new-hero kits are checked against the class catalog. See [docs/engine-modules.md](docs/engine-modules.md). Run every test with `node --test app/tests/*.test.js`.
 
 ## License
-- Software (`app/`, `tools/`, `docker-compose.yml`, except `app/catalogs/srd-5.1/`): **MIT** (see `LICENSE`): use it, change it, ship it, keep the notice.
-- Original writing, maps and art: © the author, licensed **CC BY-NC 4.0** (see `LICENSE-CONTENT`): play it, share it, remix it, just don't sell it.
-- Rules material from the D&D 5E System Reference Document 5.1 is used under **CC BY 4.0**. `LICENSE-SRD.md` has the required attribution and lists the files that use it.
+- Software (`app/`, `tools/`, `docker-compose.yml`, excluding SRD-derived material and separately licensed content): **MIT** (see [LICENSE](LICENSE)): use it, change it, ship it, keep the notice.
+- Original writing, maps and art: © the author, licensed **CC BY-NC 4.0** (see [LICENSE-CONTENT](LICENSE-CONTENT)): share and adapt for noncommercial purposes, with attribution and change notices, to the extent the licensor holds applicable rights.
+- Rules material from the D&D 5E System Reference Document 5.1 is used under **CC BY 4.0**. [LICENSE-SRD.md](LICENSE-SRD.md) has the required attribution and lists the files that use it, including SRD-derived data embedded in otherwise MIT-licensed code.
 - Campaign packs under `campaigns/` are original writing, maps and art under the same CC BY-NC 4.0 terms unless a pack says otherwise.
 - Rulebook PDFs and anything taken from them are never part of this repository: `books/` and `local-content/` are ignored by Git.
+- Third-party materials retain their own terms; see [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) and [ASSET-LICENSES.md](ASSET-LICENSES.md). The campaign is not licensed for commercial use merely because the software is MIT.
 - Not affiliated with or endorsed by Wizards of the Coast.
 
 ## Run the tabletop (Docker)

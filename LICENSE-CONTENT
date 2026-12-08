@@ -1,15 +1,17 @@
 Diabolic VTT campaign content
+License identifier: CC-BY-NC-4.0
 Copyright (c) the Diabolic VTT author
 
 Except where otherwise noted (see LICENSE-SRD.md) and for the software (see LICENSE), the original writing, maps
-and art in this repository are licensed under the Creative Commons
+and art in this repository, to the extent the licensor holds applicable rights, are licensed under the Creative Commons
 Attribution-NonCommercial 4.0 International License (CC BY-NC 4.0).
 
 You are free to share and adapt this material for non-commercial purposes,
 as long as you give appropriate credit and indicate if changes were made.
 
-The software (app/, tools/, docker-compose.yml) is licensed separately under
-the MIT License: see LICENSE.
+Original software is licensed separately under MIT (see LICENSE). SRD-derived
+material, including data embedded in software, remains CC BY 4.0 (see
+LICENSE-SRD.md). Third-party material retains its own license terms.
 
 Full legal text: https://creativecommons.org/licenses/by-nc/4.0/legalcode
 Summary:         https://creativecommons.org/licenses/by-nc/4.0/

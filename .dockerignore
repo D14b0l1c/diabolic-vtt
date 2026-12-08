@@ -1,0 +1,16 @@
+**
+!app/
+!app/Dockerfile
+!app/server.js
+!app/client/
+!app/client/**
+!app/engine/
+!app/engine/**
+!app/monster-profiles/
+!app/monster-profiles/**
+!app/catalogs/
+!app/catalogs/**
+!LICENSE
+!LICENSE-CONTENT
+!LICENSE-SRD.md
+!THIRD-PARTY-NOTICES.md
