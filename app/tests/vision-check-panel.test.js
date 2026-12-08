@@ -255,7 +255,7 @@ function page(srv, { role = "dm", scene = null, answers = [] } = {}) {
     fetch: async (url, o) => { const r = await srv.fetch(url, o); return { ok: r.ok, text: r.text, json: async () => vm.runInContext("(" + JSON.stringify(await r.json()) + ")", ctx) }; }, confirm: text => { asked.push(text); return answers.length ? answers.shift() : true; },
     setTimeout: () => 0, sel: null, renderTokens() {}, drawGrid() {}, roomScene: () => scene });
   const html = read("client/index.html"), order = [...html.matchAll(/<script src="([^"]+)"><\/script>/g)].map(m => m[1]);
-  const wanted = ["/engine/map-grid.js", "grid-alignment.js", "map-configuration.js", "/engine/vision.js", "/engine/vision-check.js", "vision-check-view.js", "map-editor-core.js", "map-editor.js"];
+  const wanted = ["/engine/map-grid.js", "grid-alignment.js", "map-configuration.js", "/engine/vision.js", "/engine/vision-check.js", "vision-check-view.js", "map-editor-core.js", "map-editor-shapes.js", "map-editor.js"];
   assert.deepEqual(order.filter(s => wanted.includes(s)), wanted, "index.html loads the room check after the vision engine and before the editor");
   for (const src of wanted) vm.runInContext(src === "/engine/vision-check.js" ? browserCheck() : read(src.startsWith("/engine/") ? src.slice(1) : "client/" + src), ctx, { filename: src });
   const p = { ctx, $, svg, document, asked, part: k => $("#mapEditor" + k), panel: ctx.MapEditorPanel, toggle: $("#mapVisionToggle"), beside: $("#mapVisionCheck") };

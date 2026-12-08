@@ -301,10 +301,12 @@
             <div id="mapEditorTools" role="group" aria-label="Drawing tools">
               <button class="mini" data-tool="select" aria-pressed="true">Select / Move (V)</button>
               <button class="mini" data-tool="wall" aria-pressed="false">Wall (W)</button>
+              <button class="mini" data-tool="room" aria-pressed="false">Room (R)</button>
               <button class="mini" data-tool="door" aria-pressed="false">Door (D)</button>
               <button class="mini" data-tool="window" aria-pressed="false">Window (N)</button>
               <button class="mini" data-tool="light" aria-pressed="false">Light (L)</button>
               <button class="mini" data-tool="delete" aria-pressed="false">Delete (X)</button>
+              <button class="mini" id="mapEditorOutline">Walls around the whole picture</button>
               <button class="mini" id="mapEditorUndo">Undo (Ctrl+Z)</button>
               <button class="mini" id="mapEditorRedo">Redo (Ctrl+Y)</button>
             </div>
@@ -416,6 +418,7 @@
 <script src="/engine/vision-check.js"></script>
 <script src="vision-check-view.js"></script>
 <script src="map-editor-core.js"></script>
+<script src="map-editor-shapes.js"></script>
 <script src="map-editor.js"></script>
 <script src="ruler.js"></script>
 <script src="reveal-areas.js"></script>

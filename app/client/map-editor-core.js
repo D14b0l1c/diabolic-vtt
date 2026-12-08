@@ -54,6 +54,14 @@
     const item=segment(a,b);
     return edit(doc,(s,fresh)=>append(s,kind,kind==="door"?{...item,state:"closed"}:item,fresh));
   }
+  // Several lines of one kind as ONE undo step (a whole room). An empty list leaves the document as it is.
+  function addSegments(doc,kind,segments){
+    if(!Object.hasOwn(kinds,kind)||kind==="light")throw new TypeError("Unknown segment kind");
+    if(!Array.isArray(segments))throw new TypeError("Segments must be an array");
+    const items=Array.from(segments,s=>{if(!s)throw new TypeError("Segment required");return segment(s.a,s.b);});
+    if(!items.length)return doc;
+    return edit(doc,(s,fresh)=>{for(const item of items)append(s,kind,kind==="door"?{...item,state:"closed"}:item,fresh);});
+  }
   function addLight(doc,position,brightFeet,dimFeet){const item=light(position,brightFeet,dimFeet);return edit(doc,(s,fresh)=>append(s,"light",item,fresh));}
   function moveEndpoint(doc,ref,end,p){
     if(end!=="a"&&end!=="b")throw new TypeError("Endpoint must be a or b");
@@ -174,5 +182,5 @@
     return MapConfiguration?MapConfiguration.validateEnvelope(e,url):e;
   }
   function budget(doc){const V=engine();return V?V.complexity(doc.current.vision):null;}
-  return Object.freeze({create,addSegment,addLight,moveEndpoint,moveSegment,moveLight,remove,setDoorState,setDoorFlag,setAmbient,convertSegment,splitSegment,snap,hitTest,undo,redo,toEnvelope,budget});
+  return Object.freeze({create,addSegment,addSegments,addLight,moveEndpoint,moveSegment,moveLight,remove,setDoorState,setDoorFlag,setAmbient,convertSegment,splitSegment,snap,hitTest,undo,redo,toEnvelope,budget});
 });
