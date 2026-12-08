@@ -14,7 +14,7 @@ Use only the official SRD 5.1 document published by Wizards of the Coast as the 
 |---|---|
 | `app/catalogs/srd-5.1/` | The official SRD 5.1 PDF, unmodified, and catalogs extracted from it: spells, monsters, magic items, equipment, conditions and the feat, in the SRD's own wording |
 | `app/client/lookup.js` | Displays those catalogs |
-| `app/engine/*-2014.js` | Ability modifiers, the nine races and four subraces, the twelve classes and one subclass each, the Acolyte background and multiclass rules, restated as data |
+| `app/engine/*-2014.js` | Ability modifiers, the nine races and four subraces, the twelve classes and one subclass each, the Acolyte background, multiclass rules, class option lists, class starting equipment and spellcasting numbers, restated as data |
 | `app/client/player.js` | Hit dice, saving throws and starting gear in the new-hero kits |
 | `app/client/sheet.js`, `app/client/index.html` | Skill, condition and check names; the standard difficulty ladder and check wording |
 | `app/monster-profiles/` | Names of SRD spells, conditions and damage types used by original monsters |
