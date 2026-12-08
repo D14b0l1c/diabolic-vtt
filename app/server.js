@@ -12,6 +12,8 @@ const BuildSheet = require("./engine/build-sheet.js");
 const PictureUrl = require("./engine/picture-url.js");
 const VisionRuntime = require("./engine/vision-runtime.js");
 const SightShape = require("./engine/sight-shape.js");
+const Exploration = require("./engine/exploration.js");
+const ExplorationStore = require("./engine/exploration-store.js");
 
 const PORT = Number(process.env.PORT || 3000);
 const CONTENT = path.resolve(process.env.CONTENT_DIR || "/content"); // campaign pack (read-only)
@@ -266,6 +268,33 @@ for (const room of catalog().maps) {
   if (visit && visit.open === undefined) visit.open = state.sheets.some(sh => !sh.role && sh.room === room.url);
 }
 const validMap = u => catalog().maps.some(m => m.url === u);
+// What each hero has explored: map url -> hero sheet id -> the squares that hero has seen there (engine/exploration-store.js).
+// It is saved with the game under the one key "exploration", and only while there is something in it. Kept beside state, not
+// in it: the store is replaced as a whole, never changed in place. From the saved game only entries for a map and a hero that
+// still exist are taken; anything else, and anything that cannot be read, is left out and said once. A save from before
+// this has no such key: nothing is explored yet.
+let explored = ExplorationStore.reset();
+{
+  const kept = state.exploration; delete state.exploration;
+  try {
+    explored = ExplorationStore.create(kept, { maps: catalog().maps.map(m => m.url), heroIds: state.sheets.filter(s => !s.role && typeof s.id === "string").map(s => s.id) });
+    if (explored.warnings.length) console.warn("Saved exploration: " + explored.warnings.length + " part(s) could not be used and were left out. " + explored.warnings.slice(0, 5).join("; "));
+  } catch (e) { console.warn("Saved exploration could not be used and was left out. " + e.message); }
+}
+const exploredAt = new Map(); // map and hero -> where that hero was last recorded from, and with which engine
+// Forget one map, one hero, one hero on one map, or (neither given) everything. Answers with a way to put it back, for a
+// caller whose own save can fail. Saving is the caller's.
+function forgetExplored(map, heroId) {
+  const before = explored;
+  let next;
+  if (map !== undefined && heroId !== undefined) { const all = ExplorationStore.toJSON(before); if (all.maps[map]) delete all.maps[map][heroId]; next = ExplorationStore.create(all); }
+  else next = map !== undefined ? ExplorationStore.forgetMap(before, map) : heroId !== undefined ? ExplorationStore.forgetHero(before, heroId) : ExplorationStore.reset();
+  exploredAt.clear(); // whoever stands on a map now is recorded again, from where it stands
+  if (ExplorationStore.changed(before, next)) explored = next;
+  return () => { explored = before; };
+}
+// the game as it is written to disk
+const stateText = () => JSON.stringify(Object.keys(explored.maps).length ? { ...state, exploration: ExplorationStore.toJSON(explored) } : state);
 // a hero with no picture gets a lettered token: first letter of the name, colour picked from the name
 const letterUrl = PictureUrl.letterUrl;
 // Pictures saved before addresses were checked (engine/picture-url.js): a token whose picture is not one the tabletop serves
@@ -317,7 +346,7 @@ let saveTimer = null;
 // save(true) writes now and lets a failure reach the caller. A later save that fails is logged and tried again.
 function writeState() {
   const tmp = STATE_FILE + ".tmp";
-  fs.writeFileSync(tmp, JSON.stringify(state));
+  fs.writeFileSync(tmp, stateText());
   // On Windows the swap is refused for as long as another program (a backup, a virus scanner) has state.json open: try again at once
   for (let tries = 0; ; tries++) {
     try { return fs.renameSync(tmp, STATE_FILE); }
@@ -551,11 +580,47 @@ function sightShapeFor(url, v, viewers) {
   }
   return { map: url, ...(shape || { ambient: "dark", see: [] }) };
 }
+// ----- exploration: the squares each hero has seen so far on the maps vision is applied to -----
+// Recorded whenever views are about to be sent (explore), for every hero with a shown token on such a map, from the same
+// engine, grid and viewer as its sight. It only grows; it is forgotten for a deleted map or hero, a cleared vision setup, a
+// changed grid (the store also starts a hero's set anew by itself when the grid no longer matches), a campaign reset and
+// when the DM says so (forgetExplored). A hero standing where it was last recorded is not worked out again (exploredAt). When the store
+// refuses (its limits, a grid of more than 120 squares a side) play goes on without it, said once.
+const exploreLogged = new Set();
+function explore(maps) {
+  if (!maps.size) return; // vision is applied nowhere: nothing is looked up
+  let next = explored;
+  for (const [url, v] of maps) {
+    if (v.failed) continue;
+    for (const h of state.sheets) {
+      if (h.role || typeof h.id !== "string") continue;
+      const t = state.tokens.find(t => t.map === url && !t.hidden && t.sheetId === h.id); if (!t) continue;
+      const viewer = { position: { x: t.x, y: t.y }, darkvisionFeet: darkvisionFeet(h) }, key = JSON.stringify(viewer), at = url + "\n" + h.id, last = exploredAt.get(at);
+      if (last && last.v === v && last.key === key) continue;
+      exploredAt.set(at, { v, key });
+      try {
+        const kept = v.squares || (v.squares = new Map());
+        if (!kept.has(key)) { if (kept.size >= 64) kept.clear(); kept.set(key, Exploration.squaresSeen({ engine: v.engine, grid: v.grid, viewer })); }
+        next = ExplorationStore.record(next, { map: url, heroId: h.id, grid: v.grid, squares: kept.get(key) });
+      } catch (e) {
+        const text = "Exploration is not recorded for " + url + ": " + (e && e.message);
+        if (!exploreLogged.has(text) && exploreLogged.size < 500) { exploreLogged.add(text); console.error(text); }
+      }
+    }
+  }
+  if (ExplorationStore.changed(explored, next)) { explored = next; save(); }
+}
+// What a screen is sent of it: the squares its hero has explored on the map it is on, for a screen with no hero what all the
+// heroes have between them, as one line of text (Exploration.encode). Nothing when it cannot be had.
+function exploredFor(url, v, viewers, heroIds) {
+  if (v.failed) return undefined;
+  try { return Exploration.encode(ExplorationStore.table(explored, { map: url, heroIds, grid: v.grid })); } catch { return undefined; }
+}
 // What one player's screen can see on the maps vision is applied to; null for the DM and when it is applied nowhere.
 // The viewer is the hero this screen shows (c.heroId, while that sheet is still a hero) with its companions; a screen with no
 // hero gets the table view, what all the heroes see together. seen: map -> ids of the tokens sent · unseen: ids of the tokens
 // on those maps that are not sent · sees(id): false also for a token that is no longer on any map · at: for the room this
-// screen is in (its hero's, or the party's), when vision is applied there: what sightShapeFor needs.
+// screen is in (its hero's, or the party's), when vision is applied there: what sightShapeFor and exploredFor need.
 function sightFor(c, maps = visionMaps()) {
   if (c.dm || !maps.size) return null;
   const describe = h => ({ heroId: h.id, darkvisionFeet: darkvisionFeet(h), companionIds: state.sheets.filter(s => companionHero(s) === h).map(s => s.id) });
@@ -566,7 +631,7 @@ function sightFor(c, maps = visionMaps()) {
   for (const [url, v] of maps) {
     const tokens = state.tokens.filter(t => t.map === url);
     // looked from where the token filter looks from (engine/vision-runtime.js): the hero's own shown token, for the table every hero's in the room
-    if (url === room) at = [url, v, (hero ? [viewer] : heroes).flatMap(h => { const t = tokens.find(t => !t.hidden && t.sheetId === h.heroId); return t ? [{ position: { x: t.x, y: t.y }, darkvisionFeet: h.darkvisionFeet }] : []; })];
+    if (url === room) at = [url, v, (hero ? [viewer] : heroes).flatMap(h => { const t = tokens.find(t => !t.hidden && t.sheetId === h.heroId); return t ? [{ position: { x: t.x, y: t.y }, darkvisionFeet: h.darkvisionFeet }] : []; }), (hero ? [viewer] : heroes).map(h => h.heroId)];
     let list;
     try {
       if (v.failed) throw null;
@@ -593,13 +658,14 @@ function viewFor(c, sight = sightFor(c)) {
   const init = {};
   for (const [m, it] of Object.entries(state.init)) init[m] = playerInit(it, sight ? sight.seen.get(m) : undefined);
   // sight: where vision is applied to this screen's room, the shape of what it sees there. Without it everything is shown, as ever.
-  return { ...base, tokens, init, ...(sight && sight.at ? { sight: sightShapeFor(...sight.at) } : {}), encounterRolls: state.encounterRolls.filter(r => r.owner === c.name && r.status === "pending" && state.sheets.some(sh => sh.id === r.sheetId && sh.owner === c.name && sh.room === r.map)).map(({id,label,sheetId,expr,adv})=>({id,label,sheetId,expr,adv})), campaign: { round: state.campaign.round },
+  // explored: with it, the squares its hero (or the table) has seen there before.
+  return { ...base, tokens, init, ...(sight && sight.at ? { sight: sightShapeFor(...sight.at), explored: exploredFor(...sight.at) } : {}), encounterRolls: state.encounterRolls.filter(r => r.owner === c.name && r.status === "pending" && state.sheets.some(sh => sh.id === r.sheetId && sh.owner === c.name && sh.room === r.map)).map(({id,label,sheetId,expr,adv})=>({id,label,sheetId,expr,adv})), campaign: { round: state.campaign.round },
     expedition: playerExpedition(), sent: (state.sent || []).map(({ key, lair, heroes }) => ({ key, lair, heroes })) };
 }
 function send(c, msg) { c.res.write(`data: ${JSON.stringify(msg)}\n\n`); }
 function broadcast(msg, dmOnly) { for (const c of clients) if (!dmOnly || c.dm) send(c, msg); }
 // each screen gets its own view; the maps with vision are looked up once for all of them
-function broadcastState() { const maps = visionMaps(); for (const c of clients) send(c, { type: "state", state: viewFor(c, sightFor(c, maps)) }); }
+function broadcastState() { const maps = visionMaps(); explore(maps); for (const c of clients) send(c, { type: "state", state: viewFor(c, sightFor(c, maps)) }); }
 
 // who may see a chat entry: public, DM-only (secret rolls), to the DM, private to people, or a group
 function canSee(e, c) {
@@ -883,7 +949,8 @@ function act(a) {
       c.heroId = sh ? sh.id : null; // viewFor(c) reads c.heroId for what this screen's hero can see
       c.heroPick = ++heroPicks;
       presence();
-      if (visionMaps().size) send(c, { type: "state", state: viewFor(c) }); // where vision is applied, this screen's view just changed
+      const maps = visionMaps();
+      if (maps.size) { explore(maps); send(c, { type: "state", state: viewFor(c, sightFor(c, maps)) }); } // where vision is applied, this screen's view just changed
       return;
     }
     // ----- expedition groups: the DM gives each hero a group number (1-6); it is stored with the game -----
@@ -1073,15 +1140,17 @@ function act(a) {
       // an NPC or monster of the DM's: the line names its tokens, so it is said while they are still on the map
       const shown = x.role && !companionHero(x) ? state.tokens.filter(t => t.sheetId === x.id && !t.hidden).map(t => t.id) : [];
       state.sheets = state.sheets.filter(y => y !== x);
+      if (typeof forgetExplored === "function" && typeof x.id === "string" && x.id) forgetExplored(undefined, x.id); // what it had explored goes with it
       chat({ sys: true, text: `${x.name} was removed from the game.` }, shown.length ? { parts: [[shown]] } : undefined);
       dropTokens(state.tokens.filter(t => t.sheetId === x.id)); break;
     }
     case "grid": {
       if (dm && validMap(a.url)) {
-        const cols = Number(a.cols);
+        const cols = Number(a.cols), was = state.grid[a.url];
         if (!Number.isFinite(cols) || cols === 0) delete state.grid[a.url];
         else state.grid[a.url] = num(cols, 5, 120, 30);
         if (typeof dropVision === "function") dropVision(a.url); // the engine was prepared for the old grid
+        if (typeof forgetExplored === "function" && state.grid[a.url] !== was) forgetExplored(a.url); // and the explored squares were the old grid's
       }
       break;
     }
@@ -1337,6 +1406,7 @@ function act(a) {
       if (!dm) return;
       if (typeof backupBeforeReset === "function") backupBeforeReset(); // source-extraction tests run this case without the helper
       if (typeof dropVision === "function") dropVision();
+      if (typeof forgetExplored === "function") forgetExplored(); // a new night: nothing is explored yet
       const first = (catalog().maps[0] || {}).url || state.map;
       state.campaign = { round: 0, trust: 0, essences: [], clues: [false, false, false, false, false], lockL: null };
       state.expedition = null; state.visits = {}; state.progress = {}; state.init = {}; state.encounterRolls = []; state.monsterCombatRolls = [];
@@ -1361,6 +1431,14 @@ function act(a) {
       state.chat = [];
       broadcast({ type: "chatReset" });
       chat({ sys: true, text: "🕰 A new night begins. The Grandfather Clock reads 7:00 PM." });
+      break;
+    }
+    // the DM has the heroes forget what they explored: on one map, for one hero, or (neither named) everywhere
+    case "forgetExploration": {
+      if (!dm || typeof forgetExplored !== "function") return;
+      if (a.map !== undefined && !validMap(a.map)) return;
+      if (a.heroId !== undefined && !state.sheets.some(s => s.id === a.heroId && !s.role && typeof s.id === "string")) return;
+      forgetExplored(a.map, a.heroId);
       break;
     }
     case "campaign": {
@@ -1428,7 +1506,7 @@ function backupBeforeReset() {
   const stamp = new Date().toISOString().replace(/[:.]/g, "-");
   let written = false;
   for (let i = 0; i < 20 && !written; i++) {
-    try { fs.writeFileSync(path.join(DATA, `state-before-reset-${stamp}${i ? "-" + (i + 1) : ""}.json`), JSON.stringify(state), { flag: "wx" }); written = true; }
+    try { fs.writeFileSync(path.join(DATA, `state-before-reset-${stamp}${i ? "-" + (i + 1) : ""}.json`), typeof stateText === "function" ? stateText() : JSON.stringify(state), { flag: "wx" }); written = true; }
     catch (e) { if (e.code !== "EEXIST") throw Error("The game could not be backed up first (" + e.message + "), so it was not reset."); }
   }
   if (!written) throw Error("The game could not be backed up first, so it was not reset.");
@@ -1647,6 +1725,7 @@ function mapConfigAction(a) {
   if (!a || typeof a!=="object" || Array.isArray(a) || !validMap(a.url)) throw new Error("Unknown map");
   const keys = a.type==="save" ? ["type","url","configuration"] : a.type==="toggle" ? ["type","url","enabled"] : ["type","url"];
   if(Object.keys(a).some(k=>!keys.includes(k))) throw new Error("Unknown map configuration action field");
+  const gridOf=()=>{ try { return JSON.stringify(resolvedMapConfig(a.url).configuration?.grid ?? null); } catch { return "?"; } }, gridBefore=gridOf();
   if(a.type==="save") {
     const config=MapConfiguration.validateEnvelope(a.configuration,a.url);
     if (config.grid) {
@@ -1686,7 +1765,10 @@ function mapConfigAction(a) {
     try { save(true); } catch(e) { state.visionEnabled=previous; throw e; }
   } else throw new Error("Unknown map configuration action");
   catCache=null; dropVision(a.url);
-  return mapConfigStatus(a.url);
+  // What the heroes explored there is forgotten when the grid it was counted in changed, and when the vision setup is gone.
+  const status=mapConfigStatus(a.url);
+  if(a.type==="clear" || !status.visionSetup || gridOf()!==gridBefore) { const was=explored; forgetExplored(a.url); if(explored!==was) save(); }
+  return status;
 }
 function mapDM(req) {
   return req.headers["x-role"] === "dm" && [...clients].some(c => c.dm && c.name === clean(req.headers["x-name"]));
@@ -1818,7 +1900,8 @@ function route(req, res, url, p) {
     if (hero) { c.heroId = hero.id; c.heroPick = ++heroPicks; }
     // you: the name this screen is connected under (a guest's may differ from the one it asked for) and its connection id,
     // which only this screen is told and which it sends back with its hero choice
-    const sight = sightFor(c);
+    const maps = visionMaps(); explore(maps);
+    const sight = sightFor(c, maps);
     send(c, { type: "hello", you: { name: c.name, connection: c.id }, catalog: catalogFor(c), state: { ...viewFor(c, sight), chat: chatHistory(c, sight) } });
     clients.add(c); presence(); req.on("close", () => { clients.delete(c); presence(); }); return;
   }
@@ -1896,6 +1979,7 @@ function route(req, res, url, p) {
           if (!start) { res.writeHead(409); return res.end("A campaign start map is required before deletion"); }
           // Prepare relocation on a copy; retain the original state if preparation or persistence fails.
           const previous = state;
+          let undoForget = null;
           state = JSON.parse(JSON.stringify(state));
           try {
           for (const sh of state.sheets.filter(sh => !sh.role && sh.room === map.url)) moveHero(sh, start.url);
@@ -1906,10 +1990,11 @@ function route(req, res, url, p) {
           if (state.map === map.url) state.map = start.url;
           delete state.grid[map.url]; delete state.init[map.url]; delete state.progress[map.url];
           delete state.visionEnabled[map.url];
+          if (typeof forgetExplored === "function") undoForget = forgetExplored(map.url); // saved with the rest just below
           state.encounterRolls = state.encounterRolls.filter(r => r.map !== map.url);
           state.monsterCombatRolls = state.monsterCombatRolls.filter(r => r.map !== map.url);
           save(true);
-          } catch (e) { state = previous; throw e; }
+          } catch (e) { state = previous; if (undoForget) undoForget(); throw e; }
           // The persisted state no longer references this room. If moving the
           // image out of the catalog fails, the intact map remains retryable,
           // but clients must still receive the already-saved relocation.

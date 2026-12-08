@@ -419,7 +419,7 @@ test("a configuration that cannot be read fails closed: a screen gets its own to
   assert.deepEqual(again.names(HALL), TWO);
 });
 
-test("nothing of it is saved: state.json is the same bytes, apart from the preference the toggle stores", async t => {
+test("state.json is the same bytes, apart from the preference the toggle stores and what the heroes explored", async t => {
   const f = await fixture(t, { enabled: false });
   const before = await f.saved();
   assert.deepEqual(JSON.parse(before).visionEnabled, {});
@@ -434,10 +434,16 @@ test("nothing of it is saved: state.json is the same bytes, apart from the prefe
   await until("filtered views", () => one.names(HALL).join() === ONE.join());
   const during = JSON.parse(await f.saved());
   assert.deepEqual(during.visionEnabled, { [HALL]: true });
-  assert.equal(JSON.stringify({ ...during, visionEnabled: {} }), before.toString("utf8"), "with vision on: only the stored preference differs");
+  // what the heroes explored while vision was applied is saved under one key of its own (exploration-persist.test.js)
+  assert.deepEqual(Object.keys(during.exploration.maps), [HALL]);
+  const { exploration, ...rest } = during;
+  assert.equal(JSON.stringify({ ...rest, visionEnabled: {} }), before.toString("utf8"), "with vision on: only the stored preference and the exploration differ");
   await f.config({ type: "toggle", url: HALL, enabled: false });
   await until("the whole list", () => one.names(HALL).join() === PUBLIC.join());
-  assert.equal(Buffer.compare(await f.saved(), before), 0, "and off again: the same bytes");
+  const after = JSON.parse(await f.saved());
+  assert.deepEqual(after.exploration, exploration, "switched off: what was explored is kept");
+  delete after.exploration;
+  assert.equal(JSON.stringify(after), before.toString("utf8"), "and off again: the same bytes otherwise");
 });
 
 test("runtimeActive is true only while players really are sent the filtered room", async t => {
