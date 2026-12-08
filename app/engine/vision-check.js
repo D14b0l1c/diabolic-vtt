@@ -63,7 +63,7 @@ function check({config,grid,picture,arrival=[]}){
   const node=p=>{const k=p.x+","+p.y;if(!nodes.has(k))nodes.set(k,{p,edges:[]});return nodes.get(k);};
   for(const w of walls){
     if(distance(w.a,w.b)===0)continue;
-    const a=node(w.a),b=node(w.b),e={a,b};a.edges.push(e);b.edges.push(e);edges.push(e);
+    const a=node(w.a),b=node(w.b),e={a,b,wall:w};a.edges.push(e);b.edges.push(e);edges.push(e);
   }
   const visited=new Set(),loops=[];
   // A loop whose every wall runs along a picture edge (within half a square,
@@ -84,7 +84,7 @@ function check({config,grid,picture,arrival=[]}){
     const door=segments.some(s=>s.kind==="door"&&ends(s).some(p=>component.some(e=>on(p,{a:e.a.p,b:e.b.p}))));
     let area=0;for(let i=0;i<poly.length;i++)area+=cross(poly[i],poly[(i+1)%poly.length]);
     const along=component.map(sides),whole=along.every(s=>s.includes(true))&&[0,1,2,3].every(i=>along.some(s=>s[i]));
-    loops.push({poly,door,whole,area:Math.abs(area)*width*height/(2*square*square)});
+    loops.push({poly,door,whole,area:Math.abs(area)*width*height/(2*square*square),wall:first.wall});
   }
   function contains(poly,p){
     let hit=false;
@@ -100,11 +100,24 @@ function check({config,grid,picture,arrival=[]}){
     else if(loops.some(l=>!l.door&&l.area<1&&contains(l.poly,p)))add("problem","light-small-room","This light is inside a closed space smaller than one square.",{kind:"light",index,point:copy(p)});
   });
   const positions=Array.isArray(arrival)?arrival:[];
+  const trappedLoops=new Set();
   positions.forEach((p,index)=>{
     if(!inside(p)){add("problem","arrival-outside","A hero arrival point is outside the picture.",{index});return;}
     if(blockers.some(s=>on(p,s)))add("problem","arrival-on-wall","A hero would arrive on a wall or closed door.",{index,point:copy(p)});
-    else if(loops.some(l=>!l.door&&!l.whole&&contains(l.poly,p)))add("problem","arrival-trapped","A hero would arrive inside walls with no door.",{index,point:copy(p)});
+    else{
+      const trapped=loops.filter(l=>!l.door&&!l.whole&&contains(l.poly,p));
+      if(trapped.length){
+        add("problem","arrival-trapped","A hero would arrive inside walls with no door.",{index,point:copy(p)});
+        for(const l of trapped)trappedLoops.add(l);
+      }
+    }
   });
+  // The existing view can select one wall and mark every corner of a loop.
+  // A trapped arrival is already a stronger finding for that same loop.
+  for(const l of loops){
+    if(!l.door&&!l.whole&&l.area>=1-EPS&&!trappedLoops.has(l))
+      add("advice","room-no-door","A closed room has no door. Nobody can see into it or walk in.",{...ref(l.wall),points:l.poly.map(copy)});
+  }
   if(config.ambient==="dark"&&!lights.some(l=>l?.dimFeet>0))
     add("advice","dark","This room has no light. Only heroes with darkvision can see.");
   const empty=!segments.length&&!lights.length&&config.ambient==="bright";
