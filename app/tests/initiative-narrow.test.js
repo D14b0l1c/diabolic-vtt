@@ -25,6 +25,7 @@ function fixture(dm) {
   const state = { init: { room: { round: 2, turn: 7, order } }, tokens: [] };
   const render = vm.runInNewContext(source.slice(0, source.indexOf('$("#initBar").addEventListener')) + "\nrenderInit", {
     $: selector => selector === "#stage" ? stage : bar, state, viewMap: () => "room", document, isDM: () => dm, esc: String,
+    HeroCues: require("../client/hero-cues.js"), me: { name: "Player" }, playing: () => null,
     window: { addEventListener: (type, fn) => { resizeHandlers[type] = fn; } },
     ResizeObserver: function(fn) { resizeHandlers.observer = fn; this.observe = el => observed.push(el); }
   });

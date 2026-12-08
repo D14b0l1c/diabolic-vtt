@@ -46,7 +46,8 @@
           <p class="hint">Compare hiding creatures' Stealth to opposing passive Perception when applicable. Identify who is surprised. No separate surprise round.</p>
           <label><input type="checkbox" id="lcPosition"> Place heroes and monsters; establish distances and terrain</label>
           <label><input type="checkbox" id="lcReady"> Resolve applicable entry checks, traps and twists</label>
-          <button id="lcStart" class="enc">Roll initiative and begin combat</button>
+          <button id="lcAsk" class="enc" title="Monsters, NPCs and companions are rolled now. Each player rolls for their own hero; you can roll for anyone who is missing.">Ask players to roll initiative</button>
+          <button id="lcStart" class="mini" title="Rolls for everybody at once, heroes too">Roll for everyone and begin combat</button>
           <p id="lcWhy" class="hint" role="status"></p>
           <p class="hint">Heroes use Dexterity and applicable bonuses. Campaign monsters use their existing scaled initiative. The DM can edit initiative totals.</p>
         </div>
@@ -70,7 +71,7 @@
           <button id="lcNext" class="enc">Finish turn / next participant</button>
           <button id="lcEnd" class="mini">End this room's combat</button>
         </div>
-        <details><summary>After battle</summary><p>Confirm the encounter is resolved; consult the lair notes for Essence containment, rewards, reunion and rest. Ending initiative does not award rewards or advance the expedition clock.</p></details>
+        <div id="afterFight"></div>
         <p id="lcStatus" role="status" class="hint"></p>
       </details>
     </section>
@@ -194,7 +195,7 @@
           <h4>How to play</h4>
           <p>Say what your hero wants to do. The DM tells you if you need to roll and which button to tap. A high roll is good.</p>
           <p>When the DM asks <i>you</i> for a roll, a box appears here with one <b>Roll</b> button. Tap it once.</p>
-          <p>In a fight everyone takes turns. A green banner above the map tells you when it is your turn: move your token, then do one thing, like attack. If you play more than one hero, an orange banner tells you when another of your heroes is up in a different room.</p>
+          <p>In a fight everyone takes turns. When the DM asks for initiative, tap <b>Roll initiative</b> once. A green banner above the map tells you when it is your turn: move your token, then do one thing, like attack, then tap <b>End my turn</b>. If you play more than one hero, an orange banner tells you when another of your heroes is up in a different room.</p>
           <p>If you get hurt, type the number and tap <b>I got hurt</b>. At 0 health you are knocked out and the panel shows what to roll.</p>
           <p class="hint">The game uses the 2014 fifth edition rules. Free rules: <a href="https://www.dndbeyond.com/sources/dnd/basic-rules-2014" target="_blank" rel="noopener noreferrer">2014 basic rules</a>.</p>
         </details>
@@ -252,6 +253,7 @@
       </section>
       <section>
         <h3>Initiative <small>(this room)</small></h3>
+        <button id="initAsk" class="mini" title="Monsters, NPCs and companions are rolled now. Each player rolls for their own hero; you can roll for anyone who is missing.">Ask players to roll initiative</button>
         <button id="initRoll" class="mini">Roll initiative for everyone here</button>
         <button id="removeDefeated" class="mini" title="Take the monsters at 0 HP in this room off the map. Heroes, NPCs and companions stay.">Remove defeated monsters</button>
       </section>
@@ -286,6 +288,7 @@
 <script src="tokenmaker.js"></script>
 <script src="sheet-roles.js"></script>
 <script src="hero-cues.js"></script>
+<script src="expedition.js"></script>
 <script src="app.js"></script>
 <script src="class-text.js"></script>
 <script src="sheet.js"></script>

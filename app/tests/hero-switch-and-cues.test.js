@@ -12,6 +12,7 @@ const read = rel => fs.readFileSync(path.join(__dirname, "..", rel), "utf8").rep
 const app = read("client/app.js"), player = read("client/player.js"), sheetJs = read("client/sheet.js");
 const Roles = require("../client/sheet-roles.js");
 const Cues = require("../client/hero-cues.js");
+const Expedition = require("../client/expedition.js");
 const plain = v => JSON.parse(JSON.stringify(v));
 const slice = (text, from, to) => { const i = text.indexOf(from), j = to ? text.indexOf(to, i) : text.length; assert.ok(i >= 0 && j > i, "marker: " + from); return text.slice(i, j); };
 const esc = v => String(v ?? "").replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
@@ -44,7 +45,8 @@ function playerPage(state, who = "Player one", playing = "hb") {
     $: sel => elements[sel] || (elements[sel] = element()),
     document: { body: { classList: { toggle() {} } }, activeElement: null, querySelectorAll: () => [], createElement: element },
     state, catalog: { maps: MAPS, monsters: [] }, me: { name: who, role: "player" }, users: [], sel: "tb",
-    SheetRoles: Roles, HeroCues: Cues, esc, structuredClone, console,
+    SheetRoles: Roles, HeroCues: Cues, Expedition, esc, structuredClone, console,
+    endMyTurn: (map, sheetId) => { sent.push({ type: "initDone", map, sheetId }); },
     localStorage: { getItem: k => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); } },
     isDM: () => false, phone: () => false,
     send: a => { sent.push(plain(a)); return Promise.resolve({ ok: true }); },
@@ -54,7 +56,7 @@ function playerPage(state, who = "Player one", playing = "hb") {
     renderMonsterCombat: () => calls.push("monsterCombat"), renderLairGroups: () => calls.push("lairGroups"), renderLairCombatGuide: () => calls.push("combatGuide"),
     renderSheets: () => calls.push("sheets"), addLog: () => {}, openSheet() {}, heroWizard() {}, confirm: () => true,
     ABILS: [["str", "Strength"], ["dex", "Dexterity"]], mod: s => Math.floor((s - 10) / 2), prof: () => 2, sg: n => (n >= 0 ? "+" : "") + n,
-    setTimeout: () => 0, clearTimeout() {},
+    setTimeout: () => 0, clearTimeout() {}, toldPlaying: null,
   });
   vm.runInContext([
     slice(app, "function playing()", "// ---------- join ----------"),
@@ -249,8 +251,8 @@ test("the turn banners: one tap to the hero who is up elsewhere, no orders for a
   assert.equal(p.turn.hidden, false);
   const rows = p.turn.innerHTML.split('<div class="cue').slice(1);
   assert.equal(rows.length, 2);
-  assert.match(rows[0], /^ other"><span>It is Hero A's turn in 19 Den\.<\/span><button data-switch="ha">Switch to Hero A<\/button><button class="cue-x" data-x="\/l19\|2\|0\|ha"/);
-  assert.match(rows[1], /^"><span>Your turn, Hero B! Move, then do one thing\.<\/span><button class="cue-x"/);
+  assert.match(rows[0], /^ other"><span>It is Hero A's turn in 19 Den\.<\/span><button data-end="ha" data-map="\/l19">End my turn<\/button><button data-switch="ha">Switch to Hero A<\/button><button class="cue-x" data-x="\/l19\|2\|0\|ha"/);
+  assert.match(rows[1], /^"><span>Your turn, Hero B! Move, then do one thing\.<\/span><button data-end="hb" data-map="\/l16">End my turn<\/button><button class="cue-x"/);
   assert.deepEqual(p.toasts, ["Hero A's turn in 19 Den!"], "announced once");
   p.run("renderInit()");
   assert.equal(p.toasts.length, 1);
@@ -394,4 +396,149 @@ test("the Roll button for death saves on an open sheet only rolls at 0 health, f
   vm.runInContext("openSheet", ctx)("hb");
   await click();
   assert.deepEqual(sent, [{ type: "roll", expr: "1d20", adv: "", label: "Hero B: Death save" }]);
+});
+
+// ----- groups, initiative and presence on the player's screen -----
+test("the hero panel, the My heroes strip and the chooser show each hero's group and door", () => {
+  // before the roll: Hero A alone in group 2, Hero B with Hero C in group 1
+  const st = world({ teams: { ha: 2, hb: 1, hc: 1 }, expedition: null, campaign: { round: 2 } });
+  const p = playerPage(st);
+  p.run("renderMyHero()");
+  assert.match(p.box.innerHTML, /<div class="mh-group"><b>Expedition round 3 of 10<\/b><span>Group 1 with Hero C · waiting for the Devil's Die<\/span><\/div>/);
+  assert.match(p.box.innerHTML, /<span>Hero A<\/span><small>19 Den · Health 10\/10<\/small><small class="mh-grp">Group 2<\/small><\/button>/);
+  // after the roll
+  st.expedition = { round: 3, groups: [{ g: 1, heroes: ["hb", "hc"], door: 9, lair: "16 Lair" }, { g: 2, heroes: ["ha"], door: 4, lair: "19 Den" }] };
+  p.run("renderMyHero()");
+  assert.match(p.box.innerHTML, /<span>Group 1 with Hero C → Door 9: 16 Lair<\/span>/);
+  assert.match(p.box.innerHTML, /<span>Hero A<\/span><small>19 Den · Health 10\/10<\/small><small class="mh-grp">Group 2 → Door 4<\/small>/);
+  assert.match(p.box.innerHTML, /<span>Hero B \(playing\)<\/span><small>16 Lair · Health 10\/10<\/small><small class="mh-grp">Group 1 → Door 9<\/small>/);
+  p.click({ a: "switch" });
+  assert.match(p.box.innerHTML, /<small>19 Den · Health 10\/10 · Yours<\/small><small class="mh-grp">Group 2 → Door 4<\/small><\/span><\/button>/);
+  assert.match(p.box.innerHTML, /<small>16 Lair · Health 10\/10 · Player: Player two<\/small><small class="mh-grp">Group 1 → Door 9<\/small>/);
+  p.click({ pick: "ha" });
+  assert.match(p.box.innerHTML, /<span>Group 2 \(on their own\) → Door 4: 19 Den<\/span>/);
+  // a screen that was told nothing about groups shows no group box
+  const old = playerPage(world());
+  old.run("renderMyHero()");
+  assert.equal(/mh-group|mh-grp/.test(old.box.innerHTML), false);
+});
+
+test("Roll initiative feeds the tracker when the DM has one open, and the hero's player can end the turn from the panel", () => {
+  const order = extra => ({ "/l16": { round: 1, turn: 0, order: [{ id: "i1", tokenId: "tc", name: "Hero C", hero: true, value: 15 }, { id: "i2", tokenId: "tb", name: "Hero B", hero: true, ...extra }], ...(extra.pending ? { waiting: true } : {}) } });
+  const st = world({ init: order({ pending: true }) });
+  const p = playerPage(st);
+  p.run("renderMyHero()");
+  assert.match(p.box.innerHTML, /<button class="mh-big go" data-a="init">Roll initiative <small>\(the DM is waiting for your roll\)<\/small><\/button>/);
+  assert.equal(p.box.innerHTML.includes("End my turn"), false);
+  p.click({ a: "init" });
+  assert.deepEqual(p.sent, [{ type: "initMine", sheetId: "hb" }], "no chat-only roll: the value goes into the tracker");
+  // rolled: the value is shown and there is nothing more to roll
+  st.init = order({ value: 12 });
+  p.run("renderMyHero()");
+  assert.match(p.box.innerHTML, /<p class="mh-init">Initiative: <b>12<\/b>/);
+  assert.equal(p.box.innerHTML.includes('data-a="init"'), false);
+  p.click({ a: "init" });
+  assert.equal(p.sent.length, 1);
+  // a fight is on without this hero: join it
+  st.init = { "/l16": { round: 1, turn: 0, order: [{ id: "i1", tokenId: "tc", name: "Hero C", hero: true, value: 15 }] } };
+  p.run("renderMyHero()");
+  assert.match(p.box.innerHTML, /data-a="init">Roll initiative <small>\(join the fight\)<\/small>/);
+  p.click({ a: "init" });
+  assert.deepEqual(p.sent.at(-1), { type: "initMine", sheetId: "hb" });
+  // Hero B is up: End my turn, for exactly that hero in that room
+  st.init = order({ value: 12 }); st.init["/l16"].turn = 1;
+  p.run("renderMyHero()");
+  assert.match(p.box.innerHTML, /<button class="mh-big go" data-a="endTurn">End my turn<\/button>/);
+  p.click({ a: "endTurn" });
+  assert.deepEqual(p.sent.at(-1), { type: "initDone", map: "/l16", sheetId: "hb" });
+  // the banners end the turn too, also for a hero in another room
+  st.init["/l19"] = { round: 3, turn: 0, order: [{ id: "i9", tokenId: "ta", name: "Hero A", hero: true, value: 9 }] };
+  p.run("renderInit()");
+  p.clickTurn({ end: "ha", map: "/l19" });
+  assert.deepEqual(p.sent.at(-1), { type: "initDone", map: "/l19", sheetId: "ha" });
+  // with no tracker in the room it is the plain roll in the chat, with the same modifier
+  st.init = {}; st.sheets[1].abil.dex = 16;
+  p.click({ a: "init" });
+  assert.deepEqual(p.sent.at(-1), { type: "roll", expr: "1d20+3", adv: "", label: "Hero B: Initiative" });
+  assert.match(player, /return d20\(s, HeroCues\.initMod\(s\), "Initiative"\);/);
+  assert.equal(/mod\(s\.abil\.dex\)/.test(player), false, "one function for the initiative modifier");
+});
+
+test("a banner tells a player that another of their heroes was sent into a lair, with one tap to switch", () => {
+  const st = world({ sent: [{ key: "k1", lair: "19 Den", heroes: ["ha"] }] });
+  const p = playerPage(st); // playing Hero B
+  p.run("renderInit()");
+  assert.equal(p.turn.hidden, false);
+  assert.equal(p.turn.innerHTML, `<div class="cue other sent"><span>Hero A's group was sent to 19 Den.</span><button data-switch="ha">Switch to Hero A</button><button class="cue-x" data-x="sent|k1|ha" title="Hide this banner" aria-label="Hide this banner">✕</button></div>`);
+  assert.deepEqual(p.toasts, ["Hero A's group was sent to 19 Den."]);
+  p.run("renderInit()");
+  assert.equal(p.toasts.length, 1, "announced once");
+  // one tap: now playing the hero who went in, and the banner is gone
+  p.clickTurn({ switch: "ha" });
+  assert.equal(p.store["dvtt-play"], "ha");
+  p.run("renderInit()");
+  assert.equal(p.turn.hidden, true);
+  // back to Hero B: it shows again and can be dismissed; it does not come back for the same sending
+  p.click({ pick: "hb" }); p.run("renderInit()");
+  assert.equal(p.turn.hidden, false);
+  p.clickTurn({ x: "sent|k1|ha" });
+  assert.equal(p.turn.hidden, true);
+  p.run("renderInit()");
+  assert.equal(p.turn.hidden, true);
+  // both heroes in the same group: nothing; the group is back in the hall: nothing
+  st.sent = [{ key: "k2", lair: "16 Lair", heroes: ["ha", "hb", "hc"] }];
+  p.run("renderInit()");
+  assert.equal(p.turn.hidden, true);
+  st.sent = [{ key: "k3", lair: "19 Den", heroes: ["ha"] }]; p.run("renderInit()");
+  assert.equal(p.turn.hidden, false);
+  st.sent = []; p.run("renderInit()");
+  assert.equal(p.turn.hidden, true);
+  // a player with one hero is never shown one
+  const solo = playerPage(world({ sent: [{ key: "k1", lair: "19 Den", heroes: ["ha"] }] }), "Player two", "hc");
+  solo.run("renderInit()");
+  assert.equal(solo.turn.hidden, true);
+});
+
+test("the browser tells the server which hero it is playing: when it changes, and again after reconnecting", () => {
+  const p = playerPage(world());
+  p.run("tellPlaying()"); p.run("tellPlaying()");
+  assert.deepEqual(p.sent, [{ type: "playing", id: "hb" }], "once");
+  p.store["dvtt-play"] = "ha";
+  p.run("tellPlaying()");
+  assert.deepEqual(p.sent.at(-1), { type: "playing", id: "ha" });
+  p.run("toldPlaying = null; tellPlaying()"); // what a new connection does
+  assert.equal(p.sent.length, 3);
+  assert.equal(p.store["dvtt-play"], "ha", "the browser stays the source of the choice");
+  // the hero is deleted: the screen falls back to the player's other hero and says so
+  p.ctx.state.sheets = p.ctx.state.sheets.filter(s => s.id !== "ha");
+  p.run("tellPlaying()");
+  assert.deepEqual(p.sent.at(-1), { type: "playing", id: "hb" });
+  // somebody with no hero says so once
+  const fresh = playerPage(world(), "Newcomer", "");
+  fresh.run("tellPlaying()"); fresh.run("tellPlaying()");
+  assert.deepEqual(fresh.sent, [{ type: "playing", id: "" }]);
+  // it is sent whenever the sheets are drawn, which every state update and every hero switch does; a new connection asks again
+  assert.match(player, /renderSheets = function \(\) \{ renderSheetsBase\(\); renderMyHero\(\); tellPlaying\(\); \};/);
+  assert.match(app, /if \(m\.type === "hello"\) \{ toldPlaying = null;/);
+  assert.match(player, /function tellPlaying\(\) \{\n  if \(isDM\(\)\) return;/);
+});
+
+test("a banner asks for the initiative roll of each waiting hero of mine, in any room, with its own Roll button", () => {
+  const st = world({ init: {
+    "/l16": { round: 1, turn: 0, waiting: true, order: [{ id: "i1", tokenId: "tb", name: "Hero B", hero: true, pending: true }, { id: "i2", tokenId: "tc", name: "Hero C", hero: true, pending: true }] },
+    "/l19": { round: 1, turn: 0, waiting: true, order: [{ id: "i3", tokenId: "tm", name: "???", hidden: true }, { id: "i4", tokenId: "ta", name: "Hero A", hero: true, pending: true }] } } });
+  assert.deepEqual(Cues.askCues(st, "Player one", "hb").map(c => [c.hero.name, c.map, c.key]), [["Hero A", "/l19", "ask|/l19|ha"], ["Hero B", "/l16", "ask|/l16|hb"]]);
+  assert.deepEqual(Cues.askCues(st, "Player two", "hc").map(c => c.hero.name), ["Hero C"]);
+  const p = playerPage(st); // playing Hero B in lair 16
+  p.run("renderInit()");
+  const rows = p.turn.innerHTML.split('<div class="cue').slice(1);
+  assert.equal(rows.length, 2, "no turn banner while rolls are awaited");
+  assert.match(rows[0], /^ other ask"><span>The DM is waiting for Hero A's initiative roll\.<\/span><button data-roll="ha">Roll initiative<\/button>/);
+  assert.match(rows[1], /^ ask"><span>Roll initiative, Hero B!<\/span><button data-roll="hb">Roll initiative<\/button>/);
+  p.clickTurn({ roll: "ha" });
+  assert.deepEqual(p.sent, [{ type: "initMine", sheetId: "ha" }], "rolled without leaving the hero on screen");
+  // once rolled the banner is gone
+  Object.assign(st.init["/l19"].order[1], { pending: undefined, value: 14 }); delete st.init["/l19"].waiting;
+  p.run("renderInit()");
+  assert.equal(p.turn.innerHTML.includes('data-roll="ha"'), false);
 });

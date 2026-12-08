@@ -448,7 +448,7 @@ test("the clue tracker unlocks by the highest count reached, not the current one
     $: el, document: { addEventListener() {}, activeElement: null }, localStorage: { getItem: () => null, setItem() {} },
     state, isDM: () => true, catalog: { ...dmCatalog, monsters: [] },
     fetch: async url => ({ ok: true, text: async () => campText(decodeURI(url.replace(/^\/content\//, ""))) }),
-    dieBox: () => ""
+    dieBox: () => "", Expedition: require("../client/expedition.js")
   });
   vm.runInContext(client("notes.js") + "\n" + client("story.js"), context);
   const unlocked = vm.runInContext("cluesUnlocked", context);
