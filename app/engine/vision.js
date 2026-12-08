@@ -8,9 +8,9 @@
   const EPS = 1e-10, ANGLE_EPS = 1e-7, TAU = 2 * Math.PI;
   const LIMITS = Object.freeze({ segments: 500, lights: 64, crossings: 128, rayTests: 4500000, radiusFeet: 100000, imageDimension: 100000, squaresAcross: 120 });
   const levels = ["dark", "dim", "bright"];
-  function record(v, keys, label) {
+  function record(v, keys, label, optional = []) {
     if (!v || typeof v !== "object" || Array.isArray(v) || ![Object.prototype, null].includes(Object.getPrototypeOf(v))) throw new TypeError(label + " must be a plain object");
-    for (const k of Reflect.ownKeys(v)) if (!keys.includes(k)) throw new TypeError(label + ": unknown field " + String(k));
+    for (const k of Reflect.ownKeys(v)) if (!keys.includes(k) && !optional.includes(k)) throw new TypeError(label + ": unknown field " + String(k));
     for (const k of keys) if (!Object.prototype.hasOwnProperty.call(v, k)) throw new TypeError(label + ": missing field " + k);
   }
   function number(v, min, max, label) {
@@ -27,12 +27,21 @@
     for (let i = 0; i < v.length; i++) if (!Object.prototype.hasOwnProperty.call(v, i)) throw new TypeError(label + " must not contain holes");
     return v;
   }
+  // A door may also be locked or secret. Both are optional and stored only when true, so a setup without them is unchanged.
+  // Neither changes sight or movement here: a closed door blocks and an open one does not, whatever its kind.
+  const DOOR_FLAGS = ["locked", "secret"];
   function segment(v, label, door = false) {
-    record(v, door ? ["a", "b", "state"] : ["a", "b"], label);
+    record(v, door ? ["a", "b", "state"] : ["a", "b"], label, door ? DOOR_FLAGS : []);
     const a = point(v.a, label + ".a"), b = point(v.b, label + ".b");
     if (a.x === b.x && a.y === b.y) throw new RangeError(label + ": zero-length segment");
     if (door && !["open", "closed"].includes(v.state)) throw new RangeError(label + ".state must be open or closed");
-    return door ? { a, b, state: v.state } : { a, b };
+    if (!door) return { a, b };
+    const out = { a, b, state: v.state };
+    for (const k of DOOR_FLAGS) if (Object.prototype.hasOwnProperty.call(v, k)) {
+      if (typeof v[k] !== "boolean") throw new TypeError(label + "." + k + " must be true or false");
+      if (v[k]) out[k] = true;
+    }
+    return out;
   }
   function validateConfig(v) {
     record(v, ["ambient", "walls", "doors", "windows", "lights"], "vision");

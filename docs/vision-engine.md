@@ -16,7 +16,7 @@ All fields are required, unknown fields rejected. Coordinates are normalized ima
 }
 ```
 
-Ambient: bright, dim or dark. Door state: open or closed. Windows block movement but not sight. Bright and dim radii are distances from the source, not additive; 0 <= brightFeet <= dimFeet <= 100000. At most 500 total segments and 64 lights, subject to the combined complexity limit below. Zero-length segments rejected, overlaps allowed. All numeric inputs finite, no string coercion.
+Ambient: bright, dim or dark. Door state: open or closed. A door may also have `locked: true` and `secret: true` (optional booleans, kept only when true); they do not change sight, light or movement. Windows block movement but not sight. Bright and dim radii are distances from the source, not additive; 0 <= brightFeet <= dimFeet <= 100000. At most 500 total segments and 64 lights, subject to the combined complexity limit below. Zero-length segments rejected, overlaps allowed. All numeric inputs finite, no string coercion.
 
 Grid: `{squaresAcross: 30, width: 1500, height: 1000}`, integer columns 5–120, integer image dimensions 1–100000 pixels. Five feet per square. A distance in feet maps to normalized x = feet/(5*columns), y = x*width/height. Coordinates use the same square-pixel convention as the existing VTT grid.
 

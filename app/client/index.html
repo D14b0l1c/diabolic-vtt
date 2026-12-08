@@ -274,7 +274,7 @@
           <button id="mapEditorOpen" class="mini" disabled>Edit walls and lights</button>
           <small id="mapEditorNotice" role="status"></small>
           <div id="mapEditorPanel" hidden>
-            <p class="hint">Draw walls where heroes cannot see through. Doors can be opened and closed during play: click the round door marker on the map.<br>Windows stop movement but not sight. Lights matter in dim or dark rooms. Players never see these lines.</p>
+            <p class="hint">Draw walls where heroes cannot see through. Doors can be opened and closed during play: click the round door marker on the map (Shift+click locks or unlocks it).<br>Windows stop movement but not sight. Lights matter in dim or dark rooms. Players never see these lines.</p>
             <div id="mapEditorTools" role="group" aria-label="Drawing tools">
               <button class="mini" data-tool="select" aria-pressed="true">Select / Move (V)</button>
               <button class="mini" data-tool="wall" aria-pressed="false">Wall (W)</button>
@@ -298,6 +298,8 @@
               <button class="mini" data-action="convert" data-kind="window">Make it a window</button>
               <button class="mini" data-action="split">Put a door here</button>
               <button class="mini" data-action="door">Open this door</button>
+              <span id="mapEditorDoorKinds" class="gridrow"><label>Locked <input id="mapEditorLocked" type="checkbox"></label>
+                <label>Secret (players see a wall) <input id="mapEditorSecret" type="checkbox"></label></span>
               <span id="mapEditorLightFields" class="gridrow"><label>Bright (feet) <input id="mapEditorSelBright" type="number" min="0" step="5"></label>
                 <label>Dim (feet) <input id="mapEditorSelDim" type="number" min="0" step="5"></label></span>
               <button class="mini" data-action="delete">Delete (Del)</button>

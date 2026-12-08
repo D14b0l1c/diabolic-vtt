@@ -54,6 +54,8 @@ A vision setup tells the game how to work out what a hero can see. It is separat
 | Wall | Blocks sight and light. |
 | Closed door | Blocks sight and light like a wall. |
 | Open door | Allows sight and light through the opening. |
+| Locked door | A door the DM has marked as locked. It blocks sight and light like any closed door. Only the DM opens, closes, locks and unlocks doors. |
+| Secret door | A closed door the DM has marked as secret. It blocks sight and light like a wall, and players are sent nothing about it. Once opened it is an ordinary door. |
 | Window | Allows sight and light through. The vision engine treats it as a movement barrier, but movement enforcement is not yet in play. |
 | Light | Illuminates an area around a point, unless a wall or closed door blocks the light. |
 | Ambient light | Sets the normal lighting for the whole room. |
@@ -114,6 +116,8 @@ Use Select / Move (V). Click the wall where the opening should go. Choose **Put 
 
 You can also select a line and choose **Make it a wall**, **Make it a door** or **Make it a window**. This changes its type without moving its ends. Use **Open this door** or **Close this door** to set a selected door's state in the editor.
 
+A selected door also has two boxes: **Locked** and **Secret (players see a wall)**. Tick or clear them as you like; Undo and Redo cover them. A door must be closed before it can be made secret, and opening a secret door clears the box. In the editor a secret door is drawn as a dotted line.
+
 ### Undo, redo and check the status
 
 Use **Undo** (Ctrl+Z) to reverse an edit. Use **Redo** (Ctrl+Y or Ctrl+Shift+Z) to restore it. On a Mac, use Command instead of Ctrl. Up to 100 editing steps are kept.
@@ -141,6 +145,8 @@ Choose **Cancel** to leave without saving. If there are unsaved changes, the edi
 ### Open and close doors during play
 
 Outside the editor, the DM sees saved door lines and round door markers. Click a round marker to open or close that door. You can also focus the marker and press Enter or Space. The marker and line change to show the door's state.
+
+Hold Shift and click a marker, or focus it and press L, to lock or unlock that door. A locked door's marker has a red ring. A secret door's marker has a white centre and its line is dotted. Opening a secret door makes it an ordinary door from then on. To make a door secret again, or to clear **Secret** without opening it, use the editor.
 
 Door changes are saved. With room vision on, the server updates what heroes can see. Players never see the DM's door markers or setup lines.
 

@@ -562,11 +562,11 @@ test("in play the DM clicks a door marker: one request flips that door and nothi
   const list = h.panel.playList(h.env), markers = list.filter(d => d.role === "marker");
   assert.deepEqual(list.map(d => d.role), ["door", "door", "marker", "marker"], "doors only: no walls, windows or lights in play");
   assert.deepEqual(markers.map(m => [m.id, m.open, m.cx, m.cy, m.r]), [["front", false, 550, 100, 14], ["back", true, 100, 125, 14]]);
-  assert.equal(markers[0].label, "Door 1 is closed. Click to open it.");
+  assert.equal(markers[0].label, "Door 1 is closed. Click to open it. Shift+click or press L to lock it.");
   assert.notDeepEqual([markers[0].fill, markers[0].stroke], [markers[1].fill, markers[1].stroke]);
   const svg = Editor.svgMarkup(list);
   assert.equal((svg.match(/class="door-marker"/g) || []).length, 2);
-  assert.match(svg, /data-door="front" tabindex="0" role="button" aria-label="Door 1 is closed\. Click to open it\."/);
+  assert.match(svg, /data-door="front" tabindex="0" role="button" aria-label="Door 1 is closed\. Click to open it\. Shift\+click or press L to lock it\."/);
   assert.equal(srv.requests.length, 0);
 
   assert.equal(await h.panel.toggleDoor("front"), true);
