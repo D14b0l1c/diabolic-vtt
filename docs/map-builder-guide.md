@@ -164,6 +164,8 @@ Below it is a list. Lines starting with **Fix:** come first. They are mistakes t
 
 Click a line to select the wall, door, window or light it is about. For two lines that belong together, the first one is selected. The places are also marked on the map with dashed lines and rings, red for things to fix and amber for advice. Lines about arriving heroes have nothing to select.
 
+When all valid arrival squares off walls and closed doors lie in the same innermost doorless region whose joined outline encloses at least half the picture, the check treats it as the main arrival area and reports neither a trapped arrival nor doorless-room advice for that region.
+
 The check only advises. You can save at any time.
 
 ### Save or cancel

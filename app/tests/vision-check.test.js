@@ -48,7 +48,7 @@ test("walls around the whole picture do not trap arriving heroes; walls inside i
  const trapped=r=>r.findings.filter(f=>f.code==="arrival-trapped"),hall=[p(.35,.35),p(.45,.35),p(.8,.8)];
  const whole=run(config({walls:rectangle(0,0,1,1)}),hall);assert.deepEqual(whole.findings,[]);assert.equal(whole.ok,true);
  assert.equal(trapped(run(config({walls:rectangle(.04,.04,.92,.92)}),hall)).length,0);
- assert.equal(trapped(run(config({walls:rectangle(.06,.06,.88,.88)}),hall)).length,3);
+ assert.equal(trapped(run(config({walls:rectangle(.06,.06,.88,.88)}),hall)).length,0);
  assert.equal(trapped(run(config({walls:rectangle(.2,.2,.6,.6)}),[p(.4,.4)])).length,1);
  assert.equal(trapped(run(config({walls:rectangle(0,0,1,.04)}),[p(.5,.02)])).length,1);
  const closet=trapped(run(config({walls:[...rectangle(0,0,1,1),...rectangle(.3,.3,.1,.1)]}),hall));
@@ -228,14 +228,15 @@ test("walls around the whole picture with sealed rooms inside: the rooms are rep
  const r=run(config({walls}),[p(.8,.2),p(.3,.6)]);
  assert.equal(count(r,"arrival-trapped"),0);
  assert.deepEqual(advice(r).map(f=>f.where.points),[[p(0,0),p(.2,0),p(.2,.2),p(0,.2)],walls.slice(6).map(w=>w.a)]);
- assert.deepEqual(run(config({walls}),[p(.1,.1)]).findings.filter(f=>f.code==="arrival-trapped").map(f=>f.where.index),[0]);
+ // Include an arrival in the hall: the shared-wall cell is not the common arrival region.
+ assert.deepEqual(run(config({walls}),[p(.1,.1),p(.8,.2)]).findings.filter(f=>f.code==="arrival-trapped").map(f=>f.where.index),[0]);
 });
 test("a door on a room standing free inside the hall is a door on the hall's boundary",()=>{
  const shell=rectangle(.1,.1,.8,.8),room=[s(p(.4,.4),p(.45,.4)),s(p(.55,.4),p(.6,.4)),s(p(.6,.4),p(.6,.6)),s(p(.6,.6),p(.4,.6)),s(p(.4,.6),p(.4,.4))];
  const r=run(config({walls:[...shell,...room],doors:[closed(s(p(.45,.4),p(.55,.4)))]}),[p(.2,.2),p(.5,.5)]);
  assert.deepEqual(r.findings.filter(f=>f.code!=="arrival-separated"),[]);
  const sealed=run(config({walls:[...shell,...room,s(p(.45,.4),p(.55,.4))]}),[p(.2,.2)]);
- assert.equal(count(sealed,"arrival-trapped"),1);assert.equal(advice(sealed).length,1);
+ assert.equal(count(sealed,"arrival-trapped"),0);assert.equal(advice(sealed).length,1);
 });
 test("a light in a sealed cell smaller than a square that shares a wall",()=>{
  const walls=[...rectangle(.2,.2,.3,.3),s(p(.5,.2),p(.58,.2)),s(p(.58,.2),p(.58,.28)),s(p(.58,.28),p(.5,.28))];
@@ -252,4 +253,47 @@ test("regions: corners, areas, doors and the outline of joined walls, without ch
  assert.equal(list.filter(r=>Math.abs(r.area-.04)<1e-9).length,6);
  assert.equal(list.filter(r=>r.door).length,2);
  assert.deepEqual(regions([s(p(.1,.1),p(.9,.1)),s(p(.5,.1),p(.5,.9)),s(p(.2,.2),p(.2,.2))],[]),[]);
+});
+
+test("a doorless building with a margin and 21 arrivals together exempts only their region",()=>{
+ const c=building([]),arrival=Array.from({length:21},(_,i)=>p(.25+(i%7)*.05,.4+Math.floor(i/7)*.05));
+ const r=run(c,arrival);
+ assert.equal(r.ok,true);assert.equal(count(r,"arrival-trapped"),0);
+ assert.equal(advice(r).length,6);
+ for(const f of advice(r))assert.equal(f.where.points.length,4);
+ assert.equal(run(config({walls:rectangle(.1,.1,.8,.8)}),arrival).findings.length,0);
+});
+test("main arrival area uses outline at least half the picture, not the size of a single face",()=>{
+ const half=config({walls:rectangle(0,.25,1,.5)});
+ const less=config({walls:rectangle(0,.25,1,.499)});
+ assert.equal(run(half,[p(.5,.5)]).findings.length,0);
+ assert.equal(count(run(less,[p(.5,.5)]),"arrival-trapped"),1);
+ // Both faces have the same outline, but arrivals belong to only one face.
+ const c=config({walls:[...rectangle(.1,.1,.8,.8),s(p(.5,.1),p(.5,.9))]});
+ const together=run(c,[p(.2,.3),p(.3,.4)]);
+ assert.equal(count(together,"arrival-trapped"),0);assert.equal(advice(together).length,1);
+ const split=run(c,[p(.2,.3),p(.7,.4)]);
+ assert.equal(count(split,"arrival-trapped"),2);assert.equal(advice(split).length,0);
+});
+test("outside and blocked arrivals are not votes for a region and still get their Fix findings",()=>{
+ const c=config({walls:rectangle(.1,.1,.8,.8)});
+ const r=run(c,[p(.3,.3),p(.1,.4),p(-.1,.5)]);
+ assert.equal(count(r,"arrival-trapped"),0);assert.equal(advice(r).length,0);
+ assert.equal(count(r,"arrival-outside"),1);assert.equal(count(r,"arrival-on-wall"),1);
+ assert.equal(r.ok,false);
+ // A valid point in the margin does count, even if it has no region.
+ assert.equal(count(run(c,[p(.3,.3),p(.05,.5)]),"arrival-trapped"),1);
+ assert.equal(advice(run(c)).length,1);
+ assert.equal(advice(run(c,[p(-.1,.5),p(.1,.4)])).length,1);
+});
+test("a sealed closet with one arrival and a sealed inner room inside a doored building still trap",()=>{
+ const c=config({walls:[...rectangle(.1,.1,.8,.8),...rectangle(.3,.3,.2,.2)]});
+ const r=run(c,[p(.4,.4),p(.6,.6)]);
+ assert.equal(count(r,"arrival-trapped"),2);
+ const shell=rectangle(.1,.1,.8,.8),door=closed(s(p(.4,.1),p(.5,.1)));
+ const walls=[s(p(.1,.1),p(.4,.1)),s(p(.5,.1),p(.9,.1)),...shell.slice(1),...rectangle(.3,.3,.2,.2)];
+ const alone=run(config({walls,doors:[door]}),[p(.4,.4)]);
+ assert.equal(count(alone,"arrival-trapped"),1);assert.equal(advice(alone).length,0);
+ const shared=run(building(["A"]),[p(.4,.2),p(.5,.5)]);
+ assert.deepEqual(shared.findings.filter(f=>f.code==="arrival-trapped").map(f=>f.where.index),[0]);
 });

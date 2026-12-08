@@ -151,16 +151,19 @@ function check({config,grid,picture,arrival=[]}){
     else if(around(p).slice(0,1).some(r=>!r.door&&r.area<1))add("problem","light-small-room","This light is inside a closed space smaller than one square.",{kind:"light",index,point:copy(p)});
   });
   const positions=Array.isArray(arrival)?arrival:[];
+  // Compare innermost regions, not just containment in a larger outline.
+  // Out-of-picture and blocked arrivals still get their own Fix findings.
+  const arrivals=positions.map(p=>inside(p)&&!blockers.some(s=>on(p,s))?around(p):null);
+  const eligible=arrivals.filter(Boolean),sealed=r=>r&&!r.door&&!r.whole;
+  const candidate=eligible[0]?.[0];
+  const main=sealed(candidate)&&candidate.outline>=.5&&eligible.every(a=>a[0]===candidate)?candidate:null;
   const shut=new Set();
   positions.forEach((p,index)=>{
     if(!inside(p)){add("problem","arrival-outside","A hero arrival point is outside the picture.",{index});return;}
-    if(blockers.some(s=>on(p,s)))add("problem","arrival-on-wall","A hero would arrive on a wall or closed door.",{index,point:copy(p)});
+    if(!arrivals[index])add("problem","arrival-on-wall","A hero would arrive on a wall or closed door.",{index,point:copy(p)});
     else{
-      // Trapped: the innermost region around the arrival has no door anywhere
-      // on its boundary and is not the whole picture. Where its doors lead is
-      // not followed. The doorless regions around it then give no advice.
-      const [own,...outer]=around(p),sealed=r=>!r.door&&!r.whole;
-      if(own&&sealed(own)){
+      const [own,...outer]=arrivals[index];
+      if(sealed(own)&&own!==main){
         add("problem","arrival-trapped","A hero would arrive inside walls with no door.",{index,point:copy(p)});
         for(const r of [own,...outer.filter(sealed)])shut.add(r);
       }
@@ -169,7 +172,7 @@ function check({config,grid,picture,arrival=[]}){
   // The existing view can select one wall and mark every corner of a region.
   // A trapped arrival is already a stronger finding for that same region.
   for(const r of rooms){
-    if(!r.door&&!r.whole&&r.area>=1-EPS&&!shut.has(r))
+    if(sealed(r)&&r!==main&&r.area>=1-EPS&&!shut.has(r))
       add("advice","room-no-door","A closed room has no door. Nobody can see into it or walk in.",{...ref(r.wall),points:r.corners.map(copy)});
   }
   if(config.ambient==="dark"&&!lights.some(l=>l?.dimFeet>0))
