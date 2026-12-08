@@ -9,6 +9,8 @@ Stand-alone modules in `app/engine/`. None of them is loaded by `app/server.js` 
 | `classes-2014.js` | [class-engine.md](class-engine.md) | Twelve classes: hit dice, saves, proficiencies, level progression, spell slots |
 | `subclasses-2014.js` | [subclass-engine.md](subclass-engine.md) | One subclass per class, unlock levels, local extensions |
 | `multiclass-2014.js` | [multiclass-engine.md](multiclass-engine.md) | Prerequisites and ordered advancement (off by default) |
+| `class-options-2014.js` | – | Per-level class resource numbers, option lists with prerequisites (fighting styles, metamagic, invocations, pact boons, lands, hunter options and more), subclass spell lists, choices due per level, starting equipment choices |
+| `spellcasting-2014.js` | – | Cantrips and spells known, prepared-spell formulas, single-class and multiclass spell slots, pact magic, save DC and attack bonus, cantrip tiers, ritual rules, class spell lists from the spell catalog |
 | `backgrounds-2014.js` | [background-engine.md](background-engine.md) | Acolyte plus custom background definitions |
 | `character-build.js` | [character-and-companion-builders.md](character-and-companion-builders.md) | Versioned build records; companion builder proposal |
 | `effects.js` | [effects-engine.md](effects-engine.md) | Declarative modifiers with stacking, duration and removal events |
