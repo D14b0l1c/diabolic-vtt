@@ -66,6 +66,11 @@ function check({config,grid,picture,arrival=[]}){
     const a=node(w.a),b=node(w.b),e={a,b};a.edges.push(e);b.edges.push(e);edges.push(e);
   }
   const visited=new Set(),loops=[];
+  // A loop whose every wall runs along a picture edge (within half a square,
+  // as in map-setup-status.js) and which has a wall on all four edges is the
+  // boundary of the whole picture. Arriving inside it is not being trapped.
+  const tx=square/(2*width),ty=square/(2*height),near=(x,y,t)=>Math.max(x,y)<=t+8*Number.EPSILON;
+  const sides=({a:{p:a},b:{p:b}})=>[near(a.y,b.y,ty),near(1-a.x,1-b.x,tx),near(1-a.y,1-b.y,ty),near(a.x,b.x,tx)];
   for(const first of edges){
     if(visited.has(first))continue;
     const component=[],pending=[first],ns=new Set();
@@ -78,7 +83,8 @@ function check({config,grid,picture,arrival=[]}){
     // A door meeting the boundary is an escape option; don't declare trapped.
     const door=segments.some(s=>s.kind==="door"&&ends(s).some(p=>component.some(e=>on(p,{a:e.a.p,b:e.b.p}))));
     let area=0;for(let i=0;i<poly.length;i++)area+=cross(poly[i],poly[(i+1)%poly.length]);
-    loops.push({poly,door,area:Math.abs(area)*width*height/(2*square*square)});
+    const along=component.map(sides),whole=along.every(s=>s.includes(true))&&[0,1,2,3].every(i=>along.some(s=>s[i]));
+    loops.push({poly,door,whole,area:Math.abs(area)*width*height/(2*square*square)});
   }
   function contains(poly,p){
     let hit=false;
@@ -97,7 +103,7 @@ function check({config,grid,picture,arrival=[]}){
   positions.forEach((p,index)=>{
     if(!inside(p)){add("problem","arrival-outside","A hero arrival point is outside the picture.",{index});return;}
     if(blockers.some(s=>on(p,s)))add("problem","arrival-on-wall","A hero would arrive on a wall or closed door.",{index,point:copy(p)});
-    else if(loops.some(l=>!l.door&&contains(l.poly,p)))add("problem","arrival-trapped","A hero would arrive inside walls with no door.",{index,point:copy(p)});
+    else if(loops.some(l=>!l.door&&!l.whole&&contains(l.poly,p)))add("problem","arrival-trapped","A hero would arrive inside walls with no door.",{index,point:copy(p)});
   });
   if(config.ambient==="dark"&&!lights.some(l=>l?.dimFeet>0))
     add("advice","dark","This room has no light. Only heroes with darkvision can see.");

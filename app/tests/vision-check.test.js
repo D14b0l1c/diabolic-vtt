@@ -44,6 +44,20 @@ test("arrival on wall, trapped inside closed loop, or separated from another her
  const open=config({walls:[s(p(.2,.2),p(.6,.2)),s(p(.6,.2),p(.6,.6)),s(p(.6,.6),p(.2,.6)),s(p(.2,.6),p(.2,.45)),s(p(.2,.35),p(.2,.2))],doors:[{...s(p(.2,.45),p(.2,.35)),state:"closed"}]});
  assert.ok(!run(open,[p(.4,.4)]).findings.some(f=>f.code==="arrival-trapped"));
 });
+test("walls around the whole picture do not trap arriving heroes; walls inside it still do",()=>{
+ const trapped=r=>r.findings.filter(f=>f.code==="arrival-trapped"),hall=[p(.35,.35),p(.45,.35),p(.8,.8)];
+ const whole=run(config({walls:rectangle(0,0,1,1)}),hall);assert.deepEqual(whole.findings,[]);assert.equal(whole.ok,true);
+ assert.equal(trapped(run(config({walls:rectangle(.04,.04,.92,.92)}),hall)).length,0);
+ assert.equal(trapped(run(config({walls:rectangle(.06,.06,.88,.88)}),hall)).length,3);
+ assert.equal(trapped(run(config({walls:rectangle(.2,.2,.6,.6)}),[p(.4,.4)])).length,1);
+ assert.equal(trapped(run(config({walls:rectangle(0,0,1,.04)}),[p(.5,.02)])).length,1);
+ const closet=trapped(run(config({walls:[...rectangle(0,0,1,1),...rectangle(.3,.3,.1,.1)]}),hall));
+ assert.deepEqual(closet.map(f=>f.where.index),[0]);
+ const door=[{...s(p(.4,0),p(.5,0)),state:"closed"}];
+ assert.equal(trapped(run(config({walls:rectangle(0,0,1,1),doors:door}),hall)).length,0);
+ assert.equal(trapped(run(config({walls:rectangle(.2,0,.6,.6),doors:door}),[p(.4,.4)])).length,0);
+ const lit=run(config({walls:rectangle(0,0,.08,.08),lights:[light(p(.04,.04))]}));finding(lit,"light-small-room");
+});
 test("clean room has no findings and valid budget",()=>{
  const r=run(config({walls:[s(p(.1,.1),p(.9,.1))],lights:[light(p(.5,.5))]}),[p(.3,.5),p(.7,.5)]);
  assert.equal(r.ok,true);assert.deepEqual(r.findings,[]);assert.equal(r.budget.lights,1);
