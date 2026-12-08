@@ -82,7 +82,7 @@
         inner=amount("innerWalls",inside,"inner wall");
       }
       const locked=v.doors.filter(d=>d.locked===true).length,secret=v.doors.filter(d=>d.secret===true).length;
-      const doors=step("doors",v.doors.length>0,v.doors.length,v.doors.length+" doors recorded, including "+locked+" locked and "+secret+" secret.");
+      const doors=step("doors",v.doors.length>0,v.doors.length,v.doors.length+(v.doors.length===1?" door":" doors")+" recorded, including "+locked+" locked and "+secret+" secret.");
       const lights=amount("lights",v.lights.length,"light");
       const ambient=step("ambient",true,1,"Light in the room is set to "+v.ambient+".");
       const oneWay=amount("oneWay",v.walls.filter(w=>w.blocks==="left"||w.blocks==="right").length,"one-way wall");

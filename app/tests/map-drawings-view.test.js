@@ -184,9 +184,37 @@ test("a sketch that is not shown to players is drawn dashed on the DM's screen",
   assert.equal(shapes.length, 12);
   assert.deepEqual(shapes.slice(0, 6).map(s => s.attrs["stroke-dasharray"]), Array(6).fill(undefined), "shown: whole lines");
   assert.deepEqual(shapes.slice(6, 11).map(s => s.attrs["stroke-dasharray"]), Array(5).fill("8 6"));
-  const text = shapes[11];
-  assert.deepEqual([text.attrs.fill, text.attrs.stroke, text.attrs["stroke-dasharray"], text.attrs["vector-effect"], text.textContent], ["none", HEX.green, "4 3", "non-scaling-stroke", MARKUP], "a label: its letters in dashed outline");
+  const group = shapes[11];
+  assert.equal(group.tagName, "g");
+  assert.deepEqual(group.children.map(s => s.tagName), ["text", "line"]);
+  const [text, line] = group.children;
+  assert.deepEqual([line.attrs.stroke, line.attrs["stroke-dasharray"], line.attrs["vector-effect"], line.attrs.fill], [HEX.green, "8 6", "non-scaling-stroke", "none"]);
+  assert.equal(line.attrs.y1, line.attrs.y2);
+  assert.ok(Number(line.attrs.y1) > Number(text.attrs.y));
+  assert.ok(Number(line.attrs.x1) < Number(text.attrs.x) && Number(line.attrs.x2) > Number(text.attrs.x));
   assert.deepEqual(p.markupSet, []);
+});
+
+test("private labels keep filled letters and geometric selection, with a separate dashed underline", () => {
+  for (const [colour, ink] of Object.entries(HEX)) {
+    const label = {...all()[5], colour, shown: false};
+    const p = page({drawings: [label]});
+    const [text, line] = p.shapes()[0].children;
+    assert.deepEqual([text.attrs.fill, text.attrs.stroke, text.attrs["stroke-dasharray"], text.textContent], [ink, "none", undefined, MARKUP]);
+    assert.equal(line.attrs.stroke, ink);
+    assert.equal(text.attrs["text-decoration"], undefined);
+    p.click(500, 400);
+    assert.equal(p.view.selected(), label.id);
+    const [chosen, underline] = p.shapes()[0].children;
+    assert.equal(chosen.attrs["text-decoration"], "underline");
+    assert.equal(chosen.attrs.fill, ink);
+    assert.equal(chosen.attrs.stroke, "none");
+    assert.equal(underline.attrs["stroke-dasharray"], "8 6");
+    assert.deepEqual(p.markupSet, []);
+    p.set([{...label, shown: true}]);
+    assert.equal(p.shapes()[0].tagName, "text");
+    assert.equal(p.shapes()[0].attrs["text-decoration"], "underline");
+  }
 });
 
 test("Line, Arrow, Box and Circle: press, drag and let go makes one sketch in the chosen colour", async () => {
