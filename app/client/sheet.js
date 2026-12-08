@@ -13,36 +13,52 @@ let cur = null, saveTimer = null, adv = "";
 
 // ---------- sidebar list ----------
 function renderSheets() {
-  const list = $("#charList"), sheets = state.sheets || [];
+  const list = $("#charList"), sheets = state.sheets || [], party = SheetRoles.heroes(sheets), groups = SheetRoles.groups(sheets);
   list.innerHTML = sheets.length ? "" : `<span class="hint">No characters yet. Click + New.</span>`;
-  for (const s of sheets) {
-    const d = document.createElement("div"); d.className = "char";
+  // The DM's list comes in groups: the heroes (each with its companions under it), then the NPCs, then the monsters built by hand.
+  // Only a hero has a room of its own; an NPC or monster is put on whichever map the DM is viewing.
+  const head = role => { const h = document.createElement("h4"); h.className = "char-group"; h.textContent = SheetRoles.LABELS[role]; list.appendChild(h); };
+  const row = (s, of) => {
+    const hero = SheetRoles.isHero(s);
+    const d = document.createElement("div"); d.className = "char" + (of ? " comp" : "");
     const pct = Math.max(0, Math.min(100, 100 * s.hp / s.hpMax));
     d.innerHTML = `<b></b> <small></small><div class="bar"><i style="width:${pct}%"></i></div>
-      <div class="roomrow">Room <select>${catalog.maps.map(m => `<option value="${esc(m.url)}">${esc(m.name)}</option>`).join("")}</select>
-      <button class="mini go" title="Show me the room this hero is in">Go to room</button><button class="mini place" title="Put this hero's token in the middle of their room">Place token</button><button class="mini danger del">Delete</button></div>`;
+      <div class="roomrow">${hero ? `Room <select>${catalog.maps.map(m => `<option value="${esc(m.url)}">${esc(m.name)}</option>`).join("")}</select>
+      <button class="mini go" title="Show me the room this hero is in">Go to room</button><button class="mini place" title="Put this hero's token in the middle of their room">Place token</button>`
+      : `<span class="role-note"></span><button class="mini place" title="Put this character's token on the map you are viewing${SheetRoles.tokenFor(s).hidden ? " (hidden from the players)" : ""}">Place token here</button>`}<button class="mini danger del">Delete</button></div>`;
     d.querySelector("b").textContent = s.name;
     d.querySelector("small").textContent = `${s.cls || "?"}${s.classes ? "" : " " + s.level} · HP ${s.hp}/${s.hpMax} · AC ${s.ac} · Passive Perception ${10 + mod(s.abil.wis) + (s.skills.Perception || 0) * prof(s)}`;
-    const rs = d.querySelector("select"); rs.value = s.room || state.map;
-    rs.onclick = e => e.stopPropagation();
-    rs.onchange = e => send({ type: "room", id: s.id, url: e.target.value });
-    d.querySelector(".go").onclick = e => { e.stopPropagation(); jumpTo(s.room || state.map); };
-    d.querySelector(".place").onclick = e => { e.stopPropagation(); send({ type: "place", id: s.id }); dmView = s.room; renderMap(true); };
+    if (hero) {
+      const rs = d.querySelector("select"); rs.value = s.room || state.map;
+      rs.onclick = e => e.stopPropagation();
+      rs.onchange = e => send({ type: "room", id: s.id, url: e.target.value });
+      d.querySelector(".go").onclick = e => { e.stopPropagation(); jumpTo(s.room || state.map); };
+      d.querySelector(".place").onclick = e => { e.stopPropagation(); send({ type: "place", id: s.id }); dmView = s.room; renderMap(true); };
+    } else {
+      d.querySelector(".role-note").textContent = of ? `Companion of ${of.name}` : SheetRoles.role(s) === "monster" ? "Monster: placed hidden" : "NPC";
+      d.querySelector(".place").onclick = e => { e.stopPropagation(); placeBuilt(s); };
+    }
     d.querySelector(".del").onclick = e => { e.stopPropagation(); if (confirm(`Delete ${s.name}? Their sheet and token are removed and can't be restored.`)) send({ type: "sheetDelete", id: s.id }); };
     d.onclick = () => openSheet(s.id);
     list.appendChild(d);
-  }
-  // players: character dropdown (same idea as the DM's monster dropdown)
+  };
+  if (groups.heroes.length) head("hero");
+  for (const h of groups.heroes) { row(h.sheet); for (const c of h.companions) row(c, h.sheet); }
+  if (groups.npcs.length) head("npc");
+  for (const s of groups.npcs) row(s);
+  if (groups.monsters.length) head("monster");
+  for (const s of groups.monsters) row(s);
+  // players: character dropdown (same idea as the DM's monster dropdown). Heroes only: NPCs and monsters are not offered to play.
   const pick = $("#charPick");
-  pick.innerHTML = `<option value="">${sheets.length ? "Pick a character to open its sheet..." : "No characters yet. Click + New."}</option>` +
-    sheets.map(s => `<option value="${esc(s.id)}">${esc(s.name)} (${esc(s.cls || "?")}${s.classes ? "" : " " + s.level}) HP ${s.hp}/${s.hpMax}</option>`).join("");
+  pick.innerHTML = `<option value="">${party.length ? "Pick a character to open its sheet..." : "No characters yet. Click + New."}</option>` +
+    party.map(s => `<option value="${esc(s.id)}">${esc(s.name)} (${esc(s.cls || "?")}${s.classes ? "" : " " + s.level}) HP ${s.hp}/${s.hpMax}</option>`).join("");
   pick.value = cur ? cur.id : "";
   const pa = $("#playAs"), p = playing();
-  pa.innerHTML = `<option value="">Who are you playing?</option>` + sheets.map(s => `<option value="${esc(s.id)}">${esc(s.name)}${s.classes ? " (" + esc(s.cls) + ")" : ""}</option>`).join("");
+  pa.innerHTML = `<option value="">Who are you playing?</option>` + party.map(s => `<option value="${esc(s.id)}">${esc(s.name)}${s.classes ? " (" + esc(s.cls) + ")" : ""}</option>`).join("");
   pa.value = p ? p.id : "";
   // DM: campaign scaling numbers
-  if (sheets.length) {
-    const L = Math.max(...sheets.map(s => s.level)), H = Math.ceil(L / 2), T = L <= 4 ? 1 : L <= 10 ? 2 : 3;
+  if (party.length) {
+    const L = SheetRoles.partyLevel(sheets), H = Math.ceil(L / 2), T = L <= 4 ? 1 : L <= 10 ? 2 : 3;
     $("#partyInfo").textContent = `Party level L = ${L} · H = ${H} · Tier T${T}`;
   } else $("#partyInfo").textContent = "No heroes yet";
   // keep an open sheet in step with others' edits (but never under the cursor)
@@ -60,6 +76,31 @@ $("#newChar").onclick = () => {
   openSheet(s.id);
 };
 $("#levelUp").onclick = () => send({ type: "levelUp" });
+// The DM puts an NPC or monster sheet on the map being viewed with the ordinary token "add", linked to the sheet so the health
+// bar works as it does for a hero. One token per sheet: an earlier one is taken off first. An NPC is placed visible (a companion
+// next to its hero when that hero is on this map); a monster is placed hidden, as the monster panel places campaign monsters.
+async function placeBuilt(s) {
+  if (!isDM() || SheetRoles.isHero(s)) return;
+  const old = state.tokens.find(t => t.sheetId === s.id), tok = SheetRoles.tokenFor(s);
+  const hero = SheetRoles.companionHero(s, state.sheets), ht = hero && state.tokens.find(t => t.sheetId === hero.id && t.map === viewMap());
+  if (old) await send({ type: "remove", id: old.id });
+  send({ type: "add", map: viewMap(), url: s.token || "", name: s.name, kind: tok.kind, sheetId: s.id, hidden: tok.hidden,
+    x: ht ? Math.min(ht.x + 1 / cols(), 1) : 0.5, y: ht ? ht.y : 0.5 });
+}
+// DM only, on the sheet: who it is for. Changing it never touches the campaign's own monsters.
+function assignControls(s) {
+  const r = SheetRoles.role(s), sheets = state.sheets || [];
+  const names = [...new Set([...(s.owner ? [s.owner] : []), ...SheetRoles.players(users, sheets)])];
+  return `<label>Assigned as <select id="shRole">${[["hero", "A player's hero"], ["npc", "NPC (run by the DM)"], ["monster", "Monster (run by the DM)"]].map(([v, n]) => `<option value="${v}" ${v === r ? "selected" : ""}>${n}</option>`).join("")}</select></label>` +
+    (r === "hero" ? `<label>Player <select id="shOwner">${names.map(n => `<option value="${esc(n)}" ${n === s.owner ? "selected" : ""}>${esc(n)}</option>`).join("")}<option value="&lt;other&gt;">Another player...</option></select></label>` : "") +
+    (r === "npc" ? `<label>Companion of <select id="shComp"><option value="">Nobody (a plain NPC)</option>${SheetRoles.heroes(sheets).map(h => `<option value="${esc(h.id)}" ${h.id === s.companionOf ? "selected" : ""}>${esc(h.name)}</option>`).join("")}</select></label>` : "");
+}
+// for everyone: a companion's sheet links to its hero, and a hero's sheet to its companions
+function companionLinks(s) {
+  const sheets = state.sheets || [], hero = SheetRoles.companionHero(s, sheets), comps = SheetRoles.companions(s, sheets);
+  const open = x => `<button type="button" class="mini" data-open="${esc(x.id)}">${esc(x.name)}</button>`;
+  return hero ? `<div>Companion of ${open(hero)}</div>` : comps.length ? `<div>${comps.length > 1 ? "Companions" : "Companion"}: ${comps.map(open).join(" ")}</div>` : "";
+}
 
 // ---------- the sheet ----------
 function openSheet(id) {
@@ -80,10 +121,11 @@ function drawSheet() {
     ${s.classes ? `<div><small>Classes</small><div>${esc(s.cls)}</div><button type="button" id="editClasses" class="mini edit">Edit classes</button></div>` : `<label>Class ${f("cls", s.cls || "", "text", 'placeholder="Fighter"')}</label><button type="button" id="editClasses" class="mini edit">Add classes</button>`}
     <label>Race ${f("race", s.race || "", "text", 'placeholder="Human"')}</label>
     <label>Level ${s.classes ? `<b>${s.level}</b>` : f("level", s.level, "number", 'min="1" max="20"')}</label>
+    ${isDM() ? assignControls(s) : ""}${companionLinks(s)}
     <div class="sh-tools">
       <select id="adv"><option value="">Normal</option><option value="adv">Advantage</option><option value="dis">Disadvantage</option></select>
       <label class="btn edit" title="Pick a picture and turn it into a round token">Make token<input type="file" id="sheetToken" accept="image/*" hidden></label>
-      <button id="placeTok">Place token</button>
+      ${SheetRoles.isHero(s) || isDM() ? `<button id="placeTok">Place token</button>` : ""}
       <button id="delSheet" class="danger edit">Delete</button>
       <button id="closeSheet">✕</button>
     </div>
@@ -225,9 +267,27 @@ $("#sheetBody").addEventListener("input", e => {
   setPath(cur, k, v); changed();
 });
 $("#sheetBody").addEventListener("change", e => { if (e.target.id === "adv") adv = e.target.value; });
+// the DM changes who the sheet is for: a player's hero, an NPC (perhaps a hero's companion) or a monster
+$("#sheetBody").addEventListener("change", e => {
+  const t = e.target; if (!cur || !isDM() || !["shRole", "shOwner", "shComp"].includes(t.id)) return;
+  let owner = "";
+  if (t.id === "shRole") { // an NPC or monster is run by the DM; a hero keeps its owner until the DM picks the player
+    if (t.value === "hero") delete cur.role; else { cur.role = t.value; owner = me.name; }
+    if (t.value !== "npc") delete cur.companionOf;
+  }
+  if (t.id === "shComp") { if (t.value) cur.companionOf = t.value; else delete cur.companionOf; }
+  if (t.id === "shOwner") {
+    owner = t.value === "<other>" ? (prompt("The player's name, exactly as they type it when they join:") || "").trim().slice(0, 30) : t.value;
+    if (!owner) return drawSheet();
+  }
+  if (owner) cur.owner = owner;
+  clearTimeout(saveTimer); saveTimer = null;
+  send({ type: "sheet", sheet: cur, ...(owner ? { owner } : {}) }); drawSheet();
+});
 $("#sheetBody").addEventListener("click", async e => {
   const t = e.target, s = cur; if (!s) return;
   if (t.id === "closeSheet") return closeSheet();
+  if (t.dataset.open) { flush(); return openSheet(t.dataset.open); }
   if (t.dataset.roll) {
     const [kind, arg] = t.dataset.roll.split(":");
     const names = { abil: n => ABILS.find(a => a[0] === n)[1] + " check", save: n => ABILS.find(a => a[0] === n)[1] + " save",
@@ -251,7 +311,7 @@ $("#sheetBody").addEventListener("click", async e => {
     $("#hpAmt").value = ""; changed(); return drawSheet();
   }
   if (t.id === "placeTok") {
-    return send({ type: "place", id: s.id });
+    return SheetRoles.isHero(s) ? send({ type: "place", id: s.id }) : placeBuilt(s);
   }
   if (t.id === "delSheet" && confirm(`Delete ${s.name}? This can't be undone.`)) { send({ type: "sheetDelete", id: s.id }); closeSheet(); }
 });

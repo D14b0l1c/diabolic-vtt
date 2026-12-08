@@ -70,14 +70,14 @@ function renderMyHero() {
   if (box.contains(document.activeElement) && document.activeElement.tagName === "INPUT") return; // typing a number
   const s = mhChoosing ? null : playing(), sheets = state.sheets || [];
   if (!s) {
-    const dms = dmNames(), mine = sheets.filter(x => !dms.has(x.owner));
+    const dms = dmNames(), mine = SheetRoles.pickable(sheets, dms); // heroes only: never an NPC or a monster
     box.innerHTML = `<h2 class="mh-title">Who is your hero?</h2>
       <p class="hint">${mine.length ? "Tap your hero. If you do not have one yet, make a new one." : "Nobody has a hero yet. Make yours!"}</p>
       <div class="mh-pick">${mine.map(x => `<button data-pick="${esc(x.id)}">${heroPic(x, "mh-pic")}<span><b>${esc(x.name)}</b><small>${esc(x.cls || "Hero")}${x.classes ? "" : ` · Level ${x.level}`}</small></span></button>`).join("")}</div>
       <button class="mh-big go" data-a="new">＋ Make a new hero</button>`;
     return;
   }
-  const pct = Math.max(0, Math.min(100, 100 * s.hp / s.hpMax)), it = (state.init || {})[viewMap()];
+  const pct = Math.max(0, Math.min(100, 100 * s.hp / s.hpMax)), it = (state.init || {})[viewMap()], comps = SheetRoles.companions(s, sheets);
   box.innerHTML = `
     <div class="mh-card">${heroPic(s, "mh-pic")}<div><b class="mh-name">${esc(s.name)}</b><small>${esc(s.cls || "Hero")}${s.classes ? "" : ` · Level ${s.level}`} · Armor ${s.ac}</small></div></div>
     <div class="mh-hp"><b>Health: ${s.hp} of ${s.hpMax}</b>${s.hp <= 0 ? ` <span class="mh-down">You are down!</span>` : ""}
@@ -103,6 +103,8 @@ function renderMyHero() {
     <div class="mh-grid"><button data-a="find">Show me on the map</button><button data-a="sheet">My hero sheet</button>
       <label class="btn">Change my picture<input type="file" id="mhPic" accept="image/*" hidden></label><button data-a="rest" title="A full night's sleep: back to full health">Long rest</button></div>
     <p class="hint">To move: drag your hero on the map, or tap your hero and then tap where to go.</p>
+    ${comps.length ? `<h3>${comps.length > 1 ? "My companions" : "My companion"}</h3><div class="mh-grid">${comps.map(c => `<button data-comp="${esc(c.id)}">${esc(c.name)}: open sheet</button>`).join("")}</div>
+    <p class="hint">A companion travels with your hero. The DM puts its token on the map.</p>` : ""}
     <div class="mh-foot"><button class="mini" data-a="more">${mhMore ? "Hide extra options" : "More options"}</button><button class="mini" data-a="switch">Play a different hero</button></div>`;
 }
 
@@ -123,6 +125,7 @@ $("#myHero").addEventListener("click", e => {
   const d = b.dataset, a = d.a;
   if (d.pick) { localStorage.setItem("dvtt-play", d.pick); mhChoosing = false; renderMap(true); renderSheets(); const s = playing(); if (s && !heroTok(s)) send({ type: "place", id: s.id }); return; }
   if (a === "new") return heroWizard();
+  if (d.comp) return openSheet(d.comp);
   const s = playing(); if (!s) return;
   if (a === "more") { mhMore = !mhMore; return renderMyHero(); }
   if (a === "switch") { mhChoosing = true; return renderMyHero(); }
@@ -163,19 +166,33 @@ $("#myHero").addEventListener("change", async e => {
   heroSave({ ...structuredClone(now), token: url }); toast("New picture saved!", "good");
 });
 
-// three questions, then you are playing
-function heroWizard() {
-  const box = document.createElement("div"); box.id = "wiz"; let cls = "";
-  box.innerHTML = `<div class="tm-card"><h2>Make a new hero</h2>
-    <label class="wz">1. What is your hero's name?<input id="wzName" maxlength="40" value="${esc(me.name)}"></label>
-    <div class="wz">2. What kind of hero?<div class="wz-cls">${Object.keys(KITS).map(c => `<button type="button" data-cls="${c}">${c}${KITS[c].easy ? `<small>easy to start</small>` : ""}</button>`).join("")}</div>
+// three questions, then you are playing.
+// The DM opens the same builder ({ dm: true }) with one more question first: who is this for? A player (the sheet becomes that
+// player's hero), an NPC (optionally the companion of one hero) or a monster. These are extra, hand-built characters.
+const FOR_HINT = {
+  hero: "The hero belongs to that player and shows up as theirs when they join with that name.",
+  npc: "A character you run. Pick a hero to make it that hero's companion: a familiar, pet, mount or ally.",
+  monster: "An extra creature you run as an enemy. Its token is placed hidden. The campaign's own monsters stay as they are.",
+};
+function heroWizard(opts = {}) {
+  const dm = !!opts.dm, n = dm ? 1 : 0, known = dm ? SheetRoles.players(users, state.sheets) : [];
+  const box = document.createElement("div"); box.id = "wiz"; let cls = "", who = "hero";
+  box.innerHTML = `<div class="tm-card"><h2>${dm ? "Build a character" : "Make a new hero"}</h2>
+    ${dm ? `<div class="wz">1. Who is this for?
+      <div class="mh-toggle three">${[["hero", "A player"], ["npc", "An NPC"], ["monster", "A monster"]].map(([v, t]) => `<button type="button" data-for="${v}" class="${v === who ? "on" : ""}">${t}</button>`).join("")}</div>
+      <div id="wzForHero" class="wz">${known.length ? `<select id="wzPlayer" aria-label="Player">${known.map(p => `<option value="${esc(p)}">${esc(p)}</option>`).join("")}</select>` : ""}
+        <input id="wzPlayerName" maxlength="30" autocomplete="off" aria-label="Player name" placeholder="${known.length ? "or type another player's name" : "Type the player's name"}"></div>
+      <div id="wzForNpc" class="wz" hidden>Companion of<select id="wzComp"><option value="">Nobody (a plain NPC)</option>${SheetRoles.heroes(state.sheets).map(h => `<option value="${esc(h.id)}">${esc(h.name)}</option>`).join("")}</select></div>
+      <p class="hint" id="wzForHint">${FOR_HINT.hero}</p></div>` : ""}
+    <label class="wz">${n + 1}. ${dm ? "What is the character's name?" : "What is your hero's name?"}<input id="wzName" maxlength="40" value="${esc(dm ? "" : me.name)}"></label>
+    <div class="wz">${n + 2}. What kind of ${dm ? "character" : "hero"}?<div class="wz-cls">${Object.keys(KITS).map(c => `<button type="button" data-cls="${c}">${c}${KITS[c].easy ? `<small>easy to start</small>` : ""}</button>`).join("")}</div>
       <p class="hint" id="wzAbout">Tap one to see what it is like. Not sure? Fighter is the easiest.</p></div>
     <div id="wzMulti" class="wz" hidden><button type="button" id="wzAddClass">Add another class</button><div id="wzClasses"></div><p id="wzClassError" class="hint" role="alert"></p></div>
-    <div class="wz">3. Your token on the map
+    <div class="wz">${n + 3}. ${dm ? "Its" : "Your"} token on the map
       <div class="wz-tok"><span id="wzPrev" class="mh-pic mh-letter">?</span>
         <div class="wz-tokbtns"><label class="btn" id="wzPicBtn">Use a picture<input type="file" id="wzPic" accept="image/*" hidden></label><button type="button" id="wzLetter" class="on">Use a letter</button></div></div></div>
-    <p class="hint">Then tap Start playing. You can change the picture and fill in your hero sheet any time.</p>
-    <div class="tm-row"><span></span><button type="button" id="wzCancel" class="ghost">Cancel</button><button type="button" id="wzGo" class="go">Start playing</button></div></div>`;
+    <p class="hint">${dm ? "Then tap Build. Everything can be changed on the character sheet afterwards." : "Then tap Start playing. You can change the picture and fill in your hero sheet any time."}</p>
+    <div class="tm-row"><span></span><button type="button" id="wzCancel" class="ghost">Cancel</button><button type="button" id="wzGo" class="go">${dm ? "Build" : "Start playing"}</button></div></div>`;
   document.body.appendChild(box);
   let blob = null, blobUrl = "", classes = [];
   const classRows = box.querySelector("#wzClasses");
@@ -205,6 +222,9 @@ function heroWizard() {
   box.onclick = async e => {
     const t = e.target;
     if (t.id === "wzLetter") { blob = null; prev(); }
+    const fb = t.closest("[data-for]");
+    if (fb) { who = fb.dataset.for; box.querySelectorAll("[data-for]").forEach(b => b.classList.toggle("on", b === fb));
+      box.querySelector("#wzForHero").hidden = who !== "hero"; box.querySelector("#wzForNpc").hidden = who !== "npc"; box.querySelector("#wzForHint").textContent = FOR_HINT[who]; }
     const cb = t.closest("[data-cls]");
     if (cb) { cls = cb.dataset.cls; box.querySelectorAll("[data-cls]").forEach(b => b.classList.toggle("on", b === cb)); box.querySelector("#wzAbout").textContent = KITS[cls].about + " Your numbers, armor and weapon are filled in for you."; }
     if (cb) {
@@ -220,23 +240,27 @@ function heroWizard() {
     if (t.dataset.wzRemove !== undefined) { classes.splice(Number(t.dataset.wzRemove), 1); drawClasses(); }
     if (t.id === "wzCancel") box.remove();
     if (t.id === "wzGo") {
-      const name = box.querySelector("#wzName").value.trim() || me.name;
+      const name = box.querySelector("#wzName").value.trim() || (dm ? "New character" : me.name);
+      const target = SheetRoles.assign(dm ? { role: who, owner: box.querySelector("#wzPlayerName").value || (box.querySelector("#wzPlayer") || {}).value, companionOf: box.querySelector("#wzComp").value } : {});
       if (!cls) { box.querySelector("#wzAbout").innerHTML = "<b>Pick a kind of hero first.</b> Not sure? Fighter is the easiest."; return; }
       const chosen = classes.length ? classes : [{ name: cls, level: 1 }];
       const total = chosen.reduce((n, c) => n + c.level, 0);
       if (chosen.some(c => !Number.isInteger(c.level) || c.level < 1) || total > 20) {
         box.querySelector("#wzClassError").textContent = "Each class needs a whole level of at least 1; combined levels cannot exceed 20."; return;
       }
+      if (dm && who === "hero" && !target.owner) { box.querySelector("#wzClassError").textContent = "Pick the player, or type the player's name, first."; return; }
       t.disabled = true; const token = blob ? await uploadToken(blob, name) : "";
-      const s = { id: newId(), ...kitSheet(name, cls), classes: chosen.map(c => ({ classId: c.name.toLowerCase(), level: c.level })), level: total, ...(token ? { token } : {}) };
+      const s = { id: newId(), ...kitSheet(name, cls), classes: chosen.map(c => ({ classId: c.name.toLowerCase(), level: c.level })), level: total, ...(token ? { token } : {}), ...target.sheet };
       s.cls = chosen.map(c => c.name + " " + c.level).join(" / ");
       addCasterKit(s, chosen);
       if (total > 1) {
         const hpGain = chosen.reduce((n, c, i) => n + (c.level - (i === 0 ? 1 : 0)) * Math.max(1, KITS[c.name].die / 2 + 1 + mod(s.abil.con)), 0);
         s.hp += hpGain; s.hpMax += hpGain;
       }
-      const response = await send({ type: "sheet", sheet: s });
+      const response = await send({ type: "sheet", sheet: s, ...(target.owner ? { owner: target.owner } : {}) });
       if (!response.ok) { t.disabled = false; box.querySelector("#wzClassError").textContent = await response.text(); return; }
+      // The DM built it for someone else: the server's update brings the sheet to every screen, and the DM's own "playing" choice is left alone.
+      if (dm) { box.remove(); return toast(`${name} is ready.`, "good"); }
       addSheetOnce(state.sheets = state.sheets || [], { ...s, owner: me.name });
       localStorage.setItem("dvtt-play", s.id); mhChoosing = false;
       box.remove(); renderSheets(); toast(`Welcome, ${name}!`, "good");
@@ -244,6 +268,7 @@ function heroWizard() {
   };
   box.querySelector("#wzName").select();
 }
+$("#buildChar").onclick = () => { if (isDM()) heroWizard({ dm: true }); };
 
 // a big pop-up on the map for my own rolls, and a banner when it is my turn
 function toast(text, cls) {
