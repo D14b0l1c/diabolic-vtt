@@ -47,7 +47,7 @@ test("each independent step is counted without inventing other features",()=>{
  assert.equal(byKey(status({config:noAmbient})).ambient.done,false);
 });
 test("edge tolerance is half a physical square on both axes and counts represented sides",()=>{
- const inset=d=>[wall(p(d,d),p(1-d,d)),wall(p(1-d,d),p(1-d,1-d)),wall(p(1-d,1-d),p(d,1-d)),wall(p(d,1-d),p(d,d))];
+ const inset=d=>[wall(p(.1,d),p(.9,d)),wall(p(1-d,.1),p(1-d,.9)),wall(p(.9,1-d),p(.1,1-d)),wall(p(d,.9),p(d,.1))];
  for(const [delta,count] of [[1/60-1e-6,4],[1/60,4],[1/60+1e-6,0]]){
    const s=byKey(status({grid,config:config({walls:inset(delta)})}));
    assert.equal(s.outerWalls.count,count);assert.equal(s.outerWalls.done,count===4);assert.equal(s.innerWalls.count,4-count);
@@ -93,4 +93,29 @@ test("frozen inputs remain unchanged and reporting is deterministic",()=>{
  assert.deepEqual(a,b);assert.deepEqual(S.summary(freeze([a])),S.summary([b]));
  b.steps[0].note="changed";assert.equal(JSON.stringify(input),before);
  assert.notEqual(a.steps[0].note,b.steps[0].note);
+});
+test("a closed outer wall inside the picture edge completes the outer walls step",()=>{
+ const box=(x,y,w,h)=>[wall(p(x,y),p(x+w,y)),wall(p(x+w,y),p(x+w,y+h)),wall(p(x+w,y+h),p(x,y+h)),wall(p(x,y+h),p(x,y))];
+ const outer=walls=>byKey(status({grid,config:config(walls.walls?walls:{walls})})).outerWalls;
+ const closed={key:"outerWalls",done:true,count:4,note:"A closed outer wall is drawn inside the picture edge."};
+ const shell=box(.1,.1,.8,.8);
+ assert.deepEqual(outer(shell),closed);
+ assert.deepEqual(outer(box(1/60+1e-6,1/60+1e-6,1-2/60-2e-6,1-2/60-2e-6)),closed);
+ // rooms against the shell and a door in it: the outline is still closed, though the hall alone is under half the picture
+ const rooms=[wall(p(.1,.5),p(.9,.5)),wall(p(.5,.1),p(.5,.5))];
+ assert.deepEqual(outer([...shell,...rooms]),closed);
+ const gap={walls:[wall(p(.1,.1),p(.4,.1)),wall(p(.5,.1),p(.9,.1)),...shell.slice(1),...rooms],doors:[{a:p(.4,.1),b:p(.5,.1),state:"open"}]};
+ assert.deepEqual(outer(gap),closed);
+ assert.deepEqual(outer({...gap,doors:[]}),{key:"outerWalls",done:false,count:0,note:"0 of 4 picture edges have walls."});
+ assert.equal(outer(shell.slice(0,3)).done,false);
+ assert.equal(outer(box(.1,.1,.7,.7)).done,false);
+ assert.equal(outer([...box(.1,.1,.4,.8),...box(.55,.1,.35,.8)]).done,false);
+ // judged by the picture edges as before where they have walls
+ assert.deepEqual(outer(outline),{key:"outerWalls",done:true,count:4,note:"4 of 4 picture edges have walls."});
+ assert.deepEqual(outer([...box(0,.1,.8,.8)]),closed);
+ assert.deepEqual(outer([...box(0,.1,.6,.8)]),{key:"outerWalls",done:false,count:1,note:"1 of 4 picture edges have walls."});
+ const s=status({grid,config:config({walls:shell})});
+ assert.equal(byKey(s).innerWalls.count,4);
+ assert.deepEqual(require("../client/map-setups").cell(closed),{text:"✓ 4 of 4",title:closed.note});
+ assert.equal(byKey(status({config:config({walls:shell})})).outerWalls.count,null);
 });

@@ -143,3 +143,113 @@ test("trapped arrival suppresses advice only for its own loop, including nested 
  assert.equal(nested.findings.filter(f=>f.code==="arrival-trapped").length,1);
  assert.equal(nested.findings.filter(f=>f.code==="room-no-door").length,0);
 });
+
+// The rooms below share walls, as rooms drawn with the Room tool inside one outer wall do.
+const count=(r,code)=>r.findings.filter(f=>f.code===code).length;
+const part=(a,b,t)=>p(a.x+(b.x-a.x)*t,a.y+(b.y-a.y)*t);
+const closed=a=>({...a,state:"closed"});
+// An outer wall one square inside the picture and six rooms against it or each other: A B C along the top, D E in the
+// bottom left corner, F on the middle of the right wall. Each room named in doored has a door in its first wall.
+const boxes={A:[.1,.1],B:[.3,.1],C:[.5,.1],D:[.1,.7],E:[.3,.7],F:[.7,.4]};
+function building(doored){
+ const walls=rectangle(.1,.1,.8,.8),doors=[];
+ const room=(name,...sides)=>sides.forEach(([a,b],i)=>{
+   if(i||!doored.includes(name))return walls.push(s(a,b));
+   walls.push(s(a,part(a,b,.25)),s(part(a,b,.75),b));doors.push(closed(s(part(a,b,.25),part(a,b,.75))));
+ });
+ room("A",[p(.1,.3),p(.3,.3)],[p(.3,.1),p(.3,.3)]);
+ room("B",[p(.3,.3),p(.5,.3)],[p(.5,.1),p(.5,.3)]);
+ room("C",[p(.5,.3),p(.7,.3)],[p(.7,.1),p(.7,.3)]);
+ room("D",[p(.1,.7),p(.3,.7)],[p(.3,.7),p(.3,.9)]);
+ room("E",[p(.3,.7),p(.5,.7)],[p(.5,.7),p(.5,.9)]);
+ room("F",[p(.7,.4),p(.7,.6)],[p(.7,.4),p(.9,.4)],[p(.7,.6),p(.9,.6)]);
+ return config({walls,doors});
+}
+// The advice for one of those rooms: a wall of the room itself (not the outer wall) and the room's four corners.
+function pointsAt(f,c,name){
+ const [x,y]=boxes[name],w=c.walls[f.where.index],inBox=q=>q.x>x-1e-9&&q.x<x+.2+1e-9&&q.y>y-1e-9&&q.y<y+.2+1e-9;
+ assert.equal(f.where.kind,"wall");assert.ok(f.where.index>=4&&inBox(w.a)&&inBox(w.b),name+" wall");
+ const key=q=>q.x.toFixed(6)+","+q.y.toFixed(6);
+ assert.deepEqual(f.where.points.map(key).sort(),[p(x,y),p(x+.2,y),p(x+.2,y+.2),p(x,y+.2)].map(key).sort(),name+" corners");
+}
+const advice=r=>r.findings.filter(f=>f.code==="room-no-door");
+test("rooms sharing walls: each sealed room gets its own advice and a door ends it for that room only",()=>{
+ const c=building(["A","B","D","F"]),r=run(c,[p(.5,.5)]);
+ assert.equal(r.ok,true);assert.equal(advice(r).length,2);assert.equal(r.findings.length,2);
+ pointsAt(advice(r)[0],c,"C");pointsAt(advice(r)[1],c,"E");
+ const more=building(["A","B","C","D","F"]),one=run(more);
+ assert.equal(advice(one).length,1);pointsAt(advice(one)[0],more,"E");
+ assert.equal(run(building(["A","B","C","D","E","F"])).findings.length,0);
+ const View=require("../client/vision-check-view"),marks=View.highlights(r,{...grid,vision:c});
+ assert.equal(marks.filter(x=>x.shape==="line").length,2);assert.equal(marks.filter(x=>x.shape==="circle").length,8);
+});
+test("rooms sharing walls: a hero arriving in a sealed room is trapped; in the hall or a room with a door is not",()=>{
+ const c=building(["A","B","D","F"]),r=run(c,[p(.4,.8),p(.5,.5),p(.2,.2)]);
+ assert.deepEqual(r.findings.filter(f=>f.code==="arrival-trapped").map(f=>f.where.index),[0]);
+ assert.equal(advice(r).length,1);pointsAt(advice(r)[0],c,"C");
+ assert.equal(count(run(c,[p(.5,.5),p(.2,.2),p(.8,.5)]),"arrival-trapped"),0);
+ // no door anywhere: the hall is shut as well, and a room with an arrival in it gives no advice
+ const sealed=run(building([]),[p(.5,.5),p(.2,.2)]);
+ assert.equal(count(sealed,"arrival-trapped"),2);assert.equal(advice(sealed).length,5);
+});
+test("a room ending on the middle of the outer wall is a region of its own, and so is the hall around it",()=>{
+ const walls=[...rectangle(.1,.1,.8,.8),s(p(.7,.4),p(.7,.6)),s(p(.7,.4),p(.9,.4)),s(p(.7,.6),p(.9,.6))];
+ const c=config({walls}),a=advice(run(c));
+ assert.equal(a.length,2);
+ assert.deepEqual(a.map(f=>f.where.points.length).sort(),[4,8]);
+ pointsAt(a.find(f=>f.where.points.length===4),c,"F");
+ assert.equal(a.find(f=>f.where.points.length===8).where.index,0);
+ const door=closed(s(p(.4,.1),p(.5,.1))),open=config({walls:[s(p(.1,.1),p(.4,.1)),s(p(.5,.1),p(.9,.1)),...walls.slice(1)],doors:[door]});
+ const r=run(open,[p(.8,.5),p(.3,.5)]);
+ assert.deepEqual(r.findings.filter(f=>f.code==="arrival-trapped").map(f=>f.where.index),[0]);assert.equal(advice(r).length,0);
+});
+test("a door in the wall two rooms share counts for both, open or closed",()=>{
+ const walls=[...rectangle(.2,.2,.2,.2).filter((_,i)=>i!==1),s(p(.4,.2),p(.4,.25)),s(p(.4,.35),p(.4,.4)),s(p(.4,.2),p(.6,.2)),s(p(.6,.2),p(.6,.4)),s(p(.6,.4),p(.4,.4))];
+ for(const state of ["open","closed"]){
+   const r=run(config({walls,doors:[{...s(p(.4,.25),p(.4,.35)),state}]}),[p(.3,.3),p(.5,.3)]);
+   assert.equal(advice(r).length,0);assert.equal(count(r,"arrival-trapped"),0);
+ }
+ assert.equal(advice(run(config({walls:[...walls,s(p(.4,.25),p(.4,.35))]}))).length,2);
+});
+test("rooms with diagonal walls, one cut in two by a wall ending on two of them",()=>{
+ const diamond=[s(p(.5,.2),p(.8,.5)),s(p(.8,.5),p(.5,.8)),s(p(.5,.8),p(.2,.5)),s(p(.2,.5),p(.5,.2))];
+ const whole=run(config({walls:diamond}));
+ assert.equal(advice(whole).length,1);assert.deepEqual(advice(whole)[0].where,{kind:"wall",index:0,points:diamond.map(w=>w.a)});
+ const cut=config({walls:[...diamond,s(p(.35,.35),p(.65,.65))]}),r=run(cut,[p(.6,.4)]);
+ assert.equal(count(r,"arrival-trapped"),1);assert.equal(advice(r).length,1);
+ assert.deepEqual(advice(r)[0].where.points.map(q=>[q.x,q.y]).sort(),[[.2,.5],[.35,.35],[.5,.8],[.65,.65]]);
+ assert.equal(advice(run(cut)).length,2);
+ // two walls crossing inside a box make four rooms
+ const crossed=run(config({walls:[...rectangle(.2,.2,.4,.4),s(p(.2,.2),p(.6,.6)),s(p(.6,.2),p(.2,.6))]}),[p(.4,.3)]);
+ assert.equal(count(crossed,"arrival-trapped"),1);assert.equal(advice(crossed).length,3);
+});
+test("walls around the whole picture with sealed rooms inside: the rooms are reported, the hall is not",()=>{
+ const walls=[...rectangle(0,0,1,1),s(p(0,.2),p(.2,.2)),s(p(.2,0),p(.2,.2)),...rectangle(.5,.5,.2,.2)];
+ const r=run(config({walls}),[p(.8,.2),p(.3,.6)]);
+ assert.equal(count(r,"arrival-trapped"),0);
+ assert.deepEqual(advice(r).map(f=>f.where.points),[[p(0,0),p(.2,0),p(.2,.2),p(0,.2)],walls.slice(6).map(w=>w.a)]);
+ assert.deepEqual(run(config({walls}),[p(.1,.1)]).findings.filter(f=>f.code==="arrival-trapped").map(f=>f.where.index),[0]);
+});
+test("a door on a room standing free inside the hall is a door on the hall's boundary",()=>{
+ const shell=rectangle(.1,.1,.8,.8),room=[s(p(.4,.4),p(.45,.4)),s(p(.55,.4),p(.6,.4)),s(p(.6,.4),p(.6,.6)),s(p(.6,.6),p(.4,.6)),s(p(.4,.6),p(.4,.4))];
+ const r=run(config({walls:[...shell,...room],doors:[closed(s(p(.45,.4),p(.55,.4)))]}),[p(.2,.2),p(.5,.5)]);
+ assert.deepEqual(r.findings.filter(f=>f.code!=="arrival-separated"),[]);
+ const sealed=run(config({walls:[...shell,...room,s(p(.45,.4),p(.55,.4))]}),[p(.2,.2)]);
+ assert.equal(count(sealed,"arrival-trapped"),1);assert.equal(advice(sealed).length,1);
+});
+test("a light in a sealed cell smaller than a square that shares a wall",()=>{
+ const walls=[...rectangle(.2,.2,.3,.3),s(p(.5,.2),p(.58,.2)),s(p(.58,.2),p(.58,.28)),s(p(.58,.28),p(.5,.28))];
+ const r=run(config({walls,lights:[light(p(.54,.24)),light(p(.35,.35))]}));
+ assert.deepEqual(r.findings.filter(f=>f.code==="light-small-room").map(f=>f.where.index),[0]);
+ assert.equal(advice(r).length,1);
+});
+test("regions: corners, areas, doors and the outline of joined walls, without changing the input",()=>{
+ const {regions}=require("../engine/vision-check"),c=building(["A"]),before=JSON.stringify(c);
+ const list=regions(c.walls,c.doors);
+ assert.equal(JSON.stringify(c),before);assert.equal(list.length,7);
+ assert.ok(list.every(r=>Math.abs(r.outline-.64)<1e-9));
+ assert.ok(Math.abs(list.reduce((n,r)=>n+r.area,0)-.64)<1e-9);
+ assert.equal(list.filter(r=>Math.abs(r.area-.04)<1e-9).length,6);
+ assert.equal(list.filter(r=>r.door).length,2);
+ assert.deepEqual(regions([s(p(.1,.1),p(.9,.1)),s(p(.5,.1),p(.5,.9)),s(p(.2,.2),p(.2,.2))],[]),[]);
+});

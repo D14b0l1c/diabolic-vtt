@@ -4,9 +4,9 @@
 (function(root,factory){
   if(typeof module==="object"&&module.exports)module.exports=factory(
     require("./vision"),require("./map-grid"),require("./map-configuration"),
-    require("./map-pins"),require("./reveal-areas"));
-  else root.MapSetupStatus=factory(root.Vision,root.MapGrid,root.MapConfiguration,root.MapPins,root.RevealAreas);
-})(typeof globalThis==="object"?globalThis:this,function(Vision,MapGrid,Configuration,Pins,Areas){
+    require("./map-pins"),require("./reveal-areas"),require("./vision-check"));
+  else root.MapSetupStatus=factory(root.Vision,root.MapGrid,root.MapConfiguration,root.MapPins,root.RevealAreas,root.VisionCheck);
+})(typeof globalThis==="object"?globalThis:this,function(Vision,MapGrid,Configuration,Pins,Areas,Check){
   "use strict";
   const KEYS=Object.freeze(["grid","outerWalls","innerWalls","doors","lights","ambient","oneWay","vision","pins","areas"]);
   const own=(v,k)=>Object.hasOwn(v,k);
@@ -78,7 +78,12 @@
           if(!sides.length)inside++;
           for(const side of sides)edges.add(side);
         }
-        outer=step("outerWalls",edges.size===4,edges.size,edges.size+" of 4 picture edges have walls.");
+        // A building drawn inside the picture's margin: its joined walls and
+        // doors close an outline around at least half of the picture.
+        let closed=false;
+        try{closed=edges.size<4&&Check.regions(v.walls,v.doors).some(r=>r.outline>=.5);}catch{}
+        outer=closed?step("outerWalls",true,4,"A closed outer wall is drawn inside the picture edge."):
+          step("outerWalls",edges.size===4,edges.size,edges.size+" of 4 picture edges have walls.");
         inner=amount("innerWalls",inside,"inner wall");
       }
       const locked=v.doors.filter(d=>d.locked===true).length,secret=v.doors.filter(d=>d.secret===true).length;
