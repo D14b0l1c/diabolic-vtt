@@ -67,3 +67,16 @@ test('cancelled encounter build re-enables the button without sending', () => {
   assert.equal(target.disabled, false);
   assert.equal(t.builds.length, 0);
 });
+
+test('campaign tracker stacks in the scene panel while built-sheet counters keep their columns', () => {
+  const html = fs.readFileSync(path.join(__dirname, '../client/index.html'), 'utf8');
+  const css = fs.readFileSync(path.join(__dirname, '../client/style.css'), 'utf8');
+  assert.match(html, /<aside id="scene"[^>]*>[\s\S]*?<section id="tracker"><\/section>/);
+  assert.match(source, /<div class="trk">\s*<div class="clock-box">/);
+  assert.match(css, /#tracker \.trk\s*\{[^}]*display:\s*flex;[^}]*flex-direction:\s*column;/);
+  assert.match(css, /#tracker \.clock-box\s*\{[^}]*grid-template-columns:\s*minmax\(0, 1fr\);/);
+  assert.match(css, /\.clock-set select\s*\{[^}]*max-width:\s*100%;/);
+  assert.match(css, /#shTrack \.trk\s*\{[^}]*display:\s*grid;[^}]*grid-template-columns:\s*minmax\(0, 1fr\) auto auto auto;/);
+  assert.match(css, /#shTrack \.trk\s*\{\s*grid-template-columns:\s*minmax\(0, 1fr\) auto auto;/);
+  assert.doesNotMatch(css, /(?:^|[}\n])\s*\.trk\s*\{/);
+});
