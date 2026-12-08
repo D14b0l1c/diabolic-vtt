@@ -40,6 +40,7 @@ function connect() {
     const m = JSON.parse(e.data);
     if (m.type === "hello") { toldPlaying = null; catalog = m.catalog; state = m.state; $("#gtitle").textContent = catalog.title; renderCatalog(); renderMap(true); renderSheets(); renderMonster(); $("#log").innerHTML = ""; m.state.chat.forEach(e => addLog(e, true)); renderAll(); }
     if (m.type === "state") { const changed = m.state.map !== state.map; state = m.state; renderState(changed); }
+    if (m.type === "mapConfiguration" && typeof refreshMapConfiguration === "function") refreshMapConfiguration(viewMap(), true);
     if (m.type === "catalog") { catalog = m.catalog; if (dmView && !catalog.maps.some(x => x.url === dmView)) dmView = null; renderCatalog(); renderState(false); }
     if (m.type === "chatReset") {
       $("#log").innerHTML = "";
@@ -114,6 +115,7 @@ function renderMap(newMap) {
     const m = catalog.maps.find(m => m.url === vm); $("#roomName").textContent = m ? m.name : "";
   } else renderTokens();
   $("#gridCols").value = cols();
+  if (typeof refreshMapConfiguration === "function") refreshMapConfiguration(vm);
   if (typeof isDM === "function" && $("#mapManage")) $("#mapManage").hidden = !isDM() || !catalog.maps.some(m => m.url === vm && m.custom);
 }
 function fit() {
