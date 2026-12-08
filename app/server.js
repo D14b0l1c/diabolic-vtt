@@ -1012,11 +1012,20 @@ function act(a) {
         if (state.tokens.some(t=>t.map===map&&(!t.sheetId||!a.members.includes(t.sheetId)))) throw Error("Clear existing unrelated or prior encounter tokens before opening");
       }
       if (state.campaign.lockL == null) state.campaign.lockL = L;
-      const cols = state.grid[map] || (catalog().maps.find(x => x.url === map) || {}).cols || 30, cell = 1 / cols;
-      const ring = (i, n, r) => { const ang = (2 * Math.PI * i) / n; return { x: Math.min(Math.max(0.5 + Math.cos(ang) * cell * r, 0), 1), y: Math.min(Math.max(0.5 + Math.sin(ang) * cell * r, 0), 1) }; };
+      const encounterRoom=catalog().maps.find(x=>x.url===map)||{};
+      const cols=state.grid[map]||encounterRoom.cols||30,cell=1/cols;
+      const encounterGrid=typeof placementGrid==="function"&&encounterRoom.calibration?placementGrid(encounterRoom,cols):null;
+      const centre={x:.5,y:.5};
+      const encounterPosition=(p,size=1)=>encounterGrid?encounterGrid.snapNormalized({x:p.x*encounterRoom.width,y:p.y*encounterRoom.height},size):p;
+      const ring=(i,n,r)=>{
+        const ang=2*Math.PI*i/n, dx=encounterGrid?1/encounterGrid.cols:cell,dy=encounterGrid?1/encounterGrid.rows:cell;
+        const p={x:Math.min(Math.max(.5+Math.cos(ang)*dx*r,0),1),y:Math.min(Math.max(.5+Math.sin(ang)*dy*r,0),1)};
+        if(!encounterGrid)return p;
+        return freeSquare(map,p.x,p.y,state.tokens.filter(t=>t.map===map));
+      };
       if (m.villain) {
         const u = Scaling.umbraeth(L), t = { id: crypto.randomUUID(), url: m.token || "/minion.svg", name: m.name, kind: "villain", owner: who,
-          map, x: 0.5, y: 0.5, size: 2, hidden: true, conds: [], hpMax: u.hp, hp: u.hp };
+          map, ...encounterPosition(centre,2), size: 2, hidden: true, conds: [], hpMax: u.hp, hp: u.hp };
         state.tokens.push(t);
         chat({ sys: true, secret: true, text: `🔒 ${m.name} (L ${L}): ${u.hp} HP, AC ${u.ac}. Placed hidden: right-click to reveal.` });
         break;
@@ -1044,7 +1053,7 @@ function act(a) {
       const r = qty <= 4 ? 3 : qty <= 8 ? 4 : 5;
       for (let i = 0; i < qty; i++) {
         const t = { id: crypto.randomUUID(), url: m.token || "/minion.svg", name: qty > 1 ? `${m.name} ${i + 1}` : m.name, kind: "monster", owner: who,
-          map, ...(qty > 1 ? ring(i, qty, r) : { x: 0.5, y: 0.5 }), size: 1, hidden: true, conds: [], hpMax: st.hp, hp: st.hp };
+          map, ...(qty > 1 ? ring(i, qty, r) : encounterPosition(centre)), size: 1, hidden: true, conds: [], hpMax: st.hp, hp: st.hp };
         state.tokens.push(t);
       }
       if (groupOpen) {
@@ -1434,12 +1443,18 @@ function resolvedMapConfig(url) {
 }
 function hasVisionSetup(config) {
   const v=config?.vision;
-  // Preserve the legacy explicit empty vision envelope; grid-only envelopes are not vision setup.
-  return !!v && (!config.grid || v.ambient!=="bright" || v.walls.length+v.doors.length+v.windows.length+v.lights.length>0);
+  return !!v && (v.ambient!=="bright" || v.walls.length+v.doors.length+v.windows.length+v.lights.length>0);
 }
 function mapConfigStatus(url) {
   const r=resolvedMapConfig(url), visionSetup=hasVisionSetup(r.configuration);
   return {...r, visionSetup, enabled: visionSetup && state.visionEnabled[url]===true, runtimeActive:false};
+}
+function writeMapConfiguration(url,config) {
+  const raw=JSON.stringify(MapConfiguration.validateEnvelope(config,url));
+  if(Buffer.byteLength(raw)>MapConfiguration.MAX_BYTES) throw new Error("Configuration exceeds stored size limit");
+  const file=mapConfigFile(url),tmp=file+".tmp";
+  try { fs.writeFileSync(tmp,raw); fs.renameSync(tmp,file); }
+  finally { try { fs.unlinkSync(tmp); } catch(e) { if(e.code!=="ENOENT") console.error("Configuration temporary file cleanup failed",e); } }
 }
 function mapConfigAction(a) {
   if (!a || typeof a!=="object" || Array.isArray(a) || !validMap(a.url)) throw new Error("Unknown map");
@@ -1454,8 +1469,7 @@ function mapConfigAction(a) {
         if(g.lastCol<0||g.lastRow<0) throw new Error("Grid must contain a complete square inside the map");
       }
     }
-    const file=mapConfigFile(a.url), tmp=file+".tmp";
-    fs.writeFileSync(tmp,JSON.stringify(config,null,2)+"\n"); fs.renameSync(tmp,file);
+    writeMapConfiguration(a.url,config);
     // Publishing configuration never enables vision.
   } else if(a.type==="clear") {
     const file=mapConfigFile(a.url);
@@ -1464,15 +1478,17 @@ function mapConfigAction(a) {
       delete state.visionEnabled[a.url]; save(true);
     }
   } else if(a.type==="resetGrid") {
-    const current=resolvedMapConfig(a.url).configuration;
-    if(current) {
+    const resolved=resolvedMapConfig(a.url), current=resolved.configuration;
+    if(current && resolved.source==="override") {
       const name=MapConfiguration.campaignFilename(a.url);
       const defaults=MapConfiguration.resolveConfiguration(a.url,()=>null,()=>name?readMapConfigFile(path.join(CONTENT,"content","map-configs",name)):null).configuration;
       const next={...current};
       if(defaults?.grid) next.grid=defaults.grid; else delete next.grid;
-      const file=mapConfigFile(a.url);
-      fs.writeFileSync(file+".tmp",JSON.stringify(MapConfiguration.validateEnvelope(next,a.url),null,2)+"\n");
-      fs.renameSync(file+".tmp",file);
+      const sameVision=defaults && JSON.stringify([next.vision,next.doorIds,next.lightIds])===JSON.stringify([defaults.vision,defaults.doorIds,defaults.lightIds]);
+      if(sameVision || (!defaults && !hasVisionSetup(next) && !next.grid)) {
+        fs.unlinkSync(mapConfigFile(a.url));
+        if(!resolvedMapConfig(a.url).configuration) { delete state.visionEnabled[a.url]; save(true); }
+      } else writeMapConfiguration(a.url,next);
     }
   } else if(a.type==="toggle") {
     if(typeof a.enabled!=="boolean") throw new Error("enabled must be boolean");
@@ -1692,7 +1708,13 @@ function route(req, res, url, p) {
     res.writeHead(200, { "Content-Type": "application/json" }); res.end(JSON.stringify({ url: "/uploads/" + encodeURIComponent(f), name }));
     broadcastCatalog();
   }, "The picture is larger than 5 MB: a token picture may be at most 5 MB.");
-  if (p.startsWith("/content/")) { const f = safeJoin(CONTENT, p.slice(9)); return f ? sendFile(res, f) : (res.writeHead(403), res.end()); }
+  if (p.startsWith("/content/")) {
+    const f=safeJoin(CONTENT,p.slice(9)), privateDir=path.join(CONTENT,"content","map-configs");
+    // Reject case aliases on every platform, including case-insensitive volumes.
+    const candidate=f?.toLowerCase(),blocked=privateDir.toLowerCase();
+    if(!f||candidate===blocked||candidate.startsWith(blocked+path.sep)){res.writeHead(403);return res.end();}
+    return sendFile(res,f);
+  }
   if (p.startsWith("/srd/")) { const f = safeJoin(SRD, p.slice(5)); return f ? sendFile(res, f) : (res.writeHead(403), res.end()); }
   if (p.startsWith("/books/")) { const f = safeJoin(BOOKS, p.slice(7)); return f ? sendFile(res, f) : (res.writeHead(403), res.end()); }
   if (p.startsWith("/monster-profiles/")) { const f = safeJoin(PROFILES, p.slice(18)); return f ? sendFile(res, f) : (res.writeHead(403), res.end()); }

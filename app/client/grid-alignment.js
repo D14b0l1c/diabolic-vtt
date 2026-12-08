@@ -3,7 +3,16 @@
 let alignmentMap=null, alignmentDraft=null, alignmentStamp=null;
 function currentMapGrid(){
   const map=catalog.maps.find(m=>m.url===viewMap());
-  return MapGrid.createGrid(W(),Hh(),cols(),map?.calibration);
+  const width=W(),height=Hh(),columns=cols();
+  try { return MapGrid.createGrid(width,height,columns,map?.calibration); }
+  catch {
+    // Legacy campaign notes can specify columns outside the editor's supported range.
+    const squareSizePx=width/columns;
+    const snap=(px,size)=>Math.max(1,Math.round(size))%2?(Math.floor(px/squareSizePx)+.5)*squareSizePx:Math.round(px/squareSizePx)*squareSizePx;
+    const clamp=n=>Math.min(1,Math.max(0,n));
+    return {squareSizePx,offsetXPx:0,offsetYPx:0,tokenSize:size=>squareSizePx*size,
+      snapNormalized:(p,size=1)=>({x:clamp(snap(p.x,size)/width),y:clamp(snap(p.y,size)/height)})};
+  }
 }
 function alignmentControls(){
   return typeof isDM==="function"&&isDM()&&typeof $==="function"&&
