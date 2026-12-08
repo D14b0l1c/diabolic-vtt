@@ -143,6 +143,7 @@ body:not(.dm) #tabs .dm-only { display: none; }
 #initBar .init-list { display: flex; gap: 6px; align-items: center; min-width: 0; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; touch-action: pan-x; padding: 3px; }
 #initBar .init-list .ini { flex: 0 0 auto; }
 #initBar .rnd { color: var(--accent); font-weight: 600; white-space: nowrap; padding: 0 4px; }
+#initBar .hid-turn { font-style: italic; color: var(--dim); white-space: nowrap; padding: 0 4px; cursor: help; }
 .ini { display: flex; align-items: center; gap: 4px; background: #2a2033; border: 1px solid var(--line); border-radius: 18px; padding: 2px 8px 2px 2px; white-space: nowrap; cursor: pointer; font-size: 12px; }
 .ini img, .ini .unk { width: 26px; height: 26px; border-radius: 50%; } .ini .unk { display: grid; place-items: center; background: #000; }
 .ini.now { border-color: var(--accent); box-shadow: 0 0 10px var(--accent); } .ini.hid { opacity: .55; border-style: dashed; }

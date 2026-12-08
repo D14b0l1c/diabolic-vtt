@@ -317,14 +317,22 @@ function playerExpedition() {
   const ex = state.expedition; if (!ex) return null;
   return { round: ex.round, groups: ex.dest.flatMap(x => x.groups.map(g => ({ g: g.g, heroes: g.heroes || [], door: x.n, lair: x.lair || null }))).sort((a, b) => a.g - b.g) };
 }
+// A room's initiative tracker as the players may see it. Hidden entries are left out altogether, so nothing tells how many
+// hidden monsters there are or where they stand in the order. While a hidden one acts, nobody in the list has the turn
+// (turn -1) and one flag says so: hiddenTurn, with no id, name or position. A revealed monster is an ordinary entry at its place.
+function playerInit(it) {
+  const cur = it.waiting ? null : it.order[it.turn], shown = it.order.filter(o => !o.hidden);
+  const { order, turn, ...rest } = it;
+  return { ...rest, turn: it.waiting ? 0 : cur && !cur.hidden ? shown.indexOf(cur) : -1, ...(cur && cur.hidden ? { hiddenTurn: true } : {}),
+    order: shown.map(o => ({ id: o.id, name: o.name, tokenId: o.tokenId, value: o.hero && !o.pending ? o.value : undefined, hero: o.hero, ...(o.pending ? { pending: true } : {}) })) };
+}
 function viewFor(c) {
   const base = { map: state.map, sheets: state.sheets, grid: state.grid, groups: state.groups, teams: teamsView() };
   if (c.dm) return { ...base, tokens: state.tokens, init: state.init, progress: state.progress, campaign: { ...state.campaign, partyL: partyL(), L: monsterL() },
     expedition: state.expedition, sent: state.sent || [], fought: state.fought || {}, visits: state.visits, encounterRolls: state.encounterRolls, monsterCombatRolls: state.monsterCombatRolls };
   const tokens = state.tokens.filter(t => !t.hidden).map(t => isMonster(t) ? { ...t, hp: undefined, hpMax: undefined, ...(t.hpMax && t.hp <= 0 ? { down: true } : {}) } : t);
   const init = {};
-  for (const [m, it] of Object.entries(state.init))
-    init[m] = { ...it, order: it.order.map(o => o.hidden ? { id: o.id, name: "???", hidden: true } : { id: o.id, name: o.name, tokenId: o.tokenId, value: o.hero && !o.pending ? o.value : undefined, hero: o.hero, ...(o.pending ? { pending: true } : {}) }) };
+  for (const [m, it] of Object.entries(state.init)) init[m] = playerInit(it);
   return { ...base, tokens, init, encounterRolls: state.encounterRolls.filter(r => r.owner === c.name && r.status === "pending" && state.sheets.some(sh => sh.id === r.sheetId && sh.owner === c.name && sh.room === r.map)).map(({id,label,sheetId,expr,adv})=>({id,label,sheetId,expr,adv})), campaign: { round: state.campaign.round },
     expedition: playerExpedition(), sent: (state.sent || []).map(({ key, lair, heroes }) => ({ key, lair, heroes })) };
 }
