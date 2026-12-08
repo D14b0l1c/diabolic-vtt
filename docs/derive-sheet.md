@@ -1,6 +1,6 @@
 # Derived sheet engine
 
-`app/engine/derive-sheet.js` turns a build record into a full 2014 character sheet. It is pure: no I/O, no clock, no randomness, and it never changes its inputs. It is not wired into `app/server.js` or the client yet.
+`app/engine/derive-sheet.js` turns a build record into a full 2014 character sheet. It is pure: no I/O, no clock, no randomness, and it never changes its inputs. The server runs it for every sheet that carries a build record (see "Sheets with a build" below).
 
 ```js
 const { deriveSheet, deriveLevelUp, toLegacySheet, effectTemplates } = require("./engine/derive-sheet");
@@ -112,6 +112,24 @@ function load(name, sources) {            // sources: {name: file text}
 ```
 
 `abilities-2014.js` is not needed (it requires `node:crypto`).
+
+## Sheets with a build
+
+A sheet may carry an optional `build` record. `app/engine/build-sheet.js` connects the two, for the server and for the browser:
+
+- `cleanBuild(raw)` keeps the known build fields as plain data, runs `normalizeBuild`, and refuses a build over 30000 characters of JSON. A refused build fails the whole `sheet` action with status 400 and the reason `Character build not saved: ...`; nothing is stored.
+- `catalogsFor(srdFiles, extras)` gives `deriveSheet` its catalogs: the SRD files as they are, plus the campaign's and the table's own weapons, armour, items, magic items, spells and feats from the rules catalog. Those keep their full id (`custom:weapon:moon-blade-k3x9q1`); SRD entries are named by the file's own id (`longsword`).
+- `applyBuild(sheet, catalogs)` derives and writes the flat fields with `toLegacySheet`, plus `classes`. It runs on every save of such a sheet and on the party-wide level up (one more level of the starting class).
+
+Play state is never reset by derivation. `hp` is only brought down to the new maximum; `temp`, `death`, `conditions`, `insp`, `notes` and `token` are untouched. `sheet.play` is `{ used: { key: count } }` with one key per thing that runs out, from `trackers(derived)`: `slot:<level>`, `pact`, `f:<feature source>:<feature id>` and `s:<spell id>`. Counts are clamped to the derived maximum, unknown keys are dropped. `restPlay(play, derived, "short" | "long")` clears what a rest gives back.
+
+Manual changes go in `build.overrides`. Two more optional build fields are stored for the builder: `abilityMethod` (`standard`, `point-buy` or `manual`) and `inventoryNotes` (free text added to the inventory).
+
+A sheet with no build is stored exactly as before and is never converted. Sending a built sheet back without its `build` makes it a hand-filled sheet again, with the numbers it had.
+
+`GET /engine/bundle.js` serves the engine to the browser: one generated script that wraps the modules as described under "Browser" and sets `globalThis.DiabolicEngine` (`races`, `classes`, `subclasses`, `backgrounds`, `multiclass`, `build`, `options`, `spellcasting`, `effects`, `abilities`, `derive`, `buildSheet`) and `globalThis.DeriveSheet`. It is sent with an `ETag` and `Cache-Control: no-cache`, so a browser keeps its copy and asks once per load whether it is still current (304).
+
+Test: `node --test app/tests/character-builder-server.test.js`.
 
 ## Not covered
 

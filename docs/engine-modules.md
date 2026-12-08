@@ -1,6 +1,6 @@
 # Rules engine modules
 
-Stand-alone modules in `app/engine/`. None of them is loaded by `app/server.js` yet, and the Docker image does not copy them. All data in them is System Reference Document 5.1 material (CC BY 4.0, see `LICENSE-SRD.md`) or original structure; options from the printed books belong in private local content.
+Modules in `app/engine/`. The server loads `rules-catalog.js` and `build-sheet.js` (and through it the derived-sheet engine), and serves them all to the browser as `/engine/bundle.js`; the Docker image copies the folder. All data in them is System Reference Document 5.1 material (CC BY 4.0, see `LICENSE-SRD.md`) or original structure; options from the printed books belong in private local content.
 
 | Module | Guide | What it does |
 |---|---|---|
@@ -15,6 +15,7 @@ Stand-alone modules in `app/engine/`. None of them is loaded by `app/server.js` 
 | `character-build.js` | [character-and-companion-builders.md](character-and-companion-builders.md) | Versioned build records; companion builder proposal |
 | `effects.js` | [effects-engine.md](effects-engine.md) | Declarative modifiers with stacking, duration and removal events |
 | `content-catalog.js` | [content-catalog.md](content-catalog.md) | Registry for core, local and campaign content packs |
+| `build-sheet.js` | [derive-sheet.md](derive-sheet.md) | The link between a sheet's optional build record and the engine: build checks, catalogs, derive on save, play-state counters |
 | `derive-sheet.js` | [derive-sheet.md](derive-sheet.md) | Full sheet from a build record: hit points, AC, saves, skills, attacks, spellcasting, features, warnings; level-up choices; mapping to the current sheet fields |
 
 ## Status

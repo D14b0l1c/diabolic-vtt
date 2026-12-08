@@ -7,6 +7,7 @@ const crypto = require("crypto");
 const Scaling = require("./client/scaling.js");
 const RulesCatalog = require("./engine/rules-catalog.js");
 const MapConfiguration = require("./engine/map-configuration.js");
+const BuildSheet = require("./engine/build-sheet.js");
 
 const PORT = Number(process.env.PORT || 3000);
 const CONTENT = path.resolve(process.env.CONTENT_DIR || "/content"); // campaign pack (read-only)
@@ -265,6 +266,44 @@ function rulesCatalogRoute(p, query) {
   return [200, { kind, options: cat.list(kind, { role, text: query.get("text") === "1" }) }];
 }
 try { rulesCatalog(); } catch (e) { console.error("rules catalog unavailable", e.message); } // report a bad campaign pack at start
+// What the derived-sheet engine reads for a sheet with a build: the SRD files as they are, plus the campaign's and the table's
+// own entries (DM-only ones too: an item the DM handed out still counts). Rebuilt when the rules catalog is.
+let deriveCache = { cat: null, out: null };
+function deriveCatalogs() {
+  const cat = rulesCatalog();
+  if (deriveCache.cat !== cat) {
+    const extras = BuildSheet.EXTRA_KINDS.flatMap(kind => cat.list(kind, { role: "dm" }).filter(o => o.source !== "srd"));
+    deriveCache = { cat, out: BuildSheet.catalogsFor(srdFiles, extras) };
+  }
+  return deriveCache.out;
+}
+
+// ---------- the rules engine for the browser: GET /engine/bundle.js ----------
+// The engine modules are CommonJS. The bundle wraps each one in a function and gives them a small require, then puts them on
+// globalThis.DiabolicEngine (and the derived-sheet API on globalThis.DeriveSheet), so the character builder derives a sheet in
+// the page with the very code the server uses on save. Built once per start; the ETag lets a browser keep its copy.
+const ENGINE_MODULES = { races: "races-2014", classes: "classes-2014", subclasses: "subclasses-2014", backgrounds: "backgrounds-2014",
+  multiclass: "multiclass-2014", build: "character-build", options: "class-options-2014", spellcasting: "spellcasting-2014", effects: "effects",
+  abilities: "abilities-2014", derive: "derive-sheet", buildSheet: "build-sheet" };
+let engineBundleCache = null;
+const ENGINE_LOADER = [
+  "const cache={};",
+  "function load(name){",
+  " if(name===\"node:crypto\")return {randomInt:(a,b)=>a+Math.floor(Math.random()*(b-a))};",
+  " name=String(name).replace(/^[.][/]/,\"\").replace(/[.]js$/,\"\");",
+  " if(!cache[name]){if(!sources[name])throw new Error(\"engine: unknown module \"+name);const m=cache[name]={exports:{}};sources[name](m,m.exports,load);}",
+  " return cache[name].exports;",
+  "}"].join("\n");
+function engineBundle() {
+  if (engineBundleCache) return engineBundleCache;
+  const source = n => JSON.stringify(n) + ":function(module,exports,require){\n" + fs.readFileSync(path.join(__dirname, "engine", n + ".js"), "utf8") + "\n}";
+  const text = ["// Diabolic VTT rules engine for the browser. Generated from app/engine; rules data: SRD 5.1, CC BY 4.0 (LICENSE-SRD.md).",
+    "(function(){", "const sources={", Object.values(ENGINE_MODULES).map(source).join(",\n"), "};", ENGINE_LOADER, "const E={};",
+    ...Object.entries(ENGINE_MODULES).map(([k, n]) => "E." + k + "=load(" + JSON.stringify(n) + ");"),
+    "globalThis.DiabolicEngine=E;globalThis.DeriveSheet=E.derive;", "})();", ""].join("\n");
+  const body = Buffer.from(text, "utf8");
+  return engineBundleCache = { body, etag: '"' + crypto.createHash("sha1").update(body).digest("hex") + '"' };
+}
 
 // ---------- what each screen may see ----------
 const clients = new Set();
@@ -394,6 +433,13 @@ function cleanSheet(a) {
   if (a.role === "npc" || a.role === "monster") s.role = a.role;
   // an NPC may be the companion of one hero: that hero's sheet id
   if (s.role === "npc" && typeof a.companionOf === "string" && /^[\w-]{6,40}$/.test(a.companionOf) && a.companionOf !== s.id) s.companionOf = a.companionOf;
+  // A sheet with a build record: the numbers above are worked out from the build (and its overrides) on every save, so the rest
+  // of the tabletop keeps reading the same flat fields. A sheet without one is exactly the hand-filled sheet it always was.
+  if (a.build != null) {
+    try { s.build = BuildSheet.cleanBuild(a.build); s.play = a.play; BuildSheet.applyBuild(s, deriveCatalogs()); }
+    catch (e) { throw new Error("Character build not saved: " + e.message); }
+    return s;
+  }
   return applyHeroClasses(s, a.classes);
 }
 // A stored sheet that lacks a part cleanSheet always writes (an older save, or one damaged by an earlier campaign reset) gets that
@@ -654,6 +700,11 @@ function act(a) {
       if (!dm || !state.sheets.length) return;
       state.sheets.forEach(x => {
         if (x.role || x.level >= 20) return; // heroes only
+        if (x.build) { // a built hero gains the level in its build; hit points are not refilled
+          try { const build = BuildSheet.cleanBuild(BuildSheet.levelUp(x.build)); const next = { ...x, build }; BuildSheet.applyBuild(next, deriveCatalogs()); Object.assign(x, next); }
+          catch (e) { console.error("level up", x.name, e.message); }
+          return;
+        }
         if (Array.isArray(x.classes) && x.classes.length) {
           // Party-wide advancement goes to the starting class; players can edit it later.
           const classes = x.classes.map((c, i) => ({ ...c, level: c.level + (i === 0 ? 1 : 0) }));
@@ -1166,6 +1217,13 @@ http.createServer((req, res) => {
     let status, out;
     try { [status, out] = rulesCatalogRoute(p, url.searchParams); } catch (e) { console.error(e); [status, out] = [500, { error: "Rules catalog unavailable" }]; }
     res.writeHead(status, { "Content-Type": "application/json", "Cache-Control": "no-store" }); return res.end(JSON.stringify(out));
+  }
+  if (p === "/engine/bundle.js") {
+    let bundle;
+    try { bundle = engineBundle(); } catch (e) { console.error(e); res.writeHead(500); return res.end("engine unavailable"); }
+    const headers = { "Content-Type": "text/javascript; charset=utf-8", "Cache-Control": "no-cache", ETag: bundle.etag }; // kept by the browser, checked on each load
+    if (req.headers["if-none-match"] === bundle.etag) { res.writeHead(304, headers); return res.end(); }
+    res.writeHead(200, { ...headers, "Content-Length": bundle.body.length }); return res.end(req.method === "HEAD" ? undefined : bundle.body);
   }
   if (p === "/api/action" && req.method === "POST") return body(req, 1e5, b => {
     try { act(JSON.parse(b)); res.writeHead(204); res.end(); } catch (e) { console.error(e); res.writeHead(400, { "Content-Type": "text/plain; charset=utf-8" }); res.end(e.message); }

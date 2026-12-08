@@ -8,7 +8,7 @@ The rules catalog is one merged list of what a character can be given: weapons, 
 | `campaign` | `campaign` | The campaign pack's optional `content/rules-catalog.json` |
 | `custom` | `custom` | Entries people add at the table, saved with the game state |
 
-This is the server foundation only. No screen uses it yet; the character sheet still takes free text.
+The guided character builder fills its option lists from it, and a sheet with a build record is derived from it (see [derive-sheet.md](derive-sheet.md)). The hand-filled sheet still takes free text.
 
 ## Kinds and ids
 
@@ -58,9 +58,12 @@ Optional structured fields, by kind. All are numbers or short text the sheet can
 | `armor` | `category` (`light`, `medium`, `heavy`, `shield`), `baseAc` (0 to 30), `dex` (`full`, `max2`, `none`), `ac` (the rule as text), `strength`, `stealthDisadvantage`, `acBonus`, `cost`, `weight` |
 | `item` | `group`, `tool`, `pack`, `mountOrVehicle`, `contents` (what a pack holds: a list of `{ "id": "srd-5-1:item:candle", "quantity": 5 }`, ids written in full), `speed` (`{ "amount": 40, "unit": "ft." }`, unit `ft.` or `mph`), `capacity` (pounds), `costMultiplier`, `weightMultiplier`, `acBonus`, `attackBonus`, `damageBonus`, `saveBonus`, `cost`, `weight`, `page` |
 | `magic-item` | `category`, `type`, `rarity` (list), `attunement`, `attunementBy` (`kind` `class`, `race`, `alignment` or `spellcaster`, with `values`), `acBonus`, `attackBonus`, `damageBonus`, `saveBonus`, `abilityCheckBonus`, `spellAttackBonus`, `spellDcBonus`, `bonusChoices` with `bonusTo` and `bonusRarity` (an item that comes as +1, +2 or +3), `baseItem` (`kind` `weapon`, `armor`, `shield` or `ammunition`, with `ids`, `categories`, `exclude`, `restriction`), `charges` (`max` or `roll`, and `recharge`), `consumable`, `weight`, `page` |
-| `spell` | `level` (0 to 9), `school`, `ritual`, `concentration`, `castingTime`, `range`, `components` (list of `V`, `S`, `M`), `material`, `duration`, `classes` (list), `page` |
-| `feat` | `prerequisite`, `benefits` (list of up to 12 sentences), `page` |
-| `race`, `class`, `background`, `ability`, `condition` | none: `name` and `text` only |
+| `spell` | `level` (0 to 9), `school`, `ritual`, `concentration`, `castingTime`, `range`, `components` (list of `V`, `S`, `M`), `material`, `duration`, `classes` (list), `page`; for a cantrip's attack line: `damage` (dice), `damageType`, and `attack` (`ranged`, `melee`) or `save` (an ability key) |
+| `feat` | `prerequisite`, `benefits` (list of up to 12 sentences), `page`; numbers the sheet applies: `abilityBonus` (`{ "con": 1 }`, 0 to 2 each), `acBonus`, `saveBonus`, `initiativeBonus`, `speedBonus`, `hpPerLevel`, `hpMaxBonus` |
+| `race` | `size` (`small`, `medium`, `large`), `speed`, `darkvision`, `abilityBonus` (`{ "dex": 2 }`), `languages`, `skills`, `tools`, `weapons`, `resistances`, `traits` (lists), `hpPerLevel` |
+| `class` | `subclassOf` (a class id: the entry is then a subclass of that class) and `featuresByLevel` (list of `{ "level": 3, "name": "..." }`). Without `subclassOf` the entry is a note |
+| `background` | `skills` (two), `tools`, `toolChoices`, `languageChoices` (tools and choices add up to two), `feature` (its name) |
+| `ability`, `condition` | none: `name` and `text` only |
 
 Bonuses are whole numbers from -10 to 10. The SRD magic-item file keeps an item's bonuses in one `bonus` object; the catalog gives each its own field (`ac` is `acBonus`, `attack` is `attackBonus`, `damage` is `damageBonus`, `saves` is `saveBonus`, `abilityChecks` is `abilityCheckBonus`, `spellAttack` is `spellAttackBonus`, `spellDc` is `spellDcBonus`), so SRD, campaign and custom items read the same way. The file's other structured fields are passed on as written. The ids in a pack's `contents` are not checked against the catalog unless they are also listed in `references`. `cost` is `{ "amount": 15, "unit": "gp" }` with unit `cp`, `sp`, `ep`, `gp` or `pp`. `weight` is in pounds.
 
@@ -103,7 +106,7 @@ People add their own options with three actions on `POST /api/action`, sent like
 
 The answer is 204 with no body, or 400 with the reason as plain text. After every change all open screens receive the event `{ "type": "rulesCatalog", "kind": "weapon" }` and should fetch that kind's list again; the event carries no entry details.
 
-Custom kinds: every kind except `condition`. `race`, `class` and `background` entries are free-text notes (`name` and `text`). The structured fields are the ones in the table above.
+Custom kinds: every kind except `condition`. The structured fields are the ones in the table above; all are optional, so a `race`, `class` or `background` entry with only `name` and `text` is a free-text note.
 
 What is typed is made safe rather than refused where possible: the name is cut to 80 characters and `text` to 6000, numbers are brought into range, and unknown or unusable fields are dropped. A missing name, an unknown kind, or a name another custom entry of that kind already has is refused. The list holds at most 400 entries, and at most 100 per player.
 
