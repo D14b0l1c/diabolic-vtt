@@ -177,14 +177,15 @@ function roomScenes() { // optional campaign data, re-read at most every 5 s
 function putSheetToken(sh, map) { // move (or create) a hero's token into a room
   let t = state.tokens.find(t => t.sheetId === sh.id);
   if (!t) { t = { id: crypto.randomUUID(), url: heroUrl(sh), name: sh.name, kind: "player", owner: sh.owner, sheetId: sh.id, size: 1, hidden: false }; state.tokens.push(t); }
-  const SPOT = [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, 1], [1, -1], [-1, -1]]; // heroes arrive side by side, not stacked
-  const n = state.tokens.filter(o => o !== t && o.sheetId && o.map === map).length, [dx, dy] = SPOT[n % SPOT.length];
+  // heroes arrive side by side, not stacked: the squares the other characters with a sheet stand on are taken
+  const occupied = state.tokens.filter(o => o !== t && o.map === map && o.sheetId), n = occupied.length;
   // A campaign can say where heroes arrive in a room (content/room-scenes.json: arrival.x / arrival.y as fractions of the map,
-  // x = preferred columns, y = [first row, last row]); they fill free squares from the first row. Otherwise: around the middle.
-  let x = 0.5 + dx * 0.06, y = 0.5 + dy * 0.06;
+  // x = preferred columns, y = [first row, last row]); they fill free squares from the first row. Otherwise: the free square
+  // nearest the middle of the map.
+  let x, y;
   const room = catalog().maps.find(m => m.url === map), arr = room && roomScenes()[room.name]?.arrival;
   if (arr && Array.isArray(arr.x) && Array.isArray(arr.y) && arr.x.length && arr.y.length === 2 && [...arr.x, ...arr.y].every(v => typeof v === "number" && v >= 0 && v <= 1)) {
-    const cols = state.grid[map] || room.cols || 30, occupied = state.tokens.filter(o => o !== t && o.map === map && o.sheetId);
+    const cols = state.grid[map] || room.cols || 30;
     const rows = cols * (room.height || 1) / (room.width || 1);
     const lastFullRow = Math.max(0, Math.floor(rows) - 1);
     const arrivalRow = y => Math.max(0, Math.min(lastFullRow, Math.floor(rows * y)));
@@ -193,7 +194,7 @@ function putSheetToken(sh, map) { // move (or create) a hero's token into a room
       for (const fx of arr.x.slice(0, 12)) candidates.push({ x: (Math.floor(cols * fx) + 0.5) / cols, y: (row + 0.5) / rows });
     const spot = candidates.find(p => !occupied.some(o => Math.abs(o.x - p.x) < 0.9 / cols && Math.abs(o.y - p.y) < 0.9 / rows));
     ({ x, y } = spot || candidates[n % candidates.length]);
-  }
+  } else ({ x, y } = freeSquare(map, 0.5, 0.5, occupied));
   Object.assign(t, { map, x, y, url: heroUrl(sh), name: sh.name });
 }
 let saveTimer = null;
@@ -315,6 +316,17 @@ function cleanSheet(a) {
   if (s.role === "npc" && typeof a.companionOf === "string" && /^[\w-]{6,40}$/.test(a.companionOf) && a.companionOf !== s.id) s.companionOf = a.companionOf;
   return applyHeroClasses(s, a.classes);
 }
+// A stored sheet that lacks a part cleanSheet always writes (an older save, or one damaged by an earlier campaign reset) gets that
+// part back in the same shape, so every screen can count on it. Everything else on the sheet is left as it is.
+function healSheet(sh) {
+  if (!sh || typeof sh !== "object") return sh;
+  const part = v => (v && typeof v === "object" && !Array.isArray(v) ? v : {});
+  sh.abil = part(sh.abil); sh.saves = part(sh.saves); sh.skills = part(sh.skills);
+  for (const k of ABIL) { sh.abil[k] = num(sh.abil[k], 1, 30, 10); sh.saves[k] = !!sh.saves[k]; }
+  if (!Array.isArray(sh.attacks)) sh.attacks = [];
+  sh.death = { s: num(sh.death && sh.death.s, 0, 3, 0), f: num(sh.death && sh.death.f, 0, 3, 0) };
+  return sh;
+}
 
 // ---------- scaling (Lair Scaling / Umbraeth Scaling) ----------
 // L = highest active hero level; frozen for an expedition round once the Devil's Die is rolled (unfrozen when the clock strikes)
@@ -324,6 +336,7 @@ const monsterL = () => state.campaign.lockL || partyL();
 const CONDS = ["blinded", "charmed", "deafened", "frightened", "grappled", "incapacitated", "invisible", "paralyzed",
   "petrified", "poisoned", "prone", "restrained", "stunned", "unconscious", "exhaustion 1", "exhaustion 2", "exhaustion 3",
   "exhaustion 4", "exhaustion 5", "exhaustion 6", "concentrating", "bloodied"];
+state.sheets.forEach(healSheet); // sheets loaded from the state file: repair any that were saved incomplete
 
 // lair note -> its d6 twist table (rows like "| 1-2 | **Name:** effect |")
 function lairTwists(lairUrl) {
@@ -370,7 +383,8 @@ function act(a) {
       if (dm && a.hpMax) { t.hpMax = num(a.hpMax, 1, 9999, 10); t.hp = t.hpMax; }
       // the DM placing an NPC or monster sheet: the token takes the sheet's name and picture, as a hero's token does
       const sh = dm && t.sheetId && state.sheets.find(s => s.id === t.sheetId && s.role);
-      if (sh) { t.name = sh.name; t.url = heroUrl(sh); }
+      // and it stands on the free square nearest the spot asked for, not on top of a token that is already there
+      if (sh) { t.name = sh.name; t.url = heroUrl(sh); Object.assign(t, freeSquare(t.map, t.x, t.y, state.tokens.filter(o => o.map === t.map))); }
       state.tokens.push(t); break;
     }
     case "move": { const t = state.tokens.find(t => t.id === a.id); if (t && (dm || t.kind === "player")) { t.x = Math.min(Math.max(+a.x, 0), 1); t.y = Math.min(Math.max(+a.y, 0), 1); } break; }
@@ -487,7 +501,20 @@ function act(a) {
         if (!s.role && (!dm || s.owner !== who)) putSheetToken(s, state.map); // a player's new hero walks straight onto the map, also when the DM built it for them
         chat({ sys: true, text: `${who} created a character sheet.` }); }
       else { s.owner = owner || old.owner; s.room = old.room; state.sheets[i] = s;
-        state.tokens.forEach(t => { if (t.sheetId === s.id) { t.name = s.name; t.url = heroUrl(s); if (old.role !== s.role) t.kind = s.role || "player"; } }); }
+        // A token already on the map follows the sheet. When the DM changes who the sheet is for, the token becomes what a new
+        // token for that sheet would be: a hero's or NPC's is shown, a monster's is hidden, and a hero's is its player's to move,
+        // in the room the hero is now in. A save that does not change the role leaves hidden alone: the DM may have revealed it.
+        const reassigned = old.role !== s.role, as = require("./client/sheet-roles.js").tokenFor(s);
+        state.tokens.forEach(t => {
+          if (t.sheetId !== s.id) return;
+          t.name = s.name; t.url = heroUrl(s);
+          if (reassigned) {
+            t.kind = as.kind; t.hidden = as.hidden;
+            for (const it of Object.values(state.init)) it.order.forEach(o => { if (o.tokenId === t.id) o.hidden = t.hidden; });
+            if (!s.role && validMap(t.map)) s.room = t.map;
+          }
+          if (reassigned || old.owner !== s.owner) t.owner = s.owner;
+        }); }
       break;
     }
     case "sheetDelete": {
@@ -679,7 +706,7 @@ function act(a) {
         state.tokens = state.tokens.filter(t => t.sheetId && !built.has(t.sheetId));
         for (const sh of state.sheets) {
           if (Number.isFinite(sh.hpMax)) sh.hp = sh.hpMax;
-          sh.temp = 0; delete sh.death; if (sh.role) continue;
+          sh.temp = 0; sh.death = { s: 0, f: 0 }; if (sh.role) continue;
           sh.room = first; putSheetToken(sh, first);
         }
         state.tokens.forEach(t => { t.conds = []; t.hidden = false; });
@@ -715,6 +742,28 @@ function act(a) {
     }
   }
   save(); broadcastState();
+}
+// The middle of the free grid square nearest a spot on a map (x and y as fractions of the map), given the tokens whose squares
+// count as taken. Used wherever a sheet's token is put down without a square being chosen: a hero arriving in a room with no
+// arrival squares, and an NPC or monster sheet the DM places. Squares at the same distance are tried side by side first.
+function freeSquare(map, x, y, taken) {
+  const room = catalog().maps.find(m => m.url === map) || {}, cols = state.grid[map] || room.cols || 30;
+  const rows = cols * (room.height || 1) / (room.width || 1);
+  const lastCol = Math.max(0, Math.floor(cols) - 1), lastRow = Math.max(0, Math.floor(rows) - 1); // whole squares only
+  const cellOf = (v, last) => Math.max(0, Math.min(last, Math.floor(Number.isFinite(v) ? v : 0)));
+  const c0 = cellOf(cols * x, lastCol), r0 = cellOf(rows * y, lastRow);
+  const middle = (c, r) => ({ x: (c + 0.5) / cols, y: (r + 0.5) / rows });
+  const free = p => !taken.some(o => Math.abs(o.x - p.x) < 0.9 / cols && Math.abs(o.y - p.y) < 0.9 / rows);
+  for (let ring = 0; ring <= Math.max(lastCol, lastRow); ring++) {
+    const cells = [];
+    for (let r = Math.max(0, r0 - ring); r <= Math.min(lastRow, r0 + ring); r++)
+      for (let c = Math.max(0, c0 - ring); c <= Math.min(lastCol, c0 + ring); c++)
+        if (Math.max(Math.abs(c - c0), Math.abs(r - r0)) === ring) cells.push([c - c0, r - r0]);
+    cells.sort((a, b) => (a[0] ** 2 + a[1] ** 2) - (b[0] ** 2 + b[1] ** 2) || Math.abs(a[1]) - Math.abs(b[1]) || b[0] - a[0] || b[1] - a[1]);
+    const spot = cells.map(([dc, dr]) => middle(c0 + dc, r0 + dr)).find(free);
+    if (spot) return spot;
+  }
+  return middle(c0, r0); // every square is taken
 }
 
 // ---------- http ----------
