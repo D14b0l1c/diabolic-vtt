@@ -1,0 +1,116 @@
+# Rules catalog: the option lists for building and equipping characters
+
+The rules catalog is one merged list of what a character can be given: weapons, armor, items, magic items, spells, feats, abilities and so on. It is built by `app/engine/rules-catalog.js` on top of the content catalog (`app/engine/content-catalog.js`, see [content-catalog.md](content-catalog.md)) from three sources:
+
+| Source label | Namespace | Where it comes from |
+|---|---|---|
+| `srd` | `srd-5-1` | The System Reference Document 5.1 files in `app/catalogs/srd-5.1/` (CC BY 4.0) |
+| `campaign` | `campaign` | The campaign pack's optional `content/rules-catalog.json` |
+| `custom` | `custom` | Entries people add at the table, saved with the game state |
+
+This is the server foundation only. No screen uses it yet; the character sheet still takes free text.
+
+## Kinds and ids
+
+Kinds: `race`, `class`, `background`, `feat`, `spell`, `weapon`, `armor`, `item`, `magic-item`, `ability` (an ability or feature) and `condition`.
+
+Every option has the id `<namespace>:<kind>:<id>`, for example `srd-5-1:weapon:longsword`, `campaign:magic-item:candle-of-truth` or `custom:weapon:moon-blade-k3x9q1`. The SRD entries keep the ids of their files. SRD gear and tools are both `item` (tools carry `tool: true`); magic items are their own kind, so `srd-5-1:item:potion-of-healing` (the 50 gp entry of the gear table) and `srd-5-1:magic-item:potion-of-healing` are two entries. The SRD has no races, classes, backgrounds or abilities in these files, so those lists start empty.
+
+## Campaign pack file: content/rules-catalog.json
+
+Optional. It sits next to `room-checks.json` and `room-scenes.json` in the campaign pack's `content` folder.
+
+```json
+{
+  "version": 1,
+  "license": "Original work",
+  "entries": [
+    { "kind": "weapon", "id": "bone-club", "name": "Bone Club", "text": "A femur, mostly.",
+      "damage": "1d6", "damageType": "bludgeoning", "properties": ["light"] },
+    { "kind": "armor", "id": "pumpkin-shell", "name": "Pumpkin Shell", "category": "medium", "baseAc": 13, "dex": "max2" },
+    { "kind": "magic-item", "id": "candle-of-truth", "name": "Candle of Truth", "text": "Its flame turns blue near a lie.",
+      "rarity": ["uncommon"], "attunement": true, "saveBonus": 1 },
+    { "kind": "spell", "id": "ghostlight", "name": "Ghostlight", "level": 1, "school": "illusion",
+      "references": ["srd-5-1:spell:light"] },
+    { "kind": "ability", "id": "essence-surge", "name": "Essence Surge", "text": "For the DM's eyes.", "dmOnly": true }
+  ]
+}
+```
+
+Top level: `version` (must be 1), `entries` (at most 1500) and an optional `license` label.
+
+Every entry:
+
+| Field | Meaning |
+|---|---|
+| `kind` | One of the kinds above. Required. |
+| `id` | Lower-case letters, digits and hyphens, at most 60 characters, unique within its kind. Required. The namespace is added by the tabletop. |
+| `name` | What the list shows, at most 80 characters. Required. |
+| `text` | Free description, at most 16000 characters. Optional. |
+| `dmOnly` | `true` hides the entry from players. Optional; entries are visible to everyone by default. |
+| `references` | Optional list of up to 20 ids of other SRD or campaign entries this one relies on, each written in full (`srd-5-1:spell:light`). |
+
+Optional structured fields, by kind. All are numbers or short text the sheet can later calculate with; leave out what does not apply.
+
+| Kind | Fields |
+|---|---|
+| `weapon` | `category` (`simple`, `martial`), `weaponKind` (`melee`, `ranged`), `damage` and `versatile` (dice such as `1d8` or `2d6+1`), `damageType`, `properties` (list), `range` (`[normal, long]` in feet), `attackBonus`, `damageBonus`, `cost`, `weight` |
+| `armor` | `category` (`light`, `medium`, `heavy`, `shield`), `baseAc` (0 to 30), `dex` (`full`, `max2`, `none`), `ac` (the rule as text), `strength`, `stealthDisadvantage`, `acBonus`, `cost`, `weight` |
+| `item` | `group`, `tool`, `acBonus`, `attackBonus`, `damageBonus`, `saveBonus`, `cost`, `weight` |
+| `magic-item` | `category`, `type`, `rarity` (list), `attunement`, `acBonus`, `attackBonus`, `damageBonus`, `saveBonus`, `weight`, `page` |
+| `spell` | `level` (0 to 9), `school`, `ritual`, `concentration`, `castingTime`, `range`, `components` (list of `V`, `S`, `M`), `material`, `duration`, `classes` (list), `page` |
+| `feat` | `prerequisite`, `benefits` (list of up to 12 sentences), `page` |
+| `race`, `class`, `background`, `ability`, `condition` | none: `name` and `text` only |
+
+Bonuses are whole numbers from -10 to 10. `cost` is `{ "amount": 15, "unit": "gp" }` with unit `cp`, `sp`, `ep`, `gp` or `pp`. `weight` is in pounds.
+
+The file is checked strictly. A campaign without the file simply has no pack. A file that is not valid JSON, has an unknown kind, a missing or malformed id or name, a duplicate id, a misspelt or wrongly typed field, a value out of range, a reference to an entry that does not exist, or a player-visible entry that references a `dmOnly` one is rejected whole: the server logs one warning naming the entry and the fault, starts anyway, and serves the SRD and custom entries without the pack. The file is read again within a few seconds of being changed, so no restart is needed after a correction.
+
+`dmOnly` filtering follows the same honour system as the rest of the tabletop: it is not authentication, and the campaign folder itself is served to browsers under `/content/`.
+
+## Reading the catalog
+
+`GET /api/rules-catalog?kind=weapon` returns the options of one kind, sorted by name:
+
+```json
+{ "kind": "weapon", "options": [
+  { "id": "srd-5-1:weapon:dagger", "kind": "weapon", "name": "Dagger", "source": "srd", "category": "simple", "weaponKind": "melee",
+    "damage": "1d4", "damageType": "piercing", "properties": ["finesse", "light", "thrown"], "range": [20, 60],
+    "cost": { "amount": 2, "unit": "gp" }, "weight": 1 }
+] }
+```
+
+Each option has `id`, `kind`, `name`, `source` (`srd`, `campaign` or `custom`) and the structured fields it has. Custom entries also carry `creator`; entries only the DM sees carry `dmOnly: true`. Descriptions are left out to keep the lists small.
+
+- `&text=1` adds each option's `text` to the list.
+- `&role=dm` includes the DM-only entries. Without it they are left out, as on the event stream.
+- Without `kind` the answer is `{ "kinds": [ { "kind", "label", "count", "custom" } ] }`: every kind, how many options this role sees, and whether people may add their own.
+- An unknown kind answers 400 `{ "error": "Unknown kind" }`.
+
+`GET /api/rules-catalog/entry?id=srd-5-1:spell:fireball` returns one option with its `text`, or 404 `{ "error": "No such entry" }` when there is none or the role may not see it.
+
+Text comes from campaign authors and from people at the table: a screen that shows a name or description must escape it.
+
+## Custom entries
+
+People add their own options with three actions on `POST /api/action`, sent like every other action (`who` is the sender's name, `role: "dm"` marks the DM):
+
+| Action | Body | Effect |
+|---|---|---|
+| `customAdd` | `{ "type": "customAdd", "entry": { "kind": "weapon", "name": "Moon Blade", "text": "...", "damage": "1d8" } }` | Adds the entry; the server gives it an id and records the sender as `creator`. |
+| `customEdit` | `{ "type": "customEdit", "id": "custom:weapon:moon-blade-k3x9q1", "entry": { "name": "...", "text": "...", ... } }` | Replaces the entry's name, text and fields. Its id, kind and creator stay. |
+| `customRemove` | `{ "type": "customRemove", "id": "custom:weapon:moon-blade-k3x9q1" }` | Removes the entry. |
+
+The answer is 204 with no body, or 400 with the reason as plain text. After every change all open screens receive the event `{ "type": "rulesCatalog", "kind": "weapon" }` and should fetch that kind's list again; the event carries no entry details.
+
+Custom kinds: every kind except `condition`. `race`, `class` and `background` entries are free-text notes (`name` and `text`). The structured fields are the ones in the table above.
+
+What is typed is made safe rather than refused where possible: the name is cut to 80 characters and `text` to 6000, numbers are brought into range, and unknown or unusable fields are dropped. A missing name, an unknown kind, or a name another custom entry of that kind already has is refused. The list holds at most 400 entries, and at most 100 per player.
+
+Who may change what is decided by one function, `mayChangeCustom` in `app/engine/rules-catalog.js`: the DM may add, edit and remove any entry; a player may add entries and may edit or remove only the ones they added. Only the DM can set `dmOnly` on a custom entry.
+
+Custom entries are stored in the game state (`customContent` in `state.json`), so they are saved with the game, survive a restart and are kept by **Start the campaign over**.
+
+## Tests
+
+`node --test app/tests/rules-catalog.test.js`

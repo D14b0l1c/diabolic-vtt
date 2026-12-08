@@ -58,6 +58,8 @@ Room checks and room summaries come from the campaign pack (`content/room-checks
 ## Free rules built in
 The official System Reference Document 5.1 ships with the tabletop (`app/catalogs/srd-5.1/`, CC BY 4.0). Everyone sees the PDF under **Rulebooks**, and **Look it up** in the Party tab finds any SRD spell, condition, piece of equipment or magic item by name; the DM can also look up the 317 SRD monsters. No internet needed.
 
+The server also offers the SRD equipment, spells and feats as option lists, together with a campaign's own entries (an optional `content/rules-catalog.json` in the campaign pack) and entries added at the table. No screen uses these lists yet; the file format and the routes are in [docs/rules-catalog.md](docs/rules-catalog.md).
+
 ## Rules engine modules (in development)
 `app/engine/` holds stand-alone 2014 rules modules: ability scores, races, classes, subclasses, multiclassing, backgrounds, character build records, an effects ledger and a content catalog. They are tested but not yet used by the running tabletop, except that the new-hero kits are checked against the class catalog. See [docs/engine-modules.md](docs/engine-modules.md). Run every test with `node --test app/tests/*.test.js`.
 

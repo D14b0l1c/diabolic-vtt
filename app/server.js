@@ -5,6 +5,7 @@ const fs = require("fs");
 const path = require("path");
 const crypto = require("crypto");
 const Scaling = require("./client/scaling.js");
+const RulesCatalog = require("./engine/rules-catalog.js");
 
 const PORT = Number(process.env.PORT || 3000);
 const CONTENT = path.resolve(process.env.CONTENT_DIR || "/content"); // campaign pack (read-only)
@@ -199,6 +200,47 @@ function putSheetToken(sh, map) { // move (or create) a hero's token into a room
 }
 let saveTimer = null;
 function save() { clearTimeout(saveTimer); saveTimer = setTimeout(() => fs.writeFile(STATE_FILE, JSON.stringify(state), () => {}), 300); }
+
+// ---------- rules catalog: the option lists for building and equipping characters ----------
+// One merged catalog (engine/rules-catalog.js) of the SRD 5.1 files, the campaign's optional content/rules-catalog.json and the
+// custom entries people add at the table. Custom entries live in the game state under customContent, so they are saved with it
+// and a campaign reset keeps them.
+state.customContent = RulesCatalog.cleanStored(state.customContent);
+let rulesCache = { at: 0, pack: "", cat: null, warned: "" }, srdFiles = null;
+function rulesCatalog() { // rebuilt when a custom entry changes or the campaign file does (looked at no more than every 5 s)
+  if (!rulesCache.cat || Date.now() - rulesCache.at > 5000) {
+    const pack = read("content/rules-catalog.json"); // a campaign without the file simply has no pack
+    if (pack !== rulesCache.pack) { rulesCache.pack = pack; rulesCache.cat = null; }
+    rulesCache.at = Date.now();
+  }
+  if (!rulesCache.cat) {
+    if (!srdFiles) {
+      srdFiles = {};
+      for (const f of ["weapons", "armor", "gear", "tools", "magic-items", "spells", "feats", "conditions"])
+        try { srdFiles[f] = JSON.parse(fs.readFileSync(path.join(SRD, f + ".json"), "utf8")); } catch (e) { console.error("bad SRD catalog", f, e.message); }
+    }
+    const cat = rulesCache.cat = RulesCatalog.createRulesCatalog({ srd: srdFiles, campaign: rulesCache.pack, custom: state.customContent });
+    // a campaign pack that is rejected is reported once, not on every rebuild
+    const warning = cat.warnings.join("; ");
+    if (warning && warning !== rulesCache.warned) console.warn(warning + " (content/rules-catalog.json is ignored until it is fixed)");
+    rulesCache.warned = warning;
+  }
+  return rulesCache.cat;
+}
+// GET /api/rules-catalog[?kind=weapon][&text=1][&role=dm] and GET /api/rules-catalog/entry?id=srd-5-1:weapon:longsword[&role=dm].
+// role=dm is the same honour-system flag the event stream uses: without it, entries marked for the DM only are left out.
+function rulesCatalogRoute(p, query) {
+  const role = query.get("role") === "dm" ? "dm" : "player", cat = rulesCatalog();
+  if (p === "/api/rules-catalog/entry") {
+    const entry = cat.get(query.get("id") || "", { role });
+    return entry ? [200, entry] : [404, { error: "No such entry" }];
+  }
+  const kind = query.get("kind");
+  if (!kind) return [200, { kinds: cat.kinds({ role }) }];
+  if (!RulesCatalog.KINDS.includes(kind)) return [400, { error: "Unknown kind" }];
+  return [200, { kind, options: cat.list(kind, { role, text: query.get("text") === "1" }) }];
+}
+try { rulesCatalog(); } catch (e) { console.error("rules catalog unavailable", e.message); } // report a bad campaign pack at start
 
 // ---------- what each screen may see ----------
 const clients = new Set();
@@ -738,6 +780,18 @@ function act(a) {
       const p = state.progress[a.map] = state.progress[a.map] || {};
       p[clean(a.key, 80)] = !!a.done; break;
     }
+
+    // ----- custom rules-catalog entries: what people add to the option lists (weapons, armor, items, spells, feats...) -----
+    // customAdd { entry: { kind, name, text, ...fields } } · customEdit { id, entry } · customRemove { id }
+    // Who may do what is decided in RulesCatalog.mayChangeCustom; a refusal or a bad entry is an error the sender is shown.
+    case "customAdd": case "customEdit": case "customRemove": {
+      const list = state.customContent, actor = { who, dm };
+      const e = a.type === "customAdd" ? RulesCatalog.customAdd(list, a.entry, actor)
+        : a.type === "customEdit" ? RulesCatalog.customEdit(list, a.id, a.entry, actor) : RulesCatalog.customRemove(list, a.id, actor);
+      rulesCache.cat = null;
+      broadcast({ type: "rulesCatalog", kind: e.kind }); // open screens fetch that kind's list again; no entry details are sent here
+      break;
+    }
     default: return;
   }
   if (priorRooms) {
@@ -869,6 +923,11 @@ http.createServer((req, res) => {
       `<text x="128" y="136" font-family="Georgia,serif" font-size="150" font-weight="bold" fill="#fff" stroke="#0009" stroke-width="3" text-anchor="middle" dominant-baseline="middle">${ch}</text></svg>`);
   }
   if (p === "/api/catalog") { res.writeHead(200, { "Content-Type": "application/json" }); return res.end(JSON.stringify(catalog())); }
+  if (p === "/api/rules-catalog" || p === "/api/rules-catalog/entry") {
+    let status, out;
+    try { [status, out] = rulesCatalogRoute(p, url.searchParams); } catch (e) { console.error(e); [status, out] = [500, { error: "Rules catalog unavailable" }]; }
+    res.writeHead(status, { "Content-Type": "application/json", "Cache-Control": "no-store" }); return res.end(JSON.stringify(out));
+  }
   if (p === "/api/action" && req.method === "POST") return body(req, 1e5, b => {
     try { act(JSON.parse(b)); res.writeHead(204); res.end(); } catch (e) { console.error(e); res.writeHead(400, { "Content-Type": "text/plain; charset=utf-8" }); res.end(e.message); }
   });
