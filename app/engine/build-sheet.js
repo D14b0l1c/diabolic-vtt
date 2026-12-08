@@ -19,7 +19,7 @@ const UNSAFE = new Set(["__proto__", "constructor", "prototype"]);
 function plain(v, depth = 0) {
   if (v === null || typeof v === "boolean") return v;
   if (typeof v === "number") { if (!Number.isFinite(v)) throw new TypeError("Invalid number in build"); return v; }
-  if (typeof v === "string") return v.slice(0, 600);
+  if (typeof v === "string") return v.slice(0, 2000);
   if (typeof v !== "object" || depth > 8) throw new TypeError("Invalid value in build");
   if (Array.isArray(v)) { if (v.length > 400) throw new RangeError("A list in the build is too long"); return v.map(x => plain(x === undefined ? null : x, depth + 1)); }
   const out = {}, keys = Object.keys(v);

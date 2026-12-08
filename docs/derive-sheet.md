@@ -136,3 +136,23 @@ Test: `node --test app/tests/character-builder-server.test.js`.
 See the test file for what is checked. Not derived: druid metal armour, magic ammunition, encumbrance, item numbers that the catalog holds only in prose (other than the five in `ITEM_NUMBERS`), spell attack lines above cantrip level, Thirsting Blade, tool check bonuses.
 
 Test: `node --test app/tests/derive-sheet.test.js`.
+
+## The guided builder (client)
+
+The screen that writes a build lives in four plain-script files, loaded after `/engine/bundle.js`:
+
+| File | Global | What it holds |
+|---|---|---|
+| `app/client/builder-core.js` | `BuilderCore` | Pure helpers: the steps, the option list of every choice (`groups`), writing a choice into the build (`setChoice`, `toggle`, `addLevel`, `setAbility`, `setImprovement`, `setHpRoll`, `setOverride`), and the "Add your own" form fields and entries (`formFields`, `customEntry`). |
+| `app/client/builder-spells.js` | `BuilderSpells` | Pure helpers: per class, the spells that may be taken and the limits (`casting`, `toggleSpell`, `toggleBonus`), and the slot and feature counters (`counters`, `useCounter`, `rest`). |
+| `app/client/builder-equipment.js` | `BuilderEquipment` | Pure helpers: the item pickers, the rows of what is carried with their equipped, off hand and attuned toggles, and starting equipment. |
+| `app/client/builder.js` | `Builder` | The screen. It fetches `/srd/*.json` and `GET /api/rules-catalog?kind=...`, derives the draft in the page after every choice, and saves with the ordinary `sheet` action. |
+
+The three helper files also load under Node (`require`) and are tested in `app/tests/character-builder-client.test.js`;
+`app/tests/character-builder-e2e.test.js` builds a level 5 hero through them against a running server.
+
+Nothing is written until "Save character". "New character" asks Quick (the earlier flow, unchanged) or Guided. A sheet
+without a build shows "Rebuild with the guided builder"; it changes nothing until the builder is saved and the question
+it asks is confirmed, and the old class, race, features, spells and inventory text is then copied into the notes.
+On a built sheet the fields the build fills in are read-only, numbers typed into Armor Class, Max HP, Speed or an
+ability score are stored as `build.overrides`, and the counters under the hit points write `sheet.play`.

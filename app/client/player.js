@@ -158,7 +158,7 @@ $("#myHero").addEventListener("click", e => {
     return send({ type: "roll", expr: "1d20", label: `${s.name}: Death save` });
   }
   if (a === "rest") { if (!confirm("Take a long rest? Your hero sleeps for the night and wakes at full health. Only do this when the DM says you can.")) return;
-    const c = structuredClone(s); c.hp = c.hpMax; c.temp = 0; c.death = { s: 0, f: 0 }; Object.assign(s, c); heroSave(c); toast("Fully rested!", "good"); return renderMyHero(); }
+    const c = structuredClone(s); c.hp = c.hpMax; c.temp = 0; c.death = { s: 0, f: 0 }; if (c.build) c.play = { used: {} }; /* spell slots and features come back too */ Object.assign(s, c); heroSave(c); toast("Fully rested!", "good"); return renderMyHero(); }
   if (d.die) return send({ type: "roll", expr: "1" + d.die });
   if (d.abil) { const n = ABILS.find(x => x[0] === d.abil)[1];
     return d20(s, mod(s.abil[d.abil]) + (mhSave && s.saves[d.abil] ? prof(s) : 0), `${n} ${mhSave ? "save" : "check"}`); }
