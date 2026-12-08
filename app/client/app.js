@@ -9,6 +9,12 @@ const send = a => {
   if ((a.type === "chat" || a.type === "roll") && !a.channel) a.channel = $("#chan").value || "public"; // every roll follows the chat channel
   return fetch("/api/action", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...a, who: me.name, role: me.role }) });
 };
+// An action the server may refuse in words (a limit was reached, there is nothing to do it with): the refusal is shown to
+// the person who asked, as a pop-up and in their own log.
+const sendTold = a => send(a).then(async r => {
+  if (!r.ok) { const text = (await r.text()).trim() || "That could not be done."; if (typeof toast === "function") toast(text, "bad"); alertLog(text); }
+  return r;
+});
 const isDM = () => me.role === "dm";
 // which room this screen shows: the DM picks freely; a player sees the room of the hero they play
 function playing() { const s = SheetRoles.heroes(state.sheets), id = localStorage.getItem("dvtt-play"); return s.find(x => x.id === id) || s.find(x => x.owner === me.name) || null; }
@@ -18,14 +24,28 @@ function viewMap() { if (isDM()) return dmView || state.map; const p = playing()
 $("#name").value = me.name;
 fetch("/api/catalog").then(r => r.json()).then(c => { $("#title").textContent = c.title; if (c.cover) $("#cover").src = c.cover; document.title = c.title; });
 // Somebody who types no name is given one by the server that nobody else has: "Adventurer", "Adventurer 2", "Adventurer 3"...
+// The name is settled when the screen connects (the server's hello says which it is): two people joining at the same moment,
+// or a guest coming back to find the name taken, get different names. A guest name that is still in the name box on a later
+// visit is still a guest name.
 document.querySelectorAll("#join button").forEach(b => b.onclick = () => {
   const typed = $("#name").value.trim();
-  if (typed) return joinAs(typed, b.dataset.role);
-  fetch("/api/guest-name").then(r => (r.ok ? r.text() : "")).catch(() => "").then(n => joinAs(n.trim() || "Adventurer", b.dataset.role));
+  if (typed) return joinAs(typed, b.dataset.role, typed === localStorage.getItem("dvtt-guest"));
+  fetch("/api/guest-name").then(r => (r.ok ? r.text() : "")).catch(() => "").then(n => joinAs(n.trim() || "Adventurer", b.dataset.role, true));
 });
-function joinAs(name, role) {
-  me.name = name; me.role = role;
-  localStorage.setItem("dvtt-name", me.name);
+// this browser, so the server can tell a guest's own screens (a reconnect, a second tab) from somebody else's
+function deviceId() {
+  let id = localStorage.getItem("dvtt-device");
+  if (!id) { id = "d" + Date.now().toString(36) + Math.random().toString(36).slice(2, 12); localStorage.setItem("dvtt-device", id); }
+  return id;
+}
+function setName(name, guest) {
+  me.name = name; me.guest = !!guest;
+  localStorage.setItem("dvtt-name", name);
+  if (guest) localStorage.setItem("dvtt-guest", name); else localStorage.removeItem("dvtt-guest");
+  $("#me").textContent = `${me.name} (${me.role === "dm" ? "DM" : "Player"})`;
+}
+function joinAs(name, role, guest) {
+  me.role = role; setName(name, guest);
   $("#join").hidden = true; $("#app").hidden = false;
   document.body.classList.toggle("dm", me.role === "dm");
   $("#me").textContent = `${me.name} (${me.role === "dm" ? "DM" : "Player"})`;
@@ -41,9 +61,12 @@ addEventListener("load", () => { const q = new URLSearchParams(location.search),
 
 // ---------- live connection ----------
 function connect() {
-  const es = window.es = new EventSource(`/api/events?role=${me.role}&name=${encodeURIComponent(me.name)}`);
+  const es = window.es = new EventSource(`/api/events?role=${me.role}&name=${encodeURIComponent(me.name)}` + (me.guest ? `&guest=1&device=${encodeURIComponent(deviceId())}` : ""));
   es.onmessage = e => {
     const m = JSON.parse(e.data);
+    // The server gave this guest another name (the one asked for is somebody else's): take it and connect again under it, so
+    // that a later reconnect asks for the new name and not the old one.
+    if (m.type === "hello" && me.guest && m.you && m.you.name && m.you.name !== me.name) { es.close(); setName(m.you.name, true); return connect(); }
     if (m.type === "hello") { toldPlaying = null; catalog = m.catalog; state = m.state; $("#gtitle").textContent = catalog.title; renderCatalog(); renderMap(true); renderSheets(); renderMonster(); $("#log").innerHTML = ""; m.state.chat.forEach(e => addLog(e, true)); renderAll(); }
     if (m.type === "state") { const changed = m.state.map !== state.map; state = m.state; renderState(changed); }
     if (m.type === "mapConfiguration" && typeof refreshMapConfiguration === "function") refreshMapConfiguration(viewMap(), true);
@@ -188,9 +211,13 @@ function renderTokens() {
     el.className = "token" + (t.hidden ? " hidden" : "") + (t.id === sel ? " sel" : "") + (act && act.tokenId === t.id ? " turn" : "") + (down ? " down" : "");
     const px = typeof currentMapGrid === "function" ? currentMapGrid().tokenSize(t.size) : cell() * t.size;
     Object.assign(el.style, { left: t.x * W() + "px", top: t.y * Hh() + "px", width: px + "px", height: px + "px" });
-    el.innerHTML = `<img src="${t.url}"><span></span>`;
-    el.querySelector("span").textContent = t.name;
-    if (sh) { const b = document.createElement("div"); b.className = "tbar"; b.innerHTML = `<i style="width:${Math.max(0, Math.min(100, 100 * sh.hp / sh.hpMax))}%"></i>`; el.appendChild(b); el.ondblclick = () => openSheet(sh.id); }
+    // the picture and the name are set as properties, never written into HTML: whatever a token's address or name holds is only ever an address or a name
+    const pic = document.createElement("img"), label = document.createElement("span");
+    pic.src = typeof t.url === "string" ? t.url : ""; label.textContent = t.name;
+    el.append(pic, label);
+    // a sheet the players are sent only in part (limited: an NPC or monster of the DM's) has a health bar when its hit points came along, and cannot be opened
+    if (sh && (!sh.limited || Number.isFinite(sh.hp))) { const b = document.createElement("div"); b.className = "tbar"; b.innerHTML = `<i style="width:${Math.max(0, Math.min(100, 100 * sh.hp / sh.hpMax)) || 0}%"></i>`; el.appendChild(b); }
+    if (sh && !sh.limited) el.ondblclick = () => openSheet(sh.id);
     if (!sh && t.hpMax && isDM()) { const b = document.createElement("div"); b.className = "tbar mon"; b.innerHTML = `<i style="width:${Math.max(0, Math.min(100, 100 * t.hp / t.hpMax))}%"></i>`; el.appendChild(b); }
     const badges = tokenBadges(t.conds, down);
     if (badges.length) { const c = document.createElement("div"); c.className = "conds"; c.textContent = badges.join(" · "); c.title = [...(down ? ["down (0 HP)"] : []), ...(t.conds || [])].join(", "); el.appendChild(c); }
@@ -245,7 +272,7 @@ function tokenMenu(e, t) {
   if (isDM()) item(t.hidden ? "Show to players" : "Hide from players", () => send({ type: "update", id: t.id, hidden: !t.hidden }));
   if (ownToken(t)) item("Remove", () => { if (sel === t.id) sel = null; send({ type: "remove", id: t.id }); });
   const sh = t.sheetId && (state.sheets || []).find(s => s.id === t.sheetId);
-  if (sh) item("Open character sheet", () => openSheet(sh.id));
+  if (sh && !sh.limited) item("Open character sheet", () => openSheet(sh.id));
   if (!m.children.length) m.hidden = true; // nothing this person may do with that token
 }
 let menuAt = 0;
@@ -321,7 +348,7 @@ $("#gridCols").onchange = e => send({ type: "grid", url: viewMap(), cols: Number
 function renderCatalog() {
   const bk = catalog.books || [];
   $("#booksBox").hidden = !bk.length;
-  $("#books").innerHTML = bk.map(b => `<a class="book" href="${b.url}" target="_blank" rel="noopener">${esc(b.name)}</a>`).join("");
+  $("#books").innerHTML = bk.map(b => `<a class="book" href="${esc(b.url)}" target="_blank" rel="noopener">${esc(b.name)}</a>`).join("");
   $("#maps").innerHTML = catalog.maps.map(m => `<option value="${esc(m.url)}">${esc(m.name)}</option>`).join("");
   $("#maps").value = viewMap();
   $("#maps").onchange = e => jumpTo(e.target.value);
@@ -334,7 +361,7 @@ function renderCatalog() {
     if (!isDM() && t.kind !== "player") continue; // monster tokens are the DM's to place
     const i = document.createElement("img"); i.src = t.url; i.title = t.name;
     const mon = catalog.monsters.find(m => m.name === t.name);
-    i.onclick = () => send({ type: "add", map: viewMap(), url: t.url, name: t.name, kind: t.kind, x: 0.5, y: 0.5, hidden: isDM() && t.kind !== "player" && t.kind !== "npc",
+    i.onclick = () => sendTold({ type: "add", map: viewMap(), url: t.url, name: t.name, kind: t.kind, x: 0.5, y: 0.5, hidden: isDM() && t.kind !== "player" && t.kind !== "npc",
       hpMax: isDM() && mon ? monsterStats(mon, monsterLevel()).hp : undefined });
     pal.appendChild(i);
   }
@@ -378,7 +405,7 @@ $("#upload").onchange = async e => {
   const f = e.target.files[0]; e.target.value = ""; if (!f) return;
   const blob = await makeToken(f); if (!blob) return;
   const url = await uploadToken(blob, me.name); if (!url) return;
-  send({ type: "add", map: viewMap(), url, name: me.name, kind: "player", x: 0.5, y: 0.5 });
+  sendTold({ type: "add", map: viewMap(), url, name: me.name, kind: "player", x: 0.5, y: 0.5 });
 };
 
 // ---------- dice + chat ----------
@@ -419,7 +446,7 @@ function renderChannels() {
   sel.innerHTML = `<option value="public">Public message</option>` +
     (isDM() ? "" : `<option value="dm">To the DM (private)</option>`) +
     [...others].map(n => `<option value="to:${esc(n)}">Private: ${esc(n)}${users.some(u => u.name === n) ? " ●" : ""}</option>`).join("") +
-    mine.map(g => `<option value="group:${g.id}">Group: ${esc(g.name)}</option>`).join("") +
+    mine.map(g => `<option value="group:${esc(g.id)}">Group: ${esc(g.name)}</option>`).join("") +
     `<option value="new">+ New group chat...</option>`;
   sel.value = [...sel.options].some(o => o.value === keep) && keep !== "new" ? keep : "public";
   $("#groupMembers").innerHTML = [...others].map(n => `<label><input type="checkbox" value="${esc(n)}"> ${esc(n)}</label>`).join("") || `<span class="hint">Nobody else here yet.</span>`;
@@ -429,7 +456,7 @@ $("#chan").onchange = e => { $("#newGroup").hidden = e.target.value !== "new"; }
 $("#groupMake").onclick = () => {
   const name = $("#groupName").value.trim(), members = [...document.querySelectorAll("#groupMembers input:checked")].map(i => i.value);
   if (!name || !members.length) return alertLog("Give the group a name and pick at least one person.");
-  send({ type: "group", name, members }); $("#groupName").value = ""; $("#newGroup").hidden = true; $("#chan").value = "public";
+  sendTold({ type: "group", name, members }); $("#groupName").value = ""; $("#newGroup").hidden = true; $("#chan").value = "public";
 };
 $("#groupCancel").onclick = () => { $("#newGroup").hidden = true; $("#chan").value = "public"; };
 function tag(m) {

@@ -64,7 +64,7 @@ function renderMonster() {
     heroes ? `Scaled to the highest hero: <b>L ${L}</b>` : `<b>L 1</b> (no heroes yet)`;
   let html = `
   <div class="mp-head">
-    ${m.token ? `<img src="${m.token}">` : ""}<div><h2>${esc(who)}</h2>
+    ${m.token ? `<img src="${esc(m.token)}">` : ""}<div><h2>${esc(who)}</h2>
     <small><span title="${esc(LEVEL_TIPS.L)}">${lvl}</span> · <span title="${esc(LEVEL_TIPS.H)}">H ${s.H}</span> · <span title="${esc(LEVEL_TIPS.T)}">Tier T${s.T}</span></small></div>
     <button id="mClose">✕</button>
   </div>
@@ -123,7 +123,7 @@ $("#mpanel").addEventListener("click", e => {
   const t = e.target;
   if (t.dataset.expr) return roll(t.dataset.expr, t.dataset.label);
   if (t.id === "mClose") { $("#mpanel").hidden = true; $("#monsters").value = ""; monster = null; panelClosed.add(viewMap()); }
-  if (t.id === "mPlace" && monster && monster.token) send({ type: "add", map: viewMap(), url: monster.token, name: monster.name, kind: monster.villain ? "villain" : "monster", x: 0.5, y: 0.5, hidden: true,
+  if (t.id === "mPlace" && monster && monster.token) sendTold({ type: "add", map: viewMap(), url: monster.token, name: monster.name, kind: monster.villain ? "villain" : "monster", x: 0.5, y: 0.5, hidden: true,
     hpMax: monsterStats(monster, monsterLevel()).hp, size: monster.villain ? 2 : 1 });
   if (t.id === "mEnc" && monster && !(!monster.villain && encounterBuilt(monster))) buildEncounter(monster.name, groupsIn, true);
   if (t.id === "mEncDie" && monster) buildEncounter(monster.name);

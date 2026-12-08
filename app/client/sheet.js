@@ -68,7 +68,7 @@ function renderSheets() {
   // field by field, leaving the field with the cursor in it (and what is still on its way to the server) alone
   if (cur) {
     const srv = sheets.find(s => s.id === cur.id);
-    if (!srv) return closeSheet();
+    if (!srv || srv.limited) return closeSheet();
     if (!dirty.size && !inflight.size && !$("#sheet").contains(document.activeElement)) showSheet(srv); else refreshOpen(srv);
   }
 }
@@ -120,10 +120,10 @@ $("#newChar").onclick = () => {
   const s = { id: newId(), name: me.role === "dm" ? "New character" : me.name, level: 1, hp: 10, hpMax: 10, ac: 10, speed: 30,
     abil: { str: 10, dex: 10, con: 10, int: 10, wis: 10, cha: 10 }, saves: {}, skills: {}, attacks: [], death: { s: 0, f: 0 } };
   (state.sheets = state.sheets || []).push({ ...s, owner: me.name });
-  send({ type: "sheet", sheet: s });
+  sendTold({ type: "sheet", sheet: s }).then(r => { if (!r.ok && cur && cur.id === s.id) { dirty.clear(); closeSheet(); } }); // refused (the game is full): the sheet was never made
   openSheet(s.id);
 };
-$("#levelUp").onclick = () => send({ type: "levelUp" });
+$("#levelUp").onclick = () => { if (confirm("Give every hero one more level? This cannot be undone with one click.")) sendTold({ type: "levelUp" }); };
 // The DM puts an NPC or monster sheet on the map being viewed with the ordinary token "add", linked to the sheet so the health
 // bar works as it does for a hero. One token per sheet: an earlier one is taken off first. An NPC is placed visible (a companion
 // next to its hero when that hero is on this map); a monster is placed hidden, as the monster panel places campaign monsters.
@@ -132,7 +132,7 @@ async function placeBuilt(s) {
   const old = state.tokens.find(t => t.sheetId === s.id), tok = SheetRoles.tokenFor(s);
   const hero = SheetRoles.companionHero(s, state.sheets), ht = hero && state.tokens.find(t => t.sheetId === hero.id && t.map === viewMap());
   if (old) await send({ type: "remove", id: old.id });
-  send({ type: "add", map: viewMap(), url: s.token || "", name: s.name, kind: tok.kind, sheetId: s.id, hidden: tok.hidden,
+  sendTold({ type: "add", map: viewMap(), url: s.token || "", name: s.name, kind: tok.kind, sheetId: s.id, hidden: tok.hidden,
     x: ht ? Math.min(ht.x + 1 / cols(), 1) : 0.5, y: ht ? ht.y : 0.5 });
 }
 // DM only, on the sheet: who it is for. Changing it never touches the campaign's own monsters.
@@ -178,7 +178,7 @@ function showSheet(s) {
 // the form on screen is the open sheet's own: anything typed or clicked in any other form is ignored, never saved
 const formIsCur = () => !!cur && $("#sheetBody").dataset.sheet === cur.id;
 function openSheet(id) {
-  const s = (state.sheets || []).find(x => x.id === id); if (!s) return;
+  const s = (state.sheets || []).find(x => x.id === id); if (!s || s.limited) return; // limited: the DM's NPC or monster, sent to players only as far as its token shows
   flush(); // edits still waiting to be saved belong to the sheet that was open: send them before changing sheets
   showSheet(s);
 }

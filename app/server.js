@@ -9,6 +9,7 @@ const RulesCatalog = require("./engine/rules-catalog.js");
 const MapConfiguration = require("./engine/map-configuration.js");
 const MapGrid = require("./engine/map-grid.js");
 const BuildSheet = require("./engine/build-sheet.js");
+const PictureUrl = require("./engine/picture-url.js");
 
 const PORT = Number(process.env.PORT || 3000);
 const CONTENT = path.resolve(process.env.CONTENT_DIR || "/content"); // campaign pack (read-only)
@@ -21,6 +22,9 @@ const MAP_CONFIGS = path.join(DATA, "map-configs");
 const positiveLimit = (value, fallback) => Number.isSafeInteger(Number(value)) && Number(value) > 0 ? Number(value) : fallback;
 const MAP_COUNT_LIMIT = positiveLimit(process.env.MAP_COUNT_LIMIT, 100);
 const MAP_BYTES_LIMIT = positiveLimit(process.env.MAP_BYTES_LIMIT, 500e6);
+// Player token pictures (/api/upload) are limited the same way as uploaded maps.
+const UPLOAD_COUNT_LIMIT = positiveLimit(process.env.UPLOAD_COUNT_LIMIT, 500);
+const UPLOAD_BYTES_LIMIT = positiveLimit(process.env.UPLOAD_BYTES_LIMIT, 250e6);
 const MAP_NAMES = path.join(DATA, "map-names.json");
 let mapNames = {};
 try { mapNames = JSON.parse(fs.readFileSync(MAP_NAMES, "utf8")); } catch {}
@@ -185,7 +189,43 @@ function catalog() {
 let state = { visionEnabled: {}, map: null, tokens: [], chat: [], sheets: [], grid: {}, groups: [], init: {}, progress: {}, visits: {}, expedition: null, encounterRolls: [], monsterCombatRolls: [],
   teams: {}, sent: [], fought: {}, // expedition group per hero id (1-6) · groups sent into a lair and not back yet · rooms fought in this round
   campaign: { round: 0, trust: 0, essences: [], clues: [false, false, false, false, false], lockL: null } };
-try { state = Object.assign(state, JSON.parse(fs.readFileSync(STATE_FILE, "utf8"))); } catch {}
+// The saved game. No file yet: a new game. A file that cannot be read as a game (cut short by a full disk or a power cut, or
+// not a game at all) is never overwritten: it is set aside as state.corrupt-<time>.json for repair by hand, the reason is
+// logged, and the game starts empty. If it cannot even be set aside the server stops rather than save over it.
+function loadState() {
+  let text;
+  try { text = fs.readFileSync(STATE_FILE, "utf8"); } catch (e) { if (e.code === "ENOENT") return null; return setAsideState(e); }
+  try {
+    const stored = JSON.parse(text);
+    if (!stored || typeof stored !== "object" || Array.isArray(stored)) throw new Error("the file does not hold a game");
+    return stored;
+  } catch (e) { return setAsideState(e); }
+}
+function setAsideState(reason) {
+  const aside = path.join(DATA, "state.corrupt-" + new Date().toISOString().replace(/[:.]/g, "-") + ".json");
+  try {
+    try { fs.renameSync(STATE_FILE, aside); } catch { fs.copyFileSync(STATE_FILE, aside); }
+  } catch (e) {
+    console.error("\n*** THE SAVED GAME COULD NOT BE READ AND COULD NOT BE SET ASIDE ***\n" + STATE_FILE + ": " + reason.message + "\n" + e.message +
+      "\nThe server stops here so that the file is not overwritten. Repair or move the file, then start again.\n");
+    process.exit(1);
+  }
+  console.error("\n*** THE SAVED GAME COULD NOT BE READ ***\n" + STATE_FILE + ": " + reason.message +
+    "\nIt was kept as " + aside + " and the game starts EMPTY.\nTo get the game back: stop the server, repair that file (or take a backup) and put it back as state.json.\n");
+  return null;
+}
+{
+  const stored = loadState(), fresh = JSON.parse(JSON.stringify(state));
+  if (stored) {
+    state = Object.assign(state, stored);
+    // a part of the wrong kind (a list where a table belongs, or nothing at all) is replaced by an empty one, so the start-up cannot fail on it
+    for (const [k, v] of Object.entries(fresh)) {
+      if (k === "map" || k === "expedition") continue;
+      if (Array.isArray(v) ? !Array.isArray(state[k]) : !state[k] || typeof state[k] !== "object" || Array.isArray(state[k])) state[k] = Array.isArray(v) ? [] : k === "campaign" ? v : {};
+    }
+    state.tokens = state.tokens.filter(t => t && typeof t === "object"); state.sheets = state.sheets.filter(s => s && typeof s === "object");
+  }
+}
 if (!state.visionEnabled || typeof state.visionEnabled !== "object" || Array.isArray(state.visionEnabled)) state.visionEnabled = {};
 if (!state.map) { const m = catalog().maps[0]; state.map = m ? m.url : null; }
 state.tokens.forEach(t => { if (!t.map) t.map = state.map; });
@@ -198,11 +238,10 @@ for (const room of catalog().maps) {
 }
 const validMap = u => catalog().maps.some(m => m.url === u);
 // a hero with no picture gets a lettered token: first letter of the name, colour picked from the name
-function letterUrl(name) {
-  const n = String(name || "?").trim(), ch = (n.match(/[A-Za-z0-9]/) || ["_"])[0].toUpperCase();
-  let h = 0; for (const c of n) h = (h * 31 + c.charCodeAt(0)) % 360;
-  return `/letter/${ch}-${h}.svg`;
-}
+const letterUrl = PictureUrl.letterUrl;
+// Pictures saved before addresses were checked (engine/picture-url.js): a token whose picture is not one the tabletop serves
+// gets a lettered one; a sheet's is cleared with the other repairs below (healSheet). Good pictures are left exactly as saved.
+state.tokens.forEach(t => { if (!PictureUrl.pictureUrl(t.url)) t.url = letterUrl(t.name); });
 const heroUrl = sh => sh.token || letterUrl(sh.name);
 let sceneCache = { at: 0, rooms: {} };
 function roomScenes() { // optional campaign data, re-read at most every 5 s
@@ -244,12 +283,32 @@ function putSheetToken(sh, map) { // move (or create) a hero's token into a room
   Object.assign(t, { map, x, y, url: heroUrl(sh), name: sh.name });
 }
 let saveTimer = null;
+// The game is always written to a second file first and then put in the place of state.json in one step, so a crash or a full
+// disk in the middle of a save leaves the previous save whole. save() writes a moment later (many actions arrive together);
+// save(true) writes now and lets a failure reach the caller. A later save that fails is logged and tried again.
+function writeState() {
+  const tmp = STATE_FILE + ".tmp";
+  fs.writeFileSync(tmp, JSON.stringify(state));
+  // On Windows the swap is refused for as long as another program (a backup, a virus scanner) has state.json open: try again at once
+  for (let tries = 0; ; tries++) {
+    try { return fs.renameSync(tmp, STATE_FILE); }
+    catch (e) { if (tries >= 20 || !["EPERM", "EBUSY", "EACCES"].includes(e.code)) throw e; }
+  }
+}
 function save(immediate = false) {
-  clearTimeout(saveTimer);
-  if (immediate) {
-    fs.writeFileSync(STATE_FILE + ".tmp", JSON.stringify(state));
-    fs.renameSync(STATE_FILE + ".tmp", STATE_FILE);
-  } else saveTimer = setTimeout(() => fs.writeFile(STATE_FILE, JSON.stringify(state), () => {}), 300);
+  clearTimeout(saveTimer); saveTimer = null;
+  if (immediate) return writeState();
+  saveTimer = setTimeout(() => {
+    saveTimer = null;
+    try { writeState(); }
+    catch (e) { console.error("THE GAME WAS NOT SAVED (" + e.message + "). Trying again shortly."); saveTimer = setTimeout(() => save(), 1000); }
+  }, 300);
+}
+// a save that is still waiting is written now: when the server is told to stop
+function flushSave() {
+  if (!saveTimer) return;
+  clearTimeout(saveTimer); saveTimer = null;
+  try { writeState(); } catch (e) { console.error("THE GAME WAS NOT SAVED (" + e.message + ")."); }
 }
 
 // ---------- rules catalog: the option lists for building and equipping characters ----------
@@ -336,7 +395,8 @@ const clients = new Set();
 const playingBy = new Map(); // player name -> the hero that player's screen shows right now. Presence only: never saved.
 const isMonster = t => t.kind !== "player" && !t.sheetId;
 // every hero's expedition group number (1 when the DM has not chosen one). Companions have none: they go with their hero.
-function teamsView() { const of = state.teams || {}; return Object.fromEntries(state.sheets.filter(s => !s.role).map(s => [s.id, of[s.id] || 1])); }
+function teamOf(id) { const of = state.teams || {}; return (Object.hasOwn(of, id) && num(of[id], 1, 6, 1)) || 1; } // only a number stored for that hero counts
+function teamsView() { return Object.fromEntries(state.sheets.filter(s => !s.role).map(s => [s.id, teamOf(s.id)])); }
 // What players may know of this round's Devil's Die: who is in which group, the door it rolled and that lair's name.
 // Never the monster, how many there are, the twist or the locked level.
 function playerExpedition() {
@@ -352,8 +412,33 @@ function playerInit(it) {
   return { ...rest, turn: it.waiting ? 0 : cur && !cur.hidden ? shown.indexOf(cur) : -1, ...(cur && cur.hidden ? { hiddenTurn: true } : {}),
     order: shown.map(o => ({ id: o.id, name: o.name, tokenId: o.tokenId, value: o.hero && !o.pending ? o.value : undefined, hero: o.hero, ...(o.pending ? { pending: true } : {}) })) };
 }
+// The character sheets a player is sent. Every hero, whole, and every hero's companion: the players run those (honour system,
+// any player may open any hero). An NPC or monster the DM built stays with the DM until a token of it is shown on a map; then
+// the players get what their screen draws for that token and nothing else, marked limited: the name, for an NPC its hit points
+// (the health bar on the token), for a monster only whether it is down, as for the campaign's own monsters. Never its notes,
+// numbers or attacks, and never a sheet whose token is hidden or was not placed.
+function playerSheets() {
+  const shown = new Set(state.tokens.filter(t => !t.hidden && t.sheetId).map(t => t.sheetId));
+  const out = [];
+  for (const sh of state.sheets) {
+    if (!sh.role || companionHero(sh)) out.push(sh);
+    else if (shown.has(sh.id)) out.push({ id: sh.id, name: sh.name, role: sh.role, limited: true,
+      ...(sh.role === "npc" ? { hp: sh.hp, hpMax: sh.hpMax } : Number.isFinite(sh.hp) && sh.hp <= 0 ? { down: true } : {}) });
+  }
+  return out;
+}
+// The campaign catalog as a screen may have it. The Devil's Die table (which door leads to which lair and monster) is the DM's:
+// players learn a door's lair when the die is rolled (playerExpedition) and never the monster behind it.
+function catalogFor(c) {
+  const cat = catalog();
+  if (c && c.dm) return cat;
+  const { doors, ...rest } = cat;
+  return rest;
+}
+function broadcastCatalog() { for (const c of clients) send(c, { type: "catalog", catalog: catalogFor(c) }); }
 function viewFor(c) {
-  const base = { map: state.map, sheets: state.sheets, grid: state.grid, groups: state.groups, teams: teamsView() };
+  // a private group chat is its members' business: each screen is sent only the groups its own name is in
+  const base = { map: state.map, sheets: c.dm ? state.sheets : playerSheets(), grid: state.grid, groups: state.groups.filter(g => g && Array.isArray(g.members) && g.members.includes(c.name)), teams: teamsView() };
   if (c.dm) return { ...base, tokens: state.tokens, init: state.init, progress: state.progress, campaign: { ...state.campaign, partyL: partyL(), L: monsterL() },
     expedition: state.expedition, sent: state.sent || [], fought: state.fought || {}, visits: state.visits, encounterRolls: state.encounterRolls, monsterCombatRolls: state.monsterCombatRolls };
   const tokens = state.tokens.filter(t => !t.hidden).map(t => isMonster(t) ? { ...t, hp: undefined, hpMax: undefined, ...(t.hpMax && t.hp <= 0 ? { down: true } : {}) } : t);
@@ -397,6 +482,15 @@ function presenceUsers() {
 function guestName() {
   const taken = new Set([...[...clients].map(c => c.name), ...state.sheets.map(s => s.owner)]);
   for (let n = 1; ; n++) { const name = n > 1 ? "Adventurer " + n : "Adventurer"; if (!taken.has(name)) return name; }
+}
+// The name a guest (somebody who typed none) connects under, settled at the moment of connecting, when the server knows who
+// is here. The name the screen asks for is kept unless another screen is connected under it: two people who asked for a
+// name at the same moment, or a guest who comes back after the name was given to somebody else, would otherwise share it and
+// with it each other's heroes. device tells a person's own screens apart from other people's: the same browser reconnecting,
+// or a second tab, keeps its name.
+function guestNameFor(wanted, device) {
+  const others = [...clients].filter(c => !(device && c.device === device));
+  return wanted && !others.some(c => c.name === wanted) ? wanted : guestName();
 }
 function presence() { broadcast({ type: "presence", users: presenceUsers() }); }
 
@@ -455,7 +549,9 @@ function applyHeroClasses(s, entries) {
 function cleanSheet(a) {
   const t = (v, n) => String(v ?? "").slice(0, n);
   const s = {
-    id: typeof a.id === "string" && /^[\w-]{6,40}$/.test(a.id) ? a.id : crypto.randomBytes(8).toString("hex"),
+    // an id that is also the name of something every object has ("constructor", "__proto__", "toString"...) is not taken: the
+    // sheet gets an id of its own, like any other sheet whose id cannot be used
+    id: typeof a.id === "string" && /^[\w-]{6,40}$/.test(a.id) && !(a.id in Object.prototype) ? a.id : crypto.randomBytes(8).toString("hex"),
     name: t(a.name, 40) || "New hero", cls: t(a.cls, 40), race: t(a.race, 40), level: num(a.level, 1, 20, 1),
     ac: num(a.ac, 0, 40, 10), hp: num(a.hp, -999, 999, 10), hpMax: num(a.hpMax, 1, 999, 10), temp: num(a.temp, 0, 999, 0),
     speed: num(a.speed, 0, 200, 30), hitDice: t(a.hitDice, 40), conditions: t(a.conditions, 200), insp: !!a.insp,
@@ -465,7 +561,7 @@ function cleanSheet(a) {
       ...(x && x.save && typeof x.save === "object" && ABIL.includes(x.save.abil) && num(x.save.dc, 1, 40, 0) ? { save: { dc: num(x.save.dc, 1, 40, 0), abil: x.save.abil } } : {}) })),
     death: { s: num(a.death && a.death.s, 0, 3, 0), f: num(a.death && a.death.f, 0, 3, 0) },
     features: t(a.features, 6000), spells: t(a.spells, 6000), inventory: t(a.inventory, 6000), notes: t(a.notes, 6000),
-    token: /^\/(uploads|content)\//.test(a.token || "") ? t(a.token, 300) : "",
+    token: require("./engine/picture-url.js").pictureUrl(a.token), // only a picture the tabletop serves itself
   };
   for (const k of ABIL) { s.abil[k] = num(a.abil && a.abil[k], 1, 30, 10); s.saves[k] = !!(a.saves && a.saves[k]); }
   for (const [k, v] of Object.entries(a.skills || {}).slice(0, 30)) s.skills[t(k, 20)] = num(v, 0, 2, 0);
@@ -492,6 +588,7 @@ function healSheet(sh) {
   for (const k of ABIL) { sh.abil[k] = num(sh.abil[k], 1, 30, 10); sh.saves[k] = !!sh.saves[k]; }
   if (!Array.isArray(sh.attacks)) sh.attacks = [];
   sh.death = { s: num(sh.death && sh.death.s, 0, 3, 0), f: num(sh.death && sh.death.f, 0, 3, 0) };
+  if (sh.token && !require("./engine/picture-url.js").pictureUrl(sh.token)) sh.token = ""; // a picture address from before they were checked
   return sh;
 }
 
@@ -542,6 +639,21 @@ function initStep(it, dir) {
   else if (it.turn <= 0 && it.round <= 1) return; // the first turn of round 1: there is nothing before it
   else { it.turn--; if (it.turn < 0) { it.turn = it.order.length - 1; it.round = Math.max(1, it.round - 1); } }
 }
+// Entries leave a tracker (a token was removed, a sheet deleted, a hero walked into another room, the DM took one out).
+// Whoever has the turn keeps it. When the one whose turn it was leaves, the turn passes to the next one still in the order;
+// after the last, that is the first, and a new round begins. Nobody gets a second turn out of somebody else leaving.
+function initDrop(it, gone) {
+  if (!it || !Array.isArray(it.order)) return;
+  const kept = it.order.filter(o => !gone(o));
+  if (kept.length === it.order.length) return;
+  const cur = it.order[it.turn], after = it.order.slice(it.turn + 1);
+  it.order = kept;
+  if (it.waiting || !kept.length || !cur) { it.turn = 0; return; } // nobody has the turn yet, or nobody is left
+  if (kept.includes(cur)) { it.turn = kept.indexOf(cur); return; }
+  const next = after.find(o => kept.includes(o));
+  if (next) it.turn = kept.indexOf(next);
+  else { it.turn = 0; it.round = (Number(it.round) || 1) + 1; }
+}
 function initAnnounce(entries) {
   const heroes = entries.filter(e => e.hero), others = entries.filter(e => !e.hero);
   const fmt = e => `${e.name} ${e.value} (d20 ${e.die}${e.mod >= 0 ? "+" : ""}${e.mod})`;
@@ -561,27 +673,31 @@ function act(a) {
     case "room": { const sh = state.sheets.find(s => s.id === a.id); if (!dm || !sh || sh.role || !validMap(a.url)) return; moveHero(sh, a.url); chat({ sys: true, text: `${sh.name} is sent to ${roomLabel(a.url, "another room")}.` }); break; }
     case "place": { const sh = state.sheets.find(s => s.id === a.id); if (!sh || sh.role) return; /* NPC and monster sheets are placed by the DM with "add" */ putSheetToken(sh, sh.room || state.map); break; }
     case "add": {
-      const t = { id: crypto.randomUUID(), url: String(a.url).slice(0, 300), name: clean(a.name), kind: clean(a.kind, 10), owner: who,
-        sheetId: clean(a.sheetId), map: validMap(a.map) ? a.map : state.map, x: Number(a.x) || 0.5, y: Number(a.y) || 0.5,
-        size: Number(a.size) || 1, hidden: !!a.hidden, conds: [] };
+      const Pictures = require("./engine/picture-url.js");
+      const t = { id: crypto.randomUUID(), url: Pictures.pictureUrl(a.url), name: clean(a.name), kind: clean(a.kind, 10), owner: who,
+        sheetId: clean(a.sheetId), map: validMap(a.map) ? a.map : state.map, x: within(a.x, 0, 1, 0.5), y: within(a.y, 0, 1, 0.5),
+        size: within(a.size, 0.5, 6, 1), hidden: !!a.hidden, conds: [] };
+      roomFor("tokens", state.tokens.length);
       if (dm && a.hpMax) { t.hpMax = num(a.hpMax, 1, 9999, 10); t.hp = t.hpMax; }
       // the DM placing an NPC or monster sheet: the token takes the sheet's name and picture, as a hero's token does
       const sh = dm && t.sheetId && state.sheets.find(s => s.id === t.sheetId && s.role);
       // and it stands on the free square nearest the spot asked for, not on top of a token that is already there
       if (sh) { t.name = sh.name; t.url = heroUrl(sh); Object.assign(t, freeSquare(t.map, t.x, t.y, state.tokens.filter(o => o.map === t.map))); }
+      // a picture the tabletop does not serve itself is never stored: the token gets a lettered one instead
+      else if (!t.url) t.url = Pictures.letterUrl(t.name);
       state.tokens.push(t); break;
     }
-    case "move": { const t = state.tokens.find(t => t.id === a.id); if (t && (dm || t.kind === "player" || companionOwner(t) === who)) { t.x = Math.min(Math.max(+a.x, 0), 1); t.y = Math.min(Math.max(+a.y, 0), 1); } break; }
+    case "move": { const t = state.tokens.find(t => t.id === a.id); if (t && (dm || t.kind === "player" || companionOwner(t) === who)) { t.x = within(a.x, 0, 1, within(t.x, 0, 1, 0.5)); t.y = within(a.y, 0, 1, within(t.y, 0, 1, 0.5)); } break; }
     case "update": {
       const t = state.tokens.find(t => t.id === a.id); if (!t) return;
-      if ("size" in a) t.size = Math.min(Math.max(+a.size, 0.5), 6);
+      if ("size" in a) t.size = within(a.size, 0.5, 6, within(t.size, 0.5, 6, 1));
       if (dm && "hidden" in a) { t.hidden = !!a.hidden; for (const it of Object.values(state.init)) it.order.forEach(o => { if (o.tokenId === t.id) o.hidden = t.hidden; }); }
       if (dm && "hpMax" in a) t.hpMax = num(a.hpMax, 1, 9999, 10);
       if (dm && "hp" in a) { const before = t.hp; t.hp = num(a.hp, -999, t.hpMax || 9999, 0); monsterFalls(t, before); }
       if ((dm || t.kind === "player") && Array.isArray(a.conds)) t.conds = [...new Set(a.conds.filter(c => CONDS.includes(c)))];
       break;
     }
-    case "remove": state.tokens = state.tokens.filter(t => t.id !== a.id); for (const it of Object.values(state.init)) it.order = it.order.filter(o => o.tokenId !== a.id); break;
+    case "remove": dropTokens(state.tokens.filter(t => t.id === a.id)); break;
     // which hero a player's screen shows: told to the DM's Online list, not saved, no state change
     case "playing": {
       if (dm) return;
@@ -592,6 +708,7 @@ function act(a) {
     // ----- expedition groups: the DM gives each hero a group number (1-6); it is stored with the game -----
     case "team": {
       const sh = state.sheets.find(s => s.id === a.id); if (!dm || !sh || sh.role) return; // heroes only: a companion goes with its hero
+      if (sh.id in Object.prototype) throw Error("This hero's sheet has an id that cannot be used for groups. Make the hero again."); // only a sheet from an old save can have one
       (state.teams = state.teams || {})[sh.id] = num(a.group, 1, 6, 1); break;
     }
     // once, from a DM browser that used to keep the groups itself: fills in only the heroes the game has no group for yet
@@ -606,6 +723,7 @@ function act(a) {
     case "group": {
       const name = clean(a.name, 30), members = [...new Set([who, ...(Array.isArray(a.members) ? a.members : []).map(m => clean(m)).filter(Boolean)])].slice(0, 12);
       if (!name || members.length < 2) return;
+      roomFor("groups", state.groups.length);
       const g = { id: crypto.randomBytes(4).toString("hex"), name, members }; state.groups.push(g);
       chat({ sys: true, text: `${who} started the group chat "${name}" (${members.join(", ")}).`, group: g.id, groupName: name });
       break;
@@ -771,9 +889,7 @@ function act(a) {
     }
     case "sheetDelete": {
       const x = state.sheets.find(x => x.id === a.id); if (!x) return;
-      const gone = state.tokens.filter(t => t.sheetId === x.id).map(t => t.id);
-      state.sheets = state.sheets.filter(y => y !== x); state.tokens = state.tokens.filter(t => t.sheetId !== x.id);
-      for (const it of Object.values(state.init)) it.order = it.order.filter(o => !gone.includes(o.tokenId));
+      state.sheets = state.sheets.filter(y => y !== x); dropTokens(state.tokens.filter(t => t.sheetId === x.id));
       chat({ sys: true, text: `${x.name} was removed from the game.` }); break;
     }
     case "grid": {
@@ -791,31 +907,39 @@ function act(a) {
     }
     case "levelUp": {
       if (!dm || !state.sheets.length) return;
-      const notes = [];
+      const notes = [], gained = [], skipped = []; // skipped: the heroes who got no level, each with the reason
       state.sheets.forEach(x => {
-        if (x.role || x.level >= 20) return; // heroes only
-        if (x.build) { // a built hero gains the level in its build; hit points are not refilled
-          try {
+        if (x.role) return; // heroes only
+        if (x.level >= 20) { skipped.push(`${x.name} (already level 20)`); return; }
+        const before = JSON.parse(JSON.stringify(x));
+        try {
+          if (x.build) { // a built hero gains the level in its build; hit points are not refilled
             const build = BuildSheet.cleanBuild(BuildSheet.levelUp(x.build)), next = { ...x, build }, hpMaxFrom = x.hpMax;
             const derived = BuildSheet.applyBuild(next, deriveCatalogs()); Object.assign(x, next);
-            x.rev = (x.rev || 0) + 1;
             notes.push({ sheet: x, text: levelNote(x.name, { to: x.level, hpMaxFrom, hpMaxTo: x.hpMax, proficiency: derived.proficiencyBonus }) });
+          } else {
+            // Any other hero: the level, and with it the hit points and the quick builder's attack bonuses (engine/legacy-level.js).
+            if (Array.isArray(x.classes) && x.classes.length) {
+              // Party-wide advancement goes to the starting class; players can edit it later.
+              const classes = x.classes.map((c, i) => ({ ...c, level: c.level + (i === 0 ? 1 : 0) }));
+              applyHeroClasses(x, classes);
+            } else x.level = Math.min(20, x.level + 1);
+            const Legacy = require("./engine/legacy-level.js");
+            notes.push({ sheet: x, text: Legacy.note(x.name, Legacy.relevel(before, x)) });
           }
-          catch (e) { console.error("level up", x.name, e.message); }
-          return;
+          x.rev = (x.rev || 0) + 1; gained.push(x.name);
+        } catch (e) {
+          // this hero stays exactly as it was; the others still get their level, and the DM is told who did not
+          for (const k of Object.keys(x)) delete x[k];
+          Object.assign(x, before);
+          if (typeof console === "object") console.error("level up", x.name, e.message);
+          skipped.push(`${x.name} (${e.message})`);
         }
-        // Any other hero: the level, and with it the hit points and the quick builder's attack bonuses (engine/legacy-level.js).
-        const before = JSON.parse(JSON.stringify(x));
-        if (Array.isArray(x.classes) && x.classes.length) {
-          // Party-wide advancement goes to the starting class; players can edit it later.
-          const classes = x.classes.map((c, i) => ({ ...c, level: c.level + (i === 0 ? 1 : 0) }));
-          applyHeroClasses(x, classes);
-        } else x.level = Math.min(20, x.level + 1);
-        const Legacy = require("./engine/legacy-level.js");
-        notes.push({ sheet: x, text: Legacy.note(x.name, Legacy.relevel(before, x)) });
-        x.rev = (x.rev || 0) + 1;
       });
-      chat({ sys: true, text: `The Essence surges through the party: every hero gains a level!` });
+      if (!gained.length && !skipped.length) throw Error("There are no heroes yet, so nobody gains a level.");
+      // "every hero" is only said when it is true; otherwise the heroes who gained a level are named
+      if (gained.length) chat({ sys: true, text: skipped.length ? `The Essence surges through the party: ${gained.join(", ")} ${gained.length > 1 ? "gain" : "gains"} a level!` : `The Essence surges through the party: every hero gains a level!` });
+      if (skipped.length) chat({ sys: true, secret: true, text: `🔒 No level gained: ${skipped.join("; ")}. ${skipped.length > 1 ? "Their sheets are" : "That sheet is"} unchanged; raise the level on the sheet or in the guided builder.` });
       tellLevel(notes); break;
     }
 
@@ -826,11 +950,12 @@ function act(a) {
       if (state.campaign.round >= ROUNDS) throw Error(`All ${ROUNDS} expedition rounds are played: the Devil's Die is not rolled again.`);
       // teams: which heroes travel together, e.g. [["id1","id2"],["id3"]]; without it, just a number of groups
       const ids = new Set(state.sheets.filter(s => !s.role).map(s => s.id)), seen = new Set();
+      if (!ids.size) throw Error("There are no heroes yet, so there is nobody to roll the Devil's Die for. Make a hero first.");
       let teams = (Array.isArray(a.teams) ? a.teams : []).slice(0, 6).map(t => (Array.isArray(t) ? t : []).filter(id => ids.has(id) && !seen.has(id) && seen.add(id))).filter(t => t.length);
       // the usual way: neither teams nor a number of groups is sent, and the stored group numbers decide. Each group keeps its number.
       let numbers = null;
       if (!Array.isArray(a.teams) && a.groups === undefined) {
-        const by = {}; for (const id of ids) { const k = (state.teams || {})[id] || 1; (by[k] = by[k] || []).push(id); }
+        const by = {}; for (const id of ids) { const k = teamOf(id); (by[k] = by[k] || []).push(id); }
         numbers = Object.keys(by).map(Number).sort((x, y) => x - y); teams = numbers.map(k => by[k]);
       }
       const n = teams.length || num(a.groups, 1, 6, 1), doors = catalog().doors;
@@ -992,8 +1117,7 @@ function act(a) {
     }
     case "initRemove": {
       const it = state.init[a.map]; if (!dm || !it) return;
-      const cur = it.order[it.turn]; it.order = it.order.filter(o => o.id !== a.id);
-      it.turn = cur && it.order.includes(cur) ? it.order.indexOf(cur) : Math.min(it.turn, Math.max(0, it.order.length - 1)); break;
+      initDrop(it, o => o.id === a.id); break;
     }
     case "initNext": case "initPrev": {
       const it = state.init[a.map]; if (!dm || !it || !it.order.length || it.waiting) return; // no turns while rolls are awaited
@@ -1014,10 +1138,10 @@ function act(a) {
     // ----- campaign tracker and story progress (DM) -----
     // start the campaign over: clock, Devil's Die, Essences, trust, clues, visits, story ticks, fights, monsters and roll history.
     // Heroes are kept (healed, back in the first room, same level) unless a.heroes === "delete".
-    // The previous state is written next to the state file first, so a mistaken reset can be undone by hand.
+    // The previous state is written next to the state file first (backupBeforeReset), so a mistaken reset can be undone by hand.
     case "campaignReset": {
       if (!dm) return;
-      try { fs.writeFileSync(path.join(DATA, "state-before-reset.json"), JSON.stringify(state)); } catch {}
+      if (typeof backupBeforeReset === "function") backupBeforeReset(); // source-extraction tests run this case without the helper
       const first = (catalog().maps[0] || {}).url || state.map;
       state.campaign = { round: 0, trust: 0, essences: [], clues: [false, false, false, false, false], lockL: null };
       state.expedition = null; state.visits = {}; state.progress = {}; state.init = {}; state.encounterRolls = []; state.monsterCombatRolls = [];
@@ -1089,6 +1213,35 @@ function act(a) {
   save(); broadcastState();
   return reply;
 }
+// ----- limits: how much one game may hold, so a mistake or a stuck script cannot fill the state file -----
+// Generous for a family game; each can be changed with an environment variable. A refusal says which limit was reached.
+const GAME_LIMITS = {
+  sheets: ["SHEET_COUNT_LIMIT", 200, n => `The game holds ${n} character ${n === 1 ? "sheet" : "sheets"} at most. Delete one that is no longer needed first.`],
+  tokens: ["TOKEN_COUNT_LIMIT", 500, n => `The game holds ${n} ${n === 1 ? "token" : "tokens"} at most. Remove tokens that are no longer needed first.`],
+  groups: ["GROUP_COUNT_LIMIT", 50, n => `The game holds ${n} group ${n === 1 ? "chat" : "chats"} at most. No new group chat was started.`],
+};
+function gameLimit(what) {
+  const [name, fallback] = GAME_LIMITS[what], v = typeof process === "object" && process.env ? Number(process.env[name]) : NaN;
+  return Number.isSafeInteger(v) && v > 0 ? v : fallback;
+}
+function roomFor(what, have) { const n = gameLimit(what); if (have >= n) throw Error(GAME_LIMITS[what][2](n)); }
+// a number kept inside a range; anything that is not a number (also NaN and Infinity) becomes the fallback
+function within(v, lo, hi, fallback) { const n = v === null || v === "" || typeof v === "boolean" ? NaN : Number(v); return Number.isFinite(n) ? Math.min(Math.max(n, lo), hi) : fallback; }
+// Before a campaign reset the whole game is written next to the state file as state-before-reset-<time>.json. Each reset gets
+// a file of its own (a second reset does not replace the first backup); the newest ten are kept. Without a backup: no reset.
+function backupBeforeReset() {
+  const stamp = new Date().toISOString().replace(/[:.]/g, "-");
+  let written = false;
+  for (let i = 0; i < 20 && !written; i++) {
+    try { fs.writeFileSync(path.join(DATA, `state-before-reset-${stamp}${i ? "-" + (i + 1) : ""}.json`), JSON.stringify(state), { flag: "wx" }); written = true; }
+    catch (e) { if (e.code !== "EEXIST") throw Error("The game could not be backed up first (" + e.message + "), so it was not reset."); }
+  }
+  if (!written) throw Error("The game could not be backed up first, so it was not reset.");
+  try {
+    const old = fs.readdirSync(DATA).filter(f => /^state-before-reset-.+\.json$/.test(f)).sort().reverse().slice(10);
+    for (const f of old) fs.unlinkSync(path.join(DATA, f));
+  } catch {} // older backups that could not be tidied away do no harm
+}
 // ----- what follows from an action, kept in one place -----
 // A cleaned sheet goes into the game: a new one is added (and a player's new hero walks onto the map); an existing one replaces
 // the stored sheet, keeps its owner and room, and takes the next revision number.
@@ -1098,6 +1251,7 @@ function putSheet(s, dm, owner, who) {
   // From anyone else the stored assignment is kept, whatever the request says.
   if (!dm) { delete s.role; delete s.companionOf; if (old.role) s.role = old.role; if (old.companionOf) s.companionOf = old.companionOf; }
   s.rev = (old.rev || 0) + 1;
+  if (i < 0) roomFor("sheets", state.sheets.length);
   if (i < 0) { s.owner = owner || who; s.room = state.map; state.sheets.push(s);
     if (!s.role && (!dm || s.owner !== who)) putSheetToken(s, state.map); // a player's new hero walks straight onto the map, also when the DM built it for them
     chat({ sys: true, text: s.role ? `${who} created a character sheet.` : `${who} created the hero ${s.name}${s.owner !== who ? " for " + s.owner : ""}.` }); }
@@ -1185,7 +1339,12 @@ function companionHero(sh) { return (sh && sh.role === "npc" && sh.companionOf &
 function companionOwner(t) { const hero = t.sheetId && companionHero(state.sheets.find(s => s.id === t.sheetId)); return hero ? hero.owner : null; }
 // Every way a hero changes room goes through here: the hero's sheet and token move, and each companion's sheet moves the same
 // way. A companion's token that is on a map is put on a free square next to the hero; one the DM never placed stays unplaced.
+// A hero who leaves a room leaves that room's fight: the hero's entry and the companions' come out of every other room's
+// initiative order (the turn moves on as for any entry that leaves).
 function moveHero(sh, map) {
+  const party = new Set([sh.id, ...state.sheets.filter(c => companionHero(c) === sh).map(c => c.id)]);
+  const leaving = new Set(state.tokens.filter(t => party.has(t.sheetId)).map(t => t.id));
+  for (const [room, it] of Object.entries(state.init || {})) if (room !== map) initDrop(it, o => leaving.has(o.tokenId));
   sh.room = map; putSheetToken(sh, map);
   const ht = state.tokens.find(t => t.sheetId === sh.id) || {};
   for (const c of state.sheets) {
@@ -1203,10 +1362,7 @@ function dropTokens(gone) {
   if (!gone.length) return;
   const ids = new Set(gone.map(t => t.id));
   state.tokens = state.tokens.filter(t => !ids.has(t.id));
-  for (const it of Object.values(state.init || {})) {
-    const cur = it.order[it.turn]; it.order = it.order.filter(o => !ids.has(o.tokenId));
-    it.turn = cur && it.order.includes(cur) ? it.order.indexOf(cur) : Math.min(it.turn, Math.max(0, it.order.length - 1));
-  }
+  for (const it of Object.values(state.init || {})) initDrop(it, o => ids.has(o.tokenId));
 }
 function removeDefeated(map) {
   const gone = state.tokens.filter(t => t.map === map && isFoeToken(t) && Number.isFinite(t.hp) && t.hp <= 0);
@@ -1249,7 +1405,7 @@ function sendFile(res, file, extra = {}) {
     if (err || !st.isFile()) { res.writeHead(404); return res.end("not found"); }
     res.writeHead(200, { "Content-Type": TYPES[path.extname(file).toLowerCase()] || "application/octet-stream",
       ...extra, "Content-Length": st.size, "Cache-Control": file.startsWith(CLIENT) ? "no-cache" : "max-age=300" }); // app files: always check for a new version
-    fs.createReadStream(file).pipe(res);
+    fs.createReadStream(file).on("error", () => res.destroy()).pipe(res); // a file that vanished or cannot be read ends that one answer
   });
 }
 function safeJoin(root, rel) { const p = path.resolve(root, "." + path.sep + rel); return p.startsWith(root + path.sep) ? p : null; }
@@ -1341,7 +1497,17 @@ function mapBody(req, res, limit, cb, tooBig = "Map request exceeds size limit")
     if (size > limit) { rejected = true; parts.length = 0; res.writeHead(413); res.end(tooBig); }
     else parts.push(d);
   });
-  req.on("end", () => { if (!rejected) cb(Buffer.concat(parts)); });
+  req.on("end", () => {
+    if (rejected) return;
+    try { cb(Buffer.concat(parts)); } catch (e) { console.error("Request failed", e); answerError(res, 500, "The server could not do that."); }
+  });
+}
+// When something goes wrong while answering: say so if nothing was sent yet, otherwise end that one answer. Never an uncaught error.
+function answerError(res, status, text) {
+  try {
+    if (res.headersSent) return res.destroy();
+    res.writeHead(status, { "Content-Type": "text/plain; charset=utf-8" }); res.end(text);
+  } catch { try { res.destroy(); } catch {} }
 }
 // Structural completeness checks; these are not a full image decoder.
 function completeMapImage(b, ext) {
@@ -1371,13 +1537,25 @@ function completeMapImage(b, ext) {
   return false;
 }
 
+// One request. An address that cannot be read (a broken %-code, a stray zero byte) is answered 400, and nothing a request does
+// may stop the server: whatever goes wrong inside is answered 500 and logged.
 http.createServer((req, res) => {
-  const url = new URL(req.url, "http://x");
-  const p = decodeURIComponent(url.pathname);
+  let url, p;
+  try {
+    url = new URL(req.url, "http://x"); p = decodeURIComponent(url.pathname);
+    if (p.includes("\0")) throw new URIError("zero byte in the address");
+  } catch { return answerError(res, 400, "That address cannot be read."); }
+  try { return route(req, res, url, p); }
+  catch (e) { console.error("Request failed", req.method, req.url, e); return answerError(res, 500, "The server could not do that."); }
+}).on("clientError", (e, socket) => { try { socket.destroy(); } catch {} }) // a request that is not HTTP at all
+  .listen(PORT, function () { console.log(`${TITLE} on :${this.address().port} (content ${CONTENT})`); });
+function route(req, res, url, p) {
   if (p === "/api/events") {
     res.writeHead(200, { "Content-Type": "text/event-stream", "Cache-Control": "no-cache", Connection: "keep-alive" });
-    const c = { res, dm: url.searchParams.get("role") === "dm", name: clean(url.searchParams.get("name")) };
-    send(c, { type: "hello", catalog: catalog(), state: { ...viewFor(c), chat: state.chat.filter(e => canSee(e, c)) } });
+    const c = { res, dm: url.searchParams.get("role") === "dm", name: clean(url.searchParams.get("name")), device: clean(url.searchParams.get("device"), 40) };
+    if (url.searchParams.get("guest") === "1") c.name = guestNameFor(c.name, c.device);
+    // you: the name this screen is connected under (a guest's may differ from the one it asked for)
+    send(c, { type: "hello", you: { name: c.name }, catalog: catalogFor(c), state: { ...viewFor(c), chat: state.chat.filter(e => canSee(e, c)) } });
     clients.add(c); presence(); req.on("close", () => { clients.delete(c); presence(); }); return;
   }
   const lt = p.match(/^\/letter\/([A-Z0-9_])-(\d{1,3})\.svg$/);
@@ -1391,7 +1569,8 @@ http.createServer((req, res) => {
   if (p === "/favicon.ico") { res.writeHead(204, { "Cache-Control": "public, max-age=86400" }); return res.end(); } // no icon: an empty answer, not a 404
   // the name for somebody who joins without typing one: "Adventurer", then "Adventurer 2", "Adventurer 3"...
   if (p === "/api/guest-name") { res.writeHead(200, { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" }); return res.end(guestName()); }
-  if (p === "/api/catalog") { res.writeHead(200, { "Content-Type": "application/json" }); return res.end(JSON.stringify(catalog())); }
+  // The join screen asks for this before anybody has a role: it gets the players' catalog. Only a connected DM is sent the DM's.
+  if (p === "/api/catalog") { res.writeHead(200, { "Content-Type": "application/json", "Cache-Control": "no-store" }); return res.end(JSON.stringify(catalogFor({ dm: mapDM(req) }))); }
   if (p === "/api/rules-catalog" || p === "/api/rules-catalog/entry") {
     let status, out;
     try { [status, out] = rulesCatalogRoute(p, url.searchParams); } catch (e) { console.error(e); [status, out] = [500, { error: "Rules catalog unavailable" }]; }
@@ -1424,7 +1603,7 @@ http.createServer((req, res) => {
       } catch(e) { return fail(e); }
     }
     return mapBody(req,res,MapConfiguration.MAX_BYTES,b=>{
-      try { const result=mapConfigAction(JSON.parse(b)); catCache=null; reply(result); broadcast({type:"catalog",catalog:catalog()}); broadcast({type:"mapConfiguration"},true); }
+      try { const result=mapConfigAction(JSON.parse(b)); catCache=null; reply(result); broadcastCatalog(); broadcast({type:"mapConfiguration"},true); }
       catch(e) { fail(e); }
     });
   }
@@ -1466,7 +1645,7 @@ http.createServer((req, res) => {
           delete mapNames[file];
           try { fs.writeFileSync(MAP_NAMES + ".tmp", JSON.stringify(mapNames)); fs.renameSync(MAP_NAMES + ".tmp", MAP_NAMES); } catch (e) { console.error("Map name cleanup failed", e); }
         } else { res.writeHead(400); return res.end("Unknown map action"); }
-        catCache = null; broadcastState(); broadcast({ type: "catalog", catalog: catalog() });
+        catCache = null; broadcastState(); broadcastCatalog();
         res.writeHead(204); res.end();
       } catch (e) { console.error("Map management failed", e); res.writeHead(400); res.end("Map management failed"); }
     });
@@ -1494,19 +1673,24 @@ http.createServer((req, res) => {
       catCache = null;
       const map = catalog().maps.find(m => m.url === "/map-uploads/" + encodeURIComponent(f));
       res.writeHead(200, { "Content-Type": "application/json" }); res.end(JSON.stringify(map));
-      broadcast({ type: "catalog", catalog: catalog() });
+      broadcastCatalog();
     }, "The file is larger than 20 MB: a map may be at most 20 MB.");
   }
-  if (p === "/api/upload" && req.method === "POST") return body(req, 5e6, b => {
+  if (p === "/api/upload" && req.method === "POST") return mapBody(req, res, 5e6, b => {
+    const refuse = (status, text) => { res.writeHead(status, { "Content-Type": "text/plain; charset=utf-8" }); res.end(text); };
     const ext = (req.headers["content-type"] || "").match(/image\/(png|jpeg|webp|gif)/);
-    if (!ext || !b.length) { res.writeHead(400); return res.end("PNG, JPG, WEBP or GIF up to 5 MB"); }
+    if (!ext || !b.length) return refuse(400, "PNG, JPG, WEBP or GIF up to 5 MB");
+    const files = fs.readdirSync(UPLOADS, { withFileTypes: true }).filter(f => f.isFile());
+    if (files.length >= UPLOAD_COUNT_LIMIT) return refuse(507, `Picture storage is full: ${UPLOAD_COUNT_LIMIT} uploaded token ${UPLOAD_COUNT_LIMIT === 1 ? "picture" : "pictures"} at most. Ask the DM to delete unused ones from the uploads folder.`);
+    if (files.reduce((sum, f) => sum + fs.statSync(path.join(UPLOADS, f.name)).size, 0) + b.length > UPLOAD_BYTES_LIMIT)
+      return refuse(507, `Picture storage is full: uploaded token pictures may take ${mb(UPLOAD_BYTES_LIMIT)} MB in all. Ask the DM to delete unused ones from the uploads folder.`);
     const name = clean(req.headers["x-name"], 30).replace(/[^\w -]/g, "") || "token";
     const f = `${crypto.randomBytes(3).toString("hex")}-${name}.${ext[1] === "jpeg" ? "jpg" : ext[1]}`;
-    fs.writeFileSync(path.join(UPLOADS, f), b);
+    try { fs.writeFileSync(path.join(UPLOADS, f), b); } catch (e) { console.error("Token upload write failed", e); return refuse(500, "The picture could not be stored on the server."); }
     catCache = null;
     res.writeHead(200, { "Content-Type": "application/json" }); res.end(JSON.stringify({ url: "/uploads/" + encodeURIComponent(f), name }));
-    broadcast({ type: "catalog", catalog: catalog() });
-  });
+    broadcastCatalog();
+  }, "The picture is larger than 5 MB: a token picture may be at most 5 MB.");
   if (p.startsWith("/content/")) { const f = safeJoin(CONTENT, p.slice(9)); return f ? sendFile(res, f) : (res.writeHead(403), res.end()); }
   if (p.startsWith("/srd/")) { const f = safeJoin(SRD, p.slice(5)); return f ? sendFile(res, f) : (res.writeHead(403), res.end()); }
   if (p.startsWith("/books/")) { const f = safeJoin(BOOKS, p.slice(7)); return f ? sendFile(res, f) : (res.writeHead(403), res.end()); }
@@ -1515,5 +1699,7 @@ http.createServer((req, res) => {
   if (p.startsWith("/uploads/")) { const f = safeJoin(UPLOADS, p.slice(9)); return f ? sendFile(res, f) : (res.writeHead(403), res.end()); }
   const f = safeJoin(CLIENT, p === "/" ? "index.html" : p.slice(1));
   return f ? sendFile(res, f) : (res.writeHead(403), res.end());
-}).listen(PORT, function () { console.log(`${TITLE} on :${this.address().port} (content ${CONTENT})`); });
+}
 setInterval(() => broadcast({ type: "ping" }), 25000);
+// Told to stop (docker stop, Ctrl+C): write a save that is still waiting, then go.
+for (const sig of ["SIGTERM", "SIGINT"]) process.on(sig, () => { flushSave(); process.exit(0); });

@@ -305,18 +305,14 @@ const Builder = (() => {
     if (d.startGo) return change(b => Q.applyStarting(b, b.advancement[0].classId, B.ui.start, data.ctx));
   }
   async function save(button) {
-    const old = B.sheet, name = document.querySelector("#bdName").value.trim() || old.name || (isDM() ? "New character" : me.name);
     if (B.rebuild && !confirm("Rebuild this sheet with the guided builder?\n\nClass, race, level, ability scores, Armor Class, maximum hit points, attacks, features, spells and inventory will be replaced by what you chose here. The old text is copied into Notes. Current hit points, notes and the picture stay.")) return;
-    // The builder changes the build, not the play state: hit points, conditions and counters are sent as this screen last
-    // received them, with that revision, so the server can tell (and say) when they have changed since.
-    const live = B.isNew ? null : (state.sheets || []).find(x => x.id === old.id);
+    // The builder changes the build and nothing else. Everything else on the sheet (notes, picture, a name changed elsewhere, the
+    // play state with its revision) is taken from the sheet as it is now, not from the copy made when the builder was opened:
+    // see BuilderCore.saveSheet. The server can still tell (and say) when the play state has changed since.
+    const live = B.isNew ? null : (state.sheets || []).find(x => x.id === B.sheet.id) || null;
     const play = live ? Object.fromEntries(["rev", ...SheetSync.PLAY_FIELDS].filter(k => live[k] !== undefined).map(k => [k, structuredClone(live[k])])) : {};
-    const sheet = { ...old, ...play, name, build: B.build, ...(B.isNew || !old.build || (live || old).hp >= (live || old).hpMax ? { hp: 999 } : {}) };
-    if (B.rebuild) { // keep what was typed on the hand-filled sheet
-      const kept = [["Class", old.cls], ["Race", old.race], ["Features", old.features], ["Spells", old.spells], ["Inventory", old.inventory]].filter(x => String(x[1] || "").trim()).map(x => x[0] + ": " + x[1]).join("\n");
-      if (kept) sheet.notes = ((old.notes ? old.notes + "\n\n" : "") + "From the sheet before the guided rebuild:\n" + kept).slice(0, 6000);
-      delete sheet.classes;
-    }
+    const sheet = C.saveSheet({ opened: B.sheet, live, play, typed: document.querySelector("#bdName").value.trim(), fallback: isDM() ? "New character" : me.name,
+      build: B.build, isNew: B.isNew, rebuild: B.rebuild }), name = sheet.name;
     button.disabled = true;
     try {
       const r = await send({ type: "sheet", sheet });
