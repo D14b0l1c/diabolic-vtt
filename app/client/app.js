@@ -247,6 +247,7 @@ function renderTokens() {
   $("#selInfo").textContent = t ? (canMove(t) ? `Selected: ${t.name}. Arrows move 1 square, click or tap the map to teleport, Esc to let go.` : `Selected: ${t.name}.`) : "";
   renderTokCard();
   if (typeof RevealAreasPanel === "object") RevealAreasPanel.render(); // the DM's hand-made areas: the list and the outlines (reveal-areas.js)
+  if (typeof MapPinsView === "object") MapPinsView.render(); // the map pins this screen was sent (map-pins-view.js)
 }
 const ownToken = t => isDM() || t.kind === "player"; // players resize and remove player tokens only
 // a companion's token is also its hero's player's to move

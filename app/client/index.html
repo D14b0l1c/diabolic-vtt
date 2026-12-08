@@ -175,6 +175,18 @@
       <div id="roomJump" hidden></div>
       <button id="drawerBtn" title="Open the menu">☰ Menu <span id="unread2" hidden></span></button>
     </div>
+    <!-- the card of the map pin that was clicked (map-pins-view.js): beside the map, not in it, so no map tool takes its presses -->
+    <div id="pinCard" hidden>
+      <div id="pinCardRead"><b id="pinCardTitle"></b><p id="pinCardNote"></p></div>
+      <form id="pinCardEdit" hidden>
+        <label>Title <input id="pinTitle" maxlength="60" autocomplete="off"></label>
+        <label>Note <textarea id="pinNote" maxlength="2000" rows="5"></textarea></label>
+        <label class="pin-shown"><input type="checkbox" id="pinShown"> Show to players</label>
+        <small id="pinCardStatus" role="status"></small>
+        <div><button id="pinSave" class="mini" type="submit">Save</button> <button id="pinCardDelete" class="mini" type="button">Delete</button></div>
+      </form>
+      <button id="pinCardClose" class="mini" type="button">Close</button>
+    </div>
   </div>
   <aside>
     <header class="menu-head"><button id="menuHide" class="mini" title="Hide the menu">▶</button><b id="gtitle"></b><span class="who"><span id="me"></span> <button id="leave" class="mini">Leave</button></span></header>
@@ -277,6 +289,9 @@
         <!-- the DM looks at the map as one hero's player has it (hero-preview-panel.js); players are sent nothing -->
         <div id="heroPreview"><label>See the map as: <select id="heroPreviewPick"><option value="">Everyone (DM view)</option></select></label>
           <small id="heroPreviewStatus" role="status"></small></div>
+        <!-- notes the DM sticks on the map (map-pins-view.js) -->
+        <div id="mapPinTools"><button id="mapPinAdd" class="mini" type="button" aria-pressed="false" title="Stick a note on this map. Players see it only if you tick Show to players, and only once their hero has seen that spot.">Add a pin</button>
+          <small id="mapPinStatus" role="status"></small></div>
         <!-- the DM's wall, door and light editor (map-editor.js) -->
         <div id="mapEditor">
           <button id="mapEditorOpen" class="mini" disabled>Edit walls and lights</button>
@@ -404,6 +419,7 @@
 <script src="map-editor.js"></script>
 <script src="ruler.js"></script>
 <script src="reveal-areas.js"></script>
+<script src="map-pins-view.js"></script>
 <script src="/engine/exploration.js"></script>
 <script src="darkness-draw.js"></script>
 <script src="darkness-overlay.js"></script>
