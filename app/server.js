@@ -499,7 +499,20 @@ function act(a) {
         if (!s.role && (!dm || s.owner !== who)) putSheetToken(s, state.map); // a player's new hero walks straight onto the map, also when the DM built it for them
         chat({ sys: true, text: `${who} created a character sheet.` }); }
       else { s.owner = owner || old.owner; s.room = old.room; state.sheets[i] = s;
-        state.tokens.forEach(t => { if (t.sheetId === s.id) { t.name = s.name; t.url = heroUrl(s); if (old.role !== s.role) t.kind = s.role || "player"; } }); }
+        // A token already on the map follows the sheet. When the DM changes who the sheet is for, the token becomes what a new
+        // token for that sheet would be: a hero's or NPC's is shown, a monster's is hidden, and a hero's is its player's to move,
+        // in the room the hero is now in. A save that does not change the role leaves hidden alone: the DM may have revealed it.
+        const reassigned = old.role !== s.role, as = require("./client/sheet-roles.js").tokenFor(s);
+        state.tokens.forEach(t => {
+          if (t.sheetId !== s.id) return;
+          t.name = s.name; t.url = heroUrl(s);
+          if (reassigned) {
+            t.kind = as.kind; t.hidden = as.hidden;
+            for (const it of Object.values(state.init)) it.order.forEach(o => { if (o.tokenId === t.id) o.hidden = t.hidden; });
+            if (!s.role && validMap(t.map)) s.room = t.map;
+          }
+          if (reassigned || old.owner !== s.owner) t.owner = s.owner;
+        }); }
       break;
     }
     case "sheetDelete": {
