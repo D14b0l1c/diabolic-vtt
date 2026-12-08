@@ -110,6 +110,7 @@ function markClick(p,scale){
 }
 function startClickAlign(){
   if(!clickControls()||clickAlign)return;
+  if(typeof dismissMonsterPanel==="function")dismissMonsterPanel();
   clearClickMarks();
   clickAlign={points:[],values:alignmentFields.map(k=>$(k).value),exact:{...alignmentExact},draft:alignmentDraft,status:$("#gridAlignmentStatus").textContent};
   $("#gridClickStart").disabled=true;$("#gridClickCancel").hidden=false;$("#stage").style.cursor="crosshair";

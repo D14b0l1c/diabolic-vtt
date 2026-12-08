@@ -615,6 +615,7 @@
     refreshPanel:url=>{if(typeof refreshMapConfiguration==="function")refreshMapConfiguration(url,true);},
     opened(on){ // while editing nothing on the map is selected, so no click or arrow key can move a token
       $("#board").classList.toggle("map-editing",on);
+      if(on&&typeof dismissMonsterPanel==="function")dismissMonsterPanel();
       if(typeof HeroPreviewPanel==="object")HeroPreviewPanel.editing(on); // the DM's preview of a hero ends where the editor starts
       // the button that was pressed is about to be hidden: the keyboard goes on to the tools, or back to the Open button
       const at=document.activeElement,root=$("#mapEditor");

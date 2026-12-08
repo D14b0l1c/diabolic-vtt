@@ -16,6 +16,10 @@ function monsterStats(m, L) { return m.villain ? Scaling.umbraeth(L) : Scaling.b
 // Picking a monster, or "Open stats" on a token, opens it and forgets the dismissal for the room on screen.
 const panelClosed = new Set();
 function monsterPanelClosedIn(url) { return panelClosed.has(url); }
+function dismissMonsterPanel() {
+  if ($("#mpanel").hidden) return;
+  $("#mpanel").hidden = true; $("#monsters").value = ""; monster = null; panelClosed.add(viewMap());
+}
 $("#monsters").onchange = async e => {
   const m = catalog.monsters.find(m => m.name === e.target.value);
   if (!m) { monster = null; $("#mpanel").hidden = true; return; }
@@ -122,7 +126,7 @@ function renderMonster() {
 $("#mpanel").addEventListener("click", e => {
   const t = e.target;
   if (t.dataset.expr) return roll(t.dataset.expr, t.dataset.label);
-  if (t.id === "mClose") { $("#mpanel").hidden = true; $("#monsters").value = ""; monster = null; panelClosed.add(viewMap()); }
+  if (t.id === "mClose") dismissMonsterPanel();
   if (t.id === "mPlace" && monster && monster.token) sendTold({ type: "add", map: viewMap(), url: monster.token, name: monster.name, kind: monster.villain ? "villain" : "monster", x: 0.5, y: 0.5, hidden: true,
     hpMax: monsterStats(monster, monsterLevel()).hp, size: monster.villain ? 2 : 1 });
   if (t.id === "mEnc" && monster && !(!monster.villain && encounterBuilt(monster))) buildEncounter(monster.name, groupsIn, true);

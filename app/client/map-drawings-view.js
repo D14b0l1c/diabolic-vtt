@@ -126,6 +126,7 @@
     }
     tool=next||null;drag=null;pending=null;note="";labelText.value="";
     if(tool){
+      if(typeof dismissMonsterPanel==="function")dismissMonsterPanel();
       selected=null;
       if(measuring())Ruler.set(false); // one way of pressing on the map at a time
       if(typeof RevealAreasPanel==="object"&&RevealAreasPanel)RevealAreasPanel.cancel();

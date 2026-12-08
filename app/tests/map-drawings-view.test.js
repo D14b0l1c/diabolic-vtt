@@ -511,3 +511,16 @@ test("the DM selects a sketch with a click, removes it with Delete or Remove sel
   assert.deepEqual([p.sent, p.asked, p.el.sketchUndo.disabled, p.el.sketchClear.disabled], [[], undefined, true, true], "nothing to remove: nothing asked, nothing sent");
   assert.deepEqual(p.markupSet, []);
 });
+
+test("choosing any sketch tool dismisses the monster card, turning it off does not", () => {
+  const p = page();
+  let calls = 0;
+  p.ctx.dismissMonsterPanel = () => { calls++; };
+  for (const kind of Object.keys(TOOLS)) {
+    const before = calls;
+    p.tool(kind);
+    assert.equal(calls, before + 1, kind);
+    p.tool(kind);
+    assert.equal(calls, before + 1, kind + " off");
+  }
+});
