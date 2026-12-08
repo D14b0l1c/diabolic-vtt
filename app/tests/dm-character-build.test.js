@@ -216,7 +216,8 @@ test("party actions leave NPC and monster sheets alone", () => {
   g.placed.length = 0;
   g.dm({ type: "map", url: "/lair" });
   assert.deepEqual(g.placed, ["hero-001"]);
-  assert.deepEqual(g.state.sheets.map(s => s.room), ["/lair", "/hall", "/hall"]);
+  // the companion travels with its hero (it is not placed as a hero is); the monster sheet stays where it was
+  assert.deepEqual(g.state.sheets.map(s => s.room), ["/lair", "/lair", "/hall"]);
   g.dm({ type: "room", id: "mon-0001", url: "/lair" });
   g.dm({ type: "place", id: "npc-0001" });
   assert.deepEqual(g.placed, ["hero-001"]);
