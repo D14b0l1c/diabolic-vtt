@@ -52,18 +52,31 @@
     return { ambient: v.ambient, walls, doors, windows, lights };
   }
   function validateGrid(v) {
-    record(v, ["squaresAcross", "width", "height"], "grid");
-    const squaresAcross = number(v.squaresAcross, 5, LIMITS.squaresAcross, "grid.squaresAcross");
-    if (!Number.isInteger(squaresAcross)) throw new RangeError("grid.squaresAcross must be an integer");
+    const calibrated = v && Object.prototype.hasOwnProperty.call(v, "squareSizePx");
+    record(v, calibrated ? ["width", "height", "squareSizePx", "offsetXPx", "offsetYPx"] : ["squaresAcross", "width", "height"], "grid");
     const width = number(v.width, 1, LIMITS.imageDimension, "grid.width");
     const height = number(v.height, 1, LIMITS.imageDimension, "grid.height");
     if (!Number.isInteger(width) || !Number.isInteger(height)) throw new RangeError("grid image dimensions must be integers");
+    if (calibrated) {
+      const squareSizePx = number(v.squareSizePx, 1, LIMITS.imageDimension, "grid.squareSizePx");
+      const offsetXPx = number(v.offsetXPx, 0, squareSizePx, "grid.offsetXPx");
+      const offsetYPx = number(v.offsetYPx, 0, squareSizePx, "grid.offsetYPx");
+      if (offsetXPx >= squareSizePx || offsetYPx >= squareSizePx) throw new RangeError("grid offsets must be smaller than one square");
+      return { width, height, squareSizePx, offsetXPx, offsetYPx };
+    }
+    const squaresAcross = number(v.squaresAcross, 5, LIMITS.squaresAcross, "grid.squaresAcross");
+    if (!Number.isInteger(squaresAcross)) throw new RangeError("grid.squaresAcross must be an integer");
     return { squaresAcross, width, height };
+  }
+  // Calibration changes the physical scale, not the normalized image origin.
+  // Keep the original arithmetic order for legacy grids.
+  function radiusXFor(feet, g) {
+    return g.squareSizePx === undefined ? feet / (5 * g.squaresAcross) : (feet / 5) * g.squareSizePx / g.width;
   }
   function feetToMapUnits(feet, grid) {
     const g = validateGrid(grid);
     number(feet, 0, LIMITS.radiusFeet, "feet");
-    const x = feet / (5 * g.squaresAcross);
+    const x = radiusXFor(feet, g);
     return { x, y: x * g.width / g.height };
   }
   const cross = (ax, ay, bx, by) => ax * by - ay * bx;
@@ -131,7 +144,7 @@
   function polygon(origin, blockers, events, g, radiusFeet = null) {
     if (radiusFeet === 0) return [{ ...origin }];
     const scaleY = g.height / g.width;
-    const radiusX = radiusFeet === null ? Infinity : radiusFeet / (5 * g.squaresAcross);
+    const radiusX = radiusFeet === null ? Infinity : radiusXFor(radiusFeet, g);
     const rays = [];
     const angle = p => Math.atan2(p.y - origin.y, p.x - origin.x);
     const add = a => { a %= TAU; if (a < 0) a += TAU; rays.push(a); };
@@ -193,7 +206,9 @@
   }
   function createVision(config, grid) {
     const c = validateConfig(config), g = validateGrid(grid), blockers = sightSegments(c), movers = movementSegments(c);
-    const distance = (a, b) => 5 * g.squaresAcross * Math.hypot(a.x - b.x, (a.y - b.y) * g.height / g.width);
+    const distance = (a, b) => g.squareSizePx === undefined
+      ? 5 * g.squaresAcross * Math.hypot(a.x - b.x, (a.y - b.y) * g.height / g.width)
+      : Math.hypot((a.x - b.x) * g.width, (a.y - b.y) * g.height) / g.squareSizePx * 5;
     const events = eventsFor(blockers.concat(boundary.map(prepare)));
     // Cache footprints lazily; each light's geometry is independent of the viewer.
     let lightMasks;

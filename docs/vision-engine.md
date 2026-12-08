@@ -20,6 +20,8 @@ Ambient: bright, dim or dark. Door state: open or closed. Windows block movement
 
 Grid: `{squaresAcross: 30, width: 1500, height: 1000}`, integer columns 5–120, integer image dimensions 1–100000 pixels. Five feet per square. A distance in feet maps to normalized x = feet/(5*columns), y = x*width/height. Coordinates use the same square-pixel convention as the existing VTT grid.
 
+Calibrated grid alternative: `{width:1000,height:500,squareSizePx:32.5,offsetXPx:12.5,offsetYPx:8.25}`. Provide either this exact shape or the legacy shape, not both. Image dimensions remain integer pixels (1–100000). Square size accepts finite decimal pixels in [1,100000]; each offset accepts finite decimal pixels in [0,squareSizePx). These calibration limits match MapGrid. Zero offsets are valid. Effective columns may be fractional, below 5 or above 120; the legacy integer-column constraint applies only to the legacy shape. A radius in feet becomes (feet/5)*squareSizePx/width horizontally and (feet/5)*squareSizePx/height vertically. Offsets translate the drawn grid, not normalized image positions or physical distances, so they do not change light radii, movement geometry or darkvision. No rounding. Validation returns the same input shape as a defensive copy. Full-square arrival policy remains with MapGrid.
+
 ## API
 
 - `validateConfig(config)`, `validateGrid(grid)`: validate and return defensive copies or throw a clear error.
