@@ -377,3 +377,66 @@ test("the checks under * are offered in every room, also one with no checks of i
   room = "/nowhere";
   assert.deepEqual([...rows()], []);
 });
+
+// ---------- A10: clue milestones are never revoked ----------
+test("the server remembers the highest count of bottled Essences, and a campaign reset clears it", () => {
+  const start = server.indexOf('case "campaign":'), end = server.indexOf('case "progress":', start);
+  const campaign = vm.runInNewContext("(function(a, dm, state) { switch (a.type) {" + server.slice(start, end) + "} })", {
+    num: (v, lo, hi, d) => { v = Number(v); return Number.isFinite(v) ? Math.min(Math.max(Math.round(v), lo), hi) : d; },
+    clean: (s, n = 40) => String(s || "").replace(/[<>]/g, "").slice(0, n), partyL: () => 3, chat() {}
+  });
+  const state = { campaign: { round: 0, trust: 0, essences: [], clues: [false, false, false, false, false], lockL: null }, expedition: null };
+  const bottle = (...names) => campaign({ type: "campaign", essences: names }, true, state);
+  bottle("Fear", "Decay", "Dread");
+  assert.equal(state.campaign.essenceHigh, 3);
+  bottle("Fear", "Decay"); // one sacrificed
+  assert.deepEqual([...state.campaign.essences], ["Fear", "Decay"]);
+  assert.equal(state.campaign.essenceHigh, 3);
+  bottle("Fear", "Decay", "Fear", "Decay"); // duplicates are not new milestones
+  assert.equal(state.campaign.essenceHigh, 3);
+  bottle("A", "B", "C", "D", "E", "F", "G");
+  assert.equal(state.campaign.essenceHigh, 5);
+  campaign({ type: "campaign", trust: 2 }, true, state);
+  assert.equal(state.campaign.essenceHigh, 5);
+  // a player cannot change it
+  campaign({ type: "campaign", essences: [] }, false, state);
+  assert.equal(state.campaign.essences.length, 7);
+  // a save from before the mark existed: the count it already had is not lost when one is sacrificed
+  const old = { campaign: { round: 2, trust: 0, essences: ["A", "B", "C", "D"], clues: [], lockL: null }, expedition: null };
+  campaign({ type: "campaign", essences: ["A", "B", "C"] }, true, old);
+  assert.equal(old.campaign.essenceHigh, 4);
+  // starting the campaign over
+  const rs = server.indexOf('case "campaignReset":'), reset = vm.runInNewContext("(function(a, dm, state, broadcast, chat) { switch (a.type) {" + server.slice(rs, start) + "} })", {
+    fs: { writeFileSync() {} }, path, DATA: "/test", catalog: () => ({ maps: [{ url: "/first" }] }), putSheetToken() {}
+  });
+  Object.assign(state, { chat: [], sheets: [], tokens: [] });
+  reset({ type: "campaignReset", heroes: "keep" }, true, state, () => {}, () => {});
+  assert.ok(!state.campaign.essenceHigh);
+  assert.deepEqual([...state.campaign.essences], []);
+});
+
+test("the clue tracker unlocks by the highest count reached, not the current one", () => {
+  const boxes = {}, el = id => boxes[id] = boxes[id] || { innerHTML: "", options: [], contains: () => false, addEventListener() {} };
+  const state = { campaign: { essences: ["Essence of Fear"], essenceHigh: 3, clues: [true, false, false, false, false] } };
+  const context = vm.createContext({
+    $: el, document: { addEventListener() {}, activeElement: null }, localStorage: { getItem: () => null, setItem() {} },
+    state, isDM: () => true, catalog: { ...dmCatalog, monsters: [] },
+    fetch: async url => ({ ok: true, text: async () => campText(decodeURI(url.replace(/^\/content\//, ""))) }),
+    dieBox: () => ""
+  });
+  vm.runInContext(client("notes.js") + "\n" + client("story.js"), context);
+  const unlocked = vm.runInContext("cluesUnlocked", context);
+  assert.equal(unlocked({ essences: ["a"], essenceHigh: 3 }), 3);
+  assert.equal(unlocked({ essences: ["a", "b", "c", "d"], essenceHigh: 3 }), 4);
+  assert.equal(unlocked({ essences: ["a", "b"] }), 2);
+  assert.equal(unlocked({ essences: "abcdefgh".split(""), essenceHigh: 9 }), 5);
+  assert.equal(unlocked({}), 0);
+  assert.equal(unlocked(undefined), 0);
+  return vm.runInContext("renderTracker()", context).then(() => {
+    const html = el("#tracker").innerHTML;
+    assert.match(html, /Essences bottled \(unique\): <b class="">1\/5<\/b>/);
+    assert.match(html, /Clues revealed: 1\/5 \(<span title="[^"]+">unlocked: 3<\/span>\)/);
+    assert.equal(count(html, /<label class="clue unlocked">/g), 3);
+    assert.equal(count(html, /<label class="clue ">/g), 2);
+  });
+});

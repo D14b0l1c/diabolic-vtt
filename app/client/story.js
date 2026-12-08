@@ -18,6 +18,9 @@ function renderStory() {
 }
 
 // ---------- campaign tracker ----------
+// A clue unlocks at each new highest count of unique bottled Essences and stays unlocked when an Essence is later sacrificed:
+// the server keeps the highest count reached (campaign.essenceHigh).
+function cluesUnlocked(c) { return Math.min(5, Math.max(Number(c && c.essenceHigh) || 0, ((c && c.essences) || []).length)); }
 async function renderTracker() {
   const box = $("#tracker"), c = state.campaign || {}; if (!c || (box.contains(document.activeElement) && !document.activeElement.matches('button'))) return;
   if (!clueRows) {
@@ -26,7 +29,7 @@ async function renderTracker() {
     clueRows = sec.split(/\r?\n/).filter(l => /^\|\s*\d/.test(l)).slice(0, 5).map(l => l.replace(/^\||\|$/g, "").split("|").map(x => x.trim()));
   }
   const essences = [...new Set((catalog.monsters || []).map(m => m.essence).filter(Boolean))].sort();
-  const have = c.essences || [], n = have.length, r = c.round || 0, trust = c.trust || 0;
+  const have = c.essences || [], n = have.length, open = cluesUnlocked(c), r = c.round || 0, trust = c.trust || 0;
   const min = 19 * 60 + 30 * r, h = Math.floor(min / 60), time = `${((h + 11) % 12) + 1}:${String(min % 60).padStart(2, "0")} ${h >= 12 && h < 24 ? "PM" : "AM"}`;
   box.innerHTML = `<h3>Campaign tracker</h3>
     <div class="trk">
@@ -42,8 +45,8 @@ async function renderTracker() {
       <details data-k="trk-ess" ${openKeys.has("trk-ess") ? "open" : ""}><summary>Pick bottled Essences</summary>
         <div class="ess">${essences.map(e => `<label><input type="checkbox" data-ess="${esc(e)}" ${have.includes(e) ? "checked" : ""}> ${esc(e.replace(/^Essence of /, ""))}</label>`).join("")}</div></details>
       <div>Trust (secret): <input type="range" min="-10" max="10" value="${trust}" data-a="trust"> <b>${trust > 0 ? "+" : ""}${trust}</b></div>
-      <details data-k="trk-clue" ${openKeys.has("trk-clue") ? "open" : ""}><summary>Clues revealed: ${(c.clues || []).filter(Boolean).length}/5 (unlocked: ${Math.min(n, 5)})</summary>
-        ${(clueRows || []).map((row, i) => `<label class="clue ${i < n ? "unlocked" : ""}"><input type="checkbox" data-clue="${i}" ${(c.clues || [])[i] ? "checked" : ""}>
+      <details data-k="trk-clue" ${openKeys.has("trk-clue") ? "open" : ""}><summary>Clues revealed: ${(c.clues || []).filter(Boolean).length}/5 (<span title="One clue unlocks at each new highest count of unique bottled Essences. It stays unlocked if an Essence is later sacrificed.">unlocked: ${open}</span>)</summary>
+        ${(clueRows || []).map((row, i) => `<label class="clue ${i < open ? "unlocked" : ""}"><input type="checkbox" data-clue="${i}" ${(c.clues || [])[i] ? "checked" : ""}>
           <span><b>${i + 1}.</b> ${inline(row[1] || "")} <small>${inline(row[2] || "")}</small></span></label>`).join("")}</details>
       <details data-k="trk-reset" ${openKeys.has("trk-reset") ? "open" : ""}><summary>Start the campaign over</summary>
         <p class="hint">Puts the clock back to 7:00 PM and clears the Devil's Die, Essences, trust, clues, repeat visits, ticked story steps, fights, monsters and the chat.</p>
