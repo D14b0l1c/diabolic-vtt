@@ -25,6 +25,7 @@
     return [...grouped.values()];
   }
   function summary(result){
+    if(result.findings.some(f=>f.code==="empty"))return "Nothing is set up for this room yet.";
     const list=rows(result),n=list.filter(r=>r.level==="problem").reduce((a,r)=>a+r.count,0),
       advice=list.filter(r=>r.level==="advice").reduce((a,r)=>a+r.count,0);
     return (n?n+" "+(n===1?"thing":"things")+" to fix before switching vision on":"Ready to switch vision on")+

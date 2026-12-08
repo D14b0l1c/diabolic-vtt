@@ -132,9 +132,16 @@ function check({config,grid,picture,arrival=[]}){
   try{engine=Vision.createVision(config,g);}catch{
     if(!findings.some(f=>f.level==="problem"))add("problem","configuration","Some room settings are invalid. Check the wall, door and light settings.");
   }
-  if(engine)for(let i=0;i<positions.length;i++)for(let j=i+1;j<positions.length;j++){
-    const a=positions[i],b=positions[j];if(inside(a)&&inside(b)&&!engine.lineOfSight(a,b))
-      add("advice","arrival-separated","Two heroes would arrive out of sight of each other.",{indices:[i,j],points:[copy(a),copy(b)]});
+  if(engine){
+    const affected=new Set();
+    for(let i=0;i<positions.length;i++)for(let j=i+1;j<positions.length;j++){
+      const a=positions[i],b=positions[j];
+      if(inside(a)&&inside(b)&&!engine.lineOfSight(a,b)){affected.add(i);affected.add(j);}
+    }
+    if(affected.size){
+      const indices=[...affected].sort((a,b)=>a-b);
+      add("advice","arrival-separated","Some heroes would arrive out of sight of each other.",{indices,points:indices.map(i=>copy(positions[i]))});
+    }
   }
   return {...result(),budget};
 }

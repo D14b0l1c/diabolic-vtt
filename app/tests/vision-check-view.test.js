@@ -54,3 +54,18 @@ test("real 00 Start scene supplies authored arrival candidates to checker",()=>{
  const result=C.check({config:{ambient:"bright",walls:[],doors:[],windows:[],lights:[]},grid,picture:grid,arrival:points});
  assert.equal(result.ok,true);assert.equal(V.rows(result)[0].code,"empty");
 });
+
+test("empty setup never says ready to switch on",()=>{
+ const message="Nothing is set up for this room yet.";
+ assert.equal(V.summary(report(f("advice","empty"))),message);
+ assert.equal(V.summary(report(f("advice","empty"),f("advice","crossings"))),message);
+ assert.equal(V.summary(C.check({config:null,grid})),message);
+ assert.equal(V.summary(C.check({config:{ambient:"bright",walls:[],doors:[],windows:[],lights:[]},grid})),message);
+});
+
+test("room-wide arrival separation is one row and highlights every affected square",()=>{
+ const arrival=[p(.2,.2),p(.2,.4),p(.2,.6),p(.2,.8),p(.8,.3),p(.8,.7)];
+ const result=C.check({config:{ambient:"bright",walls:[{a:p(.5,0),b:p(.5,1)}],doors:[],windows:[],lights:[]},grid,arrival});
+ assert.deepEqual(V.rows(result),[{level:"advice",code:"arrival-separated",text:"Some heroes would arrive out of sight of each other.",target:null,count:1}]);
+ assert.equal(V.highlights(result,grid).filter(s=>s.shape==="circle").length,arrival.length);
+});
