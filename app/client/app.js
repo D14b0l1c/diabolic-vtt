@@ -506,6 +506,11 @@ const cardToken = () => state.tokens.find(t => t.id === $("#tokCard").dataset.id
 const cardSheet = t => (t.sheetId && (state.sheets || []).find(s => s.id === t.sheetId)) || null;
 const cardMonster = t => catalog.monsters.find(m => t.name.startsWith(m.name));
 const hpPct = t => t.hpMax ? Math.max(0, Math.min(100, 100 * t.hp / t.hpMax)) : 0;
+// The light a hero carries (the server's "carryLight", engine/carried-light.js): the DM chooses for any hero's token, a
+// player for a hero of their own. It lights a dark room for the players where the DM has vision on; nothing is drawn for it.
+const CARRIED_LIGHTS = [["", "None"], ["candle", "Candle"], ["torch", "Torch"], ["lamp", "Lamp"], ["hooded-lantern", "Hooded lantern"], ["light", "Light spell"]];
+const carriesLight = (t, sh) => !!sh && SheetRoles.isHero(sh) && t.kind === "player" && (isDM() || sh.owner === me.name);
+const carriedLight = sh => { const of = state.carriedLights || {}; return Object.hasOwn(of, sh.id) ? of[sh.id] : ""; };
 function renderTokCard() {
   const card = $("#tokCard"), t = state.tokens.find(t => t.id === sel);
   if (!t || t.map !== viewMap() || (!isDM() && t.kind !== "player")) { card.hidden = true; return; }
@@ -521,6 +526,7 @@ function renderTokCard() {
       <div class="bar big"><i style="width:${hpPct(t)}%"></i></div>
       <div class="tc-row"><input type="number" min="0" data-a="amt" placeholder="amount"><button class="mini danger" data-a="dmg">Damage</button><button class="mini" data-a="heal">Heal</button></div>` : ""}
     ${sh ? `<div class="tc-row"><span class="tc-hpline">HP ${sh.hp}/${sh.hpMax}${sh.hp <= 0 ? " · down" : ""}</span> <button class="mini" data-a="sheet">Open sheet</button></div>` : ""}
+    ${carriesLight(t, sh) ? `<label class="tc-row">Carrying a light: <select data-a="light">${CARRIED_LIGHTS.map(([k, name]) => `<option value="${k}"${k === carriedLight(sh) ? " selected" : ""}>${name}</option>`).join("")}</select></label>` : ""}
     <details class="tc-fold" ${phone() ? "" : "open"}><summary>Conditions${(t.conds || []).length ? ": " + t.conds.join(", ") : ""}</summary>
     <div class="tc-conds">${CONDS.map(c => `<button class="chip ${(t.conds || []).includes(c) ? "on" : ""}" data-c="${c}">${c}</button>`).join("")}</div></details>
     ${isDM() ? `<div class="tc-row">
@@ -539,6 +545,7 @@ function patchTokCard(card, t, sh) {
   set(".bar i", e => { e.style.width = hpPct(t) + "%"; });
   set('[data-a="hide"]', e => { e.textContent = t.hidden ? "Reveal to players" : "Hide"; });
   if (sh) set(".tc-hpline", e => { e.textContent = `HP ${sh.hp}/${sh.hpMax}${sh.hp <= 0 ? " · down" : ""}`; });
+  if (sh) set('[data-a="light"]', e => { e.value = carriedLight(sh); });
 }
 $("#tokCard").onclick = e => {
   const card = $("#tokCard"), a = e.target.dataset.a, c = e.target.dataset.c;
@@ -558,4 +565,9 @@ $("#tokCard").onclick = e => {
   if (a === "init") return send({ type: "initAdd", map: viewMap(), tokenId: t.id });
   if (a === "stats") { const mon = cardMonster(t); if (mon) { $("#monsters").value = mon.name; $("#monsters").onchange({ target: $("#monsters") }); } }
 };
-$("#tokCard").onchange = e => { const a = e.target.dataset.a, t = cardToken(); if (t && (a === "hp" || a === "hpMax")) send({ type: "update", id: t.id, [a]: Number(e.target.value) }); };
+$("#tokCard").onchange = e => {
+  const a = e.target.dataset.a, t = cardToken(); if (!t) return;
+  if (a === "hp" || a === "hpMax") send({ type: "update", id: t.id, [a]: Number(e.target.value) });
+  // refused (said by sendTold): the list goes back to what the hero carries
+  if (a === "light" && t.sheetId) { const list = e.target; sendTold({ type: "carryLight", id: t.sheetId, source: list.value }).then(r => { const sh = cardSheet(t); if (!r.ok && sh) list.value = carriedLight(sh); }).catch(() => {}); }
+};

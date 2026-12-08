@@ -15,6 +15,7 @@ const SightShape = require("./engine/sight-shape.js");
 const Exploration = require("./engine/exploration.js");
 const ExplorationStore = require("./engine/exploration-store.js");
 const HeroPreview = require("./engine/hero-preview.js");
+const CarriedLight = require("./engine/carried-light.js");
 
 const PORT = Number(process.env.PORT || 3000);
 const CONTENT = path.resolve(process.env.CONTENT_DIR || "/content"); // campaign pack (read-only)
@@ -220,6 +221,7 @@ function catalog() {
 // ---------- state ----------
 let state = { visionEnabled: {}, map: null, tokens: [], chat: [], sheets: [], grid: {}, groups: [], init: {}, progress: {}, visits: {}, expedition: null, encounterRolls: [], monsterCombatRolls: [],
   teams: {}, sent: [], fought: {}, // expedition group per hero id (1-6) · groups sent into a lair and not back yet · rooms fought in this round
+  carriedLights: {}, // the light each hero carries: hero sheet id -> a key of engine/carried-light.js sources(); no entry: none
   campaign: { round: 0, trust: 0, essences: [], clues: [false, false, false, false, false], lockL: null } };
 // The saved game. No file yet: a new game. A file that cannot be read as a game (cut short by a full disk or a power cut, or
 // not a game at all) is never overwritten: it is set aside as state.corrupt-<time>.json for repair by hand, the reason is
@@ -574,11 +576,58 @@ function mapVision(url) {
     return vision;
   } catch (e) { visionFailed(url, e); return { failed: true }; }
 }
-// the maps vision is applied to right now: url -> mapVision(url)
+// ----- carried lights: a hero's candle, torch, lamp, hooded lantern or light spell (engine/carried-light.js) -----
+// state.carriedLights holds the choice by hero sheet id, not by token id: a hero has one token, which keeps its id from room
+// to room but gets a new one when it is removed and placed again, and the choice goes with the hero. Where vision is applied
+// to a map, the lights of the heroes whose shown token stands on it are added to that map's own lights (CarriedLight.merge),
+// and sight, exploration and the DM's hero preview are worked out from the result. A hidden token gives no light away. A room
+// in bright light, and a map nobody carries a light on, keep the engine mapVision made. The engine with the carried lights is
+// kept with it (v.carried) until a carrier stands somewhere else or the choice changes. Lights a room has no place left
+// for are left out, and the DM is told so once for that room.
+const carriedTold = new Map(); // map -> how many carried lights the DM was last told are left out there
+function carriedVision(url, v) {
+  const of = state.carriedLights || {};
+  if (!v || v.failed) return v;
+  let vision = v, dropped = 0;
+  if (v.config.ambient !== "bright" && Object.keys(of).length) try {
+    const carried = Object.create(null);
+    const tokens = state.tokens.filter(t => t.map === url && !t.hidden && typeof t.id === "string" && typeof t.sheetId === "string" && Object.hasOwn(of, t.sheetId) && state.sheets.some(s => s.id === t.sheetId && !s.role));
+    for (const t of tokens) carried[t.id] = of[t.sheetId];
+    const lights = CarriedLight.lights({ tokens, carried, map: url });
+    if (lights.length) {
+      const key = JSON.stringify(lights);
+      if (!v.carried || v.carried.key !== key) {
+        const merged = CarriedLight.merge({ config: v.config, lights });
+        v.carried = { key, dropped: merged.dropped, vision: merged.dropped === lights.length ? v : { config: merged.config, grid: v.grid, engine: VisionRuntime.prepare(merged.config, v.grid) } };
+      }
+      ({ vision, dropped } = v.carried);
+    }
+  } catch (e) {
+    // the room is worked out without the carried lights: nobody is shown more than its own lights give
+    if (!v.carriedLogged) { v.carriedLogged = true; console.error("Carried lights could not be added in " + url + ": that room is shown with its own lights only. " + (e && e.message)); }
+    return v;
+  }
+  if (!dropped) carriedTold.delete(url);
+  else if (carriedTold.get(url) !== dropped) {
+    carriedTold.set(url, dropped);
+    chat({ sys: true, secret: true, text: "🔒 " + roomLabel(url, "A room") + " has no place left for " + (dropped === 1 ? "1 carried light" : dropped + " carried lights") + ": " + (dropped === 1 ? "it is" : "they are") + " not shown. Fewer lights or walls in that room's vision setup would make room." });
+  }
+  return vision;
+}
+// the maps vision is applied to right now: url -> mapVision(url), with the lights the heroes carry there
 function visionMaps() {
   const out = new Map();
-  for (const [url, on] of Object.entries(state.visionEnabled || {})) { const v = on === true ? mapVision(url) : null; if (v) out.set(url, v); }
+  for (const [url, on] of Object.entries(state.visionEnabled || {})) { const v = on === true ? carriedVision(url, mapVision(url)) : null; if (v) out.set(url, v); }
   return out;
+}
+// What a screen is told of the carried lights, for the list on a hero's token card: { carriedLights: { hero sheet id: key } },
+// the DM all of them, a player their own heroes'. Nothing at all, not even the key, when there is none to tell.
+function carriedLightsFor(c) {
+  const of = state.carriedLights || {}, out = {};
+  if (!Object.keys(of).length) return out;
+  const known = CarriedLight.sources();
+  for (const s of state.sheets) if (!s.role && typeof s.id === "string" && Object.hasOwn(of, s.id) && Object.hasOwn(known, of[s.id]) && (c.dm || s.owner === c.name)) out[s.id] = of[s.id];
+  return Object.keys(out).length ? { carriedLights: out } : {};
 }
 // A hero's darkvision in feet: the derived senses of a sheet with a build (race, items and effects). A hand-filled sheet has
 // only a free-text race, which is not reliable: 0. Worked out once for each build.
@@ -688,13 +737,13 @@ function sightFor(c, maps = visionMaps()) {
 }
 // The DM's look at a room as one hero's player has it (GET /api/hero-preview, engine/hero-preview.js): the tokens that hero is
 // sent, the shape of what it sees and what it has explored there, from the configuration, grid, darkvision and switch the
-// players' views are made with (mapVision, darkvisionFeet, state.visionEnabled). It only reads: nothing is recorded as
+// players' views are made with (mapVision with the carried lights, darkvisionFeet, state.visionEnabled). It only reads: nothing is recorded as
 // explored (explore is not called), nothing is saved and nothing is sent to any screen. choices: the heroes with a shown
 // token in the room, for the page's list; always there.
 function heroPreview(url, heroId) {
   const heroes = state.sheets.filter(s => !s.role && typeof s.id === "string").map(h => ({ heroId: h.id, name: h.name, darkvisionFeet: darkvisionFeet(h), companionIds: state.sheets.filter(s => companionHero(s) === h).map(s => s.id) }));
   const choices = HeroPreview.choices({ tokens: state.tokens, heroes, map: url });
-  const enabled = state.visionEnabled[url] === true, v = enabled ? mapVision(url) : null;
+  const enabled = state.visionEnabled[url] === true, v = enabled ? carriedVision(url, mapVision(url)) : null;
   // on, but it cannot be worked out (players get their own tokens only there): no configuration or grid is handed over, so
   // the module answers that the room could not be previewed. Not set up at all: the stored configuration, for its own words.
   let config = null, grid = null;
@@ -708,7 +757,7 @@ function heroPreview(url, heroId) {
 }
 function viewFor(c, sight = sightFor(c)) {
   // a private group chat is its members' business: each screen is sent only the groups its own name is in
-  const base = { map: state.map, sheets: c.dm ? state.sheets : playerSheets(sight), grid: state.grid, groups: state.groups.filter(g => g && Array.isArray(g.members) && g.members.includes(c.name)), teams: teamsView() };
+  const base = { map: state.map, sheets: c.dm ? state.sheets : playerSheets(sight), grid: state.grid, groups: state.groups.filter(g => g && Array.isArray(g.members) && g.members.includes(c.name)), teams: teamsView(), ...carriedLightsFor(c) };
   if (c.dm) return { ...base, tokens: state.tokens, init: state.init, progress: state.progress, campaign: { ...state.campaign, partyL: partyL(), L: monsterL() },
     expedition: state.expedition, sent: state.sent || [], fought: state.fought || {}, visits: state.visits, encounterRolls: state.encounterRolls, monsterCombatRolls: state.monsterCombatRolls };
   const tokens = state.tokens.filter(t => !t.hidden && !(sight && sight.unseen.has(t.id))).map(t => isMonster(t) ? { ...t, hp: undefined, hpMax: undefined, ...(t.hpMax && t.hp <= 0 ? { down: true } : {}) } : t);
@@ -1016,6 +1065,19 @@ function act(a) {
       if (sh.id in Object.prototype) throw Error("This hero's sheet has an id that cannot be used for groups. Make the hero again."); // only a sheet from an old save can have one
       (state.teams = state.teams || {})[sh.id] = num(a.group, 1, 6, 1); break;
     }
+    // carryLight { id, source }: the light a hero carries. id: the hero's sheet id · source: a key of engine/carried-light.js
+    // sources(), or "" or null for none. The DM for any hero; a player for a hero that is theirs: the sheet's owner, the same
+    // test that makes a companion's token its hero's player's to move (companionOwner). Anything else is refused in words.
+    case "carryLight": {
+      const sh = state.sheets.find(s => s.id === a.id && !s.role && typeof s.id === "string");
+      if (!sh) throw Error("That hero is no longer in the game.");
+      if (!dm && sh.owner !== who) throw Error("Only the DM or this hero's own player can change the light it carries.");
+      const none = a.source === null || a.source === "";
+      if (!none && (typeof a.source !== "string" || !Object.hasOwn(CarriedLight.sources(), a.source))) throw Error("That is not a light a hero can carry.");
+      if (sh.id in Object.prototype) throw Error("This hero's sheet has an id that cannot be used here. Make the hero again."); // only a sheet from an old save can have one
+      if (none) delete state.carriedLights[sh.id]; else state.carriedLights[sh.id] = a.source;
+      break;
+    }
     // once, from a DM browser that used to keep the groups itself: fills in only the heroes the game has no group for yet
     case "teamsImport": {
       if (!dm || !a.teams || typeof a.teams !== "object") return;
@@ -1199,6 +1261,7 @@ function act(a) {
       state.sheets = state.sheets.filter(y => y !== x);
       if (typeof forgetExplored === "function" && typeof x.id === "string" && x.id) forgetExplored(undefined, x.id); // what it had explored goes with it
       chat({ sys: true, text: `${x.name} was removed from the game.` }, shown.length ? { parts: [[shown]] } : undefined);
+      if (state.carriedLights) delete state.carriedLights[x.id]; // and the light it carried
       dropTokens(state.tokens.filter(t => t.sheetId === x.id)); break;
     }
     case "grid": {
