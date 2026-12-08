@@ -86,8 +86,8 @@ test("every finding the checker can make gets a row in the panel", () => {
   assert.ok(seen.has("problem:crossings") && seen.has("advice:crossings"));
   // a merged row says how often
   const merged = Editor.roomCheck(vision({ walls: [seg(0.5, 0, 0.5, 1)] }), GRID, [{ x: 0.5, y: 0.2 }, { x: 0.5, y: 0.4 }, { x: 0.5, y: 0.6 }]);
-  assert.deepEqual(merged.rows.map(r => [r.level, r.code, r.count]), [["problem", "arrival-on-wall", 3], ["advice", "arrival-separated", 3]]);
-  assert.equal(Editor.checkMarkup(merged.rows), '<li class="check-problem">Fix: A hero would arrive on a wall or closed door. (3 times)</li><li class="check-advice">Advice: Two heroes would arrive out of sight of each other. (3 times)</li>');
+  assert.deepEqual(merged.rows.map(r => [r.level, r.code, r.count]), [["problem", "arrival-on-wall", 3], ["advice", "arrival-separated", 1]]);
+  assert.equal(Editor.checkMarkup(merged.rows), '<li class="check-problem">Fix: A hero would arrive on a wall or closed door. (3 times)</li><li class="check-advice">Advice: Some heroes would arrive out of sight of each other.</li>');
   assert.equal(merged.problems, 3);
   // text is never markup
   assert.equal(Editor.checkMarkup([{ level: "advice", code: "x", text: "<b>&</b>", target: null, count: 1 }]), '<li class="check-advice">Advice: &#60;b&#62;&#38;&#60;/b&#62;</li>');
@@ -205,7 +205,7 @@ test("the room's arrival points are checked on its real grid, and a faulty setup
   const p = points[0], srv = standIn(null), h = hosted(srv, points);
   h.panel.roomShown(URL_START);
   await h.panel.open();
-  assert.equal(h.panel.check(ENV).summary, "Ready to switch vision on, with 1 piece of advice.", "an empty room: nothing to fix");
+  assert.equal(h.panel.check(ENV).summary, "Nothing is set up for this room yet.", "an empty room: nothing to fix");
   h.panel.session.S = { doc: Core.addSegment(h.panel.session.S.doc, "wall", { x: Math.max(0, p.x - 0.1), y: p.y }, { x: Math.min(1, p.x + 0.1), y: p.y }), ui: h.panel.session.S.ui };
   const k = h.panel.check(ENV);
   assert.ok(k.rows.some(r => r.code === "arrival-on-wall"), k.summary);
@@ -322,7 +322,7 @@ test("arrival points on the page come from the room's scene; a room without a se
   await p.shown();
   assert.equal(p.beside.textContent, "Room check: 2 things to fix before switching vision on, with 1 piece of advice.");
   p.part("Open").onclick(); await settle();
-  assert.equal(p.part("CheckRows").innerHTML, '<li class="check-problem">Fix: A hero would arrive on a wall or closed door. (2 times)</li><li class="check-advice">Advice: Two heroes would arrive out of sight of each other.</li>', "merged, counted, and nothing to select");
+  assert.equal(p.part("CheckRows").innerHTML, '<li class="check-problem">Fix: A hero would arrive on a wall or closed door. (2 times)</li><li class="check-advice">Advice: Some heroes would arrive out of sight of each other.</li>', "merged, counted, and nothing to select");
   const none = page(standIn(null));
   await none.shown();
   assert.equal(none.beside.textContent, "");
