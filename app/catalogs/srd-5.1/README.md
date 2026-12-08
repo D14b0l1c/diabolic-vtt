@@ -9,7 +9,7 @@ Everything in this folder is SRD 5.1 material under CC BY 4.0, not the MIT licen
 | `SRD_CC_v5.1.pdf` | The official document, unmodified, as downloaded from https://www.dndbeyond.com/srd |
 | `spells.json` | 319 spells: level, school, casting time, range, components, duration, class lists, description |
 | `monsters.json` | 317 creature and nonplayer character stat blocks |
-| `magic-items.json` | 238 magic items |
+| `magic-items.json` | 238 magic items. Besides the prose, an entry may carry structured fields, each present only when the item's own text states it outright: `baseItem` (`kind` weapon, armor, shield or ammunition, with catalog `ids`, armor `categories`, `exclude` or the `restriction` as worded), `attunementBy` (`kind` class, race, alignment or spellcaster, with `values`), `bonus` (numbers for `attack`, `damage`, `ac`, `saves`, `abilityChecks`, `spellAttack`, `spellDc`), `bonusChoices` with `bonusTo` and `bonusRarity` for the +1, +2 or +3 entries, `charges` (`max` or a rolled `roll`, and `recharge`), `consumable` |
 | `armor.json`, `weapons.json`, `gear.json`, `tools.json` | Equipment tables: 13 armor entries, 37 weapons, 99 gear entries, 35 tools. `gear.json` also has 10 entries with no cost or weight: items the equipment packs or the Acolyte background name that have no row in the Adventuring Gear table |
 | `packs.json` | The 7 equipment packs: price and `contents` (`kind`, `id`, `quantity`) pointing at `gear.json` or `tools.json` |
 | `mounts-vehicles.json` | 8 mounts and other animals, 14 entries for tack, harness and drawn vehicles, 6 waterborne vehicles |
