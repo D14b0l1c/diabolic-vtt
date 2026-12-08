@@ -135,6 +135,7 @@ const client = path.join(__dirname, "..", "client");
 const read = name => fs.readFileSync(path.join(client, name), "utf8");
 const html = read("index.html"), source = read("map-setups.js"), css = read("style.css");
 const HEADINGS = ["Grid", "Outer walls", "Inner walls", "Doors", "Lights", "Room light", "One-way", "Vision", "Pins", "Areas"];
+const SHORT_HEADINGS = ["Grid", "Outer", "Inner", "Doors", "Lights", "Light", "1-way", "Vision", "Pins", "Areas"];
 const vision = more => ({ ambient: "dark", walls: [], doors: [], windows: [], lights: [], ...more });
 // Three rooms as the server would tell them: one nearly done, one whose walls and pins cannot be judged, one not set up.
 const ROOMS = [
@@ -147,6 +148,7 @@ const ANSWER = { maps: ROOMS.map((s, i) => ({ map: s.map, name: ["Hall", "<b>Cry
 test("the words: the columns, a cell, a row's last cell and the line under the table", () => {
   assert.deepEqual(UI.STEPS.map(s => s[0]), KEYS, "a column for every step the module reports, in its order");
   assert.deepEqual(UI.STEPS.map(s => s[1]), HEADINGS);
+  assert.deepEqual(UI.SHORT_HEADINGS, SHORT_HEADINGS);
   const cells = ROOMS.map(s => s.steps.map(x => UI.cell(x).text));
   assert.deepEqual(cells[0], ["✓", "– 2 of 4", "✓ 2", "✓ 1", "–", "✓", "✓ 1", "✓", "✓ 1", "–"]);
   assert.deepEqual(cells[1], ["–", "?", "?", "–", "–", "✓", "–", "–", "?", "–"]);
@@ -168,6 +170,8 @@ test("the block has the button, the table in a box that scrolls sideways and the
   assert.equal(html.slice(block, line).includes("</section>"), false, "inside the Room setups block");
   for (const id of ["mapSetupsCheck", "mapSetupsCheckBox", "mapSetupsTable", "mapSetupsTotal"]) assert.equal(html.split('id="' + id + '"').length, 2, id);
   assert.match(css, /#mapSetupsCheckBox \{ width: 0; min-width: 100%; overflow-x: auto; \}/);
+  assert.match(css, /#mapSetupsTable th:first-child, #mapSetupsTable td:first-child \{[^}]*position: sticky; left: 0;[^}]*background: var\(--panel\);[^}]*\}/);
+  assert.match(css, /#mapSetupsTable td:first-child button \{[^}]*max-width: 14ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;[^}]*\}/);
   assert.equal(/innerHTML|outerHTML|insertAdjacentHTML|document\.write/.test(source), false, "text goes on the page as text only");
   assert.equal(/setInterval|EventSource/.test(source), false, "nothing asks again by itself");
 });
@@ -175,7 +179,8 @@ test("the block has the button, the table in a box that scrolls sideways and the
 // The page part in a context of stand-in pieces. answer: what the server says, as [status, body].
 function page({ dm = true, answer = [200, ANSWER], jump = true } = {}) {
   const p = { calls: [], jumps: [], dm, answer };
-  const element = tag => ({ tag, children: [], textContent: "", title: "", disabled: false,
+  const element = tag => ({ tag, children: [], textContent: "", title: "", disabled: false, attrs: {},
+    setAttribute(k, v) { this.attrs[k] = String(v); },
     append(...more) { this.children.push(...more); }, replaceChildren(...more) { this.children = more; },
     set innerHTML(v) { throw Error("markup put on the page"); } });
   p.el = { mapSetupsCheck: element("button"), mapSetupsTable: element("table"), mapSetupsTotal: element("small") };
@@ -199,11 +204,12 @@ test("Check room setups asks as the DM and builds the table from the answer: a r
   await p.press();
   assert.deepEqual(p.calls, [{ url: "/api/map-setups/status", method: "GET", headers: { "X-Role": "dm", "X-Name": "Test DM" } }]);
   assert.deepEqual(p.words(), [
-    ["Room", ...HEADINGS, "Done"],
+    ["Room", ...SHORT_HEADINGS, "Done"],
     ["Hall", "✓", "– 2 of 4", "✓ 2", "✓ 1", "–", "✓", "✓ 1", "✓", "✓ 1", "–", "7 of 10"],
     ["<b>Crypt</b>", "–", "?", "?", "–", "–", "✓", "–", "–", "?", "–", "1 of 7"],
     ["Attic", "–", "–", "–", "–", "–", "–", "–", "–", "–", "–", "0 of 10"]]);
   assert.deepEqual(p.rows().map(tr => tr.children.map(c => c.tag)), [Array(12).fill("th"), ...Array(3).fill(Array(12).fill("td"))]);
+  assert.deepEqual(p.rows()[0].children.map(c => c.title), ["Room", ...HEADINGS, "Done"]);
   // each step's cell carries the module's note as its title
   for (const [i, room] of ROOMS.entries()) assert.deepEqual(p.rows()[i + 1].children.slice(1, 11).map(c => c.title), room.steps.map(s => s.note));
   assert.equal(p.rows()[2].children[2].title, "A usable grid is needed to judge picture edges.");
@@ -221,6 +227,14 @@ test("a room's name views that map the way the map list does, and is plain text 
   await p.press();
   const names = p.rows().slice(1).map(tr => tr.children[0].children[0]);
   assert.deepEqual(names.map(b => [b.tag, b.type, b.className, b.textContent]), [["button", "button", "mini", "Hall"], ["button", "button", "mini", "<b>Crypt</b>"], ["button", "button", "mini", "Attic"]]);
+  assert.deepEqual(names.map(b => [b.title, b.attrs["aria-label"]]), ANSWER.maps.map(m => [m.name, m.name]));
+  const long = "Headless Horseman Haunted Stable";
+  const narrow = page({ answer: [200, { ...ANSWER, maps: [{ ...ANSWER.maps[0], name: long }] }] });
+  await narrow.press();
+  const button = narrow.rows()[1].children[0].children[0];
+  assert.deepEqual([button.textContent, button.title, button.attrs["aria-label"]], [long, long, long], "CSS alone truncates the visible name");
+  button.onclick();
+  assert.deepEqual(narrow.jumps, ["/a"]);
   names[1].onclick(); names[0].onclick();
   assert.deepEqual(p.jumps, ["/b", "/a"]);
   assert.equal(p.calls.length, 1, "viewing a map asks the server nothing");
