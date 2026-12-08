@@ -129,3 +129,22 @@ test("00 Start partial bottom square and calibrated picture edges are snap targe
  const wall=apply(start(),E.addSegment,"wall",E.snap(p(.5,0),g),end);
  assert.equal(V.createVision(wall.current.vision,g).lineOfSight(p(.4,.999),p(.6,.999)),false);
 });
+test("addSegments adds a whole shape as one undo step, or nothing at all",()=>{
+ const box=[[p(.2,.2),p(.6,.2)],[p(.6,.2),p(.6,.8)],[p(.6,.8),p(.2,.8)],[p(.2,.8),p(.2,.2)]].map(([a,b])=>({a,b}));
+ let d=apply(start(),E.addSegment,"wall",p(.1,.1),p(.9,.1));
+ const before=d;d=apply(d,E.addSegments,"wall",box);
+ assert.deepEqual(d.current.vision.walls,[{a:p(.1,.1),b:p(.9,.1)},...box]);
+ assert.equal(d.past.length,before.past.length+1);assert.equal(E.undo(d).current,before.current);
+ assert.deepEqual(E.redo(E.undo(d)).current.vision.walls,d.current.vision.walls);
+ assert.equal(E.addSegments(d,"wall",[]),d,"nothing to add is no undo step");
+ // doors start closed with an id each; the caller's list is copied, not kept
+ const doors=apply(d,E.addSegments,"door",box.slice(0,2));
+ assert.deepEqual(doors.current.vision.doors.map(x=>x.state),["closed","closed"]);
+ assert.equal(new Set(doors.current.doorIds).size,2);
+ box[0].a.x=.3;assert.equal(d.current.vision.walls[1].a.x,.2);
+ // one bad line, or one line too many, refuses the whole list
+ for(const f of [()=>E.addSegments(d,"wall",[box[1],{a:p(.5,.5),b:p(.5,.5)}]),()=>E.addSegments(d,"wall",[box[1],null]),
+  ()=>E.addSegments(d,"wall",[box[1],{a:p(.5,.5),b:p(1.5,.5)}]),()=>E.addSegments(d,"light",box),()=>E.addSegments(d,"wall",{length:1}),
+  ()=>E.addSegments(d,"wall",Array.from({length:V.LIMITS.segments},(_,i)=>({a:p(i/1000,.3),b:p(i/1000,.4)})))])assert.throws(f);
+ assert.equal(d.current.vision.walls.length,5);
+});

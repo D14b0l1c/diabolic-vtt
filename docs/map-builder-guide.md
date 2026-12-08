@@ -82,6 +82,7 @@ Choose a tool by clicking its button or pressing its letter key.
 | --- | --- | --- |
 | Select / Move | V | Select an item. Drag the whole line or one of its ends. Drag a light to move it. |
 | Wall | W | Click the start, then click each corner in turn. |
+| Room | R | Press at one corner and drag to the opposite corner. |
 | Door | D | Click the two ends of a door. New doors start closed. |
 | Window | N | Click the two ends of a window. |
 | Light | L | Click where the light source belongs. |
@@ -92,6 +93,18 @@ Walls continue from the last corner you clicked. Double-click or press Escape to
 In Select / Move, press Delete or Backspace to remove the selected item. Use the arrow keys to move it one step. Hold Space and drag to move the map instead of drawing.
 
 Walls are red, doors orange and windows blue. Lights are yellow. Players never see these editor lines or the light outlines.
+
+### Draw a whole room
+
+Choose Room (R). Press at one corner of the room, drag to the opposite corner and let go. A dashed box follows the pointer, and the four walls are added when you let go. You can also click one corner and then click the other. Corners snap the same way as wall corners. Press Escape to cancel a box you have started.
+
+A wall that is already there is not added a second time, so a room drawn against its neighbour shares the wall between them. One Undo removes the whole room. A box with no width or no height adds nothing.
+
+Choose **Walls around the whole picture** to add a wall along each of the four edges of the map. The button is greyed once all four are there.
+
+If the walls of a room would not all fit within the limits, none of them is added and the editor shows a message.
+
+To give a room a door, see "Put a door in a wall" below.
 
 ### Snap to the grid
 

@@ -337,7 +337,7 @@ test("convert kinds, delete, and undo and redo through the editor's state", () =
 });
 
 test("the keyboard: one shortcut per tool, and nothing odd for other keys", () => {
-  const tools = { v: "select", w: "wall", d: "door", n: "window", l: "light", x: "delete" };
+  const tools = { v: "select", w: "wall", r: "room", d: "door", n: "window", l: "light", x: "delete" };
   for (const [k, tool] of Object.entries(tools)) {
     assert.deepEqual(Editor.keyEvent(k), { type: "tool", tool });
     assert.deepEqual(Editor.keyEvent(k.toUpperCase()), { type: "tool", tool });
@@ -352,6 +352,263 @@ test("the keyboard: one shortcut per tool, and nothing odd for other keys", () =
   const html = read("client/index.html");
   for (const [k, tool] of Object.entries(tools)) assert.match(html, new RegExp('data-tool="' + tool + '"[^>]*>[^<]*\\(' + k.toUpperCase() + "\\)<"));
   assert.match(html, /id="mapEditorUndo">Undo \(Ctrl\+Z\)</); assert.match(html, /id="mapEditorRedo">Redo \(Ctrl\+Y\)</);
+});
+
+// ---------- whole rooms ----------
+const box = (x1, y1, x2, y2) => [[x1, y1, x2, y1], [x2, y1, x2, y2], [x2, y2, x1, y2], [x1, y2, x1, y1]].map(([ax, ay, bx, by]) => ({ a: { x: ax, y: ay }, b: { x: bx, y: by } }));
+const previews = (S, env) => Editor.drawList(S, env).filter(d => d.role === "preview");
+
+test("the Room tool: press at one corner, drag to the other, and four walls are one undo step", () => {
+  const env = room(1000, 500, { squareSizePx: 50, offsetXPx: 0, offsetYPx: 0 });
+  let S = key(fresh(), env, "r");
+  assert.equal(S.ui.tool, "room");
+  assert.equal(Editor.panelModel(S).tool, "room");
+  assert.equal(Editor.panelModel(S).hint, "Press at one corner of the room and drag to the opposite corner.");
+  // the press snaps like the Wall tool; a dashed box in the wall colour follows the pointer
+  S = send(S, env, { type: "down", ...at(env, 98, 103) });
+  assert.deepEqual(plain(S.ui.chain), { x: 0.1, y: 0.2 });
+  assert.equal(Editor.panelModel(S).hint, "Let go, or click, at the opposite corner. Press Escape to cancel.");
+  assert.deepEqual(previews(S, env), []);
+  S = send(S, env, { type: "move", ...at(env, 204, 161) });
+  S = send(S, env, { type: "move", ...at(env, 303, 248) });
+  const shown = previews(S, env);
+  assert.deepEqual(shown.map(d => [d.x1, d.y1, d.x2, d.y2]), [[100, 100, 300, 100], [300, 100, 300, 250], [300, 250, 100, 250], [100, 250, 100, 100]]);
+  for (const d of shown) assert.deepEqual([d.shape, d.stroke, d.dash, d.width], ["line", Editor.COLOURS.wall, "6 6", 2]);
+  assert.equal((Editor.svgMarkup(shown).match(/stroke-dasharray="6 6"/g) || []).length, 4);
+  assert.equal(vision(S).walls.length, 0, "nothing is added before the pointer is let go");
+  // a box that is still flat shows as one dashed line
+  assert.equal(previews(send(S, env, { type: "move", ...at(env, 303, 99) }), env).length, 1);
+  S = send(S, env, { type: "up", ...at(env, 303, 248) });
+  assert.deepEqual(plain(vision(S).walls), box(0.1, 0.2, 0.3, 0.5));
+  assert.deepEqual([S.doc.past.length, S.ui.chain, S.ui.tool, S.ui.message], [1, null, "room", ""]);
+  assert.deepEqual(previews(S, env), []);
+  assert.match(Editor.status(S).text, /^4 walls, 0 doors, 0 windows, 0 lights · .* · unsaved changes$/);
+  // one Undo takes the whole room away, one Redo brings it back
+  S = key(S, env, "z", { ctrl: true });
+  assert.equal(vision(S).walls.length, 0); assert.equal(Editor.dirty(S), false);
+  S = key(S, env, "y", { ctrl: true });
+  assert.deepEqual(plain(vision(S).walls), box(0.1, 0.2, 0.3, 0.5));
+  // dragged up and to the left gives the same room
+  let T = drag(key(fresh(), env, "r"), env, [300, 250], [100, 100]);
+  assert.deepEqual(plain(vision(T).walls), box(0.1, 0.2, 0.3, 0.5));
+  // the saved document is one the server takes
+  const sent = Core.toEnvelope(S.doc, URL_START);
+  assert.deepEqual(MapConfiguration.validateEnvelope(sent, URL_START), sent);
+});
+
+test("the Room tool: click one corner, then click the other", () => {
+  const env = room(1000, 500, { squareSizePx: 50, offsetXPx: 0, offsetYPx: 0 }, { x: 40, y: 20, z: 2, stage: { left: 10, top: 5 } });
+  let S = click(key(fresh(), env, "r"), env, 402, 197);
+  assert.deepEqual(plain(S.ui.chain), { x: 0.4, y: 0.4 }, "let go where it was pressed: the box waits");
+  assert.equal(vision(S).walls.length, 0);
+  S = send(S, env, { type: "move", ...at(env, 600, 350) });
+  assert.equal(previews(S, env).length, 4);
+  S = send(S, env, { type: "down", ...at(env, 601, 352) });
+  assert.equal(vision(S).walls.length, 0);
+  S = send(S, env, { type: "up", ...at(env, 601, 352) });
+  assert.deepEqual(plain(vision(S).walls), box(0.4, 0.4, 0.6, 0.7));
+  assert.deepEqual([S.doc.past.length, S.ui.chain], [1, null]);
+  // a second click on the first corner still waits; a double-click there gives the box up
+  let T = click(click(key(fresh(), env, "r"), env, 400, 200), env, 401, 201);
+  assert.deepEqual(plain(T.ui.chain), { x: 0.4, y: 0.4 });
+  T = send(T, env, { type: "dblclick" });
+  assert.deepEqual([T.ui.chain, vision(T).walls.length, T.doc.past.length], [null, 0, 0]);
+});
+
+test("the Room tool snaps like the Wall tool: grid, half squares, wall ends, and Alt for none", () => {
+  const env = room(1000, 500, { squareSizePx: 50, offsetXPx: 0, offsetYPx: 0 });
+  let S = send(key(fresh(), env, "r"), env, { type: "snap", mode: "half" });
+  S = drag(S, env, [123, 77], [228, 174]);
+  assert.deepEqual(plain(vision(S).walls), box(0.125, 0.15, 0.225, 0.35));
+  // a wall drawn off the grid: a corner pressed within 8 screen pixels of its end joins it
+  let J = send(key(fresh(), env, "w"), env, { type: "snap", mode: "none" });
+  J = click(J, env, 113, 137); J = click(J, env, 113, 31); J = key(J, env, "r");
+  J = drag(J, env, [117, 141], [371, 262]);
+  assert.deepEqual(plain(vision(J).walls.slice(1)), box(0.113, 0.274, 0.371, 0.524));
+  // snapping to the grid still joins the wall end, and the far corner lands on a crossing
+  let G = send(key(J, env, "z", { ctrl: true }), env, { type: "snap", mode: "crossing" });
+  G = drag(G, env, [117, 141], [371, 262]);
+  assert.deepEqual(plain(vision(G).walls.slice(1)), box(0.113, 0.274, 0.35, 0.5));
+  // Alt: exactly where the pointer is
+  let A = drag(key(fresh(), env, "r"), env, [117, 141], [371, 262], { alt: true });
+  assert.deepEqual(plain(vision(A).walls), box(0.117, 0.282, 0.371, 0.524));
+  // the edge of the picture is a corner too
+  let E = drag(key(fresh(), env, "r"), env, [4, 3], [997, 496]);
+  assert.deepEqual(plain(vision(E).walls), box(0, 0, 1, 1));
+});
+
+test("the Room tool: Escape cancels, a box with no width or height adds nothing", () => {
+  const env = room(1000, 500, { squareSizePx: 50, offsetXPx: 0, offsetYPx: 0 });
+  let S = key(fresh(), env, "r");
+  S = send(S, env, { type: "down", ...at(env, 100, 100) });
+  S = send(S, env, { type: "move", ...at(env, 300, 250) });
+  S = key(S, env, "Escape");
+  assert.deepEqual([S.ui.chain, S.ui.hover, S.ui.tool], [null, null, "room"]);
+  assert.deepEqual(previews(S, env), []);
+  S = send(S, env, { type: "up", ...at(env, 300, 250) }); // the button comes up after Escape
+  assert.deepEqual([vision(S).walls.length, S.doc.past.length, Editor.dirty(S)], [0, 0, false]);
+  // choosing another tool gives the box up as well
+  let T = send(key(fresh(), env, "r"), env, { type: "down", ...at(env, 100, 100) });
+  T = send(key(T, env, "v"), env, { type: "up", ...at(env, 300, 250) });
+  assert.deepEqual([T.ui.chain, vision(T).walls.length], [null, 0]);
+  // no height, then no width
+  for (const to of [[300, 100], [100, 250], [320, 104], [96, 240]]) {
+    const Z = drag(key(fresh(), env, "r"), env, [100, 100], to);
+    assert.deepEqual([vision(Z).walls.length, Z.doc.past.length, Z.ui.chain, Editor.dirty(Z)], [0, 0, null, false], String(to));
+    assert.equal(Editor.status(Z).warning, "A room needs some width and some height.");
+    assert.equal(Editor.status(key(Z, env, "r")).warning, "", "the words go with the next thing the DM does");
+  }
+  // with snapping off, a press let go a pixel or two away is still a click
+  let N = send(key(fresh(), env, "r"), env, { type: "snap", mode: "none" });
+  N = send(N, env, { type: "down", ...at(env, 100, 100) });
+  N = send(N, env, { type: "up", ...at(env, 102, 101) });
+  assert.deepEqual([plain(N.ui.chain), vision(N).walls.length, N.ui.message], [{ x: 0.1, y: 0.2 }, 0, ""]);
+});
+
+test("the Room tool leaves out walls that are already there: a room next door shares its wall", () => {
+  const env = room(1000, 500, { squareSizePx: 50, offsetXPx: 0, offsetYPx: 0 });
+  let S = drag(key(fresh(), env, "r"), env, [100, 100], [300, 300]);
+  S = drag(S, env, [300, 100], [500, 300]);
+  assert.deepEqual(plain(vision(S).walls), [...box(0.1, 0.2, 0.3, 0.6), ...box(0.3, 0.2, 0.5, 0.6).slice(0, 3)]);
+  assert.equal(S.doc.past.length, 2);
+  assert.equal(vision(key(S, env, "z", { ctrl: true })).walls.length, 4, "the three new walls are one undo step");
+  // the same room again: nothing new, no undo step, and the editor says so
+  const again = drag(S, env, [500, 300], [300, 100]);
+  assert.equal(again.doc, S.doc);
+  assert.equal(Editor.status(again).warning, "Those walls are already there.");
+  assert.equal(again.ui.chain, null);
+  // only walls count: a door on the same line does not stand in for a wall
+  let D = key(fresh(), env, "d"); D = click(D, env, 100, 100); D = click(D, env, 300, 100);
+  D = drag(key(D, env, "r"), env, [100, 100], [300, 300]);
+  assert.deepEqual([vision(D).walls.length, vision(D).doors.length], [4, 1]);
+});
+
+test("\"Put a door here\" works on a wall of a drawn room", () => {
+  const env = room(1000, 500, { squareSizePx: 50, offsetXPx: 0, offsetYPx: 0 });
+  let S = drag(key(fresh(), env, "r"), env, [100, 100], [400, 300]);
+  S = click(key(S, env, "v"), env, 260, 301);
+  assert.equal(Editor.panelModel(S).selection.label, "Wall selected");
+  assert.equal(Editor.panelModel(S).selection.canSplit, true);
+  S = send(S, env, { type: "split" });
+  assert.deepEqual([vision(S).walls.length, vision(S).doors.length], [5, 1]);
+  const door = vision(S).doors[0]; // one square wide, on whole squares of the bottom wall
+  near(door.a.x, 0.3); near(door.b.x, 0.25); assert.deepEqual([door.a.y, door.b.y, door.state], [0.6, 0.6, "closed"]);
+  assert.equal(S.doc.past.length, 2, "the room, then the door");
+});
+
+test("a room that does not fit is refused whole, in the Wall tool's words", () => {
+  const env = room(1000, 500, { squareSizePx: 50, offsetXPx: 0, offsetYPx: 0 });
+  const limit = Vision.LIMITS.segments;
+  const walls = Array.from({ length: limit - 2 }, (_, i) => ({ a: { x: 0.01 + i / 600, y: 0.1 }, b: { x: 0.01 + i / 600, y: 0.2 } }));
+  const full = fresh(URL_START, { version: 1, map: URL_START, vision: { ambient: "bright", walls, doors: [], windows: [], lights: [] }, doorIds: [], lightIds: [] });
+  // what the Wall tool says about the wall that is one too many
+  let W = key(full, env, "w");
+  for (const [x, y] of [[100, 300], [300, 300], [300, 400], [100, 400]]) W = click(W, env, x, y);
+  assert.equal(vision(W).walls.length, limit);
+  const words = Editor.status(W).warning;
+  assert.equal(words, "That does not fit in this room. vision.walls must be an array of at most " + limit + " entries");
+  // the Room tool: four walls where two fit, so none is added
+  let S = drag(key(full, env, "r"), env, [100, 300], [300, 400]);
+  assert.equal(S.doc, full.doc, "nothing was added and there is nothing to undo");
+  assert.equal(Editor.status(S).warning, words);
+  assert.deepEqual([S.ui.chain, Editor.dirty(S), Editor.panelModel(S).canUndo], [null, false, false]);
+  assert.deepEqual(previews(send(S, env, { type: "move", ...at(env, 500, 450) }), env), []);
+  assert.equal(Editor.status(send(S, env, { type: "move", ...at(env, 500, 450) })).warning, words, "the words stay while the pointer moves");
+  assert.equal(Editor.status(key(S, env, "r")).warning, "");
+  // the button for the walls around the picture is refused the same way
+  const O = send(full, env, { type: "outline" });
+  assert.equal(O.doc, full.doc);
+  assert.equal(Editor.status(O).warning, words);
+  // with two of the four already there the other two fit
+  const two = box(0.1, 0.6, 0.3, 0.8).slice(0, 2);
+  let P = fresh(URL_START, { version: 1, map: URL_START, vision: { ambient: "bright", walls: [...walls.slice(2), ...two], doors: [], windows: [], lights: [] }, doorIds: [], lightIds: [] });
+  P = drag(key(P, env, "r"), env, [300, 400], [100, 300]);
+  assert.deepEqual(plain(vision(P).walls.slice(-4)), box(0.1, 0.6, 0.3, 0.8));
+  assert.equal(vision(P).walls.length, limit);
+  assert.equal(Editor.status(P).warning, "");
+});
+
+test("\"Walls around the whole picture\": four walls as one undo step, then nothing more to add", () => {
+  const env = room(1000, 500, { squareSizePx: 50, offsetXPx: 0, offsetYPx: 0 });
+  let S = fresh();
+  assert.equal(Editor.panelModel(S).canOutline, true);
+  S = send(S, env, { type: "outline" });
+  assert.deepEqual(plain(vision(S).walls), box(0, 0, 1, 1));
+  assert.deepEqual([S.doc.past.length, Editor.panelModel(S).canOutline, Editor.status(S).warning, S.ui.tool], [1, false, "", "select"]);
+  // again: nothing is added and the editor says why
+  const again = send(S, env, { type: "outline" });
+  assert.equal(again.doc, S.doc);
+  assert.equal(Editor.status(again).warning, "The walls around the whole picture are already there.");
+  // Undo takes all four away and the button is back; Redo
+  S = key(S, env, "z", { ctrl: true });
+  assert.deepEqual([vision(S).walls.length, Editor.panelModel(S).canOutline, Editor.dirty(S)], [0, true, false]);
+  S = key(S, env, "y", { ctrl: true });
+  assert.equal(vision(S).walls.length, 4);
+  // one edge drawn by hand, the other way round: only the other three are added
+  let T = key(fresh(), env, "w"); T = click(T, env, 1000, 0); T = click(T, env, 0, 0); T = key(T, env, "Escape");
+  T = send(T, env, { type: "outline" });
+  assert.deepEqual(plain(vision(T).walls), [{ a: { x: 1, y: 0 }, b: { x: 0, y: 0 } }, ...box(0, 0, 1, 1).slice(1)]);
+  assert.equal(vision(key(T, env, "z", { ctrl: true })).walls.length, 1);
+  // pressed in the middle of drawing a room, it ends that box
+  let M = send(key(fresh(), env, "r"), env, { type: "down", ...at(env, 100, 100) });
+  M = send(M, env, { type: "outline" });
+  assert.deepEqual([M.ui.chain, vision(M).walls.length], [null, 4]);
+});
+
+test("the page: the Room button, the outline button and the shapes script before the editor", async () => {
+  const html = read("client/index.html"), start = html.indexOf('<div id="mapEditorTools"'), tools = html.slice(start, html.indexOf("</div>", start));
+  assert.match(tools, /data-tool="wall"[^>]*>Wall \(W\)<\/button>\s*<button class="mini" data-tool="room" aria-pressed="false">Room \(R\)<\/button>/);
+  assert.match(tools, /<button class="mini" id="mapEditorOutline">Walls around the whole picture<\/button>/);
+  const order = [...html.matchAll(/<script src="([^"]+)"><\/script>/g)].map(m => m[1]);
+  assert.equal(order.filter(s => s === "map-editor-shapes.js").length, 1);
+  assert.ok(order.indexOf("map-editor-core.js") < order.indexOf("map-editor.js") && order.indexOf("map-editor-shapes.js") < order.indexOf("map-editor.js"));
+  assert.ok(fs.existsSync(path.join(app, "client/map-editor-shapes.js")));
+
+  const grid = { squareSizePx: 50, offsetXPx: 0, offsetYPx: 0 };
+  const srv = server(null), p = page(srv, "dm");
+  p.ctx.catalog.maps[0].calibration = grid;
+  const scr = (x, y) => ({ clientX: 210 + x / 2, clientY: 30 + y / 2 }); // the picture at half size, panned
+  const walls = () => plain(p.panel.session.S.doc.current.vision.walls);
+  const keydown = (k, extra = {}) => { const ev = { key: k, ctrlKey: false, metaKey: false, shiftKey: false, altKey: false, prevented: false, preventDefault() { ev.prevented = true; }, ...extra }; for (const fn of p.document.listeners.keydown) fn(ev); return ev; };
+  await p.ctx.refreshMapConfiguration(URL_START);
+  p.part("Open").onclick(); await settle();
+  assert.equal(p.part("Outline").attributes["aria-disabled"], "false");
+  // R, then press, drag and let go
+  assert.equal(keydown("r").prevented, true);
+  assert.equal(keydown("r", { ctrlKey: true }).prevented, false, "Ctrl+R stays the browser's");
+  assert.equal(p.part("Tools").kids.find(b => b.dataset.tool === "room").attributes["aria-pressed"], "true");
+  assert.equal(p.part("Hint").textContent, "Press at one corner of the room and drag to the opposite corner.");
+  assert.deepEqual(fire(p.svg, "pointerdown", scr(203, 96)), { propagation: true, default: true });
+  fire(p.svg, "pointermove", scr(398, 304));
+  assert.equal((p.svg.innerHTML.match(/stroke-dasharray="6 6"/g) || []).length, 4, "the dashed box follows the pointer");
+  assert.equal(p.part("Hint").textContent, "Let go, or click, at the opposite corner. Press Escape to cancel.");
+  fire(p.svg, "pointerup", scr(398, 304));
+  assert.deepEqual(walls(), box(0.2, 0.2, 0.4, 0.6));
+  assert.doesNotMatch(p.svg.innerHTML, /stroke-dasharray="6 6"/);
+  assert.match(p.part("Status").textContent, /^4 walls, 0 doors, 0 windows, 0 lights · lights that still fit: \d+ · unsaved changes$/);
+  // Escape in the middle of a box
+  fire(p.svg, "pointerdown", scr(500, 100)); fire(p.svg, "pointermove", scr(700, 300));
+  keydown("Escape"); fire(p.svg, "pointerup", scr(700, 300));
+  assert.equal(walls().length, 4);
+  // the button: four more walls, then it is greyed and says why
+  p.part("Outline").onclick();
+  assert.deepEqual(walls().slice(4), box(0, 0, 1, 1));
+  assert.equal(p.part("Outline").attributes["aria-disabled"], "true");
+  assert.equal(p.part("Message").textContent, "");
+  p.part("Outline").onclick();
+  assert.equal(walls().length, 8);
+  assert.equal(p.part("Message").textContent, "The walls around the whole picture are already there.");
+  p.part("Undo").onclick();
+  assert.equal(walls().length, 4);
+  assert.equal(p.part("Outline").attributes["aria-disabled"], "false");
+  assert.equal(p.part("Message").textContent, "");
+  p.part("Undo").onclick();
+  assert.equal(walls().length, 0);
+  p.part("Redo").onclick(); p.part("Redo").onclick();
+  // saved as drawn
+  p.part("Save").onclick(); await settle();
+  assert.deepEqual(plain(srv.configuration.vision.walls), [...box(0.2, 0.2, 0.4, 0.6), ...box(0, 0, 1, 1)]);
+  assert.deepEqual(p.asked, []);
 });
 
 // ---------- status line ----------
@@ -655,7 +912,7 @@ function page(srv, role) {
   $("#sheet").hidden = true;
   $("#mapEditor").contains = el => !!el && el !== svg;
   const button = data => Object.assign(element("BUTTON"), { dataset: data });
-  $("#mapEditorTools").kids = ["select", "wall", "door", "window", "light", "delete"].map(tool => button({ tool }));
+  $("#mapEditorTools").kids = ["select", "wall", "room", "door", "window", "light", "delete"].map(tool => button({ tool }));
   $("#mapEditorSelection").kids = [["convert", "wall"], ["convert", "door"], ["convert", "window"], ["split"], ["door"], ["delete"]].map(([action, kind]) => button(kind ? { action, kind } : { action }));
   const svg = element("svg");
   const document = { activeElement: null, listeners: {}, createElementNS: (ns, tag) => { assert.equal(ns, "http://www.w3.org/2000/svg"); assert.equal(tag, "svg"); return svg; },
@@ -667,7 +924,7 @@ function page(srv, role) {
     setTimeout: fn => { timers.push(fn); return timers.length; }, sel: "token-1", renderTokens() { ctx.rendered = (ctx.rendered || 0) + 1; }, drawGrid() {} });
   // the scripts index.html gives the page, in its order (those the map tools need)
   const html = read("client/index.html"), order = [...html.matchAll(/<script src="([^"]+)"><\/script>/g)].map(m => m[1]);
-  const wanted = ["/engine/map-grid.js", "grid-alignment.js", "map-configuration.js", "/engine/vision.js", "map-editor-core.js", "map-editor.js"];
+  const wanted = ["/engine/map-grid.js", "grid-alignment.js", "map-configuration.js", "/engine/vision.js", "map-editor-core.js", "map-editor-shapes.js", "map-editor.js"];
   assert.deepEqual(order.filter(s => wanted.includes(s)), wanted, "index.html loads the map tools in a working order");
   assert.ok(order.indexOf("app.js") < order.indexOf("map-editor.js"));
   for (const src of wanted) vm.runInContext(read(src.startsWith("/engine/") ? src.slice(1) : "client/" + src), ctx, { filename: src });

@@ -2,15 +2,16 @@
 // The DM's wall, door, window and light editor for the map being shown, and the door markers the DM clicks during play.
 // Three layers, the first two free of the page so they run in tests as they do in the browser:
 //   MapEditor            pure functions: picture coordinates, the tool state machine (step), the draw list and its SVG text
+//                        (whole rooms come from map-editor-shapes.js: the Room tool and "Walls around the whole picture")
 //   MapEditor.controller loads, saves, asks before leaving and toggles doors through a host object (fetch, confirm, isDM...)
 //   the block at the end the page itself: the overlay on the map, the buttons of the Map tab and the keyboard
 // "Check this room" is the server's own engine/vision-check.js (sent to the page as /engine/vision-check.js) and
 // vision-check-view.js, run here on the editor's unsaved document and on the saved setup. It advises; it never stops a save.
 // Nothing here runs for a player: every path that asks the server or draws is behind the host's isDM().
 (function(root,factory){
-  if(typeof module==="object"&&module.exports)module.exports=factory(require("./map-editor-core"),()=>({check:require("../engine/vision-check"),view:require("./vision-check-view")}));
-  else root.MapEditor=factory(root.MapEditorCore,()=>({check:root.VisionCheck,view:root.VisionCheckView}));
-})(typeof globalThis==="object"?globalThis:this,function(Core,checkers){
+  if(typeof module==="object"&&module.exports)module.exports=factory(require("./map-editor-core"),require("./map-editor-shapes"),()=>({check:require("../engine/vision-check"),view:require("./vision-check-view")}));
+  else root.MapEditor=factory(root.MapEditorCore,root.MapEditorShapes,()=>({check:root.VisionCheck,view:root.VisionCheckView}));
+})(typeof globalThis==="object"?globalThis:this,function(Core,Shapes,checkers){
   const KINDS={wall:"walls",door:"doors",window:"windows",light:"lights"};
   const HIT_PX=8, SNAP_PX=8, DRAG_PX=4, HISTORY=100; // screen pixels; HISTORY is the core's undo depth
   const COLOURS=Object.freeze({wall:"#ff4d4d",door:"#ffb020",window:"#4cc9f0",light:"#ffe866",selected:"#ffffff",under:"#000000"});
@@ -56,7 +57,7 @@
   // ---------- wording ----------
   function plain(e){
     const m=String(e&&e.message||e);
-    if(/^vision: (combined|too many|at most)|vision\.lights must be an array/.test(m))return "That does not fit in this room. "+m;
+    if(/^vision: (combined|too many|at most)|vision\.(walls|doors|windows|lights) must be an array/.test(m))return "That does not fit in this room. "+m;
     if(/Zero-length|zero-length/.test(m))return "A wall needs two different points.";
     if(/dim radius/.test(m))return "Dim light must reach at least as far as bright light.";
     if(/bright radius/.test(m))return "Bright light must be 0 feet or more.";
@@ -79,7 +80,7 @@
   function keyEvent(key,mods={}){
     const k=String(key).length===1?String(key).toLowerCase():String(key);
     if(mods.ctrl)return k==="z"?{type:mods.shift?"redo":"undo"}:k==="y"?{type:"redo"}:null;
-    const tools={v:"select",w:"wall",d:"door",n:"window",l:"light",x:"delete"};
+    const tools={v:"select",w:"wall",r:"room",d:"door",n:"window",l:"light",x:"delete"};
     if(Object.hasOwn(tools,k))return mods.alt?null:{type:"tool",tool:tools[k]};
     if(k==="Escape")return {type:"escape"};
     if(k==="Delete"||k==="Backspace")return {type:"delete"};
@@ -129,6 +130,21 @@
     doc=Core.convertSegment(doc,{kind:r.kind,index},"door");
     return {doc:oneStep(S.doc,doc),ui:{...S.ui,selection:lastOf(doc,"door"),grab:null}};
   }
+  // A whole shape (a room, the walls around the picture) as one undo step, without the walls that are already there.
+  // More than the room can hold is refused whole, in the same words as one wall too many.
+  function addWalls(S,walls,already){
+    const ui={...S.ui,chain:null,hover:null,selection:null,grab:null},fresh=Shapes.dedupe(S.doc.current.vision.walls,walls);
+    if(!fresh.length)return {doc:S.doc,ui:{...ui,message:already}};
+    try{return {doc:Core.addSegments(S.doc,"wall",fresh),ui};}
+    catch(e){return {doc:S.doc,ui:{...ui,message:plain(e)}};}
+  }
+  // The Room tool's pointer was let go. Where it was pressed: that was a click, and the box waits for its other corner.
+  function roomUp(S,ev,env){
+    const from=S.ui.chain,r=env.rect,p=snapPoint(S,toPicture(r,ev.clientX,ev.clientY),env,ev.alt,true);
+    if(same(p,from)||Math.hypot(ev.clientX-r.left-from.x*r.width,ev.clientY-r.top-from.y*r.height)<DRAG_PX)return S;
+    if(p.x===from.x||p.y===from.y)return {doc:S.doc,ui:{...S.ui,chain:null,hover:null,message:"A room needs some width and some height."}};
+    return addWalls(S,Shapes.rectangle(from,p),"Those walls are already there.");
+  }
   function nudge(S,ev,env){
     const r=resolve(S.doc,S.ui.selection);
     if(!r)return S;
@@ -146,7 +162,7 @@
     const ui=S.ui,doc=S.doc;
     switch(ev.type){
       case "tool":
-        if(!["select","wall","door","window","light","delete"].includes(ev.tool))return S;
+        if(!["select","wall","room","door","window","light","delete"].includes(ev.tool))return S;
         return {doc,ui:{...ui,tool:ev.tool,chain:null,hover:null,drag:null}};
       case "snap":
         if(!["crossing","half","centre","none"].includes(ev.mode))return S;
@@ -173,6 +189,7 @@
         return {doc:next,ui:{...ui,selection:lastOf(next,ev.kind),grab:null}};
       }
       case "split": return splitDoor(S,env);
+      case "outline": return addWalls(S,Shapes.outline(0),"The walls around the whole picture are already there.");
       case "door": { // open or close the selected door
         const r=resolve(doc,ui.selection);
         if(!r||r.kind!=="door")return S;
@@ -207,6 +224,10 @@
           const next=Core.addSegment(doc,ui.tool,ui.chain,p);
           return {doc:next,ui:{...ui,chain:ui.tool==="wall"?p:null,hover:p}}; // only walls go on from their last corner
         }
+        if(ui.tool==="room"){ // the first corner; a later press only moves the preview, the walls are added on letting go
+          const p=snapPoint(S,raw,env,ev.alt,true);
+          return ui.chain?{doc,ui:{...ui,hover:p}}:{doc,ui:{...ui,chain:p,hover:p,selection:null,grab:null}};
+        }
         if(ui.tool==="light"){
           const p=snapPoint(S,raw,env,ev.alt,false),on=resolve(doc,ui.selection);
           if(on&&on.kind==="light"&&same(on.item.position,p))return S; // a double-click is one light, not two
@@ -223,7 +244,9 @@
         if(ui.drag)return dragTo(S,ev,env);
         if(!ui.chain)return S;
         return {doc,ui:{...ui,hover:snapPoint(S,toPicture(env.rect,ev.clientX,ev.clientY),env,ev.alt,true)}};
-      case "up": return ui.drag?{doc,ui:{...ui,drag:null}}:S;
+      case "up":
+        if(ui.drag)return {doc,ui:{...ui,drag:null}};
+        return ui.tool==="room"&&ui.chain?roomUp(S,ev,env):S;
       default: return S;
     }
   }
@@ -253,6 +276,7 @@
   function hint(S){
     const ui=S.ui;
     if(ui.tool==="wall")return ui.chain?"Click the next corner. Double-click or press Escape to stop.":"Click where the wall starts.";
+    if(ui.tool==="room")return ui.chain?"Let go, or click, at the opposite corner. Press Escape to cancel.":"Press at one corner of the room and drag to the opposite corner.";
     if(ui.tool==="door"||ui.tool==="window")return ui.chain?"Click where the "+ui.tool+" ends.":"Click where the "+ui.tool+" starts.";
     if(ui.tool==="light")return "Click the map to put a light there.";
     if(ui.tool==="delete")return "Click a wall, door, window or light to remove it.";
@@ -273,7 +297,8 @@
         light:r.kind==="light"?{brightFeet:r.item.brightFeet,dimFeet:r.item.dimFeet}:null};
     }
     return {tool:S.ui.tool,snapMode:S.ui.snapMode,ambient:S.doc.current.vision.ambient,brightFeet:S.ui.brightFeet,dimFeet:S.ui.dimFeet,
-      canUndo:S.doc.past.length>0,canRedo:S.doc.future.length>0,selection,hint:hint(S),status:status(S)};
+      canUndo:S.doc.past.length>0,canRedo:S.doc.future.length>0,
+      canOutline:Shapes.dedupe(S.doc.current.vision.walls,Shapes.outline(0)).length>0,selection,hint:hint(S),status:status(S)};
   }
 
   // ---------- the room check ----------
@@ -332,9 +357,13 @@
     if(sel&&sel.kind!=="light")for(const end of ["a","b"])
       out.push({shape:"circle",role:"handle",end,cx:sel.item[end].x*g.width,cy:sel.item[end].y*g.height,r:5/z,stroke:COLOURS.under,width:1.5,dash:"",fill:COLOURS.selected});
     if(ui.chain){
-      const x=ui.chain.x*g.width,y=ui.chain.y*g.height;
-      if(ui.hover&&!same(ui.hover,ui.chain))out.push({shape:"line",role:"preview",x1:x,y1:y,x2:ui.hover.x*g.width,y2:ui.hover.y*g.height,stroke:COLOURS[ui.tool]||COLOURS.selected,width:2,dash:"6 6",selected:false});
-      out.push({shape:"circle",role:"start",cx:x,cy:y,r:4/z,stroke:COLOURS.under,width:1.5,dash:"",fill:COLOURS[ui.tool]||COLOURS.selected});
+      const x=ui.chain.x*g.width,y=ui.chain.y*g.height,room=ui.tool==="room",colour=COLOURS[room?"wall":ui.tool]||COLOURS.selected;
+      const preview=(a,b)=>out.push({shape:"line",role:"preview",x1:a.x*g.width,y1:a.y*g.height,x2:b.x*g.width,y2:b.y*g.height,stroke:colour,width:2,dash:"6 6",selected:false});
+      if(ui.hover&&!same(ui.hover,ui.chain)){ // the Room tool shows all four walls of the box
+        if(room&&ui.hover.x!==ui.chain.x&&ui.hover.y!==ui.chain.y)for(const s of Shapes.rectangle(ui.chain,ui.hover))preview(s.a,s.b);
+        else preview(ui.chain,ui.hover);
+      }
+      out.push({shape:"circle",role:"start",cx:x,cy:y,r:4/z,stroke:COLOURS.under,width:1.5,dash:"",fill:colour});
     }
     return out;
   }
@@ -548,7 +577,7 @@
 (function(){
   if(typeof document!=="object"||typeof $!=="function"||typeof MapEditor!=="object")return;
   const part=k=>$("#mapEditor"+k);
-  if(!$("#board")||!$("#map")||!$("#stage")||["Open","Panel","Tools","Undo","Redo","Snap","Ambient","Bright","Dim","Hint","Selection","Selected","SelBright","SelDim","LightFields","DoorKinds","Locked","Secret","Status","Message","Notice","Save","Cancel","CheckSummary","CheckRows"].some(k=>!part(k)))return;
+  if(!$("#board")||!$("#map")||!$("#stage")||["Open","Panel","Tools","Outline","Undo","Redo","Snap","Ambient","Bright","Dim","Hint","Selection","Selected","SelBright","SelDim","LightFields","DoorKinds","Locked","Secret","Status","Message","Notice","Save","Cancel","CheckSummary","CheckRows"].some(k=>!part(k)))return;
   const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");
   svg.setAttribute("id","mapEditorOverlay");svg.setAttribute("preserveAspectRatio","none");
   $("#board").appendChild(svg);
@@ -603,7 +632,7 @@
     part("CheckRows").hidden=!rows;
     const m=MapEditor.panelModel(s.S);
     for(const b of part("Tools").querySelectorAll("[data-tool]"))b.setAttribute("aria-pressed",String(b.dataset.tool===m.tool));
-    able(part("Undo"),m.canUndo);able(part("Redo"),m.canRedo);
+    able(part("Undo"),m.canUndo);able(part("Redo"),m.canRedo);able(part("Outline"),m.canOutline);
     put(part("Snap"),m.snapMode);put(part("Ambient"),m.ambient);put(part("Bright"),m.brightFeet);put(part("Dim"),m.dimFeet);
     part("Hint").textContent=m.hint;
     part("Selection").hidden=!m.selection;
@@ -656,6 +685,7 @@
   part("Save").onclick=()=>panel.save();
   part("Cancel").onclick=()=>panel.cancel();
   part("Tools").addEventListener("click",e=>{const b=e.target.closest("[data-tool]");if(b)panel.dispatch({type:"tool",tool:b.dataset.tool});});
+  part("Outline").onclick=()=>panel.dispatch({type:"outline"});
   part("Undo").onclick=()=>panel.dispatch({type:"undo"});
   part("Redo").onclick=()=>panel.dispatch({type:"redo"});
   part("Snap").onchange=e=>panel.dispatch({type:"snap",mode:e.target.value});
