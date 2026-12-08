@@ -215,7 +215,8 @@ function renderTokens() {
     const el = document.createElement("div");
     const it = (state.init || {})[viewMap()], act = it && !it.waiting && it.order[it.turn];
     const sh = t.sheetId && (state.sheets || []).find(s => s.id === t.sheetId), down = HeroCues.isDown(t, sh); // at 0 health: greyed out, badge "Down"
-    el.className = "token" + (t.hidden ? " hidden" : "") + (t.id === sel ? " sel" : "") + (act && act.tokenId === t.id ? " turn" : "") + (down ? " down" : "");
+    el.className = "token" + (t.hidden ? " hidden" : "") + (t.id === sel ? " sel" : "") + (act && act.tokenId === t.id ? " turn" : "") + (down ? " down" : "") +
+      (typeof HeroPreviewPanel === "object" && HeroPreviewPanel.unseen(t.id) ? " unseen" : ""); // the DM's preview of a hero: what that hero cannot see is dimmed (hero-preview-panel.js)
     const px = typeof currentMapGrid === "function" ? currentMapGrid().tokenSize(t.size) : cell() * t.size;
     Object.assign(el.style, { left: t.x * W() + "px", top: t.y * Hh() + "px", width: px + "px", height: px + "px" });
     // the picture and the name are set as properties, never written into HTML: whatever a token's address or name holds is only ever an address or a name

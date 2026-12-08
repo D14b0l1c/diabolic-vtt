@@ -465,3 +465,13 @@ img.note-img { max-width: 100%; height: auto; border-radius: 4px; }
 #mapEditor [aria-disabled="true"] { opacity: .5; cursor: default; }
 #mapEditor button:focus-visible, #mapEditor select:focus-visible, #mapEditor input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 #mapEditorMessage:not(:empty) { color: #ffb0bc; border-left: 3px solid var(--blood); padding-left: 6px; }
+#mapEditorCheck { border-top: 1px solid var(--line); padding-top: 6px; margin: 6px 0; } #mapVisionCheck { display: block; margin: 4px 0; }
+#mapEditorCheckRows { list-style: none; margin: 4px 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+#mapEditorCheckRows button { text-align: left; white-space: normal; }
+#mapEditorCheckRows .check-problem, #mapEditorCheckRows .check-problem button { color: #ffb0bc; }
+#mapEditorCheckRows .check-advice, #mapEditorCheckRows .check-advice button { color: #ffd98a; }
+/* the DM's preview of one hero (hero-preview-panel.js): a plain bar over the map, and dimmed tokens that hero cannot see */
+#heroPreviewBanner { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); z-index: 6; max-width: calc(100% - 20px); display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: center; background: #120d16; color: #fff; border: 2px solid var(--accent); border-radius: 8px; padding: 6px 10px; font-weight: 600; }
+#heroPreview { margin-top: 6px; } #heroPreview small { display: block; margin: 4px 0; }
+#heroPreviewPick:focus-visible, #heroPreviewBack:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.token.unseen { opacity: .35; }
