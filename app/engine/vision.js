@@ -1,0 +1,240 @@
+"use strict";
+// Pure normalized-coordinate vision engine (no DOM or Node dependencies).
+(function (root, factory) {
+  if (typeof module === "object" && module.exports) module.exports = factory();
+  else root.Vision = factory();
+})(typeof globalThis === "object" ? globalThis : this, function factory() {
+  "use strict";
+  const EPS = 1e-10, ANGLE_EPS = 1e-7, TAU = 2 * Math.PI;
+  const LIMITS = Object.freeze({ segments: 500, lights: 64, radiusFeet: 100000, imageDimension: 100000, squaresAcross: 120 });
+  const levels = ["dark", "dim", "bright"];
+  function record(v, keys, label) {
+    if (!v || typeof v !== "object" || Array.isArray(v) || ![Object.prototype, null].includes(Object.getPrototypeOf(v))) throw new TypeError(label + " must be a plain object");
+    for (const k of Reflect.ownKeys(v)) if (!keys.includes(k)) throw new TypeError(label + ": unknown field " + String(k));
+    for (const k of keys) if (!Object.prototype.hasOwnProperty.call(v, k)) throw new TypeError(label + ": missing field " + k);
+  }
+  function number(v, min, max, label) {
+    if (typeof v !== "number" || !Number.isFinite(v) || v < min || v > max) throw new RangeError(label + " must be a finite number in [" + min + ", " + max + "]");
+    return v;
+  }
+  function point(v, label, bounded = true) {
+    record(v, ["x", "y"], label);
+    const min = bounded ? 0 : -Number.MAX_VALUE, max = bounded ? 1 : Number.MAX_VALUE;
+    return { x: number(v.x, min, max, label + ".x"), y: number(v.y, min, max, label + ".y") };
+  }
+  function list(v, max, label) {
+    if (!Array.isArray(v) || v.length > max) throw new RangeError(label + " must be an array of at most " + max + " entries");
+    for (let i = 0; i < v.length; i++) if (!Object.prototype.hasOwnProperty.call(v, i)) throw new TypeError(label + " must not contain holes");
+    return v;
+  }
+  function segment(v, label, door = false) {
+    record(v, door ? ["a", "b", "state"] : ["a", "b"], label);
+    const a = point(v.a, label + ".a"), b = point(v.b, label + ".b");
+    if (a.x === b.x && a.y === b.y) throw new RangeError(label + ": zero-length segment");
+    if (door && !["open", "closed"].includes(v.state)) throw new RangeError(label + ".state must be open or closed");
+    return door ? { a, b, state: v.state } : { a, b };
+  }
+  function validateConfig(v) {
+    record(v, ["ambient", "walls", "doors", "windows", "lights"], "vision");
+    if (!levels.includes(v.ambient)) throw new RangeError("vision.ambient must be bright, dim or dark");
+    for (const k of ["walls", "doors", "windows"]) list(v[k], LIMITS.segments, "vision." + k);
+    if (v.walls.length + v.doors.length + v.windows.length > LIMITS.segments) throw new RangeError("vision: at most " + LIMITS.segments + " total segments");
+    const walls = v.walls.map((s, i) => segment(s, "walls[" + i + "]"));
+    const doors = v.doors.map((s, i) => segment(s, "doors[" + i + "]", true));
+    const windows = v.windows.map((s, i) => segment(s, "windows[" + i + "]"));
+    const lights = list(v.lights, LIMITS.lights, "vision.lights").map((l, i) => {
+      const label = "lights[" + i + "]";
+      record(l, ["position", "brightFeet", "dimFeet"], label);
+      const brightFeet = number(l.brightFeet, 0, LIMITS.radiusFeet, label + ".brightFeet");
+      const dimFeet = number(l.dimFeet, brightFeet, LIMITS.radiusFeet, label + ".dimFeet");
+      return { position: point(l.position, label + ".position"), brightFeet, dimFeet };
+    });
+    return { ambient: v.ambient, walls, doors, windows, lights };
+  }
+  function validateGrid(v) {
+    record(v, ["squaresAcross", "width", "height"], "grid");
+    const squaresAcross = number(v.squaresAcross, 5, LIMITS.squaresAcross, "grid.squaresAcross");
+    if (!Number.isInteger(squaresAcross)) throw new RangeError("grid.squaresAcross must be an integer");
+    const width = number(v.width, 1, LIMITS.imageDimension, "grid.width");
+    const height = number(v.height, 1, LIMITS.imageDimension, "grid.height");
+    if (!Number.isInteger(width) || !Number.isInteger(height)) throw new RangeError("grid image dimensions must be integers");
+    return { squaresAcross, width, height };
+  }
+  function feetToMapUnits(feet, grid) {
+    const g = validateGrid(grid);
+    number(feet, 0, LIMITS.radiusFeet, "feet");
+    const x = feet / (5 * g.squaresAcross);
+    return { x, y: x * g.width / g.height };
+  }
+  const cross = (ax, ay, bx, by) => ax * by - ay * bx;
+  const inside = p => p.x >= 0 && p.x <= 1 && p.y >= 0 && p.y <= 1;
+  const boundary = [
+    { a: { x: 0, y: 0 }, b: { x: 1, y: 0 } },
+    { a: { x: 1, y: 0 }, b: { x: 1, y: 1 } },
+    { a: { x: 1, y: 1 }, b: { x: 0, y: 1 } },
+    { a: { x: 0, y: 1 }, b: { x: 0, y: 0 } }
+  ];
+  function prepare(s) {
+    const { a, b } = s;
+    return { x: a.x, y: a.y, dx: b.x - a.x, dy: b.y - a.y, a, b };
+  }
+  function sightSegments(c) { return c.walls.concat(c.doors.filter(d => d.state === "closed")).map(prepare); }
+  function movementSegments(c) { return c.walls.concat(c.doors.filter(d => d.state === "closed"), c.windows).map(prepare); }
+  // Distance along a ray; contact at the origin alone never blocks. Collinear overlap
+  // beyond the origin blocks (including a viewer looking along a wall).
+  function hit(ox, oy, dx, dy, s, max = Infinity) {
+    const qx = s.x - ox, qy = s.y - oy;
+    const det = cross(dx, dy, s.dx, s.dy);
+    if (Math.abs(det) <= EPS * Math.hypot(s.dx, s.dy)) {
+      if (Math.abs(cross(qx, qy, dx, dy)) > EPS) return Infinity;
+      const a = qx * dx + qy * dy, b = a + s.dx * dx + s.dy * dy;
+      const lo = Math.min(a, b), hi = Math.max(a, b);
+      if (hi <= EPS || lo > max + EPS) return Infinity;
+      return Math.max(0, lo);
+    }
+    const t = cross(qx, qy, s.dx, s.dy) / det;
+    const u = cross(qx, qy, dx, dy) / det;
+    return t > EPS && t <= max + EPS && u >= -EPS && u <= 1 + EPS ? t : Infinity;
+  }
+  function clear(a, b, segments) {
+    if (!inside(a) || !inside(b)) return false;
+    const dx = b.x - a.x, dy = b.y - a.y, length = Math.hypot(dx, dy);
+    if (length <= EPS) return true;
+    for (const s of segments) if (hit(a.x, a.y, dx / length, dy / length, s, length) <= length + EPS) return false;
+    return true;
+  }
+  function lineOfSight(config, from, to) {
+    return clear(point(from, "from", false), point(to, "to", false), sightSegments(validateConfig(config)));
+  }
+  function canMove(config, from, to) {
+    return clear(point(from, "from", false), point(to, "to", false), movementSegments(validateConfig(config)));
+  }
+  // Proper crossings are additional angular events: without these, overlapping
+  // or crossing walls can produce an incorrect edge between endpoint rays.
+  function crossing(a, b) {
+    const det = cross(a.dx, a.dy, b.dx, b.dy);
+    if (Math.abs(det) <= EPS * Math.hypot(a.dx, a.dy) * Math.hypot(b.dx, b.dy)) return null;
+    const qx = b.x - a.x, qy = b.y - a.y;
+    const t = cross(qx, qy, b.dx, b.dy) / det, u = cross(qx, qy, a.dx, a.dy) / det;
+    if (t <= EPS || t >= 1 - EPS || u <= EPS || u >= 1 - EPS) return null;
+    return { x: a.x + t * a.dx, y: a.y + t * a.dy };
+  }
+  function eventsFor(segments) {
+    const points = [];
+    for (const s of segments) points.push(s.a, s.b);
+    const crossings = [];
+    for (let i = 0; i < segments.length; i++) for (let j = i + 1; j < segments.length; j++) {
+      const p = crossing(segments[i], segments[j]); if (p) crossings.push(p);
+    }
+    return { points, crossings };
+  }
+  function polygon(origin, blockers, events, g, radiusFeet = null) {
+    if (radiusFeet === 0) return [{ ...origin }];
+    const scaleY = g.height / g.width;
+    const radiusX = radiusFeet === null ? Infinity : radiusFeet / (5 * g.squaresAcross);
+    const rays = [];
+    const angle = p => Math.atan2(p.y - origin.y, p.x - origin.x);
+    const add = a => { a %= TAU; if (a < 0) a += TAU; rays.push(a); };
+    for (const p of events.points) {
+      if (Math.hypot(p.x - origin.x, p.y - origin.y) <= EPS) continue;
+      const a = angle(p); add(a - ANGLE_EPS); add(a); add(a + ANGLE_EPS);
+    }
+    // For a radius, include circle/segment crossing events and regular physical-angle
+    // samples, so the circular boundary is approximated even on rectangular images.
+    if (radiusFeet !== null) {
+      for (let i = 0; i < 128; i++) {
+        const a = TAU * i / 128; add(Math.atan2(Math.sin(a) / scaleY, Math.cos(a)));
+      }
+      for (const s of blockers) {
+        const x = s.x - origin.x, y = (s.y - origin.y) * scaleY, dx = s.dx, dy = s.dy * scaleY;
+        const A = dx * dx + dy * dy, B = 2 * (x * dx + y * dy), C = x * x + y * y - radiusX * radiusX;
+        const D = B * B - 4 * A * C;
+        if (D < 0 || A === 0) continue;
+        for (const t of [(-B - Math.sqrt(D)) / (2 * A), (-B + Math.sqrt(D)) / (2 * A)]) {
+          if (t >= 0 && t <= 1) add(angle({ x: s.x + t * s.dx, y: s.y + t * s.dy }));
+        }
+      }
+    }
+    const trace = a => {
+      const dx = Math.cos(a), dy = Math.sin(a);
+      let t = Math.min(radiusX / Math.hypot(dx, dy * scaleY),
+        dx > EPS ? (1 - origin.x) / dx : dx < -EPS ? -origin.x / dx : Infinity,
+        dy > EPS ? (1 - origin.y) / dy : dy < -EPS ? -origin.y / dy : Infinity);
+      for (const s of blockers) {
+        const h = hit(origin.x, origin.y, dx, dy, s, t);
+        if (h < t) t = h;
+      }
+      return t;
+    };
+    // Only visible crossings can change the outline. Cast once per crossing;
+    // unlike endpoints they are continuous events, so no offset rays are needed.
+    for (const p of events.crossings) {
+      const length = Math.hypot(p.x - origin.x, p.y - origin.y);
+      if (length > EPS) {
+        const a = angle(p);
+        if (trace(a) >= length - 1e-8) add(a);
+      }
+    }
+    // Cardinal rays also handle a viewer at a map corner, where some boundary
+    // endpoints coincide with the origin.
+    for (let i = 0; i < 4; i++) add(i * Math.PI / 2);
+    rays.sort((a, b) => a - b);
+    const result = [];
+    for (let i = 0; i < rays.length; i++) {
+      const a = rays[i];
+      if (i && a - rays[i - 1] < EPS) continue;
+      const t = trace(a);
+      const p = { x: Math.max(0, Math.min(1, origin.x + t * Math.cos(a))), y: Math.max(0, Math.min(1, origin.y + t * Math.sin(a))) };
+      const last = result[result.length - 1];
+      if (!last || Math.hypot(last.x - p.x, last.y - p.y) > EPS) result.push(p);
+    }
+    if (result.length > 1 && Math.hypot(result[0].x - result.at(-1).x, result[0].y - result.at(-1).y) <= EPS) result.pop();
+    return result;
+  }
+  function createVision(config, grid) {
+    const c = validateConfig(config), g = validateGrid(grid), blockers = sightSegments(c), movers = movementSegments(c);
+    const distance = (a, b) => 5 * g.squaresAcross * Math.hypot(a.x - b.x, (a.y - b.y) * g.height / g.width);
+    const events = eventsFor(blockers.concat(boundary.map(prepare)));
+    // Cache footprints lazily; each light's geometry is independent of the viewer.
+    let lightMasks;
+    const masks = () => lightMasks || (lightMasks = c.lights.filter(l => l.dimFeet > 0).map(l => polygon(l.position, blockers, events, g, l.dimFeet)));
+    function viewerInfo(v) {
+      record(v, ["position", "darkvisionFeet"], "viewer");
+      return { position: point(v.position, "viewer.position"), darkvisionFeet: number(v.darkvisionFeet, 0, LIMITS.radiusFeet, "viewer.darkvisionFeet") };
+    }
+    function classifyPrepared(v, p) {
+      if (!clear(v.position, p, blockers)) return "unseen";
+      let level = levels.indexOf(c.ambient);
+      if (level < 2) for (const l of c.lights) {
+        const d = distance(l.position, p);
+        if (d > l.dimFeet + EPS || !clear(l.position, p, blockers)) continue;
+        const n = l.brightFeet > 0 && d <= l.brightFeet + EPS ? 2 : l.dimFeet > 0 ? 1 : 0;
+        level = Math.max(level, n);
+        if (level === 2) break;
+      }
+      if (v.darkvisionFeet > 0 && distance(v.position, p) <= v.darkvisionFeet + EPS) level = Math.min(2, level + 1);
+      return levels[level];
+    }
+    return Object.freeze({
+      lineOfSight: (a, b) => clear(point(a, "from", false), point(b, "to", false), blockers),
+      canMove: (a, b) => clear(point(a, "from", false), point(b, "to", false), movers),
+      distanceFeet: (a, b) => distance(point(a, "from"), point(b, "to")),
+      classify: (viewer, target) => classifyPrepared(viewerInfo(viewer), point(target, "target", false)),
+      visibility(viewer) {
+        const v = viewerInfo(viewer), losPolygon = polygon(v.position, blockers, events, g);
+        // Visible area is LOS intersected with the union of illumination masks.
+        // Bright/dim ambient needs no mask; dark ambient can have disconnected islands.
+        const illumination = c.ambient !== "dark" ? null : [
+          ...(v.darkvisionFeet > 0 ? [polygon(v.position, blockers, events, g, v.darkvisionFeet)] : []),
+          ...masks()
+        ];
+        // Single polygon where possible; otherwise LOS polygon plus the union masks.
+        const single = illumination === null ? losPolygon : illumination.length === 0 ? [] :
+          c.lights.every(l => l.dimFeet === 0) ? illumination[0] : null;
+        return { polygon: single || losPolygon, losPolygon, illuminationMasks: illumination, singlePolygon: single !== null,
+          classify: target => classifyPrepared(v, point(target, "target", false)) };
+      }
+    });
+  }
+  return Object.freeze({ LIMITS, validateConfig, validateGrid, feetToMapUnits, lineOfSight, canMove, createVision });
+});
