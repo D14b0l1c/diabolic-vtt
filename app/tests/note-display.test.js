@@ -358,3 +358,22 @@ test("a room scene with no arrival, rolls or DM text still renders, and its hero
   assert.equal(state.tokens.length, 1);
   assert.deepEqual([state.tokens[0].map, state.tokens[0].x, state.tokens[0].y], ["/hall", 0.5, 0.5]);
 });
+
+// ---------- A9: checks that apply in every room ----------
+test("the checks under * are offered in every room, also one with no checks of its own", () => {
+  const src = client("room-check-controls.js");
+  const pack = JSON.parse(campText("content/room-checks.json"));
+  let room = "/hall";
+  const rows = vm.runInNewContext(src.slice(src.indexOf("function roomCheckRows()"), src.indexOf("function roomCheckLevel()")) + "\nroomCheckRows", {
+    roomCheckPack: pack, viewMap: () => room,
+    catalog: { maps: [{ name: "00 Start", url: "/hall" }, { name: "07 Skeleton Bone Crypt", url: "/crypt" }] }
+  });
+  assert.ok(!Object.hasOwn(pack.rooms, "00 Start"), "the hall has no rows of its own");
+  assert.deepEqual([...rows().map(r => r.label)], ["Bottle the Essence"]);
+  room = "/crypt";
+  const own = pack.rooms["07 Skeleton Bone Crypt"].map(r => r.label);
+  assert.ok(own.length > 0);
+  assert.deepEqual([...rows().map(r => r.label)], [...own, "Bottle the Essence"]);
+  room = "/nowhere";
+  assert.deepEqual([...rows()], []);
+});
