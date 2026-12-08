@@ -7,7 +7,7 @@ const spells=load("spells"),monsters=load("monsters"),items=load("magic-items"),
 const unique=a=>assert.equal(new Set(a.map(e=>e.id)).size,a.length);
 test("counts match the document",()=>{
  assert.equal(spells.length,319);assert.equal(monsters.length,317);assert.equal(items.length,238);assert.equal(armor.length,13);
- assert.equal(weapons.length,37);assert.equal(gear.length,99);assert.equal(tools.length,35);assert.equal(conditions.length,15);assert.equal(feats.length,1);
+ assert.equal(weapons.length,37);assert.equal(gear.length,109);assert.equal(tools.length,35);assert.equal(conditions.length,15);assert.equal(feats.length,1);
 });
 test("ids are unique",()=>{for(const a of [spells,monsters,items,armor,weapons,gear,tools,conditions])unique(a);});
 test("every spell is complete",()=>{
