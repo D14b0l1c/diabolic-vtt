@@ -95,6 +95,12 @@ body:not(.dm) .dm-only { display: none; }
 .gridrow { display: flex; gap: 10px; margin-top: 4px; font-size: 12px; color: var(--dim); align-items: center; } .gridrow input[type=number] { width: 56px; padding: 2px 4px; }
 /* the DM's two clicks when lining the grid up: a small ring on the picture, in the colour of the preview lines */
 .grid-click-mark { position: absolute; z-index: 5; width: 14px; height: 14px; box-sizing: border-box; border: 2px solid #64dfff; border-radius: 50%; background: #0008; pointer-events: none; }
+/* the measuring ruler (ruler.js): a flat line and a small label over the map, on this screen only */
+#rulerBtn { margin: 4px 8px; } #rulerBtn.on { background: var(--accent); color: #1a0d00; }
+#stage.measuring, #stage.measuring .token { cursor: crosshair; }
+#rulerOverlay { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 4; pointer-events: none; }
+#rulerOverlay line { stroke: var(--accent); stroke-width: 3px; } #rulerOverlay circle { fill: var(--accent); }
+#rulerLabel { position: absolute; z-index: 4; pointer-events: none; white-space: nowrap; background: #120d16f2; color: var(--ink); border: 1px solid var(--accent); border-radius: 6px; padding: 2px 8px; font-size: 13px; }
 .gridnudge { margin: 4px 0; } .gridnudge small { display: block; color: var(--dim); }
 .sel-info { color: var(--accent); font-size: 12px; margin: 0; } .sel-info:not(:empty) { padding: 4px 10px; border-bottom: 1px solid var(--line); }
 .qty { display: flex; gap: 8px; margin-bottom: 4px; font-size: 12px; color: var(--dim); align-items: center; } .qty input[type=number] { width: 48px; padding: 2px 4px; }

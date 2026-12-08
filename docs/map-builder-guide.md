@@ -41,6 +41,10 @@ Saving shares the alignment with the other screens. It also sets the square size
 
 Do not confuse this with **Clear override**. That button removes the saved map configuration override, including its vision and grid changes, and returns to any campaign defaults.
 
+## Measure a distance
+
+The DM and the players each have a **Measure** button above the map. Select it, or press M, then press and drag on the map. A line runs from the centre of the square you started in to the square under the pointer, with a label such as **30 ft (6 squares)**. Each square is five feet and a diagonal step counts as one square. The ruler uses the saved alignment of the room, not an unsaved preview. Letting go clears the line. Only you see it: nothing is sent to the other screens. While Measure is on, dragging does not move the map or a token; the mouse wheel still zooms. Select **Measure** again, or press M or Escape, to go back. Measure is not available while **Edit walls and lights** or **Click two crossings** is open.
+
 ## What a vision setup is
 
 A vision setup tells the game how to work out what a hero can see. It is separate from the map picture. Lines and lights in the picture alone do not tell the game where sight is blocked.
