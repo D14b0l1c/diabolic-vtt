@@ -239,3 +239,122 @@ test("read-aloud text is highlighted by its label or as the first quote of a Sce
   // a labelled quote later in the same text is still highlighted
   assert.equal(count(notes.md("> first\n\n> *Read aloud:* second", { readAloud: true }), /class="readaloud"/g), 2);
 });
+
+// ---------- A6: the DM summary of a room ----------
+function node(tag) {
+  return {
+    tag, dataset: {}, children: [], own: "",
+    set textContent(v) { this.own = String(v); this.children = []; },
+    get textContent() { return this.own + this.children.map(c => typeof c === "string" ? c : c.textContent).join(""); },
+    set innerHTML(v) { throw Error("Unexpected HTML injection: " + v); },
+    append(...c) { this.children.push(...c); }, replaceChildren(...c) { this.children = c; this.own = ""; }
+  };
+}
+const sceneSource = client("encounter-controls.js");
+function sceneApi(extra = {}) {
+  const box = node("section");
+  const api = vm.runInNewContext(sceneSource.slice(sceneSource.indexOf("function renderRoomScene(")) + "\n({ renderRoomScene, sceneParts, sceneResolve, sceneSentences, sceneScaledDC })", {
+    $: () => box, document: { createElement: node }, state: { visits: {} }, send() {}, Scaling,
+    catalog: { monsters: [{ name: "Grim Reaper", lair: "/content/Lairs/18.md" }] }, ...extra
+  });
+  return { box, ...api };
+}
+
+test("a DM summary is split into lines at its labelled parts without changing a word (every real room)", () => {
+  const { sceneParts } = sceneApi();
+  for (const [room, s] of Object.entries(scenes)) {
+    const parts = sceneParts(s.dm);
+    assert.equal(parts.map(p => p.label + p.text).join(" "), s.dm, room);
+    assert.ok(parts.length >= 3, `${room}: ${parts.length} lines`);
+    assert.ok(parts.every(p => (p.label + p.text).length <= 700), `${room}: longest line ${Math.max(...parts.map(p => (p.label + p.text).length))}`);
+    assert.match(parts[0].text, /^(Enter|Heroes enter)/, room);
+    assert.equal(parts[0].kind, "entry", room);
+    assert.ok(parts.some(p => p.kind === "essence"), room + " has an Essence line");
+  }
+});
+
+test("room 18: the summary is a list with its labelled parts, DCs, dice and HP worked out for the current level", () => {
+  const room = "18 Grim Reaper Crossroad", scene = { ...scenes[room], title: "Grim Reaper Crossroad" };
+  const { box, renderRoomScene, sceneParts } = sceneApi({ roomScene: () => scene });
+  const map = { name: room, note: "/content/Lairs/18.md" };
+  renderRoomScene(map, 5);
+  const list = box.children.find(e => e.tag === "ul");
+  assert.ok(list, "the summary is a list");
+  assert.equal(list.className, "scene-dm");
+  const lines = list.children.map(li => li.textContent);
+  assert.equal(lines.length, sceneParts(scene.dm).length);
+  assert.ok(lines.length >= 10 && lines.length <= 16, String(lines.length));
+  assert.equal(lines[0], "Enter through the south Road of Return; stage heroes on the accessible south corridor.");
+  const labels = list.children.map(li => li.children[0] && li.children[0].tag === "b" ? li.children[0].textContent : "");
+  for (const l of ["The Sands of Mortality activates only with the Hourglass twist:", "A friendly face twist:", "Crossroads twist:", "On repeat visits"]) assert.ok(labels.includes(l), l);
+  const kinds = list.children.map(li => li.className);
+  for (const k of ["scene-entry", "scene-setup", "scene-twist", "scene-repeat", "scene-essence", "scene-clue", "scene-exit"]) assert.ok(kinds.includes(k), k);
+  assert.match(lines[lines.length - 1], /^The south Road of Return opens to the hall;/);
+  // L 5: H 3, medium DC 13, hard DC 16, the Reaper's save DC 12, hourglass HP 10 + 2 x 5
+  const text = lines.join(" ");
+  assert.match(text, /a DC 13 Arcana or Religion check, or destroy the hourglass \(AC 12, HP 20, immune to poison and psychic\)/);
+  assert.match(text, /make a DC 12 Wisdom save or become frightened/);
+  assert.match(text, /DC 13 Religion or observation reveals/);
+  assert.match(text, /DC 16 Dexterity save against 3d10 necrotic damage/);
+  assert.ok(!/\b(medium|hard|scaled|easy)\b|\bH d\d|2L/.test(text), text);
+  // each worked-out number carries its formula
+  const calc = list.children.flatMap(li => li.children.flatMap(c => typeof c === "string" ? [] : c.tag === "b" ? c.children : [c])).filter(c => c.className === "calc");
+  const tips = Object.fromEntries(calc.map(c => [c.textContent, c.title]));
+  assert.equal(tips["DC 13"], "medium DC = 12 + L/3 (rounded down) at L 5 = 13");
+  assert.equal(tips["DC 16"], "hard DC = 14 + L/2 (rounded down) at L 5 = 16");
+  assert.equal(tips["DC 12"], "scaled DC = the room monster's save DC at L 5 = 12");
+  assert.equal(tips["HP 20"], "HP 10 + 2L at L 5 = 20");
+  assert.equal(tips["3d10"], "H d10: H = half of L, rounded up = 3 at L 5");
+  // the numbers follow the level, and the scene text itself is never edited
+  renderRoomScene(map, 12);
+  const at12 = box.children.find(e => e.tag === "ul").children.map(li => li.textContent).join(" ");
+  assert.match(at12, /a DC 16 Arcana or Religion check, or destroy the hourglass \(AC 12, HP 34,/);
+  assert.match(at12, /DC 20 Dexterity save against 6d10 necrotic/);
+  assert.equal(scene.dm, scenes[room].dm);
+});
+
+test("level formulas resolve with the campaign's scaling helper; text that is not a formula is left alone", () => {
+  const { sceneResolve } = sceneApi();
+  const flat = (t, L, scaled = null) => sceneResolve(t, L, scaled).map(s => s.text).join("");
+  assert.equal(flat("easy Investigation, one attempt; easy Dexterity save, H d6 bludgeoning", 4), "DC 11 Investigation, one attempt; DC 11 Dexterity save, 2d6 bludgeoning");
+  assert.equal(flat("Dexterity (Performance or Acrobatics), medium DC; on a failure H d8 necrotic", 9), "Dexterity (Performance or Acrobatics), DC 15; on a failure 5d8 necrotic");
+  assert.equal(flat("swing up to 30 ft. with an easy Acrobatics check", 1), "swing up to 30 ft. with a DC 10 Acrobatics check");
+  assert.equal(flat("returns once with H HP; control (AC 12, HP 5 + H); cauldron (AC 12, HP 10 + 2L)", 7), "returns once with 4 HP; control (AC 12, HP 9); cauldron (AC 12, HP 24)");
+  assert.equal(flat("is grappled (scaled escape DC); Strength check at scaled DC to escape", 6, 13), "is grappled (escape DC 13); Strength check at DC 13 to escape");
+  for (const L of [1, 4, 5, 10, 11, 20]) {
+    const [easy, medium, hard] = Scaling.traps(L).map(t => t.dc);
+    assert.equal(flat("easy DC, medium DC, hard DC", L), `DC ${easy}, DC ${medium}, DC ${hard}`);
+  }
+  // a "scaled" DC without a room monster to take it from stays as written
+  assert.equal(flat("a scaled Wisdom save", 3, null), "a scaled Wisdom save");
+  // plain words, level ranges and numbers that are already final are not touched
+  for (const same of ["This fight is hard on low levels.", "A medium creature; at L1–2 use the harmless omen.", "its Wisdom save, DC 10", "The sheet music (AC 10, 5 HP)", "medium DC 12 + floor(L/3)", "one reserve per Doll at L20 (AC 10, HP 5 each)"])
+    assert.equal(flat(same, 8, 14), same);
+  assert.deepEqual(JSON.parse(JSON.stringify(sceneResolve("no numbers here", 3, 11))), [{ text: "no numbers here" }]);
+});
+
+test("the scaled DC of a room comes from its own monster's profile", () => {
+  const map = { name: "18 Grim Reaper Crossroad", note: "/content/Lairs/18.md" };
+  assert.equal(sceneApi().sceneScaledDC(map, 6), Scaling.build(null, 6).dc);
+  const profCache = { "Grim Reaper": { scaling: { dc: { base: 12, levelDivisor: 2 } } } };
+  assert.equal(sceneApi({ profCache }).sceneScaledDC(map, 6), 15);
+  assert.equal(sceneApi().sceneScaledDC({ name: "00 Start", note: "/content/Lairs/00.md" }, 6), null);
+});
+
+test("a room scene with no arrival, rolls or DM text still renders, and its heroes still get a square", () => {
+  const scene = { title: "Start", player: "Candles gutter in the entrance hall." };
+  const { box, renderRoomScene } = sceneApi({ roomScene: () => scene });
+  renderRoomScene({ name: "00 Start", note: "/content/Lairs/00%20Start.md" }, 3);
+  assert.deepEqual(box.children.map(e => e.textContent), ["Start: this room at a glance", "Players see: Candles gutter in the entrance hall.",
+    "Checks and saves for this room are under Room-specific checks. Monster attacks and powers are under Monster combat."]);
+  // server: placing a hero in a room whose scene has no arrival falls back to the free square nearest the middle
+  const state = { tokens: [], grid: {} };
+  const put = vm.runInNewContext(server.slice(server.indexOf("function putSheetToken("), server.indexOf("let saveTimer")) + "\nputSheetToken", {
+    state, crypto: { randomUUID: () => "t1" }, heroUrl: () => "/hero.png",
+    catalog: () => ({ maps: [{ name: "00 Start", url: "/hall", cols: 20, width: 100, height: 100 }] }),
+    roomScenes: () => ({ "00 Start": scene }), freeSquare: (map, x, y) => ({ x, y })
+  });
+  put({ id: "s1", name: "Hero", owner: "p" }, "/hall");
+  assert.equal(state.tokens.length, 1);
+  assert.deepEqual([state.tokens[0].map, state.tokens[0].x, state.tokens[0].y], ["/hall", 0.5, 0.5]);
+});
