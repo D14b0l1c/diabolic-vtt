@@ -354,6 +354,17 @@ button:disabled { opacity: .4; cursor: default; }
 .clock-set select { width: auto; }
 button.danger { border-color: #c0392b; color: #ff7b6b; }
 #roomSceneBox { margin: 8px 0; font-size: 12px; }
+/* the DM summary of a room as a short list; a worked-out number (DC, dice, HP) shows its formula on hover */
+#roomSceneBox ul.scene-dm { margin: 4px 0; padding-left: 16px; } #roomSceneBox ul.scene-dm li { margin: 4px 0; }
+.calc { border-bottom: 1px dotted var(--dim); cursor: help; }
+/* note text: links to other notes, task items, rules, code, pictures and the lines above the first section */
+.note-body a, #mpanel details a { color: var(--accent); } a.wl { cursor: pointer; }
+.note-body ul ul, .note-body ul ol, .note-body ol ul, .note-body ol ol { margin: 0; padding-left: 16px; }
+li.task { list-style: none; } li.task input { margin: 0 4px 0 0; vertical-align: middle; }
+.note-body hr, #mpanel details hr { border: 0; border-top: 1px solid var(--line); margin: 6px 0; }
+.note-body code, #mpanel details code { font-family: ui-monospace, Consolas, monospace; background: #ffffff14; border-radius: 3px; padding: 0 3px; }
+img.note-img { max-width: 100%; height: auto; border-radius: 4px; }
+.note-intro { margin: 4px 0 6px; padding: 2px 6px; border-left: 2px solid var(--line); }
 /* DM character list in groups (heroes, NPCs, monsters); a companion sits under its hero */
 .char-group { margin: 8px 0 2px; font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: var(--dim); }
 .char.comp { margin-left: 12px; border-left: 2px solid var(--line); }

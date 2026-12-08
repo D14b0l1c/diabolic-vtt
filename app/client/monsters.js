@@ -82,8 +82,8 @@ function renderMonster() {
     }
   }
   const enc = lairMd && section(lairMd, "Encounter setup");
-  if (enc) html += `<details><summary>Lair encounter setup</summary>${md(enc)}</details>`;
-  if (monsterMd) html += `<details><summary>Monster page</summary>${md(monsterMd)}</details>`;
+  if (enc) html += `<details><summary>Lair encounter setup</summary>${md(enc, { base: monster.lair })}</details>`;
+  if (monsterMd) html += `<details><summary>Monster page</summary>${md(monsterMd, { base: monster.note })}</details>`;
   else html += `<p class="hint">Loading the monster page...</p>`;
   $("#mpanel").innerHTML = html;
 }
