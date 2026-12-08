@@ -1,6 +1,9 @@
 "use strict";
 // Shared committed grid controls gameplay; the local draft only changes the painted overlay.
 let alignmentMap=null, alignmentDraft=null, alignmentStamp=null;
+// The last programmatically displayed value and its exact source, per field.
+// A typed edit invalidates only that field's retained precision.
+let alignmentExact={};
 function currentMapGrid(){
   const map=catalog.maps.find(m=>m.url===viewMap());
   const width=W(),height=Hh(),columns=cols();
@@ -25,9 +28,7 @@ function refreshGridAlignment(url){
   alignmentMap=url;alignmentStamp=stamp;alignmentDraft=null;
   endClickAlign(false);clearClickMarks();
   const g=currentMapGrid();
-  $("#gridSquarePx").value=g.squareSizePx;
-  $("#gridOffsetX").value=g.offsetXPx;
-  $("#gridOffsetY").value=g.offsetYPx;
+  writeAlignmentFields(g);
   $("#gridAlignmentStatus").textContent="Preview changes are only visible to you until saved.";
   drawGrid();
 }
@@ -41,7 +42,10 @@ function paintGridAlignment(on){
 function readAlignment(){
   const fields=["#gridSquarePx","#gridOffsetX","#gridOffsetY"];
   if(fields.some(k=>$(k).value.trim()===""))throw Error("Enter all three grid values.");
-  const [squareSizePx,offsetXPx,offsetYPx]=fields.map(k=>Number($(k).value));
+  const [squareSizePx,offsetXPx,offsetYPx]=fields.map(k=>{
+    const held=alignmentExact[k],text=$(k).value;
+    return held&&held.text===text?held.number:Number(text);
+  });
   const grid={squareSizePx,offsetXPx,offsetYPx},g=MapGrid.createGrid(W(),Hh(),cols(),grid);
   if(g.lastCol<0||g.lastRow<0)throw Error("The map must contain at least one complete square.");
   return grid;
@@ -81,6 +85,16 @@ async function saveGridAlignment(reset){
 // The DM clicks two places where grid lines cross in the art. GridClickAlign turns them into the three values above, which are
 // then previewed and saved exactly like typed ones: nothing leaves this screen before Save alignment.
 const alignmentFields=["#gridSquarePx","#gridOffsetX","#gridOffsetY"];
+function writeAlignmentFields(grid){
+  alignmentExact={};
+  for(const [i,key] of ["squareSizePx","offsetXPx","offsetYPx"].entries()){
+    const id=alignmentFields[i],number=grid[key];
+    // Keep old script-only fallback working when the optional click helper
+    // is not present; the real page loads it before this panel.
+    $(id).value=typeof GridClickAlign==="object"&&typeof GridClickAlign.formatField==="function"?GridClickAlign.formatField(number):number;
+    alignmentExact[id]={number,text:$(id).value};
+  }
+}
 let clickAlign=null, clickMarks=[]; // clickAlign while choosing: the clicks so far and what the panel showed before
 function clickControls(){
   return alignmentControls()&&typeof GridClickAlign==="object"&&
@@ -97,7 +111,7 @@ function markClick(p,scale){
 function startClickAlign(){
   if(!clickControls()||clickAlign)return;
   clearClickMarks();
-  clickAlign={points:[],values:alignmentFields.map(k=>$(k).value),draft:alignmentDraft,status:$("#gridAlignmentStatus").textContent};
+  clickAlign={points:[],values:alignmentFields.map(k=>$(k).value),exact:{...alignmentExact},draft:alignmentDraft,status:$("#gridAlignmentStatus").textContent};
   $("#gridClickStart").disabled=true;$("#gridClickCancel").hidden=false;$("#stage").style.cursor="crosshair";
   $("#gridAlignmentStatus").textContent="Click the first crossing on the map. Esc cancels.";
   if($("#gridClickCancel").focus)$("#gridClickCancel").focus();
@@ -111,13 +125,11 @@ function endClickAlign(restore){
   if(!restore)return;
   clearClickMarks();
   alignmentFields.forEach((k,i)=>{$(k).value=old.values[i];});
-  alignmentDraft=old.draft;$("#gridAlignmentStatus").textContent=old.status;
+  alignmentExact=old.exact;alignmentDraft=old.draft;$("#gridAlignmentStatus").textContent=old.status;
   drawGrid();
 }
 function setAlignment(grid,note){
-  $("#gridSquarePx").value=grid.squareSizePx;
-  $("#gridOffsetX").value=grid.offsetXPx;
-  $("#gridOffsetY").value=grid.offsetYPx;
+  writeAlignmentFields(grid);
   previewAlignment();
   if(note&&alignmentDraft)$("#gridAlignmentStatus").textContent=note;
 }
@@ -149,12 +161,19 @@ function nudgeAlignment(change){
   if(!alignmentControls()||typeof GridClickAlign!=="object")return;
   try{
     if(alignmentFields.some(k=>$(k).value.trim()===""))throw Error("Enter all three grid values.");
-    const [squareSizePx,offsetXPx,offsetYPx]=alignmentFields.map(k=>Number($(k).value));
+    // Read exact numbers for untouched fields, not their rounded labels.
+    const [squareSizePx,offsetXPx,offsetYPx]=alignmentFields.map(k=>{
+      const held=alignmentExact[k],text=$(k).value;
+      return held&&held.text===text?held.number:Number(text);
+    });
     setAlignment(GridClickAlign.nudge({squareSizePx,offsetXPx,offsetYPx},change));
   }catch(e){$("#gridAlignmentStatus").textContent=e.message;}
 }
 if(typeof $==="function"){
-  for(const id of alignmentFields)if($(id))$(id).oninput=previewAlignment;
+  for(const id of alignmentFields)if($(id))$(id).oninput=()=>{
+    delete alignmentExact[id];
+    previewAlignment();
+  };
   if($("#gridAlignmentSave"))$("#gridAlignmentSave").onclick=()=>saveGridAlignment(false);
   if($("#gridAlignmentReset"))$("#gridAlignmentReset").onclick=()=>saveGridAlignment(true);
   if($("#gridClickStart"))$("#gridClickStart").onclick=startClickAlign;

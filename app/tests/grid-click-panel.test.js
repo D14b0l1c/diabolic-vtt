@@ -340,3 +340,64 @@ test("a player cannot enter the mode or step the grid", () => {
   assert.equal(vm.runInContext("currentMapGrid().squareSizePx", ctx), 50);
   vm.runInContext("startClickAlign(); nudgeAlignment({dx:1}); endClickAlign(true)", ctx);
 });
+
+test("fractional clicks and nudges display two decimals without changing the preview or saved precision",async()=>{
+ const p=page(),G=require("../client/grid-click-align");
+ const a={x:130.123456,y:95.654321},b={x:182.47012023818732,y:a.y};
+ p.el.gridClickSquares.value=3;p.el.gridClickStart.onclick();p.press(a.x,a.y);p.press(b.x,b.y);
+ const exact=G.fromTwoPoints({a,b,squaresBetween:3,width:1000,height:800});
+ const fields=g=>[g.squareSizePx,g.offsetXPx,g.offsetYPx];
+ const check=g=>{
+   assert.deepEqual(p.fields(),fields(g).map(G.formatField));
+   assert.deepEqual(fields(p.draft()),fields(g));
+   assert.equal(p.el.tokens.style.backgroundSize,g.squareSizePx+"px "+g.squareSizePx+"px");
+   assert.equal(p.el.tokens.style.backgroundPosition,g.offsetXPx+"px "+g.offsetYPx+"px");
+ };
+ check(exact);
+ p.el.gridNudgeRight.onclick({shiftKey:true});
+ const nudged=G.nudge(exact,{dx:.25});check(nudged);
+ p.el.gridNudgeSmaller.onclick({});
+ const smaller=G.nudge(nudged,{dSize:-.25});check(smaller);
+ // Editing one displayed number, even to the same displayed text,
+ // makes that one number authoritative, not the rounded neighbours.
+ p.type("gridOffsetX",p.fields()[1]);
+ const typed={...smaller,offsetXPx:Number(G.formatField(smaller.offsetXPx))};
+ assert.deepEqual(fields(p.draft()),fields(typed));
+ p.el.gridNudgeDown.onclick({});
+ const final=G.nudge(typed,{dy:1});check(final);
+ await p.el.gridAlignmentSave.onclick();
+ const post=p.fetched.find(f=>f.options.method==="POST");
+ assert.deepEqual(JSON.parse(post.options.body).configuration.grid,final);
+ assert.deepEqual(p.catalog.maps[0].calibration,final);
+ assert.deepEqual(p.fields(),fields(final).map(G.formatField));
+ // Saving again without typing must not round the committed values.
+ await p.el.gridAlignmentSave.onclick();
+ const posts=p.fetched.filter(f=>f.options.method==="POST");
+ assert.deepEqual(JSON.parse(posts[1].options.body).configuration.grid,final);
+});
+
+test("cancel restores precise field sources as well as the displayed text",async()=>{
+ const p=page(),G=require("../client/grid-click-align");
+ const a={x:130.123456,y:95.654321},b={x:182.47012023818732,y:a.y};
+ p.el.gridClickSquares.value=3;p.el.gridClickStart.onclick();p.press(a.x,a.y);p.press(b.x,b.y);
+ const exact=G.fromTwoPoints({a,b,squaresBetween:3,width:1000,height:800}),before=p.fields();
+ p.el.gridClickStart.onclick();p.press(200,200);
+ p.type("gridOffsetX","0");p.el.gridNudgeDown.onclick({});
+ p.key("Escape");
+ assert.deepEqual(p.fields(),before);
+ p.el.gridNudgeRight.onclick({});
+ const final=G.nudge(exact,{dx:1});
+ await p.el.gridAlignmentSave.onclick();
+ assert.deepEqual(JSON.parse(p.fetched.find(f=>f.options.method==="POST").options.body).configuration.grid,final);
+});
+
+test("rounded offset that looks equal to square size remains valid until typed",async()=>{
+ const p=page(),G=require("../client/grid-click-align");
+ const exact={squareSizePx:40.004,offsetXPx:40.003,offsetYPx:0.004};
+ p.catalog.maps[0].calibration=exact;p.ctx.refreshGridAlignment("/m");
+ assert.deepEqual(p.fields(),["40","40","0"]);
+ await p.el.gridAlignmentSave.onclick();
+ assert.deepEqual(JSON.parse(p.fetched.find(f=>f.options.method==="POST").options.body).configuration.grid,exact);
+ p.type("gridOffsetX","40.004");
+ assert.equal(p.draft(),null);
+});

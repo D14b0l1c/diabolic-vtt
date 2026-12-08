@@ -44,5 +44,10 @@
     return {squareSizePx,offsetXPx:wrap(finite(calibration.offsetXPx+finite(dx,"Horizontal adjustment"),"Horizontal offset"),squareSizePx),
       offsetYPx:wrap(finite(calibration.offsetYPx+finite(dy,"Vertical adjustment"),"Vertical offset"),squareSizePx)};
   }
-  return Object.freeze({fromTwoPoints,nudge});
+  // Display only. Never use this string as the calibration itself.
+  function formatField(value){
+    finite(value,"Alignment value");
+    return String(Number(value.toFixed(2)));
+  }
+  return Object.freeze({fromTwoPoints,nudge,formatField});
 });
