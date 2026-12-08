@@ -213,12 +213,13 @@ function switchHero(id) {
   return s;
 }
 // The DM's Online list shows which hero each player is playing. The browser stays the source of that choice; the server is
-// only told, when the choice or the connection changes, and keeps it for as long as the player is connected.
+// only told, when the choice or the connection changes, and keeps it for this screen's connection for as long as it lasts.
+// The connection id from the hello goes with it, so two screens under one name each keep their own hero.
 function tellPlaying() {
-  if (isDM()) return;
+  if (isDM() || !connection) return; // nothing to tell before the server's hello
   const p = playing(), id = p ? p.id : "";
   if (toldPlaying === id) return;
-  toldPlaying = id; send({ type: "playing", id });
+  toldPlaying = id; send({ type: "playing", id, connection });
 }
 // the panel still shows a hero other than the one being played
 const panelStale = (shown, s) => !!shown && !!s && shown !== s.id;

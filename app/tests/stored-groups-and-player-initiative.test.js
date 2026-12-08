@@ -35,7 +35,7 @@ function game() {
   const source = [between("// ---------- what each screen may see", "// ---------- character sheets"), between("const num =", "const CONDS ="),
     between("function putSheetToken(", "let saveTimer"), between("function tokenInitMod(", "// ---------- actions ----------"),
     between("function act(a)", "// ---------- http ----------")].join("\n");
-  const api = vm.runInNewContext(source + "\n({ act, viewFor, clients, playingBy, presenceUsers })", {
+  const api = vm.runInNewContext(source + "\n({ act, viewFor, clients, presenceUsers })", {
     state, require: appRequire, save() {}, fs: { writeFileSync() {} }, path, DATA: "/test", CONDS: ["bloodied", "prone"], console,
     crypto: { randomUUID: () => crypto.randomUUID(), randomBytes: n => crypto.randomBytes(n), randomInt: () => (dice.next.length ? dice.next.shift() : 10) },
     catalog: () => CATALOG, roomScenes: () => ({}), validMap: url => MAPS.some(m => m.url === url),
@@ -46,7 +46,7 @@ function game() {
   const dm = a => api.act({ ...a, role: "dm", who: "DM" });
   const player = (who, a) => api.act({ ...a, role: "player", who });
   // somebody with the page open
-  const join = (name, isDm) => { const c = { name, dm: !!isDm, got: [], res: { write: s => c.got.push(JSON.parse(s.slice(6))) } }; api.clients.add(c); return c; };
+  const join = (name, isDm) => { const c = { id: crypto.randomUUID(), heroId: null, name, dm: !!isDm, got: [], res: { write: s => c.got.push(JSON.parse(s.slice(6))) } }; api.clients.add(c); return c; };
   const sheet = id => state.sheets.find(s => s.id === id);
   const token = id => state.tokens.find(t => t.sheetId === id);
   const texts = () => state.chat.map(e => e.text || (e.roll && e.label));
@@ -156,24 +156,27 @@ test("the server is told which hero each connected player is playing; it is pres
   const g = game(); g.party();
   const dmScreen = g.join("DM", true), one = g.join("Player one");
   const before = JSON.stringify(g.state);
-  g.player("Player one", { type: "playing", id: "hero-002" });
+  g.player("Player one", { type: "playing", id: "hero-002", connection: one.id });
   assert.equal(JSON.stringify(g.state), before, "nothing in the saved game changes");
+  assert.equal(one.heroId, "hero-002", "kept on that screen's connection");
   assert.deepEqual(plain(g.presenceUsers()), [{ name: "DM", dm: true }, { name: "Player one", dm: false, playing: "hero-002" }]);
   assert.deepEqual(dmScreen.got.at(-1), { type: "presence", users: [{ name: "DM", dm: true }, { name: "Player one", dm: false, playing: "hero-002" }] });
   assert.equal(dmScreen.got.some(m => m.type === "state"), false, "no state update is sent for it");
   // never an NPC, a monster or a hero that is gone; the DM plays nobody; choosing nobody clears it
-  g.player("Player one", { type: "playing", id: "pet-0001" });
+  g.player("Player one", { type: "playing", id: "pet-0001", connection: one.id });
   assert.deepEqual(plain(g.presenceUsers())[1], { name: "Player one", dm: false });
-  g.player("Player one", { type: "playing", id: "hero-001" });
-  g.dm({ type: "playing", id: "hero-003" });
+  g.player("Player one", { type: "playing", id: "hero-001", connection: one.id });
+  g.dm({ type: "playing", id: "hero-003", connection: dmScreen.id });
+  assert.equal(dmScreen.heroId, null, "the DM's connection has no hero");
   assert.deepEqual(plain(g.presenceUsers()), [{ name: "DM", dm: true }, { name: "Player one", dm: false, playing: "hero-001" }]);
   g.dm({ type: "sheetDelete", id: "hero-001" });
   assert.deepEqual(plain(g.presenceUsers())[1], { name: "Player one", dm: false });
   // it is forgotten when the player leaves
-  g.player("Player one", { type: "playing", id: "hero-002" });
+  g.player("Player one", { type: "playing", id: "hero-002", connection: one.id });
   g.clients.delete(one);
   assert.deepEqual(plain(g.presenceUsers()), [{ name: "DM", dm: true }]);
-  assert.equal(g.playingBy.size, 0);
+  assert.throws(() => g.player("Player one", { type: "playing", id: "hero-002", connection: one.id }), /not connected/, "a connection that is gone is not known any more");
+  assert.throws(() => g.player("Player one", { type: "playing", id: "hero-002" }), /not connected/, "and neither is no connection at all");
   // the DM's Online list, in words
   const sheets = [{ id: "a", name: "Test Hero A", owner: "Player 1" }, { id: "b", name: "Test Hero B", owner: "Player 1" }, { id: "c", name: "Hero C", owner: "Player 2" }, { id: "w", name: "Wolf", owner: "Player 1", role: "npc" }];
   assert.equal(Cues.presenceLine({ name: "Player 1", playing: "a" }, sheets), "Player 1 (player) — playing Test Hero A (also owns Test Hero B)");

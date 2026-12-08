@@ -419,7 +419,9 @@ function engineBundle() {
 
 // ---------- what each screen may see ----------
 const clients = new Set();
-const playingBy = new Map(); // player name -> the hero that player's screen shows right now. Presence only: never saved.
+// Every screen has its own connection (c.id, told to that screen alone) and its own hero (c.heroId, the sheet that screen shows
+// right now). Two screens under one name each keep their own. It lives on the connection only: gone when the screen leaves, never saved.
+let heroPicks = 0; // counts hero choices, so the newest one of a name can be told
 const isMonster = t => t.kind !== "player" && !t.sheetId;
 // every hero's expedition group number (1 when the DM has not chosen one). Companions have none: they go with their hero.
 function teamOf(id) { const of = state.teams || {}; return (Object.hasOwn(of, id) && num(of[id], 1, 6, 1)) || 1; } // only a number stored for that hero counts
@@ -500,9 +502,11 @@ function channel(a) { // "public" | "dm" | "to:<name>" | "group:<id>"
 }
 // who is connected, and for a player the hero their screen shows (when they have told us and it is still a hero)
 function presenceUsers() {
-  const here = new Set([...clients].map(c => c.name));
-  for (const n of [...playingBy.keys()]) if (!here.has(n)) playingBy.delete(n);
-  const hero = n => { const id = playingBy.get(n); return id && state.sheets.some(s => s.id === id && !s.role) ? { playing: id } : {}; };
+  // one line for each name: when two screens share a name, the hero chosen last is the one shown
+  const hero = n => {
+    const c = [...clients].filter(c => !c.dm && c.name === n && c.heroId && state.sheets.some(s => s.id === c.heroId && !s.role)).sort((a, b) => b.heroPick - a.heroPick)[0];
+    return c ? { playing: c.heroId } : {};
+  };
   return [...new Map([...clients].filter(c => c.name).map(c => [c.name, { name: c.name, dm: c.dm, ...(c.dm ? {} : hero(c.name)) }])).values()];
 }
 // A name nobody connected has and no sheet belongs to, so two people who typed no name do not share one (and each other's heroes).
@@ -726,11 +730,14 @@ function act(a) {
       break;
     }
     case "remove": dropTokens(state.tokens.filter(t => t.id === a.id)); break;
-    // which hero a player's screen shows: told to the DM's Online list, not saved, no state change
+    // which hero a player's screen shows: kept for that screen's connection, told to the DM's Online list, not saved, no state change
     case "playing": {
-      if (dm) return;
+      if (dm) return; // the DM plays no hero
+      const c = typeof a.connection === "string" && a.connection ? [...clients].find(c => c.id === a.connection) : null;
+      if (!c || c.dm || c.name !== who) throw Error("This screen is not connected under that name. Reload the page.");
       const sh = state.sheets.find(s => s.id === a.id && !s.role);
-      if (sh) playingBy.set(who, sh.id); else playingBy.delete(who);
+      c.heroId = sh ? sh.id : null; // viewFor(c) will read c.heroId for what this screen's hero can see
+      c.heroPick = ++heroPicks;
       presence(); return;
     }
     // ----- expedition groups: the DM gives each hero a group number (1-6); it is stored with the game -----
@@ -1648,10 +1655,11 @@ http.createServer((req, res) => {
 function route(req, res, url, p) {
   if (p === "/api/events") {
     res.writeHead(200, { "Content-Type": "text/event-stream", "Cache-Control": "no-cache", Connection: "keep-alive" });
-    const c = { res, dm: url.searchParams.get("role") === "dm", name: clean(url.searchParams.get("name")), device: clean(url.searchParams.get("device"), 40) };
+    const c = { res, id: crypto.randomUUID(), heroId: null, dm: url.searchParams.get("role") === "dm", name: clean(url.searchParams.get("name")), device: clean(url.searchParams.get("device"), 40) };
     if (url.searchParams.get("guest") === "1") c.name = guestNameFor(c.name, c.device);
-    // you: the name this screen is connected under (a guest's may differ from the one it asked for)
-    send(c, { type: "hello", you: { name: c.name }, catalog: catalogFor(c), state: { ...viewFor(c), chat: state.chat.filter(e => canSee(e, c)) } });
+    // you: the name this screen is connected under (a guest's may differ from the one it asked for) and its connection id,
+    // which only this screen is told and which it sends back with its hero choice
+    send(c, { type: "hello", you: { name: c.name, connection: c.id }, catalog: catalogFor(c), state: { ...viewFor(c), chat: state.chat.filter(e => canSee(e, c)) } });
     clients.add(c); presence(); req.on("close", () => { clients.delete(c); presence(); }); return;
   }
   const lt = p.match(/^\/letter\/([A-Z0-9_])-(\d{1,3})\.svg$/);
