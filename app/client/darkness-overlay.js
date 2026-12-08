@@ -48,7 +48,12 @@ const DarknessOverlay=(function(){
     ctx.setTransform(canvas.width/width,0,0,canvas.height/height,0,0); // drawn in picture pixels
     ctx.clearRect(0,0,width,height);
     const seen=remembered(from.explored);
-    try{DarknessDraw.draw(ctx,{shape:sight,width,height,explored:seen?seen.fog:undefined,grid:seen?seen.grid:undefined});}
+    try{
+      // sight.hide: the squares the DM hid by hand, written like the explored ones. If they cannot be read nothing is shown.
+      let hid=null;
+      if(sight.hide!==undefined){hid=remembered(sight.hide);if(!hid)throw new Error("The hidden areas could not be read");}
+      DarknessDraw.draw(ctx,{shape:sight,width,height,explored:seen?seen.fog:undefined,grid:seen?seen.grid:hid?hid.grid:undefined,hidden:hid?hid.fog.exploredNotVisible:undefined});
+    }
     catch(e){
       // a shape that cannot be drawn shows nothing of the room, never all of it
       ctx.setTransform(canvas.width/width,0,0,canvas.height/height,0,0);

@@ -167,6 +167,22 @@ test("explored squares that cannot be read are left out: all that is not seen is
   assert.deepEqual(p.canvas().ops.slice(-2), [["fillStyle", "#111318"], ["fillRect", 0, 0, 1000, 1000]]);
 });
 
+test("squares the DM hid by hand come in the sight and are handed on; if they cannot be read the room is covered", () => {
+  const p = page({ state: { sight: { ...SIGHT, hide: encoded(GRID, [5, 6]) } } });
+  p.render();
+  assert.deepEqual(p.plain(p.calls[0].hidden), [5, 6]);
+  assert.deepEqual(p.plain(p.calls[0].grid), GRID, "the grid comes along without explored squares too");
+  p.set({ explored: encoded(GRID, squares) });
+  p.render();
+  assert.deepEqual([p.plain(p.calls[1].hidden), p.plain(p.calls[1].explored.exploredNotVisible)], [[5, 6], squares]);
+  for (const hide of [encoded({ squaresAcross: 25, width: 1000, height: 1000 }, [1]), "E1:20:20:nonsense", 7, null]) {
+    const q = page({ state: { sight: { ...SIGHT, hide }, explored: encoded(GRID, squares) } });
+    q.render();
+    assert.equal(q.calls.length, 0, String(hide));
+    assert.deepEqual(q.canvas().ops.slice(-2), [["fillStyle", "#111318"], ["fillRect", 0, 0, 1000, 1000]]);
+  }
+});
+
 test("with the real darkness-draw.js: flat fills only, clipped to what is not seen", () => {
   const p = page({ spy: false, state: { sight: SIGHT, explored: encoded(GRID, squares) } });
   p.render();

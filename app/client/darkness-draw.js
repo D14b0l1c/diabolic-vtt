@@ -6,6 +6,8 @@
   // Call on a dedicated, already-cleared map overlay context in picture
   // coordinates. No clearing, compositing, transforms or DOM access here.
   // explored is fogFor's result (only exploredNotVisible is used).
+  // hidden: squares the DM hid by hand. They are never left clear, wherever
+  // the sight polygons lie: dark, or the lighter shade where also explored.
   // A packed polygon (engine/sight-shape.js): five base-64 digits a point,
   // x*16384+y in integers of 1/10000. Anything else is refused.
   const DIGITS="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
@@ -46,7 +48,7 @@
       return {los:poly(r.los),lit:r.lit.map(lit)};
     });
   }
-  function draw(ctx,{shape,width,height,explored,grid,style={}}){
+  function draw(ctx,{shape,width,height,explored,grid,hidden,style={}}){
     if(!Number.isFinite(width)||width<=0||!Number.isFinite(height)||height<=0)throw new RangeError("Invalid canvas size");
     const regions=regionsOf(shape);
     const dark=style.dark??"#111318",remembered=style.explored??"rgba(17,19,24,0.55)";
@@ -80,25 +82,38 @@
       outside(r.los,next);
       inside(r.los,()=>outsideMasks(r.lit,0,next));
     }
-    const cells=explored?.exploredNotVisible??[];
-    let cellPath=()=>{};
-    if(cells.length){
+    const cells=explored?.exploredNotVisible??[],hid=[...new Set(hidden??[])];
+    // the path of a list of squares, each named once
+    let squares=()=>()=>{};
+    if(cells.length||hid.length){
       if(!grid)throw new TypeError("Grid required for explored squares");
       const w=grid.width,h=grid.height,s=grid.squareSizePx??w/grid.squaresAcross,x=grid.offsetXPx??0,y=grid.offsetYPx??0;
       if(![w,h,s,x,y].every(Number.isFinite)||w<=0||h<=0||s<=0||x<0||y<0||x>=s||y>=s)throw new RangeError("Invalid exploration grid");
       const whole=n=>Math.floor(n+8*Number.EPSILON*Math.max(1,Math.abs(n)));
-      const cols=whole((w-x)/s),rows=whole((h-y)/s),unique=[...new Set(cells)];
-      for(const i of unique)if(!Number.isInteger(i)||i<0||i>=cols*rows)throw new RangeError("Invalid explored square");
-      cellPath=()=>{for(const i of unique)ctx.rect((x+(i%cols)*s)*width/w,(y+Math.floor(i/cols)*s)*height/h,s*width/w,s*height/h);};
+      const cols=whole((w-x)/s),rows=whole((h-y)/s);
+      squares=list=>{
+        for(const i of list)if(!Number.isInteger(i)||i<0||i>=cols*rows)throw new RangeError("Invalid explored square");
+        return ()=>{for(const i of list)ctx.rect((x+(i%cols)*s)*width/w,(y+Math.floor(i/cols)*s)*height/h,s*width/w,s*height/h);};
+      };
     }
+    const known=new Set(cells),cellPath=squares([...known]);
     function fill(color){ctx.fillStyle=color;ctx.fillRect(0,0,width,height);}
+    const veil=()=>obscured(0,()=>{
+      if(!cells.length)return fill(dark);
+      clipped(()=>{rect();cellPath();},"evenodd",()=>fill(dark));
+      clipped(cellPath,"nonzero",()=>fill(remembered));
+    });
     ctx.save();
     try{
-      obscured(0,()=>{
-        if(!cells.length)return fill(dark);
-        clipped(()=>{rect();cellPath();},"evenodd",()=>fill(dark));
-        clipped(cellPath,"nonzero",()=>fill(remembered));
-      });
+      if(!hid.length)veil();
+      else{
+        // everything but the hidden squares as ever, then each hidden square whole: none is painted twice
+        const lost=[],kept=[],all=squares(hid);
+        for(const i of hid)(known.has(i)?kept:lost).push(i);
+        clipped(()=>{rect();all();},"evenodd",veil);
+        if(lost.length)clipped(squares(lost),"nonzero",()=>fill(dark));
+        if(kept.length)clipped(squares(kept),"nonzero",()=>fill(remembered));
+      }
     }finally{ctx.restore();}
   }
   return Object.freeze({draw});

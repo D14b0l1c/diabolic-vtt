@@ -45,6 +45,7 @@
       if(typeof toast==="function")toast("Close the wall editor or finish lining up the grid first.");
       return;
     }
+    if(next&&typeof RevealAreasPanel==="object")RevealAreasPanel.cancel(); // drawing an area by hand ends where measuring starts (reveal-areas.js)
     on=!!next;clear();
     button.setAttribute("aria-pressed",String(on));
     button.classList.toggle("on",on);

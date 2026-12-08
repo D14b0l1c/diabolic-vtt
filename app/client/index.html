@@ -266,6 +266,12 @@
         <div><label><input type="checkbox" id="mapVisionToggle" disabled> Switch vision on for this map</label> <button id="mapVisionClear" class="mini" disabled>Clear override</button></div>
         <small id="mapVisionCheck" role="status"></small>
         <div><button id="mapForgetExplored" class="mini">Forget what heroes explored here</button></div>
+        <!-- areas the DM reveals or hides by hand (reveal-areas.js) -->
+        <div id="areaTools"><button id="areaReveal" class="mini" type="button" aria-pressed="false" title="Then drag a rectangle on the map: players see it as already explored.">Reveal an area</button>
+          <button id="areaHide" class="mini" type="button" aria-pressed="false" title="Then drag a rectangle on the map: players see it dark, and no tokens in it.">Hide an area</button>
+          <small id="areaStatus" role="status"></small>
+          <div><span id="areaCount">Hand-made areas: 0</span> <button id="areaUndo" class="mini" type="button" disabled>Remove last</button> <button id="areaClear" class="mini" type="button" disabled>Clear all</button></div>
+          <small>These only work while vision is switched on for this map.</small></div>
         <!-- the DM looks at the map as one hero's player has it (hero-preview-panel.js); players are sent nothing -->
         <div id="heroPreview"><label>See the map as: <select id="heroPreviewPick"><option value="">Everyone (DM view)</option></select></label>
           <small id="heroPreviewStatus" role="status"></small></div>
@@ -394,6 +400,7 @@
 <script src="map-editor-core.js"></script>
 <script src="map-editor.js"></script>
 <script src="ruler.js"></script>
+<script src="reveal-areas.js"></script>
 <script src="/engine/exploration.js"></script>
 <script src="darkness-draw.js"></script>
 <script src="darkness-overlay.js"></script>
