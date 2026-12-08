@@ -57,7 +57,7 @@ try { for (const f of fs.readdirSync(PROFILES).filter(f => f.endsWith(".json")))
 } } catch {}
 const profileOf = name => profiles[Scaling.key(name)];
 // Read dimensions by signature, not filename: campaign artwork may use a different extension.
-function imageDimensions(b) {
+function imageDimensions(b, partial = false) {
   const dimensions = (width, height) => width > 0 && height > 0 ? { width, height } : null;
   if (b.length >= 24 && b.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10])) &&
       b.readUInt32BE(8) === 13 && b.toString("ascii", 12, 16) === "IHDR")
@@ -79,20 +79,47 @@ function imageDimensions(b) {
   }
   if (b.length >= 2 && b[0] === 0xff && b[1] === 0xd8) {
     const sof = new Set([0xc0, 0xc1, 0xc2, 0xc3, 0xc5, 0xc6, 0xc7, 0xc9, 0xca, 0xcb, 0xcd, 0xce, 0xcf]);
+    let dims = null, orientation = null, headerEnded = false;
     for (let i = 2; i < b.length;) {
       if (b[i++] !== 0xff) break;
       while (i < b.length && b[i] === 0xff) i++;
       if (i >= b.length) break;
       const marker = b[i++];
-      if (marker === 0xd9 || marker === 0xda) break;
+      if (marker === 0xd9 || marker === 0xda) { headerEnded = true; break; }
       if (marker === 0x01 || (marker >= 0xd0 && marker <= 0xd7)) continue;
       if (i + 2 > b.length) break;
       const size = b.readUInt16BE(i);
-      if (size < 2) break;
-      if (sof.has(marker) && size >= 8 && i + 8 <= b.length)
-        return dimensions(b.readUInt16BE(i + 5), b.readUInt16BE(i + 3));
+      if (size < 2 || i + size > b.length) break;
+      if (marker === 0xe1 && orientation === null) orientation = jpegExifOrientation(b, i + 2, i + size);
+      if (sof.has(marker) && size >= 8 && !dims)
+        dims = dimensions(b.readUInt16BE(i + 5), b.readUInt16BE(i + 3));
       i += size;
     }
+    // A partial header can contain SOF before its EXIF segment. Read through
+    // the start of scan before caching dimensions from a prefix of the file.
+    if (!dims || (partial && !headerEnded)) return null;
+    return orientation >= 5 && orientation <= 8 ? { width: dims.height, height: dims.width } : dims;
+  }
+  return null;
+}
+// JPEG EXIF APP1: inspect only the bounded IFD0 orientation SHORT, accepting
+// both TIFF byte orders. Ignore malformed or unrelated metadata.
+function jpegExifOrientation(b, start, end) {
+  if (end - start < 14 || b.toString("ascii", start, start + 6) !== "Exif\0\0") return null;
+  const t = start + 6, order = b.toString("ascii", t, t + 2);
+  if (order !== "II" && order !== "MM") return null;
+  const u16 = i => order === "II" ? b.readUInt16LE(i) : b.readUInt16BE(i);
+  const u32 = i => order === "II" ? b.readUInt32LE(i) : b.readUInt32BE(i);
+  if (u16(t + 2) !== 42) return null;
+  const offset = u32(t + 4);
+  if (offset < 8 || offset > end - t - 2) return null;
+  const ifd = t + offset, count = u16(ifd);
+  if (count > Math.floor((end - ifd - 2) / 12)) return null;
+  for (let i = 0; i < count; i++) {
+    const entry = ifd + 2 + i * 12;
+    if (u16(entry) !== 0x0112 || u16(entry + 2) !== 3 || u32(entry + 4) !== 1) continue;
+    const value = u16(entry + 8);
+    return value >= 1 && value <= 8 ? value : null;
   }
   return null;
 }
@@ -108,7 +135,7 @@ function mapDimensions(file) {
       while (limit > 0) {
         const header = Buffer.alloc(limit);
         const count = fs.readSync(fd, header, 0, limit, 0);
-        result = imageDimensions(header.subarray(0, count));
+        result = imageDimensions(header.subarray(0, count), count < size);
         if (result || limit >= size || count < limit) break;
         limit = Math.min(size, limit * 2);
       }
@@ -168,7 +195,7 @@ function catalog() {
   }
   for (const f of fs.readdirSync(MAP_UPLOADS).filter(f => IMG.test(f))) {
     const match = f.match(/^[a-f0-9]{24}-(.+)\.(png|jpg|webp)$/);
-    if (match) maps.push({ name: mapNames[f] || match[1], url: "/map-uploads/" + encodeURIComponent(f), cols: null, ...mapDimensions(path.join(MAP_UPLOADS, f)), note: null, custom: true });
+    if (match) maps.push(uploadedMapEntry(f, nonShadowingMapName(mapNames[f] || match[1], maps), mapDimensions(path.join(MAP_UPLOADS, f))));
   }
   let books = [];
   if (fs.existsSync(path.join(SRD, "SRD_CC_v5.1.pdf"))) books.push({ name: "Free rules: System Reference Document 5.1", url: "/srd/SRD_CC_v5.1.pdf" });
@@ -1504,7 +1531,59 @@ function mapDM(req) {
   return req.headers["x-role"] === "dm" && [...clients].some(c => c.dm && c.name === clean(req.headers["x-name"]));
 }
 const mb = bytes => String(Math.round(bytes / 1e5) / 10); // a size in MB (20 MB = 20e6 bytes, as the upload limit is written), one decimal at most
-function mapName(value) { return clean(value, 80).replace(/[^\w -]/g, "").trim() || "Custom map"; }
+// This is also used while the startup catalog is built, before clean is initialized.
+function mapName(value) { return String(value || "").replace(/[<>]/g, "").slice(0, 80).replace(/[^\w -]/g, "").trim() || "Custom map"; }
+function campaignMapNameTaken(name, maps) {
+  const key = mapName(name).toLowerCase();
+  return maps.some(m => !m.custom && mapName(m.name).toLowerCase() === key);
+}
+function nonShadowingMapName(name, maps) {
+  // Old saves may already contain a colliding uploaded name. Keep its URL
+  // intact, but do not let its display name key campaign room scenes.
+  if (!campaignMapNameTaken(name, maps)) return name;
+  const base = mapName(name);
+  for (let i = 1; ; i++) {
+    const suffix = i === 1 ? " - uploaded" : " - uploaded " + i;
+    const candidate = base.slice(0, 80 - suffix.length).trimEnd() + suffix;
+    if (!campaignMapNameTaken(candidate, maps)) return candidate;
+  }
+}
+function uploadedMapEntry(file, name, dims) {
+  return { name, url: "/map-uploads/" + encodeURIComponent(file), cols: null, ...dims, note: null, custom: true };
+}
+function cleanupMapStage(dir) {
+  try { fs.rmSync(dir, { recursive: true, force: true, maxRetries: 2, retryDelay: 10 }); }
+  catch (e) { console.error("Private map staging cleanup failed", e); }
+}
+function writeUploadedMap(full, bytes) {
+  // Stage in the private data directory, never in a served map filename.
+  const dir = fs.mkdtempSync(path.join(DATA, ".map-upload-")), tmp = path.join(dir, "image.tmp");
+  try {
+    fs.writeFileSync(tmp, bytes, { flag: "wx" });
+    if (fs.existsSync(full)) throw new Error("Map filename collision");
+    fs.renameSync(tmp, full);
+  } finally { cleanupMapStage(dir); }
+}
+function retireUploadedMap(full) {
+  // Called only after the game no longer references the room on disk.
+  // Rename atomically out of the published directory, then clean up privately.
+  // If cleanup is denied, the complete retired file is no longer a map.
+  const dir = fs.mkdtempSync(path.join(DATA, ".map-delete-"));
+  try { fs.renameSync(full, path.join(dir, "image")); }
+  finally { cleanupMapStage(dir); }
+}
+function writeMapNames(names) {
+  const tmp = MAP_NAMES + ".tmp";
+  try { fs.writeFileSync(tmp, JSON.stringify(names)); fs.renameSync(tmp, MAP_NAMES); }
+  finally { try { fs.unlinkSync(tmp); } catch (e) { if (e.code !== "ENOENT") console.error("Map name staging cleanup failed", e); } }
+}
+function refreshMapClients(includeState) {
+  catCache = null;
+  if (includeState) {
+    try { broadcastState(); } catch (e) { console.error("Map state broadcast failed", e); }
+  }
+  try { broadcastCatalog(); } catch (e) { console.error("Map catalog broadcast failed", e); }
+}
 // Unlike the token body reader, return a readable 413 and drain excess bytes.
 function mapBody(req, res, limit, cb, tooBig = "Map request exceeds size limit") {
   let size = 0, rejected = false; const parts = [];
@@ -1633,9 +1712,10 @@ function route(req, res, url, p) {
         const file = decodeURIComponent(map.url.slice(13)), full = safeJoin(MAP_UPLOADS, file);
         if (action.type === "rename") {
           // Keep the original filename and URL stable; only the display name changes.
-          const names = { ...mapNames, [file]: mapName(action.name) };
-          fs.writeFileSync(MAP_NAMES + ".tmp", JSON.stringify(names));
-          fs.renameSync(MAP_NAMES + ".tmp", MAP_NAMES); mapNames = names;
+          const name = mapName(action.name);
+          if (campaignMapNameTaken(name, catalog().maps)) { res.writeHead(409); return res.end("A campaign room already uses that name."); }
+          const names = { ...mapNames, [file]: name };
+          writeMapNames(names); mapNames = names;
         } else if (action.type === "delete") {
           const start = catalog().maps.find(m => !m.custom && /^00 Start\b/i.test(m.name)) || catalog().maps.find(m => !m.custom);
           if (!start) { res.writeHead(409); return res.end("A campaign start map is required before deletion"); }
@@ -1655,14 +1735,22 @@ function route(req, res, url, p) {
           state.monsterCombatRolls = state.monsterCombatRolls.filter(r => r.map !== map.url);
           save(true);
           } catch (e) { state = previous; throw e; }
-          // The persisted state no longer references this room. If unlink fails, the file remains retryable.
-          fs.unlinkSync(full);
+          // The persisted state no longer references this room. If moving the
+          // image out of the catalog fails, the intact map remains retryable,
+          // but clients must still receive the already-saved relocation.
+          try { retireUploadedMap(full); }
+          catch (e) {
+            console.error("Map retirement failed", e);
+            mapDimensionCache.delete(full);
+            refreshMapClients(true);
+            res.writeHead(500); return res.end("Could not remove map; game state was saved. Retry deletion.");
+          }
           try { fs.unlinkSync(mapConfigFile(map.url)); } catch(e) { if(e.code!=="ENOENT") console.error("Map configuration cleanup failed",e); }
           mapDimensionCache.delete(full);
           delete mapNames[file];
-          try { fs.writeFileSync(MAP_NAMES + ".tmp", JSON.stringify(mapNames)); fs.renameSync(MAP_NAMES + ".tmp", MAP_NAMES); } catch (e) { console.error("Map name cleanup failed", e); }
+          try { writeMapNames(mapNames); } catch (e) { console.error("Map name cleanup failed", e); }
         } else { res.writeHead(400); return res.end("Unknown map action"); }
-        catCache = null; broadcastState(); broadcastCatalog();
+        refreshMapClients(true);
         res.writeHead(204); res.end();
       } catch (e) { console.error("Map management failed", e); res.writeHead(400); res.end("Map management failed"); }
     });
@@ -1680,17 +1768,28 @@ function route(req, res, url, p) {
       if (!dims || !completeMapImage(b, ext)) return refuse(400, `This ${ext.toUpperCase()} file is damaged or incomplete and cannot be used as a map.`);
       if (dims.width > 16000 || dims.height > 16000) return refuse(400, `The image is ${dims.width} × ${dims.height} px: a map may be at most 16000 px on its longest side.`);
       if (dims.width * dims.height > 64000000) return refuse(400, `The image is ${dims.width} × ${dims.height} px (${Math.round(dims.width * dims.height / 1e6)} megapixels): a map may be at most 64 megapixels.`);
-      const files = fs.readdirSync(MAP_UPLOADS, { withFileTypes: true }).filter(f => f.isFile());
-      if (files.length >= MAP_COUNT_LIMIT) return refuse(507, `Map storage is full: ${MAP_COUNT_LIMIT} uploaded ${MAP_COUNT_LIMIT === 1 ? "map" : "maps"} at most. Delete unused maps first.`);
-      if (files.reduce((sum, f) => sum + fs.statSync(path.join(MAP_UPLOADS, f.name)).size, 0) + b.length > MAP_BYTES_LIMIT)
-        return refuse(507, `Map storage is full: uploaded maps may take ${mb(MAP_BYTES_LIMIT)} MB in all. Delete unused maps first.`);
-      const name = mapName(req.headers["x-map-name"]);
-      const f = `${crypto.randomBytes(12).toString("hex")}-${name}.${ext}`;
-      try { fs.writeFileSync(path.join(MAP_UPLOADS, f), b, { flag: "wx" }); } catch (e) { console.error("Map upload write failed", e); res.writeHead(500); return res.end("Could not store map"); }
-      catCache = null;
-      const map = catalog().maps.find(m => m.url === "/map-uploads/" + encodeURIComponent(f));
+      let map, full;
+      try {
+        const files = fs.readdirSync(MAP_UPLOADS, { withFileTypes: true }).filter(f => f.isFile());
+        if (files.length >= MAP_COUNT_LIMIT) return refuse(507, `Map storage is full: ${MAP_COUNT_LIMIT} uploaded ${MAP_COUNT_LIMIT === 1 ? "map" : "maps"} at most. Delete unused maps first.`);
+        if (files.reduce((sum, f) => sum + fs.statSync(path.join(MAP_UPLOADS, f.name)).size, 0) + b.length > MAP_BYTES_LIMIT)
+          return refuse(507, `Map storage is full: uploaded maps may take ${mb(MAP_BYTES_LIMIT)} MB in all. Delete unused maps first.`);
+        const name = mapName(req.headers["x-map-name"]);
+        if (campaignMapNameTaken(name, catalog().maps)) return refuse(409, "A campaign room already uses that name.");
+        const f = `${crypto.randomBytes(12).toString("hex")}-${name}.${ext}`;
+        full = path.join(MAP_UPLOADS, f);
+        map = uploadedMapEntry(f, name, dims);
+        writeUploadedMap(full, b);
+      } catch (e) {
+        catCache = null;
+        console.error("Map upload failed", e);
+        return refuse(500, "Could not store map");
+      }
+      // Publication is committed. A later catalog/broadcast failure must not
+      // report a failed upload for a complete, successfully stored image.
+      mapDimensionCache.set(full, dims);
+      refreshMapClients(false);
       res.writeHead(200, { "Content-Type": "application/json" }); res.end(JSON.stringify(map));
-      broadcastCatalog();
     }, "The file is larger than 20 MB: a map may be at most 20 MB.");
   }
   if (p === "/api/upload" && req.method === "POST") return mapBody(req, res, 5e6, b => {
