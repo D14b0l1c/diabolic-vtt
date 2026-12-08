@@ -62,7 +62,9 @@ addEventListener("load", () => { const q = new URLSearchParams(location.search),
 
 // ---------- live connection ----------
 function connect() {
-  const es = window.es = new EventSource(`/api/events?role=${me.role}&name=${encodeURIComponent(me.name)}` + (me.guest ? `&guest=1&device=${encodeURIComponent(deviceId())}` : ""));
+  // the hero this screen remembers goes with it, so the server's first answer is already that hero's view (the DM plays none)
+  const hero = me.role === "dm" ? "" : localStorage.getItem("dvtt-play") || "";
+  const es = window.es = new EventSource(`/api/events?role=${me.role}&name=${encodeURIComponent(me.name)}` + (me.guest ? `&guest=1&device=${encodeURIComponent(deviceId())}` : "") + (hero ? `&hero=${encodeURIComponent(hero)}` : ""));
   es.onmessage = e => {
     const m = JSON.parse(e.data);
     // The server gave this guest another name (the one asked for is somebody else's): take it and connect again under it, so

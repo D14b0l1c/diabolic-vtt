@@ -242,9 +242,21 @@
         <div class="gridrow"><label><input type="checkbox" id="gridOn"> Grid</label>
           <label>Squares across <input type="number" id="gridCols" min="5" max="120"></label></div>
         <details id="gridAlignment"><summary>Line the grid up with the map art</summary>
+          <p class="hint">Easiest way: find two places in the picture where its grid lines cross, on the same line. Count the squares between them, then click both places.</p>
+          <label>Squares between the two clicks <input id="gridClickSquares" type="number" min="1" step="1" value="1"></label>
+          <div><button id="gridClickStart" class="mini" type="button">Click two crossings</button> <button id="gridClickCancel" class="mini" type="button" hidden>Cancel</button></div>
           <label>Square size (image pixels) <input id="gridSquarePx" type="number" min="1" step="any"></label>
           <label>Horizontal offset (pixels) <input id="gridOffsetX" type="number" min="0" step="any"></label>
           <label>Vertical offset (pixels) <input id="gridOffsetY" type="number" min="0" step="any"></label>
+          <div class="gridnudge" role="group" aria-label="Small steps">Move the grid
+            <button id="gridNudgeLeft" class="mini" type="button" aria-label="Move the grid left" title="Left 1 pixel (hold Shift for a quarter)">&larr;</button>
+            <button id="gridNudgeRight" class="mini" type="button" aria-label="Move the grid right" title="Right 1 pixel (hold Shift for a quarter)">&rarr;</button>
+            <button id="gridNudgeUp" class="mini" type="button" aria-label="Move the grid up" title="Up 1 pixel (hold Shift for a quarter)">&uarr;</button>
+            <button id="gridNudgeDown" class="mini" type="button" aria-label="Move the grid down" title="Down 1 pixel (hold Shift for a quarter)">&darr;</button>
+            Squares
+            <button id="gridNudgeSmaller" class="mini" type="button" title="Squares a quarter pixel smaller">Smaller</button>
+            <button id="gridNudgeBigger" class="mini" type="button" title="Squares a quarter pixel bigger">Bigger</button>
+            <small>Hold Shift for a smaller move.</small></div>
           <button id="gridAlignmentSave" class="mini">Save alignment</button> <button id="gridAlignmentReset" class="mini">Reset alignment</button>
           <small id="gridAlignmentStatus" role="status">Preview changes are only visible to you until saved.</small>
         </details>
@@ -304,6 +316,7 @@
 <script src="expedition.js"></script>
 <script src="/engine/map-grid.js"></script>
 <script src="app.js"></script>
+<script src="grid-click-align.js"></script>
 <script src="grid-alignment.js"></script>
 <script src="map-configuration.js"></script>
 <script src="class-text.js"></script>

@@ -43,7 +43,7 @@ test("open DM and player clients clear chat only on reset and retain subsequent 
     const window = {};
     const noop = () => {};
     const connect = vm.runInNewContext(client.slice(start, end) + "\nconnect", {
-      window, EventSource: function() {}, me: { role, name: "Tester" },
+      window, EventSource: function() {}, me: { role, name: "Tester" }, localStorage: { getItem: () => null },
       state: { map: "/first" }, $: selector => elements[selector],
       renderMap: noop, renderSheets: noop, renderMonster: noop, renderAll: noop,
       renderChannels: noop,

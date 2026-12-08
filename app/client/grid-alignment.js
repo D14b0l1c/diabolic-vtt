@@ -23,6 +23,7 @@ function refreshGridAlignment(url){
   const m=catalog.maps.find(x=>x.url===url), stamp=JSON.stringify(m?.calibration||null)+":"+cols();
   if(alignmentMap===url&&alignmentStamp===stamp)return;
   alignmentMap=url;alignmentStamp=stamp;alignmentDraft=null;
+  endClickAlign(false);clearClickMarks();
   const g=currentMapGrid();
   $("#gridSquarePx").value=g.squareSizePx;
   $("#gridOffsetX").value=g.offsetXPx;
@@ -76,8 +77,97 @@ async function saveGridAlignment(reset){
   }catch(e){if(viewMap()===url)status.textContent=e.message;}
   finally{$("#gridAlignmentSave").disabled=$("#gridAlignmentReset").disabled=false;}
 }
+// ----- click two crossings, and small steps -----
+// The DM clicks two places where grid lines cross in the art. GridClickAlign turns them into the three values above, which are
+// then previewed and saved exactly like typed ones: nothing leaves this screen before Save alignment.
+const alignmentFields=["#gridSquarePx","#gridOffsetX","#gridOffsetY"];
+let clickAlign=null, clickMarks=[]; // clickAlign while choosing: the clicks so far and what the panel showed before
+function clickControls(){
+  return alignmentControls()&&typeof GridClickAlign==="object"&&
+    ["#gridClickSquares","#gridClickStart","#gridClickCancel","#stage","#board","#map"].every(k=>$(k));
+}
+function clearClickMarks(){for(const m of clickMarks.splice(0))m.remove();}
+// a small ring on the picture; scale is screen pixels per picture pixel, so it is drawn the same size at any zoom
+function markClick(p,scale){
+  const m=document.createElement("div");
+  m.className="grid-click-mark";
+  Object.assign(m.style,{left:p.x+"px",top:p.y+"px",transform:"translate(-50%,-50%) scale("+1/scale+")"});
+  $("#board").appendChild(m);clickMarks.push(m);
+}
+function startClickAlign(){
+  if(!clickControls()||clickAlign)return;
+  clearClickMarks();
+  clickAlign={points:[],values:alignmentFields.map(k=>$(k).value),draft:alignmentDraft,status:$("#gridAlignmentStatus").textContent};
+  $("#gridClickStart").disabled=true;$("#gridClickCancel").hidden=false;$("#stage").style.cursor="crosshair";
+  $("#gridAlignmentStatus").textContent="Click the first crossing on the map. Esc cancels.";
+  if($("#gridClickCancel").focus)$("#gridClickCancel").focus();
+}
+// restore: put back what the panel showed when the mode began (Cancel, Esc)
+function endClickAlign(restore){
+  if(!clickAlign)return;
+  const old=clickAlign;clickAlign=null;
+  $("#gridClickStart").disabled=false;$("#gridClickCancel").hidden=true;$("#stage").style.cursor="";
+  if($("#gridClickStart").focus)$("#gridClickStart").focus();
+  if(!restore)return;
+  clearClickMarks();
+  alignmentFields.forEach((k,i)=>{$(k).value=old.values[i];});
+  alignmentDraft=old.draft;$("#gridAlignmentStatus").textContent=old.status;
+  drawGrid();
+}
+function setAlignment(grid,note){
+  $("#gridSquarePx").value=grid.squareSizePx;
+  $("#gridOffsetX").value=grid.offsetXPx;
+  $("#gridOffsetY").value=grid.offsetYPx;
+  previewAlignment();
+  if(note&&alignmentDraft)$("#gridAlignmentStatus").textContent=note;
+}
+// A press on the map while choosing. It stops here: no token is picked up, the map is not dragged, nothing is sent.
+function clickAlignPoint(e){
+  if(!clickAlign)return;
+  if(e.target&&e.target.closest&&e.target.closest("#initBar,#tokCard,#roomJump,#drawerBtn"))return;
+  e.preventDefault();e.stopImmediatePropagation();
+  if(e.type!=="pointerdown"||(e.pointerType==="mouse"&&e.button!==0))return;
+  // as for moving a token: the picture's box on screen already has the zoom and the pan in it
+  const r=$("#map").getBoundingClientRect(),width=W(),height=Hh(),status=$("#gridAlignmentStatus");
+  if(!(r.width>0&&r.height>0))return;
+  const p={x:(e.clientX-r.left)/r.width*width,y:(e.clientY-r.top)/r.height*height};
+  if(p.x<0||p.x>width||p.y<0||p.y>height){status.textContent="That click was outside the map picture. Click on the picture.";return;}
+  clickAlign.points.push(p);markClick(p,r.width/width);
+  if(clickAlign.points.length<2){status.textContent="Now click the second crossing.";return;}
+  const [a,b]=clickAlign.points;
+  let grid;
+  try{grid=GridClickAlign.fromTwoPoints({a,b,squaresBetween:Number($("#gridClickSquares").value),width,height});}
+  catch(error){
+    clickAlign.points=[];clearClickMarks();
+    status.textContent=error.message+". Nothing was changed. Click the first crossing again, or Cancel.";
+    return;
+  }
+  endClickAlign(false);
+  setAlignment(grid,"Grid set from your two clicks. Check the blue lines, then Save alignment to share with players.");
+}
+function nudgeAlignment(change){
+  if(!alignmentControls()||typeof GridClickAlign!=="object")return;
+  try{
+    if(alignmentFields.some(k=>$(k).value.trim()===""))throw Error("Enter all three grid values.");
+    const [squareSizePx,offsetXPx,offsetYPx]=alignmentFields.map(k=>Number($(k).value));
+    setAlignment(GridClickAlign.nudge({squareSizePx,offsetXPx,offsetYPx},change));
+  }catch(e){$("#gridAlignmentStatus").textContent=e.message;}
+}
 if(typeof $==="function"){
-  for(const id of ["#gridSquarePx","#gridOffsetX","#gridOffsetY"])if($(id))$(id).oninput=previewAlignment;
+  for(const id of alignmentFields)if($(id))$(id).oninput=previewAlignment;
   if($("#gridAlignmentSave"))$("#gridAlignmentSave").onclick=()=>saveGridAlignment(false);
   if($("#gridAlignmentReset"))$("#gridAlignmentReset").onclick=()=>saveGridAlignment(true);
+  if($("#gridClickStart"))$("#gridClickStart").onclick=startClickAlign;
+  if($("#gridClickCancel"))$("#gridClickCancel").onclick=()=>endClickAlign(true);
+  // moves are 1 picture pixel, a quarter with Shift held; the square size always changes by a quarter
+  for(const [id,dx,dy] of [["#gridNudgeLeft",-1,0],["#gridNudgeRight",1,0],["#gridNudgeUp",0,-1],["#gridNudgeDown",0,1]])
+    if($(id))$(id).onclick=e=>{const step=e&&e.shiftKey?.25:1;nudgeAlignment({dx:dx*step,dy:dy*step});};
+  if($("#gridNudgeSmaller"))$("#gridNudgeSmaller").onclick=()=>nudgeAlignment({dSize:-.25});
+  if($("#gridNudgeBigger"))$("#gridNudgeBigger").onclick=()=>nudgeAlignment({dSize:.25});
+  // before the map's own handlers and the tokens': while choosing, a press belongs to the alignment alone
+  if($("#stage")&&$("#stage").addEventListener)for(const type of ["pointerdown","dblclick"])$("#stage").addEventListener(type,clickAlignPoint,true);
+  if(typeof document==="object"&&document.addEventListener)document.addEventListener("keydown",e=>{
+    if(!clickAlign||e.key!=="Escape")return;
+    e.preventDefault();e.stopPropagation();endClickAlign(true);
+  },true);
 }
