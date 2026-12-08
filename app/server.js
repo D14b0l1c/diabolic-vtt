@@ -8,6 +8,7 @@ const Scaling = require("./client/scaling.js");
 const RulesCatalog = require("./engine/rules-catalog.js");
 const MapConfiguration = require("./engine/map-configuration.js");
 const MapSetupBundle = require("./engine/map-setup-bundle.js");
+const MapSetupStatus = require("./engine/map-setup-status.js");
 const MapGrid = require("./engine/map-grid.js");
 const GridStyle = require("./client/grid-style.js");
 const BuildSheet = require("./engine/build-sheet.js");
@@ -2189,6 +2190,21 @@ function mapSetupsApply(jobs) {
   }
   jobs.forEach((j,i)=>mapConfigChanged(j.url,grids[i],false));
 }
+// ----- how far each room's setup is (engine/map-setup-status.js) -----
+// Every map of the game in the order of the map list. It only reads: the saved setup is the override file as the export reads
+// it (one that cannot be read counts as none; campaign defaults are not looked at), and nothing is written or filled in.
+function mapSetupsStatus() {
+  const list=[], maps=catalog().maps.map(m=>{
+    const config=MapConfiguration.resolveConfiguration(m.url,()=>readMapConfigFile(mapConfigFile(m.url)),()=>null).configuration;
+    // the picture's own size with the squares across recorded for this map: the DM's choice, else the room note's
+    const cols=state.grid[m.url] || m.cols;
+    const grid=knownGridDimensions(m) ? {width:m.width,height:m.height,...(cols ? {squaresAcross:cols} : {})} : undefined;
+    const s=MapSetupStatus.status({map:m.url,config,grid,visionEnabled:state.visionEnabled[m.url],pins:state.pins?.[m.url],areas:state.revealAreas[m.url]});
+    list.push(s);
+    return {map:m.url,name:m.name,steps:s.steps};
+  });
+  return {maps,summary:MapSetupStatus.summary(list)};
+}
 function mapDM(req) {
   return req.headers["x-role"] === "dm" && [...clients].some(c => c.dm && c.name === clean(req.headers["x-name"]));
 }
@@ -2404,6 +2420,13 @@ function route(req, res, url, p) {
     try {
       const text=mapSetupsExport();
       res.writeHead(200,{"Content-Type":"application/json","Content-Disposition":'attachment; filename="map-setups.json"',"Cache-Control":"no-store"}); return res.end(text);
+    } catch(e) { res.writeHead(400,{"Content-Type":"text/plain; charset=utf-8"}); return res.end(e.message); }
+  }
+  if (p === "/api/map-setups/status" && req.method === "GET") {
+    if (!mapDM(req)) { res.writeHead(403); return res.end("DM connection required"); }
+    try {
+      const text=JSON.stringify(mapSetupsStatus());
+      res.writeHead(200,{"Content-Type":"application/json","Cache-Control":"no-store"}); return res.end(text);
     } catch(e) { res.writeHead(400,{"Content-Type":"text/plain; charset=utf-8"}); return res.end(e.message); }
   }
   // step=check answers what the file would do and changes nothing; step=apply, with the same text, does it.

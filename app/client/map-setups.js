@@ -3,6 +3,8 @@
 // Two layers, the first free of the page so it runs in tests as it does in the browser:
 //   MapSetupsUI            the words: what a chosen file would do, the question before a setup is replaced, the result
 //   the block at the end   the page itself: the two buttons, the file field and the lines of text
+// Below both, "Check room setups": a table of how far each room's setup is, as GET /api/map-setups/status answers it
+// ({maps:[{map,name,steps:[{key,done,count,note}]}], summary:{maps:[{map,done,total}],done,total}}), made again only by its button.
 // The server does all the checking (/api/map-setups/import): step=check changes nothing and answers
 // {rooms:[{map,name,replaces}], missing:[map], problems:[sentence]}; step=apply, with the same text, writes the setups,
 // all of them or none. Nothing here reads the file's contents, and every word is put on the page with textContent.
@@ -43,7 +45,27 @@
     return "";
   }
   const tooBig=bytes=>bytes>MAX_BYTES?"This file is too big: a room setup file may be 5 MB at most.":"";
-  return Object.freeze({MAX_BYTES,FILE:"map-setups.json",summary,canLoad,question,result,blocked,tooBig});
+  // ----- Check room setups: the columns, the words of one cell, of a row's last cell and of the line under the table -----
+  const STEPS=Object.freeze([["grid","Grid"],["outerWalls","Outer walls"],["innerWalls","Inner walls"],["doors","Doors"],["lights","Lights"],
+    ["ambient","Room light"],["oneWay","One-way"],["vision","Vision"],["pins","Pins"],["areas","Areas"]].map(Object.freeze));
+  const COUNTED=["innerWalls","doors","lights","oneWay","pins","areas"];
+  const whole=n=>Number.isInteger(n)&&n>=0;
+  // A tick or a dash, with the count where the step has one; "?" for a step that could not be judged. title: the step's note.
+  function cell(step){
+    const title=step&&typeof step.note==="string"?step.note:"";
+    if(!step||!whole(step.count))return {text:"?",title};
+    const mark=step.done===true?"✓":"–",n=step.count;
+    if(step.key==="outerWalls"&&n)return {text:mark+" "+n+" of 4",title};
+    return {text:COUNTED.includes(step.key)&&n?mark+" "+n:mark,title};
+  }
+  const progress=entry=>entry&&whole(entry.done)&&whole(entry.total)?entry.done+" of "+entry.total:"";
+  function overall(answer){
+    const maps=list(answer&&answer.maps),sum=answer&&answer.summary;
+    if(!maps.length)return "This game has no maps.";
+    const unsure=maps.some(m=>STEPS.some(([key])=>cell(list(m&&m.steps).find(s=>s&&s.key===key)).text==="?"));
+    return "Overall: "+(progress(sum)||"?")+" steps done in "+rooms(maps.length)+"."+(unsure?" A ? is a step that could not be checked; it is not counted.":"");
+  }
+  return Object.freeze({MAX_BYTES,FILE:"map-setups.json",summary,canLoad,question,result,blocked,tooBig,STEPS,cell,progress,overall});
 });
 
 // ---------- the page ----------
@@ -102,5 +124,45 @@
       status.textContent=MapSetupsUI.result(answer);
     }catch(e){status.textContent=e.message;}
     load.disabled=false;
+  };
+})();
+
+// ---------- the page: Check room setups ----------
+(function(){
+  if(typeof document!=="object"||typeof $!=="function"||typeof MapSetupsUI!=="object")return;
+  const check=$("#mapSetupsCheck"),table=$("#mapSetupsTable"),total=$("#mapSetupsTotal");
+  if(!check||!table||!total)return;
+  const make=(tag,text,title)=>{const e=document.createElement(tag);e.textContent=text;if(title)e.title=title;return e;};
+  const row=cells=>{const tr=document.createElement("tr");tr.append(...cells);return tr;};
+  // A room's name views that map the way the map list does (jumpTo in app.js): the heroes stay where they are.
+  function name(room){
+    const td=document.createElement("td");
+    if(typeof jumpTo!=="function"){td.textContent=String(room.name);return td;}
+    const b=make("button",String(room.name),"View this map");
+    b.type="button";b.className="mini";b.onclick=()=>jumpTo(room.map);
+    td.append(b);
+    return td;
+  }
+  function draw(answer){
+    const maps=(Array.isArray(answer&&answer.maps)?answer.maps:[]).filter(m=>m&&typeof m==="object");
+    const sums=answer&&answer.summary&&Array.isArray(answer.summary.maps)?answer.summary.maps:[];
+    const rows=maps.length?[row([make("th","Room"),...MapSetupsUI.STEPS.map(([,heading])=>make("th",heading)),make("th","Done")])]:[];
+    for(const m of maps){
+      const steps=Array.isArray(m.steps)?m.steps:[];
+      rows.push(row([name(m),...MapSetupsUI.STEPS.map(([key])=>{const c=MapSetupsUI.cell(steps.find(s=>s&&s.key===key));return make("td",c.text,c.title);}),
+        make("td",MapSetupsUI.progress(sums.find(s=>s&&s.map===m.map)))]));
+    }
+    table.replaceChildren(...rows);
+    total.textContent=MapSetupsUI.overall(answer);
+  }
+  check.onclick=async()=>{
+    if(!(typeof isDM==="function"&&isDM())||check.disabled)return;
+    check.disabled=true;
+    try{
+      const r=await fetch("/api/map-setups/status",{headers:{"X-Role":me.role,"X-Name":me.name}});
+      if(!r.ok)throw Error(await r.text());
+      draw(await r.json());
+    }catch(e){table.replaceChildren();total.textContent="Could not check the room setups: "+e.message;}
+    check.disabled=false;
   };
 })();
