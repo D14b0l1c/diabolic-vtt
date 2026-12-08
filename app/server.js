@@ -10,6 +10,7 @@ const MapConfiguration = require("./engine/map-configuration.js");
 const MapGrid = require("./engine/map-grid.js");
 const BuildSheet = require("./engine/build-sheet.js");
 const PictureUrl = require("./engine/picture-url.js");
+const VisionRuntime = require("./engine/vision-runtime.js");
 
 const PORT = Number(process.env.PORT || 3000);
 const CONTENT = path.resolve(process.env.CONTENT_DIR || "/content"); // campaign pack (read-only)
@@ -435,19 +436,23 @@ function playerExpedition() {
 // A room's initiative tracker as the players may see it. Hidden entries are left out altogether, so nothing tells how many
 // hidden monsters there are or where they stand in the order. While a hidden one acts, nobody in the list has the turn
 // (turn -1) and one flag says so: hiddenTurn, with no id, name or position. A revealed monster is an ordinary entry at its place.
-function playerInit(it) {
-  const cur = it.waiting ? null : it.order[it.turn], shown = it.order.filter(o => !o.hidden);
+// seen: in a room where vision is applied, the ids of the tokens this screen is sent. An entry whose token is not among them
+// is treated exactly like a hidden one.
+function playerInit(it, seen) {
+  const hid = o => !!o.hidden || (!!seen && !seen.has(o.tokenId));
+  const cur = it.waiting ? null : it.order[it.turn], shown = it.order.filter(o => !hid(o));
   const { order, turn, ...rest } = it;
-  return { ...rest, turn: it.waiting ? 0 : cur && !cur.hidden ? shown.indexOf(cur) : -1, ...(cur && cur.hidden ? { hiddenTurn: true } : {}),
+  return { ...rest, turn: it.waiting ? 0 : cur && !hid(cur) ? shown.indexOf(cur) : -1, ...(cur && hid(cur) ? { hiddenTurn: true } : {}),
     order: shown.map(o => ({ id: o.id, name: o.name, tokenId: o.tokenId, value: o.hero && !o.pending ? o.value : undefined, hero: o.hero, ...(o.pending ? { pending: true } : {}) })) };
 }
 // The character sheets a player is sent. Every hero, whole, and every hero's companion: the players run those (honour system,
 // any player may open any hero). An NPC or monster the DM built stays with the DM until a token of it is shown on a map; then
 // the players get what their screen draws for that token and nothing else, marked limited: the name, for an NPC its hit points
 // (the health bar on the token), for a monster only whether it is down, as for the campaign's own monsters. Never its notes,
-// numbers or attacks, and never a sheet whose token is hidden or was not placed.
-function playerSheets() {
-  const shown = new Set(state.tokens.filter(t => !t.hidden && t.sheetId).map(t => t.sheetId));
+// numbers or attacks, and never a sheet whose token is hidden or was not placed. sight (sightFor): nor one whose tokens this
+// screen's hero cannot see.
+function playerSheets(sight) {
+  const shown = new Set(state.tokens.filter(t => !t.hidden && t.sheetId && !(sight && sight.unseen.has(t.id))).map(t => t.sheetId));
   const out = [];
   for (const sh of state.sheets) {
     if (!sh.role || companionHero(sh)) out.push(sh);
@@ -465,20 +470,109 @@ function catalogFor(c) {
   return rest;
 }
 function broadcastCatalog() { for (const c of clients) send(c, { type: "catalog", catalog: catalogFor(c) }); }
-function viewFor(c) {
+// ----- runtime vision: a player's screen is sent only the tokens its hero can see (engine/vision-runtime.js) -----
+// Applied to a map when the DM's preference is on (state.visionEnabled), the map has a vision setup and its picture size and
+// grid are known. Everywhere else, and for the DM, nothing changes. One prepared engine per map is kept here, in memory only.
+// It is made again when the map's configuration files or its grid change (sig), and dropped by every action that changes them.
+const visionEngines = new Map(), visionLogged = new Set();
+function dropVision(url) {
+  if (url === undefined) { visionEngines.clear(); visionLogged.clear(); } else { visionEngines.delete(url); visionLogged.delete(url); }
+}
+// Failing closed is logged once for a map, until its engine is made again.
+function visionFailed(url, e) {
+  if (visionLogged.has(url)) return;
+  visionLogged.add(url);
+  console.error("Vision could not be worked out for " + url + ": players are sent only their own tokens there. " + (e && e.message));
+}
+// null: vision is not applied to this map. { failed: true }: it is on but cannot be worked out, so players get their own
+// tokens only (never everything). Otherwise the map's vision configuration, its grid and the prepared engine.
+function mapVision(url) {
+  try {
+    const room = catalog().maps.find(m => m.url === url), cols = state.grid[url] || (room && room.cols) || 30;
+    const campaign = (() => { try { const n = MapConfiguration.campaignFilename(url); return n ? path.join(CONTENT, "content", "map-configs", n) : ""; } catch { return ""; } })();
+    const stamp = f => { try { const st = fs.statSync(f); return st.mtimeMs + ":" + st.size; } catch (e) { return e.code || "?"; } };
+    const sig = JSON.stringify([stamp(mapConfigFile(url)), campaign && stamp(campaign), room ? [room.width, room.height, room.calibration || null] : null, cols]);
+    const kept = visionEngines.get(url);
+    if (kept && kept.sig === sig) return kept.vision;
+    visionLogged.delete(url);
+    let vision = null;
+    try {
+      const r = resolvedMapConfig(url);
+      if (hasVisionSetup(r.configuration)) {
+        const g = placementGrid(room, cols);
+        if (g) {
+          const grid = g.calibrated ? { width: g.width, height: g.height, squareSizePx: g.squareSizePx, offsetXPx: g.offsetXPx, offsetYPx: g.offsetYPx } : { squaresAcross: cols, width: g.width, height: g.height };
+          vision = { config: r.configuration.vision, grid, engine: VisionRuntime.prepare(r.configuration.vision, grid) };
+        }
+      // a stored configuration that cannot be read is not the same as no setup: the DM turned vision on for this map
+      } else if (r.warnings.length) throw new Error(r.warnings.join("; "));
+    } catch (e) { vision = { failed: true }; visionFailed(url, e); }
+    visionEngines.set(url, { sig, vision });
+    return vision;
+  } catch (e) { visionFailed(url, e); return { failed: true }; }
+}
+// the maps vision is applied to right now: url -> mapVision(url)
+function visionMaps() {
+  const out = new Map();
+  for (const [url, on] of Object.entries(state.visionEnabled || {})) { const v = on === true ? mapVision(url) : null; if (v) out.set(url, v); }
+  return out;
+}
+// A hero's darkvision in feet: the derived senses of a sheet with a build (race, items and effects). A hand-filled sheet has
+// only a free-text race, which is not reliable: 0. Worked out once for each build.
+const darkvisionOf = new WeakMap();
+function darkvisionFeet(sh) {
+  if (!sh || !sh.build || typeof sh.build !== "object") return 0;
+  const catalogs = deriveCatalogs(), kept = darkvisionOf.get(sh.build);
+  if (kept && kept.catalogs === catalogs) return kept.feet;
+  let feet = 0;
+  try { feet = within(require("./engine/derive-sheet.js").deriveSheet(sh.build, catalogs).senses.darkvision, 0, 1000, 0); } catch {}
+  darkvisionOf.set(sh.build, { catalogs, feet });
+  return feet;
+}
+// What one player's screen can see on the maps vision is applied to; null for the DM and when it is applied nowhere.
+// The viewer is the hero this screen shows (c.heroId, while that sheet is still a hero) with its companions; a screen with no
+// hero gets the table view, what all the heroes see together. seen: map -> ids of the tokens sent · unseen: ids of the tokens
+// on those maps that are not sent · sees(id): false also for a token that is no longer on any map.
+function sightFor(c, maps = visionMaps()) {
+  if (c.dm || !maps.size) return null;
+  const describe = h => ({ heroId: h.id, darkvisionFeet: darkvisionFeet(h), companionIds: state.sheets.filter(s => companionHero(s) === h).map(s => s.id) });
+  const hero = c.heroId ? state.sheets.find(s => s.id === c.heroId && !s.role) : null;
+  const viewer = hero ? describe(hero) : { heroId: null, darkvisionFeet: 0, companionIds: [] }, heroes = hero ? [] : state.sheets.filter(s => !s.role).map(describe);
+  const seen = new Map(), unseen = new Set();
+  for (const [url, v] of maps) {
+    const tokens = state.tokens.filter(t => t.map === url);
+    let list;
+    try {
+      if (v.failed) throw null;
+      list = VisionRuntime.visibleTokensFor({ config: v.config, grid: v.grid, tokens, viewer, heroes, isDM: false, enabled: true, engine: v.engine });
+    } catch (e) {
+      // failed closed: this screen's hero and companions (the table view: the heroes in the room and theirs), nothing else
+      if (e) visionFailed(url, e);
+      const own = new Set((hero ? [viewer] : heroes.filter(h => tokens.some(t => !t.hidden && t.sheetId === h.heroId))).flatMap(h => [h.heroId, ...h.companionIds]));
+      list = tokens.filter(t => !t.hidden && own.has(t.sheetId));
+    }
+    const ids = new Set(list.map(t => t.id));
+    seen.set(url, ids);
+    for (const t of tokens) if (!ids.has(t.id)) unseen.add(t.id);
+  }
+  let all;
+  return { seen, unseen, sees: id => !unseen.has(id) && (all || (all = new Set(state.tokens.map(t => t.id)))).has(id) };
+}
+function viewFor(c, sight = sightFor(c)) {
   // a private group chat is its members' business: each screen is sent only the groups its own name is in
-  const base = { map: state.map, sheets: c.dm ? state.sheets : playerSheets(), grid: state.grid, groups: state.groups.filter(g => g && Array.isArray(g.members) && g.members.includes(c.name)), teams: teamsView() };
+  const base = { map: state.map, sheets: c.dm ? state.sheets : playerSheets(sight), grid: state.grid, groups: state.groups.filter(g => g && Array.isArray(g.members) && g.members.includes(c.name)), teams: teamsView() };
   if (c.dm) return { ...base, tokens: state.tokens, init: state.init, progress: state.progress, campaign: { ...state.campaign, partyL: partyL(), L: monsterL() },
     expedition: state.expedition, sent: state.sent || [], fought: state.fought || {}, visits: state.visits, encounterRolls: state.encounterRolls, monsterCombatRolls: state.monsterCombatRolls };
-  const tokens = state.tokens.filter(t => !t.hidden).map(t => isMonster(t) ? { ...t, hp: undefined, hpMax: undefined, ...(t.hpMax && t.hp <= 0 ? { down: true } : {}) } : t);
+  const tokens = state.tokens.filter(t => !t.hidden && !(sight && sight.unseen.has(t.id))).map(t => isMonster(t) ? { ...t, hp: undefined, hpMax: undefined, ...(t.hpMax && t.hp <= 0 ? { down: true } : {}) } : t);
   const init = {};
-  for (const [m, it] of Object.entries(state.init)) init[m] = playerInit(it);
+  for (const [m, it] of Object.entries(state.init)) init[m] = playerInit(it, sight ? sight.seen.get(m) : undefined);
   return { ...base, tokens, init, encounterRolls: state.encounterRolls.filter(r => r.owner === c.name && r.status === "pending" && state.sheets.some(sh => sh.id === r.sheetId && sh.owner === c.name && sh.room === r.map)).map(({id,label,sheetId,expr,adv})=>({id,label,sheetId,expr,adv})), campaign: { round: state.campaign.round },
     expedition: playerExpedition(), sent: (state.sent || []).map(({ key, lair, heroes }) => ({ key, lair, heroes })) };
 }
 function send(c, msg) { c.res.write(`data: ${JSON.stringify(msg)}\n\n`); }
 function broadcast(msg, dmOnly) { for (const c of clients) if (!dmOnly || c.dm) send(c, msg); }
-function broadcastState() { for (const c of clients) send(c, { type: "state", state: viewFor(c) }); }
+// each screen gets its own view; the maps with vision are looked up once for all of them
+function broadcastState() { const maps = visionMaps(); for (const c of clients) send(c, { type: "state", state: viewFor(c, sightFor(c, maps)) }); }
 
 // who may see a chat entry: public, DM-only (secret rolls), to the DM, private to people, or a group
 function canSee(e, c) {
@@ -489,10 +583,33 @@ function canSee(e, c) {
   if (e.group) { const g = state.groups.find(g => g.id === e.group); return !!g && g.members.includes(c.name); }
   return true;
 }
-function chat(entry) {
-  entry.t = Date.now(); state.chat.push(entry); state.chat = state.chat.slice(-300);
-  for (const c of clients) if (canSee(entry, c)) send(c, { type: "chat", entry });
+// A line the server writes about tokens says which: named = { lead, parts: [[token ids, text]...], tail }, the text being lead +
+// the parts joined by ", " + tail (one part: the whole line). Where vision is applied a player is sent only the parts whose
+// tokens that screen can see, or nothing. Kept in memory only, with the parts each name was sent, so the history a returning
+// screen gets never holds less than it was shown. Nothing of it is saved.
+const chatNamed = new WeakMap();
+// Lines from before the last start have no such record. Those of the kinds that name tokens are left out for players for as
+// long as vision is applied to any map.
+const OLD_NAMED = /( falls!$|^Initiative: |^Roll initiative! Waiting for: | was removed from the game\.$)/;
+function chatFor(entry, c, sight, live) {
+  if (c.dm) return entry;
+  const n = chatNamed.get(entry);
+  if (n === undefined) return sight && entry.sys && !entry.to && !entry.group && OLD_NAMED.test(String(entry.text)) ? null : entry;
+  if (!n) return entry;
+  const had = n.sent.get(c.name), keep = n.parts.map(([ids], i) => !sight || (!!had && had.has(i)) || ids.every(sight.sees));
+  if (live) n.sent.set(c.name, new Set([...(had || []), ...keep.flatMap((k, i) => k ? [i] : [])]));
+  if (keep.every(Boolean)) return entry;
+  if (!keep.some(Boolean)) return null;
+  return { ...entry, text: (n.lead || "") + n.parts.filter((p, i) => keep[i]).map(p => p[1]).join(", ") + (n.tail || "") };
 }
+function chat(entry, named) {
+  entry.t = Date.now(); state.chat.push(entry); state.chat = state.chat.slice(-300);
+  chatNamed.set(entry, named ? { ...named, sent: new Map() } : null);
+  const maps = named ? visionMaps() : null;
+  for (const c of clients) if (canSee(entry, c)) { const e = named ? chatFor(entry, c, sightFor(c, maps), true) : entry; if (e) send(c, { type: "chat", entry: e }); }
+}
+// the chat a screen is sent when it connects
+function chatHistory(c, sight) { return state.chat.filter(e => canSee(e, c)).map(e => chatFor(e, c, sight)).filter(Boolean); }
 function channel(a) { // "public" | "dm" | "to:<name>" | "group:<id>"
   const ch = String(a.channel || "public");
   if (ch === "dm") return { toDM: true };
@@ -689,7 +806,7 @@ function initDrop(it, gone) {
 function initAnnounce(entries) {
   const heroes = entries.filter(e => e.hero), others = entries.filter(e => !e.hero);
   const fmt = e => `${e.name} ${e.value} (d20 ${e.die}${e.mod >= 0 ? "+" : ""}${e.mod})`;
-  if (heroes.length) chat({ sys: true, text: "Initiative: " + heroes.map(fmt).join(", ") });
+  if (heroes.length) chat({ sys: true, text: "Initiative: " + heroes.map(fmt).join(", ") }, { lead: "Initiative: ", parts: heroes.map(e => [[e.tokenId], fmt(e)]) });
   if (others.length) chat({ sys: true, secret: true, text: "🔒 Monster initiative: " + others.map(fmt).join(", ") });
 }
 
@@ -736,9 +853,11 @@ function act(a) {
       const c = typeof a.connection === "string" && a.connection ? [...clients].find(c => c.id === a.connection) : null;
       if (!c || c.dm || c.name !== who) throw Error("This screen is not connected under that name. Reload the page.");
       const sh = state.sheets.find(s => s.id === a.id && !s.role);
-      c.heroId = sh ? sh.id : null; // viewFor(c) will read c.heroId for what this screen's hero can see
+      c.heroId = sh ? sh.id : null; // viewFor(c) reads c.heroId for what this screen's hero can see
       c.heroPick = ++heroPicks;
-      presence(); return;
+      presence();
+      if (visionMaps().size) send(c, { type: "state", state: viewFor(c) }); // where vision is applied, this screen's view just changed
+      return;
     }
     // ----- expedition groups: the DM gives each hero a group number (1-6); it is stored with the game -----
     case "team": {
@@ -924,14 +1043,18 @@ function act(a) {
     }
     case "sheetDelete": {
       const x = state.sheets.find(x => x.id === a.id); if (!x) return;
-      state.sheets = state.sheets.filter(y => y !== x); dropTokens(state.tokens.filter(t => t.sheetId === x.id));
-      chat({ sys: true, text: `${x.name} was removed from the game.` }); break;
+      // an NPC or monster of the DM's: the line names its tokens, so it is said while they are still on the map
+      const shown = x.role && !companionHero(x) ? state.tokens.filter(t => t.sheetId === x.id && !t.hidden).map(t => t.id) : [];
+      state.sheets = state.sheets.filter(y => y !== x);
+      chat({ sys: true, text: `${x.name} was removed from the game.` }, shown.length ? { parts: [[shown]] } : undefined);
+      dropTokens(state.tokens.filter(t => t.sheetId === x.id)); break;
     }
     case "grid": {
       if (dm && validMap(a.url)) {
         const cols = Number(a.cols);
         if (!Number.isFinite(cols) || cols === 0) delete state.grid[a.url];
         else state.grid[a.url] = num(cols, 5, 120, 30);
+        if (typeof dropVision === "function") dropVision(a.url); // the engine was prepared for the old grid
       }
       break;
     }
@@ -1123,7 +1246,7 @@ function act(a) {
       state.init[a.map] = { round: 1, turn: 0, order: sortInit(entries), ...(waiting.length ? { waiting: true } : {}) };
       (state.fought = state.fought || {})[a.map] = true;
       initAnnounce(entries.filter(e => !e.pending));
-      if (waiting.length) chat({ sys: true, text: `Roll initiative! Waiting for: ${waiting.map(e => e.name).join(", ")}.` });
+      if (waiting.length) chat({ sys: true, text: `Roll initiative! Waiting for: ${waiting.map(e => e.name).join(", ")}.` }, { lead: "Roll initiative! Waiting for: ", parts: waiting.map(e => [[e.tokenId], e.name]), tail: "." });
       break;
     }
     // a player's own "Roll initiative": fills in the hero the tracker is waiting for, or joins a fight that is already going.
@@ -1186,6 +1309,7 @@ function act(a) {
     case "campaignReset": {
       if (!dm) return;
       if (typeof backupBeforeReset === "function") backupBeforeReset(); // source-extraction tests run this case without the helper
+      if (typeof dropVision === "function") dropVision();
       const first = (catalog().maps[0] || {}).url || state.map;
       state.campaign = { round: 0, trust: 0, essences: [], clues: [false, false, false, false, false], lockL: null };
       state.expedition = null; state.visits = {}; state.progress = {}; state.init = {}; state.encounterRolls = []; state.monsterCombatRolls = [];
@@ -1435,7 +1559,7 @@ function clearEmptyLairs() {
 // ----- hit point news -----
 // A revealed campaign monster dropping to 0 HP is announced to everyone; a hidden one says nothing.
 function monsterFalls(t, before) {
-  if (isFoeToken(t) && !t.hidden && Number.isFinite(before) && before > 0 && t.hp <= 0) chat({ sys: true, text: `${t.name} falls!` });
+  if (isFoeToken(t) && !t.hidden && Number.isFinite(before) && before > 0 && t.hp <= 0) chat({ sys: true, text: `${t.name} falls!` }, { parts: [[[t.id]]] });
 }
 // The hero's player is told, privately, what the DM's damage or healing did.
 function tellOwner(sh, mode, amount) {
@@ -1459,7 +1583,7 @@ function body(req, limit, cb) {
   req.on("end", () => cb(Buffer.concat(parts)));
 }
 
-// Stage 4 only: configuration data and an opt-in preference. No gameplay consumes it.
+// Map configuration and the DM's opt-in preference. Runtime vision (mapVision) reads both.
 function mapConfigFile(url) {
   return path.join(MAP_CONFIGS, crypto.createHash("sha256").update(url).digest("hex") + ".json");
 }
@@ -1481,7 +1605,9 @@ function hasVisionSetup(config) {
 }
 function mapConfigStatus(url) {
   const r=resolvedMapConfig(url), visionSetup=hasVisionSetup(r.configuration);
-  return {...r, visionSetup, enabled: visionSetup && state.visionEnabled[url]===true, runtimeActive:false};
+  // runtimeActive: players really are sent only what their heroes see on this map (not when it failed closed).
+  const applied=state.visionEnabled[url]===true ? mapVision(url) : null;
+  return {...r, visionSetup, enabled: visionSetup && state.visionEnabled[url]===true, runtimeActive:!!applied && !applied.failed};
 }
 function writeMapConfiguration(url,config) {
   const raw=JSON.stringify(MapConfiguration.validateEnvelope(config,url));
@@ -1532,6 +1658,7 @@ function mapConfigAction(a) {
     if(a.enabled) state.visionEnabled[a.url]=true; else delete state.visionEnabled[a.url];
     try { save(true); } catch(e) { state.visionEnabled=previous; throw e; }
   } else throw new Error("Unknown map configuration action");
+  catCache=null; dropVision(a.url);
   return mapConfigStatus(a.url);
 }
 function mapDM(req) {
@@ -1659,7 +1786,8 @@ function route(req, res, url, p) {
     if (url.searchParams.get("guest") === "1") c.name = guestNameFor(c.name, c.device);
     // you: the name this screen is connected under (a guest's may differ from the one it asked for) and its connection id,
     // which only this screen is told and which it sends back with its hero choice
-    send(c, { type: "hello", you: { name: c.name, connection: c.id }, catalog: catalogFor(c), state: { ...viewFor(c), chat: state.chat.filter(e => canSee(e, c)) } });
+    const sight = sightFor(c);
+    send(c, { type: "hello", you: { name: c.name, connection: c.id }, catalog: catalogFor(c), state: { ...viewFor(c, sight), chat: chatHistory(c, sight) } });
     clients.add(c); presence(); req.on("close", () => { clients.delete(c); presence(); }); return;
   }
   const lt = p.match(/^\/letter\/([A-Z0-9_])-(\d{1,3})\.svg$/);
@@ -1707,7 +1835,12 @@ function route(req, res, url, p) {
       } catch(e) { return fail(e); }
     }
     return mapBody(req,res,MapConfiguration.MAX_BYTES,b=>{
-      try { const result=mapConfigAction(JSON.parse(b)); catCache=null; reply(result); broadcastCatalog(); broadcast({type:"mapConfiguration"},true); }
+      try {
+        // players of a map where vision was or now is applied get their new view at once
+        const a=JSON.parse(b), was=!!a && visionMaps().has(a.url);
+        const result=mapConfigAction(a); catCache=null; reply(result); broadcastCatalog(); broadcast({type:"mapConfiguration"},true);
+        if(was || visionMaps().has(a.url)) broadcastState();
+      }
       catch(e) { fail(e); }
     });
   }
@@ -1717,6 +1850,7 @@ function route(req, res, url, p) {
       try {
         const action = JSON.parse(b), map = catalog().maps.find(m => m.custom && m.url === action.url);
         if (!map) { res.writeHead(404); return res.end("Uploaded map not found"); }
+        if (typeof dropVision === "function") dropVision(map.url); // source-extraction tests run this route without it
         const file = decodeURIComponent(map.url.slice(13)), full = safeJoin(MAP_UPLOADS, file);
         if (action.type === "rename") {
           // Keep the original filename and URL stable; only the display name changes.
