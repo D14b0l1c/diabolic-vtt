@@ -56,6 +56,7 @@ test("every finding the checker can make gets a row in the panel", () => {
     [vision({ walls: box, lights: [lamp(0.405, 0.405), { position: { x: 1.5, y: 0.5 }, brightFeet: 5, dimFeet: 5 }] }), GRID, []], // light-small-room, light-outside
     [vision({ walls: [...cell, seg(0.5, 0, 0.5, 0.5)] }), GRID, [{ x: 0.7, y: 0.7 }, { x: 0.5, y: 0.3 }, { x: 1.4, y: 0.3 }, { x: 0.3, y: 0.3 }]], // arrival-trapped, -on-wall, -outside, -separated
     [vision({ walls: cell }), GRID, []],                                                     // room-no-door
+    [vision({ walls: cell.slice(1), windows: [cell[0]] }), GRID, []],                         // room-windows-only
     [DARK, GRID, []],                                                                         // dark
     [vision({ walls: [seg(0.2, 0.2, 0.6, 0.6), seg(0.2, 0.6, 0.6, 0.2)] }), GRID, []],         // crossings (advice)
     [vision({ walls: hatch(13) }), GRID, []],                                                 // crossings (too many)

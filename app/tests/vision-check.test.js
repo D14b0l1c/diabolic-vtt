@@ -321,3 +321,69 @@ test("region groups distinguish separate outlines, even with equal outline areas
  assert.ok(r.every(f=>Number.isInteger(f.group)&&Math.abs(f.outline-.16)<1e-9));
  assert.deepEqual(regions(walls,[]),r);
 });
+
+test("windows close movement regions without becoming doors or changing regions without windows",()=>{
+ const {regions}=require("../engine/vision-check");
+ const walls=rectangle(.2,.2,.4,.4),window=walls[0],rest=walls.slice(1);
+ const original=regions(walls,[]);
+ assert.deepEqual(regions(walls,[],[]),original);
+ assert.equal(original[0].window,false);
+ assert.deepEqual(regions(rest,[]),[]);
+ const input=JSON.stringify([rest,window]),r=regions(rest,[],[window]);
+ assert.equal(JSON.stringify([rest,window]),input);
+ assert.equal(r.length,1);assert.equal(r[0].window,true);assert.equal(r[0].door,false);
+ assert.ok(Math.abs(r[0].area-.16)<1e-9);
+ assert.deepEqual(r[0].poly.map(q=>[q.x,q.y]).sort(),original[0].poly.map(q=>[q.x,q.y]).sort());
+});
+test("a sealed room with a window gets selectable advice, or a trapped arrival instead",()=>{
+ const box=rectangle(.2,.2,.4,.4),c=config({walls:box.slice(1),windows:[box[0]]});
+ const r=run(c),f=r.findings[0];
+ assert.equal(r.ok,true);assert.equal(r.findings.length,1);
+ assert.equal(f.code,"room-windows-only");assert.equal(f.level,"advice");
+ assert.equal(f.text,"A closed room has windows but no door. Heroes can see in, but nobody can walk in.");
+ assert.equal(f.where.kind,"wall");assert.equal(f.where.points.length,4);
+ assert.equal(V.lineOfSight(c,p(.4,.1),p(.4,.3)),true);
+ const trapped=run(c,[p(.4,.4)]);
+ assert.equal(trapped.ok,false);assert.equal(count(trapped,"arrival-trapped"),1);
+ assert.equal(count(trapped,"room-windows-only"),0);
+ assert.equal(count(run(config({walls:box})),"room-no-door"),1);
+});
+test("a window in the wall shared by two rooms belongs to both, and a door still permits entry",()=>{
+ const walls=[s(p(.2,.2),p(.6,.2)),s(p(.6,.2),p(.6,.4)),s(p(.6,.4),p(.2,.4)),s(p(.2,.4),p(.2,.2)),s(p(.4,.2),p(.4,.25)),s(p(.4,.35),p(.4,.4))];
+ const windows=[s(p(.4,.25),p(.4,.35))],{regions}=require("../engine/vision-check");
+ const faces=regions(walls,[],windows);
+ assert.equal(faces.length,2);assert.ok(faces.every(r=>r.window&&!r.door));
+ const r=run(config({walls,windows}));
+ assert.equal(count(r,"room-windows-only"),2);assert.equal(advice(r).length,0);
+ for(const state of ["open","closed"]){
+   // Put the door in a different part of the shared partition, not over the window.
+   const partition=[...walls.slice(0,4),s(p(.4,.35),p(.4,.4))];
+   const d=[{...s(p(.4,.2),p(.4,.25)),state}];
+   const both=regions(partition,d,windows);
+   assert.equal(both.length,2);assert.ok(both.every(r=>r.window&&r.door));
+   const check=run(config({walls:partition,doors:d,windows}),[p(.3,.3),p(.5,.3)]);
+   assert.equal(count(check,"room-windows-only"),0);assert.equal(advice(check).length,0);assert.equal(count(check,"arrival-trapped"),0);
+ }
+});
+test("window boundaries keep whole-picture and main arrival exemptions, but not a small shared room",()=>{
+ for(const [x,y,w,h] of [[0,0,1,1],[.1,.1,.8,.8]]){
+   const box=rectangle(x,y,w,h),c=config({walls:box.slice(1),windows:[box[0]]});
+   const r=run(c,[p(.4,.4),p(.6,.6)]);
+   assert.equal(r.ok,true);assert.deepEqual(r.findings,[]);
+ }
+ const shell=rectangle(.1,.1,.8,.8),walls=[...shell,s(p(.1,.3),p(.3,.3)),s(p(.3,.1),p(.3,.15)),s(p(.3,.25),p(.3,.3))];
+ const c=config({walls,windows:[s(p(.3,.15),p(.3,.25))]});
+ assert.equal(count(run(c,[p(.2,.2)]),"arrival-trapped"),1);
+ const hall=run(c,[p(.5,.5),p(.6,.6)]);
+ assert.equal(hall.ok,true);assert.equal(count(hall,"room-windows-only"),1);
+});
+test("window boundaries on inner islands are marked on the surrounding region too",()=>{
+ const {regions}=require("../engine/vision-check"),box=rectangle(.4,.4,.2,.2);
+ const faces=regions([...rectangle(.1,.1,.8,.8),...box.slice(1)],[],[box[0]]);
+ assert.equal(faces.length,2);assert.ok(faces.every(r=>r.window&&!r.door));
+});
+test("a small room open to sight through a window does not acquire a light-small-room finding",()=>{
+ const box=rectangle(.2,.2,.08,.08),lights=[light(p(.24,.24))];
+ assert.equal(count(run(config({walls:box,lights})),"light-small-room"),1);
+ assert.equal(count(run(config({walls:box.slice(1),windows:[box[0]],lights})),"light-small-room"),0);
+});
