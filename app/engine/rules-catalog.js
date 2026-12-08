@@ -101,11 +101,23 @@
     return Object.keys(out).length ? out : undefined;
   };
   const bonus = int(-10, 10), weight = number(0, 100000), page = int(1, 9999);
+  const ABILITY_KEYS = ["str", "dex", "con", "int", "wis", "cha"];
+  const CLASS_IDS = ["barbarian", "bard", "cleric", "druid", "fighter", "monk", "paladin", "ranger", "rogue", "sorcerer", "warlock", "wizard"];
+  const abilityMap = (lo, hi) => shape(Object.fromEntries(ABILITY_KEYS.map(k => [k, int(lo, hi)])));
   const FIELDS = Object.freeze({
-    race: {}, class: {}, background: {}, ability: {}, condition: {},
-    feat: { prerequisite: str(200), benefits: strings(12, 600), page },
+    ability: {}, condition: {},
+    // The numbers the character builder fills a sheet with. All optional: an entry with a name and text only is a plain note.
+    race: { size: oneOf("small", "medium", "large"), speed: int(0, 120), darkvision: int(0, 300), abilityBonus: abilityMap(-4, 4), languages: strings(8, 30),
+      skills: strings(6, 20), tools: strings(6, 60), weapons: strings(12, 60), resistances: strings(10, 20), traits: strings(12, 60), hpPerLevel: int(0, 5) },
+    // a "class" entry that names subclassOf is a subclass of that class: its features by the class level they arrive at
+    class: { subclassOf: oneOf(...CLASS_IDS), featuresByLevel: listOf(40, shape({ level: int(1, 20), name: str(120) })) },
+    background: { skills: strings(2, 20), tools: strings(2, 60), toolChoices: int(0, 2), languageChoices: int(0, 2), feature: str(120) },
+    feat: { prerequisite: str(200), benefits: strings(12, 600), page, abilityBonus: abilityMap(0, 2), acBonus: bonus, saveBonus: bonus, initiativeBonus: bonus,
+      speedBonus: int(-60, 60), hpPerLevel: int(0, 5), hpMaxBonus: int(0, 100) },
+    // damage, damageType and attack or save give a cantrip its attack line on the sheet
     spell: { level: int(0, 9), school: str(30), ritual: bool, concentration: bool, castingTime: str(160), range: str(80),
-      components: strings(3, 2), material: str(400), duration: str(80), classes: strings(12, 30), page },
+      components: strings(3, 2), material: str(400), duration: str(80), classes: strings(12, 30), page,
+      damage: dice, damageType: str(20), attack: oneOf("ranged", "melee"), save: oneOf(...ABILITY_KEYS) },
     weapon: { category: oneOf("simple", "martial"), weaponKind: oneOf("melee", "ranged"), damage: dice, damageType: str(20),
       properties: strings(10, 30), range: reach, versatile: dice, attackBonus: bonus, damageBonus: bonus, cost, weight },
     armor: { category: oneOf("light", "medium", "heavy", "shield"), baseAc: int(0, 30), dex: oneOf("full", "max2", "none"), ac: str(60),

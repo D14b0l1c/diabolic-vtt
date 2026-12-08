@@ -214,12 +214,15 @@ function drawSheet() {
   $("#sheetBody").dataset.sheet = s.id;
   $("#adv").value = adv;
   if (!edit) $("#sheetBody").querySelectorAll("input, select:not(#adv), textarea, .edit, .edit-row button").forEach(e => { e.disabled = true; e.classList.add("ro"); });
+  if (edit && typeof Builder !== "undefined") Builder.decorateSheet(s); // the guided builder's button; on a built sheet also its counters
   computed();
 }
 
 // value of anything rollable
 function bonus(key) {
   const s = cur, p = prof(s), [kind, arg] = key.split(":");
+  const built = s.build && typeof Builder !== "undefined" ? Builder.bonus(s, kind, arg) : null; // a built sheet: the derived bonus
+  if (built != null) return built;
   if (kind === "abil") return mod(s.abil[arg]);
   if (kind === "save") return mod(s.abil[arg]) + (s.saves[arg] ? p : 0);
   if (kind === "skill") { const a = SKILLS.find(x => x[0] === arg)[1]; return mod(s.abil[a]) + (s.skills[arg] || 0) * p; }
@@ -290,6 +293,7 @@ function changed() { computed(); clearTimeout(saveTimer); saveTimer = setTimeout
 function flush() { if (!saveTimer || !cur) return; clearTimeout(saveTimer); saveTimer = null; send({ type: "sheet", sheet: cur }); }
 $("#sheetBody").addEventListener("input", e => {
   const k = e.target.dataset.k; if (!k || !formIsCur()) return;
+  if (typeof Builder !== "undefined" && Builder.sheetInput(cur, k, e.target)) return; // a built sheet: typed numbers become overrides
   const v = e.target.type === "checkbox" ? e.target.checked : e.target.type === "number" ? Number(e.target.value) : e.target.value;
   setPath(cur, k, v); changed();
 });
@@ -331,7 +335,9 @@ $("#sheetBody").addEventListener("click", async e => {
     return send({ type: "roll", expr, adv: a, label: `${s.name}: ${names[kind](arg)}` });
   }
   if (!canEdit(s)) return;
+  if (typeof Builder !== "undefined" && Builder.sheetClick(t, s)) return;
   if (t.id === "editClasses") return editHeroClasses(s);
+  if (t.dataset.skill && s.build) return toast("Skills on this sheet come from the guided builder. Tap Guided builder to change them.");
   if (t.dataset.skill) { const n = t.dataset.skill; s.skills[n] = ((s.skills[n] || 0) + 1) % 3; t.textContent = ["○", "●", "◆"][s.skills[n]]; return changed(); }
   if (t.id === "addAtk") { s.attacks.push({ name: "", hit: 0, dmg: "" }); changed(); return drawSheet(); }
   if (t.dataset.del) { s.attacks.splice(Number(t.dataset.del), 1); changed(); return drawSheet(); }

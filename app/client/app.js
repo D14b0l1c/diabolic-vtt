@@ -49,6 +49,7 @@ function connect() {
     if (m.type === "chat") addLog(m.entry);
     if (m.type === "presence") { users = m.users; renderChannels(); renderOnline(); }
     if (m.type === "kicked") { es.close(); goHome(); }
+    if (m.type === "rulesCatalog" && typeof Builder !== "undefined") Builder.catalogChanged(m.kind); // someone added to the option lists
     if (m.type === "state" || m.type === "hello") renderChannels();
   };
 }
