@@ -148,7 +148,7 @@
       <button type="button" class="mini" data-trk-use="${esc(t.key)}"${t.used >= t.max ? " disabled" : ""}>Use</button><button type="button" class="mini" data-trk-back="${esc(t.key)}"${t.used <= 0 ? " disabled" : ""}>Undo</button></div>`;
     const part = (name, group) => { const rows = list.filter(t => group.includes(t.group)); return rows.length ? `<h4>${name}</h4>` + rows.map(row).join("") : ""; };
     return part("Spell slots", ["slot", "pact"]) + part("Features and spells that run out", ["feature", "spell"]) +
-      `<div class="trk-rest"><button type="button" class="mini" data-trk-rest="short">Short rest: get those back</button><button type="button" class="mini" data-trk-rest="long">Long rest: get everything back</button></div>`;
+      `<div class="trk-rest"><button type="button" class="mini" data-trk-rest="short">Short rest: get those back</button><button type="button" class="mini" data-trk-rest="long" title="A full night's sleep: full hit points too">Long rest: get everything back</button></div>`;
   }
 
   // ---------- drawing the picker ----------

@@ -58,6 +58,18 @@ function addSheetOnce(sheets, sheet) {
 }
 let mhSave = false, mhMore = false, mhChoosing = false, mhAmt = 1, mhAdv = "";
 const heroTok = s => state.tokens.find(t => t.sheetId === s.id);
+// What an ability button of the panel adds to the d20. A hero made with the guided builder: the worked-out number, the same
+// one the hero sheet shows (auras, items and half proficiency included). Any other hero: the modifier, plus proficiency on a
+// saving throw the sheet has ticked.
+const heroBonus = (s, k, save) => HeroCues.derivedBonus(s, save ? "save" : "abil", k) ?? mod(s.abil[k]) + (save && s.saves[k] ? prof(s) : 0);
+// One attack of the panel. A spell with a saving throw has no attack roll: it says who rolls what and has Damage alone.
+function heroAttack(a, i) {
+  const info = HeroCues.attackInfo(a);
+  if (info.save) return `<div class="mh-atk"><b>${esc(a.name || "Spell")}: <small>target rolls a ${esc(HeroCues.saveText(info.save))}</small></b>
+      <button data-dmg="${i}" class="mh-wide">Damage ${esc([info.expr, info.type].filter(Boolean).join(" "))}</button></div>`;
+  return `<div class="mh-atk"><b>${esc(a.name || "Attack")}</b>
+      <button data-atk="${i}">Attack ${sg(Number(a.hit) || 0)}</button><button data-dmg="${i}">Damage ${esc(info.typed ? info.expr : (a.dmg || "").split(" ")[0])}</button></div>`;
+}
 function heroPic(s, cls) {
   const t = heroTok(s), url = s.token || (t && t.url);
   return url ? `<img class="${cls}" src="${esc(url)}" alt="">` : `<span class="${cls} mh-letter">${esc((s.name.match(/[A-Za-z0-9]/) || ["?"])[0].toUpperCase())}</span>`;
@@ -107,7 +119,7 @@ function renderMyHero() {
     <h3>Try something</h3>
     <div class="mh-toggle"><button data-a="modeCheck" class="${mhSave ? "" : "on"}">Check</button><button data-a="modeSave" class="${mhSave ? "on" : ""}">Saving throw</button></div>
     <div class="mh-toggle three"><button data-adv="" class="${mhAdv === "" ? "on" : ""}">Normal</button><button data-adv="adv" class="${mhAdv === "adv" ? "on" : ""}">Advantage</button><button data-adv="dis" class="${mhAdv === "dis" ? "on" : ""}">Disadvantage</button></div>
-    <div class="mh-abils">${ABILS.map(([k, n]) => `<button data-abil="${k}">${n} <b>${sg(mod(s.abil[k]) + (mhSave && s.saves[k] ? prof(s) : 0))}</b></button>`).join("")}</div>
+    <div class="mh-abils">${ABILS.map(([k, n]) => `<button data-abil="${k}">${n} <b>${sg(heroBonus(s, k, mhSave))}</b></button>`).join("")}</div>
     <p class="hint">The DM says which one, like "roll a Dexterity ${mhSave ? "saving throw" : "check"}". Tap it. ${mhAdv ? `<b>${mhAdv === "adv" ? "Advantage" : "Disadvantage"} is on for your next roll</b>: two d20s, keep the ${mhAdv === "adv" ? "higher" : "lower"}.` : "Only pick Advantage or Disadvantage when the DM says so."}</p>
     <h3>Fight</h3>
     ${myTurn ? `<button class="mh-big go" data-a="endTurn">End my turn</button>` : ""}
@@ -115,10 +127,9 @@ function renderMyHero() {
       : need.need === "ask" ? `<button class="mh-big go" data-a="init">Roll initiative <small>(the DM is waiting for your roll)</small></button>`
       : need.need === "join" ? `<button class="mh-big" data-a="init">Roll initiative <small>(join the fight)</small></button>`
       : `<button class="mh-big" data-a="init">Roll initiative <small>(practice roll: no fight yet)</small></button>`}
-    ${(s.attacks || []).filter(a => a.name || a.dmg).map((a, i) => `<div class="mh-atk"><b>${esc(a.name || "Attack")}</b>
-      <button data-atk="${i}">Attack ${sg(Number(a.hit) || 0)}</button><button data-dmg="${i}">Damage ${esc((a.dmg || "").split(" ")[0])}</button></div>`).join("")
+    ${(s.attacks || []).filter(a => a.name || a.dmg).map(heroAttack).join("")
       || `<p class="hint">No attacks yet. Tap "My hero sheet" to add your weapons and spells.</p>`}
-    ${(s.attacks || []).some(a => a.name || a.dmg) ? `<p class="hint">Tap Attack first. If the DM says it hits, tap Damage.</p>` : ""}
+    ${(s.attacks || []).some(a => a.name || a.dmg) ? `<p class="hint">Tap Attack first. If the DM says it hits, tap Damage.${(s.attacks || []).some(a => a.save) ? " A spell with a saving throw has no attack roll: the DM rolls the save for the target and tells you whether to tap Damage." : ""}</p>` : ""}
     <h3>My hero</h3>
     <div class="mh-grid"><button data-a="find">Show me on the map</button><button data-a="sheet">My hero sheet</button>
       <label class="btn">Change my picture<input type="file" id="mhPic" accept="image/*" hidden></label><button data-a="rest" title="A full night's sleep: back to full health">Long rest</button></div>
@@ -164,7 +175,7 @@ $("#myHero").addEventListener("click", e => {
     SheetSync.longRest(s); /* spell slots and features come back too */ send({ type: "sheetRest", id: s.id }); toast("Fully rested!", "good"); return renderMyHero(); }
   if (d.die) return send({ type: "roll", expr: "1" + d.die });
   if (d.abil) { const n = ABILS.find(x => x[0] === d.abil)[1];
-    return d20(s, mod(s.abil[d.abil]) + (mhSave && s.saves[d.abil] ? prof(s) : 0), `${n} ${mhSave ? "save" : "check"}`); }
+    return d20(s, heroBonus(s, d.abil, mhSave), `${n} ${mhSave ? "save" : "check"}`); }
   if (a === "init") { // into the room's tracker when the DM has one open (the server rolls d20 + the same modifier); otherwise a plain roll in the chat
     const need = HeroCues.initNeed(state, s).need;
     if (need === "ask" || need === "join") return send({ type: "initMine", sheetId: s.id });
@@ -173,8 +184,9 @@ $("#myHero").addEventListener("click", e => {
   }
   if (a === "endTurn") { const t = HeroCues.turns(state).find(t => t.sheetId === s.id); return t ? endMyTurn(t.map, s.id) : renderMyHero(); }
   if (d.atk) { const x = s.attacks[d.atk]; return d20(s, Number(x.hit) || 0, `${x.name || "Attack"} to hit`); }
-  if (d.dmg) { const x = s.attacks[d.dmg], expr = ((x.dmg || "").match(/^[\dd+\-\s]+/i) || [""])[0].replace(/\s/g, "").replace(/[+-]$/, "");
-    return expr ? send({ type: "roll", expr, label: `${s.name}: ${x.name || "Attack"} damage` }) : alertLog("That attack has no damage dice yet. Add them on your hero sheet, like 1d8+3."); }
+  if (d.dmg) { const x = s.attacks[d.dmg], info = HeroCues.attackInfo(x), expr = info.expr;
+    const what = info.save ? ` (${info.type ? info.type + "; " : ""}${HeroCues.saveText(info.save)})` : ""; // a saving-throw spell: the damage type and the save
+    return expr ? send({ type: "roll", expr, label: `${s.name}: ${x.name || "Attack"} damage${what}` }) : alertLog("That attack has no damage dice yet. Add them on your hero sheet, like 1d8+3."); }
   if (a === "hurt" || a === "heal") {
     // sent as an amount and worked out by the server from the health the hero has at that moment: two taps at once both count
     const n = Math.min(999, Math.max(1, Math.round(Math.abs(Number($("#mhAmt").value) || 1)))), mode = a === "heal" ? "heal" : "damage";

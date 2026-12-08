@@ -439,6 +439,7 @@ function deriveSheet(input,catalogs,options){
  }
  if(lv("druid"))languages.push("Druidic");
  if(lv("rogue"))languages.push("Thieves' Cant");
+ if(sub("sorcerer")==="draconic-bloodline")languages.push("Draconic");
  for(const c of classes)languages.push(...optionsOf(c.id,"language"));
  languages.push(...arr(choices.languages),...M.profs.languages);
  for(const a of M.profs.armor)armorProf.add(a);
@@ -484,6 +485,8 @@ function deriveSheet(input,catalogs,options){
  const aura=lv("paladin")>=6?Math.max(1,am("cha")):0;
  const saves=Object.fromEntries(ABIL.map(k=>[k,{proficient:saveProf.has(k),bonus:am(k)+(saveProf.has(k)?pb:0)+saveBonus+aura}]));
  for(const [name,s] of Object.entries(skills))s.bonus=am(s.ability)+(s.expertise?2*pb:s.proficient?pb:halfProf(s.ability))+checkBonus;
+ // A plain ability check has no proficiency of its own, so half proficiency (Jack of All Trades, Remarkable Athlete) counts.
+ const checks=Object.fromEntries(ABIL.map(k=>[k,am(k)+halfProf(k)+checkBonus]));
  const initiative=applyEffectStat(fx,"initiative",am("dex")+halfProf("dex")+checkBonus+sum(M.initiative));
  const passive={perception:10+skills.Perception.bonus,investigation:10+skills.Investigation.bonus,insight:10+skills.Insight.bonus};
 
@@ -836,7 +839,7 @@ function deriveSheet(input,catalogs,options){
   size:race.size,abilities,
   hp:{max:hpMax,hitDice,hitDiceText,sources:hpSources},
   ac:{value:acValue,formula:acFormula,sources:acSources},
-  speed,speeds,senses,passive,initiative,
+  speed,speeds,senses,passive,initiative,checks,
   languages:uniq(languages),
   proficiencies:{armor:[...armorProf],weapons:[...weaponProf],tools:[...toolProf].map(id=>({id,expertise:toolExpertise.has(id)})),saves,skills},
   attacks,attacksPerAction,criticalRange,
@@ -921,6 +924,28 @@ function deriveLevelUp(input,classId,catalogs){
  return {classId,classLevel,characterLevel,newClass,proficiencyBonus:2+Math.floor((characterLevel-1)/4),features:step.features,subclassFeature:step.subclassFeature,choices:choicesDue,slots:slots.slots,pact:slots.pact,warnings};
 }
 
+// ---- The bonus of every d20 roll the play screens offer, as plain numbers:
+// {init, saves:{str..}, checks:{str..}, skills:{name..}, spell?}. Stored with
+// the sheet (toLegacySheet) so the hero panel, the sheet and the initiative
+// tracker all roll what the derived sheet says.
+function rollBonuses(derived){
+ const p=derived.proficiencies,first=Object.values(derived.spellcasting.classes)[0]||derived.spellcasting.racial;
+ const whole=v=>clamp(Math.round(num(v)),-99,99);
+ const out={init:whole(derived.initiative),saves:Object.fromEntries(ABIL.map(k=>[k,whole(p.saves[k].bonus)])),checks:Object.fromEntries(ABIL.map(k=>[k,whole(derived.checks[k])])),skills:Object.fromEntries(SKILL_NAMES.map(n=>[n,whole(p.skills[n].bonus)]))};
+ if(first)out.spell=whole(first.attackBonus);
+ return out;
+}
+// One row of the sheet's attack list. A spell that calls for a saving throw
+// has no attack roll: the row carries save {dc, abil} and dmg holds only the
+// dice and the damage type.
+function attackRow(a,text){
+ const saving=a.toHit==null&&a.saveDc;
+ const row={name:text(a.name,40),hit:clamp(a.toHit==null?0:a.toHit,-10,30)};
+ if(saving&&ABIL.includes(a.save)){row.dmg=text(a.damage+(a.damageType?" "+a.damageType:""),40);row.save={dc:clamp(Math.round(a.saveDc),1,40),abil:a.save};}
+ else row.dmg=text((saving?"DC "+a.saveDc+" ":"")+a.damage+(a.damageType?" "+a.damageType:""),40);
+ return row;
+}
+
 // ---- The flat fields the current sheet stores (see cleanSheet in
 // app/server.js), so the existing sheet can show derived numbers.
 function toLegacySheet(derived,build){
@@ -947,7 +972,8 @@ function toLegacySheet(derived,build){
   saves:Object.fromEntries(ABIL.map(k=>[k,derived.proficiencies.saves[k].proficient])),
   skills:Object.fromEntries(SKILL_NAMES.map(n=>[n,derived.proficiencies.skills[n].expertise?2:derived.proficiencies.skills[n].proficient?1:0])),
   spellAbil:first&&["int","wis","cha"].includes(first.ability)?first.ability:"",
-  attacks:derived.attacks.slice(0,12).map(a=>({name:text(a.name,40),hit:clamp(a.toHit==null?0:a.toHit,-10,30),dmg:text((a.toHit==null&&a.saveDc?"DC "+a.saveDc+" "+String(a.save||"").toUpperCase()+" ":"")+a.damage+(a.damageType?" "+a.damageType:""),40)})),
+  attacks:derived.attacks.slice(0,12).map(a=>attackRow(a,text)),
+  rolls:rollBonuses(derived),
   features:text(derived.features.map(f=>f.name+uses(f.uses)).join("\n"),6000),
   spells:text(spellLines.join("\n"),6000),
   inventory:text(inventory.join("\n"),6000)
@@ -959,5 +985,5 @@ const effectTemplates={
  rage:()=>({id:"rage",stack:"unique",duration:{kind:"rounds",rounds:10},operations:[{kind:"grant",category:"ability",id:"rage"},...["bludgeoning","piercing","slashing"].map(damage=>({kind:"defense",damage,mode:"resistance"}))]}),
  mageArmor:()=>({id:"mage-armor",stack:"unique",duration:{kind:"event",event:"dismiss"},removeOn:["long-rest"],operations:[{kind:"grant",category:"spell",id:"mage-armor"}]})
 };
-return {deriveSheet,deriveLevelUp,toLegacySheet,effectTemplates,SKILLS:{...SKILLS},CONDITIONS:Object.keys(CONDITIONS)};
+return {deriveSheet,deriveLevelUp,toLegacySheet,rollBonuses,effectTemplates,SKILLS:{...SKILLS},CONDITIONS:Object.keys(CONDITIONS)};
 });

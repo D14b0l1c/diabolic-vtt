@@ -30,7 +30,7 @@ function renderSheets() {
       <button class="mini go" title="Show me the room this hero is in">Go to room</button><button class="mini place" title="Put this hero's token in the middle of their room">Place token</button>`
       : `<span class="role-note"></span><button class="mini place" title="Put this character's token on the map you are viewing${SheetRoles.tokenFor(s).hidden ? " (hidden from the players)" : ""}">Place token here</button>`}<button class="mini danger del">Delete</button></div>`;
     d.querySelector("b").textContent = s.name;
-    d.querySelector("small").textContent = `${s.cls || "?"}${s.classes ? "" : " " + s.level} · HP ${s.hp}/${s.hpMax} · AC ${s.ac} · Passive Perception ${10 + mod((s.abil || {}).wis ?? 10) + ((s.skills || {}).Perception || 0) * prof(s)}`;
+    d.querySelector("small").textContent = `${s.cls || "?"}${s.classes ? "" : " " + s.level} · HP ${s.hp}/${s.hpMax} · AC ${s.ac} · Passive Perception ${10 + (storedBonus(s, "skill", "Perception") ?? mod((s.abil || {}).wis ?? 10) + ((s.skills || {}).Perception || 0) * prof(s))}`;
     if (hero) {
       const rs = d.querySelector("select"); rs.value = s.room || state.map;
       rs.onclick = e => e.stopPropagation();
@@ -237,7 +237,7 @@ function drawSheet() {
         <button class="r" data-roll="death">Roll</button></div>
       <label>Conditions ${f("conditions", s.conditions || "", "text", 'placeholder="poisoned, frightened..."')}</label>
       <h4>Attacks <button id="addAtk" class="mini edit">+ add</button></h4>
-      <div class="atks">${(s.attacks || []).map((a, i) => `<div class="atk">
+      <div class="atks">${(s.attacks || []).map((a, i) => a.save ? saveRow(a, i, f) : `<div class="atk">
         ${f(`attacks.${i}.name`, a.name, "text", 'placeholder="Longsword"')}
         ${f(`attacks.${i}.hit`, a.hit, "number", 'title="to-hit bonus"')}
         ${f(`attacks.${i}.dmg`, a.dmg, "text", 'placeholder="1d8+3 slashing"')}
@@ -267,10 +267,23 @@ function drawSheet() {
   computed();
 }
 
+// An attack row with a saving throw (a cantrip like Sacred Flame on a sheet made with the guided builder): there is no attack
+// roll, so the row says who rolls what and has the damage button alone.
+function saveRow(a, i, f) {
+  const info = HeroCues.attackInfo(a);
+  return `<div class="atk save">${f(`attacks.${i}.name`, a.name, "text", 'placeholder="Sacred Flame"')}
+    <span class="atk-save" title="No attack roll: the target rolls this saving throw">${info.save ? "target rolls a " + esc(HeroCues.saveText(info.save)) : ""}</span>
+    ${f(`attacks.${i}.dmg`, a.dmg, "text", 'placeholder="1d8 radiant"')}
+    <button class="r" data-roll="dmg:${i}">Dmg</button><button class="mini edit" data-del="${i}">✕</button></div>`;
+}
+// The derived bonus the server stored with a sheet made with the guided builder (client/hero-cues.js); null on any other sheet.
+const storedBonus = (s, kind, arg) => (s.build && typeof HeroCues !== "undefined" ? HeroCues.derivedBonus(s, kind, arg) : null);
 // value of anything rollable
 function bonus(key) {
   const s = cur, p = prof(s), [kind, arg] = key.split(":");
-  const built = s.build && typeof Builder !== "undefined" ? Builder.bonus(s, kind, arg) : null; // a built sheet: the derived bonus
+  // a built sheet: the derived bonus. Worked out in the page once the builder's lists are loaded, so a number typed a moment
+  // ago already counts; until then the one stored with the sheet.
+  const built = (s.build && typeof Builder !== "undefined" ? Builder.bonus(s, kind, arg) : null) ?? storedBonus(s, kind, arg);
   if (built != null) return built;
   if (kind === "abil") return mod(s.abil[arg]);
   if (kind === "save") return mod(s.abil[arg]) + (s.saves[arg] ? p : 0);
@@ -395,11 +408,13 @@ $("#sheetBody").addEventListener("click", async e => {
   if (t.dataset.open) { flush(); return openSheet(t.dataset.open); }
   if (t.dataset.roll) {
     const [kind, arg] = t.dataset.roll.split(":");
+    const info = kind === "dmg" || kind === "atk" ? HeroCues.attackInfo(s.attacks[arg]) : null; // the row's dice, and its saving throw if it has one
     const names = { abil: n => ABILS.find(a => a[0] === n)[1] + " check", save: n => ABILS.find(a => a[0] === n)[1] + " save",
       skill: n => n, init: () => "Initiative", spell: () => "Spell attack", atk: i => (s.attacks[i].name || "Attack") + " to hit",
-      dmg: i => (s.attacks[i].name || "Attack") + " damage", death: () => "Death save" };
+      dmg: i => (s.attacks[i].name || "Attack") + " damage" + (info.save ? ` (${info.type ? info.type + "; " : ""}${HeroCues.saveText(info.save)})` : ""), death: () => "Death save" };
+    if (kind === "atk" && info.save) return toast(`No attack roll: the target rolls a ${HeroCues.saveText(info.save)}.`);
     let expr = "1d20" + sg(bonus(t.dataset.roll)), a = adv;
-    if (kind === "dmg") { expr = ((s.attacks[arg].dmg || "").match(/^[\dd+\-\s]+/i) || [""])[0].replace(/\s/g, "").replace(/[+-]$/, ""); a = ""; }
+    if (kind === "dmg") { expr = info.expr; a = ""; }
     if (kind === "death") { // only at 0 health, for the sheet that is open
       if (!HeroCues.canDeathSave(s)) return toast("Death saves are only rolled at 0 HP.", "bad");
       expr = "1d20";

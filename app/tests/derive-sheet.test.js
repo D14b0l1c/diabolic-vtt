@@ -663,7 +663,7 @@ test("legacy mapping gives the flat fields the current sheet stores",()=>{
   choices:{skills:{paladin:["Athletics","Persuasion"]},options:{paladin:{"fighting-style":["dueling"]},warlock:{"eldritch-invocation":["agonizing-blast","devils-sight"],"pact-boon":["blade"]}}},
   equipment:["chain-mail","shield","longsword",{id:"javelin",quantity:5},{id:"rope-hempen-50-feet",equipped:false}],spells:[{id:"eldritch-blast",classId:"warlock"},{id:"bless",classId:"paladin",prepared:true},{id:"command",classId:"paladin"}]});
  const legacy=toLegacySheet(derive(b),b);
- assert.deepEqual(Object.keys(legacy),["cls","race","level","ac","hpMax","speed","hitDice","abil","saves","skills","spellAbil","attacks","features","spells","inventory"]);
+ assert.deepEqual(Object.keys(legacy),["cls","race","level","ac","hpMax","speed","hitDice","abil","saves","skills","spellAbil","attacks","rolls","features","spells","inventory"]);
  assert.equal(legacy.cls,"Paladin 6 / Warlock 3");assert.equal(legacy.race,"Dragonborn");assert.equal(legacy.level,9);assert.equal(legacy.ac,18);assert.equal(legacy.hpMax,64);assert.equal(legacy.speed,30);assert.equal(legacy.hitDice,"6d10 + 3d8");
  assert.deepEqual(legacy.abil,{str:17,dex:10,con:13,int:8,wis:12,cha:17});
  assert.deepEqual(legacy.saves,{str:false,dex:false,con:false,int:false,wis:true,cha:true});
@@ -678,8 +678,8 @@ test("legacy mapping gives the flat fields the current sheet stores",()=>{
  assert.equal(rogue.skills.Stealth,2);assert.equal(rogue.spellAbil,"cha");
  const many=toLegacySheet(derive(wearer("fighter",catalogs.weapons.slice(0,20).map(w=>w.id))),{});
  assert.equal(many.attacks.length,12);assert.ok(many.attacks.every(a=>a.name.length<=40&&a.dmg.length<=40&&Number.isInteger(a.hit)));
- // A save cantrip keeps its DC in the damage text.
- assert.deepEqual(toLegacySheet(derive(heroes.cleric(1)),{}).attacks.find(a=>a.name==="Sacred Flame"),{name:"Sacred Flame",hit:0,dmg:"DC 13 DEX 1d8 radiant"});
+ // A save cantrip has no attack roll: the row carries the saving throw, and the damage text is dice and type.
+ assert.deepEqual(toLegacySheet(derive(heroes.cleric(1)),{}).attacks.find(a=>a.name==="Sacred Flame"),{name:"Sacred Flame",hit:0,dmg:"1d8 radiant",save:{dc:13,abil:"dex"}});
 });
 
 test("invocation prerequisites are checked against level, pact boon and cantrips",()=>{
