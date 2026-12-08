@@ -125,6 +125,7 @@ function renderMap(newMap) {
   const m = catalog.maps.find(m => m.url === vm); $("#roomName").textContent = m ? m.name : "";
   $("#gridCols").value = cols();
   if (typeof refreshMapConfiguration === "function") refreshMapConfiguration(vm);
+  if (typeof refreshGridAlignment === "function") refreshGridAlignment(vm);
   if (typeof isDM === "function" && $("#mapManage")) $("#mapManage").hidden = !isDM() || !catalog.maps.some(m => m.url === vm && m.custom);
 }
 // A map image that failed to load: the board becomes a plain rectangle of the map's size (the catalog's, or a square), the
@@ -159,17 +160,19 @@ function cols() {
   return (state.grid || {})[vm] || (m && m.cols) || 30;
 }
 const W = () => mapSize().w, Hh = () => mapSize().h;
-const cell = () => W() / cols();
+const cell = () => typeof currentMapGrid === "function" ? currentMapGrid().squareSizePx : W() / cols();
 // snap a token centre (in map pixels) to the grid: odd sizes sit in a square, even sizes on a corner
 function snap(px, size) { const c = cell(), s = Math.max(1, Math.round(size)); return s % 2 ? (Math.floor(px / c) + 0.5) * c : Math.round(px / c) * c; }
 function placeAt(t, px, py) {
-  t.x = Math.min(Math.max(snap(px, t.size) / W(), 0), 1); t.y = Math.min(Math.max(snap(py, t.size) / Hh(), 0), 1);
+  if (typeof currentMapGrid === "function") Object.assign(t,currentMapGrid().snapNormalized({x:px,y:py},t.size));
+  else { t.x = Math.min(Math.max(snap(px, t.size) / W(), 0), 1); t.y = Math.min(Math.max(snap(py, t.size) / Hh(), 0), 1); }
   send({ type: "move", id: t.id, x: t.x, y: t.y }); renderTokens();
 }
 function drawGrid() {
   const on = localStorage.getItem("dvtt-grid") !== "0", c = cell();
   $("#tokens").style.backgroundImage = on ? "linear-gradient(#0006 1px, transparent 1px), linear-gradient(90deg, #0006 1px, transparent 1px)" : "none";
   $("#tokens").style.backgroundSize = `${c}px ${c}px`;
+  if (typeof paintGridAlignment === "function") paintGridAlignment(on);
   $("#gridOn").checked = on;
 }
 
@@ -183,7 +186,7 @@ function renderTokens() {
     const it = (state.init || {})[viewMap()], act = it && !it.waiting && it.order[it.turn];
     const sh = t.sheetId && (state.sheets || []).find(s => s.id === t.sheetId), down = HeroCues.isDown(t, sh); // at 0 health: greyed out, badge "Down"
     el.className = "token" + (t.hidden ? " hidden" : "") + (t.id === sel ? " sel" : "") + (act && act.tokenId === t.id ? " turn" : "") + (down ? " down" : "");
-    const px = cell() * t.size;
+    const px = typeof currentMapGrid === "function" ? currentMapGrid().tokenSize(t.size) : cell() * t.size;
     Object.assign(el.style, { left: t.x * W() + "px", top: t.y * Hh() + "px", width: px + "px", height: px + "px" });
     el.innerHTML = `<img src="${t.url}"><span></span>`;
     el.querySelector("span").textContent = t.name;

@@ -11,8 +11,8 @@ async function refreshMapConfiguration(url, force = false) {
     if(!r.ok) throw Error(await r.text());
     const v=await r.json();
     if(seq!==configRequest||viewMap()!==url) return;
-    status.textContent=(v.configuration ? (v.enabled?"Vision: switched on (not active in play yet)":"Vision: set up, switched off") : "Vision: not set up for this map")+(v.warnings.length?" · "+v.warnings.join("; "):"");
-    toggle.checked=v.enabled; toggle.disabled=!v.configuration;
+    status.textContent=(v.visionSetup ? (v.enabled?"Vision: switched on (not active in play yet)":"Vision: set up, switched off") : v.configuration?.grid ? "Grid aligned; vision not set up" : "Vision: not set up for this map")+(v.warnings.length?" · "+v.warnings.join("; "):"");
+    toggle.checked=v.enabled; toggle.disabled=!v.visionSetup;
     clear.disabled=v.source!=="override"&&!v.warnings.some(w=>w.startsWith("override:"));
   } catch(e) { if(seq===configRequest) {configMap=null; status.textContent="Vision: "+e.message;} }
 }
