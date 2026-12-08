@@ -18,6 +18,7 @@ const ExplorationStore = require("./engine/exploration-store.js");
 const HeroPreview = require("./engine/hero-preview.js");
 const CarriedLight = require("./engine/carried-light.js");
 const RevealAreas = require("./engine/reveal-areas.js");
+const MapPins = require("./engine/map-pins.js");
 
 const PORT = Number(process.env.PORT || 3000);
 const CONTENT = path.resolve(process.env.CONTENT_DIR || "/content"); // campaign pack (read-only)
@@ -291,6 +292,24 @@ let explored = ExplorationStore.reset();
     explored = ExplorationStore.create(kept, { maps: catalog().maps.map(m => m.url), heroIds: state.sheets.filter(s => !s.role && typeof s.id === "string").map(s => s.id) });
     if (explored.warnings.length) console.warn("Saved exploration: " + explored.warnings.length + " part(s) could not be used and were left out. " + explored.warnings.slice(0, 5).join("; "));
   } catch (e) { console.warn("Saved exploration could not be used and was left out. " + e.message); }
+}
+// Map pins: the notes the DM sticks on a map (engine/map-pins.js). state.pins: map url -> that map's pins, 100 at most, saved
+// with the game. The key is there only while some map has a pin, so a game without pins is saved exactly as it was before
+// there were any. A saved list the module cannot read is left out and said once; the rest is kept.
+if (state.pins !== undefined) {
+  const kept = {}; let left = 0;
+  if (state.pins && typeof state.pins === "object" && !Array.isArray(state.pins)) {
+    for (const [url, list] of Object.entries(state.pins)) {
+      try { if (!url.startsWith("/")) throw null; const pins = MapPins.validate(list); if (pins.length) kept[url] = pins; } catch { left++; }
+    }
+  } else left++;
+  if (left) console.warn("Saved map pins: " + left + " part(s) could not be used and were left out.");
+  if (Object.keys(kept).length) state.pins = kept; else delete state.pins;
+}
+const pinsOf = url => (state.pins && typeof url === "string" && Object.hasOwn(state.pins, url) && state.pins[url]) || [];
+function setPins(url, list) {
+  if (list.length) (state.pins = state.pins || {})[url] = list;
+  else if (state.pins) { delete state.pins[url]; if (!Object.keys(state.pins).length) delete state.pins; }
 }
 const exploredAt = new Map(); // map and hero -> where that hero was last recorded from, and with which engine
 // Forget one map, one hero, one hero on one map, or (neither given) everything. Answers with a way to put it back, for a
@@ -823,9 +842,56 @@ function heroPreview(url, heroId) {
   try { text = exploredText(url, v, r.explored); if (areas) exploredCount = Exploration.count(Exploration.decode(text, v.grid)); } catch {}
   return { ...r, tokenIds, sight, explored: text, exploredCount, map: url, choices };
 }
+// What a screen is told of the map pins: { pins: { map url: [pin] } }, and nothing at all, not even the key, when there is
+// none to tell. The DM: every pin of every map that has any, whole (the DM looks at any map, and which one is the page's own
+// business). A player: for the room that screen is in only, the pins marked shown, as { id, x, y, title, note }. Where
+// vision is applied to that room, only those on a square this screen's hero sees now or has explored (MapPins.forPlayer),
+// from the viewers and heroes its sight is made from (sight.at: its hero, or for a screen with no hero all of them). Where it
+// is on but cannot be worked out, or the pins cannot be sorted, none. A square the DM hid by hand counts as never seen and one
+// the DM revealed as explored (areasFor). A pin that is not shown is never part of a player's
+// answer in any form: no count, no id, no empty list.
+let pinsLogged = false;
+const shownPins = list => MapPins.forDM(list).filter(p => p.shown).map(({ id, x, y, title, note }) => ({ id, x, y, title, note }));
+function pinsFor(c, sight) {
+  if (!state.pins) return {};
+  try {
+    if (c.dm) {
+      const out = {};
+      for (const url of Object.keys(state.pins)) { const list = MapPins.forDM(pinsOf(url)); if (list.length) out[url] = list; }
+      return Object.keys(out).length ? { pins: out } : {};
+    }
+    const hero = c.heroId ? state.sheets.find(s => s.id === c.heroId && !s.role) : null, room = (hero && hero.room) || state.map; // as in sightFor
+    const all = pinsOf(room);
+    if (!all.some(p => p.shown)) return {};
+    let list;
+    if (!sight || !sight.at) list = shownPins(all); // vision is not applied to that room
+    else {
+      const [url, v, viewers, heroIds] = sight.at;
+      if (url !== room || v.failed) return {};
+      const kept = v.squares || (v.squares = new Map()); // the squares each viewer sees, as explore keeps them
+      const seen = viewers.flatMap(viewer => {
+        const key = JSON.stringify(viewer);
+        if (!kept.has(key)) { if (kept.size >= 64) kept.clear(); kept.set(key, Exploration.squaresSeen({ engine: v.engine, grid: v.grid, viewer })); }
+        return kept.get(key);
+      });
+      let known = ExplorationStore.table(explored, { map: url, heroIds, grid: v.grid }), now = seen;
+      // the areas the DM hid or revealed by hand change what this screen is shown, and its pins follow: as its sight and its explored line do
+      const areas = areasFor(url, v);
+      if (areas) {
+        if (!areas.hidden) return {}; // they cannot be worked out: the room is drawn dark
+        now = seen.filter(i => !areas.hidden.has(i)); known = Exploration.decode(exploredText(url, v, known), v.grid);
+      }
+      list = MapPins.forPlayer({ pins: all, seen: now, explored: known, grid: v.grid });
+    }
+    return list.length ? { pins: { [room]: list } } : {};
+  } catch (e) {
+    if (!pinsLogged) { pinsLogged = true; console.error("Map pins could not be sorted for a screen: it is sent none. " + (e && e.message)); }
+    return {};
+  }
+}
 function viewFor(c, sight = sightFor(c)) {
   // a private group chat is its members' business: each screen is sent only the groups its own name is in
-  const base = { map: state.map, sheets: c.dm ? state.sheets : playerSheets(sight), grid: state.grid, gridStyle: state.gridStyle, groups: state.groups.filter(g => g && Array.isArray(g.members) && g.members.includes(c.name)), teams: teamsView(), ...carriedLightsFor(c) };
+  const base = { map: state.map, sheets: c.dm ? state.sheets : playerSheets(sight), grid: state.grid, gridStyle: state.gridStyle, groups: state.groups.filter(g => g && Array.isArray(g.members) && g.members.includes(c.name)), teams: teamsView(), ...carriedLightsFor(c), ...pinsFor(c, sight) };
   if (c.dm) return { ...base, revealAreas: state.revealAreas, tokens: state.tokens, init: state.init, progress: state.progress, campaign: { ...state.campaign, partyL: partyL(), L: monsterL() },
     expedition: state.expedition, sent: state.sent || [], fought: state.fought || {}, visits: state.visits, encounterRolls: state.encounterRolls, monsterCombatRolls: state.monsterCombatRolls };
   const tokens = state.tokens.filter(t => !t.hidden && !(sight && sight.unseen.has(t.id))).map(t => isMonster(t) ? { ...t, hp: undefined, hpMax: undefined, ...(t.hpMax && t.hp <= 0 ? { down: true } : {}) } : t);
@@ -1144,6 +1210,27 @@ function act(a) {
       if (!none && (typeof a.source !== "string" || !Object.hasOwn(CarriedLight.sources(), a.source))) throw Error("That is not a light a hero can carry.");
       if (sh.id in Object.prototype) throw Error("This hero's sheet has an id that cannot be used here. Make the hero again."); // only a sheet from an old save can have one
       if (none) delete state.carriedLights[sh.id]; else state.carriedLights[sh.id] = a.source;
+      break;
+    }
+    // ----- map pins (DM only; a player's request does nothing, as for the other DM actions): engine/map-pins.js checks them -----
+    // pinAdd { map, x, y, title, note, shown } · pinUpdate { map, id, changes } · pinMove { map, id, x, y } · pinRemove { map, id }.
+    // x and y are fractions of the picture. The id of a new pin is made here. A refusal is a sentence for the DM.
+    case "pinAdd": case "pinUpdate": case "pinMove": case "pinRemove": {
+      if (!dm) return;
+      if (!validMap(a.map)) throw Error("That map is no longer in the game.");
+      const list = pinsOf(a.map), adding = a.type === "pinAdd";
+      if (!adding && !list.some(p => p.id === a.id)) throw Error("That pin is no longer on this map.");
+      if (adding && list.length >= MapPins.MAX_PINS) throw Error("A map holds " + MapPins.MAX_PINS + " pins at most. Delete one that is no longer needed first.");
+      let next;
+      try {
+        next = adding ? MapPins.add(list, { id: crypto.randomUUID(), x: a.x, y: a.y, title: a.title, note: a.note, shown: a.shown })
+          : a.type === "pinUpdate" ? MapPins.update(list, a.id, a.changes) : a.type === "pinMove" ? MapPins.move(list, a.id, a.x, a.y) : MapPins.remove(list, a.id);
+      } catch (e) {
+        const said = [[/title/, "A pin needs a title of 1 to 60 characters."], [/note/, "A pin's note can be 2000 characters long at most."], [/position/, "A pin has to be on the map picture."],
+          [/control character/, "A pin's title and note cannot hold control characters."]].find(([re]) => re.test(e.message));
+        throw Error(said ? said[1] : "That pin could not be saved as it was sent.");
+      }
+      setPins(a.map, next);
       break;
     }
     // once, from a DM browser that used to keep the groups itself: fills in only the heroes the game has no group for yet
@@ -2214,6 +2301,7 @@ function route(req, res, url, p) {
           delete state.grid[map.url]; if (state.gridStyle) delete state.gridStyle[map.url]; delete state.init[map.url]; delete state.progress[map.url];
           delete state.visionEnabled[map.url];
           if (state.revealAreas) delete state.revealAreas[map.url];
+          if (typeof setPins === "function") setPins(map.url, []); // its pins go with it
           if (typeof forgetExplored === "function") undoForget = forgetExplored(map.url); // saved with the rest just below
           state.encounterRolls = state.encounterRolls.filter(r => r.map !== map.url);
           state.monsterCombatRolls = state.monsterCombatRolls.filter(r => r.map !== map.url);

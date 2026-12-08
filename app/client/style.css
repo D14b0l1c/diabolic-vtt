@@ -108,6 +108,20 @@ body:not(.dm) .dm-only { display: none; }
 #rulerOverlay { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 4; pointer-events: none; }
 #rulerOverlay line { stroke: var(--accent); stroke-width: 3px; } #rulerOverlay circle { fill: var(--accent); }
 #rulerLabel { position: absolute; z-index: 4; pointer-events: none; white-space: nowrap; background: #120d16f2; color: var(--ink); border: 1px solid var(--accent); border-radius: 6px; padding: 2px 8px; font-size: 13px; }
+/* map pins (map-pins-view.js): small flat round markers over the map; the layer takes no press, only a marker does */
+#mapPins { position: absolute; inset: 0; pointer-events: none; }
+.map-pin { position: absolute; box-sizing: border-box; transform: translate(-50%, -50%); border-radius: 50%; background: var(--accent); border: 2px solid var(--bg); pointer-events: auto; cursor: pointer; touch-action: none; }
+.map-pin.unshown { background: var(--panel); border: 2px dashed var(--accent); } /* the DM's own: not shown to players */
+.map-pin.open, .map-pin:focus-visible { outline: 2px solid var(--ink); }
+#board.map-editing .map-pin { opacity: .45; pointer-events: none; }
+#stage.pinning, #stage.pinning .token { cursor: crosshair; }
+#mapPinTools { margin-top: 6px; } #mapPinAdd.on { background: var(--accent); color: #1a0d00; }
+#stageCol { position: relative; }
+#pinCard { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); width: 260px; max-width: calc(100% - 16px); max-height: 70%; overflow-y: auto; box-sizing: border-box; z-index: 7; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 8px; font-size: 13px; }
+#pinCardNote { margin: 6px 0; white-space: pre-wrap; overflow-wrap: anywhere; } #pinCardTitle { overflow-wrap: anywhere; }
+#pinCardEdit label { display: block; margin-bottom: 6px; } #pinCardEdit small { display: block; margin: 4px 0; }
+#pinTitle, #pinNote { display: block; width: 100%; box-sizing: border-box; } #pinNote { color: var(--ink); background: #2a2033; border: 1px solid var(--line); border-radius: 6px; padding: 6px; font: inherit; resize: vertical; }
+#pinCardEdit > div { margin-bottom: 6px; }
 .gridnudge { margin: 4px 0; } .gridnudge small { display: block; color: var(--dim); }
 .sel-info { color: var(--accent); font-size: 12px; margin: 0; } .sel-info:not(:empty) { padding: 4px 10px; border-bottom: 1px solid var(--line); }
 .qty { display: flex; gap: 8px; margin-bottom: 4px; font-size: 12px; color: var(--dim); align-items: center; } .qty input[type=number] { width: 48px; padding: 2px 4px; }

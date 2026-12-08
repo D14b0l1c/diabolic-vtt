@@ -263,6 +263,31 @@ The areas are saved with the game, for each room. They only work while vision is
 
 **Reveal an area** and **Hide an area** are not available while **Edit walls and lights** or **Click two crossings** is open. Choosing one switches **Measure** off, and choosing **Measure** cancels a rectangle you have not drawn yet.
 
+## Map pins
+
+A pin is a note you stick on a spot of the map: a trap, a clue, a name for a room. Each pin has a title, a note and a **Show to players** checkbox.
+
+To add one, open the **Map** tab and select **Add a pin**. The next click on the map picture places it and opens its card. Type a title (up to 60 characters), a note if you want one (up to 2000 characters), tick **Show to players** if the players may read it, and select **Save**. **Discard** throws an unsaved pin away. Press Escape or select **Add a pin** again to stop without placing one.
+
+Pins are small round markers on the map. A pin the players are not shown has a dashed ring on your screen.
+
+- Click a marker to open its card. Change the title, the note or the checkbox and select **Save**, or select **Delete** to remove the pin. **Close** leaves it as it was.
+- Drag a marker to move the pin.
+- A map holds up to 100 pins. Pins are saved with the game and stay with their map. Starting the campaign over keeps them. Deleting an uploaded map deletes its pins.
+
+What players get:
+
+- A pin without **Show to players** is yours alone. Players are sent nothing about it.
+- A pin with **Show to players** appears for a player once their hero has seen the square it is on, and stays after the hero walks away. In a room with vision off, players see every shown pin of the room at once.
+- A screen with no hero selected shows the pins any hero has seen.
+- An area you hide by hand hides the pins in it from players. An area you reveal by hand shows the shown pins in it.
+- Players click a marker to read the title and the note. They cannot change or move a pin.
+- Unticking **Show to players** takes the pin off the players' screens again.
+
+A note is shown exactly as typed. It is plain text: no formatting, links or pictures.
+
+**Add a pin** is not available while **Edit walls and lights** or **Click two crossings** is open. It switches **Measure** off and cancels **Reveal an area** or **Hide an area**, and choosing one of those cancels **Add a pin**. While the wall editor is open, the markers are dimmed and cannot be clicked. **See the map as** does not change which pins you see: you always see all of them.
+
 ## What is not built yet
 
 As of this version:
