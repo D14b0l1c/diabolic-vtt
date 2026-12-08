@@ -228,14 +228,15 @@ test("walls around the whole picture with sealed rooms inside: the rooms are rep
  const r=run(config({walls}),[p(.8,.2),p(.3,.6)]);
  assert.equal(count(r,"arrival-trapped"),0);
  assert.deepEqual(advice(r).map(f=>f.where.points),[[p(0,0),p(.2,0),p(.2,.2),p(0,.2)],walls.slice(6).map(w=>w.a)]);
- // Include an arrival in the hall: the shared-wall cell is not the common arrival region.
- assert.deepEqual(run(config({walls}),[p(.1,.1),p(.8,.2)]).findings.filter(f=>f.code==="arrival-trapped").map(f=>f.where.index),[0]);
+ assert.deepEqual(run(config({walls}),[p(.1,.1)]).findings.filter(f=>f.code==="arrival-trapped").map(f=>f.where.index),[0]);
 });
 test("a door on a room standing free inside the hall is a door on the hall's boundary",()=>{
  const shell=rectangle(.1,.1,.8,.8),room=[s(p(.4,.4),p(.45,.4)),s(p(.55,.4),p(.6,.4)),s(p(.6,.4),p(.6,.6)),s(p(.6,.6),p(.4,.6)),s(p(.4,.6),p(.4,.4))];
  const r=run(config({walls:[...shell,...room],doors:[closed(s(p(.45,.4),p(.55,.4)))]}),[p(.2,.2),p(.5,.5)]);
  assert.deepEqual(r.findings.filter(f=>f.code!=="arrival-separated"),[]);
  const sealed=run(config({walls:[...shell,...room,s(p(.45,.4),p(.55,.4))]}),[p(.2,.2)]);
+ // The freestanding inner room belongs to a different group; the hall
+ // is its own largest face, so the main-area exemption still applies.
  assert.equal(count(sealed,"arrival-trapped"),0);assert.equal(advice(sealed).length,1);
 });
 test("a light in a sealed cell smaller than a square that shares a wall",()=>{
@@ -296,4 +297,27 @@ test("a sealed closet with one arrival and a sealed inner room inside a doored b
  assert.equal(count(alone,"arrival-trapped"),1);assert.equal(advice(alone).length,0);
  const shared=run(building(["A"]),[p(.4,.2),p(.5,.5)]);
  assert.deepEqual(shared.findings.filter(f=>f.code==="arrival-trapped").map(f=>f.where.index),[0]);
+});
+
+test("the main arrival area must be a largest face of its connected group",()=>{
+ const c=building([]),{regions}=require("../engine/vision-check"),faces=regions(c.walls,c.doors);
+ assert.equal(new Set(faces.map(r=>r.group)).size,1);
+ assert.equal(faces.length,7);
+ const small=run(c,[p(.2,.2)]);
+ assert.deepEqual(small.findings.filter(f=>f.code==="arrival-trapped").map(f=>f.where.index),[0]);
+ assert.equal(small.ok,false);
+ const together=run(c,[p(.4,.4),p(.5,.5),p(.6,.6)]);
+ assert.equal(together.ok,true);assert.equal(count(together,"arrival-trapped"),0);
+ assert.equal(advice(together).length,6);
+ for(const name of Object.keys(boxes))assert.ok(advice(together).some(f=>{
+   const [x,y]=boxes[name];return f.where.points.every(q=>q.x>=x-1e-9&&q.x<=x+.2+1e-9&&q.y>=y-1e-9&&q.y<=y+.2+1e-9);
+ }),name);
+});
+test("region groups distinguish separate outlines, even with equal outline areas",()=>{
+ const {regions}=require("../engine/vision-check");
+ const walls=[...rectangle(.05,.05,.4,.4),...rectangle(.55,.55,.4,.4),s(p(.25,.05),p(.25,.45))];
+ const r=regions(walls,[]);
+ assert.equal(r.length,3);assert.equal(new Set(r.map(f=>f.group)).size,2);
+ assert.ok(r.every(f=>Number.isInteger(f.group)&&Math.abs(f.outline-.16)<1e-9));
+ assert.deepEqual(regions(walls,[]),r);
 });

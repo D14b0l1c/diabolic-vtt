@@ -25,7 +25,8 @@ function contains(poly,p){
 // walls in any direction, diagonal ones included; a fill over squares is not.
 // Coordinates and areas are fractions of the picture. Each region has its
 // corners in order (poly), the area inside its outer boundary (area), the
-// area inside the outline of the joined walls it belongs to (outline), its
+// area inside the outline of the joined walls it belongs to (outline), the
+// connected group number (group, stable for the same input order), its
 // boundary pieces (edges: a, b, wall, door, and outer when the other side is
 // not a region) and door: a door lies on its boundary, inner islands included.
 function regions(walls,doors){
@@ -82,7 +83,7 @@ function regions(walls,doors){
     const around=found.filter(r=>r.group!==group&&contains(r.poly,p)).sort((x,y)=>x.area-y.area)[0];
     if(around&&o.ring.some(h=>h.piece.door))around.door=true;
   }
-  return found.map(({poly,area,outline,edges,door})=>({poly,area,outline,edges,door}));
+  return found.map(({poly,area,outline,edges,door,group})=>({poly,area,outline,edges,door,group}));
 }
 function check({config,grid,picture,arrival=[]}){
   const findings=[];
@@ -156,7 +157,12 @@ function check({config,grid,picture,arrival=[]}){
   const arrivals=positions.map(p=>inside(p)&&!blockers.some(s=>on(p,s))?around(p):null);
   const eligible=arrivals.filter(Boolean),sealed=r=>r&&!r.door&&!r.whole;
   const candidate=eligible[0]?.[0];
-  const main=sealed(candidate)&&candidate.outline>=.5&&eligible.every(a=>a[0]===candidate)?candidate:null;
+  // The outline belongs to the whole connected group, not to each room.
+  // Only its largest face can be the main arrival area. Compare picture
+  // fractions (with the geometry epsilon), so equal halves both qualify.
+  const largest=candidate&&rooms.every(r=>r.group!==candidate.group||
+    (r.area-candidate.area)*square*square/(width*height)<=EPS);
+  const main=sealed(candidate)&&candidate.outline>=.5&&largest&&eligible.every(a=>a[0]===candidate)?candidate:null;
   const shut=new Set();
   positions.forEach((p,index)=>{
     if(!inside(p)){add("problem","arrival-outside","A hero arrival point is outside the picture.",{index});return;}
