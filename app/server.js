@@ -593,17 +593,21 @@ function darkvisionFeet(sh) {
   return feet;
 }
 // The picture of what a screen's viewers see on one map (engine/sight-shape.js): { map, ambient, see }, polygons in fractions of
-// the picture and nothing else. Walls, doors, lights and the configuration stay here. viewers: the same token positions the
-// token filter looks from. Kept with the map's prepared engine, so it is worked out again only when a viewer stands somewhere
-// else or the engine was made again. A shape that cannot be made (the engine failed, more points than a shape may hold) is
-// one that sees nothing, never no shape: the screen then draws the whole room dark. Logged once for an engine.
+// the picture and nothing else; a large one is packed, { map, ambient, see, areas }, and passed on as it is. Walls, doors, lights
+// and the configuration stay here. viewers: the same token positions the token filter looks from. Kept with the map's prepared
+// engine, so it is worked out again only when a viewer stands somewhere else or the engine was made again. A shape that cannot
+// be made (the engine failed) is one that sees nothing, never no shape: the screen then draws the whole room dark. Logged once
+// for an engine, as is a shape that had to leave lit areas out (reduced).
 function sightShapeFor(url, v, viewers) {
   let shape = false;
   if (!v.failed) {
     const key = JSON.stringify(viewers), kept = v.shapes || (v.shapes = new Map());
     if (kept.has(key)) shape = kept.get(key);
     else {
-      try { shape = SightShape.sightShape({ engine: v.engine, grid: v.grid, viewers, ambient: v.config.ambient }); }
+      try {
+        shape = SightShape.sightShape({ engine: v.engine, grid: v.grid, viewers, ambient: v.config.ambient });
+        if (shape.reduced && !v.shapeLogged) { v.shapeLogged = true; console.error("What is seen in " + url + " is more than one shape holds: players are not shown the lit areas farthest from the heroes. Fewer lights or walls there would show all of it."); }
+      }
       catch (e) {
         if (!v.shapeLogged) { v.shapeLogged = true; console.error("What is seen could not be drawn for " + url + ": players are shown that room dark. " + (e && e.message)); }
       }

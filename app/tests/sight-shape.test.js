@@ -37,7 +37,8 @@ test("rounding, stable output, point cap and ambient inference",()=>{
  const fake={visibility:()=>({losPolygon:poly,illuminationMasks:null})};
  const s=sightShape({engine:fake,grid,viewers:[viewer]});
  assert.deepEqual(s.see[0][0],p(.1235,.9877));assert.equal(s.see[0].length,MAX_POINTS);
- assert.throws(()=>sightShape({engine:fake,grid,viewers:[viewer,viewer]}),/2000/);
+ // more points than the plain form holds: the packed form, where 2000 times the same point is no area
+ assert.deepEqual(sightShape({engine:fake,grid,viewers:[viewer,viewer]}),{ambient:"lit",see:[],areas:[]});
  assert.throws(()=>sightShape({...args,ambient:"dark"}),/does not match/);
  assert.deepEqual(sightShape({engine,grid,viewers:[],ambient:"bright"}),{ambient:"bright",see:[]});
 });
