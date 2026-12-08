@@ -132,15 +132,34 @@ function renderRoomScene(map,L){
  box.hidden=!s;
  if(!s)return;
  const repeat=(state.visits?.[map.name]?.count||0)>1;
- const key=map.name+":"+L+":"+repeat;
+ const scaled=sceneScaledDC(map,L);
+ const key=map.name+":"+L+":"+repeat+":"+scaled;
  if(box.dataset.key===key)return;
  box.dataset.key=key;box.replaceChildren();
  const H=Math.ceil(L/2);
- const scaleDice=(text,showOriginal=false)=>String(text).replace(/\bH\s*d(\d+)\b/gi,(original,d)=>showOriginal?original+" ("+H+"d"+d+")":H+"d"+d);
+ const scaleDice=text=>String(text).replace(/\bH\s*d(\d+)\b/gi,(original,d)=>H+"d"+d);
  const add=(tag,text,cls)=>{const el=document.createElement(tag);el.textContent=text;if(cls)el.className=cls;box.append(el);return el;};
+ // text with its level-dependent parts worked out; each worked-out number keeps its formula as a tooltip
+ const fill=(el,text)=>{
+  for(const seg of sceneResolve(text,L,scaled)){
+   if(!seg.tip){el.append(seg.text);continue;}
+   const n=document.createElement("span");n.className="calc";n.title=seg.tip;n.textContent=seg.text;el.append(n);
+  }
+ };
  add("h4",s.title+": this room at a glance");
  if(s.player)add("p","Players see: "+s.player);
- if(s.dm)add("p",scaleDice(s.dm,true));
+ if(s.dm){
+  const parts=sceneParts(s.dm);
+  if(parts.length<2)fill(add("p","","scene-dm"),String(s.dm));
+  else{
+   const list=add("ul","","scene-dm");
+   for(const p of parts){
+    const li=document.createElement("li");li.className="scene-"+p.kind;
+    if(p.label){const b=document.createElement("b");fill(b,p.label);li.append(b);}
+    fill(li,p.text);list.append(li);
+   }
+  }
+ }
  if(repeat)add("p","Repeat visit: familiar trap checks have advantage, and the repeat-only trap applies.","hint");
  for(const r of s.rolls||[]){
   if(r.repeat&&!repeat)continue;
@@ -150,4 +169,85 @@ function renderRoomScene(map,L){
   b.onclick=()=>send({type:"roll",expr,label:r.label,secret:true});box.append(" ");
  }
  add("p","Checks and saves for this room are under Room-specific checks. Monster attacks and powers are under Monster combat.","hint");
+}
+
+// ---------- the DM summary as a short list ----------
+// A room's DM summary is one long paragraph. Its words are kept as written; it is only broken into lines, a new line at each
+// sentence that opens another part of the room: the way in, staging, a named puzzle or twist, repeat visits, the Essence
+// award, the clue and the way back to the hall. A part too long for one line carries on in the next.
+const SCENE_LINE_MAX=320;
+function sceneSentences(text){
+ const out=[],src=String(text||"").trim(),re=/[.!?]["')\]]*\s+(?=[A-Z])/g;
+ let from=0,m;
+ while((m=re.exec(src))){out.push(src.slice(from,m.index+m[0].length).trim());from=m.index+m[0].length;}
+ if(from<src.length)out.push(src.slice(from).trim());
+ return out.filter(Boolean);
+}
+// which part of the room a sentence opens ("" = it carries on the part before it)
+function sceneLineKind(s){
+ if(/^(?:Enter|Heroes enter)\b/.test(s))return "entry";
+ if(/^[^.:;]{1,60}\btwist(?: only)?:\s/i.test(s))return "twist";
+ if(/^(?:On repeat visits|Repeat visits)\b/i.test(s))return "repeat";
+ if(/^Award\b|^The Essence of [^.:;]{1,40} is awarded\b/.test(s))return "essence";
+ if(/^(?:Deliver an earned|Earned)\b[^.:;]{0,20}\bclue\b/i.test(s))return "clue";
+ if(/^Return (?:through|via)\b/.test(s)||(s.length<160&&/\b(?:returns?|opens|leads back|back) to the hall\b|\bhall passage reappears\b/.test(s)))return "exit";
+ if(/^(?:Stage|Place|Mark)\b/.test(s))return "setup";
+ if(/^[A-Z][\w'’-]*(?: [\w'’-]+){0,4}:\s/.test(s))return "part"; // a named puzzle, trap or twist: "Hide and Seek: ..."
+ return "";
+}
+// [{ kind, label, text }]: label = the words that name the part ("Crossroads twist:", "On repeat visits"), text = the rest
+function sceneParts(text){
+ const parts=[];
+ for(const s of sceneSentences(text)){
+  const kind=sceneLineKind(s),last=parts[parts.length-1];
+  if(!last||kind)parts.push({kind:kind||"setup",label:"",text:s});
+  else if(last.text.length+s.length>SCENE_LINE_MAX)parts.push({kind:last.kind,label:"",text:s,more:true});
+  else last.text+=" "+s;
+ }
+ for(const p of parts){
+  if(p.more)continue;
+  const m=p.kind==="repeat"?p.text.match(/^(On repeat visits|Repeat visits:?)(\s[\s\S]*)$/i):["twist","part"].includes(p.kind)?p.text.match(/^([^.:;]{1,70}:)(\s[\s\S]*)$/):null;
+  if(m){p.label=m[1];p.text=m[2];}
+ }
+ return parts.map(({kind,label,text})=>({kind,label,text}));
+}
+// "scaled" saves and checks use the save DC of the room's own monster at the current level (campaign note: Lair Scaling)
+function sceneScaledDC(map,L){
+ if(typeof Scaling==="undefined"||typeof catalog==="undefined")return null;
+ const m=map&&map.note&&(catalog.monsters||[]).find(m=>m.lair===map.note&&!m.villain);
+ if(!m)return null;
+ return Scaling.build((typeof profCache!=="undefined"&&profCache[m.name])||null,L).dc;
+}
+// Work out what depends on the encounter level L (H = half of L, rounded up), using the campaign's scaling helper:
+// "medium DC" / "hard Dexterity save" / "scaled DC" -> the DC, "H d6" -> the dice, "HP 10 + 2L" and "H HP" -> the number.
+// Returns [{ text, tip }]: tip (the formula) is set on the worked-out pieces only. scaled = the room monster's save DC, or null.
+const SCENE_CALC=/\b(?:(an) )?([Ee]asy|[Mm]edium|[Hh]ard|[Ss]caled)(?:( escape)? DC\b(?! ?\d)|(?= [A-Z][a-z]))|\bHP ?(\d+) ?\+ ?(\d*) ?([LH])\b|\b(H) HP\b|\bH ?d(\d+)\b/g;
+function sceneResolve(text,L,scaled){
+ const src=String(text??"");
+ if(typeof Scaling==="undefined")return [{text:src}];
+ L=Scaling.clampL(L);
+ const H=Math.ceil(L/2),dc={scaled},how={easy:"10 + L/4",medium:"12 + L/3",hard:"14 + L/2"},out=[],at=" at L "+L;
+ for(const t of Scaling.traps(L))dc[t.name.toLowerCase()]=t.dc;
+ const push=(text,tip)=>{const last=out[out.length-1];if(!text)return;if(!tip&&last&&!last.tip)last.text+=text;else out.push(tip?{text,tip}:{text});};
+ let from=0;
+ for(const m of src.matchAll(SCENE_CALC)){
+  const [found,an,tier,escape,hp,mult,per,hHP,die]=m;
+  let shown,tip;
+  if(tier){
+   const word=tier.toLowerCase(),n=dc[word];
+   if(!Number.isFinite(n))continue; // no room monster to take a "scaled" DC from: the words stay as written
+   shown=(an?"a ":"")+(escape?"escape ":"")+"DC "+n; // "an easy Acrobatics check" -> "a DC 10 Acrobatics check"
+   tip=word==="scaled"?"scaled DC = the room monster's save DC"+at+" = "+n:word+" DC = "+how[word]+" (rounded down)"+at+" = "+n;
+  }else if(per){
+   const n=Number(hp)+(mult===""?1:Number(mult))*(per==="L"?L:H);
+   shown="HP "+n;tip=found+(per==="H"?" (H = half of L, rounded up = "+H+")":"")+at+" = "+n;
+  }else if(hHP){
+   shown=H+" HP";tip="H HP: H = half of L, rounded up = "+H+at;
+  }else{
+   shown=H+"d"+die;tip=found+": H = half of L, rounded up = "+H+at;
+  }
+  push(src.slice(from,m.index));push(shown,tip);from=m.index+found.length;
+ }
+ push(src.slice(from));
+ return out;
 }

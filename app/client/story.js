@@ -11,13 +11,16 @@ function renderStory() {
   else markProgress();
   if (!$("#refPick").options.length) {
     const groups = {};
-    for (const n of catalog.notes || []) (groups[n.group] = groups[n.group] || []).push(n);
+    for (const n of menuNotes(catalog.notes)) (groups[n.group] = groups[n.group] || []).push(n);
     $("#refPick").innerHTML = `<option value="">Open a note...</option>` + Object.entries(groups).map(([g, ns]) =>
       `<optgroup label="${esc(g)}">${ns.map(n => `<option value="${esc(n.url)}">${esc(n.name)}</option>`).join("")}</optgroup>`).join("");
   }
 }
 
 // ---------- campaign tracker ----------
+// A clue unlocks at each new highest count of unique bottled Essences and stays unlocked when an Essence is later sacrificed:
+// the server keeps the highest count reached (campaign.essenceHigh).
+function cluesUnlocked(c) { return Math.min(5, Math.max(Number(c && c.essenceHigh) || 0, ((c && c.essences) || []).length)); }
 async function renderTracker() {
   const box = $("#tracker"), c = state.campaign || {}; if (!c || (box.contains(document.activeElement) && !document.activeElement.matches('button'))) return;
   if (!clueRows) {
@@ -26,7 +29,7 @@ async function renderTracker() {
     clueRows = sec.split(/\r?\n/).filter(l => /^\|\s*\d/.test(l)).slice(0, 5).map(l => l.replace(/^\||\|$/g, "").split("|").map(x => x.trim()));
   }
   const essences = [...new Set((catalog.monsters || []).map(m => m.essence).filter(Boolean))].sort();
-  const have = c.essences || [], n = have.length, r = c.round || 0, trust = c.trust || 0;
+  const have = c.essences || [], n = have.length, open = cluesUnlocked(c), r = c.round || 0, trust = c.trust || 0;
   const min = 19 * 60 + 30 * r, h = Math.floor(min / 60), time = `${((h + 11) % 12) + 1}:${String(min % 60).padStart(2, "0")} ${h >= 12 && h < 24 ? "PM" : "AM"}`;
   box.innerHTML = `<h3>Campaign tracker</h3>
     <div class="trk">
@@ -42,8 +45,8 @@ async function renderTracker() {
       <details data-k="trk-ess" ${openKeys.has("trk-ess") ? "open" : ""}><summary>Pick bottled Essences</summary>
         <div class="ess">${essences.map(e => `<label><input type="checkbox" data-ess="${esc(e)}" ${have.includes(e) ? "checked" : ""}> ${esc(e.replace(/^Essence of /, ""))}</label>`).join("")}</div></details>
       <div>Trust (secret): <input type="range" min="-10" max="10" value="${trust}" data-a="trust"> <b>${trust > 0 ? "+" : ""}${trust}</b></div>
-      <details data-k="trk-clue" ${openKeys.has("trk-clue") ? "open" : ""}><summary>Clues revealed: ${(c.clues || []).filter(Boolean).length}/5 (unlocked: ${Math.min(n, 5)})</summary>
-        ${(clueRows || []).map((row, i) => `<label class="clue ${i < n ? "unlocked" : ""}"><input type="checkbox" data-clue="${i}" ${(c.clues || [])[i] ? "checked" : ""}>
+      <details data-k="trk-clue" ${openKeys.has("trk-clue") ? "open" : ""}><summary>Clues revealed: ${(c.clues || []).filter(Boolean).length}/5 (<span title="One clue unlocks at each new highest count of unique bottled Essences. It stays unlocked if an Essence is later sacrificed.">unlocked: ${open}</span>)</summary>
+        ${(clueRows || []).map((row, i) => `<label class="clue ${i < open ? "unlocked" : ""}"><input type="checkbox" data-clue="${i}" ${(c.clues || [])[i] ? "checked" : ""}>
           <span><b>${i + 1}.</b> ${inline(row[1] || "")} <small>${inline(row[2] || "")}</small></span></label>`).join("")}</details>
       <details data-k="trk-reset" ${openKeys.has("trk-reset") ? "open" : ""}><summary>Start the campaign over</summary>
         <p class="hint">Puts the clock back to 7:00 PM and clears the Devil's Die, Essences, trust, clues, repeat visits, ticked story steps, fights, monsters and the chat.</p>
@@ -133,27 +136,38 @@ async function drawRoomNotes() {
   const text = await getNote(map.note);
   if (storyMap !== map.url) return;
   const boss = (catalog.monsters || []).find(m => m.lair === map.note);
-  let html = "";
+  const top = md(noteIntro(text), { base: map.note }); // the lines above the first section: monster and Essence, "DM only" banners
+  let html = top ? `<div class="note-body note-intro">${top}</div>` : "";
   for (const s2 of sections(text, 2)) {
     if (/^Tokens on this page/i.test(s2.title)) continue;
     const subs = sections(`## x\n${s2.body}`, 3), intro = s2.body.split(/\n###\s/)[0];
-    const enc = /Encounter setup/i.test(s2.title);
+    const enc = /Encounter setup/i.test(s2.title), scene = /^Scene\b/i.test(s2.title);
+    // the first quote of a Scene is its read-aloud text, with or without the "Read aloud" label
+    let first = scene;
+    const opts = t => { const o = { base: map.note, readAloud: first && /^>/m.test(t) }; if (o.readAloud) first = false; return o; };
+    const plain = t => t.trim() ? `<div class="note-body">${md(t, opts(t))}</div>` : "";
+    // a Scene without "###" headings: one stage per "- **Name:** text" bullet, the read-aloud quote first
+    const split = !subs.length && scene ? sceneStages(s2.body) : null;
     html += `<div class="stage-group ${enc ? "enc-group" : ""}"><h4>${inline(s2.title)}</h4>`;
     if (enc && boss) html += `<button class="mini enc" data-enc="${esc(boss.name)}">⚔ Build ${esc(boss.name)} encounter here</button>`;
     if (subs.length) {
-      if (intro.trim()) html += `<div class="note-body">${md(intro)}</div>`;
-      for (const s3 of subs) html += stageHtml(s2.title + " / " + s3.title, s3.title, s3.body);
-    } else html += stageHtml(s2.title, enc ? "Encounter details" : s2.title, s2.body);
+      html += plain(intro);
+      for (const s3 of subs) html += stageHtml(s2.title + " / " + s3.title, s3.title, s3.body, opts(s3.body));
+    } else if (split) {
+      html += plain(split.intro);
+      for (const st of split.stages) html += stageHtml(s2.title + " / " + st.title, st.title, st.body, { base: map.note, readAloud: !!st.readAloud });
+      html += plain(split.outro);
+    } else html += stageHtml(s2.title, enc ? "Encounter details" : s2.title, s2.body, opts(s2.body));
     html += `</div>`;
   }
   box.innerHTML = html || `<p class="hint">This note has no sections yet.</p>`;
   markProgress();
 }
-function stageHtml(key, title, body) {
+function stageHtml(key, title, body, opts) {
   const k = storyMap + "|" + key;
   return `<details class="stage" data-key="${esc(key)}" data-k="${esc(k)}" ${openKeys.has(k) ? "open" : ""}>
-    <summary><input type="checkbox" class="done" title="Mark this stage done"> ${inline(title)}</summary>
-    <div class="note-body">${md(body)}</div></details>`;
+    <summary><input type="checkbox" class="done" title="Mark this stage done"> ${inline(title, opts)}</summary>
+    <div class="note-body">${md(body, opts)}</div></details>`;
 }
 function markProgress() {
   const p = ((state.progress || {})[storyMap]) || {};
@@ -168,10 +182,25 @@ $("#roomNotes").addEventListener("click", e => {
 });
 
 // ---------- reference notes ----------
-$("#refPick").onchange = async e => {
-  const url = e.target.value, box = $("#refNotes");
+let refUrl = "";
+async function openRefNote(url) {
+  const box = $("#refNotes"); refUrl = url || "";
   if (!url) { box.innerHTML = ""; return; }
-  const text = await getNote(url), secs = sections(text, 2);
-  box.innerHTML = secs.length ? secs.map(s => `<details class="stage"><summary>${inline(s.title)}</summary><div class="note-body">${md(s.body)}</div></details>`).join("")
-    : `<div class="note-body">${md(text)}</div>`;
-};
+  const text = await getNote(url), secs = sections(text, 2), o = { base: url };
+  if (refUrl !== url) return;
+  const top = secs.length ? md(noteIntro(text), o) : ""; // the lines above the first section
+  box.innerHTML = (top ? `<div class="note-body note-intro">${top}</div>` : "") + (secs.length ? secs.map(s => `<details class="stage"><summary>${inline(s.title, o)}</summary><div class="note-body">${md(s.body, o)}</div></details>`).join("")
+    : `<div class="note-body">${md(text, o)}</div>`);
+}
+$("#refPick").onchange = e => openRefNote(e.target.value);
+// a link to another note the app can open (a [[wikilink]]) shows that note under Reference
+document.addEventListener("click", e => {
+  const a = e.target.closest && e.target.closest("a.wl[data-note]");
+  if (!a || !isDM()) return;
+  e.preventDefault();
+  const url = a.dataset.note, pick = $("#refPick");
+  pick.value = [...pick.options].some(o => o.value === url) ? url : "";
+  openRefNote(url).then(() => { if ($("#scene").hidden) sceneOpen(true); $("#refNotes").scrollIntoView({ block: "start" }); });
+});
+// an image a note points at but the campaign does not have is dropped instead of showing as broken
+document.addEventListener("error", e => { if (e.target && e.target.classList && e.target.classList.contains("note-img")) e.target.remove(); }, true);

@@ -21,8 +21,8 @@ function roomCheckRows(){
  const m=(catalog.maps||[]).find(m=>m.url===viewMap());
  if(!m||!roomCheckPack)return [];
  const own=Object.hasOwn(roomCheckPack.rooms,m.name)?roomCheckPack.rooms[m.name]:[];
- // rows under "*" apply in every room that has its own rows (campaign-wide checks such as bottling an Essence)
- return own.length&&Object.hasOwn(roomCheckPack.rooms,"*")?[...own,...roomCheckPack.rooms["*"]]:own;
+ // rows under "*" apply in every room, also one with no rows of its own: Essences are bottled back in the hall
+ return Object.hasOwn(roomCheckPack.rooms,"*")?[...own,...roomCheckPack.rooms["*"]]:own;
 }
 function roomCheckLevel(){return Math.max(1,Math.min(20,Number(state.campaign?.L)||1));}
 function roomCheckSelected(){const v=$("#roomCheckPick").value;return v===""?null:roomCheckRows()[Number(v)];}

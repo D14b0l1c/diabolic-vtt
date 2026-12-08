@@ -122,7 +122,8 @@ function catalog() {
     }
   }
   const notes = [];
-  for (const f of listMd("")) if (f !== "README.md") notes.push({ group: "Guides", name: f.slice(0, -3), url: enc(f) });
+  // vault housekeeping notes are marked hidden: the reference menu leaves them out, a link to them still opens
+  for (const f of listMd("")) if (f !== "README.md") notes.push({ group: "Guides", name: f.slice(0, -3), url: enc(f), ...(/^(Campaign Release Review|Campaign Search Index|Vault Validation)\.md$/i.test(f) ? { hidden: true } : {}) });
   for (const [dir, group] of [["Story & Rules", "Story & rules"], ["Handouts", "Handouts"], ["NPCs", "NPCs"], ["Villain", "Villain"]])
     for (const f of listMd(dir)) notes.push({ group, name: f.slice(0, -3), url: enc(`${dir}/${f}`) });
   const tokens = [];
@@ -770,7 +771,10 @@ function act(a) {
       if (a.reset) { c.round = 0; c.lockL = null; state.expedition = null; state.encounterRolls = []; chat({ sys: true, secret: true, text: "🔒 Clock reset to 7:00 PM (round 0)." }); }
       if ("lock" in a) c.lockL = a.lock ? partyL() : null;
       if ("trust" in a) c.trust = num(a.trust, -10, 10, c.trust);
-      if (Array.isArray(a.essences)) c.essences = [...new Set(a.essences.map(e => clean(e, 40)))].slice(0, 20);
+      if (Array.isArray(a.essences)) { // milestones are never revoked: essenceHigh keeps the most unique Essences bottled at once (campaignReset starts a new campaign object)
+        const was = (c.essences || []).length; c.essences = [...new Set(a.essences.map(e => clean(e, 40)))].slice(0, 20);
+        c.essenceHigh = Math.min(5, Math.max(Number(c.essenceHigh) || 0, was, c.essences.length));
+      }
       if (Array.isArray(a.clues)) c.clues = [0, 1, 2, 3, 4].map(i => !!a.clues[i]);
       if (a.announce) chat({ sys: true, text: `🕰 The Grandfather Clock strikes. Expedition round ${c.round} of 10.` });
       break;
