@@ -343,6 +343,15 @@
             <div><button id="mapEditorSave" class="mini">Save walls and lights</button> <button id="mapEditorCancel" class="mini">Cancel</button></div>
           </div>
         </div>
+        <!-- every saved room setup of this game in one file, and such a file loaded into this game (map-setups.js) -->
+        <div id="mapSetups"><b>Room setups</b>
+          <small>Carry the walls, doors, lights and grid alignment you saved for your rooms to another game.</small>
+          <div><button id="mapSetupsSave" class="mini" type="button">Save all room setups to a file</button></div>
+          <label>Load room setups from a file <input type="file" id="mapSetupsFile" accept=".json,application/json"></label>
+          <small id="mapSetupsSummary" role="status"></small>
+          <div><button id="mapSetupsLoad" class="mini" type="button" hidden>Load these setups</button></div>
+          <small id="mapSetupsStatus" role="status"></small>
+          <small>Loading does not switch vision on or off for any map: each map keeps its own switch.</small></div>
       </section>
       <section>
         <h3>Upload battle map</h3>
@@ -426,6 +435,7 @@
 <script src="ruler.js"></script>
 <script src="reveal-areas.js"></script>
 <script src="map-pins-view.js"></script>
+<script src="map-setups.js"></script>
 <script src="/engine/exploration.js"></script>
 <script src="darkness-draw.js"></script>
 <script src="darkness-overlay.js"></script>
