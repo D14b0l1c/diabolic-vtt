@@ -13,7 +13,7 @@ async function refreshMapConfiguration(url, force = false) {
     const v=await r.json();
     if(seq!==configRequest||viewMap()!==url) return;
     if(typeof MapEditorPanel==="object") MapEditorPanel.configurationLoaded(url,v); // the DM's door markers use what was just read
-    status.textContent=(v.visionSetup ? (v.enabled?"Vision: switched on (not active in play yet)":"Vision: set up, switched off") : v.configuration?.grid ? "Grid aligned; vision not set up" : "Vision: not set up for this map")+(v.warnings.length?" · "+v.warnings.join("; "):"");
+    status.textContent=(v.visionSetup ? (v.enabled?"Vision: switched on":"Vision: set up, switched off") : v.configuration?.grid ? "Grid aligned; vision not set up" : "Vision: not set up for this map")+(v.warnings.length?" · "+v.warnings.join("; "):"");
     toggle.checked=v.enabled; toggle.disabled=!v.visionSetup;
     clear.disabled=v.source!=="override"&&!v.warnings.some(w=>w.startsWith("override:"));
   } catch(e) { if(seq===configRequest) {configMap=null; status.textContent="Vision: "+e.message; if(typeof MapEditorPanel==="object") MapEditorPanel.configurationLoaded(url,null);} }
@@ -32,3 +32,9 @@ async function mapConfigurationAction(type) {
 }
 if ($("#mapVisionToggle")) $("#mapVisionToggle").onchange=()=>mapConfigurationAction("toggle");
 if ($("#mapVisionClear")) $("#mapVisionClear").onclick=()=>mapConfigurationAction("clear");
+// the heroes' explored squares on the map being shown are forgotten (the server keeps what each hero sees right now)
+if ($("#mapForgetExplored")) $("#mapForgetExplored").onclick=()=>{
+  const url=viewMap();
+  if(typeof isDM!=="function"||!isDM()||!url||!confirm("Forget what the heroes have explored on this map? Players will see it dark again, except what their heroes see now.")) return;
+  sendTold({type:"forgetExploration",map:url});
+};

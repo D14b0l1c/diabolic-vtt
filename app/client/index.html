@@ -261,7 +261,8 @@
           <small id="gridAlignmentStatus" role="status">Preview changes are only visible to you until saved.</small>
         </details>
         <small id="mapVisionStatus" role="status">Vision: not set up for this map</small>
-        <div><label><input type="checkbox" id="mapVisionToggle" disabled> Switch vision on for this map (not active in play yet)</label> <button id="mapVisionClear" class="mini" disabled>Clear override</button></div>
+        <div><label><input type="checkbox" id="mapVisionToggle" disabled> Switch vision on for this map</label> <button id="mapVisionClear" class="mini" disabled>Clear override</button></div>
+        <div><button id="mapForgetExplored" class="mini">Forget what heroes explored here</button></div>
         <!-- the DM's wall, door and light editor (map-editor.js) -->
         <div id="mapEditor">
           <button id="mapEditorOpen" class="mini" disabled>Edit walls and lights</button>
@@ -375,6 +376,9 @@
 <script src="/engine/vision.js"></script>
 <script src="map-editor-core.js"></script>
 <script src="map-editor.js"></script>
+<script src="/engine/exploration.js"></script>
+<script src="darkness-draw.js"></script>
+<script src="darkness-overlay.js"></script>
 <script src="/engine/bundle.js"></script>
 <script src="builder-core.js"></script>
 <script src="builder-spells.js"></script>

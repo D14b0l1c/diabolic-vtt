@@ -209,6 +209,7 @@ function drawGrid() {
 function renderTokens() {
   const box = $("#tokens"), img = $("#map");
   box.innerHTML = ""; drawGrid();
+  if (typeof DarknessOverlay === "object") DarknessOverlay.render(box); // a player's darkness and explored squares: under every token (darkness-overlay.js)
   for (const t of state.tokens) {
     if (t.map !== viewMap() || (t.hidden && !isDM())) continue;
     const el = document.createElement("div");
