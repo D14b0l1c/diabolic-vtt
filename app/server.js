@@ -20,6 +20,7 @@ const HeroPreview = require("./engine/hero-preview.js");
 const CarriedLight = require("./engine/carried-light.js");
 const RevealAreas = require("./engine/reveal-areas.js");
 const MapPins = require("./engine/map-pins.js");
+const MapDrawings = require("./engine/map-drawings.js");
 
 const PORT = Number(process.env.PORT || 3000);
 const CONTENT = path.resolve(process.env.CONTENT_DIR || "/content"); // campaign pack (read-only)
@@ -311,6 +312,24 @@ const pinsOf = url => (state.pins && typeof url === "string" && Object.hasOwn(st
 function setPins(url, list) {
   if (list.length) (state.pins = state.pins || {})[url] = list;
   else if (state.pins) { delete state.pins[url]; if (!Object.keys(state.pins).length) delete state.pins; }
+}
+// Sketches: the lines, shapes and labels the DM draws on a map during play (engine/map-drawings.js). state.drawings: map url ->
+// that map's sketches, 200 at most, saved with the game and kept as the pins are: the key is there only while some map has a
+// sketch, and a saved list the module cannot read is left out and said once.
+if (state.drawings !== undefined) {
+  const kept = {}; let left = 0;
+  if (state.drawings && typeof state.drawings === "object" && !Array.isArray(state.drawings)) {
+    for (const [url, list] of Object.entries(state.drawings)) {
+      try { if (!url.startsWith("/")) throw null; const drawings = MapDrawings.validate(list); if (drawings.length) kept[url] = drawings; } catch { left++; }
+    }
+  } else left++;
+  if (left) console.warn("Saved map sketches: " + left + " part(s) could not be used and were left out.");
+  if (Object.keys(kept).length) state.drawings = kept; else delete state.drawings;
+}
+const drawingsOf = url => (state.drawings && typeof url === "string" && Object.hasOwn(state.drawings, url) && state.drawings[url]) || [];
+function setDrawings(url, list) {
+  if (list.length) (state.drawings = state.drawings || {})[url] = list;
+  else if (state.drawings) { delete state.drawings[url]; if (!Object.keys(state.drawings).length) delete state.drawings; }
 }
 const exploredAt = new Map(); // map and hero -> where that hero was last recorded from, and with which engine
 // Forget one map, one hero, one hero on one map, or (neither given) everything. Answers with a way to put it back, for a
@@ -864,35 +883,66 @@ function pinsFor(c, sight) {
     const hero = c.heroId ? state.sheets.find(s => s.id === c.heroId && !s.role) : null, room = (hero && hero.room) || state.map; // as in sightFor
     const all = pinsOf(room);
     if (!all.some(p => p.shown)) return {};
-    let list;
-    if (!sight || !sight.at) list = shownPins(all); // vision is not applied to that room
-    else {
-      const [url, v, viewers, heroIds] = sight.at;
-      if (url !== room || v.failed) return {};
-      const kept = v.squares || (v.squares = new Map()); // the squares each viewer sees, as explore keeps them
-      const seen = viewers.flatMap(viewer => {
-        const key = JSON.stringify(viewer);
-        if (!kept.has(key)) { if (kept.size >= 64) kept.clear(); kept.set(key, Exploration.squaresSeen({ engine: v.engine, grid: v.grid, viewer })); }
-        return kept.get(key);
-      });
-      let known = ExplorationStore.table(explored, { map: url, heroIds, grid: v.grid }), now = seen;
-      // the areas the DM hid or revealed by hand change what this screen is shown, and its pins follow: as its sight and its explored line do
-      const areas = areasFor(url, v);
-      if (areas) {
-        if (!areas.hidden) return {}; // they cannot be worked out: the room is drawn dark
-        now = seen.filter(i => !areas.hidden.has(i)); known = Exploration.decode(exploredText(url, v, known), v.grid);
-      }
-      list = MapPins.forPlayer({ pins: all, seen: now, explored: known, grid: v.grid });
-    }
+    const known = knownSquares(room, sight);
+    if (known === false) return {};
+    const list = known ? MapPins.forPlayer({ pins: all, ...known }) : shownPins(all);
     return list.length ? { pins: { [room]: list } } : {};
   } catch (e) {
     if (!pinsLogged) { pinsLogged = true; console.error("Map pins could not be sorted for a screen: it is sent none. " + (e && e.message)); }
     return {};
   }
 }
+// The squares a player's screen knows of its room, for what is pinned or sketched there (pinsFor, drawingsFor):
+// { seen, explored, grid }, the squares its viewers see now and its explored set. null: vision is not applied to that room.
+// false: it is on but cannot be worked out, and the screen is to be sent nothing.
+function knownSquares(room, sight) {
+  if (!sight || !sight.at) return null;
+  const [url, v, viewers, heroIds] = sight.at;
+  if (url !== room || v.failed) return false;
+  const kept = v.squares || (v.squares = new Map()); // the squares each viewer sees, as explore keeps them
+  const seen = viewers.flatMap(viewer => {
+    const key = JSON.stringify(viewer);
+    if (!kept.has(key)) { if (kept.size >= 64) kept.clear(); kept.set(key, Exploration.squaresSeen({ engine: v.engine, grid: v.grid, viewer })); }
+    return kept.get(key);
+  });
+  let known = ExplorationStore.table(explored, { map: url, heroIds, grid: v.grid }), now = seen;
+  // the areas the DM hid or revealed by hand change what this screen is shown, and its pins and sketches follow: as its sight and its explored line do
+  const areas = areasFor(url, v);
+  if (areas) {
+    if (!areas.hidden) return false; // they cannot be worked out: the room is drawn dark
+    now = seen.filter(i => !areas.hidden.has(i)); known = Exploration.decode(exploredText(url, v, known), v.grid);
+  }
+  return { seen: now, explored: known, grid: v.grid };
+}
+// What a screen is told of the sketches: { drawings: { map url: [drawing] } }, by the rule of the pins above. The DM: every
+// sketch of every map, whole. A player: for the room that screen is in only, the sketches marked shown, without that mark;
+// where vision is applied, only those with a point (an end, a corner, a circle's centre, a label's place) on a square the
+// screen knows (MapDrawings.forPlayer). Where vision is on but cannot be worked out, or the sketches cannot be sorted, none.
+// A sketch that is not shown is never part of a player's answer in any form: no count, no id, no empty list.
+let drawingsLogged = false;
+function drawingsFor(c, sight) {
+  if (!state.drawings) return {};
+  try {
+    if (c.dm) {
+      const out = {};
+      for (const url of Object.keys(state.drawings)) { const list = MapDrawings.forDM(drawingsOf(url)); if (list.length) out[url] = list; }
+      return Object.keys(out).length ? { drawings: out } : {};
+    }
+    const hero = c.heroId ? state.sheets.find(s => s.id === c.heroId && !s.role) : null, room = (hero && hero.room) || state.map; // as in sightFor
+    const all = drawingsOf(room);
+    if (!all.some(d => d.shown)) return {};
+    const known = knownSquares(room, sight);
+    if (known === false) return {};
+    const list = MapDrawings.forPlayer({ drawings: all, ...known }).map(({ shown, ...d }) => d);
+    return list.length ? { drawings: { [room]: list } } : {};
+  } catch (e) {
+    if (!drawingsLogged) { drawingsLogged = true; console.error("Map sketches could not be sorted for a screen: it is sent none. " + (e && e.message)); }
+    return {};
+  }
+}
 function viewFor(c, sight = sightFor(c)) {
   // a private group chat is its members' business: each screen is sent only the groups its own name is in
-  const base = { map: state.map, sheets: c.dm ? state.sheets : playerSheets(sight), grid: state.grid, gridStyle: state.gridStyle, groups: state.groups.filter(g => g && Array.isArray(g.members) && g.members.includes(c.name)), teams: teamsView(), ...carriedLightsFor(c), ...pinsFor(c, sight) };
+  const base = { map: state.map, sheets: c.dm ? state.sheets : playerSheets(sight), grid: state.grid, gridStyle: state.gridStyle, groups: state.groups.filter(g => g && Array.isArray(g.members) && g.members.includes(c.name)), teams: teamsView(), ...carriedLightsFor(c), ...pinsFor(c, sight), ...drawingsFor(c, sight) };
   if (c.dm) return { ...base, revealAreas: state.revealAreas, tokens: state.tokens, init: state.init, progress: state.progress, campaign: { ...state.campaign, partyL: partyL(), L: monsterL() },
     expedition: state.expedition, sent: state.sent || [], fought: state.fought || {}, visits: state.visits, encounterRolls: state.encounterRolls, monsterCombatRolls: state.monsterCombatRolls };
   const tokens = state.tokens.filter(t => !t.hidden && !(sight && sight.unseen.has(t.id))).map(t => isMonster(t) ? { ...t, hp: undefined, hpMax: undefined, ...(t.hpMax && t.hp <= 0 ? { down: true } : {}) } : t);
@@ -1232,6 +1282,29 @@ function act(a) {
         throw Error(said ? said[1] : "That pin could not be saved as it was sent.");
       }
       setPins(a.map, next);
+      break;
+    }
+    // ----- sketches on the map (DM only, as the pins): engine/map-drawings.js checks them -----
+    // drawingAdd { map, drawing } (a drawing without its id, which is made here) · drawingUpdate { map, id, changes } ·
+    // drawingMove { map, id, dx, dy } · drawingRemove { map, id } · drawingsClear { map }. Places are fractions of the picture.
+    case "drawingAdd": case "drawingUpdate": case "drawingMove": case "drawingRemove": case "drawingsClear": {
+      if (!dm) return;
+      if (!validMap(a.map)) throw Error("That map is no longer in the game.");
+      const list = drawingsOf(a.map), adding = a.type === "drawingAdd";
+      if (a.type === "drawingsClear") { setDrawings(a.map, []); break; }
+      if (!adding && !list.some(d => d.id === a.id)) throw Error("That sketch is no longer on this map.");
+      if (adding && list.length >= MapDrawings.MAX_DRAWINGS) throw Error("A map holds " + MapDrawings.MAX_DRAWINGS + " sketches at most. Remove one that is no longer needed first.");
+      let next;
+      try {
+        if (adding && (!a.drawing || typeof a.drawing !== "object" || Array.isArray(a.drawing))) throw Error("not a drawing");
+        next = adding ? MapDrawings.add(list, { ...a.drawing, id: crypto.randomUUID() })
+          : a.type === "drawingUpdate" ? MapDrawings.update(list, a.id, a.changes) : a.type === "drawingMove" ? MapDrawings.move(list, a.id, a.dx, a.dy) : MapDrawings.remove(list, a.id);
+      } catch (e) {
+        const said = [[/text/, "A label needs 1 to 40 characters, all on one line."], [/colour/, "A sketch can be white, black, cyan, orange, blue or green."],
+          [/point [xy]|movement/, "A sketch has to stay on the map picture."], [/radius/, "A circle needs a size, and cannot be wider than the map."]].find(([re]) => re.test(e.message));
+        throw Error(said ? said[1] : "That sketch could not be saved as it was sent.");
+      }
+      setDrawings(a.map, next);
       break;
     }
     // once, from a DM browser that used to keep the groups itself: fills in only the heroes the game has no group for yet
@@ -2270,6 +2343,7 @@ function route(req, res, url, p) {
     res.writeHead(status, { "Content-Type": "application/json", "Cache-Control": "no-store" }); return res.end(JSON.stringify(out));
   }
   if (p === "/engine/map-grid.js") return sendFile(res,path.join(__dirname,"engine","map-grid.js"));
+  if (p === "/engine/map-drawings.js") return sendFile(res,path.join(__dirname,"engine","map-drawings.js")); // the page thins a freehand stroke with the module's own simplify
   if (p === "/engine/vision.js") return sendFile(res,path.join(__dirname,"engine","vision.js")); // the DM's wall editor checks limits with the server's own engine
   if (p === "/engine/vision-check.js") {
     let script;
@@ -2383,6 +2457,7 @@ function route(req, res, url, p) {
           delete state.visionEnabled[map.url];
           if (state.revealAreas) delete state.revealAreas[map.url];
           if (typeof setPins === "function") setPins(map.url, []); // its pins go with it
+          if (typeof setDrawings === "function") setDrawings(map.url, []); // and its sketches
           if (typeof forgetExplored === "function") undoForget = forgetExplored(map.url); // saved with the rest just below
           state.encounterRolls = state.encounterRolls.filter(r => r.map !== map.url);
           state.monsterCombatRolls = state.monsterCombatRolls.filter(r => r.map !== map.url);

@@ -292,6 +292,19 @@
         <!-- notes the DM sticks on the map (map-pins-view.js) -->
         <div id="mapPinTools"><button id="mapPinAdd" class="mini" type="button" aria-pressed="false" title="Stick a note on this map. Players see it only if you tick Show to players, and only once their hero has seen that spot.">Add a pin</button>
           <small id="mapPinStatus" role="status"></small></div>
+        <!-- the DM sketches on the map during play (map-drawings-view.js) -->
+        <div id="sketchTools"><b>Sketch on the map</b>
+          <div><button id="sketchLine" class="mini" type="button" aria-pressed="false" title="Then press on the map, drag and let go: a straight line.">Line</button>
+            <button id="sketchArrow" class="mini" type="button" aria-pressed="false" title="Then press on the map, drag and let go: an arrow pointing where you let go.">Arrow</button>
+            <button id="sketchFreehand" class="mini" type="button" aria-pressed="false" title="Then press on the map and draw with the pointer.">Freehand</button>
+            <button id="sketchBox" class="mini" type="button" aria-pressed="false" title="Then press on the map, drag and let go: a box from corner to corner.">Box</button>
+            <button id="sketchCircle" class="mini" type="button" aria-pressed="false" title="Then press on the map where its middle is, drag and let go.">Circle</button>
+            <button id="sketchLabel" class="mini" type="button" aria-pressed="false" title="Then click the map where the label goes and type it here.">Label</button></div>
+          <div><label>Colour <select id="sketchColour" aria-label="Sketch colour"><option value="white">White</option><option value="black">Black</option><option value="cyan">Cyan</option><option value="orange" selected>Orange</option><option value="blue">Blue</option><option value="green">Green</option></select></label>
+            <label><input type="checkbox" id="sketchShown" checked> Show to players</label></div>
+          <form id="sketchLabelForm" hidden><label>Label <input id="sketchLabelText" maxlength="40" autocomplete="off"></label> <button id="sketchLabelAdd" class="mini" type="submit">Add label</button> <button id="sketchLabelCancel" class="mini" type="button">Cancel</button></form>
+          <small id="sketchStatus" role="status"></small>
+          <div><button id="sketchUndo" class="mini" type="button" disabled>Remove last</button> <button id="sketchClear" class="mini" type="button" disabled>Clear all</button> <button id="sketchRemove" class="mini" type="button" disabled>Remove selected</button></div></div>
         <!-- the DM's wall, door and light editor (map-editor.js) -->
         <div id="mapEditor">
           <button id="mapEditorOpen" class="mini" disabled>Edit walls and lights</button>
@@ -437,6 +450,8 @@
 <script src="map-pins-view.js"></script>
 <script src="map-setups.js"></script>
 <script src="/engine/exploration.js"></script>
+<script src="/engine/map-drawings.js"></script>
+<script src="map-drawings-view.js"></script>
 <script src="darkness-draw.js"></script>
 <script src="darkness-overlay.js"></script>
 <script src="hero-preview-panel.js"></script>
