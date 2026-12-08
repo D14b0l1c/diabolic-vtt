@@ -26,14 +26,20 @@
     // Preserve the server's original arithmetic order on the legacy path.
     const cols=calibrated?width/squareSizePx:squaresAcross;
     const rows=calibrated?height/squareSizePx:cols*height/width;
-    const lastCol=calibrated?Math.floor((width-offsetXPx)/squareSizePx)-1:Math.max(0,Math.floor(cols)-1);
-    const lastRow=calibrated?Math.floor((height-offsetYPx)/squareSizePx)-1:Math.max(0,Math.floor(rows)-1);
-    function axisSnap(px,size,offset){
+    const whole=q=>Math.floor(q+8*Number.EPSILON*Math.max(1,Math.abs(q)));
+    const lastCol=calibrated?whole((width-offsetXPx)/squareSizePx)-1:Math.max(0,Math.floor(cols)-1);
+    const lastRow=calibrated?whole((height-offsetYPx)/squareSizePx)-1:Math.max(0,Math.floor(rows)-1);
+    function axisSnap(px,size,offset,last){
       const n=Math.max(1,Math.round(size)), q=(px-offset)/squareSizePx;
+      if(calibrated){
+        requireFullSquares();
+        const index=n%2?clamp(Math.floor(q),0,last)+.5:clamp(Math.round(q),0,last+1);
+        return offset+index*squareSizePx;
+      }
       return offset+(n%2?(Math.floor(q)+.5)*squareSizePx:Math.round(q)*squareSizePx);
     }
     // Pixel inputs and outputs; size is the existing token size in squares.
-    function snapPoint(p,size=1){return {x:axisSnap(p.x,size,offsetXPx),y:axisSnap(p.y,size,offsetYPx)};}
+    function snapPoint(p,size=1){return {x:axisSnap(p.x,size,offsetXPx,lastCol),y:axisSnap(p.y,size,offsetYPx,lastRow)};}
     function snapNormalized(p,size=1){
       const q=snapPoint(p,size);return {x:clamp(q.x/width,0,1),y:clamp(q.y/height,0,1)};
     }
