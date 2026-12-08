@@ -15,6 +15,7 @@ Stand-alone modules in `app/engine/`. None of them is loaded by `app/server.js` 
 | `character-build.js` | [character-and-companion-builders.md](character-and-companion-builders.md) | Versioned build records; companion builder proposal |
 | `effects.js` | [effects-engine.md](effects-engine.md) | Declarative modifiers with stacking, duration and removal events |
 | `content-catalog.js` | [content-catalog.md](content-catalog.md) | Registry for core, local and campaign content packs |
+| `derive-sheet.js` | [derive-sheet.md](derive-sheet.md) | Full sheet from a build record: hit points, AC, saves, skills, attacks, spellcasting, features, warnings; level-up choices; mapping to the current sheet fields |
 
 ## Status
 

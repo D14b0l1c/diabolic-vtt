@@ -1,0 +1,120 @@
+# Derived sheet engine
+
+`app/engine/derive-sheet.js` turns a build record into a full 2014 character sheet. It is pure: no I/O, no clock, no randomness, and it never changes its inputs. It is not wired into `app/server.js` or the client yet.
+
+```js
+const { deriveSheet, deriveLevelUp, toLegacySheet, effectTemplates } = require("./engine/derive-sheet");
+const sheet = deriveSheet(build, catalogs, options);
+```
+
+Rules numbers follow the SRD 5.1 (`app/catalogs/srd-5.1/SRD_CC_v5.1.pdf`, see `LICENSE-SRD.md`). The module stores numbers, ids and short names only.
+
+## Inputs
+
+`catalogs` is a plain object of arrays; every key is optional: `weapons`, `armor`, `gear`, `tools`, `packs`, `magicItems`, `spells`, `feats`, `conditions` (the JSON files in `app/catalogs/srd-5.1/`), plus `subclasses` and `backgrounds` (local definitions in the shapes `subclasses-2014.js` and `backgrounds-2014.js` accept) and `languages`.
+
+`options.effectTargetId` names the ledger target to read (default `"hero"`).
+
+## Build record
+
+The record is the version 1 record of `character-build.js` with more optional fields. `normalizeBuild` still accepts it unchanged (it ignores the fields it does not know), and `deriveSheet` calls `normalizeBuild` first, so a record that fails there fails here.
+
+| Field | Meaning |
+|---|---|
+| `version`, `ruleset`, `baseAbilities`, `backgroundId`, `subclasses` | As in `character-build.js` |
+| `race` | `{id, subraceId}` as before, plus `choices: {ability, skill, language, tool, ancestry, wizardCantrip}` (arrays, the keys `races-2014.js` uses) or `custom: {name, size, speed, darkvision, bonuses, languages, skills, tools, weapons, resistances, traits, hpPerLevel}` for a campaign race |
+| `advancement[]` | `{classId, hpRoll}` as before, plus `asi: {str: 2}` or `{str: 1, dex: 1}`, or `feat: "id"` or an inline feat, at that class level |
+| `background` | `{skillReplacements, toolReplacements, tools, languages}`: the picks for `backgroundId` |
+| `choices.skills` | `{classId: [skill names]}`: class skill picks (first class: its full count; later classes: the multiclass grant) |
+| `choices.tools` | `{classId: [tool ids]}`: instrument or tool picks |
+| `choices.languages` | Extra languages |
+| `choices.options` | `{classId: {kind: [ids]}}`. `kind` is a kind from `optionsDueAt` in `class-options-2014.js`: `fighting-style`, `expertise`, `skill`, `language`, `metamagic`, `eldritch-invocation`, `pact-boon`, `land`, `hunters-prey`, `defensive-tactics`, `multiattack`, `superior-hunters-defense`, `favored-enemy`, `favored-terrain`, `dragon-ancestor` |
+| `equipment[]` | An id, or `{id, name, equipped, attuned, quantity, bonus, baseItemId, offHand}` plus inline numbers. `equipped` defaults to true. `bonus` picks +1, +2 or +3 for a catalog item that offers it; `baseItemId` names the weapon or armour a generic magic item is made of |
+| `spells[]` | An id, or `{id, classId, prepared, source, arcanum, anyList}` plus inline spell fields. Only entries with no `source` (or `"class"`) count against known, prepared and cantrip limits |
+| `feats[]`, `features[]` | Ids (looked up in `custom`) or inline entries |
+| `effects` | A ledger from `effects.js`, or an array of effect definitions applied to the target |
+| `conditions[]` | Condition ids, or `{id: "exhaustion", level: 3}` |
+| `custom` | Campaign entries looked up before the SRD catalogs: `{weapons, armor, items, spells, feats, features, subclasses, backgrounds}` |
+| `overrides` | `{field: value}`, see below |
+
+### Inline and campaign entries
+
+They use the catalog field names, so a campaign item behaves like an SRD one.
+
+- Weapon: `damage`, `damageType`, `properties`, `category` (`simple` or `martial`), `kind` (`melee` or `ranged`), `range: [normal, long]`, `versatile`, `attackBonus`, `damageBonus`, `proficient`.
+- Armour: `baseAc`, `dex` (`full`, `none`, `max2`, `maxN` or a number), `category` (`light`, `medium`, `heavy`, `shield`), `strength`, `stealthDisadvantage`, `acBonus`.
+- Any item, feat or feature: `acBonus`, `attackBonus`, `damageBonus` (with `damageBonusWeapons: [ids]` to limit it), `saveBonus`, `abilityCheckBonus`, `initiativeBonus`, `speedBonus`, `hpMaxBonus`, `hpPerLevel`, `spellAttackBonus`, `spellDcBonus`, `abilityBonus: {con: 2}`, `abilitySet: {str: 19}`, `resistances`, `immunities`, `vulnerabilities`, `proficiencies: {armor, weapons, tools, skills, saves, languages}`, `expertise`, `senses`, `speeds`, `unarmoredAc: {base, abilities, allowShield}`, `spells`, `uses: {max, recharge}`, `attunement`, `attunementBy`.
+- Spell: catalog fields, plus for a damage cantrip `damage`, `damageType`, `attack` (`ranged` or `melee`) or `save` (ability key), `beams`.
+
+On a weapon, `attackBonus` and `damageBonus` belong to that weapon. On any other item they apply to every weapon attack. An item that needs attunement applies its numbers only while `attuned`.
+
+## Output
+
+| Field | Contents |
+|---|---|
+| `level`, `proficiencyBonus`, `classes[]`, `race`, `background`, `size` | Identity |
+| `abilities.<key>` | `{score, mod, permanent}`. `permanent` is base + race + improvements; `score` adds items and effects |
+| `hp` | `{max, hitDice: {die: count}, hitDiceText, sources[]}` |
+| `ac` | `{value, formula, sources[]}` |
+| `speed`, `speeds`, `senses`, `passive`, `initiative`, `languages` | |
+| `proficiencies` | `{armor[], weapons[], tools[{id, expertise}], saves.<key>{proficient, bonus}, skills.<name>{ability, proficient, expertise, bonus, sources}}` |
+| `attacks[]` | `{name, itemId, kind, ability, proficient, toHit, damage, damageType, properties, range, notes}`; spell lines add `spellId`, `save`, `saveDc` |
+| `attacksPerAction`, `criticalRange` | |
+| `spellcasting` | `{classes.<id>{ability, saveDc, attackBonus, mode, cantripsKnown, spellsKnown, prepared, spellbook, maxSpellLevel, listSource}, racial, table, casterLevel, slots[], pact}` |
+| `spells[]` | `{id, name, level, school, classId, ability, source, prepared, alwaysPrepared, uses, ...}` |
+| `features[]` | `{id, name, source, level, uses: {max, recharge}, values, choices}` |
+| `resources.<classId>` | The `classResources` numbers for that class level |
+| `resistances`, `immunities`, `vulnerabilities`, `conditions[]`, `rollNotes[]` | `rollNotes` entries are `{roll, mode, source}` |
+| `attunement` | `{used, max: 3, items[], warnings[]}` |
+| `equipment[]`, `grants`, `limitedEffects` | |
+| `pending[]` | Choices not yet made: `{source, kind, count}` |
+| `warnings[]` | `{code, message, ...}`. Warnings never stop the derivation |
+| `overridden[]` | `{field, derived, value}` |
+
+## Rules covered
+
+- Hit points: full die at level 1, then the recorded roll or the average; Constitution applies to every level; hill dwarf and Draconic Resilience add 1 per level.
+- Armor Class: the best single base that applies (armour, 10 + Dex, either Unarmored Defense, Draconic Resilience, Mage Armor), then shield, item bonuses, Defense style, effects.
+- Attacks: Strength or Dexterity by weapon, proficiency only when proficient, a two-handed line for versatile weapons, magic bonuses, Archery, Dueling, Two-Weapon Fighting, Martial Arts, rage damage, notes for Great Weapon Fighting, Sneak Attack, Improved Divine Smite, Divine Strike and the critical range; damage cantrips by total level; Eldritch Blast beams and Agonizing Blast.
+- Saves from the first class only; later classes give the `multiclassGrant` subset. Expertise, Jack of All Trades, Remarkable Athlete, Diamond Soul, Slippery Mind, Aura of Protection.
+- Speed: race, heavy armour below its Strength score, Fast Movement, Unarmored Movement, exhaustion, grappled and restrained.
+- Spell slots (single class, multiclass, pact), limits per class, always-prepared subclass spells, racial spells by level.
+
+## Effects and conditions
+
+Effect operations are read through `summarizeEffects`: `add`, then `set`, then `minimum` and `maximum`, on ability scores, `ac`, `speed`, `attack`, `damage`, `criticalThreshold`, `saves`, `abilityChecks`, `spellAttack`, `spellDc`, `hpMax` and `initiative`. `attack` applies to weapon and spell attacks. Roll modes and defences are passed through. The ledger is never changed.
+
+Two states are recognised by a `grant` operation: id `rage` (rage damage on melee Strength attacks, by barbarian level) and id `mage-armor` (13 + Dex without armour). `effectTemplates.rage()` and `effectTemplates.mageArmor()` return ready definitions.
+
+## Overrides
+
+`overrides` keys: `ac`, `hpMax`, `speed`, `initiative`, `proficiencyBonus`, `passivePerception`, `abilities.<key>`, `saves.<key>`, `skills.<name>`, or any dotted path into the output. An `abilities.<key>` override is applied early, so everything that depends on the score follows. Every other override replaces the final value only.
+
+## Level up and the current sheet
+
+`deriveLevelUp(build, classId, catalogs)` returns `{classId, classLevel, characterLevel, newClass, proficiencyBonus, features, choices[], slots, pact, warnings}` for one more level of `classId`. `choices` holds, in order: `hp`, `multiclass` with its grant (new class only), `asi-or-feat`, `subclass`, `cantrip`, `spell`, `spell-swap`, `prepared-spells`, then the entries from `optionsDueAt`.
+
+`toLegacySheet(derived, build)` returns the flat fields `cleanSheet` in `app/server.js` stores: `cls`, `race`, `level`, `ac`, `hpMax`, `speed`, `hitDice`, `abil`, `saves`, `skills` (0, 1 or 2), `spellAbil`, `attacks` (at most 12 of `{name, hit, dmg}`), `features`, `spells`, `inventory`.
+
+## Browser
+
+The file is a plain script as well as a CommonJS module. In a page it reads its nine dependencies from `globalThis.DiabolicEngine` (`races`, `classes`, `subclasses`, `backgrounds`, `multiclass`, `build`, `options`, `spellcasting`, `effects`) and puts its API on `globalThis.DeriveSheet`. Those nine files are CommonJS and cannot be plain scripts as they stand, so the page has to wrap each one:
+
+```js
+const cache = {};
+function load(name, sources) {            // sources: {name: file text}
+  if (!cache[name]) {
+    const module = cache[name] = { exports: {} };
+    new Function("module", "exports", "require", sources[name])(module, module.exports, r => load(r.slice(2), sources));
+  }
+  return cache[name].exports;
+}
+```
+
+`abilities-2014.js` is not needed (it requires `node:crypto`).
+
+## Not covered
+
+See the test file for what is checked. Not derived: druid metal armour, magic ammunition, encumbrance, item numbers that the catalog holds only in prose (other than the five in `ITEM_NUMBERS`), spell attack lines above cantrip level, Thirsting Blade, tool check bonuses.
+
+Test: `node --test app/tests/derive-sheet.test.js`.
