@@ -1,0 +1,94 @@
+"use strict";
+const test=require("node:test"),assert=require("node:assert/strict");
+const S=require("../engine/map-setup-status");
+const map="/map-uploads/room.png",grid={width:300,height:300,squaresAcross:30};
+const p=(x,y)=>({x,y}),wall=(a,b,extra={})=>({a,b,...extra});
+const outline=[wall(p(0,0),p(1,0)),wall(p(1,0),p(1,1)),wall(p(1,1),p(0,1)),wall(p(0,1),p(0,0))];
+const config=(extra={})=>({ambient:"dark",walls:[],doors:[],windows:[],lights:[],...extra});
+const door={a:p(.4,.4),b:p(.5,.4),state:"closed",locked:true,secret:true};
+const light={position:p(.5,.5),brightFeet:20,dimFeet:40};
+const pin={id:"pin-1",x:.5,y:.5,title:"Clue",note:"",shown:false};
+const area={kind:"hide",rect:{x:.2,y:.2,w:.3,h:.3}};
+const envelope=(vision,extra={})=>({version:1,map,vision,doorIds:vision.doors.map((_,i)=>"door-"+i),lightIds:vision.lights.map((_,i)=>"light-"+i),...extra});
+const status=extra=>S.status({map,config:config(),...extra});
+const byKey=s=>Object.fromEntries(s.steps.map(x=>[x.key,x]));
+const keys=["grid","outerWalls","innerWalls","doors","lights","ambient","oneWay","vision","pins","areas"];
+test("missing or broken config gives all ten not set up steps even with other saved inputs",()=>{
+ for(const bad of [undefined,null,{},[],{ambient:"dark"},config({ambient:"invalid"}),config({walls:[null]})]){
+   const r=status({config:bad,grid,visionEnabled:true,pins:[pin],areas:[area]});
+   assert.equal(r.map,map);assert.deepEqual(r.steps,keys.map(key=>({key,done:false,count:0,note:"Not set up yet"})));
+   assert.deepEqual(S.summary([r]),{maps:[{map,done:0,total:10}],done:0,total:10});
+ }
+});
+test("fully set up saved envelope counts all ten steps and actual door flags",()=>{
+ const v=config({walls:[...outline,wall(p(.3,.3),p(.3,.7),{blocks:"left"})],doors:[door],lights:[light]});
+ const r=status({config:envelope(v,{grid:{squareSizePx:10,offsetXPx:0,offsetYPx:0}}),grid:{width:300,height:300},visionEnabled:true,pins:[pin],areas:[area]});
+ assert.deepEqual(r.steps.map(x=>x.key),keys);
+ assert.ok(r.steps.every(x=>x.done));
+ assert.deepEqual(r.steps.map(x=>x.count),[1,4,1,1,1,1,1,1,1,1]);
+ assert.ok(byKey(r).doors.note.includes("1 locked and 1 secret"));
+ assert.deepEqual(S.summary([r]),{maps:[{map,done:10,total:10}],done:10,total:10});
+});
+test("each independent step is counted without inventing other features",()=>{
+ const empty=byKey(status({grid}));
+ assert.equal(empty.grid.done,true);assert.equal(empty.ambient.done,true);
+ for(const key of keys.filter(k=>k!=="grid"&&k!=="ambient"))assert.equal(empty[key].done,false);
+ const cases=[
+ ["outerWalls",{config:config({walls:outline}),grid},4],
+ ["innerWalls",{config:config({walls:[wall(p(.2,.2),p(.8,.2))]}),grid},1],
+ ["doors",{config:config({doors:[door]}),grid},1],
+ ["lights",{config:config({lights:[light]})},1],
+ ["oneWay",{config:config({walls:[wall(p(.2,.2),p(.8,.2),{blocks:"right"})]}),grid},1],
+ ["vision",{visionEnabled:true},1],["pins",{pins:[pin]},1],["areas",{areas:[area]},1]
+ ];
+ for(const [key,extra,count] of cases){const s=byKey(status(extra));assert.equal(s[key].done,true);assert.equal(s[key].count,count);}
+ for(const ambient of ["dark","dim","bright"])assert.equal(byKey(status({config:config({ambient})})).ambient.done,true);
+ const noAmbient=config();delete noAmbient.ambient;
+ assert.equal(byKey(status({config:noAmbient})).ambient.done,false);
+});
+test("edge tolerance is half a physical square on both axes and counts represented sides",()=>{
+ const inset=d=>[wall(p(d,d),p(1-d,d)),wall(p(1-d,d),p(1-d,1-d)),wall(p(1-d,1-d),p(d,1-d)),wall(p(d,1-d),p(d,d))];
+ for(const [delta,count] of [[1/60-1e-6,4],[1/60,4],[1/60+1e-6,0]]){
+   const s=byKey(status({grid,config:config({walls:inset(delta)})}));
+   assert.equal(s.outerWalls.count,count);assert.equal(s.outerWalls.done,count===4);assert.equal(s.innerWalls.count,4-count);
+ }
+ const r=byKey(status({grid:{width:600,height:300,squaresAcross:30},config:config({walls:[wall(p(.1,.03),p(.9,.03)),wall(p(.03,.1),p(.03,.9))]})}));
+ assert.equal(r.outerWalls.count,1);assert.equal(r.innerWalls.count,1);
+});
+test("doors and windows are not inner or outer walls and flags are counted separately",()=>{
+ const v=config({walls:outline.slice(0,3),doors:[door,{...door,a:p(.6,.6),b:p(.7,.6),secret:false},{...door,a:p(.2,.2),b:p(.3,.2),locked:false}],windows:[wall(p(0,0),p(0,1))]});
+ const r=byKey(status({grid,config:v}));
+ assert.equal(r.outerWalls.count,3);assert.equal(r.innerWalls.count,0);assert.equal(r.doors.count,3);
+ assert.ok(r.doors.note.includes("2 locked and 2 secret"));
+});
+test("missing or invalid grid leaves non-geometric steps usable and unknown geometry excluded from totals",()=>{
+ const v=config({walls:[wall(p(.2,.2),p(.8,.2))]});
+ for(const bad of [undefined,null,{},[],30,{...grid,squaresAcross:0},{...grid,width:NaN},{width:300,height:300,squareSizePx:400,offsetXPx:0,offsetYPx:0}]){
+   const r=status({config:v,grid:bad}),s=byKey(r);
+   assert.equal(s.grid.done,false);assert.equal(s.outerWalls.count,null);assert.equal(s.innerWalls.count,null);
+   assert.equal(s.ambient.done,true);assert.equal(S.summary([r]).total,8);
+ }
+});
+test("malformed lists switch envelope and map are handled without throwing",()=>{
+ for(const bad of [null,{},[null],new Array(1)])for(const key of ["pins","areas"]){
+   const s=byKey(status({[key]:bad}));assert.equal(s[key].done,false);assert.equal(s[key].count,null);
+ }
+ assert.equal(byKey(status({visionEnabled:"true"})).vision.count,null);
+ for(const bad of [envelope(config(),{map:"/map-uploads/other.png"}),envelope(config(),{version:2}),config({doors:[{...door,locked:"yes"}]}),config({walls:[wall(p(0,0),p(1,1),{blocks:"both"})]}),config({lights:[{...light,dimFeet:1}]})])
+   assert.ok(status({config:bad}).steps.every(x=>!x.done));
+ for(const input of [null,undefined,[],1,{map:"__proto__"},{map:"constructor"},{map:1},{get map(){throw Error("bad");}}, {map, get config(){throw Error("bad");}}])
+   assert.ok(S.status(input).steps.every(x=>!x.done));
+});
+test("summary preserves map order and totals only judgeable steps and handles bad input",()=>{
+ const a=status({grid,visionEnabled:true}),b=S.status({map:"/map-uploads/other.png",config:config(),pins:null});
+ assert.deepEqual(S.summary([a,b,null,{}, {map:"bad",steps:null}]),{maps:[{map,done:3,total:10},{map:b.map,done:1,total:9}],done:4,total:19});
+ for(const bad of [null,undefined,{},1])assert.deepEqual(S.summary(bad),{maps:[],done:0,total:0});
+});
+test("frozen inputs remain unchanged and reporting is deterministic",()=>{
+ const freeze=o=>{if(o&&typeof o==="object"){Object.values(o).forEach(freeze);Object.freeze(o);}return o;};
+ const input=freeze({map,config:envelope(config({walls:outline,doors:[door],lights:[light]})),grid,pins:[pin],areas:[area],visionEnabled:true});
+ const before=JSON.stringify(input),a=S.status(input),b=S.status(input);
+ assert.deepEqual(a,b);assert.deepEqual(S.summary(freeze([a])),S.summary([b]));
+ b.steps[0].note="changed";assert.equal(JSON.stringify(input),before);
+ assert.notEqual(a.steps[0].note,b.steps[0].note);
+});
