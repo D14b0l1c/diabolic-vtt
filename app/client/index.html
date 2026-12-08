@@ -241,6 +241,13 @@
         <div id="mapManage" hidden><button id="mapRename" class="mini">Rename uploaded map</button> <button id="mapDelete" class="mini">Delete uploaded map</button></div>
         <div class="gridrow"><label><input type="checkbox" id="gridOn"> Grid</label>
           <label>Squares across <input type="number" id="gridCols" min="5" max="120"></label></div>
+        <details id="gridAlignment"><summary>Line the grid up with the map art</summary>
+          <label>Square size (image pixels) <input id="gridSquarePx" type="number" min="1" step="any"></label>
+          <label>Horizontal offset (pixels) <input id="gridOffsetX" type="number" min="0" step="any"></label>
+          <label>Vertical offset (pixels) <input id="gridOffsetY" type="number" min="0" step="any"></label>
+          <button id="gridAlignmentSave" class="mini">Save alignment</button> <button id="gridAlignmentReset" class="mini">Reset alignment</button>
+          <small id="gridAlignmentStatus" role="status">Preview changes are only visible to you until saved.</small>
+        </details>
         <small id="mapVisionStatus" role="status">Vision: not set up for this map</small>
         <div><label><input type="checkbox" id="mapVisionToggle" disabled> Switch vision on for this map (not active in play yet)</label> <button id="mapVisionClear" class="mini" disabled>Clear override</button></div>
       </section>
@@ -295,7 +302,9 @@
 <script src="sheet-roles.js"></script>
 <script src="hero-cues.js"></script>
 <script src="expedition.js"></script>
+<script src="/engine/map-grid.js"></script>
 <script src="app.js"></script>
+<script src="grid-alignment.js"></script>
 <script src="map-configuration.js"></script>
 <script src="class-text.js"></script>
 <script src="sheet-sync.js"></script>

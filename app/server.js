@@ -7,6 +7,7 @@ const crypto = require("crypto");
 const Scaling = require("./client/scaling.js");
 const RulesCatalog = require("./engine/rules-catalog.js");
 const MapConfiguration = require("./engine/map-configuration.js");
+const MapGrid = require("./engine/map-grid.js");
 const BuildSheet = require("./engine/build-sheet.js");
 
 const PORT = Number(process.env.PORT || 3000);
@@ -158,6 +159,13 @@ function catalog() {
   let books = [];
   if (fs.existsSync(path.join(SRD, "SRD_CC_v5.1.pdf"))) books.push({ name: "Free rules: System Reference Document 5.1", url: "/srd/SRD_CC_v5.1.pdf" });
   try { books = books.concat(fs.readdirSync(BOOKS).filter(f => /\.pdf$/i.test(f)).sort().map(f => ({ name: f.replace(/\.pdf$/i, ""), url: "/books/" + encodeURIComponent(f) }))); } catch {}
+  for (const map of maps) {
+    const grid = resolvedMapConfig(map.url).configuration?.grid;
+    if (grid) {
+      const g = MapGrid.createGrid(map.width, map.height, 30, grid);
+      if (g.lastCol >= 0 && g.lastRow >= 0) map.calibration = grid;
+    }
+  }
   catCache = { title: TITLE, maps, monsters, notes, doors, books, tokens: tokens.concat(uploads), cover: cover && cover.url };
   catTime = Date.now();
   return catCache;
@@ -207,6 +215,12 @@ function putSheetToken(sh, map) { // move (or create) a hero's token into a room
   const room = catalog().maps.find(m => m.url === map), arr = room && roomScenes()[room.name]?.arrival;
   if (arr && Array.isArray(arr.x) && Array.isArray(arr.y) && arr.x.length && arr.y.length === 2 && [...arr.x, ...arr.y].every(v => typeof v === "number" && v >= 0 && v <= 1)) {
     const cols = state.grid[map] || room.cols || 30;
+    const grid = typeof MapGrid !== "undefined" ? MapGrid.createGrid(room.width || 1, room.height || 1, cols, room.calibration) : null;
+    if (grid) {
+      const candidates = grid.arrivalCandidates(arr);
+      const spot = candidates.find(p => grid.isFree(p,occupied));
+      ({x,y} = spot || candidates[n % candidates.length]);
+    } else {
     const rows = cols * (room.height || 1) / (room.width || 1);
     const lastFullRow = Math.max(0, Math.floor(rows) - 1);
     const arrivalRow = y => Math.max(0, Math.min(lastFullRow, Math.floor(rows * y)));
@@ -215,6 +229,7 @@ function putSheetToken(sh, map) { // move (or create) a hero's token into a room
       for (const fx of arr.x.slice(0, 12)) candidates.push({ x: (Math.floor(cols * fx) + 0.5) / cols, y: (row + 0.5) / rows });
     const spot = candidates.find(p => !occupied.some(o => Math.abs(o.x - p.x) < 0.9 / cols && Math.abs(o.y - p.y) < 0.9 / rows));
     ({ x, y } = spot || candidates[n % candidates.length]);
+    }
   } else ({ x, y } = freeSquare(map, 0.5, 0.5, occupied));
   Object.assign(t, { map, x, y, url: heroUrl(sh), name: sh.name });
 }
@@ -1128,12 +1143,15 @@ function trackRound() {
 // arrival squares, and an NPC or monster sheet the DM places. Squares at the same distance are tried side by side first.
 function freeSquare(map, x, y, taken) {
   const room = catalog().maps.find(m => m.url === map) || {}, cols = state.grid[map] || room.cols || 30;
+  // Source-extraction tests have no module binding; retain their legacy path.
+  const grid = typeof MapGrid !== "undefined" ? MapGrid.createGrid(room.width || 1, room.height || 1, cols, room.calibration) : null;
   const rows = cols * (room.height || 1) / (room.width || 1);
-  const lastCol = Math.max(0, Math.floor(cols) - 1), lastRow = Math.max(0, Math.floor(rows) - 1); // whole squares only
+  const lastCol = grid ? grid.lastCol : Math.max(0, Math.floor(cols) - 1), lastRow = grid ? grid.lastRow : Math.max(0, Math.floor(rows) - 1); // whole squares only
   const cellOf = (v, last) => Math.max(0, Math.min(last, Math.floor(Number.isFinite(v) ? v : 0)));
-  const c0 = cellOf(cols * x, lastCol), r0 = cellOf(rows * y, lastRow);
-  const middle = (c, r) => ({ x: (c + 0.5) / cols, y: (r + 0.5) / rows });
-  const free = p => !taken.some(o => Math.abs(o.x - p.x) < 0.9 / cols && Math.abs(o.y - p.y) < 0.9 / rows);
+  const q = grid ? grid.arrivalSquare({x,y}) : {col:cellOf(cols*x,lastCol),row:cellOf(rows*y,lastRow)};
+  const c0 = q.col, r0 = q.row;
+  const middle = (c, r) => grid ? grid.arrivalSquareToPoint(c,r) : ({ x: (c + 0.5) / cols, y: (r + 0.5) / rows });
+  const free = p => grid ? grid.isFree(p,taken) : !taken.some(o => Math.abs(o.x - p.x) < 0.9 / cols && Math.abs(o.y - p.y) < 0.9 / rows);
   for (let ring = 0; ring <= Math.max(lastCol, lastRow); ring++) {
     const cells = [];
     for (let r = Math.max(0, r0 - ring); r <= Math.min(lastRow, r0 + ring); r++)
@@ -1251,6 +1269,11 @@ function mapConfigAction(a) {
   if(Object.keys(a).some(k=>!keys.includes(k))) throw new Error("Unknown map configuration action field");
   if(a.type==="save") {
     const config=MapConfiguration.validateEnvelope(a.configuration,a.url);
+    if (config.grid) {
+      const room=catalog().maps.find(m=>m.url===a.url);
+      const g=MapGrid.createGrid(room.width,room.height,30,config.grid);
+      if(g.lastCol<0||g.lastRow<0) throw new Error("Grid must contain a complete square inside the map");
+    }
     const file=mapConfigFile(a.url), tmp=file+".tmp";
     fs.writeFileSync(tmp,JSON.stringify(config,null,2)+"\n"); fs.renameSync(tmp,file);
     // Publishing configuration never enables vision.
@@ -1259,6 +1282,17 @@ function mapConfigAction(a) {
     try { fs.unlinkSync(file); } catch(e) { if(e.code!=="ENOENT") throw e; }
     if (!resolvedMapConfig(a.url).configuration) {
       delete state.visionEnabled[a.url]; save(true);
+    }
+  } else if(a.type==="resetGrid") {
+    const current=resolvedMapConfig(a.url).configuration;
+    if(current) {
+      const name=MapConfiguration.campaignFilename(a.url);
+      const defaults=MapConfiguration.resolveConfiguration(a.url,()=>null,()=>name?readMapConfigFile(path.join(CONTENT,"content","map-configs",name)):null).configuration;
+      const next={...current};
+      if(defaults?.grid) next.grid=defaults.grid; else delete next.grid;
+      const file=mapConfigFile(a.url);
+      fs.writeFileSync(file+".tmp",JSON.stringify(MapConfiguration.validateEnvelope(next,a.url),null,2)+"\n");
+      fs.renameSync(file+".tmp",file);
     }
   } else if(a.type==="toggle") {
     if(typeof a.enabled!=="boolean") throw new Error("enabled must be boolean");
@@ -1340,6 +1374,7 @@ http.createServer((req, res) => {
     try { [status, out] = rulesCatalogRoute(p, url.searchParams); } catch (e) { console.error(e); [status, out] = [500, { error: "Rules catalog unavailable" }]; }
     res.writeHead(status, { "Content-Type": "application/json", "Cache-Control": "no-store" }); return res.end(JSON.stringify(out));
   }
+  if (p === "/engine/map-grid.js") return sendFile(res,path.join(__dirname,"engine","map-grid.js"));
   if (p === "/engine/bundle.js") {
     let bundle;
     try { bundle = engineBundle(); } catch (e) { console.error(e); res.writeHead(500); return res.end("engine unavailable"); }
@@ -1366,7 +1401,7 @@ http.createServer((req, res) => {
       } catch(e) { return fail(e); }
     }
     return mapBody(req,res,MapConfiguration.MAX_BYTES,b=>{
-      try { reply(mapConfigAction(JSON.parse(b))); broadcast({type:"mapConfiguration"},true); }
+      try { const result=mapConfigAction(JSON.parse(b)); catCache=null; reply(result); broadcast({type:"catalog",catalog:catalog()}); broadcast({type:"mapConfiguration"},true); }
       catch(e) { fail(e); }
     });
   }
