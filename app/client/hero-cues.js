@@ -12,7 +12,7 @@
   function turns(state) {
     const out = [];
     for (const [map, it] of Object.entries((state && state.init) || {})) {
-      const act = it && Array.isArray(it.order) ? it.order[it.turn] : null;
+      const act = it && !it.waiting && Array.isArray(it.order) ? it.order[it.turn] : null; // while rolls are awaited nobody is up
       if (!act || !act.tokenId) continue;
       const token = (state.tokens || []).find(t => t.id === act.tokenId);
       out.push({ map, round: it.round, turn: it.turn, tokenId: act.tokenId, sheetId: token ? token.sheetId || null : null });
@@ -59,6 +59,52 @@
     return [roomName(maps, s.room, "No room yet"), `Health ${s.hp}/${s.hpMax}`, s.owner === name ? "Yours" : s.owner ? `Player: ${s.owner}` : "No player"];
   }
 
-  const api = { isHero, mine, owned, roomName, turns, turnCues, cueText, canDeathSave, isDown, defeated, chooser, heroLine };
+  // ----- initiative -----
+  // A sheet's initiative modifier: the Dexterity modifier. The one place it is worked out, for the server's tracker and the
+  // player's own roll, so a derived sheet can supply its own number here later.
+  const initMod = sheet => Math.floor((Number(((sheet && sheet.abil) || {}).dex ?? 10) - 10) / 2);
+  // What "Roll initiative" means for a hero right now, from the tracker of the room its token is in:
+  // "none" no tracker (a plain chat roll), "ask" the tracker waits for this hero, "join" a fight is on without this hero,
+  // "rolled" the hero has its value.
+  function initNeed(state, hero) {
+    const token = hero && ((state && state.tokens) || []).find(t => t.sheetId === hero.id), it = token && ((state.init || {})[token.map]);
+    if (!it || !Array.isArray(it.order) || !it.order.length) return { need: "none" };
+    const o = it.order.find(o => o.tokenId === token.id);
+    if (!o) return { need: "join", map: token.map };
+    return o.pending ? { need: "ask", map: token.map } : { need: "rolled", map: token.map, value: o.value };
+  }
+
+  // the heroes of this player the DM's tracker is waiting for, in any room: each gets a banner with its own Roll button
+  function askCues(state, name, playingId) {
+    return mine(state && state.sheets, name, playingId).map(hero => ({ hero, n: initNeed(state, hero) })).filter(x => x.n.need === "ask")
+      .map(x => ({ ask: true, hero: x.hero, map: x.n.map, key: ["ask", x.n.map, x.hero.id].join("|") }));
+  }
+  const askText = (cue, here) => (here ? `Roll initiative, ${cue.hero.name}!` : `The DM is waiting for ${cue.hero.name}'s initiative roll.`);
+
+  // ----- groups sent into a lair -----
+  // state.sent lists the groups that were sent in and are not back. A player is told when one of them holds a hero of theirs
+  // while the hero they are playing is not in it. All of a player's heroes in the same group: nothing to say.
+  function sentCues(state, name, playingId) {
+    const heroes = owned(state && state.sheets, name), cues = [];
+    for (const x of (state && state.sent) || []) {
+      const ids = x.heroes || [], hero = heroes.find(h => ids.includes(h.id));
+      if (!hero || (playingId && ids.includes(playingId))) continue;
+      cues.push({ sent: true, hero, lair: x.lair || "a lair", key: ["sent", x.key, hero.id].join("|") });
+    }
+    return cues;
+  }
+  const sentText = cue => `${cue.hero.name}'s group was sent to ${cue.lair}.`;
+
+  // ----- the DM's Online list: who is here and which hero they are playing -----
+  function presenceLine(user, sheets) {
+    const u = user || {}, head = `${u.name} (${u.dm ? "DM" : "player"})`;
+    if (u.dm) return head;
+    const all = (sheets || []).filter(isHero), now = u.playing && all.find(s => s.id === u.playing), rest = all.filter(s => s.owner === u.name && s !== now);
+    if (now) return `${head} — playing ${now.name}${now.owner !== u.name ? ` (${now.owner ? now.owner + "'s hero" : "nobody's hero"})` : ""}${rest.length ? ` (also owns ${rest.map(s => s.name).join(", ")})` : ""}`;
+    return rest.length ? `${head} — owns ${rest.map(s => s.name).join(", ")}; no hero chosen yet` : `${head} — no hero yet`;
+  }
+
+  const api = { isHero, mine, owned, roomName, turns, turnCues, cueText, canDeathSave, isDown, defeated, chooser, heroLine,
+    initMod, initNeed, askCues, askText, sentCues, sentText, presenceLine };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.HeroCues = api;
 })(this);
