@@ -2,6 +2,7 @@
 campaign: "[[00 Campaign Home]]"
 type: "lair"
 order: 10
+door: 13
 tags:
   - "dnd/lair"
   - "halloween-mansion"
@@ -26,13 +27,15 @@ audience: dm
 
 D20 result 13; original map 42 x 31. Place props in accessible positions, not necessarily printed on map. L is locked highest active hero level, H = ceil(L/2).
 
-> Lightning flashes across a laboratory. A cracked Halloween mask lies on an operating table beside a note reading 'Not finished.' A stitched giant rises and reaches toward the mask.
+> *Read aloud:* Lightning flashes across a laboratory. A cracked Halloween mask lies on an operating table beside a note reading 'Not finished.' A stitched giant rises and reaches toward the mask.
+>
+> *Turn it down:* Instruments flicker and a shape stirs under a sheet.
 
 - **Puzzle / counterplay:** Complete the Circuit: three marked switches must be grounded with separate medium Arcana or Investigation actions. Failed check triggers H d8 lightning, medium Dexterity save half. All grounded switches disable coil hazards and Lightning Absorption until encounter ends. A marked shallow water trough imposes disadvantage on the Monster's attacks/checks while it stands there.
 - **Fight:** D4 [[Frankenstein's Monster]] per committed group; sum matching destinations, full individual HP, no automatic minions. Use unlocked profile abilities only; special actions replace Attack action.
 - **Essence:** a copper heart pulsing with blue electricity. One Essence of Malice per successful committed group roll after all required monsters fall; resolve containment at reunion.
 - **Clue:** an appropriate prop may deliver the next ordered clue only upon new highest unique bottled milestone. No premature guest identities or storyline revelations.
-- **Exit:** steel laboratory doors opens to hall.
+- **Exit:** steel laboratory doors open to the hall.
 
 ## Original map — tactical staging
 

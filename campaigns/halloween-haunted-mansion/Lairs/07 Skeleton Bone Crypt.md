@@ -2,6 +2,7 @@
 campaign: "[[00 Campaign Home]]"
 type: "lair"
 order: 7
+door: 12
 tags:
   - "dnd/lair"
   - "halloween-mansion"
@@ -26,7 +27,9 @@ audience: dm
 
 D20 result 12; original map 18 x 21. Place props in accessible positions, not necessarily printed on map. L is locked highest active hero level, H = ceil(L/2).
 
-> Rows of empty skulls turn as you enter. Paper masks hang from old shields. A bone key turns in a lock by itself, and the sentries raise their weapons.
+> *Read aloud:* Rows of empty skulls turn as you enter. Paper masks hang from old shields. A bone key turns in a lock by itself, and the sentries raise their weapons.
+>
+> *Turn it down:* Loose bones rattle in a silent crypt.
 
 - **Puzzle / counterplay:** The Nameless Choir: three loose nameplates match three marked empty niches by symbol, not actual guest names. Medium Investigation or Religion action per match. Three matches silence Skull Choir and prevent twist reassembly; no mandatory clue gate. Bludgeoning damage visibly shatters bones.
 - **Fight:** D4 [[Skeleton]] per committed group; sum matching destinations, full individual HP, no automatic minions. Use unlocked profile abilities only; special actions replace Attack action.

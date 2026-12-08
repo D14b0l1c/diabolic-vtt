@@ -2,6 +2,7 @@
 campaign: "[[00 Campaign Home]]"
 type: "lair"
 order: 4
+door: 5
 tags:
   - "dnd/lair"
   - "halloween-mansion"
@@ -26,7 +27,9 @@ audience: dm
 
 D20 result 5 leads here; 04 is the original asset identifier. Use the existing 27 × 32 map. L is the locked highest active hero level; H = ceil(L/2). Place described props in accessible map positions without assuming they are printed on the map.
 
-> Cold rain falls beneath an impossible ceiling. A graveyard stretches beneath a bruised sky. Headstones lean in the mud, their names and dates worn away. A muddy hand pushes from the earth and grasps at your ankle. Somewhere in the darkness a funeral bell tolls.
+> *Read aloud:* Cold rain falls beneath an impossible ceiling. A graveyard stretches beneath a bruised sky. Headstones lean in the mud, their names and dates worn away. A muddy hand pushes from the earth and grasps at your ankle. Somewhere in the darkness a funeral bell tolls.
+>
+> *Turn it down:* Costumed figures wander through the mist.
 
 - **Open Graves (hard trap):** telegraph disturbed earth. Perception DC 14 + floor(L/2) to spot a concealed pit. Falling in deals H d6 bludgeoning and the grasping hands restrain the hero. At the start of each turn the hero may attempt Strength DC 12 + floor(L/3) to escape, ending restraint on success; failure deals H d6 bludgeoning. An adjacent ally may spend an action to attempt the same check to free them. Muddy ground is difficult terrain. Avoid extra trap checks for every square.
 - **Funeral Bell:** a hero at the mausoleum may spend an action on Athletics DC 10 + floor(L/4) to ring it. One successful activation per encounter: all currently active Zombies are incapacitated and have speed 0 until the end of their respective next turns. Failed checks do not consume the activation. Ringing is separate from the automatic round-three twist; the twist does not override the freeze.
@@ -62,7 +65,7 @@ Use [[Zombie]] and [[Dynamic Monster Profiles]]. One D4 per committed group; add
 |---|---|
 | 1–2 | **Rain of rot:** the ground is mud; difficult terrain everywhere. A creature that Dashes through mud makes a scaled Dexterity save or falls prone at the end of its movement. |
 | 3–4 | **Fresh graves:** one already rolled Zombie begins concealed in a grave and emerges into an accessible adjacent square at the start of its first turn. A randomly selected adjacent hero makes a scaled Dexterity save or is grappled by it (escape scaled DC). No additional Zombie. |
-| 5–6 | **The bell:** the funeral bell rings on its own at the start of round 3. all active Zombies may move up to their speed toward the nearest living hero without additional attacks; ordinary opportunity attacks apply. A Zombie frozen by the bell cannot move. |
+| 5–6 | **The bell:** the funeral bell rings on its own at the start of round 3. All active Zombies may move up to their speed toward the nearest living hero without additional attacks; ordinary opportunity attacks apply. A Zombie frozen by the bell cannot move. |
 
 Size: 27 x 32 squares
 

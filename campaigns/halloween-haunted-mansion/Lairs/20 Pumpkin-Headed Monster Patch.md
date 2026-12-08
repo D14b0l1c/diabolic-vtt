@@ -2,6 +2,7 @@
 campaign: "[[00 Campaign Home]]"
 type: "lair"
 order: 20
+door: 19
 tags:
   - "dnd/lair"
   - "halloween-mansion"
@@ -26,7 +27,9 @@ audience: dm
 
 D20 result 19; original map 21 x 23. Place props in accessible positions, not necessarily printed on map. L is locked highest active hero level, H = ceil(L/2).
 
-> Jack-o'-lanterns line a path through twisted vines. Each lantern smiles until you pass, then turns to watch. A towering pumpkin-headed figure lifts a glowing seed from the tangled vines.
+> *Read aloud:* Jack-o'-lanterns line a path through twisted vines. Each lantern smiles until you pass, then turns to watch. A towering pumpkin-headed figure lifts a glowing seed from the tangled vines.
+>
+> *Turn it down:* Lanterns turn to follow the passing heroes.
 
 - **Puzzle / counterplay:** Extinguish the Harvest: find three lantern roots using medium Nature or Investigation; adjacent action with medium Athletics or Nature severs each. All severed suppress Pumpkin Regeneration and vine hazards for encounter. Lantern roots AC10 HP5+H each; fire damage to roots works normally.
 - **Fight:** D4 [[Pumpkin-Headed Monster]] per committed group; sum matching destinations, full individual HP, no automatic minions. Use unlocked profile abilities only; special actions replace Attack action.
