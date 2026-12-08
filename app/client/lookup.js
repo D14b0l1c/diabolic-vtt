@@ -1,7 +1,7 @@
 // Diabolic VTT - rules lookup. Data: System Reference Document 5.1 (CC BY 4.0), served from /srd/. See LICENSE-SRD.md.
 // Players can search spells, conditions, equipment and magic items; the DM can also search monsters.
 let srdData = null, srdLoading = null;
-const SRD_FILES = [["spells", "Spell"], ["conditions", "Condition"], ["weapons", "Weapon"], ["armor", "Armor"], ["gear", "Gear"], ["tools", "Tool"], ["magic-items", "Magic item"], ["feats", "Feat"], ["monsters", "Monster"]];
+const SRD_FILES = [["spells", "Spell"], ["conditions", "Condition"], ["weapons", "Weapon"], ["armor", "Armor"], ["gear", "Gear"], ["tools", "Tool"], ["packs", "Equipment pack"], ["mounts-vehicles", "Mount or vehicle"], ["magic-items", "Magic item"], ["feats", "Feat"], ["monsters", "Monster"]];
 function srdLoad() {
   return srdLoading || (srdLoading = Promise.all(SRD_FILES.map(([f, kind]) => fetch(`/srd/${f}.json`).then(r => r.json()).then(a => a.map(e => ({ ...e, _k: kind }))).catch(() => [])))
     .then(all => { srdData = all.flat(); }));
@@ -18,6 +18,8 @@ function srdCard(e) {
   if (e._k === "Weapon") return `<p>${esc(e.category)} ${esc(e.kind)} weapon · ${e.damage ? esc(e.damage + " " + e.damageType) : "special"} · ${coin(e.cost)} · ${e.weight ?? "—"} lb.</p><p>${e.properties.length ? "Properties: " + e.properties.map(esc).join(", ") : "No special properties"}${e.range ? ` · range ${e.range.join("/")}` : ""}${e.versatile ? ` · two-handed ${esc(e.versatile)}` : ""}</p>`;
   if (e._k === "Armor") return `<p>${esc(e.category)} · AC ${esc(e.ac)} · ${coin(e.cost)} · ${e.weight ?? "—"} lb.</p><p>${e.strength ? "Needs Strength " + e.strength + ". " : ""}${e.stealthDisadvantage ? "Disadvantage on Stealth." : ""}</p>`;
   if (e._k === "Gear" || e._k === "Tool") return `<p>${e.group ? esc(e.group) + " · " : ""}${coin(e.cost)} · ${e.weight ?? "—"}${typeof e.weight === "number" ? " lb." : ""}</p>`;
+  if (e._k === "Equipment pack") return `<p>${coin(e.cost)}</p><ul>${e.contents.map(c => `<li>${c.quantity} × ${esc((srdData.find(x => x.id === c.id && x._k === (c.kind === "tool" ? "Tool" : "Gear")) || { name: c.id }).name)}</li>`).join("")}</ul>${pg}`;
+  if (e._k === "Mount or vehicle") return `<p>${esc(e.group)} · ${e.cost ? coin(e.cost) : "armor cost ×" + e.costMultiplier}${e.speed ? ` · speed ${e.speed.amount} ${esc(e.speed.unit)}` : ""}${e.capacity ? ` · carries ${e.capacity} lb.` : ""}${typeof e.weight === "number" ? ` · ${e.weight} lb.` : e.weightMultiplier ? ` · armor weight ×${e.weightMultiplier}` : ""}</p>`;
   if (e._k === "Magic item") return `<p><i>${esc(e.type)}</i></p>${pars(e.description)}${pg}`;
   if (e._k === "Feat") return `<p><i>Prerequisite: ${esc(e.prerequisite)}</i></p>${pars(e.description)}<ul>${e.benefits.map(x => `<li>${esc(x)}</li>`).join("")}</ul>`;
   const own = typeof Scaling !== "undefined" && (catalog.monsters || []).find(x => Scaling.key(x.name) === Scaling.key(e.name));
