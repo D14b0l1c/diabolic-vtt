@@ -1,0 +1,110 @@
+"use strict";
+const test=require("node:test"),assert=require("node:assert/strict");
+const E=require("../client/map-editor-core"),M=require("../engine/map-configuration"),V=require("../engine/vision");
+const url="/content/Lairs/images/00%20Start%20map.jpg",p=(x,y)=>({x,y});
+const blank=()=>({version:1,map:url,vision:{ambient:"bright",walls:[],doors:[],windows:[],lights:[]},doorIds:[],lightIds:[]});
+const grid={width:1000,height:500,squaresAcross:20};
+const ref=(kind,index)=>({kind,index});
+const valid=d=>{const e=E.toEnvelope(d,url);assert.deepEqual(M.validateEnvelope(e,url),e);return d;};
+const start=()=>valid(E.create(blank()));
+const apply=(d,f,...args)=>valid(f(d,...args));
+test("create copies envelope and preserves calibration",()=>{
+ const e={...blank(),grid:{squareSizePx:32.5,offsetXPx:12.5,offsetYPx:8.25}};
+ const d=E.create(e);assert.deepEqual(E.toEnvelope(d),e);assert.notEqual(d.current.vision,e.vision);
+ e.vision.ambient="dark";assert.equal(d.current.vision.ambient,"bright");
+});
+test("add all segment types and light; IDs valid and unique across history",()=>{
+ let d=start();for(const kind of ["wall","door","window"])d=apply(d,E.addSegment,kind,p(.1,.2),p(.3,.2));
+ d=apply(d,E.addLight,p(.2,.3),10,20);assert.equal(d.current.vision.doors[0].state,"closed");
+ const id=d.current.lightIds[0];d=E.undo(d);d=apply(d,E.addLight,p(.3,.3),5,10);
+ assert.notEqual(d.current.lightIds[0],id);assert.equal(new Set([...d.current.doorIds,...d.current.lightIds]).size,2);
+ assert.ok([...d.current.doorIds,...d.current.lightIds].every(id=>/^[a-z0-9][a-z0-9-]{0,59}$/.test(id)));
+});
+test("move endpoint, whole segment, light and remove preserve IDs and validate",()=>{
+ let d=apply(start(),E.addSegment,"door",p(.125,.25),p(.5,.25)),id=d.current.doorIds[0];
+ d=apply(d,E.moveEndpoint,{kind:"door",id},"b",p(.625,.25));
+ d=apply(d,E.moveSegment,{kind:"door",id},{dx:.125,dy:.25});
+ assert.deepEqual(d.current.vision.doors[0],{a:p(.25,.5),b:p(.75,.5),state:"closed"});
+ d=apply(d,E.addLight,p(.25,.25),10,20);const lid=d.current.lightIds[0];
+ d=apply(d,E.moveLight,{kind:"light",id:lid},p(.5,.5));
+ assert.deepEqual(d.current.vision.lights[0].position,p(.5,.5));
+ d=apply(d,E.remove,{kind:"light",id:lid});assert.deepEqual(d.current.lightIds,[]);
+ d=apply(d,E.remove,{kind:"door",id});assert.deepEqual(d.current.doorIds,[]);
+});
+test("ambient, door state by id or index and conversion preserve endpoints",()=>{
+ let d=apply(start(),E.addSegment,"wall",p(.25,0),p(.25,1));
+ d=apply(d,E.convertSegment,ref("wall",0),"door");const id=d.current.doorIds[0];
+ d=apply(d,E.setDoorState,id,"open");assert.equal(d.current.vision.doors[0].state,"open");
+ d=apply(d,E.setDoorState,0,"closed");d=apply(d,E.setAmbient,"dim");
+ d=apply(d,E.convertSegment,{kind:"door",id},"window");
+ assert.deepEqual(d.current.vision.windows,[{a:p(.25,0),b:p(.25,1)}]);assert.deepEqual(d.current.doorIds,[]);
+ d=apply(d,E.convertSegment,ref("window",0),"wall");assert.equal(d.current.vision.ambient,"dim");
+});
+test("split wall into wall door wall and test actual vision",()=>{
+ let d=apply(start(),E.addSegment,"wall",p(.5,0),p(.5,1));
+ d=apply(d,E.splitSegment,ref("wall",0),.25);
+ d=apply(d,E.splitSegment,ref("wall",1),2/3);
+ d=apply(d,E.convertSegment,ref("wall",1),"door");
+ assert.equal(d.current.vision.walls.length,2);assert.equal(d.current.vision.doors.length,1);
+ assert.equal(V.createVision(d.current.vision,grid).lineOfSight(p(.25,.5),p(.75,.5)),false);
+ d=apply(d,E.setDoorState,0,"open");
+ assert.equal(V.createVision(d.current.vision,grid).lineOfSight(p(.25,.5),p(.75,.5)),true);
+ assert.equal(V.createVision(d.current.vision,grid).lineOfSight(p(.25,.1),p(.75,.1)),false);
+ d=apply(d,E.splitSegment,ref("door",0),.5);assert.equal(new Set(d.current.doorIds).size,2);assert.ok(d.current.vision.doors.every(x=>x.state==="open"));
+});
+test("grid snapping legacy and calibrated offsets and endpoint tolerance",()=>{
+ assert.deepEqual(E.snap(p(.12,.21),grid,"crossing"),p(.1,.2));
+ assert.deepEqual(E.snap(p(.12,.21),grid,"centre"),p(.125,.25));
+ assert.deepEqual(E.snap(p(.12,.21),grid,"half"),p(.125,.2));
+ const g={width:1000,height:500,squareSizePx:40,offsetXPx:10,offsetYPx:5};
+ assert.deepEqual(E.snap(p(.095,.1),g,"crossing"),p(.09,.09));
+ assert.deepEqual(E.snap(p(.095,.1),g,"centre"),p(.11,.13));
+ assert.deepEqual(E.snap(p(.095,.1),g,"half"),p(.09,.09));
+ const d=apply(start(),E.addSegment,"wall",p(.094,.101),p(.4,.4));
+ assert.deepEqual(E.snap(p(.095,.1),g,"crossing",{doc:d,tolerancePx:2}),p(.094,.101));
+ assert.deepEqual(E.snap(p(.095,.1),g,"none"),p(.095,.1));
+});
+test("hit test uses pixel distances and returns nearest endpoint segment or light",()=>{
+ let d=apply(start(),E.addSegment,"wall",p(.2,.2),p(.8,.2));
+ d=apply(d,E.addLight,p(.5,.4),5,10);
+ assert.equal(E.hitTest(d,p(.2,.2),8,grid).part,"a");
+ assert.equal(E.hitTest(d,p(.4,.21),8,grid).part,"segment");
+ assert.equal(E.hitTest(d,p(.5,.41),8,grid).kind,"light");
+ assert.equal(E.hitTest(d,p(.5,.8),8,grid),null);
+ assert.equal(E.hitTest(d,p(.4,.21),4,grid),null);
+});
+test("undo redo round trip, branching clears redo, history capped at 100",()=>{
+ const a=start(),b=apply(a,E.addSegment,"door",p(.1,.2),p(.3,.2)),c=apply(b,E.setDoorState,0,"open");
+ assert.deepEqual(E.toEnvelope(E.undo(c)),E.toEnvelope(b));
+ assert.deepEqual(E.toEnvelope(E.redo(E.undo(c))),E.toEnvelope(c));
+ assert.deepEqual(E.toEnvelope(E.undo(E.undo(c))),E.toEnvelope(a));
+ assert.equal(E.undo(a),a);assert.equal(E.redo(c),c);
+ let d=apply(E.undo(c),E.setAmbient,"dark");assert.equal(d.future.length,0);
+ for(let i=0;i<110;i++)d=apply(d,E.setAmbient,i%2?"dark":"dim");
+ assert.equal(d.past.length,100);for(let i=0;i<100;i++)d=valid(E.undo(d));
+ assert.equal(d.past.length,0);assert.equal(d.future.length,100);
+});
+test("invalid geometry, references and enum values are refused",()=>{
+ const d=apply(start(),E.addSegment,"wall",p(.1,.1),p(.4,.1));
+ for(const f of [()=>E.addSegment(d,"wall",p(.1,.1),p(.1,.1)),()=>E.addSegment(d,"bad",p(0,0),p(1,1)),()=>E.moveEndpoint(d,ref("wall",0),"a",p(.4,.1)),()=>E.moveSegment(d,ref("wall",0),{dx:1,dy:0}),()=>E.remove(d,ref("wall",9)),()=>E.splitSegment(d,ref("wall",0),0),()=>E.splitSegment(d,ref("wall",0),1),()=>E.setAmbient(d,"black"),()=>E.setDoorState(d,0,"ajar"),()=>E.addLight(d,p(.1,.2),20,10),()=>E.snap(p(2,0),grid),()=>E.hitTest(d,p(.1,.1),-1,grid)])assert.throws(f);
+});
+test("deep-frozen inputs remain unchanged; exported envelope is independent",()=>{
+ const deep=o=>{if(o&&typeof o==="object"){Object.values(o).forEach(deep);Object.freeze(o);}return o;};
+ const e=deep(blank()),a=deep(p(.1,.1)),b=deep(p(.5,.1)),d=E.create(e),before=JSON.stringify(d);
+ const next=apply(d,E.addSegment,"door",a,b);assert.equal(JSON.stringify(d),before);
+ const exported=E.toEnvelope(next);exported.vision.doors[0].a.x=.9;assert.equal(next.current.vision.doors[0].a.x,.1);
+ assert.ok(Object.isFrozen(next.current.vision.doors[0].a));
+});
+test("budget returns actual vision complexity numbers",()=>{
+ let d=apply(start(),E.addSegment,"wall",p(.5,0),p(.5,1));d=apply(d,E.addLight,p(.25,.5),5,10);
+ assert.deepEqual(E.budget(d),V.complexity(d.current.vision));assert.equal(E.budget(d).maxLights,64);
+});
+test("scripted 00 Start editor session saves twelve walls two doors three lights",()=>{
+ // Synthetic outline fixture, not an assertion about the original artwork.
+ let d=start();
+ const outline=[[.1,.1],[.3,.1],[.3,.05],[.7,.05],[.7,.1],[.9,.1],[.9,.9],[.7,.9],[.7,.95],[.3,.95],[.3,.9],[.1,.9]];
+ for(let i=0;i<outline.length;i++)d=apply(d,E.addSegment,"wall",p(...outline[i]),p(...outline[(i+1)%outline.length]));
+ for(const y of [.3,.7])d=apply(d,E.addSegment,"door",p(.4,y),p(.6,y));
+ for(const x of [.25,.5,.75])d=apply(d,E.addLight,p(x,.5),10,20);
+ const e=E.toEnvelope(d);assert.equal(e.map,url);assert.deepEqual([e.vision.walls.length,e.vision.doors.length,e.vision.lights.length],[12,2,3]);assert.deepEqual(M.validateEnvelope(e,url),e);
+});

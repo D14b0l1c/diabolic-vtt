@@ -1,0 +1,157 @@
+"use strict";
+(function(root,factory){
+  if(typeof module==="object"&&module.exports)module.exports=factory(require("../engine/vision"),require("../engine/map-configuration"));
+  else root.MapEditorCore=factory(()=>root.Vision,null);
+})(typeof globalThis==="object"?globalThis:this,function(visionSource,MapConfiguration){
+  const LIMIT=100, kinds={wall:"walls",door:"doors",window:"windows",light:"lights"};
+  const engine=()=>typeof visionSource==="function"?visionSource():visionSource;
+  const copy=x=>JSON.parse(JSON.stringify(x));
+  function freeze(x){if(x&&typeof x==="object"&&!Object.isFrozen(x)){Object.values(x).forEach(freeze);Object.freeze(x);}return x;}
+  function number(n,min,max,label){if(typeof n!=="number"||!Number.isFinite(n)||n<min||n>max)throw new RangeError("Invalid "+label);return n;}
+  function point(p){if(!p)throw new TypeError("Point required");return {x:number(p.x,0,1,"x"),y:number(p.y,0,1,"y")};}
+  function segment(a,b){a=point(a);b=point(b);if(a.x===b.x&&a.y===b.y)throw new RangeError("Zero-length segment");return {a,b};}
+  function light(position,brightFeet,dimFeet){return {position:point(position),brightFeet:number(brightFeet,0,100000,"bright radius"),dimFeet:number(dimFeet,brightFeet,100000,"dim radius")};}
+  function state(envelope){
+    const e=copy(envelope);
+    if(e.version!==1)throw new RangeError("Unsupported map configuration version");
+    if(engine())e.vision=engine().validateConfig(e.vision);
+    const seen=new Set();
+    for(const kind of ["door","light"]){
+      const ids=e[kind+"Ids"];
+      if(!Array.isArray(ids)||ids.length!==e.vision[kinds[kind]].length)throw new TypeError("Missing "+kind+" ids");
+      for(const id of ids){if(typeof id!=="string"||!/^[a-z0-9][a-z0-9-]{0,59}$/.test(id)||seen.has(id))throw new TypeError("Invalid or duplicate id");seen.add(id);}
+    }
+    return freeze({vision:e.vision,doorIds:e.doorIds,lightIds:e.lightIds,...(e.grid?{grid:e.grid}:{})});
+  }
+  function create(envelope){
+    const current=state(envelope);
+    return freeze({map:envelope.map,current,past:[],future:[],nextId:1});
+  }
+  // Every successful edit is one undo step. IDs are never recycled on undo
+  // or on a new branch of history. References use current indices or IDs.
+  function edit(doc,fn){
+    const next=copy(doc.current);let serial=doc.nextId;
+    const fresh=kind=>{let id;do{id=kind+"-"+serial++;}while(next.doorIds.includes(id)||next.lightIds.includes(id));return id;};
+    fn(next,fresh);
+    if(engine())engine().validateConfig(next.vision);
+    return freeze({map:doc.map,current:freeze(next),past:[...doc.past,doc.current].slice(-LIMIT),future:[],nextId:serial});
+  }
+  function refOf(s,ref){
+    if(!ref||!Object.hasOwn(kinds,ref.kind))throw new TypeError("Unknown element kind");
+    const list=s.vision[kinds[ref.kind]];
+    const index=typeof ref.id==="string"&&["door","light"].includes(ref.kind)?s[ref.kind+"Ids"].indexOf(ref.id):ref.index;
+    if(!Number.isInteger(index)||index<0||index>=list.length)throw new RangeError("Unknown element");
+    return {kind:ref.kind,index,list,item:list[index]};
+  }
+  function segmentRef(s,ref){const r=refOf(s,ref);if(r.kind==="light")throw new TypeError("Segment required");return r;}
+  function append(s,kind,item,fresh){
+    s.vision[kinds[kind]].push(item);
+    if(kind==="door"||kind==="light")s[kind+"Ids"].push(fresh(kind));
+  }
+  function erase(s,r){r.list.splice(r.index,1);if(r.kind==="door"||r.kind==="light")s[r.kind+"Ids"].splice(r.index,1);}
+  function addSegment(doc,kind,a,b){
+    if(!Object.hasOwn(kinds,kind)||kind==="light")throw new TypeError("Unknown segment kind");
+    const item=segment(a,b);
+    return edit(doc,(s,fresh)=>append(s,kind,kind==="door"?{...item,state:"closed"}:item,fresh));
+  }
+  function addLight(doc,position,brightFeet,dimFeet){const item=light(position,brightFeet,dimFeet);return edit(doc,(s,fresh)=>append(s,"light",item,fresh));}
+  function moveEndpoint(doc,ref,end,p){
+    if(end!=="a"&&end!=="b")throw new TypeError("Endpoint must be a or b");
+    return edit(doc,s=>{const r=segmentRef(s,ref),next=segment(end==="a"?p:r.item.a,end==="b"?p:r.item.b);r.list[r.index]={...r.item,...next};});
+  }
+  function moveSegment(doc,ref,{dx,dy}){
+    number(dx,-1,1,"dx");number(dy,-1,1,"dy");
+    return edit(doc,s=>{const r=segmentRef(s,ref),shift=p=>({x:p.x+dx,y:p.y+dy});r.list[r.index]={...r.item,...segment(shift(r.item.a),shift(r.item.b))};});
+  }
+  function moveLight(doc,ref,p){return edit(doc,s=>{const r=refOf(s,ref);if(r.kind!=="light")throw new TypeError("Light required");r.list[r.index]={...r.item,position:point(p)};});}
+  function remove(doc,ref){return edit(doc,s=>erase(s,refOf(s,ref)));}
+  function setDoorState(doc,indexOrId,value){
+    if(!["open","closed"].includes(value))throw new TypeError("Door must be open or closed");
+    return edit(doc,s=>{const r=refOf(s,{kind:"door",...(typeof indexOrId==="string"?{id:indexOrId}:{index:indexOrId})});r.list[r.index]={...r.item,state:value};});
+  }
+  function setAmbient(doc,value){if(!["bright","dim","dark"].includes(value))throw new TypeError("Invalid ambient");return edit(doc,s=>{s.vision.ambient=value;});}
+  function convertSegment(doc,ref,kind){
+    if(!Object.hasOwn(kinds,kind)||kind==="light")throw new TypeError("Unknown segment kind");
+    return edit(doc,(s,fresh)=>{const r=segmentRef(s,ref);if(r.kind===kind)return;const item=segment(r.item.a,r.item.b);erase(s,r);append(s,kind,kind==="door"?{...item,state:"closed"}:item,fresh);});
+  }
+  // Split at a fraction strictly inside the segment. Both pieces retain
+  // kind and state; the first door keeps its ID, the second gets a new ID.
+  // Two splits followed by convertSegment create a wall-door-wall opening.
+  function splitSegment(doc,ref,t){
+    number(t,0,1,"split fraction");if(t===0||t===1)throw new RangeError("Split must be inside segment");
+    return edit(doc,(s,fresh)=>{const r=segmentRef(s,ref),{a,b}=r.item,p={x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t};
+      r.list.splice(r.index,1,{...r.item,...segment(a,p)},{...r.item,...segment(p,b)});
+      if(r.kind==="door")s.doorIds.splice(r.index+1,0,fresh("door"));
+    });
+  }
+  function undo(doc){
+    if(!doc.past.length)return doc;
+    return freeze({...doc,current:doc.past.at(-1),past:doc.past.slice(0,-1),future:[doc.current,...doc.future].slice(0,LIMIT)});
+  }
+  function redo(doc){
+    if(!doc.future.length)return doc;
+    return freeze({...doc,current:doc.future[0],past:[...doc.past,doc.current].slice(-LIMIT),future:doc.future.slice(1)});
+  }
+  function sizeOf(picture){return {width:number(picture.width,1,100000,"picture width"),height:number(picture.height,1,100000,"picture height")};}
+  function endpoints(doc){
+    const out=[];
+    for(const kind of ["wall","door","window"])doc.current.vision[kinds[kind]].forEach((s,index)=>{for(const end of ["a","b"])out.push({kind,index,end,point:s[end]});});
+    return out;
+  }
+  function snap(p,grid,mode="crossing",options={}){
+    p=point(p);
+    const {width,height}=sizeOf(grid);
+    if(options.doc){
+      const tolerance=number(options.tolerancePx??0,0,100000,"snap tolerance");
+      let best=null;
+      for(const e of endpoints(options.doc)){
+        const d=Math.hypot((p.x-e.point.x)*width,(p.y-e.point.y)*height);
+        if(d<=tolerance&&(!best||d<best.d))best={d,point:e.point};
+      }
+      if(best)return {...best.point};
+    }
+    if(mode==="none")return p;
+    if(!["crossing","centre","half"].includes(mode))throw new TypeError("Unknown snap mode");
+    const size=number(grid.squareSizePx??width/grid.squaresAcross,Number.MIN_VALUE,100000,"square size");
+    const ox=number(grid.offsetXPx??0,0,size,"x offset"),oy=number(grid.offsetYPx??0,0,size,"y offset");
+    if(ox===size||oy===size)throw new RangeError("Grid offsets must be smaller than a square");
+    const step=mode==="half"?size/2:size,phase=mode==="centre"?size/2:0;
+    function axis(v,limit,offset){
+      const origin=offset+phase,min=Math.ceil(-origin/step),max=Math.floor((limit-origin)/step);
+      if(max<min)throw new RangeError("No grid snap point inside picture");
+      const n=Math.min(max,Math.max(min,Math.round((v*limit-origin)/step)));
+      return Math.max(0,Math.min(1,(origin+n*step)/limit));
+    }
+    return {x:axis(p.x,width,ox),y:axis(p.y,height,oy)};
+  }
+  // Distances are measured in picture pixels, not normalized coordinates.
+  // Nearest candidate wins; at equal distance prefer endpoint over light
+  // over segment body. IDs are included for doors and lights.
+  function hitTest(doc,p,tolerancePx,pictureSize){
+    p=point(p);const {width,height}=sizeOf(pictureSize);
+    number(tolerancePx,0,100000,"hit tolerance");
+    const xy=q=>({x:q.x*width,y:q.y*height}),q=xy(p);
+    let best=null;
+    function candidate(kind,index,part,pos,rank){
+      const r=xy(pos),distancePx=Math.hypot(q.x-r.x,q.y-r.y);
+      if(distancePx<=tolerancePx&&(!best||distancePx<best.distancePx-1e-9||(Math.abs(distancePx-best.distancePx)<=1e-9&&rank<best.rank))){
+        best={kind,index,part,point:{...pos},distancePx,rank};
+        if(kind==="door"||kind==="light")best.id=doc.current[kind+"Ids"][index];
+      }
+    }
+    for(const e of endpoints(doc))candidate(e.kind,e.index,e.end,e.point,0);
+    for(const kind of ["wall","door","window"])doc.current.vision[kinds[kind]].forEach((s,index)=>{
+      const a=xy(s.a),b=xy(s.b),dx=b.x-a.x,dy=b.y-a.y;
+      const t=Math.max(0,Math.min(1,((q.x-a.x)*dx+(q.y-a.y)*dy)/(dx*dx+dy*dy)));
+      candidate(kind,index,"segment",{x:s.a.x+(s.b.x-s.a.x)*t,y:s.a.y+(s.b.y-s.a.y)*t},2);
+    });
+    doc.current.vision.lights.forEach((l,index)=>candidate("light",index,"light",l.position,1));
+    if(!best)return null;const {rank,...result}=best;return result;
+  }
+  function toEnvelope(doc,url=doc.map){
+    const e={version:1,map:url,...copy(doc.current)};
+    return MapConfiguration?MapConfiguration.validateEnvelope(e,url):e;
+  }
+  function budget(doc){const V=engine();return V?V.complexity(doc.current.vision):null;}
+  return Object.freeze({create,addSegment,addLight,moveEndpoint,moveSegment,moveLight,remove,setDoorState,setAmbient,convertSegment,splitSegment,snap,hitTest,undo,redo,toEnvelope,budget});
+});
