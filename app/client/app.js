@@ -113,7 +113,7 @@ function renderMap(newMap) {
     const m = catalog.maps.find(m => m.url === vm); $("#roomName").textContent = m ? m.name : "";
   } else renderTokens();
   $("#gridCols").value = cols();
-  $("#mapManage").hidden = !isDM() || !catalog.maps.some(m => m.url === vm && m.custom);
+  if (typeof isDM === "function" && $("#mapManage")) $("#mapManage").hidden = !isDM() || !catalog.maps.some(m => m.url === vm && m.custom);
 }
 function fit() {
   const s = $("#stage"), img = $("#map");

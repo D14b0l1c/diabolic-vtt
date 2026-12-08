@@ -14,7 +14,9 @@ const CLIENT = path.join(__dirname, "client");
 const TITLE = process.env.GAME_TITLE || "Diabolic VTT";
 const UPLOADS = path.join(DATA, "uploads");
 const MAP_UPLOADS = path.join(DATA, "map-uploads");
-const MAP_COUNT_LIMIT = 100, MAP_BYTES_LIMIT = 500e6;
+const positiveLimit = (value, fallback) => Number.isSafeInteger(Number(value)) && Number(value) > 0 ? Number(value) : fallback;
+const MAP_COUNT_LIMIT = positiveLimit(process.env.MAP_COUNT_LIMIT, 100);
+const MAP_BYTES_LIMIT = positiveLimit(process.env.MAP_BYTES_LIMIT, 500e6);
 const MAP_NAMES = path.join(DATA, "map-names.json");
 let mapNames = {};
 try { mapNames = JSON.parse(fs.readFileSync(MAP_NAMES, "utf8")); } catch {}
@@ -210,7 +212,13 @@ function putSheetToken(sh, map) { // move (or create) a hero's token into a room
   Object.assign(t, { map, x, y, url: heroUrl(sh), name: sh.name });
 }
 let saveTimer = null;
-function save() { clearTimeout(saveTimer); saveTimer = setTimeout(() => fs.writeFile(STATE_FILE, JSON.stringify(state), () => {}), 300); }
+function save(immediate = false) {
+  clearTimeout(saveTimer);
+  if (immediate) {
+    fs.writeFileSync(STATE_FILE + ".tmp", JSON.stringify(state));
+    fs.renameSync(STATE_FILE + ".tmp", STATE_FILE);
+  } else saveTimer = setTimeout(() => fs.writeFile(STATE_FILE, JSON.stringify(state), () => {}), 300);
+}
 
 // ---------- rules catalog: the option lists for building and equipping characters ----------
 // One merged catalog (engine/rules-catalog.js) of the SRD 5.1 files, the campaign's optional content/rules-catalog.json and the
@@ -922,7 +930,7 @@ function body(req, limit, cb) {
 function mapDM(req) {
   return req.headers["x-role"] === "dm" && [...clients].some(c => c.dm && c.name === clean(req.headers["x-name"]));
 }
-function mapName(value) { return clean(value, 80).replace(/[^\\w -]/g, "").trim() || "Custom map"; }
+function mapName(value) { return clean(value, 80).replace(/[^\w -]/g, "").trim() || "Custom map"; }
 // Unlike the token body reader, return a readable 413 and drain excess bytes.
 function mapBody(req, res, limit, cb) {
   let size = 0, rejected = false; const parts = [];
@@ -996,13 +1004,17 @@ http.createServer((req, res) => {
         if (!map) { res.writeHead(404); return res.end("Uploaded map not found"); }
         const file = decodeURIComponent(map.url.slice(13)), full = safeJoin(MAP_UPLOADS, file);
         if (action.type === "rename") {
+          // Keep the original filename and URL stable; only the display name changes.
           const names = { ...mapNames, [file]: mapName(action.name) };
           fs.writeFileSync(MAP_NAMES + ".tmp", JSON.stringify(names));
           fs.renameSync(MAP_NAMES + ".tmp", MAP_NAMES); mapNames = names;
         } else if (action.type === "delete") {
-          const start = catalog().maps.find(m => !m.custom && /^00 Start\\b/i.test(m.name)) || catalog().maps.find(m => !m.custom);
+          const start = catalog().maps.find(m => !m.custom && /^00 Start\b/i.test(m.name)) || catalog().maps.find(m => !m.custom);
           if (!start) { res.writeHead(409); return res.end("A campaign start map is required before deletion"); }
-          fs.unlinkSync(full);
+          // Prepare relocation on a copy; retain the original state if preparation or persistence fails.
+          const previous = state;
+          state = JSON.parse(JSON.stringify(state));
+          try {
           for (const sh of state.sheets.filter(sh => !sh.role && sh.room === map.url)) moveHero(sh, start.url);
           for (const sh of state.sheets) if (sh.room === map.url) sh.room = start.url;
           for (const t of state.tokens.filter(t => t.map === map.url)) {
@@ -1012,10 +1024,13 @@ http.createServer((req, res) => {
           delete state.grid[map.url]; delete state.init[map.url]; delete state.progress[map.url];
           state.encounterRolls = state.encounterRolls.filter(r => r.map !== map.url);
           state.monsterCombatRolls = state.monsterCombatRolls.filter(r => r.map !== map.url);
+          save(true);
+          } catch (e) { state = previous; throw e; }
+          // The persisted state no longer references this room. If unlink fails, the file remains retryable.
+          fs.unlinkSync(full);
           mapDimensionCache.delete(full);
           delete mapNames[file];
           try { fs.writeFileSync(MAP_NAMES + ".tmp", JSON.stringify(mapNames)); fs.renameSync(MAP_NAMES + ".tmp", MAP_NAMES); } catch (e) { console.error("Map name cleanup failed", e); }
-          save();
         } else { res.writeHead(400); return res.end("Unknown map action"); }
         catCache = null; broadcastState(); broadcast({ type: "catalog", catalog: catalog() });
         res.writeHead(204); res.end();
@@ -1032,7 +1047,7 @@ http.createServer((req, res) => {
       if (!ext || !completeMapImage(b, ext) || !dims || dims.width > 16000 || dims.height > 16000 || dims.width * dims.height > 64000000) { res.writeHead(400); return res.end("Valid PNG, JPEG or WebP required (up to 64 megapixels)"); }
       const files = fs.readdirSync(MAP_UPLOADS, { withFileTypes: true }).filter(f => f.isFile());
       if (files.length >= MAP_COUNT_LIMIT || files.reduce((sum, f) => sum + fs.statSync(path.join(MAP_UPLOADS, f.name)).size, 0) + b.length > MAP_BYTES_LIMIT) {
-        res.writeHead(507); return res.end("Map storage limit reached (100 maps or 500 MB). Delete unused maps first.");
+        res.writeHead(507); return res.end(`Map storage limit reached (${MAP_COUNT_LIMIT} maps or ${MAP_BYTES_LIMIT} bytes). Delete unused maps first.`);
       }
       const name = mapName(req.headers["x-map-name"]);
       const f = `${crypto.randomBytes(12).toString("hex")}-${name}.${ext}`;
@@ -1061,5 +1076,5 @@ http.createServer((req, res) => {
   if (p.startsWith("/uploads/")) { const f = safeJoin(UPLOADS, p.slice(9)); return f ? sendFile(res, f) : (res.writeHead(403), res.end()); }
   const f = safeJoin(CLIENT, p === "/" ? "index.html" : p.slice(1));
   return f ? sendFile(res, f) : (res.writeHead(403), res.end());
-}).listen(PORT, () => console.log(`${TITLE} on :${PORT} (content ${CONTENT})`));
+}).listen(PORT, function () { console.log(`${TITLE} on :${this.address().port} (content ${CONTENT})`); });
 setInterval(() => broadcast({ type: "ping" }), 25000);
