@@ -54,14 +54,16 @@ async function renderTracker() {
 }
 // the expedition, step by step: 1 who goes together, 2 roll the Devil's Die (a d20 door, d4 monsters and d6 twist per group),
 // 3 send each group through its door, go to that room and build the encounter
+// the party: hero sheets only. The server stores a role only on NPC and monster sheets, which never join an expedition.
+const partySheets = () => (state.sheets || []).filter(s => !s.role);
 const teamOf = () => { try { return JSON.parse(localStorage.getItem("dvtt-teams") || "{}"); } catch { return {}; } };
 function teams() { // heroes grouped by their number, in number order
   const by = {}, of = teamOf();
-  for (const s of state.sheets || []) (by[of[s.id] || 1] = by[of[s.id] || 1] || []).push(s.id);
+  for (const s of partySheets()) (by[of[s.id] || 1] = by[of[s.id] || 1] || []).push(s.id);
   return Object.keys(by).sort((x, y) => x - y).map(k => by[k]);
 }
 function dieBox(c) {
-  const ex = state.expedition, L = c.L || 1, heroes = state.sheets || [], of = teamOf(), name = id => (heroes.find(s => s.id === id) || {}).name;
+  const ex = state.expedition, L = c.L || 1, heroes = partySheets(), of = teamOf(), name = id => (heroes.find(s => s.id === id) || {}).name;
   let h = `<div class="die"><b>Expedition</b> · monster level <b>L ${L}</b> ${c.lockL ? `<span class="lock">locked</span> <button class="mini" data-a="unlock" title="Use the current highest hero level again">unlock</button>`
     : `<small>(highest hero${c.partyL ? "" : ", none yet"})</small>`}
     <div class="step"><b>1. Who goes together?</b>

@@ -10,7 +10,7 @@ const send = a => {
 };
 const isDM = () => me.role === "dm";
 // which room this screen shows: the DM picks freely; a player sees the room of the hero they play
-function playing() { const s = state.sheets || [], id = localStorage.getItem("dvtt-play"); return s.find(x => x.id === id) || s.find(x => x.owner === me.name) || null; }
+function playing() { const s = SheetRoles.heroes(state.sheets), id = localStorage.getItem("dvtt-play"); return s.find(x => x.id === id) || s.find(x => x.owner === me.name) || null; }
 function viewMap() { if (isDM()) return dmView || state.map; const p = playing(); return (p && p.room) || state.map; }
 
 // ---------- join ----------
@@ -55,7 +55,7 @@ function renderAll() { renderInit(); renderStory(); renderTokCard(); renderClock
 // DM only, and only when the party has split up: one button per room that has heroes in it
 function renderRoomJump() {
   const box = $("#roomJump"), rooms = new Map();
-  for (const s of state.sheets || []) { const r = s.room || state.map; if (!rooms.has(r)) rooms.set(r, []); rooms.get(r).push(s.name); }
+  for (const s of SheetRoles.heroes(state.sheets)) { const r = s.room || state.map; if (!rooms.has(r)) rooms.set(r, []); rooms.get(r).push(s.name); }
   if (!isDM() || rooms.size < 2) { box.hidden = true; return; }
   box.hidden = false;
   box.innerHTML = `<b>Party split</b>` + [...rooms].map(([url, names]) => {

@@ -55,7 +55,7 @@ function renderEncounterControls(){
  playerBox.hidden=true;
  const room=viewMap(), map=catalog.maps.find(m=>m.url===room);
  renderRoomChecks();
- const heroes=(state.sheets||[]).filter(s=>s.room===room);
+ const heroes=SheetRoles.heroes(state.sheets).filter(s=>s.room===room);
  const tokens=(state.tokens||[]).filter(t=>t.map===room&&!t.sheetId&&Number.isFinite(t.hp));
  $("#encounterRoom").textContent=map?.name||"No room selected";
  const L=state.campaign?.L||1;

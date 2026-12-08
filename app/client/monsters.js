@@ -2,7 +2,7 @@
 // at L = the highest hero level, frozen for the expedition round once the Devil's Die is rolled.
 let monster = null, monsterMd = "", lairMd = "", groupsIn = 1;
 const profCache = {};
-function partyLevel() { const s = state.sheets || []; return s.length ? Math.max(...s.map(x => x.level)) : 1; }
+function partyLevel() { return SheetRoles.partyLevel(state.sheets); } // heroes only: NPC and monster sheets never count
 function monsterLevel() { return (state.campaign && state.campaign.L) || partyLevel(); }
 function preloadProfiles() {
   for (const m of catalog.monsters || []) if (m.profile && !(m.name in profCache)) {
@@ -28,7 +28,7 @@ function renderMonster() {
   const L = monsterLevel(), m = monster, who = m.name, u = m.villain, c = state.campaign || {};
   const s = monsterStats(m, L), S = Scaling.sign;
   const r = (expr, label, txt) => `<button class="r" data-expr="${expr}" data-label="${esc(who + ": " + label)}">${txt || expr}</button>`;
-  const heroes = (state.sheets || []).length, ex = state.expedition, dest = ex && !u && ex.dest.find(x => x.monster === who && !x.built);
+  const heroes = SheetRoles.heroes(state.sheets).length, ex = state.expedition, dest = ex && !u && ex.dest.find(x => x.monster === who && !x.built);
   const lvl = c.lockL ? `<b>L ${L}</b> <span class="lock">locked for this round</span>` :
     heroes ? `Scaled to the highest hero: <b>L ${L}</b>` : `<b>L 1</b> (no heroes yet)`;
   let html = `
