@@ -11,7 +11,7 @@ const races = {
  dragonborn:{name:"Dragonborn",size:"medium",speed:30,bonuses:{str:2,cha:1},languages:["Common","Draconic"],traits:["draconic-ancestry","breath-weapon","damage-resistance"],choices:{ancestry:1}},
  dwarf:{name:"Dwarf",size:"medium",speed:25,darkvision:60,bonuses:{con:2},languages:["Common","Dwarvish"],weapons:["battleaxe","handaxe","light-hammer","warhammer"],resistances:["poison"],traits:["dwarven-resilience","stonecunning","heavy-armor-speed"],choices:{tool:1},subraces:{"hill-dwarf":{name:"Hill Dwarf",bonuses:{wis:1},traits:["dwarven-toughness"],hpPerLevel:1}}},
  elf:{name:"Elf",size:"medium",speed:30,darkvision:60,bonuses:{dex:2},languages:["Common","Elvish"],skills:["Perception"],traits:["fey-ancestry","trance"],subraces:{"high-elf":{name:"High Elf",bonuses:{int:1},weapons:["longsword","shortsword","shortbow","longbow"],choices:{language:1,wizardCantrip:1},traits:["high-elf-cantrip"]}}},
- gnome:{name:"Gnome",size:"small",speed:25,darkvision:60,bonuses:{int:2},languages:["Common","Gnomish"],traits:["gnome-cunning"],subraces:{"rock-gnome":{name:"Rock Gnome",bonuses:{con:1},tools:["tinker"],traits:["artificers-lore","tinker"]}}},
+ gnome:{name:"Gnome",size:"small",speed:25,darkvision:60,bonuses:{int:2},languages:["Common","Gnomish"],traits:["gnome-cunning"],subraces:{"rock-gnome":{name:"Rock Gnome",bonuses:{con:1},tools:["tinkers-tools"],traits:["artificers-lore","tinker"]}}},
  "half-elf":{name:"Half-Elf",size:"medium",speed:30,darkvision:60,bonuses:{cha:2},languages:["Common","Elvish"],traits:["fey-ancestry","skill-versatility"],choices:{ability:2,skill:2,language:1}},
  "half-orc":{name:"Half-Orc",size:"medium",speed:30,darkvision:60,bonuses:{str:2,con:1},languages:["Common","Orc"],skills:["Intimidation"],traits:["relentless-endurance","savage-attacks"]},
  halfling:{name:"Halfling",size:"small",speed:25,bonuses:{dex:2},languages:["Common","Halfling"],traits:["lucky","brave","halfling-nimbleness"],subraces:{"lightfoot-halfling":{name:"Lightfoot Halfling",bonuses:{cha:1},traits:["naturally-stealthy"]}}},
@@ -35,7 +35,7 @@ function resolveRace(selection, options={}) {
  for(const k of choose("ability",ABIL.filter(k=>k!=="cha"))) bonuses[k]=(bonuses[k]||0)+1;
  skills.push(...choose("skill",SKILLS.filter(k=>!skills.includes(k))));
  languages.push(...choose("language",LANG.filter(k=>!languages.includes(k))));
- tools.push(...choose("tool",["smith","brewer","mason"]));
+ tools.push(...choose("tool",["smiths-tools","brewers-supplies","masons-tools"]));
  const a=choose("ancestry",Object.keys(ancestry))[0];
  // The spell catalog is injected by the caller; no unverified spell is accepted.
  const cantrip=choose("wizardCantrip",Array.isArray(options.allowedWizardCantrips)?options.allowedWizardCantrips:[])[0];
