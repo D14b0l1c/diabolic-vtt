@@ -248,6 +248,7 @@ function renderTokens() {
   renderTokCard();
   if (typeof RevealAreasPanel === "object") RevealAreasPanel.render(); // the DM's hand-made areas: the list and the outlines (reveal-areas.js)
   if (typeof MapPinsView === "object") MapPinsView.render(); // the map pins this screen was sent (map-pins-view.js)
+  if (typeof MapDrawingsView === "object") MapDrawingsView.render(); // the sketches this screen was sent (map-drawings-view.js)
 }
 const ownToken = t => isDM() || t.kind === "player"; // players resize and remove player tokens only
 // a companion's token is also its hero's player's to move

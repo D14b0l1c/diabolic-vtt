@@ -312,6 +312,43 @@ A note is shown exactly as typed. It is plain text: no formatting, links or pict
 
 **Add a pin** is not available while **Edit walls and lights** or **Click two crossings** is open. It switches **Measure** off and cancels **Reveal an area** or **Hide an area**, and choosing one of those cancels **Add a pin**. While the wall editor is open, the markers are dimmed and cannot be clicked. **See the map as** does not change which pins you see: you always see all of them.
 
+## Sketch on the map
+
+During play you can draw on the map: a line for a tripwire, an arrow for the way the patrol walks, a box round the part of the room that is on fire, a short label. Players see what you draw as you draw it.
+
+Open the **Map** tab and find **Sketch on the map**. Choose a tool, then draw on the map picture:
+
+- **Line**, **Arrow**, **Box** and **Circle**: press, drag and let go. An arrow points to where you let go. A box runs from corner to corner. A circle has its middle where you pressed.
+- **Freehand**: press and draw with the pointer. The stroke is smoothed a little when you let go.
+- **Label**: click the map where the label goes, type up to 40 characters in the field that appears in the panel and select **Add label**. **Cancel** throws it away.
+
+The tool stays chosen, so you can draw several sketches one after another. While a tool is chosen, pressing on the map draws: it does not move the map or a token. Select the tool's button again or press Escape to stop. Escape in the middle of a stroke throws that stroke away.
+
+**Colour** sets the colour of the next sketch: white, black, cyan, orange, blue or green. **Show to players** decides whether the next sketch is for the players too. A sketch the players are not shown is drawn dashed on your screen.
+
+To change or remove a sketch, make sure no tool is chosen and no token is selected, then click the sketch: on its line, on the edge of a box or circle, or on a label. The selected sketch is drawn thicker (a label is underlined).
+
+- **Remove selected** or the Delete key removes it.
+- **Show to players** now belongs to the selected sketch: tick or untick it to show the sketch or stop showing it.
+- Click an empty part of the map or press Escape to let go of it.
+
+**Remove last** removes the newest sketch on this map. **Clear all** removes every sketch on this map after asking. A sketch cannot be moved or redrawn: remove it and draw it again.
+
+A map holds up to 200 sketches. Sketches are saved with the game and stay with their map. Starting the campaign over keeps them. Deleting an uploaded map deletes its sketches.
+
+What players get:
+
+- A sketch without **Show to players** is yours alone. Players are sent nothing about it.
+- In a room with vision off, players see every shown sketch of the room at once.
+- In a room with vision on, a shown sketch appears for a player once their hero has seen a square it touches with one of its points: an end of a line or arrow, a corner of a box, a point along a freehand stroke, the middle of a circle, the place of a label. It then stays after the hero walks away. The player is shown the whole sketch, but the parts over squares their hero has never seen stay under the darkness.
+- A screen with no hero selected shows the sketches any hero has seen.
+- An area you hide by hand counts as never seen: a sketch in it is hidden from players unless one of its points is on a square they know outside the area. An area you reveal by hand shows the shown sketches with a point in it.
+- Players cannot draw, select or remove sketches.
+
+Sketches lie on the map picture, under the grid lines and the tokens. A label is shown exactly as typed. It is plain text on one line.
+
+A sketch tool is not available while **Edit walls and lights** or **Click two crossings** is open. Choosing one switches **Measure** off and cancels **Reveal an area**, **Hide an area** and **Add a pin**, and choosing one of those stops sketching. **See the map as** does not change which sketches you see: you always see all of them.
+
 ## Carry room setups to another game
 
 In the **Map** tab, under **Edit walls and lights**, the block **Room setups** takes the setups you saved for your rooms to another game: the walls, doors, windows, lights, light in the room and grid alignment of each room.
