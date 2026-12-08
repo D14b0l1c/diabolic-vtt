@@ -1,10 +1,10 @@
 // Encounter groups are derived from server-owned hero room assignments.
 let lairFormKey="",lairTabKey="",lairContextKey="";
 function lairMonster(url){const room=(catalog.maps||[]).find(m=>m.url===url);return room&&(catalog.monsters||[]).find(m=>!m.villain&&m.lair===room.note);}
-function lairGroups(){return (catalog.maps||[]).filter(m=>lairMonster(m.url)).map(m=>({map:m,monster:lairMonster(m.url),heroes:(state.sheets||[]).filter(s=>s.room===m.url)})).filter(g=>g.heroes.length);}
+function lairGroups(){return (catalog.maps||[]).filter(m=>lairMonster(m.url)).map(m=>({map:m,monster:lairMonster(m.url),heroes:SheetRoles.heroes(state.sheets).filter(s=>s.room===m.url)})).filter(g=>g.heroes.length);}
 function renderLairGroups(){
  if(!isDM())return;
- const heroes=state.sheets||[],ex=state.expedition,maps=(catalog.maps||[]).filter(m=>lairMonster(m.url));
+ const heroes=SheetRoles.heroes(state.sheets),ex=state.expedition,maps=(catalog.maps||[]).filter(m=>lairMonster(m.url));
  const available=ex?maps.filter(m=>ex.dest.some(d=>d.map===m.url)):maps;
  const key=JSON.stringify([heroes.map(h=>[h.id,h.name,h.owner]),available.map(m=>[m.url,m.name]),ex?.dest?.map(d=>[d.map,d.groups])]);
  if(key!==lairFormKey){
