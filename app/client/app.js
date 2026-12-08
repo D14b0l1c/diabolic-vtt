@@ -9,6 +9,12 @@ const send = a => {
   if ((a.type === "chat" || a.type === "roll") && !a.channel) a.channel = $("#chan").value || "public"; // every roll follows the chat channel
   return fetch("/api/action", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...a, who: me.name, role: me.role }) });
 };
+// An action the server may refuse in words (a limit was reached, there is nothing to do it with): the refusal is shown to
+// the person who asked, as a pop-up and in their own log.
+const sendTold = a => send(a).then(async r => {
+  if (!r.ok) { const text = (await r.text()).trim() || "That could not be done."; if (typeof toast === "function") toast(text, "bad"); alertLog(text); }
+  return r;
+});
 const isDM = () => me.role === "dm";
 // which room this screen shows: the DM picks freely; a player sees the room of the hero they play
 function playing() { const s = SheetRoles.heroes(state.sheets), id = localStorage.getItem("dvtt-play"); return s.find(x => x.id === id) || s.find(x => x.owner === me.name) || null; }
@@ -334,7 +340,7 @@ function renderCatalog() {
     if (!isDM() && t.kind !== "player") continue; // monster tokens are the DM's to place
     const i = document.createElement("img"); i.src = t.url; i.title = t.name;
     const mon = catalog.monsters.find(m => m.name === t.name);
-    i.onclick = () => send({ type: "add", map: viewMap(), url: t.url, name: t.name, kind: t.kind, x: 0.5, y: 0.5, hidden: isDM() && t.kind !== "player" && t.kind !== "npc",
+    i.onclick = () => sendTold({ type: "add", map: viewMap(), url: t.url, name: t.name, kind: t.kind, x: 0.5, y: 0.5, hidden: isDM() && t.kind !== "player" && t.kind !== "npc",
       hpMax: isDM() && mon ? monsterStats(mon, monsterLevel()).hp : undefined });
     pal.appendChild(i);
   }
@@ -378,7 +384,7 @@ $("#upload").onchange = async e => {
   const f = e.target.files[0]; e.target.value = ""; if (!f) return;
   const blob = await makeToken(f); if (!blob) return;
   const url = await uploadToken(blob, me.name); if (!url) return;
-  send({ type: "add", map: viewMap(), url, name: me.name, kind: "player", x: 0.5, y: 0.5 });
+  sendTold({ type: "add", map: viewMap(), url, name: me.name, kind: "player", x: 0.5, y: 0.5 });
 };
 
 // ---------- dice + chat ----------
@@ -429,7 +435,7 @@ $("#chan").onchange = e => { $("#newGroup").hidden = e.target.value !== "new"; }
 $("#groupMake").onclick = () => {
   const name = $("#groupName").value.trim(), members = [...document.querySelectorAll("#groupMembers input:checked")].map(i => i.value);
   if (!name || !members.length) return alertLog("Give the group a name and pick at least one person.");
-  send({ type: "group", name, members }); $("#groupName").value = ""; $("#newGroup").hidden = true; $("#chan").value = "public";
+  sendTold({ type: "group", name, members }); $("#groupName").value = ""; $("#newGroup").hidden = true; $("#chan").value = "public";
 };
 $("#groupCancel").onclick = () => { $("#newGroup").hidden = true; $("#chan").value = "public"; };
 function tag(m) {

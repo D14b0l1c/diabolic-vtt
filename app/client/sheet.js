@@ -120,7 +120,7 @@ $("#newChar").onclick = () => {
   const s = { id: newId(), name: me.role === "dm" ? "New character" : me.name, level: 1, hp: 10, hpMax: 10, ac: 10, speed: 30,
     abil: { str: 10, dex: 10, con: 10, int: 10, wis: 10, cha: 10 }, saves: {}, skills: {}, attacks: [], death: { s: 0, f: 0 } };
   (state.sheets = state.sheets || []).push({ ...s, owner: me.name });
-  send({ type: "sheet", sheet: s });
+  sendTold({ type: "sheet", sheet: s }).then(r => { if (!r.ok && cur && cur.id === s.id) { dirty.clear(); closeSheet(); } }); // refused (the game is full): the sheet was never made
   openSheet(s.id);
 };
 $("#levelUp").onclick = () => send({ type: "levelUp" });
@@ -132,7 +132,7 @@ async function placeBuilt(s) {
   const old = state.tokens.find(t => t.sheetId === s.id), tok = SheetRoles.tokenFor(s);
   const hero = SheetRoles.companionHero(s, state.sheets), ht = hero && state.tokens.find(t => t.sheetId === hero.id && t.map === viewMap());
   if (old) await send({ type: "remove", id: old.id });
-  send({ type: "add", map: viewMap(), url: s.token || "", name: s.name, kind: tok.kind, sheetId: s.id, hidden: tok.hidden,
+  sendTold({ type: "add", map: viewMap(), url: s.token || "", name: s.name, kind: tok.kind, sheetId: s.id, hidden: tok.hidden,
     x: ht ? Math.min(ht.x + 1 / cols(), 1) : 0.5, y: ht ? ht.y : 0.5 });
 }
 // DM only, on the sheet: who it is for. Changing it never touches the campaign's own monsters.

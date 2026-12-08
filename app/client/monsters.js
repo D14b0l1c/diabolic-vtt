@@ -123,7 +123,7 @@ $("#mpanel").addEventListener("click", e => {
   const t = e.target;
   if (t.dataset.expr) return roll(t.dataset.expr, t.dataset.label);
   if (t.id === "mClose") { $("#mpanel").hidden = true; $("#monsters").value = ""; monster = null; panelClosed.add(viewMap()); }
-  if (t.id === "mPlace" && monster && monster.token) send({ type: "add", map: viewMap(), url: monster.token, name: monster.name, kind: monster.villain ? "villain" : "monster", x: 0.5, y: 0.5, hidden: true,
+  if (t.id === "mPlace" && monster && monster.token) sendTold({ type: "add", map: viewMap(), url: monster.token, name: monster.name, kind: monster.villain ? "villain" : "monster", x: 0.5, y: 0.5, hidden: true,
     hpMax: monsterStats(monster, monsterLevel()).hp, size: monster.villain ? 2 : 1 });
   if (t.id === "mEnc" && monster && !(!monster.villain && encounterBuilt(monster))) buildEncounter(monster.name, groupsIn, true);
   if (t.id === "mEncDie" && monster) buildEncounter(monster.name);

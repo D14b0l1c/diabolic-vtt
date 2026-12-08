@@ -21,6 +21,9 @@ const MAP_CONFIGS = path.join(DATA, "map-configs");
 const positiveLimit = (value, fallback) => Number.isSafeInteger(Number(value)) && Number(value) > 0 ? Number(value) : fallback;
 const MAP_COUNT_LIMIT = positiveLimit(process.env.MAP_COUNT_LIMIT, 100);
 const MAP_BYTES_LIMIT = positiveLimit(process.env.MAP_BYTES_LIMIT, 500e6);
+// Player token pictures (/api/upload) are limited the same way as uploaded maps.
+const UPLOAD_COUNT_LIMIT = positiveLimit(process.env.UPLOAD_COUNT_LIMIT, 500);
+const UPLOAD_BYTES_LIMIT = positiveLimit(process.env.UPLOAD_BYTES_LIMIT, 250e6);
 const MAP_NAMES = path.join(DATA, "map-names.json");
 let mapNames = {};
 try { mapNames = JSON.parse(fs.readFileSync(MAP_NAMES, "utf8")); } catch {}
@@ -185,7 +188,43 @@ function catalog() {
 let state = { visionEnabled: {}, map: null, tokens: [], chat: [], sheets: [], grid: {}, groups: [], init: {}, progress: {}, visits: {}, expedition: null, encounterRolls: [], monsterCombatRolls: [],
   teams: {}, sent: [], fought: {}, // expedition group per hero id (1-6) · groups sent into a lair and not back yet · rooms fought in this round
   campaign: { round: 0, trust: 0, essences: [], clues: [false, false, false, false, false], lockL: null } };
-try { state = Object.assign(state, JSON.parse(fs.readFileSync(STATE_FILE, "utf8"))); } catch {}
+// The saved game. No file yet: a new game. A file that cannot be read as a game (cut short by a full disk or a power cut, or
+// not a game at all) is never overwritten: it is set aside as state.corrupt-<time>.json for repair by hand, the reason is
+// logged, and the game starts empty. If it cannot even be set aside the server stops rather than save over it.
+function loadState() {
+  let text;
+  try { text = fs.readFileSync(STATE_FILE, "utf8"); } catch (e) { if (e.code === "ENOENT") return null; return setAsideState(e); }
+  try {
+    const stored = JSON.parse(text);
+    if (!stored || typeof stored !== "object" || Array.isArray(stored)) throw new Error("the file does not hold a game");
+    return stored;
+  } catch (e) { return setAsideState(e); }
+}
+function setAsideState(reason) {
+  const aside = path.join(DATA, "state.corrupt-" + new Date().toISOString().replace(/[:.]/g, "-") + ".json");
+  try {
+    try { fs.renameSync(STATE_FILE, aside); } catch { fs.copyFileSync(STATE_FILE, aside); }
+  } catch (e) {
+    console.error("\n*** THE SAVED GAME COULD NOT BE READ AND COULD NOT BE SET ASIDE ***\n" + STATE_FILE + ": " + reason.message + "\n" + e.message +
+      "\nThe server stops here so that the file is not overwritten. Repair or move the file, then start again.\n");
+    process.exit(1);
+  }
+  console.error("\n*** THE SAVED GAME COULD NOT BE READ ***\n" + STATE_FILE + ": " + reason.message +
+    "\nIt was kept as " + aside + " and the game starts EMPTY.\nTo get the game back: stop the server, repair that file (or take a backup) and put it back as state.json.\n");
+  return null;
+}
+{
+  const stored = loadState(), fresh = JSON.parse(JSON.stringify(state));
+  if (stored) {
+    state = Object.assign(state, stored);
+    // a part of the wrong kind (a list where a table belongs, or nothing at all) is replaced by an empty one, so the start-up cannot fail on it
+    for (const [k, v] of Object.entries(fresh)) {
+      if (k === "map" || k === "expedition") continue;
+      if (Array.isArray(v) ? !Array.isArray(state[k]) : !state[k] || typeof state[k] !== "object" || Array.isArray(state[k])) state[k] = Array.isArray(v) ? [] : k === "campaign" ? v : {};
+    }
+    state.tokens = state.tokens.filter(t => t && typeof t === "object"); state.sheets = state.sheets.filter(s => s && typeof s === "object");
+  }
+}
 if (!state.visionEnabled || typeof state.visionEnabled !== "object" || Array.isArray(state.visionEnabled)) state.visionEnabled = {};
 if (!state.map) { const m = catalog().maps[0]; state.map = m ? m.url : null; }
 state.tokens.forEach(t => { if (!t.map) t.map = state.map; });
@@ -244,12 +283,32 @@ function putSheetToken(sh, map) { // move (or create) a hero's token into a room
   Object.assign(t, { map, x, y, url: heroUrl(sh), name: sh.name });
 }
 let saveTimer = null;
+// The game is always written to a second file first and then put in the place of state.json in one step, so a crash or a full
+// disk in the middle of a save leaves the previous save whole. save() writes a moment later (many actions arrive together);
+// save(true) writes now and lets a failure reach the caller. A later save that fails is logged and tried again.
+function writeState() {
+  const tmp = STATE_FILE + ".tmp";
+  fs.writeFileSync(tmp, JSON.stringify(state));
+  // On Windows the swap is refused for as long as another program (a backup, a virus scanner) has state.json open: try again at once
+  for (let tries = 0; ; tries++) {
+    try { return fs.renameSync(tmp, STATE_FILE); }
+    catch (e) { if (tries >= 20 || !["EPERM", "EBUSY", "EACCES"].includes(e.code)) throw e; }
+  }
+}
 function save(immediate = false) {
-  clearTimeout(saveTimer);
-  if (immediate) {
-    fs.writeFileSync(STATE_FILE + ".tmp", JSON.stringify(state));
-    fs.renameSync(STATE_FILE + ".tmp", STATE_FILE);
-  } else saveTimer = setTimeout(() => fs.writeFile(STATE_FILE, JSON.stringify(state), () => {}), 300);
+  clearTimeout(saveTimer); saveTimer = null;
+  if (immediate) return writeState();
+  saveTimer = setTimeout(() => {
+    saveTimer = null;
+    try { writeState(); }
+    catch (e) { console.error("THE GAME WAS NOT SAVED (" + e.message + "). Trying again shortly."); saveTimer = setTimeout(() => save(), 1000); }
+  }, 300);
+}
+// a save that is still waiting is written now: when the server is told to stop
+function flushSave() {
+  if (!saveTimer) return;
+  clearTimeout(saveTimer); saveTimer = null;
+  try { writeState(); } catch (e) { console.error("THE GAME WAS NOT SAVED (" + e.message + ")."); }
 }
 
 // ---------- rules catalog: the option lists for building and equipping characters ----------
@@ -562,8 +621,9 @@ function act(a) {
     case "place": { const sh = state.sheets.find(s => s.id === a.id); if (!sh || sh.role) return; /* NPC and monster sheets are placed by the DM with "add" */ putSheetToken(sh, sh.room || state.map); break; }
     case "add": {
       const t = { id: crypto.randomUUID(), url: String(a.url).slice(0, 300), name: clean(a.name), kind: clean(a.kind, 10), owner: who,
-        sheetId: clean(a.sheetId), map: validMap(a.map) ? a.map : state.map, x: Number(a.x) || 0.5, y: Number(a.y) || 0.5,
-        size: Number(a.size) || 1, hidden: !!a.hidden, conds: [] };
+        sheetId: clean(a.sheetId), map: validMap(a.map) ? a.map : state.map, x: within(a.x, 0, 1, 0.5), y: within(a.y, 0, 1, 0.5),
+        size: within(a.size, 0.5, 6, 1), hidden: !!a.hidden, conds: [] };
+      roomFor("tokens", state.tokens.length);
       if (dm && a.hpMax) { t.hpMax = num(a.hpMax, 1, 9999, 10); t.hp = t.hpMax; }
       // the DM placing an NPC or monster sheet: the token takes the sheet's name and picture, as a hero's token does
       const sh = dm && t.sheetId && state.sheets.find(s => s.id === t.sheetId && s.role);
@@ -571,10 +631,10 @@ function act(a) {
       if (sh) { t.name = sh.name; t.url = heroUrl(sh); Object.assign(t, freeSquare(t.map, t.x, t.y, state.tokens.filter(o => o.map === t.map))); }
       state.tokens.push(t); break;
     }
-    case "move": { const t = state.tokens.find(t => t.id === a.id); if (t && (dm || t.kind === "player" || companionOwner(t) === who)) { t.x = Math.min(Math.max(+a.x, 0), 1); t.y = Math.min(Math.max(+a.y, 0), 1); } break; }
+    case "move": { const t = state.tokens.find(t => t.id === a.id); if (t && (dm || t.kind === "player" || companionOwner(t) === who)) { t.x = within(a.x, 0, 1, within(t.x, 0, 1, 0.5)); t.y = within(a.y, 0, 1, within(t.y, 0, 1, 0.5)); } break; }
     case "update": {
       const t = state.tokens.find(t => t.id === a.id); if (!t) return;
-      if ("size" in a) t.size = Math.min(Math.max(+a.size, 0.5), 6);
+      if ("size" in a) t.size = within(a.size, 0.5, 6, within(t.size, 0.5, 6, 1));
       if (dm && "hidden" in a) { t.hidden = !!a.hidden; for (const it of Object.values(state.init)) it.order.forEach(o => { if (o.tokenId === t.id) o.hidden = t.hidden; }); }
       if (dm && "hpMax" in a) t.hpMax = num(a.hpMax, 1, 9999, 10);
       if (dm && "hp" in a) { const before = t.hp; t.hp = num(a.hp, -999, t.hpMax || 9999, 0); monsterFalls(t, before); }
@@ -606,6 +666,7 @@ function act(a) {
     case "group": {
       const name = clean(a.name, 30), members = [...new Set([who, ...(Array.isArray(a.members) ? a.members : []).map(m => clean(m)).filter(Boolean)])].slice(0, 12);
       if (!name || members.length < 2) return;
+      roomFor("groups", state.groups.length);
       const g = { id: crypto.randomBytes(4).toString("hex"), name, members }; state.groups.push(g);
       chat({ sys: true, text: `${who} started the group chat "${name}" (${members.join(", ")}).`, group: g.id, groupName: name });
       break;
@@ -1014,10 +1075,10 @@ function act(a) {
     // ----- campaign tracker and story progress (DM) -----
     // start the campaign over: clock, Devil's Die, Essences, trust, clues, visits, story ticks, fights, monsters and roll history.
     // Heroes are kept (healed, back in the first room, same level) unless a.heroes === "delete".
-    // The previous state is written next to the state file first, so a mistaken reset can be undone by hand.
+    // The previous state is written next to the state file first (backupBeforeReset), so a mistaken reset can be undone by hand.
     case "campaignReset": {
       if (!dm) return;
-      try { fs.writeFileSync(path.join(DATA, "state-before-reset.json"), JSON.stringify(state)); } catch {}
+      if (typeof backupBeforeReset === "function") backupBeforeReset(); // source-extraction tests run this case without the helper
       const first = (catalog().maps[0] || {}).url || state.map;
       state.campaign = { round: 0, trust: 0, essences: [], clues: [false, false, false, false, false], lockL: null };
       state.expedition = null; state.visits = {}; state.progress = {}; state.init = {}; state.encounterRolls = []; state.monsterCombatRolls = [];
@@ -1089,6 +1150,35 @@ function act(a) {
   save(); broadcastState();
   return reply;
 }
+// ----- limits: how much one game may hold, so a mistake or a stuck script cannot fill the state file -----
+// Generous for a family game; each can be changed with an environment variable. A refusal says which limit was reached.
+const GAME_LIMITS = {
+  sheets: ["SHEET_COUNT_LIMIT", 200, n => `The game holds ${n} character ${n === 1 ? "sheet" : "sheets"} at most. Delete one that is no longer needed first.`],
+  tokens: ["TOKEN_COUNT_LIMIT", 500, n => `The game holds ${n} ${n === 1 ? "token" : "tokens"} at most. Remove tokens that are no longer needed first.`],
+  groups: ["GROUP_COUNT_LIMIT", 50, n => `The game holds ${n} group ${n === 1 ? "chat" : "chats"} at most. No new group chat was started.`],
+};
+function gameLimit(what) {
+  const [name, fallback] = GAME_LIMITS[what], v = typeof process === "object" && process.env ? Number(process.env[name]) : NaN;
+  return Number.isSafeInteger(v) && v > 0 ? v : fallback;
+}
+function roomFor(what, have) { const n = gameLimit(what); if (have >= n) throw Error(GAME_LIMITS[what][2](n)); }
+// a number kept inside a range; anything that is not a number (also NaN and Infinity) becomes the fallback
+function within(v, lo, hi, fallback) { const n = v === null || v === "" || typeof v === "boolean" ? NaN : Number(v); return Number.isFinite(n) ? Math.min(Math.max(n, lo), hi) : fallback; }
+// Before a campaign reset the whole game is written next to the state file as state-before-reset-<time>.json. Each reset gets
+// a file of its own (a second reset does not replace the first backup); the newest ten are kept. Without a backup: no reset.
+function backupBeforeReset() {
+  const stamp = new Date().toISOString().replace(/[:.]/g, "-");
+  let written = false;
+  for (let i = 0; i < 20 && !written; i++) {
+    try { fs.writeFileSync(path.join(DATA, `state-before-reset-${stamp}${i ? "-" + (i + 1) : ""}.json`), JSON.stringify(state), { flag: "wx" }); written = true; }
+    catch (e) { if (e.code !== "EEXIST") throw Error("The game could not be backed up first (" + e.message + "), so it was not reset."); }
+  }
+  if (!written) throw Error("The game could not be backed up first, so it was not reset.");
+  try {
+    const old = fs.readdirSync(DATA).filter(f => /^state-before-reset-.+\.json$/.test(f)).sort().reverse().slice(10);
+    for (const f of old) fs.unlinkSync(path.join(DATA, f));
+  } catch {} // older backups that could not be tidied away do no harm
+}
 // ----- what follows from an action, kept in one place -----
 // A cleaned sheet goes into the game: a new one is added (and a player's new hero walks onto the map); an existing one replaces
 // the stored sheet, keeps its owner and room, and takes the next revision number.
@@ -1098,6 +1188,7 @@ function putSheet(s, dm, owner, who) {
   // From anyone else the stored assignment is kept, whatever the request says.
   if (!dm) { delete s.role; delete s.companionOf; if (old.role) s.role = old.role; if (old.companionOf) s.companionOf = old.companionOf; }
   s.rev = (old.rev || 0) + 1;
+  if (i < 0) roomFor("sheets", state.sheets.length);
   if (i < 0) { s.owner = owner || who; s.room = state.map; state.sheets.push(s);
     if (!s.role && (!dm || s.owner !== who)) putSheetToken(s, state.map); // a player's new hero walks straight onto the map, also when the DM built it for them
     chat({ sys: true, text: s.role ? `${who} created a character sheet.` : `${who} created the hero ${s.name}${s.owner !== who ? " for " + s.owner : ""}.` }); }
@@ -1249,7 +1340,7 @@ function sendFile(res, file, extra = {}) {
     if (err || !st.isFile()) { res.writeHead(404); return res.end("not found"); }
     res.writeHead(200, { "Content-Type": TYPES[path.extname(file).toLowerCase()] || "application/octet-stream",
       ...extra, "Content-Length": st.size, "Cache-Control": file.startsWith(CLIENT) ? "no-cache" : "max-age=300" }); // app files: always check for a new version
-    fs.createReadStream(file).pipe(res);
+    fs.createReadStream(file).on("error", () => res.destroy()).pipe(res); // a file that vanished or cannot be read ends that one answer
   });
 }
 function safeJoin(root, rel) { const p = path.resolve(root, "." + path.sep + rel); return p.startsWith(root + path.sep) ? p : null; }
@@ -1341,7 +1432,17 @@ function mapBody(req, res, limit, cb, tooBig = "Map request exceeds size limit")
     if (size > limit) { rejected = true; parts.length = 0; res.writeHead(413); res.end(tooBig); }
     else parts.push(d);
   });
-  req.on("end", () => { if (!rejected) cb(Buffer.concat(parts)); });
+  req.on("end", () => {
+    if (rejected) return;
+    try { cb(Buffer.concat(parts)); } catch (e) { console.error("Request failed", e); answerError(res, 500, "The server could not do that."); }
+  });
+}
+// When something goes wrong while answering: say so if nothing was sent yet, otherwise end that one answer. Never an uncaught error.
+function answerError(res, status, text) {
+  try {
+    if (res.headersSent) return res.destroy();
+    res.writeHead(status, { "Content-Type": "text/plain; charset=utf-8" }); res.end(text);
+  } catch { try { res.destroy(); } catch {} }
 }
 // Structural completeness checks; these are not a full image decoder.
 function completeMapImage(b, ext) {
@@ -1371,9 +1472,19 @@ function completeMapImage(b, ext) {
   return false;
 }
 
+// One request. An address that cannot be read (a broken %-code, a stray zero byte) is answered 400, and nothing a request does
+// may stop the server: whatever goes wrong inside is answered 500 and logged.
 http.createServer((req, res) => {
-  const url = new URL(req.url, "http://x");
-  const p = decodeURIComponent(url.pathname);
+  let url, p;
+  try {
+    url = new URL(req.url, "http://x"); p = decodeURIComponent(url.pathname);
+    if (p.includes("\0")) throw new URIError("zero byte in the address");
+  } catch { return answerError(res, 400, "That address cannot be read."); }
+  try { return route(req, res, url, p); }
+  catch (e) { console.error("Request failed", req.method, req.url, e); return answerError(res, 500, "The server could not do that."); }
+}).on("clientError", (e, socket) => { try { socket.destroy(); } catch {} }) // a request that is not HTTP at all
+  .listen(PORT, function () { console.log(`${TITLE} on :${this.address().port} (content ${CONTENT})`); });
+function route(req, res, url, p) {
   if (p === "/api/events") {
     res.writeHead(200, { "Content-Type": "text/event-stream", "Cache-Control": "no-cache", Connection: "keep-alive" });
     const c = { res, dm: url.searchParams.get("role") === "dm", name: clean(url.searchParams.get("name")) };
@@ -1497,16 +1608,21 @@ http.createServer((req, res) => {
       broadcast({ type: "catalog", catalog: catalog() });
     }, "The file is larger than 20 MB: a map may be at most 20 MB.");
   }
-  if (p === "/api/upload" && req.method === "POST") return body(req, 5e6, b => {
+  if (p === "/api/upload" && req.method === "POST") return mapBody(req, res, 5e6, b => {
+    const refuse = (status, text) => { res.writeHead(status, { "Content-Type": "text/plain; charset=utf-8" }); res.end(text); };
     const ext = (req.headers["content-type"] || "").match(/image\/(png|jpeg|webp|gif)/);
-    if (!ext || !b.length) { res.writeHead(400); return res.end("PNG, JPG, WEBP or GIF up to 5 MB"); }
+    if (!ext || !b.length) return refuse(400, "PNG, JPG, WEBP or GIF up to 5 MB");
+    const files = fs.readdirSync(UPLOADS, { withFileTypes: true }).filter(f => f.isFile());
+    if (files.length >= UPLOAD_COUNT_LIMIT) return refuse(507, `Picture storage is full: ${UPLOAD_COUNT_LIMIT} uploaded token ${UPLOAD_COUNT_LIMIT === 1 ? "picture" : "pictures"} at most. Ask the DM to delete unused ones from the uploads folder.`);
+    if (files.reduce((sum, f) => sum + fs.statSync(path.join(UPLOADS, f.name)).size, 0) + b.length > UPLOAD_BYTES_LIMIT)
+      return refuse(507, `Picture storage is full: uploaded token pictures may take ${mb(UPLOAD_BYTES_LIMIT)} MB in all. Ask the DM to delete unused ones from the uploads folder.`);
     const name = clean(req.headers["x-name"], 30).replace(/[^\w -]/g, "") || "token";
     const f = `${crypto.randomBytes(3).toString("hex")}-${name}.${ext[1] === "jpeg" ? "jpg" : ext[1]}`;
-    fs.writeFileSync(path.join(UPLOADS, f), b);
+    try { fs.writeFileSync(path.join(UPLOADS, f), b); } catch (e) { console.error("Token upload write failed", e); return refuse(500, "The picture could not be stored on the server."); }
     catCache = null;
     res.writeHead(200, { "Content-Type": "application/json" }); res.end(JSON.stringify({ url: "/uploads/" + encodeURIComponent(f), name }));
     broadcast({ type: "catalog", catalog: catalog() });
-  });
+  }, "The picture is larger than 5 MB: a token picture may be at most 5 MB.");
   if (p.startsWith("/content/")) { const f = safeJoin(CONTENT, p.slice(9)); return f ? sendFile(res, f) : (res.writeHead(403), res.end()); }
   if (p.startsWith("/srd/")) { const f = safeJoin(SRD, p.slice(5)); return f ? sendFile(res, f) : (res.writeHead(403), res.end()); }
   if (p.startsWith("/books/")) { const f = safeJoin(BOOKS, p.slice(7)); return f ? sendFile(res, f) : (res.writeHead(403), res.end()); }
@@ -1515,5 +1631,7 @@ http.createServer((req, res) => {
   if (p.startsWith("/uploads/")) { const f = safeJoin(UPLOADS, p.slice(9)); return f ? sendFile(res, f) : (res.writeHead(403), res.end()); }
   const f = safeJoin(CLIENT, p === "/" ? "index.html" : p.slice(1));
   return f ? sendFile(res, f) : (res.writeHead(403), res.end());
-}).listen(PORT, function () { console.log(`${TITLE} on :${this.address().port} (content ${CONTENT})`); });
+}
 setInterval(() => broadcast({ type: "ping" }), 25000);
+// Told to stop (docker stop, Ctrl+C): write a save that is still waiting, then go.
+for (const sig of ["SIGTERM", "SIGINT"]) process.on(sig, () => { flushSave(); process.exit(0); });
