@@ -59,10 +59,40 @@
     return [roomName(maps, s.room, "No room yet"), `Health ${s.hp}/${s.hpMax}`, s.owner === name ? "Yours" : s.owner ? `Player: ${s.owner}` : "No player"];
   }
 
+  // ----- the numbers of a sheet made with the guided builder -----
+  // Such a sheet carries the bonus of every d20 roll, worked out from its build each time it is saved (sheet.rolls, see
+  // rollBonuses in engine/derive-sheet.js). This is the one place they are read, for the sheet, the hero panel and the
+  // initiative tracker. kind: "abil" (a plain ability check), "save", "skill", "init" or "spell"; arg: the ability or skill.
+  // null: a hand-filled sheet, or a number the sheet does not carry; the caller then uses the sheet's own sum, as before.
+  function derivedBonus(sheet, kind, arg) {
+    const r = sheet && sheet.build && sheet.rolls;
+    if (!r || typeof r !== "object") return null;
+    const part = { abil: r.checks, save: r.saves, skill: r.skills }[kind];
+    const v = kind === "init" ? r.init : kind === "spell" ? r.spell : part && typeof part === "object" && Object.hasOwn(part, arg) ? part[arg] : null;
+    return typeof v === "number" && Number.isFinite(v) ? v : null;
+  }
+
+  // ----- attack rows -----
+  // What one row of a sheet's attack list rolls. A row whose spell makes the target roll a saving throw has save { dc, abil }
+  // and no attack roll. expr: the damage dice ("2d8+3"), "" when there are none; type: the words after the dice ("radiant").
+  // A hand-typed row may start with the DC ("DC 15 DEX 2d8 radiant"): its dice are read past it, and typed tells what was read.
+  const ABIL_SHORT = { str: "Str", dex: "Dex", con: "Con", int: "Int", wis: "Wis", cha: "Cha" };
+  function attackInfo(row) {
+    const a = row || {}, text = String(a.dmg || "");
+    const m = /^\s*DC\s*(\d+)(?:\s+(str|dex|con|int|wis|cha)[a-z]*)?(?:\s+sav(?:e|ing throw))?[\s,:;]*/i.exec(text);
+    const rest = m ? text.slice(m[0].length) : text, dice = (rest.match(/^[\dd+\-\s]+/i) || [""])[0];
+    const dc = a.save && typeof a.save === "object" ? Number(a.save.dc) : NaN;
+    const save = Number.isInteger(dc) && dc > 0 && Object.hasOwn(ABIL_SHORT, a.save.abil) ? { dc, abil: a.save.abil } : null;
+    return { save, expr: dice.replace(/\s/g, "").replace(/[+-]$/, ""), type: rest.slice(dice.length).trim(),
+      typed: m ? { dc: Number(m[1]), abil: m[2] ? m[2].toLowerCase() : "" } : null };
+  }
+  // "Dex save, DC 15"
+  const saveText = save => `${ABIL_SHORT[save.abil]} save, DC ${save.dc}`;
+
   // ----- initiative -----
-  // A sheet's initiative modifier: the Dexterity modifier. The one place it is worked out, for the server's tracker and the
-  // player's own roll, so a derived sheet can supply its own number here later.
-  const initMod = sheet => Math.floor((Number(((sheet && sheet.abil) || {}).dex ?? 10) - 10) / 2);
+  // A sheet's initiative modifier: the derived one on a sheet made with the guided builder (half proficiency, feats and items
+  // included), otherwise the Dexterity modifier. The one place it is worked out, for the server's tracker and the player's own roll.
+  const initMod = sheet => derivedBonus(sheet, "init") ?? Math.floor((Number(((sheet && sheet.abil) || {}).dex ?? 10) - 10) / 2);
   // What "Roll initiative" means for a hero right now, from the tracker of the room its token is in:
   // "none" no tracker (a plain chat roll), "ask" the tracker waits for this hero, "join" a fight is on without this hero,
   // "rolled" the hero has its value.
@@ -105,6 +135,6 @@
   }
 
   const api = { isHero, mine, owned, roomName, turns, turnCues, cueText, canDeathSave, isDown, defeated, chooser, heroLine,
-    initMod, initNeed, askCues, askText, sentCues, sentText, presenceLine };
+    derivedBonus, attackInfo, saveText, initMod, initNeed, askCues, askText, sentCues, sentText, presenceLine };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.HeroCues = api;
 })(this);

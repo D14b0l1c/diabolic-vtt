@@ -56,7 +56,7 @@ On a weapon, `attackBonus` and `damageBonus` belong to that weapon. On any other
 | `abilities.<key>` | `{score, mod, permanent}`. `permanent` is base + race + improvements; `score` adds items and effects |
 | `hp` | `{max, hitDice: {die: count}, hitDiceText, sources[]}` |
 | `ac` | `{value, formula, sources[]}` |
-| `speed`, `speeds`, `senses`, `passive`, `initiative`, `languages` | |
+| `speed`, `speeds`, `senses`, `passive`, `initiative`, `checks`, `languages` | `checks`: plain ability checks by ability |
 | `proficiencies` | `{armor[], weapons[], tools[{id, expertise}], saves.<key>{proficient, bonus}, skills.<name>{ability, proficient, expertise, bonus, sources}}` |
 | `attacks[]` | `{name, itemId, kind, ability, proficient, toHit, damage, damageType, properties, range, notes}`; spell lines add `spellId`, `save`, `saveDc` |
 | `attacksPerAction`, `criticalRange` | |
@@ -94,7 +94,11 @@ Two states are recognised by a `grant` operation: id `rage` (rage damage on mele
 
 `deriveLevelUp(build, classId, catalogs)` returns `{classId, classLevel, characterLevel, newClass, proficiencyBonus, features, choices[], slots, pact, warnings}` for one more level of `classId`. `choices` holds, in order: `hp`, `multiclass` with its grant (new class only), `asi-or-feat`, `subclass`, `cantrip`, `spell`, `spell-swap`, `prepared-spells`, then the entries from `optionsDueAt`.
 
-`toLegacySheet(derived, build)` returns the flat fields `cleanSheet` in `app/server.js` stores: `cls`, `race`, `level`, `ac`, `hpMax`, `speed`, `hitDice`, `abil`, `saves`, `skills` (0, 1 or 2), `spellAbil`, `attacks` (at most 12 of `{name, hit, dmg}`), `features`, `spells`, `inventory`.
+`toLegacySheet(derived, build)` returns the flat fields `cleanSheet` in `app/server.js` stores: `cls`, `race`, `level`, `ac`, `hpMax`, `speed`, `hitDice`, `abil`, `saves`, `skills` (0, 1 or 2), `spellAbil`, `attacks` (at most 12 of `{name, hit, dmg}`), `rolls`, `features`, `spells`, `inventory`.
+
+An attack row for a spell that calls for a saving throw has no attack roll: it also carries `save: {dc, abil}`, `hit` is 0 and `dmg` holds only the dice and the damage type (`"2d8 radiant"`).
+
+`rolls` is `rollBonuses(derived)`: the bonus of every d20 roll the play screens offer, `{init, saves: {str..cha}, checks: {str..cha}, skills: {name: n}, spell?}`. `checks` are plain ability checks (`derived.checks`), which include half proficiency where a feature grants it (Jack of All Trades, Remarkable Athlete), as `init` does. The sheet, the hero panel and the initiative tracker all read these through `derivedBonus` in `app/client/hero-cues.js`; a sheet without a build has no `rolls` and keeps its own sums.
 
 ## Browser
 

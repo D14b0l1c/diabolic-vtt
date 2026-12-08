@@ -362,13 +362,11 @@ const Builder = (() => {
   }
   // The bonus of a roll on a built sheet, with everything the derived sheet knows (items, half proficiency, auras). null: not
   // a built sheet, or the lists are not loaded yet, and the sheet's own sum is used.
+  // The numbers are the ones the server stores with the sheet (rollBonuses in engine/derive-sheet.js), read the same way
+  // (HeroCues.derivedBonus), so the sheet, the hero panel and the initiative tracker agree.
   function bonus(s, kind, arg) {
     const d = derivedOf(s); if (!d) return null;
-    if (kind === "save") return d.proficiencies.saves[arg] ? d.proficiencies.saves[arg].bonus : null;
-    if (kind === "skill") return d.proficiencies.skills[arg] ? d.proficiencies.skills[arg].bonus : null;
-    if (kind === "init") return d.initiative;
-    if (kind === "spell") { const c = Object.values(d.spellcasting.classes)[0] || d.spellcasting.racial; return c ? c.attackBonus : null; }
-    return null;
+    return HeroCues.derivedBonus({ build: s.build, rolls: engine().derive.rollBonuses(d) }, kind, arg);
   }
   function sheetClick(t, s) {
     const d = t.dataset || {};
@@ -376,6 +374,14 @@ const Builder = (() => {
     // on a built sheet the class levels live in the build: "Edit classes" opens the builder at its class step
     if (t.id === "editClasses" && s.build) { if (typeof flush === "function") flush(); open(s, { step: "class" }); return true; }
     if (!s.build || !(d.trkUse || d.trkBack || d.trkRest)) return false;
+    // A long rest is the hero panel's long rest: full hit points, no temporary ones, death saves cleared and every counter
+    // back. Sent as the rest itself, and worked out by the server on the sheet as it is at that moment.
+    if (d.trkRest === "long") {
+      if (typeof flush === "function") flush();
+      SheetSync.longRest(s); send({ type: "sheetRest", id: s.id });
+      if (typeof drawSheet === "function") drawSheet(); else drawCounters(s);
+      return true;
+    }
     const derived = derivedOf(s); if (!derived) return true;
     const was = (s.play || {}).used || {};
     s.play = d.trkRest ? S.rest(s.play, derived, d.trkRest) : S.useCounter(s.play, derived, d.trkUse || d.trkBack, d.trkUse ? 1 : -1);

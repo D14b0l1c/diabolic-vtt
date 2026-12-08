@@ -460,7 +460,9 @@ function cleanSheet(a) {
     ac: num(a.ac, 0, 40, 10), hp: num(a.hp, -999, 999, 10), hpMax: num(a.hpMax, 1, 999, 10), temp: num(a.temp, 0, 999, 0),
     speed: num(a.speed, 0, 200, 30), hitDice: t(a.hitDice, 40), conditions: t(a.conditions, 200), insp: !!a.insp,
     abil: {}, saves: {}, skills: {}, spellAbil: ["int", "wis", "cha"].includes(a.spellAbil) ? a.spellAbil : "",
-    attacks: (Array.isArray(a.attacks) ? a.attacks : []).slice(0, 12).map(x => ({ name: t(x && x.name, 40), hit: num(x && x.hit, -10, 30, 0), dmg: t(x && x.dmg, 40) })),
+    // an attack row may carry save { dc, abil }: no attack roll, the target rolls that saving throw (client/hero-cues.js attackInfo)
+    attacks: (Array.isArray(a.attacks) ? a.attacks : []).slice(0, 12).map(x => ({ name: t(x && x.name, 40), hit: num(x && x.hit, -10, 30, 0), dmg: t(x && x.dmg, 40),
+      ...(x && x.save && typeof x.save === "object" && ABIL.includes(x.save.abil) && num(x.save.dc, 1, 40, 0) ? { save: { dc: num(x.save.dc, 1, 40, 0), abil: x.save.abil } } : {}) })),
     death: { s: num(a.death && a.death.s, 0, 3, 0), f: num(a.death && a.death.f, 0, 3, 0) },
     features: t(a.features, 6000), spells: t(a.spells, 6000), inventory: t(a.inventory, 6000), notes: t(a.notes, 6000),
     token: /^\/(uploads|content)\//.test(a.token || "") ? t(a.token, 300) : "",
@@ -502,6 +504,9 @@ const CONDS = ["blinded", "charmed", "deafened", "frightened", "grappled", "inca
   "petrified", "poisoned", "prone", "restrained", "stunned", "unconscious", "exhaustion 1", "exhaustion 2", "exhaustion 3",
   "exhaustion 4", "exhaustion 5", "exhaustion 6", "concentrating", "bloodied"];
 state.sheets.forEach(healSheet); // sheets loaded from the state file: repair any that were saved incomplete
+// A sheet with a build that was saved before the bonus of each roll was stored with it (sheet.rolls): worked out again now, so
+// the hero panel and the initiative tracker use the derived numbers from the first roll. One that cannot be is left as stored.
+state.sheets.forEach(sh => { if (sh && sh.build && !sh.rolls) { try { BuildSheet.applyBuild(sh, deriveCatalogs()); } catch (e) { console.error("sheet not derived again:", sh.id, e.message); } } });
 
 // lair note -> its d6 twist table (rows like "| 1-2 | **Name:** effect |")
 function lairTwists(lairUrl) {
@@ -513,7 +518,8 @@ function lairTwists(lairUrl) {
 const d = n => crypto.randomInt(1, n + 1);
 
 // ---------- initiative (per room) ----------
-// A sheet's initiative modifier comes from one function (client/hero-cues.js initMod), shared with the player's screen.
+// A sheet's initiative modifier comes from one function (client/hero-cues.js initMod), shared with the player's screen: the
+// derived initiative of a sheet with a build, the Dexterity modifier of any other.
 function tokenInitMod(t) {
   const sh = t.sheetId && state.sheets.find(s => s.id === t.sheetId);
   return sh ? require("./client/hero-cues.js").initMod(sh) : Math.ceil(monsterL() / 2);

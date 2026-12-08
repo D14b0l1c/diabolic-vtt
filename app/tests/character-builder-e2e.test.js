@@ -103,7 +103,7 @@ test("a level 5 hill dwarf Life cleric, built choice by choice and saved: every 
   assert.deepEqual(Object.keys(s.skills).filter(k => s.skills[k]).sort(), ["History", "Insight", "Medicine", "Religion"]);
   // proficiency +3: mace with Strength +1; the lantern with its own +1
   assert.deepEqual(s.attacks.filter(a => /Mace|Lantern/.test(a.name)).map(a => [a.name, a.hit, a.dmg]), [["Mace", 4, "1d6+1 bludgeoning"], ["Grave Lantern", 5, "1d8+1 radiant"]]);
-  assert.deepEqual(s.attacks.find(a => a.name === "Sacred Flame"), { name: "Sacred Flame", hit: 0, dmg: "DC 15 DEX 2d8 radiant" }); // a saving throw, two dice at level 5
+  assert.deepEqual(s.attacks.find(a => a.name === "Sacred Flame"), { name: "Sacred Flame", hit: 0, dmg: "2d8 radiant", save: { dc: 15, abil: "dex" } }); // a saving throw, two dice at level 5
   assert.match(s.spells, /save DC 15/); assert.match(s.spells, /attack \+7/); // 8 + 3 + 4
   for (const name of ["Bless", "Cure Wounds", "Spiritual Weapon", "Revivify", "Spirit Guardians", "Sacred Flame"]) assert.ok(s.spells.includes(name), name);
   for (const name of ["Channel Divinity", "Disciple of Life", "Destroy Undead", "Dwarven Resilience", "Shelter of the Faithful"]) assert.ok(s.features.includes(name), name);
