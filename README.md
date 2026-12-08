@@ -32,6 +32,9 @@ Ordinary trick-or-treaters step into the wrong house. The door slams, they trans
 
 *Player characters aren't included: players bring their own.*
 
+### 🎄 Winter Wonderland: A Not So Silent Night
+*The upcoming Christmas-themed D&D campaign. Coming soon to Diabolic VTT.*
+
 ## Contributing
 
 Campaign content and VTT features are maintained as separate workstreams. See the [contribution workflow](CONTRIBUTING.md) for branch conventions, review and testing, and the [architecture guide](docs/architecture.md) for current application boundaries and the proposed reusable campaign interface.
@@ -41,6 +44,7 @@ Campaign content and VTT features are maintained as separate workstreams. See th
 - [x] Diabolic VTT app (preview): maps, tokens, uploads, 5E sheets, dice, initiative, journals
 - [ ] Fog of war
 - [x] `docker compose --profile halloween up -d` → play at `http://<host>:30001`
+- [ ] Next campaign pack: 🎄 Winter Wonderland: A Not So Silent Night (coming soon)
 - [ ] More campaign packs
 
 ## Running a lair as DM
