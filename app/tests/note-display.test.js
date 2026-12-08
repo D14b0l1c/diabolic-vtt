@@ -440,3 +440,38 @@ test("the clue tracker unlocks by the highest count reached, not the current one
     assert.equal(count(html, /<label class="clue ">/g), 2);
   });
 });
+
+// ---------- A11: the monster card ----------
+test("monster names are pluralised properly on the monster card", () => {
+  const src = client("monsters.js");
+  const plural = vm.runInNewContext(src.slice(src.indexOf("function plural("), src.indexOf("const LEVEL_TIPS")) + "\nplural", {});
+  const want = {
+    Witch: "Witches", Banshee: "Banshees", "Black Cat": "Black Cats", Demon: "Demons", "Frankenstein's Monster": "Frankenstein's Monsters", Ghost: "Ghosts",
+    Ghoul: "Ghouls", Goblin: "Goblins", "Grim Reaper": "Grim Reapers", "Haunted Doll": "Haunted Dolls", "Headless Horseman": "Headless Horsemen", Mummy: "Mummies",
+    "Pumpkin-Headed Monster": "Pumpkin-Headed Monsters", Scarecrow: "Scarecrows", "Sinister Clown": "Sinister Clowns", Skeleton: "Skeletons", Troll: "Trolls",
+    Vampire: "Vampires", Werewolf: "Werewolves", Zombie: "Zombies",
+    Fox: "Foxes", Banshees: "Banshees", "Haunted Dolls": "Haunted Dolls", Witches: "Witches", Mummies: "Mummies", Werewolves: "Werewolves", Horsemen: "Horsemen",
+    Boss: "Bosses", Jackal: "Jackals", Shaman: "Shamans", Thrush: "Thrushes", Wolf: "Wolves", "": ""
+  };
+  for (const [one, many] of Object.entries(want)) assert.equal(plural(one), many, one);
+  // every monster the campaign ships reads naturally
+  for (const f of fs.readdirSync(path.join(camp, "Monsters")).filter(f => f.endsWith(".md"))) assert.equal(plural(f.slice(0, -3)), want[f.slice(0, -3)], f);
+  assert.match(src, /rolls 1d4 \$\{esc\(plural\(who\)\)\};/);
+});
+
+test("the monster card explains L, H and Tier in tooltips", () => {
+  const src = client("monsters.js");
+  const boxes = {}, el = id => boxes[id] = boxes[id] || { hidden: false, innerHTML: "", addEventListener() {} };
+  const context = vm.createContext({
+    $: el, Scaling, SheetRoles: { heroes: s => s || [], partyLevel: () => 5 }, esc: notes.esc, md: notes.md, section: notes.section,
+    state: { sheets: [{ id: "a" }], campaign: { L: 5, lockL: 5 } }, catalog: { monsters: [] }, fetch: async () => ({ json: async () => ({}), text: async () => "" })
+  });
+  vm.runInContext(src, context);
+  vm.runInContext('monster = { name: "Witch", note: "/content/Monsters/Witch.md" }; renderMonster()', context);
+  const html = el("#mpanel").innerHTML;
+  assert.match(html, /<span title="L = the monster level: the highest hero level, locked when the Devil's Die is rolled[^"]*"><b>L 5<\/b>/);
+  assert.match(html, /<span title="H = half of L, rounded up\.[^"]*">H 3<\/span>/);
+  assert.match(html, /<span title="Tier follows L: T1 = L 1-4, T2 = L 5-10, T3 = L 11-20\.">Tier T2<\/span>/);
+  assert.match(html, /Each group that enters rolls 1d4 Witches; matching doors add up\./);
+  assert.ok(!html.includes("Witchs"));
+});

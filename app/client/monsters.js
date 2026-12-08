@@ -23,6 +23,23 @@ $("#monsters").onchange = async e => {
 };
 
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+// "Witch" -> "Witches", "Mummy" -> "Mummies", "Werewolf" -> "Werewolves", "Headless Horseman" -> "Headless Horsemen";
+// a name that is already plural ("Haunted Dolls") is left alone
+function plural(name) {
+  const n = String(name ?? "").trim();
+  if (!n) return n;
+  if (/(?:men|ves|ies|[^aiousy]s|[sxz]es|[cs]hes|oes)$/i.test(n)) return n;
+  if (/(?:horseman|woman|swordsman|huntsman|snowman|madman|bog(?:e|ey|ie)man|(?:^|[\s-])man)$/i.test(n)) return n.slice(0, -2) + "en";
+  if (/(?:wol|el|thie|dwar)f$/i.test(n)) return n.slice(0, -1) + "ves";
+  if (/[^aeiou]y$/i.test(n)) return n.slice(0, -1) + "ies";
+  if (/(?:s|x|z|ch|sh)$/i.test(n)) return n + "es";
+  return n + "s";
+}
+const LEVEL_TIPS = {
+  L: "L = the monster level: the highest hero level, locked when the Devil's Die is rolled and kept until the clock strikes.",
+  H: "H = half of L, rounded up. Notes use it for dice and bonuses: H d8 means that many d8.",
+  T: "Tier follows L: T1 = L 1-4, T2 = L 5-10, T3 = L 11-20."
+};
 function renderMonster() {
   if (!monster || $("#mpanel").hidden) return;
   const L = monsterLevel(), m = monster, who = m.name, u = m.villain, c = state.campaign || {};
@@ -34,7 +51,7 @@ function renderMonster() {
   let html = `
   <div class="mp-head">
     ${m.token ? `<img src="${m.token}">` : ""}<div><h2>${esc(who)}</h2>
-    <small>${lvl} · H ${s.H} · Tier T${s.T}</small></div>
+    <small><span title="${esc(LEVEL_TIPS.L)}">${lvl}</span> · <span title="${esc(LEVEL_TIPS.H)}">H ${s.H}</span> · <span title="${esc(LEVEL_TIPS.T)}">Tier T${s.T}</span></small></div>
     <button id="mClose">✕</button>
   </div>
   <div class="mp-tools">
@@ -57,7 +74,7 @@ function renderMonster() {
   else {
     const prof = profCache[m.name];
     html += `
-  <p class="hint">Each group that enters rolls 1d4 ${esc(who)}s; matching doors add up. Every one has these full stats (no discount for small groups).</p>
+  <p class="hint">Each group that enters rolls 1d4 ${esc(plural(who))}; matching doors add up. Every one has these full stats (no discount for small groups).</p>
   <table class="mp-stats">
     <tr><th>HP</th><td>${s.hp}</td><th>AC</th><td>${s.ac}</td></tr>
     <tr><th>Attack</th><td>${r("1d20+" + s.atk, "attack", "+" + s.atk)} × ${s.attacks}/action</td><th>Damage</th><td>${r(s.dmg, "damage")}</td></tr>
