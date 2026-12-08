@@ -364,6 +364,29 @@ To load such a file, open the other game as DM and choose the file under **Load 
 - A file may be 5 MB at most. A file that is not a room setup file is refused with one sentence.
 - You cannot load a file while the wall editor is open. Save or cancel your changes first.
 
+## Check room setups
+
+In the same **Room setups** block, **Check room setups** shows how far the setup of every room is. Nothing is changed by it, and the table is made again only when you choose the button again.
+
+The table has one row for each map, in the order of the map list, and one column for each step:
+
+- **Grid**: the size of a square is known for this map, from the grid alignment you saved, the squares across you chose, or the size written in the room's note.
+- **Outer walls**: how many of the four edges of the picture have a wall along them, for example **2 of 4**. A wall counts as an edge wall when it runs within half a square of the edge. Gaps for doors are fine.
+- **Inner walls**, **Doors**, **Lights**, **One-way**: how many of each the saved setup holds.
+- **Room light**: the saved setup says how light the room is.
+- **Vision**: **Switch vision on for this map** is ticked.
+- **Pins** and **Areas**: how many pins and hand-made areas the map has.
+
+A tick means the step is done and a dash means it is not; a number beside it is the count. Hold the pointer over a cell to read a short note about it. A **?** means the step could not be checked: walls cannot be told apart as outer or inner while the map has no usable grid. The last column, **Done**, counts the ticks, for example **7 of 10**, and leaves out the steps marked **?**. The line under the table gives the total for all rooms.
+
+Choose a room's name to view that map. The heroes stay where they are, as when you pick a map from the list.
+
+A few things to know:
+
+- Only setups you saved in this game are looked at. A room with nothing saved, or whose saved setup cannot be read, shows a dash in every column and the note **Not set up yet**.
+- Changes in an open wall editor that you have not saved are not counted.
+- A dash is not a fault. Not every room needs doors, one-way walls, pins or hand-made areas.
+
 ## What is not built yet
 
 As of this version:
