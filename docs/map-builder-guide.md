@@ -103,7 +103,7 @@ Choose Room (R). Press at one corner of the room, drag to the opposite corner an
 
 A wall that is already there is not added a second time, so a room drawn against its neighbour shares the wall between them. One Undo removes the whole room. A box with no width or no height adds nothing.
 
-Choose **Walls around the whole picture** to add a wall along each of the four edges of the map. The button is greyed once all four are there.
+Choose **Walls around the whole picture** to add a wall along each of the four edges of the map. The button is greyed once all four are there. A room that fills the whole picture and has no door on its edge is fine: **Check this room** does not count the walls around the whole picture as walls a hero is shut inside.
 
 If the walls of a room would not all fit within the limits, none of them is added and the editor shows a message.
 
