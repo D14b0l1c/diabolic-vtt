@@ -59,3 +59,11 @@ test("ledger JSON round trip retains resource and replay state",()=>{
  const copy=JSON.parse(JSON.stringify(spendUse(l,"one")));
  assert.equal(copy.effects[0].remaining,1);assert.equal(apply(copy,def(),"one").status,"duplicate");
 });
+test("saves, ability checks, spell attack, spell DC, hit point maximum and initiative are stats",()=>{
+ const stats=["saves","abilityChecks","spellAttack","spellDc","hpMax","initiative"];
+ const d=def({operations:stats.map(stat=>({kind:"add",stat,value:1}))});
+ const s=summarizeEffects(apply(apply(createLedger(),d,"one").ledger,d,"two").ledger,"hero");
+ for(const stat of stats)assert.equal(s.additions[stat],2);
+ assert.equal(summarizeEffects(apply(createLedger(),def({operations:[{kind:"minimum",stat:"saves",value:3}]}),"one").ledger,"hero").minimums.saves,3);
+ assert.throws(()=>normalizeDefinition(def({operations:[{kind:"add",stat:"save",value:1}]})));
+});

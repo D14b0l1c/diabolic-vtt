@@ -1,7 +1,7 @@
 "use strict";
 // Declarative effect ledger. No executable content or campaign-specific rules.
 const ABIL=["str","dex","con","int","wis","cha"];
-const STATS=[...ABIL.map(k=>"ability."+k),"ac","speed","attack","damage","criticalThreshold"];
+const STATS=[...ABIL.map(k=>"ability."+k),"ac","speed","attack","damage","criticalThreshold","saves","abilityChecks","spellAttack","spellDc","hpMax","initiative"];
 const EVENTS=["short-rest","long-rest","encounter-end","death","campaign-end","concentration-end","unequip","dismiss"];
 const ROLLS=["attack","check","save","initiative","death-save"];
 const DAMAGE=["acid","bludgeoning","cold","fire","force","lightning","necrotic","piercing","poison","psychic","radiant","slashing","thunder"];
