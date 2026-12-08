@@ -1,0 +1,330 @@
+{
+  "version": 1,
+  "entries": [
+    {
+      "kind": "item",
+      "id": "candy-of-strength",
+      "name": "Candy of Strength",
+      "group": "Treats",
+      "text": "D20 1-2: +1 to Strength. Applies to the receiving hero; stacks through the campaign."
+    },
+    {
+      "kind": "item",
+      "id": "candy-of-dexterity",
+      "name": "Candy of Dexterity",
+      "group": "Treats",
+      "text": "D20 3-4: +1 to Dexterity. Applies to the receiving hero; stacks through the campaign."
+    },
+    {
+      "kind": "item",
+      "id": "candy-of-constitution",
+      "name": "Candy of Constitution",
+      "group": "Treats",
+      "text": "D20 5-6: +1 to Constitution. Applies to the receiving hero; stacks through the campaign."
+    },
+    {
+      "kind": "item",
+      "id": "candy-of-intelligence",
+      "name": "Candy of Intelligence",
+      "group": "Treats",
+      "text": "D20 7-8: +1 to Intelligence. Applies to the receiving hero; stacks through the campaign."
+    },
+    {
+      "kind": "item",
+      "id": "candy-of-wisdom",
+      "name": "Candy of Wisdom",
+      "group": "Treats",
+      "text": "D20 9-10: +1 to Wisdom. Applies to the receiving hero; stacks through the campaign."
+    },
+    {
+      "kind": "item",
+      "id": "candy-of-charisma",
+      "name": "Candy of Charisma",
+      "group": "Treats",
+      "text": "D20 11-12: +1 to Charisma. Applies to the receiving hero; stacks through the campaign."
+    },
+    {
+      "kind": "item",
+      "id": "candy-of-speed",
+      "name": "Candy of Speed",
+      "group": "Treats",
+      "text": "D20 13-14: +1 to Movement Speed. Applies to the receiving hero; stacks through the campaign."
+    },
+    {
+      "kind": "item",
+      "id": "candy-of-protection",
+      "name": "Candy of Protection",
+      "group": "Treats",
+      "text": "D20 15-16: +1 to AC. Applies to the receiving hero; stacks through the campaign.",
+      "acBonus": 1
+    },
+    {
+      "kind": "item",
+      "id": "candy-of-power",
+      "name": "Candy of Power",
+      "group": "Treats",
+      "text": "D20 17-18: +1 to Attack Rolls. Applies to the receiving hero; stacks through the campaign.",
+      "attackBonus": 1
+    },
+    {
+      "kind": "item",
+      "id": "candy-of-critical-focus",
+      "name": "Candy of Critical Focus",
+      "group": "Treats",
+      "text": "D20 19: +1 to Critical Hit range (e.g., crits on 19-20). Applies to the receiving hero; stacks through the campaign."
+    },
+    {
+      "kind": "item",
+      "id": "candy-of-restoration",
+      "name": "Candy of Restoration",
+      "group": "Treats",
+      "text": "D20 20: Fully restores health to incapacitated player for the room. Instantaneous, not a stored repeatable heal."
+    },
+    {
+      "kind": "item",
+      "id": "trick-of-weakness",
+      "name": "Trick of Weakness",
+      "group": "Tricks",
+      "text": "D20 1-2: -1 to Strength. Shared party-wide penalty applied once per hostile creature in subsequent encounters, including summoned allies and Umbraeth; excludes Alistair and Shadeclaw. Stacks through the campaign."
+    },
+    {
+      "kind": "item",
+      "id": "trick-of-clumsiness",
+      "name": "Trick of Clumsiness",
+      "group": "Tricks",
+      "text": "D20 3-4: -1 to Dexterity. Shared party-wide penalty applied once per hostile creature in subsequent encounters, including summoned allies and Umbraeth; excludes Alistair and Shadeclaw. Stacks through the campaign."
+    },
+    {
+      "kind": "item",
+      "id": "trick-of-frailty",
+      "name": "Trick of Frailty",
+      "group": "Tricks",
+      "text": "D20 5-6: -1 to Constitution. Shared party-wide penalty applied once per hostile creature in subsequent encounters, including summoned allies and Umbraeth; excludes Alistair and Shadeclaw. Stacks through the campaign."
+    },
+    {
+      "kind": "item",
+      "id": "trick-of-confusion",
+      "name": "Trick of Confusion",
+      "group": "Tricks",
+      "text": "D20 7-8: -1 to Intelligence. Shared party-wide penalty applied once per hostile creature in subsequent encounters, including summoned allies and Umbraeth; excludes Alistair and Shadeclaw. Stacks through the campaign."
+    },
+    {
+      "kind": "item",
+      "id": "trick-of-misjudgment",
+      "name": "Trick of Misjudgment",
+      "group": "Tricks",
+      "text": "D20 9-10: -1 to Wisdom. Shared party-wide penalty applied once per hostile creature in subsequent encounters, including summoned allies and Umbraeth; excludes Alistair and Shadeclaw. Stacks through the campaign."
+    },
+    {
+      "kind": "item",
+      "id": "trick-of-mistrust",
+      "name": "Trick of Mistrust",
+      "group": "Tricks",
+      "text": "D20 11-12: -1 to Charisma. Shared party-wide penalty applied once per hostile creature in subsequent encounters, including summoned allies and Umbraeth; excludes Alistair and Shadeclaw. Stacks through the campaign."
+    },
+    {
+      "kind": "item",
+      "id": "sticky-trick",
+      "name": "Sticky Trick",
+      "group": "Tricks",
+      "text": "D20 13-14: -1 to Movement Speed. Shared party-wide penalty applied once per hostile creature in subsequent encounters, including summoned allies and Umbraeth; excludes Alistair and Shadeclaw. Stacks through the campaign."
+    },
+    {
+      "kind": "item",
+      "id": "trick-of-the-wrapper",
+      "name": "Trick of the Wrapper",
+      "group": "Tricks",
+      "text": "D20 15-16: -1 to AC. Shared party-wide penalty applied once per hostile creature in subsequent encounters, including summoned allies and Umbraeth; excludes Alistair and Shadeclaw. Stacks through the campaign.",
+      "acBonus": -1
+    },
+    {
+      "kind": "item",
+      "id": "trick-of-weakening",
+      "name": "Trick of Weakening",
+      "group": "Tricks",
+      "text": "D20 17-18: -1 to Attack Rolls. Shared party-wide penalty applied once per hostile creature in subsequent encounters, including summoned allies and Umbraeth; excludes Alistair and Shadeclaw. Stacks through the campaign.",
+      "attackBonus": -1
+    },
+    {
+      "kind": "item",
+      "id": "trick-of-blunders",
+      "name": "Trick of Blunders",
+      "group": "Tricks",
+      "text": "D20 19: -1 to Critical Hit range (e.g., crits only on 20). Shared party-wide penalty applied once per hostile creature in subsequent encounters, including summoned allies and Umbraeth; excludes Alistair and Shadeclaw. Stacks through the campaign."
+    },
+    {
+      "kind": "item",
+      "id": "rotten-trick",
+      "name": "Rotten Trick",
+      "group": "Tricks",
+      "text": "D20 20: -1 to a random stat (DM rolls). Shared party-wide penalty applied once per hostile creature in subsequent encounters, including summoned allies and Umbraeth; excludes Alistair and Shadeclaw. Stacks through the campaign."
+    },
+    {
+      "kind": "item",
+      "id": "essence-of-dread",
+      "name": "Essence of Dread",
+      "group": "Essences",
+      "text": "Permanent advantage on Intimidation checks. Absorbed powers persist through rests and the final battle, disappear when Umbraeth is defeated, and are lost on confirmed death. A hero cannot absorb the same type twice.",
+      "dmOnly": true
+    },
+    {
+      "kind": "item",
+      "id": "essence-of-corruption",
+      "name": "Essence of Corruption",
+      "group": "Essences",
+      "text": "Resistance to necrotic damage. Absorbed powers persist through rests and the final battle, disappear when Umbraeth is defeated, and are lost on confirmed death. A hero cannot absorb the same type twice.",
+      "dmOnly": true
+    },
+    {
+      "kind": "item",
+      "id": "essence-of-frenzy",
+      "name": "Essence of Frenzy",
+      "group": "Essences",
+      "text": "Once per day, you can reroll a failed attack roll. Absorbed powers persist through rests and the final battle, disappear when Umbraeth is defeated, and are lost on confirmed death. A hero cannot absorb the same type twice.",
+      "dmOnly": true
+    },
+    {
+      "kind": "item",
+      "id": "essence-of-decay",
+      "name": "Essence of Decay",
+      "group": "Essences",
+      "text": "Your attacks deal an additional 1d4 necrotic damage. Absorbed powers persist through rests and the final battle, disappear when Umbraeth is defeated, and are lost on confirmed death. A hero cannot absorb the same type twice.",
+      "dmOnly": true
+    },
+    {
+      "kind": "item",
+      "id": "essence-of-suffering",
+      "name": "Essence of Suffering",
+      "group": "Essences",
+      "text": "Advantage on death saving throws. Absorbed powers persist through rests and the final battle, disappear when Umbraeth is defeated, and are lost on confirmed death. A hero cannot absorb the same type twice.",
+      "dmOnly": true
+    },
+    {
+      "kind": "item",
+      "id": "essence-of-terror",
+      "name": "Essence of Terror",
+      "group": "Essences",
+      "text": "Gain the ability to cast *Fear* once per day. Absorbed powers persist through rests and the final battle, disappear when Umbraeth is defeated, and are lost on confirmed death. A hero cannot absorb the same type twice.",
+      "dmOnly": true
+    },
+    {
+      "kind": "item",
+      "id": "essence-of-witchcraft",
+      "name": "Essence of Witchcraft",
+      "group": "Essences",
+      "text": "Learn one additional spell from any school of magic (1st level or lower). Absorbed powers persist through rests and the final battle, disappear when Umbraeth is defeated, and are lost on confirmed death. A hero cannot absorb the same type twice.",
+      "dmOnly": true
+    },
+    {
+      "kind": "item",
+      "id": "essence-of-mortality",
+      "name": "Essence of Mortality",
+      "group": "Essences",
+      "text": "Once per day, you can stabilize a dying creature within 30 feet as a reaction. Absorbed powers persist through rests and the final battle, disappear when Umbraeth is defeated, and are lost on confirmed death. A hero cannot absorb the same type twice.",
+      "dmOnly": true
+    },
+    {
+      "kind": "item",
+      "id": "essence-of-madness",
+      "name": "Essence of Madness",
+      "group": "Essences",
+      "text": "Gain resistance to psychic damage. Absorbed powers persist through rests and the final battle, disappear when Umbraeth is defeated, and are lost on confirmed death. A hero cannot absorb the same type twice.",
+      "dmOnly": true
+    },
+    {
+      "kind": "item",
+      "id": "essence-of-despair",
+      "name": "Essence of Despair",
+      "group": "Essences",
+      "text": "Once per day, cause an enemy to be frightened of you for 1 minute. Absorbed powers persist through rests and the final battle, disappear when Umbraeth is defeated, and are lost on confirmed death. A hero cannot absorb the same type twice.",
+      "dmOnly": true
+    },
+    {
+      "kind": "item",
+      "id": "essence-of-annihilation",
+      "name": "Essence of Annihilation",
+      "group": "Essences",
+      "text": "Once per day, deal an extra 2d6 fire damage on an attack. Absorbed powers persist through rests and the final battle, disappear when Umbraeth is defeated, and are lost on confirmed death. A hero cannot absorb the same type twice.",
+      "dmOnly": true
+    },
+    {
+      "kind": "item",
+      "id": "essence-of-undeath",
+      "name": "Essence of Undeath",
+      "group": "Essences",
+      "text": "Resistance to poison damage. Absorbed powers persist through rests and the final battle, disappear when Umbraeth is defeated, and are lost on confirmed death. A hero cannot absorb the same type twice.",
+      "dmOnly": true
+    },
+    {
+      "kind": "item",
+      "id": "essence-of-malice",
+      "name": "Essence of Malice",
+      "group": "Essences",
+      "text": "Advantage on all Strength checks. Absorbed powers persist through rests and the final battle, disappear when Umbraeth is defeated, and are lost on confirmed death. A hero cannot absorb the same type twice.",
+      "dmOnly": true
+    },
+    {
+      "kind": "item",
+      "id": "essence-of-torment",
+      "name": "Essence of Torment",
+      "group": "Essences",
+      "text": "Immunity to being frightened. Absorbed powers persist through rests and the final battle, disappear when Umbraeth is defeated, and are lost on confirmed death. A hero cannot absorb the same type twice.",
+      "dmOnly": true
+    },
+    {
+      "kind": "item",
+      "id": "essence-of-trickery",
+      "name": "Essence of Trickery",
+      "group": "Essences",
+      "text": "Gain the ability to cast *Invisibility* once per day. Absorbed powers persist through rests and the final battle, disappear when Umbraeth is defeated, and are lost on confirmed death. A hero cannot absorb the same type twice.",
+      "dmOnly": true
+    },
+    {
+      "kind": "item",
+      "id": "essence-of-fear",
+      "name": "Essence of Fear",
+      "group": "Essences",
+      "text": "Immunity to fear effects. Absorbed powers persist through rests and the final battle, disappear when Umbraeth is defeated, and are lost on confirmed death. A hero cannot absorb the same type twice.",
+      "dmOnly": true
+    },
+    {
+      "kind": "item",
+      "id": "essence-of-deception",
+      "name": "Essence of Deception",
+      "group": "Essences",
+      "text": "Gain proficiency in Deception if not already proficient. Absorbed powers persist through rests and the final battle, disappear when Umbraeth is defeated, and are lost on confirmed death. A hero cannot absorb the same type twice.",
+      "dmOnly": true
+    },
+    {
+      "kind": "item",
+      "id": "essence-of-mischief",
+      "name": "Essence of Mischief",
+      "group": "Essences",
+      "text": "Advantage on Sleight of Hand checks. Absorbed powers persist through rests and the final battle, disappear when Umbraeth is defeated, and are lost on confirmed death. A hero cannot absorb the same type twice.",
+      "dmOnly": true
+    },
+    {
+      "kind": "item",
+      "id": "essence-of-harvest",
+      "name": "Essence of Harvest",
+      "group": "Essences",
+      "text": "Your critical hits deal an additional die of damage. Absorbed powers persist through rests and the final battle, disappear when Umbraeth is defeated, and are lost on confirmed death. A hero cannot absorb the same type twice.",
+      "dmOnly": true
+    },
+    {
+      "kind": "item",
+      "id": "essence-of-regeneration",
+      "name": "Essence of Regeneration",
+      "group": "Essences",
+      "text": "Once per day, as a bonus action, you regenerate 1d4 hit points at the start of each of your turns for 1 minute (only while you have at least 1 hit point). Absorbed powers persist through rests and the final battle, disappear when Umbraeth is defeated, and are lost on confirmed death. A hero cannot absorb the same type twice.",
+      "dmOnly": true
+    },
+    {
+      "kind": "item",
+      "id": "essence-vial",
+      "name": "Essence Vial",
+      "group": "Rewards",
+      "text": "Empty engraved glass vial provided by Alistair in the entrance hall; five are supplied to the party, with additional empty vials as needed. Used to contain Evil Essences."
+    }
+  ]
+}
