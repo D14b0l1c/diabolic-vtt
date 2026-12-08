@@ -62,3 +62,18 @@ test("deep frozen input remains unchanged and findings deterministic",()=>{
  const args=freeze({config:config({walls:[s(p(.1,.1),p(.4,.1)),s(p(.42,.1),p(.8,.1))]}),grid:{...grid},picture:{width:1000,height:1000},arrival:[p(.3,.4)]});
  const before=JSON.stringify(args),a=check(args),b=check(args);assert.deepEqual(a,b);assert.equal(JSON.stringify(args),before);
 });
+
+test("checker budget agrees with engine on five valid fixtures",()=>{
+ const fixtures=[
+   config(),
+   config({walls:[s(p(.2,0),p(.2,1))]}),
+   config({walls:[s(p(.2,0),p(.2,1)),s(p(0,.5),p(1,.5))],lights:[light(p(.3,.3))]}),
+   config({walls:rectangle(.1,.1,.6,.6),windows:[s(p(.7,.7),p(.9,.7))],lights:[light(p(.3,.3)),light(p(.5,.5))]}),
+   config({ambient:"dark",walls:[s(p(.1,.1),p(.4,.1)),s(p(.6,.1),p(.9,.1))],doors:[{...s(p(.4,.1),p(.6,.1)),state:"open"}],lights:[light(p(.5,.5))]})
+ ];
+ for(const c of fixtures){
+   const expected=V.complexity(c),{remainingLights,...actual}=run(c).budget;
+   assert.deepEqual(actual,expected);
+   assert.equal(remainingLights,Math.max(0,expected.maxLights-expected.lights));
+ }
+});

@@ -103,17 +103,25 @@ function check({config,grid,picture,arrival=[]}){
     add("advice","dark","This room has no light. Only heroes with darkvision can see.");
   const empty=!segments.length&&!lights.length&&config.ambient==="bright";
   if(empty)add("advice","empty","Nothing has been set up for this room.");
-  // Compute exact validator budget even when it refuses the configuration.
-  const sight=segments.filter(s=>s.kind!=="window");let crossings=0;
-  for(let i=0;i<sight.length;i++)for(let j=i+1;j<sight.length;j++){
-    const a=sight[i],b=sight[j],u=sub(a.b,a.a),v=sub(b.b,b.a),det=cross(u,v);
-    if(Math.abs(det)<=EPS*Math.hypot(u.x,u.y)*Math.hypot(v.x,v.y))continue;
-    const q=sub(b.a,a.a),t=cross(q,v)/det,z=cross(q,u)/det;
-    if(t>EPS&&t<1-EPS&&z>EPS&&z<1-EPS)crossings++;
+  // The engine owns the budget for valid configurations. Only estimate it
+  // locally when the engine refuses the setup, so the DM still gets guidance.
+  function refusedBudget(){
+    const sight=segments.filter(s=>s.kind!=="window");let crossings=0;
+    for(let i=0;i<sight.length;i++)for(let j=i+1;j<sight.length;j++){
+      const a=sight[i],b=sight[j],u=sub(a.b,a.a),v=sub(b.b,b.a),det=cross(u,v);
+      if(Math.abs(det)<=EPS*Math.hypot(u.x,u.y)*Math.hypot(v.x,v.y))continue;
+      const q=sub(b.a,a.a),t=cross(q,v)/det,z=cross(q,u)/det;
+      if(t>EPS&&t<1-EPS&&z>EPS&&z<1-EPS)crossings++;
+    }
+    const n=sight.length,per=(8*n+156+2*crossings)*n,rayTests=per*(lights.length+2);
+    const maxLights=per?Math.max(0,Math.min(Vision.LIMITS.lights,Math.floor(Vision.LIMITS.rayTests/per)-2)):Vision.LIMITS.lights;
+    return {segments:n,crossings,lights:lights.length,maxLights,rayTests};
   }
-  const n=sight.length,per=(8*n+156+2*crossings)*n,rayTests=per*(lights.length+2);
-  const maxLights=per?Math.max(0,Math.min(Vision.LIMITS.lights,Math.floor(Vision.LIMITS.rayTests/per)-2)):Vision.LIMITS.lights;
-  const budget={segments:n,crossings,lights:lights.length,maxLights,rayTests,remainingLights:Math.max(0,maxLights-lights.length)};
+  let measured;
+  try { measured=Vision.complexity(config); }
+  catch { measured=refusedBudget(); }
+  const budget={...measured,remainingLights:Math.max(0,measured.maxLights-measured.lights)};
+  const {crossings,rayTests}=budget;
   // Keep a clean room free of findings; budget details are a separate
   // optional report field, and are also attached to any budget finding.
   if(crossings>Vision.LIMITS.crossings)add("problem","crossings","Too many lines cross. Simplify the walls and doors.",budget);
