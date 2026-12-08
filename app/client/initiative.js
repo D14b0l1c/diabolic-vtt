@@ -44,9 +44,16 @@ if (typeof ResizeObserver !== "undefined") {
   initOverlayObserver.observe($("#stage"));
 }
 window.addEventListener("resize", syncInitOverlayOffset);
+// Ending a fight: when monsters at 0 HP are still on that map, the DM is offered to take them off with the same action.
+// Only campaign monster tokens at 0 HP go; heroes, NPCs, companions and anything still standing stay.
+const defeatedQuestion = n => `Remove the ${n} defeated ${n > 1 ? "monsters" : "monster"} (0 HP) from this room? Heroes, NPCs, companions and monsters still standing stay.`;
+function endCombatAction(map) {
+  const n = HeroCues.defeated(state.tokens, map).length;
+  return { type: "initEnd", map, ...(n && confirm(defeatedQuestion(n)) ? { removeDefeated: true } : {}) };
+}
 $("#initBar").addEventListener("click", e => {
   const a = e.target.dataset.a, rm = e.target.dataset.rm;
-  if (a === "initEnd" && !confirm("End combat in this room?")) return;
+  if (a === "initEnd") { if (confirm("End combat in this room?")) send(endCombatAction(viewMap())); return; }
   if (a) return send({ type: a, map: viewMap() });
   if (rm) return send({ type: "initRemove", map: viewMap(), id: rm });
   const card = e.target.closest(".ini");
@@ -58,4 +65,9 @@ $("#initRoll").onclick = () => {
   if (!n) return alertLog("Place some tokens in this room first.");
   if ((state.init || {})[viewMap()] && !confirm("Re-roll initiative for everyone in this room?")) return;
   send({ type: "initRoll", map: viewMap() });
+};
+$("#removeDefeated").onclick = () => {
+  const n = HeroCues.defeated(state.tokens, viewMap()).length;
+  if (!n) return alertLog("No monsters at 0 HP in this room.");
+  if (confirm(defeatedQuestion(n))) send({ type: "removeDefeated", map: viewMap() });
 };

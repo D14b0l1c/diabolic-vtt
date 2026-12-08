@@ -135,7 +135,7 @@ function openSheet(id) {
 }
 function closeSheet() { flush(); cur = null; $("#sheet").hidden = true; $("#charPick").value = ""; }
 $("#charPick").onchange = e => { if (e.target.value) openSheet(e.target.value); };
-$("#playAs").onchange = e => { localStorage.setItem("dvtt-play", e.target.value); renderMap(true); };
+$("#playAs").onchange = e => switchHero(e.target.value); // the same switch as the hero chooser: everything is redrawn for that hero
 
 function drawSheet() {
   const s = whole(cur), edit = canEdit(s);
@@ -323,7 +323,10 @@ $("#sheetBody").addEventListener("click", async e => {
       dmg: i => (s.attacks[i].name || "Attack") + " damage", death: () => "Death save" };
     let expr = "1d20" + sg(bonus(t.dataset.roll)), a = adv;
     if (kind === "dmg") { expr = ((s.attacks[arg].dmg || "").match(/^[\dd+\-\s]+/i) || [""])[0].replace(/\s/g, "").replace(/[+-]$/, ""); a = ""; }
-    if (kind === "death") expr = "1d20";
+    if (kind === "death") { // only at 0 health, for the sheet that is open
+      if (!HeroCues.canDeathSave(s)) return toast("Death saves are only rolled at 0 HP.", "bad");
+      expr = "1d20";
+    }
     if (!expr) return;
     return send({ type: "roll", expr, adv: a, label: `${s.name}: ${names[kind](arg)}` });
   }
