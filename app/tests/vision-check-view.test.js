@@ -54,3 +54,11 @@ test("real 00 Start scene supplies authored arrival candidates to checker",()=>{
  const result=C.check({config:{ambient:"bright",walls:[],doors:[],windows:[],lights:[]},grid,picture:grid,arrival:points});
  assert.equal(result.ok,true);assert.equal(V.rows(result)[0].code,"empty");
 });
+
+test("empty setup never says ready to switch on",()=>{
+ const message="Nothing is set up for this room yet.";
+ assert.equal(V.summary(report(f("advice","empty"))),message);
+ assert.equal(V.summary(report(f("advice","empty"),f("advice","crossings"))),message);
+ assert.equal(V.summary(C.check({config:null,grid})),message);
+ assert.equal(V.summary(C.check({config:{ambient:"bright",walls:[],doors:[],windows:[],lights:[]},grid})),message);
+});
