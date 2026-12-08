@@ -43,7 +43,8 @@
   const canDeathSave = s => !!s && Number.isFinite(s.hp) && s.hp <= 0 && !((s.death || {}).f >= 3) && !((s.death || {}).s >= 3);
   // a token shows as down at 0 health: a sheet's health for a sheet token, the token's own for a monster. Players are not sent a
   // monster's numbers, only a "down" flag.
-  const isDown = (t, sheet) => sheet ? Number.isFinite(sheet.hp) && sheet.hp <= 0
+  // A monster sheet the DM built reaches the players in part: with a "down" flag in place of its numbers.
+  const isDown = (t, sheet) => sheet ? sheet.down === true || (Number.isFinite(sheet.hp) && sheet.hp <= 0)
     : !!t && (t.down === true || (Number.isFinite(t.hp) && Number.isFinite(t.hpMax) && t.hp <= 0));
   // campaign monster tokens at 0 health in one room: what "Remove defeated monsters" takes away. Never a token with a sheet
   // (hero, NPC, companion), never an NPC token.

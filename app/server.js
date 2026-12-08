@@ -9,6 +9,7 @@ const RulesCatalog = require("./engine/rules-catalog.js");
 const MapConfiguration = require("./engine/map-configuration.js");
 const MapGrid = require("./engine/map-grid.js");
 const BuildSheet = require("./engine/build-sheet.js");
+const PictureUrl = require("./engine/picture-url.js");
 
 const PORT = Number(process.env.PORT || 3000);
 const CONTENT = path.resolve(process.env.CONTENT_DIR || "/content"); // campaign pack (read-only)
@@ -237,11 +238,10 @@ for (const room of catalog().maps) {
 }
 const validMap = u => catalog().maps.some(m => m.url === u);
 // a hero with no picture gets a lettered token: first letter of the name, colour picked from the name
-function letterUrl(name) {
-  const n = String(name || "?").trim(), ch = (n.match(/[A-Za-z0-9]/) || ["_"])[0].toUpperCase();
-  let h = 0; for (const c of n) h = (h * 31 + c.charCodeAt(0)) % 360;
-  return `/letter/${ch}-${h}.svg`;
-}
+const letterUrl = PictureUrl.letterUrl;
+// Pictures saved before addresses were checked (engine/picture-url.js): a token whose picture is not one the tabletop serves
+// gets a lettered one; a sheet's is cleared with the other repairs below (healSheet). Good pictures are left exactly as saved.
+state.tokens.forEach(t => { if (!PictureUrl.pictureUrl(t.url)) t.url = letterUrl(t.name); });
 const heroUrl = sh => sh.token || letterUrl(sh.name);
 let sceneCache = { at: 0, rooms: {} };
 function roomScenes() { // optional campaign data, re-read at most every 5 s
@@ -395,7 +395,8 @@ const clients = new Set();
 const playingBy = new Map(); // player name -> the hero that player's screen shows right now. Presence only: never saved.
 const isMonster = t => t.kind !== "player" && !t.sheetId;
 // every hero's expedition group number (1 when the DM has not chosen one). Companions have none: they go with their hero.
-function teamsView() { const of = state.teams || {}; return Object.fromEntries(state.sheets.filter(s => !s.role).map(s => [s.id, of[s.id] || 1])); }
+function teamOf(id) { const of = state.teams || {}; return (Object.hasOwn(of, id) && num(of[id], 1, 6, 1)) || 1; } // only a number stored for that hero counts
+function teamsView() { return Object.fromEntries(state.sheets.filter(s => !s.role).map(s => [s.id, teamOf(s.id)])); }
 // What players may know of this round's Devil's Die: who is in which group, the door it rolled and that lair's name.
 // Never the monster, how many there are, the twist or the locked level.
 function playerExpedition() {
@@ -411,8 +412,33 @@ function playerInit(it) {
   return { ...rest, turn: it.waiting ? 0 : cur && !cur.hidden ? shown.indexOf(cur) : -1, ...(cur && cur.hidden ? { hiddenTurn: true } : {}),
     order: shown.map(o => ({ id: o.id, name: o.name, tokenId: o.tokenId, value: o.hero && !o.pending ? o.value : undefined, hero: o.hero, ...(o.pending ? { pending: true } : {}) })) };
 }
+// The character sheets a player is sent. Every hero, whole, and every hero's companion: the players run those (honour system,
+// any player may open any hero). An NPC or monster the DM built stays with the DM until a token of it is shown on a map; then
+// the players get what their screen draws for that token and nothing else, marked limited: the name, for an NPC its hit points
+// (the health bar on the token), for a monster only whether it is down, as for the campaign's own monsters. Never its notes,
+// numbers or attacks, and never a sheet whose token is hidden or was not placed.
+function playerSheets() {
+  const shown = new Set(state.tokens.filter(t => !t.hidden && t.sheetId).map(t => t.sheetId));
+  const out = [];
+  for (const sh of state.sheets) {
+    if (!sh.role || companionHero(sh)) out.push(sh);
+    else if (shown.has(sh.id)) out.push({ id: sh.id, name: sh.name, role: sh.role, limited: true,
+      ...(sh.role === "npc" ? { hp: sh.hp, hpMax: sh.hpMax } : Number.isFinite(sh.hp) && sh.hp <= 0 ? { down: true } : {}) });
+  }
+  return out;
+}
+// The campaign catalog as a screen may have it. The Devil's Die table (which door leads to which lair and monster) is the DM's:
+// players learn a door's lair when the die is rolled (playerExpedition) and never the monster behind it.
+function catalogFor(c) {
+  const cat = catalog();
+  if (c && c.dm) return cat;
+  const { doors, ...rest } = cat;
+  return rest;
+}
+function broadcastCatalog() { for (const c of clients) send(c, { type: "catalog", catalog: catalogFor(c) }); }
 function viewFor(c) {
-  const base = { map: state.map, sheets: state.sheets, grid: state.grid, groups: state.groups, teams: teamsView() };
+  // a private group chat is its members' business: each screen is sent only the groups its own name is in
+  const base = { map: state.map, sheets: c.dm ? state.sheets : playerSheets(), grid: state.grid, groups: state.groups.filter(g => g && Array.isArray(g.members) && g.members.includes(c.name)), teams: teamsView() };
   if (c.dm) return { ...base, tokens: state.tokens, init: state.init, progress: state.progress, campaign: { ...state.campaign, partyL: partyL(), L: monsterL() },
     expedition: state.expedition, sent: state.sent || [], fought: state.fought || {}, visits: state.visits, encounterRolls: state.encounterRolls, monsterCombatRolls: state.monsterCombatRolls };
   const tokens = state.tokens.filter(t => !t.hidden).map(t => isMonster(t) ? { ...t, hp: undefined, hpMax: undefined, ...(t.hpMax && t.hp <= 0 ? { down: true } : {}) } : t);
@@ -514,7 +540,9 @@ function applyHeroClasses(s, entries) {
 function cleanSheet(a) {
   const t = (v, n) => String(v ?? "").slice(0, n);
   const s = {
-    id: typeof a.id === "string" && /^[\w-]{6,40}$/.test(a.id) ? a.id : crypto.randomBytes(8).toString("hex"),
+    // an id that is also the name of something every object has ("constructor", "__proto__", "toString"...) is not taken: the
+    // sheet gets an id of its own, like any other sheet whose id cannot be used
+    id: typeof a.id === "string" && /^[\w-]{6,40}$/.test(a.id) && !(a.id in Object.prototype) ? a.id : crypto.randomBytes(8).toString("hex"),
     name: t(a.name, 40) || "New hero", cls: t(a.cls, 40), race: t(a.race, 40), level: num(a.level, 1, 20, 1),
     ac: num(a.ac, 0, 40, 10), hp: num(a.hp, -999, 999, 10), hpMax: num(a.hpMax, 1, 999, 10), temp: num(a.temp, 0, 999, 0),
     speed: num(a.speed, 0, 200, 30), hitDice: t(a.hitDice, 40), conditions: t(a.conditions, 200), insp: !!a.insp,
@@ -524,7 +552,7 @@ function cleanSheet(a) {
       ...(x && x.save && typeof x.save === "object" && ABIL.includes(x.save.abil) && num(x.save.dc, 1, 40, 0) ? { save: { dc: num(x.save.dc, 1, 40, 0), abil: x.save.abil } } : {}) })),
     death: { s: num(a.death && a.death.s, 0, 3, 0), f: num(a.death && a.death.f, 0, 3, 0) },
     features: t(a.features, 6000), spells: t(a.spells, 6000), inventory: t(a.inventory, 6000), notes: t(a.notes, 6000),
-    token: /^\/(uploads|content)\//.test(a.token || "") ? t(a.token, 300) : "",
+    token: require("./engine/picture-url.js").pictureUrl(a.token), // only a picture the tabletop serves itself
   };
   for (const k of ABIL) { s.abil[k] = num(a.abil && a.abil[k], 1, 30, 10); s.saves[k] = !!(a.saves && a.saves[k]); }
   for (const [k, v] of Object.entries(a.skills || {}).slice(0, 30)) s.skills[t(k, 20)] = num(v, 0, 2, 0);
@@ -551,6 +579,7 @@ function healSheet(sh) {
   for (const k of ABIL) { sh.abil[k] = num(sh.abil[k], 1, 30, 10); sh.saves[k] = !!sh.saves[k]; }
   if (!Array.isArray(sh.attacks)) sh.attacks = [];
   sh.death = { s: num(sh.death && sh.death.s, 0, 3, 0), f: num(sh.death && sh.death.f, 0, 3, 0) };
+  if (sh.token && !require("./engine/picture-url.js").pictureUrl(sh.token)) sh.token = ""; // a picture address from before they were checked
   return sh;
 }
 
@@ -620,7 +649,8 @@ function act(a) {
     case "room": { const sh = state.sheets.find(s => s.id === a.id); if (!dm || !sh || sh.role || !validMap(a.url)) return; moveHero(sh, a.url); chat({ sys: true, text: `${sh.name} is sent to ${roomLabel(a.url, "another room")}.` }); break; }
     case "place": { const sh = state.sheets.find(s => s.id === a.id); if (!sh || sh.role) return; /* NPC and monster sheets are placed by the DM with "add" */ putSheetToken(sh, sh.room || state.map); break; }
     case "add": {
-      const t = { id: crypto.randomUUID(), url: String(a.url).slice(0, 300), name: clean(a.name), kind: clean(a.kind, 10), owner: who,
+      const Pictures = require("./engine/picture-url.js");
+      const t = { id: crypto.randomUUID(), url: Pictures.pictureUrl(a.url), name: clean(a.name), kind: clean(a.kind, 10), owner: who,
         sheetId: clean(a.sheetId), map: validMap(a.map) ? a.map : state.map, x: within(a.x, 0, 1, 0.5), y: within(a.y, 0, 1, 0.5),
         size: within(a.size, 0.5, 6, 1), hidden: !!a.hidden, conds: [] };
       roomFor("tokens", state.tokens.length);
@@ -629,6 +659,8 @@ function act(a) {
       const sh = dm && t.sheetId && state.sheets.find(s => s.id === t.sheetId && s.role);
       // and it stands on the free square nearest the spot asked for, not on top of a token that is already there
       if (sh) { t.name = sh.name; t.url = heroUrl(sh); Object.assign(t, freeSquare(t.map, t.x, t.y, state.tokens.filter(o => o.map === t.map))); }
+      // a picture the tabletop does not serve itself is never stored: the token gets a lettered one instead
+      else if (!t.url) t.url = Pictures.letterUrl(t.name);
       state.tokens.push(t); break;
     }
     case "move": { const t = state.tokens.find(t => t.id === a.id); if (t && (dm || t.kind === "player" || companionOwner(t) === who)) { t.x = within(a.x, 0, 1, within(t.x, 0, 1, 0.5)); t.y = within(a.y, 0, 1, within(t.y, 0, 1, 0.5)); } break; }
@@ -652,6 +684,7 @@ function act(a) {
     // ----- expedition groups: the DM gives each hero a group number (1-6); it is stored with the game -----
     case "team": {
       const sh = state.sheets.find(s => s.id === a.id); if (!dm || !sh || sh.role) return; // heroes only: a companion goes with its hero
+      if (sh.id in Object.prototype) throw Error("This hero's sheet has an id that cannot be used for groups. Make the hero again."); // only a sheet from an old save can have one
       (state.teams = state.teams || {})[sh.id] = num(a.group, 1, 6, 1); break;
     }
     // once, from a DM browser that used to keep the groups itself: fills in only the heroes the game has no group for yet
@@ -891,7 +924,7 @@ function act(a) {
       // the usual way: neither teams nor a number of groups is sent, and the stored group numbers decide. Each group keeps its number.
       let numbers = null;
       if (!Array.isArray(a.teams) && a.groups === undefined) {
-        const by = {}; for (const id of ids) { const k = (state.teams || {})[id] || 1; (by[k] = by[k] || []).push(id); }
+        const by = {}; for (const id of ids) { const k = teamOf(id); (by[k] = by[k] || []).push(id); }
         numbers = Object.keys(by).map(Number).sort((x, y) => x - y); teams = numbers.map(k => by[k]);
       }
       const n = teams.length || num(a.groups, 1, 6, 1), doors = catalog().doors;
@@ -1488,7 +1521,7 @@ function route(req, res, url, p) {
   if (p === "/api/events") {
     res.writeHead(200, { "Content-Type": "text/event-stream", "Cache-Control": "no-cache", Connection: "keep-alive" });
     const c = { res, dm: url.searchParams.get("role") === "dm", name: clean(url.searchParams.get("name")) };
-    send(c, { type: "hello", catalog: catalog(), state: { ...viewFor(c), chat: state.chat.filter(e => canSee(e, c)) } });
+    send(c, { type: "hello", catalog: catalogFor(c), state: { ...viewFor(c), chat: state.chat.filter(e => canSee(e, c)) } });
     clients.add(c); presence(); req.on("close", () => { clients.delete(c); presence(); }); return;
   }
   const lt = p.match(/^\/letter\/([A-Z0-9_])-(\d{1,3})\.svg$/);
@@ -1502,7 +1535,8 @@ function route(req, res, url, p) {
   if (p === "/favicon.ico") { res.writeHead(204, { "Cache-Control": "public, max-age=86400" }); return res.end(); } // no icon: an empty answer, not a 404
   // the name for somebody who joins without typing one: "Adventurer", then "Adventurer 2", "Adventurer 3"...
   if (p === "/api/guest-name") { res.writeHead(200, { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" }); return res.end(guestName()); }
-  if (p === "/api/catalog") { res.writeHead(200, { "Content-Type": "application/json" }); return res.end(JSON.stringify(catalog())); }
+  // The join screen asks for this before anybody has a role: it gets the players' catalog. Only a connected DM is sent the DM's.
+  if (p === "/api/catalog") { res.writeHead(200, { "Content-Type": "application/json", "Cache-Control": "no-store" }); return res.end(JSON.stringify(catalogFor({ dm: mapDM(req) }))); }
   if (p === "/api/rules-catalog" || p === "/api/rules-catalog/entry") {
     let status, out;
     try { [status, out] = rulesCatalogRoute(p, url.searchParams); } catch (e) { console.error(e); [status, out] = [500, { error: "Rules catalog unavailable" }]; }
@@ -1535,7 +1569,7 @@ function route(req, res, url, p) {
       } catch(e) { return fail(e); }
     }
     return mapBody(req,res,MapConfiguration.MAX_BYTES,b=>{
-      try { const result=mapConfigAction(JSON.parse(b)); catCache=null; reply(result); broadcast({type:"catalog",catalog:catalog()}); broadcast({type:"mapConfiguration"},true); }
+      try { const result=mapConfigAction(JSON.parse(b)); catCache=null; reply(result); broadcastCatalog(); broadcast({type:"mapConfiguration"},true); }
       catch(e) { fail(e); }
     });
   }
@@ -1577,7 +1611,7 @@ function route(req, res, url, p) {
           delete mapNames[file];
           try { fs.writeFileSync(MAP_NAMES + ".tmp", JSON.stringify(mapNames)); fs.renameSync(MAP_NAMES + ".tmp", MAP_NAMES); } catch (e) { console.error("Map name cleanup failed", e); }
         } else { res.writeHead(400); return res.end("Unknown map action"); }
-        catCache = null; broadcastState(); broadcast({ type: "catalog", catalog: catalog() });
+        catCache = null; broadcastState(); broadcastCatalog();
         res.writeHead(204); res.end();
       } catch (e) { console.error("Map management failed", e); res.writeHead(400); res.end("Map management failed"); }
     });
@@ -1605,7 +1639,7 @@ function route(req, res, url, p) {
       catCache = null;
       const map = catalog().maps.find(m => m.url === "/map-uploads/" + encodeURIComponent(f));
       res.writeHead(200, { "Content-Type": "application/json" }); res.end(JSON.stringify(map));
-      broadcast({ type: "catalog", catalog: catalog() });
+      broadcastCatalog();
     }, "The file is larger than 20 MB: a map may be at most 20 MB.");
   }
   if (p === "/api/upload" && req.method === "POST") return mapBody(req, res, 5e6, b => {
@@ -1621,7 +1655,7 @@ function route(req, res, url, p) {
     try { fs.writeFileSync(path.join(UPLOADS, f), b); } catch (e) { console.error("Token upload write failed", e); return refuse(500, "The picture could not be stored on the server."); }
     catCache = null;
     res.writeHead(200, { "Content-Type": "application/json" }); res.end(JSON.stringify({ url: "/uploads/" + encodeURIComponent(f), name }));
-    broadcast({ type: "catalog", catalog: catalog() });
+    broadcastCatalog();
   }, "The picture is larger than 5 MB: a token picture may be at most 5 MB.");
   if (p.startsWith("/content/")) { const f = safeJoin(CONTENT, p.slice(9)); return f ? sendFile(res, f) : (res.writeHead(403), res.end()); }
   if (p.startsWith("/srd/")) { const f = safeJoin(SRD, p.slice(5)); return f ? sendFile(res, f) : (res.writeHead(403), res.end()); }

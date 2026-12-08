@@ -9,7 +9,7 @@ const client = fs.readFileSync(path.join(__dirname, "../client/lair-groups.js"),
 
 test("sheet IDs are generated for missing or non-string IDs and valid IDs survive edits", () => {
   const source = server.slice(server.indexOf("const num ="), server.indexOf("// ---------- scaling ("));
-  const cleanSheet = vm.runInNewContext(source + "\ncleanSheet", { crypto });
+  const cleanSheet = vm.runInNewContext(source + "\ncleanSheet", { crypto, require: p => require(path.resolve(__dirname, "..", p)) });
   const first = cleanSheet({ name: "First" });
   const second = cleanSheet({ name: "Second" });
   assert.match(first.id, /^[a-f0-9]{16}$/);

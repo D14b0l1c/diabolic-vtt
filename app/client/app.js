@@ -194,9 +194,13 @@ function renderTokens() {
     el.className = "token" + (t.hidden ? " hidden" : "") + (t.id === sel ? " sel" : "") + (act && act.tokenId === t.id ? " turn" : "") + (down ? " down" : "");
     const px = typeof currentMapGrid === "function" ? currentMapGrid().tokenSize(t.size) : cell() * t.size;
     Object.assign(el.style, { left: t.x * W() + "px", top: t.y * Hh() + "px", width: px + "px", height: px + "px" });
-    el.innerHTML = `<img src="${t.url}"><span></span>`;
-    el.querySelector("span").textContent = t.name;
-    if (sh) { const b = document.createElement("div"); b.className = "tbar"; b.innerHTML = `<i style="width:${Math.max(0, Math.min(100, 100 * sh.hp / sh.hpMax))}%"></i>`; el.appendChild(b); el.ondblclick = () => openSheet(sh.id); }
+    // the picture and the name are set as properties, never written into HTML: whatever a token's address or name holds is only ever an address or a name
+    const pic = document.createElement("img"), label = document.createElement("span");
+    pic.src = typeof t.url === "string" ? t.url : ""; label.textContent = t.name;
+    el.append(pic, label);
+    // a sheet the players are sent only in part (limited: an NPC or monster of the DM's) has a health bar when its hit points came along, and cannot be opened
+    if (sh && (!sh.limited || Number.isFinite(sh.hp))) { const b = document.createElement("div"); b.className = "tbar"; b.innerHTML = `<i style="width:${Math.max(0, Math.min(100, 100 * sh.hp / sh.hpMax)) || 0}%"></i>`; el.appendChild(b); }
+    if (sh && !sh.limited) el.ondblclick = () => openSheet(sh.id);
     if (!sh && t.hpMax && isDM()) { const b = document.createElement("div"); b.className = "tbar mon"; b.innerHTML = `<i style="width:${Math.max(0, Math.min(100, 100 * t.hp / t.hpMax))}%"></i>`; el.appendChild(b); }
     const badges = tokenBadges(t.conds, down);
     if (badges.length) { const c = document.createElement("div"); c.className = "conds"; c.textContent = badges.join(" · "); c.title = [...(down ? ["down (0 HP)"] : []), ...(t.conds || [])].join(", "); el.appendChild(c); }
@@ -251,7 +255,7 @@ function tokenMenu(e, t) {
   if (isDM()) item(t.hidden ? "Show to players" : "Hide from players", () => send({ type: "update", id: t.id, hidden: !t.hidden }));
   if (ownToken(t)) item("Remove", () => { if (sel === t.id) sel = null; send({ type: "remove", id: t.id }); });
   const sh = t.sheetId && (state.sheets || []).find(s => s.id === t.sheetId);
-  if (sh) item("Open character sheet", () => openSheet(sh.id));
+  if (sh && !sh.limited) item("Open character sheet", () => openSheet(sh.id));
   if (!m.children.length) m.hidden = true; // nothing this person may do with that token
 }
 let menuAt = 0;
@@ -327,7 +331,7 @@ $("#gridCols").onchange = e => send({ type: "grid", url: viewMap(), cols: Number
 function renderCatalog() {
   const bk = catalog.books || [];
   $("#booksBox").hidden = !bk.length;
-  $("#books").innerHTML = bk.map(b => `<a class="book" href="${b.url}" target="_blank" rel="noopener">${esc(b.name)}</a>`).join("");
+  $("#books").innerHTML = bk.map(b => `<a class="book" href="${esc(b.url)}" target="_blank" rel="noopener">${esc(b.name)}</a>`).join("");
   $("#maps").innerHTML = catalog.maps.map(m => `<option value="${esc(m.url)}">${esc(m.name)}</option>`).join("");
   $("#maps").value = viewMap();
   $("#maps").onchange = e => jumpTo(e.target.value);
@@ -425,7 +429,7 @@ function renderChannels() {
   sel.innerHTML = `<option value="public">Public message</option>` +
     (isDM() ? "" : `<option value="dm">To the DM (private)</option>`) +
     [...others].map(n => `<option value="to:${esc(n)}">Private: ${esc(n)}${users.some(u => u.name === n) ? " ●" : ""}</option>`).join("") +
-    mine.map(g => `<option value="group:${g.id}">Group: ${esc(g.name)}</option>`).join("") +
+    mine.map(g => `<option value="group:${esc(g.id)}">Group: ${esc(g.name)}</option>`).join("") +
     `<option value="new">+ New group chat...</option>`;
   sel.value = [...sel.options].some(o => o.value === keep) && keep !== "new" ? keep : "public";
   $("#groupMembers").innerHTML = [...others].map(n => `<label><input type="checkbox" value="${esc(n)}"> ${esc(n)}</label>`).join("") || `<span class="hint">Nobody else here yet.</span>`;

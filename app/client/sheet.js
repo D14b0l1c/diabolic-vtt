@@ -68,7 +68,7 @@ function renderSheets() {
   // field by field, leaving the field with the cursor in it (and what is still on its way to the server) alone
   if (cur) {
     const srv = sheets.find(s => s.id === cur.id);
-    if (!srv) return closeSheet();
+    if (!srv || srv.limited) return closeSheet();
     if (!dirty.size && !inflight.size && !$("#sheet").contains(document.activeElement)) showSheet(srv); else refreshOpen(srv);
   }
 }
@@ -178,7 +178,7 @@ function showSheet(s) {
 // the form on screen is the open sheet's own: anything typed or clicked in any other form is ignored, never saved
 const formIsCur = () => !!cur && $("#sheetBody").dataset.sheet === cur.id;
 function openSheet(id) {
-  const s = (state.sheets || []).find(x => x.id === id); if (!s) return;
+  const s = (state.sheets || []).find(x => x.id === id); if (!s || s.limited) return; // limited: the DM's NPC or monster, sent to players only as far as its token shows
   flush(); // edits still waiting to be saved belong to the sheet that was open: send them before changing sheets
   showSheet(s);
 }
