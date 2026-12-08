@@ -243,6 +243,8 @@
         <div id="mapManage" hidden><button id="mapRename" class="mini">Rename uploaded map</button> <button id="mapDelete" class="mini">Delete uploaded map</button></div>
         <div class="gridrow"><label><input type="checkbox" id="gridOn"> Grid</label>
           <label>Squares across <input type="number" id="gridCols" min="5" max="120"></label></div>
+        <div class="gridrow"><label>Grid lines <select id="gridColour" aria-label="Grid line colour"><option value="white">White</option><option value="black">Black</option><option value="cyan">Cyan</option><option value="orange">Orange</option><option value="blue">Blue</option><option value="green">Green</option></select></label>
+          <select id="gridStrength" aria-label="Grid line strength"><option value="faint">Faint</option><option value="normal">Normal</option><option value="strong">Strong</option></select></div>
         <details id="gridAlignment"><summary>Line the grid up with the map art</summary>
           <p class="hint">Easiest way: find two places in the picture where its grid lines cross, on the same line. Count the squares between them, then click both places.</p>
           <label>Squares between the two clicks <input id="gridClickSquares" type="number" min="1" step="1" value="1"></label>
@@ -374,6 +376,7 @@
 <script src="hero-cues.js"></script>
 <script src="expedition.js"></script>
 <script src="/engine/map-grid.js"></script>
+<script src="grid-style.js"></script>
 <script src="app.js"></script>
 <script src="grid-click-align.js"></script>
 <script src="grid-alignment.js"></script>

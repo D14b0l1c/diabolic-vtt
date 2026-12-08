@@ -92,7 +92,7 @@ body:not(.dm) .dm-only { display: none; }
 @media (max-width: 800px) { .sh-grid, .sh-notes { grid-template-columns: 1fr; } }
 
 /* grid, selection, dice qty */
-.gridrow { display: flex; gap: 10px; margin-top: 4px; font-size: 12px; color: var(--dim); align-items: center; } .gridrow input[type=number] { width: 56px; padding: 2px 4px; }
+.gridrow { display: flex; gap: 10px; margin-top: 4px; font-size: 12px; color: var(--dim); align-items: center; } .gridrow input[type=number] { width: 56px; padding: 2px 4px; } .gridrow select { padding: 2px 4px; }
 /* the DM's two clicks when lining the grid up: a small ring on the picture, in the colour of the preview lines */
 .grid-click-mark { position: absolute; z-index: 5; width: 14px; height: 14px; box-sizing: border-box; border: 2px solid #64dfff; border-radius: 50%; background: #0008; pointer-events: none; }
 /* the measuring ruler (ruler.js): a flat line and a small label over the map, on this screen only */
