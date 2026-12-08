@@ -56,7 +56,7 @@ function playerPage(state, who = "Player one", playing = "hb") {
     renderMonsterCombat: () => calls.push("monsterCombat"), renderLairGroups: () => calls.push("lairGroups"), renderLairCombatGuide: () => calls.push("combatGuide"),
     renderSheets: () => calls.push("sheets"), addLog: () => {}, openSheet() {}, heroWizard() {}, confirm: () => true,
     ABILS: [["str", "Strength"], ["dex", "Dexterity"]], mod: s => Math.floor((s - 10) / 2), prof: () => 2, sg: n => (n >= 0 ? "+" : "") + n,
-    setTimeout: () => 0, clearTimeout() {}, toldPlaying: null,
+    setTimeout: () => 0, clearTimeout() {}, toldPlaying: null, connection: "screen-1",
   });
   vm.runInContext([
     slice(app, "function playing()", "// ---------- join ----------"),
@@ -503,25 +503,32 @@ test("a banner tells a player that another of their heroes was sent into a lair,
 test("the browser tells the server which hero it is playing: when it changes, and again after reconnecting", () => {
   const p = playerPage(world());
   p.run("tellPlaying()"); p.run("tellPlaying()");
-  assert.deepEqual(p.sent, [{ type: "playing", id: "hb" }], "once");
+  assert.deepEqual(p.sent, [{ type: "playing", id: "hb", connection: "screen-1" }], "once, with this screen's connection id");
   p.store["dvtt-play"] = "ha";
   p.run("tellPlaying()");
-  assert.deepEqual(p.sent.at(-1), { type: "playing", id: "ha" });
-  p.run("toldPlaying = null; tellPlaying()"); // what a new connection does
+  assert.deepEqual(p.sent.at(-1), { type: "playing", id: "ha", connection: "screen-1" });
+  p.run("toldPlaying = null; connection = 'screen-2'; tellPlaying()"); // what a new connection does: the remembered hero is sent again under the new id
   assert.equal(p.sent.length, 3);
+  assert.deepEqual(p.sent.at(-1), { type: "playing", id: "ha", connection: "screen-2" });
   assert.equal(p.store["dvtt-play"], "ha", "the browser stays the source of the choice");
   // the hero is deleted: the screen falls back to the player's other hero and says so
   p.ctx.state.sheets = p.ctx.state.sheets.filter(s => s.id !== "ha");
   p.run("tellPlaying()");
-  assert.deepEqual(p.sent.at(-1), { type: "playing", id: "hb" });
+  assert.deepEqual(p.sent.at(-1), { type: "playing", id: "hb", connection: "screen-2" });
   // somebody with no hero says so once
   const fresh = playerPage(world(), "Newcomer", "");
   fresh.run("tellPlaying()"); fresh.run("tellPlaying()");
-  assert.deepEqual(fresh.sent, [{ type: "playing", id: "" }]);
+  assert.deepEqual(fresh.sent, [{ type: "playing", id: "", connection: "screen-1" }]);
+  // before the server's hello there is no connection id, so nothing is sent yet
+  const early = playerPage(world());
+  early.run("connection = ''; tellPlaying()");
+  assert.deepEqual(early.sent, []);
+  early.run("connection = 'screen-3'; tellPlaying()");
+  assert.deepEqual(early.sent, [{ type: "playing", id: "hb", connection: "screen-3" }]);
   // it is sent whenever the sheets are drawn, which every state update and every hero switch does; a new connection asks again
   assert.match(player, /renderSheets = function \(\) \{ renderSheetsBase\(\); companionPlaceNote\(\); renderMyHero\(\); tellPlaying\(\); \};/);
-  assert.match(app, /if \(m\.type === "hello"\) \{ toldPlaying = null;/);
-  assert.match(player, /function tellPlaying\(\) \{\n  if \(isDM\(\)\) return;/);
+  assert.match(app, /if \(m\.type === "hello"\) \{ toldPlaying = null; connection = \(m\.you && m\.you\.connection\) \|\| "";/);
+  assert.match(player, /function tellPlaying\(\) \{\n  if \(isDM\(\) \|\| !connection\) return;/);
 });
 
 test("a banner asks for the initiative roll of each waiting hero of mine, in any room, with its own Roll button", () => {

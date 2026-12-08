@@ -5,6 +5,7 @@ let catalog = { maps: [], tokens: [], monsters: [] }, state = { map: null, token
 let view = { x: 0, y: 0, z: 1 }, sel = null, dmView = null;
 let users = [];
 let toldPlaying = null; // the hero this screen last told the server it is playing
+let connection = ""; // this screen's connection id from the server's hello: a new one after every reconnect
 const send = a => {
   if ((a.type === "chat" || a.type === "roll") && !a.channel) a.channel = $("#chan").value || "public"; // every roll follows the chat channel
   return fetch("/api/action", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...a, who: me.name, role: me.role }) });
@@ -67,7 +68,7 @@ function connect() {
     // The server gave this guest another name (the one asked for is somebody else's): take it and connect again under it, so
     // that a later reconnect asks for the new name and not the old one.
     if (m.type === "hello" && me.guest && m.you && m.you.name && m.you.name !== me.name) { es.close(); setName(m.you.name, true); return connect(); }
-    if (m.type === "hello") { toldPlaying = null; catalog = m.catalog; state = m.state; $("#gtitle").textContent = catalog.title; renderCatalog(); renderMap(true); renderSheets(); renderMonster(); $("#log").innerHTML = ""; m.state.chat.forEach(e => addLog(e, true)); renderAll(); }
+    if (m.type === "hello") { toldPlaying = null; connection = (m.you && m.you.connection) || ""; catalog = m.catalog; state = m.state; $("#gtitle").textContent = catalog.title; renderCatalog(); renderMap(true); renderSheets(); renderMonster(); $("#log").innerHTML = ""; m.state.chat.forEach(e => addLog(e, true)); renderAll(); }
     if (m.type === "state") { const changed = m.state.map !== state.map; state = m.state; renderState(changed); }
     if (m.type === "mapConfiguration" && typeof refreshMapConfiguration === "function") refreshMapConfiguration(viewMap(), true);
     if (m.type === "catalog") { catalog = m.catalog; if (dmView && !catalog.maps.some(x => x.url === dmView)) dmView = null; renderCatalog(); renderState(false); }
