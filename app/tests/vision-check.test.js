@@ -1,0 +1,64 @@
+"use strict";
+const test=require("node:test"),assert=require("node:assert/strict"),{check}=require("../engine/vision-check"),V=require("../engine/vision");
+const p=(x,y)=>({x,y}),s=(a,b)=>({a,b}),grid={width:1000,height:1000,squaresAcross:10};
+const config=(extra={})=>({ambient:"bright",walls:[],doors:[],windows:[],lights:[],...extra});
+const run=(c,arrival=[])=>check({config:c,grid,picture:{width:1000,height:1000},arrival});
+const finding=(r,code,level="problem")=>assert.ok(r.findings.some(f=>f.code===code&&f.level===level),code);
+const rectangle=(x,y,w,h)=>{const a=p(x,y),b=p(x+w,y),c=p(x+w,y+h),d=p(x,y+h);return [s(a,b),s(b,c),s(c,d),s(d,a)];};
+const light=position=>({position,brightFeet:5,dimFeet:10});
+test("outside wall door and window ends reported",()=>{
+ const bad=s(p(-.1,.2),p(.4,.2)),r=run(config({walls:[bad],doors:[{...bad,state:"closed"}],windows:[bad]}));
+ assert.equal(r.findings.filter(f=>f.code==="outside").length,3);assert.equal(r.ok,false);
+});
+test("short segments and exact or near reversed duplicates reported",()=>{
+ const a=s(p(.1,.1),p(.12,.1)),b=s(p(.2,.2),p(.8,.2));
+ const r=run(config({walls:[a,b,s(b.b,b.a),s(p(.2001,.2001),p(.8001,.2001))]}));finding(r,"short");finding(r,"duplicate");
+});
+test("detached door and window reported",()=>{
+ const r=run(config({walls:[s(p(.1,.1),p(.4,.1))],doors:[{...s(p(.2,.5),p(.4,.5)),state:"closed"}],windows:[s(p(.2,.7),p(.4,.7))]}));
+ assert.equal(r.findings.filter(f=>f.code==="detached").length,2);
+});
+test("near wall ends report crack with both points; intentional door gap does not",()=>{
+ const a=s(p(.1,.2),p(.4,.2)),b=s(p(.42,.2),p(.8,.2));
+ const r=run(config({walls:[a,b]}));finding(r,"gap");assert.deepEqual(r.findings.find(f=>f.code==="gap").where.points,[a.b,b.a]);
+ assert.ok(!run(config({walls:[a,b],doors:[{...s(a.b,b.a),state:"closed"}]})).findings.some(f=>f.code==="gap"));
+});
+test("crossings and budget match vision validator",()=>{
+ const c=config({walls:[s(p(.2,0),p(.2,1)),s(p(0,.5),p(1,.5))],lights:[light(p(.3,.3))]}),r=run(c);finding(r,"crossings","advice");
+ const {remainingLights,...actual}=r.budget;assert.deepEqual(actual,V.complexity(c));assert.equal(remainingLights,actual.maxLights-1);
+ const many=Array.from({length:500},(_,i)=>s(p(0,(i+1)/501),p(1,(i+1)/501)));
+ finding(run(config({walls:many,lights:[light(p(.5,.5))]})),"budget");
+ const crossing=[];for(let i=1;i<=12;i++){crossing.push(s(p(i/13,0),p(i/13,1)),s(p(0,i/13),p(1,i/13)));}
+ const over=run(config({walls:crossing}));finding(over,"crossings");assert.equal(over.budget.crossings,144);
+});
+test("light on wall and light inside tiny closed loop",()=>{
+ const r=run(config({walls:rectangle(.1,.1,.08,.08),lights:[light(p(.1,.14)),light(p(.14,.14))]}));finding(r,"light-on-wall");finding(r,"light-small-room");
+});
+test("dark without light and empty setup are advice only",()=>{
+ const r=run(config({ambient:"dark"}));finding(r,"dark","advice");assert.equal(r.ok,true);
+ finding(run(config()),"empty","advice");finding(run(null),"empty","advice");
+});
+test("arrival on wall, trapped inside closed loop, or separated from another hero",()=>{
+ const r=run(config({walls:rectangle(.2,.2,.4,.4)}),[p(.2,.4),p(.4,.4),p(.8,.8)]);
+ finding(r,"arrival-on-wall");finding(r,"arrival-trapped");finding(r,"arrival-separated","advice");
+ const open=config({walls:[s(p(.2,.2),p(.6,.2)),s(p(.6,.2),p(.6,.6)),s(p(.6,.6),p(.2,.6)),s(p(.2,.6),p(.2,.45)),s(p(.2,.35),p(.2,.2))],doors:[{...s(p(.2,.45),p(.2,.35)),state:"closed"}]});
+ assert.ok(!run(open,[p(.4,.4)]).findings.some(f=>f.code==="arrival-trapped"));
+});
+test("clean room has no findings and valid budget",()=>{
+ const r=run(config({walls:[s(p(.1,.1),p(.9,.1))],lights:[light(p(.5,.5))]}),[p(.3,.5),p(.7,.5)]);
+ assert.equal(r.ok,true);assert.deepEqual(r.findings,[]);assert.equal(r.budget.lights,1);
+});
+test("synthetic 00 Start outline with twelve walls two doors three lights passes",()=>{
+ // Synthetic outline with two genuine door openings, not traced artwork.
+ const points=[[.1,.1],[.3,.1],[.4,.1],[.6,.1],[.7,.1],[.9,.1],[.9,.9],[.7,.9],[.6,.9],[.4,.9],[.3,.9],[.1,.9],[.1,.6],[.1,.4]];
+ const walls=[],doors=[];
+ for(let i=0;i<points.length;i++){const edge=s(p(...points[i]),p(...points[(i+1)%points.length]));if(i===2||i===8)doors.push({...edge,state:"closed"});else walls.push(edge);}
+ assert.equal(walls.length,12);assert.equal(doors.length,2);
+ const r=run(config({walls,doors,lights:[light(p(.25,.5)),light(p(.5,.5)),light(p(.75,.5))]}),[p(.4,.5),p(.6,.5)]);
+ assert.equal(r.ok,true);assert.deepEqual(r.findings,[]);
+});
+test("deep frozen input remains unchanged and findings deterministic",()=>{
+ const freeze=o=>{if(o&&typeof o==="object"){Object.values(o).forEach(freeze);Object.freeze(o);}return o;};
+ const args=freeze({config:config({walls:[s(p(.1,.1),p(.4,.1)),s(p(.42,.1),p(.8,.1))]}),grid:{...grid},picture:{width:1000,height:1000},arrival:[p(.3,.4)]});
+ const before=JSON.stringify(args),a=check(args),b=check(args);assert.deepEqual(a,b);assert.equal(JSON.stringify(args),before);
+});
