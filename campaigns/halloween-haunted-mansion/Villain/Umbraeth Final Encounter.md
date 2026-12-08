@@ -14,6 +14,12 @@ DM-only runbook. Use [[Umbraeth Scaling]], [[Umbraeth Essence Powers]], [[Storyl
 - Build base HP, AC, damage, saves and resources from [[Umbraeth Scaling]]. Prepare five named power cards (active/suppressed, expiry and limited uses). Record actual damage dealt and healing spent per round. No bonus HP or abilities for duplicate or consumed Essences.
 - Place heroes and Umbraeth on accessible positions on existing hall map; ensure reachable routes, describe dim light and any safe bright areas before initiative. Alistair and Shadeclaw are narrative support, not extra unrestricted combatants. Allow heroes to inspect the five manifested powers and know the bottle tactic.
 
+## The Fifth Toll — transition into the entrance battle
+
+Follow [[00 Start#8b. The Fifth Toll — return with the final Essence]] after all committed groups are resolved and reunion rewards are reconciled. An early returning group may hear Alistair ask them to wait; no living hero is pulled from an unfinished lair. The toll is narrative only. After the final round closes once, verify five distinct bottled types remain and the DM explicitly confirms preparation and the party's ritual decision. Advance directly to midnight if early, lock the existing level and trust snapshot at summoning, and manifest Umbraeth at the altar on the original 00 Start entrance map. Retain the physical vials and all surviving effects under their existing rules. Describe the five manifested motifs, explain suppression and begin initiative only after staging. Do not create a separate battlefield or an additional ritual check.
+
+**Owner decision pending:** exact final-fight squares, the proposed twelve-round dawn countdown, and once-per-day Essence recharge at midnight. Existing rules and the narrative dawn deadline remain in force.
+
 ## Three narrative phases, one HP pool
 
 | Phase | Trigger | Read aloud / effect |
