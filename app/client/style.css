@@ -338,3 +338,7 @@ button:disabled { opacity: .4; cursor: default; }
 .clock-set select { width: auto; }
 button.danger { border-color: #c0392b; color: #ff7b6b; }
 #roomSceneBox { margin: 8px 0; font-size: 12px; }
+/* DM character list in groups (heroes, NPCs, monsters); a companion sits under its hero */
+.char-group { margin: 8px 0 2px; font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: var(--dim); }
+.char.comp { margin-left: 12px; border-left: 2px solid var(--line); }
+.roomrow .role-note { flex: 1; }
