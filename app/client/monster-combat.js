@@ -7,7 +7,7 @@ function renderMonsterCombat(){
  if(!isDM())return;
  const room=viewMap(), L=state.campaign?.L||1;
  const tokens=(state.tokens||[]).filter(t=>t.map===room&&["monster","villain"].includes(t.kind)&&!t.sheetId&&t.hp>0);
- const heroes=(state.sheets||[]).filter(s=>s.room===room);
+ const heroes=SheetRoles.heroes(state.sheets).filter(s=>s.room===room);
  const oldHero=$("#mcHero").value;
  encounterOptions($("#mcAttacker"),tokens.map((t,i)=>[t.id,t.name+" #"+(i+1)+" ("+t.hp+" HP)"]));
  encounterOptions($("#mcHero"),heroes.map(h=>[h.id,h.name]));
