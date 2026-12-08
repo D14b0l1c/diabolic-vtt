@@ -207,3 +207,20 @@ test("the list: a count, Remove last, Clear all, and a flat outline for each are
   q.click("areaUndo"); q.click("areaClear");
   assert.deepEqual(q.sent, []);
 });
+
+test("starting two-click alignment or either hand-made area dismisses the monster card", () => {
+  const p = page();
+  let calls = 0;
+  p.ctx.dismissMonsterPanel = () => { calls++; };
+  p.click("gridClickStart");
+  assert.equal(calls, 1);
+  p.click("gridClickCancel");
+  assert.equal(calls, 1);
+  for (const id of ["areaReveal", "areaHide"]) {
+    const before = calls;
+    p.click(id);
+    assert.equal(calls, before + 1, id);
+    p.click(id);
+    assert.equal(calls, before + 1, id + " off");
+  }
+});

@@ -83,6 +83,7 @@
     }
     if(next&&typeof Ruler==="object"&&Ruler.isOn())Ruler.set(false); // one way of dragging on the map at a time
     mode=next||null;drag=null;
+    if(mode&&typeof dismissMonsterPanel==="function")dismissMonsterPanel();
     render();
   }
   for(const k of ["reveal","hide"])buttons[k].onclick=()=>set(mode===k?null:k);

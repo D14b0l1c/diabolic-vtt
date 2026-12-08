@@ -123,6 +123,7 @@
       return;
     }
     placing=!!next;
+    if(placing&&typeof dismissMonsterPanel==="function")dismissMonsterPanel();
     if(placing&&typeof Ruler==="object"&&Ruler&&Ruler.isOn())Ruler.set(false); // measuring and placing both want the next press
     if(placing&&typeof RevealAreasPanel==="object"&&RevealAreasPanel)RevealAreasPanel.cancel(); // and so does an area drawn by hand (reveal-areas.js)
     addButton.setAttribute("aria-pressed",String(placing));

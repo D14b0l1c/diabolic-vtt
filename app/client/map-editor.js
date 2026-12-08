@@ -616,6 +616,7 @@
     opened(on){ // while editing nothing on the map is selected, so no click or arrow key can move a token
       $("#board").classList.toggle("map-editing",on);
       if(typeof HeroPreviewPanel==="object")HeroPreviewPanel.editing(on); // the DM's preview of a hero ends where the editor starts
+      if(on&&typeof dismissMonsterPanel==="function")dismissMonsterPanel();
       // the button that was pressed is about to be hidden: the keyboard goes on to the tools, or back to the Open button
       const at=document.activeElement,root=$("#mapEditor");
       if(at&&root&&typeof root.contains==="function"&&root.contains(at))focus=on?"tools":"open";

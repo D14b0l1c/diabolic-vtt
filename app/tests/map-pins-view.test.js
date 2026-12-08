@@ -288,3 +288,13 @@ test("placing steps aside for the wall editor, the two-click alignment, Measure 
   assert.ok(!e.stopped && !e.prevented); assert.equal(p.view.isPlacing(), false);
   assert.deepEqual([p.markers().length, p.el.pinCard.hidden, p.sent.length], [0, true, 0]);
 });
+
+test("Add a pin dismisses the monster card, turning it off does not", () => {
+  const p = page();
+  let calls = 0;
+  p.ctx.dismissMonsterPanel = () => { calls++; };
+  p.el.mapPinAdd.fire("click");
+  assert.equal(calls, 1);
+  p.el.mapPinAdd.fire("click");
+  assert.equal(calls, 1);
+});

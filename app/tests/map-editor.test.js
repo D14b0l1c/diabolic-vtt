@@ -1144,3 +1144,14 @@ test("a scripted session on the 00 Start picture: 12 walls, 2 doors and 3 lights
   assert.notEqual(engine.classify({ position: inside, darkvisionFeet: 0 }, norm(13.5, 8.5)), "unseen");
   assert.equal(engine.classify({ position: inside, darkvisionFeet: 0 }, norm(20.5, 1.5)), "unseen");
 });
+
+test("opening the wall editor dismisses the monster card, closing does not", async () => {
+  const p = page(server(), "dm");
+  let calls = 0;
+  p.ctx.dismissMonsterPanel = () => { calls++; };
+  p.part("Open").onclick(); await settle();
+  assert.ok(p.panel.session);
+  assert.equal(calls, 1);
+  p.part("Cancel").onclick();
+  assert.equal(calls, 1);
+});
