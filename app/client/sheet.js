@@ -123,7 +123,7 @@ $("#newChar").onclick = () => {
   sendTold({ type: "sheet", sheet: s }).then(r => { if (!r.ok && cur && cur.id === s.id) { dirty.clear(); closeSheet(); } }); // refused (the game is full): the sheet was never made
   openSheet(s.id);
 };
-$("#levelUp").onclick = () => send({ type: "levelUp" });
+$("#levelUp").onclick = () => { if (confirm("Give every hero one more level? This cannot be undone with one click.")) sendTold({ type: "levelUp" }); };
 // The DM puts an NPC or monster sheet on the map being viewed with the ordinary token "add", linked to the sheet so the health
 // bar works as it does for a hero. One token per sheet: an earlier one is taken off first. An NPC is placed visible (a companion
 // next to its hero when that hero is on this map); a monster is placed hidden, as the monster panel places campaign monsters.

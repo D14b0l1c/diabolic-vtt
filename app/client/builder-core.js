@@ -530,7 +530,24 @@
     return `<div class="bd-group" data-key="${esc(g.key)}"><h4>${esc(g.label)} ${counter}</h4>${g.help ? `<p class="hint">${esc(g.help)}</p>` : ""}${body}</div>`;
   }
 
-  const api = { ABILS, KEYS, STANDARD, POINTS, POINT_COST, STEPS, CUSTOM, LANGUAGES: LANGUAGES(), newBuild, suggestAbilities, derive, refOf, localId, title, esc, mod, signed,
+  // ----- saving -----
+  // The whole sheet the builder sends when it saves. opened is the copy made when the builder was opened, live the sheet as
+  // it is now (null for a new one), play the play state and revision this screen last received. The builder owns the build; everything else comes from the live sheet, so a note, a
+  // picture or a name somebody changed while the builder was open is not put back to what it was. The name typed in the
+  // builder counts when it was changed there. On a rebuild the hand-filled text is copied into Notes, from the live sheet.
+  function saveSheet({ opened, live, play, typed, fallback, build, isNew, rebuild }) {
+    const base = live || opened, copy = v => JSON.parse(JSON.stringify(v));
+    const name = (typed && typed !== opened.name ? typed : base.name || typed) || fallback;
+    const sheet = { ...copy(base), ...play, name, build, ...(isNew || !base.build || base.hp >= base.hpMax ? { hp: 999 } : {}) };
+    if (rebuild) { // keep what was typed on the hand-filled sheet
+      const kept = [["Class", base.cls], ["Race", base.race], ["Features", base.features], ["Spells", base.spells], ["Inventory", base.inventory]].filter(x => String(x[1] || "").trim()).map(x => x[0] + ": " + x[1]).join("\n");
+      if (kept) sheet.notes = ((base.notes ? base.notes + "\n\n" : "") + "From the sheet before the guided rebuild:\n" + kept).slice(0, 6000);
+      delete sheet.classes;
+    }
+    return sheet;
+  }
+
+  const api = { saveSheet, ABILS, KEYS, STANDARD, POINTS, POINT_COST, STEPS, CUSTOM, LANGUAGES: LANGUAGES(), newBuild, suggestAbilities, derive, refOf, localId, title, esc, mod, signed,
     raceOptions, raceHint, raceCustomFrom, classOptions, classRows, classHint, multiclassNeeds, addLevel, removeLevel, changeClass, subclassOptions, subclassDef, backgroundOptions, backgroundDef,
     groups, setChoice, toggle, pointCost, abilityIssues, abilityRows, setAbilityMethod, setAbility, improvementSlots, setImprovement, featOptions, hpRows, setHpRoll, setOverride,
     steps, formFields, customEntry, groupHtml };

@@ -24,14 +24,28 @@ function viewMap() { if (isDM()) return dmView || state.map; const p = playing()
 $("#name").value = me.name;
 fetch("/api/catalog").then(r => r.json()).then(c => { $("#title").textContent = c.title; if (c.cover) $("#cover").src = c.cover; document.title = c.title; });
 // Somebody who types no name is given one by the server that nobody else has: "Adventurer", "Adventurer 2", "Adventurer 3"...
+// The name is settled when the screen connects (the server's hello says which it is): two people joining at the same moment,
+// or a guest coming back to find the name taken, get different names. A guest name that is still in the name box on a later
+// visit is still a guest name.
 document.querySelectorAll("#join button").forEach(b => b.onclick = () => {
   const typed = $("#name").value.trim();
-  if (typed) return joinAs(typed, b.dataset.role);
-  fetch("/api/guest-name").then(r => (r.ok ? r.text() : "")).catch(() => "").then(n => joinAs(n.trim() || "Adventurer", b.dataset.role));
+  if (typed) return joinAs(typed, b.dataset.role, typed === localStorage.getItem("dvtt-guest"));
+  fetch("/api/guest-name").then(r => (r.ok ? r.text() : "")).catch(() => "").then(n => joinAs(n.trim() || "Adventurer", b.dataset.role, true));
 });
-function joinAs(name, role) {
-  me.name = name; me.role = role;
-  localStorage.setItem("dvtt-name", me.name);
+// this browser, so the server can tell a guest's own screens (a reconnect, a second tab) from somebody else's
+function deviceId() {
+  let id = localStorage.getItem("dvtt-device");
+  if (!id) { id = "d" + Date.now().toString(36) + Math.random().toString(36).slice(2, 12); localStorage.setItem("dvtt-device", id); }
+  return id;
+}
+function setName(name, guest) {
+  me.name = name; me.guest = !!guest;
+  localStorage.setItem("dvtt-name", name);
+  if (guest) localStorage.setItem("dvtt-guest", name); else localStorage.removeItem("dvtt-guest");
+  $("#me").textContent = `${me.name} (${me.role === "dm" ? "DM" : "Player"})`;
+}
+function joinAs(name, role, guest) {
+  me.role = role; setName(name, guest);
   $("#join").hidden = true; $("#app").hidden = false;
   document.body.classList.toggle("dm", me.role === "dm");
   $("#me").textContent = `${me.name} (${me.role === "dm" ? "DM" : "Player"})`;
@@ -47,9 +61,12 @@ addEventListener("load", () => { const q = new URLSearchParams(location.search),
 
 // ---------- live connection ----------
 function connect() {
-  const es = window.es = new EventSource(`/api/events?role=${me.role}&name=${encodeURIComponent(me.name)}`);
+  const es = window.es = new EventSource(`/api/events?role=${me.role}&name=${encodeURIComponent(me.name)}` + (me.guest ? `&guest=1&device=${encodeURIComponent(deviceId())}` : ""));
   es.onmessage = e => {
     const m = JSON.parse(e.data);
+    // The server gave this guest another name (the one asked for is somebody else's): take it and connect again under it, so
+    // that a later reconnect asks for the new name and not the old one.
+    if (m.type === "hello" && me.guest && m.you && m.you.name && m.you.name !== me.name) { es.close(); setName(m.you.name, true); return connect(); }
     if (m.type === "hello") { toldPlaying = null; catalog = m.catalog; state = m.state; $("#gtitle").textContent = catalog.title; renderCatalog(); renderMap(true); renderSheets(); renderMonster(); $("#log").innerHTML = ""; m.state.chat.forEach(e => addLog(e, true)); renderAll(); }
     if (m.type === "state") { const changed = m.state.map !== state.map; state = m.state; renderState(changed); }
     if (m.type === "mapConfiguration" && typeof refreshMapConfiguration === "function") refreshMapConfiguration(viewMap(), true);

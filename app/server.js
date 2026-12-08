@@ -483,6 +483,15 @@ function guestName() {
   const taken = new Set([...[...clients].map(c => c.name), ...state.sheets.map(s => s.owner)]);
   for (let n = 1; ; n++) { const name = n > 1 ? "Adventurer " + n : "Adventurer"; if (!taken.has(name)) return name; }
 }
+// The name a guest (somebody who typed none) connects under, settled at the moment of connecting, when the server knows who
+// is here. The name the screen asks for is kept unless another screen is connected under it: two people who asked for a
+// name at the same moment, or a guest who comes back after the name was given to somebody else, would otherwise share it and
+// with it each other's heroes. device tells a person's own screens apart from other people's: the same browser reconnecting,
+// or a second tab, keeps its name.
+function guestNameFor(wanted, device) {
+  const others = [...clients].filter(c => !(device && c.device === device));
+  return wanted && !others.some(c => c.name === wanted) ? wanted : guestName();
+}
 function presence() { broadcast({ type: "presence", users: presenceUsers() }); }
 
 function roll(expr, adv) {
@@ -630,6 +639,21 @@ function initStep(it, dir) {
   else if (it.turn <= 0 && it.round <= 1) return; // the first turn of round 1: there is nothing before it
   else { it.turn--; if (it.turn < 0) { it.turn = it.order.length - 1; it.round = Math.max(1, it.round - 1); } }
 }
+// Entries leave a tracker (a token was removed, a sheet deleted, a hero walked into another room, the DM took one out).
+// Whoever has the turn keeps it. When the one whose turn it was leaves, the turn passes to the next one still in the order;
+// after the last, that is the first, and a new round begins. Nobody gets a second turn out of somebody else leaving.
+function initDrop(it, gone) {
+  if (!it || !Array.isArray(it.order)) return;
+  const kept = it.order.filter(o => !gone(o));
+  if (kept.length === it.order.length) return;
+  const cur = it.order[it.turn], after = it.order.slice(it.turn + 1);
+  it.order = kept;
+  if (it.waiting || !kept.length || !cur) { it.turn = 0; return; } // nobody has the turn yet, or nobody is left
+  if (kept.includes(cur)) { it.turn = kept.indexOf(cur); return; }
+  const next = after.find(o => kept.includes(o));
+  if (next) it.turn = kept.indexOf(next);
+  else { it.turn = 0; it.round = (Number(it.round) || 1) + 1; }
+}
 function initAnnounce(entries) {
   const heroes = entries.filter(e => e.hero), others = entries.filter(e => !e.hero);
   const fmt = e => `${e.name} ${e.value} (d20 ${e.die}${e.mod >= 0 ? "+" : ""}${e.mod})`;
@@ -673,7 +697,7 @@ function act(a) {
       if ((dm || t.kind === "player") && Array.isArray(a.conds)) t.conds = [...new Set(a.conds.filter(c => CONDS.includes(c)))];
       break;
     }
-    case "remove": state.tokens = state.tokens.filter(t => t.id !== a.id); for (const it of Object.values(state.init)) it.order = it.order.filter(o => o.tokenId !== a.id); break;
+    case "remove": dropTokens(state.tokens.filter(t => t.id === a.id)); break;
     // which hero a player's screen shows: told to the DM's Online list, not saved, no state change
     case "playing": {
       if (dm) return;
@@ -865,9 +889,7 @@ function act(a) {
     }
     case "sheetDelete": {
       const x = state.sheets.find(x => x.id === a.id); if (!x) return;
-      const gone = state.tokens.filter(t => t.sheetId === x.id).map(t => t.id);
-      state.sheets = state.sheets.filter(y => y !== x); state.tokens = state.tokens.filter(t => t.sheetId !== x.id);
-      for (const it of Object.values(state.init)) it.order = it.order.filter(o => !gone.includes(o.tokenId));
+      state.sheets = state.sheets.filter(y => y !== x); dropTokens(state.tokens.filter(t => t.sheetId === x.id));
       chat({ sys: true, text: `${x.name} was removed from the game.` }); break;
     }
     case "grid": {
@@ -885,31 +907,39 @@ function act(a) {
     }
     case "levelUp": {
       if (!dm || !state.sheets.length) return;
-      const notes = [];
+      const notes = [], gained = [], skipped = []; // skipped: the heroes who got no level, each with the reason
       state.sheets.forEach(x => {
-        if (x.role || x.level >= 20) return; // heroes only
-        if (x.build) { // a built hero gains the level in its build; hit points are not refilled
-          try {
+        if (x.role) return; // heroes only
+        if (x.level >= 20) { skipped.push(`${x.name} (already level 20)`); return; }
+        const before = JSON.parse(JSON.stringify(x));
+        try {
+          if (x.build) { // a built hero gains the level in its build; hit points are not refilled
             const build = BuildSheet.cleanBuild(BuildSheet.levelUp(x.build)), next = { ...x, build }, hpMaxFrom = x.hpMax;
             const derived = BuildSheet.applyBuild(next, deriveCatalogs()); Object.assign(x, next);
-            x.rev = (x.rev || 0) + 1;
             notes.push({ sheet: x, text: levelNote(x.name, { to: x.level, hpMaxFrom, hpMaxTo: x.hpMax, proficiency: derived.proficiencyBonus }) });
+          } else {
+            // Any other hero: the level, and with it the hit points and the quick builder's attack bonuses (engine/legacy-level.js).
+            if (Array.isArray(x.classes) && x.classes.length) {
+              // Party-wide advancement goes to the starting class; players can edit it later.
+              const classes = x.classes.map((c, i) => ({ ...c, level: c.level + (i === 0 ? 1 : 0) }));
+              applyHeroClasses(x, classes);
+            } else x.level = Math.min(20, x.level + 1);
+            const Legacy = require("./engine/legacy-level.js");
+            notes.push({ sheet: x, text: Legacy.note(x.name, Legacy.relevel(before, x)) });
           }
-          catch (e) { console.error("level up", x.name, e.message); }
-          return;
+          x.rev = (x.rev || 0) + 1; gained.push(x.name);
+        } catch (e) {
+          // this hero stays exactly as it was; the others still get their level, and the DM is told who did not
+          for (const k of Object.keys(x)) delete x[k];
+          Object.assign(x, before);
+          if (typeof console === "object") console.error("level up", x.name, e.message);
+          skipped.push(`${x.name} (${e.message})`);
         }
-        // Any other hero: the level, and with it the hit points and the quick builder's attack bonuses (engine/legacy-level.js).
-        const before = JSON.parse(JSON.stringify(x));
-        if (Array.isArray(x.classes) && x.classes.length) {
-          // Party-wide advancement goes to the starting class; players can edit it later.
-          const classes = x.classes.map((c, i) => ({ ...c, level: c.level + (i === 0 ? 1 : 0) }));
-          applyHeroClasses(x, classes);
-        } else x.level = Math.min(20, x.level + 1);
-        const Legacy = require("./engine/legacy-level.js");
-        notes.push({ sheet: x, text: Legacy.note(x.name, Legacy.relevel(before, x)) });
-        x.rev = (x.rev || 0) + 1;
       });
-      chat({ sys: true, text: `The Essence surges through the party: every hero gains a level!` });
+      if (!gained.length && !skipped.length) throw Error("There are no heroes yet, so nobody gains a level.");
+      // "every hero" is only said when it is true; otherwise the heroes who gained a level are named
+      if (gained.length) chat({ sys: true, text: skipped.length ? `The Essence surges through the party: ${gained.join(", ")} ${gained.length > 1 ? "gain" : "gains"} a level!` : `The Essence surges through the party: every hero gains a level!` });
+      if (skipped.length) chat({ sys: true, secret: true, text: `🔒 No level gained: ${skipped.join("; ")}. ${skipped.length > 1 ? "Their sheets are" : "That sheet is"} unchanged; raise the level on the sheet or in the guided builder.` });
       tellLevel(notes); break;
     }
 
@@ -920,6 +950,7 @@ function act(a) {
       if (state.campaign.round >= ROUNDS) throw Error(`All ${ROUNDS} expedition rounds are played: the Devil's Die is not rolled again.`);
       // teams: which heroes travel together, e.g. [["id1","id2"],["id3"]]; without it, just a number of groups
       const ids = new Set(state.sheets.filter(s => !s.role).map(s => s.id)), seen = new Set();
+      if (!ids.size) throw Error("There are no heroes yet, so there is nobody to roll the Devil's Die for. Make a hero first.");
       let teams = (Array.isArray(a.teams) ? a.teams : []).slice(0, 6).map(t => (Array.isArray(t) ? t : []).filter(id => ids.has(id) && !seen.has(id) && seen.add(id))).filter(t => t.length);
       // the usual way: neither teams nor a number of groups is sent, and the stored group numbers decide. Each group keeps its number.
       let numbers = null;
@@ -1086,8 +1117,7 @@ function act(a) {
     }
     case "initRemove": {
       const it = state.init[a.map]; if (!dm || !it) return;
-      const cur = it.order[it.turn]; it.order = it.order.filter(o => o.id !== a.id);
-      it.turn = cur && it.order.includes(cur) ? it.order.indexOf(cur) : Math.min(it.turn, Math.max(0, it.order.length - 1)); break;
+      initDrop(it, o => o.id === a.id); break;
     }
     case "initNext": case "initPrev": {
       const it = state.init[a.map]; if (!dm || !it || !it.order.length || it.waiting) return; // no turns while rolls are awaited
@@ -1309,7 +1339,12 @@ function companionHero(sh) { return (sh && sh.role === "npc" && sh.companionOf &
 function companionOwner(t) { const hero = t.sheetId && companionHero(state.sheets.find(s => s.id === t.sheetId)); return hero ? hero.owner : null; }
 // Every way a hero changes room goes through here: the hero's sheet and token move, and each companion's sheet moves the same
 // way. A companion's token that is on a map is put on a free square next to the hero; one the DM never placed stays unplaced.
+// A hero who leaves a room leaves that room's fight: the hero's entry and the companions' come out of every other room's
+// initiative order (the turn moves on as for any entry that leaves).
 function moveHero(sh, map) {
+  const party = new Set([sh.id, ...state.sheets.filter(c => companionHero(c) === sh).map(c => c.id)]);
+  const leaving = new Set(state.tokens.filter(t => party.has(t.sheetId)).map(t => t.id));
+  for (const [room, it] of Object.entries(state.init || {})) if (room !== map) initDrop(it, o => leaving.has(o.tokenId));
   sh.room = map; putSheetToken(sh, map);
   const ht = state.tokens.find(t => t.sheetId === sh.id) || {};
   for (const c of state.sheets) {
@@ -1327,10 +1362,7 @@ function dropTokens(gone) {
   if (!gone.length) return;
   const ids = new Set(gone.map(t => t.id));
   state.tokens = state.tokens.filter(t => !ids.has(t.id));
-  for (const it of Object.values(state.init || {})) {
-    const cur = it.order[it.turn]; it.order = it.order.filter(o => !ids.has(o.tokenId));
-    it.turn = cur && it.order.includes(cur) ? it.order.indexOf(cur) : Math.min(it.turn, Math.max(0, it.order.length - 1));
-  }
+  for (const it of Object.values(state.init || {})) initDrop(it, o => ids.has(o.tokenId));
 }
 function removeDefeated(map) {
   const gone = state.tokens.filter(t => t.map === map && isFoeToken(t) && Number.isFinite(t.hp) && t.hp <= 0);
@@ -1520,8 +1552,10 @@ http.createServer((req, res) => {
 function route(req, res, url, p) {
   if (p === "/api/events") {
     res.writeHead(200, { "Content-Type": "text/event-stream", "Cache-Control": "no-cache", Connection: "keep-alive" });
-    const c = { res, dm: url.searchParams.get("role") === "dm", name: clean(url.searchParams.get("name")) };
-    send(c, { type: "hello", catalog: catalogFor(c), state: { ...viewFor(c), chat: state.chat.filter(e => canSee(e, c)) } });
+    const c = { res, dm: url.searchParams.get("role") === "dm", name: clean(url.searchParams.get("name")), device: clean(url.searchParams.get("device"), 40) };
+    if (url.searchParams.get("guest") === "1") c.name = guestNameFor(c.name, c.device);
+    // you: the name this screen is connected under (a guest's may differ from the one it asked for)
+    send(c, { type: "hello", you: { name: c.name }, catalog: catalogFor(c), state: { ...viewFor(c), chat: state.chat.filter(e => canSee(e, c)) } });
     clients.add(c); presence(); req.on("close", () => { clients.delete(c); presence(); }); return;
   }
   const lt = p.match(/^\/letter\/([A-Z0-9_])-(\d{1,3})\.svg$/);

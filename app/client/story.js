@@ -112,7 +112,8 @@ $("#tracker").addEventListener("click", e => {
   if (a === "dieRoll") {
     if (e.target.disabled || r >= Expedition.ROUNDS) return;
     if (state.expedition && state.expedition.round === r + 1 && !confirm("This round's Devil's Die was already rolled. Roll again?")) return;
-    return send({ type: "expedition" }); // the stored group numbers decide who goes together
+    // the stored group numbers decide who goes together; a refusal (no heroes yet, all rounds played) is shown
+    return (typeof sendTold === "function" ? sendTold : send)({ type: "expedition" });
   }
   if (a === "rplus") {
     // the same check as the "After the fight" checklist: who is still in a lair, in a fight or not through their door yet
