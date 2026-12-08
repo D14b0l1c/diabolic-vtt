@@ -27,7 +27,7 @@ Use the arrows under **Move the grid** for one-pixel adjustments (Shift for a qu
 
 ## 3. Give the picture a perimeter
 
-**Click:** Choose **Edit walls and lights**. With the editor open, choose **Walls around the whole picture**. Use this when the picture edges really are the cellar's boundaries.
+**Click:** Choose **Edit walls and lights**. With the editor open, choose **Walls around the whole picture**. Use this when the picture edges really are the cellar's boundaries. If the picture has a margin around the building, draw the building's own outer wall with **Room (R)** instead of **Walls around the whole picture**.
 
 **See:** Four red walls run along the picture edges, including any incomplete grid strip. The button becomes greyed when all four are present. Players do not see the setup lines.
 
@@ -37,7 +37,7 @@ Use the arrows under **Move the grid** for one-pixel adjustments (Shift for a qu
 
 **Click:** Set **Snap to** to **Grid crossings**. Choose **Room (R)**, press one corner of the enclosed storage area, drag to its opposite corner and release. Two clicks also work. Choose **Wall (W)** for any separate partition that follows the artwork: click the first endpoint and then each corner. Press Escape to finish the wall chain. Hold Space and drag to pan the picture.
 
-**See:** A dashed rectangle previews the room, then four red walls appear together on release. Existing shared walls are not doubled. A single-wall chain follows your clicked corners. Use **Select / Move (V)** to inspect or adjust an endpoint.
+**See:** A dashed rectangle previews the room, then four red walls appear together on release. Existing shared walls are not doubled. A single-wall chain follows your clicked corners. The closed storage room has no door yet, so **Check this room** shows **Advice: A closed room has no door. Nobody can see into it or walk in.** until step 5 gives it a door. Use **Select / Move (V)** to inspect or adjust an endpoint.
 
 **Mistake and recovery:** Drawing over a decorative shelf as though it were an opaque partition hides more than intended. Undo the last edit, or select the unwanted line and choose **Delete (Del)**. Undo removes a whole room in one step. Leave paths open where the artwork shows them. A zero-width or zero-height room adds nothing.
 
@@ -79,7 +79,7 @@ For the practice exercise, close the door and select it. Tick **Locked**, then *
 
 **Click:** In **Light in the room**, choose **Dark** for this torch-lit cellar. Bright and Dim are also available for rooms that already have ambient light. Read **Check this room** before saving. Click any **Fix:** line to locate the affected geometry where possible; review **Advice:** as well. Correct problems, then choose **Save walls and lights**.
 
-**See:** The checker updates as you edit and the counts describe your walls, door and light. A clean check can read **Ready to switch vision on, with 0 pieces of advice.** Saving closes the editor and publishes the setup; it does not turn vision on.
+**See:** The checker updates as you edit and the counts describe your walls, door and light. With the storage door added in step 5, its doorless-room advice is gone, and a clean check can read **Ready to switch vision on, with 0 pieces of advice.** Saving closes the editor and publishes the setup; it does not turn vision on.
 
 **Mistake and recovery:** Leaving the ambient setting at Bright makes the torch unnecessary for visibility. Reopen **Edit walls and lights**, choose Dark and save again. Before a save, Undo reverses an edit, and **Cancel** discards the draft after confirmation. After a save, correct the saved setup in a new editing session; do not assume the previous undo history is still available.
 
