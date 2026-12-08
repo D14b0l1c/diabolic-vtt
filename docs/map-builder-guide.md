@@ -62,7 +62,71 @@ Darkvision lets a hero see in darkness within its range. It also improves dim li
 
 Place walls on grid lines and tokens on square centres. A token exactly on a wall or closed door can see and be seen from either side, unless another barrier or lighting prevents it.
 
-At this version, a vision setup can be supplied in the saved map configuration. There is not yet a drawing panel for making these walls, doors, windows and lights in the browser.
+## Edit walls and lights
+
+Open the **Map** tab and select the room. Once the picture is loaded, choose **Edit walls and lights**. The editor loads the saved setup for that room. Line up the grid first so that light distances and drawing guides are accurate.
+
+### Drawing tools
+
+Choose a tool by clicking its button or pressing its letter key.
+
+| Tool | Key | How to use it |
+| --- | --- | --- |
+| Select / Move | V | Select an item. Drag the whole line or one of its ends. Drag a light to move it. |
+| Wall | W | Click the start, then click each corner in turn. |
+| Door | D | Click the two ends of a door. New doors start closed. |
+| Window | N | Click the two ends of a window. |
+| Light | L | Click where the light source belongs. |
+| Delete | X | Click an item to remove it. |
+
+Walls continue from the last corner you clicked. Double-click or press Escape to stop the chain. Doors and windows are drawn one at a time.
+
+In Select / Move, press Delete or Backspace to remove the selected item. Use the arrow keys to move it one step. Hold Space and drag to move the map instead of drawing.
+
+Walls are red, doors orange and windows blue. Lights are yellow. Players never see these editor lines or the light outlines.
+
+### Snap to the grid
+
+Choose **Snap to** to control where points land:
+
+- **Grid crossings:** where the grid lines meet.
+- **Half squares:** points spaced half a square apart.
+- **Square centres:** the middle of each square.
+- **Off:** place points freely.
+
+Nearby existing line ends also help you join lines exactly. Hold Alt to bypass snapping for a click or drag. Arrow keys move a selected item by one square, or half a square in Half squares mode. With Alt held or snapping off, each arrow step is one picture pixel.
+
+### Set up lights
+
+Choose **Light in the room** to set the ambient light to Bright, Dim or Dark.
+
+Before placing a light, enter its two distances under **Next light**. Both are measured in feet from the source. The defaults are 20 feet of bright light and 40 feet of dim light. Dim must reach at least as far as bright.
+
+Choose Light (L) and click the map. The solid circle shows the bright reach. The dashed circle shows the outer dim reach. Select an existing light to change its two distances or move it.
+
+### Put a door in a wall
+
+Use Select / Move (V). Click the wall where the opening should go. Choose **Put a door here**. The editor splits the wall and makes a door one square wide where space permits. If the line is too short, the whole line becomes a door. The new door starts closed.
+
+You can also select a line and choose **Make it a wall**, **Make it a door** or **Make it a window**. This changes its type without moving its ends. Use **Open this door** or **Close this door** to set a selected door's state in the editor.
+
+### Undo, redo and check the status
+
+Use **Undo** (Ctrl+Z) to reverse an edit. Use **Redo** (Ctrl+Y or Ctrl+Shift+Z) to restore it. On a Mac, use Command instead of Ctrl. Up to 100 editing steps are kept.
+
+The status line counts walls, doors, windows and lights. It also shows how many more lights still fit and whether changes are unsaved. If a change exceeds a limit, the editor refuses it and shows a message. Simplify the room or remove lights before trying again.
+
+### Save or cancel
+
+Choose **Save walls and lights** to publish the setup. Saving does not switch vision on automatically. Until saved, drawing changes stay in the editor.
+
+Choose **Cancel** to leave without saving. If there are unsaved changes, the editor asks before discarding them. It also asks before leaving the room with unsaved changes. Closing or reloading the page may show a browser warning.
+
+### Open and close doors during play
+
+Outside the editor, the DM sees saved door lines and round door markers. Click a round marker to open or close that door. You can also focus the marker and press Enter or Space. The marker and line change to show the door's state.
+
+Door changes are saved. With room vision on, the server updates what heroes can see. Players never see the DM's door markers or setup lines.
 
 ## Limits
 
@@ -95,8 +159,6 @@ Vision starts off unless the DM has saved an enabled preference for that room. S
 
 Select the room in the **Map** tab. If a vision setup exists, the vision checkbox becomes available. Check it to switch vision on for that room. Uncheck it to switch vision off.
 
-The current checkbox still says **Switch vision on for this map (not active in play yet)**. That wording is out of date: the server already filters tokens when vision is enabled, the setup is valid and the picture dimensions are known.
-
 With vision on:
 
 - Each player screen sees the tokens its selected hero can see, plus its own hero and companions if not hidden.
@@ -114,12 +176,12 @@ Use a player screen to check the result. The DM screen is not a preview of the h
 
 As of this version:
 
-- The interactive drawing panel for walls, doors, windows and lights is not connected.
-- Doors cannot yet be opened or closed using that editor panel.
 - Darkness drawing code exists, but the player map does not yet use it to cover unseen parts of the picture.
 - Exploration history calculations exist, but persistent exploration and fog display are not connected to play.
 - Walls and windows do not yet prevent a token from being dragged through them.
 - The room setup checker is not yet connected.
+- Drawing in the editor needs a mouse or touch. There is no keyboard-only drawing mode yet.
+- Two DMs editing the same room do not merge their changes. The last save wins.
 
 The map builder does not automatically trace the artwork or create vision setups for every campaign room. Aligning the grid alone does not create walls or lights.
 
