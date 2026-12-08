@@ -77,3 +77,13 @@ test("checker budget agrees with engine on five valid fixtures",()=>{
    assert.equal(remainingLights,Math.max(0,expected.maxLights-expected.lights));
  }
 });
+
+test("arrival separation is reported once for the room with every affected point",()=>{
+ const arrival=[p(.2,.2),p(.2,.4),p(.2,.6),p(.2,.8),p(.8,.3),p(.8,.7)];
+ const c=config({walls:[s(p(.5,0),p(.5,1))]});
+ const r=run(c,arrival),findings=r.findings.filter(f=>f.code==="arrival-separated");
+ assert.equal(findings.length,1);
+ assert.deepEqual(findings[0],{level:"advice",code:"arrival-separated",text:"Some heroes would arrive out of sight of each other.",where:{indices:[0,1,2,3,4,5],points:arrival}});
+ assert.equal(run(c,arrival.slice(0,4)).findings.filter(f=>f.code==="arrival-separated").length,0);
+ const invalid=run(c,[...arrival,p(-1,.5)]).findings.find(f=>f.code==="arrival-separated");assert.deepEqual(invalid.where.points,arrival);
+});
