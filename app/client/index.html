@@ -237,6 +237,15 @@
           <label>Squares across <input type="number" id="gridCols" min="5" max="120"></label></div>
       </section>
       <section>
+        <h3>Upload battle map</h3>
+        <form id="mapUploadForm">
+          <label>Map name <input id="mapUploadName" maxlength="80" placeholder="Custom map"></label>
+          <label class="upload">Choose map image <input type="file" id="mapUploadFile" accept="image/png,image/jpeg,image/webp" required></label>
+          <button id="mapUploadSubmit" type="submit" class="mini">Upload map</button>
+          <small id="mapUploadStatus" role="status" aria-live="polite">PNG, JPEG or WebP, up to 20 MB. Original artwork is preserved.</small>
+        </form>
+      </section>
+      <section>
         <h3>Monsters</h3>
         <select id="monsters"></select>
       </section>

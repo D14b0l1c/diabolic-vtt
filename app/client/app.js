@@ -294,8 +294,8 @@ function renderCatalog() {
   const bk = catalog.books || [];
   $("#booksBox").hidden = !bk.length;
   $("#books").innerHTML = bk.map(b => `<a class="book" href="${b.url}" target="_blank" rel="noopener">${esc(b.name)}</a>`).join("");
-  $("#maps").innerHTML = catalog.maps.map(m => `<option value="${m.url}">${m.name}</option>`).join("");
-  $("#maps").value = state.map;
+  $("#maps").innerHTML = catalog.maps.map(m => `<option value="${esc(m.url)}">${esc(m.name)}</option>`).join("");
+  $("#maps").value = viewMap();
   $("#maps").onchange = e => jumpTo(e.target.value);
   $("#allHere").onclick = () => send({ type: "map", url: viewMap() });
   $("#monsters").innerHTML = `<option value="">Pick a monster to see its stats...</option>` +
@@ -313,6 +313,24 @@ function renderCatalog() {
   if (!pal.children.length) pal.innerHTML = `<span class="hint" style="grid-column:1/-1">No tokens yet. Make one from any picture below.</span>`;
   $("#storyRoom").textContent = "";
 }
+$("#mapUploadForm").onsubmit = async e => {
+  e.preventDefault();
+  if (!isDM()) return;
+  const file = $("#mapUploadFile").files[0], status = $("#mapUploadStatus"), button = $("#mapUploadSubmit");
+  if (!file) return;
+  if (file.size > 20e6) { status.textContent = "Map exceeds 20 MB."; return; }
+  button.disabled = true; status.textContent = "Uploading map...";
+  try {
+    const name = ($("#mapUploadName").value.trim() || file.name.replace(/\.[^.]+$/, "")).replace(/[^\w -]/g, "").slice(0,80) || "Custom map";
+    const r = await fetch("/api/map-upload", { method: "POST", headers: { "Content-Type": file.type || "application/octet-stream", "X-Role": me.role, "X-Name": me.name, "X-Map-Name": name }, body: file });
+    if (!r.ok) throw Error(await r.text());
+    const map = await r.json();
+    if (!catalog.maps.some(m => m.url === map.url)) catalog.maps.push(map);
+    renderCatalog(); jumpTo(map.url);
+    e.target.reset(); status.textContent = "Map uploaded. Adjust Squares across to match your artwork.";
+  } catch (err) { status.textContent = "Upload failed: " + err.message; }
+  finally { button.disabled = false; }
+};
 $("#uploadPlayer").onchange = e => $("#upload").onchange(e);
 $("#upload").onchange = async e => {
   const f = e.target.files[0]; e.target.value = ""; if (!f) return;
