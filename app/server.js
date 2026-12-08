@@ -16,6 +16,7 @@ const Exploration = require("./engine/exploration.js");
 const ExplorationStore = require("./engine/exploration-store.js");
 const HeroPreview = require("./engine/hero-preview.js");
 const CarriedLight = require("./engine/carried-light.js");
+const RevealAreas = require("./engine/reveal-areas.js");
 
 const PORT = Number(process.env.PORT || 3000);
 const CONTENT = path.resolve(process.env.CONTENT_DIR || "/content"); // campaign pack (read-only)
@@ -219,7 +220,7 @@ function catalog() {
 }
 
 // ---------- state ----------
-let state = { visionEnabled: {}, map: null, tokens: [], chat: [], sheets: [], grid: {}, groups: [], init: {}, progress: {}, visits: {}, expedition: null, encounterRolls: [], monsterCombatRolls: [],
+let state = { visionEnabled: {}, revealAreas: {}, map: null, tokens: [], chat: [], sheets: [], grid: {}, groups: [], init: {}, progress: {}, visits: {}, expedition: null, encounterRolls: [], monsterCombatRolls: [],
   teams: {}, sent: [], fought: {}, // expedition group per hero id (1-6) · groups sent into a lair and not back yet · rooms fought in this round
   carriedLights: {}, // the light each hero carries: hero sheet id -> a key of engine/carried-light.js sources(); no entry: none
   campaign: { round: 0, trust: 0, essences: [], clues: [false, false, false, false, false], lockL: null } };
@@ -261,6 +262,12 @@ function setAsideState(reason) {
   }
 }
 if (!state.visionEnabled || typeof state.visionEnabled !== "object" || Array.isArray(state.visionEnabled)) state.visionEnabled = {};
+// The areas the DM revealed or hid by hand: map url -> list of patches (engine/reveal-areas.js). A list that cannot be read
+// is left out and said; a save from before this has none.
+for (const [url, list] of Object.entries(state.revealAreas)) {
+  try { const kept = RevealAreas.validate(list); if (kept.length) state.revealAreas[url] = kept; else delete state.revealAreas[url]; }
+  catch (e) { delete state.revealAreas[url]; console.warn("Saved hand-made areas for " + url + " could not be used and were left out. " + e.message); }
+}
 if (!state.map) { const m = catalog().maps[0]; state.map = m ? m.url : null; }
 state.tokens.forEach(t => { if (!t.map) t.map = state.map; });
 state.sheets.forEach(s => { if (!s.room) s.room = state.map; });
@@ -664,7 +671,55 @@ function sightShapeFor(url, v, viewers) {
       kept.set(key, shape);
     }
   }
-  return { map: url, ...(shape || { ambient: "dark", see: [] }) };
+  const areas = areasFor(url, v);
+  if (areas && !areas.hidden) shape = false; // hidden areas that cannot be worked out in squares: the whole room is dark
+  return { map: url, ...(shape || { ambient: "dark", see: [] }), ...(areas && areas.hide ? { hide: areas.hide } : {}) };
+}
+// ----- areas the DM reveals or hides by hand (engine/reveal-areas.js, state.revealAreas) -----
+// They change what players are sent on a map vision is applied to, and nothing else: not the DM's view, not a map with vision
+// off, and not the stored exploration. For one map, null when it has none; otherwise, kept with the map's prepared engine
+// until the list or the engine is another one: hidden, the squares a hide patch covers (never seen now, whatever a later
+// reveal patch says of them: RevealAreas.apply) · hide, the same as the one line of text a screen is sent in its sight, so
+// that it draws them dark · rects, the hide rectangles. hidden is null when the squares cannot be had (a grid of more than
+// 120 squares a side): then the room is drawn dark and tokens are withheld by the rectangles alone.
+function areasFor(url, v) {
+  const list = state.revealAreas[url];
+  if (!list || !list.length || v.failed) return null;
+  if (v.areas && v.areas.list === list) return v.areas;
+  const a = v.areas = { list, rects: list.filter(p => p.kind === "hide").map(p => p.rect), hidden: new Set(), hide: undefined, explored: new Map() };
+  if (a.rects.length) try {
+    const blank = Exploration.empty(v.grid), every = Array.from({ length: blank.cols * blank.rows }, (_, i) => i);
+    const left = new Set(RevealAreas.apply({ patches: list, seen: every, explored: blank, grid: v.grid }).seen);
+    a.cols = blank.cols; a.rows = blank.rows;
+    for (const i of every) if (!left.has(i)) a.hidden.add(i);
+    if (a.hidden.size) a.hide = Exploration.encode(Exploration.add(blank, a.hidden));
+  } catch (e) { a.hidden = null; console.error("Hidden areas could not be worked out for " + url + ": players are shown that room dark. " + (e && e.message)); }
+  return a;
+}
+// Is this token in a hidden area? Its centre, and for a token of several squares the centre of each square it covers, is
+// looked up in the hide rectangles and in the hidden squares.
+function inHiddenArea(areas, v, t) {
+  if (!areas || !areas.rects.length) return false;
+  const g = v.grid, sq = g.squareSizePx === undefined ? g.width / g.squaresAcross : g.squareSizePx, ox = g.offsetXPx || 0, oy = g.offsetYPx || 0;
+  const n = Math.min(Math.max(1, Math.round(Number(t.size) || 1)), 12);
+  for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
+    const x = t.x + (i - (n - 1) / 2) * sq / g.width, y = t.y + (j - (n - 1) / 2) * sq / g.height;
+    if (areas.rects.some(r => x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h)) return true;
+    const col = Math.floor((x * g.width - ox) / sq), row = Math.floor((y * g.height - oy) / sq);
+    if (areas.hidden && col >= 0 && row >= 0 && col < areas.cols && row < areas.rows && areas.hidden.has(row * areas.cols + col)) return true;
+  }
+  return false;
+}
+// A set of explored squares as a screen is sent it, as one line of text: without the squares of a hide patch and with those
+// of a reveal patch, the later patch winning. The stored exploration is not changed by it.
+function exploredText(url, v, squares) {
+  const text = Exploration.encode(squares), areas = areasFor(url, v);
+  if (!areas) return text;
+  if (!areas.explored.has(text)) {
+    if (areas.explored.size >= 64) areas.explored.clear();
+    areas.explored.set(text, Exploration.encode(RevealAreas.apply({ patches: areas.list, seen: [], explored: squares, grid: v.grid }).explored));
+  }
+  return areas.explored.get(text);
 }
 // ----- exploration: the squares each hero has seen so far on the maps vision is applied to -----
 // Recorded whenever views are about to be sent (explore), for every hero with a shown token on such a map, from the same
@@ -687,7 +742,8 @@ function explore(maps) {
       try {
         const kept = v.squares || (v.squares = new Map());
         if (!kept.has(key)) { if (kept.size >= 64) kept.clear(); kept.set(key, Exploration.squaresSeen({ engine: v.engine, grid: v.grid, viewer })); }
-        next = ExplorationStore.record(next, { map: url, heroId: h.id, grid: v.grid, squares: kept.get(key) });
+        const areas = areasFor(url, v), hidden = areas && areas.hidden; // what the DM hid is not seen, so it is not explored either
+        next = ExplorationStore.record(next, { map: url, heroId: h.id, grid: v.grid, squares: hidden && hidden.size ? kept.get(key).filter(i => !hidden.has(i)) : kept.get(key) });
       } catch (e) {
         const text = "Exploration is not recorded for " + url + ": " + (e && e.message);
         if (!exploreLogged.has(text) && exploreLogged.size < 500) { exploreLogged.add(text); console.error(text); }
@@ -700,7 +756,7 @@ function explore(maps) {
 // heroes have between them, as one line of text (Exploration.encode). Nothing when it cannot be had.
 function exploredFor(url, v, viewers, heroIds) {
   if (v.failed) return undefined;
-  try { return Exploration.encode(ExplorationStore.table(explored, { map: url, heroIds, grid: v.grid })); } catch { return undefined; }
+  try { return exploredText(url, v, ExplorationStore.table(explored, { map: url, heroIds, grid: v.grid })); } catch { return undefined; }
 }
 // What one player's screen can see on the maps vision is applied to; null for the DM and when it is applied nowhere.
 // The viewer is the hero this screen shows (c.heroId, while that sheet is still a hero) with its companions; a screen with no
@@ -718,15 +774,20 @@ function sightFor(c, maps = visionMaps()) {
     const tokens = state.tokens.filter(t => t.map === url);
     // looked from where the token filter looks from (engine/vision-runtime.js): the hero's own shown token, for the table every hero's in the room
     if (url === room) at = [url, v, (hero ? [viewer] : heroes).flatMap(h => { const t = tokens.find(t => !t.hidden && t.sheetId === h.heroId); return t ? [{ position: { x: t.x, y: t.y }, darkvisionFeet: h.darkvisionFeet }] : []; }), (hero ? [viewer] : heroes).map(h => h.heroId)];
+    // this screen's hero and companions (the table view: the heroes in the room and theirs): never withheld
+    const own = () => new Set((hero ? [viewer] : heroes.filter(h => tokens.some(t => !t.hidden && t.sheetId === h.heroId))).flatMap(h => [h.heroId, ...h.companionIds]));
     let list;
     try {
       if (v.failed) throw null;
       list = VisionRuntime.visibleTokensFor({ config: v.config, grid: v.grid, tokens, viewer, heroes, isDM: false, enabled: true, engine: v.engine });
+      // a token in an area the DM hid is withheld like one that is not seen
+      const areas = areasFor(url, v);
+      if (areas && areas.rects.length) { const mine = own(); list = list.filter(t => mine.has(t.sheetId) || !inHiddenArea(areas, v, t)); }
     } catch (e) {
-      // failed closed: this screen's hero and companions (the table view: the heroes in the room and theirs), nothing else
+      // failed closed: its own, nothing else
       if (e) visionFailed(url, e);
-      const own = new Set((hero ? [viewer] : heroes.filter(h => tokens.some(t => !t.hidden && t.sheetId === h.heroId))).flatMap(h => [h.heroId, ...h.companionIds]));
-      list = tokens.filter(t => !t.hidden && own.has(t.sheetId));
+      const mine = own();
+      list = tokens.filter(t => !t.hidden && mine.has(t.sheetId));
     }
     const ids = new Set(list.map(t => t.id));
     seen.set(url, ids);
@@ -752,13 +813,19 @@ function heroPreview(url, heroId) {
   else if (enabled) { try { config = resolvedMapConfig(url).configuration?.vision || null; } catch { config = {}; } }
   const r = HeroPreview.preview({ config, grid, tokens: state.tokens, heroes, heroId, enabled, store: explored, map: url });
   let text = null;
-  if (r.ok) { try { text = Exploration.encode(r.explored); } catch {} }
-  return { ...r, explored: text, map: url, choices };
+  if (!r.ok) return { ...r, explored: text, map: url, choices };
+  // the DM's hand-made areas, as the hero's player has them: tokens withheld, hidden squares dark, revealed ones explored
+  const areas = areasFor(url, v), hero = heroes.find(h => h.heroId === heroId), mine = new Set([heroId, ...hero.companionIds]);
+  const tokenIds = areas && areas.rects.length ? r.tokenIds.filter(id => { const t = state.tokens.find(t => t.id === id); return mine.has(t.sheetId) || !inHiddenArea(areas, v, t); }) : r.tokenIds;
+  const sight = areas && !areas.hidden ? { ambient: "dark", see: [] } : areas && areas.hide ? { ...r.sight, hide: areas.hide } : r.sight;
+  let exploredCount = r.exploredCount;
+  try { text = exploredText(url, v, r.explored); if (areas) exploredCount = Exploration.count(Exploration.decode(text, v.grid)); } catch {}
+  return { ...r, tokenIds, sight, explored: text, exploredCount, map: url, choices };
 }
 function viewFor(c, sight = sightFor(c)) {
   // a private group chat is its members' business: each screen is sent only the groups its own name is in
   const base = { map: state.map, sheets: c.dm ? state.sheets : playerSheets(sight), grid: state.grid, groups: state.groups.filter(g => g && Array.isArray(g.members) && g.members.includes(c.name)), teams: teamsView(), ...carriedLightsFor(c) };
-  if (c.dm) return { ...base, tokens: state.tokens, init: state.init, progress: state.progress, campaign: { ...state.campaign, partyL: partyL(), L: monsterL() },
+  if (c.dm) return { ...base, revealAreas: state.revealAreas, tokens: state.tokens, init: state.init, progress: state.progress, campaign: { ...state.campaign, partyL: partyL(), L: monsterL() },
     expedition: state.expedition, sent: state.sent || [], fought: state.fought || {}, visits: state.visits, encounterRolls: state.encounterRolls, monsterCombatRolls: state.monsterCombatRolls };
   const tokens = state.tokens.filter(t => !t.hidden && !(sight && sight.unseen.has(t.id))).map(t => isMonster(t) ? { ...t, hp: undefined, hpMax: undefined, ...(t.hpMax && t.hp <= 0 ? { down: true } : {}) } : t);
   const init = {};
@@ -1561,6 +1628,17 @@ function act(a) {
       forgetExplored(a.map, a.heroId);
       break;
     }
+    // the DM reveals or hides an area of a map by hand (engine/reveal-areas.js): one more patch, one taken out by its place
+    // in the list, or all of the map's cleared. What the module refuses (a 201st patch, a rectangle outside the picture) is
+    // told to the sender.
+    case "revealAreaAdd": case "revealAreaRemove": case "revealAreasClear": {
+      if (!dm || !validMap(a.map)) return;
+      const list = state.revealAreas[a.map] || [];
+      const next = a.type === "revealAreaAdd" ? RevealAreas.add(list, a.patch) : a.type === "revealAreaRemove" ? RevealAreas.remove(list, a.index) : RevealAreas.clear(list);
+      if (next.length) state.revealAreas[a.map] = next; else delete state.revealAreas[a.map];
+      exploredAt.clear(); // whoever stands on the map is recorded again: a hidden area that is shown again is seen from now on
+      break;
+    }
     case "campaign": {
       if (!dm) return; const c = state.campaign;
       if ("round" in a) { const r = num(a.round, 0, 10, c.round); if (r !== c.round) { c.lockL = null; if (r > c.round) { state.expedition = null; state.sent = []; state.fought = {}; clearEmptyLairs(); } } c.round = r; }
@@ -2129,6 +2207,7 @@ function route(req, res, url, p) {
           if (state.map === map.url) state.map = start.url;
           delete state.grid[map.url]; delete state.init[map.url]; delete state.progress[map.url];
           delete state.visionEnabled[map.url];
+          if (state.revealAreas) delete state.revealAreas[map.url];
           if (typeof forgetExplored === "function") undoForget = forgetExplored(map.url); // saved with the rest just below
           state.encounterRolls = state.encounterRolls.filter(r => r.map !== map.url);
           state.monsterCombatRolls = state.monsterCombatRolls.filter(r => r.map !== map.url);

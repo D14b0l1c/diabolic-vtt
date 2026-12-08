@@ -46,3 +46,19 @@ test("explored squares receive lighter veil only outside sight, including calibr
  const r=run([box(0,0,.2,1)],{grid,explored:{visibleNow:[],exploredNotVisible:[0,1,1],neverSeen:[]}});
  assert.ok(!r.paint.has("15,15"));assert.equal(r.paint.get("25,15"),"veil");assert.equal(r.paint.get("35,15"),"veil");assert.equal(r.paint.get("55,15"),"dark");
 });
+test("squares hidden by hand are never left clear: dark, or the lighter veil where also explored, each painted once",()=>{
+ const grid={width:100,height:100,squareSizePx:20,offsetXPx:0,offsetYPx:0};
+ // seen: the left 60 pixels. Hidden: squares 0 and 1 inside it, 4 and 9 outside it. Explored: 1, 9 and 6.
+ const r=run([box(0,0,.6,1)],{grid,hidden:[0,1,4,9,9],explored:{visibleNow:[],exploredNotVisible:[1,9,6],neverSeen:[]}});
+ assert.equal(r.paint.get("5,5"),"dark");assert.equal(r.paint.get("15,15"),"dark");
+ assert.equal(r.paint.get("25,5"),"veil");assert.equal(r.paint.get("35,15"),"veil");
+ assert.equal(r.paint.get("85,5"),"dark");assert.equal(r.paint.get("85,25"),"veil");
+ assert.ok(!r.paint.has("25,25"),"an explored square in sight stays clear");assert.ok(!r.paint.has("45,5"));assert.ok(!r.paint.has("5,25"));
+ assert.equal(r.paint.get("65,5"),"dark");assert.equal(r.paint.get("85,85"),"dark");
+ // with nothing explored, and with no sight at all
+ const plain=run([box(0,0,.6,1)],{grid,hidden:[0]});
+ assert.equal(plain.paint.get("5,5"),"dark");assert.ok(!plain.paint.has("25,5"));assert.equal(plain.paint.size,44);
+ assert.equal(run([],{grid,hidden:[0,7]}).paint.size,100);
+ assert.throws(()=>run([],{hidden:[0]}),/Grid required/);
+ assert.throws(()=>run([],{grid,hidden:[25]}),/Invalid explored square/);
+});

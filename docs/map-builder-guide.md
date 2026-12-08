@@ -240,6 +240,27 @@ Nothing new is drawn on the DM's map, which shows the whole picture anyway. To c
 
 A room can hold only so many lights (see Limits). If the heroes carry more than still fit beside the room's own lights, the extra ones are left out and the DM gets a private line in the log saying so.
 
+## Reveal or hide an area by hand
+
+Sometimes you want players to see less, or more, than the walls and lights give them: a room behind a curtain that should stay dark although a hero stands in front of it, or a corridor the heroes were told about and should have on their map. In the **Map** tab, under **Forget what heroes explored here**, there are two buttons for that.
+
+1. Choose **Hide an area** or **Reveal an area**.
+2. Press on the map and drag a rectangle. It snaps to whole grid squares. Let go to finish. Press Escape, or choose the button again, to cancel.
+
+Each press of a button makes one rectangle. While you drag, the map does not move and no token is picked up; the mouse wheel still zooms.
+
+- A **hidden** area is dark for every player in the room, even for a hero standing in it or looking straight at it. Tokens in it are not shown to players, and neither are their places in the initiative list. A player always keeps their own hero and its companions. While an area is hidden, heroes do not explore it.
+- A **revealed** area is shown to every player in the room under the lighter shade, as if their hero had been there before. It shows the picture only: a token in it appears when a hero really sees it.
+- Where areas overlap, the one you made later counts. A square that is under any hidden area is never shown as seen right now; a later revealed area over it shows it under the lighter shade.
+
+The line **Hand-made areas: 3** counts the areas of the room you are viewing. **Remove last** takes away the newest one. **Clear all** takes them all away, after asking. Taking a hidden area away brings back what the heroes had explored there before. A room holds at most 200 areas.
+
+On your screen each area has a dashed outline with the word **Hidden** or **Revealed**. You still see the whole map and every token. Players never see the outlines. To check what a player has, use **See the map as**.
+
+The areas are saved with the game, for each room. They only work while vision is switched on for the room; with vision off they are kept and do nothing. They stay through a campaign reset and go when an uploaded map is deleted.
+
+**Reveal an area** and **Hide an area** are not available while **Edit walls and lights** or **Click two crossings** is open. Choosing one switches **Measure** off, and choosing **Measure** cancels a rectangle you have not drawn yet.
+
 ## What is not built yet
 
 As of this version:
