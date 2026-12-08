@@ -51,11 +51,17 @@
     const stroke={fill:"none",stroke:ink,"stroke-width":chosen?6:3,"stroke-linecap":"round","stroke-linejoin":"round","vector-effect":"non-scaling-stroke",...(dashed?{"stroke-dasharray":"8 6"}:{})};
     if(d.kind==="text"){
       if(!ok(d.point)||typeof d.text!=="string")return null;
-      // shown: flat letters. Not shown: their outline only, dashed
-      const el=make("text",{x:X(d.point),y:Y(d.point),"font-size":n(labelSize()),"text-anchor":"middle","dominant-baseline":"central",
-        ...(dashed?{...stroke,"stroke-width":1.5,"stroke-dasharray":"4 3"}:{fill:ink,stroke:"none"}),...(chosen?{"text-decoration":"underline"}:{})});
+      // Keep private labels readable: the same filled letters, with a
+      // separate dashed line below them. Use the selection width estimate.
+      const x=X(d.point),y=Y(d.point),size=labelSize();
+      const el=make("text",{x,y,"font-size":n(size),"text-anchor":"middle","dominant-baseline":"central",
+        fill:ink,stroke:"none",...(chosen?{"text-decoration":"underline"}:{})});
       el.textContent=d.text;
-      return el;
+      if(!dashed)return el;
+      const group=make("g",{}),half=Math.max(size*.3,[...d.text].length*size*.3),below=n(y+size*.8);
+      group.appendChild(el);
+      group.appendChild(make("line",{x1:n(x-half),y1:below,x2:n(x+half),y2:below,...stroke,"stroke-width":3}));
+      return group;
     }
     if(d.kind==="mark"){ // where a label is about to go: a small cross
       if(!ok(d.point))return null;

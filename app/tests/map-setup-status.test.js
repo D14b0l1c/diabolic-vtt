@@ -26,7 +26,7 @@ test("fully set up saved envelope counts all ten steps and actual door flags",()
  assert.deepEqual(r.steps.map(x=>x.key),keys);
  assert.ok(r.steps.every(x=>x.done));
  assert.deepEqual(r.steps.map(x=>x.count),[1,4,1,1,1,1,1,1,1,1]);
- assert.ok(byKey(r).doors.note.includes("1 locked and 1 secret"));
+ assert.equal(byKey(r).doors.note,"1 door recorded, including 1 locked and 1 secret.");
  assert.deepEqual(S.summary([r]),{maps:[{map,done:10,total:10}],done:10,total:10});
 });
 test("each independent step is counted without inventing other features",()=>{
@@ -59,7 +59,9 @@ test("doors and windows are not inner or outer walls and flags are counted separ
  const v=config({walls:outline.slice(0,3),doors:[door,{...door,a:p(.6,.6),b:p(.7,.6),secret:false},{...door,a:p(.2,.2),b:p(.3,.2),locked:false}],windows:[wall(p(0,0),p(0,1))]});
  const r=byKey(status({grid,config:v}));
  assert.equal(r.outerWalls.count,3);assert.equal(r.innerWalls.count,0);assert.equal(r.doors.count,3);
- assert.ok(r.doors.note.includes("2 locked and 2 secret"));
+ assert.equal(r.doors.note,"3 doors recorded, including 2 locked and 2 secret.");
+ assert.equal(byKey(status({config:config({doors:[door,{...door,a:p(.6,.6),b:p(.7,.6),secret:false}]})})).doors.note,"2 doors recorded, including 2 locked and 1 secret.");
+ assert.equal(byKey(status({})).doors.note,"0 doors recorded, including 0 locked and 0 secret.");
 });
 test("missing or invalid grid leaves non-geometric steps usable and unknown geometry excluded from totals",()=>{
  const v=config({walls:[wall(p(.2,.2),p(.8,.2))]});
