@@ -65,9 +65,21 @@
   }
   function moveLight(doc,ref,p){return edit(doc,s=>{const r=refOf(s,ref);if(r.kind!=="light")throw new TypeError("Light required");r.list[r.index]={...r.item,position:point(p)};});}
   function remove(doc,ref){return edit(doc,s=>erase(s,refOf(s,ref)));}
+  const doorRef=(s,indexOrId)=>refOf(s,{kind:"door",...(typeof indexOrId==="string"?{id:indexOrId}:{index:indexOrId})});
   function setDoorState(doc,indexOrId,value){
     if(!["open","closed"].includes(value))throw new TypeError("Door must be open or closed");
-    return edit(doc,s=>{const r=refOf(s,{kind:"door",...(typeof indexOrId==="string"?{id:indexOrId}:{index:indexOrId})});r.list[r.index]={...r.item,state:value};});
+    // An opened door is no longer secret: everybody can see the way through.
+    return edit(doc,s=>{const r=doorRef(s,indexOrId),{secret,...item}=r.item;r.list[r.index]={...(value==="open"?item:r.item),state:value};});
+  }
+  // flag: "locked" or "secret". Stored only when true. A door has to be closed to be made secret.
+  function setDoorFlag(doc,indexOrId,flag,value){
+    if(!["locked","secret"].includes(flag))throw new TypeError("Unknown door setting");
+    if(typeof value!=="boolean")throw new TypeError("Door setting must be on or off");
+    return edit(doc,s=>{
+      const r=doorRef(s,indexOrId),{[flag]:was,...item}=r.item;
+      if(flag==="secret"&&value&&r.item.state!=="closed")throw new RangeError("Close this door before making it secret");
+      r.list[r.index]=value?{...item,[flag]:true}:item;
+    });
   }
   function setAmbient(doc,value){if(!["bright","dim","dark"].includes(value))throw new TypeError("Invalid ambient");return edit(doc,s=>{s.vision.ambient=value;});}
   function convertSegment(doc,ref,kind){
@@ -162,5 +174,5 @@
     return MapConfiguration?MapConfiguration.validateEnvelope(e,url):e;
   }
   function budget(doc){const V=engine();return V?V.complexity(doc.current.vision):null;}
-  return Object.freeze({create,addSegment,addLight,moveEndpoint,moveSegment,moveLight,remove,setDoorState,setAmbient,convertSegment,splitSegment,snap,hitTest,undo,redo,toEnvelope,budget});
+  return Object.freeze({create,addSegment,addLight,moveEndpoint,moveSegment,moveLight,remove,setDoorState,setDoorFlag,setAmbient,convertSegment,splitSegment,snap,hitTest,undo,redo,toEnvelope,budget});
 });

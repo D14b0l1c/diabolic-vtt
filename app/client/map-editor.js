@@ -178,6 +178,11 @@
         if(!r||r.kind!=="door")return S;
         return {doc:Core.setDoorState(doc,r.id,r.item.state==="open"?"closed":"open"),ui};
       }
+      case "doorFlag": { // the selected door's Locked or Secret box
+        const r=resolve(doc,ui.selection);
+        if(!r||r.kind!=="door"||!["locked","secret"].includes(ev.flag)||(r.item[ev.flag]===true)===(ev.value===true))return S;
+        return {doc:Core.setDoorFlag(doc,r.id,ev.flag,ev.value===true),ui};
+      }
       case "lightRadii": { // the core has no radius edit: the light is put back with its new reach, as one undo step
         const r=resolve(doc,ui.selection);
         if(!r||r.kind!=="light")return S;
@@ -253,14 +258,18 @@
     if(ui.tool==="delete")return "Click a wall, door, window or light to remove it.";
     return ui.selection?"Drag it to move it, or drag one end. Arrow keys move it one step.":"Click a wall, door, window or light to select it.";
   }
+  // A secret door is one that is closed: once opened it is a door like any other.
+  const isSecret=d=>d.secret===true&&d.state==="closed";
+  const doorWords=d=>[d.state,...(d.locked===true?["locked"]:[]),...(isSecret(d)?["secret"]:[])].join(", ");
   function panelModel(S){
     const r=resolve(S.doc,S.ui.selection);
     let selection=null;
     if(r){
       const segment=r.kind!=="light";
-      selection={kind:r.kind,label:NAMES[r.kind]+" selected"+(r.kind==="door"?" ("+r.item.state+")":""),
+      selection={kind:r.kind,label:NAMES[r.kind]+" selected"+(r.kind==="door"?" ("+doorWords(r.item)+")":""),
         convert:segment?["wall","door","window"].filter(k=>k!==r.kind):[],canSplit:segment&&r.kind!=="door",
-        door:r.kind==="door"?{state:r.item.state,label:r.item.state==="open"?"Close this door":"Open this door"}:null,
+        door:r.kind==="door"?{state:r.item.state,label:r.item.state==="open"?"Close this door":"Open this door",
+          locked:r.item.locked===true,secret:isSecret(r.item),canSecret:r.item.state==="closed"}:null,
         light:r.kind==="light"?{brightFeet:r.item.brightFeet,dimFeet:r.item.dimFeet}:null};
     }
     return {tool:S.ui.tool,snapMode:S.ui.snapMode,ambient:S.doc.current.vision.ambient,brightFeet:S.ui.brightFeet,dimFeet:S.ui.dimFeet,
@@ -309,7 +318,7 @@
       stroke:COLOURS[kind],width:kind==="door"?4:3,dash:"",selected:!!selection&&selection.kind===kind&&selection.index===index,...extra});
     vision.walls.forEach((s,i)=>line("wall",s,i));
     vision.windows.forEach((s,i)=>line("window",s,i,{dash:"3 6"}));
-    vision.doors.forEach((s,i)=>line("door",s,i,{open:s.state==="open",dash:s.state==="open"?"10 7":""}));
+    vision.doors.forEach((s,i)=>line("door",s,i,{open:s.state==="open",locked:s.locked===true,secret:isSecret(s),dash:s.state==="open"?"10 7":isSecret(s)?"2 7":""}));
   }
   function drawList(S,env){
     const g=env.grid,z=scale(env),v=S.doc.current.vision,ui=S.ui,out=[],sel=resolve(S.doc,ui.selection);
@@ -329,17 +338,19 @@
     }
     return out;
   }
-  // During play: each door as its line and a small round marker the DM clicks.
+  // During play: each door as its line and a small round marker the DM clicks. Closed: filled, open: dark centre. A locked
+  // door has a ring in the wall colour, a secret one a white centre. Flat fills and strokes in the editor's own colours.
   function doorMarkers(configuration,env){
     const out=[];
     if(!configuration||!configuration.vision)return out;
     const g=env.grid,z=scale(env),v=configuration.vision;
     segmentShapes(out,{walls:[],windows:[],doors:v.doors},g,null);
     v.doors.forEach((d,index)=>{
-      const open=d.state==="open";
-      out.push({shape:"circle",role:"marker",index,id:configuration.doorIds[index],open,cx:(d.a.x+d.b.x)/2*g.width,cy:(d.a.y+d.b.y)/2*g.height,r:7/z,
-        stroke:open?COLOURS.door:COLOURS.under,width:2,dash:"",fill:open?COLOURS.under:COLOURS.door,
-        label:"Door "+(index+1)+" is "+(open?"open":"closed")+". Click to "+(open?"close":"open")+" it."});
+      const open=d.state==="open",locked=d.locked===true,secret=isSecret(d);
+      out.push({shape:"circle",role:"marker",index,id:configuration.doorIds[index],open,locked,secret,cx:(d.a.x+d.b.x)/2*g.width,cy:(d.a.y+d.b.y)/2*g.height,r:7/z,
+        stroke:locked?COLOURS.wall:open?COLOURS.door:COLOURS.under,width:locked?3:2,dash:"",fill:open?COLOURS.under:secret?COLOURS.selected:COLOURS.door,
+        label:"Door "+(index+1)+" is "+(open?"open":"closed")+(locked?" and locked":"")+(secret?". It is secret: players see a wall":"")+
+          ". Click to "+(open?"close":"open")+" it."+(secret?" Opening it shows it to the players.":"")+" Shift+click or press L to "+(locked?"unlock":"lock")+" it."});
     });
     return out;
   }
@@ -508,8 +519,10 @@
       if(!dm()||c.session||!c.latest||c.latest.url!==host.viewMap())return [];
       return doorMarkers(c.latest.configuration,env);
     };
-    // One request: the stored setup with this one door flipped, through the same save as the editor.
-    c.toggleDoor=async id=>{
+    // One request: the stored setup with this one door changed, through the same save as the editor.
+    c.toggleDoor=id=>changeDoor(id,(doc,door)=>Core.setDoorState(doc,id,door.state==="open"?"closed":"open"),"The door did not move. ");
+    c.lockDoor=id=>changeDoor(id,(doc,door)=>Core.setDoorFlag(doc,id,"locked",door.locked!==true),"The door's lock did not change. ");
+    async function changeDoor(id,change,refused){
       if(!dm()||c.session||c.busy||!c.latest||!c.latest.configuration||c.latest.url!==host.viewMap())return false;
       const {url,configuration}=c.latest;
       c.busy=true;
@@ -517,13 +530,13 @@
         let doc=Core.create(configuration);
         const i=doc.current.doorIds.indexOf(id);
         if(i<0)return false;
-        doc=Core.setDoorState(doc,id,doc.current.vision.doors[i].state==="open"?"closed":"open");
+        doc=change(doc,doc.current.vision.doors[i]);
         const sent={...Core.toEnvelope(doc,url)},v=await post(url,sent);
         c.latest={url,configuration:v&&v.configuration||sent};c.notice="";
         return true;
-      }catch(e){c.notice="The door did not move. "+plain(e);return false;}
+      }catch(e){c.notice=refused+plain(e);return false;}
       finally{c.busy=false;draw();}
-    };
+    }
     return c;
   }
 
@@ -535,7 +548,7 @@
 (function(){
   if(typeof document!=="object"||typeof $!=="function"||typeof MapEditor!=="object")return;
   const part=k=>$("#mapEditor"+k);
-  if(!$("#board")||!$("#map")||!$("#stage")||["Open","Panel","Tools","Undo","Redo","Snap","Ambient","Bright","Dim","Hint","Selection","Selected","SelBright","SelDim","LightFields","Status","Message","Notice","Save","Cancel","CheckSummary","CheckRows"].some(k=>!part(k)))return;
+  if(!$("#board")||!$("#map")||!$("#stage")||["Open","Panel","Tools","Undo","Redo","Snap","Ambient","Bright","Dim","Hint","Selection","Selected","SelBright","SelDim","LightFields","DoorKinds","Locked","Secret","Status","Message","Notice","Save","Cancel","CheckSummary","CheckRows"].some(k=>!part(k)))return;
   const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");
   svg.setAttribute("id","mapEditorOverlay");svg.setAttribute("preserveAspectRatio","none");
   $("#board").appendChild(svg);
@@ -601,6 +614,9 @@
         b.hidden=a==="convert"?!m.selection.convert.includes(b.dataset.kind):a==="split"?!m.selection.canSplit:a==="door"?!m.selection.door:false;
         if(a==="door"&&m.selection.door)b.textContent=m.selection.door.label;
       }
+      const kinds=part("DoorKinds"),door=m.selection.door; // the selected door's Locked and Secret boxes
+      kinds.hidden=!door;
+      if(door){part("Locked").checked=door.locked;part("Secret").checked=door.secret;part("Secret").disabled=!door.canSecret;}
       part("LightFields").hidden=!m.selection.light;
       if(m.selection.light){put(part("SelBright"),m.selection.light.brightFeet);put(part("SelDim"),m.selection.light.dimFeet);}
     }
@@ -627,11 +643,12 @@
   svg.addEventListener("dblclick",e=>{if(panel.session){e.stopPropagation();panel.dispatch({type:"dblclick"});}});
   svg.addEventListener("click",e=>{
     const m=!panel.session&&e.target.closest&&e.target.closest(".door-marker");
-    if(m){e.stopPropagation();panel.toggleDoor(m.dataset.door);}
+    if(m){e.stopPropagation();if(e.shiftKey)panel.lockDoor(m.dataset.door);else panel.toggleDoor(m.dataset.door);}
   });
   svg.addEventListener("keydown",e=>{
     const m=!panel.session&&e.target.closest&&e.target.closest(".door-marker");
     if(m&&(e.key==="Enter"||e.key===" ")){e.preventDefault();e.stopPropagation();panel.toggleDoor(m.dataset.door);}
+    else if(m&&(e.key==="l"||e.key==="L")&&!e.ctrlKey&&!e.metaKey&&!e.altKey){e.preventDefault();e.stopPropagation();panel.lockDoor(m.dataset.door);}
   });
 
   // the panel in the Map tab
@@ -646,6 +663,8 @@
   const number=field=>field.value.trim()===""?NaN:Number(field.value);
   part("Bright").onchange=part("Dim").onchange=()=>panel.dispatch({type:"radii",brightFeet:number(part("Bright")),dimFeet:number(part("Dim"))});
   part("SelBright").onchange=part("SelDim").onchange=()=>panel.dispatch({type:"lightRadii",brightFeet:number(part("SelBright")),dimFeet:number(part("SelDim"))});
+  part("Locked").onchange=e=>panel.dispatch({type:"doorFlag",flag:"locked",value:!!e.target.checked});
+  part("Secret").onchange=e=>panel.dispatch({type:"doorFlag",flag:"secret",value:!!e.target.checked});
   part("Selection").addEventListener("click",e=>{
     const b=e.target.closest("[data-action]");
     if(b)panel.dispatch(b.dataset.action==="convert"?{type:"convert",kind:b.dataset.kind}:{type:b.dataset.action});
