@@ -14,6 +14,7 @@ const VisionRuntime = require("./engine/vision-runtime.js");
 const SightShape = require("./engine/sight-shape.js");
 const Exploration = require("./engine/exploration.js");
 const ExplorationStore = require("./engine/exploration-store.js");
+const HeroPreview = require("./engine/hero-preview.js");
 
 const PORT = Number(process.env.PORT || 3000);
 const CONTENT = path.resolve(process.env.CONTENT_DIR || "/content"); // campaign pack (read-only)
@@ -666,6 +667,26 @@ function sightFor(c, maps = visionMaps()) {
   }
   let all;
   return { seen, unseen, at, sees: id => !unseen.has(id) && (all || (all = new Set(state.tokens.map(t => t.id)))).has(id) };
+}
+// The DM's look at a room as one hero's player has it (GET /api/hero-preview, engine/hero-preview.js): the tokens that hero is
+// sent, the shape of what it sees and what it has explored there, from the configuration, grid, darkvision and switch the
+// players' views are made with (mapVision, darkvisionFeet, state.visionEnabled). It only reads: nothing is recorded as
+// explored (explore is not called), nothing is saved and nothing is sent to any screen. choices: the heroes with a shown
+// token in the room, for the page's list; always there.
+function heroPreview(url, heroId) {
+  const heroes = state.sheets.filter(s => !s.role && typeof s.id === "string").map(h => ({ heroId: h.id, name: h.name, darkvisionFeet: darkvisionFeet(h), companionIds: state.sheets.filter(s => companionHero(s) === h).map(s => s.id) }));
+  const choices = HeroPreview.choices({ tokens: state.tokens, heroes, map: url });
+  const enabled = state.visionEnabled[url] === true, v = enabled ? mapVision(url) : null;
+  // on, but it cannot be worked out (players get their own tokens only there): no configuration or grid is handed over, so
+  // the module answers that the room could not be previewed. Not set up at all: the stored configuration, for its own words.
+  let config = null, grid = null;
+  if (v && !v.failed) ({ config, grid } = v);
+  else if (v) config = {};
+  else if (enabled) { try { config = resolvedMapConfig(url).configuration?.vision || null; } catch { config = {}; } }
+  const r = HeroPreview.preview({ config, grid, tokens: state.tokens, heroes, heroId, enabled, store: explored, map: url });
+  let text = null;
+  if (r.ok) { try { text = Exploration.encode(r.explored); } catch {} }
+  return { ...r, explored: text, map: url, choices };
 }
 function viewFor(c, sight = sightFor(c)) {
   // a private group chat is its members' business: each screen is sent only the groups its own name is in
@@ -1962,6 +1983,15 @@ function route(req, res, url, p) {
       else { res.writeHead(200, { "Content-Type": "application/json", "Cache-Control": "no-store" }); res.end(JSON.stringify(out)); }
     } catch (e) { console.error(e); res.writeHead(400, { "Content-Type": "text/plain; charset=utf-8" }); res.end(e.message); }
   });
+  if (p === "/api/hero-preview" && req.method === "GET") {
+    if (!mapDM(req)) { res.writeHead(403); return res.end("DM connection required"); }
+    try {
+      const map = url.searchParams.get("map"), hero = url.searchParams.get("hero");
+      if (!validMap(map)) throw new Error("Unknown map");
+      const out = JSON.stringify(heroPreview(map, typeof hero === "string" && hero.length <= 60 ? hero : ""));
+      res.writeHead(200, { "Content-Type": "application/json", "Cache-Control": "no-store" }); return res.end(out);
+    } catch (e) { res.writeHead(400, { "Content-Type": "text/plain; charset=utf-8" }); return res.end(e.message); }
+  }
   if (p === "/api/map-configuration" && ["GET","POST"].includes(req.method)) {
     if (!mapDM(req)) { res.writeHead(403); return res.end("DM connection required"); }
     const reply = result => { res.writeHead(200,{"Content-Type":"application/json","Cache-Control":"no-store"}); res.end(JSON.stringify(result)); };

@@ -169,6 +169,7 @@
       <div id="initBar" hidden></div>
       <div id="tokCard" hidden></div>
       <div id="toast" hidden></div>
+      <div id="heroPreviewBanner" role="status" hidden><span id="heroPreviewText"></span> <button id="heroPreviewBack" class="mini" type="button">Back to DM view</button></div>
       <p id="mapError" role="status" hidden>This map image could not be shown.</p>
       <div id="roomJump" hidden></div>
       <button id="drawerBtn" title="Open the menu">☰ Menu <span id="unread2" hidden></span></button>
@@ -263,6 +264,9 @@
         <small id="mapVisionStatus" role="status">Vision: not set up for this map</small>
         <div><label><input type="checkbox" id="mapVisionToggle" disabled> Switch vision on for this map</label> <button id="mapVisionClear" class="mini" disabled>Clear override</button></div>
         <div><button id="mapForgetExplored" class="mini">Forget what heroes explored here</button></div>
+        <!-- the DM looks at the map as one hero's player has it (hero-preview-panel.js); players are sent nothing -->
+        <div id="heroPreview"><label>See the map as: <select id="heroPreviewPick"><option value="">Everyone (DM view)</option></select></label>
+          <small id="heroPreviewStatus" role="status"></small></div>
         <!-- the DM's wall, door and light editor (map-editor.js) -->
         <div id="mapEditor">
           <button id="mapEditorOpen" class="mini" disabled>Edit walls and lights</button>
@@ -379,6 +383,7 @@
 <script src="/engine/exploration.js"></script>
 <script src="darkness-draw.js"></script>
 <script src="darkness-overlay.js"></script>
+<script src="hero-preview-panel.js"></script>
 <script src="/engine/bundle.js"></script>
 <script src="builder-core.js"></script>
 <script src="builder-spells.js"></script>

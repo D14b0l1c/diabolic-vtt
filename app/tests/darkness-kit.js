@@ -85,8 +85,8 @@ async function serve(t, { data, content }) {
 }
 
 // The hall is 1000 x 1000 with 20 squares of 5 feet across. Hero A (Player One) stands in the left half, Hero B (Player
-// Two) in the right half. configuration: saved for the hall and switched on, unless enabled is false.
-async function fixture(t, { configuration = room("closed"), enabled = true, state } = {}) {
+// Two) in the right half. configuration: saved for the hall and switched on, unless enabled is false. names: the heroes' own.
+async function fixture(t, { configuration = room("closed"), enabled = true, state, names = ["Hero A", "Hero B"] } = {}) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "vtt-dark-")), data = path.join(root, "data"), content = path.join(root, "content");
   fs.mkdirSync(data);
   fs.mkdirSync(path.join(content, "Lairs", "images"), { recursive: true });
@@ -113,11 +113,11 @@ async function fixture(t, { configuration = room("closed"), enabled = true, stat
   f.move = async (name, x, y) => f.dm({ type: "move", id: f.token(name).id, x, y });
   if (!state) {
     await f.dm({ type: "grid", url: HALL, cols: 20 });
-    await f.dm({ type: "sheet", owner: "Player One", sheet: sheet("hero-00a", "Hero A") });
-    await f.dm({ type: "sheet", owner: "Player Two", sheet: sheet("hero-00b", "Hero B") });
+    await f.dm({ type: "sheet", owner: "Player One", sheet: sheet("hero-00a", names[0]) });
+    await f.dm({ type: "sheet", owner: "Player Two", sheet: sheet("hero-00b", names[1]) });
     await f.sync(f.watcher);
-    await f.move("Hero A", 0.225, 0.525);
-    await f.move("Hero B", 0.775, 0.525);
+    await f.move(names[0], 0.225, 0.525);
+    await f.move(names[1], 0.775, 0.525);
   }
   if (configuration) await f.config({ type: "save", url: HALL, configuration });
   if (configuration && enabled) await f.config({ type: "toggle", url: HALL, enabled: true });

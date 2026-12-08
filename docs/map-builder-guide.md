@@ -173,7 +173,25 @@ With vision on:
 
 With vision off, the usual public token and initiative lists return. Tokens hidden by the DM remain hidden. The setting affects only that room. Other rooms keep their own settings.
 
-Use a player screen to check the result. The DM screen is not a preview of the hero's restricted view.
+To check the result without a player screen, use **See the map as** (next section).
+
+## See the map as a hero
+
+In the **Map** tab, under the vision checkbox, the list **See the map as** holds **Everyone (DM view)** and every hero with a token in the room you are viewing. A hero whose token is hidden or in another room is not listed.
+
+Choose a hero. Your map now shows what that hero's player has on their screen:
+
+- The picture is dark where the hero cannot see, with the lighter shade over squares the hero explored before.
+- Tokens the hero cannot see are dimmed. They are still there: you can select and move every token as usual.
+- A bar on the map reads **Preview: what Hero 1 sees. Players are not affected.** (with the hero's name).
+
+The preview follows the game. It updates a moment after a token moves, a door opens or closes, the setup is saved or vision is switched on or off.
+
+To leave, choose **Back to DM view** on the bar, press Escape, or pick **Everyone (DM view)** in the list. The preview also ends when you view another room, open **Edit walls and lights**, or the hero's token leaves the room.
+
+If there is nothing to preview, the reason appears under the list and the map stays as it was. For example: **Vision is off for this room.** or **This room has no vision setup.**
+
+The preview is only on your screen. Players are sent nothing, no hero is selected for anyone, and nothing in the game changes. Looking does not add to what a hero has explored.
 
 ## What is not built yet
 

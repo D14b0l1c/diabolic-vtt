@@ -1,6 +1,7 @@
 let configMap = null, configRequest = 0;
 async function refreshMapConfiguration(url, force = false) {
   if(typeof MapEditorPanel==="object") MapEditorPanel.roomShown(url); // map-editor.js: the wall editor follows the room being shown
+  if(typeof HeroPreviewPanel==="object") HeroPreviewPanel.roomShown(url,force); // hero-preview-panel.js: so does the DM's preview of a hero
   if(typeof isDM !== "function" || !isDM() || !$("#mapVisionStatus") || !$("#mapVisionToggle") || !$("#mapVisionClear")) return;
   if(!force && configMap===url) return;
   configMap=url; const seq=++configRequest;
