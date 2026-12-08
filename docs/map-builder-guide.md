@@ -159,6 +159,8 @@ Vision starts off unless the DM has saved an enabled preference for that room. S
 
 Select the room in the **Map** tab. If a vision setup exists, the vision checkbox becomes available. Check it to switch vision on for that room. Uncheck it to switch vision off.
 
+The checkbox reads **Switch vision on for this map**. It takes effect in play at once, as long as the setup is valid and the picture dimensions are known.
+
 With vision on:
 
 - Each player screen sees the tokens its selected hero can see, plus its own hero and companions if not hidden.
@@ -166,7 +168,8 @@ With vision on:
 - A selected hero with no visible token in the room does not gain a view of the whole room.
 - Unseen enemies are omitted from the player's token list and initiative order. A hidden enemy's turn is shown without its identity.
 - The DM still sees every token.
-- The map picture itself is not covered by darkness yet.
+- On a player's screen the map picture is dark wherever that screen's hero (or, with no hero selected, the heroes in the room) cannot see right now. Squares a hero has seen before stay visible under a lighter shade, without the tokens that may be there now. The DM's screen shows the whole picture.
+- What each hero has explored is saved with the game. **Forget what heroes explored here** in the Map tab clears it for the room being shown; heroes standing there keep what they see at that moment. It is also cleared when the grid of the room changes, when its vision setup is cleared, when the hero or an uploaded map is deleted, and by a campaign reset.
 
 With vision off, the usual public token and initiative lists return. Tokens hidden by the DM remain hidden. The setting affects only that room. Other rooms keep their own settings.
 
@@ -176,8 +179,6 @@ Use a player screen to check the result. The DM screen is not a preview of the h
 
 As of this version:
 
-- Darkness drawing code exists, but the player map does not yet use it to cover unseen parts of the picture.
-- Exploration history calculations exist, but persistent exploration and fog display are not connected to play.
 - Walls and windows do not yet prevent a token from being dragged through them.
 - The room setup checker is not yet connected.
 - Drawing in the editor needs a mouse or touch. There is no keyboard-only drawing mode yet.

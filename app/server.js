@@ -448,6 +448,24 @@ function engineBundle() {
   return engineBundleCache = { body, etag: '"' + crypto.createHash("sha1").update(body).digest("hex") + '"' };
 }
 
+// engine/exploration.js for the page: GET /engine/exploration.js. The module is CommonJS and reads base64 with Buffer; here
+// it is wrapped the same way, with the page's Vision (/engine/vision.js, loaded before it) as its one require and a Buffer
+// of the two calls it makes, and put on globalThis.Exploration. A player's page decodes its explored squares with it.
+let explorationScript = null;
+function explorationForBrowser() {
+  if (explorationScript) return explorationScript;
+  const text = ["// Diabolic VTT explored squares for the browser. Generated from app/engine/exploration.js.", "(function(){",
+    "const module={exports:{}},require=function(){return globalThis.Vision;};",
+    "const Buffer={from:function(v,enc){",
+    " const a=enc===\"base64\"?Uint8Array.from(atob(v),function(c){return c.charCodeAt(0);}):Uint8Array.from(v);",
+    " a.toString=function(){let s=\"\";for(const b of a)s+=String.fromCharCode(b);return btoa(s);};",
+    " return a;",
+    "}};",
+    "(function(module,require,Buffer){", fs.readFileSync(path.join(__dirname, "engine", "exploration.js"), "utf8"), "})(module,require,Buffer);",
+    "globalThis.Exploration=module.exports;", "})();", ""].join("\n");
+  return explorationScript = Buffer.from(text, "utf8");
+}
+
 // ---------- what each screen may see ----------
 const clients = new Set();
 // Every screen has its own connection (c.id, told to that screen alone) and its own hero (c.heroId, the sheet that screen shows
@@ -1925,6 +1943,11 @@ function route(req, res, url, p) {
   }
   if (p === "/engine/map-grid.js") return sendFile(res,path.join(__dirname,"engine","map-grid.js"));
   if (p === "/engine/vision.js") return sendFile(res,path.join(__dirname,"engine","vision.js")); // the DM's wall editor checks limits with the server's own engine
+  if (p === "/engine/exploration.js") {
+    let script;
+    try { script = explorationForBrowser(); } catch (e) { console.error(e); res.writeHead(500); return res.end("engine unavailable"); }
+    res.writeHead(200, { "Content-Type": "text/javascript; charset=utf-8", "Cache-Control": "no-cache", "Content-Length": script.length }); return res.end(req.method === "HEAD" ? undefined : script);
+  }
   if (p === "/engine/bundle.js") {
     let bundle;
     try { bundle = engineBundle(); } catch (e) { console.error(e); res.writeHead(500); return res.end("engine unavailable"); }
