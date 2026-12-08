@@ -116,6 +116,18 @@ Use **Undo** (Ctrl+Z) to reverse an edit. Use **Redo** (Ctrl+Y or Ctrl+Shift+Z) 
 
 The status line counts walls, doors, windows and lights. It also shows how many more lights still fit and whether changes are unsaved. If a change exceeds a limit, the editor refuses it and shows a message. Simplify the room or remove lights before trying again.
 
+### Check this room
+
+While the editor is open, **Check this room** looks at your drawing after every change, before you save. It checks the walls, doors, windows and lights, and the squares where heroes arrive in this room.
+
+The first line is the result, for example **2 things to fix before switching vision on, with 1 piece of advice.** or **Ready to switch vision on, with 0 pieces of advice.**
+
+Below it is a list. Lines starting with **Fix:** come first. They are mistakes that let heroes see or stand where they should not: a door that joins no wall, two wall ends that almost meet, a light on a wall, a hero arriving on a wall. Lines starting with **Advice:** are worth a look but may be what you want, such as a dark room with no light. If the same thing was found several times, the line says how often.
+
+Click a line to select the wall, door, window or light it is about. For two lines that belong together, the first one is selected. The places are also marked on the map with dashed lines and rings, red for things to fix and amber for advice. Lines about arriving heroes have nothing to select.
+
+The check only advises. You can save at any time.
+
 ### Save or cancel
 
 Choose **Save walls and lights** to publish the setup. Saving does not switch vision on automatically. Until saved, drawing changes stay in the editor.
@@ -161,6 +173,8 @@ Select the room in the **Map** tab. If a vision setup exists, the vision checkbo
 
 The checkbox reads **Switch vision on for this map**. It takes effect in play at once, as long as the setup is valid and the picture dimensions are known.
 
+Under the checkbox, a line starting with **Room check:** gives the result of the check for the saved setup. If it has things to fix, ticking the checkbox asks once: **This room has 2 things to fix. Switch vision on anyway?** Choose OK to switch vision on all the same, or Cancel to leave it off and open **Edit walls and lights**. Advice alone does not ask.
+
 With vision on:
 
 - Each player screen sees the tokens its selected hero can see, plus its own hero and companions if not hidden.
@@ -198,7 +212,7 @@ The preview is only on your screen. Players are sent nothing, no hero is selecte
 As of this version:
 
 - Walls and windows do not yet prevent a token from being dragged through them.
-- The room setup checker is not yet connected.
+- The room check runs on the DM's screen only. The server does not refuse a setup that has things to fix.
 - Drawing in the editor needs a mouse or touch. There is no keyboard-only drawing mode yet.
 - Two DMs editing the same room do not merge their changes. The last save wins.
 

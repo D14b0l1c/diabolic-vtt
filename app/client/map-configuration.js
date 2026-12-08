@@ -23,6 +23,11 @@ async function mapConfigurationAction(type) {
   if(typeof isDM !== "function" || !isDM() || !$("#mapVisionStatus") || !$("#mapVisionToggle") || !$("#mapVisionClear")) return;
   const url=viewMap(), toggle=$("#mapVisionToggle");
   const action={type,url}; if(type==="toggle") action.enabled=toggle.checked;
+  // Switching vision on for a saved setup the room check finds fault with: asked once. Advice alone never asks.
+  if(type==="toggle"&&toggle.checked&&typeof MapEditorPanel==="object"&&typeof MapEditorPanel.savedProblems==="function") {
+    const n=MapEditorPanel.savedProblems();
+    if(n>0&&!confirm(MapEditor.fixQuestion(n))) { toggle.checked=false; return; }
+  }
   if(type==="clear"&&!confirm("Clear saved map configuration override? Campaign defaults will remain.")) return;
   toggle.disabled=true; $("#mapVisionClear").disabled=true;
   try {

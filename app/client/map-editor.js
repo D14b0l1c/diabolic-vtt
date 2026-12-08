@@ -4,11 +4,13 @@
 //   MapEditor            pure functions: picture coordinates, the tool state machine (step), the draw list and its SVG text
 //   MapEditor.controller loads, saves, asks before leaving and toggles doors through a host object (fetch, confirm, isDM...)
 //   the block at the end the page itself: the overlay on the map, the buttons of the Map tab and the keyboard
+// "Check this room" is the server's own engine/vision-check.js (sent to the page as /engine/vision-check.js) and
+// vision-check-view.js, run here on the editor's unsaved document and on the saved setup. It advises; it never stops a save.
 // Nothing here runs for a player: every path that asks the server or draws is behind the host's isDM().
 (function(root,factory){
-  if(typeof module==="object"&&module.exports)module.exports=factory(require("./map-editor-core"));
-  else root.MapEditor=factory(root.MapEditorCore);
-})(typeof globalThis==="object"?globalThis:this,function(Core){
+  if(typeof module==="object"&&module.exports)module.exports=factory(require("./map-editor-core"),()=>({check:require("../engine/vision-check"),view:require("./vision-check-view")}));
+  else root.MapEditor=factory(root.MapEditorCore,()=>({check:root.VisionCheck,view:root.VisionCheckView}));
+})(typeof globalThis==="object"?globalThis:this,function(Core,checkers){
   const KINDS={wall:"walls",door:"doors",window:"windows",light:"lights"};
   const HIT_PX=8, SNAP_PX=8, DRAG_PX=4, HISTORY=100; // screen pixels; HISTORY is the core's undo depth
   const COLOURS=Object.freeze({wall:"#ff4d4d",door:"#ffb020",window:"#4cc9f0",light:"#ffe866",selected:"#ffffff",under:"#000000"});
@@ -185,6 +187,12 @@
         return {doc:oneStep(doc,next),ui:{...ui,selection:lastOf(next,"light")}};
       }
       case "nudge": return nudge(S,ev,env);
+      case "pick": { // a line of the room check was clicked: its wall, door, window or light becomes the selection
+        const r=resolve(doc,{kind:ev.kind,index:ev.index});
+        if(!r)return S;
+        const id=r.kind==="door"||r.kind==="light"?doc.current[r.kind+"Ids"][r.index]:undefined;
+        return {doc,ui:{...ui,tool:"select",chain:null,hover:null,drag:null,grab:null,selection:{kind:r.kind,index:r.index,...(id!==undefined?{id}:{})}}};
+      }
       case "down": {
         const raw=toPicture(env.rect,ev.clientX,ev.clientY);
         if(ui.tool==="wall"||ui.tool==="door"||ui.tool==="window"){
@@ -259,6 +267,40 @@
       canUndo:S.doc.past.length>0,canRedo:S.doc.future.length>0,selection,hint:hint(S),status:status(S)};
   }
 
+  // ---------- the room check ----------
+  // the same rule as the server's: anything but a bright room with no lines and no lights is a vision setup
+  const hasSetup=v=>!!v&&(v.ambient!=="bright"||v.walls.length+v.doors.length+v.windows.length+v.lights.length>0);
+  // Where arriving heroes would stand, as the server places them: the room's scene and the grid tokens snap to.
+  function arrivalFor(scene,grid){
+    try{return checkers().view.arrivalPoints(scene,grid);}catch{return [];}
+  }
+  // vision: the walls, doors, windows and lights to check · grid: the room's picture size and grid · arrival: arrivalFor's
+  // points. Gives the checker's result, the panel's rows and one-line summary, how many things there are to fix and the
+  // marks for the map; null where the checker was not loaded.
+  function roomCheck(vision,grid,arrival){
+    try{
+      const L=checkers();
+      if(!L||!L.check||!L.view)return null;
+      const g={width:grid.width,height:grid.height,squareSizePx:grid.squareSizePx,offsetXPx:grid.offsetXPx,offsetYPx:grid.offsetYPx};
+      const result=L.check.check({config:vision,grid:g,arrival:Array.isArray(arrival)?arrival:[]}),rows=L.view.rows(result);
+      let highlights=[];
+      try{highlights=L.view.highlights(result,{width:g.width,height:g.height,vision});}catch{}
+      return {result,rows,summary:L.view.summary(result),highlights,problems:rows.filter(r=>r.level==="problem").reduce((n,r)=>n+r.count,0)};
+    }catch{return null;}
+  }
+  // the editor event for a clicked row: its target, for a pair the first of the two; nothing for a row about no single item
+  function checkPick(row){
+    const t=row&&(Array.isArray(row.target)?row.target[0]:row.target);
+    return t?{type:"pick",kind:t.kind,index:t.index}:null;
+  }
+  const rowText=r=>(r.level==="problem"?"Fix: ":"Advice: ")+r.text+(r.count>1?" ("+r.count+" times)":"");
+  // the list in the panel: a row with something to select is a button
+  function checkMarkup(rows){
+    return rows.map((r,i)=>'<li class="check-'+(r.level==="problem"?"problem":"advice")+'">'+
+      (checkPick(r)?'<button class="mini" type="button" data-row="'+i+'">'+esc(rowText(r))+"</button>":esc(rowText(r)))+"</li>").join("");
+  }
+  const fixQuestion=n=>"This room has "+n+" "+(n===1?"thing":"things")+" to fix. Switch vision on anyway?";
+
   // ---------- drawing ----------
   // The draw list is in picture pixels. Line widths, dashes and handle sizes are in screen pixels (handles are divided by
   // the zoom here; strokes keep their width through vector-effect). Flat strokes and fills only.
@@ -318,8 +360,10 @@
 
   // ---------- loading, saving, leaving, doors in play ----------
   // host: {isDM(), viewMap(), headers(), fetch(url, options), confirm(text), env(), render(), refreshPanel(url), opened(on)}
+  //   and, for the room check, arrival(): the points where heroes arrive in the room being shown (arrivalFor)
   function controller(host){
     const c={session:null,latest:null,busy:false,notice:"",shown:undefined};
+    const kept={edit:null,saved:null}; // the last room check of the editor's document and of the saved setup
     const dm=()=>{try{return host.isDM()===true;}catch{return false;}};
     const draw=()=>{try{host.render();}catch(e){if(typeof console==="object")console.error(e);}};
     async function load(url){
@@ -428,6 +472,38 @@
       c.latest=v?{url,configuration:v.configuration||null}:null;
       draw();
     };
+    // The room check is worked out again only when what it looked at changed: the document, the grid or the arrival points.
+    function checked(slot,ref,vision,env){
+      let arrival=[];
+      try{arrival=typeof host.arrival==="function"&&host.arrival()||[];}catch{}
+      const key=JSON.stringify([env.grid,arrival]),was=kept[slot];
+      if(was&&was.ref===ref&&was.key===key)return was.value;
+      const value=roomCheck(vision,env.grid,arrival);
+      kept[slot]={ref,key,value};
+      return value;
+    }
+    // the editor's current, unsaved document; while something is being dragged the last check stays until it is let go
+    c.check=env=>{
+      const s=c.session;
+      if(!dm()||!s)return null;
+      if(s.S.ui.drag&&kept.edit)return kept.edit.value;
+      return checked("edit",s.S.doc.current,s.S.doc.current.vision,env);
+    };
+    // the saved setup of the room being shown; null when it has none
+    c.savedCheck=env=>{
+      const held=c.latest;
+      if(!dm()||!held||held.url!==host.viewMap()||!held.configuration||!hasSetup(held.configuration.vision))return null;
+      return checked("saved",held.configuration,held.configuration.vision,env);
+    };
+    c.savedProblems=()=>{try{const k=c.savedCheck(host.env());return k?k.problems:0;}catch{return 0;}};
+    // What the overlay draws: in the editor its lines and lights with the check's marks after them, in play the door markers.
+    c.drawList=env=>{
+      if(!dm())return [];
+      const s=c.session;
+      if(!s)return c.playList(env);
+      const k=c.check(env);
+      return k?[...drawList(s.S,env),...k.highlights]:drawList(s.S,env);
+    };
     c.playList=env=>{
       if(!dm()||c.session||!c.latest||c.latest.url!==host.viewMap())return [];
       return doorMarkers(c.latest.configuration,env);
@@ -451,18 +527,19 @@
     return c;
   }
 
-  return Object.freeze({COLOURS,HIT_PX,SNAP_PX,empty,rectFromView,toPicture,scale,feetToPx,start,step,keyEvent,dirty,status,panelModel,drawList,doorMarkers,svgMarkup,controller});
+  return Object.freeze({COLOURS,HIT_PX,SNAP_PX,empty,rectFromView,toPicture,scale,feetToPx,start,step,keyEvent,dirty,status,panelModel,drawList,doorMarkers,svgMarkup,controller,
+    hasSetup,arrivalFor,roomCheck,checkPick,checkMarkup,fixQuestion});
 });
 
 // ---------- the page ----------
 (function(){
   if(typeof document!=="object"||typeof $!=="function"||typeof MapEditor!=="object")return;
   const part=k=>$("#mapEditor"+k);
-  if(!$("#board")||!$("#map")||!$("#stage")||["Open","Panel","Tools","Undo","Redo","Snap","Ambient","Bright","Dim","Hint","Selection","Selected","SelBright","SelDim","LightFields","Status","Message","Notice","Save","Cancel"].some(k=>!part(k)))return;
+  if(!$("#board")||!$("#map")||!$("#stage")||["Open","Panel","Tools","Undo","Redo","Snap","Ambient","Bright","Dim","Hint","Selection","Selected","SelBright","SelDim","LightFields","Status","Message","Notice","Save","Cancel","CheckSummary","CheckRows"].some(k=>!part(k)))return;
   const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");
   svg.setAttribute("id","mapEditorOverlay");svg.setAttribute("preserveAspectRatio","none");
   $("#board").appendChild(svg);
-  let space=false,queued=false,focus=null;
+  let space=false,queued=false,focus=null,listed="";
   const dm=()=>typeof isDM==="function"&&isDM();
   // The grid the alignment overlay paints (calibrated or not) and the picture's rectangle on screen, zoom and pan included.
   function env(){
@@ -472,6 +549,8 @@
   const panel=MapEditor.controller({
     isDM:dm, viewMap:()=>viewMap(), headers:()=>({"X-Role":me.role,"X-Name":me.name}),
     fetch:(url,options)=>fetch(url,options), confirm:text=>confirm(text), env, render,
+    // where heroes arrive in this room: the campaign's room scene (encounter-controls.js reads it) on the grid tokens snap to
+    arrival:()=>MapEditor.arrivalFor(typeof roomScene==="function"?roomScene():null,currentMapGrid()),
     refreshPanel:url=>{if(typeof refreshMapConfiguration==="function")refreshMapConfiguration(url,true);},
     opened(on){ // while editing nothing on the map is selected, so no click or arrow key can move a token
       $("#board").classList.toggle("map-editing",on);
@@ -492,15 +571,23 @@
     if(url){
       const e=env(),door=document.activeElement&&document.activeElement.dataset?document.activeElement.dataset.door:undefined;
       svg.setAttribute("viewBox","0 0 "+e.grid.width+" "+e.grid.height);
-      markup=MapEditor.svgMarkup(s?MapEditor.drawList(s.S,e):panel.playList(e));
+      markup=MapEditor.svgMarkup(panel.drawList(e));
       svg.innerHTML=markup;
       if(door!==undefined&&!s)for(const m of svg.querySelectorAll(".door-marker"))if(m.dataset.door===door)m.focus(); // a redraw keeps the keyboard on the door
     }else svg.innerHTML="";
     part("Open").hidden=!!s;part("Open").disabled=!url||panel.busy;
     part("Panel").hidden=!s;part("Notice").textContent=panel.notice;
+    // next to the vision switch: the check of the saved setup, in one line
+    const beside=$("#mapVisionCheck"),stored=url?panel.savedCheck(env()):null;
+    if(beside)beside.textContent=stored?"Room check: "+stored.summary:"";
     const to=focus;focus=null;
     if(to==="open"&&!s)part("Open").focus();
     if(!s)return;
+    // Check this room: the unsaved drawing as it is now. The list is written again only when it changed, so the keyboard stays on a row.
+    const found=panel.check(env()),rows=found?MapEditor.checkMarkup(found.rows):"";
+    part("CheckSummary").textContent=found?found.summary:"The room check could not be loaded.";
+    if(rows!==listed){listed=rows;part("CheckRows").innerHTML=rows;}
+    part("CheckRows").hidden=!rows;
     const m=MapEditor.panelModel(s.S);
     for(const b of part("Tools").querySelectorAll("[data-tool]"))b.setAttribute("aria-pressed",String(b.dataset.tool===m.tool));
     able(part("Undo"),m.canUndo);able(part("Redo"),m.canRedo);
@@ -562,6 +649,13 @@
   part("Selection").addEventListener("click",e=>{
     const b=e.target.closest("[data-action]");
     if(b)panel.dispatch(b.dataset.action==="convert"?{type:"convert",kind:b.dataset.kind}:{type:b.dataset.action});
+  });
+
+  // a line of the room check: select what it is about
+  part("CheckRows").addEventListener("click",e=>{
+    const b=e.target.closest&&e.target.closest("[data-row]"),found=b&&panel.session?panel.check(env()):null;
+    const ev=found&&MapEditor.checkPick(found.rows[Number(b.dataset.row)]);
+    if(ev)panel.dispatch(ev);
   });
 
   // the keyboard: tool letters, undo and redo, Delete, Escape and the arrow keys, but never while typing in a field

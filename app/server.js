@@ -449,6 +449,20 @@ function engineBundle() {
   return engineBundleCache = { body, etag: '"' + crypto.createHash("sha1").update(body).digest("hex") + '"' };
 }
 
+// engine/vision-check.js for the page: GET /engine/vision-check.js. The module is CommonJS with names of its own at the top;
+// here it is wrapped the same way as exploration.js below, with the page's Vision (/engine/vision.js, loaded before it) as its
+// one require, and put on globalThis.VisionCheck. The DM's wall editor checks a room with it before vision is switched on.
+let visionCheckScript = null;
+function visionCheckForBrowser() {
+  if (visionCheckScript) return visionCheckScript;
+  const text = ["// Diabolic VTT room check for the browser. Generated from app/engine/vision-check.js.", "(function(){",
+    "const module={exports:{}},require=function(){return globalThis.Vision;};",
+    "(function(module,require){", fs.readFileSync(path.join(__dirname, "engine", "vision-check.js"), "utf8"), "})(module,require);",
+    "globalThis.VisionCheck=module.exports;", "})();", ""].join("\n");
+  return visionCheckScript = Buffer.from(text, "utf8");
+}
+// ---------- end of the room check script ----------
+
 // engine/exploration.js for the page: GET /engine/exploration.js. The module is CommonJS and reads base64 with Buffer; here
 // it is wrapped the same way, with the page's Vision (/engine/vision.js, loaded before it) as its one require and a Buffer
 // of the two calls it makes, and put on globalThis.Exploration. A player's page decodes its explored squares with it.
@@ -1964,6 +1978,11 @@ function route(req, res, url, p) {
   }
   if (p === "/engine/map-grid.js") return sendFile(res,path.join(__dirname,"engine","map-grid.js"));
   if (p === "/engine/vision.js") return sendFile(res,path.join(__dirname,"engine","vision.js")); // the DM's wall editor checks limits with the server's own engine
+  if (p === "/engine/vision-check.js") {
+    let script;
+    try { script = visionCheckForBrowser(); } catch (e) { console.error(e); res.writeHead(500); return res.end("engine unavailable"); }
+    res.writeHead(200, { "Content-Type": "text/javascript; charset=utf-8", "Cache-Control": "no-cache", "Content-Length": script.length }); return res.end(req.method === "HEAD" ? undefined : script);
+  }
   if (p === "/engine/exploration.js") {
     let script;
     try { script = explorationForBrowser(); } catch (e) { console.error(e); res.writeHead(500); return res.end("engine unavailable"); }
