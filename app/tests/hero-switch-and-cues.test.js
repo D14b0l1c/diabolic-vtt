@@ -205,7 +205,8 @@ test("the count of a rolled death save is kept for the hero who rolled it", () =
   const log = m => p.run("addLog")(m);
   log({ who: "Player one", label: "Hero A: Death save", roll: { expr: "1d20", dice: [12], total: 12, nat: 12 } });
   assert.deepEqual(plain(p.ctx.state.sheets[0].death), { s: 1, f: 0 });
-  assert.deepEqual(p.sent.map(a => [a.type, a.sheet.id, a.sheet.death.s]), [["sheet", "ha", 1]]);
+  // only the count is sent, never the whole sheet: nothing else on the hero can be undone by it
+  assert.deepEqual(plain(p.sent), [{ type: "sheetPatch", id: "ha", patch: { "death.s": 1, "death.f": 0 } }]);
   // a roll labelled for a hero who is not down records nothing
   log({ who: "Player one", label: "Hero B: Death save", roll: { expr: "1d20", dice: [3], total: 3, nat: 3 } });
   assert.equal(p.sent.length, 1);

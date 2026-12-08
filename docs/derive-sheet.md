@@ -119,7 +119,7 @@ A sheet may carry an optional `build` record. `app/engine/build-sheet.js` connec
 
 - `cleanBuild(raw)` keeps the known build fields as plain data, runs `normalizeBuild`, and refuses a build over 30000 characters of JSON. A refused build fails the whole `sheet` action with status 400 and the reason `Character build not saved: ...`; nothing is stored.
 - `catalogsFor(srdFiles, extras)` gives `deriveSheet` its catalogs: the SRD files as they are, plus the campaign's and the table's own weapons, armour, items, magic items, spells and feats from the rules catalog. Those keep their full id (`custom:weapon:moon-blade-k3x9q1`); SRD entries are named by the file's own id (`longsword`).
-- `applyBuild(sheet, catalogs)` derives and writes the flat fields with `toLegacySheet`, plus `classes`. It runs on every save of such a sheet and on the party-wide level up (one more level of the starting class).
+- `applyBuild(sheet, catalogs)` derives and writes the flat fields with `toLegacySheet`, plus `classes`. It runs on every save or patch of such a sheet and on the party-wide level up (one more level of the starting class).
 
 Play state is never reset by derivation. `hp` is only brought down to the new maximum; `temp`, `death`, `conditions`, `insp`, `notes` and `token` are untouched. `sheet.play` is `{ used: { key: count } }` with one key per thing that runs out, from `trackers(derived)`: `slot:<level>`, `pact`, `f:<feature source>:<feature id>` and `s:<spell id>`. Counts are clamped to the derived maximum, unknown keys are dropped. `restPlay(play, derived, "short" | "long")` clears what a rest gives back.
 
@@ -130,6 +130,28 @@ A sheet with no build is stored exactly as before and is never converted. Sendin
 `GET /engine/bundle.js` serves the engine to the browser: one generated script that wraps the modules as described under "Browser" and sets `globalThis.DiabolicEngine` (`races`, `classes`, `subclasses`, `backgrounds`, `multiclass`, `build`, `options`, `spellcasting`, `effects`, `abilities`, `derive`, `buildSheet`) and `globalThis.DeriveSheet`. It is sent with an `ETag` and `Cache-Control: no-cache`, so a browser keeps its copy and asks once per load whether it is still current (304).
 
 Test: `node --test app/tests/character-builder-server.test.js`.
+
+## Saving a sheet from several screens
+
+Several people have the same sheet open. So that one screen never undoes what another did, a screen sends only what its user changed. `app/client/sheet-sync.js` holds the shared rules (browser, server and tests); the actions are in `app/server.js`. Honour system as before: none of these check who sends them, except that only the DM sets who a sheet is for.
+
+| Action | Body | What the server does |
+|---|---|---|
+| `sheetPatch` | `{ id, patch: { path: value }, owner? }` | Puts the named fields into the sheet as it is now, then cleans (and, with a build, derives) it like a whole sheet. An unknown path or sheet is refused with status 400 and nothing is stored. |
+| `sheetHp` | `{ id, mode: "damage" \| "heal", amount }` | `amount` is a whole number from 1 to 999. Damage takes temporary hit points first; healing starts from 0, stops at the maximum and clears the death saves. Worked out from the stored sheet, so two taps at once both count. |
+| `sheetRest` | `{ id }` | Long rest: full hit points, no temporary ones, death saves cleared, counters of a built sheet cleared. |
+| `sheet` | `{ sheet, owner? }` | The whole sheet: a new sheet, the guided builder's save, and clients from before patches. |
+
+Patch paths: `name`, `cls`, `race`, `level`, `ac`, `hp`, `hpMax`, `temp`, `speed`, `hitDice`, `conditions`, `insp`, `spellAbil`, `features`, `spells`, `inventory`, `notes`, `token`; `abil.<key>`, `saves.<key>`, `death.s`, `death.f`, `skills.<name>`; `attacks` (the whole list of rows); on a built sheet `override.<key>` (a number, or `null` to remove the override) and `play.used.<tracker key>` (the new count, 0 to clear); `role` and `companionOf` (DM only, `""` to remove; ignored from anyone else). On a built sheet the flat numbers are derived again after the patch, so a patch cannot set them.
+
+Every stored sheet has a revision number, `rev`, sent to every screen with the sheet. It starts at 1 and goes up by one with every change the server makes to the sheet (any of the actions above, the DM's damage and healing tools, a level up, a campaign reset). The client never sets it. A whole-sheet save carries the revision its sender last received in `sheet.rev`:
+
+- `sheet.rev` equal to the stored revision, or no `sheet.rev` at all (a new sheet, an older client): saved whole, answered `204`.
+- `sheet.rev` lower than the stored revision: the play state `hp`, `temp`, `death`, `conditions`, `insp` and `play` stays as the server has it, the rest of the sheet is saved, and the answer is `200` with `{ "stale": true, "id": "...", "rev": <new revision>, "kept": ["hp", "temp", "death", "conditions", "insp", "play"] }`. The sender then shows the sheet from the state update.
+
+While a sheet is open, a state update is merged into it (`mergeOpen`): the field with the cursor in it, and fields changed on that screen that the server has not answered for yet, keep the screen's value; every other field takes the server's. The form is redrawn only when its shape changed (`structKey`: attack rows, class list, build, assignment).
+
+Test: `node --test app/tests/sheet-sync.test.js`.
 
 ## Not covered
 

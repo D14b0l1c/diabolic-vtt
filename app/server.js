@@ -172,6 +172,7 @@ if (!state.visionEnabled || typeof state.visionEnabled !== "object" || Array.isA
 if (!state.map) { const m = catalog().maps[0]; state.map = m ? m.url : null; }
 state.tokens.forEach(t => { if (!t.map) t.map = state.map; });
 state.sheets.forEach(s => { if (!s.room) s.room = state.map; });
+state.sheets.forEach(sh => { if (sh && !(sh.rev >= 1)) sh.rev = 1; }); // every stored sheet has a revision number (client/sheet-sync.js)
 // Older saved visits have no open flag; infer it from current hero occupancy once.
 for (const room of catalog().maps) {
   const visit = state.visits[room.name];
@@ -520,6 +521,7 @@ function initAnnounce(entries) {
 // ---------- actions ----------
 function act(a) {
   const who = clean(a.who) || "Someone", dm = a.role === "dm";
+  let reply; // what the sender is told in the answer to its request; most actions answer with nothing
   // Track departures across every room-changing action, independent of how the DM moves heroes.
   const priorRooms = ["map", "room", "embark", "lairGroupOpen", "sheetDelete", "campaignReset"].includes(a.type)
     ? new Set(state.sheets.filter(sh => !sh.role).map(sh => sh.room)) : null;
@@ -613,6 +615,7 @@ function act(a) {
       const before=sh.hp, absorbed=Math.min(sh.temp||0,amount);
       sh.temp=(sh.temp||0)-absorbed;
       sh.hp=Math.max(0,sh.hp-(amount-absorbed));
+      sh.rev=(sh.rev||0)+1;
       r.status="applied";r.applied={amount,absorbed,before,after:sh.hp};
       tellOwner(sh,"damage",amount);
       chat({sys:true,secret:true,text:r.monster+" → "+sh.name+": "+amount+" confirmed damage; HP "+before+" → "+sh.hp+". Review concentration, massive damage and other consequences."});
@@ -662,33 +665,52 @@ function act(a) {
         target.hp=Math.max(0,target.hp-(amount-absorbed));
         if(t)monsterFalls(t,before);
       }
-      if(sh)tellOwner(sh,a.mode,amount);
+      if(sh){sh.rev=(sh.rev||0)+1;tellOwner(sh,a.mode,amount);}
       chat({sys:true,secret:true,text:target.name+": "+a.mode+" "+amount+"; HP "+before+" → "+target.hp+". Review death, concentration and other consequences."});break;
     }
+    // ----- character sheets: see client/sheet-sync.js for the patch paths and the revision rule -----
+    // sheet { sheet, owner? }: the whole sheet. Makes a new sheet; the guided builder saves this way, and so does a client from
+    // before patches. sheet.rev is the revision the sender last received: when the stored sheet has moved on since, the play state
+    // (hit points, temporary hit points, death saves, conditions, inspiration, counters) stays as the server has it, the rest is
+    // saved, and the sender is answered { stale: true, id, rev, kept } so it shows the sheet as it now is.
     case "sheet": {
-      const s = cleanSheet(a.sheet || {}), i = state.sheets.findIndex(x => x.id === s.id), old = state.sheets[i] || {};
-      // Only the DM assigns a sheet: to a player (a.owner, when building for someone or handing a hero over), or as an NPC or monster.
-      // From anyone else the stored assignment is kept, whatever the request says.
-      if (!dm) { delete s.role; delete s.companionOf; if (old.role) s.role = old.role; if (old.companionOf) s.companionOf = old.companionOf; }
-      const owner = dm ? clean(a.owner) : "";
-      if (i < 0) { s.owner = owner || who; s.room = state.map; state.sheets.push(s);
-        if (!s.role && (!dm || s.owner !== who)) putSheetToken(s, state.map); // a player's new hero walks straight onto the map, also when the DM built it for them
-        chat({ sys: true, text: s.role ? `${who} created a character sheet.` : `${who} created the hero ${s.name}${s.owner !== who ? " for " + s.owner : ""}.` }); }
-      else { s.owner = owner || old.owner; s.room = old.room; state.sheets[i] = s;
-        // A token already on the map follows the sheet. When the DM changes who the sheet is for, the token becomes what a new
-        // token for that sheet would be: a hero's or NPC's is shown, a monster's is hidden, and a hero's is its player's to move,
-        // in the room the hero is now in. A save that does not change the role leaves hidden alone: the DM may have revealed it.
-        const reassigned = old.role !== s.role, as = require("./client/sheet-roles.js").tokenFor(s);
-        state.tokens.forEach(t => {
-          if (t.sheetId !== s.id) return;
-          t.name = s.name; t.url = heroUrl(s);
-          if (reassigned) {
-            t.kind = as.kind; t.hidden = as.hidden;
-            for (const it of Object.values(state.init)) it.order.forEach(o => { if (o.tokenId === t.id) o.hidden = t.hidden; });
-            if (!s.role && validMap(t.map)) s.room = t.map;
-          }
-          if (reassigned || old.owner !== s.owner) t.owner = s.owner;
-        }); }
+      const Sync = require("./client/sheet-sync.js");
+      let raw = a.sheet || {};
+      const stored = typeof raw.id === "string" ? state.sheets.find(x => x.id === raw.id) : null;
+      const stale = !!stored && Sync.isStale(raw.rev, stored.rev);
+      if (stale) raw = Sync.keepPlay(raw, stored);
+      const s = cleanSheet(raw), old = state.sheets.find(x => x.id === s.id);
+      putSheet(s, dm, dm ? clean(a.owner) : "", who);
+      if (stale) reply = { stale: true, id: s.id, rev: s.rev, kept: Sync.PLAY_FIELDS };
+      break;
+    }
+    // sheetPatch { id, patch: { path: value }, owner? }: only the fields somebody changed, applied to the sheet as it is now and
+    // then cleaned (and, with a build, derived) exactly like a whole sheet. Nothing else on the sheet is touched.
+    case "sheetPatch": {
+      const old = state.sheets.find(x => x.id === a.id);
+      if (!old) throw Error("That character sheet is no longer in the game.");
+      const raw = require("./client/sheet-sync.js").applyPatch(old, a.patch, { dm });
+      if (!Object.keys(a.patch).length && !(dm && clean(a.owner))) return;
+      putSheet(cleanSheet(raw), dm, dm ? clean(a.owner) : "", who);
+      break;
+    }
+    // sheetHp { id, mode: "damage" | "heal", amount }: hit points by amount, worked out here from the sheet as it is now, so
+    // taps from two screens at the same moment both count. Honour system, like every sheet edit: no owner check.
+    case "sheetHp": {
+      const sh = state.sheets.find(x => x.id === a.id);
+      if (!sh) throw Error("That character sheet is no longer in the game.");
+      const amount = Number(a.amount);
+      if (!Number.isInteger(amount)) throw Error("Invalid HP change");
+      require("./client/sheet-sync.js").hpChange(sh, a.mode, amount);
+      sh.rev = (sh.rev || 0) + 1;
+      break;
+    }
+    // sheetRest { id }: a long rest
+    case "sheetRest": {
+      const sh = state.sheets.find(x => x.id === a.id);
+      if (!sh) throw Error("That character sheet is no longer in the game.");
+      require("./client/sheet-sync.js").longRest(sh);
+      sh.rev = (sh.rev || 0) + 1;
       break;
     }
     case "sheetDelete": {
@@ -715,6 +737,7 @@ function act(a) {
       if (!dm || !state.sheets.length) return;
       state.sheets.forEach(x => {
         if (x.role || x.level >= 20) return; // heroes only
+        x.rev = (x.rev || 0) + 1;
         if (x.build) { // a built hero gains the level in its build; hit points are not refilled
           try { const build = BuildSheet.cleanBuild(BuildSheet.levelUp(x.build)); const next = { ...x, build }; BuildSheet.applyBuild(next, deriveCatalogs()); Object.assign(x, next); }
           catch (e) { console.error("level up", x.name, e.message); }
@@ -936,7 +959,7 @@ function act(a) {
       if (a.heroes === "delete") {
         // the heroes go, and each companion with its hero. The NPC and monster sheets the DM built are kept (healed, off the map).
         state.sheets = state.sheets.filter(sh => sh.role && !companionHero(sh)); state.tokens = [];
-        for (const sh of state.sheets) { if (Number.isFinite(sh.hpMax)) sh.hp = sh.hpMax; sh.temp = 0; sh.death = { s: 0, f: 0 }; sh.room = first; }
+        for (const sh of state.sheets) { if (Number.isFinite(sh.hpMax)) sh.hp = sh.hpMax; sh.temp = 0; sh.death = { s: 0, f: 0 }; sh.room = first; sh.rev = (sh.rev || 0) + 1; }
       } else {
         // hand-built NPC and monster sheets are kept and healed too, but their tokens leave the map with the other monsters
         // (a companion goes with its hero instead)
@@ -944,7 +967,7 @@ function act(a) {
         state.tokens = state.tokens.filter(t => t.sheetId && !built.has(t.sheetId));
         for (const sh of state.sheets) {
           if (Number.isFinite(sh.hpMax)) sh.hp = sh.hpMax;
-          sh.temp = 0; sh.death = { s: 0, f: 0 }; if (sh.role) continue;
+          sh.temp = 0; sh.death = { s: 0, f: 0 }; sh.rev = (sh.rev || 0) + 1; if (sh.role) continue;
           moveHero(sh, first);
         }
         state.tokens.forEach(t => { t.conds = []; t.hidden = false; });
@@ -997,8 +1020,37 @@ function act(a) {
   }
   trackRound();
   save(); broadcastState();
+  return reply;
 }
 // ----- what follows from an action, kept in one place -----
+// A cleaned sheet goes into the game: a new one is added (and a player's new hero walks onto the map); an existing one replaces
+// the stored sheet, keeps its owner and room, and takes the next revision number.
+function putSheet(s, dm, owner, who) {
+  const i = state.sheets.findIndex(x => x.id === s.id), old = state.sheets[i] || {};
+  // Only the DM assigns a sheet: to a player (owner, when building for someone or handing a hero over), or as an NPC or monster.
+  // From anyone else the stored assignment is kept, whatever the request says.
+  if (!dm) { delete s.role; delete s.companionOf; if (old.role) s.role = old.role; if (old.companionOf) s.companionOf = old.companionOf; }
+  s.rev = (old.rev || 0) + 1;
+  if (i < 0) { s.owner = owner || who; s.room = state.map; state.sheets.push(s);
+    if (!s.role && (!dm || s.owner !== who)) putSheetToken(s, state.map); // a player's new hero walks straight onto the map, also when the DM built it for them
+    chat({ sys: true, text: s.role ? `${who} created a character sheet.` : `${who} created the hero ${s.name}${s.owner !== who ? " for " + s.owner : ""}.` }); }
+  else { s.owner = owner || old.owner; s.room = old.room; state.sheets[i] = s;
+    // A token already on the map follows the sheet. When the DM changes who the sheet is for, the token becomes what a new
+    // token for that sheet would be: a hero's or NPC's is shown, a monster's is hidden, and a hero's is its player's to move,
+    // in the room the hero is now in. A save that does not change the role leaves hidden alone: the DM may have revealed it.
+    const reassigned = old.role !== s.role, as = require("./client/sheet-roles.js").tokenFor(s);
+    state.tokens.forEach(t => {
+      if (t.sheetId !== s.id) return;
+      t.name = s.name; t.url = heroUrl(s);
+      if (reassigned) {
+        t.kind = as.kind; t.hidden = as.hidden;
+        for (const it of Object.values(state.init)) it.order.forEach(o => { if (o.tokenId === t.id) o.hidden = t.hidden; });
+        if (!s.role && validMap(t.map)) s.room = t.map;
+      }
+      if (reassigned || old.owner !== s.owner) t.owner = s.owner;
+    }); }
+  return s;
+}
 // a group that was sent into a lair (embark, or a lair group opened by hand): the players of its heroes are told
 function markSent(map, lair, heroes) {
   state.sent = (state.sent || []).filter(x => x.map !== map);
@@ -1250,7 +1302,11 @@ http.createServer((req, res) => {
     res.writeHead(200, { ...headers, "Content-Length": bundle.body.length }); return res.end(req.method === "HEAD" ? undefined : bundle.body);
   }
   if (p === "/api/action" && req.method === "POST") return body(req, 1e5, b => {
-    try { act(JSON.parse(b)); res.writeHead(204); res.end(); } catch (e) { console.error(e); res.writeHead(400, { "Content-Type": "text/plain; charset=utf-8" }); res.end(e.message); }
+    try {
+      const out = act(JSON.parse(b)); // most actions answer with nothing (204); a sheet action may have something to tell its sender
+      if (out === undefined) { res.writeHead(204); res.end(); }
+      else { res.writeHead(200, { "Content-Type": "application/json", "Cache-Control": "no-store" }); res.end(JSON.stringify(out)); }
+    } catch (e) { console.error(e); res.writeHead(400, { "Content-Type": "text/plain; charset=utf-8" }); res.end(e.message); }
   });
   if (p === "/api/map-configuration" && ["GET","POST"].includes(req.method)) {
     if (!mapDM(req)) { res.writeHead(403); return res.end("DM connection required"); }

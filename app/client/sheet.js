@@ -10,6 +10,9 @@ const sg = n => (n >= 0 ? "+" : "") + n;
 const newId = () => "c" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 const canEdit = s => true; // honor system: everyone can open and edit every sheet
 let cur = null, saveTimer = null, adv = "";
+// What this screen changed on the open sheet, as patch paths (client/sheet-sync.js): dirty is waiting to be sent, inflight has
+// been sent and not answered yet. Only these fields are sent, and only these keep this screen's value when an update arrives.
+const dirty = new Set(), inflight = new Map();
 
 // ---------- sidebar list ----------
 function renderSheets() {
@@ -61,12 +64,57 @@ function renderSheets() {
     const L = SheetRoles.partyLevel(sheets), H = Math.ceil(L / 2), T = L <= 4 ? 1 : L <= 10 ? 2 : 3;
     $("#partyInfo").textContent = `Party level L = ${L} · H = ${H} · Tier T${T}`;
   } else $("#partyInfo").textContent = "No heroes yet";
-  // keep an open sheet in step with others' edits (but never under the cursor)
+  // keep an open sheet in step with others' edits: drawn again when nobody is working in it, otherwise brought up to date
+  // field by field, leaving the field with the cursor in it (and what is still on its way to the server) alone
   if (cur) {
     const srv = sheets.find(s => s.id === cur.id);
     if (!srv) return closeSheet();
-    if (!saveTimer && !$("#sheet").contains(document.activeElement)) showSheet(srv);
+    if (!dirty.size && !inflight.size && !$("#sheet").contains(document.activeElement)) showSheet(srv); else refreshOpen(srv);
   }
+}
+// The data-k of the field the cursor is in, when that is a field of the open sheet's form.
+function focusedField() {
+  const a = document.activeElement;
+  return a && a.dataset && a.dataset.k && $("#sheetBody").contains(a) ? a : null;
+}
+// An update for the sheet that is open while somebody is working in it. Their own unsent or unconfirmed changes and the field
+// they are typing in keep what this screen has; everything else takes the server's value, on the sheet and in the form.
+function refreshOpen(srv) {
+  if (!cur || !srv || srv.id !== cur.id) return;
+  const a = focusedField(), before = SheetSync.structKey(cur);
+  cur = SheetSync.mergeOpen(cur, srv, [...dirty, ...inflight.keys(), ...(a ? [SheetSync.pathOf(a.dataset.k, cur)] : [])]);
+  if (!formIsCur()) return;
+  if (SheetSync.structKey(cur) !== before) return redrawKeepingFocus(); // rows or read-only parts changed: draw the form again
+  const body = $("#sheetBody"), fields = [...body.querySelectorAll("[data-k]")];
+  const values = new Map(SheetSync.fieldValues(whole(cur), fields.map(e => e.dataset.k), a ? [a.dataset.k] : []).map(f => [f.k, f.value]));
+  for (const el of fields) {
+    if (el === a || !values.has(el.dataset.k)) continue;
+    const v = values.get(el.dataset.k);
+    if (el.type === "checkbox") el.checked = !!v; else if (el.value !== String(v ?? "")) el.value = v ?? "";
+  }
+  body.querySelectorAll("[data-skill]").forEach(el => { el.textContent = ["○", "●", "◆"][cur.skills[el.dataset.skill] || 0]; });
+  if (cur.build && typeof Builder !== "undefined") Builder.refreshCounters(cur);
+  computed();
+}
+// Draw the form again without losing the place: the field with the cursor keeps its text, its cursor and the focus, and the
+// amount typed next to Damage and Heal stays.
+function redrawKeepingFocus() {
+  const body = $("#sheetBody"), a = document.activeElement, inForm = a && body.contains(a);
+  const sel = inForm && a.dataset && a.dataset.k ? `[data-k="${a.dataset.k}"]` : inForm && a.id ? "#" + a.id : "";
+  const text = sel && a.type !== "checkbox" ? a.value : null, amount = ($("#hpAmt") || {}).value;
+  let range = null; try { range = sel ? [a.selectionStart, a.selectionEnd] : null; } catch {}
+  drawSheet();
+  if (amount && $("#hpAmt")) $("#hpAmt").value = amount;
+  const again = sel && body.querySelector(sel);
+  if (!again || again.disabled) return;
+  if (text !== null) again.value = text;
+  again.focus();
+  try { if (range && range[0] != null) again.setSelectionRange(range[0], range[1]); } catch {}
+}
+// after a pause in the work on the open sheet: show whatever the server has by now
+function syncOpen() {
+  const srv = cur && (state.sheets || []).find(s => s.id === cur.id);
+  if (srv) refreshOpen(srv);
 }
 $("#newChar").onclick = () => {
   const s = { id: newId(), name: me.role === "dm" ? "New character" : me.name, level: 1, hp: 10, hpMax: 10, ac: 10, speed: 30,
@@ -116,11 +164,12 @@ function whole(s) {
 // is drawn, and if the sheet cannot be drawn the overlay closes instead of showing the sheet that was open before.
 function showSheet(s) {
   const body = $("#sheetBody");
+  if (!cur || cur.id !== s.id) inflight.clear(); // what is still on its way belongs to the sheet that was open
   cur = structuredClone(s); body.innerHTML = ""; delete body.dataset.sheet;
   try { drawSheet(); $("#sheet").hidden = false; return true; }
   catch (e) {
     console.error(e);
-    clearTimeout(saveTimer); saveTimer = null; cur = null; body.innerHTML = ""; delete body.dataset.sheet;
+    clearTimeout(saveTimer); saveTimer = null; dirty.clear(); cur = null; body.innerHTML = ""; delete body.dataset.sheet;
     $("#sheet").hidden = true; $("#charPick").value = "";
     toast("That sheet could not be opened.", "bad");
     return false;
@@ -289,14 +338,38 @@ function editHeroClasses(s) {
 }
 
 function setPath(obj, path, v) { const ks = path.split("."); let o = obj; while (ks.length > 1) { const k = ks.shift(); o = o[k] = o[k] ?? {}; } o[ks[0]] = v; }
-function changed() { computed(); clearTimeout(saveTimer); saveTimer = setTimeout(flush, 400); }
-function flush() { if (!saveTimer || !cur) return; clearTimeout(saveTimer); saveTimer = null; send({ type: "sheet", sheet: cur }); }
+// Something on the open sheet was changed here: paths says what (patch paths, client/sheet-sync.js). It is sent a moment later.
+function changed(...paths) { for (const p of paths) dirty.add(p); computed(); clearTimeout(saveTimer); saveTimer = setTimeout(flush, 400); }
+// Send what was changed, and nothing else: the server puts these fields into the sheet as it is now, so hit points the DM
+// took away a moment ago are not brought back by somebody typing a note.
+function flush() {
+  clearTimeout(saveTimer); saveTimer = null;
+  if (!cur || !dirty.size) { dirty.clear(); return Promise.resolve(); }
+  const id = cur.id, paths = [...dirty], patch = SheetSync.buildPatch(cur, paths);
+  dirty.clear();
+  for (const p of paths) inflight.set(p, (inflight.get(p) || 0) + 1);
+  const done = () => { for (const p of paths) { const n = (inflight.get(p) || 0) - 1; if (n > 0) inflight.set(p, n); else inflight.delete(p); } if (cur && cur.id === id) syncOpen(); };
+  return Promise.resolve(send({ type: "sheetPatch", id, patch })).then(async r => {
+    done();
+    if (r && r.ok === false) toast("That change was not saved: " + (await r.text()), "bad");
+  }, () => { done(); toast("That change was not saved. Check the connection.", "bad"); });
+}
+// The answer to a sheet request. A whole-sheet save made from an older copy is answered { stale: true }: the play state on the
+// server was kept, and the open sheet is shown as it now is.
+async function sheetReply(r) {
+  if (!r || r.status !== 200) return r;
+  let told = null; try { told = await r.clone().json(); } catch {}
+  if (told && told.stale) { toast("This hero changed on another screen while you were working. The newest hit points and conditions are kept.", "bad"); syncOpen(); }
+  return r;
+}
 $("#sheetBody").addEventListener("input", e => {
   const k = e.target.dataset.k; if (!k || !formIsCur()) return;
   if (typeof Builder !== "undefined" && Builder.sheetInput(cur, k, e.target)) return; // a built sheet: typed numbers become overrides
   const v = e.target.type === "checkbox" ? e.target.checked : e.target.type === "number" ? Number(e.target.value) : e.target.value;
-  setPath(cur, k, v); changed();
+  setPath(cur, k, v); changed(SheetSync.pathOf(k, cur));
 });
+// leaving a field: it may now take what the server has, like every other field
+$("#sheetBody").addEventListener("focusout", () => setTimeout(() => { if (cur && formIsCur() && !focusedField()) syncOpen(); }, 0));
 $("#sheetBody").addEventListener("change", e => { if (e.target.id === "adv") adv = e.target.value; });
 // the DM changes who the sheet is for: a player's hero, an NPC (perhaps a hero's companion) or a monster
 $("#sheetBody").addEventListener("change", e => {
@@ -312,8 +385,8 @@ $("#sheetBody").addEventListener("change", e => {
     if (!owner) return drawSheet();
   }
   if (owner) cur.owner = owner;
-  clearTimeout(saveTimer); saveTimer = null;
-  send({ type: "sheet", sheet: cur, ...(owner ? { owner } : {}) }); drawSheet();
+  flush(); // then the assignment alone: who the sheet is for is the DM's to set, and nothing else on the sheet is sent with it
+  send({ type: "sheetPatch", id: cur.id, patch: SheetSync.buildPatch(cur, ["role", "companionOf"]), ...(owner ? { owner } : {}) }); drawSheet();
 });
 $("#sheetBody").addEventListener("click", async e => {
   const t = e.target, s = cur; if (!s) return;
@@ -338,14 +411,17 @@ $("#sheetBody").addEventListener("click", async e => {
   if (typeof Builder !== "undefined" && Builder.sheetClick(t, s)) return;
   if (t.id === "editClasses") return editHeroClasses(s);
   if (t.dataset.skill && s.build) return toast("Skills on this sheet come from the guided builder. Tap Guided builder to change them.");
-  if (t.dataset.skill) { const n = t.dataset.skill; s.skills[n] = ((s.skills[n] || 0) + 1) % 3; t.textContent = ["○", "●", "◆"][s.skills[n]]; return changed(); }
-  if (t.id === "addAtk") { s.attacks.push({ name: "", hit: 0, dmg: "" }); changed(); return drawSheet(); }
-  if (t.dataset.del) { s.attacks.splice(Number(t.dataset.del), 1); changed(); return drawSheet(); }
+  if (t.dataset.skill) { const n = t.dataset.skill; s.skills[n] = ((s.skills[n] || 0) + 1) % 3; t.textContent = ["○", "●", "◆"][s.skills[n]]; return changed("skills." + n); }
+  if (t.id === "addAtk") { s.attacks.push({ name: "", hit: 0, dmg: "" }); changed("attacks"); return drawSheet(); }
+  if (t.dataset.del) { s.attacks.splice(Number(t.dataset.del), 1); changed("attacks"); return drawSheet(); }
   if (t.id === "hurt" || t.id === "heal") {
-    let n = Math.abs(Number($("#hpAmt").value) || 0); if (!n) return;
-    if (t.id === "heal") s.hp = Math.min(s.hpMax, Math.max(s.hp, 0) + n);
-    else { const fromTemp = Math.min(s.temp || 0, n); s.temp = (s.temp || 0) - fromTemp; s.hp -= n - fromTemp; }
-    $("#hpAmt").value = ""; changed(); return drawSheet();
+    // Sent as an amount: the server takes it from the hit points the sheet has at that moment, so this tap and somebody
+    // else's both count. The numbers here are only shown until the server's own arrive.
+    const n = Math.min(999, Math.round(Math.abs(Number($("#hpAmt").value) || 0))), mode = t.id === "heal" ? "heal" : "damage"; if (!n) return;
+    flush();
+    SheetSync.hpChange(s, mode, n);
+    $("#hpAmt").value = ""; drawSheet();
+    return send({ type: "sheetHp", id: s.id, mode, amount: n });
   }
   if (t.id === "placeTok") {
     return SheetRoles.isHero(s) ? send({ type: "place", id: s.id }) : placeBuilt(s);
@@ -357,7 +433,7 @@ $("#sheetBody").addEventListener("change", async e => {
   const file = e.target.files[0], id = cur.id; e.target.value = ""; if (!file) return;
   const blob = await makeToken(file); if (!blob) return;
   const url = await uploadToken(blob, cur && cur.id === id ? cur.name : "token"); if (!url || !cur || cur.id !== id) return; // cur is re-cloned on every state update: compare ids
-  cur.token = url; changed(); flush();
+  cur.token = url; changed("token"); flush();
   alertLog("Token made and saved to this sheet. Click Place token to put it on the map.");
 });
 $("#sheet").addEventListener("pointerdown", e => { if (e.target.id === "sheet") closeSheet(); });

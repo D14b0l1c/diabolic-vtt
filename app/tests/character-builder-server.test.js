@@ -82,7 +82,7 @@ test("GET /engine/bundle.js: the engine for the browser, revalidated with an ETa
 test("a sheet without a build is stored exactly as before and is never converted", async () => {
   assert.equal((await server.post({ type: "sheet", who: "Ann", sheet: legacy() }))[0], 204);
   const s = await server.sheet("legacy-1");
-  assert.deepEqual(Object.keys(s).sort(), ["abil", "ac", "attacks", "cls", "conditions", "death", "features", "hitDice", "hp", "hpMax", "id", "insp", "inventory", "level", "name", "notes", "owner", "race", "room", "saves", "skills", "speed", "spellAbil", "spells", "temp", "token"].sort());
+  assert.deepEqual(Object.keys(s).sort(), ["abil", "ac", "attacks", "cls", "conditions", "death", "features", "hitDice", "hp", "hpMax", "id", "insp", "inventory", "level", "name", "notes", "owner", "race", "rev", "room", "saves", "skills", "speed", "spellAbil", "spells", "temp", "token"].sort());
   for (const [k, v] of Object.entries(legacy())) assert.deepEqual(s[k], k === "saves" ? { str: true, dex: false, con: true, int: false, wis: false, cha: false } : v, k);
   // build: null is no build
   await server.post({ type: "sheet", who: "Ann", sheet: { ...legacy(), build: null, play: { used: { "slot:1": 2 } } } });

@@ -61,7 +61,7 @@ const Builder = (() => {
     if (B) return;
     try { await load(); } catch (e) { return toast("The character builder could not load its lists. " + e.message, "bad"); }
     B = { sheet: structuredClone(sheet), build: sheet.build ? structuredClone(sheet.build) : C.newBuild(), isNew: !!opts.isNew, rebuild: !sheet.build && !opts.isNew, step: "race",
-      ui: { spells: {}, start: [] }, message: "", wasFull: !!opts.isNew || !sheet.build || sheet.hp >= sheet.hpMax };
+      ui: { spells: {}, start: [] }, message: "" };
     const box = document.createElement("div"); box.id = "bd";
     box.innerHTML = `<div class="bd-card"><header class="bd-top"><input id="bdName" maxlength="40" placeholder="Character name" aria-label="Character name" value="${esc(sheet.name || "")}">
       <button type="button" id="bdClose" title="Close without saving">✕</button><div id="bdSum"></div></header>
@@ -307,7 +307,11 @@ const Builder = (() => {
   async function save(button) {
     const old = B.sheet, name = document.querySelector("#bdName").value.trim() || old.name || (isDM() ? "New character" : me.name);
     if (B.rebuild && !confirm("Rebuild this sheet with the guided builder?\n\nClass, race, level, ability scores, Armor Class, maximum hit points, attacks, features, spells and inventory will be replaced by what you chose here. The old text is copied into Notes. Current hit points, notes and the picture stay.")) return;
-    const sheet = { ...old, name, build: B.build, ...(B.wasFull ? { hp: 999 } : {}) };
+    // The builder changes the build, not the play state: hit points, conditions and counters are sent as this screen last
+    // received them, with that revision, so the server can tell (and say) when they have changed since.
+    const live = B.isNew ? null : (state.sheets || []).find(x => x.id === old.id);
+    const play = live ? Object.fromEntries(["rev", ...SheetSync.PLAY_FIELDS].filter(k => live[k] !== undefined).map(k => [k, structuredClone(live[k])])) : {};
+    const sheet = { ...old, ...play, name, build: B.build, ...(B.isNew || !old.build || (live || old).hp >= (live || old).hpMax ? { hp: 999 } : {}) };
     if (B.rebuild) { // keep what was typed on the hand-filled sheet
       const kept = [["Class", old.cls], ["Race", old.race], ["Features", old.features], ["Spells", old.spells], ["Inventory", old.inventory]].filter(x => String(x[1] || "").trim()).map(x => x[0] + ": " + x[1]).join("\n");
       if (kept) sheet.notes = ((old.notes ? old.notes + "\n\n" : "") + "From the sheet before the guided rebuild:\n" + kept).slice(0, 6000);
@@ -317,6 +321,7 @@ const Builder = (() => {
     try {
       const r = await send({ type: "sheet", sheet });
       if (!r.ok) { B.message = await r.text(); button.disabled = false; return render(); }
+      if (typeof sheetReply === "function") sheetReply(r);
     } catch { B.message = "Could not save. Check the connection and try again."; button.disabled = false; return render(); }
     const isNew = B.isNew; close();
     toast(isNew ? `${name} is ready.` : `${name} is saved.`, "good");
@@ -327,7 +332,7 @@ const Builder = (() => {
   // ---------- on the character sheet ----------
   // A built sheet shows a button into the builder and its counters, and takes typed numbers as overrides; a hand-filled
   // sheet shows "Rebuild with the guided builder", which does nothing until it is tapped and confirmed.
-  const OVERRIDE = { ac: "ac", hpMax: "hpMax", speed: "speed", "abil.str": "abilities.str", "abil.dex": "abilities.dex", "abil.con": "abilities.con", "abil.int": "abilities.int", "abil.wis": "abilities.wis", "abil.cha": "abilities.cha" };
+  const OVERRIDE = SheetSync.OVERRIDE; // the boxes whose typed number is kept as an override: one list, shared with the patch paths
   const FREE = new Set(["name", "hp", "temp", "insp", "conditions", "notes", "death.s", "death.f", ...Object.keys(OVERRIDE)]);
   function decorateSheet(s) {
     const body = document.querySelector("#sheetBody"), tools = body && body.querySelector(".sh-tools");
@@ -370,8 +375,11 @@ const Builder = (() => {
     if (t.id === "bdOpen" || t.id === "bdRebuild") { if (typeof flush === "function") flush(); open(s); return true; }
     if (!s.build || !(d.trkUse || d.trkBack || d.trkRest)) return false;
     const derived = derivedOf(s); if (!derived) return true;
+    const was = (s.play || {}).used || {};
     s.play = d.trkRest ? S.rest(s.play, derived, d.trkRest) : S.useCounter(s.play, derived, d.trkUse || d.trkBack, d.trkUse ? 1 : -1);
-    drawCounters(s); changed();
+    // only the counters that moved are sent, each as its new count
+    const now = s.play.used || {}, moved = [...new Set([...Object.keys(was), ...Object.keys(now)])].filter(k => (was[k] || 0) !== (now[k] || 0));
+    drawCounters(s); changed(...moved.map(k => "play.used." + k));
     return true;
   }
 
@@ -381,5 +389,5 @@ const Builder = (() => {
   const quickWizard = heroWizard;
   heroWizard = function (opts) { choose(() => quickWizard(opts), {}); }; // "Make a new hero" and the DM's "Build a character"
 
-  return { load, open, create, choose, close, catalogChanged, decorateSheet, sheetInput, sheetClick, derivedOf, bonus };
+  return { load, open, create, choose, close, catalogChanged, decorateSheet, sheetInput, sheetClick, derivedOf, bonus, refreshCounters: drawCounters };
 })();
