@@ -100,7 +100,9 @@ function inline(s, opts) {
   });
   return back(fmt(t));
 }
-const LIST = /^(\s*)([-*+]|\d{1,9}[.)])\s+(.*)$/;
+// inside a read-aloud quote, the "*Turn it down:* ..." line is the gentler wording to use instead: it is set apart
+const GENTLER = /^\s*[*_]{1,2}Turn it down\b/i;
+const LIST =/^(\s*)([-*+]|\d{1,9}[.)])\s+(.*)$/;
 // bulleted, numbered and task lists; an item indented under another becomes a list inside it
 function listHtml(rows, il) {
   const items = rows.map(r => { const m = r.match(LIST); return { ind: Math.min(32, m[1].replace(/\t/g, "    ").length), num: /^\d/.test(m[2]) ? parseInt(m[2], 10) : null, text: m[3] }; });
@@ -136,7 +138,7 @@ function md(text, opts) {
     if (/^>/.test(l)) {
       const q = []; while (i < lines.length && /^>/.test(lines[i])) q.push(lines[i++].replace(/^>\s?/, ""));
       const read = firstQuote || /read aloud/i.test(q.join(" ")); firstQuote = false;
-      html += `<blockquote class="${read ? "readaloud" : ""}">${q.filter(x => x.trim()).map(x => `<p>${il(x)}</p>`).join("")}</blockquote>`;
+      html += `<blockquote class="${read ? "readaloud" : ""}">${q.filter(x => x.trim()).map(x => `<p${GENTLER.test(x) ? ' class="gentler"' : ""}>${il(x)}</p>`).join("")}</blockquote>`;
       continue;
     }
     if (/^ {0,3}([-*_])(?:[ \t]*\1){2,}[ \t]*$/.test(l)) { html += "<hr>"; i++; continue; }

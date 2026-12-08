@@ -363,6 +363,8 @@ button.danger { border-color: #c0392b; color: #ff7b6b; }
 li.task { list-style: none; } li.task input { margin: 0 4px 0 0; vertical-align: middle; }
 .note-body hr, #mpanel details hr { border: 0; border-top: 1px solid var(--line); margin: 6px 0; }
 .note-body code, #mpanel details code { font-family: ui-monospace, Consolas, monospace; background: #ffffff14; border-radius: 3px; padding: 0 3px; }
+/* the gentler wording under a read-aloud text: set apart from the text it replaces */
+blockquote p.gentler { margin-top: 6px; padding-top: 4px; border-top: 1px dashed var(--line); color: var(--dim); font-size: 11px; }
 img.note-img { max-width: 100%; height: auto; border-radius: 4px; }
 .note-intro { margin: 4px 0 6px; padding: 2px 6px; border-left: 2px solid var(--line); }
 /* DM character list in groups (heroes, NPCs, monsters); a companion sits under its hero */

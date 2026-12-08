@@ -192,9 +192,11 @@ test("a Scene without sub-headings is split into one stage per named bullet, rea
   const html = await roomNotes("Lairs/07 Skeleton Bone Crypt.md");
   const scene = stageTitles(html).filter(k => k.startsWith("Scene"));
   assert.deepEqual(scene, ["Read aloud", "Puzzle / counterplay", "Fight", "Essence", "Clue", "Exit"].map(t => "Scene — DM runbook / " + t));
-  // the read-aloud stage holds the quote, highlighted although the note does not label it
+  // the read-aloud stage holds the whole quote: the read-aloud text, then the gentler line set apart
   const read = html.slice(html.indexOf("Scene — DM runbook / Read aloud"), html.indexOf("Scene — DM runbook / Puzzle"));
-  assert.match(read, /<blockquote class="readaloud"><p>Rows of empty skulls turn as you enter\./);
+  assert.match(read, /<blockquote class="readaloud"><p>(<i>Read aloud:<\/i> )?Rows of empty skulls turn as you enter\./);
+  assert.match(read, /<\/p><p class="gentler"><i>Turn it down:<\/i> [^<]+<\/p><\/blockquote>/);
+  assert.equal(count(read, /<p/g), 2);
   assert.equal(count(html, /class="readaloud"/g), 1);
   // each stage holds its own bullet text and nothing is lost
   const fight = html.slice(html.indexOf("Scene — DM runbook / Fight"), html.indexOf("Scene — DM runbook / Essence"));
@@ -233,6 +235,12 @@ test("sceneStages only splits a body shaped as named bullets", () => {
 test("read-aloud text is highlighted by its label or as the first quote of a Scene", () => {
   assert.match(notes.md("> *Read aloud:* The door slams."), /^<blockquote class="readaloud">/);
   assert.match(notes.md("> The door slams."), /^<blockquote class="">/);
+  // the labelled form the lair notes use: read-aloud text, an empty quote line, then the gentler wording, marked as such
+  assert.equal(notes.md("> *Read aloud:* The door slams.\n>\n> *Turn it down:* The door closes."),
+    '<blockquote class="readaloud"><p><i>Read aloud:</i> The door slams.</p><p class="gentler"><i>Turn it down:</i> The door closes.</p></blockquote>');
+  assert.match(notes.md('> *Read aloud (Alistair):* "One more matter."\n>\n> **Turn it down:** "A small matter."'),
+    /^<blockquote class="readaloud"><p><i>Read aloud \(Alistair\):<\/i>.*<p class="gentler"><b>Turn it down:<\/b>/);
+  assert.ok(!notes.md("> Do not turn it down here.").includes("gentler"));
   const html = notes.md("> The door slams.\n\ntext\n\n> A DM aside.", { readAloud: true });
   assert.equal(count(html, /class="readaloud"/g), 1);
   assert.match(html, /^<blockquote class="readaloud"><p>The door slams\.<\/p><\/blockquote>/);
@@ -267,10 +275,28 @@ test("a DM summary is split into lines at its labelled parts without changing a 
     assert.equal(parts.map(p => p.label + p.text).join(" "), s.dm, room);
     assert.ok(parts.length >= 3, `${room}: ${parts.length} lines`);
     assert.ok(parts.every(p => (p.label + p.text).length <= 700), `${room}: longest line ${Math.max(...parts.map(p => (p.label + p.text).length))}`);
+    if (/^00 /.test(room)) continue; // the hub: no way in, no fight and no Essence to award
     assert.match(parts[0].text, /^(Enter|Heroes enter)/, room);
     assert.equal(parts[0].kind, "entry", room);
     assert.ok(parts.some(p => p.kind === "essence"), room + " has an Essence line");
   }
+});
+
+test("00 Start: the hub's scene, which has no rolls and no monster, renders as a list", () => {
+  const room = "00 Start", scene = { ...scenes[room], title: "Start" };
+  assert.ok(scene.dm && scene.player && !scene.rolls, "the hub scene has player and DM text and no rolls");
+  const { box, renderRoomScene, sceneParts, sceneScaledDC } = sceneApi({ roomScene: () => scene });
+  const map = { name: room, note: "/content/Lairs/00%20Start.md" };
+  assert.equal(sceneScaledDC(map, 4), null);
+  renderRoomScene(map, 4);
+  assert.equal(box.children[1].textContent, "Players see: " + scene.player);
+  const list = box.children.find(e => e.tag === "ul");
+  assert.ok(list, "the summary is a list");
+  assert.equal(list.children.length, sceneParts(scene.dm).length);
+  assert.equal(list.children.map(li => li.textContent).join(" "), scene.dm);
+  const labels = list.children.map(li => li.children[0] && li.children[0].tag === "b" ? li.children[0].textContent : "");
+  assert.ok(labels.filter(Boolean).length >= 2, labels.join("|"));
+  assert.ok(!box.children.some(e => e.tag === "button"));
 });
 
 test("room 18: the summary is a list with its labelled parts, DCs, dice and HP worked out for the current level", () => {
