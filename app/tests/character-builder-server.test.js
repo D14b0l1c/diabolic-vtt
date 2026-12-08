@@ -89,10 +89,10 @@ test("a sheet without a build is stored exactly as before and is never converted
   const again = await server.sheet("legacy-1");
   assert.equal("build" in again, false); assert.equal("play" in again, false);
   assert.equal(again.ac, 17);
-  // the party-wide level up still only raises its level
+  // the party-wide level up raises its level and its hit points (a d10 class with Constitution 14: 6 + 2), and never adds a build
   await server.post({ type: "levelUp", who: "DM", role: "dm" });
   const up = await server.sheet("legacy-1");
-  assert.deepEqual([up.level, up.hpMax, up.ac, "build" in up], [4, 28, 17, false]);
+  assert.deepEqual([up.level, up.hpMax, up.hp, up.hitDice, up.ac, "build" in up], [4, 36, 28, "4d10", 17, false]);
 });
 
 test("a build is checked: what the engine cannot read, or what is too large, is refused and nothing is stored", async () => {

@@ -681,6 +681,8 @@ function act(a) {
       if (stale) raw = Sync.keepPlay(raw, stored);
       const s = cleanSheet(raw), old = state.sheets.find(x => x.id === s.id);
       putSheet(s, dm, dm ? clean(a.owner) : "", who);
+      // a built sheet whose level changed in the builder: the same note a level up gives
+      if (old && s.build && old.level !== s.level) tellLevel([{ sheet: s, text: levelNote(s.name, { to: s.level, hpMaxFrom: old.hpMax, hpMaxTo: s.hpMax, proficiency: 2 + Math.floor((s.level - 1) / 4) }) }]);
       if (stale) reply = { stale: true, id: s.id, rev: s.rev, kept: Sync.PLAY_FIELDS };
       break;
     }
@@ -713,6 +715,29 @@ function act(a) {
       sh.rev = (sh.rev || 0) + 1;
       break;
     }
+    // sheetClasses { id, classes: [{ classId, level }], text?: { field, value } }: the class editor. A sheet with a build gets
+    // the levels in its build and is derived again. Any other sheet gets the new class list and what follows from the level
+    // (engine/legacy-level.js); text carries the old hand-typed class text into Features or Notes.
+    case "sheetClasses": {
+      const i = state.sheets.findIndex(x => x.id === a.id), old = state.sheets[i];
+      if (!old) throw Error("That character sheet is no longer in the game.");
+      if (!Array.isArray(a.classes)) throw Error("Invalid classes");
+      let next, info;
+      if (old.build) {
+        next = { ...old, build: BuildSheet.cleanBuild(BuildSheet.setClassLevels(old.build, a.classes)) };
+        const derived = BuildSheet.applyBuild(next, deriveCatalogs());
+        info = { to: next.level, hpMaxFrom: old.hpMax, hpMaxTo: next.hpMax, proficiency: derived.proficiencyBonus };
+      } else {
+        const text = a.text && ["features", "notes"].includes(a.text.field) ? { [a.text.field]: a.text.value } : {};
+        next = cleanSheet({ ...JSON.parse(JSON.stringify(old)), ...text, classes: a.classes });
+        if (!Array.isArray(next.classes) || !next.classes.length) return; // no class was chosen: nothing changes
+        info = require("./engine/legacy-level.js").relevel(old, next);
+        next.owner = old.owner; next.room = old.room;
+      }
+      next.rev = (old.rev || 0) + 1; state.sheets[i] = next;
+      tellLevel([{ sheet: next, text: levelNote(next.name, info) }]);
+      break;
+    }
     case "sheetDelete": {
       const x = state.sheets.find(x => x.id === a.id); if (!x) return;
       const gone = state.tokens.filter(t => t.sheetId === x.id).map(t => t.id);
@@ -735,21 +760,32 @@ function act(a) {
     }
     case "levelUp": {
       if (!dm || !state.sheets.length) return;
+      const notes = [];
       state.sheets.forEach(x => {
         if (x.role || x.level >= 20) return; // heroes only
-        x.rev = (x.rev || 0) + 1;
         if (x.build) { // a built hero gains the level in its build; hit points are not refilled
-          try { const build = BuildSheet.cleanBuild(BuildSheet.levelUp(x.build)); const next = { ...x, build }; BuildSheet.applyBuild(next, deriveCatalogs()); Object.assign(x, next); }
+          try {
+            const build = BuildSheet.cleanBuild(BuildSheet.levelUp(x.build)), next = { ...x, build }, hpMaxFrom = x.hpMax;
+            const derived = BuildSheet.applyBuild(next, deriveCatalogs()); Object.assign(x, next);
+            x.rev = (x.rev || 0) + 1;
+            notes.push({ sheet: x, text: levelNote(x.name, { to: x.level, hpMaxFrom, hpMaxTo: x.hpMax, proficiency: derived.proficiencyBonus }) });
+          }
           catch (e) { console.error("level up", x.name, e.message); }
           return;
         }
+        // Any other hero: the level, and with it the hit points and the quick builder's attack bonuses (engine/legacy-level.js).
+        const before = JSON.parse(JSON.stringify(x));
         if (Array.isArray(x.classes) && x.classes.length) {
           // Party-wide advancement goes to the starting class; players can edit it later.
           const classes = x.classes.map((c, i) => ({ ...c, level: c.level + (i === 0 ? 1 : 0) }));
           applyHeroClasses(x, classes);
         } else x.level = Math.min(20, x.level + 1);
+        const Legacy = require("./engine/legacy-level.js");
+        notes.push({ sheet: x, text: Legacy.note(x.name, Legacy.relevel(before, x)) });
+        x.rev = (x.rev || 0) + 1;
       });
-      chat({ sys: true, text: `The Essence surges through the party: every hero gains a level!` }); break;
+      chat({ sys: true, text: `The Essence surges through the party: every hero gains a level!` });
+      tellLevel(notes); break;
     }
 
     // ----- the Devil's Die: every declared group rolls d20 (door), d4 (how many) and d6 (twist); L freezes -----
@@ -1050,6 +1086,16 @@ function putSheet(s, dm, owner, who) {
       if (reassigned || old.owner !== s.owner) t.owner = s.owner;
     }); }
   return s;
+}
+// "Test Hero A is now level 3: HP 12 → 28, proficiency +2"
+function levelNote(name, info) { return require("./engine/legacy-level.js").note(name, info); }
+// A level or class change is told to the hero's player (one private line, shown as a pop-up too) and, in one line, to the DM.
+function tellLevel(notes) {
+  if (!notes.length) return;
+  const by = new Map();
+  for (const n of notes) if (n.sheet.owner && !n.sheet.role) by.set(n.sheet.owner, [...(by.get(n.sheet.owner) || []), n.text]);
+  for (const [owner, lines] of by) chat({ sys: true, to: [owner], levelNote: true, text: lines.join(" · ") });
+  chat({ sys: true, secret: true, text: "🔒 " + notes.map(n => n.text).join(" · ") });
 }
 // a group that was sent into a lair (embark, or a lair group opened by hand): the players of its heroes are told
 function markSent(map, lair, heroes) {

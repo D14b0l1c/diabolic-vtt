@@ -324,10 +324,10 @@ function editHeroClasses(s) {
     if (!cur || cur.id !== s.id || !canEdit(cur)) return box.remove();
     const keep = ClassText.keepText(cur, rows, names);
     if (!keep) { error.textContent = "There is no room left to keep the old class text. Shorten Features & traits or Notes, then try again."; return; }
-    flush();
     t.disabled = true;
     try {
-      const response = await send({ type: "sheet", sheet: { ...cur, ...(keep.field ? { [keep.field]: keep.value } : {}), classes: rows } });
+      await flush(); // what was typed on the sheet goes first; then only the class list is sent, and the server works out what follows from the level
+      const response = await send({ type: "sheetClasses", id: s.id, classes: rows, ...(keep.field ? { text: { field: keep.field, value: keep.value } } : {}) });
       if (!response.ok) { error.textContent = await response.text(); t.disabled = false; return; }
       box.remove();
       const latest = state.sheets.find(x => x.id === s.id);

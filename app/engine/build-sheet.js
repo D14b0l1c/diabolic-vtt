@@ -114,5 +114,27 @@ function levelUp(build) {
   if (build.advancement.length >= 20) return build;
   return { ...build, advancement: [...build.advancement, { classId: build.advancement[0].classId }] };
 }
+// The build with its class levels set to `rows` ([{ classId, level }]): the class editor of a sheet that has a build. Levels a
+// class keeps stay as they are, with their hit point rolls and improvements; the last levels gained go first, new ones are added
+// at the end. What belonged to a class that is gone (subclass, class picks, class spells) goes with it.
+function setClassLevels(build, rows) {
+  if (!Array.isArray(rows) || !rows.length) throw new TypeError("Invalid classes");
+  const want = new Map();
+  for (const r of rows) {
+    if (!r || typeof r.classId !== "string" || !Number.isInteger(r.level) || r.level < 1 || want.has(r.classId)) throw new RangeError("Invalid class level");
+    want.set(r.classId, r.level);
+  }
+  if ([...want.values()].reduce((n, v) => n + v, 0) > 20) throw new RangeError("Total class level cannot exceed 20");
+  const b = plain(build), have = new Map(), first = b.advancement[0], kept = [];
+  for (const e of b.advancement) { const n = have.get(e.classId) || 0; if (n < (want.get(e.classId) || 0)) { kept.push(e); have.set(e.classId, n + 1); } }
+  for (const [classId, level] of want) for (let n = have.get(classId) || 0; n < level; n++) kept.push({ classId });
+  if (kept[0] !== first) delete kept[0].hpRoll; // level 1 always takes the full die
+  b.advancement = kept;
+  const gone = id => !want.has(id);
+  if (b.subclasses && typeof b.subclasses === "object") for (const id of Object.keys(b.subclasses)) if (gone(id)) delete b.subclasses[id];
+  for (const part of ["skills", "tools", "options"]) if (b.choices && b.choices[part] && typeof b.choices[part] === "object") for (const id of Object.keys(b.choices[part])) if (gone(id)) delete b.choices[part][id];
+  if (Array.isArray(b.spells)) b.spells = b.spells.filter(s => !(s && typeof s === "object" && s.classId && gone(s.classId)));
+  return b;
+}
 
-module.exports = { BUILD_LIMIT, EXTRA_KINDS, cleanBuild, catalogsFor, applyBuild, trackers, cleanPlay, restPlay, levelUp };
+module.exports = { BUILD_LIMIT, EXTRA_KINDS, cleanBuild, catalogsFor, applyBuild, trackers, cleanPlay, restPlay, levelUp, setClassLevels };

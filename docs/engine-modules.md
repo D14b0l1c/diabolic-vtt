@@ -17,6 +17,7 @@ Modules in `app/engine/`. The server loads `rules-catalog.js` and `build-sheet.j
 | `content-catalog.js` | [content-catalog.md](content-catalog.md) | Registry for core, local and campaign content packs |
 | `build-sheet.js` | [derive-sheet.md](derive-sheet.md) | The link between a sheet's optional build record and the engine: build checks, catalogs, derive on save, play-state counters |
 | `derive-sheet.js` | [derive-sheet.md](derive-sheet.md) | Full sheet from a build record: hit points, AC, saves, skills, attacks, spellcasting, features, warnings; level-up choices; mapping to the current sheet fields |
+| `legacy-level.js` | [derive-sheet.md](derive-sheet.md) | Server only (not in the bundle): what a level or class change does to a sheet without a build: hit point maximum, current hit points, the quick builder's attack bonuses, and the one-line note |
 
 ## Status
 

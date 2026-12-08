@@ -60,7 +60,7 @@ const Builder = (() => {
   async function open(sheet, opts = {}) {
     if (B) return;
     try { await load(); } catch (e) { return toast("The character builder could not load its lists. " + e.message, "bad"); }
-    B = { sheet: structuredClone(sheet), build: sheet.build ? structuredClone(sheet.build) : C.newBuild(), isNew: !!opts.isNew, rebuild: !sheet.build && !opts.isNew, step: "race",
+    B = { sheet: structuredClone(sheet), build: sheet.build ? structuredClone(sheet.build) : C.newBuild(), isNew: !!opts.isNew, rebuild: !sheet.build && !opts.isNew, step: opts.step || "race",
       ui: { spells: {}, start: [] }, message: "" };
     const box = document.createElement("div"); box.id = "bd";
     box.innerHTML = `<div class="bd-card"><header class="bd-top"><input id="bdName" maxlength="40" placeholder="Character name" aria-label="Character name" value="${esc(sheet.name || "")}">
@@ -341,7 +341,7 @@ const Builder = (() => {
       : `<button type="button" id="bdRebuild" class="edit" title="Choose everything from lists and have the numbers worked out. Nothing changes until you save there.">Rebuild with the guided builder</button>`);
     if (!s.build) return;
     body.querySelectorAll("[data-k]").forEach(el => { if (!FREE.has(el.dataset.k)) { el.disabled = true; el.classList.add("ro"); } });
-    body.querySelectorAll("#editClasses, #addAtk, [data-del]").forEach(el => el.remove());
+    body.querySelectorAll("#addAtk, [data-del]").forEach(el => el.remove()); // "Edit classes" stays: here it opens the builder's class step
     const head = body.querySelector(".sh-head");
     head.insertAdjacentHTML("afterend", `<p class="hint bd-note">This sheet is filled in by the guided builder. To change a choice, tap Guided builder. A number you type into Armor Class, Max HP, Speed or an ability score is kept as your own; empty the box to get the worked-out number back.</p>`);
     const hp = body.querySelector(".dmg");
@@ -373,6 +373,8 @@ const Builder = (() => {
   function sheetClick(t, s) {
     const d = t.dataset || {};
     if (t.id === "bdOpen" || t.id === "bdRebuild") { if (typeof flush === "function") flush(); open(s); return true; }
+    // on a built sheet the class levels live in the build: "Edit classes" opens the builder at its class step
+    if (t.id === "editClasses" && s.build) { if (typeof flush === "function") flush(); open(s, { step: "class" }); return true; }
     if (!s.build || !(d.trkUse || d.trkBack || d.trkRest)) return false;
     const derived = derivedOf(s); if (!derived) return true;
     const was = (s.play || {}).used || {};

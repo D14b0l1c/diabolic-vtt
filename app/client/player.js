@@ -311,6 +311,8 @@ function heroWizard(opts = {}) {
       if (total > 1) {
         const hpGain = chosen.reduce((n, c, i) => n + (c.level - (i === 0 ? 1 : 0)) * Math.max(1, KITS[c.name].die / 2 + 1 + mod(s.abil.con)), 0);
         s.hp += hpGain; s.hpMax += hpGain;
+        // the kit's attack lines are written for level 1: a hero made at a higher level has that level's proficiency bonus
+        for (const x of s.attacks) x.hit += prof(s) - 2;
       }
       const response = await send({ type: "sheet", sheet: s, ...(target.owner ? { owner: target.owner } : {}) });
       if (!response.ok) { t.disabled = false; box.querySelector("#wzClassError").textContent = await response.text(); return; }
@@ -333,6 +335,7 @@ const addLogBase = addLog;
 addLog = function (m, old) {
   addLogBase(m, old);
   if (!old && !isDM() && m.hpNote && m.sys) toast(m.text, m.hpNote === "heal" ? "good" : "bad"); // the DM hurt or healed my hero
+  if (!old && !isDM() && m.levelNote && m.sys) toast(m.text, "good"); // my hero's level or classes changed: the new level, hit points and proficiency
   if (old || isDM() || !m.roll || m.who !== me.name) return;
   const r = m.roll, nat = r.nat ?? (r.dice.length === 1 && /d20/.test(r.expr) ? r.dice[0] : 0);
   const hero = HeroCues.mine(state.sheets, me.name, (playing() || {}).id).find(h => HeroCues.canDeathSave(h) && m.label === `${h.name}: Death save`);

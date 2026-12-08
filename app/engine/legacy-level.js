@@ -1,0 +1,90 @@
+"use strict";
+// A hand-filled or quick-built sheet (no build record) that changes level or classes: what follows for the numbers it stores.
+// Rules numbers are from the SRD 5.1 (CC BY 4.0, see LICENSE-SRD.md): hit points per level and the proficiency bonus.
+//   Hit point maximum: moved by the difference between what the class list gives before and after (multiclass-2014 baseMaxHp:
+//     the full die at level 1, then the average, Constitution on every level, at least 1 a level). The difference is added to
+//     the stored maximum, so anything typed by hand on top of it stays.
+//   Current hit points: raised by the same amount when the maximum rises (a hero at 0 stays at 0); only brought down to the
+//     maximum when it falls.
+//   Attack bonuses: only the lines the quick builder wrote, and only while the stored bonus is still the proficiency bonus of the
+//     old level plus the ability modifier. A number somebody typed is never touched.
+// The proficiency bonus itself, the spell save DC and the spell attack are not stored on such a sheet: every screen works them
+// out from the level. Pure: no I/O, no clock, no randomness.
+const { baseMaxHp } = require("./multiclass-2014");
+const { CLASSES } = require("./character-build");
+const ClassText = require("../client/class-text.js");
+
+const NAMES = CLASSES.map(c => c[0].toUpperCase() + c.slice(1));
+// The attack lines of the quick builder's starting kits (client/player.js KITS) and the ability each one uses; "cast" is the
+// sheet's spellcasting ability. A test keeps this in step with the kits.
+const KIT_ATTACKS = Object.freeze({ "Greataxe": "str", "Rapier": "dex", "Mace": "str", "Scimitar": "dex", "Longsword": "str", "Unarmed strike": "dex",
+  "Shortsword": "dex", "Longbow": "dex", "Shortbow": "dex", "Fire Bolt (spell)": "cast", "Dagger": "dex", "Eldritch Blast (spell)": "cast", "Quarterstaff": "str" });
+const mod = score => Math.floor(((Number.isFinite(Number(score)) ? Number(score) : 10) - 10) / 2);
+const proficiency = level => 2 + Math.floor((Math.min(20, Math.max(1, Number(level) || 1)) - 1) / 4);
+const signed = n => (n >= 0 ? "+" : "") + n;
+const squash = t => String(t ?? "").replace(/\s+/g, " ").trim().toLowerCase();
+
+// The class list of a sheet: its own list, or its class text when that reads as classes and levels. null when it cannot be told.
+function rowsOf(sheet) {
+  if (!sheet) return null;
+  if (Array.isArray(sheet.classes) && sheet.classes.length) return sheet.classes.map(c => ({ classId: c.classId, level: c.level }));
+  return ClassText.parse(sheet.cls, sheet.level, NAMES);
+}
+const history = rows => rows.flatMap(r => Array.from({ length: r.level }, () => ({ classId: r.classId })));
+const constitution = sheet => Math.min(30, Math.max(1, Math.round(Number((sheet.abil || {}).con)) || 10));
+// The hit point maximum the class list gives at that Constitution: the rule the quick builder uses when it makes a hero.
+function hpFor(rows, con) { return baseMaxHp(history(rows), con); }
+
+// `before`: the sheet as it was. `after`: the same sheet with its new level (and class list, when it has one); it is changed in
+// place. Returns what happened: { from, to, hpMaxFrom, hpMaxTo, hpFrom, hpTo, proficiencyFrom, proficiency, attacks, hpKnown }.
+function relevel(before, after) {
+  const from = Number(before.level) || 1, to = Number(after.level) || 1, con = constitution(after);
+  const oldRows = rowsOf(before);
+  let newRows = Array.isArray(after.classes) && after.classes.length ? rowsOf(after) : null;
+  // no class list: the levels gained or lost belong to the first class of the class text
+  if (!newRows && oldRows && to - from + oldRows[0].level >= 1) newRows = oldRows.map((r, i) => ({ ...r, level: r.level + (i === 0 ? to - from : 0) }));
+  let delta = null;
+  if (oldRows && newRows) delta = hpFor(newRows, con) - hpFor(oldRows, con);
+  else if (newRows && to >= from) { // the old class text could not be read: the levels gained are the last ones of the new list
+    const all = history(newRows);
+    delta = to === from ? 0 : baseMaxHp(all, con) - baseMaxHp(all.slice(0, from), con);
+  } else if (!newRows) { // neither can be read: the hit dice text may still name the one die
+    const m = /^\s*(\d{1,2})\s*d\s*(6|8|10|12)\s*$/i.exec(String(before.hitDice ?? ""));
+    if (m && Number(m[1]) === from) delta = (to - from) * Math.max(1, Number(m[2]) / 2 + 1 + mod(con));
+    if (to === from) delta = 0;
+  }
+  const out = { from, to, hpMaxFrom: before.hpMax, hpMaxTo: before.hpMax, hpFrom: before.hp, hpTo: before.hp, proficiencyFrom: proficiency(from),
+    proficiency: proficiency(to), attacks: 0, hpKnown: delta !== null };
+  if (delta) {
+    const max = Math.min(999, Math.max(1, (Number(before.hpMax) || 1) + delta)), gained = max - (Number(before.hpMax) || 1);
+    after.hpMax = max;
+    if (Number.isFinite(Number(before.hp))) after.hp = gained > 0 ? (before.hp > 0 ? before.hp + gained : before.hp) : Math.min(before.hp, max);
+    out.hpMaxTo = after.hpMax; out.hpTo = after.hp;
+  }
+  // a sheet without a class list keeps its own text: follow it only where it still says what the old level gave
+  if (!(Array.isArray(after.classes) && after.classes.length) && oldRows && newRows) {
+    const dice = rows => { const by = {}; for (const e of history(rows)) { const d = hpDie(e.classId); by[d] = (by[d] || 0) + 1; }
+      return Object.entries(by).sort((a, b) => Number(b[0]) - Number(a[0])).map(([d, n]) => n + "d" + d).join(" + "); };
+    if (squash(after.hitDice) === squash(dice(oldRows))) after.hitDice = dice(newRows);
+    if (squash(after.cls) === squash(ClassText.label(oldRows, NAMES))) after.cls = ClassText.label(newRows, NAMES);
+  }
+  if (out.proficiency !== out.proficiencyFrom && Array.isArray(after.attacks)) {
+    for (const a of after.attacks) {
+      const uses = a && Object.hasOwn(KIT_ATTACKS, a.name) ? KIT_ATTACKS[a.name] : null, key = uses === "cast" ? after.spellAbil : uses;
+      if (!key || !Number.isFinite(Number(a.hit))) continue;
+      const m = mod((after.abil || {})[key]);
+      if (Number(a.hit) === out.proficiencyFrom + m) { a.hit = out.proficiency + m; out.attacks++; }
+    }
+  }
+  return out;
+}
+// the hit die of a class, read from the one table (multiclass-2014): a level 1 character with Constitution 10 has exactly that
+function hpDie(classId) { return baseMaxHp([{ classId }], 10); }
+
+// "Test Hero A is now level 3: HP 12 → 28, proficiency +2"
+function note(name, r) {
+  const hp = r.hpKnown === false ? "HP not changed (the class is not one the sheet knows: set the maximum by hand)" : `HP ${r.hpMaxFrom} → ${r.hpMaxTo}`;
+  return `${name} is now level ${r.to}: ${hp}, proficiency ${signed(r.proficiency)}`;
+}
+
+module.exports = { KIT_ATTACKS, NAMES, proficiency, rowsOf, hpFor, relevel, note };
