@@ -1,5 +1,7 @@
 # Map Builder — your first room
 
+Setting up a building or a clearing? Follow [two real lair layouts](map-builder-real-lairs.md).
+
 For a first-time DM. Work in a disposable game or an unused map so you can practise without changing a room already in play. This example is a plain cellar with one door and one fixed torch. Imagine a picture with a drawn square grid, an enclosed storage corner and an accessible entrance. The optional window and ledge exercises are demonstrations: undo them if the picture has neither. Nothing here requires a new story, a special encounter or a particular character.
 
 The picture is the artwork; the setup is the information you add over it. You will not paint on or replace the picture. Keep vision off until you have saved and checked the setup. One square represents five feet. This walkthrough assumes you have a hero token available for the later preview; you do not need one to draw the room.
