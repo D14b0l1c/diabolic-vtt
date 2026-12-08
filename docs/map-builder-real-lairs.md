@@ -24,6 +24,12 @@ In the **Map** tab, choose the lair you want to set up. Starting **Edit walls an
 
 **See:** An orange closed door replaces part of the red wall, and the advice for that room goes away. A door on an unshared wall removes just that room's line; a shared doorway can serve both rooms. Clicking an Advice line selects a wall of its room and marks the corners in amber, so you can find the room that still needs a door.
 
+### Cut the painted windows into the walls
+
+**Click:** Choose **Select / Move (V)** and click the wall where the picture shows a window. Choose **Put a window here**. Repeat for the other painted windows.
+
+**See:** A blue window replaces a one-square piece of the red wall where space permits. A short wall becomes the window itself. Sight and light can pass through the window, but it is not a doorway. After saving, **Check room setups** notes the windows when you hover the **Outer** and **Inner** cells, using the picture-edge rule; a closed inset building still counts as four outer walls.
+
 ### Save and check the building
 
 **Click:** Choose **Save walls and lights**. Under **Room setups**, choose **Check room setups** and find this lair's row.
