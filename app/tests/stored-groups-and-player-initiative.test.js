@@ -92,7 +92,8 @@ test("a stored group goes with a deleted hero and with a hero turned into an NPC
   assert.equal(g.view("Player one").teams["hero-001"], 1);
   g.dm({ type: "team", id: "hero-001", group: 4 });
   g.dm({ type: "campaignReset", heroes: "delete" });
-  assert.deepEqual([plain(g.state.teams), g.state.sheets.length], [{}, 0]);
+  // the heroes and the companion are gone; the hero that was turned into a plain NPC is the DM's own sheet and is kept
+  assert.deepEqual([plain(g.state.teams), g.state.sheets.map(s => s.id)], [{}, ["hero-002"]]);
 });
 
 test("a group choice an older DM browser kept is taken over once, without overwriting what the server already has", () => {
@@ -114,7 +115,7 @@ test("the Devil's Die rolls for the stored groups, each keeping its number; a co
   const ex = g.state.expedition;
   assert.deepEqual(plain(ex.groups.map(x => [x.g, x.d20, x.heroes])), [[2, 9, ["hero-001", "hero-003"]], [4, 4, ["hero-002"]]]);
   assert.equal(JSON.stringify(ex).includes("pet-0001"), false);
-  assert.match(g.texts().find(t => /Devil's Die/.test(t)), /expedition round 1\): Group 2 → door 9, Group 4 → door 4\./);
+  assert.match(g.texts().find(t => /Devil's Die/.test(t)), /expedition round 1 of 10\): Group 2 → door 9, Group 4 → door 4\./);
   // the older forms still work: explicit teams, or just a number of groups
   g.dice.d20.push(4);
   g.dm({ type: "expedition", teams: [["hero-002", "pet-0001"]] });
@@ -245,11 +246,11 @@ test("the DM asks for initiative: everyone but the heroes is rolled, each hero w
   assert.deepEqual(plain(f.order().map(o => [o.name, o.value, !!o.pending])), [["Creature 2", 19, false], ["Wolf", 12, false], ["Creature 1", 7, false], ["Aldric", null, true], ["Brenna", null, true]]);
   assert.ok(g.texts().includes("Roll initiative! Waiting for: Aldric, Brenna."));
   assert.equal(plain(g.state.fought)["/lair"], true);
-  // what a player sees: heroes waiting, a shown monster without its value, a hidden one as "???"
+  // what a player sees: heroes waiting, a shown monster without its value; the hidden one is not in the list at all
   const seen = g.view("Player one").init["/lair"];
   assert.equal(seen.waiting, true);
-  assert.deepEqual(seen.order.map(o => [o.name, o.value, o.pending, o.hidden]), [["???", undefined, undefined, true], ["Wolf", 12, undefined, undefined], ["Creature 1", undefined, undefined, undefined], ["Aldric", undefined, true, undefined], ["Brenna", undefined, true, undefined]]);
-  assert.deepEqual(Object.keys(seen.order[0]).sort(), ["hidden", "id", "name"]);
+  assert.deepEqual(seen.order.map(o => [o.name, o.value, o.pending, o.hidden]), [["Wolf", 12, undefined, undefined], ["Creature 1", undefined, undefined, undefined], ["Aldric", undefined, true, undefined], ["Brenna", undefined, true, undefined]]);
+  assert.equal(JSON.stringify(seen).includes("Creature 2"), false);
   assert.deepEqual(["hero-001", "hero-002", "hero-003"].map(id => Cues.initNeed(g.view("Player one"), g.sheet(id)).need), ["ask", "ask", "none"]);
   // nobody has a turn while rolls are awaited: no Next, no Previous, no End my turn, no turn cue
   const turn = f.it().turn;
@@ -279,7 +280,9 @@ test("the DM asks for initiative: everyone but the heroes is rolled, each hero w
   assert.deepEqual([f.it().turn, f.it().round], [0, 1]);
   assert.equal(g.texts().at(-1), "Everyone has rolled initiative. The fight begins!");
   // monster values never reach a player, before or after
-  assert.deepEqual(g.view("Player one").init["/lair"].order.map(o => o.value), [undefined, 17, 12, undefined, 7]);
+  // (the hidden Creature 2 is first in the order and is up: it is not in the players' list, which says only that a hidden enemy acts)
+  assert.deepEqual(g.view("Player one").init["/lair"].order.map(o => o.value), [17, 12, undefined, 7]);
+  assert.deepEqual([g.view("Player one").init["/lair"].turn, g.view("Player one").init["/lair"].hiddenTurn], [-1, true]);
   assert.equal(JSON.stringify(g.view("Player one").init).includes("Creature 2"), false);
 });
 
@@ -382,7 +385,7 @@ test("the initiative strip: waiting heroes, the DM's one click for the missing, 
   assert.deepEqual(waitingDm.sent.at(-1), { type: "initAsk", map: "/lair" });
   const waitingPlayer = strip(g.view("Player one"), { playing: "hero-001" });
   assert.equal((waitingPlayer.html.match(/<b class="waiting">waiting<\/b>/g) || []).length, 2);
-  assert.match(waitingPlayer.html, /<span class="nm">\?\?\?<\/span>/);
+  assert.equal(/\?\?\?|Creature 2|hidden enemy/.test(waitingPlayer.html), false);
   assert.equal(/data-a=|data-end=|type="number"/.test(waitingPlayer.html), false);
   // the fight is on and Aldric is up
   g.dice.next.push(19, 3);
@@ -409,12 +412,12 @@ test("round numbers: the clock counts finished rounds, every label and announcem
   const g = game(); g.party();
   // the die and the clock agree: with no round finished, both say round 1
   g.dm({ type: "expedition" });
-  assert.match(g.texts().find(t => /Devil's Die/.test(t)), /\(expedition round 1\)/);
+  assert.match(g.texts().find(t => /Devil's Die/.test(t)), /\(expedition round 1 of 10\)/);
   assert.equal(g.state.expedition.round, Expedition.roundNow(g.state.campaign.round));
   g.dm({ type: "campaign", round: 1, announce: true });
   assert.equal(g.texts().at(-1), "🕰 The Grandfather Clock strikes. Expedition round 2 of 10.");
   g.dm({ type: "expedition" });
-  assert.match(g.texts().findLast(t => /Devil's Die/.test(t)), /\(expedition round 2\)/);
+  assert.match(g.texts().findLast(t => /Devil's Die/.test(t)), /\(expedition round 2 of 10\)/);
   g.dm({ type: "campaign", round: 10, announce: true });
   assert.equal(g.texts().at(-1), "🕰 The Grandfather Clock strikes. All 10 expedition rounds are played.");
   g.dm({ type: "campaign", round: 0, reset: true });
@@ -423,8 +426,8 @@ test("round numbers: the clock counts finished rounds, every label and announcem
   const app = read("client/app.js"), story = read("client/story.js"), player = read("client/player.js");
   assert.match(app, /\$\("#clock"\)\.textContent = `[^`]*\$\{Expedition\.roundLabel\(r\)\}`/);
   assert.match(story, /class="clock-now">🕰 <b>\$\{time\}<\/b> · <b>\$\{Expedition\.roundLabel\(r\)\}<\/b>/);
-  assert.match(story, /"all rounds played" : "round " \+ Expedition\.roundNow\(i\)/);
-  assert.match(story, /<small>\(expedition round \$\{ex\.round\}, L \$\{ex\.L\}\)<\/small>/);
+  assert.match(story, /"all rounds played" : "round " \+ Expedition\.roundNow\(i\) \+ " of " \+ Expedition\.ROUNDS/);
+  assert.match(story, /<small>\(expedition round \$\{ex\.round\} of \$\{Expedition\.ROUNDS\}, L \$\{ex\.L\}\)<\/small>/);
   assert.match(player, /Expedition\.roundLabel\(\(state\.campaign \|\| \{\}\)\.round\)/);
   for (const [name, text] of [["app.js", app], ["story.js", story], ["server.js", server]]) assert.equal(/Round \$\{r\}\/10|<\/b>\/10|round 0\b|Expedition round \$\{c\.round\}/.test(text), false, name);
 });
@@ -613,7 +616,7 @@ test("the After the fight checklist is drawn with done and to-do marks and short
   Object.assign(state, { sheets: [hero], fought: { "/lair": true }, init: { "/lair": { round: 2, turn: 0, order: [{ id: "i", name: "Aldric" }] } },
     tokens: [{ id: "m", map: "/lair", kind: "monster", hp: 0, hpMax: 5 }] });
   let html = draw();
-  assert.match(html, /<h4>After the fight<\/h4><div class="af-step"><span class="af-mark ">○ to do<\/span> <b>1\. End the fight<\/b><br><button class="mini" data-af="end">End initiative<\/button> <button class="mini" data-af="clear">Remove defeated \(1\)<\/button>/);
+  assert.match(html, /<h4>After the fight<\/h4><div class="af-step"><span class="af-mark ">○ to do<\/span> <b>1\. End the fight<\/b><br><button class="mini" data-af="end">End the fight<\/button> <button class="mini" data-af="clear">Remove defeated \(1\)<\/button>/);
   assert.match(html, /○ to do<\/span> <b>2\. The Essence appears<\/b>[^]*data-af="bottle"[^]*<input type="checkbox" data-af-ess="Essence of Fear" > Essence of Fear is bottled/);
   assert.match(html, /○ to do<\/span> <b>3\. Send the group back to 00 Start<\/b><br><button class="mini enc" data-af="back">Send back: Aldric<\/button>/);
   assert.match(html, /○ not yet<\/span> <b>4\. All groups back: next round<\/b><br><small>Still busy: 16 Lair\.<\/small>/);
@@ -638,4 +641,104 @@ test("the After the fight checklist is drawn with done and to-do marks and short
   assert.match(html, /<b>16 Lair<\/b> <button class="mini" data-af-go="\/lair">Go there<\/button><br><small>Fight: over · Group: back<\/small>/);
   assert.match(html, /<b>All groups back: next round<\/b>/);
   assert.equal(els["#lcSetup"].hidden, true, "no 'before combat' steps in a room that is not a lair");
+});
+
+// ---------- hidden monsters in the players' tracker ----------
+// Brenna in the den and Cora in the lair, each with one shown monster and some hidden ones. Initiative, highest first:
+// hidden A, the hero, the shown monster, then the other hidden ones.
+function hiddenFight(g, map, heroId, hidden) {
+  g.dm({ type: "room", id: heroId, url: map });
+  g.monster(map, { name: "Shown" });
+  for (let i = 0; i < hidden; i++) g.monster(map, { name: "Lurker " + (i + 1), hidden: true });
+  g.dice.next.push(18, 12, 20, ...[8, 6, 4].slice(0, hidden - 1)); // the hero, Shown, Lurker 1, the other Lurkers
+  g.dm({ type: "initRoll", map });
+  return { it: () => g.state.init[map], seen: who => g.view(who).init[map], cur: () => g.state.init[map].order[g.state.init[map].turn] };
+}
+const trackerShape = it => ({ keys: Object.keys(it).sort(), round: it.round, turn: it.turn, entries: it.order.map(o => [Object.keys(o).sort(), !!o.hero, o.value === undefined]) });
+test("players are not told how many hidden monsters are in a fight: two fights with 1 and 4 hidden look the same", () => {
+  const g = game(); g.party();
+  const one = hiddenFight(g, "/den", "hero-002", 1), four = hiddenFight(g, "/lair", "hero-003", 4);
+  assert.deepEqual([one.it().order.length, four.it().order.length], [3, 6]);
+  g.dm({ type: "initNext", map: "/lair" }); g.dm({ type: "initNext", map: "/den" }); // past the first hidden one: the heroes are up
+  assert.deepEqual([one.cur().name, four.cur().name], ["Brenna", "Cora"]);
+  const a = one.seen("Player one"), b = four.seen("Player one");
+  assert.deepEqual(trackerShape(a), trackerShape(b));
+  assert.deepEqual(trackerShape(a), { keys: ["order", "round", "turn"], round: 1, turn: 0, entries: [[["hero", "id", "name", "tokenId", "value"], true, false], [["hero", "id", "name", "tokenId"], false, true]] });
+  assert.deepEqual([a.order.map(o => o.name), b.order.map(o => o.name)], [["Brenna", "Shown"], ["Cora", "Shown"]]);
+  // nothing of a hidden entry or its token reaches a player: no name, no entry id, no token id, no "???"
+  const sent = JSON.stringify(g.view("Player one"));
+  for (const o of [...one.it().order, ...four.it().order].filter(o => o.hidden)) assert.equal(sent.includes(o.id) || sent.includes(o.tokenId), false, o.name);
+  assert.equal(/Lurker|\?\?\?|hiddenTurn/.test(sent), false);
+  // the DM's view is the tracker itself
+  assert.deepEqual(g.view("DM", true).init, plain(g.state.init));
+});
+
+test("a hidden enemy's turn is one marker with no id, name or place; it shows only during that turn", () => {
+  const g = game(); g.party();
+  const f = hiddenFight(g, "/lair", "hero-003", 4);
+  const hiddenViews = [];
+  for (let step = 0; step < 13; step++) { // two rounds and one turn more
+    const cur = f.cur(), seen = f.seen("Player two"), html = strip(g.view("Player two"), { who: "Player two", playing: "hero-003" }).html;
+    assert.equal(seen.round, f.it().round, "the round number is the real one");
+    assert.deepEqual(seen.order.map(o => o.name), ["Cora", "Shown"], "the visible order never changes");
+    if (cur.hidden) {
+      assert.deepEqual([seen.turn, seen.hiddenTurn], [-1, true]);
+      assert.match(html, /<span class="rnd">Round \d<\/span><span class="hid-turn" title="hidden enemy">A hidden enemy acts<\/span>/);
+      assert.equal(html.includes('class="ini now'), false, "nobody in the list is marked as up");
+      assert.deepEqual(Cues.turns(g.view("Player two")).filter(t => t.map === "/lair"), []);
+      hiddenViews.push(JSON.stringify({ ...seen, round: 0 }));
+    } else {
+      assert.deepEqual([seen.order[seen.turn].name, seen.hiddenTurn], [cur.name, undefined]);
+      assert.equal(html.includes("hidden enemy"), false);
+      assert.match(html, new RegExp('class="ini now[^>]*>\\s*<img[^>]*><span class="nm">' + cur.name + "<"));
+    }
+    g.dm({ type: "initNext", map: "/lair" });
+  }
+  assert.equal(hiddenViews.length, 9);
+  assert.equal(new Set(hiddenViews).size, 1, "which hidden enemy acts, and where it stands, cannot be told apart");
+  // the DM's strip is as before: every entry, the hidden ones marked
+  const dmHtml = strip(g.view("DM", true), { dm: true }).html;
+  assert.equal((dmHtml.match(/class="ini [^"]*hid/g) || []).length, 4);
+  assert.equal(dmHtml.includes("hidden enemy"), false);
+});
+
+test("a revealed monster appears in the players' order at its real place; hiding it again takes it out", () => {
+  const g = game(); g.party();
+  const f = hiddenFight(g, "/lair", "hero-003", 4), names = () => f.seen("Player two").order.map(o => o.name);
+  const token = name => g.state.tokens.find(t => t.name === name);
+  g.dm({ type: "update", id: token("Lurker 1").id, hidden: false });
+  assert.deepEqual(names(), ["Lurker 1", "Cora", "Shown"]);
+  assert.deepEqual([f.seen("Player two").turn, f.seen("Player two").hiddenTurn], [0, undefined], "it is up, and now everybody sees that");
+  g.dm({ type: "update", id: token("Lurker 3").id, hidden: false });
+  assert.deepEqual(names(), ["Lurker 1", "Cora", "Shown", "Lurker 3"]);
+  assert.equal(f.seen("Player two").order[3].value, undefined, "a monster's value stays the DM's");
+  g.dm({ type: "update", id: token("Lurker 1").id, hidden: true });
+  assert.deepEqual([names(), f.seen("Player two").turn, f.seen("Player two").hiddenTurn], [["Cora", "Shown", "Lurker 3"], -1, true]);
+});
+
+test("turn cues and End my turn work for a hero whose turn comes between hidden ones", () => {
+  const g = game(); g.party();
+  const f = hiddenFight(g, "/lair", "hero-003", 4);
+  // Lurker 1 (hidden) is up: no cue, no button, and the hero cannot end somebody else's turn
+  assert.deepEqual(Cues.turnCues(g.view("Player two"), "Player two", "hero-003"), []);
+  assert.equal(strip(g.view("Player two"), { who: "Player two", playing: "hero-003" }).html.includes("End my turn"), false);
+  g.player("Player two", { type: "initDone", map: "/lair", sheetId: "hero-003" });
+  assert.equal(f.cur().name, "Lurker 1");
+  g.dm({ type: "initNext", map: "/lair" });
+  // Cora is up, straight after a hidden one
+  const cue = Cues.turnCues(g.view("Player two"), "Player two", "hero-003");
+  assert.deepEqual(cue.map(c => [c.hero.name, c.map, c.round]), [["Cora", "/lair", 1]]);
+  const mine = strip(g.view("Player two"), { who: "Player two", playing: "hero-003" });
+  assert.match(mine.html, /<button data-end="hero-003" class="next">End my turn<\/button>/);
+  mine.click({ end: "hero-003" });
+  assert.deepEqual(mine.sent, [{ type: "initDone", map: "/lair", sheetId: "hero-003" }]);
+  g.player("Player two", { type: "initDone", map: "/lair", sheetId: "hero-003" });
+  assert.equal(f.cur().name, "Shown");
+  // through the hidden ones at the end of the round and the one at the start of the next: Cora again, with a new cue
+  for (let i = 0; i < 5; i++) g.dm({ type: "initNext", map: "/lair" });
+  assert.deepEqual([f.cur().name, f.it().round], ["Cora", 2]);
+  const again = Cues.turnCues(g.view("Player two"), "Player two", "hero-003");
+  assert.equal(again.length, 1);
+  assert.notEqual(again[0].key, cue[0].key, "a dismissed banner comes back for the new turn");
+  assert.deepEqual(Cues.initNeed(g.view("Player two"), g.sheet("hero-003")).need, "rolled");
 });

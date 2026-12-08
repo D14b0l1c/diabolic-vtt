@@ -15,16 +15,22 @@
   function heroGroup(state, heroId) {
     const st = state || {}, heroes = (st.sheets || []).filter(isHero), names = ids => ids.filter(id => id !== heroId).map(id => (heroes.find(s => s.id === id) || {}).name).filter(Boolean);
     const g = ((st.expedition && st.expedition.groups) || []).find(g => (g.heroes || []).includes(heroId));
-    if (g) return { n: g.g, mates: names(g.heroes), rolled: true, door: g.door, lair: g.lair || null };
+    // matching doors: the other groups that rolled the same door go in together with this one
+    const same = g && g.door != null ? st.expedition.groups.filter(x => x !== g && x.door === g.door).map(x => ({ n: x.g, heroes: names(x.heroes || []) })) : [];
+    if (g) return { n: g.g, mates: names(g.heroes), rolled: true, door: g.door, lair: g.lair || null, together: same };
     if (!st.teams) return null;
     const n = st.teams[heroId] || 1;
     return { n, mates: names(heroes.filter(s => (st.teams[s.id] || 1) === n).map(s => s.id)), rolled: false };
   }
-  const withMates = g => (g.mates.length ? ` with ${g.mates.join(", ")}` : " (on their own)");
-  // "Group 2 with Hero C → Door 9: Haunted Doll House" · "Group 2 with Hero C · waiting for the Devil's Die"
+  // "on their own" only when nobody goes through the door with this hero: no group mate and no other group at the same door
+  const withMates = g => (g.mates.length ? ` with ${g.mates.join(", ")}` : (g.together || []).length ? "" : " (on their own)");
+  const sameDoor = g => ((g.together || []).length ? " · entering together with " + g.together.map(x => `Group ${x.n}${x.heroes.length ? ` (${x.heroes.join(", ")})` : ""}`).join(" and ") : "");
+  // "Group 2 with Hero C → Door 9: Haunted Doll House" · "Group 2 with Hero C · waiting for the Devil's Die" ·
+  // "Group 2 → Door 9: Haunted Doll House · entering together with Group 1 (Hero C)". Once every round is played nothing is waited for.
   function groupLine(state, heroId) {
     const g = heroGroup(state, heroId); if (!g) return "";
-    return `Group ${g.n}${withMates(g)}` + (g.rolled ? ` → Door ${g.door}${g.lair ? ": " + g.lair : ""}` : " · waiting for the Devil's Die");
+    const over = (Number(state && state.campaign && state.campaign.round) || 0) >= ROUNDS;
+    return `Group ${g.n}${withMates(g)}` + (g.rolled ? ` → Door ${g.door}${g.lair ? ": " + g.lair : ""}${sameDoor(g)}` : over ? "" : " · waiting for the Devil's Die");
   }
   // the short form for a list of heroes: "Group 2 → Door 9" · "Group 2"
   function groupShort(state, heroId) {
@@ -54,6 +60,18 @@
   // are still on the map, is its Essence ticked, are its heroes back. "here" marks the lair on screen. ready: nobody is in a lair,
   // no fight is running and every door of this round's Devil's Die is done, so the clock can strike (waiting names what is
   // still open). null when no lair was fought in.
+  // Who is still busy this round, by name: every lair with heroes in it, every lair whose fight is still running, and every door
+  // of this round's Devil's Die whose group has not been in and back yet. Empty: the clock can strike. The one check behind the
+  // checklist's "next round" step and the Campaign tracker's "Next round (clock strikes)".
+  function stillBusy(state, catalog) {
+    const st = state || {}, maps = (catalog && catalog.maps) || [], monsters = (catalog && catalog.monsters) || [];
+    const lairMaps = maps.filter(m => monsters.some(x => !x.villain && x.lair && x.lair === m.note)), heroes = (st.sheets || []).filter(isHero);
+    const out = lairMaps.filter(m => heroes.some(s => s.room === m.url)).map(m => m.name);
+    const fighting = lairMaps.filter(m => (st.init || {})[m.url]).map(m => m.name);
+    const doors = ((st.expedition && st.expedition.dest) || []).filter(d => (d.groups || []).some(g => (g.heroes || []).length) && !d.back)
+      .map(d => d.lair || "Door " + d.n).filter(n => !out.includes(n) && !fighting.includes(n)).map(n => n + " (not done yet)");
+    return [...new Set([...out, ...fighting, ...doors])];
+  }
   function afterFight(state, catalog, viewing) {
     const st = state || {}, maps = (catalog && catalog.maps) || [], monsters = (catalog && catalog.monsters) || [];
     const monsterOf = m => monsters.find(x => !x.villain && x.lair && x.lair === m.note), heroes = (st.sheets || []).filter(isHero);
@@ -67,15 +85,10 @@
         heroes: inside.map(s => ({ id: s.id, name: s.name })), back: !inside.length };
     });
     if (!lairs.length) return null;
-    const out = maps.filter(m => monsterOf(m) && heroes.some(s => s.room === m.url)).map(m => m.name);
-    const fighting = lairs.filter(l => !l.fightOver).map(l => l.name);
-    // a door of this round whose group has not been in and back yet
-    const doors = ((st.expedition && st.expedition.dest) || []).filter(d => (d.groups || []).some(g => (g.heroes || []).length) && !d.back)
-      .map(d => d.lair || "Door " + d.n).filter(n => !out.includes(n) && !fighting.includes(n)).map(n => n + " (not done yet)");
-    const round = Number(st.campaign && st.campaign.round) || 0, waiting = [...new Set([...out, ...fighting, ...doors])];
+    const round = Number(st.campaign && st.campaign.round) || 0, waiting = stillBusy(st, catalog);
     return { hall: hall ? { url: hall.url, name: hall.name } : null, lairs, here: lairs.find(l => l.here) || null, waiting, ready: !waiting.length && round < ROUNDS };
   }
 
-  const api = { ROUNDS, roundNow, roundLabel, heroGroup, groupLine, groupShort, teamRows, groupCount, doorState, afterFight };
+  const api = { ROUNDS, roundNow, roundLabel, heroGroup, groupLine, groupShort, teamRows, groupCount, doorState, stillBusy, afterFight };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.Expedition = api;
 })(this);

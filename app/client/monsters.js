@@ -12,9 +12,14 @@ function preloadProfiles() {
 }
 function monsterStats(m, L) { return m.villain ? Scaling.umbraeth(L) : Scaling.build(profCache[m.name], L); }
 
+// The rooms in which the DM closed the panel, for this session: the panel does not open by itself there again (lair-groups.js).
+// Picking a monster, or "Open stats" on a token, opens it and forgets the dismissal for the room on screen.
+const panelClosed = new Set();
+function monsterPanelClosedIn(url) { return panelClosed.has(url); }
 $("#monsters").onchange = async e => {
   const m = catalog.monsters.find(m => m.name === e.target.value);
   if (!m) { monster = null; $("#mpanel").hidden = true; return; }
+  panelClosed.delete(viewMap());
   monster = m; monsterMd = ""; lairMd = "";
   $("#mpanel").hidden = false; preloadProfiles(); renderMonster();
   monsterMd = await fetch(m.note).then(r => r.text()).catch(() => "");
@@ -40,13 +45,22 @@ const LEVEL_TIPS = {
   H: "H = half of L, rounded up. Notes use it for dice and bonuses: H d8 means that many d8.",
   T: "Tier follows L: T1 = L 1-4, T2 = L 5-10, T3 = L 11-20."
 };
+const lockTip = n => `Monsters are built for the highest hero level (${n}) until the round ends.`;
+// This round's encounter for a monster's lair is built: its Devil's Die door is marked built, or a group is inside the lair with
+// an encounter placed (the visit is open). The panel then offers no second "Build encounter here".
+function encounterBuilt(m) {
+  const ex = state.expedition, room = (catalog.maps || []).find(x => m.lair && x.note === m.lair);
+  if (ex && (ex.dest || []).some(x => x.monster === m.name && x.built)) return true;
+  return !!room && !!((state.visits || {})[room.name] || {}).open && SheetRoles.heroes(state.sheets).some(s => s.room === room.url);
+}
 function renderMonster() {
   if (!monster || $("#mpanel").hidden) return;
   const L = monsterLevel(), m = monster, who = m.name, u = m.villain, c = state.campaign || {};
   const s = monsterStats(m, L), S = Scaling.sign;
   const r = (expr, label, txt) => `<button class="r" data-expr="${expr}" data-label="${esc(who + ": " + label)}">${txt || expr}</button>`;
   const heroes = SheetRoles.heroes(state.sheets).length, ex = state.expedition, dest = ex && !u && ex.dest.find(x => x.monster === who && !x.built);
-  const lvl = c.lockL ? `<b>L ${L}</b> <span class="lock">locked for this round</span>` :
+  const built = !u && encounterBuilt(m);
+  const lvl = c.lockL ? `<b>L ${L}</b> <span class="lock" title="${esc(lockTip(L))}">locked for this round</span>` :
     heroes ? `Scaled to the highest hero: <b>L ${L}</b>` : `<b>L 1</b> (no heroes yet)`;
   let html = `
   <div class="mp-head">
@@ -58,6 +72,7 @@ function renderMonster() {
     <button id="mPlace">Place one (hidden)</button>
     ${u ? `<button id="mEnc" class="enc">Place ${esc(who)} here</button>` : dest ?
       `<button id="mEncDie" class="enc">Build from the Devil's Die: ${dest.groups.map(g => g.d4).join(" + ")} = ${dest.groups.reduce((a, g) => a + g.d4, 0)}</button>` :
+      built ? `<small>This round's encounter for this lair is built.</small>` :
       `Groups entering: <select id="mGroups">${[1, 2, 3, 4].map(n => `<option ${n === groupsIn ? "selected" : ""}>${n}</option>`).join("")}</select>
        <button id="mEnc" class="enc">Build encounter here (${groupsIn}d4)</button>`}
   </div>`;
@@ -107,10 +122,10 @@ function renderMonster() {
 $("#mpanel").addEventListener("click", e => {
   const t = e.target;
   if (t.dataset.expr) return roll(t.dataset.expr, t.dataset.label);
-  if (t.id === "mClose") { $("#mpanel").hidden = true; $("#monsters").value = ""; monster = null; }
+  if (t.id === "mClose") { $("#mpanel").hidden = true; $("#monsters").value = ""; monster = null; panelClosed.add(viewMap()); }
   if (t.id === "mPlace" && monster && monster.token) send({ type: "add", map: viewMap(), url: monster.token, name: monster.name, kind: monster.villain ? "villain" : "monster", x: 0.5, y: 0.5, hidden: true,
     hpMax: monsterStats(monster, monsterLevel()).hp, size: monster.villain ? 2 : 1 });
-  if (t.id === "mEnc" && monster) buildEncounter(monster.name, groupsIn, true);
+  if (t.id === "mEnc" && monster && !(!monster.villain && encounterBuilt(monster))) buildEncounter(monster.name, groupsIn, true);
   if (t.id === "mEncDie" && monster) buildEncounter(monster.name);
 });
 $("#mpanel").addEventListener("change", e => { if (e.target.id === "mGroups") { groupsIn = Number(e.target.value); renderMonster(); } });

@@ -70,7 +70,8 @@ function renderMyHero() {
   if (box.contains(document.activeElement) && document.activeElement.tagName === "INPUT") return; // typing a number
   const now = playing(), s = mhChoosing ? null : now, sheets = state.sheets || [];
   const up = new Set(HeroCues.turns(state).map(t => t.sheetId).filter(Boolean)); // the heroes whose turn it is, in any room
-  const turnMark = x => up.has(x.id) ? ` <span class="mh-turn">Their turn!</span>` : "";
+  // another hero's turn is marked; the hero being played is not "them" (its own turn has the banner and "End my turn")
+  const turnMark = x => up.has(x.id) && !(now && now.id === x.id) ? ` <span class="mh-turn">Their turn!</span>` : "";
   // the hero's expedition group, once the server has told this screen about groups: "Group 2 → Door 9"
   const grp = x => { const g = Expedition.groupShort(state, x.id); return g ? `<small class="mh-grp">${esc(g)}</small>` : ""; };
   if (!s) {
@@ -113,7 +114,7 @@ function renderMyHero() {
     ${need.need === "rolled" ? `<p class="mh-init">Initiative: <b>${need.value}</b> <small>(you are in the turn order)</small></p>`
       : need.need === "ask" ? `<button class="mh-big go" data-a="init">Roll initiative <small>(the DM is waiting for your roll)</small></button>`
       : need.need === "join" ? `<button class="mh-big" data-a="init">Roll initiative <small>(join the fight)</small></button>`
-      : `<button class="mh-big" data-a="init">Roll initiative${it ? "" : " <small>(who goes first)</small>"}</button>`}
+      : `<button class="mh-big" data-a="init">Roll initiative <small>(practice roll: no fight yet)</small></button>`}
     ${(s.attacks || []).filter(a => a.name || a.dmg).map((a, i) => `<div class="mh-atk"><b>${esc(a.name || "Attack")}</b>
       <button data-atk="${i}">Attack ${sg(Number(a.hit) || 0)}</button><button data-dmg="${i}">Damage ${esc((a.dmg || "").split(" ")[0])}</button></div>`).join("")
       || `<p class="hint">No attacks yet. Tap "My hero sheet" to add your weapons and spells.</p>`}
@@ -236,7 +237,7 @@ function heroWizard(opts = {}) {
         <input id="wzPlayerName" maxlength="30" autocomplete="off" aria-label="Player name" placeholder="${known.length ? "or type another player's name" : "Type the player's name"}"></div>
       <div id="wzForNpc" class="wz" hidden>Companion of<select id="wzComp"><option value="">Nobody (a plain NPC)</option>${SheetRoles.heroes(state.sheets).map(h => `<option value="${esc(h.id)}">${esc(h.name)}</option>`).join("")}</select></div>
       <p class="hint" id="wzForHint">${FOR_HINT.hero}</p></div>` : ""}
-    <label class="wz">${n + 1}. ${dm ? "What is the character's name?" : "What is your hero's name?"}<input id="wzName" maxlength="40" value="${esc(dm ? "" : me.name)}"></label>
+    <label class="wz">${n + 1}. ${dm ? "What is the character's name?" : "What is your hero's name?"}<input id="wzName" maxlength="40" value="" placeholder="${dm ? "The character's name" : "Your hero's name"}"></label>
     <div class="wz">${n + 2}. What kind of ${dm ? "character" : "hero"}?<div class="wz-cls">${Object.keys(KITS).map(c => `<button type="button" data-cls="${c}">${c}${KITS[c].easy ? `<small>easy to start</small>` : ""}</button>`).join("")}</div>
       <p class="hint" id="wzAbout">Tap one to see what it is like. Not sure? Fighter is the easiest.</p></div>
     <div id="wzMulti" class="wz" hidden><button type="button" id="wzAddClass">Add another class</button><div id="wzClasses"></div><p id="wzClassError" class="hint" role="alert"></p></div>
@@ -294,7 +295,7 @@ function heroWizard(opts = {}) {
     if (t.id === "wzGo") {
       const name = box.querySelector("#wzName").value.trim() || (dm ? "New character" : me.name);
       const target = SheetRoles.assign(dm ? { role: who, owner: box.querySelector("#wzPlayerName").value || (box.querySelector("#wzPlayer") || {}).value, companionOf: box.querySelector("#wzComp").value } : {});
-      if (!cls) { box.querySelector("#wzAbout").innerHTML = "<b>Pick a kind of hero first.</b> Not sure? Fighter is the easiest."; return; }
+      if (!cls) { box.querySelector("#wzAbout").innerHTML = "<b>" + (dm ? "Pick a kind of character first." : "Pick a kind of hero first.") + "</b> Not sure? Fighter is the easiest."; return; }
       const chosen = classes.length ? classes : [{ name: cls, level: 1 }];
       const total = chosen.reduce((n, c) => n + c.level, 0);
       if (chosen.some(c => !Number.isInteger(c.level) || c.level < 1) || total > 20) {
@@ -374,4 +375,9 @@ $("#turn").addEventListener("click", e => {
   if (b.dataset.x) { cueGone.add(b.dataset.x); renderTurnCues(); }
 });
 const renderSheetsBase = renderSheets;
-renderSheets = function () { renderSheetsBase(); renderMyHero(); tellPlaying(); };
+renderSheets = function () { renderSheetsBase(); companionPlaceNote(); renderMyHero(); tellPlaying(); };
+// DM character list: a companion's "Place token here" says it is needed only once
+function companionPlaceNote() {
+  if (!isDM() || !document.querySelectorAll) return;
+  for (const b of document.querySelectorAll("#charList .char.comp .place")) b.textContent = "Place token here (needed once; then it follows its hero)";
+}

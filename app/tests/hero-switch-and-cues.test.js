@@ -518,7 +518,7 @@ test("the browser tells the server which hero it is playing: when it changes, an
   fresh.run("tellPlaying()"); fresh.run("tellPlaying()");
   assert.deepEqual(fresh.sent, [{ type: "playing", id: "" }]);
   // it is sent whenever the sheets are drawn, which every state update and every hero switch does; a new connection asks again
-  assert.match(player, /renderSheets = function \(\) \{ renderSheetsBase\(\); renderMyHero\(\); tellPlaying\(\); \};/);
+  assert.match(player, /renderSheets = function \(\) \{ renderSheetsBase\(\); companionPlaceNote\(\); renderMyHero\(\); tellPlaying\(\); \};/);
   assert.match(app, /if \(m\.type === "hello"\) \{ toldPlaying = null;/);
   assert.match(player, /function tellPlaying\(\) \{\n  if \(isDM\(\)\) return;/);
 });
@@ -541,4 +541,20 @@ test("a banner asks for the initiative roll of each waiting hero of mine, in any
   Object.assign(st.init["/l19"].order[1], { pending: undefined, value: 14 }); delete st.init["/l19"].waiting;
   p.run("renderInit()");
   assert.equal(p.turn.innerHTML.includes('data-roll="ha"'), false);
+});
+
+test("the hero being played is never marked with Their turn; another hero of mine is; a roll outside a fight is a practice roll", () => {
+  const st = world({ init: { "/l16": { round: 1, turn: 0, order: [{ id: "i1", tokenId: "tb", name: "Hero B", hero: true }] }, "/l19": { round: 1, turn: 0, order: [{ id: "i2", tokenId: "ta", name: "Hero A", hero: true }] } } });
+  const p = playerPage(st); // Player one plays Hero B; Hero A and Hero B are both up, each in its own room
+  p.run("renderMyHero()");
+  assert.match(p.box.innerHTML, /<span>Hero B \(playing\)<\/span>/);
+  assert.match(p.box.innerHTML, /<span>Hero A <span class="mh-turn">Their turn!<\/span><\/span>/);
+  assert.match(p.box.innerHTML, /data-a="endTurn">End my turn</, "the hero on screen has its own button instead");
+  p.click({ a: "switch" });
+  assert.match(p.box.innerHTML, /<b>Hero B<\/b>/);
+  assert.match(p.box.innerHTML, /<b>Hero A <span class="mh-turn">Their turn!<\/span><\/b>/);
+  // no fight in the hero's room: the button says the roll does not count for anything yet
+  const q = playerPage(world());
+  q.run("renderMyHero()");
+  assert.match(q.box.innerHTML, /<button class="mh-big" data-a="init">Roll initiative <small>\(practice roll: no fight yet\)<\/small><\/button>/);
 });

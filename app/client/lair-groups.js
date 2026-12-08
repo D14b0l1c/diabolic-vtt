@@ -1,18 +1,24 @@
 // Encounter groups are derived from server-owned hero room assignments.
-let lairFormKey="",lairTabKey="",lairContextKey="";
+let lairFormKey="",lairTabKey="",lairContextKey="",lairFormRound="";
 function lairMonster(url){const room=(catalog.maps||[]).find(m=>m.url===url);return room&&(catalog.monsters||[]).find(m=>!m.villain&&m.lair===room.note);}
 function lairGroups(){return (catalog.maps||[]).filter(m=>lairMonster(m.url)).map(m=>({map:m,monster:lairMonster(m.url),heroes:SheetRoles.heroes(state.sheets).filter(s=>s.room===m.url)})).filter(g=>g.heroes.length);}
 function renderLairGroups(){
  if(!isDM())return;
  const heroes=SheetRoles.heroes(state.sheets),ex=state.expedition,maps=(catalog.maps||[]).filter(m=>lairMonster(m.url));
  const available=ex?maps.filter(m=>ex.dest.some(d=>d.map===m.url)):maps;
- const key=JSON.stringify([heroes.map(h=>[h.id,h.name,h.owner]),available.map(m=>[m.url,m.name]),ex?.dest?.map(d=>[d.map,d.groups])]);
+ // which expedition the form was filled in for: when the round changes or the expedition is gone (the clock struck, a campaign
+ // reset), the ticks and the lair chosen for the previous one are dropped
+ const round=JSON.stringify([state.campaign?.round||0,ex?ex.round:null]);
+ const key=JSON.stringify([round,heroes.map(h=>[h.id,h.name,h.owner]),available.map(m=>[m.url,m.name]),ex?.dest?.map(d=>[d.map,d.groups])]);
  if(key!==lairFormKey){
   lairFormKey=key;
-  const box=$("#lairGroupMembers"),old=new Set([...box.querySelectorAll("input:checked")].map(c=>c.value));
+  const fresh=round!==lairFormRound;lairFormRound=round;
+  const box=$("#lairGroupMembers"),old=new Set(fresh?[]:[...box.querySelectorAll("input:checked")].map(c=>c.value));
+  if(fresh)$("#lairGroupStatus").textContent="";
   box.replaceChildren();
   for(const h of heroes){const label=document.createElement("label"),c=document.createElement("input");c.type="checkbox";c.value=h.id;c.checked=old.has(h.id);label.append(c,document.createTextNode(" "+h.name+(h.owner?" ("+h.owner+")":"")));box.append(label,document.createElement("br"));}
   encounterOptions($("#lairGroupMap"),available.map(m=>[m.url,m.name]));
+  if(fresh)$("#lairGroupMap").selectedIndex=0;
   lairSelectCommitted();
  }
  const groups=lairGroups(),tabkey=JSON.stringify([viewMap(),groups.map(g=>[g.map.url,g.heroes.map(h=>h.name),state.init?.[g.map.url]?.round])]);
@@ -25,14 +31,16 @@ function renderLairGroups(){
  }
  const m=lairMonster(viewMap()),group=groups.find(g=>g.map.url===viewMap());
  const context=$("#lairGroupContext");
- context.textContent=group?"In this lair: "+group.heroes.map(h=>h.name).join(", ")+" · "+group.monster.name:groups.length?"Click a group to open its lair.":"No groups yet. Create one below, or roll the Devil's Die in the Expedition box.";
+ context.textContent=group?"In this lair: "+group.heroes.map(h=>h.name).join(", ")+" · "+group.monster.name:groups.length?"Click a group to open its lair.":"No groups yet. Roll the Devil's Die in the Expedition box below.";
  const ck=JSON.stringify([viewMap(),m?.name]);
  if(ck!==lairContextKey){
   lairContextKey=ck;
   const picker=$("#monsters");
   encounterOptions(picker,m?[[m.name,m.name]]:[["","Pick a monster"],...(catalog.monsters||[]).map(x=>[x.name,x.name])]);
-  if(m){picker.value=m.name;picker.dispatchEvent(new Event("change"));}
-  else {picker.value="";picker.dispatchEvent(new Event("change"));}
+  // The room's monster panel opens with the room, unless the DM closed it in this room before (remembered for the session):
+  // then it stays closed until the DM picks the monster again.
+  picker.value=m&&!monsterPanelClosedIn(viewMap())?m.name:"";
+  picker.dispatchEvent(new Event("change"));
   for(const img of $("#palette").querySelectorAll("img"))img.hidden=!!m&&img.title!==m.name;
  }
 }

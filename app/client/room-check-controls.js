@@ -37,7 +37,7 @@ function renderRoomChecks(){
   p.replaceChildren(new Option("Select a room check",""),...rows.map((r,i)=>new Option(r.label,String(i))));
   $("#roomCheckSkill").replaceChildren(new Option("None",""));
  }
- $("#roomCheckStatus").textContent=roomCheckLoad==="loading"?"Loading campaign checks…":roomCheckLoad==="missing"?"No structured checks supplied by this campaign.":roomCheckLoad==="error"?"Catalog invalid or unavailable; use room notes.":rows.length?rows.length+" available checks · L "+L+(state.campaign?.lockL?" (locked)":" (not locked)"):"No structured checks for this room; use room notes.";
+ $("#roomCheckStatus").textContent=roomCheckLoad==="loading"?"Loading campaign checks…":roomCheckLoad==="missing"?"No structured checks supplied by this campaign.":roomCheckLoad==="error"?"Catalog invalid or unavailable; use room notes.":rows.length?rows.length+(rows.length===1?" available check":" available checks")+" · L "+L+(state.campaign?.lockL?" (locked)":" (not locked)"):"No structured checks for this room; use room notes.";
  renderRoomCheckDetail();
 }
 function renderRoomCheckDetail(){

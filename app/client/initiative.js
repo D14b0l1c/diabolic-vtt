@@ -19,11 +19,13 @@ function renderInit() {
   if (document.activeElement?.matches("input[data-id]") && bar.contains(document.activeElement)) { syncInitOverlayOffset(); return; } // DM is typing a value
   bar.hidden = false;
   const dm = isDM(), waiting = !!it.waiting, mine = dm || waiting ? null : myTurnHere();
+  // Players are sent no hidden entries. While a hidden one acts nobody in their list has the turn: one line says so.
+  const hiddenTurn = !dm && !waiting && !!it.hiddenTurn;
   // While the DM waits for the players' rolls there are no turns yet: the DM can roll for whoever is missing.
-  const ctl = dm ? (waiting ? `<button data-a="initFill" class="next" title="Roll for every hero whose player has not rolled yet">Roll for those still waiting</button><button data-a="initEnd">End</button>`
-      : `<button data-a="initPrev" aria-label="Previous turn">◀</button><button data-a="initNext" class="next">Next turn ▶</button><button data-a="initEnd">End</button>`)
+  const ctl = dm ? (waiting ? `<button data-a="initFill" class="next" title="Roll for every hero whose player has not rolled yet">Roll for those still waiting</button><button data-a="initEnd">End the fight</button>`
+      : `<button data-a="initPrev" aria-label="Previous turn">◀</button><button data-a="initNext" class="next">Next turn ▶</button><button data-a="initEnd">End the fight</button>`)
     : mine ? `<button data-end="${esc(mine.hero.id)}" class="next">End my turn</button>` : "";
-  bar.innerHTML = `<div class="init-head"><span class="rnd">${waiting ? "Waiting for initiative rolls" : "Round " + it.round}</span>` + (ctl ? `<span class="ctl">${ctl}</span>` : "") + `</div><div class="init-list" aria-label="Initiative order">` + it.order.map((o, i) => {
+  bar.innerHTML = `<div class="init-head"><span class="rnd">${waiting ? "Waiting for initiative rolls" : "Round " + it.round}</span>` + (hiddenTurn ? `<span class="hid-turn" title="hidden enemy">A hidden enemy acts</span>` : "") + (ctl ? `<span class="ctl">${ctl}</span>` : "") + `</div><div class="init-list" aria-label="Initiative order">` + it.order.map((o, i) => {
     const t = state.tokens.find(t => t.id === o.tokenId);
     const img = t && !o.hidden || dm ? (t ? `<img src="${esc(t.url)}">` : "") : `<span class="unk">?</span>`;
     return `<div class="ini ${!waiting && i === it.turn ? "now" : ""} ${o.hidden ? "hid" : ""} ${o.pending ? "wait" : ""}" data-tok="${esc(o.tokenId || "")}">
@@ -66,7 +68,7 @@ function endCombatAction(map) {
 $("#initBar").addEventListener("click", e => {
   const a = e.target.dataset.a, rm = e.target.dataset.rm;
   if (e.target.dataset.end) return endMyTurn(viewMap(), e.target.dataset.end);
-  if (a === "initEnd") { if (confirm("End combat in this room?")) send(endCombatAction(viewMap())); return; }
+  if (a === "initEnd") { if (confirm("End the fight in this room?")) send(endCombatAction(viewMap())); return; }
   if (a) return send({ type: a, map: viewMap() });
   if (rm) return send({ type: "initRemove", map: viewMap(), id: rm });
   const card = e.target.closest(".ini");

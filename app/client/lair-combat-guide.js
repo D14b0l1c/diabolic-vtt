@@ -15,7 +15,8 @@ function renderLairCombatGuide(){
  renderAfterFight(after);
  if(lcView!==key){lcView=key;for(const id of lcFields)$("#"+id).checked=!!lcPrep.get(key)?.[id];$("#lcStatus").textContent="";}
  $("#lcRoom").textContent=room.name;
- $("#lcSetup").hidden=active||!linked;$("#lcBattle").hidden=!active;
+ // after a fight has ended here, "1. Before combat" stays away until the group has left the lair
+ $("#lcSetup").hidden=active||!linked||!!(after&&after.here&&after.here.fightOver&&!after.here.back);$("#lcBattle").hidden=!active;
  const count=(state.tokens||[]).filter(t=>t.map===key).length;
  $("#lcStart").disabled=$("#lcAsk").disabled=!count||!lcFields.every(id=>$("#"+id).checked);
  $("#lcWhy").textContent=active?"":lcWhy(count,lcFields.filter(id=>!$("#"+id).checked).length);
@@ -54,7 +55,7 @@ $("#lcAsk").onclick=()=>{
 };
 $("#lcNext").onclick=()=>lcAction("initNext",$("#lcNext"));
 $("#lcEnd").onclick=async()=>{
- if(!isDM()||!confirm("End combat in this room? Rewards and campaign clock remain separate."))return;
+ if(!isDM()||!confirm("End the fight in this room? Rewards and campaign clock remain separate."))return;
  const action=endCombatAction(viewMap()); // also offers to take the defeated monsters off the map
  lcPrep.delete(viewMap());for(const id of lcFields)$("#"+id).checked=false;
  await lcAction("initEnd",$("#lcEnd"),action);
@@ -80,7 +81,7 @@ function renderAfterFight(af){
   (af.ready?'<button class="mini enc" data-af="next">Next round (clock strikes)</button>':'<small>'+(af.waiting.length?"Still busy: "+af.waiting.map(esc).join(", ")+".":"The last round is played.")+'</small>')+'</div>';
  let h='<h4>After the fight</h4>';
  if(l){
-  h+='<div class="af-step">'+afMark(l.fightOver)+' <b>1. End the fight</b><br>'+(l.fightOver?"":'<button class="mini" data-af="end">End initiative</button> ')+
+  h+='<div class="af-step">'+afMark(l.fightOver)+' <b>1. End the fight</b><br>'+(l.fightOver?"":'<button class="mini" data-af="end">End the fight</button> ')+
    (l.defeated?'<button class="mini" data-af="clear">Remove defeated ('+l.defeated+')</button>':"")+'</div>'+
    '<div class="af-step">'+afMark(l.essenceDone)+' <b>2. The Essence appears</b><br><small>The lair note says who rolls to bottle it, and where. Tick it once it is bottled.</small><br>'+bottle+' '+afEssence(l)+'</div>'+
    '<div class="af-step">'+afMark(l.back)+' <b>3. Send the group back'+(af.hall?" to "+esc(af.hall.name):"")+'</b><br>'+
@@ -96,7 +97,7 @@ $("#afterFight").addEventListener("click",e=>{
  const a=e.target.dataset.af,go=e.target.dataset.afGo,af=Expedition.afterFight(state,catalog,viewMap());
  if(go)return jumpTo(go);
  if(!a||!af)return;
- if(a==="end"){if(confirm("End combat in this room?"))send(endCombatAction(viewMap()));return;}
+ if(a==="end"){if(confirm("End the fight in this room?"))send(endCombatAction(viewMap()));return;}
  if(a==="clear")return $("#removeDefeated").onclick();
  if(a==="hall"&&af.hall)return jumpTo(af.hall.url);
  // the existing move, for exactly the heroes who are in this lair
