@@ -62,3 +62,10 @@ test("empty setup never says ready to switch on",()=>{
  assert.equal(V.summary(C.check({config:null,grid})),message);
  assert.equal(V.summary(C.check({config:{ambient:"bright",walls:[],doors:[],windows:[],lights:[]},grid})),message);
 });
+
+test("room-wide arrival separation is one row and highlights every affected square",()=>{
+ const arrival=[p(.2,.2),p(.2,.4),p(.2,.6),p(.2,.8),p(.8,.3),p(.8,.7)];
+ const result=C.check({config:{ambient:"bright",walls:[{a:p(.5,0),b:p(.5,1)}],doors:[],windows:[],lights:[]},grid,arrival});
+ assert.deepEqual(V.rows(result),[{level:"advice",code:"arrival-separated",text:"Some heroes would arrive out of sight of each other.",target:null,count:1}]);
+ assert.equal(V.highlights(result,grid).filter(s=>s.shape==="circle").length,arrival.length);
+});
