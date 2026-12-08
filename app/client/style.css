@@ -206,7 +206,7 @@ body:not(.dm) #tabs .dm-only { display: none; }
 /* monster panel encounter button */
 .enc { border-color: var(--accent); color: var(--accent); }
 /* story tab */
-.trk { display: flex; flex-direction: column; gap: 5px; font-size: 12px; } .trk .ok { color: #4cff7a; }
+#tracker .trk { display: flex; flex-direction: column; gap: 5px; font-size: 12px; } .trk .ok { color: #4cff7a; }
 .trk input[type=range] { width: 120px; vertical-align: middle; }
 .ess { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; margin: 4px 0; font-size: 11px; }
 .clue { display: flex; gap: 6px; margin: 4px 0; opacity: .55; } .clue.unlocked { opacity: 1; } .clue small { color: var(--dim); display: block; }
@@ -408,7 +408,11 @@ button:disabled { opacity: .4; cursor: default; }
 #lairGroupContext { font-size:12px; margin-top:6px; }
 #palette img[hidden] { display:none; }
 .clock-box { border: 1px solid var(--line, #3a3344); border-radius: 8px; padding: 8px; margin-bottom: 8px; display: grid; gap: 6px; }
-.clock-set select { width: auto; }
+.clock-set select { width: auto; max-width: 100%; }
+#tracker .clock-box { grid-template-columns: minmax(0, 1fr); }
+#tracker .trk { overflow-wrap: anywhere; }
+#tracker .trk button, #tracker .trk select { max-width: 100%; }
+#tracker .trk button { white-space: normal; }
 button.danger { border-color: #c0392b; color: #ff7b6b; }
 #roomSceneBox { margin: 8px 0; font-size: 12px; }
 /* the DM summary of a room as a short list; a worked-out number (DC, dice, HP) shows its formula on hover */
@@ -478,7 +482,7 @@ img.note-img { max-width: 100%; height: auto; border-radius: 4px; }
 .sp-row span { display: flex; flex-direction: column; flex: 1; } .sp-row small { color: var(--dim); font-size: 12px; } .sp-row em { font-size: 12px; color: #ffb070; }
 .sp-row.on { background: #ff7a1a14; } .sp-row.off { opacity: .5; } .sp-row.locked { background: #6fe08a12; }
 /* counters on a built sheet */
-#shTrack h4 { margin: 8px 0 4px; } .trk { display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto; align-items: center; gap: 4px 8px; padding: 4px 0; border-top: 1px solid var(--line); }
+#shTrack h4 { margin: 8px 0 4px; } #shTrack .trk { display: grid; font-size: 12px; grid-template-columns: minmax(0, 1fr) auto auto auto; align-items: center; gap: 4px 8px; padding: 4px 0; border-top: 1px solid var(--line); }
 .trk-name { display: flex; flex-direction: column; } .trk-name small { color: var(--dim); font-size: 11px; } .trk-pips { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 3px; } .trk-num { font-size: 13px; }
 .trk .pip { width: 14px; height: 14px; border-radius: 50%; border: 1px solid var(--line); display: inline-block; } .trk .pip.ok { background: #6fe08a; border-color: #6fe08a; }
 .trk-rest { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; } .bd-note { margin: 0 0 8px; }
@@ -486,7 +490,7 @@ img.note-img { max-width: 100%; height: auto; border-radius: 4px; }
   .bd-card { width: 100vw; height: 100dvh; border-radius: 0; border: 0; }
   .bd-checks { grid-template-columns: 1fr; } .bd-abil { grid-template-columns: 96px minmax(0, 1fr) auto; }
   .eq-atk { grid-template-columns: 1fr 1fr; } .eq-atk b { grid-column: 1 / -1; }
-  .trk { grid-template-columns: minmax(0, 1fr) auto auto; } .trk-num { grid-column: 1 / -1; }
+  #shTrack .trk { grid-template-columns: minmax(0, 1fr) auto auto; } .trk-num { grid-column: 1 / -1; }
 }
 /* the DM's wall, door and light editor (map-editor.js): flat lines over the map picture, tools in the Map tab */
 #darkness { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
