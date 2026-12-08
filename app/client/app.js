@@ -200,9 +200,19 @@ function placeAt(t, px, py) {
 function drawGrid() {
   const on = localStorage.getItem("dvtt-grid") !== "0", c = cell();
   $("#tokens").style.backgroundImage = on ? "linear-gradient(#0006 1px, transparent 1px), linear-gradient(90deg, #0006 1px, transparent 1px)" : "none";
+  // The DM's choice of colour and strength for this map (grid-style.js). No choice: the line above, as it always was.
+  const box = $("#tokens").style, lines = (state.gridStyle || {})[viewMap()];
+  let shift = 0;
+  if (on && lines) try { const look = GridStyle.css(lines, c); box.backgroundImage = look.backgroundImage; shift = (1 - look.thickness) / 2; } catch {}
+  const drawn = box.backgroundImage;
   $("#tokens").style.backgroundSize = `${c}px ${c}px`;
-  if (typeof paintGridAlignment === "function") paintGridAlignment(on);
+  if (typeof paintGridAlignment === "function") {
+    paintGridAlignment(on);
+    // A thinner or thicker line keeps the middle of the ordinary one-pixel line. Not while the alignment preview is painted instead.
+    if (shift && box.backgroundImage === drawn) { const g = currentMapGrid(); box.backgroundPosition = `${g.offsetXPx + shift}px ${g.offsetYPx + shift}px`; }
+  }
   $("#gridOn").checked = on;
+  const chosen = lines || GridStyle.defaults(); $("#gridColour").value = chosen.colour; $("#gridStrength").value = chosen.strength;
 }
 
 // ---------- tokens ----------
@@ -352,6 +362,7 @@ let lastW = innerWidth; // phones resize when the address bar hides: only re-fit
 window.onresize = () => { if (Math.abs(innerWidth - lastW) > 40) { lastW = innerWidth; fit(); } };
 $("#gridOn").onchange = e => { localStorage.setItem("dvtt-grid", e.target.checked ? "1" : "0"); drawGrid(); };
 $("#gridCols").onchange = e => send({ type: "grid", url: viewMap(), cols: Number(e.target.value) });
+$("#gridColour").onchange = $("#gridStrength").onchange = () => send({ type: "gridStyle", url: viewMap(), style: { colour: $("#gridColour").value, strength: $("#gridStrength").value } });
 
 // ---------- palette, maps, monsters, upload ----------
 function renderCatalog() {

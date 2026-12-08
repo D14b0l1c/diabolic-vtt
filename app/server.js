@@ -8,6 +8,7 @@ const Scaling = require("./client/scaling.js");
 const RulesCatalog = require("./engine/rules-catalog.js");
 const MapConfiguration = require("./engine/map-configuration.js");
 const MapGrid = require("./engine/map-grid.js");
+const GridStyle = require("./client/grid-style.js");
 const BuildSheet = require("./engine/build-sheet.js");
 const PictureUrl = require("./engine/picture-url.js");
 const VisionRuntime = require("./engine/vision-runtime.js");
@@ -220,7 +221,7 @@ function catalog() {
 }
 
 // ---------- state ----------
-let state = { visionEnabled: {}, revealAreas: {}, map: null, tokens: [], chat: [], sheets: [], grid: {}, groups: [], init: {}, progress: {}, visits: {}, expedition: null, encounterRolls: [], monsterCombatRolls: [],
+let state = { visionEnabled: {}, revealAreas: {}, map: null, tokens: [], chat: [], sheets: [], grid: {}, gridStyle: {}, groups: [], init: {}, progress: {}, visits: {}, expedition: null, encounterRolls: [], monsterCombatRolls: [],
   teams: {}, sent: [], fought: {}, // expedition group per hero id (1-6) · groups sent into a lair and not back yet · rooms fought in this round
   carriedLights: {}, // the light each hero carries: hero sheet id -> a key of engine/carried-light.js sources(); no entry: none
   campaign: { round: 0, trust: 0, essences: [], clues: [false, false, false, false, false], lockL: null } };
@@ -824,7 +825,7 @@ function heroPreview(url, heroId) {
 }
 function viewFor(c, sight = sightFor(c)) {
   // a private group chat is its members' business: each screen is sent only the groups its own name is in
-  const base = { map: state.map, sheets: c.dm ? state.sheets : playerSheets(sight), grid: state.grid, groups: state.groups.filter(g => g && Array.isArray(g.members) && g.members.includes(c.name)), teams: teamsView(), ...carriedLightsFor(c) };
+  const base = { map: state.map, sheets: c.dm ? state.sheets : playerSheets(sight), grid: state.grid, gridStyle: state.gridStyle, groups: state.groups.filter(g => g && Array.isArray(g.members) && g.members.includes(c.name)), teams: teamsView(), ...carriedLightsFor(c) };
   if (c.dm) return { ...base, revealAreas: state.revealAreas, tokens: state.tokens, init: state.init, progress: state.progress, campaign: { ...state.campaign, partyL: partyL(), L: monsterL() },
     expedition: state.expedition, sent: state.sent || [], fought: state.fought || {}, visits: state.visits, encounterRolls: state.encounterRolls, monsterCombatRolls: state.monsterCombatRolls };
   const tokens = state.tokens.filter(t => !t.hidden && !(sight && sight.unseen.has(t.id))).map(t => isMonster(t) ? { ...t, hp: undefined, hpMax: undefined, ...(t.hpMax && t.hp <= 0 ? { down: true } : {}) } : t);
@@ -1339,6 +1340,11 @@ function act(a) {
         if (typeof dropVision === "function") dropVision(a.url); // the engine was prepared for the old grid
         if (typeof forgetExplored === "function" && state.grid[a.url] !== was) forgetExplored(a.url); // and the explored squares were the old grid's
       }
+      break;
+    }
+    case "gridStyle": { // the colour and strength of a map's grid lines: DM only, and only what client/grid-style.js accepts
+      if (!dm || !validMap(a.url)) return;
+      try { state.gridStyle[a.url] = GridStyle.validate(a.style); } catch { return; }
       break;
     }
     case "kick": {
@@ -2205,7 +2211,7 @@ function route(req, res, url, p) {
           // hidden ones too, and every other token that is not a hero's or a companion's.
           dropTokens(state.tokens.filter(t => t.map === map.url));
           if (state.map === map.url) state.map = start.url;
-          delete state.grid[map.url]; delete state.init[map.url]; delete state.progress[map.url];
+          delete state.grid[map.url]; if (state.gridStyle) delete state.gridStyle[map.url]; delete state.init[map.url]; delete state.progress[map.url];
           delete state.visionEnabled[map.url];
           if (state.revealAreas) delete state.revealAreas[map.url];
           if (typeof forgetExplored === "function") undoForget = forgetExplored(map.url); // saved with the rest just below

@@ -8,6 +8,8 @@ You can also upload your own battle map. Enter a name, choose a PNG, JPEG or Web
 
 A square represents five feet. The **Grid** checkbox shows or hides the grid. **Squares across** sets the ordinary grid size.
 
+**Grid lines** sets how the grid looks on the map you are viewing: a colour (White, Black, Cyan, Orange, Blue or Green) and a strength (Faint, Normal or Strong). Pick whatever shows best against the map art, for example white lines on a dark cave. The change is applied at once, for you and for every player on that map, and it is saved with the game. Each map keeps its own choice. A map you have not changed keeps the usual black, normal lines.
+
 For a picture with its own drawn grid, open **Line the grid up with the map art**.
 
 ### Type the values
