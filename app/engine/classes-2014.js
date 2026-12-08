@@ -7,17 +7,17 @@ const allSkills=["Acrobatics","Animal Handling","Arcana","Athletics","Deception"
 // unlocks, spellcasting classification and ability, ASI levels.
 const specs={
  barbarian:[12,"str con","light medium shields","simple martial",2,"Animal Handling|Athletics|Intimidation|Nature|Perception|Survival",[3,6,10,14],"none",null,asi],
- bard:[8,"dex cha","light","simple hand-crossbow longsword rapier shortsword",3,allSkills,[3,6,14],"full","cha",asi],
+ bard:[8,"dex cha","light","simple crossbow-hand longsword rapier shortsword",3,allSkills,[3,6,14],"full","cha",asi],
  cleric:[8,"wis cha","light medium shields","simple",2,"History|Insight|Medicine|Persuasion|Religion",[1,2,6,8,17],"full","wis",asi],
  druid:[8,"int wis","light medium shields","club dagger dart javelin mace quarterstaff scimitar sickle sling spear",2,"Arcana|Animal Handling|Insight|Medicine|Nature|Perception|Religion|Survival",[2,6,10,14],"full","wis",asi],
  fighter:[10,"str con","light medium heavy shields","simple martial",2,"Acrobatics|Animal Handling|Athletics|History|Insight|Intimidation|Perception|Survival",[3,7,10,15,18],"none",null,[4,6,8,12,14,16,19]],
  monk:[8,"str dex","","simple shortsword",2,"Acrobatics|Athletics|History|Insight|Religion|Stealth",[3,6,11,17],"none",null,asi],
  paladin:[10,"wis cha","light medium heavy shields","simple martial",2,"Athletics|Insight|Intimidation|Medicine|Persuasion|Religion",[3,7,15,20],"half","cha",asi],
  ranger:[10,"str dex","light medium shields","simple martial",3,"Animal Handling|Athletics|Insight|Investigation|Nature|Perception|Stealth|Survival",[3,7,11,15],"half","wis",asi],
- rogue:[8,"dex int","light","simple hand-crossbow longsword rapier shortsword",4,"Acrobatics|Athletics|Deception|Insight|Intimidation|Investigation|Perception|Performance|Persuasion|Sleight of Hand|Stealth",[3,9,13,17],"none",null,[4,8,10,12,16,19]],
- sorcerer:[6,"con cha","","dagger dart sling quarterstaff light-crossbow",2,"Arcana|Deception|Insight|Intimidation|Persuasion|Religion",[1,6,14,18],"full","cha",asi],
+ rogue:[8,"dex int","light","simple crossbow-hand longsword rapier shortsword",4,"Acrobatics|Athletics|Deception|Insight|Intimidation|Investigation|Perception|Performance|Persuasion|Sleight of Hand|Stealth",[3,9,13,17],"none",null,[4,8,10,12,16,19]],
+ sorcerer:[6,"con cha","","dagger dart sling quarterstaff crossbow-light",2,"Arcana|Deception|Insight|Intimidation|Persuasion|Religion",[1,6,14,18],"full","cha",asi],
  warlock:[8,"wis cha","light","simple",2,"Arcana|Deception|History|Intimidation|Investigation|Nature|Religion",[1,6,10,14],"pact","cha",asi],
- wizard:[6,"int wis","","dagger dart sling quarterstaff light-crossbow",2,"Arcana|History|Insight|Investigation|Medicine|Religion",[2,6,10,14],"full","int",asi]
+ wizard:[6,"int wis","","dagger dart sling quarterstaff crossbow-light",2,"Arcana|History|Insight|Investigation|Medicine|Religion",[2,6,10,14],"full","int",asi]
 };
 const features={
  barbarian:{1:"Rage|Unarmored Defense",2:"Reckless Attack|Danger Sense",5:"Extra Attack|Fast Movement",7:"Feral Instinct",9:"Brutal Critical",11:"Relentless Rage",13:"Brutal Critical improvement",15:"Persistent Rage",17:"Brutal Critical improvement",18:"Indomitable Might",20:"Primal Champion"},
