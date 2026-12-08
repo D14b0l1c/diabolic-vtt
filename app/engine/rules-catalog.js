@@ -65,6 +65,41 @@
     const out = v.map(x => int(0, 5000)(x, strict, key));
     return out.includes(undefined) ? fail(strict, key) : out;
   };
+  // an object with a fixed set of optional parts, each checked by its own rule; empty means absent
+  const shape = parts => (v, strict, key) => {
+    if (!v || typeof v !== "object" || Array.isArray(v)) return fail(strict, key);
+    if (strict) for (const k of Object.keys(v)) if (!Object.hasOwn(parts, k)) return fail(strict, key + "." + k.slice(0, 40));
+    const out = {};
+    for (const [k, check] of Object.entries(parts)) {
+      if (v[k] == null) continue;
+      const x = check(v[k], strict, key + "." + k);
+      if (x !== undefined) out[k] = x;
+    }
+    return Object.keys(out).length ? out : undefined;
+  };
+  const listOf = (count, check) => (v, strict, key) => {
+    if (!Array.isArray(v) || (strict && v.length > count)) return fail(strict, key);
+    const out = v.slice(0, 200).map(x => check(x, strict, key)).filter(x => x !== undefined).slice(0, count);
+    if (strict && out.length !== v.length) return fail(strict, key);
+    return out.length ? out : undefined;
+  };
+  const optionId = (v, strict, key) => parseId(v) ? v : fail(strict, key); // the full id of another option
+  const contents = (v, strict, key) => { // what a pack holds: [{ id, quantity }]
+    const out = listOf(40, shape({ id: optionId, quantity: int(1, 9999) }))(v, strict, key);
+    if (!out) return out;
+    if (strict && out.some(x => !x.id)) return fail(true, key);
+    const kept = out.filter(x => x.id);
+    return kept.length ? kept : undefined;
+  };
+  const rarityByBonus = (v, strict, key) => { // for a "+1, +2 or +3" item: { "1": "uncommon", "2": "rare", "3": "very rare" }
+    if (!v || typeof v !== "object" || Array.isArray(v)) return fail(strict, key);
+    const out = {};
+    for (const [k, x] of Object.entries(v).slice(0, 10)) {
+      if (!/^[1-9]$/.test(k)) { if (strict) return fail(strict, key); continue; }
+      const r = str(20)(x, strict, key); if (r !== undefined) out[k] = r;
+    }
+    return Object.keys(out).length ? out : undefined;
+  };
   const bonus = int(-10, 10), weight = number(0, 100000), page = int(1, 9999);
   const FIELDS = Object.freeze({
     race: {}, class: {}, background: {}, ability: {}, condition: {},
@@ -75,9 +110,16 @@
       properties: strings(10, 30), range: reach, versatile: dice, attackBonus: bonus, damageBonus: bonus, cost, weight },
     armor: { category: oneOf("light", "medium", "heavy", "shield"), baseAc: int(0, 30), dex: oneOf("full", "max2", "none"), ac: str(60),
       strength: int(0, 30), stealthDisadvantage: bool, acBonus: bonus, cost, weight },
-    item: { group: str(40), tool: bool, acBonus: bonus, attackBonus: bonus, damageBonus: bonus, saveBonus: bonus, cost, weight },
+    // tool, pack and mountOrVehicle say which equipment table an item belongs to; none of them means ordinary gear
+    item: { group: str(40), tool: bool, pack: bool, mountOrVehicle: bool, contents, speed: shape({ amount: number(0, 1000), unit: oneOf("ft.", "mph") }),
+      capacity: number(0, 1e7), costMultiplier: number(0, 100), weightMultiplier: number(0, 100), page, acBonus: bonus, attackBonus: bonus, damageBonus: bonus, saveBonus: bonus, cost, weight },
     "magic-item": { category: str(30), type: str(160), rarity: strings(6, 20), attunement: bool,
-      acBonus: bonus, attackBonus: bonus, damageBonus: bonus, saveBonus: bonus, weight, page },
+      acBonus: bonus, attackBonus: bonus, damageBonus: bonus, saveBonus: bonus, abilityCheckBonus: bonus, spellAttackBonus: bonus, spellDcBonus: bonus,
+      // a "+1, +2 or +3" item: the bonuses to choose from, what they apply to and the rarity each has
+      bonusChoices: listOf(5, bonus), bonusTo: strings(7, 20), bonusRarity: rarityByBonus,
+      baseItem: shape({ kind: oneOf("weapon", "armor", "shield", "ammunition"), ids: strings(40, 60), categories: strings(4, 10), exclude: strings(20, 60), restriction: str(160) }),
+      attunementBy: shape({ kind: oneOf("class", "race", "alignment", "spellcaster"), values: strings(12, 30) }),
+      charges: shape({ max: int(0, 999), roll: str(20), recharge: str(80) }), consumable: bool, weight, page },
   });
 
   // One entry in the flat shape packs and custom entries share: kind, name, text, dmOnly and the kind's structured fields.
@@ -120,8 +162,8 @@
   // ---------- the three packs ----------
   const paragraphs = (...parts) => parts.flat().filter(Boolean).join("\n\n");
   const pounds = v => typeof v === "number" ? v : typeof v === "string" && Number.isFinite(parseFloat(v.replace("½", ".5").replace("¼", ".25"))) ? parseFloat(v.replace("½", ".5").replace("¼", ".25")) : null;
-  // files: { weapons, armor, gear, tools, "magic-items", spells, feats, conditions }, each the parsed array from app/catalogs/srd-5.1.
-  // Ids are the files' own. Gear and tools are items (tools are marked); a missing file is an empty list.
+  // files: { weapons, armor, gear, tools, packs, "mounts-vehicles", "magic-items", spells, feats, conditions }, each the parsed array from app/catalogs/srd-5.1.
+  // Ids are the files' own. Gear, tools, equipment packs and mounts and vehicles are all items (the last three are marked); a missing file is an empty list.
   function srdPack(files) {
     const f = name => Array.isArray(files && files[name]) ? files[name] : [];
     const rows = [
@@ -129,7 +171,12 @@
       ...f("armor").map(({ id, ...a }) => [id, { ...a, kind: "armor" }]),
       ...f("gear").map(({ id, ...g }) => [id, { ...g, kind: "item", weight: pounds(g.weight) }]),
       ...f("tools").map(({ id, ...t }) => [id, { ...t, kind: "item", tool: true, weight: pounds(t.weight) }]),
-      ...f("magic-items").map(({ id, description, ...m }) => [id, { ...m, kind: "magic-item", text: paragraphs(description) }]),
+      ...f("packs").map(({ id, contents: c, ...p }) => [id, { ...p, kind: "item", pack: true, weight: pounds(p.weight),
+        contents: (c || []).map(x => ({ id: NAMESPACES.srd + ":item:" + x.id, quantity: x.quantity })) }]),
+      ...f("mounts-vehicles").map(({ id, ...v }) => [id, { ...v, kind: "item", mountOrVehicle: true, weight: pounds(v.weight) }]),
+      // the files give a magic item one bonus object; here each bonus is its own field, the same ones custom entries use
+      ...f("magic-items").map(({ id, description, bonus: b, ...m }) => [id, { ...m, kind: "magic-item", text: paragraphs(description), ...(b ? { acBonus: b.ac, attackBonus: b.attack,
+        damageBonus: b.damage, saveBonus: b.saves, abilityCheckBonus: b.abilityChecks, spellAttackBonus: b.spellAttack, spellDcBonus: b.spellDc } : {}) }]),
       ...f("spells").map(({ id, description, higherLevels, ...s }) => [id, { ...s, kind: "spell", text: paragraphs(description, higherLevels && "At higher levels. " + higherLevels) }]),
       ...f("feats").map(({ id, description, ...t }) => [id, { ...t, kind: "feat", text: paragraphs(description) }]),
       ...f("conditions").map(({ id, name, description, effects, levels }) => [id, { kind: "condition", name, text: paragraphs(description, effects, (levels || []).map((l, i) => `Level ${i + 1}: ${l}`)) }]),

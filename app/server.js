@@ -216,7 +216,7 @@ function rulesCatalog() { // rebuilt when a custom entry changes or the campaign
   if (!rulesCache.cat) {
     if (!srdFiles) {
       srdFiles = {};
-      for (const f of ["weapons", "armor", "gear", "tools", "magic-items", "spells", "feats", "conditions"])
+      for (const f of ["weapons", "armor", "gear", "tools", "packs", "mounts-vehicles", "magic-items", "spells", "feats", "conditions"])
         try { srdFiles[f] = JSON.parse(fs.readFileSync(path.join(SRD, f + ".json"), "utf8")); } catch (e) { console.error("bad SRD catalog", f, e.message); }
     }
     const cat = rulesCache.cat = RulesCatalog.createRulesCatalog({ srd: srdFiles, campaign: rulesCache.pack, custom: state.customContent });

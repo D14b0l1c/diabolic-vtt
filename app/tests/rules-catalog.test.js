@@ -15,8 +15,11 @@ const Rules = require("../engine/rules-catalog.js");
 
 const app = path.join(__dirname, "..");
 const SRD_DIR = path.join(app, "catalogs", "srd-5.1");
-const FILES = ["weapons", "armor", "gear", "tools", "magic-items", "spells", "feats", "conditions"];
+const FILES = ["weapons", "armor", "gear", "tools", "packs", "mounts-vehicles", "magic-items", "spells", "feats", "conditions"];
 const srd = Object.fromEntries(FILES.map(f => [f, JSON.parse(fs.readFileSync(path.join(SRD_DIR, f + ".json"), "utf8"))]));
+// how many options the SRD files give each kind: the tests count the files, they do not repeat the numbers
+const N = { weapon: srd.weapons.length, armor: srd.armor.length, spell: srd.spells.length, magic: srd["magic-items"].length,
+  item: srd.gear.length + srd.tools.length + srd.packs.length + srd["mounts-vehicles"].length };
 const plain = v => JSON.parse(JSON.stringify(v));
 const DM = { who: "DM", dm: true }, ANN = { who: "Ann", dm: false }, BEN = { who: "Ben", dm: false };
 const campaign = () => ({ version: 1, entries: [
@@ -38,7 +41,7 @@ test("the three sources merge into one list per kind, each option labelled with 
   assert.equal(c.campaignLoaded, true);
   const weapons = c.list("weapon");
   assert.equal(weapons.length, srd.weapons.length + 2);
-  assert.deepEqual(Object.fromEntries(["srd", "campaign", "custom"].map(s => [s, weapons.filter(w => w.source === s).length])), { srd: 37, campaign: 1, custom: 1 });
+  assert.deepEqual(Object.fromEntries(["srd", "campaign", "custom"].map(s => [s, weapons.filter(w => w.source === s).length])), { srd: N.weapon, campaign: 1, custom: 1 });
   assert.deepEqual(weapons.map(w => w.name), [...weapons.map(w => w.name)].sort((a, b) => a.localeCompare(b)), "sorted by name");
   assert.deepEqual(weapons.find(w => w.source === "campaign"),
     { id: "campaign:weapon:bone-club", kind: "weapon", name: "Bone Club", source: "campaign", damage: "1d6", damageType: "bludgeoning", properties: ["light"] });
@@ -85,15 +88,77 @@ test("ids are namespaced and the SRD files' own ids are kept", () => {
 test("the number of options of each kind matches the SRD files", () => {
   const c = build(), counts = Object.fromEntries(c.kinds().map(k => [k.kind, k.count]));
   assert.deepEqual(counts, { race: 0, class: 0, background: 0, feat: srd.feats.length, spell: srd.spells.length, weapon: srd.weapons.length,
-    armor: srd.armor.length, item: srd.gear.length + srd.tools.length, "magic-item": srd["magic-items"].length, ability: 0, condition: srd.conditions.length });
-  assert.deepEqual([counts.feat, counts.spell, counts.weapon, counts.armor, counts.item, counts["magic-item"], counts.condition], [1, 319, 37, 13, 134, 238, 15]);
+    armor: srd.armor.length, item: N.item, "magic-item": srd["magic-items"].length, ability: 0, condition: srd.conditions.length });
+  for (const [flag, file] of [["tool", "tools"], ["pack", "packs"], ["mountOrVehicle", "mounts-vehicles"]]) assert.equal(c.list("item").filter(e => e[flag]).length, srd[file].length, flag);
+  assert.equal(c.list("item").filter(e => !e.tool && !e.pack && !e.mountOrVehicle).length, srd.gear.length, "ordinary gear carries no flag");
+  assert.ok(N.weapon > 30 && N.armor > 10 && N.spell > 300 && N.magic > 200 && N.item > 150, "the files are not empty");
   for (const k of Rules.KINDS) assert.equal(c.list(k).length, counts[k], k);
-  assert.equal(c.list("item").filter(e => e.tool).length, srd.tools.length);
+
   assert.deepEqual(c.kinds().filter(k => !k.custom).map(k => k.kind), ["condition"]);
   assert.ok(c.kinds().every(k => k.label));
   assert.throws(() => c.list("monster"), /Unknown kind/);
   // a missing SRD file is an empty list, not a failure
   assert.equal(Rules.createRulesCatalog({ srd: { weapons: srd.weapons } }).list("spell").length, 0);
+});
+
+test("equipment packs and mounts and vehicles are items, marked so a list can filter them", () => {
+  const c = build(), items = c.list("item");
+  for (const p of srd.packs) {
+    const got = c.get("srd-5-1:item:" + p.id);
+    assert.deepEqual([got.name, got.pack, got.group, got.cost], [p.name, true, p.group, p.cost], p.id);
+    assert.deepEqual(got.contents.map(x => x.quantity), p.contents.map(x => x.quantity), p.id);
+    assert.deepEqual(got.contents.map(x => x.id), p.contents.map(x => "srd-5-1:item:" + x.id), p.id);
+    for (const x of got.contents) assert.ok(c.get(x.id), p.id + " holds " + x.id); // every content is itself an option
+  }
+  for (const v of srd["mounts-vehicles"]) {
+    const got = c.get("srd-5-1:item:" + v.id);
+    assert.deepEqual([got.name, got.mountOrVehicle, got.group], [v.name, true, v.group], v.id);
+    for (const k of ["cost", "speed", "capacity", "costMultiplier", "weightMultiplier"]) assert.deepEqual(got[k], v[k] ?? undefined, v.id + " " + k);
+  }
+  assert.deepEqual([...new Set(items.filter(e => e.mountOrVehicle).map(e => e.group))].sort(), [...new Set(srd["mounts-vehicles"].map(v => v.group))].sort());
+  assert.ok(items.filter(e => e.pack).every(e => e.group === "Equipment pack"));
+  // gear the packs name that has no price in the gear table is still an option
+  for (const g of srd.gear.filter(g => !g.cost)) assert.equal("cost" in c.get("srd-5-1:item:" + g.id), false, g.id);
+  // the same fields are open to a campaign pack and to custom entries
+  const custom = [];
+  const kit = Rules.customAdd(custom, { kind: "item", name: "Ghost-Hunting Kit", pack: true, group: "Equipment pack",
+    contents: [{ id: "srd-5-1:item:candle", quantity: "5" }, { id: "not an id", quantity: 1 }, { id: "srd-5-1:item:bell" }] }, ANN);
+  assert.deepEqual(kit.contents, [{ id: "srd-5-1:item:candle", quantity: 5 }, { id: "srd-5-1:item:bell" }]);
+  const cart = { kind: "item", id: "hearse", name: "Hearse", mountOrVehicle: true, group: "Tack, harness, and drawn vehicles", speed: { amount: 30, unit: "ft." }, capacity: 600 };
+  assert.deepEqual(build({ campaign: { version: 1, entries: [cart] }, custom }).list("item").filter(e => e.source !== "srd").map(e => e.name), ["Ghost-Hunting Kit", "Hearse"]);
+  for (const wrong of [{ speed: { amount: 30, unit: "knots" } }, { speed: { amount: 30, unit: "ft.", gait: "trot" } }, { contents: [{ id: "candle", quantity: 1 }] }, { contents: [{ quantity: 1 }] }, { pack: "yes" }])
+    assert.equal(build({ campaign: { version: 1, entries: [{ ...cart, ...wrong }] } }).warnings.length, 1, JSON.stringify(wrong));
+});
+
+test("the structured fields of the SRD magic items come through: bonuses as this catalog's bonus fields, the rest as written", () => {
+  const c = build(), list = c.list("magic-item");
+  const BONUS = { ac: "acBonus", attack: "attackBonus", damage: "damageBonus", saves: "saveBonus", abilityChecks: "abilityCheckBonus", spellAttack: "spellAttackBonus", spellDc: "spellDcBonus" };
+  const AS_WRITTEN = ["bonusChoices", "bonusTo", "bonusRarity", "baseItem", "charges", "attunementBy", "consumable"];
+  const seen = new Set();
+  for (const m of srd["magic-items"]) {
+    const got = list.find(o => o.id === "srd-5-1:magic-item:" + m.id);
+    assert.ok(got, m.id);
+    assert.equal("bonus" in got, false, m.id);
+    for (const k of Object.keys(m.bonus || {})) assert.ok(k in BONUS, m.id + ": a bonus this catalog has no field for: " + k);
+    for (const [from, to] of Object.entries(BONUS)) { assert.equal(got[to], (m.bonus || {})[from], m.id + " " + to); if (got[to] != null) seen.add(to); }
+    for (const k of AS_WRITTEN) { assert.deepEqual(got[k], m[k], m.id + " " + k); if (m[k] != null) seen.add(k); }
+    const known = ["id", "name", "category", "type", "rarity", "attunement", "page", "description", "bonus", ...AS_WRITTEN];
+    assert.deepEqual(Object.keys(m).filter(k => !known.includes(k)), [], m.id + ": a field of the file this catalog does not pass on");
+  }
+  assert.deepEqual([...seen].sort(), [...Object.values(BONUS), ...AS_WRITTEN].sort(), "every structured field occurs in the files");
+  const cloak = c.get("srd-5-1:magic-item:cloak-of-protection");
+  assert.deepEqual([cloak.acBonus, cloak.saveBonus, cloak.attunement], [1, 1, true]);
+  // a campaign or custom magic item uses the same fields
+  const custom = [];
+  const ring = Rules.customAdd(custom, { kind: "magic-item", name: "Ring of the Seance", spellDcBonus: 1, abilityCheckBonus: "2", consumable: false, bonusChoices: [1, 2, 99],
+    bonusTo: ["ac"], bonusRarity: { 1: "rare", 2: "very rare", x: "odd" }, charges: { max: 3, recharge: "all daily at dawn", colour: "red" },
+    attunementBy: { kind: "class", values: ["cleric"] }, baseItem: { kind: "wand" } }, ANN);
+  assert.deepEqual([ring.spellDcBonus, ring.abilityCheckBonus, ring.consumable, ring.bonusChoices, ring.bonusRarity, ring.charges, ring.attunementBy, "baseItem" in ring],
+    [1, 2, false, [1, 2, 10], { 1: "rare", 2: "very rare" }, { max: 3, recharge: "all daily at dawn" }, { kind: "class", values: ["cleric"] }, false]);
+  const blade = { kind: "magic-item", id: "pumpkin-carver", name: "Pumpkin Carver", attackBonus: 1, damageBonus: 1, baseItem: { kind: "weapon", ids: ["dagger"] }, charges: { max: 3 } };
+  assert.deepEqual(build({ campaign: { version: 1, entries: [blade] }, custom }).get("campaign:magic-item:pumpkin-carver").baseItem, { kind: "weapon", ids: ["dagger"] });
+  for (const wrong of [{ bonus: { attack: 1 } }, { baseItem: { kind: "wand" } }, { charges: { max: 3, colour: "red" } }, { charges: 3 }, { attunementBy: { kind: "mood" } }, { bonusRarity: { x: "rare" } }, { bonusChoices: [1.5] }, { spellDcBonus: 11 }])
+    assert.equal(build({ campaign: { version: 1, entries: [{ ...blade, ...wrong }] } }).warnings.length, 1, JSON.stringify(wrong));
 });
 
 test("entries for the DM only are left out for players, in lists, counts and lookups", () => {
@@ -120,9 +185,9 @@ test("entries for the DM only are left out for players, in lists, counts and loo
 test("a campaign pack is optional, and a malformed one is rejected whole while the rest of the catalog still loads", () => {
   for (const none of [undefined, null, "", "  \n"]) {
     const c = build({ campaign: none });
-    assert.deepEqual([c.warnings.length, c.campaignLoaded, c.list("weapon").length], [0, false, 37]);
+    assert.deepEqual([c.warnings.length, c.campaignLoaded, c.list("weapon").length], [0, false, N.weapon]);
   }
-  assert.equal(build({ campaign: JSON.stringify(campaign()) }).list("weapon").length, 38, "the file's text is accepted as it is");
+  assert.equal(build({ campaign: JSON.stringify(campaign()) }).list("weapon").length, N.weapon + 1, "the file's text is accepted as it is");
   const entry = (extra, base = campaign().entries[0]) => ({ version: 1, entries: [campaign().entries[1], { ...base, ...extra }] });
   const bad = {
     "not JSON": "{ version: 1,",
@@ -169,16 +234,16 @@ test("a campaign pack is optional, and a malformed one is rejected whole while t
     assert.equal(c.warnings.length, 1, what);
     assert.match(c.warnings[0], /^Campaign rules catalog rejected: /, what);
     assert.equal(c.campaignLoaded, false, what);
-    assert.equal(c.list("armor").length, 13, what + ": no part of a rejected pack is used");
-    assert.equal(c.list("weapon").length, 37, what);
-    assert.equal(c.list("spell").length, 319, what + ": the SRD is still there");
+    assert.equal(c.list("armor").length, N.armor, what + ": no part of a rejected pack is used");
+    assert.equal(c.list("weapon").length, N.weapon, what);
+    assert.equal(c.list("spell").length, N.spell, what + ": the SRD is still there");
   }
   assert.match(build({ campaign: entry({ damage: "a lot" }) }).warnings[0], /entry 2 \(bone-club\): Invalid damage/, "the warning names the entry and the field");
   assert.throws(() => Rules.campaignPack(entry({ kind: "vehicle" })), /Unknown kind: vehicle/);
   // custom entries are kept when the campaign pack is rejected
   const custom = [];
   Rules.customAdd(custom, { kind: "weapon", name: "Moon Blade" }, ANN);
-  assert.equal(build({ campaign: "{", custom }).list("weapon").length, 38);
+  assert.equal(build({ campaign: "{", custom }).list("weapon").length, N.weapon + 1);
   // a magic item and an item may share an id; references to either kind resolve
   const ok = build({ campaign: { version: 1, license: "Original work", entries: [
     { kind: "item", id: "lantern", name: "Lantern of the Hall" }, { kind: "magic-item", id: "lantern", name: "Lantern of Souls", references: ["campaign:item:lantern", "srd-5-1:magic-item:potion-of-healing"] }] } });
@@ -227,7 +292,7 @@ test("custom entries: every kind people may add, cleaned and size-limited", () =
   // everything stored fits the catalog
   const all = build({ custom: list });
   assert.equal(all.get("custom:weapon:" + w.id).damage, "2d6+1");
-  assert.equal(all.list("spell").length, 319 + 2);
+  assert.equal(all.list("spell").length, N.spell + 2);
 
   // one name per kind among custom entries, whatever the capitals; the same name in another kind or source is fine
   assert.throws(() => Rules.customAdd(list, { kind: "spell", name: "SPARK" }, BEN), /already exists/);
@@ -247,7 +312,7 @@ test("custom entries: the list is bounded, per player and in total", () => {
   // a full list of the largest entries still builds
   const big = list.map((e, i) => ({ ...e, kind: "weapon", name: "W" + i, text: "t".repeat(6000), damage: "1d8", damageType: "slashing", properties: Array(10).fill("p".repeat(30)),
     range: [20, 60], versatile: "1d10", attackBonus: 1, damageBonus: 1, cost: { amount: 1, unit: "gp" }, weight: 1, category: "martial", weaponKind: "melee" }));
-  assert.equal(build({ campaign: campaign(), custom: big }).list("weapon").length, 37 + 1 + 400);
+  assert.equal(build({ campaign: campaign(), custom: big }).list("weapon").length, N.weapon + 1 + 400);
 });
 
 test("custom entries: the DM changes any, a player only their own", () => {
@@ -339,11 +404,11 @@ test("server: the route lists a kind compactly, gives one entry with its text, a
   const [status, body] = g.get("/api/rules-catalog", "kind=weapon");
   assert.equal(status, 200);
   assert.equal(body.kind, "weapon");
-  assert.equal(body.options.length, 38);
+  assert.equal(body.options.length, N.weapon + 1);
   assert.deepEqual(body.options.find(o => o.id === "srd-5-1:weapon:dagger"), { id: "srd-5-1:weapon:dagger", kind: "weapon", name: "Dagger", source: "srd", category: "simple",
     weaponKind: "melee", damage: "1d4", damageType: "piercing", properties: ["finesse", "light", "thrown"], range: [20, 60], cost: { amount: 2, unit: "gp" }, weight: 1 });
   assert.ok(body.options.every(o => !("text" in o)));
-  assert.ok(JSON.stringify(g.list("magic-item")).length < 60000, "a list stays small without descriptions");
+  assert.ok(JSON.stringify(g.list("magic-item")).length * 2 < JSON.stringify(g.list("magic-item", "text=1")).length, "a list stays small without descriptions");
   assert.match(g.list("magic-item", "text=1").find(o => o.id === "campaign:magic-item:candle-of-truth").text, /blue near a lie/);
   // one entry
   assert.deepEqual(g.get("/api/rules-catalog/entry", "id=campaign:weapon:bone-club"), [200, { id: "campaign:weapon:bone-club", kind: "weapon", name: "Bone Club", source: "campaign",
@@ -356,7 +421,7 @@ test("server: the route lists a kind compactly, gives one entry with its text, a
   // no kind: the kinds and their counts; an unknown kind is an error
   const kinds = g.get("/api/rules-catalog")[1].kinds;
   assert.deepEqual(kinds.map(k => k.kind), Rules.KINDS);
-  assert.deepEqual(kinds.find(k => k.kind === "weapon"), { kind: "weapon", label: "Weapon", count: 38, custom: true });
+  assert.deepEqual(kinds.find(k => k.kind === "weapon"), { kind: "weapon", label: "Weapon", count: N.weapon + 1, custom: true });
   assert.equal(g.get("/api/rules-catalog", "role=dm")[1].kinds.find(k => k.kind === "ability").count, 1);
   assert.deepEqual(g.get("/api/rules-catalog", "kind=monster"), [400, { error: "Unknown kind" }]);
 });
@@ -365,22 +430,22 @@ test("server: a malformed campaign pack is warned about once and ignored; a corr
   const g = game({ pack: '{ "version": 1, "entries": [ { "kind": "weapon" } ] }' });
   assert.equal(g.warnings.length, 1, "reported when the server starts");
   assert.match(g.warnings[0], /^Campaign rules catalog rejected: entry 1: .*content\/rules-catalog\.json is ignored/);
-  assert.equal(g.list("weapon").length, 37);
+  assert.equal(g.list("weapon").length, N.weapon);
   g.as("Ann", { type: "customAdd", entry: { kind: "weapon", name: "Moon Blade" } });
   g.expire();
-  assert.equal(g.list("weapon").length, 38);
+  assert.equal(g.list("weapon").length, N.weapon + 1);
   assert.equal(g.warnings.length, 1, "not repeated on every rebuild");
   g.files.pack = JSON.stringify(campaign());
-  assert.equal(g.list("weapon").length, 38, "the file is looked at again only after a few seconds");
+  assert.equal(g.list("weapon").length, N.weapon + 1, "the file is looked at again only after a few seconds");
   g.expire();
-  assert.equal(g.list("weapon").length, 39);
+  assert.equal(g.list("weapon").length, N.weapon + 2);
   g.files.pack = "";
   g.expire();
-  assert.equal(g.list("weapon").length, 38, "a campaign without the file has no pack");
+  assert.equal(g.list("weapon").length, N.weapon + 1, "a campaign without the file has no pack");
   assert.equal(g.warnings.length, 1);
   g.files.pack = "[]";
   g.expire();
-  assert.equal(g.list("weapon").length, 38);
+  assert.equal(g.list("weapon").length, N.weapon + 1);
   assert.equal(g.warnings.length, 2);
 });
 
@@ -410,12 +475,12 @@ test("server: customAdd, customEdit and customRemove change the lists, tell open
   assert.equal(g.state.customContent.length, 1);
   assert.equal(g.sent.length, 1);
   assert.equal(g.saves(), 1);
-  assert.equal(g.list("weapon").length, 38);
+  assert.equal(g.list("weapon").length, N.weapon + 1);
   // the owner edits; the DM hides it; players no longer see it
   g.as("Ann", { type: "customEdit", id: blade.id, entry: { name: "Moon Blade +1", damage: "1d8+1", attackBonus: 1 } });
   assert.deepEqual(g.list("weapon").find(o => o.id === blade.id), { id: blade.id, kind: "weapon", name: "Moon Blade +1", source: "custom", damage: "1d8+1", attackBonus: 1, creator: "Ann" });
   g.as("DM", { type: "customEdit", id: blade.id, entry: { name: "Moon Blade +1", dmOnly: true } });
-  assert.equal(g.list("weapon").length, 37);
+  assert.equal(g.list("weapon").length, N.weapon);
   assert.equal(g.list("weapon", "role=dm").find(o => o.id === blade.id).dmOnly, true);
   assert.deepEqual(plain(g.sent.at(-1)), { type: "rulesCatalog", kind: "weapon" });
   assert.ok(g.sent.every(m => Object.keys(m).join() === "type,kind"), "the announcement carries no entry details");
@@ -436,15 +501,15 @@ test("server: custom entries survive a campaign reset and come back from a saved
   for (const heroes of ["keep", "delete"]) {
     g.as("DM", { type: "campaignReset", heroes });
     assert.deepEqual(plain(g.state.customContent), before, heroes);
-    assert.equal(g.list("spell").length, 320, heroes);
+    assert.equal(g.list("spell").length, N.spell + 1, heroes);
   }
   // what the state file holds is what the next start reads
   const saved = JSON.parse(JSON.stringify(g.state));
   const again = game({ saved });
   assert.deepEqual(plain(again.state.customContent), before);
   assert.deepEqual(again.list("spell").filter(o => o.source === "custom").map(o => [o.name, o.creator]), [["Spark", "Ann"]]);
-  assert.equal(again.list("magic-item").length, 238);
-  assert.equal(again.list("magic-item", "role=dm").length, 239);
+  assert.equal(again.list("magic-item").length, N.magic);
+  assert.equal(again.list("magic-item", "role=dm").length, N.magic + 1);
   // a state file whose list was damaged by hand still starts
   const odd = game({ saved: { ...saved, customContent: [{ kind: "vehicle", id: "cart-1", name: "Cart" }, before[0], "junk"] } });
   assert.deepEqual(plain(odd.state.customContent), [before[0]]);
@@ -478,7 +543,7 @@ test("the running server: starts with a malformed campaign pack, serves the cata
   let server = await start(dirs, await freePort());
   try {
     assert.match(server.out.text, /Campaign rules catalog rejected: entry 1 \(cart\): Unknown kind: vehicle/);
-    assert.equal((await server.get("/api/rules-catalog?kind=weapon"))[1].options.length, 37);
+    assert.equal((await server.get("/api/rules-catalog?kind=weapon"))[1].options.length, N.weapon);
     assert.deepEqual((await server.get("/api/rules-catalog?kind=vehicle")), [400, { error: "Unknown kind" }]);
     assert.equal((await server.get("/api/rules-catalog/entry?id=srd-5-1:spell:fireball"))[1].level, 3);
     // custom entries through the action route
@@ -486,7 +551,7 @@ test("the running server: starts with a malformed campaign pack, serves the cata
     assert.deepEqual(await server.post({ type: "customAdd", who: "DM", role: "dm", entry: { kind: "ability", name: "Essence Surge", dmOnly: true } }), [204, ""]);
     const [, { options }] = await server.get("/api/rules-catalog?kind=weapon");
     const blade = options.find(o => o.source === "custom");
-    assert.deepEqual([options.length, blade.name, blade.creator], [38, "Moon Blade", "Ann"]);
+    assert.deepEqual([options.length, blade.name, blade.creator], [N.weapon + 1, "Moon Blade", "Ann"]);
     const refused = await server.post({ type: "customRemove", who: "Ben", id: blade.id });
     assert.equal(refused[0], 400);
     assert.match(refused[1], /Only the DM or the person who added/);
@@ -505,7 +570,7 @@ test("the running server: starts with a malformed campaign pack, serves the cata
     assert.equal((await server.get("/api/rules-catalog/entry?id=" + blade.id))[1].text, "Glows.");
     assert.deepEqual((await server.get("/api/rules-catalog?kind=ability&role=dm"))[1].options.map(o => [o.source, o.name]), [["campaign", "Essence Surge"], ["custom", "Essence Surge"]]);
     assert.deepEqual((await server.post({ type: "customRemove", who: "Ann", id: blade.id })), [204, ""]);
-    assert.equal((await server.get("/api/rules-catalog?kind=weapon"))[1].options.length, 38);
+    assert.equal((await server.get("/api/rules-catalog?kind=weapon"))[1].options.length, N.weapon + 1);
   } finally {
     await server.stop();
     fs.rmSync(root, { recursive: true, force: true });
