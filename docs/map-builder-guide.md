@@ -16,7 +16,7 @@ For a picture with its own drawn grid, open **Line the grid up with the map art*
 - **Horizontal offset (pixels):** how far the grid is shifted to the right.
 - **Vertical offset (pixels):** how far the grid is shifted down.
 
-Decimals are allowed. Each offset must be zero or greater, but smaller than one square. The picture must contain at least one complete square.
+Decimals are allowed. Values filled by the two clicks or nudges show at most two decimals. The preview and save keep their full precision until you type a new value in that field. Each offset must be zero or greater, but smaller than one square. The picture must contain at least one complete square.
 
 ### Click two crossings
 
