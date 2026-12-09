@@ -28,9 +28,9 @@
   const scale=env=>env.rect.width/env.grid.width; // screen pixels per picture pixel
   const feetToPx=(feet,grid)=>feet/5*grid.squareSizePx; // 5 ft per square
 
-  function snapPoint(S,p,env,alt,endpoints,mode=S.ui.snapMode){
+  function snapPoint(S,p,env,alt,endpoints,options={}){
     if(alt)return p;
-    try{return Core.snap(p,env.grid,mode,endpoints?{doc:S.doc,tolerancePx:SNAP_PX/scale(env)}:{});}
+    try{return Core.snap(p,env.grid,S.ui.snapMode,endpoints?{doc:S.doc,tolerancePx:SNAP_PX/scale(env),...options}:{});}
     catch{return p;}
   }
 
@@ -119,7 +119,7 @@
     if(ev.clientX===drag.client.x&&ev.clientY===drag.client.y)
       return {doc,ui:{...S.ui,drag:{...drag,moved:true},message:""}};
     if(drag.part==="a"||drag.part==="b"){
-      const to=snapPoint(from,p,env,ev.alt,true);
+      const to=snapPoint(from,p,env,ev.alt,true,{wallBodies:true,excludeWall:r.kind==="wall"?r.index:undefined});
       if(!same(r.item[drag.part],to))doc=Core.moveEndpoint(doc,ref,drag.part,to);
     }
     else if(drag.part==="light"){
@@ -356,7 +356,7 @@
       case "down": {
         const raw=toPicture(env.rect,ev.clientX,ev.clientY);
         if(ui.tool==="wall"||ui.tool==="door"||ui.tool==="window"){
-          const p=snapPoint(S,raw,env,ev.alt,true);
+          const p=snapPoint(S,raw,env,ev.alt,true,{wallBodies:true});
           if(!ui.chain)return {doc,ui:{...ui,chain:p,hover:p,selection:null,grab:null}};
           if(same(p,ui.chain))return S; // the second press of a double-click
           if(ui.tool!=="wall"){
@@ -385,7 +385,7 @@
       case "move":
         if(ui.drag)return dragTo(S,ev,env);
         if(!ui.chain)return S;
-        return {doc,ui:{...ui,hover:snapPoint(S,toPicture(env.rect,ev.clientX,ev.clientY),env,ev.alt,true)}};
+        return {doc,ui:{...ui,hover:snapPoint(S,toPicture(env.rect,ev.clientX,ev.clientY),env,ev.alt,true,{wallBodies:["wall","door","window"].includes(ui.tool)})}};
       case "up":
         if(ui.drag)return {doc,ui:{...ui,drag:null}};
         return ui.tool==="room"&&ui.chain?roomUp(S,ev,env):S;

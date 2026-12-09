@@ -124,7 +124,7 @@ Choose **Snap to** to control where points land:
 - **Square centres:** the middle of each square.
 - **Off:** place points freely.
 
-With Grid crossings or Square centres selected, lights placed or dragged snap to the middle of the square, including the visible part of a square cut off by the picture edge, while walls, doors, windows and rooms still snap as before. Nearby existing line ends also help you join lines exactly. Hold Alt to bypass snapping for a click or drag. Arrow keys move a selected item by one square, or half a square in Half squares mode. With Alt held or snapping off, each arrow step is one picture pixel.
+With Grid crossings or Square centres selected, lights placed or dragged snap to the middle of the square, including the visible part of a square cut off by the picture edge, while walls, doors, windows and rooms still snap as before. Nearby existing line ends also help you join lines exactly. When drawing a wall, door or window or dragging a line end, it can also join the middle of a nearby wall if no line end or grid point is close enough, unless Snap to is Off. Hold Alt to bypass snapping for a click or drag. Arrow keys move a selected item by one square, or half a square in Half squares mode. With Alt held or snapping off, each arrow step is one picture pixel.
 
 ### Set up lights
 

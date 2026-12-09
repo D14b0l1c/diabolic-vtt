@@ -164,7 +164,23 @@
       if(lattice===null)return edge/limit;
       return lattice/limit;
     }
-    return {x:axis(p.x,width,ox,endpoint?.x),y:axis(p.y,height,oy,endpoint?.y)};
+    const snapped={x:axis(p.x,width,ox,endpoint?.x),y:axis(p.y,height,oy,endpoint?.y)};
+    // Preserve endpoint and grid joins, including the picture edge.
+    // A wall body is only a fallback when neither is within reach.
+    if(!options.wallBodies||!options.doc||endpoint)return snapped;
+    const tolerance=options.tolerancePx??0;
+    const distance=q=>Math.hypot((p.x-q.x)*width,(p.y-q.y)*height);
+    if(distance(snapped)<=tolerance)return snapped;
+    let best=null;
+    options.doc.current.vision.walls.forEach((s,index)=>{
+      if(options.excludeWall===index)return;
+      const dx=(s.b.x-s.a.x)*width,dy=(s.b.y-s.a.y)*height;
+      const t=((p.x-s.a.x)*width*dx+(p.y-s.a.y)*height*dy)/(dx*dx+dy*dy);
+      if(t<=0||t>=1)return; // endpoints already had their chance
+      const q={x:s.a.x+(s.b.x-s.a.x)*t,y:s.a.y+(s.b.y-s.a.y)*t},d=distance(q);
+      if(d<=tolerance&&(!best||d<best.d))best={point:q,d};
+    });
+    return best?best.point:snapped;
   }
   // Distances are measured in picture pixels, not normalized coordinates.
   // Nearest candidate wins; at equal distance prefer endpoint over light
