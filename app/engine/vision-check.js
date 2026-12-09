@@ -54,11 +54,13 @@ function regions(walls,doors,windows=[]){
       if(from===to)continue;
       let h=halves.get(from.k+">"+to.k);
       if(!h){
-        const piece={wall:l.wall,door:false,window:false},back={from:to,to:from,piece};
+        const piece={wall:l.wall,door:false,window:false,actualWindow:false,seeThrough:false},back={from:to,to:from,piece};
         h={from,to,piece,twin:back};back.twin=h;from.out.push(h);to.out.push(back);
         halves.set(from.k+">"+to.k,h);halves.set(to.k+">"+from.k,back);
       }
       h.piece.wall??=l.wall;if(l.door)h.piece.door=true;if(l.window||l.wall?.blocksSight===false)h.piece.window=true;
+      if(l.window)h.piece.actualWindow=true;
+      if(l.wall?.blocksSight===false)h.piece.seeThrough=true;
     }
   }
   let groups=0;
@@ -78,6 +80,7 @@ function regions(walls,doors,windows=[]){
   }
   for(const r of found){
     r.group=r.ring[0].from.group;r.poly=r.ring.map(h=>h.from.p);r.door=r.ring.some(h=>h.piece.door);r.window=r.ring.some(h=>h.piece.window);
+    r.actualWindow=r.ring.some(h=>h.piece.actualWindow);r.seeThrough=r.ring.some(h=>h.piece.seeThrough);
     r.edges=r.ring.map(h=>({a:h.from.p,b:h.to.p,wall:h.piece.wall,door:h.piece.door,outer:!(h.twin.face.area>EPS)}));
   }
   // The other faces are the outlines of joined walls, seen from outside. One
@@ -88,8 +91,10 @@ function regions(walls,doors,windows=[]){
     const around=found.filter(r=>r.group!==group&&contains(r.poly,p)).sort((x,y)=>x.area-y.area)[0];
     if(around&&o.ring.some(h=>h.piece.door))around.door=true;
     if(around&&o.ring.some(h=>h.piece.window))around.window=true;
+    if(around&&o.ring.some(h=>h.piece.actualWindow))around.actualWindow=true;
+    if(around&&o.ring.some(h=>h.piece.seeThrough))around.seeThrough=true;
   }
-  return found.map(({poly,area,outline,edges,door,window,group})=>({poly,area,outline,edges,door,window,group}));
+  return found.map(({poly,area,outline,edges,door,window,group,actualWindow,seeThrough})=>({poly,area,outline,edges,door,window,group,...(seeThrough?{seeThrough:true,actualWindow}: {})}));
 }
 function check({config,grid,picture,arrival=[]}){
   const findings=[];
@@ -188,7 +193,10 @@ function check({config,grid,picture,arrival=[]}){
   for(const r of rooms){
     if(sealed(r)&&r!==main&&r.area>=1-EPS&&!shut.has(r)){
       const where={...(r.wall?ref(r.wall):{}),points:r.corners.map(copy)};
-      if(r.window)add("advice","room-windows-only","A closed room has windows but no door. Heroes can see in, but nobody can walk in.",where);
+      if(r.window){
+        const cause=r.seeThrough?(r.actualWindow?"windows and see-through walls":"see-through walls"):"windows";
+        add("advice","room-windows-only","A closed room has "+cause+" but no door. Heroes can see in, but nobody can walk in.",where);
+      }
       else add("advice","room-no-door","A closed room has no door. Nobody can see into it or walk in.",where);
     }
   }
