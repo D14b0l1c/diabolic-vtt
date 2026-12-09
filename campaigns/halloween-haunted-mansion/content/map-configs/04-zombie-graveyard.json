@@ -95,8 +95,7 @@
           "x": 0.558594,
           "y": 0.952148
         },
-        "state": "closed",
-        "locked": true
+        "state": "closed"
       },
       {
         "a": {
@@ -107,8 +106,7 @@
           "x": 0.558594,
           "y": 0.056641
         },
-        "state": "closed",
-        "locked": true
+        "state": "closed"
       },
       {
         "a": {
@@ -119,8 +117,7 @@
           "x": 0.053711,
           "y": 0.592773
         },
-        "state": "closed",
-        "locked": true
+        "state": "closed"
       },
       {
         "a": {
@@ -131,8 +128,7 @@
           "x": 0.942383,
           "y": 0.592773
         },
-        "state": "closed",
-        "locked": true
+        "state": "closed"
       }
     ],
     "windows": [],
