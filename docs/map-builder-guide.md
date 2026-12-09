@@ -134,6 +134,8 @@ Before placing a light, enter its two distances under **Next light**. Both are m
 
 Use **Kind of light** for the next light or a selected light: Candle (5/10 feet), Lamp (15/45), Torch (20/40) and Lantern (30/60), bright then total dim reach. Choose Custom to enter your own distances; numbers matching a preset show its kind again. Changing a selected light to a preset takes one undo step, and only its two distances are saved.
 
+The browser remembers **Snap to**, **Opening width** and the next light’s distances (which determine its kind) between rooms and visits; each editor session starts in Select / Move.
+
 Choose Light (L) and click the map. The solid circle shows the bright reach. The dashed circle shows the outer dim reach. Select an existing light to change its two distances or move it.
 
 ### Put a door in a wall
@@ -177,6 +179,8 @@ The check only advises. You can save at any time.
 ### Save or cancel
 
 Choose **Save walls and lights** to publish the setup. Saving does not switch vision on automatically. Until saved, drawing changes stay in the editor.
+
+Choose **Save and keep editing** or press Ctrl+S (Command+S on a Mac) to publish without closing the editor; the tool, selection, view and undo history stay in place.
 
 Choose **Cancel** to leave without saving. If there are unsaved changes, the editor asks before discarding them. It also asks before leaving the room with unsaved changes. Closing or reloading the page may show a browser warning.
 

@@ -1307,6 +1307,50 @@ test("Save sends exactly one valid envelope that keeps the room's grid calibrati
   assert.deepEqual(h.asked, []);
 });
 
+test("keep editing saves the current document without closing or losing selection, tool or history", async () => {
+  const srv=server(null),h=hosted(srv);
+  await h.panel.open();
+  h.panel.dispatch({type:"tool",tool:"light"});h.click(100,100);h.click(300,200);
+  h.panel.dispatch({type:"undo"});
+  const session=h.panel.session,before=h.S(),view=plain(h.env.rect);
+  assert.equal(await h.panel.save(true),true);
+  assert.equal(h.panel.session,session);assert.equal(h.open,true);
+  assert.equal(h.S().doc,before.doc);
+  assert.deepEqual(h.S().ui.selection,before.ui.selection);
+  assert.equal(h.S().ui.tool,before.ui.tool);
+  assert.deepEqual(h.env.rect,view);
+  assert.equal(h.panel.dirty(),false);
+  assert.match(Editor.status(h.S()).text,/ · saved$/);
+  assert.deepEqual(h.refreshed,[URL_START]);
+  assert.equal(srv.requests.filter(r=>r.method==="POST").length,1);
+  assert.equal(srv.configuration.vision.lights.length,1);
+  h.panel.dispatch({type:"redo"});assert.equal(h.panel.dirty(),true);
+  h.panel.dispatch({type:"undo"});assert.equal(h.panel.dirty(),false);
+  h.panel.dispatch({type:"undo"});assert.equal(h.panel.dirty(),true);
+  h.panel.dispatch({type:"redo"});assert.equal(h.panel.dirty(),false);
+  assert.equal(await h.panel.save(),true);assert.equal(h.panel.session,null);
+});
+
+test("failed keep-editing save retains the document and previous saved baseline", async () => {
+  const srv=server(null),h=hosted(srv);
+  await h.panel.open();
+  h.panel.dispatch({type:"tool",tool:"light"});h.click(100,100);
+  assert.equal(await h.panel.save(true),true);
+  h.click(300,200);
+  const before=h.S(),session=h.panel.session;
+  srv.refuse="Save refused";
+  assert.equal(await h.panel.save(true),false);
+  assert.equal(h.panel.session,session);assert.equal(h.S().doc,before.doc);
+  assert.equal(h.S().ui.saved,before.ui.saved);
+  assert.deepEqual(h.S().ui.selection,before.ui.selection);
+  assert.equal(h.S().ui.tool,before.ui.tool);
+  assert.equal(h.panel.dirty(),true);
+  assert.equal(Editor.status(h.S()).warning,"Not saved. Save refused");
+  assert.equal(session.saving,false);
+  assert.equal(srv.configuration.vision.lights.length,1);
+  h.panel.dispatch({type:"undo"});assert.equal(h.panel.dirty(),false);
+});
+
 test("a room with no stored setup opens empty and saves without a grid", async () => {
   const srv = server(null), h = hosted(srv);
   await h.panel.open();
@@ -1487,7 +1531,7 @@ function fire(el, type, ev = {}) {
 }
 const settle = async () => { for (let i = 0; i < 5; i++) await new Promise(r => setImmediate(r)); };
 // index.html's own script order for the DM's map tools, in a context with stand-in elements
-function page(srv, role) {
+function page(srv, role, storage) {
   const elements = {}, timers = [], asked = [];
   const $ = k => elements[k] || (elements[k] = element(/Bright|Dim|gridSquare|gridOffset/.test(k) ? "INPUT" : /Snap|Ambient|LightKind|OpeningWidth/.test(k) ? "SELECT" : "DIV"));
   $("#map").rect = { left: 210, top: 30, width: 500, height: 250 }; // a 1000 x 500 picture at half size, panned
@@ -1499,7 +1543,7 @@ function page(srv, role) {
   const svg = element("svg");
   const document = { activeElement: null, listeners: {}, createElementNS: (ns, tag) => { assert.equal(ns, "http://www.w3.org/2000/svg"); assert.equal(tag, "svg"); return svg; },
     addEventListener(type, fn) { (document.listeners[type] = document.listeners[type] || []).push(fn); } };
-  const window = { listeners: {}, addEventListener(type, fn) { (window.listeners[type] = window.listeners[type] || []).push(fn); } };
+  const window = { localStorage: storage, listeners: {}, addEventListener(type, fn) { (window.listeners[type] = window.listeners[type] || []).push(fn); } };
   const map = { url: URL_START, name: "00 Start", cols: 20 };
   const ctx = vm.createContext({ $, document, window, console, me: { role, name: "Test DM" }, isDM: () => ctx.me.role === "dm", viewMap: () => map.url,
     catalog: { maps: [map] }, W: () => 1000, Hh: () => 500, cols: () => 20, fetch: srv.fetch, confirm: text => { asked.push(text); return true; },
@@ -1515,6 +1559,57 @@ function page(srv, role) {
   }
   return { ctx, $, svg, document, window, timers, asked, part: k => $("#mapEditor" + k), panel: ctx.MapEditorPanel };
 }
+
+test("drawing preferences survive room changes and a new page without changing the setup", async () => {
+  const values=new Map(),storage={getItem:k=>values.get(k)??null,setItem:(k,v)=>values.set(k,v)};
+  const srv=server(null),p=page(srv,"dm",storage);
+  p.part("Open").onclick();await settle();
+  p.part("Snap").value="half";fire(p.part("Snap"),"change");
+  p.part("OpeningWidth").value="3";fire(p.part("OpeningWidth"),"change");
+  p.part("LightKind").value="lantern";fire(p.part("LightKind"),"change");
+  p.part("Bright").value="35";p.part("Dim").value="65";fire(p.part("Bright"),"change");
+  p.panel.dispatch({type:"tool",tool:"wall"});
+  assert.equal(p.panel.dirty(),false);
+  assert.equal(values.size,1);
+  assert.deepEqual(JSON.parse([...values.values()][0]),{snapMode:"half",openingSquares:3,brightFeet:35,dimFeet:65});
+  const verify=q=>{
+    const ui=q.panel.session.S.ui;
+    assert.deepEqual([ui.tool,ui.snapMode,ui.openingSquares,ui.brightFeet,ui.dimFeet],["select","half",3,35,65]);
+    assert.equal(q.part("LightKind").value,"custom");
+    assert.equal(q.panel.dirty(),false);
+  };
+  p.ctx.catalog.maps[0].url="/content/Lairs/images/other.jpg";
+  p.panel.roomShown(p.ctx.viewMap());
+  p.part("Open").onclick();await settle();verify(p);
+  const q=page(srv,"dm",storage);
+  q.part("Open").onclick();await settle();verify(q);
+  q.part("Save").onclick();await settle();
+  const sent=srv.requests.find(r=>r.method==="POST").body.configuration;
+  assert.deepEqual(Object.keys(sent).sort(),["doorIds","lightIds","map","version","vision"]);
+  assert.equal(sent.vision.lights.length,0);
+  const player=page(srv,"player",storage);
+  player.part("Open").onclick();await settle();
+  assert.equal(player.panel.session,null);
+  assert.equal(values.size,1);
+});
+
+test("stored preferences validate independently and inaccessible storage is harmless", async () => {
+  for(const raw of [null,"broken","null",JSON.stringify({snapMode:"bad",openingSquares:4,brightFeet:100001,dimFeet:2})]){
+    const p=page(server(null),"dm",{getItem:()=>raw,setItem:()=>{}});
+    p.part("Open").onclick();await settle();
+    assert.deepEqual([p.part("Snap").value,p.part("OpeningWidth").value,p.part("LightKind").value,p.part("Bright").value,p.part("Dim").value],["crossing","1","torch","20","40"]);
+    assert.equal(p.panel.dirty(),false);
+  }
+  const p=page(server(null),"dm",{getItem:()=>JSON.stringify({snapMode:"none",openingSquares:2,brightFeet:40,dimFeet:20}),setItem:()=>{throw Error("blocked");}});
+  p.part("Open").onclick();await settle();
+  assert.deepEqual([p.part("Snap").value,p.part("OpeningWidth").value,p.part("LightKind").value],["none","2","torch"]);
+  p.part("LightKind").value="candle";fire(p.part("LightKind"),"change");
+  assert.equal(p.part("LightKind").value,"candle");
+  assert.equal(p.panel.dirty(),false);
+  const q=page(server(null),"dm",{getItem:()=>{throw Error("blocked");}});
+  q.part("Open").onclick();await settle();
+  assert.equal(q.part("LightKind").value,"torch");
+});
 
 test("the player's page: the same scripts load, ask the server nothing and draw nothing", async () => {
   const stored = { version: 1, map: URL_START, doorIds: ["front"], lightIds: [], vision: { ambient: "dark", walls: [], windows: [], lights: [], doors: [{ a: { x: 0.5, y: 0.2 }, b: { x: 0.6, y: 0.2 }, state: "closed" }] } };
@@ -1645,6 +1740,38 @@ test("the DM's page: door markers in play, then the editor from button to save, 
   assert.equal((p.svg.innerHTML.match(/class="door-marker"/g) || []).length, 2, "back in play with both doors marked");
   assert.match(p.$("#mapVisionStatus").textContent, /^Vision: /);
   assert.deepEqual(p.asked, []);
+});
+
+test("the keep-editing button and Ctrl+S save in place, even with a field focused", async () => {
+  const srv=server(null),p=page(srv,"dm");
+  p.part("Open").onclick();await settle();
+  p.panel.dispatch({type:"tool",tool:"light"});
+  const at={clientX:310,clientY:130};
+  fire(p.svg,"pointerdown",at);fire(p.svg,"pointerup",at);
+  const session=p.panel.session,before=session.S,view=plain(p.$("#map").rect);
+  p.part("SaveKeep").onclick();
+  assert.equal(p.part("SaveKeep").disabled,true);assert.equal(p.part("Save").disabled,true);
+  await settle();
+  assert.equal(p.panel.session,session);assert.equal(session.S.doc,before.doc);
+  assert.equal(p.part("Panel").hidden,false);
+  assert.equal(p.$("#board").classList.contains("map-editing"),true);
+  assert.equal(p.part("Selected").textContent,"Light selected");
+  assert.equal(session.S.ui.tool,"light");assert.deepEqual(p.$("#map").rect,view);
+  assert.match(p.part("Status").textContent,/ · saved$/);
+  assert.equal(p.part("SaveKeep").disabled,false);
+  p.panel.dispatch({type:"ambient",value:"dim"});
+  p.document.activeElement=p.part("Bright");
+  assert.equal(fire(p.document,"keydown",{key:"s",ctrlKey:true}).default,true);
+  await settle();
+  assert.equal(p.panel.session,session);assert.equal(srv.configuration.vision.ambient,"dim");
+  assert.equal(p.panel.dirty(),false);
+  assert.equal(srv.requests.filter(r=>r.method==="POST").length,2);
+  const leaving={preventDefault(){this.asked=true;}};
+  for(const fn of p.window.listeners.beforeunload)fn(leaving);
+  assert.equal(leaving.asked,undefined);
+  p.part("Save").onclick();await settle();
+  assert.equal(p.panel.session,null);
+  assert.equal(fire(p.document,"keydown",{key:"s",ctrlKey:true}).default,false);
 });
 
 test("the DM's page puts a window in a wall through the selection button and saves it", async () => {

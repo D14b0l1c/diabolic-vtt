@@ -86,12 +86,21 @@
 
   // ---------- the editor's state ----------
   // S = {doc, ui}. doc is a MapEditorCore document; ui is what the screen remembers between events.
-  function start(configuration,url){
+  const PREFERENCE_KEY="diabolic-vtt.map-editor.preferences";
+  function preferences(value){
+    const p=value&&typeof value==="object"?value:{};
+    const snapMode=["crossing","half","centre","none"].includes(p.snapMode)?p.snapMode:"crossing";
+    const openingSquares=[0.5,1,2,3].includes(p.openingSquares)?p.openingSquares:1;
+    let brightFeet=20,dimFeet=40;
+    try{feet(p.brightFeet,"bright");feet(p.dimFeet,"dim");if(p.dimFeet>=p.brightFeet){brightFeet=p.brightFeet;dimFeet=p.dimFeet;}}catch{}
+    return {snapMode,openingSquares,brightFeet,dimFeet};
+  }
+  function start(configuration,url,remembered){
     const doc=Core.create(configuration||empty(url));
-    return {doc,ui:{tool:"select",snapMode:"crossing",openingSquares:1,brightFeet:20,dimFeet:40,chain:null,hover:null,selection:null,grab:null,drag:null,message:"",saved:doc.current}};
+    return {doc,ui:{tool:"select",...preferences(remembered),chain:null,hover:null,selection:null,grab:null,drag:null,message:"",saved:doc.current}};
   }
   const dirty=S=>S.doc.current!==S.ui.saved;
-  const saved=S=>({doc:S.doc,ui:{...S.ui,saved:S.doc.current,message:""}});
+  const saved=S=>({doc:S.doc,ui:{...S.ui,saved:S.doc.current,hasSaved:true,message:""}});
 
   function keyEvent(key,mods={}){
     const k=String(key).length===1?String(key).toLowerCase():String(key);
@@ -416,7 +425,7 @@
     const unsaved=dirty(S);
     return {walls:v.walls.length,doors:v.doors.length,windows:v.windows.length,lights:v.lights.length,fits,warning,dirty:unsaved,
       text:[count(v.walls.length,"wall"),count(v.doors.length,"door"),count(v.windows.length,"window"),count(v.lights.length,"light")].join(", ")+
-        " · lights that still fit: "+(fits===null?"not known":fits)+" · "+(unsaved?"unsaved changes":"no unsaved changes")};
+        " · lights that still fit: "+(fits===null?"not known":fits)+" · "+(unsaved?"unsaved changes":S.ui.hasSaved?"saved":"no unsaved changes")};
   }
   function hint(S){
     const ui=S.ui;
@@ -567,6 +576,13 @@
     const kept={edit:null,saved:null}; // the last room check of the editor's document and of the saved setup
     const dm=()=>{try{return host.isDM()===true;}catch{return false;}};
     const draw=()=>{try{host.render();}catch(e){if(typeof console==="object")console.error(e);}};
+    function readPreferences(){
+      try{return preferences(JSON.parse(host.readPreference(PREFERENCE_KEY)));}catch{return preferences();}
+    }
+    function remember(before,after){
+      const previous=JSON.stringify(preferences(before)),next=JSON.stringify(preferences(after));
+      if(previous!==next)try{host.writePreference(PREFERENCE_KEY,next);}catch{}
+    }
     async function load(url){
       const r=await host.fetch("/api/map-configuration?map="+encodeURIComponent(url),{headers:host.headers()});
       if(!r.ok)throw Error((await r.text()).trim()||"The room's setup could not be read.");
@@ -597,7 +613,7 @@
         const v=await load(url);
         if(host.viewMap()!==url||!dm())return false;
         c.latest={url,configuration:v.configuration||null};
-        c.session={url,S:start(v.configuration,url),saving:false};
+        c.session={url,S:start(v.configuration,url,readPreferences()),saving:false};
         host.opened(true);
         return true;
       }catch(e){c.notice="The editor could not open. "+plain(e);return false;}
@@ -607,10 +623,10 @@
       const s=c.session;
       if(!dm()||!s||s.saving)return;
       const next=step(s.S,ev,host.env());
-      if(next!==s.S){s.S=next;draw();}
+      if(next!==s.S){remember(s.S.ui,next.ui);s.S=next;draw();}
     };
     c.close=()=>{if(!c.session)return;c.session=null;host.opened(false);draw();};
-    c.save=async()=>{
+    c.save=async(keepEditing=false)=>{
       const s=c.session;
       if(!dm()||!s||s.saving)return false;
       let configuration;
@@ -621,7 +637,10 @@
         const v=await post(s.url,configuration);
         c.latest={url:s.url,configuration:v&&v.configuration||configuration};
         s.S=saved(s.S);s.saving=false;
-        if(c.session===s){c.notice="Walls and lights saved.";c.close();}
+        if(c.session===s){
+          if(keepEditing)draw();
+          else{c.notice="Walls and lights saved.";c.close();}
+        }
         if(host.viewMap()===s.url)host.refreshPanel(s.url);
         return true;
       }catch(e){ // refused: stay in the editor with the server's words
@@ -738,7 +757,7 @@
 (function(){
   if(typeof document!=="object"||typeof $!=="function"||typeof MapEditor!=="object")return;
   const part=k=>$("#mapEditor"+k);
-  if(!$("#board")||!$("#map")||!$("#stage")||["Open","Panel","Tools","Outline","Undo","Redo","Snap","OpeningWidth","Ambient","Bright","Dim","LightKind","Hint","Selection","Selected","SelBright","SelDim","SelLightKind","LightFields","DoorKinds","Locked","Secret","Status","Message","Notice","Save","Cancel","CheckSummary","CheckRows"].some(k=>!part(k)))return;
+  if(!$("#board")||!$("#map")||!$("#stage")||["Open","Panel","Tools","Outline","Undo","Redo","Snap","OpeningWidth","Ambient","Bright","Dim","LightKind","Hint","Selection","Selected","SelBright","SelDim","SelLightKind","LightFields","DoorKinds","Locked","Secret","Status","Message","Notice","Save","SaveKeep","Cancel","CheckSummary","CheckRows"].some(k=>!part(k)))return;
   const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");
   svg.setAttribute("id","mapEditorOverlay");svg.setAttribute("preserveAspectRatio","none");
   $("#board").appendChild(svg);
@@ -752,6 +771,7 @@
   const panel=MapEditor.controller({
     isDM:dm, viewMap:()=>viewMap(), headers:()=>({"X-Role":me.role,"X-Name":me.name}),
     fetch:(url,options)=>fetch(url,options), confirm:text=>confirm(text), env, render,
+    readPreference:key=>window.localStorage.getItem(key),writePreference:(key,value)=>window.localStorage.setItem(key,value),
     // where heroes arrive in this room: the campaign's room scene (encounter-controls.js reads it) on the grid tokens snap to
     arrival:()=>MapEditor.arrivalFor(typeof roomScene==="function"?roomScene():null,currentMapGrid()),
     refreshPanel:url=>{if(typeof refreshMapConfiguration==="function")refreshMapConfiguration(url,true);},
@@ -815,6 +835,7 @@
       if(m.selection.light){put(part("SelBright"),m.selection.light.brightFeet);put(part("SelDim"),m.selection.light.dimFeet);part("SelLightKind").value=m.selection.light.kind;}
     }
     part("Status").textContent=m.status.text;part("Message").textContent=m.status.warning;
+    part("SaveKeep").disabled=s.saving;
     part("Save").disabled=s.saving;part("Save").textContent=s.saving?"Saving…":"Save walls and lights";
     if(to==="tools")for(const b of part("Tools").querySelectorAll("[data-tool]"))if(b.dataset.tool===m.tool)b.focus();
   }
@@ -848,6 +869,7 @@
   // the panel in the Map tab
   part("Open").onclick=()=>panel.open();
   part("Save").onclick=()=>panel.save();
+  part("SaveKeep").onclick=()=>panel.save(true);
   part("Cancel").onclick=()=>panel.cancel();
   part("Tools").addEventListener("click",e=>{const b=e.target.closest("[data-tool]");if(b)panel.dispatch({type:"tool",tool:b.dataset.tool});});
   part("Outline").onclick=()=>panel.dispatch({type:"outline"});
@@ -885,6 +907,9 @@
   // the keyboard: tool letters, undo and redo, Delete, Escape and the arrow keys, but never while typing in a field
   document.addEventListener("keydown",e=>{
     if(!panel.session)return;
+    if(dm()&&(e.ctrlKey||e.metaKey)&&!e.altKey&&!e.shiftKey&&String(e.key).toLowerCase()==="s"){
+      e.preventDefault();panel.save(true);return;
+    }
     const at=document.activeElement,tag=at&&at.tagName||"",typing=/INPUT|TEXTAREA|SELECT/.test(tag);
     if($("#sheet")&&!$("#sheet").hidden)return;
     if(e.key===" "){if(!typing&&tag!=="BUTTON"){space=true;e.preventDefault();}return;}
