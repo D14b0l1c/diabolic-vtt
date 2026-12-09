@@ -100,7 +100,7 @@ test("accepted player and companion moves receive private advice, blocked or DM 
   assert.deepEqual(denied.act(denied.request),{message:"A wall is in the way."});assert.equal(denied.token.x,.15);
   const other=setup({kind:"companion",who:"Other"});assert.equal(other.act(other.request),undefined);assert.equal(other.token.x,.15);
   const obscured=setup({terrain:[area(box(),{difficultTerrain:false,obscured:true})]});
-  assert.deepEqual(obscured.act(obscured.request),{message:"You moved 35 feet."});assert.equal(obscured.token.x,.85);
+  assert.deepEqual(obscured.act(obscured.request),undefined);assert.equal(obscured.token.x,.85);
 });
 test("HTTP action response carries advice only to the requester",()=>{
   const h=setup(),route=between('  if (p === "/api/action"','  if (p === "/api/hero-preview"');
@@ -245,7 +245,7 @@ test("ordinary room uses the actual save serializer without changing old bytes",
 });
 
 test("accepted moves report continuous centre cost, including departures and overlapping areas",()=>{
-  const ordinary=setup({terrain:[]});assert.deepEqual(ordinary.act(ordinary.request),{message:"You moved 35 feet."});
+  const ordinary=setup({terrain:[]});assert.equal(ordinary.act(ordinary.request),undefined);
   const overlap=setup({terrain:[area(),area()]});assert.deepEqual(overlap.act(overlap.request),{message:"You moved 35 feet (45 feet of movement through difficult terrain); this ground is difficult terrain."});
   const departure=setup({start:p(.5,.5)});assert.deepEqual(departure.act(departure.request),{message:"You moved 17.5 feet (22.5 feet of movement through difficult terrain)."});
   const clip=setup({start:p(.15,.35),size:2});assert.deepEqual(clip.act({...clip.request,y:.35}),{message:"You moved 35 feet; this ground is difficult terrain."});
@@ -253,8 +253,8 @@ test("accepted moves report continuous centre cost, including departures and ove
   assert.deepEqual(hazard.act(hazard.request),{message:"You moved 35 feet (45 feet of movement through difficult terrain); you have encountered a hazard: lava; this ground is difficult terrain."});
 });
 test("movement cost uses calibration and physical aspect, rounds for display and never refuses",()=>{
-  const calibrated=setup({terrain:[],calibration:{squareSizePx:50,offsetXPx:0,offsetYPx:0},dimensions:{width:1000,height:500}});
-  assert.deepEqual(calibrated.act({...calibrated.request,x:.45,y:.9}),{message:"You moved 36.06 feet."});
+  const calibrated=setup({terrain:[area(box(.2,.4,.1,.5),{hazard:true,difficultTerrain:false,label:"lava"})],calibration:{squareSizePx:50,offsetXPx:0,offsetYPx:0},dimensions:{width:1000,height:500}});
+  assert.deepEqual(calibrated.act({...calibrated.request,x:.45,y:.9}),{message:"You moved 36.06 feet; you have encountered a hazard: lava."});
   assert.equal(calibrated.token.x,.45);assert.equal(calibrated.token.y,.9);
   const zero=setup();assert.equal(zero.act({...zero.request,x:.15,y:.5}),undefined);
   for(const options of [{warnings:["bad setup"]},{noGrid:true}]){
