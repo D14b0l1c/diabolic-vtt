@@ -127,8 +127,8 @@ test("server room setup table counts only movement boundaries without losing oth
   const outline=[{a:p(0,0),b:p(1,0)},{a:p(1,0),b:p(1,1)},{a:p(1,1),b:p(0,1)},{a:p(0,1),b:p(0,0)}];
   const walls=[{...outline[0],blocksSight:false},{...outline[1],blocksMovement:false,blocks:"left"},...outline.slice(2)];
   const saved=envelope(config({walls}));
-  const status=new Function("catalog","MapConfiguration","readMapConfigFile","mapConfigFile","state","knownGridDimensions","MapSetupStatus","MapSetupLint",between("function mapSetupsStatus()","function mapDM(")+"\nreturn mapSetupsStatus;")(
-    ()=>({maps:[{url:map,name:"Room",width:1000,height:1000,cols:10}]}),C,()=>JSON.stringify(saved),()=>"/room.json",
+  const status=new Function("catalog","resolvedMapConfig","MapConfiguration","state","knownGridDimensions","MapSetupStatus","MapSetupLint",between("function mapSetupsStatus()","function mapDM(")+"\nreturn mapSetupsStatus;")(
+    ()=>({maps:[{url:map,name:"Room",width:1000,height:1000,cols:10}]}),()=>C.resolveConfiguration(map,()=>JSON.stringify(saved),()=>null),C,
     {grid:{},visionEnabled:{},revealAreas:{}},()=>true,Status,require("../engine/map-setup-lint"));
   const result=status(),steps=Object.fromEntries(result.maps[0].steps.map(s=>[s.key,s]));
   assert.equal(steps.outerWalls.count,3);
@@ -136,4 +136,5 @@ test("server room setup table counts only movement boundaries without losing oth
   assert.equal(steps.innerWalls.count,0);
   assert.equal(steps.oneWay.count,1);
   assert.ok(Array.isArray(result.maps[0].findings));
+  assert.equal(result.maps[0].setupSource,"override");
 });
