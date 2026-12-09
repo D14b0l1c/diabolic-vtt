@@ -265,12 +265,12 @@ test("the Devil's Die door table is the DM's: not in a player's catalog, however
   noDoors((await mapPlayer).catalog); assert.equal((await mapDm).catalog.doors.length, 20);
   assert.equal((await mapPlayer).catalog.maps.length, 3);
   // the die still rolls from the table, and the players are told the door and the lair, never the monster
-  const rolled = player.next("state");
+  const rolled = player.next("state"), rolledDm = dm.next("state");
   await f.dm({ type: "expedition" });
   const ex = (await rolled).state.expedition;
   assert.equal(ex.groups[0].lair, "Crypt of Whispers"); assert.deepEqual(ex.groups[0].heroes, ["hero-001"]);
   assert.ok(!JSON.stringify(ex).includes("Gravewight"));
-  assert.equal(dm.state().expedition.dest[0].monster, "Gravewight");
+  assert.equal((await rolledDm).state.expedition.dest[0].monster, "Gravewight");
   assert.ok(!player.raw.includes("\"doors\""));
 });
 
@@ -297,11 +297,11 @@ test("a private group chat is sent to its members only: its name, its members an
   assert.deepEqual(late.state.groups, []); assert.ok(!late.raw.includes("Schemers United"));
   assert.deepEqual((await f.hello("player", "Player two")).state.groups.map(g => g.name), ["Schemers United"]);
   // a group the DM is in is the DM's too
-  const dmTold = dm.next("state");
+  const dmTold = dm.next("state"), threeTold = three.next("state"), oneTold = one.next("state");
   await f.dm({ type: "group", name: "Table talk", members: ["Player three"] });
   assert.deepEqual((await dmTold).state.groups.map(g => g.name), ["Table talk"]);
-  assert.deepEqual(three.state().groups.map(g => g.name), ["Table talk"]);
-  assert.deepEqual(one.state().groups.map(g => g.name), ["Schemers United"]);
+  assert.deepEqual((await threeTold).state.groups.map(g => g.name), ["Table talk"]);
+  assert.deepEqual((await oneTold).state.groups.map(g => g.name), ["Schemers United"]);
 });
 
 // ---------- sheet ids ----------
