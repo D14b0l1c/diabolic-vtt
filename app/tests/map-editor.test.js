@@ -2856,3 +2856,40 @@ test("editor control groups use the setup panel bounded wrapping pattern",()=>{
  assert.match(css,/aside \{ overflow-y: auto; \}/);
  assert.match(css,/@media \(max-width: 900px\) \{[\s\S]*?aside \{ position: fixed; left: 0; right: 0; bottom: 0; width: auto;/);
 });
+
+test("collapsed Trace help covers the actual editor keyboard and mouse shortcuts",()=>{
+ const html=read("client/index.html"),source=read("client/map-editor.js");
+ const trace=html.slice(html.indexOf('id="mapEditorTraceGroup"'),html.indexOf('id="mapEditorViewGroup"'));
+ const help=trace.match(/<details id="mapEditorKeyboardHelp">\s*<summary>Keyboard and mouse<\/summary>([\s\S]*?)<\/details>/);
+ assert.ok(help,"help is collapsed by default and in Trace");
+ const listed=new Set([...help[1].matchAll(/data-shortcut="([^"]+)"/g)].flatMap(m=>m[1].split(" ")));
+ // Enumerate the real reducer key handler across printable keys and modifier combinations.
+ // Include every named key literal from that handler, so new named shortcuts need help too.
+ const handler=source.slice(source.indexOf("  function keyEvent("),source.indexOf("  // Keep a segment"));
+ const keys=new Set([...Array.from({length:95},(_,i)=>String.fromCharCode(i+32)),...handler.matchAll(/k==="([^"]+)"/g)].map(x=>typeof x==="string"?x:x[1]));
+ for(const m of handler.matchAll(/\b(Arrow\w+):/g))keys.add(m[1]);
+ const required=new Set();
+ for(const k of keys)for(const ctrl of [false,true])for(const shift of [false,true])for(const alt of [false,true]){
+   const ev=Editor.keyEvent(k,{ctrl,shift,alt});
+   if(!ev)continue;
+   const key=k.length===1?k.toLowerCase():k;
+   // Equivalent modifier combinations are not separate shortcuts; Shift+Ctrl+Z and Alt+nudge are distinct actions.
+   const label=ctrl?"ctrl+"+(key==="z"&&shift?"shift+":"")+key:ev.type==="nudge"&&alt?"alt+"+key:key;
+   required.add(label);
+ }
+ // Browser-only bindings are outside keyEvent. Read their literal keys too.
+ const browser=source.slice(source.indexOf('  document.addEventListener("keydown"'),source.indexOf('  document.addEventListener("keyup"'));
+ for(const m of browser.matchAll(/String\(e.key\).toLowerCase\(\)==="([^"]+)"/g))required.add("ctrl+"+m[1]);
+ for(const m of browser.matchAll(/e.key==="([^"]+)"/g)){
+   if(m[1]===" ")required.add("Space+drag");else required.add(m[1]);
+ }
+ const find=source.slice(source.indexOf('  part("FindItem").addEventListener("keydown"'),source.indexOf("  // a line of the room check"));
+ for(const m of find.matchAll(/e.key==="([^"]+)"/g))required.add("find+"+m[1]);
+ assert.match(source,/if\(ev.shift\)\{const next=included/);required.add("shift+click");
+ assert.match(source,/add:!!ev.shift/);required.add("drag+box");required.add("shift+drag");
+ assert.match(source,/case "dblclick":/);required.add("dblclick");
+ assert.match(source,/points.length>1&&Math.hypot/);required.add("area+first");
+ assert.deepEqual([...required].filter(k=>!listed.has(k)),[],"every implemented shortcut must have a help entry");
+ assert.deepEqual([...listed].filter(k=>!required.has(k)),[],"no undocumented or invented shortcut identifiers");
+ assert.match(help[1],/Command instead of Ctrl/);
+});
