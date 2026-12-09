@@ -12,7 +12,7 @@ const area={kind:"hide",rect:{x:.2,y:.2,w:.3,h:.3}};
 const envelope=(vision,extra={})=>({version:1,map,vision,doorIds:vision.doors.map((_,i)=>"door-"+i),lightIds:vision.lights.map((_,i)=>"light-"+i),...extra});
 const status=extra=>S.status({map,config:config(),...extra});
 const byKey=s=>Object.fromEntries(s.steps.map(x=>[x.key,x]));
-const keys=["grid","outerWalls","innerWalls","doors","lights","ambient","oneWay","vision","pins","areas"];
+const keys=["grid","outerWalls","innerWalls","doors","lights","ambient","oneWay","vision","pins","areas","terrain"];
 test("missing or broken config leaves dependent steps not set up and reports independent saved inputs",()=>{
  for(const bad of [undefined,null,{},[],{ambient:"dark"},config({ambient:"invalid"}),config({walls:[null]})]){
    const r=status({config:bad,grid,visionEnabled:true,pins:[pin],areas:[area]});
@@ -20,7 +20,8 @@ test("missing or broken config leaves dependent steps not set up and reports ind
      grid:{key:"grid",done:true,count:1,note:"A usable grid size is recorded."},
      vision:{key:"vision",done:true,count:1,note:"Vision is on."},
      pins:{key:"pins",done:true,count:1,note:"1 pin recorded."},
-     areas:{key:"areas",done:true,count:1,note:"1 hand-made area recorded."}
+     areas:{key:"areas",done:true,count:1,note:"1 hand-made area recorded."},
+     terrain:{key:"terrain",done:false,count:null,note:"The saved terrain cannot be checked without a readable room setup."}
    };
    assert.equal(r.map,map);assert.deepEqual(r.steps,keys.map(key=>independent[key]||{key,done:false,count:0,note:"Not set up yet"}));
    assert.deepEqual(S.summary([r]),{maps:[{map,done:4,total:10}],done:4,total:10});
@@ -30,8 +31,9 @@ test("fully set up saved envelope counts all ten steps and actual door flags",()
  const v=config({walls:[...outline,wall(p(.3,.3),p(.3,.7),{blocks:"left"})],doors:[door],lights:[light]});
  const r=status({config:envelope(v,{grid:{squareSizePx:10,offsetXPx:0,offsetYPx:0}}),grid:{width:300,height:300},visionEnabled:true,pins:[pin],areas:[area]});
  assert.deepEqual(r.steps.map(x=>x.key),keys);
- assert.ok(r.steps.every(x=>x.done));
- assert.deepEqual(r.steps.map(x=>x.count),[1,4,1,1,1,1,1,1,1,1]);
+ assert.ok(r.steps.filter(x=>x.key!=="terrain").every(x=>x.done));
+ assert.deepEqual(r.steps.map(x=>x.count),[1,4,1,1,1,1,1,1,1,1,0]);
+ assert.deepEqual(byKey(r).terrain,{key:"terrain",done:false,count:0,note:"Not needed for this room",notNeeded:true});
  assert.equal(byKey(r).doors.note,"1 door recorded, including 1 locked and 1 secret.");
  assert.deepEqual(S.summary([r]),{maps:[{map,done:10,total:10}],done:10,total:10});
 });
@@ -455,4 +457,36 @@ test("independent steps use their own validation without a readable vision setup
  assert.equal(empty.pins.note,"0 pins recorded.");
  assert.equal(empty.areas.note,"0 hand-made areas recorded.");
  assert.equal(empty.oneWay.note,"Not set up yet");
+});
+
+test("wall notes distinguish sight-only and movement-only walls without changing classification",()=>{
+ const outer=outline.map((w,i)=>({...w,...(i===0?{blocksSight:false}:i===1?{blocksMovement:false}:{})}));
+ const inner=[wall(p(.2,.2),p(.4,.2),{blocksSight:false}),wall(p(.2,.3),p(.4,.3),{blocksSight:false}),wall(p(.2,.4),p(.4,.4),{blocksMovement:false})];
+ const s=byKey(status({grid,config:config({walls:[...outer,...inner]})}));
+ assert.deepEqual(s.outerWalls,{key:"outerWalls",done:true,count:4,note:"4 of 4 picture edges have walls. 1 wall stops movement only. 1 wall stops sight only."});
+ assert.deepEqual(s.innerWalls,{key:"innerWalls",done:true,count:3,note:"3 inner walls recorded. 2 walls stop movement only. 1 wall stops sight only."});
+ const inset=outer.map(w=>({...w,a:p(.1+.8*w.a.x,.1+.8*w.a.y),b:p(.1+.8*w.b.x,.1+.8*w.b.y)}));
+ const t=byKey(status({grid,config:config({walls:[...inset,...inner]})}));
+ assert.equal(t.outerWalls.note,"A closed outer wall is drawn inside the picture edge. 1 wall stops movement only. 1 wall stops sight only.");
+ assert.deepEqual(t.innerWalls,s.innerWalls);
+ const unknown=byKey(status({config:config({walls:inner})}));
+ assert.equal(unknown.innerWalls.count,null);
+ assert.equal(unknown.outerWalls.count,null);
+});
+test("terrain counts distinct areas and overlapping properties, not needed when empty",()=>{
+ const first={points:[p(.1,.1),p(.3,.1),p(.2,.3)],difficultTerrain:true,hazard:true,obscured:false,label:"Mud"};
+ const second={points:[p(.5,.5),p(.7,.5),p(.6,.7)],difficultTerrain:true,hazard:false,obscured:true};
+ const r=status({grid,config:envelope(config(),{terrain:[first,second]})});
+ assert.deepEqual(byKey(r).terrain,{key:"terrain",done:true,count:2,note:"2 terrain areas recorded: 2 difficult terrain, 1 hazard, 1 obscured."});
+ assert.deepEqual(S.summary([r]),{maps:[{map,done:3,total:10}],done:3,total:10});
+ for(const extra of [{},{terrain:[]}]){
+   const empty=status({grid,config:envelope(config(),extra)});
+   assert.deepEqual(byKey(empty).terrain,{key:"terrain",done:false,count:0,note:"Not needed for this room",notNeeded:true});
+   assert.equal(S.summary([empty]).total,9);
+ }
+ const bad=status({grid,config:envelope(config(),{terrain:[{...first,hazard:"yes"}]})});
+ assert.equal(byKey(bad).terrain.count,null);
+ assert.equal(byKey(bad).grid.done,true);
+ assert.equal(byKey(bad).ambient.note,"Not set up yet");
+ assert.equal(S.summary([bad]).total,10);
 });

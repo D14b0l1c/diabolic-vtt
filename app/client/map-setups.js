@@ -47,9 +47,9 @@
   const tooBig=bytes=>bytes>MAX_BYTES?"This file is too big: a room setup file may be 5 MB at most.":"";
   // ----- Check room setups: the columns, the words of one cell, of a row's last cell and of the line under the table -----
   const STEPS=Object.freeze([["grid","Grid"],["outerWalls","Outer walls"],["innerWalls","Inner walls"],["doors","Doors"],["lights","Lights"],
-    ["ambient","Room light"],["oneWay","One-way"],["vision","Vision"],["pins","Pins"],["areas","Areas"]].map(Object.freeze));
-  const SHORT_HEADINGS=Object.freeze(["Grid","Outer","Inner","Doors","Lights","Light","1-way","Vision","Pins","Areas"]);
-  const COUNTED=["innerWalls","doors","lights","oneWay","pins","areas"];
+    ["ambient","Room light"],["oneWay","One-way"],["vision","Vision"],["pins","Pins"],["areas","Areas"],["terrain","Terrain"]].map(Object.freeze));
+  const SHORT_HEADINGS=Object.freeze(["Grid","Outer","Inner","Doors","Lights","Light","1-way","Vision","Pins","Areas","Terrain"]);
+  const COUNTED=["innerWalls","doors","lights","oneWay","pins","areas","terrain"];
   const whole=n=>Number.isInteger(n)&&n>=0;
   // A tick or a dash, with the count where the step has one; "?" for a step that could not be judged. title: the step's note.
   function cell(step){
