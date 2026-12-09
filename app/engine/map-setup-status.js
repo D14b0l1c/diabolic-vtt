@@ -52,6 +52,29 @@
     if(near(a.x,b.x,tx))edges.push("left");
     return edges;
   }
+  // Match the normalized-coordinate tolerance of vision-check's on().
+  // Project collinear outer pieces onto the wall and merge their intervals;
+  // touching at an endpoint alone, or covering only part, is insufficient.
+  function coveredByOutline(w,pieces){
+    const EPS=1e-10,dx=w.b.x-w.a.x,dy=w.b.y-w.a.y,len=Math.hypot(dx,dy);
+    if(!len)return false;
+    const ux=dx/len,uy=dy/len,along=p=>(p.x-w.a.x)*ux+(p.y-w.a.y)*uy,
+      away=p=>Math.abs((p.x-w.a.x)*uy-(p.y-w.a.y)*ux);
+    const spans=[];
+    for(const e of pieces){
+      if(away(e.a)>EPS||away(e.b)>EPS)continue;
+      const a=along(e.a),b=along(e.b),lo=Math.max(0,Math.min(a,b)),hi=Math.min(len,Math.max(a,b));
+      if(hi>lo)spans.push([lo,hi]);
+    }
+    spans.sort((a,b)=>a[0]-b[0]);
+    let end=0;
+    for(const [lo,hi] of spans){
+      if(lo>end+EPS)return false;
+      end=Math.max(end,hi);
+      if(end>=len-EPS)return true;
+    }
+    return false;
+  }
   function countList(key,list,validator,label){
     if(list===undefined)return amount(key,0,label);
     try{return amount(key,validator(list).length,label);}
@@ -89,8 +112,11 @@
           const shell=regions.filter(r=>r.outline>=.5).reduce((best,r)=>!best||r.outline>best.outline?r:best,null);
           if(shell){
             closed=true;
-            const boundary=new Set(regions.filter(r=>r.group===shell.group).flatMap(r=>r.edges.filter(e=>e.outer).map(e=>e.wall)));
-            for(const w of v.walls)if(boundary.has(w))outerWalls.add(w);
+            const pieces=regions.filter(r=>r.group===shell.group).flatMap(r=>r.edges.filter(e=>e.outer));
+            const boundary=new Set(pieces.map(e=>e.wall));
+            // A merged piece names only its first source wall. Keep the old
+            // attribution rule, and also recognize any fully covered overlap.
+            for(const w of v.walls)if(boundary.has(w)||coveredByOutline(w,pieces))outerWalls.add(w);
             for(const w of v.windows)if(boundary.has(w))outerWindowSet.add(w);
           }
         }catch{}

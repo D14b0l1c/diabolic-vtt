@@ -192,3 +192,46 @@ test("inset boundary windows and partition windows get separate notes",()=>{
  assert.deepEqual(s.outerWalls,{key:"outerWalls",done:true,count:4,note:"A closed outer wall is drawn inside the picture edge. 1 window is in the outer walls."});
  assert.deepEqual(s.innerWalls,{key:"innerWalls",done:true,count:2,note:"2 inner walls recorded. 1 window is in the inner walls."});
 });
+
+test("overlapping corner rooms in an inset barracks do not add their outline walls to Inner",t=>{
+ // Building first, then the corner rooms, then cut doors: the original
+ // outline pieces precede the overlapping room sides in the saved list.
+ const walls=[
+   wall(p(.1,.1),p(.5-.05,.1)),wall(p(.5,.1),p(.9,.1)), // top around outline door
+   wall(p(.9,.1),p(.9,.9)),wall(p(.9,.9),p(.1,.9)),wall(p(.1,.9),p(.1,.1)),
+   wall(p(.1,.1),p(.3,.1)),wall(p(.1,.3),p(.1,.1)), // left room outline overlap
+   wall(p(.3,.1),p(.3,.3)),wall(p(.3,.3),p(.25,.3)),wall(p(.2,.3),p(.1,.3)), // left room inner
+   wall(p(.7,.1),p(.9,.1)),wall(p(.9,.1),p(.9,.3)), // right room outline overlap
+   wall(p(.7,.3),p(.7,.1)),wall(p(.9,.3),p(.8,.3)),wall(p(.75,.3),p(.7,.3)) // right room inner
+ ];
+ const doors=[wall(p(.45,.1),p(.5,.1),{state:"closed"}),wall(p(.25,.3),p(.2,.3),{state:"closed"}),wall(p(.8,.3),p(.75,.3),{state:"closed"})];
+ const regions=require("../engine/vision-check").regions(walls,doors),shell=regions.find(r=>r.outline>=.5);
+ assert.ok(shell);
+ const attributed=new Set(regions.filter(r=>r.group===shell.group).flatMap(r=>r.edges.filter(e=>e.outer).map(e=>e.wall)));
+ const oldInner=walls.map((w,i)=>({wall:i+1,...w})).filter((_,i)=>!attributed.has(walls[i]));
+ t.diagnostic("Previously counted Inner: "+JSON.stringify(oldInner));
+ // Ten old inner pieces: four overlapping outline walls and six genuine
+ // partitions (two uncut sides, four pieces on the sides with door gaps).
+ assert.deepEqual(oldInner.map(w=>w.wall),[6,7,8,9,10,11,12,13,14,15]);
+ const s=byKey(status({grid,config:config({walls,doors})}));
+ assert.deepEqual(s.outerWalls,{key:"outerWalls",done:true,count:4,note:"A closed outer wall is drawn inside the picture edge."});
+ assert.deepEqual(s.innerWalls,{key:"innerWalls",done:true,count:6,note:"6 inner walls recorded."});
+ assert.equal(s.doors.count,3);
+});
+test("a half-side overlap is outer, while a separate wall turning inside remains inner",()=>{
+ const shell=[wall(p(.1,.1),p(.9,.1)),wall(p(.9,.1),p(.9,.9)),wall(p(.9,.9),p(.1,.9)),wall(p(.1,.9),p(.1,.1))];
+ const overlap=wall(p(.5,.1),p(.1,.1)),turn=wall(p(.5,.1),p(.5,.4));
+ const inner=walls=>byKey(status({grid,config:config({walls})})).innerWalls;
+ assert.equal(inner([...shell,overlap]).count,0);
+ assert.equal(inner([...shell,overlap,turn]).count,1);
+ assert.equal(inner([...shell,overlap,wall(p(.2,.1+1e-6),p(.4,.1+1e-6))]).count,1,"nearby parallel wall is not on the outline");
+});
+test("a wall not attributed to outer pieces is excluded only when fully covered",()=>{
+ const shell=[wall(p(.1,.1),p(.9,.1)),wall(p(.9,.1),p(.9,.9)),wall(p(.9,.9),p(.5,.9)),wall(p(.5,.7),p(.1,.7)),wall(p(.1,.7),p(.1,.1)),wall(p(.5,.1),p(.5,.9))];
+ // The long vertical wall is already outer by attribution; a shorter
+ // overlap spans both its outer and inner portions and must stay inner.
+ const partial=wall(p(.5,.5),p(.5,.8));
+ const s=byKey(status({grid,config:config({walls:[...shell,partial]})}));
+ assert.equal(s.outerWalls.count,4);
+ assert.equal(s.innerWalls.count,1);
+});
