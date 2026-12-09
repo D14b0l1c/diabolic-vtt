@@ -202,6 +202,10 @@ The room setup read and successful save include a revision of the saved setup. A
 
 Use **Find item** in the editor to locate numbered geometry, including a wall hidden underneath another wall. Enter its type and one-based number (for example Wall 3, Door 2, Window 1, Light 1 or Area 1), then choose Find item or press Enter. The selection shows its current number beside the usual name and highlights the item using the existing selection strokes and handles. Finding an item does not change the room or add an undo step. Numbers follow the order of each kind in the current drawing, so find a saved setup's lint reference before editing; after adding or removing items, save and check the findings again before using another saved number.
 
+Saving first reads the latest room setup and reconciles live door states as before. On servers supporting setup revisions, the save carries the revision from that read. If the room changes again before the save reaches the server, it is refused with the server's message and the editor keeps your drawing open. Reopen the editor before saving again. Older servers without revisions use the previous save behavior.
+
+In Select / Move, drag from empty ground to draw a dashed selection box. On release, walls, windows and doors are included only if both ends are inside, terrain areas only if every corner is inside, and lights if their positions are inside (not their light circles). Hold Shift when starting the drag to add to the existing selection without duplicates. A click on empty ground still clears selection. Ctrl+A (Command+A on Mac) selects every item in the current room when not typing in a field; Escape clears it. These selection actions do not change the room or its undo history.
+
 ## Limits
 
 These are the limits described in [Vision engine](vision-engine.md).
