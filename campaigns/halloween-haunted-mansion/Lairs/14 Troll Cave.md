@@ -34,7 +34,7 @@ audience: dm
 - Each group rolls a D6 on the twist table in Encounter setup. Identical twist effects apply once.
 - Work out the DCs: medium 12 + floor(L/3), easy 10 + floor(L/4). The scaled save DC uses the profile.
 - **Trolls:** not drawn on the map: place the rolled Troll tokens near the straw beds and boulder lanes. The first at column 18, row 10 (in front of the northern shelter), then column 22, row 15 (east straw bed), column 15, row 17 (central straw bed) and column 11, row 8 (north-west bone yard). They are large: keep them out of one-square gaps.
-- **Stew pot:** no bubbling pot is drawn on the map: place a token at column 19, row 10, in the open just south of the northern straw shelter. The small clay pot painted at column 22, row 19 is scenery.
+- **Stew pot:** no bubbling pot is drawn on the map: place a token at column 19, row 10, in the open just south of the northern straw shelter. The small clay pot painted at column 22, row 19 is not the stew pot, but it matters (step 6).
 - **Candy buckets:** not drawn on the map. Describe them beside the stew pot, or place a token at column 20, row 10.
 - **Three sour ingredient jars:** not drawn on the map: place tokens at column 15, row 6 (beside the shelter, by the wooden frame), column 22, row 11 (the foot of the north-east ramp) and column 25, row 19 (beside the south-east crate).
 
@@ -56,7 +56,7 @@ Point out what the heroes see:
 | Northern straw shelter | columns 16–21, rows 4–9 | A lean-to roofed with shaggy straw on wooden posts. Its south side is open. The stew pot bubbles in front of it (token at column 19, row 10). |
 | Central floor | columns 13–21, rows 9–14 | The open middle. A striped animal lies at columns 14–16, rows 12–14: scenery. |
 | North-east wooden ramp | columns 22–28, rows 6–11 | A tilted plank deck with low side boards. Step on at its south-west foot (columns 22–24, rows 10–11). There is no upper floor. |
-| East straw bed | columns 20–24, rows 14–17 | A straw heap. |
+| East straw bed | columns 20–24, rows 14–17 | A straw heap. A small clay pot sits just south of it at column 22, row 19 (DM: it matters, step 6; do not single it out). |
 | Central straw bed | columns 13–16, rows 17–19 | A straw heap with long bones on it. |
 | South-east crate | columns 26–27, rows 17–19 | An open wooden crate. A log pile lies south of it (columns 26–29, rows 21–23). |
 
@@ -92,12 +92,18 @@ Roll initiative when hostilities begin. The Trolls stand where you placed them i
 
 ### 6. Defeat and Essence of Regeneration
 
-When all required Trolls have fallen, a green stone that slowly repairs its own cracks lies near the shelter (column 18, row 9). Award one Essence of Regeneration per successful committed group roll. Resolve containment at reunion (see [[Essence]]).
+The Essence is trapped in the small clay pot at column 22, row 19. Inside is a green stone that slowly repairs its own cracks.
+
+- **Release:** a hero next to the pot smashes it with an action or attack. Its cracks heal at once unless the blow deals fire or acid damage (a torch, a spell, or the stew from step 4).
+- Heroes can do this at any time during the visit, before, during or after the fight.
+- Nobody leaves until all the Trolls are cleared: a hero who goes out through the cave mouth earlier is returned to the nearest open square just inside it, at the top of the stone steps. The DM can lift the seal.
+
+Award one Essence of Regeneration per successful committed group roll. Resolve containment at reunion (see [[Essence]]).
 
 ### 7. Clue and return
 
 - **Clue:** an appropriate prop may deliver the next ordered clue only upon a new highest unique bottled milestone. Use the south-east crate (columns 26–27, row 18), reached from column 25, row 18. No premature guest identities or storyline revelations.
-- **Exit:** up the stone steps; the stone cave mouth (column 3, rows 14–16) opens to the hall.
+- **Exit:** up the stone steps; the stone cave mouth (column 3, rows 14–16) opens to the hall. It stays sealed until every Troll falls (step 6).
 
 Return to [[00 Start]].
 
@@ -119,10 +125,10 @@ North is the top of the original map. Place props and monsters on reachable grid
 | South-west stone steps (columns 5–8, rows 15–19) and cave mouth (column 3, rows 14–16) | Entry and return. |
 | Central and west boulders (columns 8–9, rows 8–9; columns 5–6, rows 12–13; columns 8–9, rows 12–13; columns 10–12, rows 14–15) | Solid rocks block movement and provide cover where appropriate. |
 | Northern straw shelter (columns 16–21, rows 4–9) | Stew pot token at column 19, row 10 and first sour jar at column 15, row 6, on reachable adjacent squares. |
-| North-east wooden ramp (columns 22–28, rows 6–11) and south-east crate (columns 26–27, rows 17–19) | The other two jars beside accessible features: column 22, row 11 and column 25, row 19; no invented upper floor. |
+| North-east wooden ramp (columns 22–28, rows 6–11) and south-east crate (columns 26–27, rows 17–19) | The other two jars beside accessible features: column 22, row 11 and column 25, row 19; no invented upper floor. The small clay pot at column 22, row 19 holds the Essence (step 6). |
 | Central bones and straw piles | Mark Bone Pile difficult terrain when the twist applies (columns 6–12, rows 5–11; columns 13–16, rows 17–19; columns 5–7, rows 20–21); printed remains are inert. |
 
-**Run at the table:** Stage Trolls near straw beds and boulder lanes. The pot is tipped as the scene and the Troll stew twist describe; ordinary fire and acid still work against regeneration, as the puzzle says. Telegraph the repeat stalactite at the marked cave edge (columns 16–18, row 20). Green stone near the shelter (column 18, row 9) after victory; clue at the south-east crate; south-west return.
+**Run at the table:** Stage Trolls near straw beds and boulder lanes. The pot is tipped as the scene and the Troll stew twist describe; ordinary fire and acid still work against regeneration, as the puzzle says. Telegraph the repeat stalactite at the marked cave edge (columns 16–18, row 20). Green stone in the small clay pot (column 22, row 19), released at any time; clue at the south-east crate; south-west return.
 
 ## Encounter setup
 
