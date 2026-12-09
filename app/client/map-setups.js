@@ -86,8 +86,11 @@
     }
     return "The basic setup steps are complete; review any findings and optional features as needed.";
   }
-  function roomReport(room,entry){
-    const steps=list(room&&room.steps),lines=["Room setup report: "+String(room&&room.name||""),"Done: "+(progress(entry)||"?"),"Next: "+nextStep(steps)];
+  const REPORT_WARNING="DM only: reports may contain secret-door information; review before sharing.";
+  function roomReport(room,entry,includeWarning=true){
+    const steps=list(room&&room.steps),lines=["Room setup report: "+String(room&&room.name||"")];
+    if(includeWarning)lines.push(REPORT_WARNING);
+    lines.push("Done: "+(progress(entry)||"?"),"Next: "+nextStep(steps));
     for(const [key,label] of STEPS){
       const c=cell(steps.find(s=>s&&s.key===key));
       lines.push(label+": "+c.text+(c.title?" — "+c.title:""));
@@ -99,10 +102,9 @@
   }
   function allRoomsReport(answer){
     const maps=list(answer&&answer.maps).filter(m=>m&&typeof m==="object"),sums=list(answer&&answer.summary&&answer.summary.maps);
-    const warning="DM only: reports may contain secret-door information; review before sharing.";
-    return [overall(answer)+"\n"+warning,...maps.map(m=>m.findings===null||m.findings===undefined?
+    return [overall(answer)+"\n"+REPORT_WARNING,...maps.map(m=>m.findings===null||m.findings===undefined?
       String(m.name||"")+": No readable room setup.":
-      roomReport(m,sums.find(s=>s&&s.map===m.map)))].join("\n\n");
+      roomReport(m,sums.find(s=>s&&s.map===m.map),false))].join("\n\n");
   }
   function overall(answer){
     const maps=list(answer&&answer.maps),sum=answer&&answer.summary;
@@ -216,6 +218,7 @@
     td.append(b);
     let details=null;
     b.onclick=()=>{
+      if(!dm()||check.disabled||td.parentNode?.parentNode!==table)return;
       if(details){table.removeChild(details);details=null;b.setAttribute("aria-expanded","false");return;}
       const cell=make("td","");
       cell.colSpan=MapSetupsUI.STEPS.length+3;
@@ -237,7 +240,7 @@
     td.append(value,b);
     let details=null;
     b.onclick=()=>{
-      if(!(typeof isDM==="function"&&isDM()))return;
+      if(!dm()||check.disabled||td.parentNode?.parentNode!==table)return;
       if(details){table.removeChild(details);details=null;b.setAttribute("aria-expanded","false");return;}
       const cell=make("td",""),field=document.createElement("textarea");
       cell.colSpan=MapSetupsUI.STEPS.length+3;
@@ -265,7 +268,7 @@
   }
   check.onclick=async()=>{
     if(!(typeof isDM==="function"&&isDM())||check.disabled)return;
-    check.disabled=true;clearAll();
+    check.disabled=true;clearAll();table.replaceChildren();total.textContent="";
     try{
       const r=await fetch("/api/map-setups/status",{headers:{"X-Role":me.role,"X-Name":me.name}});
       if(!r.ok)throw Error(await r.text());

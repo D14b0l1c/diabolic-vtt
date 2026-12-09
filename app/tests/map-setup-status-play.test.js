@@ -451,8 +451,8 @@ test("all-rooms report keeps the overall line first, one warning and table order
   const answer={...ANSWER,maps:ANSWER.maps.map((m,i)=>i===0?{...m,findings:[{code:"open-secret-door",kind:"door",index:0,message:"Close door 1 or clear its Secret setting."}]}:m)};
   const warning="DM only: reports may contain secret-door information; review before sharing.";
   const expected=[UI.overall(answer)+"\n"+warning,
-    UI.roomReport(answer.maps[0],answer.summary.maps[0]),
-    UI.roomReport(answer.maps[1],answer.summary.maps[1]),
+    UI.roomReport(answer.maps[0],answer.summary.maps[0],false),
+    UI.roomReport(answer.maps[1],answer.summary.maps[1],false),
     "Attic: No readable room setup."].join("\n\n");
   assert.equal(UI.allRoomsReport(answer),expected);
   assert.equal(UI.allRoomsReport(answer).split(warning).length,2);
@@ -486,4 +486,33 @@ test("all-rooms report toggles below the table and clears immediately on recheck
   assert.equal(panel.hidden,true);assert.equal(field.value,"");
   p.answer=[200,{maps:[],summary:{maps:[],done:0,total:0}}];await p.press();
   assert.equal(panel.hidden,true);
+});
+
+test("standalone reports carry the sharing warning but the combined report carries it once",()=>{
+  const warning="DM only: reports may contain secret-door information; review before sharing.";
+  for(const m of ANSWER.maps){
+    const entry=ANSWER.summary.maps.find(s=>s.map===m.map),report=UI.roomReport(m,entry);
+    assert.equal(report.split("\n")[1],warning);
+    assert.equal(report.split(warning).length,2);
+    assert.ok(!UI.roomReport(m,entry,false).includes(warning));
+  }
+  assert.equal(UI.allRoomsReport(ANSWER).split(warning).length,2);
+});
+test("starting another check immediately removes old room details and reports",async()=>{
+  const findings=[{code:"duplicate-wall",kind:"wall",index:1,message:"Remove wall 2."}];
+  const answer={...ANSWER,maps:ANSWER.maps.map((m,i)=>i===0?{...m,findings}:m)};
+  const p=page({answer:[200,answer]});await p.press();
+  const hall=p.rows()[1],report=hall.children.at(-1).children[1],finding=hall.children[1+KEYS.length].children[0];
+  report.onclick();finding.onclick();
+  assert.equal(p.rows().length,6);
+  const pending=p.press();
+  assert.equal(p.rows().length,0);
+  assert.equal(p.line(),"");
+  report.onclick();finding.onclick();
+  assert.equal(p.rows().length,0);
+  await pending;
+  assert.equal(p.rows().length,4);
+  assert.equal(p.rows()[1].children.at(-1).children[1].attrs["aria-expanded"],"false");
+  assert.equal(p.rows()[1].children[1+KEYS.length].children[0].attrs["aria-expanded"],"false");
+  assert.equal(p.calls.length,2);
 });
