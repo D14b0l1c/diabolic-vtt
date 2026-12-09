@@ -219,7 +219,19 @@ function tellPlaying() {
   if (isDM() || !connection) return; // nothing to tell before the server's hello
   const p = playing(), id = p ? p.id : "";
   if (toldPlaying === id) return;
-  toldPlaying = id; send({ type: "playing", id, connection });
+  toldPlaying = id;
+  const screen=connection;
+  delete state.playerDoors;
+  send({ type: "playing", id, connection }).then(async r=>{
+    if(!r.ok||connection!==screen||toldPlaying!==id)return;
+    const reply=await send({type:"playerDoorMarkers",connection:screen});
+    if(!reply.ok||reply.status!==200)return;
+    const data=await reply.json();
+    if(connection!==screen||toldPlaying!==id||playing()?.id!==id)return;
+    delete state.playerDoors;
+    Object.assign(state,data);
+    renderTokens();
+  }).catch(()=>{});
 }
 // the panel still shows a hero other than the one being played
 const panelStale = (shown, s) => !!shown && !!s && shown !== s.id;

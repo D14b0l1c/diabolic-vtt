@@ -257,6 +257,12 @@ The room check and the room setup table use movement-blocking walls as physical 
 
 Select a wall and use **Stops sight** and **Stops movement** to choose what it stops; both are ticked for an ordinary wall and at least one must remain ticked. A red long-dashed wall stops movement only, and a red dotted wall stops sight only. One-way controls apply only while sight is stopped. Undo and Redo cover these changes.
 
+## Players opening and closing doors
+
+Players see a small amber marker on a non-secret door they can currently see in their hero's room. A filled marker is closed and a dark centre is open. With vision off, ordinary doors in that room are shown. A marker can be used when the player's own hero or companion is within five feet of the door, measured from the token's edge. Click it to open or close the door.
+
+Locked doors stay under the DM's control: trying one tells only the player that it is locked. Secret doors have no player marker and cannot be used by players. A player cannot close a door through the inside of a visible token's space. Touching the edge or corner of a token does not stop the door. Hidden or unseen tokens are left to the DM to manage. The DM's existing controls work as before. Door changes update sight, light and movement for the table.
+
 ## Terrain areas
 
 A saved room setup can contain up to 64 terrain areas. Each area is a shape drawn with 3 to 32 points inside the picture and can have a short label. It must be marked as difficult terrain, obscured, a hazard, or a combination of these.
