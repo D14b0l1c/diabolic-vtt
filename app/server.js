@@ -2283,6 +2283,7 @@ function writeMapConfiguration(url,config) {
 // The checks of a save, with nothing written. Shared by the save action and a loaded room setup file.
 function checkedMapSave(url,configuration) {
   const config=MapConfiguration.validateEnvelope(configuration,url);
+  MapConfiguration.validatePlay(config);
   if (config.grid) {
     const room=catalog().maps.find(m=>m.url===url);
     if(knownGridDimensions(room)) {
@@ -2402,13 +2403,17 @@ function mapSetupsApply(jobs) {
 // it (one that cannot be read counts as none; campaign defaults are not looked at), and nothing is written or filled in.
 function mapSetupsStatus() {
   const list=[], maps=catalog().maps.map(m=>{
-    const config=MapConfiguration.resolveConfiguration(m.url,()=>readMapConfigFile(mapConfigFile(m.url)),()=>null).configuration;
+    const resolved=MapConfiguration.resolveConfiguration(m.url,()=>readMapConfigFile(mapConfigFile(m.url)),()=>null),config=resolved.configuration;
     // the picture's own size with the squares across recorded for this map: the DM's choice, else the room note's
     const cols=state.grid[m.url] || m.cols;
     const grid=knownGridDimensions(m) ? {width:m.width,height:m.height,...(cols ? {squaresAcross:cols} : {})} : undefined;
     const s=MapSetupStatus.status({map:m.url,config,grid,visionEnabled:state.visionEnabled[m.url],pins:state.pins?.[m.url],areas:state.revealAreas[m.url]});
-    list.push(s);
     const findings=config?MapSetupLint.lint({configuration:config,grid}):null;
+    if(config&&resolved.warnings.length){
+      const vision=s.steps.find(x=>x.key==="vision");
+      if(vision){vision.done=false;vision.note=resolved.warnings.join("; ");}
+    }
+    list.push(s);
     return {map:m.url,name:m.name,steps:s.steps,findings};
   });
   return {maps,summary:MapSetupStatus.summary(list)};
