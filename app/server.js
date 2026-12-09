@@ -1336,7 +1336,8 @@ function promptHazards(t,args) {
   const hazards=Terrain.movement(args).filter(h=>!h.starts&&(h.ends||h.crosses)&&args.areas[h.index].hazard);
   if(!hazards.length)return;
   const labels=[...new Set(hazards.map(h=>args.areas[h.index].label||"Unnamed hazard"))];
-  chat({sys:true,secret:true,text:(t.name||"A hero")+" entered a hazard: "+labels.join(", ")+". Call for a save if you wish."});
+  const hero=state.sheets.find(sh=>sh.id===t.sheetId&&!sh.role&&sh.owner&&sh.room===t.map);
+  chat({sys:true,secret:true,text:(t.name||"A hero")+" entered a hazard: "+labels.join(", ")+". Call for a save if you wish.",...(hero?{hazardSave:{id:crypto.randomUUID(),tokenId:t.id,sheetId:hero.id,map:t.map}}:{})});
 }
 function playerTerrainMessage(t,to,who) {
   try {
@@ -1549,21 +1550,28 @@ function act(a) {
     }
     case "encounterRequest": {
       if (!dm) throw Error("DM required");
-      const sh=state.sheets.find(s=>s.id===a.sheetId);
-      if(!sh || !validMap(a.map) || sh.room!==a.map) throw Error("Select hero in this room");
-      const bonus=Number(a.bonus), dc=Number(a.dc);
-      if(!Number.isInteger(bonus)||Math.abs(bonus)>99||!Number.isInteger(dc)||dc<1||dc>40)throw Error("Invalid check");
-      const adv=["adv","dis"].includes(a.adv)?a.adv:null;
-      const label=clean(a.label,90)||"Ability check";
-      const r={id:crypto.randomUUID(),sheetId:sh.id,owner:sh.owner,name:sh.name,map:a.map,label,dc,expr:"1d20"+(bonus>=0?"+":"")+bonus,adv,status:"pending",created:Date.now()};
-      state.encounterRolls.push(r); state.encounterRolls = state.encounterRolls.slice(-300); break;
+      const hazard=a.hazardId!==undefined;
+      const prompt=hazard&&state.chat.find(e=>e.secret&&e.hazardSave?.id===a.hazardId)?.hazardSave;
+      if(hazard&&(!prompt||prompt.used))throw Error("This hazard request is no longer available.");
+      const sh=state.sheets.find(s=>s.id===(hazard?prompt.sheetId:a.sheetId));
+      const map=hazard?prompt.map:a.map;
+      if(!sh || !validMap(map) || sh.room!==map) throw Error("Select hero in this room");
+      if(hazard&&(sh.role||!sh.owner||!state.tokens.some(t=>t.id===prompt.tokenId&&t.sheetId===sh.id&&t.map===map&&!t.hidden)))throw Error("This hero is no longer available.");
+      if(hazard&&!ABIL.includes(a.ability))throw Error("Choose an ability for the save.");
+      const bonus=hazard?Math.floor(((sh.abil?.[a.ability]??10)-10)/2)+(2+Math.floor((sh.level-1)/4))*Number(!!sh.saves?.[a.ability]):Number(a.bonus);
+      const dc=hazard&&(a.dc===undefined||a.dc===null||a.dc==="")?null:Number(a.dc);
+      if(!Number.isInteger(bonus)||Math.abs(bonus)>99||(dc!==null&&(!Number.isInteger(dc)||dc<1||dc>40)))throw Error("Invalid check");
+      const adv=!hazard&&["adv","dis"].includes(a.adv)?a.adv:null;
+      const label=hazard?({str:"Strength",dex:"Dexterity",con:"Constitution",int:"Intelligence",wis:"Wisdom",cha:"Charisma"}[a.ability]+" saving throw"):clean(a.label,90)||"Ability check";
+      const r={id:crypto.randomUUID(),sheetId:sh.id,owner:sh.owner,name:sh.name,map,label,dc,expr:"1d20"+(bonus>=0?"+":"")+bonus,adv,status:"pending",created:Date.now()};
+      state.encounterRolls.push(r); state.encounterRolls = state.encounterRolls.slice(-300); if(hazard)prompt.used=true; break;
     }
     case "encounterRespond": {
       const r=state.encounterRolls.find(x=>x.id===a.id);
       if(!r||r.status!=="pending"||(!dm&&r.owner!==who))throw Error("Invalid request");
       const sh=state.sheets.find(s=>s.id===r.sheetId);
       if(!sh||sh.room!==r.map||sh.owner!==r.owner)throw Error("Hero moved or changed");
-      r.result=roll(r.expr,r.adv);r.status="rolled";r.success=r.result.total>=r.dc;
+      r.result=roll(r.expr,r.adv);r.status="rolled";r.success=r.dc===null?null:r.result.total>=r.dc;
       chat({who,roll:r.result,label:r.name+": "+r.label,toDM:true});break;
     }
     case "encounterCancel": {

@@ -51,7 +51,7 @@ function create(){
     reconcile(state);
     const now=active(state,token.map);
     if(!now||now.token!==token||(!dm&&!allowance(state,token,who,companionOwner)))return "You can only Dash on your own turn.";
-    if(restoredUnknown.has(token.map))return "Movement was not saved for this turn; wait until the next turn to Dash.";
+    if(restoredUnknown.has(token.map))return "Dash is not ready this turn. Try next turn.";
     const old=totals.get(token.map);
     if(old?.dashed)return "You have already used Dash this turn.";
     totals.set(token.map,{...now,feet:old?.feet??0,warnedAt:null,dashed:true});

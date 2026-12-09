@@ -1,3 +1,22 @@
+// The hazard log uses the same request and response flow as the encounter panel.
+function hazardSaveControls(row,info){
+ const ability=document.createElement("select");ability.setAttribute("aria-label","Saving throw ability");
+ for(const [value,label] of [["str","Strength"],["dex","Dexterity"],["con","Constitution"],["int","Intelligence"],["wis","Wisdom"],["cha","Charisma"]])ability.append(new Option(label,value));
+ ability.value="dex";
+ const dc=document.createElement("input");dc.type="number";dc.min="1";dc.max="40";dc.placeholder="DC (optional)";dc.setAttribute("aria-label","Optional difficulty class");
+ const button=document.createElement("button");button.className="mini";button.textContent="Ask for save";button.disabled=!!info.used;
+ const status=document.createElement("small");
+ button.onclick=async()=>{
+  if(!isDM())return;
+  button.disabled=true;
+  try{
+   const r=await send({type:"encounterRequest",hazardId:info.id,ability:ability.value,dc:dc.value});
+   if(!r.ok)throw Error(await r.text());
+   status.textContent=" Save requested.";
+  }catch(e){status.textContent=" "+e.message;button.disabled=false;}
+ };
+ row.append(" ",ability," ",dc," ",button,status);
+}
 // Encounter controls use the current room and server-owned roll requests.
 function encounterOptions(el,rows){
  const old=el.value;
@@ -67,7 +86,7 @@ function renderEncounterControls(){
  const history=$("#encounterHistory");history.replaceChildren();
  for(const r of records.filter(x=>x.map===room).slice(-100).reverse()){
   const row=document.createElement("p");
-  row.textContent=r.name+" — "+r.label+" | "+r.expr+" | DC "+r.dc+" | "+(r.status==="rolled"?r.result.total+" — "+(r.success?"Success":"Failure"):r.status);
+  row.textContent=r.name+" — "+r.label+" | "+r.expr+" | "+(r.dc===null?"No DC":"DC "+r.dc)+" | "+(r.status==="rolled"?r.result.total+(r.dc===null?"": " — "+(r.success?"Success":"Failure")):r.status);
   if(r.status==="pending"){
    for(const [type,label] of [["encounterRespond","Roll as DM"],["encounterCancel","Cancel"]]){
     const b=document.createElement("button");b.className="mini";b.textContent=label;
