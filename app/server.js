@@ -2224,7 +2224,12 @@ function mapSetupsStatus() {
     const grid=knownGridDimensions(m) ? {width:m.width,height:m.height,...(cols ? {squaresAcross:cols} : {})} : undefined;
     // The table describes physical boundaries, not sight-only walls.
     const boundaryConfig=config?{...config,vision:{...config.vision,walls:config.vision.walls.filter(w=>w.blocksMovement!==false)}}:config;
-    const s=MapSetupStatus.status({map:m.url,config:boundaryConfig,grid,visionEnabled:state.visionEnabled[m.url],pins:state.pins?.[m.url],areas:state.revealAreas[m.url]});
+    const input={map:m.url,config,grid,visionEnabled:state.visionEnabled[m.url],pins:state.pins?.[m.url],areas:state.revealAreas[m.url]};
+    const s=MapSetupStatus.status(input);
+    if(config && boundaryConfig.vision.walls.length!==config.vision.walls.length) {
+      const boundary=MapSetupStatus.status({...input,config:boundaryConfig});
+      s.steps=s.steps.map(step=>["outerWalls","innerWalls"].includes(step.key)?boundary.steps.find(b=>b.key===step.key):step);
+    }
     list.push(s);
     return {map:m.url,name:m.name,steps:s.steps};
   });
