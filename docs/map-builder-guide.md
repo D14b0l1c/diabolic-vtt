@@ -283,6 +283,10 @@ The default Area Kind is Difficult ground. Select it to edit its optional Label 
 
 Save normally or use **Save and keep editing**. Areas are part of the room setup, not sketches, and deleting the last area removes the saved list. Players do not receive the editor drawing. Difficult terrain and hazards are reported by the movement engine; obscured is stored for a later rule.
 
+### Movement during combat
+
+While initiative is running, the server counts the active hero's accepted movement against the speed already on their sheet (30 feet if missing). Difficult ground counts twice, using the same centre-path estimate above. An owned companion on its own turn uses its own sheet speed; a companion without a usable speed is not tracked. Ordinary moves remain quiet until the allowance is exceeded. The mover alone then sees a warning such as: You have moved 35 of your 30 feet this turn. If there is also terrain advice, both appear in one line. Moves are not refused by this allowance. DM moves, blocked moves, moves outside combat or out of turn, and moves without a reliable cost estimate do not count. The total resets when the active turn or round changes, initiative ends, or the token leaves the room; it is held only in server memory and is lost on restart. No sheet field is added.
+
 ## See the map as a hero
 
 In the **Map** tab, under the vision checkbox, the list **See the map as** holds **Everyone (DM view)** and every hero with a token in the room you are viewing. A hero whose token is hidden or in another room is not listed.

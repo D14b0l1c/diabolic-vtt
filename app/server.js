@@ -14,6 +14,7 @@ const MapGrid = require("./engine/map-grid.js");
 const Movement = require("./engine/movement.js");
 const Terrain = require("./engine/terrain.js");
 const TerrainCost = require("./engine/terrain-cost.js");
+const combatMovement = require("./engine/combat-movement.js").create();
 const DoorInteraction = require("./engine/door-interaction.js");
 const GridStyle = require("./client/grid-style.js");
 const BuildSheet = require("./engine/build-sheet.js");
@@ -1053,7 +1054,7 @@ function viewFor(c, sight = sightFor(c)) {
 function send(c, msg) { c.res.write(`data: ${JSON.stringify(msg)}\n\n`); }
 function broadcast(msg, dmOnly) { for (const c of clients) if (!dmOnly || c.dm) send(c, msg); }
 // each screen gets its own view; the maps with vision are looked up once for all of them
-function broadcastState() { const maps = visionMaps(); explore(maps); for (const c of clients) send(c, { type: "state", state: viewFor(c, sightFor(c, maps)) }); }
+function broadcastState() { if(typeof combatMovement!=="undefined")combatMovement.reconcile(state); const maps = visionMaps(); explore(maps); for (const c of clients) send(c, { type: "state", state: viewFor(c, sightFor(c, maps)) }); }
 
 // who may see a chat entry: public, DM-only (secret rolls), to the DM, private to people, or a group
 function canSee(e, c) {
@@ -1306,21 +1307,24 @@ function playerMoveBlocked(t, to) {
 }
 
 // Terrain is advisory only, and uses the actual token footprint.
-function playerTerrainMessage(t,to) {
+function playerTerrainMessage(t,to,who) {
   try {
     const saved=resolvedMapConfig(t.map), areas=saved.configuration?.terrain;
-    if(saved.warnings.length||!areas?.length||(t.x===to.x&&t.y===to.y))return null;
+    const budget=typeof combatMovement!=="undefined"&&combatMovement.allowance(state,t,who,companionOwner);
+    if(saved.warnings.length||(!areas?.length&&!budget)||(t.x===to.x&&t.y===to.y))return null;
     const room=catalog().maps.find(m=>m.url===t.map),cols=state.grid[t.map]||(room&&room.cols)||30;
     const g=placementGrid(room,cols);
     if(!g)return null;
     const grid=g.calibrated?{width:g.width,height:g.height,squareSizePx:g.squareSizePx,offsetXPx:g.offsetXPx,offsetYPx:g.offsetYPx}:{squaresAcross:cols,width:g.width,height:g.height};
     const from={x:t.x,y:t.y};
-    const advice=Terrain.message({areas,grid,from,to,size:within(t.size,0.5,6,1)});
-    const cost=TerrainCost.pathCost({areas,grid,path:[from,to]});
-    if(!(cost.difficultFeet>0)&&!advice)return null;
+    const advice=areas?.length?Terrain.message({areas,grid,from,to,size:within(t.size,0.5,6,1)}):null;
+    const cost=TerrainCost.pathCost({areas:areas??[],grid,path:[from,to]});
+    const warning=budget?combatMovement.add(state,t,who,companionOwner,cost.costFeet):null;
+    if(!(cost.difficultFeet>0)&&!advice)return warning;
     const feet=n=>String(Number(n.toFixed(2)));
     const detail=cost.difficultFeet>0?" ("+feet(cost.costFeet)+" feet of movement through difficult terrain)":"";
-    return "You moved "+feet(cost.distanceFeet)+" feet"+detail+(advice?"; "+advice[0].toLowerCase()+advice.slice(1):".");
+    const message="You moved "+feet(cost.distanceFeet)+" feet"+detail+(advice?"; "+advice[0].toLowerCase()+advice.slice(1):".");
+    return warning?message.slice(0,-1)+"; "+warning[0].toLowerCase()+warning.slice(1):message;
   }catch{return null;}
 }
 
@@ -1356,7 +1360,7 @@ function act(a) {
         const to = { x: within(a.x, 0, 1, within(t.x, 0, 1, 0.5)), y: within(a.y, 0, 1, within(t.y, 0, 1, 0.5)) };
         if (!dm && playerMoveBlocked(t, to)) reply = { message: "A wall is in the way." };
         else {
-          const message=dm?null:playerTerrainMessage(t,to);
+          const message=dm?null:playerTerrainMessage(t,to,who);
           if(message)reply={message};
           Object.assign(t,to);
         }
