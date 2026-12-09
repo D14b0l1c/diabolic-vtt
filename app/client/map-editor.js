@@ -807,6 +807,7 @@
   //   and, for the room check, arrival(): the points where heroes arrive in the room being shown (arrivalFor)
   function controller(host){
     const c={session:null,latest:null,busy:false,notice:"",shown:undefined};
+    const externalNotice="This room was changed elsewhere. Saving here replaces those changes; close and reopen the editor to keep them.";
     const kept={edit:null,saved:null}; // the last room check of the editor's document and of the saved setup
     const dm=()=>{try{return host.isDM()===true;}catch{return false;}};
     const draw=()=>{try{host.render();}catch(e){if(typeof console==="object")console.error(e);}};
@@ -855,7 +856,8 @@
       const next=Core.create(configuration||empty(s.url)).current,previous=s.remote;
       const live=doorOnly(previous,next);
       const before=doorMap(previous),after=doorMap(next),states=new Map();
-      if(!live){s.external=true;if(c.session===s)c.notice="This room was changed elsewhere." ;}
+      if(!live)s.external=true;
+      if(s.external&&c.session===s)c.notice=externalNotice;
       if(live&&!s.external||preparing){
         for(const [id,d] of after)if(!s.touched.has(id)&&(preparing||before.get(id)?.state!==d.state))states.set(id,d);
         applyStates(s,states);
@@ -910,7 +912,7 @@
       const next=step(s.S,ev,host.env());
       if(next!==s.S){noteDoorEdits(s,s.S.doc.current,next.doc.current);remember(s.S.ui,next.ui);s.S=next;draw();}
     };
-    c.close=()=>{if(!c.session)return;c.session=null;host.opened(false);draw();};
+    c.close=()=>{if(!c.session)return;if(c.notice===externalNotice)c.notice="";c.session=null;host.opened(false);draw();};
     c.save=async(keepEditing=false)=>{
       const s=c.session;
       if(!dm()||!s||s.saving)return false;
@@ -951,7 +953,7 @@
       if(!dm()){ // no longer the DM: everything goes, and nothing is asked of the server
         const was=c.session||c.latest;
         if(c.session){c.session=null;host.opened(false);}
-        c.latest=null;c.shown=undefined;
+        c.latest=null;c.shown=undefined;if(c.notice===externalNotice)c.notice="";
         if(was)draw();
         return;
       }
@@ -975,7 +977,8 @@
       if(!dm())return;
       c.latest=v?{url,configuration:v.configuration||null,revision:revisionOf(v)}:null;
       const s=c.session;
-      if(v&&s&&s.url===url&&!s.saving)try{receive(s,v.configuration||null);s.revision=revisionOf(v);}catch(e){c.notice="The changed room could not be read. "+plain(e);}
+      if(v&&s&&s.url===url&&!s.saving)try{receive(s,v.configuration||null);s.revision=revisionOf(v);}catch(e){if(!s.external)c.notice="The changed room could not be read. "+plain(e);}
+      if(s?.external)c.notice=externalNotice;
       draw();
     };
     // The room check is worked out again only when what it looked at changed: the document, the grid or the arrival points.
