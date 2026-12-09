@@ -12,6 +12,7 @@ const MapSetupStatus = require("./engine/map-setup-status.js");
 const MapGrid = require("./engine/map-grid.js");
 const Movement = require("./engine/movement.js");
 const Terrain = require("./engine/terrain.js");
+const DoorInteraction = require("./engine/door-interaction.js");
 const GridStyle = require("./client/grid-style.js");
 const BuildSheet = require("./engine/build-sheet.js");
 const PictureUrl = require("./engine/picture-url.js");
@@ -809,7 +810,7 @@ function exploredFor(url, v, viewers, heroIds) {
 function sightFor(c, maps = visionMaps()) {
   if (c.dm || !maps.size) return null;
   const describe = h => ({ heroId: h.id, darkvisionFeet: darkvisionFeet(h), companionIds: state.sheets.filter(s => companionHero(s) === h).map(s => s.id) });
-  const hero = c.heroId ? state.sheets.find(s => s.id === c.heroId && !s.role) : null;
+  const hero = doorHero(c);
   const viewer = hero ? describe(hero) : { heroId: null, darkvisionFeet: 0, companionIds: [] }, heroes = hero ? [] : state.sheets.filter(s => !s.role).map(describe);
   const seen = new Map(), unseen = new Set(), room = (hero && hero.room) || state.map;
   let at = null;
@@ -943,6 +944,97 @@ function drawingsFor(c, sight) {
     return {};
   }
 }
+// Only the selected hero's room; a companion uses its owning hero's sight.
+function doorHero(c) {
+  return c.heroId?state.sheets.find(h=>!h.role&&h.id===c.heroId)||null:null;
+}
+function doorContext(c) {
+  try {
+    const hero=doorHero(c),url=hero?.room||state.map;
+    if(!url)return null;
+    const saved=resolvedMapConfig(url),config=saved.configuration;
+    if(saved.warnings.length||!config?.vision.doors.length)return null;
+    const room=catalog().maps.find(m=>m.url===url),cols=state.grid[url]||room?.cols||30;
+    const g=placementGrid(room,cols);
+    if(!g)return null;
+    const grid=g.calibrated?{width:g.width,height:g.height,squareSizePx:g.squareSizePx,offsetXPx:g.offsetXPx,offsetYPx:g.offsetYPx}:{width:g.width,height:g.height,squaresAcross:cols};
+    const tokens=state.tokens.filter(t=>t.map===url&&!t.hidden);
+    const heroes=hero?[hero]:state.sheets.filter(h=>!h.role);
+    const origins=heroes.flatMap(h=>{const t=tokens.find(t=>t.sheetId===h.id);return t?[{token:t,hero:h}]:[];});
+    const owned=hero?.owner===c.name?tokens.filter(t=>t.sheetId===hero.id||companionOwner(t)===c.name&&companionHero(state.sheets.find(s=>s.id===t.sheetId))===hero):[];
+    const enabled=state.visionEnabled?.[url]===true,v=enabled?carriedVision(url,mapVision(url)):null;
+    if(enabled&&(!v||v.failed))return null;
+    return {url,hero,config,grid,owned,origins,v,enabled};
+  }catch{return null;}
+}
+function doorVisible(ctx,d) {
+  if(d.secret===true)return false;
+  if(!ctx.enabled)return true;
+  const point=DoorInteraction.midpoint(d),v=ctx.v;
+  if(inHiddenArea(areasFor(ctx.url,v),v,{...point,size:1}))return false;
+  return ctx.origins.some(({token,hero})=>{
+    const level=v.engine.classify({position:{x:token.x,y:token.y},darkvisionFeet:darkvisionFeet(hero)},point);
+    return level==="bright"||level==="dim";
+  });
+}
+// A process-local secret makes room-specific handles opaque even if saved IDs
+// are guessable. No saved IDs or list positions are sent to players.
+const doorHandleKey=crypto.randomBytes(32);
+function doorHandle(url,id) {
+  return crypto.createHmac("sha256",doorHandleKey).update(JSON.stringify([url,id])).digest("hex").slice(0,32);
+}
+// A marker needs only a midpoint, state and an opaque handle.
+function playerDoorsFor(c) {
+  if(c.dm)return {};
+  try {
+    const ctx=doorContext(c);if(!ctx)return {};
+    const doors=ctx.config.vision.doors.flatMap((d,i)=>{
+      if(!doorVisible(ctx,d))return [];
+      const token=ctx.owned.find(t=>DoorInteraction.inReach(d,t,ctx.grid));
+      return [{handle:doorHandle(ctx.url,ctx.config.doorIds[i]),...DoorInteraction.midpoint(d),state:d.state,...(token?{tokenId:token.id}:{})}];
+    });
+    return doors.length?{playerDoors:{map:ctx.url,markers:doors}}:{};
+  }catch{return {};}
+}
+// Compare only the public projection, so invisible changes (including a
+// secret door) do not generate a marker event. No new state broadcast is needed.
+function doorMarkerSnapshot(urls) {
+  const rooms=new Set(urls),before=new Map();
+  for(const c of clients)if(!c.dm&&rooms.has(doorHero(c)?.room||state.map))before.set(c,JSON.stringify(playerDoorsFor(c)));
+  return before;
+}
+function refreshDoorMarkers(before) {
+  for(const [c,old] of before){
+    const next=playerDoorsFor(c);
+    if(JSON.stringify(next)!==old)send(c,{type:"playerDoorMarkers",...next});
+  }
+}
+function playerDoorAction(a,who) {
+  const c=clientsForDoor(a.connection,who);
+  if(!c)return;
+  const ctx=doorContext(c);
+  if(!ctx||a.map!==ctx.url||typeof a.handle!=="string"||!["open","closed"].includes(a.state))return;
+  const i=ctx.config.doorIds.findIndex(id=>doorHandle(ctx.url,id)===a.handle),d=ctx.config.vision.doors[i];
+  if(!d||!doorVisible(ctx,d))return;
+  const token=ctx.owned.find(t=>t.id===a.tokenId);
+  if(!token||!DoorInteraction.inReach(d,token,ctx.grid))return;
+  if(d.locked===true)return {message:"This door is locked."};
+  if(d.state===a.state)return;
+  if(a.state==="closed"){
+    const sight=sightFor(c);
+    const visible=state.tokens.filter(t=>t.map===ctx.url&&!t.hidden&&!(sight&&sight.unseen.has(t.id)));
+    if(DoorInteraction.occupied(d,visible,ctx.grid))return {message:"The doorway is occupied."};
+  }
+  const next={...ctx.config,vision:{...ctx.config.vision,doors:ctx.config.vision.doors.map((door,j)=>j===i?{...door,state:a.state}:door)}};
+  const before=mapGridText(ctx.url);
+  writeMapConfiguration(ctx.url,checkedMapSave(ctx.url,next));
+  mapConfigChanged(ctx.url,before,false);
+  broadcastCatalog();broadcast({type:"mapConfiguration"},true);
+  broadcastState();
+}
+function clientsForDoor(id,who) {
+  return typeof id==="string"&&id?[...clients].find(c=>c.id===id&&!c.dm&&c.name===who):null;
+}
 function viewFor(c, sight = sightFor(c)) {
   // a private group chat is its members' business: each screen is sent only the groups its own name is in
   const base = { map: state.map, sheets: c.dm ? state.sheets : playerSheets(sight), grid: state.grid, gridStyle: state.gridStyle, groups: state.groups.filter(g => g && Array.isArray(g.members) && g.members.includes(c.name)), teams: teamsView(), ...carriedLightsFor(c), ...pinsFor(c, sight), ...drawingsFor(c, sight) };
@@ -953,7 +1045,7 @@ function viewFor(c, sight = sightFor(c)) {
   for (const [m, it] of Object.entries(state.init)) init[m] = playerInit(it, sight ? sight.seen.get(m) : undefined);
   // sight: where vision is applied to this screen's room, the shape of what it sees there. Without it everything is shown, as ever.
   // explored: with it, the squares its hero (or the table) has seen there before.
-  return { ...base, tokens, init, ...(sight && sight.at ? { sight: sightShapeFor(...sight.at), explored: exploredFor(...sight.at) } : {}), encounterRolls: state.encounterRolls.filter(r => r.owner === c.name && r.status === "pending" && state.sheets.some(sh => sh.id === r.sheetId && sh.owner === c.name && sh.room === r.map)).map(({id,label,sheetId,expr,adv})=>({id,label,sheetId,expr,adv})), campaign: { round: state.campaign.round },
+  return { ...base, ...playerDoorsFor(c), tokens, init, ...(sight && sight.at ? { sight: sightShapeFor(...sight.at), explored: exploredFor(...sight.at) } : {}), encounterRolls: state.encounterRolls.filter(r => r.owner === c.name && r.status === "pending" && state.sheets.some(sh => sh.id === r.sheetId && sh.owner === c.name && sh.room === r.map)).map(({id,label,sheetId,expr,adv})=>({id,label,sheetId,expr,adv})), campaign: { round: state.campaign.round },
     expedition: playerExpedition(), sent: (state.sent || []).map(({ key, lair, heroes }) => ({ key, lair, heroes })) };
 }
 function send(c, msg) { c.res.write(`data: ${JSON.stringify(msg)}\n\n`); }
@@ -1263,6 +1355,8 @@ function act(a) {
       }
       break; // even a refusal broadcasts the unchanged position
     }
+    case "playerDoorMarkers": { const c=clientsForDoor(a.connection,who); return !dm&&c?playerDoorsFor(c):undefined; }
+    case "playerDoor": { if(!dm)return playerDoorAction(a,who); return; }
     case "update": {
       const t = state.tokens.find(t => t.id === a.id); if (!t) return;
       if ("size" in a) t.size = within(a.size, 0.5, 6, within(t.size, 0.5, 6, 1));
@@ -1283,7 +1377,7 @@ function act(a) {
       c.heroPick = ++heroPicks;
       presence();
       const maps = visionMaps();
-      if (maps.size) { explore(maps); send(c, { type: "state", state: viewFor(c, sightFor(c, maps)) }); } // where vision is applied, this screen's view just changed
+      if (maps.size) { explore(maps); send(c, { type: "state", state: viewFor(c, sightFor(c, maps)) }); }
       return;
     }
     // ----- expedition groups: the DM gives each hero a group number (1-6); it is stored with the game -----
@@ -2457,8 +2551,10 @@ function route(req, res, url, p) {
       try {
         // players of a map where vision was or now is applied get their new view at once
         const a=JSON.parse(b), was=!!a && visionMaps().has(a.url);
+        const markers=doorMarkerSnapshot([a?.url]);
         const result=mapConfigAction(a); catCache=null; reply(result); broadcastCatalog(); broadcast({type:"mapConfiguration"},true);
         if(was || visionMaps().has(a.url)) broadcastState();
+        else refreshDoorMarkers(markers);
       }
       catch(e) { fail(e); }
     });
@@ -2487,12 +2583,14 @@ function route(req, res, url, p) {
         const {jobs,answer}=mapSetupsPlan(b.toString("utf8")), write=step==="apply" && jobs.length>0;
         // players of a map where vision was or now is applied get their new view at once
         const before=write ? visionMaps() : new Map(), was=jobs.some(j=>before.has(j.url));
+        const markers=write?doorMarkerSnapshot(jobs.map(j=>j.url)):null;
         if(write) { mapSetupsApply(jobs); catCache=null; }
         res.writeHead(200,{"Content-Type":"application/json","Cache-Control":"no-store"}); res.end(JSON.stringify({...answer,loaded:write}));
         if(!write) return;
         broadcastCatalog(); broadcast({type:"mapConfiguration"},true);
         const now=visionMaps();
         if(was || jobs.some(j=>now.has(j.url))) broadcastState();
+        else refreshDoorMarkers(markers);
       } catch(e) { res.writeHead(500,{"Content-Type":"text/plain; charset=utf-8"}); res.end(e.message); }
     },"A room setup file may be 5 MB at most.");
   }

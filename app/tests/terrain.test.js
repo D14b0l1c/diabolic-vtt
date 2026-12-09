@@ -211,8 +211,8 @@ test("player state and catalog omit stored terrain definitions",()=>{
   const state={map,terrain,configuration:saved,sheets:[],grid:{},gridStyle:{},groups:[],tokens:[],init:{},encounterRolls:[],campaign:{round:1},sent:[]};
   const catalog=()=>({maps:[{url:map,name:"Room",width:1000,height:1000}],doors:[]});
   const empty=()=>({}),list=()=>[];
-  const view=new Function("state","playerSheets","teamsView","carriedLightsFor","pinsFor","drawingsFor","isMonster","playerInit","playerExpedition",
-    between("function viewFor(","function send(c,")+"\nreturn viewFor;")(state,list,empty,empty,empty,empty,()=>false,empty,empty);
+  const view=new Function("state","playerSheets","teamsView","carriedLightsFor","pinsFor","drawingsFor","isMonster","playerInit","playerExpedition","playerDoorsFor",
+    between("function viewFor(","function send(c,")+"\nreturn viewFor;")(state,list,empty,empty,empty,empty,()=>false,empty,empty,empty);
   const cat=new Function("catalog",between("function catalogFor(","function broadcastCatalog(")+"\nreturn catalogFor;")(catalog);
   for(const payload of [view({name:"Mover",dm:false},null),cat({dm:false})]){
     const raw=JSON.stringify(payload);

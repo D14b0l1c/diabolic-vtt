@@ -255,13 +255,27 @@ Ordinary walls stop both sight (including light) and player movement. A wall can
 
 The room check and the room setup table use movement-blocking walls as physical room boundaries. Existing saved walls keep their usual behavior.
 
+Select a wall and use **Stops sight** and **Stops movement** to choose what it stops; both are ticked for an ordinary wall and at least one must remain ticked. A red long-dashed wall stops movement only, and a red dotted wall stops sight only. One-way controls apply only while sight is stopped. Undo and Redo cover these changes.
+
+## Players opening and closing doors
+
+Players see a small amber marker on a non-secret door they can currently see in their hero's room. A filled marker is closed and a dark centre is open. With vision off, ordinary doors in that room are shown. A marker can be used when the player's own hero or companion is within five feet of the door, measured from the token's edge. Click it to open or close the door.
+
+Locked doors stay under the DM's control: trying one tells only the player that it is locked. Secret doors have no player marker and cannot be used by players. A player cannot close a door through the inside of a visible token's space. Touching the edge or corner of a token does not stop the door. Hidden or unseen tokens are left to the DM to manage. The DM's existing controls work as before. Door changes update sight, light and movement for the table.
+
 ## Terrain areas
 
 A saved room setup can contain up to 64 terrain areas. Each area is a shape drawn with 3 to 32 points inside the picture and can have a short label. It must be marked as difficult terrain, obscured, a hazard, or a combination of these.
 
 When a player finishes a move in or passes through difficult terrain or a hazard, only that player receives a sentence in their log. The size of the token counts, even if only its corner touches the area. Leaving an area without entering another does not give a notice. The DM receives no notice. Movement is not slowed or stopped by terrain, and hazards do not deal damage automatically. A separate engine estimate can price a path in feet: ordinary ground costs its distance, difficult ground costs twice its distance, and overlapping difficult areas do not stack. It uses the continuous token-centre path and five feet per grid square, not the token footprint or a diagonal-square rule. This estimate is not yet used by play or shown in the editor.
 
-Obscured areas are saved but do not affect sight or light yet. The areas are not drawn or sent to players. They travel with exported and imported room setups. Drawing and editing terrain areas in the map builder is not available yet.
+Obscured areas are saved but do not affect sight or light yet. The areas are not drawn or sent to players. They travel with exported and imported room setups.
+
+Choose **Area (A)** in the map editor and click each corner of the ground you want to mark. Corners snap like wall corners. Double-click the last corner, press Enter, or click the first corner to close; Escape cancels the draft. Areas need 3 to 32 distinct corners and cannot cross or overlap their own edges. A room holds at most 64 areas.
+
+A new area starts as difficult terrain. Select it to edit its optional Label (up to 60 characters) and the **Difficult terrain**, **Obscured (saved, not active yet)** and **Hazard** boxes; at least one must remain ticked. Amber marks difficult terrain, dashed slate grey marks obscured ground and red marks hazards. Hazard takes priority over obscured, then difficult terrain, for the drawing colour; obscured areas have a dashed outline even when red. The selection names every active property. Drag the area or a corner, use arrow keys to move it, or Delete to remove it. Undo and Redo cover completed edits.
+
+Save normally or use **Save and keep editing**. Areas are part of the room setup, not sketches, and deleting the last area removes the saved list. Players do not receive the editor drawing. Difficult terrain and hazards are reported by the movement engine; obscured is stored for a later rule.
 
 ## See the map as a hero
 

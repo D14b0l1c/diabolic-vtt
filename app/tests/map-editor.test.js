@@ -845,7 +845,7 @@ test("convert kinds, delete, and undo and redo through the editor's state", () =
 });
 
 test("the keyboard: one shortcut per tool, and nothing odd for other keys", () => {
-  const tools = { v: "select", w: "wall", r: "room", d: "door", n: "window", l: "light", x: "delete" };
+  const tools = { v: "select", w: "wall", r: "room", d: "door", n: "window", l: "light", a: "area", x: "delete" };
   for (const [k, tool] of Object.entries(tools)) {
     assert.deepEqual(Editor.keyEvent(k), { type: "tool", tool });
     assert.deepEqual(Editor.keyEvent(k.toUpperCase()), { type: "tool", tool });
@@ -855,7 +855,8 @@ test("the keyboard: one shortcut per tool, and nothing odd for other keys", () =
   assert.deepEqual(Editor.keyEvent("y", { ctrl: true }), { type: "redo" });
   assert.deepEqual(Editor.keyEvent("s", { ctrl: true }), null);
   assert.deepEqual(Editor.keyEvent("Backspace"), { type: "delete" });
-  for (const k of ["q", "Enter", "constructor", "toString", "Tab", "F5"]) assert.equal(Editor.keyEvent(k), null, k);
+  assert.deepEqual(Editor.keyEvent("Enter"), { type: "finishArea" });
+  for (const k of ["q", "constructor", "toString", "Tab", "F5"]) assert.equal(Editor.keyEvent(k), null, k);
   // every shortcut is written in its button's label
   const html = read("client/index.html");
   for (const [k, tool] of Object.entries(tools)) assert.match(html, new RegExp('data-tool="' + tool + '"[^>]*>[^<]*\\(' + k.toUpperCase() + "\\)<"));
@@ -890,7 +891,7 @@ test("the Room tool: press at one corner, drag to the other, and four walls are 
   assert.deepEqual(plain(vision(S).walls), box(0.1, 0.2, 0.3, 0.5));
   assert.deepEqual([S.doc.past.length, S.ui.chain, S.ui.tool, S.ui.message], [1, null, "room", ""]);
   assert.deepEqual(previews(S, env), []);
-  assert.match(Editor.status(S).text, /^4 walls, 0 doors, 0 windows, 0 lights · .* · unsaved changes$/);
+  assert.match(Editor.status(S).text, /^4 walls, 0 doors, 0 windows, 0 lights, 0 areas · .* · unsaved changes$/);
   // one Undo takes the whole room away, one Redo brings it back
   S = key(S, env, "z", { ctrl: true });
   assert.equal(vision(S).walls.length, 0); assert.equal(Editor.dirty(S), false);
@@ -901,7 +902,7 @@ test("the Room tool: press at one corner, drag to the other, and four walls are 
   assert.deepEqual(plain(vision(T).walls), box(0.1, 0.2, 0.3, 0.5));
   // the saved document is one the server takes
   const sent = Core.toEnvelope(S.doc, URL_START);
-  assert.deepEqual(MapConfiguration.validateEnvelope(sent, URL_START), sent);
+  assert.deepEqual(MapConfiguration.validateEnvelope(sent, URL_START), Object.fromEntries(Object.entries(sent).filter(([k,v])=>k!=="terrain"||v.length)));
 });
 
 test("the Room tool: click one corner, then click the other", () => {
@@ -1167,7 +1168,7 @@ test("the page: the Room button, the outline button and the shapes script before
   fire(p.svg, "pointerup", scr(398, 304));
   assert.deepEqual(walls(), box(0.2, 0.2, 0.4, 0.6));
   assert.doesNotMatch(p.svg.innerHTML, /stroke-dasharray="6 6"/);
-  assert.match(p.part("Status").textContent, /^4 walls, 0 doors, 0 windows, 0 lights · lights that still fit: \d+ · unsaved changes$/);
+  assert.match(p.part("Status").textContent, /^4 walls, 0 doors, 0 windows, 0 lights, 0 areas · lights that still fit: \d+ · unsaved changes$/);
   // Escape in the middle of a box
   fire(p.svg, "pointerdown", scr(500, 100)); fire(p.svg, "pointermove", scr(700, 300));
   keydown("Escape"); fire(p.svg, "pointerup", scr(700, 300));
@@ -1197,7 +1198,7 @@ test("the page: the Room button, the outline button and the shapes script before
 test("the status line counts everything, says how many lights still fit and warns in the engine's words", () => {
   const env = room(1000, 500, { squareSizePx: 50, offsetXPx: 0, offsetYPx: 0 });
   let S = fresh();
-  assert.equal(Editor.status(S).text, "0 walls, 0 doors, 0 windows, 0 lights · lights that still fit: 64 · no unsaved changes");
+  assert.equal(Editor.status(S).text, "0 walls, 0 doors, 0 windows, 0 lights, 0 areas · lights that still fit: 64 · no unsaved changes");
   S = key(S, env, "w"); S = click(S, env, 100, 100); S = click(S, env, 300, 100); S = key(S, env, "Escape");
   S = key(S, env, "d"); S = click(S, env, 300, 100); S = click(S, env, 350, 100);
   S = key(S, env, "n"); S = click(S, env, 350, 100); S = click(S, env, 450, 100);
@@ -1205,7 +1206,7 @@ test("the status line counts everything, says how many lights still fit and warn
   const st = Editor.status(S), budget = Core.budget(S.doc);
   assert.deepEqual([st.walls, st.doors, st.windows, st.lights, st.dirty], [1, 1, 1, 1, true]);
   assert.equal(st.fits, budget.maxLights - 1);
-  assert.equal(st.text, "1 wall, 1 door, 1 window, 1 light · lights that still fit: " + (budget.maxLights - 1) + " · unsaved changes");
+  assert.equal(st.text, "1 wall, 1 door, 1 window, 1 light, 0 areas · lights that still fit: " + (budget.maxLights - 1) + " · unsaved changes");
   assert.equal(st.warning, "");
 
   // a room at its limit: 300 walls leave room for 3 lights (docs/vision-engine.md)
@@ -1213,7 +1214,7 @@ test("the status line counts everything, says how many lights still fit and warn
   const lights = [0, 1, 2].map(i => ({ position: { x: 0.2 + i / 10, y: 0.6 }, brightFeet: 20, dimFeet: 40 }));
   let F = fresh(URL_START, { version: 1, map: URL_START, vision: { ambient: "dark", walls, doors: [], windows: [], lights }, doorIds: [], lightIds: ["a", "b", "c"] });
   assert.equal(Editor.status(F).fits, 0);
-  assert.match(Editor.status(F).text, /^300 walls, 0 doors, 0 windows, 3 lights · lights that still fit: 0 · no unsaved changes$/);
+  assert.match(Editor.status(F).text, /^300 walls, 0 doors, 0 windows, 3 lights, 0 areas · lights that still fit: 0 · no unsaved changes$/);
   F = click(key(F, env, "l"), env, 800, 400);
   let engine = null;
   try { Vision.validateConfig({ ...plain(vision(F)), lights: [...lights, lights[0]] }); } catch (e) { engine = e.message; }
@@ -1294,7 +1295,7 @@ test("Save sends exactly one valid envelope that keeps the room's grid calibrati
   assert.deepEqual(Object.keys(posts[0].body), ["type", "url", "configuration"]);
   assert.equal(posts[0].body.type, "save"); assert.equal(posts[0].body.url, URL_START);
   const sent = posts[0].body.configuration;
-  assert.deepEqual(MapConfiguration.validateEnvelope(sent, URL_START), sent, "the envelope is valid as sent, nothing added or dropped");
+  assert.deepEqual(MapConfiguration.validateEnvelope(sent, URL_START), Object.fromEntries(Object.entries(sent).filter(([k,v])=>k!=="terrain"||v.length)), "the envelope is valid as sent, nothing added or dropped");
   assert.deepEqual(sent.grid, newer);
   assert.equal(sent.vision.ambient, "dark");
   assert.deepEqual([sent.vision.walls.length, sent.vision.doors.length, sent.vision.lights.length], [1, 1, 1]);
@@ -1357,7 +1358,7 @@ test("a room with no stored setup opens empty and saves without a grid", async (
   h.panel.dispatch({ type: "tool", tool: "window" }); h.click(100, 100); h.click(200, 100);
   assert.equal(await h.panel.save(), true);
   const sent = srv.requests.at(-1).body.configuration;
-  assert.deepEqual(sent, { version: 1, map: URL_START, vision: { ambient: "bright", walls: [], doors: [], windows: [{ a: { x: 0.1, y: 0.2 }, b: { x: 0.2, y: 0.2 } }], lights: [] }, doorIds: [], lightIds: [] });
+  assert.deepEqual(sent, { version: 1, map: URL_START, vision: { ambient: "bright", walls: [], doors: [], windows: [{ a: { x: 0.1, y: 0.2 }, b: { x: 0.2, y: 0.2 } }], lights: [] }, doorIds: [], lightIds: [], terrain: [] });
   assert.equal(Object.hasOwn(sent, "grid"), false);
 });
 
@@ -1533,12 +1534,12 @@ const settle = async () => { for (let i = 0; i < 5; i++) await new Promise(r => 
 // index.html's own script order for the DM's map tools, in a context with stand-in elements
 function page(srv, role, storage) {
   const elements = {}, timers = [], asked = [];
-  const $ = k => elements[k] || (elements[k] = element(/Bright|Dim|gridSquare|gridOffset/.test(k) ? "INPUT" : /Snap|Ambient|LightKind|OpeningWidth/.test(k) ? "SELECT" : "DIV"));
+  const $ = k => elements[k] || (elements[k] = element(/Bright|Dim|gridSquare|gridOffset|AreaLabel/.test(k) ? "INPUT" : /Snap|Ambient|LightKind|OpeningWidth/.test(k) ? "SELECT" : "DIV"));
   $("#map").rect = { left: 210, top: 30, width: 500, height: 250 }; // a 1000 x 500 picture at half size, panned
   $("#sheet").hidden = true;
   $("#mapEditor").contains = el => !!el && el !== svg;
   const button = data => Object.assign(element("BUTTON"), { dataset: data });
-  $("#mapEditorTools").kids = ["select", "wall", "room", "door", "window", "light", "delete"].map(tool => button({ tool }));
+  $("#mapEditorTools").kids = ["select", "wall", "room", "door", "window", "light", "area", "delete"].map(tool => button({ tool }));
   $("#mapEditorSelection").kids = [["convert", "wall"], ["convert", "door"], ["convert", "window"], ["split"], ["splitWindow"], ["door"], ["delete"]].map(([action, kind]) => button(kind ? { action, kind } : { action }));
   const svg = element("svg");
   const document = { activeElement: null, listeners: {}, createElementNS: (ns, tag) => { assert.equal(ns, "http://www.w3.org/2000/svg"); assert.equal(tag, "svg"); return svg; },
@@ -1585,7 +1586,7 @@ test("drawing preferences survive room changes and a new page without changing t
   q.part("Open").onclick();await settle();verify(q);
   q.part("Save").onclick();await settle();
   const sent=srv.requests.find(r=>r.method==="POST").body.configuration;
-  assert.deepEqual(Object.keys(sent).sort(),["doorIds","lightIds","map","version","vision"]);
+  assert.deepEqual(Object.keys(sent).sort(),["doorIds","lightIds","map","terrain","version","vision"]);
   assert.equal(sent.vision.lights.length,0);
   const player=page(srv,"player",storage);
   player.part("Open").onclick();await settle();
@@ -1664,8 +1665,8 @@ test("the DM's page: door markers in play, then the editor from button to save, 
   assert.equal(p.$("#board").classList.contains("map-editing"), true);
   assert.equal(p.ctx.sel, null, "no token stays selected, so no click or arrow key moves one");
   assert.doesNotMatch(p.svg.innerHTML, /door-marker/);
-  assert.equal(p.part("Status").textContent, "0 walls, 1 door, 0 windows, 0 lights · lights that still fit: 64 · no unsaved changes");
-  assert.equal(p.part("Hint").textContent, "Click a wall, door, window or light to select it.");
+  assert.equal(p.part("Status").textContent, "0 walls, 1 door, 0 windows, 0 lights, 0 areas · lights that still fit: 64 · no unsaved changes");
+  assert.equal(p.part("Hint").textContent, "Click a wall, door, window, light or area to select it.");
   // W, then three clicks and a double-click: two walls on crossings
   const keydown = (k, extra = {}) => { const ev = { key: k, ctrlKey: false, metaKey: false, shiftKey: false, altKey: false, prevented: false, preventDefault() { ev.prevented = true; }, ...extra }; for (const fn of p.document.listeners.keydown) fn(ev); return ev; };
   assert.equal(keydown("w").prevented, true);
@@ -1681,7 +1682,7 @@ test("the DM's page: door markers in play, then the editor from button to save, 
   fire(p.svg, "pointerdown", scr(503, 302)); fire(p.svg, "pointerup", scr(503, 302)); fire(p.svg, "dblclick", scr(503, 302));
   assert.deepEqual(plain(p.panel.session.S.doc.current.vision.walls), [{ a: { x: 0.2, y: 0.2 }, b: { x: 0.5, y: 0.2 } }, { a: { x: 0.5, y: 0.2 }, b: { x: 0.5, y: 0.6 } }]);
   assert.equal(p.panel.session.S.ui.chain, null);
-  assert.match(p.part("Status").textContent, /^2 walls, 1 door, 0 windows, 0 lights · lights that still fit: \d+ · unsaved changes$/);
+  assert.match(p.part("Status").textContent, /^2 walls, 1 door, 0 windows, 0 lights, 0 areas · lights that still fit: \d+ · unsaved changes$/);
   // typing in a field is not a shortcut; Space lets the press through to the map for panning; other buttons do nothing
   p.document.activeElement = p.part("Bright");
   assert.equal(keydown("d").prevented, false);
@@ -1731,7 +1732,7 @@ test("the DM's page: door markers in play, then the editor from button to save, 
   const after = srv.requests.slice(before);
   assert.deepEqual(after.map(r => r.method), ["POST", "GET"], "one save, then the vision panel reads the room again as after its own actions");
   const sent = after[0].body.configuration;
-  assert.deepEqual(MapConfiguration.validateEnvelope(sent, URL_START), sent);
+  assert.deepEqual(MapConfiguration.validateEnvelope(sent, URL_START), Object.fromEntries(Object.entries(sent).filter(([k,v])=>k!=="terrain"||v.length)));
   assert.deepEqual(sent.grid, grid);
   assert.deepEqual([sent.vision.walls.length, sent.vision.doors.length, sent.vision.lights.length], [3, 2, 1]);
   assert.equal(p.part("Panel").hidden, true); assert.equal(p.part("Open").hidden, false);
@@ -1898,14 +1899,14 @@ test("a scripted session on the 00 Start picture: 12 walls, 2 doors and 3 lights
   h.panel.dispatch({ type: "radii", brightFeet: 15, dimFeet: 30 });
   for (const [col, row] of [[6, 6], [13, 8], [10, 10]]) { const [x, y] = cross(col + 0.5, row + 0.5); h.click(x + sq / 5, y - sq / 6); }
   h.panel.dispatch({ type: "ambient", value: "dark" });
-  assert.equal(Editor.status(h.S()).text.split(" · ")[0], "12 walls, 2 doors, 0 windows, 3 lights");
+  assert.equal(Editor.status(h.S()).text.split(" · ")[0], "12 walls, 2 doors, 0 windows, 3 lights, 0 areas");
   assert.equal(Editor.status(h.S()).warning, "");
   assert.equal(Editor.status(h.S()).fits, Core.budget(h.S().doc).maxLights - 3);
 
   assert.equal(await h.panel.save(), true);
   assert.equal(srv.requests.filter(r => r.method === "POST").length, 1);
   const sent = srv.requests.at(-1).body.configuration;
-  assert.deepEqual(MapConfiguration.validateEnvelope(sent, URL_START), sent);
+  assert.deepEqual(MapConfiguration.validateEnvelope(sent, URL_START), Object.fromEntries(Object.entries(sent).filter(([k,v])=>k!=="terrain"||v.length)));
   assert.deepEqual(sent.grid, grid, "the alignment is exactly as it was");
   assert.deepEqual([sent.vision.walls.length, sent.vision.doors.length, sent.vision.windows.length, sent.vision.lights.length], [12, 2, 0, 3]);
   assert.deepEqual(sent.doorIds.length + sent.lightIds.length, new Set([...sent.doorIds, ...sent.lightIds]).size);
@@ -1944,4 +1945,157 @@ test("opening the wall editor dismisses the monster card, closing does not", asy
   assert.equal(calls, 1);
   p.part("Cancel").onclick();
   assert.equal(calls, 1);
+});
+
+test("wall checkboxes are one edit each, reject neither, and retain selection through history",()=>{
+ const env=room(1000,500),wall={a:{x:.1,y:.5},b:{x:.9,y:.5}};
+ const stored={version:1,map:URL_START,doorIds:[],lightIds:[],vision:{ambient:"bright",walls:[wall],doors:[],windows:[],lights:[]}};
+ const base=click(fresh(URL_START,stored),env,500,250);
+ assert.deepEqual(Editor.panelModel(base).selection.wall,{oneWay:false,blocksSight:true,blocksMovement:true});
+ for(const [flag,other,label,dash] of [["blocksSight","blocksMovement","stops movement only","14 5"],["blocksMovement","blocksSight","stops sight only","1 5"]]){
+  const S=send(base,env,{type:"wallFlag",flag,value:false});
+  assert.equal(S.doc.past.length,1);
+  assert.equal(Editor.panelModel(S).selection.label,"Wall selected ("+label+")");
+  assert.equal(Editor.panelModel(S).selection.wall[flag],false);
+  const line=Editor.drawList(S,env).find(d=>d.role==="wall");
+  assert.equal(line.stroke,Editor.COLOURS.wall);assert.equal(line.dash,dash);
+  assert.ok(Editor.svgMarkup([line]).includes('stroke-dasharray="'+dash+'"'));
+  const refused=send(S,env,{type:"wallFlag",flag:other,value:false});
+  assert.equal(refused.doc,S.doc);
+  assert.equal(Editor.status(refused).warning,"A wall must stop sight or movement.");
+  const U=send(S,env,{type:"undo"});
+  assert.equal(Editor.panelModel(U).selection.label,"Wall selected");
+  assert.equal(send(U,env,{type:"redo"}).doc.current,S.doc.current);
+  const T=send(S,env,{type:"wallFlag",flag,value:true});
+  assert.deepEqual(vision(T).walls,[wall]);
+ }
+});
+
+test("button and drawn openings preserve properties on every overlapping wall remnant",()=>{
+ const env=room(1000,500,{squareSizePx:50,offsetXPx:0,offsetYPx:0});
+ const wall=(a,b,flag)=>({a:{x:a,y:.5},b:{x:b,y:.5},blocks:"right",[flag]:false});
+ const walls=[wall(.1,.9,"blocksSight"),wall(.8,.2,"blocksMovement")];
+ const stored={version:1,map:URL_START,doorIds:[],lightIds:[],vision:{ambient:"bright",walls,doors:[],windows:[],lights:[]}};
+ const base=fresh(URL_START,stored);
+ for(const kind of ["door","window"])for(const drawn of [false,true]){
+  let S;
+  if(drawn){S=send(base,env,{type:"tool",tool:kind});S=click(S,env,450,250);S=click(S,env,550,250);}
+  else S=send(click(base,env,500,250),env,{type:kind==="door"?"split":"splitWindow"});
+  const v=vision(S);assert.equal(v.walls.length,4);
+  assert.equal(v.walls.filter(w=>w.blocksSight===false&&w.blocks==="right").length,2);
+  assert.equal(v.walls.filter(w=>w.blocksMovement===false&&w.blocks==="right").length,2);
+  assert.equal(v[kind+"s"].length,1);
+  for(const flag of ["blocksSight","blocksMovement","blocks"])assert.equal(Object.hasOwn(v[kind+"s"][0],flag),false);
+  assert.equal(S.doc.past.length,1);
+  const U=send(S,env,{type:"undo"});assert.deepEqual(U.doc.current,base.doc.current);
+  assert.equal(send(U,env,{type:"redo"}).doc.current,S.doc.current);
+ }
+});
+
+test("room check uses movement boundaries and sight walls for lights",()=>{
+ const env=room(1000,500),p=(x,y)=>({x,y});
+ const corners=[p(.2,.2),p(.6,.2),p(.6,.8),p(.2,.8)];
+ const walls=corners.map((a,i)=>({a,b:corners[(i+1)%4],...(i===0?{blocksSight:false}:{})}));
+ const v={ambient:"bright",walls,doors:[],windows:[],lights:[{position:p(.4,.2),brightFeet:20,dimFeet:40}]};
+ const check=Editor.roomCheck(v,env.grid,[]);
+ assert.deepEqual(check.result,require("../engine/vision-check").check({config:v,grid:env.grid,arrival:[]}));
+ assert.ok(check.result.findings.some(f=>f.code==="room-windows-only"));
+ assert.ok(!check.result.findings.some(f=>f.code==="light-on-wall"));
+ const sightOnly={...v,walls:walls.map((w,i)=>i===0?{a:w.a,b:w.b,blocksMovement:false}:w)};
+ const other=Editor.roomCheck(sightOnly,env.grid,[]);
+ assert.ok(other.result.findings.some(f=>f.code==="light-on-wall"));
+ assert.ok(!other.result.findings.some(f=>f.code==="room-windows-only"||f.code==="room-no-door"));
+});
+
+test("DM wall controls reflect rejected edits, one-way sight and saved flags",async()=>{
+ const stored={version:1,map:URL_START,doorIds:[],lightIds:[],vision:{ambient:"bright",walls:[{a:{x:.1,y:.5},b:{x:.9,y:.5},blocks:"left"}],doors:[],windows:[],lights:[]}};
+ const srv=server(stored),p=page(srv,"dm");
+ p.part("Open").onclick();await settle();
+ const at={clientX:460,clientY:155};fire(p.svg,"pointerdown",at);fire(p.svg,"pointerup",at);
+ assert.equal(p.part("StopsSight").checked,true);assert.equal(p.part("StopsMovement").checked,true);
+ const change=(k,value)=>{p.part(k).checked=value;fire(p.part(k),"change");};
+ change("StopsSight",false);
+ assert.equal(p.part("Selected").textContent,"Wall selected (stops movement only)");
+ assert.equal(p.part("OneWay").disabled,true);assert.equal(p.part("Flip").disabled,true);
+ assert.ok(!plain(p.ctx.MapEditor.drawList(p.panel.session.S,{grid:{width:1000,height:500,squareSizePx:50},rect:{width:500}})).some(d=>d.role==="one-way"));
+ change("StopsMovement",false);
+ assert.equal(p.part("StopsMovement").checked,true);
+ assert.equal(p.part("Message").textContent,"A wall must stop sight or movement.");
+ p.part("Undo").onclick();assert.equal(p.part("StopsSight").checked,true);
+ assert.equal(p.part("OneWay").disabled,false);assert.equal(p.part("OneWay").checked,true);
+ p.part("Redo").onclick();assert.equal(p.part("StopsSight").checked,false);
+ p.part("Save").onclick();await settle();
+ assert.deepEqual(srv.configuration.vision.walls,[{...stored.vision.walls[0],blocksSight:false}]);
+});
+
+test("Area tool closes by Enter, double click or first corner, cancels and refuses invalid polygons",()=>{
+ const env=room(1000,500);
+ for(const finish of ["Enter","dblclick","first"]){
+  let S=key(fresh(),env,"a");
+  for(const [x,y] of [[102,102],[402,102],[402,302],[102,302]])S=click(S,env,x,y);
+  S=finish==="Enter"?key(S,env,"Enter"):finish==="dblclick"?send(S,env,{type:"dblclick"}):click(S,env,100,100);
+  assert.equal(S.doc.current.terrain.length,1);assert.equal(S.doc.past.length,1);
+  assert.deepEqual(S.doc.current.terrain[0].points,[{x:.1,y:.2},{x:.4,y:.2},{x:.4,y:.6},{x:.1,y:.6}]);
+  assert.equal(Editor.panelModel(S).selection.label,"Area selected (difficult terrain)");
+  assert.equal(Editor.status(S).areas,1);
+ }
+ let S=key(fresh(),env,"a");S=click(S,env,100,100);S=click(S,env,400,100);
+ S=key(S,env,"Enter");assert.equal(Editor.status(S).warning,"A terrain area needs 3 to 32 points.");
+ S=key(S,env,"Escape");assert.equal(S.ui.chain,null);assert.equal(S.doc.past.length,0);
+ for(const [x,y] of [[100,100],[400,300],[400,100],[100,300]])S=click(S,env,x,y);
+ S=key(S,env,"Enter");assert.equal(Editor.status(S).warning,"Terrain edges must not cross or touch each other.");
+ assert.equal(S.doc.past.length,0);
+});
+
+test("area selection, flags, label, strokes, dragging, nudge, deletion and history",()=>{
+ const env=room(1000,500);let S=key(fresh(),env,"a");
+ for(const [x,y] of [[100,100],[400,100],[400,300],[100,300]])S=click(S,env,x,y);
+ S=key(S,env,"Enter");
+ const flag=(s,flag,value)=>send(s,env,{type:"areaFlag",flag,value});
+ const shape=s=>Editor.drawList(s,env).find(x=>x.role==="area");
+ assert.equal(shape(S).stroke,"#ffb020");
+ const refused=flag(S,"difficultTerrain",false);assert.equal(refused.doc,S.doc);assert.equal(Editor.status(refused).warning,"A terrain area needs at least one property.");
+ S=flag(S,"obscured",true);assert.equal(shape(S).stroke,"#64748b");assert.equal(shape(S).dash,"9 4");
+ S=flag(S,"hazard",true);assert.equal(shape(S).stroke,"#ff4d4d");assert.equal(shape(S).dash,"9 4");
+ assert.match(Editor.panelModel(S).selection.label,/difficult terrain, obscured, hazard/);
+ S=send(S,env,{type:"areaLabel",value:"Marsh"});assert.equal(Editor.panelModel(S).selection.area.label,"Marsh");
+ assert.match(Editor.svgMarkup([shape(S)]),/fill-opacity="0.22"/);
+ const before=S.doc;S=drag(S,env,[250,200],[300,250]);assert.equal(S.doc.past.length,before.past.length+1);
+ near(S.doc.current.terrain[0].points[0].x,.15);
+ S=drag(S,env,[150,150],[200,150]);near(S.doc.current.terrain[0].points[0].x,.2);
+ const prior=S.doc;S=key(S,env,"ArrowRight");near(S.doc.current.terrain[0].points[0].x,.25);
+ S=key(S,env,"z",{ctrl:true});assert.equal(S.doc.current,prior.current);
+ S=key(S,env,"y",{ctrl:true});near(S.doc.current.terrain[0].points[0].x,.25);
+ S=key(S,env,"Delete");assert.equal(S.doc.current.terrain,undefined);
+ S=key(S,env,"z",{ctrl:true});assert.equal(S.doc.current.terrain.length,1);
+});
+
+test("terrain is sent explicitly, stays through keep editing, and removal sends an empty list",async()=>{
+ const srv=server(null),h=hosted(srv);await h.panel.open();
+ h.panel.dispatch({type:"tool",tool:"area"});
+ for(const [x,y] of [[100,100],[400,100],[400,300]])h.click(x,y);
+ h.panel.dispatch({type:"finishArea"});
+ assert.equal(await h.panel.save(true),true);
+ assert.equal(srv.configuration.terrain.length,1);assert.equal(h.panel.dirty(),false);
+ const reopened=hosted(srv);await reopened.panel.open();assert.deepEqual(reopened.S().doc.current.terrain,srv.configuration.terrain);
+ h.panel.dispatch({type:"delete"});assert.equal(await h.panel.save(true),true);
+ assert.deepEqual(srv.requests.filter(r=>r.method==="POST").at(-1).body.configuration.terrain,[]);
+ assert.equal(srv.configuration.terrain,undefined);
+ assert.equal(h.panel.dirty(),false);
+ const player=hosted(srv,{dm:false});assert.equal(await player.panel.open(),false);assert.deepEqual(player.panel.drawList(h.env),[]);
+});
+
+test("DM area panel uses the browser validator and saves flags and label",async()=>{
+ const srv=server(null),p=page(srv,"dm");
+ p.part("Open").onclick();await settle();
+ p.panel.dispatch({type:"tool",tool:"area"});
+ for(const [clientX,clientY] of [[260,80],[410,80],[410,180]]){fire(p.svg,"pointerdown",{clientX,clientY});fire(p.svg,"pointerup",{clientX,clientY});}
+ fire(p.document,"keydown",{key:"Enter"});
+ assert.equal(p.part("AreaFields").hidden,false);assert.equal(p.part("DifficultTerrain").checked,true);
+ p.part("DifficultTerrain").checked=false;fire(p.part("DifficultTerrain"),"change");assert.equal(p.part("DifficultTerrain").checked,true);
+ p.part("Hazard").checked=true;fire(p.part("Hazard"),"change");
+ p.part("AreaLabel").value="Bog";fire(p.part("AreaLabel"),"change");
+ p.part("SaveKeep").onclick();await settle();
+ assert.equal(srv.configuration.terrain[0].label,"Bog");assert.equal(srv.configuration.terrain[0].hazard,true);
+ assert.match(p.svg.innerHTML,/<polygon /);
 });
