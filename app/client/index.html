@@ -329,6 +329,15 @@
               <button class="mini" id="mapEditorUndo">Undo (Ctrl+Z)</button>
               <button class="mini" id="mapEditorRedo">Redo (Ctrl+Y)</button>
             </div>
+            <div role="group" aria-label="Show drawing geometry">
+              <small>Show drawing geometry</small>
+              <label><input type="checkbox" id="mapEditorShowWall" checked> Walls</label>
+              <label><input type="checkbox" id="mapEditorShowDoor" checked> Doors</label>
+              <label><input type="checkbox" id="mapEditorShowWindow" checked> Windows</label>
+              <label><input type="checkbox" id="mapEditorShowLight" checked> Lights</label>
+              <label><input type="checkbox" id="mapEditorShowArea" checked> Terrain areas</label>
+              <button class="mini" id="mapEditorShowAll" type="button">Show all</button>
+            </div>
             <small id="mapEditorHint" class="hint"></small>
             <label>Snap to <select id="mapEditorSnap"><option value="crossing">Grid crossings</option><option value="half">Half squares</option><option value="centre">Square centres</option><option value="none">Off</option></select></label>
             <small class="hint">Hold Alt to switch snapping off for a moment. Hold Space and drag to move the map.</small>
