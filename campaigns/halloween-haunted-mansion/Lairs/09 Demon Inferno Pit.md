@@ -47,7 +47,7 @@ D20 result 11; original map 41 x 38. Follow the numbered steps in order with the
     - East arm: the same along row 20, columns 32–35, with a closed, unlocked door at its east end (the line between columns 35 and 36). This is the alternate entry.
     - Central stone arena: columns 12–30, rows 14–27. Open flagstones with glowing cracks.
     - Glowing star in a ring: columns 19–23, rows 18–22, centred on column 21, row 20. This is the pentagram. It is not automatically damaging.
-    - North-west chamber: columns 13–16, rows 8–12, with three glowing vents in its north wall (row 8). North-east chamber: columns 26–29, rows 8–12, the same. Both open south into the arena.
+    - North-west chamber: columns 13–16, rows 8–12, with three glowing vents in its north wall (row 8). North-east chamber: columns 26–29, rows 8–12, the same. Both open south into the arena. A narrow stone walkway runs round the outside of each north chamber (columns 12 and 18–19 beside the north-west chamber, columns 24–25 and 31 beside the north-east one, and row 7 above both); heroes enter it from the arena at column 12, row 14 or column 31, row 14. A matching walkway runs along the bottom behind the south recesses, entered by the one-square channel at column 25, rows 30–33.
     - North corridor: columns 21–22, rows 11–12. It is a dead end at the lava.
     - Southern recesses, all opening north: south-west (columns 13–16, rows 28–31), south central (columns 19–23, rows 29–31) and south-east (columns 26–29, rows 27–31).
     - Fire bowls: columns 15–16, rows 14–15; column 18, row 14; column 25, rows 14–15; column 13, rows 15–16; column 13, row 17. Each blocks its square.
