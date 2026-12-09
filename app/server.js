@@ -12,6 +12,7 @@ const MapSetupStatus = require("./engine/map-setup-status.js");
 const MapGrid = require("./engine/map-grid.js");
 const Movement = require("./engine/movement.js");
 const Terrain = require("./engine/terrain.js");
+const TerrainCost = require("./engine/terrain-cost.js");
 const DoorInteraction = require("./engine/door-interaction.js");
 const GridStyle = require("./client/grid-style.js");
 const BuildSheet = require("./engine/build-sheet.js");
@@ -1312,7 +1313,13 @@ function playerTerrainMessage(t,to) {
     const g=placementGrid(room,cols);
     if(!g)return null;
     const grid=g.calibrated?{width:g.width,height:g.height,squareSizePx:g.squareSizePx,offsetXPx:g.offsetXPx,offsetYPx:g.offsetYPx}:{squaresAcross:cols,width:g.width,height:g.height};
-    return Terrain.message({areas,grid,from:{x:t.x,y:t.y},to,size:within(t.size,0.5,6,1)});
+    const from={x:t.x,y:t.y};
+    const advice=Terrain.message({areas,grid,from,to,size:within(t.size,0.5,6,1)});
+    const cost=TerrainCost.pathCost({areas,grid,path:[from,to]});
+    if(!(cost.difficultFeet>0)&&!advice)return null;
+    const feet=n=>String(Number(n.toFixed(2)));
+    const detail=cost.difficultFeet>0?" ("+feet(cost.costFeet)+" feet of movement through difficult terrain)":"";
+    return "You moved "+feet(cost.distanceFeet)+" feet"+detail+(advice?"; "+advice[0].toLowerCase()+advice.slice(1):".");
   }catch{return null;}
 }
 
