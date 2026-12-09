@@ -85,22 +85,23 @@
   }
   // Use the group's exterior pieces, not a bounding box or just the
   // endpoints of a saved line: a line can cross a concave outline twice.
-  function insideOutline(w,pieces){
+  function insideOutline(w,pieces,g){
     const EPS=1e-10,dx=w.b.x-w.a.x,dy=w.b.y-w.a.y,len=Math.hypot(dx,dy);
-    const contains=p=>{
+    // Return boundary separately from strictly interior points.
+    const location=p=>{
       let hit=false;
       for(const {a,b} of pieces){
         const ex=b.x-a.x,ey=b.y-a.y,l=Math.hypot(ex,ey);
         if(!l)continue;
         const x=p.x-a.x,y=p.y-a.y,dot=x*ex+y*ey;
-        if(Math.abs(x*ey-y*ex)<=EPS*l&&dot>=-EPS*l&&dot<=l*l+EPS*l)return true;
+        if(Math.abs(x*ey-y*ex)<=EPS*l&&dot>=-EPS*l&&dot<=l*l+EPS*l)return 0;
         if((a.y>p.y)!==(b.y>p.y)&&p.x<(b.x-a.x)*(p.y-a.y)/(b.y-a.y)+a.x)hit=!hit;
       }
-      return hit;
+      return hit?1:-1;
     };
     if(coveredByOutline(w,pieces))return true;
-    if(!contains(w.a)||!contains(w.b))return false;
-    if(!len)return true;
+    if(!g&&(location(w.a)<0||location(w.b)<0))return false;
+    if(!len)return location(w.a)>=0;
     const ux=dx/len,uy=dy/len,cuts=[0,len];
     const cut=t=>{if(t>0&&t<len)cuts.push(t);};
     for(const {a,b} of pieces){
@@ -117,11 +118,22 @@
       if(u>=-EPS/l&&u<=1+EPS/l)cut(t);
     }
     cuts.sort((a,b)=>a-b);
+    // Only terminal overshoots of a real partition are allowed. A
+    // boundary extension or an outside-only line is not a partition.
+    const intervals=[];
     for(let i=1;i<cuts.length;i++){
-      const t=(cuts[i-1]+cuts[i])/2;
-      if(!contains({x:w.a.x+t*ux,y:w.a.y+t*uy}))return false;
+      const lo=cuts[i-1],hi=cuts[i];
+      if(hi-lo<=EPS)continue;
+      const t=(lo+hi)/2,where=location({x:w.a.x+t*ux,y:w.a.y+t*uy});
+      const last=intervals[intervals.length-1];
+      if(last&&last.where===where)last.hi=hi;
+      else intervals.push({lo,hi,where});
     }
-    return true;
+    if(intervals.every(x=>x.where>=0))return location(w.a)>=0&&location(w.b)>=0;
+    if(!g||!intervals.some(x=>x.where===1))return false;
+    const pixelsPerUnit=Math.hypot(ux*g.width,uy*g.height);
+    return intervals.every((x,i)=>x.where>=0||
+      ((i===0||i===intervals.length-1)&&(x.hi-x.lo)<=g.squareSizePx/pixelsPerUnit+EPS));
   }
   function countList(key,list,validator,label){
     if(list===undefined)return amount(key,0,label);
@@ -134,10 +146,18 @@
       if(!plain(input))return notSet(map);
       map=mapName(input.map);
       if(map===null)return notSet(map);
-      const {vision:v,calibration}=readConfig(input.config,map);
+      let v,calibration;
+      try{({vision:v,calibration}=readConfig(input.config,map));}catch{}
       let g=null;
       try{g=readGrid(input.grid,calibration);}catch{}
       const gridStep=step("grid",!!g,g?1:0,g?"A usable grid size is recorded.":"No usable grid size is recorded.");
+      const enabled=input.visionEnabled;
+      const vision=enabled===undefined||typeof enabled==="boolean"?step("vision",enabled===true,enabled===true?1:0,enabled===true?"Vision is on.":"Vision is not on."):unknown("vision","The saved vision switch cannot be read.");
+      const pins=countList("pins",input.pins,x=>Pins.validate(x),"pin"),areas=countList("areas",input.areas,x=>Areas.validate(x),"hand-made area");
+      if(!v){
+        const independent={grid:gridStep,vision,pins,areas};
+        return {map,steps:notSet(map).steps.map(s=>independent[s.key]||s)};
+      }
       let outer,inner;
       if(!g){
         const boundaries=v.walls.length||v.windows.length;
@@ -160,7 +180,7 @@
           const regions=Check.regions([...v.walls,...v.windows],v.doors);
           const AREA_EPS=1e-10;
           const outlinePieces=r=>regions.filter(x=>x.group===r.group).flatMap(x=>x.edges.filter(e=>e.outer));
-          const contained=pieces=>[...v.walls,...v.windows].every(w=>insideOutline(w,pieces));
+          const contained=pieces=>v.walls.every(w=>insideOutline(w,pieces,g))&&v.windows.every(w=>insideOutline(w,pieces));
           let shell=regions.filter(r=>r.outline>=.5-AREA_EPS).reduce((best,r)=>!best||r.outline>best.outline?r:best,null);
           if(shell){
             if(!contained(outlinePieces(shell)))shell=null;
@@ -203,12 +223,9 @@
       const doors=step("doors",v.doors.length>0,v.doors.length,v.doors.length+(v.doors.length===1?" door":" doors")+" recorded, including "+locked+" locked and "+secret+" secret.");
       const lights=amount("lights",v.lights.length,"light");
       const ambient=step("ambient",true,1,"Light in the room is set to "+v.ambient+".");
-      const oneWay=amount("oneWay",v.walls.filter(w=>w.blocks==="left"||w.blocks==="right").length,"one-way wall");
-      const enabled=input.visionEnabled;
-      const vision=enabled===undefined||typeof enabled==="boolean"?step("vision",enabled===true,enabled===true?1:0,enabled===true?"Vision is on.":"Vision is not on."):unknown("vision","The saved vision switch cannot be read.");
-      return {map,steps:[gridStep,outer,inner,doors,lights,ambient,oneWay,vision,
-        countList("pins",input.pins,x=>Pins.validate(x),"pin"),
-        countList("areas",input.areas,x=>Areas.validate(x),"hand-made area")]};
+      const oneWay=v.walls.length?amount("oneWay",v.walls.filter(w=>w.blocks==="left"||w.blocks==="right").length,"one-way wall"):
+        {...step("oneWay",false,0,"Not needed for this room"),notNeeded:true};
+      return {map,steps:[gridStep,outer,inner,doors,lights,ambient,oneWay,vision,pins,areas]};
     }catch{return notSet(map);}
   }
   function summary(list){
@@ -223,7 +240,7 @@
           for(const x of s.steps){
             if(!plain(x)||!KEYS.includes(x.key)||seen.has(x.key)||typeof x.done!=="boolean")continue;
             seen.add(x.key);
-            if(!Number.isInteger(x.count)||x.count<0)continue;
+            if(x.notNeeded===true||!Number.isInteger(x.count)||x.count<0)continue;
             t++;if(x.done)d++;
           }
           maps.push({map:s.map,done:d,total:t});done+=d;total+=t;

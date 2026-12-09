@@ -13,11 +13,17 @@ const envelope=(vision,extra={})=>({version:1,map,vision,doorIds:vision.doors.ma
 const status=extra=>S.status({map,config:config(),...extra});
 const byKey=s=>Object.fromEntries(s.steps.map(x=>[x.key,x]));
 const keys=["grid","outerWalls","innerWalls","doors","lights","ambient","oneWay","vision","pins","areas"];
-test("missing or broken config gives all ten not set up steps even with other saved inputs",()=>{
+test("missing or broken config leaves dependent steps not set up and reports independent saved inputs",()=>{
  for(const bad of [undefined,null,{},[],{ambient:"dark"},config({ambient:"invalid"}),config({walls:[null]})]){
    const r=status({config:bad,grid,visionEnabled:true,pins:[pin],areas:[area]});
-   assert.equal(r.map,map);assert.deepEqual(r.steps,keys.map(key=>({key,done:false,count:0,note:"Not set up yet"})));
-   assert.deepEqual(S.summary([r]),{maps:[{map,done:0,total:10}],done:0,total:10});
+   const independent={
+     grid:{key:"grid",done:true,count:1,note:"A usable grid size is recorded."},
+     vision:{key:"vision",done:true,count:1,note:"Vision is on."},
+     pins:{key:"pins",done:true,count:1,note:"1 pin recorded."},
+     areas:{key:"areas",done:true,count:1,note:"1 hand-made area recorded."}
+   };
+   assert.equal(r.map,map);assert.deepEqual(r.steps,keys.map(key=>independent[key]||{key,done:false,count:0,note:"Not set up yet"}));
+   assert.deepEqual(S.summary([r]),{maps:[{map,done:4,total:10}],done:4,total:10});
  }
 });
 test("fully set up saved envelope counts all ten steps and actual door flags",()=>{
@@ -85,7 +91,7 @@ test("malformed lists switch envelope and map are handled without throwing",()=>
 });
 test("summary preserves map order and totals only judgeable steps and handles bad input",()=>{
  const a=status({grid,visionEnabled:true}),b=S.status({map:"/map-uploads/other.png",config:config(),pins:null});
- assert.deepEqual(S.summary([a,b,null,{}, {map:"bad",steps:null}]),{maps:[{map,done:3,total:10},{map:b.map,done:1,total:9}],done:4,total:19});
+ assert.deepEqual(S.summary([a,b,null,{}, {map:"bad",steps:null}]),{maps:[{map,done:3,total:9},{map:b.map,done:1,total:8}],done:4,total:17});
  for(const bad of [null,undefined,{},1])assert.deepEqual(S.summary(bad),{maps:[],done:0,total:0});
 });
 test("frozen inputs remain unchanged and reporting is deterministic",()=>{
@@ -160,7 +166,7 @@ test("a window alone does not complete a wall or any other feature step",()=>{
  assert.deepEqual(r.steps.map(x=>[x.key,x.done,x.count]),base.steps.map(x=>[x.key,x.done,x.count]));
  assert.deepEqual(s.outerWalls,{key:"outerWalls",done:false,count:0,note:"0 of 4 picture edges have walls. 1 window is in the outer walls."});
  assert.equal(s.innerWalls.done,false);
- assert.deepEqual(S.summary([r]),{maps:[{map,done:2,total:10}],done:2,total:10});
+ assert.deepEqual(S.summary([r]),{maps:[{map,done:2,total:9}],done:2,total:9});
 });
 
 test("inset courtyard with two doors and a diagonal wall counts only the diagonal as inner",()=>{
@@ -346,7 +352,7 @@ test("windows without a usable grid make both wall steps unknown",()=>{
    assert.equal(s[key].count,null);
    assert.equal(require("../client/map-setups").cell(s[key]).text,"?");
  }
- assert.equal(S.summary([r]).total,8);
+ assert.equal(S.summary([r]).total,7);
 });
 test("outline thresholds tolerate floating point area roundoff",()=>{
  const ring=points=>points.map((a,i)=>wall(a,points[(i+1)%points.length]));
@@ -391,4 +397,62 @@ test("a selected closed outline does not let the picture-edge strip claim inner 
  const i=read(island,[islandWindow]);
  assert.deepEqual(i.outerWalls,{key:"outerWalls",done:true,count:4,note:"A closed outer wall is drawn inside the picture edge."});
  assert.deepEqual(i.innerWalls,{key:"innerWalls",done:false,count:0,note:"0 inner walls recorded. 1 window is in the inner walls."});
+});
+
+test("closed outlines tolerate partition ends overshooting by at most one physical grid square",()=>{
+ const box=(x,y,w,h)=>[wall(p(x,y),p(x+w,y)),wall(p(x+w,y),p(x+w,y+h)),wall(p(x+w,y+h),p(x,y+h)),wall(p(x,y+h),p(x,y))];
+ const read=(walls,g=grid,windows=[])=>byKey(status({grid:g,config:config({walls,windows})}));
+ const closed={key:"outerWalls",done:true,count:4,note:"A closed outer wall is drawn inside the picture edge."};
+ const building=box(1/30,0,28/30,1);
+ const across=wall(p(0,.5),p(1,.5));
+ const b=read([...building,across]);
+ assert.deepEqual(b.outerWalls,closed);
+ assert.deepEqual(b.innerWalls,{key:"innerWalls",done:true,count:1,note:"1 inner wall recorded."});
+ const island=box(.2,.2,.5,.5);
+ const short=wall(p(.2-1/30,.4),p(.7+1/30,.4));
+ const i=read([...island,short]);
+ assert.deepEqual(i.outerWalls,closed);
+ assert.deepEqual(i.innerWalls,b.innerWalls);
+ for(const bad of [
+   wall(p(.2-1/30-1e-6,.4),p(.7,.4)),
+   wall(p(.2,.4),p(.2-1/60,.4)),
+   wall(p(.2-1/60,.4),p(.2-1/120,.4)),
+   wall(p(.2-1/60,.2),p(.4,.2))
+ ])assert.equal(read([...island,bad]).outerWalls.done,false);
+ assert.equal(read(island,grid,[short]).outerWalls.done,false);
+ const rectangular={width:600,height:300,squaresAcross:30};
+ assert.deepEqual(read([...island,wall(p(.4,.2-1/15),p(.4,.7+1/15))],rectangular).outerWalls,closed);
+ assert.equal(read([...island,wall(p(.4,.2-1/15-1e-6),p(.4,.7))],rectangular).outerWalls.done,false);
+});
+
+test("one-way is not needed only when a readable room has no walls",()=>{
+ const r=status({grid}),s=byKey(r),cell=require("../client/map-setups").cell;
+ assert.deepEqual(s.oneWay,{key:"oneWay",done:false,count:0,note:"Not needed for this room",notNeeded:true});
+ assert.deepEqual(cell(s.oneWay),{text:"–",title:"Not needed for this room"});
+ assert.deepEqual(S.summary([r]),{maps:[{map,done:2,total:9}],done:2,total:9});
+ for(const key of ["innerWalls","doors","lights","pins","areas"])assert.equal(s[key].notNeeded,undefined);
+ const ordinary=status({grid,config:config({walls:[wall(p(.2,.2),p(.8,.2))]})});
+ assert.deepEqual(byKey(ordinary).oneWay,{key:"oneWay",done:false,count:0,note:"0 one-way walls recorded."});
+ assert.equal(S.summary([ordinary]).total,10);
+ const directional=status({grid,config:config({walls:[wall(p(.2,.2),p(.8,.2),{blocks:"left"})]})});
+ assert.equal(byKey(directional).oneWay.done,true);
+ assert.equal(S.summary([directional]).total,10);
+ assert.equal(byKey(status({grid,config:null})).oneWay.note,"Not set up yet");
+ assert.equal(S.summary([status({grid,config:null})]).total,10);
+ const onlyWindow=status({grid,config:config({windows:[wall(p(.2,.2),p(.4,.2))]})});
+ assert.equal(byKey(onlyWindow).oneWay.notNeeded,true);
+});
+
+test("independent steps use their own validation without a readable vision setup",()=>{
+ const r=status({config:null,grid:{...grid,squaresAcross:0},visionEnabled:"true",pins:null,areas:[area]}),s=byKey(r);
+ assert.deepEqual(s.grid,{key:"grid",done:false,count:0,note:"No usable grid size is recorded."});
+ assert.equal(s.vision.count,null);
+ assert.equal(s.pins.count,null);
+ assert.equal(s.areas.done,true);
+ assert.deepEqual(S.summary([r]),{maps:[{map,done:1,total:8}],done:1,total:8});
+ const empty=byKey(status({config:null}));
+ assert.equal(empty.vision.note,"Vision is not on.");
+ assert.equal(empty.pins.note,"0 pins recorded.");
+ assert.equal(empty.areas.note,"0 hand-made areas recorded.");
+ assert.equal(empty.oneWay.note,"Not set up yet");
 });
