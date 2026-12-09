@@ -28,6 +28,22 @@ function distance(door,token,grid){
 }
 const EPS=1e-8;
 const inReach=(door,token,grid)=>distance(door,token,grid)<=5+EPS;
-const occupied=(door,tokens,grid)=>tokens.some(t=>distance(door,t,grid)<=EPS);
+// Clip against the open footprint. A line along its edge or a single
+// corner contact has no positive length in the interior.
+function interior(door,t,grid){
+  const square=grid.squareSizePx??grid.width/grid.squaresAcross;
+  const scale={x:grid.width/square,y:grid.height/square};
+  let lo=0,hi=1;
+  for(const k of ["x","y"]){
+    const a=(door.a[k]-t[k])*scale[k],d=(door.b[k]-door.a[k])*scale[k],r=t.size/2-EPS;
+    if(r<=0)return false;
+    if(Math.abs(d)<=EPS){if(Math.abs(a)>=r)return false;continue;}
+    const u=(-r-a)/d,v=(r-a)/d;
+    lo=Math.max(lo,Math.min(u,v));hi=Math.min(hi,Math.max(u,v));
+    if(hi<=lo)return false;
+  }
+  return (hi-lo)*Math.hypot((door.b.x-door.a.x)*scale.x,(door.b.y-door.a.y)*scale.y)>EPS;
+}
+const occupied=(door,tokens,grid)=>tokens.some(t=>interior(door,t,grid));
 const midpoint=d=>({x:(d.a.x+d.b.x)/2,y:(d.a.y+d.b.y)/2});
 module.exports=Object.freeze({distance,inReach,occupied,midpoint});
