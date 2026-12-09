@@ -648,12 +648,12 @@
   // vision: the walls, doors, windows and lights to check · grid: the room's picture size and grid · arrival: arrivalFor's
   // points. Gives the checker's result, the panel's rows and one-line summary, how many things there are to fix and the
   // marks for the map; null where the checker was not loaded.
-  function roomCheck(vision,grid,arrival){
+  function roomCheck(vision,grid,arrival,terrain=[]){
     try{
       const L=checkers();
       if(!L||!L.check||!L.view)return null;
       const g={width:grid.width,height:grid.height,squareSizePx:grid.squareSizePx,offsetXPx:grid.offsetXPx,offsetYPx:grid.offsetYPx};
-      const result=L.check.check({config:vision,grid:g,arrival:Array.isArray(arrival)?arrival:[]}),rows=L.view.rows(result);
+      const result=L.check.check({config:vision,grid:g,terrain,arrival:Array.isArray(arrival)?arrival:[]}),rows=L.view.rows(result);
       let highlights=[];
       try{highlights=L.view.highlights(result,{width:g.width,height:g.height,vision});}catch{}
       return {result,rows,summary:L.view.summary(result),highlights,problems:rows.filter(r=>r.level==="problem").reduce((n,r)=>n+r.count,0)};
@@ -946,7 +946,7 @@
       try{arrival=typeof host.arrival==="function"&&host.arrival()||[];}catch{}
       const key=JSON.stringify([env.grid,arrival]),was=kept[slot];
       if(was&&was.ref===ref&&was.key===key)return was.value;
-      const value=roomCheck(vision,env.grid,arrival);
+      const value=roomCheck(vision,env.grid,arrival,ref.terrain??[]);
       kept[slot]={ref,key,value};
       return value;
     }
@@ -960,7 +960,7 @@
     // the saved setup of the room being shown; null when it has none
     c.savedCheck=env=>{
       const held=c.latest;
-      if(!dm()||!held||held.url!==host.viewMap()||!held.configuration||!hasSetup(held.configuration.vision))return null;
+      if(!dm()||!held||held.url!==host.viewMap()||!held.configuration||!(hasSetup(held.configuration.vision)||held.configuration.terrain?.some(a=>a.obscured)))return null;
       return checked("saved",held.configuration,held.configuration.vision,env);
     };
     c.savedProblems=()=>{try{const k=c.savedCheck(host.env());return k?k.problems:0;}catch{return 0;}};
