@@ -532,6 +532,7 @@ function addLog(m, old) {
   } else { d.innerHTML = "<u></u><i></i>: <span></span>"; d.querySelector("i").textContent = m.who; d.querySelector("span").textContent = m.text; if (tag(m)) d.className = "private"; }
   const u = d.querySelector("u"); if (u) u.textContent = tag(m) ? `[${tag(m)}] ` : "";
   if (m.sys && m.group) d.textContent = `[group: ${m.groupName}] ${m.text}`;
+  if(isDM()&&m.secret&&m.hazardSave&&typeof hazardSaveControls==="function")hazardSaveControls(d,m.hazardSave);
   $("#log").appendChild(d); $("#log").scrollTop = 1e9;
 }
 
