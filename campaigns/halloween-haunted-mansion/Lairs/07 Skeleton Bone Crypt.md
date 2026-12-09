@@ -42,11 +42,11 @@ D20 result 12; original map 18 x 21. The picture is square, so the grid on the t
 - South stairs: columns 9–10, rows 16–18. The room setup has a closed, unlocked door at their foot (columns 9–10, bottom edge of row 18). No arch is drawn there. No door in this crypt is locked.
 - Central aisle: columns 9–10, rows 8–15. It is the only clean floor, 10 ft wide. A sword lies at column 9, rows 11–12 and a dagger at column 10, row 13.
 - Bone banks: columns 8 and 11, rows 8–14. Low heaps of bones with seated skeletons. These are the low partitions.
-- Stone blocks: tall blocks stand along both sides of the aisle in columns 7 and 12, at rows 5–6, 8, 10, 12, 14 and 15. They block sight and movement. The gaps between them lead into the side bays.
+- Stone blocks: tall blocks stand along both sides of the aisle in columns 7 and 12, at rows 5–6, 8, 10, 12, 14 and 15. They block sight and movement. Low stone rails join them along both sides of the aisle: heroes can see and shoot over the rails but not walk through. The only ways from the aisle into the middle side bays are the gaps at row 12, one on each side.
 - Altar: broad steps at columns 8–11, rows 6–7, and a carved slab at columns 9–10, row 5. A painted skeleton sits behind it in the north central recess, columns 9–10, row 3.
 - Sealed north door with a round seal: columns 9–10, rows 1–2. It is solid wall in the room setup, not an exit.
 - Side bays full of bones: north-west (columns 4–7, rows 4–7), north-east (columns 13–15, rows 4–7), west middle (columns 4–6, rows 9–14) and east middle (columns 13–15, rows 9–14). Stone ledges with carved tablets divide them at columns 4–6, row 8 and columns 13–15, row 8.
-- Wall niches with painted skeletons: columns 2–3 and columns 16–17, down both side walls. They are in the wall and cannot be entered. Every painted skeleton is scenery.
+- Wall niches with painted skeletons: columns 2–3 and columns 16–17, down both side walls. They are in the wall and cannot be entered. The same goes for the two arches with standing skeletons at the top (columns 4–6 and 13–15, rows 1–3) and the two bone pits either side of the stairs (rows 17–18): they are behind solid stone, and rolled Skeletons can climb out of them when the fight starts. Every painted skeleton is scenery.
 - Old shields: columns 7–8, row 17 and column 14, row 16, on the ossuary shelves beside the stairs. The paper masks are not drawn on the map: describe them hanging from these shields.
 - Bone key and lock: not drawn on the map. Describe the key turning in the round seal of the north door, columns 9–10, rows 1–2.
 - Light: no torch or candle is drawn and the room setup has no lights. The crypt is dim.
@@ -95,7 +95,7 @@ North is the top of the original map. Place props and monsters on reachable grid
 | Side niches with printed skeletons (columns 2–3 and 16–17, in the walls) | The painted niches cannot be reached. Mark three reachable niche fronts with matching symbols at column 8, row 9; column 11, row 11; column 11, row 7, and place nameplate tokens at column 5, row 8; column 14, row 8; column 10, row 13. |
 | Bone-covered side bays (columns 4–7 and 13–15, rows 4–7 and 9–14) | Scenery; use a selected bay for Bone Rain when active: columns 5–6, rows 10–11 or columns 13–14, rows 10–11. |
 | North central recess (columns 9–10, row 3) | Skull choir twist only: mark the choir object with its existing AC/HP. |
-| Tall stone blocks (columns 7 and 12, rows 5–6, 8, 10, 12, 14 and 15) | Block sight and movement; the gaps between them lead into the bays. |
+| Tall stone blocks (columns 7 and 12, rows 5–6, 8, 10, 12, 14 and 15) | Block sight and movement; low rails join them, and the only ways into the middle bays are the gaps at row 12 on each side. |
 
 **Run at the table:** Place rolled Skeletons in aisle and accessible niche openings; printed skeletons remain scenery. Players can match plates, destroy choir, scatter remains or fight normally. Repeat Bone Lock at marked niche or altar (use the foot of the altar steps, columns 9–10, row 8); the bone-key arch back to the hall is at the south steps (columns 9–10, row 18).
 
