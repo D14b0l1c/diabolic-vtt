@@ -12,6 +12,7 @@ const MapSetupStatus = require("./engine/map-setup-status.js");
 const MapGrid = require("./engine/map-grid.js");
 const Movement = require("./engine/movement.js");
 const Terrain = require("./engine/terrain.js");
+const DoorInteraction = require("./engine/door-interaction.js");
 const GridStyle = require("./client/grid-style.js");
 const BuildSheet = require("./engine/build-sheet.js");
 const PictureUrl = require("./engine/picture-url.js");
@@ -943,6 +944,73 @@ function drawingsFor(c, sight) {
     return {};
   }
 }
+// Only the selected hero's room; a companion uses its owning hero's sight.
+function doorHero(c) {
+  return state.sheets.find(h=>!h.role&&h.id===c.heroId)||
+    state.sheets.find(h=>!h.role&&h.owner===c.name)||null;
+}
+function doorContext(c) {
+  try {
+    const hero=doorHero(c),url=hero?.room||state.map;
+    if(!hero||!url)return null;
+    const saved=resolvedMapConfig(url),config=saved.configuration;
+    if(saved.warnings.length||!config?.vision.doors.length)return null;
+    const room=catalog().maps.find(m=>m.url===url),cols=state.grid[url]||room?.cols||30;
+    const g=placementGrid(room,cols);
+    if(!g)return null;
+    const grid=g.calibrated?{width:g.width,height:g.height,squareSizePx:g.squareSizePx,offsetXPx:g.offsetXPx,offsetYPx:g.offsetYPx}:{width:g.width,height:g.height,squaresAcross:cols};
+    const tokens=state.tokens.filter(t=>t.map===url&&!t.hidden);
+    const origin=tokens.find(t=>t.sheetId===hero.id);
+    if(!origin)return null;
+    const owned=hero.owner===c.name?tokens.filter(t=>t.sheetId===hero.id||companionOwner(t)===c.name&&companionHero(state.sheets.find(s=>s.id===t.sheetId))===hero):[];
+    const enabled=state.visionEnabled[url]===true,v=enabled?carriedVision(url,mapVision(url)):null;
+    if(enabled&&(!v||v.failed))return null;
+    return {url,hero,config,grid,owned,origin,v,enabled};
+  }catch{return null;}
+}
+function doorVisible(ctx,d) {
+  if(d.secret===true)return false;
+  if(!ctx.enabled)return true;
+  const point=DoorInteraction.midpoint(d),v=ctx.v;
+  if(inHiddenArea(areasFor(ctx.url,v),v,{...point,size:1}))return false;
+  const level=v.engine.classify({position:{x:ctx.origin.x,y:ctx.origin.y},darkvisionFeet:darkvisionFeet(ctx.hero)},point);
+  return level==="bright"||level==="dim";
+}
+// A marker needs only a midpoint, state and an opaque saved id, never the
+// endpoints, flags, other doors or the room configuration.
+function playerDoorsFor(c) {
+  try {
+    const ctx=doorContext(c);if(!ctx)return {};
+    const doors=ctx.config.vision.doors.flatMap((d,i)=>{
+      if(!doorVisible(ctx,d))return [];
+      const token=ctx.owned.find(t=>DoorInteraction.inReach(d,t,ctx.grid));
+      return [{id:ctx.config.doorIds[i],...DoorInteraction.midpoint(d),state:d.state,...(token?{tokenId:token.id}:{})}];
+    });
+    return doors.length?{playerDoors:{map:ctx.url,doors}}:{};
+  }catch{return {};}
+}
+function playerDoorAction(a,who) {
+  const c=clientsForDoor(a.connection,who);
+  if(!c)return;
+  const ctx=doorContext(c);
+  if(!ctx||a.map!==ctx.url||typeof a.id!=="string"||!["open","closed"].includes(a.state))return;
+  const i=ctx.config.doorIds.indexOf(a.id),d=ctx.config.vision.doors[i];
+  if(!d||!doorVisible(ctx,d))return;
+  const token=ctx.owned.find(t=>t.id===a.tokenId);
+  if(!token||!DoorInteraction.inReach(d,token,ctx.grid))return;
+  if(d.locked===true)return {message:"This door is locked."};
+  if(d.state===a.state)return;
+  if(a.state==="closed"&&DoorInteraction.occupied(d,state.tokens.filter(t=>t.map===ctx.url),ctx.grid))return {message:"The doorway is occupied."};
+  const next={...ctx.config,vision:{...ctx.config.vision,doors:ctx.config.vision.doors.map((door,j)=>j===i?{...door,state:a.state}:door)}};
+  const before=mapGridText(ctx.url);
+  writeMapConfiguration(ctx.url,checkedMapSave(ctx.url,next));
+  mapConfigChanged(ctx.url,before,false);
+  broadcastCatalog();broadcast({type:"mapConfiguration"},true);
+  broadcastState();
+}
+function clientsForDoor(id,who) {
+  return typeof id==="string"&&id?[...clients].find(c=>c.id===id&&!c.dm&&c.name===who):null;
+}
 function viewFor(c, sight = sightFor(c)) {
   // a private group chat is its members' business: each screen is sent only the groups its own name is in
   const base = { map: state.map, sheets: c.dm ? state.sheets : playerSheets(sight), grid: state.grid, gridStyle: state.gridStyle, groups: state.groups.filter(g => g && Array.isArray(g.members) && g.members.includes(c.name)), teams: teamsView(), ...carriedLightsFor(c), ...pinsFor(c, sight), ...drawingsFor(c, sight) };
@@ -953,7 +1021,7 @@ function viewFor(c, sight = sightFor(c)) {
   for (const [m, it] of Object.entries(state.init)) init[m] = playerInit(it, sight ? sight.seen.get(m) : undefined);
   // sight: where vision is applied to this screen's room, the shape of what it sees there. Without it everything is shown, as ever.
   // explored: with it, the squares its hero (or the table) has seen there before.
-  return { ...base, tokens, init, ...(sight && sight.at ? { sight: sightShapeFor(...sight.at), explored: exploredFor(...sight.at) } : {}), encounterRolls: state.encounterRolls.filter(r => r.owner === c.name && r.status === "pending" && state.sheets.some(sh => sh.id === r.sheetId && sh.owner === c.name && sh.room === r.map)).map(({id,label,sheetId,expr,adv})=>({id,label,sheetId,expr,adv})), campaign: { round: state.campaign.round },
+  return { ...base, ...playerDoorsFor(c), tokens, init, ...(sight && sight.at ? { sight: sightShapeFor(...sight.at), explored: exploredFor(...sight.at) } : {}), encounterRolls: state.encounterRolls.filter(r => r.owner === c.name && r.status === "pending" && state.sheets.some(sh => sh.id === r.sheetId && sh.owner === c.name && sh.room === r.map)).map(({id,label,sheetId,expr,adv})=>({id,label,sheetId,expr,adv})), campaign: { round: state.campaign.round },
     expedition: playerExpedition(), sent: (state.sent || []).map(({ key, lair, heroes }) => ({ key, lair, heroes })) };
 }
 function send(c, msg) { c.res.write(`data: ${JSON.stringify(msg)}\n\n`); }
@@ -1263,6 +1331,7 @@ function act(a) {
       }
       break; // even a refusal broadcasts the unchanged position
     }
+    case "playerDoor": { if(!dm)return playerDoorAction(a,who); return; }
     case "update": {
       const t = state.tokens.find(t => t.id === a.id); if (!t) return;
       if ("size" in a) t.size = within(a.size, 0.5, 6, within(t.size, 0.5, 6, 1));
@@ -1283,7 +1352,7 @@ function act(a) {
       c.heroPick = ++heroPicks;
       presence();
       const maps = visionMaps();
-      if (maps.size) { explore(maps); send(c, { type: "state", state: viewFor(c, sightFor(c, maps)) }); } // where vision is applied, this screen's view just changed
+      explore(maps); send(c, { type: "state", state: viewFor(c, sightFor(c, maps)) }); // the selected room and its door markers may change even with vision off
       return;
     }
     // ----- expedition groups: the DM gives each hero a group number (1-6); it is stored with the game -----
