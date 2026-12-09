@@ -470,9 +470,13 @@ A few things to know:
 
 The **Findings** column counts likely mistakes in the saved setup: redundant walls with the same blocking properties and open doors still marked secret. A dash means **No likely mistakes found**; a **?** means there is no readable setup to check. Select a count to open a row below that room with the messages, and select it again to close the row. These findings are for the DM only, do not affect Done or the overall total, and do not change anything. The check does not guess whether a small wall, detached opening or outdoor feature is a mistake.
 
+Select **Report** in a room’s Done cell to open a read-only plain-text report of the last check, including every step, its note, the Done count and the findings. Select and copy the text using your browser’s normal copy command; select Report again to close it. Reports include a DM-only warning about secret-door information, so review them before sharing. Starting another check immediately removes the old table, including any open room reports and findings. This does not ask the server again or change the saved setup.
+
 Select **Report** in a room’s Done cell to open a read-only plain-text report of the last check, including every step, its note, the Done count and the findings. Select and copy the text using your browser’s normal copy command; select Report again to close it. Reports are for the DM and may contain secret-door information, so review them before sharing. This does not ask the server again or change the saved setup.
 
 Hold the pointer over **Done** or open **Report** to see **Next**, a suggested action for the first unfinished basic step in order: grid, outer walls, inner walls, doors, lights, room light and vision. An unchecked step suggests verifying its inputs first. This is guidance only: do not add partitions, doors or lights a room does not need, and leave vision off if that is your intention. Optional steps and findings are not part of this suggested sequence, and the suggestion does not change completion totals.
+
+Choose **Report for every room** below the table to open one read-only text box for the whole game. It starts with the overall line and one DM-only warning about secret doors, then lists the room reports (including Next) in table order, separated by blank lines. A room without a readable setup is named on its own line. Copy the text with your usual copy command, or select the button again to close it. Starting another check clears the report immediately, even if the check fails. Nothing is fetched again when opening the report and no setup changes.
 
 ## What is not built yet
 
