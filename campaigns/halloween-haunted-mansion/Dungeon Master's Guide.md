@@ -47,7 +47,7 @@ Confirm 2014 characters starting at levels 1–4, horror boundaries, sheets and 
 
 - A cocked die, a die off the table, or a roll before the plan is declared is invalid; correct it without penalty. For accidental duplicate physical or digital rolls, retain the first valid recorded result. Natural 1 and 20 select doors 01 and 20 normally.
 - The Devil's Die is a destination selector, not an attack, check or save. No advantage, disadvantage, Inspiration, magic or other reroll abilities apply. Deliberate attempts to change a committed plan or result are refused and may forfeit the short rest.
-- Tactical retreat within a lair is allowed; voluntary abandonment to return to the hall is not. The mansion releases successful expeditions and the DM resolves recovery of fallen heroes. All groups resolve before the next expedition round.
+- Tactical retreat within a lair is allowed; voluntary abandonment to return to the hall is not. Exits stay sealed until every monster in the lair is cleared; a hero who goes through one early reappears at the room's entry squares. The mansion releases successful expeditions and the DM resolves recovery of fallen heroes. All groups resolve before the next expedition round.
 
 - Penalize deliberate manipulation or refusal after commitment once per meaningful violation: enforce original groups and destinations, shared trust −1, and forfeit the offending group's short rest. No penalty for genuine physical or technical errors. If no plan is declared after one real-time minute, Alistair rolls for the whole party before any valid commitment.
 - Merge all matching destinations before generating encounters. Freeze encounter scaling during simultaneous fights. Add the D4 monster quantities from each original group; each rolls its own twist, identical effects apply once. Award one Essence per successful committed roll.
@@ -63,6 +63,10 @@ Alistair's hospitality loophole permits candy and vials irrespective of trust. K
 
 ## Essence and corruption
 DC 15 Wisdom containment, voluntary consumption permitted. Consumed powers and marks accumulate, no identical type twice per hero. If no eligible collector remains, bottle without a save. Five distinct bottled types only; spare duplicates may be used for resurrection. Corruption stages 0–5+ are descriptive, no extra mechanical penalties. Full original player powers and legacy boss powers: [[Essence]] (DM only); use [[Umbraeth Essence Powers]] for actual scaled boss powers.
+
+**Where the Essence is.** In every lair the Essence is trapped inside one painted object in the room; the lair note names the object, its squares and how to release it. Heroes can find and release it at any time during the visit, before, during or after the fight.
+**Sealed exits.** Nobody leaves a lair until all of its monsters are cleared. A hero who goes through an exit while monsters remain reappears back inside the room, at the entry squares.
+Awards do not change: one Essence per successful committed roll, containment resolved at reunion, and clues follow their own milestone rules.
 
 ## Death
 Confirmed death removes personal Treats, absorbed powers and marks; retain shared Tricks, levels, equipment and bottles. No repeat hidden candy reward. Shadeclaw recalls dead solo heroes automatically; surviving companions recover group bodies; entire failed split groups may be recalled. No unearned Essence. Entire party death ends campaign. Alistair preserves bodies in stasis; sacrifice one bottle per resurrection before summoning, revive at half maximum HP rounded down (minimum 1). No extra clock cost. Losing the last bottle of a type reduces progress; highest milestone never repeats. No Alistair resurrection during final combat. Reveal revival options when relevant.
