@@ -2445,21 +2445,27 @@ function mapSetupsApply(jobs) {
 // it (one that cannot be read counts as none; campaign defaults are not looked at), and nothing is written or filled in.
 function mapSetupsStatus() {
   const list=[], maps=catalog().maps.map(m=>{
-    const {configuration:config,warnings}=MapConfiguration.resolveConfiguration(m.url,()=>readMapConfigFile(mapConfigFile(m.url)),()=>null);
+    const {configuration:config,source:setupSource,warnings}=resolvedMapConfig(m.url);
     // the picture's own size with the squares across recorded for this map: the DM's choice, else the room note's
     const cols=state.grid[m.url] || m.cols;
     const grid=knownGridDimensions(m) ? {width:m.width,height:m.height,...(cols ? {squaresAcross:cols} : {})} : undefined;
     const s=MapSetupStatus.status({map:m.url,config,grid,visionEnabled:state.visionEnabled[m.url],pins:state.pins?.[m.url],areas:state.revealAreas[m.url]});
     const findings=config?MapSetupLint.lint({configuration:config,grid}):null;
     // a readable setup that is too detailed for sight in play: a finding, and the vision step is not done, with the reason
-    if(config&&warnings.length)for(const message of warnings)findings.push({code:"effective-geometry",message});
-    if(config&&warnings.length){
-      const vision=s.steps.find(x=>x.key==="vision");
-      if(vision){vision.done=false;vision.note=warnings.join("; ");}
+    // A rejected override can fall back to a valid shipped setup; only the
+    // effective envelope's play validation can mark sight as blocked.
+    if(config){
+      try { MapConfiguration.validatePlay(config); }
+      catch(e){
+        const message=setupSource+": "+e.message;
+        findings.push({code:"effective-geometry",message});
+        const vision=s.steps.find(x=>x.key==="vision");
+        if(vision){vision.done=false;vision.note=message;}
+      }
     }
     list.push(s);
     const setupState=config?"readable":warnings.length?"unreadable":"missing";
-    return {map:m.url,name:m.name,steps:s.steps,findings,setupState};
+    return {map:m.url,name:m.name,steps:s.steps,findings,setupState,setupSource};
   });
   return {maps,summary:MapSetupStatus.summary(list)};
 }

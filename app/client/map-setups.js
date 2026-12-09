@@ -126,7 +126,7 @@
     }
     return "The basic setup steps are complete; review any findings and optional features as needed.";
   }
-  const FILTERS=Object.freeze([["all","All rooms"],["work","Needs work"],["findings","With findings"],["unreadable","Unreadable"],["missing","Not set up yet"],["readable","Set up"],["notReady","Not ready to play"]].map(Object.freeze));
+  const FILTERS=Object.freeze([["all","All rooms"],["work","Needs work"],["findings","With findings"],["unreadable","Unreadable"],["missing","Not set up yet"],["readable","Set up"],["notReady","Not ready to play"],["override","This game’s saved setup"],["campaign","The campaign’s shipped setup"]].map(Object.freeze));
   function matchesRoom(room,filter){
     if(filter==="work")return NEXT.some(([key])=>{
       const s=list(room&&room.steps).find(x=>x&&x.key===key);
@@ -137,6 +137,7 @@
     if(filter==="missing")return room?.setupState==="missing";
     if(filter==="readable")return room?.setupState==="readable";
     if(filter==="notReady")return !!readinessReason(room);
+    if(filter==="override"||filter==="campaign")return room?.setupState==="readable"&&room.setupSource===filter;
     return true;
   }
   // Navigate in the full checked map order, independent of the visible filter.
@@ -163,14 +164,18 @@
       default:return "Setup state unknown";
     }
   }
-  const COVERAGE=Object.freeze([["readable","set up"],["missing","not set up yet"],["unreadable","unreadable"]].map(Object.freeze));
+  function setupSourceLabel(room){
+    if(room?.setupState!=="readable")return "";
+    return room.setupSource==="override"?"This game’s saved setup":room.setupSource==="campaign"?"The campaign’s shipped setup":"Setup source unknown";
+  }
+  const COVERAGE=Object.freeze([["readable","set up"],["missing","not set up yet"],["unreadable","unreadable"],["override","using this game’s saved setup"],["campaign","using the campaign’s shipped setup"]].map(Object.freeze));
   function coverage(answer){
     const maps=list(answer&&answer.maps).filter(m=>m&&typeof m==="object");
     const entries=COVERAGE.map(([filter,label])=>{
       const count=maps.filter(m=>matchesRoom(m,filter)).length;
       return {filter,count,text:rooms(count)+" "+label};
     });
-    const unknown=maps.length-entries.reduce((sum,e)=>sum+e.count,0);
+    const unknown=maps.length-entries.slice(0,3).reduce((sum,e)=>sum+e.count,0);
     return {entries,unknownText:unknown?rooms(unknown)+" with unknown setup state":""};
   }
   function coverageLine(answer){
@@ -216,7 +221,9 @@
     const steps=list(room&&room.steps),lines=["Room setup report: "+String(room&&room.name||"")];
     if(includeWarning)lines.push(REPORT_WARNING,FINDINGS_EXPLANATION);
     const reason=readinessReason(room);
-    lines.push("Setup state: "+setupStateLabel(room),"Readiness: "+(reason?"Not ready — "+reason:"Ready to play."),"Done: "+(progress(entry)||"?"),"Next: "+nextStep(steps));
+    lines.push("Setup state: "+setupStateLabel(room));
+    const source=setupSourceLabel(room);if(source)lines.push("Setup source: "+source);
+    lines.push("Readiness: "+(reason?"Not ready — "+reason:"Ready to play."),"Done: "+(progress(entry)||"?"),"Next: "+nextStep(steps));
     for(const [key,label] of STEPS){
       const c=cell(steps.find(s=>s&&s.key===key));
       lines.push(label+": "+c.text+(c.title?" — "+c.title:""));
@@ -238,7 +245,7 @@
     const unsure=maps.some(m=>STEPS.some(([key])=>cell(list(m&&m.steps).find(s=>s&&s.key===key)).text==="?"));
     return "Overall: "+(progress(sum)||"?")+" steps done in "+rooms(maps.length)+"."+(unsure?" A ? is a step that could not be checked; it is not counted.":"");
   }
-  return Object.freeze({MAX_BYTES,FILE:"map-setups.json",summary,canLoad,question,result,blocked,tooBig,STEPS,SHORT_HEADINGS,cell,stepState,stepSummary,readinessReason,readiness,readinessLine,readinessReport,findingsCell,FINDINGS_EXPLANATION,setupStateLabel,coverage,coverageLine,sortedRooms,sortDescription,progress,nextStep,FILTERS,matchesRoom,workRoom,filterNote,roomReport,allRoomsReport,overall});
+  return Object.freeze({MAX_BYTES,FILE:"map-setups.json",summary,canLoad,question,result,blocked,tooBig,STEPS,SHORT_HEADINGS,cell,stepState,stepSummary,readinessReason,readiness,readinessLine,readinessReport,findingsCell,FINDINGS_EXPLANATION,setupStateLabel,setupSourceLabel,coverage,coverageLine,sortedRooms,sortDescription,progress,nextStep,FILTERS,matchesRoom,workRoom,filterNote,roomReport,allRoomsReport,overall});
 });
 
 // ---------- the page ----------
@@ -533,7 +540,8 @@
     const marker=make("small","Viewing");marker.hidden=true;
     const reason=MapSetupsUI.readinessReason(room),ready=make(reason?"button":"small",reason?"Not ready to play":"Ready to play",reason);
     if(reason){ready.type="button";ready.className="mini";ready.setAttribute("aria-label",full+": Not ready to play; show reason");bindNote(ready,td,room,full+" — Readiness: "+reason); }
-    td.append(b,state,marker,ready);
+    const source=make("small",MapSetupsUI.setupSourceLabel(room));source.hidden=!source.textContent;
+    td.append(b,state,marker,ready,source);
     return td;
   }
   function findings(room){
