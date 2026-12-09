@@ -29,7 +29,7 @@ Each expedition round costs 30 minutes total, even if the party splits or fails.
 
 - A cocked die, a die off the table, or a roll before the plan is declared is invalid; correct it without penalty. For accidental duplicate physical or digital rolls, retain the first valid recorded result. Natural 1 and 20 select doors 01 and 20 normally.
 - The Devil's Die is a destination selector, not an attack, check or save. No advantage, disadvantage, Inspiration, magic or other reroll abilities apply. Deliberate attempts to change a committed plan or result are refused and may forfeit the short rest.
-- Tactical retreat within a lair is allowed; voluntary abandonment to return to the hall is not. The mansion releases successful expeditions and the DM resolves recovery of fallen heroes. All groups resolve before the next expedition round.
+- Tactical retreat within a lair is allowed; voluntary abandonment to return to the hall is not. Exits stay sealed until every monster in the lair is cleared; a hero who goes through one early is returned to the nearest open square just inside that exit door. The mansion releases successful expeditions and the DM resolves recovery of fallen heroes. All groups resolve before the next expedition round.
 
 ## Evil Essences
 Alistair, the mansion's butler, gives the party empty vials. Choose a collector: voluntarily consume the Essence or attempt a DC 15 Wisdom saving throw. Success bottles it; failure consumes it. Consumption grants a power and mark but removes the Essence from the summoning inventory. Only distinct bottled types count; duplicate bottles are spares. A hero cannot absorb a type they already possess. Different absorbed powers accumulate with their original usage limits. The DM reveals powers as acquired.
