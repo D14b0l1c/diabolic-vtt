@@ -937,6 +937,26 @@
       }catch(e){c.notice="The editor could not open. "+plain(e);return false;}
       finally{c.busy=false;draw();}
     };
+    // Saved finding indices are meaningful only in a clean editor for the named room.
+    c.findFinding=async(url,kind,index,navigate)=>{
+      if(!dm()||!["wall","door","window","light","area"].includes(kind)||!Number.isSafeInteger(index)||index<0||c.busy||c.dirty()||c.session?.external||c.session?.saving||c.session?.alignment)return false;
+      if(host.viewMap()!==url){
+        if(typeof navigate!=="function")return false;
+        if(c.session)c.close();
+        navigate(url);
+        if(host.viewMap()!==url)return false;
+      }
+      if(!c.session&&!await c.open())return false;
+      const s=c.session;
+      if(!dm()||!s||s.url!==url||host.viewMap()!==url||c.dirty()||s.external||s.saving||s.alignment)return false;
+      try{
+        const v=await load(url);
+        if(!dm()||c.session!==s||host.viewMap()!==url||c.dirty()||s.external||s.saving||s.alignment)return false;
+        receive(s,v.configuration||null);s.revision=revisionOf(v);
+        if(s.external||!resolve(s.S.doc,{kind,index})){draw();return false;}
+        c.dispatch({type:"pick",kind,index});return true;
+      }catch(e){return false;}
+    };
     c.dispatch=ev=>{
       const s=c.session;
       if(!dm()||!s||s.saving)return;

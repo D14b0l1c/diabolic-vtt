@@ -184,7 +184,7 @@ test("the block has the button, the table in a box that scrolls sideways and the
 });
 
 // The page part in a context of stand-in pieces. answer: what the server says, as [status, body].
-function page({ dm = true, answer = [200, ANSWER], jump = true } = {}) {
+function page({ dm = true, answer = [200, ANSWER], jump = true, editor = null } = {}) {
   const p = { calls: [], jumps: [], dm, answer, current: null, stay: false };
   const element = tag => ({ tag, children: [], textContent: "", title: "", disabled: false, attrs: {},
     setAttribute(k, v) { this.attrs[k] = String(v); },
@@ -202,6 +202,7 @@ function page({ dm = true, answer = [200, ANSWER], jump = true } = {}) {
     MutationObserver: class { constructor(callback){this.callback=callback;} observe(node,options){p.observers.push({node,options,callback:this.callback});} },
     me: { role: "dm", name: "Test DM" }, $: sel => p.el[sel.slice(1)], isDM: () => p.dm, document: { createElement: element },
     ...(jump ? { viewMap: () => p.current, jumpTo: url => { p.jumps.push(url); if(!p.stay)p.current=url; } } : {}),
+    ...(editor ? {MapEditorPanel:editor} : {}),
     fetch: async (url, options = {}) => { p.calls.push(JSON.parse(JSON.stringify({ url, method: options.method || "GET", headers: options.headers }))); return reply(...p.answer); },
   });
   vm.runInContext(source, ctx);
@@ -803,4 +804,18 @@ test("keyboard-reachable sort headings retain filter, notes, detail rows, report
   assert.equal(note.textContent,"Sort: Room — map order.");
   assert.equal(p.rows()[1].children[0].children[0].textContent,"Hall");
   assert.equal(p.calls.length,2);
+});
+
+test("actionable findings recheck and navigate by structured index, never by message text",async()=>{
+ const f={code:"covered-wall",kind:"wall",index:2,message:"Remove wall 3 because wall 1 already covers it."};
+ const answer={...ANSWER,maps:ANSWER.maps.map((m,i)=>i===0?{...m,findings:[f]}:m)};
+ const found=[],editor={dirty:()=>false,findFinding:async(map,kind,index)=>{found.push([map,kind,index]);return true;}};
+ const p=page({answer:[200,answer],editor});await p.press();
+ p.rows()[1].children[1+KEYS.length].children[0].onclick();
+ const li=p.rows()[2].children[0].children[0].children[0],go=li.children[0],note=li.children[1];
+ assert.equal(li.textContent,f.message);assert.equal(go.textContent,"Find wall 3 in editor");
+ await go.onclick();assert.deepEqual(found,[[answer.maps[0].map,"wall",2]]);assert.equal(p.calls.length,2);
+ p.answer=[200,ANSWER];await go.onclick();assert.equal(found.length,1);assert.match(note.textContent,/finding changed/);
+ editor.dirty=()=>true;await go.onclick();assert.match(note.textContent,/Finish or close/);assert.equal(p.calls.length,3);
+ p.dm=false;await go.onclick();assert.equal(p.calls.length,3);
 });

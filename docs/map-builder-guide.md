@@ -212,6 +212,8 @@ In Select / Move, drag from empty ground to draw a dashed selection box. On rele
 
 Select one or more walls or windows and choose **Split at crossings** to cut them where another wall, window or door meets their interior. Both ends of a collinear overlap are considered if inside the selected line. Cuts too close to an end or a previous accepted cut are skipped using the editor's eight-screen-pixel snap distance; no short pieces or gaps are created. The original direction, blocking properties and one-way side stay on each piece. Doors, lights and their IDs are unchanged. The resulting pieces are selected, and the entire operation is one undo step; if the resulting drawing exceeds a room limit, nothing changes.
 
+In Check room setups, expand a room's Findings and choose **Find wall 3 in editor** (or the corresponding item name and number) beside a finding. The editor checks that the finding is still reported, views the named room without moving heroes and selects the referenced item in a clean drawing. Finish or close an unsaved or conflicted editor first; if the finding changed, check room setups again. Finding an item does not repair or delete it, change any IDs, or create an undo step. Review the highlighted item before deciding what to change.
+
 ## Limits
 
 These are the limits described in [Vision engine](vision-engine.md).
@@ -468,12 +470,6 @@ A tick means the step is done and a dash means it is not done or not needed; a n
 
 Choose a room's name to view that map. The heroes stay where they are, as when you pick a map from the list. **Previous room needing work** and **Next room needing work** cycle through rooms matching Needs work in map-list order from the last check, regardless of the Show filter, without changing the players' views; check again after saving changes. Beside each room name, the table shows Set up, Not set up yet or Unreadable from the last check, also included in the reports, and marks the map you are currently viewing. Use the column heading buttons (including Setup state beside Room) to sort the table, with the order shown in words and kept when checking again; Room restores map order, which is always used by Previous, Next and the reports.
 
-A few things to know:
-
-- Only setups you saved in this game are looked at. If a room has no readable saved wall and light setup, Outer, Inner, Doors, Lights, Room light and One-way show a dash with the note **Not set up yet**. Grid, Vision, Pins and Areas are still checked from their own recorded information.
-- Changes in an open wall editor that you have not saved are not counted.
-- A dash is not a fault. Not every room needs doors, one-way walls, pins or hand-made areas.
-
 The **Findings** column counts likely mistakes in the saved setup: redundant walls with the same blocking properties and open doors still marked secret. **Check this room** in the editor gives fuller advice for one room, including things that may be intentional and are not counted as Findings. A dash means **No likely mistakes found**; a **?** means there is no readable setup to check. Select a count to open a row below that room with the messages, and select it again to close the row. These findings are for the DM only, do not affect Done or the overall total, and do not change anything. The check does not guess whether a small wall, detached opening or outdoor feature is a mistake.
 
 Use **Show** above the table to choose **All rooms** (the default), **Needs work**, **With findings**, **Unreadable**, or **Not set up yet**. Needs work shows rooms with an unfinished or unchecked basic setup step, excluding steps marked Not needed. With findings shows rooms with at least one likely mistake; Unreadable shows saved setups that could not be read, and Not set up yet shows rooms with nothing saved. Filtering only hides room rows; the overall totals and Report for every room still cover every room in the game. Open details close when their room is hidden. Your selected filter stays in place when you check again. If no rooms match, a message tells you so. Filtering changes nothing in the saved setup and does not contact the server.
@@ -485,6 +481,12 @@ Select **Report** in a room’s Done cell to open a read-only plain-text report 
 Hold the pointer over **Done** or open **Report** to see **Next**, a suggested action for the first unfinished basic step in order: grid, outer walls, inner walls, doors, lights, room light and vision. An unchecked step suggests verifying its inputs first. This is guidance only: do not add partitions, doors or lights a room does not need, and leave vision off if that is your intention. Optional steps and findings are not part of this suggested sequence, and the suggestion does not change completion totals.
 
 Choose **Report for every room** below the table to open one read-only text box for the whole game. It starts with the overall line and one DM-only warning about secret doors, then lists the room reports (including Next) in table order, separated by blank lines. A room without a readable setup is named on its own line. Copy the text with your usual copy command, or select the button again to close it. Starting another check clears the report immediately, even if the check fails. Nothing is fetched again when opening the report and no setup changes.
+
+A few things to know:
+
+- Only setups you saved in this game are looked at. If a room has no readable saved wall and light setup, Outer, Inner, Doors, Lights, Room light and One-way show a dash with the note **Not set up yet**. Grid, Vision, Pins and Areas are still checked from their own recorded information.
+- Changes in an open wall editor that you have not saved are not counted.
+- A dash is not a fault. Not every room needs doors, one-way walls, pins or hand-made areas.
 
 ## What is not built yet
 

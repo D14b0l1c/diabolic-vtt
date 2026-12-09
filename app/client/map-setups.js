@@ -401,6 +401,33 @@
       cell.colSpan=MapSetupsUI.STEPS.length+3;
       const ul=make("ul","");
       for(const f of room.findings)ul.append(make("li",f.message));
+      for(const [i,f] of room.findings.entries()){
+        const li=ul.children[i];
+        if(typeof MapEditorPanel==="object"&&typeof MapEditorPanel.findFinding==="function"&&typeof jumpTo==="function"&&["wall","door","window","light","area"].includes(f.kind)&&Number.isSafeInteger(f.index)&&f.index>=0){
+          const go=make("button","Find "+f.kind+" "+(f.index+1)+" in editor");
+          go.type="button";go.className="mini";
+          const note=make("small","");
+          go.onclick=async()=>{
+            if(!dm()||check.disabled||go.disabled||!details||td.parentNode?.parentNode!==table||td.parentNode.hidden)return;
+            const p=MapEditorPanel;
+            if(p.dirty()||p.session?.external||p.session?.saving||p.session?.alignment||p.busy){note.textContent="Finish or close the current editor before finding a saved item.";return;}
+            go.disabled=true;note.textContent="";
+            try{
+              // Findings are positional references: recheck before using one.
+              const r=await fetch("/api/map-setups/status",{headers:{"X-Role":me.role,"X-Name":me.name}});
+              if(!r.ok)throw Error(await r.text());
+              const answer=await r.json(),current=answer.maps?.find(m=>m.map===room.map);
+              if(!current?.findings?.some(x=>x.code===f.code&&x.kind===f.kind&&x.index===f.index&&x.message===f.message)){
+                note.textContent="This finding changed; check room setups again.";return;
+              }
+              if(!dm()||!details||td.parentNode?.parentNode!==table||td.parentNode.hidden||check.disabled)return;
+              if(!await p.findFinding(room.map,f.kind,f.index,jumpTo))note.textContent="Could not find the saved item; close the editor and check room setups again.";
+            }catch(e){note.textContent="Could not recheck the finding: "+e.message;}
+            finally{go.disabled=false;}
+          };
+          li.append(go,note);
+        }
+      }
       cell.append(ul);
       details=row([cell]);
       table.insertBefore(details,td.parentNode.nextSibling);
