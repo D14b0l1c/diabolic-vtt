@@ -535,3 +535,18 @@ img.note-img { max-width: 100%; height: auto; border-radius: 4px; }
 #heroPreview { margin-top: 6px; } #heroPreview small { display: block; margin: 4px 0; }
 #heroPreviewPick:focus-visible, #heroPreviewBack:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .token.unseen { opacity: .35; }
+
+/* Map editor groups use the room setup controls' bounded wrapping pattern. */
+#mapEditorControls, #mapEditorPanel { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; min-width: 0; max-width: 100%; overflow-wrap: anywhere; margin: 8px 0; }
+#mapEditor .setup-control-group { min-width: 0; max-width: 100%; padding: 6px; border: 1px solid var(--line); border-radius: 6px; }
+#mapEditor .setup-control-heading { display: block; margin-bottom: 4px; font-size: 12px; }
+#mapEditor .setup-control-actions { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; min-width: 0; max-width: 100%; }
+#mapEditor .setup-control-actions > :not(button) { flex: 0 0 100%; min-width: 0; max-width: 100%; }
+#mapEditor button, #mapEditor select, #mapEditor input { min-width: 0; max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
+#mapEditor .setup-control-actions label { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; min-width: 0; max-width: 100%; }
+#mapEditor .setup-control-actions label > input[type="checkbox"] { flex: none; }
+#mapEditor .setup-control-actions .gridrow, #mapEditorRoomNav, #mapEditor [aria-label="Show drawing geometry"] { display: flex; flex-wrap: wrap; gap: 4px; min-width: 0; max-width: 100%; }
+#mapEditorRoomNav small, #mapEditor [aria-label="Show drawing geometry"] > small { flex: 0 0 100%; }
+#mapEditorTools, #mapEditorSelection, #mapEditorCheck, #mapEditorCheckRows { min-width: 0; max-width: 100%; }
+#mapEditorRecoveryGroup:not(:has(button:not([hidden]), small:not(:empty))) { display: none; }
+#mapEditor .setup-control-actions input:not([type="checkbox"]):not([type="number"]) { width: 100%; }
