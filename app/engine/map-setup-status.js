@@ -72,20 +72,32 @@
         outer=v.walls.length?unknown("outerWalls","A usable grid is needed to judge picture edges."):step("outerWalls",false,0,"No outer walls are recorded.");
         inner=v.walls.length?unknown("innerWalls","A usable grid is needed to distinguish inner walls."):amount("innerWalls",0,"inner wall");
       }else{
-        const edges=new Set();let inside=0;
+        const edges=new Set(),outerWalls=new Set(),outerWindowSet=new Set();
         for(const w of v.walls){
           const sides=edgeNames(w,g);
-          if(!sides.length)inside++;
+          if(sides.length)outerWalls.add(w);
           for(const side of sides)edges.add(side);
         }
+        for(const w of v.windows)if(edgeNames(w,g).length)outerWindowSet.add(w);
         // A building drawn inside the picture's margin: its joined walls,
         // doors and windows close an outline around at least half of the picture.
         let closed=false;
-        try{closed=edges.size<4&&Check.regions(v.walls,[...v.doors,...v.windows]).some(r=>r.outline>=.5);}catch{}
+        if(edges.size<4)try{
+          // Windows are movement boundaries too. Pass them as wall lines
+          // here only, so each outer piece retains its original segment.
+          const regions=Check.regions([...v.walls,...v.windows],v.doors);
+          const shell=regions.filter(r=>r.outline>=.5).reduce((best,r)=>!best||r.outline>best.outline?r:best,null);
+          if(shell){
+            closed=true;
+            const boundary=new Set(regions.filter(r=>r.group===shell.group).flatMap(r=>r.edges.filter(e=>e.outer).map(e=>e.wall)));
+            for(const w of v.walls)if(boundary.has(w))outerWalls.add(w);
+            for(const w of v.windows)if(boundary.has(w))outerWindowSet.add(w);
+          }
+        }catch{}
         outer=closed?step("outerWalls",true,4,"A closed outer wall is drawn inside the picture edge."):
           step("outerWalls",edges.size===4,edges.size,edges.size+" of 4 picture edges have walls.");
-        inner=amount("innerWalls",inside,"inner wall");
-        const outerWindows=v.windows.filter(w=>edgeNames(w,g).length>0).length;
+        inner=amount("innerWalls",v.walls.length-outerWalls.size,"inner wall");
+        const outerWindows=outerWindowSet.size;
         const innerWindows=v.windows.length-outerWindows;
         for(const [result,n,where] of [[outer,outerWindows,"outer"],[inner,innerWindows,"inner"]]){
           if(n)result.note+=" "+n+(n===1?" window is":" windows are")+" in the "+where+" walls.";
