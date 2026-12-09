@@ -161,3 +161,29 @@ test("wall-body snap is a fallback behind existing endpoints and grid points",()
   assert.deepEqual(E.snap(p(.326,.24),grid,"crossing",{...opts,excludeWall:0}),p(.35,.2));
   assert.deepEqual(E.snap(p(.326,.24),grid,"crossing",{...opts,tolerancePx:4}),p(.35,.2));
 });
+
+test("wall properties load canonically, survive copies and history, and drop on conversion",()=>{
+ for(const flag of ["blocksSight","blocksMovement"]){
+  const other=flag==="blocksSight"?"blocksMovement":"blocksSight";
+  const e=blank();e.vision.walls=[{a:p(.25,.25),b:p(.75,.25),blocks:"right",[flag]:false,[other]:true}];
+  const d=valid(E.create(e)),w=d.current.vision.walls[0];
+  assert.equal(w[flag],false);assert.equal(Object.hasOwn(w,other),false);
+  assert.throws(()=>E.setWallFlag(d,0,other,false),{message:"A wall must stop sight or movement."});
+  assert.equal(E.setWallFlag(d,0,flag,false),d);
+  const restored=apply(d,E.setWallFlag,0,flag,true);
+  assert.equal(Object.hasOwn(restored.current.vision.walls[0],flag),false);
+  assert.equal(E.undo(restored).current,d.current);
+  assert.equal(E.redo(E.undo(restored)).current,restored.current);
+  let moved=apply(d,E.moveEndpoint,ref("wall",0),"b",p(.875,.25));
+  moved=apply(moved,E.moveSegment,ref("wall",0),{dx:0,dy:.25});
+  const split=apply(moved,E.splitSegment,ref("wall",0),.5);
+  assert.ok(split.current.vision.walls.every(w=>w[flag]===false&&w.blocks==="right"));
+  for(const kind of ["door","window"]){
+   const converted=apply(split,E.convertSegment,ref("wall",0),kind);
+   const item=converted.current.vision[kind+"s"][0];
+   assert.equal(Object.hasOwn(item,flag),false);assert.equal(Object.hasOwn(item,"blocks"),false);
+   assert.equal(E.undo(converted).current,split.current);
+   assert.equal(E.redo(E.undo(converted)).current,converted.current);
+  }
+ }
+});

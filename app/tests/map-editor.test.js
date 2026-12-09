@@ -1945,3 +1945,84 @@ test("opening the wall editor dismisses the monster card, closing does not", asy
   p.part("Cancel").onclick();
   assert.equal(calls, 1);
 });
+
+test("wall checkboxes are one edit each, reject neither, and retain selection through history",()=>{
+ const env=room(1000,500),wall={a:{x:.1,y:.5},b:{x:.9,y:.5}};
+ const stored={version:1,map:URL_START,doorIds:[],lightIds:[],vision:{ambient:"bright",walls:[wall],doors:[],windows:[],lights:[]}};
+ const base=click(fresh(URL_START,stored),env,500,250);
+ assert.deepEqual(Editor.panelModel(base).selection.wall,{oneWay:false,blocksSight:true,blocksMovement:true});
+ for(const [flag,other,label,dash] of [["blocksSight","blocksMovement","stops movement only","14 5"],["blocksMovement","blocksSight","stops sight only","1 5"]]){
+  const S=send(base,env,{type:"wallFlag",flag,value:false});
+  assert.equal(S.doc.past.length,1);
+  assert.equal(Editor.panelModel(S).selection.label,"Wall selected ("+label+")");
+  assert.equal(Editor.panelModel(S).selection.wall[flag],false);
+  const line=Editor.drawList(S,env).find(d=>d.role==="wall");
+  assert.equal(line.stroke,Editor.COLOURS.wall);assert.equal(line.dash,dash);
+  assert.ok(Editor.svgMarkup([line]).includes('stroke-dasharray="'+dash+'"'));
+  const refused=send(S,env,{type:"wallFlag",flag:other,value:false});
+  assert.equal(refused.doc,S.doc);
+  assert.equal(Editor.status(refused).warning,"A wall must stop sight or movement.");
+  const U=send(S,env,{type:"undo"});
+  assert.equal(Editor.panelModel(U).selection.label,"Wall selected");
+  assert.equal(send(U,env,{type:"redo"}).doc.current,S.doc.current);
+  const T=send(S,env,{type:"wallFlag",flag,value:true});
+  assert.deepEqual(vision(T).walls,[wall]);
+ }
+});
+
+test("button and drawn openings preserve properties on every overlapping wall remnant",()=>{
+ const env=room(1000,500,{squareSizePx:50,offsetXPx:0,offsetYPx:0});
+ const wall=(a,b,flag)=>({a:{x:a,y:.5},b:{x:b,y:.5},blocks:"right",[flag]:false});
+ const walls=[wall(.1,.9,"blocksSight"),wall(.8,.2,"blocksMovement")];
+ const stored={version:1,map:URL_START,doorIds:[],lightIds:[],vision:{ambient:"bright",walls,doors:[],windows:[],lights:[]}};
+ const base=fresh(URL_START,stored);
+ for(const kind of ["door","window"])for(const drawn of [false,true]){
+  let S;
+  if(drawn){S=send(base,env,{type:"tool",tool:kind});S=click(S,env,450,250);S=click(S,env,550,250);}
+  else S=send(click(base,env,500,250),env,{type:kind==="door"?"split":"splitWindow"});
+  const v=vision(S);assert.equal(v.walls.length,4);
+  assert.equal(v.walls.filter(w=>w.blocksSight===false&&w.blocks==="right").length,2);
+  assert.equal(v.walls.filter(w=>w.blocksMovement===false&&w.blocks==="right").length,2);
+  assert.equal(v[kind+"s"].length,1);
+  for(const flag of ["blocksSight","blocksMovement","blocks"])assert.equal(Object.hasOwn(v[kind+"s"][0],flag),false);
+  assert.equal(S.doc.past.length,1);
+  const U=send(S,env,{type:"undo"});assert.deepEqual(U.doc.current,base.doc.current);
+  assert.equal(send(U,env,{type:"redo"}).doc.current,S.doc.current);
+ }
+});
+
+test("room check uses movement boundaries and sight walls for lights",()=>{
+ const env=room(1000,500),p=(x,y)=>({x,y});
+ const corners=[p(.2,.2),p(.6,.2),p(.6,.8),p(.2,.8)];
+ const walls=corners.map((a,i)=>({a,b:corners[(i+1)%4],...(i===0?{blocksSight:false}:{})}));
+ const v={ambient:"bright",walls,doors:[],windows:[],lights:[{position:p(.4,.2),brightFeet:20,dimFeet:40}]};
+ const check=Editor.roomCheck(v,env.grid,[]);
+ assert.deepEqual(check.result,require("../engine/vision-check").check({config:v,grid:env.grid,arrival:[]}));
+ assert.ok(check.result.findings.some(f=>f.code==="room-windows-only"));
+ assert.ok(!check.result.findings.some(f=>f.code==="light-on-wall"));
+ const sightOnly={...v,walls:walls.map((w,i)=>i===0?{a:w.a,b:w.b,blocksMovement:false}:w)};
+ const other=Editor.roomCheck(sightOnly,env.grid,[]);
+ assert.ok(other.result.findings.some(f=>f.code==="light-on-wall"));
+ assert.ok(!other.result.findings.some(f=>f.code==="room-windows-only"||f.code==="room-no-door"));
+});
+
+test("DM wall controls reflect rejected edits, one-way sight and saved flags",async()=>{
+ const stored={version:1,map:URL_START,doorIds:[],lightIds:[],vision:{ambient:"bright",walls:[{a:{x:.1,y:.5},b:{x:.9,y:.5},blocks:"left"}],doors:[],windows:[],lights:[]}};
+ const srv=server(stored),p=page(srv,"dm");
+ p.part("Open").onclick();await settle();
+ const at={clientX:460,clientY:155};fire(p.svg,"pointerdown",at);fire(p.svg,"pointerup",at);
+ assert.equal(p.part("StopsSight").checked,true);assert.equal(p.part("StopsMovement").checked,true);
+ const change=(k,value)=>{p.part(k).checked=value;fire(p.part(k),"change");};
+ change("StopsSight",false);
+ assert.equal(p.part("Selected").textContent,"Wall selected (stops movement only)");
+ assert.equal(p.part("OneWay").disabled,true);assert.equal(p.part("Flip").disabled,true);
+ assert.ok(!plain(p.ctx.MapEditor.drawList(p.panel.session.S,{grid:{width:1000,height:500,squareSizePx:50},rect:{width:500}})).some(d=>d.role==="one-way"));
+ change("StopsMovement",false);
+ assert.equal(p.part("StopsMovement").checked,true);
+ assert.equal(p.part("Message").textContent,"A wall must stop sight or movement.");
+ p.part("Undo").onclick();assert.equal(p.part("StopsSight").checked,true);
+ assert.equal(p.part("OneWay").disabled,false);assert.equal(p.part("OneWay").checked,true);
+ p.part("Redo").onclick();assert.equal(p.part("StopsSight").checked,false);
+ p.part("Save").onclick();await settle();
+ assert.deepEqual(srv.configuration.vision.walls,[{...stored.vision.walls[0],blocksSight:false}]);
+});
