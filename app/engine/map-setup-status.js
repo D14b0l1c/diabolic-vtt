@@ -75,6 +75,45 @@
     }
     return false;
   }
+  // Use the group's exterior pieces, not a bounding box or just the
+  // endpoints of a saved line: a line can cross a concave outline twice.
+  function insideOutline(w,pieces){
+    const EPS=1e-10,dx=w.b.x-w.a.x,dy=w.b.y-w.a.y,len=Math.hypot(dx,dy);
+    const contains=p=>{
+      let hit=false;
+      for(const {a,b} of pieces){
+        const ex=b.x-a.x,ey=b.y-a.y,l=Math.hypot(ex,ey);
+        if(!l)continue;
+        const x=p.x-a.x,y=p.y-a.y,dot=x*ex+y*ey;
+        if(Math.abs(x*ey-y*ex)<=EPS*l&&dot>=-EPS*l&&dot<=l*l+EPS*l)return true;
+        if((a.y>p.y)!==(b.y>p.y)&&p.x<(b.x-a.x)*(p.y-a.y)/(b.y-a.y)+a.x)hit=!hit;
+      }
+      return hit;
+    };
+    if(!contains(w.a)||!contains(w.b))return false;
+    if(!len||coveredByOutline(w,pieces))return true;
+    const ux=dx/len,uy=dy/len,cuts=[0,len];
+    const cut=t=>{if(t>0&&t<len)cuts.push(t);};
+    for(const {a,b} of pieces){
+      const ex=b.x-a.x,ey=b.y-a.y,l=Math.hypot(ex,ey);
+      if(!l)continue;
+      const x=a.x-w.a.x,y=a.y-w.a.y,det=ux*ey-uy*ex;
+      // Include collinear endpoints and intersections with the outline.
+      for(const p of [a,b]){
+        const px=p.x-w.a.x,py=p.y-w.a.y;
+        if(Math.abs(px*uy-py*ux)<=EPS)cut(px*ux+py*uy);
+      }
+      if(Math.abs(det)<=EPS*l)continue;
+      const t=(x*ey-y*ex)/det,u=(x*uy-y*ux)/det;
+      if(u>=-EPS/l&&u<=1+EPS/l)cut(t);
+    }
+    cuts.sort((a,b)=>a-b);
+    for(let i=1;i<cuts.length;i++){
+      const t=(cuts[i-1]+cuts[i])/2;
+      if(!contains({x:w.a.x+t*ux,y:w.a.y+t*uy}))return false;
+    }
+    return true;
+  }
   function countList(key,list,validator,label){
     if(list===undefined)return amount(key,0,label);
     try{return amount(key,validator(list).length,label);}
@@ -109,7 +148,19 @@
           // Windows are movement boundaries too. Pass them as wall lines
           // here only, so each outer piece retains its original segment.
           const regions=Check.regions([...v.walls,...v.windows],v.doors);
-          const shell=regions.filter(r=>r.outline>=.5).reduce((best,r)=>!best||r.outline>best.outline?r:best,null);
+          let shell=regions.filter(r=>r.outline>=.5).reduce((best,r)=>!best||r.outline>best.outline?r:best,null);
+          // With no picture-edge walls, a smaller island can be the main
+          // outline. Compare connected groups, not their individual rooms.
+          if(!shell&&edges.size===0){
+            const groups=new Map();
+            for(const r of regions)if(!groups.has(r.group))groups.set(r.group,r);
+            const [largest,next]=[...groups.values()].sort((a,b)=>b.outline-a.outline);
+            if(largest&&largest.outline>=.1&&(!next||largest.outline>=2*next.outline)){
+              const pieces=regions.filter(r=>r.group===largest.group).flatMap(r=>r.edges.filter(e=>e.outer));
+              // A closed inner room must not hide a gap in a larger shell.
+              if([...v.walls,...v.windows].every(w=>insideOutline(w,pieces)))shell=largest;
+            }
+          }
           if(shell){
             closed=true;
             const pieces=regions.filter(r=>r.group===shell.group).flatMap(r=>r.edges.filter(e=>e.outer));
