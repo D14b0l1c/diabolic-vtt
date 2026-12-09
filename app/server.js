@@ -563,12 +563,12 @@ function playerExpedition() {
 // (turn -1) and one flag says so: hiddenTurn, with no id, name or position. A revealed monster is an ordinary entry at its place.
 // seen: in a room where vision is applied, the ids of the tokens this screen is sent. An entry whose token is not among them
 // is treated exactly like a hidden one.
-function playerInit(it, seen) {
+function playerInit(it, seen, owner) {
   const hid = o => !!o.hidden || (!!seen && !seen.has(o.tokenId));
   const cur = it.waiting ? null : it.order[it.turn], shown = it.order.filter(o => !hid(o));
   const { order, turn, ...rest } = it;
   return { ...rest, turn: it.waiting ? 0 : cur && !hid(cur) ? shown.indexOf(cur) : -1, ...(cur && hid(cur) ? { hiddenTurn: true } : {}),
-    order: shown.map(o => ({ id: o.id, name: o.name, tokenId: o.tokenId, value: o.hero && !o.pending ? o.value : undefined, hero: o.hero, ...(o.pending ? { pending: true } : {}) })) };
+    order: shown.map(o => ({ id: o.id, name: o.name, tokenId: o.tokenId, value: o.hero && !o.pending ? o.value : undefined, hero: o.hero, ...(o.pending && (owner===undefined||state.sheets.some(sh=>!sh.role&&sh.owner===owner&&state.tokens.some(t=>t.id===o.tokenId&&t.sheetId===sh.id))) ? { pending: true } : {}) })) };
 }
 // The character sheets a player is sent. Every hero, whole, and every hero's companion: the players run those (honour system,
 // any player may open any hero). An NPC or monster the DM built stays with the DM until a token of it is shown on a map; then
@@ -1067,7 +1067,7 @@ function viewFor(c, sight = sightFor(c)) {
     expedition: state.expedition, sent: state.sent || [], fought: state.fought || {}, visits: state.visits, encounterRolls: state.encounterRolls, monsterCombatRolls: state.monsterCombatRolls };
   const tokens = state.tokens.filter(t => !t.hidden && !(sight && sight.unseen.has(t.id))).map(t => isMonster(t) ? { ...t, hp: undefined, hpMax: undefined, ...(t.hpMax && t.hp <= 0 ? { down: true } : {}) } : t);
   const init = {};
-  for (const [m, it] of Object.entries(state.init)) init[m] = playerInit(it, sight ? sight.seen.get(m) : undefined);
+  for (const [m, it] of Object.entries(state.init)) init[m] = playerInit(it, sight ? sight.seen.get(m) : undefined,c.name);
   // sight: where vision is applied to this screen's room, the shape of what it sees there. Without it everything is shown, as ever.
   // explored: with it, the squares its hero (or the table) has seen there before.
   return { ...base, ...playerDoorsFor(c), tokens, init, ...(sight && sight.at ? { sight: sightShapeFor(...sight.at), explored: exploredFor(...sight.at) } : {}), encounterRolls: state.encounterRolls.filter(r => r.owner === c.name && r.status === "pending" && state.sheets.some(sh => sh.id === r.sheetId && sh.owner === c.name && sh.room === r.map)).map(({id,label,sheetId,expr,adv})=>({id,label,sheetId,expr,adv})), campaign: { round: state.campaign.round },
@@ -1885,14 +1885,21 @@ function act(a) {
       state.init[a.map] = { round: 1, turn: 0, order: sortInit(entries), ...(waiting.length ? { waiting: true } : {}) };
       (state.fought = state.fought || {})[a.map] = true;
       initAnnounce(entries.filter(e => !e.pending));
-      if (waiting.length) chat({ sys: true, text: `Roll initiative! Waiting for: ${waiting.map(e => e.name).join(", ")}.` }, { lead: "Roll initiative! Waiting for: ", parts: waiting.map(e => [[e.tokenId], e.name]), tail: "." });
+      if (waiting.length) {
+        chat({sys:true,secret:true,text:"Roll initiative! Waiting for: "+waiting.map(e=>e.name).join(", ")+"."});
+        for(const e of waiting){
+          const token=state.tokens.find(t=>t.id===e.tokenId),hero=state.sheets.find(sh=>sh.id===token?.sheetId&&!sh.role);
+          if(hero?.owner)chat({sys:true,to:[hero.owner],text:"Roll initiative, "+hero.name+"!"});
+        }
+      }
       break;
     }
     // a player's own "Roll initiative": fills in the hero the tracker is waiting for, or joins a fight that is already going.
-    // A hero that already has a value is not rolled again. Honour system, like the hero chooser: no owner check.
+    // A hero that already has a value is not rolled again; only its owner or the DM may roll.
     case "initMine": {
       const sh = state.sheets.find(s => s.id === a.sheetId && !s.role), t = sh && state.tokens.find(t => t.sheetId === sh.id), it = t && state.init[t.map];
-      if (!it) return;
+      if (!sh||(!dm&&sh.owner!==who))return {message:"You can only roll initiative for your own hero."};
+      if (!it||(!dm&&t.hidden)) return;
       let o = it.order.find(o => o.tokenId === t.id);
       if (o && !o.pending) return;
       const cur = it.order[it.turn];
@@ -2199,7 +2206,15 @@ function companionOwner(t) { const hero = t.sheetId && companionHero(state.sheet
 function moveHero(sh, map) {
   const party = new Set([sh.id, ...state.sheets.filter(c => companionHero(c) === sh).map(c => c.id)]);
   const leaving = new Set(state.tokens.filter(t => party.has(t.sheetId)).map(t => t.id));
-  for (const [room, it] of Object.entries(state.init || {})) if (room !== map) initDrop(it, o => leaving.has(o.tokenId));
+  for (const [room, it] of Object.entries(state.init || {})) if (room !== map) {
+    const pending=it.order.some(o=>o.pending&&leaving.has(o.tokenId));
+    initDrop(it, o => leaving.has(o.tokenId));
+    if(pending){
+      const text=sh.name+" left the room and no longer needs to roll initiative there.";
+      chat({sys:true,secret:true,text});
+      if(sh.owner)chat({sys:true,to:[sh.owner],text});
+    }
+  }
   sh.room = map; putSheetToken(sh, map);
   const ht = state.tokens.find(t => t.sheetId === sh.id) || {};
   for (const c of state.sheets) {
