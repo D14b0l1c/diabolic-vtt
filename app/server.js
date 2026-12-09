@@ -1307,6 +1307,15 @@ function playerMoveBlocked(t, to) {
 }
 
 // Terrain is advisory only, and uses the actual token footprint.
+// A single DM-only log entry for the hazards encountered by this accepted move.
+// Use the existing footprint rule, not the centre-path cost estimate.
+function promptHazards(t,args) {
+  if(t.hidden||typeof chat!=="function")return;
+  const hazards=Terrain.movement(args).filter(h=>(h.ends||h.crosses)&&args.areas[h.index].hazard);
+  if(!hazards.length)return;
+  const labels=[...new Set(hazards.map(h=>args.areas[h.index].label||"Unnamed hazard"))];
+  chat({sys:true,secret:true,text:(t.name||"A hero")+" entered a hazard: "+labels.join(", ")+". Call for a save if you wish."});
+}
 function playerTerrainMessage(t,to,who) {
   try {
     const saved=resolvedMapConfig(t.map), areas=saved.configuration?.terrain;
@@ -1317,7 +1326,9 @@ function playerTerrainMessage(t,to,who) {
     if(!g)return null;
     const grid=g.calibrated?{width:g.width,height:g.height,squareSizePx:g.squareSizePx,offsetXPx:g.offsetXPx,offsetYPx:g.offsetYPx}:{squaresAcross:cols,width:g.width,height:g.height};
     const from={x:t.x,y:t.y};
-    const advice=areas?.length?Terrain.message({areas,grid,from,to,size:within(t.size,0.5,6,1)}):null;
+    const contact={areas,grid,from,to,size:within(t.size,0.5,6,1)};
+    const advice=areas?.length?Terrain.message(contact):null;
+    if(areas?.some(a=>a.hazard))promptHazards(t,contact);
     const cost=TerrainCost.pathCost({areas:areas??[],grid,path:[from,to]});
     const warning=budget?combatMovement.add(state,t,who,companionOwner,cost.costFeet):null;
     if(!(cost.difficultFeet>0)&&!advice)return warning;
