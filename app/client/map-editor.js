@@ -77,6 +77,8 @@
   }
   const pick=r=>r&&({kind:r.kind,index:r.index,...(r.id!==undefined?{id:r.id}:{})});
   const coreRef=sel=>sel.id!==undefined?{kind:sel.kind,id:sel.id}:{kind:sel.kind,index:sel.index};
+  const visible=(ui,kind)=>!ui.hiddenKinds?.includes(kind);
+  const showKind=(ui,kind)=>(ui.hiddenKinds||[]).filter(k=>k!==kind);
   const groupRefs=ui=>ui.selection?.kind==="group"?ui.selection.refs:[];
   const sameRef=(a,b)=>a.kind===b.kind&&(a.id!==undefined? a.id===b.id:a.index===b.index);
   function allRefs(doc,inside=()=>true){
@@ -367,7 +369,7 @@
     if(JSON.stringify(unchanged(a))!==JSON.stringify(unchanged(b)))return null;
     return {kind:"light",index,id:added[0]};
   }
-  function hitItem(doc,raw,env,selection){
+  function hitItem(doc,raw,env,selection,show=()=>true){
     const selected=resolve(doc,selection);
     if(selected?.kind==="area"){
       const {width,height}=env.grid,tolerance=HIT_PX/scale(env);
@@ -378,12 +380,13 @@
       });
       if(nearest)return nearest;
     }
-    const hit=Core.hitTest(doc,raw,HIT_PX/scale(env),env.grid);
+    const hit=Core.hitTest(doc,raw,HIT_PX/scale(env),env.grid,show);
     if(hit&&hit.kind!=="area")return hit;
     // Keep the ordinary hit test first; only light centres get a wider target.
     const {width,height}=env.grid,tolerance=LIGHT_PICK_PX/scale(env);
     let best=null;
     doc.current.vision.lights.forEach((l,index)=>{
+      if(!show("light"))return;
       const distancePx=Math.hypot((raw.x-l.position.x)*width,(raw.y-l.position.y)*height);
       if(distancePx<=tolerance&&(!best||distancePx<best.distancePx))
         best={kind:"light",index,id:doc.current.lightIds[index],part:"light",point:{...l.position},distancePx};
@@ -411,11 +414,18 @@
     const ui=S.ui,doc=S.doc;
     if(ui.box&&!["move","up","escape"].includes(ev.type))return reduce({doc,ui:{...ui,box:null}},ev,env);
     switch(ev.type){
+      case "visibility": {
+        if(!Object.hasOwn(KINDS,ev.kind)||typeof ev.show!=="boolean"||ui.drag)return S;
+        const hiddenKinds=ev.show?showKind(ui,ev.kind):[...new Set([...(ui.hiddenKinds||[]),ev.kind])];
+        const refs=groupRefs(ui).length?groupRefs(ui):ui.selection?[ui.selection]:[];
+        return {doc,ui:{...ui,hiddenKinds,tool:"select",chain:null,hover:null,grab:null,drag:null,selection:groupSelection(refs.filter(r=>!hiddenKinds.includes(r.kind)))}};
+      }
+      case "showAll": return {doc,ui:{...ui,hiddenKinds:[]}};
       case "selectAll":
-        return {doc,ui:{...ui,tool:"select",chain:null,hover:null,grab:null,drag:null,selection:groupSelection(allRefs(doc))}};
+        return {doc,ui:{...ui,tool:"select",chain:null,hover:null,grab:null,drag:null,selection:groupSelection(allRefs(doc).filter(r=>visible(ui,r.kind)))}};
       case "tool":
         if(!["select","wall","room","door","window","light","area","delete"].includes(ev.tool))return S;
-        return {doc,ui:{...ui,tool:ev.tool,chain:null,hover:null,drag:null,...(ui.selection?.kind==="group"&&ev.tool!=="select"?{selection:null,grab:null}:{})}};
+        return {doc,ui:{...ui,hiddenKinds:showKind(ui,ev.tool==="room"?"wall":ev.tool),tool:ev.tool,chain:null,hover:null,drag:null,...(ui.selection?.kind==="group"&&ev.tool!=="select"?{selection:null,grab:null}:{})}};
       case "snap":
         if(!["crossing","half","centre","none"].includes(ev.mode))return S;
         return {doc,ui:{...ui,snapMode:ev.mode}};
@@ -551,7 +561,7 @@
         const r=resolve(doc,{kind:ev.kind,index:ev.index});
         if(!r)return S;
         const id=r.kind==="door"||r.kind==="light"?doc.current[r.kind+"Ids"][r.index]:undefined;
-        return {doc,ui:{...ui,tool:"select",chain:null,hover:null,drag:null,grab:null,selection:{kind:r.kind,index:r.index,...(id!==undefined?{id}:{})}}};
+        return {doc,ui:{...ui,hiddenKinds:showKind(ui,r.kind),tool:"select",chain:null,hover:null,drag:null,grab:null,selection:{kind:r.kind,index:r.index,...(id!==undefined?{id}:{})}}};
       }
       case "down": {
         const raw=toPicture(env.rect,ev.clientX,ev.clientY);
@@ -583,7 +593,8 @@
           const next=Core.addLight(doc,p,ui.brightFeet,ui.dimFeet);
           return {doc:next,ui:{...ui,selection:lastOf(next,"light"),grab:null}};
         }
-        const hit=ui.tool==="delete"?Core.hitTest(doc,raw,HIT_PX/scale(env),env.grid):hitItem(doc,raw,env,ui.selection);
+        const show=kind=>visible(ui,kind);
+        const hit=ui.tool==="delete"?Core.hitTest(doc,raw,HIT_PX/scale(env),env.grid,show):hitItem(doc,raw,env,ui.selection,show);
         if(ui.tool==="delete")return hit?{doc:Core.remove(doc,coreRef(hit)),ui:{...ui,selection:null,grab:null}}:S;
         if(!hit){
           if(ui.tool==="select")return {doc,ui:{...ui,selection:null,grab:null,drag:null,box:{from:raw,to:raw,client:{x:ev.clientX,y:ev.clientY},moved:false,add:!!ev.shift,prior:groupRefs(ui).length?groupRefs(ui):ui.selection?[ui.selection]:[]}}};
@@ -605,7 +616,7 @@
       case "up":
         if(ui.box){
           const box=boxUpdate(ui.box,ev,env),bounds=boxBounds(box.from,box.to);
-          const refs=box.moved?allRefs(doc,p=>p.x>=bounds.left&&p.x<=bounds.right&&p.y>=bounds.top&&p.y<=bounds.bottom):[];
+          const refs=box.moved?allRefs(doc,p=>p.x>=bounds.left&&p.x<=bounds.right&&p.y>=bounds.top&&p.y<=bounds.bottom).filter(r=>visible(ui,r.kind)):[];
           const selected=box.moved&&box.add?[...box.prior,...refs.filter(r=>!box.prior.some(p=>sameRef(p,r)))]:refs;
           const {box:discard,...rest}=ui;
           return {doc,ui:{...rest,selection:groupSelection(selected),grab:null,drag:null}};
@@ -627,7 +638,9 @@
       next=reduce(ev.type==="move"||ev.type==="up"||!S.ui.message?S:{doc:S.doc,ui:{...S.ui,message:""}},ev,env);
     }catch(e){return {doc:S.doc,ui:{...S.ui,message:plain(e)}};}
     if(next===S)return S;
-    const selection=normalizeSelection(next.doc,next.ui.selection);
+    const normalized=normalizeSelection(next.doc,next.ui.selection);
+    const refs=normalized?.kind==="group"?normalized.refs:normalized?[normalized]:[];
+    const selection=groupSelection(refs.filter(r=>visible(next.ui,r.kind)));
     return {doc:next.doc,ui:{...next.ui,selection,...(selection?{}:{grab:null,drag:null})}};
   }
 
@@ -776,7 +789,7 @@
       }
       out.push({shape:"circle",role:"start",cx:x,cy:y,r:4/z,stroke:COLOURS.under,width:1.5,dash:"",fill:colour});
     }
-    return out;
+    return out.filter(d=>visible(ui,d.role==="one-way"?"wall":["bright","dim"].includes(d.role)?"light":d.role));
   }
   // During play: each door as its line and a small round marker the DM clicks. Closed: filled, open: dark centre. A locked
   // door has a ring in the wall colour, a secret one a white centre. Flat fills and strokes in the editor's own colours.
@@ -831,6 +844,7 @@
       }catch{return null;}
     }
     function clearDraft(s){
+      if(typeof host.removeDraft!=="function"){s.recovery=null;s.draftNote="";return;}
       try{host.removeDraft(draftKey(s.url));s.recovery=null;s.draftNote="";}catch{s.draftNote="Could not remove the local draft.";}
     }
     function keepDraft(s){
@@ -1172,7 +1186,7 @@
 (function(){
   if(typeof document!=="object"||typeof $!=="function"||typeof MapEditor!=="object")return;
   const part=k=>$("#mapEditor"+k);
-  if(!$("#board")||!$("#map")||!$("#stage")||["Open","Panel","Tools","Outline","Undo","Redo","Snap","OpeningWidth","WallKind","WallPreset","AreaKind","AreaPreset","Ambient","Bright","Dim","LightKind","Hint","Selection","Selected","SelectedNumber","FindItem","FindButton","SelBright","SelDim","SelLightKind","LightFields","DoorKinds","Locked","Secret","WallKinds","OneWay","Flip","StopsSight","StopsMovement","AreaFields","AreaLabel","DifficultTerrain","Obscured","Hazard","BulkWall","BulkArea","BulkDoor","BulkLight","BulkSight","BulkMovement","BulkWallKind","BulkDifficult","BulkObscured","BulkHazard","BulkLocked","BulkSecret","BulkLightKind","Status","Message","Notice","CopyDrawing","DraftNote","RestoreDraft","DiscardDraft","CopyDraft","Save","SaveKeep","Cancel","CheckSummary","CheckRows"].some(k=>!part(k)))return;
+  if(!$("#board")||!$("#map")||!$("#stage")||["Open","Panel","Tools","ShowWall","ShowDoor","ShowWindow","ShowLight","ShowArea","ShowAll","Outline","Undo","Redo","Snap","OpeningWidth","WallKind","WallPreset","AreaKind","AreaPreset","Ambient","Bright","Dim","LightKind","Hint","Selection","Selected","SelectedNumber","FindItem","FindButton","SelBright","SelDim","SelLightKind","LightFields","DoorKinds","Locked","Secret","WallKinds","OneWay","Flip","StopsSight","StopsMovement","AreaFields","AreaLabel","DifficultTerrain","Obscured","Hazard","BulkWall","BulkArea","BulkDoor","BulkLight","BulkSight","BulkMovement","BulkWallKind","BulkDifficult","BulkObscured","BulkHazard","BulkLocked","BulkSecret","BulkLightKind","Status","Message","Notice","CopyDrawing","DraftNote","RestoreDraft","DiscardDraft","CopyDraft","Save","SaveKeep","Cancel","CheckSummary","CheckRows"].some(k=>!part(k)))return;
   const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");
   svg.setAttribute("id","mapEditorOverlay");svg.setAttribute("preserveAspectRatio","none");
   $("#board").appendChild(svg);
@@ -1233,6 +1247,7 @@
     if(rows!==listed){listed=rows;part("CheckRows").innerHTML=rows;}
     part("CheckRows").hidden=!rows;
     const m=MapEditor.panelModel(s.S);
+    for(const kind of ["Wall","Door","Window","Light","Area"])part("Show"+kind).checked=!s.S.ui.hiddenKinds?.includes(kind.toLowerCase());
     for(const b of part("Tools").querySelectorAll("[data-tool]"))b.setAttribute("aria-pressed",String(b.dataset.tool===m.tool));
     able(part("Undo"),m.canUndo);able(part("Redo"),m.canRedo);able(part("Outline"),m.canOutline);
     put(part("Snap"),m.snapMode);put(part("OpeningWidth"),m.openingSquares);put(part("Ambient"),m.ambient);put(part("Bright"),m.brightFeet);put(part("Dim"),m.dimFeet);part("LightKind").value=m.lightKind;
@@ -1320,6 +1335,8 @@
   part("Outline").onclick=()=>panel.dispatch({type:"outline"});
   part("Undo").onclick=()=>panel.dispatch({type:"undo"});
   part("Redo").onclick=()=>panel.dispatch({type:"redo"});
+  for(const kind of ["Wall","Door","Window","Light","Area"])part("Show"+kind).onchange=e=>panel.dispatch({type:"visibility",kind:kind.toLowerCase(),show:!!e.target.checked});
+  part("ShowAll").onclick=()=>panel.dispatch({type:"showAll"});
   part("Snap").onchange=e=>panel.dispatch({type:"snap",mode:e.target.value});
   part("WallKind").onchange=e=>panel.dispatch({type:"wallKind",value:e.target.value});
   part("AreaKind").onchange=e=>panel.dispatch({type:"areaKind",value:e.target.value});
