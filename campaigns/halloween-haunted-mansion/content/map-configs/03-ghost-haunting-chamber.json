@@ -216,7 +216,8 @@
           "x": 0.622754,
           "y": 0.919283
         },
-        "state": "closed"
+        "state": "closed",
+        "secret": true
       },
       {
         "a": {
