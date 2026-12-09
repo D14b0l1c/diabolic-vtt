@@ -220,7 +220,7 @@ test("Check room setups asks as the DM and builds the table from the answer: a r
     ["<b>Crypt</b>", "–", "?", "?", "–", "–", "✓", "–", "–", "?", "–", "–", "–", "1 of 7"],
     ["Attic", "–", "–", "–", "–", "–", "–", "–", "–", "–", "–", "?", "?", "0 of 10"]]);
   assert.deepEqual(p.rows().map(tr => tr.children.map(c => c.tag)), [Array(14).fill("th"), ...Array(3).fill(Array(14).fill("td"))]);
-  assert.deepEqual(p.rows()[0].children.map(c => c.title), ["Room", ...HEADINGS, "Findings", "Done"]);
+  assert.deepEqual(p.rows()[0].children.map(c => c.title), ["Room", ...HEADINGS, "Findings are likely mistakes in the saved setup; Check this room in the editor gives fuller advice for one room.", "Done"]);
   // each step's cell carries the module's note as its title
   for (const [i, room] of ROOMS.entries()) assert.deepEqual(p.rows()[i + 1].children.slice(1, 12).map(c => c.title), room.steps.map(s => s.note));
   assert.equal(p.rows()[2].children[2].title, "A usable grid is needed to judge picture edges.");
@@ -451,13 +451,13 @@ test("Done tooltip and plain report share next-step guidance without changing to
 test("all-rooms report keeps the overall line first, one warning and table order",()=>{
   const answer={...ANSWER,maps:ANSWER.maps.map((m,i)=>i===0?{...m,findings:[{code:"open-secret-door",kind:"door",index:0,message:"Close door 1 or clear its Secret setting."}]}:m)};
   const warning="DM only: reports may contain secret-door information; review before sharing.";
-  const expected=[UI.overall(answer)+"\n"+warning,
+  const expected=[UI.overall(answer)+"\n"+warning+"\nFindings are likely mistakes in the saved setup; Check this room in the editor gives fuller advice for one room.",
     UI.roomReport(answer.maps[0],answer.summary.maps[0],false),
     UI.roomReport(answer.maps[1],answer.summary.maps[1],false),
     "Attic: No readable room setup."].join("\n\n");
   assert.equal(UI.allRoomsReport(answer),expected);
   assert.equal(UI.allRoomsReport(answer).split(warning).length,2);
-  assert.equal(UI.allRoomsReport({maps:[],summary:{maps:[],done:0,total:0}}),"This game has no maps.\n"+warning);
+  assert.equal(UI.allRoomsReport({maps:[],summary:{maps:[],done:0,total:0}}),"This game has no maps.\n"+warning+"\nFindings are likely mistakes in the saved setup; Check this room in the editor gives fuller advice for one room.");
 });
 test("all-rooms report toggles below the table and clears immediately on recheck or refusal",async()=>{
   const p=page();
@@ -616,4 +616,24 @@ test("missing and unreadable rooms have separate filters and report wording",asy
   assert.ok(UI.roomReport(missing,null).includes("Findings: Not set up yet."));
   assert.ok(UI.roomReport(damaged,null).includes("Findings: No readable room setup."));
   assert.equal(p.calls.length,1);
+});
+
+test("Findings wording distinguishes the saved setup table from fuller editor advice",async()=>{
+  const explanation="Findings are likely mistakes in the saved setup; Check this room in the editor gives fuller advice for one room.";
+  const p=page();await p.press();
+  const heading=p.rows()[0].children[1+KEYS.length];
+  assert.equal(heading.textContent,"Findings");
+  assert.equal(heading.title,explanation);
+  for(const room of ANSWER.maps){
+    const entry=ANSWER.summary.maps.find(s=>s.map===room.map);
+    assert.equal(UI.roomReport(room,entry).split(explanation).length,2);
+    assert.ok(!UI.roomReport(room,entry,false).includes(explanation));
+  }
+  const combined=UI.allRoomsReport(ANSWER);
+  assert.equal(combined.split(explanation).length,2);
+  assert.ok(combined.includes("Attic: No readable room setup."));
+  p.rows()[1].children.at(-1).children[1].onclick();
+  assert.ok(p.rows()[2].children[0].children[0].value.includes(explanation));
+  p.block.children[3].children[0].onclick();
+  assert.ok(p.block.children[3].children[1].value.includes(explanation));
 });
