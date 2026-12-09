@@ -2155,7 +2155,14 @@ function mapConfigAction(a) {
   if(Object.keys(a).some(k=>!keys.includes(k))) throw new Error("Unknown map configuration action field");
   const gridBefore=mapGridText(a.url);
   if(a.type==="save") {
-    writeMapConfiguration(a.url,checkedMapSave(a.url,a.configuration));
+    let configuration=a.configuration;
+    // Older wall and grid editors do not send terrain. Keep the saved areas
+    // unless the request explicitly supplies a replacement list (including []).
+    if(configuration && typeof configuration==="object" && !Object.hasOwn(configuration,"terrain")){
+      const terrain=resolvedMapConfig(a.url).configuration?.terrain;
+      if(terrain?.length)configuration={...configuration,terrain};
+    }
+    writeMapConfiguration(a.url,checkedMapSave(a.url,configuration));
     // Publishing configuration never enables vision.
   } else if(a.type==="clear") {
     const file=mapConfigFile(a.url);
