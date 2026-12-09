@@ -326,6 +326,7 @@
             <small id="mapEditorHint" class="hint"></small>
             <label>Snap to <select id="mapEditorSnap"><option value="crossing">Grid crossings</option><option value="half">Half squares</option><option value="centre">Square centres</option><option value="none">Off</option></select></label>
             <small class="hint">Hold Alt to switch snapping off for a moment. Hold Space and drag to move the map.</small>
+            <label>Opening width <select id="mapEditorOpeningWidth"><option value="0.5">Half a square</option><option value="1" selected>1 square</option><option value="2">2 squares</option><option value="3">3 squares</option></select></label>
             <label>Light in the room <select id="mapEditorAmbient"><option value="bright">Bright</option><option value="dim">Dim</option><option value="dark">Dark</option></select></label>
             <div class="gridrow"><span>Next light:</span> <label>Kind of light <select id="mapEditorLightKind"><option value="candle">Candle</option><option value="lamp">Lamp</option><option value="torch" selected>Torch</option><option value="lantern">Lantern</option><option value="custom">Custom</option></select></label></div>
             <div class="gridrow"><label>Bright (feet) <input id="mapEditorBright" type="number" min="0" step="5" value="20"></label>
@@ -356,7 +357,7 @@
             </div>
             <small id="mapEditorStatus" role="status"></small>
             <small id="mapEditorMessage" role="alert"></small>
-            <div><button id="mapEditorSave" class="mini">Save walls and lights</button> <button id="mapEditorCancel" class="mini">Cancel</button></div>
+            <div><button id="mapEditorSave" class="mini">Save walls and lights</button> <button id="mapEditorSaveKeep" class="mini">Save and keep editing</button> <button id="mapEditorCancel" class="mini">Cancel</button></div>
           </div>
         </div>
         <!-- every saved room setup of this game in one file, and such a file loaded into this game (map-setups.js) -->

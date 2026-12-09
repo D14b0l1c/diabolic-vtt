@@ -28,14 +28,27 @@
   const scale=env=>env.rect.width/env.grid.width; // screen pixels per picture pixel
   const feetToPx=(feet,grid)=>feet/5*grid.squareSizePx; // 5 ft per square
 
-  function snapPoint(S,p,env,alt,endpoints,mode=S.ui.snapMode){
+  function snapPoint(S,p,env,alt,endpoints,options={}){
     if(alt)return p;
-    try{return Core.snap(p,env.grid,mode,endpoints?{doc:S.doc,tolerancePx:SNAP_PX/scale(env)}:{});}
+    try{return Core.snap(p,env.grid,S.ui.snapMode,endpoints?{doc:S.doc,tolerancePx:SNAP_PX/scale(env),...options}:{});}
     catch{return p;}
   }
 
-  // The default for lights is a square centre, not a wall crossing.
-  const snapLight=(S,p,env,alt)=>snapPoint(S,p,env,alt,false,S.ui.snapMode==="crossing"?"centre":S.ui.snapMode);
+  // Lights use the centre of the visible part of the square under the
+  // pointer, including incomplete squares along the picture edges.
+  function snapLight(S,p,env,alt){
+    if(alt||!["crossing","centre"].includes(S.ui.snapMode))return snapPoint(S,p,env,alt,false);
+    const {width,height,squareSizePx:size,offsetXPx=0,offsetYPx=0}=env.grid;
+    if(!Number.isFinite(size)||size<=0)return p;
+    function axis(v,limit,offset){
+      const pixel=v*limit;
+      // At the far edge choose the last square with positive visible width.
+      const n=Math.min(Math.floor((pixel-offset)/size),Math.ceil((limit-offset)/size)-1);
+      const start=offset+n*size,end=start+size;
+      return (Math.max(0,start)+Math.min(limit,end))/2/limit;
+    }
+    return {x:axis(p.x,width,offsetXPx),y:axis(p.y,height,offsetYPx)};
+  }
 
   // ---------- selection ----------
   function resolve(doc,sel){
@@ -73,12 +86,21 @@
 
   // ---------- the editor's state ----------
   // S = {doc, ui}. doc is a MapEditorCore document; ui is what the screen remembers between events.
-  function start(configuration,url){
+  const PREFERENCE_KEY="diabolic-vtt.map-editor.preferences";
+  function preferences(value){
+    const p=value&&typeof value==="object"?value:{};
+    const snapMode=["crossing","half","centre","none"].includes(p.snapMode)?p.snapMode:"crossing";
+    const openingSquares=[0.5,1,2,3].includes(p.openingSquares)?p.openingSquares:1;
+    let brightFeet=20,dimFeet=40;
+    try{feet(p.brightFeet,"bright");feet(p.dimFeet,"dim");if(p.dimFeet>=p.brightFeet){brightFeet=p.brightFeet;dimFeet=p.dimFeet;}}catch{}
+    return {snapMode,openingSquares,brightFeet,dimFeet};
+  }
+  function start(configuration,url,remembered){
     const doc=Core.create(configuration||empty(url));
-    return {doc,ui:{tool:"select",snapMode:"crossing",brightFeet:20,dimFeet:40,chain:null,hover:null,selection:null,grab:null,drag:null,message:"",saved:doc.current}};
+    return {doc,ui:{tool:"select",...preferences(remembered),chain:null,hover:null,selection:null,grab:null,drag:null,message:"",saved:doc.current}};
   }
   const dirty=S=>S.doc.current!==S.ui.saved;
-  const saved=S=>({doc:S.doc,ui:{...S.ui,saved:S.doc.current,message:""}});
+  const saved=S=>({doc:S.doc,ui:{...S.ui,saved:S.doc.current,hasSaved:true,message:""}});
 
   function keyEvent(key,mods={}){
     const k=String(key).length===1?String(key).toLowerCase():String(key);
@@ -103,8 +125,20 @@
     // every move starts again from the document at pointer-down, so one drag is one undo step
     const from={doc:drag.doc,ui:S.ui},r=resolve(drag.doc,S.ui.selection),ref=coreRef(S.ui.selection);
     let doc=drag.doc;
-    if(drag.part==="a"||drag.part==="b")doc=Core.moveEndpoint(doc,ref,drag.part,snapPoint(from,p,env,ev.alt,true));
-    else if(drag.part==="light")doc=Core.moveLight(doc,ref,snapLight(from,p,env,ev.alt));
+    if(ev.clientX===drag.client.x&&ev.clientY===drag.client.y)
+      return {doc,ui:{...S.ui,drag:{...drag,moved:true},message:""}};
+    if(drag.part==="a"||drag.part==="b"){
+      const to=snapPoint(from,p,env,ev.alt,true,{wallBodies:true,excludeWall:r.kind==="wall"?r.index:undefined});
+      if(!same(r.item[drag.part],to))doc=Core.moveEndpoint(doc,ref,drag.part,to);
+    }
+    else if(drag.part==="light"){
+      const start=r.item.position;
+      // Keep the grab offset even when the pointer leaves the picture.
+      const target={x:clamp(start.x+(ev.clientX-drag.client.x)/env.rect.width),
+        y:clamp(start.y+(ev.clientY-drag.client.y)/env.rect.height)};
+      const to=snapLight(from,target,env,ev.alt);
+      if(!same(start,to))doc=Core.moveLight(doc,ref,to);
+    }
     else {
       const a=r.item.a,to=snapPoint(from,{x:clamp(a.x+p.x-drag.from.x),y:clamp(a.y+p.y-drag.from.y)},env,ev.alt,true);
       const d=shiftInside(r.item,to.x-a.x,to.y-a.y);
@@ -112,31 +146,85 @@
     }
     return {doc,ui:{...S.ui,drag:{...drag,moved:true},message:""}};
   }
-  // An opening one square wide inside the selected wall, at the place the wall was clicked.
+  // Cut the same opening through every overlapping wall, as one edit.
   function splitOpening(S,env,kind){
-    const sel=S.ui.selection,r=resolve(S.doc,sel);
+    const r=resolve(S.doc,S.ui.selection);
     if(!r||r.kind==="light"||r.kind==="door"||r.kind===kind)return S;
-    const {a,b}=r.item,w=env.grid.width,h=env.grid.height,opening=env.grid.squareSizePx;
+    if(r.kind!=="wall")return openingRefused(S);
+    return cutOpening(S,env,kind,r.item,true);
+  }
+  const openingRefused=S=>({...S,ui:{...S.ui,message:"An existing door or window is in the way of this opening."}});
+  // The buttons choose a configured span and may widen it. The drawing
+  // tools supply the exact two snapped endpoints and discard short remnants.
+  function cutOpening(S,env,kind,line,widen){
+    const {a,b}=line,w=env.grid.width,h=env.grid.height,opening=env.grid.squareSizePx*S.ui.openingSquares;
     const ax=a.x*w,ay=a.y*h,dx=b.x*w-ax,dy=b.y*h-ay,len=Math.hypot(dx,dy);
-    const along=p=>((p.x*w-ax)*dx+(p.y*h-ay)*dy)/len; // picture pixels from a, along the wall
-    let doc=S.doc,index=r.index;
-    if(len>opening*1.001){
-      let at=Math.min(Math.max(along(S.ui.grab||{x:(a.x+b.x)/2,y:(a.y+b.y)/2})-opening/2,0),len-opening);
-      if(S.ui.snapMode!=="none"){ // a wall that runs along the grid gets its opening on a whole square
-        const q=snapPoint(S,{x:(ax+dx*at/len)/w,y:(ay+dy*at/len)/h},env,false,false),s=along(q);
-        if(Math.hypot(q.x*w-(ax+dx*s/len),q.y*h-(ay+dy*s/len))<.01)at=Math.min(Math.max(s,0),len-opening);
+    const along=p=>((p.x*w-ax)*dx+(p.y*h-ay)*dy)/len;
+    const pointAt=t=>t===0?a:t===len?b:{x:clamp((ax+dx*t/len)/w),y:clamp((ay+dy*t/len)/h)};
+    const collinear=checkers().check.collinear;
+    const span=(s,index)=>{
+      if(!collinear(s.a,line)||!collinear(s.b,line))return null;
+      const u=along(s.a),v=along(s.b);
+      return {s,index,u,v,lo:Math.min(u,v),hi:Math.max(u,v)};
+    };
+    const vision=S.doc.current.vision,walls=vision.walls.map(span).filter(Boolean);
+    // Roundoff only, in picture pixels, for interval comparisons.
+    const eps=32*Number.EPSILON*Math.max(w,h),overlaps=(s,lo,hi)=>s.lo<hi-eps&&s.hi>lo+eps;
+    let lo=0,hi=len;
+    if(widen&&len>opening*1.001){
+      lo=Math.min(Math.max(along(S.ui.grab||{x:(a.x+b.x)/2,y:(a.y+b.y)/2})-opening/2,0),len-opening);
+      if(S.ui.snapMode!=="none"){
+        const q=snapPoint(S,pointAt(lo),env,false,false),s=along(q),p=pointAt(s);
+        if(Math.hypot((q.x-p.x)*w,(q.y-p.y)*h)<.01)lo=Math.min(Math.max(s,0),len-opening);
       }
-      const t1=at/len,t2=(at+opening)/len,second=t2<1-1e-9;
-      if(second)doc=Core.splitSegment(doc,{kind:r.kind,index},t2);
-      if(t1>1e-9){doc=Core.splitSegment(doc,{kind:r.kind,index},second?t1/t2:t1);index++;}
+      hi=lo+opening;
     }
-    doc=Core.convertSegment(doc,{kind:r.kind,index},kind);
-    return {doc:oneStep(S.doc,doc),ui:{...S.ui,selection:lastOf(doc,kind),grab:null}};
+    // A sliver on any overlapping wall widens the common span. Repeat
+    // because the widened span can encounter a further overlapping wall.
+    const min=env.grid.squareSizePx/4;
+    if(widen){
+      let changed;
+      do{
+        changed=false;
+        for(const s of walls)if(overlaps(s,lo,hi)){
+          if(s.lo<lo&&lo-s.lo<min-eps){lo=s.lo;changed=true;}
+          if(s.hi>hi&&s.hi-hi<min-eps){hi=s.hi;changed=true;}
+        }
+      }while(changed);
+    }
+    if([...vision.doors,...vision.windows].map(span).filter(Boolean).some(s=>overlaps(s,lo,hi)))return openingRefused(S);
+    const cuts=walls.filter(s=>overlaps(s,lo,hi)),first=pointAt(lo),last=pointAt(hi);
+    // Remove affected walls before adding remnants so intermediate counts
+    // cannot exceed the final count. Core edits preserve normal validation.
+    let doc=S.doc;
+    for(const s of cuts.slice().reverse())doc=Core.remove(doc,{kind:"wall",index:s.index});
+    for(const {s,u,v,lo:start,hi:end} of cuts){
+      const forward=u<v;
+      const parts=[];
+      const keep=length=>length>eps&&(widen||length>=min-eps);
+      if(keep(lo-start))parts.push(forward?[s.a,first]:[first,s.b]);
+      if(keep(end-hi))parts.push(forward?[last,s.b]:[s.a,last]);
+      if(!forward)parts.reverse();
+      for(const [p,q] of parts){
+        doc=Core.addSegment(doc,"wall",p,q);
+        if(s.blocks){
+          const index=doc.current.vision.walls.length-1;
+          doc=Core.setOneWay(doc,index,true);
+          if(s.blocks==="right")doc=Core.flipOneWay(doc,index);
+        }
+      }
+    }
+    doc=Core.addSegment(doc,kind,first,last);
+    return {doc:oneStep(S.doc,doc),ui:{...S.ui,selection:widen?lastOf(doc,kind):null,grab:null}};
   }
   // A whole shape (a room, the walls around the picture) as one undo step, without the walls that are already there.
   // More than the room can hold is refused whole, in the same words as one wall too many.
+  function uncoveredWalls(S,walls){
+    const v=S.doc.current.vision;
+    return Shapes.uncovered([...v.walls,...v.doors,...v.windows],walls,checkers().check.collinear);
+  }
   function addWalls(S,walls,already){
-    const ui={...S.ui,chain:null,hover:null,selection:null,grab:null},fresh=Shapes.dedupe(S.doc.current.vision.walls,walls);
+    const ui={...S.ui,chain:null,hover:null,selection:null,grab:null},fresh=uncoveredWalls(S,walls);
     if(!fresh.length)return {doc:S.doc,ui:{...ui,message:already}};
     try{return {doc:Core.addSegments(S.doc,"wall",fresh),ui};}
     catch(e){return {doc:S.doc,ui:{...ui,message:plain(e)}};}
@@ -212,6 +300,9 @@
       case "snap":
         if(!["crossing","half","centre","none"].includes(ev.mode))return S;
         return {doc,ui:{...ui,snapMode:ev.mode}};
+      case "openingWidth":
+        if(![0.5,1,2,3].includes(ev.squares))return S;
+        return {doc,ui:{...ui,openingSquares:ev.squares}};
       case "radii": // the two fields for the next light
         feet(ev.brightFeet,"bright");feet(ev.dimFeet,"dim");
         if(ev.dimFeet<ev.brightFeet)throw new RangeError("Invalid dim radius");
@@ -277,11 +368,15 @@
       case "down": {
         const raw=toPicture(env.rect,ev.clientX,ev.clientY);
         if(ui.tool==="wall"||ui.tool==="door"||ui.tool==="window"){
-          const p=snapPoint(S,raw,env,ev.alt,true);
+          const p=snapPoint(S,raw,env,ev.alt,true,{wallBodies:true});
           if(!ui.chain)return {doc,ui:{...ui,chain:p,hover:p,selection:null,grab:null}};
           if(same(p,ui.chain))return S; // the second press of a double-click
-          const next=Core.addSegment(doc,ui.tool,ui.chain,p);
-          return {doc:next,ui:{...ui,chain:ui.tool==="wall"?p:null,hover:p}}; // only walls go on from their last corner
+          if(ui.tool!=="wall"){
+            const next=cutOpening(S,env,ui.tool,{a:ui.chain,b:p},false);
+            return {doc:next.doc,ui:{...next.ui,chain:null,hover:p}};
+          }
+          const next=Core.addSegment(doc,"wall",ui.chain,p);
+          return {doc:next,ui:{...ui,chain:p,hover:p}}; // only walls go on from their last corner
         }
         if(ui.tool==="room"){ // the first corner; a later press only moves the preview, the walls are added on letting go
           const p=snapPoint(S,raw,env,ev.alt,true);
@@ -293,7 +388,7 @@
           const next=Core.addLight(doc,p,ui.brightFeet,ui.dimFeet);
           return {doc:next,ui:{...ui,selection:lastOf(next,"light"),grab:null}};
         }
-        const hit=hitItem(doc,raw,env);
+        const hit=ui.tool==="delete"?Core.hitTest(doc,raw,HIT_PX/scale(env),env.grid):hitItem(doc,raw,env);
         if(ui.tool==="delete")return hit?{doc:Core.remove(doc,coreRef(hit)),ui:{...ui,selection:null,grab:null}}:S;
         if(!hit)return {doc,ui:{...ui,selection:null,grab:null,drag:null}};
         return {doc,ui:{...ui,selection:pick(hit),grab:hit.point,
@@ -302,7 +397,7 @@
       case "move":
         if(ui.drag)return dragTo(S,ev,env);
         if(!ui.chain)return S;
-        return {doc,ui:{...ui,hover:snapPoint(S,toPicture(env.rect,ev.clientX,ev.clientY),env,ev.alt,true)}};
+        return {doc,ui:{...ui,hover:snapPoint(S,toPicture(env.rect,ev.clientX,ev.clientY),env,ev.alt,true,{wallBodies:["wall","door","window"].includes(ui.tool)})}};
       case "up":
         if(ui.drag)return {doc,ui:{...ui,drag:null}};
         return ui.tool==="room"&&ui.chain?roomUp(S,ev,env):S;
@@ -330,7 +425,7 @@
     const unsaved=dirty(S);
     return {walls:v.walls.length,doors:v.doors.length,windows:v.windows.length,lights:v.lights.length,fits,warning,dirty:unsaved,
       text:[count(v.walls.length,"wall"),count(v.doors.length,"door"),count(v.windows.length,"window"),count(v.lights.length,"light")].join(", ")+
-        " · lights that still fit: "+(fits===null?"not known":fits)+" · "+(unsaved?"unsaved changes":"no unsaved changes")};
+        " · lights that still fit: "+(fits===null?"not known":fits)+" · "+(unsaved?"unsaved changes":S.ui.hasSaved?"saved":"no unsaved changes")};
   }
   function hint(S){
     const ui=S.ui;
@@ -358,14 +453,14 @@
       const segment=r.kind!=="light";
       selection={kind:r.kind,label:NAMES[r.kind]+" selected"+(r.kind==="door"?" ("+doorWords(r.item)+")":r.item.blocks?" (one-way)":""),
         wall:r.kind==="wall"?{oneWay:!!r.item.blocks}:null,
-        convert:segment?["wall","door","window"].filter(k=>k!==r.kind):[],canSplit:segment&&r.kind!=="door",canSplitWindow:r.kind==="wall",
+        convert:segment?["wall","door","window"].filter(k=>k!==r.kind):[],canSplit:r.kind==="wall",canSplitWindow:r.kind==="wall",
         door:r.kind==="door"?{state:r.item.state,label:r.item.state==="open"?"Close this door":"Open this door",
           locked:r.item.locked===true,secret:isSecret(r.item),canSecret:r.item.state==="closed"}:null,
         light:r.kind==="light"?{brightFeet:r.item.brightFeet,dimFeet:r.item.dimFeet,kind:lightKind(r.item.brightFeet,r.item.dimFeet)}:null};
     }
-    return {tool:S.ui.tool,snapMode:S.ui.snapMode,ambient:S.doc.current.vision.ambient,brightFeet:S.ui.brightFeet,dimFeet:S.ui.dimFeet,lightKind:lightKind(S.ui.brightFeet,S.ui.dimFeet),
+    return {tool:S.ui.tool,snapMode:S.ui.snapMode,openingSquares:S.ui.openingSquares,ambient:S.doc.current.vision.ambient,brightFeet:S.ui.brightFeet,dimFeet:S.ui.dimFeet,lightKind:lightKind(S.ui.brightFeet,S.ui.dimFeet),
       canUndo:S.doc.past.length>0,canRedo:S.doc.future.length>0,
-      canOutline:Shapes.dedupe(S.doc.current.vision.walls,Shapes.outline(0)).length>0,selection,hint:hint(S),status:status(S)};
+      canOutline:uncoveredWalls(S,Shapes.outline(0)).length>0,selection,hint:hint(S),status:status(S)};
   }
 
   // ---------- the room check ----------
@@ -481,6 +576,13 @@
     const kept={edit:null,saved:null}; // the last room check of the editor's document and of the saved setup
     const dm=()=>{try{return host.isDM()===true;}catch{return false;}};
     const draw=()=>{try{host.render();}catch(e){if(typeof console==="object")console.error(e);}};
+    function readPreferences(){
+      try{return preferences(JSON.parse(host.readPreference(PREFERENCE_KEY)));}catch{return preferences();}
+    }
+    function remember(before,after){
+      const previous=JSON.stringify(preferences(before)),next=JSON.stringify(preferences(after));
+      if(previous!==next)try{host.writePreference(PREFERENCE_KEY,next);}catch{}
+    }
     async function load(url){
       const r=await host.fetch("/api/map-configuration?map="+encodeURIComponent(url),{headers:host.headers()});
       if(!r.ok)throw Error((await r.text()).trim()||"The room's setup could not be read.");
@@ -511,7 +613,7 @@
         const v=await load(url);
         if(host.viewMap()!==url||!dm())return false;
         c.latest={url,configuration:v.configuration||null};
-        c.session={url,S:start(v.configuration,url),saving:false};
+        c.session={url,S:start(v.configuration,url,readPreferences()),saving:false};
         host.opened(true);
         return true;
       }catch(e){c.notice="The editor could not open. "+plain(e);return false;}
@@ -521,10 +623,10 @@
       const s=c.session;
       if(!dm()||!s||s.saving)return;
       const next=step(s.S,ev,host.env());
-      if(next!==s.S){s.S=next;draw();}
+      if(next!==s.S){remember(s.S.ui,next.ui);s.S=next;draw();}
     };
     c.close=()=>{if(!c.session)return;c.session=null;host.opened(false);draw();};
-    c.save=async()=>{
+    c.save=async(keepEditing=false)=>{
       const s=c.session;
       if(!dm()||!s||s.saving)return false;
       let configuration;
@@ -535,7 +637,10 @@
         const v=await post(s.url,configuration);
         c.latest={url:s.url,configuration:v&&v.configuration||configuration};
         s.S=saved(s.S);s.saving=false;
-        if(c.session===s){c.notice="Walls and lights saved.";c.close();}
+        if(c.session===s){
+          if(keepEditing)draw();
+          else{c.notice="Walls and lights saved.";c.close();}
+        }
         if(host.viewMap()===s.url)host.refreshPanel(s.url);
         return true;
       }catch(e){ // refused: stay in the editor with the server's words
@@ -652,7 +757,7 @@
 (function(){
   if(typeof document!=="object"||typeof $!=="function"||typeof MapEditor!=="object")return;
   const part=k=>$("#mapEditor"+k);
-  if(!$("#board")||!$("#map")||!$("#stage")||["Open","Panel","Tools","Outline","Undo","Redo","Snap","Ambient","Bright","Dim","LightKind","Hint","Selection","Selected","SelBright","SelDim","SelLightKind","LightFields","DoorKinds","Locked","Secret","Status","Message","Notice","Save","Cancel","CheckSummary","CheckRows"].some(k=>!part(k)))return;
+  if(!$("#board")||!$("#map")||!$("#stage")||["Open","Panel","Tools","Outline","Undo","Redo","Snap","OpeningWidth","Ambient","Bright","Dim","LightKind","Hint","Selection","Selected","SelBright","SelDim","SelLightKind","LightFields","DoorKinds","Locked","Secret","Status","Message","Notice","Save","SaveKeep","Cancel","CheckSummary","CheckRows"].some(k=>!part(k)))return;
   const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");
   svg.setAttribute("id","mapEditorOverlay");svg.setAttribute("preserveAspectRatio","none");
   $("#board").appendChild(svg);
@@ -666,6 +771,7 @@
   const panel=MapEditor.controller({
     isDM:dm, viewMap:()=>viewMap(), headers:()=>({"X-Role":me.role,"X-Name":me.name}),
     fetch:(url,options)=>fetch(url,options), confirm:text=>confirm(text), env, render,
+    readPreference:key=>window.localStorage.getItem(key),writePreference:(key,value)=>window.localStorage.setItem(key,value),
     // where heroes arrive in this room: the campaign's room scene (encounter-controls.js reads it) on the grid tokens snap to
     arrival:()=>MapEditor.arrivalFor(typeof roomScene==="function"?roomScene():null,currentMapGrid()),
     refreshPanel:url=>{if(typeof refreshMapConfiguration==="function")refreshMapConfiguration(url,true);},
@@ -709,7 +815,7 @@
     const m=MapEditor.panelModel(s.S);
     for(const b of part("Tools").querySelectorAll("[data-tool]"))b.setAttribute("aria-pressed",String(b.dataset.tool===m.tool));
     able(part("Undo"),m.canUndo);able(part("Redo"),m.canRedo);able(part("Outline"),m.canOutline);
-    put(part("Snap"),m.snapMode);put(part("Ambient"),m.ambient);put(part("Bright"),m.brightFeet);put(part("Dim"),m.dimFeet);part("LightKind").value=m.lightKind;
+    put(part("Snap"),m.snapMode);put(part("OpeningWidth"),m.openingSquares);put(part("Ambient"),m.ambient);put(part("Bright"),m.brightFeet);put(part("Dim"),m.dimFeet);part("LightKind").value=m.lightKind;
     part("Hint").textContent=m.hint;
     part("Selection").hidden=!m.selection;
     if(m.selection){
@@ -729,6 +835,7 @@
       if(m.selection.light){put(part("SelBright"),m.selection.light.brightFeet);put(part("SelDim"),m.selection.light.dimFeet);part("SelLightKind").value=m.selection.light.kind;}
     }
     part("Status").textContent=m.status.text;part("Message").textContent=m.status.warning;
+    part("SaveKeep").disabled=s.saving;
     part("Save").disabled=s.saving;part("Save").textContent=s.saving?"Saving…":"Save walls and lights";
     if(to==="tools")for(const b of part("Tools").querySelectorAll("[data-tool]"))if(b.dataset.tool===m.tool)b.focus();
   }
@@ -762,12 +869,14 @@
   // the panel in the Map tab
   part("Open").onclick=()=>panel.open();
   part("Save").onclick=()=>panel.save();
+  part("SaveKeep").onclick=()=>panel.save(true);
   part("Cancel").onclick=()=>panel.cancel();
   part("Tools").addEventListener("click",e=>{const b=e.target.closest("[data-tool]");if(b)panel.dispatch({type:"tool",tool:b.dataset.tool});});
   part("Outline").onclick=()=>panel.dispatch({type:"outline"});
   part("Undo").onclick=()=>panel.dispatch({type:"undo"});
   part("Redo").onclick=()=>panel.dispatch({type:"redo"});
   part("Snap").onchange=e=>panel.dispatch({type:"snap",mode:e.target.value});
+  part("OpeningWidth").onchange=e=>panel.dispatch({type:"openingWidth",squares:Number(e.target.value)});
   part("Ambient").onchange=e=>panel.dispatch({type:"ambient",value:e.target.value});
   const number=field=>field.value.trim()===""?NaN:Number(field.value);
   part("Bright").onchange=part("Dim").onchange=()=>panel.dispatch({type:"radii",brightFeet:number(part("Bright")),dimFeet:number(part("Dim"))});
@@ -798,6 +907,9 @@
   // the keyboard: tool letters, undo and redo, Delete, Escape and the arrow keys, but never while typing in a field
   document.addEventListener("keydown",e=>{
     if(!panel.session)return;
+    if(dm()&&(e.ctrlKey||e.metaKey)&&!e.altKey&&!e.shiftKey&&String(e.key).toLowerCase()==="s"){
+      e.preventDefault();panel.save(true);return;
+    }
     const at=document.activeElement,tag=at&&at.tagName||"",typing=/INPUT|TEXTAREA|SELECT/.test(tag);
     if($("#sheet")&&!$("#sheet").hidden)return;
     if(e.key===" "){if(!typing&&tag!=="BUTTON"){space=true;e.preventDefault();}return;}

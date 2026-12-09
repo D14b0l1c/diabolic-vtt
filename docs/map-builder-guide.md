@@ -65,7 +65,7 @@ A vision setup tells the game how to work out what a hero can see. It is separat
 | Open door | Allows sight and light through the opening. |
 | Locked door | A door the DM has marked as locked. It blocks sight and light like any closed door. Only the DM opens, closes, locks and unlocks doors. |
 | Secret door | A closed door the DM has marked as secret. It blocks sight and light like a wall, and players are sent nothing about it. Once opened it is an ordinary door. |
-| Window | Allows sight and light through. The vision engine treats it as a movement barrier, but movement enforcement is not yet in play. |
+| Window | Allows sight and light through. Stops player tokens. |
 | Light | Illuminates an area around a point, unless a wall or closed door blocks the light. |
 | Ambient light | Sets the normal lighting for the whole room. |
 
@@ -95,9 +95,9 @@ Choose a tool by clicking its button or pressing its letter key.
 | Light | L | Click where the light source belongs. |
 | Delete | X | Click an item to remove it. |
 
-Walls continue from the last corner you clicked. Double-click or press Escape to stop the chain. Doors and windows are drawn one at a time.
+Walls continue from the last corner you clicked. Double-click or press Escape to stop the chain. Doors and windows are drawn one at a time. Draw a door or window along an existing wall to cut the opening through it automatically, keeping the two ends you chose and removing any tiny leftover wall pieces. If another door or window is already in the way, the new opening is refused.
 
-In Select / Move, press Delete or Backspace to remove the selected item. A click on a wall, door or window selects it as before; if the click touches nothing, a light whose centre dot is close by is selected, so a small light is easy to pick. The same applies to Delete (X). Use the arrow keys to move it one step. Hold Space and drag to move the map instead of drawing.
+In Select / Move, press Delete or Backspace to remove the selected item. A click on a wall, door or window selects it as before; if the click touches nothing, a light whose centre dot is close by is selected, so a small light is easy to pick. Delete (X) uses only the ordinary picking distance, so a missed wall click does not remove a nearby light. Use the arrow keys to move it one step. Hold Space and drag to move the map instead of drawing.
 
 Walls are red, doors orange and windows blue. Lights are yellow. Players never see these editor lines or the light outlines.
 
@@ -105,7 +105,7 @@ Walls are red, doors orange and windows blue. Lights are yellow. Players never s
 
 Choose Room (R). Press at one corner of the room, drag to the opposite corner and let go. A dashed box follows the pointer, and the four walls are added when you let go. You can also click one corner and then click the other. Corners snap the same way as wall corners. Press Escape to cancel a box you have started.
 
-A wall that is already there is not added a second time, so a room drawn against its neighbour shares the wall between them. One Undo removes the whole room. A box with no width or no height adds nothing.
+A wall that is already there is not added a second time, so a room drawn against its neighbour shares the wall between them. Room and Walls around the whole picture add only the missing parts of each side, leaving existing walls, doors and windows untouched. One Undo removes the whole room. A box with no width or no height adds nothing.
 
 Choose **Walls around the whole picture** to add a wall along each of the four edges of the map. The button is greyed once all four are there. A room that fills the whole picture and has no door on its edge is fine: **Check this room** does not count the walls around the whole picture as walls a hero is shut inside.
 
@@ -124,7 +124,7 @@ Choose **Snap to** to control where points land:
 - **Square centres:** the middle of each square.
 - **Off:** place points freely.
 
-With Grid crossings selected, lights placed or dragged snap to square centres instead of crossings, while walls, doors, windows and rooms still snap as before. Nearby existing line ends also help you join lines exactly. Hold Alt to bypass snapping for a click or drag. Arrow keys move a selected item by one square, or half a square in Half squares mode. With Alt held or snapping off, each arrow step is one picture pixel.
+With Grid crossings or Square centres selected, lights placed or dragged snap to the middle of the square, including the visible part of a square cut off by the picture edge, while walls, doors, windows and rooms still snap as before. Nearby existing line ends also help you join lines exactly. When drawing a wall, door or window or dragging a line end, it can also join the middle of a nearby wall if no line end or grid point is close enough, unless Snap to is Off. Hold Alt to bypass snapping for a click or drag. Arrow keys move a selected item by one square, or half a square in Half squares mode. With Alt held or snapping off, each arrow step is one picture pixel.
 
 ### Set up lights
 
@@ -134,11 +134,13 @@ Before placing a light, enter its two distances under **Next light**. Both are m
 
 Use **Kind of light** for the next light or a selected light: Candle (5/10 feet), Lamp (15/45), Torch (20/40) and Lantern (30/60), bright then total dim reach. Choose Custom to enter your own distances; numbers matching a preset show its kind again. Changing a selected light to a preset takes one undo step, and only its two distances are saved.
 
+The browser remembers **Snap to**, **Opening width** and the next light’s distances (which determine its kind) between rooms and visits; each editor session starts in Select / Move.
+
 Choose Light (L) and click the map. The solid circle shows the bright reach. The dashed circle shows the outer dim reach. Select an existing light to change its two distances or move it.
 
 ### Put a door in a wall
 
-Use Select / Move (V). Click the wall where the opening should go. Choose **Put a door here**. The editor splits the wall and makes a door one square wide where space permits. If the line is too short, the whole line becomes a door. The new door starts closed. Choose **Put a window here** instead to cut a window of the same size into the wall, or turn the whole wall into a window if it is too short.
+Use Select / Move (V). Click the wall where the opening should go. Choose **Put a door here**. The editor splits the wall and makes a door using **Opening width** (half a square, 1, 2 or 3 squares, default 1) where space permits; this choice also applies to the window button and is not saved with the room. If the line is too short, the whole line becomes a door. The new door starts closed. Choose **Put a window here** instead to cut a window of the same size into the wall, or turn the whole wall into a window if it is too short.
 
 You can also select a line and choose **Make it a wall**, **Make it a door** or **Make it a window**. This changes its type without moving its ends. Use **Open this door** or **Close this door** to set a selected door's state in the editor.
 
@@ -177,6 +179,8 @@ The check only advises. You can save at any time.
 ### Save or cancel
 
 Choose **Save walls and lights** to publish the setup. Saving does not switch vision on automatically. Until saved, drawing changes stay in the editor.
+
+Choose **Save and keep editing** or press Ctrl+S (Command+S on a Mac) to publish without closing the editor; the tool, selection, view and undo history stay in place.
 
 Choose **Cancel** to leave without saving. If there are unsaved changes, the editor asks before discarding them. It also asks before leaving the room with unsaved changes. Closing or reloading the page may show a browser warning.
 
@@ -236,6 +240,28 @@ With vision on:
 With vision off, the usual public token and initiative lists return. Tokens hidden by the DM remain hidden. The setting affects only that room. Other rooms keep their own settings.
 
 To check the result without a player screen, use **See the map as** (next section).
+
+## Moving tokens past walls
+
+Players cannot move their tokens through saved walls, windows or closed doors, even with vision switched off. A one-way wall stops movement from either side. Open doors let tokens through; a closed door stops them whether locked, secret or ordinary.
+
+The server checks the straight line to the dropped position, taking the token's size into account. It does not find a route around corners. If the move is blocked, the token returns to its starting position and only the player who moved it receives a message. Other screens see player drags when they are released. Tokens smaller than one square are checked as one square.
+
+A token already on a wall can leave it. The DM can move any token freely, as before. Rooms without a readable saved setup or usable grid do not restrict movement.
+
+## Walls that stop sight or movement
+
+Ordinary walls stop both sight (including light) and player movement. A wall can instead stop just one: an iron fence or railing stops movement but lets heroes see through; a curtain or thick fog bank stops sight and light but lets heroes walk through. A wall must stop at least one of the two. One-way walls affect sight and light from one side only; if they stop movement, they stop it from both sides. Doors and windows work as before.
+
+The room check and the room setup table use movement-blocking walls as physical room boundaries. Existing saved walls keep their usual behavior.
+
+## Terrain areas
+
+A saved room setup can contain up to 64 terrain areas. Each area is a shape drawn with 3 to 32 points inside the picture and can have a short label. It must be marked as difficult terrain, obscured, a hazard, or a combination of these.
+
+When a player finishes a move in or passes through difficult terrain or a hazard, only that player receives a sentence in their log. The size of the token counts, even if only its corner touches the area. Leaving an area without entering another does not give a notice. The DM receives no notice. Movement is not slowed or stopped by terrain, and hazards do not deal damage automatically.
+
+Obscured areas are saved but do not affect sight or light yet. The areas are not drawn or sent to players. They travel with exported and imported room setups. Drawing and editing terrain areas in the map builder is not available yet.
 
 ## See the map as a hero
 
@@ -403,7 +429,6 @@ A few things to know:
 
 As of this version:
 
-- Walls and windows do not yet prevent a token from being dragged through them.
 - The room check runs on the DM's screen only. The server does not refuse a setup that has things to fix.
 - Drawing in the editor needs a mouse or touch. There is no keyboard-only drawing mode yet.
 - Two DMs editing the same room do not merge their changes. The last save wins.

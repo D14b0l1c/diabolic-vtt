@@ -33,13 +33,22 @@
   // A wall may be one-way: blocks names the side it cannot be seen through from, "left" or "right" of the way from a to b
   // (engine/one-way.js). Optional and stored only when set, so a setup without it is unchanged.
   function segment(v, label, door = false, wall = false) {
-    record(v, door ? ["a", "b", "state"] : ["a", "b"], label, door ? DOOR_FLAGS : wall ? ["blocks"] : []);
+    record(v, door ? ["a", "b", "state"] : ["a", "b"], label, door ? DOOR_FLAGS : wall ? ["blocks", "blocksSight", "blocksMovement"] : []);
     const a = point(v.a, label + ".a"), b = point(v.b, label + ".b");
     if (a.x === b.x && a.y === b.y) throw new RangeError(label + ": zero-length segment");
     if (door && !["open", "closed"].includes(v.state)) throw new RangeError(label + ".state must be open or closed");
-    if (wall && Object.prototype.hasOwnProperty.call(v, "blocks")) {
-      if (v.blocks !== "left" && v.blocks !== "right") throw new RangeError(label + ".blocks must be left or right");
-      return { a, b, blocks: v.blocks };
+    if (wall) {
+      const out = { a, b };
+      if (Object.prototype.hasOwnProperty.call(v, "blocks")) {
+        if (v.blocks !== "left" && v.blocks !== "right") throw new RangeError(label + ".blocks must be left or right");
+        out.blocks = v.blocks;
+      }
+      for (const k of ["blocksSight", "blocksMovement"]) if (Object.prototype.hasOwnProperty.call(v, k)) {
+        if (typeof v[k] !== "boolean") throw new TypeError(label + "." + k + " must be true or false");
+        if (!v[k]) out[k] = false;
+      }
+      if (out.blocksSight === false && out.blocksMovement === false) throw new RangeError("A wall must stop sight or movement.");
+      return out;
     }
     if (!door) return { a, b };
     const out = { a, b, state: v.state };
@@ -108,8 +117,8 @@
     const { a, b } = s;
     return { x: a.x, y: a.y, dx: b.x - a.x, dy: b.y - a.y, length: Math.hypot(b.x - a.x, b.y - a.y), a, b };
   }
-  function sightSegments(c) { return c.walls.concat(c.doors.filter(d => d.state === "closed")).map(prepare); }
-  function movementSegments(c) { return c.walls.concat(c.doors.filter(d => d.state === "closed"), c.windows).map(prepare); }
+  function sightSegments(c) { return c.walls.filter(w => w.blocksSight !== false).concat(c.doors.filter(d => d.state === "closed")).map(prepare); }
+  function movementSegments(c) { return c.walls.filter(w => w.blocksMovement !== false).concat(c.doors.filter(d => d.state === "closed"), c.windows).map(prepare); }
   // The tolerance is a distance in normalized image coordinates, not an
   // unscaled cross product. Tiny and long segments use the same contact rule.
   function onSegment(p, s) {
@@ -176,7 +185,7 @@
   // viewer LOS, darkvision footprint and one footprint per light. This bounds
   // cold calls (including cache construction) without dropping occluders.
   function checkComplexity(c) {
-    const segments = c.walls.concat(c.doors).map(prepare), n = segments.length;
+    const segments = c.walls.filter(w => w.blocksSight !== false).concat(c.doors).map(prepare), n = segments.length;
     let crossings = 0;
     for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) {
       if (crossing(segments[i], segments[j]) && ++crossings > LIMITS.crossings)
@@ -189,7 +198,7 @@
     const maxLights = perFootprint === 0 ? LIMITS.lights : Math.max(0, Math.min(LIMITS.lights, Math.floor(LIMITS.rayTests / perFootprint) - 2));
     if (work > LIMITS.rayTests) throw new RangeError(
       "vision: combined segment/light complexity exceeds ray budget: " + n +
-      " sight-blocking segments (" + (n + c.windows.length) + " total), " +
+      " sight-blocking segments (" + (c.walls.length + c.doors.length + c.windows.length) + " total), " +
       c.lights.length + " lights, " + crossings + " proper crossings; at most " +
       maxLights + " lights fit with this geometry. Remove lights or simplify walls and doors.");
     return { segments: n, crossings, lights: c.lights.length, maxLights, rayTests: work };
@@ -281,7 +290,7 @@
   // set of walls for everybody, as ever. What sided throws is thrown on: the caller shows less, never more.
   function createVision(config, grid, sided) {
     const c = validateConfig(config), g = validateGrid(grid), movers = movementSegments(c);
-    const oneWay = typeof sided === "function" ? c.walls.filter(w => w.blocks).length : 0;
+    const oneWay = typeof sided === "function" ? c.walls.filter(w => w.blocks && w.blocksSight !== false).length : 0;
     const scene = blockers => ({ blockers, events: eventsFor(blockers.concat(boundary.map(prepare))) });
     const whole = oneWay ? null : scene(sightSegments(c));
     const plain = oneWay ? sightSegments({ walls: c.walls.filter(w => !w.blocks), doors: c.doors }) : null;

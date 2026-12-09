@@ -12,7 +12,7 @@ const OneWay = require("./one-way");
 // This is the one place a room's one-way walls are turned into the walls a viewer or a light is worked out against:
 // OneWay.wallsFor, asked by the engine for each place it looks or shines from. A room with none gets the plain engine.
 function prepare(config, grid) {
-  const oneWay = Array.isArray(config?.walls) ? config.walls.filter(w => w && Object.hasOwn(w, "blocks")) : [];
+  const oneWay = Array.isArray(config?.walls) ? config.walls.filter(w => w && w.blocksSight !== false && Object.hasOwn(w, "blocks")) : [];
   if (!oneWay.length) return Vision.createVision(config, grid);
   return Vision.createVision(config, grid, point => OneWay.wallsFor({oneWay, point}));
 }

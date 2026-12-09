@@ -118,16 +118,76 @@ test("light picking has a 20 screen pixel fallback at either zoom, without exten
     assert.equal(click(picked, env, 200 + 25 / z, 250).ui.selection, null);
     const deleting = key(alone, env, "x");
     assert.equal(click(deleting, env, 200 + 25 / z, 250).doc, deleting.doc);
-    assert.equal(vision(click(deleting, env, 200 + 15 / z, 250)).lights.length, 0);
+    assert.equal(click(deleting, env, 200 + 15 / z, 250).doc, deleting.doc);
+    assert.equal(vision(click(deleting, env, 200 + 5 / z, 250)).lights.length, 0);
     const wallDeleted = click(key(S, env, "x"), env, 200, 250 + 15 / z);
     assert.equal(vision(wallDeleted).walls.length, 0);
     assert.equal(vision(wallDeleted).lights.length, 2);
     const moving = send(alone, env, { type: "snap", mode: "none" });
     const moved = drag(moving, env, [200 + 15 / z, 250], [300 + 15 / z, 250]);
     assert.equal(moved.ui.selection.id, "candle");
-    // As with a drag starting on the original dot, the light follows the pointer.
-    near(vision(moved).lights[0].position.x, (300 + 15 / z) / 1000);
+    // The light follows the pointer's displacement, not its absolute position.
+    near(vision(moved).lights[0].position.x, 0.3);
     near(vision(moved).lights[0].position.y, 0.5);
+  }
+});
+
+test("Delete does not remove a light when a wall click narrowly misses", () => {
+  const env=room(1000,500);
+  const stored={version:1,map:URL_START,doorIds:[],lightIds:["candle"],vision:{ambient:"bright",
+    walls:[{a:{x:.1,y:.2},b:{x:.4,y:.2}}],doors:[],windows:[],
+    lights:[{position:{x:.225,y:.25},brightFeet:5,dimFeet:10}]}};
+  const S=fresh(URL_START,stored),D=key(S,env,"x");
+  assert.equal(click(D,env,225,109).doc,D.doc,"nine pixels from wall, sixteen from light");
+  assert.equal(click(S,env,225,110).ui.selection.id,"candle","Select still picks at fifteen pixels");
+  assert.equal(vision(click(D,env,225,100)).walls.length,0);
+  assert.equal(vision(click(D,env,225,125)).lights.length,0);
+});
+
+test("off-dot light drags retain the grab offset at half zoom", () => {
+  const env=room(1000,500,{squareSizePx:50,offsetXPx:0,offsetYPx:0},{x:0,y:0,z:.5});
+  const S=key(click(key(fresh(),env,"l"),env,225,125),env,"v");
+  const pos=state=>vision(state).lights[0].position;
+  const small=drag(S,env,[261,125],[269,125]);
+  assert.equal(small.ui.selection.id,S.ui.selection.id);
+  assert.equal(small.doc,S.doc,"four screen pixels do not cross the square boundary");
+  const below=drag(S,env,[261,125],[267,125]);
+  assert.equal(below.doc,S.doc,"under four screen pixels is only a click");
+  assert.equal(click(S,env,261,125).doc,S.doc);
+  const free=drag(S,env,[263,125],[271,125],{alt:true});
+  near(px(env,pos(free))[0],233);near(px(env,pos(free))[1],125);
+  assert.equal(free.doc.past.length,S.doc.past.length+1);
+  assert.deepEqual(pos(send(free,env,{type:"undo"})),pos(S));
+  const across=drag(S,env,[261,125],[291,125]);
+  near(px(env,pos(across))[0],275);
+  const dot=drag(S,env,[225,125],[275,125]);
+  near(px(env,pos(dot))[0],275);
+});
+
+test("centred lights never snap to picture edges, including partial edge squares", () => {
+  for(const mode of ["crossing","centre"]){
+    const env=room(1000,500,{squareSizePx:50,offsetXPx:0,offsetYPx:0});
+    let S=send(fresh(),env,{type:"outline"});
+    S=send(key(S,env,"l"),env,{type:"snap",mode});
+    for(const [x,y,ex,ey] of [[12,125,25,125],[990,490,975,475],[225,5,225,25],[1000,500,975,475],[0,0,25,25]]){
+      S=click(S,env,x,y);
+      const [ax,ay]=px(env,vision(S).lights.at(-1).position);near(ax,ex);near(ay,ey);
+    }
+    const check=require("../engine/vision-check").check({config:vision(S),grid:env.grid});
+    assert.ok(!check.findings.some(f=>f.code==="light-on-wall"));
+    const partial=room(980,480,{squareSizePx:50,offsetXPx:10,offsetYPx:15});
+    let P=send(key(fresh(),partial,"l"),partial,{type:"snap",mode});
+    P=click(P,partial,2,3);
+    near(px(partial,vision(P).lights[0].position)[0],5);
+    near(px(partial,vision(P).lights[0].position)[1],7.5);
+    P=click(P,partial,980,480);
+    near(px(partial,vision(P).lights[1].position)[0],970);
+    near(px(partial,vision(P).lights[1].position)[1],472.5);
+    P=drag(key(P,partial,"v"),partial,[970,472.5],[1,1]);
+    near(px(partial,vision(P).lights[1].position)[0],5);
+    near(px(partial,vision(P).lights[1].position)[1],7.5);
+    const W=click(click(key(fresh(),env,"w"),env,12,125),env,990,490);
+    assert.deepEqual(vision(W).walls,[{a:{x:0,y:.3},b:{x:1,y:1}}]);
   }
 });
 
@@ -172,6 +232,141 @@ test("doors and windows are one segment each; only walls chain", () => {
   assert.deepEqual(plain(vision(S).doors), [{ a: { x: 0.1, y: 0.2 }, b: { x: 0.15, y: 0.2 }, state: "closed" }]);
   assert.deepEqual(plain(vision(S).windows), [{ a: { x: 0.2, y: 0.2 }, b: { x: 0.3, y: 0.2 } }]);
   assert.deepEqual(S.doc.current.doorIds, ["door-1"]);
+});
+
+test("drawn openings cut all collinear walls with exact endpoints and one undo", () => {
+  const env=room(1000,500,{squareSizePx:50,offsetXPx:0,offsetYPx:0});
+  const line=(a,b,extra={})=>({a:{x:a,y:.5},b:{x:b,y:.5},...extra});
+  const walls=[line(.1,.9),line(.7,.2,{blocks:"right"}),line(.41,.44)];
+  const existing={a:{x:.1,y:.1},b:{x:.15,y:.1},state:"closed",locked:true};
+  const stored={version:1,map:URL_START,doorIds:["old-door"],lightIds:[],vision:{ambient:"bright",walls,doors:[existing],windows:[],lights:[]}};
+  for(const [tool,kind] of [["d","doors"],["n","windows"]]){
+    const base=fresh(URL_START,stored);
+    let S=key(base,env,tool);
+    S=click(S,env,400,250);S=click(S,env,450,250);
+    const v=vision(S),gap=v[kind].at(-1);
+    assert.deepEqual(gap,kind==="doors"?line(.4,.45,{state:"closed"}):line(.4,.45));
+    assert.deepEqual(v.walls,[line(.1,.4),line(.45,.9),line(.7,.45,{blocks:"right"}),line(.4,.2,{blocks:"right"})]);
+    assert.deepEqual(v.doors[0],existing);
+    assert.equal(S.doc.current.doorIds[0],"old-door");
+    assert.equal(S.doc.past.length,1);
+    assert.equal(S.ui.chain,null);
+    const opened=kind==="doors"?send(click(key(S,env,"v"),env,425,250),env,{type:"door"}):S;
+    const a={x:.425,y:.3},b={x:.425,y:.7};
+    assert.equal(Vision.lineOfSight(vision(opened),a,b),true);
+    assert.equal(Vision.canMove(vision(opened),a,b),kind==="doors");
+    const U=send(S,env,{type:"undo"});
+    assert.deepEqual(U.doc.current,base.doc.current);
+    assert.deepEqual(send(U,env,{type:"redo"}).doc.current,S.doc.current);
+  }
+});
+
+test("drawn openings keep their endpoints and discard sub-quarter-square wall remnants", () => {
+  const env=room(1000,500,{squareSizePx:20,offsetXPx:4.5,offsetYPx:4.5});
+  const line=(a,b)=>({a:{x:a/1000,y:104.5/500},b:{x:b/1000,y:104.5/500}});
+  const walls=[line(100,200),line(102,128)];
+  for(const [tool,kind] of [["d","doors"],["n","windows"]]){
+    const base=fresh(URL_START,{version:1,map:URL_START,doorIds:[],lightIds:[],vision:{ambient:"bright",walls,doors:[],windows:[],lights:[]}});
+    let S=key(base,env,tool);
+    // Alt avoids endpoint snapping so the intended short leftovers are exercised.
+    S=click(S,env,104.5,104.5,{alt:true});S=click(S,env,124.5,104.5,{alt:true});
+    const v=vision(S),gap=v[kind][0];
+    assert.deepEqual({a:gap.a,b:gap.b},line(104.5,124.5));
+    assert.deepEqual(v.walls,[line(124.5,200)]);
+    assert.equal(S.doc.past.length,1);
+    assert.deepEqual(send(S,env,{type:"undo"}).doc.current,base.doc.current);
+  }
+});
+
+test("drawn openings refuse existing openings but do not cut crossing walls", () => {
+  const env=room(1000,500,{squareSizePx:50,offsetXPx:0,offsetYPx:0});
+  const wall={a:{x:.1,y:.5},b:{x:.9,y:.5}},opening={a:{x:.42,y:.5},b:{x:.44,y:.5}};
+  for(const tool of ["d","n"])for(const existing of ["doors","windows"])for(const walls of [[],[wall]]){
+    const v={ambient:"bright",walls,doors:[],windows:[],lights:[],[existing]:[existing==="doors"?{...opening,state:"open"}:opening]};
+    const base=fresh(URL_START,{version:1,map:URL_START,vision:v,doorIds:existing==="doors"?["old"]:[],lightIds:[]});
+    let S=key(base,env,tool);S=click(S,env,400,250);S=click(S,env,450,250);
+    assert.equal(S.doc,base.doc);
+    assert.equal(Editor.dirty(S),false);
+    assert.equal(Editor.status(S).warning,"An existing door or window is in the way of this opening.");
+  }
+  for(const [tool,kind] of [["d","doors"],["n","windows"]]){
+    const base=fresh(URL_START,{version:1,map:URL_START,doorIds:[],lightIds:[],vision:{ambient:"bright",walls:[wall],doors:[],windows:[],lights:[]}});
+    let S=key(base,env,tool);S=click(S,env,400,200);S=click(S,env,400,300);
+    assert.deepEqual(vision(S).walls,[wall]);
+    assert.equal(vision(S)[kind].length,1);
+    assert.equal(S.doc.past.length,1);
+    let T=key(base,env,tool);T=click(T,env,400,350);T=click(T,env,450,350);
+    assert.deepEqual(vision(T).walls,[wall]);
+    assert.equal(vision(T)[kind].length,1);
+  }
+});
+
+test("line tools snap to horizontal vertical and diagonal wall bodies at either zoom", () => {
+  for(const z of [1,2]){
+    const env=room(1000,500,{squareSizePx:50,offsetXPx:0,offsetYPx:0},{x:12,y:7,z});
+    for(const [a,b,clickAt,expected] of [
+      [[100,115],[900,115],[326,115+5/z],[326,115]],
+      [[315,50],[315,450],[315+5/z,227],[315,227]],
+      [[100,100],[500,300],[300-2/z,200+4/z],[300,200]]
+    ]){
+      // The diagonal case uses a point away from a grid crossing.
+      if(a[1]===100){clickAt[0]+=20;clickAt[1]+=10;expected[0]+=20;expected[1]+=10;}
+      const wall={a:{x:a[0]/1000,y:a[1]/500},b:{x:b[0]/1000,y:b[1]/500}};
+      const base=fresh(URL_START,{version:1,map:URL_START,doorIds:[],lightIds:[],vision:{ambient:"bright",walls:[wall],doors:[],windows:[],lights:[]}});
+      let S=click(key(base,env,"w"),env,800,400);
+      const preview=send(S,env,{type:"move",...at(env,...clickAt)});
+      near(preview.ui.hover.x*1000,expected[0]);near(preview.ui.hover.y*500,expected[1]);
+      S=click(S,env,...clickAt);
+      near(vision(S).walls[1].b.x*1000,expected[0]);near(vision(S).walls[1].b.y*500,expected[1]);
+      assert.deepEqual(vision(S).walls[0],wall);
+      assert.deepEqual(send(S,env,{type:"undo"}).doc.current,base.doc.current);
+      assert.deepEqual(send(send(S,env,{type:"undo"}),env,{type:"redo"}).doc.current,S.doc.current);
+    }
+  }
+});
+
+test("grid and endpoint joins take priority; Off and Alt bypass wall-body snapping", () => {
+  const env=room(1000,500,{squareSizePx:50,offsetXPx:0,offsetYPx:0});
+  const walls=[{a:{x:.1,y:.23},b:{x:.9,y:.23}},{a:{x:.32,y:.23},b:{x:.32,y:.6}}];
+  const base=fresh(URL_START,{version:1,map:URL_START,doorIds:[],lightIds:[],vision:{ambient:"bright",walls,doors:[],windows:[],lights:[]}});
+  const W=key(base,env,"w");
+  assert.deepEqual(click(W,env,324,117).ui.chain,walls[1].a);
+  assert.deepEqual(click(W,env,300,106).ui.chain,{x:.3,y:.2});
+  const off=click(send(W,env,{type:"snap",mode:"none"}),env,376,120);
+  assert.deepEqual(off.ui.chain,{x:.376,y:.24});
+  assert.deepEqual(click(W,env,376,120,{alt:true}).ui.chain,off.ui.chain);
+  const L=click(key(base,env,"l"),env,376,120);
+  assert.deepEqual(vision(L).lights[0].position,{x:.375,y:.25});
+});
+
+test("dragging a wall end joins another wall body but never its own body", () => {
+  const env=room(1000,500,{squareSizePx:50,offsetXPx:0,offsetYPx:0});
+  const walls=[{a:{x:.1,y:.23},b:{x:.9,y:.23}},{a:{x:.3,y:.6},b:{x:.3,y:.8}}];
+  const base=fresh(URL_START,{version:1,map:URL_START,doorIds:[],lightIds:[],vision:{ambient:"bright",walls,doors:[],windows:[],lights:[]}});
+  const T=drag(base,env,[300,300],[326,120]);
+  near(vision(T).walls[1].a.x,.326);near(vision(T).walls[1].a.y,.23);
+  assert.deepEqual(vision(T).walls[0],walls[0]);
+  assert.equal(T.doc.past.length,1);
+  const self=drag(base,env,[100,115],[326,120]);
+  assert.deepEqual(vision(self).walls[0].a,{x:.35,y:.2});
+  assert.deepEqual(vision(self).walls[1],walls[1]);
+});
+
+test("door and window ends snapped onto a wall body cut that wall", () => {
+  const env=room(1000,500,{squareSizePx:50,offsetXPx:0,offsetYPx:0});
+  const wall={a:{x:.1,y:.23},b:{x:.9,y:.23}};
+  const base=fresh(URL_START,{version:1,map:URL_START,doorIds:[],lightIds:[],vision:{ambient:"bright",walls:[wall],doors:[],windows:[],lights:[]}});
+  for(const [tool,kind] of [["d","doors"],["n","windows"]]){
+    let S=key(base,env,tool);
+    S=click(S,env,326,120);S=click(S,env,426,120);
+    const gap=vision(S)[kind][0];
+    near(gap.a.x,.326);near(gap.b.x,.426);
+    near(gap.a.y,.23);near(gap.b.y,.23);
+    assert.equal(vision(S).walls.length,2);
+    const opened=kind==="doors"?send(click(key(S,env,"v"),env,376,115),env,{type:"door"}):S;
+    assert.equal(Vision.lineOfSight(vision(opened),{x:.376,y:.1},{x:.376,y:.4}),true);
+    assert.deepEqual(send(S,env,{type:"undo"}).doc.current,base.doc.current);
+  }
 });
 
 test("endpoint snapping closes a corner exactly, within 8 screen pixels", () => {
@@ -395,6 +590,109 @@ test("select, then drag an endpoint, a whole segment or a light: each drag is on
   near(px(env, vision(T).walls[1].a)[1], 75);
   T = key(T, env, "ArrowLeft", { alt: true });
   near(px(env, vision(T).walls[1].a)[0], 349);
+});
+
+test("opening cuts every overlapping wall and removes walls wholly in its span", () => {
+  const env=room(1000,500,{squareSizePx:50,offsetXPx:0,offsetYPx:0});
+  const wall=(a,b,extra={})=>({a:{x:a,y:.5},b:{x:b,y:.5},...extra});
+  const walls=[wall(.1,.9),wall(.7,.2,{blocks:"right"}),wall(.41,.44),wall(.1,.2,{blocks:"left"})];
+  const stored={version:1,map:URL_START,doorIds:[],lightIds:[],vision:{ambient:"bright",walls,doors:[],windows:[],lights:[]}};
+  const above={x:.425,y:.3},below={x:.425,y:.7};
+  for(const type of ["split","splitWindow"]){
+    const S=click(fresh(URL_START,stored),env,425,250);
+    const cut=send(S,env,{type}),v=vision(cut);
+    assert.equal(cut.doc.past.length,S.doc.past.length+1);
+    assert.equal(v.walls.length,5);
+    assert.ok(!v.walls.some(w=>w.a.x===.41&&w.b.x===.44));
+    assert.deepEqual(v.walls.filter(w=>w.blocks==="right"),[wall(.7,.45,{blocks:"right"}),wall(.4,.2,{blocks:"right"})]);
+    assert.ok(v.walls.some(w=>w.blocks==="left"));
+    const opened=type==="split"?send(cut,env,{type:"door"}):cut;
+    assert.equal(Vision.lineOfSight(vision(opened),above,below),true);
+    assert.equal(Vision.canMove(vision(opened),above,below),type==="split");
+    assert.equal(Vision.lineOfSight(vision(opened),{x:.6,y:.3},{x:.6,y:.7}),false);
+    const U=send(cut,env,{type:"undo"});
+    assert.deepEqual(U.doc.current,S.doc.current);
+    assert.deepEqual(send(U,env,{type:"redo"}).doc.current,cut.doc.current);
+  }
+});
+
+test("opening width is an editor preference shared by both buttons, not the document", () => {
+  const env=room(1000,500,{squareSizePx:50,offsetXPx:0,offsetYPx:0});
+  const wall=(a,b)=>({a:{x:a/1000,y:.5},b:{x:b/1000,y:.5}});
+  const stored={version:1,map:URL_START,doorIds:[],lightIds:[],vision:{ambient:"bright",walls:[wall(100,900),wall(200,800)],doors:[],windows:[],lights:[]}};
+  const base=click(fresh(URL_START,stored),env,500,250);
+  assert.equal(Editor.panelModel(base).openingSquares,1);
+  for(const type of ["split","splitWindow"])for(const squares of [0.5,1,2,3]){
+    const S=send(base,env,{type:"openingWidth",squares});
+    assert.equal(S.doc,base.doc);
+    assert.equal(Editor.dirty(S),false);
+    assert.equal(Editor.panelModel(S).openingSquares,squares);
+    const T=send(S,env,{type}),v=vision(T),gap=(type==="split"?v.doors:v.windows)[0];
+    near((gap.b.x-gap.a.x)*1000,squares*50);
+    assert.equal(v.walls.length,4);
+    assert.equal(T.doc.past.length,1);
+    const U=send(T,env,{type:"undo"});
+    assert.deepEqual(U.doc.current,base.doc.current);
+    assert.equal(U.ui.openingSquares,squares);
+    assert.deepEqual(send(U,env,{type:"redo"}).doc.current,T.doc.current);
+    assert.equal(Object.hasOwn(T.doc.current,"openingSquares"),false);
+  }
+  for(const squares of [0,-1,4,NaN,"2"])assert.equal(send(base,env,{type:"openingWidth",squares}).ui.openingSquares,1);
+});
+
+test("wide openings retain the quarter-square threshold and consume short walls", () => {
+  const env=room(1000,500,{squareSizePx:50,offsetXPx:0,offsetYPx:0});
+  const wall=(a,b)=>({a:{x:a/1000,y:.5},b:{x:b/1000,y:.5}});
+  for(const type of ["split","splitWindow"])for(const [end,expectedEnd] of [[110,110],[260,260],[270,250]]){
+    const stored={version:1,map:URL_START,doorIds:[],lightIds:[],vision:{ambient:"bright",walls:[wall(100,end)],doors:[],windows:[],lights:[]}};
+    let S=click(fresh(URL_START,stored),env,105,250);
+    S=send(S,env,{type:"openingWidth",squares:3});
+    const v=vision(send(S,env,{type})),gap=(type==="split"?v.doors:v.windows)[0];
+    near(gap.a.x*1000,100);near(gap.b.x*1000,expectedEnd);
+    assert.equal(v.walls.length,end===270?1:0);
+  }
+});
+
+test("an existing door or window in a cut span refuses the whole edit", () => {
+  const env=room(1000,500),wall={a:{x:.1,y:.5},b:{x:.9,y:.5}},opening={a:{x:.42,y:.5},b:{x:.44,y:.5}};
+  for(const type of ["split","splitWindow"])for(const existing of ["doors","windows"]){
+    const v={ambient:"bright",walls:[wall],doors:[],windows:[],lights:[],[existing]:[existing==="doors"?{...opening,state:"closed",locked:true}:opening]};
+    const S=click(fresh(URL_START,{version:1,map:URL_START,vision:v,doorIds:existing==="doors"?["existing"]:[],lightIds:[]}),env,410,250);
+    const cut=send(S,env,{type});
+    assert.equal(cut.doc,S.doc);
+    assert.equal(Editor.dirty(cut),false);
+    assert.equal(Editor.status(cut).warning,"An existing door or window is in the way of this opening.");
+  }
+});
+
+test("opening widens to absorb short remnants on an offset grid and overlapping walls", () => {
+  const env=room(1000,500,{squareSizePx:20,offsetXPx:4.5,offsetYPx:4.5});
+  const wall=(a,b)=>({a:{x:a/1000,y:104.5/500},b:{x:b/1000,y:104.5/500}});
+  const walls=[wall(100,200),wall(102,128),wall(127,145)];
+  const stored={version:1,map:URL_START,doorIds:[],lightIds:[],vision:{ambient:"bright",walls,doors:[],windows:[],lights:[]}};
+  for(const type of ["split","splitWindow"]){
+    const S=click(fresh(URL_START,stored),env,114.5,104.5);
+    const cut=send(S,env,{type}),v=vision(cut),gap=(type==="split"?v.doors:v.windows)[0];
+    near(gap.a.x*1000,100);near(gap.b.x*1000,128);
+    assert.equal(cut.doc.past.length,1);
+    for(const w of v.walls)assert.ok(Math.hypot((w.a.x-w.b.x)*1000,(w.a.y-w.b.y)*500)>=5-1e-9);
+    const result=require("../engine/vision-check").check({config:v,grid:env.grid});
+    assert.ok(!result.findings.some(f=>f.code==="short"));
+  }
+});
+
+test("a corner drag snapped back to its start does not change history or saved state", () => {
+  const env=room(1000,500,{squareSizePx:50,offsetXPx:0,offsetYPx:0});
+  const stored={version:1,map:URL_START,doorIds:[],lightIds:[],vision:{ambient:"bright",walls:[{a:{x:.1,y:.2},b:{x:.4,y:.2}}],doors:[],windows:[],lights:[]}};
+  const S=fresh(URL_START,stored);
+  const still=drag(S,env,[100,100],[105,100]);
+  assert.equal(still.doc,S.doc);assert.equal(Editor.dirty(still),false);
+  let T=send(S,env,{type:"down",...at(env,100,100)});
+  T=send(T,env,{type:"move",...at(env,150,100)});
+  assert.equal(T.doc.past.length,1);
+  T=send(T,env,{type:"move",...at(env,103,100)});
+  T=send(T,env,{type:"up",...at(env,103,100)});
+  assert.equal(T.doc,S.doc);assert.equal(Editor.dirty(T),false);
 });
 
 test("split into a door: wall, door, wall, and the door blocks sight closed but not open", () => {
@@ -687,12 +985,66 @@ test("the Room tool leaves out walls that are already there: a room next door sh
   assert.equal(again.doc, S.doc);
   assert.equal(Editor.status(again).warning, "Those walls are already there.");
   assert.equal(again.ui.chain, null);
-  // only walls count: a door on the same line does not stand in for a wall
+  // A door on the same line covers that part of the room side.
   let D = key(fresh(), env, "d"); D = click(D, env, 100, 100); D = click(D, env, 300, 100);
   D = drag(key(D, env, "r"), env, [100, 100], [300, 300]);
-  assert.deepEqual([vision(D).walls.length, vision(D).doors.length], [4, 1]);
+  assert.deepEqual([vision(D).walls.length, vision(D).doors.length], [3, 1]);
 });
 
+test("Room adds only missing side intervals and preserves existing openings and one-way walls", () => {
+  const env = room(1000, 500, { squareSizePx: 50, offsetXPx: 0, offsetYPx: 0 });
+  const segment=(a,b)=>({a:{x:a[0],y:a[1]},b:{x:b[0],y:b[1]}});
+  const wall={...segment([.1,.2],[.2,.2]),blocks:"left"};
+  const door={...segment([.3,.2],[.35,.2]),state:"closed",locked:true,secret:true};
+  const window=segment([.45,.2],[.4,.2]);
+  const v={ambient:"bright",walls:[wall],doors:[door],windows:[window],lights:[]};
+  const base=fresh(URL_START,{version:1,map:URL_START,vision:v,doorIds:["door-a"],lightIds:[]});
+  const S=drag(key(base,env,"r"),env,[100,100],[500,300]);
+  assert.deepEqual(plain(vision(S).walls),[wall,segment([.2,.2],[.3,.2]),segment([.35,.2],[.4,.2]),segment([.45,.2],[.5,.2]),...box(.1,.2,.5,.6).slice(1)]);
+  assert.deepEqual(plain(vision(S).doors),[door]);
+  assert.deepEqual(plain(vision(S).windows),[window]);
+  assert.deepEqual(S.doc.current.doorIds,["door-a"]);
+  assert.equal(S.doc.past.length,1);
+  const U=send(S,env,{type:"undo"});
+  assert.deepEqual(U.doc.current,base.doc.current);
+  assert.deepEqual(send(U,env,{type:"redo"}).doc.current,S.doc.current);
+  assert.equal(drag(S,env,[500,300],[100,100]).doc,S.doc,"fully covered room adds nothing");
+  // The ordinary Wall tool still draws exactly what was clicked.
+  let W=key(base,env,"w");W=click(W,env,100,100);W=click(W,env,500,100);
+  assert.deepEqual(vision(W).walls,[wall,segment([.1,.2],[.5,.2])]);
+});
+test("a corner room in a building adds only two walls; the barracks has six inner pieces by either route", () => {
+  const env=room(1000,1000,{squareSizePx:50,offsetXPx:0,offsetYPx:0});
+  let S=drag(key(fresh(),env,"r"),env,[100,100],[900,900]);
+  S=drag(S,env,[100,100],[300,300]);
+  assert.deepEqual(vision(S).walls,[...box(.1,.1,.9,.9),...box(.1,.1,.3,.3).slice(1,3)]);
+  S=drag(S,env,[700,100],[900,300]);
+  assert.equal(vision(S).walls.length,8);
+  const cut=(state,x,y)=>send(click(key(state,env,"v"),env,x,y),env,{type:"split"});
+  S=cut(S,475,100); S=cut(S,225,300); S=cut(S,775,300);
+  assert.equal(vision(S).walls.length,11);
+  assert.equal(vision(S).doors.length,3);
+  const Status=require("../engine/map-setup-status"),inner=v=>Status.status({map:URL_START,config:v,grid:env.grid}).steps.find(s=>s.key==="innerWalls").count;
+  // Compare with the old drawing, which retained four shorter outline
+  // overlaps. Both routes report six actual inner pieces around two doors.
+  const overlap=[box(.1,.1,.3,.3)[0],box(.1,.1,.3,.3)[3],box(.7,.1,.9,.3)[0],box(.7,.1,.9,.3)[1]];
+  assert.equal(inner(vision(S)),6);
+  assert.equal(inner({...vision(S),walls:[...vision(S).walls,...overlap]}),6);
+  const Shapes=require("../client/map-editor-shapes"),Check=require("../engine/vision-check"),all=[...vision(S).walls,...vision(S).doors];
+  for(let i=0;i<all.length;i++)
+    assert.deepEqual(Shapes.uncovered(all.filter((_,j)=>i!==j),[all[i]],Check.collinear),[{a:all[i].a,b:all[i].b}],"no covered piece in segment "+i);
+});
+test("whole-picture outline fills a partial edge without covering existing doors or windows", () => {
+  const env=room(1000,500,{squareSizePx:50,offsetXPx:0,offsetYPx:0});
+  const wall={a:{x:.5,y:0},b:{x:0,y:0},blocks:"right"},door={a:{x:.5,y:0},b:{x:.6,y:0},state:"open"},window={a:{x:.7,y:0},b:{x:.8,y:0}};
+  const base=fresh(URL_START,{version:1,map:URL_START,vision:{ambient:"bright",walls:[wall],doors:[door],windows:[window],lights:[]},doorIds:["edge-door"],lightIds:[]});
+  const S=send(base,env,{type:"outline"});
+  assert.deepEqual(vision(S).walls,[wall,{a:{x:.6,y:0},b:{x:.7,y:0}},{a:{x:.8,y:0},b:{x:1,y:0}},...box(0,0,1,1).slice(1)]);
+  assert.deepEqual(vision(S).doors,[door]);assert.deepEqual(vision(S).windows,[window]);
+  assert.equal(Editor.panelModel(S).canOutline,false);
+  assert.equal(send(S,env,{type:"outline"}).doc,S.doc);
+  assert.equal(S.doc.past.length,1);
+});
 test("\"Put a door here\" works on a wall of a drawn room", () => {
   const env = room(1000, 500, { squareSizePx: 50, offsetXPx: 0, offsetYPx: 0 });
   let S = drag(key(fresh(), env, "r"), env, [100, 100], [400, 300]);
@@ -749,6 +1101,13 @@ test("a room that does not fit is refused whole, in the Wall tool's words", () =
   assert.deepEqual(plain(vision(P).walls.slice(-4)), box(0.1, 0.6, 0.3, 0.8));
   assert.equal(vision(P).walls.length, limit);
   assert.equal(Editor.status(P).warning, "");
+  // Three sides covered by several pieces, leaving only one gap and one
+  // whole side: the limit applies to the two actual additions.
+  const existing=[{a:{x:.1,y:.6},b:{x:.2,y:.6}},{a:{x:.25,y:.6},b:{x:.3,y:.6}},...box(.1,.6,.3,.8).slice(1,3)];
+  let Q=fresh(URL_START,{version:1,map:URL_START,vision:{ambient:"bright",walls:[...walls.slice(4),...existing],doors:[],windows:[],lights:[]},doorIds:[],lightIds:[]});
+  Q=drag(key(Q,env,"r"),env,[100,300],[300,400]);
+  assert.equal(vision(Q).walls.length,limit);
+  assert.deepEqual(vision(Q).walls.slice(-2),[{a:{x:.2,y:.6},b:{x:.25,y:.6}},box(.1,.6,.3,.8)[3]]);
 });
 
 test("\"Walls around the whole picture\": four walls as one undo step, then nothing more to add", () => {
@@ -948,6 +1307,50 @@ test("Save sends exactly one valid envelope that keeps the room's grid calibrati
   assert.deepEqual(h.asked, []);
 });
 
+test("keep editing saves the current document without closing or losing selection, tool or history", async () => {
+  const srv=server(null),h=hosted(srv);
+  await h.panel.open();
+  h.panel.dispatch({type:"tool",tool:"light"});h.click(100,100);h.click(300,200);
+  h.panel.dispatch({type:"undo"});
+  const session=h.panel.session,before=h.S(),view=plain(h.env.rect);
+  assert.equal(await h.panel.save(true),true);
+  assert.equal(h.panel.session,session);assert.equal(h.open,true);
+  assert.equal(h.S().doc,before.doc);
+  assert.deepEqual(h.S().ui.selection,before.ui.selection);
+  assert.equal(h.S().ui.tool,before.ui.tool);
+  assert.deepEqual(h.env.rect,view);
+  assert.equal(h.panel.dirty(),false);
+  assert.match(Editor.status(h.S()).text,/ · saved$/);
+  assert.deepEqual(h.refreshed,[URL_START]);
+  assert.equal(srv.requests.filter(r=>r.method==="POST").length,1);
+  assert.equal(srv.configuration.vision.lights.length,1);
+  h.panel.dispatch({type:"redo"});assert.equal(h.panel.dirty(),true);
+  h.panel.dispatch({type:"undo"});assert.equal(h.panel.dirty(),false);
+  h.panel.dispatch({type:"undo"});assert.equal(h.panel.dirty(),true);
+  h.panel.dispatch({type:"redo"});assert.equal(h.panel.dirty(),false);
+  assert.equal(await h.panel.save(),true);assert.equal(h.panel.session,null);
+});
+
+test("failed keep-editing save retains the document and previous saved baseline", async () => {
+  const srv=server(null),h=hosted(srv);
+  await h.panel.open();
+  h.panel.dispatch({type:"tool",tool:"light"});h.click(100,100);
+  assert.equal(await h.panel.save(true),true);
+  h.click(300,200);
+  const before=h.S(),session=h.panel.session;
+  srv.refuse="Save refused";
+  assert.equal(await h.panel.save(true),false);
+  assert.equal(h.panel.session,session);assert.equal(h.S().doc,before.doc);
+  assert.equal(h.S().ui.saved,before.ui.saved);
+  assert.deepEqual(h.S().ui.selection,before.ui.selection);
+  assert.equal(h.S().ui.tool,before.ui.tool);
+  assert.equal(h.panel.dirty(),true);
+  assert.equal(Editor.status(h.S()).warning,"Not saved. Save refused");
+  assert.equal(session.saving,false);
+  assert.equal(srv.configuration.vision.lights.length,1);
+  h.panel.dispatch({type:"undo"});assert.equal(h.panel.dirty(),false);
+});
+
 test("a room with no stored setup opens empty and saves without a grid", async () => {
   const srv = server(null), h = hosted(srv);
   await h.panel.open();
@@ -1128,9 +1531,9 @@ function fire(el, type, ev = {}) {
 }
 const settle = async () => { for (let i = 0; i < 5; i++) await new Promise(r => setImmediate(r)); };
 // index.html's own script order for the DM's map tools, in a context with stand-in elements
-function page(srv, role) {
+function page(srv, role, storage) {
   const elements = {}, timers = [], asked = [];
-  const $ = k => elements[k] || (elements[k] = element(/Bright|Dim|gridSquare|gridOffset/.test(k) ? "INPUT" : /Snap|Ambient|LightKind/.test(k) ? "SELECT" : "DIV"));
+  const $ = k => elements[k] || (elements[k] = element(/Bright|Dim|gridSquare|gridOffset/.test(k) ? "INPUT" : /Snap|Ambient|LightKind|OpeningWidth/.test(k) ? "SELECT" : "DIV"));
   $("#map").rect = { left: 210, top: 30, width: 500, height: 250 }; // a 1000 x 500 picture at half size, panned
   $("#sheet").hidden = true;
   $("#mapEditor").contains = el => !!el && el !== svg;
@@ -1140,19 +1543,73 @@ function page(srv, role) {
   const svg = element("svg");
   const document = { activeElement: null, listeners: {}, createElementNS: (ns, tag) => { assert.equal(ns, "http://www.w3.org/2000/svg"); assert.equal(tag, "svg"); return svg; },
     addEventListener(type, fn) { (document.listeners[type] = document.listeners[type] || []).push(fn); } };
-  const window = { listeners: {}, addEventListener(type, fn) { (window.listeners[type] = window.listeners[type] || []).push(fn); } };
+  const window = { localStorage: storage, listeners: {}, addEventListener(type, fn) { (window.listeners[type] = window.listeners[type] || []).push(fn); } };
   const map = { url: URL_START, name: "00 Start", cols: 20 };
   const ctx = vm.createContext({ $, document, window, console, me: { role, name: "Test DM" }, isDM: () => ctx.me.role === "dm", viewMap: () => map.url,
     catalog: { maps: [map] }, W: () => 1000, Hh: () => 500, cols: () => 20, fetch: srv.fetch, confirm: text => { asked.push(text); return true; },
     setTimeout: fn => { timers.push(fn); return timers.length; }, sel: "token-1", renderTokens() { ctx.rendered = (ctx.rendered || 0) + 1; }, drawGrid() {} });
   // the scripts index.html gives the page, in its order (those the map tools need)
   const html = read("client/index.html"), order = [...html.matchAll(/<script src="([^"]+)"><\/script>/g)].map(m => m[1]);
-  const wanted = ["/engine/map-grid.js", "grid-alignment.js", "map-configuration.js", "/engine/vision.js", "map-editor-core.js", "map-editor-shapes.js", "map-editor.js"];
+  const wanted = ["/engine/map-grid.js", "grid-alignment.js", "map-configuration.js", "/engine/vision.js", "/engine/vision-check.js", "map-editor-core.js", "map-editor-shapes.js", "map-editor.js"];
   assert.deepEqual(order.filter(s => wanted.includes(s)), wanted, "index.html loads the map tools in a working order");
   assert.ok(order.indexOf("app.js") < order.indexOf("map-editor.js"));
-  for (const src of wanted) vm.runInContext(read(src.startsWith("/engine/") ? src.slice(1) : "client/" + src), ctx, { filename: src });
+  for (const src of wanted) {
+    const code = read(src.startsWith("/engine/") ? src.slice(1) : "client/" + src);
+    vm.runInContext(src === "/engine/vision-check.js" ? "(function(){const module={exports:{}},require=()=>globalThis.Vision;\n"+code+"\nglobalThis.VisionCheck=module.exports;})();" : code, ctx, { filename: src });
+  }
   return { ctx, $, svg, document, window, timers, asked, part: k => $("#mapEditor" + k), panel: ctx.MapEditorPanel };
 }
+
+test("drawing preferences survive room changes and a new page without changing the setup", async () => {
+  const values=new Map(),storage={getItem:k=>values.get(k)??null,setItem:(k,v)=>values.set(k,v)};
+  const srv=server(null),p=page(srv,"dm",storage);
+  p.part("Open").onclick();await settle();
+  p.part("Snap").value="half";fire(p.part("Snap"),"change");
+  p.part("OpeningWidth").value="3";fire(p.part("OpeningWidth"),"change");
+  p.part("LightKind").value="lantern";fire(p.part("LightKind"),"change");
+  p.part("Bright").value="35";p.part("Dim").value="65";fire(p.part("Bright"),"change");
+  p.panel.dispatch({type:"tool",tool:"wall"});
+  assert.equal(p.panel.dirty(),false);
+  assert.equal(values.size,1);
+  assert.deepEqual(JSON.parse([...values.values()][0]),{snapMode:"half",openingSquares:3,brightFeet:35,dimFeet:65});
+  const verify=q=>{
+    const ui=q.panel.session.S.ui;
+    assert.deepEqual([ui.tool,ui.snapMode,ui.openingSquares,ui.brightFeet,ui.dimFeet],["select","half",3,35,65]);
+    assert.equal(q.part("LightKind").value,"custom");
+    assert.equal(q.panel.dirty(),false);
+  };
+  p.ctx.catalog.maps[0].url="/content/Lairs/images/other.jpg";
+  p.panel.roomShown(p.ctx.viewMap());
+  p.part("Open").onclick();await settle();verify(p);
+  const q=page(srv,"dm",storage);
+  q.part("Open").onclick();await settle();verify(q);
+  q.part("Save").onclick();await settle();
+  const sent=srv.requests.find(r=>r.method==="POST").body.configuration;
+  assert.deepEqual(Object.keys(sent).sort(),["doorIds","lightIds","map","version","vision"]);
+  assert.equal(sent.vision.lights.length,0);
+  const player=page(srv,"player",storage);
+  player.part("Open").onclick();await settle();
+  assert.equal(player.panel.session,null);
+  assert.equal(values.size,1);
+});
+
+test("stored preferences validate independently and inaccessible storage is harmless", async () => {
+  for(const raw of [null,"broken","null",JSON.stringify({snapMode:"bad",openingSquares:4,brightFeet:100001,dimFeet:2})]){
+    const p=page(server(null),"dm",{getItem:()=>raw,setItem:()=>{}});
+    p.part("Open").onclick();await settle();
+    assert.deepEqual([p.part("Snap").value,p.part("OpeningWidth").value,p.part("LightKind").value,p.part("Bright").value,p.part("Dim").value],["crossing","1","torch","20","40"]);
+    assert.equal(p.panel.dirty(),false);
+  }
+  const p=page(server(null),"dm",{getItem:()=>JSON.stringify({snapMode:"none",openingSquares:2,brightFeet:40,dimFeet:20}),setItem:()=>{throw Error("blocked");}});
+  p.part("Open").onclick();await settle();
+  assert.deepEqual([p.part("Snap").value,p.part("OpeningWidth").value,p.part("LightKind").value],["none","2","torch"]);
+  p.part("LightKind").value="candle";fire(p.part("LightKind"),"change");
+  assert.equal(p.part("LightKind").value,"candle");
+  assert.equal(p.panel.dirty(),false);
+  const q=page(server(null),"dm",{getItem:()=>{throw Error("blocked");}});
+  q.part("Open").onclick();await settle();
+  assert.equal(q.part("LightKind").value,"torch");
+});
 
 test("the player's page: the same scripts load, ask the server nothing and draw nothing", async () => {
   const stored = { version: 1, map: URL_START, doorIds: ["front"], lightIds: [], vision: { ambient: "dark", walls: [], windows: [], lights: [], doors: [{ a: { x: 0.5, y: 0.2 }, b: { x: 0.6, y: 0.2 }, state: "closed" }] } };
@@ -1285,6 +1742,38 @@ test("the DM's page: door markers in play, then the editor from button to save, 
   assert.deepEqual(p.asked, []);
 });
 
+test("the keep-editing button and Ctrl+S save in place, even with a field focused", async () => {
+  const srv=server(null),p=page(srv,"dm");
+  p.part("Open").onclick();await settle();
+  p.panel.dispatch({type:"tool",tool:"light"});
+  const at={clientX:310,clientY:130};
+  fire(p.svg,"pointerdown",at);fire(p.svg,"pointerup",at);
+  const session=p.panel.session,before=session.S,view=plain(p.$("#map").rect);
+  p.part("SaveKeep").onclick();
+  assert.equal(p.part("SaveKeep").disabled,true);assert.equal(p.part("Save").disabled,true);
+  await settle();
+  assert.equal(p.panel.session,session);assert.equal(session.S.doc,before.doc);
+  assert.equal(p.part("Panel").hidden,false);
+  assert.equal(p.$("#board").classList.contains("map-editing"),true);
+  assert.equal(p.part("Selected").textContent,"Light selected");
+  assert.equal(session.S.ui.tool,"light");assert.deepEqual(p.$("#map").rect,view);
+  assert.match(p.part("Status").textContent,/ · saved$/);
+  assert.equal(p.part("SaveKeep").disabled,false);
+  p.panel.dispatch({type:"ambient",value:"dim"});
+  p.document.activeElement=p.part("Bright");
+  assert.equal(fire(p.document,"keydown",{key:"s",ctrlKey:true}).default,true);
+  await settle();
+  assert.equal(p.panel.session,session);assert.equal(srv.configuration.vision.ambient,"dim");
+  assert.equal(p.panel.dirty(),false);
+  assert.equal(srv.requests.filter(r=>r.method==="POST").length,2);
+  const leaving={preventDefault(){this.asked=true;}};
+  for(const fn of p.window.listeners.beforeunload)fn(leaving);
+  assert.equal(leaving.asked,undefined);
+  p.part("Save").onclick();await settle();
+  assert.equal(p.panel.session,null);
+  assert.equal(fire(p.document,"keydown",{key:"s",ctrlKey:true}).default,false);
+});
+
 test("the DM's page puts a window in a wall through the selection button and saves it", async () => {
   const grid = { squareSizePx: 50, offsetXPx: 0, offsetYPx: 0 };
   const stored = { version: 1, map: URL_START, grid, doorIds: [], lightIds: [],
@@ -1296,12 +1785,17 @@ test("the DM's page puts a window in a wall through the selection button and sav
   fire(p.svg, "pointerdown", at); fire(p.svg, "pointerup", at);
   const button = p.part("Selection").kids.find(b => b.dataset.action === "splitWindow");
   assert.equal(button.hidden, false);
+  assert.equal(p.part("OpeningWidth").value,"1");
+  p.part("OpeningWidth").value="2"; fire(p.part("OpeningWidth"),"change");
+  assert.equal(p.panel.session.S.ui.openingSquares,2);
   fire(p.part("Selection"), "click", { target: { closest: () => button } });
   assert.equal(p.part("Selected").textContent, "Window selected");
   assert.equal(button.hidden, true);
   p.part("Save").onclick(); await settle();
   const v = srv.configuration.vision;
   assert.deepEqual([v.walls.length, v.doors.length, v.windows.length], [2, 0, 1]);
+  near((v.windows[0].b.x-v.windows[0].a.x)*1000,100);
+  assert.equal(Object.hasOwn(srv.configuration,"openingSquares"),false);
   assert.equal(Vision.lineOfSight(v, { x: 0.425, y: 0.3 }, { x: 0.425, y: 0.7 }), true);
 });
 

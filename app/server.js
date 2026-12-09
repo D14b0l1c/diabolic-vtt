@@ -10,6 +10,8 @@ const MapConfiguration = require("./engine/map-configuration.js");
 const MapSetupBundle = require("./engine/map-setup-bundle.js");
 const MapSetupStatus = require("./engine/map-setup-status.js");
 const MapGrid = require("./engine/map-grid.js");
+const Movement = require("./engine/movement.js");
+const Terrain = require("./engine/terrain.js");
 const GridStyle = require("./client/grid-style.js");
 const BuildSheet = require("./engine/build-sheet.js");
 const PictureUrl = require("./engine/picture-url.js");
@@ -1195,6 +1197,33 @@ function initAnnounce(entries) {
   if (others.length) chat({ sys: true, secret: true, text: "🔒 Monster initiative: " + others.map(fmt).join(", ") });
 }
 
+// Movement uses the saved room setup even when its vision is off.
+function playerMoveBlocked(t, to) {
+  try {
+    const saved = resolvedMapConfig(t.map);
+    const config = saved.configuration?.vision;
+    if (saved.warnings.length || !config || !(config.walls.length || config.windows.length || config.doors.some(d => d.state === "closed"))) return false;
+    const room = catalog().maps.find(m => m.url === t.map), cols = state.grid[t.map] || (room && room.cols) || 30;
+    const g = placementGrid(room, cols);
+    if (!g) return false;
+    const grid = g.calibrated ? { width: g.width, height: g.height, squareSizePx: g.squareSizePx, offsetXPx: g.offsetXPx, offsetYPx: g.offsetYPx } : { squaresAcross: cols, width: g.width, height: g.height };
+    return Movement.blocked({ config, grid, from: { x: t.x, y: t.y }, to, size: Math.max(1, within(t.size, 0.5, 6, 1)), escapeOverlap: true }).blocked;
+  } catch { return false; } // an unreadable setup or grid must not prevent movement
+}
+
+// Terrain is advisory only, and uses the actual token footprint.
+function playerTerrainMessage(t,to) {
+  try {
+    const saved=resolvedMapConfig(t.map), areas=saved.configuration?.terrain;
+    if(saved.warnings.length||!areas?.length||(t.x===to.x&&t.y===to.y))return null;
+    const room=catalog().maps.find(m=>m.url===t.map),cols=state.grid[t.map]||(room&&room.cols)||30;
+    const g=placementGrid(room,cols);
+    if(!g)return null;
+    const grid=g.calibrated?{width:g.width,height:g.height,squareSizePx:g.squareSizePx,offsetXPx:g.offsetXPx,offsetYPx:g.offsetYPx}:{squaresAcross:cols,width:g.width,height:g.height};
+    return Terrain.message({areas,grid,from:{x:t.x,y:t.y},to,size:within(t.size,0.5,6,1)});
+  }catch{return null;}
+}
+
 // ---------- actions ----------
 function act(a) {
   const who = clean(a.who) || "Someone", dm = a.role === "dm";
@@ -1221,7 +1250,19 @@ function act(a) {
       else if (!t.url) t.url = Pictures.letterUrl(t.name);
       state.tokens.push(t); break;
     }
-    case "move": { const t = state.tokens.find(t => t.id === a.id); if (t && (dm || t.kind === "player" || companionOwner(t) === who)) { t.x = within(a.x, 0, 1, within(t.x, 0, 1, 0.5)); t.y = within(a.y, 0, 1, within(t.y, 0, 1, 0.5)); } break; }
+    case "move": {
+      const t = state.tokens.find(t => t.id === a.id);
+      if (t && (dm || t.kind === "player" || companionOwner(t) === who)) {
+        const to = { x: within(a.x, 0, 1, within(t.x, 0, 1, 0.5)), y: within(a.y, 0, 1, within(t.y, 0, 1, 0.5)) };
+        if (!dm && playerMoveBlocked(t, to)) reply = { message: "A wall is in the way." };
+        else {
+          const message=dm?null:playerTerrainMessage(t,to);
+          if(message)reply={message};
+          Object.assign(t,to);
+        }
+      }
+      break; // even a refusal broadcasts the unchanged position
+    }
     case "update": {
       const t = state.tokens.find(t => t.id === a.id); if (!t) return;
       if ("size" in a) t.size = within(a.size, 0.5, 6, within(t.size, 0.5, 6, 1));
@@ -2114,7 +2155,14 @@ function mapConfigAction(a) {
   if(Object.keys(a).some(k=>!keys.includes(k))) throw new Error("Unknown map configuration action field");
   const gridBefore=mapGridText(a.url);
   if(a.type==="save") {
-    writeMapConfiguration(a.url,checkedMapSave(a.url,a.configuration));
+    let configuration=a.configuration;
+    // Older wall and grid editors do not send terrain. Keep the saved areas
+    // unless the request explicitly supplies a replacement list (including []).
+    if(configuration && typeof configuration==="object" && !Object.hasOwn(configuration,"terrain")){
+      const terrain=resolvedMapConfig(a.url).configuration?.terrain;
+      if(terrain?.length)configuration={...configuration,terrain};
+    }
+    writeMapConfiguration(a.url,checkedMapSave(a.url,configuration));
     // Publishing configuration never enables vision.
   } else if(a.type==="clear") {
     const file=mapConfigFile(a.url);
@@ -2129,8 +2177,8 @@ function mapConfigAction(a) {
       const defaults=MapConfiguration.resolveConfiguration(a.url,()=>null,()=>name?readMapConfigFile(path.join(CONTENT,"content","map-configs",name)):null).configuration;
       const next={...current};
       if(defaults?.grid) next.grid=defaults.grid; else delete next.grid;
-      const sameVision=defaults && JSON.stringify([next.vision,next.doorIds,next.lightIds])===JSON.stringify([defaults.vision,defaults.doorIds,defaults.lightIds]);
-      if(sameVision || (!defaults && !hasVisionSetup(next) && !next.grid)) {
+      const sameVision=defaults && JSON.stringify([next.vision,next.doorIds,next.lightIds,next.terrain])===JSON.stringify([defaults.vision,defaults.doorIds,defaults.lightIds,defaults.terrain]);
+      if(sameVision || (!defaults && !hasVisionSetup(next) && !next.grid && !next.terrain?.length)) {
         fs.unlinkSync(mapConfigFile(a.url));
         if(!resolvedMapConfig(a.url).configuration) { delete state.visionEnabled[a.url]; save(true); }
       } else writeMapConfiguration(a.url,next);
@@ -2199,7 +2247,14 @@ function mapSetupsStatus() {
     // the picture's own size with the squares across recorded for this map: the DM's choice, else the room note's
     const cols=state.grid[m.url] || m.cols;
     const grid=knownGridDimensions(m) ? {width:m.width,height:m.height,...(cols ? {squaresAcross:cols} : {})} : undefined;
-    const s=MapSetupStatus.status({map:m.url,config,grid,visionEnabled:state.visionEnabled[m.url],pins:state.pins?.[m.url],areas:state.revealAreas[m.url]});
+    // The table describes physical boundaries, not sight-only walls.
+    const boundaryConfig=config?{...config,vision:{...config.vision,walls:config.vision.walls.filter(w=>w.blocksMovement!==false)}}:config;
+    const input={map:m.url,config,grid,visionEnabled:state.visionEnabled[m.url],pins:state.pins?.[m.url],areas:state.revealAreas[m.url]};
+    const s=MapSetupStatus.status(input);
+    if(config && boundaryConfig.vision.walls.length!==config.vision.walls.length) {
+      const boundary=MapSetupStatus.status({...input,config:boundaryConfig});
+      s.steps=s.steps.map(step=>["outerWalls","innerWalls"].includes(step.key)?boundary.steps.find(b=>b.key===step.key):step);
+    }
     list.push(s);
     return {map:m.url,name:m.name,steps:s.steps};
   });

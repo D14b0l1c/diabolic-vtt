@@ -148,3 +148,16 @@ test("addSegments adds a whole shape as one undo step, or nothing at all",()=>{
   ()=>E.addSegments(d,"wall",Array.from({length:V.LIMITS.segments},(_,i)=>({a:p(i/1000,.3),b:p(i/1000,.4)})))])assert.throws(f);
  assert.equal(d.current.vision.walls.length,5);
 });
+
+test("wall-body snap is a fallback behind existing endpoints and grid points",()=>{
+  let d=apply(start(),E.addSegment,"wall",p(.1,.23),p(.9,.23));
+  const opts={doc:d,tolerancePx:8,wallBodies:true};
+  const body=E.snap(p(.326,.24),grid,"crossing",opts);
+  assert.ok(Math.abs(body.x-.326)<1e-12);assert.equal(body.y,.23);
+  const close=apply(start(),E.addSegment,"wall",p(.1,.216),p(.9,.216));
+  assert.deepEqual(E.snap(p(.3,.208),grid,"crossing",{...opts,doc:close}),p(.3,.2));
+  assert.deepEqual(E.snap(p(.105,.24),grid,"crossing",opts),p(.1,.23));
+  assert.deepEqual(E.snap(p(.326,.24),grid,"none",opts),p(.326,.24));
+  assert.deepEqual(E.snap(p(.326,.24),grid,"crossing",{...opts,excludeWall:0}),p(.35,.2));
+  assert.deepEqual(E.snap(p(.326,.24),grid,"crossing",{...opts,tolerancePx:4}),p(.35,.2));
+});
