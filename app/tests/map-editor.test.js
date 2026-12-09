@@ -301,6 +301,74 @@ test("drawn openings refuse existing openings but do not cut crossing walls", ()
   }
 });
 
+test("line tools snap to horizontal vertical and diagonal wall bodies at either zoom", () => {
+  for(const z of [1,2]){
+    const env=room(1000,500,{squareSizePx:50,offsetXPx:0,offsetYPx:0},{x:12,y:7,z});
+    for(const [a,b,clickAt,expected] of [
+      [[100,115],[900,115],[326,115+5/z],[326,115]],
+      [[315,50],[315,450],[315+5/z,227],[315,227]],
+      [[100,100],[500,300],[300-2/z,200+4/z],[300,200]]
+    ]){
+      // The diagonal case uses a point away from a grid crossing.
+      if(a[1]===100){clickAt[0]+=20;clickAt[1]+=10;expected[0]+=20;expected[1]+=10;}
+      const wall={a:{x:a[0]/1000,y:a[1]/500},b:{x:b[0]/1000,y:b[1]/500}};
+      const base=fresh(URL_START,{version:1,map:URL_START,doorIds:[],lightIds:[],vision:{ambient:"bright",walls:[wall],doors:[],windows:[],lights:[]}});
+      let S=click(key(base,env,"w"),env,800,400);
+      const preview=send(S,env,{type:"move",...at(env,...clickAt)});
+      near(preview.ui.hover.x*1000,expected[0]);near(preview.ui.hover.y*500,expected[1]);
+      S=click(S,env,...clickAt);
+      near(vision(S).walls[1].b.x*1000,expected[0]);near(vision(S).walls[1].b.y*500,expected[1]);
+      assert.deepEqual(vision(S).walls[0],wall);
+      assert.deepEqual(send(S,env,{type:"undo"}).doc.current,base.doc.current);
+      assert.deepEqual(send(send(S,env,{type:"undo"}),env,{type:"redo"}).doc.current,S.doc.current);
+    }
+  }
+});
+
+test("grid and endpoint joins take priority; Off and Alt bypass wall-body snapping", () => {
+  const env=room(1000,500,{squareSizePx:50,offsetXPx:0,offsetYPx:0});
+  const walls=[{a:{x:.1,y:.23},b:{x:.9,y:.23}},{a:{x:.32,y:.23},b:{x:.32,y:.6}}];
+  const base=fresh(URL_START,{version:1,map:URL_START,doorIds:[],lightIds:[],vision:{ambient:"bright",walls,doors:[],windows:[],lights:[]}});
+  const W=key(base,env,"w");
+  assert.deepEqual(click(W,env,324,117).ui.chain,walls[1].a);
+  assert.deepEqual(click(W,env,300,106).ui.chain,{x:.3,y:.2});
+  const off=click(send(W,env,{type:"snap",mode:"none"}),env,376,120);
+  assert.deepEqual(off.ui.chain,{x:.376,y:.24});
+  assert.deepEqual(click(W,env,376,120,{alt:true}).ui.chain,off.ui.chain);
+  const L=click(key(base,env,"l"),env,376,120);
+  assert.deepEqual(vision(L).lights[0].position,{x:.375,y:.25});
+});
+
+test("dragging a wall end joins another wall body but never its own body", () => {
+  const env=room(1000,500,{squareSizePx:50,offsetXPx:0,offsetYPx:0});
+  const walls=[{a:{x:.1,y:.23},b:{x:.9,y:.23}},{a:{x:.3,y:.6},b:{x:.3,y:.8}}];
+  const base=fresh(URL_START,{version:1,map:URL_START,doorIds:[],lightIds:[],vision:{ambient:"bright",walls,doors:[],windows:[],lights:[]}});
+  const T=drag(base,env,[300,300],[326,120]);
+  near(vision(T).walls[1].a.x,.326);near(vision(T).walls[1].a.y,.23);
+  assert.deepEqual(vision(T).walls[0],walls[0]);
+  assert.equal(T.doc.past.length,1);
+  const self=drag(base,env,[100,115],[326,120]);
+  assert.deepEqual(vision(self).walls[0].a,{x:.35,y:.2});
+  assert.deepEqual(vision(self).walls[1],walls[1]);
+});
+
+test("door and window ends snapped onto a wall body cut that wall", () => {
+  const env=room(1000,500,{squareSizePx:50,offsetXPx:0,offsetYPx:0});
+  const wall={a:{x:.1,y:.23},b:{x:.9,y:.23}};
+  const base=fresh(URL_START,{version:1,map:URL_START,doorIds:[],lightIds:[],vision:{ambient:"bright",walls:[wall],doors:[],windows:[],lights:[]}});
+  for(const [tool,kind] of [["d","doors"],["n","windows"]]){
+    let S=key(base,env,tool);
+    S=click(S,env,326,120);S=click(S,env,426,120);
+    const gap=vision(S)[kind][0];
+    near(gap.a.x,.326);near(gap.b.x,.426);
+    near(gap.a.y,.23);near(gap.b.y,.23);
+    assert.equal(vision(S).walls.length,2);
+    const opened=kind==="doors"?send(click(key(S,env,"v"),env,376,115),env,{type:"door"}):S;
+    assert.equal(Vision.lineOfSight(vision(opened),{x:.376,y:.1},{x:.376,y:.4}),true);
+    assert.deepEqual(send(S,env,{type:"undo"}).doc.current,base.doc.current);
+  }
+});
+
 test("endpoint snapping closes a corner exactly, within 8 screen pixels", () => {
   for (const z of [1, 2]) {
     const env = room(1000, 500, { squareSizePx: 50, offsetXPx: 0, offsetYPx: 0 }, { x: 12, y: 7, z });
