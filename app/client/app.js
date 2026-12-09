@@ -256,6 +256,7 @@ function renderTokens() {
     box.appendChild(el);
   }
   renderPlayerDoors(box);
+  if(typeof RoomLightPanel==="object") RoomLightPanel.render();
   const t = state.tokens.find(t => t.id === sel);
   $("#selInfo").textContent = t ? (canMove(t) ? `Selected: ${t.name}. Arrows move 1 square, click or tap the map to teleport, Esc to let go.` : `Selected: ${t.name}.`) : "";
   renderTokCard();
