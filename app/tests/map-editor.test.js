@@ -2141,7 +2141,7 @@ test("mixed external edits warn and the next save preserves untouched door state
  srv.configuration.vision.walls.push({a:{x:.5,y:.5},b:{x:.7,y:.5}});
  srv.configuration.vision.doors[0].state="open";
  h.panel.configurationLoaded(URL_START,{configuration:plain(srv.configuration)});
- assert.match(h.panel.notice,/changed elsewhere/);
+ assert.equal(h.panel.notice,"This room was changed elsewhere. Saving here replaces those changes; close and reopen the editor to keep them.");
  assert.equal(h.S().doc.current.vision.doors[0].state,"closed");
  assert.equal(h.S().doc.current.vision.walls.length,0);
  assert.equal(await h.panel.save(true),true);
@@ -2497,8 +2497,8 @@ test("selected checkboxes precede their unchanged words and narrow panel rows ha
  assert.equal(fields.length,15);assert.equal(labels.length,fields.length);
  assert.deepEqual(Object.fromEntries(labels.map(m=>[m[1],m[2]])),{
   mapEditorLocked:"Locked",mapEditorSecret:"Secret (players see a wall)",mapEditorStopsSight:"Stops sight",mapEditorStopsMovement:"Stops movement",mapEditorOneWay:"One-way wall",
-  mapEditorDifficultTerrain:"Difficult terrain",mapEditorObscured:"Obscured (saved, not active yet)",mapEditorHazard:"Hazard",
-  mapEditorBulkSight:"Stops sight",mapEditorBulkMovement:"Stops movement",mapEditorBulkDifficult:"Difficult terrain",mapEditorBulkObscured:"Obscured (saved, not active yet)",mapEditorBulkHazard:"Hazard",mapEditorBulkLocked:"Locked",mapEditorBulkSecret:"Secret (players see a wall)"
+  mapEditorDifficultTerrain:"Difficult terrain",mapEditorObscured:"Obscured (heroes cannot see in or through)",mapEditorHazard:"Hazard",
+  mapEditorBulkSight:"Stops sight",mapEditorBulkMovement:"Stops movement",mapEditorBulkDifficult:"Difficult terrain",mapEditorBulkObscured:"Obscured (heroes cannot see in or through)",mapEditorBulkHazard:"Hazard",mapEditorBulkLocked:"Locked",mapEditorBulkSecret:"Secret (players see a wall)"
  });
  assert.match(block,/<span class="oneway-row"><label><input type="checkbox" id="mapEditorOneWay"> One-way wall<\/label>\s*<button class="mini" id="mapEditorFlip" data-action="flip">Flip side<\/button><\/span>/);
  const css=read("client/style.css");
@@ -2514,4 +2514,21 @@ test("grid alignment number fields are stacked under their unchanged labels",()=
  const css=read("client/style.css");
  assert.match(css,/#gridAlignment > label \{[^}]*display: block/);
  assert.match(css,/#gridAlignment > label > input\[type="number"\] \{[^}]*display: block[^}]*width: 100%/);
+});
+
+test("external geometry warning explains overwrite and persists through edits, reads and failed saves until success or close",async()=>{
+ const words="This room was changed elsewhere. Saving here replaces those changes; close and reopen the editor to keep them.";
+ const srv=server(liveDoorSetup()),h=hosted(srv);await h.panel.open();
+ srv.configuration.vision.walls.push({a:{x:.1,y:.6},b:{x:.5,y:.6}});
+ h.panel.configurationLoaded(URL_START,{configuration:plain(srv.configuration)});
+ assert.equal(h.panel.notice,words);assert.equal(h.S().doc.current.vision.walls.length,0);
+ h.panel.dispatch({type:"ambient",value:"dim"});assert.equal(h.panel.notice,words);
+ h.panel.configurationLoaded(URL_START,null);assert.equal(h.panel.notice,words);
+ h.panel.configurationLoaded(URL_START,{configuration:plain(srv.configuration)});assert.equal(h.panel.notice,words);
+ srv.refuse="Save refused";assert.equal(await h.panel.save(true),false);assert.equal(h.panel.notice,words);
+ srv.refuse=null;assert.equal(await h.panel.save(true),true);assert.equal(h.panel.notice,"");
+ assert.equal(srv.configuration.vision.walls.length,0);
+ srv.configuration.vision.walls.push({a:{x:.2,y:.7},b:{x:.4,y:.7}});
+ h.panel.configurationLoaded(URL_START,{configuration:plain(srv.configuration)});assert.equal(h.panel.notice,words);
+ h.panel.close();assert.equal(h.panel.notice,"");assert.equal(h.panel.session,null);
 });
