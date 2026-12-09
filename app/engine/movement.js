@@ -14,7 +14,20 @@ function point(p){
     throw new RangeError("Movement point must be inside the picture");
   return copy(p);
 }
-function prepare({config,grid,from,to,size=1}){
+// A large token already intersecting a barrier can leave it. Clip the
+// barrier against the inset starting footprint, in grid-square units.
+function overlapsStart(s,p,r){
+  let lo=0,hi=1;
+  for(const k of ["x","y"]){
+    const d=s.b[k]-s.a[k],min=p[k]-r,max=p[k]+r;
+    if(Math.abs(d)<=EPS){if(s.a[k]<min-EPS||s.a[k]>max+EPS)return false;continue;}
+    const u=(min-s.a[k])/d,v=(max-s.a[k])/d;
+    lo=Math.max(lo,Math.min(u,v));hi=Math.min(hi,Math.max(u,v));
+    if(lo>hi+EPS)return false;
+  }
+  return true;
+}
+function prepare({config,grid,from,to,size=1,escapeOverlap=false}){
   const a=point(from),b=point(to),g=Vision.validateGrid(grid);
   if(!Number.isFinite(size)||size<1||size>100000)throw new RangeError("Invalid token size");
   const c=config==null?null:Vision.validateConfig(config);
@@ -30,7 +43,7 @@ function prepare({config,grid,from,to,size=1}){
   // inset corner tracks for a large token, not a solid swept rectangle.
   const r=size/2-.01;
   const offsets=size===1?[{x:0,y:0}]:[{x:-r,y:-r},{x:r,y:-r},{x:-r,y:r},{x:r,y:r}];
-  return {a,b,map,units,barriers,offsets,size};
+  return {a,b,map,units,barriers:escapeOverlap&&size>1?barriers.filter(s=>!overlapsStart(s,units(a),r)):barriers,offsets,size};
 }
 function earlier(best,candidate,tolerance=EPS){
   return !best||candidate.t<best.t-tolerance||

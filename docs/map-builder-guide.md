@@ -65,7 +65,7 @@ A vision setup tells the game how to work out what a hero can see. It is separat
 | Open door | Allows sight and light through the opening. |
 | Locked door | A door the DM has marked as locked. It blocks sight and light like any closed door. Only the DM opens, closes, locks and unlocks doors. |
 | Secret door | A closed door the DM has marked as secret. It blocks sight and light like a wall, and players are sent nothing about it. Once opened it is an ordinary door. |
-| Window | Allows sight and light through. The vision engine treats it as a movement barrier, but movement enforcement is not yet in play. |
+| Window | Allows sight and light through. Stops player tokens. |
 | Light | Illuminates an area around a point, unless a wall or closed door blocks the light. |
 | Ambient light | Sets the normal lighting for the whole room. |
 
@@ -237,6 +237,14 @@ With vision off, the usual public token and initiative lists return. Tokens hidd
 
 To check the result without a player screen, use **See the map as** (next section).
 
+## Moving tokens past walls
+
+Players cannot move their tokens through saved walls, windows or closed doors, even with vision switched off. A one-way wall stops movement from either side. Open doors let tokens through; a closed door stops them whether locked, secret or ordinary.
+
+The server checks the straight line to the dropped position, taking the token's size into account. It does not find a route around corners. If the move is blocked, the token returns to its starting position and only the player who moved it receives a message. Other screens see player drags when they are released. Tokens smaller than one square are checked as one square.
+
+A token already on a wall can leave it. The DM can move any token freely, as before. Rooms without a readable saved setup or usable grid do not restrict movement.
+
 ## See the map as a hero
 
 In the **Map** tab, under the vision checkbox, the list **See the map as** holds **Everyone (DM view)** and every hero with a token in the room you are viewing. A hero whose token is hidden or in another room is not listed.
@@ -403,7 +411,6 @@ A few things to know:
 
 As of this version:
 
-- Walls and windows do not yet prevent a token from being dragged through them.
 - The room check runs on the DM's screen only. The server does not refuse a setup that has things to fix.
 - Drawing in the editor needs a mouse or touch. There is no keyboard-only drawing mode yet.
 - Two DMs editing the same room do not merge their changes. The last save wins.
