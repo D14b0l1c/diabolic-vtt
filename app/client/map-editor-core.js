@@ -124,6 +124,44 @@
       seen.add(key);return r;
     });
   }
+  // Validate the entire proposed group before committing one history entry.
+  function setGroupProperties(doc,refs,kind,patch){
+    const items=groupItems(doc,refs);
+    const allowed={wall:["blocksSight","blocksMovement"],area:["difficultTerrain","obscured","hazard"],door:["locked","secret"],light:["brightFeet","dimFeet"]};
+    if(!Object.hasOwn(allowed,kind)||!items.length||items.some(r=>r.kind!==kind)||!Object.keys(patch).length||Object.keys(patch).some(k=>!allowed[kind].includes(k)))throw new TypeError("Invalid group properties.");
+    if(kind==="light"){
+      number(patch.brightFeet,0,100000,"bright radius");number(patch.dimFeet,patch.brightFeet,100000,"dim radius");
+    }else if(Object.values(patch).some(v=>typeof v!=="boolean"))throw new TypeError("Group properties must be on or off.");
+    const changed=items.map(r=>{
+      const next={...r.item};
+      for(const [k,v] of Object.entries(patch)){
+        if(kind==="wall"){if(v)delete next[k];else next[k]=false;}
+        else if(kind==="door"){if(v)next[k]=true;else delete next[k];}
+        else next[k]=v;
+      }
+      if(kind==="wall"&&next.blocksSight===false&&next.blocksMovement===false)throw new RangeError("A wall must stop sight or movement.");
+      if(kind==="door"&&patch.secret===true&&next.state!=="closed")throw new RangeError("Close this door before making it secret");
+      return {...r,next};
+    });
+    if(changed.every(r=>JSON.stringify(r.item)===JSON.stringify(r.next)))return doc;
+    return edit(doc,s=>{for(const {kind,index,next} of changed){
+      if(kind==="area")s.terrain[index]=next;else s.vision[kinds[kind]][index]=next;
+    }});
+  }
+  function duplicateGroup(doc,refs,{dx,dy}){
+    number(dx,0,1,"dx");number(dy,0,1,"dy");
+    const items=groupItems(doc,refs).filter(r=>r.kind!=="door");
+    if(!items.length)return doc;
+    const points=items.flatMap(({item})=>item.points||(item.position?[item.position]:[item.a,item.b]));
+    const x=Math.min(dx,1-Math.max(...points.map(p=>p.x))),y=Math.min(dy,1-Math.max(...points.map(p=>p.y)));
+    const shift=p=>({x:Math.min(1,p.x+x),y:Math.min(1,p.y+y)});
+    return edit(doc,(s,fresh)=>{
+      for(const {kind,item} of items){
+        if(kind==="area")(s.terrain??=[]).push({...item,points:item.points.map(shift)});
+        else append(s,kind,kind==="light"?{...item,position:shift(item.position)}:{...item,a:shift(item.a),b:shift(item.b)},fresh);
+      }
+    });
+  }
   function moveGroup(doc,refs,{dx,dy}){
     number(dx,-1,1,"dx");number(dy,-1,1,"dy");
     const items=groupItems(doc,refs);
@@ -336,5 +374,5 @@
     return {doc:document(doc),saved:snapshot(saved),document,snapshot};
   }
   function budget(doc){const V=engine();return V?V.complexity(doc.current.vision):null;}
-  return Object.freeze({create,addSegment,addSegments,addLight,addArea,changeArea,moveArea,moveCorner,moveEndpoint,moveSegment,moveLight,remove,setDoorState,setDoorFlag,setOneWay,setWallFlag,flipOneWay,setAmbient,convertSegment,splitSegment,snap,hitTest,undo,redo,toEnvelope,budget,refreshDoorStates,duplicate,moveGroup,removeGroup});
+  return Object.freeze({create,addSegment,addSegments,addLight,addArea,changeArea,moveArea,moveCorner,moveEndpoint,moveSegment,moveLight,remove,setDoorState,setDoorFlag,setOneWay,setWallFlag,flipOneWay,setAmbient,convertSegment,splitSegment,snap,hitTest,undo,redo,toEnvelope,budget,refreshDoorStates,duplicate,moveGroup,removeGroup,setGroupProperties,duplicateGroup});
 });
