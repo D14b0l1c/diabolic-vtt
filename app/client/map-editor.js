@@ -28,11 +28,14 @@
   const scale=env=>env.rect.width/env.grid.width; // screen pixels per picture pixel
   const feetToPx=(feet,grid)=>feet/5*grid.squareSizePx; // 5 ft per square
 
-  function snapPoint(S,p,env,alt,endpoints){
+  function snapPoint(S,p,env,alt,endpoints,mode=S.ui.snapMode){
     if(alt)return p;
-    try{return Core.snap(p,env.grid,S.ui.snapMode,endpoints?{doc:S.doc,tolerancePx:SNAP_PX/scale(env)}:{});}
+    try{return Core.snap(p,env.grid,mode,endpoints?{doc:S.doc,tolerancePx:SNAP_PX/scale(env)}:{});}
     catch{return p;}
   }
+
+  // The default for lights is a square centre, not a wall crossing.
+  const snapLight=(S,p,env,alt)=>snapPoint(S,p,env,alt,false,S.ui.snapMode==="crossing"?"centre":S.ui.snapMode);
 
   // ---------- selection ----------
   function resolve(doc,sel){
@@ -101,7 +104,7 @@
     const from={doc:drag.doc,ui:S.ui},r=resolve(drag.doc,S.ui.selection),ref=coreRef(S.ui.selection);
     let doc=drag.doc;
     if(drag.part==="a"||drag.part==="b")doc=Core.moveEndpoint(doc,ref,drag.part,snapPoint(from,p,env,ev.alt,true));
-    else if(drag.part==="light")doc=Core.moveLight(doc,ref,snapPoint(from,p,env,ev.alt,false));
+    else if(drag.part==="light")doc=Core.moveLight(doc,ref,snapLight(from,p,env,ev.alt));
     else {
       const a=r.item.a,to=snapPoint(from,{x:clamp(a.x+p.x-drag.from.x),y:clamp(a.y+p.y-drag.from.y)},env,ev.alt,true);
       const d=shiftInside(r.item,to.x-a.x,to.y-a.y);
@@ -285,7 +288,7 @@
           return ui.chain?{doc,ui:{...ui,hover:p}}:{doc,ui:{...ui,chain:p,hover:p,selection:null,grab:null}};
         }
         if(ui.tool==="light"){
-          const p=snapPoint(S,raw,env,ev.alt,false),on=resolve(doc,ui.selection);
+          const p=snapLight(S,raw,env,ev.alt),on=resolve(doc,ui.selection);
           if(on&&on.kind==="light"&&same(on.item.position,p))return S; // a double-click is one light, not two
           const next=Core.addLight(doc,p,ui.brightFeet,ui.dimFeet);
           return {doc:next,ui:{...ui,selection:lastOf(next,"light"),grab:null}};
