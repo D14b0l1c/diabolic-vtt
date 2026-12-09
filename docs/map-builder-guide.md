@@ -389,7 +389,7 @@ The table has one row for each map, in the order of the map list, and one column
 - **Vision**: **Switch vision on for this map** is ticked.
 - **Pins** and **Areas**: how many pins and hand-made areas the map has.
 
-A tick means the step is done and a dash means it is not; a number beside it is the count. Hold the pointer over a cell to read a short note about it. A **?** means the step could not be checked: walls cannot be told apart as outer or inner while the map has no usable grid. The last column, **Done**, counts the ticks, for example **7 of 10**, and leaves out the steps marked **?**. The line under the table gives the total for all rooms.
+A tick means the step is done and a dash means it is not done or not needed; a number beside it is the count. Hold the pointer over a cell to read a short note about it. A **?** means the step could not be checked: walls cannot be told apart as outer or inner while the map has no usable grid. The last column, **Done**, counts the ticks, for example **7 of 10**, and leaves out the steps marked **?** or noted as **Not needed for this room**. One-way walls are not needed when the saved setup has no walls. The line under the table gives the total for all rooms.
 
 Choose a room's name to view that map. The heroes stay where they are, as when you pick a map from the list.
 

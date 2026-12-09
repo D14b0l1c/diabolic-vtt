@@ -215,7 +215,8 @@
       const doors=step("doors",v.doors.length>0,v.doors.length,v.doors.length+(v.doors.length===1?" door":" doors")+" recorded, including "+locked+" locked and "+secret+" secret.");
       const lights=amount("lights",v.lights.length,"light");
       const ambient=step("ambient",true,1,"Light in the room is set to "+v.ambient+".");
-      const oneWay=amount("oneWay",v.walls.filter(w=>w.blocks==="left"||w.blocks==="right").length,"one-way wall");
+      const oneWay=v.walls.length?amount("oneWay",v.walls.filter(w=>w.blocks==="left"||w.blocks==="right").length,"one-way wall"):
+        {...step("oneWay",false,0,"Not needed for this room"),notNeeded:true};
       const enabled=input.visionEnabled;
       const vision=enabled===undefined||typeof enabled==="boolean"?step("vision",enabled===true,enabled===true?1:0,enabled===true?"Vision is on.":"Vision is not on."):unknown("vision","The saved vision switch cannot be read.");
       return {map,steps:[gridStep,outer,inner,doors,lights,ambient,oneWay,vision,
@@ -235,7 +236,7 @@
           for(const x of s.steps){
             if(!plain(x)||!KEYS.includes(x.key)||seen.has(x.key)||typeof x.done!=="boolean")continue;
             seen.add(x.key);
-            if(!Number.isInteger(x.count)||x.count<0)continue;
+            if(x.notNeeded===true||!Number.isInteger(x.count)||x.count<0)continue;
             t++;if(x.done)d++;
           }
           maps.push({map:s.map,done:d,total:t});done+=d;total+=t;

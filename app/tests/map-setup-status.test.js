@@ -85,7 +85,7 @@ test("malformed lists switch envelope and map are handled without throwing",()=>
 });
 test("summary preserves map order and totals only judgeable steps and handles bad input",()=>{
  const a=status({grid,visionEnabled:true}),b=S.status({map:"/map-uploads/other.png",config:config(),pins:null});
- assert.deepEqual(S.summary([a,b,null,{}, {map:"bad",steps:null}]),{maps:[{map,done:3,total:10},{map:b.map,done:1,total:9}],done:4,total:19});
+ assert.deepEqual(S.summary([a,b,null,{}, {map:"bad",steps:null}]),{maps:[{map,done:3,total:9},{map:b.map,done:1,total:8}],done:4,total:17});
  for(const bad of [null,undefined,{},1])assert.deepEqual(S.summary(bad),{maps:[],done:0,total:0});
 });
 test("frozen inputs remain unchanged and reporting is deterministic",()=>{
@@ -160,7 +160,7 @@ test("a window alone does not complete a wall or any other feature step",()=>{
  assert.deepEqual(r.steps.map(x=>[x.key,x.done,x.count]),base.steps.map(x=>[x.key,x.done,x.count]));
  assert.deepEqual(s.outerWalls,{key:"outerWalls",done:false,count:0,note:"0 of 4 picture edges have walls. 1 window is in the outer walls."});
  assert.equal(s.innerWalls.done,false);
- assert.deepEqual(S.summary([r]),{maps:[{map,done:2,total:10}],done:2,total:10});
+ assert.deepEqual(S.summary([r]),{maps:[{map,done:2,total:9}],done:2,total:9});
 });
 
 test("inset courtyard with two doors and a diagonal wall counts only the diagonal as inner",()=>{
@@ -346,7 +346,7 @@ test("windows without a usable grid make both wall steps unknown",()=>{
    assert.equal(s[key].count,null);
    assert.equal(require("../client/map-setups").cell(s[key]).text,"?");
  }
- assert.equal(S.summary([r]).total,8);
+ assert.equal(S.summary([r]).total,7);
 });
 test("outline thresholds tolerate floating point area roundoff",()=>{
  const ring=points=>points.map((a,i)=>wall(a,points[(i+1)%points.length]));
@@ -417,4 +417,22 @@ test("closed outlines tolerate partition ends overshooting by at most one physic
  const rectangular={width:600,height:300,squaresAcross:30};
  assert.deepEqual(read([...island,wall(p(.4,.2-1/15),p(.4,.7+1/15))],rectangular).outerWalls,closed);
  assert.equal(read([...island,wall(p(.4,.2-1/15-1e-6),p(.4,.7))],rectangular).outerWalls.done,false);
+});
+
+test("one-way is not needed only when a readable room has no walls",()=>{
+ const r=status({grid}),s=byKey(r),cell=require("../client/map-setups").cell;
+ assert.deepEqual(s.oneWay,{key:"oneWay",done:false,count:0,note:"Not needed for this room",notNeeded:true});
+ assert.deepEqual(cell(s.oneWay),{text:"–",title:"Not needed for this room"});
+ assert.deepEqual(S.summary([r]),{maps:[{map,done:2,total:9}],done:2,total:9});
+ for(const key of ["innerWalls","doors","lights","pins","areas"])assert.equal(s[key].notNeeded,undefined);
+ const ordinary=status({grid,config:config({walls:[wall(p(.2,.2),p(.8,.2))]})});
+ assert.deepEqual(byKey(ordinary).oneWay,{key:"oneWay",done:false,count:0,note:"0 one-way walls recorded."});
+ assert.equal(S.summary([ordinary]).total,10);
+ const directional=status({grid,config:config({walls:[wall(p(.2,.2),p(.8,.2),{blocks:"left"})]})});
+ assert.equal(byKey(directional).oneWay.done,true);
+ assert.equal(S.summary([directional]).total,10);
+ assert.equal(byKey(status({grid,config:null})).oneWay.note,"Not set up yet");
+ assert.equal(S.summary([status({grid,config:null})]).total,10);
+ const onlyWindow=status({grid,config:config({windows:[wall(p(.2,.2),p(.4,.2))]})});
+ assert.equal(byKey(onlyWindow).oneWay.notNeeded,true);
 });
