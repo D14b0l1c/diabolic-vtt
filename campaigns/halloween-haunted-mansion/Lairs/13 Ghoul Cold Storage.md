@@ -53,7 +53,7 @@ Point out what the heroes see:
 |---|---|---|
 | North door and passage | columns 27–28, rows 2–6 | The way in and the way back. Cold light spills from it. |
 | Door apron | columns 26–32, rows 5–9 | Clear tile where the heroes stand. |
-| Banquet table (the central slab) | columns 27–31, rows 10–21 | A long steel table under a white sheet. It splits the floor into a west lane and an east lane. |
+| Banquet table (the central slab) | columns 27–31, rows 10–21 | A long steel table under a white sheet. It splits the floor into a west lane and an east lane. (DM: the south end of the sheet, columns 28–30, rows 18–20, matters, step 6; do not single it out.) |
 | West lane | columns 21–26, rows 9–25 | Clear tile, five or six squares wide. |
 | East lane | columns 32–36, rows 8–25 | Clear tile, four or five squares wide. |
 | South floor | columns 25–33, rows 22–29 | Clear tile below the slab. |
@@ -97,12 +97,18 @@ Roll initiative when hostilities begin. The Ghouls stand where you placed them i
 
 ### 6. Defeat and Essence of Torment
 
-When all required Ghouls have fallen, a frost-covered silver banquet fork lies on the central slab, at its south end (column 30, rows 19–20). Award one Essence of Torment per successful committed group roll. Resolve containment at reunion (see [[Essence]]).
+The Essence is trapped under the frozen sheet on the central slab, at its south end, columns 28–30, rows 18–20. Inside is a frost-covered silver banquet fork.
+
+- **Release:** a hero beside that end of the slab spends an action and tears back the frozen sheet with a medium Athletics or Arcana check. On a failure the sheet stays frozen to the steel; they can try again.
+- Heroes can do this at any time during the visit, before, during or after the fight.
+- Nobody leaves until all the Ghouls are cleared: a hero who goes out through the north door earlier is returned to the nearest open square just inside it, columns 27–28, row 3. The DM can lift the seal.
+
+Award one Essence of Torment per successful committed group roll. Resolve containment at reunion (see [[Essence]]).
 
 ### 7. Clue and return
 
 - **Clue:** an appropriate prop may deliver the next ordered clue only upon a new highest unique bottled milestone. Use the south station (column 26, row 25). No premature guest identities or storyline revelations.
-- **Exit:** the frosted door at the north of the room (columns 27–28, row 2) opens to the hall.
+- **Exit:** the frosted door at the north of the room (columns 27–28, row 2) opens to the hall. It stays sealed until every Ghoul falls (step 6).
 
 Return to [[00 Start]].
 
@@ -122,12 +128,12 @@ North is the top of the original map. Place props and monsters on reachable grid
 | Visible feature | DM staging and interaction |
 |---|---|
 | North open door (columns 27–28, row 2) | Entry and return; groups that arrive together start on separate squares by the door (columns 26–29, rows 7–9). |
-| Central covered examination slab (columns 27–31, rows 10–21) | Use as the described banquet table; place feast props here. |
+| Central covered examination slab (columns 27–31, rows 10–21) | Use as the described banquet table; place feast props here. The frozen sheet at its south end (columns 28–30, rows 18–20) holds the Essence (step 6). |
 | East and west specimen drawers and cabinets (along columns 19 and 37) | Block movement and give cover as appropriate; printed bodies remain inert. |
 | Open drawers and instrument trays | Three marked pantry-tin props by accessible work surfaces: north-west (from column 23, row 7), west-middle (from column 21, row 17) and south-east (from column 33, row 26). |
 | South instrument stations (stand at columns 25–27, rows 24–27; tray table at columns 20–24, rows 27–29; chest at columns 34–36, rows 27–29) | Freezer switch on the stand at column 26, row 25; hanging-curtain tokens beside cabinet ends only for the Meat Hooks twist, leaving a path. |
 
-**Run at the table:** The picture is a morgue: the hooks, tins and feast are props you place and describe. Stage Ghouls on the open floor around the slab. Players use tins, disable the freezer when relevant, or fight normally. Mark the repeat hook beside a cabinet (column 21, row 14). Fork Essence on the central slab; clue at the south station; the north door returns.
+**Run at the table:** The picture is a morgue: the hooks, tins and feast are props you place and describe. Stage Ghouls on the open floor around the slab. Players use tins, disable the freezer when relevant, or fight normally. Mark the repeat hook beside a cabinet (column 21, row 14). Fork Essence under the frozen sheet at the south end of the slab, released at any time; clue at the south station; the north door returns.
 
 ## Encounter setup
 
