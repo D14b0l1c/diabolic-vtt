@@ -35,7 +35,7 @@ function contains(poly,p){
 // boundary pieces (edges: a, b, wall, door, and outer when the other side is
 // not a region), door and window: whether either lies on its boundary, inner islands included.
 function regions(walls,doors,windows=[]){
-  const lines=[...walls.map(w=>({wall:w,a:w.a,b:w.b})),...doors.map(d=>({a:d.a,b:d.b,door:true})),...windows.map(w=>({a:w.a,b:w.b,window:true}))].filter(l=>l.a.x!==l.b.x||l.a.y!==l.b.y);
+  const lines=[...walls.filter(w=>w.blocksMovement!==false).map(w=>({wall:w,a:w.a,b:w.b})),...doors.map(d=>({a:d.a,b:d.b,door:true})),...windows.map(w=>({a:w.a,b:w.b,window:true}))].filter(l=>l.a.x!==l.b.x||l.a.y!==l.b.y);
   for(const l of lines)l.cuts=[l.a,l.b];
   for(let i=0;i<lines.length;i++)for(let j=i+1;j<lines.length;j++){
     const s=lines[i],t=lines[j],u=sub(s.b,s.a),v=sub(t.b,t.a),det=cross(u,v);
@@ -108,13 +108,13 @@ function check({config,grid,picture,arrival=[]}){
     list.forEach((s,index)=>{
       const where={kind,index};
       if(!inside(s?.a)||!inside(s?.b)){add("problem","outside","A "+kind+" end is outside the picture.",{...where,points:[s?.a,s?.b].filter(finitePoint).map(copy)});return;}
-      const entry={kind,index,a:copy(s.a),b:copy(s.b),state:s.state};
+      const entry={kind,index,a:copy(s.a),b:copy(s.b),state:s.state,blocksSight:s.blocksSight,blocksMovement:s.blocksMovement};
       segments.push(entry);
       if(distance(s.a,s.b)<.25)add("problem","short","This "+kind+" is shorter than a quarter square.",{...where,points:[copy(s.a),copy(s.b)]});
     });
   }
   const walls=segments.filter(s=>s.kind==="wall");
-  const blockers=segments.filter(s=>s.kind==="wall"||s.kind==="door"&&s.state==="closed");
+  const blockers=segments.filter(s=>s.kind==="wall"&&s.blocksMovement!==false||s.kind==="door"&&s.state==="closed");
   const lights=Array.isArray(config.lights)?config.lights:[];
   const ref=s=>({kind:s.kind,index:s.index});
   const ends=s=>[s.a,s.b];
@@ -148,14 +148,15 @@ function check({config,grid,picture,arrival=[]}){
     // Point at the boundary wall most fully on this region's boundary.
     const wall=r.edges.filter(e=>e.wall).reduce((best,e)=>best&&share(best)>=share(e)?best:e,null)?.wall;
     const corners=r.poly.filter((p,i,l)=>Math.abs(cross(sub(p,l[(i||l.length)-1]),sub(l[(i+1)%l.length],p)))>EPS);
-    return {...r,wall,corners,area:r.area*width*height/(square*square),
+    return {...r,window:r.window||r.edges.some(e=>e.wall?.blocksSight===false),wall,corners,area:r.area*width*height/(square*square),
       whole:along.every(s=>s.includes(true))&&[0,1,2,3].every(i=>along.some(s=>s[i]))};
   });
   const around=p=>rooms.filter(r=>contains(r.poly,p)).sort((a,b)=>a.area-b.area);
-  const lightRooms=segments.some(s=>s.kind==="window")?regions(walls,segments.filter(s=>s.kind==="door")).map(r=>({...r,area:r.area*width*height/(square*square)})):rooms;
+  const lightWalls=walls.filter(w=>w.blocksSight!==false).map(w=>({...w,blocksMovement:true}));
+  const lightRooms=regions(lightWalls,segments.filter(s=>s.kind==="door")).map(r=>({...r,area:r.area*width*height/(square*square)}));
   lights.forEach((l,index)=>{
     const p=l?.position;if(!inside(p)){add("problem","light-outside","A light is outside the picture.",{kind:"light",index,...(finitePoint(p)?{point:copy(p)}:{})});return;}
-    if(walls.some(w=>on(p,w)))add("problem","light-on-wall","Move this light off the wall.",{kind:"light",index,point:copy(p)});
+    if(lightWalls.some(w=>on(p,w)))add("problem","light-on-wall","Move this light off the wall.",{kind:"light",index,point:copy(p)});
     else if(lightRooms.filter(r=>contains(r.poly,p)).sort((a,b)=>a.area-b.area).slice(0,1).some(r=>!r.door&&r.area<1))add("problem","light-small-room","This light is inside a closed space smaller than one square.",{kind:"light",index,point:copy(p)});
   });
   const positions=Array.isArray(arrival)?arrival:[];
@@ -198,7 +199,7 @@ function check({config,grid,picture,arrival=[]}){
   // The engine owns the budget for valid configurations. Only estimate it
   // locally when the engine refuses the setup, so the DM still gets guidance.
   function refusedBudget(){
-    const sight=segments.filter(s=>s.kind!=="window");let crossings=0;
+    const sight=segments.filter(s=>s.kind!=="window"&&s.blocksSight!==false);let crossings=0;
     for(let i=0;i<sight.length;i++)for(let j=i+1;j<sight.length;j++){
       const a=sight[i],b=sight[j],u=sub(a.b,a.a),v=sub(b.b,b.a),det=cross(u,v);
       if(Math.abs(det)<=EPS*Math.hypot(u.x,u.y)*Math.hypot(v.x,v.y))continue;
