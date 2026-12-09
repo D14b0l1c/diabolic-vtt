@@ -44,7 +44,7 @@ function returnSquare({config,grid,mapGrid,door,token,tokens}){
    if(Movement.blocked({config:closed,grid,from:token,to:p,size,escapeOverlap:true}).blocked)continue;
    points.push(p);
   }
- points.sort((a,b)=>Door.distance(door,{...a,size},grid)-Door.distance(door,{...b,size},grid)||mapGrid.distanceFeet(a,midpoint)-mapGrid.distanceFeet(b,midpoint));
+ points.sort((a,b)=>Door.distance(door,{...a,size},grid)-Door.distance(door,{...b,size},grid)||Math.hypot((a.x-midpoint.x)*scale.x,(a.y-midpoint.y)*scale.y)-Math.hypot((b.x-midpoint.x)*scale.x,(b.y-midpoint.y)*scale.y));
  return points[0]||{x:token.x,y:token.y};
 }
 module.exports=Object.freeze({MESSAGE,cleared,exits,lifted,crossing,returnSquare});
