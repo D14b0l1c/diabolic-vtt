@@ -1,0 +1,198 @@
+{
+  "version": 1,
+  "map": "/content/Lairs/images/06%20Mummy%20Cursed%20Tomb%20map.jpg",
+  "vision": {
+    "ambient": "dim",
+    "walls": [
+      {
+        "a": {
+          "x": 0.437,
+          "y": 0.225
+        },
+        "b": {
+          "x": 0.18,
+          "y": 0.225
+        }
+      },
+      {
+        "a": {
+          "x": 0.18,
+          "y": 0.225
+        },
+        "b": {
+          "x": 0.18,
+          "y": 0.856
+        }
+      },
+      {
+        "a": {
+          "x": 0.18,
+          "y": 0.856
+        },
+        "b": {
+          "x": 0.432,
+          "y": 0.856
+        }
+      },
+      {
+        "a": {
+          "x": 0.432,
+          "y": 0.856
+        },
+        "b": {
+          "x": 0.432,
+          "y": 1
+        }
+      },
+      {
+        "a": {
+          "x": 0.57,
+          "y": 1
+        },
+        "b": {
+          "x": 0.57,
+          "y": 0.856
+        }
+      },
+      {
+        "a": {
+          "x": 0.57,
+          "y": 0.856
+        },
+        "b": {
+          "x": 0.828,
+          "y": 0.856
+        }
+      },
+      {
+        "a": {
+          "x": 0.828,
+          "y": 0.856
+        },
+        "b": {
+          "x": 0.828,
+          "y": 0.225
+        }
+      },
+      {
+        "a": {
+          "x": 0.828,
+          "y": 0.225
+        },
+        "b": {
+          "x": 0.573,
+          "y": 0.225
+        }
+      },
+      {
+        "a": {
+          "x": 0.573,
+          "y": 0.225
+        },
+        "b": {
+          "x": 0.573,
+          "y": 0.097
+        }
+      },
+      {
+        "a": {
+          "x": 0.437,
+          "y": 0.097
+        },
+        "b": {
+          "x": 0.437,
+          "y": 0.225
+        }
+      }
+    ],
+    "doors": [
+      {
+        "a": {
+          "x": 0.432,
+          "y": 1
+        },
+        "b": {
+          "x": 0.57,
+          "y": 1
+        },
+        "state": "closed",
+        "locked": false
+      },
+      {
+        "a": {
+          "x": 0.437,
+          "y": 0.097
+        },
+        "b": {
+          "x": 0.573,
+          "y": 0.097
+        },
+        "state": "closed",
+        "locked": false
+      }
+    ],
+    "windows": [],
+    "lights": [
+      {
+        "position": {
+          "x": 0.339,
+          "y": 0.256
+        },
+        "brightFeet": 15,
+        "dimFeet": 45
+      },
+      {
+        "position": {
+          "x": 0.212,
+          "y": 0.459
+        },
+        "brightFeet": 15,
+        "dimFeet": 45
+      },
+      {
+        "position": {
+          "x": 0.789,
+          "y": 0.386
+        },
+        "brightFeet": 15,
+        "dimFeet": 45
+      },
+      {
+        "position": {
+          "x": 0.789,
+          "y": 0.647
+        },
+        "brightFeet": 15,
+        "dimFeet": 45
+      },
+      {
+        "position": {
+          "x": 0.37,
+          "y": 0.825
+        },
+        "brightFeet": 15,
+        "dimFeet": 45
+      },
+      {
+        "position": {
+          "x": 0.637,
+          "y": 0.83
+        },
+        "brightFeet": 15,
+        "dimFeet": 45
+      }
+    ]
+  },
+  "doorIds": [
+    "south-stair-door",
+    "north-stair-door"
+  ],
+  "lightIds": [
+    "lantern-northwest",
+    "lantern-west",
+    "lantern-east-upper",
+    "lantern-east-lower",
+    "lantern-southwest",
+    "lantern-southeast"
+  ]
+}
