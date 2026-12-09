@@ -1901,6 +1901,20 @@ function act(a) {
       break;
     }
     // a player's "End my turn": only while the named hero is the one whose turn it is; then exactly the DM's Next.
+    // Read-only and private: the current owned token in this screen's room.
+    case "initMovementRemaining": {
+      if(dm)return;
+      const c=clientsForDoor(a.connection,who);
+      const hero=c&&doorHero(c);
+      if(!hero||hero.owner!==who||a.map!==(hero.room||state.map))return;
+      const it=state.init[a.map],entry=it&&!it.waiting&&it.order[it.turn];
+      const t=entry&&state.tokens.find(t=>t.id===entry.tokenId&&t.map===a.map&&!t.hidden);
+      if(!t||t.id!==a.tokenId)return;
+      if(t.sheetId!==hero.id&&companionHero(state.sheets.find(s=>s.id===t.sheetId))!==hero)return;
+      const feet=combatMovement.remaining(state,t,who,companionOwner);
+      if(feet===null)return;
+      return {message:"You have "+Number(feet.toFixed(2))+" feet of movement left this turn."};
+    }
     case "initDone": {
       const it = state.init[a.map], o = it && !it.waiting && it.order[it.turn], t = o && state.tokens.find(t => t.id === o.tokenId);
       const sh = t && t.sheetId && state.sheets.find(s => s.id === t.sheetId && !s.role);
