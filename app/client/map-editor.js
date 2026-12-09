@@ -88,7 +88,7 @@
   // S = {doc, ui}. doc is a MapEditorCore document; ui is what the screen remembers between events.
   function start(configuration,url){
     const doc=Core.create(configuration||empty(url));
-    return {doc,ui:{tool:"select",snapMode:"crossing",brightFeet:20,dimFeet:40,chain:null,hover:null,selection:null,grab:null,drag:null,message:"",saved:doc.current}};
+    return {doc,ui:{tool:"select",snapMode:"crossing",openingSquares:1,brightFeet:20,dimFeet:40,chain:null,hover:null,selection:null,grab:null,drag:null,message:"",saved:doc.current}};
   }
   const dirty=S=>S.doc.current!==S.ui.saved;
   const saved=S=>({doc:S.doc,ui:{...S.ui,saved:S.doc.current,message:""}});
@@ -145,10 +145,10 @@
     return cutOpening(S,env,kind,r.item,true);
   }
   const openingRefused=S=>({...S,ui:{...S.ui,message:"An existing door or window is in the way of this opening."}});
-  // The buttons choose a one-square span and may widen it. The drawing
+  // The buttons choose a configured span and may widen it. The drawing
   // tools supply the exact two snapped endpoints and discard short remnants.
   function cutOpening(S,env,kind,line,widen){
-    const {a,b}=line,w=env.grid.width,h=env.grid.height,opening=env.grid.squareSizePx;
+    const {a,b}=line,w=env.grid.width,h=env.grid.height,opening=env.grid.squareSizePx*S.ui.openingSquares;
     const ax=a.x*w,ay=a.y*h,dx=b.x*w-ax,dy=b.y*h-ay,len=Math.hypot(dx,dy);
     const along=p=>((p.x*w-ax)*dx+(p.y*h-ay)*dy)/len;
     const pointAt=t=>t===0?a:t===len?b:{x:clamp((ax+dx*t/len)/w),y:clamp((ay+dy*t/len)/h)};
@@ -172,7 +172,7 @@
     }
     // A sliver on any overlapping wall widens the common span. Repeat
     // because the widened span can encounter a further overlapping wall.
-    const min=opening/4;
+    const min=env.grid.squareSizePx/4;
     if(widen){
       let changed;
       do{
@@ -291,6 +291,9 @@
       case "snap":
         if(!["crossing","half","centre","none"].includes(ev.mode))return S;
         return {doc,ui:{...ui,snapMode:ev.mode}};
+      case "openingWidth":
+        if(![0.5,1,2,3].includes(ev.squares))return S;
+        return {doc,ui:{...ui,openingSquares:ev.squares}};
       case "radii": // the two fields for the next light
         feet(ev.brightFeet,"bright");feet(ev.dimFeet,"dim");
         if(ev.dimFeet<ev.brightFeet)throw new RangeError("Invalid dim radius");
@@ -446,7 +449,7 @@
           locked:r.item.locked===true,secret:isSecret(r.item),canSecret:r.item.state==="closed"}:null,
         light:r.kind==="light"?{brightFeet:r.item.brightFeet,dimFeet:r.item.dimFeet,kind:lightKind(r.item.brightFeet,r.item.dimFeet)}:null};
     }
-    return {tool:S.ui.tool,snapMode:S.ui.snapMode,ambient:S.doc.current.vision.ambient,brightFeet:S.ui.brightFeet,dimFeet:S.ui.dimFeet,lightKind:lightKind(S.ui.brightFeet,S.ui.dimFeet),
+    return {tool:S.ui.tool,snapMode:S.ui.snapMode,openingSquares:S.ui.openingSquares,ambient:S.doc.current.vision.ambient,brightFeet:S.ui.brightFeet,dimFeet:S.ui.dimFeet,lightKind:lightKind(S.ui.brightFeet,S.ui.dimFeet),
       canUndo:S.doc.past.length>0,canRedo:S.doc.future.length>0,
       canOutline:uncoveredWalls(S,Shapes.outline(0)).length>0,selection,hint:hint(S),status:status(S)};
   }
@@ -735,7 +738,7 @@
 (function(){
   if(typeof document!=="object"||typeof $!=="function"||typeof MapEditor!=="object")return;
   const part=k=>$("#mapEditor"+k);
-  if(!$("#board")||!$("#map")||!$("#stage")||["Open","Panel","Tools","Outline","Undo","Redo","Snap","Ambient","Bright","Dim","LightKind","Hint","Selection","Selected","SelBright","SelDim","SelLightKind","LightFields","DoorKinds","Locked","Secret","Status","Message","Notice","Save","Cancel","CheckSummary","CheckRows"].some(k=>!part(k)))return;
+  if(!$("#board")||!$("#map")||!$("#stage")||["Open","Panel","Tools","Outline","Undo","Redo","Snap","OpeningWidth","Ambient","Bright","Dim","LightKind","Hint","Selection","Selected","SelBright","SelDim","SelLightKind","LightFields","DoorKinds","Locked","Secret","Status","Message","Notice","Save","Cancel","CheckSummary","CheckRows"].some(k=>!part(k)))return;
   const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");
   svg.setAttribute("id","mapEditorOverlay");svg.setAttribute("preserveAspectRatio","none");
   $("#board").appendChild(svg);
@@ -792,7 +795,7 @@
     const m=MapEditor.panelModel(s.S);
     for(const b of part("Tools").querySelectorAll("[data-tool]"))b.setAttribute("aria-pressed",String(b.dataset.tool===m.tool));
     able(part("Undo"),m.canUndo);able(part("Redo"),m.canRedo);able(part("Outline"),m.canOutline);
-    put(part("Snap"),m.snapMode);put(part("Ambient"),m.ambient);put(part("Bright"),m.brightFeet);put(part("Dim"),m.dimFeet);part("LightKind").value=m.lightKind;
+    put(part("Snap"),m.snapMode);put(part("OpeningWidth"),m.openingSquares);put(part("Ambient"),m.ambient);put(part("Bright"),m.brightFeet);put(part("Dim"),m.dimFeet);part("LightKind").value=m.lightKind;
     part("Hint").textContent=m.hint;
     part("Selection").hidden=!m.selection;
     if(m.selection){
@@ -851,6 +854,7 @@
   part("Undo").onclick=()=>panel.dispatch({type:"undo"});
   part("Redo").onclick=()=>panel.dispatch({type:"redo"});
   part("Snap").onchange=e=>panel.dispatch({type:"snap",mode:e.target.value});
+  part("OpeningWidth").onchange=e=>panel.dispatch({type:"openingWidth",squares:Number(e.target.value)});
   part("Ambient").onchange=e=>panel.dispatch({type:"ambient",value:e.target.value});
   const number=field=>field.value.trim()===""?NaN:Number(field.value);
   part("Bright").onchange=part("Dim").onchange=()=>panel.dispatch({type:"radii",brightFeet:number(part("Bright")),dimFeet:number(part("Dim"))});

@@ -138,7 +138,7 @@ Choose Light (L) and click the map. The solid circle shows the bright reach. The
 
 ### Put a door in a wall
 
-Use Select / Move (V). Click the wall where the opening should go. Choose **Put a door here**. The editor splits the wall and makes a door one square wide where space permits. If the line is too short, the whole line becomes a door. The new door starts closed. Choose **Put a window here** instead to cut a window of the same size into the wall, or turn the whole wall into a window if it is too short.
+Use Select / Move (V). Click the wall where the opening should go. Choose **Put a door here**. The editor splits the wall and makes a door using **Opening width** (half a square, 1, 2 or 3 squares, default 1) where space permits; this choice also applies to the window button and is not saved with the room. If the line is too short, the whole line becomes a door. The new door starts closed. Choose **Put a window here** instead to cut a window of the same size into the wall, or turn the whole wall into a window if it is too short.
 
 You can also select a line and choose **Make it a wall**, **Make it a door** or **Make it a window**. This changes its type without moving its ends. Use **Open this door** or **Close this door** to set a selected door's state in the editor.
 
