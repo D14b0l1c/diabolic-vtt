@@ -9,6 +9,7 @@ const RulesCatalog = require("./engine/rules-catalog.js");
 const MapConfiguration = require("./engine/map-configuration.js");
 const MapSetupBundle = require("./engine/map-setup-bundle.js");
 const MapSetupStatus = require("./engine/map-setup-status.js");
+const MapSetupLint = require("./engine/map-setup-lint.js");
 const MapGrid = require("./engine/map-grid.js");
 const Movement = require("./engine/movement.js");
 const Terrain = require("./engine/terrain.js");
@@ -2343,7 +2344,8 @@ function mapSetupsStatus() {
     const grid=knownGridDimensions(m) ? {width:m.width,height:m.height,...(cols ? {squaresAcross:cols} : {})} : undefined;
     const s=MapSetupStatus.status({map:m.url,config,grid,visionEnabled:state.visionEnabled[m.url],pins:state.pins?.[m.url],areas:state.revealAreas[m.url]});
     list.push(s);
-    return {map:m.url,name:m.name,steps:s.steps};
+    const findings=config?MapSetupLint.lint({configuration:config,grid}):null;
+    return {map:m.url,name:m.name,steps:s.steps,findings};
   });
   return {maps,summary:MapSetupStatus.summary(list)};
 }

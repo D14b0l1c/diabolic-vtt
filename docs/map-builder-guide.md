@@ -442,7 +442,7 @@ A few things to know:
 - Changes in an open wall editor that you have not saved are not counted.
 - A dash is not a fault. Not every room needs doors, one-way walls, pins or hand-made areas.
 
-A separate room-setup checker is available in the engine only: it identifies redundant walls with the same blocking properties and open doors still marked secret. It does not guess whether a small wall, detached opening or outdoor feature is a mistake. Findings are for the DM, make no changes and are not yet displayed or sent anywhere.
+The **Findings** column counts likely mistakes in the saved setup: redundant walls with the same blocking properties and open doors still marked secret. A dash means **No likely mistakes found**; a **?** means there is no readable setup to check. Select a count to open a row below that room with the messages, and select it again to close the row. These findings are for the DM only, do not affect Done or the overall total, and do not change anything. The check does not guess whether a small wall, detached opening or outdoor feature is a mistake.
 
 ## What is not built yet
 
