@@ -74,16 +74,16 @@ test("advice combines properties into one sentence and ignores obscured alone or
   assert.equal(msg([area(box(),{difficultTerrain:false,obscured:true})]),null);
   assert.equal(T.message({areas:[area()],grid,from:p(.5,.5),to}),null);
 });
-function setup({terrain=[area()],walls=[],role="player",kind="player",who="Mover"}={}){
-  const token={id:"token",map,kind,size:1,x:.15,y:.5},state={tokens:[token],grid:{[map]:10}},broadcasts=[];
+function setup({terrain=[area()],walls=[],role="player",kind="player",who="Mover",start=p(.15,.5),size=1,calibration=null,dimensions={width:1000,height:1000},warnings=[],noGrid=false}={}){
+  const token={id:"token",map,kind,size,...start},state={tokens:[token],grid:{[map]:10}},broadcasts=[];
   const saved={...config(),vision:{...config().vision,walls},terrain};
   const within=source.split("\n").find(s=>s.startsWith("function within("));
   const act=new Function("state","Movement","Terrain","TerrainCost","resolvedMapConfig","catalog","placementGrid","companionOwner","broadcastState","clean",
     within+"\n"+between("function playerMoveBlocked(","// ---------- actions ----------")+"\n"+
     'function act(a){const who=clean(a.who),dm=a.role==="dm";let reply;switch(a.type){'+
     between('    case "move": {','    case "update": {')+'}broadcastState();return reply;}return act;')(
-    state,Movement,T,TerrainCost,()=>({configuration:saved,warnings:[]}),()=>({maps:[{url:map,width:1000,height:1000,cols:10}]}),
-    (room,cols)=>MapGrid.createGrid(room.width,room.height,cols),()=>kind==="companion"?"Mover":null,
+    state,Movement,T,TerrainCost,()=>({configuration:saved,warnings}),()=>({maps:[{url:map,...dimensions,cols:10,calibration}]}),
+    (room,cols)=>noGrid?null:MapGrid.createGrid(room.width,room.height,cols,room.calibration),()=>kind==="companion"?"Mover":null,
     ()=>broadcasts.push(JSON.parse(JSON.stringify(state))),v=>v);
   return {token,broadcasts,act,request:{type:"move",id:token.id,role,who,x:.85,y:.5}};
 }
@@ -242,4 +242,22 @@ test("ordinary room uses the actual save serializer without changing old bytes",
   },Buffer);
   write(map,C.resolveConfiguration(map,()=>bytes,()=>null).configuration);
   assert.equal(raw,bytes);write(map,{...old,terrain:[]});assert.equal(raw,bytes);
+});
+
+test("accepted moves report continuous centre cost, including departures and overlapping areas",()=>{
+  const ordinary=setup({terrain:[]});assert.deepEqual(ordinary.act(ordinary.request),{message:"You moved 35 feet."});
+  const overlap=setup({terrain:[area(),area()]});assert.deepEqual(overlap.act(overlap.request),{message:"You moved 35 feet (45 feet of movement through difficult terrain); this ground is difficult terrain."});
+  const departure=setup({start:p(.5,.5)});assert.deepEqual(departure.act(departure.request),{message:"You moved 17.5 feet (22.5 feet of movement through difficult terrain)."});
+  const clip=setup({start:p(.15,.35),size:2});assert.deepEqual(clip.act({...clip.request,y:.35}),{message:"You moved 35 feet; this ground is difficult terrain."});
+  const hazard=setup({terrain:[area(box(),{hazard:true,label:"lava"})]});
+  assert.deepEqual(hazard.act(hazard.request),{message:"You moved 35 feet (45 feet of movement through difficult terrain); you have encountered a hazard: lava; this ground is difficult terrain."});
+});
+test("movement cost uses calibration and physical aspect, rounds for display and never refuses",()=>{
+  const calibrated=setup({terrain:[],calibration:{squareSizePx:50,offsetXPx:0,offsetYPx:0},dimensions:{width:1000,height:500}});
+  assert.deepEqual(calibrated.act({...calibrated.request,x:.45,y:.9}),{message:"You moved 36.06 feet."});
+  assert.equal(calibrated.token.x,.45);assert.equal(calibrated.token.y,.9);
+  const zero=setup();assert.equal(zero.act({...zero.request,x:.15,y:.5}),undefined);
+  for(const options of [{warnings:["bad setup"]},{noGrid:true}]){
+    const h=setup(options);assert.equal(h.act(h.request),undefined);assert.equal(h.token.x,.85);
+  }
 });
