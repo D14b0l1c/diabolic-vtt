@@ -475,6 +475,13 @@
         return {doc:oneStep(doc,next),ui:{...ui,selection:lastOf(next,"light")}};
       }
       case "nudge": return nudge(S,ev,env);
+      case "find": {
+        const match=/^(wall|door|window|light|area)\s+([1-9][0-9]*)$/i.exec(typeof ev.value==="string"?ev.value.trim():"");
+        if(!match)throw new Error("Enter an item name and number, for example Wall 3.");
+        const kind=match[1].toLowerCase(),index=Number(match[2])-1;
+        if(!Number.isSafeInteger(index)||!resolve(doc,{kind,index}))throw new RangeError(NAMES[kind]+" "+match[2]+" does not exist in this drawing.");
+        return reduce(S,{type:"pick",kind,index},env);
+      }
       case "pick": { // a line of the room check was clicked: its wall, door, window or light becomes the selection
         const r=resolve(doc,{kind:ev.kind,index:ev.index});
         if(!r)return S;
@@ -588,7 +595,7 @@
     if(groupRefs(S.ui).length)selection={kind:"group",label:groupLabel(groupRefs(S.ui)),wall:null,door:null,light:null,convert:[],canSplit:false,canSplitWindow:false};
     else if(r){
       const segment=r.kind!=="light"&&r.kind!=="area";
-      selection={kind:r.kind,label:selectionWords(r),
+      selection={kind:r.kind,label:selectionWords(r),number:r.index+1,itemName:NAMES[r.kind]+" "+(r.index+1),
         ...(r.kind==="area"?{area:{label:r.item.label||"",difficultTerrain:r.item.difficultTerrain,obscured:r.item.obscured,hazard:r.item.hazard}}:{}),
         wall:r.kind==="wall"?{oneWay:!!r.item.blocks,blocksSight:r.item.blocksSight!==false,blocksMovement:r.item.blocksMovement!==false}:null,
         convert:segment?["wall","door","window"].filter(k=>k!==r.kind):[],canSplit:r.kind==="wall",canSplitWindow:r.kind==="wall",
@@ -960,7 +967,7 @@
 (function(){
   if(typeof document!=="object"||typeof $!=="function"||typeof MapEditor!=="object")return;
   const part=k=>$("#mapEditor"+k);
-  if(!$("#board")||!$("#map")||!$("#stage")||["Open","Panel","Tools","Outline","Undo","Redo","Snap","OpeningWidth","WallKind","WallPreset","AreaKind","AreaPreset","Ambient","Bright","Dim","LightKind","Hint","Selection","Selected","SelBright","SelDim","SelLightKind","LightFields","DoorKinds","Locked","Secret","WallKinds","OneWay","Flip","StopsSight","StopsMovement","AreaFields","AreaLabel","DifficultTerrain","Obscured","Hazard","Status","Message","Notice","Save","SaveKeep","Cancel","CheckSummary","CheckRows"].some(k=>!part(k)))return;
+  if(!$("#board")||!$("#map")||!$("#stage")||["Open","Panel","Tools","Outline","Undo","Redo","Snap","OpeningWidth","WallKind","WallPreset","AreaKind","AreaPreset","Ambient","Bright","Dim","LightKind","Hint","Selection","Selected","SelectedNumber","FindItem","FindButton","SelBright","SelDim","SelLightKind","LightFields","DoorKinds","Locked","Secret","WallKinds","OneWay","Flip","StopsSight","StopsMovement","AreaFields","AreaLabel","DifficultTerrain","Obscured","Hazard","Status","Message","Notice","Save","SaveKeep","Cancel","CheckSummary","CheckRows"].some(k=>!part(k)))return;
   const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");
   svg.setAttribute("id","mapEditorOverlay");svg.setAttribute("preserveAspectRatio","none");
   $("#board").appendChild(svg);
@@ -1026,6 +1033,8 @@
     part("Selection").hidden=!m.selection;
     if(m.selection){
       part("Selected").textContent=m.selection.label;
+      part("SelectedNumber").textContent=m.selection.itemName||"";
+      part("SelectedNumber").hidden=!m.selection.itemName;
       for(const b of part("Selection").querySelectorAll("[data-action]")){
         const a=b.dataset.action;
         b.hidden=a==="convert"?!m.selection.convert.includes(b.dataset.kind):a==="split"?!m.selection.canSplit:a==="splitWindow"?!m.selection.canSplitWindow:a==="door"?!m.selection.door:a==="duplicate"?m.selection.kind==="door"||m.selection.kind==="group":a==="flip"?m.selection.kind==="group":false;
@@ -1114,6 +1123,12 @@
   part("Selection").addEventListener("click",e=>{
     const b=e.target.closest("[data-action]");
     if(b)panel.dispatch(b.dataset.action==="convert"?{type:"convert",kind:b.dataset.kind}:{type:b.dataset.action});
+  });
+
+  const findItem=()=>panel.dispatch({type:"find",value:part("FindItem").value});
+  part("FindButton").onclick=findItem;
+  part("FindItem").addEventListener("keydown",e=>{
+    if(e.key==="Enter"){e.preventDefault();e.stopPropagation();findItem();}
   });
 
   // a line of the room check: select what it is about

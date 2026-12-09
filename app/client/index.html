@@ -334,8 +334,10 @@
             <div class="gridrow"><span>Next light:</span> <label>Kind of light <select id="mapEditorLightKind"><option value="candle">Candle</option><option value="lamp">Lamp</option><option value="torch" selected>Torch</option><option value="lantern">Lantern</option><option value="custom">Custom</option></select></label></div>
             <div class="gridrow"><label>Bright (feet) <input id="mapEditorBright" type="number" min="0" step="5" value="20"></label>
               <label>Dim (feet) <input id="mapEditorDim" type="number" min="0" step="5" value="40"></label></div>
+            <div><label>Find item <input id="mapEditorFindItem" type="text" maxlength="40" placeholder="Wall 3"></label> <button class="mini" id="mapEditorFindButton" type="button">Find item</button></div>
+            <small class="hint">Numbers follow the current drawing. For saved findings, find the item before changing the drawing.</small>
             <div id="mapEditorSelection" role="group" aria-label="Selected item" hidden>
-              <b id="mapEditorSelected"></b>
+              <b id="mapEditorSelected"></b> <small id="mapEditorSelectedNumber" hidden></small>
               <button class="mini" data-action="convert" data-kind="wall">Make it a wall</button>
               <button class="mini" data-action="convert" data-kind="door">Make it a door</button>
               <button class="mini" data-action="convert" data-kind="window">Make it a window</button>
