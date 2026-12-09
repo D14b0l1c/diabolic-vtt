@@ -2361,3 +2361,92 @@ test("Find item button and Enter select geometry and show its number separately 
  p.panel.dispatch({type:"find",value:"Door 99"});assert.match(p.part("Message").textContent,/does not exist/);
  assert.equal(p.part("SelectedNumber").textContent,"Door 1");assert.equal(p.panel.dirty(),false);
 });
+
+test("revision follows the read used for live door reconciliation and successful save replies",async()=>{
+ const srv=server(liveDoorSetup()),fetch=srv.fetch;
+ let revision="a".repeat(64),nextRevision="c".repeat(64);
+ srv.fetch=async(url,o)=>{
+  if(o?.method==="POST")assert.equal(JSON.parse(o.body).revision,revision);
+  const r=await fetch(url,o);
+  if(r.ok&&o?.method==="POST")revision=nextRevision;
+  return {...r,json:async()=>({...await r.json(),revision})};
+ };
+ const h=hosted(srv);await h.panel.open();assert.equal(h.panel.session.revision,revision);
+ h.panel.dispatch({type:"ambient",value:"dim"});
+ revision="b".repeat(64);srv.configuration.vision.doors[0].state="open";
+ assert.equal(await h.panel.save(true),true);
+ assert.equal(srv.configuration.vision.doors[0].state,"open");
+ assert.equal(srv.requests.at(-1).body.revision,"b".repeat(64));
+ assert.equal(h.panel.session.revision,nextRevision);
+ assert.equal(h.panel.dirty(),false);
+});
+test("409 revision conflict preserves drawing and exact server message for either save",async()=>{
+ for(const keep of [false,true]){
+  const srv=server(liveDoorSetup()),fetch=srv.fetch,revision="a".repeat(64);
+  const words="This room was changed elsewhere. Reopen the editor before saving.";
+  srv.fetch=async(url,o)=>{
+   if(o?.method==="POST"){
+    assert.equal(JSON.parse(o.body).revision,revision);
+    return {ok:false,status:409,text:async()=>words};
+   }
+   const r=await fetch(url,o);return {...r,json:async()=>({...await r.json(),revision})};
+  };
+  const h=hosted(srv);await h.panel.open();h.panel.dispatch({type:"ambient",value:"dim"});
+  const before=h.S().doc;assert.equal(await h.panel.save(keep),false);
+  assert.equal(h.S().doc,before);assert.equal(h.panel.dirty(),true);assert.equal(h.open,true);
+  assert.equal(Editor.status(h.S()).warning,words);assert.deepEqual(h.asked,[]);
+ }
+});
+test("older server without revision omits it from saves",async()=>{
+ const srv=server(null),h=hosted(srv);await h.panel.open();h.panel.dispatch({type:"ambient",value:"dim"});
+ assert.equal(await h.panel.save(true),true);assert.equal(Object.hasOwn(srv.requests.at(-1).body,"revision"),false);
+});
+
+test("drag box selects fully enclosed geometry, including light centres, and not crossing lines",()=>{
+ const env=room(1000,500),e=groupSetup();
+ e.vision.walls=[{a:{x:.1,y:.4},b:{x:.3,y:.4}},{a:{x:.1,y:.6},b:{x:.7,y:.6}}];
+ e.vision.windows=[{a:{x:.2,y:.25},b:{x:.3,y:.25}}];
+ e.terrain=[{points:[{x:.2,y:.3},{x:.35,y:.3},{x:.35,y:.45}],difficultTerrain:true,obscured:false,hazard:false}];
+ const base=fresh(URL_START,e);
+ let S=send(base,env,{type:"down",...at(env,50,75)});
+ S=send(S,env,{type:"move",...at(env,550,350)});
+ const lines=Editor.drawList(S,env).filter(d=>d.role==="selection-box");
+ assert.equal(lines.length,4);assert.ok(lines.every(d=>d.dash==="6 4"));
+ S=send(S,env,{type:"up",...at(env,550,350)});
+ assert.equal(Editor.panelModel(S).selection.label,"6 items selected (1 wall, 2 doors, 1 window, 1 light, 1 area)");
+ assert.equal(Editor.drawList(S,env).some(d=>d.role==="selection-box"),false);
+ assert.equal(S.doc,base.doc);assert.equal(Editor.dirty(S),false);
+ const reverse=drag(base,env,[550,350],[50,75]);assert.deepEqual(reverse.ui.selection,S.ui.selection);
+ S=click(S,env,900,450);assert.equal(S.ui.selection,null);
+});
+test("shift box adds without duplicates, Ctrl+A selects every item, Escape clears",()=>{
+ const env=room(1000,500),base=fresh(URL_START,groupSetup());
+ let S=click(base,env,500,250);
+ S=drag(S,env,[50,75],[450,350],{shift:true});
+ assert.equal(Editor.panelModel(S).selection.label,"5 items selected (2 walls, 2 doors, 1 light)");
+ const refs=S.ui.selection;
+ S=drag(S,env,[50,75],[450,350],{shift:true});assert.deepEqual(S.ui.selection,refs);
+ S=click(S,env,900,450,{shift:true});assert.equal(S.ui.selection,null);
+ S=key(S,env,"a",{ctrl:true});assert.equal(Editor.panelModel(S).selection.label,"5 items selected (2 walls, 2 doors, 1 light)");
+ S=key(S,env,"Escape");assert.equal(S.ui.selection,null);
+ S=send(S,env,{type:"down",...at(env,50,75)});
+ S=send(S,env,{type:"move",...at(env,450,350)});
+ S=key(S,env,"Escape");assert.equal(S.ui.selection,null);
+ assert.equal(Editor.drawList(S,env).some(d=>d.role==="selection-box"),false);
+ assert.equal(S.doc,base.doc);
+});
+test("browser drag box and Ctrl+A respect editor keyboard focus",async()=>{
+ const p=page(server(groupSetup()),"dm");p.part("Open").onclick();await settle();
+ fire(p.svg,"pointerdown",{clientX:235,clientY:67.5});
+ fire(p.svg,"pointermove",{clientX:435,clientY:205});
+ assert.match(p.svg.innerHTML,/stroke-dasharray="6 4"/);
+ fire(p.svg,"pointerup",{clientX:435,clientY:205});
+ assert.equal(p.part("Selected").textContent,"4 items selected (2 walls, 2 doors)");
+ p.document.activeElement=p.part("FindItem");
+ assert.equal(fire(p.document,"keydown",{key:"a",ctrlKey:true}).default,false);
+ p.document.activeElement=null;
+ assert.equal(fire(p.document,"keydown",{key:"a",ctrlKey:true}).default,true);
+ assert.equal(p.part("Selected").textContent,"5 items selected (2 walls, 2 doors, 1 light)");
+ fire(p.document,"keydown",{key:"Escape"});assert.equal(p.part("Selection").hidden,true);
+ assert.equal(p.panel.dirty(),false);
+});
