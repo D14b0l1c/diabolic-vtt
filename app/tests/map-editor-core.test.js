@@ -187,3 +187,48 @@ test("wall properties load canonically, survive copies and history, and drop on 
   }
  }
 });
+
+test("terrain area edits validate, preserve history, and match the engine",()=>{
+ const Terrain=require("../engine/terrain");
+ const points=[p(.2,.2),p(.6,.2),p(.6,.6),p(.2,.6)];
+ const d=E.addArea(start(),points);
+ assert.deepEqual(d.current.terrain,Terrain.validate(d.current.terrain));
+ assert.deepEqual(E.toEnvelope(d).terrain,d.current.terrain);
+ const flagged=E.changeArea(d,0,{hazard:true,obscured:true,label:"  Marsh  "});
+ assert.equal(flagged.current.terrain[0].label,"Marsh");
+ assert.throws(()=>E.changeArea(d,0,{difficultTerrain:false}),{message:"A terrain area needs at least one property."});
+ assert.throws(()=>E.addArea(d,[points[0],points[1]]),{message:"A terrain area needs 3 to 32 points."});
+ const crossed=[points[0],points[2],points[1],points[3]];
+ assert.throws(()=>E.addArea(d,crossed),{message:"Terrain edges must not cross or touch each other."});
+ const moved=E.moveArea(flagged,0,{dx:.1,dy:0});
+ const corner=E.moveCorner(moved,0,0,p(.25,.25));
+ assert.deepEqual(E.undo(corner).current,moved.current);
+ assert.deepEqual(E.redo(E.undo(corner)).current,corner.current);
+ const removed=E.remove(corner,{kind:"area",index:0});
+ assert.equal(removed.current.terrain,undefined);
+ assert.deepEqual(E.undo(removed).current,corner.current);
+});
+
+test("browser terrain validation agrees with engine on bounds and invalid areas",()=>{
+ const local=require("../client/map-editor-shapes").terrain,engine=require("../engine/terrain");
+ const a={points:[p(.2,.2),p(.6,.2),p(.6,.6),p(.2,.6)],difficultTerrain:true,obscured:false,hazard:false};
+ const cases=[
+  Array.from({length:65},()=>a),
+  [{...a,points:[p(.2,.2),p(.6,.2)]}],
+  [{...a,points:Array.from({length:33},(_,i)=>p(.5+.2*Math.cos(i*2*Math.PI/33),.5+.2*Math.sin(i*2*Math.PI/33)))}],
+  [{...a,points:[a.points[0],a.points[2],a.points[1],a.points[3]]}],
+  [{...a,points:[a.points[0],a.points[1],a.points[0]]}],
+  [{...a,label:"x".repeat(61)}],
+  [{...a,label:"one\ntwo"}],
+  [{...a,difficultTerrain:false}],
+  [{...a,obscured:"yes"}]
+ ];
+ for(const input of cases){
+  let message;try{engine.validate(input);}catch(e){message=e.message;}
+  assert.ok(message);assert.throws(()=>local.validate(input),{message});
+ }
+ assert.deepEqual(local.validate([{...a,label:" Marsh "}]),engine.validate([{...a,label:" Marsh "}]));
+ const d=E.addArea(start(),a.points),moved=E.moveArea(d,0,{dx:1,dy:-1});
+ assert.ok(moved.current.terrain[0].points.every(p=>p.x>=0&&p.x<=1&&p.y>=0&&p.y<=1));
+ assert.ok(Math.abs(moved.current.terrain[0].points[1].x-moved.current.terrain[0].points[0].x-.4)<1e-9);
+});

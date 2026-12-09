@@ -318,6 +318,7 @@
               <button class="mini" data-tool="door" aria-pressed="false">Door (D)</button>
               <button class="mini" data-tool="window" aria-pressed="false">Window (N)</button>
               <button class="mini" data-tool="light" aria-pressed="false">Light (L)</button>
+              <button class="mini" data-tool="area" aria-pressed="false">Area (A)</button>
               <button class="mini" data-tool="delete" aria-pressed="false">Delete (X)</button>
               <button class="mini" id="mapEditorOutline">Walls around the whole picture</button>
               <button class="mini" id="mapEditorUndo">Undo (Ctrl+Z)</button>
@@ -349,6 +350,10 @@
               <div id="mapEditorLightFields"><div class="gridrow"><label>Kind of light <select id="mapEditorSelLightKind"><option value="candle">Candle</option><option value="lamp">Lamp</option><option value="torch">Torch</option><option value="lantern">Lantern</option><option value="custom">Custom</option></select></label></div>
                 <div class="gridrow"><label>Bright (feet) <input id="mapEditorSelBright" type="number" min="0" step="5"></label>
                 <label>Dim (feet) <input id="mapEditorSelDim" type="number" min="0" step="5"></label></div></div>
+              <div id="mapEditorAreaFields" hidden><label>Label <input id="mapEditorAreaLabel" maxlength="60"></label>
+                <label><input type="checkbox" id="mapEditorDifficultTerrain"> Difficult terrain</label>
+                <label><input type="checkbox" id="mapEditorObscured"> Obscured (saved, not active yet)</label>
+                <label><input type="checkbox" id="mapEditorHazard"> Hazard</label></div>
               <button class="mini" data-action="delete">Delete (Del)</button>
             </div>
             <div id="mapEditorCheck" role="group" aria-label="Check this room">

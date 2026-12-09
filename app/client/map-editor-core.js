@@ -1,8 +1,8 @@
 "use strict";
 (function(root,factory){
-  if(typeof module==="object"&&module.exports)module.exports=factory(require("../engine/vision"),require("../engine/map-configuration"));
-  else root.MapEditorCore=factory(()=>root.Vision,null);
-})(typeof globalThis==="object"?globalThis:this,function(visionSource,MapConfiguration){
+  if(typeof module==="object"&&module.exports)module.exports=factory(require("../engine/vision"),require("../engine/map-configuration"),()=>require("./map-editor-shapes").terrain);
+  else root.MapEditorCore=factory(()=>root.Vision,null,()=>root.MapEditorShapes.terrain);
+})(typeof globalThis==="object"?globalThis:this,function(visionSource,MapConfiguration,terrainSource){
   const LIMIT=100, kinds={wall:"walls",door:"doors",window:"windows",light:"lights"};
   const engine=()=>typeof visionSource==="function"?visionSource():visionSource;
   const copy=x=>JSON.parse(JSON.stringify(x));
@@ -21,7 +21,8 @@
       if(!Array.isArray(ids)||ids.length!==e.vision[kinds[kind]].length)throw new TypeError("Missing "+kind+" ids");
       for(const id of ids){if(typeof id!=="string"||!/^[a-z0-9][a-z0-9-]{0,59}$/.test(id)||seen.has(id))throw new TypeError("Invalid or duplicate id");seen.add(id);}
     }
-    return freeze({vision:e.vision,doorIds:e.doorIds,lightIds:e.lightIds,...(e.grid?{grid:e.grid}:{})});
+    const terrain=e.terrain===undefined?[]:terrainSource().validate(e.terrain);
+    return freeze({vision:e.vision,doorIds:e.doorIds,lightIds:e.lightIds,...(e.grid?{grid:e.grid}:{}),...(terrain.length?{terrain}:{})});
   }
   function create(envelope){
     const current=state(envelope);
@@ -33,6 +34,7 @@
     const next=copy(doc.current);let serial=doc.nextId;
     const fresh=kind=>{let id;do{id=kind+"-"+serial++;}while(next.doorIds.includes(id)||next.lightIds.includes(id));return id;};
     fn(next,fresh);
+    if(next.terrain){next.terrain=terrainSource().validate(next.terrain);if(!next.terrain.length)delete next.terrain;}
     if(engine())engine().validateConfig(next.vision);
     return freeze({map:doc.map,current:freeze(next),past:[...doc.past,doc.current].slice(-LIMIT),future:[],nextId:serial});
   }
@@ -72,7 +74,37 @@
     return edit(doc,s=>{const r=segmentRef(s,ref),shift=p=>({x:p.x+dx,y:p.y+dy});r.list[r.index]={...r.item,...segment(shift(r.item.a),shift(r.item.b))};});
   }
   function moveLight(doc,ref,p){return edit(doc,s=>{const r=refOf(s,ref);if(r.kind!=="light")throw new TypeError("Light required");r.list[r.index]={...r.item,position:point(p)};});}
-  function remove(doc,ref){return edit(doc,s=>erase(s,refOf(s,ref)));}
+  function areaAt(doc,index){
+    const area=doc.current.terrain?.[index];
+    if(!Number.isInteger(index)||!area)throw new RangeError("Unknown terrain area.");
+    return area;
+  }
+  function addArea(doc,points){
+    return edit(doc,s=>{(s.terrain??=[]).push({points,difficultTerrain:true,obscured:false,hazard:false});});
+  }
+  function changeArea(doc,index,patch){
+    const before=areaAt(doc,index),next={...before,...patch};
+    const validated=terrainSource().validate([next])[0];
+    if(JSON.stringify(before)===JSON.stringify(validated))return doc;
+    return edit(doc,s=>{s.terrain[index]=validated;});
+  }
+  function moveArea(doc,index,{dx,dy}){
+    const points=areaAt(doc,index).points;
+    number(dx,-1,1,"dx");number(dy,-1,1,"dy");
+    const bounded=(k,d)=>Math.min(1-Math.max(...points.map(p=>p[k])),Math.max(-Math.min(...points.map(p=>p[k])),d));
+    const x=bounded("x",dx),y=bounded("y",dy);
+    return changeArea(doc,index,{points:points.map(p=>({x:Math.max(0,Math.min(1,p.x+x)),y:Math.max(0,Math.min(1,p.y+y))}))});
+  }
+  function moveCorner(doc,index,corner,p){
+    const points=areaAt(doc,index).points.slice();
+    if(!Number.isInteger(corner)||corner<0||corner>=points.length)throw new RangeError("Unknown terrain corner.");
+    points[corner]=p;
+    return changeArea(doc,index,{points});
+  }
+  function remove(doc,ref){
+    if(ref.kind==="area"){areaAt(doc,ref.index);return edit(doc,s=>s.terrain.splice(ref.index,1));}
+    return edit(doc,s=>erase(s,refOf(s,ref)));
+  }
   const doorRef=(s,indexOrId)=>refOf(s,{kind:"door",...(typeof indexOrId==="string"?{id:indexOrId}:{index:indexOrId})});
   function setDoorState(doc,indexOrId,value){
     if(!["open","closed"].includes(value))throw new TypeError("Door must be open or closed");
@@ -216,6 +248,11 @@
       candidate(kind,index,"segment",{x:s.a.x+(s.b.x-s.a.x)*t,y:s.a.y+(s.b.y-s.a.y)*t},2);
     });
     doc.current.vision.lights.forEach((l,index)=>candidate("light",index,"light",l.position,1));
+    // Existing lines and lights retain priority over area interiors.
+    if(!best){const areas=doc.current.terrain||[];
+      for(let i=areas.length-1;i>=0;i--){const a=areas[i];a.points.forEach((p,j)=>candidate("area",i,j,p,0));}
+      if(!best)for(let i=areas.length-1;i>=0;i--)if(terrainSource().contains(areas[i].points,p)){candidate("area",i,"area",p,3);break;}
+    }
     if(!best)return null;const {rank,...result}=best;return result;
   }
   function toEnvelope(doc,url=doc.map){
@@ -223,5 +260,5 @@
     return MapConfiguration?MapConfiguration.validateEnvelope(e,url):e;
   }
   function budget(doc){const V=engine();return V?V.complexity(doc.current.vision):null;}
-  return Object.freeze({create,addSegment,addSegments,addLight,moveEndpoint,moveSegment,moveLight,remove,setDoorState,setDoorFlag,setOneWay,setWallFlag,flipOneWay,setAmbient,convertSegment,splitSegment,snap,hitTest,undo,redo,toEnvelope,budget});
+  return Object.freeze({create,addSegment,addSegments,addLight,addArea,changeArea,moveArea,moveCorner,moveEndpoint,moveSegment,moveLight,remove,setDoorState,setDoorFlag,setOneWay,setWallFlag,flipOneWay,setAmbient,convertSegment,splitSegment,snap,hitTest,undo,redo,toEnvelope,budget});
 });

@@ -192,6 +192,14 @@ Hold Shift and click a marker, or focus it and press L, to lock or unlock that d
 
 Door changes are saved. With room vision on, the server updates what heroes can see. Players never see the DM's door markers or setup lines.
 
+## Drawing and editing terrain areas
+
+Choose **Area (A)** in the map editor and click each corner of the ground you want to mark. Corners snap like wall corners. Double-click the last corner, press Enter, or click the first corner to close; Escape cancels the draft. Areas need 3 to 32 distinct corners and cannot cross or overlap their own edges. A room holds at most 64 areas.
+
+A new area starts as difficult terrain. Select it to edit its optional Label (up to 60 characters) and the **Difficult terrain**, **Obscured (saved, not active yet)** and **Hazard** boxes; at least one must remain ticked. Amber marks difficult terrain, dashed slate grey marks obscured ground and red marks hazards. Hazard takes priority over obscured, then difficult terrain, for the drawing colour; obscured areas have a dashed outline even when red. The selection names every active property. Drag the area or a corner, use arrow keys to move it, or Delete to remove it. Undo and Redo cover completed edits.
+
+Save normally or use **Save and keep editing**. Areas are part of the room setup, not sketches, and deleting the last area removes the saved list. Players do not receive the editor drawing. Difficult terrain and hazards are reported by the movement engine; obscured is stored for a later rule.
+
 ## Limits
 
 These are the limits described in [Vision engine](vision-engine.md).
