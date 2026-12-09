@@ -2455,7 +2455,23 @@ function mapSetupsStatus() {
     }
     list.push(s);
     const setupState=config?"readable":warnings.length?"unreadable":"missing";
-    return {map:m.url,name:m.name,steps:s.steps,findings,setupState,setupSource};
+    let doorDetails=null;
+    if(config){
+      // The saved calibration takes precedence, just as in the grid step.
+      // Round the door midpoint to the nearest grid crossing (zero-based).
+      const g=s.steps.find(x=>x.key==="grid")?.done
+        ? MapGrid.createGrid(m.width,m.height,config.grid?30:cols,config.grid) : null;
+      const doors=config.vision.doors;
+      const hidden=doors.flatMap((d,i)=>{
+        if(d.secret!==true)return [];
+        const x=(d.a.x+d.b.x)/2,y=(d.a.y+d.b.y)/2;
+        return [{id:config.doorIds[i],
+          col:g?Math.round((x*g.width-g.offsetXPx)/g.squareSizePx):null,
+          row:g?Math.round((y*g.height-g.offsetYPx)/g.squareSizePx):null}];
+      });
+      doorDetails={secret:hidden.length,locked:doors.filter(d=>d.locked===true).length,hidden};
+    }
+    return {map:m.url,name:m.name,steps:s.steps,findings,setupState,setupSource,doorDetails};
   });
   return {maps,summary:MapSetupStatus.summary(list)};
 }
