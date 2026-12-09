@@ -132,7 +132,7 @@
           "y": 0
         },
         "state": "closed",
-        "locked": true
+        "locked": false
       }
     ],
     "windows": [],

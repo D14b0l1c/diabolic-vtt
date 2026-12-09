@@ -206,7 +206,7 @@
           "y": 1
         },
         "state": "closed",
-        "locked": true
+        "locked": false
       }
     ],
     "windows": [],

@@ -182,7 +182,7 @@
           "y": 0.012
         },
         "state": "closed",
-        "locked": true
+        "locked": false
       }
     ],
     "windows": [],

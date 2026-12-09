@@ -146,7 +146,7 @@
           "y": 0.95
         },
         "state": "closed",
-        "locked": true
+        "locked": false
       }
     ],
     "windows": [
