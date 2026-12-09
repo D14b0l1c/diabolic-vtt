@@ -360,7 +360,7 @@ test("Findings button expands and closes a text-only details row without changin
   assert.equal(cell.colSpan,KEYS.length+3);
   assert.deepEqual(cell.children[0].children.map(li=>[li.tag,li.textContent]),messages.map(m=>["li",m]));
   assert.equal(p.rows()[3],crypt);
-  assert.equal(hall.children.at(-1).textContent,"7 of 10");
+  assert.equal(hall.children.at(-1).children[0].textContent,"7 of 10");
   second.onclick();
   assert.equal(p.rows().length,6);
   b.onclick();
@@ -375,4 +375,39 @@ test("Findings button expands and closes a text-only details row without changin
   assert.equal(p.rows().length,4);
   assert.equal(p.rows()[1].children[col].children[0].attrs["aria-expanded"],"false");
   assert.equal(p.calls.length,2);
+});
+
+test("plain room report preserves every step, notes, findings and recorded completion",()=>{
+  const room={name:"Crypt",steps:[{key:"grid",done:true,count:1,note:"A usable grid size is recorded."},
+    {key:"oneWay",done:false,count:0,notNeeded:true,note:"Not needed for this room"}],
+    findings:[{code:"duplicate-wall",kind:"wall",index:1,message:"Remove wall 2."}]};
+  const report=UI.roomReport(room,{done:1,total:1});
+  assert.equal(report.split("\n")[0],"Room setup report: Crypt");
+  assert.ok(report.includes("Done: 1 of 1"));
+  assert.ok(report.includes("Grid: ✓ — A usable grid size is recorded."));
+  assert.ok(report.includes("One-way: – — Not needed for this room"));
+  assert.ok(report.includes("Outer walls: ?"));
+  assert.ok(report.includes("Findings: 1\n- Remove wall 2."));
+  assert.ok(UI.roomReport({...room,findings:[]},null).includes("Findings: No likely mistakes found"));
+  assert.ok(UI.roomReport({...room,findings:null},null).includes("Findings: No readable room setup."));
+  assert.ok(UI.roomReport({...room,findings:null},null).includes("Done: ?"));
+});
+test("room report is available for clean and unchecked rooms, without a request or total change",async()=>{
+  const p=page();await p.press();
+  const line=p.line(), hall=p.rows()[1], attic=p.rows()[3];
+  const b=hall.children.at(-1).children[1], other=attic.children.at(-1).children[1];
+  assert.equal(b.tag,"button");assert.equal(b.type,"button");assert.equal(b.textContent,"Report");
+  assert.equal(b.attrs["aria-expanded"],"false");
+  b.onclick();
+  assert.equal(b.attrs["aria-expanded"],"true");
+  const cell=p.rows()[2].children[0], field=cell.children[0];
+  assert.equal(cell.colSpan,KEYS.length+3);
+  assert.equal(field.tag,"textarea");assert.equal(field.readOnly,true);
+  assert.equal(field.value,UI.roomReport(ANSWER.maps[0],ANSWER.summary.maps[0]));
+  assert.equal(field.attrs["aria-label"],"Room setup report for Hall");
+  b.onclick();assert.equal(p.rows().length,4);
+  other.onclick();assert.equal(p.rows().length,5);
+  assert.ok(p.rows()[4].children[0].children[0].value.includes("Findings: No readable room setup."));
+  assert.equal(p.line(),line);assert.equal(p.calls.length,1);
+  await p.press();assert.equal(p.rows().length,4);
 });

@@ -65,13 +65,24 @@
     return n?{text:String(n),title:n+(n===1?" finding":" findings")+"; select to read."}:{text:"–",title:"No likely mistakes found"};
   }
   const progress=entry=>entry&&whole(entry.done)&&whole(entry.total)?entry.done+" of "+entry.total:"";
+  function roomReport(room,entry){
+    const steps=list(room&&room.steps),lines=["Room setup report: "+String(room&&room.name||""),"Done: "+(progress(entry)||"?")];
+    for(const [key,label] of STEPS){
+      const c=cell(steps.find(s=>s&&s.key===key));
+      lines.push(label+": "+c.text+(c.title?" — "+c.title:""));
+    }
+    const f=findingsCell(room&&room.findings);
+    lines.push("Findings: "+(f.text==="?"||f.text==="–"?f.title:f.text));
+    if(f.text!=="?"&&f.text!=="–")for(const item of room.findings)lines.push("- "+item.message);
+    return lines.join("\n");
+  }
   function overall(answer){
     const maps=list(answer&&answer.maps),sum=answer&&answer.summary;
     if(!maps.length)return "This game has no maps.";
     const unsure=maps.some(m=>STEPS.some(([key])=>cell(list(m&&m.steps).find(s=>s&&s.key===key)).text==="?"));
     return "Overall: "+(progress(sum)||"?")+" steps done in "+rooms(maps.length)+"."+(unsure?" A ? is a step that could not be checked; it is not counted.":"");
   }
-  return Object.freeze({MAX_BYTES,FILE:"map-setups.json",summary,canLoad,question,result,blocked,tooBig,STEPS,SHORT_HEADINGS,cell,findingsCell,progress,overall});
+  return Object.freeze({MAX_BYTES,FILE:"map-setups.json",summary,canLoad,question,result,blocked,tooBig,STEPS,SHORT_HEADINGS,cell,findingsCell,progress,roomReport,overall});
 });
 
 // ---------- the page ----------
@@ -173,6 +184,28 @@
     };
     return td;
   }
+  function done(room,entry){
+    const td=document.createElement("td"),value=make("span",MapSetupsUI.progress(entry));
+    const b=make("button","Report","View a copyable room setup report");
+    b.type="button";b.className="mini";
+    b.setAttribute("aria-label","Room setup report for "+String(room.name));
+    b.setAttribute("aria-expanded","false");
+    td.append(value,b);
+    let details=null;
+    b.onclick=()=>{
+      if(!(typeof isDM==="function"&&isDM()))return;
+      if(details){table.removeChild(details);details=null;b.setAttribute("aria-expanded","false");return;}
+      const cell=make("td",""),field=document.createElement("textarea");
+      cell.colSpan=MapSetupsUI.STEPS.length+3;
+      field.readOnly=true;field.rows=12;field.cols=60;
+      field.value=MapSetupsUI.roomReport(room,entry);
+      field.setAttribute("aria-label","Room setup report for "+String(room.name));
+      cell.append(field);
+      details=row([cell]);table.insertBefore(details,td.parentNode.nextSibling);
+      b.setAttribute("aria-expanded","true");
+    };
+    return td;
+  }
   function draw(answer){
     const maps=(Array.isArray(answer&&answer.maps)?answer.maps:[]).filter(m=>m&&typeof m==="object");
     const sums=answer&&answer.summary&&Array.isArray(answer.summary.maps)?answer.summary.maps:[];
@@ -180,7 +213,7 @@
     for(const m of maps){
       const steps=Array.isArray(m.steps)?m.steps:[];
       rows.push(row([name(m),...MapSetupsUI.STEPS.map(([key])=>{const c=MapSetupsUI.cell(steps.find(s=>s&&s.key===key));return make("td",c.text,c.title);}),
-        findings(m),make("td",MapSetupsUI.progress(sums.find(s=>s&&s.map===m.map)))]));
+        findings(m),done(m,sums.find(s=>s&&s.map===m.map))]));
     }
     table.replaceChildren(...rows);
     total.textContent=MapSetupsUI.overall(answer);
