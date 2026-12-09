@@ -2640,3 +2640,18 @@ test("browser Split at crossings button is available for lines but not doors or 
  assert.equal(p.part("Selected").textContent,"2 items selected (2 walls)");
  p.part("Undo").onclick();assert.equal(p.part("Selected").textContent,"Wall selected");
 });
+
+test("saved finding navigation opens a clean editor, selects by index without an edit and refuses dirty or stale drawings",async()=>{
+ const e=groupSetup(),srv=server(e),h=hosted(srv);
+ assert.equal(await h.panel.findFinding(URL_START,"wall",1),true);
+ assert.equal(h.S().ui.selection.kind,"wall");assert.equal(h.S().ui.selection.index,1);
+ assert.equal(h.S().doc.past.length,0);assert.equal(h.panel.dirty(),false);
+ const before=h.S().doc;assert.equal(await h.panel.findFinding(URL_START,"door",0),true);
+ assert.equal(h.S().doc,before);assert.deepEqual(h.S().doc.current.doorIds,e.doorIds);assert.deepEqual(h.S().doc.current.lightIds,e.lightIds);
+ assert.equal(await h.panel.findFinding(URL_START,"wall",99),false);
+ h.panel.dispatch({type:"ambient",value:"dim"});const count=srv.requests.length;
+ assert.equal(await h.panel.findFinding(URL_START,"wall",0),false);assert.equal(srv.requests.length,count);
+ h.panel.close();await h.panel.open();srv.configuration.vision.walls.push({a:{x:.1,y:.8},b:{x:.4,y:.8}});
+ assert.equal(await h.panel.findFinding(URL_START,"wall",0),false);assert.equal(h.panel.session.external,true);
+ h.dm=false;assert.equal(await h.panel.findFinding(URL_START,"wall",0),false);
+});

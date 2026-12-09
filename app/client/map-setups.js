@@ -4,7 +4,7 @@
 //   MapSetupsUI            the words: what a chosen file would do, the question before a setup is replaced, the result
 //   the block at the end   the page itself: the two buttons, the file field and the lines of text
 // Below both, "Check room setups": a table of how far each room's setup is, as GET /api/map-setups/status answers it
-// ({maps:[{map,name,steps:[{key,done,count,note}]}], summary:{maps:[{map,done,total}],done,total}}), made again only by its button.
+// ({maps:[{map,name,steps:[{key,done,count,note}],findings}], summary:{maps:[{map,done,total}],done,total}}), made again only by its button.
 // The server does all the checking (/api/map-setups/import): step=check changes nothing and answers
 // {rooms:[{map,name,replaces}], missing:[map], problems:[sentence]}; step=apply, with the same text, writes the setups,
 // all of them or none. Nothing here reads the file's contents, and every word is put on the page with textContent.
@@ -59,14 +59,78 @@
     if(step.key==="outerWalls"&&n)return {text:mark+" "+n+" of 4",title};
     return {text:COUNTED.includes(step.key)&&n?mark+" "+n:mark,title};
   }
+  function findingsCell(findings,setupState){
+    if(setupState==="missing")return {text:"?",title:"Not set up yet."};
+    if(!Array.isArray(findings)||findings.some(f=>!f||typeof f.message!=="string"))return {text:"?",title:"No readable room setup."};
+    const n=findings.length;
+    return n?{text:String(n),title:n+(n===1?" finding":" findings")+"; select to read."}:{text:"–",title:"No likely mistakes found"};
+  }
   const progress=entry=>entry&&whole(entry.done)&&whole(entry.total)?entry.done+" of "+entry.total:"";
+  // Suggested workflow, not a readiness gate; a room may intentionally
+  // omit partitions, doors or lights.
+  const NEXT=[
+    ["grid","Grid","Open the Map tab and set Squares across or use Click two crossings to align the grid.","Open the Map tab, verify Squares across or Click two crossings, then check again."],
+    ["outerWalls","Outer walls","Open Edit walls and lights and use Room (R) or Walls around the whole picture if the room needs an outer boundary.","Verify the grid and saved setup, then choose Check room setups again."],
+    ["innerWalls","Inner walls","Open Edit walls and lights and use Wall (W) if the room needs interior partitions.","Verify the grid and saved setup, then choose Check room setups again."],
+    ["doors","Doors","Open Edit walls and lights and use Door (D) where the room needs an opening.","Verify the saved setup in Edit walls and lights, then choose Check room setups again."],
+    ["lights","Lights","Open Edit walls and lights and use Light (L) where the room needs a light source.","Verify the saved setup in Edit walls and lights, then choose Check room setups again."],
+    ["ambient","Room light","Open Edit walls and lights and choose Light in the room, then save the setup.","Verify Light in the room in Edit walls and lights, then choose Check room setups again."],
+    ["vision","Vision","In the Map tab, tick Switch vision on for this map if you want vision enabled.","Verify Switch vision on for this map in the Map tab, then choose Check room setups again."]
+  ];
+  function nextStep(steps){
+    for(const [key,label,action,unchecked] of NEXT){
+      const s=list(steps).find(x=>x&&x.key===key);
+      if(s&&s.notNeeded===true)continue;
+      if(!s||!whole(s.count)||typeof s.done!=="boolean")
+        return label+" could not be checked; "+unchecked[0].toLowerCase()+unchecked.slice(1);
+      if(!s.done)return action;
+    }
+    return "The basic setup steps are complete; review any findings and optional features as needed.";
+  }
+  const FILTERS=Object.freeze([["all","All rooms"],["work","Needs work"],["findings","With findings"],["unreadable","Unreadable"],["missing","Not set up yet"]].map(Object.freeze));
+  function matchesRoom(room,filter){
+    if(filter==="work")return NEXT.some(([key])=>{
+      const s=list(room&&room.steps).find(x=>x&&x.key===key);
+      return !s||(s.notNeeded!==true&&(s.done!==true||!whole(s.count)));
+    });
+    if(filter==="findings")return Array.isArray(room&&room.findings)&&room.findings.length>0;
+    if(filter==="unreadable")return room?.setupState==="unreadable";
+    if(filter==="missing")return room?.setupState==="missing";
+    return true;
+  }
+  function filterNote(answer,filter){
+    if(filter==="all")return "";
+    const maps=list(answer&&answer.maps).filter(m=>m&&typeof m==="object");
+    return "Showing "+maps.filter(m=>matchesRoom(m,filter)).length+" of "+maps.length+" rooms; totals and reports cover every room.";
+  }
+  const FINDINGS_EXPLANATION="Findings are likely mistakes in the saved setup; Check this room in the editor gives fuller advice for one room.";
+  const REPORT_WARNING="DM only: reports may contain secret-door information; review before sharing.";
+  function roomReport(room,entry,includeWarning=true){
+    const steps=list(room&&room.steps),lines=["Room setup report: "+String(room&&room.name||"")];
+    if(includeWarning)lines.push(REPORT_WARNING,FINDINGS_EXPLANATION);
+    lines.push("Done: "+(progress(entry)||"?"),"Next: "+nextStep(steps));
+    for(const [key,label] of STEPS){
+      const c=cell(steps.find(s=>s&&s.key===key));
+      lines.push(label+": "+c.text+(c.title?" — "+c.title:""));
+    }
+    const f=findingsCell(room&&room.findings,room&&room.setupState);
+    lines.push("Findings: "+(f.text==="?"||f.text==="–"?f.title:f.text));
+    if(f.text!=="?"&&f.text!=="–")for(const item of room.findings)lines.push("- "+item.message);
+    return lines.join("\n");
+  }
+  function allRoomsReport(answer,filter="all"){
+    const maps=list(answer&&answer.maps).filter(m=>m&&typeof m==="object"),sums=list(answer&&answer.summary&&answer.summary.maps);
+    return [[overall(answer),REPORT_WARNING,FINDINGS_EXPLANATION,filterNote(answer,filter)].filter(Boolean).join("\n"),...maps.map(m=>m.findings===null||m.findings===undefined?
+      String(m.name||"")+": "+findingsCell(m.findings,m.setupState).title:
+      roomReport(m,sums.find(s=>s&&s.map===m.map),false))].join("\n\n");
+  }
   function overall(answer){
     const maps=list(answer&&answer.maps),sum=answer&&answer.summary;
     if(!maps.length)return "This game has no maps.";
     const unsure=maps.some(m=>STEPS.some(([key])=>cell(list(m&&m.steps).find(s=>s&&s.key===key)).text==="?"));
     return "Overall: "+(progress(sum)||"?")+" steps done in "+rooms(maps.length)+"."+(unsure?" A ? is a step that could not be checked; it is not counted.":"");
   }
-  return Object.freeze({MAX_BYTES,FILE:"map-setups.json",summary,canLoad,question,result,blocked,tooBig,STEPS,SHORT_HEADINGS,cell,progress,overall});
+  return Object.freeze({MAX_BYTES,FILE:"map-setups.json",summary,canLoad,question,result,blocked,tooBig,STEPS,SHORT_HEADINGS,cell,findingsCell,FINDINGS_EXPLANATION,progress,nextStep,FILTERS,matchesRoom,filterNote,roomReport,allRoomsReport,overall});
 });
 
 // ---------- the page ----------
@@ -135,6 +199,44 @@
   if(!check||!table||!total)return;
   const make=(tag,text,title)=>{const e=document.createElement(tag);e.textContent=text;if(title)e.title=title;return e;};
   const row=cells=>{const tr=document.createElement("tr");tr.append(...cells);return tr;};
+  const dm=()=>typeof isDM==="function"&&isDM();
+  const panel=document.createElement("div"),allButton=make("button","Report for every room"),allField=document.createElement("textarea");
+  allButton.type="button";allButton.className="mini";allButton.setAttribute("aria-expanded","false");
+  allField.readOnly=true;allField.rows=20;allField.cols=60;allField.setAttribute("aria-label","Setup report for every room");
+  panel.append(allButton,allField);total.parentNode.insertBefore(panel,total.nextSibling);
+  const control=document.createElement("div"),label=make("label","Show "),select=document.createElement("select"),empty=make("small","No rooms match this filter.");
+  select.setAttribute("aria-label","Show rooms");
+  for(const [value,text] of MapSetupsUI.FILTERS){const option=make("option",text);option.value=value;select.append(option);}
+  select.value="all";label.append(select);control.append(label,empty);
+  // Keep the controls outside the sideways-scrolling table in the real page.
+  const tableBox=table.parentNode===total.parentNode?table:table.parentNode;
+  total.parentNode.insertBefore(control,tableBox);
+  control.hidden=true;empty.hidden=true;
+  let reportAnswer=null,roomRows=[];
+  function applyFilter(){
+    if(!reportAnswer)return;
+    let visible=0;
+    for(const {room,tr} of roomRows){
+      const show=MapSetupsUI.matchesRoom(room,select.value);
+      if(!show)for(const cell of tr.children)if(cell.closeDetails)cell.closeDetails();
+      tr.hidden=!show;if(show)visible++;
+    }
+    empty.hidden=visible!==0;
+    const note=MapSetupsUI.filterNote(reportAnswer,select.value);
+    total.textContent=MapSetupsUI.overall(reportAnswer)+(note?" "+note:"");
+    if(!allField.hidden)allField.value=MapSetupsUI.allRoomsReport(reportAnswer,select.value);
+  }
+  select.onchange=()=>{if(dm()&&!check.disabled)applyFilter();};
+  function closeAll(){
+    allField.hidden=true;allField.value="";allButton.setAttribute("aria-expanded","false");
+  }
+  function clearAll(){reportAnswer=null;roomRows=[];panel.hidden=true;control.hidden=true;empty.hidden=true;closeAll();}
+  clearAll();
+  allButton.onclick=()=>{
+    if(!dm()||check.disabled||!reportAnswer)return;
+    if(!allField.hidden){closeAll();return;}
+    allField.value=MapSetupsUI.allRoomsReport(reportAnswer,select.value);allField.hidden=false;allButton.setAttribute("aria-expanded","true");
+  };
   // A room's name views that map the way the map list does (jumpTo in app.js): the heroes stay where they are.
   function name(room){
     const td=document.createElement("td"),full=String(room.name);
@@ -145,21 +247,102 @@
     td.append(b);
     return td;
   }
+  function findings(room){
+    const c=MapSetupsUI.findingsCell(room.findings,room.setupState),td=make("td",c.text,c.title);
+    if(c.text==="?"||c.text==="–")return td;
+    td.textContent="";
+    const b=make("button",c.text,c.title);
+    b.type="button";b.className="mini";
+    b.setAttribute("aria-expanded","false");
+    b.setAttribute("aria-label",String(room.name)+": "+c.title);
+    td.append(b);
+    let details=null;
+    td.closeDetails=()=>{
+      if(details){table.removeChild(details);details=null;b.setAttribute("aria-expanded","false");}
+    };
+    b.onclick=()=>{
+      if(!dm()||check.disabled||td.parentNode?.parentNode!==table||td.parentNode.hidden)return;
+      if(details){td.closeDetails();return;}
+      const cell=make("td","");
+      cell.colSpan=MapSetupsUI.STEPS.length+3;
+      const ul=make("ul","");
+      for(const f of room.findings){
+        const li=make("li",f.message);
+        if(typeof MapEditorPanel==="object"&&typeof MapEditorPanel.findFinding==="function"&&typeof jumpTo==="function"&&["wall","door","window","light","area"].includes(f.kind)&&Number.isSafeInteger(f.index)&&f.index>=0){
+          const go=make("button","Find "+f.kind+" "+(f.index+1)+" in editor");
+          go.type="button";go.className="mini";
+          const note=make("small","");
+          go.onclick=async()=>{
+            if(!dm()||check.disabled||go.disabled||!details||td.parentNode?.parentNode!==table||td.parentNode.hidden)return;
+            const p=MapEditorPanel;
+            if(p.dirty()||p.session?.external||p.session?.saving||p.session?.alignment||p.busy){note.textContent="Finish or close the current editor before finding a saved item.";return;}
+            go.disabled=true;note.textContent="";
+            try{
+              // Findings are positional references: recheck before using one.
+              const r=await fetch("/api/map-setups/status",{headers:{"X-Role":me.role,"X-Name":me.name}});
+              if(!r.ok)throw Error(await r.text());
+              const answer=await r.json(),current=answer.maps?.find(m=>m.map===room.map);
+              if(!current?.findings?.some(x=>x.code===f.code&&x.kind===f.kind&&x.index===f.index&&x.message===f.message)){
+                note.textContent="This finding changed; check room setups again.";return;
+              }
+              if(!dm()||!details||td.parentNode?.parentNode!==table||td.parentNode.hidden||check.disabled)return;
+              if(!await p.findFinding(room.map,f.kind,f.index,jumpTo))note.textContent="Could not find the saved item; close the editor and check room setups again.";
+            }catch(e){note.textContent="Could not recheck the finding: "+e.message;}
+            finally{go.disabled=false;}
+          };
+          li.append(go,note);
+        }
+        ul.append(li);
+      }
+      cell.append(ul);
+      details=row([cell]);
+      table.insertBefore(details,td.parentNode.nextSibling);
+      b.setAttribute("aria-expanded","true");
+    };
+    return td;
+  }
+  function done(room,entry){
+    const hint="Next: "+MapSetupsUI.nextStep(room.steps),td=make("td","",hint),value=make("span",MapSetupsUI.progress(entry),hint);
+    const b=make("button","Report","View a copyable room setup report");
+    b.type="button";b.className="mini";
+    b.setAttribute("aria-label","Room setup report for "+String(room.name));
+    b.setAttribute("aria-expanded","false");
+    td.append(value,b);
+    let details=null;
+    td.closeDetails=()=>{
+      if(details){table.removeChild(details);details=null;b.setAttribute("aria-expanded","false");}
+    };
+    b.onclick=()=>{
+      if(!dm()||check.disabled||td.parentNode?.parentNode!==table||td.parentNode.hidden)return;
+      if(details){td.closeDetails();return;}
+      const cell=make("td",""),field=document.createElement("textarea");
+      cell.colSpan=MapSetupsUI.STEPS.length+3;
+      field.readOnly=true;field.rows=12;field.cols=60;
+      field.value=MapSetupsUI.roomReport(room,entry);
+      field.setAttribute("aria-label","Room setup report for "+String(room.name));
+      cell.append(field);
+      details=row([cell]);table.insertBefore(details,td.parentNode.nextSibling);
+      b.setAttribute("aria-expanded","true");
+    };
+    return td;
+  }
   function draw(answer){
     const maps=(Array.isArray(answer&&answer.maps)?answer.maps:[]).filter(m=>m&&typeof m==="object");
     const sums=answer&&answer.summary&&Array.isArray(answer.summary.maps)?answer.summary.maps:[];
-    const rows=maps.length?[row([make("th","Room","Room"),...MapSetupsUI.STEPS.map(([,heading],i)=>make("th",MapSetupsUI.SHORT_HEADINGS[i],heading)),make("th","Done","Done")])]:[];
+    const rows=maps.length?[row([make("th","Room","Room"),...MapSetupsUI.STEPS.map(([,heading],i)=>make("th",MapSetupsUI.SHORT_HEADINGS[i],heading)),make("th","Findings",MapSetupsUI.FINDINGS_EXPLANATION),make("th","Done","Done")])]:[];
     for(const m of maps){
       const steps=Array.isArray(m.steps)?m.steps:[];
-      rows.push(row([name(m),...MapSetupsUI.STEPS.map(([key])=>{const c=MapSetupsUI.cell(steps.find(s=>s&&s.key===key));return make("td",c.text,c.title);}),
-        make("td",MapSetupsUI.progress(sums.find(s=>s&&s.map===m.map)))]));
+      const tr=row([name(m),...MapSetupsUI.STEPS.map(([key])=>{const c=MapSetupsUI.cell(steps.find(s=>s&&s.key===key));return make("td",c.text,c.title);}),
+        findings(m),done(m,sums.find(s=>s&&s.map===m.map))]);
+      rows.push(tr);roomRows.push({room:m,tr});
     }
     table.replaceChildren(...rows);
     total.textContent=MapSetupsUI.overall(answer);
+    if(maps.length){reportAnswer=answer;panel.hidden=false;control.hidden=false;applyFilter();}
   }
   check.onclick=async()=>{
     if(!(typeof isDM==="function"&&isDM())||check.disabled)return;
-    check.disabled=true;
+    check.disabled=true;clearAll();table.replaceChildren();total.textContent="";
     try{
       const r=await fetch("/api/map-setups/status",{headers:{"X-Role":me.role,"X-Name":me.name}});
       if(!r.ok)throw Error(await r.text());
