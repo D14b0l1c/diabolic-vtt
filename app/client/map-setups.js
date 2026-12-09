@@ -98,6 +98,17 @@
     if(filter==="missing")return room?.setupState==="missing";
     return true;
   }
+  // Navigate in the full checked map order, independent of the visible filter.
+  function workRoom(answer,current,direction){
+    const maps=list(answer&&answer.maps).filter(m=>m&&typeof m.map==="string");
+    const n=maps.length,at=maps.findIndex(m=>m.map===current),delta=direction<0?-1:1;
+    const start=at<0?(delta>0?-1:0):at;
+    for(let i=1;i<=n;i++){
+      const room=maps[(start+delta*i+n)%n];
+      if(matchesRoom(room,"work"))return room;
+    }
+    return null;
+  }
   function filterNote(answer,filter){
     if(filter==="all")return "";
     const maps=list(answer&&answer.maps).filter(m=>m&&typeof m==="object");
@@ -130,7 +141,7 @@
     const unsure=maps.some(m=>STEPS.some(([key])=>cell(list(m&&m.steps).find(s=>s&&s.key===key)).text==="?"));
     return "Overall: "+(progress(sum)||"?")+" steps done in "+rooms(maps.length)+"."+(unsure?" A ? is a step that could not be checked; it is not counted.":"");
   }
-  return Object.freeze({MAX_BYTES,FILE:"map-setups.json",summary,canLoad,question,result,blocked,tooBig,STEPS,SHORT_HEADINGS,cell,findingsCell,FINDINGS_EXPLANATION,progress,nextStep,FILTERS,matchesRoom,filterNote,roomReport,allRoomsReport,overall});
+  return Object.freeze({MAX_BYTES,FILE:"map-setups.json",summary,canLoad,question,result,blocked,tooBig,STEPS,SHORT_HEADINGS,cell,findingsCell,FINDINGS_EXPLANATION,progress,nextStep,FILTERS,matchesRoom,workRoom,filterNote,roomReport,allRoomsReport,overall});
 });
 
 // ---------- the page ----------
@@ -208,11 +219,32 @@
   select.setAttribute("aria-label","Show rooms");
   for(const [value,text] of MapSetupsUI.FILTERS){const option=make("option",text);option.value=value;select.append(option);}
   select.value="all";label.append(select);control.append(label,empty);
+  const nav=document.createElement("div"),previous=make("button","Previous room needing work"),next=make("button","Next room needing work"),navNote=make("small","");
+  for(const b of [previous,next]){b.type="button";b.className="mini";}
+  navNote.setAttribute("role","status");
+  nav.append(previous,next,navNote);control.append(nav);
   // Keep the controls outside the sideways-scrolling table in the real page.
   const tableBox=table.parentNode===total.parentNode?table:table.parentNode;
   total.parentNode.insertBefore(control,tableBox);
-  control.hidden=true;empty.hidden=true;
-  let reportAnswer=null,roomRows=[];
+  label.hidden=true;empty.hidden=true;control.hidden=false;
+  let reportAnswer=null,roomRows=[],checkedAnswer=null;
+  function updateNavigation(){
+    nav.hidden=!dm();
+    const available=typeof jumpTo==="function"&&typeof viewMap==="function";
+    const hasWork=!!MapSetupsUI.workRoom(checkedAnswer,null,1);
+    previous.disabled=next.disabled=!dm()||!available||!hasWork;
+    navNote.textContent=!checkedAnswer?"Room list not checked; choose Check room setups to get up-to-date results.":
+      !hasWork?"No room needs work in the last check.":
+      !available?"Room navigation is unavailable.":
+      "Using the last check; choose Check room setups again after saving changes.";
+  }
+  function navigate(direction){
+    if(!dm()||check.disabled||typeof jumpTo!=="function"||typeof viewMap!=="function")return;
+    const target=MapSetupsUI.workRoom(checkedAnswer,viewMap(),direction);
+    if(target&&target.map!==viewMap())jumpTo(target.map);
+  }
+  previous.onclick=()=>navigate(-1);next.onclick=()=>navigate(1);
+  updateNavigation();
   function applyFilter(){
     if(!reportAnswer)return;
     let visible=0;
@@ -230,7 +262,7 @@
   function closeAll(){
     allField.hidden=true;allField.value="";allButton.setAttribute("aria-expanded","false");
   }
-  function clearAll(){reportAnswer=null;roomRows=[];panel.hidden=true;control.hidden=true;empty.hidden=true;closeAll();}
+  function clearAll(){reportAnswer=null;checkedAnswer=null;roomRows=[];panel.hidden=true;label.hidden=true;control.hidden=!dm();empty.hidden=true;closeAll();updateNavigation();}
   clearAll();
   allButton.onclick=()=>{
     if(!dm()||check.disabled||!reportAnswer)return;
@@ -311,7 +343,8 @@
     }
     table.replaceChildren(...rows);
     total.textContent=MapSetupsUI.overall(answer);
-    if(maps.length){reportAnswer=answer;panel.hidden=false;control.hidden=false;applyFilter();}
+    checkedAnswer=answer;updateNavigation();
+    if(maps.length){reportAnswer=answer;panel.hidden=false;control.hidden=false;label.hidden=false;applyFilter();}
   }
   check.onclick=async()=>{
     if(!(typeof isDM==="function"&&isDM())||check.disabled)return;
