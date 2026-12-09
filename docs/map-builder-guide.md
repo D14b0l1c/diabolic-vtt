@@ -105,7 +105,7 @@ Walls are red, doors orange and windows blue. Lights are yellow. Players never s
 
 Choose Room (R). Press at one corner of the room, drag to the opposite corner and let go. A dashed box follows the pointer, and the four walls are added when you let go. You can also click one corner and then click the other. Corners snap the same way as wall corners. Press Escape to cancel a box you have started.
 
-A wall that is already there is not added a second time, so a room drawn against its neighbour shares the wall between them. One Undo removes the whole room. A box with no width or no height adds nothing.
+A wall that is already there is not added a second time, so a room drawn against its neighbour shares the wall between them. Room and Walls around the whole picture add only the missing parts of each side, leaving existing walls, doors and windows untouched. One Undo removes the whole room. A box with no width or no height adds nothing.
 
 Choose **Walls around the whole picture** to add a wall along each of the four edges of the map. The button is greyed once all four are there. A room that fills the whole picture and has no door on its edge is fine: **Check this room** does not count the walls around the whole picture as walls a hero is shut inside.
 

@@ -687,12 +687,66 @@ test("the Room tool leaves out walls that are already there: a room next door sh
   assert.equal(again.doc, S.doc);
   assert.equal(Editor.status(again).warning, "Those walls are already there.");
   assert.equal(again.ui.chain, null);
-  // only walls count: a door on the same line does not stand in for a wall
+  // A door on the same line covers that part of the room side.
   let D = key(fresh(), env, "d"); D = click(D, env, 100, 100); D = click(D, env, 300, 100);
   D = drag(key(D, env, "r"), env, [100, 100], [300, 300]);
-  assert.deepEqual([vision(D).walls.length, vision(D).doors.length], [4, 1]);
+  assert.deepEqual([vision(D).walls.length, vision(D).doors.length], [3, 1]);
 });
 
+test("Room adds only missing side intervals and preserves existing openings and one-way walls", () => {
+  const env = room(1000, 500, { squareSizePx: 50, offsetXPx: 0, offsetYPx: 0 });
+  const segment=(a,b)=>({a:{x:a[0],y:a[1]},b:{x:b[0],y:b[1]}});
+  const wall={...segment([.1,.2],[.2,.2]),blocks:"left"};
+  const door={...segment([.3,.2],[.35,.2]),state:"closed",locked:true,secret:true};
+  const window=segment([.45,.2],[.4,.2]);
+  const v={ambient:"bright",walls:[wall],doors:[door],windows:[window],lights:[]};
+  const base=fresh(URL_START,{version:1,map:URL_START,vision:v,doorIds:["door-a"],lightIds:[]});
+  const S=drag(key(base,env,"r"),env,[100,100],[500,300]);
+  assert.deepEqual(plain(vision(S).walls),[wall,segment([.2,.2],[.3,.2]),segment([.35,.2],[.4,.2]),segment([.45,.2],[.5,.2]),...box(.1,.2,.5,.6).slice(1)]);
+  assert.deepEqual(plain(vision(S).doors),[door]);
+  assert.deepEqual(plain(vision(S).windows),[window]);
+  assert.deepEqual(S.doc.current.doorIds,["door-a"]);
+  assert.equal(S.doc.past.length,1);
+  const U=send(S,env,{type:"undo"});
+  assert.deepEqual(U.doc.current,base.doc.current);
+  assert.deepEqual(send(U,env,{type:"redo"}).doc.current,S.doc.current);
+  assert.equal(drag(S,env,[500,300],[100,100]).doc,S.doc,"fully covered room adds nothing");
+  // The ordinary Wall tool still draws exactly what was clicked.
+  let W=key(base,env,"w");W=click(W,env,100,100);W=click(W,env,500,100);
+  assert.deepEqual(vision(W).walls,[wall,segment([.1,.2],[.5,.2])]);
+});
+test("a corner room in a building adds only two walls; the barracks has six inner pieces by either route", () => {
+  const env=room(1000,1000,{squareSizePx:50,offsetXPx:0,offsetYPx:0});
+  let S=drag(key(fresh(),env,"r"),env,[100,100],[900,900]);
+  S=drag(S,env,[100,100],[300,300]);
+  assert.deepEqual(vision(S).walls,[...box(.1,.1,.9,.9),...box(.1,.1,.3,.3).slice(1,3)]);
+  S=drag(S,env,[700,100],[900,300]);
+  assert.equal(vision(S).walls.length,8);
+  const cut=(state,x,y)=>send(click(key(state,env,"v"),env,x,y),env,{type:"split"});
+  S=cut(S,475,100); S=cut(S,225,300); S=cut(S,775,300);
+  assert.equal(vision(S).walls.length,11);
+  assert.equal(vision(S).doors.length,3);
+  const Status=require("../engine/map-setup-status"),inner=v=>Status.status({map:URL_START,config:v,grid:env.grid}).steps.find(s=>s.key==="innerWalls").count;
+  // Compare with the old drawing, which retained four shorter outline
+  // overlaps. Both routes report six actual inner pieces around two doors.
+  const overlap=[box(.1,.1,.3,.3)[0],box(.1,.1,.3,.3)[3],box(.7,.1,.9,.3)[0],box(.7,.1,.9,.3)[1]];
+  assert.equal(inner(vision(S)),6);
+  assert.equal(inner({...vision(S),walls:[...vision(S).walls,...overlap]}),6);
+  const Shapes=require("../client/map-editor-shapes"),Check=require("../engine/vision-check"),all=[...vision(S).walls,...vision(S).doors];
+  for(let i=0;i<all.length;i++)
+    assert.deepEqual(Shapes.uncovered(all.filter((_,j)=>i!==j),[all[i]],Check.collinear),[{a:all[i].a,b:all[i].b}],"no covered piece in segment "+i);
+});
+test("whole-picture outline fills a partial edge without covering existing doors or windows", () => {
+  const env=room(1000,500,{squareSizePx:50,offsetXPx:0,offsetYPx:0});
+  const wall={a:{x:.5,y:0},b:{x:0,y:0},blocks:"right"},door={a:{x:.5,y:0},b:{x:.6,y:0},state:"open"},window={a:{x:.7,y:0},b:{x:.8,y:0}};
+  const base=fresh(URL_START,{version:1,map:URL_START,vision:{ambient:"bright",walls:[wall],doors:[door],windows:[window],lights:[]},doorIds:["edge-door"],lightIds:[]});
+  const S=send(base,env,{type:"outline"});
+  assert.deepEqual(vision(S).walls,[wall,{a:{x:.6,y:0},b:{x:.7,y:0}},{a:{x:.8,y:0},b:{x:1,y:0}},...box(0,0,1,1).slice(1)]);
+  assert.deepEqual(vision(S).doors,[door]);assert.deepEqual(vision(S).windows,[window]);
+  assert.equal(Editor.panelModel(S).canOutline,false);
+  assert.equal(send(S,env,{type:"outline"}).doc,S.doc);
+  assert.equal(S.doc.past.length,1);
+});
 test("\"Put a door here\" works on a wall of a drawn room", () => {
   const env = room(1000, 500, { squareSizePx: 50, offsetXPx: 0, offsetYPx: 0 });
   let S = drag(key(fresh(), env, "r"), env, [100, 100], [400, 300]);
@@ -749,6 +803,13 @@ test("a room that does not fit is refused whole, in the Wall tool's words", () =
   assert.deepEqual(plain(vision(P).walls.slice(-4)), box(0.1, 0.6, 0.3, 0.8));
   assert.equal(vision(P).walls.length, limit);
   assert.equal(Editor.status(P).warning, "");
+  // Three sides covered by several pieces, leaving only one gap and one
+  // whole side: the limit applies to the two actual additions.
+  const existing=[{a:{x:.1,y:.6},b:{x:.2,y:.6}},{a:{x:.25,y:.6},b:{x:.3,y:.6}},...box(.1,.6,.3,.8).slice(1,3)];
+  let Q=fresh(URL_START,{version:1,map:URL_START,vision:{ambient:"bright",walls:[...walls.slice(4),...existing],doors:[],windows:[],lights:[]},doorIds:[],lightIds:[]});
+  Q=drag(key(Q,env,"r"),env,[100,300],[300,400]);
+  assert.equal(vision(Q).walls.length,limit);
+  assert.deepEqual(vision(Q).walls.slice(-2),[{a:{x:.2,y:.6},b:{x:.25,y:.6}},box(.1,.6,.3,.8)[3]]);
 });
 
 test("\"Walls around the whole picture\": four walls as one undo step, then nothing more to add", () => {
@@ -1147,10 +1208,13 @@ function page(srv, role) {
     setTimeout: fn => { timers.push(fn); return timers.length; }, sel: "token-1", renderTokens() { ctx.rendered = (ctx.rendered || 0) + 1; }, drawGrid() {} });
   // the scripts index.html gives the page, in its order (those the map tools need)
   const html = read("client/index.html"), order = [...html.matchAll(/<script src="([^"]+)"><\/script>/g)].map(m => m[1]);
-  const wanted = ["/engine/map-grid.js", "grid-alignment.js", "map-configuration.js", "/engine/vision.js", "map-editor-core.js", "map-editor-shapes.js", "map-editor.js"];
+  const wanted = ["/engine/map-grid.js", "grid-alignment.js", "map-configuration.js", "/engine/vision.js", "/engine/vision-check.js", "map-editor-core.js", "map-editor-shapes.js", "map-editor.js"];
   assert.deepEqual(order.filter(s => wanted.includes(s)), wanted, "index.html loads the map tools in a working order");
   assert.ok(order.indexOf("app.js") < order.indexOf("map-editor.js"));
-  for (const src of wanted) vm.runInContext(read(src.startsWith("/engine/") ? src.slice(1) : "client/" + src), ctx, { filename: src });
+  for (const src of wanted) {
+    const code = read(src.startsWith("/engine/") ? src.slice(1) : "client/" + src);
+    vm.runInContext(src === "/engine/vision-check.js" ? "(function(){const module={exports:{}},require=()=>globalThis.Vision;\n"+code+"\nglobalThis.VisionCheck=module.exports;})();" : code, ctx, { filename: src });
+  }
   return { ctx, $, svg, document, window, timers, asked, part: k => $("#mapEditor" + k), panel: ctx.MapEditorPanel };
 }
 
