@@ -2489,3 +2489,29 @@ test("browser homogeneous walls show indeterminate checkboxes and preset, while 
  p.part("Undo").onclick();assert.equal(p.part("BulkSight").checked,true);
  p.part("Undo").onclick();assert.equal(p.part("BulkSight").indeterminate,true);
 });
+
+test("selected checkboxes precede their unchanged words and narrow panel rows have full width",()=>{
+ const html=read("client/index.html"),start=html.indexOf('<div id="mapEditorSelection"'),block=html.slice(start,html.indexOf('<div id="mapEditorCheck"',start));
+ const fields=[...block.matchAll(/<input\b[^>]*type="checkbox"[^>]*>/g)];
+ const labels=[...block.matchAll(/<label><input type="checkbox" id="([^"]+)"[^>]*> ([^<]+)<\/label>/g)];
+ assert.equal(fields.length,15);assert.equal(labels.length,fields.length);
+ assert.deepEqual(Object.fromEntries(labels.map(m=>[m[1],m[2]])),{
+  mapEditorLocked:"Locked",mapEditorSecret:"Secret (players see a wall)",mapEditorStopsSight:"Stops sight",mapEditorStopsMovement:"Stops movement",mapEditorOneWay:"One-way wall",
+  mapEditorDifficultTerrain:"Difficult terrain",mapEditorObscured:"Obscured (saved, not active yet)",mapEditorHazard:"Hazard",
+  mapEditorBulkSight:"Stops sight",mapEditorBulkMovement:"Stops movement",mapEditorBulkDifficult:"Difficult terrain",mapEditorBulkObscured:"Obscured (saved, not active yet)",mapEditorBulkHazard:"Hazard",mapEditorBulkLocked:"Locked",mapEditorBulkSecret:"Secret (players see a wall)"
+ });
+ assert.match(block,/<span class="oneway-row"><label><input type="checkbox" id="mapEditorOneWay"> One-way wall<\/label>\s*<button class="mini" id="mapEditorFlip" data-action="flip">Flip side<\/button><\/span>/);
+ const css=read("client/style.css");
+ assert.match(css,/#mapEditorWallKinds[^{}]*#mapEditorBulkWall[^{}]*\{[^}]*flex: 0 0 100%/);
+ assert.match(css,/#mapEditorWallKinds \.oneway-row label \{[^}]*white-space: nowrap/);
+ assert.match(css,/#mapEditorWallKinds small \{[^}]*width: 100%/);
+});
+test("grid alignment number fields are stacked under their unchanged labels",()=>{
+ const html=read("client/index.html"),start=html.indexOf('<details id="gridAlignment">'),block=html.slice(start,html.indexOf("</details>",start));
+ assert.deepEqual([...block.matchAll(/<label>([^<]+) <input id="([^"]+)" type="number"[^>]*><\/label>/g)].map(m=>[m[2],m[1]]),[
+  ["gridClickSquares","Squares between the two clicks"],["gridSquarePx","Square size (image pixels)"],["gridOffsetX","Horizontal offset (pixels)"],["gridOffsetY","Vertical offset (pixels)"]
+ ]);
+ const css=read("client/style.css");
+ assert.match(css,/#gridAlignment > label \{[^}]*display: block/);
+ assert.match(css,/#gridAlignment > label > input\[type="number"\] \{[^}]*display: block[^}]*width: 100%/);
+});

@@ -503,6 +503,14 @@ img.note-img { max-width: 100%; height: auto; border-radius: 4px; }
 #mapEditorPanel > label { display: block; margin: 6px 0; } #mapEditorPanel input[type="number"] { width: 72px; }
 #mapEditorTools, #mapEditorSelection { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; margin: 6px 0; }
 #mapEditorSelection { border-top: 1px solid var(--line); padding-top: 6px; } #mapEditorSelected { flex-basis: 100%; }
+#mapEditorDoorKinds, #mapEditorWallKinds, #mapEditorAreaFields, #mapEditorBulkWall, #mapEditorBulkArea, #mapEditorBulkDoor, #mapEditorBulkLight, #mapEditorLightFields { flex: 0 0 100%; min-width: 0; box-sizing: border-box; }
+#mapEditorSelection label:has(> input[type="checkbox"]) { display: flex; align-items: flex-start; gap: 6px; margin: 4px 0; }
+#mapEditorSelection label > input[type="checkbox"] { flex: none; margin: 1px 0 0; }
+#mapEditorWallKinds .oneway-row { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+#mapEditorWallKinds .oneway-row label { flex: none; white-space: nowrap; }
+#mapEditorWallKinds small { width: 100%; line-height: 1.4; }
+#gridAlignment > label { display: block; margin: 6px 0; }
+#gridAlignment > label > input[type="number"] { display: block; width: 100%; box-sizing: border-box; margin-top: 3px; }
 #mapEditorTools button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); font-weight: 600; }
 #mapEditor [aria-disabled="true"] { opacity: .5; cursor: default; }
 #mapEditor button:focus-visible, #mapEditor select:focus-visible, #mapEditor input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
