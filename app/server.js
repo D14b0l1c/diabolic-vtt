@@ -621,7 +621,7 @@ function mapVision(url) {
         const g = placementGrid(room, cols);
         if (g) {
           const grid = g.calibrated ? { width: g.width, height: g.height, squareSizePx: g.squareSizePx, offsetXPx: g.offsetXPx, offsetYPx: g.offsetYPx } : { squaresAcross: cols, width: g.width, height: g.height };
-          vision = { config: r.configuration.vision, grid, engine: VisionRuntime.prepare(r.configuration.vision, grid) };
+          vision = { config: r.configuration.vision, grid, obscured: r.configuration.terrain?.filter(a=>a.obscured) || [], engine: VisionRuntime.prepare(r.configuration.vision, grid, r.configuration.terrain?.filter(a=>a.obscured) || []) };
         }
       // a stored configuration that cannot be read is not the same as no setup: the DM turned vision on for this map
       } else if (r.warnings.length) throw new Error(r.warnings.join("; "));
@@ -651,8 +651,10 @@ function carriedVision(url, v) {
     if (lights.length) {
       const key = JSON.stringify(lights);
       if (!v.carried || v.carried.key !== key) {
-        const merged = CarriedLight.merge({ config: v.config, lights });
-        v.carried = { key, dropped: merged.dropped, vision: merged.dropped === lights.length ? v : { config: merged.config, grid: v.grid, engine: VisionRuntime.prepare(merged.config, v.grid) } };
+        const budgetConfig=v.obscured?.length?VisionRuntime.obscuredConfig(v.config,v.obscured).config:v.config;
+        const merged = CarriedLight.merge({ config: budgetConfig, lights });
+        const config={...v.config,lights:merged.config.lights};
+        v.carried = { key, dropped: merged.dropped, vision: merged.dropped === lights.length ? v : { config, grid: v.grid, obscured:v.obscured, engine: VisionRuntime.prepare(config, v.grid, v.obscured) } };
       }
       ({ vision, dropped } = v.carried);
     }
@@ -858,7 +860,7 @@ function heroPreview(url, heroId) {
   if (v && !v.failed) ({ config, grid } = v);
   else if (v) config = {};
   else if (enabled) { try { config = resolvedMapConfig(url).configuration?.vision || null; } catch { config = {}; } }
-  const r = HeroPreview.preview({ config, grid, tokens: state.tokens, heroes, heroId, enabled, store: explored, map: url });
+  const r = HeroPreview.preview({ config, grid, tokens: state.tokens, heroes, heroId, enabled, store: explored, map: url, engine: v&&!v.failed?v.engine:undefined, obscured: !!v?.obscured?.length });
   let text = null;
   if (!r.ok) return { ...r, explored: text, map: url, choices };
   // the DM's hand-made areas, as the hero's player has them: tokens withheld, hidden squares dark, revealed ones explored
@@ -2244,7 +2246,7 @@ function resolvedMapConfig(url) {
 }
 function hasVisionSetup(config) {
   const v=config?.vision;
-  return !!v && (v.ambient!=="bright" || v.walls.length+v.doors.length+v.windows.length+v.lights.length>0);
+  return !!v && (v.ambient!=="bright" || v.walls.length+v.doors.length+v.windows.length+v.lights.length>0 || !!config.terrain?.some(a=>a.obscured));
 }
 // The revision describes the effective saved setup, not the runtime vision
 // preference. A canonical digest needs no extra field in room files.
