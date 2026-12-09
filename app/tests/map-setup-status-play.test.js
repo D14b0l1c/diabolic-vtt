@@ -308,7 +308,10 @@ test("saved terrain and wall properties reach the DM table without another colum
   const p = page({answer:[200,answer]});
   await p.press();
   const col = 1 + KEYS.indexOf("terrain"), row = p.rows()[1];
-  assert.equal(p.rows()[0].children[col].textContent,"Terrain");
+  const heading = p.rows()[0].children[col];
+  assert.equal(heading.children[0].textContent,"Terrain");
+  assert.equal(heading.title,"Terrain");
+  assert.equal(heading.children[0].tag,"button");
   assert.deepEqual([row.children[col].textContent,row.children[col].title],["✓ 1",s.terrain.note]);
   assert.equal(p.rows()[2].children[col].textContent,"?");
   assert.equal(p.calls.length,1);
