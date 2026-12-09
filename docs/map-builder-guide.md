@@ -97,7 +97,7 @@ Choose a tool by clicking its button or pressing its letter key.
 
 Walls continue from the last corner you clicked. Double-click or press Escape to stop the chain. Doors and windows are drawn one at a time.
 
-In Select / Move, press Delete or Backspace to remove the selected item. Use the arrow keys to move it one step. Hold Space and drag to move the map instead of drawing.
+In Select / Move, press Delete or Backspace to remove the selected item. Select / Move and Delete (X) first use the normal eight-screen-pixel hit test, then look for the nearest light centre within 20 screen pixels if nothing was hit. Use the arrow keys to move it one step. Hold Space and drag to move the map instead of drawing.
 
 Walls are red, doors orange and windows blue. Lights are yellow. Players never see these editor lines or the light outlines.
 
