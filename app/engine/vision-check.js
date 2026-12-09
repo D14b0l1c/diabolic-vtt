@@ -202,7 +202,7 @@ function check({config,grid,picture,arrival=[],terrain=[]}){
   }
   if(config.ambient==="dark"&&!lights.some(l=>l?.dimFeet>0))
     add("advice","dark","This room has no light. Only heroes with darkvision can see.");
-  const empty=!segments.length&&!lights.length&&config.ambient==="bright";
+  const empty=!segments.length&&!lights.length&&!terrain.some(a=>a.obscured)&&config.ambient==="bright";
   if(empty)add("advice","empty","Nothing has been set up for this room.");
   // The engine owns the budget for valid configurations. Only estimate it
   // locally when the engine refuses the setup, so the DM still gets guidance.
@@ -227,7 +227,7 @@ function check({config,grid,picture,arrival=[],terrain=[]}){
   const invalidPieces=totalPieces>Vision.LIMITS.segments;
   const budget={...measured,remainingLights:invalidPieces||measured.crossings>Vision.LIMITS.crossings?0:Math.max(0,measured.maxLights-measured.lights)};
   if(polygons.length){budget.totalPieces=totalPieces;budget.obscuredEdges=effective.walls.length-config.walls.length;
-    try{Vision.effectiveGeometry(config,polygons);}catch(e){add("problem","effective-geometry",e.message,budget);budget.remainingLights=0;}
+    try{Vision.effectiveGeometry(config,polygons);}catch(e){add("problem","budget",e.message,budget);budget.remainingLights=0;}
   }
   const {crossings,rayTests}=budget;
   // Keep a clean room free of findings; budget details are a separate
