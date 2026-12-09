@@ -208,6 +208,8 @@ In Select / Move, drag from empty ground to draw a dashed selection box. On rele
 
 Select one or more walls or windows and choose **Split at crossings** to cut them where another wall, window or door meets their interior. Both ends of a collinear overlap are considered if inside the selected line. Cuts too close to an end or a previous accepted cut are skipped using the editor's eight-screen-pixel snap distance; no short pieces or gaps are created. The original direction, blocking properties and one-way side stay on each piece. Doors, lights and their IDs are unchanged. The resulting pieces are selected, and the entire operation is one undo step; if the resulting drawing exceeds a room limit, nothing changes.
 
+In Check room setups, expand a room's Findings and choose **Find wall 3 in editor** (or the corresponding item name and number) beside a finding. The editor checks that the finding is still reported, views the named room without moving heroes and selects the referenced item in a clean drawing. Finish or close an unsaved or conflicted editor first; if the finding changed, check room setups again. Finding an item does not repair or delete it, change any IDs, or create an undo step. Review the highlighted item before deciding what to change.
+
 ## Limits
 
 These are the limits described in [Vision engine](vision-engine.md).
