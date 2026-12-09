@@ -124,7 +124,7 @@ Choose **Snap to** to control where points land:
 - **Square centres:** the middle of each square.
 - **Off:** place points freely.
 
-With Grid crossings or Square centres selected, lights placed or dragged snap to the middle of the square, including the visible part of a square cut off by the picture edge, while walls, doors, windows and rooms still snap as before. Nearby existing line ends also help you join lines exactly. Hold Alt to bypass snapping for a click or drag. Arrow keys move a selected item by one square, or half a square in Half squares mode. With Alt held or snapping off, each arrow step is one picture pixel.
+With Grid crossings or Square centres selected, lights placed or dragged snap to the middle of the square, including the visible part of a square cut off by the picture edge, while walls, doors, windows and rooms still snap as before. Nearby existing line ends also help you join lines exactly. When drawing a wall, door or window or dragging a line end, it can also join the middle of a nearby wall if no line end or grid point is close enough, unless Snap to is Off. Hold Alt to bypass snapping for a click or drag. Arrow keys move a selected item by one square, or half a square in Half squares mode. With Alt held or snapping off, each arrow step is one picture pixel.
 
 ### Set up lights
 
@@ -134,11 +134,13 @@ Before placing a light, enter its two distances under **Next light**. Both are m
 
 Use **Kind of light** for the next light or a selected light: Candle (5/10 feet), Lamp (15/45), Torch (20/40) and Lantern (30/60), bright then total dim reach. Choose Custom to enter your own distances; numbers matching a preset show its kind again. Changing a selected light to a preset takes one undo step, and only its two distances are saved.
 
+The browser remembers **Snap to**, **Opening width** and the next light’s distances (which determine its kind) between rooms and visits; each editor session starts in Select / Move.
+
 Choose Light (L) and click the map. The solid circle shows the bright reach. The dashed circle shows the outer dim reach. Select an existing light to change its two distances or move it.
 
 ### Put a door in a wall
 
-Use Select / Move (V). Click the wall where the opening should go. Choose **Put a door here**. The editor splits the wall and makes a door one square wide where space permits. If the line is too short, the whole line becomes a door. The new door starts closed. Choose **Put a window here** instead to cut a window of the same size into the wall, or turn the whole wall into a window if it is too short.
+Use Select / Move (V). Click the wall where the opening should go. Choose **Put a door here**. The editor splits the wall and makes a door using **Opening width** (half a square, 1, 2 or 3 squares, default 1) where space permits; this choice also applies to the window button and is not saved with the room. If the line is too short, the whole line becomes a door. The new door starts closed. Choose **Put a window here** instead to cut a window of the same size into the wall, or turn the whole wall into a window if it is too short.
 
 You can also select a line and choose **Make it a wall**, **Make it a door** or **Make it a window**. This changes its type without moving its ends. Use **Open this door** or **Close this door** to set a selected door's state in the editor.
 
@@ -177,6 +179,8 @@ The check only advises. You can save at any time.
 ### Save or cancel
 
 Choose **Save walls and lights** to publish the setup. Saving does not switch vision on automatically. Until saved, drawing changes stay in the editor.
+
+Choose **Save and keep editing** or press Ctrl+S (Command+S on a Mac) to publish without closing the editor; the tool, selection, view and undo history stay in place.
 
 Choose **Cancel** to leave without saving. If there are unsaved changes, the editor asks before discarding them. It also asks before leaving the room with unsaved changes. Closing or reloading the page may show a browser warning.
 
@@ -251,6 +255,8 @@ Ordinary walls stop both sight (including light) and player movement. A wall can
 
 The room check and the room setup table use movement-blocking walls as physical room boundaries. Existing saved walls keep their usual behavior.
 
+Select a wall and use **Stops sight** and **Stops movement** to choose what it stops; both are ticked for an ordinary wall and at least one must remain ticked. A red long-dashed wall stops movement only, and a red dotted wall stops sight only. One-way controls apply only while sight is stopped. Undo and Redo cover these changes.
+
 ## Players opening and closing doors
 
 Players see a small amber marker on a non-secret door they can currently see in their hero's room. A filled marker is closed and a dark centre is open. With vision off, ordinary doors in that room are shown. A marker can be used when the player's own hero or companion is within five feet of the door, measured from the token's edge. Click it to open or close the door.
@@ -263,7 +269,13 @@ A saved room setup can contain up to 64 terrain areas. Each area is a shape draw
 
 When a player finishes a move in or passes through difficult terrain or a hazard, only that player receives a sentence in their log. The size of the token counts, even if only its corner touches the area. Leaving an area without entering another does not give a notice. The DM receives no notice. Movement is not slowed or stopped by terrain, and hazards do not deal damage automatically.
 
-Obscured areas are saved but do not affect sight or light yet. The areas are not drawn or sent to players. They travel with exported and imported room setups. Drawing and editing terrain areas in the map builder is not available yet.
+Obscured areas are saved but do not affect sight or light yet. The areas are not drawn or sent to players. They travel with exported and imported room setups.
+
+Choose **Area (A)** in the map editor and click each corner of the ground you want to mark. Corners snap like wall corners. Double-click the last corner, press Enter, or click the first corner to close; Escape cancels the draft. Areas need 3 to 32 distinct corners and cannot cross or overlap their own edges. A room holds at most 64 areas.
+
+A new area starts as difficult terrain. Select it to edit its optional Label (up to 60 characters) and the **Difficult terrain**, **Obscured (saved, not active yet)** and **Hazard** boxes; at least one must remain ticked. Amber marks difficult terrain, dashed slate grey marks obscured ground and red marks hazards. Hazard takes priority over obscured, then difficult terrain, for the drawing colour; obscured areas have a dashed outline even when red. The selection names every active property. Drag the area or a corner, use arrow keys to move it, or Delete to remove it. Undo and Redo cover completed edits.
+
+Save normally or use **Save and keep editing**. Areas are part of the room setup, not sketches, and deleting the last area removes the saved list. Players do not receive the editor drawing. Difficult terrain and hazards are reported by the movement engine; obscured is stored for a later rule.
 
 ## See the map as a hero
 
@@ -411,19 +423,19 @@ In the same **Room setups** block, **Check room setups** shows how far the setup
 The table has one row for each map, in the order of the map list, and one column for each step:
 
 - **Grid**: the size of a square is known for this map, from the grid alignment you saved, the squares across you chose, or the size written in the room's note.
-- **Outer walls**: how many of the four edges of the picture have a wall along them, for example **2 of 4**. A wall counts as an edge wall when it runs within half a square of the edge. Gaps for doors are fine. A building drawn inside a margin of the picture counts as well: when its outer wall, doors and windows included, closes all the way round at least half of the picture, the step is ticked and reads **4 of 4**. If none of the picture edges has a wall, a smaller enclosed outline, such as an island in lava, also counts if it covers at least a tenth of the picture and all walls and windows are on or inside it. If it contains other enclosed groups of rooms, its outline must cover at least twice as much of the picture as the next largest enclosed group. Separate rooms beside each other or a gap in a larger building do not count under this smaller-outline rule.
-- **Inner walls**, **Doors**, **Lights**, **One-way**: how many of each the saved setup holds; the Outer and Inner wall notes also count windows by the same boundary rule, and when an inset outline completes Outer, its walls are excluded from Inner and its windows are noted under Outer.
+- **Outer walls**: how many of the four edges of the picture have a wall along them, for example **2 of 4**. A wall counts as an edge wall when both ends are within half a square of the edge and the line runs along it, within 45 degrees. A diagonal at exactly 45 degrees that fits two edges at a corner counts toward the horizontal edge only. Gaps for doors are fine. A building drawn inside a margin of the picture counts as well: when its outer wall, doors and windows included, closes all the way round at least half of the picture and all walls and windows are on or inside that outline (apart from the short inner-wall overshoots described below), the step is ticked and reads **4 of 4**. If none of the picture edges has a wall, a smaller enclosed outline, such as an island in lava, also counts if it covers at least a tenth of the picture and all walls and windows are on or inside it (with the same exception). If it contains other enclosed groups of rooms, its outline must cover at least twice as much of the picture as the next largest enclosed group. For either closed outline, an inner wall may run past the outline at either end by up to one grid square along the wall. A wall entirely outside, an extension of the outline itself, or a longer overshoot does not count. Windows must still be on or inside the outline. Separate rooms beside each other or a gap in a larger building do not count as a single closed outline.
+- **Inner walls**, **Doors**, **Lights**, **One-way**: how many of each the saved setup holds; the Outer and Inner wall notes also count windows by the same boundary rule, and when a closed outline completes Outer, only walls and windows on that outline are outer. Walls and windows inside it are inner even if they are close to a picture edge.
 - **Room light**: the saved setup says how light the room is.
 - **Vision**: **Switch vision on for this map** is ticked.
 - **Pins** and **Areas**: how many pins and hand-made areas the map has.
 
-A tick means the step is done and a dash means it is not; a number beside it is the count. Hold the pointer over a cell to read a short note about it. A **?** means the step could not be checked: walls cannot be told apart as outer or inner while the map has no usable grid. The last column, **Done**, counts the ticks, for example **7 of 10**, and leaves out the steps marked **?**. The line under the table gives the total for all rooms.
+A tick means the step is done and a dash means it is not done or not needed; a number beside it is the count. Hold the pointer over a cell to read a short note about it. A **?** means the step could not be checked: walls cannot be told apart as outer or inner while the map has no usable grid. The last column, **Done**, counts the ticks, for example **7 of 10**, and leaves out the steps marked **?** or noted as **Not needed for this room**. One-way walls are not needed when the saved setup has no walls. The line under the table gives the total for all rooms.
 
 Choose a room's name to view that map. The heroes stay where they are, as when you pick a map from the list.
 
 A few things to know:
 
-- Only setups you saved in this game are looked at. A room with nothing saved, or whose saved setup cannot be read, shows a dash in every column and the note **Not set up yet**.
+- Only setups you saved in this game are looked at. If a room has no readable saved wall and light setup, Outer, Inner, Doors, Lights, Room light and One-way show a dash with the note **Not set up yet**. Grid, Vision, Pins and Areas are still checked from their own recorded information.
 - Changes in an open wall editor that you have not saved are not counted.
 - A dash is not a fault. Not every room needs doors, one-way walls, pins or hand-made areas.
 

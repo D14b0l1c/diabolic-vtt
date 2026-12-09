@@ -12,10 +12,12 @@
   if(typeof module==="object"&&module.exports)module.exports=factory(require("./map-editor-core"),require("./map-editor-shapes"),()=>({check:require("../engine/vision-check"),view:require("./vision-check-view")}));
   else root.MapEditor=factory(root.MapEditorCore,root.MapEditorShapes,()=>({check:root.VisionCheck,view:root.VisionCheckView}));
 })(typeof globalThis==="object"?globalThis:this,function(Core,Shapes,checkers){
-  const KINDS={wall:"walls",door:"doors",window:"windows",light:"lights"};
+  const KINDS={wall:"walls",door:"doors",window:"windows",light:"lights",area:"terrain"};
   const HIT_PX=8, LIGHT_PICK_PX=20, SNAP_PX=8, DRAG_PX=4, TICK_PX=14, HISTORY=100; // screen pixels; HISTORY is the core's undo depth
   const COLOURS=Object.freeze({wall:"#ff4d4d",door:"#ffb020",window:"#4cc9f0",light:"#ffe866",selected:"#ffffff",under:"#000000"});
-  const NAMES={wall:"Wall",door:"Door",window:"Window",light:"Light"};
+  const NAMES={wall:"Wall",door:"Door",window:"Window",light:"Light",area:"Area"};
+  const AREA_WORDS={difficultTerrain:"difficult terrain",obscured:"obscured",hazard:"hazard"};
+  const areas=doc=>doc.current.terrain||[];
   const empty=url=>({version:1,map:url,vision:{ambient:"bright",walls:[],doors:[],windows:[],lights:[]},doorIds:[],lightIds:[]});
   const clamp=n=>Math.min(1,Math.max(0,n));
   const same=(a,b)=>a.x===b.x&&a.y===b.y;
@@ -28,9 +30,9 @@
   const scale=env=>env.rect.width/env.grid.width; // screen pixels per picture pixel
   const feetToPx=(feet,grid)=>feet/5*grid.squareSizePx; // 5 ft per square
 
-  function snapPoint(S,p,env,alt,endpoints,mode=S.ui.snapMode){
+  function snapPoint(S,p,env,alt,endpoints,options={}){
     if(alt)return p;
-    try{return Core.snap(p,env.grid,mode,endpoints?{doc:S.doc,tolerancePx:SNAP_PX/scale(env)}:{});}
+    try{return Core.snap(p,env.grid,S.ui.snapMode,endpoints?{doc:S.doc,tolerancePx:SNAP_PX/scale(env),...options}:{});}
     catch{return p;}
   }
 
@@ -53,7 +55,7 @@
   // ---------- selection ----------
   function resolve(doc,sel){
     if(!sel||!Object.hasOwn(KINDS,sel.kind))return null;
-    const cur=doc.current,list=cur.vision[KINDS[sel.kind]];
+    const cur=doc.current,list=sel.kind==="area"?areas(doc):cur.vision[KINDS[sel.kind]];
     const index=sel.id!==undefined?cur[sel.kind+"Ids"].indexOf(sel.id):sel.index;
     if(!Number.isInteger(index)||index<0||index>=list.length)return null;
     return {kind:sel.kind,index,item:list[index],...(sel.id!==undefined?{id:sel.id}:{})};
@@ -61,7 +63,7 @@
   const pick=r=>r&&({kind:r.kind,index:r.index,...(r.id!==undefined?{id:r.id}:{})});
   const coreRef=sel=>sel.id!==undefined?{kind:sel.kind,id:sel.id}:{kind:sel.kind,index:sel.index};
   function lastOf(doc,kind){
-    const n=doc.current.vision[KINDS[kind]].length-1;
+    const n=(kind==="area"?areas(doc):doc.current.vision[KINDS[kind]]).length-1;
     return kind==="door"||kind==="light"?{kind,index:n,id:doc.current[kind+"Ids"][n]}:{kind,index:n};
   }
   // Several core edits that are one thing to the DM (a door put into a wall) undo in one step.
@@ -86,19 +88,29 @@
 
   // ---------- the editor's state ----------
   // S = {doc, ui}. doc is a MapEditorCore document; ui is what the screen remembers between events.
-  function start(configuration,url){
+  const PREFERENCE_KEY="diabolic-vtt.map-editor.preferences";
+  function preferences(value){
+    const p=value&&typeof value==="object"?value:{};
+    const snapMode=["crossing","half","centre","none"].includes(p.snapMode)?p.snapMode:"crossing";
+    const openingSquares=[0.5,1,2,3].includes(p.openingSquares)?p.openingSquares:1;
+    let brightFeet=20,dimFeet=40;
+    try{feet(p.brightFeet,"bright");feet(p.dimFeet,"dim");if(p.dimFeet>=p.brightFeet){brightFeet=p.brightFeet;dimFeet=p.dimFeet;}}catch{}
+    return {snapMode,openingSquares,brightFeet,dimFeet};
+  }
+  function start(configuration,url,remembered){
     const doc=Core.create(configuration||empty(url));
-    return {doc,ui:{tool:"select",snapMode:"crossing",brightFeet:20,dimFeet:40,chain:null,hover:null,selection:null,grab:null,drag:null,message:"",saved:doc.current}};
+    return {doc,ui:{tool:"select",...preferences(remembered),chain:null,hover:null,selection:null,grab:null,drag:null,message:"",saved:doc.current}};
   }
   const dirty=S=>S.doc.current!==S.ui.saved;
-  const saved=S=>({doc:S.doc,ui:{...S.ui,saved:S.doc.current,message:""}});
+  const saved=S=>({doc:S.doc,ui:{...S.ui,saved:S.doc.current,hasSaved:true,message:""}});
 
   function keyEvent(key,mods={}){
     const k=String(key).length===1?String(key).toLowerCase():String(key);
     if(mods.ctrl)return k==="z"?{type:mods.shift?"redo":"undo"}:k==="y"?{type:"redo"}:null;
-    const tools={v:"select",w:"wall",r:"room",d:"door",n:"window",l:"light",x:"delete"};
+    const tools={v:"select",w:"wall",r:"room",d:"door",n:"window",l:"light",a:"area",x:"delete"};
     if(Object.hasOwn(tools,k))return mods.alt?null:{type:"tool",tool:tools[k]};
     if(k==="Escape")return {type:"escape"};
+    if(k==="Enter")return {type:"finishArea"};
     if(k==="Delete"||k==="Backspace")return {type:"delete"};
     const arrows={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]};
     if(Object.hasOwn(arrows,k))return {type:"nudge",dx:arrows[k][0],dy:arrows[k][1],alt:!!mods.alt};
@@ -107,7 +119,8 @@
 
   // Keep a segment inside the picture when it is moved as a whole.
   function shiftInside(item,dx,dy){
-    const lo=k=>-Math.min(item.a[k],item.b[k]),hi=k=>1-Math.max(item.a[k],item.b[k]);
+    const points=item.points||[item.a,item.b];
+    const lo=k=>-Math.min(...points.map(p=>p[k])),hi=k=>1-Math.max(...points.map(p=>p[k]));
     return {dx:Math.min(Math.max(dx,lo("x")),hi("x")),dy:Math.min(Math.max(dy,lo("y")),hi("y"))};
   }
   function dragTo(S,ev,env){
@@ -118,8 +131,17 @@
     let doc=drag.doc;
     if(ev.clientX===drag.client.x&&ev.clientY===drag.client.y)
       return {doc,ui:{...S.ui,drag:{...drag,moved:true},message:""}};
-    if(drag.part==="a"||drag.part==="b"){
-      const to=snapPoint(from,p,env,ev.alt,true);
+    if(r.kind==="area"){
+      if(Number.isInteger(drag.part)){
+        const to=snapPoint(from,p,env,ev.alt,true,{wallBodies:true});
+        if(!same(r.item.points[drag.part],to))doc=Core.moveCorner(doc,r.index,drag.part,to);
+      }else{
+        const a=r.item.points[0],to=snapPoint(from,{x:clamp(a.x+p.x-drag.from.x),y:clamp(a.y+p.y-drag.from.y)},env,ev.alt,true);
+        const d=shiftInside(r.item,to.x-a.x,to.y-a.y);
+        if(d.dx||d.dy)doc=Core.moveArea(doc,r.index,d);
+      }
+    }else if(drag.part==="a"||drag.part==="b"){
+      const to=snapPoint(from,p,env,ev.alt,true,{wallBodies:true,excludeWall:r.kind==="wall"?r.index:undefined});
       if(!same(r.item[drag.part],to))doc=Core.moveEndpoint(doc,ref,drag.part,to);
     }
     else if(drag.part==="light"){
@@ -140,15 +162,15 @@
   // Cut the same opening through every overlapping wall, as one edit.
   function splitOpening(S,env,kind){
     const r=resolve(S.doc,S.ui.selection);
-    if(!r||r.kind==="light"||r.kind==="door"||r.kind===kind)return S;
+    if(!r||r.kind==="light"||r.kind==="area"||r.kind==="door"||r.kind===kind)return S;
     if(r.kind!=="wall")return openingRefused(S);
     return cutOpening(S,env,kind,r.item,true);
   }
   const openingRefused=S=>({...S,ui:{...S.ui,message:"An existing door or window is in the way of this opening."}});
-  // The buttons choose a one-square span and may widen it. The drawing
+  // The buttons choose a configured span and may widen it. The drawing
   // tools supply the exact two snapped endpoints and discard short remnants.
   function cutOpening(S,env,kind,line,widen){
-    const {a,b}=line,w=env.grid.width,h=env.grid.height,opening=env.grid.squareSizePx;
+    const {a,b}=line,w=env.grid.width,h=env.grid.height,opening=env.grid.squareSizePx*S.ui.openingSquares;
     const ax=a.x*w,ay=a.y*h,dx=b.x*w-ax,dy=b.y*h-ay,len=Math.hypot(dx,dy);
     const along=p=>((p.x*w-ax)*dx+(p.y*h-ay)*dy)/len;
     const pointAt=t=>t===0?a:t===len?b:{x:clamp((ax+dx*t/len)/w),y:clamp((ay+dy*t/len)/h)};
@@ -172,7 +194,7 @@
     }
     // A sliver on any overlapping wall widens the common span. Repeat
     // because the widened span can encounter a further overlapping wall.
-    const min=opening/4;
+    const min=env.grid.squareSizePx/4;
     if(widen){
       let changed;
       do{
@@ -198,8 +220,9 @@
       if(!forward)parts.reverse();
       for(const [p,q] of parts){
         doc=Core.addSegment(doc,"wall",p,q);
+        const index=doc.current.vision.walls.length-1;
+        for(const flag of ["blocksSight","blocksMovement"])if(s[flag]===false)doc=Core.setWallFlag(doc,index,flag,false);
         if(s.blocks){
-          const index=doc.current.vision.walls.length-1;
           doc=Core.setOneWay(doc,index,true);
           if(s.blocks==="right")doc=Core.flipOneWay(doc,index);
         }
@@ -237,7 +260,7 @@
       return same(to,r.item.position)?S:{doc:Core.moveLight(S.doc,ref,to),ui:S.ui};
     }
     const d=shiftInside(r.item,dx,dy);
-    return d.dx||d.dy?{doc:Core.moveSegment(S.doc,ref,d),ui:S.ui}:S;
+    return d.dx||d.dy?{doc:r.kind==="area"?Core.moveArea(S.doc,r.index,d):Core.moveSegment(S.doc,ref,d),ui:S.ui}:S;
   }
 
   function historySelection(before,after,selection){
@@ -245,6 +268,10 @@
     if(!old)return null;
     const next=resolve(after,selection);
     if(old.id!==undefined&&next)return pick(next); // a stable ID survives moves and index shifts
+    if(old.kind==="area"){
+      if(!next||areas(before).length!==areas(after).length)return null;
+      return pick(next);
+    }
     if(old.id===undefined){
       if(!next)return null;
       const at=(a,b)=>old.kind==="light"?same(a.position,b.position):same(a.a,b.a)&&same(a.b,b.b);
@@ -269,9 +296,19 @@
     if(JSON.stringify(unchanged(a))!==JSON.stringify(unchanged(b)))return null;
     return {kind:"light",index,id:added[0]};
   }
-  function hitItem(doc,raw,env){
+  function hitItem(doc,raw,env,selection){
+    const selected=resolve(doc,selection);
+    if(selected?.kind==="area"){
+      const {width,height}=env.grid,tolerance=HIT_PX/scale(env);
+      let nearest=null;
+      selected.item.points.forEach((p,part)=>{
+        const distancePx=Math.hypot((p.x-raw.x)*width,(p.y-raw.y)*height);
+        if(distancePx<=tolerance&&(!nearest||distancePx<nearest.distancePx))nearest={kind:"area",index:selected.index,part,point:p,distancePx};
+      });
+      if(nearest)return nearest;
+    }
     const hit=Core.hitTest(doc,raw,HIT_PX/scale(env),env.grid);
-    if(hit)return hit;
+    if(hit&&hit.kind!=="area")return hit;
     // Keep the ordinary hit test first; only light centres get a wider target.
     const {width,height}=env.grid,tolerance=LIGHT_PICK_PX/scale(env);
     let best=null;
@@ -280,17 +317,25 @@
       if(distancePx<=tolerance&&(!best||distancePx<best.distancePx))
         best={kind:"light",index,id:doc.current.lightIds[index],part:"light",point:{...l.position},distancePx};
     });
-    return best;
+    return best||hit;
+  }
+  function finishArea(S){
+    if(S.ui.tool!=="area"||!S.ui.chain)return S;
+    const doc=Core.addArea(S.doc,S.ui.chain);
+    return {doc,ui:{...S.ui,tool:"select",chain:null,hover:null,selection:lastOf(doc,"area"),grab:null}};
   }
   function reduce(S,ev,env){
     const ui=S.ui,doc=S.doc;
     switch(ev.type){
       case "tool":
-        if(!["select","wall","room","door","window","light","delete"].includes(ev.tool))return S;
+        if(!["select","wall","room","door","window","light","area","delete"].includes(ev.tool))return S;
         return {doc,ui:{...ui,tool:ev.tool,chain:null,hover:null,drag:null}};
       case "snap":
         if(!["crossing","half","centre","none"].includes(ev.mode))return S;
         return {doc,ui:{...ui,snapMode:ev.mode}};
+      case "openingWidth":
+        if(![0.5,1,2,3].includes(ev.squares))return S;
+        return {doc,ui:{...ui,openingSquares:ev.squares}};
       case "radii": // the two fields for the next light
         feet(ev.brightFeet,"bright");feet(ev.dimFeet,"dim");
         if(ev.dimFeet<ev.brightFeet)throw new RangeError("Invalid dim radius");
@@ -305,13 +350,14 @@
       case "escape":
         if(ui.chain)return {doc,ui:{...ui,chain:null,hover:null}};
         return {doc,ui:{...ui,selection:null,grab:null,drag:null}};
-      case "dblclick": return ui.chain?{doc,ui:{...ui,chain:null,hover:null}}:S;
+      case "finishArea": return finishArea(S);
+      case "dblclick": if(ui.tool==="area")return finishArea(S);return ui.chain?{doc,ui:{...ui,chain:null,hover:null}}:S;
       case "delete":
         if(!resolve(doc,ui.selection))return S;
         return {doc:Core.remove(doc,coreRef(ui.selection)),ui:{...ui,selection:null,grab:null,drag:null}};
       case "convert": {
         const r=resolve(doc,ui.selection);
-        if(!r||r.kind==="light"||r.kind===ev.kind)return S;
+        if(!r||r.kind==="light"||r.kind==="area"||r.kind===ev.kind||ev.kind==="area")return S;
         const next=Core.convertSegment(doc,coreRef(ui.selection),ev.kind);
         return {doc:next,ui:{...ui,selection:lastOf(next,ev.kind),grab:null}};
       }
@@ -328,14 +374,28 @@
         if(!r||r.kind!=="door"||!["locked","secret"].includes(ev.flag)||(r.item[ev.flag]===true)===(ev.value===true))return S;
         return {doc:Core.setDoorFlag(doc,r.id,ev.flag,ev.value===true),ui};
       }
+      case "areaFlag":
+      case "areaLabel": {
+        const r=resolve(doc,ui.selection);
+        if(!r||r.kind!=="area")return S;
+        if(ev.type==="areaFlag"&&!Object.hasOwn(AREA_WORDS,ev.flag))return S;
+        const next=Core.changeArea(doc,r.index,ev.type==="areaLabel"?{label:ev.value}:{[ev.flag]:ev.value});
+        return next===doc?S:{doc:next,ui};
+      }
+      case "wallFlag": {
+        const r=resolve(doc,ui.selection);
+        if(!r||r.kind!=="wall")return S;
+        const next=Core.setWallFlag(doc,r.index,ev.flag,ev.value);
+        return next===doc?S:{doc:next,ui};
+      }
       case "oneWay": { // the selected wall's One-way box
         const r=resolve(doc,ui.selection);
-        if(!r||r.kind!=="wall"||!!r.item.blocks===(ev.value===true))return S;
+        if(!r||r.kind!=="wall"||r.item.blocksSight===false||!!r.item.blocks===(ev.value===true))return S;
         return {doc:Core.setOneWay(doc,r.index,ev.value===true),ui};
       }
       case "flip": { // the side the selected one-way wall blocks from
         const r=resolve(doc,ui.selection);
-        if(!r||r.kind!=="wall"||!r.item.blocks)return S;
+        if(!r||r.kind!=="wall"||r.item.blocksSight===false||!r.item.blocks)return S;
         return {doc:Core.flipOneWay(doc,r.index),ui};
       }
       case "lightRadii": { // the core has no radius edit: the light is put back with its new reach, as one undo step
@@ -355,8 +415,15 @@
       }
       case "down": {
         const raw=toPicture(env.rect,ev.clientX,ev.clientY);
+        if(ui.tool==="area"){
+          const p=snapPoint(S,raw,env,ev.alt,true,{wallBodies:true}),points=ui.chain||[];
+          if(points.length>1&&Math.hypot((p.x-points[0].x)*env.rect.width,(p.y-points[0].y)*env.rect.height)<=HIT_PX)return finishArea(S);
+          if(points.length&&same(p,points.at(-1)))return S;
+          if(points.length>=32)throw new RangeError("A terrain area needs 3 to 32 points.");
+          return {doc,ui:{...ui,chain:[...points,p],hover:p,selection:null,grab:null}};
+        }
         if(ui.tool==="wall"||ui.tool==="door"||ui.tool==="window"){
-          const p=snapPoint(S,raw,env,ev.alt,true);
+          const p=snapPoint(S,raw,env,ev.alt,true,{wallBodies:true});
           if(!ui.chain)return {doc,ui:{...ui,chain:p,hover:p,selection:null,grab:null}};
           if(same(p,ui.chain))return S; // the second press of a double-click
           if(ui.tool!=="wall"){
@@ -376,7 +443,7 @@
           const next=Core.addLight(doc,p,ui.brightFeet,ui.dimFeet);
           return {doc:next,ui:{...ui,selection:lastOf(next,"light"),grab:null}};
         }
-        const hit=ui.tool==="delete"?Core.hitTest(doc,raw,HIT_PX/scale(env),env.grid):hitItem(doc,raw,env);
+        const hit=ui.tool==="delete"?Core.hitTest(doc,raw,HIT_PX/scale(env),env.grid):hitItem(doc,raw,env,ui.selection);
         if(ui.tool==="delete")return hit?{doc:Core.remove(doc,coreRef(hit)),ui:{...ui,selection:null,grab:null}}:S;
         if(!hit)return {doc,ui:{...ui,selection:null,grab:null,drag:null}};
         return {doc,ui:{...ui,selection:pick(hit),grab:hit.point,
@@ -385,7 +452,7 @@
       case "move":
         if(ui.drag)return dragTo(S,ev,env);
         if(!ui.chain)return S;
-        return {doc,ui:{...ui,hover:snapPoint(S,toPicture(env.rect,ev.clientX,ev.clientY),env,ev.alt,true)}};
+        return {doc,ui:{...ui,hover:snapPoint(S,toPicture(env.rect,ev.clientX,ev.clientY),env,ev.alt,true,{wallBodies:["wall","door","window","area"].includes(ui.tool)})}};
       case "up":
         if(ui.drag)return {doc,ui:{...ui,drag:null}};
         return ui.tool==="room"&&ui.chain?roomUp(S,ev,env):S;
@@ -411,18 +478,20 @@
     try{const b=Core.budget(S.doc);if(b)fits=Math.max(0,b.maxLights-b.lights);}
     catch(e){warning=plain(e);}
     const unsaved=dirty(S);
-    return {walls:v.walls.length,doors:v.doors.length,windows:v.windows.length,lights:v.lights.length,fits,warning,dirty:unsaved,
-      text:[count(v.walls.length,"wall"),count(v.doors.length,"door"),count(v.windows.length,"window"),count(v.lights.length,"light")].join(", ")+
-        " · lights that still fit: "+(fits===null?"not known":fits)+" · "+(unsaved?"unsaved changes":"no unsaved changes")};
+    return {walls:v.walls.length,doors:v.doors.length,windows:v.windows.length,lights:v.lights.length,areas:areas(S.doc).length,fits,warning,dirty:unsaved,
+      text:[count(v.walls.length,"wall"),count(v.doors.length,"door"),count(v.windows.length,"window"),count(v.lights.length,"light"),count(areas(S.doc).length,"area")].join(", ")+
+        " · lights that still fit: "+(fits===null?"not known":fits)+" · "+(unsaved?"unsaved changes":S.ui.hasSaved?"saved":"no unsaved changes")};
   }
   function hint(S){
     const ui=S.ui;
     if(ui.tool==="wall")return ui.chain?"Click the next corner. Double-click or press Escape to stop.":"Click where the wall starts.";
     if(ui.tool==="room")return ui.chain?"Let go, or click, at the opposite corner. Press Escape to cancel.":"Press at one corner of the room and drag to the opposite corner.";
     if(ui.tool==="door"||ui.tool==="window")return ui.chain?"Click where the "+ui.tool+" ends.":"Click where the "+ui.tool+" starts.";
+    if(ui.tool==="area")return "Click each corner. Double-click, Enter or click the first corner to close. Escape cancels.";
     if(ui.tool==="light")return "Click the map to put a light there.";
-    if(ui.tool==="delete")return "Click a wall, door, window or light to remove it.";
-    return ui.selection?"Drag it to move it, or drag one end. Arrow keys move it one step.":"Click a wall, door, window or light to select it.";
+    if(ui.tool==="delete")return "Click a wall, door, window, light or area to remove it.";
+    if(ui.selection?.kind==="area")return "Drag the area or one corner. Arrow keys move the area one step.";
+    return ui.selection?"Drag it to move it, or drag one end. Arrow keys move it one step.":"Click a wall, door, window, light or area to select it.";
   }
   // A secret door is one that is closed: once opened it is a door like any other.
   const isSecret=d=>d.secret===true&&d.state==="closed";
@@ -438,15 +507,16 @@
     const r=resolve(S.doc,S.ui.selection);
     let selection=null;
     if(r){
-      const segment=r.kind!=="light";
-      selection={kind:r.kind,label:NAMES[r.kind]+" selected"+(r.kind==="door"?" ("+doorWords(r.item)+")":r.item.blocks?" (one-way)":""),
-        wall:r.kind==="wall"?{oneWay:!!r.item.blocks}:null,
+      const segment=r.kind!=="light"&&r.kind!=="area";
+      selection={kind:r.kind,label:NAMES[r.kind]+" selected"+(r.kind==="area"?" ("+Object.keys(AREA_WORDS).filter(k=>r.item[k]).map(k=>AREA_WORDS[k]).join(", ")+")":r.kind==="door"?" ("+doorWords(r.item)+")":r.kind==="wall"&&r.item.blocksSight===false?" (stops movement only)":r.kind==="wall"&&r.item.blocksMovement===false?" (stops sight only)":r.item.blocks?" (one-way)":""),
+        ...(r.kind==="area"?{area:{label:r.item.label||"",difficultTerrain:r.item.difficultTerrain,obscured:r.item.obscured,hazard:r.item.hazard}}:{}),
+        wall:r.kind==="wall"?{oneWay:!!r.item.blocks,blocksSight:r.item.blocksSight!==false,blocksMovement:r.item.blocksMovement!==false}:null,
         convert:segment?["wall","door","window"].filter(k=>k!==r.kind):[],canSplit:r.kind==="wall",canSplitWindow:r.kind==="wall",
         door:r.kind==="door"?{state:r.item.state,label:r.item.state==="open"?"Close this door":"Open this door",
           locked:r.item.locked===true,secret:isSecret(r.item),canSecret:r.item.state==="closed"}:null,
         light:r.kind==="light"?{brightFeet:r.item.brightFeet,dimFeet:r.item.dimFeet,kind:lightKind(r.item.brightFeet,r.item.dimFeet)}:null};
     }
-    return {tool:S.ui.tool,snapMode:S.ui.snapMode,ambient:S.doc.current.vision.ambient,brightFeet:S.ui.brightFeet,dimFeet:S.ui.dimFeet,lightKind:lightKind(S.ui.brightFeet,S.ui.dimFeet),
+    return {tool:S.ui.tool,snapMode:S.ui.snapMode,openingSquares:S.ui.openingSquares,ambient:S.doc.current.vision.ambient,brightFeet:S.ui.brightFeet,dimFeet:S.ui.dimFeet,lightKind:lightKind(S.ui.brightFeet,S.ui.dimFeet),
       canUndo:S.doc.past.length>0,canRedo:S.doc.future.length>0,
       canOutline:uncoveredWalls(S,Shapes.outline(0)).length>0,selection,hint:hint(S),status:status(S)};
   }
@@ -492,8 +562,8 @@
     const line=(kind,s,index,extra)=>out.push({shape:"line",role:kind,index,x1:s.a.x*g.width,y1:s.a.y*g.height,x2:s.b.x*g.width,y2:s.b.y*g.height,
       stroke:COLOURS[kind],width:kind==="door"?4:3,dash:"",selected:!!selection&&selection.kind===kind&&selection.index===index,...extra});
     vision.walls.forEach((s,i)=>{
-      line("wall",s,i);
-      if(!s.blocks)return;
+      line("wall",s,i,{dash:s.blocksSight===false?"14 5":s.blocksMovement===false?"1 5":""});
+      if(!s.blocks||s.blocksSight===false)return;
       // a one-way wall: a short tick from its middle, on the side it cannot be seen through from (engine/one-way.js: left
       // and right of the way from a to b, in the picture, where y grows downwards)
       const dx=(s.b.x-s.a.x)*g.width,dy=(s.b.y-s.a.y)*g.height,len=Math.hypot(dx,dy)||1,side=(s.blocks==="left"?1:-1)*TICK_PX/z;
@@ -505,6 +575,10 @@
   }
   function drawList(S,env){
     const g=env.grid,z=scale(env),v=S.doc.current.vision,ui=S.ui,out=[],sel=resolve(S.doc,ui.selection);
+    areas(S.doc).forEach((a,index)=>{
+      const colour=a.hazard?"#ff4d4d":a.obscured?"#64748b":"#ffb020",selected=sel?.kind==="area"&&sel.index===index;
+      out.push({shape:"polygon",role:"area",index,points:a.points.map(p=>({x:p.x*g.width,y:p.y*g.height})),stroke:colour,fill:colour,width:selected?4:2,dash:a.obscured?"9 4":"",selected});
+    });
     v.lights.forEach((l,index)=>{
       const cx=l.position.x*g.width,cy=l.position.y*g.height,selected=!!sel&&sel.kind==="light"&&sel.index===index;
       out.push({shape:"circle",role:"dim",index,cx,cy,r:feetToPx(l.dimFeet,g),stroke:COLOURS.light,width:1.5,dash:"8 6",fill:"none"});
@@ -512,9 +586,14 @@
       out.push({shape:"circle",role:"light",index,cx,cy,r:6/z,stroke:selected?COLOURS.selected:COLOURS.under,width:selected?3:1.5,dash:"",fill:COLOURS.light,selected});
     });
     segmentShapes(out,v,g,sel,z);
-    if(sel&&sel.kind!=="light")for(const end of ["a","b"])
+    if(sel?.kind==="area")sel.item.points.forEach((p,end)=>out.push({shape:"circle",role:"handle",end,cx:p.x*g.width,cy:p.y*g.height,r:5/z,stroke:COLOURS.under,width:1.5,dash:"",fill:COLOURS.selected}));
+    if(sel&&sel.kind!=="light"&&sel.kind!=="area")for(const end of ["a","b"])
       out.push({shape:"circle",role:"handle",end,cx:sel.item[end].x*g.width,cy:sel.item[end].y*g.height,r:5/z,stroke:COLOURS.under,width:1.5,dash:"",fill:COLOURS.selected});
-    if(ui.chain){
+    if(ui.chain&&ui.tool==="area"){
+      const pts=ui.hover?[...ui.chain,ui.hover]:ui.chain;
+      for(let i=1;i<pts.length;i++)out.push({shape:"line",role:"area-preview",x1:pts[i-1].x*g.width,y1:pts[i-1].y*g.height,x2:pts[i].x*g.width,y2:pts[i].y*g.height,stroke:COLOURS.door,width:2,dash:"6 6"});
+      for(const p of ui.chain)out.push({shape:"circle",role:"area-corner",cx:p.x*g.width,cy:p.y*g.height,r:4/z,stroke:COLOURS.under,width:1.5,dash:"",fill:COLOURS.door});
+    }else if(ui.chain){
       const x=ui.chain.x*g.width,y=ui.chain.y*g.height,room=ui.tool==="room",colour=COLOURS[room?"wall":ui.tool]||COLOURS.selected;
       const preview=(a,b)=>out.push({shape:"line",role:"preview",x1:a.x*g.width,y1:a.y*g.height,x2:b.x*g.width,y2:b.y*g.height,stroke:colour,width:2,dash:"6 6",selected:false});
       if(ui.hover&&!same(ui.hover,ui.chain)){ // the Room tool shows all four walls of the box
@@ -546,6 +625,7 @@
     const n=v=>Math.round(v*100)/100, fixed=' vector-effect="non-scaling-stroke"';
     const stroke=(colour,width,dash)=>' fill="none" stroke="'+colour+'" stroke-width="'+width+'"'+(dash?' stroke-dasharray="'+dash+'"':"")+' stroke-linecap="round"'+fixed;
     return list.map(d=>{
+      if(d.shape==="polygon")return '<polygon points="'+d.points.map(p=>n(p.x)+","+n(p.y)).join(" ")+'" fill="'+d.fill+'" fill-opacity="0.22" stroke="'+d.stroke+'" stroke-width="'+d.width+'"'+(d.dash?' stroke-dasharray="'+d.dash+'"':"")+fixed+"/>";
       if(d.shape==="line"){
         const at=' x1="'+n(d.x1)+'" y1="'+n(d.y1)+'" x2="'+n(d.x2)+'" y2="'+n(d.y2)+'"',width=d.width+(d.selected?2:0);
         return "<line"+at+stroke(d.selected?COLOURS.selected:COLOURS.under,width+3,"")+"/><line"+at+stroke(d.stroke,width,d.dash)+"/>";
@@ -564,6 +644,13 @@
     const kept={edit:null,saved:null}; // the last room check of the editor's document and of the saved setup
     const dm=()=>{try{return host.isDM()===true;}catch{return false;}};
     const draw=()=>{try{host.render();}catch(e){if(typeof console==="object")console.error(e);}};
+    function readPreferences(){
+      try{return preferences(JSON.parse(host.readPreference(PREFERENCE_KEY)));}catch{return preferences();}
+    }
+    function remember(before,after){
+      const previous=JSON.stringify(preferences(before)),next=JSON.stringify(preferences(after));
+      if(previous!==next)try{host.writePreference(PREFERENCE_KEY,next);}catch{}
+    }
     async function load(url){
       const r=await host.fetch("/api/map-configuration?map="+encodeURIComponent(url),{headers:host.headers()});
       if(!r.ok)throw Error((await r.text()).trim()||"The room's setup could not be read.");
@@ -577,7 +664,7 @@
     // What is saved: the editor's walls, doors, windows and lights, and the grid calibration exactly as the server holds
     // it now (the alignment tools own it; the editor never changes it).
     function envelope(s){
-      const out={...Core.toEnvelope(s.S.doc,s.url)};
+      const out={...Core.toEnvelope(s.S.doc,s.url),terrain:areas(s.S.doc)};
       const held=c.latest&&c.latest.url===s.url?c.latest.configuration:undefined;
       const grid=held===undefined?s.S.doc.current.grid:held&&held.grid;
       delete out.grid;
@@ -594,7 +681,7 @@
         const v=await load(url);
         if(host.viewMap()!==url||!dm())return false;
         c.latest={url,configuration:v.configuration||null};
-        c.session={url,S:start(v.configuration,url),saving:false};
+        c.session={url,S:start(v.configuration,url,readPreferences()),saving:false};
         host.opened(true);
         return true;
       }catch(e){c.notice="The editor could not open. "+plain(e);return false;}
@@ -604,10 +691,10 @@
       const s=c.session;
       if(!dm()||!s||s.saving)return;
       const next=step(s.S,ev,host.env());
-      if(next!==s.S){s.S=next;draw();}
+      if(next!==s.S){remember(s.S.ui,next.ui);s.S=next;draw();}
     };
     c.close=()=>{if(!c.session)return;c.session=null;host.opened(false);draw();};
-    c.save=async()=>{
+    c.save=async(keepEditing=false)=>{
       const s=c.session;
       if(!dm()||!s||s.saving)return false;
       let configuration;
@@ -618,7 +705,10 @@
         const v=await post(s.url,configuration);
         c.latest={url:s.url,configuration:v&&v.configuration||configuration};
         s.S=saved(s.S);s.saving=false;
-        if(c.session===s){c.notice="Walls and lights saved.";c.close();}
+        if(c.session===s){
+          if(keepEditing)draw();
+          else{c.notice="Walls and lights saved.";c.close();}
+        }
         if(host.viewMap()===s.url)host.refreshPanel(s.url);
         return true;
       }catch(e){ // refused: stay in the editor with the server's words
@@ -735,7 +825,7 @@
 (function(){
   if(typeof document!=="object"||typeof $!=="function"||typeof MapEditor!=="object")return;
   const part=k=>$("#mapEditor"+k);
-  if(!$("#board")||!$("#map")||!$("#stage")||["Open","Panel","Tools","Outline","Undo","Redo","Snap","Ambient","Bright","Dim","LightKind","Hint","Selection","Selected","SelBright","SelDim","SelLightKind","LightFields","DoorKinds","Locked","Secret","Status","Message","Notice","Save","Cancel","CheckSummary","CheckRows"].some(k=>!part(k)))return;
+  if(!$("#board")||!$("#map")||!$("#stage")||["Open","Panel","Tools","Outline","Undo","Redo","Snap","OpeningWidth","Ambient","Bright","Dim","LightKind","Hint","Selection","Selected","SelBright","SelDim","SelLightKind","LightFields","DoorKinds","Locked","Secret","WallKinds","OneWay","Flip","StopsSight","StopsMovement","AreaFields","AreaLabel","DifficultTerrain","Obscured","Hazard","Status","Message","Notice","Save","SaveKeep","Cancel","CheckSummary","CheckRows"].some(k=>!part(k)))return;
   const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");
   svg.setAttribute("id","mapEditorOverlay");svg.setAttribute("preserveAspectRatio","none");
   $("#board").appendChild(svg);
@@ -749,6 +839,7 @@
   const panel=MapEditor.controller({
     isDM:dm, viewMap:()=>viewMap(), headers:()=>({"X-Role":me.role,"X-Name":me.name}),
     fetch:(url,options)=>fetch(url,options), confirm:text=>confirm(text), env, render,
+    readPreference:key=>window.localStorage.getItem(key),writePreference:(key,value)=>window.localStorage.setItem(key,value),
     // where heroes arrive in this room: the campaign's room scene (encounter-controls.js reads it) on the grid tokens snap to
     arrival:()=>MapEditor.arrivalFor(typeof roomScene==="function"?roomScene():null,currentMapGrid()),
     refreshPanel:url=>{if(typeof refreshMapConfiguration==="function")refreshMapConfiguration(url,true);},
@@ -792,7 +883,7 @@
     const m=MapEditor.panelModel(s.S);
     for(const b of part("Tools").querySelectorAll("[data-tool]"))b.setAttribute("aria-pressed",String(b.dataset.tool===m.tool));
     able(part("Undo"),m.canUndo);able(part("Redo"),m.canRedo);able(part("Outline"),m.canOutline);
-    put(part("Snap"),m.snapMode);put(part("Ambient"),m.ambient);put(part("Bright"),m.brightFeet);put(part("Dim"),m.dimFeet);part("LightKind").value=m.lightKind;
+    put(part("Snap"),m.snapMode);put(part("OpeningWidth"),m.openingSquares);put(part("Ambient"),m.ambient);put(part("Bright"),m.brightFeet);put(part("Dim"),m.dimFeet);part("LightKind").value=m.lightKind;
     part("Hint").textContent=m.hint;
     part("Selection").hidden=!m.selection;
     if(m.selection){
@@ -807,11 +898,19 @@
       if(door){part("Locked").checked=door.locked;part("Secret").checked=door.secret;part("Secret").disabled=!door.canSecret;}
       const wall=m.selection.wall; // the selected wall's One-way box and its Flip side button
       part("WallKinds").hidden=!wall;
-      if(wall){part("OneWay").checked=wall.oneWay;part("Flip").disabled=!wall.oneWay;}
+      if(wall){
+        part("StopsSight").checked=wall.blocksSight;part("StopsMovement").checked=wall.blocksMovement;
+        part("OneWay").checked=wall.oneWay;part("OneWay").disabled=!wall.blocksSight;
+        part("Flip").disabled=!wall.blocksSight||!wall.oneWay;
+      }
+      const area=m.selection.area;
+      part("AreaFields").hidden=!area;
+      if(area){put(part("AreaLabel"),area.label);part("DifficultTerrain").checked=area.difficultTerrain;part("Obscured").checked=area.obscured;part("Hazard").checked=area.hazard;}
       part("LightFields").hidden=!m.selection.light;
       if(m.selection.light){put(part("SelBright"),m.selection.light.brightFeet);put(part("SelDim"),m.selection.light.dimFeet);part("SelLightKind").value=m.selection.light.kind;}
     }
     part("Status").textContent=m.status.text;part("Message").textContent=m.status.warning;
+    part("SaveKeep").disabled=s.saving;
     part("Save").disabled=s.saving;part("Save").textContent=s.saving?"Saving…":"Save walls and lights";
     if(to==="tools")for(const b of part("Tools").querySelectorAll("[data-tool]"))if(b.dataset.tool===m.tool)b.focus();
   }
@@ -845,12 +944,14 @@
   // the panel in the Map tab
   part("Open").onclick=()=>panel.open();
   part("Save").onclick=()=>panel.save();
+  part("SaveKeep").onclick=()=>panel.save(true);
   part("Cancel").onclick=()=>panel.cancel();
   part("Tools").addEventListener("click",e=>{const b=e.target.closest("[data-tool]");if(b)panel.dispatch({type:"tool",tool:b.dataset.tool});});
   part("Outline").onclick=()=>panel.dispatch({type:"outline"});
   part("Undo").onclick=()=>panel.dispatch({type:"undo"});
   part("Redo").onclick=()=>panel.dispatch({type:"redo"});
   part("Snap").onchange=e=>panel.dispatch({type:"snap",mode:e.target.value});
+  part("OpeningWidth").onchange=e=>panel.dispatch({type:"openingWidth",squares:Number(e.target.value)});
   part("Ambient").onchange=e=>panel.dispatch({type:"ambient",value:e.target.value});
   const number=field=>field.value.trim()===""?NaN:Number(field.value);
   part("Bright").onchange=part("Dim").onchange=()=>panel.dispatch({type:"radii",brightFeet:number(part("Bright")),dimFeet:number(part("Dim"))});
@@ -865,6 +966,10 @@
   part("SelLightKind").onchange=()=>chooseLightKind("SelLightKind","SelBright","SelDim");
   part("Locked").onchange=e=>panel.dispatch({type:"doorFlag",flag:"locked",value:!!e.target.checked});
   part("Secret").onchange=e=>panel.dispatch({type:"doorFlag",flag:"secret",value:!!e.target.checked});
+  part("AreaLabel").onchange=e=>panel.dispatch({type:"areaLabel",value:e.target.value});
+  for(const [field,flag] of [["DifficultTerrain","difficultTerrain"],["Obscured","obscured"],["Hazard","hazard"]])part(field).onchange=e=>panel.dispatch({type:"areaFlag",flag,value:!!e.target.checked});
+  part("StopsSight").onchange=e=>panel.dispatch({type:"wallFlag",flag:"blocksSight",value:!!e.target.checked});
+  part("StopsMovement").onchange=e=>panel.dispatch({type:"wallFlag",flag:"blocksMovement",value:!!e.target.checked});
   part("OneWay").onchange=e=>panel.dispatch({type:"oneWay",value:!!e.target.checked});
   part("Selection").addEventListener("click",e=>{
     const b=e.target.closest("[data-action]");
@@ -881,13 +986,16 @@
   // the keyboard: tool letters, undo and redo, Delete, Escape and the arrow keys, but never while typing in a field
   document.addEventListener("keydown",e=>{
     if(!panel.session)return;
+    if(dm()&&(e.ctrlKey||e.metaKey)&&!e.altKey&&!e.shiftKey&&String(e.key).toLowerCase()==="s"){
+      e.preventDefault();panel.save(true);return;
+    }
     const at=document.activeElement,tag=at&&at.tagName||"",typing=/INPUT|TEXTAREA|SELECT/.test(tag);
     if($("#sheet")&&!$("#sheet").hidden)return;
     if(e.key===" "){if(!typing&&tag!=="BUTTON"){space=true;e.preventDefault();}return;}
     if(e.key==="Alt"){e.preventDefault();return;} // Alt only switches snapping off; it must not open the browser's menu
     if(typing&&e.key!=="Escape")return;
     const ev=MapEditor.keyEvent(e.key,{ctrl:e.ctrlKey||e.metaKey,shift:e.shiftKey,alt:e.altKey});
-    if(!ev)return;
+    if(!ev||ev.type==="finishArea"&&panel.session.S.ui.tool!=="area")return;
     e.preventDefault();panel.dispatch(ev);
   });
   document.addEventListener("keyup",e=>{

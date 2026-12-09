@@ -187,7 +187,7 @@ test("the editor: a box and a button for a selected wall, one undo step each, an
   assert.equal(Editor.panelModel(S).selection.wall, null, "a door has no such box");
   assert.equal(send(S, { type: "oneWay", value: true }), S); assert.equal(send(S, { type: "flip" }), S);
   S = send(S, { type: "pick", kind: "wall", index: 0 });
-  assert.deepEqual(Editor.panelModel(S).selection.wall, { oneWay: false });
+  assert.deepEqual(Editor.panelModel(S).selection.wall, { oneWay: false, blocksSight: true, blocksMovement: true });
   assert.equal(Editor.panelModel(S).selection.label, "Wall selected");
   assert.equal(send(S, { type: "flip" }), S, "an ordinary wall has no side to flip");
   assert.equal(send(S, { type: "oneWay", value: false }), S);
@@ -196,7 +196,7 @@ test("the editor: a box and a button for a selected wall, one undo step each, an
   S = send(S, { type: "oneWay", value: true });
   assert.deepEqual(wall(), rail("left")); assert.equal(S.doc.past.length, 1); assert.equal(Editor.dirty(S), true);
   assert.equal(send(S, { type: "oneWay", value: true }), S, "already set: no new undo step");
-  assert.deepEqual(Editor.panelModel(S).selection.wall, { oneWay: true });
+  assert.deepEqual(Editor.panelModel(S).selection.wall, { oneWay: true, blocksSight: true, blocksMovement: true });
   assert.equal(Editor.panelModel(S).selection.label, "Wall selected (one-way)");
   assert.deepEqual(Editor.drawList(S, env).filter(d => d.role !== "one-way"), before, "everything else is drawn as it was");
   // the tick starts on the wall's middle and ends on the side that cannot see through
