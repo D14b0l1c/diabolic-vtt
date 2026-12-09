@@ -95,6 +95,18 @@
     if(typeof value!=="boolean")throw new TypeError("One-way must be on or off");
     return edit(doc,s=>{const r=refOf(s,{kind:"wall",index}),{blocks,...item}=r.item;r.list[r.index]=value?{...item,blocks:blocks||"left"}:item;});
   }
+  // Wall properties default to true; only false is stored, as in the engine.
+  function setWallFlag(doc,index,flag,value){
+    if(!["blocksSight","blocksMovement"].includes(flag))throw new TypeError("Unknown wall setting");
+    if(typeof value!=="boolean")throw new TypeError("Wall setting must be on or off");
+    const wall=refOf(doc.current,{kind:"wall",index}).item;
+    if((wall[flag]!==false)===value)return doc;
+    if(!value&&wall[flag==="blocksSight"?"blocksMovement":"blocksSight"]===false)throw new RangeError("A wall must stop sight or movement.");
+    return edit(doc,s=>{
+      const r=refOf(s,{kind:"wall",index}),{[flag]:was,...item}=r.item;
+      r.list[r.index]=value?item:{...item,[flag]:false};
+    });
+  }
   function flipOneWay(doc,index){
     return edit(doc,s=>{
       const r=refOf(s,{kind:"wall",index});
@@ -211,5 +223,5 @@
     return MapConfiguration?MapConfiguration.validateEnvelope(e,url):e;
   }
   function budget(doc){const V=engine();return V?V.complexity(doc.current.vision):null;}
-  return Object.freeze({create,addSegment,addSegments,addLight,moveEndpoint,moveSegment,moveLight,remove,setDoorState,setDoorFlag,setOneWay,flipOneWay,setAmbient,convertSegment,splitSegment,snap,hitTest,undo,redo,toEnvelope,budget});
+  return Object.freeze({create,addSegment,addSegments,addLight,moveEndpoint,moveSegment,moveLight,remove,setDoorState,setDoorFlag,setOneWay,setWallFlag,flipOneWay,setAmbient,convertSegment,splitSegment,snap,hitTest,undo,redo,toEnvelope,budget});
 });

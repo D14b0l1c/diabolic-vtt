@@ -255,6 +255,8 @@ Ordinary walls stop both sight (including light) and player movement. A wall can
 
 The room check and the room setup table use movement-blocking walls as physical room boundaries. Existing saved walls keep their usual behavior.
 
+Select a wall and use **Stops sight** and **Stops movement** to choose what it stops; both are ticked for an ordinary wall and at least one must remain ticked. A red long-dashed wall stops movement only, and a red dotted wall stops sight only. One-way controls apply only while sight is stopped. Undo and Redo cover these changes.
+
 ## See the map as a hero
 
 In the **Map** tab, under the vision checkbox, the list **See the map as** holds **Everyone (DM view)** and every hero with a token in the room you are viewing. A hero whose token is hidden or in another room is not listed.

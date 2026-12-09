@@ -207,8 +207,9 @@
       if(!forward)parts.reverse();
       for(const [p,q] of parts){
         doc=Core.addSegment(doc,"wall",p,q);
+        const index=doc.current.vision.walls.length-1;
+        for(const flag of ["blocksSight","blocksMovement"])if(s[flag]===false)doc=Core.setWallFlag(doc,index,flag,false);
         if(s.blocks){
-          const index=doc.current.vision.walls.length-1;
           doc=Core.setOneWay(doc,index,true);
           if(s.blocks==="right")doc=Core.flipOneWay(doc,index);
         }
@@ -340,14 +341,20 @@
         if(!r||r.kind!=="door"||!["locked","secret"].includes(ev.flag)||(r.item[ev.flag]===true)===(ev.value===true))return S;
         return {doc:Core.setDoorFlag(doc,r.id,ev.flag,ev.value===true),ui};
       }
+      case "wallFlag": {
+        const r=resolve(doc,ui.selection);
+        if(!r||r.kind!=="wall")return S;
+        const next=Core.setWallFlag(doc,r.index,ev.flag,ev.value);
+        return next===doc?S:{doc:next,ui};
+      }
       case "oneWay": { // the selected wall's One-way box
         const r=resolve(doc,ui.selection);
-        if(!r||r.kind!=="wall"||!!r.item.blocks===(ev.value===true))return S;
+        if(!r||r.kind!=="wall"||r.item.blocksSight===false||!!r.item.blocks===(ev.value===true))return S;
         return {doc:Core.setOneWay(doc,r.index,ev.value===true),ui};
       }
       case "flip": { // the side the selected one-way wall blocks from
         const r=resolve(doc,ui.selection);
-        if(!r||r.kind!=="wall"||!r.item.blocks)return S;
+        if(!r||r.kind!=="wall"||r.item.blocksSight===false||!r.item.blocks)return S;
         return {doc:Core.flipOneWay(doc,r.index),ui};
       }
       case "lightRadii": { // the core has no radius edit: the light is put back with its new reach, as one undo step
@@ -451,8 +458,8 @@
     let selection=null;
     if(r){
       const segment=r.kind!=="light";
-      selection={kind:r.kind,label:NAMES[r.kind]+" selected"+(r.kind==="door"?" ("+doorWords(r.item)+")":r.item.blocks?" (one-way)":""),
-        wall:r.kind==="wall"?{oneWay:!!r.item.blocks}:null,
+      selection={kind:r.kind,label:NAMES[r.kind]+" selected"+(r.kind==="door"?" ("+doorWords(r.item)+")":r.kind==="wall"&&r.item.blocksSight===false?" (stops movement only)":r.kind==="wall"&&r.item.blocksMovement===false?" (stops sight only)":r.item.blocks?" (one-way)":""),
+        wall:r.kind==="wall"?{oneWay:!!r.item.blocks,blocksSight:r.item.blocksSight!==false,blocksMovement:r.item.blocksMovement!==false}:null,
         convert:segment?["wall","door","window"].filter(k=>k!==r.kind):[],canSplit:r.kind==="wall",canSplitWindow:r.kind==="wall",
         door:r.kind==="door"?{state:r.item.state,label:r.item.state==="open"?"Close this door":"Open this door",
           locked:r.item.locked===true,secret:isSecret(r.item),canSecret:r.item.state==="closed"}:null,
@@ -504,8 +511,8 @@
     const line=(kind,s,index,extra)=>out.push({shape:"line",role:kind,index,x1:s.a.x*g.width,y1:s.a.y*g.height,x2:s.b.x*g.width,y2:s.b.y*g.height,
       stroke:COLOURS[kind],width:kind==="door"?4:3,dash:"",selected:!!selection&&selection.kind===kind&&selection.index===index,...extra});
     vision.walls.forEach((s,i)=>{
-      line("wall",s,i);
-      if(!s.blocks)return;
+      line("wall",s,i,{dash:s.blocksSight===false?"14 5":s.blocksMovement===false?"1 5":""});
+      if(!s.blocks||s.blocksSight===false)return;
       // a one-way wall: a short tick from its middle, on the side it cannot be seen through from (engine/one-way.js: left
       // and right of the way from a to b, in the picture, where y grows downwards)
       const dx=(s.b.x-s.a.x)*g.width,dy=(s.b.y-s.a.y)*g.height,len=Math.hypot(dx,dy)||1,side=(s.blocks==="left"?1:-1)*TICK_PX/z;
@@ -757,7 +764,7 @@
 (function(){
   if(typeof document!=="object"||typeof $!=="function"||typeof MapEditor!=="object")return;
   const part=k=>$("#mapEditor"+k);
-  if(!$("#board")||!$("#map")||!$("#stage")||["Open","Panel","Tools","Outline","Undo","Redo","Snap","OpeningWidth","Ambient","Bright","Dim","LightKind","Hint","Selection","Selected","SelBright","SelDim","SelLightKind","LightFields","DoorKinds","Locked","Secret","Status","Message","Notice","Save","SaveKeep","Cancel","CheckSummary","CheckRows"].some(k=>!part(k)))return;
+  if(!$("#board")||!$("#map")||!$("#stage")||["Open","Panel","Tools","Outline","Undo","Redo","Snap","OpeningWidth","Ambient","Bright","Dim","LightKind","Hint","Selection","Selected","SelBright","SelDim","SelLightKind","LightFields","DoorKinds","Locked","Secret","WallKinds","OneWay","Flip","StopsSight","StopsMovement","Status","Message","Notice","Save","SaveKeep","Cancel","CheckSummary","CheckRows"].some(k=>!part(k)))return;
   const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");
   svg.setAttribute("id","mapEditorOverlay");svg.setAttribute("preserveAspectRatio","none");
   $("#board").appendChild(svg);
@@ -830,7 +837,11 @@
       if(door){part("Locked").checked=door.locked;part("Secret").checked=door.secret;part("Secret").disabled=!door.canSecret;}
       const wall=m.selection.wall; // the selected wall's One-way box and its Flip side button
       part("WallKinds").hidden=!wall;
-      if(wall){part("OneWay").checked=wall.oneWay;part("Flip").disabled=!wall.oneWay;}
+      if(wall){
+        part("StopsSight").checked=wall.blocksSight;part("StopsMovement").checked=wall.blocksMovement;
+        part("OneWay").checked=wall.oneWay;part("OneWay").disabled=!wall.blocksSight;
+        part("Flip").disabled=!wall.blocksSight||!wall.oneWay;
+      }
       part("LightFields").hidden=!m.selection.light;
       if(m.selection.light){put(part("SelBright"),m.selection.light.brightFeet);put(part("SelDim"),m.selection.light.dimFeet);part("SelLightKind").value=m.selection.light.kind;}
     }
@@ -891,6 +902,8 @@
   part("SelLightKind").onchange=()=>chooseLightKind("SelLightKind","SelBright","SelDim");
   part("Locked").onchange=e=>panel.dispatch({type:"doorFlag",flag:"locked",value:!!e.target.checked});
   part("Secret").onchange=e=>panel.dispatch({type:"doorFlag",flag:"secret",value:!!e.target.checked});
+  part("StopsSight").onchange=e=>panel.dispatch({type:"wallFlag",flag:"blocksSight",value:!!e.target.checked});
+  part("StopsMovement").onchange=e=>panel.dispatch({type:"wallFlag",flag:"blocksMovement",value:!!e.target.checked});
   part("OneWay").onchange=e=>panel.dispatch({type:"oneWay",value:!!e.target.checked});
   part("Selection").addEventListener("click",e=>{
     const b=e.target.closest("[data-action]");
