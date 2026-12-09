@@ -59,7 +59,8 @@
     if(step.key==="outerWalls"&&n)return {text:mark+" "+n+" of 4",title};
     return {text:COUNTED.includes(step.key)&&n?mark+" "+n:mark,title};
   }
-  function findingsCell(findings){
+  function findingsCell(findings,setupState){
+    if(setupState==="missing")return {text:"?",title:"Not set up yet."};
     if(!Array.isArray(findings)||findings.some(f=>!f||typeof f.message!=="string"))return {text:"?",title:"No readable room setup."};
     const n=findings.length;
     return n?{text:String(n),title:n+(n===1?" finding":" findings")+"; select to read."}:{text:"–",title:"No likely mistakes found"};
@@ -86,14 +87,15 @@
     }
     return "The basic setup steps are complete; review any findings and optional features as needed.";
   }
-  const FILTERS=Object.freeze([["all","All rooms"],["work","Needs work"],["findings","With findings"],["unreadable","Unreadable"]].map(Object.freeze));
+  const FILTERS=Object.freeze([["all","All rooms"],["work","Needs work"],["findings","With findings"],["unreadable","Unreadable"],["missing","Not set up yet"]].map(Object.freeze));
   function matchesRoom(room,filter){
     if(filter==="work")return NEXT.some(([key])=>{
       const s=list(room&&room.steps).find(x=>x&&x.key===key);
       return !s||(s.notNeeded!==true&&(s.done!==true||!whole(s.count)));
     });
     if(filter==="findings")return Array.isArray(room&&room.findings)&&room.findings.length>0;
-    if(filter==="unreadable")return !Array.isArray(room&&room.findings);
+    if(filter==="unreadable")return room?.setupState==="unreadable";
+    if(filter==="missing")return room?.setupState==="missing";
     return true;
   }
   function filterNote(answer,filter){
@@ -110,7 +112,7 @@
       const c=cell(steps.find(s=>s&&s.key===key));
       lines.push(label+": "+c.text+(c.title?" — "+c.title:""));
     }
-    const f=findingsCell(room&&room.findings);
+    const f=findingsCell(room&&room.findings,room&&room.setupState);
     lines.push("Findings: "+(f.text==="?"||f.text==="–"?f.title:f.text));
     if(f.text!=="?"&&f.text!=="–")for(const item of room.findings)lines.push("- "+item.message);
     return lines.join("\n");
@@ -118,7 +120,7 @@
   function allRoomsReport(answer,filter="all"){
     const maps=list(answer&&answer.maps).filter(m=>m&&typeof m==="object"),sums=list(answer&&answer.summary&&answer.summary.maps);
     return [[overall(answer),REPORT_WARNING,filterNote(answer,filter)].filter(Boolean).join("\n"),...maps.map(m=>m.findings===null||m.findings===undefined?
-      String(m.name||"")+": No readable room setup.":
+      String(m.name||"")+": "+findingsCell(m.findings,m.setupState).title:
       roomReport(m,sums.find(s=>s&&s.map===m.map),false))].join("\n\n");
   }
   function overall(answer){
@@ -245,7 +247,7 @@
     return td;
   }
   function findings(room){
-    const c=MapSetupsUI.findingsCell(room.findings),td=make("td",c.text,c.title);
+    const c=MapSetupsUI.findingsCell(room.findings,room.setupState),td=make("td",c.text,c.title);
     if(c.text==="?"||c.text==="–")return td;
     td.textContent="";
     const b=make("button",c.text,c.title);
