@@ -235,7 +235,7 @@
       if(key==="doors"){
         lines.push(doorCountLine(room));
         for(const d of list(room?.doorDetails?.hidden))if(d&&typeof d.id==="string")
-          lines.push("- "+d.id+": "+(Number.isInteger(d.col)&&Number.isInteger(d.row)?"column "+d.col+", row "+d.row+".":"grid location unavailable."));
+          lines.push("- "+d.id+": "+(Number.isInteger(d.between)&&Number.isInteger(d.from)&&Number.isInteger(d.to)&&(d.axis==="vertical"||d.axis==="horizontal")?"between "+(d.axis==="vertical"?"column ":"row ")+d.between+" and "+(d.axis==="vertical"?"column ":"row ")+(d.between+1)+", "+(d.axis==="vertical"?"rows ":"columns ")+d.from+" to "+d.to+".":"grid location unavailable."));
       }
     }
     const f=findingsCell(room&&room.findings,room&&room.setupState);

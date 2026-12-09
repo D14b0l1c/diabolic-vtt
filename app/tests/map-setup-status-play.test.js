@@ -77,7 +77,7 @@ test("the DM is told every map in the order of the map list, with the steps of a
   assert.deepEqual(answer.maps.map(m => m.findings), [[], null, []]);
   assert.deepEqual(answer.maps.map(m => m.setupState), ["readable", "missing", "readable"]);
   assert.deepEqual(answer.maps.map(m => m.setupSource), ["override", null, "override"]);
-  assert.deepEqual(answer.maps.map(m => m.doorDetails), [{secret:1,locked:1,hidden:[{id:"hall-hidden",col:5,row:6}]},null,{secret:0,locked:0,hidden:[]}]);
+  assert.deepEqual(answer.maps.map(m => m.doorDetails), [{secret:1,locked:1,hidden:[{id:"hall-hidden",axis:"horizontal",between:6,from:5,to:6}]},null,{secret:0,locked:0,hidden:[]}]);
   assert.deepEqual(cellar.map(s => [s.key, s.done, s.count]), [["grid", false, 0], ["outerWalls", false, 0], ["innerWalls", false, 0], ["doors", false, 0], ["lights", false, 0],
     ["ambient", true, 1], ["oneWay", false, 0], ["vision", false, 0], ["pins", false, 0], ["areas", false, 0], ["terrain", false, 0]]);
   assert.deepEqual(byKey(cellar).oneWay, { key: "oneWay", done: false, count: 0, note: "Not needed for this room", notNeeded: true });
@@ -1252,7 +1252,7 @@ test("hidden and locked door counts follow the effective setup and grid, and sta
   const bytes=fs.readFileSync(image);bytes.writeUInt32BE(500,20);fs.writeFileSync(image,bytes);
   const campaign=envelope(HALL,{doors:[
     {...seg(.2,.3,.3,.3),state:"closed",secret:true,locked:true},
-    {...seg(.6,.6,.7,.6),state:"closed",secret:true},
+    {...seg(.35,.5,.35,.7),state:"closed",secret:true},
     {...seg(.8,.2,.9,.2),state:"closed",locked:true}
   ]},{doorIds:["hidden-one","hidden-two","locked-one"]});
   fs.writeFileSync(shipped,JSON.stringify(campaign));
@@ -1260,18 +1260,18 @@ test("hidden and locked door counts follow the effective setup and grid, and sta
   const read=async()=> (await told(f)).maps.find(m=>m.map===HALL);
   let room=await read();
   assert.equal(room.setupSource,"campaign");
-  assert.deepEqual(room.doorDetails,{secret:2,locked:2,hidden:[{id:"hidden-one",col:5,row:3},{id:"hidden-two",col:13,row:6}]});
+  assert.deepEqual(room.doorDetails,{secret:2,locked:2,hidden:[{id:"hidden-one",axis:"horizontal",between:3,from:5,to:6},{id:"hidden-two",axis:"vertical",between:7,from:6,to:7}]});
   const override=envelope(HALL,{doors:[{...seg(.2,.3,.3,.3),state:"closed",secret:true}]},{doorIds:["override-hidden"]});
   override.grid={squareSizePx:40,offsetXPx:10,offsetYPx:10};
   await f.config({type:"save",url:HALL,configuration:override});
   room=await read();
   assert.equal(room.setupSource,"override");
-  assert.deepEqual(room.doorDetails,{secret:1,locked:0,hidden:[{id:"override-hidden",col:6,row:4}]});
+  assert.deepEqual(room.doorDetails,{secret:1,locked:0,hidden:[{id:"override-hidden",axis:"horizontal",between:4,from:6,to:7}]});
   fs.writeFileSync(f.configFile(HALL),"{");
   room=await read();assert.equal(room.setupSource,"campaign");assert.equal(room.doorDetails.secret,2);
   await f.dm({type:"grid",url:HALL,cols:0});
   room=await read();
-  assert.deepEqual(room.doorDetails,{secret:2,locked:2,hidden:[{id:"hidden-one",col:null,row:null},{id:"hidden-two",col:null,row:null}]});
+  assert.deepEqual(room.doorDetails,{secret:2,locked:2,hidden:[{id:"hidden-one",axis:null,between:null,from:null,to:null},{id:"hidden-two",axis:null,between:null,from:null,to:null}]});
   const screens=await f.players();
   for(const [,headers] of NOBODY){
     const response=await asked(f,headers);assert.equal(response.status,403);
@@ -1282,22 +1282,24 @@ test("hidden and locked door counts follow the effective setup and grid, and sta
   room=await read();assert.equal(room.doorDetails,null);
 });
 test("hidden-door filter and reports retain counts, ids and unavailable locations",async()=>{
-  const maps=ANSWER.maps.map((m,i)=>({...m,doorDetails:i===0?{secret:2,locked:1,hidden:[{id:"hidden-one",col:5,row:3},{id:"hidden-two",col:null,row:null}]}:i===1?{secret:0,locked:1,hidden:[]}:null}));
+  const maps=ANSWER.maps.map((m,i)=>({...m,doorDetails:i===0?{secret:3,locked:1,hidden:[{id:"hidden-one",axis:"horizontal",between:3,from:5,to:6},{id:"hidden-vertical",axis:"vertical",between:7,from:6,to:7},{id:"hidden-two",axis:null,between:null,from:null,to:null}]}:i===1?{secret:0,locked:1,hidden:[]}:null}));
   const answer={...ANSWER,maps},p=page({answer:[200,answer]});await p.press();
   const rows=p.rows().slice(1),col=1+KEYS.indexOf("doors");
-  assert.deepEqual(rows.map(tr=>tr.children[col].children[1].textContent),["Secret doors: 2; Locked doors: 1.","Secret doors: 0; Locked doors: 1.","Secret doors: ?; Locked doors: ?."]);
+  assert.deepEqual(rows.map(tr=>tr.children[col].children[1].textContent),["Secret doors: 3; Locked doors: 1.","Secret doors: 0; Locked doors: 1.","Secret doors: ?; Locked doors: ?."]);
   assert.deepEqual(maps.map(m=>UI.matchesRoom(m,"hiddenDoors")),[true,false,false]);
   p.show.value="hiddenDoors";p.show.onchange();
   assert.deepEqual(rows.map(tr=>tr.hidden),[false,true,true]);
   const report=UI.roomReport(maps[0],null);
-  assert.ok(report.includes("Secret doors: 2; Locked doors: 1."));
-  assert.ok(report.includes("- hidden-one: column 5, row 3."));
+  assert.ok(report.includes("Secret doors: 3; Locked doors: 1."));
+  assert.ok(report.includes("- hidden-one: between row 3 and row 4, columns 5 to 6."));
+  assert.ok(report.includes("- hidden-vertical: between column 7 and column 8, rows 6 to 7."));
   assert.ok(report.includes("- hidden-two: grid location unavailable."));
   const panel=p.block.children[3];panel.children[0].onclick();
   assert.equal(panel.children[1].value,UI.allRoomsReport(answer,"hiddenDoors"));
   assert.ok(panel.children[1].value.includes("Secret doors: 0; Locked doors: 1."));
   assert.ok(panel.children[1].value.includes("Attic: No readable room setup. (Unreadable)\nSecret doors: ?; Locked doors: ?."));
-  assert.ok(panel.children[1].value.includes("- hidden-one: column 5, row 3."));
+  assert.ok(panel.children[1].value.includes("- hidden-one: between row 3 and row 4, columns 5 to 6."));
+  assert.ok(panel.children[1].value.includes("- hidden-vertical: between column 7 and column 8, rows 6 to 7."));
   assert.equal(p.calls.length,1);
   await p.press();assert.equal(p.show.value,"hiddenDoors");
   assert.equal(p.calls.length,2);
