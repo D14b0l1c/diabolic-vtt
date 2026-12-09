@@ -30,12 +30,17 @@
   }
   // Every successful edit is one undo step. IDs are never recycled on undo
   // or on a new branch of history. References use current indices or IDs.
+  // Mirror vision-runtime obscuredConfig: every obscured polygon edge is a sight-only wall.
+  function effectiveVision(cur){
+    const edges=(cur.terrain||[]).filter(a=>a.obscured).flatMap(({points})=>points.map((a,i)=>({a,b:points[(i+1)%points.length],blocksMovement:false})));
+    return edges.length?{...cur.vision,walls:cur.vision.walls.concat(edges)}:cur.vision;
+  }
   function edit(doc,fn){
     const next=copy(doc.current);let serial=doc.nextId;
     const fresh=kind=>{let id;do{id=kind+"-"+serial++;}while(next.doorIds.includes(id)||next.lightIds.includes(id));return id;};
     fn(next,fresh);
     if(next.terrain){next.terrain=terrainSource().validate(next.terrain);if(!next.terrain.length)delete next.terrain;}
-    if(engine())engine().validateConfig(next.vision);
+    if(engine())engine().validateConfig(effectiveVision(next));
     return freeze({map:doc.map,current:freeze(next),past:[...doc.past,doc.current].slice(-LIMIT),future:[],nextId:serial});
   }
   function refOf(s,ref){
@@ -349,6 +354,7 @@
     if(!best)return null;const {rank,...result}=best;return result;
   }
   function toEnvelope(doc,url=doc.map){
+    if(engine())engine().validateConfig(effectiveVision(doc.current));
     const e={version:1,map:url,...copy(doc.current)};
     return MapConfiguration?MapConfiguration.validateEnvelope(e,url):e;
   }
@@ -373,6 +379,6 @@
     };
     return {doc:document(doc),saved:snapshot(saved),document,snapshot};
   }
-  function budget(doc){const V=engine();return V?V.complexity(doc.current.vision):null;}
+  function budget(doc){const V=engine();return V?V.complexity(effectiveVision(doc.current)):null;}
   return Object.freeze({create,addSegment,addSegments,addLight,addArea,changeArea,moveArea,moveCorner,moveEndpoint,moveSegment,moveLight,remove,setDoorState,setDoorFlag,setOneWay,setWallFlag,flipOneWay,setAmbient,convertSegment,splitSegment,snap,hitTest,undo,redo,toEnvelope,budget,refreshDoorStates,duplicate,moveGroup,removeGroup,setGroupProperties,duplicateGroup});
 });

@@ -310,3 +310,20 @@ test("group duplication shares one bounded offset, skips doors and refuses the w
  assert.throws(()=>E.duplicateGroup(full,refs,{dx:.05,dy:.1}),{message:"A room holds at most 64 terrain areas."});
  assert.equal(full.current.vision.walls.length,1);assert.equal(E.undo(next).current,d.current);
 });
+
+test("obscured edges count exactly as sight-only walls in the vision budget and cannot exceed limits",()=>{
+ const e=blank();e.vision.walls=Array.from({length:300},(_,i)=>({a:p(.01+i/400,.1),b:p(.01+i/400,.2)}));
+ const points=[p(.1,.5),p(.2,.5),p(.2,.6),p(.1,.6)];
+ let d=E.create(e);const clear=E.addArea(d,points,{difficultTerrain:true,obscured:false,hazard:false});
+ assert.deepEqual(E.budget(clear),E.budget(d));
+ const fog=E.changeArea(clear,0,{obscured:true});
+ const edges=points.map((a,i)=>({a,b:points[(i+1)%points.length],blocksMovement:false}));
+ assert.deepEqual(E.budget(fog),V.complexity({...e.vision,walls:e.vision.walls.concat(edges)}));
+ assert.equal(E.budget(fog).segments,304);assert.equal(E.toEnvelope(fog).vision.walls.length,300);
+ const limit=blank();limit.vision.walls=Array.from({length:498},(_,i)=>({a:p(.001+i/1000,.1),b:p(.001+i/1000,.2),blocksSight:false}));
+ const full=E.addArea(E.create(limit),points,{difficultTerrain:true,obscured:false,hazard:false});
+ assert.throws(()=>E.changeArea(full,0,{obscured:true}),/at most 500/);
+ const stored=E.create({...limit,terrain:[{points,difficultTerrain:false,obscured:true,hazard:false}]});
+ assert.throws(()=>E.toEnvelope(stored),/at most 500/);
+ assert.equal(full.current.terrain[0].obscured,false);
+});
