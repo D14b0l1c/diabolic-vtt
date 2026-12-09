@@ -463,12 +463,24 @@ test("wall notes distinguish sight-only and movement-only walls without changing
  const outer=outline.map((w,i)=>({...w,...(i===0?{blocksSight:false}:i===1?{blocksMovement:false}:{})}));
  const inner=[wall(p(.2,.2),p(.4,.2),{blocksSight:false}),wall(p(.2,.3),p(.4,.3),{blocksSight:false}),wall(p(.2,.4),p(.4,.4),{blocksMovement:false})];
  const s=byKey(status({grid,config:config({walls:[...outer,...inner]})}));
- assert.deepEqual(s.outerWalls,{key:"outerWalls",done:true,count:4,note:"4 of 4 picture edges have walls. 1 wall stops movement only. 1 wall stops sight only."});
- assert.deepEqual(s.innerWalls,{key:"innerWalls",done:true,count:3,note:"3 inner walls recorded. 2 walls stop movement only. 1 wall stops sight only."});
+ assert.deepEqual(s.outerWalls,{key:"outerWalls",done:false,count:3,note:"3 of 4 picture edges have walls. 1 wall stops movement only. 1 sight-only wall near the boundary (not counted)."});
+ assert.deepEqual(s.innerWalls,{key:"innerWalls",done:true,count:2,note:"2 inner walls recorded. 2 walls stop movement only. 1 sight-only wall (not counted)."});
  const inset=outer.map(w=>({...w,a:p(.1+.8*w.a.x,.1+.8*w.a.y),b:p(.1+.8*w.b.x,.1+.8*w.b.y)}));
  const t=byKey(status({grid,config:config({walls:[...inset,...inner]})}));
- assert.equal(t.outerWalls.note,"A closed outer wall is drawn inside the picture edge. 1 wall stops movement only. 1 wall stops sight only.");
- assert.deepEqual(t.innerWalls,s.innerWalls);
+ assert.deepEqual(t.outerWalls,{key:"outerWalls",done:false,count:0,note:"0 of 4 picture edges have walls."});
+ assert.deepEqual(t.innerWalls,{key:"innerWalls",done:true,count:5,note:"5 inner walls recorded. 3 walls stop movement only. 2 sight-only walls (not counted)."});
+ // A real physical shell still closes, even with a curtain over its edge
+ // and another curtain entirely outside the building.
+ const shell=inset.map(w=>({...w,blocksMovement:true}));
+ const curtain={...inset[1],blocksMovement:false};
+ const outside=wall(p(.02,.2),p(.02,.4),{blocksMovement:false});
+ const closed=byKey(status({grid,config:config({walls:[...shell,...inner,curtain,outside]})}));
+ assert.deepEqual(closed.outerWalls,{key:"outerWalls",done:true,count:4,note:"A closed outer wall is drawn inside the picture edge. 1 wall stops movement only. 1 sight-only wall near the boundary (not counted)."});
+ assert.deepEqual(closed.innerWalls,{key:"innerWalls",done:true,count:2,note:"2 inner walls recorded. 2 walls stop movement only. 2 sight-only walls (not counted)."});
+ const only=byKey(status({grid,config:config({walls:[inner[2]]})}));
+ assert.equal(only.innerWalls.done,false);
+ assert.equal(only.innerWalls.count,0);
+ assert.equal(only.innerWalls.note,"0 inner walls recorded. 1 sight-only wall (not counted).");
  const unknown=byKey(status({config:config({walls:inner})}));
  assert.equal(unknown.innerWalls.count,null);
  assert.equal(unknown.outerWalls.count,null);

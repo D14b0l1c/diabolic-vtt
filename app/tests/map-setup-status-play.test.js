@@ -290,7 +290,9 @@ test("saved terrain and wall properties reach the DM table without another colum
   await f.config({ type:"save", url:HALL, configuration });
   const answer = await told(f), s = byKey(answer.maps[0].steps);
   assert.equal(s.outerWalls.note,"4 of 4 picture edges have walls. 1 wall stops movement only.");
-  assert.equal(s.innerWalls.note,"2 inner walls recorded. 1 wall stops sight only.");
+  assert.equal(s.innerWalls.note,"1 inner wall recorded. 1 sight-only wall (not counted).");
+  assert.equal(s.innerWalls.count,1);
+  assert.deepEqual(answer.maps[0].steps,Status.status({map:HALL,config:configuration,grid:{width:1000,height:1000,squaresAcross:20}}).steps);
   assert.deepEqual(s.terrain,{key:"terrain",done:true,count:1,note:"1 terrain area recorded: 1 difficult terrain, 1 hazard, 0 obscured."});
   const p = page({answer:[200,answer]});
   await p.press();
