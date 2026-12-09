@@ -326,6 +326,7 @@
               <button class="mini" data-tool="area" aria-pressed="false">Area (A)</button>
               <button class="mini" data-tool="delete" aria-pressed="false">Delete (X)</button>
               <button class="mini" id="mapEditorOutline">Walls around the whole picture</button>
+              <button class="mini" id="mapEditorCloseChain" type="button" hidden>Close wall chain</button>
               <button class="mini" id="mapEditorUndo">Undo (Ctrl+Z)</button>
               <button class="mini" id="mapEditorRedo">Redo (Ctrl+Y)</button>
             </div>
@@ -338,6 +339,8 @@
               <label><input type="checkbox" id="mapEditorShowArea" checked> Terrain areas</label>
               <button class="mini" id="mapEditorShowAll" type="button">Show all</button>
             </div>
+            <label><input type="checkbox" id="mapEditorEndpointDiagnostics"> Show unconnected wall ends</label>
+            <small id="mapEditorEndpointCount" role="status"></small>
             <small id="mapEditorHint" class="hint"></small>
             <label>Snap to <select id="mapEditorSnap"><option value="crossing">Grid crossings</option><option value="half">Half squares</option><option value="centre">Square centres</option><option value="none">Off</option></select></label>
             <small class="hint">Hold Alt to switch snapping off for a moment. Hold Space and drag to move the map.</small>

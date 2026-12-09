@@ -1924,6 +1924,20 @@ function act(a) {
     }
     // a player's "End my turn": only while the named hero is the one whose turn it is; then exactly the DM's Next.
     // Read-only and private: the current owned token in this screen's room.
+    case "initDash": {
+      const denied={message:"You can only Dash on your own turn."};
+      const it=state.init[a.map],entry=it&&!it.waiting&&it.order[it.turn];
+      const t=entry&&state.tokens.find(t=>t.id===entry.tokenId&&t.map===a.map);
+      if(!t||t.id!==a.tokenId)return denied;
+      if(!dm){
+        const c=clientsForDoor(a.connection,who),hero=c&&doorHero(c);
+        if(!hero||hero.owner!==who||a.map!==(hero.room||state.map)||t.hidden)return denied;
+        if(t.sheetId!==hero.id&&companionHero(state.sheets.find(s=>s.id===t.sheetId))!==hero)return denied;
+      }
+      const message=combatMovement.dash(state,t,who,companionOwner,dm);
+      if(message.startsWith("Dash used."))save();
+      return {message};
+    }
     case "initMovementRemaining": {
       if(dm)return;
       const c=clientsForDoor(a.connection,who);

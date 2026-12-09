@@ -393,6 +393,28 @@
     });
     return best||hit;
   }
+  // A geometric endpoint diagnostic, not a claim that a room must be enclosed.
+  // T joins and connections to either kind of opening count even mid-span.
+  function looseWallEnds(doc){
+    const v=doc.current.vision,lines=["wall","door","window"].flatMap(kind=>v[KINDS[kind]].map((item,index)=>({kind,index,item})));
+    const on=(p,s)=>{
+      const dx=s.b.x-s.a.x,dy=s.b.y-s.a.y,len=Math.hypot(dx,dy);
+      const x=p.x-s.a.x,y=p.y-s.a.y,t=(x*dx+y*dy)/(len*len);
+      return Math.abs(dx*y-dy*x)<=1e-9*len&&t>=-1e-9&&t<=1+1e-9;
+    };
+    return lines.filter(r=>r.kind==="wall").flatMap(r=>["a","b"].filter(end=>!lines.some(other=>other!==r&&on(r.item[end],other.item))).map(end=>({kind:"wall",index:r.index,end,point:r.item[end]})));
+  }
+  const canCloseChain=ui=>ui.tool==="wall"&&ui.chain&&ui.wallStart&&ui.wallCorners>=3&&!same(ui.chain,ui.wallStart);
+  function closeChain(S,env){
+    const ui=S.ui;
+    if(!canCloseChain(ui))return S;
+    const a=ui.chain,b=ui.wallStart;
+    if(Math.hypot((a.x-b.x)*env.rect.width,(a.y-b.y)*env.rect.height)<SNAP_PX)throw new RangeError("The closing wall would be shorter than the snap distance.");
+    const fresh=uncoveredWalls(S,[{a,b}]);
+    if(!fresh.length)return {doc:S.doc,ui:{...ui,chain:null,hover:null,wallStart:null,wallCorners:0,message:"The closing wall is already there."}};
+    const next=Core.addSegments(S.doc,"wall",fresh,WALL_PRESETS[ui.wallKind]);
+    return {doc:next,ui:{...ui,chain:null,hover:null,wallStart:null,wallCorners:0}};
+  }
   function finishArea(S){
     if(S.ui.tool!=="area"||!S.ui.chain)return S;
     const doc=Core.addArea(S.doc,S.ui.chain,AREA_PRESETS[S.ui.areaKind]);
@@ -506,6 +528,8 @@
       }
       case "split": return splitOpening(S,env,"door");
       case "splitWindow": return splitOpening(S,env,"window");
+      case "closeChain": return closeChain(S,env);
+      case "endpointDiagnostics": return {doc,ui:{...ui,endpointDiagnostics:ev.show===true}};
       case "outline": return addWalls(S,Shapes.outline(0),"The walls around the whole picture are already there.");
       case "door": { // open or close the selected door
         const r=resolve(doc,ui.selection);
@@ -574,14 +598,14 @@
         }
         if(ui.tool==="wall"||ui.tool==="door"||ui.tool==="window"){
           const p=snapPoint(S,raw,env,ev.alt,true,{wallBodies:true});
-          if(!ui.chain)return {doc,ui:{...ui,chain:p,hover:p,selection:null,grab:null}};
+          if(!ui.chain)return {doc,ui:{...ui,chain:p,hover:p,selection:null,grab:null,...(ui.tool==="wall"?{wallStart:p,wallCorners:1}:{})}};
           if(same(p,ui.chain))return S; // the second press of a double-click
           if(ui.tool!=="wall"){
             const next=cutOpening(S,env,ui.tool,{a:ui.chain,b:p},false);
             return {doc:next.doc,ui:{...next.ui,chain:null,hover:p}};
           }
           const next=Core.addSegment(doc,"wall",ui.chain,p,WALL_PRESETS[ui.wallKind]);
-          return {doc:next,ui:{...ui,chain:p,hover:p}}; // only walls go on from their last corner
+          return {doc:next,ui:{...ui,chain:p,hover:p,wallCorners:(ui.wallCorners||1)+1}}; // only walls go on from their last corner
         }
         if(ui.tool==="room"){ // the first corner; a later press only moves the preview, the walls are added on letting go
           const p=snapPoint(S,raw,env,ev.alt,true);
@@ -694,7 +718,7 @@
     }
     return {tool:S.ui.tool,snapMode:S.ui.snapMode,openingSquares:S.ui.openingSquares,wallKind:S.ui.wallKind,areaKind:S.ui.areaKind,ambient:S.doc.current.vision.ambient,brightFeet:S.ui.brightFeet,dimFeet:S.ui.dimFeet,lightKind:lightKind(S.ui.brightFeet,S.ui.dimFeet),
       canUndo:S.doc.past.length>0,canRedo:S.doc.future.length>0,
-      canOutline:uncoveredWalls(S,Shapes.outline(0)).length>0,selection,hint:hint(S),status:status(S)};
+      canOutline:uncoveredWalls(S,Shapes.outline(0)).length>0,canCloseChain:!!canCloseChain(S.ui),looseEnds:S.ui.endpointDiagnostics?looseWallEnds(S.doc).length:null,selection,hint:hint(S),status:status(S)};
   }
 
   // ---------- the room check ----------
@@ -788,6 +812,9 @@
         else preview(ui.chain,ui.hover);
       }
       out.push({shape:"circle",role:"start",cx:x,cy:y,r:4/z,stroke:COLOURS.under,width:1.5,dash:"",fill:colour});
+    }
+    if(ui.endpointDiagnostics&&visible(ui,"wall"))for(const e of looseWallEnds(S.doc)){
+      out.push({shape:"circle",role:"loose-end",index:e.index,cx:e.point.x*g.width,cy:e.point.y*g.height,r:7/z,stroke:COLOURS.door,width:2,dash:"",fill:"none"});
     }
     return out.filter(d=>visible(ui,d.role==="one-way"?"wall":["bright","dim"].includes(d.role)?"light":d.role));
   }
@@ -1186,7 +1213,7 @@
 (function(){
   if(typeof document!=="object"||typeof $!=="function"||typeof MapEditor!=="object")return;
   const part=k=>$("#mapEditor"+k);
-  if(!$("#board")||!$("#map")||!$("#stage")||["Open","Panel","Tools","ShowWall","ShowDoor","ShowWindow","ShowLight","ShowArea","ShowAll","Outline","Undo","Redo","Snap","OpeningWidth","WallKind","WallPreset","AreaKind","AreaPreset","Ambient","Bright","Dim","LightKind","Hint","Selection","Selected","SelectedNumber","FindItem","FindButton","SelBright","SelDim","SelLightKind","LightFields","DoorKinds","Locked","Secret","WallKinds","OneWay","Flip","StopsSight","StopsMovement","AreaFields","AreaLabel","DifficultTerrain","Obscured","Hazard","BulkWall","BulkArea","BulkDoor","BulkLight","BulkSight","BulkMovement","BulkWallKind","BulkDifficult","BulkObscured","BulkHazard","BulkLocked","BulkSecret","BulkLightKind","Status","Message","Notice","CopyDrawing","DraftNote","RestoreDraft","DiscardDraft","CopyDraft","Save","SaveKeep","Cancel","CheckSummary","CheckRows"].some(k=>!part(k)))return;
+  if(!$("#board")||!$("#map")||!$("#stage")||["Open","Panel","Tools","ShowWall","ShowDoor","ShowWindow","ShowLight","ShowArea","ShowAll","Outline","CloseChain","EndpointDiagnostics","EndpointCount","Undo","Redo","Snap","OpeningWidth","WallKind","WallPreset","AreaKind","AreaPreset","Ambient","Bright","Dim","LightKind","Hint","Selection","Selected","SelectedNumber","FindItem","FindButton","SelBright","SelDim","SelLightKind","LightFields","DoorKinds","Locked","Secret","WallKinds","OneWay","Flip","StopsSight","StopsMovement","AreaFields","AreaLabel","DifficultTerrain","Obscured","Hazard","BulkWall","BulkArea","BulkDoor","BulkLight","BulkSight","BulkMovement","BulkWallKind","BulkDifficult","BulkObscured","BulkHazard","BulkLocked","BulkSecret","BulkLightKind","Status","Message","Notice","CopyDrawing","DraftNote","RestoreDraft","DiscardDraft","CopyDraft","Save","SaveKeep","Cancel","CheckSummary","CheckRows"].some(k=>!part(k)))return;
   const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");
   svg.setAttribute("id","mapEditorOverlay");svg.setAttribute("preserveAspectRatio","none");
   $("#board").appendChild(svg);
@@ -1249,6 +1276,9 @@
     const m=MapEditor.panelModel(s.S);
     for(const kind of ["Wall","Door","Window","Light","Area"])part("Show"+kind).checked=!s.S.ui.hiddenKinds?.includes(kind.toLowerCase());
     for(const b of part("Tools").querySelectorAll("[data-tool]"))b.setAttribute("aria-pressed",String(b.dataset.tool===m.tool));
+    part("CloseChain").hidden=!m.canCloseChain;
+    part("EndpointDiagnostics").checked=!!s.S.ui.endpointDiagnostics;
+    part("EndpointCount").textContent=m.looseEnds===null?"":m.looseEnds+" unconnected wall ends (may be intentional).";
     able(part("Undo"),m.canUndo);able(part("Redo"),m.canRedo);able(part("Outline"),m.canOutline);
     put(part("Snap"),m.snapMode);put(part("OpeningWidth"),m.openingSquares);put(part("Ambient"),m.ambient);put(part("Bright"),m.brightFeet);put(part("Dim"),m.dimFeet);part("LightKind").value=m.lightKind;
     part("WallPreset").hidden=!(m.tool==="wall"||m.tool==="room");
@@ -1332,6 +1362,8 @@
   part("SaveKeep").onclick=()=>panel.save(true);
   part("Cancel").onclick=()=>panel.cancel();
   part("Tools").addEventListener("click",e=>{const b=e.target.closest("[data-tool]");if(b)panel.dispatch({type:"tool",tool:b.dataset.tool});});
+  part("CloseChain").onclick=()=>panel.dispatch({type:"closeChain"});
+  part("EndpointDiagnostics").onchange=e=>panel.dispatch({type:"endpointDiagnostics",show:!!e.target.checked});
   part("Outline").onclick=()=>panel.dispatch({type:"outline"});
   part("Undo").onclick=()=>panel.dispatch({type:"undo"});
   part("Redo").onclick=()=>panel.dispatch({type:"redo"});

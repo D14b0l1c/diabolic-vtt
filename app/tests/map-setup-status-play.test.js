@@ -459,13 +459,13 @@ test("Done tooltip and plain report share next-step guidance without changing to
 test("all-rooms report keeps the overall line first, one warning and table order",()=>{
   const answer={...ANSWER,maps:ANSWER.maps.map((m,i)=>i===0?{...m,findings:[{code:"open-secret-door",kind:"door",index:0,message:"Close door 1 or clear its Secret setting."}]}:m)};
   const warning="DM only: reports may contain secret-door information; review before sharing.";
-  const expected=[UI.overall(answer)+"\n"+warning+"\nCoverage: 2 rooms set up; 0 rooms not set up yet; 1 room unreadable.\nFindings are likely mistakes in the saved setup; Check this room in the editor gives fuller advice for one room.",
+  const expected=[UI.overall(answer)+"\n"+warning+"\nCoverage: 2 rooms set up; 0 rooms not set up yet; 1 room unreadable.\n"+expectedStepSummary(answer)+"\nFindings are likely mistakes in the saved setup; Check this room in the editor gives fuller advice for one room.",
     UI.roomReport(answer.maps[0],answer.summary.maps[0],false),
     UI.roomReport(answer.maps[1],answer.summary.maps[1],false),
     "Attic: No readable room setup. (Unreadable)"].join("\n\n");
   assert.equal(UI.allRoomsReport(answer),expected);
   assert.equal(UI.allRoomsReport(answer).split(warning).length,2);
-  assert.equal(UI.allRoomsReport({maps:[],summary:{maps:[],done:0,total:0}}),"This game has no maps.\n"+warning+"\nCoverage: 0 rooms set up; 0 rooms not set up yet; 0 rooms unreadable.\nFindings are likely mistakes in the saved setup; Check this room in the editor gives fuller advice for one room.");
+  assert.equal(UI.allRoomsReport({maps:[],summary:{maps:[],done:0,total:0}}),"This game has no maps.\n"+warning+"\nCoverage: 0 rooms set up; 0 rooms not set up yet; 0 rooms unreadable.\n"+expectedStepSummary({maps:[]})+"\nFindings are likely mistakes in the saved setup; Check this room in the editor gives fuller advice for one room.");
 });
 test("all-rooms report toggles below the table and clears immediately on recheck or refusal",async()=>{
   const p=page();
@@ -947,4 +947,68 @@ test("an absent step note can be read without claiming completion",async()=>{
   const b=p.rows()[1].children[1].children[0],note=p.block.children[0].children[5];
   b.onclick();assert.equal(note.textContent,"Room — Grid: Unknown. No note recorded.");
   assert.equal(b.textContent,"?");
+});
+
+function expectedStepSummary(answer){
+  return ["Step summary (all rooms):",...KEYS.map((key,i)=>{
+    const counts=[0,0,0,0];
+    for(const room of answer.maps){
+      const s=room.steps?.find(x=>x.key===key);
+      const n=!s||!Number.isInteger(s.count)||s.count<0||typeof s.done!=="boolean"?3:s.notNeeded===true?2:s.done?0:1;
+      counts[n]++;
+    }
+    return HEADINGS[i]+": "+counts[0]+" done, "+counts[1]+" not done, "+counts[2]+" not needed, "+counts[3]+" unknown.";
+  })].join("\n");
+}
+test("step summary counts all four recorded states for every step without changing totals",()=>{
+  const maps=[
+    {steps:KEYS.map(key=>({key,done:true,count:1}))},
+    {steps:KEYS.map(key=>({key,done:false,count:0}))},
+    {steps:KEYS.map(key=>({key,done:false,count:0,notNeeded:true}))},
+    {steps:KEYS.map(key=>({key,done:false,count:null}))},
+    {steps:[]}
+  ];
+  const answer={maps,summary:{done:11,total:22}};
+  const expected=["Step summary (all rooms):",...HEADINGS.map(label=>label+": 1 done, 1 not done, 1 not needed, 2 unknown.")].join("\n");
+  assert.equal(UI.stepSummary(answer),expected);
+  assert.equal(UI.stepSummary({maps:[]}),expectedStepSummary({maps:[]}));
+  assert.equal(UI.stepSummary(null),expectedStepSummary({maps:[]}));
+  assert.equal(UI.stepSummary(ANSWER),expectedStepSummary(ANSWER));
+  const report=UI.allRoomsReport(answer,"work");
+  assert.equal(report.split(expected).length,2);
+  assert.ok(report.startsWith(UI.overall(answer)));
+  assert.ok(!UI.roomReport(maps[0],null).includes("Step summary (all rooms):"));
+  assert.equal(answer.summary.done,11);assert.equal(answer.summary.total,22);
+});
+test("campaign step summary is available from last check and unaffected by table filter or sort",async()=>{
+  const p=page(),control=p.block.children[0],summary=control.children[6],toggle=summary.children[0],body=summary.children[1];
+  assert.equal(summary.hidden,true);assert.equal(body.hidden,true);
+  toggle.onclick();assert.equal(body.hidden,true);
+  await p.press();
+  assert.equal(summary.hidden,false);
+  assert.equal(toggle.tag,"button");assert.equal(toggle.type,"button");
+  assert.equal(toggle.attrs["aria-expanded"],"false");
+  assert.equal(toggle.attrs["aria-controls"],body.id);
+  toggle.onclick();
+  assert.equal(body.hidden,false);assert.equal(toggle.attrs["aria-expanded"],"true");
+  const expected=expectedStepSummary(ANSWER);
+  assert.equal(body.textContent,expected);
+  const select=control.children[0].children[0];select.value="unreadable";select.onchange();
+  p.rows()[0].children.at(-1).children[0].onclick();
+  assert.equal(body.textContent,expected);assert.equal(body.hidden,false);
+  assert.equal(p.calls.length,1);
+  const panel=p.block.children[3];panel.children[0].onclick();
+  assert.equal(panel.children[1].value.split(expected).length,2);
+  toggle.onclick();assert.equal(body.hidden,true);assert.equal(toggle.attrs["aria-expanded"],"false");
+  toggle.onclick();
+  p.answer=[200,{maps:[ANSWER.maps[0]],summary:Status.summary([ROOMS[0]])}];
+  const pending=p.press();assert.equal(summary.hidden,true);assert.equal(body.hidden,true);assert.equal(body.textContent,"");
+  toggle.onclick();assert.equal(body.hidden,true);
+  await pending;
+  assert.equal(summary.hidden,false);assert.equal(body.hidden,true);
+  toggle.onclick();assert.equal(body.textContent,expectedStepSummary({maps:[ANSWER.maps[0]]}));
+  p.answer=[200,{maps:[],summary:{maps:[],done:0,total:0}}];await p.press();
+  toggle.onclick();assert.equal(body.textContent,expectedStepSummary({maps:[]}));
+  p.answer=[403,"DM connection required"];await p.press();assert.equal(summary.hidden,true);assert.equal(body.hidden,true);
+  const player=page({dm:false});await player.press();assert.equal(player.block.children[0].children[6].hidden,true);assert.equal(player.calls.length,0);
 });
