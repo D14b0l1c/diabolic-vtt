@@ -996,6 +996,19 @@ function playerDoorsFor(c) {
     return doors.length?{playerDoors:{map:ctx.url,markers:doors}}:{};
   }catch{return {};}
 }
+// Compare only the public projection, so invisible changes (including a
+// secret door) do not generate a marker event. No new state broadcast is needed.
+function doorMarkerSnapshot(urls) {
+  const rooms=new Set(urls),before=new Map();
+  for(const c of clients)if(!c.dm&&rooms.has(doorHero(c)?.room||state.map))before.set(c,JSON.stringify(playerDoorsFor(c)));
+  return before;
+}
+function refreshDoorMarkers(before) {
+  for(const [c,old] of before){
+    const next=playerDoorsFor(c);
+    if(JSON.stringify(next)!==old)send(c,{type:"playerDoorMarkers",...next});
+  }
+}
 function playerDoorAction(a,who) {
   const c=clientsForDoor(a.connection,who);
   if(!c)return;
@@ -2545,8 +2558,10 @@ function route(req, res, url, p) {
       try {
         // players of a map where vision was or now is applied get their new view at once
         const a=JSON.parse(b), was=!!a && visionMaps().has(a.url);
+        const markers=doorMarkerSnapshot([a?.url]);
         const result=mapConfigAction(a); catCache=null; reply(result); broadcastCatalog(); broadcast({type:"mapConfiguration"},true);
         if(was || visionMaps().has(a.url)) broadcastState();
+        else refreshDoorMarkers(markers);
       }
       catch(e) { fail(e); }
     });
@@ -2575,12 +2590,14 @@ function route(req, res, url, p) {
         const {jobs,answer}=mapSetupsPlan(b.toString("utf8")), write=step==="apply" && jobs.length>0;
         // players of a map where vision was or now is applied get their new view at once
         const before=write ? visionMaps() : new Map(), was=jobs.some(j=>before.has(j.url));
+        const markers=write?doorMarkerSnapshot(jobs.map(j=>j.url)):null;
         if(write) { mapSetupsApply(jobs); catCache=null; }
         res.writeHead(200,{"Content-Type":"application/json","Cache-Control":"no-store"}); res.end(JSON.stringify({...answer,loaded:write}));
         if(!write) return;
         broadcastCatalog(); broadcast({type:"mapConfiguration"},true);
         const now=visionMaps();
         if(was || jobs.some(j=>now.has(j.url))) broadcastState();
+        else refreshDoorMarkers(markers);
       } catch(e) { res.writeHead(500,{"Content-Type":"text/plain; charset=utf-8"}); res.end(e.message); }
     },"A room setup file may be 5 MB at most.");
   }
