@@ -55,7 +55,7 @@ Use the existing 34 × 34 map. Place the entering group in the south passage, co
 | North circular chamber | columns 13–23, rows 3–11 | Blood Waltz dance floor; use its circular motif (columns 15–21, rows 3–10) as the trap boundary. A lane one or two squares wide runs round the ring along the walls. |
 | Throne | column 13, row 7 | Not drawn on the map: place a token here, against the ballroom's west wall, the side nearest the coffin chamber. |
 | Quartet and sheet music | columns 22–23, row 10 | Not drawn on the map: place tokens here, inside the ballroom and outside the ring. Heroes reach them from the hall steps without crossing the dance floor. |
-| North-west coffin-like chamber | columns 3–8, rows 3–11 | Vampire's resting place and letter-lined clue coffin (the stone slab at columns 4–7, rows 4–10). No visible way in: see the hidden doors in step 3. |
+| North-west coffin-like chamber | columns 3–8, rows 3–11 | Vampire's resting place and letter-lined clue coffin (the stone slab at columns 4–7, rows 4–10; DM: it matters, step 6; do not single it out). No visible way in: see the hidden doors in step 3. |
 | Narrow corridor beside it | columns 9–11, rows 3–11 | A tiled hall with dark vases. No visible way in. |
 | North chamber east of the dance floor | columns 25–27, rows 3–11 | One long ribbed slab fills it. No visible way in. |
 | Far north-east chamber | columns 29–33, rows 3–11 | A canopied bed or large casket (columns 30–32, rows 4–10); suitable coffin/Vampire staging. Steps at columns 30–31, rows 11–12 lead down to the east gallery. |
@@ -64,7 +64,7 @@ Use the existing 34 × 34 map. Place the entering group in the south passage, co
 | South corner rooms | south-west columns 3–8, rows 30–34; south-east columns 26–33, rows 30–34 | Star-carved floors. No visible way in. |
 | South antechambers | south-west columns 9–15, rows 28–34; south-east columns 21–25, rows 28–34 | Behind the passage rails. A rail gate opens at column 15, row 27 and at column 21, row 27. |
 | Other outer doors | north stair columns 16–20, row 2; west door column 2, rows 18–20; east door column 34, rows 18–20 | Closed, not locked. The story does not use them, except as another way in for a matching split roll. |
-| South passage | columns 17–19, row 34 | Stained-glass return portal appears after the Essence is taken. |
+| South passage | columns 17–19, row 34 | Stained-glass return portal appears when every Vampire has fallen. |
 
 Keep access routes consistent with the visible walls and openings. The throne, musicians, goblet and portal can be represented by tokens or described; do not assume they are printed on the map. Reveal rooms as explored. The dining hall has no lit lamp on the map; the side rooms and the ballroom have small wall candles.
 
@@ -78,7 +78,7 @@ Ask the heroes what they do. Do not force them to cross the dance floor or start
 
 - Banquet: the goblets contain blood; the guests ignore the heroes until approached or the music is disrupted. No automatic damage for inspecting them.
 - Quartet: the dancers move to the same rhythm even when obstructed. A hero observing the music can discover its connection to the dance; use the medium DC if a check is needed.
-- Coffin chamber (columns 3–8, rows 3–11): contains the resting coffin and the clue location. The clue itself follows campaign progression, not the door number.
+- Coffin chamber (columns 3–8, rows 3–11): contains the resting coffin and the clue location. The coffin also holds the Essence (step 6). The clue itself follows campaign progression, not the door number.
 - Windows: describe shuttered or dark openings; only grant the damaging sunlight shaft if the Dawn Draught twist applies or a hero supplies a legitimate source of sunlight. No window is drawn on the map.
 - Hidden doors: five chambers have no visible way in: the coffin chamber, the narrow corridor beside it, the north chamber east of the dance floor, and the two south corner rooms. Each has a secret door that looks like plain wall while any light shines on it. Players see plain wall. None is locked. The table below this list says where each one is.
   - The riddle: scratched into the banquet table, beneath a candlestick: *"Bright flame keeps my secrets. Only in darkness can you see the path."* The table is at columns 17–19, rows 17–23; put the candlestick at column 18, row 20. A hero who looks under the candlestick or studies the table finds it; use the easy DC if a check is needed.
@@ -123,7 +123,7 @@ Roll initiative when hostilities begin (apply any earned advantage). Place the D
 
 - Use movement, Bite and unlocked Charm (L3+) to isolate a target; respect the scaled attack count and repeat-save conditions.
 - Radiant damage or holy water suppresses her Regeneration as described in her monster entry. Regeneration unlocks at L5 (L HP per turn), increases to 2L at L19, independently of party size.
-- Misty Escape unlocks at L14. If a Vampire reaches 0 HP and can turn to mist, resolve its retreat and designated resting coffin before awarding the Essence. Lower-level Vampires are defeated at 0 HP. Designate resting places before combat.
+- Misty Escape unlocks at L14. If a Vampire reaches 0 HP and can turn to mist, resolve its retreat and designated resting coffin before the lair counts as cleared. Lower-level Vampires are defeated at 0 HP. Designate resting places before combat.
 - Use the selected twist below. For Dawn Draught, mark the sunlight square/area before combat (no window is drawn: choose a square on an outer wall, for example column 23, row 8 in the ballroom); describe the beam and apply its H d6 radiant push effect.
 - Roleplay beat: she becomes furious if her gown is stained during combat.
 
@@ -135,11 +135,19 @@ Roll initiative when hostilities begin (apply any earned advantage). Place the D
 
 ### 6. Defeat and Essence of Corruption
 
-Only after all required Vampires are defeated, including any applicable Misty Escape:
+The Essence is trapped in the big carved coffin in the north-west coffin chamber, the stone slab at columns 4–7, rows 4–10. Inside is a goblet filling with a dark liquid that moves against the tilt of the cup.
 
-> *Read aloud:* The hostess falls silent. Her fingers loosen around the goblet, and her body dissolves into ash. The goblet remains, filling with a dark liquid that moves against the tilt of the cup.
+- **Release:** a hero beside the coffin spends an action and lifts the coffin lid. If it resists, ask for an easy Athletics check (10 + floor(L/4)); on a failure the lid stays shut and they can try again.
+- Heroes can do this at any time during the visit, before, during or after the fight. The coffin chamber lies behind two hidden doors (step 3).
+- Nobody leaves until all the Vampires are cleared, including any applicable Misty Escape: a hero who goes through an exit door earlier is returned to the nearest open square just inside it (columns 17–19, row 33 for the south door; column 3, rows 18–20 for the west door; column 33, rows 18–20 for the east door; columns 16–20, row 3 for the north stair). The DM can lift the seal.
+
+When the last Vampire falls:
+
+> *Read aloud:* The hostess falls silent. Her fingers loosen around her goblet, and her body dissolves into ash. Somewhere in the dark, a coffin lid creaks.
 >
-> *Turn it down:* The hostess fades into shadow, leaving a goblet of swirling crimson light.
+> *Turn it down:* The hostess fades into shadow, and a coffin lid creaks somewhere nearby.
+
+Award one Essence of Corruption per successful committed group roll. Resolve containment at reunion (see [[Essence]]).
 
 Ask who takes the Essence. The collector may voluntarily absorb it without a roll or attempt a DC 15 Wisdom save: success = bottled; failure = absorbed. Follow [[Essence]] for duplicate handling. See [[Essence]]: resistance to necrotic damage and unnaturally pale skin with visible dark veins. Record the recipient, mark, cumulative corruption stage, and bottled/absorbed state. Retain the absorbed ability through rests and the final fight; a filled vial can instead suppress the matching Umbraeth power when smashed as an action. Umbraeth gains the corresponding power only if this type is one of the five unique bottled summoning Essences. Consumed and duplicate Essences do not advance progress or empower him. A hero cannot absorb the same type twice.
 
@@ -147,7 +155,7 @@ Ask who takes the Essence. The collector may voluntarily absorb it without a rol
 
 Give the next clue in [[Storyline]] only when a new unique bottled type advances progress, not by numbered door or raw clear count. The letter-lined coffin (columns 4–7, rows 4–10) is the default clue location. It lies behind two hidden doors: if the heroes have not found the way in, deliver the earned clue at reunion instead. For clue four use the dying words "Trick or treat..." and the dated candy bag; do not use those words on earlier clears. For clue five use the note in the hall clock as specified in the storyline. Ensure the appropriate clue can be found without a mandatory successful check blocking campaign progress.
 
-The return doorway appears at the south end of the passage, columns 17–19, row 34.
+The return doorway appears at the south end of the passage, columns 17–19, row 34. It stays sealed until every Vampire falls (step 6).
 
 > *Read aloud:* A stained-glass doorway appears at the end of the passage. Beyond it waits the entrance hall. Behind you a single violin note sounds. One of the fallen dancers turns her head and smiles.
 >
@@ -172,11 +180,11 @@ North is the top of the original map. Place props and monsters on reachable grid
 |---|---|
 | Central banquet table and chairs (columns 16–20, rows 16–24) | Half cover when they obstruct an attack; goblets and guests are placed props. |
 | Northern circular chamber (columns 13–23, rows 3–11) | Existing Blood Waltz boundary (the ring, columns 15–21, rows 3–10); the ballroom has no side-room opening, so place quartet and sheet music inside it at columns 22–23, row 10, reachable from the hall steps. |
-| North-west coffin-shaped furnishing (columns 4–7, rows 4–10) | Designated resting coffin, clue and repeat Coffin Grasp. North-east long furnishings (columns 25–27, rows 3–11 and columns 30–32, rows 4–10) can stage additional coffins. |
+| North-west coffin-shaped furnishing (columns 4–7, rows 4–10) | Designated resting coffin, clue and repeat Coffin Grasp. The coffin also holds the Essence (step 6). North-east long furnishings (columns 25–27, rows 3–11 and columns 30–32, rows 4–10) can stage additional coffins. |
 | Side chambers and columns | Use visible passages and walls; do not treat patterned side rooms as extra dance floor. Five chambers open only by their hidden doors; see step 3. |
 | Southern aisle (columns 17–19, rows 27–34) | Entry and post-victory portal. |
 
-**Run at the table:** Stage the rolled Vampires near the ballroom and banquet; at least one is initially accessible. Players can investigate the quartet, disrupt sheet music, approach the coffin or fight directly. Dawn Draught beam is a marked prop zone only when selected. Essence goblet appears at the last accessible defeat; clue at designated coffin only when earned.
+**Run at the table:** Stage the rolled Vampires near the ballroom and banquet; at least one is initially accessible. Players can investigate the quartet, disrupt sheet music, approach the coffin or fight directly. Dawn Draught beam is a marked prop zone only when selected. Essence goblet in the north-west coffin (columns 4–7, rows 4–10), released at any time; clue at designated coffin only when earned; the south passage returns once every Vampire falls.
 
 ## Encounter setup
 
