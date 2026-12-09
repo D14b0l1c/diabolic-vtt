@@ -195,7 +195,14 @@ function snap(px, size) { const c = cell(), s = Math.max(1, Math.round(size)); r
 function placeAt(t, px, py) {
   if (typeof currentMapGrid === "function") Object.assign(t,currentMapGrid().snapNormalized({x:px,y:py},t.size));
   else { t.x = Math.min(Math.max(snap(px, t.size) / W(), 0), 1); t.y = Math.min(Math.max(snap(py, t.size) / Hh(), 0), 1); }
-  send({ type: "move", id: t.id, x: t.x, y: t.y }); renderTokens();
+  const request = send({ type: "move", id: t.id, x: t.x, y: t.y });
+  if (!isDM()) request.then(async r => {
+    if (r.ok && r.status === 200) {
+      const result = await r.json();
+      if (result.message) alertLog(result.message);
+    }
+  });
+  renderTokens();
 }
 function drawGrid() {
   const on = localStorage.getItem("dvtt-grid") !== "0", c = cell();
@@ -264,7 +271,7 @@ function dragToken(e, t, el) {
     return;
   }
   e.stopPropagation(); el.setPointerCapture(e.pointerId);
-  const img = $("#map"), sx = e.clientX, sy = e.clientY; let last = 0, moved = false;
+  const img = $("#map"), sx = e.clientX, sy = e.clientY, start = { x: t.x, y: t.y }; let last = 0, moved = false;
   el.onpointermove = ev => {
     if (!moved && Math.hypot(ev.clientX - sx, ev.clientY - sy) < 8) return;
     if (held) return;
@@ -272,9 +279,9 @@ function dragToken(e, t, el) {
     const r = img.getBoundingClientRect();
     t.x = Math.min(Math.max((ev.clientX - r.left) / r.width, 0), 1); t.y = Math.min(Math.max((ev.clientY - r.top) / r.height, 0), 1);
     el.style.left = t.x * W() + "px"; el.style.top = t.y * Hh() + "px";
-    if (Date.now() - last > 80) { last = Date.now(); send({ type: "move", id: t.id, x: t.x, y: t.y }); }
+    if (isDM() && Date.now() - last > 80) { last = Date.now(); send({ type: "move", id: t.id, x: t.x, y: t.y }); }
   };
-  el.onpointercancel = () => { clearTimeout(lp); el.onpointermove = null; };
+  el.onpointercancel = () => { clearTimeout(lp); el.onpointermove = null; if (!isDM() && moved) { Object.assign(t, start); renderTokens(); } };
   el.onpointerup = () => {
     el.onpointermove = null; clearTimeout(lp);
     if (held) return;
