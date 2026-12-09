@@ -237,6 +237,14 @@ With vision off, the usual public token and initiative lists return. Tokens hidd
 
 To check the result without a player screen, use **See the map as** (next section).
 
+## Moving tokens past walls
+
+Players cannot move their tokens through saved walls, windows or closed doors, even with vision switched off. A one-way wall stops movement from either side. Open doors let tokens through; a closed door stops them whether locked, secret or ordinary.
+
+The server checks the straight line to the dropped position, taking the token's size into account. It does not find a route around corners. If the move is blocked, the token returns to its starting position and only the player who moved it receives a message. Other screens see player drags when they are released. Tokens smaller than one square are checked as one square.
+
+A token already on a wall can leave it. The DM can move any token freely, as before. Rooms without a readable saved setup or usable grid do not restrict movement.
+
 ## See the map as a hero
 
 In the **Map** tab, under the vision checkbox, the list **See the map as** holds **Everyone (DM view)** and every hero with a token in the room you are viewing. A hero whose token is hidden or in another room is not listed.
@@ -398,14 +406,6 @@ A few things to know:
 - Only setups you saved in this game are looked at. A room with nothing saved, or whose saved setup cannot be read, shows a dash in every column and the note **Not set up yet**.
 - Changes in an open wall editor that you have not saved are not counted.
 - A dash is not a fault. Not every room needs doors, one-way walls, pins or hand-made areas.
-
-## Moving tokens past walls
-
-Players cannot move their tokens through saved walls, windows or closed doors, even with vision switched off. A one-way wall stops movement from either side. Open doors let tokens through; a closed door stops them whether locked, secret or ordinary.
-
-The server checks the straight line to the dropped position, taking the token's size into account. It does not find a route around corners. If the move is blocked, the token returns to its starting position and only the player who moved it receives a message. Other screens see player drags when they are released. Tokens smaller than one square are checked as one square.
-
-A token already on a wall can leave it. The DM can move any token freely, as before. Rooms without a readable saved setup or usable grid do not restrict movement.
 
 ## What is not built yet
 
