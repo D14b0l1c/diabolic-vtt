@@ -118,9 +118,10 @@ function renderClock() {
 
 // ---------- sidebar tabs ----------
 function showTab(name) {
-  if (!isDM() && name === "map") name = "party";
-  if (!document.querySelector(`#tabs button[data-tab="${name}"]`)) name = isDM() ? "map" : "party";
-  document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.tab === name));
+  const buttons = [...document.querySelectorAll("#tabs button")];
+  const allowed = buttons.filter(b => isDM() || !b.classList.contains("dm-only"));
+  if (!allowed.some(b => b.dataset.tab === name)) name = isDM() ? "map" : "party";
+  buttons.forEach(b => { const selected = b.dataset.tab === name; b.classList.toggle("on", selected); b.setAttribute("aria-pressed", String(selected)); });
   document.querySelectorAll("aside .tab").forEach(t => t.hidden = t.dataset.tab !== name);
   localStorage.setItem("dvtt-tab", name);
   if (name === "chat") { for (const u of [$("#unread"), $("#unread2")]) { u.hidden = true; u.textContent = ""; } $("#log").scrollTop = 1e9; }
