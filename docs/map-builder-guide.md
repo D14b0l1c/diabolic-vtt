@@ -156,7 +156,7 @@ A one-way wall counts as one wall in the room's limits, and a room can have at m
 
 ### Undo, redo and check the status
 
-Use **Undo** (Ctrl+Z) to reverse an edit. Use **Redo** (Ctrl+Y or Ctrl+Shift+Z) to restore it. On a Mac, use Command instead of Ctrl. Up to 100 editing steps are kept.
+Use **Undo** (Ctrl+Z) to reverse an edit. Use **Redo** (Ctrl+Y or Ctrl+Shift+Z) to restore it. On a Mac, use Command instead of Ctrl. Up to 100 editing steps are kept. Undo and Redo keep the selected item when it can still be identified safely, including when changing a light's distances, and clear it if it no longer exists or might be a different item.
 
 The status line counts walls, doors, windows and lights. It also shows how many more lights still fit and whether changes are unsaved. If a change exceeds a limit, the editor refuses it and shows a message. Simplify the room or remove lights before trying again.
 

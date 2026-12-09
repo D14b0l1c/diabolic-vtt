@@ -158,6 +158,35 @@
     return d.dx||d.dy?{doc:Core.moveSegment(S.doc,ref,d),ui:S.ui}:S;
   }
 
+  function historySelection(before,after,selection){
+    const old=resolve(before,selection);
+    if(!old)return null;
+    const next=resolve(after,selection);
+    if(old.id!==undefined&&next)return pick(next); // a stable ID survives moves and index shifts
+    if(old.id===undefined){
+      if(!next)return null;
+      const at=(a,b)=>old.kind==="light"?same(a.position,b.position):same(a.a,b.a)&&same(a.b,b.b);
+      // An index is not an identity. Refuse coincident items as ambiguous.
+      const a=before.current.vision[KINDS[old.kind]],b=after.current.vision[KINDS[old.kind]];
+      return at(old.item,next.item)&&a.filter(x=>at(x,old.item)).length===1&&b.filter(x=>at(x,old.item)).length===1?pick(next):null;
+    }
+    if(old.kind!=="light")return null;
+    // lightRadii removes the old light and appends a new ID as one step.
+    // Only that one-for-one replacement at the same position can follow
+    // selection across a missing ID; a placement/deletion cannot.
+    const a=before.current,b=after.current,removed=a.lightIds.filter(id=>!b.lightIds.includes(id)),
+      added=b.lightIds.filter(id=>!a.lightIds.includes(id));
+    if(a.lightIds.length!==b.lightIds.length||removed.length!==1||removed[0]!==old.id||added.length!==1)return null;
+    if(JSON.stringify(a.lightIds.filter(id=>id!==old.id))!==JSON.stringify(b.lightIds.filter(id=>id!==added[0])))return null;
+    const index=b.lightIds.indexOf(added[0]),item=b.vision.lights[index];
+    if(!same(old.item.position,item.position)||old.item.brightFeet===item.brightFeet&&old.item.dimFeet===item.dimFeet)return null;
+    if(a.vision.lights.filter(l=>same(l.position,old.item.position)).length!==1||b.vision.lights.filter(l=>same(l.position,item.position)).length!==1)return null;
+    // No other geometry or light may change in a radius replacement.
+    const unchanged=cur=>({...cur,lightIds:cur.lightIds.filter(id=>id!==(cur===a?old.id:added[0])),
+      vision:{...cur.vision,lights:cur.vision.lights.filter((_,i)=>cur.lightIds[i]!==(cur===a?old.id:added[0]))}});
+    if(JSON.stringify(unchanged(a))!==JSON.stringify(unchanged(b)))return null;
+    return {kind:"light",index,id:added[0]};
+  }
   function reduce(S,ev,env){
     const ui=S.ui,doc=S.doc;
     switch(ev.type){
@@ -173,8 +202,11 @@
         return {doc,ui:{...ui,brightFeet:ev.brightFeet,dimFeet:ev.dimFeet}};
       case "ambient":
         return ev.value===doc.current.vision.ambient?S:{doc:Core.setAmbient(doc,ev.value),ui};
-      case "undo": return {doc:Core.undo(doc),ui:{...ui,chain:null,drag:null,selection:null,grab:null}};
-      case "redo": return {doc:Core.redo(doc),ui:{...ui,chain:null,drag:null,selection:null,grab:null}};
+      case "undo":
+      case "redo": {
+        const next=ev.type==="undo"?Core.undo(doc):Core.redo(doc);
+        return {doc:next,ui:{...ui,chain:null,drag:null,selection:historySelection(doc,next,ui.selection),grab:null}};
+      }
       case "escape":
         if(ui.chain)return {doc,ui:{...ui,chain:null,hover:null}};
         return {doc,ui:{...ui,selection:null,grab:null,drag:null}};
