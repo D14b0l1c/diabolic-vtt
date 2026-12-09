@@ -188,6 +188,29 @@ test("a light is placed with the entered radii and drawn as two circles in map s
   assert.equal(Editor.panelModel(changed).selection.light.dimFeet, 15);
 });
 
+test("the panel derives light kinds from the existing distances, for the tool and selected light", () => {
+  const env = room(1000, 500), kinds = [["candle", 5, 10], ["lamp", 15, 45], ["torch", 20, 40], ["lantern", 30, 60], ["custom", 10, 25]];
+  let S = key(fresh(), env, "l");
+  assert.equal(Editor.panelModel(S).lightKind, "torch");
+  S = click(S, env, 200, 200);
+  for (const [kind, brightFeet, dimFeet] of kinds) {
+    const before = S.doc;
+    S = send(S, env, { type: "radii", brightFeet, dimFeet });
+    assert.equal(S.doc, before);
+    assert.equal(Editor.panelModel(S).lightKind, kind);
+    S = send(S, env, { type: "lightRadii", brightFeet, dimFeet });
+    assert.deepEqual(Editor.panelModel(S).selection.light, { brightFeet, dimFeet, kind });
+    assert.equal(S.doc.past.length, before.past.length + 1);
+    assert.deepEqual(Object.keys(vision(S).lights[0]).sort(), ["brightFeet", "dimFeet", "position"]);
+    const undone = send(S, env, { type: "undo" });
+    assert.deepEqual(vision(undone).lights, before.current.vision.lights);
+  }
+  const loaded = fresh(URL_START, Core.toEnvelope(S.doc));
+  const selected = click(loaded, env, 200, 200);
+  assert.equal(Editor.panelModel(selected).lightKind, "torch");
+  assert.equal(Editor.panelModel(selected).selection.light.kind, "custom");
+});
+
 test("select, then drag an endpoint, a whole segment or a light: each drag is one undo step", () => {
   const env = room(1000, 500, { squareSizePx: 50, offsetXPx: 0, offsetYPx: 0 }, { x: 40, y: 10, z: 1.5 });
   let S = key(fresh(), env, "w");
@@ -974,7 +997,7 @@ const settle = async () => { for (let i = 0; i < 5; i++) await new Promise(r => 
 // index.html's own script order for the DM's map tools, in a context with stand-in elements
 function page(srv, role) {
   const elements = {}, timers = [], asked = [];
-  const $ = k => elements[k] || (elements[k] = element(/Bright|Dim|gridSquare|gridOffset/.test(k) ? "INPUT" : /Snap|Ambient/.test(k) ? "SELECT" : "DIV"));
+  const $ = k => elements[k] || (elements[k] = element(/Bright|Dim|gridSquare|gridOffset/.test(k) ? "INPUT" : /Snap|Ambient|LightKind/.test(k) ? "SELECT" : "DIV"));
   $("#map").rect = { left: 210, top: 30, width: 500, height: 250 }; // a 1000 x 500 picture at half size, panned
   $("#sheet").hidden = true;
   $("#mapEditor").contains = el => !!el && el !== svg;
@@ -1149,12 +1172,60 @@ test("the DM's page puts a window in a wall through the selection button and sav
   assert.equal(Vision.lineOfSight(v, { x: 0.425, y: 0.3 }, { x: 0.425, y: 0.7 }), true);
 });
 
+test("the DM's page chooses each light kind in both fields, edits custom distances and undoes one selected-light change", async () => {
+  const grid = { squareSizePx: 50, offsetXPx: 0, offsetYPx: 0 };
+  const stored = { version: 1, map: URL_START, grid, doorIds: [], lightIds: ["lamp"], vision: { ambient: "bright", walls: [], doors: [], windows: [], lights: [{ position: { x: 0.3, y: 0.6 }, brightFeet: 15, dimFeet: 45 }] } };
+  const srv = server(stored), p = page(srv, "dm");
+  p.ctx.catalog.maps[0].calibration = grid;
+  await p.ctx.refreshMapConfiguration(URL_START);
+  p.part("Open").onclick(); await settle();
+  const S = () => p.panel.session.S;
+  const choose = (field, value) => { const el = p.part(field); el.value = value; p.document.activeElement = el; fire(el, "change"); };
+  const radii = prefix => [p.part(prefix + "Bright").value, p.part(prefix + "Dim").value];
+  const select = () => { const at = { clientX: 360, clientY: 180 }; fire(p.svg, "pointerdown", at); fire(p.svg, "pointerup", at); };
+  assert.equal(p.part("LightKind").value, "torch");
+  select();
+  assert.equal(p.part("SelLightKind").value, "lamp", "the saved numbers determine the choice");
+  const kinds = [["candle", 5, 10], ["lamp", 15, 45], ["torch", 20, 40], ["lantern", 30, 60]];
+  for (const [kind, brightFeet, dimFeet] of kinds) {
+    const before = S().doc;
+    choose("LightKind", kind);
+    assert.deepEqual(radii(""), [String(brightFeet), String(dimFeet)]);
+    assert.deepEqual([S().ui.brightFeet, S().ui.dimFeet], [brightFeet, dimFeet]);
+    assert.equal(S().doc, before);
+    choose("SelLightKind", kind);
+    assert.deepEqual(radii("Sel"), [String(brightFeet), String(dimFeet)]);
+    assert.deepEqual(plain(vision(S()).lights[0]), { position: { x: 0.3, y: 0.6 }, brightFeet, dimFeet });
+    assert.equal(S().doc.past.length, before.past.length + 1);
+  }
+  p.part("Undo").onclick();
+  assert.deepEqual(plain(vision(S()).lights[0]), { position: { x: 0.3, y: 0.6 }, brightFeet: 20, dimFeet: 40 });
+  p.document.activeElement = null;
+  select();
+  assert.equal(p.part("SelLightKind").value, "torch");
+  choose("LightKind", "custom"); choose("SelLightKind", "custom");
+  assert.deepEqual(radii(""), ["30", "60"]); assert.deepEqual(radii("Sel"), ["20", "40"]);
+  p.part("Dim").value = "65"; fire(p.part("Dim"), "change");
+  p.part("SelDim").value = "50"; fire(p.part("SelDim"), "change");
+  assert.equal(p.part("LightKind").value, "custom"); assert.equal(p.part("SelLightKind").value, "custom");
+  p.part("Dim").value = "60"; fire(p.part("Dim"), "change");
+  p.part("SelDim").value = "40"; fire(p.part("SelDim"), "change");
+  assert.equal(p.part("LightKind").value, "lantern"); assert.equal(p.part("SelLightKind").value, "torch");
+  p.part("Save").onclick(); await settle();
+  assert.deepEqual(srv.configuration.vision.lights, [{ position: { x: 0.3, y: 0.6 }, brightFeet: 20, dimFeet: 40 }]);
+});
+
 test("the panel's markup: a label for every field, text on every button, two lines of help, nothing from outside", () => {
   const html = read("client/index.html"), start = html.indexOf('<div id="mapEditor">'), block = html.slice(start, html.indexOf("</section>", start));
   for (const m of block.matchAll(/<(input|select) id="([^"]+)"/g)) assert.match(block, new RegExp("<label>[^<]+<" + m[1] + ' id="' + m[2] + '"'), m[2]);
   for (const m of block.matchAll(/<button[^>]*>([^<]*)<\/button>/g)) assert.ok(m[1].trim().length > 3, m[0]);
   assert.match(block, /Draw walls where heroes cannot see through\. Doors can be opened and closed during play[^<]*<br>[^<]+<\/p>/);
   for (const option of ["Grid crossings", "Half squares", "Square centres", "Off", "Bright", "Dim", "Dark"]) assert.ok(block.includes(">" + option + "</option>"), option);
+  for (const id of ["mapEditorLightKind", "mapEditorSelLightKind"]) {
+    const field = block.match(new RegExp('<label>Kind of light <select id="' + id + '">([^]*?)</select></label>'));
+    assert.ok(field, id);
+    assert.deepEqual([...field[1].matchAll(/<option value="([^"]+)"[^>]*>([^<]+)<\/option>/g)].map(m => [m[1], m[2]]), [["candle", "Candle"], ["lamp", "Lamp"], ["torch", "Torch"], ["lantern", "Lantern"], ["custom", "Custom"]]);
+  }
   assert.ok(block.indexOf('value="crossing"') < block.indexOf('value="half"'), "crossings first: the default");
   assert.doesNotMatch(block, /https?:|<img|<link|style=/);
   const css = read("client/style.css"), mine = css.slice(css.indexOf("/* the DM's wall, door and light editor"));

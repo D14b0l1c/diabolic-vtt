@@ -132,6 +132,8 @@ Choose **Light in the room** to set the ambient light to Bright, Dim or Dark.
 
 Before placing a light, enter its two distances under **Next light**. Both are measured in feet from the source. The defaults are 20 feet of bright light and 40 feet of dim light. Dim must reach at least as far as bright.
 
+Use **Kind of light** for the next light or a selected light: Candle (5/10 feet), Lamp (15/45), Torch (20/40) and Lantern (30/60), bright then total dim reach. Choose Custom to enter your own distances; numbers matching a preset show its kind again. Changing a selected light to a preset takes one undo step, and only its two distances are saved.
+
 Choose Light (L) and click the map. The solid circle shows the bright reach. The dashed circle shows the outer dim reach. Select an existing light to change its two distances or move it.
 
 ### Put a door in a wall
