@@ -97,13 +97,20 @@
     if(f.text!=="?"&&f.text!=="–")for(const item of room.findings)lines.push("- "+item.message);
     return lines.join("\n");
   }
+  function allRoomsReport(answer){
+    const maps=list(answer&&answer.maps).filter(m=>m&&typeof m==="object"),sums=list(answer&&answer.summary&&answer.summary.maps);
+    const warning="DM only: reports may contain secret-door information; review before sharing.";
+    return [overall(answer)+"\n"+warning,...maps.map(m=>m.findings===null||m.findings===undefined?
+      String(m.name||"")+": No readable room setup.":
+      roomReport(m,sums.find(s=>s&&s.map===m.map)))].join("\n\n");
+  }
   function overall(answer){
     const maps=list(answer&&answer.maps),sum=answer&&answer.summary;
     if(!maps.length)return "This game has no maps.";
     const unsure=maps.some(m=>STEPS.some(([key])=>cell(list(m&&m.steps).find(s=>s&&s.key===key)).text==="?"));
     return "Overall: "+(progress(sum)||"?")+" steps done in "+rooms(maps.length)+"."+(unsure?" A ? is a step that could not be checked; it is not counted.":"");
   }
-  return Object.freeze({MAX_BYTES,FILE:"map-setups.json",summary,canLoad,question,result,blocked,tooBig,STEPS,SHORT_HEADINGS,cell,findingsCell,progress,nextStep,roomReport,overall});
+  return Object.freeze({MAX_BYTES,FILE:"map-setups.json",summary,canLoad,question,result,blocked,tooBig,STEPS,SHORT_HEADINGS,cell,findingsCell,progress,nextStep,roomReport,allRoomsReport,overall});
 });
 
 // ---------- the page ----------
@@ -172,6 +179,22 @@
   if(!check||!table||!total)return;
   const make=(tag,text,title)=>{const e=document.createElement(tag);e.textContent=text;if(title)e.title=title;return e;};
   const row=cells=>{const tr=document.createElement("tr");tr.append(...cells);return tr;};
+  const dm=()=>typeof isDM==="function"&&isDM();
+  const panel=document.createElement("div"),allButton=make("button","Report for every room"),allField=document.createElement("textarea");
+  allButton.type="button";allButton.className="mini";allButton.setAttribute("aria-expanded","false");
+  allField.readOnly=true;allField.rows=20;allField.cols=60;allField.setAttribute("aria-label","Setup report for every room");
+  panel.append(allButton,allField);total.parentNode.insertBefore(panel,total.nextSibling);
+  let reportAnswer=null;
+  function closeAll(){
+    allField.hidden=true;allField.value="";allButton.setAttribute("aria-expanded","false");
+  }
+  function clearAll(){reportAnswer=null;panel.hidden=true;closeAll();}
+  clearAll();
+  allButton.onclick=()=>{
+    if(!dm()||check.disabled||!reportAnswer)return;
+    if(!allField.hidden){closeAll();return;}
+    allField.value=MapSetupsUI.allRoomsReport(reportAnswer);allField.hidden=false;allButton.setAttribute("aria-expanded","true");
+  };
   // A room's name views that map the way the map list does (jumpTo in app.js): the heroes stay where they are.
   function name(room){
     const td=document.createElement("td"),full=String(room.name);
@@ -238,10 +261,11 @@
     }
     table.replaceChildren(...rows);
     total.textContent=MapSetupsUI.overall(answer);
+    if(maps.length){reportAnswer=answer;panel.hidden=false;}
   }
   check.onclick=async()=>{
     if(!(typeof isDM==="function"&&isDM())||check.disabled)return;
-    check.disabled=true;
+    check.disabled=true;clearAll();
     try{
       const r=await fetch("/api/map-setups/status",{headers:{"X-Role":me.role,"X-Name":me.name}});
       if(!r.ok)throw Error(await r.text());

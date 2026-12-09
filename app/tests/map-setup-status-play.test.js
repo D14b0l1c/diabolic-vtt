@@ -193,6 +193,7 @@ function page({ dm = true, answer = [200, ANSWER], jump = true } = {}) {
     get nextSibling() { const siblings=this.parentNode?.children||[], i=siblings.indexOf(this); return i<0?null:siblings[i+1]||null; },
     set innerHTML(v) { throw Error("markup put on the page"); } });
   p.el = { mapSetupsCheck: element("button"), mapSetupsTable: element("table"), mapSetupsTotal: element("small") };
+  const block=element("div");block.append(p.el.mapSetupsTable,p.el.mapSetupsTotal);p.block=block;
   const reply = (status, body) => ({ ok: status === 200, status, text: async () => typeof body === "string" ? body : JSON.stringify(body), json: async () => JSON.parse(JSON.stringify(body)) });
   const ctx = vm.createContext({
     me: { role: "dm", name: "Test DM" }, $: sel => p.el[sel.slice(1)], isDM: () => p.dm, document: { createElement: element },
@@ -444,4 +445,45 @@ test("Done tooltip and plain report share next-step guidance without changing to
   assert.equal(p.calls.length,1);
   const attic=ANSWER.maps[2];
   assert.ok(UI.roomReport(attic,ANSWER.summary.maps[2]).includes("Next: "+UI.nextStep(attic.steps)));
+});
+
+test("all-rooms report keeps the overall line first, one warning and table order",()=>{
+  const answer={...ANSWER,maps:ANSWER.maps.map((m,i)=>i===0?{...m,findings:[{code:"open-secret-door",kind:"door",index:0,message:"Close door 1 or clear its Secret setting."}]}:m)};
+  const warning="DM only: reports may contain secret-door information; review before sharing.";
+  const expected=[UI.overall(answer)+"\n"+warning,
+    UI.roomReport(answer.maps[0],answer.summary.maps[0]),
+    UI.roomReport(answer.maps[1],answer.summary.maps[1]),
+    "Attic: No readable room setup."].join("\n\n");
+  assert.equal(UI.allRoomsReport(answer),expected);
+  assert.equal(UI.allRoomsReport(answer).split(warning).length,2);
+  assert.equal(UI.allRoomsReport({maps:[],summary:{maps:[],done:0,total:0}}),"This game has no maps.\n"+warning);
+});
+test("all-rooms report toggles below the table and clears immediately on recheck or refusal",async()=>{
+  const p=page();
+  const panel=p.block.children[2],button=panel.children[0],field=panel.children[1];
+  assert.equal(panel.hidden,true);assert.equal(field.hidden,true);assert.equal(field.value,"");
+  await p.press();
+  assert.equal(panel.hidden,false);assert.equal(button.textContent,"Report for every room");
+  assert.equal(button.type,"button");assert.equal(button.attrs["aria-expanded"],"false");
+  assert.equal(field.tag,"textarea");assert.equal(field.readOnly,true);
+  const line=p.line();
+  button.onclick();
+  assert.equal(field.hidden,false);assert.equal(field.value,UI.allRoomsReport(ANSWER));
+  assert.equal(button.attrs["aria-expanded"],"true");
+  button.onclick();
+  assert.equal(field.hidden,true);assert.equal(field.value,"");
+  assert.equal(button.attrs["aria-expanded"],"false");
+  button.onclick();
+  assert.equal(p.calls.length,1);assert.equal(p.line(),line);
+  p.answer=[200,{maps:[ANSWER.maps[2]],summary:Status.summary([ROOMS[2]])}];
+  const pending=p.press();
+  assert.equal(field.hidden,true);assert.equal(field.value,"");assert.equal(panel.hidden,true);
+  button.onclick();assert.equal(field.value,"");
+  await pending;
+  button.onclick();assert.ok(field.value.includes("Attic: No readable room setup."));
+  assert.ok(!field.value.includes("Room setup report: Hall"));
+  p.answer=[403,"DM connection required"];await p.press();
+  assert.equal(panel.hidden,true);assert.equal(field.value,"");
+  p.answer=[200,{maps:[],summary:{maps:[],done:0,total:0}}];await p.press();
+  assert.equal(panel.hidden,true);
 });

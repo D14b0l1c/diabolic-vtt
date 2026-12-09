@@ -456,6 +456,8 @@ Select **Report** in a room’s Done cell to open a read-only plain-text report 
 
 Hold the pointer over **Done** or open **Report** to see **Next**, a suggested action for the first unfinished basic step in order: grid, outer walls, inner walls, doors, lights, room light and vision. An unchecked step suggests verifying its inputs first. This is guidance only: do not add partitions, doors or lights a room does not need, and leave vision off if that is your intention. Optional steps and findings are not part of this suggested sequence, and the suggestion does not change completion totals.
 
+Choose **Report for every room** below the table to open one read-only text box for the whole game. It starts with the overall line and one DM-only warning about secret doors, then lists the room reports (including Next) in table order, separated by blank lines. A room without a readable setup is named on its own line. Copy the text with your usual copy command, or select the button again to close it. Starting another check clears the report immediately, even if the check fails. Nothing is fetched again when opening the report and no setup changes.
+
 ## What is not built yet
 
 As of this version:
