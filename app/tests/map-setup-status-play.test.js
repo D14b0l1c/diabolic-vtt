@@ -287,7 +287,7 @@ test("a saved room without walls shows the One-way note and excludes that step f
   await p.press();
   assert.deepEqual(UI.cell(byKey(room.steps).oneWay), { text: "–", title: "Not needed for this room" });
   const oneWay = p.rows()[1].children[1 + KEYS.indexOf("oneWay")];
-  assert.deepEqual([oneWay.textContent, oneWay.title], ["–", "Not needed for this room"]);
+  assert.deepEqual([oneWay.children[0].textContent, oneWay.title], ["–", "Not needed for this room"]);
   assert.equal(p.words()[1][13], "2 of 9");
   assert.equal(p.line(), "Overall: 2 of 9 steps done in 1 room.");
 });
@@ -309,9 +309,12 @@ test("saved terrain and wall properties reach the DM table without another colum
   const p = page({answer:[200,answer]});
   await p.press();
   const col = 1 + KEYS.indexOf("terrain"), row = p.rows()[1];
-  assert.equal(p.rows()[0].children[col].textContent,"Terrain");
-  assert.deepEqual([row.children[col].textContent,row.children[col].title],["✓ 1",s.terrain.note]);
-  assert.equal(p.rows()[2].children[col].textContent,"?");
+  const heading=p.rows()[0].children[col];
+  assert.equal(heading.children[0].textContent,"Terrain");
+  assert.equal(heading.title,"Terrain");
+  assert.equal(heading.children[0].tag,"button");
+  assert.deepEqual([row.children[col].children[0].textContent,row.children[col].title],["✓ 1",s.terrain.note]);
+  assert.equal(p.rows()[2].children[col].children[0].textContent,"?");
   assert.equal(p.calls.length,1);
 });
 
@@ -879,4 +882,69 @@ test("coverage buttons filter the last check without changing counts, sort, repo
   const player=page({dm:false}),playerCoverage=player.block.children[0].children[4];
   await player.press();playerCoverage.children[1].onclick();
   assert.equal(playerCoverage.hidden,true);assert.equal(player.calls.length,0);
+});
+
+test("step notes are readable as words without hover and do not infer missing data",()=>{
+  assert.equal(UI.stepState({done:true,count:1}),"Done");
+  assert.equal(UI.stepState({done:false,count:0}),"Not done");
+  assert.equal(UI.stepState({done:false,count:0,notNeeded:true}),"Not needed");
+  assert.equal(UI.stepState({done:false,count:null}),"Unknown");
+  assert.equal(UI.stepState({done:true,count:null}),"Unknown");
+  assert.equal(UI.stepState({count:1}),"Unknown");
+  assert.equal(UI.stepState(undefined),"Unknown");
+});
+test("step note buttons expose every note, keep one open and follow the filtered table",async()=>{
+  const answer={...ANSWER,maps:ANSWER.maps.map((m,i)=>i===0?{...m,steps:m.steps.map(s=>s.key==="vision"?{...s,done:false,note:"Too detailed for sight in play."}:s)}:m)};
+  const p=page({answer:[200,answer]});
+  const note=p.block.children[0].children[5];
+  assert.equal(note.hidden,true);
+  await p.press();
+  const [hall,crypt,attic]=p.rows().slice(1);
+  const steps=hall.children.slice(1,12).map(c=>c.children[0]);
+  for(const [i,b] of steps.entries()){
+    const step=answer.maps[0].steps[i];
+    assert.equal(b.tag,"button");assert.equal(b.type,"button");
+    assert.equal(b.textContent,UI.cell(step).text);
+    assert.equal(b.attrs["aria-label"],"Hall: "+HEADINGS[i]+" — "+UI.stepState(step)+"; show note");
+    assert.equal(b.attrs["aria-expanded"],"false");
+    assert.equal(b.attrs["aria-controls"],"mapSetupsStepNote");
+    assert.equal(hall.children[i+1].title,step.note);
+  }
+  assert.equal(note.id,"mapSetupsStepNote");
+  assert.equal(note.attrs["role"],"status");
+  const v=steps[KEYS.indexOf("vision")],grid=steps[0];
+  v.onclick();
+  assert.equal(note.hidden,false);
+  assert.equal(note.textContent,"Hall — Vision: Not done. Too detailed for sight in play.");
+  assert.equal(v.attrs["aria-expanded"],"true");
+  grid.onclick();
+  assert.equal(v.attrs["aria-expanded"],"false");
+  assert.equal(grid.attrs["aria-expanded"],"true");
+  assert.equal(note.textContent,"Hall — Grid: Done. "+answer.maps[0].steps[0].note);
+  grid.onclick();assert.equal(note.hidden,true);assert.equal(note.textContent,"");
+  const unknown=crypt.children[2].children[0];unknown.onclick();
+  assert.equal(note.textContent,"<b>Crypt</b> — Outer walls: Unknown. A usable grid is needed to judge picture edges.");
+  const sort=p.rows()[0].children.at(-1).children[0];sort.onclick();sort.onclick();
+  assert.equal(unknown.attrs["aria-expanded"],"true");assert.equal(note.hidden,false);
+  const select=p.block.children[0].children[0].children[0];
+  select.value="unreadable";select.onchange();
+  assert.equal(note.hidden,true);assert.equal(unknown.attrs["aria-expanded"],"false");
+  unknown.onclick();assert.equal(note.hidden,true);
+  const b=attic.children[1].children[0];b.onclick();assert.equal(note.hidden,false);
+  assert.equal(p.rows().length,4);
+  const field=p.block.children[3].children[1];p.block.children[3].children[0].onclick();
+  assert.equal(field.value,UI.allRoomsReport(answer,"unreadable"));
+  assert.ok(field.value.includes("Too detailed for sight in play."));
+  assert.equal(p.calls.length,1);
+  const pending=p.press();assert.equal(note.hidden,true);assert.equal(b.attrs["aria-expanded"],"false");
+  b.onclick();assert.equal(note.hidden,true);await pending;
+  b.onclick();assert.equal(note.hidden,true);
+  const player=page({dm:false});await player.press();
+  assert.equal(player.block.children[0].children[5].hidden,true);assert.equal(player.calls.length,0);
+});
+test("an absent step note can be read without claiming completion",async()=>{
+  const p=page({answer:[200,{maps:[{map:"/a",name:"Room",steps:[]}]}]});await p.press();
+  const b=p.rows()[1].children[1].children[0],note=p.block.children[0].children[5];
+  b.onclick();assert.equal(note.textContent,"Room — Grid: Unknown. No note recorded.");
+  assert.equal(b.textContent,"?");
 });
