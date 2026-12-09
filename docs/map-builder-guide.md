@@ -458,6 +458,8 @@ The **Findings** column counts likely mistakes in the saved setup: redundant wal
 
 Select **Report** in a room’s Done cell to open a read-only plain-text report of the last check, including every step, its note, the Done count and the findings. Select and copy the text using your browser’s normal copy command; select Report again to close it. Reports are for the DM and may contain secret-door information, so review them before sharing. This does not ask the server again or change the saved setup.
 
+Hold the pointer over **Done** or open **Report** to see **Next**, a suggested action for the first unfinished basic step in order: grid, outer walls, inner walls, doors, lights, room light and vision. An unchecked step suggests verifying its inputs first. This is guidance only: do not add partitions, doors or lights a room does not need, and leave vision off if that is your intention. Optional steps and findings are not part of this suggested sequence, and the suggestion does not change completion totals.
+
 ## What is not built yet
 
 As of this version:
