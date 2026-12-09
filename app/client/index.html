@@ -351,6 +351,8 @@
               <button class="mini" data-tool="light" aria-pressed="false">Light (L)</button>
               <button class="mini" data-tool="area" aria-pressed="false">Area (A)</button>
               <button class="mini" data-tool="delete" aria-pressed="false">Delete (X)</button>
+              <button class="mini" data-tool="opening" aria-pressed="false">Cut openings (O)</button>
+              <label>Opening kind <select id="mapEditorOpeningKind"><option value="door">Door</option><option value="window">Window</option></select></label>
               <button class="mini" id="mapEditorOutline">Walls around the whole picture</button>
               <button class="mini" id="mapEditorCloseChain" type="button" hidden>Close wall chain</button>
               <button class="mini" id="mapEditorUndo">Undo (Ctrl+Z)</button>
@@ -369,6 +371,7 @@
                 <li data-shortcut="l"><b>L</b> — Place a light.</li>
                 <li data-shortcut="a"><b>A</b> — Draw a terrain area.</li>
                 <li data-shortcut="x"><b>X</b> — Delete tool.</li>
+                <li data-shortcut="o"><b>O</b> — Cut openings; click walls repeatedly, Escape stops.</li>
                 <li data-shortcut="ctrl+z"><b>Ctrl+Z</b> — Undo.</li>
                 <li data-shortcut="ctrl+y ctrl+shift+z"><b>Ctrl+Y or Ctrl+Shift+Z</b> — Redo.</li>
                 <li data-shortcut="ctrl+a"><b>Ctrl+A</b> — Select all visible items.</li>

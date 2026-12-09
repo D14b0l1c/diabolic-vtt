@@ -1889,9 +1889,10 @@ function act(a) {
       break;
     }
     // a player's own "Roll initiative": fills in the hero the tracker is waiting for, or joins a fight that is already going.
-    // A hero that already has a value is not rolled again. Honour system, like the hero chooser: no owner check.
+    // A hero that already has a value is not rolled again. The owner, DM, or screen playing that hero may roll.
     case "initMine": {
       const sh = state.sheets.find(s => s.id === a.sheetId && !s.role), t = sh && state.tokens.find(t => t.sheetId === sh.id), it = t && state.init[t.map];
+      if (!sh || (!dm && sh.owner !== who && doorHero(clientsForDoor(a.connection,who)||{}) !== sh)) return {message:"Choose that hero before rolling initiative."};
       if (!it) return;
       let o = it.order.find(o => o.tokenId === t.id);
       if (o && !o.pending) return;
@@ -2199,7 +2200,16 @@ function companionOwner(t) { const hero = t.sheetId && companionHero(state.sheet
 function moveHero(sh, map) {
   const party = new Set([sh.id, ...state.sheets.filter(c => companionHero(c) === sh).map(c => c.id)]);
   const leaving = new Set(state.tokens.filter(t => party.has(t.sheetId)).map(t => t.id));
-  for (const [room, it] of Object.entries(state.init || {})) if (room !== map) initDrop(it, o => leaving.has(o.tokenId));
+  for (const [room, it] of Object.entries(state.init || {})) if (room !== map) {
+    const pending=it.order.some(o=>o.pending&&leaving.has(o.tokenId));
+    initDrop(it, o => leaving.has(o.tokenId));
+    if(pending){
+      const text=sh.name+" left the room and no longer needs to roll initiative there.";
+      chat({sys:true,secret:true,text});
+      const recipients=[...new Set([sh.owner,...[...clients].filter(c=>!c.dm&&doorHero(c)===sh).map(c=>c.name)].filter(Boolean))];
+      if(recipients.length)chat({sys:true,to:recipients,text});
+    }
+  }
   sh.room = map; putSheetToken(sh, map);
   const ht = state.tokens.find(t => t.sheetId === sh.id) || {};
   for (const c of state.sheets) {
@@ -2455,7 +2465,23 @@ function mapSetupsStatus() {
     }
     list.push(s);
     const setupState=config?"readable":warnings.length?"unreadable":"missing";
-    return {map:m.url,name:m.name,steps:s.steps,findings,setupState,setupSource};
+    let doorDetails=null;
+    if(config){
+      // The saved calibration takes precedence, just as in the grid step.
+      // Round the door midpoint to the nearest grid crossing (zero-based).
+      const g=s.steps.find(x=>x.key==="grid")?.done
+        ? MapGrid.createGrid(m.width,m.height,config.grid?30:cols,config.grid) : null;
+      const doors=config.vision.doors;
+      const hidden=doors.flatMap((d,i)=>{
+        if(d.secret!==true)return [];
+        const x=(d.a.x+d.b.x)/2,y=(d.a.y+d.b.y)/2;
+        return [{id:config.doorIds[i],
+          col:g?Math.round((x*g.width-g.offsetXPx)/g.squareSizePx):null,
+          row:g?Math.round((y*g.height-g.offsetYPx)/g.squareSizePx):null}];
+      });
+      doorDetails={secret:hidden.length,locked:doors.filter(d=>d.locked===true).length,hidden};
+    }
+    return {map:m.url,name:m.name,steps:s.steps,findings,setupState,setupSource,doorDetails};
   });
   return {maps,summary:MapSetupStatus.summary(list)};
 }

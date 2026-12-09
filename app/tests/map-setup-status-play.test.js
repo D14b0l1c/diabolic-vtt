@@ -63,7 +63,7 @@ test("the DM is told every map in the order of the map list, with the steps of a
   assert.deepEqual(Object.keys(answer), ["maps", "summary"]);
   assert.deepEqual(listed.map(m => m.url), [HALL, OTHER, own], "the map list");
   assert.deepEqual(answer.maps.map(m => [m.map, m.name]), listed.map(m => [m.url, m.name]), "the same maps, order and names");
-  assert.deepEqual(answer.maps.map(m => Object.keys(m)), answer.maps.map(() => ["map", "name", "steps", "findings", "setupState", "setupSource"]));
+  assert.deepEqual(answer.maps.map(m => Object.keys(m)), answer.maps.map(() => ["map", "name", "steps", "findings", "setupState", "setupSource", "doorDetails"]));
   // the hall: 1000 x 1000 with the 20 squares across the DM chose
   const [start, other, cellar] = answer.maps.map(m => m.steps), state = f.watcher.state();
   assert.deepEqual(start.map(s => [s.key, s.done, s.count]), [["grid", true, 1], ["outerWalls", true, 4], ["innerWalls", true, 2], ["doors", true, 2], ["lights", true, 1],
@@ -77,6 +77,7 @@ test("the DM is told every map in the order of the map list, with the steps of a
   assert.deepEqual(answer.maps.map(m => m.findings), [[], null, []]);
   assert.deepEqual(answer.maps.map(m => m.setupState), ["readable", "missing", "readable"]);
   assert.deepEqual(answer.maps.map(m => m.setupSource), ["override", null, "override"]);
+  assert.deepEqual(answer.maps.map(m => m.doorDetails), [{secret:1,locked:1,hidden:[{id:"hall-hidden",col:5,row:6}]},null,{secret:0,locked:0,hidden:[]}]);
   assert.deepEqual(cellar.map(s => [s.key, s.done, s.count]), [["grid", false, 0], ["outerWalls", false, 0], ["innerWalls", false, 0], ["doors", false, 0], ["lights", false, 0],
     ["ambient", true, 1], ["oneWay", false, 0], ["vision", false, 0], ["pins", false, 0], ["areas", false, 0], ["terrain", false, 0]]);
   assert.deepEqual(byKey(cellar).oneWay, { key: "oneWay", done: false, count: 0, note: "Not needed for this room", notNeeded: true });
@@ -126,7 +127,7 @@ test("a damaged setup leaves dependent steps not set up and independent steps in
   for (const damage of ["{ not a setup", JSON.stringify(envelope(HALL, {})), JSON.stringify({ ...envelope(OTHER, {}), version: 7 }), ""]) {
     fs.writeFileSync(f.configFile(OTHER), damage);
     const answer = await told(f);
-    assert.deepEqual(answer.maps[1], { map: OTHER, name: good.maps[1].name, steps: NOT_SET, findings: null, setupState: "unreadable", setupSource: null }, damage);
+    assert.deepEqual(answer.maps[1], { map: OTHER, name: good.maps[1].name, steps: NOT_SET, findings: null, setupState: "unreadable", setupSource: null, doorDetails: null }, damage);
     assert.deepEqual(answer.maps[0], good.maps[0], damage);
     assert.deepEqual(answer.summary, good.summary, damage);
     assert.equal(fs.readFileSync(f.configFile(OTHER), "utf8"), damage, "the damaged file is left as it is");
@@ -470,7 +471,7 @@ test("all-rooms report keeps the overall line first, one warning and table order
   const expected=[UI.overall(answer)+"\n"+warning+"\nCoverage: 2 rooms set up; 0 rooms not set up yet; 1 room unreadable; 1 room using this game’s saved setup; 1 room using the campaign’s shipped setup.\n"+expectedStepSummary(answer)+"\n"+expectedReadiness(answer)+"\nFindings are likely mistakes in the saved setup; Check this room in the editor gives fuller advice for one room.",
     UI.roomReport(answer.maps[0],answer.summary.maps[0],false),
     UI.roomReport(answer.maps[1],answer.summary.maps[1],false),
-    "Attic: No readable room setup. (Unreadable)"].join("\n\n");
+    "Attic: No readable room setup. (Unreadable)\nSecret doors: ?; Locked doors: ?."].join("\n\n");
   assert.equal(UI.allRoomsReport(answer),expected);
   assert.equal(UI.allRoomsReport(answer).split(warning).length,2);
   assert.equal(UI.allRoomsReport({maps:[],summary:{maps:[],done:0,total:0}}),"This game has no maps.\n"+warning+"\nCoverage: 0 rooms set up; 0 rooms not set up yet; 0 rooms unreadable; 0 rooms using this game’s saved setup; 0 rooms using the campaign’s shipped setup.\n"+expectedStepSummary({maps:[]})+"\n"+expectedReadiness({maps:[]})+"\nFindings are likely mistakes in the saved setup; Check this room in the editor gives fuller advice for one room.");
@@ -558,7 +559,7 @@ test("room filter preserves full reports and totals, closes only hidden details,
   const p=page({answer:[200,answer]});await p.press();
   const control=p.block.children[0],select=p.show,empty=p.empty;
   assert.equal(select.tag,"select");assert.equal(select.value,"all");
-  assert.deepEqual(select.children.map(o=>o.textContent),["All rooms","Needs work","With findings","Unreadable","Not set up yet","Set up","Not ready to play","This game’s saved setup","The campaign’s shipped setup"]);
+  assert.deepEqual(select.children.map(o=>o.textContent),["All rooms","Needs work","With findings","Unreadable","Not set up yet","Set up","Not ready to play","This game’s saved setup","The campaign’s shipped setup","Has hidden doors"]);
   const panel=p.block.children[3],allButton=panel.children[0],field=panel.children[1];
   const hall=p.rows()[1],crypt=p.rows()[2],attic=p.rows()[3];
   const hallReport=hall.children.at(-1).children[1],cryptReport=crypt.children.at(-1).children[1],finding=hall.children[1+KEYS.length].children[0];
@@ -1238,5 +1239,66 @@ test("source words and counts describe effective setups and source filters prese
   }
   assert.equal(p.calls.length,1);
   await p.press();assert.equal(p.show.value,"campaign");assert.equal(buttons[1].attrs["aria-pressed"],"true");
+  assert.equal(p.calls.length,2);
+});
+
+test("hidden and locked door counts follow the effective setup and grid, and stay DM only",async t=>{
+  const f=await fixture(t,{configuration:null});
+  const dir=path.join(path.dirname(f.data),"content","content","map-configs");
+  fs.mkdirSync(dir,{recursive:true});
+  const shipped=path.join(dir,Configuration.campaignFilename(HALL));
+  // A rectangular map: 20 columns, 10 rows.
+  const image=path.join(path.dirname(f.data),"content","Lairs","images","00 Start map.png");
+  const bytes=fs.readFileSync(image);bytes.writeUInt32BE(500,20);fs.writeFileSync(image,bytes);
+  const campaign=envelope(HALL,{doors:[
+    {...seg(.2,.3,.3,.3),state:"closed",secret:true,locked:true},
+    {...seg(.6,.6,.7,.6),state:"closed",secret:true},
+    {...seg(.8,.2,.9,.2),state:"closed",locked:true}
+  ]},{doorIds:["hidden-one","hidden-two","locked-one"]});
+  fs.writeFileSync(shipped,JSON.stringify(campaign));
+  await f.restart();
+  const read=async()=> (await told(f)).maps.find(m=>m.map===HALL);
+  let room=await read();
+  assert.equal(room.setupSource,"campaign");
+  assert.deepEqual(room.doorDetails,{secret:2,locked:2,hidden:[{id:"hidden-one",col:5,row:3},{id:"hidden-two",col:13,row:6}]});
+  const override=envelope(HALL,{doors:[{...seg(.2,.3,.3,.3),state:"closed",secret:true}]},{doorIds:["override-hidden"]});
+  override.grid={squareSizePx:40,offsetXPx:10,offsetYPx:10};
+  await f.config({type:"save",url:HALL,configuration:override});
+  room=await read();
+  assert.equal(room.setupSource,"override");
+  assert.deepEqual(room.doorDetails,{secret:1,locked:0,hidden:[{id:"override-hidden",col:6,row:4}]});
+  fs.writeFileSync(f.configFile(HALL),"{");
+  room=await read();assert.equal(room.setupSource,"campaign");assert.equal(room.doorDetails.secret,2);
+  await f.dm({type:"grid",url:HALL,cols:0});
+  room=await read();
+  assert.deepEqual(room.doorDetails,{secret:2,locked:2,hidden:[{id:"hidden-one",col:null,row:null},{id:"hidden-two",col:null,row:null}]});
+  const screens=await f.players();
+  for(const [,headers] of NOBODY){
+    const response=await asked(f,headers);assert.equal(response.status,403);
+    assert.equal(await response.text(),"DM connection required");
+  }
+  for(const screen of Object.values(screens))assert.ok(!screen.raw.includes("doorDetails"));
+  fs.writeFileSync(shipped,"{");
+  room=await read();assert.equal(room.doorDetails,null);
+});
+test("hidden-door filter and reports retain counts, ids and unavailable locations",async()=>{
+  const maps=ANSWER.maps.map((m,i)=>({...m,doorDetails:i===0?{secret:2,locked:1,hidden:[{id:"hidden-one",col:5,row:3},{id:"hidden-two",col:null,row:null}]}:i===1?{secret:0,locked:1,hidden:[]}:null}));
+  const answer={...ANSWER,maps},p=page({answer:[200,answer]});await p.press();
+  const rows=p.rows().slice(1),col=1+KEYS.indexOf("doors");
+  assert.deepEqual(rows.map(tr=>tr.children[col].children[1].textContent),["Secret doors: 2; Locked doors: 1.","Secret doors: 0; Locked doors: 1.","Secret doors: ?; Locked doors: ?."]);
+  assert.deepEqual(maps.map(m=>UI.matchesRoom(m,"hiddenDoors")),[true,false,false]);
+  p.show.value="hiddenDoors";p.show.onchange();
+  assert.deepEqual(rows.map(tr=>tr.hidden),[false,true,true]);
+  const report=UI.roomReport(maps[0],null);
+  assert.ok(report.includes("Secret doors: 2; Locked doors: 1."));
+  assert.ok(report.includes("- hidden-one: column 5, row 3."));
+  assert.ok(report.includes("- hidden-two: grid location unavailable."));
+  const panel=p.block.children[3];panel.children[0].onclick();
+  assert.equal(panel.children[1].value,UI.allRoomsReport(answer,"hiddenDoors"));
+  assert.ok(panel.children[1].value.includes("Secret doors: 0; Locked doors: 1."));
+  assert.ok(panel.children[1].value.includes("Attic: No readable room setup. (Unreadable)\nSecret doors: ?; Locked doors: ?."));
+  assert.ok(panel.children[1].value.includes("- hidden-one: column 5, row 3."));
+  assert.equal(p.calls.length,1);
+  await p.press();assert.equal(p.show.value,"hiddenDoors");
   assert.equal(p.calls.length,2);
 });
