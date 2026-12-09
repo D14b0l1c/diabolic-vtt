@@ -255,7 +255,7 @@ The room check and the room setup table use movement-blocking walls as physical 
 
 Players see a small amber marker on a non-secret door they can currently see in their hero's room. A filled marker is closed and a dark centre is open. With vision off, ordinary doors in that room are shown. A marker can be used when the player's own hero or companion is within five feet of the door, measured from the token's edge. Click it to open or close the door.
 
-Locked doors stay under the DM's control: trying one tells only the player that it is locked. Secret doors have no player marker and cannot be used by players. A player cannot close a door through any token standing in its opening. The DM's existing controls work as before. Door changes update sight, light and movement for the table.
+Locked doors stay under the DM's control: trying one tells only the player that it is locked. Secret doors have no player marker and cannot be used by players. A player cannot close a door through the inside of a visible token's space. Touching the edge or corner of a token does not stop the door. Hidden or unseen tokens are left to the DM to manage. The DM's existing controls work as before. Door changes update sight, light and movement for the table.
 
 ## Terrain areas
 
