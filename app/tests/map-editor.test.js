@@ -1534,13 +1534,13 @@ const settle = async () => { for (let i = 0; i < 5; i++) await new Promise(r => 
 // index.html's own script order for the DM's map tools, in a context with stand-in elements
 function page(srv, role, storage) {
   const elements = {}, timers = [], asked = [];
-  const $ = k => elements[k] || (elements[k] = element(/Bright|Dim|gridSquare|gridOffset|AreaLabel/.test(k) ? "INPUT" : /Snap|Ambient|LightKind|OpeningWidth/.test(k) ? "SELECT" : "DIV"));
+  const $ = k => elements[k] || (elements[k] = element(/Bright|Dim|gridSquare|gridOffset|AreaLabel/.test(k) ? "INPUT" : /Snap|Ambient|LightKind|OpeningWidth|WallKind|AreaKind/.test(k) ? "SELECT" : "DIV"));
   $("#map").rect = { left: 210, top: 30, width: 500, height: 250 }; // a 1000 x 500 picture at half size, panned
   $("#sheet").hidden = true;
   $("#mapEditor").contains = el => !!el && el !== svg;
   const button = data => Object.assign(element("BUTTON"), { dataset: data });
   $("#mapEditorTools").kids = ["select", "wall", "room", "door", "window", "light", "area", "delete"].map(tool => button({ tool }));
-  $("#mapEditorSelection").kids = [["convert", "wall"], ["convert", "door"], ["convert", "window"], ["split"], ["splitWindow"], ["door"], ["delete"]].map(([action, kind]) => button(kind ? { action, kind } : { action }));
+  $("#mapEditorSelection").kids = [["convert", "wall"], ["convert", "door"], ["convert", "window"], ["split"], ["splitWindow"], ["door"], ["delete"], ["duplicate"]].map(([action, kind]) => button(kind ? { action, kind } : { action }));
   const svg = element("svg");
   const document = { activeElement: null, listeners: {}, createElementNS: (ns, tag) => { assert.equal(ns, "http://www.w3.org/2000/svg"); assert.equal(tag, "svg"); return svg; },
     addEventListener(type, fn) { (document.listeners[type] = document.listeners[type] || []).push(fn); } };
@@ -1572,7 +1572,7 @@ test("drawing preferences survive room changes and a new page without changing t
   p.panel.dispatch({type:"tool",tool:"wall"});
   assert.equal(p.panel.dirty(),false);
   assert.equal(values.size,1);
-  assert.deepEqual(JSON.parse([...values.values()][0]),{snapMode:"half",openingSquares:3,brightFeet:35,dimFeet:65});
+  assert.deepEqual(JSON.parse([...values.values()][0]),{snapMode:"half",openingSquares:3,brightFeet:35,dimFeet:65,wallKind:"wall",areaKind:"difficult"});
   const verify=q=>{
     const ui=q.panel.session.S.ui;
     assert.deepEqual([ui.tool,ui.snapMode,ui.openingSquares,ui.brightFeet,ui.dimFeet],["select","half",3,35,65]);
@@ -1701,7 +1701,7 @@ test("the DM's page: door markers in play, then the editor from button to save, 
   assert.deepEqual(plain(p.panel.session.S.doc.current.vision.lights), [{ position: { x: 0.325, y: 0.65 }, brightFeet: 15, dimFeet: 30 }]);
   assert.equal(p.part("Selection").hidden, false); assert.equal(p.part("Selected").textContent, "Light selected");
   assert.equal(p.part("LightFields").hidden, false); assert.equal(p.part("SelDim").value, "30");
-  assert.deepEqual(p.part("Selection").kids.map(b => b.hidden), [true, true, true, true, true, true, false], "a light offers only Delete");
+  assert.deepEqual(p.part("Selection").kids.map(b => b.hidden), [true, true, true, true, true, true, false, false], "a light offers Delete and Duplicate");
   p.part("SelBright").value = "5"; p.part("SelDim").value = "10"; p.part("SelDim").onchange();
   assert.equal(p.panel.session.S.doc.current.vision.lights[0].dimFeet, 10);
   p.part("Ambient").onchange({ target: { value: "dim" } });
@@ -1715,7 +1715,7 @@ test("the DM's page: door markers in play, then the editor from button to save, 
   fire(p.part("Tools"), "click", { target: { closest: () => p.part("Tools").kids[0] } });
   fire(p.svg, "pointerdown", scr(330, 101)); fire(p.svg, "pointerup", scr(330, 101));
   assert.equal(p.part("Selected").textContent, "Wall selected");
-  assert.deepEqual(p.part("Selection").kids.map(b => b.hidden), [true, false, false, false, false, true, false]);
+  assert.deepEqual(p.part("Selection").kids.map(b => b.hidden), [true, false, false, false, false, true, false, false]);
   fire(p.part("Selection"), "click", { target: { closest: () => p.part("Selection").kids[3] } });
   assert.equal(p.part("Selected").textContent, "Door selected (closed)");
   assert.equal(p.part("Selection").kids[5].textContent, "Open this door");
@@ -1952,10 +1952,10 @@ test("wall checkboxes are one edit each, reject neither, and retain selection th
  const stored={version:1,map:URL_START,doorIds:[],lightIds:[],vision:{ambient:"bright",walls:[wall],doors:[],windows:[],lights:[]}};
  const base=click(fresh(URL_START,stored),env,500,250);
  assert.deepEqual(Editor.panelModel(base).selection.wall,{oneWay:false,blocksSight:true,blocksMovement:true});
- for(const [flag,other,label,dash] of [["blocksSight","blocksMovement","stops movement only","14 5"],["blocksMovement","blocksSight","stops sight only","1 5"]]){
+ for(const [flag,other,label,dash] of [["blocksSight","blocksMovement","Fence selected","14 5"],["blocksMovement","blocksSight","Curtain selected","1 5"]]){
   const S=send(base,env,{type:"wallFlag",flag,value:false});
   assert.equal(S.doc.past.length,1);
-  assert.equal(Editor.panelModel(S).selection.label,"Wall selected ("+label+")");
+  assert.equal(Editor.panelModel(S).selection.label,label);
   assert.equal(Editor.panelModel(S).selection.wall[flag],false);
   const line=Editor.drawList(S,env).find(d=>d.role==="wall");
   assert.equal(line.stroke,Editor.COLOURS.wall);assert.equal(line.dash,dash);
@@ -2015,7 +2015,7 @@ test("DM wall controls reflect rejected edits, one-way sight and saved flags",as
  assert.equal(p.part("StopsSight").checked,true);assert.equal(p.part("StopsMovement").checked,true);
  const change=(k,value)=>{p.part(k).checked=value;fire(p.part(k),"change");};
  change("StopsSight",false);
- assert.equal(p.part("Selected").textContent,"Wall selected (stops movement only)");
+ assert.equal(p.part("Selected").textContent,"Fence selected");
  assert.equal(p.part("OneWay").disabled,true);assert.equal(p.part("Flip").disabled,true);
  assert.ok(!plain(p.ctx.MapEditor.drawList(p.panel.session.S,{grid:{width:1000,height:500,squareSizePx:50},rect:{width:500}})).some(d=>d.role==="one-way"));
  change("StopsMovement",false);
@@ -2036,7 +2036,7 @@ test("Area tool closes by Enter, double click or first corner, cancels and refus
   S=finish==="Enter"?key(S,env,"Enter"):finish==="dblclick"?send(S,env,{type:"dblclick"}):click(S,env,100,100);
   assert.equal(S.doc.current.terrain.length,1);assert.equal(S.doc.past.length,1);
   assert.deepEqual(S.doc.current.terrain[0].points,[{x:.1,y:.2},{x:.4,y:.2},{x:.4,y:.6},{x:.1,y:.6}]);
-  assert.equal(Editor.panelModel(S).selection.label,"Area selected (difficult terrain)");
+  assert.equal(Editor.panelModel(S).selection.label,"Difficult ground selected");
   assert.equal(Editor.status(S).areas,1);
  }
  let S=key(fresh(),env,"a");S=click(S,env,100,100);S=click(S,env,400,100);
@@ -2170,4 +2170,114 @@ test("opening a secret door elsewhere removes its secret flag without a local ed
  assert.equal(h.S().doc.current.vision.doors[0].state,"open");
  assert.equal(Object.hasOwn(h.S().doc.current.vision.doors[0],"secret"),false);
  assert.equal(h.panel.dirty(),false);assert.equal(h.panel.notice,"");
+});
+
+test("wall presets apply to each new wall and room or perimeter as one edit without changing old walls",()=>{
+ const env=room(1000,500);
+ for(const [kind,flags,label] of [["wall",{},"Wall selected"],["fence",{blocksSight:false},"Fence selected"],["curtain",{blocksMovement:false},"Curtain selected"]]){
+  let S=fresh();S=send(S,env,{type:"wallKind",value:kind});
+  assert.equal(Editor.dirty(S),false);assert.equal(S.doc.past.length,0);
+  S=key(S,env,"w");S=click(S,env,100,100);S=click(S,env,300,100);S=click(S,env,300,200);
+  assert.equal(S.doc.past.length,2);
+  assert.deepEqual(vision(S).walls.map(({a,b,...rest})=>rest),[flags,flags]);
+  S=click(key(S,env,"v"),env,200,100);assert.equal(Editor.panelModel(S).selection.label,label);
+  const prior=S.doc;S=key(S,env,"r");S=click(S,env,400,250);S=click(S,env,600,400);
+  assert.equal(S.doc.past.length,prior.past.length+1);
+  assert.deepEqual(vision(S).walls.slice(2).map(({a,b,...rest})=>rest),Array(4).fill(flags));
+  S=send(S,env,{type:"outline"});assert.equal(vision(S).walls.length,10);
+  assert.deepEqual(vision(S).walls.slice(6).map(({a,b,...rest})=>rest),Array(4).fill(flags));
+  const before=S.doc;S=send(S,env,{type:"wallKind",value:"wall"});assert.equal(S.doc,before);
+  assert.equal(Object.hasOwn(Core.toEnvelope(S.doc),"wallKind"),false);
+ }
+});
+
+test("cutting an existing fence uses its own properties, not the next wall preset",()=>{
+ const env=room(1000,500);let S=fresh();
+ S=send(S,env,{type:"wallKind",value:"fence"});S=key(S,env,"w");S=click(S,env,100,100);S=click(S,env,500,100);
+ S=send(S,env,{type:"wallKind",value:"curtain"});S=click(key(S,env,"v"),env,300,100);
+ S=send(S,env,{type:"split"});
+ assert.equal(vision(S).doors.length,1);assert.equal(vision(S).walls.length,2);
+ assert.ok(vision(S).walls.every(w=>w.blocksSight===false&&!Object.hasOwn(w,"blocksMovement")));
+});
+
+test("area presets set only existing properties and editable default labels",()=>{
+ const env=room(1000,500);
+ for(const [kind,label,flags] of [["difficult","Difficult ground",[true,false,false]],["hazard","Hazard",[false,false,true]],["obscured","Obscured",[false,true,false]]]){
+  let S=send(fresh(),env,{type:"areaKind",value:kind});
+  assert.equal(Editor.dirty(S),false);
+  S=key(S,env,"a");for(const [x,y] of [[100,100],[400,100],[400,300]])S=click(S,env,x,y);
+  S=key(S,env,"Enter");
+  const a=S.doc.current.terrain[0];assert.deepEqual([a.difficultTerrain,a.obscured,a.hazard],flags);
+  assert.equal(a.label,label);assert.equal(Editor.panelModel(S).selection.label,label+" selected");
+  assert.equal(S.doc.past.length,1);assert.deepEqual(Object.keys(a).sort(),["difficultTerrain","hazard","label","obscured","points"]);
+  S=send(S,env,{type:"areaLabel",value:"Custom"});assert.equal(S.doc.current.terrain[0].label,"Custom");
+  assert.equal(Editor.panelModel(S).selection.label,label+" selected");
+  const flag=kind==="hazard"?"obscured":"hazard";
+  S=send(S,env,{type:"areaFlag",flag,value:true});assert.match(Editor.panelModel(S).selection.label,/^Area selected \(/);
+  S=send(S,env,{type:"undo"});assert.equal(Editor.panelModel(S).selection.label,label+" selected");
+  assert.equal(Object.hasOwn(Core.toEnvelope(S.doc),"areaKind"),false);
+ }
+});
+
+test("wall and area Kind controls remember choices in the one preference key and default invalid values",async()=>{
+ const values=new Map(),storage={getItem:k=>values.get(k)??null,setItem:(k,v)=>values.set(k,v)};
+ const srv=server(null),p=page(srv,"dm",storage);
+ p.part("Open").onclick();await settle();
+ assert.equal(p.part("WallPreset").hidden,true);assert.equal(p.part("AreaPreset").hidden,true);
+ p.panel.dispatch({type:"tool",tool:"wall"});assert.equal(p.part("WallPreset").hidden,false);
+ p.part("WallKind").value="fence";fire(p.part("WallKind"),"change");
+ p.panel.dispatch({type:"tool",tool:"room"});assert.equal(p.part("WallPreset").hidden,false);
+ p.panel.dispatch({type:"tool",tool:"area"});assert.equal(p.part("WallPreset").hidden,true);assert.equal(p.part("AreaPreset").hidden,false);
+ p.part("AreaKind").value="hazard";fire(p.part("AreaKind"),"change");
+ assert.equal(values.size,1);assert.equal(p.panel.dirty(),false);
+ const q=page(srv,"dm",storage);q.part("Open").onclick();await settle();
+ assert.equal(q.panel.session.S.ui.tool,"select");assert.equal(q.part("WallKind").value,"fence");assert.equal(q.part("AreaKind").value,"hazard");
+ const r=page(srv,"dm",{getItem:()=>JSON.stringify({wallKind:"constructor",areaKind:"bad"})});
+ r.part("Open").onclick();await settle();
+ assert.equal(r.part("WallKind").value,"wall");assert.equal(r.part("AreaKind").value,"difficult");
+});
+
+test("duplicate shortcut copies each supported selection one square and selects the copy",()=>{
+ const env=room(1000,500);
+ const wall={a:{x:.1,y:.2},b:{x:.3,y:.2},blocksMovement:false,blocks:"left"};
+ const window={a:{x:.1,y:.4},b:{x:.3,y:.4}};
+ const light={position:{x:.2,y:.6},brightFeet:15,dimFeet:30};
+ const area={points:[{x:.5,y:.2},{x:.7,y:.2},{x:.7,y:.4}],label:"Smoke",difficultTerrain:false,obscured:true,hazard:true};
+ const stored={version:1,map:URL_START,doorIds:[],lightIds:["lamp"],terrain:[area],vision:{ambient:"bright",walls:[wall],doors:[],windows:[window],lights:[light]}};
+ for(const [kind,x,y] of [["wall",200,100],["window",200,200],["light",200,300],["area",650,125]]){
+  let S=click(fresh(URL_START,stored),env,x,y);
+  assert.equal(S.ui.selection.kind,kind);
+  S=send(S,env,{type:"snap",mode:"none"});
+  const before=S.doc;
+  assert.deepEqual(Editor.keyEvent("d",{ctrl:true}),{type:"duplicate"});
+  S=key(S,env,"d",{ctrl:true});
+  assert.equal(S.doc.past.length,1);assert.equal(S.ui.selection.kind,kind);assert.equal(S.ui.selection.index,1);
+  const list=kind==="area"?S.doc.current.terrain:vision(S)[kind+"s"];
+  const original=list[0],copy=list[1];
+  const points=item=>item.points|| (item.position?[item.position]:[item.a,item.b]);
+  points(original).forEach((p,i)=>{near(points(copy)[i].x-p.x,.05);near(points(copy)[i].y-p.y,.1);});
+  const props=({a,b,points,position,...rest})=>rest;
+  assert.deepEqual(props(copy),props(original));
+  if(kind==="light")assert.notEqual(S.doc.current.lightIds[0],S.doc.current.lightIds[1]);
+  S=send(S,env,{type:"undo"});assert.equal(S.doc.current,before.current);
+  S=send(S,env,{type:"redo"});assert.equal((kind==="area"?S.doc.current.terrain:vision(S)[kind+"s"]).length,2);
+ }
+});
+
+test("duplicate button and shortcut work on the DM page but not for doors",async()=>{
+ const srv=server(liveDoorSetup()),p=page(srv,"dm");
+ p.part("Open").onclick();await settle();
+ const button=p.part("Selection").kids.find(b=>b.dataset.action==="duplicate");
+ const clickAt=(clientX,clientY)=>{fire(p.svg,"pointerdown",{clientX,clientY});fire(p.svg,"pointerup",{clientX,clientY});};
+ clickAt(285,80);assert.equal(button.hidden,true);
+ assert.match(p.part("Hint").textContent,/Doors cannot be duplicated/);
+ const before=p.panel.session.S.doc;fire(p.document,"keydown",{key:"d",ctrlKey:true});
+ assert.equal(p.panel.session.S.doc,before);
+ p.panel.dispatch({type:"tool",tool:"light"});clickAt(410,180);
+ assert.equal(button.hidden,false);
+ fire(p.part("Selection"),"click",{target:{closest:()=>button}});
+ assert.equal(p.panel.session.S.doc.current.vision.lights.length,2);
+ assert.equal(p.panel.session.S.ui.selection.index,1);
+ assert.equal(fire(p.document,"keydown",{key:"d",ctrlKey:true}).default,true);
+ assert.equal(p.panel.session.S.doc.current.vision.lights.length,3);
 });

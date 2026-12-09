@@ -51,18 +51,24 @@
     if(kind==="door"||kind==="light")s[kind+"Ids"].push(fresh(kind));
   }
   function erase(s,r){r.list.splice(r.index,1);if(r.kind==="door"||r.kind==="light")s[r.kind+"Ids"].splice(r.index,1);}
-  function addSegment(doc,kind,a,b){
-    if(!Object.hasOwn(kinds,kind)||kind==="light")throw new TypeError("Unknown segment kind");
+  function newLine(kind,a,b,flags){
     const item=segment(a,b);
-    return edit(doc,(s,fresh)=>append(s,kind,kind==="door"?{...item,state:"closed"}:item,fresh));
+    if(kind==="door")return {...item,state:"closed"};
+    if(kind==="wall")for(const k of ["blocksSight","blocksMovement"])if(flags?.[k]===false)item[k]=false;
+    return item;
+  }
+  function addSegment(doc,kind,a,b,flags){
+    if(!Object.hasOwn(kinds,kind)||kind==="light")throw new TypeError("Unknown segment kind");
+    const item=newLine(kind,a,b,flags);
+    return edit(doc,(s,fresh)=>append(s,kind,item,fresh));
   }
   // Several lines of one kind as ONE undo step (a whole room). An empty list leaves the document as it is.
-  function addSegments(doc,kind,segments){
+  function addSegments(doc,kind,segments,flags){
     if(!Object.hasOwn(kinds,kind)||kind==="light")throw new TypeError("Unknown segment kind");
     if(!Array.isArray(segments))throw new TypeError("Segments must be an array");
-    const items=Array.from(segments,s=>{if(!s)throw new TypeError("Segment required");return segment(s.a,s.b);});
+    const items=Array.from(segments,s=>{if(!s)throw new TypeError("Segment required");return newLine(kind,s.a,s.b,flags);});
     if(!items.length)return doc;
-    return edit(doc,(s,fresh)=>{for(const item of items)append(s,kind,kind==="door"?{...item,state:"closed"}:item,fresh);});
+    return edit(doc,(s,fresh)=>{for(const item of items)append(s,kind,item,fresh);});
   }
   function addLight(doc,position,brightFeet,dimFeet){const item=light(position,brightFeet,dimFeet);return edit(doc,(s,fresh)=>append(s,"light",item,fresh));}
   function moveEndpoint(doc,ref,end,p){
@@ -79,8 +85,9 @@
     if(!Number.isInteger(index)||!area)throw new RangeError("Unknown terrain area.");
     return area;
   }
-  function addArea(doc,points){
-    return edit(doc,s=>{(s.terrain??=[]).push({points,difficultTerrain:true,obscured:false,hazard:false});});
+  function addArea(doc,points,properties={difficultTerrain:true,obscured:false,hazard:false}){
+    const {difficultTerrain,obscured,hazard,label}=properties;
+    return edit(doc,s=>{(s.terrain??=[]).push({points,difficultTerrain,obscured,hazard,...(label===undefined?{}:{label})});});
   }
   function changeArea(doc,index,patch){
     const before=areaAt(doc,index),next={...before,...patch};
@@ -94,6 +101,19 @@
     const bounded=(k,d)=>Math.min(1-Math.max(...points.map(p=>p[k])),Math.max(-Math.min(...points.map(p=>p[k])),d));
     const x=bounded("x",dx),y=bounded("y",dy);
     return changeArea(doc,index,{points:points.map(p=>({x:Math.max(0,Math.min(1,p.x+x)),y:Math.max(0,Math.min(1,p.y+y))}))});
+  }
+  // Copy the entire shape with one bounded translation and one history entry.
+  function duplicate(doc,ref,{dx,dy}){
+    if(ref.kind==="door")throw new RangeError("Doors cannot be duplicated.");
+    number(dx,0,1,"dx");number(dy,0,1,"dy");
+    const item=ref.kind==="area"?areaAt(doc,ref.index):refOf(doc.current,ref).item;
+    const points=ref.kind==="area"?item.points:ref.kind==="light"?[item.position]:[item.a,item.b];
+    const x=Math.min(dx,1-Math.max(...points.map(p=>p.x))),y=Math.min(dy,1-Math.max(...points.map(p=>p.y)));
+    const shift=p=>({x:Math.min(1,p.x+x),y:Math.min(1,p.y+y)});
+    return edit(doc,(s,fresh)=>{
+      if(ref.kind==="area")(s.terrain??=[]).push({...item,points:item.points.map(shift)});
+      else append(s,ref.kind,ref.kind==="light"?{...item,position:shift(item.position)}:{...item,a:shift(item.a),b:shift(item.b)},fresh);
+    });
   }
   function moveCorner(doc,index,corner,p){
     const points=areaAt(doc,index).points.slice();
@@ -281,5 +301,5 @@
     return {doc:document(doc),saved:snapshot(saved),document};
   }
   function budget(doc){const V=engine();return V?V.complexity(doc.current.vision):null;}
-  return Object.freeze({create,addSegment,addSegments,addLight,addArea,changeArea,moveArea,moveCorner,moveEndpoint,moveSegment,moveLight,remove,setDoorState,setDoorFlag,setOneWay,setWallFlag,flipOneWay,setAmbient,convertSegment,splitSegment,snap,hitTest,undo,redo,toEnvelope,budget,refreshDoorStates});
+  return Object.freeze({create,addSegment,addSegments,addLight,addArea,changeArea,moveArea,moveCorner,moveEndpoint,moveSegment,moveLight,remove,setDoorState,setDoorFlag,setOneWay,setWallFlag,flipOneWay,setAmbient,convertSegment,splitSegment,snap,hitTest,undo,redo,toEnvelope,budget,refreshDoorStates,duplicate});
 });

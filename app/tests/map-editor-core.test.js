@@ -232,3 +232,29 @@ test("browser terrain validation agrees with engine on bounds and invalid areas"
  assert.ok(moved.current.terrain[0].points.every(p=>p.x>=0&&p.x<=1&&p.y>=0&&p.y<=1));
  assert.ok(Math.abs(moved.current.terrain[0].points[1].x-moved.current.terrain[0].points[0].x-.4)<1e-9);
 });
+
+test("duplicate clamps the whole shape and preserves all properties and one undo step",()=>{
+ const e=blank();e.vision.walls=[{a:p(.7,.8),b:p(.9,.95),blocksMovement:false,blocks:"right"}];
+ e.vision.windows=[{a:p(.8,.7),b:p(.98,.9)}];
+ e.vision.lights=[{position:p(.98,.97),brightFeet:5,dimFeet:10}];e.lightIds=["lamp"];
+ e.terrain=[{points:[p(.7,.8),p(.95,.8),p(.95,.98)],label:"Pit",difficultTerrain:false,obscured:true,hazard:true}];
+ const d=valid(E.create(e));
+ for(const kind of ["wall","window","light","area"]){
+  const next=apply(d,E.duplicate,ref(kind,0),{dx:.05,dy:.1});
+  const list=kind==="area"?next.current.terrain:next.current.vision[kind+"s"];
+  const [a,b]=list,points=s=>s.points||(s.position?[s.position]:[s.a,s.b]);
+  const before=points(a),after=points(b);
+  for(let i=0;i<before.length;i++){
+   assert.ok(after[i].x<=1&&after[i].y<=1);
+   assert.ok(Math.abs((after[i].x-before[i].x)-(after[0].x-before[0].x))<1e-9);
+   assert.ok(Math.abs((after[i].y-before[i].y)-(after[0].y-before[0].y))<1e-9);
+  }
+  const props=({a,b,points,position,...rest})=>rest;assert.deepEqual(props(b),props(a));
+  assert.equal(next.past.length,1);assert.equal(E.undo(next).current,d.current);
+  if(kind==="light")assert.notEqual(next.current.lightIds[0],next.current.lightIds[1]);
+ }
+ const full=E.create({...e,terrain:Array(64).fill(e.terrain[0])});
+ assert.throws(()=>E.duplicate(full,ref("area",0),{dx:.05,dy:.1}),{message:"A room holds at most 64 terrain areas."});
+ const door=E.addSegment(d,"door",p(.1,.1),p(.2,.1));
+ assert.throws(()=>E.duplicate(door,ref("door",0),{dx:.05,dy:.1}),{message:"Doors cannot be duplicated."});
+});

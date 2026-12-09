@@ -134,7 +134,7 @@ Before placing a light, enter its two distances under **Next light**. Both are m
 
 Use **Kind of light** for the next light or a selected light: Candle (5/10 feet), Lamp (15/45), Torch (20/40) and Lantern (30/60), bright then total dim reach. Choose Custom to enter your own distances; numbers matching a preset show its kind again. Changing a selected light to a preset takes one undo step, and only its two distances are saved.
 
-The browser remembers **Snap to**, **Opening width** and the next light’s distances (which determine its kind) between rooms and visits; each editor session starts in Select / Move.
+The browser remembers **Snap to**, **Opening width**, Wall Kind, Area Kind and the next light’s distances (which determine its kind) between rooms and visits; each editor session starts in Select / Move.
 
 Choose Light (L) and click the map. The solid circle shows the bright reach. The dashed circle shows the outer dim reach. Select an existing light to change its two distances or move it.
 
@@ -191,6 +191,8 @@ Outside the editor, the DM sees saved door lines and round door markers. Click a
 Hold Shift and click a marker, or focus it and press L, to lock or unlock that door. A locked door's marker has a red ring. A secret door's marker has a white centre and its line is dotted. Opening a secret door makes it an ordinary door from then on. To make a door secret again, or to clear **Secret** without opening it, use the editor.
 
 Door changes are saved. With room vision on, the server updates what heroes can see. Players never see the DM's door markers or setup lines.
+
+Select a wall, window, light or terrain area and choose **Duplicate (Ctrl+D)** (Command+D on Mac). The copy is placed one grid square down and right, or as far as it fits without leaving the picture, and becomes the selection. Its properties, one-way side, light distances or area label are preserved; a light receives a new ID. Each copy is one undo step. Doors cannot be duplicated because their saved identities and states are used during play. The usual room limits still apply.
 
 ## Limits
 
@@ -265,6 +267,8 @@ Players see a small amber marker on a non-secret door they can currently see in 
 
 Locked doors stay under the DM's control: trying one tells only the player that it is locked. Secret doors have no player marker and cannot be used by players. A player cannot close a door through the inside of a visible token's space. Touching the edge or corner of a token does not stop the door. Hidden or unseen tokens are left to the DM to manage. The DM's existing controls work as before. Door changes update sight, light and movement for the table.
 
+When drawing with Wall or Room, choose **Kind**: Wall stops both sight and movement, Fence or railing stops movement only, and Curtain or fog bank stops sight only. This also applies to new perimeter walls, not to existing walls or remnants when cutting openings. Choose Area Kind (Difficult ground, Hazard or Obscured) before drawing an area to set its initial properties and editable label. A selection uses the matching preset name when the properties match exactly, or lists the combined terrain properties. The checkboxes remain editable; presets add no saved fields.
+
 ## Terrain areas
 
 A saved room setup can contain up to 64 terrain areas. Each area is a shape drawn with 3 to 32 points inside the picture and can have a short label. It must be marked as difficult terrain, obscured, a hazard, or a combination of these.
@@ -275,7 +279,7 @@ Obscured areas are saved but do not affect sight or light yet. The areas are not
 
 Choose **Area (A)** in the map editor and click each corner of the ground you want to mark. Corners snap like wall corners. Double-click the last corner, press Enter, or click the first corner to close; Escape cancels the draft. Areas need 3 to 32 distinct corners and cannot cross or overlap their own edges. A room holds at most 64 areas.
 
-A new area starts as difficult terrain. Select it to edit its optional Label (up to 60 characters) and the **Difficult terrain**, **Obscured (saved, not active yet)** and **Hazard** boxes; at least one must remain ticked. Amber marks difficult terrain, dashed slate grey marks obscured ground and red marks hazards. Hazard takes priority over obscured, then difficult terrain, for the drawing colour; obscured areas have a dashed outline even when red. The selection names every active property. Drag the area or a corner, use arrow keys to move it, or Delete to remove it. Undo and Redo cover completed edits.
+The default Area Kind is Difficult ground. Select it to edit its optional Label (up to 60 characters) and the **Difficult terrain**, **Obscured (saved, not active yet)** and **Hazard** boxes; at least one must remain ticked. Amber marks difficult terrain, dashed slate grey marks obscured ground and red marks hazards. Hazard takes priority over obscured, then difficult terrain, for the drawing colour; obscured areas have a dashed outline even when red. The selection names every active property. Drag the area or a corner, use arrow keys to move it, or Delete to remove it. Undo and Redo cover completed edits.
 
 Save normally or use **Save and keep editing**. Areas are part of the room setup, not sketches, and deleting the last area removes the saved list. Players do not receive the editor drawing. Difficult terrain and hazards are reported by the movement engine; obscured is stored for a later rule.
 
