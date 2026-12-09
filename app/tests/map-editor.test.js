@@ -211,6 +211,76 @@ test("the panel derives light kinds from the existing distances, for the tool an
   assert.equal(Editor.panelModel(selected).selection.light.kind, "custom");
 });
 
+test("undo and redo retain the selected light across a radius replacement even when its index changes", () => {
+  const env = room(1000, 500);
+  let S = key(fresh(), env, "l");
+  S = click(S, env, 200, 200); S = click(S, env, 600, 300);
+  S = click(key(S, env, "v"), env, 200, 200);
+  const original = S.ui.selection;
+  S = send(S, env, { type: "lightRadii", brightFeet: 5, dimFeet: 10 });
+  const changed = S.ui.selection;
+  assert.notEqual(changed.id, original.id);
+  assert.equal(changed.index, 1);
+  S = send(S, env, { type: "undo" });
+  assert.deepEqual(S.ui.selection, original);
+  assert.equal(Editor.panelModel(S).selection.light.kind, "torch");
+  assert.deepEqual([S.ui.chain, S.ui.drag, S.ui.grab], [null, null, null]);
+  S = send(S, env, { type: "redo" });
+  assert.deepEqual(S.ui.selection, changed);
+  assert.equal(Editor.panelModel(S).selection.light.kind, "candle");
+});
+test("history retains stable door IDs and unchanged indexed walls, but clears a removed selection", () => {
+  const env = room(1000, 500);
+  let S = key(fresh(), env, "d");
+  S = click(S, env, 200, 200); S = click(S, env, 300, 200);
+  S = click(key(S, env, "v"), env, 250, 200);
+  const door = S.ui.selection;
+  S = send(S, env, { type: "doorFlag", flag: "locked", value: true });
+  S = send(S, env, { type: "undo" });
+  assert.deepEqual(S.ui.selection, door);
+  assert.equal(Editor.panelModel(S).selection.door.locked, false);
+  S = send(S, env, { type: "redo" });
+  assert.deepEqual(S.ui.selection, door);
+  assert.equal(Editor.panelModel(S).selection.door.locked, true);
+  S = send(send(S, env, { type: "undo" }), env, { type: "undo" });
+  assert.equal(S.ui.selection, null);
+  let L = click(key(fresh(), env, "l"), env, 400, 200);
+  assert.equal(send(L, env, { type: "undo" }).ui.selection, null);
+  let W = key(fresh(), env, "w");
+  W = click(W, env, 100, 100); W = click(W, env, 300, 100);
+  W = click(key(W, env, "v"), env, 200, 100);
+  W = send(W, env, { type: "oneWay", value: true });
+  W = send(W, env, { type: "undo" });
+  assert.deepEqual(W.ui.selection, { kind: "wall", index: 0 });
+  assert.equal(Editor.panelModel(W).selection.wall.oneWay, false);
+});
+test("undo of an index-shifting delete never selects a different wall or window", () => {
+  const env = room(1000, 500);
+  for (const kind of ["wall", "window"]) {
+    const segments = [{ a: { x: 0.1, y: 0.2 }, b: { x: 0.3, y: 0.2 } }, { a: { x: 0.5, y: 0.6 }, b: { x: 0.7, y: 0.6 } }];
+    let S = fresh(URL_START, { version: 1, map: URL_START, doorIds: [], lightIds: [], vision: { ambient: "bright", walls: [], doors: [], windows: [], lights: [], [kind + "s"]: segments } });
+    S = click(S, env, 200, 100);
+    S = send(S, env, { type: "delete" });
+    S = click(S, env, 600, 300);
+    assert.deepEqual(S.ui.selection, { kind, index: 0 });
+    S = send(S, env, { type: "undo" });
+    assert.equal(S.ui.selection, null);
+    assert.deepEqual(vision(S)[kind + "s"], segments);
+  }
+});
+test("undo of a move keeps a stable light ID but clears an indexed wall whose endpoints moved", () => {
+  const env = room(1000, 500);
+  let L = click(key(fresh(), env, "l"), env, 400, 200);
+  const light = L.ui.selection;
+  L = send(L, env, { type: "nudge", dx: 1, dy: 0 });
+  L = send(L, env, { type: "undo" });
+  assert.deepEqual(L.ui.selection, light);
+  let W = key(fresh(), env, "w");
+  W = click(W, env, 100, 100); W = click(W, env, 300, 100);
+  W = click(key(W, env, "v"), env, 200, 100);
+  W = send(W, env, { type: "nudge", dx: 0, dy: 1 });
+  assert.equal(send(W, env, { type: "undo" }).ui.selection, null);
+});
 test("select, then drag an endpoint, a whole segment or a light: each drag is one undo step", () => {
   const env = room(1000, 500, { squareSizePx: 50, offsetXPx: 0, offsetYPx: 0 }, { x: 40, y: 10, z: 1.5 });
   let S = key(fresh(), env, "w");
@@ -1200,9 +1270,14 @@ test("the DM's page chooses each light kind in both fields, edits custom distanc
   }
   p.part("Undo").onclick();
   assert.deepEqual(plain(vision(S()).lights[0]), { position: { x: 0.3, y: 0.6 }, brightFeet: 20, dimFeet: 40 });
-  p.document.activeElement = null;
-  select();
+  assert.equal(p.part("Selection").hidden, false);
   assert.equal(p.part("SelLightKind").value, "torch");
+  p.part("Redo").onclick();
+  assert.equal(p.part("Selection").hidden, false);
+  assert.equal(p.part("SelLightKind").value, "lantern");
+  p.part("Undo").onclick();
+  assert.equal(p.part("SelLightKind").value, "torch");
+  p.document.activeElement = null;
   choose("LightKind", "custom"); choose("SelLightKind", "custom");
   assert.deepEqual(radii(""), ["30", "60"]); assert.deepEqual(radii("Sel"), ["20", "40"]);
   p.part("Dim").value = "65"; fire(p.part("Dim"), "change");
