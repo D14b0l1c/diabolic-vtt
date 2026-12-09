@@ -16,9 +16,7 @@ const Terrain = require("./terrain");
 // segment and ray limits, never a second ray pass or a larger budget.
 function obscuredConfig(config, areas = []) {
   const polygons = Terrain.validate(areas).filter(a => a.obscured).map(a => a.points);
-  if (!polygons.length) return {config, polygons};
-  const edges = polygons.flatMap(poly => poly.map((a,i) => ({a,b:poly[(i+1)%poly.length],blocksMovement:false})));
-  return {config:Vision.validateConfig({...config,walls:config.walls.concat(edges)}),polygons};
+  return {config:Vision.effectiveGeometry(config,polygons),polygons};
 }
 function contains(poly,p) {
   let inside=false;

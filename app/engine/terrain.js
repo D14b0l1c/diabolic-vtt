@@ -106,10 +106,9 @@ function movement({areas,grid,from,to,size=1}){
 function message(args){
   const areas=validate(args.areas),hits=movement({...args,areas}).filter(h=>h.ends||h.crosses);
   const difficult=hits.some(h=>areas[h.index].difficultTerrain);
-  const hazards=hits.filter(h=>!h.starts&&areas[h.index].hazard).map(h=>areas[h.index].label);
-  if(!hazards.length)return difficult?"This ground is difficult terrain.":null;
-  const labels=[...new Set(hazards.filter(Boolean))];
-  const hazard=labels.length?"You have encountered a hazard: "+labels.join(", ")+(hazards.some(l=>!l)?" (and an unnamed hazard)":""):"You have encountered a hazard";
-  return hazard+(difficult?"; this ground is difficult terrain.":".");
+  const hazardous=hits.some(h=>!h.starts&&areas[h.index].hazard);
+  // Authored hazard labels belong to the DM's separate prompt only.
+  if(!hazardous)return difficult?"This ground is difficult terrain.":null;
+  return "This ground is hazardous"+(difficult?" and is difficult terrain.":".");
 }
 module.exports=Object.freeze({MAX_AREAS,MAX_POINTS,MAX_LABEL,validate,areasAt,movement,message});

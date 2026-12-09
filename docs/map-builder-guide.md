@@ -210,6 +210,12 @@ Saving first reads the latest room setup and reconciles live door states as befo
 
 In Select / Move, drag from empty ground to draw a dashed selection box. On release, walls, windows and doors are included only if both ends are inside, terrain areas only if every corner is inside, and lights if their positions are inside (not their light circles). Hold Shift when starting the drag to add to the existing selection without duplicates. A click on empty ground still clears selection. Ctrl+A (Command+A on Mac) selects every item in the current room when not typing in a field; Escape clears it. These selection actions do not change the room or its undo history.
 
+Select one or more walls or windows and choose **Split at crossings** to cut them where another wall, window or door meets their interior. Both ends of a collinear overlap are considered if inside the selected line. Cuts too close to an end or a previous accepted cut are skipped using the editor's eight-screen-pixel snap distance; no short pieces or gaps are created. The original direction, blocking properties and one-way side stay on each piece. Doors, lights and their IDs are unchanged. The resulting pieces are selected, and the entire operation is one undo step; if the resulting drawing exceeds a room limit, nothing changes.
+
+In Check room setups, expand a room's Findings and choose **Find wall 3 in editor** (or the corresponding item name and number) beside a finding. The editor checks that the finding is still reported, views the named room without moving heroes and selects the referenced item in a clean drawing. Finish or close an unsaved or conflicted editor first; if the finding changed, check room setups again. Finding an item does not repair or delete it, change any IDs, or create an undo step. Review the highlighted item before deciding what to change.
+
+Completed unsaved drawing edits are kept as a local recovery draft in this browser, separately for each DM name and room. After a reload, open the editor and choose **Restore local draft** to recover the drawing as one undo step, **Copy local draft** to keep it as room-setup JSON, or **Discard local draft** to remove it. A draft cannot be restored over a changed saved room; untouched live door states are reconciled. Restoration validates the room limits and preserves door and light IDs. Saving successfully or explicitly discarding edits clears the local draft. No draft is sent to the server; browser storage may be unavailable or cleared, and drafts may contain secret-door information, so use a trusted DM browser. Only completed edits are recovered, not an unfinished stroke or the earlier undo history.
+
 ## Limits
 
 These are the limits described in [Vision engine](vision-engine.md).
@@ -224,7 +230,7 @@ These are the limits described in [Vision engine](vision-engine.md).
 | Calibrated square size | 1–100,000 picture pixels |
 | Light radius | 0–100,000 feet |
 
-The line and light limits work together. A room with many walls cannot always use all 64 lights. The game counts doors as closed when checking the budget.
+The line and light limits work together. A room with many walls cannot always use all 64 lights. The game counts doors as closed when checking the budget. Every edge of an obscured terrain polygon also counts as a sight-blocking segment, exactly as in play; the editor's lights that still fit and edit/save validation include those edges.
 
 | Walls and doors | Lights allowed with no crossings | Lights allowed with 128 crossings |
 | ---: | ---: | ---: |
@@ -267,7 +273,7 @@ The server checks the straight line to the dropped position, taking the token's 
 
 A token already on a wall can leave it. The DM can move any token freely, as before. Rooms without a readable saved setup or usable grid do not restrict movement.
 
-When a door opens or closes elsewhere while the editor is open, its saved state updates without adding an undo step or losing your drawing. If a different room-setup change arrives, the editor keeps your drawing and displays: **This room was changed elsewhere. Saving here replaces those changes; close and reopen the editor to keep them.** The warning stays until you close the editor or save successfully. Saving can replace the other screen's drawing; close without saving and reopen to keep the other changes. Saving reads the latest setup first and keeps server door states for doors whose state you have not edited. If a door was added or removed elsewhere and cannot safely be matched, saving is refused; reopen the editor before saving.
+When a door opens or closes elsewhere while the editor is open, its saved state updates without adding an undo step or losing your drawing. If any other room-setup change arrives, the editor keeps your drawing and displays: **This room was changed elsewhere; use Copy my drawing before you close and reopen the editor to save again.** Both Save and Save and keep editing are refused, including changes first detected by the pre-save read. Use **Copy my drawing** before closing to copy a one-room setup bundle as JSON text without contacting the server. Keep it in a JSON file for recovery using Load room setups from a file; loading replaces the saved setup, so review it first and do not share secret-door details with players. Close without saving and reopen to load the latest setup. A successfully saved or reset grid alignment from this same screen is not an external change: the editor keeps the newest calibration and your drawing. A grid change from another screen still requires reopening. Door-state-only changes continue to reconcile for doors whose state you have not edited.
 
 ## Walls that stop sight or movement
 
@@ -464,17 +470,11 @@ The table has one row for each map, in the order of the map list, and one column
 
 A tick means the step is done and a dash means it is not done or not needed; a number beside it is the count. Hold the pointer over a cell to read a short note about it. A **?** means the step could not be checked: walls cannot be told apart as outer or inner while the map has no usable grid. The last column, **Done**, counts the ticks, for example **7 of 10**, and leaves out the steps marked **?** or noted as **Not needed for this room**. One-way walls are not needed when the saved setup has no walls. The line under the table gives the total for all rooms.
 
-Choose a room's name to view that map. The heroes stay where they are, as when you pick a map from the list.
-
-A few things to know:
-
-- Only setups you saved in this game are looked at. If a room has no readable saved wall and light setup, Outer, Inner, Doors, Lights, Room light and One-way show a dash with the note **Not set up yet**. Grid, Vision, Pins and Areas are still checked from their own recorded information.
-- Changes in an open wall editor that you have not saved are not counted.
-- A dash is not a fault. Not every room needs doors, one-way walls, pins or hand-made areas.
+Choose a room's name to view that map. The heroes stay where they are, as when you pick a map from the list. **Previous room needing work** and **Next room needing work** cycle through rooms matching Needs work in map-list order from the last check, regardless of the Show filter, without changing the players' views; check again after saving changes. Beside each room name, the table shows Set up, Not set up yet or Unreadable from the last check, also included in the reports, and marks the map you are currently viewing. Use the column heading buttons (including Setup state beside Room) to sort the table, with the order shown in words and kept when checking again; Room restores map order, which is always used by Previous, Next and the reports.
 
 The **Findings** column counts likely mistakes in the saved setup: redundant walls with the same blocking properties and open doors still marked secret. **Check this room** in the editor gives fuller advice for one room, including things that may be intentional and are not counted as Findings. A dash means **No likely mistakes found**; a **?** means there is no readable setup to check. Select a count to open a row below that room with the messages, and select it again to close the row. These findings are for the DM only, do not affect Done or the overall total, and do not change anything. The check does not guess whether a small wall, detached opening or outdoor feature is a mistake.
 
-Use **Show** above the table to choose **All rooms** (the default), **Needs work**, **With findings**, **Unreadable**, or **Not set up yet**. Needs work shows rooms with an unfinished or unchecked basic setup step, excluding steps marked Not needed. With findings shows rooms with at least one likely mistake; Unreadable shows saved setups that could not be read, and Not set up yet shows rooms with nothing saved. Filtering only hides room rows; the overall totals and Report for every room still cover every room in the game. Open details close when their room is hidden. Your selected filter stays in place when you check again. If no rooms match, a message tells you so. Filtering changes nothing in the saved setup and does not contact the server.
+Use **Show** above the table to choose **All rooms** (the default), **Needs work**, **With findings**, **Unreadable**, or **Not set up yet**. Needs work shows rooms with an unfinished or unchecked basic setup step, excluding steps marked Not needed. With findings shows rooms with at least one likely mistake; Unreadable shows saved setups that could not be read, and Not set up yet shows rooms with nothing saved. Filtering only hides room rows; the overall totals and Report for every room still cover every room in the game. Open details close when their room is hidden. Your selected filter stays in place when you check again. If no rooms match, a message tells you so. Filtering changes nothing in the saved setup and does not contact the server. The coverage line above the table and at the top of Report for every room counts saved setups separately from Done, and its Set up, Not set up yet and Unreadable count buttons select the matching Show filter without checking again.
 
 Select **Report** in a room’s Done cell to open a read-only plain-text report of the last check, including every step, its note, the Done count and the findings. Select and copy the text using your browser’s normal copy command; select Report again to close it. Reports include a DM-only warning about secret-door information, so review them before sharing. Starting another check immediately removes the old table, including any open room reports and findings. This does not ask the server again or change the saved setup.
 
@@ -483,6 +483,12 @@ Select **Report** in a room’s Done cell to open a read-only plain-text report 
 Hold the pointer over **Done** or open **Report** to see **Next**, a suggested action for the first unfinished basic step in order: grid, outer walls, inner walls, doors, lights, room light and vision. An unchecked step suggests verifying its inputs first. This is guidance only: do not add partitions, doors or lights a room does not need, and leave vision off if that is your intention. Optional steps and findings are not part of this suggested sequence, and the suggestion does not change completion totals.
 
 Choose **Report for every room** below the table to open one read-only text box for the whole game. It starts with the overall line and one DM-only warning about secret doors, then lists the room reports (including Next) in table order, separated by blank lines. A room without a readable setup is named on its own line. Copy the text with your usual copy command, or select the button again to close it. Starting another check clears the report immediately, even if the check fails. Nothing is fetched again when opening the report and no setup changes.
+
+A few things to know:
+
+- Only setups you saved in this game are looked at. If a room has no readable saved wall and light setup, Outer, Inner, Doors, Lights, Room light and One-way show a dash with the note **Not set up yet**. Grid, Vision, Pins and Areas are still checked from their own recorded information.
+- Changes in an open wall editor that you have not saved are not counted.
+- A dash is not a fault. Not every room needs doors, one-way walls, pins or hand-made areas.
 
 ## What is not built yet
 

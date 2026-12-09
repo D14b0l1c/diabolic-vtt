@@ -23,11 +23,12 @@ function setup({areas=[area("Rubble pit")],from=.1,hidden=false,walls=[],kind="p
 test("hazard destination and crossing send one prompt to every DM and retain only the old mover advice",()=>{
  for(const x of [.5,.9]){
   const h=setup();const reply=h.move(x);
-  assert.deepEqual(reply,{message:"You moved "+(x===.5?20:40)+" feet; you have encountered a hazard: Rubble pit."});
+  assert.deepEqual(reply,{message:"You moved "+(x===.5?20:40)+" feet; this ground is hazardous."});
   assert.equal(h.token.x,x);assert.equal(h.state.sheets[0].hp,20);
   assert.equal(h.sent.length,2);
   for(const [c,msg] of h.sent){assert.equal(c.dm,true);assert.equal(msg.type,"chat");assert.equal(msg.entry.text,"Hero name entered a hazard: Rubble pit. Call for a save if you wish.");assert.equal(msg.entry.secret,true);assert.equal(msg.entry.roll,undefined);assert.equal(msg.entry.who,undefined);}
-  for(const c of h.clients)assert.equal(h.history(c).length,c.dm?1:0);
+  for(const c of h.clients){assert.equal(h.history(c).length,c.dm?1:0);if(!c.dm)assert.doesNotMatch(JSON.stringify(h.history(c)),/Rubble pit/);}
+  assert.doesNotMatch(JSON.stringify(reply),/Rubble pit/);
  }
 });
 test("several hazards including unnamed and duplicate labels produce a single line",()=>{
@@ -46,7 +47,7 @@ test("no prompt for leaving alone, a stationary token, hidden token, DM move, bl
 test("movement within a hazard is silent; leaving and re-entering prompts again, initiative does not",()=>{
  const h=setup({from:.45});assert.equal(h.move(.55),undefined);assert.equal(h.state.chat.length,0);
  assert.equal(h.move(.9),undefined);assert.equal(h.state.chat.length,0);
- assert.match(h.move(.55).message,/hazard: Rubble pit/);
+ assert.match(h.move(.55).message,/this ground is hazardous\./);
  assert.equal(h.state.chat.length,1);assert.equal(h.move(.5),undefined);assert.equal(h.state.chat.length,1);
  const initiative=between('    case "initRoll":','    // take the defeated');
  assert.doesNotMatch(initiative,/promptHazards|entered a hazard/);

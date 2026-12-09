@@ -30,13 +30,30 @@
   }
   // Every successful edit is one undo step. IDs are never recycled on undo
   // or on a new branch of history. References use current indices or IDs.
+  // Mirror vision-runtime obscuredConfig: every obscured polygon edge is a sight-only wall.
+  function effectiveVision(cur){
+    const edges=(cur.terrain||[]).filter(a=>a.obscured).flatMap(({points})=>points.map((a,i)=>({a,b:points[(i+1)%points.length],blocksMovement:false})));
+    return edges.length?{...cur.vision,walls:cur.vision.walls.concat(edges)}:cur.vision;
+  }
   function edit(doc,fn){
     const next=copy(doc.current);let serial=doc.nextId;
     const fresh=kind=>{let id;do{id=kind+"-"+serial++;}while(next.doorIds.includes(id)||next.lightIds.includes(id));return id;};
     fn(next,fresh);
     if(next.terrain){next.terrain=terrainSource().validate(next.terrain);if(!next.terrain.length)delete next.terrain;}
-    if(engine())engine().validateConfig(next.vision);
+    if(engine())engine().validateConfig(effectiveVision(next));
     return freeze({map:doc.map,current:freeze(next),past:[...doc.past,doc.current].slice(-LIMIT),future:[],nextId:serial});
+  }
+  // A recovered drawing is one validated edit of the freshly loaded setup.
+  function restoreDraft(doc,envelope,nextId){
+    if(envelope.map!==doc.map)throw new RangeError("Draft belongs to another room.");
+    const recovered=state(envelope);
+    number(nextId,1,Number.MAX_SAFE_INTEGER,"draft ID counter");
+    if(!Number.isSafeInteger(nextId))throw new RangeError("Invalid draft ID counter.");
+    const next=edit(doc,s=>{
+      s.vision=copy(recovered.vision);s.doorIds=copy(recovered.doorIds);s.lightIds=copy(recovered.lightIds);
+      if(recovered.terrain)s.terrain=copy(recovered.terrain);else delete s.terrain;
+    });
+    return freeze({...next,nextId:Math.max(next.nextId,nextId)});
   }
   function refOf(s,ref){
     if(!ref||!Object.hasOwn(kinds,ref.kind))throw new TypeError("Unknown element kind");
@@ -247,6 +264,56 @@
   // Split at a fraction strictly inside the segment. Both pieces retain
   // kind and state; the first door keeps its ID, the second gets a new ID.
   // Two splits followed by convertSegment create a wall-door-wall opening.
+  // Compute every cut against the original geometry, in picture pixels.
+  function splitAtCrossings(doc,refs,grid,minPx){
+    const w=number(grid.width,1,100000,"picture width"),h=number(grid.height,1,100000,"picture height");
+    number(minPx,0,Number.MAX_VALUE,"minimum piece length");
+    const eps=1e-7,sub=(a,b)=>({x:a.x-b.x,y:a.y-b.y}),cross=(a,b)=>a.x*b.y-a.y*b.x,dot=(a,b)=>a.x*b.x+a.y*b.y;
+    const px=p=>({x:p.x*w,y:p.y*h});
+    const selected=groupItems(doc,refs),keys=new Set(selected.filter(r=>r.kind==="wall"||r.kind==="window").map(r=>r.kind+":"+r.index));
+    const lines=["wall","window","door"].flatMap(kind=>doc.current.vision[kinds[kind]].map((item,index)=>({kind,index,item})));
+    const plans=new Map();
+    for(const r of lines){
+      const key=r.kind+":"+r.index;
+      if(!keys.has(key))continue;
+      const a=px(r.item.a),d=sub(px(r.item.b),a),len=Math.hypot(d.x,d.y),unit={x:d.x/len,y:d.y/len},cuts=[];
+      const add=t=>{if(t>eps&&t<len-eps)cuts.push(t);};
+      for(const other of lines){
+        if(other===r)continue;
+        const b=px(other.item.a),v=sub(px(other.item.b),b),offset=sub(b,a),vlen=Math.hypot(v.x,v.y);
+        const denom=cross(unit,v);
+        if(Math.abs(denom)<=eps*vlen){
+          if(Math.abs(cross(unit,offset))<=eps){add(dot(offset,unit));add(dot(sub(px(other.item.b),a),unit));}
+        }else{
+          const t=cross(offset,v)/denom,u=cross(offset,unit)/denom;
+          if(u>=-eps/vlen&&u<=1+eps/vlen)add(t);
+        }
+      }
+      const accepted=[0],minimum=Math.max(minPx,eps);
+      for(const t of cuts.sort((a,b)=>a-b)){
+        if(t-accepted.at(-1)>=minimum&&len-t>=minimum)accepted.push(t);
+      }
+      if(accepted.length===1)continue;
+      accepted.push(len);
+      const at=t=>t===0?r.item.a:t===len?r.item.b:{x:Math.max(0,Math.min(1,(a.x+unit.x*t)/w)),y:Math.max(0,Math.min(1,(a.y+unit.y*t)/h))};
+      plans.set(key,accepted.slice(1).map((t,i)=>({...r.item,a:at(accepted[i]),b:at(t)})));
+    }
+    if(!plans.size)return {doc,refs};
+    const resultRefs=[];
+    const next=edit(doc,s=>{
+      for(const kind of ["wall","window"]){
+        const out=[];
+        for(const [index,item] of s.vision[kinds[kind]].entries()){
+          const key=kind+":"+index,pieces=plans.get(key)||[item];
+          if(keys.has(key))for(let i=0;i<pieces.length;i++)resultRefs.push({kind,index:out.length+i});
+          out.push(...pieces);
+        }
+        s.vision[kinds[kind]]=out;
+      }
+    });
+    for(const r of refs)if(r.kind!=="wall"&&r.kind!=="window")resultRefs.push(r);
+    return {doc:next,refs:resultRefs};
+  }
   function splitSegment(doc,ref,t){
     number(t,0,1,"split fraction");if(t===0||t===1)throw new RangeError("Split must be inside segment");
     return edit(doc,(s,fresh)=>{const r=segmentRef(s,ref),{a,b}=r.item,p={x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t};
@@ -349,6 +416,7 @@
     if(!best)return null;const {rank,...result}=best;return result;
   }
   function toEnvelope(doc,url=doc.map){
+    if(engine())engine().validateConfig(effectiveVision(doc.current));
     const e={version:1,map:url,...copy(doc.current)};
     return MapConfiguration?MapConfiguration.validateEnvelope(e,url):e;
   }
@@ -373,6 +441,6 @@
     };
     return {doc:document(doc),saved:snapshot(saved),document,snapshot};
   }
-  function budget(doc){const V=engine();return V?V.complexity(doc.current.vision):null;}
-  return Object.freeze({create,addSegment,addSegments,addLight,addArea,changeArea,moveArea,moveCorner,moveEndpoint,moveSegment,moveLight,remove,setDoorState,setDoorFlag,setOneWay,setWallFlag,flipOneWay,setAmbient,convertSegment,splitSegment,snap,hitTest,undo,redo,toEnvelope,budget,refreshDoorStates,duplicate,moveGroup,removeGroup,setGroupProperties,duplicateGroup});
+  function budget(doc){const V=engine();return V?V.complexity(effectiveVision(doc.current)):null;}
+  return Object.freeze({create,addSegment,addSegments,addLight,addArea,changeArea,moveArea,moveCorner,moveEndpoint,moveSegment,moveLight,remove,setDoorState,setDoorFlag,setOneWay,setWallFlag,flipOneWay,setAmbient,convertSegment,splitSegment,snap,hitTest,undo,redo,toEnvelope,budget,refreshDoorStates,duplicate,moveGroup,removeGroup,setGroupProperties,duplicateGroup,splitAtCrossings,restoreDraft});
 });

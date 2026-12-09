@@ -64,6 +64,8 @@ function hosted(srv, options = {}) {
     env: options.env || room(1000, 500, { squareSizePx: 50, offsetXPx: 0, offsetYPx: 0 }) };
   h.panel = Editor.controller({
     isDM: () => h.dm, viewMap: () => h.url, headers: () => ({ "X-Role": h.dm ? "dm" : "player", "X-Name": "Test DM" }),
+    copyText: async text=>{h.copied=text;},
+    ...(options.drafts?{readDraft:k=>options.drafts.get(k),writeDraft:(k,v)=>options.drafts.set(k,v),removeDraft:k=>options.drafts.delete(k)}:{}),
     fetch: srv.fetch, confirm: text => { h.asked.push(text); return h.answers.length ? h.answers.shift() : true; },
     env: () => h.env, render: () => { h.renders++; }, refreshPanel: url => h.refreshed.push(url), opened: on => { h.open = on; }
   });
@@ -1284,10 +1286,13 @@ test("Save sends exactly one valid envelope that keeps the room's grid calibrati
   h.panel.dispatch({ type: "tool", tool: "light" }); h.click(300, 300);
   h.panel.dispatch({ type: "ambient", value: "dark" });
   assert.equal(h.panel.dirty(), true);
-  // the alignment was changed by its own tool while the editor was open: the newest one is kept, not the editor's copy
+  // the same screen saved a new alignment; the editor keeps its drawing and the new calibration
   const newer = { squareSizePx: 48, offsetXPx: 2, offsetYPx: 5 };
-  srv.configuration = { ...plain(stored), grid: newer };
-  h.panel.configurationLoaded(URL_START, { configuration: plain(srv.configuration) });
+  const ticket=h.panel.beginAlignment(URL_START);
+  srv.configuration={...plain(stored),grid:newer};
+  h.panel.configurationLoaded(URL_START,{configuration:plain(srv.configuration)});
+  h.panel.finishAlignment(ticket,{configuration:plain(srv.configuration)});
+  assert.equal(h.panel.notice,"");
 
   assert.equal(await h.panel.save(), true);
   const posts = srv.requests.filter(r => r.method === "POST");
@@ -1540,13 +1545,13 @@ function page(srv, role, storage) {
   $("#mapEditor").contains = el => !!el && el !== svg;
   const button = data => Object.assign(element("BUTTON"), { dataset: data });
   $("#mapEditorTools").kids = ["select", "wall", "room", "door", "window", "light", "area", "delete"].map(tool => button({ tool }));
-  $("#mapEditorSelection").kids = [["convert", "wall"], ["convert", "door"], ["convert", "window"], ["split"], ["splitWindow"], ["door"], ["delete"], ["duplicate"]].map(([action, kind]) => button(kind ? { action, kind } : { action }));
+  $("#mapEditorSelection").kids = [["convert", "wall"], ["convert", "door"], ["convert", "window"], ["split"], ["splitWindow"], ["door"], ["delete"], ["duplicate"], ["splitCrossings"]].map(([action, kind]) => button(kind ? { action, kind } : { action }));
   const svg = element("svg");
   const document = { activeElement: null, listeners: {}, createElementNS: (ns, tag) => { assert.equal(ns, "http://www.w3.org/2000/svg"); assert.equal(tag, "svg"); return svg; },
     addEventListener(type, fn) { (document.listeners[type] = document.listeners[type] || []).push(fn); } };
   const window = { localStorage: storage, listeners: {}, addEventListener(type, fn) { (window.listeners[type] = window.listeners[type] || []).push(fn); } };
   const map = { url: URL_START, name: "00 Start", cols: 20 };
-  const ctx = vm.createContext({ $, document, window, console, me: { role, name: "Test DM" }, isDM: () => ctx.me.role === "dm", viewMap: () => map.url,
+  const ctx = vm.createContext({ $, document, window, navigator:{clipboard:{writeText:async text=>{ctx.copied=text;}}}, console, me: { role, name: "Test DM" }, isDM: () => ctx.me.role === "dm", viewMap: () => map.url,
     catalog: { maps: [map] }, W: () => 1000, Hh: () => 500, cols: () => 20, fetch: srv.fetch, confirm: text => { asked.push(text); return true; },
     setTimeout: fn => { timers.push(fn); return timers.length; }, sel: "token-1", renderTokens() { ctx.rendered = (ctx.rendered || 0) + 1; }, drawGrid() {} });
   // the scripts index.html gives the page, in its order (those the map tools need)
@@ -1701,7 +1706,7 @@ test("the DM's page: door markers in play, then the editor from button to save, 
   assert.deepEqual(plain(p.panel.session.S.doc.current.vision.lights), [{ position: { x: 0.325, y: 0.65 }, brightFeet: 15, dimFeet: 30 }]);
   assert.equal(p.part("Selection").hidden, false); assert.equal(p.part("Selected").textContent, "Light selected");
   assert.equal(p.part("LightFields").hidden, false); assert.equal(p.part("SelDim").value, "30");
-  assert.deepEqual(p.part("Selection").kids.map(b => b.hidden), [true, true, true, true, true, true, false, false], "a light offers Delete and Duplicate");
+  assert.deepEqual(p.part("Selection").kids.map(b => b.hidden), [true, true, true, true, true, true, false, false, true], "a light offers Delete and Duplicate");
   p.part("SelBright").value = "5"; p.part("SelDim").value = "10"; p.part("SelDim").onchange();
   assert.equal(p.panel.session.S.doc.current.vision.lights[0].dimFeet, 10);
   p.part("Ambient").onchange({ target: { value: "dim" } });
@@ -1715,7 +1720,7 @@ test("the DM's page: door markers in play, then the editor from button to save, 
   fire(p.part("Tools"), "click", { target: { closest: () => p.part("Tools").kids[0] } });
   fire(p.svg, "pointerdown", scr(330, 101)); fire(p.svg, "pointerup", scr(330, 101));
   assert.equal(p.part("Selected").textContent, "Wall selected");
-  assert.deepEqual(p.part("Selection").kids.map(b => b.hidden), [true, false, false, false, false, true, false, false]);
+  assert.deepEqual(p.part("Selection").kids.map(b => b.hidden), [true, false, false, false, false, true, false, false, false]);
   fire(p.part("Selection"), "click", { target: { closest: () => p.part("Selection").kids[3] } });
   assert.equal(p.part("Selected").textContent, "Door selected (closed)");
   assert.equal(p.part("Selection").kids[5].textContent, "Open this door");
@@ -2134,20 +2139,23 @@ test("live states survive undo and redo of unsaved geometry and an unrelated roo
  h.panel.dispatch({type:"undo"});h.panel.dispatch({type:"undo"});
  assert.equal(h.panel.dirty(),false);assert.equal(h.S().doc.current.vision.doors[0].state,"open");
 });
-test("mixed external edits warn and the next save preserves untouched door states without asking",async()=>{
+test("mixed external edits warn and refuse both save modes without asking",async()=>{
  const srv=server(liveDoorSetup()),h=hosted(srv);await h.panel.open();
  h.click(350,100);h.panel.dispatch({type:"door"});
  h.panel.dispatch({type:"ambient",value:"dim"});
  srv.configuration.vision.walls.push({a:{x:.5,y:.5},b:{x:.7,y:.5}});
  srv.configuration.vision.doors[0].state="open";
  h.panel.configurationLoaded(URL_START,{configuration:plain(srv.configuration)});
- assert.equal(h.panel.notice,"This room was changed elsewhere. Saving here replaces those changes; close and reopen the editor to keep them.");
+ assert.equal(h.panel.notice,"This room was changed elsewhere; use Copy my drawing before you close and reopen the editor to save again.");
  assert.equal(h.S().doc.current.vision.doors[0].state,"closed");
  assert.equal(h.S().doc.current.vision.walls.length,0);
- assert.equal(await h.panel.save(true),true);
- assert.deepEqual(srv.configuration.vision.doors.map(d=>d.state),["open","open"]);
- assert.equal(srv.configuration.vision.ambient,"dim");
- assert.deepEqual(h.asked,[]);assert.equal(h.panel.dirty(),false);
+ const before=h.S().doc,stored=plain(srv.configuration),count=srv.requests.length;
+ for(const keep of [false,true]){
+  assert.equal(await h.panel.save(keep),false);assert.equal(h.S().doc,before);
+  assert.equal(Editor.status(h.S()).warning,h.panel.notice);assert.equal(h.open,true);
+ }
+ assert.equal(srv.requests.length,count);assert.deepEqual(srv.configuration,stored);
+ assert.deepEqual(h.asked,[]);assert.equal(h.panel.dirty(),true);
 });
 test("save reads doors even when the notification has not arrived and refuses unknown door additions",async()=>{
  const srv=server(liveDoorSetup()),h=hosted(srv);await h.panel.open();
@@ -2159,7 +2167,7 @@ test("save reads doors even when the notification has not arrived and refuses un
  const count=srv.requests.filter(r=>r.method==="POST").length;
  assert.equal(await h.panel.save(),false);
  assert.equal(srv.requests.filter(r=>r.method==="POST").length,count);
- assert.match(Editor.status(h.S()).warning,/door was added elsewhere/);
+ assert.equal(Editor.status(h.S()).warning,"This room was changed elsewhere; use Copy my drawing before you close and reopen the editor to save again.");
  assert.equal(h.panel.dirty(),true);assert.deepEqual(h.asked,[]);
 });
 test("opening a secret door elsewhere removes its secret flag without a local edit",async()=>{
@@ -2321,7 +2329,7 @@ test("mixed group panel hides property fields but retains Duplicate and Delete",
  at(310,130);at(310,180,true);at(460,155,true);
  assert.equal(p.part("Selected").textContent,"3 items selected (2 walls, 1 light)");
  for(const k of ["DoorKinds","WallKinds","LightFields","AreaFields"])assert.equal(p.part(k).hidden,true);
- for(const b of p.part("Selection").kids)assert.equal(b.hidden,!["delete","duplicate"].includes(b.dataset.action));
+ for(const b of p.part("Selection").kids)assert.equal(b.hidden,!["delete","duplicate","splitCrossings"].includes(b.dataset.action));
  for(const k of ["BulkWall","BulkArea","BulkDoor","BulkLight"])assert.equal(p.part(k).hidden,true);
  const before=p.panel.session.S.doc;fire(p.document,"keydown",{key:"d",ctrlKey:true});assert.equal(p.panel.session.S.doc.current.vision.walls.length,4);
  p.part("Undo").onclick();assert.equal(p.panel.session.S.doc.current,before.current);
@@ -2516,8 +2524,8 @@ test("grid alignment number fields are stacked under their unchanged labels",()=
  assert.match(css,/#gridAlignment > label > input\[type="number"\] \{[^}]*display: block[^}]*width: 100%/);
 });
 
-test("external geometry warning explains overwrite and persists through edits, reads and failed saves until success or close",async()=>{
- const words="This room was changed elsewhere. Saving here replaces those changes; close and reopen the editor to keep them.";
+test("external geometry warning and refusal persist until close, then reopening loads saved drawing",async()=>{
+ const words="This room was changed elsewhere; use Copy my drawing before you close and reopen the editor to save again.";
  const srv=server(liveDoorSetup()),h=hosted(srv);await h.panel.open();
  srv.configuration.vision.walls.push({a:{x:.1,y:.6},b:{x:.5,y:.6}});
  h.panel.configurationLoaded(URL_START,{configuration:plain(srv.configuration)});
@@ -2525,10 +2533,159 @@ test("external geometry warning explains overwrite and persists through edits, r
  h.panel.dispatch({type:"ambient",value:"dim"});assert.equal(h.panel.notice,words);
  h.panel.configurationLoaded(URL_START,null);assert.equal(h.panel.notice,words);
  h.panel.configurationLoaded(URL_START,{configuration:plain(srv.configuration)});assert.equal(h.panel.notice,words);
- srv.refuse="Save refused";assert.equal(await h.panel.save(true),false);assert.equal(h.panel.notice,words);
- srv.refuse=null;assert.equal(await h.panel.save(true),true);assert.equal(h.panel.notice,"");
- assert.equal(srv.configuration.vision.walls.length,0);
- srv.configuration.vision.walls.push({a:{x:.2,y:.7},b:{x:.4,y:.7}});
- h.panel.configurationLoaded(URL_START,{configuration:plain(srv.configuration)});assert.equal(h.panel.notice,words);
+ const before=h.S().doc;assert.equal(await h.panel.save(true),false);assert.equal(h.panel.notice,words);assert.equal(h.S().doc,before);
+ assert.equal(srv.configuration.vision.walls.length,1);
  h.panel.close();assert.equal(h.panel.notice,"");assert.equal(h.panel.session,null);
+ await h.panel.open();assert.equal(h.S().doc.current.vision.walls.length,1);assert.equal(await h.panel.save(true),true);
+});
+
+test("pre-save read refuses external calibration or geometry even without notification",async()=>{
+ for(const change of [e=>{e.grid={squareSizePx:48,offsetXPx:2,offsetYPx:5};},e=>{e.vision.walls.push({a:{x:.1,y:.6},b:{x:.4,y:.6}});} ]){
+  const srv=server(liveDoorSetup()),h=hosted(srv);await h.panel.open();h.panel.dispatch({type:"ambient",value:"dim"});
+  const before=h.S().doc;change(srv.configuration);
+  assert.equal(await h.panel.save(),false);assert.equal(h.S().doc,before);
+  assert.equal(h.panel.notice,"This room was changed elsewhere; use Copy my drawing before you close and reopen the editor to save again.");assert.equal(Editor.status(h.S()).warning,h.panel.notice);
+  assert.equal(srv.requests.filter(r=>r.method==="POST").length,0);
+ }
+});
+test("player door controls sit above tokens without a hit-catching overlay",()=>{
+ const source=read("client/app.js"),css=read("client/style.css");
+ const fn=source.slice(source.indexOf("function renderPlayerDoors"),source.indexOf("const ownToken"));
+ assert.match(fn,/marker.className="player-door-marker"/);assert.match(fn,/zIndex:"10",pointerEvents:d.tokenId\?"auto":"none"/);
+ assert.match(css,/#tokens > \.token \{ z-index: 0; \}/);
+ assert.match(css,/#tokens > \.player-door-marker \{ z-index: 10; \}/);
+ assert.match(css,/#mapEditorOverlay \{[^}]*pointer-events: none/);
+ assert.match(css,/#mapEditorOverlay \.door-marker \{ pointer-events: auto/);
+});
+
+test("own alignment handles a notification before its reply, reset, and refuses other geometry",async()=>{
+ const srv=server(liveDoorSetup()),h=hosted(srv);await h.panel.open();
+ h.panel.dispatch({type:"ambient",value:"dim"});const drawing=h.S().doc;
+ const grid={squareSizePx:48,offsetXPx:2,offsetYPx:5};
+ let ticket=h.panel.beginAlignment(URL_START);
+ srv.configuration.grid=grid;h.panel.configurationLoaded(URL_START,{configuration:plain(srv.configuration)});
+ assert.equal(await h.panel.save(true),false);
+ h.panel.finishAlignment(ticket,{configuration:plain(srv.configuration),revision:"b".repeat(64)});
+ assert.equal(h.panel.notice,"");assert.equal(h.S().doc,drawing);
+ assert.equal(await h.panel.save(true),true);assert.deepEqual(srv.configuration.grid,grid);
+ ticket=h.panel.beginAlignment(URL_START);delete srv.configuration.grid;
+ h.panel.finishAlignment(ticket,{configuration:plain(srv.configuration)});
+ assert.equal(await h.panel.save(true),true);assert.equal(srv.configuration.grid,undefined);
+ ticket=h.panel.beginAlignment(URL_START);srv.configuration.grid=grid;
+ srv.configuration.vision.walls.push({a:{x:.1,y:.7},b:{x:.4,y:.7}});
+ h.panel.finishAlignment(ticket,{configuration:plain(srv.configuration)});
+ assert.equal(h.panel.session.external,true);assert.equal(await h.panel.save(),false);
+});
+test("failed own alignment does not authorize a concurrent external grid change",async()=>{
+ const srv=server(liveDoorSetup()),h=hosted(srv);await h.panel.open();
+ const ticket=h.panel.beginAlignment(URL_START);srv.configuration.grid={squareSizePx:48,offsetXPx:2,offsetYPx:5};
+ h.panel.configurationLoaded(URL_START,{configuration:plain(srv.configuration)});
+ h.panel.finishAlignment(ticket,null);assert.equal(h.panel.session.external,true);assert.equal(await h.panel.save(),false);
+});
+test("Copy my drawing is a DM-only one-room setup bundle with no server call",async()=>{
+ const srv=server(liveDoorSetup()),h=hosted(srv);await h.panel.open();
+ assert.equal(await h.panel.copyDrawing(),false);
+ h.panel.dispatch({type:"ambient",value:"dim"});
+ srv.configuration.vision.walls.push({a:{x:.1,y:.7},b:{x:.4,y:.7}});
+ h.panel.configurationLoaded(URL_START,{configuration:plain(srv.configuration)});
+ const before=h.S().doc,count=srv.requests.length;
+ assert.equal(await h.panel.copyDrawing(),true);
+ const bundle=require("../engine/map-setup-bundle").unpack(h.copied);
+ assert.deepEqual(bundle.problems,[]);assert.equal(bundle.entries.length,1);
+ assert.equal(bundle.entries[0].map,URL_START);assert.equal(bundle.entries[0].configuration.vision.ambient,"dim");
+ assert.equal(bundle.entries[0].configuration.vision.walls.length,0);
+ assert.equal(h.S().doc,before);assert.equal(h.panel.dirty(),true);assert.equal(srv.requests.length,count);
+ h.dm=false;assert.equal(await h.panel.copyDrawing(),false);
+});
+test("browser alignment save informs its own editor and conflict copy button writes clipboard",async()=>{
+ const srv=server(liveDoorSetup()),p=page(srv,"dm");p.part("Open").onclick();await settle();
+ assert.equal(p.part("CopyDrawing").hidden,true);
+ p.$("#gridSquarePx").value="48";p.$("#gridOffsetX").value="2";p.$("#gridOffsetY").value="5";
+ await p.ctx.saveGridAlignment(false);assert.equal(p.panel.notice,"");
+ p.panel.dispatch({type:"ambient",value:"dim"});assert.equal(await p.panel.save(true),true);
+ assert.equal(srv.configuration.grid.squareSizePx,48);
+ srv.configuration.vision.walls.push({a:{x:.1,y:.7},b:{x:.4,y:.7}});
+ p.panel.configurationLoaded(URL_START,{configuration:plain(srv.configuration)});
+ assert.equal(p.part("CopyDrawing").hidden,false);
+ const count=srv.requests.length;await p.part("CopyDrawing").onclick();
+ assert.equal(JSON.parse(p.ctx.copied).format,"diabolic-vtt-map-setup");assert.equal(srv.requests.length,count);
+ p.panel.close();assert.equal(p.part("CopyDrawing").hidden,true);
+});
+
+test("Split at crossings action selects pieces and restores original selection with one Undo",()=>{
+ const env=room(1000,500),e=groupSetup();
+ e.vision.walls=[{a:{x:.1,y:.4},b:{x:.8,y:.4},blocksSight:false}];
+ e.vision.windows=[{a:{x:.5,y:.2},b:{x:.5,y:.8}}];
+ let S=fresh(URL_START,e);S=send(S,env,{type:"find",value:"Wall 1"});
+ const before=S.doc,selection=S.ui.selection;
+ assert.equal(Editor.panelModel(S).selection.canSplitCrossings,true);
+ S=send(S,env,{type:"splitCrossings"});
+ assert.equal(vision(S).walls.length,2);assert.equal(S.doc.past.length,1);
+ assert.equal(Editor.panelModel(S).selection.label,"2 items selected (2 walls)");
+ assert.deepEqual(S.doc.current.doorIds,before.current.doorIds);assert.deepEqual(S.doc.current.lightIds,before.current.lightIds);
+ const pieces=S.ui.selection;
+ S=key(S,env,"z",{ctrl:true});assert.equal(S.doc.current,before.current);assert.deepEqual(S.ui.selection,selection);
+ S=key(S,env,"y",{ctrl:true});assert.deepEqual(S.ui.selection,pieces);
+ S=send(S,env,{type:"find",value:"Door 1"});assert.equal(Editor.panelModel(S).selection.canSplitCrossings,false);
+ const no=S.doc;S=send(S,env,{type:"splitCrossings"});assert.equal(S.doc,no);
+});
+test("browser Split at crossings button is available for lines but not doors or lights",async()=>{
+ const e=groupSetup();e.vision.walls=[{a:{x:.1,y:.4},b:{x:.8,y:.4}}];
+ e.vision.windows=[{a:{x:.5,y:.2},b:{x:.5,y:.8}}];
+ const p=page(server(e),"dm");p.part("Open").onclick();await settle();
+ const button=p.part("Selection").kids.find(b=>b.dataset.action==="splitCrossings");
+ for(const name of ["Door 1","Light 1","Wall 1"]){
+  p.panel.dispatch({type:"find",value:name});assert.equal(button.hidden,name!=="Wall 1");
+ }
+ fire(p.part("Selection"),"click",{target:{closest:()=>button}});
+ assert.equal(p.part("Selected").textContent,"2 items selected (2 walls)");
+ p.part("Undo").onclick();assert.equal(p.part("Selected").textContent,"Wall selected");
+});
+
+test("saved finding navigation opens a clean editor, selects by index without an edit and refuses dirty or stale drawings",async()=>{
+ const e=groupSetup(),srv=server(e),h=hosted(srv);
+ assert.equal(await h.panel.findFinding(URL_START,"wall",1),true);
+ assert.equal(h.S().ui.selection.kind,"wall");assert.equal(h.S().ui.selection.index,1);
+ assert.equal(h.S().doc.past.length,0);assert.equal(h.panel.dirty(),false);
+ const before=h.S().doc;assert.equal(await h.panel.findFinding(URL_START,"door",0),true);
+ assert.equal(h.S().doc,before);assert.deepEqual(h.S().doc.current.doorIds,e.doorIds);assert.deepEqual(h.S().doc.current.lightIds,e.lightIds);
+ assert.equal(await h.panel.findFinding(URL_START,"wall",99),false);
+ h.panel.dispatch({type:"ambient",value:"dim"});const count=srv.requests.length;
+ assert.equal(await h.panel.findFinding(URL_START,"wall",0),false);assert.equal(srv.requests.length,count);
+ h.panel.close();await h.panel.open();srv.configuration.vision.walls.push({a:{x:.1,y:.8},b:{x:.4,y:.8}});
+ assert.equal(await h.panel.findFinding(URL_START,"wall",0),false);assert.equal(h.panel.session.external,true);
+ h.dm=false;assert.equal(await h.panel.findFinding(URL_START,"wall",0),false);
+});
+
+test("local draft survives reload, restores as one undo step with the same IDs, and clears on save",async()=>{
+ const drafts=new Map(),srv=server(groupSetup()),a=hosted(srv,{drafts});
+ await a.panel.open();a.panel.dispatch({type:"ambient",value:"dim"});
+ const original=a.S().doc.current;assert.equal(drafts.size,1);
+ const b=hosted(srv,{drafts});await b.panel.open();assert.ok(b.panel.session.recovery);
+ assert.equal(b.panel.dirty(),false);assert.equal(await b.panel.save(),false);
+ const count=srv.requests.length;assert.equal(b.panel.restoreDraft(),true);assert.equal(srv.requests.length,count);
+ assert.deepEqual(b.S().doc.current.vision,original.vision);assert.deepEqual(b.S().doc.current.doorIds,original.doorIds);assert.deepEqual(b.S().doc.current.lightIds,original.lightIds);
+ assert.equal(b.S().doc.past.length,1);assert.equal(b.panel.dirty(),true);
+ b.panel.dispatch({type:"undo"});assert.equal(b.panel.dirty(),false);assert.equal(drafts.size,0);
+ b.panel.dispatch({type:"redo"});assert.equal(drafts.size,1);
+ assert.equal(await b.panel.save(true),true);assert.equal(drafts.size,0);
+});
+test("local draft refuses stale geometry but permits copying it; DM-only discard and recovery",async()=>{
+ const drafts=new Map(),srv=server(groupSetup()),a=hosted(srv,{drafts});await a.panel.open();
+ a.panel.dispatch({type:"ambient",value:"dim"});
+ srv.configuration.vision.walls.push({a:{x:.1,y:.8},b:{x:.4,y:.8}});
+ const b=hosted(srv,{drafts});await b.panel.open();const before=b.S().doc;
+ assert.equal(b.panel.restoreDraft(),false);assert.equal(b.S().doc,before);
+ const count=srv.requests.length;assert.equal(await b.panel.copyDraft(),true);
+ assert.equal(require("../engine/map-setup-bundle").unpack(b.copied).entries[0].configuration.vision.ambient,"dim");
+ assert.equal(srv.requests.length,count);
+ b.dm=false;assert.equal(await b.panel.copyDraft(),false);assert.equal(b.panel.discardDraft(),false);b.dm=true;
+ assert.equal(b.panel.discardDraft(),true);assert.equal(drafts.size,0);
+});
+test("local draft reconciles untouched live door states and explicit cancel removes the draft",async()=>{
+ const drafts=new Map(),srv=server(groupSetup()),a=hosted(srv,{drafts});await a.panel.open();
+ a.panel.dispatch({type:"ambient",value:"dim"});srv.configuration.vision.doors[0].state="open";
+ const b=hosted(srv,{drafts});await b.panel.open();assert.equal(b.panel.restoreDraft(),true);
+ assert.equal(b.S().doc.current.vision.doors[0].state,"open");assert.equal(b.S().doc.current.vision.ambient,"dim");
+ assert.equal(b.panel.cancel(),true);assert.equal(drafts.size,0);
 });

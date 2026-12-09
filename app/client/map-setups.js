@@ -87,7 +87,7 @@
     }
     return "The basic setup steps are complete; review any findings and optional features as needed.";
   }
-  const FILTERS=Object.freeze([["all","All rooms"],["work","Needs work"],["findings","With findings"],["unreadable","Unreadable"],["missing","Not set up yet"]].map(Object.freeze));
+  const FILTERS=Object.freeze([["all","All rooms"],["work","Needs work"],["findings","With findings"],["unreadable","Unreadable"],["missing","Not set up yet"],["readable","Set up"]].map(Object.freeze));
   function matchesRoom(room,filter){
     if(filter==="work")return NEXT.some(([key])=>{
       const s=list(room&&room.steps).find(x=>x&&x.key===key);
@@ -96,19 +96,86 @@
     if(filter==="findings")return Array.isArray(room&&room.findings)&&room.findings.length>0;
     if(filter==="unreadable")return room?.setupState==="unreadable";
     if(filter==="missing")return room?.setupState==="missing";
+    if(filter==="readable")return room?.setupState==="readable";
     return true;
+  }
+  // Navigate in the full checked map order, independent of the visible filter.
+  function workRoom(answer,current,direction){
+    const maps=list(answer&&answer.maps).filter(m=>m&&typeof m.map==="string");
+    const n=maps.length,at=maps.findIndex(m=>m.map===current),delta=direction<0?-1:1;
+    const start=at<0?(delta>0?-1:0):at;
+    for(let i=1;i<=n;i++){
+      const room=maps[(start+delta*i+n)%n];
+      if(matchesRoom(room,"work"))return room;
+    }
+    return null;
   }
   function filterNote(answer,filter){
     if(filter==="all")return "";
     const maps=list(answer&&answer.maps).filter(m=>m&&typeof m==="object");
     return "Showing "+maps.filter(m=>matchesRoom(m,filter)).length+" of "+maps.length+" rooms; totals and reports cover every room.";
   }
+  function setupStateLabel(room){
+    switch(room?.setupState){
+      case "readable":return "Set up";
+      case "missing":return "Not set up yet";
+      case "unreadable":return "Unreadable";
+      default:return "Setup state unknown";
+    }
+  }
+  const COVERAGE=Object.freeze([["readable","set up"],["missing","not set up yet"],["unreadable","unreadable"]].map(Object.freeze));
+  function coverage(answer){
+    const maps=list(answer&&answer.maps).filter(m=>m&&typeof m==="object");
+    const entries=COVERAGE.map(([filter,label])=>{
+      const count=maps.filter(m=>matchesRoom(m,filter)).length;
+      return {filter,count,text:rooms(count)+" "+label};
+    });
+    const unknown=maps.length-entries.reduce((sum,e)=>sum+e.count,0);
+    return {entries,unknownText:unknown?rooms(unknown)+" with unknown setup state":""};
+  }
+  function coverageLine(answer){
+    const {entries,unknownText}=coverage(answer);
+    return "Coverage: "+[...entries.map(e=>e.text),unknownText].filter(Boolean).join("; ")+".";
+  }
+  // A null sort value is unknown and stays last in either direction.
+  function sortedRooms(answer,key,reverse=false){
+    const maps=list(answer&&answer.maps).filter(m=>m&&typeof m==="object");
+    if(key==="room")return maps.slice();
+    const sums=list(answer&&answer.summary&&answer.summary.maps);
+    function value(room){
+      if(key==="done"){
+        const s=sums.find(x=>x&&x.map===room.map);
+        return s&&whole(s.done)&&whole(s.total)&&s.total>0?s.done/s.total:null;
+      }
+      if(key==="findings")return findingsCell(room.findings,room.setupState).text==="?"?null:room.findings.length;
+      if(key==="setupState"){
+        const n=["readable","missing","unreadable"].indexOf(room.setupState);
+        return n<0?null:n;
+      }
+      const s=list(room.steps).find(x=>x&&x.key===key);
+      if(!s||!whole(s.count)||typeof s.done!=="boolean")return null;
+      return s.notNeeded===true?2:s.done?0:1;
+    }
+    const direction=(key==="done"||key==="findings"?-1:1)*(reverse?-1:1);
+    return maps.map((room,index)=>({room,index,value:value(room)})).sort((a,b)=>{
+      if(a.value===null||b.value===null)return a.value===b.value?a.index-b.index:a.value===null?1:-1;
+      return direction*(a.value-b.value)||a.index-b.index;
+    }).map(x=>x.room);
+  }
+  function sortDescription(key,reverse){
+    if(key==="room")return "Room — map order";
+    if(key==="done")return "Done — "+(reverse?"lowest":"highest")+" completion first";
+    if(key==="findings")return "Findings — "+(reverse?"fewest":"most")+" findings first";
+    if(key==="setupState")return "Setup state — "+(reverse?"unreadable, not set up yet, set up":"set up, not set up yet, unreadable");
+    const label=STEPS.find(([k])=>k===key)?.[1]||key;
+    return label+" — "+(reverse?"not needed, not done, done":"done, not done, not needed")+", unknown last";
+  }
   const FINDINGS_EXPLANATION="Findings are likely mistakes in the saved setup; Check this room in the editor gives fuller advice for one room.";
   const REPORT_WARNING="DM only: reports may contain secret-door information; review before sharing.";
   function roomReport(room,entry,includeWarning=true){
     const steps=list(room&&room.steps),lines=["Room setup report: "+String(room&&room.name||"")];
     if(includeWarning)lines.push(REPORT_WARNING,FINDINGS_EXPLANATION);
-    lines.push("Done: "+(progress(entry)||"?"),"Next: "+nextStep(steps));
+    lines.push("Setup state: "+setupStateLabel(room),"Done: "+(progress(entry)||"?"),"Next: "+nextStep(steps));
     for(const [key,label] of STEPS){
       const c=cell(steps.find(s=>s&&s.key===key));
       lines.push(label+": "+c.text+(c.title?" — "+c.title:""));
@@ -120,8 +187,8 @@
   }
   function allRoomsReport(answer,filter="all"){
     const maps=list(answer&&answer.maps).filter(m=>m&&typeof m==="object"),sums=list(answer&&answer.summary&&answer.summary.maps);
-    return [[overall(answer),REPORT_WARNING,FINDINGS_EXPLANATION,filterNote(answer,filter)].filter(Boolean).join("\n"),...maps.map(m=>m.findings===null||m.findings===undefined?
-      String(m.name||"")+": "+findingsCell(m.findings,m.setupState).title:
+    return [[overall(answer),REPORT_WARNING,coverageLine(answer),FINDINGS_EXPLANATION,filterNote(answer,filter)].filter(Boolean).join("\n"),...maps.map(m=>m.findings===null||m.findings===undefined?
+      String(m.name||"")+": "+findingsCell(m.findings,m.setupState).title+(m.setupState==="unreadable"?" (Unreadable)":m.setupState==="missing"?"":" (Setup state unknown)"):
       roomReport(m,sums.find(s=>s&&s.map===m.map),false))].join("\n\n");
   }
   function overall(answer){
@@ -130,7 +197,7 @@
     const unsure=maps.some(m=>STEPS.some(([key])=>cell(list(m&&m.steps).find(s=>s&&s.key===key)).text==="?"));
     return "Overall: "+(progress(sum)||"?")+" steps done in "+rooms(maps.length)+"."+(unsure?" A ? is a step that could not be checked; it is not counted.":"");
   }
-  return Object.freeze({MAX_BYTES,FILE:"map-setups.json",summary,canLoad,question,result,blocked,tooBig,STEPS,SHORT_HEADINGS,cell,findingsCell,FINDINGS_EXPLANATION,progress,nextStep,FILTERS,matchesRoom,filterNote,roomReport,allRoomsReport,overall});
+  return Object.freeze({MAX_BYTES,FILE:"map-setups.json",summary,canLoad,question,result,blocked,tooBig,STEPS,SHORT_HEADINGS,cell,findingsCell,FINDINGS_EXPLANATION,setupStateLabel,coverage,coverageLine,sortedRooms,sortDescription,progress,nextStep,FILTERS,matchesRoom,workRoom,filterNote,roomReport,allRoomsReport,overall});
 });
 
 // ---------- the page ----------
@@ -208,11 +275,109 @@
   select.setAttribute("aria-label","Show rooms");
   for(const [value,text] of MapSetupsUI.FILTERS){const option=make("option",text);option.value=value;select.append(option);}
   select.value="all";label.append(select);control.append(label,empty);
+  const nav=document.createElement("div"),previous=make("button","Previous room needing work"),next=make("button","Next room needing work"),navNote=make("small","");
+  for(const b of [previous,next]){b.type="button";b.className="mini";}
+  navNote.setAttribute("role","status");
+  nav.append(previous,next,navNote);control.append(nav);
+  const sortNote=make("small","");sortNote.setAttribute("role","status");sortNote.hidden=true;control.append(sortNote);
+  const coverageBar=document.createElement("div"),coverageTitle=make("span","Coverage: "),coverageUnknown=make("span","");
+  coverageBar.hidden=true;coverageBar.setAttribute("aria-label","Room setup coverage");
+  const coverageButtons=MapSetupsUI.coverage(null).entries.map(({filter})=>{
+    const b=make("button","");b.type="button";b.className="mini";b.disabled=true;
+    b.onclick=()=>{if(dm()&&!check.disabled&&reportAnswer){select.value=filter;applyFilter();}};
+    return b;
+  });
+  coverageBar.append(coverageTitle,...coverageButtons,coverageUnknown);control.append(coverageBar);
   // Keep the controls outside the sideways-scrolling table in the real page.
   const tableBox=table.parentNode===total.parentNode?table:table.parentNode;
   total.parentNode.insertBefore(control,tableBox);
-  control.hidden=true;empty.hidden=true;
-  let reportAnswer=null,roomRows=[];
+  label.hidden=true;empty.hidden=true;control.hidden=false;
+  let reportAnswer=null,roomRows=[],checkedAnswer=null,sortKey="room",sortReverse=false,sortHeaders=[];
+  function markViewed(){
+    const current=dm()&&typeof viewMap==="function"?viewMap():null;
+    for(const {room,tr} of roomRows){
+      const [link,,marker]=tr.children[0].children;
+      const viewing=current!==null&&current===room.map;
+      marker.hidden=!viewing;
+      link.setAttribute("aria-current",viewing?"location":"false");
+    }
+  }
+  // Every rendered map switch updates this image's src, including external
+  // navigation and catalog/state changes; read the actual view, not its URL text.
+  const mapImage=$("#map");
+  if(mapImage&&typeof MutationObserver==="function"){
+    const observer=new MutationObserver(markViewed);
+    observer.observe(mapImage,{attributes:true,attributeFilter:["src"]});
+  }
+  function updateNavigation(){
+    nav.hidden=!dm();
+    const available=typeof jumpTo==="function"&&typeof viewMap==="function";
+    const hasWork=!!MapSetupsUI.workRoom(checkedAnswer,null,1);
+    previous.disabled=next.disabled=!dm()||!available||!hasWork;
+    navNote.textContent=!checkedAnswer?"Room list not checked; choose Check room setups to get up-to-date results.":
+      !hasWork?"No room needs work in the last check.":
+      !available?"Room navigation is unavailable.":
+      "Using the last check; choose Check room setups again after saving changes.";
+  }
+  function navigate(direction){
+    if(!dm()||check.disabled||typeof jumpTo!=="function"||typeof viewMap!=="function")return;
+    const target=MapSetupsUI.workRoom(checkedAnswer,viewMap(),direction);
+    if(target&&target.map!==viewMap()){jumpTo(target.map);markViewed();}
+  }
+  previous.onclick=()=>navigate(-1);next.onclick=()=>navigate(1);
+  updateNavigation();
+  function applySort(){
+    if(!reportAnswer)return;
+    const ordered=MapSetupsUI.sortedRooms(reportAnswer,sortKey,sortReverse);
+    // Move room/detail groups together; keep the existing buttons and open text.
+    const rows=[table.children[0]];
+    for(const room of ordered){
+      const tr=roomRows.find(x=>x.room===room).tr;
+      rows.push(tr);
+      let detail=tr.nextSibling;
+      while(detail&&!roomRows.some(x=>x.tr===detail)){rows.push(detail);detail=detail.nextSibling;}
+    }
+    table.replaceChildren(...rows);
+    for(const {th,keys} of sortHeaders){
+      const active=keys.includes(sortKey);
+      th.setAttribute("aria-sort",!active?"none":sortKey==="room"?"other":
+        (sortKey==="done"||sortKey==="findings")?(sortReverse?"ascending":"descending"):
+        sortReverse?"descending":"ascending");
+    }
+    sortNote.textContent="Sort: "+MapSetupsUI.sortDescription(sortKey,sortReverse)+".";
+    sortNote.hidden=false;
+    markViewed();
+  }
+  function sortHeading(key,short,title){
+    const th=make("th","",title);
+    const keys=key==="room"?["room","setupState"]:[key];
+    for(const k of keys){
+      const text=k==="setupState"?"Setup state":short;
+      const b=make("button",text,k==="findings"?title:"Sort by "+(k==="setupState"?text:title));
+      b.type="button";b.className="mini";
+      b.setAttribute("aria-label","Sort by "+(k==="setupState"?text:key==="findings"?"Findings":title));
+      b.onclick=()=>{
+        if(!dm()||check.disabled||!reportAnswer)return;
+        sortReverse=k!=="room"&&sortKey===k?!sortReverse:false;
+        sortKey=k;applySort();
+      };
+      th.append(b);
+    }
+    sortHeaders.push({th,keys});return th;
+  }
+  function updateCoverage(){
+    coverageBar.hidden=!dm()||!checkedAnswer;
+    if(!checkedAnswer){
+      for(const b of coverageButtons){b.textContent="";b.disabled=true;b.setAttribute("aria-pressed","false");}
+      coverageUnknown.textContent="";return;
+    }
+    const {entries,unknownText}=MapSetupsUI.coverage(checkedAnswer);
+    entries.forEach(({filter,text},i)=>{
+      const b=coverageButtons[i];b.textContent=text;b.disabled=!reportAnswer||!dm();
+      b.setAttribute("aria-pressed",String(select.value===filter));
+    });
+    coverageUnknown.textContent=unknownText?"; "+unknownText:"";
+  }
   function applyFilter(){
     if(!reportAnswer)return;
     let visible=0;
@@ -225,12 +390,13 @@
     const note=MapSetupsUI.filterNote(reportAnswer,select.value);
     total.textContent=MapSetupsUI.overall(reportAnswer)+(note?" "+note:"");
     if(!allField.hidden)allField.value=MapSetupsUI.allRoomsReport(reportAnswer,select.value);
+    markViewed();updateCoverage();
   }
   select.onchange=()=>{if(dm()&&!check.disabled)applyFilter();};
   function closeAll(){
     allField.hidden=true;allField.value="";allButton.setAttribute("aria-expanded","false");
   }
-  function clearAll(){reportAnswer=null;roomRows=[];panel.hidden=true;control.hidden=true;empty.hidden=true;closeAll();}
+  function clearAll(){reportAnswer=null;checkedAnswer=null;roomRows=[];sortHeaders=[];sortNote.hidden=true;panel.hidden=true;label.hidden=true;control.hidden=!dm();empty.hidden=true;closeAll();updateNavigation();updateCoverage();}
   clearAll();
   allButton.onclick=()=>{
     if(!dm()||check.disabled||!reportAnswer)return;
@@ -240,11 +406,15 @@
   // A room's name views that map the way the map list does (jumpTo in app.js): the heroes stay where they are.
   function name(room){
     const td=document.createElement("td"),full=String(room.name);
-    if(typeof jumpTo!=="function"){td.textContent=full;td.title=full;return td;}
-    const b=make("button",full,full);
+    const b=make(typeof jumpTo==="function"?"button":"span",full,full);
     b.setAttribute("aria-label",full);
-    b.type="button";b.className="mini";b.onclick=()=>jumpTo(room.map);
-    td.append(b);
+    if(typeof jumpTo==="function"){
+      b.type="button";b.className="mini";
+      b.onclick=()=>{if(dm()){jumpTo(room.map);markViewed();}};
+    }
+    const state=make("small",MapSetupsUI.setupStateLabel(room));
+    const marker=make("small","Viewing");marker.hidden=true;
+    td.append(b,state,marker);
     return td;
   }
   function findings(room){
@@ -267,6 +437,33 @@
       cell.colSpan=MapSetupsUI.STEPS.length+3;
       const ul=make("ul","");
       for(const f of room.findings)ul.append(make("li",f.message));
+      for(const [i,f] of room.findings.entries()){
+        const li=ul.children[i];
+        if(typeof MapEditorPanel==="object"&&typeof MapEditorPanel.findFinding==="function"&&typeof jumpTo==="function"&&["wall","door","window","light","area"].includes(f.kind)&&Number.isSafeInteger(f.index)&&f.index>=0){
+          const go=make("button","Find "+f.kind+" "+(f.index+1)+" in editor");
+          go.type="button";go.className="mini";
+          const note=make("small","");
+          go.onclick=async()=>{
+            if(!dm()||check.disabled||go.disabled||!details||td.parentNode?.parentNode!==table||td.parentNode.hidden)return;
+            const p=MapEditorPanel;
+            if(p.dirty()||p.session?.external||p.session?.saving||p.session?.alignment||p.busy){note.textContent="Finish or close the current editor before finding a saved item.";return;}
+            go.disabled=true;note.textContent="";
+            try{
+              // Findings are positional references: recheck before using one.
+              const r=await fetch("/api/map-setups/status",{headers:{"X-Role":me.role,"X-Name":me.name}});
+              if(!r.ok)throw Error(await r.text());
+              const answer=await r.json(),current=answer.maps?.find(m=>m.map===room.map);
+              if(!current?.findings?.some(x=>x.code===f.code&&x.kind===f.kind&&x.index===f.index&&x.message===f.message)){
+                note.textContent="This finding changed; check room setups again.";return;
+              }
+              if(!dm()||!details||td.parentNode?.parentNode!==table||td.parentNode.hidden||check.disabled)return;
+              if(!await p.findFinding(room.map,f.kind,f.index,jumpTo))note.textContent="Could not find the saved item; close the editor and check room setups again.";
+            }catch(e){note.textContent="Could not recheck the finding: "+e.message;}
+            finally{go.disabled=false;}
+          };
+          li.append(go,note);
+        }
+      }
       cell.append(ul);
       details=row([cell]);
       table.insertBefore(details,td.parentNode.nextSibling);
@@ -302,7 +499,7 @@
   function draw(answer){
     const maps=(Array.isArray(answer&&answer.maps)?answer.maps:[]).filter(m=>m&&typeof m==="object");
     const sums=answer&&answer.summary&&Array.isArray(answer.summary.maps)?answer.summary.maps:[];
-    const rows=maps.length?[row([make("th","Room","Room"),...MapSetupsUI.STEPS.map(([,heading],i)=>make("th",MapSetupsUI.SHORT_HEADINGS[i],heading)),make("th","Findings",MapSetupsUI.FINDINGS_EXPLANATION),make("th","Done","Done")])]:[];
+    const rows=maps.length?[row([sortHeading("room","Room","Room"),...MapSetupsUI.STEPS.map(([key,heading],i)=>sortHeading(key,MapSetupsUI.SHORT_HEADINGS[i],heading)),sortHeading("findings","Findings",MapSetupsUI.FINDINGS_EXPLANATION),sortHeading("done","Done","Done")])]:[];
     for(const m of maps){
       const steps=Array.isArray(m.steps)?m.steps:[];
       const tr=row([name(m),...MapSetupsUI.STEPS.map(([key])=>{const c=MapSetupsUI.cell(steps.find(s=>s&&s.key===key));return make("td",c.text,c.title);}),
@@ -311,7 +508,9 @@
     }
     table.replaceChildren(...rows);
     total.textContent=MapSetupsUI.overall(answer);
-    if(maps.length){reportAnswer=answer;panel.hidden=false;control.hidden=false;applyFilter();}
+    checkedAnswer=answer;updateNavigation();
+    if(maps.length){reportAnswer=answer;panel.hidden=false;control.hidden=false;label.hidden=false;applyFilter();applySort();}
+    updateCoverage();
   }
   check.onclick=async()=>{
     if(!(typeof isDM==="function"&&isDM())||check.disabled)return;

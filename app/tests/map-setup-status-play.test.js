@@ -184,8 +184,8 @@ test("the block has the button, the table in a box that scrolls sideways and the
 });
 
 // The page part in a context of stand-in pieces. answer: what the server says, as [status, body].
-function page({ dm = true, answer = [200, ANSWER], jump = true } = {}) {
-  const p = { calls: [], jumps: [], dm, answer };
+function page({ dm = true, answer = [200, ANSWER], jump = true, editor = null } = {}) {
+  const p = { calls: [], jumps: [], dm, answer, current: null, stay: false };
   const element = tag => ({ tag, children: [], textContent: "", title: "", disabled: false, attrs: {},
     setAttribute(k, v) { this.attrs[k] = String(v); },
     append(...more) { for(const child of more) child.parentNode=this; this.children.push(...more); }, replaceChildren(...more) { for(const child of more) child.parentNode=this; this.children = more; },
@@ -196,12 +196,17 @@ function page({ dm = true, answer = [200, ANSWER], jump = true } = {}) {
   p.el = { mapSetupsCheck: element("button"), mapSetupsTable: element("table"), mapSetupsTotal: element("small") };
   const block=element("div");block.append(p.el.mapSetupsTable,p.el.mapSetupsTotal);p.block=block;
   const reply = (status, body) => ({ ok: status === 200, status, text: async () => typeof body === "string" ? body : JSON.stringify(body), json: async () => JSON.parse(JSON.stringify(body)) });
+  p.el.map=element("img");
+  p.observers=[];
   const ctx = vm.createContext({
+    MutationObserver: class { constructor(callback){this.callback=callback;} observe(node,options){p.observers.push({node,options,callback:this.callback});} },
     me: { role: "dm", name: "Test DM" }, $: sel => p.el[sel.slice(1)], isDM: () => p.dm, document: { createElement: element },
-    ...(jump ? { jumpTo: url => p.jumps.push(url) } : {}),
+    ...(jump ? { viewMap: () => p.current, jumpTo: url => { p.jumps.push(url); if(!p.stay)p.current=url; } } : {}),
+    ...(editor ? {MapEditorPanel:editor} : {}),
     fetch: async (url, options = {}) => { p.calls.push(JSON.parse(JSON.stringify({ url, method: options.method || "GET", headers: options.headers }))); return reply(...p.answer); },
   });
   vm.runInContext(source, ctx);
+  p.changeView = url => {p.current=url;for(const observer of p.observers)observer.callback([{type:"attributes",attributeName:"src",target:p.el.map}]);};
   p.press = () => p.el.mapSetupsCheck.onclick();
   p.rows = () => p.el.mapSetupsTable.children;
   p.words = () => p.rows().map(tr => tr.children.map(c => c.children.length ? c.children[0].textContent : c.textContent));
@@ -251,7 +256,7 @@ test("a room's name views that map the way the map list does, and is plain text 
   assert.equal(p.calls.length, 1, "viewing a map asks the server nothing");
   const q = page({ jump: false });
   await q.press();
-  assert.deepEqual(q.rows().slice(1).map(tr => [tr.children[0].children.length, tr.children[0].textContent]), [[0, "Hall"], [0, "<b>Crypt</b>"], [0, "Attic"]]);
+  assert.deepEqual(q.rows().slice(1).map(tr => [tr.children[0].children[0].tag, tr.children[0].children[0].textContent]), [["span", "Hall"], ["span", "<b>Crypt</b>"], ["span", "Attic"]]);
 });
 
 test("a refusal is one sentence and no table; an answer that is not the expected one breaks nothing; a player asks nothing", async () => {
@@ -304,7 +309,10 @@ test("saved terrain and wall properties reach the DM table without another colum
   const p = page({answer:[200,answer]});
   await p.press();
   const col = 1 + KEYS.indexOf("terrain"), row = p.rows()[1];
-  assert.equal(p.rows()[0].children[col].textContent,"Terrain");
+  const heading = p.rows()[0].children[col];
+  assert.equal(heading.children[0].textContent,"Terrain");
+  assert.equal(heading.title,"Terrain");
+  assert.equal(heading.children[0].tag,"button");
   assert.deepEqual([row.children[col].textContent,row.children[col].title],["✓ 1",s.terrain.note]);
   assert.equal(p.rows()[2].children[col].textContent,"?");
   assert.equal(p.calls.length,1);
@@ -451,13 +459,13 @@ test("Done tooltip and plain report share next-step guidance without changing to
 test("all-rooms report keeps the overall line first, one warning and table order",()=>{
   const answer={...ANSWER,maps:ANSWER.maps.map((m,i)=>i===0?{...m,findings:[{code:"open-secret-door",kind:"door",index:0,message:"Close door 1 or clear its Secret setting."}]}:m)};
   const warning="DM only: reports may contain secret-door information; review before sharing.";
-  const expected=[UI.overall(answer)+"\n"+warning+"\nFindings are likely mistakes in the saved setup; Check this room in the editor gives fuller advice for one room.",
+  const expected=[UI.overall(answer)+"\n"+warning+"\nCoverage: 2 rooms set up; 0 rooms not set up yet; 1 room unreadable.\nFindings are likely mistakes in the saved setup; Check this room in the editor gives fuller advice for one room.",
     UI.roomReport(answer.maps[0],answer.summary.maps[0],false),
     UI.roomReport(answer.maps[1],answer.summary.maps[1],false),
-    "Attic: No readable room setup."].join("\n\n");
+    "Attic: No readable room setup. (Unreadable)"].join("\n\n");
   assert.equal(UI.allRoomsReport(answer),expected);
   assert.equal(UI.allRoomsReport(answer).split(warning).length,2);
-  assert.equal(UI.allRoomsReport({maps:[],summary:{maps:[],done:0,total:0}}),"This game has no maps.\n"+warning+"\nFindings are likely mistakes in the saved setup; Check this room in the editor gives fuller advice for one room.");
+  assert.equal(UI.allRoomsReport({maps:[],summary:{maps:[],done:0,total:0}}),"This game has no maps.\n"+warning+"\nCoverage: 0 rooms set up; 0 rooms not set up yet; 0 rooms unreadable.\nFindings are likely mistakes in the saved setup; Check this room in the editor gives fuller advice for one room.");
 });
 test("all-rooms report toggles below the table and clears immediately on recheck or refusal",async()=>{
   const p=page();
@@ -542,7 +550,7 @@ test("room filter preserves full reports and totals, closes only hidden details,
   const p=page({answer:[200,answer]});await p.press();
   const control=p.block.children[0],select=control.children[0].children[0],empty=control.children[1];
   assert.equal(select.tag,"select");assert.equal(select.value,"all");
-  assert.deepEqual(select.children.map(o=>o.textContent),["All rooms","Needs work","With findings","Unreadable","Not set up yet"]);
+  assert.deepEqual(select.children.map(o=>o.textContent),["All rooms","Needs work","With findings","Unreadable","Not set up yet","Set up"]);
   const panel=p.block.children[3],allButton=panel.children[0],field=panel.children[1];
   const hall=p.rows()[1],crypt=p.rows()[2],attic=p.rows()[3];
   const hallReport=hall.children.at(-1).children[1],cryptReport=crypt.children.at(-1).children[1],finding=hall.children[1+KEYS.length].children[0];
@@ -573,7 +581,7 @@ test("room filter preserves full reports and totals, closes only hidden details,
   allButton.onclick();assert.ok(field.value.includes("Room setup report: Hall"));
   assert.equal(p.calls.length,2);
   p.answer=[403,"DM connection required"];await p.press();
-  assert.equal(control.hidden,true);assert.equal(panel.hidden,true);
+  assert.equal(control.children[0].hidden,true);assert.equal(panel.hidden,true);
   const player=page({dm:false});await player.press();
   assert.equal(player.block.children[0].hidden,true);assert.equal(player.calls.length,0);
 });
@@ -622,7 +630,7 @@ test("Findings wording distinguishes the saved setup table from fuller editor ad
   const explanation="Findings are likely mistakes in the saved setup; Check this room in the editor gives fuller advice for one room.";
   const p=page();await p.press();
   const heading=p.rows()[0].children[1+KEYS.length];
-  assert.equal(heading.textContent,"Findings");
+  assert.equal(heading.children[0].textContent,"Findings");
   assert.equal(heading.title,explanation);
   for(const room of ANSWER.maps){
     const entry=ANSWER.summary.maps.find(s=>s.map===room.map);
@@ -636,4 +644,242 @@ test("Findings wording distinguishes the saved setup table from fuller editor ad
   assert.ok(p.rows()[2].children[0].children[0].value.includes(explanation));
   p.block.children[3].children[0].onclick();
   assert.ok(p.block.children[3].children[1].value.includes(explanation));
+});
+
+test("previous and next work room follow the existing work predicate and map order",()=>{
+  const done=["grid","outerWalls","innerWalls","doors","lights","ambient","vision"].map(key=>({key,done:true,count:1}));
+  const good={map:"/good",steps:done},a={map:"/a",steps:[]},b={map:"/b",steps:done.slice(1)};
+  const answer={maps:[a,good,b]};
+  assert.equal(UI.workRoom(answer,null,1),a);
+  assert.equal(UI.workRoom(answer,null,-1),b);
+  assert.equal(UI.workRoom(answer,good.map,1),b);
+  assert.equal(UI.workRoom(answer,good.map,-1),a);
+  assert.equal(UI.workRoom(answer,b.map,1),a);
+  assert.equal(UI.workRoom(answer,a.map,-1),b);
+  assert.equal(UI.workRoom({maps:[good]},null,1),null);
+  assert.equal(UI.workRoom(null,null,-1),null);
+  assert.equal(UI.workRoom({maps:[a]},a.map,1),a);
+});
+test("work room navigation uses last check, not the filter, and respects the existing map switch",async()=>{
+  const p=page(),nav=p.block.children[0].children[2],prev=nav.children[0],next=nav.children[1],note=nav.children[2];
+  assert.equal(prev.disabled,true);assert.equal(next.disabled,true);
+  assert.ok(note.textContent.includes("Check room setups"));
+  next.onclick();assert.deepEqual(p.jumps,[]);
+  await p.press();
+  const work=ANSWER.maps.filter(m=>UI.matchesRoom(m,"work"));
+  assert.ok(work.length>1);
+  assert.equal(next.disabled,false);assert.equal(prev.disabled,false);
+  assert.ok(note.textContent.includes("last check"));
+  const select=p.block.children[0].children[0].children[0];
+  select.value="findings";select.onchange();
+  next.onclick();assert.equal(p.current,work[0].map);
+  next.onclick();assert.equal(p.current,work[1].map);
+  prev.onclick();assert.equal(p.current,work[0].map);
+  p.current=work.at(-1).map;next.onclick();assert.equal(p.current,work[0].map);
+  p.stay=true;next.onclick();assert.equal(p.current,work[0].map);
+  p.stay=false;next.onclick();assert.equal(p.current,work[1].map);
+  assert.equal(p.calls.length,1);assert.equal(p.line(),UI.overall(ANSWER)+" "+UI.filterNote(ANSWER,"findings"));
+  const complete={...ANSWER.maps[0],steps:ANSWER.maps[0].steps.map(s=>({...s,done:true,count:1}))};
+  p.answer=[200,{maps:[complete],summary:Status.summary([complete])}];
+  const pending=p.press();assert.equal(next.disabled,true);
+  await pending;assert.equal(next.disabled,true);assert.equal(prev.disabled,true);
+  assert.equal(note.textContent,"No room needs work in the last check.");
+  p.answer=[403,"DM connection required"];await p.press();
+  assert.ok(note.textContent.includes("Check room setups"));assert.equal(next.disabled,true);
+  const player=page({dm:false}),playerNav=player.block.children[0].children[2];
+  await player.press();playerNav.children[1].onclick();
+  assert.equal(playerNav.hidden,true);assert.deepEqual(player.jumps,[]);assert.equal(player.calls.length,0);
+  const noJump=page({jump:false});await noJump.press();
+  assert.equal(noJump.block.children[0].children[2].children[1].disabled,true);
+});
+
+test("setup state words use only the server classification in cells and reports",async()=>{
+  const answer={...ANSWER,maps:ANSWER.maps.map((m,i)=>i===1?{...m,findings:null,setupState:"missing"}:m)};
+  const p=page({answer:[200,answer]});await p.press();
+  assert.deepEqual(p.rows().slice(1).map(tr=>tr.children[0].children[1].textContent),["Set up","Not set up yet","Unreadable"]);
+  assert.equal(UI.setupStateLabel({findings:[]}),"Setup state unknown");
+  assert.equal(UI.setupStateLabel({setupState:"unexpected"}),"Setup state unknown");
+  for(const [i,m] of answer.maps.entries()){
+    const expected=["Set up","Not set up yet","Unreadable"][i];
+    assert.ok(UI.roomReport(m,null).includes("Setup state: "+expected));
+  }
+  const report=UI.allRoomsReport(answer);
+  assert.ok(report.includes("Setup state: Set up"));
+  assert.ok(report.includes("<b>Crypt</b>: Not set up yet."));
+  assert.ok(report.includes("Attic: No readable room setup. (Unreadable)"));
+  assert.equal(p.line(),UI.overall(answer));
+});
+test("current room marker follows table buttons, work navigation and external map changes",async()=>{
+  const p=page();p.current=ANSWER.maps[1].map;await p.press();
+  const rows=p.rows().slice(1);
+  const marks=()=>rows.map(tr=>[tr.children[0].children[2].hidden,tr.children[0].children[0].attrs["aria-current"]]);
+  const expected=i=>rows.map((_,j)=>[i!==j,i===j?"location":"false"]);
+  assert.deepEqual(marks(),expected(1));
+  assert.equal(rows[1].children[0].children[2].textContent,"Viewing");
+  rows[0].children[0].children[0].onclick();assert.deepEqual(marks(),expected(0));
+  const nav=p.block.children[0].children[2];
+  nav.children[1].onclick();assert.deepEqual(marks(),expected(1));
+  nav.children[0].onclick();assert.deepEqual(marks(),expected(0));
+  p.stay=true;nav.children[1].onclick();assert.deepEqual(marks(),expected(0));
+  p.stay=false;
+  assert.equal(p.observers.length,1);
+  assert.equal(p.observers[0].node,p.el.map);
+  assert.deepEqual(Array.from(p.observers[0].options.attributeFilter),["src"]);
+  p.changeView(ANSWER.maps[2].map);assert.deepEqual(marks(),expected(2));
+  const select=p.block.children[0].children[0].children[0];
+  select.value="findings";select.onchange();
+  assert.equal(rows[2].hidden,true);assert.deepEqual(marks(),expected(2));
+  p.changeView(ANSWER.maps[0].map);assert.deepEqual(marks(),expected(0));
+  select.value="all";select.onchange();assert.deepEqual(marks(),expected(0));
+  p.changeView("/outside");assert.deepEqual(marks(),expected(-1));
+  p.changeView(ANSWER.maps[1].map);assert.deepEqual(marks(),expected(1));
+  p.dm=false;p.changeView(ANSWER.maps[0].map);assert.deepEqual(marks(),expected(-1));
+  assert.equal(p.calls.length,1);
+});
+
+test("room sorting is stable, uses recorded step states, and leaves unknown values last",()=>{
+  const make=(map,step,setupState,findings)=>({map,steps:step?[{key:"vision",...step}]:[],setupState,findings});
+  const a=make("/a",{done:false,count:0},"missing",null);
+  const b=make("/b",{done:true,count:1},"readable",[]);
+  const c=make("/c",{done:false,count:0,notNeeded:true},"readable",[{message:"Fix."}]);
+  const d=make("/d",{done:false,count:null},"unreadable",null);
+  const e=make("/e",{done:false,count:0},"missing",null);
+  const f=make("/f",null,undefined,undefined);
+  const maps=[a,b,c,d,e,f],answer={maps,summary:{maps:[{map:"/a",done:2,total:4},{map:"/b",done:4,total:8},{map:"/c",done:3,total:4},{map:"/d",done:0,total:0},{map:"/e",done:1,total:4}]}};
+  const order=(key,reverse=false)=>UI.sortedRooms(answer,key,reverse).map(m=>m.map).join(",");
+  assert.equal(order("room"),"/a,/b,/c,/d,/e,/f");
+  assert.equal(order("vision"),"/b,/a,/e,/c,/d,/f");
+  assert.equal(order("vision",true),"/c,/a,/e,/b,/d,/f");
+  assert.equal(order("setupState"),"/b,/c,/a,/e,/d,/f");
+  assert.equal(order("setupState",true),"/d,/a,/e,/b,/c,/f");
+  assert.equal(order("findings"),"/c,/b,/a,/d,/e,/f");
+  assert.equal(order("findings",true),"/b,/c,/a,/d,/e,/f");
+  assert.equal(order("done"),"/c,/a,/b,/e,/d,/f");
+  assert.equal(order("done",true),"/e,/a,/b,/c,/d,/f");
+  assert.equal(maps.map(m=>m.map).join(","),"/a,/b,/c,/d,/e,/f");
+  for(const [key] of UI.STEPS){
+    const room={map:"/step",steps:[{key,done:true,count:1}]};
+    assert.equal(UI.sortedRooms({maps:[f,room]},key,false)[0],room);
+  }
+});
+test("keyboard-reachable sort headings retain filter, notes, detail rows, reports and navigation order",async()=>{
+  const answer={...ANSWER,maps:ANSWER.maps.map((m,i)=>i===0?{...m,findings:[{message:"Fix."}],steps:m.steps.map(s=>s.key==="vision"?{...s,done:false,note:"Too detailed for sight in play."}:s)}:m)};
+  const p=page({answer:[200,answer]});p.current=answer.maps[0].map;await p.press();
+  const header=p.rows()[0],buttons=header.children.map(c=>c.children[0]);
+  const state=header.children[0].children[1],note=p.block.children[0].children[3];
+  assert.ok(buttons.every(b=>b.tag==="button"&&b.type==="button"));
+  assert.equal(state.tag,"button");assert.equal(state.textContent,"Setup state");
+  assert.equal(note.textContent,"Sort: Room — map order.");
+  assert.equal(header.children[0].attrs["aria-sort"],"other");
+  const hall=p.rows()[1],crypt=p.rows()[2],attic=p.rows()[3];
+  const report=hall.children.at(-1).children[1];report.onclick();
+  const details=p.rows()[2],visionCol=1+KEYS.indexOf("vision");
+  assert.equal(hall.children[visionCol].title,"Too detailed for sight in play.");
+  buttons.at(-1).onclick(); // highest completion first
+  assert.equal(note.textContent,"Sort: Done — highest completion first.");
+  assert.equal(header.children.at(-1).attrs["aria-sort"],"descending");
+  buttons.at(-1).onclick();
+  assert.equal(note.textContent,"Sort: Done — lowest completion first.");
+  assert.equal(p.rows()[1],attic);assert.equal(p.rows()[2],crypt);assert.equal(p.rows()[3],hall);assert.equal(p.rows()[4],details);
+  assert.equal(report.attrs["aria-expanded"],"true");
+  assert.equal(hall.children[0].children[2].hidden,false);
+  assert.equal(hall.children[visionCol].title,"Too detailed for sight in play.");
+  const panel=p.block.children[3];panel.children[0].onclick();
+  assert.equal(panel.children[1].value,UI.allRoomsReport(answer));
+  const nav=p.block.children[0].children[2];
+  nav.children[1].onclick();assert.equal(p.current,answer.maps[1].map);
+  const select=p.block.children[0].children[0].children[0];
+  select.value="unreadable";select.onchange();
+  assert.equal(hall.hidden,true);assert.equal(report.attrs["aria-expanded"],"false");
+  assert.equal(attic.hidden,false);
+  assert.equal(p.line(),UI.overall(answer)+" "+UI.filterNote(answer,"unreadable"));
+  assert.equal(p.calls.length,1);
+  await p.press();
+  assert.equal(note.textContent,"Sort: Done — lowest completion first.");
+  assert.equal(p.rows()[1].children[0].children[0].textContent,"Attic");
+  assert.equal(select.value,"unreadable");
+  const newHeader=p.rows()[0];newHeader.children[0].children[1].onclick();
+  assert.equal(note.textContent,"Sort: Setup state — set up, not set up yet, unreadable.");
+  newHeader.children[0].children[0].onclick();
+  assert.equal(note.textContent,"Sort: Room — map order.");
+  assert.equal(p.rows()[1].children[0].children[0].textContent,"Hall");
+  assert.equal(p.calls.length,2);
+});
+
+test("actionable findings recheck and navigate by structured index, never by message text",async()=>{
+ const f={code:"covered-wall",kind:"wall",index:2,message:"Remove wall 3 because wall 1 already covers it."};
+ const answer={...ANSWER,maps:ANSWER.maps.map((m,i)=>i===0?{...m,findings:[f]}:m)};
+ const found=[],editor={dirty:()=>false,findFinding:async(map,kind,index)=>{found.push([map,kind,index]);return true;}};
+ const p=page({answer:[200,answer],editor});await p.press();
+ p.rows()[1].children[1+KEYS.length].children[0].onclick();
+ const li=p.rows()[2].children[0].children[0].children[0],go=li.children[0],note=li.children[1];
+ assert.equal(li.textContent,f.message);assert.equal(go.textContent,"Find wall 3 in editor");
+ await go.onclick();assert.deepEqual(found,[[answer.maps[0].map,"wall",2]]);assert.equal(p.calls.length,2);
+ p.answer=[200,ANSWER];await go.onclick();assert.equal(found.length,1);assert.match(note.textContent,/finding changed/);
+ editor.dirty=()=>true;await go.onclick();assert.match(note.textContent,/Finish or close/);assert.equal(p.calls.length,3);
+ p.dm=false;await go.onclick();assert.equal(p.calls.length,3);
+});
+
+test("coverage counts saved setup states independently of steps and findings",()=>{
+  const maps=[{setupState:"readable",steps:[],findings:[{message:"Fix."}]},{setupState:"missing",steps:[],findings:null},{setupState:"unreadable",findings:null},{setupState:"readable",findings:[]}];
+  const answer={maps,summary:{done:0,total:0}};
+  assert.equal(UI.coverageLine(answer),"Coverage: 2 rooms set up; 1 room not set up yet; 1 room unreadable.");
+  assert.equal(UI.coverageLine({maps:[...maps,{},null]}),"Coverage: 2 rooms set up; 1 room not set up yet; 1 room unreadable; 1 room with unknown setup state.");
+  assert.equal(UI.coverageLine(null),"Coverage: 0 rooms set up; 0 rooms not set up yet; 0 rooms unreadable.");
+  assert.equal(UI.matchesRoom(maps[0],"readable"),true);
+  assert.equal(UI.matchesRoom(maps[1],"readable"),false);
+  assert.equal(UI.matchesRoom(maps[2],"readable"),false);
+  assert.equal(UI.matchesRoom({findings:[]},"readable"),false);
+  const combined=UI.allRoomsReport(answer,"missing");
+  assert.equal(combined.split(UI.coverageLine(answer)).length,2);
+  assert.ok(combined.startsWith(UI.overall(answer)+"\nDM only:"));
+  assert.ok(!UI.roomReport(maps[0],null).includes("Coverage:"));
+});
+test("coverage buttons filter the last check without changing counts, sort, reports or navigation",async()=>{
+  const answer={...ANSWER,maps:ANSWER.maps.map((m,i)=>i===1?{...m,setupState:"missing",findings:null}:m)};
+  const p=page({answer:[200,answer]});
+  const coverage=p.block.children[0].children[4],select=p.block.children[0].children[0].children[0];
+  const buttons=coverage.children.slice(1,4);
+  assert.equal(coverage.hidden,true);
+  buttons[0].onclick();assert.equal(select.value,"all");assert.equal(p.calls.length,0);
+  await p.press();
+  assert.equal(coverage.hidden,false);
+  assert.deepEqual(buttons.map(b=>[b.tag,b.type,b.textContent]),[["button","button","1 room set up"],["button","button","1 room not set up yet"],["button","button","1 room unreadable"]]);
+  const [hall,crypt,attic]=p.rows().slice(1),line=p.line();
+  const report=hall.children.at(-1).children[1];report.onclick();
+  const combined=p.block.children[3];combined.children[0].onclick();
+  const sort=p.rows()[0].children.at(-1).children[0];sort.onclick();sort.onclick();
+  for(const [i,key] of ["readable","missing","unreadable"].entries()){
+    buttons[i].onclick();assert.equal(select.value,key);
+    assert.deepEqual([hall,crypt,attic].map(tr=>tr.hidden),[0,1,2].map(j=>j!==i));
+    assert.deepEqual(buttons.map(b=>b.attrs["aria-pressed"]),[0,1,2].map(j=>String(i===j)));
+    assert.ok(p.line().startsWith(line));
+    assert.ok(p.line().includes("Showing 1 of 3 rooms"));
+    assert.equal(combined.children[1].value,UI.allRoomsReport(answer,key));
+    assert.equal(combined.children[1].value.split(UI.coverageLine(answer)).length,2);
+  }
+  assert.equal(report.attrs["aria-expanded"],"false");
+  assert.deepEqual(buttons.map(b=>b.textContent),["1 room set up","1 room not set up yet","1 room unreadable"]);
+  assert.equal(p.rows()[1],attic);
+  const next=p.block.children[0].children[2].children[1];next.onclick();
+  assert.equal(p.current,UI.workRoom(answer,null,1).map);
+  select.value="all";select.onchange();
+  assert.deepEqual(buttons.map(b=>b.attrs["aria-pressed"]),["false","false","false"]);
+  assert.equal(p.calls.length,1);
+  buttons[1].onclick();
+  p.answer=[200,ANSWER];const pending=p.press();
+  assert.equal(coverage.hidden,true);
+  await pending;
+  assert.equal(select.value,"missing");
+  assert.deepEqual(buttons.map(b=>b.textContent),["2 rooms set up","0 rooms not set up yet","1 room unreadable"]);
+  assert.equal(p.block.children[0].children[1].hidden,false);
+  assert.equal(p.calls.length,2);
+  p.answer=[200,{maps:[],summary:{maps:[],done:0,total:0}}];await p.press();
+  assert.equal(coverage.hidden,false);
+  assert.deepEqual(buttons.map(b=>b.textContent),["0 rooms set up","0 rooms not set up yet","0 rooms unreadable"]);
+  assert.ok(buttons.every(b=>b.disabled));
+  p.answer=[403,"DM connection required"];await p.press();assert.equal(coverage.hidden,true);
+  const player=page({dm:false}),playerCoverage=player.block.children[0].children[4];
+  await player.press();playerCoverage.children[1].onclick();
+  assert.equal(playerCoverage.hidden,true);assert.equal(player.calls.length,0);
 });

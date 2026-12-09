@@ -269,9 +269,9 @@ function renderPlayerDoors(box) {
   if(isDM()||!data||data.map!==viewMap())return;
   for(const d of data.markers){
     const marker=document.createElement("button");
-    marker.type="button"; marker.disabled=!d.tokenId;
+    marker.type="button"; marker.className="player-door-marker"; marker.disabled=!d.tokenId;
     marker.title=marker.ariaLabel=d.state==="open"?"Close door":"Open door";
-    Object.assign(marker.style,{position:"absolute",left:d.x*W()+"px",top:d.y*Hh()+"px",transform:"translate(-50%,-50%)",width:"14px",height:"14px",minWidth:"0",minHeight:"0",padding:"0",borderRadius:"50%",border:"2px solid #ffb020",background:d.state==="open"?"#000":"#ffb020",zIndex:"5",pointerEvents:d.tokenId?"auto":"none",cursor:d.tokenId?"pointer":"default",opacity:"1"});
+    Object.assign(marker.style,{position:"absolute",left:d.x*W()+"px",top:d.y*Hh()+"px",transform:"translate(-50%,-50%)",width:"14px",height:"14px",minWidth:"0",minHeight:"0",padding:"0",borderRadius:"50%",border:"2px solid #ffb020",background:d.state==="open"?"#000":"#ffb020",zIndex:"10",pointerEvents:d.tokenId?"auto":"none",cursor:d.tokenId?"pointer":"default",opacity:"1"});
     marker.onpointerdown=e=>e.stopPropagation();
     marker.onclick=async e=>{
       e.stopPropagation();

@@ -13,12 +13,13 @@ test("live hazard entry, internal steps, exit and re-entry produce only two priv
  const two=await f.screen("player","Player Two","hero-00b");
  const id=f.token("Hero A").id;
  const move=x=>f.action({type:"move",id,x,y:.525},"Player One","player");
- const [status,body]=await move(.425);assert.equal(status,200);assert.match(JSON.parse(body).message,/hazard: Pit/);
+ const [status,body]=await move(.425);assert.equal(status,200);assert.match(JSON.parse(body).message,/^You moved \d+ feet; this ground is hazardous\.$/);assert.doesNotMatch(body,/Pit/);
  for(const x of [.475,.525,.575,.725])assert.deepEqual(await move(x),[204,""]);
- const again=await move(.575);assert.equal(again[0],200);assert.match(JSON.parse(again[1]).message,/hazard: Pit/);
+ const again=await move(.575);assert.equal(again[0],200);assert.match(JSON.parse(again[1]).message,/^You moved \d+ feet; this ground is hazardous\.$/);assert.doesNotMatch(again[1],/Pit/);
  await f.sync(one,two,f.watcher);
  const prompts=f.watcher.messages.filter(m=>m.type==="chat"&&m.entry.text.includes("entered a hazard: Pit"));
- assert.equal(prompts.length,2);assert.doesNotMatch(one.raw,/entered a hazard: Pit/);assert.doesNotMatch(two.raw,/entered a hazard: Pit/);
+ assert.equal(prompts.length,2);assert.doesNotMatch(one.raw,/Pit/);assert.doesNotMatch(two.raw,/Pit/);
+ const reconnect=await f.screen("player","Player One","hero-00a");assert.doesNotMatch(reconnect.raw,/Pit/);
 });
 test("whole-foot warnings do not round the underlying allowance on each move",()=>{
  const ledger=Combat.create(),token={id:"a",map:HALL,kind:"player",sheetId:"h"};
