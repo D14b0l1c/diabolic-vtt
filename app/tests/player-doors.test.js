@@ -142,3 +142,31 @@ test("hero selection retains original broadcast guard and marker refresh is expl
   assert.match(player,/type:"playerDoorMarkers",connection:screen/);
   assert.match(source,/case "playerDoorMarkers":/);
 });
+
+test("marker-only refresh sends changed projections only, including removal, without a state broadcast",()=>{
+  const one={name:"One",heroId:"hero"},two={name:"Two"},dm={dm:true},away={heroId:"away"};
+  const state={map,sheets:[{id:"hero",room:map},{id:"away",room:other}]},clients=[one,two,dm,away],sent=[];
+  const projections=new Map([[one,{}],[two,{}]]);
+  const api=new Function("state","clients","doorHero","playerDoorsFor","send",
+    between("function doorMarkerSnapshot(","function playerDoorAction(")+"\nreturn {doorMarkerSnapshot,refreshDoorMarkers};")(
+    state,clients,c=>state.sheets.find(h=>h.id===c.heroId),c=>projections.get(c)||{},(c,msg)=>sent.push([c,msg]));
+  const change=next=>{const before=api.doorMarkerSnapshot([map]);projections.set(one,next);api.refreshDoorMarkers(before);};
+  const marker=state=>({playerDoors:{map,markers:[{handle:"0123456789abcdef0123456789abcdef",x:.5,y:.5,state}]}});
+  change({});assert.deepEqual(sent,[]);
+  change(marker("closed"));assert.deepEqual(sent.pop(),[one,{type:"playerDoorMarkers",...marker("closed")}]);
+  change(marker("open"));assert.deepEqual(sent.pop(),[one,{type:"playerDoorMarkers",...marker("open")}]);
+  change(marker("open"));assert.deepEqual(sent,[]);
+  change({});assert.deepEqual(sent.pop(),[one,{type:"playerDoorMarkers"}]);assert.deepEqual(sent,[]);
+});
+test("setup save clear and restore share the marker refresh path; imports refresh only after apply",()=>{
+  const route=between('  if (p === "/api/map-configuration"','  if (p === "/api/map-setups/export"');
+  const imports=between('  if (p === "/api/map-setups/import"','  if (p === "/api/map-manage"');
+  assert.match(route,/doorMarkerSnapshot\(\[a\?\.url\]\)/);
+  assert.match(route,/mapConfigAction\(a\)/);
+  assert.match(route,/if\(was \|\| visionMaps\(\).has\(a.url\)\) broadcastState\(\);\s*else refreshDoorMarkers\(markers\)/);
+  assert.match(imports,/const markers=write\?doorMarkerSnapshot/);
+  assert.match(imports,/if\(!write\) return;/);
+  assert.match(imports,/else refreshDoorMarkers\(markers\)/);
+  assert.match(client,/m.type === "playerDoorMarkers"/);
+  assert.match(client,/delete state.playerDoors;\s*if\(m.playerDoors\)state.playerDoors=m.playerDoors;/);
+});
