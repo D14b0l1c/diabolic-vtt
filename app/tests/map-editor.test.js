@@ -2689,3 +2689,45 @@ test("local draft reconciles untouched live door states and explicit cancel remo
  assert.equal(b.S().doc.current.vision.doors[0].state,"open");assert.equal(b.S().doc.current.vision.ambient,"dim");
  assert.equal(b.panel.cancel(),true);assert.equal(drafts.size,0);
 });
+
+test("visibility filters hide geometry and exclude hidden items from picking and selection without editing",()=>{
+ const env=room(1000,500),e=groupSetup();
+ e.vision.windows=[{a:{x:.6,y:.2},b:{x:.7,y:.2}}];
+ e.terrain=[{points:[{x:.7,y:.6},{x:.8,y:.6},{x:.8,y:.8}],difficultTerrain:true,obscured:false,hazard:false}];
+ e.vision.walls[0].blocks="left";
+ let S=fresh(URL_START,e);const before=S.doc;
+ S=key(S,env,"a",{ctrl:true});assert.equal(S.ui.selection.refs.length,7);
+ for(const kind of ["wall","door","window","light","area"])S=send(S,env,{type:"visibility",kind,show:false});
+ assert.equal(S.ui.selection,null);assert.equal(Editor.drawList(S,env).length,0);
+ S=key(S,env,"a",{ctrl:true});assert.equal(S.ui.selection,null);
+ S=click(S,env,200,200);assert.equal(S.ui.selection,null);
+ S=key(S,env,"x");S=click(S,env,200,200);assert.equal(S.doc,before);
+ S=send(S,env,{type:"find",value:"Wall 1"});assert.equal(S.ui.selection.kind,"wall");
+ assert.equal(Editor.drawList(S,env).filter(d=>d.role==="wall").length,2);
+ assert.equal(Editor.drawList(S,env).filter(d=>d.role==="one-way").length,1);
+ assert.ok(!Editor.drawList(S,env).some(d=>["light","bright","dim","area","door","window"].includes(d.role)));
+ S=send(S,env,{type:"showAll"});assert.equal(S.doc,before);assert.equal(Editor.dirty(S),false);
+ assert.equal(S.doc.past.length,0);assert.deepEqual(S.doc.current.doorIds,e.doorIds);assert.deepEqual(S.doc.current.lightIds,e.lightIds);
+});
+test("hidden categories do not enter box selections and drawing tools reveal their own kind",()=>{
+ const env=room(1000,500),base=fresh(URL_START,groupSetup());
+ let S=send(base,env,{type:"visibility",kind:"wall",show:false});
+ S=drag(S,env,[50,75],[550,350]);assert.equal(S.ui.selection.refs.some(r=>r.kind==="wall"),false);
+ S=key(S,env,"w");assert.equal(S.ui.hiddenKinds.includes("wall"),false);
+ assert.equal(S.doc,base.doc);
+});
+test("save with no draft storage stays silent",async()=>{
+ const srv=server(groupSetup()),h=hosted(srv);await h.panel.open();
+ h.panel.dispatch({type:"ambient",value:"dim"});
+ assert.equal(await h.panel.save(true),true);assert.equal(h.panel.session.draftNote,"");
+});
+test("browser visibility controls toggle editor categories only",async()=>{
+ const p=page(server(groupSetup()),"dm");p.part("Open").onclick();await settle();
+ const before=p.panel.session.S.doc;
+ assert.equal(p.part("ShowLight").checked,true);
+ p.part("ShowLight").checked=false;fire(p.part("ShowLight"),"change");
+ assert.equal(p.panel.session.S.ui.hiddenKinds.includes("light"),true);
+ p.part("ShowAll").onclick();assert.equal(p.part("ShowLight").checked,true);
+ assert.equal(p.panel.session.S.doc,before);assert.equal(p.panel.dirty(),false);
+ p.panel.close();await p.panel.open();assert.equal(p.part("ShowLight").checked,true);
+});
