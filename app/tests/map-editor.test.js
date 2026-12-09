@@ -848,7 +848,7 @@ test("convert kinds, delete, and undo and redo through the editor's state", () =
 });
 
 test("the keyboard: one shortcut per tool, and nothing odd for other keys", () => {
-  const tools = { v: "select", w: "wall", r: "room", d: "door", n: "window", l: "light", a: "area", x: "delete" };
+  const tools = { v: "select", w: "wall", r: "room", d: "door", n: "window", l: "light", a: "area", x: "delete", o: "opening" };
   for (const [k, tool] of Object.entries(tools)) {
     assert.deepEqual(Editor.keyEvent(k), { type: "tool", tool });
     assert.deepEqual(Editor.keyEvent(k.toUpperCase()), { type: "tool", tool });
@@ -1545,7 +1545,7 @@ function page(srv, role, storage) {
   $("#sheet").hidden = true;
   $("#mapEditor").contains = el => !!el && el !== svg;
   const button = data => Object.assign(element("BUTTON"), { dataset: data });
-  $("#mapEditorTools").kids = ["select", "wall", "room", "door", "window", "light", "area", "delete"].map(tool => button({ tool }));
+  $("#mapEditorTools").kids = ["select", "wall", "room", "door", "window", "light", "area", "delete", "opening"].map(tool => button({ tool }));
   $("#mapEditorSelection").kids = [["convert", "wall"], ["convert", "door"], ["convert", "window"], ["split"], ["splitWindow"], ["door"], ["delete"], ["duplicate"], ["splitCrossings"]].map(([action, kind]) => button(kind ? { action, kind } : { action }));
   const svg = element("svg");
   const document = { activeElement: null, listeners: {}, createElementNS: (ns, tag) => { assert.equal(ns, "http://www.w3.org/2000/svg"); assert.equal(tag, "svg"); return svg; },
@@ -2892,4 +2892,57 @@ test("collapsed Trace help covers the actual editor keyboard and mouse shortcuts
  assert.deepEqual([...required].filter(k=>!listed.has(k)),[],"every implemented shortcut must have a help entry");
  assert.deepEqual([...listed].filter(k=>!required.has(k)),[],"no undocumented or invented shortcut identifiers");
  assert.match(help[1],/Command instead of Ctrl/);
+});
+
+test("continuous opening cuts match the selected-wall buttons, use current width and keep one undo per cut",()=>{
+ const env=room(1000,500,{squareSizePx:50,offsetXPx:0,offsetYPx:0});
+ const e={version:1,map:URL_START,doorIds:[],lightIds:["lamp"],vision:{ambient:"bright",walls:[{a:{x:.1,y:.4},b:{x:.9,y:.4},blocksMovement:false,blocks:"right"},{a:{x:.1,y:.8},b:{x:.9,y:.8}}],doors:[],windows:[],lights:[{position:{x:.5,y:.1},brightFeet:5,dimFeet:10}]}};
+ let S=key(fresh(URL_START,e),env,"o");assert.equal(S.ui.tool,"opening");
+ S=send(S,env,{type:"openingWidth",squares:2});
+ let reference=send(click(key(S,env,"v"),env,260,201),env,{type:"split"});
+ S=click(S,env,260,201);
+ assert.deepEqual(S.doc.current,reference.doc.current);assert.equal(S.doc.past.length,1);
+ assert.equal(S.ui.tool,"opening");assert.equal(S.ui.selection,null);
+ const first=S.doc.current,id=first.doorIds[0];
+ S=send(S,env,{type:"openingKind",value:"window"});
+ reference=send(click(key(S,env,"v"),env,660,401),env,{type:"splitWindow"});
+ S=click(S,env,660,401);
+ assert.deepEqual(S.doc.current,reference.doc.current);assert.equal(S.doc.past.length,2);
+ assert.equal(S.doc.current.doorIds[0],id);assert.deepEqual(S.doc.current.lightIds,["lamp"]);
+ assert.equal(S.ui.tool,"opening");assert.equal(S.ui.selection,null);
+ S=key(S,env,"z",{ctrl:true});assert.equal(S.doc.current,first);assert.equal(S.ui.tool,"opening");
+ S=key(S,env,"z",{ctrl:true});assert.deepEqual(S.doc.current,fresh(URL_START,e).doc.current);
+ S=key(S,env,"Escape");assert.equal(S.ui.tool,"select");
+ S=key(key(S,env,"o"),env,"w");assert.equal(S.ui.tool,"wall");
+});
+test("continuous opening cuts refuse off-wall clicks and overlapping openings without editing",()=>{
+ const env=room(1000,500,{squareSizePx:50,offsetXPx:0,offsetYPx:0});
+ const wall={a:{x:.1,y:.4},b:{x:.9,y:.4}},door={a:{x:.4,y:.4},b:{x:.5,y:.4},state:"closed"};
+ const e={version:1,map:URL_START,doorIds:["existing"],lightIds:[],vision:{ambient:"bright",walls:[wall],doors:[door],windows:[],lights:[]}};
+ let S=key(fresh(URL_START,e),env,"o");const before=S.doc;
+ S=click(S,env,500,450);assert.equal(S.doc,before);assert.match(Editor.status(S).warning,/existing wall/);
+ S=click(S,env,450,200);assert.equal(S.doc,before);assert.match(Editor.status(S).warning,/door or window is in the way/);
+ assert.equal(S.ui.tool,"opening");assert.deepEqual(S.doc.current.doorIds,["existing"]);
+});
+test("continuous opening mode applies existing short-remnant and budget rules atomically",()=>{
+ const env=room(1000,500,{squareSizePx:50,offsetXPx:0,offsetYPx:0});
+ const wall={a:{x:.1,y:.4},b:{x:.16,y:.4}};
+ const e={version:1,map:URL_START,doorIds:[],lightIds:[],vision:{ambient:"bright",walls:[wall],doors:[],windows:[],lights:[]}};
+ let S=key(fresh(URL_START,e),env,"o");S=click(S,env,125,200);
+ assert.equal(vision(S).walls.length,0);assert.deepEqual(vision(S).doors[0],{...wall,state:"closed"});
+ assert.equal(S.doc.past.length,1);
+ e.vision.walls=[{a:{x:.1,y:.4},b:{x:.9,y:.4}},...Array.from({length:499},(_,i)=>({a:{x:.001+i/1000,y:.05},b:{x:.001+i/1000,y:.1},blocksSight:false}))];
+ S=key(fresh(URL_START,e),env,"o");const before=S.doc;
+ S=click(S,env,500,200);assert.equal(S.doc,before);assert.match(Editor.status(S).warning,/500/);assert.equal(S.ui.tool,"opening");
+});
+test("browser continuous opening controls cut repeatedly and Escape returns to Select",async()=>{
+ const e={version:1,map:URL_START,doorIds:[],lightIds:[],vision:{ambient:"bright",walls:[{a:{x:.1,y:.4},b:{x:.9,y:.4}}],doors:[],windows:[],lights:[]}};
+ const p=page(server(e),"dm");p.part("Open").onclick();await settle();
+ const button=p.part("Tools").kids.find(b=>b.dataset.tool==="opening");
+ fire(p.part("Tools"),"click",{target:{closest:()=>button}});
+ assert.equal(p.panel.session.S.ui.tool,"opening");
+ p.part("OpeningKind").value="window";fire(p.part("OpeningKind"),"change");
+ for(const clientX of [360,560]){fire(p.svg,"pointerdown",{clientX,clientY:130});fire(p.svg,"pointerup",{clientX,clientY:130});}
+ assert.equal(vision(p.panel.session.S).windows.length,2);assert.equal(p.panel.session.S.doc.past.length,2);
+ p.panel.dispatch({type:"escape"});assert.equal(p.panel.session.S.ui.tool,"select");
 });

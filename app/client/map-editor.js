@@ -160,7 +160,7 @@
   }
   function start(configuration,url,remembered){
     const doc=Core.create(configuration||empty(url));
-    return {doc,ui:{tool:"select",...preferences(remembered),chain:null,hover:null,selection:null,grab:null,drag:null,message:"",saved:doc.current}};
+    return {doc,ui:{tool:"select",openingKind:"door",...preferences(remembered),chain:null,hover:null,selection:null,grab:null,drag:null,message:"",saved:doc.current}};
   }
   const dirty=S=>S.doc.current!==S.ui.saved;
   const saved=S=>({doc:S.doc,ui:{...S.ui,saved:S.doc.current,hasSaved:true,message:""}});
@@ -168,7 +168,7 @@
   function keyEvent(key,mods={}){
     const k=String(key).length===1?String(key).toLowerCase():String(key);
     if(mods.ctrl)return k==="z"?{type:mods.shift?"redo":"undo"}:k==="y"?{type:"redo"}:k==="d"&&!mods.alt&&!mods.shift?{type:"duplicate"}:k==="a"&&!mods.alt&&!mods.shift?{type:"selectAll"}:null;
-    const tools={v:"select",w:"wall",r:"room",d:"door",n:"window",l:"light",a:"area",x:"delete"};
+    const tools={v:"select",w:"wall",r:"room",d:"door",n:"window",l:"light",a:"area",x:"delete",o:"opening"};
     if(Object.hasOwn(tools,k))return mods.alt?null:{type:"tool",tool:tools[k]};
     if(k==="Escape")return {type:"escape"};
     if(k==="Enter")return {type:"finishArea"};
@@ -446,7 +446,8 @@
       case "selectAll":
         return {doc,ui:{...ui,tool:"select",chain:null,hover:null,grab:null,drag:null,selection:groupSelection(allRefs(doc).filter(r=>visible(ui,r.kind)))}};
       case "tool":
-        if(!["select","wall","room","door","window","light","area","delete"].includes(ev.tool))return S;
+        if(!["select","wall","room","door","window","light","area","delete","opening"].includes(ev.tool))return S;
+        if(ev.tool==="opening")return {doc,ui:{...ui,tool:"opening",hiddenKinds:showKind(ui,"wall"),chain:null,hover:null,selection:null,grab:null,drag:null,box:null}};
         return {doc,ui:{...ui,hiddenKinds:showKind(ui,ev.tool==="room"?"wall":ev.tool),tool:ev.tool,chain:null,hover:null,drag:null,...(ui.selection?.kind==="group"&&ev.tool!=="select"?{selection:null,grab:null}:{})}};
       case "snap":
         if(!["crossing","half","centre","none"].includes(ev.mode))return S;
@@ -455,6 +456,8 @@
         return typeof ev.value==="string"&&Object.hasOwn(WALL_PRESETS,ev.value)?{doc,ui:{...ui,wallKind:ev.value}}:S;
       case "areaKind":
         return typeof ev.value==="string"&&Object.hasOwn(AREA_PRESETS,ev.value)?{doc,ui:{...ui,areaKind:ev.value}}:S;
+      case "openingKind":
+        return ["door","window"].includes(ev.value)?{doc,ui:{...ui,openingKind:ev.value}}:S;
       case "openingWidth":
         if(![0.5,1,2,3].includes(ev.squares))return S;
         return {doc,ui:{...ui,openingSquares:ev.squares}};
@@ -470,6 +473,7 @@
         return {doc:next,ui:{...ui,chain:null,drag:null,selection:groupUndoSelection(S,next,ev.type),grab:null}};
       }
       case "escape":
+        if(ui.tool==="opening")return {doc,ui:{...ui,tool:"select",selection:null,grab:null,drag:null,chain:null,hover:null}};
         if(ui.box)return {doc,ui:{...ui,box:null,selection:null,grab:null,drag:null}};
         if(ui.chain)return {doc,ui:{...ui,chain:null,hover:null}};
         return {doc,ui:{...ui,selection:null,grab:null,drag:null}};
@@ -589,6 +593,14 @@
       }
       case "down": {
         const raw=toPicture(env.rect,ev.clientX,ev.clientY);
+        if(ui.tool==="opening"){
+          // Use the normal wall hit and projected click, then the same cut as the selected-wall buttons.
+          const hit=Core.hitTest(doc,raw,HIT_PX/scale(env),env.grid,kind=>kind==="wall"&&visible(ui,kind));
+          if(!hit)return {doc,ui:{...ui,message:"Click an existing wall to cut an opening."}};
+          const next=splitOpening({doc,ui:{...ui,selection:pick(hit),grab:hit.point}},env,ui.openingKind);
+          // Keep the tool active, without selecting or dragging the new opening.
+          return {doc:next.doc,ui:{...next.ui,hiddenKinds:showKind(next.ui,ui.openingKind),selection:null,grab:null,drag:null}};
+        }
         if(ui.tool==="area"){
           const p=snapPoint(S,raw,env,ev.alt,true,{wallBodies:true}),points=ui.chain||[];
           if(points.length>1&&Math.hypot((p.x-points[0].x)*env.rect.width,(p.y-points[0].y)*env.rect.height)<=HIT_PX)return finishArea(S);
@@ -681,6 +693,7 @@
   }
   function hint(S){
     const ui=S.ui;
+    if(ui.tool==="opening")return "Click an existing wall to cut a "+ui.openingKind+". Escape or another tool stops cutting.";
     if(ui.tool==="wall")return ui.chain?"Click the next corner. Double-click or press Escape to stop.":"Click where the wall starts.";
     if(ui.tool==="room")return ui.chain?"Let go, or click, at the opposite corner. Press Escape to cancel.":"Press at one corner of the room and drag to the opposite corner.";
     if(ui.tool==="door"||ui.tool==="window")return ui.chain?"Click where the "+ui.tool+" ends.":"Click where the "+ui.tool+" starts.";
@@ -716,7 +729,7 @@
           locked:r.item.locked===true,secret:isSecret(r.item),canSecret:r.item.state==="closed"}:null,
         light:r.kind==="light"?{brightFeet:r.item.brightFeet,dimFeet:r.item.dimFeet,kind:lightKind(r.item.brightFeet,r.item.dimFeet)}:null};
     }
-    return {tool:S.ui.tool,snapMode:S.ui.snapMode,openingSquares:S.ui.openingSquares,wallKind:S.ui.wallKind,areaKind:S.ui.areaKind,ambient:S.doc.current.vision.ambient,brightFeet:S.ui.brightFeet,dimFeet:S.ui.dimFeet,lightKind:lightKind(S.ui.brightFeet,S.ui.dimFeet),
+    return {tool:S.ui.tool,openingKind:S.ui.openingKind,snapMode:S.ui.snapMode,openingSquares:S.ui.openingSquares,wallKind:S.ui.wallKind,areaKind:S.ui.areaKind,ambient:S.doc.current.vision.ambient,brightFeet:S.ui.brightFeet,dimFeet:S.ui.dimFeet,lightKind:lightKind(S.ui.brightFeet,S.ui.dimFeet),
       canUndo:S.doc.past.length>0,canRedo:S.doc.future.length>0,
       canOutline:uncoveredWalls(S,Shapes.outline(0)).length>0,canCloseChain:!!canCloseChain(S.ui),looseEnds:S.ui.endpointDiagnostics?looseWallEnds(S.doc).length:null,selection,hint:hint(S),status:status(S)};
   }
@@ -1233,7 +1246,7 @@
 (function(){
   if(typeof document!=="object"||typeof $!=="function"||typeof MapEditor!=="object")return;
   const part=k=>$("#mapEditor"+k);
-  if(!$("#board")||!$("#map")||!$("#stage")||["Open","RoomNav","PreviousRoom","NextRoom","RoomPosition","RoomNavNote","Panel","Tools","ShowWall","ShowDoor","ShowWindow","ShowLight","ShowArea","ShowAll","Outline","CloseChain","EndpointDiagnostics","EndpointCount","Undo","Redo","Snap","OpeningWidth","WallKind","WallPreset","AreaKind","AreaPreset","Ambient","Bright","Dim","LightKind","Hint","Selection","Selected","SelectedNumber","FindItem","FindButton","SelBright","SelDim","SelLightKind","LightFields","DoorKinds","Locked","Secret","WallKinds","OneWay","Flip","StopsSight","StopsMovement","AreaFields","AreaLabel","DifficultTerrain","Obscured","Hazard","BulkWall","BulkArea","BulkDoor","BulkLight","BulkSight","BulkMovement","BulkWallKind","BulkDifficult","BulkObscured","BulkHazard","BulkLocked","BulkSecret","BulkLightKind","Status","Message","Notice","CopyDrawing","DraftNote","RestoreDraft","DiscardDraft","CopyDraft","Save","SaveKeep","Cancel","CheckSummary","CheckRows"].some(k=>!part(k)))return;
+  if(!$("#board")||!$("#map")||!$("#stage")||["Open","RoomNav","PreviousRoom","NextRoom","RoomPosition","RoomNavNote","Panel","Tools","ShowWall","ShowDoor","ShowWindow","ShowLight","ShowArea","ShowAll","Outline","CloseChain","OpeningKind","EndpointDiagnostics","EndpointCount","Undo","Redo","Snap","OpeningWidth","WallKind","WallPreset","AreaKind","AreaPreset","Ambient","Bright","Dim","LightKind","Hint","Selection","Selected","SelectedNumber","FindItem","FindButton","SelBright","SelDim","SelLightKind","LightFields","DoorKinds","Locked","Secret","WallKinds","OneWay","Flip","StopsSight","StopsMovement","AreaFields","AreaLabel","DifficultTerrain","Obscured","Hazard","BulkWall","BulkArea","BulkDoor","BulkLight","BulkSight","BulkMovement","BulkWallKind","BulkDifficult","BulkObscured","BulkHazard","BulkLocked","BulkSecret","BulkLightKind","Status","Message","Notice","CopyDrawing","DraftNote","RestoreDraft","DiscardDraft","CopyDraft","Save","SaveKeep","Cancel","CheckSummary","CheckRows"].some(k=>!part(k)))return;
   const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");
   svg.setAttribute("id","mapEditorOverlay");svg.setAttribute("preserveAspectRatio","none");
   $("#board").appendChild(svg);
@@ -1309,6 +1322,7 @@
     part("EndpointDiagnostics").checked=!!s.S.ui.endpointDiagnostics;
     part("EndpointCount").textContent=m.looseEnds===null?"":m.looseEnds+" unconnected wall ends (may be intentional).";
     able(part("Undo"),m.canUndo);able(part("Redo"),m.canRedo);able(part("Outline"),m.canOutline);
+    put(part("OpeningKind"),m.openingKind);
     put(part("Snap"),m.snapMode);put(part("OpeningWidth"),m.openingSquares);put(part("Ambient"),m.ambient);put(part("Bright"),m.brightFeet);put(part("Dim"),m.dimFeet);part("LightKind").value=m.lightKind;
     part("WallPreset").hidden=!(m.tool==="wall"||m.tool==="room");
     part("AreaPreset").hidden=m.tool!=="area";
@@ -1404,6 +1418,7 @@
   part("WallKind").onchange=e=>panel.dispatch({type:"wallKind",value:e.target.value});
   part("AreaKind").onchange=e=>panel.dispatch({type:"areaKind",value:e.target.value});
   part("OpeningWidth").onchange=e=>panel.dispatch({type:"openingWidth",squares:Number(e.target.value)});
+  part("OpeningKind").onchange=e=>panel.dispatch({type:"openingKind",value:e.target.value});
   part("Ambient").onchange=e=>panel.dispatch({type:"ambient",value:e.target.value});
   const number=field=>field.value.trim()===""?NaN:Number(field.value);
   part("Bright").onchange=part("Dim").onchange=()=>panel.dispatch({type:"radii",brightFeet:number(part("Bright")),dimFeet:number(part("Dim"))});
