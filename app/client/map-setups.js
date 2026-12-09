@@ -287,12 +287,12 @@
   const control=document.createElement("div"),label=make("label","Show "),select=document.createElement("select"),empty=make("small","No rooms match this filter.");
   select.setAttribute("aria-label","Show rooms");
   for(const [value,text] of MapSetupsUI.FILTERS){const option=make("option",text);option.value=value;select.append(option);}
-  select.value="all";label.append(select);control.append(label,empty);
+  select.value="all";label.append(select);
   const nav=document.createElement("div"),previous=make("button","Previous room needing work"),next=make("button","Next room needing work"),navNote=make("small","");
   for(const b of [previous,next]){b.type="button";b.className="mini";}
   navNote.setAttribute("role","status");
-  nav.append(previous,next,navNote);control.append(nav);
-  const sortNote=make("small","");sortNote.setAttribute("role","status");sortNote.hidden=true;control.append(sortNote);
+  nav.append(previous,next,navNote);
+  const sortNote=make("small","");sortNote.setAttribute("role","status");sortNote.hidden=true;
   const coverageBar=document.createElement("div"),coverageTitle=make("span","Coverage: "),coverageUnknown=make("span","");
   coverageBar.hidden=true;coverageBar.setAttribute("aria-label","Room setup coverage");
   const coverageButtons=MapSetupsUI.coverage(null).entries.map(({filter})=>{
@@ -300,12 +300,26 @@
     b.onclick=()=>{if(dm()&&!check.disabled&&reportAnswer){select.value=filter;applyFilter();}};
     return b;
   });
-  coverageBar.append(coverageTitle,...coverageButtons,coverageUnknown);control.append(coverageBar);
-  const stepNote=make("small","");stepNote.id="mapSetupsStepNote";stepNote.setAttribute("role","status");stepNote.hidden=true;control.append(stepNote);
+  coverageBar.append(coverageTitle,...coverageButtons,coverageUnknown);
+  const stepNote=make("small","");stepNote.id="mapSetupsStepNote";stepNote.setAttribute("role","status");stepNote.hidden=true;
   const stepSummaryBox=document.createElement("div"),stepSummaryToggle=make("button","Step summary for every room"),stepSummaryBody=make("div","");
   stepSummaryToggle.type="button";stepSummaryToggle.className="mini";stepSummaryToggle.setAttribute("aria-expanded","false");
   stepSummaryBody.id="mapSetupsStepSummary";stepSummaryBody.setAttribute("style","white-space: pre-line;");stepSummaryToggle.setAttribute("aria-controls",stepSummaryBody.id);
-  stepSummaryBox.append(stepSummaryToggle,stepSummaryBody);control.append(stepSummaryBox);
+  stepSummaryBox.append(stepSummaryToggle,stepSummaryBody);
+  // Keep each group in reading and keyboard order; only the table scrolls sideways.
+  control.id="mapSetupsControls";
+  function group(id,title,...children){
+    const g=document.createElement("div");g.id=id;g.className="setup-control-group";
+    g.setAttribute("role","group");g.setAttribute("aria-label",title);
+    const heading=make("b",title);heading.className="setup-control-heading";
+    g.append(heading,...children);return g;
+  }
+  nav.className=coverageBar.className="setup-control-actions";
+  const overviewGroup=group("mapSetupsOverviewGroup","Overview",coverageBar,stepSummaryBox),
+    filterGroup=group("mapSetupsFilterGroup","Table view",label,empty,sortNote),
+    navigationGroup=group("mapSetupsNavigationGroup","Room navigation",nav),
+    noteGroup=group("mapSetupsNoteGroup","Step note",stepNote);
+  control.append(overviewGroup,filterGroup,navigationGroup,noteGroup);
   // Keep the controls outside the sideways-scrolling table in the real page.
   const tableBox=table.parentNode===total.parentNode?table:table.parentNode;
   total.parentNode.insertBefore(control,tableBox);
@@ -324,7 +338,7 @@
   };
   function closeStepNote(){
     if(openNote)openNote.button.setAttribute("aria-expanded","false");
-    openNote=null;stepNote.textContent="";stepNote.hidden=true;
+    openNote=null;stepNote.textContent="";stepNote.hidden=true;noteGroup.hidden=true;
   }
   function stepCell(room,step,label){
     const c=MapSetupsUI.cell(step),state=MapSetupsUI.stepState(step),td=make("td","",c.title);
@@ -336,7 +350,7 @@
       const same=openNote?.button===b;closeStepNote();if(same)return;
       openNote={room,button:b};b.setAttribute("aria-expanded","true");
       stepNote.textContent=String(room.name)+" — "+label+": "+state+". "+(c.title||"No note recorded.");
-      stepNote.hidden=false;
+      stepNote.hidden=false;noteGroup.hidden=false;
     };
     td.append(b);return td;
   }
@@ -357,7 +371,7 @@
     observer.observe(mapImage,{attributes:true,attributeFilter:["src"]});
   }
   function updateNavigation(){
-    nav.hidden=!dm();
+    nav.hidden=!dm();navigationGroup.hidden=nav.hidden;
     const available=typeof jumpTo==="function"&&typeof viewMap==="function";
     const hasWork=!!MapSetupsUI.workRoom(checkedAnswer,null,1);
     previous.disabled=next.disabled=!dm()||!available||!hasWork;
@@ -413,7 +427,7 @@
     sortHeaders.push({th,keys});return th;
   }
   function updateCoverage(){
-    coverageBar.hidden=!dm()||!checkedAnswer;
+    coverageBar.hidden=!dm()||!checkedAnswer;overviewGroup.hidden=coverageBar.hidden;
     if(!checkedAnswer){
       for(const b of coverageButtons){b.textContent="";b.disabled=true;b.setAttribute("aria-pressed","false");}
       coverageUnknown.textContent="";return;
@@ -444,7 +458,7 @@
   function closeAll(){
     allField.hidden=true;allField.value="";allButton.setAttribute("aria-expanded","false");
   }
-  function clearAll(){resetStepSummary();closeStepNote();reportAnswer=null;checkedAnswer=null;roomRows=[];sortHeaders=[];sortNote.hidden=true;panel.hidden=true;label.hidden=true;control.hidden=!dm();empty.hidden=true;closeAll();updateNavigation();updateCoverage();}
+  function clearAll(){resetStepSummary();closeStepNote();reportAnswer=null;checkedAnswer=null;roomRows=[];sortHeaders=[];sortNote.hidden=true;panel.hidden=true;label.hidden=true;filterGroup.hidden=true;control.hidden=!dm();empty.hidden=true;closeAll();updateNavigation();updateCoverage();}
   clearAll();
   allButton.onclick=()=>{
     if(!dm()||check.disabled||!reportAnswer)return;
@@ -557,7 +571,7 @@
     table.replaceChildren(...rows);
     total.textContent=MapSetupsUI.overall(answer);
     checkedAnswer=answer;updateNavigation();stepSummaryBox.hidden=!dm()||!checkedAnswer;
-    if(maps.length){reportAnswer=answer;panel.hidden=false;control.hidden=false;label.hidden=false;applyFilter();applySort();}
+    if(maps.length){reportAnswer=answer;panel.hidden=false;control.hidden=false;label.hidden=false;filterGroup.hidden=false;applyFilter();applySort();}
     updateCoverage();
   }
   check.onclick=async()=>{

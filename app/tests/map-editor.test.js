@@ -64,6 +64,7 @@ function hosted(srv, options = {}) {
     env: options.env || room(1000, 500, { squareSizePx: 50, offsetXPx: 0, offsetYPx: 0 }) };
   h.panel = Editor.controller({
     isDM: () => h.dm, viewMap: () => h.url, headers: () => ({ "X-Role": h.dm ? "dm" : "player", "X-Name": "Test DM" }),
+    ...(options.rooms?{rooms:()=>options.rooms,navigate:url=>{h.url=url;h.panel.roomShown(url);}}:{}),
     copyText: async text=>{h.copied=text;},
     ...(options.drafts?{readDraft:k=>options.drafts.get(k),writeDraft:(k,v)=>options.drafts.set(k,v),removeDraft:k=>options.drafts.delete(k)}:{}),
     fetch: srv.fetch, confirm: text => { h.asked.push(text); return h.answers.length ? h.answers.shift() : true; },
@@ -2774,4 +2775,48 @@ test("browser wall closure and endpoint diagnostics are editor controls",async()
  assert.match(p.part("EndpointCount").textContent,/2 unconnected/);
  p.part("CloseChain").onclick();assert.match(p.part("EndpointCount").textContent,/0 unconnected/);
  assert.equal(p.part("CloseChain").hidden,true);
+});
+
+test("editor room navigation uses map order, stops at boundaries and closes a clean drawing without writing",async()=>{
+ const rooms=[{url:URL_START,name:"Start"},{url:"/content/Lairs/images/second.jpg",name:"Second"},{url:"/content/Lairs/images/third.jpg",name:"Third"}];
+ const srv=server(null),h=hosted(srv,{rooms});
+ assert.equal(h.panel.roomNavigation().previous,null);assert.equal(h.panel.roomNavigation().position,1);
+ assert.equal(h.panel.navigateRoom("previous"),false);
+ await h.panel.open();const count=srv.requests.length;
+ assert.equal(h.panel.navigateRoom("next"),true);assert.equal(h.url,rooms[1].url);assert.equal(h.panel.session,null);
+ assert.equal(h.panel.roomNavigation().position,2);assert.equal(h.panel.navigateRoom("next"),true);
+ assert.equal(h.panel.roomNavigation().next,null);assert.equal(h.panel.navigateRoom("next"),false);
+ assert.equal(h.panel.navigateRoom("previous"),true);assert.equal(h.panel.navigateRoom("previous"),true);
+ assert.equal(srv.requests.length,count);assert.deepEqual(h.asked,[]);
+ h.dm=false;assert.equal(h.panel.navigateRoom("next"),false);assert.equal(h.panel.roomNavigation().total,0);
+});
+test("room navigation protects dirty drafts, external conflicts and pending alignment",async()=>{
+ const rooms=[{url:URL_START,name:"Start"},{url:"/content/Lairs/images/second.jpg",name:"Second"}],drafts=new Map();
+ const srv=server(groupSetup()),h=hosted(srv,{rooms,drafts});await h.panel.open();
+ const ticket=h.panel.beginAlignment(URL_START);assert.equal(h.panel.navigateRoom("next"),false);h.panel.finishAlignment(ticket,null);
+ h.panel.dispatch({type:"ambient",value:"dim"});
+ const before=h.S().doc,count=srv.requests.length;
+ assert.equal(h.panel.navigateRoom("next"),false);assert.equal(h.S().doc,before);assert.equal(drafts.size,1);
+ assert.equal(srv.requests.length,count);assert.deepEqual(h.asked,[]);
+ const recovered=hosted(srv,{rooms,drafts});await recovered.panel.open();assert.equal(recovered.panel.navigateRoom("next"),false);
+ assert.equal(recovered.panel.discardDraft(),true);assert.equal(recovered.panel.navigateRoom("next"),true);
+ h.panel.dispatch({type:"undo"});srv.configuration.vision.walls.push({a:{x:.1,y:.8},b:{x:.4,y:.8}});
+ h.panel.configurationLoaded(URL_START,{configuration:plain(srv.configuration)});
+ assert.equal(h.panel.navigateRoom("next"),false);assert.equal(h.url,URL_START);
+});
+test("browser room navigation buttons show position and disable leaving unsaved edits",async()=>{
+ const p=page(server(null),"dm");
+ const first=p.ctx.catalog.maps[0],second={url:"/content/Lairs/images/second.jpg",name:"Second",cols:20};
+ p.ctx.catalog.maps.push(second);
+ // The stand-in page's viewMap reads the first map object; model the real jump without moving tokens.
+ let viewed=first.url;p.ctx.viewMap=()=>viewed;p.ctx.jumpTo=url=>{viewed=url;p.panel.roomShown(url);};
+ p.part("Open").onclick();await settle();
+ assert.equal(p.part("RoomPosition").textContent,"Room 1 of 2");
+ assert.equal(p.part("PreviousRoom").disabled,true);assert.equal(p.part("NextRoom").disabled,false);
+ p.panel.dispatch({type:"ambient",value:"dim"});assert.equal(p.part("NextRoom").disabled,true);
+ assert.match(p.part("RoomNavNote").textContent,/Finish or close/);
+ p.part("Undo").onclick();assert.equal(p.part("NextRoom").disabled,false);
+ p.part("NextRoom").onclick();assert.equal(viewed,second.url);assert.equal(p.panel.session,null);
+ assert.equal(p.part("RoomPosition").textContent,"Room 2 of 2");assert.equal(p.part("NextRoom").disabled,true);
+ assert.equal(p.part("PreviousRoom").disabled,false);
 });
