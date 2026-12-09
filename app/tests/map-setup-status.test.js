@@ -263,13 +263,12 @@ test("smaller inset outlines require a dominant closed group of at least a tenth
  const absent={key:"outerWalls",done:false,count:0,note:"0 of 4 picture edges have walls."};
  const large=box(.125,.125,.5,.5),small=box(.75,.125,.125,.5);
  const dominant=read([...small,...large]);
- assert.equal(dominant.outerWalls.done,true);
- assert.equal(dominant.outerWalls.count,4);
- assert.equal(dominant.innerWalls.count,4);
+ assert.deepEqual(dominant.outerWalls,absent);
+ assert.equal(dominant.innerWalls.count,8);
  const half=box(.75,.125,.125,.75);
  const exactlyTwice=read([...half,...box(.125,.125,.375,.5)]);
- assert.equal(exactlyTwice.outerWalls.done,true);
- assert.equal(exactlyTwice.innerWalls.count,4);
+ assert.deepEqual(exactlyTwice.outerWalls,absent);
+ assert.equal(exactlyTwice.innerWalls.count,8);
  const similar=read([...large,...box(.675,.125,.25,.75)]);
  assert.deepEqual(similar.outerWalls,absent);
  assert.equal(similar.innerWalls.count,8);
@@ -279,4 +278,33 @@ test("smaller inset outlines require a dominant closed group of at least a tenth
  const edged=read([...large,wall(p(0,.2),p(0,.8))]);
  assert.deepEqual(edged.outerWalls,{...absent,count:1,note:"1 of 4 picture edges have walls."});
  assert.equal(edged.innerWalls.count,4);
+});
+
+test("a broken building cannot use closed inner rooms as its outer outline",()=>{
+ const shell=[wall(p(.1,.1),p(.4,.1)),wall(p(.5,.1),p(.9,.1)),wall(p(.9,.1),p(.9,.9)),wall(p(.9,.9),p(.1,.9)),wall(p(.1,.9),p(.1,.1))];
+ const partition=wall(p(.1,.5),p(.9,.5)),quarter=wall(p(.5,.1),p(.5,.5));
+ const absent={key:"outerWalls",done:false,count:0,note:"0 of 4 picture edges have walls."};
+ for(const walls of [[...shell,partition,quarter],[...shell,partition]]){
+   const s=byKey(status({grid,config:config({walls})}));
+   assert.deepEqual(s.outerWalls,absent);
+   assert.equal(s.innerWalls.count,walls.length);
+ }
+});
+test("a smaller island can enclose another closed room but not stray outside lines",()=>{
+ const box=(x,y,w,h)=>[wall(p(x,y),p(x+w,y)),wall(p(x+w,y),p(x+w,y+h)),wall(p(x+w,y+h),p(x,y+h)),wall(p(x,y+h),p(x,y))];
+ const island=box(.125,.125,.5,.5),room=box(.25,.25,.25,.25);
+ const read=(walls,windows=[])=>byKey(status({grid,config:config({walls,windows})}));
+ const closed={key:"outerWalls",done:true,count:4,note:"A closed outer wall is drawn inside the picture edge."};
+ const absent={key:"outerWalls",done:false,count:0,note:"0 of 4 picture edges have walls."};
+ const nested=read([...island,...room]);
+ assert.deepEqual(nested.outerWalls,closed);
+ assert.deepEqual(nested.innerWalls,{key:"innerWalls",done:true,count:4,note:"4 inner walls recorded."});
+ // The nested room must also satisfy the existing dominance ratio.
+ assert.deepEqual(read([...island,...box(.1875,.1875,.375,.375)]).outerWalls,absent);
+ const stray=wall(p(.75,.25),p(.875,.25));
+ assert.deepEqual(read([...island,stray]).outerWalls,absent);
+ assert.deepEqual(read(island,[stray]).outerWalls,{...absent});
+ assert.equal(read(island,[stray]).innerWalls.note,"0 inner walls recorded. 1 window is in the inner walls.");
+ // A line attached to the outline can still extend outside it.
+ assert.deepEqual(read([...island,wall(p(.625,.375),p(.875,.375))]).outerWalls,absent);
 });
