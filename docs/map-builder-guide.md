@@ -222,6 +222,8 @@ While tracing a wall chain with Wall (W), choose **Close wall chain** after at l
 
 Use **Previous room** or **Next room** beside Edit walls and lights to step through every map in the campaign's map-list order, with the current position shown as Room 3 of 21, for example. These buttons do not wrap, move heroes, save drawings or depend on the setup report's filters or sort order. A clean editor closes before moving; open the next room's editor to continue tracing once its picture is ready. Finish or close a dirty or conflicted drawing, resolve a recovery draft, or let a pending save or alignment finish before using these buttons. Navigation changes no geometry, IDs or undo history and is available only to the DM.
 
+For repeated openings, choose **Cut openings (O)** in Trace, set **Opening kind** to Door or Window and **Opening width** as needed, then click existing walls to cut using the same snapping and short-remnant rules as the selected-wall opening buttons; each cut is one undo step, misses change nothing, and Escape or another tool ends the mode.
+
 ## Limits
 
 These are the limits described in [Vision engine](vision-engine.md).
