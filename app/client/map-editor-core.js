@@ -115,6 +115,41 @@
       else append(s,ref.kind,ref.kind==="light"?{...item,position:shift(item.position)}:{...item,a:shift(item.a),b:shift(item.b)},fresh);
     });
   }
+  function groupItems(doc,refs){
+    const seen=new Set();
+    return refs.map(ref=>{
+      const r=ref.kind==="area"?{kind:"area",index:ref.index,item:areaAt(doc,ref.index)}:refOf(doc.current,ref);
+      const key=r.kind+":"+r.index;
+      if(seen.has(key))throw new RangeError("Duplicate group item.");
+      seen.add(key);return r;
+    });
+  }
+  function moveGroup(doc,refs,{dx,dy}){
+    number(dx,-1,1,"dx");number(dy,-1,1,"dy");
+    const items=groupItems(doc,refs);
+    if(!items.length)return doc;
+    const points=items.flatMap(({item})=>item.points||(item.position?[item.position]:[item.a,item.b]));
+    const bound=(k,d)=>Math.min(1-Math.max(...points.map(p=>p[k])),Math.max(-Math.min(...points.map(p=>p[k])),d));
+    const x=bound("x",dx),y=bound("y",dy);
+    if(!x&&!y)return doc;
+    const shift=p=>({x:Math.max(0,Math.min(1,p.x+x)),y:Math.max(0,Math.min(1,p.y+y))});
+    return edit(doc,s=>{
+      for(const {kind,index,item} of items){
+        if(kind==="area")s.terrain[index]={...item,points:item.points.map(shift)};
+        else s.vision[kinds[kind]][index]=kind==="light"?{...item,position:shift(item.position)}:{...item,a:shift(item.a),b:shift(item.b)};
+      }
+    });
+  }
+  function removeGroup(doc,refs){
+    const items=groupItems(doc,refs);
+    if(!items.length)return doc;
+    return edit(doc,s=>{
+      for(const r of items.sort((a,b)=>b.index-a.index)){
+        if(r.kind==="area")s.terrain.splice(r.index,1);
+        else erase(s,{...r,list:s.vision[kinds[r.kind]]});
+      }
+    });
+  }
   function moveCorner(doc,index,corner,p){
     const points=areaAt(doc,index).points.slice();
     if(!Number.isInteger(corner)||corner<0||corner>=points.length)throw new RangeError("Unknown terrain corner.");
@@ -298,8 +333,8 @@
       const current=snapshot(d.current),past=d.past.map(snapshot),future=d.future.map(snapshot);
       return current===d.current&&past.every((s,i)=>s===d.past[i])&&future.every((s,i)=>s===d.future[i])?d:freeze({...d,current,past,future});
     };
-    return {doc:document(doc),saved:snapshot(saved),document};
+    return {doc:document(doc),saved:snapshot(saved),document,snapshot};
   }
   function budget(doc){const V=engine();return V?V.complexity(doc.current.vision):null;}
-  return Object.freeze({create,addSegment,addSegments,addLight,addArea,changeArea,moveArea,moveCorner,moveEndpoint,moveSegment,moveLight,remove,setDoorState,setDoorFlag,setOneWay,setWallFlag,flipOneWay,setAmbient,convertSegment,splitSegment,snap,hitTest,undo,redo,toEnvelope,budget,refreshDoorStates,duplicate});
+  return Object.freeze({create,addSegment,addSegments,addLight,addArea,changeArea,moveArea,moveCorner,moveEndpoint,moveSegment,moveLight,remove,setDoorState,setDoorFlag,setOneWay,setWallFlag,flipOneWay,setAmbient,convertSegment,splitSegment,snap,hitTest,undo,redo,toEnvelope,budget,refreshDoorStates,duplicate,moveGroup,removeGroup});
 });
