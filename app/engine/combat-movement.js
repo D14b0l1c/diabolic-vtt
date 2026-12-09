@@ -17,7 +17,7 @@ function create(){
     for(const map of Object.keys(state.init||{})){
       const now=active(state,map);if(!now)continue;
       const old=Array.isArray(saved)?saved.find(x=>x&&x.map===map&&x.tokenId===now.token.id&&x.round===now.round):null;
-      if(old&&Number.isFinite(old.feet)&&old.feet>=0&&(old.warnedAt===null||Number.isFinite(old.warnedAt)&&old.warnedAt>=0&&old.warnedAt<=old.feet))totals.set(map,{...now,feet:old.feet,warnedAt:old.warnedAt});
+      if(old&&Number.isFinite(old.feet)&&old.feet>=0&&(old.warnedAt===null||Number.isFinite(old.warnedAt)&&old.warnedAt>=0&&old.warnedAt<=old.feet))totals.set(map,{...now,feet:old.feet,warnedAt:old.warnedAt,dashed:old.dashed===true});
       else restoredUnknown.set(map,now);
     }
   }
@@ -25,7 +25,7 @@ function create(){
     reconcile(state);
     return Object.keys(state.init||{}).flatMap(map=>{
       const now=active(state,map);if(!now||restoredUnknown.has(map))return [];
-      const old=totals.get(map);return [{map,tokenId:now.token.id,round:now.round,feet:old?.feet??0,warnedAt:old?.warnedAt??null}];
+      const old=totals.get(map);return [{map,tokenId:now.token.id,round:now.round,feet:old?.feet??0,warnedAt:old?.warnedAt??null,...(old?.dashed?{dashed:true}:{})}];
     });
   }
   function reconcile(state){
@@ -44,7 +44,18 @@ function create(){
       if(companionOwner(token)!==who||!Number.isFinite(sheet.speed)||sheet.speed<0||sheet.speed>200)return null;
     }else if(sheet.owner!==who||token.kind!=="player")return null;
     const speed=Number.isFinite(sheet.speed)&&sheet.speed>=0&&sheet.speed<=200?sheet.speed:30;
-    return {...now,speed};
+    const old=totals.get(token.map);
+    return {...now,speed:matches(now,old||{})&&old.dashed?speed*2:speed};
+  }
+  function dash(state,token,who,companionOwner,dm=false){
+    reconcile(state);
+    const now=active(state,token.map);
+    if(!now||now.token!==token||(!dm&&!allowance(state,token,who,companionOwner)))return "You can only Dash on your own turn.";
+    if(restoredUnknown.has(token.map))return "Movement was not saved for this turn; wait until the next turn to Dash.";
+    const old=totals.get(token.map);
+    if(old?.dashed)return "You have already used Dash this turn.";
+    totals.set(token.map,{...now,feet:old?.feet??0,warnedAt:null,dashed:true});
+    return "Dash used. You can move twice your speed this turn.";
   }
   function add(state,token,who,companionOwner,costFeet){
     reconcile(state);
@@ -55,7 +66,7 @@ function create(){
     if(!Number.isFinite(feet))return null;
     const warnedAt=old?.warnedAt??null;
     const warn=feet>now.speed+1e-8&&(warnedAt===null||feet-warnedAt>=30-1e-8);
-    totals.set(token.map,{...now,feet,warnedAt:warn?feet:warnedAt});
+    totals.set(token.map,{...now,feet,warnedAt:warn?feet:warnedAt,dashed:old?.dashed===true});
     if(!warn)return null;
     const display=n=>String(Math.ceil(n-1e-9));
     return "You have moved "+display(feet)+" of your "+display(now.speed)+" feet this turn.";
@@ -70,6 +81,6 @@ function create(){
     const feet=old&&old.tracker===now.tracker&&old.entry===now.entry&&old.token===now.token&&old.round===now.round?old.feet:0;
     return Math.max(0,now.speed-feet);
   }
-  return Object.freeze({reconcile,allowance,add,remaining,restore,snapshot});
+  return Object.freeze({reconcile,allowance,add,remaining,restore,snapshot,dash});
 }
 module.exports=Object.freeze({create});
