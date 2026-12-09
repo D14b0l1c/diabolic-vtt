@@ -460,7 +460,7 @@ test("all-rooms report keeps the overall line first, one warning and table order
 });
 test("all-rooms report toggles below the table and clears immediately on recheck or refusal",async()=>{
   const p=page();
-  const panel=p.block.children[2],button=panel.children[0],field=panel.children[1];
+  const panel=p.block.children[3],button=panel.children[0],field=panel.children[1];
   assert.equal(panel.hidden,true);assert.equal(field.hidden,true);assert.equal(field.value,"");
   await p.press();
   assert.equal(panel.hidden,false);assert.equal(button.textContent,"Report for every room");
@@ -515,4 +515,64 @@ test("starting another check immediately removes old room details and reports",a
   assert.equal(p.rows()[1].children.at(-1).children[1].attrs["aria-expanded"],"false");
   assert.equal(p.rows()[1].children[1+KEYS.length].children[0].attrs["aria-expanded"],"false");
   assert.equal(p.calls.length,2);
+});
+
+test("room filters distinguish basic work, findings and unreadable setups",()=>{
+  const steps=["grid","outerWalls","innerWalls","doors","lights","ambient","vision"].map(key=>({key,done:true,count:1}));
+  const clean={steps,findings:[]};
+  assert.equal(UI.matchesRoom(clean,"all"),true);
+  assert.equal(UI.matchesRoom(clean,"work"),false);
+  assert.equal(UI.matchesRoom({...clean,steps:[...steps,{key:"terrain",done:false,count:0}]},"work"),false);
+  for(const key of steps.map(s=>s.key)){
+    assert.equal(UI.matchesRoom({...clean,steps:steps.map(s=>s.key===key?{...s,done:false,count:0}:s)},"work"),true);
+    assert.equal(UI.matchesRoom({...clean,steps:steps.map(s=>s.key===key?{...s,done:false,count:0,notNeeded:true}:s)},"work"),false);
+  }
+  assert.equal(UI.matchesRoom({...clean,steps:steps.slice(1)},"work"),true);
+  assert.equal(UI.matchesRoom({...clean,steps:steps.map(s=>s.key==="grid"?{...s,count:null}:s)},"work"),true);
+  assert.equal(UI.matchesRoom({...clean,findings:null},"unreadable"),true);
+  assert.equal(UI.matchesRoom(clean,"unreadable"),false);
+  assert.equal(UI.matchesRoom({...clean,findings:[{message:"Fix wall."}]},"findings"),true);
+  assert.equal(UI.matchesRoom(clean,"findings"),false);
+  assert.equal(UI.matchesRoom({...clean,findings:null},"findings"),false);
+});
+test("room filter preserves full reports and totals, closes only hidden details, and survives checks",async()=>{
+  const findings=[{code:"duplicate-wall",kind:"wall",index:1,message:"Remove wall 2."}];
+  const answer={...ANSWER,maps:ANSWER.maps.map((m,i)=>i===0?{...m,findings}:m)};
+  const p=page({answer:[200,answer]});await p.press();
+  const control=p.block.children[0],select=control.children[0].children[0],empty=control.children[1];
+  assert.equal(select.tag,"select");assert.equal(select.value,"all");
+  assert.deepEqual(select.children.map(o=>o.textContent),["All rooms","Needs work","With findings","Unreadable"]);
+  const panel=p.block.children[3],allButton=panel.children[0],field=panel.children[1];
+  const hall=p.rows()[1],crypt=p.rows()[2],attic=p.rows()[3];
+  const hallReport=hall.children.at(-1).children[1],cryptReport=crypt.children.at(-1).children[1],finding=hall.children[1+KEYS.length].children[0];
+  hallReport.onclick();finding.onclick();cryptReport.onclick();allButton.onclick();
+  assert.equal(p.rows().length,7);
+  const change=value=>{select.value=value;select.onchange();};
+  change("findings");
+  assert.equal(hall.hidden,false);assert.equal(crypt.hidden,true);assert.equal(attic.hidden,true);
+  assert.equal(hallReport.attrs["aria-expanded"],"true");assert.equal(finding.attrs["aria-expanded"],"true");
+  assert.equal(cryptReport.attrs["aria-expanded"],"false");assert.equal(p.rows().length,6);
+  assert.ok(p.line().startsWith(UI.overall(answer)));assert.ok(p.line().includes("Showing 1 of 3 rooms"));
+  assert.ok(field.value.includes("Showing 1 of 3 rooms"));assert.ok(field.value.includes("Room setup report: <b>Crypt</b>"));
+  assert.ok(field.value.includes("Attic: No readable room setup."));
+  assert.equal(p.calls.length,1);
+  change("unreadable");
+  assert.equal(hall.hidden,true);assert.equal(attic.hidden,false);
+  assert.equal(hallReport.attrs["aria-expanded"],"false");assert.equal(finding.attrs["aria-expanded"],"false");
+  assert.equal(p.rows().length,4);
+  hallReport.onclick();finding.onclick();assert.equal(p.rows().length,4);
+  change("work");assert.equal(hall.hidden,false);
+  change("all");assert.equal(p.line(),UI.overall(answer));assert.equal(field.value,UI.allRoomsReport(answer));
+  assert.equal(crypt.hidden,false);assert.equal(cryptReport.attrs["aria-expanded"],"false");
+  change("findings");p.answer=[200,ANSWER];await p.press();
+  assert.equal(select.value,"findings");assert.equal(empty.hidden,false);
+  assert.equal(empty.textContent,"No rooms match this filter.");
+  assert.ok(p.line().includes("Showing 0 of 3 rooms"));
+  assert.ok(p.rows().slice(1).every(row=>row.hidden));
+  allButton.onclick();assert.ok(field.value.includes("Room setup report: Hall"));
+  assert.equal(p.calls.length,2);
+  p.answer=[403,"DM connection required"];await p.press();
+  assert.equal(control.hidden,true);assert.equal(panel.hidden,true);
+  const player=page({dm:false});await player.press();
+  assert.equal(player.block.children[0].hidden,true);assert.equal(player.calls.length,0);
 });
