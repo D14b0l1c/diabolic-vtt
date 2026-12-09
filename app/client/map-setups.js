@@ -114,12 +114,20 @@
     const maps=list(answer&&answer.maps).filter(m=>m&&typeof m==="object");
     return "Showing "+maps.filter(m=>matchesRoom(m,filter)).length+" of "+maps.length+" rooms; totals and reports cover every room.";
   }
+  function setupStateLabel(room){
+    switch(room?.setupState){
+      case "readable":return "Set up";
+      case "missing":return "Not set up yet";
+      case "unreadable":return "Unreadable";
+      default:return "Setup state unknown";
+    }
+  }
   const FINDINGS_EXPLANATION="Findings are likely mistakes in the saved setup; Check this room in the editor gives fuller advice for one room.";
   const REPORT_WARNING="DM only: reports may contain secret-door information; review before sharing.";
   function roomReport(room,entry,includeWarning=true){
     const steps=list(room&&room.steps),lines=["Room setup report: "+String(room&&room.name||"")];
     if(includeWarning)lines.push(REPORT_WARNING,FINDINGS_EXPLANATION);
-    lines.push("Done: "+(progress(entry)||"?"),"Next: "+nextStep(steps));
+    lines.push("Setup state: "+setupStateLabel(room),"Done: "+(progress(entry)||"?"),"Next: "+nextStep(steps));
     for(const [key,label] of STEPS){
       const c=cell(steps.find(s=>s&&s.key===key));
       lines.push(label+": "+c.text+(c.title?" — "+c.title:""));
@@ -132,7 +140,7 @@
   function allRoomsReport(answer,filter="all"){
     const maps=list(answer&&answer.maps).filter(m=>m&&typeof m==="object"),sums=list(answer&&answer.summary&&answer.summary.maps);
     return [[overall(answer),REPORT_WARNING,FINDINGS_EXPLANATION,filterNote(answer,filter)].filter(Boolean).join("\n"),...maps.map(m=>m.findings===null||m.findings===undefined?
-      String(m.name||"")+": "+findingsCell(m.findings,m.setupState).title:
+      String(m.name||"")+": "+findingsCell(m.findings,m.setupState).title+(m.setupState==="unreadable"?" (Unreadable)":m.setupState==="missing"?"":" (Setup state unknown)"):
       roomReport(m,sums.find(s=>s&&s.map===m.map),false))].join("\n\n");
   }
   function overall(answer){
@@ -141,7 +149,7 @@
     const unsure=maps.some(m=>STEPS.some(([key])=>cell(list(m&&m.steps).find(s=>s&&s.key===key)).text==="?"));
     return "Overall: "+(progress(sum)||"?")+" steps done in "+rooms(maps.length)+"."+(unsure?" A ? is a step that could not be checked; it is not counted.":"");
   }
-  return Object.freeze({MAX_BYTES,FILE:"map-setups.json",summary,canLoad,question,result,blocked,tooBig,STEPS,SHORT_HEADINGS,cell,findingsCell,FINDINGS_EXPLANATION,progress,nextStep,FILTERS,matchesRoom,workRoom,filterNote,roomReport,allRoomsReport,overall});
+  return Object.freeze({MAX_BYTES,FILE:"map-setups.json",summary,canLoad,question,result,blocked,tooBig,STEPS,SHORT_HEADINGS,cell,findingsCell,FINDINGS_EXPLANATION,setupStateLabel,progress,nextStep,FILTERS,matchesRoom,workRoom,filterNote,roomReport,allRoomsReport,overall});
 });
 
 // ---------- the page ----------
@@ -228,6 +236,22 @@
   total.parentNode.insertBefore(control,tableBox);
   label.hidden=true;empty.hidden=true;control.hidden=false;
   let reportAnswer=null,roomRows=[],checkedAnswer=null;
+  function markViewed(){
+    const current=dm()&&typeof viewMap==="function"?viewMap():null;
+    for(const {room,tr} of roomRows){
+      const [link,,marker]=tr.children[0].children;
+      const viewing=current!==null&&current===room.map;
+      marker.hidden=!viewing;
+      link.setAttribute("aria-current",viewing?"location":"false");
+    }
+  }
+  // Every rendered map switch updates this image's src, including external
+  // navigation and catalog/state changes; read the actual view, not its URL text.
+  const mapImage=$("#map");
+  if(mapImage&&typeof MutationObserver==="function"){
+    const observer=new MutationObserver(markViewed);
+    observer.observe(mapImage,{attributes:true,attributeFilter:["src"]});
+  }
   function updateNavigation(){
     nav.hidden=!dm();
     const available=typeof jumpTo==="function"&&typeof viewMap==="function";
@@ -241,7 +265,7 @@
   function navigate(direction){
     if(!dm()||check.disabled||typeof jumpTo!=="function"||typeof viewMap!=="function")return;
     const target=MapSetupsUI.workRoom(checkedAnswer,viewMap(),direction);
-    if(target&&target.map!==viewMap())jumpTo(target.map);
+    if(target&&target.map!==viewMap()){jumpTo(target.map);markViewed();}
   }
   previous.onclick=()=>navigate(-1);next.onclick=()=>navigate(1);
   updateNavigation();
@@ -257,6 +281,7 @@
     const note=MapSetupsUI.filterNote(reportAnswer,select.value);
     total.textContent=MapSetupsUI.overall(reportAnswer)+(note?" "+note:"");
     if(!allField.hidden)allField.value=MapSetupsUI.allRoomsReport(reportAnswer,select.value);
+    markViewed();
   }
   select.onchange=()=>{if(dm()&&!check.disabled)applyFilter();};
   function closeAll(){
@@ -272,11 +297,15 @@
   // A room's name views that map the way the map list does (jumpTo in app.js): the heroes stay where they are.
   function name(room){
     const td=document.createElement("td"),full=String(room.name);
-    if(typeof jumpTo!=="function"){td.textContent=full;td.title=full;return td;}
-    const b=make("button",full,full);
+    const b=make(typeof jumpTo==="function"?"button":"span",full,full);
     b.setAttribute("aria-label",full);
-    b.type="button";b.className="mini";b.onclick=()=>jumpTo(room.map);
-    td.append(b);
+    if(typeof jumpTo==="function"){
+      b.type="button";b.className="mini";
+      b.onclick=()=>{if(dm()){jumpTo(room.map);markViewed();}};
+    }
+    const state=make("small",MapSetupsUI.setupStateLabel(room));
+    const marker=make("small","Viewing");marker.hidden=true;
+    td.append(b,state,marker);
     return td;
   }
   function findings(room){
