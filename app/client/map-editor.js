@@ -661,12 +661,59 @@
       if(!r.ok)throw Error((await r.text()).trim()||"The server refused the save.");
       return r.json();
     }
+    // Compare canonical saved snapshots, not the working drawing. Door state and the
+    // disappearance of a secret flag on opening are the only live changes.
+    const equal=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+    const doorMap=cur=>new Map(cur.doorIds.map((id,i)=>[id,cur.vision.doors[i]]));
+    const shape=cur=>({...cur,vision:{...cur.vision,doors:cur.vision.doors.map(({state,...d})=>d)}});
+    function doorOnly(before,after){
+      const a=shape(before),b=shape(after);
+      if(equal(a,b))return true;
+      // Opening a secret door reveals it, so the engine removes the secret flag.
+      if(!equal(before.doorIds,after.doorIds))return false;
+      a.vision.doors=a.vision.doors.map((d,i)=>{
+        if(before.vision.doors[i].state==="closed"&&after.vision.doors[i].state==="open"&&d.secret&&!b.vision.doors[i].secret){const {secret,...rest}=d;return rest;}
+        return d;
+      });
+      return equal(a,b);
+    }
+    function applyStates(s,states){
+      if(!states.size)return;
+      const {doc,saved:baseline,document}=Core.refreshDoorStates(s.S.doc,s.S.ui.saved,states);
+      const drag=s.S.ui.drag;
+      s.S={doc,ui:{...s.S.ui,saved:baseline,drag:drag?{...drag,doc:document(drag.doc)}:drag}};
+    }
+    function receive(s,configuration,preparing=false){
+      const next=Core.create(configuration||empty(s.url)).current,previous=s.remote;
+      const live=doorOnly(previous,next);
+      const before=doorMap(previous),after=doorMap(next),states=new Map();
+      if(!live){s.external=true;if(c.session===s)c.notice="This room was changed elsewhere." ;}
+      if(live&&!s.external||preparing){
+        for(const [id,d] of after)if(!s.touched.has(id)&&(preparing||before.get(id)?.state!==d.state))states.set(id,d);
+        applyStates(s,states);
+      }
+      s.remote=next;
+    }
+    function noteDoorEdits(s,before,after){
+      const old=doorMap(before);
+      for(const [id,d] of doorMap(after))if(!old.has(id)||old.get(id).state!==d.state||old.get(id).secret!==d.secret)s.touched.add(id);
+      for(const id of old.keys())if(!after.doorIds.includes(id))s.touched.add(id);
+    }
+    async function prepare(s){
+      const v=await load(s.url);
+      receive(s,v.configuration||null,true);
+      if(c.session===s)c.latest={url:s.url,configuration:v.configuration||null};
+      // Never silently remove a door added elsewhere or resurrect one removed elsewhere.
+      const local=doorMap(s.S.doc.current),remote=doorMap(s.remote);
+      for(const id of remote.keys())if(!local.has(id)&&!s.touched.has(id))throw Error("A door was added elsewhere. Reopen the editor before saving.");
+      for(const id of local.keys())if(!remote.has(id)&&!s.touched.has(id))throw Error("A door was removed elsewhere. Reopen the editor before saving.");
+      return envelope(s);
+    }
     // What is saved: the editor's walls, doors, windows and lights, and the grid calibration exactly as the server holds
     // it now (the alignment tools own it; the editor never changes it).
     function envelope(s){
       const out={...Core.toEnvelope(s.S.doc,s.url),terrain:areas(s.S.doc)};
-      const held=c.latest&&c.latest.url===s.url?c.latest.configuration:undefined;
-      const grid=held===undefined?s.S.doc.current.grid:held&&held.grid;
+      const grid=s.remote.grid;
       delete out.grid;
       if(grid)out.grid={squareSizePx:grid.squareSizePx,offsetXPx:grid.offsetXPx,offsetYPx:grid.offsetYPx};
       return out;
@@ -681,7 +728,8 @@
         const v=await load(url);
         if(host.viewMap()!==url||!dm())return false;
         c.latest={url,configuration:v.configuration||null};
-        c.session={url,S:start(v.configuration,url,readPreferences()),saving:false};
+        const S=start(v.configuration,url,readPreferences());
+        c.session={url,S,saving:false,remote:S.doc.current,touched:new Set(),external:false};
         host.opened(true);
         return true;
       }catch(e){c.notice="The editor could not open. "+plain(e);return false;}
@@ -691,20 +739,20 @@
       const s=c.session;
       if(!dm()||!s||s.saving)return;
       const next=step(s.S,ev,host.env());
-      if(next!==s.S){remember(s.S.ui,next.ui);s.S=next;draw();}
+      if(next!==s.S){noteDoorEdits(s,s.S.doc.current,next.doc.current);remember(s.S.ui,next.ui);s.S=next;draw();}
     };
     c.close=()=>{if(!c.session)return;c.session=null;host.opened(false);draw();};
     c.save=async(keepEditing=false)=>{
       const s=c.session;
       if(!dm()||!s||s.saving)return false;
-      let configuration;
-      try{configuration=envelope(s);}
-      catch(e){s.S={doc:s.S.doc,ui:{...s.S.ui,message:"Not saved. "+plain(e)}};draw();return false;}
       s.saving=true;draw();
       try{
+        const configuration=await prepare(s);
         const v=await post(s.url,configuration);
         c.latest={url:s.url,configuration:v&&v.configuration||configuration};
         s.S=saved(s.S);s.saving=false;
+        s.remote=Core.create(v&&v.configuration||configuration).current;s.touched.clear();s.external=false;
+        if(c.session===s)c.notice="";
         if(c.session===s){
           if(keepEditing)draw();
           else{c.notice="Walls and lights saved.";c.close();}
@@ -741,11 +789,9 @@
       let left=false;
       if(s&&s.url!==url){
         const keep=c.dirty()&&host.confirm("The room changed while you were editing walls and lights. OK: save your changes for the room you were editing. Cancel: throw them away.");
-        let configuration=null;
         c.notice="";left=true;
-        if(keep)try{configuration=envelope(s);}catch(e){c.notice="Your changes were not saved. "+plain(e);}
         c.close();
-        if(configuration)post(s.url,configuration).then(()=>{c.notice="Walls and lights saved for the room you left.";},e=>{c.notice="Your changes for the room you left were not saved. "+plain(e);}).then(draw);
+        if(keep)prepare(s).then(configuration=>post(s.url,configuration)).then(()=>{c.notice="Walls and lights saved for the room you left.";},e=>{c.notice="Your changes for the room you left were not saved. "+plain(e);}).then(draw);
       }
       if(c.shown===url)return;
       c.shown=url;
@@ -758,6 +804,8 @@
     c.configurationLoaded=(url,v)=>{
       if(!dm())return;
       c.latest=v?{url,configuration:v.configuration||null}:null;
+      const s=c.session;
+      if(v&&s&&s.url===url&&!s.saving)try{receive(s,v.configuration||null);}catch(e){c.notice="The changed room could not be read. "+plain(e);}
       draw();
     };
     // The room check is worked out again only when what it looked at changed: the document, the grid or the arrival points.

@@ -249,6 +249,8 @@ The server checks the straight line to the dropped position, taking the token's 
 
 A token already on a wall can leave it. The DM can move any token freely, as before. Rooms without a readable saved setup or usable grid do not restrict movement.
 
+When a door opens or closes elsewhere while the editor is open, its saved state updates without adding an undo step or losing your drawing. If a different room-setup change arrives, the notice warns that the room was changed elsewhere; the editor does not silently merge the other drawing. Saving reads the latest setup first and keeps server door states for doors whose state you have not edited. If a door was added or removed elsewhere and cannot safely be matched, saving is refused; reopen the editor before saving.
+
 ## Walls that stop sight or movement
 
 Ordinary walls stop both sight (including light) and player movement. A wall can instead stop just one: an iron fence or railing stops movement but lets heroes see through; a curtain or thick fog bank stops sight and light but lets heroes walk through. A wall must stop at least one of the two. One-way walls affect sight and light from one side only; if they stop movement, they stop it from both sides. Doors and windows work as before.
