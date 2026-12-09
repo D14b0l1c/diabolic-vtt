@@ -387,3 +387,27 @@ test("a small room open to sight through a window does not acquire a light-small
  assert.equal(count(run(config({walls:box,lights})),"light-small-room"),1);
  assert.equal(count(run(config({walls:box.slice(1),windows:[box[0]],lights})),"light-small-room"),0);
 });
+
+test("sealed room advice names windows, see-through walls, or both without changing its code",()=>{
+ const box=rectangle(.2,.2,.4,.4),fence=w=>({...w,blocksSight:false});
+ const suffix=" but no door. Heroes can see in, but nobody can walk in.";
+ for(const [c,cause] of [
+  [config({walls:box.map(fence)}),"see-through walls"],
+  [config({walls:[fence(box[0]),...box.slice(1)]}),"see-through walls"],
+  [config({walls:box.slice(1),windows:[box[0]]}),"windows"],
+  [config({walls:[fence(box[1]),...box.slice(2)],windows:[box[0]]}),"windows and see-through walls"]
+ ]){
+  const r=run(c),a=r.findings.filter(f=>f.code==="room-windows-only");
+  assert.equal(r.ok,true);assert.equal(a.length,1);assert.equal(a[0].level,"advice");
+  assert.equal(a[0].text,"A closed room has "+cause+suffix);
+  assert.equal(a[0].where.points.length,4);
+  assert.equal(count(run(c,[p(.4,.4)]),"room-windows-only"),0);
+ }
+});
+test("see-through island boundaries propagate their cause to the surrounding room",()=>{
+ const shell=rectangle(.1,.1,.8,.8),box=rectangle(.4,.4,.2,.2);
+ const r=run(config({walls:[...shell,{...box[1],blocksSight:false},...box.slice(2)],windows:[box[0]]}));
+ const findings=r.findings.filter(f=>f.code==="room-windows-only");
+ assert.equal(findings.length,2);
+ assert.ok(findings.every(f=>f.text==="A closed room has windows and see-through walls but no door. Heroes can see in, but nobody can walk in."));
+});
