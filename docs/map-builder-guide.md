@@ -251,6 +251,14 @@ Ordinary walls stop both sight (including light) and player movement. A wall can
 
 The room check and the room setup table use movement-blocking walls as physical room boundaries. Existing saved walls keep their usual behavior.
 
+## Terrain areas
+
+A saved room setup can contain up to 64 terrain areas. Each area is a shape drawn with 3 to 32 points inside the picture and can have a short label. It must be marked as difficult terrain, obscured, a hazard, or a combination of these.
+
+When a player finishes a move in or passes through difficult terrain or a hazard, only that player receives a sentence in their log. The size of the token counts, even if only its corner touches the area. Leaving an area without entering another does not give a notice. The DM receives no notice. Movement is not slowed or stopped by terrain, and hazards do not deal damage automatically.
+
+Obscured areas are saved but do not affect sight or light yet. The areas are not drawn or sent to players. They travel with exported and imported room setups. Drawing and editing terrain areas in the map builder is not available yet.
+
 ## See the map as a hero
 
 In the **Map** tab, under the vision checkbox, the list **See the map as** holds **Everyone (DM view)** and every hero with a token in the room you are viewing. A hero whose token is hidden or in another room is not listed.
