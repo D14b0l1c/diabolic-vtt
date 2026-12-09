@@ -34,8 +34,21 @@
     catch{return p;}
   }
 
-  // The default for lights is a square centre, not a wall crossing.
-  const snapLight=(S,p,env,alt)=>snapPoint(S,p,env,alt,false,S.ui.snapMode==="crossing"?"centre":S.ui.snapMode);
+  // Lights use the centre of the visible part of the square under the
+  // pointer, including incomplete squares along the picture edges.
+  function snapLight(S,p,env,alt){
+    if(alt||!["crossing","centre"].includes(S.ui.snapMode))return snapPoint(S,p,env,alt,false);
+    const {width,height,squareSizePx:size,offsetXPx=0,offsetYPx=0}=env.grid;
+    if(!Number.isFinite(size)||size<=0)return p;
+    function axis(v,limit,offset){
+      const pixel=v*limit;
+      // At the far edge choose the last square with positive visible width.
+      const n=Math.min(Math.floor((pixel-offset)/size),Math.ceil((limit-offset)/size)-1);
+      const start=offset+n*size,end=start+size;
+      return (Math.max(0,start)+Math.min(limit,end))/2/limit;
+    }
+    return {x:axis(p.x,width,offsetXPx),y:axis(p.y,height,offsetYPx)};
+  }
 
   // ---------- selection ----------
   function resolve(doc,sel){
@@ -104,7 +117,14 @@
     const from={doc:drag.doc,ui:S.ui},r=resolve(drag.doc,S.ui.selection),ref=coreRef(S.ui.selection);
     let doc=drag.doc;
     if(drag.part==="a"||drag.part==="b")doc=Core.moveEndpoint(doc,ref,drag.part,snapPoint(from,p,env,ev.alt,true));
-    else if(drag.part==="light")doc=Core.moveLight(doc,ref,snapLight(from,p,env,ev.alt));
+    else if(drag.part==="light"){
+      const start=r.item.position;
+      // Keep the grab offset even when the pointer leaves the picture.
+      const target={x:clamp(start.x+(ev.clientX-drag.client.x)/env.rect.width),
+        y:clamp(start.y+(ev.clientY-drag.client.y)/env.rect.height)};
+      const to=snapLight(from,target,env,ev.alt);
+      if(!same(start,to))doc=Core.moveLight(doc,ref,to);
+    }
     else {
       const a=r.item.a,to=snapPoint(from,{x:clamp(a.x+p.x-drag.from.x),y:clamp(a.y+p.y-drag.from.y)},env,ev.alt,true);
       const d=shiftInside(r.item,to.x-a.x,to.y-a.y);
@@ -297,7 +317,7 @@
           const next=Core.addLight(doc,p,ui.brightFeet,ui.dimFeet);
           return {doc:next,ui:{...ui,selection:lastOf(next,"light"),grab:null}};
         }
-        const hit=hitItem(doc,raw,env);
+        const hit=ui.tool==="delete"?Core.hitTest(doc,raw,HIT_PX/scale(env),env.grid):hitItem(doc,raw,env);
         if(ui.tool==="delete")return hit?{doc:Core.remove(doc,coreRef(hit)),ui:{...ui,selection:null,grab:null}}:S;
         if(!hit)return {doc,ui:{...ui,selection:null,grab:null,drag:null}};
         return {doc,ui:{...ui,selection:pick(hit),grab:hit.point,

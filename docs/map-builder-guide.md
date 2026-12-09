@@ -97,7 +97,7 @@ Choose a tool by clicking its button or pressing its letter key.
 
 Walls continue from the last corner you clicked. Double-click or press Escape to stop the chain. Doors and windows are drawn one at a time.
 
-In Select / Move, press Delete or Backspace to remove the selected item. A click on a wall, door or window selects it as before; if the click touches nothing, a light whose centre dot is close by is selected, so a small light is easy to pick. The same applies to Delete (X). Use the arrow keys to move it one step. Hold Space and drag to move the map instead of drawing.
+In Select / Move, press Delete or Backspace to remove the selected item. A click on a wall, door or window selects it as before; if the click touches nothing, a light whose centre dot is close by is selected, so a small light is easy to pick. Delete (X) uses only the ordinary picking distance, so a missed wall click does not remove a nearby light. Use the arrow keys to move it one step. Hold Space and drag to move the map instead of drawing.
 
 Walls are red, doors orange and windows blue. Lights are yellow. Players never see these editor lines or the light outlines.
 
@@ -124,7 +124,7 @@ Choose **Snap to** to control where points land:
 - **Square centres:** the middle of each square.
 - **Off:** place points freely.
 
-With Grid crossings selected, lights placed or dragged snap to square centres instead of crossings, while walls, doors, windows and rooms still snap as before. Nearby existing line ends also help you join lines exactly. Hold Alt to bypass snapping for a click or drag. Arrow keys move a selected item by one square, or half a square in Half squares mode. With Alt held or snapping off, each arrow step is one picture pixel.
+With Grid crossings or Square centres selected, lights placed or dragged snap to the middle of the square, including the visible part of a square cut off by the picture edge, while walls, doors, windows and rooms still snap as before. Nearby existing line ends also help you join lines exactly. Hold Alt to bypass snapping for a click or drag. Arrow keys move a selected item by one square, or half a square in Half squares mode. With Alt held or snapping off, each arrow step is one picture pixel.
 
 ### Set up lights
 
