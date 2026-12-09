@@ -395,7 +395,7 @@ Choose a room's name to view that map. The heroes stay where they are, as when y
 
 A few things to know:
 
-- Only setups you saved in this game are looked at. A room with nothing saved, or whose saved setup cannot be read, shows a dash in every column and the note **Not set up yet**.
+- Only setups you saved in this game are looked at. If a room has no readable saved wall and light setup, Outer, Inner, Doors, Lights, Room light and One-way show a dash with the note **Not set up yet**. Grid, Vision, Pins and Areas are still checked from their own recorded information.
 - Changes in an open wall editor that you have not saved are not counted.
 - A dash is not a fault. Not every room needs doors, one-way walls, pins or hand-made areas.
 

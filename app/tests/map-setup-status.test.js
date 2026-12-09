@@ -13,11 +13,17 @@ const envelope=(vision,extra={})=>({version:1,map,vision,doorIds:vision.doors.ma
 const status=extra=>S.status({map,config:config(),...extra});
 const byKey=s=>Object.fromEntries(s.steps.map(x=>[x.key,x]));
 const keys=["grid","outerWalls","innerWalls","doors","lights","ambient","oneWay","vision","pins","areas"];
-test("missing or broken config gives all ten not set up steps even with other saved inputs",()=>{
+test("missing or broken config leaves dependent steps not set up and reports independent saved inputs",()=>{
  for(const bad of [undefined,null,{},[],{ambient:"dark"},config({ambient:"invalid"}),config({walls:[null]})]){
    const r=status({config:bad,grid,visionEnabled:true,pins:[pin],areas:[area]});
-   assert.equal(r.map,map);assert.deepEqual(r.steps,keys.map(key=>({key,done:false,count:0,note:"Not set up yet"})));
-   assert.deepEqual(S.summary([r]),{maps:[{map,done:0,total:10}],done:0,total:10});
+   const independent={
+     grid:{key:"grid",done:true,count:1,note:"A usable grid size is recorded."},
+     vision:{key:"vision",done:true,count:1,note:"Vision is on."},
+     pins:{key:"pins",done:true,count:1,note:"1 pin recorded."},
+     areas:{key:"areas",done:true,count:1,note:"1 hand-made area recorded."}
+   };
+   assert.equal(r.map,map);assert.deepEqual(r.steps,keys.map(key=>independent[key]||{key,done:false,count:0,note:"Not set up yet"}));
+   assert.deepEqual(S.summary([r]),{maps:[{map,done:4,total:10}],done:4,total:10});
  }
 });
 test("fully set up saved envelope counts all ten steps and actual door flags",()=>{
@@ -435,4 +441,18 @@ test("one-way is not needed only when a readable room has no walls",()=>{
  assert.equal(S.summary([status({grid,config:null})]).total,10);
  const onlyWindow=status({grid,config:config({windows:[wall(p(.2,.2),p(.4,.2))]})});
  assert.equal(byKey(onlyWindow).oneWay.notNeeded,true);
+});
+
+test("independent steps use their own validation without a readable vision setup",()=>{
+ const r=status({config:null,grid:{...grid,squaresAcross:0},visionEnabled:"true",pins:null,areas:[area]}),s=byKey(r);
+ assert.deepEqual(s.grid,{key:"grid",done:false,count:0,note:"No usable grid size is recorded."});
+ assert.equal(s.vision.count,null);
+ assert.equal(s.pins.count,null);
+ assert.equal(s.areas.done,true);
+ assert.deepEqual(S.summary([r]),{maps:[{map,done:1,total:8}],done:1,total:8});
+ const empty=byKey(status({config:null}));
+ assert.equal(empty.vision.note,"Vision is not on.");
+ assert.equal(empty.pins.note,"0 pins recorded.");
+ assert.equal(empty.areas.note,"0 hand-made areas recorded.");
+ assert.equal(empty.oneWay.note,"Not set up yet");
 });
