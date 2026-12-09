@@ -180,6 +180,8 @@ The check only advises. You can save at any time.
 
 Choose **Save walls and lights** to publish the setup. Saving does not switch vision on automatically. Until saved, drawing changes stay in the editor.
 
+Choose **Save and keep editing** or press Ctrl+S (Command+S on a Mac) to publish without closing the editor; the tool, selection, view and undo history stay in place.
+
 Choose **Cancel** to leave without saving. If there are unsaved changes, the editor asks before discarding them. It also asks before leaving the room with unsaved changes. Closing or reloading the page may show a browser warning.
 
 ### Open and close doors during play

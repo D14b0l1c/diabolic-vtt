@@ -1307,6 +1307,50 @@ test("Save sends exactly one valid envelope that keeps the room's grid calibrati
   assert.deepEqual(h.asked, []);
 });
 
+test("keep editing saves the current document without closing or losing selection, tool or history", async () => {
+  const srv=server(null),h=hosted(srv);
+  await h.panel.open();
+  h.panel.dispatch({type:"tool",tool:"light"});h.click(100,100);h.click(300,200);
+  h.panel.dispatch({type:"undo"});
+  const session=h.panel.session,before=h.S(),view=plain(h.env.rect);
+  assert.equal(await h.panel.save(true),true);
+  assert.equal(h.panel.session,session);assert.equal(h.open,true);
+  assert.equal(h.S().doc,before.doc);
+  assert.deepEqual(h.S().ui.selection,before.ui.selection);
+  assert.equal(h.S().ui.tool,before.ui.tool);
+  assert.deepEqual(h.env.rect,view);
+  assert.equal(h.panel.dirty(),false);
+  assert.match(Editor.status(h.S()).text,/ · saved$/);
+  assert.deepEqual(h.refreshed,[URL_START]);
+  assert.equal(srv.requests.filter(r=>r.method==="POST").length,1);
+  assert.equal(srv.configuration.vision.lights.length,1);
+  h.panel.dispatch({type:"redo"});assert.equal(h.panel.dirty(),true);
+  h.panel.dispatch({type:"undo"});assert.equal(h.panel.dirty(),false);
+  h.panel.dispatch({type:"undo"});assert.equal(h.panel.dirty(),true);
+  h.panel.dispatch({type:"redo"});assert.equal(h.panel.dirty(),false);
+  assert.equal(await h.panel.save(),true);assert.equal(h.panel.session,null);
+});
+
+test("failed keep-editing save retains the document and previous saved baseline", async () => {
+  const srv=server(null),h=hosted(srv);
+  await h.panel.open();
+  h.panel.dispatch({type:"tool",tool:"light"});h.click(100,100);
+  assert.equal(await h.panel.save(true),true);
+  h.click(300,200);
+  const before=h.S(),session=h.panel.session;
+  srv.refuse="Save refused";
+  assert.equal(await h.panel.save(true),false);
+  assert.equal(h.panel.session,session);assert.equal(h.S().doc,before.doc);
+  assert.equal(h.S().ui.saved,before.ui.saved);
+  assert.deepEqual(h.S().ui.selection,before.ui.selection);
+  assert.equal(h.S().ui.tool,before.ui.tool);
+  assert.equal(h.panel.dirty(),true);
+  assert.equal(Editor.status(h.S()).warning,"Not saved. Save refused");
+  assert.equal(session.saving,false);
+  assert.equal(srv.configuration.vision.lights.length,1);
+  h.panel.dispatch({type:"undo"});assert.equal(h.panel.dirty(),false);
+});
+
 test("a room with no stored setup opens empty and saves without a grid", async () => {
   const srv = server(null), h = hosted(srv);
   await h.panel.open();
@@ -1696,6 +1740,38 @@ test("the DM's page: door markers in play, then the editor from button to save, 
   assert.equal((p.svg.innerHTML.match(/class="door-marker"/g) || []).length, 2, "back in play with both doors marked");
   assert.match(p.$("#mapVisionStatus").textContent, /^Vision: /);
   assert.deepEqual(p.asked, []);
+});
+
+test("the keep-editing button and Ctrl+S save in place, even with a field focused", async () => {
+  const srv=server(null),p=page(srv,"dm");
+  p.part("Open").onclick();await settle();
+  p.panel.dispatch({type:"tool",tool:"light"});
+  const at={clientX:310,clientY:130};
+  fire(p.svg,"pointerdown",at);fire(p.svg,"pointerup",at);
+  const session=p.panel.session,before=session.S,view=plain(p.$("#map").rect);
+  p.part("SaveKeep").onclick();
+  assert.equal(p.part("SaveKeep").disabled,true);assert.equal(p.part("Save").disabled,true);
+  await settle();
+  assert.equal(p.panel.session,session);assert.equal(session.S.doc,before.doc);
+  assert.equal(p.part("Panel").hidden,false);
+  assert.equal(p.$("#board").classList.contains("map-editing"),true);
+  assert.equal(p.part("Selected").textContent,"Light selected");
+  assert.equal(session.S.ui.tool,"light");assert.deepEqual(p.$("#map").rect,view);
+  assert.match(p.part("Status").textContent,/ · saved$/);
+  assert.equal(p.part("SaveKeep").disabled,false);
+  p.panel.dispatch({type:"ambient",value:"dim"});
+  p.document.activeElement=p.part("Bright");
+  assert.equal(fire(p.document,"keydown",{key:"s",ctrlKey:true}).default,true);
+  await settle();
+  assert.equal(p.panel.session,session);assert.equal(srv.configuration.vision.ambient,"dim");
+  assert.equal(p.panel.dirty(),false);
+  assert.equal(srv.requests.filter(r=>r.method==="POST").length,2);
+  const leaving={preventDefault(){this.asked=true;}};
+  for(const fn of p.window.listeners.beforeunload)fn(leaving);
+  assert.equal(leaving.asked,undefined);
+  p.part("Save").onclick();await settle();
+  assert.equal(p.panel.session,null);
+  assert.equal(fire(p.document,"keydown",{key:"s",ctrlKey:true}).default,false);
 });
 
 test("the DM's page puts a window in a wall through the selection button and saves it", async () => {
