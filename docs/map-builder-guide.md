@@ -194,6 +194,10 @@ Door changes are saved. With room vision on, the server updates what heroes can 
 
 Select a wall, window, light or terrain area and choose **Duplicate (Ctrl+D)** (Command+D on Mac). The copy is placed one grid square down and right, or as far as it fits without leaving the picture, and becomes the selection. Its properties, one-way side, light distances or area label are preserved; a light receives a new ID. Each copy is one undo step. Doors cannot be duplicated because their saved identities and states are used during play. The usual room limits still apply.
 
+### Saving a room changed elsewhere
+
+The room setup read and successful save include a revision of the saved setup. An editor may send that revision with its next save; if another screen has changed the setup in the meantime (including a player opening a door), the server refuses the stale save with HTTP 409: This room was changed elsewhere. Reopen the editor before saving. Reopen before retrying. Older clients that omit the revision still save as before. The revision is not stored in room files and does not change the import or restore procedure.
+
 ## Limits
 
 These are the limits described in [Vision engine](vision-engine.md).
