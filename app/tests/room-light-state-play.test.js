@@ -1,0 +1,70 @@
+"use strict";
+const test=require("node:test"),assert=require("node:assert/strict"),fs=require("node:fs");
+const {DM,HALL,OTHER,envelope,fixture}=require("./darkness-kit");
+const {fetchTimed:fetch}=require("./server-test-kit");
+const light=(x)=>({position:{x,y:.525},brightFeet:15,dimFeet:25});
+const setup=map=>envelope(map,{ambient:"dark",lights:[light(.225),light(.775)]},{lightIds:["private-left-lamp","private-right-lamp"]});
+const request=(f,mode,extra={},headers=DM,map=HALL)=>fetch(f.base+"/api/room-light-state",{method:"POST",headers,body:JSON.stringify({map,mode,...extra})});
+async function apply(f,mode,extra={},map=HALL){
+ const r=await request(f,mode,extra,DM,map);assert.equal(r.status,200,await r.clone().text());return r.json();
+}
+async function status(f,map=HALL){
+ const r=await fetch(f.base+"/api/map-configuration?map="+encodeURIComponent(map),{headers:DM});assert.equal(r.status,200);return r.json();
+}
+const sees=(screen,name)=>screen.state().tokens.some(t=>t.name===name);
+test("live lighting is DM-only, changes sight, preserves exploration and the authored setup across restart",async t=>{
+ const f=await fixture(t,{configuration:setup(HALL)});
+ await f.dm({type:"add",map:HALL,name:"Left creature",kind:"monster",x:.325,y:.525});
+ await f.dm({type:"add",map:HALL,name:"Right creature",kind:"monster",x:.675,y:.525});
+ await f.sync(f.watcher);
+ let {one,two,table}=await f.players();
+ assert.ok(sees(one,"Left creature"));assert.ok(sees(two,"Right creature"));
+ const initial=await status(f),raw=fs.readFileSync(f.configFile(HALL),"utf8"),memory=one.state().explored,oldSight=one.state().sight;
+ const denied=await request(f,"allOut",{},{"X-Role":"player","X-Name":"Player One"});
+ assert.equal(denied.status,403);
+ assert.equal((await request(f,"allOut",{},{"X-Role":"dm","X-Name":"Absent DM"})).status,403);
+ const invalid=await request(f,"set",{ids:["private-left-lamp","missing"],lit:false});assert.equal(invalid.status,400);
+ await f.sync(one,two,f.watcher);
+ assert.equal(f.watcher.state().roomLightState,undefined);assert.deepEqual(one.state().sight,oldSight);
+ assert.deepEqual(await apply(f,"set",{ids:["private-left-lamp"],lit:false}),{map:HALL,extinguished:["private-left-lamp"]});
+ await f.sync(one,two,table,f.watcher);
+ assert.equal(sees(one,"Left creature"),false);assert.ok(sees(two,"Right creature"));
+ assert.equal(one.state().explored,memory);assert.notDeepEqual(one.state().sight,oldSight);
+ assert.deepEqual(f.watcher.state().roomLightState[HALL],{extinguished:["private-left-lamp"]});
+ await apply(f,"allOut");await f.sync(one,two,table,f.watcher);
+ assert.equal(sees(table,"Left creature"),false);assert.equal(sees(table,"Right creature"),false);
+ await f.dm({type:"carryLight",id:"hero-00a",source:"torch"});await f.sync(one,two,table,f.watcher);
+ assert.ok(sees(one,"Left creature"));assert.equal(sees(two,"Right creature"),false);
+ await f.dm({type:"carryLight",id:"hero-00a",source:""});await f.sync(one,two,table,f.watcher);
+ assert.equal(sees(one,"Left creature"),false);
+ const saved=await f.saved();assert.deepEqual(saved.roomLightState[HALL],{extinguished:setup(HALL).lightIds});
+ const remembered=one.state().explored;
+ for(const screen of [one,two,table])assert.doesNotMatch(screen.raw,/roomLightState|extinguished|private-left-lamp|private-right-lamp/);
+ await f.restart();one=await f.screen("player","Player One","hero-00a");
+ assert.equal(sees(one,"Left creature"),false);assert.equal(one.state().explored,remembered);
+ assert.doesNotMatch(one.raw,/roomLightState|extinguished|private-left-lamp|private-right-lamp/);
+ await apply(f,"relightAll");await f.sync(one,f.watcher);
+ assert.ok(sees(one,"Left creature"));assert.equal(f.watcher.state().roomLightState,undefined);
+ assert.equal(fs.readFileSync(f.configFile(HALL),"utf8"),raw);assert.equal((await status(f)).revision,initial.revision);
+});
+test("batch, reset, setup removal and other rooms remain independent",async t=>{
+ const f=await fixture(t,{configuration:setup(HALL)});
+ await f.config({type:"save",url:OTHER,configuration:setup(OTHER)});
+ const other=await status(f,OTHER),hall=await status(f);
+ await apply(f,"set",{ids:setup(HALL).lightIds,lit:false});
+ await apply(f,"allOut",{},OTHER);
+ await apply(f,"set",{ids:["private-left-lamp"],lit:true});
+ assert.deepEqual((await f.saved()).roomLightState[HALL],{extinguished:["private-right-lamp"]});
+ await apply(f,"reset");
+ assert.deepEqual((await f.saved()).roomLightState,{[OTHER]:{extinguished:setup(OTHER).lightIds}});
+ assert.equal((await status(f)).revision,hall.revision);
+ assert.equal((await status(f,OTHER)).revision,other.revision);
+ await apply(f,"allOut");
+ const reduced=envelope(HALL,{ambient:"dark",lights:[light(.225)]},{lightIds:["private-left-lamp"]});
+ await f.config({type:"save",url:HALL,configuration:reduced});
+ assert.deepEqual((await f.saved()).roomLightState[HALL],{extinguished:["private-left-lamp"]});
+ await f.config({type:"save",url:HALL,configuration:setup(HALL)});
+ assert.deepEqual((await f.saved()).roomLightState[HALL],{extinguished:["private-left-lamp"]});
+ await apply(f,"reset");await f.sync(f.watcher);
+ assert.deepEqual(f.watcher.state().roomLightState,{[OTHER]:{extinguished:setup(OTHER).lightIds}});
+});
