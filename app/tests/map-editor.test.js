@@ -1730,8 +1730,8 @@ test("the DM's page: door markers in play, then the editor from button to save, 
   p.part("Save").onclick(); await settle();
   assert.equal(p.part("Open").focused, 1, "and after saving back to the Open button");
   const after = srv.requests.slice(before);
-  assert.deepEqual(after.map(r => r.method), ["POST", "GET"], "one save, then the vision panel reads the room again as after its own actions");
-  const sent = after[0].body.configuration;
+  assert.deepEqual(after.map(r => r.method), ["GET", "POST", "GET"], "read current doors before the save, then refresh the vision panel");
+  const sent = after[1].body.configuration;
   assert.deepEqual(MapConfiguration.validateEnvelope(sent, URL_START), Object.fromEntries(Object.entries(sent).filter(([k,v])=>k!=="terrain"||v.length)));
   assert.deepEqual(sent.grid, grid);
   assert.deepEqual([sent.vision.walls.length, sent.vision.doors.length, sent.vision.lights.length], [3, 2, 1]);
@@ -2098,4 +2098,76 @@ test("DM area panel uses the browser validator and saves flags and label",async(
  p.part("SaveKeep").onclick();await settle();
  assert.equal(srv.configuration.terrain[0].label,"Bog");assert.equal(srv.configuration.terrain[0].hazard,true);
  assert.match(p.svg.innerHTML,/<polygon /);
+});
+
+function liveDoorSetup(){
+ return {version:1,map:URL_START,doorIds:["front","back"],lightIds:[],vision:{ambient:"bright",walls:[],windows:[],lights:[],
+  doors:[{a:{x:.1,y:.2},b:{x:.2,y:.2},state:"closed"},{a:{x:.3,y:.2},b:{x:.4,y:.2},state:"closed"}]}};
+}
+test("live door changes update the selected door without dirtying or adding history",async()=>{
+ const srv=server(liveDoorSetup()),h=hosted(srv);await h.panel.open();
+ h.click(150,100);const selection=h.S().ui.selection;
+ srv.configuration.vision.doors[0].state="open";
+ h.panel.configurationLoaded(URL_START,{configuration:plain(srv.configuration)});
+ assert.equal(h.S().doc.current.vision.doors[0].state,"open");
+ assert.deepEqual(h.S().ui.selection,selection);
+ assert.equal(Editor.panelModel(h.S()).selection.label,"Door selected (open)");
+ assert.equal(Editor.panelModel(h.S()).selection.door.label,"Close this door");
+ assert.equal(h.S().doc.past.length,0);assert.equal(h.panel.dirty(),false);
+ assert.equal(h.panel.notice,"");assert.equal(await h.panel.save(true),true);
+ assert.equal(srv.configuration.vision.doors[0].state,"open");
+});
+test("live states survive undo and redo of unsaved geometry and an unrelated room notification",async()=>{
+ const srv=server(liveDoorSetup()),h=hosted(srv);await h.panel.open();
+ h.panel.dispatch({type:"ambient",value:"dim"});
+ h.panel.dispatch({type:"tool",tool:"light"});h.click(450,350);
+ h.panel.dispatch({type:"undo"});
+ const before=h.S(),other=plain(srv.configuration);other.vision.doors[0].state="open";
+ h.panel.configurationLoaded("/content/Lairs/images/other.jpg",{configuration:other});
+ assert.equal(h.S(),before);
+ srv.configuration.vision.doors[0].state="open";
+ h.panel.configurationLoaded(URL_START,{configuration:plain(srv.configuration)});
+ assert.equal(h.S().doc.past.length,before.doc.past.length);assert.equal(h.S().doc.future.length,before.doc.future.length);
+ assert.equal(h.S().doc.current.vision.ambient,"dim");assert.equal(h.panel.dirty(),true);
+ h.panel.dispatch({type:"redo"});assert.equal(h.S().doc.current.vision.lights.length,1);
+ assert.equal(h.S().doc.current.vision.doors[0].state,"open");
+ h.panel.dispatch({type:"undo"});h.panel.dispatch({type:"undo"});
+ assert.equal(h.panel.dirty(),false);assert.equal(h.S().doc.current.vision.doors[0].state,"open");
+});
+test("mixed external edits warn and the next save preserves untouched door states without asking",async()=>{
+ const srv=server(liveDoorSetup()),h=hosted(srv);await h.panel.open();
+ h.click(350,100);h.panel.dispatch({type:"door"});
+ h.panel.dispatch({type:"ambient",value:"dim"});
+ srv.configuration.vision.walls.push({a:{x:.5,y:.5},b:{x:.7,y:.5}});
+ srv.configuration.vision.doors[0].state="open";
+ h.panel.configurationLoaded(URL_START,{configuration:plain(srv.configuration)});
+ assert.match(h.panel.notice,/changed elsewhere/);
+ assert.equal(h.S().doc.current.vision.doors[0].state,"closed");
+ assert.equal(h.S().doc.current.vision.walls.length,0);
+ assert.equal(await h.panel.save(true),true);
+ assert.deepEqual(srv.configuration.vision.doors.map(d=>d.state),["open","open"]);
+ assert.equal(srv.configuration.vision.ambient,"dim");
+ assert.deepEqual(h.asked,[]);assert.equal(h.panel.dirty(),false);
+});
+test("save reads doors even when the notification has not arrived and refuses unknown door additions",async()=>{
+ const srv=server(liveDoorSetup()),h=hosted(srv);await h.panel.open();
+ srv.configuration.vision.doors[0].state="open";
+ assert.equal(await h.panel.save(true),true);
+ assert.equal(srv.configuration.vision.doors[0].state,"open");
+ srv.configuration.doorIds.push("new-door");srv.configuration.vision.doors.push({a:{x:.6,y:.2},b:{x:.7,y:.2},state:"open"});
+ h.panel.dispatch({type:"ambient",value:"dim"});
+ const count=srv.requests.filter(r=>r.method==="POST").length;
+ assert.equal(await h.panel.save(),false);
+ assert.equal(srv.requests.filter(r=>r.method==="POST").length,count);
+ assert.match(Editor.status(h.S()).warning,/door was added elsewhere/);
+ assert.equal(h.panel.dirty(),true);assert.deepEqual(h.asked,[]);
+});
+test("opening a secret door elsewhere removes its secret flag without a local edit",async()=>{
+ const setup=liveDoorSetup();setup.vision.doors[0].secret=true;
+ const srv=server(setup),h=hosted(srv);await h.panel.open();
+ srv.configuration.vision.doors[0].state="open";delete srv.configuration.vision.doors[0].secret;
+ h.panel.configurationLoaded(URL_START,{configuration:plain(srv.configuration)});
+ assert.equal(h.S().doc.current.vision.doors[0].state,"open");
+ assert.equal(Object.hasOwn(h.S().doc.current.vision.doors[0],"secret"),false);
+ assert.equal(h.panel.dirty(),false);assert.equal(h.panel.notice,"");
 });

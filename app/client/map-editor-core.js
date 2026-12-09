@@ -259,6 +259,27 @@
     const e={version:1,map:url,...copy(doc.current)};
     return MapConfiguration?MapConfiguration.validateEnvelope(e,url):e;
   }
+  // Refresh saved door states without adding an edit, including the snapshots used by undo and redo.
+  function refreshDoorStates(doc,saved,states){
+    const memo=new Map();
+    const snapshot=cur=>{
+      if(memo.has(cur))return memo.get(cur);
+      let changed=false;
+      const doors=cur.vision.doors.map((d,i)=>{
+        const next=states.get(cur.doorIds[i]);
+        if(!next||d.state===next.state&&!(next.state==="open"&&d.secret))return d;
+        changed=true;const {secret,...rest}=d;
+        return {...(next.state==="open"?rest:d),state:next.state};
+      });
+      const next=changed?freeze({...cur,vision:{...cur.vision,doors}}):cur;
+      memo.set(cur,next);return next;
+    };
+    const document=d=>{
+      const current=snapshot(d.current),past=d.past.map(snapshot),future=d.future.map(snapshot);
+      return current===d.current&&past.every((s,i)=>s===d.past[i])&&future.every((s,i)=>s===d.future[i])?d:freeze({...d,current,past,future});
+    };
+    return {doc:document(doc),saved:snapshot(saved),document};
+  }
   function budget(doc){const V=engine();return V?V.complexity(doc.current.vision):null;}
-  return Object.freeze({create,addSegment,addSegments,addLight,addArea,changeArea,moveArea,moveCorner,moveEndpoint,moveSegment,moveLight,remove,setDoorState,setDoorFlag,setOneWay,setWallFlag,flipOneWay,setAmbient,convertSegment,splitSegment,snap,hitTest,undo,redo,toEnvelope,budget});
+  return Object.freeze({create,addSegment,addSegments,addLight,addArea,changeArea,moveArea,moveCorner,moveEndpoint,moveSegment,moveLight,remove,setDoorState,setDoorFlag,setOneWay,setWallFlag,flipOneWay,setAmbient,convertSegment,splitSegment,snap,hitTest,undo,redo,toEnvelope,budget,refreshDoorStates});
 });
