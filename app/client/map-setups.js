@@ -126,7 +126,7 @@
     }
     return "The basic setup steps are complete; review any findings and optional features as needed.";
   }
-  const FILTERS=Object.freeze([["all","All rooms"],["work","Needs work"],["findings","With findings"],["unreadable","Unreadable"],["missing","Not set up yet"],["readable","Set up"]].map(Object.freeze));
+  const FILTERS=Object.freeze([["all","All rooms"],["work","Needs work"],["findings","With findings"],["unreadable","Unreadable"],["missing","Not set up yet"],["readable","Set up"],["notReady","Not ready to play"]].map(Object.freeze));
   function matchesRoom(room,filter){
     if(filter==="work")return NEXT.some(([key])=>{
       const s=list(room&&room.steps).find(x=>x&&x.key===key);
@@ -136,16 +136,17 @@
     if(filter==="unreadable")return room?.setupState==="unreadable";
     if(filter==="missing")return room?.setupState==="missing";
     if(filter==="readable")return room?.setupState==="readable";
+    if(filter==="notReady")return !!readinessReason(room);
     return true;
   }
   // Navigate in the full checked map order, independent of the visible filter.
-  function workRoom(answer,current,direction){
+  function workRoom(answer,current,direction,filter="work"){
     const maps=list(answer&&answer.maps).filter(m=>m&&typeof m.map==="string");
     const n=maps.length,at=maps.findIndex(m=>m.map===current),delta=direction<0?-1:1;
     const start=at<0?(delta>0?-1:0):at;
     for(let i=1;i<=n;i++){
       const room=maps[(start+delta*i+n)%n];
-      if(matchesRoom(room,"work"))return room;
+      if(matchesRoom(room,filter))return room;
     }
     return null;
   }
@@ -318,7 +319,9 @@
   const nav=document.createElement("div"),previous=make("button","Previous room needing work"),next=make("button","Next room needing work"),navNote=make("small","");
   for(const b of [previous,next]){b.type="button";b.className="mini";}
   navNote.setAttribute("role","status");
-  nav.append(previous,next,navNote);
+  const previousReady=make("button","Previous room not ready"),nextReady=make("button","Next room not ready"),readyNavNote=make("small","");
+  for(const b of [previousReady,nextReady]){b.type="button";b.className="mini";}
+  readyNavNote.setAttribute("role","status");nav.append(previous,next,navNote,previousReady,nextReady,readyNavNote);
   const sortNote=make("small","");sortNote.setAttribute("role","status");sortNote.hidden=true;
   const coverageBar=document.createElement("div"),coverageTitle=make("span","Coverage: "),coverageUnknown=make("span","");
   coverageBar.hidden=true;coverageBar.setAttribute("aria-label","Room setup coverage");
@@ -342,8 +345,10 @@
     g.append(heading,...children);return g;
   }
   nav.className=coverageBar.className="setup-control-actions";
-  const readinessBox=document.createElement("div"),readyLine=make("small",""),notReadyList=document.createElement("ul");
-  readyLine.setAttribute("role","status");readinessBox.append(readyLine,notReadyList);readinessBox.hidden=true;
+  const readinessBox=document.createElement("div"),readyLine=make("button",""),notReadyList=document.createElement("ul");
+  readyLine.type="button";readyLine.className="mini";readyLine.disabled=true;
+  readyLine.onclick=()=>{if(dm()&&!check.disabled&&reportAnswer){select.value="notReady";applyFilter();}};
+  readinessBox.append(readyLine,notReadyList);readinessBox.hidden=true;
   const overviewGroup=group("mapSetupsOverviewGroup","Overview",readinessBox,coverageBar,stepSummaryBox),
     filterGroup=group("mapSetupsFilterGroup","Table view",label,empty,sortNote),
     navigationGroup=group("mapSetupsNavigationGroup","Room navigation",nav),
@@ -369,18 +374,20 @@
     if(openNote)openNote.button.setAttribute("aria-expanded","false");
     openNote=null;stepNote.textContent="";stepNote.hidden=true;noteGroup.hidden=true;
   }
-  function stepCell(room,step,label){
-    const c=MapSetupsUI.cell(step),state=MapSetupsUI.stepState(step),td=make("td","",c.title);
-    const b=make("button",c.text,c.title);b.type="button";b.className="mini";
-    b.setAttribute("aria-label",String(room.name)+": "+label+" — "+state+"; show note");
+  function bindNote(b,td,room,text){
     b.setAttribute("aria-expanded","false");b.setAttribute("aria-controls",stepNote.id);
     b.onclick=()=>{
       if(!dm()||check.disabled||!roomRows.some(x=>x.tr===td.parentNode)||td.parentNode.hidden)return;
       const same=openNote?.button===b;closeStepNote();if(same)return;
       openNote={room,button:b};b.setAttribute("aria-expanded","true");
-      stepNote.textContent=String(room.name)+" — "+label+": "+state+". "+(c.title||"No note recorded.");
-      stepNote.hidden=false;noteGroup.hidden=false;
+      stepNote.textContent=text;stepNote.hidden=false;noteGroup.hidden=false;
     };
+  }
+  function stepCell(room,step,label){
+    const c=MapSetupsUI.cell(step),state=MapSetupsUI.stepState(step),td=make("td","",c.title);
+    const b=make("button",c.text,c.title);b.type="button";b.className="mini";
+    b.setAttribute("aria-label",String(room.name)+": "+label+" — "+state+"; show note");
+    bindNote(b,td,room,String(room.name)+" — "+label+": "+state+". "+(c.title||"No note recorded."));
     td.append(b);return td;
   }
   function markViewed(){
@@ -402,19 +409,24 @@
   function updateNavigation(){
     nav.hidden=!dm();navigationGroup.hidden=nav.hidden;
     const available=typeof jumpTo==="function"&&typeof viewMap==="function";
-    const hasWork=!!MapSetupsUI.workRoom(checkedAnswer,null,1);
-    previous.disabled=next.disabled=!dm()||!available||!hasWork;
-    navNote.textContent=!checkedAnswer?"Room list not checked; choose Check room setups to get up-to-date results.":
-      !hasWork?"No room needs work in the last check.":
-      !available?"Room navigation is unavailable.":
-      "Using the last check; choose Check room setups again after saving changes.";
+    for(const [filter,prev,following,note,none] of [
+      ["work",previous,next,navNote,"No room needs work in the last check."],
+      ["notReady",previousReady,nextReady,readyNavNote,"No room is not ready to play in the last check."]
+    ]){
+      const hasMatch=!!MapSetupsUI.workRoom(checkedAnswer,null,1,filter);
+      prev.disabled=following.disabled=!dm()||!available||!hasMatch;
+      note.textContent=!checkedAnswer?"Room list not checked; choose Check room setups to get up-to-date results.":
+        !hasMatch?none:!available?"Room navigation is unavailable.":
+        "Using the last check; choose Check room setups again after saving changes.";
+    }
   }
-  function navigate(direction){
+  function navigate(direction,filter="work"){
     if(!dm()||check.disabled||typeof jumpTo!=="function"||typeof viewMap!=="function")return;
-    const target=MapSetupsUI.workRoom(checkedAnswer,viewMap(),direction);
+    const target=MapSetupsUI.workRoom(checkedAnswer,viewMap(),direction,filter);
     if(target&&target.map!==viewMap()){jumpTo(target.map);markViewed();}
   }
   previous.onclick=()=>navigate(-1);next.onclick=()=>navigate(1);
+  previousReady.onclick=()=>navigate(-1,"notReady");nextReady.onclick=()=>navigate(1,"notReady");
   updateNavigation();
   function applySort(){
     if(!reportAnswer)return;
@@ -457,10 +469,11 @@
   }
   function updateReadiness(){
     readinessBox.hidden=!dm()||!checkedAnswer;
-    readyLine.textContent="";notReadyList.replaceChildren();
+    readyLine.textContent="";readyLine.disabled=true;readyLine.setAttribute("aria-pressed","false");notReadyList.replaceChildren();
     if(readinessBox.hidden)return;
     const checked=checkedAnswer,result=MapSetupsUI.readiness(checked);
-    readyLine.textContent=MapSetupsUI.readinessLine(result);
+    readyLine.textContent=MapSetupsUI.readinessLine(result);readyLine.disabled=!reportAnswer;
+    readyLine.setAttribute("aria-pressed",String(select.value==="notReady"));
     for(const {room,reason} of result.notReady){
       const li=document.createElement("li"),b=make("button",String(room.name||"")+": Not ready — "+reason);
       b.type="button";b.className="mini";b.disabled=typeof jumpTo!=="function"||typeof room.map!=="string";
@@ -494,7 +507,7 @@
     const note=MapSetupsUI.filterNote(reportAnswer,select.value);
     total.textContent=MapSetupsUI.overall(reportAnswer)+(note?" "+note:"");
     if(!allField.hidden)allField.value=MapSetupsUI.allRoomsReport(reportAnswer,select.value);
-    markViewed();updateCoverage();
+    markViewed();updateCoverage();readyLine.setAttribute("aria-pressed",String(select.value==="notReady"));
   }
   select.onchange=()=>{if(dm()&&!check.disabled)applyFilter();};
   function closeAll(){
@@ -518,7 +531,8 @@
     }
     const state=make("small",MapSetupsUI.setupStateLabel(room));
     const marker=make("small","Viewing");marker.hidden=true;
-    const reason=MapSetupsUI.readinessReason(room),ready=make("small",reason?"Not ready to play":"Ready to play",reason);
+    const reason=MapSetupsUI.readinessReason(room),ready=make(reason?"button":"small",reason?"Not ready to play":"Ready to play",reason);
+    if(reason){ready.type="button";ready.className="mini";ready.setAttribute("aria-label",full+": Not ready to play; show reason");bindNote(ready,td,room,full+" — Readiness: "+reason); }
     td.append(b,state,marker,ready);
     return td;
   }
