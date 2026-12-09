@@ -1,0 +1,237 @@
+{
+  "version": 1,
+  "map": "/content/Lairs/images/16%20Sinister%20Clown%20Tent%20map.jpg",
+  "vision": {
+    "ambient": "dim",
+    "walls": [
+      {
+        "a": {
+          "x": 0,
+          "y": 0
+        },
+        "b": {
+          "x": 0.48,
+          "y": 0
+        }
+      },
+      {
+        "a": {
+          "x": 0.56,
+          "y": 0
+        },
+        "b": {
+          "x": 1,
+          "y": 0
+        }
+      },
+      {
+        "a": {
+          "x": 1,
+          "y": 0
+        },
+        "b": {
+          "x": 1,
+          "y": 1
+        }
+      },
+      {
+        "a": {
+          "x": 1,
+          "y": 1
+        },
+        "b": {
+          "x": 0,
+          "y": 1
+        }
+      },
+      {
+        "a": {
+          "x": 0,
+          "y": 1
+        },
+        "b": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      {
+        "a": {
+          "x": 0.0521,
+          "y": 1
+        },
+        "b": {
+          "x": 0.0521,
+          "y": 0.7519
+        },
+        "blocksSight": false
+      },
+      {
+        "a": {
+          "x": 0.0521,
+          "y": 0.7519
+        },
+        "b": {
+          "x": 0.2435,
+          "y": 0.7519
+        },
+        "blocksSight": false
+      },
+      {
+        "a": {
+          "x": 0.314,
+          "y": 0.7519
+        },
+        "b": {
+          "x": 0.387,
+          "y": 0.7519
+        },
+        "blocksSight": false
+      },
+      {
+        "a": {
+          "x": 0.387,
+          "y": 0.7519
+        },
+        "b": {
+          "x": 0.387,
+          "y": 1
+        },
+        "blocksSight": false
+      },
+      {
+        "a": {
+          "x": 0.678,
+          "y": 0.8395
+        },
+        "b": {
+          "x": 0.678,
+          "y": 0.7912
+        },
+        "blocksSight": false
+      },
+      {
+        "a": {
+          "x": 0.678,
+          "y": 0.7912
+        },
+        "b": {
+          "x": 1,
+          "y": 0.7912
+        },
+        "blocksSight": false
+      }
+    ],
+    "doors": [
+      {
+        "a": {
+          "x": 0.48,
+          "y": 0
+        },
+        "b": {
+          "x": 0.56,
+          "y": 0
+        },
+        "state": "closed",
+        "locked": true
+      }
+    ],
+    "windows": [],
+    "lights": [
+      {
+        "position": {
+          "x": 0.2816,
+          "y": 0.0723
+        },
+        "brightFeet": 15,
+        "dimFeet": 45
+      },
+      {
+        "position": {
+          "x": 0.799,
+          "y": 0.0747
+        },
+        "brightFeet": 15,
+        "dimFeet": 45
+      },
+      {
+        "position": {
+          "x": 0.07,
+          "y": 0.15
+        },
+        "brightFeet": 15,
+        "dimFeet": 45
+      },
+      {
+        "position": {
+          "x": 0.96,
+          "y": 0.212
+        },
+        "brightFeet": 15,
+        "dimFeet": 45
+      },
+      {
+        "position": {
+          "x": 0.238,
+          "y": 0.163
+        },
+        "brightFeet": 15,
+        "dimFeet": 45
+      },
+      {
+        "position": {
+          "x": 0.7367,
+          "y": 0.161
+        },
+        "brightFeet": 15,
+        "dimFeet": 45
+      },
+      {
+        "position": {
+          "x": 0.219,
+          "y": 0.657
+        },
+        "brightFeet": 15,
+        "dimFeet": 45
+      },
+      {
+        "position": {
+          "x": 0.572,
+          "y": 0.965
+        },
+        "brightFeet": 15,
+        "dimFeet": 45
+      },
+      {
+        "position": {
+          "x": 0.87,
+          "y": 0.824
+        },
+        "brightFeet": 15,
+        "dimFeet": 45
+      },
+      {
+        "position": {
+          "x": 0.87,
+          "y": 0.618
+        },
+        "brightFeet": 15,
+        "dimFeet": 45
+      }
+    ]
+  },
+  "doorIds": [
+    "north-curtain"
+  ],
+  "lightIds": [
+    "string-lights-northwest",
+    "string-lights-northeast",
+    "string-lights-west",
+    "string-lights-east",
+    "string-lights-inner-west",
+    "string-lights-inner-east",
+    "string-lights-southwest",
+    "string-lights-south",
+    "string-lights-southeast",
+    "string-lights-east-middle"
+  ]
+}
