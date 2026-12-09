@@ -180,6 +180,10 @@
             closed=true;
             const pieces=outlinePieces(shell);
             const boundary=new Set(pieces.map(e=>e.wall));
+            // The selected outline replaces picture-edge attribution.
+            // A line inside the outline can also lie in an edge strip.
+            outerWalls.clear();
+            outerWindowSet.clear();
             // A merged piece names only its first source wall. Keep the old
             // attribution rule, and also recognize any fully covered overlap.
             for(const w of v.walls)if(boundary.has(w)||coveredByOutline(w,pieces))outerWalls.add(w);

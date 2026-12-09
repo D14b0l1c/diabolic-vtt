@@ -369,3 +369,26 @@ test("full outline cover uses the same tolerance as merged region nodes",()=>{
  assert.equal(s.innerWalls.count,0);
  assert.equal(s.outerWalls.note,"A closed outer wall is drawn inside the picture edge. 1 window is in the outer walls.");
 });
+
+test("a selected closed outline does not let the picture-edge strip claim inner walls or windows",()=>{
+ const shell=[wall(p(.1,.005),p(.9,.005)),wall(p(.9,.005),p(.9,.9)),wall(p(.9,.9),p(.1,.9)),wall(p(.1,.9),p(.1,.005))];
+ const inner=[wall(p(.2,.012),p(.4,.012)),wall(p(.2,.2),p(.4,.2)),wall(p(.2,.3),p(.4,.3)),wall(p(.2,.4),p(.4,.4)),wall(p(.2,.5),p(.4,.5))];
+ const windows=[wall(p(.5,.012),p(.7,.012)),wall(p(.5,.005),p(.7,.005))];
+ const read=(walls,windows=[])=>byKey(status({grid,config:config({walls,windows})}));
+ const s=read([...shell,...inner],windows);
+ assert.deepEqual(s.outerWalls,{key:"outerWalls",done:true,count:4,note:"A closed outer wall is drawn inside the picture edge. 1 window is in the outer walls."});
+ assert.deepEqual(s.innerWalls,{key:"innerWalls",done:true,count:5,note:"5 inner walls recorded. 1 window is in the inner walls."});
+ const single=read([...shell,inner[0]]);
+ assert.equal(single.outerWalls.done,true);
+ assert.deepEqual(single.innerWalls,{key:"innerWalls",done:true,count:1,note:"1 inner wall recorded."});
+ // The picture-edge path still classifies the same near-edge lines as outer.
+ const edge=read([...outline,...inner],windows.slice(0,1));
+ assert.deepEqual(edge.outerWalls,{key:"outerWalls",done:true,count:4,note:"4 of 4 picture edges have walls. 1 window is in the outer walls."});
+ assert.deepEqual(edge.innerWalls,{key:"innerWalls",done:true,count:4,note:"4 inner walls recorded."});
+ // An island has no edge walls, but may have a window in the edge strip.
+ const island=[wall(p(.1,.005),p(.9,.02)),wall(p(.9,.02),p(.9,.4)),wall(p(.9,.4),p(.1,.4)),wall(p(.1,.4),p(.1,.005))];
+ const islandWindow=wall(p(.15,.014),p(.25,.014));
+ const i=read(island,[islandWindow]);
+ assert.deepEqual(i.outerWalls,{key:"outerWalls",done:true,count:4,note:"A closed outer wall is drawn inside the picture edge."});
+ assert.deepEqual(i.innerWalls,{key:"innerWalls",done:false,count:0,note:"0 inner walls recorded. 1 window is in the inner walls."});
+});
