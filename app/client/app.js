@@ -72,6 +72,11 @@ function connect() {
     if (m.type === "hello" && me.guest && m.you && m.you.name && m.you.name !== me.name) { es.close(); setName(m.you.name, true); return connect(); }
     if (m.type === "hello") { toldPlaying = null; connection = (m.you && m.you.connection) || ""; catalog = m.catalog; state = m.state; $("#gtitle").textContent = catalog.title; renderCatalog(); renderMap(true); renderSheets(); renderMonster(); $("#log").innerHTML = ""; m.state.chat.forEach(e => addLog(e, true)); renderAll(); }
     if (m.type === "state") { const changed = m.state.map !== state.map; state = m.state; renderState(changed); }
+    if (m.type === "playerDoorMarkers") {
+      delete state.playerDoors;
+      if(m.playerDoors)state.playerDoors=m.playerDoors;
+      renderTokens();
+    }
     if (m.type === "mapConfiguration" && typeof refreshMapConfiguration === "function") refreshMapConfiguration(viewMap(), true);
     if (m.type === "catalog") { catalog = m.catalog; if (dmView && !catalog.maps.some(x => x.url === dmView)) dmView = null; renderCatalog(); renderState(false); }
     if (m.type === "chatReset") {
