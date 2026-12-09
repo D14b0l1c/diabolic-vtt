@@ -492,7 +492,7 @@ Choose **Report for every room** below the table to open one read-only text box 
 
 A few things to know:
 
-- Only setups you saved in this game are looked at. If a room has no readable saved wall and light setup, Outer, Inner, Doors, Lights, Room light and One-way show a dash with the note **Not set up yet**. Grid, Vision, Pins and Areas are still checked from their own recorded information.
+- The check uses this game’s saved setup when readable, otherwise the campaign’s shipped setup when readable, and shows its source beside Set up, in reports and in the coverage counts and matching Show filters. If a room has no readable saved wall and light setup, Outer, Inner, Doors, Lights, Room light and One-way show a dash with the note **Not set up yet**. Grid, Vision, Pins and Areas are still checked from their own recorded information.
 - Changes in an open wall editor that you have not saved are not counted.
 - A dash is not a fault. Not every room needs doors, one-way walls, pins or hand-made areas.
 
