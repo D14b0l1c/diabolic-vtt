@@ -1307,6 +1307,15 @@ function playerMoveBlocked(t, to) {
 }
 
 // Terrain is advisory only, and uses the actual token footprint.
+// A single DM-only log entry for the hazards encountered by this accepted move.
+// Use the existing footprint rule, not the centre-path cost estimate.
+function promptHazards(t,args) {
+  if(t.hidden||typeof chat!=="function")return;
+  const hazards=Terrain.movement(args).filter(h=>(h.ends||h.crosses)&&args.areas[h.index].hazard);
+  if(!hazards.length)return;
+  const labels=[...new Set(hazards.map(h=>args.areas[h.index].label||"Unnamed hazard"))];
+  chat({sys:true,secret:true,text:(t.name||"A hero")+" entered a hazard: "+labels.join(", ")+". Call for a save if you wish."});
+}
 function playerTerrainMessage(t,to,who) {
   try {
     const saved=resolvedMapConfig(t.map), areas=saved.configuration?.terrain;
@@ -1317,7 +1326,9 @@ function playerTerrainMessage(t,to,who) {
     if(!g)return null;
     const grid=g.calibrated?{width:g.width,height:g.height,squareSizePx:g.squareSizePx,offsetXPx:g.offsetXPx,offsetYPx:g.offsetYPx}:{squaresAcross:cols,width:g.width,height:g.height};
     const from={x:t.x,y:t.y};
-    const advice=areas?.length?Terrain.message({areas,grid,from,to,size:within(t.size,0.5,6,1)}):null;
+    const contact={areas,grid,from,to,size:within(t.size,0.5,6,1)};
+    const advice=areas?.length?Terrain.message(contact):null;
+    if(areas?.some(a=>a.hazard))promptHazards(t,contact);
     const cost=TerrainCost.pathCost({areas:areas??[],grid,path:[from,to]});
     const warning=budget?combatMovement.add(state,t,who,companionOwner,cost.costFeet):null;
     if(!(cost.difficultFeet>0)&&!advice)return warning;
@@ -1890,6 +1901,20 @@ function act(a) {
       break;
     }
     // a player's "End my turn": only while the named hero is the one whose turn it is; then exactly the DM's Next.
+    // Read-only and private: the current owned token in this screen's room.
+    case "initMovementRemaining": {
+      if(dm)return;
+      const c=clientsForDoor(a.connection,who);
+      const hero=c&&doorHero(c);
+      if(!hero||hero.owner!==who||a.map!==(hero.room||state.map))return;
+      const it=state.init[a.map],entry=it&&!it.waiting&&it.order[it.turn];
+      const t=entry&&state.tokens.find(t=>t.id===entry.tokenId&&t.map===a.map&&!t.hidden);
+      if(!t||t.id!==a.tokenId)return;
+      if(t.sheetId!==hero.id&&companionHero(state.sheets.find(s=>s.id===t.sheetId))!==hero)return;
+      const feet=combatMovement.remaining(state,t,who,companionOwner);
+      if(feet===null)return;
+      return {message:"You have "+Number(feet.toFixed(2))+" feet of movement left this turn."};
+    }
     case "initDone": {
       const it = state.init[a.map], o = it && !it.waiting && it.order[it.turn], t = o && state.tokens.find(t => t.id === o.tokenId);
       const sh = t && t.sheetId && state.sheets.find(s => s.id === t.sheetId && !s.role);
@@ -2221,11 +2246,16 @@ function hasVisionSetup(config) {
   const v=config?.vision;
   return !!v && (v.ambient!=="bright" || v.walls.length+v.doors.length+v.windows.length+v.lights.length>0);
 }
+// The revision describes the effective saved setup, not the runtime vision
+// preference. A canonical digest needs no extra field in room files.
+function mapConfigRevision(r) {
+  return crypto.createHash("sha256").update(JSON.stringify([r.source,r.configuration,r.warnings])).digest("hex");
+}
 function mapConfigStatus(url) {
   const r=resolvedMapConfig(url), visionSetup=hasVisionSetup(r.configuration);
   // runtimeActive: players really are sent only what their heroes see on this map (not when it failed closed).
   const applied=state.visionEnabled[url]===true ? mapVision(url) : null;
-  return {...r, visionSetup, enabled: visionSetup && state.visionEnabled[url]===true, runtimeActive:!!applied && !applied.failed};
+  return {...r, revision:mapConfigRevision(r), visionSetup, enabled: visionSetup && state.visionEnabled[url]===true, runtimeActive:!!applied && !applied.failed};
 }
 function writeMapConfiguration(url,config) {
   const raw=JSON.stringify(MapConfiguration.validateEnvelope(config,url));
@@ -2257,10 +2287,17 @@ function mapConfigChanged(url,gridBefore,cleared) {
 }
 function mapConfigAction(a) {
   if (!a || typeof a!=="object" || Array.isArray(a) || !validMap(a.url)) throw new Error("Unknown map");
-  const keys = a.type==="save" ? ["type","url","configuration"] : a.type==="toggle" ? ["type","url","enabled"] : ["type","url"];
+  const keys = a.type==="save" ? ["type","url","configuration","revision"] : a.type==="toggle" ? ["type","url","enabled"] : ["type","url"];
   if(Object.keys(a).some(k=>!keys.includes(k))) throw new Error("Unknown map configuration action field");
   const gridBefore=mapGridText(a.url);
   if(a.type==="save") {
+    if(Object.hasOwn(a,"revision")){
+      if(typeof a.revision!=="string"||!/^[a-f0-9]{64}$/.test(a.revision))throw new Error("Invalid room revision");
+      if(a.revision!==mapConfigRevision(resolvedMapConfig(a.url))){
+        const e=new Error("This room was changed elsewhere. Reopen the editor before saving.");
+        e.code="ROOM_REVISION_CONFLICT";throw e;
+      }
+    }
     let configuration=a.configuration;
     // Older wall and grid editors do not send terrain. Keep the saved areas
     // unless the request explicitly supplies a replacement list (including []).
@@ -2552,7 +2589,7 @@ function route(req, res, url, p) {
   if (p === "/api/map-configuration" && ["GET","POST"].includes(req.method)) {
     if (!mapDM(req)) { res.writeHead(403); return res.end("DM connection required"); }
     const reply = result => { res.writeHead(200,{"Content-Type":"application/json","Cache-Control":"no-store"}); res.end(JSON.stringify(result)); };
-    const fail = e => { res.writeHead(400,{"Content-Type":"text/plain; charset=utf-8"}); res.end(e.message); };
+    const fail = e => { res.writeHead(e.code==="ROOM_REVISION_CONFLICT"?409:400,{"Content-Type":"text/plain; charset=utf-8"}); res.end(e.message); };
     if(req.method==="GET") {
       try {
         const url=new URL(req.url,"http://localhost").searchParams.get("map");

@@ -196,6 +196,10 @@ Select a wall, window, light or terrain area and choose **Duplicate (Ctrl+D)** (
 
 Shift+click in Select / Move adds or removes items from the selection. Click an item normally to select only it, or click empty ground or press Escape to clear the selection. Drag any selected item to move the group together, use arrow keys to nudge it, or Delete to remove the group. The offset snaps as a group and is limited by the picture edges. Each move or deletion takes one undo step; Undo restores the group and its selection. Doors keep their IDs and states. The panel shows the item count instead of single-item controls, and corner handles appear only for a single selection.
 
+### Saving a room changed elsewhere
+
+The room setup read and successful save include a revision of the saved setup. An editor may send that revision with its next save; if another screen has changed the setup in the meantime (including a player opening a door), the server refuses the stale save with HTTP 409: This room was changed elsewhere. Reopen the editor before saving. Reopen before retrying. Older clients that omit the revision still save as before. The revision is not stored in room files and does not change the import or restore procedure.
+
 Use **Find item** in the editor to locate numbered geometry, including a wall hidden underneath another wall. Enter its type and one-based number (for example Wall 3, Door 2, Window 1, Light 1 or Area 1), then choose Find item or press Enter. The selection shows its current number beside the usual name and highlights the item using the existing selection strokes and handles. Finding an item does not change the room or add an undo step. Numbers follow the order of each kind in the current drawing, so find a saved setup's lint reference before editing; after adding or removing items, save and check the findings again before using another saved number.
 
 Saving first reads the latest room setup and reconciles live door states as before. On servers supporting setup revisions, the save carries the revision from that read. If the room changes again before the save reaches the server, it is refused with the server's message and the editor keeps your drawing open. Reopen the editor before saving again. Older servers without revisions use the previous save behavior.
@@ -291,9 +295,15 @@ The default Area Kind is Difficult ground. Select it to edit its optional Label 
 
 Save normally or use **Save and keep editing**. Areas are part of the room setup, not sketches, and deleting the last area removes the saved list. Players do not receive the editor drawing. Difficult terrain and hazards are reported by the movement engine; obscured is stored for a later rule.
 
+### Hazard prompts for the DM
+
+When an accepted player move ends in or crosses a hazard, every DM screen receives one private log line naming the moving hero or companion and the encountered hazard labels (or Unnamed hazard). Several hazards in one move are combined into one line, and repeated labels are not repeated. The line ends with: Call for a save if you wish. The mover still receives only the existing private movement advice; no save, damage or roll is automatic. DM moves, hidden tokens, blocked moves, stationary tokens and departures alone do not prompt. Starting a turn inside a hazard does not prompt by itself; an actual move ending inside it does, following the existing terrain contact rule.
+
 ### Movement during combat
 
 While initiative is running, the server counts the active hero's accepted movement against the speed already on their sheet (30 feet if missing). Difficult ground counts twice, using the same centre-path estimate above. An owned companion on its own turn uses its own sheet speed; a companion without a usable speed is not tracked. Ordinary moves remain quiet until the allowance is exceeded. The mover alone then sees a warning such as: You have moved 35 of your 30 feet this turn. If there is also terrain advice, both appear in one line. Moves are not refused by this allowance. DM moves, blocked moves, moves outside combat or out of turn, and moves without a reliable cost estimate do not count. The total resets when the active turn or round changes, initiative ends, or the token leaves the room; it is held only in server memory and is lost on restart. No sheet field is added.
+
+During the turn of the owned hero you are playing, or of that hero's owned companion with a usable speed, choose **Movement left?** beside the initiative controls to ask how much movement remains. Only your screen receives the answer in its log. It uses the same difficult-ground cost as the warning, rounds to two decimal places and reports zero when the allowance is exhausted. Asking does not spend movement, advance initiative or enforce a limit. The button is separate from **End my turn**. A request for a different hero's turn, another room, a hidden token or a turn that has ended receives no answer.
 
 ## See the map as a hero
 
@@ -461,6 +471,8 @@ A few things to know:
 The **Findings** column counts likely mistakes in the saved setup: redundant walls with the same blocking properties and open doors still marked secret. A dash means **No likely mistakes found**; a **?** means there is no readable setup to check. Select a count to open a row below that room with the messages, and select it again to close the row. These findings are for the DM only, do not affect Done or the overall total, and do not change anything. The check does not guess whether a small wall, detached opening or outdoor feature is a mistake.
 
 Select **Report** in a room’s Done cell to open a read-only plain-text report of the last check, including every step, its note, the Done count and the findings. Select and copy the text using your browser’s normal copy command; select Report again to close it. Reports include a DM-only warning about secret-door information, so review them before sharing. Starting another check immediately removes the old table, including any open room reports and findings. This does not ask the server again or change the saved setup.
+
+Select **Report** in a room’s Done cell to open a read-only plain-text report of the last check, including every step, its note, the Done count and the findings. Select and copy the text using your browser’s normal copy command; select Report again to close it. Reports are for the DM and may contain secret-door information, so review them before sharing. This does not ask the server again or change the saved setup.
 
 Hold the pointer over **Done** or open **Report** to see **Next**, a suggested action for the first unfinished basic step in order: grid, outer walls, inner walls, doors, lights, room light and vision. An unchecked step suggests verifying its inputs first. This is guidance only: do not add partitions, doors or lights a room does not need, and leave vision off if that is your intention. Optional steps and findings are not part of this suggested sequence, and the suggestion does not change completion totals.
 

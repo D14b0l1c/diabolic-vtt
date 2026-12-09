@@ -22,9 +22,13 @@ function renderInit() {
   // Players are sent no hidden entries. While a hidden one acts nobody in their list has the turn: one line says so.
   const hiddenTurn = !dm && !waiting && !!it.hiddenTurn;
   // While the DM waits for the players' rolls there are no turns yet: the DM can roll for whoever is missing.
+  const hero=playing(), activeToken=!dm&&!waiting&&it.order[it.turn]&&state.tokens.find(t=>t.id===it.order[it.turn].tokenId&&t.map===viewMap()&&!t.hidden);
+  const activeSheet=activeToken&&state.sheets.find(s=>s.id===activeToken.sheetId);
+  const canAsk=hero&&hero.owner===me.name&&activeSheet&&(activeSheet.id===hero.id||activeSheet.companionOf===hero.id&&Number.isFinite(activeSheet.speed));
+  const movement=canAsk?`<button data-movement="${esc(activeToken.id)}">Movement left?</button>`:"";
   const ctl = dm ? (waiting ? `<button data-a="initFill" class="next" title="Roll for every hero whose player has not rolled yet">Roll for those still waiting</button><button data-a="initEnd">End the fight</button>`
       : `<button data-a="initPrev" aria-label="Previous turn">◀</button><button data-a="initNext" class="next">Next turn ▶</button><button data-a="initEnd">End the fight</button>`)
-    : mine ? `<button data-end="${esc(mine.hero.id)}" class="next">End my turn</button>` : "";
+    : movement+(mine ? `<button data-end="${esc(mine.hero.id)}" class="next">End my turn</button>` : "");
   bar.innerHTML = `<div class="init-head"><span class="rnd">${waiting ? "Waiting for initiative rolls" : "Round " + it.round}</span>` + (hiddenTurn ? `<span class="hid-turn" title="hidden enemy">A hidden enemy acts</span>` : "") + (ctl ? `<span class="ctl">${ctl}</span>` : "") + `</div><div class="init-list" aria-label="Initiative order">` + it.order.map((o, i) => {
     const t = state.tokens.find(t => t.id === o.tokenId);
     const img = t && !o.hidden || dm ? (t ? `<img src="${esc(t.url)}">` : "") : `<span class="unk">?</span>`;
@@ -51,6 +55,11 @@ function myTurnHere() {
 }
 // "End my turn": moves the tracker on exactly like the DM's Next, and only while that hero is still the one who is up
 function endMyTurn(map, sheetId) { return send({ type: "initDone", map, sheetId }); }
+// Only an explicit request returns a private line; ending the turn stays separate.
+async function askMovementRemaining(map,tokenId){
+  const r=await sendTold({type:"initMovementRemaining",map,tokenId,connection});
+  if(r.ok&&r.status===200){const result=await r.json();if(result.message)alertLog(result.message);}
+}
 // Recalculate when wrapping, viewport resizing or layout changes alter the strip size.
 if (typeof ResizeObserver !== "undefined") {
   const initOverlayObserver = new ResizeObserver(syncInitOverlayOffset);
@@ -67,6 +76,7 @@ function endCombatAction(map) {
 }
 $("#initBar").addEventListener("click", e => {
   const a = e.target.dataset.a, rm = e.target.dataset.rm;
+  if (e.target.dataset.movement) return askMovementRemaining(viewMap(),e.target.dataset.movement);
   if (e.target.dataset.end) return endMyTurn(viewMap(), e.target.dataset.end);
   if (a === "initEnd") { if (confirm("End the fight in this room?")) send(endCombatAction(viewMap())); return; }
   if (a) return send({ type: a, map: viewMap() });
