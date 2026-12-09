@@ -132,3 +132,21 @@ test("saved terrain survives export, import and canonical serialization",()=>{
   write(map,B.plan(unpacked.entries,[map]).applicable[0].configuration);
   assert.equal(raw,JSON.stringify(saved));assert.equal(B.pack(unpacked.entries),bundle);
 });
+
+test("legacy geometry saves preserve terrain, explicit empty lists remove it, and grid reset preserves terrain",()=>{
+  const saved={...config(),terrain:[area()]};
+  let current=saved, writes=0, deletes=0;
+  const act=new Function("validMap","mapGridText","resolvedMapConfig","checkedMapSave","writeMapConfiguration","mapConfigChanged","MapConfiguration","mapConfigFile","fs","state","hasVisionSetup","save",
+    between("function mapConfigAction(","// ----- room setups carried")+"\nreturn mapConfigAction;")(
+    ()=>true,()=>"",()=>({source:"override",configuration:current}),
+    (url,c)=>C.validateEnvelope(c,url),(url,c)=>{current=c;writes++;},()=>({}),
+    C,()=>"/room.json",{unlinkSync(){deletes++;}},{visionEnabled:{}},()=>false,()=>{});
+  act({type:"save",url:map,configuration:config()});
+  assert.deepEqual(current.terrain,saved.terrain);
+  act({type:"resetGrid",url:map});
+  assert.deepEqual(current.terrain,saved.terrain);
+  assert.equal(deletes,0);
+  act({type:"save",url:map,configuration:{...config(),terrain:[]}});
+  assert.equal(Object.hasOwn(current,"terrain"),false);
+  assert.equal(writes,3);
+});
