@@ -1313,7 +1313,7 @@ function playerMoveBlocked(t, to) {
 // Use the existing footprint rule, not the centre-path cost estimate.
 function promptHazards(t,args) {
   if(t.hidden||typeof chat!=="function")return;
-  const hazards=Terrain.movement(args).filter(h=>(h.ends||h.crosses)&&args.areas[h.index].hazard);
+  const hazards=Terrain.movement(args).filter(h=>!h.starts&&(h.ends||h.crosses)&&args.areas[h.index].hazard);
   if(!hazards.length)return;
   const labels=[...new Set(hazards.map(h=>args.areas[h.index].label||"Unnamed hazard"))];
   chat({sys:true,secret:true,text:(t.name||"A hero")+" entered a hazard: "+labels.join(", ")+". Call for a save if you wish."});
@@ -1334,7 +1334,7 @@ function playerTerrainMessage(t,to,who) {
     const cost=TerrainCost.pathCost({areas:areas??[],grid,path:[from,to]});
     const warning=budget?combatMovement.add(state,t,who,companionOwner,cost.costFeet):null;
     if(!(cost.difficultFeet>0)&&!advice)return warning;
-    const feet=n=>String(Number(n.toFixed(2)));
+    const feet=n=>String(Math.ceil(n-1e-9));
     const detail=cost.difficultFeet>0?" ("+feet(cost.costFeet)+" feet of movement through difficult terrain)":"";
     const message="You moved "+feet(cost.distanceFeet)+" feet"+detail+(advice?"; "+advice[0].toLowerCase()+advice.slice(1):".");
     return warning?message.slice(0,-1)+"; "+warning[0].toLowerCase()+warning.slice(1):message;
@@ -1915,7 +1915,7 @@ function act(a) {
       if(t.sheetId!==hero.id&&companionHero(state.sheets.find(s=>s.id===t.sheetId))!==hero)return;
       const feet=combatMovement.remaining(state,t,who,companionOwner);
       if(feet===null)return;
-      return {message:"You have "+Number(feet.toFixed(2))+" feet of movement left this turn."};
+      return {message:"You have "+Math.ceil(feet-1e-9)+" feet of movement left this turn."};
     }
     case "initDone": {
       const it = state.init[a.map], o = it && !it.waiting && it.order[it.turn], t = o && state.tokens.find(t => t.id === o.tokenId);
