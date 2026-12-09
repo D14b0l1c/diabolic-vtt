@@ -946,7 +946,7 @@ function drawingsFor(c, sight) {
 }
 // Only the selected hero's room; a companion uses its owning hero's sight.
 function doorHero(c) {
-  return state.sheets.find(h=>!h.role&&h.id===c.heroId)||
+  return c.heroId?state.sheets.find(h=>!h.role&&h.id===c.heroId&&h.owner===c.name)||null:
     state.sheets.find(h=>!h.role&&h.owner===c.name)||null;
 }
 function doorContext(c) {
@@ -961,10 +961,9 @@ function doorContext(c) {
     const grid=g.calibrated?{width:g.width,height:g.height,squareSizePx:g.squareSizePx,offsetXPx:g.offsetXPx,offsetYPx:g.offsetYPx}:{width:g.width,height:g.height,squaresAcross:cols};
     const tokens=state.tokens.filter(t=>t.map===url&&!t.hidden);
     const origin=tokens.find(t=>t.sheetId===hero.id);
-    if(!origin)return null;
-    const owned=hero.owner===c.name?tokens.filter(t=>t.sheetId===hero.id||companionOwner(t)===c.name&&companionHero(state.sheets.find(s=>s.id===t.sheetId))===hero):[];
-    const enabled=state.visionEnabled[url]===true,v=enabled?carriedVision(url,mapVision(url)):null;
-    if(enabled&&(!v||v.failed))return null;
+    const owned=tokens.filter(t=>t.sheetId===hero.id||companionOwner(t)===c.name&&companionHero(state.sheets.find(s=>s.id===t.sheetId))===hero);
+    const enabled=state.visionEnabled?.[url]===true,v=enabled?carriedVision(url,mapVision(url)):null;
+    if(enabled&&(!origin||!v||v.failed))return null;
     return {url,hero,config,grid,owned,origin,v,enabled};
   }catch{return null;}
 }
