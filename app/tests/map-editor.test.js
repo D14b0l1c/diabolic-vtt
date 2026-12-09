@@ -113,9 +113,9 @@ test("light picking has a 20 screen pixel fallback at either zoom, without exten
     assert.equal(pickAt(0, -15).kind, "door");
     assert.equal(pickAt(15, 0).kind, "window");
     const alone = fresh(URL_START, { ...stored, doorIds: [], lightIds: ["candle"], vision: { ...stored.vision, walls: [], doors: [], windows: [], lights: stored.vision.lights.slice(0, 1) } });
-    const near = click(alone, env, 200 + 15 / z, 250);
-    assert.equal(near.ui.selection.id, "candle");
-    assert.equal(click(near, env, 200 + 25 / z, 250).ui.selection, null);
+    const picked = click(alone, env, 200 + 15 / z, 250);
+    assert.equal(picked.ui.selection.id, "candle");
+    assert.equal(click(picked, env, 200 + 25 / z, 250).ui.selection, null);
     const deleting = key(alone, env, "x");
     assert.equal(click(deleting, env, 200 + 25 / z, 250).doc, deleting.doc);
     assert.equal(vision(click(deleting, env, 200 + 15 / z, 250)).lights.length, 0);
