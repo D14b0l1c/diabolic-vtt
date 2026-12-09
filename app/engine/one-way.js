@@ -7,7 +7,7 @@ const EPS=1e-10;
 const plain=o=>!!o&&typeof o==="object"&&!Array.isArray(o)&&
   [Object.prototype,null].includes(Object.getPrototypeOf(o));
 function wallCopy(segment){
-  if(!plain(segment)||Reflect.ownKeys(segment).length!==3||
+  if(!plain(segment)||Reflect.ownKeys(segment).some(k=>!["a","b","blocks","blocksSight","blocksMovement"].includes(k))||
      !["a","b","blocks"].every(k=>Object.hasOwn(segment,k)))
     throw new TypeError("Invalid one-way wall fields");
   if(segment.blocks!=="left"&&segment.blocks!=="right")
@@ -16,7 +16,7 @@ function wallCopy(segment){
   // whole directional list as ordinary walls would impose a combined
   // sight budget on walls that may never act together.
   const {walls:[wall]}=Vision.validateConfig({
-    ambient:"bright",walls:[{a:segment.a,b:segment.b}],doors:[],windows:[],lights:[]
+    ambient:"bright",walls:[segment],doors:[],windows:[],lights:[]
   });
   return {...wall,blocks:segment.blocks};
 }
@@ -49,7 +49,7 @@ function classify(s,p){
 function sideOf(segment,point){return classify(wallCopy(segment),checkedPoint(point));}
 function wallsFor({oneWay,point}){
   const p=checkedPoint(point),walls=validate(oneWay);
-  return walls.filter(s=>classify(s,p)===s.blocks).map(({a,b})=>({a,b}));
+  return walls.filter(s=>s.blocksSight!==false&&classify(s,p)===s.blocks).map(({a,b})=>({a,b}));
 }
 function flip(segment){
   const s=wallCopy(segment);
