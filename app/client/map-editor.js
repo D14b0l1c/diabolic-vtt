@@ -13,7 +13,7 @@
   else root.MapEditor=factory(root.MapEditorCore,root.MapEditorShapes,()=>({check:root.VisionCheck,view:root.VisionCheckView}));
 })(typeof globalThis==="object"?globalThis:this,function(Core,Shapes,checkers){
   const KINDS={wall:"walls",door:"doors",window:"windows",light:"lights"};
-  const HIT_PX=8, SNAP_PX=8, DRAG_PX=4, TICK_PX=14, HISTORY=100; // screen pixels; HISTORY is the core's undo depth
+  const HIT_PX=8, LIGHT_PICK_PX=20, SNAP_PX=8, DRAG_PX=4, TICK_PX=14, HISTORY=100; // screen pixels; HISTORY is the core's undo depth
   const COLOURS=Object.freeze({wall:"#ff4d4d",door:"#ffb020",window:"#4cc9f0",light:"#ffe866",selected:"#ffffff",under:"#000000"});
   const NAMES={wall:"Wall",door:"Door",window:"Window",light:"Light"};
   const empty=url=>({version:1,map:url,vision:{ambient:"bright",walls:[],doors:[],windows:[],lights:[]},doorIds:[],lightIds:[]});
@@ -187,6 +187,19 @@
     if(JSON.stringify(unchanged(a))!==JSON.stringify(unchanged(b)))return null;
     return {kind:"light",index,id:added[0]};
   }
+  function hitItem(doc,raw,env){
+    const hit=Core.hitTest(doc,raw,HIT_PX/scale(env),env.grid);
+    if(hit)return hit;
+    // Keep the ordinary hit test first; only light centres get a wider target.
+    const {width,height}=env.grid,tolerance=LIGHT_PICK_PX/scale(env);
+    let best=null;
+    doc.current.vision.lights.forEach((l,index)=>{
+      const distancePx=Math.hypot((raw.x-l.position.x)*width,(raw.y-l.position.y)*height);
+      if(distancePx<=tolerance&&(!best||distancePx<best.distancePx))
+        best={kind:"light",index,id:doc.current.lightIds[index],part:"light",point:{...l.position},distancePx};
+    });
+    return best;
+  }
   function reduce(S,ev,env){
     const ui=S.ui,doc=S.doc;
     switch(ev.type){
@@ -277,7 +290,7 @@
           const next=Core.addLight(doc,p,ui.brightFeet,ui.dimFeet);
           return {doc:next,ui:{...ui,selection:lastOf(next,"light"),grab:null}};
         }
-        const hit=Core.hitTest(doc,raw,HIT_PX/scale(env),env.grid);
+        const hit=hitItem(doc,raw,env);
         if(ui.tool==="delete")return hit?{doc:Core.remove(doc,coreRef(hit)),ui:{...ui,selection:null,grab:null}}:S;
         if(!hit)return {doc,ui:{...ui,selection:null,grab:null,drag:null}};
         return {doc,ui:{...ui,selection:pick(hit),grab:hit.point,
@@ -628,7 +641,7 @@
     return c;
   }
 
-  return Object.freeze({COLOURS,LIGHT_KINDS,HIT_PX,SNAP_PX,empty,rectFromView,toPicture,scale,feetToPx,start,step,keyEvent,dirty,status,panelModel,drawList,doorMarkers,svgMarkup,controller,
+  return Object.freeze({COLOURS,LIGHT_KINDS,HIT_PX,LIGHT_PICK_PX,SNAP_PX,empty,rectFromView,toPicture,scale,feetToPx,start,step,keyEvent,dirty,status,panelModel,drawList,doorMarkers,svgMarkup,controller,
     hasSetup,arrivalFor,roomCheck,checkPick,checkMarkup,fixQuestion});
 });
 

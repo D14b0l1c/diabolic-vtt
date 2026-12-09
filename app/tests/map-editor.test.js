@@ -96,6 +96,41 @@ test("a zoomed and panned view converts clicks to picture positions, and toleran
   }
 });
 
+test("light picking has a 20 screen pixel fallback at either zoom, without extending segment hits", () => {
+  assert.equal(Editor.LIGHT_PICK_PX, 20);
+  for (const z of [1, 2]) {
+    const env = room(1000, 500, { squareSizePx: 50, offsetXPx: 0, offsetYPx: 0 }, { x: 12, y: 7, z });
+    const stored = { version: 1, map: URL_START, doorIds: ["door"], lightIds: ["candle", "other"], vision: { ambient: "bright",
+      walls: [{ a: { x: 0.1, y: 0.5 + 15 / (500 * z) }, b: { x: 0.3, y: 0.5 + 15 / (500 * z) } }],
+      doors: [{ a: { x: 0.1, y: 0.5 - 15 / (500 * z) }, b: { x: 0.3, y: 0.5 - 15 / (500 * z) }, state: "closed" }],
+      windows: [{ a: { x: 0.2 + 15 / (1000 * z), y: 0.4 }, b: { x: 0.2 + 15 / (1000 * z), y: 0.6 } }],
+      lights: [{ position: { x: 0.2, y: 0.5 }, brightFeet: 5, dimFeet: 10 }, { position: { x: 0.2 - 30 / (1000 * z), y: 0.5 }, brightFeet: 30, dimFeet: 60 }] } };
+    const S = fresh(URL_START, stored);
+    const pickAt = (dx, dy) => click(S, env, 200 + dx / z, 250 + dy / z).ui.selection;
+    assert.equal(pickAt(-12, 0).id, "candle", "nearest of two fallback lights");
+    assert.equal(pickAt(-18, 0).id, "other");
+    assert.equal(pickAt(0, 15).kind, "wall");
+    assert.equal(pickAt(0, -15).kind, "door");
+    assert.equal(pickAt(15, 0).kind, "window");
+    const alone = fresh(URL_START, { ...stored, doorIds: [], lightIds: ["candle"], vision: { ...stored.vision, walls: [], doors: [], windows: [], lights: stored.vision.lights.slice(0, 1) } });
+    const picked = click(alone, env, 200 + 15 / z, 250);
+    assert.equal(picked.ui.selection.id, "candle");
+    assert.equal(click(picked, env, 200 + 25 / z, 250).ui.selection, null);
+    const deleting = key(alone, env, "x");
+    assert.equal(click(deleting, env, 200 + 25 / z, 250).doc, deleting.doc);
+    assert.equal(vision(click(deleting, env, 200 + 15 / z, 250)).lights.length, 0);
+    const wallDeleted = click(key(S, env, "x"), env, 200, 250 + 15 / z);
+    assert.equal(vision(wallDeleted).walls.length, 0);
+    assert.equal(vision(wallDeleted).lights.length, 2);
+    const moving = send(alone, env, { type: "snap", mode: "none" });
+    const moved = drag(moving, env, [200 + 15 / z, 250], [300 + 15 / z, 250]);
+    assert.equal(moved.ui.selection.id, "candle");
+    // As with a drag starting on the original dot, the light follows the pointer.
+    near(vision(moved).lights[0].position.x, (300 + 15 / z) / 1000);
+    near(vision(moved).lights[0].position.y, 0.5);
+  }
+});
+
 // ---------- drawing ----------
 test("a chained wall outline snaps to the crossings of a calibrated grid", () => {
   const cal = { squareSizePx: 32.5, offsetXPx: 12.5, offsetYPx: 8.25 }, env = room(1000, 500, cal);
