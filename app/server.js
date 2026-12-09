@@ -979,6 +979,7 @@ function doorVisible(ctx,d) {
 // A marker needs only a midpoint, state and an opaque saved id, never the
 // endpoints, flags, other doors or the room configuration.
 function playerDoorsFor(c) {
+  if(c.dm)return {};
   try {
     const ctx=doorContext(c);if(!ctx)return {};
     const doors=ctx.config.vision.doors.flatMap((d,i)=>{
