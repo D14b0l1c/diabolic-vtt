@@ -66,8 +66,8 @@ Ask the heroes what they do.
 
 ### 3. Exploration and roleplay
 
-- **Boulders:** the rock ring and the central and west boulders are solid. They block movement and sight, and provide cover where appropriate.
-- **Low cover:** the crate, the ramp's side boards, the plank stack at columns 25–27, rows 12–13 and the small rocks at column 9, rows 17–18 and column 23, rows 16–18 are low.
+- **Boulders:** the rock ring, the central and west boulders and the big boulder on the south floor (columns 10–11, rows 22–23) are solid. They block movement and sight, and provide cover where appropriate.
+- **Low cover:** the crate, the ramp's side boards, the plank stack at columns 25–27, rows 12–13 the rock heap at the top of the steps (column 7, rows 14–15), the loose rock by the west wall (column 5, row 12) and the small rocks at column 9, rows 17–18 and column 23, rows 16–18 are low.
 - **Printed remains:** the bones and the striped animal are inert scenery.
 - **Finding the jars:** a hero who searches near the shelter, the ramp or the crate makes a medium Survival or Investigation check. Success finds the harmless sour ingredient jar there (column 15, row 6; column 22, row 11; or column 25, row 19). On a failure it is not found.
 - No premature guest identities or storyline revelations.
