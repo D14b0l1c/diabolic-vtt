@@ -61,7 +61,7 @@ Picture check: the cauldron, the rubber duck, the pickled hand, the three-eyed t
 | West slab steps | columns 3–5, rows 7–9 | Six long stone slabs rising toward the west grate. One candle at column 5, row 9. |
 | West grate | columns 1–2, rows 7–9 | Barred. Heroes can see through it. Not an entrance. |
 | East grate | columns 18–19, rows 7–9 | Barred. Heroes can see through it. Not an entrance. |
-| East pedestals | column 15, row 8 and columns 16–17, row 8 | A skull and a pale globe on round stands. |
+| East pedestals | column 15, row 8 and columns 16–17, row 8 | A skull and a pale globe on round stands. (DM: the crystal globe at columns 16–17, row 8 matters, step 6; do not single it out.) |
 | Ring stands | column 7, row 5; column 13, row 6; column 7, row 11 | Three round dark stands. The north-west one holds a lit candle. |
 | East stain | columns 13–14, row 10 | A dark red patch beside the altar's south-east edge. Deals no damage. |
 | Candle corners | north-west columns 3–6, rows 3–5; north-east columns 14–17, rows 3–5; south-west columns 3–5, rows 10–13; south-east columns 15–17, rows 10–13 | Candles, skulls, jars and bones. Bright light and clutter. |
@@ -101,13 +101,18 @@ Picture check: the cauldron, the rubber duck, the pickled hand, the three-eyed t
 
 ### 6. Defeat and Essence of Witchcraft
 
-- Do: after the required Witches are defeated, place the Essence jar on the altar at column 10, row 8: purple smoke in a jar resembles a screaming face.
-- Resolve: one Essence of Witchcraft per successful committed group roll; resolve containment at reunion.
+The Essence is trapped in the crystal globe on its stand by the east pedestals, columns 16–17, row 8. Inside is purple smoke in a jar that resembles a screaming face.
+
+- **Release:** a hero next to the globe spends an action on a medium Arcana check to undo its binding, then breaks the globe. On a failure the glass will not crack; they can try again.
+- Heroes can do this at any time during the visit, before, during or after the fight.
+- Nobody leaves until all the Witches are cleared: a hero who goes up through the north doorway earlier is returned to the nearest open square just inside it, columns 9–11, row 3; a hero who drops through the trapdoor earlier is returned to the nearest open square beside it, column 10, row 11. The DM can lift the seal.
+
+Award one Essence of Witchcraft per successful committed group roll. Resolve containment at reunion (see [[Essence]]).
 
 ### 7. Clue and return
 
 - Clue: the spellbook family tree (south table, columns 9–10, row 12) can deliver the next ordered clue only at the appropriate highest unique bottled milestone; conceal names and marginalia until then. Never reveal former guests or Alistair's history prematurely.
-- Exit: the trapdoor beneath the cauldron (column 10, row 10) returns to the hall whether the cauldron is active or disabled. It is not drawn on the map. The pickled hand slips out and follows unnoticed as a narrative beat, not a hostile token.
+- Exit: the trapdoor beneath the cauldron (column 10, row 10) returns to the hall whether the cauldron is active or disabled. It is not drawn on the map. It stays sealed until every Witch falls (step 6). The pickled hand slips out and follows unnoticed as a narrative beat, not a hostile token.
 - Do: return to [[00 Start]] and follow [[Dungeon Master's Guide]] for reunion, rewards and the clock.
 
 ### 8. Repeat and simultaneous visits
@@ -131,8 +136,9 @@ North is the top of the original map. Place props and monsters on reachable grid
 | Perimeter candles, skulls and jars (the four corners) | Lighting and atmosphere; place repeat cabinet token near south-east clutter (column 15, row 12). |
 | East bloodstain and open floor (columns 13–14, row 10) | Mark spill line here when Bubbling Over applies; stain alone does not deal damage. |
 | West slab steps (columns 3–5, rows 7–9) | Raised stone slabs; scenery. |
+| East pedestals (column 15, row 8 and columns 16–17, row 8) | The crystal globe at columns 16–17, row 8 holds the Essence (step 6). |
 
-**Run at the table:** Stage Witches around altar/workspace; preserve access to books and cauldron. The heroes can work out the recipe, roll the ingredient checks or disable the cauldron, as the scene describes. Effigies use tokens. Place Essence jar at altar and the return trapdoor opens beneath the cauldron token; no additional attacks from scenery.
+**Run at the table:** Stage Witches around altar/workspace; preserve access to books and cauldron. The heroes can work out the recipe, roll the ingredient checks or disable the cauldron, as the scene describes. Effigies use tokens. Essence jar in the crystal globe by the east pedestals (columns 16–17, row 8), released at any time; the return trapdoor opens beneath the cauldron token once every Witch falls; no additional attacks from scenery.
 
 ## Encounter setup
 
@@ -154,4 +160,4 @@ Size: 19 x 15 squares
 |---|---|---|---|
 | Cauldron | Green cauldron and return trapdoor | objects | Column 10, row 10. |
 | Ingredient | Bead, candy and ribbon | objects | Column 4, row 4; column 16, row 4; column 4, row 12. |
-| Jar | Essence of Witchcraft | objects | After victory. Column 10, row 8, on the altar. |
+| Jar | Essence of Witchcraft | objects | Inside the crystal globe, columns 16–17, row 8; place it when the globe is broken. |
