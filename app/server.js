@@ -1307,8 +1307,8 @@ function playerMoveBlocked(t, to) {
 // Terrain is advisory only, and uses the actual token footprint.
 function playerTerrainMessage(t,to) {
   try {
-    const saved=resolvedMapConfig(t.map), areas=saved.configuration?.terrain??[];
-    if(saved.warnings.length||(t.x===to.x&&t.y===to.y))return null;
+    const saved=resolvedMapConfig(t.map), areas=saved.configuration?.terrain;
+    if(saved.warnings.length||!areas?.length||(t.x===to.x&&t.y===to.y))return null;
     const room=catalog().maps.find(m=>m.url===t.map),cols=state.grid[t.map]||(room&&room.cols)||30;
     const g=placementGrid(room,cols);
     if(!g)return null;
@@ -1316,6 +1316,7 @@ function playerTerrainMessage(t,to) {
     const from={x:t.x,y:t.y};
     const advice=Terrain.message({areas,grid,from,to,size:within(t.size,0.5,6,1)});
     const cost=TerrainCost.pathCost({areas,grid,path:[from,to]});
+    if(!(cost.difficultFeet>0)&&!advice)return null;
     const feet=n=>String(Number(n.toFixed(2)));
     const detail=cost.difficultFeet>0?" ("+feet(cost.costFeet)+" feet of movement through difficult terrain)":"";
     return "You moved "+feet(cost.distanceFeet)+" feet"+detail+(advice?"; "+advice[0].toLowerCase()+advice.slice(1):".");
