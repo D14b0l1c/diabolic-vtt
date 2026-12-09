@@ -58,7 +58,7 @@ Point out what the heroes see:
 | Central hall | columns 11–20, rows 7–13 | The big plank floor. Fallen planks (columns 15–18, rows 8–10), a hitching rail (column 19, rows 9–12), a workbench (columns 11–13, rows 12–13). |
 | North hall | columns 10–15, rows 2–6 | A wooden stair with a rail and a raised platform (columns 13–15, rows 3–6). It leads nowhere. |
 | South hall | columns 10–15, rows 12–16 | Crates and a hay bin. A dead end. |
-| North-east stall | columns 16–22, rows 2–6 | Cold blue moonbeams and a ghost horse. Closed off by a slatted fence along the line between rows 6 and 7. Its gate is at column 18, closed but not locked. |
+| North-east stall | columns 16–22, rows 2–6 | Cold blue moonbeams and a ghost horse. Closed off by a slatted fence along the line between rows 6 and 7. Its gate is at column 18, closed but not locked. A tangled harness lies in the moonlight at columns 21–22, rows 3–4 (it matters, step 6). |
 | South-east hay stall | columns 16–21, rows 14–16 | No horses: the empty stall. Its gate is at columns 17–18 on its north side, closed but not locked. Its east end (columns 19–20, row 14) is open. |
 | East passage | columns 21–22, rows 7–16 | A narrow lane behind a slatted fence, with steps at its north end (rows 7–8) that lead nowhere. It is entered only at its south end, past the mouth of the south-east stall. |
 
@@ -72,7 +72,7 @@ Ask the heroes what they do.
 
 - **Printed horses:** they are apparitions. They are not additional mount combatants.
 - **Plaques:** a hero who reads a plaque makes a medium Investigation or Animal Handling check. Success identifies that horse's name. On a failure it is not identified. The plaques are at column 4, row 7; column 7, row 10; and column 17, row 7.
-- **Tack:** harness lies in the tack nook and in the north-east stall (columns 21–22, rows 3–4). The bridle that matters is the one in the tack nook at column 9, row 8.
+- **Tack:** harness lies in the tack nook and in the north-east stall (columns 21–22, rows 3–4). The bridle that matters for the puzzle is the one in the tack nook at column 9, row 8. The tangled harness in the north-east stall holds the Essence (step 6).
 - **Cover:** stall walls and beams block movement and sight. The fences, gates, hitching rail, workbench and stair rail are low: half cover where they obstruct an attack. Crates give cover for one hero. The fallen planks give no cover.
 - No premature guest identities or storyline revelations.
 
@@ -96,12 +96,18 @@ Roll initiative when hostilities begin. The riders stand where you placed them i
 
 ### 6. Defeat and Essence of Despair
 
-When all required riders have fallen, a spectral riding spur filled with cold blue flame lies where the last rider fell. Award one Essence of Despair per successful committed group roll. Resolve containment at reunion (see [[Essence]]).
+The Essence is trapped in the tangled harness in the moonlit north-east stall, columns 21–22, rows 3–4, reached through the stall gate at column 18. Inside is a spectral riding spur filled with cold blue flame.
+
+- **Release:** a hero next to the harness spends an action and makes a medium Animal Handling or Investigation check to untangle the spur. On a failure it stays tangled; they can try again.
+- Heroes can do this at any time during the visit, before, during or after the fight.
+- Nobody leaves until all the riders are cleared: a hero who goes out through the west doorway earlier is returned to the nearest open square just inside it, column 4, rows 8–9. The DM can lift the seal.
+
+Award one Essence of Despair per successful committed group roll. Resolve containment at reunion (see [[Essence]]).
 
 ### 7. Clue and return
 
 - **Clue:** an appropriate prop may deliver the next ordered clue only upon a new highest unique bottled milestone. Use the tack in the nook at column 9, row 9. No premature guest identities or storyline revelations.
-- **Exit:** the stable doorway at the west steps (column 3, rows 8–9) opens to the hall.
+- **Exit:** the stable doorway at the west steps (column 3, rows 8–9) opens to the hall. It stays sealed until every rider falls (step 6).
 
 Return to [[00 Start]].
 
@@ -125,9 +131,9 @@ North is the top of the original map. Place props and monsters on reachable grid
 | Tack nook gate (between columns 7 and 8, rows 8–9) | The way from the west stalls into the hall; closed, not locked. |
 | Central timber aisle (columns 11–20, rows 7–13) and east passage (columns 21–22, rows 7–16) | Reachable 30-ft Ride lanes that cross no walls: row 10 or 11, columns 11–16; column 22, rows 9–14. |
 | Stall gates and partitions | Use the existing gate interaction at the south-east stall gate (columns 17–18) to create half cover, leaving the route open. |
-| Hay, tack and stair landings | Bridle near the tack at column 9, row 8; hay at columns 19–21, rows 15–16 for the fire twist; north-east gate (column 18) for the repeat trap. The north hall stair and the east passage steps lead nowhere. |
+| Hay, tack and stair landings | Bridle near the tack at column 9, row 8; hay at columns 19–21, rows 15–16 for the fire twist; north-east gate (column 18) for the repeat trap; the tangled harness in the north-east stall (columns 21–22, rows 3–4) holds the Essence (step 6). The north hall stair and the east passage steps lead nowhere. |
 
-**Run at the table:** Stage Riders in clear aisles. Players may recover the bridle or fight from cover; the consecrated threshold is at column 11, rows 8–9, near the central aisle. Printed horses are not additional mount combatants. Essence spur where the last Rider falls; the clue, when earned, by the tack (column 9, row 9); return via the entry.
+**Run at the table:** Stage Riders in clear aisles. Players may recover the bridle or fight from cover; the consecrated threshold is at column 11, rows 8–9, near the central aisle. Printed horses are not additional mount combatants. Essence spur in the tangled north-east harness (columns 21–22, rows 3–4), released at any time; the clue, when earned, by the tack (column 9, row 9); return via the entry.
 
 ## Encounter setup
 
