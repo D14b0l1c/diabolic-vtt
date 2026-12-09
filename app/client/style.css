@@ -126,6 +126,13 @@ body:not(.dm) .dm-only { display: none; }
 #sketchTools { margin-top: 6px; } #sketchTools > div, #sketchLabelForm { margin: 4px 0; } #sketchTools small { display: block; margin: 4px 0; }
 #sketchTools button.on { background: var(--accent); color: #1a0d00; }
 #mapSetups { margin-top: 10px; } #mapSetups small { display: block; margin: 4px 0; } #mapSetupsSummary { white-space: pre-line; }
+#mapSetupsControls { display: grid; gap: 8px; min-width: 0; max-width: 100%; overflow-wrap: anywhere; margin: 8px 0; }
+#mapSetupsControls .setup-control-group { min-width: 0; max-width: 100%; padding: 6px; border: 1px solid var(--line); border-radius: 6px; }
+#mapSetupsControls .setup-control-heading { display: block; margin-bottom: 4px; font-size: 12px; }
+#mapSetupsControls .setup-control-actions { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; min-width: 0; max-width: 100%; }
+#mapSetupsControls .setup-control-actions small { flex: 0 0 100%; min-width: 0; }
+#mapSetupsControls button, #mapSetupsControls select { min-width: 0; max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
+#mapSetupsControls label { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; min-width: 0; max-width: 100%; }
 #mapSetupsCheckBox { width: 0; min-width: 100%; overflow-x: auto; } /* the table scrolls sideways inside the panel and never widens it */
 #mapSetupsTable { border-collapse: separate; border-spacing: 0; font-size: 12px; white-space: nowrap; } #mapSetupsTable th, #mapSetupsTable td { border: 1px solid var(--line); padding: 2px 6px; text-align: left; }
 #mapSetupsTable th:first-child, #mapSetupsTable td:first-child { position: sticky; left: 0; z-index: 1; background: var(--panel); max-width: 16ch; overflow: hidden; text-overflow: ellipsis; }
