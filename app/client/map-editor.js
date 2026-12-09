@@ -17,6 +17,21 @@
   const COLOURS=Object.freeze({wall:"#ff4d4d",door:"#ffb020",window:"#4cc9f0",light:"#ffe866",selected:"#ffffff",under:"#000000"});
   const NAMES={wall:"Wall",door:"Door",window:"Window",light:"Light",area:"Area"};
   const AREA_WORDS={difficultTerrain:"difficult terrain",obscured:"obscured",hazard:"hazard"};
+  const WALL_PRESETS=Object.freeze({wall:Object.freeze({}),fence:Object.freeze({blocksSight:false}),curtain:Object.freeze({blocksMovement:false})});
+  const AREA_PRESETS=Object.freeze({
+    difficult:Object.freeze({label:"Difficult ground",difficultTerrain:true,obscured:false,hazard:false}),
+    hazard:Object.freeze({label:"Hazard",difficultTerrain:false,obscured:false,hazard:true}),
+    obscured:Object.freeze({label:"Obscured",difficultTerrain:false,obscured:true,hazard:false})
+  });
+  function selectionWords(r){
+    const item=r.item;
+    if(r.kind==="wall")return item.blocksSight===false?"Fence selected":item.blocksMovement===false?"Curtain selected"+(item.blocks?" (one-way)":""):"Wall selected"+(item.blocks?" (one-way)":"");
+    if(r.kind==="area"){
+      const flags=Object.keys(AREA_WORDS),preset=Object.values(AREA_PRESETS).find(p=>flags.every(k=>p[k]===item[k]));
+      return preset?preset.label+" selected":"Area selected ("+flags.filter(k=>item[k]).map(k=>AREA_WORDS[k]).join(", ")+")";
+    }
+    return NAMES[r.kind]+" selected"+(r.kind==="door"?" ("+doorWords(item)+")":"");
+  }
   const areas=doc=>doc.current.terrain||[];
   const empty=url=>({version:1,map:url,vision:{ambient:"bright",walls:[],doors:[],windows:[],lights:[]},doorIds:[],lightIds:[]});
   const clamp=n=>Math.min(1,Math.max(0,n));
@@ -95,7 +110,9 @@
     const openingSquares=[0.5,1,2,3].includes(p.openingSquares)?p.openingSquares:1;
     let brightFeet=20,dimFeet=40;
     try{feet(p.brightFeet,"bright");feet(p.dimFeet,"dim");if(p.dimFeet>=p.brightFeet){brightFeet=p.brightFeet;dimFeet=p.dimFeet;}}catch{}
-    return {snapMode,openingSquares,brightFeet,dimFeet};
+    const wallKind=typeof p.wallKind==="string"&&Object.hasOwn(WALL_PRESETS,p.wallKind)?p.wallKind:"wall";
+    const areaKind=typeof p.areaKind==="string"&&Object.hasOwn(AREA_PRESETS,p.areaKind)?p.areaKind:"difficult";
+    return {snapMode,openingSquares,brightFeet,dimFeet,wallKind,areaKind};
   }
   function start(configuration,url,remembered){
     const doc=Core.create(configuration||empty(url));
@@ -240,7 +257,7 @@
   function addWalls(S,walls,already){
     const ui={...S.ui,chain:null,hover:null,selection:null,grab:null},fresh=uncoveredWalls(S,walls);
     if(!fresh.length)return {doc:S.doc,ui:{...ui,message:already}};
-    try{return {doc:Core.addSegments(S.doc,"wall",fresh),ui};}
+    try{return {doc:Core.addSegments(S.doc,"wall",fresh,WALL_PRESETS[S.ui.wallKind]),ui};}
     catch(e){return {doc:S.doc,ui:{...ui,message:plain(e)}};}
   }
   // The Room tool's pointer was let go. Where it was pressed: that was a click, and the box waits for its other corner.
@@ -321,7 +338,7 @@
   }
   function finishArea(S){
     if(S.ui.tool!=="area"||!S.ui.chain)return S;
-    const doc=Core.addArea(S.doc,S.ui.chain);
+    const doc=Core.addArea(S.doc,S.ui.chain,AREA_PRESETS[S.ui.areaKind]);
     return {doc,ui:{...S.ui,tool:"select",chain:null,hover:null,selection:lastOf(doc,"area"),grab:null}};
   }
   function reduce(S,ev,env){
@@ -333,6 +350,10 @@
       case "snap":
         if(!["crossing","half","centre","none"].includes(ev.mode))return S;
         return {doc,ui:{...ui,snapMode:ev.mode}};
+      case "wallKind":
+        return typeof ev.value==="string"&&Object.hasOwn(WALL_PRESETS,ev.value)?{doc,ui:{...ui,wallKind:ev.value}}:S;
+      case "areaKind":
+        return typeof ev.value==="string"&&Object.hasOwn(AREA_PRESETS,ev.value)?{doc,ui:{...ui,areaKind:ev.value}}:S;
       case "openingWidth":
         if(![0.5,1,2,3].includes(ev.squares))return S;
         return {doc,ui:{...ui,openingSquares:ev.squares}};
@@ -430,7 +451,7 @@
             const next=cutOpening(S,env,ui.tool,{a:ui.chain,b:p},false);
             return {doc:next.doc,ui:{...next.ui,chain:null,hover:p}};
           }
-          const next=Core.addSegment(doc,"wall",ui.chain,p);
+          const next=Core.addSegment(doc,"wall",ui.chain,p,WALL_PRESETS[ui.wallKind]);
           return {doc:next,ui:{...ui,chain:p,hover:p}}; // only walls go on from their last corner
         }
         if(ui.tool==="room"){ // the first corner; a later press only moves the preview, the walls are added on letting go
@@ -508,7 +529,7 @@
     let selection=null;
     if(r){
       const segment=r.kind!=="light"&&r.kind!=="area";
-      selection={kind:r.kind,label:NAMES[r.kind]+" selected"+(r.kind==="area"?" ("+Object.keys(AREA_WORDS).filter(k=>r.item[k]).map(k=>AREA_WORDS[k]).join(", ")+")":r.kind==="door"?" ("+doorWords(r.item)+")":r.kind==="wall"&&r.item.blocksSight===false?" (stops movement only)":r.kind==="wall"&&r.item.blocksMovement===false?" (stops sight only)":r.item.blocks?" (one-way)":""),
+      selection={kind:r.kind,label:selectionWords(r),
         ...(r.kind==="area"?{area:{label:r.item.label||"",difficultTerrain:r.item.difficultTerrain,obscured:r.item.obscured,hazard:r.item.hazard}}:{}),
         wall:r.kind==="wall"?{oneWay:!!r.item.blocks,blocksSight:r.item.blocksSight!==false,blocksMovement:r.item.blocksMovement!==false}:null,
         convert:segment?["wall","door","window"].filter(k=>k!==r.kind):[],canSplit:r.kind==="wall",canSplitWindow:r.kind==="wall",
@@ -516,7 +537,7 @@
           locked:r.item.locked===true,secret:isSecret(r.item),canSecret:r.item.state==="closed"}:null,
         light:r.kind==="light"?{brightFeet:r.item.brightFeet,dimFeet:r.item.dimFeet,kind:lightKind(r.item.brightFeet,r.item.dimFeet)}:null};
     }
-    return {tool:S.ui.tool,snapMode:S.ui.snapMode,openingSquares:S.ui.openingSquares,ambient:S.doc.current.vision.ambient,brightFeet:S.ui.brightFeet,dimFeet:S.ui.dimFeet,lightKind:lightKind(S.ui.brightFeet,S.ui.dimFeet),
+    return {tool:S.ui.tool,snapMode:S.ui.snapMode,openingSquares:S.ui.openingSquares,wallKind:S.ui.wallKind,areaKind:S.ui.areaKind,ambient:S.doc.current.vision.ambient,brightFeet:S.ui.brightFeet,dimFeet:S.ui.dimFeet,lightKind:lightKind(S.ui.brightFeet,S.ui.dimFeet),
       canUndo:S.doc.past.length>0,canRedo:S.doc.future.length>0,
       canOutline:uncoveredWalls(S,Shapes.outline(0)).length>0,selection,hint:hint(S),status:status(S)};
   }
@@ -873,7 +894,7 @@
 (function(){
   if(typeof document!=="object"||typeof $!=="function"||typeof MapEditor!=="object")return;
   const part=k=>$("#mapEditor"+k);
-  if(!$("#board")||!$("#map")||!$("#stage")||["Open","Panel","Tools","Outline","Undo","Redo","Snap","OpeningWidth","Ambient","Bright","Dim","LightKind","Hint","Selection","Selected","SelBright","SelDim","SelLightKind","LightFields","DoorKinds","Locked","Secret","WallKinds","OneWay","Flip","StopsSight","StopsMovement","AreaFields","AreaLabel","DifficultTerrain","Obscured","Hazard","Status","Message","Notice","Save","SaveKeep","Cancel","CheckSummary","CheckRows"].some(k=>!part(k)))return;
+  if(!$("#board")||!$("#map")||!$("#stage")||["Open","Panel","Tools","Outline","Undo","Redo","Snap","OpeningWidth","WallKind","WallPreset","AreaKind","AreaPreset","Ambient","Bright","Dim","LightKind","Hint","Selection","Selected","SelBright","SelDim","SelLightKind","LightFields","DoorKinds","Locked","Secret","WallKinds","OneWay","Flip","StopsSight","StopsMovement","AreaFields","AreaLabel","DifficultTerrain","Obscured","Hazard","Status","Message","Notice","Save","SaveKeep","Cancel","CheckSummary","CheckRows"].some(k=>!part(k)))return;
   const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");
   svg.setAttribute("id","mapEditorOverlay");svg.setAttribute("preserveAspectRatio","none");
   $("#board").appendChild(svg);
@@ -932,6 +953,9 @@
     for(const b of part("Tools").querySelectorAll("[data-tool]"))b.setAttribute("aria-pressed",String(b.dataset.tool===m.tool));
     able(part("Undo"),m.canUndo);able(part("Redo"),m.canRedo);able(part("Outline"),m.canOutline);
     put(part("Snap"),m.snapMode);put(part("OpeningWidth"),m.openingSquares);put(part("Ambient"),m.ambient);put(part("Bright"),m.brightFeet);put(part("Dim"),m.dimFeet);part("LightKind").value=m.lightKind;
+    part("WallPreset").hidden=!(m.tool==="wall"||m.tool==="room");
+    part("AreaPreset").hidden=m.tool!=="area";
+    put(part("WallKind"),m.wallKind);put(part("AreaKind"),m.areaKind);
     part("Hint").textContent=m.hint;
     part("Selection").hidden=!m.selection;
     if(m.selection){
@@ -999,6 +1023,8 @@
   part("Undo").onclick=()=>panel.dispatch({type:"undo"});
   part("Redo").onclick=()=>panel.dispatch({type:"redo"});
   part("Snap").onchange=e=>panel.dispatch({type:"snap",mode:e.target.value});
+  part("WallKind").onchange=e=>panel.dispatch({type:"wallKind",value:e.target.value});
+  part("AreaKind").onchange=e=>panel.dispatch({type:"areaKind",value:e.target.value});
   part("OpeningWidth").onchange=e=>panel.dispatch({type:"openingWidth",squares:Number(e.target.value)});
   part("Ambient").onchange=e=>panel.dispatch({type:"ambient",value:e.target.value});
   const number=field=>field.value.trim()===""?NaN:Number(field.value);

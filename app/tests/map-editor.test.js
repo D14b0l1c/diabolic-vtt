@@ -1534,7 +1534,7 @@ const settle = async () => { for (let i = 0; i < 5; i++) await new Promise(r => 
 // index.html's own script order for the DM's map tools, in a context with stand-in elements
 function page(srv, role, storage) {
   const elements = {}, timers = [], asked = [];
-  const $ = k => elements[k] || (elements[k] = element(/Bright|Dim|gridSquare|gridOffset|AreaLabel/.test(k) ? "INPUT" : /Snap|Ambient|LightKind|OpeningWidth/.test(k) ? "SELECT" : "DIV"));
+  const $ = k => elements[k] || (elements[k] = element(/Bright|Dim|gridSquare|gridOffset|AreaLabel/.test(k) ? "INPUT" : /Snap|Ambient|LightKind|OpeningWidth|WallKind|AreaKind/.test(k) ? "SELECT" : "DIV"));
   $("#map").rect = { left: 210, top: 30, width: 500, height: 250 }; // a 1000 x 500 picture at half size, panned
   $("#sheet").hidden = true;
   $("#mapEditor").contains = el => !!el && el !== svg;
@@ -1572,7 +1572,7 @@ test("drawing preferences survive room changes and a new page without changing t
   p.panel.dispatch({type:"tool",tool:"wall"});
   assert.equal(p.panel.dirty(),false);
   assert.equal(values.size,1);
-  assert.deepEqual(JSON.parse([...values.values()][0]),{snapMode:"half",openingSquares:3,brightFeet:35,dimFeet:65});
+  assert.deepEqual(JSON.parse([...values.values()][0]),{snapMode:"half",openingSquares:3,brightFeet:35,dimFeet:65,wallKind:"wall",areaKind:"difficult"});
   const verify=q=>{
     const ui=q.panel.session.S.ui;
     assert.deepEqual([ui.tool,ui.snapMode,ui.openingSquares,ui.brightFeet,ui.dimFeet],["select","half",3,35,65]);
@@ -1952,10 +1952,10 @@ test("wall checkboxes are one edit each, reject neither, and retain selection th
  const stored={version:1,map:URL_START,doorIds:[],lightIds:[],vision:{ambient:"bright",walls:[wall],doors:[],windows:[],lights:[]}};
  const base=click(fresh(URL_START,stored),env,500,250);
  assert.deepEqual(Editor.panelModel(base).selection.wall,{oneWay:false,blocksSight:true,blocksMovement:true});
- for(const [flag,other,label,dash] of [["blocksSight","blocksMovement","stops movement only","14 5"],["blocksMovement","blocksSight","stops sight only","1 5"]]){
+ for(const [flag,other,label,dash] of [["blocksSight","blocksMovement","Fence selected","14 5"],["blocksMovement","blocksSight","Curtain selected","1 5"]]){
   const S=send(base,env,{type:"wallFlag",flag,value:false});
   assert.equal(S.doc.past.length,1);
-  assert.equal(Editor.panelModel(S).selection.label,"Wall selected ("+label+")");
+  assert.equal(Editor.panelModel(S).selection.label,label);
   assert.equal(Editor.panelModel(S).selection.wall[flag],false);
   const line=Editor.drawList(S,env).find(d=>d.role==="wall");
   assert.equal(line.stroke,Editor.COLOURS.wall);assert.equal(line.dash,dash);
@@ -2015,7 +2015,7 @@ test("DM wall controls reflect rejected edits, one-way sight and saved flags",as
  assert.equal(p.part("StopsSight").checked,true);assert.equal(p.part("StopsMovement").checked,true);
  const change=(k,value)=>{p.part(k).checked=value;fire(p.part(k),"change");};
  change("StopsSight",false);
- assert.equal(p.part("Selected").textContent,"Wall selected (stops movement only)");
+ assert.equal(p.part("Selected").textContent,"Fence selected");
  assert.equal(p.part("OneWay").disabled,true);assert.equal(p.part("Flip").disabled,true);
  assert.ok(!plain(p.ctx.MapEditor.drawList(p.panel.session.S,{grid:{width:1000,height:500,squareSizePx:50},rect:{width:500}})).some(d=>d.role==="one-way"));
  change("StopsMovement",false);
@@ -2036,7 +2036,7 @@ test("Area tool closes by Enter, double click or first corner, cancels and refus
   S=finish==="Enter"?key(S,env,"Enter"):finish==="dblclick"?send(S,env,{type:"dblclick"}):click(S,env,100,100);
   assert.equal(S.doc.current.terrain.length,1);assert.equal(S.doc.past.length,1);
   assert.deepEqual(S.doc.current.terrain[0].points,[{x:.1,y:.2},{x:.4,y:.2},{x:.4,y:.6},{x:.1,y:.6}]);
-  assert.equal(Editor.panelModel(S).selection.label,"Area selected (difficult terrain)");
+  assert.equal(Editor.panelModel(S).selection.label,"Difficult ground selected");
   assert.equal(Editor.status(S).areas,1);
  }
  let S=key(fresh(),env,"a");S=click(S,env,100,100);S=click(S,env,400,100);
@@ -2170,4 +2170,69 @@ test("opening a secret door elsewhere removes its secret flag without a local ed
  assert.equal(h.S().doc.current.vision.doors[0].state,"open");
  assert.equal(Object.hasOwn(h.S().doc.current.vision.doors[0],"secret"),false);
  assert.equal(h.panel.dirty(),false);assert.equal(h.panel.notice,"");
+});
+
+test("wall presets apply to each new wall and room or perimeter as one edit without changing old walls",()=>{
+ const env=room(1000,500);
+ for(const [kind,flags,label] of [["wall",{},"Wall selected"],["fence",{blocksSight:false},"Fence selected"],["curtain",{blocksMovement:false},"Curtain selected"]]){
+  let S=fresh();S=send(S,env,{type:"wallKind",value:kind});
+  assert.equal(Editor.dirty(S),false);assert.equal(S.doc.past.length,0);
+  S=key(S,env,"w");S=click(S,env,100,100);S=click(S,env,300,100);S=click(S,env,300,200);
+  assert.equal(S.doc.past.length,2);
+  assert.deepEqual(vision(S).walls.map(({a,b,...rest})=>rest),[flags,flags]);
+  S=click(key(S,env,"v"),env,200,100);assert.equal(Editor.panelModel(S).selection.label,label);
+  const prior=S.doc;S=key(S,env,"r");S=click(S,env,400,250);S=click(S,env,600,400);
+  assert.equal(S.doc.past.length,prior.past.length+1);
+  assert.deepEqual(vision(S).walls.slice(2).map(({a,b,...rest})=>rest),Array(4).fill(flags));
+  S=send(S,env,{type:"outline"});assert.equal(vision(S).walls.length,10);
+  assert.deepEqual(vision(S).walls.slice(6).map(({a,b,...rest})=>rest),Array(4).fill(flags));
+  const before=S.doc;S=send(S,env,{type:"wallKind",value:"wall"});assert.equal(S.doc,before);
+  assert.equal(Object.hasOwn(Core.toEnvelope(S.doc),"wallKind"),false);
+ }
+});
+
+test("cutting an existing fence uses its own properties, not the next wall preset",()=>{
+ const env=room(1000,500);let S=fresh();
+ S=send(S,env,{type:"wallKind",value:"fence"});S=key(S,env,"w");S=click(S,env,100,100);S=click(S,env,500,100);
+ S=send(S,env,{type:"wallKind",value:"curtain"});S=click(key(S,env,"v"),env,300,100);
+ S=send(S,env,{type:"split"});
+ assert.equal(vision(S).doors.length,1);assert.equal(vision(S).walls.length,2);
+ assert.ok(vision(S).walls.every(w=>w.blocksSight===false&&!Object.hasOwn(w,"blocksMovement")));
+});
+
+test("area presets set only existing properties and editable default labels",()=>{
+ const env=room(1000,500);
+ for(const [kind,label,flags] of [["difficult","Difficult ground",[true,false,false]],["hazard","Hazard",[false,false,true]],["obscured","Obscured",[false,true,false]]]){
+  let S=send(fresh(),env,{type:"areaKind",value:kind});
+  assert.equal(Editor.dirty(S),false);
+  S=key(S,env,"a");for(const [x,y] of [[100,100],[400,100],[400,300]])S=click(S,env,x,y);
+  S=key(S,env,"Enter");
+  const a=S.doc.current.terrain[0];assert.deepEqual([a.difficultTerrain,a.obscured,a.hazard],flags);
+  assert.equal(a.label,label);assert.equal(Editor.panelModel(S).selection.label,label+" selected");
+  assert.equal(S.doc.past.length,1);assert.deepEqual(Object.keys(a).sort(),["difficultTerrain","hazard","label","obscured","points"]);
+  S=send(S,env,{type:"areaLabel",value:"Custom"});assert.equal(S.doc.current.terrain[0].label,"Custom");
+  assert.equal(Editor.panelModel(S).selection.label,label+" selected");
+  const flag=kind==="hazard"?"obscured":"hazard";
+  S=send(S,env,{type:"areaFlag",flag,value:true});assert.match(Editor.panelModel(S).selection.label,/^Area selected \(/);
+  S=send(S,env,{type:"undo"});assert.equal(Editor.panelModel(S).selection.label,label+" selected");
+  assert.equal(Object.hasOwn(Core.toEnvelope(S.doc),"areaKind"),false);
+ }
+});
+
+test("wall and area Kind controls remember choices in the one preference key and default invalid values",async()=>{
+ const values=new Map(),storage={getItem:k=>values.get(k)??null,setItem:(k,v)=>values.set(k,v)};
+ const srv=server(null),p=page(srv,"dm",storage);
+ p.part("Open").onclick();await settle();
+ assert.equal(p.part("WallPreset").hidden,true);assert.equal(p.part("AreaPreset").hidden,true);
+ p.panel.dispatch({type:"tool",tool:"wall"});assert.equal(p.part("WallPreset").hidden,false);
+ p.part("WallKind").value="fence";fire(p.part("WallKind"),"change");
+ p.panel.dispatch({type:"tool",tool:"room"});assert.equal(p.part("WallPreset").hidden,false);
+ p.panel.dispatch({type:"tool",tool:"area"});assert.equal(p.part("WallPreset").hidden,true);assert.equal(p.part("AreaPreset").hidden,false);
+ p.part("AreaKind").value="hazard";fire(p.part("AreaKind"),"change");
+ assert.equal(values.size,1);assert.equal(p.panel.dirty(),false);
+ const q=page(srv,"dm",storage);q.part("Open").onclick();await settle();
+ assert.equal(q.panel.session.S.ui.tool,"select");assert.equal(q.part("WallKind").value,"fence");assert.equal(q.part("AreaKind").value,"hazard");
+ const r=page(srv,"dm",{getItem:()=>JSON.stringify({wallKind:"constructor",areaKind:"bad"})});
+ r.part("Open").onclick();await settle();
+ assert.equal(r.part("WallKind").value,"wall");assert.equal(r.part("AreaKind").value,"difficult");
 });

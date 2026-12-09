@@ -51,18 +51,24 @@
     if(kind==="door"||kind==="light")s[kind+"Ids"].push(fresh(kind));
   }
   function erase(s,r){r.list.splice(r.index,1);if(r.kind==="door"||r.kind==="light")s[r.kind+"Ids"].splice(r.index,1);}
-  function addSegment(doc,kind,a,b){
-    if(!Object.hasOwn(kinds,kind)||kind==="light")throw new TypeError("Unknown segment kind");
+  function newLine(kind,a,b,flags){
     const item=segment(a,b);
-    return edit(doc,(s,fresh)=>append(s,kind,kind==="door"?{...item,state:"closed"}:item,fresh));
+    if(kind==="door")return {...item,state:"closed"};
+    if(kind==="wall")for(const k of ["blocksSight","blocksMovement"])if(flags?.[k]===false)item[k]=false;
+    return item;
+  }
+  function addSegment(doc,kind,a,b,flags){
+    if(!Object.hasOwn(kinds,kind)||kind==="light")throw new TypeError("Unknown segment kind");
+    const item=newLine(kind,a,b,flags);
+    return edit(doc,(s,fresh)=>append(s,kind,item,fresh));
   }
   // Several lines of one kind as ONE undo step (a whole room). An empty list leaves the document as it is.
-  function addSegments(doc,kind,segments){
+  function addSegments(doc,kind,segments,flags){
     if(!Object.hasOwn(kinds,kind)||kind==="light")throw new TypeError("Unknown segment kind");
     if(!Array.isArray(segments))throw new TypeError("Segments must be an array");
-    const items=Array.from(segments,s=>{if(!s)throw new TypeError("Segment required");return segment(s.a,s.b);});
+    const items=Array.from(segments,s=>{if(!s)throw new TypeError("Segment required");return newLine(kind,s.a,s.b,flags);});
     if(!items.length)return doc;
-    return edit(doc,(s,fresh)=>{for(const item of items)append(s,kind,kind==="door"?{...item,state:"closed"}:item,fresh);});
+    return edit(doc,(s,fresh)=>{for(const item of items)append(s,kind,item,fresh);});
   }
   function addLight(doc,position,brightFeet,dimFeet){const item=light(position,brightFeet,dimFeet);return edit(doc,(s,fresh)=>append(s,"light",item,fresh));}
   function moveEndpoint(doc,ref,end,p){
@@ -79,8 +85,9 @@
     if(!Number.isInteger(index)||!area)throw new RangeError("Unknown terrain area.");
     return area;
   }
-  function addArea(doc,points){
-    return edit(doc,s=>{(s.terrain??=[]).push({points,difficultTerrain:true,obscured:false,hazard:false});});
+  function addArea(doc,points,properties={difficultTerrain:true,obscured:false,hazard:false}){
+    const {difficultTerrain,obscured,hazard,label}=properties;
+    return edit(doc,s=>{(s.terrain??=[]).push({points,difficultTerrain,obscured,hazard,...(label===undefined?{}:{label})});});
   }
   function changeArea(doc,index,patch){
     const before=areaAt(doc,index),next={...before,...patch};
