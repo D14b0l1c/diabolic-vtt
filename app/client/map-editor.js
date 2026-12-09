@@ -79,6 +79,21 @@
   const coreRef=sel=>sel.id!==undefined?{kind:sel.kind,id:sel.id}:{kind:sel.kind,index:sel.index};
   const groupRefs=ui=>ui.selection?.kind==="group"?ui.selection.refs:[];
   const sameRef=(a,b)=>a.kind===b.kind&&(a.id!==undefined? a.id===b.id:a.index===b.index);
+  function allRefs(doc,inside=()=>true){
+    const out=[];
+    for(const [kind,key] of Object.entries(KINDS)){
+      const list=kind==="area"?areas(doc):doc.current.vision[key];
+      list.forEach((item,index)=>{
+        const points=item.points||(item.position?[item.position]:[item.a,item.b]);
+        if(points.every(inside))out.push({kind,index,...(["door","light"].includes(kind)?{id:doc.current[kind+"Ids"][index]}:{})});
+      });
+    }
+    return out;
+  }
+  function boxBounds(a,b){return {left:Math.min(a.x,b.x),right:Math.max(a.x,b.x),top:Math.min(a.y,b.y),bottom:Math.max(a.y,b.y)};}
+  function boxUpdate(box,ev,env){
+    return {...box,to:toPicture(env.rect,ev.clientX,ev.clientY),moved:box.moved||Math.hypot(ev.clientX-box.client.x,ev.clientY-box.client.y)>=DRAG_PX};
+  }
   function groupSelection(refs){return refs.length>1?{kind:"group",refs}:refs[0]||null;}
   function normalizeSelection(doc,selection){
     if(selection?.kind!=="group")return pick(resolve(doc,selection));
@@ -150,7 +165,7 @@
 
   function keyEvent(key,mods={}){
     const k=String(key).length===1?String(key).toLowerCase():String(key);
-    if(mods.ctrl)return k==="z"?{type:mods.shift?"redo":"undo"}:k==="y"?{type:"redo"}:k==="d"&&!mods.alt&&!mods.shift?{type:"duplicate"}:null;
+    if(mods.ctrl)return k==="z"?{type:mods.shift?"redo":"undo"}:k==="y"?{type:"redo"}:k==="d"&&!mods.alt&&!mods.shift?{type:"duplicate"}:k==="a"&&!mods.alt&&!mods.shift?{type:"selectAll"}:null;
     const tools={v:"select",w:"wall",r:"room",d:"door",n:"window",l:"light",a:"area",x:"delete"};
     if(Object.hasOwn(tools,k))return mods.alt?null:{type:"tool",tool:tools[k]};
     if(k==="Escape")return {type:"escape"};
@@ -382,7 +397,10 @@
   }
   function reduce(S,ev,env){
     const ui=S.ui,doc=S.doc;
+    if(ui.box&&!["move","up","escape"].includes(ev.type))return reduce({doc,ui:{...ui,box:null}},ev,env);
     switch(ev.type){
+      case "selectAll":
+        return {doc,ui:{...ui,tool:"select",chain:null,hover:null,grab:null,drag:null,selection:groupSelection(allRefs(doc))}};
       case "tool":
         if(!["select","wall","room","door","window","light","area","delete"].includes(ev.tool))return S;
         return {doc,ui:{...ui,tool:ev.tool,chain:null,hover:null,drag:null,...(ui.selection?.kind==="group"&&ev.tool!=="select"?{selection:null,grab:null}:{})}};
@@ -408,6 +426,7 @@
         return {doc:next,ui:{...ui,chain:null,drag:null,selection:groupUndoSelection(S,next,ev.type),grab:null}};
       }
       case "escape":
+        if(ui.box)return {doc,ui:{...ui,box:null,selection:null,grab:null,drag:null}};
         if(ui.chain)return {doc,ui:{...ui,chain:null,hover:null}};
         return {doc,ui:{...ui,selection:null,grab:null,drag:null}};
       case "finishArea": return finishArea(S);
@@ -520,7 +539,10 @@
         }
         const hit=ui.tool==="delete"?Core.hitTest(doc,raw,HIT_PX/scale(env),env.grid):hitItem(doc,raw,env,ui.selection);
         if(ui.tool==="delete")return hit?{doc:Core.remove(doc,coreRef(hit)),ui:{...ui,selection:null,grab:null}}:S;
-        if(!hit)return {doc,ui:{...ui,selection:null,grab:null,drag:null}};
+        if(!hit){
+          if(ui.tool==="select")return {doc,ui:{...ui,selection:null,grab:null,drag:null,box:{from:raw,to:raw,client:{x:ev.clientX,y:ev.clientY},moved:false,add:!!ev.shift,prior:groupRefs(ui).length?groupRefs(ui):ui.selection?[ui.selection]:[]}}};
+          return {doc,ui:{...ui,selection:null,grab:null,drag:null}};
+        }
         if(ui.tool==="select"){
           const refs=groupRefs(ui),selected=refs.length?refs:ui.selection?[ui.selection]:[],ref=pick(hit),included=selected.some(r=>sameRef(r,ref));
           if(ev.shift){const next=included?selected.filter(r=>!sameRef(r,ref)):[...selected,ref];return {doc,ui:{...ui,selection:groupSelection(next),grab:null,drag:null}};}
@@ -530,10 +552,18 @@
           drag:{part:hit.part,from:raw,client:{x:ev.clientX,y:ev.clientY},doc,moved:false}}};
       }
       case "move":
+        if(ui.box)return {doc,ui:{...ui,box:boxUpdate(ui.box,ev,env)}};
         if(ui.drag)return dragTo(S,ev,env);
         if(!ui.chain)return S;
         return {doc,ui:{...ui,hover:snapPoint(S,toPicture(env.rect,ev.clientX,ev.clientY),env,ev.alt,true,{wallBodies:["wall","door","window","area"].includes(ui.tool)})}};
       case "up":
+        if(ui.box){
+          const box=boxUpdate(ui.box,ev,env),bounds=boxBounds(box.from,box.to);
+          const refs=box.moved?allRefs(doc,p=>p.x>=bounds.left&&p.x<=bounds.right&&p.y>=bounds.top&&p.y<=bounds.bottom):[];
+          const selected=box.moved&&box.add?[...box.prior,...refs.filter(r=>!box.prior.some(p=>sameRef(p,r)))]:refs;
+          const {box:discard,...rest}=ui;
+          return {doc,ui:{...rest,selection:groupSelection(selected),grab:null,drag:null}};
+        }
         if(ui.drag?.group){
           const drag=ui.drag;
           return {doc,ui:{...groupHistory(S,drag.doc,doc,ui.selection),selection:drag.moved?ui.selection:drag.clicked,drag:null,grab:null}};
@@ -682,6 +712,11 @@
     if(sel?.kind==="area")sel.item.points.forEach((p,end)=>out.push({shape:"circle",role:"handle",end,cx:p.x*g.width,cy:p.y*g.height,r:5/z,stroke:COLOURS.under,width:1.5,dash:"",fill:COLOURS.selected}));
     if(sel&&sel.kind!=="light"&&sel.kind!=="area")for(const end of ["a","b"])
       out.push({shape:"circle",role:"handle",end,cx:sel.item[end].x*g.width,cy:sel.item[end].y*g.height,r:5/z,stroke:COLOURS.under,width:1.5,dash:"",fill:COLOURS.selected});
+    if(ui.box?.moved){
+      const b=boxBounds(ui.box.from,ui.box.to),left=b.left*g.width,right=b.right*g.width,top=b.top*g.height,bottom=b.bottom*g.height;
+      const corners=[[left,top],[right,top],[right,bottom],[left,bottom]];
+      corners.forEach(([x1,y1],i)=>{const [x2,y2]=corners[(i+1)%4];out.push({shape:"line",role:"selection-box",x1,y1,x2,y2,stroke:COLOURS.selected,width:1.5,dash:"6 4",selected:false});});
+    }
     if(ui.chain&&ui.tool==="area"){
       const pts=ui.hover?[...ui.chain,ui.hover]:ui.chain;
       for(let i=1;i<pts.length;i++)out.push({shape:"line",role:"area-preview",x1:pts[i-1].x*g.width,y1:pts[i-1].y*g.height,x2:pts[i].x*g.width,y2:pts[i].y*g.height,stroke:COLOURS.door,width:2,dash:"6 6"});
@@ -1079,7 +1114,7 @@
     panel.dispatch({type:"down",...point(e)});
   });
   svg.addEventListener("pointermove",e=>{if(panel.session)panel.dispatch({type:"move",...point(e)});});
-  for(const type of ["pointerup","pointercancel"])svg.addEventListener(type,e=>{if(panel.session)panel.dispatch({type:"up",...point(e)});});
+  for(const type of ["pointerup","pointercancel"])svg.addEventListener(type,e=>{if(panel.session)panel.dispatch({type:type==="pointercancel"&&panel.session.S.ui.box?"escape":"up",...point(e)});});
   svg.addEventListener("dblclick",e=>{if(panel.session){e.stopPropagation();panel.dispatch({type:"dblclick"});}});
   svg.addEventListener("click",e=>{
     const m=!panel.session&&e.target.closest&&e.target.closest(".door-marker");

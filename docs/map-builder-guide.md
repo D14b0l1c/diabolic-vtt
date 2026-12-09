@@ -200,6 +200,8 @@ Use **Find item** in the editor to locate numbered geometry, including a wall hi
 
 Saving first reads the latest room setup and reconciles live door states as before. On servers supporting setup revisions, the save carries the revision from that read. If the room changes again before the save reaches the server, it is refused with the server's message and the editor keeps your drawing open. Reopen the editor before saving again. Older servers without revisions use the previous save behavior.
 
+In Select / Move, drag from empty ground to draw a dashed selection box. On release, walls, windows and doors are included only if both ends are inside, terrain areas only if every corner is inside, and lights if their positions are inside (not their light circles). Hold Shift when starting the drag to add to the existing selection without duplicates. A click on empty ground still clears selection. Ctrl+A (Command+A on Mac) selects every item in the current room when not typing in a field; Escape clears it. These selection actions do not change the room or its undo history.
+
 ## Limits
 
 These are the limits described in [Vision engine](vision-engine.md).
