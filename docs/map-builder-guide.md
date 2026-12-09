@@ -267,7 +267,7 @@ Locked doors stay under the DM's control: trying one tells only the player that 
 
 A saved room setup can contain up to 64 terrain areas. Each area is a shape drawn with 3 to 32 points inside the picture and can have a short label. It must be marked as difficult terrain, obscured, a hazard, or a combination of these.
 
-When a player finishes a move in or passes through difficult terrain or a hazard, only that player receives a sentence in their log. The size of the token counts, even if only its corner touches the area. Leaving an area without entering another does not give a notice. The DM receives no notice. Movement is not slowed or stopped by terrain, and hazards do not deal damage automatically.
+When a player finishes a move in or passes through difficult terrain or a hazard, only that player receives a sentence in their log. The size of the token counts, even if only its corner touches the area. Leaving an area without entering another does not give a notice. The DM receives no notice. Movement is not slowed or stopped by terrain, and hazards do not deal damage automatically. A separate engine estimate can price a path in feet: ordinary ground costs its distance, difficult ground costs twice its distance, and overlapping difficult areas do not stack. It uses the continuous token-centre path and five feet per grid square, not the token footprint or a diagonal-square rule. This estimate is not yet used by play or shown in the editor.
 
 Obscured areas are saved but do not affect sight or light yet. The areas are not drawn or sent to players. They travel with exported and imported room setups.
 
