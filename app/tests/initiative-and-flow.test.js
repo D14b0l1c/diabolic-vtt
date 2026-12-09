@@ -8,11 +8,9 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const os = require("node:os");
-const http = require("node:http");
 const path = require("node:path");
 const vm = require("node:vm");
-const { spawn } = require("node:child_process");
-const { once } = require("node:events");
+const {server,fetchTimed:fetch}=require("./server-test-kit");
 const C = require("../client/builder-core.js");
 const Sync = require("../client/sheet-sync.js");
 
@@ -22,50 +20,39 @@ const HALL = "/content/Lairs/images/00%20Start%20map.png", CRYPT = "/content/Lai
 
 async function fixture(t, { state } = {}) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "vtt-flow-")), data = path.join(root, "data"), content = path.join(root, "content");
+  const guarded=server(t,{root,data,content});
   fs.mkdirSync(data);
   for (const dir of ["Lairs/images", "Monsters", "Handouts"]) fs.mkdirSync(path.join(content, dir), { recursive: true });
   for (const name of ["00 Start", "Crypt"]) fs.writeFileSync(path.join(content, "Lairs", "images", name + " map.png"), png);
   fs.writeFileSync(path.join(content, "Monsters", "Gravewight.md"), "---\ntype: \"monster\"\nlair: \"[[Crypt]]\"\n---\n# Gravewight\n");
   fs.writeFileSync(path.join(content, "Handouts", "Monster-List.md"), "| d20 | Lair |\n|---|---|\n" + [...Array(20)].map((_, i) => `| ${i + 1} | [[Crypt]] |`).join("\n") + "\n");
   if (state) fs.writeFileSync(path.join(data, "state.json"), JSON.stringify(state));
-  const child = spawn(process.execPath, [path.join(app, "server.js")], { env: { ...process.env, PORT: "0", DATA_DIR: data, CONTENT_DIR: content, BOOKS_DIR: path.join(root, "books") }, stdio: ["ignore", "pipe", "pipe"] });
-  let output = "", base = "";
-  await new Promise((resolve, reject) => {
-    const timer = setTimeout(() => reject(Error("Server startup timeout: " + output)), 10000);
-    child.stderr.on("data", b => { output += b; });
-    child.stdout.on("data", b => { output += b; const m = output.match(/ on :(\d+) \(content /); if (m) { clearTimeout(timer); base = "http://127.0.0.1:" + m[1]; resolve(); } });
-    child.once("error", e => { clearTimeout(timer); reject(e); });
-    child.once("exit", () => { clearTimeout(timer); reject(Error("Server exited: " + output)); });
-  });
-  const streams = new Set();
-  t.after(async () => {
-    for (const s of streams) s.destroy();
-    if (child.exitCode === null && child.signalCode === null) { const done = once(child, "exit"); child.kill(); await done; }
-    fs.rmSync(root, { recursive: true, force: true });
-  });
+  await guarded.start();
+  const base=guarded.base;
   const f = { base };
   f.action = async (a, who = "Test DM", role = "dm") => { const r = await fetch(base + "/api/action", { method: "POST", body: JSON.stringify({ who, role, ...a }) }); return [r.status, await r.text()]; };
   f.dm = async a => { const [status, text] = await f.action(a); assert.ok(status === 204 || status === 200, a.type + ": " + status + " " + text); };
   f.as = async (who, a) => { const [status, text] = await f.action(a, who, "player"); assert.ok(status === 204 || status === 200, a.type + ": " + status + " " + text); };
   f.state = async (role = "dm", name = "Test DM") => {
     const ac = new AbortController(), r = await fetch(base + "/api/events?role=" + role + "&name=" + encodeURIComponent(name), { signal: ac.signal });
+    try {
     const reader = r.body.getReader(); let text = "";
     while (!text.includes("\n\n")) { const { value, done } = await reader.read(); if (done) break; text += Buffer.from(value).toString("utf8"); }
-    ac.abort();
     return JSON.parse(text.slice(text.indexOf("data: ") + 6, text.indexOf("\n\n"))).state;
+    } finally { ac.abort(); }
   };
   // a screen that stays connected, as the page's own connection does; query is everything after /api/events?
-  f.connect = query => new Promise((resolve, reject) => {
-    let rest = "";
-    const req = http.get(base + "/api/events?" + query, res => {
-      res.setEncoding("utf8");
-      res.on("data", chunk => {
-        rest += chunk; const i = rest.indexOf("\n\n");
-        if (i >= 0 && rest.startsWith("data: ")) { const hello = JSON.parse(rest.slice(6, i)); resolve({ hello, name: hello.you && hello.you.name, close: () => new Promise(r => { streams.delete(req); res.once("close", r); req.destroy(); }) }); }
-      });
-      res.on("error", () => {});
+  f.connect = query => guarded.connect(base+"/api/events?"+query,(res,resolve,req)=>{
+    let rest="";
+    res.setEncoding("utf8");
+    res.on("data",chunk=>{
+      rest+=chunk;const i=rest.indexOf("\n\n");
+      if(i>=0&&rest.startsWith("data: ")){
+        const hello=JSON.parse(rest.slice(6,i));
+        resolve({hello,name:hello.you&&hello.you.name,close:()=>guarded.close(req)});
+        rest="";
+      }
     });
-    req.on("error", reject); streams.add(req);
   });
   f.users = async () => { const s = await f.connect("role=dm&name=Watcher"); await s.close(); return null; };
   // A fight in a room with a known order: the names in turn order, first to last. Returns their token ids.
