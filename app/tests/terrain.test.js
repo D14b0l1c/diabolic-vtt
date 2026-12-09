@@ -150,3 +150,95 @@ test("legacy geometry saves preserve terrain, explicit empty lists remove it, an
   assert.equal(Object.hasOwn(current,"terrain"),false);
   assert.equal(writes,3);
 });
+
+test("each terrain validation refusal has its plain sentence",()=>{
+  const a=area(),circle=n=>Array.from({length:n},(_,i)=>p(.5+.4*Math.cos(i*2*Math.PI/n),.5+.4*Math.sin(i*2*Math.PI/n)));
+  for(const n of [3,32])assert.equal(T.validate([area(circle(n))])[0].points.length,n);
+  const cases=[
+    [null,"A room holds at most 64 terrain areas."],
+    [Array(65).fill(a),"A room holds at most 64 terrain areas."],
+    [[{...a,extra:true}],"Invalid terrain fields."],
+    [[area(circle(33))],"A terrain area needs 3 to 32 points."],
+    [[area(circle(2))],"A terrain area needs 3 to 32 points."],
+    [[area([p(-.1,0),p(1,0),p(0,1)])],"Terrain points must be inside the picture."],
+    [[area([p(0,0),p(1,0),p(0,0)])],"Terrain points must be distinct."],
+    [[area([p(0,0),p(1,0),p(.5,0),p(0,1)])],"Terrain edges must not overlap."],
+    [[area([p(0,0),p(1,1),p(0,1),p(1,0)])],"Terrain edges must not cross or touch each other."],
+    [[area([p(0,0),p(1,0),p(1,1),p(.5,0),p(0,1)])],"Terrain edges must not cross or touch each other."],
+    [[area([p(.1,.1),p(.100001,.1),p(.1,.100001)])],"A terrain area must have a nonzero area."],
+    [[{...a,label:"x".repeat(61)}],"A terrain label must be at most 60 characters on one line."],
+    [[{...a,label:"x\ny"}],"A terrain label must be at most 60 characters on one line."],
+    [[{...a,hazard:1}],"Terrain properties must be true or false."],
+    [[{...a,difficultTerrain:false}],"A terrain area needs at least one property."]
+  ];
+  for(const [input,message] of cases)assert.throws(()=>T.validate(input),{message});
+  assert.throws(()=>move([a],p(.1,.1),p(.2,.2),.49),{message:"Invalid terrain token size."});
+  assert.equal(T.validate([area(box(),{label:"  lava  "})])[0].label,"lava");
+  assert.equal(T.validate([area(box(),{label:"x".repeat(60)})])[0].label.length,60);
+});
+test("diagonal clip without endpoint contact and a large token corner alone",()=>{
+  const a=[area()];
+  assert.deepEqual(move(a,p(.15,.65),p(.65,.15)),[{index:0,starts:false,ends:false,enters:false,leaves:false,crosses:true}]);
+  assert.deepEqual(T.areasAt(a,p(.3,.3)),[]);
+  assert.deepEqual(move(a,p(.1,.1),p(.3,.3),2),[{index:0,starts:false,ends:true,enters:true,leaves:false,crosses:false}]);
+  assert.deepEqual(move(a,p(.1,.1),p(.3,.3),1),[]);
+});
+test("unnamed hazards and several distinct labels produce one advisory",()=>{
+  const msg=areas=>T.message({areas,grid,from:p(.1,.5),to:p(.9,.5)});
+  const hazard=label=>area(box(),{difficultTerrain:false,hazard:true,...(label?{label}:{})});
+  assert.equal(msg([hazard()]),"You have encountered a hazard.");
+  assert.equal(msg([hazard("lava"),hazard("spikes"),hazard("lava")]),"You have encountered a hazard: lava, spikes.");
+  assert.equal(msg([hazard("lava"),hazard()]),"You have encountered a hazard: lava (and an unnamed hazard).");
+});
+test("accepted hazard entry is private and wall refusal takes precedence",()=>{
+  const terrain=[area(box(),{difficultTerrain:false,hazard:true,label:"lava"})];
+  const h=setup({terrain}),route=between('  if (p === "/api/action"','  if (p === "/api/hero-preview"');
+  const dispatch=new Function("p","req","res","act","body",route);
+  const response=()=>({status:null,data:null,writeHead(status){this.status=status;},end(data){this.data=data;}});
+  const send=(h,res)=>dispatch("/api/action",{method:"POST"},res,h.act,(req,limit,cb)=>cb(JSON.stringify({...h.request,x:.55})));
+  const mover=response(),other=response();send(h,mover);
+  assert.equal(mover.status,200);assert.deepEqual(JSON.parse(mover.data),{message:"You have encountered a hazard: lava."});
+  assert.equal(h.token.x,.55);assert.equal(other.data,null);
+  assert.ok(!JSON.stringify(h.broadcasts).includes("lava"));
+  const dm=setup({terrain,role:"dm"}),dmReply=response();send(dm,dmReply);
+  assert.equal(dmReply.status,204);assert.equal(dm.token.x,.55);
+  const blocked=setup({terrain,walls:[{a:p(.35,0),b:p(.35,1)}]}),refusal=response();send(blocked,refusal);
+  assert.deepEqual(JSON.parse(refusal.data),{message:"A wall is in the way."});assert.equal(blocked.token.x,.15);
+});
+test("player state and catalog omit stored terrain definitions",()=>{
+  const terrain=[area(box(),{hazard:true,label:"private lava marker"})];
+  const saved={...config(),terrain};
+  const state={map,terrain,configuration:saved,sheets:[],grid:{},gridStyle:{},groups:[],tokens:[],init:{},encounterRolls:[],campaign:{round:1},sent:[]};
+  const catalog=()=>({maps:[{url:map,name:"Room",width:1000,height:1000}],doors:[]});
+  const empty=()=>({}),list=()=>[];
+  const view=new Function("state","playerSheets","teamsView","carriedLightsFor","pinsFor","drawingsFor","isMonster","playerInit","playerExpedition",
+    between("function viewFor(","function send(c,")+"\nreturn viewFor;")(state,list,empty,empty,empty,empty,()=>false,empty,empty);
+  const cat=new Function("catalog",between("function catalogFor(","function broadcastCatalog(")+"\nreturn catalogFor;")(catalog);
+  for(const payload of [view({name:"Mover",dm:false},null),cat({dm:false})]){
+    const raw=JSON.stringify(payload);
+    for(const key of ["terrain","difficultTerrain","obscured","hazard","private lava marker"])assert.ok(!raw.includes(key),key);
+  }
+});
+test("server export and import apply terrain through ordinary save validation",()=>{
+  const saved=C.validateEnvelope({...config(),terrain:[area(box(),{hazard:true,label:"lava"})]});
+  let raw=JSON.stringify(saved),writes=0;
+  const io={existsSync:()=>true,readFileSync:()=>Buffer.from(raw)};
+  const api=new Function("catalog","MapConfiguration","MapSetupBundle","readMapConfigFile","mapConfigFile","checkedMapSave","fs","mapGridText","writeMapConfiguration","mapConfigChanged",
+    between("function mapSetupsExport(","// ----- how far")+"\nreturn {mapSetupsExport,mapSetupsPlan,mapSetupsApply};")(
+    ()=>({maps:[{url:map,name:"Room"}]}),C,B,()=>raw,()=>"/room.json",(url,c)=>C.validateEnvelope(c,url),io,()=>"",
+    (url,c)=>{raw=JSON.stringify(C.validateEnvelope(c,url));writes++;},()=>{});
+  const exported=api.mapSetupsExport();
+  raw=JSON.stringify(config());
+  const plan=api.mapSetupsPlan(exported);
+  assert.deepEqual(plan.answer.problems,[]);assert.equal(plan.jobs.length,1);
+  api.mapSetupsApply(plan.jobs);
+  assert.equal(writes,1);assert.equal(raw,JSON.stringify(saved));assert.equal(api.mapSetupsExport(),exported);
+});
+test("ordinary room uses the actual save serializer without changing old bytes",()=>{
+  const old=config(),bytes=JSON.stringify(old);let raw;
+  const write=new Function("MapConfiguration","mapConfigFile","fs","Buffer",between("function writeMapConfiguration(","// The checks of a save")+"\nreturn writeMapConfiguration;")(C,()=>"/room.json",{
+    writeFileSync(file,text){raw=text;},renameSync(){},unlinkSync(){}
+  },Buffer);
+  write(map,C.resolveConfiguration(map,()=>bytes,()=>null).configuration);
+  assert.equal(raw,bytes);write(map,{...old,terrain:[]});assert.equal(raw,bytes);
+});
