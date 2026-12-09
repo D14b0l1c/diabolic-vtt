@@ -222,6 +222,7 @@
     const d=room?.doorDetails;
     return "Secret doors: "+(whole(d?.secret)?d.secret:"?")+"; Locked doors: "+(whole(d?.locked)?d.locked:"?")+".";
   }
+  function lightsOutLine(room){return "Lights currently put out: "+(whole(room?.lightsOut)?room.lightsOut:"unknown")+".";}
   function roomReport(room,entry,includeWarning=true){
     const steps=list(room&&room.steps),lines=["Room setup report: "+String(room&&room.name||"")];
     if(includeWarning)lines.push(REPORT_WARNING,FINDINGS_EXPLANATION);
@@ -237,6 +238,13 @@
         for(const d of list(room?.doorDetails?.hidden))if(d&&typeof d.id==="string")
           lines.push("- "+d.id+": "+(Number.isInteger(d.between)&&Number.isInteger(d.from)&&Number.isInteger(d.to)&&(d.axis==="vertical"||d.axis==="horizontal")?"between "+(d.axis==="vertical"?"column ":"row ")+d.between+" and "+(d.axis==="vertical"?"column ":"row ")+(d.between+1)+", "+(d.axis==="vertical"?"rows ":"columns ")+d.from+" to "+d.to+".":"grid location unavailable."));
       }
+      if(key==="lights"){
+        lines.push(lightsOutLine(room));
+        for(const l of list(room?.lightDetails))if(l&&typeof l.id==="string"){
+          const location=whole(l.col)&&l.col>0&&whole(l.row)&&l.row>0?"column "+l.col+", row "+l.row:"grid location unavailable";
+          lines.push("- "+l.id+": "+location+"; bright "+l.brightFeet+" ft; dim "+l.dimFeet+" ft.");
+        }
+      }
     }
     const f=findingsCell(room&&room.findings,room&&room.setupState);
     lines.push("Findings: "+(f.text==="?"||f.text==="–"?f.title:f.text));
@@ -246,7 +254,7 @@
   function allRoomsReport(answer,filter="all"){
     const maps=list(answer&&answer.maps).filter(m=>m&&typeof m==="object"),sums=list(answer&&answer.summary&&answer.summary.maps);
     return [[overall(answer),REPORT_WARNING,coverageLine(answer),stepSummary(answer),readinessReport(answer),FINDINGS_EXPLANATION,filterNote(answer,filter)].filter(Boolean).join("\n"),...maps.map(m=>m.findings===null||m.findings===undefined?
-      String(m.name||"")+": "+findingsCell(m.findings,m.setupState).title+(m.setupState==="unreadable"?" (Unreadable)":m.setupState==="missing"?"":" (Setup state unknown)")+"\n"+doorCountLine(m):
+      String(m.name||"")+": "+findingsCell(m.findings,m.setupState).title+(m.setupState==="unreadable"?" (Unreadable)":m.setupState==="missing"?"":" (Setup state unknown)")+"\n"+doorCountLine(m)+"\n"+lightsOutLine(m):
       roomReport(m,sums.find(s=>s&&s.map===m.map),false))].join("\n\n");
   }
   function overall(answer){

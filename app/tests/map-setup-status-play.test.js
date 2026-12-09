@@ -63,7 +63,7 @@ test("the DM is told every map in the order of the map list, with the steps of a
   assert.deepEqual(Object.keys(answer), ["maps", "summary"]);
   assert.deepEqual(listed.map(m => m.url), [HALL, OTHER, own], "the map list");
   assert.deepEqual(answer.maps.map(m => [m.map, m.name]), listed.map(m => [m.url, m.name]), "the same maps, order and names");
-  assert.deepEqual(answer.maps.map(m => Object.keys(m)), answer.maps.map(() => ["map", "name", "steps", "findings", "setupState", "setupSource", "doorDetails"]));
+  assert.deepEqual(answer.maps.map(m => Object.keys(m)), answer.maps.map(() => ["map", "name", "steps", "findings", "setupState", "setupSource", "doorDetails", "lightsOut", "lightDetails"]));
   // the hall: 1000 x 1000 with the 20 squares across the DM chose
   const [start, other, cellar] = answer.maps.map(m => m.steps), state = f.watcher.state();
   assert.deepEqual(start.map(s => [s.key, s.done, s.count]), [["grid", true, 1], ["outerWalls", true, 4], ["innerWalls", true, 2], ["doors", true, 2], ["lights", true, 1],
@@ -78,6 +78,8 @@ test("the DM is told every map in the order of the map list, with the steps of a
   assert.deepEqual(answer.maps.map(m => m.setupState), ["readable", "missing", "readable"]);
   assert.deepEqual(answer.maps.map(m => m.setupSource), ["override", null, "override"]);
   assert.deepEqual(answer.maps.map(m => m.doorDetails), [{secret:1,locked:1,hidden:[{id:"hall-hidden",axis:"horizontal",between:6,from:5,to:6}]},null,{secret:0,locked:0,hidden:[]}]);
+  assert.deepEqual(answer.maps.map(m=>m.lightsOut),[0,null,0]);
+  assert.deepEqual(answer.maps.map(m=>m.lightDetails),[[{id:"hall-lamp",col:5,row:11,brightFeet:15,dimFeet:35}],null,[]]);
   assert.deepEqual(cellar.map(s => [s.key, s.done, s.count]), [["grid", false, 0], ["outerWalls", false, 0], ["innerWalls", false, 0], ["doors", false, 0], ["lights", false, 0],
     ["ambient", true, 1], ["oneWay", false, 0], ["vision", false, 0], ["pins", false, 0], ["areas", false, 0], ["terrain", false, 0]]);
   assert.deepEqual(byKey(cellar).oneWay, { key: "oneWay", done: false, count: 0, note: "Not needed for this room", notNeeded: true });
@@ -127,7 +129,7 @@ test("a damaged setup leaves dependent steps not set up and independent steps in
   for (const damage of ["{ not a setup", JSON.stringify(envelope(HALL, {})), JSON.stringify({ ...envelope(OTHER, {}), version: 7 }), ""]) {
     fs.writeFileSync(f.configFile(OTHER), damage);
     const answer = await told(f);
-    assert.deepEqual(answer.maps[1], { map: OTHER, name: good.maps[1].name, steps: NOT_SET, findings: null, setupState: "unreadable", setupSource: null, doorDetails: null }, damage);
+    assert.deepEqual(answer.maps[1], { map: OTHER, name: good.maps[1].name, steps: NOT_SET, findings: null, setupState: "unreadable", setupSource: null, doorDetails: null, lightsOut: null, lightDetails: null }, damage);
     assert.deepEqual(answer.maps[0], good.maps[0], damage);
     assert.deepEqual(answer.summary, good.summary, damage);
     assert.equal(fs.readFileSync(f.configFile(OTHER), "utf8"), damage, "the damaged file is left as it is");
@@ -471,7 +473,7 @@ test("all-rooms report keeps the overall line first, one warning and table order
   const expected=[UI.overall(answer)+"\n"+warning+"\nCoverage: 2 rooms set up; 0 rooms not set up yet; 1 room unreadable; 1 room using this game’s saved setup; 1 room using the campaign’s shipped setup.\n"+expectedStepSummary(answer)+"\n"+expectedReadiness(answer)+"\nFindings are likely mistakes in the saved setup; Check this room in the editor gives fuller advice for one room.",
     UI.roomReport(answer.maps[0],answer.summary.maps[0],false),
     UI.roomReport(answer.maps[1],answer.summary.maps[1],false),
-    "Attic: No readable room setup. (Unreadable)\nSecret doors: ?; Locked doors: ?."].join("\n\n");
+    "Attic: No readable room setup. (Unreadable)\nSecret doors: ?; Locked doors: ?.\nLights currently put out: unknown."].join("\n\n");
   assert.equal(UI.allRoomsReport(answer),expected);
   assert.equal(UI.allRoomsReport(answer).split(warning).length,2);
   assert.equal(UI.allRoomsReport({maps:[],summary:{maps:[],done:0,total:0}}),"This game has no maps.\n"+warning+"\nCoverage: 0 rooms set up; 0 rooms not set up yet; 0 rooms unreadable; 0 rooms using this game’s saved setup; 0 rooms using the campaign’s shipped setup.\n"+expectedStepSummary({maps:[]})+"\n"+expectedReadiness({maps:[]})+"\nFindings are likely mistakes in the saved setup; Check this room in the editor gives fuller advice for one room.");
@@ -1303,4 +1305,71 @@ test("hidden-door filter and reports retain counts, ids and unavailable location
   assert.equal(p.calls.length,1);
   await p.press();assert.equal(p.show.value,"hiddenDoors");
   assert.equal(p.calls.length,2);
+});
+
+test("status reports saved light locations and current extinguished count for the effective setup only",async t=>{
+  const f=await fixture(t,{configuration:null});
+  const root=path.dirname(f.data),dir=path.join(root,"content","content","map-configs");
+  fs.mkdirSync(dir,{recursive:true});
+  const shipped=path.join(dir,Configuration.campaignFilename(HALL));
+  const image=path.join(root,"content","Lairs","images","00 Start map.png");
+  const bytes=fs.readFileSync(image);bytes.writeUInt32BE(500,20);fs.writeFileSync(image,bytes);
+  const lamp=(x,y,brightFeet,dimFeet)=>({position:{x,y},brightFeet,dimFeet});
+  const campaign=envelope(HALL,{lights:[lamp(.225,.55,15,35),lamp(.825,.85,0,20)]},{lightIds:["shipped-lamp","shipped-glow"]});
+  fs.writeFileSync(shipped,JSON.stringify(campaign));
+  await f.restart();
+  const read=async()=> (await told(f)).maps.find(m=>m.map===HALL);
+  const change=async(body,headers=DM)=>{
+    const response=await fetch(f.base+"/api/room-light-state",{method:"POST",headers:{...headers,"Content-Type":"application/json"},body:JSON.stringify({map:HALL,...body})});
+    assert.equal(response.status,200,await response.clone().text());return response.json();
+  };
+  let room=await read();
+  assert.equal(room.setupSource,"campaign");assert.equal(room.lightsOut,0);
+  const expected=[{id:"shipped-lamp",col:5,row:6,brightFeet:15,dimFeet:35},{id:"shipped-glow",col:17,row:9,brightFeet:0,dimFeet:20}];
+  assert.deepEqual(room.lightDetails,expected);
+  const before=room.steps;
+  assert.deepEqual((await change({mode:"set",ids:["shipped-lamp"],lit:false})).extinguished,["shipped-lamp"]);
+  room=await read();assert.equal(room.lightsOut,1);assert.deepEqual(room.lightDetails,expected);assert.deepEqual(room.steps,before);
+  await change({mode:"allOut"});room=await read();assert.equal(room.lightsOut,2);
+  await change({mode:"relightAll"});room=await read();assert.equal(room.lightsOut,0);
+  await change({mode:"set",ids:["shipped-lamp"],lit:false});
+  await f.restart();room=await read();assert.equal(room.lightsOut,1);
+  const override=envelope(HALL,{lights:[lamp(.225,.55,10,25),lamp(.001,.001,5,10)]},{lightIds:["override-lamp","margin-lamp"]});
+  override.grid={squareSizePx:40,offsetXPx:10,offsetYPx:10};
+  await f.config({type:"save",url:HALL,configuration:override});
+  room=await read();assert.equal(room.setupSource,"override");assert.equal(room.lightsOut,0);
+  assert.deepEqual(room.lightDetails,[{id:"override-lamp",col:6,row:7,brightFeet:10,dimFeet:25},{id:"margin-lamp",col:null,row:null,brightFeet:5,dimFeet:10}]);
+  await change({mode:"allOut"});room=await read();assert.equal(room.lightsOut,2);
+  fs.writeFileSync(f.configFile(HALL),"{");
+  room=await read();assert.equal(room.setupSource,"campaign");assert.equal(room.lightsOut,0);assert.deepEqual(room.lightDetails,expected);
+  await f.dm({type:"grid",url:HALL,cols:0});
+  room=await read();assert.deepEqual(room.lightDetails,expected.map(l=>({...l,col:null,row:null})));
+  const screens=await f.players();
+  for(const [,headers] of NOBODY){
+    const response=await asked(f,headers);assert.equal(response.status,403);assert.equal(await response.text(),"DM connection required");
+  }
+  for(const screen of Object.values(screens)){
+    assert.ok(!screen.raw.includes("lightDetails"));assert.ok(!screen.raw.includes("lightsOut"));
+  }
+  assert.deepEqual(JSON.parse(fs.readFileSync(shipped,"utf8")),campaign);
+  fs.writeFileSync(shipped,"{");room=await read();assert.equal(room.lightsOut,null);assert.equal(room.lightDetails,null);
+  fs.unlinkSync(shipped);fs.unlinkSync(f.configFile(HALL));room=await read();assert.equal(room.setupState,"missing");assert.equal(room.lightsOut,null);assert.equal(room.lightDetails,null);
+});
+test("room and all-rooms reports list saved light ids, squares, radii and current out counts",async()=>{
+  const maps=ANSWER.maps.map((m,i)=>({...m,lightsOut:i===0?1:i===1?0:null,lightDetails:i===0?[{id:"torch-a",col:5,row:6,brightFeet:15,dimFeet:35},{id:"glow-b",col:null,row:null,brightFeet:0,dimFeet:20}]:i===1?[]:null}));
+  const answer={...ANSWER,maps},p=page({answer:[200,answer]});await p.press();
+  const expected=["Lights currently put out: 1.","- torch-a: column 5, row 6; bright 15 ft; dim 35 ft.","- glow-b: grid location unavailable; bright 0 ft; dim 20 ft."].join("\n");
+  const report=UI.roomReport(maps[0],null);
+  assert.ok(report.includes(expected));assert.match(report,/Lights: [^\n]+\nLights currently put out: 1\./);
+  assert.ok(UI.roomReport(maps[1],null).includes("Lights currently put out: 0."));
+  assert.ok(UI.roomReport(maps[2],null).includes("Lights currently put out: unknown."));
+  const hall=p.rows()[1];hall.children.at(-1).children[1].onclick();
+  assert.ok(p.rows()[2].children[0].children[0].value.includes(expected));
+  const panel=p.block.children[3];panel.children[0].onclick();
+  assert.ok(panel.children[1].value.includes(expected));
+  assert.ok(panel.children[1].value.includes("Attic: No readable room setup. (Unreadable)\nSecret doors: ?; Locked doors: ?.\nLights currently put out: unknown."));
+  p.show.value="unreadable";p.show.onchange();assert.ok(panel.children[1].value.includes(expected));
+  assert.equal(p.calls.length,1);
+  p.answer=[200,{...answer,maps:maps.map((m,i)=>i===0?{...m,lightsOut:0}:m)}];
+  await p.press();panel.children[0].onclick();assert.ok(!panel.children[1].value.includes("Lights currently put out: 1."));
 });
