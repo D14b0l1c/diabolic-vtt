@@ -2468,16 +2468,27 @@ function mapSetupsStatus() {
     let doorDetails=null;
     if(config){
       // The saved calibration takes precedence, just as in the grid step.
-      // Round the door midpoint to the nearest grid crossing (zero-based).
+      // Locate the nearest grid line and the one-based squares along its span.
       const g=s.steps.find(x=>x.key==="grid")?.done
         ? MapGrid.createGrid(m.width,m.height,config.grid?30:cols,config.grid) : null;
       const doors=config.vision.doors;
       const hidden=doors.flatMap((d,i)=>{
         if(d.secret!==true)return [];
-        const x=(d.a.x+d.b.x)/2,y=(d.a.y+d.b.y)/2;
-        return [{id:config.doorIds[i],
-          col:g?Math.round((x*g.width-g.offsetXPx)/g.squareSizePx):null,
-          row:g?Math.round((y*g.height-g.offsetYPx)/g.squareSizePx):null}];
+        const id=config.doorIds[i];
+        const unknown={id,axis:null,between:null,from:null,to:null};
+        if(!g)return [unknown];
+        const point=p=>({x:(p.x*g.width-g.offsetXPx)/g.squareSizePx,y:(p.y*g.height-g.offsetYPx)/g.squareSizePx});
+        const a=point(d.a),b=point(d.b);
+        // For diagonal doors use the dominant physical axis.
+        const vertical=Math.abs(b.y-a.y)>Math.abs(b.x-a.x);
+        const cross=vertical?"x":"y",along=vertical?"y":"x";
+        const between=Math.round((a[cross]+b[cross])/2);
+        const lastAcross=vertical?g.lastCol:g.lastRow,lastAlong=vertical?g.lastRow:g.lastCol;
+        // Endpoints on a crossing delimit the squares, not the next square.
+        const start=Math.round(Math.min(a[along],b[along])),end=Math.round(Math.max(a[along],b[along]));
+        const from=Math.max(1,start+1),to=Math.min(lastAlong+1,Math.max(start+1,end));
+        if(between<1||between>lastAcross||from>to)return [unknown];
+        return [{id,axis:vertical?"vertical":"horizontal",between,from,to}];
       });
       doorDetails={secret:hidden.length,locked:doors.filter(d=>d.locked===true).length,hidden};
     }
