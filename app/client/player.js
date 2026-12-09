@@ -104,7 +104,7 @@ function renderMyHero() {
     `<button data-pick="${esc(x.id)}" class="${x.id === s.id ? "on" : ""}" title="${x.id === s.id ? "You are playing this hero" : "Switch to " + esc(x.name)}"><span>${esc(x.name)}${x.id === s.id ? " (playing)" : ""}${turnMark(x)}</span><small>${HeroCues.heroLine(x, catalog.maps, me.name).slice(0, 2).map(esc).join(" · ")}</small>${grp(x)}</button>`).join("")}</div>` : "";
   // which group this hero is in and where it is going: "Group 2 with Hero C → Door 9: Haunted Doll House"
   const line = Expedition.groupLine(state, s.id), group = line ? `<div class="mh-group"><b>${esc(Expedition.roundLabel((state.campaign || {}).round))}</b><span>${esc(line)}</span></div>` : "";
-  const need = HeroCues.initNeed(state, s), myTurn = up.has(s.id);
+  const need = s.owner===me.name?HeroCues.initNeed(state,s):{need:"other"}, myTurn = up.has(s.id);
   const pct = Math.max(0, Math.min(100, 100 * s.hp / s.hpMax)), it = (state.init || {})[viewMap()], comps = SheetRoles.companions(s, sheets);
   box.innerHTML = `${strip}${group}
     <div class="mh-card">${heroPic(s, "mh-pic")}<div><b class="mh-name">${esc(s.name)}</b><small>${esc(s.cls || "Hero")}${s.classes ? "" : ` · Level ${s.level}`} · Armor ${s.ac}</small></div></div>
@@ -123,7 +123,7 @@ function renderMyHero() {
     <p class="hint">The DM says which one, like "roll a Dexterity ${mhSave ? "saving throw" : "check"}". Tap it. ${mhAdv ? `<b>${mhAdv === "adv" ? "Advantage" : "Disadvantage"} is on for your next roll</b>: two d20s, keep the ${mhAdv === "adv" ? "higher" : "lower"}.` : "Only pick Advantage or Disadvantage when the DM says so."}</p>
     <h3>Fight</h3>
     ${myTurn ? `<button class="mh-big go" data-a="endTurn">End my turn</button>` : ""}
-    ${need.need === "rolled" ? `<p class="mh-init">Initiative: <b>${need.value}</b> <small>(you are in the turn order)</small></p>`
+    ${need.need === "other" ? "" : need.need === "rolled" ? `<p class="mh-init">Initiative: <b>${need.value}</b> <small>(you are in the turn order)</small></p>`
       : need.need === "ask" ? `<button class="mh-big go" data-a="init">Roll initiative <small>(the DM is waiting for your roll)</small></button>`
       : need.need === "join" ? `<button class="mh-big" data-a="init">Roll initiative <small>(join the fight)</small></button>`
       : `<button class="mh-big" data-a="init">Roll initiative <small>(practice roll: no fight yet)</small></button>`}
@@ -176,6 +176,7 @@ $("#myHero").addEventListener("click", e => {
   if (d.die) return send({ type: "roll", expr: "1" + d.die });
   if (d.abil) { const n = ABILS.find(x => x[0] === d.abil)[1];
     return d20(s, heroBonus(s, d.abil, mhSave), `${n} ${mhSave ? "save" : "check"}`); }
+  if (a === "init" && s.owner!==me.name) return;
   if (a === "init") { // into the room's tracker when the DM has one open (the server rolls d20 + the same modifier); otherwise a plain roll in the chat
     const need = HeroCues.initNeed(state, s).need;
     if (need === "ask" || need === "join") return send({ type: "initMine", sheetId: s.id });
