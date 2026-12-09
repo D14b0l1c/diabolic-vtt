@@ -21,12 +21,15 @@ function fixture({speed=30,role,companion=false,waiting=false,combat=true,terrai
  const move=(x,y=.5,who="Mover",role="player")=>act({type:"move",id:token.id,who,role,x,y});
  return {state,token,sheet,tracker,entry,next,ledger,owner,move,broadcasts,act};
 }
-test("ordinary active moves accumulate silently until exceeding speed, then warn privately on each further move",()=>{
+test("ordinary active moves accumulate silently until exceeding speed, then warn privately only after another thirty feet",()=>{
  const h=fixture();
  assert.equal(h.move(.3),undefined);assert.equal(h.move(.7),undefined);
  assert.deepEqual(h.move(.8),{message:"You have moved 35 of your 30 feet this turn."});
- assert.deepEqual(h.move(.9),{message:"You have moved 40 of your 30 feet this turn."});
+ assert.equal(h.move(.9),undefined);
  assert.equal(h.token.x,.9);assert.equal(h.move(.9),undefined);
+ assert.equal(h.move(.5),undefined);
+ assert.deepEqual(h.move(.4),{message:"You have moved 65 of your 30 feet this turn."});
+ assert.equal(h.move(.3),undefined);
  for(const raw of h.broadcasts)assert.doesNotMatch(raw,/You have moved|costFeet|combatMovement/);
  assert.doesNotMatch(JSON.stringify(h.state),/You have moved|costFeet|combatMovement/);
 });
@@ -74,7 +77,7 @@ test("reordering initiative without changing active entry retains the allowance;
  h.state.init[other]={round:1,turn:0,order:[{tokenId:t.id}]};
  assert.equal(h.ledger.add(h.state,t,"Mover",h.owner,30),null);
  assert.equal(h.ledger.add(h.state,t,"Mover",h.owner,5),"You have moved 35 of your 30 feet this turn.");
- assert.deepEqual(h.move(.9),{message:"You have moved 40 of your 30 feet this turn."});
+ assert.equal(h.move(.9),undefined);
 });
 test("hero default speed and zero speed; companions use their own speed or are untracked",()=>{
  const defaulted=fixture();delete defaulted.sheet.speed;assert.deepEqual(defaulted.move(.8),{message:"You have moved 35 of your 30 feet this turn."});
@@ -92,4 +95,42 @@ test("HTTP action response is the only movement allowance disclosure",()=>{
  assert.equal(mover.status,200);assert.deepEqual(JSON.parse(mover.data),{message:"You have moved 15 of your 10 feet this turn."});
  assert.equal(other.data,null);assert.ok(h.broadcasts.every(raw=>!raw.includes("You have moved")));
  assert.match(source,/function broadcastState\(\) \{ if\(typeof combatMovement!=="undefined"\)combatMovement.reconcile\(state\)/);
+});
+
+test("warning interval uses exact weighted feet, skips intermediate moves and resets next turn",()=>{
+ const h=fixture(),add=n=>h.ledger.add(h.state,h.token,"Mover",h.owner,n);
+ assert.equal(add(30),null);
+ assert.equal(add(.25),"You have moved 31 of your 30 feet this turn.");
+ assert.equal(add(29.75),null);
+ assert.equal(add(.25),"You have moved 61 of your 30 feet this turn.");
+ assert.equal(add(65),"You have moved 126 of your 30 feet this turn.");
+ assert.equal(add(5),null);
+ h.tracker.round++;h.ledger.reconcile(h.state);
+ assert.equal(add(31),"You have moved 31 of your 30 feet this turn.");
+});
+test("saved exact movement and warning checkpoint survive a restart; stale records do not",()=>{
+ const h=fixture(),add=n=>h.ledger.add(h.state,h.token,"Mover",h.owner,n);
+ assert.equal(add(35.25),"You have moved 36 of your 30 feet this turn.");
+ assert.equal(add(10),null);
+ const saved=JSON.parse(JSON.stringify(h.ledger.snapshot(h.state)));
+ const state=JSON.parse(JSON.stringify(h.state)),token=state.tokens[0],ledger=Combat.create();
+ ledger.restore(state,saved);
+ assert.equal(ledger.remaining(state,token,"Mover",()=>null),0);
+ assert.equal(ledger.add(state,token,"Mover",()=>null,19.75),null);
+ assert.equal(ledger.add(state,token,"Mover",()=>null,.25),"You have moved 66 of your 30 feet this turn.");
+ assert.equal(ledger.snapshot(state)[0].feet,65.25);
+ state.init[map].round++;ledger.reconcile(state);
+ assert.equal(ledger.remaining(state,token,"Mover",()=>null),30);
+});
+test("legacy or mismatched saved turn is unknown until initiative advances",()=>{
+ const h=fixture();
+ for(const saved of [undefined,[],[{map,tokenId:"other",round:1,feet:10,warnedAt:null}]]){
+  const state=JSON.parse(JSON.stringify(h.state)),token=state.tokens[0],ledger=Combat.create();
+  ledger.restore(state,saved);
+  assert.equal(ledger.remaining(state,token,"Mover",()=>null),null);
+  assert.equal(ledger.add(state,token,"Mover",()=>null,100),null);
+  assert.deepEqual(ledger.snapshot(state),[]);
+  state.init[map].round++;ledger.reconcile(state);
+  assert.equal(ledger.remaining(state,token,"Mover",()=>null),30);
+ }
 });

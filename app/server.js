@@ -351,7 +351,13 @@ function forgetExplored(map, heroId) {
   return () => { explored = before; };
 }
 // the game as it is written to disk
-const stateText = () => JSON.stringify(Object.keys(explored.maps).length ? { ...state, exploration: ExplorationStore.toJSON(explored) } : state);
+// Movement history is server-private, saved atomically with initiative.
+combatMovement.restore(state,state.movementLedger);
+delete state.movementLedger;
+const stateText = () => {
+  const movementLedger=combatMovement.snapshot(state);
+  return JSON.stringify({...state,...(Object.keys(explored.maps).length?{exploration:ExplorationStore.toJSON(explored)}:{}),...(movementLedger.length?{movementLedger}:{})});
+};
 // a hero with no picture gets a lettered token: first letter of the name, colour picked from the name
 const letterUrl = PictureUrl.letterUrl;
 // Pictures saved before addresses were checked (engine/picture-url.js): a token whose picture is not one the tabletop serves
