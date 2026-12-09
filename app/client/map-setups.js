@@ -87,7 +87,7 @@
     }
     return "The basic setup steps are complete; review any findings and optional features as needed.";
   }
-  const FILTERS=Object.freeze([["all","All rooms"],["work","Needs work"],["findings","With findings"],["unreadable","Unreadable"],["missing","Not set up yet"]].map(Object.freeze));
+  const FILTERS=Object.freeze([["all","All rooms"],["work","Needs work"],["findings","With findings"],["unreadable","Unreadable"],["missing","Not set up yet"],["readable","Set up"]].map(Object.freeze));
   function matchesRoom(room,filter){
     if(filter==="work")return NEXT.some(([key])=>{
       const s=list(room&&room.steps).find(x=>x&&x.key===key);
@@ -96,6 +96,7 @@
     if(filter==="findings")return Array.isArray(room&&room.findings)&&room.findings.length>0;
     if(filter==="unreadable")return room?.setupState==="unreadable";
     if(filter==="missing")return room?.setupState==="missing";
+    if(filter==="readable")return room?.setupState==="readable";
     return true;
   }
   // Navigate in the full checked map order, independent of the visible filter.
@@ -121,6 +122,20 @@
       case "unreadable":return "Unreadable";
       default:return "Setup state unknown";
     }
+  }
+  const COVERAGE=Object.freeze([["readable","set up"],["missing","not set up yet"],["unreadable","unreadable"]].map(Object.freeze));
+  function coverage(answer){
+    const maps=list(answer&&answer.maps).filter(m=>m&&typeof m==="object");
+    const entries=COVERAGE.map(([filter,label])=>{
+      const count=maps.filter(m=>matchesRoom(m,filter)).length;
+      return {filter,count,text:rooms(count)+" "+label};
+    });
+    const unknown=maps.length-entries.reduce((sum,e)=>sum+e.count,0);
+    return {entries,unknownText:unknown?rooms(unknown)+" with unknown setup state":""};
+  }
+  function coverageLine(answer){
+    const {entries,unknownText}=coverage(answer);
+    return "Coverage: "+[...entries.map(e=>e.text),unknownText].filter(Boolean).join("; ")+".";
   }
   // A null sort value is unknown and stays last in either direction.
   function sortedRooms(answer,key,reverse=false){
@@ -172,7 +187,7 @@
   }
   function allRoomsReport(answer,filter="all"){
     const maps=list(answer&&answer.maps).filter(m=>m&&typeof m==="object"),sums=list(answer&&answer.summary&&answer.summary.maps);
-    return [[overall(answer),REPORT_WARNING,FINDINGS_EXPLANATION,filterNote(answer,filter)].filter(Boolean).join("\n"),...maps.map(m=>m.findings===null||m.findings===undefined?
+    return [[overall(answer),REPORT_WARNING,coverageLine(answer),FINDINGS_EXPLANATION,filterNote(answer,filter)].filter(Boolean).join("\n"),...maps.map(m=>m.findings===null||m.findings===undefined?
       String(m.name||"")+": "+findingsCell(m.findings,m.setupState).title+(m.setupState==="unreadable"?" (Unreadable)":m.setupState==="missing"?"":" (Setup state unknown)"):
       roomReport(m,sums.find(s=>s&&s.map===m.map),false))].join("\n\n");
   }
@@ -182,7 +197,7 @@
     const unsure=maps.some(m=>STEPS.some(([key])=>cell(list(m&&m.steps).find(s=>s&&s.key===key)).text==="?"));
     return "Overall: "+(progress(sum)||"?")+" steps done in "+rooms(maps.length)+"."+(unsure?" A ? is a step that could not be checked; it is not counted.":"");
   }
-  return Object.freeze({MAX_BYTES,FILE:"map-setups.json",summary,canLoad,question,result,blocked,tooBig,STEPS,SHORT_HEADINGS,cell,findingsCell,FINDINGS_EXPLANATION,setupStateLabel,sortedRooms,sortDescription,progress,nextStep,FILTERS,matchesRoom,workRoom,filterNote,roomReport,allRoomsReport,overall});
+  return Object.freeze({MAX_BYTES,FILE:"map-setups.json",summary,canLoad,question,result,blocked,tooBig,STEPS,SHORT_HEADINGS,cell,findingsCell,FINDINGS_EXPLANATION,setupStateLabel,coverage,coverageLine,sortedRooms,sortDescription,progress,nextStep,FILTERS,matchesRoom,workRoom,filterNote,roomReport,allRoomsReport,overall});
 });
 
 // ---------- the page ----------
@@ -265,6 +280,14 @@
   navNote.setAttribute("role","status");
   nav.append(previous,next,navNote);control.append(nav);
   const sortNote=make("small","");sortNote.setAttribute("role","status");sortNote.hidden=true;control.append(sortNote);
+  const coverageBar=document.createElement("div"),coverageTitle=make("span","Coverage: "),coverageUnknown=make("span","");
+  coverageBar.hidden=true;coverageBar.setAttribute("aria-label","Room setup coverage");
+  const coverageButtons=MapSetupsUI.coverage(null).entries.map(({filter})=>{
+    const b=make("button","");b.type="button";b.className="mini";b.disabled=true;
+    b.onclick=()=>{if(dm()&&!check.disabled&&reportAnswer){select.value=filter;applyFilter();}};
+    return b;
+  });
+  coverageBar.append(coverageTitle,...coverageButtons,coverageUnknown);control.append(coverageBar);
   // Keep the controls outside the sideways-scrolling table in the real page.
   const tableBox=table.parentNode===total.parentNode?table:table.parentNode;
   total.parentNode.insertBefore(control,tableBox);
@@ -342,6 +365,19 @@
     }
     sortHeaders.push({th,keys});return th;
   }
+  function updateCoverage(){
+    coverageBar.hidden=!dm()||!checkedAnswer;
+    if(!checkedAnswer){
+      for(const b of coverageButtons){b.textContent="";b.disabled=true;b.setAttribute("aria-pressed","false");}
+      coverageUnknown.textContent="";return;
+    }
+    const {entries,unknownText}=MapSetupsUI.coverage(checkedAnswer);
+    entries.forEach(({filter,text},i)=>{
+      const b=coverageButtons[i];b.textContent=text;b.disabled=!reportAnswer||!dm();
+      b.setAttribute("aria-pressed",String(select.value===filter));
+    });
+    coverageUnknown.textContent=unknownText?"; "+unknownText:"";
+  }
   function applyFilter(){
     if(!reportAnswer)return;
     let visible=0;
@@ -354,13 +390,13 @@
     const note=MapSetupsUI.filterNote(reportAnswer,select.value);
     total.textContent=MapSetupsUI.overall(reportAnswer)+(note?" "+note:"");
     if(!allField.hidden)allField.value=MapSetupsUI.allRoomsReport(reportAnswer,select.value);
-    markViewed();
+    markViewed();updateCoverage();
   }
   select.onchange=()=>{if(dm()&&!check.disabled)applyFilter();};
   function closeAll(){
     allField.hidden=true;allField.value="";allButton.setAttribute("aria-expanded","false");
   }
-  function clearAll(){reportAnswer=null;checkedAnswer=null;roomRows=[];sortHeaders=[];sortNote.hidden=true;panel.hidden=true;label.hidden=true;control.hidden=!dm();empty.hidden=true;closeAll();updateNavigation();}
+  function clearAll(){reportAnswer=null;checkedAnswer=null;roomRows=[];sortHeaders=[];sortNote.hidden=true;panel.hidden=true;label.hidden=true;control.hidden=!dm();empty.hidden=true;closeAll();updateNavigation();updateCoverage();}
   clearAll();
   allButton.onclick=()=>{
     if(!dm()||check.disabled||!reportAnswer)return;
@@ -474,6 +510,7 @@
     total.textContent=MapSetupsUI.overall(answer);
     checkedAnswer=answer;updateNavigation();
     if(maps.length){reportAnswer=answer;panel.hidden=false;control.hidden=false;label.hidden=false;applyFilter();applySort();}
+    updateCoverage();
   }
   check.onclick=async()=>{
     if(!(typeof isDM==="function"&&isDM())||check.disabled)return;
