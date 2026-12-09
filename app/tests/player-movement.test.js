@@ -17,7 +17,7 @@ function setup(options={}) {
   const state = {tokens:[token],grid:{[map]:10},visionEnabled:{}};
   const broadcasts = [];
   const context = {
-    state, Movement, MapGrid, Math,
+    state, Movement: { blocked: args => Movement.blocked(JSON.parse(JSON.stringify(args))) }, MapGrid, Math,
     catalog: () => ({maps:[{url:map,width:1000,height:1000,cols:10,custom:true}]}),
     resolvedMapConfig: url => {
       assert.equal(url,map);
