@@ -64,6 +64,7 @@ function hosted(srv, options = {}) {
     env: options.env || room(1000, 500, { squareSizePx: 50, offsetXPx: 0, offsetYPx: 0 }) };
   h.panel = Editor.controller({
     isDM: () => h.dm, viewMap: () => h.url, headers: () => ({ "X-Role": h.dm ? "dm" : "player", "X-Name": "Test DM" }),
+    copyText: async text=>{h.copied=text;},
     fetch: srv.fetch, confirm: text => { h.asked.push(text); return h.answers.length ? h.answers.shift() : true; },
     env: () => h.env, render: () => { h.renders++; }, refreshPanel: url => h.refreshed.push(url), opened: on => { h.open = on; }
   });
@@ -1284,8 +1285,13 @@ test("Save sends exactly one valid envelope that keeps the room's grid calibrati
   h.panel.dispatch({ type: "tool", tool: "light" }); h.click(300, 300);
   h.panel.dispatch({ type: "ambient", value: "dark" });
   assert.equal(h.panel.dirty(), true);
-  // unchanged calibration is preserved; external calibration changes now require reopening
-  const newer = grid;
+  // the same screen saved a new alignment; the editor keeps its drawing and the new calibration
+  const newer = { squareSizePx: 48, offsetXPx: 2, offsetYPx: 5 };
+  const ticket=h.panel.beginAlignment(URL_START);
+  srv.configuration={...plain(stored),grid:newer};
+  h.panel.configurationLoaded(URL_START,{configuration:plain(srv.configuration)});
+  h.panel.finishAlignment(ticket,{configuration:plain(srv.configuration)});
+  assert.equal(h.panel.notice,"");
 
   assert.equal(await h.panel.save(), true);
   const posts = srv.requests.filter(r => r.method === "POST");
@@ -1544,7 +1550,7 @@ function page(srv, role, storage) {
     addEventListener(type, fn) { (document.listeners[type] = document.listeners[type] || []).push(fn); } };
   const window = { localStorage: storage, listeners: {}, addEventListener(type, fn) { (window.listeners[type] = window.listeners[type] || []).push(fn); } };
   const map = { url: URL_START, name: "00 Start", cols: 20 };
-  const ctx = vm.createContext({ $, document, window, console, me: { role, name: "Test DM" }, isDM: () => ctx.me.role === "dm", viewMap: () => map.url,
+  const ctx = vm.createContext({ $, document, window, navigator:{clipboard:{writeText:async text=>{ctx.copied=text;}}}, console, me: { role, name: "Test DM" }, isDM: () => ctx.me.role === "dm", viewMap: () => map.url,
     catalog: { maps: [map] }, W: () => 1000, Hh: () => 500, cols: () => 20, fetch: srv.fetch, confirm: text => { asked.push(text); return true; },
     setTimeout: fn => { timers.push(fn); return timers.length; }, sel: "token-1", renderTokens() { ctx.rendered = (ctx.rendered || 0) + 1; }, drawGrid() {} });
   // the scripts index.html gives the page, in its order (those the map tools need)
@@ -2139,7 +2145,7 @@ test("mixed external edits warn and refuse both save modes without asking",async
  srv.configuration.vision.walls.push({a:{x:.5,y:.5},b:{x:.7,y:.5}});
  srv.configuration.vision.doors[0].state="open";
  h.panel.configurationLoaded(URL_START,{configuration:plain(srv.configuration)});
- assert.equal(h.panel.notice,"This room was changed elsewhere; close and reopen the editor before saving.");
+ assert.equal(h.panel.notice,"This room was changed elsewhere; use Copy my drawing before you close and reopen the editor to save again.");
  assert.equal(h.S().doc.current.vision.doors[0].state,"closed");
  assert.equal(h.S().doc.current.vision.walls.length,0);
  const before=h.S().doc,stored=plain(srv.configuration),count=srv.requests.length;
@@ -2160,7 +2166,7 @@ test("save reads doors even when the notification has not arrived and refuses un
  const count=srv.requests.filter(r=>r.method==="POST").length;
  assert.equal(await h.panel.save(),false);
  assert.equal(srv.requests.filter(r=>r.method==="POST").length,count);
- assert.equal(Editor.status(h.S()).warning,"This room was changed elsewhere; close and reopen the editor before saving.");
+ assert.equal(Editor.status(h.S()).warning,"This room was changed elsewhere; use Copy my drawing before you close and reopen the editor to save again.");
  assert.equal(h.panel.dirty(),true);assert.deepEqual(h.asked,[]);
 });
 test("opening a secret door elsewhere removes its secret flag without a local edit",async()=>{
@@ -2518,7 +2524,7 @@ test("grid alignment number fields are stacked under their unchanged labels",()=
 });
 
 test("external geometry warning and refusal persist until close, then reopening loads saved drawing",async()=>{
- const words="This room was changed elsewhere; close and reopen the editor before saving.";
+ const words="This room was changed elsewhere; use Copy my drawing before you close and reopen the editor to save again.";
  const srv=server(liveDoorSetup()),h=hosted(srv);await h.panel.open();
  srv.configuration.vision.walls.push({a:{x:.1,y:.6},b:{x:.5,y:.6}});
  h.panel.configurationLoaded(URL_START,{configuration:plain(srv.configuration)});
@@ -2537,7 +2543,7 @@ test("pre-save read refuses external calibration or geometry even without notifi
   const srv=server(liveDoorSetup()),h=hosted(srv);await h.panel.open();h.panel.dispatch({type:"ambient",value:"dim"});
   const before=h.S().doc;change(srv.configuration);
   assert.equal(await h.panel.save(),false);assert.equal(h.S().doc,before);
-  assert.equal(h.panel.notice,"This room was changed elsewhere; close and reopen the editor before saving.");assert.equal(Editor.status(h.S()).warning,h.panel.notice);
+  assert.equal(h.panel.notice,"This room was changed elsewhere; use Copy my drawing before you close and reopen the editor to save again.");assert.equal(Editor.status(h.S()).warning,h.panel.notice);
   assert.equal(srv.requests.filter(r=>r.method==="POST").length,0);
  }
 });
@@ -2549,4 +2555,58 @@ test("player door controls sit above tokens without a hit-catching overlay",()=>
  assert.match(css,/#tokens > \.player-door-marker \{ z-index: 10; \}/);
  assert.match(css,/#mapEditorOverlay \{[^}]*pointer-events: none/);
  assert.match(css,/#mapEditorOverlay \.door-marker \{ pointer-events: auto/);
+});
+
+test("own alignment handles a notification before its reply, reset, and refuses other geometry",async()=>{
+ const srv=server(liveDoorSetup()),h=hosted(srv);await h.panel.open();
+ h.panel.dispatch({type:"ambient",value:"dim"});const drawing=h.S().doc;
+ const grid={squareSizePx:48,offsetXPx:2,offsetYPx:5};
+ let ticket=h.panel.beginAlignment(URL_START);
+ srv.configuration.grid=grid;h.panel.configurationLoaded(URL_START,{configuration:plain(srv.configuration)});
+ assert.equal(await h.panel.save(true),false);
+ h.panel.finishAlignment(ticket,{configuration:plain(srv.configuration),revision:"b".repeat(64)});
+ assert.equal(h.panel.notice,"");assert.equal(h.S().doc,drawing);
+ assert.equal(await h.panel.save(true),true);assert.deepEqual(srv.configuration.grid,grid);
+ ticket=h.panel.beginAlignment(URL_START);delete srv.configuration.grid;
+ h.panel.finishAlignment(ticket,{configuration:plain(srv.configuration)});
+ assert.equal(await h.panel.save(true),true);assert.equal(srv.configuration.grid,undefined);
+ ticket=h.panel.beginAlignment(URL_START);srv.configuration.grid=grid;
+ srv.configuration.vision.walls.push({a:{x:.1,y:.7},b:{x:.4,y:.7}});
+ h.panel.finishAlignment(ticket,{configuration:plain(srv.configuration)});
+ assert.equal(h.panel.session.external,true);assert.equal(await h.panel.save(),false);
+});
+test("failed own alignment does not authorize a concurrent external grid change",async()=>{
+ const srv=server(liveDoorSetup()),h=hosted(srv);await h.panel.open();
+ const ticket=h.panel.beginAlignment(URL_START);srv.configuration.grid={squareSizePx:48,offsetXPx:2,offsetYPx:5};
+ h.panel.configurationLoaded(URL_START,{configuration:plain(srv.configuration)});
+ h.panel.finishAlignment(ticket,null);assert.equal(h.panel.session.external,true);assert.equal(await h.panel.save(),false);
+});
+test("Copy my drawing is a DM-only one-room setup bundle with no server call",async()=>{
+ const srv=server(liveDoorSetup()),h=hosted(srv);await h.panel.open();
+ assert.equal(await h.panel.copyDrawing(),false);
+ h.panel.dispatch({type:"ambient",value:"dim"});
+ srv.configuration.vision.walls.push({a:{x:.1,y:.7},b:{x:.4,y:.7}});
+ h.panel.configurationLoaded(URL_START,{configuration:plain(srv.configuration)});
+ const before=h.S().doc,count=srv.requests.length;
+ assert.equal(await h.panel.copyDrawing(),true);
+ const bundle=require("../engine/map-setup-bundle").unpack(h.copied);
+ assert.deepEqual(bundle.problems,[]);assert.equal(bundle.entries.length,1);
+ assert.equal(bundle.entries[0].map,URL_START);assert.equal(bundle.entries[0].configuration.vision.ambient,"dim");
+ assert.equal(bundle.entries[0].configuration.vision.walls.length,0);
+ assert.equal(h.S().doc,before);assert.equal(h.panel.dirty(),true);assert.equal(srv.requests.length,count);
+ h.dm=false;assert.equal(await h.panel.copyDrawing(),false);
+});
+test("browser alignment save informs its own editor and conflict copy button writes clipboard",async()=>{
+ const srv=server(liveDoorSetup()),p=page(srv,"dm");p.part("Open").onclick();await settle();
+ assert.equal(p.part("CopyDrawing").hidden,true);
+ p.$("#gridSquarePx").value="48";p.$("#gridOffsetX").value="2";p.$("#gridOffsetY").value="5";
+ await p.ctx.saveGridAlignment(false);assert.equal(p.panel.notice,"");
+ p.panel.dispatch({type:"ambient",value:"dim"});assert.equal(await p.panel.save(true),true);
+ assert.equal(srv.configuration.grid.squareSizePx,48);
+ srv.configuration.vision.walls.push({a:{x:.1,y:.7},b:{x:.4,y:.7}});
+ p.panel.configurationLoaded(URL_START,{configuration:plain(srv.configuration)});
+ assert.equal(p.part("CopyDrawing").hidden,false);
+ const count=srv.requests.length;await p.part("CopyDrawing").onclick();
+ assert.equal(JSON.parse(p.ctx.copied).format,"diabolic-vtt-map-setup");assert.equal(srv.requests.length,count);
+ p.panel.close();assert.equal(p.part("CopyDrawing").hidden,true);
 });

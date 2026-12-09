@@ -807,7 +807,7 @@
   //   and, for the room check, arrival(): the points where heroes arrive in the room being shown (arrivalFor)
   function controller(host){
     const c={session:null,latest:null,busy:false,notice:"",shown:undefined};
-    const externalNotice="This room was changed elsewhere; close and reopen the editor before saving.";
+    const externalNotice="This room was changed elsewhere; use Copy my drawing before you close and reopen the editor to save again.";
     const kept={edit:null,saved:null}; // the last room check of the editor's document and of the saved setup
     const dm=()=>{try{return host.isDM()===true;}catch{return false;}};
     const draw=()=>{try{host.render();}catch(e){if(typeof console==="object")console.error(e);}};
@@ -852,9 +852,10 @@
       const history=s.S.ui.groupHistory;
       s.S={doc,ui:{...s.S.ui,saved:baseline,drag:drag?{...drag,doc:document(drag.doc)}:drag,...(history?{groupHistory:history.map(e=>({...e,before:snapshot(e.before),after:snapshot(e.after)}))}:{})}};
     }
-    function receive(s,configuration,preparing=false){
+    const withoutGrid=({grid,...rest})=>rest;
+    function receive(s,configuration,preparing=false,ownAlignment=false){
       const next=Core.create(configuration||empty(s.url)).current,previous=s.remote;
-      const live=doorOnly(previous,next);
+      const live=doorOnly(ownAlignment?withoutGrid(previous):previous,ownAlignment?withoutGrid(next):next);
       const before=doorMap(previous),after=doorMap(next),states=new Map();
       if(!live)s.external=true;
       if(s.external&&c.session===s)c.notice=externalNotice;
@@ -887,6 +888,30 @@
       if(grid)out.grid={squareSizePx:grid.squareSizePx,offsetXPx:grid.offsetXPx,offsetYPx:grid.offsetYPx};
       return out;
     }
+    // A notification can arrive before the response to this screen\'s grid save.
+    // Defer reads only for that session, and authorize only the returned grid change.
+    c.beginAlignment=url=>{
+      const s=c.session;
+      if(!dm()||!s||s.url!==url||s.saving||s.alignment)return null;
+      const ticket={session:s,reads:[],originalGrid:s.remote.grid};s.alignment=ticket;return ticket;
+    };
+    c.finishAlignment=(ticket,v)=>{
+      const s=ticket.session;
+      if(s.alignment!==ticket)return;
+      delete s.alignment;
+      if(!dm()||c.session!==s)return;
+      try{
+        if(v){receive(s,v.configuration||null,true,true);s.revision=revisionOf(v);c.latest={url:s.url,configuration:v.configuration||null,revision:s.revision};}
+        for(const read of ticket.reads){
+          // An earlier read of the original grid may arrive while the POST is pending.
+          // Never dismiss a different drawing, even if its grid resembles ours.
+          const next=Core.create(read.configuration||empty(s.url)).current;
+          if(v&&doorOnly(withoutGrid(s.remote),withoutGrid(next))&&equal(next.grid,ticket.originalGrid))continue;
+          receive(s,read.configuration||null);s.revision=revisionOf(read);
+        }
+      }catch(e){if(!s.external)c.notice="The changed room could not be read. "+plain(e);}
+      draw();
+    };
     c.dirty=()=>!!c.session&&dirty(c.session.S);
     c.open=async()=>{
       if(!dm()||c.session||c.busy)return false;
@@ -910,10 +935,21 @@
       const next=step(s.S,ev,host.env());
       if(next!==s.S){noteDoorEdits(s,s.S.doc.current,next.doc.current);remember(s.S.ui,next.ui);s.S=next;draw();}
     };
+    c.copyDrawing=async()=>{
+      const s=c.session;
+      if(!dm()||!s||!s.external)return false;
+      try{
+        const configuration=envelope(s);
+        const text=JSON.stringify({format:"diabolic-vtt-map-setup",version:1,entries:[{map:s.url,configuration}]});
+        await host.copyText(text);
+        if(c.session===s&&dm())s.S={doc:s.S.doc,ui:{...s.S.ui,message:"Drawing copied as a room setup; save the text in a JSON file to keep it."}};
+        draw();return true;
+      }catch(e){if(c.session===s&&dm())s.S={doc:s.S.doc,ui:{...s.S.ui,message:"Could not copy the drawing. "+plain(e)}};draw();return false;}
+    };
     c.close=()=>{if(!c.session)return;if(c.notice===externalNotice)c.notice="";c.session=null;host.opened(false);draw();};
     c.save=async(keepEditing=false)=>{
       const s=c.session;
-      if(!dm()||!s||s.saving)return false;
+      if(!dm()||!s||s.saving||s.alignment)return false;
       s.saving=true;draw();
       try{
         const {configuration,revision}=await prepare(s);
@@ -975,7 +1011,10 @@
       if(!dm())return;
       c.latest=v?{url,configuration:v.configuration||null,revision:revisionOf(v)}:null;
       const s=c.session;
-      if(v&&s&&s.url===url&&!s.saving)try{receive(s,v.configuration||null);s.revision=revisionOf(v);}catch(e){if(!s.external)c.notice="The changed room could not be read. "+plain(e);}
+      if(v&&s&&s.url===url&&!s.saving){
+        if(s.alignment)s.alignment.reads.push(v);
+        else try{receive(s,v.configuration||null);s.revision=revisionOf(v);}catch(e){if(!s.external)c.notice="The changed room could not be read. "+plain(e);}
+      }
       if(s?.external)c.notice=externalNotice;
       draw();
     };
@@ -1044,7 +1083,7 @@
 (function(){
   if(typeof document!=="object"||typeof $!=="function"||typeof MapEditor!=="object")return;
   const part=k=>$("#mapEditor"+k);
-  if(!$("#board")||!$("#map")||!$("#stage")||["Open","Panel","Tools","Outline","Undo","Redo","Snap","OpeningWidth","WallKind","WallPreset","AreaKind","AreaPreset","Ambient","Bright","Dim","LightKind","Hint","Selection","Selected","SelectedNumber","FindItem","FindButton","SelBright","SelDim","SelLightKind","LightFields","DoorKinds","Locked","Secret","WallKinds","OneWay","Flip","StopsSight","StopsMovement","AreaFields","AreaLabel","DifficultTerrain","Obscured","Hazard","BulkWall","BulkArea","BulkDoor","BulkLight","BulkSight","BulkMovement","BulkWallKind","BulkDifficult","BulkObscured","BulkHazard","BulkLocked","BulkSecret","BulkLightKind","Status","Message","Notice","Save","SaveKeep","Cancel","CheckSummary","CheckRows"].some(k=>!part(k)))return;
+  if(!$("#board")||!$("#map")||!$("#stage")||["Open","Panel","Tools","Outline","Undo","Redo","Snap","OpeningWidth","WallKind","WallPreset","AreaKind","AreaPreset","Ambient","Bright","Dim","LightKind","Hint","Selection","Selected","SelectedNumber","FindItem","FindButton","SelBright","SelDim","SelLightKind","LightFields","DoorKinds","Locked","Secret","WallKinds","OneWay","Flip","StopsSight","StopsMovement","AreaFields","AreaLabel","DifficultTerrain","Obscured","Hazard","BulkWall","BulkArea","BulkDoor","BulkLight","BulkSight","BulkMovement","BulkWallKind","BulkDifficult","BulkObscured","BulkHazard","BulkLocked","BulkSecret","BulkLightKind","Status","Message","Notice","CopyDrawing","Save","SaveKeep","Cancel","CheckSummary","CheckRows"].some(k=>!part(k)))return;
   const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");
   svg.setAttribute("id","mapEditorOverlay");svg.setAttribute("preserveAspectRatio","none");
   $("#board").appendChild(svg);
@@ -1058,6 +1097,7 @@
   const panel=MapEditor.controller({
     isDM:dm, viewMap:()=>viewMap(), headers:()=>({"X-Role":me.role,"X-Name":me.name}),
     fetch:(url,options)=>fetch(url,options), confirm:text=>confirm(text), env, render,
+    copyText:text=>{if(typeof navigator==="undefined"||!navigator.clipboard?.writeText)throw Error("Clipboard access is unavailable in this browser.");return navigator.clipboard.writeText(text);},
     readPreference:key=>window.localStorage.getItem(key),writePreference:(key,value)=>window.localStorage.setItem(key,value),
     // where heroes arrive in this room: the campaign's room scene (encounter-controls.js reads it) on the grid tokens snap to
     arrival:()=>MapEditor.arrivalFor(typeof roomScene==="function"?roomScene():null,currentMapGrid()),
@@ -1088,6 +1128,7 @@
     }else svg.innerHTML="";
     part("Open").hidden=!!s;part("Open").disabled=!url||panel.busy;
     part("Panel").hidden=!s;part("Notice").textContent=panel.notice;
+    part("CopyDrawing").hidden=!s?.external||!dm();
     // next to the vision switch: the check of the saved setup, in one line
     const beside=$("#mapVisionCheck"),stored=url?panel.savedCheck(env()):null;
     if(beside)beside.textContent=stored?"Room check: "+stored.summary:"";
@@ -1143,8 +1184,8 @@
       if(m.selection.light){put(part("SelBright"),m.selection.light.brightFeet);put(part("SelDim"),m.selection.light.dimFeet);part("SelLightKind").value=m.selection.light.kind;}
     }
     part("Status").textContent=m.status.text;part("Message").textContent=m.status.warning;
-    part("SaveKeep").disabled=s.saving;
-    part("Save").disabled=s.saving;part("Save").textContent=s.saving?"Saving…":"Save walls and lights";
+    part("SaveKeep").disabled=s.saving||!!s.alignment;
+    part("Save").disabled=s.saving||!!s.alignment;part("Save").textContent=s.saving?"Saving…":"Save walls and lights";
     if(to==="tools")for(const b of part("Tools").querySelectorAll("[data-tool]"))if(b.dataset.tool===m.tool)b.focus();
   }
   // zoom, a new picture or a resized window change the screen size of handles and markers: draw again once things settle
@@ -1175,6 +1216,7 @@
   });
 
   // the panel in the Map tab
+  part("CopyDrawing").onclick=()=>panel.copyDrawing();
   part("Open").onclick=()=>panel.open();
   part("Save").onclick=()=>panel.save();
   part("SaveKeep").onclick=()=>panel.save(true);
