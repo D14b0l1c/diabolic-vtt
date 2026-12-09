@@ -1,0 +1,167 @@
+{
+  "version": 1,
+  "map": "/content/Lairs/images/20%20Pumpkin-Headed%20Monster%20Patch%20map.jpg",
+  "vision": {
+    "ambient": "dim",
+    "walls": [
+      {
+        "a": {
+          "x": 0,
+          "y": 0
+        },
+        "b": {
+          "x": 0.580952,
+          "y": 0
+        }
+      },
+      {
+        "a": {
+          "x": 0.671429,
+          "y": 0
+        },
+        "b": {
+          "x": 1,
+          "y": 0
+        }
+      },
+      {
+        "a": {
+          "x": 1,
+          "y": 0
+        },
+        "b": {
+          "x": 1,
+          "y": 1
+        }
+      },
+      {
+        "a": {
+          "x": 1,
+          "y": 1
+        },
+        "b": {
+          "x": 0.57381,
+          "y": 1
+        }
+      },
+      {
+        "a": {
+          "x": 0.447619,
+          "y": 1
+        },
+        "b": {
+          "x": 0,
+          "y": 1
+        }
+      },
+      {
+        "a": {
+          "x": 0,
+          "y": 1
+        },
+        "b": {
+          "x": 0,
+          "y": 0
+        }
+      }
+    ],
+    "doors": [
+      {
+        "a": {
+          "x": 0.580952,
+          "y": 0
+        },
+        "b": {
+          "x": 0.671429,
+          "y": 0
+        },
+        "state": "closed",
+        "locked": true
+      },
+      {
+        "a": {
+          "x": 0.447619,
+          "y": 1
+        },
+        "b": {
+          "x": 0.57381,
+          "y": 1
+        },
+        "state": "closed",
+        "locked": true
+      }
+    ],
+    "windows": [],
+    "lights": [
+      {
+        "position": {
+          "x": 0.095238,
+          "y": 0.090476
+        },
+        "brightFeet": 15,
+        "dimFeet": 45
+      },
+      {
+        "position": {
+          "x": 0.9,
+          "y": 0.109524
+        },
+        "brightFeet": 15,
+        "dimFeet": 45
+      },
+      {
+        "position": {
+          "x": 0.152381,
+          "y": 0.5
+        },
+        "brightFeet": 15,
+        "dimFeet": 45
+      },
+      {
+        "position": {
+          "x": 0.719048,
+          "y": 0.680952
+        },
+        "brightFeet": 15,
+        "dimFeet": 45
+      },
+      {
+        "position": {
+          "x": 0.1,
+          "y": 0.895238
+        },
+        "brightFeet": 15,
+        "dimFeet": 45
+      },
+      {
+        "position": {
+          "x": 0.904762,
+          "y": 0.909524
+        },
+        "brightFeet": 15,
+        "dimFeet": 45
+      },
+      {
+        "position": {
+          "x": 0.62619,
+          "y": 0.061905
+        },
+        "brightFeet": 15,
+        "dimFeet": 45
+      }
+    ]
+  },
+  "doorIds": [
+    "harvest-arch",
+    "south-threshold"
+  ],
+  "lightIds": [
+    "jack-o-lantern-northwest",
+    "jack-o-lantern-northeast",
+    "jack-o-lantern-west",
+    "jack-o-lantern-southeast-inner",
+    "jack-o-lantern-southwest",
+    "jack-o-lantern-southeast",
+    "harvest-arch-glow"
+  ]
+}
