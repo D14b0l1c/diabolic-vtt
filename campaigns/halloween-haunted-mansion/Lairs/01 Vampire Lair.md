@@ -71,6 +71,11 @@ Ask the heroes what they do. Do not force them to cross the dance floor or start
 - Quartet: the dancers move to the same rhythm even when obstructed. A hero observing the music can discover its connection to the dance; use the medium DC if a check is needed.
 - Coffin chamber: contains the resting coffin and the clue location. The clue itself follows campaign progression, not the door number.
 - Windows: describe shuttered or dark openings; only grant the damaging sunlight shaft if the Dawn Draught twist applies or a hero supplies a legitimate source of sunlight.
+- Hidden doors: five chambers have no visible way in: the coffin chamber, the narrow corridor beside it, the north chamber east of the dance floor, and the two south corner rooms. Each has a secret door that looks like plain wall while any light shines on it.
+  - The riddle: scratched into the banquet table, beneath a candlestick: *"Bright flame keeps my secrets. Only in darkness can you see the path."* A hero who looks under the candlestick or studies the table finds it; use the easy DC if a check is needed.
+  - The answer: when the heroes put out the candles near a hidden door and cover or douse their own lights, a pale outline of a doorway glows on the wall. Reveal that secret door. It can be opened while it glows.
+  - Light again: if any light returns before the door is opened, the outline fades and the wall is plain once more. A door that has been opened stays an ordinary door.
+  - Fair play: darkness does not start combat or deal damage by itself. If the table is stuck, the hostess glances at a candle and smiles, or a draught snuffs one candle and a faint line shows on the wall behind it.
 
 **Vampire dialogue (use only as appropriate):**
 
