@@ -8,7 +8,7 @@ const fog={points:[p(.4,.3),p(.6,.3),p(.6,.7),p(.4,.7)],obscured:true,hazard:fal
 const hazard={...fog,obscured:false,hazard:true,label:"Pit"};
 const markers=s=>s.state().playerDoors?.markers||[];
 test("live hazard entry, internal steps, exit and re-entry produce only two private player lines and two DM prompts",async t=>{
- const f=await fixture(t,{configuration:envelope(HALL,{}, {terrain:[hazard]})});
+ const f=await fixture(t,{configuration:envelope(HALL,{}, {terrain:[hazard]}),enabled:false});
  const one=await f.screen("player","Player One","hero-00a");
  const two=await f.screen("player","Player Two","hero-00b");
  const id=f.token("Hero A").id;
