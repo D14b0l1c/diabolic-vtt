@@ -205,7 +205,7 @@ test("the panel derives light kinds from the existing distances, for the tool an
     const undone = send(S, env, { type: "undo" });
     assert.deepEqual(vision(undone).lights, before.current.vision.lights);
   }
-  const loaded = fresh(URL_START, S.doc.current);
+  const loaded = fresh(URL_START, Core.toEnvelope(S.doc));
   const selected = click(loaded, env, 200, 200);
   assert.equal(Editor.panelModel(selected).lightKind, "torch");
   assert.equal(Editor.panelModel(selected).selection.light.kind, "custom");
