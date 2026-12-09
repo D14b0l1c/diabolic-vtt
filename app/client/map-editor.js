@@ -1019,6 +1019,26 @@
       draw();
     };
     c.dirty=()=>!!c.session&&dirty(c.session.S);
+    // Use campaign map-list order, not the sorted or filtered setup report.
+    c.roomNavigation=()=>{
+      const empty={previous:null,next:null,position:0,total:0,blocked:true};
+      if(!dm())return empty;
+      const maps=typeof host.rooms==="function"?host.rooms():[];
+      const list=Array.isArray(maps)?maps.filter(m=>m&&typeof m.url==="string"&&m.url):[];
+      const i=list.findIndex(m=>m.url===host.viewMap()),s=c.session;
+      return {previous:i>0?list[i-1]:null,next:i>=0&&i+1<list.length?list[i+1]:null,
+        position:i+1,total:list.length,blocked:!!(c.busy||s?.saving||s?.alignment||s?.external||s?.recovery||c.dirty())};
+    };
+    c.navigateRoom=direction=>{
+      if(!dm()||!["previous","next"].includes(direction)||typeof host.navigate!=="function")return false;
+      const nav=c.roomNavigation(),target=nav[direction];
+      if(nav.blocked||!target)return false;
+      // Close a clean editor before jumping, so the existing room-change flow cannot ask again.
+      if(c.session)c.close();
+      host.navigate(target.url);
+      draw();
+      return dm()&&host.viewMap()===target.url;
+    };
     c.open=async()=>{
       if(!dm()||c.session||c.busy)return false;
       const url=host.viewMap();
@@ -1213,7 +1233,7 @@
 (function(){
   if(typeof document!=="object"||typeof $!=="function"||typeof MapEditor!=="object")return;
   const part=k=>$("#mapEditor"+k);
-  if(!$("#board")||!$("#map")||!$("#stage")||["Open","Panel","Tools","ShowWall","ShowDoor","ShowWindow","ShowLight","ShowArea","ShowAll","Outline","CloseChain","EndpointDiagnostics","EndpointCount","Undo","Redo","Snap","OpeningWidth","WallKind","WallPreset","AreaKind","AreaPreset","Ambient","Bright","Dim","LightKind","Hint","Selection","Selected","SelectedNumber","FindItem","FindButton","SelBright","SelDim","SelLightKind","LightFields","DoorKinds","Locked","Secret","WallKinds","OneWay","Flip","StopsSight","StopsMovement","AreaFields","AreaLabel","DifficultTerrain","Obscured","Hazard","BulkWall","BulkArea","BulkDoor","BulkLight","BulkSight","BulkMovement","BulkWallKind","BulkDifficult","BulkObscured","BulkHazard","BulkLocked","BulkSecret","BulkLightKind","Status","Message","Notice","CopyDrawing","DraftNote","RestoreDraft","DiscardDraft","CopyDraft","Save","SaveKeep","Cancel","CheckSummary","CheckRows"].some(k=>!part(k)))return;
+  if(!$("#board")||!$("#map")||!$("#stage")||["Open","RoomNav","PreviousRoom","NextRoom","RoomPosition","RoomNavNote","Panel","Tools","ShowWall","ShowDoor","ShowWindow","ShowLight","ShowArea","ShowAll","Outline","CloseChain","EndpointDiagnostics","EndpointCount","Undo","Redo","Snap","OpeningWidth","WallKind","WallPreset","AreaKind","AreaPreset","Ambient","Bright","Dim","LightKind","Hint","Selection","Selected","SelectedNumber","FindItem","FindButton","SelBright","SelDim","SelLightKind","LightFields","DoorKinds","Locked","Secret","WallKinds","OneWay","Flip","StopsSight","StopsMovement","AreaFields","AreaLabel","DifficultTerrain","Obscured","Hazard","BulkWall","BulkArea","BulkDoor","BulkLight","BulkSight","BulkMovement","BulkWallKind","BulkDifficult","BulkObscured","BulkHazard","BulkLocked","BulkSecret","BulkLightKind","Status","Message","Notice","CopyDrawing","DraftNote","RestoreDraft","DiscardDraft","CopyDraft","Save","SaveKeep","Cancel","CheckSummary","CheckRows"].some(k=>!part(k)))return;
   const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");
   svg.setAttribute("id","mapEditorOverlay");svg.setAttribute("preserveAspectRatio","none");
   $("#board").appendChild(svg);
@@ -1225,7 +1245,7 @@
     return {grid:{width:W(),height:Hh(),squareSizePx:g.squareSizePx,offsetXPx:g.offsetXPx,offsetYPx:g.offsetYPx},rect:{left:r.left,top:r.top,width:r.width,height:r.height}};
   }
   const panel=MapEditor.controller({
-    isDM:dm, viewMap:()=>viewMap(), headers:()=>({"X-Role":me.role,"X-Name":me.name}),
+    isDM:dm, viewMap:()=>viewMap(), rooms:()=>typeof catalog==="object"?catalog.maps:[], navigate:url=>{if(typeof jumpTo==="function")jumpTo(url);}, headers:()=>({"X-Role":me.role,"X-Name":me.name}),
     fetch:(url,options)=>fetch(url,options), confirm:text=>confirm(text), env, render,
     copyText:text=>{if(typeof navigator==="undefined"||!navigator.clipboard?.writeText)throw Error("Clipboard access is unavailable in this browser.");return navigator.clipboard.writeText(text);},
     readDraft:key=>window.localStorage.getItem(key),writeDraft:(key,value)=>window.localStorage.setItem(key,value),removeDraft:key=>window.localStorage.removeItem(key),
@@ -1258,6 +1278,15 @@
       if(door!==undefined&&!s)for(const m of svg.querySelectorAll(".door-marker"))if(m.dataset.door===door)m.focus(); // a redraw keeps the keyboard on the door
     }else svg.innerHTML="";
     part("Open").hidden=!!s;part("Open").disabled=!url||panel.busy;
+    const nav=panel.roomNavigation();
+    part("RoomNav").hidden=!url||!nav.position;
+    part("RoomPosition").textContent=nav.position?"Room "+nav.position+" of "+nav.total:"";
+    for(const [key,field] of [["previous","PreviousRoom"],["next","NextRoom"]]){
+      const b=part(field),target=nav[key];
+      b.disabled=nav.blocked||!target;
+      b.title=target?String(target.name||target.url):"";
+    }
+    part("RoomNavNote").textContent=nav.blocked&&s?"Finish or close the current drawing before moving to another room.":"";
     part("Panel").hidden=!s;part("Notice").textContent=panel.notice;
     part("CopyDrawing").hidden=!s?.external||!dm();
     part("DraftNote").textContent=s?.draftNote||"";
@@ -1357,6 +1386,8 @@
   part("DiscardDraft").onclick=()=>panel.discardDraft();
   part("CopyDraft").onclick=()=>panel.copyDraft();
   part("CopyDrawing").onclick=()=>panel.copyDrawing();
+  part("PreviousRoom").onclick=()=>panel.navigateRoom("previous");
+  part("NextRoom").onclick=()=>panel.navigateRoom("next");
   part("Open").onclick=()=>panel.open();
   part("Save").onclick=()=>panel.save();
   part("SaveKeep").onclick=()=>panel.save(true);
