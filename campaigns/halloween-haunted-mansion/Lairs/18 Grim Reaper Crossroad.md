@@ -58,7 +58,7 @@ Then tell the players what their heroes see, and name the roads:
 | Round stone dial | columns 11–18, rows 11–18 | The crossing. Its rings and spokes look like a broken clock face: the moon reflected in the stone. The hooded figure painted at columns 13–16, rows 11–16 is scenery; its squares are open floor. |
 | Hourglass | token at column 15, row 17 | Stands at the crossing. It is visible, but its sand only counts down with the Hourglass twist. |
 | Four curved stairs | around column 10 or 18, row 10 or 18 | One beside each corner of the dial. Each is the way into a walled graveyard court. |
-| Four courts | north-west (columns 3–12, rows 2–12), north-east (columns 17–25, rows 2–12), south-west (columns 3–12, rows 17–26), south-east (columns 17–25, rows 17–26) | Dead trees, headstones and urns behind low stone walls. |
+| Four courts | north-west (columns 3–12, rows 2–12), north-east (columns 17–25, rows 2–12), south-west (columns 3–12, rows 17–26), south-east (columns 17–25, rows 17–26) | Dead trees, headstones and urns behind low stone walls. A lone urn stands in the north-west court at column 6, row 9 (DM: it matters, step 6; do not single it out). |
 
 The north, east and west roads are closed at the map edge: nobody leaves that way. The low court walls block movement but not sight, so heroes on a road can see into the courts. To enter a court a creature must use its stair.
 
@@ -97,12 +97,18 @@ Roll initiative when hostilities begin. Place the rolled Reapers on the dial rin
 
 ### 6. Defeat and Essence of Mortality
 
-When all required Reapers are defeated, a black grain remains suspended in a miniature spectral hourglass over the centre of the dial (column 14, row 14). Award one Essence of Mortality per successful committed group roll, not per monster. Resolve containment at reunion (see [[Essence]]).
+The Essence is trapped in the lone urn in the north-west court, column 6, row 9. Inside is a black grain suspended in a miniature spectral hourglass.
+
+- **Release:** a hero next to the urn spends an action and tips out the ashes with a medium Arcana or Religion check (DC 12 + floor(L/3)). On a failure the ashes cling to the urn; they can try again.
+- Heroes can do this at any time during the visit, before, during or after the fight.
+- Nobody leaves until all the Reapers are cleared: a hero who goes out through the south road doorway earlier is returned to the nearest open square just inside it, columns 13–16, row 26. The DM can lift the seal.
+
+Award one Essence of Mortality per successful committed group roll, not per monster. Resolve containment at reunion (see [[Essence]]).
 
 ### 7. Clue and return
 
 - **Clue:** ordered clues follow the highest unique bottled milestones only. When a clue is earned, it is found at the standing headstone in the south-east court (columns 22–23, row 18).
-- **Exit:** the Road of Return (south road, columns 13–16, row 26) opens to the hall. The other roads fade. A distant voice counts down to midnight; this is purely narrative.
+- **Exit:** the Road of Return (south road, columns 13–16, row 26) opens to the hall. It stays sealed until every Reaper falls (step 6). The other roads fade. A distant voice counts down to midnight; this is purely narrative.
 
 Return to [[00 Start]].
 
@@ -124,10 +130,10 @@ North is the top of the original map. Place props and monsters on reachable grid
 | Four cardinal roads, each four squares wide | North Memory (columns 13–16, rows 1–10), east Regret (columns 18–26, rows 13–16), west Forgotten (columns 1–10, rows 13–16), south Return (columns 13–16, rows 19–26); south entry at row 26. |
 | Central circular dial (columns 11–18, rows 11–18) and printed Reaper (columns 13–16, rows 11–16) | Hourglass token beside the centre at column 15, row 17; the printed figure is not an extra combatant. |
 | Four curved stairways beside the dial | Connected approaches into the corner courts; the only way through the low walls. Preserve the walls. |
-| Dead trees and headstones | Seals at column 9, row 7 (north-west court), column 18, row 4 (north-east court) and column 9, row 23 (south-west court); cover where appropriate. |
+| Dead trees and headstones | Seals at column 9, row 7 (north-west court), column 18, row 4 (north-east court) and column 9, row 23 (south-west court); cover where appropriate. The lone urn in the north-west court (column 6, row 9) holds the Essence (step 6). |
 | South-east court standing headstone (columns 22–23, rows 18–19) | Consecrated square beside it at column 22, row 20. |
 
-**Run at the table:** Stage rolled Reapers on the ring and connected roads. Keep routes from the courts open; teleport only to legal marked road squares. The countdown only activates with the Hourglass twist; use the existing disruption or destruction. Black grain at the central ring (column 14, row 14); the clue, when earned, at the south-east headstone (columns 22–23, row 18). On a repeat visit, Chains of the Departed rise from one marked road (west road, columns 6–7, rows 14–15); the south Road of Return leads to the hall.
+**Run at the table:** Stage rolled Reapers on the ring and connected roads. Keep routes from the courts open; teleport only to legal marked road squares. The countdown only activates with the Hourglass twist; use the existing disruption or destruction. Black grain in the lone north-west urn (column 6, row 9), released at any time; the clue, when earned, at the south-east headstone (columns 22–23, row 18). On a repeat visit, Chains of the Departed rise from one marked road (west road, columns 6–7, rows 14–15); the south Road of Return leads to the hall.
 
 ## Encounter setup
 
