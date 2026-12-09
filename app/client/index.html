@@ -194,6 +194,7 @@
     <nav id="tabs">
       <button data-tab="party"><span class="dm-only">Party</span><span class="player-only">My hero</span></button>
       <button data-tab="map" class="dm-only">Map</button>
+      <button data-tab="local-llm" class="dm-only">Local LLM</button>
       <button data-tab="chat">Chat <span id="unread" hidden></span></button>
     </nav>
 
@@ -244,6 +245,21 @@
       <section id="booksBox" hidden>
         <h3>Rulebooks</h3>
         <div id="books"></div>
+      </section>
+    </div>
+
+    <div class="tab dm-only" data-tab="local-llm">
+      <section>
+        <h3>Local LLM — Ollama</h3>
+        <p>Optional self-hosted AI for campaign writing and compatible vision models. Core gameplay does not require AI.</p>
+        <p><a href="https://hub.docker.com/r/ollama/ollama" target="_blank" rel="noopener noreferrer">Official Ollama Docker image</a></p>
+        <p><a href="https://ollama.com/library" target="_blank" rel="noopener noreferrer">Ollama model library</a></p>
+        <h4>Start the local service</h4>
+        <pre style="white-space:pre-wrap;overflow-wrap:anywhere">docker compose --profile halloween --profile local-ai up -d --build</pre>
+        <h4>Download an example model</h4>
+        <pre style="white-space:pre-wrap;overflow-wrap:anywhere">docker compose exec ollama ollama pull qwen3:8b</pre>
+        <p>Internal service address: <code>http://ollama:11434</code></p>
+        <p class="hint">Model downloads require initial internet access and adequate disk space. Local inference can run offline. The optional service uses CPU by default; GPU setup depends on the host. AI generation is not yet connected to the VTT. Image generation support in Linux containers has not been verified.</p>
       </section>
     </div>
 
