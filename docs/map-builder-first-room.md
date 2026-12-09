@@ -45,7 +45,7 @@ Use the arrows under **Move the grid** for one-pixel adjustments (Shift for a qu
 
 ## 5. Make the one door
 
-**Click:** Use **Select / Move (V)** and click the wall where the cellar's storage entrance belongs. Select **Put a door here**. The editor creates a closed door one square wide where space permits, splitting the wall around it; a very short wall becomes the door. Alternatively, if you already left a gap with two wall ends, use **Door (D)** and click those ends. Use **Open this door** and **Close this door** to inspect its states.
+**Click:** Use **Select / Move (V)** and click the wall where the cellar's storage entrance belongs. Select **Put a door here**. The editor creates a closed door one square wide where space permits, splitting the wall around it; a very short wall becomes the door. Alternatively, if you already left a gap with two wall ends, use **Door (D)** and click those ends. Use **Open this door** and **Close this door** to inspect its states. For a painted window in an existing wall, use **Put a window here** in the same way instead of drawing a window over an unbroken wall.
 
 For the practice exercise, close the door and select it. Tick **Locked**, then **Secret (players see a wall)**. Observe the flags, then clear whichever flags the ordinary cellar door does not need. Opening a secret door clears its secret flag, so close it again before setting that flag.
 
