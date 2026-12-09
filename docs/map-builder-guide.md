@@ -218,6 +218,8 @@ Completed unsaved drawing edits are kept as a local recovery draft in this brows
 
 Use **Show drawing geometry** to temporarily hide walls, doors, windows, lights (including their reach circles) or terrain areas while tracing crowded rooms. Hidden items cannot be picked, deleted by clicking, or included in box selection or Ctrl+A. Find item and the room check reveal the kind of item they select, and choosing a drawing tool reveals its own kind. Show all restores every category; a new editor starts with all categories visible. Snapping, room checks, intersection calculations, saved geometry and room budgets still use the entire drawing. These controls affect only the DM's editor view, not vision in play, saved data or undo history.
 
+While tracing a wall chain with Wall (W), choose **Close wall chain** after at least two segments to connect the last corner to the first, using the current wall kind. Existing covered portions are kept, and the closing edit is one undo step; a short closing line or a room-limit violation is refused. Turn on **Show unconnected wall ends** to mark loose wall endpoints with amber rings and count them. Exact joins to another wall, door or window, including T junctions, count as connected. These are geometric clues, not errors: an outdoor wall may intentionally end in open ground. The markers respect the wall visibility filter and do not change the drawing, door or light IDs, saved configuration or player vision. The existing Check this room gap warnings still apply.
+
 ## Limits
 
 These are the limits described in [Vision engine](vision-engine.md).
