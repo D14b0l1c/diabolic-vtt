@@ -411,3 +411,37 @@ test("room report is available for clean and unchecked rooms, without a request 
   assert.equal(p.line(),line);assert.equal(p.calls.length,1);
   await p.press();assert.equal(p.rows().length,4);
 });
+
+test("next setup guidance follows the beginner order without counting optional steps",()=>{
+  const order=["grid","outerWalls","innerWalls","doors","lights","ambient","vision"];
+  const actions=["Squares across","Room (R)","Wall (W)","Door (D)","Light (L)","Light in the room","Switch vision on for this map"];
+  const steps=order.map(key=>({key,done:true,count:1}));
+  for(let i=0;i<order.length;i++){
+    const unfinished=steps.map((s,j)=>j>=i?{...s,done:false,count:0}:s).reverse();
+    assert.ok(UI.nextStep(unfinished).includes(actions[i]),order[i]);
+  }
+  const optional=["oneWay","pins","areas","terrain"].map(key=>({key,done:false,count:0}));
+  assert.equal(UI.nextStep([...steps,...optional]),"The basic setup steps are complete; review any findings and optional features as needed.");
+  const skipped=steps.map(s=>s.key==="innerWalls"?{...s,done:false,count:0,notNeeded:true}:s.key==="doors"?{...s,done:false,count:0}:s);
+  assert.ok(UI.nextStep(skipped).includes("Door (D)"));
+  const unchecked=steps.map(s=>s.key==="outerWalls"?{...s,done:false,count:null}:s);
+  assert.equal(UI.nextStep(unchecked),"Outer walls could not be checked; verify the grid and saved setup, then choose Check room setups again.");
+  assert.equal(UI.nextStep([]),"Grid could not be checked; open the Map tab, verify Squares across or Click two crossings, then check again.");
+  assert.ok(UI.nextStep(steps.map(s=>s.key==="grid"?{...s,done:true,count:null}:s)).includes("could not be checked"));
+});
+test("Done tooltip and plain report share next-step guidance without changing totals",async()=>{
+  const p=page();await p.press();
+  const line=p.line(),done=p.rows()[1].children.at(-1);
+  const next=UI.nextStep(ANSWER.maps[0].steps);
+  assert.ok(next.includes("Room (R)"));
+  assert.equal(done.title,"Next: "+next);
+  assert.equal(done.children[0].title,done.title);
+  assert.equal(done.children[0].textContent,"7 of 10");
+  done.children[1].onclick();
+  const report=p.rows()[2].children[0].children[0].value;
+  assert.ok(report.includes("Next: "+next));
+  assert.equal(p.line(),line);
+  assert.equal(p.calls.length,1);
+  const attic=ANSWER.maps[2];
+  assert.ok(UI.roomReport(attic,ANSWER.summary.maps[2]).includes("Next: "+UI.nextStep(attic.steps)));
+});

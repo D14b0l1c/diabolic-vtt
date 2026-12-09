@@ -200,6 +200,8 @@ Shift+click in Select / Move adds or removes items from the selection. Click an 
 
 The room setup read and successful save include a revision of the saved setup. An editor may send that revision with its next save; if another screen has changed the setup in the meantime (including a player opening a door), the server refuses the stale save with HTTP 409: This room was changed elsewhere. Reopen the editor before saving. Reopen before retrying. Older clients that omit the revision still save as before. The revision is not stored in room files and does not change the import or restore procedure.
 
+Use **Find item** in the editor to locate numbered geometry, including a wall hidden underneath another wall. Enter its type and one-based number (for example Wall 3, Door 2, Window 1, Light 1 or Area 1), then choose Find item or press Enter. The selection shows its current number beside the usual name and highlights the item using the existing selection strokes and handles. Finding an item does not change the room or add an undo step. Numbers follow the order of each kind in the current drawing, so find a saved setup's lint reference before editing; after adding or removing items, save and check the findings again before using another saved number.
+
 ## Limits
 
 These are the limits described in [Vision engine](vision-engine.md).
@@ -465,6 +467,8 @@ A few things to know:
 The **Findings** column counts likely mistakes in the saved setup: redundant walls with the same blocking properties and open doors still marked secret. A dash means **No likely mistakes found**; a **?** means there is no readable setup to check. Select a count to open a row below that room with the messages, and select it again to close the row. These findings are for the DM only, do not affect Done or the overall total, and do not change anything. The check does not guess whether a small wall, detached opening or outdoor feature is a mistake.
 
 Select **Report** in a room’s Done cell to open a read-only plain-text report of the last check, including every step, its note, the Done count and the findings. Select and copy the text using your browser’s normal copy command; select Report again to close it. Reports are for the DM and may contain secret-door information, so review them before sharing. This does not ask the server again or change the saved setup.
+
+Hold the pointer over **Done** or open **Report** to see **Next**, a suggested action for the first unfinished basic step in order: grid, outer walls, inner walls, doors, lights, room light and vision. An unchecked step suggests verifying its inputs first. This is guidance only: do not add partitions, doors or lights a room does not need, and leave vision off if that is your intention. Optional steps and findings are not part of this suggested sequence, and the suggestion does not change completion totals.
 
 ## What is not built yet
 
