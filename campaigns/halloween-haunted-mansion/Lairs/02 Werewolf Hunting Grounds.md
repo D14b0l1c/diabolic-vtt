@@ -66,7 +66,7 @@ Picture check: the map is painted in bright daylight with no moon, and nothing h
 | Wrecked cart | columns 7–9, rows 13–15 | Smashed timber in a red patch. Low obstacle. |
 | Big red patch | columns 14–16, rows 10–12 | Smaller patches at column 17, row 10 and column 16, row 5. Open ground. |
 | Dark furry heap | column 12, rows 12–13 | Scenery. Not a Werewolf. |
-| South-east stores | columns 16–21, rows 15–20 | Fallen barrel (columns 18–19, row 15), big crate (column 21, rows 17–18), crate (column 20, rows 19–20), wicker basket (column 16, row 19). Cover. |
+| South-east stores | columns 16–21, rows 15–20 | Fallen barrel (columns 18–19, row 15), big X-braced crate (column 21, rows 17–18; DM: it matters, step 6; do not single it out), crate (column 20, rows 19–20), wicker basket (column 16, row 19). Cover. |
 | West crate | column 3, row 13 | One crate at the tree line. |
 | Tall grass band | rows 2–4 north, columns 2–3 west, columns 20–22 east, rows 20–21 south | Long dark grass and ferns inside the tree ring. |
 | Tree ring | around the edge | Solid trunks block movement and sight. The trees are not a solid wall: there are gaps at the north-west corner (columns 2–5, rows 2–4), the west side (columns 2–3, rows 12–13), the south side (columns 11–13, rows 21–22) and the south-east corner (columns 15–22, rows 21–22). |
@@ -103,13 +103,18 @@ Picture check: the map is painted in bright daylight with no moon, and nothing h
 
 ### 6. Defeat and Essence of Frenzy
 
-- Do: when all required Werewolves are defeated, the **Essence of Frenzy** appears where the last one fell: a hot red ember lodged in the werewolf's heart.
-- Resolve: recover one Essence per successful committed group roll, not per monster. Someone must retrieve the ember(s); resolve containment/consumption at reunion.
+The **Essence of Frenzy** is trapped in the big X-braced crate in the south-east stores, column 21, rows 17–18. Inside is a hot red ember, like one lodged in a werewolf's heart.
+
+- **Release:** a hero next to the crate spends an action and pries off the braced lid with a medium Strength check. On a failure the lid holds; they can try again.
+- Heroes can do this at any time during the visit, before, during or after the fight.
+- Nobody leaves until all the Werewolves are cleared: a hero who goes out along a path earlier is returned to the nearest open square just inside it (column 14, row 21 on the south path; column 17, row 5 on the north-east path). The DM can lift the seal.
+
+Award one Essence of Frenzy per successful committed group roll, not per monster. Resolve containment/consumption at reunion.
 
 ### 7. Clue and return
 
 - Clue: reveal the next ordered clue from [[Storyline]] only for a newly achieved highest unique bottled Essence milestone, after all groups reunite. Consumed, duplicate or replacement Essences do not unlock repeated clues. When earned, it hangs among the trophies in the lodge (columns 9–10, row 6).
-- Exits: the moon goes out like a candle, and the forest becomes a hallway. The heroes walk out by the south path (column 14, rows 18–22). Cliffhanger: the heroes find **claw marks on the inside of the door** they came through.
+- Exits: the moon goes out like a candle, and the forest becomes a hallway. The heroes walk out by the south path (column 14, rows 18–22). It stays sealed until every Werewolf falls (step 6). Cliffhanger: the heroes find **claw marks on the inside of the door** they came through.
 - Do: return to [[00 Start]] and follow [[Dungeon Master's Guide]] for death, rewards, rest and milestones.
 
 ### 8. Repeat and simultaneous expeditions
@@ -130,10 +135,10 @@ North is the top of the original map. Place props and monsters on reachable grid
 | Surrounding tree ring | Solid trunks block movement and give cover when they stand between attacker and target. No extra terrain penalty. |
 | North-west lodge (columns 8–10, rows 6–8) and steps (column 9, rows 9–10) | Trophy/clue staging; stairs are a chokepoint. |
 | Red patches (largest at columns 14–16, rows 10–12) and broken timber (wrecked cart, columns 7–9, rows 13–15) | Telegraph stalking direction and bear traps; debris is scenery. |
-| Blue barrel (columns 8–9, row 10), crates and east barrel (columns 18–19, row 15) | Cover where appropriate; loose object can serve as existing distraction or lure. |
+| Blue barrel (columns 8–9, row 10), crates and east barrel (columns 18–19, row 15) | Cover where appropriate; loose object can serve as existing distraction or lure. The big X-braced crate (column 21, rows 17–18) holds the Essence (step 6). |
 | Stump, pallet, wicker basket and dark furry heap | Scenery and low cover; the basket (column 16, row 19) suits the "set a trap" choice. |
 
-**Run at the table:** Stage D4 Werewolves at distinct reachable tree-line squares. Offer existing Hunt choices before initiative; suggest at most two precombat rounds for pacing. Mark bear traps in undergrowth, not every bloodstain. A retreating Werewolf returns via another reachable tree edge. Printed remains are scenery. Ember appears after last required defeat; clue in lodge; south path returns to hall.
+**Run at the table:** Stage D4 Werewolves at distinct reachable tree-line squares. Offer existing Hunt choices before initiative; suggest at most two precombat rounds for pacing. Mark bear traps in undergrowth, not every bloodstain. A retreating Werewolf returns via another reachable tree edge. Printed remains are scenery. Ember in the big X-braced crate (column 21, rows 17–18), released at any time; clue in lodge; south path returns to hall.
 
 ## Encounter setup
 
