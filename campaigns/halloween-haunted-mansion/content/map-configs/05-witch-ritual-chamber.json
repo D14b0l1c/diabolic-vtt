@@ -1,0 +1,351 @@
+{
+  "version": 1,
+  "map": "/content/Lairs/images/05%20Witch%20Ritual%20Chamber%20map.jpg",
+  "vision": {
+    "ambient": "dim",
+    "walls": [
+      {
+        "a": {
+          "x": 0.564815,
+          "y": 0.0
+        },
+        "b": {
+          "x": 1.0,
+          "y": 0.0
+        }
+      },
+      {
+        "a": {
+          "x": 1.0,
+          "y": 0.0
+        },
+        "b": {
+          "x": 1.0,
+          "y": 1.0
+        }
+      },
+      {
+        "a": {
+          "x": 1.0,
+          "y": 1.0
+        },
+        "b": {
+          "x": 0.0,
+          "y": 1.0
+        }
+      },
+      {
+        "a": {
+          "x": 0.0,
+          "y": 1.0
+        },
+        "b": {
+          "x": 0.0,
+          "y": 0.0
+        }
+      },
+      {
+        "a": {
+          "x": 0.0,
+          "y": 0.0
+        },
+        "b": {
+          "x": 0.456019,
+          "y": 0.0
+        }
+      }
+    ],
+    "doors": [
+      {
+        "a": {
+          "x": 0.456019,
+          "y": 0.0
+        },
+        "b": {
+          "x": 0.564815,
+          "y": 0.0
+        },
+        "state": "closed",
+        "locked": true
+      }
+    ],
+    "windows": [],
+    "lights": [
+      {
+        "position": {
+          "x": 0.081019,
+          "y": 0.106509
+        },
+        "brightFeet": 5,
+        "dimFeet": 10
+      },
+      {
+        "position": {
+          "x": 0.131944,
+          "y": 0.121302
+        },
+        "brightFeet": 5,
+        "dimFeet": 10
+      },
+      {
+        "position": {
+          "x": 0.204861,
+          "y": 0.136095
+        },
+        "brightFeet": 5,
+        "dimFeet": 10
+      },
+      {
+        "position": {
+          "x": 0.270833,
+          "y": 0.127219
+        },
+        "brightFeet": 5,
+        "dimFeet": 10
+      },
+      {
+        "position": {
+          "x": 0.087963,
+          "y": 0.180473
+        },
+        "brightFeet": 5,
+        "dimFeet": 10
+      },
+      {
+        "position": {
+          "x": 0.196759,
+          "y": 0.196746
+        },
+        "brightFeet": 5,
+        "dimFeet": 10
+      },
+      {
+        "position": {
+          "x": 0.228009,
+          "y": 0.261834
+        },
+        "brightFeet": 5,
+        "dimFeet": 10
+      },
+      {
+        "position": {
+          "x": 0.288194,
+          "y": 0.221893
+        },
+        "brightFeet": 5,
+        "dimFeet": 10
+      },
+      {
+        "position": {
+          "x": 0.332176,
+          "y": 0.323964
+        },
+        "brightFeet": 5,
+        "dimFeet": 10
+      },
+      {
+        "position": {
+          "x": 0.719907,
+          "y": 0.131657
+        },
+        "brightFeet": 5,
+        "dimFeet": 10
+      },
+      {
+        "position": {
+          "x": 0.864583,
+          "y": 0.12426
+        },
+        "brightFeet": 5,
+        "dimFeet": 10
+      },
+      {
+        "position": {
+          "x": 0.916667,
+          "y": 0.109467
+        },
+        "brightFeet": 5,
+        "dimFeet": 10
+      },
+      {
+        "position": {
+          "x": 0.90625,
+          "y": 0.180473
+        },
+        "brightFeet": 5,
+        "dimFeet": 10
+      },
+      {
+        "position": {
+          "x": 0.891204,
+          "y": 0.275148
+        },
+        "brightFeet": 5,
+        "dimFeet": 10
+      },
+      {
+        "position": {
+          "x": 0.849537,
+          "y": 0.316568
+        },
+        "brightFeet": 5,
+        "dimFeet": 10
+      },
+      {
+        "position": {
+          "x": 0.784722,
+          "y": 0.242604
+        },
+        "brightFeet": 5,
+        "dimFeet": 10
+      },
+      {
+        "position": {
+          "x": 0.703704,
+          "y": 0.263314
+        },
+        "brightFeet": 5,
+        "dimFeet": 10
+      },
+      {
+        "position": {
+          "x": 0.128472,
+          "y": 0.690828
+        },
+        "brightFeet": 5,
+        "dimFeet": 10
+      },
+      {
+        "position": {
+          "x": 0.170139,
+          "y": 0.757396
+        },
+        "brightFeet": 5,
+        "dimFeet": 10
+      },
+      {
+        "position": {
+          "x": 0.196759,
+          "y": 0.846154
+        },
+        "brightFeet": 5,
+        "dimFeet": 10
+      },
+      {
+        "position": {
+          "x": 0.134259,
+          "y": 0.878698
+        },
+        "brightFeet": 5,
+        "dimFeet": 10
+      },
+      {
+        "position": {
+          "x": 0.078704,
+          "y": 0.892012
+        },
+        "brightFeet": 5,
+        "dimFeet": 10
+      },
+      {
+        "position": {
+          "x": 0.091435,
+          "y": 0.837278
+        },
+        "brightFeet": 5,
+        "dimFeet": 10
+      },
+      {
+        "position": {
+          "x": 0.84838,
+          "y": 0.707101
+        },
+        "brightFeet": 5,
+        "dimFeet": 10
+      },
+      {
+        "position": {
+          "x": 0.83912,
+          "y": 0.809172
+        },
+        "brightFeet": 5,
+        "dimFeet": 10
+      },
+      {
+        "position": {
+          "x": 0.866898,
+          "y": 0.881657
+        },
+        "brightFeet": 5,
+        "dimFeet": 10
+      },
+      {
+        "position": {
+          "x": 0.914352,
+          "y": 0.889053
+        },
+        "brightFeet": 5,
+        "dimFeet": 10
+      },
+      {
+        "position": {
+          "x": 0.905093,
+          "y": 0.840237
+        },
+        "brightFeet": 5,
+        "dimFeet": 10
+      },
+      {
+        "position": {
+          "x": 0.78588,
+          "y": 0.872781
+        },
+        "brightFeet": 5,
+        "dimFeet": 10
+      },
+      {
+        "position": {
+          "x": 0.238426,
+          "y": 0.596154
+        },
+        "brightFeet": 5,
+        "dimFeet": 10
+      }
+    ]
+  },
+  "doorIds": [
+    "north-barred-door"
+  ],
+  "lightIds": [
+    "northwest-candle-1",
+    "northwest-candle-2",
+    "northwest-candle-3",
+    "northwest-candle-4",
+    "northwest-candle-5",
+    "northwest-candle-6",
+    "northwest-candle-7",
+    "northwest-candle-8",
+    "northwest-candle-9",
+    "northeast-candle-1",
+    "northeast-candle-2",
+    "northeast-candle-3",
+    "northeast-candle-4",
+    "northeast-candle-5",
+    "northeast-candle-6",
+    "northeast-candle-7",
+    "northeast-candle-8",
+    "southwest-candle-1",
+    "southwest-candle-2",
+    "southwest-candle-3",
+    "southwest-candle-4",
+    "southwest-candle-5",
+    "southwest-candle-6",
+    "southeast-candle-1",
+    "southeast-candle-2",
+    "southeast-candle-3",
+    "southeast-candle-4",
+    "southeast-candle-5",
+    "southeast-candle-6",
+    "west-stairs-candle"
+  ]
+}
