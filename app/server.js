@@ -9,9 +9,12 @@ const RulesCatalog = require("./engine/rules-catalog.js");
 const MapConfiguration = require("./engine/map-configuration.js");
 const MapSetupBundle = require("./engine/map-setup-bundle.js");
 const MapSetupStatus = require("./engine/map-setup-status.js");
+const MapSetupLint = require("./engine/map-setup-lint.js");
 const MapGrid = require("./engine/map-grid.js");
 const Movement = require("./engine/movement.js");
 const Terrain = require("./engine/terrain.js");
+const TerrainCost = require("./engine/terrain-cost.js");
+const combatMovement = require("./engine/combat-movement.js").create();
 const DoorInteraction = require("./engine/door-interaction.js");
 const GridStyle = require("./client/grid-style.js");
 const BuildSheet = require("./engine/build-sheet.js");
@@ -1051,7 +1054,7 @@ function viewFor(c, sight = sightFor(c)) {
 function send(c, msg) { c.res.write(`data: ${JSON.stringify(msg)}\n\n`); }
 function broadcast(msg, dmOnly) { for (const c of clients) if (!dmOnly || c.dm) send(c, msg); }
 // each screen gets its own view; the maps with vision are looked up once for all of them
-function broadcastState() { const maps = visionMaps(); explore(maps); for (const c of clients) send(c, { type: "state", state: viewFor(c, sightFor(c, maps)) }); }
+function broadcastState() { if(typeof combatMovement!=="undefined")combatMovement.reconcile(state); const maps = visionMaps(); explore(maps); for (const c of clients) send(c, { type: "state", state: viewFor(c, sightFor(c, maps)) }); }
 
 // who may see a chat entry: public, DM-only (secret rolls), to the DM, private to people, or a group
 function canSee(e, c) {
@@ -1304,15 +1307,35 @@ function playerMoveBlocked(t, to) {
 }
 
 // Terrain is advisory only, and uses the actual token footprint.
-function playerTerrainMessage(t,to) {
+// A single DM-only log entry for the hazards encountered by this accepted move.
+// Use the existing footprint rule, not the centre-path cost estimate.
+function promptHazards(t,args) {
+  if(t.hidden||typeof chat!=="function")return;
+  const hazards=Terrain.movement(args).filter(h=>(h.ends||h.crosses)&&args.areas[h.index].hazard);
+  if(!hazards.length)return;
+  const labels=[...new Set(hazards.map(h=>args.areas[h.index].label||"Unnamed hazard"))];
+  chat({sys:true,secret:true,text:(t.name||"A hero")+" entered a hazard: "+labels.join(", ")+". Call for a save if you wish."});
+}
+function playerTerrainMessage(t,to,who) {
   try {
     const saved=resolvedMapConfig(t.map), areas=saved.configuration?.terrain;
-    if(saved.warnings.length||!areas?.length||(t.x===to.x&&t.y===to.y))return null;
+    const budget=typeof combatMovement!=="undefined"&&combatMovement.allowance(state,t,who,companionOwner);
+    if(saved.warnings.length||(!areas?.length&&!budget)||(t.x===to.x&&t.y===to.y))return null;
     const room=catalog().maps.find(m=>m.url===t.map),cols=state.grid[t.map]||(room&&room.cols)||30;
     const g=placementGrid(room,cols);
     if(!g)return null;
     const grid=g.calibrated?{width:g.width,height:g.height,squareSizePx:g.squareSizePx,offsetXPx:g.offsetXPx,offsetYPx:g.offsetYPx}:{squaresAcross:cols,width:g.width,height:g.height};
-    return Terrain.message({areas,grid,from:{x:t.x,y:t.y},to,size:within(t.size,0.5,6,1)});
+    const from={x:t.x,y:t.y};
+    const contact={areas,grid,from,to,size:within(t.size,0.5,6,1)};
+    const advice=areas?.length?Terrain.message(contact):null;
+    if(areas?.some(a=>a.hazard))promptHazards(t,contact);
+    const cost=TerrainCost.pathCost({areas:areas??[],grid,path:[from,to]});
+    const warning=budget?combatMovement.add(state,t,who,companionOwner,cost.costFeet):null;
+    if(!(cost.difficultFeet>0)&&!advice)return warning;
+    const feet=n=>String(Number(n.toFixed(2)));
+    const detail=cost.difficultFeet>0?" ("+feet(cost.costFeet)+" feet of movement through difficult terrain)":"";
+    const message="You moved "+feet(cost.distanceFeet)+" feet"+detail+(advice?"; "+advice[0].toLowerCase()+advice.slice(1):".");
+    return warning?message.slice(0,-1)+"; "+warning[0].toLowerCase()+warning.slice(1):message;
   }catch{return null;}
 }
 
@@ -1348,7 +1371,7 @@ function act(a) {
         const to = { x: within(a.x, 0, 1, within(t.x, 0, 1, 0.5)), y: within(a.y, 0, 1, within(t.y, 0, 1, 0.5)) };
         if (!dm && playerMoveBlocked(t, to)) reply = { message: "A wall is in the way." };
         else {
-          const message=dm?null:playerTerrainMessage(t,to);
+          const message=dm?null:playerTerrainMessage(t,to,who);
           if(message)reply={message};
           Object.assign(t,to);
         }
@@ -1878,6 +1901,20 @@ function act(a) {
       break;
     }
     // a player's "End my turn": only while the named hero is the one whose turn it is; then exactly the DM's Next.
+    // Read-only and private: the current owned token in this screen's room.
+    case "initMovementRemaining": {
+      if(dm)return;
+      const c=clientsForDoor(a.connection,who);
+      const hero=c&&doorHero(c);
+      if(!hero||hero.owner!==who||a.map!==(hero.room||state.map))return;
+      const it=state.init[a.map],entry=it&&!it.waiting&&it.order[it.turn];
+      const t=entry&&state.tokens.find(t=>t.id===entry.tokenId&&t.map===a.map&&!t.hidden);
+      if(!t||t.id!==a.tokenId)return;
+      if(t.sheetId!==hero.id&&companionHero(state.sheets.find(s=>s.id===t.sheetId))!==hero)return;
+      const feet=combatMovement.remaining(state,t,who,companionOwner);
+      if(feet===null)return;
+      return {message:"You have "+Number(feet.toFixed(2))+" feet of movement left this turn."};
+    }
     case "initDone": {
       const it = state.init[a.map], o = it && !it.waiting && it.order[it.turn], t = o && state.tokens.find(t => t.id === o.tokenId);
       const sh = t && t.sheetId && state.sheets.find(s => s.id === t.sheetId && !s.role);
@@ -2209,11 +2246,16 @@ function hasVisionSetup(config) {
   const v=config?.vision;
   return !!v && (v.ambient!=="bright" || v.walls.length+v.doors.length+v.windows.length+v.lights.length>0);
 }
+// The revision describes the effective saved setup, not the runtime vision
+// preference. A canonical digest needs no extra field in room files.
+function mapConfigRevision(r) {
+  return crypto.createHash("sha256").update(JSON.stringify([r.source,r.configuration,r.warnings])).digest("hex");
+}
 function mapConfigStatus(url) {
   const r=resolvedMapConfig(url), visionSetup=hasVisionSetup(r.configuration);
   // runtimeActive: players really are sent only what their heroes see on this map (not when it failed closed).
   const applied=state.visionEnabled[url]===true ? mapVision(url) : null;
-  return {...r, visionSetup, enabled: visionSetup && state.visionEnabled[url]===true, runtimeActive:!!applied && !applied.failed};
+  return {...r, revision:mapConfigRevision(r), visionSetup, enabled: visionSetup && state.visionEnabled[url]===true, runtimeActive:!!applied && !applied.failed};
 }
 function writeMapConfiguration(url,config) {
   const raw=JSON.stringify(MapConfiguration.validateEnvelope(config,url));
@@ -2245,10 +2287,17 @@ function mapConfigChanged(url,gridBefore,cleared) {
 }
 function mapConfigAction(a) {
   if (!a || typeof a!=="object" || Array.isArray(a) || !validMap(a.url)) throw new Error("Unknown map");
-  const keys = a.type==="save" ? ["type","url","configuration"] : a.type==="toggle" ? ["type","url","enabled"] : ["type","url"];
+  const keys = a.type==="save" ? ["type","url","configuration","revision"] : a.type==="toggle" ? ["type","url","enabled"] : ["type","url"];
   if(Object.keys(a).some(k=>!keys.includes(k))) throw new Error("Unknown map configuration action field");
   const gridBefore=mapGridText(a.url);
   if(a.type==="save") {
+    if(Object.hasOwn(a,"revision")){
+      if(typeof a.revision!=="string"||!/^[a-f0-9]{64}$/.test(a.revision))throw new Error("Invalid room revision");
+      if(a.revision!==mapConfigRevision(resolvedMapConfig(a.url))){
+        const e=new Error("This room was changed elsewhere. Reopen the editor before saving.");
+        e.code="ROOM_REVISION_CONFLICT";throw e;
+      }
+    }
     let configuration=a.configuration;
     // Older wall and grid editors do not send terrain. Keep the saved areas
     // unless the request explicitly supplies a replacement list (including []).
@@ -2343,7 +2392,8 @@ function mapSetupsStatus() {
     const grid=knownGridDimensions(m) ? {width:m.width,height:m.height,...(cols ? {squaresAcross:cols} : {})} : undefined;
     const s=MapSetupStatus.status({map:m.url,config,grid,visionEnabled:state.visionEnabled[m.url],pins:state.pins?.[m.url],areas:state.revealAreas[m.url]});
     list.push(s);
-    return {map:m.url,name:m.name,steps:s.steps};
+    const findings=config?MapSetupLint.lint({configuration:config,grid}):null;
+    return {map:m.url,name:m.name,steps:s.steps,findings};
   });
   return {maps,summary:MapSetupStatus.summary(list)};
 }
@@ -2539,7 +2589,7 @@ function route(req, res, url, p) {
   if (p === "/api/map-configuration" && ["GET","POST"].includes(req.method)) {
     if (!mapDM(req)) { res.writeHead(403); return res.end("DM connection required"); }
     const reply = result => { res.writeHead(200,{"Content-Type":"application/json","Cache-Control":"no-store"}); res.end(JSON.stringify(result)); };
-    const fail = e => { res.writeHead(400,{"Content-Type":"text/plain; charset=utf-8"}); res.end(e.message); };
+    const fail = e => { res.writeHead(e.code==="ROOM_REVISION_CONFLICT"?409:400,{"Content-Type":"text/plain; charset=utf-8"}); res.end(e.message); };
     if(req.method==="GET") {
       try {
         const url=new URL(req.url,"http://localhost").searchParams.get("map");
