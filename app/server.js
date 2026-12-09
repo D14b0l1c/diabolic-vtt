@@ -964,12 +964,12 @@ function drawingsFor(c, sight) {
 function doorHero(c) {
   return c.heroId?state.sheets.find(h=>!h.role&&h.id===c.heroId)||null:null;
 }
-function doorContext(c) {
+function doorContext(c, lights=false) {
   try {
     const hero=doorHero(c),url=hero?.room||state.map;
     if(!url)return null;
     const saved=resolvedMapConfig(url),config=saved.configuration;
-    if(saved.warnings.length||!config?.vision.doors.length)return null;
+    if(saved.warnings.length||!(lights?config?.vision.lights.length:config?.vision.doors.length))return null;
     const room=catalog().maps.find(m=>m.url===url),cols=state.grid[url]||room?.cols||30;
     const g=placementGrid(room,cols);
     if(!g)return null;
@@ -1028,14 +1028,55 @@ function playerDoorsFor(c) {
 }
 // Compare only the public projection, so invisible changes (including a
 // secret door) do not generate a marker event. No new state broadcast is needed.
+// Saved fixtures use a separate handle namespace, never the authored ID.
+function lightHandle(url,id){return doorHandle(url,"light:"+id);}
+function lightVisible(ctx,l){
+  if(!ctx.enabled)return true;
+  const point=l.position,v=ctx.v;
+  if(inHiddenArea(areasFor(ctx.url,v),v,{...point,size:1}))return false;
+  return ctx.origins.some(({token,hero})=>{
+    const level=v.engine.classify({position:{x:token.x,y:token.y},darkvisionFeet:darkvisionFeet(hero)},point);
+    return level==="bright"||level==="dim";
+  });
+}
+function lightReach(ctx,l,t){
+  return DoorInteraction.inReach({a:l.position,b:l.position},t,ctx.grid);
+}
+function playerLightsFor(c){
+  if(c.dm)return {};
+  try{
+    const ctx=doorContext(c,true);if(!ctx)return {};
+    const off=new Set(RoomLightState.extinguished(state.roomLightState||{},ctx.url,ctx.config));
+    const markers=ctx.config.vision.lights.flatMap((l,i)=>{
+      if(!lightVisible(ctx,l))return [];
+      const id=ctx.config.lightIds[i],token=ctx.owned.find(t=>lightReach(ctx,l,t));
+      return [{handle:lightHandle(ctx.url,id),...l.position,lit:!off.has(id),...(token?{tokenId:token.id}:{})}];
+    });
+    return markers.length?{playerLights:{map:ctx.url,markers}}:{};
+  }catch{return {};}
+}
+function playerLightAction(a,who){
+  const c=clientsForDoor(a.connection,who);if(!c)return;
+  const ctx=doorContext(c,true);
+  if(!ctx||a.map!==ctx.url||typeof a.handle!=="string"||typeof a.lit!=="boolean")return;
+  const i=ctx.config.lightIds.findIndex(id=>lightHandle(ctx.url,id)===a.handle),l=ctx.config.vision.lights[i];
+  if(!l||!lightVisible(ctx,l))return;
+  const token=ctx.owned.find(t=>t.id===a.tokenId);
+  if(!token||!lightReach(ctx,l,token))return;
+  const previous=state.roomLightState;
+  const next=RoomLightState.change(previous||{},ctx.url,ctx.config,{map:ctx.url,mode:"set",ids:[ctx.config.lightIds[i]],lit:a.lit});
+  state.roomLightState=next;
+  try{save(true);}catch(e){state.roomLightState=previous;throw e;}
+  dropVision(ctx.url);broadcastState();
+}
 function doorMarkerSnapshot(urls) {
   const rooms=new Set(urls),before=new Map();
-  for(const c of clients)if(!c.dm&&rooms.has(doorHero(c)?.room||state.map))before.set(c,JSON.stringify(playerDoorsFor(c)));
+  for(const c of clients)if(!c.dm&&rooms.has(doorHero(c)?.room||state.map))before.set(c,JSON.stringify({...playerDoorsFor(c),...playerLightsFor(c)}));
   return before;
 }
 function refreshDoorMarkers(before) {
   for(const [c,old] of before){
-    const next=playerDoorsFor(c);
+    const next={...playerDoorsFor(c),...playerLightsFor(c)};
     if(JSON.stringify(next)!==old)send(c,{type:"playerDoorMarkers",...next});
   }
 }
@@ -1075,7 +1116,7 @@ function viewFor(c, sight = sightFor(c)) {
   for (const [m, it] of Object.entries(state.init)) init[m] = playerInit(it, sight ? sight.seen.get(m) : undefined);
   // sight: where vision is applied to this screen's room, the shape of what it sees there. Without it everything is shown, as ever.
   // explored: with it, the squares its hero (or the table) has seen there before.
-  return { ...base, ...playerDoorsFor(c), tokens, init, ...(sight && sight.at ? { sight: sightShapeFor(...sight.at), explored: exploredFor(...sight.at) } : {}), encounterRolls: state.encounterRolls.filter(r => r.owner === c.name && r.status === "pending" && state.sheets.some(sh => sh.id === r.sheetId && sh.owner === c.name && sh.room === r.map)).map(({id,label,sheetId,expr,adv})=>({id,label,sheetId,expr,adv})), campaign: { round: state.campaign.round },
+  return { ...base, ...playerDoorsFor(c), ...(typeof playerLightsFor==="function"?playerLightsFor(c):{}), tokens, init, ...(sight && sight.at ? { sight: sightShapeFor(...sight.at), explored: exploredFor(...sight.at) } : {}), encounterRolls: state.encounterRolls.filter(r => r.owner === c.name && r.status === "pending" && state.sheets.some(sh => sh.id === r.sheetId && sh.owner === c.name && sh.room === r.map)).map(({id,label,sheetId,expr,adv})=>({id,label,sheetId,expr,adv})), campaign: { round: state.campaign.round },
     expedition: playerExpedition(), sent: (state.sent || []).map(({ key, lair, heroes }) => ({ key, lair, heroes })) };
 }
 function send(c, msg) { c.res.write(`data: ${JSON.stringify(msg)}\n\n`); }
@@ -1406,7 +1447,8 @@ function act(a) {
       }
       break; // even a refusal broadcasts the unchanged position
     }
-    case "playerDoorMarkers": { const c=clientsForDoor(a.connection,who); return !dm&&c?playerDoorsFor(c):undefined; }
+    case "playerDoorMarkers": { const c=clientsForDoor(a.connection,who); return !dm&&c?{...playerDoorsFor(c),...playerLightsFor(c)}:undefined; }
+    case "playerLight": { if(!dm)return playerLightAction(a,who); return; }
     case "playerDoor": { if(!dm)return playerDoorAction(a,who); return; }
     case "update": {
       const t = state.tokens.find(t => t.id === a.id); if (!t) return;
