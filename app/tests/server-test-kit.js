@@ -1,0 +1,76 @@
+"use strict";
+const {spawn}=require("node:child_process");
+const fs=require("node:fs"),http=require("node:http"),path=require("node:path");
+const REQUEST_MS=20000, START_MS=20000, STOP_MS=2000, LIFE_MS=180000;
+function fetchTimed(url,options={}){
+  return fetch(url,{...options,signal:options.signal?AbortSignal.any([options.signal,AbortSignal.timeout(REQUEST_MS)]):AbortSignal.timeout(REQUEST_MS)});
+}
+function server(t,{root,data,content,books=path.join(root,"books")}){
+  const s={streams:[],child:null,output:""};
+  let lifetime,expired=false;
+  function waitExit(child,ms){
+    if(child.exitCode!==null||child.signalCode!==null||!child.pid)return Promise.resolve(true);
+    return new Promise(resolve=>{
+      const finish=ok=>{clearTimeout(timer);child.removeListener("exit",exited);resolve(ok);};
+      const exited=()=>finish(true),timer=setTimeout(()=>finish(false),ms);
+      child.once("exit",exited);
+    });
+  }
+  s.stop=async()=>{
+    clearTimeout(lifetime);
+    for(const req of s.streams.splice(0))req.destroy();
+    const child=s.child;
+    if(!child)return;
+    if(child.exitCode===null&&child.signalCode===null&&child.pid){
+      child.kill("SIGTERM");
+      if(!await waitExit(child,STOP_MS)){
+        child.kill("SIGKILL");
+        if(!await waitExit(child,STOP_MS)){
+          child.stdout?.destroy();child.stderr?.destroy();child.unref();
+          throw Error("Test server did not exit after forced termination.");
+        }
+      }
+    }
+    child.stdout?.destroy();child.stderr?.destroy();
+  };
+  t.after(async()=>{
+    try{await s.stop();}finally{fs.rmSync(root,{recursive:true,force:true});}
+    if(expired)throw Error("Test server exceeded its three-minute lifetime.");
+  });
+  s.start=async()=>{
+    const child=s.child=spawn(process.execPath,[path.join(__dirname,"../server.js")],{
+      env:{...process.env,PORT:"0",DATA_DIR:data,CONTENT_DIR:content,BOOKS_DIR:books},stdio:["ignore","pipe","pipe"]});
+    s.output="";
+    lifetime=setTimeout(()=>{
+      expired=true;
+      for(const req of s.streams.splice(0))req.destroy();
+      child.kill("SIGKILL");
+    },LIFE_MS);
+    try{
+      await new Promise((resolve,reject)=>{
+        const timer=setTimeout(()=>reject(Error("Test server startup timed out: "+s.output)),START_MS);
+        const append=b=>{s.output=(s.output+b).slice(-16000);};
+        child.stderr.on("data",append);
+        child.stdout.on("data",b=>{append(b);const m=s.output.match(/ on :(\d+) \(content /);if(m){clearTimeout(timer);s.base="http://127.0.0.1:"+m[1];resolve();}});
+        child.on("error",e=>{clearTimeout(timer);reject(e);});
+        child.once("exit",()=>{clearTimeout(timer);reject(Error("Test server exited: "+s.output));});
+      });
+    }catch(e){await s.stop();throw e;}
+  };
+  // Bound the first SSE message, not the lifetime of an established screen.
+  s.connect=(url,onResponse)=>new Promise((resolve,reject)=>{
+    let settled=false;
+    const finish=(error,value)=>{if(settled)return;settled=true;clearTimeout(timer);if(error){req.destroy();reject(error);}else resolve(value);};
+    const req=http.get(url,res=>{
+      res.on("error",e=>finish(e));
+      res.on("end",()=>finish(Error("Test event stream ended before hello.")));
+      res.on("close",()=>finish(Error("Test event stream closed before hello.")));
+      try{onResponse(res,value=>finish(null,value),req);}catch(e){finish(e);}
+    });
+    const timer=setTimeout(()=>finish(Error("Test event stream handshake timed out.")),REQUEST_MS);
+    req.on("error",e=>finish(e));s.streams.push(req);
+  });
+  s.close=req=>{s.streams=s.streams.filter(r=>r!==req);req.destroy();return Promise.resolve();};
+  return s;
+}
+module.exports={server,fetchTimed};
