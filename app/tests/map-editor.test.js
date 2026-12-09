@@ -2731,3 +2731,47 @@ test("browser visibility controls toggle editor categories only",async()=>{
  assert.equal(p.panel.session.S.doc,before);assert.equal(p.panel.dirty(),false);
  p.panel.close();await p.panel.open();assert.equal(p.part("ShowLight").checked,true);
 });
+
+test("close wall chain adds only the missing closing wall in one undo step",()=>{
+ const env=room(1000,500);let S=key(fresh(),env,"w");
+ S=click(S,env,100,100);S=click(S,env,400,100);S=click(S,env,400,300);
+ const before=S.doc;assert.equal(Editor.panelModel(S).canCloseChain,true);
+ S=send(S,env,{type:"closeChain"});
+ assert.equal(vision(S).walls.length,3);assert.equal(S.doc.past.length,before.past.length+1);
+ assert.equal(S.ui.chain,null);assert.equal(Editor.panelModel(S).canCloseChain,false);
+ assert.deepEqual(vision(S).walls[2],{a:{x:.4,y:.6},b:{x:.1,y:.2}});
+ assert.deepEqual(S.doc.current.doorIds,before.current.doorIds);assert.deepEqual(S.doc.current.lightIds,before.current.lightIds);
+ S=key(S,env,"z",{ctrl:true});assert.equal(S.doc.current,before.current);
+});
+test("endpoint diagnostics distinguish loose ends from T joins and openings without editing",()=>{
+ const env=room(1000,500),e=groupSetup();
+ e.vision.walls=[{a:{x:.1,y:.4},b:{x:.8,y:.4}},{a:{x:.3,y:.2},b:{x:.3,y:.4}}];
+ e.vision.doors=[{a:{x:.8,y:.4},b:{x:.9,y:.4},state:"closed"}];e.doorIds=["front"];
+ e.vision.windows=[{a:{x:.1,y:.4},b:{x:.1,y:.6}}];
+ let S=fresh(URL_START,e);const before=S.doc;
+ S=send(S,env,{type:"endpointDiagnostics",show:true});
+ assert.equal(Editor.panelModel(S).looseEnds,1);
+ const marks=Editor.drawList(S,env).filter(d=>d.role==="loose-end");
+ assert.deepEqual(marks.map(d=>[d.cx,d.cy]),[[300,100]]);
+ S=send(S,env,{type:"visibility",kind:"wall",show:false});assert.equal(Editor.drawList(S,env).some(d=>d.role==="loose-end"),false);
+ assert.equal(S.doc,before);assert.equal(Editor.dirty(S),false);
+});
+test("closing a chain at the line limit refuses the entire edit",()=>{
+ const env=room(1000,500),e=groupSetup();
+ e.vision.walls=Array.from({length:498},(_,i)=>({a:{x:.001+i/1000,y:.05},b:{x:.001+i/1000,y:.1},blocksSight:false}));
+ e.vision.doors=[];e.doorIds=[];e.vision.lights=[];e.lightIds=[];
+ let S=key(fresh(URL_START,e),env,"w");
+ S=click(S,env,100,200);S=click(S,env,400,200);S=click(S,env,400,400);
+ const before=S.doc;assert.equal(vision(S).walls.length,500);
+ S=send(S,env,{type:"closeChain"});assert.equal(S.doc,before);assert.match(Editor.status(S).warning,/500/);
+});
+test("browser wall closure and endpoint diagnostics are editor controls",async()=>{
+ const p=page(server(null),"dm");p.part("Open").onclick();await settle();
+ p.panel.dispatch({type:"tool",tool:"wall"});
+ for(const [clientX,clientY] of [[260,80],[410,80],[410,180]]){fire(p.svg,"pointerdown",{clientX,clientY});fire(p.svg,"pointerup",{clientX,clientY});}
+ assert.equal(p.part("CloseChain").hidden,false);
+ p.part("EndpointDiagnostics").checked=true;fire(p.part("EndpointDiagnostics"),"change");
+ assert.match(p.part("EndpointCount").textContent,/2 unconnected/);
+ p.part("CloseChain").onclick();assert.match(p.part("EndpointCount").textContent,/0 unconnected/);
+ assert.equal(p.part("CloseChain").hidden,true);
+});
