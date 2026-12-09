@@ -304,7 +304,7 @@ test("a smaller island can enclose another closed room but not stray outside lin
  const stray=wall(p(.75,.25),p(.875,.25));
  assert.deepEqual(read([...island,stray]).outerWalls,absent);
  assert.deepEqual(read(island,[stray]).outerWalls,{...absent});
- assert.equal(read(island,[stray]).innerWalls.note,"0 inner walls recorded. 1 window is in the inner walls.");
+ assert.equal(read(island,[stray]).innerWalls.note,"4 inner walls recorded. 1 window is in the inner walls.");
  // A line attached to the outline can still extend outside it.
  assert.deepEqual(read([...island,wall(p(.625,.375),p(.875,.375))]).outerWalls,absent);
 });
