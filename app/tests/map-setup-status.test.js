@@ -117,7 +117,8 @@ test("a closed outer wall inside the picture edge completes the outer walls step
  assert.deepEqual(outer([...box(0,.1,.8,.8)]),closed);
  assert.deepEqual(outer([...box(0,.1,.6,.8)]),{key:"outerWalls",done:false,count:1,note:"1 of 4 picture edges have walls."});
  const s=status({grid,config:config({walls:shell})});
- assert.equal(byKey(s).innerWalls.count,4);
+ assert.equal(byKey(s).innerWalls.count,0);
+ assert.equal(byKey(s).innerWalls.done,false);
  assert.deepEqual(require("../client/map-setups").cell(closed),{text:"✓ 4 of 4",title:closed.note});
  assert.equal(byKey(status({config:config({walls:shell})})).outerWalls.count,null);
 });
@@ -148,11 +149,11 @@ test("an inset building with a window cut into its shell still completes the out
  const without=byKey(status({grid,config:config({walls})}));
  assert.equal(without.outerWalls.done,false);
  const r=status({grid,config:config({walls,windows})}),s=byKey(r);
- assert.deepEqual(s.outerWalls,{key:"outerWalls",done:true,count:4,note:"A closed outer wall is drawn inside the picture edge."});
- assert.deepEqual(s.innerWalls,{key:"innerWalls",done:true,count:5,note:"5 inner walls recorded. 1 window is in the inner walls."});
+ assert.deepEqual(s.outerWalls,{key:"outerWalls",done:true,count:4,note:"A closed outer wall is drawn inside the picture edge. 1 window is in the outer walls."});
+ assert.deepEqual(s.innerWalls,{key:"innerWalls",done:false,count:0,note:"0 inner walls recorded."});
  assert.equal(s.doors.count,0);
  assert.deepEqual(require("../client/map-setups").cell(s.outerWalls),{text:"✓ 4 of 4",title:s.outerWalls.note});
- assert.deepEqual(S.summary([r]),{maps:[{map,done:4,total:10}],done:4,total:10});
+ assert.deepEqual(S.summary([r]),{maps:[{map,done:3,total:10}],done:3,total:10});
 });
 test("a window alone does not complete a wall or any other feature step",()=>{
  const base=status({grid}),r=status({grid,config:config({windows:[wall(p(.2,0),p(.3,0))]})}),s=byKey(r);
@@ -160,4 +161,34 @@ test("a window alone does not complete a wall or any other feature step",()=>{
  assert.deepEqual(s.outerWalls,{key:"outerWalls",done:false,count:0,note:"0 of 4 picture edges have walls. 1 window is in the outer walls."});
  assert.equal(s.innerWalls.done,false);
  assert.deepEqual(S.summary([r]),{maps:[{map,done:2,total:10}],done:2,total:10});
+});
+
+test("inset courtyard with two doors and a diagonal wall counts only the diagonal as inner",()=>{
+ const walls=[wall(p(.1,.1),p(.4,.1)),wall(p(.5,.1),p(.9,.1)),wall(p(.9,.1),p(.9,.9)),wall(p(.9,.9),p(.6,.9)),wall(p(.5,.9),p(.1,.9)),wall(p(.1,.9),p(.1,.1)),wall(p(.25,.3),p(.7,.65))];
+ const doors=[{...wall(p(.4,.1),p(.5,.1)),state:"closed"},{...wall(p(.6,.9),p(.5,.9)),state:"open"}];
+ const r=status({grid,config:config({walls,doors})}),s=byKey(r);
+ assert.deepEqual(s.outerWalls,{key:"outerWalls",done:true,count:4,note:"A closed outer wall is drawn inside the picture edge."});
+ assert.deepEqual(s.innerWalls,{key:"innerWalls",done:true,count:1,note:"1 inner wall recorded."});
+ assert.equal(s.doors.count,2);
+ assert.deepEqual(S.summary([r]),{maps:[{map,done:5,total:10}],done:5,total:10});
+});
+test("shared inset shell walls are counted once as outer even when split into many region edges",()=>{
+ const shell=[wall(p(.1,.1),p(.9,.1)),wall(p(.9,.1),p(.9,.9)),wall(p(.9,.9),p(.1,.9)),wall(p(.1,.9),p(.1,.1))];
+ const rooms=[wall(p(.1,.5),p(.9,.5)),wall(p(.5,.1),p(.5,.5))];
+ const s=byKey(status({grid,config:config({walls:[...shell,...rooms]})}));
+ assert.equal(s.outerWalls.count,4);
+ assert.deepEqual(s.innerWalls,{key:"innerWalls",done:true,count:2,note:"2 inner walls recorded."});
+ // The same original wall can have an outer piece and a piece within
+ // the shell: its outer piece is sufficient to exclude it from Inner.
+ const stepped=[wall(p(.1,.1),p(.9,.1)),wall(p(.9,.1),p(.9,.9)),wall(p(.9,.9),p(.5,.9)),wall(p(.5,.7),p(.1,.7)),wall(p(.1,.7),p(.1,.1)),wall(p(.5,.1),p(.5,.9))];
+ const shared=byKey(status({grid,config:config({walls:stepped})}));
+ assert.equal(shared.outerWalls.count,4);
+ assert.equal(shared.innerWalls.count,0);
+});
+test("inset boundary windows and partition windows get separate notes",()=>{
+ const walls=[wall(p(.1,.1),p(.4,.1)),wall(p(.5,.1),p(.9,.1)),wall(p(.9,.1),p(.9,.9)),wall(p(.9,.9),p(.1,.9)),wall(p(.1,.9),p(.1,.1)),wall(p(.1,.5),p(.4,.5)),wall(p(.5,.5),p(.9,.5))];
+ const windows=[wall(p(.4,.1),p(.5,.1)),wall(p(.4,.5),p(.5,.5))];
+ const s=byKey(status({grid,config:config({walls,windows})}));
+ assert.deepEqual(s.outerWalls,{key:"outerWalls",done:true,count:4,note:"A closed outer wall is drawn inside the picture edge. 1 window is in the outer walls."});
+ assert.deepEqual(s.innerWalls,{key:"innerWalls",done:true,count:2,note:"2 inner walls recorded. 1 window is in the inner walls."});
 });
