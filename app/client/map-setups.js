@@ -103,10 +103,11 @@
     const maps=list(answer&&answer.maps).filter(m=>m&&typeof m==="object");
     return "Showing "+maps.filter(m=>matchesRoom(m,filter)).length+" of "+maps.length+" rooms; totals and reports cover every room.";
   }
+  const FINDINGS_EXPLANATION="Findings are likely mistakes in the saved setup; Check this room in the editor gives fuller advice for one room.";
   const REPORT_WARNING="DM only: reports may contain secret-door information; review before sharing.";
   function roomReport(room,entry,includeWarning=true){
     const steps=list(room&&room.steps),lines=["Room setup report: "+String(room&&room.name||"")];
-    if(includeWarning)lines.push(REPORT_WARNING);
+    if(includeWarning)lines.push(REPORT_WARNING,FINDINGS_EXPLANATION);
     lines.push("Done: "+(progress(entry)||"?"),"Next: "+nextStep(steps));
     for(const [key,label] of STEPS){
       const c=cell(steps.find(s=>s&&s.key===key));
@@ -119,7 +120,7 @@
   }
   function allRoomsReport(answer,filter="all"){
     const maps=list(answer&&answer.maps).filter(m=>m&&typeof m==="object"),sums=list(answer&&answer.summary&&answer.summary.maps);
-    return [[overall(answer),REPORT_WARNING,filterNote(answer,filter)].filter(Boolean).join("\n"),...maps.map(m=>m.findings===null||m.findings===undefined?
+    return [[overall(answer),REPORT_WARNING,FINDINGS_EXPLANATION,filterNote(answer,filter)].filter(Boolean).join("\n"),...maps.map(m=>m.findings===null||m.findings===undefined?
       String(m.name||"")+": "+findingsCell(m.findings,m.setupState).title:
       roomReport(m,sums.find(s=>s&&s.map===m.map),false))].join("\n\n");
   }
@@ -129,7 +130,7 @@
     const unsure=maps.some(m=>STEPS.some(([key])=>cell(list(m&&m.steps).find(s=>s&&s.key===key)).text==="?"));
     return "Overall: "+(progress(sum)||"?")+" steps done in "+rooms(maps.length)+"."+(unsure?" A ? is a step that could not be checked; it is not counted.":"");
   }
-  return Object.freeze({MAX_BYTES,FILE:"map-setups.json",summary,canLoad,question,result,blocked,tooBig,STEPS,SHORT_HEADINGS,cell,findingsCell,progress,nextStep,FILTERS,matchesRoom,filterNote,roomReport,allRoomsReport,overall});
+  return Object.freeze({MAX_BYTES,FILE:"map-setups.json",summary,canLoad,question,result,blocked,tooBig,STEPS,SHORT_HEADINGS,cell,findingsCell,FINDINGS_EXPLANATION,progress,nextStep,FILTERS,matchesRoom,filterNote,roomReport,allRoomsReport,overall});
 });
 
 // ---------- the page ----------
@@ -301,7 +302,7 @@
   function draw(answer){
     const maps=(Array.isArray(answer&&answer.maps)?answer.maps:[]).filter(m=>m&&typeof m==="object");
     const sums=answer&&answer.summary&&Array.isArray(answer.summary.maps)?answer.summary.maps:[];
-    const rows=maps.length?[row([make("th","Room","Room"),...MapSetupsUI.STEPS.map(([,heading],i)=>make("th",MapSetupsUI.SHORT_HEADINGS[i],heading)),make("th","Findings","Findings"),make("th","Done","Done")])]:[];
+    const rows=maps.length?[row([make("th","Room","Room"),...MapSetupsUI.STEPS.map(([,heading],i)=>make("th",MapSetupsUI.SHORT_HEADINGS[i],heading)),make("th","Findings",MapSetupsUI.FINDINGS_EXPLANATION),make("th","Done","Done")])]:[];
     for(const m of maps){
       const steps=Array.isArray(m.steps)?m.steps:[];
       const tr=row([name(m),...MapSetupsUI.STEPS.map(([key])=>{const c=MapSetupsUI.cell(steps.find(s=>s&&s.key===key));return make("td",c.text,c.title);}),
