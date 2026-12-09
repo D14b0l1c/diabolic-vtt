@@ -982,6 +982,19 @@ function doorVisible(ctx,d) {
     return level==="bright"||level==="dim";
   });
 }
+// Remembered squares can retain a marker, but never authorize an action.
+function doorRemembered(ctx,d){
+  if(!ctx.enabled||d.secret===true)return false;
+  try{
+    const point=DoorInteraction.midpoint(d),v=ctx.v,g=v.grid;
+    if(inHiddenArea(areasFor(ctx.url,v),v,{...point,size:1}))return false;
+    const heroIds=ctx.hero?[ctx.hero.id]:state.sheets.filter(h=>!h.role).map(h=>h.id);
+    const known=ExplorationStore.table(explored,{map:ctx.url,heroIds,grid:g});
+    const size=g.squareSizePx??g.width/g.squaresAcross;
+    const col=Math.floor((point.x*g.width-(g.offsetXPx??0))/size),row=Math.floor((point.y*g.height-(g.offsetYPx??0))/size);
+    return col>=0&&row>=0&&col<known.cols&&row<known.rows&&Exploration.has(known,row*known.cols+col);
+  }catch{return false;}
+}
 // A process-local secret makes room-specific handles opaque even if saved IDs
 // are guessable. No saved IDs or list positions are sent to players.
 const doorHandleKey=crypto.randomBytes(32);
@@ -994,8 +1007,9 @@ function playerDoorsFor(c) {
   try {
     const ctx=doorContext(c);if(!ctx)return {};
     const doors=ctx.config.vision.doors.flatMap((d,i)=>{
-      if(!doorVisible(ctx,d))return [];
-      const token=ctx.owned.find(t=>DoorInteraction.inReach(d,t,ctx.grid));
+      const visible=doorVisible(ctx,d);
+      if(!visible&&!doorRemembered(ctx,d))return [];
+      const token=visible&&ctx.owned.find(t=>DoorInteraction.inReach(d,t,ctx.grid));
       return [{handle:doorHandle(ctx.url,ctx.config.doorIds[i]),...DoorInteraction.midpoint(d),state:d.state,...(token?{tokenId:token.id}:{})}];
     });
     return doors.length?{playerDoors:{map:ctx.url,markers:doors}}:{};
