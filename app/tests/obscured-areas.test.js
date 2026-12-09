@@ -73,7 +73,7 @@ test("30 lights and six viewers keep the original work when no fog is active; fo
 });
 test("obscuration cannot bypass segment and work limits",()=>{
  const walls=Array.from({length:499},(_,i)=>({a:p(i/500,0),b:p(i/500,.01),blocksSight:false}));
- assert.throws(()=>Runtime.prepare(config("bright",{walls}),grid,[fog]),/vision\.walls must be an array of at most 500 entries/);
+ assert.throws(()=>Runtime.prepare(config("bright",{walls}),grid,[fog]),/This room has 3 too many pieces for sight; use fewer or simpler obscured areas or walls\./);
 });
 const liveFog=(ambient="bright")=>envelope(HALL,{ambient},{terrain:[fog]});
 const names=screen=>screen.state().tokens.map(t=>t.name).sort();

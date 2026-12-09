@@ -49,6 +49,11 @@ function validateEnvelope(v, expectedMap) {
   }
   return out;
 }
+// Structural validity and playability are separate: old setups must remain
+// readable even when their effective sight geometry is too detailed.
+function validatePlay(config) {
+  return Vision.effectiveGeometry(config.vision,(config.terrain||[]).filter(a=>a.obscured).map(a=>a.points));
+}
 function campaignFilename(map) {
   mapURL(map);
   if (!map.startsWith("/content/Lairs/images/")) return null;
@@ -65,9 +70,11 @@ function resolveConfiguration(map, readOverride, readCampaign) {
       const raw=read(map);
       if(raw===null||raw===undefined) continue;
       if(typeof raw!=="string"||Buffer.byteLength(raw)>MAX_BYTES) throw new Error("Configuration exceeds size limit");
-      return {configuration:validateEnvelope(JSON.parse(raw),map),source,warnings};
+      const configuration=validateEnvelope(JSON.parse(raw),map);
+      try { validatePlay(configuration); } catch(e) { warnings.push(source+": "+e.message); }
+      return {configuration,source,warnings};
     } catch(e) { warnings.push(source+": "+e.message); }
   }
   return {configuration:null,source:null,warnings};
 }
-module.exports={MAX_BYTES,validateEnvelope,campaignFilename,resolveConfiguration};
+module.exports={MAX_BYTES,validateEnvelope,validatePlay,campaignFilename,resolveConfiguration};
