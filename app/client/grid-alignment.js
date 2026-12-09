@@ -63,6 +63,8 @@ async function saveGridAlignment(reset){
   const url=viewMap(), status=$("#gridAlignmentStatus");
   const headers={"X-Role":me.role,"X-Name":me.name,"Content-Type":"application/json"};
   $("#gridAlignmentSave").disabled=$("#gridAlignmentReset").disabled=true;
+  const editor=typeof MapEditorPanel==="object"?MapEditorPanel:null;
+  const ownAlignment=editor?.beginAlignment?.(url);
   try{
     let action={type:"resetGrid",url};
     if(!reset){
@@ -71,15 +73,16 @@ async function saveGridAlignment(reset){
       if(!r.ok)throw Error(await r.text());
       const data=await r.json();
       const configuration=data.configuration||{version:1,map:url,vision:{ambient:"bright",walls:[],doors:[],windows:[],lights:[]},doorIds:[],lightIds:[]};
-      action={type:"save",url,configuration:{...configuration,grid}};
+      action={type:"save",url,configuration:{...configuration,grid},...(typeof data.revision==="string"?{revision:data.revision}:{})};
     }
     const r=await fetch("/api/map-configuration",{method:"POST",headers,body:JSON.stringify(action)});
     if(!r.ok)throw Error(await r.text());
     const response=await r.json(),m=catalog.maps.find(x=>x.url===url);
+    if(ownAlignment)editor.finishAlignment(ownAlignment,response);
     if(m){if(response.configuration?.grid)m.calibration=response.configuration.grid;else delete m.calibration;}
     if(viewMap()===url){alignmentDraft=null;alignmentStamp=null;refreshGridAlignment(url);renderTokens();status.textContent=reset?"Alignment reset.":"Alignment saved.";}
   }catch(e){if(viewMap()===url)status.textContent=e.message;}
-  finally{$("#gridAlignmentSave").disabled=$("#gridAlignmentReset").disabled=false;}
+  finally{if(ownAlignment)editor.finishAlignment(ownAlignment,null);$("#gridAlignmentSave").disabled=$("#gridAlignmentReset").disabled=false;}
 }
 // ----- click two crossings, and small steps -----
 // The DM clicks two places where grid lines cross in the art. GridClickAlign turns them into the three values above, which are

@@ -23,6 +23,9 @@ button { cursor: pointer; } button:hover { border-color: var(--accent); }
 #board { position: absolute; transform-origin: 0 0; }
 #map { display: block; user-select: none; -webkit-user-drag: none; }
 #tokens { position: absolute; inset: 0; }
+/* Keep playable door controls above token artwork; only their own buttons take clicks. */
+#tokens > .token { z-index: 0; }
+#tokens > .player-door-marker { z-index: 10; }
 /* a map image that did not load: the tokens are still drawn, on a plain background of the map's size */
 #board.nomap { background: #241b2c; outline: 1px dashed var(--line); } #board.nomap #map { visibility: hidden; }
 #mapError { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); z-index: 6; margin: 0; background: #120d16f2; border: 1px solid var(--blood); border-radius: 8px; padding: 6px 12px; pointer-events: none; }
@@ -494,7 +497,7 @@ img.note-img { max-width: 100%; height: auto; border-radius: 4px; }
 }
 /* the DM's wall, door and light editor (map-editor.js): flat lines over the map picture, tools in the Map tab */
 #darkness { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-#mapEditorOverlay { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+#mapEditorOverlay { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 11; }
 #mapEditorOverlay .door-marker { pointer-events: auto; cursor: pointer; }
 #mapEditorOverlay .door-marker:focus-visible { outline: none; stroke: #fff; stroke-width: 4px; }
 #board.map-editing #mapEditorOverlay { pointer-events: auto; cursor: crosshair; touch-action: none; }
@@ -503,6 +506,14 @@ img.note-img { max-width: 100%; height: auto; border-radius: 4px; }
 #mapEditorPanel > label { display: block; margin: 6px 0; } #mapEditorPanel input[type="number"] { width: 72px; }
 #mapEditorTools, #mapEditorSelection { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; margin: 6px 0; }
 #mapEditorSelection { border-top: 1px solid var(--line); padding-top: 6px; } #mapEditorSelected { flex-basis: 100%; }
+#mapEditorDoorKinds, #mapEditorWallKinds, #mapEditorAreaFields, #mapEditorBulkWall, #mapEditorBulkArea, #mapEditorBulkDoor, #mapEditorBulkLight, #mapEditorLightFields { flex: 0 0 100%; min-width: 0; box-sizing: border-box; }
+#mapEditorSelection label:has(> input[type="checkbox"]) { display: flex; align-items: flex-start; gap: 6px; margin: 4px 0; }
+#mapEditorSelection label > input[type="checkbox"] { flex: none; margin: 1px 0 0; }
+#mapEditorWallKinds .oneway-row { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+#mapEditorWallKinds .oneway-row label { flex: none; white-space: nowrap; }
+#mapEditorWallKinds small { width: 100%; line-height: 1.4; }
+#gridAlignment > label { display: block; margin: 6px 0; }
+#gridAlignment > label > input[type="number"] { display: block; width: 100%; box-sizing: border-box; margin-top: 3px; }
 #mapEditorTools button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); font-weight: 600; }
 #mapEditor [aria-disabled="true"] { opacity: .5; cursor: default; }
 #mapEditor button:focus-visible, #mapEditor select:focus-visible, #mapEditor input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }

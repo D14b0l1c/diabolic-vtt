@@ -232,7 +232,7 @@ test("the editor: a box and a button for a selected wall, one undo step each, an
   for (const d of Editor.drawList(S, env)) assert.ok(Object.values(Editor.COLOURS).includes(d.stroke), d.stroke);
   // the page has the box, the button and the words
   const html = fs.readFileSync(path.join(__dirname, "../client/index.html"), "utf8");
-  assert.match(html, /<label>One-way wall <input id="mapEditorOneWay" type="checkbox"><\/label>/);
+  assert.match(html, /<label><input type="checkbox" id="mapEditorOneWay"> One-way wall<\/label>/);
   assert.match(html, /<button class="mini" id="mapEditorFlip" data-action="flip">Flip side<\/button>/);
   assert.match(html, /Heroes on the side with the tick cannot see through; heroes on the other side can\./);
 });

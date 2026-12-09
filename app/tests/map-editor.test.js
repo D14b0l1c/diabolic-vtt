@@ -64,6 +64,7 @@ function hosted(srv, options = {}) {
     env: options.env || room(1000, 500, { squareSizePx: 50, offsetXPx: 0, offsetYPx: 0 }) };
   h.panel = Editor.controller({
     isDM: () => h.dm, viewMap: () => h.url, headers: () => ({ "X-Role": h.dm ? "dm" : "player", "X-Name": "Test DM" }),
+    copyText: async text=>{h.copied=text;},
     fetch: srv.fetch, confirm: text => { h.asked.push(text); return h.answers.length ? h.answers.shift() : true; },
     env: () => h.env, render: () => { h.renders++; }, refreshPanel: url => h.refreshed.push(url), opened: on => { h.open = on; }
   });
@@ -1284,10 +1285,13 @@ test("Save sends exactly one valid envelope that keeps the room's grid calibrati
   h.panel.dispatch({ type: "tool", tool: "light" }); h.click(300, 300);
   h.panel.dispatch({ type: "ambient", value: "dark" });
   assert.equal(h.panel.dirty(), true);
-  // the alignment was changed by its own tool while the editor was open: the newest one is kept, not the editor's copy
+  // the same screen saved a new alignment; the editor keeps its drawing and the new calibration
   const newer = { squareSizePx: 48, offsetXPx: 2, offsetYPx: 5 };
-  srv.configuration = { ...plain(stored), grid: newer };
-  h.panel.configurationLoaded(URL_START, { configuration: plain(srv.configuration) });
+  const ticket=h.panel.beginAlignment(URL_START);
+  srv.configuration={...plain(stored),grid:newer};
+  h.panel.configurationLoaded(URL_START,{configuration:plain(srv.configuration)});
+  h.panel.finishAlignment(ticket,{configuration:plain(srv.configuration)});
+  assert.equal(h.panel.notice,"");
 
   assert.equal(await h.panel.save(), true);
   const posts = srv.requests.filter(r => r.method === "POST");
@@ -1534,19 +1538,19 @@ const settle = async () => { for (let i = 0; i < 5; i++) await new Promise(r => 
 // index.html's own script order for the DM's map tools, in a context with stand-in elements
 function page(srv, role, storage) {
   const elements = {}, timers = [], asked = [];
-  const $ = k => elements[k] || (elements[k] = element(/Bright|Dim|gridSquare|gridOffset|AreaLabel/.test(k) ? "INPUT" : /Snap|Ambient|LightKind|OpeningWidth|WallKind|AreaKind/.test(k) ? "SELECT" : "DIV"));
+  const $ = k => elements[k] || (elements[k] = element(/Bright|Dim|gridSquare|gridOffset|AreaLabel|FindItem|BulkSight|BulkMovement|BulkDifficult|BulkObscured|BulkHazard|BulkLocked|BulkSecret/.test(k) ? "INPUT" : /Snap|Ambient|LightKind|OpeningWidth|WallKind|AreaKind/.test(k) ? "SELECT" : "DIV"));
   $("#map").rect = { left: 210, top: 30, width: 500, height: 250 }; // a 1000 x 500 picture at half size, panned
   $("#sheet").hidden = true;
   $("#mapEditor").contains = el => !!el && el !== svg;
   const button = data => Object.assign(element("BUTTON"), { dataset: data });
   $("#mapEditorTools").kids = ["select", "wall", "room", "door", "window", "light", "area", "delete"].map(tool => button({ tool }));
-  $("#mapEditorSelection").kids = [["convert", "wall"], ["convert", "door"], ["convert", "window"], ["split"], ["splitWindow"], ["door"], ["delete"], ["duplicate"]].map(([action, kind]) => button(kind ? { action, kind } : { action }));
+  $("#mapEditorSelection").kids = [["convert", "wall"], ["convert", "door"], ["convert", "window"], ["split"], ["splitWindow"], ["door"], ["delete"], ["duplicate"], ["splitCrossings"]].map(([action, kind]) => button(kind ? { action, kind } : { action }));
   const svg = element("svg");
   const document = { activeElement: null, listeners: {}, createElementNS: (ns, tag) => { assert.equal(ns, "http://www.w3.org/2000/svg"); assert.equal(tag, "svg"); return svg; },
     addEventListener(type, fn) { (document.listeners[type] = document.listeners[type] || []).push(fn); } };
   const window = { localStorage: storage, listeners: {}, addEventListener(type, fn) { (window.listeners[type] = window.listeners[type] || []).push(fn); } };
   const map = { url: URL_START, name: "00 Start", cols: 20 };
-  const ctx = vm.createContext({ $, document, window, console, me: { role, name: "Test DM" }, isDM: () => ctx.me.role === "dm", viewMap: () => map.url,
+  const ctx = vm.createContext({ $, document, window, navigator:{clipboard:{writeText:async text=>{ctx.copied=text;}}}, console, me: { role, name: "Test DM" }, isDM: () => ctx.me.role === "dm", viewMap: () => map.url,
     catalog: { maps: [map] }, W: () => 1000, Hh: () => 500, cols: () => 20, fetch: srv.fetch, confirm: text => { asked.push(text); return true; },
     setTimeout: fn => { timers.push(fn); return timers.length; }, sel: "token-1", renderTokens() { ctx.rendered = (ctx.rendered || 0) + 1; }, drawGrid() {} });
   // the scripts index.html gives the page, in its order (those the map tools need)
@@ -1701,7 +1705,7 @@ test("the DM's page: door markers in play, then the editor from button to save, 
   assert.deepEqual(plain(p.panel.session.S.doc.current.vision.lights), [{ position: { x: 0.325, y: 0.65 }, brightFeet: 15, dimFeet: 30 }]);
   assert.equal(p.part("Selection").hidden, false); assert.equal(p.part("Selected").textContent, "Light selected");
   assert.equal(p.part("LightFields").hidden, false); assert.equal(p.part("SelDim").value, "30");
-  assert.deepEqual(p.part("Selection").kids.map(b => b.hidden), [true, true, true, true, true, true, false, false], "a light offers Delete and Duplicate");
+  assert.deepEqual(p.part("Selection").kids.map(b => b.hidden), [true, true, true, true, true, true, false, false, true], "a light offers Delete and Duplicate");
   p.part("SelBright").value = "5"; p.part("SelDim").value = "10"; p.part("SelDim").onchange();
   assert.equal(p.panel.session.S.doc.current.vision.lights[0].dimFeet, 10);
   p.part("Ambient").onchange({ target: { value: "dim" } });
@@ -1715,7 +1719,7 @@ test("the DM's page: door markers in play, then the editor from button to save, 
   fire(p.part("Tools"), "click", { target: { closest: () => p.part("Tools").kids[0] } });
   fire(p.svg, "pointerdown", scr(330, 101)); fire(p.svg, "pointerup", scr(330, 101));
   assert.equal(p.part("Selected").textContent, "Wall selected");
-  assert.deepEqual(p.part("Selection").kids.map(b => b.hidden), [true, false, false, false, false, true, false, false]);
+  assert.deepEqual(p.part("Selection").kids.map(b => b.hidden), [true, false, false, false, false, true, false, false, false]);
   fire(p.part("Selection"), "click", { target: { closest: () => p.part("Selection").kids[3] } });
   assert.equal(p.part("Selected").textContent, "Door selected (closed)");
   assert.equal(p.part("Selection").kids[5].textContent, "Open this door");
@@ -2134,20 +2138,23 @@ test("live states survive undo and redo of unsaved geometry and an unrelated roo
  h.panel.dispatch({type:"undo"});h.panel.dispatch({type:"undo"});
  assert.equal(h.panel.dirty(),false);assert.equal(h.S().doc.current.vision.doors[0].state,"open");
 });
-test("mixed external edits warn and the next save preserves untouched door states without asking",async()=>{
+test("mixed external edits warn and refuse both save modes without asking",async()=>{
  const srv=server(liveDoorSetup()),h=hosted(srv);await h.panel.open();
  h.click(350,100);h.panel.dispatch({type:"door"});
  h.panel.dispatch({type:"ambient",value:"dim"});
  srv.configuration.vision.walls.push({a:{x:.5,y:.5},b:{x:.7,y:.5}});
  srv.configuration.vision.doors[0].state="open";
  h.panel.configurationLoaded(URL_START,{configuration:plain(srv.configuration)});
- assert.match(h.panel.notice,/changed elsewhere/);
+ assert.equal(h.panel.notice,"This room was changed elsewhere; use Copy my drawing before you close and reopen the editor to save again.");
  assert.equal(h.S().doc.current.vision.doors[0].state,"closed");
  assert.equal(h.S().doc.current.vision.walls.length,0);
- assert.equal(await h.panel.save(true),true);
- assert.deepEqual(srv.configuration.vision.doors.map(d=>d.state),["open","open"]);
- assert.equal(srv.configuration.vision.ambient,"dim");
- assert.deepEqual(h.asked,[]);assert.equal(h.panel.dirty(),false);
+ const before=h.S().doc,stored=plain(srv.configuration),count=srv.requests.length;
+ for(const keep of [false,true]){
+  assert.equal(await h.panel.save(keep),false);assert.equal(h.S().doc,before);
+  assert.equal(Editor.status(h.S()).warning,h.panel.notice);assert.equal(h.open,true);
+ }
+ assert.equal(srv.requests.length,count);assert.deepEqual(srv.configuration,stored);
+ assert.deepEqual(h.asked,[]);assert.equal(h.panel.dirty(),true);
 });
 test("save reads doors even when the notification has not arrived and refuses unknown door additions",async()=>{
  const srv=server(liveDoorSetup()),h=hosted(srv);await h.panel.open();
@@ -2159,7 +2166,7 @@ test("save reads doors even when the notification has not arrived and refuses un
  const count=srv.requests.filter(r=>r.method==="POST").length;
  assert.equal(await h.panel.save(),false);
  assert.equal(srv.requests.filter(r=>r.method==="POST").length,count);
- assert.match(Editor.status(h.S()).warning,/door was added elsewhere/);
+ assert.equal(Editor.status(h.S()).warning,"This room was changed elsewhere; use Copy my drawing before you close and reopen the editor to save again.");
  assert.equal(h.panel.dirty(),true);assert.deepEqual(h.asked,[]);
 });
 test("opening a secret door elsewhere removes its secret flag without a local edit",async()=>{
@@ -2280,4 +2287,356 @@ test("duplicate button and shortcut work on the DM page but not for doors",async
  assert.equal(p.panel.session.S.ui.selection.index,1);
  assert.equal(fire(p.document,"keydown",{key:"d",ctrlKey:true}).default,true);
  assert.equal(p.panel.session.S.doc.current.vision.lights.length,3);
+});
+
+function groupSetup(){
+ const e=liveDoorSetup();e.vision.walls=[{a:{x:.1,y:.4},b:{x:.3,y:.4}},{a:{x:.1,y:.6},b:{x:.3,y:.6}}];
+ e.vision.lights=[{position:{x:.5,y:.5},brightFeet:5,dimFeet:10}];e.lightIds=["lamp"];
+ return e;
+}
+test("Shift-click toggles selection, highlights a group without handles and plain clicks clear or select one",()=>{
+ const env=room(1000,500),base=fresh(URL_START,groupSetup());
+ let S=click(base,env,200,200);S=click(S,env,200,300,{shift:true});S=click(S,env,500,250,{shift:true});
+ assert.equal(Editor.panelModel(S).selection.label,"3 items selected (2 walls, 1 light)");
+ assert.equal(Editor.drawList(S,env).filter(x=>x.selected).length,3);
+ assert.equal(Editor.drawList(S,env).some(x=>x.role==="handle"),false);
+ assert.equal(S.doc,base.doc);
+ S=click(S,env,500,250,{shift:true});assert.equal(Editor.panelModel(S).selection.label,"2 items selected (2 walls)");
+ S=click(S,env,200,200);assert.equal(S.ui.selection.kind,"wall");assert.equal(Editor.drawList(S,env).filter(x=>x.role==="handle").length,2);
+ S=click(S,env,200,300,{shift:true});S=click(S,env,900,450);assert.equal(S.ui.selection,null);
+ S=click(S,env,200,200);S=click(S,env,200,300,{shift:true});S=key(S,env,"Escape");assert.equal(S.ui.selection,null);
+});
+test("group drag and nudge keep common snapped offsets and undo restores group after deletion",()=>{
+ const env=room(1000,500),base=fresh(URL_START,groupSetup());
+ let S=click(base,env,200,200);S=click(S,env,150,100,{shift:true});S=click(S,env,500,250,{shift:true});
+ const refs=S.ui.selection;
+ S=drag(S,env,[200,200],[251,251]);
+ assert.deepEqual(S.ui.selection,refs);assert.equal(S.doc.past.length,1);
+ near(vision(S).walls[0].a.x,.15);near(vision(S).doors[0].a.x,.15);near(vision(S).lights[0].position.x,.55);
+ S=key(S,env,"ArrowDown");assert.equal(S.doc.past.length,2);
+ near(vision(S).doors[0].a.y,.4);assert.equal(S.doc.current.doorIds[0],"front");
+ const before=S.doc;S=key(S,env,"Delete");assert.equal(S.doc.past.length,3);assert.equal(S.ui.selection,null);
+ assert.equal(vision(S).walls.length,1);assert.equal(vision(S).doors.length,1);assert.equal(vision(S).lights.length,0);
+ S=key(S,env,"z",{ctrl:true});assert.equal(S.doc.current,before.current);assert.deepEqual(S.ui.selection,refs);
+ S=key(S,env,"z",{ctrl:true});assert.deepEqual(S.ui.selection,refs);near(vision(S).doors[0].a.y,.3);
+ S=key(S,env,"z",{ctrl:true});assert.equal(S.doc.current,base.doc.current);assert.deepEqual(S.ui.selection,refs);
+ S=key(S,env,"y",{ctrl:true});assert.deepEqual(S.ui.selection,refs);
+});
+test("mixed group panel hides property fields but retains Duplicate and Delete",async()=>{
+ const p=page(server(groupSetup()),"dm");p.part("Open").onclick();await settle();
+ const at=(clientX,clientY,shiftKey=false)=>{fire(p.svg,"pointerdown",{clientX,clientY,shiftKey});fire(p.svg,"pointerup",{clientX,clientY,shiftKey});};
+ at(310,130);at(310,180,true);at(460,155,true);
+ assert.equal(p.part("Selected").textContent,"3 items selected (2 walls, 1 light)");
+ for(const k of ["DoorKinds","WallKinds","LightFields","AreaFields"])assert.equal(p.part(k).hidden,true);
+ for(const b of p.part("Selection").kids)assert.equal(b.hidden,!["delete","duplicate","splitCrossings"].includes(b.dataset.action));
+ for(const k of ["BulkWall","BulkArea","BulkDoor","BulkLight"])assert.equal(p.part(k).hidden,true);
+ const before=p.panel.session.S.doc;fire(p.document,"keydown",{key:"d",ctrlKey:true});assert.equal(p.panel.session.S.doc.current.vision.walls.length,4);
+ p.part("Undo").onclick();assert.equal(p.panel.session.S.doc.current,before.current);
+ fire(p.document,"keydown",{key:"Delete"});assert.equal(p.panel.session.S.doc.current.vision.walls.length,0);
+ p.part("Undo").onclick();assert.equal(p.part("Selected").textContent,"3 items selected (2 walls, 1 light)");
+});
+
+test("Find item uses one-based drawing order and selects the exact covered wall even when lines overlap",()=>{
+ const env=room(1000,500),e=groupSetup();
+ e.vision.walls=[{a:{x:.1,y:.4},b:{x:.6,y:.4}},{a:{x:.1,y:.6},b:{x:.3,y:.6}},{a:{x:.2,y:.4},b:{x:.3,y:.4}}];
+ e.vision.windows=[{a:{x:.7,y:.4},b:{x:.8,y:.4}}];
+ e.terrain=[{points:[{x:.6,y:.6},{x:.8,y:.6},{x:.8,y:.8}],difficultTerrain:true,obscured:false,hazard:false}];
+ const base=fresh(URL_START,e);
+ let S=click(base,env,200,200);S=click(S,env,200,300,{shift:true});
+ for(const [value,kind,index,id] of [["  WaLL 3 ","wall",2],["Door 2","door",1,"back"],["Window 1","window",0],["Light 1","light",0,"lamp"],["Area 1","area",0]]){
+  S=send(S,env,{type:"find",value});
+  assert.deepEqual(S.ui.selection,{kind,index,...(id?{id}:{})});
+  assert.equal(Editor.panelModel(S).selection.number,index+1);
+  assert.equal(Editor.panelModel(S).selection.itemName,kind[0].toUpperCase()+kind.slice(1)+" "+(index+1));
+  assert.equal(Editor.drawList(S,env).filter(d=>d.selected).length,1);
+  assert.equal(S.doc,base.doc);assert.equal(Editor.dirty(S),false);
+ }
+ for(const value of ["Wall 0","Wall -1","Wall 1.5","constructor 1","Wall 999","Wall 999999999999999999999"]){
+  const invalid=send(S,env,{type:"find",value});assert.equal(invalid.doc,base.doc);
+  assert.deepEqual(invalid.ui.selection,S.ui.selection);assert.ok(Editor.status(invalid).warning);
+ }
+ S=send(S,env,{type:"find",value:"Wall 1"});S=send(S,env,{type:"delete"});
+ S=send(S,env,{type:"find",value:"Wall 2"});assert.deepEqual(vision(S).walls[S.ui.selection.index],e.vision.walls[2]);
+ S=send(S,env,{type:"undo"});S=send(S,env,{type:"find",value:"Wall 3"});assert.deepEqual(vision(S).walls[S.ui.selection.index],e.vision.walls[2]);
+});
+
+test("Find item button and Enter select geometry and show its number separately from existing wording",async()=>{
+ const p=page(server(groupSetup()),"dm");p.part("Open").onclick();await settle();
+ p.part("FindItem").value="Wall 2";p.part("FindButton").onclick();
+ assert.equal(p.part("Selected").textContent,"Wall selected");assert.equal(p.part("SelectedNumber").textContent,"Wall 2");
+ assert.equal(p.part("SelectedNumber").hidden,false);
+ p.part("FindItem").value="Door 1";fire(p.part("FindItem"),"keydown",{key:"Enter"});
+ assert.equal(p.part("Selected").textContent,"Door selected (closed)");assert.equal(p.part("SelectedNumber").textContent,"Door 1");
+ p.panel.dispatch({type:"find",value:"Door 99"});assert.match(p.part("Message").textContent,/does not exist/);
+ assert.equal(p.part("SelectedNumber").textContent,"Door 1");assert.equal(p.panel.dirty(),false);
+});
+
+test("revision follows the read used for live door reconciliation and successful save replies",async()=>{
+ const srv=server(liveDoorSetup()),fetch=srv.fetch;
+ let revision="a".repeat(64),nextRevision="c".repeat(64);
+ srv.fetch=async(url,o)=>{
+  if(o?.method==="POST")assert.equal(JSON.parse(o.body).revision,revision);
+  const r=await fetch(url,o);
+  if(r.ok&&o?.method==="POST")revision=nextRevision;
+  return {...r,json:async()=>({...await r.json(),revision})};
+ };
+ const h=hosted(srv);await h.panel.open();assert.equal(h.panel.session.revision,revision);
+ h.panel.dispatch({type:"ambient",value:"dim"});
+ revision="b".repeat(64);srv.configuration.vision.doors[0].state="open";
+ assert.equal(await h.panel.save(true),true);
+ assert.equal(srv.configuration.vision.doors[0].state,"open");
+ assert.equal(srv.requests.at(-1).body.revision,"b".repeat(64));
+ assert.equal(h.panel.session.revision,nextRevision);
+ assert.equal(h.panel.dirty(),false);
+});
+test("409 revision conflict preserves drawing and exact server message for either save",async()=>{
+ for(const keep of [false,true]){
+  const srv=server(liveDoorSetup()),fetch=srv.fetch,revision="a".repeat(64);
+  const words="This room was changed elsewhere. Reopen the editor before saving.";
+  srv.fetch=async(url,o)=>{
+   if(o?.method==="POST"){
+    assert.equal(JSON.parse(o.body).revision,revision);
+    return {ok:false,status:409,text:async()=>words};
+   }
+   const r=await fetch(url,o);return {...r,json:async()=>({...await r.json(),revision})};
+  };
+  const h=hosted(srv);await h.panel.open();h.panel.dispatch({type:"ambient",value:"dim"});
+  const before=h.S().doc;assert.equal(await h.panel.save(keep),false);
+  assert.equal(h.S().doc,before);assert.equal(h.panel.dirty(),true);assert.equal(h.open,true);
+  assert.equal(Editor.status(h.S()).warning,words);assert.deepEqual(h.asked,[]);
+ }
+});
+test("older server without revision omits it from saves",async()=>{
+ const srv=server(null),h=hosted(srv);await h.panel.open();h.panel.dispatch({type:"ambient",value:"dim"});
+ assert.equal(await h.panel.save(true),true);assert.equal(Object.hasOwn(srv.requests.at(-1).body,"revision"),false);
+});
+
+test("drag box selects fully enclosed geometry, including light centres, and not crossing lines",()=>{
+ const env=room(1000,500),e=groupSetup();
+ e.vision.walls=[{a:{x:.1,y:.4},b:{x:.3,y:.4}},{a:{x:.1,y:.6},b:{x:.7,y:.6}}];
+ e.vision.windows=[{a:{x:.2,y:.25},b:{x:.3,y:.25}}];
+ e.terrain=[{points:[{x:.2,y:.3},{x:.35,y:.3},{x:.35,y:.45}],difficultTerrain:true,obscured:false,hazard:false}];
+ const base=fresh(URL_START,e);
+ let S=send(base,env,{type:"down",...at(env,50,75)});
+ S=send(S,env,{type:"move",...at(env,550,350)});
+ const lines=Editor.drawList(S,env).filter(d=>d.role==="selection-box");
+ assert.equal(lines.length,4);assert.ok(lines.every(d=>d.dash==="6 4"));
+ S=send(S,env,{type:"up",...at(env,550,350)});
+ assert.equal(Editor.panelModel(S).selection.label,"6 items selected (1 wall, 2 doors, 1 window, 1 light, 1 area)");
+ assert.equal(Editor.drawList(S,env).some(d=>d.role==="selection-box"),false);
+ assert.equal(S.doc,base.doc);assert.equal(Editor.dirty(S),false);
+ const reverse=drag(base,env,[550,350],[50,75]);assert.deepEqual(reverse.ui.selection,S.ui.selection);
+ S=click(S,env,900,450);assert.equal(S.ui.selection,null);
+});
+test("shift box adds without duplicates, Ctrl+A selects every item, Escape clears",()=>{
+ const env=room(1000,500),base=fresh(URL_START,groupSetup());
+ let S=click(base,env,500,250);
+ S=drag(S,env,[50,75],[450,350],{shift:true});
+ assert.equal(Editor.panelModel(S).selection.label,"5 items selected (2 walls, 2 doors, 1 light)");
+ const refs=S.ui.selection;
+ S=drag(S,env,[50,75],[450,350],{shift:true});assert.deepEqual(S.ui.selection,refs);
+ S=click(S,env,900,450,{shift:true});assert.equal(S.ui.selection,null);
+ S=key(S,env,"a",{ctrl:true});assert.equal(Editor.panelModel(S).selection.label,"5 items selected (2 walls, 2 doors, 1 light)");
+ S=key(S,env,"Escape");assert.equal(S.ui.selection,null);
+ S=send(S,env,{type:"down",...at(env,50,75)});
+ S=send(S,env,{type:"move",...at(env,450,350)});
+ S=key(S,env,"Escape");assert.equal(S.ui.selection,null);
+ assert.equal(Editor.drawList(S,env).some(d=>d.role==="selection-box"),false);
+ assert.equal(S.doc,base.doc);
+});
+test("browser drag box and Ctrl+A respect editor keyboard focus",async()=>{
+ const p=page(server(groupSetup()),"dm");p.part("Open").onclick();await settle();
+ fire(p.svg,"pointerdown",{clientX:235,clientY:67.5});
+ fire(p.svg,"pointermove",{clientX:435,clientY:205});
+ assert.match(p.svg.innerHTML,/stroke-dasharray="6 4"/);
+ fire(p.svg,"pointerup",{clientX:435,clientY:205});
+ assert.equal(p.part("Selected").textContent,"4 items selected (2 walls, 2 doors)");
+ p.document.activeElement=p.part("FindItem");
+ assert.equal(fire(p.document,"keydown",{key:"a",ctrlKey:true}).default,false);
+ p.document.activeElement=null;
+ assert.equal(fire(p.document,"keydown",{key:"a",ctrlKey:true}).default,true);
+ assert.equal(p.part("Selected").textContent,"5 items selected (2 walls, 2 doors, 1 light)");
+ fire(p.document,"keydown",{key:"Escape"});assert.equal(p.part("Selection").hidden,true);
+ assert.equal(p.panel.dirty(),false);
+});
+
+test("homogeneous group controls expose mixed values and change all with one undo step",()=>{
+ const env=room(1000,500),e=groupSetup();e.vision.walls[1].blocksSight=false;
+ let S=click(fresh(URL_START,e),env,200,200);S=click(S,env,200,300,{shift:true});
+ const selection=S.ui.selection,before=S.doc;
+ assert.equal(Editor.panelModel(S).selection.bulk.blocksSight,null);
+ S=send(S,env,{type:"bulkFlag",kind:"wall",flag:"blocksSight",value:true});
+ assert.ok(vision(S).walls.every(w=>w.blocksSight!==false));assert.equal(S.doc.past.length,1);
+ assert.deepEqual(S.ui.selection,selection);
+ S=key(S,env,"z",{ctrl:true});assert.equal(S.doc.current,before.current);assert.deepEqual(S.ui.selection,selection);
+ S=send(S,env,{type:"bulkPreset",kind:"wall",value:"curtain"});assert.ok(vision(S).walls.every(w=>w.blocksMovement===false&&w.blocksSight!==false));
+ const refused=send(S,env,{type:"bulkFlag",kind:"wall",flag:"blocksSight",value:false});
+ assert.equal(refused.doc,S.doc);assert.equal(Editor.status(refused).warning,"A wall must stop sight or movement.");
+});
+test("group duplicate selects copies, reports skipped doors and restores original selection on undo",()=>{
+ const env=room(1000,500),base=fresh(URL_START,groupSetup());let S=key(base,env,"a",{ctrl:true}),original=S.ui.selection;
+ S=key(S,env,"d",{ctrl:true});const copies=S.ui.selection;
+ assert.equal(Editor.status(S).warning,"2 doors skipped.");
+ assert.equal(Editor.panelModel(S).selection.label,"3 items selected (2 walls, 1 light)");
+ assert.equal(vision(S).walls.length,4);assert.equal(vision(S).lights.length,2);assert.equal(vision(S).doors.length,2);assert.equal(S.doc.past.length,1);
+ S=key(S,env,"z",{ctrl:true});assert.equal(S.doc.current,base.doc.current);assert.deepEqual(S.ui.selection,original);
+ S=key(S,env,"y",{ctrl:true});assert.deepEqual(S.ui.selection,copies);
+ S=send(base,env,{type:"find",value:"Door 1"});S=click(S,env,350,100,{shift:true});
+ const refused=key(S,env,"d",{ctrl:true});assert.equal(refused.doc,S.doc);assert.equal(Editor.status(refused).warning,"2 doors skipped.");
+});
+test("browser homogeneous walls show indeterminate checkboxes and preset, while single controls stay hidden",async()=>{
+ const e=groupSetup();e.vision.walls[1].blocksSight=false;
+ const p=page(server(e),"dm");p.part("Open").onclick();await settle();
+ const at=(clientX,clientY,shiftKey=false)=>{fire(p.svg,"pointerdown",{clientX,clientY,shiftKey});fire(p.svg,"pointerup",{clientX,clientY,shiftKey});};
+ at(310,130);at(310,180,true);
+ assert.equal(p.part("BulkWall").hidden,false);assert.equal(p.part("WallKinds").hidden,true);
+ assert.equal(p.part("BulkSight").indeterminate,true);assert.equal(p.part("BulkMovement").checked,true);
+ p.part("BulkSight").checked=true;fire(p.part("BulkSight"),"change");assert.equal(p.part("BulkSight").indeterminate,false);
+ p.part("BulkWallKind").value="fence";fire(p.part("BulkWallKind"),"change");assert.equal(p.part("BulkSight").checked,false);
+ p.part("Undo").onclick();assert.equal(p.part("BulkSight").checked,true);
+ p.part("Undo").onclick();assert.equal(p.part("BulkSight").indeterminate,true);
+});
+
+test("selected checkboxes precede their unchanged words and narrow panel rows have full width",()=>{
+ const html=read("client/index.html"),start=html.indexOf('<div id="mapEditorSelection"'),block=html.slice(start,html.indexOf('<div id="mapEditorCheck"',start));
+ const fields=[...block.matchAll(/<input\b[^>]*type="checkbox"[^>]*>/g)];
+ const labels=[...block.matchAll(/<label><input type="checkbox" id="([^"]+)"[^>]*> ([^<]+)<\/label>/g)];
+ assert.equal(fields.length,15);assert.equal(labels.length,fields.length);
+ assert.deepEqual(Object.fromEntries(labels.map(m=>[m[1],m[2]])),{
+  mapEditorLocked:"Locked",mapEditorSecret:"Secret (players see a wall)",mapEditorStopsSight:"Stops sight",mapEditorStopsMovement:"Stops movement",mapEditorOneWay:"One-way wall",
+  mapEditorDifficultTerrain:"Difficult terrain",mapEditorObscured:"Obscured (heroes cannot see in or through)",mapEditorHazard:"Hazard",
+  mapEditorBulkSight:"Stops sight",mapEditorBulkMovement:"Stops movement",mapEditorBulkDifficult:"Difficult terrain",mapEditorBulkObscured:"Obscured (heroes cannot see in or through)",mapEditorBulkHazard:"Hazard",mapEditorBulkLocked:"Locked",mapEditorBulkSecret:"Secret (players see a wall)"
+ });
+ assert.match(block,/<span class="oneway-row"><label><input type="checkbox" id="mapEditorOneWay"> One-way wall<\/label>\s*<button class="mini" id="mapEditorFlip" data-action="flip">Flip side<\/button><\/span>/);
+ const css=read("client/style.css");
+ assert.match(css,/#mapEditorWallKinds[^{}]*#mapEditorBulkWall[^{}]*\{[^}]*flex: 0 0 100%/);
+ assert.match(css,/#mapEditorWallKinds \.oneway-row label \{[^}]*white-space: nowrap/);
+ assert.match(css,/#mapEditorWallKinds small \{[^}]*width: 100%/);
+});
+test("grid alignment number fields are stacked under their unchanged labels",()=>{
+ const html=read("client/index.html"),start=html.indexOf('<details id="gridAlignment">'),block=html.slice(start,html.indexOf("</details>",start));
+ assert.deepEqual([...block.matchAll(/<label>([^<]+) <input id="([^"]+)" type="number"[^>]*><\/label>/g)].map(m=>[m[2],m[1]]),[
+  ["gridClickSquares","Squares between the two clicks"],["gridSquarePx","Square size (image pixels)"],["gridOffsetX","Horizontal offset (pixels)"],["gridOffsetY","Vertical offset (pixels)"]
+ ]);
+ const css=read("client/style.css");
+ assert.match(css,/#gridAlignment > label \{[^}]*display: block/);
+ assert.match(css,/#gridAlignment > label > input\[type="number"\] \{[^}]*display: block[^}]*width: 100%/);
+});
+
+test("external geometry warning and refusal persist until close, then reopening loads saved drawing",async()=>{
+ const words="This room was changed elsewhere; use Copy my drawing before you close and reopen the editor to save again.";
+ const srv=server(liveDoorSetup()),h=hosted(srv);await h.panel.open();
+ srv.configuration.vision.walls.push({a:{x:.1,y:.6},b:{x:.5,y:.6}});
+ h.panel.configurationLoaded(URL_START,{configuration:plain(srv.configuration)});
+ assert.equal(h.panel.notice,words);assert.equal(h.S().doc.current.vision.walls.length,0);
+ h.panel.dispatch({type:"ambient",value:"dim"});assert.equal(h.panel.notice,words);
+ h.panel.configurationLoaded(URL_START,null);assert.equal(h.panel.notice,words);
+ h.panel.configurationLoaded(URL_START,{configuration:plain(srv.configuration)});assert.equal(h.panel.notice,words);
+ const before=h.S().doc;assert.equal(await h.panel.save(true),false);assert.equal(h.panel.notice,words);assert.equal(h.S().doc,before);
+ assert.equal(srv.configuration.vision.walls.length,1);
+ h.panel.close();assert.equal(h.panel.notice,"");assert.equal(h.panel.session,null);
+ await h.panel.open();assert.equal(h.S().doc.current.vision.walls.length,1);assert.equal(await h.panel.save(true),true);
+});
+
+test("pre-save read refuses external calibration or geometry even without notification",async()=>{
+ for(const change of [e=>{e.grid={squareSizePx:48,offsetXPx:2,offsetYPx:5};},e=>{e.vision.walls.push({a:{x:.1,y:.6},b:{x:.4,y:.6}});} ]){
+  const srv=server(liveDoorSetup()),h=hosted(srv);await h.panel.open();h.panel.dispatch({type:"ambient",value:"dim"});
+  const before=h.S().doc;change(srv.configuration);
+  assert.equal(await h.panel.save(),false);assert.equal(h.S().doc,before);
+  assert.equal(h.panel.notice,"This room was changed elsewhere; use Copy my drawing before you close and reopen the editor to save again.");assert.equal(Editor.status(h.S()).warning,h.panel.notice);
+  assert.equal(srv.requests.filter(r=>r.method==="POST").length,0);
+ }
+});
+test("player door controls sit above tokens without a hit-catching overlay",()=>{
+ const source=read("client/app.js"),css=read("client/style.css");
+ const fn=source.slice(source.indexOf("function renderPlayerDoors"),source.indexOf("const ownToken"));
+ assert.match(fn,/marker.className="player-door-marker"/);assert.match(fn,/zIndex:"10",pointerEvents:d.tokenId\?"auto":"none"/);
+ assert.match(css,/#tokens > \.token \{ z-index: 0; \}/);
+ assert.match(css,/#tokens > \.player-door-marker \{ z-index: 10; \}/);
+ assert.match(css,/#mapEditorOverlay \{[^}]*pointer-events: none/);
+ assert.match(css,/#mapEditorOverlay \.door-marker \{ pointer-events: auto/);
+});
+
+test("own alignment handles a notification before its reply, reset, and refuses other geometry",async()=>{
+ const srv=server(liveDoorSetup()),h=hosted(srv);await h.panel.open();
+ h.panel.dispatch({type:"ambient",value:"dim"});const drawing=h.S().doc;
+ const grid={squareSizePx:48,offsetXPx:2,offsetYPx:5};
+ let ticket=h.panel.beginAlignment(URL_START);
+ srv.configuration.grid=grid;h.panel.configurationLoaded(URL_START,{configuration:plain(srv.configuration)});
+ assert.equal(await h.panel.save(true),false);
+ h.panel.finishAlignment(ticket,{configuration:plain(srv.configuration),revision:"b".repeat(64)});
+ assert.equal(h.panel.notice,"");assert.equal(h.S().doc,drawing);
+ assert.equal(await h.panel.save(true),true);assert.deepEqual(srv.configuration.grid,grid);
+ ticket=h.panel.beginAlignment(URL_START);delete srv.configuration.grid;
+ h.panel.finishAlignment(ticket,{configuration:plain(srv.configuration)});
+ assert.equal(await h.panel.save(true),true);assert.equal(srv.configuration.grid,undefined);
+ ticket=h.panel.beginAlignment(URL_START);srv.configuration.grid=grid;
+ srv.configuration.vision.walls.push({a:{x:.1,y:.7},b:{x:.4,y:.7}});
+ h.panel.finishAlignment(ticket,{configuration:plain(srv.configuration)});
+ assert.equal(h.panel.session.external,true);assert.equal(await h.panel.save(),false);
+});
+test("failed own alignment does not authorize a concurrent external grid change",async()=>{
+ const srv=server(liveDoorSetup()),h=hosted(srv);await h.panel.open();
+ const ticket=h.panel.beginAlignment(URL_START);srv.configuration.grid={squareSizePx:48,offsetXPx:2,offsetYPx:5};
+ h.panel.configurationLoaded(URL_START,{configuration:plain(srv.configuration)});
+ h.panel.finishAlignment(ticket,null);assert.equal(h.panel.session.external,true);assert.equal(await h.panel.save(),false);
+});
+test("Copy my drawing is a DM-only one-room setup bundle with no server call",async()=>{
+ const srv=server(liveDoorSetup()),h=hosted(srv);await h.panel.open();
+ assert.equal(await h.panel.copyDrawing(),false);
+ h.panel.dispatch({type:"ambient",value:"dim"});
+ srv.configuration.vision.walls.push({a:{x:.1,y:.7},b:{x:.4,y:.7}});
+ h.panel.configurationLoaded(URL_START,{configuration:plain(srv.configuration)});
+ const before=h.S().doc,count=srv.requests.length;
+ assert.equal(await h.panel.copyDrawing(),true);
+ const bundle=require("../engine/map-setup-bundle").unpack(h.copied);
+ assert.deepEqual(bundle.problems,[]);assert.equal(bundle.entries.length,1);
+ assert.equal(bundle.entries[0].map,URL_START);assert.equal(bundle.entries[0].configuration.vision.ambient,"dim");
+ assert.equal(bundle.entries[0].configuration.vision.walls.length,0);
+ assert.equal(h.S().doc,before);assert.equal(h.panel.dirty(),true);assert.equal(srv.requests.length,count);
+ h.dm=false;assert.equal(await h.panel.copyDrawing(),false);
+});
+test("browser alignment save informs its own editor and conflict copy button writes clipboard",async()=>{
+ const srv=server(liveDoorSetup()),p=page(srv,"dm");p.part("Open").onclick();await settle();
+ assert.equal(p.part("CopyDrawing").hidden,true);
+ p.$("#gridSquarePx").value="48";p.$("#gridOffsetX").value="2";p.$("#gridOffsetY").value="5";
+ await p.ctx.saveGridAlignment(false);assert.equal(p.panel.notice,"");
+ p.panel.dispatch({type:"ambient",value:"dim"});assert.equal(await p.panel.save(true),true);
+ assert.equal(srv.configuration.grid.squareSizePx,48);
+ srv.configuration.vision.walls.push({a:{x:.1,y:.7},b:{x:.4,y:.7}});
+ p.panel.configurationLoaded(URL_START,{configuration:plain(srv.configuration)});
+ assert.equal(p.part("CopyDrawing").hidden,false);
+ const count=srv.requests.length;await p.part("CopyDrawing").onclick();
+ assert.equal(JSON.parse(p.ctx.copied).format,"diabolic-vtt-map-setup");assert.equal(srv.requests.length,count);
+ p.panel.close();assert.equal(p.part("CopyDrawing").hidden,true);
+});
+
+test("Split at crossings action selects pieces and restores original selection with one Undo",()=>{
+ const env=room(1000,500),e=groupSetup();
+ e.vision.walls=[{a:{x:.1,y:.4},b:{x:.8,y:.4},blocksSight:false}];
+ e.vision.windows=[{a:{x:.5,y:.2},b:{x:.5,y:.8}}];
+ let S=fresh(URL_START,e);S=send(S,env,{type:"find",value:"Wall 1"});
+ const before=S.doc,selection=S.ui.selection;
+ assert.equal(Editor.panelModel(S).selection.canSplitCrossings,true);
+ S=send(S,env,{type:"splitCrossings"});
+ assert.equal(vision(S).walls.length,2);assert.equal(S.doc.past.length,1);
+ assert.equal(Editor.panelModel(S).selection.label,"2 items selected (2 walls)");
+ assert.deepEqual(S.doc.current.doorIds,before.current.doorIds);assert.deepEqual(S.doc.current.lightIds,before.current.lightIds);
+ const pieces=S.ui.selection;
+ S=key(S,env,"z",{ctrl:true});assert.equal(S.doc.current,before.current);assert.deepEqual(S.ui.selection,selection);
+ S=key(S,env,"y",{ctrl:true});assert.deepEqual(S.ui.selection,pieces);
+ S=send(S,env,{type:"find",value:"Door 1"});assert.equal(Editor.panelModel(S).selection.canSplitCrossings,false);
+ const no=S.doc;S=send(S,env,{type:"splitCrossings"});assert.equal(S.doc,no);
+});
+test("browser Split at crossings button is available for lines but not doors or lights",async()=>{
+ const e=groupSetup();e.vision.walls=[{a:{x:.1,y:.4},b:{x:.8,y:.4}}];
+ e.vision.windows=[{a:{x:.5,y:.2},b:{x:.5,y:.8}}];
+ const p=page(server(e),"dm");p.part("Open").onclick();await settle();
+ const button=p.part("Selection").kids.find(b=>b.dataset.action==="splitCrossings");
+ for(const name of ["Door 1","Light 1","Wall 1"]){
+  p.panel.dispatch({type:"find",value:name});assert.equal(button.hidden,name!=="Wall 1");
+ }
+ fire(p.part("Selection"),"click",{target:{closest:()=>button}});
+ assert.equal(p.part("Selected").textContent,"2 items selected (2 walls)");
+ p.part("Undo").onclick();assert.equal(p.part("Selected").textContent,"Wall selected");
 });
