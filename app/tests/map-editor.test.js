@@ -195,6 +195,34 @@ test("endpoint snapping closes a corner exactly, within 8 screen pixels", () => 
   }
 });
 
+test("crossing mode places and drags lights at square centres, without changing other snapping", () => {
+  const env = room(1000, 500, { squareSizePx: 50, offsetXPx: 10, offsetYPx: 15 });
+  const L = key(fresh(), env, "l");
+  const S = click(L, env, 212, 117);
+  assert.equal(S.ui.snapMode, "crossing");
+  near(vision(S).lights[0].position.x, 0.235); near(vision(S).lights[0].position.y, 0.28);
+  assert.equal(click(S, env, 214, 119), S, "both presses snap to the same centre");
+  const moved = drag(key(S, env, "v"), env, [235, 140], [412, 217]);
+  near(vision(moved).lights[0].position.x, 0.435); near(vision(moved).lights[0].position.y, 0.48);
+  assert.deepEqual(vision(send(moved, env, { type: "undo" })).lights[0].position, vision(S).lights[0].position);
+  const nudged = send(S, env, { type: "nudge", dx: 1, dy: 0 });
+  near(px(env, vision(nudged).lights[0].position)[0], 285);
+  for (const [mode, expected] of [["half", [210, 115]], ["centre", [235, 140]], ["none", [212, 117]]]) {
+    const placed = click(send(L, env, { type: "snap", mode }), env, 212, 117);
+    const [x, y] = px(env, vision(placed).lights[0].position);
+    near(x, expected[0]); near(y, expected[1]);
+  }
+  const alt = click(L, env, 212, 117, { alt: true });
+  near(px(env, vision(alt).lights[0].position)[0], 212);
+  near(px(env, vision(alt).lights[0].position)[1], 117);
+  const freeDrag = drag(key(S, env, "v"), env, [235, 140], [412, 217], { alt: true });
+  near(px(env, vision(freeDrag).lights[0].position)[0], 412);
+  near(px(env, vision(freeDrag).lights[0].position)[1], 217);
+  let W = key(fresh(), env, "w");
+  W = click(W, env, 212, 117); W = click(W, env, 412, 217);
+  assert.deepEqual(plain(vision(W).walls), [{ a: { x: 0.21, y: 0.23 }, b: { x: 0.41, y: 0.43 } }]);
+});
+
 test("a light is placed with the entered radii and drawn as two circles in map scale", () => {
   const env = room(1000, 500, { squareSizePx: 40, offsetXPx: 0, offsetYPx: 0 }, { x: 0, y: 0, z: 0.5 });
   let S = key(fresh(), env, "l");
@@ -241,7 +269,7 @@ test("the panel derives light kinds from the existing distances, for the tool an
     assert.deepEqual(vision(undone).lights, before.current.vision.lights);
   }
   const loaded = fresh(URL_START, Core.toEnvelope(S.doc));
-  const selected = click(loaded, env, 200, 200);
+  const selected = click(loaded, env, ...px(env, vision(loaded).lights[0].position));
   assert.equal(Editor.panelModel(selected).lightKind, "torch");
   assert.equal(Editor.panelModel(selected).selection.light.kind, "custom");
 });
@@ -250,7 +278,7 @@ test("undo and redo retain the selected light across a radius replacement even w
   const env = room(1000, 500);
   let S = key(fresh(), env, "l");
   S = click(S, env, 200, 200); S = click(S, env, 600, 300);
-  S = click(key(S, env, "v"), env, 200, 200);
+  S = click(key(S, env, "v"), env, ...px(env, vision(S).lights[0].position));
   const original = S.ui.selection;
   S = send(S, env, { type: "lightRadii", brightFeet: 5, dimFeet: 10 });
   const changed = S.ui.selection;
@@ -350,11 +378,11 @@ test("select, then drag an endpoint, a whole segment or a light: each drag is on
 
   // a light
   T = send(S, env, { type: "snap", mode: "centre" });
-  T = drag(T, env, [500, 250], [621, 131]);
+  T = drag(T, env, [525, 275], [621, 131]);
   assert.deepEqual(plain(vision(T).lights[0].position), { x: 0.625, y: 0.25 });
   assert.deepEqual(T.ui.selection, { kind: "light", index: 0, id: "light-1" });
   assert.equal(T.doc.past.length, steps + 1);
-  assert.deepEqual(plain(vision(send(T, env, { type: "undo" })).lights[0].position), { x: 0.5, y: 0.5 });
+  assert.deepEqual(plain(vision(send(T, env, { type: "undo" })).lights[0].position), { x: 0.525, y: 0.55 });
 
   // a press that barely moves is a click, not a drag
   const still = send(send(send(S, env, { type: "down", ...at(env, 300, 200) }), env, { type: "move", clientX: at(env, 300, 200).clientX + 2, clientY: at(env, 300, 200).clientY + 1 }), env, { type: "up", ...at(env, 300, 200) });
@@ -1212,7 +1240,7 @@ test("the DM's page: door markers in play, then the editor from button to save, 
   fire(p.part("Tools"), "click", { target: { closest: () => light } });
   p.part("Bright").value = "15"; p.part("Dim").value = "30"; p.part("Bright").onchange();
   fire(p.svg, "pointerdown", scr(300, 300)); fire(p.svg, "pointerup", scr(300, 300));
-  assert.deepEqual(plain(p.panel.session.S.doc.current.vision.lights), [{ position: { x: 0.3, y: 0.6 }, brightFeet: 15, dimFeet: 30 }]);
+  assert.deepEqual(plain(p.panel.session.S.doc.current.vision.lights), [{ position: { x: 0.325, y: 0.65 }, brightFeet: 15, dimFeet: 30 }]);
   assert.equal(p.part("Selection").hidden, false); assert.equal(p.part("Selected").textContent, "Light selected");
   assert.equal(p.part("LightFields").hidden, false); assert.equal(p.part("SelDim").value, "30");
   assert.deepEqual(p.part("Selection").kids.map(b => b.hidden), [true, true, true, true, true, true, false], "a light offers only Delete");
