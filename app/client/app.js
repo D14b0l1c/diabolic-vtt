@@ -250,12 +250,31 @@ function renderTokens() {
     el.oncontextmenu = e => { e.preventDefault(); tokenMenu(e, t); };
     box.appendChild(el);
   }
+  renderPlayerDoors(box);
   const t = state.tokens.find(t => t.id === sel);
   $("#selInfo").textContent = t ? (canMove(t) ? `Selected: ${t.name}. Arrows move 1 square, click or tap the map to teleport, Esc to let go.` : `Selected: ${t.name}.`) : "";
   renderTokCard();
   if (typeof RevealAreasPanel === "object") RevealAreasPanel.render(); // the DM's hand-made areas: the list and the outlines (reveal-areas.js)
   if (typeof MapPinsView === "object") MapPinsView.render(); // the map pins this screen was sent (map-pins-view.js)
   if (typeof MapDrawingsView === "object") MapDrawingsView.render(); // the sketches this screen was sent (map-drawings-view.js)
+}
+// Player markers contain only the server's current visible door midpoints.
+function renderPlayerDoors(box) {
+  const data=state.playerDoors;
+  if(isDM()||!data||data.map!==viewMap())return;
+  for(const d of data.doors){
+    const marker=document.createElement("button");
+    marker.type="button"; marker.disabled=!d.tokenId;
+    marker.title=marker.ariaLabel=d.state==="open"?"Close door":"Open door";
+    Object.assign(marker.style,{position:"absolute",left:d.x*W()+"px",top:d.y*Hh()+"px",transform:"translate(-50%,-50%)",width:"14px",height:"14px",minWidth:"0",minHeight:"0",padding:"0",borderRadius:"50%",border:"2px solid #ffb020",background:d.state==="open"?"#000":"#ffb020",zIndex:"5",pointerEvents:d.tokenId?"auto":"none",cursor:d.tokenId?"pointer":"default",opacity:"1"});
+    marker.onpointerdown=e=>e.stopPropagation();
+    marker.onclick=async e=>{
+      e.stopPropagation();
+      const r=await send({type:"playerDoor",connection,map:data.map,id:d.id,tokenId:d.tokenId,state:d.state==="open"?"closed":"open"});
+      if(r.ok&&r.status===200){const result=await r.json();if(result.message)alertLog(result.message);}
+    };
+    box.appendChild(marker);
+  }
 }
 const ownToken = t => isDM() || t.kind === "player"; // players resize and remove player tokens only
 // a companion's token is also its hero's player's to move
