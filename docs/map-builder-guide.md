@@ -194,6 +194,8 @@ Door changes are saved. With room vision on, the server updates what heroes can 
 
 Select a wall, window, light or terrain area and choose **Duplicate (Ctrl+D)** (Command+D on Mac). The copy is placed one grid square down and right, or as far as it fits without leaving the picture, and becomes the selection. Its properties, one-way side, light distances or area label are preserved; a light receives a new ID. Each copy is one undo step. Doors cannot be duplicated because their saved identities and states are used during play. The usual room limits still apply.
 
+Shift+click in Select / Move adds or removes items from the selection. Click an item normally to select only it, or click empty ground or press Escape to clear the selection. Drag any selected item to move the group together, use arrow keys to nudge it, or Delete to remove the group. The offset snaps as a group and is limited by the picture edges. Each move or deletion takes one undo step; Undo restores the group and its selection. Doors keep their IDs and states. The panel shows the item count instead of single-item controls, and corner handles appear only for a single selection.
+
 ### Saving a room changed elsewhere
 
 The room setup read and successful save include a revision of the saved setup. An editor may send that revision with its next save; if another screen has changed the setup in the meantime (including a player opening a door), the server refuses the stale save with HTTP 409: This room was changed elsewhere. Reopen the editor before saving. Reopen before retrying. Older clients that omit the revision still save as before. The revision is not stored in room files and does not change the import or restore procedure.

@@ -258,3 +258,22 @@ test("duplicate clamps the whole shape and preserves all properties and one undo
  const door=E.addSegment(d,"door",p(.1,.1),p(.2,.1));
  assert.throws(()=>E.duplicate(door,ref("door",0),{dx:.05,dy:.1}),{message:"Doors cannot be duplicated."});
 });
+
+test("group moves and removes mixed items atomically, preserving door ids and properties",()=>{
+ const e=blank();e.vision.walls=[{a:p(.1,.1),b:p(.2,.1),blocksSight:false},{a:p(.8,.8),b:p(.95,.8)}];
+ e.vision.doors=[{a:p(.3,.3),b:p(.4,.3),state:"open"}];e.doorIds=["front"];
+ e.vision.windows=[{a:p(.5,.5),b:p(.6,.5)}];
+ e.vision.lights=[{position:p(.4,.4),brightFeet:10,dimFeet:20}];e.lightIds=["lamp"];
+ e.terrain=[{points:[p(.6,.6),p(.7,.6),p(.7,.95)],label:"Pit",hazard:true,obscured:false,difficultTerrain:false}];
+ const d=valid(E.create(e)),refs=[ref("wall",0),ref("wall",1),{kind:"door",id:"front"},ref("window",0),{kind:"light",id:"lamp"},ref("area",0)];
+ const moved=apply(d,E.moveGroup,refs,{dx:.2,dy:.2});
+ assert.equal(moved.past.length,1);assert.deepEqual(moved.current.doorIds,["front"]);assert.deepEqual(moved.current.lightIds,["lamp"]);
+ assert.equal(moved.current.vision.doors[0].state,"open");assert.equal(moved.current.vision.walls[0].blocksSight,false);assert.equal(moved.current.terrain[0].label,"Pit");
+ for(const [a,b] of [[d.current.vision.walls[0].a,moved.current.vision.walls[0].a],[d.current.vision.doors[0].a,moved.current.vision.doors[0].a],[d.current.vision.lights[0].position,moved.current.vision.lights[0].position],[d.current.terrain[0].points[0],moved.current.terrain[0].points[0]]]){
+  assert.ok(Math.abs(b.x-a.x-.05)<1e-9);assert.ok(Math.abs(b.y-a.y-.05)<1e-9);
+ }
+ const removed=apply(moved,E.removeGroup,refs);
+ assert.equal(removed.past.length,2);assert.deepEqual(removed.current.vision,blank().vision);assert.equal(removed.current.terrain,undefined);
+ assert.deepEqual(removed.current.doorIds,[]);assert.deepEqual(removed.current.lightIds,[]);
+ assert.equal(E.undo(removed).current,moved.current);assert.equal(E.undo(moved).current,d.current);
+});
