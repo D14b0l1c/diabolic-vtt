@@ -72,7 +72,8 @@ test("the DM is told every map in the order of the map list, with the steps of a
   assert.deepEqual(other, NOT_SET);
   assert.deepEqual(cellar.map(s => [s.key, s.done, s.count]), [["grid", false, 0], ["outerWalls", false, 0], ["innerWalls", false, 0], ["doors", false, 0], ["lights", false, 0],
     ["ambient", true, 1], ["oneWay", false, 0], ["vision", false, 0], ["pins", false, 0], ["areas", false, 0]]);
-  assert.deepEqual(answer.summary, { maps: [{ map: HALL, done: 10, total: 10 }, { map: OTHER, done: 0, total: 10 }, { map: own, done: 1, total: 10 }], done: 11, total: 30 });
+  assert.deepEqual(byKey(cellar).oneWay, { key: "oneWay", done: false, count: 0, note: "Not needed for this room", notNeeded: true });
+  assert.deepEqual(answer.summary, { maps: [{ map: HALL, done: 10, total: 10 }, { map: OTHER, done: 0, total: 10 }, { map: own, done: 1, total: 9 }], done: 11, total: 29 });
   assert.deepEqual(answer.summary, Status.summary(answer.maps));
   // the grid size taken away again (the room note of this picture records none): the walls can no longer be judged
   await f.dm({ type: "grid", url: HALL, cols: 0 });
@@ -262,4 +263,16 @@ test("a refusal is one sentence and no table; an answer that is not the expected
   const player = page({ dm: false });
   await player.press();
   assert.deepEqual([player.calls, player.rows(), player.line()], [[], [], ""]);
+});
+
+test("a saved room without walls shows the One-way note and excludes that step from the table total", async () => {
+  const room = Status.status({ map: "/empty", config: vision(), grid: { width: 300, height: 300, squaresAcross: 30 } });
+  const answer = { maps: [{ ...room, name: "Empty room" }], summary: Status.summary([room]) };
+  const p = page({ answer: [200, answer] });
+  await p.press();
+  assert.deepEqual(UI.cell(byKey(room.steps).oneWay), { text: "–", title: "Not needed for this room" });
+  const oneWay = p.rows()[1].children[1 + KEYS.indexOf("oneWay")];
+  assert.deepEqual([oneWay.textContent, oneWay.title], ["–", "Not needed for this room"]);
+  assert.equal(p.words()[1][11], "2 of 9");
+  assert.equal(p.line(), "Overall: 2 of 9 steps done in 1 room.");
 });
