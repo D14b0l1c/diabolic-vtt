@@ -2281,3 +2281,48 @@ test("duplicate button and shortcut work on the DM page but not for doors",async
  assert.equal(fire(p.document,"keydown",{key:"d",ctrlKey:true}).default,true);
  assert.equal(p.panel.session.S.doc.current.vision.lights.length,3);
 });
+
+function groupSetup(){
+ const e=liveDoorSetup();e.vision.walls=[{a:{x:.1,y:.4},b:{x:.3,y:.4}},{a:{x:.1,y:.6},b:{x:.3,y:.6}}];
+ e.vision.lights=[{position:{x:.5,y:.5},brightFeet:5,dimFeet:10}];e.lightIds=["lamp"];
+ return e;
+}
+test("Shift-click toggles selection, highlights a group without handles and plain clicks clear or select one",()=>{
+ const env=room(1000,500),base=fresh(URL_START,groupSetup());
+ let S=click(base,env,200,200);S=click(S,env,200,300,{shift:true});S=click(S,env,500,250,{shift:true});
+ assert.equal(Editor.panelModel(S).selection.label,"3 items selected (2 walls, 1 light)");
+ assert.equal(Editor.drawList(S,env).filter(x=>x.selected).length,3);
+ assert.equal(Editor.drawList(S,env).some(x=>x.role==="handle"),false);
+ assert.equal(S.doc,base.doc);
+ S=click(S,env,500,250,{shift:true});assert.equal(Editor.panelModel(S).selection.label,"2 items selected (2 walls)");
+ S=click(S,env,200,200);assert.equal(S.ui.selection.kind,"wall");assert.equal(Editor.drawList(S,env).filter(x=>x.role==="handle").length,2);
+ S=click(S,env,200,300,{shift:true});S=click(S,env,900,450);assert.equal(S.ui.selection,null);
+ S=click(S,env,200,200);S=click(S,env,200,300,{shift:true});S=key(S,env,"Escape");assert.equal(S.ui.selection,null);
+});
+test("group drag and nudge keep common snapped offsets and undo restores group after deletion",()=>{
+ const env=room(1000,500),base=fresh(URL_START,groupSetup());
+ let S=click(base,env,200,200);S=click(S,env,150,100,{shift:true});S=click(S,env,500,250,{shift:true});
+ const refs=S.ui.selection;
+ S=drag(S,env,[200,200],[251,251]);
+ assert.deepEqual(S.ui.selection,refs);assert.equal(S.doc.past.length,1);
+ near(vision(S).walls[0].a.x,.15);near(vision(S).doors[0].a.x,.15);near(vision(S).lights[0].position.x,.55);
+ S=key(S,env,"ArrowDown");assert.equal(S.doc.past.length,2);
+ near(vision(S).doors[0].a.y,.4);assert.equal(S.doc.current.doorIds[0],"front");
+ const before=S.doc;S=key(S,env,"Delete");assert.equal(S.doc.past.length,3);assert.equal(S.ui.selection,null);
+ assert.equal(vision(S).walls.length,1);assert.equal(vision(S).doors.length,1);assert.equal(vision(S).lights.length,0);
+ S=key(S,env,"z",{ctrl:true});assert.equal(S.doc.current,before.current);assert.deepEqual(S.ui.selection,refs);
+ S=key(S,env,"z",{ctrl:true});assert.deepEqual(S.ui.selection,refs);near(vision(S).doors[0].a.y,.3);
+ S=key(S,env,"z",{ctrl:true});assert.equal(S.doc.current,base.doc.current);assert.deepEqual(S.ui.selection,refs);
+ S=key(S,env,"y",{ctrl:true});assert.deepEqual(S.ui.selection,refs);
+});
+test("group panel hides individual fields and duplicate but retains Delete",async()=>{
+ const p=page(server(groupSetup()),"dm");p.part("Open").onclick();await settle();
+ const at=(clientX,clientY,shiftKey=false)=>{fire(p.svg,"pointerdown",{clientX,clientY,shiftKey});fire(p.svg,"pointerup",{clientX,clientY,shiftKey});};
+ at(310,130);at(310,180,true);at(460,155,true);
+ assert.equal(p.part("Selected").textContent,"3 items selected (2 walls, 1 light)");
+ for(const k of ["DoorKinds","WallKinds","LightFields","AreaFields"])assert.equal(p.part(k).hidden,true);
+ for(const b of p.part("Selection").kids)assert.equal(b.hidden,b.dataset.action!=="delete");
+ const before=p.panel.session.S.doc;fire(p.document,"keydown",{key:"d",ctrlKey:true});assert.equal(p.panel.session.S.doc,before);
+ fire(p.document,"keydown",{key:"Delete"});assert.equal(p.panel.session.S.doc.current.vision.walls.length,0);
+ p.part("Undo").onclick();assert.equal(p.part("Selected").textContent,"3 items selected (2 walls, 1 light)");
+});

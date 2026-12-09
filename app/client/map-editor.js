@@ -77,6 +77,33 @@
   }
   const pick=r=>r&&({kind:r.kind,index:r.index,...(r.id!==undefined?{id:r.id}:{})});
   const coreRef=sel=>sel.id!==undefined?{kind:sel.kind,id:sel.id}:{kind:sel.kind,index:sel.index};
+  const groupRefs=ui=>ui.selection?.kind==="group"?ui.selection.refs:[];
+  const sameRef=(a,b)=>a.kind===b.kind&&(a.id!==undefined? a.id===b.id:a.index===b.index);
+  function groupSelection(refs){return refs.length>1?{kind:"group",refs}:refs[0]||null;}
+  function normalizeSelection(doc,selection){
+    if(selection?.kind!=="group")return pick(resolve(doc,selection));
+    return groupSelection(selection.refs.map(r=>pick(resolve(doc,r))).filter(Boolean));
+  }
+  function groupLabel(refs){
+    const counts=Object.keys(KINDS).flatMap(kind=>{
+      const n=refs.filter(r=>r.kind===kind).length;
+      return n?[n+" "+kind+(n===1?"":"s")]:[];
+    });
+    return refs.length+" items selected ("+counts.join(", ")+")";
+  }
+  // Selection records are editor-only history metadata, keyed by the immutable
+  // snapshot references. They travel with the history when live doors refresh.
+  function groupHistory(S,before,after,selection){
+    if(before===after)return S.ui;
+    const entries=(S.ui.groupHistory||[]).filter(e=>before.past.includes(e.before)&&before.past.includes(e.after)||e.after===before.current);
+    return {...S.ui,groupHistory:[...entries,{before:before.current,after:after.current,selection}].slice(-HISTORY)};
+  }
+  function groupUndoSelection(S,next,type){
+    const entries=S.ui.groupHistory||[],e=entries.find(e=>type==="undo"?e.after===S.doc.current&&e.before===next.current:e.before===S.doc.current&&e.after===next.current);
+    if(e)return normalizeSelection(next,e.selection);
+    if(S.ui.selection?.kind==="group")return null;
+    return historySelection(S.doc,next,S.ui.selection);
+  }
   function lastOf(doc,kind){
     const n=(kind==="area"?areas(doc):doc.current.vision[KINDS[kind]]).length-1;
     return kind==="door"||kind==="light"?{kind,index:n,id:doc.current[kind+"Ids"][n]}:{kind,index:n};
@@ -144,7 +171,15 @@
     const drag=S.ui.drag,p=toPicture(env.rect,ev.clientX,ev.clientY);
     if(!drag.moved&&Math.hypot(ev.clientX-drag.client.x,ev.clientY-drag.client.y)<DRAG_PX)return S;
     // every move starts again from the document at pointer-down, so one drag is one undo step
-    const from={doc:drag.doc,ui:S.ui},r=resolve(drag.doc,S.ui.selection),ref=coreRef(S.ui.selection);
+    const from={doc:drag.doc,ui:S.ui};
+    if(drag.group){
+      const g=env.grid,size=S.ui.snapMode==="half"?g.squareSizePx/2:g.squareSizePx;
+      const snap=(d,axis)=>ev.alt||S.ui.snapMode==="none"?d:Math.round(d*axis/size)*size/axis;
+      const dx=snap(p.x-drag.from.x,g.width),dy=snap(p.y-drag.from.y,g.height);
+      const doc=Core.moveGroup(drag.doc,groupRefs(S.ui),{dx,dy});
+      return {doc,ui:{...S.ui,drag:{...drag,moved:true},message:""}};
+    }
+    const r=resolve(drag.doc,S.ui.selection),ref=coreRef(S.ui.selection);
     let doc=drag.doc;
     if(ev.clientX===drag.client.x&&ev.clientY===drag.client.y)
       return {doc,ui:{...S.ui,drag:{...drag,moved:true},message:""}};
@@ -268,10 +303,14 @@
     return addWalls(S,Shapes.rectangle(from,p),"Those walls are already there.");
   }
   function nudge(S,ev,env){
-    const r=resolve(S.doc,S.ui.selection);
-    if(!r)return S;
+    const r=resolve(S.doc,S.ui.selection),refs=groupRefs(S.ui);
+    if(!r&&!refs.length)return S;
     const size=env.grid.squareSizePx,px=ev.alt||S.ui.snapMode==="none"?1:S.ui.snapMode==="half"?size/2:size;
     const dx=ev.dx*px/env.grid.width,dy=ev.dy*px/env.grid.height,ref=coreRef(S.ui.selection);
+    if(refs.length){
+      const next=Core.moveGroup(S.doc,refs,{dx:Math.max(-1,Math.min(1,dx)),dy:Math.max(-1,Math.min(1,dy))});
+      return next===S.doc?S:{doc:next,ui:groupHistory(S,S.doc,next,S.ui.selection)};
+    }
     if(r.kind==="light"){
       const to={x:clamp(r.item.position.x+dx),y:clamp(r.item.position.y+dy)};
       return same(to,r.item.position)?S:{doc:Core.moveLight(S.doc,ref,to),ui:S.ui};
@@ -346,7 +385,7 @@
     switch(ev.type){
       case "tool":
         if(!["select","wall","room","door","window","light","area","delete"].includes(ev.tool))return S;
-        return {doc,ui:{...ui,tool:ev.tool,chain:null,hover:null,drag:null}};
+        return {doc,ui:{...ui,tool:ev.tool,chain:null,hover:null,drag:null,...(ui.selection?.kind==="group"&&ev.tool!=="select"?{selection:null,grab:null}:{})}};
       case "snap":
         if(!["crossing","half","centre","none"].includes(ev.mode))return S;
         return {doc,ui:{...ui,snapMode:ev.mode}};
@@ -366,7 +405,7 @@
       case "undo":
       case "redo": {
         const next=ev.type==="undo"?Core.undo(doc):Core.redo(doc);
-        return {doc:next,ui:{...ui,chain:null,drag:null,selection:historySelection(doc,next,ui.selection),grab:null}};
+        return {doc:next,ui:{...ui,chain:null,drag:null,selection:groupUndoSelection(S,next,ev.type),grab:null}};
       }
       case "escape":
         if(ui.chain)return {doc,ui:{...ui,chain:null,hover:null}};
@@ -381,6 +420,7 @@
         return {doc:next,ui:{...ui,tool:"select",chain:null,hover:null,drag:null,grab:null,selection:lastOf(next,r.kind)}};
       }
       case "delete":
+        if(groupRefs(ui).length){const next=Core.removeGroup(doc,groupRefs(ui));return {doc:next,ui:{...groupHistory(S,doc,next,ui.selection),selection:null,grab:null,drag:null}};}
         if(!resolve(doc,ui.selection))return S;
         return {doc:Core.remove(doc,coreRef(ui.selection)),ui:{...ui,selection:null,grab:null,drag:null}};
       case "convert": {
@@ -474,6 +514,11 @@
         const hit=ui.tool==="delete"?Core.hitTest(doc,raw,HIT_PX/scale(env),env.grid):hitItem(doc,raw,env,ui.selection);
         if(ui.tool==="delete")return hit?{doc:Core.remove(doc,coreRef(hit)),ui:{...ui,selection:null,grab:null}}:S;
         if(!hit)return {doc,ui:{...ui,selection:null,grab:null,drag:null}};
+        if(ui.tool==="select"){
+          const refs=groupRefs(ui),selected=refs.length?refs:ui.selection?[ui.selection]:[],ref=pick(hit),included=selected.some(r=>sameRef(r,ref));
+          if(ev.shift){const next=included?selected.filter(r=>!sameRef(r,ref)):[...selected,ref];return {doc,ui:{...ui,selection:groupSelection(next),grab:null,drag:null}};}
+          if(refs.length&&included)return {doc,ui:{...ui,drag:{group:true,clicked:ref,from:raw,client:{x:ev.clientX,y:ev.clientY},doc,moved:false},grab:null}};
+        }
         return {doc,ui:{...ui,selection:pick(hit),grab:hit.point,
           drag:{part:hit.part,from:raw,client:{x:ev.clientX,y:ev.clientY},doc,moved:false}}};
       }
@@ -482,6 +527,10 @@
         if(!ui.chain)return S;
         return {doc,ui:{...ui,hover:snapPoint(S,toPicture(env.rect,ev.clientX,ev.clientY),env,ev.alt,true,{wallBodies:["wall","door","window","area"].includes(ui.tool)})}};
       case "up":
+        if(ui.drag?.group){
+          const drag=ui.drag;
+          return {doc,ui:{...groupHistory(S,drag.doc,doc,ui.selection),selection:drag.moved?ui.selection:drag.clicked,drag:null,grab:null}};
+        }
         if(ui.drag)return {doc,ui:{...ui,drag:null}};
         return ui.tool==="room"&&ui.chain?roomUp(S,ev,env):S;
       default: return S;
@@ -495,7 +544,7 @@
       next=reduce(ev.type==="move"||ev.type==="up"||!S.ui.message?S:{doc:S.doc,ui:{...S.ui,message:""}},ev,env);
     }catch(e){return {doc:S.doc,ui:{...S.ui,message:plain(e)}};}
     if(next===S)return S;
-    const selection=pick(resolve(next.doc,next.ui.selection));
+    const selection=normalizeSelection(next.doc,next.ui.selection);
     return {doc:next.doc,ui:{...next.ui,selection,...(selection?{}:{grab:null,drag:null})}};
   }
 
@@ -518,6 +567,7 @@
     if(ui.tool==="area")return "Click each corner. Double-click, Enter or click the first corner to close. Escape cancels.";
     if(ui.tool==="light")return "Click the map to put a light there.";
     if(ui.tool==="delete")return "Click a wall, door, window, light or area to remove it.";
+    if(ui.selection?.kind==="group")return "Shift+click to add or remove items. Drag or use arrow keys to move the group; Delete removes it.";
     if(ui.selection?.kind==="door")return "Drag it to move it, or drag one end. Arrow keys move it one step. Doors cannot be duplicated.";
     if(ui.selection?.kind==="area")return "Drag the area or one corner. Arrow keys move the area one step. Duplicate (Ctrl+D) copies it.";
     return ui.selection?"Drag it to move it, or drag one end. Arrow keys move it one step. Duplicate (Ctrl+D) copies it.":"Click a wall, door, window, light or area to select it.";
@@ -535,7 +585,8 @@
   function panelModel(S){
     const r=resolve(S.doc,S.ui.selection);
     let selection=null;
-    if(r){
+    if(groupRefs(S.ui).length)selection={kind:"group",label:groupLabel(groupRefs(S.ui)),wall:null,door:null,light:null,convert:[],canSplit:false,canSplitWindow:false};
+    else if(r){
       const segment=r.kind!=="light"&&r.kind!=="area";
       selection={kind:r.kind,label:selectionWords(r),
         ...(r.kind==="area"?{area:{label:r.item.label||"",difficultTerrain:r.item.difficultTerrain,obscured:r.item.obscured,hazard:r.item.hazard}}:{}),
@@ -615,6 +666,12 @@
       out.push({shape:"circle",role:"light",index,cx,cy,r:6/z,stroke:selected?COLOURS.selected:COLOURS.under,width:selected?3:1.5,dash:"",fill:COLOURS.light,selected});
     });
     segmentShapes(out,v,g,sel,z);
+    if(groupRefs(ui).length)for(const d of out){
+      if(!groupRefs(ui).some(r=>r.kind===d.role&&r.index===d.index))continue;
+      d.selected=true;
+      if(d.role==="area")d.width=4;
+      if(d.role==="light"){d.stroke=COLOURS.selected;d.width=3;}
+    }
     if(sel?.kind==="area")sel.item.points.forEach((p,end)=>out.push({shape:"circle",role:"handle",end,cx:p.x*g.width,cy:p.y*g.height,r:5/z,stroke:COLOURS.under,width:1.5,dash:"",fill:COLOURS.selected}));
     if(sel&&sel.kind!=="light"&&sel.kind!=="area")for(const end of ["a","b"])
       out.push({shape:"circle",role:"handle",end,cx:sel.item[end].x*g.width,cy:sel.item[end].y*g.height,r:5/z,stroke:COLOURS.under,width:1.5,dash:"",fill:COLOURS.selected});
@@ -708,9 +765,10 @@
     }
     function applyStates(s,states){
       if(!states.size)return;
-      const {doc,saved:baseline,document}=Core.refreshDoorStates(s.S.doc,s.S.ui.saved,states);
+      const {doc,saved:baseline,document,snapshot}=Core.refreshDoorStates(s.S.doc,s.S.ui.saved,states);
       const drag=s.S.ui.drag;
-      s.S={doc,ui:{...s.S.ui,saved:baseline,drag:drag?{...drag,doc:document(drag.doc)}:drag}};
+      const history=s.S.ui.groupHistory;
+      s.S={doc,ui:{...s.S.ui,saved:baseline,drag:drag?{...drag,doc:document(drag.doc)}:drag,...(history?{groupHistory:history.map(e=>({...e,before:snapshot(e.before),after:snapshot(e.after)}))}:{})}};
     }
     function receive(s,configuration,preparing=false){
       const next=Core.create(configuration||empty(s.url)).current,previous=s.remote;
@@ -970,7 +1028,7 @@
       part("Selected").textContent=m.selection.label;
       for(const b of part("Selection").querySelectorAll("[data-action]")){
         const a=b.dataset.action;
-        b.hidden=a==="convert"?!m.selection.convert.includes(b.dataset.kind):a==="split"?!m.selection.canSplit:a==="splitWindow"?!m.selection.canSplitWindow:a==="door"?!m.selection.door:a==="duplicate"?m.selection.kind==="door":false;
+        b.hidden=a==="convert"?!m.selection.convert.includes(b.dataset.kind):a==="split"?!m.selection.canSplit:a==="splitWindow"?!m.selection.canSplitWindow:a==="door"?!m.selection.door:a==="duplicate"?m.selection.kind==="door"||m.selection.kind==="group":a==="flip"?m.selection.kind==="group":false;
         if(a==="door"&&m.selection.door)b.textContent=m.selection.door.label;
       }
       const kinds=part("DoorKinds"),door=m.selection.door; // the selected door's Locked and Secret boxes
@@ -998,7 +1056,7 @@
   function later(){if(queued)return;queued=true;setTimeout(()=>{queued=false;if(dm())render();},0);}
 
   // the overlay: in the editor every press belongs to the tool; in play only a door marker takes a press
-  const point=e=>({clientX:e.clientX,clientY:e.clientY,alt:!!e.altKey});
+  const point=e=>({clientX:e.clientX,clientY:e.clientY,alt:!!e.altKey,shift:!!e.shiftKey});
   svg.addEventListener("pointerdown",e=>{
     if(!panel.session){if(e.target.closest&&e.target.closest(".door-marker"))e.stopPropagation();return;}
     if(space&&e.button===0)return; // Space held: the map underneath pans as usual
