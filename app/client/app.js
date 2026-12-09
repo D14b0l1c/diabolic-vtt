@@ -118,7 +118,7 @@ function renderClock() {
 
 // ---------- sidebar tabs ----------
 function showTab(name) {
-  if (!isDM() && name === "map") name = "party";
+  if (!isDM() && (name === "map" || name === "local-llm")) name = "party";
   if (!document.querySelector(`#tabs button[data-tab="${name}"]`)) name = isDM() ? "map" : "party";
   document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.tab === name));
   document.querySelectorAll("aside .tab").forEach(t => t.hidden = t.dataset.tab !== name);
