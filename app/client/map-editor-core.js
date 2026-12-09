@@ -102,6 +102,19 @@
     const x=bounded("x",dx),y=bounded("y",dy);
     return changeArea(doc,index,{points:points.map(p=>({x:Math.max(0,Math.min(1,p.x+x)),y:Math.max(0,Math.min(1,p.y+y))}))});
   }
+  // Copy the entire shape with one bounded translation and one history entry.
+  function duplicate(doc,ref,{dx,dy}){
+    if(ref.kind==="door")throw new RangeError("Doors cannot be duplicated.");
+    number(dx,0,1,"dx");number(dy,0,1,"dy");
+    const item=ref.kind==="area"?areaAt(doc,ref.index):refOf(doc.current,ref).item;
+    const points=ref.kind==="area"?item.points:ref.kind==="light"?[item.position]:[item.a,item.b];
+    const x=Math.min(dx,1-Math.max(...points.map(p=>p.x))),y=Math.min(dy,1-Math.max(...points.map(p=>p.y)));
+    const shift=p=>({x:Math.min(1,p.x+x),y:Math.min(1,p.y+y)});
+    return edit(doc,(s,fresh)=>{
+      if(ref.kind==="area")(s.terrain??=[]).push({...item,points:item.points.map(shift)});
+      else append(s,ref.kind,ref.kind==="light"?{...item,position:shift(item.position)}:{...item,a:shift(item.a),b:shift(item.b)},fresh);
+    });
+  }
   function moveCorner(doc,index,corner,p){
     const points=areaAt(doc,index).points.slice();
     if(!Number.isInteger(corner)||corner<0||corner>=points.length)throw new RangeError("Unknown terrain corner.");
@@ -288,5 +301,5 @@
     return {doc:document(doc),saved:snapshot(saved),document};
   }
   function budget(doc){const V=engine();return V?V.complexity(doc.current.vision):null;}
-  return Object.freeze({create,addSegment,addSegments,addLight,addArea,changeArea,moveArea,moveCorner,moveEndpoint,moveSegment,moveLight,remove,setDoorState,setDoorFlag,setOneWay,setWallFlag,flipOneWay,setAmbient,convertSegment,splitSegment,snap,hitTest,undo,redo,toEnvelope,budget,refreshDoorStates});
+  return Object.freeze({create,addSegment,addSegments,addLight,addArea,changeArea,moveArea,moveCorner,moveEndpoint,moveSegment,moveLight,remove,setDoorState,setDoorFlag,setOneWay,setWallFlag,flipOneWay,setAmbient,convertSegment,splitSegment,snap,hitTest,undo,redo,toEnvelope,budget,refreshDoorStates,duplicate});
 });

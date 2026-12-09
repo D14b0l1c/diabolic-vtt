@@ -123,7 +123,7 @@
 
   function keyEvent(key,mods={}){
     const k=String(key).length===1?String(key).toLowerCase():String(key);
-    if(mods.ctrl)return k==="z"?{type:mods.shift?"redo":"undo"}:k==="y"?{type:"redo"}:null;
+    if(mods.ctrl)return k==="z"?{type:mods.shift?"redo":"undo"}:k==="y"?{type:"redo"}:k==="d"&&!mods.alt&&!mods.shift?{type:"duplicate"}:null;
     const tools={v:"select",w:"wall",r:"room",d:"door",n:"window",l:"light",a:"area",x:"delete"};
     if(Object.hasOwn(tools,k))return mods.alt?null:{type:"tool",tool:tools[k]};
     if(k==="Escape")return {type:"escape"};
@@ -373,6 +373,13 @@
         return {doc,ui:{...ui,selection:null,grab:null,drag:null}};
       case "finishArea": return finishArea(S);
       case "dblclick": if(ui.tool==="area")return finishArea(S);return ui.chain?{doc,ui:{...ui,chain:null,hover:null}}:S;
+      case "duplicate": {
+        const r=resolve(doc,ui.selection);
+        if(!r)return S;
+        if(r.kind==="door")return {...S,ui:{...ui,message:"Doors cannot be duplicated."}};
+        const g=env.grid,next=Core.duplicate(doc,coreRef(ui.selection),{dx:Math.min(1,g.squareSizePx/g.width),dy:Math.min(1,g.squareSizePx/g.height)});
+        return {doc:next,ui:{...ui,tool:"select",chain:null,hover:null,drag:null,grab:null,selection:lastOf(next,r.kind)}};
+      }
       case "delete":
         if(!resolve(doc,ui.selection))return S;
         return {doc:Core.remove(doc,coreRef(ui.selection)),ui:{...ui,selection:null,grab:null,drag:null}};
@@ -511,8 +518,9 @@
     if(ui.tool==="area")return "Click each corner. Double-click, Enter or click the first corner to close. Escape cancels.";
     if(ui.tool==="light")return "Click the map to put a light there.";
     if(ui.tool==="delete")return "Click a wall, door, window, light or area to remove it.";
-    if(ui.selection?.kind==="area")return "Drag the area or one corner. Arrow keys move the area one step.";
-    return ui.selection?"Drag it to move it, or drag one end. Arrow keys move it one step.":"Click a wall, door, window, light or area to select it.";
+    if(ui.selection?.kind==="door")return "Drag it to move it, or drag one end. Arrow keys move it one step. Doors cannot be duplicated.";
+    if(ui.selection?.kind==="area")return "Drag the area or one corner. Arrow keys move the area one step. Duplicate (Ctrl+D) copies it.";
+    return ui.selection?"Drag it to move it, or drag one end. Arrow keys move it one step. Duplicate (Ctrl+D) copies it.":"Click a wall, door, window, light or area to select it.";
   }
   // A secret door is one that is closed: once opened it is a door like any other.
   const isSecret=d=>d.secret===true&&d.state==="closed";
@@ -962,7 +970,7 @@
       part("Selected").textContent=m.selection.label;
       for(const b of part("Selection").querySelectorAll("[data-action]")){
         const a=b.dataset.action;
-        b.hidden=a==="convert"?!m.selection.convert.includes(b.dataset.kind):a==="split"?!m.selection.canSplit:a==="splitWindow"?!m.selection.canSplitWindow:a==="door"?!m.selection.door:false;
+        b.hidden=a==="convert"?!m.selection.convert.includes(b.dataset.kind):a==="split"?!m.selection.canSplit:a==="splitWindow"?!m.selection.canSplitWindow:a==="door"?!m.selection.door:a==="duplicate"?m.selection.kind==="door":false;
         if(a==="door"&&m.selection.door)b.textContent=m.selection.door.label;
       }
       const kinds=part("DoorKinds"),door=m.selection.door; // the selected door's Locked and Secret boxes

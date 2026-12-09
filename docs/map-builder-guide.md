@@ -192,6 +192,8 @@ Hold Shift and click a marker, or focus it and press L, to lock or unlock that d
 
 Door changes are saved. With room vision on, the server updates what heroes can see. Players never see the DM's door markers or setup lines.
 
+Select a wall, window, light or terrain area and choose **Duplicate (Ctrl+D)** (Command+D on Mac). The copy is placed one grid square down and right, or as far as it fits without leaving the picture, and becomes the selection. Its properties, one-way side, light distances or area label are preserved; a light receives a new ID. Each copy is one undo step. Doors cannot be duplicated because their saved identities and states are used during play. The usual room limits still apply.
+
 ## Limits
 
 These are the limits described in [Vision engine](vision-engine.md).

@@ -1540,7 +1540,7 @@ function page(srv, role, storage) {
   $("#mapEditor").contains = el => !!el && el !== svg;
   const button = data => Object.assign(element("BUTTON"), { dataset: data });
   $("#mapEditorTools").kids = ["select", "wall", "room", "door", "window", "light", "area", "delete"].map(tool => button({ tool }));
-  $("#mapEditorSelection").kids = [["convert", "wall"], ["convert", "door"], ["convert", "window"], ["split"], ["splitWindow"], ["door"], ["delete"]].map(([action, kind]) => button(kind ? { action, kind } : { action }));
+  $("#mapEditorSelection").kids = [["convert", "wall"], ["convert", "door"], ["convert", "window"], ["split"], ["splitWindow"], ["door"], ["delete"], ["duplicate"]].map(([action, kind]) => button(kind ? { action, kind } : { action }));
   const svg = element("svg");
   const document = { activeElement: null, listeners: {}, createElementNS: (ns, tag) => { assert.equal(ns, "http://www.w3.org/2000/svg"); assert.equal(tag, "svg"); return svg; },
     addEventListener(type, fn) { (document.listeners[type] = document.listeners[type] || []).push(fn); } };
@@ -1701,7 +1701,7 @@ test("the DM's page: door markers in play, then the editor from button to save, 
   assert.deepEqual(plain(p.panel.session.S.doc.current.vision.lights), [{ position: { x: 0.325, y: 0.65 }, brightFeet: 15, dimFeet: 30 }]);
   assert.equal(p.part("Selection").hidden, false); assert.equal(p.part("Selected").textContent, "Light selected");
   assert.equal(p.part("LightFields").hidden, false); assert.equal(p.part("SelDim").value, "30");
-  assert.deepEqual(p.part("Selection").kids.map(b => b.hidden), [true, true, true, true, true, true, false], "a light offers only Delete");
+  assert.deepEqual(p.part("Selection").kids.map(b => b.hidden), [true, true, true, true, true, true, false, false], "a light offers Delete and Duplicate");
   p.part("SelBright").value = "5"; p.part("SelDim").value = "10"; p.part("SelDim").onchange();
   assert.equal(p.panel.session.S.doc.current.vision.lights[0].dimFeet, 10);
   p.part("Ambient").onchange({ target: { value: "dim" } });
@@ -1715,7 +1715,7 @@ test("the DM's page: door markers in play, then the editor from button to save, 
   fire(p.part("Tools"), "click", { target: { closest: () => p.part("Tools").kids[0] } });
   fire(p.svg, "pointerdown", scr(330, 101)); fire(p.svg, "pointerup", scr(330, 101));
   assert.equal(p.part("Selected").textContent, "Wall selected");
-  assert.deepEqual(p.part("Selection").kids.map(b => b.hidden), [true, false, false, false, false, true, false]);
+  assert.deepEqual(p.part("Selection").kids.map(b => b.hidden), [true, false, false, false, false, true, false, false]);
   fire(p.part("Selection"), "click", { target: { closest: () => p.part("Selection").kids[3] } });
   assert.equal(p.part("Selected").textContent, "Door selected (closed)");
   assert.equal(p.part("Selection").kids[5].textContent, "Open this door");
@@ -2235,4 +2235,49 @@ test("wall and area Kind controls remember choices in the one preference key and
  const r=page(srv,"dm",{getItem:()=>JSON.stringify({wallKind:"constructor",areaKind:"bad"})});
  r.part("Open").onclick();await settle();
  assert.equal(r.part("WallKind").value,"wall");assert.equal(r.part("AreaKind").value,"difficult");
+});
+
+test("duplicate shortcut copies each supported selection one square and selects the copy",()=>{
+ const env=room(1000,500);
+ const wall={a:{x:.1,y:.2},b:{x:.3,y:.2},blocksMovement:false,blocks:"left"};
+ const window={a:{x:.1,y:.4},b:{x:.3,y:.4}};
+ const light={position:{x:.2,y:.6},brightFeet:15,dimFeet:30};
+ const area={points:[{x:.5,y:.2},{x:.7,y:.2},{x:.7,y:.4}],label:"Smoke",difficultTerrain:false,obscured:true,hazard:true};
+ const stored={version:1,map:URL_START,doorIds:[],lightIds:["lamp"],terrain:[area],vision:{ambient:"bright",walls:[wall],doors:[],windows:[window],lights:[light]}};
+ for(const [kind,x,y] of [["wall",200,100],["window",200,200],["light",200,300],["area",650,125]]){
+  let S=click(fresh(URL_START,stored),env,x,y);
+  assert.equal(S.ui.selection.kind,kind);
+  S=send(S,env,{type:"snap",mode:"none"});
+  const before=S.doc;
+  assert.deepEqual(Editor.keyEvent("d",{ctrl:true}),{type:"duplicate"});
+  S=key(S,env,"d",{ctrl:true});
+  assert.equal(S.doc.past.length,1);assert.equal(S.ui.selection.kind,kind);assert.equal(S.ui.selection.index,1);
+  const list=kind==="area"?S.doc.current.terrain:vision(S)[kind+"s"];
+  const original=list[0],copy=list[1];
+  const points=item=>item.points|| (item.position?[item.position]:[item.a,item.b]);
+  points(original).forEach((p,i)=>{near(points(copy)[i].x-p.x,.05);near(points(copy)[i].y-p.y,.1);});
+  const props=({a,b,points,position,...rest})=>rest;
+  assert.deepEqual(props(copy),props(original));
+  if(kind==="light")assert.notEqual(S.doc.current.lightIds[0],S.doc.current.lightIds[1]);
+  S=send(S,env,{type:"undo"});assert.equal(S.doc.current,before.current);
+  S=send(S,env,{type:"redo"});assert.equal((kind==="area"?S.doc.current.terrain:vision(S)[kind+"s"]).length,2);
+ }
+});
+
+test("duplicate button and shortcut work on the DM page but not for doors",async()=>{
+ const srv=server(liveDoorSetup()),p=page(srv,"dm");
+ p.part("Open").onclick();await settle();
+ const button=p.part("Selection").kids.find(b=>b.dataset.action==="duplicate");
+ const clickAt=(clientX,clientY)=>{fire(p.svg,"pointerdown",{clientX,clientY});fire(p.svg,"pointerup",{clientX,clientY});};
+ clickAt(285,80);assert.equal(button.hidden,true);
+ assert.match(p.part("Hint").textContent,/Doors cannot be duplicated/);
+ const before=p.panel.session.S.doc;fire(p.document,"keydown",{key:"d",ctrlKey:true});
+ assert.equal(p.panel.session.S.doc,before);
+ p.panel.dispatch({type:"tool",tool:"light"});clickAt(410,180);
+ assert.equal(button.hidden,false);
+ fire(p.part("Selection"),"click",{target:{closest:()=>button}});
+ assert.equal(p.panel.session.S.doc.current.vision.lights.length,2);
+ assert.equal(p.panel.session.S.ui.selection.index,1);
+ assert.equal(fire(p.document,"keydown",{key:"d",ctrlKey:true}).default,true);
+ assert.equal(p.panel.session.S.doc.current.vision.lights.length,3);
 });
