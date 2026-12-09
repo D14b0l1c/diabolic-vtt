@@ -171,6 +171,16 @@
         },
         "b": {
           "x": 0.622754,
+          "y": 0.919283
+        }
+      },
+      {
+        "a": {
+          "x": 0.622754,
+          "y": 0.840807
+        },
+        "b": {
+          "x": 0.622754,
           "y": 0.779148
         }
       },
@@ -195,8 +205,18 @@
           "x": 0.589222,
           "y": 0.0
         },
-        "state": "closed",
-        "locked": true
+        "state": "closed"
+      },
+      {
+        "a": {
+          "x": 0.622754,
+          "y": 0.840807
+        },
+        "b": {
+          "x": 0.622754,
+          "y": 0.919283
+        },
+        "state": "closed"
       },
       {
         "a": {
@@ -207,8 +227,7 @@
           "x": 0.622754,
           "y": 1.0
         },
-        "state": "closed",
-        "locked": true
+        "state": "closed"
       }
     ],
     "windows": [
@@ -286,6 +305,7 @@
   },
   "doorIds": [
     "north-closet-door",
+    "southeast-alcove-door",
     "south-gap-door"
   ],
   "lightIds": [
