@@ -344,20 +344,37 @@
               <button class="mini" data-action="split">Put a door here</button>
               <button class="mini" data-action="splitWindow">Put a window here</button>
               <button class="mini" data-action="door">Open this door</button>
-              <span id="mapEditorDoorKinds" class="gridrow"><label>Locked <input id="mapEditorLocked" type="checkbox"></label>
-                <label>Secret (players see a wall) <input id="mapEditorSecret" type="checkbox"></label></span>
-              <span id="mapEditorWallKinds" class="gridrow"><label>Stops sight <input id="mapEditorStopsSight" type="checkbox" checked></label>
-                <label>Stops movement <input id="mapEditorStopsMovement" type="checkbox" checked></label>
-                <label>One-way wall <input id="mapEditorOneWay" type="checkbox"></label>
-                <button class="mini" id="mapEditorFlip" data-action="flip">Flip side</button>
+              <span id="mapEditorDoorKinds"><label><input type="checkbox" id="mapEditorLocked"> Locked</label>
+                <label><input type="checkbox" id="mapEditorSecret"> Secret (players see a wall)</label></span>
+              <span id="mapEditorWallKinds"><label><input type="checkbox" id="mapEditorStopsSight" checked> Stops sight</label>
+                <label><input type="checkbox" id="mapEditorStopsMovement" checked> Stops movement</label>
+                <span class="oneway-row"><label><input type="checkbox" id="mapEditorOneWay"> One-way wall</label>
+                <button class="mini" id="mapEditorFlip" data-action="flip">Flip side</button></span>
                 <small>Heroes on the side with the tick cannot see through; heroes on the other side can.</small></span>
               <div id="mapEditorLightFields"><div class="gridrow"><label>Kind of light <select id="mapEditorSelLightKind"><option value="candle">Candle</option><option value="lamp">Lamp</option><option value="torch">Torch</option><option value="lantern">Lantern</option><option value="custom">Custom</option></select></label></div>
                 <div class="gridrow"><label>Bright (feet) <input id="mapEditorSelBright" type="number" min="0" step="5"></label>
                 <label>Dim (feet) <input id="mapEditorSelDim" type="number" min="0" step="5"></label></div></div>
               <div id="mapEditorAreaFields" hidden><label>Label <input id="mapEditorAreaLabel" maxlength="60"></label>
                 <label><input type="checkbox" id="mapEditorDifficultTerrain"> Difficult terrain</label>
-                <label><input type="checkbox" id="mapEditorObscured"> Obscured (saved, not active yet)</label>
+                <label><input type="checkbox" id="mapEditorObscured"> Obscured (heroes cannot see in or through)</label>
                 <label><input type="checkbox" id="mapEditorHazard"> Hazard</label></div>
+              <div id="mapEditorBulkWall" hidden>
+                <label><input type="checkbox" id="mapEditorBulkSight"> Stops sight</label>
+                <label><input type="checkbox" id="mapEditorBulkMovement"> Stops movement</label>
+                <label>Wall kind <select id="mapEditorBulkWallKind"><option value="">Mixed</option><option value="wall">Wall (stops both)</option><option value="fence">Fence or railing</option><option value="curtain">Curtain or fog bank</option></select></label>
+              </div>
+              <div id="mapEditorBulkArea" hidden>
+                <label><input type="checkbox" id="mapEditorBulkDifficult"> Difficult terrain</label>
+                <label><input type="checkbox" id="mapEditorBulkObscured"> Obscured (heroes cannot see in or through)</label>
+                <label><input type="checkbox" id="mapEditorBulkHazard"> Hazard</label>
+              </div>
+              <div id="mapEditorBulkDoor" hidden>
+                <label><input type="checkbox" id="mapEditorBulkLocked"> Locked</label>
+                <label><input type="checkbox" id="mapEditorBulkSecret"> Secret (players see a wall)</label>
+              </div>
+              <div id="mapEditorBulkLight" hidden>
+                <label>Kind of light <select id="mapEditorBulkLightKind"><option value="">Mixed or custom</option><option value="candle">Candle</option><option value="lamp">Lamp</option><option value="torch">Torch</option><option value="lantern">Lantern</option></select></label>
+              </div>
               <button class="mini" data-action="delete">Delete (Del)</button>
               <button class="mini" data-action="duplicate">Duplicate (Ctrl+D)</button>
             </div>

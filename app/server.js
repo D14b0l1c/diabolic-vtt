@@ -2403,18 +2403,20 @@ function mapSetupsApply(jobs) {
 // it (one that cannot be read counts as none; campaign defaults are not looked at), and nothing is written or filled in.
 function mapSetupsStatus() {
   const list=[], maps=catalog().maps.map(m=>{
-    const resolved=MapConfiguration.resolveConfiguration(m.url,()=>readMapConfigFile(mapConfigFile(m.url)),()=>null),config=resolved.configuration;
+    const {configuration:config,warnings}=MapConfiguration.resolveConfiguration(m.url,()=>readMapConfigFile(mapConfigFile(m.url)),()=>null);
     // the picture's own size with the squares across recorded for this map: the DM's choice, else the room note's
     const cols=state.grid[m.url] || m.cols;
     const grid=knownGridDimensions(m) ? {width:m.width,height:m.height,...(cols ? {squaresAcross:cols} : {})} : undefined;
     const s=MapSetupStatus.status({map:m.url,config,grid,visionEnabled:state.visionEnabled[m.url],pins:state.pins?.[m.url],areas:state.revealAreas[m.url]});
     const findings=config?MapSetupLint.lint({configuration:config,grid}):null;
-    if(config&&resolved.warnings.length){
+    // a readable setup that is too detailed for sight in play: the vision step is not done, with the reason
+    if(config&&warnings.length){
       const vision=s.steps.find(x=>x.key==="vision");
-      if(vision){vision.done=false;vision.note=resolved.warnings.join("; ");}
+      if(vision){vision.done=false;vision.note=warnings.join("; ");}
     }
     list.push(s);
-    return {map:m.url,name:m.name,steps:s.steps,findings};
+    const setupState=config?"readable":warnings.length?"unreadable":"missing";
+    return {map:m.url,name:m.name,steps:s.steps,findings,setupState};
   });
   return {maps,summary:MapSetupStatus.summary(list)};
 }

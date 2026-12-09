@@ -62,7 +62,7 @@ test("the DM is told every map in the order of the map list, with the steps of a
   assert.deepEqual(Object.keys(answer), ["maps", "summary"]);
   assert.deepEqual(listed.map(m => m.url), [HALL, OTHER, own], "the map list");
   assert.deepEqual(answer.maps.map(m => [m.map, m.name]), listed.map(m => [m.url, m.name]), "the same maps, order and names");
-  assert.deepEqual(answer.maps.map(m => Object.keys(m)), answer.maps.map(() => ["map", "name", "steps", "findings"]));
+  assert.deepEqual(answer.maps.map(m => Object.keys(m)), answer.maps.map(() => ["map", "name", "steps", "findings", "setupState"]));
   // the hall: 1000 x 1000 with the 20 squares across the DM chose
   const [start, other, cellar] = answer.maps.map(m => m.steps), state = f.watcher.state();
   assert.deepEqual(start.map(s => [s.key, s.done, s.count]), [["grid", true, 1], ["outerWalls", true, 4], ["innerWalls", true, 2], ["doors", true, 2], ["lights", true, 1],
@@ -74,6 +74,7 @@ test("the DM is told every map in the order of the map list, with the steps of a
   // a room nobody set up, and an uploaded picture with a saved setup but no grid size recorded for it
   assert.deepEqual(other, NOT_SET);
   assert.deepEqual(answer.maps.map(m => m.findings), [[], null, []]);
+  assert.deepEqual(answer.maps.map(m => m.setupState), ["readable", "missing", "readable"]);
   assert.deepEqual(cellar.map(s => [s.key, s.done, s.count]), [["grid", false, 0], ["outerWalls", false, 0], ["innerWalls", false, 0], ["doors", false, 0], ["lights", false, 0],
     ["ambient", true, 1], ["oneWay", false, 0], ["vision", false, 0], ["pins", false, 0], ["areas", false, 0], ["terrain", false, 0]]);
   assert.deepEqual(byKey(cellar).oneWay, { key: "oneWay", done: false, count: 0, note: "Not needed for this room", notNeeded: true });
@@ -123,7 +124,7 @@ test("a damaged setup leaves dependent steps not set up and independent steps in
   for (const damage of ["{ not a setup", JSON.stringify(envelope(HALL, {})), JSON.stringify({ ...envelope(OTHER, {}), version: 7 }), ""]) {
     fs.writeFileSync(f.configFile(OTHER), damage);
     const answer = await told(f);
-    assert.deepEqual(answer.maps[1], { map: OTHER, name: good.maps[1].name, steps: NOT_SET, findings: null }, damage);
+    assert.deepEqual(answer.maps[1], { map: OTHER, name: good.maps[1].name, steps: NOT_SET, findings: null, setupState: "unreadable" }, damage);
     assert.deepEqual(answer.maps[0], good.maps[0], damage);
     assert.deepEqual(answer.summary, good.summary, damage);
     assert.equal(fs.readFileSync(f.configFile(OTHER), "utf8"), damage, "the damaged file is left as it is");
@@ -149,7 +150,7 @@ const ROOMS = [
     grid: { width: 300, height: 300, squaresAcross: 30 }, visionEnabled: true, pins: [{ id: "p", x: 0.5, y: 0.5, title: "Clue", note: "", shown: false }] }),
   Status.status({ map: "/b", config: vision({ walls: [seg(0.2, 0.2, 0.8, 0.2)] }), pins: null }),
   Status.status({ map: "/c" })];
-const ANSWER = { maps: ROOMS.map((s, i) => ({ map: s.map, name: ["Hall", "<b>Crypt</b>", "Attic"][i], steps: s.steps, findings: i === 2 ? null : [] })), summary: Status.summary(ROOMS) };
+const ANSWER = { maps: ROOMS.map((s, i) => ({ map: s.map, name: ["Hall", "<b>Crypt</b>", "Attic"][i], steps: s.steps, findings: i === 2 ? null : [], setupState: i === 2 ? "unreadable" : "readable" })), summary: Status.summary(ROOMS) };
 
 test("the words: the columns, a cell, a row's last cell and the line under the table", () => {
   assert.deepEqual(UI.STEPS.map(s => s[0]), KEYS, "a column for every step the module reports, in its order");
@@ -219,7 +220,7 @@ test("Check room setups asks as the DM and builds the table from the answer: a r
     ["<b>Crypt</b>", "–", "?", "?", "–", "–", "✓", "–", "–", "?", "–", "–", "–", "1 of 7"],
     ["Attic", "–", "–", "–", "–", "–", "–", "–", "–", "–", "–", "?", "?", "0 of 10"]]);
   assert.deepEqual(p.rows().map(tr => tr.children.map(c => c.tag)), [Array(14).fill("th"), ...Array(3).fill(Array(14).fill("td"))]);
-  assert.deepEqual(p.rows()[0].children.map(c => c.title), ["Room", ...HEADINGS, "Findings", "Done"]);
+  assert.deepEqual(p.rows()[0].children.map(c => c.title), ["Room", ...HEADINGS, "Findings are likely mistakes in the saved setup; Check this room in the editor gives fuller advice for one room.", "Done"]);
   // each step's cell carries the module's note as its title
   for (const [i, room] of ROOMS.entries()) assert.deepEqual(p.rows()[i + 1].children.slice(1, 12).map(c => c.title), room.steps.map(s => s.note));
   assert.equal(p.rows()[2].children[2].title, "A usable grid is needed to judge picture edges.");
@@ -450,17 +451,17 @@ test("Done tooltip and plain report share next-step guidance without changing to
 test("all-rooms report keeps the overall line first, one warning and table order",()=>{
   const answer={...ANSWER,maps:ANSWER.maps.map((m,i)=>i===0?{...m,findings:[{code:"open-secret-door",kind:"door",index:0,message:"Close door 1 or clear its Secret setting."}]}:m)};
   const warning="DM only: reports may contain secret-door information; review before sharing.";
-  const expected=[UI.overall(answer)+"\n"+warning,
+  const expected=[UI.overall(answer)+"\n"+warning+"\nFindings are likely mistakes in the saved setup; Check this room in the editor gives fuller advice for one room.",
     UI.roomReport(answer.maps[0],answer.summary.maps[0],false),
     UI.roomReport(answer.maps[1],answer.summary.maps[1],false),
     "Attic: No readable room setup."].join("\n\n");
   assert.equal(UI.allRoomsReport(answer),expected);
   assert.equal(UI.allRoomsReport(answer).split(warning).length,2);
-  assert.equal(UI.allRoomsReport({maps:[],summary:{maps:[],done:0,total:0}}),"This game has no maps.\n"+warning);
+  assert.equal(UI.allRoomsReport({maps:[],summary:{maps:[],done:0,total:0}}),"This game has no maps.\n"+warning+"\nFindings are likely mistakes in the saved setup; Check this room in the editor gives fuller advice for one room.");
 });
 test("all-rooms report toggles below the table and clears immediately on recheck or refusal",async()=>{
   const p=page();
-  const panel=p.block.children[2],button=panel.children[0],field=panel.children[1];
+  const panel=p.block.children[3],button=panel.children[0],field=panel.children[1];
   assert.equal(panel.hidden,true);assert.equal(field.hidden,true);assert.equal(field.value,"");
   await p.press();
   assert.equal(panel.hidden,false);assert.equal(button.textContent,"Report for every room");
@@ -515,4 +516,124 @@ test("starting another check immediately removes old room details and reports",a
   assert.equal(p.rows()[1].children.at(-1).children[1].attrs["aria-expanded"],"false");
   assert.equal(p.rows()[1].children[1+KEYS.length].children[0].attrs["aria-expanded"],"false");
   assert.equal(p.calls.length,2);
+});
+
+test("room filters distinguish basic work, findings and unreadable setups",()=>{
+  const steps=["grid","outerWalls","innerWalls","doors","lights","ambient","vision"].map(key=>({key,done:true,count:1}));
+  const clean={steps,findings:[]};
+  assert.equal(UI.matchesRoom(clean,"all"),true);
+  assert.equal(UI.matchesRoom(clean,"work"),false);
+  assert.equal(UI.matchesRoom({...clean,steps:[...steps,{key:"terrain",done:false,count:0}]},"work"),false);
+  for(const key of steps.map(s=>s.key)){
+    assert.equal(UI.matchesRoom({...clean,steps:steps.map(s=>s.key===key?{...s,done:false,count:0}:s)},"work"),true);
+    assert.equal(UI.matchesRoom({...clean,steps:steps.map(s=>s.key===key?{...s,done:false,count:0,notNeeded:true}:s)},"work"),false);
+  }
+  assert.equal(UI.matchesRoom({...clean,steps:steps.slice(1)},"work"),true);
+  assert.equal(UI.matchesRoom({...clean,steps:steps.map(s=>s.key==="grid"?{...s,count:null}:s)},"work"),true);
+  assert.equal(UI.matchesRoom({...clean,findings:null,setupState:"unreadable"},"unreadable"),true);
+  assert.equal(UI.matchesRoom(clean,"unreadable"),false);
+  assert.equal(UI.matchesRoom({...clean,findings:[{message:"Fix wall."}]},"findings"),true);
+  assert.equal(UI.matchesRoom(clean,"findings"),false);
+  assert.equal(UI.matchesRoom({...clean,findings:null},"findings"),false);
+});
+test("room filter preserves full reports and totals, closes only hidden details, and survives checks",async()=>{
+  const findings=[{code:"duplicate-wall",kind:"wall",index:1,message:"Remove wall 2."}];
+  const answer={...ANSWER,maps:ANSWER.maps.map((m,i)=>i===0?{...m,findings}:m)};
+  const p=page({answer:[200,answer]});await p.press();
+  const control=p.block.children[0],select=control.children[0].children[0],empty=control.children[1];
+  assert.equal(select.tag,"select");assert.equal(select.value,"all");
+  assert.deepEqual(select.children.map(o=>o.textContent),["All rooms","Needs work","With findings","Unreadable","Not set up yet"]);
+  const panel=p.block.children[3],allButton=panel.children[0],field=panel.children[1];
+  const hall=p.rows()[1],crypt=p.rows()[2],attic=p.rows()[3];
+  const hallReport=hall.children.at(-1).children[1],cryptReport=crypt.children.at(-1).children[1],finding=hall.children[1+KEYS.length].children[0];
+  hallReport.onclick();finding.onclick();cryptReport.onclick();allButton.onclick();
+  assert.equal(p.rows().length,7);
+  const change=value=>{select.value=value;select.onchange();};
+  change("findings");
+  assert.equal(hall.hidden,false);assert.equal(crypt.hidden,true);assert.equal(attic.hidden,true);
+  assert.equal(hallReport.attrs["aria-expanded"],"true");assert.equal(finding.attrs["aria-expanded"],"true");
+  assert.equal(cryptReport.attrs["aria-expanded"],"false");assert.equal(p.rows().length,6);
+  assert.ok(p.line().startsWith(UI.overall(answer)));assert.ok(p.line().includes("Showing 1 of 3 rooms"));
+  assert.ok(field.value.includes("Showing 1 of 3 rooms"));assert.ok(field.value.includes("Room setup report: <b>Crypt</b>"));
+  assert.ok(field.value.includes("Attic: No readable room setup."));
+  assert.equal(p.calls.length,1);
+  change("unreadable");
+  assert.equal(hall.hidden,true);assert.equal(attic.hidden,false);
+  assert.equal(hallReport.attrs["aria-expanded"],"false");assert.equal(finding.attrs["aria-expanded"],"false");
+  assert.equal(p.rows().length,4);
+  hallReport.onclick();finding.onclick();assert.equal(p.rows().length,4);
+  change("work");assert.equal(hall.hidden,false);
+  change("all");assert.equal(p.line(),UI.overall(answer));assert.equal(field.value,UI.allRoomsReport(answer));
+  assert.equal(crypt.hidden,false);assert.equal(cryptReport.attrs["aria-expanded"],"false");
+  change("findings");p.answer=[200,ANSWER];await p.press();
+  assert.equal(select.value,"findings");assert.equal(empty.hidden,false);
+  assert.equal(empty.textContent,"No rooms match this filter.");
+  assert.ok(p.line().includes("Showing 0 of 3 rooms"));
+  assert.ok(p.rows().slice(1).every(row=>row.hidden));
+  allButton.onclick();assert.ok(field.value.includes("Room setup report: Hall"));
+  assert.equal(p.calls.length,2);
+  p.answer=[403,"DM connection required"];await p.press();
+  assert.equal(control.hidden,true);assert.equal(panel.hidden,true);
+  const player=page({dm:false});await player.press();
+  assert.equal(player.block.children[0].hidden,true);assert.equal(player.calls.length,0);
+});
+
+test("missing and damaged saved setups are distinct in the DM response",async t=>{
+  const f=await fixture(t,{configuration:null});
+  const before=await told(f);
+  assert.equal(before.maps[0].setupState,"missing");
+  assert.equal(before.maps[1].setupState,"missing");
+  fs.writeFileSync(f.configFile(OTHER),"");
+  const after=await told(f);
+  assert.equal(after.maps[0].setupState,"missing");
+  assert.equal(after.maps[1].setupState,"unreadable");
+  assert.equal(after.maps[1].findings,null);
+  assert.deepEqual(after.summary,before.summary);
+  assert.equal(fs.readFileSync(f.configFile(OTHER),"utf8"),"");
+});
+test("missing and unreadable rooms have separate filters and report wording",async()=>{
+  const missing={...ANSWER.maps[2],map:"/missing",name:"Untouched",setupState:"missing"};
+  const damaged={...ANSWER.maps[2],setupState:"unreadable"};
+  const answer={...ANSWER,maps:[ANSWER.maps[0],missing,damaged]};
+  assert.equal(UI.matchesRoom(missing,"unreadable"),false);
+  assert.equal(UI.matchesRoom(missing,"missing"),true);
+  assert.equal(UI.matchesRoom(damaged,"unreadable"),true);
+  assert.equal(UI.matchesRoom(damaged,"missing"),false);
+  assert.equal(UI.matchesRoom({findings:null},"unreadable"),false);
+  assert.equal(UI.matchesRoom({findings:null},"missing"),false);
+  const p=page({answer:[200,answer]});await p.press();
+  const select=p.block.children[0].children[0].children[0];
+  const [hall,untouched,attic]=p.rows().slice(1),col=1+KEYS.length;
+  assert.equal(untouched.children[col].title,"Not set up yet.");
+  assert.equal(attic.children[col].title,"No readable room setup.");
+  select.value="unreadable";select.onchange();
+  assert.deepEqual([hall.hidden,untouched.hidden,attic.hidden],[true,true,false]);
+  select.value="missing";select.onchange();
+  assert.deepEqual([hall.hidden,untouched.hidden,attic.hidden],[true,false,true]);
+  const field=p.block.children[3].children[1];p.block.children[3].children[0].onclick();
+  assert.ok(field.value.includes("Untouched: Not set up yet."));
+  assert.ok(field.value.includes("Attic: No readable room setup."));
+  assert.ok(UI.roomReport(missing,null).includes("Findings: Not set up yet."));
+  assert.ok(UI.roomReport(damaged,null).includes("Findings: No readable room setup."));
+  assert.equal(p.calls.length,1);
+});
+
+test("Findings wording distinguishes the saved setup table from fuller editor advice",async()=>{
+  const explanation="Findings are likely mistakes in the saved setup; Check this room in the editor gives fuller advice for one room.";
+  const p=page();await p.press();
+  const heading=p.rows()[0].children[1+KEYS.length];
+  assert.equal(heading.textContent,"Findings");
+  assert.equal(heading.title,explanation);
+  for(const room of ANSWER.maps){
+    const entry=ANSWER.summary.maps.find(s=>s.map===room.map);
+    assert.equal(UI.roomReport(room,entry).split(explanation).length,2);
+    assert.ok(!UI.roomReport(room,entry,false).includes(explanation));
+  }
+  const combined=UI.allRoomsReport(ANSWER);
+  assert.equal(combined.split(explanation).length,2);
+  assert.ok(combined.includes("Attic: No readable room setup."));
+  p.rows()[1].children.at(-1).children[1].onclick();
+  assert.ok(p.rows()[2].children[0].children[0].value.includes(explanation));
+  p.block.children[3].children[0].onclick();
+  assert.ok(p.block.children[3].children[1].value.includes(explanation));
 });
