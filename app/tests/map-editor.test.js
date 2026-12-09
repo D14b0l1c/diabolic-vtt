@@ -1534,7 +1534,7 @@ const settle = async () => { for (let i = 0; i < 5; i++) await new Promise(r => 
 // index.html's own script order for the DM's map tools, in a context with stand-in elements
 function page(srv, role, storage) {
   const elements = {}, timers = [], asked = [];
-  const $ = k => elements[k] || (elements[k] = element(/Bright|Dim|gridSquare|gridOffset|AreaLabel|FindItem/.test(k) ? "INPUT" : /Snap|Ambient|LightKind|OpeningWidth|WallKind|AreaKind/.test(k) ? "SELECT" : "DIV"));
+  const $ = k => elements[k] || (elements[k] = element(/Bright|Dim|gridSquare|gridOffset|AreaLabel|FindItem|BulkSight|BulkMovement|BulkDifficult|BulkObscured|BulkHazard|BulkLocked|BulkSecret/.test(k) ? "INPUT" : /Snap|Ambient|LightKind|OpeningWidth|WallKind|AreaKind/.test(k) ? "SELECT" : "DIV"));
   $("#map").rect = { left: 210, top: 30, width: 500, height: 250 }; // a 1000 x 500 picture at half size, panned
   $("#sheet").hidden = true;
   $("#mapEditor").contains = el => !!el && el !== svg;
@@ -2315,14 +2315,16 @@ test("group drag and nudge keep common snapped offsets and undo restores group a
  S=key(S,env,"z",{ctrl:true});assert.equal(S.doc.current,base.doc.current);assert.deepEqual(S.ui.selection,refs);
  S=key(S,env,"y",{ctrl:true});assert.deepEqual(S.ui.selection,refs);
 });
-test("group panel hides individual fields and duplicate but retains Delete",async()=>{
+test("mixed group panel hides property fields but retains Duplicate and Delete",async()=>{
  const p=page(server(groupSetup()),"dm");p.part("Open").onclick();await settle();
  const at=(clientX,clientY,shiftKey=false)=>{fire(p.svg,"pointerdown",{clientX,clientY,shiftKey});fire(p.svg,"pointerup",{clientX,clientY,shiftKey});};
  at(310,130);at(310,180,true);at(460,155,true);
  assert.equal(p.part("Selected").textContent,"3 items selected (2 walls, 1 light)");
  for(const k of ["DoorKinds","WallKinds","LightFields","AreaFields"])assert.equal(p.part(k).hidden,true);
- for(const b of p.part("Selection").kids)assert.equal(b.hidden,b.dataset.action!=="delete");
- const before=p.panel.session.S.doc;fire(p.document,"keydown",{key:"d",ctrlKey:true});assert.equal(p.panel.session.S.doc,before);
+ for(const b of p.part("Selection").kids)assert.equal(b.hidden,!["delete","duplicate"].includes(b.dataset.action));
+ for(const k of ["BulkWall","BulkArea","BulkDoor","BulkLight"])assert.equal(p.part(k).hidden,true);
+ const before=p.panel.session.S.doc;fire(p.document,"keydown",{key:"d",ctrlKey:true});assert.equal(p.panel.session.S.doc.current.vision.walls.length,4);
+ p.part("Undo").onclick();assert.equal(p.panel.session.S.doc.current,before.current);
  fire(p.document,"keydown",{key:"Delete"});assert.equal(p.panel.session.S.doc.current.vision.walls.length,0);
  p.part("Undo").onclick();assert.equal(p.part("Selected").textContent,"3 items selected (2 walls, 1 light)");
 });
@@ -2449,4 +2451,41 @@ test("browser drag box and Ctrl+A respect editor keyboard focus",async()=>{
  assert.equal(p.part("Selected").textContent,"5 items selected (2 walls, 2 doors, 1 light)");
  fire(p.document,"keydown",{key:"Escape"});assert.equal(p.part("Selection").hidden,true);
  assert.equal(p.panel.dirty(),false);
+});
+
+test("homogeneous group controls expose mixed values and change all with one undo step",()=>{
+ const env=room(1000,500),e=groupSetup();e.vision.walls[1].blocksSight=false;
+ let S=click(fresh(URL_START,e),env,200,200);S=click(S,env,200,300,{shift:true});
+ const selection=S.ui.selection,before=S.doc;
+ assert.equal(Editor.panelModel(S).selection.bulk.blocksSight,null);
+ S=send(S,env,{type:"bulkFlag",kind:"wall",flag:"blocksSight",value:true});
+ assert.ok(vision(S).walls.every(w=>w.blocksSight!==false));assert.equal(S.doc.past.length,1);
+ assert.deepEqual(S.ui.selection,selection);
+ S=key(S,env,"z",{ctrl:true});assert.equal(S.doc.current,before.current);assert.deepEqual(S.ui.selection,selection);
+ S=send(S,env,{type:"bulkPreset",kind:"wall",value:"curtain"});assert.ok(vision(S).walls.every(w=>w.blocksMovement===false&&w.blocksSight!==false));
+ const refused=send(S,env,{type:"bulkFlag",kind:"wall",flag:"blocksSight",value:false});
+ assert.equal(refused.doc,S.doc);assert.equal(Editor.status(refused).warning,"A wall must stop sight or movement.");
+});
+test("group duplicate selects copies, reports skipped doors and restores original selection on undo",()=>{
+ const env=room(1000,500),base=fresh(URL_START,groupSetup());let S=key(base,env,"a",{ctrl:true}),original=S.ui.selection;
+ S=key(S,env,"d",{ctrl:true});const copies=S.ui.selection;
+ assert.equal(Editor.status(S).warning,"2 doors skipped.");
+ assert.equal(Editor.panelModel(S).selection.label,"3 items selected (2 walls, 1 light)");
+ assert.equal(vision(S).walls.length,4);assert.equal(vision(S).lights.length,2);assert.equal(vision(S).doors.length,2);assert.equal(S.doc.past.length,1);
+ S=key(S,env,"z",{ctrl:true});assert.equal(S.doc.current,base.doc.current);assert.deepEqual(S.ui.selection,original);
+ S=key(S,env,"y",{ctrl:true});assert.deepEqual(S.ui.selection,copies);
+ S=send(base,env,{type:"find",value:"Door 1"});S=click(S,env,350,100,{shift:true});
+ const refused=key(S,env,"d",{ctrl:true});assert.equal(refused.doc,S.doc);assert.equal(Editor.status(refused).warning,"2 doors skipped.");
+});
+test("browser homogeneous walls show indeterminate checkboxes and preset, while single controls stay hidden",async()=>{
+ const e=groupSetup();e.vision.walls[1].blocksSight=false;
+ const p=page(server(e),"dm");p.part("Open").onclick();await settle();
+ const at=(clientX,clientY,shiftKey=false)=>{fire(p.svg,"pointerdown",{clientX,clientY,shiftKey});fire(p.svg,"pointerup",{clientX,clientY,shiftKey});};
+ at(310,130);at(310,180,true);
+ assert.equal(p.part("BulkWall").hidden,false);assert.equal(p.part("WallKinds").hidden,true);
+ assert.equal(p.part("BulkSight").indeterminate,true);assert.equal(p.part("BulkMovement").checked,true);
+ p.part("BulkSight").checked=true;fire(p.part("BulkSight"),"change");assert.equal(p.part("BulkSight").indeterminate,false);
+ p.part("BulkWallKind").value="fence";fire(p.part("BulkWallKind"),"change");assert.equal(p.part("BulkSight").checked,false);
+ p.part("Undo").onclick();assert.equal(p.part("BulkSight").checked,true);
+ p.part("Undo").onclick();assert.equal(p.part("BulkSight").indeterminate,true);
 });

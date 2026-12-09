@@ -358,6 +358,23 @@
                 <label><input type="checkbox" id="mapEditorDifficultTerrain"> Difficult terrain</label>
                 <label><input type="checkbox" id="mapEditorObscured"> Obscured (saved, not active yet)</label>
                 <label><input type="checkbox" id="mapEditorHazard"> Hazard</label></div>
+              <div id="mapEditorBulkWall" hidden>
+                <label>Stops sight <input id="mapEditorBulkSight" type="checkbox"></label>
+                <label>Stops movement <input id="mapEditorBulkMovement" type="checkbox"></label>
+                <label>Wall kind <select id="mapEditorBulkWallKind"><option value="">Mixed</option><option value="wall">Wall (stops both)</option><option value="fence">Fence or railing</option><option value="curtain">Curtain or fog bank</option></select></label>
+              </div>
+              <div id="mapEditorBulkArea" hidden>
+                <label>Difficult terrain <input id="mapEditorBulkDifficult" type="checkbox"></label>
+                <label>Obscured (saved, not active yet) <input id="mapEditorBulkObscured" type="checkbox"></label>
+                <label>Hazard <input id="mapEditorBulkHazard" type="checkbox"></label>
+              </div>
+              <div id="mapEditorBulkDoor" hidden>
+                <label>Locked <input id="mapEditorBulkLocked" type="checkbox"></label>
+                <label>Secret (players see a wall) <input id="mapEditorBulkSecret" type="checkbox"></label>
+              </div>
+              <div id="mapEditorBulkLight" hidden>
+                <label>Kind of light <select id="mapEditorBulkLightKind"><option value="">Mixed or custom</option><option value="candle">Candle</option><option value="lamp">Lamp</option><option value="torch">Torch</option><option value="lantern">Lantern</option></select></label>
+              </div>
               <button class="mini" data-action="delete">Delete (Del)</button>
               <button class="mini" data-action="duplicate">Duplicate (Ctrl+D)</button>
             </div>

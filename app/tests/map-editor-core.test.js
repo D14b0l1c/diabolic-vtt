@@ -277,3 +277,36 @@ test("group moves and removes mixed items atomically, preserving door ids and pr
  assert.deepEqual(removed.current.doorIds,[]);assert.deepEqual(removed.current.lightIds,[]);
  assert.equal(E.undo(removed).current,moved.current);assert.equal(E.undo(moved).current,d.current);
 });
+
+test("bulk properties validate atomically and preserve identities and unrelated fields",()=>{
+ const e=blank();e.vision.walls=[{a:p(.1,.1),b:p(.2,.1),blocksSight:false,blocks:"left"},{a:p(.3,.1),b:p(.4,.1),blocksMovement:false}];
+ e.vision.doors=[{a:p(.1,.3),b:p(.2,.3),state:"closed"},{a:p(.3,.3),b:p(.4,.3),state:"open"}];e.doorIds=["front","back"];
+ e.vision.lights=[{position:p(.2,.5),brightFeet:5,dimFeet:10},{position:p(.4,.5),brightFeet:20,dimFeet:40}];e.lightIds=["first","second"];
+ e.terrain=[{points:[p(.1,.6),p(.2,.6),p(.2,.8)],label:"Mud",difficultTerrain:true,obscured:false,hazard:false},{points:[p(.3,.6),p(.4,.6),p(.4,.8)],label:"Fire",difficultTerrain:false,obscured:false,hazard:true}];
+ const d=valid(E.create(e)),refs=k=>[ref(k,0),ref(k,1)];
+ assert.throws(()=>E.setGroupProperties(d,refs("wall"),"wall",{blocksSight:false}),{message:"A wall must stop sight or movement."});
+ assert.throws(()=>E.setGroupProperties(d,refs("area"),"area",{hazard:false}),{message:"A terrain area needs at least one property."});
+ assert.throws(()=>E.setGroupProperties(d,refs("door"),"door",{secret:true}),{message:"Close this door before making it secret"});
+ const w=apply(d,E.setGroupProperties,refs("wall"),"wall",{blocksSight:true,blocksMovement:false});
+ assert.ok(w.current.vision.walls.every(w=>w.blocksMovement===false&&!Object.hasOwn(w,"blocksSight")));assert.equal(w.current.vision.walls[0].blocks,"left");
+ const a=apply(d,E.setGroupProperties,refs("area"),"area",{obscured:true});assert.deepEqual(a.current.terrain.map(x=>x.label),["Mud","Fire"]);
+ const l=apply(d,E.setGroupProperties,refs("light"),"light",{brightFeet:15,dimFeet:30});assert.deepEqual(l.current.lightIds,e.lightIds);
+ const door=apply(d,E.setGroupProperties,refs("door"),"door",{locked:true});assert.deepEqual(door.current.doorIds,e.doorIds);assert.deepEqual(door.current.vision.doors.map(x=>x.state),["closed","open"]);
+ for(const next of [w,a,l,door]){assert.equal(next.past.length,1);assert.equal(E.undo(next).current,d.current);}
+});
+test("group duplication shares one bounded offset, skips doors and refuses the whole group at limits",()=>{
+ const e=blank();e.vision.walls=[{a:p(.7,.7),b:p(.98,.7),blocksSight:false}];e.vision.windows=[{a:p(.6,.6),b:p(.8,.6)}];
+ e.vision.doors=[{a:p(.1,.1),b:p(.2,.1),state:"open"}];e.doorIds=["front"];
+ e.vision.lights=[{position:p(.7,.98),brightFeet:5,dimFeet:10}];e.lightIds=["lamp"];
+ e.terrain=[{points:[p(.2,.2),p(.4,.2),p(.4,.4)],label:"Pit",hazard:true,difficultTerrain:false,obscured:false}];
+ const d=valid(E.create(e)),refs=["wall","window","door","light","area"].map(k=>ref(k,0));
+ const next=apply(d,E.duplicateGroup,refs,{dx:.05,dy:.1});
+ assert.equal(next.past.length,1);assert.deepEqual(next.current.doorIds,["front"]);
+ for(const [a,b] of [[next.current.vision.walls[0].a,next.current.vision.walls[1].a],[next.current.vision.windows[0].a,next.current.vision.windows[1].a],[next.current.vision.lights[0].position,next.current.vision.lights[1].position],[next.current.terrain[0].points[0],next.current.terrain[1].points[0]]]){
+  assert.ok(Math.abs(b.x-a.x-.02)<1e-9);assert.ok(Math.abs(b.y-a.y-.02)<1e-9);
+ }
+ assert.equal(next.current.terrain[1].label,"Pit");assert.equal(next.current.vision.walls[1].blocksSight,false);assert.notEqual(next.current.lightIds[0],next.current.lightIds[1]);
+ const full=E.create({...e,terrain:Array(64).fill(e.terrain[0])});
+ assert.throws(()=>E.duplicateGroup(full,refs,{dx:.05,dy:.1}),{message:"A room holds at most 64 terrain areas."});
+ assert.equal(full.current.vision.walls.length,1);assert.equal(E.undo(next).current,d.current);
+});
