@@ -53,9 +53,9 @@ D20 result 11; original map 41 x 38. Follow the numbered steps in order with the
     - Fire bowls: columns 15–16, rows 14–15; column 18, row 14; column 25, rows 14–15; column 13, rows 15–16; column 13, row 17. Each blocks its square.
     - Boulders: columns 16–17, row 17; columns 28–29, rows 17–18; columns 29–30, rows 21–22; columns 25–26, row 23; columns 29–31, rows 23–24.
     - Broken low walls: columns 16–18, row 25; columns 19–20, row 26; columns 24–26, row 25.
-    - Four detached ledges at the west edge (columns 1–7, rows 14–16 and rows 24–26) and the east edge (columns 35–41, the same rows). Lava separates them from the platform.
+    - Four plank walkways out over the lava at the west edge (columns 1–7, rows 15–16 and rows 24–26) and the east edge (columns 35–41, the same rows), with a low wall along each side and at the inner end. Lava separates them from the platform: heroes cannot walk to them, but flying, jumping-by-magic or teleported creatures can stand there. The Dungeon Master moves those creatures there by hand; the room setup marks the lava as a hazard.
     - A rune circle floating in the lava at columns 8–9, row 29. It is scenery.
-  - Announce terrain rulings before play: outer lava and isolated ledges are impassable to ordinary walking. No door here is locked.
+  - Announce terrain rulings before play: the lava is impassable to ordinary walking; the outer plank walkways can only be reached by flying or teleporting. No door here is locked.
   - The room is brightly lit by the lava. Nothing is truly dark.
   - Ask the heroes what they do. Do not start combat yet.
 - **3. Exploration and roleplay:** Speak as the horned silhouette on the star, column 21, row 20. It repeats its offer: 'One little gift, and you need never fear the flames.'
@@ -96,7 +96,7 @@ North is the top of the original map. Place props and monsters on reachable grid
 | Central stone platform (columns 12–30, rows 14–27) and glowing pentagram (the star, columns 19–23, rows 18–22) | Main arena; pentagram is not automatically damaging. |
 | North twin chambers (columns 13–16 and 26–29, rows 8–12) and southern recesses (rows 27–31) | Place three seal tokens on reachable stone near northwest, northeast and southern central glyphs: column 15, row 10; column 28, row 10; column 21, row 30. |
 | Cracks, vents and rocks (fire bowls, boulders and low walls listed in step 2) | Cover where appropriate; mark one surge area only when twist applies. |
-| Outer lava and isolated ledges (columns 1–7 and 35–41, rows 14–16 and 24–26) | Impassable to ordinary walking; use the existing Pit Breath rescue/damage rule when active; otherwise announce terrain ruling before play. |
+| Outer lava and plank walkways (columns 1–7 and 35–41, rows 14–16 and 24–26) | Lava impassable to ordinary walking; flyers and teleporters may use the walled plank walkways; use the existing Pit Breath rescue/damage rule when active; otherwise announce terrain ruling before play. |
 | East/west connected stone arms (row 20, columns 7–11 and 32–35) | Entry/alternate entry; mark the consecrated platform at the inner end of the west arm, columns 11–12, row 20. Each arm end has a closed, unlocked door in the room setup. |
 
 **Run at the table:** Place rolled Demons on central stone and connected recesses. Mark seals and safe ground before initiative. Heroes can disable seals or fight directly. Do not add extra lava pulses. Coal Essence at the central pentagram (column 21, row 20) after victory; the clue, when earned, at a seal (column 21, row 30). On a repeat visit the Infernal Seal trap goes in a northern alcove (columns 21–22, row 12), separate from the three puzzle seals. The obsidian arch back to the hall appears on the entry arm (west end, row 20).

@@ -956,6 +956,138 @@
           "y": 0.343077
         },
         "blocksSight": false
+      },
+      {
+        "a": {
+          "x": 0.012,
+          "y": 0.355
+        },
+        "b": {
+          "x": 0.172,
+          "y": 0.355
+        },
+        "blocksSight": false
+      },
+      {
+        "a": {
+          "x": 0.012,
+          "y": 0.409
+        },
+        "b": {
+          "x": 0.172,
+          "y": 0.409
+        },
+        "blocksSight": false
+      },
+      {
+        "a": {
+          "x": 0.172,
+          "y": 0.355
+        },
+        "b": {
+          "x": 0.172,
+          "y": 0.409
+        },
+        "blocksSight": false
+      },
+      {
+        "a": {
+          "x": 0.012,
+          "y": 0.602
+        },
+        "b": {
+          "x": 0.172,
+          "y": 0.602
+        },
+        "blocksSight": false
+      },
+      {
+        "a": {
+          "x": 0.012,
+          "y": 0.676
+        },
+        "b": {
+          "x": 0.172,
+          "y": 0.676
+        },
+        "blocksSight": false
+      },
+      {
+        "a": {
+          "x": 0.172,
+          "y": 0.602
+        },
+        "b": {
+          "x": 0.172,
+          "y": 0.676
+        },
+        "blocksSight": false
+      },
+      {
+        "a": {
+          "x": 0.834,
+          "y": 0.355
+        },
+        "b": {
+          "x": 0.988,
+          "y": 0.355
+        },
+        "blocksSight": false
+      },
+      {
+        "a": {
+          "x": 0.834,
+          "y": 0.409
+        },
+        "b": {
+          "x": 0.988,
+          "y": 0.409
+        },
+        "blocksSight": false
+      },
+      {
+        "a": {
+          "x": 0.834,
+          "y": 0.355
+        },
+        "b": {
+          "x": 0.834,
+          "y": 0.409
+        },
+        "blocksSight": false
+      },
+      {
+        "a": {
+          "x": 0.834,
+          "y": 0.602
+        },
+        "b": {
+          "x": 0.988,
+          "y": 0.602
+        },
+        "blocksSight": false
+      },
+      {
+        "a": {
+          "x": 0.834,
+          "y": 0.676
+        },
+        "b": {
+          "x": 0.988,
+          "y": 0.676
+        },
+        "blocksSight": false
+      },
+      {
+        "a": {
+          "x": 0.834,
+          "y": 0.602
+        },
+        "b": {
+          "x": 0.834,
+          "y": 0.676
+        },
+        "blocksSight": false
       }
     ],
     "doors": [
@@ -1029,5 +1161,415 @@
     "fire-north",
     "fire-northeast",
     "fire-southwest"
+  ],
+  "terrain": [
+    {
+      "points": [
+        {
+          "x": 0,
+          "y": 0
+        },
+        {
+          "x": 1,
+          "y": 0
+        },
+        {
+          "x": 1,
+          "y": 0.141
+        },
+        {
+          "x": 0,
+          "y": 0.141
+        }
+      ],
+      "label": "Lava",
+      "difficultTerrain": false,
+      "obscured": false,
+      "hazard": true
+    },
+    {
+      "points": [
+        {
+          "x": 0,
+          "y": 0.8676
+        },
+        {
+          "x": 1,
+          "y": 0.8676
+        },
+        {
+          "x": 1,
+          "y": 1
+        },
+        {
+          "x": 0,
+          "y": 1
+        }
+      ],
+      "label": "Lava",
+      "difficultTerrain": false,
+      "obscured": false,
+      "hazard": true
+    },
+    {
+      "points": [
+        {
+          "x": 0,
+          "y": 0.141
+        },
+        {
+          "x": 0.257,
+          "y": 0.141
+        },
+        {
+          "x": 0.257,
+          "y": 0.355
+        },
+        {
+          "x": 0,
+          "y": 0.355
+        }
+      ],
+      "label": "Lava",
+      "difficultTerrain": false,
+      "obscured": false,
+      "hazard": true
+    },
+    {
+      "points": [
+        {
+          "x": 0.172,
+          "y": 0.355
+        },
+        {
+          "x": 0.257,
+          "y": 0.355
+        },
+        {
+          "x": 0.257,
+          "y": 0.409
+        },
+        {
+          "x": 0.172,
+          "y": 0.409
+        }
+      ],
+      "label": "Lava",
+      "difficultTerrain": false,
+      "obscured": false,
+      "hazard": true
+    },
+    {
+      "points": [
+        {
+          "x": 0,
+          "y": 0.409
+        },
+        {
+          "x": 0.257,
+          "y": 0.409
+        },
+        {
+          "x": 0.257,
+          "y": 0.4813
+        },
+        {
+          "x": 0,
+          "y": 0.4813
+        }
+      ],
+      "label": "Lava",
+      "difficultTerrain": false,
+      "obscured": false,
+      "hazard": true
+    },
+    {
+      "points": [
+        {
+          "x": 0,
+          "y": 0.4813
+        },
+        {
+          "x": 0.1412,
+          "y": 0.4813
+        },
+        {
+          "x": 0.1412,
+          "y": 0.5404
+        },
+        {
+          "x": 0,
+          "y": 0.5404
+        }
+      ],
+      "label": "Lava",
+      "difficultTerrain": false,
+      "obscured": false,
+      "hazard": true
+    },
+    {
+      "points": [
+        {
+          "x": 0,
+          "y": 0.5404
+        },
+        {
+          "x": 0.257,
+          "y": 0.5404
+        },
+        {
+          "x": 0.257,
+          "y": 0.602
+        },
+        {
+          "x": 0,
+          "y": 0.602
+        }
+      ],
+      "label": "Lava",
+      "difficultTerrain": false,
+      "obscured": false,
+      "hazard": true
+    },
+    {
+      "points": [
+        {
+          "x": 0.172,
+          "y": 0.602
+        },
+        {
+          "x": 0.257,
+          "y": 0.602
+        },
+        {
+          "x": 0.257,
+          "y": 0.676
+        },
+        {
+          "x": 0.172,
+          "y": 0.676
+        }
+      ],
+      "label": "Lava",
+      "difficultTerrain": false,
+      "obscured": false,
+      "hazard": true
+    },
+    {
+      "points": [
+        {
+          "x": 0,
+          "y": 0.676
+        },
+        {
+          "x": 0.257,
+          "y": 0.676
+        },
+        {
+          "x": 0.257,
+          "y": 0.8676
+        },
+        {
+          "x": 0,
+          "y": 0.8676
+        }
+      ],
+      "label": "Lava",
+      "difficultTerrain": false,
+      "obscured": false,
+      "hazard": true
+    },
+    {
+      "points": [
+        {
+          "x": 0.7456,
+          "y": 0.141
+        },
+        {
+          "x": 1,
+          "y": 0.141
+        },
+        {
+          "x": 1,
+          "y": 0.355
+        },
+        {
+          "x": 0.7456,
+          "y": 0.355
+        }
+      ],
+      "label": "Lava",
+      "difficultTerrain": false,
+      "obscured": false,
+      "hazard": true
+    },
+    {
+      "points": [
+        {
+          "x": 0.7456,
+          "y": 0.355
+        },
+        {
+          "x": 0.834,
+          "y": 0.355
+        },
+        {
+          "x": 0.834,
+          "y": 0.409
+        },
+        {
+          "x": 0.7456,
+          "y": 0.409
+        }
+      ],
+      "label": "Lava",
+      "difficultTerrain": false,
+      "obscured": false,
+      "hazard": true
+    },
+    {
+      "points": [
+        {
+          "x": 0.7456,
+          "y": 0.409
+        },
+        {
+          "x": 1,
+          "y": 0.409
+        },
+        {
+          "x": 1,
+          "y": 0.4813
+        },
+        {
+          "x": 0.7456,
+          "y": 0.4813
+        }
+      ],
+      "label": "Lava",
+      "difficultTerrain": false,
+      "obscured": false,
+      "hazard": true
+    },
+    {
+      "points": [
+        {
+          "x": 0.8632,
+          "y": 0.4813
+        },
+        {
+          "x": 1,
+          "y": 0.4813
+        },
+        {
+          "x": 1,
+          "y": 0.5404
+        },
+        {
+          "x": 0.8632,
+          "y": 0.5404
+        }
+      ],
+      "label": "Lava",
+      "difficultTerrain": false,
+      "obscured": false,
+      "hazard": true
+    },
+    {
+      "points": [
+        {
+          "x": 0.7456,
+          "y": 0.5404
+        },
+        {
+          "x": 1,
+          "y": 0.5404
+        },
+        {
+          "x": 1,
+          "y": 0.602
+        },
+        {
+          "x": 0.7456,
+          "y": 0.602
+        }
+      ],
+      "label": "Lava",
+      "difficultTerrain": false,
+      "obscured": false,
+      "hazard": true
+    },
+    {
+      "points": [
+        {
+          "x": 0.7456,
+          "y": 0.602
+        },
+        {
+          "x": 0.834,
+          "y": 0.602
+        },
+        {
+          "x": 0.834,
+          "y": 0.676
+        },
+        {
+          "x": 0.7456,
+          "y": 0.676
+        }
+      ],
+      "label": "Lava",
+      "difficultTerrain": false,
+      "obscured": false,
+      "hazard": true
+    },
+    {
+      "points": [
+        {
+          "x": 0.7456,
+          "y": 0.676
+        },
+        {
+          "x": 1,
+          "y": 0.676
+        },
+        {
+          "x": 1,
+          "y": 0.8676
+        },
+        {
+          "x": 0.7456,
+          "y": 0.8676
+        }
+      ],
+      "label": "Lava",
+      "difficultTerrain": false,
+      "obscured": false,
+      "hazard": true
+    },
+    {
+      "points": [
+        {
+          "x": 0.434,
+          "y": 0.141
+        },
+        {
+          "x": 0.58,
+          "y": 0.141
+        },
+        {
+          "x": 0.58,
+          "y": 0.268
+        },
+        {
+          "x": 0.434,
+          "y": 0.268
+        }
+      ],
+      "label": "Lava",
+      "difficultTerrain": false,
+      "obscured": false,
+      "hazard": true
+    }
   ]
 }
