@@ -34,6 +34,18 @@ function prepare(config, grid, areas = []) {
   const obscured=obscuredConfig(config,areas);
   const base=preparePlain(obscured.config,grid);
   if(!obscured.polygons.length)return base;
+  const g=Vision.validateGrid(grid),square=g.squareSizePx??g.width/g.squaresAcross;
+  // Show the grid cell containing the hero, not a radius. This is a
+  // presentation-only exception: exact classification stays unseen.
+  function ownSquare(p){
+    const ox=g.offsetXPx??0,oy=g.offsetYPx??0;
+    const x=ox+Math.floor((p.x*g.width-ox)/square)*square;
+    const y=oy+Math.floor((p.y*g.height-oy)/square)*square;
+    const clamp=n=>Math.max(0,Math.min(1,n));
+    const x0=clamp(x/g.width),x1=clamp((x+square)/g.width);
+    const y0=clamp(y/g.height),y1=clamp((y+square)/g.height);
+    return [{x:x0,y:y0},{x:x1,y:y0},{x:x1,y:y1},{x:x0,y:y1}];
+  }
   const cache=new Map();
   function blind(p){
     const key=p.x+","+p.y;
@@ -49,7 +61,8 @@ function prepare(config, grid, areas = []) {
     visibility(viewer){
       if(!blind(viewer.position))return base.visibility(viewer);
       const dark=config.ambient==="dark";
-      return {polygon:[],losPolygon:[],illuminationMasks:dark?[]:null,singlePolygon:true,rayTests:0,classify:()=>"unseen"};
+      const cell=ownSquare(viewer.position);
+      return {polygon:cell,losPolygon:cell,illuminationMasks:dark?[cell]:null,singlePolygon:true,rayTests:0,classify:()=>"unseen"};
     }
   });
 }

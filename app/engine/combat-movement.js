@@ -33,7 +33,7 @@ function create(){
     if(!Number.isFinite(feet))return null;
     totals.set(token.map,{...now,feet});
     if(feet<=now.speed+1e-8)return null;
-    const display=n=>String(Number(n.toFixed(2)));
+    const display=n=>String(Math.ceil(n-1e-9));
     return "You have moved "+display(feet)+" of your "+display(now.speed)+" feet this turn.";
   }
   // An observation, not a move or a turn change. Ignore a stale ledger

@@ -982,6 +982,19 @@ function doorVisible(ctx,d) {
     return level==="bright"||level==="dim";
   });
 }
+// Remembered squares can retain a marker, but never authorize an action.
+function doorRemembered(ctx,d){
+  if(!ctx.enabled||d.secret===true)return false;
+  try{
+    const point=DoorInteraction.midpoint(d),v=ctx.v,g=v.grid;
+    if(inHiddenArea(areasFor(ctx.url,v),v,{...point,size:1}))return false;
+    const heroIds=ctx.hero?[ctx.hero.id]:state.sheets.filter(h=>!h.role).map(h=>h.id);
+    const known=ExplorationStore.table(explored,{map:ctx.url,heroIds,grid:g});
+    const size=g.squareSizePx??g.width/g.squaresAcross;
+    const col=Math.floor((point.x*g.width-(g.offsetXPx??0))/size),row=Math.floor((point.y*g.height-(g.offsetYPx??0))/size);
+    return col>=0&&row>=0&&col<known.cols&&row<known.rows&&Exploration.has(known,row*known.cols+col);
+  }catch{return false;}
+}
 // A process-local secret makes room-specific handles opaque even if saved IDs
 // are guessable. No saved IDs or list positions are sent to players.
 const doorHandleKey=crypto.randomBytes(32);
@@ -994,8 +1007,9 @@ function playerDoorsFor(c) {
   try {
     const ctx=doorContext(c);if(!ctx)return {};
     const doors=ctx.config.vision.doors.flatMap((d,i)=>{
-      if(!doorVisible(ctx,d))return [];
-      const token=ctx.owned.find(t=>DoorInteraction.inReach(d,t,ctx.grid));
+      const visible=doorVisible(ctx,d);
+      if(!visible&&!doorRemembered(ctx,d))return [];
+      const token=visible&&ctx.owned.find(t=>DoorInteraction.inReach(d,t,ctx.grid));
       return [{handle:doorHandle(ctx.url,ctx.config.doorIds[i]),...DoorInteraction.midpoint(d),state:d.state,...(token?{tokenId:token.id}:{})}];
     });
     return doors.length?{playerDoors:{map:ctx.url,markers:doors}}:{};
@@ -1313,7 +1327,7 @@ function playerMoveBlocked(t, to) {
 // Use the existing footprint rule, not the centre-path cost estimate.
 function promptHazards(t,args) {
   if(t.hidden||typeof chat!=="function")return;
-  const hazards=Terrain.movement(args).filter(h=>(h.ends||h.crosses)&&args.areas[h.index].hazard);
+  const hazards=Terrain.movement(args).filter(h=>!h.starts&&(h.ends||h.crosses)&&args.areas[h.index].hazard);
   if(!hazards.length)return;
   const labels=[...new Set(hazards.map(h=>args.areas[h.index].label||"Unnamed hazard"))];
   chat({sys:true,secret:true,text:(t.name||"A hero")+" entered a hazard: "+labels.join(", ")+". Call for a save if you wish."});
@@ -1334,7 +1348,7 @@ function playerTerrainMessage(t,to,who) {
     const cost=TerrainCost.pathCost({areas:areas??[],grid,path:[from,to]});
     const warning=budget?combatMovement.add(state,t,who,companionOwner,cost.costFeet):null;
     if(!(cost.difficultFeet>0)&&!advice)return warning;
-    const feet=n=>String(Number(n.toFixed(2)));
+    const feet=n=>String(Math.ceil(n-1e-9));
     const detail=cost.difficultFeet>0?" ("+feet(cost.costFeet)+" feet of movement through difficult terrain)":"";
     const message="You moved "+feet(cost.distanceFeet)+" feet"+detail+(advice?"; "+advice[0].toLowerCase()+advice.slice(1):".");
     return warning?message.slice(0,-1)+"; "+warning[0].toLowerCase()+warning.slice(1):message;
@@ -1915,7 +1929,7 @@ function act(a) {
       if(t.sheetId!==hero.id&&companionHero(state.sheets.find(s=>s.id===t.sheetId))!==hero)return;
       const feet=combatMovement.remaining(state,t,who,companionOwner);
       if(feet===null)return;
-      return {message:"You have "+Number(feet.toFixed(2))+" feet of movement left this turn."};
+      return {message:"You have "+Math.ceil(feet-1e-9)+" feet of movement left this turn."};
     }
     case "initDone": {
       const it = state.init[a.map], o = it && !it.waiting && it.order[it.turn], t = o && state.tokens.find(t => t.id === o.tokenId);

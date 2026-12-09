@@ -1,0 +1,61 @@
+"use strict";
+const test=require("node:test"),assert=require("node:assert/strict");
+const {HALL,seg,envelope,fixture,until}=require("./darkness-kit");
+const Combat=require("../engine/combat-movement");
+const fs=require("node:fs"),path=require("node:path");
+const p=(x,y)=>({x,y});
+const fog={points:[p(.4,.3),p(.6,.3),p(.6,.7),p(.4,.7)],obscured:true,hazard:false,difficultTerrain:false,label:"Private fog"};
+const hazard={...fog,obscured:false,hazard:true,label:"Pit"};
+const markers=s=>s.state().playerDoors?.markers||[];
+test("live hazard entry, internal steps, exit and re-entry produce only two private player lines and two DM prompts",async t=>{
+ const f=await fixture(t,{configuration:envelope(HALL,{}, {terrain:[hazard]}),enabled:false});
+ const one=await f.screen("player","Player One","hero-00a");
+ const two=await f.screen("player","Player Two","hero-00b");
+ const id=f.token("Hero A").id;
+ const move=x=>f.action({type:"move",id,x,y:.525},"Player One","player");
+ const [status,body]=await move(.425);assert.equal(status,200);assert.match(JSON.parse(body).message,/hazard: Pit/);
+ for(const x of [.475,.525,.575,.725])assert.deepEqual(await move(x),[204,""]);
+ const again=await move(.575);assert.equal(again[0],200);assert.match(JSON.parse(again[1]).message,/hazard: Pit/);
+ await f.sync(one,two,f.watcher);
+ const prompts=f.watcher.messages.filter(m=>m.type==="chat"&&m.entry.text.includes("entered a hazard: Pit"));
+ assert.equal(prompts.length,2);assert.doesNotMatch(one.raw,/entered a hazard: Pit/);assert.doesNotMatch(two.raw,/entered a hazard: Pit/);
+});
+test("whole-foot warnings do not round the underlying allowance on each move",()=>{
+ const ledger=Combat.create(),token={id:"a",map:HALL,kind:"player",sheetId:"h"};
+ const state={tokens:[token],sheets:[{id:"h",owner:"P",speed:10}],init:{[HALL]:{round:1,turn:0,order:[{tokenId:"a"}]}}};
+ const add=n=>ledger.add(state,token,"P",()=>null,n);
+ assert.equal(add(3.2),null);assert.equal(add(3.2),null);assert.equal(add(3.2),null);
+ assert.ok(Math.abs(ledger.remaining(state,token,"P",()=>null)-.4)<1e-9);
+ assert.equal(add(.65),"You have moved 11 of your 10 feet this turn.");
+});
+test("own square in fog is visible but another token in that very square is not disclosed",async t=>{
+ const f=await fixture(t,{configuration:envelope(HALL,{ambient:"dark"},{terrain:[fog]})});
+ await f.move("Hero A",.475,.525);
+ await f.dm({type:"add",map:HALL,name:"Same square monster",kind:"monster",x:.475,y:.525});
+ await f.sync(f.watcher);
+ const one=await f.screen("player","Player One","hero-00a");
+ assert.deepEqual(one.state().tokens.map(t=>t.name),["Hero A"]);
+ const sight=one.state().sight;
+ assert.deepEqual(sight.see,[[p(.45,.5),p(.5,.5),p(.5,.55),p(.45,.55)]]);
+ assert.doesNotMatch(one.raw,/Same square monster|Private fog|"(terrain|obscured)"/);
+});
+test("unexplored doors in darkness are absent; explored doors remain disabled; vision off retains the old projection",async t=>{
+ const c=envelope(HALL,{ambient:"dark",doors:[{...seg(.5,.4,.5,.6),state:"closed"},{...seg(.9,.1,.9,.2),state:"closed",secret:true}]},{doorIds:["dark-door","secret-door"]});
+ const f=await fixture(t,{configuration:c});
+ const one=await f.screen("player","Player One","hero-00a"),table=await f.screen("player","Table");
+ assert.deepEqual(markers(one),[]);assert.deepEqual(markers(table),[]);
+ const before=await f.action({type:"playerDoorMarkers",connection:one.id},"Player One","player");
+ assert.equal(before[0],200);assert.deepEqual(JSON.parse(before[1]),{});
+ await f.dm({type:"carryLight",id:"hero-00a",source:"torch"});
+ // See the square on the door's far side while the door is open.
+ await f.config({type:"save",url:HALL,configuration:{...c,vision:{...c.vision,doors:[{...c.vision.doors[0],state:"open"},c.vision.doors[1]]}}});
+ await until("visible door",()=>markers(one).length===1);
+ await f.dm({type:"carryLight",id:"hero-00a",source:null});
+ await f.sync(one,table);
+ assert.equal(markers(one).length,1);assert.equal(markers(one)[0].tokenId,undefined);
+ assert.equal(markers(table).length,1);assert.equal(markers(table)[0].tokenId,undefined);
+ assert.doesNotMatch(one.raw,/dark-door|secret-door/);
+ await f.config({type:"toggle",url:HALL,enabled:false});
+ await until("vision off",()=>!("sight" in one.state()));
+ assert.equal(markers(one).length,1);
+});

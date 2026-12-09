@@ -29,8 +29,11 @@ test("inside and on an obscured boundary are blind, including darkvision and lig
    const v=view(x,.5,120),s=e.visibility(v);
    assert.equal(e.classify(v,p(.55,.5)),"unseen");
    assert.equal(e.classify(v,p(.8,.5)),"unseen");
-   assert.deepEqual(s.losPolygon,[]);assert.equal(s.rayTests,0);
-   assert.ok(Shape.sightShape({engine:e,grid,viewers:[v],ambient}).see.every(q=>Array.isArray(q)&&!q.length));
+   assert.equal(s.losPolygon.length,4);assert.equal(s.rayTests,0);
+   const xs=s.losPolygon.map(q=>q.x),ys=s.losPolygon.map(q=>q.y);
+   assert.ok(Math.abs(Math.max(...xs)-Math.min(...xs)-.05)<1e-9);
+   assert.ok(Math.abs(Math.max(...ys)-Math.min(...ys)-.05)<1e-9);
+   assert.deepEqual(Shape.sightShape({engine:e,grid,viewers:[v],ambient}).see,[s.losPolygon.map(q=>({x:Math.round(q.x*10000)/10000,y:Math.round(q.y*10000)/10000}))]);
   }
  }
 });

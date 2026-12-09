@@ -224,10 +224,11 @@ function tellPlaying() {
   delete state.playerDoors;
   send({ type: "playing", id, connection }).then(async r=>{
     if(!r.ok||connection!==screen||toldPlaying!==id)return;
+    const before=state, markers=state.playerDoors;
     const reply=await send({type:"playerDoorMarkers",connection:screen});
     if(!reply.ok||reply.status!==200)return;
     const data=await reply.json();
-    if(connection!==screen||toldPlaying!==id||playing()?.id!==id)return;
+    if(connection!==screen||toldPlaying!==id||(playing()?.id||"")!==id||state!==before||state.playerDoors!==markers)return;
     delete state.playerDoors;
     Object.assign(state,data);
     renderTokens();

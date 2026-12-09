@@ -43,8 +43,11 @@ test("no prompt for leaving alone, a stationary token, hidden token, DM move, bl
  [{areas:[{...area("Not a hazard"),hazard:false,obscured:true}]},.9,"player","Mover"]
  ]){const h=setup(options);h.move(x,role,who);assert.deepEqual(h.sent,[]);assert.deepEqual(h.state.chat,[]);}
 });
-test("actual movement within a hazard prompts once, but initiative has no hazard prompt",()=>{
- const h=setup({from:.45});h.move(.55);assert.equal(h.state.chat.length,1);
+test("movement within a hazard is silent; leaving and re-entering prompts again, initiative does not",()=>{
+ const h=setup({from:.45});assert.equal(h.move(.55),undefined);assert.equal(h.state.chat.length,0);
+ assert.equal(h.move(.9),undefined);assert.equal(h.state.chat.length,0);
+ assert.match(h.move(.55).message,/hazard: Rubble pit/);
+ assert.equal(h.state.chat.length,1);assert.equal(h.move(.5),undefined);assert.equal(h.state.chat.length,1);
  const initiative=between('    case "initRoll":','    // take the defeated');
  assert.doesNotMatch(initiative,/promptHazards|entered a hazard/);
 });

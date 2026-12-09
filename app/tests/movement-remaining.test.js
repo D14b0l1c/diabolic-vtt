@@ -22,7 +22,7 @@ const line=feet=>({message:"You have "+feet+" feet of movement left this turn."}
 test("remaining movement is on demand, includes the existing weighted cost, and never spends movement",()=>{
  const h=setup();assert.deepEqual(h.ask(),line(30));
  h.add(15);assert.deepEqual(h.ask(),line(15));assert.deepEqual(h.ask(),line(15));
- h.add(12.345);assert.deepEqual(h.ask(),line(2.66));
+ h.add(12.345);assert.deepEqual(h.ask(),line(3));
  h.add(10);assert.deepEqual(h.ask(),line(0));assert.equal(h.tracker.round,1);assert.equal(h.tracker.turn,0);
 });
 test("new turns and restarted fights report the full allowance",()=>{

@@ -106,7 +106,7 @@ function movement({areas,grid,from,to,size=1}){
 function message(args){
   const areas=validate(args.areas),hits=movement({...args,areas}).filter(h=>h.ends||h.crosses);
   const difficult=hits.some(h=>areas[h.index].difficultTerrain);
-  const hazards=hits.filter(h=>areas[h.index].hazard).map(h=>areas[h.index].label);
+  const hazards=hits.filter(h=>!h.starts&&areas[h.index].hazard).map(h=>areas[h.index].label);
   if(!hazards.length)return difficult?"This ground is difficult terrain.":null;
   const labels=[...new Set(hazards.filter(Boolean))];
   const hazard=labels.length?"You have encountered a hazard: "+labels.join(", ")+(hazards.some(l=>!l)?" (and an unnamed hazard)":""):"You have encountered a hazard";
