@@ -134,6 +134,8 @@ Before placing a light, enter its two distances under **Next light**. Both are m
 
 Use **Kind of light** for the next light or a selected light: Candle (5/10 feet), Lamp (15/45), Torch (20/40) and Lantern (30/60), bright then total dim reach. Choose Custom to enter your own distances; numbers matching a preset show its kind again. Changing a selected light to a preset takes one undo step, and only its two distances are saved.
 
+The browser remembers **Snap to**, **Opening width** and the next light’s distances (which determine its kind) between rooms and visits; each editor session starts in Select / Move.
+
 Choose Light (L) and click the map. The solid circle shows the bright reach. The dashed circle shows the outer dim reach. Select an existing light to change its two distances or move it.
 
 ### Put a door in a wall
