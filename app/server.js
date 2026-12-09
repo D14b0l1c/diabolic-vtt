@@ -2376,7 +2376,7 @@ function mapSetupsPlan(text) {
   for(const e of applicable) {
     const name=maps.find(m=>m.url===e.map).name, file=mapConfigFile(e.map);
     try { jobs.push({url:e.map,name,file,config:checkedMapSave(e.map,e.configuration),replaces:fs.existsSync(file)}); }
-    catch(e) { problems.push("The setup for "+name+" was left out: "+e.message); }
+    catch(e) { problems.push(e.message==="Grid must contain a complete square inside the map"?"The setup for "+name+" was left out because its grid does not fit this game's picture of that map.":"The setup for "+name+" was left out: "+e.message); }
   }
   return {jobs,answer:{rooms:jobs.map(j=>({map:j.url,name:j.name,replaces:j.replaces})),missing:missing.map(e=>e.map),problems}};
 }
