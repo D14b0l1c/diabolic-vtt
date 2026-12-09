@@ -2820,3 +2820,39 @@ test("browser room navigation buttons show position and disable leaving unsaved 
  assert.equal(p.part("RoomPosition").textContent,"Room 2 of 2");assert.equal(p.part("NextRoom").disabled,true);
  assert.equal(p.part("PreviousRoom").disabled,false);
 });
+
+test("editor controls are grouped in tracing workflow order without changing ids or event containers",()=>{
+ const html=read("client/index.html"),start=html.indexOf('<div id="mapEditor">'),block=html.slice(start,html.indexOf("<!-- every saved room setup",start));
+ const groups=[...block.matchAll(/<div id="(mapEditor[^"]+Group)" class="setup-control-group" role="group" aria-label="([^"]+)">\s*<b class="setup-control-heading">([^<]+)<\/b>\s*<div class="setup-control-actions">/g)];
+ assert.deepEqual(groups.map(m=>[m[1],m[2],m[3]]),[
+ ["mapEditorRoomGroup","Room","Room"],["mapEditorRecoveryGroup","Recovery","Recovery"],["mapEditorTraceGroup","Trace","Trace"],
+ ["mapEditorViewGroup","View","View"],["mapEditorLightingGroup","Lighting","Lighting"],["mapEditorItemsGroup","Find and edit","Find and edit"],
+ ["mapEditorReviewGroup","Review","Review"],["mapEditorSaveGroup","Save","Save"]
+ ]);
+ const members=[
+ ["PreviousRoom","NextRoom","RoomPosition","Open"],["Notice","CopyDrawing","DraftNote","RestoreDraft","CopyDraft","DiscardDraft"],
+ ["Snap","OpeningWidth","WallKind","AreaKind","Tools","CloseChain","Undo","Redo","Hint"],
+ ["ShowWall","ShowDoor","ShowWindow","ShowLight","ShowArea","ShowAll","EndpointDiagnostics","EndpointCount"],
+ ["Ambient","LightKind","Bright","Dim"],["FindItem","FindButton","Selection","BulkWall","BulkArea","BulkDoor","BulkLight"],
+ ["Check","CheckSummary","CheckRows"],["Status","Message","Save","SaveKeep","Cancel"]
+ ];
+ groups.forEach((g,i)=>{
+  const section=block.slice(g.index,groups[i+1]?.index??block.length);
+  for(const id of members[i]){assert.ok(section.includes('id="mapEditor'+id+'"'),id);assert.equal(block.split('id="mapEditor'+id+'"').length,2,id);}
+ });
+ assert.match(block,/<div id="mapEditorPanel" hidden>/);
+ assert.match(block,/<div id="mapEditorTools" role="group" aria-label="Drawing tools">/);
+ assert.match(block,/<div id="mapEditorSelection" role="group" aria-label="Selected item" hidden>/);
+ assert.match(block,/<div id="mapEditorRoomNav" role="group" aria-label="Navigate rooms" hidden>/);
+});
+test("editor control groups use the setup panel bounded wrapping pattern",()=>{
+ const css=read("client/style.css");
+ assert.match(css,/#mapEditorControls, #mapEditorPanel \{[^}]*grid-template-columns: minmax\(0, 1fr\);[^}]*min-width: 0;[^}]*max-width: 100%;[^}]*overflow-wrap: anywhere;/);
+ assert.match(css,/#mapEditor \.setup-control-group \{[^}]*min-width: 0;[^}]*max-width: 100%;/);
+ assert.match(css,/#mapEditor \.setup-control-actions \{[^}]*display: flex;[^}]*flex-wrap: wrap;[^}]*min-width: 0;[^}]*max-width: 100%;/);
+ assert.match(css,/#mapEditor button, #mapEditor select, #mapEditor input \{[^}]*min-width: 0;[^}]*max-width: 100%;[^}]*white-space: normal;[^}]*overflow-wrap: anywhere;/);
+ assert.match(css,/#mapEditor \.setup-control-actions label \{[^}]*display: flex;[^}]*flex-wrap: wrap;[^}]*min-width: 0;[^}]*max-width: 100%;/);
+ assert.match(css,/#mapEditor \.setup-control-actions \.gridrow, #mapEditorRoomNav,[^{}]*\{[^}]*flex-wrap: wrap;[^}]*min-width: 0;[^}]*max-width: 100%;/);
+ assert.match(css,/aside \{ overflow-y: auto; \}/);
+ assert.match(css,/@media \(max-width: 900px\) \{[\s\S]*?aside \{ position: fixed; left: 0; right: 0; bottom: 0; width: auto;/);
+});

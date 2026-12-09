@@ -307,6 +307,10 @@
           <div><button id="sketchUndo" class="mini" type="button" disabled>Remove last</button> <button id="sketchClear" class="mini" type="button" disabled>Clear all</button> <button id="sketchRemove" class="mini" type="button" disabled>Remove selected</button></div></div>
         <!-- the DM's wall, door and light editor (map-editor.js) -->
         <div id="mapEditor">
+          <div id="mapEditorControls">
+            <div id="mapEditorRoomGroup" class="setup-control-group" role="group" aria-label="Room">
+              <b class="setup-control-heading">Room</b>
+              <div class="setup-control-actions">
           <div id="mapEditorRoomNav" role="group" aria-label="Navigate rooms" hidden>
             <button id="mapEditorPreviousRoom" class="mini" type="button" disabled>Previous room</button>
             <button id="mapEditorNextRoom" class="mini" type="button" disabled>Next room</button>
@@ -314,14 +318,30 @@
             <small id="mapEditorRoomNavNote" role="status"></small>
           </div>
           <button id="mapEditorOpen" class="mini" disabled>Edit walls and lights</button>
+              </div>
+            </div>
+            <div id="mapEditorRecoveryGroup" class="setup-control-group" role="group" aria-label="Recovery">
+              <b class="setup-control-heading">Recovery</b>
+              <div class="setup-control-actions">
           <small id="mapEditorNotice" role="status"></small>
           <button id="mapEditorCopyDrawing" class="mini" type="button" hidden>Copy my drawing</button>
           <small id="mapEditorDraftNote" role="status"></small>
           <button id="mapEditorRestoreDraft" class="mini" type="button" hidden>Restore local draft</button>
           <button id="mapEditorCopyDraft" class="mini" type="button" hidden>Copy local draft</button>
           <button id="mapEditorDiscardDraft" class="mini" type="button" hidden>Discard local draft</button>
+              </div>
+            </div>
+          </div>
           <div id="mapEditorPanel" hidden>
             <p class="hint">Draw walls where heroes cannot see through. Doors can be opened and closed during play: click the round door marker on the map (Shift+click locks or unlocks it).<br>Windows stop movement but not sight. Lights matter in dim or dark rooms. Players never see these lines.</p>
+            <div id="mapEditorTraceGroup" class="setup-control-group" role="group" aria-label="Trace">
+              <b class="setup-control-heading">Trace</b>
+              <div class="setup-control-actions">
+            <label>Snap to <select id="mapEditorSnap"><option value="crossing">Grid crossings</option><option value="half">Half squares</option><option value="centre">Square centres</option><option value="none">Off</option></select></label>
+            <small class="hint">Hold Alt to switch snapping off for a moment. Hold Space and drag to move the map.</small>
+            <label>Opening width <select id="mapEditorOpeningWidth"><option value="0.5">Half a square</option><option value="1" selected>1 square</option><option value="2">2 squares</option><option value="3">3 squares</option></select></label>
+            <span id="mapEditorWallPreset" hidden><label>Wall kind <select id="mapEditorWallKind"><option value="wall">Wall (stops both)</option><option value="fence">Fence or railing (stops movement only)</option><option value="curtain">Curtain or fog bank (stops sight only)</option></select></label></span>
+            <span id="mapEditorAreaPreset" hidden><label>Area kind <select id="mapEditorAreaKind"><option value="difficult">Difficult ground (rubble, mud, shallow water)</option><option value="hazard">Hazard (pit, fire, lava, acid)</option><option value="obscured">Obscured (fog, smoke, darkness)</option></select></label></span>
             <div id="mapEditorTools" role="group" aria-label="Drawing tools">
               <button class="mini" data-tool="select" aria-pressed="true">Select / Move (V)</button>
               <button class="mini" data-tool="wall" aria-pressed="false">Wall (W)</button>
@@ -336,6 +356,12 @@
               <button class="mini" id="mapEditorUndo">Undo (Ctrl+Z)</button>
               <button class="mini" id="mapEditorRedo">Redo (Ctrl+Y)</button>
             </div>
+            <small id="mapEditorHint" class="hint"></small>
+              </div>
+            </div>
+            <div id="mapEditorViewGroup" class="setup-control-group" role="group" aria-label="View">
+              <b class="setup-control-heading">View</b>
+              <div class="setup-control-actions">
             <div role="group" aria-label="Show drawing geometry">
               <small>Show drawing geometry</small>
               <label><input type="checkbox" id="mapEditorShowWall" checked> Walls</label>
@@ -347,16 +373,20 @@
             </div>
             <label><input type="checkbox" id="mapEditorEndpointDiagnostics"> Show unconnected wall ends</label>
             <small id="mapEditorEndpointCount" role="status"></small>
-            <small id="mapEditorHint" class="hint"></small>
-            <label>Snap to <select id="mapEditorSnap"><option value="crossing">Grid crossings</option><option value="half">Half squares</option><option value="centre">Square centres</option><option value="none">Off</option></select></label>
-            <small class="hint">Hold Alt to switch snapping off for a moment. Hold Space and drag to move the map.</small>
-            <label>Opening width <select id="mapEditorOpeningWidth"><option value="0.5">Half a square</option><option value="1" selected>1 square</option><option value="2">2 squares</option><option value="3">3 squares</option></select></label>
-            <span id="mapEditorWallPreset" hidden><label>Wall kind <select id="mapEditorWallKind"><option value="wall">Wall (stops both)</option><option value="fence">Fence or railing (stops movement only)</option><option value="curtain">Curtain or fog bank (stops sight only)</option></select></label></span>
-            <span id="mapEditorAreaPreset" hidden><label>Area kind <select id="mapEditorAreaKind"><option value="difficult">Difficult ground (rubble, mud, shallow water)</option><option value="hazard">Hazard (pit, fire, lava, acid)</option><option value="obscured">Obscured (fog, smoke, darkness)</option></select></label></span>
+              </div>
+            </div>
+            <div id="mapEditorLightingGroup" class="setup-control-group" role="group" aria-label="Lighting">
+              <b class="setup-control-heading">Lighting</b>
+              <div class="setup-control-actions">
             <label>Light in the room <select id="mapEditorAmbient"><option value="bright">Bright</option><option value="dim">Dim</option><option value="dark">Dark</option></select></label>
             <div class="gridrow"><span>Next light:</span> <label>Kind of light <select id="mapEditorLightKind"><option value="candle">Candle</option><option value="lamp">Lamp</option><option value="torch" selected>Torch</option><option value="lantern">Lantern</option><option value="custom">Custom</option></select></label></div>
             <div class="gridrow"><label>Bright (feet) <input id="mapEditorBright" type="number" min="0" step="5" value="20"></label>
               <label>Dim (feet) <input id="mapEditorDim" type="number" min="0" step="5" value="40"></label></div>
+              </div>
+            </div>
+            <div id="mapEditorItemsGroup" class="setup-control-group" role="group" aria-label="Find and edit">
+              <b class="setup-control-heading">Find and edit</b>
+              <div class="setup-control-actions">
             <div><label>Find item <input id="mapEditorFindItem" type="text" maxlength="40" placeholder="Wall 3"></label> <button class="mini" id="mapEditorFindButton" type="button">Find item</button></div>
             <small class="hint">Numbers follow the current drawing. For saved findings, find the item before changing the drawing.</small>
             <div id="mapEditorSelection" role="group" aria-label="Selected item" hidden>
@@ -402,15 +432,27 @@
               <button class="mini" data-action="duplicate">Duplicate (Ctrl+D)</button>
               <button class="mini" data-action="splitCrossings">Split at crossings</button>
             </div>
+              </div>
+            </div>
+            <div id="mapEditorReviewGroup" class="setup-control-group" role="group" aria-label="Review">
+              <b class="setup-control-heading">Review</b>
+              <div class="setup-control-actions">
             <div id="mapEditorCheck" role="group" aria-label="Check this room">
               <b>Check this room</b>
               <small id="mapEditorCheckSummary" role="status"></small>
               <ul id="mapEditorCheckRows" aria-label="What the check found"></ul>
               <small class="hint">Click a line to select what it is about. It is marked on the map with dashed lines and rings. You can save at any time.</small>
             </div>
+              </div>
+            </div>
+            <div id="mapEditorSaveGroup" class="setup-control-group" role="group" aria-label="Save">
+              <b class="setup-control-heading">Save</b>
+              <div class="setup-control-actions">
             <small id="mapEditorStatus" role="status"></small>
             <small id="mapEditorMessage" role="alert"></small>
             <div><button id="mapEditorSave" class="mini">Save walls and lights</button> <button id="mapEditorSaveKeep" class="mini">Save and keep editing</button> <button id="mapEditorCancel" class="mini">Cancel</button></div>
+              </div>
+            </div>
           </div>
         </div>
         <!-- every saved room setup of this game in one file, and such a file loaded into this game (map-setups.js) -->
