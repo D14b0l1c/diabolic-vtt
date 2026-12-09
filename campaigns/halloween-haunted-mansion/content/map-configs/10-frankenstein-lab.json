@@ -1,0 +1,137 @@
+{
+  "version": 1,
+  "map": "/content/Lairs/images/10%20Frankenstein%20Lab%20map.jpg",
+  "vision": {
+    "ambient": "bright",
+    "walls": [
+      {
+        "a": {
+          "x": 0.4583,
+          "y": 1
+        },
+        "b": {
+          "x": 0,
+          "y": 1
+        }
+      },
+      {
+        "a": {
+          "x": 0,
+          "y": 1
+        },
+        "b": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      {
+        "a": {
+          "x": 0,
+          "y": 0
+        },
+        "b": {
+          "x": 1,
+          "y": 0
+        }
+      },
+      {
+        "a": {
+          "x": 1,
+          "y": 0
+        },
+        "b": {
+          "x": 1,
+          "y": 1
+        }
+      },
+      {
+        "a": {
+          "x": 1,
+          "y": 1
+        },
+        "b": {
+          "x": 0.549643,
+          "y": 1
+        }
+      },
+      {
+        "a": {
+          "x": 0.411438,
+          "y": 0
+        },
+        "b": {
+          "x": 0.411438,
+          "y": 0.141942
+        }
+      },
+      {
+        "a": {
+          "x": 0.4861,
+          "y": 0
+        },
+        "b": {
+          "x": 0.4861,
+          "y": 0.141942
+        }
+      }
+    ],
+    "doors": [
+      {
+        "a": {
+          "x": 0.411438,
+          "y": 0.141942
+        },
+        "b": {
+          "x": 0.4861,
+          "y": 0.141942
+        },
+        "state": "closed",
+        "locked": false
+      }
+    ],
+    "windows": [],
+    "lights": [
+      {
+        "position": {
+          "x": 0.185,
+          "y": 0.23
+        },
+        "brightFeet": 15,
+        "dimFeet": 45
+      },
+      {
+        "position": {
+          "x": 0.806,
+          "y": 0.236
+        },
+        "brightFeet": 15,
+        "dimFeet": 45
+      },
+      {
+        "position": {
+          "x": 0.189,
+          "y": 0.829
+        },
+        "brightFeet": 15,
+        "dimFeet": 45
+      },
+      {
+        "position": {
+          "x": 0.797,
+          "y": 0.829
+        },
+        "brightFeet": 15,
+        "dimFeet": 45
+      }
+    ]
+  },
+  "doorIds": [
+    "north-steel-door"
+  ],
+  "lightIds": [
+    "tank-northwest",
+    "tank-northeast",
+    "tank-southwest",
+    "tank-southeast"
+  ]
+}
