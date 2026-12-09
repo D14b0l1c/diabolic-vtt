@@ -25,17 +25,90 @@ audience: dm
 
 ## Scene — DM runbook
 
-D20 result 19; original map 21 x 23. Place props in accessible positions, not necessarily printed on map. L is locked highest active hero level, H = ceil(L/2).
+**DM only.** D20 result 19 leads here; original map 21 x 21 (the picture is square: 21 squares across, 21 rows). Positions below are given as column, row: column 1 is the left edge, row 1 is the top. North is the top of the map. The room is a closed plank-walled pen. Pumpkin heaps fill the outer three or four squares on every side; the clear floor is the middle, columns 7–15, rows 7–16. Place props in accessible positions; they are not necessarily printed on the map.
+
+### 1. Before opening the door (in the entrance hall)
+
+- Lock L from the highest active hero level. H = ceil(L/2).
+- Roll one D4 of [[Pumpkin-Headed Monster]] per committed group. Sum matching destinations. Each Monster has full individual HP. No automatic minions.
+- Each group rolls a D6 on the twist table in Encounter setup. Identical twist effects apply once.
+- Work out the medium DC: 12 + floor(L/3). The scaled save DC uses the profile.
+- **Monsters:** no pumpkin-headed figure is drawn on the map: place the rolled Monster tokens on open floor near the lanterns, at column 10, row 9; column 14, row 12; column 12, row 9; and column 9, row 12.
+- **Three lantern roots:** not drawn on the map: place a token for each. Six giant pumpkins glow on the map; only these three have roots:
+  - North-west root at column 8, row 7. The north-west giant pumpkin (columns 2–3, rows 2–3) is buried in the heap, so its root surfaces at the heap's edge.
+  - North-east root at column 18, row 5, on the wooden platform beside the north-east giant pumpkin (columns 19–20, rows 2–4). It is reached only by the stairs.
+  - South-east root at column 14, row 15, beside the inner south-east giant pumpkin (columns 15–17, rows 14–16). The corner pumpkin at columns 19–20, rows 19–20 is out of reach and has no root.
+- **Twist props:** see step 5.
+
+### 2. Reveal the map / Read aloud
+
+Show the map. Put the heroes just inside the south plank threshold, on columns 11–13, rows 19–20. The threshold is the pale boards in the south wall at columns 10–12, rows 20–21. It stands open. It is not locked and does not lock behind them.
 
 > *Read aloud:* Jack-o'-lanterns line a path through twisted vines. Each lantern smiles until you pass, then turns to watch. A towering pumpkin-headed figure lifts a glowing seed from the tangled vines.
 >
 > *Turn it down:* Lanterns turn to follow the passing heroes.
 
-- **Puzzle / counterplay:** Extinguish the Harvest: find three lantern roots using medium Nature or Investigation; adjacent action with medium Athletics or Nature severs each. All severed suppress Pumpkin Regeneration and vine hazards for encounter. Lantern roots AC10 HP5+H each; fire damage to roots works normally.
-- **Fight:** D4 [[Pumpkin-Headed Monster]] per committed group; sum matching destinations, full individual HP, no automatic minions. Use unlocked profile abilities only; special actions replace Attack action.
-- **Essence:** a glowing black pumpkin seed. One Essence of Harvest per successful committed group roll after all required monsters fall; resolve containment at reunion.
-- **Clue:** an appropriate prop may deliver the next ordered clue only upon new highest unique bottled milestone. No premature guest identities or storyline revelations.
-- **Exit:** harvest arch opens to hall.
+The "path" is the gap between the pumpkins that leads north from the threshold into the clear middle of the pen. Point out what the heroes see:
+
+| Place | Columns, rows | What to say |
+|---|---|---|
+| South plank threshold | columns 10–12, rows 20–21 | The way in. |
+| Central floor | columns 7–15, rows 7–16 | Bare planks and thin vines. The dimmest part of the pen. |
+| Harvest arch | columns 13–14, rows 1–3 | A glowing boarded opening in the north wall. Its door is closed but not locked. It is reached by the gap at columns 13–14, rows 4–5. |
+| Six giant jack-o'-lanterns | columns 2–3, rows 2–3; columns 19–20, rows 2–4; columns 3–5, rows 10–12; columns 15–17, rows 14–16; columns 2–3, rows 19–20; columns 19–20, rows 19–20 | Each one turns to watch. Each sheds bright light for 15 ft and dim light to 45 ft. |
+| North-east stair and platform | stairs columns 14–17, rows 6–9; platform columns 16–19, rows 3–5 | A railed wooden stair. Step on at its foot, columns 14–15, rows 8–9. There is no upper room. |
+| West pallet and crate | pallet columns 6–8, rows 9–11; crate columns 6–8, rows 12–13 | Low cover. |
+| South-west slatted platform | columns 5–9, rows 14–17 | A low tilted deck. |
+| East barrel | columns 17–19, rows 10–13 | A big barrel on its side. A second barrel lies in the south-east heap at columns 15–17, rows 17–18. |
+| West glowing panel | columns 1–2, rows 10–12 | A lit shutter in the west wall. It is not a door. |
+
+Ask the heroes what they do.
+
+### 3. Exploration and roleplay
+
+- **Pumpkin heaps:** the heaps round the edge are solid terrain and block movement. The printed pumpkins are scenery, not combatants. The two skulls (column 19, rows 8–9 and column 19, row 14) are scenery.
+- **Cover:** the six giant pumpkins and the two big barrels are tall and block sight. The west pallet, the crate, the south-west platform, the stair rails, the tub (columns 9–10, rows 4–5) and the lone pumpkins on the central floor are low; they give cover where they block an attack.
+- **Vines:** keep the central lane navigable. Vines are difficult terrain only when a twist says so.
+- **Finding the roots:** a hero who searches near a glowing pumpkin makes a medium Nature or Investigation check. Success locates that lantern root (column 8, row 7; column 18, row 5; or column 14, row 15). On a failure it is not located.
+- No premature guest identities or storyline revelations.
+
+### 4. Extinguish the Harvest (puzzle / counterplay)
+
+Once a root is found, a hero can deal with it in two ways:
+
+1. **Sever it.** An adjacent hero spends an action and makes a medium Athletics or Nature check. Success severs the root. On a failure the root remains.
+2. **Attack it.** Each lantern root has AC 10 and HP 5 + H. Fire damage to roots works normally.
+
+When all three roots are severed, Pumpkin Regeneration and vine hazards are suppressed for the encounter. Fighting the Monsters directly remains possible.
+
+### 5. Combat
+
+Roll initiative when hostilities begin. The Monsters stand where you placed them in step 1.
+
+- D4 [[Pumpkin-Headed Monster]] per committed group; sum matching destinations, full individual HP, no automatic minions.
+- Use unlocked profile abilities only. Special actions replace the Attack action.
+- The stair foot (columns 14–15, rows 8–9) is the only way to the north-east root.
+- **Rotting patch twist only:** the designated rotten squares are the orange-splashed boards at columns 9–12, rows 13–15 and columns 13–14, rows 11–12. They are difficult terrain; smell-dependent Perception is at disadvantage within them.
+- **Carving night twist only:** one carved pumpkin bears a hero's likeness (AC 10, HP 10). Use the carved pumpkin at column 12, row 5, reached from column 12, row 6. That hero makes a Wisdom save at the start of their turn or has disadvantage on their next save against Pumpkin abilities before the end of the turn. Destroy the pumpkin to end it. One active effigy.
+- **The patch grows twist only:** on initiative 20, mark one empty 5-ft square on the central floor (columns 7–15, rows 7–16). On the next initiative 20, vines make it difficult terrain for two rounds; creatures there make a Strength save or are restrained until the end of their next turn. One active zone, no extra monsters.
+
+### 6. Defeat and Essence of Harvest
+
+When all required Monsters have fallen, a glowing black pumpkin seed appears near the last Monster defeated, or at the centre of the floor (column 11, row 11). Award one Essence of Harvest per successful committed group roll. Resolve containment at reunion (see [[Essence]]).
+
+### 7. Clue and return
+
+- **Clue:** an appropriate prop may deliver the next ordered clue only upon a new highest unique bottled milestone. Use the west crate (columns 6–8, rows 12–13), reached from column 9, row 13. No premature guest identities or storyline revelations.
+- **Exit:** the harvest arch (columns 13–14, rows 1–3) opens to the hall.
+
+Return to [[00 Start]].
+
+### 8. Repeat and simultaneous rolls
+
+- **Matching rolls:** sum matching destinations. Each group rolls D6; identical twist effects apply once. A second group may enter by the north lit opening where accessible.
+- **Repeat visits:** roll fresh D4 quantities. A repeated twist effect advances to the next distinct effect, wrapping. Familiar trap checks have advantage. Monsters remember the heroes and props rearrange. No extra attacks or automatic elite minions.
+- **Repeat-only hard trap — Bursting Jack-o'-Lantern:** add one telegraphed hard trap at a carved pumpkin that is not the effigy: use the one at column 17, rows 8–9, beside the stair foot. Dexterity save DC 14 + floor(L/2); H d10 fire damage, half on a success; once. No extra monsters.
+- Follow [[Dungeon Master's Guide]] for death, reunion and clock.
 
 ## Original map — tactical staging
 
@@ -45,13 +118,13 @@ North is the top of the original map. Place props and monsters on reachable grid
 
 | Visible feature | DM staging and interaction |
 |---|---|
-| South plank threshold and north lit opening | Entry and alternate/return where accessible. |
-| Large glowing northwest, northeast and southeast pumpkins | Place three lantern-root tokens on reachable adjacent floor; other pumpkins scenery. |
-| Northeast wooden stair platform | Approach to northeast root; no invented upper room. |
-| Central planks and tangled vines | Keep navigable lane; vines are difficult terrain only when a twist says so. |
-| West crates, southwest slatted platform and east barrels | Cover where they block an attack; choose one carved pumpkin for effigy and a different one for repeat burst. |
+| South plank threshold (columns 10–12, rows 20–21) and north lit opening (columns 13–14, rows 1–3) | Entry at the south; the north opening is the harvest arch: return, and alternate entry where accessible. |
+| Large glowing north-west (columns 2–3, rows 2–3), north-east (columns 19–20, rows 2–4) and inner south-east (columns 15–17, rows 14–16) pumpkins | Three lantern-root tokens on reachable floor: column 8, row 7; column 18, row 5; column 14, row 15. Other pumpkins are scenery. |
+| North-east wooden stair (columns 14–17, rows 6–9) and platform (columns 16–19, rows 3–5) | Approach to the north-east root; no invented upper room. |
+| Central planks and tangled vines (columns 7–15, rows 7–16) | Keep a navigable lane; vines are difficult terrain only when a twist says so. |
+| West pallet and crate (columns 6–8, rows 9–13), south-west slatted platform (columns 5–9, rows 14–17) and east barrel (columns 17–19, rows 10–13) | Cover where they block an attack; the carved pumpkin at column 12, row 5 for the effigy and a different one, at column 17, rows 8–9, for the repeat burst. |
 
-**Run at the table:** Stage rolled Monsters on open floor near lanterns. Players identify and sever or attack roots using existing rules; fight directly remains possible. Use active vine zone/effigy only as written. Seed Essence near last defeat or center; clue at accessible crate; north harvest opening returns.
+**Run at the table:** Stage rolled Monsters on open floor near lanterns. Players identify and sever or attack roots using existing rules; fighting directly remains possible. Use the active vine zone or effigy only as written. Seed Essence near the last defeat or at the centre (column 11, row 11); clue at the accessible west crate (columns 6–8, rows 12–13); the north harvest opening returns.
 
 ## Encounter setup
 
@@ -63,8 +136,4 @@ Each group rolls D6; identical twist effects apply once. Scaled save DC uses pro
 | 3–4 | Carving night: one carved pumpkin bears a hero's likeness, AC10 HP10. Hero Wisdom save at start of turn or disadvantage on next save against Pumpkin abilities before end of turn; destroy pumpkin to end. One active effigy. |
 | 5–6 | The patch grows: initiative 20 mark one empty 5-ft square; next initiative 20 vines make it difficult terrain for two rounds; creatures there Strength save or restrained until end of next turn. One active zone, no extra monsters. |
 
-Size: 21 x 23 squares
-
-## Repeat visits
-
-Roll fresh D4 quantities. Repeated twist effect advances to next distinct effect, wrapping. Familiar trap checks have advantage; add one telegraphed hard trap: Bursting Jack-o'-Lantern: Dexterity save, fire damage; no extra monsters. DC 14 + floor(L/2), H d10 damage, half on success; once. Monsters remember heroes, props rearrange; no extra attacks or automatic elite minions. Follow [[Dungeon Master's Guide]] for death, reunion and clock.
+Size: 21 x 21 squares
