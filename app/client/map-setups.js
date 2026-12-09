@@ -65,8 +65,29 @@
     return n?{text:String(n),title:n+(n===1?" finding":" findings")+"; select to read."}:{text:"–",title:"No likely mistakes found"};
   }
   const progress=entry=>entry&&whole(entry.done)&&whole(entry.total)?entry.done+" of "+entry.total:"";
+  // Suggested workflow, not a readiness gate; a room may intentionally
+  // omit partitions, doors or lights.
+  const NEXT=[
+    ["grid","Grid","Open the Map tab and set Squares across or use Click two crossings to align the grid.","Open the Map tab, verify Squares across or Click two crossings, then check again."],
+    ["outerWalls","Outer walls","Open Edit walls and lights and use Room (R) or Walls around the whole picture if the room needs an outer boundary.","Verify the grid and saved setup, then choose Check room setups again."],
+    ["innerWalls","Inner walls","Open Edit walls and lights and use Wall (W) if the room needs interior partitions.","Verify the grid and saved setup, then choose Check room setups again."],
+    ["doors","Doors","Open Edit walls and lights and use Door (D) where the room needs an opening.","Verify the saved setup in Edit walls and lights, then choose Check room setups again."],
+    ["lights","Lights","Open Edit walls and lights and use Light (L) where the room needs a light source.","Verify the saved setup in Edit walls and lights, then choose Check room setups again."],
+    ["ambient","Room light","Open Edit walls and lights and choose Light in the room, then save the setup.","Verify Light in the room in Edit walls and lights, then choose Check room setups again."],
+    ["vision","Vision","In the Map tab, tick Switch vision on for this map if you want vision enabled.","Verify Switch vision on for this map in the Map tab, then choose Check room setups again."]
+  ];
+  function nextStep(steps){
+    for(const [key,label,action,unchecked] of NEXT){
+      const s=list(steps).find(x=>x&&x.key===key);
+      if(s&&s.notNeeded===true)continue;
+      if(!s||!whole(s.count)||typeof s.done!=="boolean")
+        return label+" could not be checked; "+unchecked[0].toLowerCase()+unchecked.slice(1);
+      if(!s.done)return action;
+    }
+    return "The basic setup steps are complete; review any findings and optional features as needed.";
+  }
   function roomReport(room,entry){
-    const steps=list(room&&room.steps),lines=["Room setup report: "+String(room&&room.name||""),"Done: "+(progress(entry)||"?")];
+    const steps=list(room&&room.steps),lines=["Room setup report: "+String(room&&room.name||""),"Done: "+(progress(entry)||"?"),"Next: "+nextStep(steps)];
     for(const [key,label] of STEPS){
       const c=cell(steps.find(s=>s&&s.key===key));
       lines.push(label+": "+c.text+(c.title?" — "+c.title:""));
@@ -82,7 +103,7 @@
     const unsure=maps.some(m=>STEPS.some(([key])=>cell(list(m&&m.steps).find(s=>s&&s.key===key)).text==="?"));
     return "Overall: "+(progress(sum)||"?")+" steps done in "+rooms(maps.length)+"."+(unsure?" A ? is a step that could not be checked; it is not counted.":"");
   }
-  return Object.freeze({MAX_BYTES,FILE:"map-setups.json",summary,canLoad,question,result,blocked,tooBig,STEPS,SHORT_HEADINGS,cell,findingsCell,progress,roomReport,overall});
+  return Object.freeze({MAX_BYTES,FILE:"map-setups.json",summary,canLoad,question,result,blocked,tooBig,STEPS,SHORT_HEADINGS,cell,findingsCell,progress,nextStep,roomReport,overall});
 });
 
 // ---------- the page ----------
@@ -185,7 +206,7 @@
     return td;
   }
   function done(room,entry){
-    const td=document.createElement("td"),value=make("span",MapSetupsUI.progress(entry));
+    const hint="Next: "+MapSetupsUI.nextStep(room.steps),td=make("td","",hint),value=make("span",MapSetupsUI.progress(entry),hint);
     const b=make("button","Report","View a copyable room setup report");
     b.type="button";b.className="mini";
     b.setAttribute("aria-label","Room setup report for "+String(room.name));
