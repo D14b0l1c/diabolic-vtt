@@ -73,8 +73,9 @@ function connect() {
     if (m.type === "hello") { toldPlaying = null; connection = (m.you && m.you.connection) || ""; catalog = m.catalog; state = m.state; $("#gtitle").textContent = catalog.title; renderCatalog(); renderMap(true); renderSheets(); renderMonster(); $("#log").innerHTML = ""; m.state.chat.forEach(e => addLog(e, true)); renderAll(); }
     if (m.type === "state") { const changed = m.state.map !== state.map; state = m.state; renderState(changed); }
     if (m.type === "playerDoorMarkers") {
-      delete state.playerDoors;
+      delete state.playerDoors;delete state.playerLights;
       if(m.playerDoors)state.playerDoors=m.playerDoors;
+      if(m.playerLights)state.playerLights=m.playerLights;
       renderTokens();
     }
     if (m.type === "mapConfiguration" && typeof refreshMapConfiguration === "function") refreshMapConfiguration(viewMap(), true);
@@ -256,6 +257,7 @@ function renderTokens() {
     box.appendChild(el);
   }
   renderPlayerDoors(box);
+  if(typeof renderPlayerLights==="function")renderPlayerLights(box);
   if(typeof RoomLightPanel==="object") RoomLightPanel.render();
   const t = state.tokens.find(t => t.id === sel);
   $("#selInfo").textContent = t ? (canMove(t) ? `Selected: ${t.name}. Arrows move 1 square, click or tap the map to teleport, Esc to let go.` : `Selected: ${t.name}.`) : "";
@@ -263,6 +265,24 @@ function renderTokens() {
   if (typeof RevealAreasPanel === "object") RevealAreasPanel.render(); // the DM's hand-made areas: the list and the outlines (reveal-areas.js)
   if (typeof MapPinsView === "object") MapPinsView.render(); // the map pins this screen was sent (map-pins-view.js)
   if (typeof MapDrawingsView === "object") MapDrawingsView.render(); // the sketches this screen was sent (map-drawings-view.js)
+}
+// A light marker only describes a currently perceptible saved fixture.
+function renderPlayerLights(box){
+  const data=state.playerLights;
+  if(isDM()||!data||data.map!==viewMap())return;
+  for(const l of data.markers){
+    const marker=document.createElement("button");
+    marker.type="button";marker.className="player-light-marker "+(l.lit?"lit":"unlit");marker.disabled=!l.tokenId;
+    marker.textContent=l.lit?"*":"○";marker.title=marker.ariaLabel=l.lit?"Put out light":"Relight";
+    Object.assign(marker.style,{position:"absolute",left:l.x*W()+"px",top:l.y*Hh()+"px",transform:"translate(-50%,-50%)",zIndex:"10",pointerEvents:l.tokenId?"auto":"none"});
+    marker.onpointerdown=e=>e.stopPropagation();
+    marker.onclick=async e=>{
+      e.stopPropagation();
+      const r=await send({type:"playerLight",connection,map:data.map,handle:l.handle,tokenId:l.tokenId,lit:!l.lit});
+      if(r.ok&&r.status===200){const result=await r.json();if(result.message)alertLog(result.message);}
+    };
+    box.appendChild(marker);
+  }
 }
 // Player markers contain only the server's current visible door midpoints.
 function renderPlayerDoors(box) {
