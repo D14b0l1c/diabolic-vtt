@@ -296,6 +296,13 @@
   // A secret door is one that is closed: once opened it is a door like any other.
   const isSecret=d=>d.secret===true&&d.state==="closed";
   const doorWords=d=>[d.state,...(d.locked===true?["locked"]:[]),...(isSecret(d)?["secret"]:[])].join(", ");
+  const LIGHT_KINDS=Object.freeze({
+    candle:Object.freeze({brightFeet:5,dimFeet:10}),
+    lamp:Object.freeze({brightFeet:15,dimFeet:45}),
+    torch:Object.freeze({brightFeet:20,dimFeet:40}),
+    lantern:Object.freeze({brightFeet:30,dimFeet:60})
+  });
+  const lightKind=(brightFeet,dimFeet)=>Object.keys(LIGHT_KINDS).find(k=>LIGHT_KINDS[k].brightFeet===brightFeet&&LIGHT_KINDS[k].dimFeet===dimFeet)||"custom";
   function panelModel(S){
     const r=resolve(S.doc,S.ui.selection);
     let selection=null;
@@ -306,9 +313,9 @@
         convert:segment?["wall","door","window"].filter(k=>k!==r.kind):[],canSplit:segment&&r.kind!=="door",canSplitWindow:r.kind==="wall",
         door:r.kind==="door"?{state:r.item.state,label:r.item.state==="open"?"Close this door":"Open this door",
           locked:r.item.locked===true,secret:isSecret(r.item),canSecret:r.item.state==="closed"}:null,
-        light:r.kind==="light"?{brightFeet:r.item.brightFeet,dimFeet:r.item.dimFeet}:null};
+        light:r.kind==="light"?{brightFeet:r.item.brightFeet,dimFeet:r.item.dimFeet,kind:lightKind(r.item.brightFeet,r.item.dimFeet)}:null};
     }
-    return {tool:S.ui.tool,snapMode:S.ui.snapMode,ambient:S.doc.current.vision.ambient,brightFeet:S.ui.brightFeet,dimFeet:S.ui.dimFeet,
+    return {tool:S.ui.tool,snapMode:S.ui.snapMode,ambient:S.doc.current.vision.ambient,brightFeet:S.ui.brightFeet,dimFeet:S.ui.dimFeet,lightKind:lightKind(S.ui.brightFeet,S.ui.dimFeet),
       canUndo:S.doc.past.length>0,canRedo:S.doc.future.length>0,
       canOutline:Shapes.dedupe(S.doc.current.vision.walls,Shapes.outline(0)).length>0,selection,hint:hint(S),status:status(S)};
   }
@@ -589,7 +596,7 @@
     return c;
   }
 
-  return Object.freeze({COLOURS,HIT_PX,SNAP_PX,empty,rectFromView,toPicture,scale,feetToPx,start,step,keyEvent,dirty,status,panelModel,drawList,doorMarkers,svgMarkup,controller,
+  return Object.freeze({COLOURS,LIGHT_KINDS,HIT_PX,SNAP_PX,empty,rectFromView,toPicture,scale,feetToPx,start,step,keyEvent,dirty,status,panelModel,drawList,doorMarkers,svgMarkup,controller,
     hasSetup,arrivalFor,roomCheck,checkPick,checkMarkup,fixQuestion});
 });
 
@@ -597,7 +604,7 @@
 (function(){
   if(typeof document!=="object"||typeof $!=="function"||typeof MapEditor!=="object")return;
   const part=k=>$("#mapEditor"+k);
-  if(!$("#board")||!$("#map")||!$("#stage")||["Open","Panel","Tools","Outline","Undo","Redo","Snap","Ambient","Bright","Dim","Hint","Selection","Selected","SelBright","SelDim","LightFields","DoorKinds","Locked","Secret","Status","Message","Notice","Save","Cancel","CheckSummary","CheckRows"].some(k=>!part(k)))return;
+  if(!$("#board")||!$("#map")||!$("#stage")||["Open","Panel","Tools","Outline","Undo","Redo","Snap","Ambient","Bright","Dim","LightKind","Hint","Selection","Selected","SelBright","SelDim","SelLightKind","LightFields","DoorKinds","Locked","Secret","Status","Message","Notice","Save","Cancel","CheckSummary","CheckRows"].some(k=>!part(k)))return;
   const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");
   svg.setAttribute("id","mapEditorOverlay");svg.setAttribute("preserveAspectRatio","none");
   $("#board").appendChild(svg);
@@ -654,7 +661,7 @@
     const m=MapEditor.panelModel(s.S);
     for(const b of part("Tools").querySelectorAll("[data-tool]"))b.setAttribute("aria-pressed",String(b.dataset.tool===m.tool));
     able(part("Undo"),m.canUndo);able(part("Redo"),m.canRedo);able(part("Outline"),m.canOutline);
-    put(part("Snap"),m.snapMode);put(part("Ambient"),m.ambient);put(part("Bright"),m.brightFeet);put(part("Dim"),m.dimFeet);
+    put(part("Snap"),m.snapMode);put(part("Ambient"),m.ambient);put(part("Bright"),m.brightFeet);put(part("Dim"),m.dimFeet);part("LightKind").value=m.lightKind;
     part("Hint").textContent=m.hint;
     part("Selection").hidden=!m.selection;
     if(m.selection){
@@ -671,7 +678,7 @@
       part("WallKinds").hidden=!wall;
       if(wall){part("OneWay").checked=wall.oneWay;part("Flip").disabled=!wall.oneWay;}
       part("LightFields").hidden=!m.selection.light;
-      if(m.selection.light){put(part("SelBright"),m.selection.light.brightFeet);put(part("SelDim"),m.selection.light.dimFeet);}
+      if(m.selection.light){put(part("SelBright"),m.selection.light.brightFeet);put(part("SelDim"),m.selection.light.dimFeet);part("SelLightKind").value=m.selection.light.kind;}
     }
     part("Status").textContent=m.status.text;part("Message").textContent=m.status.warning;
     part("Save").disabled=s.saving;part("Save").textContent=s.saving?"Saving…":"Save walls and lights";
@@ -717,6 +724,14 @@
   const number=field=>field.value.trim()===""?NaN:Number(field.value);
   part("Bright").onchange=part("Dim").onchange=()=>panel.dispatch({type:"radii",brightFeet:number(part("Bright")),dimFeet:number(part("Dim"))});
   part("SelBright").onchange=part("SelDim").onchange=()=>panel.dispatch({type:"lightRadii",brightFeet:number(part("SelBright")),dimFeet:number(part("SelDim"))});
+  function chooseLightKind(field,bright,dim){
+    const kind=part(field).value,preset=Object.hasOwn(MapEditor.LIGHT_KINDS,kind)?MapEditor.LIGHT_KINDS[kind]:null;
+    if(!preset)return; // Custom leaves the numbers alone, ready for manual editing.
+    part(bright).value=String(preset.brightFeet);part(dim).value=String(preset.dimFeet);
+    part(bright).onchange();
+  }
+  part("LightKind").onchange=()=>chooseLightKind("LightKind","Bright","Dim");
+  part("SelLightKind").onchange=()=>chooseLightKind("SelLightKind","SelBright","SelDim");
   part("Locked").onchange=e=>panel.dispatch({type:"doorFlag",flag:"locked",value:!!e.target.checked});
   part("Secret").onchange=e=>panel.dispatch({type:"doorFlag",flag:"secret",value:!!e.target.checked});
   part("OneWay").onchange=e=>panel.dispatch({type:"oneWay",value:!!e.target.checked});
