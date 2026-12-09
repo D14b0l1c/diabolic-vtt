@@ -2345,7 +2345,11 @@ function mapConfigAction(a) {
     }
   } else if(a.type==="toggle") {
     if(typeof a.enabled!=="boolean") throw new Error("enabled must be boolean");
-    if(a.enabled && !hasVisionSetup(resolvedMapConfig(a.url).configuration)) throw new Error("Valid map configuration required; set up vision first");
+    if(a.enabled){
+      const config=resolvedMapConfig(a.url).configuration;
+      if(!hasVisionSetup(config))throw new Error("Valid map configuration required; set up vision first");
+      MapConfiguration.validatePlay(config);
+    }
     const previous=state.visionEnabled;
     state.visionEnabled={...previous};
     if(a.enabled) state.visionEnabled[a.url]=true; else delete state.visionEnabled[a.url];
@@ -2372,7 +2376,7 @@ function mapSetupsPlan(text) {
   for(const e of applicable) {
     const name=maps.find(m=>m.url===e.map).name, file=mapConfigFile(e.map);
     try { jobs.push({url:e.map,name,file,config:checkedMapSave(e.map,e.configuration),replaces:fs.existsSync(file)}); }
-    catch { problems.push("The setup for "+name+" was left out because its grid does not fit this game's picture of that map."); }
+    catch(e) { problems.push("The setup for "+name+" was left out: "+e.message); }
   }
   return {jobs,answer:{rooms:jobs.map(j=>({map:j.url,name:j.name,replaces:j.replaces})),missing:missing.map(e=>e.map),problems}};
 }
@@ -2409,6 +2413,7 @@ function mapSetupsStatus() {
     const grid=knownGridDimensions(m) ? {width:m.width,height:m.height,...(cols ? {squaresAcross:cols} : {})} : undefined;
     const s=MapSetupStatus.status({map:m.url,config,grid,visionEnabled:state.visionEnabled[m.url],pins:state.pins?.[m.url],areas:state.revealAreas[m.url]});
     const findings=config?MapSetupLint.lint({configuration:config,grid}):null;
+    if(config&&resolved.warnings.length)for(const message of resolved.warnings)findings.push({code:"effective-geometry",message});
     if(config&&resolved.warnings.length){
       const vision=s.steps.find(x=>x.key==="vision");
       if(vision){vision.done=false;vision.note=resolved.warnings.join("; ");}
