@@ -25,6 +25,7 @@ const Exploration = require("./engine/exploration.js");
 const ExplorationStore = require("./engine/exploration-store.js");
 const HeroPreview = require("./engine/hero-preview.js");
 const CarriedLight = require("./engine/carried-light.js");
+const RoomLightState = require("./engine/room-light-state.js");
 const RevealAreas = require("./engine/reveal-areas.js");
 const MapPins = require("./engine/map-pins.js");
 const MapDrawings = require("./engine/map-drawings.js");
@@ -233,6 +234,7 @@ function catalog() {
 // ---------- state ----------
 let state = { visionEnabled: {}, revealAreas: {}, map: null, tokens: [], chat: [], sheets: [], grid: {}, gridStyle: {}, groups: [], init: {}, progress: {}, visits: {}, expedition: null, encounterRolls: [], monsterCombatRolls: [],
   teams: {}, sent: [], fought: {}, // expedition group per hero id (1-6) · groups sent into a lair and not back yet · rooms fought in this round
+  roomLightState: {}, // map URL -> extinguished saved light IDs; never part of a room setup
   carriedLights: {}, // the light each hero carries: hero sheet id -> a key of engine/carried-light.js sources(); no entry: none
   campaign: { round: 0, trust: 0, essences: [], clues: [false, false, false, false, false], lockL: null } };
 // The saved game. No file yet: a new game. A file that cannot be read as a game (cut short by a full disk or a power cut, or
@@ -289,6 +291,7 @@ for (const room of catalog().maps) {
   if (visit && visit.open === undefined) visit.open = state.sheets.some(sh => !sh.role && sh.room === room.url);
 }
 const validMap = u => catalog().maps.some(m => m.url === u);
+state.roomLightState=RoomLightState.cleanStored(state.roomLightState);
 // What each hero has explored: map url -> hero sheet id -> the squares that hero has seen there (engine/exploration-store.js).
 // It is saved with the game under the one key "exploration", and only while there is something in it. Kept beside state, not
 // in it: the store is replaced as a whole, never changed in place. From the saved game only entries for a map and a hero that
@@ -616,7 +619,7 @@ function mapVision(url) {
     const room = catalog().maps.find(m => m.url === url), cols = state.grid[url] || (room && room.cols) || 30;
     const campaign = (() => { try { const n = MapConfiguration.campaignFilename(url); return n ? path.join(CONTENT, "content", "map-configs", n) : ""; } catch { return ""; } })();
     const stamp = f => { try { const st = fs.statSync(f); return st.mtimeMs + ":" + st.size; } catch (e) { return e.code || "?"; } };
-    const sig = JSON.stringify([stamp(mapConfigFile(url)), campaign && stamp(campaign), room ? [room.width, room.height, room.calibration || null] : null, cols]);
+    const sig = JSON.stringify([stamp(mapConfigFile(url)), campaign && stamp(campaign), room ? [room.width, room.height, room.calibration || null] : null, cols,state.roomLightState?.[url]?.extinguished||[]]);
     const kept = visionEngines.get(url);
     if (kept && kept.sig === sig) return kept.vision;
     visionLogged.delete(url);
@@ -624,10 +627,12 @@ function mapVision(url) {
     try {
       const r = resolvedMapConfig(url);
       if (hasVisionSetup(r.configuration)) {
+        MapConfiguration.validatePlay(r.configuration); // all authored lights must fit, even while some are out
         const g = placementGrid(room, cols);
         if (g) {
           const grid = g.calibrated ? { width: g.width, height: g.height, squareSizePx: g.squareSizePx, offsetXPx: g.offsetXPx, offsetYPx: g.offsetYPx } : { squaresAcross: cols, width: g.width, height: g.height };
-          vision = { config: r.configuration.vision, grid, obscured: r.configuration.terrain?.filter(a=>a.obscured) || [], engine: VisionRuntime.prepare(r.configuration.vision, grid, r.configuration.terrain?.filter(a=>a.obscured) || []) };
+          const config=RoomLightState.effective(r.configuration,state.roomLightState||{});
+          vision = { config, grid, obscured: r.configuration.terrain?.filter(a=>a.obscured) || [], engine: VisionRuntime.prepare(config, grid, r.configuration.terrain?.filter(a=>a.obscured) || []) };
         }
       // a stored configuration that cannot be read is not the same as no setup: the DM turned vision on for this map
       } else if (r.warnings.length) throw new Error(r.warnings.join("; "));
@@ -1063,7 +1068,7 @@ function clientsForDoor(id,who) {
 function viewFor(c, sight = sightFor(c)) {
   // a private group chat is its members' business: each screen is sent only the groups its own name is in
   const base = { map: state.map, sheets: c.dm ? state.sheets : playerSheets(sight), grid: state.grid, gridStyle: state.gridStyle, groups: state.groups.filter(g => g && Array.isArray(g.members) && g.members.includes(c.name)), teams: teamsView(), ...carriedLightsFor(c), ...pinsFor(c, sight), ...drawingsFor(c, sight) };
-  if (c.dm) return { ...base, revealAreas: state.revealAreas, tokens: state.tokens, init: state.init, progress: state.progress, campaign: { ...state.campaign, partyL: partyL(), L: monsterL() },
+  if (c.dm) return { ...base, ...(Object.keys(state.roomLightState||{}).length?{roomLightState:state.roomLightState}:{}), revealAreas: state.revealAreas, tokens: state.tokens, init: state.init, progress: state.progress, campaign: { ...state.campaign, partyL: partyL(), L: monsterL() },
     expedition: state.expedition, sent: state.sent || [], fought: state.fought || {}, visits: state.visits, encounterRolls: state.encounterRolls, monsterCombatRolls: state.monsterCombatRolls };
   const tokens = state.tokens.filter(t => !t.hidden && !(sight && sight.unseen.has(t.id))).map(t => isMonster(t) ? { ...t, hp: undefined, hpMax: undefined, ...(t.hpMax && t.hp <= 0 ? { down: true } : {}) } : t);
   const init = {};
@@ -1982,6 +1987,7 @@ function act(a) {
       const first = (catalog().maps[0] || {}).url || state.map;
       state.campaign = { round: 0, trust: 0, essences: [], clues: [false, false, false, false, false], lockL: null };
       state.expedition = null; state.visits = {}; state.progress = {}; state.init = {}; state.encounterRolls = []; state.monsterCombatRolls = [];
+      if(state.roomLightState)state.roomLightState={};
       state.teams = {}; state.sent = []; state.fought = {}; // every hero is back in group 1, nobody is in a lair
       state.map = first;
       if (a.heroes === "delete") {
@@ -2336,6 +2342,11 @@ const mapGridText=url=>{ try { return JSON.stringify(resolvedMapConfig(url).conf
 function mapConfigChanged(url,gridBefore,cleared) {
   catCache=null; dropVision(url);
   // What the heroes explored there is forgotten when the grid it was counted in changed, and when the vision setup is gone.
+  if(state.roomLightState?.[url]){
+    const previousLights=state.roomLightState||{};
+    const nextLights=RoomLightState.reconcile(previousLights,url,resolvedMapConfig(url).configuration);
+    if(JSON.stringify(nextLights)!==JSON.stringify(previousLights)){state.roomLightState=nextLights;save();}
+  }
   const status=mapConfigStatus(url);
   if(cleared || !status.visionSetup || mapGridText(url)!==gridBefore) { const was=explored; forgetExplored(url); if(explored!==was) save(); }
   return status;
@@ -2468,16 +2479,27 @@ function mapSetupsStatus() {
     let doorDetails=null;
     if(config){
       // The saved calibration takes precedence, just as in the grid step.
-      // Round the door midpoint to the nearest grid crossing (zero-based).
+      // Locate the nearest grid line and the one-based squares along its span.
       const g=s.steps.find(x=>x.key==="grid")?.done
         ? MapGrid.createGrid(m.width,m.height,config.grid?30:cols,config.grid) : null;
       const doors=config.vision.doors;
       const hidden=doors.flatMap((d,i)=>{
         if(d.secret!==true)return [];
-        const x=(d.a.x+d.b.x)/2,y=(d.a.y+d.b.y)/2;
-        return [{id:config.doorIds[i],
-          col:g?Math.round((x*g.width-g.offsetXPx)/g.squareSizePx):null,
-          row:g?Math.round((y*g.height-g.offsetYPx)/g.squareSizePx):null}];
+        const id=config.doorIds[i];
+        const unknown={id,axis:null,between:null,from:null,to:null};
+        if(!g)return [unknown];
+        const point=p=>({x:(p.x*g.width-g.offsetXPx)/g.squareSizePx,y:(p.y*g.height-g.offsetYPx)/g.squareSizePx});
+        const a=point(d.a),b=point(d.b);
+        // For diagonal doors use the dominant physical axis.
+        const vertical=Math.abs(b.y-a.y)>Math.abs(b.x-a.x);
+        const cross=vertical?"x":"y",along=vertical?"y":"x";
+        const between=Math.round((a[cross]+b[cross])/2);
+        const lastAcross=vertical?g.lastCol:g.lastRow,lastAlong=vertical?g.lastRow:g.lastCol;
+        // Endpoints on a crossing delimit the squares, not the next square.
+        const start=Math.round(Math.min(a[along],b[along])),end=Math.round(Math.max(a[along],b[along]));
+        const from=Math.max(1,start+1),to=Math.min(lastAlong+1,Math.max(start+1,end));
+        if(between<1||between>lastAcross||from>to)return [unknown];
+        return [{id,axis:vertical?"vertical":"horizontal",between,from,to}];
       });
       doorDetails={secret:hidden.length,locked:doors.filter(d=>d.locked===true).length,hidden};
     }
@@ -2674,6 +2696,28 @@ function route(req, res, url, p) {
       res.writeHead(200, { "Content-Type": "application/json", "Cache-Control": "no-store" }); return res.end(out);
     } catch (e) { res.writeHead(400, { "Content-Type": "text/plain; charset=utf-8" }); return res.end(e.message); }
   }
+  // Live lighting is game state, not an editor save. Use the same connected DM
+  // check as the room setup API; the authored setup and revision stay untouched.
+  if (p === "/api/room-light-state" && req.method === "POST") {
+    if (!mapDM(req)) { res.writeHead(403); return res.end("DM connection required"); }
+    return mapBody(req,res,16384,b=>{
+      try {
+        const a=JSON.parse(b);
+        if(!a||typeof a!=="object"||Array.isArray(a)||!validMap(a.map))throw Error("Choose a room in this game.");
+        const r=resolvedMapConfig(a.map);
+        if(!r.configuration||r.warnings.length)throw Error("Set up the room lighting first.");
+        MapConfiguration.validatePlay(r.configuration);
+        const next=RoomLightState.change(state.roomLightState||{},a.map,r.configuration,a);
+        const previous=state.roomLightState;
+        state.roomLightState=next;
+        try{save(true);}catch(e){state.roomLightState=previous;throw e;}
+        dropVision(a.map);
+        broadcastState();
+        res.writeHead(200,{"Content-Type":"application/json","Cache-Control":"no-store"});
+        res.end(JSON.stringify({map:a.map,extinguished:RoomLightState.extinguished(next,a.map,r.configuration)}));
+      }catch(e){res.writeHead(400,{"Content-Type":"text/plain; charset=utf-8"});res.end(e.message);}
+    });
+  }
   if (p === "/api/map-configuration" && ["GET","POST"].includes(req.method)) {
     if (!mapDM(req)) { res.writeHead(403); return res.end("DM connection required"); }
     const reply = result => { res.writeHead(200,{"Content-Type":"application/json","Cache-Control":"no-store"}); res.end(JSON.stringify(result)); };
@@ -2762,6 +2806,7 @@ function route(req, res, url, p) {
           if (state.map === map.url) state.map = start.url;
           delete state.grid[map.url]; if (state.gridStyle) delete state.gridStyle[map.url]; delete state.init[map.url]; delete state.progress[map.url];
           delete state.visionEnabled[map.url];
+          if(state.roomLightState)delete state.roomLightState[map.url];
           if (state.revealAreas) delete state.revealAreas[map.url];
           if (typeof setPins === "function") setPins(map.url, []); // its pins go with it
           if (typeof setDrawings === "function") setDrawings(map.url, []); // and its sketches
@@ -2856,6 +2901,14 @@ function route(req, res, url, p) {
   if (p.startsWith("/uploads/")) { const f = safeJoin(UPLOADS, p.slice(9)); return f ? sendFile(res, f) : (res.writeHead(403), res.end()); }
   const f = safeJoin(CLIENT, p === "/" ? "index.html" : p.slice(1));
   return f ? sendFile(res, f) : (res.writeHead(403), res.end());
+}
+// A campaign pack can have changed while the server was stopped.
+for(const url of Object.keys(state.roomLightState||{})){
+  const r=validMap(url)?resolvedMapConfig(url):null;
+  if(!r||r.configuration||!r.warnings.length){
+    const next=RoomLightState.reconcile(state.roomLightState||{},url,r?.configuration);
+    if(JSON.stringify(next)!==JSON.stringify(state.roomLightState)){state.roomLightState=next;save();}
+  }
 }
 setInterval(() => broadcast({ type: "ping" }), 25000);
 // Told to stop (docker stop, Ctrl+C): write a save that is still waiting, then go.
