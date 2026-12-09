@@ -122,5 +122,80 @@
     }
     return out;
   }
-  return Object.freeze({rectangle,outline,withDoor,polygon,dedupe,uncovered});
+  // Browser-side terrain validation mirrors engine/terrain.js; the server remains authoritative.
+  const terrain=(()=>{
+    const MAX_AREAS=64,MAX_POINTS=32,MAX_LABEL=60,EPS=1e-10;
+    const FLAGS=["difficultTerrain","obscured","hazard"];
+    const own=(o,k)=>Object.hasOwn(o,k);
+    function record(o,required,optional=[]){
+      if(!o||typeof o!=="object"||Array.isArray(o)||![Object.prototype,null].includes(Object.getPrototypeOf(o))||
+        required.some(k=>!own(o,k))||Reflect.ownKeys(o).some(k=>!required.includes(k)&&!optional.includes(k)))
+        throw new TypeError("Invalid terrain fields.");
+    }
+    function point(p){
+      record(p,["x","y"]);
+      if(![p.x,p.y].every(n=>Number.isFinite(n)&&n>=0&&n<=1))throw new RangeError("Terrain points must be inside the picture.");
+      return {x:p.x,y:p.y};
+    }
+    const cross=(a,b,c)=>(b.x-a.x)*(c.y-a.y)-(b.y-a.y)*(c.x-a.x);
+    const same=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y)<=EPS;
+    function on(p,a,b){
+      return Math.abs(cross(a,b,p))<=EPS*Math.hypot(b.x-a.x,b.y-a.y)&&
+        p.x>=Math.min(a.x,b.x)-EPS&&p.x<=Math.max(a.x,b.x)+EPS&&
+        p.y>=Math.min(a.y,b.y)-EPS&&p.y<=Math.max(a.y,b.y)+EPS;
+    }
+    function intersects(a,b,c,d){
+      if(on(a,c,d)||on(b,c,d)||on(c,a,b)||on(d,a,b))return true;
+      return (cross(a,b,c)>0)!==(cross(a,b,d)>0)&&(cross(c,d,a)>0)!==(cross(c,d,b)>0);
+    }
+    function edges(poly){return poly.map((a,i)=>[a,poly[(i+1)%poly.length]]);}
+    function polygon(points){
+      if(!Array.isArray(points)||points.length<3||points.length>MAX_POINTS)throw new RangeError("A terrain area needs 3 to 32 points.");
+      const poly=Array.from(points,point),n=poly.length;
+      for(let i=0;i<n;i++)for(let j=i+1;j<n;j++)if(same(poly[i],poly[j]))throw new RangeError("Terrain points must be distinct.");
+      const sides=edges(poly);
+      for(let i=0;i<n;i++){
+        const [a,b]=sides[i],c=poly[(i+2)%n];
+        if(on(c,a,b)||on(a,b,c))throw new RangeError("Terrain edges must not overlap.");
+        for(let j=i+1;j<n;j++){
+          if(j===i+1||i===0&&j===n-1)continue;
+          if(intersects(a,b,...sides[j]))throw new RangeError("Terrain edges must not cross or touch each other.");
+        }
+      }
+      const area=sides.reduce((sum,[a,b])=>sum+a.x*b.y-a.y*b.x,0);
+      if(Math.abs(area)<=EPS)throw new RangeError("A terrain area must have a nonzero area.");
+      return poly;
+    }
+    function validate(areas){
+      if(!Array.isArray(areas)||areas.length>MAX_AREAS)throw new RangeError("A room holds at most 64 terrain areas.");
+      return Array.from(areas,a=>{
+        record(a,["points",...FLAGS],["label"]);
+        const out={points:polygon(a.points)};
+        if(own(a,"label")){
+          if(typeof a.label!=="string"||a.label.length>MAX_LABEL||/[\x00-\x1f\x7f]/.test(a.label))throw new TypeError("A terrain label must be at most 60 characters on one line.");
+          if(a.label.trim())out.label=a.label.trim();
+        }
+        for(const k of FLAGS){
+          if(typeof a[k]!=="boolean")throw new TypeError("Terrain properties must be true or false.");
+          out[k]=a[k];
+        }
+        if(!FLAGS.some(k=>out[k]))throw new RangeError("A terrain area needs at least one property.");
+        return out;
+      });
+    }
+    function contains(poly,p){
+      let inside=false;
+      for(const [a,b] of edges(poly)){
+        if(on(p,a,b))return true;
+        if((a.y>p.y)!==(b.y>p.y)&&p.x<(b.x-a.x)*(p.y-a.y)/(b.y-a.y)+a.x)inside=!inside;
+      }
+      return inside;
+    }
+    function areasAt(areas,at){
+      const p=point(at);
+      return validate(areas).flatMap((a,index)=>contains(a.points,p)?[index]:[]);
+    }
+    return Object.freeze({validate,contains});
+  })();
+  return Object.freeze({rectangle,outline,withDoor,polygon,dedupe,uncovered,terrain});
 });
