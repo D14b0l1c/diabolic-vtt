@@ -220,6 +220,8 @@ Use **Show drawing geometry** to temporarily hide walls, doors, windows, lights 
 
 While tracing a wall chain with Wall (W), choose **Close wall chain** after at least two segments to connect the last corner to the first, using the current wall kind. Existing covered portions are kept, and the closing edit is one undo step; a short closing line or a room-limit violation is refused. Turn on **Show unconnected wall ends** to mark loose wall endpoints with amber rings and count them. Exact joins to another wall, door or window, including T junctions, count as connected. These are geometric clues, not errors: an outdoor wall may intentionally end in open ground. The markers respect the wall visibility filter and do not change the drawing, door or light IDs, saved configuration or player vision. The existing Check this room gap warnings still apply.
 
+Use **Previous room** or **Next room** beside Edit walls and lights to step through every map in the campaign's map-list order, with the current position shown as Room 3 of 21, for example. These buttons do not wrap, move heroes, save drawings or depend on the setup report's filters or sort order. A clean editor closes before moving; open the next room's editor to continue tracing once its picture is ready. Finish or close a dirty or conflicted drawing, resolve a recovery draft, or let a pending save or alignment finish before using these buttons. Navigation changes no geometry, IDs or undo history and is available only to the DM.
+
 ## Limits
 
 These are the limits described in [Vision engine](vision-engine.md).

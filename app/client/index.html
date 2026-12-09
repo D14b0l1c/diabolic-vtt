@@ -307,6 +307,12 @@
           <div><button id="sketchUndo" class="mini" type="button" disabled>Remove last</button> <button id="sketchClear" class="mini" type="button" disabled>Clear all</button> <button id="sketchRemove" class="mini" type="button" disabled>Remove selected</button></div></div>
         <!-- the DM's wall, door and light editor (map-editor.js) -->
         <div id="mapEditor">
+          <div id="mapEditorRoomNav" role="group" aria-label="Navigate rooms" hidden>
+            <button id="mapEditorPreviousRoom" class="mini" type="button" disabled>Previous room</button>
+            <button id="mapEditorNextRoom" class="mini" type="button" disabled>Next room</button>
+            <small id="mapEditorRoomPosition" role="status"></small>
+            <small id="mapEditorRoomNavNote" role="status"></small>
+          </div>
           <button id="mapEditorOpen" class="mini" disabled>Edit walls and lights</button>
           <small id="mapEditorNotice" role="status"></small>
           <button id="mapEditorCopyDrawing" class="mini" type="button" hidden>Copy my drawing</button>
