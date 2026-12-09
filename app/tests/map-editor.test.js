@@ -2361,3 +2361,43 @@ test("Find item button and Enter select geometry and show its number separately 
  p.panel.dispatch({type:"find",value:"Door 99"});assert.match(p.part("Message").textContent,/does not exist/);
  assert.equal(p.part("SelectedNumber").textContent,"Door 1");assert.equal(p.panel.dirty(),false);
 });
+
+test("revision follows the read used for live door reconciliation and successful save replies",async()=>{
+ const srv=server(liveDoorSetup()),fetch=srv.fetch;
+ let revision="a".repeat(64),nextRevision="c".repeat(64);
+ srv.fetch=async(url,o)=>{
+  if(o?.method==="POST")assert.equal(JSON.parse(o.body).revision,revision);
+  const r=await fetch(url,o);
+  if(r.ok&&o?.method==="POST")revision=nextRevision;
+  return {...r,json:async()=>({...await r.json(),revision})};
+ };
+ const h=hosted(srv);await h.panel.open();assert.equal(h.panel.session.revision,revision);
+ h.panel.dispatch({type:"ambient",value:"dim"});
+ revision="b".repeat(64);srv.configuration.vision.doors[0].state="open";
+ assert.equal(await h.panel.save(true),true);
+ assert.equal(srv.configuration.vision.doors[0].state,"open");
+ assert.equal(srv.requests.at(-1).body.revision,"b".repeat(64));
+ assert.equal(h.panel.session.revision,nextRevision);
+ assert.equal(h.panel.dirty(),false);
+});
+test("409 revision conflict preserves drawing and exact server message for either save",async()=>{
+ for(const keep of [false,true]){
+  const srv=server(liveDoorSetup()),fetch=srv.fetch,revision="a".repeat(64);
+  const words="This room was changed elsewhere. Reopen the editor before saving.";
+  srv.fetch=async(url,o)=>{
+   if(o?.method==="POST"){
+    assert.equal(JSON.parse(o.body).revision,revision);
+    return {ok:false,status:409,text:async()=>words};
+   }
+   const r=await fetch(url,o);return {...r,json:async()=>({...await r.json(),revision})};
+  };
+  const h=hosted(srv);await h.panel.open();h.panel.dispatch({type:"ambient",value:"dim"});
+  const before=h.S().doc;assert.equal(await h.panel.save(keep),false);
+  assert.equal(h.S().doc,before);assert.equal(h.panel.dirty(),true);assert.equal(h.open,true);
+  assert.equal(Editor.status(h.S()).warning,words);assert.deepEqual(h.asked,[]);
+ }
+});
+test("older server without revision omits it from saves",async()=>{
+ const srv=server(null),h=hosted(srv);await h.panel.open();h.panel.dispatch({type:"ambient",value:"dim"});
+ assert.equal(await h.panel.save(true),true);assert.equal(Object.hasOwn(srv.requests.at(-1).body,"revision"),false);
+});

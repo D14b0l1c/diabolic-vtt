@@ -749,9 +749,10 @@
       if(!r.ok)throw Error((await r.text()).trim()||"The room's setup could not be read.");
       return r.json();
     }
-    async function post(url,configuration){
-      const r=await host.fetch("/api/map-configuration",{method:"POST",headers:{"Content-Type":"application/json",...host.headers()},body:JSON.stringify({type:"save",url,configuration})});
-      if(!r.ok)throw Error((await r.text()).trim()||"The server refused the save.");
+    const revisionOf=v=>typeof v?.revision==="string"&&/^[a-f0-9]{64}$/i.test(v.revision)?v.revision:undefined;
+    async function post(url,configuration,revision){
+      const r=await host.fetch("/api/map-configuration",{method:"POST",headers:{"Content-Type":"application/json",...host.headers()},body:JSON.stringify({type:"save",url,configuration,revision})});
+      if(!r.ok){const e=Error((await r.text()).trim()||"The server refused the save.");e.status=r.status;throw e;}
       return r.json();
     }
     // Compare canonical saved snapshots, not the working drawing. Door state and the
@@ -796,12 +797,13 @@
     async function prepare(s){
       const v=await load(s.url);
       receive(s,v.configuration||null,true);
-      if(c.session===s)c.latest={url:s.url,configuration:v.configuration||null};
+      s.revision=revisionOf(v);
+      if(c.session===s)c.latest={url:s.url,configuration:v.configuration||null,revision:revisionOf(v)};
       // Never silently remove a door added elsewhere or resurrect one removed elsewhere.
       const local=doorMap(s.S.doc.current),remote=doorMap(s.remote);
       for(const id of remote.keys())if(!local.has(id)&&!s.touched.has(id))throw Error("A door was added elsewhere. Reopen the editor before saving.");
       for(const id of local.keys())if(!remote.has(id)&&!s.touched.has(id))throw Error("A door was removed elsewhere. Reopen the editor before saving.");
-      return envelope(s);
+      return {configuration:envelope(s),revision:s.revision};
     }
     // What is saved: the editor's walls, doors, windows and lights, and the grid calibration exactly as the server holds
     // it now (the alignment tools own it; the editor never changes it).
@@ -821,9 +823,9 @@
       try{
         const v=await load(url);
         if(host.viewMap()!==url||!dm())return false;
-        c.latest={url,configuration:v.configuration||null};
+        c.latest={url,configuration:v.configuration||null,revision:revisionOf(v)};
         const S=start(v.configuration,url,readPreferences());
-        c.session={url,S,saving:false,remote:S.doc.current,touched:new Set(),external:false};
+        c.session={url,S,saving:false,remote:S.doc.current,touched:new Set(),external:false,revision:revisionOf(v)};
         host.opened(true);
         return true;
       }catch(e){c.notice="The editor could not open. "+plain(e);return false;}
@@ -841,9 +843,10 @@
       if(!dm()||!s||s.saving)return false;
       s.saving=true;draw();
       try{
-        const configuration=await prepare(s);
-        const v=await post(s.url,configuration);
-        c.latest={url:s.url,configuration:v&&v.configuration||configuration};
+        const {configuration,revision}=await prepare(s);
+        const v=await post(s.url,configuration,revision);
+        s.revision=revisionOf(v);
+        c.latest={url:s.url,configuration:v&&v.configuration||configuration,revision:revisionOf(v)};
         s.S=saved(s.S);s.saving=false;
         s.remote=Core.create(v&&v.configuration||configuration).current;s.touched.clear();s.external=false;
         if(c.session===s)c.notice="";
@@ -854,7 +857,7 @@
         if(host.viewMap()===s.url)host.refreshPanel(s.url);
         return true;
       }catch(e){ // refused: stay in the editor with the server's words
-        s.saving=false;s.S={doc:s.S.doc,ui:{...s.S.ui,message:"Not saved. "+plain(e)}};draw();
+        s.saving=false;s.S={doc:s.S.doc,ui:{...s.S.ui,message:e.status===409?plain(e):"Not saved. "+plain(e)}};draw();
         return false;
       }
     };
@@ -885,7 +888,7 @@
         const keep=c.dirty()&&host.confirm("The room changed while you were editing walls and lights. OK: save your changes for the room you were editing. Cancel: throw them away.");
         c.notice="";left=true;
         c.close();
-        if(keep)prepare(s).then(configuration=>post(s.url,configuration)).then(()=>{c.notice="Walls and lights saved for the room you left.";},e=>{c.notice="Your changes for the room you left were not saved. "+plain(e);}).then(draw);
+        if(keep)prepare(s).then(({configuration,revision})=>post(s.url,configuration,revision)).then(()=>{c.notice="Walls and lights saved for the room you left.";},e=>{c.notice="Your changes for the room you left were not saved. "+plain(e);}).then(draw);
       }
       if(c.shown===url)return;
       c.shown=url;
@@ -897,9 +900,9 @@
     // their own.
     c.configurationLoaded=(url,v)=>{
       if(!dm())return;
-      c.latest=v?{url,configuration:v.configuration||null}:null;
+      c.latest=v?{url,configuration:v.configuration||null,revision:revisionOf(v)}:null;
       const s=c.session;
-      if(v&&s&&s.url===url&&!s.saving)try{receive(s,v.configuration||null);}catch(e){c.notice="The changed room could not be read. "+plain(e);}
+      if(v&&s&&s.url===url&&!s.saving)try{receive(s,v.configuration||null);s.revision=revisionOf(v);}catch(e){c.notice="The changed room could not be read. "+plain(e);}
       draw();
     };
     // The room check is worked out again only when what it looked at changed: the document, the grid or the arrival points.
@@ -950,8 +953,8 @@
         const i=doc.current.doorIds.indexOf(id);
         if(i<0)return false;
         doc=change(doc,doc.current.vision.doors[i]);
-        const sent={...Core.toEnvelope(doc,url)},v=await post(url,sent);
-        c.latest={url,configuration:v&&v.configuration||sent};c.notice="";
+        const sent={...Core.toEnvelope(doc,url)},v=await post(url,sent,c.latest.revision);
+        c.latest={url,configuration:v&&v.configuration||sent,revision:revisionOf(v)};c.notice="";
         return true;
       }catch(e){c.notice=refused+plain(e);return false;}
       finally{c.busy=false;draw();}
