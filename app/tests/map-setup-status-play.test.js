@@ -15,8 +15,8 @@ const { DM, HALL, OTHER, seg, envelope, fixture } = require("./darkness-kit.js")
 const tiny = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAFklEQVR4nGOsMDrBwMDAxMDAwMDAAAARMgF27jm9cAAAAABJRU5ErkJggg==", "base64"); // a whole 2 x 2 PNG
 const NOBODY = [["a player", { "X-Role": "player", "X-Name": "Player One" }], ["a player under the DM's name", { "X-Role": "player", "X-Name": "Test DM" }],
   ["a DM who is not connected", { "X-Role": "dm", "X-Name": "Somebody Else" }], ["a request with no name", { "X-Role": "dm" }], ["a request with no headers", {}]];
-const KEYS = ["grid", "outerWalls", "innerWalls", "doors", "lights", "ambient", "oneWay", "vision", "pins", "areas"];
-const NOT_SET = KEYS.map(key => ({ key, done: false, count: 0, note: ({
+const KEYS = ["grid", "outerWalls", "innerWalls", "doors", "lights", "ambient", "oneWay", "vision", "pins", "areas", "terrain"];
+const NOT_SET = KEYS.map(key => key === "terrain" ? { key, done: false, count: null, note: "The saved terrain cannot be checked without a readable room setup." } : ({ key, done: false, count: 0, note: ({
   grid: "No usable grid size is recorded.", vision: "Vision is not on.", pins: "0 pins recorded.", areas: "0 hand-made areas recorded."
 })[key] || "Not set up yet" }));
 // The hall: walls on all four picture edges, two walls inside (one of them one-way), a locked door, a secret door and a light.
@@ -65,7 +65,7 @@ test("the DM is told every map in the order of the map list, with the steps of a
   // the hall: 1000 x 1000 with the 20 squares across the DM chose
   const [start, other, cellar] = answer.maps.map(m => m.steps), state = f.watcher.state();
   assert.deepEqual(start.map(s => [s.key, s.done, s.count]), [["grid", true, 1], ["outerWalls", true, 4], ["innerWalls", true, 2], ["doors", true, 2], ["lights", true, 1],
-    ["ambient", true, 1], ["oneWay", true, 1], ["vision", true, 1], ["pins", true, 2], ["areas", true, 1]]);
+    ["ambient", true, 1], ["oneWay", true, 1], ["vision", true, 1], ["pins", true, 2], ["areas", true, 1], ["terrain", false, 0]]);
   assert.equal(byKey(start).doors.note, "2 doors recorded, including 1 locked and 1 secret.");
   assert.equal(byKey(start).ambient.note, "Light in the room is set to dim.");
   assert.deepEqual(start, Status.status({ map: HALL, config: hall(), grid: { width: 1000, height: 1000, squaresAcross: 20 }, visionEnabled: true, pins: state.pins[HALL], areas: state.revealAreas[HALL] }).steps,
@@ -73,7 +73,7 @@ test("the DM is told every map in the order of the map list, with the steps of a
   // a room nobody set up, and an uploaded picture with a saved setup but no grid size recorded for it
   assert.deepEqual(other, NOT_SET);
   assert.deepEqual(cellar.map(s => [s.key, s.done, s.count]), [["grid", false, 0], ["outerWalls", false, 0], ["innerWalls", false, 0], ["doors", false, 0], ["lights", false, 0],
-    ["ambient", true, 1], ["oneWay", false, 0], ["vision", false, 0], ["pins", false, 0], ["areas", false, 0]]);
+    ["ambient", true, 1], ["oneWay", false, 0], ["vision", false, 0], ["pins", false, 0], ["areas", false, 0], ["terrain", false, 0]]);
   assert.deepEqual(byKey(cellar).oneWay, { key: "oneWay", done: false, count: 0, note: "Not needed for this room", notNeeded: true });
   assert.deepEqual(answer.summary, { maps: [{ map: HALL, done: 10, total: 10 }, { map: OTHER, done: 0, total: 10 }, { map: own, done: 1, total: 9 }], done: 11, total: 29 });
   assert.deepEqual(answer.summary, Status.summary(answer.maps));
@@ -138,8 +138,8 @@ test("a damaged setup leaves dependent steps not set up and independent steps in
 const client = path.join(__dirname, "..", "client");
 const read = name => fs.readFileSync(path.join(client, name), "utf8");
 const html = read("index.html"), source = read("map-setups.js"), css = read("style.css");
-const HEADINGS = ["Grid", "Outer walls", "Inner walls", "Doors", "Lights", "Room light", "One-way", "Vision", "Pins", "Areas"];
-const SHORT_HEADINGS = ["Grid", "Outer", "Inner", "Doors", "Lights", "Light", "1-way", "Vision", "Pins", "Areas"];
+const HEADINGS = ["Grid", "Outer walls", "Inner walls", "Doors", "Lights", "Room light", "One-way", "Vision", "Pins", "Areas", "Terrain"];
+const SHORT_HEADINGS = ["Grid", "Outer", "Inner", "Doors", "Lights", "Light", "1-way", "Vision", "Pins", "Areas", "Terrain"];
 const vision = more => ({ ambient: "dark", walls: [], doors: [], windows: [], lights: [], ...more });
 // Three rooms as the server would tell them: one nearly done, one whose walls and pins cannot be judged, one not set up.
 const ROOMS = [
@@ -154,16 +154,16 @@ test("the words: the columns, a cell, a row's last cell and the line under the t
   assert.deepEqual(UI.STEPS.map(s => s[1]), HEADINGS);
   assert.deepEqual(UI.SHORT_HEADINGS, SHORT_HEADINGS);
   const cells = ROOMS.map(s => s.steps.map(x => UI.cell(x).text));
-  assert.deepEqual(cells[0], ["✓", "– 2 of 4", "✓ 2", "✓ 1", "–", "✓", "✓ 1", "✓", "✓ 1", "–"]);
-  assert.deepEqual(cells[1], ["–", "?", "?", "–", "–", "✓", "–", "–", "?", "–"]);
-  assert.deepEqual(cells[2], KEYS.map(() => "–"));
+  assert.deepEqual(cells[0], ["✓", "– 2 of 4", "✓ 2", "✓ 1", "–", "✓", "✓ 1", "✓", "✓ 1", "–", "–"]);
+  assert.deepEqual(cells[1], ["–", "?", "?", "–", "–", "✓", "–", "–", "?", "–", "–"]);
+  assert.deepEqual(cells[2], KEYS.map(key => key === "terrain" ? "?" : "–"));
   assert.deepEqual(UI.cell({ key: "outerWalls", done: true, count: 4, note: "4 of 4 picture edges have walls." }), { text: "✓ 4 of 4", title: "4 of 4 picture edges have walls." });
   assert.deepEqual(UI.cell(ROOMS[1].steps[1]), { text: "?", title: "A usable grid is needed to judge picture edges." });
   assert.deepEqual(UI.cell(ROOMS[2].steps[0]), { text: "–", title: "No usable grid size is recorded." });
   for (const odd of [undefined, null, {}, { key: "doors", done: true }, { key: "doors", done: true, count: -1 }, { key: "doors", done: true, count: "3", note: 5 }]) assert.deepEqual(UI.cell(odd), { text: "?", title: "" });
   assert.deepEqual([UI.progress({ done: 3, total: 10 }), UI.progress({ done: 0, total: 0 }), UI.progress(null), UI.progress({ done: "3", total: 10 })], ["3 of 10", "0 of 0", "", ""]);
   assert.equal(UI.overall(ANSWER), "Overall: 8 of 27 steps done in 3 rooms. A ? is a step that could not be checked; it is not counted.");
-  assert.equal(UI.overall({ maps: [ANSWER.maps[2]], summary: Status.summary([ROOMS[2]]) }), "Overall: 0 of 10 steps done in 1 room.");
+  assert.equal(UI.overall({ maps: [ANSWER.maps[2]], summary: Status.summary([ROOMS[2]]) }), "Overall: 0 of 10 steps done in 1 room. A ? is a step that could not be checked; it is not counted.");
   for (const none of [null, {}, { maps: [], summary: { maps: [], done: 0, total: 0 } }]) assert.equal(UI.overall(none), "This game has no maps.");
 });
 
@@ -209,13 +209,13 @@ test("Check room setups asks as the DM and builds the table from the answer: a r
   assert.deepEqual(p.calls, [{ url: "/api/map-setups/status", method: "GET", headers: { "X-Role": "dm", "X-Name": "Test DM" } }]);
   assert.deepEqual(p.words(), [
     ["Room", ...SHORT_HEADINGS, "Done"],
-    ["Hall", "✓", "– 2 of 4", "✓ 2", "✓ 1", "–", "✓", "✓ 1", "✓", "✓ 1", "–", "7 of 10"],
-    ["<b>Crypt</b>", "–", "?", "?", "–", "–", "✓", "–", "–", "?", "–", "1 of 7"],
-    ["Attic", "–", "–", "–", "–", "–", "–", "–", "–", "–", "–", "0 of 10"]]);
-  assert.deepEqual(p.rows().map(tr => tr.children.map(c => c.tag)), [Array(12).fill("th"), ...Array(3).fill(Array(12).fill("td"))]);
+    ["Hall", "✓", "– 2 of 4", "✓ 2", "✓ 1", "–", "✓", "✓ 1", "✓", "✓ 1", "–", "–", "7 of 10"],
+    ["<b>Crypt</b>", "–", "?", "?", "–", "–", "✓", "–", "–", "?", "–", "–", "1 of 7"],
+    ["Attic", "–", "–", "–", "–", "–", "–", "–", "–", "–", "–", "?", "0 of 10"]]);
+  assert.deepEqual(p.rows().map(tr => tr.children.map(c => c.tag)), [Array(13).fill("th"), ...Array(3).fill(Array(13).fill("td"))]);
   assert.deepEqual(p.rows()[0].children.map(c => c.title), ["Room", ...HEADINGS, "Done"]);
   // each step's cell carries the module's note as its title
-  for (const [i, room] of ROOMS.entries()) assert.deepEqual(p.rows()[i + 1].children.slice(1, 11).map(c => c.title), room.steps.map(s => s.note));
+  for (const [i, room] of ROOMS.entries()) assert.deepEqual(p.rows()[i + 1].children.slice(1, 12).map(c => c.title), room.steps.map(s => s.note));
   assert.equal(p.rows()[2].children[2].title, "A usable grid is needed to judge picture edges.");
   assert.equal(p.rows()[3].children[1].title, "No usable grid size is recorded.");
   assert.equal(p.line(), UI.overall(ANSWER));
@@ -223,7 +223,7 @@ test("Check room setups asks as the DM and builds the table from the answer: a r
   // pressed again: the table is made again from the new answer, not added to
   p.answer = [200, { maps: [ANSWER.maps[2]], summary: Status.summary([ROOMS[2]]) }];
   await p.press();
-  assert.deepEqual([p.calls.length, p.rows().length, p.line()], [2, 2, "Overall: 0 of 10 steps done in 1 room."]);
+  assert.deepEqual([p.calls.length, p.rows().length, p.line()], [2, 2, "Overall: 0 of 10 steps done in 1 room. A ? is a step that could not be checked; it is not counted."]);
 });
 
 test("a room's name views that map the way the map list does, and is plain text where the page cannot", async () => {
@@ -261,7 +261,7 @@ test("a refusal is one sentence and no table; an answer that is not the expected
   // a row with steps missing and no summary: "?" where nothing is known
   const q = page({ answer: [200, { maps: [{ map: "/a", name: "Hall", steps: [ROOMS[0].steps[0]] }, null] }] });
   await q.press();
-  assert.deepEqual(q.words()[1], ["Hall", "✓", ...Array(9).fill("?"), ""]);
+  assert.deepEqual(q.words()[1], ["Hall", "✓", ...Array(10).fill("?"), ""]);
   assert.equal(q.rows().length, 2);
   const player = page({ dm: false });
   await player.press();
@@ -276,6 +276,29 @@ test("a saved room without walls shows the One-way note and excludes that step f
   assert.deepEqual(UI.cell(byKey(room.steps).oneWay), { text: "–", title: "Not needed for this room" });
   const oneWay = p.rows()[1].children[1 + KEYS.indexOf("oneWay")];
   assert.deepEqual([oneWay.textContent, oneWay.title], ["–", "Not needed for this room"]);
-  assert.equal(p.words()[1][11], "2 of 9");
+  assert.equal(p.words()[1][12], "2 of 9");
   assert.equal(p.line(), "Overall: 2 of 9 steps done in 1 room.");
+});
+
+test("saved terrain and wall properties reach the DM table without another column for walls", async t => {
+  const f = await fixture(t, { configuration: null });
+  const terrain = [{ points: [{x:.1,y:.1},{x:.3,y:.1},{x:.2,y:.3}], difficultTerrain:true, hazard:true, obscured:false }];
+  const configuration = hall();
+  configuration.vision.walls[0].blocksSight = false;
+  configuration.vision.walls[4].blocksMovement = false;
+  configuration.terrain = terrain;
+  await f.config({ type:"save", url:HALL, configuration });
+  const answer = await told(f), s = byKey(answer.maps[0].steps);
+  assert.equal(s.outerWalls.note,"4 of 4 picture edges have walls. 1 wall stops movement only.");
+  assert.equal(s.innerWalls.note,"1 inner wall recorded. 1 sight-only wall (not counted).");
+  assert.equal(s.innerWalls.count,1);
+  assert.deepEqual(answer.maps[0].steps,Status.status({map:HALL,config:configuration,grid:{width:1000,height:1000,squaresAcross:20}}).steps);
+  assert.deepEqual(s.terrain,{key:"terrain",done:true,count:1,note:"1 terrain area recorded: 1 difficult terrain, 1 hazard, 0 obscured."});
+  const p = page({answer:[200,answer]});
+  await p.press();
+  const col = 1 + KEYS.indexOf("terrain"), row = p.rows()[1];
+  assert.equal(p.rows()[0].children[col].textContent,"Terrain");
+  assert.deepEqual([row.children[col].textContent,row.children[col].title],["✓ 1",s.terrain.note]);
+  assert.equal(p.rows()[2].children[col].textContent,"?");
+  assert.equal(p.calls.length,1);
 });

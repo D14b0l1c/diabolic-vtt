@@ -8,7 +8,7 @@
   else root.MapSetupStatus=factory(root.Vision,root.MapGrid,root.MapConfiguration,root.MapPins,root.RevealAreas,root.VisionCheck);
 })(typeof globalThis==="object"?globalThis:this,function(Vision,MapGrid,Configuration,Pins,Areas,Check){
   "use strict";
-  const KEYS=Object.freeze(["grid","outerWalls","innerWalls","doors","lights","ambient","oneWay","vision","pins","areas"]);
+  const KEYS=Object.freeze(["grid","outerWalls","innerWalls","doors","lights","ambient","oneWay","vision","pins","areas","terrain"]);
   const own=(v,k)=>Object.hasOwn(v,k);
   const plain=v=>!!v&&typeof v==="object"&&!Array.isArray(v)&&[Object.prototype,null].includes(Object.getPrototypeOf(v));
   const mapName=v=>typeof v==="string"&&v.length&&!/[\x00-\x1f\x7f]/.test(v)&&!own(Object.prototype,v)&&v!=="prototype"?v:null;
@@ -23,10 +23,10 @@
     // No synthetic ambient value is supplied: validateConfig requires it.
     if(own(config,"vision")||own(config,"version")){
       const saved=Configuration.validateEnvelope(config,map);
-      return {vision:saved.vision,calibration:saved.grid};
+      return {vision:saved.vision,calibration:saved.grid,terrain:saved.terrain??[]};
     }
     const vision=Vision.validateConfig(config);
-    return {vision,calibration:undefined};
+    return {vision,calibration:undefined,terrain:[]};
   }
   function readGrid(grid,calibration){
     if(!plain(grid))throw Error("Missing grid dimensions");
@@ -146,8 +146,8 @@
       if(!plain(input))return notSet(map);
       map=mapName(input.map);
       if(map===null)return notSet(map);
-      let v,calibration;
-      try{({vision:v,calibration}=readConfig(input.config,map));}catch{}
+      let v,calibration,terrain;
+      try{({vision:v,calibration,terrain}=readConfig(input.config,map));}catch{}
       let g=null;
       try{g=readGrid(input.grid,calibration);}catch{}
       const gridStep=step("grid",!!g,g?1:0,g?"A usable grid size is recorded.":"No usable grid size is recorded.");
@@ -155,17 +155,22 @@
       const vision=enabled===undefined||typeof enabled==="boolean"?step("vision",enabled===true,enabled===true?1:0,enabled===true?"Vision is on.":"Vision is not on."):unknown("vision","The saved vision switch cannot be read.");
       const pins=countList("pins",input.pins,x=>Pins.validate(x),"pin"),areas=countList("areas",input.areas,x=>Areas.validate(x),"hand-made area");
       if(!v){
-        const independent={grid:gridStep,vision,pins,areas};
+        const independent={grid:gridStep,vision,pins,areas,terrain:unknown("terrain","The saved terrain cannot be checked without a readable room setup.")};
         return {map,steps:notSet(map).steps.map(s=>independent[s.key]||s)};
       }
+      // Physical boundaries stop movement. Keep sight-only lines for notes
+      // and the independent One-way step, never for perimeter completion.
+      const walls=v.walls.filter(w=>w.blocksMovement!==false);
+      const sightOnly=v.walls.filter(w=>w.blocksMovement===false);
       let outer,inner;
       if(!g){
-        const boundaries=v.walls.length||v.windows.length;
+        const boundaries=walls.length||v.windows.length;
         outer=boundaries?unknown("outerWalls","A usable grid is needed to judge picture edges."):step("outerWalls",false,0,"No outer walls are recorded.");
         inner=boundaries?unknown("innerWalls","A usable grid is needed to distinguish inner walls."):amount("innerWalls",0,"inner wall");
       }else{
         const edges=new Set(),outerWalls=new Set(),outerWindowSet=new Set();
-        for(const w of v.walls){
+        const outerSight=new Set(sightOnly.filter(w=>edgeNames(w,g).length));
+        for(const w of walls){
           const sides=edgeNames(w,g);
           if(sides.length)outerWalls.add(w);
           for(const side of sides)edges.add(side);
@@ -177,10 +182,10 @@
         if(edges.size<4)try{
           // Windows are movement boundaries too. Pass them as wall lines
           // here only, so each outer piece retains its original segment.
-          const regions=Check.regions([...v.walls,...v.windows],v.doors);
+          const regions=Check.regions([...walls,...v.windows],v.doors);
           const AREA_EPS=1e-10;
           const outlinePieces=r=>regions.filter(x=>x.group===r.group).flatMap(x=>x.edges.filter(e=>e.outer));
-          const contained=pieces=>v.walls.every(w=>insideOutline(w,pieces,g))&&v.windows.every(w=>insideOutline(w,pieces));
+          const contained=pieces=>walls.every(w=>insideOutline(w,pieces,g))&&v.windows.every(w=>insideOutline(w,pieces));
           let shell=regions.filter(r=>r.outline>=.5-AREA_EPS).reduce((best,r)=>!best||r.outline>best.outline?r:best,null);
           if(shell){
             if(!contained(outlinePieces(shell)))shell=null;
@@ -204,28 +209,43 @@
             // A line inside the outline can also lie in an edge strip.
             outerWalls.clear();
             outerWindowSet.clear();
+            outerSight.clear();
+            for(const w of sightOnly)if(coveredByOutline(w,pieces))outerSight.add(w);
             // A merged piece names only its first source wall. Keep the old
             // attribution rule, and also recognize any fully covered overlap.
-            for(const w of v.walls)if(boundary.has(w)||coveredByOutline(w,pieces))outerWalls.add(w);
+            for(const w of walls)if(boundary.has(w)||coveredByOutline(w,pieces))outerWalls.add(w);
             for(const w of v.windows)if(boundary.has(w)||coveredByOutline(w,pieces))outerWindowSet.add(w);
           }
         }catch{}
         outer=closed?step("outerWalls",true,4,"A closed outer wall is drawn inside the picture edge."):
           step("outerWalls",edges.size===4,edges.size,edges.size+" of 4 picture edges have walls.");
-        inner=amount("innerWalls",v.walls.length-outerWalls.size,"inner wall");
+        inner=amount("innerWalls",walls.length-outerWalls.size,"inner wall");
+        for(const [result,group,nSight,where] of [[outer,walls.filter(w=>outerWalls.has(w)),outerSight.size," near the boundary"],[inner,walls.filter(w=>!outerWalls.has(w)),sightOnly.length-outerSight.size,""]]){
+          const n=group.filter(w=>w.blocksSight===false).length;
+          if(n)result.note+=" "+n+(n===1?" wall stops ":" walls stop ")+"movement only.";
+          if(nSight)result.note+=" "+nSight+(nSight===1?" sight-only wall":" sight-only walls")+where+" (not counted).";
+        }
         const outerWindows=outerWindowSet.size;
         const innerWindows=v.windows.length-outerWindows;
         for(const [result,n,where] of [[outer,outerWindows,"outer"],[inner,innerWindows,"inner"]]){
           if(n)result.note+=" "+n+(n===1?" window is":" windows are")+" in the "+where+" walls.";
         }
       }
+      if(!g&&sightOnly.length)inner.note+=" "+sightOnly.length+(sightOnly.length===1?" sight-only wall":" sight-only walls")+" recorded; location cannot be checked without a usable grid (not counted).";
       const locked=v.doors.filter(d=>d.locked===true).length,secret=v.doors.filter(d=>d.secret===true).length;
       const doors=step("doors",v.doors.length>0,v.doors.length,v.doors.length+(v.doors.length===1?" door":" doors")+" recorded, including "+locked+" locked and "+secret+" secret.");
       const lights=amount("lights",v.lights.length,"light");
       const ambient=step("ambient",true,1,"Light in the room is set to "+v.ambient+".");
       const oneWay=v.walls.length?amount("oneWay",v.walls.filter(w=>w.blocks==="left"||w.blocks==="right").length,"one-way wall"):
         {...step("oneWay",false,0,"Not needed for this room"),notNeeded:true};
-      return {map,steps:[gridStep,outer,inner,doors,lights,ambient,oneWay,vision,pins,areas]};
+      // The saved envelope has already validated terrain and its flags.
+      const terrainStep=terrain.length?step("terrain",true,terrain.length,
+        terrain.length+(terrain.length===1?" terrain area recorded: ":" terrain areas recorded: ")+
+        terrain.filter(a=>a.difficultTerrain).length+" difficult terrain, "+
+        terrain.filter(a=>a.hazard).length+" hazard"+(terrain.filter(a=>a.hazard).length===1?"":"s")+", "+
+        terrain.filter(a=>a.obscured).length+" obscured."):
+        {...step("terrain",false,0,"Not needed for this room"),notNeeded:true};
+      return {map,steps:[gridStep,outer,inner,doors,lights,ambient,oneWay,vision,pins,areas,terrainStep]};
     }catch{return notSet(map);}
   }
   function summary(list){
