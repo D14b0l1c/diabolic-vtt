@@ -36,6 +36,15 @@ function create(){
     const display=n=>String(Number(n.toFixed(2)));
     return "You have moved "+display(feet)+" of your "+display(now.speed)+" feet this turn.";
   }
-  return Object.freeze({reconcile,allowance,add});
+  // An observation, not a move or a turn change. Ignore a stale ledger
+  // entry without creating or modifying any record.
+  function remaining(state,token,who,companionOwner){
+    const now=allowance(state,token,who,companionOwner);
+    if(!now)return null;
+    const old=totals.get(token.map);
+    const feet=old&&old.tracker===now.tracker&&old.entry===now.entry&&old.token===now.token&&old.round===now.round?old.feet:0;
+    return Math.max(0,now.speed-feet);
+  }
+  return Object.freeze({reconcile,allowance,add,remaining});
 }
 module.exports=Object.freeze({create});
