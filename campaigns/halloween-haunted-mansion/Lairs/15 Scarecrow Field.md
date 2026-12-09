@@ -83,7 +83,7 @@ Picture check: the painted figures have plain sack heads, and no moon is drawn, 
   - The answer: when the heroes put out the lights near the door (the porch lantern, if it is lit) and cover or douse their own, a pale doorway glows on the shed wall. Reveal the secret door. It can be opened while it glows.
   - Light again: if any light returns before the door is opened, the doorway fades and the wall is plain once more. A door that has been opened stays an ordinary door. It is not locked.
   - Fair play: darkness alone never starts combat or deals damage. If the table is stuck, give one gentle nudge: a cloud crosses the moon and a faint line shows on the shed wall behind the porch.
-  - Inside: the shed is not drawn (only its roof). Describe a bare plank room with sacks in the south-east corner (columns 8–9, rows 17–19). Nothing the heroes need is kept here.
+  - Inside: the shed is not drawn (only its roof). Describe a bare plank room with straw sacks in the south-east corner (columns 8–9, rows 17–19; DM: they matter, step 6; do not single them out).
 
 ### 4. Trap
 
@@ -103,13 +103,18 @@ A first visit has no trap. The only trap is the Harvest Tripline, on repeat visi
 
 ### 6. Defeat and Essence of Fear
 
-- Do: when all required Scarecrows have fallen, place the Essence beside the last one defeated: a black button sewn to a bundle of whispering straw.
-- Resolve: one Essence of Fear per successful committed group roll. Resolve containment at reunion, following [[Essence]].
+The Essence is trapped in the straw sacks in the hidden shed, columns 8–9, rows 17–19, behind the darkness door (step 3). Inside one sack is a black button sewn to a bundle of whispering straw.
+
+- **Release:** once a hero reaches the shed, they cut the whispering sack open with one action. No check.
+- Heroes can do this at any time during the visit, before, during or after the fight.
+- Nobody leaves until all the Scarecrows are cleared: a hero who goes out through a gate earlier is returned to the nearest open square just inside it (columns 22–24, row 26 for the south gate; columns 17–22, row 2 for the north gap). The DM can lift the seal.
+
+Award one Essence of Fear per successful committed group roll. Resolve containment at reunion (see [[Essence]]).
 
 ### 7. Clue and return
 
 - Clue: an appropriate prop may deliver the next ordered clue only upon a new highest unique bottled milestone. No premature guest identities or storyline revelations. When earned, the clue is at the shed: put it on the porch, columns 11–13, rows 15–16, so no check and no hidden door stands in the way.
-- Exit: the lantern-lit field gate opens to the hall. This is the south gate, columns 22–27, row 27. No gate lantern is drawn: place a token at column 22, row 25 if you want one.
+- Exit: the lantern-lit field gate opens to the hall. This is the south gate, columns 22–27, row 27. No gate lantern is drawn: place a token at column 22, row 25 if you want one. It stays sealed until every Scarecrow falls (step 6).
 - Do: return to [[00 Start]] and follow [[Dungeon Master's Guide]] for reunion, rewards and the clock.
 
 ### 8. Repeat and simultaneous rolls
@@ -133,9 +138,9 @@ North is the top of the original map. Place props and monsters on reachable grid
 | West shed porch (columns 11–14, rows 14–17) and south-west broken fence (columns 13–18, rows 19–23) | First lantern token at column 12, row 15; second at column 15, row 20. |
 | North-east broken fence and crop edge (columns 30–35, rows 6–12) | Third lantern at column 31, row 8; mark up to three connected burning crop squares only with the active twist, away from the sole exit: column 33, row 8; column 34, row 8; column 34, row 9. |
 | North-west diagonal rail (column 17, row 2 down to column 12, row 8) and south-east leaning rail (column 36, row 19 down to column 31, row 23) | Low rails along the corn edge. Heroes see over them. |
-| Shed east wall (between columns 10 and 11, rows 15–16) | Secret door; see step 3. |
+| Shed east wall (between columns 10 and 11, rows 15–16) | Secret door; see step 3. The straw sacks inside the shed (columns 8–9, rows 17–19) hold the Essence (step 6). |
 
-**Run at the table:** Use Lantern Trail to reveal threats or fight directly. Corn Maze does not forcibly split groups. Apply existing fire-spread cap and extinguishing rules. Repeat tripline at the south-west broken fence. Button Essence beside last defeat; the clue, when earned, at the shed porch; south gate returns.
+**Run at the table:** Use Lantern Trail to reveal threats or fight directly. Corn Maze does not forcibly split groups. Apply existing fire-spread cap and extinguishing rules. Repeat tripline at the south-west broken fence. Button Essence in the straw sacks in the hidden shed (columns 8–9, rows 17–19), released at any time; the clue, when earned, at the shed porch; south gate returns.
 
 ## Encounter setup
 
