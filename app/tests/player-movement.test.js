@@ -2,7 +2,6 @@
 const test = require("node:test"), assert = require("node:assert/strict");
 const fs = require("node:fs"), path = require("node:path"), vm = require("node:vm");
 const Movement = require("../engine/movement.js"), MapGrid = require("../engine/map-grid.js");
-const Terrain = require("../engine/terrain"), TerrainCost = require("../engine/terrain-cost");
 const source = fs.readFileSync(path.join(__dirname, "../server.js"), "utf8");
 const client = fs.readFileSync(path.join(__dirname, "../client/app.js"), "utf8");
 function between(s, start, end) {
@@ -18,7 +17,7 @@ function setup(options={}) {
   const state = {tokens:[token],grid:{[map]:10},visionEnabled:{}};
   const broadcasts = [];
   const context = {
-    state, Terrain: {message: args=>Terrain.message(JSON.parse(JSON.stringify(args)))}, TerrainCost: {pathCost: args=>TerrainCost.pathCost(JSON.parse(JSON.stringify(args)))}, Movement: { blocked: args => Movement.blocked(JSON.parse(JSON.stringify(args))) }, MapGrid, Math,
+    state, Movement: { blocked: args => Movement.blocked(JSON.parse(JSON.stringify(args))) }, MapGrid, Math,
     catalog: () => ({maps:[{url:map,width:1000,height:1000,cols:10,custom:true}]}),
     resolvedMapConfig: url => {
       assert.equal(url,map);
@@ -50,9 +49,7 @@ function refused(options={}) {
 }
 function allowed(options={},role="player",target=to) {
   const h=setup(options);
-  const start=pos(h.token), reply=h.move(role,"Mover",target);
-  if(role==="dm"||options.unreadable||options.warnings?.length||options.noGrid||start.x===target.x&&start.y===target.y)assert.equal(reply,undefined);
-  else assert.equal(reply.message,"You moved "+Number((Math.hypot(target.x-start.x,target.y-start.y)*50).toFixed(2))+" feet.");
+  assert.equal(h.move(role,"Mover",target),undefined);
   assert.deepEqual(pos(h.token),target);
 }
 test("player cannot cross a wall; refusal broadcasts unchanged position even with vision off",()=>refused());
