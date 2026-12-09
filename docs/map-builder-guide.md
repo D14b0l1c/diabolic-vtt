@@ -245,6 +245,12 @@ The server checks the straight line to the dropped position, taking the token's 
 
 A token already on a wall can leave it. The DM can move any token freely, as before. Rooms without a readable saved setup or usable grid do not restrict movement.
 
+## Walls that stop sight or movement
+
+Ordinary walls stop both sight (including light) and player movement. A wall can instead stop just one: an iron fence or railing stops movement but lets heroes see through; a curtain or thick fog bank stops sight and light but lets heroes walk through. A wall must stop at least one of the two. One-way walls affect sight and light from one side only; if they stop movement, they stop it from both sides. Doors and windows work as before.
+
+The room check and the room setup table use movement-blocking walls as physical room boundaries. Existing saved walls keep their usual behavior.
+
 ## See the map as a hero
 
 In the **Map** tab, under the vision checkbox, the list **See the map as** holds **Everyone (DM view)** and every hero with a token in the room you are viewing. A hero whose token is hidden or in another room is not listed.
