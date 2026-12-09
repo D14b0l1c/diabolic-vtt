@@ -550,3 +550,13 @@ img.note-img { max-width: 100%; height: auto; border-radius: 4px; }
 #heroPreview { margin-top: 6px; } #heroPreview small { display: block; margin: 4px 0; }
 #heroPreviewPick:focus-visible, #heroPreviewBack:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .token.unseen { opacity: .35; }
+
+/* Live DM lights: numbered markers, no light effects or authored geometry changes. */
+#roomLightMarkers { position:absolute; inset:0; pointer-events:none; z-index:10; }
+#roomLightMarkers[hidden], #roomLightPanel[hidden], #board.map-editing #roomLightMarkers { display:none; }
+.room-light-marker { position:absolute; transform:translate(-50%,-50%); pointer-events:auto; cursor:pointer; min-width:22px; min-height:22px; padding:2px 4px; border:2px solid #ffb020; border-radius:5px; font-size:11px; line-height:1; }
+.room-light-marker.lit { background:#ffb020; color:#191919; }
+.room-light-marker.unlit { background:#222; color:#fff; border-style:dashed; }
+.room-light-marker:focus-visible { outline:2px solid white; }
+#roomLightList > div { display:flex; align-items:center; justify-content:space-between; gap:8px; margin:4px 0; }
+.room-light-actions { display:flex; flex-wrap:wrap; gap:4px; }
