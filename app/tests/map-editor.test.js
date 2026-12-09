@@ -118,16 +118,76 @@ test("light picking has a 20 screen pixel fallback at either zoom, without exten
     assert.equal(click(picked, env, 200 + 25 / z, 250).ui.selection, null);
     const deleting = key(alone, env, "x");
     assert.equal(click(deleting, env, 200 + 25 / z, 250).doc, deleting.doc);
-    assert.equal(vision(click(deleting, env, 200 + 15 / z, 250)).lights.length, 0);
+    assert.equal(click(deleting, env, 200 + 15 / z, 250).doc, deleting.doc);
+    assert.equal(vision(click(deleting, env, 200 + 5 / z, 250)).lights.length, 0);
     const wallDeleted = click(key(S, env, "x"), env, 200, 250 + 15 / z);
     assert.equal(vision(wallDeleted).walls.length, 0);
     assert.equal(vision(wallDeleted).lights.length, 2);
     const moving = send(alone, env, { type: "snap", mode: "none" });
     const moved = drag(moving, env, [200 + 15 / z, 250], [300 + 15 / z, 250]);
     assert.equal(moved.ui.selection.id, "candle");
-    // As with a drag starting on the original dot, the light follows the pointer.
-    near(vision(moved).lights[0].position.x, (300 + 15 / z) / 1000);
+    // The light follows the pointer's displacement, not its absolute position.
+    near(vision(moved).lights[0].position.x, 0.3);
     near(vision(moved).lights[0].position.y, 0.5);
+  }
+});
+
+test("Delete does not remove a light when a wall click narrowly misses", () => {
+  const env=room(1000,500);
+  const stored={version:1,map:URL_START,doorIds:[],lightIds:["candle"],vision:{ambient:"bright",
+    walls:[{a:{x:.1,y:.2},b:{x:.4,y:.2}}],doors:[],windows:[],
+    lights:[{position:{x:.225,y:.25},brightFeet:5,dimFeet:10}]}};
+  const S=fresh(URL_START,stored),D=key(S,env,"x");
+  assert.equal(click(D,env,225,109).doc,D.doc,"nine pixels from wall, sixteen from light");
+  assert.equal(click(S,env,225,110).ui.selection.id,"candle","Select still picks at fifteen pixels");
+  assert.equal(vision(click(D,env,225,100)).walls.length,0);
+  assert.equal(vision(click(D,env,225,125)).lights.length,0);
+});
+
+test("off-dot light drags retain the grab offset at half zoom", () => {
+  const env=room(1000,500,{squareSizePx:50,offsetXPx:0,offsetYPx:0},{x:0,y:0,z:.5});
+  const S=key(click(key(fresh(),env,"l"),env,225,125),env,"v");
+  const pos=state=>vision(state).lights[0].position;
+  const small=drag(S,env,[261,125],[269,125]);
+  assert.equal(small.ui.selection.id,S.ui.selection.id);
+  assert.equal(small.doc,S.doc,"four screen pixels do not cross the square boundary");
+  const below=drag(S,env,[261,125],[267,125]);
+  assert.equal(below.doc,S.doc,"under four screen pixels is only a click");
+  assert.equal(click(S,env,261,125).doc,S.doc);
+  const free=drag(S,env,[263,125],[271,125],{alt:true});
+  near(px(env,pos(free))[0],233);near(px(env,pos(free))[1],125);
+  assert.equal(free.doc.past.length,S.doc.past.length+1);
+  assert.deepEqual(pos(send(free,env,{type:"undo"})),pos(S));
+  const across=drag(S,env,[261,125],[291,125]);
+  near(px(env,pos(across))[0],275);
+  const dot=drag(S,env,[225,125],[275,125]);
+  near(px(env,pos(dot))[0],275);
+});
+
+test("centred lights never snap to picture edges, including partial edge squares", () => {
+  for(const mode of ["crossing","centre"]){
+    const env=room(1000,500,{squareSizePx:50,offsetXPx:0,offsetYPx:0});
+    let S=send(fresh(),env,{type:"outline"});
+    S=send(key(S,env,"l"),env,{type:"snap",mode});
+    for(const [x,y,ex,ey] of [[12,125,25,125],[990,490,975,475],[225,5,225,25],[1000,500,975,475],[0,0,25,25]]){
+      S=click(S,env,x,y);
+      const [ax,ay]=px(env,vision(S).lights.at(-1).position);near(ax,ex);near(ay,ey);
+    }
+    const check=require("../engine/vision-check").check({config:vision(S),grid:env.grid});
+    assert.ok(!check.findings.some(f=>f.code==="light-on-wall"));
+    const partial=room(980,480,{squareSizePx:50,offsetXPx:10,offsetYPx:15});
+    let P=send(key(fresh(),partial,"l"),partial,{type:"snap",mode});
+    P=click(P,partial,2,3);
+    near(px(partial,vision(P).lights[0].position)[0],5);
+    near(px(partial,vision(P).lights[0].position)[1],7.5);
+    P=click(P,partial,980,480);
+    near(px(partial,vision(P).lights[1].position)[0],970);
+    near(px(partial,vision(P).lights[1].position)[1],472.5);
+    P=drag(key(P,partial,"v"),partial,[970,472.5],[1,1]);
+    near(px(partial,vision(P).lights[1].position)[0],5);
+    near(px(partial,vision(P).lights[1].position)[1],7.5);
+    const W=click(click(key(fresh(),env,"w"),env,12,125),env,990,490);
+    assert.deepEqual(vision(W).walls,[{a:{x:0,y:.3},b:{x:1,y:1}}]);
   }
 });
 
