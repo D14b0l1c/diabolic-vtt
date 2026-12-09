@@ -63,6 +63,15 @@
     if(!step||!whole(step.count)||typeof step.done!=="boolean")return "Unknown";
     return step.notNeeded===true?"Not needed":step.done?"Done":"Not done";
   }
+  function stepSummary(answer){
+    const maps=list(answer&&answer.maps).filter(m=>m&&typeof m==="object");
+    const lines=STEPS.map(([key,label])=>{
+      const counts={"Done":0,"Not done":0,"Not needed":0,"Unknown":0};
+      for(const room of maps)counts[stepState(list(room.steps).find(s=>s&&s.key===key))]++;
+      return label+": "+counts.Done+" done, "+counts["Not done"]+" not done, "+counts["Not needed"]+" not needed, "+counts.Unknown+" unknown.";
+    });
+    return ["Step summary (all rooms):",...lines].join("\n");
+  }
   function findingsCell(findings,setupState){
     if(setupState==="missing")return {text:"?",title:"Not set up yet."};
     if(!Array.isArray(findings)||findings.some(f=>!f||typeof f.message!=="string"))return {text:"?",title:"No readable room setup."};
@@ -191,7 +200,7 @@
   }
   function allRoomsReport(answer,filter="all"){
     const maps=list(answer&&answer.maps).filter(m=>m&&typeof m==="object"),sums=list(answer&&answer.summary&&answer.summary.maps);
-    return [[overall(answer),REPORT_WARNING,coverageLine(answer),FINDINGS_EXPLANATION,filterNote(answer,filter)].filter(Boolean).join("\n"),...maps.map(m=>m.findings===null||m.findings===undefined?
+    return [[overall(answer),REPORT_WARNING,coverageLine(answer),stepSummary(answer),FINDINGS_EXPLANATION,filterNote(answer,filter)].filter(Boolean).join("\n"),...maps.map(m=>m.findings===null||m.findings===undefined?
       String(m.name||"")+": "+findingsCell(m.findings,m.setupState).title+(m.setupState==="unreadable"?" (Unreadable)":m.setupState==="missing"?"":" (Setup state unknown)"):
       roomReport(m,sums.find(s=>s&&s.map===m.map),false))].join("\n\n");
   }
@@ -201,7 +210,7 @@
     const unsure=maps.some(m=>STEPS.some(([key])=>cell(list(m&&m.steps).find(s=>s&&s.key===key)).text==="?"));
     return "Overall: "+(progress(sum)||"?")+" steps done in "+rooms(maps.length)+"."+(unsure?" A ? is a step that could not be checked; it is not counted.":"");
   }
-  return Object.freeze({MAX_BYTES,FILE:"map-setups.json",summary,canLoad,question,result,blocked,tooBig,STEPS,SHORT_HEADINGS,cell,stepState,findingsCell,FINDINGS_EXPLANATION,setupStateLabel,coverage,coverageLine,sortedRooms,sortDescription,progress,nextStep,FILTERS,matchesRoom,workRoom,filterNote,roomReport,allRoomsReport,overall});
+  return Object.freeze({MAX_BYTES,FILE:"map-setups.json",summary,canLoad,question,result,blocked,tooBig,STEPS,SHORT_HEADINGS,cell,stepState,stepSummary,findingsCell,FINDINGS_EXPLANATION,setupStateLabel,coverage,coverageLine,sortedRooms,sortDescription,progress,nextStep,FILTERS,matchesRoom,workRoom,filterNote,roomReport,allRoomsReport,overall});
 });
 
 // ---------- the page ----------
@@ -293,11 +302,26 @@
   });
   coverageBar.append(coverageTitle,...coverageButtons,coverageUnknown);control.append(coverageBar);
   const stepNote=make("small","");stepNote.id="mapSetupsStepNote";stepNote.setAttribute("role","status");stepNote.hidden=true;control.append(stepNote);
+  const stepSummaryBox=document.createElement("div"),stepSummaryToggle=make("button","Step summary for every room"),stepSummaryBody=make("div","");
+  stepSummaryToggle.type="button";stepSummaryToggle.className="mini";stepSummaryToggle.setAttribute("aria-expanded","false");
+  stepSummaryBody.id="mapSetupsStepSummary";stepSummaryBody.setAttribute("style","white-space: pre-line;");stepSummaryToggle.setAttribute("aria-controls",stepSummaryBody.id);
+  stepSummaryBox.append(stepSummaryToggle,stepSummaryBody);control.append(stepSummaryBox);
   // Keep the controls outside the sideways-scrolling table in the real page.
   const tableBox=table.parentNode===total.parentNode?table:table.parentNode;
   total.parentNode.insertBefore(control,tableBox);
   label.hidden=true;empty.hidden=true;control.hidden=false;
   let reportAnswer=null,roomRows=[],checkedAnswer=null,sortKey="room",sortReverse=false,sortHeaders=[],openNote=null;
+  function resetStepSummary(){
+    stepSummaryBox.hidden=true;stepSummaryBody.hidden=true;stepSummaryBody.textContent="";
+    stepSummaryToggle.setAttribute("aria-expanded","false");
+  }
+  stepSummaryToggle.onclick=()=>{
+    if(!dm()||check.disabled||!checkedAnswer)return;
+    const show=stepSummaryBody.hidden;
+    stepSummaryBody.hidden=!show;
+    stepSummaryBody.textContent=show?MapSetupsUI.stepSummary(checkedAnswer):"";
+    stepSummaryToggle.setAttribute("aria-expanded",String(show));
+  };
   function closeStepNote(){
     if(openNote)openNote.button.setAttribute("aria-expanded","false");
     openNote=null;stepNote.textContent="";stepNote.hidden=true;
@@ -420,7 +444,7 @@
   function closeAll(){
     allField.hidden=true;allField.value="";allButton.setAttribute("aria-expanded","false");
   }
-  function clearAll(){closeStepNote();reportAnswer=null;checkedAnswer=null;roomRows=[];sortHeaders=[];sortNote.hidden=true;panel.hidden=true;label.hidden=true;control.hidden=!dm();empty.hidden=true;closeAll();updateNavigation();updateCoverage();}
+  function clearAll(){resetStepSummary();closeStepNote();reportAnswer=null;checkedAnswer=null;roomRows=[];sortHeaders=[];sortNote.hidden=true;panel.hidden=true;label.hidden=true;control.hidden=!dm();empty.hidden=true;closeAll();updateNavigation();updateCoverage();}
   clearAll();
   allButton.onclick=()=>{
     if(!dm()||check.disabled||!reportAnswer)return;
@@ -532,7 +556,7 @@
     }
     table.replaceChildren(...rows);
     total.textContent=MapSetupsUI.overall(answer);
-    checkedAnswer=answer;updateNavigation();
+    checkedAnswer=answer;updateNavigation();stepSummaryBox.hidden=!dm()||!checkedAnswer;
     if(maps.length){reportAnswer=answer;panel.hidden=false;control.hidden=false;label.hidden=false;applyFilter();applySort();}
     updateCoverage();
   }
