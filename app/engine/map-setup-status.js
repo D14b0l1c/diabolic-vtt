@@ -42,21 +42,29 @@
   }
   function edgeNames(w,g){
     const {a,b}=w,tx=g.squareSizePx/(2*g.width),ty=g.squareSizePx/(2*g.height);
-    // Both endpoints must be in the same edge strip. Count represented
-    // sides, not closed perimeter coverage; door gaps are legitimate.
+    // Both endpoints must be in the same edge strip, with the line
+    // running along that edge in picture pixels. At 45 degrees prefer
+    // a qualifying horizontal edge so one corner line cannot count twice.
+    // Count represented sides, not closed perimeter coverage.
     const near=(x,y,t)=>Math.max(x,y)<=t+8*Number.EPSILON;
+    const dx=Math.abs(b.x-a.x)*g.width,dy=Math.abs(b.y-a.y)*g.height;
     const edges=[];
-    if(near(a.y,b.y,ty))edges.push("top");
-    if(near(1-a.x,1-b.x,tx))edges.push("right");
-    if(near(1-a.y,1-b.y,ty))edges.push("bottom");
-    if(near(a.x,b.x,tx))edges.push("left");
+    if(!dx&&!dy)return edges;
+    if(dx>=dy){
+      if(near(a.y,b.y,ty))edges.push("top");
+      if(near(1-a.y,1-b.y,ty))edges.push("bottom");
+    }
+    if(dy>=dx&&!edges.length){
+      if(near(1-a.x,1-b.x,tx))edges.push("right");
+      if(near(a.x,b.x,tx))edges.push("left");
+    }
     return edges;
   }
-  // Match the normalized-coordinate tolerance of vision-check's on().
+  // Match the 1e-9 normalized-coordinate node tolerance of regions().
   // Project collinear outer pieces onto the wall and merge their intervals;
   // touching at an endpoint alone, or covering only part, is insufficient.
   function coveredByOutline(w,pieces){
-    const EPS=1e-10,dx=w.b.x-w.a.x,dy=w.b.y-w.a.y,len=Math.hypot(dx,dy);
+    const EPS=1e-9,dx=w.b.x-w.a.x,dy=w.b.y-w.a.y,len=Math.hypot(dx,dy);
     if(!len)return false;
     const ux=dx/len,uy=dy/len,along=p=>(p.x-w.a.x)*ux+(p.y-w.a.y)*uy,
       away=p=>Math.abs((p.x-w.a.x)*uy-(p.y-w.a.y)*ux);
@@ -90,8 +98,9 @@
       }
       return hit;
     };
+    if(coveredByOutline(w,pieces))return true;
     if(!contains(w.a)||!contains(w.b))return false;
-    if(!len||coveredByOutline(w,pieces))return true;
+    if(!len)return true;
     const ux=dx/len,uy=dy/len,cuts=[0,len];
     const cut=t=>{if(t>0&&t<len)cuts.push(t);};
     for(const {a,b} of pieces){
@@ -131,8 +140,9 @@
       const gridStep=step("grid",!!g,g?1:0,g?"A usable grid size is recorded.":"No usable grid size is recorded.");
       let outer,inner;
       if(!g){
-        outer=v.walls.length?unknown("outerWalls","A usable grid is needed to judge picture edges."):step("outerWalls",false,0,"No outer walls are recorded.");
-        inner=v.walls.length?unknown("innerWalls","A usable grid is needed to distinguish inner walls."):amount("innerWalls",0,"inner wall");
+        const boundaries=v.walls.length||v.windows.length;
+        outer=boundaries?unknown("outerWalls","A usable grid is needed to judge picture edges."):step("outerWalls",false,0,"No outer walls are recorded.");
+        inner=boundaries?unknown("innerWalls","A usable grid is needed to distinguish inner walls."):amount("innerWalls",0,"inner wall");
       }else{
         const edges=new Set(),outerWalls=new Set(),outerWindowSet=new Set();
         for(const w of v.walls){
@@ -148,27 +158,32 @@
           // Windows are movement boundaries too. Pass them as wall lines
           // here only, so each outer piece retains its original segment.
           const regions=Check.regions([...v.walls,...v.windows],v.doors);
-          let shell=regions.filter(r=>r.outline>=.5).reduce((best,r)=>!best||r.outline>best.outline?r:best,null);
+          const AREA_EPS=1e-10;
+          const outlinePieces=r=>regions.filter(x=>x.group===r.group).flatMap(x=>x.edges.filter(e=>e.outer));
+          const contained=pieces=>[...v.walls,...v.windows].every(w=>insideOutline(w,pieces));
+          let shell=regions.filter(r=>r.outline>=.5-AREA_EPS).reduce((best,r)=>!best||r.outline>best.outline?r:best,null);
+          if(shell){
+            if(!contained(outlinePieces(shell)))shell=null;
+          }
           // With no picture-edge walls, a smaller island can be the main
           // outline. Compare connected groups, not their individual rooms.
           if(!shell&&edges.size===0){
             const groups=new Map();
             for(const r of regions)if(!groups.has(r.group))groups.set(r.group,r);
             const [largest,next]=[...groups.values()].sort((a,b)=>b.outline-a.outline);
-            if(largest&&largest.outline>=.1&&(!next||largest.outline>=2*next.outline)){
-              const pieces=regions.filter(r=>r.group===largest.group).flatMap(r=>r.edges.filter(e=>e.outer));
+            if(largest&&largest.outline>=.1-AREA_EPS&&(!next||largest.outline>=2*next.outline)){
               // A closed inner room must not hide a gap in a larger shell.
-              if([...v.walls,...v.windows].every(w=>insideOutline(w,pieces)))shell=largest;
+              if(contained(outlinePieces(largest)))shell=largest;
             }
           }
           if(shell){
             closed=true;
-            const pieces=regions.filter(r=>r.group===shell.group).flatMap(r=>r.edges.filter(e=>e.outer));
+            const pieces=outlinePieces(shell);
             const boundary=new Set(pieces.map(e=>e.wall));
             // A merged piece names only its first source wall. Keep the old
             // attribution rule, and also recognize any fully covered overlap.
             for(const w of v.walls)if(boundary.has(w)||coveredByOutline(w,pieces))outerWalls.add(w);
-            for(const w of v.windows)if(boundary.has(w))outerWindowSet.add(w);
+            for(const w of v.windows)if(boundary.has(w)||coveredByOutline(w,pieces))outerWindowSet.add(w);
           }
         }catch{}
         outer=closed?step("outerWalls",true,4,"A closed outer wall is drawn inside the picture edge."):
