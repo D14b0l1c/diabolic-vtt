@@ -16,7 +16,9 @@ const tiny = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAFklEQV
 const NOBODY = [["a player", { "X-Role": "player", "X-Name": "Player One" }], ["a player under the DM's name", { "X-Role": "player", "X-Name": "Test DM" }],
   ["a DM who is not connected", { "X-Role": "dm", "X-Name": "Somebody Else" }], ["a request with no name", { "X-Role": "dm" }], ["a request with no headers", {}]];
 const KEYS = ["grid", "outerWalls", "innerWalls", "doors", "lights", "ambient", "oneWay", "vision", "pins", "areas"];
-const NOT_SET = KEYS.map(key => ({ key, done: false, count: 0, note: "Not set up yet" }));
+const NOT_SET = KEYS.map(key => ({ key, done: false, count: 0, note: ({
+  grid: "No usable grid size is recorded.", vision: "Vision is not on.", pins: "0 pins recorded.", areas: "0 hand-made areas recorded."
+})[key] || "Not set up yet" }));
 // The hall: walls on all four picture edges, two walls inside (one of them one-way), a locked door, a secret door and a light.
 const hall = () => envelope(HALL, { ambient: "dim",
   walls: [seg(0, 0, 1, 0), seg(1, 0, 1, 1), seg(1, 1, 0, 1), seg(0, 1, 0, 0), seg(0.5, 0, 0.5, 0.4), { ...seg(0.5, 0.6, 0.5, 1), blocks: "left" }],
@@ -112,7 +114,7 @@ test("asking writes nothing: the saved game and every other file are byte for by
   assert.equal(JSON.parse(fs.readFileSync(f.file, "utf8")).visionEnabled[OTHER], undefined);
 });
 
-test("a room whose saved setup is damaged reads Not set up yet, and the other rooms are told as before", async t => {
+test("a damaged setup leaves dependent steps not set up and independent steps intact", async t => {
   const f = await fixture(t, { configuration: null });
   await setUp(f);
   const good = await told(f);
@@ -124,11 +126,12 @@ test("a room whose saved setup is damaged reads Not set up yet, and the other ro
     assert.deepEqual(answer.summary, good.summary, damage);
     assert.equal(fs.readFileSync(f.configFile(OTHER), "utf8"), damage, "the damaged file is left as it is");
   }
-  // the hall's own file damaged: its pins, areas and vision switch are still saved, and still it reads Not set up yet
+  // The hall's own file is damaged: its recorded grid, pins, areas and switch remain usable.
   fs.writeFileSync(f.configFile(HALL), "[]");
   const answer = await told(f);
-  assert.deepEqual(answer.maps.map(m => m.steps), [NOT_SET, NOT_SET]);
-  assert.deepEqual(answer.summary, { maps: [{ map: HALL, done: 0, total: 10 }, { map: OTHER, done: 0, total: 10 }], done: 0, total: 20 });
+  const independent = new Set(["grid", "vision", "pins", "areas"]);
+  assert.deepEqual(answer.maps.map(m => m.steps), [NOT_SET.map(s => independent.has(s.key) ? byKey(good.maps[0].steps)[s.key] : s), NOT_SET]);
+  assert.deepEqual(answer.summary, { maps: [{ map: HALL, done: 4, total: 10 }, { map: OTHER, done: 0, total: 10 }], done: 4, total: 20 });
 });
 
 // ---------- the page's file ----------
@@ -156,7 +159,7 @@ test("the words: the columns, a cell, a row's last cell and the line under the t
   assert.deepEqual(cells[2], KEYS.map(() => "–"));
   assert.deepEqual(UI.cell({ key: "outerWalls", done: true, count: 4, note: "4 of 4 picture edges have walls." }), { text: "✓ 4 of 4", title: "4 of 4 picture edges have walls." });
   assert.deepEqual(UI.cell(ROOMS[1].steps[1]), { text: "?", title: "A usable grid is needed to judge picture edges." });
-  assert.deepEqual(UI.cell(ROOMS[2].steps[0]), { text: "–", title: "Not set up yet" });
+  assert.deepEqual(UI.cell(ROOMS[2].steps[0]), { text: "–", title: "No usable grid size is recorded." });
   for (const odd of [undefined, null, {}, { key: "doors", done: true }, { key: "doors", done: true, count: -1 }, { key: "doors", done: true, count: "3", note: 5 }]) assert.deepEqual(UI.cell(odd), { text: "?", title: "" });
   assert.deepEqual([UI.progress({ done: 3, total: 10 }), UI.progress({ done: 0, total: 0 }), UI.progress(null), UI.progress({ done: "3", total: 10 })], ["3 of 10", "0 of 0", "", ""]);
   assert.equal(UI.overall(ANSWER), "Overall: 8 of 27 steps done in 3 rooms. A ? is a step that could not be checked; it is not counted.");
@@ -214,7 +217,7 @@ test("Check room setups asks as the DM and builds the table from the answer: a r
   // each step's cell carries the module's note as its title
   for (const [i, room] of ROOMS.entries()) assert.deepEqual(p.rows()[i + 1].children.slice(1, 11).map(c => c.title), room.steps.map(s => s.note));
   assert.equal(p.rows()[2].children[2].title, "A usable grid is needed to judge picture edges.");
-  assert.equal(p.rows()[3].children[1].title, "Not set up yet");
+  assert.equal(p.rows()[3].children[1].title, "No usable grid size is recorded.");
   assert.equal(p.line(), UI.overall(ANSWER));
   assert.equal(p.el.mapSetupsCheck.disabled, false);
   // pressed again: the table is made again from the new answer, not added to

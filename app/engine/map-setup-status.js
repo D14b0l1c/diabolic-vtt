@@ -146,10 +146,18 @@
       if(!plain(input))return notSet(map);
       map=mapName(input.map);
       if(map===null)return notSet(map);
-      const {vision:v,calibration}=readConfig(input.config,map);
+      let v,calibration;
+      try{({vision:v,calibration}=readConfig(input.config,map));}catch{}
       let g=null;
       try{g=readGrid(input.grid,calibration);}catch{}
       const gridStep=step("grid",!!g,g?1:0,g?"A usable grid size is recorded.":"No usable grid size is recorded.");
+      const enabled=input.visionEnabled;
+      const vision=enabled===undefined||typeof enabled==="boolean"?step("vision",enabled===true,enabled===true?1:0,enabled===true?"Vision is on.":"Vision is not on."):unknown("vision","The saved vision switch cannot be read.");
+      const pins=countList("pins",input.pins,x=>Pins.validate(x),"pin"),areas=countList("areas",input.areas,x=>Areas.validate(x),"hand-made area");
+      if(!v){
+        const independent={grid:gridStep,vision,pins,areas};
+        return {map,steps:notSet(map).steps.map(s=>independent[s.key]||s)};
+      }
       let outer,inner;
       if(!g){
         const boundaries=v.walls.length||v.windows.length;
@@ -217,11 +225,7 @@
       const ambient=step("ambient",true,1,"Light in the room is set to "+v.ambient+".");
       const oneWay=v.walls.length?amount("oneWay",v.walls.filter(w=>w.blocks==="left"||w.blocks==="right").length,"one-way wall"):
         {...step("oneWay",false,0,"Not needed for this room"),notNeeded:true};
-      const enabled=input.visionEnabled;
-      const vision=enabled===undefined||typeof enabled==="boolean"?step("vision",enabled===true,enabled===true?1:0,enabled===true?"Vision is on.":"Vision is not on."):unknown("vision","The saved vision switch cannot be read.");
-      return {map,steps:[gridStep,outer,inner,doors,lights,ambient,oneWay,vision,
-        countList("pins",input.pins,x=>Pins.validate(x),"pin"),
-        countList("areas",input.areas,x=>Areas.validate(x),"hand-made area")]};
+      return {map,steps:[gridStep,outer,inner,doors,lights,ambient,oneWay,vision,pins,areas]};
     }catch{return notSet(map);}
   }
   function summary(list){
