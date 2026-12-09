@@ -51,6 +51,7 @@ Point out what the heroes see. No moon, lantern or mist is drawn on the map; the
 |---|---|---|
 | South opening and gateposts | opening columns 12–14, row 23; posts at column 11 and columns 15–16, rows 21–23 | Where the heroes stand. A low wall runs east from the east post (columns 16–19, row 21). |
 | Paper lantern | token at column 9, row 13 | It swings without wind beside the mosaic. |
+| Funeral urn | column 8, row 10, on its stand | A lidded stone urn. Mention it like any other feature: it matters (step 6), but do not single it out. |
 | Central mosaic and statue | mosaic columns 10–16, rows 10–16; statue columns 13–14, rows 12–14 | A carved square panel with a robed statue in the middle. The mist gathers here. |
 | North stepped pedestal | steps columns 12–15, rows 7–8; plinth columns 13–14, rows 5–6 | Four steps facing south, a platform and a square plinth. |
 | North arch and its steps | arch columns 13–15, rows 1–2; steps columns 13–15, rows 3–4 | A wide open arch in the north wall: the forgotten doorstep. A pale glow shows at column 14, row 3. |
@@ -95,12 +96,18 @@ Roll initiative when hostilities begin. The Banshees stand where you placed them
 
 ### 6. Defeat and Essence of Dread
 
-After all required monsters are defeated, one Essence of Dread per successful committed group roll appears as a tear of cold silver light beside the central statue (column 12, row 13). Resolve containment at reunion (see [[Essence]]). Preserve the original absorbed power.
+The Essence is trapped in the funeral urn on its stand at column 8, row 10. Inside is a tear of cold silver light.
+
+- **Release:** a hero next to the urn spends an action, lifts the lid and quiets the wail with a medium Religion or Investigation check. On a failure the wail holds the lid shut; they can try again.
+- Heroes can do this at any time during the visit, before, during or after the fight.
+- Nobody leaves until all the Banshees are cleared: a hero who goes out through the north arch or the south opening earlier is returned to the nearest open square just inside it (columns 13–15, row 3 at the arch; columns 12–14, row 22 at the south opening). The DM can lift the seal.
+
+Award one Essence of Dread per successful committed group roll. Resolve containment at reunion (see [[Essence]]). Preserve the original absorbed power.
 
 ### 7. Clue and return
 
 - **Clue:** reveal the next ordered clue only at a new highest unique bottled milestone. It rests on the north pedestal plinth (columns 13–14, rows 5–6), reached from the platform at column 12 or column 15, row 6.
-- **Exit:** the lanterns go dark; the passage to the entrance hall reappears through the north arch (columns 13–15, on the line between rows 2 and 3). The arch is open.
+- **Exit:** the lanterns go dark; the passage to the entrance hall reappears through the north arch (columns 13–15, on the line between rows 2 and 3). The arch is open, but it stays sealed until every Banshee falls (step 6).
 
 Return to [[00 Start]].
 
@@ -124,8 +131,9 @@ North is the top of the original map. Place props and monsters on reachable grid
 | North stepped pedestal (columns 12–15, rows 5–8) and statues | The plinth (columns 13–14, rows 5–6) holds the earned clue. Lost locket twist only: the locket is under the one haunted lantern by the mosaic. |
 | Leafless trees (three in round beds) | Trees and monuments can provide cover. |
 | Cracked paving and fallen slabs | Movement obstacles only where marked (columns 17–19, rows 12–14; columns 20–21, rows 18–19), no automatic damage. |
+| Funeral urn on its stand (column 8, row 10) | Low; holds the Essence (step 6). |
 
-**Run at the table:** Distribute rolled Banshees near accessible statue squares. Quiet the lantern, find the locket when applicable, or fight directly. Apply the shared Wail cap and the selected twist. Silver tear beside the central statue (column 12, row 13) after defeat; return through the north arch.
+**Run at the table:** Distribute rolled Banshees near accessible statue squares. Quiet the lantern, find the locket when applicable, or fight directly. Apply the shared Wail cap and the selected twist. Silver tear in the funeral urn (column 8, row 10), released at any time; return through the north arch.
 
 ## Encounter setup
 
