@@ -40,7 +40,7 @@ test("Dash and exact spent feet survive serialization; next round and legacy tur
  assert.equal(ledger.remaining(state,token,"P",h.owner),30);
  assert.equal(ledger.dash(state,token,"P",h.owner),success);
  ledger.restore(state,undefined);
- assert.match(ledger.dash(state,token,"P",h.owner),/next turn/);
+ assert.equal(ledger.dash(state,token,"P",h.owner),"Dash is not ready this turn. Try next turn.");
 });
 test("running server Dash is private, survives restart, and resets on next turn",async t=>{
  const f=await fixture(t,{configuration:null});
