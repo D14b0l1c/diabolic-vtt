@@ -65,6 +65,7 @@ function hosted(srv, options = {}) {
   h.panel = Editor.controller({
     isDM: () => h.dm, viewMap: () => h.url, headers: () => ({ "X-Role": h.dm ? "dm" : "player", "X-Name": "Test DM" }),
     copyText: async text=>{h.copied=text;},
+    ...(options.drafts?{readDraft:k=>options.drafts.get(k),writeDraft:(k,v)=>options.drafts.set(k,v),removeDraft:k=>options.drafts.delete(k)}:{}),
     fetch: srv.fetch, confirm: text => { h.asked.push(text); return h.answers.length ? h.answers.shift() : true; },
     env: () => h.env, render: () => { h.renders++; }, refreshPanel: url => h.refreshed.push(url), opened: on => { h.open = on; }
   });
@@ -2654,4 +2655,37 @@ test("saved finding navigation opens a clean editor, selects by index without an
  h.panel.close();await h.panel.open();srv.configuration.vision.walls.push({a:{x:.1,y:.8},b:{x:.4,y:.8}});
  assert.equal(await h.panel.findFinding(URL_START,"wall",0),false);assert.equal(h.panel.session.external,true);
  h.dm=false;assert.equal(await h.panel.findFinding(URL_START,"wall",0),false);
+});
+
+test("local draft survives reload, restores as one undo step with the same IDs, and clears on save",async()=>{
+ const drafts=new Map(),srv=server(groupSetup()),a=hosted(srv,{drafts});
+ await a.panel.open();a.panel.dispatch({type:"ambient",value:"dim"});
+ const original=a.S().doc.current;assert.equal(drafts.size,1);
+ const b=hosted(srv,{drafts});await b.panel.open();assert.ok(b.panel.session.recovery);
+ assert.equal(b.panel.dirty(),false);assert.equal(await b.panel.save(),false);
+ const count=srv.requests.length;assert.equal(b.panel.restoreDraft(),true);assert.equal(srv.requests.length,count);
+ assert.deepEqual(b.S().doc.current.vision,original.vision);assert.deepEqual(b.S().doc.current.doorIds,original.doorIds);assert.deepEqual(b.S().doc.current.lightIds,original.lightIds);
+ assert.equal(b.S().doc.past.length,1);assert.equal(b.panel.dirty(),true);
+ b.panel.dispatch({type:"undo"});assert.equal(b.panel.dirty(),false);assert.equal(drafts.size,0);
+ b.panel.dispatch({type:"redo"});assert.equal(drafts.size,1);
+ assert.equal(await b.panel.save(true),true);assert.equal(drafts.size,0);
+});
+test("local draft refuses stale geometry but permits copying it; DM-only discard and recovery",async()=>{
+ const drafts=new Map(),srv=server(groupSetup()),a=hosted(srv,{drafts});await a.panel.open();
+ a.panel.dispatch({type:"ambient",value:"dim"});
+ srv.configuration.vision.walls.push({a:{x:.1,y:.8},b:{x:.4,y:.8}});
+ const b=hosted(srv,{drafts});await b.panel.open();const before=b.S().doc;
+ assert.equal(b.panel.restoreDraft(),false);assert.equal(b.S().doc,before);
+ const count=srv.requests.length;assert.equal(await b.panel.copyDraft(),true);
+ assert.equal(require("../engine/map-setup-bundle").unpack(b.copied).entries[0].configuration.vision.ambient,"dim");
+ assert.equal(srv.requests.length,count);
+ b.dm=false;assert.equal(await b.panel.copyDraft(),false);assert.equal(b.panel.discardDraft(),false);b.dm=true;
+ assert.equal(b.panel.discardDraft(),true);assert.equal(drafts.size,0);
+});
+test("local draft reconciles untouched live door states and explicit cancel removes the draft",async()=>{
+ const drafts=new Map(),srv=server(groupSetup()),a=hosted(srv,{drafts});await a.panel.open();
+ a.panel.dispatch({type:"ambient",value:"dim"});srv.configuration.vision.doors[0].state="open";
+ const b=hosted(srv,{drafts});await b.panel.open();assert.equal(b.panel.restoreDraft(),true);
+ assert.equal(b.S().doc.current.vision.doors[0].state,"open");assert.equal(b.S().doc.current.vision.ambient,"dim");
+ assert.equal(b.panel.cancel(),true);assert.equal(drafts.size,0);
 });

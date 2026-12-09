@@ -54,11 +54,13 @@ function regions(walls,doors,windows=[]){
       if(from===to)continue;
       let h=halves.get(from.k+">"+to.k);
       if(!h){
-        const piece={wall:l.wall,door:false,window:false},back={from:to,to:from,piece};
+        const piece={wall:l.wall,door:false,window:false,actualWindow:false,seeThrough:false},back={from:to,to:from,piece};
         h={from,to,piece,twin:back};back.twin=h;from.out.push(h);to.out.push(back);
         halves.set(from.k+">"+to.k,h);halves.set(to.k+">"+from.k,back);
       }
       h.piece.wall??=l.wall;if(l.door)h.piece.door=true;if(l.window||l.wall?.blocksSight===false)h.piece.window=true;
+      if(l.window)h.piece.actualWindow=true;
+      if(l.wall?.blocksSight===false)h.piece.seeThrough=true;
     }
   }
   let groups=0;
@@ -78,6 +80,7 @@ function regions(walls,doors,windows=[]){
   }
   for(const r of found){
     r.group=r.ring[0].from.group;r.poly=r.ring.map(h=>h.from.p);r.door=r.ring.some(h=>h.piece.door);r.window=r.ring.some(h=>h.piece.window);
+    r.actualWindow=r.ring.some(h=>h.piece.actualWindow);r.seeThrough=r.ring.some(h=>h.piece.seeThrough);
     r.edges=r.ring.map(h=>({a:h.from.p,b:h.to.p,wall:h.piece.wall,door:h.piece.door,outer:!(h.twin.face.area>EPS)}));
   }
   // The other faces are the outlines of joined walls, seen from outside. One
@@ -88,10 +91,12 @@ function regions(walls,doors,windows=[]){
     const around=found.filter(r=>r.group!==group&&contains(r.poly,p)).sort((x,y)=>x.area-y.area)[0];
     if(around&&o.ring.some(h=>h.piece.door))around.door=true;
     if(around&&o.ring.some(h=>h.piece.window))around.window=true;
+    if(around&&o.ring.some(h=>h.piece.actualWindow))around.actualWindow=true;
+    if(around&&o.ring.some(h=>h.piece.seeThrough))around.seeThrough=true;
   }
-  return found.map(({poly,area,outline,edges,door,window,group})=>({poly,area,outline,edges,door,window,group}));
+  return found.map(({poly,area,outline,edges,door,window,group,actualWindow,seeThrough})=>({poly,area,outline,edges,door,window,group,...(seeThrough?{seeThrough:true,actualWindow}: {})}));
 }
-function check({config,grid,picture,arrival=[]}){
+function check({config,grid,picture,arrival=[],terrain=[]}){
   const findings=[];
   const add=(level,code,text,where={})=>findings.push({level,code,text,where});
   const result=()=>({ok:!findings.some(f=>f.level==="problem"),findings});
@@ -188,18 +193,24 @@ function check({config,grid,picture,arrival=[]}){
   for(const r of rooms){
     if(sealed(r)&&r!==main&&r.area>=1-EPS&&!shut.has(r)){
       const where={...(r.wall?ref(r.wall):{}),points:r.corners.map(copy)};
-      if(r.window)add("advice","room-windows-only","A closed room has windows but no door. Heroes can see in, but nobody can walk in.",where);
+      if(r.window){
+        const cause=r.seeThrough?(r.actualWindow?"windows and see-through walls":"see-through walls"):"windows";
+        add("advice","room-windows-only","A closed room has "+cause+" but no door. Heroes can see in, but nobody can walk in.",where);
+      }
       else add("advice","room-no-door","A closed room has no door. Nobody can see into it or walk in.",where);
     }
   }
   if(config.ambient==="dark"&&!lights.some(l=>l?.dimFeet>0))
     add("advice","dark","This room has no light. Only heroes with darkvision can see.");
-  const empty=!segments.length&&!lights.length&&config.ambient==="bright";
+  const empty=!segments.length&&!lights.length&&!terrain.some(a=>a.obscured)&&config.ambient==="bright";
   if(empty)add("advice","empty","Nothing has been set up for this room.");
   // The engine owns the budget for valid configurations. Only estimate it
   // locally when the engine refuses the setup, so the DM still gets guidance.
+  const polygons=terrain.filter(a=>a.obscured).map(a=>a.points);
+  const effective=Vision.effectiveGeometry(config,polygons,false);
+  const totalPieces=effective.walls.length+effective.doors.length+effective.windows.length;
   function refusedBudget(){
-    const sight=segments.filter(s=>s.kind!=="window"&&s.blocksSight!==false);let crossings=0;
+    const sight=effective.walls.filter(s=>s.blocksSight!==false).concat(effective.doors);let crossings=0;
     for(let i=0;i<sight.length;i++)for(let j=i+1;j<sight.length;j++){
       const a=sight[i],b=sight[j],u=sub(a.b,a.a),v=sub(b.b,b.a),det=cross(u,v);
       if(Math.abs(det)<=EPS*Math.hypot(u.x,u.y)*Math.hypot(v.x,v.y))continue;
@@ -211,9 +222,13 @@ function check({config,grid,picture,arrival=[]}){
     return {segments:n,crossings,lights:lights.length,maxLights,rayTests};
   }
   let measured;
-  try { measured=Vision.complexity(config); }
+  try { measured=Vision.complexity(effective); }
   catch { measured=refusedBudget(); }
-  const budget={...measured,remainingLights:Math.max(0,measured.maxLights-measured.lights)};
+  const invalidPieces=totalPieces>Vision.LIMITS.segments;
+  const budget={...measured,remainingLights:invalidPieces||measured.crossings>Vision.LIMITS.crossings?0:Math.max(0,measured.maxLights-measured.lights)};
+  if(polygons.length){budget.totalPieces=totalPieces;budget.obscuredEdges=effective.walls.length-config.walls.length;
+    try{Vision.effectiveGeometry(config,polygons);}catch(e){add("problem","budget",e.message,budget);budget.remainingLights=0;}
+  }
   const {crossings,rayTests}=budget;
   // Keep a clean room free of findings; budget details are a separate
   // optional report field, and are also attached to any budget finding.
@@ -222,7 +237,7 @@ function check({config,grid,picture,arrival=[]}){
   if(rayTests>Vision.LIMITS.rayTests||lights.length>Vision.LIMITS.lights)
     add("problem","budget","This room is too detailed. Reduce the number of lights or walls.",budget);
   let engine;
-  try{engine=Vision.createVision(config,g);}catch{
+  try{engine=Vision.createVision(effective,g);}catch{
     if(!findings.some(f=>f.level==="problem"))add("problem","configuration","Some room settings are invalid. Check the wall, door and light settings.");
   }
   if(engine){

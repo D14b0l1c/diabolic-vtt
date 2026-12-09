@@ -351,7 +351,13 @@ function forgetExplored(map, heroId) {
   return () => { explored = before; };
 }
 // the game as it is written to disk
-const stateText = () => JSON.stringify(Object.keys(explored.maps).length ? { ...state, exploration: ExplorationStore.toJSON(explored) } : state);
+// Movement history is server-private, saved atomically with initiative.
+combatMovement.restore(state,state.movementLedger);
+delete state.movementLedger;
+const stateText = () => {
+  const movementLedger=combatMovement.snapshot(state);
+  return JSON.stringify({...state,...(Object.keys(explored.maps).length?{exploration:ExplorationStore.toJSON(explored)}:{}),...(movementLedger.length?{movementLedger}:{})});
+};
 // a hero with no picture gets a lettered token: first letter of the name, colour picked from the name
 const letterUrl = PictureUrl.letterUrl;
 // Pictures saved before addresses were checked (engine/picture-url.js): a token whose picture is not one the tabletop serves
@@ -621,7 +627,7 @@ function mapVision(url) {
         const g = placementGrid(room, cols);
         if (g) {
           const grid = g.calibrated ? { width: g.width, height: g.height, squareSizePx: g.squareSizePx, offsetXPx: g.offsetXPx, offsetYPx: g.offsetYPx } : { squaresAcross: cols, width: g.width, height: g.height };
-          vision = { config: r.configuration.vision, grid, engine: VisionRuntime.prepare(r.configuration.vision, grid) };
+          vision = { config: r.configuration.vision, grid, obscured: r.configuration.terrain?.filter(a=>a.obscured) || [], engine: VisionRuntime.prepare(r.configuration.vision, grid, r.configuration.terrain?.filter(a=>a.obscured) || []) };
         }
       // a stored configuration that cannot be read is not the same as no setup: the DM turned vision on for this map
       } else if (r.warnings.length) throw new Error(r.warnings.join("; "));
@@ -651,8 +657,10 @@ function carriedVision(url, v) {
     if (lights.length) {
       const key = JSON.stringify(lights);
       if (!v.carried || v.carried.key !== key) {
-        const merged = CarriedLight.merge({ config: v.config, lights });
-        v.carried = { key, dropped: merged.dropped, vision: merged.dropped === lights.length ? v : { config: merged.config, grid: v.grid, engine: VisionRuntime.prepare(merged.config, v.grid) } };
+        const budgetConfig=v.obscured?.length?VisionRuntime.obscuredConfig(v.config,v.obscured).config:v.config;
+        const merged = CarriedLight.merge({ config: budgetConfig, lights });
+        const config={...v.config,lights:merged.config.lights};
+        v.carried = { key, dropped: merged.dropped, vision: merged.dropped === lights.length ? v : { config, grid: v.grid, obscured:v.obscured, engine: VisionRuntime.prepare(config, v.grid, v.obscured) } };
       }
       ({ vision, dropped } = v.carried);
     }
@@ -858,7 +866,7 @@ function heroPreview(url, heroId) {
   if (v && !v.failed) ({ config, grid } = v);
   else if (v) config = {};
   else if (enabled) { try { config = resolvedMapConfig(url).configuration?.vision || null; } catch { config = {}; } }
-  const r = HeroPreview.preview({ config, grid, tokens: state.tokens, heroes, heroId, enabled, store: explored, map: url });
+  const r = HeroPreview.preview({ config, grid, tokens: state.tokens, heroes, heroId, enabled, store: explored, map: url, engine: v&&!v.failed?v.engine:undefined, obscured: !!v?.obscured?.length });
   let text = null;
   if (!r.ok) return { ...r, explored: text, map: url, choices };
   // the DM's hand-made areas, as the hero's player has them: tokens withheld, hidden squares dark, revealed ones explored
@@ -980,6 +988,19 @@ function doorVisible(ctx,d) {
     return level==="bright"||level==="dim";
   });
 }
+// Remembered squares can retain a marker, but never authorize an action.
+function doorRemembered(ctx,d){
+  if(!ctx.enabled||d.secret===true)return false;
+  try{
+    const point=DoorInteraction.midpoint(d),v=ctx.v,g=v.grid;
+    if(inHiddenArea(areasFor(ctx.url,v),v,{...point,size:1}))return false;
+    const heroIds=ctx.hero?[ctx.hero.id]:state.sheets.filter(h=>!h.role).map(h=>h.id);
+    const known=ExplorationStore.table(explored,{map:ctx.url,heroIds,grid:g});
+    const size=g.squareSizePx??g.width/g.squaresAcross;
+    const col=Math.floor((point.x*g.width-(g.offsetXPx??0))/size),row=Math.floor((point.y*g.height-(g.offsetYPx??0))/size);
+    return col>=0&&row>=0&&col<known.cols&&row<known.rows&&Exploration.has(known,row*known.cols+col);
+  }catch{return false;}
+}
 // A process-local secret makes room-specific handles opaque even if saved IDs
 // are guessable. No saved IDs or list positions are sent to players.
 const doorHandleKey=crypto.randomBytes(32);
@@ -992,8 +1013,9 @@ function playerDoorsFor(c) {
   try {
     const ctx=doorContext(c);if(!ctx)return {};
     const doors=ctx.config.vision.doors.flatMap((d,i)=>{
-      if(!doorVisible(ctx,d))return [];
-      const token=ctx.owned.find(t=>DoorInteraction.inReach(d,t,ctx.grid));
+      const visible=doorVisible(ctx,d);
+      if(!visible&&!doorRemembered(ctx,d))return [];
+      const token=visible&&ctx.owned.find(t=>DoorInteraction.inReach(d,t,ctx.grid));
       return [{handle:doorHandle(ctx.url,ctx.config.doorIds[i]),...DoorInteraction.midpoint(d),state:d.state,...(token?{tokenId:token.id}:{})}];
     });
     return doors.length?{playerDoors:{map:ctx.url,markers:doors}}:{};
@@ -1307,6 +1329,15 @@ function playerMoveBlocked(t, to) {
 }
 
 // Terrain is advisory only, and uses the actual token footprint.
+// A single DM-only log entry for the hazards encountered by this accepted move.
+// Use the existing footprint rule, not the centre-path cost estimate.
+function promptHazards(t,args) {
+  if(t.hidden||typeof chat!=="function")return;
+  const hazards=Terrain.movement(args).filter(h=>!h.starts&&(h.ends||h.crosses)&&args.areas[h.index].hazard);
+  if(!hazards.length)return;
+  const labels=[...new Set(hazards.map(h=>args.areas[h.index].label||"Unnamed hazard"))];
+  chat({sys:true,secret:true,text:(t.name||"A hero")+" entered a hazard: "+labels.join(", ")+". Call for a save if you wish."});
+}
 function playerTerrainMessage(t,to,who) {
   try {
     const saved=resolvedMapConfig(t.map), areas=saved.configuration?.terrain;
@@ -1317,11 +1348,13 @@ function playerTerrainMessage(t,to,who) {
     if(!g)return null;
     const grid=g.calibrated?{width:g.width,height:g.height,squareSizePx:g.squareSizePx,offsetXPx:g.offsetXPx,offsetYPx:g.offsetYPx}:{squaresAcross:cols,width:g.width,height:g.height};
     const from={x:t.x,y:t.y};
-    const advice=areas?.length?Terrain.message({areas,grid,from,to,size:within(t.size,0.5,6,1)}):null;
+    const contact={areas,grid,from,to,size:within(t.size,0.5,6,1)};
+    const advice=areas?.length?Terrain.message(contact):null;
+    if(areas?.some(a=>a.hazard))promptHazards(t,contact);
     const cost=TerrainCost.pathCost({areas:areas??[],grid,path:[from,to]});
     const warning=budget?combatMovement.add(state,t,who,companionOwner,cost.costFeet):null;
     if(!(cost.difficultFeet>0)&&!advice)return warning;
-    const feet=n=>String(Number(n.toFixed(2)));
+    const feet=n=>String(Math.ceil(n-1e-9));
     const detail=cost.difficultFeet>0?" ("+feet(cost.costFeet)+" feet of movement through difficult terrain)":"";
     const message="You moved "+feet(cost.distanceFeet)+" feet"+detail+(advice?"; "+advice[0].toLowerCase()+advice.slice(1):".");
     return warning?message.slice(0,-1)+"; "+warning[0].toLowerCase()+warning.slice(1):message;
@@ -1890,6 +1923,20 @@ function act(a) {
       break;
     }
     // a player's "End my turn": only while the named hero is the one whose turn it is; then exactly the DM's Next.
+    // Read-only and private: the current owned token in this screen's room.
+    case "initMovementRemaining": {
+      if(dm)return;
+      const c=clientsForDoor(a.connection,who);
+      const hero=c&&doorHero(c);
+      if(!hero||hero.owner!==who||a.map!==(hero.room||state.map))return;
+      const it=state.init[a.map],entry=it&&!it.waiting&&it.order[it.turn];
+      const t=entry&&state.tokens.find(t=>t.id===entry.tokenId&&t.map===a.map&&!t.hidden);
+      if(!t||t.id!==a.tokenId)return;
+      if(t.sheetId!==hero.id&&companionHero(state.sheets.find(s=>s.id===t.sheetId))!==hero)return;
+      const feet=combatMovement.remaining(state,t,who,companionOwner);
+      if(feet===null)return;
+      return {message:"You have "+Math.ceil(feet-1e-9)+" feet of movement left this turn."};
+    }
     case "initDone": {
       const it = state.init[a.map], o = it && !it.waiting && it.order[it.turn], t = o && state.tokens.find(t => t.id === o.tokenId);
       const sh = t && t.sheetId && state.sheets.find(s => s.id === t.sheetId && !s.role);
@@ -2219,13 +2266,18 @@ function resolvedMapConfig(url) {
 }
 function hasVisionSetup(config) {
   const v=config?.vision;
-  return !!v && (v.ambient!=="bright" || v.walls.length+v.doors.length+v.windows.length+v.lights.length>0);
+  return !!v && (v.ambient!=="bright" || v.walls.length+v.doors.length+v.windows.length+v.lights.length>0 || !!config.terrain?.some(a=>a.obscured));
+}
+// The revision describes the effective saved setup, not the runtime vision
+// preference. A canonical digest needs no extra field in room files.
+function mapConfigRevision(r) {
+  return crypto.createHash("sha256").update(JSON.stringify([r.source,r.configuration,r.warnings])).digest("hex");
 }
 function mapConfigStatus(url) {
   const r=resolvedMapConfig(url), visionSetup=hasVisionSetup(r.configuration);
   // runtimeActive: players really are sent only what their heroes see on this map (not when it failed closed).
   const applied=state.visionEnabled[url]===true ? mapVision(url) : null;
-  return {...r, visionSetup, enabled: visionSetup && state.visionEnabled[url]===true, runtimeActive:!!applied && !applied.failed};
+  return {...r, revision:mapConfigRevision(r), visionSetup, enabled: visionSetup && state.visionEnabled[url]===true, runtimeActive:!!applied && !applied.failed};
 }
 function writeMapConfiguration(url,config) {
   const raw=JSON.stringify(MapConfiguration.validateEnvelope(config,url));
@@ -2237,6 +2289,7 @@ function writeMapConfiguration(url,config) {
 // The checks of a save, with nothing written. Shared by the save action and a loaded room setup file.
 function checkedMapSave(url,configuration) {
   const config=MapConfiguration.validateEnvelope(configuration,url);
+  MapConfiguration.validatePlay(config);
   if (config.grid) {
     const room=catalog().maps.find(m=>m.url===url);
     if(knownGridDimensions(room)) {
@@ -2257,10 +2310,17 @@ function mapConfigChanged(url,gridBefore,cleared) {
 }
 function mapConfigAction(a) {
   if (!a || typeof a!=="object" || Array.isArray(a) || !validMap(a.url)) throw new Error("Unknown map");
-  const keys = a.type==="save" ? ["type","url","configuration"] : a.type==="toggle" ? ["type","url","enabled"] : ["type","url"];
+  const keys = a.type==="save" ? ["type","url","configuration","revision"] : a.type==="toggle" ? ["type","url","enabled"] : ["type","url"];
   if(Object.keys(a).some(k=>!keys.includes(k))) throw new Error("Unknown map configuration action field");
   const gridBefore=mapGridText(a.url);
   if(a.type==="save") {
+    if(Object.hasOwn(a,"revision")){
+      if(typeof a.revision!=="string"||!/^[a-f0-9]{64}$/.test(a.revision))throw new Error("Invalid room revision");
+      if(a.revision!==mapConfigRevision(resolvedMapConfig(a.url))){
+        const e=new Error("This room was changed elsewhere. Reopen the editor before saving.");
+        e.code="ROOM_REVISION_CONFLICT";throw e;
+      }
+    }
     let configuration=a.configuration;
     // Older wall and grid editors do not send terrain. Keep the saved areas
     // unless the request explicitly supplies a replacement list (including []).
@@ -2291,7 +2351,11 @@ function mapConfigAction(a) {
     }
   } else if(a.type==="toggle") {
     if(typeof a.enabled!=="boolean") throw new Error("enabled must be boolean");
-    if(a.enabled && !hasVisionSetup(resolvedMapConfig(a.url).configuration)) throw new Error("Valid map configuration required; set up vision first");
+    if(a.enabled){
+      const config=resolvedMapConfig(a.url).configuration;
+      if(!hasVisionSetup(config))throw new Error("Valid map configuration required; set up vision first");
+      MapConfiguration.validatePlay(config);
+    }
     const previous=state.visionEnabled;
     state.visionEnabled={...previous};
     if(a.enabled) state.visionEnabled[a.url]=true; else delete state.visionEnabled[a.url];
@@ -2318,7 +2382,7 @@ function mapSetupsPlan(text) {
   for(const e of applicable) {
     const name=maps.find(m=>m.url===e.map).name, file=mapConfigFile(e.map);
     try { jobs.push({url:e.map,name,file,config:checkedMapSave(e.map,e.configuration),replaces:fs.existsSync(file)}); }
-    catch { problems.push("The setup for "+name+" was left out because its grid does not fit this game's picture of that map."); }
+    catch(e) { problems.push(e.message==="Grid must contain a complete square inside the map"?"The setup for "+name+" was left out because its grid does not fit this game's picture of that map.":"The setup for "+name+" was left out: "+e.message); }
   }
   return {jobs,answer:{rooms:jobs.map(j=>({map:j.url,name:j.name,replaces:j.replaces})),missing:missing.map(e=>e.map),problems}};
 }
@@ -2354,8 +2418,14 @@ function mapSetupsStatus() {
     const cols=state.grid[m.url] || m.cols;
     const grid=knownGridDimensions(m) ? {width:m.width,height:m.height,...(cols ? {squaresAcross:cols} : {})} : undefined;
     const s=MapSetupStatus.status({map:m.url,config,grid,visionEnabled:state.visionEnabled[m.url],pins:state.pins?.[m.url],areas:state.revealAreas[m.url]});
-    list.push(s);
     const findings=config?MapSetupLint.lint({configuration:config,grid}):null;
+    // a readable setup that is too detailed for sight in play: a finding, and the vision step is not done, with the reason
+    if(config&&warnings.length)for(const message of warnings)findings.push({code:"effective-geometry",message});
+    if(config&&warnings.length){
+      const vision=s.steps.find(x=>x.key==="vision");
+      if(vision){vision.done=false;vision.note=warnings.join("; ");}
+    }
+    list.push(s);
     const setupState=config?"readable":warnings.length?"unreadable":"missing";
     return {map:m.url,name:m.name,steps:s.steps,findings,setupState};
   });
@@ -2553,7 +2623,7 @@ function route(req, res, url, p) {
   if (p === "/api/map-configuration" && ["GET","POST"].includes(req.method)) {
     if (!mapDM(req)) { res.writeHead(403); return res.end("DM connection required"); }
     const reply = result => { res.writeHead(200,{"Content-Type":"application/json","Cache-Control":"no-store"}); res.end(JSON.stringify(result)); };
-    const fail = e => { res.writeHead(400,{"Content-Type":"text/plain; charset=utf-8"}); res.end(e.message); };
+    const fail = e => { res.writeHead(e.code==="ROOM_REVISION_CONFLICT"?409:400,{"Content-Type":"text/plain; charset=utf-8"}); res.end(e.message); };
     if(req.method==="GET") {
       try {
         const url=new URL(req.url,"http://localhost").searchParams.get("map");

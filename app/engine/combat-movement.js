@@ -3,12 +3,33 @@
 // have a total. Object identity distinguishes restarted fights and new entries.
 function create(){
   const totals=new Map();
+  const restoredUnknown=new Map();
   function active(state,map){
     const tracker=state.init?.[map],entry=tracker&&!tracker.waiting&&tracker.order?.[tracker.turn];
     const token=entry&&state.tokens.find(t=>t.id===entry.tokenId&&t.map===map);
     return token?{tracker,entry,token,round:tracker.round}:null;
   }
+  function matches(now,old){return !!now&&now.tracker===old.tracker&&now.entry===old.entry&&now.token===old.token&&now.round===old.round;}
+  // A legacy saved fight has no movement history. Do not invent a total
+  // for its current turn; normal counting resumes on the next turn.
+  function restore(state,saved){
+    totals.clear();restoredUnknown.clear();
+    for(const map of Object.keys(state.init||{})){
+      const now=active(state,map);if(!now)continue;
+      const old=Array.isArray(saved)?saved.find(x=>x&&x.map===map&&x.tokenId===now.token.id&&x.round===now.round):null;
+      if(old&&Number.isFinite(old.feet)&&old.feet>=0&&(old.warnedAt===null||Number.isFinite(old.warnedAt)&&old.warnedAt>=0&&old.warnedAt<=old.feet))totals.set(map,{...now,feet:old.feet,warnedAt:old.warnedAt});
+      else restoredUnknown.set(map,now);
+    }
+  }
+  function snapshot(state){
+    reconcile(state);
+    return Object.keys(state.init||{}).flatMap(map=>{
+      const now=active(state,map);if(!now||restoredUnknown.has(map))return [];
+      const old=totals.get(map);return [{map,tokenId:now.token.id,round:now.round,feet:old?.feet??0,warnedAt:old?.warnedAt??null}];
+    });
+  }
   function reconcile(state){
+    for(const [map,old] of restoredUnknown)if(!matches(active(state,map),old))restoredUnknown.delete(map);
     for(const [map,old] of totals){
       const now=active(state,map);
       if(!now||now.tracker!==old.tracker||now.entry!==old.entry||now.token!==old.token||now.round!==old.round)totals.delete(map);
@@ -29,13 +50,26 @@ function create(){
     reconcile(state);
     const now=allowance(state,token,who,companionOwner);
     if(!now||!Number.isFinite(costFeet)||costFeet<=0)return null;
-    const feet=(totals.get(token.map)?.feet||0)+costFeet;
+    if(restoredUnknown.has(token.map))return null;
+    const old=totals.get(token.map),feet=(old?.feet||0)+costFeet;
     if(!Number.isFinite(feet))return null;
-    totals.set(token.map,{...now,feet});
-    if(feet<=now.speed+1e-8)return null;
-    const display=n=>String(Number(n.toFixed(2)));
+    const warnedAt=old?.warnedAt??null;
+    const warn=feet>now.speed+1e-8&&(warnedAt===null||feet-warnedAt>=30-1e-8);
+    totals.set(token.map,{...now,feet,warnedAt:warn?feet:warnedAt});
+    if(!warn)return null;
+    const display=n=>String(Math.ceil(n-1e-9));
     return "You have moved "+display(feet)+" of your "+display(now.speed)+" feet this turn.";
   }
-  return Object.freeze({reconcile,allowance,add});
+  // An observation, not a move or a turn change. Ignore a stale ledger
+  // entry without creating or modifying any record.
+  function remaining(state,token,who,companionOwner){
+    const now=allowance(state,token,who,companionOwner);
+    if(!now)return null;
+    if(matches(now,restoredUnknown.get(token.map)||{}))return null;
+    const old=totals.get(token.map);
+    const feet=old&&old.tracker===now.tracker&&old.entry===now.entry&&old.token===now.token&&old.round===now.round?old.feet:0;
+    return Math.max(0,now.speed-feet);
+  }
+  return Object.freeze({reconcile,allowance,add,remaining,restore,snapshot});
 }
 module.exports=Object.freeze({create});

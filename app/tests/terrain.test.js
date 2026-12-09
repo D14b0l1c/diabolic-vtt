@@ -69,8 +69,8 @@ test("advice combines properties into one sentence and ignores obscured alone or
   const from=p(.1,.5),to=p(.9,.5);
   const msg=areas=>T.message({areas,grid,from,to});
   assert.equal(msg([area()]),"This ground is difficult terrain.");
-  assert.equal(msg([area(box(),{difficultTerrain:false,hazard:true,label:"lava"})]),"You have encountered a hazard: lava.");
-  assert.equal(msg([area(box(),{hazard:true,label:"lava"}),area()]),"You have encountered a hazard: lava; this ground is difficult terrain.");
+  assert.equal(msg([area(box(),{difficultTerrain:false,hazard:true,label:"lava"})]),"This ground is hazardous.");
+  assert.equal(msg([area(box(),{hazard:true,label:"lava"}),area()]),"This ground is hazardous and is difficult terrain.");
   assert.equal(msg([area(box(),{difficultTerrain:false,obscured:true})]),null);
   assert.equal(T.message({areas:[area()],grid,from:p(.5,.5),to}),null);
 });
@@ -184,12 +184,12 @@ test("diagonal clip without endpoint contact and a large token corner alone",()=
   assert.deepEqual(move(a,p(.1,.1),p(.3,.3),2),[{index:0,starts:false,ends:true,enters:true,leaves:false,crosses:false}]);
   assert.deepEqual(move(a,p(.1,.1),p(.3,.3),1),[]);
 });
-test("unnamed hazards and several distinct labels produce one advisory",()=>{
+test("unnamed and named hazards produce the same label-free advisory",()=>{
   const msg=areas=>T.message({areas,grid,from:p(.1,.5),to:p(.9,.5)});
   const hazard=label=>area(box(),{difficultTerrain:false,hazard:true,...(label?{label}:{})});
-  assert.equal(msg([hazard()]),"You have encountered a hazard.");
-  assert.equal(msg([hazard("lava"),hazard("spikes"),hazard("lava")]),"You have encountered a hazard: lava, spikes.");
-  assert.equal(msg([hazard("lava"),hazard()]),"You have encountered a hazard: lava (and an unnamed hazard).");
+  assert.equal(msg([hazard()]),"This ground is hazardous.");
+  assert.equal(msg([hazard("lava"),hazard("spikes"),hazard("lava")]),"This ground is hazardous.");
+  assert.equal(msg([hazard("lava"),hazard()]),"This ground is hazardous.");
 });
 test("accepted hazard entry is private and wall refusal takes precedence",()=>{
   const terrain=[area(box(),{difficultTerrain:false,hazard:true,label:"lava"})];
@@ -198,7 +198,7 @@ test("accepted hazard entry is private and wall refusal takes precedence",()=>{
   const response=()=>({status:null,data:null,writeHead(status){this.status=status;},end(data){this.data=data;}});
   const send=(h,res)=>dispatch("/api/action",{method:"POST"},res,h.act,(req,limit,cb)=>cb(JSON.stringify({...h.request,x:.55})));
   const mover=response(),other=response();send(h,mover);
-  assert.equal(mover.status,200);assert.deepEqual(JSON.parse(mover.data),{message:"You moved 20 feet; you have encountered a hazard: lava."});
+  assert.equal(mover.status,200);assert.deepEqual(JSON.parse(mover.data),{message:"You moved 20 feet; this ground is hazardous."});
   assert.equal(h.token.x,.55);assert.equal(other.data,null);
   assert.ok(!JSON.stringify(h.broadcasts).includes("lava"));
   const dm=setup({terrain,role:"dm"}),dmReply=response();send(dm,dmReply);
@@ -247,14 +247,14 @@ test("ordinary room uses the actual save serializer without changing old bytes",
 test("accepted moves report continuous centre cost, including departures and overlapping areas",()=>{
   const ordinary=setup({terrain:[]});assert.equal(ordinary.act(ordinary.request),undefined);
   const overlap=setup({terrain:[area(),area()]});assert.deepEqual(overlap.act(overlap.request),{message:"You moved 35 feet (45 feet of movement through difficult terrain); this ground is difficult terrain."});
-  const departure=setup({start:p(.5,.5)});assert.deepEqual(departure.act(departure.request),{message:"You moved 17.5 feet (22.5 feet of movement through difficult terrain)."});
+  const departure=setup({start:p(.5,.5)});assert.deepEqual(departure.act(departure.request),{message:"You moved 18 feet (23 feet of movement through difficult terrain)."});
   const clip=setup({start:p(.15,.35),size:2});assert.deepEqual(clip.act({...clip.request,y:.35}),{message:"You moved 35 feet; this ground is difficult terrain."});
   const hazard=setup({terrain:[area(box(),{hazard:true,label:"lava"})]});
-  assert.deepEqual(hazard.act(hazard.request),{message:"You moved 35 feet (45 feet of movement through difficult terrain); you have encountered a hazard: lava; this ground is difficult terrain."});
+  assert.deepEqual(hazard.act(hazard.request),{message:"You moved 35 feet (45 feet of movement through difficult terrain); this ground is hazardous and is difficult terrain."});
 });
 test("movement cost uses calibration and physical aspect, rounds for display and never refuses",()=>{
   const calibrated=setup({terrain:[area(box(.2,.4,.1,.5),{hazard:true,difficultTerrain:false,label:"lava"})],calibration:{squareSizePx:50,offsetXPx:0,offsetYPx:0},dimensions:{width:1000,height:500}});
-  assert.deepEqual(calibrated.act({...calibrated.request,x:.45,y:.9}),{message:"You moved 36.06 feet; you have encountered a hazard: lava."});
+  assert.deepEqual(calibrated.act({...calibrated.request,x:.45,y:.9}),{message:"You moved 37 feet; this ground is hazardous."});
   assert.equal(calibrated.token.x,.45);assert.equal(calibrated.token.y,.9);
   const zero=setup();assert.equal(zero.act({...zero.request,x:.15,y:.5}),undefined);
   for(const options of [{warnings:["bad setup"]},{noGrid:true}]){

@@ -148,8 +148,8 @@ test("the editor: two boxes for a selected door, one undo step each, and a dotte
   assert.equal(send(S, { type: "doorFlag", flag: "locked", value: true }), S);
   // the page has the two boxes, each with its words
   const html = fs.readFileSync(require("node:path").join(__dirname, "../client/index.html"), "utf8");
-  assert.match(html, /<label>Locked <input id="mapEditorLocked" type="checkbox"><\/label>/);
-  assert.match(html, /<label>Secret \(players see a wall\) <input id="mapEditorSecret" type="checkbox"><\/label>/);
+  assert.match(html, /<label><input type="checkbox" id="mapEditorLocked"> Locked<\/label>/);
+  assert.match(html, /<label><input type="checkbox" id="mapEditorSecret"> Secret \(players see a wall\)<\/label>/);
 });
 
 test("in play the DM's markers tell the kinds apart with the editor's own colours, and lock or unlock in one request", async () => {

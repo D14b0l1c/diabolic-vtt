@@ -77,6 +77,18 @@
     checkComplexity(config);
     return config;
   }
+  // One geometry expansion for runtime, saved setup validation and room checks.
+  // Terrain polygons are already structurally validated on the server.
+  function effectiveGeometry(v, polygons = [], validate = true) {
+    if (!polygons.length) return v;
+    const walls = v.walls.concat(polygons.flatMap(poly => poly.map((a,i) => ({a,b:poly[(i+1)%poly.length],blocksMovement:false}))));
+    const effective = {...v,walls};
+    if (!validate) return effective;
+    const over = walls.length + v.doors.length + v.windows.length - LIMITS.segments;
+    if (over > 0) throw new RangeError("This room has " + over + " too many pieces for sight; use fewer or simpler obscured areas or walls.");
+    try { return validateConfig(effective); }
+    catch(e) { throw new RangeError("This room is too detailed for sight; use fewer or simpler obscured areas or walls, or fewer lights."); }
+  }
   function validateGrid(v) {
     const calibrated = v && Object.prototype.hasOwnProperty.call(v, "squareSizePx");
     record(v, calibrated ? ["width", "height", "squareSizePx", "offsetXPx", "offsetYPx"] : ["squaresAcross", "width", "height"], "grid");
@@ -356,5 +368,5 @@
       }
     });
   }
-  return Object.freeze({ LIMITS, validateConfig, validateGrid, feetToMapUnits, lineOfSight, canMove, createVision, complexity });
+  return Object.freeze({ LIMITS, validateConfig, effectiveGeometry, validateGrid, feetToMapUnits, lineOfSight, canMove, createVision, complexity });
 });

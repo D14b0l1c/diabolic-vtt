@@ -322,9 +322,9 @@ test("obscured edges count exactly as sight-only walls in the vision budget and 
  assert.equal(E.budget(fog).segments,304);assert.equal(E.toEnvelope(fog).vision.walls.length,300);
  const limit=blank();limit.vision.walls=Array.from({length:498},(_,i)=>({a:p(.001+i/1000,.1),b:p(.001+i/1000,.2),blocksSight:false}));
  const full=E.addArea(E.create(limit),points,{difficultTerrain:true,obscured:false,hazard:false});
- assert.throws(()=>E.changeArea(full,0,{obscured:true}),/at most 500 total segments/);
+ assert.throws(()=>E.changeArea(full,0,{obscured:true}),/at most 500/);
  const stored=E.create({...limit,terrain:[{points,difficultTerrain:false,obscured:true,hazard:false}]});
- assert.throws(()=>E.toEnvelope(stored),/at most 500 total segments/);
+ assert.throws(()=>E.toEnvelope(stored),/at most 500/);
  assert.equal(full.current.terrain[0].obscured,false);
 });
 

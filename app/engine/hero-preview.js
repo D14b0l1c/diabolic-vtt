@@ -24,11 +24,11 @@ function choices({tokens,heroes,map}){
   const cmp=(a,b)=>a<b?-1:a>b?1:0;
   return out.sort((a,b)=>cmp(a.name,b.name)||cmp(a.id,b.id));
 }
-function preview({config,grid,tokens,heroes,heroId,darkvisionFeet,enabled,store,map}){
+function preview({config,grid,tokens,heroes,heroId,darkvisionFeet,enabled,store,map,engine:prepared,obscured=false}){
   const fail=reason=>({ok:false,reason,heroId:heroId??null,viewers:[],tokenIds:[],sight:null,explored:null,exploredCount:0});
   try{
     if(!enabled)return fail("Vision is off for this room.");
-    if(!config||config.ambient==="bright"&&["walls","doors","windows","lights"].every(k=>Array.isArray(config[k])&&config[k].length===0))
+    if(!config||!obscured&&config.ambient==="bright"&&["walls","doors","windows","lights"].every(k=>Array.isArray(config[k])&&config[k].length===0))
       return fail("This room has no vision setup.");
     const hero=heroes.find(h=>isHero(h)&&idOf(h)===heroId);
     if(!hero)return fail("This hero does not exist.");
@@ -36,7 +36,7 @@ function preview({config,grid,tokens,heroes,heroId,darkvisionFeet,enabled,store,
     if(!token)return fail("This hero has no visible token in this room.");
     const viewer={heroId,darkvisionFeet:darkvisionFeet??hero.darkvisionFeet??0,companionIds:hero.companionIds??[]};
     const viewers=[{position:{x:token.x,y:token.y},darkvisionFeet:viewer.darkvisionFeet}];
-    const engine=Runtime.prepare(config,grid);
+    const engine=prepared||Runtime.prepare(config,grid);
     const tokenIds=Runtime.visibleTokensFor({config,grid,tokens:room,viewer,isDM:false,enabled:true,engine}).map(t=>t.id);
     const sight=sightShape({engine,grid,viewers,ambient:config.ambient});
     const explored=store==null?Exploration.empty(grid):Store.get(store,{map,heroId,grid});
