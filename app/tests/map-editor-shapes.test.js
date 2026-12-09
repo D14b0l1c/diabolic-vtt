@@ -1,7 +1,7 @@
 "use strict";
 const test=require("node:test"),assert=require("node:assert/strict");
 const fs=require("node:fs"),path=require("node:path"),vm=require("node:vm");
-const S=require("../client/map-editor-shapes"),V=require("../engine/vision");
+const S=require("../client/map-editor-shapes"),V=require("../engine/vision"),Check=require("../engine/vision-check");
 const p=(x,y)=>({x,y}),wall=(a,b)=>({a,b}),reverse=s=>wall(s.b,s.a);
 const config=walls=>({ambient:"bright",walls,doors:[],windows:[],lights:[]});
 const valid=walls=>{assert.deepEqual(V.validateConfig(config(walls)).walls,walls);return walls;};
@@ -111,4 +111,18 @@ test("plain browser script exports the same standalone geometry helpers",()=>{
  vm.runInContext(fs.readFileSync(path.join(__dirname,"../client/map-editor-shapes.js"),"utf8"),ctx);
  const result=ctx.MapEditorShapes.outline(.125);
  assert.deepEqual(JSON.parse(JSON.stringify(result)),S.outline(.125));
+});
+
+test("uncovered sides retain only the uncovered intervals in either direction",()=>{
+ const side=wall(p(0,.5),p(1,.5)),middle=wall(p(.25,.5),p(.75,.5)),left=wall(p(0,.5),p(.5,.5));
+ const cut=(existing,added=[side])=>valid(S.uncovered(existing,added,Check.collinear));
+ const ends=[wall(p(0,.5),p(.25,.5)),wall(p(.75,.5),p(1,.5))];
+ assert.deepEqual(cut([middle]),ends);
+ assert.deepEqual(cut([reverse(middle)],[reverse(side)]),ends.slice().reverse().map(reverse));
+ assert.deepEqual(cut([left]),[wall(p(.5,.5),p(1,.5))]);
+ assert.deepEqual(cut([ends[0],ends[1]]),[middle]);
+ assert.deepEqual(cut([left,wall(p(.5,.5),p(1,.5))]),[]);
+ assert.deepEqual(cut([wall(p(.25,.5-1e-6),p(.75,.5-1e-6))]),[side]);
+ assert.deepEqual(cut([wall(p(.25,.5+5e-11),p(.75,.5+5e-11))]),ends);
+ assert.deepEqual(cut([wall(p(.5,0),p(.5,1))]),[side]);
 });

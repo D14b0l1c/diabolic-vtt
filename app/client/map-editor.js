@@ -135,8 +135,12 @@
   }
   // A whole shape (a room, the walls around the picture) as one undo step, without the walls that are already there.
   // More than the room can hold is refused whole, in the same words as one wall too many.
+  function uncoveredWalls(S,walls){
+    const v=S.doc.current.vision;
+    return Shapes.uncovered([...v.walls,...v.doors,...v.windows],walls,checkers().check.collinear);
+  }
   function addWalls(S,walls,already){
-    const ui={...S.ui,chain:null,hover:null,selection:null,grab:null},fresh=Shapes.dedupe(S.doc.current.vision.walls,walls);
+    const ui={...S.ui,chain:null,hover:null,selection:null,grab:null},fresh=uncoveredWalls(S,walls);
     if(!fresh.length)return {doc:S.doc,ui:{...ui,message:already}};
     try{return {doc:Core.addSegments(S.doc,"wall",fresh),ui};}
     catch(e){return {doc:S.doc,ui:{...ui,message:plain(e)}};}
@@ -365,7 +369,7 @@
     }
     return {tool:S.ui.tool,snapMode:S.ui.snapMode,ambient:S.doc.current.vision.ambient,brightFeet:S.ui.brightFeet,dimFeet:S.ui.dimFeet,lightKind:lightKind(S.ui.brightFeet,S.ui.dimFeet),
       canUndo:S.doc.past.length>0,canRedo:S.doc.future.length>0,
-      canOutline:Shapes.dedupe(S.doc.current.vision.walls,Shapes.outline(0)).length>0,selection,hint:hint(S),status:status(S)};
+      canOutline:uncoveredWalls(S,Shapes.outline(0)).length>0,selection,hint:hint(S),status:status(S)};
   }
 
   // ---------- the room check ----------

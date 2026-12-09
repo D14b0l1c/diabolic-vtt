@@ -88,5 +88,39 @@
     }
     return out;
   }
-  return Object.freeze({rectangle,outline,withDoor,polygon,dedupe});
+  // Subtract covered intervals from a new side only. The existing lines
+  // are never edited. Use the room check's collinearity test supplied by
+  // the editor; the dominant axis preserves exact grid coordinates.
+  function uncovered(existing,added,collinear){
+    const old=list(existing),out=[];
+    for(const side of dedupe(old,added)){
+      const axis=Math.abs(side.b.x-side.a.x)>=Math.abs(side.b.y-side.a.y)?"x":"y";
+      const other=axis==="x"?"y":"x",start=side.a[axis],end=side.b[axis],direction=Math.sign(end-start),
+        length=Math.abs(end-start),at=p=>direction*(p[axis]-start);
+      const spans=[];
+      for(const s of [...old,...out]){
+        if(!collinear(s.a,side)||!collinear(s.b,side))continue;
+        const a=at(s.a),b=at(s.b),lo=Math.max(0,Math.min(a,b)),hi=Math.min(length,Math.max(a,b));
+        if(hi>lo)spans.push({lo,hi,first:a<=b?s.a:s.b,last:a<=b?s.b:s.a});
+      }
+      spans.sort((a,b)=>a.lo-b.lo);
+      // Use the actual covering endpoint's axis coordinate, not a
+      // round trip through a fractional interpolation of that coordinate.
+      const onSide=q=>{
+        const v=q[axis],t=(v-start)/(end-start);
+        return {[axis]:v,[other]:side.a[other]+(side.b[other]-side.a[other])*t};
+      };
+      let cursor=0,from=side.a;
+      for(const span of spans){
+        if(span.lo>cursor)out.push(segment(from,onSide(span.first)));
+        if(span.hi>cursor){
+          cursor=span.hi;
+          from=cursor===length?side.b:onSide(span.last);
+        }
+      }
+      if(cursor<length)out.push(segment(from,side.b));
+    }
+    return out;
+  }
+  return Object.freeze({rectangle,outline,withDoor,polygon,dedupe,uncovered});
 });

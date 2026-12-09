@@ -6,9 +6,14 @@ const sub=(a,b)=>({x:a.x-b.x,y:a.y-b.y});
 const finitePoint=p=>p&&Number.isFinite(p.x)&&Number.isFinite(p.y);
 const inside=p=>finitePoint(p)&&p.x>=0&&p.x<=1&&p.y>=0&&p.y<=1;
 const copy=p=>({x:p.x,y:p.y});
+// The room check and the editor use the same distance from the infinite line.
+const collinear=(p,s)=>{
+  const a=sub(p,s.a),b=sub(s.b,s.a),len=Math.hypot(b.x,b.y);
+  return len>0&&Math.abs(cross(a,b))<=EPS*len;
+};
 const on=(p,s)=>{
   const a=sub(p,s.a),b=sub(s.b,s.a),len=Math.hypot(b.x,b.y);
-  return len>0&&Math.abs(cross(a,b))<=EPS*len&&a.x*b.x+a.y*b.y>=-EPS*len&&a.x*b.x+a.y*b.y<=len*len+EPS*len;
+  return collinear(p,s)&&a.x*b.x+a.y*b.y>=-EPS*len&&a.x*b.x+a.y*b.y<=len*len+EPS*len;
 };
 function contains(poly,p){
   let hit=false;
@@ -232,4 +237,4 @@ function check({config,grid,picture,arrival=[]}){
   }
   return {...result(),budget};
 }
-module.exports=Object.freeze({check,regions});
+module.exports=Object.freeze({check,regions,collinear});
