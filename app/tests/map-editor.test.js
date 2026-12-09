@@ -457,6 +457,72 @@ test("select, then drag an endpoint, a whole segment or a light: each drag is on
   near(px(env, vision(T).walls[1].a)[0], 349);
 });
 
+test("opening cuts every overlapping wall and removes walls wholly in its span", () => {
+  const env=room(1000,500,{squareSizePx:50,offsetXPx:0,offsetYPx:0});
+  const wall=(a,b,extra={})=>({a:{x:a,y:.5},b:{x:b,y:.5},...extra});
+  const walls=[wall(.1,.9),wall(.7,.2,{blocks:"right"}),wall(.41,.44),wall(.1,.2,{blocks:"left"})];
+  const stored={version:1,map:URL_START,doorIds:[],lightIds:[],vision:{ambient:"bright",walls,doors:[],windows:[],lights:[]}};
+  const above={x:.425,y:.3},below={x:.425,y:.7};
+  for(const type of ["split","splitWindow"]){
+    const S=click(fresh(URL_START,stored),env,425,250);
+    const cut=send(S,env,{type}),v=vision(cut);
+    assert.equal(cut.doc.past.length,S.doc.past.length+1);
+    assert.equal(v.walls.length,5);
+    assert.ok(!v.walls.some(w=>w.a.x===.41&&w.b.x===.44));
+    assert.deepEqual(v.walls.filter(w=>w.blocks==="right"),[wall(.7,.45,{blocks:"right"}),wall(.4,.2,{blocks:"right"})]);
+    assert.ok(v.walls.some(w=>w.blocks==="left"));
+    const opened=type==="split"?send(cut,env,{type:"door"}):cut;
+    assert.equal(Vision.lineOfSight(vision(opened),above,below),true);
+    assert.equal(Vision.canMove(vision(opened),above,below),type==="split");
+    assert.equal(Vision.lineOfSight(vision(opened),{x:.6,y:.3},{x:.6,y:.7}),false);
+    const U=send(cut,env,{type:"undo"});
+    assert.deepEqual(U.doc.current,S.doc.current);
+    assert.deepEqual(send(U,env,{type:"redo"}).doc.current,cut.doc.current);
+  }
+});
+
+test("an existing door or window in a cut span refuses the whole edit", () => {
+  const env=room(1000,500),wall={a:{x:.1,y:.5},b:{x:.9,y:.5}},opening={a:{x:.42,y:.5},b:{x:.44,y:.5}};
+  for(const type of ["split","splitWindow"])for(const existing of ["doors","windows"]){
+    const v={ambient:"bright",walls:[wall],doors:[],windows:[],lights:[],[existing]:[existing==="doors"?{...opening,state:"closed",locked:true}:opening]};
+    const S=click(fresh(URL_START,{version:1,map:URL_START,vision:v,doorIds:existing==="doors"?["existing"]:[],lightIds:[]}),env,410,250);
+    const cut=send(S,env,{type});
+    assert.equal(cut.doc,S.doc);
+    assert.equal(Editor.dirty(cut),false);
+    assert.equal(Editor.status(cut).warning,"An existing door or window is in the way of this opening.");
+  }
+});
+
+test("opening widens to absorb short remnants on an offset grid and overlapping walls", () => {
+  const env=room(1000,500,{squareSizePx:20,offsetXPx:4.5,offsetYPx:4.5});
+  const wall=(a,b)=>({a:{x:a/1000,y:104.5/500},b:{x:b/1000,y:104.5/500}});
+  const walls=[wall(100,200),wall(102,128),wall(127,145)];
+  const stored={version:1,map:URL_START,doorIds:[],lightIds:[],vision:{ambient:"bright",walls,doors:[],windows:[],lights:[]}};
+  for(const type of ["split","splitWindow"]){
+    const S=click(fresh(URL_START,stored),env,114.5,104.5);
+    const cut=send(S,env,{type}),v=vision(cut),gap=(type==="split"?v.doors:v.windows)[0];
+    near(gap.a.x*1000,100);near(gap.b.x*1000,128);
+    assert.equal(cut.doc.past.length,1);
+    for(const w of v.walls)assert.ok(Math.hypot((w.a.x-w.b.x)*1000,(w.a.y-w.b.y)*500)>=5-1e-9);
+    const result=require("../engine/vision-check").check({config:v,grid:env.grid});
+    assert.ok(!result.findings.some(f=>f.code==="short"));
+  }
+});
+
+test("a corner drag snapped back to its start does not change history or saved state", () => {
+  const env=room(1000,500,{squareSizePx:50,offsetXPx:0,offsetYPx:0});
+  const stored={version:1,map:URL_START,doorIds:[],lightIds:[],vision:{ambient:"bright",walls:[{a:{x:.1,y:.2},b:{x:.4,y:.2}}],doors:[],windows:[],lights:[]}};
+  const S=fresh(URL_START,stored);
+  const still=drag(S,env,[100,100],[105,100]);
+  assert.equal(still.doc,S.doc);assert.equal(Editor.dirty(still),false);
+  let T=send(S,env,{type:"down",...at(env,100,100)});
+  T=send(T,env,{type:"move",...at(env,150,100)});
+  assert.equal(T.doc.past.length,1);
+  T=send(T,env,{type:"move",...at(env,103,100)});
+  T=send(T,env,{type:"up",...at(env,103,100)});
+  assert.equal(T.doc,S.doc);assert.equal(Editor.dirty(T),false);
+});
+
 test("split into a door: wall, door, wall, and the door blocks sight closed but not open", () => {
   const env = room(1000, 500, { squareSizePx: 50, offsetXPx: 0, offsetYPx: 0 });
   let S = key(fresh(), env, "w");

@@ -116,7 +116,12 @@
     // every move starts again from the document at pointer-down, so one drag is one undo step
     const from={doc:drag.doc,ui:S.ui},r=resolve(drag.doc,S.ui.selection),ref=coreRef(S.ui.selection);
     let doc=drag.doc;
-    if(drag.part==="a"||drag.part==="b")doc=Core.moveEndpoint(doc,ref,drag.part,snapPoint(from,p,env,ev.alt,true));
+    if(ev.clientX===drag.client.x&&ev.clientY===drag.client.y)
+      return {doc,ui:{...S.ui,drag:{...drag,moved:true},message:""}};
+    if(drag.part==="a"||drag.part==="b"){
+      const to=snapPoint(from,p,env,ev.alt,true);
+      if(!same(r.item[drag.part],to))doc=Core.moveEndpoint(doc,ref,drag.part,to);
+    }
     else if(drag.part==="light"){
       const start=r.item.position;
       // Keep the grab offset even when the pointer leaves the picture.
@@ -132,25 +137,67 @@
     }
     return {doc,ui:{...S.ui,drag:{...drag,moved:true},message:""}};
   }
-  // An opening one square wide inside the selected wall, at the place the wall was clicked.
+  // Cut the same opening through every overlapping wall, as one edit.
   function splitOpening(S,env,kind){
-    const sel=S.ui.selection,r=resolve(S.doc,sel);
+    const r=resolve(S.doc,S.ui.selection);
     if(!r||r.kind==="light"||r.kind==="door"||r.kind===kind)return S;
+    const refuse=()=>({...S,ui:{...S.ui,message:"An existing door or window is in the way of this opening."}});
+    if(r.kind!=="wall")return refuse();
     const {a,b}=r.item,w=env.grid.width,h=env.grid.height,opening=env.grid.squareSizePx;
     const ax=a.x*w,ay=a.y*h,dx=b.x*w-ax,dy=b.y*h-ay,len=Math.hypot(dx,dy);
-    const along=p=>((p.x*w-ax)*dx+(p.y*h-ay)*dy)/len; // picture pixels from a, along the wall
-    let doc=S.doc,index=r.index;
+    const along=p=>((p.x*w-ax)*dx+(p.y*h-ay)*dy)/len;
+    const pointAt=t=>t===0?a:t===len?b:{x:clamp((ax+dx*t/len)/w),y:clamp((ay+dy*t/len)/h)};
+    const collinear=checkers().check.collinear;
+    const span=(s,index)=>{
+      if(!collinear(s.a,r.item)||!collinear(s.b,r.item))return null;
+      const u=along(s.a),v=along(s.b);
+      return {s,index,u,v,lo:Math.min(u,v),hi:Math.max(u,v)};
+    };
+    const vision=S.doc.current.vision,walls=vision.walls.map(span).filter(Boolean);
+    // Roundoff only, in picture pixels, for interval comparisons.
+    const eps=32*Number.EPSILON*Math.max(w,h),overlaps=(s,lo,hi)=>s.lo<hi-eps&&s.hi>lo+eps;
+    let lo=0,hi=len;
     if(len>opening*1.001){
-      let at=Math.min(Math.max(along(S.ui.grab||{x:(a.x+b.x)/2,y:(a.y+b.y)/2})-opening/2,0),len-opening);
-      if(S.ui.snapMode!=="none"){ // a wall that runs along the grid gets its opening on a whole square
-        const q=snapPoint(S,{x:(ax+dx*at/len)/w,y:(ay+dy*at/len)/h},env,false,false),s=along(q);
-        if(Math.hypot(q.x*w-(ax+dx*s/len),q.y*h-(ay+dy*s/len))<.01)at=Math.min(Math.max(s,0),len-opening);
+      lo=Math.min(Math.max(along(S.ui.grab||{x:(a.x+b.x)/2,y:(a.y+b.y)/2})-opening/2,0),len-opening);
+      if(S.ui.snapMode!=="none"){
+        const q=snapPoint(S,pointAt(lo),env,false,false),s=along(q),p=pointAt(s);
+        if(Math.hypot((q.x-p.x)*w,(q.y-p.y)*h)<.01)lo=Math.min(Math.max(s,0),len-opening);
       }
-      const t1=at/len,t2=(at+opening)/len,second=t2<1-1e-9;
-      if(second)doc=Core.splitSegment(doc,{kind:r.kind,index},t2);
-      if(t1>1e-9){doc=Core.splitSegment(doc,{kind:r.kind,index},second?t1/t2:t1);index++;}
+      hi=lo+opening;
     }
-    doc=Core.convertSegment(doc,{kind:r.kind,index},kind);
+    // A sliver on any overlapping wall widens the common span. Repeat
+    // because the widened span can encounter a further overlapping wall.
+    const min=opening/4;
+    let changed;
+    do{
+      changed=false;
+      for(const s of walls)if(overlaps(s,lo,hi)){
+        if(s.lo<lo&&lo-s.lo<min-eps){lo=s.lo;changed=true;}
+        if(s.hi>hi&&s.hi-hi<min-eps){hi=s.hi;changed=true;}
+      }
+    }while(changed);
+    if([...vision.doors,...vision.windows].map(span).filter(Boolean).some(s=>overlaps(s,lo,hi)))return refuse();
+    const cuts=walls.filter(s=>overlaps(s,lo,hi)),first=pointAt(lo),last=pointAt(hi);
+    // Remove affected walls before adding remnants so intermediate counts
+    // cannot exceed the final count. Core edits preserve normal validation.
+    let doc=S.doc;
+    for(const s of cuts.slice().reverse())doc=Core.remove(doc,{kind:"wall",index:s.index});
+    for(const {s,u,v,lo:start,hi:end} of cuts){
+      const forward=u<v;
+      const parts=[];
+      if(lo-start>eps)parts.push(forward?[s.a,first]:[first,s.b]);
+      if(end-hi>eps)parts.push(forward?[last,s.b]:[s.a,last]);
+      if(!forward)parts.reverse();
+      for(const [p,q] of parts){
+        doc=Core.addSegment(doc,"wall",p,q);
+        if(s.blocks){
+          const index=doc.current.vision.walls.length-1;
+          doc=Core.setOneWay(doc,index,true);
+          if(s.blocks==="right")doc=Core.flipOneWay(doc,index);
+        }
+      }
+    }
+    doc=Core.addSegment(doc,kind,first,last);
     return {doc:oneStep(S.doc,doc),ui:{...S.ui,selection:lastOf(doc,kind),grab:null}};
   }
   // A whole shape (a room, the walls around the picture) as one undo step, without the walls that are already there.
@@ -382,7 +429,7 @@
       const segment=r.kind!=="light";
       selection={kind:r.kind,label:NAMES[r.kind]+" selected"+(r.kind==="door"?" ("+doorWords(r.item)+")":r.item.blocks?" (one-way)":""),
         wall:r.kind==="wall"?{oneWay:!!r.item.blocks}:null,
-        convert:segment?["wall","door","window"].filter(k=>k!==r.kind):[],canSplit:segment&&r.kind!=="door",canSplitWindow:r.kind==="wall",
+        convert:segment?["wall","door","window"].filter(k=>k!==r.kind):[],canSplit:r.kind==="wall",canSplitWindow:r.kind==="wall",
         door:r.kind==="door"?{state:r.item.state,label:r.item.state==="open"?"Close this door":"Open this door",
           locked:r.item.locked===true,secret:isSecret(r.item),canSecret:r.item.state==="closed"}:null,
         light:r.kind==="light"?{brightFeet:r.item.brightFeet,dimFeet:r.item.dimFeet,kind:lightKind(r.item.brightFeet,r.item.dimFeet)}:null};
