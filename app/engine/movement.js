@@ -37,7 +37,7 @@ function prepare({config,grid,from,to,size=1,escapeOverlap=false}){
   const barriers=[];
   if(c)for(const [kind,list] of [["wall",c.walls],["door",c.doors],["window",c.windows]])
     list.forEach((s,index)=>{
-      if(kind!=="door"||s.state==="closed")barriers.push({a:units(s.a),b:units(s.b),by:{kind,index},order:barriers.length});
+      if((kind!=="door"||s.state==="closed")&&(kind!=="wall"||s.blocksMovement!==false))barriers.push({a:units(s.a),b:units(s.b),by:{kind,index},order:barriers.length});
     });
   // An edge resting on a wall is not a crossing. Use exactly four
   // inset corner tracks for a large token, not a solid swept rectangle.
