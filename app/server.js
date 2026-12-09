@@ -2332,9 +2332,11 @@ const mapGridText=url=>{ try { return JSON.stringify(resolvedMapConfig(url).conf
 function mapConfigChanged(url,gridBefore,cleared) {
   catCache=null; dropVision(url);
   // What the heroes explored there is forgotten when the grid it was counted in changed, and when the vision setup is gone.
-  const previousLights=state.roomLightState;
-  const nextLights=RoomLightState.reconcile(previousLights,url,resolvedMapConfig(url).configuration);
-  if(JSON.stringify(nextLights)!==JSON.stringify(previousLights)){state.roomLightState=nextLights;save();}
+  if(state.roomLightState?.[url]){
+    const previousLights=state.roomLightState;
+    const nextLights=RoomLightState.reconcile(previousLights,url,resolvedMapConfig(url).configuration);
+    if(JSON.stringify(nextLights)!==JSON.stringify(previousLights)){state.roomLightState=nextLights;save();}
+  }
   const status=mapConfigStatus(url);
   if(cleared || !status.visionSetup || mapGridText(url)!==gridBefore) { const was=explored; forgetExplored(url); if(explored!==was) save(); }
   return status;
@@ -2856,6 +2858,14 @@ function route(req, res, url, p) {
   if (p.startsWith("/uploads/")) { const f = safeJoin(UPLOADS, p.slice(9)); return f ? sendFile(res, f) : (res.writeHead(403), res.end()); }
   const f = safeJoin(CLIENT, p === "/" ? "index.html" : p.slice(1));
   return f ? sendFile(res, f) : (res.writeHead(403), res.end());
+}
+// A campaign pack can have changed while the server was stopped.
+for(const url of Object.keys(state.roomLightState)){
+  const r=validMap(url)?resolvedMapConfig(url):null;
+  if(!r||r.configuration||!r.warnings.length){
+    const next=RoomLightState.reconcile(state.roomLightState,url,r?.configuration);
+    if(JSON.stringify(next)!==JSON.stringify(state.roomLightState)){state.roomLightState=next;save();}
+  }
 }
 setInterval(() => broadcast({ type: "ping" }), 25000);
 // Told to stop (docker stop, Ctrl+C): write a save that is still waiting, then go.
