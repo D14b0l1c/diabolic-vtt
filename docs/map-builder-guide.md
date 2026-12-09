@@ -196,6 +196,8 @@ Select a wall, window, light or terrain area and choose **Duplicate (Ctrl+D)** (
 
 Shift+click in Select / Move adds or removes items from the selection. Click an item normally to select only it, or click empty ground or press Escape to clear the selection. Drag any selected item to move the group together, use arrow keys to nudge it, or Delete to remove the group. The offset snaps as a group and is limited by the picture edges. Each move or deletion takes one undo step; Undo restores the group and its selection. Doors keep their IDs and states. The panel shows the item count instead of single-item controls, and corner handles appear only for a single selection.
 
+Use **Find item** in the editor to locate numbered geometry, including a wall hidden underneath another wall. Enter its type and one-based number (for example Wall 3, Door 2, Window 1, Light 1 or Area 1), then choose Find item or press Enter. The selection shows its current number beside the usual name and highlights the item using the existing selection strokes and handles. Finding an item does not change the room or add an undo step. Numbers follow the order of each kind in the current drawing, so find a saved setup's lint reference before editing; after adding or removing items, save and check the findings again before using another saved number.
+
 ## Limits
 
 These are the limits described in [Vision engine](vision-engine.md).

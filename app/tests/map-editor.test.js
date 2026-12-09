@@ -1534,7 +1534,7 @@ const settle = async () => { for (let i = 0; i < 5; i++) await new Promise(r => 
 // index.html's own script order for the DM's map tools, in a context with stand-in elements
 function page(srv, role, storage) {
   const elements = {}, timers = [], asked = [];
-  const $ = k => elements[k] || (elements[k] = element(/Bright|Dim|gridSquare|gridOffset|AreaLabel/.test(k) ? "INPUT" : /Snap|Ambient|LightKind|OpeningWidth|WallKind|AreaKind/.test(k) ? "SELECT" : "DIV"));
+  const $ = k => elements[k] || (elements[k] = element(/Bright|Dim|gridSquare|gridOffset|AreaLabel|FindItem/.test(k) ? "INPUT" : /Snap|Ambient|LightKind|OpeningWidth|WallKind|AreaKind/.test(k) ? "SELECT" : "DIV"));
   $("#map").rect = { left: 210, top: 30, width: 500, height: 250 }; // a 1000 x 500 picture at half size, panned
   $("#sheet").hidden = true;
   $("#mapEditor").contains = el => !!el && el !== svg;
@@ -2325,4 +2325,39 @@ test("group panel hides individual fields and duplicate but retains Delete",asyn
  const before=p.panel.session.S.doc;fire(p.document,"keydown",{key:"d",ctrlKey:true});assert.equal(p.panel.session.S.doc,before);
  fire(p.document,"keydown",{key:"Delete"});assert.equal(p.panel.session.S.doc.current.vision.walls.length,0);
  p.part("Undo").onclick();assert.equal(p.part("Selected").textContent,"3 items selected (2 walls, 1 light)");
+});
+
+test("Find item uses one-based drawing order and selects the exact covered wall even when lines overlap",()=>{
+ const env=room(1000,500),e=groupSetup();
+ e.vision.walls=[{a:{x:.1,y:.4},b:{x:.6,y:.4}},{a:{x:.1,y:.6},b:{x:.3,y:.6}},{a:{x:.2,y:.4},b:{x:.3,y:.4}}];
+ e.vision.windows=[{a:{x:.7,y:.4},b:{x:.8,y:.4}}];
+ e.terrain=[{points:[{x:.6,y:.6},{x:.8,y:.6},{x:.8,y:.8}],difficultTerrain:true,obscured:false,hazard:false}];
+ const base=fresh(URL_START,e);
+ let S=click(base,env,200,200);S=click(S,env,200,300,{shift:true});
+ for(const [value,kind,index,id] of [["  WaLL 3 ","wall",2],["Door 2","door",1,"back"],["Window 1","window",0],["Light 1","light",0,"lamp"],["Area 1","area",0]]){
+  S=send(S,env,{type:"find",value});
+  assert.deepEqual(S.ui.selection,{kind,index,...(id?{id}:{})});
+  assert.equal(Editor.panelModel(S).selection.number,index+1);
+  assert.equal(Editor.panelModel(S).selection.itemName,kind[0].toUpperCase()+kind.slice(1)+" "+(index+1));
+  assert.equal(Editor.drawList(S,env).filter(d=>d.selected).length,1);
+  assert.equal(S.doc,base.doc);assert.equal(Editor.dirty(S),false);
+ }
+ for(const value of ["Wall 0","Wall -1","Wall 1.5","constructor 1","Wall 999","Wall 999999999999999999999"]){
+  const invalid=send(S,env,{type:"find",value});assert.equal(invalid.doc,base.doc);
+  assert.deepEqual(invalid.ui.selection,S.ui.selection);assert.ok(Editor.status(invalid).warning);
+ }
+ S=send(S,env,{type:"find",value:"Wall 1"});S=send(S,env,{type:"delete"});
+ S=send(S,env,{type:"find",value:"Wall 2"});assert.deepEqual(vision(S).walls[S.ui.selection.index],e.vision.walls[2]);
+ S=send(S,env,{type:"undo"});S=send(S,env,{type:"find",value:"Wall 3"});assert.deepEqual(vision(S).walls[S.ui.selection.index],e.vision.walls[2]);
+});
+
+test("Find item button and Enter select geometry and show its number separately from existing wording",async()=>{
+ const p=page(server(groupSetup()),"dm");p.part("Open").onclick();await settle();
+ p.part("FindItem").value="Wall 2";p.part("FindButton").onclick();
+ assert.equal(p.part("Selected").textContent,"Wall selected");assert.equal(p.part("SelectedNumber").textContent,"Wall 2");
+ assert.equal(p.part("SelectedNumber").hidden,false);
+ p.part("FindItem").value="Door 1";fire(p.part("FindItem"),"keydown",{key:"Enter"});
+ assert.equal(p.part("Selected").textContent,"Door selected (closed)");assert.equal(p.part("SelectedNumber").textContent,"Door 1");
+ p.panel.dispatch({type:"find",value:"Door 99"});assert.match(p.part("Message").textContent,/does not exist/);
+ assert.equal(p.part("SelectedNumber").textContent,"Door 1");assert.equal(p.panel.dirty(),false);
 });
