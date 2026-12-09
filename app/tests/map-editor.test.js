@@ -616,6 +616,43 @@ test("opening cuts every overlapping wall and removes walls wholly in its span",
   }
 });
 
+test("opening width is an editor preference shared by both buttons, not the document", () => {
+  const env=room(1000,500,{squareSizePx:50,offsetXPx:0,offsetYPx:0});
+  const wall=(a,b)=>({a:{x:a/1000,y:.5},b:{x:b/1000,y:.5}});
+  const stored={version:1,map:URL_START,doorIds:[],lightIds:[],vision:{ambient:"bright",walls:[wall(100,900),wall(200,800)],doors:[],windows:[],lights:[]}};
+  const base=click(fresh(URL_START,stored),env,500,250);
+  assert.equal(Editor.panelModel(base).openingSquares,1);
+  for(const type of ["split","splitWindow"])for(const squares of [0.5,1,2,3]){
+    const S=send(base,env,{type:"openingWidth",squares});
+    assert.equal(S.doc,base.doc);
+    assert.equal(Editor.dirty(S),false);
+    assert.equal(Editor.panelModel(S).openingSquares,squares);
+    const T=send(S,env,{type}),v=vision(T),gap=(type==="split"?v.doors:v.windows)[0];
+    near((gap.b.x-gap.a.x)*1000,squares*50);
+    assert.equal(v.walls.length,4);
+    assert.equal(T.doc.past.length,1);
+    const U=send(T,env,{type:"undo"});
+    assert.deepEqual(U.doc.current,base.doc.current);
+    assert.equal(U.ui.openingSquares,squares);
+    assert.deepEqual(send(U,env,{type:"redo"}).doc.current,T.doc.current);
+    assert.equal(Object.hasOwn(T.doc.current,"openingSquares"),false);
+  }
+  for(const squares of [0,-1,4,NaN,"2"])assert.equal(send(base,env,{type:"openingWidth",squares}).ui.openingSquares,1);
+});
+
+test("wide openings retain the quarter-square threshold and consume short walls", () => {
+  const env=room(1000,500,{squareSizePx:50,offsetXPx:0,offsetYPx:0});
+  const wall=(a,b)=>({a:{x:a/1000,y:.5},b:{x:b/1000,y:.5}});
+  for(const type of ["split","splitWindow"])for(const [end,expectedEnd] of [[110,110],[260,260],[270,250]]){
+    const stored={version:1,map:URL_START,doorIds:[],lightIds:[],vision:{ambient:"bright",walls:[wall(100,end)],doors:[],windows:[],lights:[]}};
+    let S=click(fresh(URL_START,stored),env,105,250);
+    S=send(S,env,{type:"openingWidth",squares:3});
+    const v=vision(send(S,env,{type})),gap=(type==="split"?v.doors:v.windows)[0];
+    near(gap.a.x*1000,100);near(gap.b.x*1000,expectedEnd);
+    assert.equal(v.walls.length,end===270?1:0);
+  }
+});
+
 test("an existing door or window in a cut span refuses the whole edit", () => {
   const env=room(1000,500),wall={a:{x:.1,y:.5},b:{x:.9,y:.5}},opening={a:{x:.42,y:.5},b:{x:.44,y:.5}};
   for(const type of ["split","splitWindow"])for(const existing of ["doors","windows"]){
@@ -1452,7 +1489,7 @@ const settle = async () => { for (let i = 0; i < 5; i++) await new Promise(r => 
 // index.html's own script order for the DM's map tools, in a context with stand-in elements
 function page(srv, role) {
   const elements = {}, timers = [], asked = [];
-  const $ = k => elements[k] || (elements[k] = element(/Bright|Dim|gridSquare|gridOffset/.test(k) ? "INPUT" : /Snap|Ambient|LightKind/.test(k) ? "SELECT" : "DIV"));
+  const $ = k => elements[k] || (elements[k] = element(/Bright|Dim|gridSquare|gridOffset/.test(k) ? "INPUT" : /Snap|Ambient|LightKind|OpeningWidth/.test(k) ? "SELECT" : "DIV"));
   $("#map").rect = { left: 210, top: 30, width: 500, height: 250 }; // a 1000 x 500 picture at half size, panned
   $("#sheet").hidden = true;
   $("#mapEditor").contains = el => !!el && el !== svg;
@@ -1621,12 +1658,17 @@ test("the DM's page puts a window in a wall through the selection button and sav
   fire(p.svg, "pointerdown", at); fire(p.svg, "pointerup", at);
   const button = p.part("Selection").kids.find(b => b.dataset.action === "splitWindow");
   assert.equal(button.hidden, false);
+  assert.equal(p.part("OpeningWidth").value,"1");
+  p.part("OpeningWidth").value="2"; fire(p.part("OpeningWidth"),"change");
+  assert.equal(p.panel.session.S.ui.openingSquares,2);
   fire(p.part("Selection"), "click", { target: { closest: () => button } });
   assert.equal(p.part("Selected").textContent, "Window selected");
   assert.equal(button.hidden, true);
   p.part("Save").onclick(); await settle();
   const v = srv.configuration.vision;
   assert.deepEqual([v.walls.length, v.doors.length, v.windows.length], [2, 0, 1]);
+  near((v.windows[0].b.x-v.windows[0].a.x)*1000,100);
+  assert.equal(Object.hasOwn(srv.configuration,"openingSquares"),false);
   assert.equal(Vision.lineOfSight(v, { x: 0.425, y: 0.3 }, { x: 0.425, y: 0.7 }), true);
 });
 
