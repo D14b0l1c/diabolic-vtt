@@ -220,7 +220,7 @@ These are the limits described in [Vision engine](vision-engine.md).
 | Calibrated square size | 1–100,000 picture pixels |
 | Light radius | 0–100,000 feet |
 
-The line and light limits work together. A room with many walls cannot always use all 64 lights. The game counts doors as closed when checking the budget.
+The line and light limits work together. A room with many walls cannot always use all 64 lights. The game counts doors as closed when checking the budget. Every edge of an obscured terrain polygon also counts as a sight-blocking segment, exactly as in play; the editor's lights that still fit and edit/save validation include those edges.
 
 | Walls and doors | Lights allowed with no crossings | Lights allowed with 128 crossings |
 | ---: | ---: | ---: |
@@ -263,7 +263,7 @@ The server checks the straight line to the dropped position, taking the token's 
 
 A token already on a wall can leave it. The DM can move any token freely, as before. Rooms without a readable saved setup or usable grid do not restrict movement.
 
-When a door opens or closes elsewhere while the editor is open, its saved state updates without adding an undo step or losing your drawing. If a different room-setup change arrives, the editor keeps your drawing and displays: **This room was changed elsewhere. Saving here replaces those changes; close and reopen the editor to keep them.** The warning stays until you close the editor or save successfully. Saving can replace the other screen's drawing; close without saving and reopen to keep the other changes. Saving reads the latest setup first and keeps server door states for doors whose state you have not edited. If a door was added or removed elsewhere and cannot safely be matched, saving is refused; reopen the editor before saving.
+When a door opens or closes elsewhere while the editor is open, its saved state updates without adding an undo step or losing your drawing. If any other room-setup change arrives, the editor keeps your drawing and displays: **This room was changed elsewhere; close and reopen the editor before saving.** Both Save and Save and keep editing are refused, including changes first detected by the pre-save read. Close without saving and reopen to load the latest setup. Door-state-only changes continue to reconcile for doors whose state you have not edited.
 
 ## Walls that stop sight or movement
 

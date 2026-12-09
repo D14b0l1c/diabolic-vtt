@@ -1284,10 +1284,8 @@ test("Save sends exactly one valid envelope that keeps the room's grid calibrati
   h.panel.dispatch({ type: "tool", tool: "light" }); h.click(300, 300);
   h.panel.dispatch({ type: "ambient", value: "dark" });
   assert.equal(h.panel.dirty(), true);
-  // the alignment was changed by its own tool while the editor was open: the newest one is kept, not the editor's copy
-  const newer = { squareSizePx: 48, offsetXPx: 2, offsetYPx: 5 };
-  srv.configuration = { ...plain(stored), grid: newer };
-  h.panel.configurationLoaded(URL_START, { configuration: plain(srv.configuration) });
+  // unchanged calibration is preserved; external calibration changes now require reopening
+  const newer = grid;
 
   assert.equal(await h.panel.save(), true);
   const posts = srv.requests.filter(r => r.method === "POST");
@@ -2134,20 +2132,23 @@ test("live states survive undo and redo of unsaved geometry and an unrelated roo
  h.panel.dispatch({type:"undo"});h.panel.dispatch({type:"undo"});
  assert.equal(h.panel.dirty(),false);assert.equal(h.S().doc.current.vision.doors[0].state,"open");
 });
-test("mixed external edits warn and the next save preserves untouched door states without asking",async()=>{
+test("mixed external edits warn and refuse both save modes without asking",async()=>{
  const srv=server(liveDoorSetup()),h=hosted(srv);await h.panel.open();
  h.click(350,100);h.panel.dispatch({type:"door"});
  h.panel.dispatch({type:"ambient",value:"dim"});
  srv.configuration.vision.walls.push({a:{x:.5,y:.5},b:{x:.7,y:.5}});
  srv.configuration.vision.doors[0].state="open";
  h.panel.configurationLoaded(URL_START,{configuration:plain(srv.configuration)});
- assert.equal(h.panel.notice,"This room was changed elsewhere. Saving here replaces those changes; close and reopen the editor to keep them.");
+ assert.equal(h.panel.notice,"This room was changed elsewhere; close and reopen the editor before saving.");
  assert.equal(h.S().doc.current.vision.doors[0].state,"closed");
  assert.equal(h.S().doc.current.vision.walls.length,0);
- assert.equal(await h.panel.save(true),true);
- assert.deepEqual(srv.configuration.vision.doors.map(d=>d.state),["open","open"]);
- assert.equal(srv.configuration.vision.ambient,"dim");
- assert.deepEqual(h.asked,[]);assert.equal(h.panel.dirty(),false);
+ const before=h.S().doc,stored=plain(srv.configuration),count=srv.requests.length;
+ for(const keep of [false,true]){
+  assert.equal(await h.panel.save(keep),false);assert.equal(h.S().doc,before);
+  assert.equal(Editor.status(h.S()).warning,h.panel.notice);assert.equal(h.open,true);
+ }
+ assert.equal(srv.requests.length,count);assert.deepEqual(srv.configuration,stored);
+ assert.deepEqual(h.asked,[]);assert.equal(h.panel.dirty(),true);
 });
 test("save reads doors even when the notification has not arrived and refuses unknown door additions",async()=>{
  const srv=server(liveDoorSetup()),h=hosted(srv);await h.panel.open();
@@ -2159,7 +2160,7 @@ test("save reads doors even when the notification has not arrived and refuses un
  const count=srv.requests.filter(r=>r.method==="POST").length;
  assert.equal(await h.panel.save(),false);
  assert.equal(srv.requests.filter(r=>r.method==="POST").length,count);
- assert.match(Editor.status(h.S()).warning,/door was added elsewhere/);
+ assert.equal(Editor.status(h.S()).warning,"This room was changed elsewhere; close and reopen the editor before saving.");
  assert.equal(h.panel.dirty(),true);assert.deepEqual(h.asked,[]);
 });
 test("opening a secret door elsewhere removes its secret flag without a local edit",async()=>{
@@ -2516,8 +2517,8 @@ test("grid alignment number fields are stacked under their unchanged labels",()=
  assert.match(css,/#gridAlignment > label > input\[type="number"\] \{[^}]*display: block[^}]*width: 100%/);
 });
 
-test("external geometry warning explains overwrite and persists through edits, reads and failed saves until success or close",async()=>{
- const words="This room was changed elsewhere. Saving here replaces those changes; close and reopen the editor to keep them.";
+test("external geometry warning and refusal persist until close, then reopening loads saved drawing",async()=>{
+ const words="This room was changed elsewhere; close and reopen the editor before saving.";
  const srv=server(liveDoorSetup()),h=hosted(srv);await h.panel.open();
  srv.configuration.vision.walls.push({a:{x:.1,y:.6},b:{x:.5,y:.6}});
  h.panel.configurationLoaded(URL_START,{configuration:plain(srv.configuration)});
@@ -2525,10 +2526,27 @@ test("external geometry warning explains overwrite and persists through edits, r
  h.panel.dispatch({type:"ambient",value:"dim"});assert.equal(h.panel.notice,words);
  h.panel.configurationLoaded(URL_START,null);assert.equal(h.panel.notice,words);
  h.panel.configurationLoaded(URL_START,{configuration:plain(srv.configuration)});assert.equal(h.panel.notice,words);
- srv.refuse="Save refused";assert.equal(await h.panel.save(true),false);assert.equal(h.panel.notice,words);
- srv.refuse=null;assert.equal(await h.panel.save(true),true);assert.equal(h.panel.notice,"");
- assert.equal(srv.configuration.vision.walls.length,0);
- srv.configuration.vision.walls.push({a:{x:.2,y:.7},b:{x:.4,y:.7}});
- h.panel.configurationLoaded(URL_START,{configuration:plain(srv.configuration)});assert.equal(h.panel.notice,words);
+ const before=h.S().doc;assert.equal(await h.panel.save(true),false);assert.equal(h.panel.notice,words);assert.equal(h.S().doc,before);
+ assert.equal(srv.configuration.vision.walls.length,1);
  h.panel.close();assert.equal(h.panel.notice,"");assert.equal(h.panel.session,null);
+ await h.panel.open();assert.equal(h.S().doc.current.vision.walls.length,1);assert.equal(await h.panel.save(true),true);
+});
+
+test("pre-save read refuses external calibration or geometry even without notification",async()=>{
+ for(const change of [e=>{e.grid={squareSizePx:48,offsetXPx:2,offsetYPx:5};},e=>{e.vision.walls.push({a:{x:.1,y:.6},b:{x:.4,y:.6}});} ]){
+  const srv=server(liveDoorSetup()),h=hosted(srv);await h.panel.open();h.panel.dispatch({type:"ambient",value:"dim"});
+  const before=h.S().doc;change(srv.configuration);
+  assert.equal(await h.panel.save(),false);assert.equal(h.S().doc,before);
+  assert.equal(h.panel.notice,"This room was changed elsewhere; close and reopen the editor before saving.");assert.equal(Editor.status(h.S()).warning,h.panel.notice);
+  assert.equal(srv.requests.filter(r=>r.method==="POST").length,0);
+ }
+});
+test("player door controls sit above tokens without a hit-catching overlay",()=>{
+ const source=read("client/app.js"),css=read("client/style.css");
+ const fn=source.slice(source.indexOf("function renderPlayerDoors"),source.indexOf("const ownToken"));
+ assert.match(fn,/marker.className="player-door-marker"/);assert.match(fn,/zIndex:"10",pointerEvents:d.tokenId\?"auto":"none"/);
+ assert.match(css,/#tokens > \.token \{ z-index: 0; \}/);
+ assert.match(css,/#tokens > \.player-door-marker \{ z-index: 10; \}/);
+ assert.match(css,/#mapEditorOverlay \{[^}]*pointer-events: none/);
+ assert.match(css,/#mapEditorOverlay \.door-marker \{ pointer-events: auto/);
 });

@@ -807,7 +807,7 @@
   //   and, for the room check, arrival(): the points where heroes arrive in the room being shown (arrivalFor)
   function controller(host){
     const c={session:null,latest:null,busy:false,notice:"",shown:undefined};
-    const externalNotice="This room was changed elsewhere. Saving here replaces those changes; close and reopen the editor to keep them.";
+    const externalNotice="This room was changed elsewhere; close and reopen the editor before saving.";
     const kept={edit:null,saved:null}; // the last room check of the editor's document and of the saved setup
     const dm=()=>{try{return host.isDM()===true;}catch{return false;}};
     const draw=()=>{try{host.render();}catch(e){if(typeof console==="object")console.error(e);}};
@@ -858,7 +858,7 @@
       const before=doorMap(previous),after=doorMap(next),states=new Map();
       if(!live)s.external=true;
       if(s.external&&c.session===s)c.notice=externalNotice;
-      if(live&&!s.external||preparing){
+      if(live&&!s.external){
         for(const [id,d] of after)if(!s.touched.has(id)&&(preparing||before.get(id)?.state!==d.state))states.set(id,d);
         applyStates(s,states);
       }
@@ -870,14 +870,12 @@
       for(const id of old.keys())if(!after.doorIds.includes(id))s.touched.add(id);
     }
     async function prepare(s){
+      if(s.external)throw Error(externalNotice);
       const v=await load(s.url);
       receive(s,v.configuration||null,true);
       s.revision=revisionOf(v);
       if(c.session===s)c.latest={url:s.url,configuration:v.configuration||null,revision:revisionOf(v)};
-      // Never silently remove a door added elsewhere or resurrect one removed elsewhere.
-      const local=doorMap(s.S.doc.current),remote=doorMap(s.remote);
-      for(const id of remote.keys())if(!local.has(id)&&!s.touched.has(id))throw Error("A door was added elsewhere. Reopen the editor before saving.");
-      for(const id of local.keys())if(!remote.has(id)&&!s.touched.has(id))throw Error("A door was removed elsewhere. Reopen the editor before saving.");
+      if(s.external)throw Error(externalNotice);
       return {configuration:envelope(s),revision:s.revision};
     }
     // What is saved: the editor's walls, doors, windows and lights, and the grid calibration exactly as the server holds
@@ -932,7 +930,7 @@
         if(host.viewMap()===s.url)host.refreshPanel(s.url);
         return true;
       }catch(e){ // refused: stay in the editor with the server's words
-        s.saving=false;s.S={doc:s.S.doc,ui:{...s.S.ui,message:e.status===409?plain(e):"Not saved. "+plain(e)}};draw();
+        s.saving=false;s.S={doc:s.S.doc,ui:{...s.S.ui,message:e.status===409||s.external?plain(e):"Not saved. "+plain(e)}};draw();
         return false;
       }
     };
