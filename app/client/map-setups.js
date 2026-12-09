@@ -59,6 +59,10 @@
     if(step.key==="outerWalls"&&n)return {text:mark+" "+n+" of 4",title};
     return {text:COUNTED.includes(step.key)&&n?mark+" "+n:mark,title};
   }
+  function stepState(step){
+    if(!step||!whole(step.count)||typeof step.done!=="boolean")return "Unknown";
+    return step.notNeeded===true?"Not needed":step.done?"Done":"Not done";
+  }
   function findingsCell(findings,setupState){
     if(setupState==="missing")return {text:"?",title:"Not set up yet."};
     if(!Array.isArray(findings)||findings.some(f=>!f||typeof f.message!=="string"))return {text:"?",title:"No readable room setup."};
@@ -197,7 +201,7 @@
     const unsure=maps.some(m=>STEPS.some(([key])=>cell(list(m&&m.steps).find(s=>s&&s.key===key)).text==="?"));
     return "Overall: "+(progress(sum)||"?")+" steps done in "+rooms(maps.length)+"."+(unsure?" A ? is a step that could not be checked; it is not counted.":"");
   }
-  return Object.freeze({MAX_BYTES,FILE:"map-setups.json",summary,canLoad,question,result,blocked,tooBig,STEPS,SHORT_HEADINGS,cell,findingsCell,FINDINGS_EXPLANATION,setupStateLabel,coverage,coverageLine,sortedRooms,sortDescription,progress,nextStep,FILTERS,matchesRoom,workRoom,filterNote,roomReport,allRoomsReport,overall});
+  return Object.freeze({MAX_BYTES,FILE:"map-setups.json",summary,canLoad,question,result,blocked,tooBig,STEPS,SHORT_HEADINGS,cell,stepState,findingsCell,FINDINGS_EXPLANATION,setupStateLabel,coverage,coverageLine,sortedRooms,sortDescription,progress,nextStep,FILTERS,matchesRoom,workRoom,filterNote,roomReport,allRoomsReport,overall});
 });
 
 // ---------- the page ----------
@@ -288,11 +292,30 @@
     return b;
   });
   coverageBar.append(coverageTitle,...coverageButtons,coverageUnknown);control.append(coverageBar);
+  const stepNote=make("small","");stepNote.id="mapSetupsStepNote";stepNote.setAttribute("role","status");stepNote.hidden=true;control.append(stepNote);
   // Keep the controls outside the sideways-scrolling table in the real page.
   const tableBox=table.parentNode===total.parentNode?table:table.parentNode;
   total.parentNode.insertBefore(control,tableBox);
   label.hidden=true;empty.hidden=true;control.hidden=false;
-  let reportAnswer=null,roomRows=[],checkedAnswer=null,sortKey="room",sortReverse=false,sortHeaders=[];
+  let reportAnswer=null,roomRows=[],checkedAnswer=null,sortKey="room",sortReverse=false,sortHeaders=[],openNote=null;
+  function closeStepNote(){
+    if(openNote)openNote.button.setAttribute("aria-expanded","false");
+    openNote=null;stepNote.textContent="";stepNote.hidden=true;
+  }
+  function stepCell(room,step,label){
+    const c=MapSetupsUI.cell(step),state=MapSetupsUI.stepState(step),td=make("td","",c.title);
+    const b=make("button",c.text,c.title);b.type="button";b.className="mini";
+    b.setAttribute("aria-label",String(room.name)+": "+label+" — "+state+"; show note");
+    b.setAttribute("aria-expanded","false");b.setAttribute("aria-controls",stepNote.id);
+    b.onclick=()=>{
+      if(!dm()||check.disabled||!roomRows.some(x=>x.tr===td.parentNode)||td.parentNode.hidden)return;
+      const same=openNote?.button===b;closeStepNote();if(same)return;
+      openNote={room,button:b};b.setAttribute("aria-expanded","true");
+      stepNote.textContent=String(room.name)+" — "+label+": "+state+". "+(c.title||"No note recorded.");
+      stepNote.hidden=false;
+    };
+    td.append(b);return td;
+  }
   function markViewed(){
     const current=dm()&&typeof viewMap==="function"?viewMap():null;
     for(const {room,tr} of roomRows){
@@ -386,6 +409,7 @@
       if(!show)for(const cell of tr.children)if(cell.closeDetails)cell.closeDetails();
       tr.hidden=!show;if(show)visible++;
     }
+    if(openNote&&!MapSetupsUI.matchesRoom(openNote.room,select.value))closeStepNote();
     empty.hidden=visible!==0;
     const note=MapSetupsUI.filterNote(reportAnswer,select.value);
     total.textContent=MapSetupsUI.overall(reportAnswer)+(note?" "+note:"");
@@ -396,7 +420,7 @@
   function closeAll(){
     allField.hidden=true;allField.value="";allButton.setAttribute("aria-expanded","false");
   }
-  function clearAll(){reportAnswer=null;checkedAnswer=null;roomRows=[];sortHeaders=[];sortNote.hidden=true;panel.hidden=true;label.hidden=true;control.hidden=!dm();empty.hidden=true;closeAll();updateNavigation();updateCoverage();}
+  function clearAll(){closeStepNote();reportAnswer=null;checkedAnswer=null;roomRows=[];sortHeaders=[];sortNote.hidden=true;panel.hidden=true;label.hidden=true;control.hidden=!dm();empty.hidden=true;closeAll();updateNavigation();updateCoverage();}
   clearAll();
   allButton.onclick=()=>{
     if(!dm()||check.disabled||!reportAnswer)return;
@@ -502,7 +526,7 @@
     const rows=maps.length?[row([sortHeading("room","Room","Room"),...MapSetupsUI.STEPS.map(([key,heading],i)=>sortHeading(key,MapSetupsUI.SHORT_HEADINGS[i],heading)),sortHeading("findings","Findings",MapSetupsUI.FINDINGS_EXPLANATION),sortHeading("done","Done","Done")])]:[];
     for(const m of maps){
       const steps=Array.isArray(m.steps)?m.steps:[];
-      const tr=row([name(m),...MapSetupsUI.STEPS.map(([key])=>{const c=MapSetupsUI.cell(steps.find(s=>s&&s.key===key));return make("td",c.text,c.title);}),
+      const tr=row([name(m),...MapSetupsUI.STEPS.map(([key,label])=>stepCell(m,steps.find(s=>s&&s.key===key),label)),
         findings(m),done(m,sums.find(s=>s&&s.map===m.map))]);
       rows.push(tr);roomRows.push({room:m,tr});
     }

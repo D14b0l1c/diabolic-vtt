@@ -389,12 +389,13 @@
   // Distances are measured in picture pixels, not normalized coordinates.
   // Nearest candidate wins; at equal distance prefer endpoint over light
   // over segment body. IDs are included for doors and lights.
-  function hitTest(doc,p,tolerancePx,pictureSize){
+  function hitTest(doc,p,tolerancePx,pictureSize,visible=()=>true){
     p=point(p);const {width,height}=sizeOf(pictureSize);
     number(tolerancePx,0,100000,"hit tolerance");
     const xy=q=>({x:q.x*width,y:q.y*height}),q=xy(p);
     let best=null;
     function candidate(kind,index,part,pos,rank){
+      if(!visible(kind))return;
       const r=xy(pos),distancePx=Math.hypot(q.x-r.x,q.y-r.y);
       if(distancePx<=tolerancePx&&(!best||distancePx<best.distancePx-1e-9||(Math.abs(distancePx-best.distancePx)<=1e-9&&rank<best.rank))){
         best={kind,index,part,point:{...pos},distancePx,rank};
