@@ -619,7 +619,7 @@ function mapVision(url) {
     const room = catalog().maps.find(m => m.url === url), cols = state.grid[url] || (room && room.cols) || 30;
     const campaign = (() => { try { const n = MapConfiguration.campaignFilename(url); return n ? path.join(CONTENT, "content", "map-configs", n) : ""; } catch { return ""; } })();
     const stamp = f => { try { const st = fs.statSync(f); return st.mtimeMs + ":" + st.size; } catch (e) { return e.code || "?"; } };
-    const sig = JSON.stringify([stamp(mapConfigFile(url)), campaign && stamp(campaign), room ? [room.width, room.height, room.calibration || null] : null, cols,state.roomLightState[url]?.extinguished||[]]);
+    const sig = JSON.stringify([stamp(mapConfigFile(url)), campaign && stamp(campaign), room ? [room.width, room.height, room.calibration || null] : null, cols,state.roomLightState?.[url]?.extinguished||[]]);
     const kept = visionEngines.get(url);
     if (kept && kept.sig === sig) return kept.vision;
     visionLogged.delete(url);
@@ -631,7 +631,7 @@ function mapVision(url) {
         const g = placementGrid(room, cols);
         if (g) {
           const grid = g.calibrated ? { width: g.width, height: g.height, squareSizePx: g.squareSizePx, offsetXPx: g.offsetXPx, offsetYPx: g.offsetYPx } : { squaresAcross: cols, width: g.width, height: g.height };
-          const config=RoomLightState.effective(r.configuration,state.roomLightState);
+          const config=RoomLightState.effective(r.configuration,state.roomLightState||{});
           vision = { config, grid, obscured: r.configuration.terrain?.filter(a=>a.obscured) || [], engine: VisionRuntime.prepare(config, grid, r.configuration.terrain?.filter(a=>a.obscured) || []) };
         }
       // a stored configuration that cannot be read is not the same as no setup: the DM turned vision on for this map
@@ -1068,7 +1068,7 @@ function clientsForDoor(id,who) {
 function viewFor(c, sight = sightFor(c)) {
   // a private group chat is its members' business: each screen is sent only the groups its own name is in
   const base = { map: state.map, sheets: c.dm ? state.sheets : playerSheets(sight), grid: state.grid, gridStyle: state.gridStyle, groups: state.groups.filter(g => g && Array.isArray(g.members) && g.members.includes(c.name)), teams: teamsView(), ...carriedLightsFor(c), ...pinsFor(c, sight), ...drawingsFor(c, sight) };
-  if (c.dm) return { ...base, ...(Object.keys(state.roomLightState).length?{roomLightState:state.roomLightState}:{}), revealAreas: state.revealAreas, tokens: state.tokens, init: state.init, progress: state.progress, campaign: { ...state.campaign, partyL: partyL(), L: monsterL() },
+  if (c.dm) return { ...base, ...(Object.keys(state.roomLightState||{}).length?{roomLightState:state.roomLightState}:{}), revealAreas: state.revealAreas, tokens: state.tokens, init: state.init, progress: state.progress, campaign: { ...state.campaign, partyL: partyL(), L: monsterL() },
     expedition: state.expedition, sent: state.sent || [], fought: state.fought || {}, visits: state.visits, encounterRolls: state.encounterRolls, monsterCombatRolls: state.monsterCombatRolls };
   const tokens = state.tokens.filter(t => !t.hidden && !(sight && sight.unseen.has(t.id))).map(t => isMonster(t) ? { ...t, hp: undefined, hpMax: undefined, ...(t.hpMax && t.hp <= 0 ? { down: true } : {}) } : t);
   const init = {};
@@ -2333,7 +2333,7 @@ function mapConfigChanged(url,gridBefore,cleared) {
   catCache=null; dropVision(url);
   // What the heroes explored there is forgotten when the grid it was counted in changed, and when the vision setup is gone.
   if(state.roomLightState?.[url]){
-    const previousLights=state.roomLightState;
+    const previousLights=state.roomLightState||{};
     const nextLights=RoomLightState.reconcile(previousLights,url,resolvedMapConfig(url).configuration);
     if(JSON.stringify(nextLights)!==JSON.stringify(previousLights)){state.roomLightState=nextLights;save();}
   }
@@ -2664,7 +2664,7 @@ function route(req, res, url, p) {
         const r=resolvedMapConfig(a.map);
         if(!r.configuration||r.warnings.length)throw Error("Set up the room lighting first.");
         MapConfiguration.validatePlay(r.configuration);
-        const next=RoomLightState.change(state.roomLightState,a.map,r.configuration,a);
+        const next=RoomLightState.change(state.roomLightState||{},a.map,r.configuration,a);
         const previous=state.roomLightState;
         state.roomLightState=next;
         try{save(true);}catch(e){state.roomLightState=previous;throw e;}
@@ -2860,10 +2860,10 @@ function route(req, res, url, p) {
   return f ? sendFile(res, f) : (res.writeHead(403), res.end());
 }
 // A campaign pack can have changed while the server was stopped.
-for(const url of Object.keys(state.roomLightState)){
+for(const url of Object.keys(state.roomLightState||{})){
   const r=validMap(url)?resolvedMapConfig(url):null;
   if(!r||r.configuration||!r.warnings.length){
-    const next=RoomLightState.reconcile(state.roomLightState,url,r?.configuration);
+    const next=RoomLightState.reconcile(state.roomLightState||{},url,r?.configuration);
     if(JSON.stringify(next)!==JSON.stringify(state.roomLightState)){state.roomLightState=next;save();}
   }
 }
