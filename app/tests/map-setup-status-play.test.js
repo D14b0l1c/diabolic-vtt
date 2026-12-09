@@ -212,7 +212,7 @@ function page({ dm = true, answer = [200, ANSWER], jump = true, editor = null } 
   const group=id=>controls.children.find(c=>c.id===id);
   const filter=group("mapSetupsFilterGroup"),navigation=group("mapSetupsNavigationGroup"),overview=group("mapSetupsOverviewGroup"),note=group("mapSetupsNoteGroup");
   p.showLabel=filter.children[1];p.show=p.showLabel.children[0];p.empty=filter.children[2];p.sortNote=filter.children[3];
-  p.nav=navigation.children[1];p.coverage=overview.children[1];p.stepSummary=overview.children[2];p.stepNote=note.children[1];
+  p.nav=navigation.children[1];p.readiness=overview.children[1];p.coverage=overview.children[2];p.stepSummary=overview.children[3];p.stepNote=note.children[1];
   p.press = () => p.el.mapSetupsCheck.onclick();
   p.rows = () => p.el.mapSetupsTable.children;
   p.words = () => p.rows().map(tr => tr.children.map(c => c.children.length ? c.children[0].textContent : c.textContent));
@@ -465,13 +465,13 @@ test("Done tooltip and plain report share next-step guidance without changing to
 test("all-rooms report keeps the overall line first, one warning and table order",()=>{
   const answer={...ANSWER,maps:ANSWER.maps.map((m,i)=>i===0?{...m,findings:[{code:"open-secret-door",kind:"door",index:0,message:"Close door 1 or clear its Secret setting."}]}:m)};
   const warning="DM only: reports may contain secret-door information; review before sharing.";
-  const expected=[UI.overall(answer)+"\n"+warning+"\nCoverage: 2 rooms set up; 0 rooms not set up yet; 1 room unreadable.\n"+expectedStepSummary(answer)+"\nFindings are likely mistakes in the saved setup; Check this room in the editor gives fuller advice for one room.",
+  const expected=[UI.overall(answer)+"\n"+warning+"\nCoverage: 2 rooms set up; 0 rooms not set up yet; 1 room unreadable.\n"+expectedStepSummary(answer)+"\n"+expectedReadiness(answer)+"\nFindings are likely mistakes in the saved setup; Check this room in the editor gives fuller advice for one room.",
     UI.roomReport(answer.maps[0],answer.summary.maps[0],false),
     UI.roomReport(answer.maps[1],answer.summary.maps[1],false),
     "Attic: No readable room setup. (Unreadable)"].join("\n\n");
   assert.equal(UI.allRoomsReport(answer),expected);
   assert.equal(UI.allRoomsReport(answer).split(warning).length,2);
-  assert.equal(UI.allRoomsReport({maps:[],summary:{maps:[],done:0,total:0}}),"This game has no maps.\n"+warning+"\nCoverage: 0 rooms set up; 0 rooms not set up yet; 0 rooms unreadable.\n"+expectedStepSummary({maps:[]})+"\nFindings are likely mistakes in the saved setup; Check this room in the editor gives fuller advice for one room.");
+  assert.equal(UI.allRoomsReport({maps:[],summary:{maps:[],done:0,total:0}}),"This game has no maps.\n"+warning+"\nCoverage: 0 rooms set up; 0 rooms not set up yet; 0 rooms unreadable.\n"+expectedStepSummary({maps:[]})+"\n"+expectedReadiness({maps:[]})+"\nFindings are likely mistakes in the saved setup; Check this room in the editor gives fuller advice for one room.");
 });
 test("all-rooms report toggles below the table and clears immediately on recheck or refusal",async()=>{
   const p=page();
@@ -1050,4 +1050,81 @@ test("setup control groups use bounded wrapping layout rather than clipping",()=
   assert.match(css,/#mapSetupsControls \.setup-control-actions\s*\{[^}]*display:\s*flex;[^}]*flex-wrap:\s*wrap;[^}]*min-width:\s*0;[^}]*max-width:\s*100%;/);
   assert.match(css,/#mapSetupsControls button,\s*#mapSetupsControls select\s*\{[^}]*min-width:\s*0;[^}]*max-width:\s*100%;[^}]*white-space:\s*normal;[^}]*overflow-wrap:\s*anywhere;/);
   assert.match(css,/#mapSetupsControls label\s*\{[^}]*display:\s*flex;[^}]*flex-wrap:\s*wrap;[^}]*min-width:\s*0;[^}]*max-width:\s*100%;/);
+});
+
+function expectedReadiness(answer){
+  const reasons=answer.maps.map(m=>{
+    if(m.setupState==="missing")return "No saved setup.";
+    if(m.setupState==="unreadable")return "Saved setup is unreadable.";
+    if(m.setupState!=="readable")return "Saved setup state is unknown.";
+    const grid=m.steps?.find(s=>s.key==="grid");
+    if(grid?.done!==true||!Number.isInteger(grid.count)||grid.count<=0)return "No usable grid.";
+    const blocking=m.findings?.find(f=>f.code==="effective-geometry");
+    if(blocking)return "Sight cannot work: "+blocking.message;
+    const v=m.steps?.find(s=>s.key==="vision");
+    if(v?.notNeeded!==true&&(v?.done!==true||!Number.isInteger(v.count)||v.count<=0))return "Vision is not ready."+(v?.note?" "+v.note:"");
+    if(!Array.isArray(m.findings))return "Sight-blocking findings could not be checked.";
+    return "";
+  });
+  return [reasons.filter(x=>!x).length+" of "+answer.maps.length+" rooms ready to play.",
+    ...answer.maps.flatMap((m,i)=>reasons[i]?[m.name+": Not ready — "+reasons[i]]:[])].join("\n");
+}
+test("readiness uses saved state, grid, vision and effective geometry without requiring optional steps",()=>{
+  const grid={key:"grid",done:true,count:1},vision={key:"vision",done:true,count:1};
+  const good={map:"/a",name:"A",setupState:"readable",steps:[grid,vision],findings:[]};
+  const cases=[
+    [good,""],
+    [{...good,findings:[{code:"duplicate-wall",message:"Duplicate."}]},""],
+    [{...good,findings:[{code:"covered-wall",message:"Covered."},{code:"open-secret-door",message:"Open."}]},""],
+    [{...good,steps:[grid,{key:"vision",done:false,count:0,notNeeded:true}]},""],
+    [{...good,setupState:"missing",steps:[]},"No saved setup."],
+    [{...good,setupState:"unreadable",steps:[]},"Saved setup is unreadable."],
+    [{...good,setupState:undefined},"Saved setup state is unknown."],
+    [{...good,steps:[vision]},"No usable grid."],
+    [{...good,steps:[{...grid,count:null},vision]},"No usable grid."],
+    [{...good,steps:[{...grid,count:0},vision]},"No usable grid."],
+    [{...good,steps:[grid,{...vision,done:false,note:"Vision is not on."}]},"Vision is not ready. Vision is not on."],
+    [{...good,steps:[grid]},"Vision is not ready."],
+    [{...good,steps:[grid,{...vision,count:null}]},"Vision is not ready."],
+    [{...good,findings:[{code:"effective-geometry",message:"Too detailed for sight in play."}],steps:[grid,{...vision,done:false}]},"Sight cannot work: Too detailed for sight in play."],
+    [{...good,findings:[{code:"effective-geometry",message:"Too detailed."}],steps:[grid,{...vision,notNeeded:true}]},"Sight cannot work: Too detailed."],
+    [{...good,findings:null},"Sight-blocking findings could not be checked."]
+  ];
+  for(const [room,reason] of cases)assert.equal(UI.readinessReason(room),reason);
+  const answer={maps:cases.map(([room],i)=>({...room,map:"/"+i,name:"Room "+i}))};
+  const result=UI.readiness(answer);
+  assert.equal(result.ready,4);assert.equal(result.total,cases.length);
+  assert.deepEqual(result.notReady.map(x=>x.room.name),cases.slice(4).map((_,i)=>"Room "+(i+4)));
+  assert.equal(UI.readinessReport(answer),expectedReadiness(answer));
+  assert.equal(UI.readinessReport(null),"0 of 0 rooms ready to play.");
+});
+test("readiness shows all rooms in map order and uses existing DM navigation",async()=>{
+  const grid={key:"grid",done:true,count:1},vision={key:"vision",done:true,count:1};
+  const maps=ANSWER.maps.map((m,i)=>({...m,setupState:i===1?"missing":"readable",steps:i===0?[grid,vision]:i===1?[]:[grid,{...vision,done:false,note:"Too detailed."}],findings:i===2?[{code:"effective-geometry",message:"Too detailed."}]:i===1?null:[]}));
+  const answer={...ANSWER,maps},p=page({answer:[200,answer]});
+  const box=p.readiness,line=box.children[0],items=box.children[1];
+  assert.equal(box.hidden,true);await p.press();
+  assert.equal(box.hidden,false);assert.equal(line.textContent,"1 of 3 rooms ready to play.");
+  assert.equal(items.children.length,2);
+  const buttons=items.children.map(li=>li.children[0]);
+  assert.deepEqual(buttons.map(b=>[b.tag,b.type,b.textContent]),[
+    ["button","button","<b>Crypt</b>: Not ready — No saved setup."],
+    ["button","button","Attic: Not ready — Sight cannot work: Too detailed."]
+  ]);
+  assert.equal(p.rows()[1].children[0].children[3].textContent,"Ready to play");
+  assert.equal(p.rows()[2].children[0].children[3].textContent,"Not ready to play");
+  p.show.value="readable";p.show.onchange();p.rows()[0].children.at(-1).children[0].onclick();
+  assert.equal(line.textContent,"1 of 3 rooms ready to play.");
+  assert.deepEqual(items.children.map(li=>li.children[0]),buttons);
+  buttons[0].onclick();assert.equal(p.current,maps[1].map);
+  buttons[1].onclick();assert.equal(p.current,maps[2].map);
+  const report=p.block.children[3];report.children[0].onclick();
+  assert.equal(report.children[1].value.split(expectedReadiness(answer)).length,2);
+  assert.ok(UI.roomReport(maps[0],null).includes("Readiness: Ready to play."));
+  assert.ok(UI.roomReport(maps[2],null).includes("Readiness: Not ready — Sight cannot work: Too detailed."));
+  assert.equal(p.calls.length,1);
+  const pending=p.press();assert.equal(box.hidden,true);buttons[0].onclick();assert.equal(p.current,maps[2].map);await pending;
+  buttons[0].onclick();assert.equal(p.current,maps[2].map);
+  p.answer=[403,"DM connection required"];await p.press();assert.equal(box.hidden,true);
+  const player=page({dm:false});await player.press();assert.equal(player.readiness.hidden,true);assert.equal(player.calls.length,0);
 });
