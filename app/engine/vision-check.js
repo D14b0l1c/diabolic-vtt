@@ -58,7 +58,7 @@ function regions(walls,doors,windows=[]){
         h={from,to,piece,twin:back};back.twin=h;from.out.push(h);to.out.push(back);
         halves.set(from.k+">"+to.k,h);halves.set(to.k+">"+from.k,back);
       }
-      h.piece.wall??=l.wall;if(l.door)h.piece.door=true;if(l.window)h.piece.window=true;
+      h.piece.wall??=l.wall;if(l.door)h.piece.door=true;if(l.window||l.wall?.blocksSight===false)h.piece.window=true;
     }
   }
   let groups=0;
@@ -148,7 +148,7 @@ function check({config,grid,picture,arrival=[]}){
     // Point at the boundary wall most fully on this region's boundary.
     const wall=r.edges.filter(e=>e.wall).reduce((best,e)=>best&&share(best)>=share(e)?best:e,null)?.wall;
     const corners=r.poly.filter((p,i,l)=>Math.abs(cross(sub(p,l[(i||l.length)-1]),sub(l[(i+1)%l.length],p)))>EPS);
-    return {...r,window:r.window||r.edges.some(e=>e.wall?.blocksSight===false),wall,corners,area:r.area*width*height/(square*square),
+    return {...r,wall,corners,area:r.area*width*height/(square*square),
       whole:along.every(s=>s.includes(true))&&[0,1,2,3].every(i=>along.some(s=>s[i]))};
   });
   const around=p=>rooms.filter(r=>contains(r.poly,p)).sort((a,b)=>a.area-b.area);
