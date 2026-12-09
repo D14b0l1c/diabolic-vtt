@@ -85,22 +85,23 @@
   }
   // Use the group's exterior pieces, not a bounding box or just the
   // endpoints of a saved line: a line can cross a concave outline twice.
-  function insideOutline(w,pieces){
+  function insideOutline(w,pieces,g){
     const EPS=1e-10,dx=w.b.x-w.a.x,dy=w.b.y-w.a.y,len=Math.hypot(dx,dy);
-    const contains=p=>{
+    // Return boundary separately from strictly interior points.
+    const location=p=>{
       let hit=false;
       for(const {a,b} of pieces){
         const ex=b.x-a.x,ey=b.y-a.y,l=Math.hypot(ex,ey);
         if(!l)continue;
         const x=p.x-a.x,y=p.y-a.y,dot=x*ex+y*ey;
-        if(Math.abs(x*ey-y*ex)<=EPS*l&&dot>=-EPS*l&&dot<=l*l+EPS*l)return true;
+        if(Math.abs(x*ey-y*ex)<=EPS*l&&dot>=-EPS*l&&dot<=l*l+EPS*l)return 0;
         if((a.y>p.y)!==(b.y>p.y)&&p.x<(b.x-a.x)*(p.y-a.y)/(b.y-a.y)+a.x)hit=!hit;
       }
-      return hit;
+      return hit?1:-1;
     };
     if(coveredByOutline(w,pieces))return true;
-    if(!contains(w.a)||!contains(w.b))return false;
-    if(!len)return true;
+    if(!g&&(location(w.a)<0||location(w.b)<0))return false;
+    if(!len)return location(w.a)>=0;
     const ux=dx/len,uy=dy/len,cuts=[0,len];
     const cut=t=>{if(t>0&&t<len)cuts.push(t);};
     for(const {a,b} of pieces){
@@ -117,11 +118,22 @@
       if(u>=-EPS/l&&u<=1+EPS/l)cut(t);
     }
     cuts.sort((a,b)=>a-b);
+    // Only terminal overshoots of a real partition are allowed. A
+    // boundary extension or an outside-only line is not a partition.
+    const intervals=[];
     for(let i=1;i<cuts.length;i++){
-      const t=(cuts[i-1]+cuts[i])/2;
-      if(!contains({x:w.a.x+t*ux,y:w.a.y+t*uy}))return false;
+      const lo=cuts[i-1],hi=cuts[i];
+      if(hi-lo<=EPS)continue;
+      const t=(lo+hi)/2,where=location({x:w.a.x+t*ux,y:w.a.y+t*uy});
+      const last=intervals[intervals.length-1];
+      if(last&&last.where===where)last.hi=hi;
+      else intervals.push({lo,hi,where});
     }
-    return true;
+    if(intervals.every(x=>x.where>=0))return location(w.a)>=0&&location(w.b)>=0;
+    if(!g||!intervals.some(x=>x.where===1))return false;
+    const pixelsPerUnit=Math.hypot(ux*g.width,uy*g.height);
+    return intervals.every((x,i)=>x.where>=0||
+      ((i===0||i===intervals.length-1)&&(x.hi-x.lo)<=g.squareSizePx/pixelsPerUnit+EPS));
   }
   function countList(key,list,validator,label){
     if(list===undefined)return amount(key,0,label);
@@ -160,7 +172,7 @@
           const regions=Check.regions([...v.walls,...v.windows],v.doors);
           const AREA_EPS=1e-10;
           const outlinePieces=r=>regions.filter(x=>x.group===r.group).flatMap(x=>x.edges.filter(e=>e.outer));
-          const contained=pieces=>[...v.walls,...v.windows].every(w=>insideOutline(w,pieces));
+          const contained=pieces=>v.walls.every(w=>insideOutline(w,pieces,g))&&v.windows.every(w=>insideOutline(w,pieces));
           let shell=regions.filter(r=>r.outline>=.5-AREA_EPS).reduce((best,r)=>!best||r.outline>best.outline?r:best,null);
           if(shell){
             if(!contained(outlinePieces(shell)))shell=null;

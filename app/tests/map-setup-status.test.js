@@ -392,3 +392,29 @@ test("a selected closed outline does not let the picture-edge strip claim inner 
  assert.deepEqual(i.outerWalls,{key:"outerWalls",done:true,count:4,note:"A closed outer wall is drawn inside the picture edge."});
  assert.deepEqual(i.innerWalls,{key:"innerWalls",done:false,count:0,note:"0 inner walls recorded. 1 window is in the inner walls."});
 });
+
+test("closed outlines tolerate partition ends overshooting by at most one physical grid square",()=>{
+ const box=(x,y,w,h)=>[wall(p(x,y),p(x+w,y)),wall(p(x+w,y),p(x+w,y+h)),wall(p(x+w,y+h),p(x,y+h)),wall(p(x,y+h),p(x,y))];
+ const read=(walls,g=grid,windows=[])=>byKey(status({grid:g,config:config({walls,windows})}));
+ const closed={key:"outerWalls",done:true,count:4,note:"A closed outer wall is drawn inside the picture edge."};
+ const building=box(1/30,0,28/30,1);
+ const across=wall(p(0,.5),p(1,.5));
+ const b=read([...building,across]);
+ assert.deepEqual(b.outerWalls,closed);
+ assert.deepEqual(b.innerWalls,{key:"innerWalls",done:true,count:1,note:"1 inner wall recorded."});
+ const island=box(.2,.2,.5,.5);
+ const short=wall(p(.2-1/30,.4),p(.7+1/30,.4));
+ const i=read([...island,short]);
+ assert.deepEqual(i.outerWalls,closed);
+ assert.deepEqual(i.innerWalls,b.innerWalls);
+ for(const bad of [
+   wall(p(.2-1/30-1e-6,.4),p(.7,.4)),
+   wall(p(.2,.4),p(.2-1/60,.4)),
+   wall(p(.2-1/60,.4),p(.2-1/120,.4)),
+   wall(p(.2-1/60,.2),p(.4,.2))
+ ])assert.equal(read([...island,bad]).outerWalls.done,false);
+ assert.equal(read(island,grid,[short]).outerWalls.done,false);
+ const rectangular={width:600,height:300,squaresAcross:30};
+ assert.deepEqual(read([...island,wall(p(.4,.2-1/15),p(.4,.7+1/15))],rectangular).outerWalls,closed);
+ assert.equal(read([...island,wall(p(.4,.2-1/15-1e-6),p(.4,.7))],rectangular).outerWalls.done,false);
+});
