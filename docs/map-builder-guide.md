@@ -426,6 +426,8 @@ A few things to know:
 - Changes in an open wall editor that you have not saved are not counted.
 - A dash is not a fault. Not every room needs doors, one-way walls, pins or hand-made areas.
 
+A separate room-setup checker is available in the engine only: it identifies redundant walls with the same blocking properties and open doors still marked secret. It does not guess whether a small wall, detached opening or outdoor feature is a mistake. Findings are for the DM, make no changes and are not yet displayed or sent anywhere.
+
 ## What is not built yet
 
 As of this version:
