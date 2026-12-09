@@ -1,6 +1,7 @@
 "use strict";
 const Vision = require("./vision.js");
 const OneWay = require("./one-way.js");
+const Terrain = require("./terrain.js");
 const MAX_BYTES = 128 * 1024;
 function object(v, required, optional, label) {
   if (!v || typeof v !== "object" || Array.isArray(v) || ![Object.prototype,null].includes(Object.getPrototypeOf(v))) throw new TypeError(label+" must be an object");
@@ -26,7 +27,7 @@ function finite(v,min,max,label) {
   return v;
 }
 function validateEnvelope(v, expectedMap) {
-  object(v,["version","map","vision","doorIds","lightIds"],["grid"],"map configuration");
+  object(v,["version","map","vision","doorIds","lightIds"],["grid","terrain"],"map configuration");
   if (v.version !== 1) throw new RangeError("Unsupported map configuration version");
   const map = mapURL(v.map);
   if (expectedMap !== undefined && map !== expectedMap) throw new Error("Configuration map URL does not match selected map");
@@ -41,6 +42,10 @@ function validateEnvelope(v, expectedMap) {
     const offsetXPx=finite(v.grid.offsetXPx,0,squareSizePx,"grid.offsetXPx"), offsetYPx=finite(v.grid.offsetYPx,0,squareSizePx,"grid.offsetYPx");
     if(offsetXPx===squareSizePx||offsetYPx===squareSizePx) throw new RangeError("Grid offsets must be smaller than one square");
     out.grid={squareSizePx,offsetXPx,offsetYPx};
+  }
+  if (Object.hasOwn(v,"terrain")) {
+    const terrain=Terrain.validate(v.terrain);
+    if(terrain.length)out.terrain=terrain;
   }
   return out;
 }
