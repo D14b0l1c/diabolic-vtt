@@ -210,6 +210,8 @@ Select one or more walls or windows and choose **Split at crossings** to cut the
 
 In Check room setups, expand a room's Findings and choose **Find wall 3 in editor** (or the corresponding item name and number) beside a finding. The editor checks that the finding is still reported, views the named room without moving heroes and selects the referenced item in a clean drawing. Finish or close an unsaved or conflicted editor first; if the finding changed, check room setups again. Finding an item does not repair or delete it, change any IDs, or create an undo step. Review the highlighted item before deciding what to change.
 
+Completed unsaved drawing edits are kept as a local recovery draft in this browser, separately for each DM name and room. After a reload, open the editor and choose **Restore local draft** to recover the drawing as one undo step, **Copy local draft** to keep it as room-setup JSON, or **Discard local draft** to remove it. A draft cannot be restored over a changed saved room; untouched live door states are reconciled. Restoration validates the room limits and preserves door and light IDs. Saving successfully or explicitly discarding edits clears the local draft. No draft is sent to the server; browser storage may be unavailable or cleared, and drafts may contain secret-door information, so use a trusted DM browser. Only completed edits are recovered, not an unfinished stroke or the earlier undo history.
+
 ## Limits
 
 These are the limits described in [Vision engine](vision-engine.md).

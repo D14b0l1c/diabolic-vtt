@@ -43,6 +43,18 @@
     if(engine())engine().validateConfig(effectiveVision(next));
     return freeze({map:doc.map,current:freeze(next),past:[...doc.past,doc.current].slice(-LIMIT),future:[],nextId:serial});
   }
+  // A recovered drawing is one validated edit of the freshly loaded setup.
+  function restoreDraft(doc,envelope,nextId){
+    if(envelope.map!==doc.map)throw new RangeError("Draft belongs to another room.");
+    const recovered=state(envelope);
+    number(nextId,1,Number.MAX_SAFE_INTEGER,"draft ID counter");
+    if(!Number.isSafeInteger(nextId))throw new RangeError("Invalid draft ID counter.");
+    const next=edit(doc,s=>{
+      s.vision=copy(recovered.vision);s.doorIds=copy(recovered.doorIds);s.lightIds=copy(recovered.lightIds);
+      if(recovered.terrain)s.terrain=copy(recovered.terrain);else delete s.terrain;
+    });
+    return freeze({...next,nextId:Math.max(next.nextId,nextId)});
+  }
   function refOf(s,ref){
     if(!ref||!Object.hasOwn(kinds,ref.kind))throw new TypeError("Unknown element kind");
     const list=s.vision[kinds[ref.kind]];
@@ -430,5 +442,5 @@
     return {doc:document(doc),saved:snapshot(saved),document,snapshot};
   }
   function budget(doc){const V=engine();return V?V.complexity(effectiveVision(doc.current)):null;}
-  return Object.freeze({create,addSegment,addSegments,addLight,addArea,changeArea,moveArea,moveCorner,moveEndpoint,moveSegment,moveLight,remove,setDoorState,setDoorFlag,setOneWay,setWallFlag,flipOneWay,setAmbient,convertSegment,splitSegment,snap,hitTest,undo,redo,toEnvelope,budget,refreshDoorStates,duplicate,moveGroup,removeGroup,setGroupProperties,duplicateGroup,splitAtCrossings});
+  return Object.freeze({create,addSegment,addSegments,addLight,addArea,changeArea,moveArea,moveCorner,moveEndpoint,moveSegment,moveLight,remove,setDoorState,setDoorFlag,setOneWay,setWallFlag,flipOneWay,setAmbient,convertSegment,splitSegment,snap,hitTest,undo,redo,toEnvelope,budget,refreshDoorStates,duplicate,moveGroup,removeGroup,setGroupProperties,duplicateGroup,splitAtCrossings,restoreDraft});
 });
