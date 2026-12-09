@@ -53,7 +53,7 @@ Tell the players that in this room their heroes are doll-sized: the dolls are bi
 | North door | columns 10–12, top edge of row 5 | The way in and the way back. |
 | North doll row | columns 8–19, rows 4–8 | Standing dolls on both sides of the door, and a heap of small doll heads and rags at columns 16–18, rows 5–8. |
 | North-west staircase | columns 4–8, rows 5–11 | A flight with a banister, and a doll on the landing. It leads nowhere: there is no second floor. |
-| Central rug and tea table | rug columns 9–14, rows 9–15; table columns 11–12, rows 11–14 | The tea set. |
+| Central rug and tea table | rug columns 9–14, rows 9–15; table columns 11–12, rows 11–14 | The tea set, with a porcelain teapot at column 12, row 13 (DM: it matters, step 6; do not single it out). |
 | Upright chair | columns 15–17, rows 10–12 | The one chair still standing, turned toward the table. |
 | West sideboard | columns 4–6, rows 12–15 | A dresser with plates and bowls. |
 | East cabinet | columns 17–19, rows 12–15 | A tall carved cabinet with small drawers. |
@@ -97,12 +97,18 @@ Roll initiative when hostilities begin. The rolled Dolls stand where you assigne
 
 ### 6. Defeat and Essence of Madness
 
-When all required Dolls have fallen, a cracked porcelain heart containing a tiny moving marionette appears on the tea table (columns 11–12, row 12). Award one Essence of Madness per successful committed group roll. Resolve containment at reunion (see [[Essence]]).
+The Essence is trapped in the porcelain teapot on the tea table, column 12, row 13. Inside is a cracked porcelain heart containing a tiny moving marionette.
+
+- **Release:** a hero beside the table spends an action and cuts the doll threads tying the lid down with a medium Sleight of Hand or Arcana check. On a failure the threads hold; they can try again.
+- Heroes can do this at any time during the visit, before, during or after the fight.
+- Nobody leaves until all the Dolls are cleared: a hero who goes out through the north door earlier is returned to the nearest open square just inside it, columns 10–12, row 5. The DM can lift the seal.
+
+Award one Essence of Madness per successful committed group roll. Resolve containment at reunion (see [[Essence]]).
 
 ### 7. Clue and return
 
 - **Clue:** an appropriate prop may deliver the next ordered clue only upon a new highest unique bottled milestone. Use the east cabinet: the hero finds it from column 16, row 13. No premature guest identities or storyline revelations.
-- **Exit:** the miniature front door in the north wall (columns 10–12, top edge of row 5) opens to the hall.
+- **Exit:** the miniature front door in the north wall (columns 10–12, top edge of row 5) opens to the hall. It stays sealed until every Doll falls (step 6).
 
 Return to [[00 Start]].
 
@@ -123,11 +129,11 @@ North is the top of the original map. Place props and monsters on reachable grid
 |---|---|
 | North door (columns 10–12, top edge of row 5) | Entry and return; the south window (below columns 10–12) is not an exit. |
 | North-west staircase and railing (columns 4–8, rows 5–11) | Cover where appropriate; no invented second floor. |
-| Central rug (columns 9–14, rows 9–15) and tea table (columns 11–12, rows 11–14) | Tea Party interaction at reachable adjacent seats: columns 15–16, row 11; column 10, row 12; column 13, row 12; column 13, row 13. |
+| Central rug (columns 9–14, rows 9–15) and tea table (columns 11–12, rows 11–14) | Tea Party interaction at reachable adjacent seats: columns 15–16, row 11; column 10, row 12; column 13, row 12; column 13, row 13. The porcelain teapot on the table at column 12, row 13 holds the Essence (step 6). |
 | West sideboard (columns 4–6, rows 12–15) and east cabinet (columns 17–19, rows 12–15) | Music box token at the accessible west sideboard edge, column 6, row 13; clue at the cabinet, reached from column 16, row 13. |
 | Printed dolls along the walls and by the staircase, and scattered chairs | Assign rolled Dolls and empty-vessel tokens to distinct accessible squares (step 1); other printed figures inert. |
 
-**Run at the table:** Mark three thread interaction points at the north doll row (column 14, row 7), east cabinet (column 16, row 13) and rug edge (column 9, row 15); use the existing Cut the Strings or box counterplay and exact vessel limits. Dollhouse walls leave a path to entry and table; Strings moves only on safe ground. Repeat snare over the rug, away from the door (columns 10–13, rows 13–15). Heart Essence on the tea table after required defeats; the north door returns.
+**Run at the table:** Mark three thread interaction points at the north doll row (column 14, row 7), east cabinet (column 16, row 13) and rug edge (column 9, row 15); use the existing Cut the Strings or box counterplay and exact vessel limits. Dollhouse walls leave a path to entry and table; Strings moves only on safe ground. Repeat snare over the rug, away from the door (columns 10–13, rows 13–15). Heart Essence in the porcelain teapot on the tea table (column 12, row 13), released at any time; the north door returns.
 
 ## Encounter setup
 

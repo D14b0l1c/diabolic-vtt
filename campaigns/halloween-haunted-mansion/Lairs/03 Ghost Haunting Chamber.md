@@ -66,7 +66,7 @@ Picture check: the rocking horse, the toys, the frost letters and the peeling wa
 | East wall | columns 12–13, rows 5–7 | A second painted spirit beside the east window (column 14, rows 6–7). |
 | South-east stairs | columns 11–12, rows 11–12 | A short slanted flight against the east wall. Low. The stairs do not lead to another floor. |
 | East alcove | column 13, rows 9–12 | A window (column 14, rows 9–11) and broken planks behind the stairs. |
-| South-east alcove | columns 10–14, rows 13–15 | A walled room with no visible way in: a crate, a big round stone and a barrel. See the hidden alcove in step 3. |
+| South-east alcove | columns 10–14, rows 13–15 | A walled room with no visible way in: a toy crate (column 10, row 14; DM: it matters, step 6; do not single it out), a big round stone and a barrel. See the hidden alcove in step 3. |
 
 - The map shows six windows: one in the north wall, three in the west wall and two in the east wall. Heroes see through them and cannot climb through them.
 - The two painted spirits are scenery, not extra Ghosts.
@@ -88,7 +88,7 @@ Picture check: the rocking horse, the toys, the frost letters and the peeling wa
   - The answer: when the heroes put out every light near the alcove and cover or douse their own, a pale doorway glows on the wall: reveal the secret door, which can be opened while it glows. The glow of the north opening does not reach this corner, so only the heroes' own lights matter.
   - Light again: if light returns before it is opened, the doorway fades. Once opened it stays an ordinary door. It is not locked.
   - Fair play: darkness alone does not trigger Lights Out or an attack, and deals no damage. If the table is stuck, give one gentle nudge: a hero's light gutters for a moment and a faint line shows on the wall by the south gap.
-  - Inside: a crate (column 10, row 14), a big round stone (columns 11–12, row 14) and a barrel (column 13, row 14). Nothing the heroes need is kept here.
+  - Inside: a toy crate (column 10, row 14), a big round stone (columns 11–12, row 14) and a barrel (column 13, row 14). The toy crate matters (step 6); do not single it out.
 - **Other objects:** the rocking horse indicates nearby spectral activity; light can counter Lights Out. Toys are environmental props unless animated by Living Playthings. The Ghost cheats at games and protests when called a cheater. Drawings and music-box paper can deliver the next ordered clue only; no premature names, dates or revelations.
 
 ### 4. Flying furniture (easy trap)
@@ -106,13 +106,18 @@ Picture check: the rocking horse, the toys, the frost letters and the peeling wa
 
 ### 6. Defeat and Essence of Terror
 
-- Do: after the required Ghosts are defeated, place the snow globe near the circular mark, column 8, row 8. It holds their final scream; shaking it makes creatures within 10 ft. shiver narratively.
-- Resolve: award one Essence of Terror per successful committed group roll, not per monster; resolve containment at reunion.
+The Essence is trapped in the toy crate in the hidden south-east alcove, column 10, row 14, behind the secret door (step 3). Inside is a snow globe that holds the Ghosts' final scream; shaking it makes creatures within 10 ft. shiver narratively.
+
+- **Release:** a hero next to the crate spends an action and opens it with an Investigation check, DC 10 + floor(L/4) (the easy DC). On a failure the lid sticks; they can try again.
+- Heroes can do this at any time during the visit, before, during or after the fight.
+- Nobody leaves until all the Ghosts are cleared: a hero who goes out through the north opening or the south door earlier is returned to the nearest open square just inside it (column 8, row 3 below the north opening; columns 8–9, row 14 in the south gap). The DM can lift the seal.
+
+Award one Essence of Terror per successful committed group roll, not per monster. Resolve containment at reunion (see [[Essence]]).
 
 ### 7. Clue and return
 
 - Clue: reveal the next ordered clue only on a new highest unique bottled milestone. It arrives through the drawing or the music-box paper.
-- Exit: the closet opens onto the mansion hall: the glowing north opening, column 8, row 2. The rocking horse continues to rock after departure, audible down the corridor.
+- Exit: the closet opens onto the mansion hall: the glowing north opening, column 8, row 2. It stays sealed until every Ghost falls (step 6). The rocking horse continues to rock after departure, audible down the corridor.
 - Do: return to [[00 Start]] and follow [[Dungeon Master's Guide]] for reunion, rewards and the clock.
 
 ### 8. Repeat and simultaneous visits
@@ -136,9 +141,9 @@ North is the top of the original map. Place props and monsters on reachable grid
 | North-east cabinet (columns 10–12, row 2), south-east stairs (columns 11–12, rows 11–12) | Spots for the repeat-visit jack-in-the-box (column 11, row 4) and spare search props; the stairs do not lead to another floor. |
 | Central circular mark (column 8, row 8) and scattered chairs | Haunting focal point; debris/cover as appropriate. |
 | Printed spectral figures (columns 2–3, rows 11–13 and columns 12–13, rows 5–7) | Scenery, not extra Ghosts. |
-| South-east alcove (columns 10–14, rows 13–15) | Walled room behind the secret door; see step 3. |
+| South-east alcove (columns 10–14, rows 13–15) | Walled room behind the secret door; see step 3. The toy crate inside (column 10, row 14) holds the Essence (step 6). |
 
-**Run at the table:** Place rolled Ghosts near printed spectral figures on open squares. Use existing Hide and Seek checks and music-box counterplay; no compulsory puzzle. For Playtime mark the designated haunted toy by the west furniture. Snow globe appears near central mark; clue via drawing or music box only at earned milestone.
+**Run at the table:** Place rolled Ghosts near printed spectral figures on open squares. Use existing Hide and Seek checks and music-box counterplay; no compulsory puzzle. For Playtime mark the designated haunted toy by the west furniture. Snow globe in the toy crate in the hidden south-east alcove (column 10, row 14), released at any time; clue via drawing or music box only at earned milestone.
 
 ## Encounter setup
 
@@ -162,4 +167,4 @@ Size: 14 x 15 squares
 | Doll | Faceless doll | objects | Hidden. Column 4, row 7. |
 | Drawing | Hidden drawing | objects | Hidden. Column 6, row 13. |
 | Rocking horse | Rocking horse (optional) | objects | Column 10, row 9. |
-| Snow globe | Essence of Terror | objects | After victory. Column 8, row 8. |
+| Snow globe | Essence of Terror | objects | Hidden in the toy crate. Column 10, row 14. |

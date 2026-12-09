@@ -33,7 +33,7 @@ audience: dm
 - Do: roll one D4 of [[Zombie]] per committed group; add matching quantities, no group-size HP discount.
 - Do: one twist roll per group on the D6 table in the encounter setup below, before you reveal the room. Identical effects apply once.
 - Do: work out the DCs. Open Graves Perception DC 14 + floor(L/2); escape Strength DC 12 + floor(L/3); bell Athletics DC 10 + floor(L/4).
-- Do: place the bell token and choose the hidden pit squares (steps 3 and 4). Choose which coffin will hold the heart (step 6).
+- Do: place the bell token and choose the hidden pit squares (steps 3 and 4). The heart is in the north-east sarcophagus (step 6).
 
 ### Read aloud
 
@@ -59,7 +59,7 @@ Picture check: the map is painted dry, sandy and sunlit. Tell the players it is 
 | Mausoleum (north-west raised tomb) | columns 4–9, rows 5–10 | No building is drawn: the raised terrace is the mausoleum. A coffin with a carved figure at columns 4–6, rows 5–7; a second coffin at columns 6–8, rows 7–9. |
 | Mausoleum stair | columns 8–11, rows 9–12 | A wide flight on the diagonal. Its foot is at columns 10–11, rows 10–12; its top is at columns 8–9, rows 9–10. The only easy way up. A low wall runs along the terrace edge. |
 | Old plot | columns 15–20, rows 5–9 | A shadowed corner with five or six old headstones packed close. Lots of cover. |
-| North-east sarcophagus | columns 20–23, rows 5–7 | A tilted stone coffin with a slab lid, ringed by rubble. |
+| North-east sarcophagus | columns 20–23, rows 5–7 | A tilted stone coffin with a slab lid, ringed by rubble. (DM: it matters, step 6; do not single it out.) |
 | Small steps and dark pit | steps columns 17–18, rows 11–12; pit columns 19–20, rows 11–12 | The east-central stairs lead down to the pit and nowhere else. The pit is the painted warning for Open Graves. |
 | East hollow and rubble | columns 21–24, rows 11–18 | A dark sunken patch with a round carved stone at column 21, row 13; rocks and roots south of it. Scenery. |
 | Open grave frame | columns 19–21, rows 19–20 | A stone-bordered plot with loose soil inside. Difficult terrain. |
@@ -107,13 +107,18 @@ Picture check: the map is painted dry, sandy and sunlit. Tell the players it is 
 
 ### 6. Defeat and Essence of Suffering
 
-- Do: after all required Zombies are defeated, show the gray beating heart in the coffin you chose. The south-east sarcophagus (columns 22–24, rows 21–23) is nearest the exit.
-- Resolve: the heart yields one Essence of Suffering per successful committed group roll; never per monster. Resolve containment at reunion. The heart continues beating until the Essence is collected.
+The Essence is trapped in the north-east stone coffin under its slab lid, columns 20–23, rows 5–7. Inside is a gray beating heart; it continues beating until the Essence is collected.
+
+- **Release:** a hero next to the coffin spends an action and shoves the slab lid off with Athletics DC 10 + floor(L/4) (the easy DC). On a failure the lid grinds but holds; they can try again.
+- Heroes can do this at any time during the visit, before, during or after the fight. With the Fresh graves twist, a concealed Zombie may start in this sarcophagus; the heart is still there.
+- Nobody leaves until all the Zombies are cleared: a hero who goes out through the gate or an opening earlier is returned to the nearest open square just inside it (columns 14–15, row 25 at the south gate; columns 13–15, row 5 below the north opening; column 4, rows 14–16 inside the west opening; column 24, rows 14–16 inside the east opening). The DM can lift the seal.
+
+Award one Essence of Suffering per successful committed group roll, never per monster. Resolve containment at reunion (see [[Essence]]).
 
 ### 7. Clue and return
 
 - Clues: the mausoleum and crypt inscriptions (terrace coffins, columns 4–8, rows 5–9) are potential delivery locations for the next ordered clue only. Keep identifiable children's names, dates, Drevan names and the 1952 candy bag hidden until the applicable [[Storyline]] milestone. A newly achieved highest unique bottled milestone grants the next clue without a mandatory check. Do not imply extra canon from the concealed inscriptions.
-- Exit: a rusted gate opens toward the mansion: the south gate, columns 14–15, row 26. Digging sounds from inside a grave; a headstone briefly bears a hero's name.
+- Exit: a rusted gate opens toward the mansion: the south gate, columns 14–15, row 26. It stays sealed until every Zombie falls (step 6). Digging sounds from inside a grave; a headstone briefly bears a hero's name.
 - Do: return to [[00 Start]] and follow [[Dungeon Master's Guide]] for reunion, rewards and the clock.
 
 ### 8. Repeat and simultaneous visits
@@ -134,10 +139,10 @@ North is the top of the original map. Place props and monsters on reachable grid
 | South steps (columns 14–15, row 24); north (columns 13–15, rows 2–4), east (columns 25–26, rows 14–16) and west (columns 2–3, rows 14–16) openings | Entry and alternate reachable approaches. None is locked. |
 | Central headstones (columns 9–22, rows 9–23) | Cover when obstructing attacks; marked loose soil (columns 13–15, rows 14–16 and columns 19–21, rows 19–20) is difficult terrain. |
 | North-west raised tomb (columns 4–9, rows 5–10) and its stair (columns 8–11, rows 9–12) | North-west mausoleum staging; bell token beside reachable steps at column 9, row 8. The long south-west stair (columns 4–11, rows 16–22) leads only to its own landing. |
-| North-east (columns 20–23, rows 5–7) and south-east (columns 22–24, rows 21–23) sarcophagi | Fresh graves twist only: the one concealed, already rolled Zombie starts here. Pick one sarcophagus to hold the beating heart after victory. |
+| North-east (columns 20–23, rows 5–7) and south-east (columns 22–24, rows 21–23) sarcophagi | Fresh graves twist only: the one concealed, already rolled Zombie starts here. The north-east sarcophagus holds the Essence (step 6). |
 | Dark pit (columns 19–20, rows 11–12) near east-central stairs (columns 17–18, rows 11–12) | Telegraph Open Graves; additional trap squares only in disturbed grave area. |
 
-**Run at the table:** Stage rolled Zombies in tomb and headstone lanes. Keep an approach to bell and a bypass around marked grave hazards. Use existing adjacent rescue and bell freeze; a Zombie frozen by the bell cannot move, including during the bell twist. Heart appears in selected coffin after victory; clue in mausoleum; south gate returns.
+**Run at the table:** Stage rolled Zombies in tomb and headstone lanes. Keep an approach to bell and a bypass around marked grave hazards. Use existing adjacent rescue and bell freeze; a Zombie frozen by the bell cannot move, including during the bell twist. Heart in the north-east sarcophagus (columns 20–23, rows 5–7), released at any time; clue in mausoleum; south gate returns.
 
 ## Encounter setup
 
@@ -159,4 +164,4 @@ Size: 27 x 27 squares
 |---|---|---|---|
 | Bell | Funeral Bell | objects | Column 9, row 8, top of the mausoleum stair. |
 | Pit | Concealed Open Graves | objects | Hidden. Columns 13–15, rows 15–16 and column 20, row 19. |
-| Heart | Gray beating heart | objects | After victory, in the chosen sarcophagus. |
+| Heart | Gray beating heart | objects | Hidden under the slab lid of the north-east sarcophagus. Columns 20–23, rows 5–7. |

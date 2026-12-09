@@ -50,7 +50,7 @@ D20 result 17; original map 25 x 24. Follow the numbered steps in order with the
     - North striped curtain: where the two big swags meet, columns 13–14, rows 1–5. The room setup has a closed, unlocked door there at row 5.
     - Central ring: cracked tiles at columns 9–20, rows 7–19. It is the dimmest part of the tent.
     - Blue clown-face stain: columns 12–19, rows 10–17, with a pale laughing face at column 14, row 13.
-    - Giant clown mask lying face-up: columns 7–9, rows 8–11. It is scenery and a low obstacle.
+    - Giant clown mask lying face-up: columns 7–9, rows 8–11. A low obstacle (DM: it matters, step 6; do not single it out).
     - North-east stairs with side rails: columns 17–20, rows 8–12, joined to a small plank platform at columns 21–23, rows 10–12.
     - North-east prop pile: columns 21–23, rows 5–9. Tall enough to hide behind.
     - West side: a big drum (columns 3–5, rows 6–7), a spiral disc lying flat (columns 6–7, rows 13–15) and a wagon wheel (columns 2–4, rows 17–19).
@@ -62,7 +62,7 @@ D20 result 17; original map 25 x 24. Follow the numbered steps in order with the
   - No door in the tent is locked.
   - Ask the heroes what they do. Do not start combat yet.
 - **3. Exploration and roleplay:** Play the clown as a showman. The balloon animal bows at column 14, row 15. Let the heroes look around.
-  - The oversized north-west mask (columns 7–9, rows 8–11) is scenery. It does nothing.
+  - The oversized north-west mask (columns 7–9, rows 8–11) is not a stage control and does not join the fight, but it matters (step 6).
   - The stage controls are hidden among the props. Finding them is step 4.
   - Heroes may fight directly instead.
 - **4. The Last Laugh (puzzle):** Locate three marked stage controls using medium Investigation or Performance. They are at column 19, row 12; column 6, row 17; and column 9, row 18.
@@ -76,12 +76,15 @@ D20 result 17; original map 25 x 24. Follow the numbered steps in order with the
     - Funhouse mirrors: one Clown begins with three illusory images. Illusion tokens are not extra Clowns. Stage controls disable images.
     - Laughing gas: at initiative 20 telegraph the two gas squares, column 13, row 12 and column 16, row 14. Controls vent gas.
     - Big top: the trapeze endpoints are column 11, row 13 and column 22, row 11. A swing does not cross walls.
-- **6. Defeat and Essence of Deception:** After all required Clowns are defeated, describe a tiny cracked comedy mask. Place it where the last Clown falls.
+- **6. Defeat and Essence of Deception:** The Essence is trapped in the giant clown mask lying face-up at columns 7–9, rows 8–11. Inside is a tiny cracked comedy mask.
+  - Release: a hero next to the giant mask spends an action to make it laugh, with a medium Performance or Investigation check. On a success its mouth drops the small mask. On a failure it keeps its painted grin; they can try again.
+  - Heroes can do this at any time during the visit, before, during or after the fight.
+  - Nobody leaves until all the Clowns are cleared: a hero who goes through the north curtain or the south doorway earlier is returned to the nearest open square just inside it (columns 13–14, row 6 below the north curtain; columns 11–12, row 24 at the foot of the south steps). The DM can lift the seal.
   - One Essence of Deception per successful committed group roll.
   - Resolve containment at reunion.
 - **7. Clue and return:** An appropriate prop may deliver the next ordered clue only upon new highest unique bottled milestone. No premature guest identities or storyline revelations.
   - When a clue is earned, place it at a booth. Use the south-east booth, column 20, row 22.
-  - **Exit:** striped canvas curtain opens to hall. It is the north curtain, columns 13–14, row 5, an unlocked door in the room setup.
+  - **Exit:** striped canvas curtain opens to hall. It is the north curtain, columns 13–14, row 5, an unlocked door in the room setup. It stays sealed until every Clown falls (step 6).
   - Return to [[00 Start]] and follow [[Dungeon Master's Guide]] for reunion, rewards and clock.
 - **8. Repeat and simultaneous rolls:** Use the Repeat visits section at the end of this note for a second visit.
   - Repeat visit: mark the Spring-loaded Spotlight by the south string lights at column 16, row 22. The spotlight is not drawn on the map: place a token.
@@ -96,12 +99,12 @@ North is the top of the original map. Place props and monsters on reachable grid
 | Visible feature | DM staging and interaction |
 |---|---|
 | South steps (columns 11–12, rows 20–24) and north striped curtain (columns 13–14, rows 1–5) | Enter by the south steps; the striped curtain at the north is the way back to the hall. |
-| Central blue clown-face stain (columns 12–19, rows 10–17) and northwest oversized mask (columns 7–9, rows 8–11) | Stage rolled Clowns near center (column 14, row 11; column 16, row 13; column 12, row 14); mask is scenery. |
+| Central blue clown-face stain (columns 12–19, rows 10–17) and northwest oversized mask (columns 7–9, rows 8–11) | Stage rolled Clowns near center (column 14, row 11; column 16, row 13; column 12, row 14); the mask holds the Essence (step 6). |
 | Northeast stairs/platform (columns 17–20, rows 8–12 and columns 21–23, rows 10–12) | First stage-control token at reachable stair base, column 19, row 12. |
 | West wheel (columns 2–4, rows 17–19) and southwest booth (columns 2–10, rows 19–24) | Second and third controls beside reachable features, at column 6, row 17 and column 9, row 18. |
 | Southeast booth (columns 18–25, rows 20–24) and string lights | Mark gas/mirror/trapeze props only for selected twist; partitions block movement. |
 
-**Run at the table:** Players may disable/destroy controls or fight. Gas markers go near central stain (column 13, row 12 and column 16, row 14); illusion tokens are not extra Clowns. For Big Top choose two reachable swing endpoints in clearing/platform without crossing walls (column 11, row 13 and column 22, row 11). Repeat spotlight by string lights (column 16, row 22). The tiny comedy-mask Essence appears where the last Clown falls; the clue, when earned, at a booth (column 20, row 22).
+**Run at the table:** Players may disable/destroy controls or fight. Gas markers go near central stain (column 13, row 12 and column 16, row 14); illusion tokens are not extra Clowns. For Big Top choose two reachable swing endpoints in clearing/platform without crossing walls (column 11, row 13 and column 22, row 11). Repeat spotlight by string lights (column 16, row 22). Tiny comedy-mask Essence in the giant clown mask (columns 7–9, rows 8–11), released at any time; the clue, when earned, at a booth (column 20, row 22).
 
 ## Encounter setup
 

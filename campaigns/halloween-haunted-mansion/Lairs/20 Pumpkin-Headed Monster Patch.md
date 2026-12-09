@@ -55,7 +55,7 @@ The "path" is the gap between the pumpkins that leads north from the threshold i
 | South plank threshold | columns 10–12, rows 20–21 | The way in. |
 | Central floor | columns 7–15, rows 7–16 | Bare planks and thin vines. The dimmest part of the pen. |
 | Harvest arch | columns 13–14, rows 1–3 | A glowing boarded opening in the north wall. Its door is closed but not locked. It is reached by the gap at columns 13–14, rows 4–5. |
-| Six giant jack-o'-lanterns | columns 2–3, rows 2–3; columns 19–20, rows 2–4; columns 3–5, rows 10–12; columns 15–17, rows 14–16; columns 2–3, rows 19–20; columns 19–20, rows 19–20 | Each one turns to watch. Each sheds bright light for 15 ft and dim light to 45 ft. |
+| Six giant jack-o'-lanterns | columns 2–3, rows 2–3; columns 19–20, rows 2–4; columns 3–5, rows 10–12; columns 15–17, rows 14–16; columns 2–3, rows 19–20; columns 19–20, rows 19–20 | Each one turns to watch. Each sheds bright light for 15 ft and dim light to 45 ft. (DM: the inner south-east one, columns 15–17, rows 14–16, matters, step 6; do not single it out.) |
 | North-east stair and platform | stairs columns 14–17, rows 6–9; platform columns 16–19, rows 3–5 | A railed wooden stair. Step on at its foot, columns 14–15, rows 8–9. There is no upper room. |
 | West pallet and crate | pallet columns 6–8, rows 9–11; crate columns 6–8, rows 12–13 | Low cover. |
 | South-west slatted platform | columns 5–9, rows 14–17 | A low tilted deck. |
@@ -66,7 +66,7 @@ Ask the heroes what they do.
 
 ### 3. Exploration and roleplay
 
-- **Pumpkin heaps:** the heaps round the edge are solid terrain and block movement. The printed pumpkins are scenery, not combatants. The two skulls (column 19, rows 8–9 and column 19, row 14) are scenery.
+- **Pumpkin heaps:** the heaps round the edge are solid terrain and block movement. The printed pumpkins are not combatants; all but the inner south-east giant jack-o'-lantern (step 6) are scenery. The two skulls (column 19, rows 8–9 and column 19, row 14) are scenery.
 - **Cover:** the six giant pumpkins and the two big barrels are tall and block sight. The west pallet, the crate, the south-west platform, the stair rails, the tub (columns 9–10, rows 4–5) and the lone pumpkins on the central floor are low; they give cover where they block an attack.
 - **Vines:** keep the central lane navigable. Vines are difficult terrain only when a twist says so.
 - **Finding the roots:** a hero who searches near a glowing pumpkin makes a medium Nature or Investigation check. Success locates that lantern root (column 8, row 7; column 18, row 5; or column 14, row 15). On a failure it is not located.
@@ -94,12 +94,18 @@ Roll initiative when hostilities begin. The Monsters stand where you placed them
 
 ### 6. Defeat and Essence of Harvest
 
-When all required Monsters have fallen, a glowing black pumpkin seed appears near the last Monster defeated, or at the centre of the floor (column 11, row 11). Award one Essence of Harvest per successful committed group roll. Resolve containment at reunion (see [[Essence]]).
+The Essence is trapped in the inner south-east giant jack-o'-lantern, columns 15–17, rows 14–16. Inside is a glowing black pumpkin seed.
+
+- **Release:** a hero next to the pumpkin (for example column 14, row 15) spends an action and carves it open with a medium Athletics or Nature check. On a failure the rind holds; they can try again.
+- Heroes can do this at any time during the visit, before, during or after the fight.
+- Nobody leaves until all the Monsters are cleared: a hero who goes out through the harvest arch or the south threshold earlier is returned to the nearest open square just inside it (columns 13–14, row 4 for the arch; columns 11–12, row 19 for the threshold). The DM can lift the seal.
+
+Award one Essence of Harvest per successful committed group roll. Resolve containment at reunion (see [[Essence]]).
 
 ### 7. Clue and return
 
 - **Clue:** an appropriate prop may deliver the next ordered clue only upon a new highest unique bottled milestone. Use the west crate (columns 6–8, rows 12–13), reached from column 9, row 13. No premature guest identities or storyline revelations.
-- **Exit:** the harvest arch (columns 13–14, rows 1–3) opens to the hall.
+- **Exit:** the harvest arch (columns 13–14, rows 1–3) opens to the hall. It stays sealed until every Monster falls (step 6).
 
 Return to [[00 Start]].
 
@@ -119,12 +125,12 @@ North is the top of the original map. Place props and monsters on reachable grid
 | Visible feature | DM staging and interaction |
 |---|---|
 | South plank threshold (columns 10–12, rows 20–21) and north lit opening (columns 13–14, rows 1–3) | Entry at the south; the north opening is the harvest arch: return, and alternate entry where accessible. |
-| Large glowing north-west (columns 2–3, rows 2–3), north-east (columns 19–20, rows 2–4) and inner south-east (columns 15–17, rows 14–16) pumpkins | Three lantern-root tokens on reachable floor: column 8, row 7; column 18, row 5; column 14, row 15. Other pumpkins are scenery. |
+| Large glowing north-west (columns 2–3, rows 2–3), north-east (columns 19–20, rows 2–4) and inner south-east (columns 15–17, rows 14–16) pumpkins | Three lantern-root tokens on reachable floor: column 8, row 7; column 18, row 5; column 14, row 15. The inner south-east pumpkin holds the Essence (step 6). Other pumpkins are scenery. |
 | North-east wooden stair (columns 14–17, rows 6–9) and platform (columns 16–19, rows 3–5) | Approach to the north-east root; no invented upper room. |
 | Central planks and tangled vines (columns 7–15, rows 7–16) | Keep a navigable lane; vines are difficult terrain only when a twist says so. |
 | West pallet and crate (columns 6–8, rows 9–13), south-west slatted platform (columns 5–9, rows 14–17) and east barrel (columns 17–19, rows 10–13) | Cover where they block an attack; the carved pumpkin at column 12, row 5 for the effigy and a different one, at column 17, rows 8–9, for the repeat burst. |
 
-**Run at the table:** Stage rolled Monsters on open floor near lanterns. Players identify and sever or attack roots using existing rules; fighting directly remains possible. Use the active vine zone or effigy only as written. Seed Essence near the last defeat or at the centre (column 11, row 11); clue at the accessible west crate (columns 6–8, rows 12–13); the north harvest opening returns.
+**Run at the table:** Stage rolled Monsters on open floor near lanterns. Players identify and sever or attack roots using existing rules; fighting directly remains possible. Use the active vine zone or effigy only as written. Seed Essence in the inner south-east giant jack-o'-lantern (columns 15–17, rows 14–16), released at any time; clue at the accessible west crate (columns 6–8, rows 12–13); the north harvest opening returns.
 
 ## Encounter setup
 

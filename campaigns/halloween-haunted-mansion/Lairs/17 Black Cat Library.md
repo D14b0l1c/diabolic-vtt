@@ -51,7 +51,7 @@ D20 result 18; original map 35 x 30. Follow the numbered steps in order with the
     - Central long bookcase: columns 18–19, rows 14–23. It splits the middle of the room in two.
     - Middle-row desks: west at columns 9–12, rows 18–20 and east at columns 26–28, rows 18–20.
     - Four southern freestanding shelves, all on rows 23–29: columns 7–8, columns 12–13, columns 22–23 and columns 27–28. They make five lanes. The heroes stand in the widest, columns 14–21.
-    - Three bookcases that stand out from the side walls: west at columns 5–7, rows 14–17 and columns 5–6, rows 19–22; east at columns 30–31, rows 18–21. They make dark hiding pockets.
+    - Three bookcases that stand out from the side walls: west at columns 5–7, rows 14–17 and columns 5–6, rows 19–22; east at columns 30–31, rows 18–21. They make dark hiding pockets. (DM: the west bookcase at columns 5–7, rows 14–17 matters, step 6; do not single it out.)
     - Wall bookcases on the north, west and east sides.
   - The bookcases block movement and provide cover where they obstruct attacks. Reading desks are obstacles; keep the surrounding aisles open.
   - No door in the library is locked.
@@ -72,12 +72,15 @@ D20 result 18; original map 35 x 30. Follow the numbered steps in order with the
     - Bad luck: no ground effect. Ends when puzzle solved.
     - Toppling shelves: at initiative 20 mark one of the squares from step 1. At the next initiative 20 creatures in it make the save. One marker at a time; keep a bypass open.
     - Nine lives: choose one rolled Cat and start it furthest away, at column 6, row 9 in the north-west corner.
-- **6. Defeat and Essence of Mischief:** After all required Cats fall, describe a tiny black paw print suspended in silver mist. Place it at the assembly desk (column 27, row 19) or where the last Cat falls.
+- **6. Defeat and Essence of Mischief:** The Essence is trapped in the west side bookcase at columns 5–7, rows 14–17. Inside is a tiny black paw print suspended in silver mist.
+  - Release: a hero next to that bookcase spends an action and pulls the right book with a medium Investigation or Perception check. Use Wisdom for Perception. On a success the shelf swings open. On a failure the book will not move; they can try again.
+  - Heroes can do this at any time during the visit, before, during or after the fight.
+  - Nobody leaves until all the Cats are cleared: a hero who goes through the south doorway or the bookcase passage earlier is returned to the nearest open square just inside it (columns 18–19, row 29 at the south doorway; column 21, row 28 beside the bookcase passage). The DM can lift the seal.
   - One Essence of Mischief per successful committed group roll.
   - Resolve containment at reunion.
 - **7. Clue and return:** An appropriate prop may deliver the next ordered clue only upon new highest unique bottled milestone. No premature guest identities or storyline revelations.
   - When a clue is earned, place it on the west middle-row desk, column 10, row 19.
-  - **Exit:** bookcase passage opens to hall. The passage is not drawn on the map: place a token at column 21, row 29, at the south end of the shelf beside the south stairs.
+  - **Exit:** bookcase passage opens to hall. The passage is not drawn on the map: place a token at column 21, row 29, at the south end of the shelf beside the south stairs. It stays sealed until every Cat falls (step 6).
   - Return to [[00 Start]] and follow [[Dungeon Master's Guide]] for reunion, rewards and clock.
 - **8. Repeat and simultaneous rolls:** Use the Repeat visits section at the end of this note for a second visit.
   - Repeat visit: mark the Cursed Ladder at column 29, row 7, at the foot of the ladders painted on the north-east bookcase.
@@ -96,9 +99,9 @@ North is the top of the original map. Place props and monsters on reachable grid
 | Four northern reading desks (rows 10–11; columns 7–11, 14–17, 21–23 and 26–29) | Place horseshoe, bell and mirror props at northwest, middle-left and northeast desks: column 9, row 11; column 15, row 11; column 28, row 11. |
 | Middle-row desks (west at columns 9–12, rows 18–20; east at columns 26–28, rows 18–20) | Clue location (west, column 10, row 19) and marked Reverse the Omen assembly desk (east, column 27, row 19). |
 | Printed black cats and wall bookcases | Printed cats are scenery/decoys; only rolled Cats act; place ladder prop for repeat trap at column 29, row 7. |
-| Side bookcases (columns 5–7, rows 14–17; columns 5–6, rows 19–22; columns 30–31, rows 18–21) | Tall obstacles standing out from the west and east walls; they block movement and sight. |
+| Side bookcases (columns 5–7, rows 14–17; columns 5–6, rows 19–22; columns 30–31, rows 18–21) | Tall obstacles standing out from the west and east walls; they block movement and sight. The west bookcase at columns 5–7, rows 14–17 holds the Essence (step 6). |
 
-**Run at the table:** Stage Cats on clear aisle squares. Heroes collect props or hunt around shelves. Existing reroll/return limits apply; no extra penalty for crossing printed cats. Paw-print Essence at assembly desk (column 27, row 19) or last defeat; return bookcase portal near south stairs (column 21, row 29).
+**Run at the table:** Stage Cats on clear aisle squares. Heroes collect props or hunt around shelves. Existing reroll/return limits apply; no extra penalty for crossing printed cats. Paw-print Essence in the west side bookcase (columns 5–7, rows 14–17), released at any time; return bookcase portal near south stairs (column 21, row 29).
 
 ## Encounter setup
 
