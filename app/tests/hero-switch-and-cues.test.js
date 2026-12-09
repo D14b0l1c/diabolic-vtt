@@ -432,7 +432,7 @@ test("Roll initiative feeds the tracker when the DM has one open, and the hero's
   assert.match(p.box.innerHTML, /<button class="mh-big go" data-a="init">Roll initiative <small>\(the DM is waiting for your roll\)<\/small><\/button>/);
   assert.equal(p.box.innerHTML.includes("End my turn"), false);
   p.click({ a: "init" });
-  assert.deepEqual(p.sent, [{ type: "initMine", sheetId: "hb" }], "no chat-only roll: the value goes into the tracker");
+  assert.deepEqual(p.sent, [{ type: "initMine", sheetId: "hb", connection: "screen-1" }], "no chat-only roll: the value goes into the tracker");
   // rolled: the value is shown and there is nothing more to roll
   st.init = order({ value: 12 });
   p.run("renderMyHero()");
@@ -445,7 +445,7 @@ test("Roll initiative feeds the tracker when the DM has one open, and the hero's
   p.run("renderMyHero()");
   assert.match(p.box.innerHTML, /data-a="init">Roll initiative <small>\(join the fight\)<\/small>/);
   p.click({ a: "init" });
-  assert.deepEqual(p.sent.at(-1), { type: "initMine", sheetId: "hb" });
+  assert.deepEqual(p.sent.at(-1), { type: "initMine", sheetId: "hb", connection: "screen-1" });
   // Hero B is up: End my turn, for exactly that hero in that room
   st.init = order({ value: 12 }); st.init["/l16"].turn = 1;
   p.run("renderMyHero()");
@@ -544,7 +544,7 @@ test("a banner asks for the initiative roll of each waiting hero of mine, in any
   assert.match(rows[0], /^ other ask"><span>The DM is waiting for Hero A's initiative roll\.<\/span><button data-roll="ha">Roll initiative<\/button>/);
   assert.match(rows[1], /^ ask"><span>Roll initiative, Hero B!<\/span><button data-roll="hb">Roll initiative<\/button>/);
   p.clickTurn({ roll: "ha" });
-  assert.deepEqual(p.sent, [{ type: "initMine", sheetId: "ha" }], "rolled without leaving the hero on screen");
+  assert.deepEqual(p.sent, [{ type: "initMine", sheetId: "ha", connection: "screen-1" }], "rolled without leaving the hero on screen");
   // once rolled the banner is gone
   Object.assign(st.init["/l19"].order[1], { pending: undefined, value: 14 }); delete st.init["/l19"].waiting;
   p.run("renderInit()");

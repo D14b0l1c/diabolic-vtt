@@ -178,7 +178,7 @@ $("#myHero").addEventListener("click", e => {
     return d20(s, heroBonus(s, d.abil, mhSave), `${n} ${mhSave ? "save" : "check"}`); }
   if (a === "init") { // into the room's tracker when the DM has one open (the server rolls d20 + the same modifier); otherwise a plain roll in the chat
     const need = HeroCues.initNeed(state, s).need;
-    if (need === "ask" || need === "join") return send({ type: "initMine", sheetId: s.id });
+    if (need === "ask" || need === "join") return rollMyInitiative(s.id);
     if (need === "rolled") return renderMyHero();
     return d20(s, HeroCues.initMod(s), "Initiative");
   }
@@ -215,6 +215,10 @@ function switchHero(id) {
 // The DM's Online list shows which hero each player is playing. The browser stays the source of that choice; the server is
 // only told, when the choice or the connection changes, and keeps it for this screen's connection for as long as it lasts.
 // The connection id from the hello goes with it, so two screens under one name each keep their own hero.
+async function rollMyInitiative(sheetId) {
+  const r=await send({type:"initMine",sheetId,connection});
+  if(r.ok&&r.status===200){const result=await r.json();if(result.message)alertLog(result.message);}
+}
 function tellPlaying() {
   if (isDM() || !connection) return; // nothing to tell before the server's hello
   const p = playing(), id = p ? p.id : "";
@@ -402,7 +406,7 @@ $("#turn").addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b) return;
   if (b.dataset.switch) return switchHero(b.dataset.switch);
   if (b.dataset.end) return endMyTurn(b.dataset.map, b.dataset.end);
-  if (b.dataset.roll) return send({ type: "initMine", sheetId: b.dataset.roll });
+  if (b.dataset.roll) return rollMyInitiative(b.dataset.roll);
   if (b.dataset.x) { cueGone.add(b.dataset.x); renderTurnCues(); }
 });
 const renderSheetsBase = renderSheets;
