@@ -107,7 +107,7 @@
 
   // the heroes of this player the DM's tracker is waiting for, in any room: each gets a banner with its own Roll button
   function askCues(state, name, playingId) {
-    return mine(state && state.sheets, name, playingId).map(hero => ({ hero, n: initNeed(state, hero) })).filter(x => x.n.need === "ask")
+    return owned(state && state.sheets, name).map(hero => ({ hero, n: initNeed(state, hero) })).filter(x => x.n.need === "ask")
       .map(x => ({ ask: true, hero: x.hero, map: x.n.map, key: ["ask", x.n.map, x.hero.id].join("|") }));
   }
   const askText = (cue, here) => (here ? `Roll initiative, ${cue.hero.name}!` : `The DM is waiting for ${cue.hero.name}'s initiative roll.`);
