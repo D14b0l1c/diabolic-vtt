@@ -2222,7 +2222,9 @@ function mapSetupsStatus() {
     // the picture's own size with the squares across recorded for this map: the DM's choice, else the room note's
     const cols=state.grid[m.url] || m.cols;
     const grid=knownGridDimensions(m) ? {width:m.width,height:m.height,...(cols ? {squaresAcross:cols} : {})} : undefined;
-    const s=MapSetupStatus.status({map:m.url,config,grid,visionEnabled:state.visionEnabled[m.url],pins:state.pins?.[m.url],areas:state.revealAreas[m.url]});
+    // The table describes physical boundaries, not sight-only walls.
+    const boundaryConfig=config?{...config,vision:{...config.vision,walls:config.vision.walls.filter(w=>w.blocksMovement!==false)}}:config;
+    const s=MapSetupStatus.status({map:m.url,config:boundaryConfig,grid,visionEnabled:state.visionEnabled[m.url],pins:state.pins?.[m.url],areas:state.revealAreas[m.url]});
     list.push(s);
     return {map:m.url,name:m.name,steps:s.steps};
   });
