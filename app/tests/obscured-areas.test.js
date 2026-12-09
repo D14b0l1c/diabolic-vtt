@@ -1,5 +1,6 @@
 "use strict";
-const test=require("node:test"),assert=require("node:assert/strict"),fs=require("node:fs"),path=require("node:path");
+const test=require("node:test"),assert=require("node:assert/strict");
+const {HALL,envelope,fixture,until}=require("./darkness-kit");
 const Vision=require("../engine/vision"),Runtime=require("../engine/vision-runtime"),Shape=require("../engine/sight-shape"),Preview=require("../engine/hero-preview"),Carried=require("../engine/carried-light");
 const p=(x,y)=>({x,y}),grid={width:1000,height:1000,squaresAcross:20},map="/map-uploads/room.png";
 const config=(ambient="bright",extra={})=>({ambient,walls:[],doors:[],windows:[],lights:[],...extra});
@@ -42,7 +43,7 @@ test("DM and vision-off token views are unchanged; players keep their own hero b
  const moved=[{...hero,x:.5},inside,behind,clear];
  assert.deepEqual(Runtime.visibleTokensFor({...args,tokens:moved,enabled:true,isDM:false}).map(t=>t.id),["hero"]);
  const plain=Runtime.prepare(c,grid,[{...fog,obscured:false,hazard:true}]);
- const data=v=>JSON.parse(JSON.stringify(v));
+ const data=({classify,...rest})=>rest;
  assert.deepEqual(data(plain.visibility(view(.2))),data(Runtime.prepare(c,grid).visibility(view(.2))));
 });
 test("preview uses the same prepared engine, including obscuration-only rooms",()=>{
@@ -69,16 +70,61 @@ test("30 lights and six viewers keep the original work when no fog is active; fo
 });
 test("obscuration cannot bypass segment and work limits",()=>{
  const walls=Array.from({length:499},(_,i)=>({a:p(i/500,0),b:p(i/500,.01),blocksSight:false}));
- assert.throws(()=>Runtime.prepare(config("bright",{walls}),grid,[fog]),/at most 500 entries/);
+ assert.throws(()=>Runtime.prepare(config("bright",{walls}),grid,[fog]),/vision\.walls must be an array of at most 500 entries/);
 });
-test("server connects obscuration to enabled sight, preview, carried-light budget and no player geometry",()=>{
- const source=fs.readFileSync(path.join(__dirname,"../server.js"),"utf8");
- assert.match(source,/state\.visionEnabled\[url\] === true/);
- assert.match(source,/config\.terrain\?\.some\(a=>a\.obscured\)/);
- assert.match(source,/VisionRuntime\.prepare\(r\.configuration\.vision, grid, r\.configuration\.terrain\?\.filter/);
- assert.match(source,/VisionRuntime\.obscuredConfig\(v\.config,v\.obscured\)\.config/);
- assert.match(source,/engine: v&&!v\.failed\?v\.engine:undefined/);
- const at=source.indexOf("function sightShapeFor("),end=source.indexOf("function areasFor(",at);
- assert.ok(at>=0&&end>at);
- assert.doesNotMatch(source.slice(at,end),/\.obscured|\.terrain/);
+const liveFog=(ambient="bright")=>envelope(HALL,{ambient},{terrain:[fog]});
+const names=screen=>screen.state().tokens.map(t=>t.name).sort();
+const privateSetup=/"(?:terrain|obscured|walls|doors|windows|lights|doorIds|lightIds|brightFeet|dimFeet|position|configuration|vision)"|Private fog label/;
+function noSetup(screen){
+ assert.doesNotMatch(screen.raw,privateSetup);
+ // The only permissible location information is the derived sight shape.
+ // Check every state/hello outside that shape for the authored polygon.
+ for(const m of screen.messages){
+  if(!m.state)continue;
+  const {sight,...rest}=m.state;
+  assert.ok(!JSON.stringify(rest).includes(JSON.stringify(fog.points)));
+ }
+}
+test("running server hides fog occupants and far-side tokens, DM sees all, vision off restores the ordinary payload",async t=>{
+ const f=await fixture(t,{configuration:liveFog(),enabled:false});
+ await f.dm({type:"add",map:HALL,name:"Fog occupant",kind:"monster",x:.5,y:.525});
+ await f.dm({type:"add",map:HALL,name:"Clear occupant",kind:"monster",x:.225,y:.775});
+ await f.sync(f.watcher);
+ const one=await f.screen("player","Player One","hero-00a");
+ const before=one.state();
+ assert.deepEqual(names(one),["Clear occupant","Fog occupant","Hero A","Hero B"]);
+ assert.equal("sight" in before,false);
+ await f.config({type:"toggle",url:HALL,enabled:true});
+ await until("fog hides occupants",()=>one.state().sight&&!names(one).includes("Fog occupant"));
+ assert.deepEqual(names(one),["Clear occupant","Hero A"]);
+ assert.deepEqual(Object.keys(one.state().sight).sort(),["ambient","map","see"]);
+ assert.deepEqual(names(f.watcher),["Clear occupant","Fog occupant","Hero A","Hero B"]);
+ assert.equal("sight" in f.watcher.state(),false);
+ const fresh=await f.screen("player","Player One","hero-00a");
+ assert.deepEqual(names(fresh),["Clear occupant","Hero A"]);
+ assert.doesNotMatch(fresh.raw,/Fog occupant/);
+ noSetup(fresh);noSetup(one);
+ await f.config({type:"toggle",url:HALL,enabled:false});
+ await until("vision off restores token view",()=>!("sight" in one.state())&&names(one).includes("Fog occupant"));
+ assert.deepEqual(one.state().tokens,before.tokens);
+ assert.equal("sight" in one.state(),false);
+});
+test("running server keeps torch light and fog occlusion in the same sight computation",async t=>{
+ const f=await fixture(t,{configuration:liveFog("dark")});
+ await f.dm({type:"add",map:HALL,name:"Near torch",kind:"monster",x:.325,y:.525});
+ await f.dm({type:"add",map:HALL,name:"Inside fog",kind:"monster",x:.475,y:.525});
+ await f.sync(f.watcher);
+ const one=await f.screen("player","Player One","hero-00a");
+ assert.deepEqual(names(one),["Hero A"]);
+ await f.dm({type:"carryLight",id:"hero-00a",source:"torch"});
+ await until("torch lights near token",()=>names(one).includes("Near torch"));
+ assert.deepEqual(names(one),["Hero A","Near torch"]);
+ assert.equal(one.state().sight.ambient,"dark");
+ assert.ok(one.state().sight.see.length>0);
+ assert.doesNotMatch(one.raw,/Inside fog/);
+ noSetup(one);
+ assert.ok(names(f.watcher).includes("Inside fog"));
+ await f.dm({type:"carryLight",id:"hero-00a",source:null});
+ await until("torch extinguished",()=>!names(one).includes("Near torch"));
+ assert.deepEqual(names(one),["Hero A"]);
 });
