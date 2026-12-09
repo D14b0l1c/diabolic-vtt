@@ -262,7 +262,7 @@ function renderTokens() {
 function renderPlayerDoors(box) {
   const data=state.playerDoors;
   if(isDM()||!data||data.map!==viewMap())return;
-  for(const d of data.doors){
+  for(const d of data.markers){
     const marker=document.createElement("button");
     marker.type="button"; marker.disabled=!d.tokenId;
     marker.title=marker.ariaLabel=d.state==="open"?"Close door":"Open door";
@@ -270,7 +270,7 @@ function renderPlayerDoors(box) {
     marker.onpointerdown=e=>e.stopPropagation();
     marker.onclick=async e=>{
       e.stopPropagation();
-      const r=await send({type:"playerDoor",connection,map:data.map,id:d.id,tokenId:d.tokenId,state:d.state==="open"?"closed":"open"});
+      const r=await send({type:"playerDoor",connection,map:data.map,handle:d.handle,tokenId:d.tokenId,state:d.state==="open"?"closed":"open"});
       if(r.ok&&r.status===200){const result=await r.json();if(result.message)alertLog(result.message);}
     };
     box.appendChild(marker);
