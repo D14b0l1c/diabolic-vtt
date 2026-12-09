@@ -287,6 +287,10 @@ The default Area Kind is Difficult ground. Select it to edit its optional Label 
 
 Save normally or use **Save and keep editing**. Areas are part of the room setup, not sketches, and deleting the last area removes the saved list. Players do not receive the editor drawing. Difficult terrain and hazards are reported by the movement engine; obscured is stored for a later rule.
 
+### Hazard prompts for the DM
+
+When an accepted player move ends in or crosses a hazard, every DM screen receives one private log line naming the moving hero or companion and the encountered hazard labels (or Unnamed hazard). Several hazards in one move are combined into one line, and repeated labels are not repeated. The line ends with: Call for a save if you wish. The mover still receives only the existing private movement advice; no save, damage or roll is automatic. DM moves, hidden tokens, blocked moves, stationary tokens and departures alone do not prompt. Starting a turn inside a hazard does not prompt by itself; an actual move ending inside it does, following the existing terrain contact rule.
+
 ### Movement during combat
 
 While initiative is running, the server counts the active hero's accepted movement against the speed already on their sheet (30 feet if missing). Difficult ground counts twice, using the same centre-path estimate above. An owned companion on its own turn uses its own sheet speed; a companion without a usable speed is not tracked. Ordinary moves remain quiet until the allowance is exceeded. The mover alone then sees a warning such as: You have moved 35 of your 30 feet this turn. If there is also terrain advice, both appear in one line. Moves are not refused by this allowance. DM moves, blocked moves, moves outside combat or out of turn, and moves without a reliable cost estimate do not count. The total resets when the active turn or round changes, initiative ends, or the token leaves the room; it is held only in server memory and is lost on restart. No sheet field is added.
