@@ -216,7 +216,7 @@ function switchHero(id) {
 // only told, when the choice or the connection changes, and keeps it for this screen's connection for as long as it lasts.
 // The connection id from the hello goes with it, so two screens under one name each keep their own hero.
 async function rollMyInitiative(sheetId) {
-  const r=await sendTold({type:"initMine",sheetId,connection});
+  const r=await send({type:"initMine",sheetId,connection});
   if(r.ok&&r.status===200){const result=await r.json();if(result.message)alertLog(result.message);}
 }
 function tellPlaying() {
