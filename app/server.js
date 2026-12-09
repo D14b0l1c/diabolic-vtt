@@ -10,6 +10,7 @@ const MapConfiguration = require("./engine/map-configuration.js");
 const MapSetupBundle = require("./engine/map-setup-bundle.js");
 const MapSetupStatus = require("./engine/map-setup-status.js");
 const MapGrid = require("./engine/map-grid.js");
+const Movement = require("./engine/movement.js");
 const GridStyle = require("./client/grid-style.js");
 const BuildSheet = require("./engine/build-sheet.js");
 const PictureUrl = require("./engine/picture-url.js");
@@ -1195,6 +1196,20 @@ function initAnnounce(entries) {
   if (others.length) chat({ sys: true, secret: true, text: "🔒 Monster initiative: " + others.map(fmt).join(", ") });
 }
 
+// Movement uses the saved room setup even when its vision is off.
+function playerMoveBlocked(t, to) {
+  try {
+    const saved = resolvedMapConfig(t.map);
+    const config = saved.configuration?.vision;
+    if (saved.warnings.length || !config || !(config.walls.length || config.windows.length || config.doors.some(d => d.state === "closed"))) return false;
+    const room = catalog().maps.find(m => m.url === t.map), cols = state.grid[t.map] || (room && room.cols) || 30;
+    const g = placementGrid(room, cols);
+    if (!g) return false;
+    const grid = g.calibrated ? { width: g.width, height: g.height, squareSizePx: g.squareSizePx, offsetXPx: g.offsetXPx, offsetYPx: g.offsetYPx } : { squaresAcross: cols, width: g.width, height: g.height };
+    return Movement.blocked({ config, grid, from: { x: t.x, y: t.y }, to, size: Math.max(1, within(t.size, 0.5, 6, 1)), escapeOverlap: true }).blocked;
+  } catch { return false; } // an unreadable setup or grid must not prevent movement
+}
+
 // ---------- actions ----------
 function act(a) {
   const who = clean(a.who) || "Someone", dm = a.role === "dm";
@@ -1221,7 +1236,15 @@ function act(a) {
       else if (!t.url) t.url = Pictures.letterUrl(t.name);
       state.tokens.push(t); break;
     }
-    case "move": { const t = state.tokens.find(t => t.id === a.id); if (t && (dm || t.kind === "player" || companionOwner(t) === who)) { t.x = within(a.x, 0, 1, within(t.x, 0, 1, 0.5)); t.y = within(a.y, 0, 1, within(t.y, 0, 1, 0.5)); } break; }
+    case "move": {
+      const t = state.tokens.find(t => t.id === a.id);
+      if (t && (dm || t.kind === "player" || companionOwner(t) === who)) {
+        const to = { x: within(a.x, 0, 1, within(t.x, 0, 1, 0.5)), y: within(a.y, 0, 1, within(t.y, 0, 1, 0.5)) };
+        if (!dm && playerMoveBlocked(t, to)) reply = { message: "A wall is in the way." };
+        else Object.assign(t, to);
+      }
+      break; // even a refusal broadcasts the unchanged position
+    }
     case "update": {
       const t = state.tokens.find(t => t.id === a.id); if (!t) return;
       if ("size" in a) t.size = within(a.size, 0.5, 6, within(t.size, 0.5, 6, 1));
