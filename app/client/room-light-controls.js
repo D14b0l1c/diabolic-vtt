@@ -90,6 +90,5 @@
     for(const b of panel.querySelectorAll("[data-light-mode]"))b.disabled=c.busy()||(b.dataset.lightMode==="selected"&&!rows.some(r=>c.selected(r.id)));
   }
   for(const b of panel.querySelectorAll("[data-light-mode]"))b.onclick=()=>b.dataset.lightMode==="selected"?c.selectedChange(b.dataset.lit==="true"):c.change(b.dataset.lightMode);
-  rootUnused();
-  function rootUnused(){globalThis.RoomLightPanel={render,roomShown:c.roomShown,configurationLoaded:c.configurationLoaded};}
+  globalThis.RoomLightPanel={render,roomShown:c.roomShown,configurationLoaded:c.configurationLoaded};
 })();
