@@ -122,6 +122,39 @@
       default:return "Setup state unknown";
     }
   }
+  // A null sort value is unknown and stays last in either direction.
+  function sortedRooms(answer,key,reverse=false){
+    const maps=list(answer&&answer.maps).filter(m=>m&&typeof m==="object");
+    if(key==="room")return maps.slice();
+    const sums=list(answer&&answer.summary&&answer.summary.maps);
+    function value(room){
+      if(key==="done"){
+        const s=sums.find(x=>x&&x.map===room.map);
+        return s&&whole(s.done)&&whole(s.total)&&s.total>0?s.done/s.total:null;
+      }
+      if(key==="findings")return findingsCell(room.findings,room.setupState).text==="?"?null:room.findings.length;
+      if(key==="setupState"){
+        const n=["readable","missing","unreadable"].indexOf(room.setupState);
+        return n<0?null:n;
+      }
+      const s=list(room.steps).find(x=>x&&x.key===key);
+      if(!s||!whole(s.count)||typeof s.done!=="boolean")return null;
+      return s.notNeeded===true?2:s.done?0:1;
+    }
+    const direction=(key==="done"||key==="findings"?-1:1)*(reverse?-1:1);
+    return maps.map((room,index)=>({room,index,value:value(room)})).sort((a,b)=>{
+      if(a.value===null||b.value===null)return a.value===b.value?a.index-b.index:a.value===null?1:-1;
+      return direction*(a.value-b.value)||a.index-b.index;
+    }).map(x=>x.room);
+  }
+  function sortDescription(key,reverse){
+    if(key==="room")return "Room — map order";
+    if(key==="done")return "Done — "+(reverse?"lowest":"highest")+" completion first";
+    if(key==="findings")return "Findings — "+(reverse?"fewest":"most")+" findings first";
+    if(key==="setupState")return "Setup state — "+(reverse?"unreadable, not set up yet, set up":"set up, not set up yet, unreadable");
+    const label=STEPS.find(([k])=>k===key)?.[1]||key;
+    return label+" — "+(reverse?"not needed, not done, done":"done, not done, not needed")+", unknown last";
+  }
   const FINDINGS_EXPLANATION="Findings are likely mistakes in the saved setup; Check this room in the editor gives fuller advice for one room.";
   const REPORT_WARNING="DM only: reports may contain secret-door information; review before sharing.";
   function roomReport(room,entry,includeWarning=true){
@@ -149,7 +182,7 @@
     const unsure=maps.some(m=>STEPS.some(([key])=>cell(list(m&&m.steps).find(s=>s&&s.key===key)).text==="?"));
     return "Overall: "+(progress(sum)||"?")+" steps done in "+rooms(maps.length)+"."+(unsure?" A ? is a step that could not be checked; it is not counted.":"");
   }
-  return Object.freeze({MAX_BYTES,FILE:"map-setups.json",summary,canLoad,question,result,blocked,tooBig,STEPS,SHORT_HEADINGS,cell,findingsCell,FINDINGS_EXPLANATION,setupStateLabel,progress,nextStep,FILTERS,matchesRoom,workRoom,filterNote,roomReport,allRoomsReport,overall});
+  return Object.freeze({MAX_BYTES,FILE:"map-setups.json",summary,canLoad,question,result,blocked,tooBig,STEPS,SHORT_HEADINGS,cell,findingsCell,FINDINGS_EXPLANATION,setupStateLabel,sortedRooms,sortDescription,progress,nextStep,FILTERS,matchesRoom,workRoom,filterNote,roomReport,allRoomsReport,overall});
 });
 
 // ---------- the page ----------
@@ -231,11 +264,12 @@
   for(const b of [previous,next]){b.type="button";b.className="mini";}
   navNote.setAttribute("role","status");
   nav.append(previous,next,navNote);control.append(nav);
+  const sortNote=make("small","");sortNote.setAttribute("role","status");sortNote.hidden=true;control.append(sortNote);
   // Keep the controls outside the sideways-scrolling table in the real page.
   const tableBox=table.parentNode===total.parentNode?table:table.parentNode;
   total.parentNode.insertBefore(control,tableBox);
   label.hidden=true;empty.hidden=true;control.hidden=false;
-  let reportAnswer=null,roomRows=[],checkedAnswer=null;
+  let reportAnswer=null,roomRows=[],checkedAnswer=null,sortKey="room",sortReverse=false,sortHeaders=[];
   function markViewed(){
     const current=dm()&&typeof viewMap==="function"?viewMap():null;
     for(const {room,tr} of roomRows){
@@ -269,6 +303,45 @@
   }
   previous.onclick=()=>navigate(-1);next.onclick=()=>navigate(1);
   updateNavigation();
+  function applySort(){
+    if(!reportAnswer)return;
+    const ordered=MapSetupsUI.sortedRooms(reportAnswer,sortKey,sortReverse);
+    // Move room/detail groups together; keep the existing buttons and open text.
+    const rows=[table.children[0]];
+    for(const room of ordered){
+      const tr=roomRows.find(x=>x.room===room).tr;
+      rows.push(tr);
+      let detail=tr.nextSibling;
+      while(detail&&!roomRows.some(x=>x.tr===detail)){rows.push(detail);detail=detail.nextSibling;}
+    }
+    table.replaceChildren(...rows);
+    for(const {th,keys} of sortHeaders){
+      const active=keys.includes(sortKey);
+      th.setAttribute("aria-sort",!active?"none":sortKey==="room"?"other":
+        (sortKey==="done"||sortKey==="findings")?(sortReverse?"ascending":"descending"):
+        sortReverse?"descending":"ascending");
+    }
+    sortNote.textContent="Sort: "+MapSetupsUI.sortDescription(sortKey,sortReverse)+".";
+    sortNote.hidden=false;
+    markViewed();
+  }
+  function sortHeading(key,short,title){
+    const th=make("th","",title);
+    const keys=key==="room"?["room","setupState"]:[key];
+    for(const k of keys){
+      const text=k==="setupState"?"Setup state":short;
+      const b=make("button",text,k==="findings"?title:"Sort by "+(k==="setupState"?text:title));
+      b.type="button";b.className="mini";
+      b.setAttribute("aria-label","Sort by "+(k==="setupState"?text:key==="findings"?"Findings":title));
+      b.onclick=()=>{
+        if(!dm()||check.disabled||!reportAnswer)return;
+        sortReverse=k!=="room"&&sortKey===k?!sortReverse:false;
+        sortKey=k;applySort();
+      };
+      th.append(b);
+    }
+    sortHeaders.push({th,keys});return th;
+  }
   function applyFilter(){
     if(!reportAnswer)return;
     let visible=0;
@@ -287,7 +360,7 @@
   function closeAll(){
     allField.hidden=true;allField.value="";allButton.setAttribute("aria-expanded","false");
   }
-  function clearAll(){reportAnswer=null;checkedAnswer=null;roomRows=[];panel.hidden=true;label.hidden=true;control.hidden=!dm();empty.hidden=true;closeAll();updateNavigation();}
+  function clearAll(){reportAnswer=null;checkedAnswer=null;roomRows=[];sortHeaders=[];sortNote.hidden=true;panel.hidden=true;label.hidden=true;control.hidden=!dm();empty.hidden=true;closeAll();updateNavigation();}
   clearAll();
   allButton.onclick=()=>{
     if(!dm()||check.disabled||!reportAnswer)return;
@@ -363,7 +436,7 @@
   function draw(answer){
     const maps=(Array.isArray(answer&&answer.maps)?answer.maps:[]).filter(m=>m&&typeof m==="object");
     const sums=answer&&answer.summary&&Array.isArray(answer.summary.maps)?answer.summary.maps:[];
-    const rows=maps.length?[row([make("th","Room","Room"),...MapSetupsUI.STEPS.map(([,heading],i)=>make("th",MapSetupsUI.SHORT_HEADINGS[i],heading)),make("th","Findings",MapSetupsUI.FINDINGS_EXPLANATION),make("th","Done","Done")])]:[];
+    const rows=maps.length?[row([sortHeading("room","Room","Room"),...MapSetupsUI.STEPS.map(([key,heading],i)=>sortHeading(key,MapSetupsUI.SHORT_HEADINGS[i],heading)),sortHeading("findings","Findings",MapSetupsUI.FINDINGS_EXPLANATION),sortHeading("done","Done","Done")])]:[];
     for(const m of maps){
       const steps=Array.isArray(m.steps)?m.steps:[];
       const tr=row([name(m),...MapSetupsUI.STEPS.map(([key])=>{const c=MapSetupsUI.cell(steps.find(s=>s&&s.key===key));return make("td",c.text,c.title);}),
@@ -373,7 +446,7 @@
     table.replaceChildren(...rows);
     total.textContent=MapSetupsUI.overall(answer);
     checkedAnswer=answer;updateNavigation();
-    if(maps.length){reportAnswer=answer;panel.hidden=false;control.hidden=false;label.hidden=false;applyFilter();}
+    if(maps.length){reportAnswer=answer;panel.hidden=false;control.hidden=false;label.hidden=false;applyFilter();applySort();}
   }
   check.onclick=async()=>{
     if(!(typeof isDM==="function"&&isDM())||check.disabled)return;

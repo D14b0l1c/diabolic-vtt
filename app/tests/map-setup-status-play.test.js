@@ -626,7 +626,7 @@ test("Findings wording distinguishes the saved setup table from fuller editor ad
   const explanation="Findings are likely mistakes in the saved setup; Check this room in the editor gives fuller advice for one room.";
   const p=page();await p.press();
   const heading=p.rows()[0].children[1+KEYS.length];
-  assert.equal(heading.textContent,"Findings");
+  assert.equal(heading.children[0].textContent,"Findings");
   assert.equal(heading.title,explanation);
   for(const room of ANSWER.maps){
     const entry=ANSWER.summary.maps.find(s=>s.map===room.map);
@@ -731,4 +731,73 @@ test("current room marker follows table buttons, work navigation and external ma
   p.changeView(ANSWER.maps[1].map);assert.deepEqual(marks(),expected(1));
   p.dm=false;p.changeView(ANSWER.maps[0].map);assert.deepEqual(marks(),expected(-1));
   assert.equal(p.calls.length,1);
+});
+
+test("room sorting is stable, uses recorded step states, and leaves unknown values last",()=>{
+  const make=(map,step,setupState,findings)=>({map,steps:step?[{key:"vision",...step}]:[],setupState,findings});
+  const a=make("/a",{done:false,count:0},"missing",null);
+  const b=make("/b",{done:true,count:1},"readable",[]);
+  const c=make("/c",{done:false,count:0,notNeeded:true},"readable",[{message:"Fix."}]);
+  const d=make("/d",{done:false,count:null},"unreadable",null);
+  const e=make("/e",{done:false,count:0},"missing",null);
+  const f=make("/f",null,undefined,undefined);
+  const maps=[a,b,c,d,e,f],answer={maps,summary:{maps:[{map:"/a",done:2,total:4},{map:"/b",done:4,total:8},{map:"/c",done:3,total:4},{map:"/d",done:0,total:0},{map:"/e",done:1,total:4}]}};
+  const order=(key,reverse=false)=>UI.sortedRooms(answer,key,reverse).map(m=>m.map).join(",");
+  assert.equal(order("room"),"/a,/b,/c,/d,/e,/f");
+  assert.equal(order("vision"),"/b,/a,/e,/c,/d,/f");
+  assert.equal(order("vision",true),"/c,/a,/e,/b,/d,/f");
+  assert.equal(order("setupState"),"/b,/c,/a,/e,/d,/f");
+  assert.equal(order("setupState",true),"/d,/a,/e,/b,/c,/f");
+  assert.equal(order("findings"),"/c,/b,/a,/d,/e,/f");
+  assert.equal(order("findings",true),"/b,/c,/a,/d,/e,/f");
+  assert.equal(order("done"),"/c,/a,/b,/e,/d,/f");
+  assert.equal(order("done",true),"/e,/a,/b,/c,/d,/f");
+  assert.equal(maps.map(m=>m.map).join(","),"/a,/b,/c,/d,/e,/f");
+  for(const [key] of UI.STEPS){
+    const room={map:"/step",steps:[{key,done:true,count:1}]};
+    assert.equal(UI.sortedRooms({maps:[f,room]},key,false)[0],room);
+  }
+});
+test("keyboard-reachable sort headings retain filter, notes, detail rows, reports and navigation order",async()=>{
+  const answer={...ANSWER,maps:ANSWER.maps.map((m,i)=>i===0?{...m,findings:[{message:"Fix."}],steps:m.steps.map(s=>s.key==="vision"?{...s,done:false,note:"Too detailed for sight in play."}:s)}:m)};
+  const p=page({answer:[200,answer]});p.current=answer.maps[0].map;await p.press();
+  const header=p.rows()[0],buttons=header.children.map(c=>c.children[0]);
+  const state=header.children[0].children[1],note=p.block.children[0].children[3];
+  assert.ok(buttons.every(b=>b.tag==="button"&&b.type==="button"));
+  assert.equal(state.tag,"button");assert.equal(state.textContent,"Setup state");
+  assert.equal(note.textContent,"Sort: Room — map order.");
+  assert.equal(header.children[0].attrs["aria-sort"],"other");
+  const hall=p.rows()[1],crypt=p.rows()[2],attic=p.rows()[3];
+  const report=hall.children.at(-1).children[1];report.onclick();
+  const details=p.rows()[2],visionCol=1+KEYS.indexOf("vision");
+  assert.equal(hall.children[visionCol].title,"Too detailed for sight in play.");
+  buttons.at(-1).onclick(); // highest completion first
+  assert.equal(note.textContent,"Sort: Done — highest completion first.");
+  assert.equal(header.children.at(-1).attrs["aria-sort"],"descending");
+  buttons.at(-1).onclick();
+  assert.equal(note.textContent,"Sort: Done — lowest completion first.");
+  assert.equal(p.rows()[1],attic);assert.equal(p.rows()[2],crypt);assert.equal(p.rows()[3],hall);assert.equal(p.rows()[4],details);
+  assert.equal(report.attrs["aria-expanded"],"true");
+  assert.equal(hall.children[0].children[2].hidden,false);
+  assert.equal(hall.children[visionCol].title,"Too detailed for sight in play.");
+  const panel=p.block.children[3];panel.children[0].onclick();
+  assert.equal(panel.children[1].value,UI.allRoomsReport(answer));
+  const nav=p.block.children[0].children[2];
+  nav.children[1].onclick();assert.equal(p.current,answer.maps[1].map);
+  const select=p.block.children[0].children[0].children[0];
+  select.value="unreadable";select.onchange();
+  assert.equal(hall.hidden,true);assert.equal(report.attrs["aria-expanded"],"false");
+  assert.equal(attic.hidden,false);
+  assert.equal(p.line(),UI.overall(answer)+" "+UI.filterNote(answer,"unreadable"));
+  assert.equal(p.calls.length,1);
+  await p.press();
+  assert.equal(note.textContent,"Sort: Done — lowest completion first.");
+  assert.equal(p.rows()[1].children[0].children[0].textContent,"Attic");
+  assert.equal(select.value,"unreadable");
+  const newHeader=p.rows()[0];newHeader.children[0].children[1].onclick();
+  assert.equal(note.textContent,"Sort: Setup state — set up, not set up yet, unreadable.");
+  newHeader.children[0].children[0].onclick();
+  assert.equal(note.textContent,"Sort: Room — map order.");
+  assert.equal(p.rows()[1].children[0].children[0].textContent,"Hall");
+  assert.equal(p.calls.length,2);
 });
