@@ -192,8 +192,9 @@
     <header class="menu-head"><button id="menuHide" class="mini" title="Hide the menu">▶</button><b id="gtitle"></b><span class="who"><span id="me"></span> <button id="leave" class="mini">Leave</button></span></header>
     <div class="room">Room: <b id="roomName"></b> <span id="clock"></span></div>
     <nav id="tabs">
-      <button data-tab="party"><span class="dm-only">Party</span><span class="player-only">My hero</span></button>
-      <button data-tab="map" class="dm-only">Map</button>
+      <button data-tab="party">Characters</button>
+      <button data-tab="map" class="dm-only">Maps</button>
+      <button data-tab="tokens">Tokens</button>
       <button data-tab="chat">Chat <span id="unread" hidden></span></button>
     </nav>
 
@@ -223,17 +224,12 @@
         <label class="player-only playas">Playing as <select id="playAs"></select></label>
         <select id="charPick" class="player-only"></select>
         <div id="charList" class="dm-only"></div>
+        <details class="dm-only"><summary><b>Players — Groups</b></summary><p class="hint">Manage expedition groups and their rooms using the existing scene controls.</p><button id="openPlayerGroups" type="button" class="mini">Open Groups</button></details>
         <div class="dm-only party"><span id="partyInfo"></span> <button id="levelUp" class="mini" title="Every hero gains a level (one per Essence)">+1 level to all</button></div>
       </section>
       <section class="dm-only">
         <h3>Online</h3>
         <div id="online"></div>
-      </section>
-      <section class="player-only player-more">
-        <h3>Tokens</h3>
-        <div id="palettePlayer"></div>
-        <label class="upload">Make a token from a picture
-          <input type="file" id="uploadPlayer" accept="image/png,image/jpeg,image/webp,image/gif"></label>
       </section>
       <section id="lookupBox">
         <h3>Look it up</h3>
@@ -519,7 +515,16 @@
         <button id="initRoll" class="mini">Roll initiative for everyone here</button>
         <button id="removeDefeated" class="mini" title="Take the monsters at 0 HP in this room off the map. Heroes, NPCs and companions stay.">Remove defeated monsters</button>
       </section>
-      <section>
+    </div>
+
+    <div class="tab" data-tab="tokens" hidden>
+      <section class="player-only">
+        <h3>Tokens</h3>
+        <div id="palettePlayer"></div>
+        <label class="upload">Make a token from a picture
+          <input type="file" id="uploadPlayer" accept="image/png,image/jpeg,image/webp,image/gif"></label>
+      </section>
+      <section class="dm-only">
         <h3>Tokens <small>(click to place)</small></h3>
         <div id="palette"></div>
         <label class="upload">Make a token from a picture
@@ -554,6 +559,7 @@
 <script src="/engine/map-grid.js"></script>
 <script src="grid-style.js"></script>
 <script src="app.js"></script>
+<script src="ui-navigation.js"></script>
 <script src="grid-click-align.js"></script>
 <script src="grid-alignment.js"></script>
 <script src="ruler-core.js"></script>
