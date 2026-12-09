@@ -486,6 +486,14 @@
         const next=Core.convertSegment(doc,coreRef(ui.selection),ev.kind);
         return {doc:next,ui:{...ui,selection:lastOf(next,ev.kind),grab:null}};
       }
+      case "splitCrossings": {
+        const refs=groupRefs(ui).length?groupRefs(ui):ui.selection?[ui.selection]:[];
+        if(!refs.some(r=>r.kind==="wall"||r.kind==="window"))return S;
+        const result=Core.splitAtCrossings(doc,refs,env.grid,SNAP_PX/scale(env));
+        if(result.doc===doc)return {doc,ui:{...ui,message:"No crossings far enough apart to split."}};
+        const selection=groupSelection(result.refs);
+        return {doc:result.doc,ui:{...groupHistory(S,doc,result.doc,ui.selection,selection),selection,grab:null,drag:null,chain:null,hover:null}};
+      }
       case "split": return splitOpening(S,env,"door");
       case "splitWindow": return splitOpening(S,env,"window");
       case "outline": return addWalls(S,Shapes.outline(0),"The walls around the whole picture are already there.");
@@ -660,10 +668,10 @@
   function panelModel(S){
     const r=resolve(S.doc,S.ui.selection);
     let selection=null;
-    if(groupRefs(S.ui).length)selection={kind:"group",label:groupLabel(groupRefs(S.ui)),wall:null,door:null,light:null,convert:[],canSplit:false,canSplitWindow:false,bulk:bulkProperties(S)};
+    if(groupRefs(S.ui).length)selection={kind:"group",label:groupLabel(groupRefs(S.ui)),wall:null,door:null,light:null,convert:[],canSplit:false,canSplitWindow:false,bulk:bulkProperties(S),canSplitCrossings:groupRefs(S.ui).some(r=>r.kind==="wall"||r.kind==="window")};
     else if(r){
       const segment=r.kind!=="light"&&r.kind!=="area";
-      selection={kind:r.kind,label:selectionWords(r),number:r.index+1,itemName:NAMES[r.kind]+" "+(r.index+1),
+      selection={kind:r.kind,canSplitCrossings:r.kind==="wall"||r.kind==="window",label:selectionWords(r),number:r.index+1,itemName:NAMES[r.kind]+" "+(r.index+1),
         ...(r.kind==="area"?{area:{label:r.item.label||"",difficultTerrain:r.item.difficultTerrain,obscured:r.item.obscured,hazard:r.item.hazard}}:{}),
         wall:r.kind==="wall"?{oneWay:!!r.item.blocks,blocksSight:r.item.blocksSight!==false,blocksMovement:r.item.blocksMovement!==false}:null,
         convert:segment?["wall","door","window"].filter(k=>k!==r.kind):[],canSplit:r.kind==="wall",canSplitWindow:r.kind==="wall",
@@ -1155,7 +1163,7 @@
       part("SelectedNumber").hidden=!m.selection.itemName;
       for(const b of part("Selection").querySelectorAll("[data-action]")){
         const a=b.dataset.action;
-        b.hidden=a==="convert"?!m.selection.convert.includes(b.dataset.kind):a==="split"?!m.selection.canSplit:a==="splitWindow"?!m.selection.canSplitWindow:a==="door"?!m.selection.door:a==="duplicate"?m.selection.kind==="door":a==="flip"?m.selection.kind==="group":false;
+        b.hidden=a==="convert"?!m.selection.convert.includes(b.dataset.kind):a==="split"?!m.selection.canSplit:a==="splitWindow"?!m.selection.canSplitWindow:a==="splitCrossings"?!m.selection.canSplitCrossings:a==="door"?!m.selection.door:a==="duplicate"?m.selection.kind==="door":a==="flip"?m.selection.kind==="group":false;
         if(a==="door"&&m.selection.door)b.textContent=m.selection.door.label;
       }
       const bulk=m.selection.bulk;

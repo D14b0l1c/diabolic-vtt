@@ -1544,7 +1544,7 @@ function page(srv, role, storage) {
   $("#mapEditor").contains = el => !!el && el !== svg;
   const button = data => Object.assign(element("BUTTON"), { dataset: data });
   $("#mapEditorTools").kids = ["select", "wall", "room", "door", "window", "light", "area", "delete"].map(tool => button({ tool }));
-  $("#mapEditorSelection").kids = [["convert", "wall"], ["convert", "door"], ["convert", "window"], ["split"], ["splitWindow"], ["door"], ["delete"], ["duplicate"]].map(([action, kind]) => button(kind ? { action, kind } : { action }));
+  $("#mapEditorSelection").kids = [["convert", "wall"], ["convert", "door"], ["convert", "window"], ["split"], ["splitWindow"], ["door"], ["delete"], ["duplicate"], ["splitCrossings"]].map(([action, kind]) => button(kind ? { action, kind } : { action }));
   const svg = element("svg");
   const document = { activeElement: null, listeners: {}, createElementNS: (ns, tag) => { assert.equal(ns, "http://www.w3.org/2000/svg"); assert.equal(tag, "svg"); return svg; },
     addEventListener(type, fn) { (document.listeners[type] = document.listeners[type] || []).push(fn); } };
@@ -1705,7 +1705,7 @@ test("the DM's page: door markers in play, then the editor from button to save, 
   assert.deepEqual(plain(p.panel.session.S.doc.current.vision.lights), [{ position: { x: 0.325, y: 0.65 }, brightFeet: 15, dimFeet: 30 }]);
   assert.equal(p.part("Selection").hidden, false); assert.equal(p.part("Selected").textContent, "Light selected");
   assert.equal(p.part("LightFields").hidden, false); assert.equal(p.part("SelDim").value, "30");
-  assert.deepEqual(p.part("Selection").kids.map(b => b.hidden), [true, true, true, true, true, true, false, false], "a light offers Delete and Duplicate");
+  assert.deepEqual(p.part("Selection").kids.map(b => b.hidden), [true, true, true, true, true, true, false, false, true], "a light offers Delete and Duplicate");
   p.part("SelBright").value = "5"; p.part("SelDim").value = "10"; p.part("SelDim").onchange();
   assert.equal(p.panel.session.S.doc.current.vision.lights[0].dimFeet, 10);
   p.part("Ambient").onchange({ target: { value: "dim" } });
@@ -1719,7 +1719,7 @@ test("the DM's page: door markers in play, then the editor from button to save, 
   fire(p.part("Tools"), "click", { target: { closest: () => p.part("Tools").kids[0] } });
   fire(p.svg, "pointerdown", scr(330, 101)); fire(p.svg, "pointerup", scr(330, 101));
   assert.equal(p.part("Selected").textContent, "Wall selected");
-  assert.deepEqual(p.part("Selection").kids.map(b => b.hidden), [true, false, false, false, false, true, false, false]);
+  assert.deepEqual(p.part("Selection").kids.map(b => b.hidden), [true, false, false, false, false, true, false, false, false]);
   fire(p.part("Selection"), "click", { target: { closest: () => p.part("Selection").kids[3] } });
   assert.equal(p.part("Selected").textContent, "Door selected (closed)");
   assert.equal(p.part("Selection").kids[5].textContent, "Open this door");
@@ -2328,7 +2328,7 @@ test("mixed group panel hides property fields but retains Duplicate and Delete",
  at(310,130);at(310,180,true);at(460,155,true);
  assert.equal(p.part("Selected").textContent,"3 items selected (2 walls, 1 light)");
  for(const k of ["DoorKinds","WallKinds","LightFields","AreaFields"])assert.equal(p.part(k).hidden,true);
- for(const b of p.part("Selection").kids)assert.equal(b.hidden,!["delete","duplicate"].includes(b.dataset.action));
+ for(const b of p.part("Selection").kids)assert.equal(b.hidden,!["delete","duplicate","splitCrossings"].includes(b.dataset.action));
  for(const k of ["BulkWall","BulkArea","BulkDoor","BulkLight"])assert.equal(p.part(k).hidden,true);
  const before=p.panel.session.S.doc;fire(p.document,"keydown",{key:"d",ctrlKey:true});assert.equal(p.panel.session.S.doc.current.vision.walls.length,4);
  p.part("Undo").onclick();assert.equal(p.panel.session.S.doc.current,before.current);
@@ -2609,4 +2609,34 @@ test("browser alignment save informs its own editor and conflict copy button wri
  const count=srv.requests.length;await p.part("CopyDrawing").onclick();
  assert.equal(JSON.parse(p.ctx.copied).format,"diabolic-vtt-map-setup");assert.equal(srv.requests.length,count);
  p.panel.close();assert.equal(p.part("CopyDrawing").hidden,true);
+});
+
+test("Split at crossings action selects pieces and restores original selection with one Undo",()=>{
+ const env=room(1000,500),e=groupSetup();
+ e.vision.walls=[{a:{x:.1,y:.4},b:{x:.8,y:.4},blocksSight:false}];
+ e.vision.windows=[{a:{x:.5,y:.2},b:{x:.5,y:.8}}];
+ let S=fresh(URL_START,e);S=send(S,env,{type:"find",value:"Wall 1"});
+ const before=S.doc,selection=S.ui.selection;
+ assert.equal(Editor.panelModel(S).selection.canSplitCrossings,true);
+ S=send(S,env,{type:"splitCrossings"});
+ assert.equal(vision(S).walls.length,2);assert.equal(S.doc.past.length,1);
+ assert.equal(Editor.panelModel(S).selection.label,"2 items selected (2 walls)");
+ assert.deepEqual(S.doc.current.doorIds,before.current.doorIds);assert.deepEqual(S.doc.current.lightIds,before.current.lightIds);
+ const pieces=S.ui.selection;
+ S=key(S,env,"z",{ctrl:true});assert.equal(S.doc.current,before.current);assert.deepEqual(S.ui.selection,selection);
+ S=key(S,env,"y",{ctrl:true});assert.deepEqual(S.ui.selection,pieces);
+ S=send(S,env,{type:"find",value:"Door 1"});assert.equal(Editor.panelModel(S).selection.canSplitCrossings,false);
+ const no=S.doc;S=send(S,env,{type:"splitCrossings"});assert.equal(S.doc,no);
+});
+test("browser Split at crossings button is available for lines but not doors or lights",async()=>{
+ const e=groupSetup();e.vision.walls=[{a:{x:.1,y:.4},b:{x:.8,y:.4}}];
+ e.vision.windows=[{a:{x:.5,y:.2},b:{x:.5,y:.8}}];
+ const p=page(server(e),"dm");p.part("Open").onclick();await settle();
+ const button=p.part("Selection").kids.find(b=>b.dataset.action==="splitCrossings");
+ for(const name of ["Door 1","Light 1","Wall 1"]){
+  p.panel.dispatch({type:"find",value:name});assert.equal(button.hidden,name!=="Wall 1");
+ }
+ fire(p.part("Selection"),"click",{target:{closest:()=>button}});
+ assert.equal(p.part("Selected").textContent,"2 items selected (2 walls)");
+ p.part("Undo").onclick();assert.equal(p.part("Selected").textContent,"Wall selected");
 });

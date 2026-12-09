@@ -327,3 +327,39 @@ test("obscured edges count exactly as sight-only walls in the vision budget and 
  assert.throws(()=>E.toEnvelope(stored),/at most 500 total segments/);
  assert.equal(full.current.terrain[0].obscured,false);
 });
+
+test("split at T and X crossings preserves direction and flags, and never changes door or light ids",()=>{
+ const e=blank();
+ e.vision.walls=[{a:p(.9,.5),b:p(.1,.5),blocks:"left",blocksMovement:false},{a:p(.3,.2),b:p(.3,.5)}];
+ e.vision.windows=[{a:p(.6,.2),b:p(.6,.8)}];
+ e.vision.doors=[{a:p(.8,.5),b:p(.8,.7),state:"open"}];e.doorIds=["front"];
+ e.vision.lights=[{position:p(.2,.8),brightFeet:5,dimFeet:10}];e.lightIds=["lamp"];
+ const d=E.create(e),result=E.splitAtCrossings(d,[ref("wall",0),ref("window",0),ref("door",0),ref("light",0)],grid,8),next=valid(result.doc);
+ const pieces=next.current.vision.walls.slice(0,4);
+ assert.equal(pieces.length,4);
+ assert.deepEqual(pieces.map(x=>Math.round(x.b.x*1000)),[800,600,300,100]);
+ assert.ok(pieces.every(x=>x.a.x>x.b.x&&x.blocks==="left"&&x.blocksMovement===false));
+ assert.deepEqual(next.current.vision.walls[4],e.vision.walls[1]);
+ assert.equal(next.current.vision.windows.length,2);
+ assert.deepEqual(next.current.vision.doors,e.vision.doors);assert.deepEqual(next.current.doorIds,e.doorIds);
+ assert.deepEqual(next.current.vision.lights,e.vision.lights);assert.deepEqual(next.current.lightIds,e.lightIds);
+ assert.equal(next.nextId,d.nextId);assert.equal(next.past.length,1);assert.equal(E.undo(next).current,d.current);
+});
+test("collinear overlap cuts only at interior overlap ends and skips short pieces without gaps",()=>{
+ const e=blank();e.vision.walls=[{a:p(.1,.5),b:p(.9,.5),blocksSight:false},{a:p(.3,.5),b:p(.6,.5)},{a:p(.305,.2),b:p(.305,.5)},{a:p(.895,.3),b:p(.895,.5)},{a:p(.1,.5),b:p(.9,.5)}];
+ const d=E.create(e),next=valid(E.splitAtCrossings(d,[ref("wall",0)],grid,8).doc);
+ const pieces=next.current.vision.walls.slice(0,3);
+ assert.deepEqual(pieces.map(x=>Math.round(x.b.x*1000)),[300,600,900]);
+ assert.ok(pieces.every(x=>x.blocksSight===false));
+ assert.deepEqual(pieces[0].a,e.vision.walls[0].a);assert.deepEqual(pieces[2].b,e.vision.walls[0].b);
+ assert.deepEqual(pieces[0].b,pieces[1].a);assert.deepEqual(pieces[1].b,pieces[2].a);
+ assert.deepEqual(next.current.vision.walls.slice(3),e.vision.walls.slice(1));
+ assert.equal(E.splitAtCrossings(d,[ref("wall",1)],grid,1000).doc,d);
+});
+test("crossing split refuses entire result when new pieces exceed the engine limit",()=>{
+ const e=blank();e.vision.walls=Array.from({length:499},(_,i)=>({a:p(.001+i/1000,.1),b:p(.001+i/1000,.3),blocksSight:false}));
+ e.vision.windows=[{a:p(0,.2),b:p(.7,.2)}];
+ const d=E.create(e);
+ assert.throws(()=>E.splitAtCrossings(d,[ref("wall",0),ref("wall",1)],grid,8),/at most 500/);
+ assert.equal(d.current.vision.walls.length,499);assert.equal(d.past.length,0);
+});
