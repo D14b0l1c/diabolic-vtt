@@ -72,6 +72,32 @@
     });
     return ["Step summary (all rooms):",...lines].join("\n");
   }
+  // First failing condition only; effective-geometry is the server's
+  // sight-blocking finding, unlike the advisory wall/door findings.
+  function readinessReason(room){
+    if(room?.setupState==="missing")return "No saved setup.";
+    if(room?.setupState==="unreadable")return "Saved setup is unreadable.";
+    if(room?.setupState!=="readable")return "Saved setup state is unknown.";
+    const steps=list(room.steps),grid=steps.find(s=>s&&s.key==="grid");
+    if(grid?.done!==true||!whole(grid.count)||grid.count===0)return "No usable grid.";
+    const blocking=list(room.findings).find(f=>f&&f.code==="effective-geometry");
+    if(blocking)return "Sight cannot work: "+(typeof blocking.message==="string"&&blocking.message?blocking.message:"Effective geometry is too detailed.");
+    const vision=steps.find(s=>s&&s.key==="vision");
+    if(vision?.notNeeded!==true&&(vision?.done!==true||!whole(vision.count)||vision.count===0))
+      return "Vision is not ready."+(typeof vision?.note==="string"&&vision.note?" "+vision.note:"");
+    if(!Array.isArray(room.findings)||room.findings.some(f=>!f||typeof f.code!=="string"))return "Sight-blocking findings could not be checked.";
+    return "";
+  }
+  function readiness(answer){
+    const maps=list(answer&&answer.maps).filter(m=>m&&typeof m==="object");
+    const notReady=maps.map(room=>({room,reason:readinessReason(room)})).filter(x=>x.reason);
+    return {total:maps.length,ready:maps.length-notReady.length,notReady};
+  }
+  function readinessLine(result){return result.ready+" of "+result.total+" rooms ready to play.";}
+  function readinessReport(answer){
+    const result=readiness(answer);
+    return [readinessLine(result),...result.notReady.map(({room,reason})=>String(room.name||"")+": Not ready — "+reason)].join("\n");
+  }
   function findingsCell(findings,setupState){
     if(setupState==="missing")return {text:"?",title:"Not set up yet."};
     if(!Array.isArray(findings)||findings.some(f=>!f||typeof f.message!=="string"))return {text:"?",title:"No readable room setup."};
@@ -188,7 +214,8 @@
   function roomReport(room,entry,includeWarning=true){
     const steps=list(room&&room.steps),lines=["Room setup report: "+String(room&&room.name||"")];
     if(includeWarning)lines.push(REPORT_WARNING,FINDINGS_EXPLANATION);
-    lines.push("Setup state: "+setupStateLabel(room),"Done: "+(progress(entry)||"?"),"Next: "+nextStep(steps));
+    const reason=readinessReason(room);
+    lines.push("Setup state: "+setupStateLabel(room),"Readiness: "+(reason?"Not ready — "+reason:"Ready to play."),"Done: "+(progress(entry)||"?"),"Next: "+nextStep(steps));
     for(const [key,label] of STEPS){
       const c=cell(steps.find(s=>s&&s.key===key));
       lines.push(label+": "+c.text+(c.title?" — "+c.title:""));
@@ -200,7 +227,7 @@
   }
   function allRoomsReport(answer,filter="all"){
     const maps=list(answer&&answer.maps).filter(m=>m&&typeof m==="object"),sums=list(answer&&answer.summary&&answer.summary.maps);
-    return [[overall(answer),REPORT_WARNING,coverageLine(answer),stepSummary(answer),FINDINGS_EXPLANATION,filterNote(answer,filter)].filter(Boolean).join("\n"),...maps.map(m=>m.findings===null||m.findings===undefined?
+    return [[overall(answer),REPORT_WARNING,coverageLine(answer),stepSummary(answer),readinessReport(answer),FINDINGS_EXPLANATION,filterNote(answer,filter)].filter(Boolean).join("\n"),...maps.map(m=>m.findings===null||m.findings===undefined?
       String(m.name||"")+": "+findingsCell(m.findings,m.setupState).title+(m.setupState==="unreadable"?" (Unreadable)":m.setupState==="missing"?"":" (Setup state unknown)"):
       roomReport(m,sums.find(s=>s&&s.map===m.map),false))].join("\n\n");
   }
@@ -210,7 +237,7 @@
     const unsure=maps.some(m=>STEPS.some(([key])=>cell(list(m&&m.steps).find(s=>s&&s.key===key)).text==="?"));
     return "Overall: "+(progress(sum)||"?")+" steps done in "+rooms(maps.length)+"."+(unsure?" A ? is a step that could not be checked; it is not counted.":"");
   }
-  return Object.freeze({MAX_BYTES,FILE:"map-setups.json",summary,canLoad,question,result,blocked,tooBig,STEPS,SHORT_HEADINGS,cell,stepState,stepSummary,findingsCell,FINDINGS_EXPLANATION,setupStateLabel,coverage,coverageLine,sortedRooms,sortDescription,progress,nextStep,FILTERS,matchesRoom,workRoom,filterNote,roomReport,allRoomsReport,overall});
+  return Object.freeze({MAX_BYTES,FILE:"map-setups.json",summary,canLoad,question,result,blocked,tooBig,STEPS,SHORT_HEADINGS,cell,stepState,stepSummary,readinessReason,readiness,readinessLine,readinessReport,findingsCell,FINDINGS_EXPLANATION,setupStateLabel,coverage,coverageLine,sortedRooms,sortDescription,progress,nextStep,FILTERS,matchesRoom,workRoom,filterNote,roomReport,allRoomsReport,overall});
 });
 
 // ---------- the page ----------
@@ -315,7 +342,9 @@
     g.append(heading,...children);return g;
   }
   nav.className=coverageBar.className="setup-control-actions";
-  const overviewGroup=group("mapSetupsOverviewGroup","Overview",coverageBar,stepSummaryBox),
+  const readinessBox=document.createElement("div"),readyLine=make("small",""),notReadyList=document.createElement("ul");
+  readyLine.setAttribute("role","status");readinessBox.append(readyLine,notReadyList);readinessBox.hidden=true;
+  const overviewGroup=group("mapSetupsOverviewGroup","Overview",readinessBox,coverageBar,stepSummaryBox),
     filterGroup=group("mapSetupsFilterGroup","Table view",label,empty,sortNote),
     navigationGroup=group("mapSetupsNavigationGroup","Room navigation",nav),
     noteGroup=group("mapSetupsNoteGroup","Step note",stepNote);
@@ -426,6 +455,19 @@
     }
     sortHeaders.push({th,keys});return th;
   }
+  function updateReadiness(){
+    readinessBox.hidden=!dm()||!checkedAnswer;
+    readyLine.textContent="";notReadyList.replaceChildren();
+    if(readinessBox.hidden)return;
+    const checked=checkedAnswer,result=MapSetupsUI.readiness(checked);
+    readyLine.textContent=MapSetupsUI.readinessLine(result);
+    for(const {room,reason} of result.notReady){
+      const li=document.createElement("li"),b=make("button",String(room.name||"")+": Not ready — "+reason);
+      b.type="button";b.className="mini";b.disabled=typeof jumpTo!=="function"||typeof room.map!=="string";
+      b.onclick=()=>{if(dm()&&!check.disabled&&checkedAnswer===checked&&!b.disabled){jumpTo(room.map);markViewed();}};
+      li.append(b);notReadyList.append(li);
+    }
+  }
   function updateCoverage(){
     coverageBar.hidden=!dm()||!checkedAnswer;overviewGroup.hidden=coverageBar.hidden;
     if(!checkedAnswer){
@@ -458,7 +500,7 @@
   function closeAll(){
     allField.hidden=true;allField.value="";allButton.setAttribute("aria-expanded","false");
   }
-  function clearAll(){resetStepSummary();closeStepNote();reportAnswer=null;checkedAnswer=null;roomRows=[];sortHeaders=[];sortNote.hidden=true;panel.hidden=true;label.hidden=true;filterGroup.hidden=true;control.hidden=!dm();empty.hidden=true;closeAll();updateNavigation();updateCoverage();}
+  function clearAll(){resetStepSummary();closeStepNote();reportAnswer=null;checkedAnswer=null;roomRows=[];sortHeaders=[];sortNote.hidden=true;panel.hidden=true;label.hidden=true;filterGroup.hidden=true;control.hidden=!dm();empty.hidden=true;closeAll();updateNavigation();updateCoverage();updateReadiness();}
   clearAll();
   allButton.onclick=()=>{
     if(!dm()||check.disabled||!reportAnswer)return;
@@ -476,7 +518,8 @@
     }
     const state=make("small",MapSetupsUI.setupStateLabel(room));
     const marker=make("small","Viewing");marker.hidden=true;
-    td.append(b,state,marker);
+    const reason=MapSetupsUI.readinessReason(room),ready=make("small",reason?"Not ready to play":"Ready to play",reason);
+    td.append(b,state,marker,ready);
     return td;
   }
   function findings(room){
@@ -572,7 +615,7 @@
     total.textContent=MapSetupsUI.overall(answer);
     checkedAnswer=answer;updateNavigation();stepSummaryBox.hidden=!dm()||!checkedAnswer;
     if(maps.length){reportAnswer=answer;panel.hidden=false;control.hidden=false;label.hidden=false;filterGroup.hidden=false;applyFilter();applySort();}
-    updateCoverage();
+    updateCoverage();updateReadiness();
   }
   check.onclick=async()=>{
     if(!(typeof isDM==="function"&&isDM())||check.disabled)return;
