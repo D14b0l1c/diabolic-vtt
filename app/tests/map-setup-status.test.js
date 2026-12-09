@@ -308,3 +308,64 @@ test("a smaller island can enclose another closed room but not stray outside lin
  // A line attached to the outline can still extend outside it.
  assert.deepEqual(read([...island,wall(p(.625,.375),p(.875,.375))]).outerWalls,absent);
 });
+
+test("a large closed inner room cannot conceal a broken building perimeter",()=>{
+ const walls=[wall(p(.1,.1),p(.9,.1)),wall(p(.9,.1),p(.9,.8)),wall(p(.9,.8),p(.1,.8)),wall(p(.1,.8),p(.1,.1)),
+   wall(p(.1,.8),p(.1,.9)),wall(p(.1,.9),p(.4,.9)),wall(p(.9,.8),p(.9,.9))];
+ const absent={key:"outerWalls",done:false,count:0,note:"0 of 4 picture edges have walls."};
+ const read=(walls,windows=[])=>byKey(status({grid,config:config({walls,windows})}));
+ assert.deepEqual(read(walls).outerWalls,absent);
+ assert.equal(read(walls).innerWalls.count,7);
+ assert.deepEqual(read(walls.slice(0,4),[wall(p(.2,.85),p(.4,.85))]).outerWalls,absent);
+ assert.equal(read(walls.slice(0,4)).outerWalls.done,true);
+});
+test("picture edge walls must run along the edge in physical picture coordinates",()=>{
+ const read=(walls,g=grid)=>byKey(status({grid:g,config:config({walls})}));
+ const corners=[wall(p(0,.015),p(.015,0)),wall(p(.985,1),p(1,.985))];
+ assert.equal(read(corners).outerWalls.count,2);
+ assert.equal(read(corners).outerWalls.done,false);
+ assert.equal(read([wall(p(.4,0),p(.401,.015))]).outerWalls.count,0);
+ assert.equal(read([wall(p(0,.4),p(.015,.401))]).outerWalls.count,0);
+ assert.equal(read([wall(p(.4,0),p(.42,.015))]).outerWalls.count,1);
+ // A 45-degree line away from a corner still counts along its sole edge.
+ assert.equal(read([wall(p(0,.5),p(.015625,.515625))]).outerWalls.count,1);
+ assert.equal(read([wall(p(.5,0),p(.515625,.015625))]).outerWalls.count,1);
+ assert.equal(read([wall(p(.4,0),p(.41,.02))],{width:900,height:300,squaresAcross:30}).outerWalls.count,1);
+});
+test("a fully covered window on an inset outline is outer even over a saved wall",()=>{
+ const walls=[wall(p(.1,.1),p(.9,.1)),wall(p(.9,.1),p(.9,.9)),wall(p(.9,.9),p(.1,.9)),wall(p(.1,.9),p(.1,.1))];
+ const windows=[wall(p(.2,.1),p(.4,.1)),wall(p(.2,.4),p(.4,.4))];
+ const s=byKey(status({grid,config:config({walls,windows})}));
+ assert.deepEqual(s.outerWalls,{key:"outerWalls",done:true,count:4,note:"A closed outer wall is drawn inside the picture edge. 1 window is in the outer walls."});
+ assert.deepEqual(s.innerWalls,{key:"innerWalls",done:false,count:0,note:"0 inner walls recorded. 1 window is in the inner walls."});
+});
+test("windows without a usable grid make both wall steps unknown",()=>{
+ const r=status({config:config({windows:[wall(p(.2,.2),p(.4,.2))]})}),s=byKey(r);
+ for(const key of ["outerWalls","innerWalls"]){
+   assert.equal(s[key].done,false);
+   assert.equal(s[key].count,null);
+   assert.equal(require("../client/map-setups").cell(s[key]).text,"?");
+ }
+ assert.equal(S.summary([r]).total,8);
+});
+test("outline thresholds tolerate floating point area roundoff",()=>{
+ const ring=points=>points.map((a,i)=>wall(a,points[(i+1)%points.length]));
+ // Mathematically half the picture; this edge order rounds the exterior
+ // area down. The nested group prevents the smaller-outline fallback.
+ const diamond=ring([p(1,.6),p(.2,1),p(0,.6),p(.1,0)]);
+ const inner=ring([p(.83125,.5875),p(.23125,.8875),p(.08125,.5875),p(.15625,.1375)]);
+ const read=walls=>byKey(status({grid,config:config({walls})}));
+ assert.equal(read([...diamond,...inner]).outerWalls.done,true);
+ const tenth=ring([p(.1,.1),p(.3,.1),p(.3,.6),p(.1,.6)]);
+ assert.equal(read(tenth).outerWalls.done,true);
+ const below=ring([p(.1,.1),p(.29999,.1),p(.29999,.6),p(.1,.6)]);
+ assert.equal(read(below).outerWalls.done,false);
+});
+test("full outline cover uses the same tolerance as merged region nodes",()=>{
+ const walls=[wall(p(.1,.1),p(.9,.1)),wall(p(.9,.1),p(.9,.9)),wall(p(.9,.9),p(.1,.9)),wall(p(.1,.9),p(.1,.1))];
+ const overlap=wall(p(.1,.1+4e-10),p(.9,.1+4e-10));
+ const s=byKey(status({grid,config:config({walls:[...walls,overlap],windows:[overlap]})}));
+ assert.equal(s.outerWalls.done,true);
+ assert.equal(s.innerWalls.count,0);
+ assert.equal(s.outerWalls.note,"A closed outer wall is drawn inside the picture edge. 1 window is in the outer walls.");
+});
