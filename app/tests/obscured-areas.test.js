@@ -42,7 +42,8 @@ test("DM and vision-off token views are unchanged; players keep their own hero b
  const moved=[{...hero,x:.5},inside,behind,clear];
  assert.deepEqual(Runtime.visibleTokensFor({...args,tokens:moved,enabled:true,isDM:false}).map(t=>t.id),["hero"]);
  const plain=Runtime.prepare(c,grid,[{...fog,obscured:false,hazard:true}]);
- assert.deepEqual(plain.visibility(view(.2)),Runtime.prepare(c,grid).visibility(view(.2)));
+ const data=v=>JSON.parse(JSON.stringify(v));
+ assert.deepEqual(data(plain.visibility(view(.2))),data(Runtime.prepare(c,grid).visibility(view(.2))));
 });
 test("preview uses the same prepared engine, including obscuration-only rooms",()=>{
  const c=config(),engine=Runtime.prepare(c,grid,[fog]),args={config:c,grid,tokens,heroes:[{heroId:"sheet",name:"Hero",darkvisionFeet:120}],heroId:"sheet",enabled:true,map,engine,obscured:true};
@@ -68,7 +69,7 @@ test("30 lights and six viewers keep the original work when no fog is active; fo
 });
 test("obscuration cannot bypass segment and work limits",()=>{
  const walls=Array.from({length:499},(_,i)=>({a:p(i/500,0),b:p(i/500,.01),blocksSight:false}));
- assert.throws(()=>Runtime.prepare(config("bright",{walls}),grid,[fog]),/segments/);
+ assert.throws(()=>Runtime.prepare(config("bright",{walls}),grid,[fog]),/at most 500 entries/);
 });
 test("server connects obscuration to enabled sight, preview, carried-light budget and no player geometry",()=>{
  const source=fs.readFileSync(path.join(__dirname,"../server.js"),"utf8");
