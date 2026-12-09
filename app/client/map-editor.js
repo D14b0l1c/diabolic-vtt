@@ -141,15 +141,20 @@
   function splitOpening(S,env,kind){
     const r=resolve(S.doc,S.ui.selection);
     if(!r||r.kind==="light"||r.kind==="door"||r.kind===kind)return S;
-    const refuse=()=>({...S,ui:{...S.ui,message:"An existing door or window is in the way of this opening."}});
-    if(r.kind!=="wall")return refuse();
-    const {a,b}=r.item,w=env.grid.width,h=env.grid.height,opening=env.grid.squareSizePx;
+    if(r.kind!=="wall")return openingRefused(S);
+    return cutOpening(S,env,kind,r.item,true);
+  }
+  const openingRefused=S=>({...S,ui:{...S.ui,message:"An existing door or window is in the way of this opening."}});
+  // The buttons choose a one-square span and may widen it. The drawing
+  // tools supply the exact two snapped endpoints and discard short remnants.
+  function cutOpening(S,env,kind,line,widen){
+    const {a,b}=line,w=env.grid.width,h=env.grid.height,opening=env.grid.squareSizePx;
     const ax=a.x*w,ay=a.y*h,dx=b.x*w-ax,dy=b.y*h-ay,len=Math.hypot(dx,dy);
     const along=p=>((p.x*w-ax)*dx+(p.y*h-ay)*dy)/len;
     const pointAt=t=>t===0?a:t===len?b:{x:clamp((ax+dx*t/len)/w),y:clamp((ay+dy*t/len)/h)};
     const collinear=checkers().check.collinear;
     const span=(s,index)=>{
-      if(!collinear(s.a,r.item)||!collinear(s.b,r.item))return null;
+      if(!collinear(s.a,line)||!collinear(s.b,line))return null;
       const u=along(s.a),v=along(s.b);
       return {s,index,u,v,lo:Math.min(u,v),hi:Math.max(u,v)};
     };
@@ -157,7 +162,7 @@
     // Roundoff only, in picture pixels, for interval comparisons.
     const eps=32*Number.EPSILON*Math.max(w,h),overlaps=(s,lo,hi)=>s.lo<hi-eps&&s.hi>lo+eps;
     let lo=0,hi=len;
-    if(len>opening*1.001){
+    if(widen&&len>opening*1.001){
       lo=Math.min(Math.max(along(S.ui.grab||{x:(a.x+b.x)/2,y:(a.y+b.y)/2})-opening/2,0),len-opening);
       if(S.ui.snapMode!=="none"){
         const q=snapPoint(S,pointAt(lo),env,false,false),s=along(q),p=pointAt(s);
@@ -168,15 +173,17 @@
     // A sliver on any overlapping wall widens the common span. Repeat
     // because the widened span can encounter a further overlapping wall.
     const min=opening/4;
-    let changed;
-    do{
-      changed=false;
-      for(const s of walls)if(overlaps(s,lo,hi)){
-        if(s.lo<lo&&lo-s.lo<min-eps){lo=s.lo;changed=true;}
-        if(s.hi>hi&&s.hi-hi<min-eps){hi=s.hi;changed=true;}
-      }
-    }while(changed);
-    if([...vision.doors,...vision.windows].map(span).filter(Boolean).some(s=>overlaps(s,lo,hi)))return refuse();
+    if(widen){
+      let changed;
+      do{
+        changed=false;
+        for(const s of walls)if(overlaps(s,lo,hi)){
+          if(s.lo<lo&&lo-s.lo<min-eps){lo=s.lo;changed=true;}
+          if(s.hi>hi&&s.hi-hi<min-eps){hi=s.hi;changed=true;}
+        }
+      }while(changed);
+    }
+    if([...vision.doors,...vision.windows].map(span).filter(Boolean).some(s=>overlaps(s,lo,hi)))return openingRefused(S);
     const cuts=walls.filter(s=>overlaps(s,lo,hi)),first=pointAt(lo),last=pointAt(hi);
     // Remove affected walls before adding remnants so intermediate counts
     // cannot exceed the final count. Core edits preserve normal validation.
@@ -185,8 +192,9 @@
     for(const {s,u,v,lo:start,hi:end} of cuts){
       const forward=u<v;
       const parts=[];
-      if(lo-start>eps)parts.push(forward?[s.a,first]:[first,s.b]);
-      if(end-hi>eps)parts.push(forward?[last,s.b]:[s.a,last]);
+      const keep=length=>length>eps&&(widen||length>=min-eps);
+      if(keep(lo-start))parts.push(forward?[s.a,first]:[first,s.b]);
+      if(keep(end-hi))parts.push(forward?[last,s.b]:[s.a,last]);
       if(!forward)parts.reverse();
       for(const [p,q] of parts){
         doc=Core.addSegment(doc,"wall",p,q);
@@ -198,7 +206,7 @@
       }
     }
     doc=Core.addSegment(doc,kind,first,last);
-    return {doc:oneStep(S.doc,doc),ui:{...S.ui,selection:lastOf(doc,kind),grab:null}};
+    return {doc:oneStep(S.doc,doc),ui:{...S.ui,selection:widen?lastOf(doc,kind):null,grab:null}};
   }
   // A whole shape (a room, the walls around the picture) as one undo step, without the walls that are already there.
   // More than the room can hold is refused whole, in the same words as one wall too many.
@@ -351,8 +359,12 @@
           const p=snapPoint(S,raw,env,ev.alt,true);
           if(!ui.chain)return {doc,ui:{...ui,chain:p,hover:p,selection:null,grab:null}};
           if(same(p,ui.chain))return S; // the second press of a double-click
-          const next=Core.addSegment(doc,ui.tool,ui.chain,p);
-          return {doc:next,ui:{...ui,chain:ui.tool==="wall"?p:null,hover:p}}; // only walls go on from their last corner
+          if(ui.tool!=="wall"){
+            const next=cutOpening(S,env,ui.tool,{a:ui.chain,b:p},false);
+            return {doc:next.doc,ui:{...next.ui,chain:null,hover:p}};
+          }
+          const next=Core.addSegment(doc,"wall",ui.chain,p);
+          return {doc:next,ui:{...ui,chain:p,hover:p}}; // only walls go on from their last corner
         }
         if(ui.tool==="room"){ // the first corner; a later press only moves the preview, the walls are added on letting go
           const p=snapPoint(S,raw,env,ev.alt,true);

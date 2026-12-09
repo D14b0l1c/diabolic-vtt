@@ -234,6 +234,73 @@ test("doors and windows are one segment each; only walls chain", () => {
   assert.deepEqual(S.doc.current.doorIds, ["door-1"]);
 });
 
+test("drawn openings cut all collinear walls with exact endpoints and one undo", () => {
+  const env=room(1000,500,{squareSizePx:50,offsetXPx:0,offsetYPx:0});
+  const line=(a,b,extra={})=>({a:{x:a,y:.5},b:{x:b,y:.5},...extra});
+  const walls=[line(.1,.9),line(.7,.2,{blocks:"right"}),line(.41,.44)];
+  const existing={a:{x:.1,y:.1},b:{x:.15,y:.1},state:"closed",locked:true};
+  const stored={version:1,map:URL_START,doorIds:["old-door"],lightIds:[],vision:{ambient:"bright",walls,doors:[existing],windows:[],lights:[]}};
+  for(const [tool,kind] of [["d","doors"],["n","windows"]]){
+    const base=fresh(URL_START,stored);
+    let S=key(base,env,tool);
+    S=click(S,env,400,250);S=click(S,env,450,250);
+    const v=vision(S),gap=v[kind].at(-1);
+    assert.deepEqual(gap,kind==="doors"?line(.4,.45,{state:"closed"}):line(.4,.45));
+    assert.deepEqual(v.walls,[line(.1,.4),line(.45,.9),line(.7,.45,{blocks:"right"}),line(.4,.2,{blocks:"right"})]);
+    assert.deepEqual(v.doors[0],existing);
+    assert.equal(S.doc.current.doorIds[0],"old-door");
+    assert.equal(S.doc.past.length,1);
+    assert.equal(S.ui.chain,null);
+    const opened=kind==="doors"?send(click(key(S,env,"v"),env,425,250),env,{type:"door"}):S;
+    const a={x:.425,y:.3},b={x:.425,y:.7};
+    assert.equal(Vision.lineOfSight(vision(opened),a,b),true);
+    assert.equal(Vision.canMove(vision(opened),a,b),kind==="doors");
+    const U=send(S,env,{type:"undo"});
+    assert.deepEqual(U.doc.current,base.doc.current);
+    assert.deepEqual(send(U,env,{type:"redo"}).doc.current,S.doc.current);
+  }
+});
+
+test("drawn openings keep their endpoints and discard sub-quarter-square wall remnants", () => {
+  const env=room(1000,500,{squareSizePx:20,offsetXPx:4.5,offsetYPx:4.5});
+  const line=(a,b)=>({a:{x:a/1000,y:104.5/500},b:{x:b/1000,y:104.5/500}});
+  const walls=[line(100,200),line(102,128)];
+  for(const [tool,kind] of [["d","doors"],["n","windows"]]){
+    const base=fresh(URL_START,{version:1,map:URL_START,doorIds:[],lightIds:[],vision:{ambient:"bright",walls,doors:[],windows:[],lights:[]}});
+    let S=key(base,env,tool);
+    // Alt avoids endpoint snapping so the intended short leftovers are exercised.
+    S=click(S,env,104.5,104.5,{alt:true});S=click(S,env,124.5,104.5,{alt:true});
+    const v=vision(S),gap=v[kind][0];
+    assert.deepEqual({a:gap.a,b:gap.b},line(104.5,124.5));
+    assert.deepEqual(v.walls,[line(124.5,200)]);
+    assert.equal(S.doc.past.length,1);
+    assert.deepEqual(send(S,env,{type:"undo"}).doc.current,base.doc.current);
+  }
+});
+
+test("drawn openings refuse existing openings but do not cut crossing walls", () => {
+  const env=room(1000,500,{squareSizePx:50,offsetXPx:0,offsetYPx:0});
+  const wall={a:{x:.1,y:.5},b:{x:.9,y:.5}},opening={a:{x:.42,y:.5},b:{x:.44,y:.5}};
+  for(const tool of ["d","n"])for(const existing of ["doors","windows"])for(const walls of [[],[wall]]){
+    const v={ambient:"bright",walls,doors:[],windows:[],lights:[],[existing]:[existing==="doors"?{...opening,state:"open"}:opening]};
+    const base=fresh(URL_START,{version:1,map:URL_START,vision:v,doorIds:existing==="doors"?["old"]:[],lightIds:[]});
+    let S=key(base,env,tool);S=click(S,env,400,250);S=click(S,env,450,250);
+    assert.equal(S.doc,base.doc);
+    assert.equal(Editor.dirty(S),false);
+    assert.equal(Editor.status(S).warning,"An existing door or window is in the way of this opening.");
+  }
+  for(const [tool,kind] of [["d","doors"],["n","windows"]]){
+    const base=fresh(URL_START,{version:1,map:URL_START,doorIds:[],lightIds:[],vision:{ambient:"bright",walls:[wall],doors:[],windows:[],lights:[]}});
+    let S=key(base,env,tool);S=click(S,env,400,200);S=click(S,env,400,300);
+    assert.deepEqual(vision(S).walls,[wall]);
+    assert.equal(vision(S)[kind].length,1);
+    assert.equal(S.doc.past.length,1);
+    let T=key(base,env,tool);T=click(T,env,400,350);T=click(T,env,450,350);
+    assert.deepEqual(vision(T).walls,[wall]);
+    assert.equal(vision(T)[kind].length,1);
+  }
+});
+
 test("endpoint snapping closes a corner exactly, within 8 screen pixels", () => {
   for (const z of [1, 2]) {
     const env = room(1000, 500, { squareSizePx: 50, offsetXPx: 0, offsetYPx: 0 }, { x: 12, y: 7, z });

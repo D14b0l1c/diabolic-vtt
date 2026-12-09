@@ -95,7 +95,7 @@ Choose a tool by clicking its button or pressing its letter key.
 | Light | L | Click where the light source belongs. |
 | Delete | X | Click an item to remove it. |
 
-Walls continue from the last corner you clicked. Double-click or press Escape to stop the chain. Doors and windows are drawn one at a time.
+Walls continue from the last corner you clicked. Double-click or press Escape to stop the chain. Doors and windows are drawn one at a time. Draw a door or window along an existing wall to cut the opening through it automatically, keeping the two ends you chose and removing any tiny leftover wall pieces. If another door or window is already in the way, the new opening is refused.
 
 In Select / Move, press Delete or Backspace to remove the selected item. A click on a wall, door or window selects it as before; if the click touches nothing, a light whose centre dot is close by is selected, so a small light is easy to pick. Delete (X) uses only the ordinary picking distance, so a missed wall click does not remove a nearby light. Use the arrow keys to move it one step. Hold Space and drag to move the map instead of drawing.
 
