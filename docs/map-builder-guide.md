@@ -212,6 +212,8 @@ In Check room setups, expand a room's Findings and choose **Find wall 3 in edito
 
 Completed unsaved drawing edits are kept as a local recovery draft in this browser, separately for each DM name and room. After a reload, open the editor and choose **Restore local draft** to recover the drawing as one undo step, **Copy local draft** to keep it as room-setup JSON, or **Discard local draft** to remove it. A draft cannot be restored over a changed saved room; untouched live door states are reconciled. Restoration validates the room limits and preserves door and light IDs. Saving successfully or explicitly discarding edits clears the local draft. No draft is sent to the server; browser storage may be unavailable or cleared, and drafts may contain secret-door information, so use a trusted DM browser. Only completed edits are recovered, not an unfinished stroke or the earlier undo history.
 
+Use **Show drawing geometry** to temporarily hide walls, doors, windows, lights (including their reach circles) or terrain areas while tracing crowded rooms. Hidden items cannot be picked, deleted by clicking, or included in box selection or Ctrl+A. Find item and the room check reveal the kind of item they select, and choosing a drawing tool reveals its own kind. Show all restores every category; a new editor starts with all categories visible. Snapping, room checks, intersection calculations, saved geometry and room budgets still use the entire drawing. These controls affect only the DM's editor view, not vision in play, saved data or undo history.
+
 ## Limits
 
 These are the limits described in [Vision engine](vision-engine.md).
