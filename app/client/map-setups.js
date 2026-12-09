@@ -126,7 +126,7 @@
     }
     return "The basic setup steps are complete; review any findings and optional features as needed.";
   }
-  const FILTERS=Object.freeze([["all","All rooms"],["work","Needs work"],["findings","With findings"],["unreadable","Unreadable"],["missing","Not set up yet"],["readable","Set up"],["notReady","Not ready to play"],["override","This game’s saved setup"],["campaign","The campaign’s shipped setup"]].map(Object.freeze));
+  const FILTERS=Object.freeze([["all","All rooms"],["work","Needs work"],["findings","With findings"],["unreadable","Unreadable"],["missing","Not set up yet"],["readable","Set up"],["notReady","Not ready to play"],["override","This game’s saved setup"],["campaign","The campaign’s shipped setup"],["hiddenDoors","Has hidden doors"]].map(Object.freeze));
   function matchesRoom(room,filter){
     if(filter==="work")return NEXT.some(([key])=>{
       const s=list(room&&room.steps).find(x=>x&&x.key===key);
@@ -137,6 +137,7 @@
     if(filter==="missing")return room?.setupState==="missing";
     if(filter==="readable")return room?.setupState==="readable";
     if(filter==="notReady")return !!readinessReason(room);
+    if(filter==="hiddenDoors")return whole(room?.doorDetails?.secret)&&room.doorDetails.secret>0;
     if(filter==="override"||filter==="campaign")return room?.setupState==="readable"&&room.setupSource===filter;
     return true;
   }
@@ -217,6 +218,10 @@
   }
   const FINDINGS_EXPLANATION="Findings are likely mistakes in the saved setup; Check this room in the editor gives fuller advice for one room.";
   const REPORT_WARNING="DM only: reports may contain secret-door information; review before sharing.";
+  function doorCountLine(room){
+    const d=room?.doorDetails;
+    return "Secret doors: "+(whole(d?.secret)?d.secret:"?")+"; Locked doors: "+(whole(d?.locked)?d.locked:"?")+".";
+  }
   function roomReport(room,entry,includeWarning=true){
     const steps=list(room&&room.steps),lines=["Room setup report: "+String(room&&room.name||"")];
     if(includeWarning)lines.push(REPORT_WARNING,FINDINGS_EXPLANATION);
@@ -227,6 +232,11 @@
     for(const [key,label] of STEPS){
       const c=cell(steps.find(s=>s&&s.key===key));
       lines.push(label+": "+c.text+(c.title?" — "+c.title:""));
+      if(key==="doors"){
+        lines.push(doorCountLine(room));
+        for(const d of list(room?.doorDetails?.hidden))if(d&&typeof d.id==="string")
+          lines.push("- "+d.id+": "+(Number.isInteger(d.col)&&Number.isInteger(d.row)?"column "+d.col+", row "+d.row+".":"grid location unavailable."));
+      }
     }
     const f=findingsCell(room&&room.findings,room&&room.setupState);
     lines.push("Findings: "+(f.text==="?"||f.text==="–"?f.title:f.text));
@@ -236,7 +246,7 @@
   function allRoomsReport(answer,filter="all"){
     const maps=list(answer&&answer.maps).filter(m=>m&&typeof m==="object"),sums=list(answer&&answer.summary&&answer.summary.maps);
     return [[overall(answer),REPORT_WARNING,coverageLine(answer),stepSummary(answer),readinessReport(answer),FINDINGS_EXPLANATION,filterNote(answer,filter)].filter(Boolean).join("\n"),...maps.map(m=>m.findings===null||m.findings===undefined?
-      String(m.name||"")+": "+findingsCell(m.findings,m.setupState).title+(m.setupState==="unreadable"?" (Unreadable)":m.setupState==="missing"?"":" (Setup state unknown)"):
+      String(m.name||"")+": "+findingsCell(m.findings,m.setupState).title+(m.setupState==="unreadable"?" (Unreadable)":m.setupState==="missing"?"":" (Setup state unknown)")+"\n"+doorCountLine(m):
       roomReport(m,sums.find(s=>s&&s.map===m.map),false))].join("\n\n");
   }
   function overall(answer){
@@ -245,7 +255,7 @@
     const unsure=maps.some(m=>STEPS.some(([key])=>cell(list(m&&m.steps).find(s=>s&&s.key===key)).text==="?"));
     return "Overall: "+(progress(sum)||"?")+" steps done in "+rooms(maps.length)+"."+(unsure?" A ? is a step that could not be checked; it is not counted.":"");
   }
-  return Object.freeze({MAX_BYTES,FILE:"map-setups.json",summary,canLoad,question,result,blocked,tooBig,STEPS,SHORT_HEADINGS,cell,stepState,stepSummary,readinessReason,readiness,readinessLine,readinessReport,findingsCell,FINDINGS_EXPLANATION,setupStateLabel,setupSourceLabel,coverage,coverageLine,sortedRooms,sortDescription,progress,nextStep,FILTERS,matchesRoom,workRoom,filterNote,roomReport,allRoomsReport,overall});
+  return Object.freeze({MAX_BYTES,FILE:"map-setups.json",summary,canLoad,question,result,blocked,tooBig,STEPS,SHORT_HEADINGS,cell,stepState,stepSummary,readinessReason,readiness,readinessLine,readinessReport,findingsCell,FINDINGS_EXPLANATION,setupStateLabel,setupSourceLabel,coverage,coverageLine,sortedRooms,sortDescription,progress,nextStep,FILTERS,matchesRoom,workRoom,filterNote,doorCountLine,roomReport,allRoomsReport,overall});
 });
 
 // ---------- the page ----------
@@ -395,7 +405,9 @@
     const b=make("button",c.text,c.title);b.type="button";b.className="mini";
     b.setAttribute("aria-label",String(room.name)+": "+label+" — "+state+"; show note");
     bindNote(b,td,room,String(room.name)+" — "+label+": "+state+". "+(c.title||"No note recorded."));
-    td.append(b);return td;
+    td.append(b);
+    if(label==="Doors")td.append(make("small",MapSetupsUI.doorCountLine(room)));
+    return td;
   }
   function markViewed(){
     const current=dm()&&typeof viewMap==="function"?viewMap():null;
