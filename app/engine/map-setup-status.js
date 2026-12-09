@@ -109,7 +109,15 @@
           // Windows are movement boundaries too. Pass them as wall lines
           // here only, so each outer piece retains its original segment.
           const regions=Check.regions([...v.walls,...v.windows],v.doors);
-          const shell=regions.filter(r=>r.outline>=.5).reduce((best,r)=>!best||r.outline>best.outline?r:best,null);
+          let shell=regions.filter(r=>r.outline>=.5).reduce((best,r)=>!best||r.outline>best.outline?r:best,null);
+          // With no picture-edge walls, a smaller island can be the main
+          // outline. Compare connected groups, not their individual rooms.
+          if(!shell&&edges.size===0){
+            const groups=new Map();
+            for(const r of regions)if(!groups.has(r.group))groups.set(r.group,r);
+            const [largest,next]=[...groups.values()].sort((a,b)=>b.outline-a.outline);
+            if(largest&&largest.outline>=.1&&(!next||largest.outline>=2*next.outline))shell=largest;
+          }
           if(shell){
             closed=true;
             const pieces=regions.filter(r=>r.group===shell.group).flatMap(r=>r.edges.filter(e=>e.outer));

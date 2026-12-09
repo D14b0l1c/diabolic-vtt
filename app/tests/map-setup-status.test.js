@@ -110,7 +110,7 @@ test("a closed outer wall inside the picture edge completes the outer walls step
  assert.deepEqual(outer(gap),closed);
  assert.deepEqual(outer({...gap,doors:[]}),{key:"outerWalls",done:false,count:0,note:"0 of 4 picture edges have walls."});
  assert.equal(outer(shell.slice(0,3)).done,false);
- assert.equal(outer(box(.1,.1,.7,.7)).done,false);
+ assert.deepEqual(outer(box(.1,.1,.7,.7)),closed);
  assert.equal(outer([...box(.1,.1,.4,.8),...box(.55,.1,.35,.8)]).done,false);
  // judged by the picture edges as before where they have walls
  assert.deepEqual(outer(outline),{key:"outerWalls",done:true,count:4,note:"4 of 4 picture edges have walls."});
@@ -234,4 +234,49 @@ test("a wall not attributed to outer pieces is excluded only when fully covered"
  const s=byKey(status({grid,config:config({walls:[...shell,partial]})}));
  assert.equal(s.outerWalls.count,4);
  assert.equal(s.innerWalls.count,1);
+});
+
+test("a smaller island with two doors uses its outline as Outer and counts only inner walls",()=>{
+ const walls=[wall(p(.2,.2),p(.4,.2)),wall(p(.5,.2),p(.8,.2)),wall(p(.8,.2),p(.8,.75)),wall(p(.8,.75),p(.55,.75)),wall(p(.45,.75),p(.2,.75)),wall(p(.2,.75),p(.2,.2))];
+ const doors=[wall(p(.4,.2),p(.5,.2),{state:"closed"}),wall(p(.55,.75),p(.45,.75),{state:"open"})];
+ const closed={key:"outerWalls",done:true,count:4,note:"A closed outer wall is drawn inside the picture edge."};
+ const read=(extra={})=>byKey(status({grid,config:config({walls,doors,...extra})}));
+ const s=read();
+ assert.deepEqual(s.outerWalls,closed);
+ assert.deepEqual(s.innerWalls,{key:"innerWalls",done:false,count:0,note:"0 inner walls recorded."});
+ assert.equal(s.doors.count,2);
+ // A partition splits the island into two faces, not two closed groups.
+ const partition=wall(p(.6,.2),p(.6,.75));
+ const divided=read({walls:[...walls,partition]});
+ assert.deepEqual(divided.outerWalls,closed);
+ assert.deepEqual(divided.innerWalls,{key:"innerWalls",done:true,count:1,note:"1 inner wall recorded."});
+ const overlap=wall(p(.2,.3),p(.2,.6));
+ assert.deepEqual(read({walls:[...walls,overlap,partition]}).innerWalls,divided.innerWalls);
+ const window=wall(p(.8,.4),p(.8,.5));
+ const windowed=read({walls:[...walls.slice(0,2),wall(p(.8,.2),p(.8,.4)),wall(p(.8,.5),p(.8,.75)),...walls.slice(3)],windows:[window]});
+ assert.deepEqual(windowed.outerWalls,{...closed,note:closed.note+" 1 window is in the outer walls."});
+ assert.deepEqual(windowed.innerWalls,s.innerWalls);
+});
+test("smaller inset outlines require a dominant closed group of at least a tenth of the picture and no edge walls",()=>{
+ const box=(x,y,w,h)=>[wall(p(x,y),p(x+w,y)),wall(p(x+w,y),p(x+w,y+h)),wall(p(x+w,y+h),p(x,y+h)),wall(p(x,y+h),p(x,y))];
+ const read=walls=>byKey(status({grid,config:config({walls})}));
+ const absent={key:"outerWalls",done:false,count:0,note:"0 of 4 picture edges have walls."};
+ const large=box(.125,.125,.5,.5),small=box(.75,.125,.125,.5);
+ const dominant=read([...small,...large]);
+ assert.equal(dominant.outerWalls.done,true);
+ assert.equal(dominant.outerWalls.count,4);
+ assert.equal(dominant.innerWalls.count,4);
+ const half=box(.75,.125,.125,.75);
+ const exactlyTwice=read([...half,...box(.125,.125,.375,.5)]);
+ assert.equal(exactlyTwice.outerWalls.done,true);
+ assert.equal(exactlyTwice.innerWalls.count,4);
+ const similar=read([...large,...box(.675,.125,.25,.75)]);
+ assert.deepEqual(similar.outerWalls,absent);
+ assert.equal(similar.innerWalls.count,8);
+ const closet=read(box(.125,.125,.25,.25));
+ assert.deepEqual(closet.outerWalls,absent);
+ assert.equal(closet.innerWalls.count,4);
+ const edged=read([...large,wall(p(0,.2),p(0,.8))]);
+ assert.deepEqual(edged.outerWalls,{...absent,count:1,note:"1 of 4 picture edges have walls."});
+ assert.equal(edged.innerWalls.count,4);
 });
