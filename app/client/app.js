@@ -30,12 +30,34 @@ function viewMap() { if (isDM()) return dmView || state.map; const p = playing()
 
 // ---------- join ----------
 $("#name").value = me.name;
-fetch("/api/catalog").then(r => r.json()).then(c => { $("#title").textContent = c.title; document.title = c.title; });
+fetch("/api/catalog").then(r => (r.ok ? r.json() : Promise.reject(r.status))).then(c => { $("#title").textContent = c.title; document.title = c.title; }).catch(() => {}); // protected: signed in first
+// Protected mode (AUTH_MODE=protected on the server, docs/security-model.md): a player signs in with their name and the join
+// code the DM made for them, the DM with the DM passphrase, and a page that is still signed in goes straight back in. Trusted
+// mode (the default): the join screen is exactly as it always was.
+let authMode = "trusted";
+fetch("/api/auth/session").then(r => (r.ok ? r.json() : null)).catch(() => null).then(s => {
+  if (!s || s.mode !== "protected") return;
+  authMode = "protected";
+  $("#secret").hidden = false;
+  $("#joinHint").hidden = false;
+  $("#joinHint").textContent = "Players: your name and the join code your DM gave you. DM: the DM passphrase.";
+  if (s.signedIn) joinAs(s.name, s.role, false);
+});
+async function signIn(role) {
+  const hint = $("#joinHint"), r = await fetch("/api/auth/login", { method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ role, name: $("#name").value.trim(), secret: $("#secret").value }) }).catch(() => null);
+  if (!r || !r.ok) { hint.textContent = r ? (await refusalText(r)).trim() || "That did not work." : "The game could not be reached."; return; }
+  const s = await r.json();
+  $("#secret").value = "";
+  joinAs(s.name, s.role, false);
+  if (typeof SignIns === "object") SignIns.mount(document); // the DM's sign-ins panel, now that this page is signed in
+}
 // Somebody who types no name is given one by the server that nobody else has: "Adventurer", "Adventurer 2", "Adventurer 3"...
 // The name is settled when the screen connects (the server's hello says which it is): two people joining at the same moment,
 // or a guest coming back to find the name taken, get different names. A guest name that is still in the name box on a later
 // visit is still a guest name.
 document.querySelectorAll("#join button").forEach(b => b.onclick = () => {
+  if (authMode === "protected") return signIn(b.dataset.role);
   const typed = $("#name").value.trim();
   if (typed) return joinAs(typed, b.dataset.role, typed === localStorage.getItem("dvtt-guest"));
   fetch("/api/guest-name").then(r => (r.ok ? r.text() : "")).catch(() => "").then(n => joinAs(n.trim() || "Adventurer", b.dataset.role, true));
@@ -82,6 +104,8 @@ function connect() {
     // joined as the DM but connected as a player: the game asks for the DM passphrase. Ask once more, or go back to the join screen.
     if (m.type === "hello" && me.role === "dm" && m.you && m.you.dm === false) {
       es.close();
+      // too many wrong passphrases from this device: the server is not checking for a while, so asking again would not help
+      if (m.you.dmKeyWait) { sessionStorage.removeItem("dvtt-dm-key"); alert(`Too many wrong DM passphrases. Wait ${Math.ceil(m.you.dmKeyWait / 60)} minutes and try again.`); location.href = location.pathname; return; }
       const typed = prompt(key ? "That DM passphrase is not right. Try again:" : "This game asks for the DM passphrase:");
       if (typed) { sessionStorage.setItem("dvtt-dm-key", typed); return connect(); }
       sessionStorage.removeItem("dvtt-dm-key"); location.href = location.pathname; return;
@@ -104,9 +128,12 @@ function connect() {
     if (m.type === "chat") addLog(m.entry);
     if (m.type === "presence") { users = m.users; renderChannels(); renderOnline(); }
     if (m.type === "kicked") { es.close(); goHome(); }
+    if (m.type === "signedOut") { es.close(); goHome(); } // protected mode: this session was ended (signed out, revoked or expired)
     if (m.type === "rulesCatalog" && typeof Builder !== "undefined") Builder.catalogChanged(m.kind); // someone added to the option lists
     if (m.type === "state" || m.type === "hello") renderChannels();
   };
+  // protected mode: a stream the server refused (the session has ended) goes back to the sign-in screen
+  es.onerror = () => { if (authMode === "protected") fetch("/api/auth/session").then(r => r.json()).then(s => { if (!s.signedIn) goHome(); }).catch(() => {}); };
 }
 
 // Everything a state update redraws. Also used when this screen changes what it looks at (a player switching hero), so that
@@ -541,7 +568,8 @@ function renderOnline() {
 }
 // back to the join screen; drop a ?join=... link from the address so the page does not walk straight back in
 function goHome() { if (window.es) window.es.close(); location.href = location.pathname; }
-$("#leave").onclick = goHome;
+// protected mode: leaving signs this browser out, or the sign-in screen would walk straight back in
+$("#leave").onclick = () => (authMode === "protected" ? fetch("/api/auth/logout", { method: "POST" }).catch(() => {}).then(goHome) : goHome());
 // chat channels: public, to the DM, private to one person, groups (+ new group)
 function renderChannels() {
   const sel = $("#chan"), keep = sel.value, others = new Set(users.map(u => u.name));

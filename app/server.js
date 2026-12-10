@@ -36,6 +36,8 @@ const MapPins = require("./engine/map-pins.js");
 const MapDrawings = require("./engine/map-drawings.js");
 const LocalAi = require("./engine/local-ai.js");
 const CampaignManifest = require("./engine/campaign-manifest.js");
+const Authentication = require("./engine/authentication.js");
+const Authorization = require("./engine/authorization.js");
 
 const PORT = Number(process.env.PORT || 3000);
 const CONTENT = path.resolve(process.env.CONTENT_DIR || "/content"); // campaign pack (read-only)
@@ -72,6 +74,59 @@ fs.mkdirSync(UPLOADS, { recursive: true });
 fs.mkdirSync(MAP_UPLOADS, { recursive: true });
 fs.mkdirSync(MAP_CONFIGS, { recursive: true });
 fs.mkdirSync(BACKUPS, { recursive: true });
+
+// ---------- who is asking (docs/security-model.md) ----------
+// AUTH_MODE: trusted (the default, for a home table: everything works exactly as it always has) or protected (everybody signs
+// in; every route is checked on the server against engine/authorization.js before it runs). A value that is neither mode, or
+// protected without a DM passphrase of 8 characters or more, stops the server: a mistake never leaves a protected game open.
+const AUTH_MODE = (() => { try { return Authorization.mode(process.env.AUTH_MODE); } catch (e) { console.error(e.message); process.exit(1); } })();
+const PROTECTED = AUTH_MODE === "protected";
+const AUTH_OPTIONS = { playerBooks: process.env.AUTH_PLAYER_BOOKS === "1" }; // rulebooks are the DM's unless opened to players
+if (PROTECTED && String(process.env.DM_PASSPHRASE || "").length < 8) { console.error("AUTH_MODE=protected needs DM_PASSPHRASE, 8 characters or more."); process.exit(1); }
+// Sign-in records (join-code hashes and session-token hashes, never the codes or tokens): a file of their own beside the saved
+// game, never in it, so saved-game backups and exports never carry them. Written only in protected mode.
+const AUTH_FILE = path.join(DATA, "auth.json");
+const hoursEnv = (name, fallback) => { const n = Number(process.env[name]); return Number.isFinite(n) && n > 0 ? n * 3600e3 : fallback; };
+let authSaveTimer = null;
+function saveAuth() {
+  clearTimeout(authSaveTimer); authSaveTimer = null;
+  const tmp = AUTH_FILE + ".tmp";
+  try { fs.writeFileSync(tmp, JSON.stringify(auth.toJSON()), { mode: 0o600 }); fs.renameSync(tmp, AUTH_FILE); }
+  catch (e) { console.error("The sign-in records could not be saved: " + e.message); try { fs.unlinkSync(tmp); } catch {} }
+}
+const auth = PROTECTED ? Authentication.create({
+  dmPassphrase: process.env.DM_PASSPHRASE, dmName: process.env.DM_NAME,
+  idleMs: hoursEnv("AUTH_SESSION_IDLE_HOURS", Authentication.DEFAULTS.idleMs), maxAgeMs: hoursEnv("AUTH_SESSION_MAX_HOURS", Authentication.DEFAULTS.maxAgeMs),
+  // a sign-in, sign-out or code change is saved at once; plain use (a session kept alive) at most every few seconds
+  onChange: kind => { if (kind !== "touch") return saveAuth(); if (!authSaveTimer) { authSaveTimer = setTimeout(saveAuth, 5000); authSaveTimer.unref(); } },
+}) : null;
+if (auth) {
+  try { auth.load(JSON.parse(fs.readFileSync(AUTH_FILE, "utf8"))); }
+  catch (e) { if (e.code !== "ENOENT") console.error("The sign-in records could not be read; everybody signs in again: " + e.message); }
+}
+// The person behind a request in protected mode: { role, name, sessionId } from the session cookie or Bearer token, or null.
+// Worked out once per request. Always null in trusted mode.
+function principalOf(req) {
+  if (!auth || !req) return null;
+  if (req.principal !== undefined) return req.principal;
+  const s = auth.verify(Authentication.tokenFrom(req.headers || {}));
+  return req.principal = s ? { role: s.role, name: s.name, sessionId: s.id } : null;
+}
+// A request that changes something must come from this game's own page: a browser that says the request came from another
+// site (Origin or Sec-Fetch-Site) is refused. The session cookie is SameSite=Strict as well; this is the second lock.
+function sameSite(req) {
+  if (["GET", "HEAD", "OPTIONS"].includes(req.method)) return true;
+  if (req.headers["sec-fetch-site"] === "cross-site") return false;
+  const origin = req.headers.origin;
+  if (!origin) return true;
+  try { return new URL(origin).host === req.headers.host; } catch { return false; }
+}
+// where a sign-in came from, for the failed sign-in limits: the socket's address; behind a proxy (TRUST_PROXY=1) the first
+// address the proxy names
+function remoteAddress(req) {
+  const fwd = process.env.TRUST_PROXY === "1" && req.headers["x-forwarded-for"];
+  return (typeof fwd === "string" && fwd.split(",")[0].trim()) || (req.socket && req.socket.remoteAddress) || "unknown";
+}
 
 const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css",
   ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webp": "image/webp", ".gif": "image/gif",
@@ -2327,6 +2382,7 @@ function act(a) {
   const who = sender.who || "Someone", dm = !!sender.dm;
   if (sender.connection) a.connection = sender.connection.id; // a screen speaks for its own connection only
   if (!dm && DM_ACTIONS.has(a.type)) throw dmRequired();
+  if (!dm && sender.principal && typeof heroOwnership === "function") heroOwnership(a, who); // protected mode: a player's own characters only
   let reply; // what the sender is told in the answer to its request; most actions answer with nothing
   // Track departures across every room-changing action, independent of how the DM moves heroes.
   const priorRooms = ["map", "room", "embark", "lairGroupOpen", "sheetDelete", "campaignReset"].includes(a.type)
@@ -2747,6 +2803,7 @@ function act(a) {
     case "kick": {
       const name = clean(a.name); if (!dm || !name || name === who) return;
       for (const c of [...clients]) if (c.name === name) { send(c, { type: "kicked" }); c.res.end(); clients.delete(c); }
+      if (typeof auth !== "undefined" && auth) auth.revokeName(name, "player"); // protected mode: they sign in again to come back
       presence(); chat({ sys: true, text: `${name} was sent back to the entrance.` }); save(); return;
     }
     case "levelUp": {
@@ -3727,20 +3784,26 @@ function localAiRoute(req, res, p) {
 }
 // The screen a request comes from: the event-stream connection named in its x-connection header (each screen is told its own
 // id in the hello, and only it). An unknown or closed connection is nobody.
+// In protected mode the connection must also be one this request's own session opened: a connection id is no key by itself.
 function senderConnection(req) {
   const id = req && req.headers ? req.headers["x-connection"] : null;
-  return typeof id === "string" && id ? [...clients].find(c => c.id === id) || null : null;
+  const c = typeof id === "string" && id ? [...clients].find(c => c.id === id) || null : null;
+  if (c && typeof PROTECTED !== "undefined" && PROTECTED) { const who = principalOf(req); if (!who || c.sessionId !== who.sessionId) return null; }
+  return c;
 }
 // Who sent an action: the DM only from a DM connection; the name is the connection's. A request without a connection is a
-// player, under the name in its body.
+// player, under the name in its body. Protected mode: who and whether it is the DM come from the signed-in session only.
 function actionSender(req, a) {
   const c = senderConnection(req);
+  if (typeof PROTECTED !== "undefined" && PROTECTED) { const who = principalOf(req); return { dm: !!who && who.role === "dm", who: who ? who.name : "", connection: c, principal: who }; }
   return { dm: !!c && c.dm, who: c ? c.name : clean(a && a.who), connection: c };
 }
 // A request from the DM's screen. With an x-connection header that connection must be a DM's. Without one, the old x-role and
 // x-name headers are still accepted for one release (a page loaded before the update); that is logged once as deprecated.
+// Protected mode: the DM's signed-in session, and nothing else.
 let mapDMNameWarned = false;
 function mapDM(req) {
+  if (typeof PROTECTED !== "undefined" && PROTECTED) { const who = principalOf(req); return !!who && who.role === "dm" && (!req.headers["x-connection"] || !!senderConnection(req)); }
   if (req.headers["x-connection"]) { const c = senderConnection(req); return !!c && c.dm; }
   const ok = req.headers["x-role"] === "dm" && [...clients].some(c => c.dm && c.name === clean(req.headers["x-name"]));
   if (ok && !mapDMNameWarned) { mapDMNameWarned = true; console.warn("Deprecated: a DM request named the DM by x-role and x-name without x-connection. Reload the DM's page."); }
@@ -3749,12 +3812,117 @@ function mapDM(req) {
 // DM_PASSPHRASE (optional): when set, a screen joins as the DM only with the passphrase (x-dm-key header or key= in the
 // address); without it the screen is connected as a player. Unset: whoever asks to be the DM is (the honor system).
 // Compared in constant time; never saved, never sent to a screen.
+// Wrong passphrases are limited per address: after 20 in 15 minutes that address is connected as a player, without checking,
+// until the window passes (req.dmKeyWait says how long, for the screen's hello), and that is logged once per address and window.
+// No passphrase given is not a guess (the page connects once without one before it asks).
+const dmKeyGuesses = Authentication.createLimiter({ max: 20, windowMs: 15 * 60e3 }), dmKeyWarned = new Set();
 function dmKeyAccepted(req, url) {
   const want = process.env.DM_PASSPHRASE;
   if (!want) return true;
   const given = req.headers["x-dm-key"] || url.searchParams.get("key") || "";
+  if (!given) return false;
+  const address = remoteAddress(req), wait = dmKeyGuesses.wait(address);
+  if (wait) {
+    req.dmKeyWait = Math.ceil(wait / 1000);
+    if (!dmKeyWarned.has(address)) { dmKeyWarned.add(address); console.warn("Too many wrong DM passphrases from " + address + ": connected as a player for " + req.dmKeyWait + " s."); }
+    return false;
+  }
+  dmKeyWarned.delete(address);
   const h = v => crypto.createHash("sha256").update(String(v)).digest();
-  return crypto.timingSafeEqual(h(given), h(want));
+  const ok = crypto.timingSafeEqual(h(given), h(want));
+  if (!ok) dmKeyGuesses.fail(address);
+  return ok;
+}
+// ---------- protected mode: hero ownership, sign-in routes, ended sessions ----------
+// A player's action on a character must be on one of their own: their hero, or their hero's companion (engine/authorization.js
+// controlsSheet). A new sheet is the sender's own. Trusted mode never calls this (the honour system, as before).
+function heroOwnership(a, who) {
+  const me = { role: "player", name: who }, sheet = id => typeof id === "string" && id ? state.sheets.find(s => s.id === id) || null : null;
+  const deny = () => { throw refusal(403, "NOT_YOUR_CHARACTER", "That is another player's character."); };
+  let sh = null;
+  switch (a.type) {
+    case "sheet": sh = sheet(a.sheet && a.sheet.id); break;
+    case "sheetPatch": case "sheetHp": case "sheetRest": case "sheetClasses": case "sheetDelete": case "carryLight": case "place": case "playing": sh = sheet(a.id); break;
+    case "initMine": case "initDone": case "add": sh = sheet(a.sheetId); break; // add: a token tied to a sheet
+    case "move": case "update": case "remove": {
+      const t = state.tokens.find(t => t.id === a.id);
+      if (!t) return;
+      const of = sheet(t.sheetId);
+      if (of) { if (!of.role || companionHero(of)) sh = of; break; } // a hero's or companion's token: its sheet decides
+      if (t.kind === "player" && t.owner !== who) deny();             // a player token without a sheet: whoever put it down
+      return;
+    }
+    default: return;
+  }
+  if (sh && !Authorization.controlsSheet(me, sh, companionHero)) deny();
+}
+// Ended sessions (signed out, revoked, expired, a code reset): their open screens are told and closed.
+function endStreams(sessionIds) {
+  const ended = new Set(sessionIds);
+  let any = false;
+  for (const c of [...clients]) if (c.sessionId && ended.has(c.sessionId)) { try { send(c, { type: "signedOut" }); c.res.end(); } catch {} clients.delete(c); any = true; }
+  if (any) presence();
+}
+// A screen whose session has ended (idle too long, at its full age, or ended in another way) is closed. Each minute. An open
+// screen does not keep its session alive by itself: only requests do (an action, a picture, a reconnect).
+if (auth) setInterval(() => { endStreams([...clients].filter(c => c.sessionId && !auth.sessionAlive(c.sessionId)).map(c => c.sessionId)); }, 60e3).unref();
+// /api/auth/...: the sign-in routes. The route gate has already let only the DM through to players and sessions.
+function authRoute(req, res, p) {
+  const json = (status, out, headers = {}) => { res.writeHead(status, { "Content-Type": "application/json", "Cache-Control": "no-store", ...headers }); res.end(JSON.stringify(out)); };
+  const secure = process.env.AUTH_COOKIE_SECURE === "1";
+  const input = handle => body(req, 4096, b => {
+    let a; try { a = JSON.parse(b.toString("utf8") || "{}"); } catch { a = null; }
+    if (!a || typeof a !== "object" || Array.isArray(a)) return fail(res, 400, "BAD_REQUEST", "The request could not be read.");
+    try { handle(a); } catch (e) {
+      if (e && typeof e.code === "string" && /^[A-Z_]+$/.test(e.code)) return fail(res, e.code === "NO_PLAYER" ? 404 : e.code === "NAME_TAKEN" ? 409 : 400, e.code, e.message);
+      console.error("Sign-in request failed", e); answerError(res, 500, "The server could not do that."); // never an uncaught error
+    }
+  });
+  const who = principalOf(req);
+  if (p === "/api/auth/session" && req.method === "GET") {
+    const now = who && auth.listSessions().find(s => s.id === who.sessionId);
+    return json(200, { mode: AUTH_MODE, signedIn: !!who, ...(who ? { role: who.role, name: who.name, expiresAt: now ? now.expiresAt : null } : {}) });
+  }
+  if (!PROTECTED) return fail(res, 404, "AUTH_OFF", "Sign-in is off: this game runs in trusted-table mode.");
+  if (p === "/api/auth/login" && req.method === "POST") return input(a => {
+    const r = auth.login({ role: a.role, name: a.name, secret: a.secret, address: remoteAddress(req) });
+    if (!r.ok) {
+      if (r.code === "RATE_LIMITED") { res.setHeader("Retry-After", String(r.retryAfterS)); return fail(res, 429, r.code, r.message); }
+      return fail(res, r.code === "BAD_REQUEST" ? 400 : 401, r.code, r.message);
+    }
+    // the token goes in the HttpOnly cookie; it is in the body only for a program that asks for it ("bearer": true)
+    json(200, { role: r.session.role, name: r.session.name, expiresAt: r.session.expiresAt, ...(a.bearer === true ? { token: r.token } : {}) },
+      { "Set-Cookie": Authentication.sessionCookie(r.token, { maxAgeS: auth.options.maxAgeMs / 1000, secure }) });
+  });
+  if (p === "/api/auth/logout" && req.method === "POST") {
+    auth.logout(Authentication.tokenFrom(req.headers));
+    if (who) endStreams([who.sessionId]);
+    return json(200, { signedIn: false }, { "Set-Cookie": Authentication.clearedCookie({ secure }) });
+  }
+  // the DM's: players and their join codes. A code is in the answer once, when it is made or reset, and never again.
+  if (p === "/api/auth/players") {
+    if (req.method === "GET") return json(200, { players: auth.listPlayers() });
+    if (req.method === "POST") return input(a => {
+      if (a.action === "add") return json(200, auth.addPlayer(a.name));
+      if (a.action === "reset") { const r = auth.resetCode(a.name); endStreams(r.endedSessions); return json(200, { name: r.name, code: r.code }); }
+      if (a.action === "remove") { const r = auth.removePlayer(a.name); endStreams(r.endedSessions); return json(200, { name: r.name, removed: true }); }
+      fail(res, 400, "BAD_ACTION", "action is add, reset or remove.");
+    });
+  }
+  // the DM's: who is signed in, and ending sessions
+  if (p === "/api/auth/sessions") {
+    if (req.method === "GET") return json(200, { sessions: auth.listSessions().map(s => ({ ...s, current: s.id === who.sessionId })) });
+    if (req.method === "POST") return input(a => {
+      let ended;
+      if (a.action === "revoke" && typeof a.id === "string") ended = auth.revokeSession(a.id);
+      else if (a.action === "revokePlayer" && typeof a.name === "string") ended = auth.revokeName(a.name, "player");
+      else if (a.action === "revokeOthers") ended = auth.revokeAll({ keep: who.sessionId });
+      else return fail(res, 400, "BAD_ACTION", "action is revoke (with id), revokePlayer (with name) or revokeOthers.");
+      endStreams(ended);
+      json(200, { ended: ended.length });
+    });
+  }
+  return fail(res, 404, "NOT_FOUND", "Unknown sign-in request.");
 }
 const mb = bytes => String(Math.round(bytes / 1e5) / 10); // a size in MB (20 MB = 20e6 bytes, as the upload limit is written), one decimal at most
 // This is also used while the startup catalog is built, before clean is initialized.
@@ -3881,20 +4049,33 @@ function route(req, res, url, p) {
   // Versioned names: every /api/<path> also answers as /api/v1/<path>, by the very same handler below, so the answer is the same.
   // /api/v1/game/... are v1's own routes and keep their names; /api/v1/v1/... is not a second alias.
   if (p.startsWith("/api/v1/") && !/^\/api\/v1\/(game|v1)(\/|$)/.test(p)) p = "/api/" + p.slice(8);
+  // Protected mode: what the route needs (engine/authorization.js), decided here for every request before any route runs, the
+  // event stream included. Trusted mode skips this: the routes keep their own checks, as before.
+  if (PROTECTED) {
+    const d = Authorization.decide({ mode: AUTH_MODE, need: Authorization.requirement(req.method, p, AUTH_OPTIONS), principal: principalOf(req) });
+    if (!d.ok) return fail(res, d.status, d.code, d.message);
+    if (!sameSite(req)) return fail(res, 403, "CROSS_SITE", "That request came from another site.");
+  }
+  if (p.startsWith("/api/auth/")) return authRoute(req, res, p);
   if (p === "/api/events") {
     res.writeHead(200, { "Content-Type": "text/event-stream", "Cache-Control": "no-cache", Connection: "keep-alive" });
     const c = { res, id: crypto.randomUUID(), heroId: null, dm: url.searchParams.get("role") === "dm" && dmKeyAccepted(req, url), name: clean(url.searchParams.get("name")), device: clean(url.searchParams.get("device"), 40) };
-    if (url.searchParams.get("guest") === "1") c.name = guestNameFor(c.name, c.device);
+    // protected: the role and name are the session's, whatever the address asks for; no guest names
+    const signedIn = principalOf(req);
+    if (signedIn) Object.assign(c, { dm: signedIn.role === "dm", name: signedIn.name, sessionId: signedIn.sessionId, device: "" });
+    else if (url.searchParams.get("guest") === "1") c.name = guestNameFor(c.name, c.device);
     // A player's screen may name the hero it remembers, so its very first view is that hero's and not the table's. It counts
     // only when it is the id of a sheet that is a hero now; anything else is the same as no hero. Kept for this connection, never saved.
+    // Protected: only a hero of this player's own.
     const asked = c.dm ? [] : url.searchParams.getAll("hero");
-    const hero = asked.length === 1 && /^[\w-]{6,40}$/.test(asked[0]) ? state.sheets.find(s => s.id === asked[0] && !s.role) : null;
+    let hero = asked.length === 1 && /^[\w-]{6,40}$/.test(asked[0]) ? state.sheets.find(s => s.id === asked[0] && !s.role) : null;
+    if (hero && signedIn && !Authorization.controlsSheet(signedIn, hero)) hero = null;
     if (hero) { c.heroId = hero.id; c.heroPick = ++heroPicks; }
     // you: the name this screen is connected under (a guest's may differ from the one it asked for) and its connection id,
     // which only this screen is told and which it sends back with its hero choice
     const maps = visionMaps(); explore(maps);
     const sight = sightFor(c, maps);
-    send(c, { type: "hello", you: { name: c.name, connection: c.id, dm: c.dm }, catalog: catalogFor(c), state: { ...viewFor(c, sight), chat: chatHistory(c, sight) } });
+    send(c, { type: "hello", you: { name: c.name, connection: c.id, dm: c.dm, ...(req.dmKeyWait ? { dmKeyWait: req.dmKeyWait } : {}) }, catalog: catalogFor(c), state: { ...viewFor(c, sight), chat: chatHistory(c, sight) } });
     clients.add(c); presence(); req.on("close", () => { clients.delete(c); presence(); }); return;
   }
   const lt = p.match(/^\/letter\/([A-Z0-9_])-(\d{1,3})\.svg$/);
@@ -3947,6 +4128,7 @@ function route(req, res, url, p) {
   if (p === "/api/catalog") { res.writeHead(200, { "Content-Type": "application/json", "Cache-Control": "no-store" }); return res.end(JSON.stringify(catalogFor({ dm: mapDM(req) }))); }
   if (p === "/api/rules-catalog" || p === "/api/rules-catalog/entry") {
     let status, out;
+    if (PROTECTED && (principalOf(req) || {}).role !== "dm") url.searchParams.delete("role"); // role=dm is the DM's session's, not the address's
     try { [status, out] = rulesCatalogRoute(p, url.searchParams); } catch (e) { console.error(e); [status, out] = [500, { error: "Rules catalog unavailable" }]; }
     res.writeHead(status, { "Content-Type": "application/json", "Cache-Control": "no-store" }); return res.end(JSON.stringify(out));
   }

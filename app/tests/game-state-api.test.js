@@ -111,3 +111,16 @@ test("only a connected DM may read the game state", async t => {
   const post = await f.post("/api/v1/game/state", "{}", f.dm);
   assert.equal(post.status, 405);
 });
+
+// Protected mode (AUTH_MODE=protected): the DM's signed-in session only; nobody is 401, a player 403, whichever view.
+test("protected: the game state is the DM session's only", async t => {
+  const s = await require("./auth-kit.js").game(t);
+  const dm = await s.dmLogin(), brin = await s.player(dm, "Brin");
+  for (const q of ["", "?view=dm", "?view=player"]) {
+    assert.equal((await s.req("/api/v1/game/state" + q))[0], 401, q);
+    assert.equal((await s.req("/api/v1/game/state" + q, { cookie: brin.cookie }))[0], 403, q);
+    assert.equal((await s.req("/api/v1/game/state" + q, { cookie: dm }))[0], 200, q);
+  }
+  assert.equal((await s.req("/api/v1/game/backups", { cookie: brin.cookie }))[0], 403);
+  assert.equal((await s.req("/api/v1/game/backups", { cookie: dm }))[0], 200);
+});

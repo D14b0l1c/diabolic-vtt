@@ -419,3 +419,21 @@ test("active effects: public names on the tokens a player sees, the owner's whol
   for (const name of ["Hexed", "Shroud"]) assert.doesNotMatch(one.raw + two.raw, new RegExp(name));
   for (const key of ["operations", "stack", "removeOn", "numbers", "ended", "secret"]) assert.doesNotMatch(JSON.stringify(two.state().effects || {}) + JSON.stringify(one.state().effects), new RegExp('"' + key + '"'), key);
 });
+
+// Protected mode (AUTH_MODE=protected): a player's session is sent a player's payload whatever its address asks for, and the
+// rules catalog's role=dm is the DM session's, not the address's.
+test("protected: a player's session gets a player's payload, never the DM's", async t => {
+  const s = await require("./auth-kit.js").game(t);
+  const dm = await s.dmLogin(), brin = await s.player(dm, "Brin");
+  assert.equal((await s.act(dm, { type: "sheet", sheet: s.sheet("ghoul-001", "Secret Ghoul", { role: "monster" }) }))[0], 204);
+  const screen = await s.screen(brin.cookie, "role=dm&name=DM");
+  assert.equal(screen.hello.you.dm, false);
+  assert.ok(!JSON.stringify(screen.hello).includes("Secret Ghoul"), "the DM's monster sheet is not in a player's payload");
+  const dmScreen = await s.screen(dm);
+  assert.ok(JSON.stringify(dmScreen.hello).includes("Secret Ghoul"));
+  const [, asPlayer] = await s.req("/api/rules-catalog?role=dm", { cookie: brin.cookie });
+  const [, asDm] = await s.req("/api/rules-catalog?role=dm", { cookie: dm });
+  const [, plain] = await s.req("/api/rules-catalog", { cookie: brin.cookie });
+  assert.deepEqual(asPlayer, plain, "role=dm in a player's address changes nothing");
+  assert.ok(asDm && asDm.kinds, "the DM's catalog answers");
+});
