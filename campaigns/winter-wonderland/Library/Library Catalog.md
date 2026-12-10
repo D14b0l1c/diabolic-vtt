@@ -1,0 +1,119 @@
+# Library Catalog (The Archives of Eternal Winter)
+
+> The 30-book inventory as the chat proposed it. Proposed design, not final. Seven manuscripts have full text so far: [[The Codex of the Five Realms]], [[The Chronicles of the First Winter]], [[Before the First Christmas]], [[The Testament of the Five Virtues]], [[The Chronicles of the First Keeper]], [[The Architects of the Sacred Star]], [[The Forgotten Kingdoms of Winter]].
+
+1. Ancient lore collection
+
+| Book title | Knowledge contained |
+|---|---|
+| The Chronicles of the First Winter | The origins of Winter Wonderland |
+| Before the First Christmas | The history of Santa and [[Morvanna]] |
+| The Testament of the Five Virtues | The creation of the five sacred relics |
+| The Chronicles of the First Keeper | The Head Elf's history and responsibilities |
+| The Architects of the Sacred Star | The origins of the village's pentacle-shaped roads |
+| The Forgotten Kingdoms of Winter | Ancient civilizations and lost settlements |
+| The Legacy of Saint Nicholas | Santa's history and magical heritage |
+
+2. Arcane magic collection
+
+| Book title | Knowledge contained |
+|---|---|
+| The Codex of the Five Realms | Summoning and interdimensional travel |
+| The Grimoire of Eternal Frost | Advanced winter magic |
+| The Book of Shattered Bonds | Curses and methods of breaking them |
+| The Celestial Atlas | Realms, dimensions, and magical gateways |
+| The Laws of Elemental Harmony | Relationships between the five elements |
+| The Ashen Covenant | Using a sorcerer's ashes to reverse banishment |
+| The Alchemy of Enchantment | Magical item properties and activation |
+| The Arcana of Emotion | How emotions influence magical power |
+
+3. Sacred relic collection
+
+Each of Santa's five relics has a dedicated manuscript. Discovering and understanding these books allows players to unlock the relics' powers.
+
+| Book title | Associated relic |
+|---|---|
+| The Testament of the First Star | [[Star of Hope]] |
+| The Hymns of Eternal Joy | [[Bell of Joy]] |
+| The Scriptures of the Eternal Hearth | [[Lantern of Warmth]] |
+| The Covenant of Giving | [[Gift of Generosity]] |
+| The Chronicles of the Sacred Heart | [[Heart of Love]] |
+
+These manuscripts should contain actual magical instructions, inscriptions, activation requirements, limitations, and progressively discoverable abilities.
+
+4. Creature bestiaries
+
+Instead of automatically knowing a monster's statistics, players can research creatures and discover their characteristics.
+
+| Bestiary | Creatures documented |
+|---|---|
+| Spirits Beyond the Veil | Hollow Spirit, Fallen Star Sentinel, Wraith of Despair, [[Astravex]] |
+| The Beasts of the Howling Winds | Screaming Caroller, Frostwind Specter, Weeping Harpy, [[Vaeloria]] |
+| Children of the Eternal Flame | Ember Imp, Molten Toy Soldier, Wrath Elemental, [[Ignarok]] |
+| Constructs of the Golden Kingdom | Gift Mimic, Corrupted Nutcracker, Avarice Golem, [[Gildrath]] |
+| Creatures of the Frozen Depths | Frostbound Nymph, Frozen Heart Elemental, Ice Revenant, [[Crysalith]] |
+
+Each creature entry could reveal its origins, elemental affinity, special powers, behavior, resistances, vulnerabilities, and potential methods of defeating it.
+
+5. The restricted collection — Forbidden knowledge
+
+These books should be concealed within a sealed section of the library, protected by magical wards.
+
+| Book title | Forbidden knowledge |
+|---|---|
+| The Inversion of Virtue | Transforming positive emotions into destructive magic |
+| The Grimoire of the Black Star | Forbidden spiritual magic |
+| The Anatomy of a Curse | How curses attach themselves to living beings |
+| The Realm Beyond the Veil | The unknown dimension and its properties |
+| The Severance of Sacred Power | Separating magical artifacts from their wielders |
+
+These books could eventually help the heroes understand how to save Santa. However, none should directly reveal that Santa is already cursed.
+
+8. Library content inventory
+Ancient lore books: 7
+Arcane magic books: 8
+Sacred relic manuscripts: 5
+Creature bestiaries: 5
+Forbidden manuscripts: 5
+Total unique books: 30
+
+9. Artwork requirements
+
+Every book should eventually have its own cover, visible title, readable campaign-specific contents, and inventory icon. When a player discovers a book in the VTT, the DM can provide it as a readable handout.
+
+The library should contain genuine, discoverable knowledge that gives players meaningful advantages throughout the campaign—not just decorative bookshelves.
+
+Development status: The 30-book inventory, research mechanics, and interior layout are proposed designs. The full manuscripts, individual book artwork, and calibrated library battle map have not yet been created.
+
+## Earlier version
+
+First manuscript list:
+
+Ancient knowledge system
+
+I would introduce discoverable manuscripts throughout Winter Wonderland, each revealing a different portion of its history.
+
+| Ancient text | Subject |
+|---|---|
+| The Codex of the Five Realms | Summoning, banishment, and realm travel |
+| The Chronicles of the First Winter | Origins of Santa and Morvanna |
+| The Grimoire of Eternal Frost | Forbidden winter magic |
+| The Testament of the Five Virtues | Origins of the sacred relics |
+| The Archives of the Forgotten | Lost civilizations and ancient beings |
+| The Book of Shattered Bonds | Magical corruption and curse-breaking |
+| The Celestial Atlas | Other realms and dimensional gateways |
+| The Chronicles of the First Keeper | History of the Head Elf |
+
+Relic manuscripts first proposed:
+
+Learning the relics
+
+Each relic would have its own dedicated ancient text.
+
+| Relic | Ancient text |
+|---|---|
+| Star of Hope | The Testament of the First Star |
+| Bell of Joy | The Hymns of Eternal Joy |
+| Lantern of Warmth | The Scriptures of the Eternal Hearth |
+| Gift of Generosity | The Covenant of Giving |
+| Heart of Love | The Chronicles of the Sacred Heart |

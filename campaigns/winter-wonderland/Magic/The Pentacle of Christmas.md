@@ -1,0 +1,48 @@
+# The Pentacle of Christmas
+
+## The five points (established)
+
+The Pentacle of Christmas
+
+Rather than abandoning the traditional five elements, we could give each one a Christmas-themed representation and a corresponding corruption.
+
+| Element | Christmas virtue | Corrupted virtue |
+|---|---|---|
+| Spirit | Hope | Despair |
+| Air | Joy | Sorrow |
+| Fire | Warmth | Wrath |
+| Earth | Generosity | Greed |
+| Water | Love | Hatred |
+
+Each point represents a fundamental part of Santa's magical existence. The witch corrupted all five before banishing him.
+
+## Traditional meanings
+
+Traditionally, the five points represent:
+
+Spirit (top): Consciousness, soul, and divine energy.
+
+Air: Intellect, knowledge, and communication.
+
+Fire: Energy, power, passion, and transformation.
+
+Water: Emotion, intuition, and healing.
+
+Earth: Stability, strength, nature, and physical existence.
+
+## Two summonings
+
+The significance of the pentacle
+
+We could establish that the same five-pointed magical symbol is used in both summoning rituals.
+
+| First summoning | Final summoning |
+|---|---|
+| Summons heroes from different realms | Summons Santa from the unknown realm |
+| Powered by the Head Elf | Powered by five recovered relics |
+| Opens the campaign | Reveals the true final boss |
+| Represents hope | Unleashes corruption |
+
+This creates a connection between the beginning and ending of the campaign. The players experience the summoning ritual themselves before eventually performing it to retrieve Santa.
+
+It also provides a natural reason why players can create characters of any race, class, or background without needing to originate from Winter Wonderland.
