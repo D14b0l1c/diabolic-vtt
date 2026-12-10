@@ -28,7 +28,7 @@
 | next | The Legacy of Saint Nicholas | Pending |
 | — | 22 additional manuscripts (see [[Library Catalog]]) | Pending |
 
-Book covers: Codex uploaded on main; First Winter generated, upload pending. Remaining covers pending.
+Book covers: The Codex of the Five Realms and The Chronicles of the First Winter are in Artwork/Manuscript covers. Remaining covers pending.
 
 ## Proposed additions — NOT FINAL
 - [[Vaelthorin]], the First Architect.
