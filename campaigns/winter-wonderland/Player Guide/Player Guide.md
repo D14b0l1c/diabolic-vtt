@@ -38,6 +38,10 @@ The Head Elf
 
 Heroes come from different realms, so any race, class or background works.
 
+## Learning from manuscripts
+
+Every hero can discover, read, understand, practice and master ancient manuscripts, regardless of race, class or background. Knowledge can grant feats, ability score increases, skills, spells and special abilities in addition to normal character progression. See [[Ancient Knowledge Progression]] and use [[Knowledge Progression Record]] to track individual rewards. No existing spellcasting feature is required.
+
 ## Planned handouts
 
 Player handout: [[The Five Sacred Relics]]. (DM-only handout: The Five [[Corrupted Weapons]] — never show players before Santa is summoned.)

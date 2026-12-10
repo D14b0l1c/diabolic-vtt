@@ -54,6 +54,7 @@ This is a lore-heavy, high-magic campaign. Halloween Haunted Mansion focuses on 
 - [[Archives of Eternal Winter]]
 - [[The Pentacle of Christmas]] · [[The Rite of Five Realms]]
 - [[Relic Knowledge System]] · [[Knowledge and Research]]
+- [[Ancient Knowledge Progression]] · [[Manuscript Mastery]] · [[Universal Knowledge Spellcasting]] · [[Knowledge Rewards and Balancing]]
 - [[District Creature Roster]] · [[The Forsaken Claus - Stat Block]]
 - [[Hidden Truths]] (DM only)
 - [[Art Direction]] · [[Development Tracker]]

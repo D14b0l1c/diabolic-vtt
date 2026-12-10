@@ -9,15 +9,13 @@ aliases: [Astravex]
 |---|---|
 | Astravex, the Hope Eater | Astravex, the Light of Eternity |
 
- entry:
+Proposed signature: Drains hope and weakens resolve.
 
-| Proposed creature | Special power |
-|---|---|
-| Astravex, the Hope Eater | Guardian boss capable of draining hope and weakening resolve |
+See [[Monster Roster]]. Stat blocks: pending (levels 1–20 scaling not yet written).
+
+![[Astravex, the Hope Eater.png]]
 
 ## Guardian encounter
-
-6. Guardian encounter — Astravex, the Hope Eater
 
 Astravex was originally the celestial guardian entrusted with protecting the [[Star of Hope]]. The spiritual corruption spreading throughout Winter Wonderland has transformed him into a creature that feeds on despair.
 
@@ -32,12 +30,22 @@ His encounter should emphasize psychological warfare rather than brute strength.
 | Echoes of Failure | Creates supernatural illusions |
 | Celestial Collapse | Unleashes stored spiritual energy |
 
-Environmental combat mechanic
+Five celestial braziers surround the vault. Astravex draws magical strength from their corrupted flames. Heroes who discover the appropriate knowledge in the library can purify the braziers during combat, weakening his abilities. Players can therefore overcome the encounter through combat, knowledge, or a combination of both.
 
-Five celestial braziers surround the vault. Astravex draws magical strength from their corrupted flames.
+## Backstory
 
-Heroes who discover the appropriate knowledge in the library can purify the braziers during combat, weakening his abilities.
+Once the Light of Eternity, Astravex guarded the Star of Hope and illuminated the darkest passages. His oath twisted into the conviction that hope itself was a dangerous illusion. He draws strength from the corrupted celestial braziers and tests intruders through visions of failure.
 
-Players can therefore overcome the encounter through combat, knowledge, or a combination of both.
+## Appearance and identity
 
-See [[Monster Roster]]. Stat blocks: pending (levels 1-20 scaling not yet written).
+Corrupted celestial guardian.
+
+- Element: Spirit
+- Original virtue: Hope
+- Corruption: Despair
+- Location: [[Archives of Eternal Winter]]
+- Bestiary: [[Spirits Beyond the Veil]]
+
+## Development status
+
+Backstory is draft lore. Signature mechanics and level 1–20 scaling remain pending. Standalone replacement artwork requires repository upload verification. Existing illustration is retained.

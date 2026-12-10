@@ -9,10 +9,26 @@ aliases: [Vaeloria]
 |---|---|
 | Vaeloria, the Silent Song | Vaeloria, the Eternal Melody |
 
- entry:
+Proposed signature: Suppresses sound and disrupts spellcasting.
 
-| Proposed creature | Special power |
-|---|---|
-| Vaeloria, the Silent Song | Guardian boss capable of suppressing sound and disrupting spellcasting |
+See [[Monster Roster]]. Stat blocks: pending (levels 1–20 scaling not yet written).
 
-See [[Monster Roster]]. Stat blocks: pending (levels 1-20 scaling not yet written).
+![[Vaeloria, the Silent Song.png]]
+
+## Backstory
+
+Once the Eternal Melody, Vaeloria guarded the Bell of Joy and maintained harmonies connecting distant communities. She now believes every song ends in grief and seeks to silence music before it can cause sorrow.
+
+## Appearance and identity
+
+Regal silver-haired guardian with bell ornaments.
+
+- Element: Air
+- Original virtue: Joy
+- Corruption: Sorrow
+- Location: [[Hall of Silent Bells]]
+- Bestiary: [[The Beasts of the Howling Winds]]
+
+## Development status
+
+Backstory is draft lore. Signature mechanics and level 1–20 scaling remain pending. Standalone replacement artwork requires repository upload verification. Existing illustration is retained.

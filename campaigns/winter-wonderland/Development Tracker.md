@@ -30,6 +30,14 @@
 
 Book covers: The Codex of the Five Realms, The Chronicles of the First Winter and Before the First Christmas are in Artwork/Manuscript covers. Remaining covers pending.
 
+## Ancient Knowledge Progression
+
+- Class- and race-independent manuscript advancement approved as a campaign feature.
+- Five stages, universal spellcasting, preparation limits and reward tracking drafted; see [[Ancient Knowledge Progression]].
+- Eight of thirty manuscript reward specifications drafted; see [[Manuscript Mastery]].
+- Remaining 22 reward specifications to be developed with their manuscripts.
+- Numeric balance limits, feats and spell access are provisional and unplaytested.
+
 ## Proposed additions — NOT FINAL
 - [[Vaelthorin]], the First Architect.
 - Elemental Leystones (Celestial, Resonant, Ember, Foundation, Glacial) under each landmark — see [[Leystones and the Ley Line Network]].

@@ -6,4 +6,22 @@ District: [[Archives of Eternal Winter]]. Element: Spirit. Corruption: Despair. 
 
 Proposed signature: Healing suppression.
 
-Stats, lore and scaling pending. Artwork is a crop from the generated concept sheet, not a separate full-resolution generation.
+Stats and scaling pending. Existing concept illustration retained until replacement upload is verified.
+
+## Backstory
+
+These spirits once relieved travelers of painful memories. Corruption made their burden an obsession, and they now consume signs of recovery and extinguish spiritual light.
+
+## Appearance and identity
+
+Ragged spectral form draining golden light.
+
+- Element: Spirit
+- Original virtue: Hope
+- Corruption: Despair
+- Location: [[Archives of Eternal Winter]]
+- Bestiary: [[Spirits Beyond the Veil]]
+
+## Development status
+
+Backstory is draft lore. Signature mechanics and level 1–20 scaling remain pending. Standalone replacement artwork requires repository upload verification. Existing illustration is retained.
