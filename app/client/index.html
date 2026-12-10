@@ -248,14 +248,19 @@
     </div>
 
     <div class="tab dm-only" data-tab="map">
+      <!-- Play shows what is used at the table, Build the grid, walls and lights, room setups and uploads (map-tab-mode.js) -->
+      <div id="mapMode" role="group" aria-label="What the Map tab shows">
+        <button id="mapModePlay" class="mini" type="button" aria-pressed="true" title="What you use during play: vision, lighting, reveal, pins and sketches">Play</button>
+        <button id="mapModeBuild" class="mini" type="button" aria-pressed="false" title="Set the map up: grid, walls and lights, room setups and uploads">Build</button>
+      </div>
       <section>
         <h3>Map <small>(what you are viewing)</small></h3>
         <select id="maps"></select>
         <button id="allHere" class="mini">Send all heroes here</button>
         <div id="mapManage" hidden><button id="mapRename" class="mini">Rename uploaded map</button> <button id="mapDelete" class="mini">Delete uploaded map</button></div>
-        <div class="gridrow"><label><input type="checkbox" id="gridOn"> Grid</label>
+        <div id="gridRowSquares" class="gridrow"><label><input type="checkbox" id="gridOn"> Grid</label>
           <label>Squares across <input type="number" id="gridCols" min="5" max="120"></label></div>
-        <div class="gridrow"><label>Grid lines <select id="gridColour" aria-label="Grid line colour"><option value="white">White</option><option value="black">Black</option><option value="cyan">Cyan</option><option value="orange">Orange</option><option value="blue">Blue</option><option value="green">Green</option></select></label>
+        <div id="gridRowLines" class="gridrow"><label>Grid lines <select id="gridColour" aria-label="Grid line colour"><option value="white">White</option><option value="black">Black</option><option value="cyan">Cyan</option><option value="orange">Orange</option><option value="blue">Blue</option><option value="green">Green</option></select></label>
           <select id="gridStrength" aria-label="Grid line strength"><option value="faint">Faint</option><option value="normal">Normal</option><option value="strong">Strong</option></select></div>
         <details id="gridAlignment"><summary>Line the grid up with the map art</summary>
           <p class="hint">Easiest way: find two places in the picture where its grid lines cross, on the same line. Count the squares between them, then click both places.</p>
@@ -277,7 +282,7 @@
           <small id="gridAlignmentStatus" role="status">Preview changes are only visible to you until saved.</small>
         </details>
         <small id="mapVisionStatus" role="status">Vision: not set up for this map</small>
-        <div><label><input type="checkbox" id="mapVisionToggle" disabled> Switch vision on for this map</label> <button id="mapVisionClear" class="mini" disabled>Clear override</button></div>
+        <div id="mapVisionSwitch"><label><input type="checkbox" id="mapVisionToggle" disabled> Switch vision on for this map</label> <button id="mapVisionClear" class="mini" disabled>Clear override</button></div>
         <small id="mapVisionCheck" role="status"></small>
         <div id="exitSealControls" hidden><label><input type="checkbox" id="exitSealLift"> Lift exit seal</label> <small id="exitSealStatus" role="status"></small></div>
         <details id="roomLightPanel" hidden>
@@ -293,7 +298,7 @@
           </div>
           <small id="roomLightStatus" role="status"></small>
         </details>
-        <div><button id="mapForgetExplored" class="mini">Forget what heroes explored here</button></div>
+        <div id="mapForgetRow"><button id="mapForgetExplored" class="mini">Forget what heroes explored here</button></div>
         <!-- areas the DM reveals or hides by hand (reveal-areas.js) -->
         <div id="areaTools"><button id="areaReveal" class="mini" type="button" aria-pressed="false" title="Then drag a rectangle on the map: players see it as already explored.">Reveal an area</button>
           <button id="areaHide" class="mini" type="button" aria-pressed="false" title="Then drag a rectangle on the map: players see it dark, and no tokens in it.">Hide an area</button>
@@ -519,7 +524,7 @@
           <div id="mapSetupsCheckBox"><table id="mapSetupsTable"></table></div>
           <small id="mapSetupsTotal" role="status"></small></div>
       </section>
-      <section>
+      <section id="mapUploadBox">
         <h3>Upload battle map</h3>
         <form id="mapUploadForm">
           <label>Map name <input id="mapUploadName" maxlength="80" placeholder="Custom map"></label>
@@ -573,6 +578,7 @@
 <script src="/engine/map-grid.js"></script>
 <script src="grid-style.js"></script>
 <script src="app.js"></script>
+<script src="map-tab-mode.js"></script>
 <script src="grid-click-align.js"></script>
 <script src="grid-alignment.js"></script>
 <script src="ruler-core.js"></script>

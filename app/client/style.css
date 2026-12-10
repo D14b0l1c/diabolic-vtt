@@ -94,6 +94,10 @@ body:not(.dm) .dm-only { display: none; }
 #log em { font-style: normal; color: var(--dim); }
 @media (max-width: 800px) { .sh-grid, .sh-notes { grid-template-columns: 1fr; } }
 
+/* the DM's Map tab in Play or Build (map-tab-mode.js): only what is shown changes, by id, so no control moves or is renamed */
+#mapMode { display: flex; gap: 4px; } #mapMode button { flex: 1; min-width: 0; } #mapMode button.on { background: var(--accent); color: #1a0d00; }
+.tab[data-mode="play"] :is(#mapManage, #gridRowSquares, #gridRowLines, #gridAlignment, #mapEditor, #mapSetups, #mapUploadBox),
+.tab[data-mode="build"] :is(#allHere, #mapVisionStatus, #mapVisionSwitch, #mapVisionCheck, #exitSealControls, #roomLightPanel, #mapForgetRow, #areaTools, #heroPreview, #mapPinTools, #sketchTools) { display: none !important; }
 /* grid, selection, dice qty */
 .gridrow { display: flex; gap: 10px; margin-top: 4px; font-size: 12px; color: var(--dim); align-items: center; } .gridrow input[type=number] { width: 56px; padding: 2px 4px; } .gridrow select { padding: 2px 4px; }
 /* the DM's two clicks when lining the grid up: a small ring on the picture, in the colour of the preview lines */

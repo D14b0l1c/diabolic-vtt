@@ -1,0 +1,30 @@
+// Diabolic VTT - the DM's Map tab in two modes. Play shows what is used at the table (the map picker, vision, room lighting,
+// reveal and hide, See the map as, pins, sketches); Build shows the grid, the wall editor, room setups and map uploads.
+// Only what is shown changes (style.css hides by id): every control keeps its id and its handler, and switching never
+// closes an open editor or drops what is drawn in it. The choice is remembered on this screen; Play is the default.
+// When the editor opens by any way (its own button, Next room, Find in editor from Check room setups) the tab turns to Build.
+(function (root) {
+  const KEY = "dvtt-maptab-mode", MODES = ["play", "build"];
+  const valid = v => (MODES.includes(v) ? v : "play");
+  const tab = () => document.querySelector('.tab[data-tab="map"]');
+  function stored() { try { return valid(localStorage.getItem(KEY)); } catch (e) { return "play"; } }
+  function current() { const t = tab(); return valid(t && t.dataset.mode); }
+  function set(mode) {
+    mode = valid(mode);
+    const t = tab(); if (t) t.dataset.mode = mode;
+    for (const [m, id] of [["play", "mapModePlay"], ["build", "mapModeBuild"]]) {
+      const b = document.getElementById(id);
+      if (b) { b.classList.toggle("on", m === mode); b.setAttribute("aria-pressed", String(m === mode)); }
+    }
+    try { localStorage.setItem(KEY, mode); } catch (e) {}
+    return mode;
+  }
+  // map-editor.js calls this when its panel goes from closed to open
+  function editorShown() { if (current() !== "build") set("build"); }
+  for (const [m, id] of [["play", "mapModePlay"], ["build", "mapModeBuild"]]) {
+    const b = document.getElementById(id);
+    if (b) b.addEventListener("click", () => set(m));
+  }
+  set(stored());
+  root.MapTabMode = { KEY, MODES, stored, current, set, editorShown };
+})(this);

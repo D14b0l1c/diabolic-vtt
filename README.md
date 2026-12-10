@@ -111,6 +111,9 @@ Then open `http://<this computer's IP>:30001`.
 - **Scene panel (left):** the campaign tracker (clock from 7:00 PM, round n/10, unique Essences out of 5, secret trust, the 5 Alistair clues), the current room's lair note as stages you tick off, with read-aloud boxes highlighted, and a reference dropdown for the guides, story and handouts.
 - Secret DM information (hidden tokens, monster HP, trust, clues) is never sent to players' browsers.
 
+**Side panel tabs:**
+- **Map (DM): Play | Build.** Two buttons at the top of the Map tab. **Play** (the default) shows the map picker, **Send all heroes here**, the vision switch, **Room lighting**, **Forget what heroes explored here**, **Reveal / Hide an area**, **See the map as**, **Add a pin** and **Sketch on the map**. **Build** shows the map picker, the grid, **Line the grid up with the map art**, **Edit walls and lights**, **Room setups**, **Upload battle map** and **Rename / Delete uploaded map**. Each screen remembers its choice. Opening the wall editor (also through **Next room** or **Find … in editor** under **Check room setups**) turns the tab to Build; going back to Play only hides the editor's controls, and the drawing stays open and unsaved work is kept.
+
 **Phones and tablets:** on narrow screens the sidebar becomes a slide-up **☰ Menu** and the DM's scene panel slides in from the left. Pinch to zoom, drag with two fingers to pan, tap the map to teleport a selected token, and press and hold a token for its menu. A link like `http://<IP>:30001/?join=player&name=Hero` (or `join=dm`) skips the join screen.
 
 **Rulebooks (optional):** put your own rulebook PDFs in a folder and point `DVTT_BOOKS` at it in a local `.env` file (for example `DVTT_BOOKS=/path/to/books`). They are mounted read-only and listed for everyone under **Party > Rulebooks**. Books are never part of this repo; `.env` and `books/` are git-ignored.
