@@ -1,6 +1,6 @@
 # Eldrivar, the First Keeper of Christmas (the Head Elf)
 
-> Named Eldrivar in [[The Chronicles of the First Keeper]] (proposed lore). Role as the oldest elf who used his last magic to summon the heroes is established. Appearance: artwork approved (see [[Gallery]]).
+> Named Eldrivar in [[The Chronicles of the First Keeper]]; name established, owner-approved 2026-12-10. Role as the oldest elf who used his last magic to summon the heroes is established. Appearance: artwork approved (see [[Gallery]]).
 
 ## Identity (latest)
 

@@ -26,7 +26,7 @@ The owner approved all recommendations from the campaign planning discussion for
 - Manuscripts 09 onward, their DM references and reading rewards (see the manuscript table below).
 - Library discovery: the owner's d20 + d10 roll with discovery numbers, rarity tiers, duplicates, and the d6 Library of Whispers kept for enchanted-book events — [[Library Discovery Roll]] (the owner's dice rule; owner approved the recommendations 2026-12-10).
 - Artwork policy: every campaign image is newly generated for this campaign; no stock, sourced, traced or copied art. Existing campaign art may be used as a consistency reference.
-- Head Elf name: Eldrivar stays the working name; the name itself awaits the owner's explicit confirmation (recommendation of the planning discussion).
+- Head Elf name: **Eldrivar**, the First Keeper of Christmas (established, owner-approved 2026-12-10).
 
 ## Manuscripts (11 / 30 drafted)
 | # | Manuscript | Status |
@@ -64,7 +64,7 @@ Art provenance check (2026-12-10): asked whether any image given during planning
 Status: "These are not yet finalized or playtested."
 
 ## Other proposed (not final)
-- Eldrivar's name, age, vows, journal and former abilities.
+- Eldrivar's age, vows, journal and former abilities (name established 2026-12-10).
 - Guardians' original identities, Head Elf apprenticeship, Santa's celestial origins.
 - Five primordial orders, [[Crown of Eternal Frost]], primordial creature ancestry, three forbidden practices.
 - Joint authorship of the Testament, relic materials, virtue demonstrations, four-stage mastery.
@@ -105,9 +105,7 @@ Work added during the finishing pass. Planning recommendations are established (
 
 ## Questions for the owner
 
-Only items the planning discussion cannot settle.
-
-1. Head Elf name: confirm Eldrivar or choose another name. Planning recommendation: keep Eldrivar as the working name, with the title The First Keeper of Christmas, until the owner confirms it.
+Only items the planning discussion cannot settle, each with its recommendation. None open.
 
 ## Pending artwork
 

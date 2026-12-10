@@ -6,13 +6,13 @@ artwork: approved (full body, close-up portrait, summoning the heroes)
 
 # The Head Elf — The First Keeper of Christmas
 
-> Name: **to be decided.** The title "The First Keeper of Christmas" is a proposed suggestion.
+> Name: **Eldrivar**, the First Keeper of Christmas (established, owner-approved 2026-12-10). See [[Eldrivar]].
 
 The oldest and most powerful elf in the North Pole. He has served Santa for centuries and is the campaign's primary friendly NPC and guide.
 
 | Attribute | Description |
 |---|---|
-| Name | To be determined |
+| Name | Eldrivar |
 | Race | Ancient Christmas Elf |
 | Role | Head Elf and keeper of Christmas magic |
 | Alignment | Lawful Good |
@@ -40,6 +40,5 @@ The Head Elf is neither deceptive nor secretly working with Morvanna. His readin
 
 ## To develop
 
-- Name
 - History with Santa
 - Extent of his magic before and after summoning the heroes
