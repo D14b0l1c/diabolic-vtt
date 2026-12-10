@@ -119,10 +119,12 @@ function renderClock() {
 }
 
 // ---------- sidebar tabs ----------
+// A tab this screen does not have (a DM-only tab on a player's screen, or a stored name from an older layout) falls back to
+// the role's first tab: Map for the DM, My hero for a player.
 function showTab(name) {
-  if (!isDM() && name === "map") name = "party";
-  if (!document.querySelector(`#tabs button[data-tab="${name}"]`)) name = isDM() ? "map" : "party";
-  document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.tab === name));
+  const buttons = [...document.querySelectorAll("#tabs button")];
+  if (!buttons.some(b => b.dataset.tab === name && (isDM() || !b.classList.contains("dm-only")))) name = isDM() ? "map" : "party";
+  buttons.forEach(b => { const on = b.dataset.tab === name; b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on)); });
   document.querySelectorAll("aside .tab").forEach(t => t.hidden = t.dataset.tab !== name);
   localStorage.setItem("dvtt-tab", name);
   if (name === "chat") { for (const u of [$("#unread"), $("#unread2")]) { u.hidden = true; u.textContent = ""; } $("#log").scrollTop = 1e9; }

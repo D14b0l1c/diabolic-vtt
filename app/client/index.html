@@ -194,6 +194,7 @@
     <nav id="tabs">
       <button data-tab="party"><span class="dm-only">Characters</span><span class="player-only">My hero</span></button>
       <button data-tab="map" class="dm-only">Map</button>
+      <button data-tab="tokens">Tokens</button>
       <button data-tab="chat">Chat <span id="unread" hidden></span></button>
     </nav>
 
@@ -236,12 +237,6 @@
       <section class="dm-only" data-kind="hero">
         <h3>Online</h3>
         <div id="online"></div>
-      </section>
-      <section class="player-only player-more">
-        <h3>Tokens</h3>
-        <div id="palettePlayer"></div>
-        <label class="upload">Make a token from a picture
-          <input type="file" id="uploadPlayer" accept="image/png,image/jpeg,image/webp,image/gif"></label>
       </section>
       <section class="dm-only" data-kind="monster">
         <h3>Monsters</h3>
@@ -551,12 +546,6 @@
         <button id="initRoll" class="mini">Roll initiative for everyone here</button>
         <button id="removeDefeated" class="mini" title="Take the monsters at 0 HP in this room off the map. Heroes, NPCs and companions stay.">Remove defeated monsters</button>
       </section>
-      <section>
-        <h3>Tokens <small>(click to place)</small></h3>
-        <div id="palette"></div>
-        <label class="upload">Make a token from a picture
-          <input type="file" id="upload" accept="image/png,image/jpeg,image/webp,image/gif"></label>
-      </section>
     </div>
 
     <div class="tab chat" data-tab="chat">
@@ -572,6 +561,21 @@
       </div>
       <select id="chan"><option value="public">Public message</option></select>
       <form id="say"><input id="msg" placeholder="Message, or /r 2d6+3" autocomplete="off"></form>
+    </div>
+
+    <div class="tab" data-tab="tokens" hidden>
+      <section class="player-only">
+        <h3>Tokens <small>(click to place)</small></h3>
+        <div id="palettePlayer"></div>
+        <label class="upload">Make a token from a picture
+          <input type="file" id="uploadPlayer" accept="image/png,image/jpeg,image/webp,image/gif"></label>
+      </section>
+      <section class="dm-only">
+        <h3>Tokens <small>(click to place)</small></h3>
+        <div id="palette"></div>
+        <label class="upload">Make a token from a picture
+          <input type="file" id="upload" accept="image/png,image/jpeg,image/webp,image/gif"></label>
+      </section>
     </div>
   </aside>
 </div>
