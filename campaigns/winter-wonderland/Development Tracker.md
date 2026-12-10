@@ -1,9 +1,9 @@
 # Development Tracker
 
-> State of the campaign as of the last turn of the chat.
+> State of the campaign as of the latest update.
 
-## Established (by the user's direction)
-- Title: Winter Wonderland: A Not So Silent Night (from the Diabolic VTT README,).
+## Established (approved direction)
+- Title: Winter Wonderland: A Not So Silent Night (from the Diabolic VTT README).
 - Witch curses Santa and banishes him to an unknown realm; nobody knows he is cursed.
 - The witch looks like the final boss; Santa must be summoned back; Cursed Santa is the true final boss.
 - The oldest elf used his last magic to summon heroes from different realms; he knows the ritual from studying ancient texts.
@@ -13,7 +13,7 @@
 - Items are found in parts of the village, guarded by creatures of their element with emotion powers.
 - Village laid out as a pentacle: Library, Workshop, Barn, Santa's House + Hall of Silent Bells on the points, Sanctum of the First Star at the center, roads forming circle and star (approved).
 - Everything must be original art, with original names and titles.
-- Visual references approved: Cursed Santa (first Santa,), Head Elf, Morvanna, relic design 2.
+- Visual references approved: Cursed Santa (first Santa), Head Elf, Morvanna, relic design 2.
 
 ## Manuscripts (8 / 30 drafted)
 | # | Manuscript | Status |
@@ -54,7 +54,7 @@ Status: "These are not yet finalized or playtested."
 - Library zones, research table, d6 Library of Whispers, Celestial Vault puzzle, Astravex encounter, Star of Hope mastery.
 - Monster and guardian names, 30-book catalog, Santa stat block.
 
-## Roadmap from the chat
+## Roadmap
 | Item | Status |
 |---|---|
 | Campaign premise and storyline | Established |
@@ -62,7 +62,7 @@ Status: "These are not yet finalized or playtested."
 | Pentacle village layout | Approved |
 | Five relics and corrupted weapons | Established |
 | 20 elemental monsters and guardians | Concept artwork created |
-| Obsidian campaign package | Created ( ZIP, not downloaded) |
+| Obsidian campaign package | Created (ZIP, not downloaded) |
 | Campaign progression and village exploration | Recommended next step |
 | Unique building encounters and puzzles | Pending |
 | Ancient books and magical knowledge | 8 of 30 drafted |
@@ -76,17 +76,17 @@ Status: "These are not yet finalized or playtested."
 Library location still to do: overhead library battle map, 30 covers, full book contents, four monster illustrations and tokens, level 1-20 stat blocks, Astravex's full encounter, Star of Hope final abilities.
 
 ## Open contradictions
-1. Title:  called it "A Not So Silent Christmas";  confirmed the repo title "Winter Wonderland: A Not So Silent Night" (used here).
-2. Santa stat block:  (Large celestial, AC 13, STR 16, DEX 10, Chains of the Naughty, 1-20 scaling table) vs  (Large humanoid, AC 15, STR 18, DEX 12, Chain Strike).  is treated as current; the level 1-20 scaling table only exists for the  build. Lore makes Nicholas a "celestial traveler", which fits 's creature type better.
-3. Santa's chain weapon has four names: Chains of the Naughty, Chains of the Forsaken and Chains of Avarice, Chains of Greed (corrupted Gift of Generosity,).
+1. Title: an early draft called it "A Not So Silent Christmas"; the repo title "Winter Wonderland: A Not So Silent Night" was later confirmed (used here).
+2. Santa stat block: the second-Santa draft (Large celestial, AC 13, STR 16, DEX 10, Chains of the Naughty, 1-20 scaling table) vs the first-Santa baseline (Large humanoid, AC 15, STR 18, DEX 12, Chain Strike). The first-Santa baseline is treated as current; the level 1-20 scaling table only exists for the second-Santa build. Lore makes Nicholas a "celestial traveler", which fits the second-Santa draft's creature type better.
+3. Santa's chain weapon has four names: Chains of the Naughty, Chains of the Forsaken and Chains of Avarice, Chains of Greed (corrupted Gift of Generosity).
 4. How the relics get corrupted: exposure to Santa's cursed spirit, Morvanna's ashes infusing them, the curse inverting their emotional resonance, the village ley network letting the curse reach them. Not reconciled.
-5. Districts:  had five elemental districts (Celestial Sanctuary, District of Endless Bells, Eternal Hearth, Grand Workshop, Frozen Heart Gardens);  replaced them with landmarks.  suggested the Barn for Air and House for Fire or Love;  set Bell Hall = Air and Barn = Water/Love, and said the water creatures (Frostbound Nymphs, Frozen Heart Gardens theme) may need redesign for the barn.
+5. Districts: an early draft had five elemental districts (Celestial Sanctuary, District of Endless Bells, Eternal Hearth, Grand Workshop, Frozen Heart Gardens); a later revision replaced them with landmarks. One proposal put the Barn for Air and House for Fire or Love; a later revision set Bell Hall = Air and Barn = Water/Love, and noted that the water creatures (Frostbound Nymphs, Frozen Heart Gardens theme) may need redesign for the barn.
 6. Head Elf race: "Ancient Christmas Elf" vs "Ancient Winter Elf".
 7. Eldrivar's journal says he suspected Morvanna before summoning the heroes, while the same manuscript says he was unaware of her resentment.
-8. Book list:  had "The Archives of the Forgotten" (lost civilizations), missing from the  catalog (which has "The Forgotten Kingdoms of Winter").  said the Chronicles of the First Winter or Before the First Christmas cover "the history of Santa and Morvanna"; as written, Before the First Christmas covers the world before Santa.
-9. Vault location:  recommended a standalone private vault;  switched to campaigns/winter-wonderland inside the diabolic-vtt checkout, excluded via.git/info/exclude; the  package used a different folder set (DM Secrets, Library, Mechanics, Relics)  (Handouts, DM Guide, Magic and Items).
-10.  refers to "the remaining five major locations" after the library, but only four other landmarks plus the Sanctum exist.
+8. Book list: one version of the list had "The Archives of the Forgotten" (lost civilizations), missing from another version of the catalog (which has "The Forgotten Kingdoms of Winter"). One note said the Chronicles of the First Winter or Before the First Christmas cover "the history of Santa and Morvanna"; as written, Before the First Christmas covers the world before Santa.
+9. Vault location: a standalone private vault was first recommended; the notes later moved to campaigns/winter-wonderland inside the diabolic-vtt checkout, excluded via .git/info/exclude; the exported packages used different folder sets (DM Secrets, Library, Mechanics, Relics in one; Handouts, DM Guide, Magic and Items in the other).
+10. One draft refers to "the remaining five major locations" after the library, but only four other landmarks plus the Sanctum exist.
 
 ## Capture notes
-- 's answer stops mid-table ("Active seal / Empowerment") in the rendered page.
-- Image-only turns (11, 16, 20, 28-32, 36, 37) contain no text; see [[Gallery]].
+- One captured draft stops mid-table ("Active seal / Empowerment") in the rendered page.
+- Some captured entries were image-only and contain no text; see [[Gallery]].

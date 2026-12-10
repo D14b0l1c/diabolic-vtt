@@ -41,7 +41,7 @@ The Head Elf remains at the central Sanctum as a guide and source of knowledge.
 
 ## Earlier version
 
- five-act structure:
+Earlier five-act structure:
 
 Campaign structure
 

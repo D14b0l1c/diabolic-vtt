@@ -108,7 +108,7 @@ Proposed campaign assets
 
 All five titles are proposed additions. The Head Elf's knowledge coming from his study of ancient texts is now an established part of the storyline.
 
-## Required components (Codex,)
+## Required components (Codex)
 
 Book V — Reversing a Banishment
 

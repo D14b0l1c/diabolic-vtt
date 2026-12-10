@@ -98,7 +98,7 @@ True final boss: Santa wielding the five corrupted sacred relics that the heroes
 
 ## Earlier version
 
- version (based on the 'second Santa' concept; superseded when the user chose the first Santa):
+Earlier version (based on the 'second Santa' concept; superseded when the first Santa was chosen):
 
 For Winter Wonderland: A Not So Silent Night, I would use the second Santa concept—the corrupted, frost-infused Santa with chains, dark armor, and supernatural Christmas magic—as the foundation for his true final boss form.
 
@@ -241,7 +241,7 @@ Active seal
 
 Empowerment
 
- concept (Santa Claus — The Forsaken Father of Christmas):
+Earlier concept (Santa Claus — The Forsaken Father of Christmas):
 
 Potential true final boss
 

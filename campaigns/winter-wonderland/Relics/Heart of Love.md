@@ -1,7 +1,5 @@
 # Heart of Love
 
->
-
 | Element | Virtue | Corrupted form (DM only) | Relic manuscript (not yet written) | Guardian | Location |
 |---|---|---|---|---|---|
 | Water | Love | [[Corrupted Weapons\|Heart of Hatred]] | The Chronicles of the Sacred Heart | [[Crysalith]] | [[Starlit Reindeer Barn]] |

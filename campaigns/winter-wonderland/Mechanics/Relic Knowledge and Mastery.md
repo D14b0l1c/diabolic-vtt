@@ -58,8 +58,6 @@ The heroes lose the weapons, but they do not lose the knowledge of how those wea
 
 ## Earlier version
 
- version:
-
 That makes the five sacred relics more than just quest items. The heroes can wield Santa's relics throughout the campaign, but they must discover how to unlock their magical properties.
 
 This also makes the final encounter more personal because the party will eventually face the same powers they learned to wield.

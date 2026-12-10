@@ -117,7 +117,7 @@ Unlike the witch and cursed Santa, he will serve as the campaign's primary frien
 
 ## Earlier version
 
- profile, before he was named:
+Profile from before he was named:
 
 | Attribute | Description |
 |---|---|
@@ -131,4 +131,4 @@ Unlike the witch and cursed Santa, he will serve as the campaign's primary frien
 | Knowledge of Santa's curse | Unaware |
 | Campaign role | Quest giver and guide |
 
- title table: Head Elf — name pending — The First Keeper of Christmas.
+Earlier title table: Head Elf — name pending — The First Keeper of Christmas.

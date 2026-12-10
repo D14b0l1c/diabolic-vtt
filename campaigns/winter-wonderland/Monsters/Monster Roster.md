@@ -1,6 +1,6 @@
 # Monster Roster (20 district creatures + 2 bosses)
 
-> Creature and guardian names proposed. Note:  grouped them by the original five districts;  reassigned the districts to the pentacle landmarks (see [[Development Tracker]] open contradictions). Concept art generated.
+> Creature and guardian names proposed. Note: the roster was first grouped by the original five districts; the districts were later reassigned to the pentacle landmarks (see [[Development Tracker]] open contradictions). Concept art generated.
 
 1. The Celestial Sanctuary
 

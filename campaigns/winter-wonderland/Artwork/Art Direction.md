@@ -71,7 +71,7 @@ Characters, monsters, weapons, relics, locations, and encounters all get campaig
 
 Every location gets its own name, battle map, environmental traits, and unique encounter mechanics.
 
-## Asset status (as of the end of the chat)
+## Asset status (as of the latest update)
 
 | Asset | Status |
 |---|---|

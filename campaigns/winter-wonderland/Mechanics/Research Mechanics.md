@@ -41,7 +41,7 @@ Roll to determine what happens when a hero disturbs an enchanted manuscript.
 
 ## Earlier version
 
- research DCs:
+Earlier research DCs:
 
 7. Research mechanics
 

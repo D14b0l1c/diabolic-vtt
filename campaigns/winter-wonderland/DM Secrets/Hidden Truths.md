@@ -1,6 +1,6 @@
 # Hidden Truths — DM Only
 
-Collected from every "DM only" section of the planning chat. Keep all of this out of player-facing notes and handouts.
+Collected from every "DM only" section of the planning notes. Keep all of this out of player-facing notes and handouts.
 
 ## Santa is cursed
 

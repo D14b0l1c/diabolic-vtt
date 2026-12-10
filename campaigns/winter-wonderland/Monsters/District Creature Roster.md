@@ -1,6 +1,6 @@
 # District Creature Roster
 
-> Proposed names and powers. Concept art exists as one concept sheet per district (generated in chat); individual art, tokens and stat blocks are still to make. Which approved village point each group guards is undecided (see [[Village Layout]]).
+> Proposed names and powers. Concept art exists as one concept sheet per district; individual art, tokens and stat blocks are still to make. Which approved village point each group guards is undecided (see [[Village Layout]]).
 
 Since Santa's disappearance, the creatures of each district have turned hostile, wielding corrupted versions of their element's emotion. 15 regular creatures + 5 guardian bosses = 20 district monsters.
 

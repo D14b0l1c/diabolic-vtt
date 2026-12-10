@@ -117,7 +117,3 @@ This will establish the ancient civilizations surrounding Winter Wonderland, aba
 New proposed additions: Vaelthorin, elemental Leystones, the underground magical network, and the optional Leyline Restoration mechanic. These are not yet finalized or playtested.
 
 Individual manuscript covers remain pending.
-
----
-
-(End of conversation as captured: 49 turns.)

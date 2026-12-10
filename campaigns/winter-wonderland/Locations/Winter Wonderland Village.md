@@ -127,7 +127,7 @@ The Head Elf remains at the central Sanctum as a guide and source of knowledge.
 
 ## Earlier version
 
- recommendation:
+Earlier recommendation:
 
 Yes — that layout works really well for this campaign.
 
@@ -277,7 +277,7 @@ what relic belongs where,
 which monsters guard each district,
 and a clean travel flow through the village.
 
- five elemental districts (Celestial Sanctuary, District of Endless Bells, Eternal Hearth, Grand Workshop, Frozen Heart Gardens): see [[Monster Roster]] for the full district text.
+The original five elemental districts (Celestial Sanctuary, District of Endless Bells, Eternal Hearth, Grand Workshop, Frozen Heart Gardens): see [[Monster Roster]] for the full district text.
 
 Winter Wonderland: A Not So Silent Night
 The Five Districts of the North Pole

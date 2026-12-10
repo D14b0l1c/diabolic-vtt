@@ -69,7 +69,7 @@ Usage limits, action costs, and healing amounts will be finalized during balanci
 
 ## Earlier version
 
- list:
+Earlier list:
 
 The Five Relics of Christmas
 

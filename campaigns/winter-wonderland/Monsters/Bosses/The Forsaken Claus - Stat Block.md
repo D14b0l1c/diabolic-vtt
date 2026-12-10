@@ -98,4 +98,4 @@ Level-gated abilities:
 | 19 | The Fivefold Curse |
 | 20 | The Death of Christmas |
 
-Draft section 6, "The Pentacle of Corruption" (each active point gives Santa an extra supernatural advantage), was cut off in the chat after its table header. To write.
+Draft section 6, "The Pentacle of Corruption" (each active point gives Santa an extra supernatural advantage), was cut off after its table header. To write.
