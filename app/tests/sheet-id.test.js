@@ -7,6 +7,10 @@ const crypto = require("node:crypto");
 const server = fs.readFileSync(path.join(__dirname, "../server.js"), "utf8");
 const client = fs.readFileSync(path.join(__dirname, "../client/lair-groups.js"), "utf8");
 
+// the page's own reader of a refused request (app.js), which the dialog uses
+const appSource = fs.readFileSync(path.join(__dirname, "../client/app.js"), "utf8");
+const refusalText = vm.runInNewContext(appSource.slice(appSource.indexOf("async function refusalText(r)"), appSource.indexOf("\n}\n", appSource.indexOf("async function refusalText(r)")) + 3) + "refusalText", {});
+
 test("sheet IDs are generated for missing or non-string IDs and valid IDs survive edits", () => {
   const source = server.slice(server.indexOf("const num ="), server.indexOf("// ---------- scaling ("));
   const cleanSheet = vm.runInNewContext(source + "\ncleanSheet", { crypto, require: p => require(path.resolve(__dirname, "..", p)) });
@@ -43,7 +47,7 @@ test("lair group dialog displays the server rejection and re-enables its button"
     "#lairGroupStatus": status, "#lairGroupOpen": button
   };
   vm.runInNewContext(client, {
-    $: selector => elements[selector], isDM: () => true,
+    $: selector => elements[selector], isDM: () => true, refusalText,
     catalog: { maps: [{ url: map, note: "note" }], monsters: [{ name: "Creature", lair: "note" }] },
     state: {}, confirm: () => true,
     send: async () => ({ ok: false, text: async () => "Unknown hero" }),

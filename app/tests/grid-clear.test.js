@@ -58,7 +58,7 @@ test("valid grid values and existing numeric bounds remain unchanged; only DM ma
     assert.equal(f.state.grid[f.map], expected);
     assert.equal(f.field.value, expected);
   }
-  f.act({ type: "grid", role: "player", who: "Hero", url: f.map, cols: 0 });
+  assert.throws(() => f.act({ type: "grid", role: "player", who: "Hero", url: f.map, cols: 0 }), /Only the DM can do that/); // a player is refused
   assert.equal(f.state.grid[f.map], 120);
   f.act({ type: "grid", role: "dm", who: "DM", url: "/unknown", cols: 20 });
   assert.equal(Object.hasOwn(f.state.grid, "/unknown"), false);

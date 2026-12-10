@@ -102,7 +102,7 @@ The tabletop service reads these optional settings (milliseconds):
 - Ollama runs on your own computer or LAN. Prompts and answers do not leave it; the service is started with `OLLAMA_NO_CLOUD=1`, so it does not use cloud models.
 - The only internet traffic is downloading the image and the models you choose.
 - Players never see the walkthrough, the prompts or the answers. The routes answer only the connected DM's screen and nothing is broadcast.
-- The DM role works on the honor system (anyone can join as DM), so anyone who can open the tabletop as DM can use this walkthrough. Run it only on a network you trust.
+- The DM role works on the honor system (anyone can join as DM) unless the server is started with a `DM_PASSPHRASE`, so anyone who can open the tabletop as DM can use this walkthrough. Run it only on a network you trust.
 
 ## Keeping and removing models
 

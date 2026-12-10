@@ -35,6 +35,8 @@ async function hall(t, options) {
 }
 const DEN = [2, 4, 2, 2]; // the four squares the two monsters on the left stand in
 
+const DM_REFUSED = [403, JSON.stringify({ error: { code: "DM_REQUIRED", message: "Only the DM can do that." } })]; // a DM action from a player
+
 test("a hide patch is dark for a player who would see it, and its tokens, sheets and initiative lines are withheld", async t => {
   const f = await hall(t);
   const { one, two, table } = await f.players();
@@ -167,7 +169,7 @@ test("players are refused, as for the DM's other actions, and are never sent the
   await f.sync(one, f.watcher);
   const before = view(one), from = f.watcher.raw.length;
   for (const a of [{ type: "revealAreaAdd", map: HALL, patch: patch("reveal", 0, 0, 20, 20) }, { type: "revealAreaRemove", map: HALL, index: 0 }, { type: "revealAreasClear", map: HALL }])
-    assert.deepEqual(await f.action(a, "Player One", "player"), [204, ""], a.type);
+    assert.deepEqual(await f.action(a, "Player One", "player"), DM_REFUSED, a.type);
   await f.sync(one, f.watcher);
   assert.deepEqual(f.watcher.state().revealAreas, { [HALL]: [patch("reveal", 17, 4)] });
   assert.equal(since(f.watcher, from).includes('"type":"state"'), false, "nothing was sent for them");

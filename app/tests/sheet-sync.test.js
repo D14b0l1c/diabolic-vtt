@@ -19,6 +19,7 @@ const server = read("server.js");
 const plain = v => JSON.parse(JSON.stringify(v));
 const between = (from, to) => { const i = server.indexOf(from), j = server.indexOf(to, i); assert.ok(i >= 0 && j > i, "marker: " + from); return server.slice(i, j); };
 const appRequire = p => require(path.resolve(app, p));
+const { actionHeaders } = require("./server-test-kit.js"); // actions carry the sender's connection, as the page sends them
 const srd = Object.fromEntries(["weapons", "armor", "gear", "tools", "packs", "magic-items", "spells", "feats", "conditions"].map(f => [f, JSON.parse(read("catalogs/srd-5.1/" + f + ".json"))]));
 const catalogs = BuildSheet.catalogsFor(srd, []);
 
@@ -469,7 +470,7 @@ test("the running server: sheets from an older save get a revision, and a stale 
       ac.abort();
       return JSON.parse(text.slice(text.indexOf("data: ") + 6, text.indexOf("\n\n"))).state.sheets.find(s => s.id === "hero-old1");
     };
-    const post = async a => { const r = await fetch(base + "/api/action", { method: "POST", body: JSON.stringify(a) }); return [r.status, r.headers.get("content-type"), await r.text()]; };
+    const post = async a => { const r = await fetch(base + "/api/action", { method: "POST", headers: await actionHeaders(base, a.role, a.who), body: JSON.stringify(a) }); return [r.status, r.headers.get("content-type"), await r.text()]; };
     const open = await sheetNow();
     assert.deepEqual([open.rev, open.hp], [1, 9], "players are sent the revision with the sheet");
     assert.deepEqual(await post({ type: "sheetHp", who: "DM", role: "dm", id: "hero-old1", mode: "damage", amount: 4 }), [204, null, ""]);

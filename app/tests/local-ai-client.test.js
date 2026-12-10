@@ -147,7 +147,7 @@ function page({ role = "dm" } = {}) {
   const ctx = vm.createContext({
     console, setTimeout: () => 0, navigator: {}, globalThis: null,
     document: { getElementById: id => ({ localAi: box, localAiBody: body })[id] || null, createElement: tag => new El(tag) },
-    me: { role, name: "Test DM" }, isDM: () => role === "dm",
+    me: { role, name: "Test DM" }, connection: "test-connection", isDM: () => role === "dm",
     fetch: async (url, o = {}) => { requests.push({ url, o }); return { status: 200, json: async () => OK }; },
   });
   ctx.globalThis = ctx;

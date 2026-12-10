@@ -61,7 +61,7 @@ function previewAlignment(){
 async function saveGridAlignment(reset){
   if(!alignmentControls())return;
   const url=viewMap(), status=$("#gridAlignmentStatus");
-  const headers={"X-Role":me.role,"X-Name":me.name,"Content-Type":"application/json"};
+  const headers={"X-Role":me.role,"X-Name":me.name,"X-Connection":connection,"Content-Type":"application/json"};
   $("#gridAlignmentSave").disabled=$("#gridAlignmentReset").disabled=true;
   const editor=typeof MapEditorPanel==="object"?MapEditorPanel:null;
   const ownAlignment=editor?.beginAlignment?.(url);

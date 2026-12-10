@@ -76,7 +76,7 @@
     const c=controller({
       fetch:(u,o)=>fetch(u,o),
       // me: the page's own (app.js), a global of the page's scripts
-      headers:()=>{const m=typeof me==="object"&&me?me:{};return {"X-Role":m.role||"","X-Name":m.name||""};},
+      headers:()=>{const m=typeof me==="object"&&me?me:{};return {"X-Role":m.role||"","X-Name":m.name||"","X-Connection":typeof connection==="string"?connection:""};},
       confirm:t=>window.confirm(t),
       save:(name,blob)=>{const a=doc.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;doc.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1000);},
       render(){

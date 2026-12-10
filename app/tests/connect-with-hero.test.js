@@ -11,6 +11,7 @@ const http = require("node:http");
 const path = require("node:path");
 const { spawn } = require("node:child_process");
 const { once } = require("node:events");
+const { actionHeaders } = require("./server-test-kit.js"); // actions carry the sender's connection, as the page sends them
 
 const app = path.join(__dirname, "..");
 const DM = { "X-Role": "dm", "X-Name": "Test DM" };
@@ -55,7 +56,7 @@ async function fixture(t, { vision = true } = {}) {
     fs.rmSync(root, { recursive: true, force: true });
   });
   const f = { base, data, file: path.join(data, "state.json") };
-  f.action = async (a, who = "Test DM", role = "dm") => { const r = await fetch(base + "/api/action", { method: "POST", body: JSON.stringify({ who, role, ...a }) }); return [r.status, await r.text()]; };
+  f.action = async (a, who = "Test DM", role = "dm") => { const r = await fetch(base + "/api/action", { method: "POST", headers: await actionHeaders(base, role, who), body: JSON.stringify({ who, role, ...a }) }); return [r.status, await r.text()]; };
   f.dm = async a => { const [status, text] = await f.action(a); assert.ok(status === 204 || status === 200, a.type + ": " + status + " " + text); };
   f.config = async body => {
     const r = await fetch(base + "/api/map-configuration", { method: "POST", headers: { ...DM, "Content-Type": "application/json" }, body: JSON.stringify(body) });
@@ -126,7 +127,7 @@ test("a screen that connects with its hero is sent that hero's view in its very 
   await f.shown({ Table: null, "Player One": "hero-00a", "Player Two": "hero-00b", Visitor: "hero-00b" });
   // the hello itself says nothing new about it
   assert.deepEqual(Object.keys(one.hello), ["type", "you", "catalog", "state"]);
-  assert.deepEqual(one.hello.you, { name: "Player One", connection: one.id });
+  assert.deepEqual(one.hello.you, { name: "Player One", connection: one.id, dm: false });
   // the playing action works as before: the page sends the same hero again after the hello, then another, then none
   assert.deepEqual(await one.play("hero-00a"), [204, ""]);
   await f.shown({ Table: null, "Player One": "hero-00a", "Player Two": "hero-00b", Visitor: "hero-00b" });
@@ -238,7 +239,7 @@ test("the page puts the remembered hero in the address it connects to, a player'
   const run = (role, stored, guest) => {
     const store = { "dvtt-play": stored };
     const context = { me: { role, name: "Player One", guest }, deviceId: () => "device-1", window: {},
-      localStorage: { getItem: k => (k in store && store[k] != null ? store[k] : null) }, EventSource: function (url) { urls.push(url); } };
+      localStorage: { getItem: k => (k in store && store[k] != null ? store[k] : null) }, sessionStorage: { getItem: () => null }, EventSource: function (url) { urls.push(url); } };
     require("node:vm").runInNewContext(source.slice(start, end) + "}\nconnect();", context);
     return urls.at(-1);
   };

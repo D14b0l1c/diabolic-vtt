@@ -11,7 +11,7 @@ function hazardSaveControls(row,info){
   button.disabled=true;
   try{
    const r=await send({type:"encounterRequest",hazardId:info.id,ability:ability.value,dc:dc.value});
-   if(!r.ok)throw Error(await r.text());
+   if(!r.ok)throw Error(await refusalText(r));
    status.textContent=" Save requested.";
   }catch(e){status.textContent=" "+e.message;button.disabled=false;}
  };

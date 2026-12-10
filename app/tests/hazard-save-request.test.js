@@ -13,7 +13,7 @@ test("hazard prompt lets the DM request a save from the correct hero only, with 
  assert.match(prompts()[0].text,/Private pit/);
  assert.deepEqual(one.state().encounterRolls,[]);
  const request={type:"encounterRequest",hazardId:info.id,ability:"dex",dc:15,sheetId:"hero-00b",bonus:99,label:"Private pit"};
- assert.equal((await f.action(request,"Player One","player"))[0],400);
+ assert.equal((await f.action(request,"Player One","player"))[0],403); // a player is refused
  assert.equal((await f.action({...request,ability:"bad"}))[0],400);
  assert.equal((await f.action({...request,dc:41}))[0],400);
  assert.equal((await f.action(request))[0],204);

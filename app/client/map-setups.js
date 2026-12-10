@@ -293,7 +293,7 @@
   const save=$("#mapSetupsSave"),pick=$("#mapSetupsFile"),summary=$("#mapSetupsSummary"),load=$("#mapSetupsLoad"),status=$("#mapSetupsStatus");
   if(!save||!pick||!summary||!load||!status)return;
   const dm=()=>typeof isDM==="function"&&isDM();
-  const headers=()=>({"X-Role":me.role,"X-Name":me.name});
+  const headers=()=>({"X-Role":me.role,"X-Name":me.name,"X-Connection":connection});
   const editor=()=>{const p=typeof MapEditorPanel==="object"&&MapEditorPanel;return {open:!!(p&&p.session),dirty:!!(p&&typeof p.dirty==="function"&&p.dirty())};};
   let chosen=null,turn=0; // chosen: {text, check} of the file whose summary is shown, when it has something to load
   function show(text,check){
@@ -618,7 +618,7 @@
             go.disabled=true;note.textContent="";
             try{
               // Findings are positional references: recheck before using one.
-              const r=await fetch("/api/map-setups/status",{headers:{"X-Role":me.role,"X-Name":me.name}});
+              const r=await fetch("/api/map-setups/status",{headers:{"X-Role":me.role,"X-Name":me.name,"X-Connection":connection}});
               if(!r.ok)throw Error(await r.text());
               const answer=await r.json(),current=answer.maps?.find(m=>m.map===room.map);
               if(!current?.findings?.some(x=>x.code===f.code&&x.kind===f.kind&&x.index===f.index&&x.message===f.message)){
@@ -684,7 +684,7 @@
     if(!(typeof isDM==="function"&&isDM())||check.disabled)return;
     check.disabled=true;clearAll();table.replaceChildren();total.textContent="";
     try{
-      const r=await fetch("/api/map-setups/status",{headers:{"X-Role":me.role,"X-Name":me.name}});
+      const r=await fetch("/api/map-setups/status",{headers:{"X-Role":me.role,"X-Name":me.name,"X-Connection":connection}});
       if(!r.ok)throw Error(await r.text());
       draw(await r.json());
     }catch(e){table.replaceChildren();total.textContent="Could not check the room setups: "+e.message;}

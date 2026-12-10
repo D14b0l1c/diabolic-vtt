@@ -1554,7 +1554,7 @@ function page(srv, role, storage) {
     addEventListener(type, fn) { (document.listeners[type] = document.listeners[type] || []).push(fn); } };
   const window = { localStorage: storage, listeners: {}, addEventListener(type, fn) { (window.listeners[type] = window.listeners[type] || []).push(fn); } };
   const map = { url: URL_START, name: "00 Start", cols: 20 };
-  const ctx = vm.createContext({ $, document, window, navigator:{clipboard:{writeText:async text=>{ctx.copied=text;}}}, console, me: { role, name: "Test DM" }, isDM: () => ctx.me.role === "dm", viewMap: () => map.url,
+  const ctx = vm.createContext({ $, document, window, navigator:{clipboard:{writeText:async text=>{ctx.copied=text;}}}, console, me: { role, name: "Test DM" }, connection: "test-connection", isDM: () => ctx.me.role === "dm", viewMap: () => map.url,
     catalog: { maps: [map] }, W: () => 1000, Hh: () => 500, cols: () => 20, fetch: srv.fetch, confirm: text => { asked.push(text); return true; },
     setTimeout: fn => { timers.push(fn); return timers.length; }, sel: "token-1", renderTokens() { ctx.rendered = (ctx.rendered || 0) + 1; }, drawGrid() {} });
   // the scripts index.html gives the page, in its order (those the map tools need)

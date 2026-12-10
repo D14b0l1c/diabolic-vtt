@@ -146,6 +146,6 @@ A campaign kept in its own directory is not touched by those updates.
 - **Rulebooks you bought:** keep the PDFs in a folder outside the repository and point `DVTT_BOOKS` at it in a local `.env` file; they then appear for your table under **Party > Rulebooks**. `.env` and `books/` are git-ignored. Never commit them.
 - **Rules text:** only text from the D&D 5E SRD 5.1 may be copied (CC BY 4.0, see `LICENSE-SRD.md`). Describe anything else in your own words.
 - **Your players:** no real names, character sheets, join links or home network addresses in a public fork.
-- **Your network:** joining as DM is on the honor system and there are no accounts, so do not expose the tabletop directly to the internet.
+- **Your network:** joining as DM is on the honor system unless the server is started with a `DM_PASSPHRASE`, and there are no accounts, so do not expose the tabletop directly to the internet.
 
 Once configured, your campaign can run on your own computer or trusted local network, without an external service for ordinary play.

@@ -7,7 +7,7 @@ const os = require("node:os");
 const http = require("node:http");
 const path = require("node:path");
 const assert = require("node:assert/strict");
-const { server, fetchTimed } = require("./server-test-kit.js");
+const { server, fetchTimed, actionHeaders } = require("./server-test-kit.js");
 
 const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAFgwJ/l7sRKQAAAABJRU5ErkJggg==", "base64");
 
@@ -31,7 +31,7 @@ async function apiFixture(t, { env = {}, rooms = ["00 Start"] } = {}) {
   f.get = (p, headers = {}) => fetchTimed(s.base + p, { headers });
   f.post = (p, body, headers = {}) => fetchTimed(s.base + p, { method: "POST", headers, body: body === undefined ? undefined : typeof body === "string" ? body : JSON.stringify(body) });
   f.action = async (a, who = "Test DM", role = "dm") => {
-    const r = await f.post("/api/action", { who, role, ...a });
+    const r = await f.post("/api/action", { who, role, ...a }, await actionHeaders(s.base, role, who)); // from a DM screen's connection, as the page sends it
     assert.ok(r.status === 204 || r.status === 200, a.type + ": " + r.status + " " + await r.text());
   };
   f.dmHeaders = (name = "Test DM") => ({ "x-role": "dm", "x-name": name });

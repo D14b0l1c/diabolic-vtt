@@ -110,7 +110,7 @@
   const dm=()=>typeof isDM==="function"&&isDM();
   let listed=null,drawn="null";
   const panel=HeroPreviewUI.controller({
-    isDM:dm, viewMap:()=>viewMap(), headers:()=>({"X-Role":me.role,"X-Name":me.name}),
+    isDM:dm, viewMap:()=>viewMap(), headers:()=>({"X-Role":me.role,"X-Name":me.name,"X-Connection":connection}),
     fetch:(url,options)=>fetch(url,options), render, soon:fn=>setTimeout(fn,DELAY),
     // who stands in the room: the list is asked for again only when this changes (with a hero chosen, on every update)
     listKey(){

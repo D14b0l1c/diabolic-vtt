@@ -1304,7 +1304,7 @@
     return {grid:{width:W(),height:Hh(),squareSizePx:g.squareSizePx,offsetXPx:g.offsetXPx,offsetYPx:g.offsetYPx},rect:{left:r.left,top:r.top,width:r.width,height:r.height}};
   }
   const panel=MapEditor.controller({
-    isDM:dm, darknessState:()=>typeof state==='object'&&state?state.darknessDoorState||{}:{}, viewMap:()=>viewMap(), rooms:()=>typeof catalog==="object"?catalog.maps:[], navigate:url=>{if(typeof jumpTo==="function")jumpTo(url);}, headers:()=>({"X-Role":me.role,"X-Name":me.name}),
+    isDM:dm, darknessState:()=>typeof state==='object'&&state?state.darknessDoorState||{}:{}, viewMap:()=>viewMap(), rooms:()=>typeof catalog==="object"?catalog.maps:[], navigate:url=>{if(typeof jumpTo==="function")jumpTo(url);}, headers:()=>({"X-Role":me.role,"X-Name":me.name,"X-Connection":connection}),
     // The image element may still display the previous picture while the new source loads.
     // Polling also detects a changed view/role even if the abandoned image never fires an event.
     waitForPicture:url=>new Promise((resolve,reject)=>{

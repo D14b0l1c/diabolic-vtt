@@ -128,7 +128,7 @@
   const el=(tag,props={},...kids)=>{const e=document.createElement(tag);Object.assign(e,props);for(const k of kids)e.append(k);return e;};
   let built=false,ui=null;
   const ai=LocalAiUI.controller({
-    isDM:dm, headers:()=>({"X-Role":me.role,"X-Name":me.name}), fetch:(url,o)=>fetch(url,o), render:()=>render(), soon:(fn,ms)=>setTimeout(fn,ms)
+    isDM:dm, headers:()=>({"X-Role":me.role,"X-Name":me.name,"X-Connection":connection}), fetch:(url,o)=>fetch(url,o), render:()=>render(), soon:(fn,ms)=>setTimeout(fn,ms)
   });
   globalThis.LocalAiPanel=ai;
   function copy(text,button){

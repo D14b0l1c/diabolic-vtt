@@ -12,6 +12,7 @@ const http = require("node:http");
 const path = require("node:path");
 const { spawn } = require("node:child_process");
 const { once } = require("node:events");
+const { actionHeaders } = require("./server-test-kit.js"); // actions carry the sender's connection, as the page sends them
 
 const app = path.join(__dirname, "..");
 const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAFgwJ/l7sRKQAAAABJRU5ErkJggg==", "base64");
@@ -48,7 +49,7 @@ async function fixture(t) {
     fs.rmSync(root, { recursive: true, force: true });
   });
   const f = { base, data, file: path.join(data, "state.json") };
-  f.action = async (a, who = "Test DM", role = "dm") => { const r = await fetch(base + "/api/action", { method: "POST", body: JSON.stringify({ who, role, ...a }) }); return [r.status, await r.text()]; };
+  f.action = async (a, who = "Test DM", role = "dm") => { const r = await fetch(base + "/api/action", { method: "POST", headers: await actionHeaders(base, role, who), body: JSON.stringify({ who, role, ...a }) }); return [r.status, await r.text()]; };
   f.dm = async a => { const [status, text] = await f.action(a); assert.ok(status === 204 || status === 200, a.type + ": " + status + " " + text); };
   // A screen that stays connected: every message it is sent. id is the connection id its hello gave it.
   f.screen = (role, name) => new Promise((resolve, reject) => {
@@ -136,7 +137,7 @@ test("two screens under one name each keep their own hero", async t => {
   await f.shown({});
   const again = await f.screen("player", "Player One");
   await f.shown({ "Player One": null });
-  assert.deepEqual(again.hello.you, { name: "Player One", connection: again.id });
+  assert.deepEqual(again.hello.you, { name: "Player One", connection: again.id, dm: false });
 });
 
 test("a screen that connects again gets a new id, and the old one no longer works", async t => {
@@ -181,7 +182,9 @@ test("an id the server does not know, or one that is somebody else's, is refused
   // the DM plays no hero, with whatever id: answered like before, nothing kept
   assert.deepEqual(await f.action({ type: "playing", id: "hero-00b", connection: f.watcher.id }), [204, ""]);
   assert.deepEqual(await f.action({ type: "playing", id: "hero-00b", connection: one.id }), [204, ""]);
-  assert.deepEqual(await f.action({ type: "playing", id: "hero-00b", connection: one.id }, "Player One", "dm"), [204, ""]);
+  // a body that only claims to be the DM, from no DM connection, is a player and gains nothing by it
+  const claimed = await fetch(f.base + "/api/action", { method: "POST", body: JSON.stringify({ type: "playing", id: "hero-00b", connection: one.id, who: "Test DM", role: "dm" }) });
+  assert.deepEqual([claimed.status, await claimed.text()], [400, REFUSED]);
   assert.deepEqual(await f.saved(), bytes, "the saved game is the same");
   // each screen's own choice is still its own: Player Two leaves and Player One's hero is the one from before
   two.close();
@@ -215,8 +218,8 @@ test("a player's screen is sent what it was sent before, and its own connection 
   const strip = hello => { const { connection, ...you } = hello.you; return { ...hello, you }; };
   const early = await f.screen("player", "Player One"), two = await f.screen("player", "Player Two");
   assert.deepEqual(Object.keys(early.hello), ["type", "you", "catalog", "state"]);
-  assert.deepEqual(early.hello.you, { name: "Player One", connection: early.id });
-  assert.deepEqual(strip(early.hello).you, { name: "Player One" });
+  assert.deepEqual(early.hello.you, { name: "Player One", connection: early.id, dm: false });
+  assert.deepEqual(strip(early.hello).you, { name: "Player One", dm: false });
   await f.shown({ "Player One": null, "Player Two": null });
   await early.play("hero-00a"); await two.play("hero-00c");
   await f.shown({ "Player One": "hero-00a", "Player Two": "hero-00c" });
@@ -239,6 +242,6 @@ test("a player's screen is sent what it was sent before, and its own connection 
     for (const m of s.messages.filter(m => m.type === "presence")) for (const u of m.users) assert.deepEqual(Object.keys(u).filter(k => !["name", "dm", "playing"].includes(k)), []);
   }
   // the DM is told its connection id the same way and nothing else new
-  assert.deepEqual(f.watcher.hello.you, { name: "Test DM", connection: f.watcher.id });
+  assert.deepEqual(f.watcher.hello.you, { name: "Test DM", connection: f.watcher.id, dm: true });
   assert.deepEqual(Object.keys(f.watcher.hello), ["type", "you", "catalog", "state"]);
 });
