@@ -30,6 +30,7 @@ const LairExitSeal = require("./engine/lair-exit-seal.js");
 const RevealAreas = require("./engine/reveal-areas.js");
 const MapPins = require("./engine/map-pins.js");
 const MapDrawings = require("./engine/map-drawings.js");
+const LocalAi = require("./engine/local-ai.js");
 
 const PORT = Number(process.env.PORT || 3000);
 const CONTENT = path.resolve(process.env.CONTENT_DIR || "/content"); // campaign pack (read-only)
@@ -52,6 +53,8 @@ const STATE_FILE = path.join(DATA, "state.json");
 const PROFILES = path.join(__dirname, "monster-profiles");
 const SRD = path.join(__dirname, "catalogs", "srd-5.1"); // System Reference Document 5.1 (CC BY 4.0): the free rules and catalogs
 const BOOKS = path.resolve(process.env.BOOKS_DIR || "/books"); // optional read-only rulebook PDFs (never in the repo)
+// Optional DM-only local AI (Ollama). Off unless OLLAMA_URL is set; see docs/local-ai-walkthrough.md.
+const localAi = LocalAi.create({ env: process.env });
 fs.mkdirSync(UPLOADS, { recursive: true });
 fs.mkdirSync(MAP_UPLOADS, { recursive: true });
 fs.mkdirSync(MAP_CONFIGS, { recursive: true });
@@ -2609,6 +2612,20 @@ function mapSetupsStatus() {
   });
   return {maps,summary:MapSetupStatus.summary(list)};
 }
+function localAiRoute(req, res, p) {
+  const answer = (status, out) => { if (res.headersSent || res.destroyed) return; res.writeHead(status, { "Content-Type": "application/json", "Cache-Control": "no-store" }); res.end(JSON.stringify(out)); };
+  const failed = e => { console.error("Local AI request failed", e); answer(500, { ok: false, code: "server", error: "The server could not do that." }); };
+  if (!mapDM(req)) return answer(403, { ok: false, code: "forbidden", error: "DM connection required" });
+  if (p === "/api/local-ai/status" && req.method === "GET") return void localAi.status().then(out => answer(200, out), failed);
+  const post = handle => body(req, 1e4, b => {
+    let input;
+    try { input = JSON.parse(b.toString("utf8") || "{}"); } catch { return answer(400, { ok: false, code: "bad-request", error: "The request could not be read." }); }
+    Promise.resolve().then(() => handle(input)).then(r => answer(r.status, r.body), failed);
+  });
+  if (p === "/api/local-ai/test" && req.method === "POST") return post(input => localAi.test(input));
+  if (p === "/api/local-ai/pull" && req.method === "POST") return post(input => localAi.startPull(input));
+  return answer(404, { ok: false, code: "not-found", error: "Unknown local AI request" });
+}
 function mapDM(req) {
   return req.headers["x-role"] === "dm" && [...clients].some(c => c.dm && c.name === clean(req.headers["x-name"]));
 }
@@ -2789,6 +2806,8 @@ function route(req, res, url, p) {
       else { res.writeHead(200, { "Content-Type": "application/json", "Cache-Control": "no-store" }); res.end(JSON.stringify(out)); }
     } catch (e) { console.error(e); res.writeHead(400, { "Content-Type": "text/plain; charset=utf-8" }); res.end(e.message); }
   });
+  // Local AI setup checks (DM only). Answers are JSON for this screen only; nothing is broadcast and no game state is sent to the model.
+  if (p.startsWith("/api/local-ai/")) return localAiRoute(req, res, p);
   if (p === "/api/hero-preview" && req.method === "GET") {
     if (!mapDM(req)) { res.writeHead(403); return res.end("DM connection required"); }
     try {
