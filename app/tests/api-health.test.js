@@ -54,18 +54,22 @@ test("health is 503 while the game cannot be saved, and 200 again after a good s
   assert.ok(JSON.parse(fs.readFileSync(f.stateFile, "utf8")).chat.some(e => e.text === "this save fails"));
 });
 
-test("version answers without a DM with app, version, api, node and campaign", async t => {
-  const f = await apiFixture(t, { env: { APP_VERSION: "9.9.9-test", GAME_TITLE: "Test Campaign" } });
+const VERSION = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "package.json"), "utf8")).version;
+
+test("version answers without a DM with app, version, build, api, node and campaign", async t => {
+  const f = await apiFixture(t, { env: { APP_VERSION: VERSION + "+test", APP_BUILD: "", GAME_TITLE: "Test Campaign" } });
   const r = await f.get("/api/version");
   assert.equal(r.status, 200);
   assert.match(r.headers.get("content-type"), /application\/json/);
-  assert.deepEqual(await r.json(), { app: "diabolic-vtt", version: "9.9.9-test", api: "1", node: process.version, campaign: "Test Campaign" });
+  assert.equal(r.headers.get("cache-control"), "no-store");
+  assert.deepEqual(await r.json(), { app: "diabolic-vtt", version: VERSION, build: "test", api: "1", node: process.version, campaign: "Test Campaign" });
 });
 
-test("version without APP_VERSION is dev", async t => {
-  const f = await apiFixture(t, { env: { APP_VERSION: "" } });
+test("version without APP_VERSION is package.json's, with no build", async t => {
+  const f = await apiFixture(t, { env: { APP_VERSION: "", APP_BUILD: "" } });
   const v = await (await f.get("/api/version")).json();
-  assert.equal(v.version, "dev");
+  assert.equal(v.version, VERSION);
+  assert.equal(v.build, null);
   assert.equal(v.api, "1");
   assert.equal(typeof v.campaign, "string");
 });
@@ -75,4 +79,5 @@ test("the image checks its health on /api/health and is told its version at buil
   assert.match(docker, /^HEALTHCHECK .*\\\n\s+CMD node -e ".*fetch\('http:\/\/127\.0\.0\.1:'\+\(process\.env\.PORT\|\|3000\)\+'\/api\/health'\)/m);
   assert.match(docker, /^ARG APP_VERSION=/m);
   assert.match(docker, /APP_VERSION=\$APP_VERSION/);
+  assert.match(docker, /^COPY package\.json /m, "the version source is in the image");
 });
