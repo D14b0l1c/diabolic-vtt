@@ -1171,7 +1171,7 @@ test("the page: the Room button, the outline button and the shapes script before
   fire(p.svg, "pointerup", scr(398, 304));
   assert.deepEqual(walls(), box(0.2, 0.2, 0.4, 0.6));
   assert.doesNotMatch(p.svg.innerHTML, /stroke-dasharray="6 6"/);
-  assert.match(p.part("Status").textContent, /^4 walls, 0 doors, 0 windows, 0 lights, 0 areas · lights that still fit: \d+ · unsaved changes$/);
+  assert.match(p.part("Status").textContent, /^4 walls, 0 doors, 0 windows, 0 lights, 0 areas · walls, doors or windows that still fit: 496 · lights that still fit: \d+ · unsaved changes$/);
   // Escape in the middle of a box
   fire(p.svg, "pointerdown", scr(500, 100)); fire(p.svg, "pointermove", scr(700, 300));
   keydown("Escape"); fire(p.svg, "pointerup", scr(700, 300));
@@ -1201,7 +1201,7 @@ test("the page: the Room button, the outline button and the shapes script before
 test("the status line counts everything, says how many lights still fit and warns in the engine's words", () => {
   const env = room(1000, 500, { squareSizePx: 50, offsetXPx: 0, offsetYPx: 0 });
   let S = fresh();
-  assert.equal(Editor.status(S).text, "0 walls, 0 doors, 0 windows, 0 lights, 0 areas · lights that still fit: 64 · no unsaved changes");
+  assert.equal(Editor.status(S).text, "0 walls, 0 doors, 0 windows, 0 lights, 0 areas · walls, doors or windows that still fit: 500 · lights that still fit: 64 · no unsaved changes");
   S = key(S, env, "w"); S = click(S, env, 100, 100); S = click(S, env, 300, 100); S = key(S, env, "Escape");
   S = key(S, env, "d"); S = click(S, env, 300, 100); S = click(S, env, 350, 100);
   S = key(S, env, "n"); S = click(S, env, 350, 100); S = click(S, env, 450, 100);
@@ -1209,7 +1209,9 @@ test("the status line counts everything, says how many lights still fit and warn
   const st = Editor.status(S), budget = Core.budget(S.doc);
   assert.deepEqual([st.walls, st.doors, st.windows, st.lights, st.dirty], [1, 1, 1, 1, true]);
   assert.equal(st.fits, budget.maxLights - 1);
-  assert.equal(st.text, "1 wall, 1 door, 1 window, 1 light, 0 areas · lights that still fit: " + (budget.maxLights - 1) + " · unsaved changes");
+  assert.equal(st.wallsFit, budget.maxPieces - budget.pieces, "walls that still fit come from the budget");
+  assert.deepEqual([budget.pieces, budget.maxPieces], [3, require("../engine/vision.js").LIMITS.segments]);
+  assert.equal(st.text, "1 wall, 1 door, 1 window, 1 light, 0 areas · walls, doors or windows that still fit: " + (budget.maxPieces - 3) + " · lights that still fit: " + (budget.maxLights - 1) + " · unsaved changes");
   assert.equal(st.warning, "");
 
   // a room at its limit: 300 walls leave room for 3 lights (docs/vision-engine.md)
@@ -1217,7 +1219,7 @@ test("the status line counts everything, says how many lights still fit and warn
   const lights = [0, 1, 2].map(i => ({ position: { x: 0.2 + i / 10, y: 0.6 }, brightFeet: 20, dimFeet: 40 }));
   let F = fresh(URL_START, { version: 1, map: URL_START, vision: { ambient: "dark", walls, doors: [], windows: [], lights }, doorIds: [], lightIds: ["a", "b", "c"] });
   assert.equal(Editor.status(F).fits, 0);
-  assert.match(Editor.status(F).text, /^300 walls, 0 doors, 0 windows, 3 lights, 0 areas · lights that still fit: 0 · no unsaved changes$/);
+  assert.match(Editor.status(F).text, /^300 walls, 0 doors, 0 windows, 3 lights, 0 areas · walls, doors or windows that still fit: 200 · lights that still fit: 0 · no unsaved changes$/);
   F = click(key(F, env, "l"), env, 800, 400);
   let engine = null;
   try { Vision.validateConfig({ ...plain(vision(F)), lights: [...lights, lights[0]] }); } catch (e) { engine = e.message; }
@@ -1671,7 +1673,7 @@ test("the DM's page: door markers in play, then the editor from button to save, 
   assert.equal(p.$("#board").classList.contains("map-editing"), true);
   assert.equal(p.ctx.sel, null, "no token stays selected, so no click or arrow key moves one");
   assert.doesNotMatch(p.svg.innerHTML, /door-marker/);
-  assert.equal(p.part("Status").textContent, "0 walls, 1 door, 0 windows, 0 lights, 0 areas · lights that still fit: 64 · no unsaved changes");
+  assert.equal(p.part("Status").textContent, "0 walls, 1 door, 0 windows, 0 lights, 0 areas · walls, doors or windows that still fit: 499 · lights that still fit: 64 · no unsaved changes");
   assert.equal(p.part("Hint").textContent, "Click a wall, door, window, light or area to select it.");
   // W, then three clicks and a double-click: two walls on crossings
   const keydown = (k, extra = {}) => { const ev = { key: k, ctrlKey: false, metaKey: false, shiftKey: false, altKey: false, prevented: false, preventDefault() { ev.prevented = true; }, ...extra }; for (const fn of p.document.listeners.keydown) fn(ev); return ev; };
@@ -1688,7 +1690,7 @@ test("the DM's page: door markers in play, then the editor from button to save, 
   fire(p.svg, "pointerdown", scr(503, 302)); fire(p.svg, "pointerup", scr(503, 302)); fire(p.svg, "dblclick", scr(503, 302));
   assert.deepEqual(plain(p.panel.session.S.doc.current.vision.walls), [{ a: { x: 0.2, y: 0.2 }, b: { x: 0.5, y: 0.2 } }, { a: { x: 0.5, y: 0.2 }, b: { x: 0.5, y: 0.6 } }]);
   assert.equal(p.panel.session.S.ui.chain, null);
-  assert.match(p.part("Status").textContent, /^2 walls, 1 door, 0 windows, 0 lights, 0 areas · lights that still fit: \d+ · unsaved changes$/);
+  assert.match(p.part("Status").textContent, /^2 walls, 1 door, 0 windows, 0 lights, 0 areas · walls, doors or windows that still fit: 497 · lights that still fit: \d+ · unsaved changes$/);
   // typing in a field is not a shortcut; Space lets the press through to the map for panning; other buttons do nothing
   p.document.activeElement = p.part("Bright");
   assert.equal(keydown("d").prevented, false);

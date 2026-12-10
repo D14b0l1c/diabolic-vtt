@@ -189,7 +189,7 @@ $("#charPick").onchange = e => { if (e.target.value) openSheet(e.target.value); 
 $("#playAs").onchange = e => switchHero(e.target.value); // the same switch as the hero chooser: everything is redrawn for that hero
 
 function drawSheet() {
-  const s = whole(cur), edit = canEdit(s);
+  const s = whole(cur), edit = canEdit(s), sec = sheetSection(s);
   const f = (k, v, type = "text", attrs = "") => `<input data-k="${k}" type="${type}" value="${esc(v)}" ${attrs}>`;
   const area = (k, ph) => `<textarea data-k="${k}" placeholder="${ph}">${esc(s[k])}</textarea>`;
   $("#sheetBody").innerHTML = `
@@ -207,7 +207,30 @@ function drawSheet() {
       <button id="closeSheet">✕</button>
     </div>
   </div>
-  <div class="sh-grid">
+  ${sec ? SheetSections.buttons(sec, esc) : ""}
+  <div class="sh-sec" data-sec="overview">
+    <div class="stats">
+      <label>AC ${f("ac", s.ac, "number")}</label><label>Speed ${f("speed", s.speed, "number")}</label>
+      <label>Initiative <button class="r" data-roll="init"></button></label>
+      <label>Proficiency <b data-c="prof"></b></label><label>Passive Perception <b data-c="pp"></b></label>
+    </div>
+    <div class="hp">
+      <label>HP ${f("hp", s.hp, "number")}</label><span>/</span><label>Max ${f("hpMax", s.hpMax, "number")}</label>
+      <label>Temp ${f("temp", s.temp || 0, "number")}</label>
+    </div>
+    <div class="bar big"><i data-c="hpbar"></i></div>
+    <div class="dmg edit-row"><input id="hpAmt" type="number" min="0" placeholder="amount">
+      <button id="hurt" class="danger">Damage</button><button id="heal">Heal</button></div>
+    <div class="stats">
+      <label>Hit dice ${s.classes ? `<b>${esc(s.hitDice)}</b>` : f("hitDice", s.hitDice || "", "text", 'placeholder="1d10"')}</label>
+      <label class="chk"><input type="checkbox" data-k="insp" ${s.insp ? "checked" : ""}> Inspiration</label>
+    </div>
+    <div class="death">Death saves:
+      ✓ ${f("death.s", s.death.s, "number", 'min="0" max="3"')} ✗ ${f("death.f", s.death.f, "number", 'min="0" max="3"')}
+      <button class="r" data-roll="death">Roll</button></div>
+    <label>Conditions ${f("conditions", s.conditions || "", "text", 'placeholder="poisoned, frightened..."')}</label>
+  </div>
+  <div class="sh-sec sh-two" data-sec="abilities">
     <div class="col">
       <h4>Abilities</h4>
       <div class="abils">${ABILS.map(([k, n]) => `<div class="abil"><small>${n}</small>
@@ -217,57 +240,44 @@ function drawSheet() {
         <button class="r" data-roll="save:${k}"></button> ${n}</div>`).join("")}
     </div>
     <div class="col">
-      <h4>Combat</h4>
-      <div class="stats">
-        <label>AC ${f("ac", s.ac, "number")}</label><label>Speed ${f("speed", s.speed, "number")}</label>
-        <label>Initiative <button class="r" data-roll="init"></button></label>
-        <label>Proficiency <b data-c="prof"></b></label><label>Passive Perception <b data-c="pp"></b></label>
-      </div>
-      <div class="hp">
-        <label>HP ${f("hp", s.hp, "number")}</label><span>/</span><label>Max ${f("hpMax", s.hpMax, "number")}</label>
-        <label>Temp ${f("temp", s.temp || 0, "number")}</label>
-      </div>
-      <div class="bar big"><i data-c="hpbar"></i></div>
-      <div class="dmg edit-row"><input id="hpAmt" type="number" min="0" placeholder="amount">
-        <button id="hurt" class="danger">Damage</button><button id="heal">Heal</button></div>
-      <div class="stats">
-        <label>Hit dice ${s.classes ? `<b>${esc(s.hitDice)}</b>` : f("hitDice", s.hitDice || "", "text", 'placeholder="1d10"')}</label>
-        <label class="chk"><input type="checkbox" data-k="insp" ${s.insp ? "checked" : ""}> Inspiration</label>
-      </div>
-      <div class="death">Death saves:
-        ✓ ${f("death.s", s.death.s, "number", 'min="0" max="3"')} ✗ ${f("death.f", s.death.f, "number", 'min="0" max="3"')}
-        <button class="r" data-roll="death">Roll</button></div>
-      <label>Conditions ${f("conditions", s.conditions || "", "text", 'placeholder="poisoned, frightened..."')}</label>
-      <h4>Attacks <button id="addAtk" class="mini edit">+ add</button></h4>
-      <div class="atks">${(s.attacks || []).map((a, i) => a.save ? saveRow(a, i, f) : `<div class="atk">
-        ${f(`attacks.${i}.name`, a.name, "text", 'placeholder="Longsword"')}
-        ${f(`attacks.${i}.hit`, a.hit, "number", 'title="to-hit bonus"')}
-        ${f(`attacks.${i}.dmg`, a.dmg, "text", 'placeholder="1d8+3 slashing"')}
-        <button class="r" data-roll="atk:${i}">Hit</button><button class="r" data-roll="dmg:${i}">Dmg</button>
-        <button class="mini edit" data-del="${i}">✕</button></div>`).join("")}</div>
-      <h4>Spellcasting</h4>
-      <div class="stats"><label>Ability <select data-k="spellAbil">
-        ${["", "int", "wis", "cha"].map(k => `<option value="${k}" ${s.spellAbil === k ? "selected" : ""}>${k ? k.toUpperCase() : "none"}</option>`).join("")}
-        </select></label><label>Save DC <b data-c="dc"></b></label><label>Spell attack <button class="r" data-roll="spell"></button></label></div>
-    </div>
-    <div class="col">
       <h4>Skills <small>(click the dot: proficient / expertise)</small></h4>
       ${SKILLS.map(([n, a]) => `<div class="line"><span class="dot edit" data-skill="${n}">${["○", "●", "◆"][s.skills[n] || 0]}</span>
         <button class="r" data-roll="skill:${n}"></button> ${n} <small>(${a})</small></div>`).join("")}
     </div>
   </div>
-  <div class="sh-notes">
-    <label>Features &amp; traits ${area("features", "Class features, racial traits, feats...")}</label>
-    <label>Spells ${area("spells", "Cantrips, prepared spells, slots...")}</label>
+  <div class="sh-sec" data-sec="actions">
+    <h4>Attacks <button id="addAtk" class="mini edit">+ add</button></h4>
+    <div class="atks">${(s.attacks || []).map((a, i) => a.save ? saveRow(a, i, f) : `<div class="atk">
+      ${f(`attacks.${i}.name`, a.name, "text", 'placeholder="Longsword"')}
+      ${f(`attacks.${i}.hit`, a.hit, "number", 'title="to-hit bonus"')}
+      ${f(`attacks.${i}.dmg`, a.dmg, "text", 'placeholder="1d8+3 slashing"')}
+      <button class="r" data-roll="atk:${i}">Hit</button><button class="r" data-roll="dmg:${i}">Dmg</button>
+      <button class="mini edit" data-del="${i}">✕</button></div>`).join("")}</div>
+  </div>
+  <div class="sh-sec" data-sec="spells">
+    <h4>Spellcasting</h4>
+    <div class="stats"><label>Ability <select data-k="spellAbil">
+      ${["", "int", "wis", "cha"].map(k => `<option value="${k}" ${s.spellAbil === k ? "selected" : ""}>${k ? k.toUpperCase() : "none"}</option>`).join("")}
+      </select></label><label>Save DC <b data-c="dc"></b></label><label>Spell attack <button class="r" data-roll="spell"></button></label></div>
+    <div class="sh-notes one"><label>Spells ${area("spells", "Cantrips, prepared spells, slots...")}</label></div>
+  </div>
+  <div class="sh-sec sh-notes one" data-sec="equipment">
     <label>Inventory ${area("inventory", "Gear, gold, candy, bottled Essences...")}</label>
+  </div>
+  <div class="sh-sec sh-notes" data-sec="notes">
+    <label>Features &amp; traits ${area("features", "Class features, racial traits, feats...")}</label>
     <label>Notes ${area("notes", "Backstory, bonds, clues...")}</label>
   </div>`;
   $("#sheetBody").dataset.sheet = s.id;
+  if (sec) SheetSections.show($("#sheetBody"), sec);
   $("#adv").value = adv;
   if (!edit) $("#sheetBody").querySelectorAll("input, select:not(#adv), textarea, .edit, .edit-row button").forEach(e => { e.disabled = true; e.classList.add("ro"); });
   if (edit && typeof Builder !== "undefined") Builder.decorateSheet(s); // the guided builder's button; on a built sheet also its counters
   computed();
 }
+
+// The section of the sheet that shows (client/sheet-sections.js): the one last chosen for this sheet. null: no sections.
+const sheetSection = s => (typeof SheetSections === "object" ? SheetSections.pick(typeof localStorage === "object" ? localStorage : null, s.id) : null);
 
 // An attack row with a saving throw (a cantrip like Sacred Flame on a sheet made with the guided builder): there is no attack
 // roll, so the row says who rolls what and has the damage button alone.
@@ -408,6 +418,8 @@ $("#sheetBody").addEventListener("click", async e => {
   if (t.id === "closeSheet") return closeSheet();
   if (!formIsCur()) return;
   if (t.dataset.open) { flush(); return openSheet(t.dataset.open); }
+  // a section button: only what is shown changes; the form is not drawn again, so nothing typed is lost
+  if (t.dataset.secPick && typeof SheetSections === "object") return SheetSections.show($("#sheetBody"), SheetSections.remember(localStorage, s.id, t.dataset.secPick));
   if (t.dataset.roll) {
     const [kind, arg] = t.dataset.roll.split(":");
     const info = kind === "dmg" || kind === "atk" ? HeroCues.attackInfo(s.attacks[arg]) : null; // the row's dice, and its saving throw if it has one

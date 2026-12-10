@@ -688,13 +688,13 @@
   // ---------- what the panel shows ----------
   function status(S){
     const v=S.doc.current.vision,count=(n,one)=>n+" "+one+(n===1?"":"s");
-    let fits=null,warning=S.ui.message||"";
-    try{const b=Core.budget(S.doc);if(b)fits=Math.max(0,b.maxLights-b.lights);}
+    let fits=null,wallsFit=null,warning=S.ui.message||"";
+    try{const b=Core.budget(S.doc);if(b){fits=Math.max(0,b.maxLights-b.lights);wallsFit=Math.max(0,b.maxPieces-b.pieces);}}
     catch(e){warning=plain(e);}
     const unsaved=dirty(S);
-    return {walls:v.walls.length,doors:v.doors.length,windows:v.windows.length,lights:v.lights.length,areas:areas(S.doc).length,fits,warning,dirty:unsaved,
+    return {walls:v.walls.length,doors:v.doors.length,windows:v.windows.length,lights:v.lights.length,areas:areas(S.doc).length,fits,wallsFit,warning,dirty:unsaved,
       text:[count(v.walls.length,"wall"),count(v.doors.length,"door"),count(v.windows.length,"window"),count(v.lights.length,"light"),count(areas(S.doc).length,"area")].join(", ")+
-        " · lights that still fit: "+(fits===null?"not known":fits)+" · "+(unsaved?"unsaved changes":S.ui.hasSaved?"saved":"no unsaved changes")};
+        " · walls, doors or windows that still fit: "+(wallsFit===null?"not known":wallsFit)+" · lights that still fit: "+(fits===null?"not known":fits)+" · "+(unsaved?"unsaved changes":S.ui.hasSaved?"saved":"no unsaved changes")};
   }
   function hint(S){
     const ui=S.ui;
