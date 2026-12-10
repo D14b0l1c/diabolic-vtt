@@ -279,6 +279,19 @@
         <small id="mapVisionStatus" role="status">Vision: not set up for this map</small>
         <div><label><input type="checkbox" id="mapVisionToggle" disabled> Switch vision on for this map</label> <button id="mapVisionClear" class="mini" disabled>Clear override</button></div>
         <small id="mapVisionCheck" role="status"></small>
+        <details id="roomLightPanel" hidden>
+          <summary>Room lighting</summary>
+          <small>Saved room lights only. Heroes turn off their carried lights separately.</small>
+          <div id="roomLightList"></div>
+          <div class="room-light-actions">
+            <button class="mini" type="button" data-light-mode="selected" data-lit="false">Put out selected</button>
+            <button class="mini" type="button" data-light-mode="selected" data-lit="true">Relight selected</button>
+            <button class="mini" type="button" data-light-mode="allOut">All lights out</button>
+            <button class="mini" type="button" data-light-mode="relightAll">Relight all</button>
+            <button class="mini" type="button" data-light-mode="reset">Reset to saved lighting</button>
+          </div>
+          <small id="roomLightStatus" role="status"></small>
+        </details>
         <div><button id="mapForgetExplored" class="mini">Forget what heroes explored here</button></div>
         <!-- areas the DM reveals or hides by hand (reveal-areas.js) -->
         <div id="areaTools"><button id="areaReveal" class="mini" type="button" aria-pressed="false" title="Then drag a rectangle on the map: players see it as already explored.">Reveal an area</button>
@@ -582,6 +595,7 @@
 <script src="map-editor-core.js"></script>
 <script src="map-editor-shapes.js"></script>
 <script src="map-editor.js"></script>
+<script src="room-light-controls.js"></script>
 <script src="ruler.js"></script>
 <script src="reveal-areas.js"></script>
 <script src="map-pins-view.js"></script>
