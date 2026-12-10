@@ -233,6 +233,21 @@ test("the preference off sends the whole public list again in the next state mes
   assert.deepEqual(table.names(HALL), TABLE);
 });
 
+// The DM's status line says whether vision is on for the map being viewed (client/session-status.js). Players are never told.
+test("the DM is told which maps vision is on for; a player's screen never is", async t => {
+  const f = await fixture(t);
+  const { one, two, table } = await f.players();
+  assert.deepEqual(f.watcher.state().visionOn, { [HALL]: "on" });
+  for (const s of [one, two, table]) { assert.equal(Object.hasOwn(s.state(), "visionOn"), false, s.name); assert.ok(!s.raw.includes("visionOn"), s.name); }
+  await f.config({ type: "toggle", url: HALL, enabled: false });
+  await f.sync(f.watcher, one);
+  assert.equal(Object.hasOwn(f.watcher.state(), "visionOn"), false, "on nowhere: not even the key");
+  await f.config({ type: "toggle", url: HALL, enabled: true });
+  await f.sync(f.watcher, one, two, table);
+  assert.deepEqual(f.watcher.state().visionOn, { [HALL]: "on" });
+  for (const s of [one, two, table]) assert.ok(!s.raw.includes("visionOn"), s.name);
+});
+
 test("a saved configuration, a cleared one and a changed grid take effect in the next state message", async t => {
   const f = await fixture(t);
   const { one, two } = await f.players();
