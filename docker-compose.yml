@@ -8,10 +8,14 @@
 services:
   diabolic-halloween:
     profiles: ["halloween"]
+    # The version is app/package.json's; the three copies below (build argument, image tag, label) must match it.
+    # python tools/release-version.py check and app/tests/version-consistency.test.js fail when they do not, and a wrong
+    # build argument stops the image build. Optional: name the build by its commit, e.g.
+    #   DVTT_GIT_COMMIT=$(git rev-parse --short HEAD) docker compose --profile halloween up -d --build
     build:
       context: ./app
-      args: { APP_VERSION: "0.4.0" }
-    image: diabolic-vtt:0.4.0
+      args: { APP_VERSION: "0.5.0-dev", GIT_COMMIT: "${DVTT_GIT_COMMIT:-}" }
+    image: diabolic-vtt:0.5.0-dev
     container_name: diabolic-halloween
     restart: unless-stopped
     ports: ["30001:3000"]
@@ -27,7 +31,7 @@ services:
     labels:
       diabolic.game: "halloween"
       diabolic.title: "Halloween Haunted Mansion"
-      diabolic.version: "0.4.0"
+      diabolic.version: "0.5.0-dev"
 
   # Optional local AI. Reachable only inside the compose network: no host port is published.
   # Pinned to a tested release by tag and multi-arch digest; see docs/local-ai-walkthrough.md to bump or roll back.

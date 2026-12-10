@@ -35,7 +35,7 @@ Create a separate campaign directory for a new adventure. Preserve existing camp
 
 ## VTT contributions
 
-Prefer reusable configuration and general-purpose mechanics rather than campaign-specific conditionals. Preserve existing behavior and state compatibility unless a reviewed migration explicitly changes it. Document configuration, state changes and failure modes. Avoid adding dependencies without a clear need. Keep feature implementation and campaign content in separate pull requests.
+Prefer reusable configuration and general-purpose mechanics rather than campaign-specific conditionals. Preserve existing behavior and state compatibility unless a reviewed migration explicitly changes it. Document configuration, state changes and failure modes. The application has no third-party npm dependencies; adding one needs the review in the [dependency policy](docs/dependency-policy.md). Do not change the version in `app/package.json` in a feature branch: add a line under `[Unreleased]` in [CHANGELOG.md](CHANGELOG.md) instead. Keep feature implementation and campaign content in separate pull requests.
 
 ## Verification
 
@@ -86,3 +86,25 @@ Open http://localhost:30001 and smoke-test the affected DM and player workflows.
 The current tabletop preview is intended for trusted groups. Do not treat its role selector as authenticated authorization. See [networking guidance](docs/networking.md).
 
 Maintainers decide when to merge and release changes. Campaign and application release decisions remain separate.
+
+## Releases
+
+Only a maintainer cuts a release and creates tags. [docs/versioning.md](docs/versioning.md) explains the version numbers; `app/package.json` is the only source of the application version, and `main` carries the next version with `-dev` (for example `0.5.0-dev`).
+
+To release application version X.Y.Z from an up-to-date `main`:
+
+1. On a branch `dev/vtt-release-X.Y.Z`, rename the `[X.Y.Z]` draft in `CHANGELOG.md` to `## [X.Y.Z] - <today's date>`, move every `[Unreleased]` entry into it, leave `[Unreleased]` empty, and update the comparison links at the bottom.
+2. Set `"version": "X.Y.Z"` in `app/package.json`, and the image tag, the `APP_VERSION` build argument and the `diabolic.version` label in `docker-compose.yml`, to the same value.
+3. Complete the X.Y.Z section of [docs/upgrade-guide.md](docs/upgrade-guide.md).
+4. Run the checks and fix anything they report:
+
+   ```sh
+   python tools/release-version.py check
+   node --test app/tests/*.test.js
+   ```
+
+5. Build the image on a disposable service, volume and port (never the live game's), and check that `GET /api/version` reports X.Y.Z and the commit, and that a copy of a real saved game loads.
+6. Merge to `main`, then tag the merge commit with an annotated tag and push it: `git tag -a vX.Y.Z -m "Diabolic VTT X.Y.Z"` and `git push origin vX.Y.Z`. Never move or delete a pushed tag; fix a mistake with a patch release.
+7. On `main`, set the next development version (for example `X.(Y+1).0-dev`) in `app/package.json` and `docker-compose.yml`, add an empty draft section for it to `CHANGELOG.md`, and commit.
+
+A campaign release is tagged `campaign/<name>/vX.Y.Z` and does not change the application version.

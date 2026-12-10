@@ -42,8 +42,12 @@ const CONTENT = path.resolve(process.env.CONTENT_DIR || "/content"); // campaign
 const DATA = path.resolve(process.env.DATA_DIR || "/data");          // live game state (volume)
 const CLIENT = path.join(__dirname, "client");
 const TITLE = process.env.GAME_TITLE || "Diabolic VTT";
-// The version GET /api/version reports: APP_VERSION (the image build sets it), else "dev".
-const APP_VERSION = String(process.env.APP_VERSION || "").trim().slice(0, 80) || "dev";
+// The version GET /api/version reports comes from package.json, the only source (version.js, docs/versioning.md). The image
+// also sets APP_VERSION (checked against it) and APP_BUILD (the commit), reported as build. A contradicting APP_VERSION is
+// a wrong build: the package.json version is still reported, and the console says so.
+const APP = require("./version.js").resolveVersion({ packageVersion: require("./package.json").version,
+  appVersion: process.env.APP_VERSION, appBuild: process.env.APP_BUILD });
+if (APP.problem) console.warn("Version check: " + APP.problem + ". /api/version reports " + APP.version + ".");
 const UPLOADS = path.join(DATA, "uploads");
 const MAP_UPLOADS = path.join(DATA, "map-uploads");
 const MAP_CONFIGS = path.join(DATA, "map-configs");
@@ -3737,7 +3741,7 @@ http.createServer((req, res) => {
   try { return route(req, res, url, p); }
   catch (e) { console.error("Request failed", req.method, req.url, e); return answerError(res, 500, "The server could not do that."); }
 }).on("clientError", (e, socket) => { try { socket.destroy(); } catch {} }) // a request that is not HTTP at all
-  .listen(PORT, function () { console.log(`${TITLE} on :${this.address().port} (content ${CONTENT})`); });
+  .listen(PORT, function () { console.log(`${TITLE} on :${this.address().port} (content ${CONTENT}) Diabolic VTT ${APP.version}${APP.build ? " build " + APP.build : ""}`); });
 function route(req, res, url, p) {
   // Versioned names: every /api/<path> also answers as /api/v1/<path>, by the very same handler below, so the answer is the same.
   // /api/v1/game/... are v1's own routes and keep their names; /api/v1/v1/... is not a second alias.
@@ -3780,7 +3784,7 @@ function route(req, res, url, p) {
   }
   if (p === "/api/version") {
     res.writeHead(200, { "Content-Type": "application/json", "Cache-Control": "no-store" });
-    return res.end(JSON.stringify({ app: "diabolic-vtt", version: APP_VERSION, api: "1", node: process.version, campaign: TITLE }));
+    return res.end(JSON.stringify({ app: "diabolic-vtt", version: APP.version, build: APP.build, api: "1", node: process.version, campaign: TITLE }));
   }
   // The API as OpenAPI 3.1 (app/openapi.json; tests/openapi.test.js keeps it and the routes in step), and a page that shows it.
   if (p === "/api/openapi.json") return sendFile(res, path.join(__dirname, "openapi.json"));
