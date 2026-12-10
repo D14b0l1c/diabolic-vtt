@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "name": "Halloween",
+  "colors": {
+    "bg": "#120d16",
+    "panel": "#1d1624",
+    "line": "#3a2c44",
+    "ink": "#eee6d8",
+    "dim": "#a898b4",
+    "accent": "#ff7a1a",
+    "accent-ink": "#1a0d00",
+    "accent-soft": "#ff7a1a22",
+    "accent-faint": "#ff7a1a14",
+    "gold": "#ffb020",
+    "blood": "#b3122e",
+    "control": "#2a2033",
+    "overlay": "#120d16f2",
+    "overlay-soft": "#120d16e6"
+  }
+}

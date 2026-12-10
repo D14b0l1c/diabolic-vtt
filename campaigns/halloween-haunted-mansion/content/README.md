@@ -2,6 +2,10 @@
 
 Two optional files let the tabletop offer this campaign's own checks and room summaries. The lair notes remain authoritative; these files only repeat what the notes say.
 
+## theme.json
+
+The campaign's colours: version 1, an optional `name` and `colors`, each a hex colour for one of the tabletop's colour names (see the app's start-screen and themes guide). The tabletop shows them once a player or the DM has joined; the join screen keeps the app's own colours. This campaign keeps its Halloween look: pumpkin orange `#ff7a1a` for buttons and highlights on deep purple-black (`#120d16` page, `#1d1624` panels, `#3a2c44` lines), parchment text `#eee6d8`, lavender-grey hints `#a898b4`, amber `#ffb020` and blood red `#b3122e`.
+
 ## room-checks.json
 
 Version 1, keyed by lair map name. Each row has a label, kind (check or save), default ability, optional skill alternatives, difficulty, trigger, success and failure text. Difficulty is a tier for the locked expedition level L (easy 10 + floor(L/4), medium 12 + floor(L/3), hard 14 + floor(L/2)) or a fixed number. H = ceil(L/2). When a skill is chosen its normal ability is used, unless the row sets `fixedAbility` (Blood Waltz uses Dexterity for either skill). Rows under `*` are offered in every lair (bottling an Essence).
