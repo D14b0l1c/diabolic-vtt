@@ -225,6 +225,8 @@
   function lightsOutLine(room){return "Lights currently put out: "+(whole(room?.lightsOut)?room.lightsOut:"unknown")+".";}
   function squareLocation(p){return whole(p?.col)&&p.col>0&&whole(p?.row)&&p.row>0?"column "+p.col+", row "+p.row:"grid location unavailable";}
   function lowObstacleLine(room){return "Low obstacles (block movement, not sight): "+(Array.isArray(room?.lowObstacles)?room.lowObstacles.length:"unknown");}
+  function sealedExitLine(room){return "Sealed exits: "+(Array.isArray(room?.sealedExits)?room.sealedExits.length:"unknown");}
+  function doorLocation(d){return (Number.isInteger(d.between)&&Number.isInteger(d.from)&&Number.isInteger(d.to)&&(d.axis==="vertical"||d.axis==="horizontal")?"between "+(d.axis==="vertical"?"column ":"row ")+d.between+" and "+(d.axis==="vertical"?"column ":"row ")+(d.between+1)+", "+(d.axis==="vertical"?"rows ":"columns ")+d.from+" to "+d.to+".":"grid location unavailable.");}
   function roomReport(room,entry,includeWarning=true){
     const steps=list(room&&room.steps),lines=["Room setup report: "+String(room&&room.name||"")];
     if(includeWarning)lines.push(REPORT_WARNING,FINDINGS_EXPLANATION);
@@ -243,7 +245,11 @@
       if(key==="doors"){
         lines.push(doorCountLine(room));
         for(const d of list(room?.doorDetails?.hidden))if(d&&typeof d.id==="string")
-          lines.push("- "+d.id+": "+(Number.isInteger(d.between)&&Number.isInteger(d.from)&&Number.isInteger(d.to)&&(d.axis==="vertical"||d.axis==="horizontal")?"between "+(d.axis==="vertical"?"column ":"row ")+d.between+" and "+(d.axis==="vertical"?"column ":"row ")+(d.between+1)+", "+(d.axis==="vertical"?"rows ":"columns ")+d.from+" to "+d.to+".":"grid location unavailable."));
+          lines.push("- "+d.id+": "+doorLocation(d));
+        lines.push(sealedExitLine(room));
+        for(const d of list(room?.sealedExits))if(d&&typeof d.id==="string")
+          lines.push("- "+d.id+": "+doorLocation(d));
+        if(list(room?.sealedExits).length)lines.push("Exit seal: "+(room.exitSealLifted===true?"lifted by the DM":room.exitSealLifted===false?"in force":"unknown"));
       }
       if(key==="lights"){
         lines.push(lightsOutLine(room));
@@ -261,7 +267,7 @@
   function allRoomsReport(answer,filter="all"){
     const maps=list(answer&&answer.maps).filter(m=>m&&typeof m==="object"),sums=list(answer&&answer.summary&&answer.summary.maps);
     return [[overall(answer),REPORT_WARNING,coverageLine(answer),stepSummary(answer),readinessReport(answer),FINDINGS_EXPLANATION,filterNote(answer,filter)].filter(Boolean).join("\n"),...maps.map(m=>m.findings===null||m.findings===undefined?
-      String(m.name||"")+": "+findingsCell(m.findings,m.setupState).title+(m.setupState==="unreadable"?" (Unreadable)":m.setupState==="missing"?"":" (Setup state unknown)")+"\n"+doorCountLine(m)+"\n"+lightsOutLine(m)+"\n"+lowObstacleLine(m):
+      String(m.name||"")+": "+findingsCell(m.findings,m.setupState).title+(m.setupState==="unreadable"?" (Unreadable)":m.setupState==="missing"?"":" (Setup state unknown)")+"\n"+doorCountLine(m)+"\n"+lightsOutLine(m)+"\n"+lowObstacleLine(m)+"\n"+sealedExitLine(m):
       roomReport(m,sums.find(s=>s&&s.map===m.map),false))].join("\n\n");
   }
   function overall(answer){
