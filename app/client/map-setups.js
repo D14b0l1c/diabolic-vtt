@@ -126,7 +126,7 @@
     }
     return "The basic setup steps are complete; review any findings and optional features as needed.";
   }
-  const FILTERS=Object.freeze([["all","All rooms"],["work","Needs work"],["findings","With findings"],["unreadable","Unreadable"],["missing","Not set up yet"],["readable","Set up"],["notReady","Not ready to play"],["override","This game’s saved setup"],["campaign","The campaign’s shipped setup"],["hiddenDoors","Has hidden doors"],["withoutSealedExits","Without sealed exits"]].map(Object.freeze));
+  const FILTERS=Object.freeze([["all","All rooms"],["work","Needs work"],["findings","With findings"],["unreadable","Unreadable"],["missing","Not set up yet"],["readable","Set up"],["notReady","Not ready to play"],["override","This game’s saved setup"],["campaign","The campaign’s shipped setup"],["hiddenDoors","Has hidden doors"],["withoutSealedExits","Without sealed exits"],["visionOff","Vision switched off"]].map(Object.freeze));
   function matchesRoom(room,filter){
     if(filter==="work")return NEXT.some(([key])=>{
       const s=list(room&&room.steps).find(x=>x&&x.key===key);
@@ -139,6 +139,7 @@
     if(filter==="notReady")return !!readinessReason(room);
     if(filter==="hiddenDoors")return whole(room?.doorDetails?.secret)&&room.doorDetails.secret>0;
     if(filter==="withoutSealedExits")return room?.setupState==="readable"&&Array.isArray(room.sealedExits)&&room.sealedExits.length===0;
+    if(filter==="visionOff")return room?.setupState==="readable"&&room.visionEnabled===false;
     if(filter==="override"||filter==="campaign")return room?.setupState==="readable"&&room.setupSource===filter;
     return true;
   }
@@ -228,12 +229,14 @@
   function lowObstacleLine(room){return "Low obstacles (block movement, not sight): "+(Array.isArray(room?.lowObstacles)?room.lowObstacles.length:"unknown");}
   function sealedExitLine(room){return "Sealed exits: "+(Array.isArray(room?.sealedExits)?room.sealedExits.length:"unknown");}
   function doorLocation(d){return (Number.isInteger(d.between)&&Number.isInteger(d.from)&&Number.isInteger(d.to)&&(d.axis==="vertical"||d.axis==="horizontal")?"between "+(d.axis==="vertical"?"column ":"row ")+d.between+" and "+(d.axis==="vertical"?"column ":"row ")+(d.between+1)+", "+(d.axis==="vertical"?"rows ":"columns ")+d.from+" to "+d.to+".":"grid location unavailable.");}
+  function visionSwitchLine(room){return "Vision: "+(room?.visionEnabled===true?"switched on":room?.visionEnabled===false?"switched off":"switch state unknown");}
   function roomReport(room,entry,includeWarning=true){
     const steps=list(room&&room.steps),lines=["Room setup report: "+String(room&&room.name||"")];
     if(includeWarning)lines.push(REPORT_WARNING,FINDINGS_EXPLANATION);
     const reason=readinessReason(room);
     lines.push("Setup state: "+setupStateLabel(room));
     const source=setupSourceLabel(room);if(source)lines.push("Setup source: "+source);
+    lines.push(visionSwitchLine(room));
     lines.push("Readiness: "+(reason?"Not ready — "+reason:"Ready to play."),"Done: "+(progress(entry)||"?"),"Next: "+nextStep(steps));
     for(const [key,label] of STEPS){
       const c=cell(steps.find(s=>s&&s.key===key));
@@ -270,8 +273,9 @@
     const readable=maps.filter(m=>m.setupState==="readable");
     const sealed=readable.filter(m=>Array.isArray(m.sealedExits)&&m.sealedExits.length>0).length;
     const exitCoverage="Rooms with sealed exits: "+sealed+" of "+readable.length+" readable rooms";
-    return [[overall(answer),REPORT_WARNING,coverageLine(answer),exitCoverage,stepSummary(answer),readinessReport(answer),FINDINGS_EXPLANATION,filterNote(answer,filter)].filter(Boolean).join("\n"),...maps.map(m=>m.findings===null||m.findings===undefined?
-      String(m.name||"")+": "+findingsCell(m.findings,m.setupState).title+(m.setupState==="unreadable"?" (Unreadable)":m.setupState==="missing"?"":" (Setup state unknown)")+"\n"+doorCountLine(m)+"\n"+lightsOutLine(m)+"\n"+lowObstacleLine(m)+"\n"+sealedExitLine(m):
+    const visionCoverage="Vision switched on: "+readable.filter(m=>m.visionEnabled===true).length+" of "+readable.length+" readable rooms";
+    return [[overall(answer),REPORT_WARNING,coverageLine(answer),exitCoverage,visionCoverage,stepSummary(answer),readinessReport(answer),FINDINGS_EXPLANATION,filterNote(answer,filter)].filter(Boolean).join("\n"),...maps.map(m=>m.findings===null||m.findings===undefined?
+      String(m.name||"")+": "+findingsCell(m.findings,m.setupState).title+(m.setupState==="unreadable"?" (Unreadable)":m.setupState==="missing"?"":" (Setup state unknown)")+"\n"+doorCountLine(m)+"\n"+lightsOutLine(m)+"\n"+lowObstacleLine(m)+"\n"+sealedExitLine(m)+"\n"+visionSwitchLine(m):
       roomReport(m,sums.find(s=>s&&s.map===m.map),false))].join("\n\n");
   }
   function overall(answer){
