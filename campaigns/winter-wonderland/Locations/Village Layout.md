@@ -29,7 +29,7 @@ The sacred central hub of Winter Wonderland:
 4. **The Grand Workshop** — Santa's workshop. Gift-making, constructs, storage, greed-corrupted industry. (Suggested fit: Earth / Generosity / Greed.)
 5. **The Starlit Reindeer Barn** — Santa's barn and stables. Reindeer, sleigh preparation, travel magic, open winter grounds. (Suggested fit: Air / Joy / Sorrow.)
 
-> Open: which relic, element and guardian goes to each approved point is not yet decided. The turn-25 draft used different district names; see [[Elemental Districts (Draft)]].
+> Open: which relic, element and guardian goes to each approved point is not yet decided. An earlier draft used different district names; see [[Elemental Districts (Draft)]].
 
 ## Roads
 

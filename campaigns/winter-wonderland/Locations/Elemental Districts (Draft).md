@@ -6,7 +6,7 @@ status: draft — district names superseded by the approved [[Village Layout]]; 
 
 Winter Wonderland is an interconnected village to investigate and explore, not randomized lairs like Halloween Haunted Mansion. Each district represents one element and its Christmas virtue. Each holds a sacred relic, heavily guarded by elemental creatures with emotion-based powers, plus the ancient knowledge that teaches the heroes to wield it.
 
-Established by the user: five elemental districts with guarded relics. District names, creatures, guardians and quantities are proposals.
+Established: five elemental districts with guarded relics. District names, creatures, guardians and quantities are proposals.
 
 ## 1. The Celestial Sanctuary
 Spirit · Hope → Despair · Relic: Star of Hope

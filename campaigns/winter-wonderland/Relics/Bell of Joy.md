@@ -1,7 +1,5 @@
 # Bell of Joy
 
->
-
 | Element | Virtue | Corrupted form (DM only) | Relic manuscript (not yet written) | Guardian | Location |
 |---|---|---|---|---|---|
 | Air | Joy | [[Corrupted Weapons\|Bell of Sorrow]] | The Hymns of Eternal Joy | [[Vaeloria]] | [[Hall of Silent Bells]] |

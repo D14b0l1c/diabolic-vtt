@@ -1,6 +1,6 @@
 # The Chronicles of the First Winter
 
-> Ancient Manuscript 02 of the [[Archives of Eternal Winter]]. Full text as written in the chat. Status in chat: drafted; proposed lore, not final.
+> Ancient Manuscript 02 of the [[Archives of Eternal Winter]]. Full text as drafted. Status: drafted; proposed lore, not final.
 
 The Chronicles of the First Winter
 

@@ -94,7 +94,7 @@ Cursed Santa is the true final boss.
 
 ## Earlier version
 
- concept (The Five Seals of Christmas):
+Earlier concept (The Five Seals of Christmas):
 
 Campaign concept: The Five Seals of Christmas
 

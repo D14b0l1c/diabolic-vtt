@@ -1,7 +1,5 @@
 # Gift of Generosity
 
->
-
 | Element | Virtue | Corrupted form (DM only) | Relic manuscript (not yet written) | Guardian | Location |
 |---|---|---|---|---|---|
 | Earth | Generosity | [[Corrupted Weapons\|Chains of Greed]] | The Covenant of Giving | [[Gildrath]] | [[Grand Workshop]] |

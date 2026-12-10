@@ -1,6 +1,6 @@
 # Before the First Christmas
 
-> Ancient Manuscript 03 of the [[Archives of Eternal Winter]]. Full text as written in the chat. Status in chat: drafted; proposed lore, not final.
+> Ancient Manuscript 03 of the [[Archives of Eternal Winter]]. Full text as drafted. Status: drafted; proposed lore, not final.
 
 Before the First Christmas
 
