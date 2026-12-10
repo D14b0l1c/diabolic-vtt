@@ -2567,18 +2567,17 @@ function mapSetupsStatus() {
     }
     list.push(s);
     const setupState=config?"readable":warnings.length?"unreadable":"missing";
-    let doorDetails=null,lightsOut=null,lightDetails=null,lowObstacles=null;
+    let doorDetails=null,lightsOut=null,lightDetails=null,lowObstacles=null,sealedExits=null,exitSealLifted=null;
     if(config){
       // The saved calibration takes precedence, just as in the grid step.
       // Locate the nearest grid line and the one-based squares along its span.
       const g=s.steps.find(x=>x.key==="grid")?.done
         ? MapGrid.createGrid(m.width,m.height,config.grid?30:cols,config.grid) : null;
       const doors=config.vision.doors;
-      const hidden=doors.flatMap((d,i)=>{
-        if(d.secret!==true)return [];
+      const doorLocation=(d,i)=>{
         const id=config.doorIds[i];
         const unknown={id,axis:null,between:null,from:null,to:null};
-        if(!g)return [unknown];
+        if(!g)return unknown;
         const point=p=>({x:(p.x*g.width-g.offsetXPx)/g.squareSizePx,y:(p.y*g.height-g.offsetYPx)/g.squareSizePx});
         const a=point(d.a),b=point(d.b);
         // For diagonal doors use the dominant physical axis.
@@ -2589,9 +2588,12 @@ function mapSetupsStatus() {
         // Endpoints on a crossing delimit the squares, not the next square.
         const start=Math.round(Math.min(a[along],b[along])),end=Math.round(Math.max(a[along],b[along]));
         const from=Math.max(1,start+1),to=Math.min(lastAlong+1,Math.max(start+1,end));
-        if(between<1||between>lastAcross||from>to)return [unknown];
-        return [{id,axis:vertical?"vertical":"horizontal",between,from,to}];
-      });
+        if(between<1||between>lastAcross||from>to)return unknown;
+        return {id,axis:vertical?"vertical":"horizontal",between,from,to};
+      };
+      const hidden=doors.flatMap((d,i)=>d.secret===true?[doorLocation(d,i)]:[]);
+      sealedExits=doors.flatMap((d,i)=>d.exitSealed===true?[doorLocation(d,i)]:[]);
+      exitSealLifted=state.liftedExitSeals?.[m.url]===true;
       doorDetails={secret:hidden.length,locked:doors.filter(d=>d.locked===true).length,hidden};
       lightsOut=RoomLightState.extinguished(state.roomLightState||{},m.url,config).length;
       const squareLocation=p=>{
@@ -2603,7 +2605,7 @@ function mapSetupsStatus() {
       lowObstacles=config.vision.walls.flatMap((w,i)=>w.blocksSight===false&&w.blocksMovement!==false?
         [{wall:i+1,a:squareLocation(w.a),b:squareLocation(w.b)}]:[]);
     }
-    return {map:m.url,name:m.name,steps:s.steps,findings,setupState,setupSource,doorDetails,lightsOut,lightDetails,lowObstacles};
+    return {map:m.url,name:m.name,steps:s.steps,findings,setupState,setupSource,doorDetails,lightsOut,lightDetails,lowObstacles,sealedExits,exitSealLifted};
   });
   return {maps,summary:MapSetupStatus.summary(list)};
 }

@@ -140,4 +140,5 @@ test("server room setup table counts only movement boundaries without losing oth
   assert.deepEqual(result.maps[0].doorDetails,{secret:0,locked:0,hidden:[]});
   assert.equal(result.maps[0].lightsOut,0);assert.deepEqual(result.maps[0].lightDetails,[]);
   assert.deepEqual(result.maps[0].lowObstacles,[{wall:1,a:{col:1,row:1},b:{col:null,row:null}}]);
+  assert.deepEqual(result.maps[0].sealedExits,[]);assert.equal(result.maps[0].exitSealLifted,false);
 });
