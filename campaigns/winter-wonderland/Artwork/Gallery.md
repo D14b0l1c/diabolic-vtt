@@ -158,3 +158,6 @@ Campaign art for Winter Wonderland. See [[Art Direction]] for the style rules.
 
 ### The Codex of the Five Realms
 ![[The Codex of the Five Realms.png|400]]
+
+### The Chronicles of the First Winter
+![[The Chronicles of the First Winter.png|400]]

@@ -1,6 +1,6 @@
 # Library Catalog (The Archives of Eternal Winter)
 
-> The 30-book inventory as the chat proposed it. Proposed design, not final. Only six manuscripts have full text so far: [[The Codex of the Five Realms]], [[The Chronicles of the First Winter]], [[Before the First Christmas]], [[The Testament of the Five Virtues]], [[The Chronicles of the First Keeper]], [[The Architects of the Sacred Star]].
+> The 30-book inventory as the chat proposed it. Proposed design, not final. Seven manuscripts have full text so far: [[The Codex of the Five Realms]], [[The Chronicles of the First Winter]], [[Before the First Christmas]], [[The Testament of the Five Virtues]], [[The Chronicles of the First Keeper]], [[The Architects of the Sacred Star]], [[The Forgotten Kingdoms of Winter]].
 
 1. Ancient lore collection
 
