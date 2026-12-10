@@ -30,7 +30,7 @@ function viewMap() { if (isDM()) return dmView || state.map; const p = playing()
 
 // ---------- join ----------
 $("#name").value = me.name;
-fetch("/api/catalog").then(r => r.json()).then(c => { $("#title").textContent = c.title; if (c.cover) $("#cover").src = c.cover; document.title = c.title; });
+fetch("/api/catalog").then(r => r.json()).then(c => { $("#title").textContent = c.title; document.title = c.title; });
 // Somebody who types no name is given one by the server that nobody else has: "Adventurer", "Adventurer 2", "Adventurer 3"...
 // The name is settled when the screen connects (the server's hello says which it is): two people joining at the same moment,
 // or a guest coming back to find the name taken, get different names. A guest name that is still in the name box on a later
