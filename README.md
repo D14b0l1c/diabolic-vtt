@@ -99,7 +99,7 @@ Then open `http://<this computer's IP>:30001`.
 
 **Monsters (DM):** every monster has its own level 1-20 build in `app/monster-profiles/*.json` (ability scores, saves, skills, defenses, and abilities that unlock by level; the Witch also has a spell list). The panel builds the monster at **L = the highest hero level** (level 1 with no heroes), shows only what it can do at that level (with a fold-out list of later unlocks), and has clickable attack, damage, save and skill rolls, the lair's encounter setup and the monster page. Umbraeth uses his own scaling.
 
-**Character sheets (5E 2014):** click any ability, save, skill, initiative, attack, damage or death save to roll it, with advantage/disadvantage. HP damage and heal, spell DC, features, inventory and notes. A token linked to a sheet shows an HP bar. The DM sees party **L / H / tier** and has **+1 level to all**.
+**Character sheets (5E 2014):** click any ability, save, skill, initiative, attack, damage or death save to roll it, with advantage/disadvantage. HP damage and heal, spell DC, features, inventory and notes. A token linked to a sheet shows an HP bar. The DM sees party **L / H / tier** and has **+1 level to all**. The sheet is split into **Overview**, **Abilities & Skills**, **Actions**, **Spells**, **Equipment** and **Notes** buttons; only the chosen part shows, and each sheet reopens on the part last used in that browser.
 
 **Dice & chat:** a quantity and modifier box with d4 to d20, or type rolls like `/r 2d6+3` or `/r 1d8+2d6+4`. Chat to **Public**, **To the DM**, **Private** to one person, or a **group chat** anyone can create; rolls follow the chosen channel. The DM also has **Secret (DM only)** rolls.
 
