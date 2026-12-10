@@ -341,7 +341,7 @@ test("the markup: a labelled list near the vision switch, a bar with a button, f
   assert.match(tab, /<label>See the map as: <select id="heroPreviewPick"><option value="">Everyone \(DM view\)<\/option><\/select><\/label>/);
   assert.match(tab, /<small id="heroPreviewStatus" role="status"><\/small>/);
   assert.ok(tab.indexOf('id="mapVisionToggle"') < tab.indexOf('id="heroPreviewPick"') && tab.indexOf('id="heroPreviewPick"') < tab.indexOf('id="mapEditor"'), "between the vision switch and the wall editor");
-  const stage = html.slice(html.indexOf('<div id="stage">'), html.indexOf('<aside>', html.indexOf('<div id="stage">')));
+  const stage = html.slice(html.indexOf('<div id="stage">'), html.indexOf('<aside id="sidePanel"', html.indexOf('<div id="stage">')));
   assert.match(stage, /<div id="heroPreviewBanner" role="status" hidden><span id="heroPreviewText"><\/span> <button id="heroPreviewBack" class="mini" type="button">Back to DM view<\/button><\/div>/, "on the map, outside the board: it does not zoom or pan away");
   const order = ['<script src="app.js">', '<script src="map-configuration.js">', '<script src="map-editor.js">', '<script src="darkness-overlay.js">', '<script src="hero-preview-panel.js">'].map(s => { const i = html.indexOf(s); assert.ok(i > 0, s); return i; });
   assert.deepEqual(order, [...order].sort((a, b) => a - b));

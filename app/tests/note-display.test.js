@@ -42,7 +42,7 @@ test("a numbered list is an ordered list that keeps its numbers", () => {
 // ---------- A4: task items, rules, links, code, images, nested lists, wikilinks, intro ----------
 test("task items are disabled checkboxes, not literal brackets", () => {
   const html = notes.md("- [ ] Resolve links\n- [x] Verify files\n- plain");
-  assert.equal(html, '<ul><li class="task"><input type="checkbox" disabled> Resolve links</li><li class="task"><input type="checkbox" disabled checked> Verify files</li><li>plain</li></ul>');
+  assert.equal(html, '<ul><li class="task"><label><input type="checkbox" disabled> Resolve links</label></li><li class="task"><label><input type="checkbox" disabled checked> Verify files</label></li><li>plain</li></ul>', "each task box is named by its own text");
   assert.ok(!notes.md(campText("Planning/Campaign Release Review.md")).includes("[ ]"));
 });
 

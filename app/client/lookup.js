@@ -1,6 +1,7 @@
 // Diabolic VTT - rules lookup. Data: System Reference Document 5.1 (CC BY 4.0), served from /srd/. See LICENSE-SRD.md.
-// Players can search spells, conditions, equipment and magic items, and their own sheets; the DM can also search monsters,
-// every sheet, the maps and the tokens on the map on screen.
+// Find, at the top of the menu in every tab. Players can search spells, conditions, equipment and magic items, their own
+// sheets and their own journal; the DM can also search monsters, every sheet, the maps, the tokens on the map on screen and
+// the campaign's guides. What each finds: lookup-index.js.
 let srdData = null, srdLoading = null;
 const SRD_FILES = [["spells", "Spell"], ["conditions", "Condition"], ["weapons", "Weapon"], ["armor", "Armor"], ["gear", "Gear"], ["tools", "Tool"], ["packs", "Equipment pack"], ["mounts-vehicles", "Mount or vehicle"], ["magic-items", "Magic item"], ["feats", "Feat"], ["monsters", "Monster"]];
 function srdLoad() {
@@ -33,10 +34,18 @@ function srdCard(e) {
     <p>${row("Saves", m.saves)}${row("Skills", m.skills)}${row("Vulnerable", m.vulnerabilities)}${row("Resists", m.resistances)}${row("Immune", m.immunities)}${row("Condition immunities", m.conditionImmunities)}${row("Senses", m.senses)}${row("Languages", m.languages)}<b>Challenge</b> ${esc(m.cr)} (${m.xp} XP)</p>
     ${list("Traits", m.traits)}${list("Actions", m.actions)}${list("Reactions", m.reactions)}${m.legendaryIntro ? `<h4>Legendary actions</h4><p>${esc(m.legendaryIntro)}</p>` : ""}${list(m.legendaryIntro ? "" : "Legendary actions", m.legendaryActions).replace("<h4></h4>", "")}${pg}`;
 }
-// Sheets, maps and tokens on this map that match (client/lookup-index.js): a button for each, above the free rules.
+// Sheets, maps, tokens on this map, guides and journal entries that match (client/lookup-index.js): a button for each, above
+// the free rules. A player's journal is what the server sent: the pins of the room on screen (state.pins) and of the rooms
+// visited before (state.journal), and the clues revealed (state.campaign.revealedClues), as the Journal shows them.
+function journalPins() {
+  const here = Object.entries(state.pins || {}).flatMap(([map, list]) => (Array.isArray(list) ? list : []).map(p => ({ map, title: p.title })));
+  return [...here, ...((state.journal || {}).pins || [])].filter(p => p && typeof p.map === "string");
+}
 function localHits(q) {
   if (typeof LookupIndex !== "object") return [];
-  return LookupIndex.matches(q, { dm: isDM(), me: me.name, sheets: state.sheets, maps: catalog.maps, tokens: state.tokens, viewMap: viewMap() });
+  const dm = isDM();
+  return LookupIndex.matches(q, { dm, me: me.name, sheets: state.sheets, maps: dm ? catalog.maps : [], tokens: state.tokens, viewMap: viewMap(),
+    notes: dm ? catalog.notes : [], pins: dm ? [] : journalPins(), clues: dm ? [] : ((state.campaign || {}).revealedClues || []) });
 }
 const localHtml = hits => hits.length ? `<div class="lk-local">${hits.map(h => `<button type="button" class="lk-go" data-lk-kind="${h.kind}" data-lk-id="${esc(h.id)}"><b>${esc(h.name)}</b> <small>${esc(h.detail)}</small></button>`).join("")}</div>` : "";
 function srdSearch() {
@@ -57,6 +66,15 @@ $("#lookupOut").addEventListener("click", e => {
   if (kind === "sheet") return openSheet(id);
   if (kind === "map") return jumpTo(id);
   if (kind === "token") { sel = id; renderTokens(); if (phone()) drawer(false); }
+  if (kind === "guide") { // the guide opens under Reference in the Scene panel
+    const pick = $("#refPick"); if (pick) pick.value = [...pick.options].some(o => o.value === id) ? id : "";
+    return openRefNote(id).then(() => { if ($("#scene").hidden) sceneOpen(true); $("#refNotes").scrollIntoView({ block: "start" }); });
+  }
+  if (kind === "pin" || kind === "clue") { // the Journal under My hero, unfolded
+    showTab("party");
+    const fold = document.querySelector("#playerJournal details");
+    if (fold) { fold.open = true; fold.scrollIntoView({ block: "start" }); }
+  }
 });
 $("#lookupQ").addEventListener("input", srdSearch);
-$("#lookupQ").addEventListener("focus", () => { srdLoad(); $("#lookupQ").placeholder = isDM() ? "Spell, monster, character, map or token..." : "Spell, item, condition or your hero..."; }, { once: true });
+$("#lookupQ").addEventListener("focus", () => { srdLoad(); $("#lookupQ").placeholder = isDM() ? "Spell, monster, character, map, token or guide..." : "Spell, item, your hero or your journal..."; }, { once: true });

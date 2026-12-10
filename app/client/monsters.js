@@ -70,9 +70,9 @@ function renderMonster() {
     heroes ? `Scaled to the highest hero: <b>L ${L}</b>` : `<b>L 1</b> (no heroes yet)`;
   let html = `
   <div class="mp-head">
-    ${m.token ? `<img src="${esc(m.token)}">` : ""}<div><h2>${esc(who)}</h2>
+    ${m.token ? `<img src="${esc(m.token)}" alt="">` : ""}<div><h2>${esc(who)}</h2>
     <small><span title="${esc(LEVEL_TIPS.L)}">${lvl}</span> · <span title="${esc(LEVEL_TIPS.H)}">H ${s.H}</span> · <span title="${esc(LEVEL_TIPS.T)}">Tier T${s.T}</span></small></div>
-    <button id="mClose">✕</button>
+    <button id="mClose" type="button" aria-label="Close the monster card" title="Close">✕</button>
   </div>
   <div class="mp-tools">
     <button id="mPlace">Place one (hidden)</button>

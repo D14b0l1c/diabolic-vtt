@@ -50,7 +50,8 @@ test("showTab: a stored tab that no longer exists, or one this role does not hav
   dm.show("tokens");
   assert.deepEqual(dm.shown(), ["tokens"]);
   assert.equal(dm.storage.get("dvtt-tab"), "tokens");
-  assert.deepEqual(dm.buttons.map(b => b.attrs["aria-pressed"]), dm.buttons.map(b => String(b.dataset.tab === "tokens")));
+  assert.deepEqual(dm.buttons.map(b => b.attrs["aria-selected"]), dm.buttons.map(b => String(b.dataset.tab === "tokens")));
+  assert.deepEqual(dm.buttons.map(b => b.tabIndex), dm.buttons.map(b => (b.dataset.tab === "tokens" ? 0 : -1)), "the open tab is the bar's one Tab stop");
   dm.show("scene"); // a name an older or newer layout may have left behind
   assert.deepEqual(dm.shown(), ["map"]);
   const player = panel(false);

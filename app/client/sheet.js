@@ -216,7 +216,7 @@ function drawSheet() {
       <label class="btn edit" title="Pick a picture and turn it into a round token">Make token<input type="file" id="sheetToken" accept="image/*" hidden></label>
       ${SheetRoles.isHero(s) || isDM() ? `<button id="placeTok">Place token</button>` : ""}
       <button id="delSheet" class="danger edit">Delete</button>
-      <button id="closeSheet">✕</button>
+      <button id="closeSheet" type="button" aria-label="Close the sheet" title="Close">✕</button>
     </div>
   </div>
   ${sec ? SheetSections.buttons(sec, esc) : ""}

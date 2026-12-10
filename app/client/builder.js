@@ -65,7 +65,7 @@ const Builder = (() => {
       ui: { spells: {}, start: [] }, message: "" };
     const box = document.createElement("div"); box.id = "bd";
     box.innerHTML = `<div class="bd-card"><header class="bd-top"><input id="bdName" maxlength="40" placeholder="Character name" aria-label="Character name" value="${esc(sheet.name || "")}">
-      <button type="button" id="bdClose" title="Close without saving">✕</button><div id="bdSum"></div></header>
+      <button type="button" id="bdClose" title="Close without saving" aria-label="Close the builder without saving">✕</button><div id="bdSum"></div></header>
       <nav id="bdSteps" aria-label="Steps"></nav><div id="bdMsg" role="status"></div><main id="bdBody"></main>
       <footer class="bd-foot"><button type="button" id="bdBack">Back</button><button type="button" id="bdNext">Next</button><button type="button" id="bdSave" class="go">Save character</button></footer></div>`;
     document.body.appendChild(box);
@@ -94,7 +94,7 @@ const Builder = (() => {
     B.steps = C.steps(B.build, derived, data.ctx, { spells: sp.todo, showSpells: sp.show }).filter(s => s.show);
     if (!B.steps.some(s => s.id === B.step)) B.step = "review";
     const at = B.steps.findIndex(s => s.id === B.step);
-    document.querySelector("#bdSteps").innerHTML = B.steps.map((s, i) => `<button type="button" data-step="${s.id}" class="${s.id === B.step ? "on" : ""}"><span>${i + 1}. ${esc(s.label)}</span>${
+    document.querySelector("#bdSteps").innerHTML = B.steps.map((s, i) => `<button type="button" data-step="${s.id}" class="${s.id === B.step ? "on" : ""}"${s.id === B.step ? ' aria-current="step"' : ""}><span>${i + 1}. ${esc(s.label)}</span>${
       s.id !== "review" && s.todo ? `<i class="bd-badge" title="Choices still to make">${esc(s.todo)}</i>` : s.warnings.length ? `<i class="bd-badge warn" title="Something to check">!</i>` : ""}</button>`).join("");
     document.querySelector("#bdSum").innerHTML = `<b>Level ${esc(derived.level)} ${esc(derived.race.name)} ${esc(derived.classes.map(c => c.name + (derived.classes.length > 1 ? " " + c.level : "")).join(" / "))}</b>
       <span>Hit points ${esc(derived.hp.max)}</span><span>Armor Class ${esc(derived.ac.value)}</span><span>Speed ${esc(derived.speed)}</span><span>Proficiency ${C.signed(derived.proficiencyBonus)}</span>`;

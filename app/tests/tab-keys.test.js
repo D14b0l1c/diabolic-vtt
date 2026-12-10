@@ -21,18 +21,19 @@ function buttons() {
     return { dataset: { tab: m[1] }, classList: { contains: c => classes.has(c) }, querySelector: s => span(s.slice(1)), firstChild: { textContent: inner.replace(/<[^>]*>[^<]*<\/[^>]*>/g, "").replace(/<[^>]*>/g, "") } };
   });
 }
-function page({ dm = true, active = { tagName: "BODY" }, menuClosed = false, narrow = false } = {}) {
+function page({ dm = true, active = { tagName: "BODY" }, menuClosed = false, narrow = false, find = null } = {}) {
   const shown = [], line = { textContent: "" }, calls = [];
   let keydown = null;
   const ctx = vm.createContext({
     isDM: () => dm, showTab: n => shown.push(n), phone: () => narrow, drawer: o => calls.push(["drawer", o]), menuOpen: o => calls.push(["menu", o]),
     document: { activeElement: active, body: { classList: { contains: c => c === "menu-closed" && menuClosed } },
       addEventListener: (t, fn) => { if (t === "keydown") keydown = fn; },
-      querySelectorAll: s => (s === "#tabs button" ? buttons() : []), getElementById: id => (id === "tabAnnounce" ? line : null) },
+      querySelectorAll: s => (s === "#tabs button" ? buttons() : []), getElementById: id => (id === "tabAnnounce" ? line : null),
+      querySelector: s => (s === "#lookupQ" ? find : null) },
   });
   vm.runInContext(read("ui-navigation.js"), ctx);
   const press = (code, mods = { altKey: true }) => { const e = { code, key: code.replace(/^(Digit|Key)/, ""), ...mods, defaultPrevented: false, preventDefault() { this.defaultPrevented = true; } }; keydown(e); return e; };
-  return { shown, line, calls, press, api: ctx.UiNav };
+  return { shown, line, calls, press, keydown: e => keydown(e), api: ctx.UiNav };
 }
 
 test("Alt+1 to Alt+5 open the tabs in the order of their buttons on the DM's screen", () => {
@@ -91,4 +92,36 @@ test("the list of keys follows the buttons: same order and names, and the DM's t
   const names = { party: "<span class=\"dm-only\">Characters</span><span class=\"player-only\">My hero</span>", map: "Map", tokens: "Tokens", combat: "Combat", chat: "Chat" };
   assert.deepEqual(items.map(m => [Number(m[3]), m[4], m[2] || ""]), buttons().map((b, i) => [i + 1, names[b.dataset.tab], b.classList.contains("dm-only") ? "dm-only" : ""]));
   assert.match(help, /On a Mac, use Option\. The keys do nothing while typing in a field\./);
+});
+
+test("the tab bar is a set of tabs: Left, Right, Home and End move between this screen's tabs and open them", () => {
+  const { arrowTab } = page().api;
+  const dm = ["party", "map", "tokens", "combat", "chat"], player = ["party", "tokens", "chat"];
+  assert.deepEqual(["ArrowRight", "ArrowLeft", "Home", "End"].map(k => arrowTab(dm, "map", k)), ["tokens", "party", "party", "chat"]);
+  assert.equal(arrowTab(dm, "chat", "ArrowRight"), "party", "Right wraps round");
+  assert.equal(arrowTab(dm, "party", "ArrowLeft"), "chat", "Left wraps round");
+  assert.equal(arrowTab(player, "party", "ArrowRight"), "tokens", "a player's screen skips the DM's tabs");
+  assert.equal(arrowTab(dm, "map", "ArrowUp"), null);
+  // in the page: an arrow on a focused tab button opens the next tab
+  const p = page({ dm: false });
+  const on = { dataset: { tab: "tokens" } }, e = { key: "ArrowRight", target: { closest: s => (s === "#tabs button" ? on : null) }, preventDefault() { this.stopped = true; } };
+  p.keydown(e);
+  assert.deepEqual([p.shown, e.stopped], [["chat"], true]);
+  // showTab keeps the selection and the single Tab stop (app.js)
+  const app = read("app.js");
+  assert.match(app, /b\.setAttribute\("aria-selected", String\(on\)\); b\.tabIndex = on \? 0 : -1;/);
+});
+
+test("/ puts the cursor in Find, from anywhere but a field; Find sits above the tabs, with a Find button above the map", () => {
+  const focused = [], box = { focus: () => focused.push("find"), select() {} };
+  const p = page({ menuClosed: true, find: box });
+  const e = p.press("Slash", { key: "/" });
+  assert.deepEqual([e.defaultPrevented, focused, p.calls], [true, ["find"], [["menu", true]]], "a tucked-away menu is shown first");
+  for (const tagName of ["INPUT", "TEXTAREA", "SELECT"]) { const q = page({ active: { tagName }, find: box }); const k = q.press("Slash", { key: "/" }); assert.equal(k.defaultPrevented, false, tagName); }
+  const withCtrl = page({ find: box }).press("Slash", { key: "/", ctrlKey: true }); assert.equal(withCtrl.defaultPrevented, false);
+  const menu = html.slice(html.indexOf('<aside id="sidePanel"'));
+  assert.ok(menu.indexOf('<section id="lookupBox" role="search" aria-label="Find">') < menu.indexOf('<nav id="tabs">'), "Find is above the tabs, so it is in every tab");
+  assert.match(menu, /<label class="find-row"><span>Find<\/span> <input id="lookupQ" type="search"/);
+  const dock = html.slice(html.indexOf('<div id="dock">'), html.indexOf('<div id="stage">'));
+  assert.match(dock, /<button id="findBtn" class="mini" type="button" title="Find a spell, a rule or a character\. Key \/">Find<\/button>/);
 });

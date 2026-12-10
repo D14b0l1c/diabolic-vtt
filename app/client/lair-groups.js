@@ -41,7 +41,7 @@ function renderLairGroups(){
   // then it stays closed until the DM picks the monster again.
   picker.value=m&&!monsterPanelClosedIn(viewMap())?m.name:"";
   picker.dispatchEvent(new Event("change"));
-  for(const img of $("#palette").querySelectorAll("img"))img.hidden=!!m&&img.title!==m.name;
+  for(const b of $("#palette").querySelectorAll(".pal"))b.hidden=!!m&&b.title!==m.name; // the palette buttons (app.js renderCatalog)
  }
 }
 function lairSelectCommitted(){

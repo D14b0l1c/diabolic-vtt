@@ -13,8 +13,8 @@
     <h1 id="title" class="visually-hidden">Diabolic VTT</h1>
     <img class="join-banner" src="diabolic-vtt-cover.webp" width="2172" height="724" alt="Diabolic VTT. Your World. Your Rules. Your Table.">
     <div class="join-strip">
-      <input id="name" placeholder="Your name" maxlength="30" autocomplete="off">
-      <input id="secret" type="password" placeholder="Join code (DM: passphrase)" maxlength="200" autocomplete="off" hidden>
+      <input id="name" placeholder="Your name" aria-label="Your name" maxlength="30" autocomplete="off">
+      <input id="secret" type="password" placeholder="Join code (DM: passphrase)" aria-label="Join code, or the DM passphrase" maxlength="200" autocomplete="off" hidden>
       <div class="row">
         <button data-role="player">Join as Player</button>
         <button data-role="dm" class="ghost">Join as DM</button>
@@ -25,8 +25,8 @@
 </div>
 
 <div id="app" hidden>
-  <aside id="scene" class="dm-only">
-    <header><b>Scene (DM)</b> <button id="sceneHide" class="mini" title="Hide the scene panel">◀</button></header>
+  <aside id="scene" class="dm-only" aria-label="Scene">
+    <header><b>Scene (DM)</b> <button id="sceneHide" class="mini" type="button" title="Hide the scene panel" aria-label="Hide the Scene panel" aria-controls="scene" aria-expanded="true">◀</button></header>
     <p id="dmStart" class="hint">Start here: 1. wait for players to make heroes · 2. read 'This room' below · 3. set groups and roll the Devil's Die.</p>
     <section id="lairGroups" class="dm-only">
 <h3>Groups and lairs</h3>
@@ -157,12 +157,12 @@
     </section>
     <section>
       <h3>Reference</h3>
-      <select id="refPick"></select>
+      <select id="refPick" aria-label="Open a reference note"></select>
       <div id="refNotes"></div>
     </section>
   </aside>
-  <button id="sceneShow" class="dm-only" hidden title="Show the scene panel">Scene ▶</button>
-  <button id="menuShow" hidden title="Show the menu">◀ Menu</button>
+  <button id="sceneShow" class="dm-only" type="button" hidden title="Show the scene panel" aria-controls="scene" aria-expanded="false">Scene ▶</button>
+  <button id="menuShow" type="button" hidden title="Show the menu" aria-controls="sidePanel" aria-expanded="false">◀ Menu</button>
   <div id="stageCol">
     <!-- docked above the map, never over it: whose turn it is (players) and what is selected -->
     <div id="dock">
@@ -170,16 +170,18 @@
       <p id="selInfo" class="sel-info"></p>
       <button id="rulerBtn" class="mini" type="button" aria-pressed="false" title="Measure a distance on the map: press and drag. Key M, Esc to stop.">Measure</button>
       <button id="diceBtn" class="mini" type="button" title="Open Chat at the dice">Dice</button>
+      <button id="findBtn" class="mini" type="button" title="Find a spell, a rule or a character. Key /">Find</button>
     </div>
     <div id="stage">
       <div id="board"><img id="map" alt="map"><div id="tokens"></div></div>
       <div id="initBar" hidden></div>
       <div id="tokCard" hidden></div>
       <div id="toast" hidden></div>
+      <p id="toastAnnounce" class="visually-hidden" role="status" aria-live="polite"></p>
       <div id="heroPreviewBanner" role="status" hidden><span id="heroPreviewText"></span> <button id="heroPreviewBack" class="mini" type="button">Back to DM view</button></div>
       <p id="mapError" role="status" hidden>This map image could not be shown.</p>
       <div id="roomJump" hidden></div>
-      <button id="drawerBtn" title="Open the menu">☰ Menu <span id="unread2" hidden></span></button>
+      <button id="drawerBtn" type="button" title="Open the menu" aria-controls="sidePanel" aria-expanded="false">☰ Menu <span id="unread2" hidden></span></button>
     </div>
     <!-- the card of the map pin that was clicked (map-pins-view.js): beside the map, not in it, so no map tool takes its presses -->
     <div id="pinCard" hidden>
@@ -194,8 +196,8 @@
       <button id="pinCardClose" class="mini" type="button">Close</button>
     </div>
   </div>
-  <aside>
-    <header class="menu-head"><button id="menuHide" class="mini" title="Hide the menu">▶</button><b id="gtitle"></b><span class="who"><span id="me"></span> <button id="leave" class="mini">Leave</button></span></header>
+  <aside id="sidePanel" aria-label="Menu">
+    <header class="menu-head"><button id="menuHide" class="mini" type="button" title="Hide the menu" aria-label="Hide the menu" aria-controls="sidePanel" aria-expanded="true">▶</button><b id="gtitle"></b><span class="who"><span id="me"></span> <button id="leave" class="mini">Leave</button></span></header>
     <!-- this screen's own settings, kept in this browser only (ui-settings.js) -->
     <details id="settingsBox">
       <summary>Settings</summary>
@@ -209,6 +211,12 @@
       <button id="setOnline" class="mini dm-only" type="button">Manage players (Online)</button>
     </details>
     <div class="room">Room: <b id="roomName"></b> <span id="clock"></span> <span id="sessionStatus"></span> <button id="thisRoomNotes" class="mini dm-only" title="Open the Scene panel at this room's notes" hidden>This room notes</button></div>
+    <!-- Find: one search for the whole screen, in every tab (lookup.js, lookup-index.js); the Find button above the map and the / key put the cursor here -->
+    <section id="lookupBox" role="search" aria-label="Find">
+      <label class="find-row"><span>Find</span> <input id="lookupQ" type="search" placeholder="Spell, item, condition..." autocomplete="off"></label>
+      <div id="lookupOut"></div>
+      <p id="lookupNote" class="hint">Rules from the free rules (System Reference Document 5.1).</p>
+    </section>
     <nav id="tabs">
       <button data-tab="party"><span class="dm-only">Characters</span><span class="player-only">My hero</span></button>
       <button data-tab="map" class="dm-only">Map</button>
@@ -252,7 +260,7 @@
       <section class="player-more">
         <h3>Characters <button id="newChar" class="mini" title="A blank character sheet to fill in by hand">+ Blank sheet</button> <button id="buildChar" class="mini dm-only" title="Build a character for a player, or an NPC or monster of your own">Build a character</button></h3>
         <label class="player-only playas">Playing as <select id="playAs"></select></label>
-        <select id="charPick" class="player-only"></select>
+        <select id="charPick" class="player-only" aria-label="Open a hero sheet"></select>
         <div id="charList" class="dm-only"></div>
         <p id="charFilterEmpty" class="hint dm-only" hidden></p>
         <details class="dm-only" data-kind="hero"><summary><b>Players — Groups</b></summary><p class="hint">Make expedition groups and send them to their lairs in the Scene panel.</p><button id="openPlayerGroups" type="button" class="mini" data-scene="lairGroups">Open Groups</button></details>
@@ -267,13 +275,7 @@
       <details id="signIns" class="dm-only" hidden></details>
       <section class="dm-only" data-kind="monster">
         <h3>Monsters</h3>
-        <select id="monsters"></select>
-      </section>
-      <section id="lookupBox">
-        <h3>Look it up</h3>
-        <input id="lookupQ" type="search" placeholder="Spell, item, condition..." autocomplete="off">
-        <div id="lookupOut"></div>
-        <p class="hint">From the free rules (System Reference Document 5.1).</p>
+        <select id="monsters" aria-label="Monster stats"></select>
       </section>
       <section id="booksBox" hidden>
         <h3>Rulebooks</h3>
@@ -289,7 +291,7 @@
       </div>
       <section>
         <h3>Map <small>(what you are viewing)</small></h3>
-        <select id="maps"></select>
+        <select id="maps" aria-label="Map you are viewing"></select>
         <button id="allHere" class="mini">Send all heroes here</button>
         <div id="mapManage" hidden><button id="mapRename" class="mini">Rename uploaded map</button> <button id="mapDelete" class="mini">Delete uploaded map</button></div>
         <div id="gridRowSquares" class="gridrow"><label><input type="checkbox" id="gridOn"> Grid</label>
@@ -576,14 +578,14 @@
       <div class="dice">
         <button>d4</button><button>d6</button><button>d8</button><button>d10</button><button>d12</button><button class="d20">d20</button>
       </div>
-      <div id="log"></div>
+      <div id="log" role="log" aria-label="Chat and dice"></div>
       <div id="newGroup" hidden>
-        <input id="groupName" placeholder="Group name" maxlength="30">
+        <input id="groupName" placeholder="Group name" aria-label="Group name" maxlength="30">
         <div id="groupMembers"></div>
         <button id="groupMake" class="mini">Create group</button> <button id="groupCancel" class="mini">Cancel</button>
       </div>
-      <select id="chan"><option value="public">Public message</option></select>
-      <form id="say"><input id="msg" placeholder="Message, or /r 2d6+3" autocomplete="off"></form>
+      <select id="chan" aria-label="Who the message goes to"><option value="public">Public message</option></select>
+      <form id="say"><input id="msg" placeholder="Message, or /r 2d6+3" aria-label="Message" autocomplete="off"></form>
     </div>
 
     <div class="tab" data-tab="tokens" hidden>
@@ -599,6 +601,7 @@
         <label class="upload">Make a token from a picture
           <input type="file" id="upload" accept="image/png,image/jpeg,image/webp,image/gif"></label>
       </section>
+      <p class="hint touch-hint">On a touch screen, press and hold a token on the map for more choices.</p>
     </div>
 
     <div class="tab dm-only" data-tab="combat" hidden>
@@ -702,5 +705,7 @@
 <script src="builder-spells.js"></script>
 <script src="builder-equipment.js"></script>
 <script src="builder.js"></script>
+<script src="ui-dialogs.js"></script>
+<script src="ui-panels.js"></script>
 </body>
 </html>

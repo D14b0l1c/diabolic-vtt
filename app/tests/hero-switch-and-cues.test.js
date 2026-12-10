@@ -274,7 +274,7 @@ test("the turn banners: one tap to the hero who is up elsewhere, no orders for a
   assert.equal(p.turn.innerHTML.includes("Hero A"), false, "still the same turn in lair 19: stays dismissed");
   // the banners live in the dock above the map, not on top of it, and the selection hint with them
   const html = read("client/index.html");
-  const dock = slice(html, '<div id="dock">', '<div id="stage">'), stage = slice(html, '<div id="stage">', "<aside>");
+  const dock = slice(html, '<div id="dock">', '<div id="stage">'), stage = slice(html, '<div id="stage">', '<aside id="sidePanel"');
   assert.ok(dock.includes('id="turn"') && dock.includes('id="selInfo"'));
   assert.ok(!stage.includes('id="turn"') && !stage.includes('id="selInfo"'));
   assert.equal(html.split('id="selInfo"').length, 2);

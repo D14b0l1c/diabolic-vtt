@@ -69,7 +69,7 @@ test("index.html has the pin card for everyone and Add a pin in the DM's Map tab
   const tab = html.slice(html.indexOf('<div class="tab dm-only" data-tab="map">'), html.indexOf('<div class="tab chat"'));
   assert.match(tab, /<button id="mapPinAdd" class="mini" type="button" aria-pressed="false" title="[^"]+">Add a pin<\/button>/);
   for (const id of IDS.filter(id => /^(pin|mapPin)/.test(id))) assert.equal(html.split(`id="${id}"`).length, 2, id + ": once");
-  const card = html.slice(html.indexOf('<div id="pinCard" hidden>'), html.indexOf('<aside>', html.indexOf('<div id="pinCard" hidden>')));
+  const card = html.slice(html.indexOf('<div id="pinCard" hidden>'), html.indexOf('<aside id="sidePanel"', html.indexOf('<div id="pinCard" hidden>')));
   assert.doesNotMatch(card, /dm-only/);
   for (const part of ['<label>Title <input id="pinTitle" maxlength="60"', '<label>Note <textarea id="pinNote" maxlength="2000"', '<input type="checkbox" id="pinShown"> Show to players', '<button id="pinSave" class="mini" type="submit">Save</button>', '<button id="pinCardDelete" class="mini" type="button">Delete</button>'])
     assert.ok(card.includes(part), part);
