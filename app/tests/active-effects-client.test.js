@@ -216,6 +216,15 @@ test("limited uses: the uses left on the DM's card and the hero panel, and Use s
   assert.deepEqual([player.sent[0].type, player.sent[0].instanceId], ["effectUse", "fx-3"]);
   await tick(); await tick();
   assert.equal(button.disabled, false);
+  // a bonus die goes on the newest roll of its creature: the button says so and sends rollId "latest"
+  const die = { ...charged, instanceId: "fx-5", name: "Bardic Inspiration", uses: { ...uses(1, 1), die: "d6" } };
+  const bard = page({ tokens, effects: { active: [die] } });
+  assert.ok(bard.AE.heroPanel({ id: "hero-a", name: "Hero A" }, []).includes("Add Bardic Inspiration (d6) to my last roll"));
+  bard.AE.heroClick({ target: { closest: () => ({ disabled: false, getAttribute: () => "fx-5" }) } });
+  assert.deepEqual([bard.sent[0].type, bard.sent[0].instanceId, bard.sent[0].rollId], ["effectUse", "fx-5", "latest"]);
+  assert.equal("rollId" in player.sent[0], false, "a use that is no die is spent on its own");
+  const dmDie = page({ tokens, effects: { ...dmEffects, active: [die] } }, { dm: true }), dmCard = element(); dmDie.AE.decorate(dmCard, tokens[0]);
+  assert.ok(dmCard.children[0].innerHTML.includes(">Add d6 to the last roll</button>"));
   // the DM's screen answers no hero-panel button
   const dmPage = page({ tokens, effects: { active: [charged] } }, { dm: true });
   dmPage.AE.heroClick({ target: { closest: () => ({ disabled: false, getAttribute: () => "fx-3" }) } });

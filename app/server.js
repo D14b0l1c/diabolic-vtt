@@ -2057,7 +2057,8 @@ const effectList = a => a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + 
 const EFFECT_RECOVERY_WORDS = { "short-rest": "back on a short or long rest", "long-rest": "back on a long rest", "encounter-end": "back at the end of a fight", never: "not regained" };
 function effectUses(e) {
   const r = e.definition.resource; if (!r) return null;
-  return { remaining: e.remaining, max: r.max, recovery: r.recovery, words: `${e.remaining} of ${r.max} ${r.max === 1 ? "use" : "uses"} left, ${EFFECT_RECOVERY_WORDS[r.recovery]}` };
+  const die = (e.definition.operations.find(o => o.kind === "bonus-die") || {}).die;
+  return { remaining: e.remaining, max: r.max, recovery: r.recovery, ...(die ? { die } : {}), words: `${e.remaining} of ${r.max} ${r.max === 1 ? "use" : "uses"} left, ${EFFECT_RECOVERY_WORDS[r.recovery]}` };
 }
 // Who may spend a use of an effect: the DM; the player of the hero or companion it is on, while it is public (effectPublic).
 function effectMaySpend(e, dm, who) {
@@ -2070,12 +2071,18 @@ function effectMaySpend(e, dm, who) {
 // server checks who may spend it, that it has a use left, and (roll) that its die is for that roll; a refusal changes
 // nothing. A use of a "never" effect that leaves none ends it. Answers { status: "spent" | "duplicate", e, die } (die: the
 // bonus die it adds, or null).
-function effectSpend(instanceId, useId, { dm, who, roll = null }) {
+// The useId is the sender's own (by: "dm" or the player's name): the same useId from someone else, or for another effect,
+// is refused, never taken for a repeat. check(e): more to check before the use is spent (a roll it is added to).
+function effectSpend(instanceId, useId, { dm, who, roll = null, check = null }) {
   const fx = state.effects, e = fx && fx.ledger.effects.find(x => x.instanceId === instanceId);
   if (typeof useId !== "string" || !EFFECT_ID.test(useId)) throw Error("A use needs its own useId: 1 to 120 letters, digits, '.', '_', ':' or '-'.");
-  if (fx && (fx.ledger.spent || []).includes(useId)) return { status: "duplicate", e: e || null, die: null };
+  const by = dm ? "dm" : String(who || "").replace(/[\u0000-\u001f\u007f<>]/g, "").trim().slice(0, 60) || "someone";
+  const prior = fx && (fx.ledger.spent || []).find(s => s.useId === useId);
+  if (prior && (prior.instanceId !== instanceId || prior.by !== by)) throw Error("That useId was already used for another request: send a new one.");
+  if (prior) return { status: "duplicate", e: e || null, die: null };
   if (!e || !effectMaySpend(e, dm, who)) throw Error("That effect is not one you can use: it has ended, or it is not on your hero.");
-  let r; try { r = effectsEngine().useEffect(fx.ledger, instanceId, { useId, roll }); }
+  if (check) check(e);
+  let r; try { r = effectsEngine().useEffect(fx.ledger, instanceId, { useId, roll, by }); }
   catch (err) { throw Error(`${effectName(e)}: ${err.message === "No uses left" ? "no uses left" + (e.definition.resource && e.definition.resource.recovery !== "never" ? " (" + EFFECT_RECOVERY_WORDS[e.definition.resource.recovery] + ")" : "") : err.message.toLowerCase()}.`); }
   fx.ledger = r.ledger;
   const die = roll ? effectsEngine().bonusDie(r.effect, roll) : (r.effect.definition.operations.find(o => o.kind === "bonus-die") || {}).die || null;
@@ -2093,6 +2100,33 @@ function rollUse(a, ctx, rules, hush, dm, who) {
   if (e && e.targetId !== effectTarget(ctx.token)) throw Error(`${effectName(e)} is not on ${ctx.name}: its bonus die is for the creature it is on.`);
   if (e && dm && !hush && !effectPublic(e)) throw Error(`${effectName(e)} is secret (or its token is hidden): add its die to a secret roll only, so players are not told of it.`);
   return effectSpend(a.useEffect, a.useId, { dm, who, roll: ctx.kind });
+}
+// A bonus die added after the roll (effectUse rollId): the 2014 rules allow it once the d20 is seen, before the outcome is
+// declared. The tabletop cannot see the DM declare it, so only a creature's newest d20 roll made with the roll action takes
+// one, within EFFECT_LATE_MS of being rolled; a newer roll of that creature closes the older one. Kept in memory only: a
+// restart closes them all. Each effect adds its die to a roll once; different effects (a bard's die and a cleric's) may both.
+const effectRolls = new Map(), effectNewest = new Map(), EFFECT_LATE_MS = 120000; // rollId -> roll; creature -> its newest rollId
+function effectRollMade(ctx, r, entry, use) {
+  const target = effectTarget(ctx.token); if (!EFFECT_ID.test(target)) return;
+  const rollId = "roll-" + crypto.randomUUID(); entry.rollId = rollId;
+  effectNewest.set(target, rollId);
+  effectRolls.set(rollId, { rollId, target, kind: ctx.kind, total: r.total, nat: r.nat, label: entry.label || "A roll", at: Date.now(),
+    secret: !!entry.secret, channel: { ...(entry.to ? { to: entry.to } : {}), ...(entry.group ? { group: entry.group, groupName: entry.groupName } : {}), ...(entry.toDM ? { toDM: true } : {}) },
+    added: new Set(use && use.e ? [use.e.instanceId] : []) });
+  while (effectRolls.size > 200) { const old = effectRolls.keys().next().value; const rec = effectRolls.get(old); effectRolls.delete(old); if (effectNewest.get(rec.target) === old) effectNewest.delete(rec.target); }
+}
+// The roll a late bonus die goes on (rollId, or "latest": the newest roll of the creature the effect is on), checked.
+function effectLateRoll(e, rollId) {
+  const rec = effectRolls.get(rollId === "latest" ? effectNewest.get(e.targetId) : rollId);
+  const name = effectName(e);
+  if (!rec) throw Error(`${name}: there is no roll to add it to. Roll first (an attack roll, ability check or saving throw for the creature it is on), then use it.`);
+  if (rec.target !== e.targetId) throw Error(`${name} is not on the creature that made that roll.`);
+  if (effectNewest.get(rec.target) !== rec.rollId) throw Error(`${name}: that roll is no longer the newest of its creature; add the die to the newest roll only.`);
+  if (Date.now() - rec.at > EFFECT_LATE_MS) throw Error(`${name}: that roll was made more than ${EFFECT_LATE_MS / 60000} minutes ago; its outcome is settled.`);
+  if (!effectsEngine().bonusDie(e, rec.kind)) throw Error(`${name}: that effect gives no bonus die for this roll.`);
+  if (rec.added.has(e.instanceId)) throw Error(`${name} was already added to that roll.`);
+  if (!rec.secret && !effectPublic(e)) throw Error(`${name} is secret (or its token is hidden): add its die to a secret roll only, so players are not told of it.`);
+  return rec;
 }
 // An effect the players may know of: not put on in secret, on a token on the map that is not hidden.
 function effectPublic(e) { const t = effectToken(e.targetId); return !!t && !t.hidden && !(e.note && e.note.secret); }
@@ -2471,7 +2505,12 @@ function act(a) {
       const told = crit ? label + " · critical hit: damage dice doubled" : label;
       // the uses left are the DM's and the owner's to know: the answer, not the line everyone reads
       if (use) { why = [why, `+1${use.die} effect ${effectName(use.e)}`].filter(Boolean).join("; "); reply = { message: `${effectName(use.e)}: +1${use.die} added (${effectUses(use.e).words}).` }; }
-      if (r) { if (rules && rules.autoFail) r.autoFail = rules.autoFail; chat({ who, roll: r, label: told, ...(why ? { why } : {}), secret: hush, ...channel(a) }); if (!hush) effectSecretNote(label || "A roll", rules); save(); }
+      if (r) {
+        if (rules && rules.autoFail) r.autoFail = rules.autoFail;
+        const entry = { who, roll: r, label: told, ...(why ? { why } : {}), secret: hush, ...channel(a) };
+        if (ctx && typeof effectRollMade === "function") effectRollMade(ctx, r, entry, use); // a bonus die may still be added after it (effectUse rollId)
+        chat(entry); if (!hush) effectSecretNote(label || "A roll", rules); save();
+      }
       if (use) { effectSpentOut(use); break; } // a use spent changes the state every screen is sent
       return;
     }
@@ -3120,13 +3159,22 @@ function act(a) {
     // on (effectSpend). A bonus die is rolled on its own (added after the d20 was seen); any other use is said. A repeated
     // useId spends nothing.
     case "effectUse": {
-      const use = effectSpend(a.instanceId, a.useId, { dm, who });
+      const late = a.rollId == null || a.rollId === "" ? null : String(a.rollId);
+      let rec = null;
+      const use = effectSpend(a.instanceId, a.useId, { dm, who, roll: null, check: e => {
+        const die = e.definition.operations.some(o => o.kind === "bonus-die");
+        if (die && !late) throw Error(`${effectName(e)} is a bonus die: add it on the roll itself (useEffect) or to a roll just made (rollId, or "latest").`);
+        if (late && !die) throw Error(`${effectName(e)} has no bonus die to add to a roll.`);
+        if (late) rec = effectLateRoll(e, late);
+      } });
       if (use.status === "duplicate") { reply = { message: "That use was already spent: nothing changed." }; break; }
       const e = use.e, t = effectToken(e.targetId), name = effectName(e), on = t ? t.name : (e.note && e.note.target) || "A token";
-      if (use.die) {
-        const r = roll("1" + use.die);
-        chat({ who, roll: r, label: `${on}: ${name} (bonus die, add it to the roll)`, ...(effectPublic(e) ? {} : { secret: true }) });
-        reply = { message: `${name}: rolled ${r.total} on the ${use.die} (${effectUses(e).words}).` };
+      if (rec) {
+        // the die goes on that roll: a line of its own with the new total, said where the roll was; the natural d20 is unchanged
+        const die = effectsEngine().bonusDie(e, rec.kind), r = roll("1" + die), was = rec.total;
+        rec.total += r.total; rec.added.add(e.instanceId);
+        chat({ who, roll: r, label: `${rec.label} + ${name}`, why: `${was} + ${r.total} (${die}) = ${rec.total}${rec.nat != null ? "; the natural d20 stays " + rec.nat : ""}`, rollOf: rec.rollId, secret: rec.secret, ...rec.channel });
+        reply = { message: `${name}: +${r.total} on the ${die}, the roll is now ${rec.total} (${effectUses(e).words}).` };
       } else {
         const gives = e.definition.operations.filter(o => o.kind === "grant").map(o => o.category + " " + o.id).join(", ");
         effectSay(e, `${on} uses ${name}${gives ? ": " + gives : ""}.`);

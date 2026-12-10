@@ -44,6 +44,8 @@ function normalizeDefinition(d){
  if(!operations.length)throw new RangeError("No effect operations");
  // without limited uses a bonus die would be added to every roll for ever
  if(!resource&&operations.some(o=>o.kind==="bonus-die"))throw new RangeError("A bonus die needs limited uses (resource)");
+ // one use adds one die: a definition holds one bonus die at most
+ if(operations.filter(o=>o.kind==="bonus-die").length>1)throw new RangeError("An effect holds one bonus die at most");
  return {id:id(d.id),...(d.name==null?{}:{name:label(d.name)}),stack,group:id(d.group??d.id),duration:normalizedDuration,removeOn:[...new Set(list(d.removeOn??[]).map(x=>choice(x,EVENTS)))],operations,resource};
 }
 function createLedger(){return {version:1,effects:[],seen:[]};}
@@ -128,22 +130,28 @@ function spendUse(ledger,instanceId){
  return {...ledger,effects:ledger.effects.map(x=>x===e?{...x,remaining:x.remaining-1}:x)};
 }
 // Limited uses. An instance whose definition has a resource keeps remaining (0 to max). A use is spent once: each request
-// carries its own useId, kept in ledger.spent (the newest SPENT), so the same request repeated spends and applies nothing.
-// The ledger has spent only once a use was spent. Answers { ledger, status: "spent" | "duplicate", effect } (effect: the
-// instance after the use), or throws a RangeError naming why the use cannot be spent: no such effect, no limited uses,
-// none left, or (with roll) not a die for that kind of roll.
+// carries its own useId, kept in ledger.spent (the newest SPENT) with the instance it spent and who spent it (by), so the
+// same request repeated spends and applies nothing, and a useId sent again for another instance or by someone else is
+// refused. The ledger has spent only once a use was spent. Spending and recording are one step (a new ledger). Answers
+// { ledger, status: "spent" | "duplicate", effect } (effect: the instance after the use), or throws a RangeError naming why
+// the use cannot be spent: the useId was used for another request, no such effect, no limited uses, none left, or (with
+// roll) not a die for that kind of roll.
 const SPENT=2000;
 const USE_ROLLS={attack:"attack",check:"check",save:"save",initiative:"check","death-save":"save"};
-function useEffect(ledger,instanceId,{useId,roll}={}){
- id(instanceId);id(useId);
- if((ledger.spent||[]).includes(useId))return {ledger,status:"duplicate",effect:ledger.effects.find(e=>e.instanceId===instanceId)||null};
+function useEffect(ledger,instanceId,{useId,roll,by="dm"}={}){
+ id(instanceId);id(useId);by=label(by);
+ const before=(ledger.spent||[]).find(s=>s.useId===useId);
+ if(before){
+  if(before.instanceId!==instanceId||before.by!==by)throw new RangeError("That useId was already used for another request");
+  return {ledger,status:"duplicate",effect:ledger.effects.find(e=>e.instanceId===instanceId)||null};
+ }
  const e=ledger.effects.find(e=>e.instanceId===instanceId);
  if(!e)throw new RangeError("That effect has ended");
  if(!e.definition.resource||e.remaining===null)throw new RangeError("That effect has no limited uses");
  if(roll!=null&&!bonusDie(e,roll))throw new RangeError("That effect gives no bonus die for this roll");
  if(e.remaining<1)throw new RangeError("No uses left");
  const used={...e,remaining:e.remaining-1};
- return {ledger:{...ledger,effects:ledger.effects.map(x=>x===e?used:x),spent:[...(ledger.spent||[]),useId].slice(-SPENT)},status:"spent",effect:used};
+ return {ledger:{...ledger,effects:ledger.effects.map(x=>x===e?used:x),spent:[...(ledger.spent||[]),{useId,instanceId,by}].slice(-SPENT)},status:"spent",effect:used};
 }
 // The bonus die an instance adds to a d20 roll of that kind (initiative is a check, a death save a save), or null.
 function bonusDie(e,roll){
@@ -234,7 +242,11 @@ function restoreLedger(raw){
   }catch(err){dropped.push("effect "+(i+1)+": "+err.message);}
  }
  // the uses already spent (useEffect), so a request repeated after a restart spends nothing
- const spent=Array.isArray(raw.spent)?[...new Set(raw.spent.filter(s=>typeof s==="string"&&token.test(s)))].slice(-SPENT):[];
+ const spent=[];
+ for(const s of Array.isArray(raw.spent)?raw.spent:[]){
+  try{record(s);const r={useId:id(s.useId),instanceId:id(s.instanceId),by:label(s.by)};if(!spent.some(x=>x.useId===r.useId))spent.push(r);}catch{}
+ }
+ spent.splice(0,Math.max(0,spent.length-SPENT));
  return {ledger:{version:1,effects,seen,...(spent.length?{spent}:{})},dropped};
 }
 module.exports={createLedger,normalizeDefinition,applyEffect,advanceRound,rebase,processEvent,processTurn,removeLinked,removeEffect,spendUse,useEffect,bonusDie,bonusDice,summarizeEffects,applyStat,rollEffects,restoreLedger,EVENTS,STATS,ROLLS,DICE};

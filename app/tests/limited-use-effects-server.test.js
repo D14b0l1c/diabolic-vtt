@@ -40,7 +40,7 @@ test("a bonus die spent on a qualifying roll: added once, said, the effect ends 
   assert.deepEqual([rolls(f.watcher).at(-1).roll.expr, rolls(f.watcher).at(-1).why], ["1d20+1", undefined]);
   // the owner and the DM see the uses; the other player only the name
   await f.sync(one, two);
-  assert.deepEqual(active(one)[0].uses, { remaining: 1, max: 1, recovery: "never", words: "1 of 1 use left, not regained" });
+  assert.deepEqual(active(one)[0].uses, { remaining: 1, max: 1, recovery: "never", die: "d6", words: "1 of 1 use left, not regained" });
   assert.deepEqual(active(one)[0].does, ["a d6 added to one attack roll, ability check or saving throw per use"]);
   assert.equal(active(f.watcher)[0].uses.remaining, 1);
   assert.deepEqual(two.state().effects, { onTokens: { [f.token("Hero A").id]: ["Bardic Inspiration"] } });
@@ -92,16 +92,49 @@ test("eligibility is checked before anything is spent: the owner only, the right
   assert.equal(rolls(f.watcher).at(-1).roll.expr, "1d20+2+1d8");
 });
 
-test("a use after the roll (effectUse): the die rolled alone; a use that gives a spell is said; none left is refused until a long rest", async t => {
+test("a bonus die added after the roll: to the creature's newest roll only, once per effect, the natural d20 unchanged", async t => {
+  const f = await table(t);
+  const { one, two } = await f.players();
+  await put(f, "Hero A", inspiration({ resource: { max: 3, recovery: "long-rest" } }));
+  await put(f, "Hero A", inspiration({ id: "guidance", name: "Guidance", operations: [{ kind: "bonus-die", die: "d4", rolls: ["check"] }] }));
+  const die = idOf(f, "Bardic Inspiration"), guide = idOf(f, "Guidance");
+  const late = (screen, instanceId, useId, rollId = "latest") => post(f, { type: "effectUse", instanceId, useId, rollId }, screen);
+  // no roll yet, or no rollId at all: refused, nothing spent
+  assert.deepEqual(await late(one, die, "l-0"), [400, "Bardic Inspiration: there is no roll to add it to. Roll first (an attack roll, ability check or saving throw for the creature it is on), then use it."]);
+  assert.match((await post(f, { type: "effectUse", instanceId: die, useId: "l-00" }, one))[1], /is a bonus die: add it on the roll itself/);
+  await post(f, { type: "roll", expr: "1d20+2", label: "Hero A: Athletics" }, one); await f.sync(f.watcher, one, two);
+  const first = rolls(f.watcher).at(-1);
+  assert.match(first.rollId, /^roll-/);
+  const [s1, b1] = await late(one, die, "l-1");
+  assert.equal(s1, 200); assert.match(b1.message, /^Bardic Inspiration: \+[1-6] on the d6, the roll is now \d+ \(2 of 3 uses left, back on a long rest\)\.$/);
+  await f.sync(f.watcher, one, two);
+  const added = rolls(f.watcher).at(-1);
+  assert.deepEqual([added.label, added.roll.expr, added.rollOf], ["Hero A: Athletics + Bardic Inspiration", "1d6", first.rollId]);
+  assert.equal(added.why, `${first.roll.total} + ${added.roll.total} (d6) = ${first.roll.total + added.roll.total}; the natural d20 stays ${first.roll.nat}`);
+  assert.ok(rolls(two).some(r => r.rollOf === first.rollId), "said where the roll was: everyone saw the roll");
+  // the same effect again on that roll: refused; another effect (a d4 for checks) adds on top
+  assert.match((await late(one, die, "l-2"))[1], /already added to that roll/);
+  const [s3, b3] = await late(one, guide, "l-3", first.rollId);
+  assert.equal(s3, 200, b3); assert.match(b3.message, /Guidance: \+[1-4] on the d4, the roll is now \d+ \(0 of 1 use left, not regained\)/);
+  // a newer roll closes the older one; a die for another kind of roll, or on another creature's roll, is refused
+  await post(f, { type: "roll", expr: "1d20+5", label: "Hero A: Longsword to hit" }, one); await f.sync(f.watcher);
+  assert.match((await late(one, die, "l-4", first.rollId))[1], /no longer the newest/);
+  await put(f, "Hero A", inspiration({ id: "g2", name: "Guided", operations: [{ kind: "bonus-die", die: "d4", rolls: ["check"] }] }));
+  assert.match((await late(one, idOf(f, "Guided"), "l-5"))[1], /no bonus die for this roll/);
+  await post(f, { type: "roll", expr: "1d20", label: "Hero B: Wisdom save" }, two); await f.sync(f.watcher);
+  assert.match((await late(one, die, "l-6", rolls(f.watcher).at(-1).rollId))[1], /not on the creature that made that roll/);
+  // a useId sent again by someone else is refused, not taken for a repeat
+  assert.match((await post(f, { type: "effectUse", instanceId: die, useId: "l-1", rollId: "latest" }, f.watcher))[1], /already used for another request/);
+  assert.equal(active(f.watcher).find(e => e.name === "Bardic Inspiration").uses.remaining, 2, "only the one use was spent");
+});
+
+test("a use that gives a spell is said; none left is refused until its rest; rests are said", async t => {
   const f = await table(t);
   const { one } = await f.players();
   await put(f, "Hero A", inspiration({ resource: { max: 2, recovery: "short-rest" } }));
   await put(f, "Hero A", charges());
   const die = idOf(f, "Bardic Inspiration"), staff = idOf(f, "Staff Charges");
-  const [s1, b1] = await post(f, { type: "effectUse", instanceId: die, useId: "after-1" }, one);
-  assert.equal(s1, 200); assert.match(b1.message, /^Bardic Inspiration: rolled [1-6] on the d6 \(1 of 2 uses left, back on a short or long rest\)\.$/);
-  await f.sync(f.watcher, one);
-  assert.deepEqual([rolls(f.watcher).at(-1).label, rolls(f.watcher).at(-1).roll.expr], ["Hero A: Bardic Inspiration (bonus die, add it to the roll)", "1d6"]);
+  await post(f, { type: "roll", expr: "1d20", label: "Hero A: Wisdom save", useEffect: die, useId: "on-1" }, one);
   for (let i = 1; i <= 3; i++) assert.deepEqual(await post(f, { type: "effectUse", instanceId: staff, useId: "staff-" + i }, one), [200, { message: `Staff Charges used (${3 - i} of 3 uses left, back on a long rest).` }]);
   await f.sync(f.watcher, one);
   assert.ok(said(one).includes("Hero A uses Staff Charges: spell light."));
@@ -121,7 +154,7 @@ test("a use after the roll (effectUse): the die rolled alone; a use that gives a
 
 test("uses that come back at the end of a fight, and a concentration that ends takes the uses it holds", async t => {
   const f = await table(t);
-  await put(f, "Hero A", inspiration({ id: "surge", name: "Surge", resource: { max: 1, recovery: "encounter-end" } }));
+  await put(f, "Hero A", charges({ id: "surge", name: "Surge", resource: { max: 1, recovery: "encounter-end" } }));
   await dm(f, { type: "effectUse", instanceId: idOf(f, "Surge"), useId: "s-1" });
   assert.equal(active(f.watcher)[0].uses.remaining, 0);
   await dm(f, { type: "initRoll", map: HALL });
@@ -165,7 +198,7 @@ test("remaining uses and the uses spent survive a restart and a backup restore",
   const id = idOf(f, "Staff Charges");
   await dm(f, { type: "effectUse", instanceId: id, useId: "keep-1" });
   const saved = await f.saved();
-  assert.deepEqual([saved.effects.ledger.effects[0].remaining, saved.effects.ledger.spent], [2, ["keep-1"]]);
+  assert.deepEqual([saved.effects.ledger.effects[0].remaining, saved.effects.ledger.spent], [2, [{ useId: "keep-1", instanceId: id, by: "dm" }]]);
   await f.restart();
   assert.equal(active(f.watcher)[0].uses.remaining, 2);
   assert.deepEqual(await dm(f, { type: "effectUse", instanceId: id, useId: "keep-1" }), [200, { message: "That use was already spent: nothing changed." }]);

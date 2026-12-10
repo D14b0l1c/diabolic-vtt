@@ -29,7 +29,7 @@ const ActiveEffects = (() => {
     // limited uses: spent with Use (or on a roll), never a lasting bonus
     { id: "bardic-inspiration", name: "Bardic Inspiration", stack: "unique", resource: { max: 1, recovery: "never" },
       operations: [{ kind: "bonus-die", die: "d6", rolls: ["attack", "check", "save"] }],
-      hint: "One d6 (d8 from bard level 5, d10 at 10, d12 at 15: change \"die\") for one attack roll, ability check or saving throw; it ends once used. Take it off when its 10 minutes pass. Choose the bard as the source. Its player taps Use after seeing the d20." }
+      hint: "One d6 (d8 from bard level 5, d10 at 10, d12 at 15: change \"die\") for one attack roll, ability check or saving throw; it ends once used. One at a time per creature. The 10 minutes are the DM's to keep: take it off when they pass. Choose the bard as the source. Its player adds it to their newest roll after seeing the d20, before the DM says the outcome." }
   ];
   const definition = p => { const { hint, ...d } = p; return d; };
   const EVENTS = [["short-rest", "Short rest"], ["long-rest", "Long rest"], ["death", "Death"], ["encounter-end", "End of the fight"]];
@@ -64,7 +64,10 @@ const ActiveEffects = (() => {
   // Each use has its own id, so a request sent twice (a double tap, a retry) spends one use only (the server's effectUse).
   const useId = () => "use-" + (typeof crypto === "object" && crypto && typeof crypto.randomUUID === "function" ? crypto.randomUUID()
     : Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 12));
-  const use = instanceId => ask({ type: "effectUse", instanceId, useId: useId() });
+  // A bonus die goes on the newest roll of the creature it is on (the 2014 rules: after the d20 is seen, before the outcome is
+  // said); the server refuses it when there is no such roll, or it is too old. Any other use is spent on its own.
+  const use = e => ask({ type: "effectUse", instanceId: e.instanceId, useId: useId(), ...(e.uses && e.uses.die ? { rollId: "latest" } : {}) });
+  const useLabel = e => e.uses && e.uses.die ? "Add " + e.uses.die + " to the last roll" : "Use";
   // One effect, opened: everything the DM is sent about it.
   function inspect(e) {
     const row = (k, v) => v ? `<dt>${h(k)}</dt><dd>${h(v)}</dd>` : "";
@@ -87,7 +90,7 @@ const ActiveEffects = (() => {
     return `<details class="tc-fold tc-effects" data-fx="fold"${open ? " open" : ""}><summary>Effects${list.length ? ": " + h(list.map(e => e.name).join(", ")) : ""}</summary>
       ${list.length ? `<ul class="fx-list">${list.map(e => `<li data-fx-id="${h(e.instanceId)}"><b>${h(e.name)}</b>${e.secret ? ` <small class="fx-secret">secret</small>` : ""}
         <small>${h(e.duration)}${rounds(e) ? " · " + h(rounds(e)) : ""}${e.source ? " · from " + h(e.source) : ""}</small>${usesWords(e) ? `<small class="fx-uses">${h(usesWords(e))}</small>` : ""}
-        <span class="tc-row">${usable(e) ? `<button class="mini" type="button" data-fx="use">Use</button>` : ""}<button class="mini" type="button" data-fx="inspect">${draft.inspect.has(e.instanceId) ? "Close" : "Inspect"}</button>
+        <span class="tc-row">${usable(e) ? `<button class="mini" type="button" data-fx="use">${h(useLabel(e))}</button>` : ""}<button class="mini" type="button" data-fx="inspect">${draft.inspect.has(e.instanceId) ? "Close" : "Inspect"}</button>
         <button class="mini" type="button" data-fx="secret">${e.secret ? "Make public" : "Make secret"}</button>
         <button class="mini danger" type="button" data-fx="remove">Remove</button></span>
         ${draft.inspect.has(e.instanceId) ? inspect(e) : ""}</li>`).join("")}</ul>` : `<p class="hint">No active effects.</p>`}
@@ -163,7 +166,7 @@ const ActiveEffects = (() => {
       if (k === "inspect" && id) { draft.inspect.has(id) ? draft.inspect.delete(id) : draft.inspect.add(id); if (typeof renderTokCard === "function") renderTokCard(); return; }
       if (k === "remove" && eff) { if (typeof confirm !== "function" || confirm(`Take ${eff.name} off ${tok.name}?`)) ask({ type: "effectRemove", instanceId: id }); return; }
       if (k === "secret" && eff) { ask({ type: "effectSecret", instanceId: id, secret: !eff.secret }); return; }
-      if (k === "use" && eff && usable(eff)) { use(id); return; }
+      if (k === "use" && eff && usable(eff)) { use(eff); return; }
       if (k === "fire") { ask({ type: "effectEvent", tokenId: tok.id, event: field("event").value }); return; }
       if (k === "cstart") {
         const name = String(field("spell").value || "").trim(); if (!name) return;
@@ -198,7 +201,7 @@ const ActiveEffects = (() => {
     if (!list.length) return held ? `<h3>Concentration</h3>${held}` : "";
     return `<h3>Effects on ${companions.length ? "my hero and companions" : "my hero"}</h3>${held}<ul class="mh-effects">${list.map(e => `<li><b>${h(e.name)}</b>${e.target && e.target !== s.name ? ` <small>on ${h(e.target)}</small>` : ""}
       <small>${h((e.does || []).join("; "))}</small><small>${h(e.duration)}${rounds(e) ? " · " + h(rounds(e)) : ""}${e.source ? " · from " + h(e.source) : ""}</small>${usesWords(e) ? `<small class="fx-uses">${h(usesWords(e))}</small>` : ""}
-      ${usable(e) ? `<button class="mini" type="button" data-fx-use="${h(e.instanceId)}">Use ${h(e.name)}</button>` : ""}</li>`).join("")}</ul>`;
+      ${usable(e) ? `<button class="mini" type="button" data-fx-use="${h(e.instanceId)}">${h(e.uses.die ? "Add " + e.name + " (" + e.uses.die + ") to my last roll" : "Use " + e.name)}</button>` : ""}</li>`).join("")}</ul>`;
   }
   // The hero panel is drawn by player.js: its Use buttons are answered here, once for the page. The button is off until the
   // server answers, and the server checks again that the effect is this player's and has a use left.
@@ -208,7 +211,7 @@ const ActiveEffects = (() => {
     const id = b.getAttribute("data-fx-use"), e = (fx().active || []).find(x => x.instanceId === id);
     if (!e || !usable(e)) return;
     b.disabled = true;
-    const sent = use(id); if (sent) sent.then(() => { b.disabled = false; }); else b.disabled = false;
+    const sent = use(e); if (sent) sent.then(() => { b.disabled = false; }); else b.disabled = false;
   }
   if (typeof document === "object" && document && typeof document.addEventListener === "function") document.addEventListener("click", heroClick);
   // The DM's Combat tab: every effect in the room on screen, with rounds left.
