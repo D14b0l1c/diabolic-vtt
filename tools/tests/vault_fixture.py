@@ -31,11 +31,12 @@ HOME = """# Halloween Haunted Mansion
 ## Folders
 | Folder | What |
 |---|---|
-| Heroes | the party |
+| Characters | the party |
 | Sessions | session logs |
 | _raw | exports |
 | Planning | Storyline, Campaign Rules, Lair Scaling, Campaign Status |
 | Lairs | the rooms |
+| Views | the tables on this page |
 
 See [[Rulebooks]] for the books.
 Start with the [[Player's Guide]] and [[Lair Scaling]].
@@ -74,12 +75,13 @@ def write_bytes(path, data):
 
 
 def halloween_vault(vault, readme=False):
-    """A vault laid out like the Halloween campaign's private vault. Returns the campaign folder."""
+    """A vault laid out like the Halloween campaign's private vault: guides in Player Guide and DM Secrets, heroes in
+    Characters/Heroes, sessions, views and housekeeping notes in Planning. Returns the campaign folder."""
     c = os.path.join(vault, CAMPAIGN)
     write(os.path.join(vault, ".obsidian", "app.json"), json.dumps({"userIgnoreFilters": ["Other/"], "showLineNumber": True, "attachmentFolderPath": "./"}))
     write(os.path.join(vault, ".obsidian", "core-plugins.json"), json.dumps(["file-explorer", "templates"]))
     write(os.path.join(vault, ".obsidian", "appearance.json"), "{}")
-    write(os.path.join(vault, ".obsidian", "workspace.json"), json.dumps({"lastOpenFiles": ["Heroes/Hero Alpha.md"]}))
+    write(os.path.join(vault, ".obsidian", "workspace.json"), json.dumps({"lastOpenFiles": ["Characters/Heroes/Hero Alpha.md"]}))
     write(os.path.join(vault, "Templates", "Lair Run.md"), "# Lair Run\n\n- Lair: [[ ]]\n- \nSource:\n")
     write(os.path.join(vault, "Rulebooks.md"), "# Rulebooks\n")
     write(os.path.join(vault, "Other Campaign", "Notes.md"), "# Another campaign\n")
@@ -87,7 +89,7 @@ def halloween_vault(vault, readme=False):
     if readme:
         write(os.path.join(c, "README.md"), "# Own readme\n")
     for h in HEROES:
-        write(os.path.join(c, "Heroes", h + ".md"), f"# {h}\n\nPlayed by a player.\n")
+        write(os.path.join(c, "Characters", "Heroes", h + ".md"), f"# {h}\n\nPlayed by a player.\n")
     write(os.path.join(c, "Lairs", "01 Test Lair.md"), "# 01 Test Lair\n\n**Monster:** [[Banshee]]\n\n![[01 Test Lair map.webp]]\n\nThe heroes ([[Hero Alpha]]) enter.\n")
     write(os.path.join(c, "Lairs", "02 Windows Lair.md"), "# 02 Windows Lair\r\n\r\nA note saved with Windows line endings.\r\n", newline="")
     write(os.path.join(c, "Lairs", "03 Windows Hero Lair.md"), "# 03\r\n\r\n[[Hero Beta]] was here.\r\n", newline="")
@@ -100,17 +102,21 @@ def halloween_vault(vault, readme=False):
     write(os.path.join(c, "Villain", "Big Bad.md"), "# Big Bad\n\nLives in [[01 Test Lair]].\n")
     write(os.path.join(c, "Handouts", "Monster-List.md"), "| Door | Lair |\n|---|---|\n| 1 | [[01 Test Lair]] |\n")
     write_bytes(os.path.join(c, "Handouts", "Mansion Cover.webp"), b"RIFF\x00\x00\x00\x00WEBPVP8 cover")
-    write(os.path.join(c, "Views", "Heroes.base"), "filters: Halloween Haunted Mansion/Heroes\n")
-    write(os.path.join(c, "Views", "Monsters.base"), "filters: Halloween Haunted Mansion/Monsters\n")
+    write(os.path.join(c, "Planning", "Views", "Heroes.base"), "filters: Halloween Haunted Mansion/Characters/Heroes\n")
+    write(os.path.join(c, "Planning", "Views", "Lairs.base"), "filters: Halloween Haunted Mansion/Lairs\n")
+    write(os.path.join(c, "Planning", "Views", "Monsters.base"), "filters: Halloween Haunted Mansion/Monsters\n")
     for f in PLANNING_KEEP:
         write(os.path.join(c, "Planning", f), f"# {f[:-3]}\n\nSee [[Banshee]] and [[Lair Scaling]].\n")
     write(os.path.join(c, "Planning", "Campaign Status.md"), f"# Status\n\nThe {SECRET} plan.\n")
     write(os.path.join(c, "Planning", "Sessions", "Session 01.md"), "# Session 01\n\n[[Hero Alpha]] did things.\n")
     write(os.path.join(c, "_raw", "export.md"), f"# Raw\n\n{SECRET}\n")
     write(os.path.join(c, "content", "room-scenes.json"), json.dumps({"rooms": {"01 Test Lair": {"player": "Dark."}}}))
-    write(os.path.join(c, "Player's Guide.md"), "# Player's Guide\n\nRead the [cover](Handouts/Mansion%20Cover.webp). Heroes: [[Hero Alpha]].\n")
-    write(os.path.join(c, "Dungeon Master's Guide.md"), "# Dungeon Master's Guide\n\n1. Declare all groups\n2. Roll\n")
-    write(os.path.join(c, "Vault Validation.md"), "# Vault Validation\n\n- [x] Links checked\n")
+    write(os.path.join(c, "Player Guide", "Player's Guide.md"), "# Player's Guide\n\nRead the [cover](../Handouts/Mansion%20Cover.webp). Heroes: [[Hero Alpha]].\n")
+    write(os.path.join(c, "DM Secrets", "Dungeon Master's Guide.md"), "# Dungeon Master's Guide\n\n1. Declare all groups\n2. Roll\n"
+          "See the [[DM Secrets/First-Time Dungeon Master Guide|first-time guide]] and [[Vault Validation]].\n")
+    write(os.path.join(c, "DM Secrets", "First-Time Dungeon Master Guide.md"), "# First-Time Dungeon Master Guide\n\nBack to the [[Player's Guide]].\n")
+    write(os.path.join(c, "Planning", "Vault Validation.md"), "# Vault Validation\n\n- [x] Links checked\n")
+    write(os.path.join(c, "Planning", "Campaign Search Index.md"), "# Campaign Search Index\n\n- [Player's Guide](../Player%20Guide/Player's%20Guide.md)\n")
     return c
 
 

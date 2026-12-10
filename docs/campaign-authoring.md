@@ -125,9 +125,9 @@ Some folder names are read by the tabletop and are fixed; everything else is up 
 
 - **Fixed runtime paths:** `Lairs/` (lair notes, `Lairs/images/<name> map.*`), `Monsters/` (notes, `Monsters/images/<name> token.*`), `NPCs/` (notes and `NPCs/images` tokens), `Villain/`, `Handouts/` (the door table `Monster-List.md` and the cover image), and `content/` (structured room data such as `room-scenes.json`, `room-checks.json` and `rules-catalog.json`). Keep these names exactly.
 - **Guides**, the notes in the DM's reference menu, are found in two layouts, and a campaign may use either or both:
-  - the original layout: Markdown notes at the root of the campaign folder (except `README.md`), as in the Halloween campaign;
-  - the folder layout: notes directly inside `Player Guide/` and `DM Secrets/` (one level deep; subfolders are not listed).
-  The housekeeping notes `Campaign Release Review`, `Campaign Search Index` and `Vault Validation` can sit at the root or in `Planning/`. They are left out of the menu but open from a link. Nothing else in `Planning/` is read, and neither is anything under `Characters/Heroes/`, `Planning/Sessions/` or a raw-sources folder.
+  - the folder layout, used by both bundled campaigns: notes directly inside `Player Guide/` and `DM Secrets/` (one level deep; subfolders are not listed);
+  - the original layout, still read for older campaigns: Markdown notes at the root of the campaign folder (except `README.md`).
+  The housekeeping notes `Campaign Release Review`, `Campaign Search Index` and `Vault Validation` sit in `Planning/` (or, in the original layout, at the root). They are left out of the menu but open from a link. Nothing else in `Planning/` is read, and neither is anything under `Characters/Heroes/`, `Planning/Sessions/` or a raw-sources folder.
 - **`Story & Rules/`** notes are listed in the menu as "Story & rules".
 - **Flexible authoring folders:** anything else (`Characters/`, `Locations/`, `Mechanics/`, `Artwork/`, `Planning/`, ...) is yours to organise. The tabletop does not read it, but notes can still link to the notes it lists.
 - **Links between notes:** `[[Note]]`, `[[Folder/Note]]` (the note at that path first, then any note of that name) and relative Markdown links such as `[DM Guide](../DM%20Secrets/DM%20Guide.md)` open in the app when they lead to a note the DM can open.

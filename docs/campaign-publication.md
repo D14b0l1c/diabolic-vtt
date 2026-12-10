@@ -19,7 +19,21 @@ The scrub file lists the words that must never appear in the export (real names,
 
 ## Publication profile
 
-Without `--profile` the built-in profile for the Halloween Haunted Mansion is used. It exports exactly what the exporter always has, so the existing command gives the same output as before.
+Without `--profile` the built-in profile for the Halloween Haunted Mansion is used. It expects the vault's folder layout and exports it into the same places:
+
+| In the vault (campaign folder) | In `campaigns/halloween-haunted-mansion/` |
+|---|---|
+| `Lairs/`, `Monsters/`, `Villain/`, `NPCs/`, `Handouts/`, `content/` | the same folders |
+| `Player Guide/`, `DM Secrets/` | the same folders |
+| `Planning/Views/Lairs.base`, `Planning/Views/Monsters.base` | `Planning/Views/` (`Planning/Views/Heroes.base` stays private) |
+| `Planning/Campaign Release Review.md`, `Campaign Search Index.md`, `Vault Validation.md` | `Planning/` (each optional) |
+| the listed story and rules notes in `Planning/` (`Storyline.md`, `Campaign Rules.md`, `Lair Scaling.md`, ...) | `Story & Rules/` |
+| `Templates/` at the vault root | `Templates/` |
+| `00 Campaign Home.md` | rewritten for the public (players, heroes, sessions and private links removed) |
+| `README.md` and other notes at the campaign root | the root |
+| `Characters/Heroes/`, `Planning/Sessions/`, the rest of `Planning/` | never published; hero names are checked against `Characters/Heroes/` |
+
+A vault in the older layout (guides at the root, `Heroes/`, `Sessions/`, `Views/`) must be moved into this layout first; the default profile fails on a missing `Player Guide/` or `DM Secrets/` folder. Moving a note in a vault breaks the relative Markdown links that point to it or out of it (`[text](Note.md)`, as in a campaign `README.md`); wiki links by note name keep working.
 
 A profile is a JSON file:
 
@@ -35,7 +49,7 @@ A profile is a JSON file:
 | `strip` | Text removed from every note, such as the vault prefix `Campaign Folder/` of links. Defaults to the campaign folder name followed by `/`. |
 | `allow_pdf` | `true` to publish PDF files (off by default: rulebooks are PDFs). |
 
-`tools/publication-profiles/guide-folders.example.json` is a profile for the newer vault layout, with guides in `Player Guide/` and `DM Secrets/`, heroes in `Characters/Heroes/`, and the housekeeping notes in `Planning/`.
+`tools/publication-profiles/guide-folders.example.json` is a smaller profile for another campaign in the same layout, with guides in `Player Guide/` and `DM Secrets/`, heroes in `Characters/Heroes/`, and the housekeeping notes in `Planning/`.
 
 ### Never published
 
@@ -100,4 +114,4 @@ Notes under a `Templates` folder are not checked for links or scrub damage, beca
 python -I -m unittest discover -s tools/tests
 ```
 
-The tests use synthetic vaults only. One of them runs the exporter as it was before profiles (`tools/tests/legacy_export_public.py`) next to the current one on a vault laid out like the Halloween campaign's and requires byte-for-byte the same export.
+The tests use synthetic vaults only. One of them exports a vault laid out like the Halloween campaign's with the built-in profile and requires byte-for-byte the export frozen in `tools/tests/expected_halloween_export.json` (the two Obsidian settings files the export writes with the platform's line endings are compared with `\n`). After a deliberate change to the profile or the exporter, check the new export by hand, then refreeze it with `python -I tools/tests/test_export_public.py --freeze` and review the diff of the JSON file.

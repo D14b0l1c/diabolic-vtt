@@ -6,7 +6,8 @@ Usage:
          [--profile <publication profile .json>] [--dry-run] [--strict]
 
 Publication is default-deny: only what the publication profile lists is exported. Without --profile the built-in
-profile for the Halloween Haunted Mansion is used, which exports exactly what this script always has. Player characters
+profile for the Halloween Haunted Mansion is used: it exports the vault's folder layout (guides in Player Guide/ and
+DM Secrets/, housekeeping notes and Views in Planning/, heroes in Characters/Heroes) as the repo folder. Player characters
 (any Heroes folder), sessions, raw sources, rulebooks and private planning notes are never exported, even inside an
 allowed folder, and so are secrets (.env, credentials), .git, .trash, symbolic links and notes whose front matter says
 private: true or publish: false. <!-- private:start --> ... <!-- private:end --> blocks are cut out of every note.
@@ -21,26 +22,31 @@ import argparse, copy, fnmatch, json, os, re, shutil, sys, tempfile
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import validate_public  # noqa: E402  (next to this script; found even when Python runs isolated)
 
-# ---------- the built-in publication profile: the Halloween Haunted Mansion, as this script has always exported it ----------
+# ---------- the built-in publication profile: the Halloween Haunted Mansion, from its vault's folder layout ----------
 PLANNING_KEEP = ["Storyline.md", "Campaign Rules.md", "Lair Scaling.md", "Dynamic Monster Profiles.md", "Essence Collection and Corruption.md", "Candy Adjudication.md",
                  "NPC Assistance and Trust.md", "Campaign Clock and Progression.md", "Narrative and Endings.md", "Gameplay Balance Review.md", "DM Dice and Checks.md"]
+# vault housekeeping notes in Planning: published where they are (the tabletop hides them from the reference menu)
+HOUSEKEEPING = ["Campaign Release Review.md", "Campaign Search Index.md", "Vault Validation.md"]
+# the Obsidian Bases views shown on the campaign home, named one by one (Planning/Views/Heroes.base stays private)
+VIEWS = ["Lairs.base", "Monsters.base"]
 STORY_DIR = "Story & Rules"
 DEFAULT_PROFILE = {
     "name": "halloween-haunted-mansion",
-    "heroes": "Heroes",
-    "include": [{"src": d} for d in ["Lairs", "Monsters", "Villain", "NPCs", "Handouts", "Views"]]
+    "heroes": "Characters/Heroes",
+    "include": [{"src": d} for d in ["Lairs", "Monsters", "Villain", "NPCs", "Handouts", "Player Guide", "DM Secrets"]]
+    + [{"src": "Planning/Views/" + f} for f in VIEWS]
+    + [{"src": "Planning/" + f, "optional": True} for f in HOUSEKEEPING]
     + [{"src": "Planning/" + f, "dest": STORY_DIR + "/" + f} for f in PLANNING_KEEP]
     + [{"src": "Templates", "from": "vault"},
        {"src": "content", "optional": True},  # structured room data for the tabletop (room checks, room scenes)
-       {"src": "*.md"}],  # guides and other top-level notes (Home is rewritten below)
-    "exclude": ["Views/Heroes.base"],
+       {"src": "*.md"}],  # top-level notes (Home is rewritten below)
     # folder README so GitHub shows the cover (only if the vault has none of its own)
     "readme": "# Halloween Haunted Mansion\n\n"
               "![Halloween Haunted Mansion](Handouts/Mansion%20Cover.webp)\n\n"
               "A D&D 5E (2014) horror campaign for levels 1-10. Open this folder as an Obsidian vault and start at "
               "[00 Campaign Home](00%20Campaign%20Home.md).\n\n"
-              "- Players: [Player's Guide](Player's%20Guide.md)\n"
-              "- DM: [Dungeon Master's Guide](Dungeon%20Master's%20Guide.md)\n",
+              "- Players: [Player's Guide](Player%20Guide/Player's%20Guide.md)\n"
+              "- DM: [Dungeon Master's Guide](DM%20Secrets/Dungeon%20Master's%20Guide.md)\n",
     # Obsidian settings for a stand-alone vault
     "obsidian": {"copy": ["core-plugins.json", "templates.json", "appearance.json"],
                  "drop": ["userIgnoreFilters"],
@@ -69,9 +75,13 @@ DEFAULT_PROFILE = {
         {"pattern": r"## Heroes\n.*?(?=\n## NPCs)", "flags": "s",
          "replace": "## Heroes\nPlayers bring their own characters (any 2014 5E class, level 1–4 to start). "
                     "The campaign scales to the highest-level hero; see [[Lair Scaling]].\n"},
-        {"pattern": r"\| Heroes \| .*\|\n", "replace": ""},
+        {"pattern": r"\| (?:Characters/)?Heroes \| .*\|\n", "replace": ""},
+        {"pattern": r"\| Characters \| .*\|\n", "replace": ""},  # in this campaign it only holds the heroes
         {"pattern": r"\| Sessions \| .*\|\n", "replace": "| Templates | Session and Lair Run note templates |\n"},
         {"pattern": r"\| _raw \| .*\|\n", "replace": ""},
+        {"pattern": r"\| Views \| .*\|\n", "replace": "| Player Guide | Player's Guide (the only file to give players) |\n"
+                                                     "| DM Secrets | Dungeon Master's Guide, First-Time Dungeon Master Guide |\n"
+                                                     "| Planning | release review, search index, vault validation; Views: the tables shown on this page (don't edit) |\n"},
         {"text": "| Planning | Storyline, Campaign Rules, Lair Scaling, Campaign Status |",
          "replace": f"| {STORY_DIR} | Storyline, Campaign Rules, Lair Scaling |"},
         {"pattern": r"## Planning & sessions\n.*?(?=\n## Folders)", "flags": "s",
@@ -275,7 +285,9 @@ def unlisted(src_root, plan, home):
                 inside = [os.path.normcase(os.path.abspath(os.path.join(x, f))) for x, _, fs in os.walk(p) for f in fs]
                 if not any(i in used for i in inside):
                     if inside:
-                        why = private_reason(r + "/x") or "not in the publication profile"
+                        # a folder that only holds private files (Characters/ around Heroes/) says why
+                        inner = {private_reason(_posix(os.path.relpath(os.path.join(x, f), src_root))) for x, _, fs in os.walk(p) for f in fs}
+                        why = private_reason(r + "/x") or (inner.pop() if len(inner) == 1 and None not in inner else "not in the publication profile")
                         out.append((f"{r}/ ({len(inside)} files)", why))
                 else:
                     walk(p, r)

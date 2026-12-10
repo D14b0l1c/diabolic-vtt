@@ -195,9 +195,9 @@ Game state lives in the `diabolic-halloween-data` volume. `docker compose --prof
 
 #### Open the vault and guides
 
-**Open it:** download this repo, then in Obsidian choose *Open folder as vault* → `campaigns/halloween-haunted-mansion`. DMs start at **00 Campaign Home**. Players should receive only the [Player's Guide](campaigns/halloween-haunted-mansion/Player%27s%20Guide.md), not the complete vault. Public GitHub files and the current honor-system VTT are not spoiler access controls.
+**Open it:** download this repo, then in Obsidian choose *Open folder as vault* → `campaigns/halloween-haunted-mansion`. DMs start at **00 Campaign Home**. Players should receive only the [Player's Guide](campaigns/halloween-haunted-mansion/Player%20Guide/Player%27s%20Guide.md), not the complete vault. Public GitHub files and the current honor-system VTT are not spoiler access controls.
 
-Explore the [Halloween Haunted Mansion campaign](campaigns/halloween-haunted-mansion/README.md) or read the [player guide](campaigns/halloween-haunted-mansion/Player%27s%20Guide.md). DMs: the [Dungeon Master's Guide](campaigns/halloween-haunted-mansion/Dungeon%20Master%27s%20Guide.md). The public repository also contains DM spoilers; players should avoid those files.
+Explore the [Halloween Haunted Mansion campaign](campaigns/halloween-haunted-mansion/README.md) or read the [player guide](campaigns/halloween-haunted-mansion/Player%20Guide/Player%27s%20Guide.md). DMs: the [Dungeon Master's Guide](campaigns/halloween-haunted-mansion/DM%20Secrets/Dungeon%20Master%27s%20Guide.md). The public repository also contains DM spoilers; players should avoid those files.
 
 **What's inside:** the entrance hall plus 20 lairs, each with its map and an encounter setup (1d4 of the lair's monster per group, d6 lair twists); read-aloud openings for the hall and all 20 lairs; 20 monsters with art and tokens, the villain, NPCs, handouts (Essences, Tricks-or-Treats candy tables, Monster List), the storyline, rules and scaling tables.
 
