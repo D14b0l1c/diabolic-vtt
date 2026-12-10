@@ -38,7 +38,7 @@ The next preview. This section is a draft gathered from the changes merged since
 - **DM screen.** Lair group tabs, structured room checks and scenes for every lair, clocks, campaign reset, hazard and saving-throw requests, lair exit seals, stored groups and player initiative.
 - **Player screen.** The My hero panel, a built-in token maker that works offline, lettered tokens for heroes without a picture, a knocked-out panel, advantage and long rests, and optional rulebook PDFs under Party > Rulebooks.
 - **HTTP API.** `GET /api/health` and `GET /api/version`, a Docker `HEALTHCHECK`, every `/api/<path>` route also under `/api/v1/<path>`, `GET /api/v1/game/state`, saved-game backups and restore for the DM, JSON refusals for actions, and an OpenAPI 3.1 description served at `/api/openapi.json` with a page at `/api/docs`. [docs/api.md](docs/api.md) documents every route and is checked by the tests.
-- **Optional local AI for the DM.** DM-only routes to a local Ollama service with a setup walkthrough. Off unless configured.
+- **Optional local model helper for the DM.** DM-only routes to a local Ollama service (pinned image) with a setup walkthrough. Off unless configured.
 - **Campaign framework.** Campaign manifest validation, campaign profiles, and publication tools that export a public copy of a campaign vault.
 - **Licences.** MIT for the software, CC BY-NC 4.0 for campaign content, and the SRD 5.1 attribution.
 
@@ -57,7 +57,6 @@ The next preview. This section is a draft gathered from the changes merged since
 - Preview for trusted groups only. Anyone who can reach the server can join as DM unless the DM passphrase is set, and the role selector is not authentication. See [docs/networking.md](docs/networking.md).
 - Saved games carry no schema version yet; a later change adds one with upgrade steps. Saved games from 0.4.0 load unchanged.
 - The Map Builder is complete for the Halloween showcase only after every room has been set up and checked; see [docs/roadmap.md](docs/roadmap.md).
-- The optional local AI service image is not yet pinned to a tested release.
 - No published images: build the image locally with Docker Compose.
 
 ## [0.4.0] - 2026-12-06
