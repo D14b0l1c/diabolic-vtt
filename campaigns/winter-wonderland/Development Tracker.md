@@ -15,7 +15,7 @@
 - Everything must be original art, with original names and titles.
 - Visual references approved: Cursed Santa (first Santa,), Head Elf, Morvanna, relic design 2.
 
-## Manuscripts (7 / 30 drafted)
+## Manuscripts (8 / 30 drafted)
 | # | Manuscript | Status |
 |---|---|---|
 | 01 | [[The Codex of the Five Realms]] | Drafted |
@@ -25,7 +25,7 @@
 | 05 | [[The Chronicles of the First Keeper]] | Drafted |
 | 06 | [[The Architects of the Sacred Star]] | Drafted |
 | 07 | [[The Forgotten Kingdoms of Winter]] | Drafted |
-| next | The Legacy of Saint Nicholas | Pending |
+| 08 | [[The Legacy of Saint Nicholas]] | Drafted |
 | — | 22 additional manuscripts (see [[Library Catalog]]) | Pending |
 
 Book covers: The Codex of the Five Realms, The Chronicles of the First Winter and Before the First Christmas are in Artwork/Manuscript covers. Remaining covers pending.
@@ -57,7 +57,7 @@ Status: "These are not yet finalized or playtested."
 | Obsidian campaign package | Created ( ZIP, not downloaded) |
 | Campaign progression and village exploration | Recommended next step |
 | Unique building encounters and puzzles | Pending |
-| Ancient books and magical knowledge | 7 of 30 drafted |
+| Ancient books and magical knowledge | 8 of 30 drafted |
 | Relic abilities and mastery | Pending |
 | Monster scaling — levels 1–20 | Pending |
 | Morvanna's domain and encounter | Pending |
