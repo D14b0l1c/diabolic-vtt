@@ -34,7 +34,7 @@ async function renderTracker() {
   const min = 19 * 60 + 30 * r, h = Math.floor(min / 60), time = `${((h + 11) % 12) + 1}:${String(min % 60).padStart(2, "0")} ${h >= 12 && h < 24 ? "PM" : "AM"}`;
   box.innerHTML = `<h3>Campaign tracker</h3>
     <div class="trk">
-      <div class="clock-box">
+      <div class="clock-box" data-feature="campaignClock">
         <div class="clock-now">🕰 <b>${time}</b> · <b>${Expedition.roundLabel(r)}</b></div>
         <div class="clock-btns"><button class="mini" data-a="rminus" title="Move the clock back 30 minutes (one round)" ${r <= 0 ? "disabled" : ""}>− 30 min</button><button class="mini" data-a="rup" title="Move the clock forward 30 minutes (one round) without announcing it" ${r >= 10 ? "disabled" : ""}>+ 30 min</button><button class="mini" data-a="rreset" title="Back to 7:00 PM, expedition round 1 of 10">Reset clock</button></div>
         <label class="clock-set">Set the time <select data-a="rset">${[...Array(11)].map((_, i) => { const mm = 19 * 60 + 30 * i, hh = Math.floor(mm / 60); return `<option value="${i}" ${i === r ? "selected" : ""}>${((hh + 11) % 12) + 1}:${String(mm % 60).padStart(2, "0")} ${hh >= 12 && hh < 24 ? "PM" : "AM"} · ${i >= Expedition.ROUNDS ? "all rounds played" : "round " + Expedition.roundNow(i) + " of " + Expedition.ROUNDS}</option>`; }).join("")}</select></label>
@@ -42,8 +42,8 @@ async function renderTracker() {
         <small class="dimtxt">+ / − and "Set the time" change the clock quietly. "Next round" tells the players.</small>
       </div>
       ${dieBox(c)}
-      <div>Essences bottled (unique): <b class="${n >= 5 ? "ok" : ""}">${n}/5</b>${n >= 5 ? " · ready to summon Umbraeth!" : ""}</div>
-      <details data-k="trk-ess" ${openKeys.has("trk-ess") ? "open" : ""}><summary>Pick bottled Essences</summary>
+      <div data-feature="essence">Essences bottled (unique): <b class="${n >= 5 ? "ok" : ""}">${n}/5</b>${n >= 5 ? " · ready to summon Umbraeth!" : ""}</div>
+      <details data-k="trk-ess" data-feature="essence" ${openKeys.has("trk-ess") ? "open" : ""}><summary>Pick bottled Essences</summary>
         <div class="ess">${essences.map(e => `<label><input type="checkbox" data-ess="${esc(e)}" ${have.includes(e) ? "checked" : ""}> ${esc(e.replace(/^Essence of /, ""))}</label>`).join("")}</div></details>
       <div>Trust (secret): <input type="range" min="-10" max="10" value="${trust}" data-a="trust"> <b>${trust > 0 ? "+" : ""}${trust}</b></div>
       <details data-k="trk-clue" ${openKeys.has("trk-clue") ? "open" : ""}><summary>Clues revealed: ${(c.clues || []).filter(Boolean).length}/5 (<span title="One clue unlocks at each new highest count of unique bottled Essences. It stays unlocked if an Essence is later sacrificed.">unlocked: ${open}</span>)</summary>
@@ -55,6 +55,8 @@ async function renderTracker() {
         <label><input type="radio" name="resetHeroes" value="delete"> Delete the heroes and their companions too (NPC and monster sheets you built are kept)</label><br>
         <button class="mini danger" data-a="campReset">Reset the campaign</button></details>
     </div>`;
+  // parts this campaign switched off in its campaign.json are hidden (client/campaign-features.js); without one all show
+  if (typeof CampaignFeatures === "object") CampaignFeatures.apply(box, catalog);
 }
 // the expedition, step by step: 1 who goes together, 2 roll the Devil's Die (a d20 door, d4 monsters and d6 twist per group),
 // 3 send each group through its door, go to that room and build the encounter
@@ -82,9 +84,9 @@ function dieBox(c) {
           + s.companions.map(c => `<div class="team-comp">↳ ${esc(c)} <small>companion, goes with ${esc(s.name)}</small></div>`).join("")).join("")
         + `<small>Same group number = same door. Give a hero a number of their own to go solo. The players see their group.</small>`
         : `<small>No heroes yet. Players make them from their "My hero" tab.</small>`}</div>
-    <div class="step"><b>2. Roll for each group</b><br>
+    <div class="step" data-feature="devilsDie"><b>2. Roll for each group</b><br>
       <button class="mini enc" data-a="dieRoll" ${over ? `disabled title="All ${Expedition.ROUNDS} expedition rounds are played."` : ""}>Roll the Devil's Die (${groupsN} ${groupsN > 1 ? "groups" : "group"})</button>${over ? `<br><small>All ${Expedition.ROUNDS} expedition rounds are played: there is no round left to roll for.</small>` : ""}</div>`;
-  if (ex) h += `<div class="step die-res"><b>3. Send them in</b> <small>(expedition round ${ex.round} of ${Expedition.ROUNDS}, L ${ex.L})</small>` + ex.dest.map(d => {
+  if (ex) h += `<div class="step die-res" data-feature="devilsDie"><b>3. Send them in</b> <small>(expedition round ${ex.round} of ${Expedition.ROUNDS}, L ${ex.L})</small>` + ex.dest.map(d => {
     // a door whose group went in and came back is done for this round: nothing more to send
     const qty = d.groups.reduce((s, g) => s + g.d4, 0), { ids, inside, here, back } = Expedition.doorState(d, state.sheets, viewMap());
     return `<div class="door ${back ? "done" : ""}"><b>Door ${d.n}</b> ${esc(d.lair || "?")}<br>

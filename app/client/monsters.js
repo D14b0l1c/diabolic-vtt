@@ -57,12 +57,14 @@ function encounterBuilt(m) {
   if (ex && (ex.dest || []).some(x => x.monster === m.name && x.built)) return true;
   return !!room && !!((state.visits || {})[room.name] || {}).open && SheetRoles.heroes(state.sheets).some(s => s.room === room.url);
 }
+// the Devil's Die buttons show unless the campaign's campaign.json switches the die off (client/campaign-features.js)
+const dieOn = () => typeof CampaignFeatures !== "object" || CampaignFeatures.on(catalog, "devilsDie");
 function renderMonster() {
   if (!monster || $("#mpanel").hidden) return;
   const L = monsterLevel(), m = monster, who = m.name, u = m.villain, c = state.campaign || {};
   const s = monsterStats(m, L), S = Scaling.sign;
   const r = (expr, label, txt) => `<button class="r" data-expr="${expr}" data-label="${esc(who + ": " + label)}">${txt || expr}</button>`;
-  const heroes = SheetRoles.heroes(state.sheets).length, ex = state.expedition, dest = ex && !u && ex.dest.find(x => x.monster === who && !x.built);
+  const heroes = SheetRoles.heroes(state.sheets).length, ex = state.expedition, dest = ex && !u && dieOn() && ex.dest.find(x => x.monster === who && !x.built);
   const built = !u && encounterBuilt(m);
   const lvl = c.lockL ? `<b>L ${L}</b> <span class="lock" title="${esc(lockTip(L))}">locked for this round</span>` :
     heroes ? `Scaled to the highest hero: <b>L ${L}</b>` : `<b>L 1</b> (no heroes yet)`;

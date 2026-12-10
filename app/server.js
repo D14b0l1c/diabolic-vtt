@@ -31,6 +31,7 @@ const LairExitSeal = require("./engine/lair-exit-seal.js");
 const RevealAreas = require("./engine/reveal-areas.js");
 const MapPins = require("./engine/map-pins.js");
 const MapDrawings = require("./engine/map-drawings.js");
+const CampaignManifest = require("./engine/campaign-manifest.js");
 
 const PORT = Number(process.env.PORT || 3000);
 const CONTENT = path.resolve(process.env.CONTENT_DIR || "/content"); // campaign pack (read-only)
@@ -53,6 +54,10 @@ const STATE_FILE = path.join(DATA, "state.json");
 const PROFILES = path.join(__dirname, "monster-profiles");
 const SRD = path.join(__dirname, "catalogs", "srd-5.1"); // System Reference Document 5.1 (CC BY 4.0): the free rules and catalogs
 const BOOKS = path.resolve(process.env.BOOKS_DIR || "/books"); // optional read-only rulebook PDFs (never in the repo)
+// The campaign pack's optional campaign.json: its feature switches go to every screen with the catalog, and the screens hide
+// what is switched off. No campaign.json (the Halloween pack): no switches are sent and everything shows, as it always has.
+// One that cannot be read is reported once and treated the same way.
+const MANIFEST = (() => { try { return CampaignManifest.loadManifest(CONTENT); } catch (e) { console.error("campaign.json was not used: " + e.message); return null; } })();
 fs.mkdirSync(UPLOADS, { recursive: true });
 fs.mkdirSync(MAP_UPLOADS, { recursive: true });
 fs.mkdirSync(MAP_CONFIGS, { recursive: true });
@@ -228,7 +233,7 @@ function catalog() {
       if (g.lastCol >= 0 && g.lastRow >= 0) map.calibration = grid;
     }
   }
-  catCache = { title: TITLE, maps, monsters, notes, doors, books, tokens: tokens.concat(uploads), cover: cover && cover.url };
+  catCache = { title: TITLE, maps, monsters, notes, doors, books, tokens: tokens.concat(uploads), cover: cover && cover.url, ...(typeof MANIFEST !== "undefined" && MANIFEST ? { features: { ...MANIFEST.features } } : {}) }; // (tests run this function on its own, without MANIFEST)
   catTime = Date.now();
   return catCache;
 }
