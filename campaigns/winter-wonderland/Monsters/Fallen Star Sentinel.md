@@ -6,4 +6,22 @@ District: [[Archives of Eternal Winter]]. Element: Spirit. Corruption: Despair. 
 
 Proposed signature: Psychic attacks.
 
-Stats, lore and scaling pending. Artwork is a crop from the generated concept sheet, not a separate full-resolution generation.
+Stats and scaling pending. Existing concept illustration retained until replacement upload is verified.
+
+## Backstory
+
+Celestial knights once protected scholars and sacred knowledge. Their shattered star emblems no longer recognize honest seekers; every visitor appears to be an intruder.
+
+## Appearance and identity
+
+Fractured star armor and violet radiance.
+
+- Element: Spirit
+- Original virtue: Hope
+- Corruption: Despair
+- Location: [[Archives of Eternal Winter]]
+- Bestiary: [[Spirits Beyond the Veil]]
+
+## Development status
+
+Backstory is draft lore. Signature mechanics and level 1–20 scaling remain pending. Standalone replacement artwork requires repository upload verification. Existing illustration is retained.
