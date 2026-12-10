@@ -182,7 +182,7 @@ The Scene panel walks the DM through an encounter:
 
 Room checks and room summaries come from the campaign pack (`content/room-checks.json`, `content/room-scenes.json`), so the tabletop itself contains no campaign-specific rooms.
 
-**Expedition (DM):** three numbered steps in the campaign tracker. 1) give each hero a group number (same number = same door, a number of their own = solo); 2) roll the Devil's Die, one door per group; 3) **Send them in and go there** moves that group into the lair (their screens follow), then **Build the encounter**. **Go to room** on any hero, or the party-split buttons on the map, jump the DM to wherever a group is.
+**Expedition (DM):** three numbered steps in the campaign tracker. 1) give each hero a group number (same number = same door, a number of their own = solo); 2) roll the Devil's Die, one door per group; 3) **Send them in and go there** moves that group into the lair (their screens follow), then **Build the encounter**. **Go to room** on any hero, or the party-split buttons on the map, jump the DM to wherever a group is. A hero's **Room** select in the Characters tab sends that one hero to another room; when the move is refused (for example a lair whose monsters still stand), the DM is told why and the select goes back to the room the hero is in.
 
 #### Run it in Docker
 

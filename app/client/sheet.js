@@ -15,6 +15,18 @@ let cur = null, saveTimer = null, adv = "";
 const dirty = new Set(), inflight = new Map();
 
 // ---------- sidebar list ----------
+// The DM's Room select sends one hero to another room. The server may refuse in words: an error answer (shown by sendTold), or
+// an answer that says why nothing happened, such as a lair's exit seal ("You must defeat the monsters before you can leave").
+// Either way the DM is told, as a pop-up and in their own log, and the select goes back to the room the hero is really in.
+async function sendHeroToRoom(id, url, select) {
+  let r = null, told = "";
+  try { r = await sendTold({ type: "room", id, url }); } catch { told = "The hero could not be moved. Check the connection and try again."; }
+  if (r && r.ok && r.status === 200) {
+    try { const result = await r.json(); if (result && typeof result.message === "string") told = result.message; } catch {}
+  }
+  if (told) { if (typeof toast === "function") toast(told, "bad"); alertLog(told); }
+  if (!r || !r.ok || told) { const now = (state.sheets || []).find(x => x.id === id); select.value = (now && now.room) || state.map; }
+}
 function renderSheets() {
   const list = $("#charList"), sheets = state.sheets || [], party = SheetRoles.heroes(sheets), groups = SheetRoles.groups(sheets);
   list.innerHTML = sheets.length ? "" : `<span class="hint">No characters yet. Click + New.</span>`;
@@ -35,7 +47,7 @@ function renderSheets() {
     if (hero) {
       const rs = d.querySelector("select"); rs.value = s.room || state.map;
       rs.onclick = e => e.stopPropagation();
-      rs.onchange = e => send({ type: "room", id: s.id, url: e.target.value });
+      rs.onchange = e => sendHeroToRoom(s.id, e.target.value, rs);
       d.querySelector(".go").onclick = e => { e.stopPropagation(); jumpTo(s.room || state.map); };
       d.querySelector(".place").onclick = e => { e.stopPropagation(); send({ type: "place", id: s.id }); dmView = s.room; renderMap(true); };
     } else {

@@ -181,7 +181,7 @@ Unless a row says otherwise, an action that is carried out saves the game, sends
 | type | Who | Required fields | Effect | Reply |
 |---|---|---|---|---|
 | `map` | DM | `url` | Moves the whole party (heroes) to a map, with a chat note. | 204; 200 `{message}` if a lair exit seal blocks. non-DM 403 `DM_REQUIRED` |
-| `room` | DM | `id`, `url` | Sends one hero to another map. | 204; 200 `{message}` if sealed; non-DM 403 `DM_REQUIRED`; other refusals silent 204 |
+| `room` | DM | `id`, `url` | Sends one hero to another map. The DM page shows a `{message}` or error answer to the DM and puts the hero's Room select back on the hero's room. | 204; 200 `{message}` if sealed; non-DM 403 `DM_REQUIRED`; other refusals silent 204 |
 | `place` | any | `id` | Puts a hero sheet's token on its room's map (heroes only). | 204; missing or NPC sheet silent 204 |
 | `add` | any (DM: `hpMax`, NPC/monster `sheetId`) | `url`, `name`, `kind`, `sheetId?`, `map?`, `x?`, `y?`, `size?`, `hidden?`, `hpMax?` | Adds a token. | 204; 400 at the token limit |
 | `move` | DM, a `player` token's mover, or a companion's owner | `id`, `x`, `y` | Moves a token; for players a speed-0 condition (grappled, restrained, paralyzed, stunned, unconscious, petrified, exhaustion 5) or speed 0 from an active effect, walls, seals and terrain are checked. | 204; 200 `{message}` when blocked (still broadcasts) |
