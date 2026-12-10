@@ -12,29 +12,61 @@ tags:
 
 **Player-facing campaign reference.** This is a campaign supplement, not a replacement for the D&D 5e (2014) core rules. Read the adventure premise and character preparation before play; the DM introduces the mansion rules during the opening scene.
 
-## Preparing your hero
-Bring a level 1–4 character, character sheet, token and Halloween costume concept. Confirm starting level with the DM and discuss horror boundaries.
 
-## Your objective
+## 01 — Welcome to the Campaign
+
+On Halloween night, a mysterious mansion draws adventurers into a dangerous supernatural mystery. Work together, investigate and survive. Your DM introduces the mansion's rules during the opening scene.
+
 Enter at 7 PM. Collect five different bottled Evil Essences, summon the master no later than midnight and defeat him before dawn. Failure means permanent imprisonment.
 
 When the party returns with five different bottled Essences, finish the current expedition together and prepare in the entrance hall before the midnight ritual.
 
-## Expedition rounds
+## 02 — What You Need to Play
+
+Bring an approved character sheet, a token, dice or the tabletop dice roller, and a way to record inventory and effects. Use authorized D&D 5e (2014) rules references. Your DM explains the campaign-specific exceptions below; you do not need to memorize the core rules.
+
+## 03 — Creating Your Character
+
+Bring a level 1–4 character, character sheet, token and Halloween costume concept. Confirm starting level with the DM and discuss horror boundaries.
+
+Choose a permitted race, class and background with the DM. Confirm equipment, ability scores, optional rules and any multiclassing. Give your character a reason to cooperate with the group. Record HP, AC, movement, attacks, proficiencies, features, equipment and spells if applicable.
+
+## 04 — Understanding Your Character
+
+Strength measures physical power; Dexterity agility; Constitution endurance; Intelligence reasoning; Wisdom awareness; Charisma presence. The ability modifier is the score minus 10, divided by two and rounded down. Add proficiency to rolls when the relevant skill, save, attack or feature permits it.
+
+Armor Class (AC) is the target for most attacks. Hit points (HP) measure your ability to withstand harm. Track movement, saving throws, skills, equipment, spell slots and limited-use abilities. Record personal Treat modifiers separately from base statistics so they are not counted twice.
+
+## 05 — How to Play
+
+Describe what your character wants to do and how. The DM describes the outcome or asks for a roll. For an ordinary ability check or saving throw, roll d20, add the relevant ability modifier and proficiency if applicable, and meet or exceed the difficulty class (DC). Advantage uses the higher of two d20s; disadvantage uses the lower. They cancel and do not stack extra dice. A natural 20 does not automatically succeed on an ordinary check or save. Campaign selection dice are different, as explained below.
+
+## 06 — Exploration and Interaction
+
+Describe where you look, how you search and what you touch. Ask what you can perceive. Darkness, obstacles and distance may limit visibility. Communicate plans before separating; coordinate with the rest of the party and give each group time to act. Investigate suspicious objects and clues without assuming a map reveals every passage or hazard. Retreat and exit rules are in section 08.
+
+## 07 — Combat
+
+Initiative normally uses d20 plus Dexterity modifier. Act in order; a combat round lasts about six seconds, not thirty mansion minutes. On your turn move up to your speed and take an action; use a bonus action only if a feature allows it. A reaction requires its trigger and normally becomes available again at the start of your next turn.
+
+Common actions include Attack, Cast a Spell when applicable, Dash, Disengage, Dodge, Help, Hide, Ready, Search and Use an Object. Attack rolls meet or exceed AC; natural 1 misses and natural 20 critically hits under normal rules, subject to the campaign's applicable critical-range effects. Roll damage as specified. Spells may require attack rolls or saving throws. Track slots, components, concentration, conditions and limited uses. Ask the DM about cover and legal movement.
+
+## 08 — Campaign-Specific Rules
+
+### Expedition rounds
+
 Declare all groups and designated rollers before rolling. Each group rolls one Devil's Die (d20); solo heroes roll for themselves. Valid results bind the groups to their numbered doors. No swapping or voluntary rerolls. After the d20, each independently declared group rolls one d4 for monster quantity (not a candy roll). A group of any size rolls once. Matching destinations combine their quantities into one encounter, with one Essence per successful committed group roll, not per monster. Repeat visits are possible and more dangerous.
 
 Each expedition round costs 30 minutes total, even if the party splits or fails. All groups resolve their encounters before the next round starts. Ten rounds are available; individual dice rolls have no separate cap. Stop launching rounds at five distinct bottled types or midnight. The tenth round may complete the objective. Early completion permits preparation until midnight, not further expeditions. Individual monster difficulty scales to the highest-level active hero in the campaign, even if in another lair. A higher-level hero joining, the highest-level hero leaving, or a level increase changes the next round's scaling. Lock the level for each expedition round. Splitting does not reduce individual monster statistics.
 
-## Devil's Die validation and commitment
+### Devil's Die validation and commitment
 
 - A cocked die, a die off the table, or a roll before the plan is declared is invalid; correct it without penalty. For accidental duplicate physical or digital rolls, retain the first valid recorded result. Natural 1 and 20 select doors 01 and 20 normally.
 - The Devil's Die is a destination selector, not an attack, check or save. No advantage, disadvantage, Inspiration, magic or other reroll abilities apply. Deliberate attempts to change a committed plan or result are refused and may forfeit the short rest.
 - Tactical retreat within a lair is allowed; voluntary abandonment to return to the hall is not. Exits stay sealed until every monster in the lair is cleared; a hero who goes through one early is returned to the nearest open square just inside that exit door. The mansion releases successful expeditions and the DM resolves recovery of fallen heroes. All groups resolve before the next expedition round.
 
-## Evil Essences
-Alistair, the mansion's butler, gives the party empty vials. Choose a collector: voluntarily consume the Essence or attempt a DC 15 Wisdom saving throw. Success bottles it; failure consumes it. Consumption grants a power and mark but removes the Essence from the summoning inventory. Only distinct bottled types count; duplicate bottles are spares. A hero cannot absorb a type they already possess. Different absorbed powers accumulate with their original usage limits. The DM reveals powers as acquired.
+### Candy
 
-## Candy
 Every hero rolls d4 then d20 at the entrance. Odd d4 = Trick; even = Treat. After clearing a lair, participating heroes may accept or decline another sequence, plus earned bonus opportunities. No voluntary rerolls. Treats benefit the receiving hero; Tricks weaken hostile monsters. Modifiers stack across encounters. Restoration is instantaneous, not stored. Candy rolls cost no clock time.
 
 Here’s the complete list of Tricks or Treats :
@@ -87,8 +119,15 @@ Tricks (Roll d20 for -1 Penalty to Monsters):
 
 20: Rotten Trick = -1 to a random stat (DM rolls).
 
+## 09 — Items, Knowledge and Rewards
 
-## Character advancement and recovery
+### Evil Essences
+
+Alistair, the mansion's butler, gives the party empty vials. Choose a collector: voluntarily consume the Essence or attempt a DC 15 Wisdom saving throw. Success bottles it; failure consumes it. Consumption grants a power and mark but removes the Essence from the summoning inventory. Only distinct bottled types count; duplicate bottles are spares. A hero cannot absorb a type they already possess. Different absorbed powers accumulate with their original usage limits. The DM reveals powers as acquired.
+
+Keep a record of filled vials, holders, acquired powers and remaining uses. An absorbed reward is not a physical bottle. Share discovered clues and ask the DM what your character knows. Specific powers are explained when acquired; do not assume that an undiscovered item grants a benefit.
+
+### Character advancement and recovery
 
 - Starting characters are levels 1–4. Each newly achieved highest unique bottled Essence milestone (1–5) grants every hero one level, up to five increases. Consumed Essences, duplicates and replacement bottles for previously achieved milestones do not grant levels.
 - Apply advancement only after all simultaneous groups resolve and reunite. Follow 2014 class advancement for maximum HP, Hit Dice, proficiency, features and spellcasting. For a living hero, increase current HP by the increase in maximum HP (not a full heal); this does not revive a dead hero. Newly gained spell slots and class abilities are available; previously expended resources remain expended until their normal recovery condition. An increase to a resource's capacity grants the additional capacity, not a refill of spent uses.
@@ -97,9 +136,33 @@ Tricks (Roll d20 for -1 Penalty to Monsters):
 - Personal Treats, shared Tricks and absorbed Essence powers persist through rests, subject to their original usage limits. Confirmed death still removes personal Treats, absorbed powers and marks.
 - Heroes who die retain earned level milestones and receive any additional pending milestones when revived. The DM explains the revival procedure when relevant.
 
+## 10 — Health, Recovery and Death
 
-## Death and revival
 At 0 HP, use standard 2014 death saving throws: 1 = two failures; 2–9 = one failure; 10–19 = one success; 20 = regain 1 HP. Three successes stabilize; three failures kill. Normal damage and massive-damage rules apply. Unconsciousness is not death. Confirmed death removes all personal Treats, consumed Essence powers and marks; shared Tricks, levels, equipment and bottles remain. The DM resolves body recovery and explains available revival options when relevant. If the entire party dies, it is trapped forever.
 
-## Play
+Use only the campaign rest schedule in section 09; ordinary discretionary resting does not override it. Record HP, spent Hit Dice, conditions and feature recovery. Ask the DM before treating an incapacitated character as dead or applying a revival option.
+
+## 11 — Using Diabolic VTT
+
+Join as directed by your DM, select your character and verify the sheet and token. Use the map to view your current surroundings and move when permitted. Roll when prompted; do not use an ordinary roll to replace a committed campaign die. Follow initiative, track HP, conditions, inventory and resources, and record acquired effects. Some campaign procedures are tracked manually. Report duplicate rolls, incorrect statistics or unexpected movement to the DM rather than changing shared state yourself.
+
+## 12 — Teamwork and Table Expectations
+
 Describe your actions, cooperate, investigate and record acquired effects. The DM reveals additional information as the story unfolds.
+
+Respect agreed horror boundaries, share the spotlight and distinguish player knowledge from character discoveries. Discuss decisions before committing the group. Ask questions when unsure; the DM adjudicates uncertain outcomes and explains applicable rulings. Do not use another character's resources without agreement.
+
+## 13 — Quick Reference
+
+| Situation | Procedure |
+|---|---|
+| Ordinary check or save | d20 + relevant modifier + applicable proficiency |
+| Attack | d20 + attack modifier against AC |
+| Combat turn | Move, take an action, use an available bonus action if appropriate |
+| Expedition | Declare groups, commit d20 and d4 per group, follow DM instructions |
+| Candy | d4 then d20; odd Trick, even Treat |
+| Containment | DC 15 Wisdom save if attempting to bottle |
+| Reunion | Resolve earned rewards, advancement and eligible rests with DM |
+| End of session | Record HP, resources, effects, inventory and current objective |
+
+For ordinary rules use authorized D&D 5e (2014) references. The DM supplies additional discoveries during play.
