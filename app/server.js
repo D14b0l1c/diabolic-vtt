@@ -2946,6 +2946,9 @@ http.createServer((req, res) => {
 }).on("clientError", (e, socket) => { try { socket.destroy(); } catch {} }) // a request that is not HTTP at all
   .listen(PORT, function () { console.log(`${TITLE} on :${this.address().port} (content ${CONTENT})`); });
 function route(req, res, url, p) {
+  // Versioned names: every /api/<path> also answers as /api/v1/<path>, by the very same handler below, so the answer is the same.
+  // /api/v1/game/... are v1's own routes and keep their names; /api/v1/v1/... is not a second alias.
+  if (p.startsWith("/api/v1/") && !/^\/api\/v1\/(game|v1)(\/|$)/.test(p)) p = "/api/" + p.slice(8);
   if (p === "/api/events") {
     res.writeHead(200, { "Content-Type": "text/event-stream", "Cache-Control": "no-cache", Connection: "keep-alive" });
     const c = { res, id: crypto.randomUUID(), heroId: null, dm: url.searchParams.get("role") === "dm" && dmKeyAccepted(req, url), name: clean(url.searchParams.get("name")), device: clean(url.searchParams.get("device"), 40) };

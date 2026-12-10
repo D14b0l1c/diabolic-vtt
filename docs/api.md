@@ -11,11 +11,11 @@ fails when a route or an action type is missing here, so a new one is documented
   its `hello` (`hello.you.connection`), and that screen is still connected (`mapDM(req)` in server.js). Anything else is
   refused with **403**. For one release, a request with no `x-connection` is still accepted with the old headers `x-role: dm`
   and `x-name: <name>` when a DM screen is connected under that name; the server logs that once as deprecated. Older routes
-  answer the plain text `DM connection required`; the `/api/v1` routes answer
+  answer the plain text `DM connection required`; the `/api/v1/game/...` routes answer
   `{"error":{"code":"DM_REQUIRED","message":"DM connection required"}}`.
 - **Bodies** are read up to a cap. Over the cap, routes that use `mapBody` answer **413** with a plain-text reason; `/api/action`
   and the backup import (when no `Content-Length` says so in advance) drop the connection.
-- **Errors** are `text/plain` on the older routes (400, 403, 404, 409, 413, 500, 507). The `/api/v1` routes answer JSON
+- **Errors** are `text/plain` on the older routes, under their `/api/v1/` names too (400, 403, 404, 409, 413, 500, 507). The `/api/v1/game/...` routes answer JSON
   `{"error":{"code","message"}}` for every refusal.
 - **Who is the DM**: a screen is the DM when it joined `/api/events` with `role=dm`. When the server was started with the
   `DM_PASSPHRASE` environment variable, the screen must also give it (`key=` in the address or the `x-dm-key` header);
@@ -41,6 +41,17 @@ fails when a route or an action type is missing here, so a new one is documented
 |---|---|---|---|---|
 | GET | `/api/health` | none | - | 200 `{"ok":true,"uptimeS":n,"clients":n,"dmConnected":bool,"lastSaveOk":bool,"lastSaveAt":"<ISO>"\|null}`. **503** with `ok:false` while the last save failed or the data folder is not writable (then also `"dataWritable":false`). The Docker image's `HEALTHCHECK` asks this. |
 | GET | `/api/version` | none | - | 200 `{"app":"diabolic-vtt","version":"<APP_VERSION or dev>","api":"1","node":"<process.version>","campaign":"<GAME_TITLE>"}` |
+
+### Versioned names
+
+Every `/api/<path>` route in this document also answers as `/api/v1/<path>`: `route()` rewrites the name once, before any
+handler, so both names reach the same handler and give the same status, headers and body (`/api/v1/map-configuration`,
+`/api/v1/action`, `/api/v1/events`, ...). The old names keep working unchanged. `/api/v1/game/...` are v1's own routes and
+have no other name. Only `/api` routes get the alias; the files under [Files](#files) do not.
+
+| Method | Path | Auth | Request | Response |
+|---|---|---|---|---|
+| any | `/api/v1/{path}` | as `/api/{path}` | as `/api/{path}` | exactly what `/api/{path}` answers (not for `/api/v1/game/...`) |
 
 ### Game state and backups (`/api/v1`, DM connection)
 
