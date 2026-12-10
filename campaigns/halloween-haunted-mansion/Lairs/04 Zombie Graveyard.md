@@ -54,7 +54,7 @@ Picture check: the map is painted dry, sandy and sunlit. Tell the players it is 
 | Place | Columns, rows | What it is |
 |---|---|---|
 | South steps and gate passage | columns 14–15, rows 24–26 | Four shallow steps (row 24) up from the gate. Entry and return. |
-| Central court | columns 9–22, rows 9–23 | Paving stones and about a dozen leaning headstones. Open lanes between cover. |
+| Central court | columns 9–22, rows 9–23 | Paving stones and about a dozen leaning headstones. Each headstone blocks its square but is low: heroes see and shoot over it. Open lanes between cover. |
 | Central grave | columns 13–15, rows 14–16 | A large headstone on a mound of loose soil. Difficult terrain. |
 | Mausoleum (north-west raised tomb) | columns 4–9, rows 5–10 | No building is drawn: the raised terrace is the mausoleum. A coffin with a carved figure at columns 4–6, rows 5–7; a second coffin at columns 6–8, rows 7–9. |
 | Mausoleum stair | columns 8–11, rows 9–12 | A wide flight on the diagonal. Its foot is at columns 10–11, rows 10–12; its top is at columns 8–9, rows 9–10. The only easy way up. A low wall runs along the terrace edge. |
