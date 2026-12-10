@@ -86,7 +86,7 @@ function connect() {
       if (typed) { sessionStorage.setItem("dvtt-dm-key", typed); return connect(); }
       sessionStorage.removeItem("dvtt-dm-key"); location.href = location.pathname; return;
     }
-    if (m.type === "hello") { toldPlaying = null; connection = (m.you && m.you.connection) || ""; catalog = m.catalog; state = m.state; $("#gtitle").textContent = catalog.title; renderCatalog(); renderMap(true); renderSheets(); renderMonster(); $("#log").innerHTML = ""; m.state.chat.forEach(e => addLog(e, true)); renderAll(); }
+    if (m.type === "hello") { toldPlaying = null; connection = (m.you && m.you.connection) || ""; catalog = m.catalog; state = m.state; CampaignTheme.apply(document.body, catalog); $("#gtitle").textContent = catalog.title; renderCatalog(); renderMap(true); renderSheets(); renderMonster(); $("#log").innerHTML = ""; m.state.chat.forEach(e => addLog(e, true)); renderAll(); }
     if (m.type === "state") { const changed = m.state.map !== state.map; state = m.state; renderState(changed); }
     if (m.type === "playerDoorMarkers") {
       delete state.playerDoors;
@@ -96,7 +96,7 @@ function connect() {
       renderTokens();
     }
     if (m.type === "mapConfiguration" && typeof refreshMapConfiguration === "function") refreshMapConfiguration(viewMap(), true);
-    if (m.type === "catalog") { catalog = m.catalog; if (dmView && !catalog.maps.some(x => x.url === dmView)) dmView = null; renderCatalog(); renderState(false); }
+    if (m.type === "catalog") { catalog = m.catalog; CampaignTheme.apply(document.body, catalog); if (dmView && !catalog.maps.some(x => x.url === dmView)) dmView = null; renderCatalog(); renderState(false); }
     if (m.type === "chatReset") {
       $("#log").innerHTML = "";
       for (const u of [$("#unread"), $("#unread2")]) { u.hidden = true; u.textContent = ""; }

@@ -1,6 +1,6 @@
 /* The colour scheme. These are the defaults; a campaign may set its own values (content/theme.json, see docs/campaign-authoring.md),
    which the page puts on <body> once a screen has joined that game. */
-:root { --bg: #120d16; --panel: #1d1624; --line: #3a2c44; --ink: #eee6d8; --dim: #a898b4; --accent: #ff7a1a; --blood: #b3122e;
+:root { --bg: #120d16; --panel: #1d1624; --line: #3a2c44; --ink: #eee6d8; --dim: #a898b4; --accent: #ff7a1a; --blood: #b3122e; --gold: #d4a24c;
   --accent-ink: #1a0d00; --accent-soft: #ff7a1a22; --accent-faint: #ff7a1a14; --control: #2a2033; --overlay: #120d16f2; --overlay-soft: #120d16e6; }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font: 14px/1.4 system-ui, sans-serif; }
