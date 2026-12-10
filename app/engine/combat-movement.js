@@ -1,4 +1,5 @@
 "use strict";
+const Conditions=require("./conditions-2014.js");
 // A process-local ledger. Only the currently active entry in each room can
 // have a total. Object identity distinguishes restarted fights and new entries.
 function create(){
@@ -43,7 +44,8 @@ function create(){
     if(sheet.role){
       if(companionOwner(token)!==who||!Number.isFinite(sheet.speed)||sheet.speed<0||sheet.speed>200)return null;
     }else if(sheet.owner!==who||token.kind!=="player")return null;
-    const speed=Number.isFinite(sheet.speed)&&sheet.speed>=0&&sheet.speed<=200?sheet.speed:30;
+    // the token's conditions: speed 0 (grappled, restrained, exhaustion 5...) or halved (exhaustion 2), worked out each time
+    const speed=Conditions.speed(token.conds,Number.isFinite(sheet.speed)&&sheet.speed>=0&&sheet.speed<=200?sheet.speed:30).speed;
     const old=totals.get(token.map);
     return {...now,speed:matches(now,old||{})&&old.dashed?speed*2:speed};
   }

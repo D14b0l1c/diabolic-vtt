@@ -183,7 +183,7 @@ Unless a row says otherwise, an action that is carried out saves the game, sends
 | `room` | DM | `id`, `url` | Sends one hero to another map. | 204; 200 `{message}` if sealed; non-DM 403 `DM_REQUIRED`; other refusals silent 204 |
 | `place` | any | `id` | Puts a hero sheet's token on its room's map (heroes only). | 204; missing or NPC sheet silent 204 |
 | `add` | any (DM: `hpMax`, NPC/monster `sheetId`) | `url`, `name`, `kind`, `sheetId?`, `map?`, `x?`, `y?`, `size?`, `hidden?`, `hpMax?` | Adds a token. | 204; 400 at the token limit |
-| `move` | DM, a `player` token's mover, or a companion's owner | `id`, `x`, `y` | Moves a token; for players walls, seals and terrain are checked. | 204; 200 `{message}` when blocked (still broadcasts) |
+| `move` | DM, a `player` token's mover, or a companion's owner | `id`, `x`, `y` | Moves a token; for players a speed-0 condition (grappled, restrained, paralyzed, stunned, unconscious, petrified, exhaustion 5), walls, seals and terrain are checked. | 204; 200 `{message}` when blocked (still broadcasts) |
 | `playerDoorMarkers` | any non-DM screen under `who` | `connection` | Read only: the door and light markers this screen may use. | 200 `{playerDoors?, ...lights}`; DM or bad connection silent 204; no save |
 | `playerLight` | non-DM screen with its token there | `connection`, `map`, `handle`, `lit`, `tokenId` | Turns a visible, reachable room light on or off. | 204; refusals silent 204 |
 | `playerDoor` | non-DM screen with its token there | `connection`, `map`, `handle`, `state`, `tokenId` | Opens or closes a visible, reachable door. | 204; 200 `{message}` if locked or the doorway is occupied |
@@ -204,10 +204,10 @@ Unless a row says otherwise, an action that is carried out saves the game, sends
 | `teamsImport` | DM | `teams` | One-time import of group numbers for heroes that have none. | 204; non-DM 403 `DM_REQUIRED`; other refusals silent 204 |
 | `chat` | any | `text`, channel fields | Posts a chat line. | 204; sends `chat`, not `state` |
 | `group` | any | `name`, `members?` | Starts a group chat (sender plus up to 11 others). | 204; fewer than 2 members silent 204; 400 at the limit |
-| `roll` | any (DM: `secret`) | `expr`, `adv?`, `label?`, `secret?`, channel fields | Rolls dice into chat. | 204; sends `chat`, not `state` |
+| `roll` | any (DM: `secret`) | `expr`, `adv?`, `label?`, `secret?`, `sheetId?`, `tokenId?`, `kind?`, `ability?`, `targetId?`, channel fields | Rolls dice into chat. A d20 roll for a token with conditions is rolled under them: the token of `sheetId`, else of the name before the label's `: `, else `tokenId`, else the hero the player's screen plays; the kind from the label (`Strength save`, `Stealth`, `Longsword to hit`), else `kind`/`ability`; `targetId` is an attack's target. The chat entry carries `why` and, for a failed save, `roll.autoFail`. | 204; sends `chat`, not `state`; 200 `{ message }` and no roll for a player's attack by an incapacitated token |
 | `monsterCombatRoll` | DM | `map`, `tokenId`, `sheetId`, `adjustment?`, `ac?`, `adv?` | Secretly rolls a monster's attack on a hero; damage waits for the DM. | 204; 400 |
 | `monsterCombatResolve` | DM | `id`, `amount`, `discard?` | Applies or discards a pending monster attack's damage. | 204; 400 |
-| `encounterRequest` | DM | `sheetId`, `map`, `bonus`, `dc?`, `adv?`, `label?` (or `hazardId`, `ability`, `dc?`) | Asks a hero's player for a check or hazard save. | 204; 400 |
+| `encounterRequest` | DM | `sheetId`, `map`, `bonus`, `dc?`, `adv?`, `label?`, `kind?`, `ability?` (or `hazardId`, `ability`, `dc?`) | Asks a hero's player for a check or hazard save. The answer is rolled under the hero's token conditions at that moment (`kind`/`ability`, else the label); an automatic failure is `success: false`. | 204; 400 |
 | `encounterRespond` | owner or DM | `id` | Rolls the requested check; the result goes to the DM. | 204; 400 |
 | `encounterCancel` | DM | `id` | Cancels a pending check request. | 204; 400 |
 | `encounterHP` | DM | `map`, `mode`, `amount`, `sheetId` or `tokenId` | Damages or heals one hero or monster token. | 204; 400 |

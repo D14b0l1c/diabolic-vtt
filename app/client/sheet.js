@@ -308,6 +308,12 @@ function bonus(key, s = cur) {
 // The roll one of the sheet's buttons posts for sheet s: { type: "roll", expr, adv, label }. { error, bad }: there is no roll,
 // and why. null: nothing to roll (an attack row without damage dice). The sheet and the quick actions on a hero's token card
 // (token-quick-actions.js) both post what this returns, so a roll reads the same in the chat from either place.
+// The target of an attack: the token selected on the map, when it is not one of this sheet's own. The server applies its
+// conditions (restrained, prone, invisible...) to the attack roll.
+function attackTarget(s) {
+  const id = typeof sel === "undefined" ? null : sel, t = id && (state.tokens || []).find(k => k.id === id);
+  return t && t.sheetId !== s.id ? t.id : null;
+}
 function sheetRoll(s, key, advantage = "") {
   const [kind, arg] = key.split(":");
   const info = kind === "dmg" || kind === "atk" ? HeroCues.attackInfo(s.attacks[arg]) : null; // the row's dice, and its saving throw if it has one
@@ -322,7 +328,8 @@ function sheetRoll(s, key, advantage = "") {
     expr = "1d20";
   }
   if (!expr) return null;
-  return { type: "roll", expr, adv: a, label: `${s.name}: ${names[kind](arg)}` };
+  const target = kind === "atk" || kind === "spell" ? attackTarget(s) : null;
+  return { type: "roll", expr, adv: a, label: `${s.name}: ${names[kind](arg)}`, ...(target ? { targetId: target } : {}) };
 }
 function computed() {
   const s = cur; if (!s) return;

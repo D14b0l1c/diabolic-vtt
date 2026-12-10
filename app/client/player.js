@@ -183,7 +183,9 @@ $("#myHero").addEventListener("click", e => {
     return d20(s, HeroCues.initMod(s), "Initiative");
   }
   if (a === "endTurn") { const t = HeroCues.turns(state).find(t => t.sheetId === s.id); return t ? endMyTurn(t.map, s.id) : renderMyHero(); }
-  if (d.atk) { const x = s.attacks[d.atk]; return d20(s, Number(x.hit) || 0, `${x.name || "Attack"} to hit`); }
+  if (d.atk) { const x = s.attacks[d.atk], target = attackTarget(s); // the selected token, when it is not the hero: its conditions count
+    if (target) { const adv = mhAdv; mhAdv = ""; send({ type: "roll", expr: "1d20" + sg(Number(x.hit) || 0), adv, label: `${s.name}: ${x.name || "Attack"} to hit`, targetId: target }); return renderMyHero(); }
+    return d20(s, Number(x.hit) || 0, `${x.name || "Attack"} to hit`); }
   if (d.dmg) { const x = s.attacks[d.dmg], info = HeroCues.attackInfo(x), expr = info.expr;
     const what = info.save ? ` (${info.type ? info.type + "; " : ""}${HeroCues.saveText(info.save)})` : ""; // a saving-throw spell: the damage type and the save
     return expr ? send({ type: "roll", expr, label: `${s.name}: ${x.name || "Attack"} damage${what}` }) : alertLog("That attack has no damage dice yet. Add them on your hero sheet, like 1d8+3."); }
@@ -375,7 +377,7 @@ addLog = function (m, old) {
     Object.assign(hero, c); heroPatch(c.id, { "death.s": c.death.s, "death.f": c.death.f, ...(nat === 20 ? { hp: 1 } : {}) }); renderMyHero();
   }
   const t = $("#toast"); t.innerHTML = `<small></small><b>${r.total}</b><i>${nat === 20 ? "Natural 20!" : nat === 1 ? "Natural 1…" : esc(r.expr)}</i>`;
-  t.querySelector("small").textContent = m.label ? m.label.replace(/^[^:]+: /, "") : "You rolled";
+  t.querySelector("small").textContent = (m.label ? m.label.replace(/^[^:]+: /, "") : "You rolled") + (m.why ? " (" + m.why + ")" : "");
   t.className = "rollpop" + (nat === 20 ? " good" : nat === 1 ? " bad" : ""); t.hidden = false;
   clearTimeout(toast.timer); toast.timer = setTimeout(() => { t.hidden = true; }, 3200);
 };

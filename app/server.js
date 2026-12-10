@@ -28,6 +28,7 @@ const CarriedLight = require("./engine/carried-light.js");
 const RoomLightState = require("./engine/room-light-state.js");
 const DarknessDoors = require("./engine/darkness-doors.js");
 const LairExitSeal = require("./engine/lair-exit-seal.js");
+const Conditions = require("./engine/conditions-2014.js");
 const RevealAreas = require("./engine/reveal-areas.js");
 const MapPins = require("./engine/map-pins.js");
 const MapDrawings = require("./engine/map-drawings.js");
@@ -1475,14 +1476,71 @@ function tokenInitMod(t) {
   const sh = t.sheetId && state.sheets.find(s => s.id === t.sheetId);
   return sh ? require("./client/hero-cues.js").initMod(sh) : Math.ceil(monsterL() / 2);
 }
+// ---------- conditions in play (engine/conditions-2014.js) ----------
+// (Source-extracting tests run this part without the module loaded at the top: it is required here then.)
+function conditionsEngine() { return typeof Conditions !== "undefined" ? Conditions : require("./engine/conditions-2014.js"); }
+// A token's conditions change the d20 rolls made for it and its speed, worked out from its list each time: nothing is kept
+// anywhere else, so a condition taken off is gone with everything it did, and a saved game needs nothing new.
+// the token that stands for a sheet: the one in the sheet's room first
+function sheetToken(sh) { return sh ? state.tokens.find(t => t.sheetId === sh.id && t.map === sh.room) || state.tokens.find(t => t.sheetId === sh.id) || null : null; }
+// Whether two tokens are within 5 feet: on one map, with their edges at most half a square apart (diagonals count, as on the
+// grid). null when it cannot be told (another map, a room without a usable grid).
+function withinFive(a, b) {
+  try {
+    if (!a || !b || a.map !== b.map) return null;
+    const room = catalog().maps.find(m => m.url === a.map), g = placementGrid(room, state.grid[a.map] || (room && room.cols) || 30);
+    if (!g) return null;
+    const sq = g.squareSizePx ?? g.width / g.squaresAcross, half = t => within(t.size, 0.5, 6, 1) * sq / 2;
+    return Math.max(Math.abs(a.x - b.x) * g.width, Math.abs(a.y - b.y) * g.height) - half(a) - half(b) <= sq / 2 + 1e-6;
+  } catch { return null; }
+}
+// a d20 roll under the conditions of the token rolling and, for an attack, of its target
+function conditionRoll(kind, ability, self, target, requested) {
+  return conditionsEngine().d20({ kind, ability, self: self ? self.conds : [], target: target ? target.conds || [] : null,
+    near: self && target ? withinFive(self, target) : null, requested });
+}
+// a d20 and flat modifiers only ("1d20+5", "d20-1"): the rolls conditions change
+const singleD20 = expr => /^[+]?(1)?d20([+-]\d{1,3})*$/.test(String(expr).replace(/\s/g, "").toLowerCase());
+// Who a "roll" is for and what it is, so the conditions apply even when a screen sends only the dice and the label.
+// The sheet: sheetId, else the name before the label's ": " (a sheet, or one token of that name the sender can see), else
+// (a player) the hero the sending screen plays. The kind: what the label says ("Strength save", "Stealth", "Longsword to hit"),
+// else kind and ability. The target of an attack: targetId, a token on the same map the sender can see.
+function rollContext(a, label, dm, who) {
+  if (!singleD20(a.expr)) return null;
+  const colon = label.indexOf(": "), name = colon > 0 ? label.slice(0, colon) : "", rest = colon > 0 ? label.slice(colon + 2) : label;
+  const said = conditionsEngine().kindOf(rest) || (conditionsEngine().KINDS.includes(a.kind) ? { kind: a.kind, ability: ABIL.includes(a.ability) ? a.ability : null } : null);
+  if (!said || (said.kind === "save" && !said.ability)) return null;
+  let sh = typeof a.sheetId === "string" ? state.sheets.find(s => s.id === a.sheetId) : null, token = sh ? sheetToken(sh) : null;
+  if (!token && name) {
+    sh = state.sheets.find(s => s.name === name && sheetToken(s)) || null; token = sheetToken(sh);
+    const named = token ? [] : state.tokens.filter(t => t.name === name && (dm || !t.hidden));
+    if (named.length === 1) token = named[0];
+  }
+  if (!token && typeof a.tokenId === "string") token = state.tokens.find(t => t.id === a.tokenId && (dm || !t.hidden)) || null;
+  if (!token && !dm && typeof clientsForDoor === "function") { const c = clientsForDoor(a.connection, who); sh = c ? doorHero(c) : null; token = sheetToken(sh); }
+  if (!token) return null;
+  const target = said.kind === "attack" && typeof a.targetId === "string"
+    ? state.tokens.find(t => t.id === a.targetId && t.id !== token.id && t.map === token.map && (dm || !t.hidden)) || null : null;
+  return { ...said, token, target, name: sh ? sh.name : token.name };
+}
+// One d20 for an initiative entry, under the token's conditions (poisoned: disadvantage). why: what the conditions did.
+function initiativeDie(t) {
+  const rules = conditionRoll("initiative", "dex", t, null, null), v = crypto.randomInt(1, 21);
+  if (!rules.mode) return { die: v, why: rules.why };
+  const w = crypto.randomInt(1, 21);
+  return { die: rules.mode === "adv" ? Math.max(v, w) : Math.min(v, w), why: rules.why };
+}
 // ask: the DM asked the players to roll. A hero whose token the players can see then waits for its player (pending, no value yet).
 function initEntry(t, ask) {
   const mod = tokenInitMod(t);
   // a hidden NPC or monster with a sheet is rolled in secret, like any other hidden monster
   const sh = t.sheetId && state.sheets.find(s => s.id === t.sheetId), secret = t.hidden && sh && sh.role;
-  const pending = !!ask && !!sh && !sh.role && !t.hidden, r = pending ? null : crypto.randomInt(1, 21);
-  return { id: crypto.randomBytes(4).toString("hex"), tokenId: t.id, name: t.name, value: pending ? null : r + mod, mod, die: r, hero: !!t.sheetId && !secret, hidden: !!t.hidden, ...(pending ? { pending: true } : {}) };
+  const pending = !!ask && !!sh && !sh.role && !t.hidden, rolled = pending ? null : initiativeDie(t), r = rolled && rolled.die;
+  const e = { id: crypto.randomBytes(4).toString("hex"), tokenId: t.id, name: t.name, value: pending ? null : r + mod, mod, die: r, hero: !!t.sheetId && !secret, hidden: !!t.hidden, ...(pending ? { pending: true } : {}) };
+  return whyOnce(e, rolled && rolled.why);
 }
+// what the conditions did to an entry's die, for the announcement only: not enumerable, so never saved or sent
+function whyOnce(e, why) { if (why) Object.defineProperty(e, "why", { value: why, configurable: true }); return e; }
 // highest first; a hero still waiting for its roll stands at the end
 const sortInit = o => o.sort((a, b) => !!a.pending - !!b.pending || b.value - a.value || b.mod - a.mod || a.name.localeCompare(b.name));
 // after a value changed: sort again and keep the turn on whoever had it (while rolls are awaited nobody has the turn yet)
@@ -1510,7 +1568,7 @@ function initDrop(it, gone) {
 }
 function initAnnounce(entries) {
   const heroes = entries.filter(e => e.hero), others = entries.filter(e => !e.hero);
-  const fmt = e => `${e.name} ${e.value} (d20 ${e.die}${e.mod >= 0 ? "+" : ""}${e.mod})`;
+  const fmt = e => `${e.name} ${e.value} (d20 ${e.die}${e.mod >= 0 ? "+" : ""}${e.mod}${e.why ? "; " + e.why : ""})`;
   if (heroes.length) chat({ sys: true, text: "Initiative: " + heroes.map(fmt).join(", ") }, { lead: "Initiative: ", parts: heroes.map(e => [[e.tokenId], fmt(e)]) });
   if (others.length) chat({ sys: true, secret: true, text: "🔒 Monster initiative: " + others.map(fmt).join(", ") });
 }
@@ -1639,7 +1697,10 @@ function act(a) {
       const t = state.tokens.find(t => t.id === a.id);
       if (t && (dm || t.kind === "player" || companionOwner(t) === who)) {
         const to = { x: within(a.x, 0, 1, within(t.x, 0, 1, 0.5)), y: within(a.y, 0, 1, within(t.y, 0, 1, 0.5)) };
-        if (!dm && playerMoveBlocked(t, to)) reply = { message: "A wall is in the way." };
+        // speed 0 (grappled, restrained, paralyzed, stunned, unconscious, petrified, exhaustion 5): a player cannot move it; the DM can
+        const stuck = dm || (to.x === t.x && to.y === t.y) || typeof Conditions === "undefined" ? null : Conditions.speed(t.conds);
+        if (stuck && stuck.speed === 0) reply = { message: (t.name || "This token") + " cannot move: speed 0 (" + stuck.reasons.join(", ") + ")." };
+        else if (!dm && playerMoveBlocked(t, to)) reply = { message: "A wall is in the way." };
         else {
           const sealed=!dm&&typeof sealedMove==="function"?sealedMove(t,to):null;
           if(sealed){reply={message:sealed};break;}
@@ -1761,7 +1822,15 @@ function act(a) {
       chat({ sys: true, text: `${who} started the group chat "${name}" (${members.join(", ")}).`, group: g.id, groupName: name });
       break;
     }
-    case "roll": { const r = roll(a.expr, ["adv", "dis"].includes(a.adv) ? a.adv : null); if (r) { chat({ who, roll: r, label: clean(a.label, 90), secret: dm && !!a.secret, ...channel(a) }); save(); } return; }
+    // a roll: a d20 roll for a token with conditions is rolled under them (rollContext), and the chat line says why
+    case "roll": {
+      const requested = ["adv", "dis"].includes(a.adv) ? a.adv : null, label = clean(a.label, 90), ctx = rollContext(a, label, dm, who);
+      const rules = ctx ? conditionRoll(ctx.kind, ctx.ability, ctx.token, ctx.target, requested) : null;
+      if (rules && rules.cannotAct && !dm) return { message: ctx.name + " cannot attack: " + rules.cannotAct + " (no actions)." };
+      const r = roll(a.expr, rules ? rules.mode : requested);
+      if (r) { if (rules && rules.autoFail) r.autoFail = rules.autoFail; chat({ who, roll: r, label, ...(rules && rules.why ? { why: rules.why } : {}), secret: dm && !!a.secret, ...channel(a) }); save(); }
+      return;
+    }
     case "monsterCombatRoll": {
       if(!dm||!validMap(a.map))throw Error("DM room required");
       const t=state.tokens.find(t=>t.id===a.tokenId&&t.map===a.map&&!t.sheetId&&["monster","villain"].includes(t.kind));
@@ -1772,16 +1841,17 @@ function act(a) {
       const stats=boss?Scaling.umbraeth(L):Scaling.build(p,L);
       const adj=Number(a.adjustment??0), ac=Number(a.ac??sh.ac);
       if(!Number.isInteger(adj)||Math.abs(adj)>99||!Number.isInteger(ac)||ac<0||ac>100)throw Error("Invalid attack adjustment");
-      const adv=["adv","dis"].includes(a.adv)?a.adv:null;
+      // the monster's conditions and the hero's (its token's): advantage and disadvantage, and a critical hit from within 5 feet
+      const rules=conditionRoll("attack",null,t,sheetToken(sh),["adv","dis"].includes(a.adv)?a.adv:null);
       const bonus=stats.atk+adj;
-      const attack=roll("1d20"+Scaling.sign(bonus),adv);
+      const attack=roll("1d20"+Scaling.sign(bonus),rules.mode);
       const hit=attack.nat===20||(attack.nat!==1&&attack.total>=ac);
-      const critical=attack.nat===20;
+      const critical=attack.nat===20||(hit&&!!rules.critical);
       const expr=boss?stats.claw:stats.dmg;
       const damage=hit?roll(critical?expr.replace(/(\d+)d(\d+)/g,(_,n,d)=>2*Number(n)+"d"+d):expr):null;
-      const rec={id:crypto.randomUUID(),map:a.map,tokenId:t.id,sheetId:sh.id,monster:t.name,hero:sh.name,L,ac,attack,hit,critical,damage,created:Date.now(),status:hit?"pending":"miss"};
+      const rec={id:crypto.randomUUID(),map:a.map,tokenId:t.id,sheetId:sh.id,monster:t.name,hero:sh.name,L,ac,attack,hit,critical,damage,created:Date.now(),status:hit?"pending":"miss",...(rules.why?{why:rules.why}:{})};
       state.monsterCombatRolls.push(rec);state.monsterCombatRolls=state.monsterCombatRolls.slice(-300);
-      chat({who,roll:attack,label:t.name+" vs "+sh.name+" (AC "+ac+")",secret:true});
+      chat({who,roll:attack,label:t.name+" vs "+sh.name+" (AC "+ac+")",...(rules.why?{why:rules.why}:{}),secret:true});
       if(damage)chat({who,roll:damage,label:t.name+" baseline damage (before defenses)",secret:true});
       break;
     }
@@ -1818,7 +1888,10 @@ function act(a) {
       if(!Number.isInteger(bonus)||Math.abs(bonus)>99||(dc!==null&&(!Number.isInteger(dc)||dc<1||dc>40)))throw Error("Invalid check");
       const adv=!hazard&&["adv","dis"].includes(a.adv)?a.adv:null;
       const label=hazard?({str:"Strength",dex:"Dexterity",con:"Constitution",int:"Intelligence",wis:"Wisdom",cha:"Charisma"}[a.ability]+" saving throw"):clean(a.label,90)||"Ability check";
-      const r={id:crypto.randomUUID(),sheetId:sh.id,owner:sh.owner,name:sh.name,map,label,dc,expr:"1d20"+(bonus>=0?"+":"")+bonus,adv,status:"pending",created:Date.now()};
+      // what is rolled, for the conditions: a hazard's saving throw, else the kind and ability chosen, else what the label says
+      const said=hazard?{kind:"save",ability:a.ability}:["check","save"].includes(a.kind)?{kind:a.kind,ability:ABIL.includes(a.ability)?a.ability:null}:conditionsEngine().kindOf(label);
+      const rolled=said&&["check","save"].includes(said.kind)&&(said.kind==="check"||said.ability)?{kind:said.kind,...(said.ability?{ability:said.ability}:{})}:{};
+      const r={id:crypto.randomUUID(),sheetId:sh.id,owner:sh.owner,name:sh.name,map,label,dc,expr:"1d20"+(bonus>=0?"+":"")+bonus,adv,...rolled,status:"pending",created:Date.now()};
       state.encounterRolls.push(r); state.encounterRolls = state.encounterRolls.slice(-300); if(hazard)prompt.used=true; break;
     }
     case "encounterRespond": {
@@ -1826,8 +1899,14 @@ function act(a) {
       if(!r||r.status!=="pending"||(!dm&&r.owner!==who))throw Error("Invalid request");
       const sh=state.sheets.find(s=>s.id===r.sheetId);
       if(!sh||sh.room!==r.map||sh.owner!==r.owner)throw Error("Hero moved or changed");
-      r.result=roll(r.expr,r.adv);r.status="rolled";r.success=r.dc===null?null:r.result.total>=r.dc;
-      chat({who,roll:r.result,label:r.name+": "+r.label,toDM:true});break;
+      // the hero's conditions as they are now (a request made before them still gets them): kind and ability as asked
+      const said=r.kind?{kind:r.kind,ability:r.ability||null}:conditionsEngine().kindOf(r.label);
+      const rules=said&&["check","save"].includes(said.kind)&&(said.kind==="check"||said.ability)?conditionRoll(said.kind,said.ability,sheetToken(sh),null,r.adv):null;
+      r.result=roll(r.expr,rules?rules.mode:r.adv);r.status="rolled";
+      r.success=rules&&rules.autoFail?false:r.dc===null?null:r.result.total>=r.dc;
+      if(rules&&rules.autoFail)r.result.autoFail=rules.autoFail;
+      if(rules&&rules.why)r.why=rules.why;
+      chat({who,roll:r.result,label:r.name+": "+r.label,...(rules&&rules.why?{why:rules.why}:{}),toDM:true});break;
     }
     case "encounterCancel": {
       const r=state.encounterRolls.find(x=>x.id===a.id);
@@ -2156,15 +2235,15 @@ function act(a) {
       if (o && !o.pending) return;
       const cur = it.order[it.turn];
       if (!o) { o = initEntry(t, true); it.order.push(o); }
-      const r = roll("1d20" + (o.mod >= 0 ? "+" : "") + o.mod);
+      const rules = conditionRoll("initiative", "dex", t, null, null), r = roll("1d20" + (o.mod >= 0 ? "+" : "") + o.mod, rules.mode);
       o.die = r.nat; o.value = r.total; delete o.pending;
-      chat({ who, roll: r, label: `${sh.name}: Initiative` });
+      chat({ who, roll: r, label: `${sh.name}: Initiative`, ...(rules.why ? { why: rules.why } : {}) });
       initResort(it, cur); break;
     }
     case "initFill": { // the DM rolls for every hero still waiting
       const it = state.init[a.map]; if (!dm || !it) return;
       const missing = it.order.filter(o => o.pending); if (!missing.length) return;
-      for (const o of missing) { o.die = crypto.randomInt(1, 21); o.value = o.die + o.mod; delete o.pending; }
+      for (const o of missing) { const t = state.tokens.find(t => t.id === o.tokenId), r = t ? initiativeDie(t) : { die: crypto.randomInt(1, 21) }; o.die = r.die; o.value = o.die + o.mod; delete o.pending; whyOnce(o, r.why); }
       initAnnounce(missing); initResort(it, it.order[it.turn]); break;
     }
     case "initAdd": {
