@@ -136,3 +136,19 @@ Run Diabolic VTT offline on a local LAN or home lab, online with geographically 
 - **ZeroTier:** [Quickstart: create, join and authorize a private network](https://docs.zerotier.com/quickstart/) · [Network administration](https://docs.zerotier.com/networks/) · [CLI](https://docs.zerotier.com/cli/)
 
 These are optional third-party networking tools for geographically distributed play; neither is required for offline LAN play.
+
+
+## Local AI (optional)
+
+Diabolic VTT includes a DM-only **Local AI** walkthrough and an optional Ollama container. Normal gameplay does not require AI.
+
+- [Official Ollama Docker image](https://hub.docker.com/r/ollama/ollama)
+- [Ollama model library](https://ollama.com/library)
+
+Add `OLLAMA_URL=http://ollama:11434` to a local `.env`, then:
+
+```bash
+docker compose --profile halloween --profile local-ai up -d --build
+```
+
+Join as DM and open **Party > Local AI (optional)**: five numbered steps check the connection, download a model (for example `qwen3:8b`), list installed models and run a timed test prompt, with plain help when a step fails. The internal service address is `http://ollama:11434`. No host API port is published. Models persist in the Compose model volume; avoid `down -v` if you want to keep downloaded models. Initial model downloads require internet access; after that it runs offline. CPU is the default; GPU acceleration requires host-specific configuration. Only the DM's typed test prompt is sent to the model: no game state, and players never see it. Map, token and campaign generation are future work. See the [local AI walkthrough](docs/local-ai-walkthrough.md) for hardware guidance, verification, troubleshooting and privacy.
