@@ -2,6 +2,9 @@
 #   docker compose --profile halloween up -d --build     (start)
 #   docker compose --profile halloween down              (stop)
 # Players open http://<this computer's IP>:<port>
+# Optional DM-only local AI (Ollama): put OLLAMA_URL=http://ollama:11434 in a local .env, then add --profile local-ai.
+#   docker compose --profile halloween --profile local-ai up -d --build
+# Without that line the feature stays off and the ollama service is not started. See docs/local-ai-walkthrough.md.
 services:
   diabolic-halloween:
     profiles: ["halloween"]
@@ -12,6 +15,8 @@ services:
     ports: ["30001:3000"]
     environment:
       GAME_TITLE: "Halloween Haunted Mansion"
+      # empty (the default) = local AI off; set in .env only when the local-ai profile is used
+      OLLAMA_URL: ${OLLAMA_URL:-}
     volumes:
       - ./campaigns/halloween-haunted-mansion:/content:ro
       - diabolic-halloween-data:/data
@@ -22,6 +27,19 @@ services:
       diabolic.title: "Halloween Haunted Mansion"
       diabolic.version: "0.4.0"
 
+  # Optional local AI. Reachable only inside the compose network: no host port is published.
+  ollama:
+    profiles: ["local-ai"]
+    image: ollama/ollama:latest
+    restart: unless-stopped
+    environment:
+      OLLAMA_HOST: "0.0.0.0:11434"
+      OLLAMA_NO_CLOUD: "1"
+    volumes:
+      - diabolic-ollama-models:/root/.ollama
+    expose: ["11434"]
+
 volumes:
+  diabolic-ollama-models:
   diabolic-halloween-data:
     name: diabolic-halloween-data
