@@ -1123,7 +1123,8 @@
           "y": 0.481293
         },
         "state": "closed",
-        "locked": false
+        "locked": false,
+        "exitSealed": true
       },
       {
         "a": {
@@ -1135,7 +1136,8 @@
           "y": 0.540399
         },
         "state": "closed",
-        "locked": false
+        "locked": false,
+        "exitSealed": true
       }
     ],
     "windows": [],

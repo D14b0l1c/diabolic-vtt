@@ -766,7 +766,8 @@
           "y": 1
         },
         "state": "open",
-        "locked": false
+        "locked": false,
+        "exitSealed": true
       }
     ],
     "windows": [],

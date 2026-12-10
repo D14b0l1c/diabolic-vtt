@@ -437,7 +437,8 @@
           "x": 0.55787,
           "y": 0.118343
         },
-        "state": "closed"
+        "state": "closed",
+        "exitSealed": true
       }
     ],
     "windows": [
