@@ -115,7 +115,7 @@ test("the editor: two boxes for a selected door, one undo step each, and a dotte
   S = send(S, { type: "doorFlag", flag: "locked", value: true });
   assert.deepEqual(S.doc.current.vision.doors[0], door(), "nothing selected: nothing changes");
   S = send(S, { type: "pick", kind: "door", index: 0 });
-  assert.deepEqual(Editor.panelModel(S).selection.door, { state: "closed", label: "Open this door", locked: false, secret: false, canSecret: true });
+  assert.deepEqual(Editor.panelModel(S).selection.door, { state: "closed", label: "Open this door", locked: false, secret: false, canSecret: true, canDarkness: true });
   assert.equal(Editor.panelModel(S).selection.label, "Door selected (closed)");
   assert.equal(Editor.dirty(S), false);
   S = send(S, { type: "doorFlag", flag: "locked", value: true });
@@ -302,4 +302,18 @@ test("server: a setup saved before door kinds is stored, read and played exactly
   await f.sync(one, two);
   assert.deepEqual([one.state().sight, two.state().sight], [a, b]);
   for (const s of [one, two]) assert.equal(LEAK.test(s.raw), false);
+});
+
+test("darkness-only door live toggle uses the DM endpoint and leaves the setup intact", async () => {
+  const env = {grid:{width:1000,height:1000,squareSizePx:50,offsetXPx:0,offsetYPx:0},rect:{left:0,top:0,width:1000,height:1000}};
+  const held = hall({darknessOnly:true}), before = JSON.stringify(held), requests = [], live = {};
+  const c = Editor.controller({isDM:()=>true,viewMap:()=>HALL,headers:()=>({"X-Role":"dm","X-Name":"Test DM"}),env:()=>env,render(){},refreshPanel(){},opened(){},darknessState:()=>live,
+    fetch:async (url,o)=>{const body=JSON.parse(o.body);requests.push({url,method:o.method,body});live[HALL]={doors:{"hall-door":{state:body.state}}};return {ok:true};}});
+  c.roomShown(HALL);c.configurationLoaded(HALL,{configuration:held});
+  assert.equal(await c.toggleDoor("hall-door"),true);
+  assert.equal(c.playList(env).find(d=>d.role==="marker").open,true);
+  assert.equal(await c.toggleDoor("hall-door"),true);
+  assert.equal(c.playList(env).find(d=>d.role==="marker").open,false);
+  assert.deepEqual(requests,["open","closed"].map(state=>({url:"/api/darkness-door",method:"POST",body:{map:HALL,id:"hall-door",state}})));
+  assert.equal(JSON.stringify(held),before);
 });

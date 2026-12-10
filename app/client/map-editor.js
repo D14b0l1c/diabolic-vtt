@@ -485,7 +485,7 @@
         if(!kind||kind!==ev.kind)return S;
         let patch;
         if(ev.type==="bulkFlag"){
-          const fields={wall:["blocksSight","blocksMovement"],area:Object.keys(AREA_WORDS),door:["locked","secret","exitSealed"]};
+          const fields={wall:["blocksSight","blocksMovement"],area:Object.keys(AREA_WORDS),door:["locked","secret","exitSealed","darknessOnly"]};
           if(!fields[kind]?.includes(ev.flag)||typeof ev.value!=="boolean")return S;
           patch={[ev.flag]:ev.value};
         }else if(kind==="wall"&&Object.hasOwn(WALL_PRESETS,ev.value)){
@@ -547,7 +547,7 @@
       }
       case "doorFlag": { // the selected door's Locked or Secret box
         const r=resolve(doc,ui.selection);
-        if(!r||r.kind!=="door"||!["locked","secret","exitSealed"].includes(ev.flag)||(r.item[ev.flag]===true)===(ev.value===true))return S;
+        if(!r||r.kind!=="door"||!["locked","secret","exitSealed","darknessOnly"].includes(ev.flag)||(r.item[ev.flag]===true)===(ev.value===true))return S;
         return {doc:Core.setDoorFlag(doc,r.id,ev.flag,ev.value===true),ui};
       }
       case "areaFlag":
@@ -712,7 +712,7 @@
   }
   // A secret door is one that is closed: once opened it is a door like any other.
   const isSecret=d=>d.secret===true&&d.state==="closed";
-  const doorWords=d=>[d.state,...(d.locked===true?["locked"]:[]),...(isSecret(d)?["secret"]:[]),...(d.exitSealed?["sealed exit"]:[])].join(", ");
+  const doorWords=d=>[d.state,...(d.locked===true?["locked"]:[]),...(isSecret(d)?["secret"]:[]),...(d.exitSealed?["sealed exit"]:[]),...(d.darknessOnly?["shows only in darkness"]:[])].join(", ");
   const LIGHT_KINDS=Object.freeze({
     candle:Object.freeze({brightFeet:5,dimFeet:10}),
     lamp:Object.freeze({brightFeet:15,dimFeet:45}),
@@ -731,7 +731,7 @@
         wall:r.kind==="wall"?{oneWay:!!r.item.blocks,blocksSight:r.item.blocksSight!==false,blocksMovement:r.item.blocksMovement!==false}:null,
         convert:segment?["wall","door","window"].filter(k=>k!==r.kind):[],canSplit:r.kind==="wall",canSplitWindow:r.kind==="wall",
         door:r.kind==="door"?{state:r.item.state,label:r.item.state==="open"?"Close this door":"Open this door",
-          locked:r.item.locked===true,secret:isSecret(r.item),...(r.item.exitSealed?{exitSealed:true}:{}),canSecret:r.item.state==="closed"}:null,
+          locked:r.item.locked===true,secret:isSecret(r.item),...(r.item.exitSealed?{exitSealed:true}:{}),...(r.item.darknessOnly?{darknessOnly:true}:{}),canSecret:r.item.state==="closed"&&!r.item.darknessOnly, ...(r.item.state==="closed"&&!r.item.secret?{canDarkness:true}:{})}:null,
         light:r.kind==="light"?{brightFeet:r.item.brightFeet,dimFeet:r.item.dimFeet,kind:lightKind(r.item.brightFeet,r.item.dimFeet)}:null};
     }
     return {tool:S.ui.tool,openingKind:S.ui.openingKind,snapMode:S.ui.snapMode,openingSquares:S.ui.openingSquares,wallKind:S.ui.wallKind,areaKind:S.ui.areaKind,ambient:S.doc.current.vision.ambient,brightFeet:S.ui.brightFeet,dimFeet:S.ui.dimFeet,lightKind:lightKind(S.ui.brightFeet,S.ui.dimFeet),
@@ -846,8 +846,8 @@
     v.doors.forEach((d,index)=>{
       const open=d.state==="open",locked=d.locked===true,secret=isSecret(d);
       out.push({shape:"circle",role:"marker",index,id:configuration.doorIds[index],open,locked,secret,cx:(d.a.x+d.b.x)/2*g.width,cy:(d.a.y+d.b.y)/2*g.height,r:7/z,
-        stroke:locked?COLOURS.wall:open?COLOURS.door:COLOURS.under,width:locked?3:2,dash:"",fill:open?COLOURS.under:secret?COLOURS.selected:COLOURS.door,
-        label:"Door "+(index+1)+" is "+(open?"open":"closed")+(locked?" and locked":"")+(secret?". It is secret: players see a wall":"")+
+        stroke:locked?COLOURS.wall:open?COLOURS.door:COLOURS.under,width:locked?3:2,dash:d.darknessOnly?"2 2":"",fill:open?COLOURS.under:secret?COLOURS.selected:COLOURS.door,
+        label:"Door "+(index+1)+(d.darknessOnly?" (shows only in darkness)":"")+" is "+(open?"open":"closed")+(locked?" and locked":"")+(secret?". It is secret: players see a wall":"")+
           ". Click to "+(open?"close":"open")+" it."+(secret?" Opening it shows it to the players.":"")+" Shift+click or press L to "+(locked?"unlock":"lock")+" it."});
     });
     return out;
@@ -1242,11 +1242,29 @@
       return k?[...drawList(s.S,env),...k.highlights]:drawList(s.S,env);
     };
     c.playList=env=>{
+      try{
       if(!dm()||c.session||!c.latest||c.latest.url!==host.viewMap())return [];
-      return doorMarkers(c.latest.configuration,env);
+      const config=c.latest.configuration,live=host.darknessState?.()?.[c.latest.url]?.doors||{};
+      if(!config)return [];
+      const effective={...config,vision:{...config.vision,doors:config.vision.doors.map((d,i)=>{
+        if(!d.darknessOnly||!live[config.doorIds[i]])return d;
+        const {darknessOnly,...ordinary}=d;return {...ordinary,state:live[config.doorIds[i]].state};
+      })}};
+      return doorMarkers(effective,env);
+      }catch{return [];}
     };
     // One request: the stored setup with this one door changed, through the same save as the editor.
-    c.toggleDoor=id=>changeDoor(id,(doc,door)=>Core.setDoorState(doc,id,door.state==="open"?"closed":"open"),"The door did not move. ");
+    c.toggleDoor=id=>{
+      const config=c.latest?.configuration,i=config?.doorIds.indexOf(id);
+      if(dm()&&!c.session&&!c.busy&&c.latest?.url===host.viewMap()&&config?.vision.doors[i]?.darknessOnly&&host.darknessState){
+        const url=c.latest.url,live=host.darknessState()?.[url]?.doors?.[id],state=live?.state==="open"?"closed":"open";
+        c.busy=true;
+        return host.fetch("/api/darkness-door",{method:"POST",headers:{...host.headers(),"Content-Type":"application/json"},body:JSON.stringify({map:url,id,state})}).then(async r=>{
+          if(!r.ok)throw Error(await r.text());c.notice="";return true;
+        }).catch(e=>{c.notice="The door did not move. "+plain(e);return false;}).finally(()=>{c.busy=false;draw();});
+      }
+      return changeDoor(id,(doc,door)=>Core.setDoorState(doc,id,door.state==="open"?"closed":"open"),"The door did not move. ");
+    };
     c.lockDoor=id=>changeDoor(id,(doc,door)=>Core.setDoorFlag(doc,id,"locked",door.locked!==true),"The door's lock did not change. ");
     async function changeDoor(id,change,refused){
       if(!dm()||c.session||c.busy||!c.latest||!c.latest.configuration||c.latest.url!==host.viewMap())return false;
@@ -1274,7 +1292,7 @@
 (function(){
   if(typeof document!=="object"||typeof $!=="function"||typeof MapEditor!=="object")return;
   const part=k=>$("#mapEditor"+k);
-  if(!$("#board")||!$("#map")||!$("#stage")||["Open","RoomNav","PreviousRoom","NextRoom","RoomPosition","RoomNavNote","Panel","Tools","ShowWall","ShowDoor","ShowWindow","ShowLight","ShowArea","ShowAll","Outline","CloseChain","OpeningKind","EndpointDiagnostics","EndpointCount","Undo","Redo","Snap","OpeningWidth","WallKind","WallPreset","AreaKind","AreaPreset","Ambient","Bright","Dim","LightKind","Hint","Selection","Selected","SelectedNumber","FindItem","FindButton","SelBright","SelDim","SelLightKind","LightFields","DoorKinds","Locked","Secret","WallKinds","OneWay","Flip","StopsSight","StopsMovement","AreaFields","AreaLabel","DifficultTerrain","Obscured","Hazard","BulkWall","BulkArea","BulkDoor","BulkLight","BulkSight","BulkMovement","BulkWallKind","BulkDifficult","BulkObscured","BulkHazard","BulkLocked","BulkSecret","BulkLightKind","Status","Message","Notice","CopyDrawing","DraftNote","RestoreDraft","DiscardDraft","CopyDraft","Save","SaveKeep","SaveNext","Cancel","CheckSummary","CheckRows"].some(k=>!part(k)))return;
+  if(!$("#board")||!$("#map")||!$("#stage")||["Open","RoomNav","PreviousRoom","NextRoom","RoomPosition","RoomNavNote","Panel","Tools","ShowWall","ShowDoor","ShowWindow","ShowLight","ShowArea","ShowAll","Outline","CloseChain","OpeningKind","EndpointDiagnostics","EndpointCount","Undo","Redo","Snap","OpeningWidth","WallKind","WallPreset","AreaKind","AreaPreset","Ambient","Bright","Dim","LightKind","Hint","Selection","Selected","SelectedNumber","FindItem","FindButton","SelBright","SelDim","SelLightKind","LightFields","DoorKinds","Locked","Secret","WallKinds","OneWay","Flip","StopsSight","StopsMovement","AreaFields","AreaLabel","DifficultTerrain","Obscured","Hazard","BulkWall","BulkArea","BulkDoor","BulkLight","BulkSight","BulkMovement","BulkWallKind","BulkDifficult","BulkObscured","BulkHazard","BulkLocked","BulkSecret","BulkExitSealed","BulkLightKind","Status","Message","Notice","CopyDrawing","DraftNote","RestoreDraft","DiscardDraft","CopyDraft","Save","SaveKeep","SaveNext","Cancel","CheckSummary","CheckRows"].some(k=>!part(k)))return;
   const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");
   svg.setAttribute("id","mapEditorOverlay");svg.setAttribute("preserveAspectRatio","none");
   $("#board").appendChild(svg);
@@ -1286,7 +1304,7 @@
     return {grid:{width:W(),height:Hh(),squareSizePx:g.squareSizePx,offsetXPx:g.offsetXPx,offsetYPx:g.offsetYPx},rect:{left:r.left,top:r.top,width:r.width,height:r.height}};
   }
   const panel=MapEditor.controller({
-    isDM:dm, viewMap:()=>viewMap(), rooms:()=>typeof catalog==="object"?catalog.maps:[], navigate:url=>{if(typeof jumpTo==="function")jumpTo(url);}, headers:()=>({"X-Role":me.role,"X-Name":me.name}),
+    isDM:dm, darknessState:()=>typeof state==='object'&&state?state.darknessDoorState||{}:{}, viewMap:()=>viewMap(), rooms:()=>typeof catalog==="object"?catalog.maps:[], navigate:url=>{if(typeof jumpTo==="function")jumpTo(url);}, headers:()=>({"X-Role":me.role,"X-Name":me.name}),
     // The image element may still display the previous picture while the new source loads.
     // Polling also detects a changed view/role even if the abandoned image never fires an event.
     waitForPicture:url=>new Promise((resolve,reject)=>{
@@ -1384,7 +1402,7 @@
       const bulk=m.selection.bulk;
       for(const [field,kind] of [["BulkWall","wall"],["BulkArea","area"],["BulkDoor","door"],["BulkLight","light"]])part(field).hidden=bulk?.kind!==kind;
       if(bulk){
-        for(const [field,key] of [["BulkSight","blocksSight"],["BulkMovement","blocksMovement"],["BulkDifficult","difficultTerrain"],["BulkObscured","obscured"],["BulkHazard","hazard"],["BulkLocked","locked"],["BulkSecret","secret"]]){
+        for(const [field,key] of [["BulkSight","blocksSight"],["BulkMovement","blocksMovement"],["BulkDifficult","difficultTerrain"],["BulkObscured","obscured"],["BulkHazard","hazard"],["BulkLocked","locked"],["BulkSecret","secret"],["BulkExitSealed","exitSealed"]]){
           const input=part(field);input.indeterminate=bulk[key]===null;input.checked=bulk[key]===true;
         }
         if(bulk.kind==="wall")part("BulkWallKind").value=bulk.preset||"";
@@ -1392,7 +1410,7 @@
       }
       const kinds=part("DoorKinds"),door=m.selection.door; // the selected door's Locked and Secret boxes
       kinds.hidden=!door;
-      if(door){if(part("ExitSealed"))part("ExitSealed").checked=door.exitSealed===true;part("Locked").checked=door.locked;part("Secret").checked=door.secret;part("Secret").disabled=!door.canSecret;}
+      if(door){if(part("DarknessOnly")){part("DarknessOnly").checked=door.darknessOnly===true;part("DarknessOnly").disabled=!door.canDarkness;}if(part("ExitSealed"))part("ExitSealed").checked=door.exitSealed===true;part("Locked").checked=door.locked;part("Secret").checked=door.secret;part("Secret").disabled=!door.canSecret;}
       const wall=m.selection.wall; // the selected wall's One-way box and its Flip side button
       part("WallKinds").hidden=!wall;
       if(wall){
@@ -1478,10 +1496,11 @@
   part("SelLightKind").onchange=()=>chooseLightKind("SelLightKind","SelBright","SelDim");
   part("Locked").onchange=e=>panel.dispatch({type:"doorFlag",flag:"locked",value:!!e.target.checked});
   part("Secret").onchange=e=>panel.dispatch({type:"doorFlag",flag:"secret",value:!!e.target.checked});
+  if(part("DarknessOnly"))part("DarknessOnly").onchange=e=>panel.dispatch({type:"doorFlag",flag:"darknessOnly",value:!!e.target.checked});
   if(part("ExitSealed"))part("ExitSealed").onchange=e=>panel.dispatch({type:"doorFlag",flag:"exitSealed",value:!!e.target.checked});
   part("AreaLabel").onchange=e=>panel.dispatch({type:"areaLabel",value:e.target.value});
   for(const [field,flag] of [["DifficultTerrain","difficultTerrain"],["Obscured","obscured"],["Hazard","hazard"]])part(field).onchange=e=>panel.dispatch({type:"areaFlag",flag,value:!!e.target.checked});
-  for(const [field,kind,flag] of [["BulkSight","wall","blocksSight"],["BulkMovement","wall","blocksMovement"],["BulkDifficult","area","difficultTerrain"],["BulkObscured","area","obscured"],["BulkHazard","area","hazard"],["BulkLocked","door","locked"],["BulkSecret","door","secret"]])part(field).onchange=e=>panel.dispatch({type:"bulkFlag",kind,flag,value:!!e.target.checked});
+  for(const [field,kind,flag] of [["BulkSight","wall","blocksSight"],["BulkMovement","wall","blocksMovement"],["BulkDifficult","area","difficultTerrain"],["BulkObscured","area","obscured"],["BulkHazard","area","hazard"],["BulkLocked","door","locked"],["BulkSecret","door","secret"],["BulkExitSealed","door","exitSealed"]])part(field).onchange=e=>panel.dispatch({type:"bulkFlag",kind,flag,value:!!e.target.checked});
   for(const [field,kind] of [["BulkWallKind","wall"],["BulkLightKind","light"]])part(field).onchange=e=>panel.dispatch({type:"bulkPreset",kind,value:e.target.value});
   part("StopsSight").onchange=e=>panel.dispatch({type:"wallFlag",flag:"blocksSight",value:!!e.target.checked});
   part("StopsMovement").onchange=e=>panel.dispatch({type:"wallFlag",flag:"blocksMovement",value:!!e.target.checked});

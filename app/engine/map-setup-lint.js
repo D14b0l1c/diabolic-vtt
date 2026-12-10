@@ -25,8 +25,9 @@ function sameProperties(a,b){
 }
 // Grid is accepted for future scale-dependent checks; none of these
 // findings needs it, so an absent or unusable grid cannot hide a finding.
+function inside(p,points){let hit=false;for(let i=0,j=points.length-1;i<points.length;j=i++){const a=points[i],b=points[j];if((a.y>p.y)!==(b.y>p.y)&&p.x<(b.x-a.x)*(p.y-a.y)/(b.y-a.y)+a.x)hit=!hit;}return hit;}
 function lint({configuration,grid}){
- const {vision:{walls,doors}}=Configuration.validateEnvelope(configuration);
+ const {vision:{walls,doors,ambient},terrain=[]}=Configuration.validateEnvelope(configuration);
  const findings=[],lengths=walls.map(length);
  const add=(code,kind,index,message)=>findings.push({code,kind,index,message});
  for(let i=0;i<walls.length;i++){
@@ -44,6 +45,13 @@ function lint({configuration,grid}){
    else add("covered-wall","wall",i,"Remove wall "+(i+1)+" because wall "+(best+1)+" already covers it with the same blocking properties.");
  }
  doors.forEach((d,i)=>{
+   if(d.darknessOnly){
+     if(ambient!=="dark")add("darkness-door-ambient","door",i,"This door needs dark ambient light to appear.");
+     if(d.locked)add("darkness-door-locked","door",i,"This door will appear in darkness, but it also needs to be unlocked.");
+     if(walls.some(w=>w.blocksMovement!==false&&covers(w,d)))add("darkness-door-covered","door",i,"A wall covers this doorway and may prevent heroes from passing through it.");
+     const p={x:(d.a.x+d.b.x)/2,y:(d.a.y+d.b.y)/2};
+     if(terrain.some(a=>a.obscured&&inside(p,a.points)))add("darkness-door-obscured","door",i,"Fog may prevent heroes from seeing this doorway.");
+   }
    if(d.state==="open"&&d.secret===true)add("open-secret-door","door",i,"Close door "+(i+1)+" or clear its Secret setting because an open door cannot be secret.");
  });
  return findings;

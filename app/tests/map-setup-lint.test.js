@@ -72,3 +72,12 @@ test("findings are deterministic, indexed in saved order and do not mutate input
  assert.equal(JSON.stringify(input),before);
  assert.throws(()=>lint({configuration:null,grid}));
 });
+
+test("darkness door lint reports ambient, locked, covered and obscured conditions",()=>{
+ const d={a:p(.25,.5),b:p(.5,.5),state:"closed",darknessOnly:true};
+ const configuration=setup({doors:[{...d,locked:true}],walls:[wall(p(.125,.5),p(.875,.5))]},
+ {terrain:[{points:[p(.25,.375),p(.5,.375),p(.5,.625),p(.25,.625)],difficultTerrain:false,obscured:true,hazard:false}]});
+ assert.deepEqual(lint({configuration,grid}).map(({code,kind,index})=>({code,kind,index})),
+ ["ambient","locked","covered","obscured"].map(s=>({code:"darkness-door-"+s,kind:"door",index:0})));
+ assert.deepEqual(lint({configuration:setup({ambient:"dark",doors:[d]}),grid}),[]);
+});

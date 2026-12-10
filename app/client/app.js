@@ -287,16 +287,23 @@ function renderPlayerLights(box){
 }
 // Player markers contain only the server's current visible door midpoints.
 function renderPlayerDoors(box) {
-  const data=state.playerDoors;
-  if(isDM()||!data||data.map!==viewMap())return;
+  const preview=isDM()&&typeof HeroPreviewPanel==="object"&&HeroPreviewPanel.heroId;
+  const data=preview?HeroPreviewPanel.view()?.playerDoors:state.playerDoors;
+  if((isDM()&&!preview)||!data||data.map!==viewMap())return;
   for(const d of data.markers){
+    if(d.outline){
+      const {a,b}=d.outline,dx=(b.x-a.x)*W(),dy=(b.y-a.y)*Hh();
+      const line=document.createElement("div");line.className="darkness-door-outline";
+      Object.assign(line.style,{position:"absolute",left:a.x*W()+"px",top:a.y*Hh()+"px",width:Math.hypot(dx,dy)+"px",height:"3px",background:"#c4b5fd",transformOrigin:"0 50%",transform:"rotate("+Math.atan2(dy,dx)+"rad)",pointerEvents:"none",zIndex:"10"});box.appendChild(line);
+    }
     const marker=document.createElement("button");
-    marker.type="button"; marker.className="player-door-marker"; marker.disabled=!d.tokenId;
+    marker.type="button"; marker.className="player-door-marker"; marker.disabled=!d.tokenId; if(preview)marker.disabled=true;
     marker.title=marker.ariaLabel=d.state==="open"?"Close door":"Open door";
     Object.assign(marker.style,{position:"absolute",left:d.x*W()+"px",top:d.y*Hh()+"px",transform:"translate(-50%,-50%)",width:"14px",height:"14px",minWidth:"0",minHeight:"0",padding:"0",borderRadius:"50%",border:"2px solid #ffb020",background:d.state==="open"?"#000":"#ffb020",zIndex:"10",pointerEvents:d.tokenId?"auto":"none",cursor:d.tokenId?"pointer":"default",opacity:"1"});
     marker.onpointerdown=e=>e.stopPropagation();
     marker.onclick=async e=>{
       e.stopPropagation();
+      if(preview)return;
       const r=await send({type:"playerDoor",connection,map:data.map,handle:d.handle,tokenId:d.tokenId,state:d.state==="open"?"closed":"open"});
       if(r.ok&&r.status===200){const result=await r.json();if(result.message)alertLog(result.message);}
     };

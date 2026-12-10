@@ -29,7 +29,7 @@
   }
   // A door may also be locked or secret. Both are optional and stored only when true, so a setup without them is unchanged.
   // Neither changes sight or movement here: a closed door blocks and an open one does not, whatever its kind.
-  const DOOR_FLAGS = ["locked", "secret", "exitSealed"];
+  const DOOR_FLAGS = ["locked", "secret", "exitSealed", "darknessOnly"];
   // A wall may be one-way: blocks names the side it cannot be seen through from, "left" or "right" of the way from a to b
   // (engine/one-way.js). Optional and stored only when set, so a setup without it is unchanged.
   function segment(v, label, door = false, wall = false) {
@@ -56,6 +56,7 @@
       if (typeof v[k] !== "boolean") throw new TypeError(label + "." + k + " must be true or false");
       if (v[k]) out[k] = true;
     }
+    if(out.darknessOnly&&(out.secret||out.state==="open"))throw new RangeError(label+": a darkness door must be closed and not secret");
     return out;
   }
   function validateConfig(v) {
@@ -333,8 +334,7 @@
       record(v, ["position", "darkvisionFeet"], "viewer");
       return { position: point(v.position, "viewer.position"), darkvisionFeet: number(v.darkvisionFeet, 0, LIMITS.radiusFeet, "viewer.darkvisionFeet") };
     }
-    function classifyPrepared(v, p) {
-      if (!clear(v.position, p, from(v.position).blockers)) return "unseen";
+    function illuminationLevel(p) {
       let level = levels.indexOf(c.ambient);
       if (level < 2) for (let i = 0; i < c.lights.length; i++) {
         const l = c.lights[i], d = distance(l.position, p);
@@ -343,6 +343,11 @@
         level = Math.max(level, n);
         if (level === 2) break;
       }
+      return level;
+    }
+    function classifyPrepared(v,p){
+      if (!clear(v.position,p,from(v.position).blockers)) return "unseen";
+      let level=illuminationLevel(p);
       if (v.darkvisionFeet > 0 && distance(v.position, p) <= v.darkvisionFeet + EPS) level = Math.min(2, level + 1);
       return levels[level];
     }
@@ -350,6 +355,7 @@
       lineOfSight: (a, b) => { const p = point(a, "from", false); return clear(p, point(b, "to", false), from(p).blockers); },
       canMove: (a, b) => clear(point(a, "from", false), point(b, "to", false), movers),
       distanceFeet: (a, b) => distance(point(a, "from"), point(b, "to")),
+      illuminationAt: target => levels[illuminationLevel(point(target,"target",false))],
       classify: (viewer, target) => classifyPrepared(viewerInfo(viewer), point(target, "target", false)),
       visibility(viewer) {
         const work = { rayTests: 0 };

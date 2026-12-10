@@ -1,0 +1,47 @@
+"use strict";
+const test=require("node:test"),assert=require("node:assert/strict"),fs=require("node:fs");
+const {DM,HALL,envelope,seg,fixture}=require("./darkness-kit");
+const {fetchTimed:fetch}=require("./server-test-kit");
+const config=(flags={})=>envelope(HALL,{ambient:"dark",walls:[seg(.5,0,.5,.4),seg(.5,.6,.5,1)],doors:[{...seg(.5,.4,.5,.6),state:"closed",darknessOnly:true,...flags}],lights:[{position:{x:.425,y:.525},brightFeet:10,dimFeet:20}]},{doorIds:["private-path"],lightIds:["private-lamp"]});
+const markers=s=>s.state().playerDoors?.markers||[];
+async function lights(f,mode){const r=await fetch(f.base+"/api/room-light-state",{method:"POST",headers:DM,body:JSON.stringify({map:HALL,mode})});assert.equal(r.status,200);}
+test("darkness reveals a doorway without darkvision, relighting withdraws it and stale actions cannot discover it",async t=>{
+ const f=await fixture(t,{configuration:config()});await f.move("Hero A",.425,.525);
+ const {one,two,table}=await f.players(),raw=fs.readFileSync(f.configFile(HALL),"utf8");
+ assert.deepEqual(markers(one),[]);assert.deepEqual(markers(two),[]);
+ await lights(f,"allOut");await f.sync(one,two,table,f.watcher);
+ const [marker]=markers(one);assert.ok(marker.outline);assert.equal(marker.tokenId,f.token("Hero A").id);
+ const action={type:"playerDoor",connection:one.id,map:HALL,handle:marker.handle,tokenId:marker.tokenId,state:"open"};
+ await lights(f,"relightAll");await f.sync(one,two,table);
+ assert.deepEqual(markers(one),[]);
+ await f.action(action,"Player One","player");await f.sync(f.watcher);
+ assert.equal(f.watcher.state().darknessDoorState,undefined);
+ await lights(f,"allOut");
+ await f.dm({type:"carryLight",id:"hero-00a",source:"torch"});await f.sync(one,two);
+ assert.deepEqual(markers(one),[]);assert.deepEqual(markers(two),[]);
+ await f.dm({type:"carryLight",id:"hero-00a",source:""});await f.sync(one);
+ assert.equal(markers(one)[0].handle,marker.handle);
+ await f.action(action,"Player One","player");await f.sync(one,f.watcher);
+ assert.equal(f.watcher.state().darknessDoorState[HALL].doors["private-path"].state,"open");
+ await lights(f,"relightAll");await f.sync(one);
+ assert.equal(markers(one)[0].state,"open");assert.equal(markers(one)[0].outline,undefined);
+ await f.action({...action,state:"closed"},"Player One","player");await f.sync(one,f.watcher);
+ assert.equal(markers(one)[0].state,"closed");
+ await f.restart();const again=await f.screen("player","Player One","hero-00a");
+ assert.equal(markers(again)[0].state,"closed");assert.equal(markers(again)[0].outline,undefined);
+ assert.equal(fs.readFileSync(f.configFile(HALL),"utf8"),raw);
+ for(const screen of [one,two,table,again])assert.doesNotMatch(screen.raw,/private-path|darknessOnly|darknessDoorState/);
+ await f.dm({type:"campaignReset"});await f.sync(f.watcher);
+ assert.equal(f.watcher.state().darknessDoorState,undefined);
+});
+test("vision off conceals undiscovered door, locked door refuses privately, DM can open it",async t=>{
+ const f=await fixture(t,{configuration:config({locked:true}),enabled:false});
+ await f.move("Hero A",.425,.525);const {one}=await f.players();
+ assert.deepEqual(markers(one),[]);
+ await lights(f,"allOut");await f.config({type:"toggle",url:HALL,enabled:true});
+ await f.sync(one);const [m]=markers(one);assert.ok(m.outline);
+ const [status,body]=await f.action({type:"playerDoor",connection:one.id,map:HALL,handle:m.handle,tokenId:m.tokenId,state:"open"},"Player One","player");
+ assert.equal(status,200);assert.equal(JSON.parse(body).message,"This door is locked.");
+ const r=await fetch(f.base+"/api/darkness-door",{method:"POST",headers:DM,body:JSON.stringify({map:HALL,id:"private-path",state:"open"})});assert.equal(r.status,204);
+ await lights(f,"relightAll");await f.sync(one);assert.equal(markers(one)[0].state,"open");
+});
