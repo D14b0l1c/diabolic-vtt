@@ -110,8 +110,12 @@ test("light picking has a 20 screen pixel fallback at either zoom, without exten
       lights: [{ position: { x: 0.2, y: 0.5 }, brightFeet: 5, dimFeet: 10 }, { position: { x: 0.2 - 30 / (1000 * z), y: 0.5 }, brightFeet: 30, dimFeet: 60 }] } };
     const S = fresh(URL_START, stored);
     const pickAt = (dx, dy) => click(S, env, 200 + dx / z, 250 + dy / z).ui.selection;
-    assert.equal(pickAt(-12, 0).id, "candle", "nearest of two fallback lights");
-    assert.equal(pickAt(-18, 0).id, "other");
+    // both lights are within reach of these presses: the DM chooses, nearest first, and nothing is picked silently
+    const chooser = (dx, dy) => { const T = click(S, env, 200 + dx / z, 250 + dy / z); assert.equal(T.ui.selection, null); return T; };
+    assert.deepEqual(chooser(-12, 0).ui.lightChoice.lights.map(c => c.id), ["candle", "other"], "nearest of two fallback lights first");
+    assert.deepEqual(chooser(-18, 0).ui.lightChoice.lights.map(c => c.id), ["other", "candle"]);
+    assert.equal(send(chooser(-12, 0), env, { type: "chooseLight", id: "other" }).ui.selection.id, "other");
+    assert.equal(pickAt(-5, 0).id, "candle", "only one light within reach selects it directly");
     assert.equal(pickAt(0, 15).kind, "wall");
     assert.equal(pickAt(0, -15).kind, "door");
     assert.equal(pickAt(15, 0).kind, "window");
@@ -133,6 +137,55 @@ test("light picking has a 20 screen pixel fallback at either zoom, without exten
     near(vision(moved).lights[0].position.x, 0.3);
     near(vision(moved).lights[0].position.y, 0.5);
   }
+});
+
+test("overlapping lights open a chooser; choosing one selects it, one light alone is selected directly", () => {
+  const env = room(1000, 500, { squareSizePx: 50, offsetXPx: 0, offsetYPx: 0 });
+  const stored = { version: 1, map: URL_START, doorIds: [], lightIds: ["torch", "candle", "far"], vision: { ambient: "dark", walls: [], doors: [], windows: [],
+    lights: [{ position: { x: 0.225, y: 0.55 }, brightFeet: 20, dimFeet: 40 }, { position: { x: 0.225, y: 0.55 }, brightFeet: 5, dimFeet: 10 },
+      { position: { x: 0.8, y: 0.2 }, brightFeet: 25, dimFeet: 50 }] } };
+  const S = fresh(URL_START, stored);
+  // two lights on one spot: neither is selected, the chooser lists both by number, kind and square
+  const open = click(S, env, 225, 275);
+  assert.equal(open.ui.selection, null);
+  assert.equal(open.doc, S.doc);
+  assert.deepEqual(plain(Editor.panelModel(open).lightChoice), [{ id: "torch", label: "Light 1: torch, column 5, row 6" }, { id: "candle", label: "Light 2: candle, column 5, row 6" }]);
+  assert.equal(Editor.panelModel(open).hint, "Several lights are here. Choose one from the list, or press Escape.");
+  const markup = Editor.lightChoiceMarkup(Editor.panelModel(open).lightChoice);
+  assert.deepEqual([...markup.matchAll(/data-light="([^"]+)"/g)].map(m => m[1]), ["torch", "candle"]);
+  assert.match(markup, /role="menuitem" data-light-cancel="">Cancel<\/button>$/);
+  assert.equal(Editor.lightChoiceMarkup(null), "");
+  // picking one selects it, as a click on it alone would, and closes the chooser
+  const chosen = send(open, env, { type: "chooseLight", id: "candle" });
+  assert.deepEqual(chosen.ui.selection, { kind: "light", index: 1, id: "candle" });
+  assert.equal(chosen.ui.lightChoice, null);
+  assert.equal(chosen.doc, S.doc);
+  assert.equal(send(open, env, { type: "chooseLight", id: "far" }), open, "only a listed light can be chosen");
+  // Escape only closes it; another tool or another press closes it too
+  const escaped = key(open, env, "Escape");
+  assert.equal(escaped.ui.lightChoice, null); assert.equal(escaped.ui.selection, null);
+  assert.equal(key(open, env, "w").ui.lightChoice, null);
+  assert.equal(click(open, env, 900, 450).ui.lightChoice, null);
+  // a press on the selected light still drags that light; letting go without moving opens the chooser again
+  const moved = drag(send(chosen, env, { type: "snap", mode: "none" }), env, [225, 275], [325, 275]);
+  assert.deepEqual(plain(vision(moved).lights.map(l => l.position.x)), [0.225, 0.325, 0.8]);
+  assert.ok(!moved.ui.lightChoice, "a drag opens no chooser");
+  const again = click(chosen, env, 225, 275);
+  assert.equal(again.ui.selection.id, "candle");
+  assert.deepEqual(again.ui.lightChoice.lights.map(c => c.id), ["torch", "candle"]);
+  assert.equal(send(again, env, { type: "chooseLight", id: "torch" }).ui.selection.id, "torch");
+  // Shift+click adds the chosen light to the selection
+  const both = send(click(chosen, env, 225, 275, { shift: true }), env, { type: "chooseLight", id: "torch" });
+  assert.deepEqual(plain(both.ui.selection), { kind: "group", refs: [{ kind: "light", index: 1, id: "candle" }, { kind: "light", index: 0, id: "torch" }] });
+  // one light within reach: selected at once, no chooser
+  const single = click(S, env, 800, 100);
+  assert.deepEqual(single.ui.selection, { kind: "light", index: 2, id: "far" });
+  assert.ok(!single.ui.lightChoice);
+  assert.equal(Editor.panelModel(single).lightChoice, null);
+  // a custom light names its distances; squares cut by the picture's edge count
+  const edge = room(1000, 500, { squareSizePx: 50, offsetXPx: 20, offsetYPx: 0 });
+  const custom = fresh(URL_START, { ...stored, lightIds: ["a", "b"], vision: { ...stored.vision, lights: [{ position: { x: 0.01, y: 0.99 }, brightFeet: 25, dimFeet: 50 }, { position: { x: 0.01, y: 0.99 }, brightFeet: 30, dimFeet: 60 }] } });
+  assert.deepEqual(click(custom, edge, 10, 495).ui.lightChoice.lights.map(c => c.label), ["Light 1: custom 25/50 ft, column 1, row 10", "Light 2: lantern, column 1, row 10"]);
 });
 
 test("Delete does not remove a light when a wall click narrowly misses", () => {
@@ -1856,6 +1909,57 @@ test("the DM's page chooses each light kind in both fields, edits custom distanc
   assert.deepEqual(srv.configuration.vision.lights, [{ position: { x: 0.3, y: 0.6 }, brightFeet: 20, dimFeet: 40 }]);
 });
 
+test("the DM's page: overlapping lights open the chooser beside the tap, inside a phone-width window, and a tap or the keyboard picks one", async () => {
+  const grid = { squareSizePx: 50, offsetXPx: 0, offsetYPx: 0 };
+  const stored = { version: 1, map: URL_START, grid, doorIds: [], lightIds: ["torch", "candle", "far"], vision: { ambient: "dark", walls: [], doors: [], windows: [],
+    lights: [{ position: { x: 0.3, y: 0.6 }, brightFeet: 20, dimFeet: 40 }, { position: { x: 0.3, y: 0.6 }, brightFeet: 5, dimFeet: 10 }, { position: { x: 0.8, y: 0.2 }, brightFeet: 20, dimFeet: 40 }] } };
+  const srv = server(stored), p = page(srv, "dm");
+  p.ctx.catalog.maps[0].calibration = grid;
+  p.window.innerWidth = 390; p.window.innerHeight = 700; // a phone
+  const box = p.part("LightChoice"), items = [element("BUTTON"), element("BUTTON"), element("BUTTON")];
+  box.offsetWidth = 240; box.offsetHeight = 150; box.kids = items; box.querySelector = sel => sel === "button" ? items[0] : null;
+  await p.ctx.refreshMapConfiguration(URL_START);
+  p.part("Open").onclick(); await settle();
+  const S = () => p.panel.session.S, before = S().doc;
+  const tap = (clientX, clientY) => { fire(p.svg, "pointerdown", { clientX, clientY, pointerType: "touch" }); fire(p.svg, "pointerup", { clientX, clientY, pointerType: "touch" }); };
+  const pressOn = dataset => fire(box, "click", { target: { closest: sel => sel === "button" ? { dataset } : null } });
+  assert.equal(box.hidden, true);
+  tap(360, 180); // picture (300, 300): both lights
+  assert.equal(box.hidden, false);
+  assert.equal(S().ui.selection, null, "neither light is picked silently");
+  assert.deepEqual([...box.innerHTML.matchAll(/data-light="([^"]+)">([^<]+)</g)].map(m => [m[1], m[2]]), [["torch", "Light 1: torch, column 7, row 7"], ["candle", "Light 2: candle, column 7, row 7"]]);
+  assert.match(box.innerHTML, /data-light-cancel="">Cancel</);
+  assert.deepEqual([box.style.left, box.style.top], ["142px", "188px"], "kept inside the 390 pixel window");
+  assert.equal(items[0].focused, 1, "the keyboard starts on the first light");
+  assert.equal(p.part("Hint").textContent, "Several lights are here. Choose one from the list, or press Escape.");
+  // the arrow keys move between the entries and never reach the editor's nudge; Escape closes the chooser only
+  p.document.activeElement = items[0];
+  assert.equal(fire(box, "keydown", { key: "ArrowDown" }).propagation, true);
+  assert.equal(items[1].focused, 1);
+  p.document.activeElement = items[1];
+  fire(box, "keydown", { key: "End" }); assert.equal(items[2].focused, 1);
+  fire(box, "keydown", { key: "Escape" });
+  assert.equal(box.hidden, true); assert.equal(S().ui.selection, null);
+  // a tap on a light in the list selects it
+  tap(360, 180);
+  pressOn({ light: "candle" });
+  assert.equal(box.hidden, true);
+  assert.deepEqual(plain(S().ui.selection), { kind: "light", index: 1, id: "candle" });
+  assert.equal(p.part("SelLightKind").value, "candle");
+  // tapping the selected light again offers the list again; Cancel keeps the selection
+  tap(360, 180);
+  assert.equal(box.hidden, false);
+  pressOn({});
+  assert.equal(box.hidden, true);
+  assert.equal(S().ui.selection.id, "candle");
+  // one light: selected directly, no list
+  tap(610, 80);
+  assert.deepEqual(plain(S().ui.selection), { kind: "light", index: 2, id: "far" });
+  assert.equal(box.hidden, true);
+  assert.equal(S().doc, before, "choosing changes nothing in the drawing");
+  assert.equal(srv.requests.filter(r => r.method === "POST").length, 0);
+});
+
 test("the panel's markup: a label for every field, text on every button, two lines of help, nothing from outside", () => {
   const html = read("client/index.html"), start = html.indexOf('<div id="mapEditor">'), block = html.slice(start, html.indexOf("</section>", start));
   for (const m of block.matchAll(/<(input|select) id="([^"]+)"/g)) assert.match(block, new RegExp("<label>[^<]+<" + m[1] + ' id="' + m[2] + '"'), m[2]);
@@ -2934,6 +3038,7 @@ test("collapsed Trace help covers the actual editor keyboard and mouse shortcuts
  assert.match(source,/if\(ev.shift\)\{const next=included/);required.add("shift+click");
  assert.match(source,/add:!!ev.shift/);required.add("drag+box");required.add("shift+drag");
  assert.match(source,/case "dblclick":/);required.add("dblclick");
+ assert.match(source,/if\(near.length>1\)/);required.add("lights+choose");
  assert.match(source,/points.length>1&&Math.hypot/);required.add("area+first");
  assert.deepEqual([...required].filter(k=>!listed.has(k)),[],"every implemented shortcut must have a help entry");
  assert.deepEqual([...listed].filter(k=>!required.has(k)),[],"no undocumented or invented shortcut identifiers");

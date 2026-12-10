@@ -383,15 +383,30 @@
     const hit=Core.hitTest(doc,raw,HIT_PX/scale(env),env.grid,show);
     if(hit&&hit.kind!=="area")return hit;
     // Keep the ordinary hit test first; only light centres get a wider target.
+    const best=lightsAt(doc,raw,env,show)[0];
+    return best?{kind:"light",index:best.index,id:best.id,part:"light",point:{...doc.current.vision.lights[best.index].position},distancePx:best.distancePx}:hit;
+  }
+  // Every visible light whose centre is within LIGHT_PICK_PX of the press, nearest first (the lower number on a tie).
+  function lightsAt(doc,raw,env,show){
+    if(!show("light"))return [];
     const {width,height}=env.grid,tolerance=LIGHT_PICK_PX/scale(env);
-    let best=null;
-    doc.current.vision.lights.forEach((l,index)=>{
-      if(!show("light"))return;
-      const distancePx=Math.hypot((raw.x-l.position.x)*width,(raw.y-l.position.y)*height);
-      if(distancePx<=tolerance&&(!best||distancePx<best.distancePx))
-        best={kind:"light",index,id:doc.current.lightIds[index],part:"light",point:{...l.position},distancePx};
-    });
-    return best||hit;
+    return doc.current.vision.lights.map((l,index)=>({index,id:doc.current.lightIds[index],distancePx:Math.hypot((raw.x-l.position.x)*width,(raw.y-l.position.y)*height)}))
+      .filter(c=>c.distancePx<=tolerance).sort((a,b)=>a.distancePx-b.distancePx||a.index-b.index);
+  }
+  // A light as the chooser lists it: its number, its kind and the grid square it stands in (squares cut by the
+  // picture's edge count, as for snapping lights).
+  function lightLabel(doc,index,env){
+    const l=doc.current.vision.lights[index],{width,height,squareSizePx:size,offsetXPx=0,offsetYPx=0}=env.grid;
+    const kind=lightKind(l.brightFeet,l.dimFeet),words=kind==="custom"?"custom "+l.brightFeet+"/"+l.dimFeet+" ft":kind;
+    let where;
+    if(Number.isFinite(size)&&size>0){
+      const square=(v,limit,offset)=>{
+        const first=offset>0?2:1,last=Math.ceil((limit-offset)/size)+first-1;
+        return Math.min(last,Math.max(1,Math.floor((v*limit-offset)/size)+first));
+      };
+      where="column "+square(l.position.x,width,offsetXPx)+", row "+square(l.position.y,height,offsetYPx);
+    }else where=Math.round(l.position.x*100)+"% across, "+Math.round(l.position.y*100)+"% down";
+    return NAMES.light+" "+(index+1)+": "+words+", "+where;
   }
   // A geometric endpoint diagnostic, not a claim that a room must be enclosed.
   // T joins and connections to either kind of opening count even mid-span.
@@ -435,7 +450,23 @@
   function reduce(S,ev,env){
     const ui=S.ui,doc=S.doc;
     if(ui.box&&!["move","up","escape"].includes(ev.type))return reduce({doc,ui:{...ui,box:null}},ev,env);
+    // The overlapping-lights chooser stays open until a light is chosen; Escape only closes it, anything else closes it first.
+    if(ui.lightChoice&&!["chooseLight","move","up","dblclick"].includes(ev.type)){
+      if(ev.type==="escape")return {doc,ui:{...ui,lightChoice:null}};
+      return reduce({doc,ui:{...ui,lightChoice:null}},ev,env);
+    }
     switch(ev.type){
+      case "chooseLight": { // a light from the chooser: selected as a click on it alone would
+        const choice=ui.lightChoice,c=choice&&choice.lights.find(c=>c.id===ev.id),r=c&&resolve(doc,{kind:"light",id:c.id});
+        if(!c)return S;
+        if(!r)return {doc,ui:{...ui,lightChoice:null}}; // gone since the chooser opened
+        const ref=pick(r);
+        if(choice.shift){
+          const refs=groupRefs(ui),selected=refs.length?refs:ui.selection?[ui.selection]:[],included=selected.some(x=>sameRef(x,ref));
+          return {doc,ui:{...ui,lightChoice:null,selection:groupSelection(included?selected.filter(x=>!sameRef(x,ref)):[...selected,ref]),grab:null,drag:null}};
+        }
+        return {doc,ui:{...ui,lightChoice:null,selection:ref,grab:{...r.item.position},drag:null}};
+      }
       case "visibility": {
         if(!Object.hasOwn(KINDS,ev.kind)||typeof ev.show!=="boolean"||ui.drag)return S;
         const hiddenKinds=ev.show?showKind(ui,ev.kind):[...new Set([...(ui.hiddenKinds||[]),ev.kind])];
@@ -641,6 +672,17 @@
           if(ui.tool==="select")return {doc,ui:{...ui,selection:null,grab:null,drag:null,box:{from:raw,to:raw,client:{x:ev.clientX,y:ev.clientY},moved:false,add:!!ev.shift,prior:groupRefs(ui).length?groupRefs(ui):ui.selection?[ui.selection]:[]}}};
           return {doc,ui:{...ui,selection:null,grab:null,drag:null}};
         }
+        // Two or more lights within reach of the press: the DM chooses. A press on the selected light, or on the selected
+        // group, still drags it; let go without moving and the chooser opens.
+        const near=ui.tool==="select"&&hit.kind==="light"?lightsAt(doc,raw,env,show):[];
+        if(near.length>1){
+          const choice={client:{x:ev.clientX,y:ev.clientY},shift:!!ev.shift,lights:near.map(c=>({id:c.id,index:c.index,label:lightLabel(doc,c.index,env)}))};
+          const refs=groupRefs(ui),client={x:ev.clientX,y:ev.clientY},isNear=r=>r.kind==="light"&&near.some(c=>c.id===r.id);
+          if(!ev.shift&&refs.some(isNear))return {doc,ui:{...ui,drag:{group:true,clicked:pick(hit),from:raw,client,doc,moved:false,choice},grab:null}};
+          const on=!ev.shift&&!refs.length&&ui.selection&&isNear(ui.selection)&&resolve(doc,ui.selection);
+          if(on)return {doc,ui:{...ui,selection:pick(on),grab:{...on.item.position},drag:{part:"light",from:raw,client,doc,moved:false,choice}}};
+          return {doc,ui:{...ui,lightChoice:choice,grab:null,drag:null}};
+        }
         if(ui.tool==="select"){
           const refs=groupRefs(ui),selected=refs.length?refs:ui.selection?[ui.selection]:[],ref=pick(hit),included=selected.some(r=>sameRef(r,ref));
           if(ev.shift){const next=included?selected.filter(r=>!sameRef(r,ref)):[...selected,ref];return {doc,ui:{...ui,selection:groupSelection(next),grab:null,drag:null}};}
@@ -664,9 +706,10 @@
         }
         if(ui.drag?.group){
           const drag=ui.drag;
+          if(!drag.moved&&drag.choice)return {doc,ui:{...ui,drag:null,grab:null,lightChoice:drag.choice}};
           return {doc,ui:{...groupHistory(S,drag.doc,doc,ui.selection),selection:drag.moved?ui.selection:drag.clicked,drag:null,grab:null}};
         }
-        if(ui.drag)return {doc,ui:{...ui,drag:null}};
+        if(ui.drag)return {doc,ui:{...ui,drag:null,...(!ui.drag.moved&&ui.drag.choice?{lightChoice:ui.drag.choice}:{})}};
         return ui.tool==="room"&&ui.chain?roomUp(S,ev,env):S;
       default: return S;
     }
@@ -698,6 +741,7 @@
   }
   function hint(S){
     const ui=S.ui;
+    if(ui.lightChoice)return "Several lights are here. Choose one from the list, or press Escape.";
     if(ui.tool==="opening")return "Click an existing wall to cut a "+ui.openingKind+". Escape or another tool stops cutting.";
     if(ui.tool==="wall")return ui.chain?"Click the next corner. Double-click or press Escape to stop.":"Click where the wall starts.";
     if(ui.tool==="room")return ui.chain?"Let go, or click, at the opposite corner. Press Escape to cancel.":"Press at one corner of the room and drag to the opposite corner.";
@@ -736,7 +780,8 @@
     }
     return {tool:S.ui.tool,openingKind:S.ui.openingKind,snapMode:S.ui.snapMode,openingSquares:S.ui.openingSquares,wallKind:S.ui.wallKind,areaKind:S.ui.areaKind,ambient:S.doc.current.vision.ambient,brightFeet:S.ui.brightFeet,dimFeet:S.ui.dimFeet,lightKind:lightKind(S.ui.brightFeet,S.ui.dimFeet),
       canUndo:S.doc.past.length>0,canRedo:S.doc.future.length>0,
-      canOutline:uncoveredWalls(S,Shapes.outline(0)).length>0,canCloseChain:!!canCloseChain(S.ui),looseEnds:S.ui.endpointDiagnostics?looseWallEnds(S.doc).length:null,selection,hint:hint(S),status:status(S)};
+      canOutline:uncoveredWalls(S,Shapes.outline(0)).length>0,canCloseChain:!!canCloseChain(S.ui),looseEnds:S.ui.endpointDiagnostics?looseWallEnds(S.doc).length:null,selection,
+      lightChoice:S.ui.lightChoice?S.ui.lightChoice.lights.map(({id,label})=>({id,label})):null,hint:hint(S),status:status(S)};
   }
 
   // ---------- the room check ----------
@@ -770,6 +815,12 @@
   function checkMarkup(rows){
     return rows.map((r,i)=>'<li class="check-'+(r.level==="problem"?"problem":"advice")+'">'+
       (checkPick(r)?'<button class="mini" type="button" data-row="'+i+'">'+esc(rowText(r))+"</button>":esc(rowText(r)))+"</li>").join("");
+  }
+  // the overlapping-lights chooser: one button per light, then Cancel
+  function lightChoiceMarkup(lights){
+    if(!Array.isArray(lights)||!lights.length)return "";
+    return lights.map(c=>'<button type="button" role="menuitem" data-light="'+esc(c.id)+'">'+esc(c.label)+"</button>").join("")+
+      '<button type="button" role="menuitem" data-light-cancel="">Cancel</button>';
   }
   const fixQuestion=n=>"This room has "+n+" "+(n===1?"thing":"things")+" to fix. Switch vision on anyway?";
 
@@ -1285,18 +1336,18 @@
   }
 
   return Object.freeze({COLOURS,LIGHT_KINDS,HIT_PX,LIGHT_PICK_PX,SNAP_PX,empty,rectFromView,toPicture,scale,feetToPx,start,step,keyEvent,dirty,status,panelModel,drawList,doorMarkers,svgMarkup,controller,
-    hasSetup,arrivalFor,roomCheck,checkPick,checkMarkup,fixQuestion});
+    hasSetup,arrivalFor,roomCheck,checkPick,checkMarkup,lightChoiceMarkup,fixQuestion});
 });
 
 // ---------- the page ----------
 (function(){
   if(typeof document!=="object"||typeof $!=="function"||typeof MapEditor!=="object")return;
   const part=k=>$("#mapEditor"+k);
-  if(!$("#board")||!$("#map")||!$("#stage")||["Open","RoomNav","PreviousRoom","NextRoom","RoomPosition","RoomNavNote","Panel","Tools","ShowWall","ShowDoor","ShowWindow","ShowLight","ShowArea","ShowAll","Outline","CloseChain","OpeningKind","EndpointDiagnostics","EndpointCount","Undo","Redo","Snap","OpeningWidth","WallKind","WallPreset","AreaKind","AreaPreset","Ambient","Bright","Dim","LightKind","Hint","Selection","Selected","SelectedNumber","FindItem","FindButton","SelBright","SelDim","SelLightKind","LightFields","DoorKinds","Locked","Secret","WallKinds","OneWay","Flip","StopsSight","StopsMovement","AreaFields","AreaLabel","DifficultTerrain","Obscured","Hazard","BulkWall","BulkArea","BulkDoor","BulkLight","BulkSight","BulkMovement","BulkWallKind","BulkDifficult","BulkObscured","BulkHazard","BulkLocked","BulkSecret","BulkExitSealed","BulkLightKind","Status","Message","Notice","CopyDrawing","DraftNote","RestoreDraft","DiscardDraft","CopyDraft","Save","SaveKeep","SaveNext","Cancel","CheckSummary","CheckRows"].some(k=>!part(k)))return;
+  if(!$("#board")||!$("#map")||!$("#stage")||["Open","RoomNav","PreviousRoom","NextRoom","RoomPosition","RoomNavNote","Panel","Tools","ShowWall","ShowDoor","ShowWindow","ShowLight","ShowArea","ShowAll","Outline","CloseChain","OpeningKind","EndpointDiagnostics","EndpointCount","Undo","Redo","Snap","OpeningWidth","WallKind","WallPreset","AreaKind","AreaPreset","Ambient","Bright","Dim","LightKind","Hint","Selection","Selected","SelectedNumber","FindItem","FindButton","SelBright","SelDim","SelLightKind","LightFields","DoorKinds","Locked","Secret","WallKinds","OneWay","Flip","StopsSight","StopsMovement","AreaFields","AreaLabel","DifficultTerrain","Obscured","Hazard","BulkWall","BulkArea","BulkDoor","BulkLight","BulkSight","BulkMovement","BulkWallKind","BulkDifficult","BulkObscured","BulkHazard","BulkLocked","BulkSecret","BulkExitSealed","BulkLightKind","Status","Message","Notice","CopyDrawing","DraftNote","RestoreDraft","DiscardDraft","CopyDraft","Save","SaveKeep","SaveNext","Cancel","CheckSummary","CheckRows","LightChoice"].some(k=>!part(k)))return;
   const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");
   svg.setAttribute("id","mapEditorOverlay");svg.setAttribute("preserveAspectRatio","none");
   $("#board").appendChild(svg);
-  let space=false,queued=false,focus=null,listed="";
+  let space=false,queued=false,focus=null,listed="",chosen="";
   const dm=()=>typeof isDM==="function"&&isDM();
   // The grid the alignment overlay paints (calibrated or not) and the picture's rectangle on screen, zoom and pan included.
   function env(){
@@ -1372,7 +1423,7 @@
     if(beside)beside.textContent=stored?"Room check: "+stored.summary:"";
     const to=focus;focus=null;
     if(to==="open"&&!s)part("Open").focus();
-    if(!s)return;
+    if(!s){part("LightChoice").hidden=true;part("LightChoice").innerHTML=chosen="";return;}
     // Check this room: the unsaved drawing as it is now. The list is written again only when it changed, so the keyboard stays on a row.
     const found=panel.check(env()),rows=found?MapEditor.checkMarkup(found.rows):"";
     part("CheckSummary").textContent=found?found.summary:"The room check could not be loaded.";
@@ -1427,6 +1478,17 @@
       if(m.selection.light){put(part("SelBright"),m.selection.light.brightFeet);put(part("SelDim"),m.selection.light.dimFeet);part("SelLightKind").value=m.selection.light.kind;}
     }
     part("Status").textContent=m.status.text;part("Message").textContent=m.status.warning;
+    // Overlapping lights: the chooser opens beside the press, kept inside the window, with the keyboard on its first light.
+    const choice=MapEditor.lightChoiceMarkup(m.lightChoice),box=part("LightChoice");
+    box.hidden=!choice;
+    if(choice!==chosen){
+      chosen=choice;box.innerHTML=choice;
+      if(choice){
+        const at=s.S.ui.lightChoice.client,w=box.offsetWidth||0,h=box.offsetHeight||0,vw=window.innerWidth||0,vh=window.innerHeight||0;
+        box.style.left=Math.max(8,Math.min(at.x+8,vw-w-8))+"px";box.style.top=Math.max(8,Math.min(at.y+8,vh-h-8))+"px";
+        const first=box.querySelector("button");if(first)first.focus();
+      }
+    }
     part("SaveNext").disabled=panel.busy||s.saving||!!s.alignment||!!s.recovery;
     part("SaveKeep").disabled=s.saving||!!s.alignment||!!s.recovery;
     part("Save").disabled=s.saving||!!s.alignment||!!s.recovery;part("Save").textContent=s.saving?"Saving…":"Save walls and lights";
@@ -1523,6 +1585,21 @@
     const b=e.target.closest&&e.target.closest("[data-row]"),found=b&&panel.session?panel.check(env()):null;
     const ev=found&&MapEditor.checkPick(found.rows[Number(b.dataset.row)]);
     if(ev)panel.dispatch(ev);
+  });
+
+  // the overlapping-lights chooser: a light, or Cancel; the arrow keys, Home and End move between them (and never nudge the selection), Escape closes it
+  part("LightChoice").addEventListener("click",e=>{
+    const b=e.target.closest&&e.target.closest("button");
+    if(!b||!panel.session)return;
+    panel.dispatch(b.dataset.light!==undefined?{type:"chooseLight",id:b.dataset.light}:{type:"escape"});
+  });
+  part("LightChoice").addEventListener("keydown",e=>{
+    if(e.key==="Escape"){e.preventDefault();e.stopPropagation();panel.dispatch({type:"escape"});return;}
+    const items=[...part("LightChoice").querySelectorAll("button")],i=items.indexOf(document.activeElement);
+    const to={ArrowDown:i+1,ArrowRight:i+1,ArrowUp:i<0?items.length-1:i-1,ArrowLeft:i<0?items.length-1:i-1,Home:0,End:items.length-1}[e.key];
+    if(to===undefined||!items.length)return;
+    e.preventDefault();e.stopPropagation(); // the arrow keys would otherwise nudge the selection
+    items[(to+items.length)%items.length].focus();
   });
 
   // the keyboard: tool letters, undo and redo, Delete, Escape and the arrow keys, but never while typing in a field
