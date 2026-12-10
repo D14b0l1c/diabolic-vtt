@@ -58,14 +58,14 @@ The Star of Hope becomes available once [[Astravex]] is defeated.
 
 Its magical abilities depend on how much the party has learned from The Testament of the First Star.
 
-| Mastery | Ability | Proposed effect |
+| Relic stage | Ability | Effect |
 |---|---|---|
-| I | Guiding Light | Produce magical light |
-| II | Courage of the Star | Remove the frightened condition from an ally |
-| III | Celestial Protection | Temporarily protect allies from psychic damage |
-| IV | Light of Restoration | Restore an unconscious living ally to limited HP |
+| II — Identified | Guiding Light | Magical light 20 ft. bright, 20 ft. dim |
+| III — Understood | Courage of the Star | End frightened on a creature (1 charge) |
+| III — Understood | Celestial Protection | Psychic resistance for 1–4 creatures by level (1 charge) |
+| IV — Mastered | Light of Restoration | Revive an ally at 0 hit points (2 charges) |
 
-Usage limits, action costs, and healing amounts will be finalized during balancing.
+Established (owner-approved 2026-12-10): Guiding Light moved from Mastery I to Identified so that discovery alone unlocks no active power. Full numbers on [[Star of Hope]]; the [[Bell of Joy]] equivalents are Hymn of Inspiration, Hymn of Awakening and Sacred Chorus.
 
 ## Earlier version
 

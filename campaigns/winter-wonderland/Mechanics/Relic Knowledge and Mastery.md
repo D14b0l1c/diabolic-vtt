@@ -56,6 +56,28 @@ This means that researching and mastering the items throughout the campaign may 
 
 The heroes lose the weapons, but they do not lose the knowledge of how those weapons work.
 
+## Shared sacred relic rules
+
+Established (owner-approved 2026-12-10) for all five relics; full per-relic specifications are on each relic note ([[Star of Hope]], [[Bell of Joy]]; the other three to follow).
+
+| Rule | Specification |
+|---|---|
+| Eligibility | All classes, races, subraces and backgrounds; no caster requirement |
+| Possession | Must physically hold the relic to activate its powers |
+| Advancement | Relic stage tracked per character; separate from the five-stage personal manuscript progression |
+| Unlocks | Identified = manuscript Stage III; Understood = manuscript Stage IV + activation demonstration; Mastered = manuscript Stage V + virtue demonstration while holding the relic |
+| Preparation | Personal manuscript benefits need preparation; relic powers do not |
+| Attunement | Relic knowledge replaces ordinary attunement for these five artifacts |
+| Charges | 4 per relic, owned by the relic, full recovery on a long rest; changing bearers restores nothing; charges and once-per-rest limits refresh once per long-rest cycle, not once per bearer |
+| Casting budget | Relic powers never use the knowledge casting budget |
+| Nature | Magic item abilities, not spells unless stated; concentration only where stated |
+| Stacking | Identical named effects do not stack |
+| Multiple relics | A character may understand all five; normal action economy and handling apply |
+| Loss of possession | Personal knowledge and feats remain; relic powers become unavailable |
+| Virtue demonstrations | Meaningful scenes or equivalent supervised exercises; never forced moral choices |
+
+Discovered alone unlocks no active power. Every relic keeps the four-charge standard; a manuscript's rarity affects its personal reward, never the relic's strength.
+
 ## Earlier version
 
 That makes the five sacred relics more than just quest items. The heroes can wield Santa's relics throughout the campaign, but they must discover how to unlock their magical properties.

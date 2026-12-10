@@ -28,7 +28,7 @@ The owner approved all recommendations from the campaign planning discussion for
 - Artwork policy: every campaign image is newly generated for this campaign; no stock, sourced, traced or copied art. Existing campaign art may be used as a consistency reference.
 - Head Elf name: **Eldrivar**, the First Keeper of Christmas (established, owner-approved 2026-12-10).
 
-## Manuscripts (14 / 30 drafted)
+## Manuscripts (17 / 30 drafted)
 | # | Manuscript | Status |
 |---|---|---|
 | 01 | [[The Codex of the Five Realms]] | Drafted |
@@ -45,7 +45,10 @@ The owner approved all recommendations from the campaign planning discussion for
 | 12 | [[The Laws of Elemental Harmony]] | Drafted — established 2026-12-10; reward [[Master of Five Currents]] |
 | 13 | [[The Ashen Covenant]] | Drafted — established 2026-12-10; reward [[Keeper of Lingering Echoes]] |
 | 14 | [[The Alchemy of Enchantment]] | Drafted — established 2026-12-10; reward [[Master of Living Runes]] |
-| — | 16 additional manuscripts (see [[Library Catalog]]) | Pending |
+| 15 | [[The Arcana of Emotion]] | Drafted — established 2026-12-10; reward [[Guardian of the Living Spirit]] |
+| 16 | [[The Testament of the First Star]] | Drafted — established 2026-12-10; reward [[Bearer of the First Light]] |
+| 17 | [[The Hymns of Eternal Joy]] | Drafted — established 2026-12-10; reward [[Keeper of Eternal Joy]] |
+| — | 13 additional manuscripts (see [[Library Catalog]]) | Pending |
 
 Book covers: The Codex of the Five Realms, The Chronicles of the First Winter and Before the First Christmas are in Artwork/Manuscript covers. Remaining covers pending.
 
@@ -56,7 +59,7 @@ Art provenance check (2026-12-10): asked whether any image given during planning
 - Class- and race-independent manuscript advancement approved as a campaign feature.
 - Five stages, universal spellcasting, preparation limits and reward tracking drafted; see [[Ancient Knowledge Progression]].
 - 14 of 30 manuscript reward specifications drafted; see [[Manuscript Mastery]].
-- Remaining 16 reward specifications to be developed with their manuscripts.
+- Remaining 13 reward specifications to be developed with their manuscripts.
 - Numeric balance limits, feats and spell access are provisional and unplaytested.
 
 ## Proposed additions — NOT FINAL
@@ -86,7 +89,7 @@ Status: "These are not yet finalized or playtested."
 | Obsidian campaign package | Created (ZIP, not downloaded) |
 | Campaign progression and village exploration | Chapter outline II–VIII established 2026-12-10 ([[Chapters II-VIII - DM Outline]]) |
 | Unique building encounters and puzzles | Pending |
-| Ancient books and magical knowledge | 14 of 30 drafted |
+| Ancient books and magical knowledge | 17 of 30 drafted |
 | Relic abilities and mastery | Pending |
 | Monster scaling — levels 1–20 | Pending |
 | Morvanna's domain and encounter | Pending |
@@ -105,6 +108,8 @@ Work added during the finishing pass. Planning recommendations are established (
 | Chapters II–VIII running outline, P01–P17 | [[Chapters II-VIII - DM Outline]] | Established 2026-12-10 |
 | Arcane manuscripts 09–14 with DM references and rewards | [[Manuscript Mastery]] | Established 2026-12-10 |
 | Library discovery roll (owner's d20 + d10 rule) | [[Library Discovery Roll]] | Established 2026-12-10 |
+| Manuscripts 15–17 (Arcana of Emotion, two relic manuscripts) | [[Manuscript Mastery]] | Established 2026-12-10 |
+| Star of Hope and Bell of Joy activation specs; shared sacred relic rules (4 charges, per-character stages) | [[Relic Knowledge and Mastery]] | Established 2026-12-10 |
 
 ## Questions for the owner
 

@@ -23,5 +23,8 @@ These rewards are class- and race-independent homebrew. Reveal each reward when 
 | [[The Laws of Elemental Harmony]] | [[Master of Five Currents]] |
 | [[The Ashen Covenant]] | [[Keeper of Lingering Echoes]] |
 | [[The Alchemy of Enchantment]] | [[Master of Living Runes]] |
+| [[The Arcana of Emotion]] | [[Guardian of the Living Spirit]] |
+| [[The Testament of the First Star]] | [[Bearer of the First Light]] |
+| [[The Hymns of Eternal Joy]] | [[Keeper of Eternal Joy]] |
 
 Each book has a separate feat note containing the complete study and reward specification. Stages I and II use the common discovery and reading rules; stages III–V are detailed in the feat notes. Benefits are cumulative, subject to the global caps and preparation requirements. Manuscripts 09 onward were added in the finishing pass and are established (owner-approved 2026-12-10). The remaining manuscripts receive their reward specifications as their texts are written.
