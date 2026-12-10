@@ -1,0 +1,141 @@
+// Run from repository root: node --test app/tests/active-effects-client.test.js
+// The active effects on the page (client/active-effects.js) and the Armor Class modes of the DM's monster attack
+// (client/monster-combat.js). The page files run in a context with stand-in page pieces. No browser.
+"use strict";
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const vm = require("node:vm");
+const Effects = require("../engine/effects.js");
+
+const client = path.join(__dirname, "..", "client");
+const read = name => fs.readFileSync(path.join(client, name), "utf8");
+const html = read("index.html");
+
+// A stand-in element: its children, its handlers, and the fields of the Effects fold by their data-fx name.
+function element() {
+  const fields = {};
+  const field = name => fields[name] || (fields[name] = { value: "", textContent: "", checked: false });
+  return { className: "", innerHTML: "", textContent: "", title: "", hidden: false, children: [], handlers: {}, fields,
+    appendChild(c) { this.children.push(c); }, addEventListener(t, fn) { this.handlers[t] = fn; },
+    querySelector(q) { const m = /^\[data-fx="([a-z]+)"\]$/.exec(q); return m ? field(m[1]) : null; } };
+}
+function page(state, { dm = false } = {}) {
+  const sent = [], toasts = [];
+  const ctx = vm.createContext({ state, isDM: () => dm, phone: () => false, confirm: () => true, renderTokCard() {},
+    toast: t => toasts.push(t), alertLog: t => toasts.push(t),
+    sendTold: a => { sent.push(a); return Promise.resolve({ ok: true, status: 200, json: async () => ({ message: "done: " + a.type }) }); },
+    document: { createElement: () => element() } });
+  vm.runInContext(read("active-effects.js"), ctx);
+  return { AE: vm.runInContext("ActiveEffects", ctx), sent, toasts };
+}
+const tick = () => new Promise(r => setImmediate(r));
+const tokens = [{ id: "t-a", name: "Hero A", map: "/hall", sheetId: "hero-a" }, { id: "t-g", name: "Ghoul", map: "/hall" }, { id: "t-x", name: "Far", map: "/other" }];
+const dmEffects = { active: [
+  { instanceId: "fx-1", id: "bless", name: "Bless", tokenId: "t-a", map: "/hall", target: "Hero A", source: "the DM", duration: "10 rounds", roundsLeft: 7,
+    does: ["+1 to attack rolls"], operations: [{ kind: "add", stat: "attack", value: 1 }], stack: "cumulative", group: "bless", removeOn: [] },
+  { instanceId: "fx-2", id: "hex", name: "Hexed", tokenId: "t-a", map: "/hall", target: "Hero A", source: "Ghoul", duration: "until taken off", roundsLeft: null,
+    does: ["-1 to ability checks"], operations: [], stack: "unique", group: "hex", removeOn: ["long-rest"], secret: true }],
+  numbers: {}, ended: [{ instanceId: "fx-0", tokenId: "t-a", name: "Shield", reason: "1 round is up" }, { instanceId: "fx-9", tokenId: "t-g", name: "Mark", reason: "the DM took it off" }] };
+
+test("the page loads active-effects.js before the Combat tab, has the room list and the three AC modes", () => {
+  const at = s => html.indexOf(`<script src="${s}"></script>`);
+  assert.ok(at("app.js") > 0 && at("app.js") < at("active-effects.js") && at("active-effects.js") < at("combat-tab.js") && at("active-effects.js") < at("player.js"));
+  assert.match(html, /<section id="combatEffects" hidden><\/section>/);
+  assert.match(html, /<select id="mcACMode"><option value="sheet">Sheet AC \+ active effects<\/option><option value="base">Override base AC \(effects added\)<\/option><option value="final">Override final AC \(used as typed\)<\/option><\/select>/);
+  assert.match(read("app.js"), /ActiveEffects\.badge\(el, t\)/);
+  assert.match(read("app.js"), /ActiveEffects\.decorate\(card, t\)/);
+  assert.match(read("player.js"), /ActiveEffects\.heroPanel\(s, comps\)/);
+});
+
+test("every preset is an effect the server runs: supported operations only, a name, a stacking rule", () => {
+  const { AE } = page({});
+  assert.ok(AE.PRESETS.length >= 3 && AE.PRESETS.length <= 8, "a small list");
+  for (const p of AE.PRESETS) {
+    const { hint, ...d } = p, n = Effects.normalizeDefinition(JSON.parse(JSON.stringify(d)));
+    assert.ok(n.name && hint, p.id);
+    for (const o of n.operations) assert.ok(o.kind === "roll-mode" || (o.kind === "add" && ["attack", "saves", "abilityChecks", "initiative", "ac", "speed"].includes(o.stat)), p.id + " " + o.kind);
+    assert.ok(["permanent", "rounds"].includes(n.duration.kind), p.id);
+  }
+});
+
+test("a player's marks are the names the server sent for that token; the DM's show every effect, a secret one marked", () => {
+  const player = page({ tokens, effects: { onTokens: { "t-g": ["Marked", "Slowed", "Cursed"] } } }).AE;
+  assert.deepEqual([...player.namesOn(tokens[1])], ["Marked", "Slowed", "Cursed"]);
+  assert.deepEqual([...player.namesOn(tokens[0])], []);
+  const el = element(); player.badge(el, tokens[1]);
+  assert.deepEqual([el.children[0].className, el.children[0].textContent, el.children[0].title], ["fxmark", "Marked · Slowed +1", "Effects: Marked, Slowed, Cursed"]);
+  const none = element(); player.badge(none, tokens[0]); assert.equal(none.children.length, 0);
+  const dmPage = page({ tokens, effects: dmEffects }, { dm: true }).AE;
+  assert.deepEqual([...dmPage.namesOn(tokens[0])], ["Bless", "🔒 Hexed"]);
+});
+
+test("the hero panel shows the owner's effects whole; nothing without effects, nothing on the DM's screen", () => {
+  const state = { tokens, effects: { active: [{ instanceId: "fx-1", name: "Bless", tokenId: "t-a", target: "Hero A", source: "Hero B", duration: "10 rounds", roundsLeft: 1, does: ["+1 to attack rolls", "+1 to saving throws"] }] } };
+  const out = page(state).AE.heroPanel({ id: "hero-a", name: "Hero A" }, []);
+  assert.match(out, /<h3>Effects on my hero<\/h3>/);
+  for (const s of ["Bless", "+1 to attack rolls; +1 to saving throws", "10 rounds · 1 round left · from Hero B"]) assert.ok(out.includes(s), s);
+  assert.equal(page({ tokens, effects: {} }).AE.heroPanel({ id: "hero-a", name: "Hero A" }, []), "");
+  assert.equal(page(state, { dm: true }).AE.heroPanel({ id: "hero-a", name: "Hero A" }, []), "");
+  // names are written as text
+  const sly = page({ tokens, effects: { active: [{ ...state.effects.active[0], name: "<img src=x>" }] } }).AE.heroPanel({ id: "hero-a", name: "Hero A" }, []);
+  assert.ok(!sly.includes("<img") && sly.includes("&lt;img src=x&gt;"));
+});
+
+test("the DM's Effects fold: the list with inspect, and put on, take off, secret and events sent as the server's actions", async () => {
+  const { AE, sent, toasts } = page({ tokens, effects: dmEffects }, { dm: true });
+  const card = element(); AE.decorate(card, tokens[0]);
+  const box = card.children[0], fold = box.innerHTML;
+  for (const s of ["Effects: Bless, Hexed", "10 rounds · 7 rounds left · from the DM", ">secret<", "Make public", "Make secret", "Shield: 1 round is up", "Put on Hero A", "<option value=\"t-g\">Ghoul</option>"]) assert.ok(fold.includes(s), s);
+  assert.ok(!fold.includes("Mark: the DM took it off"), "the ended effects of this token only");
+  assert.ok(!fold.includes("<option value=\"t-x\">"), "a source is a token in the same room");
+  const click = (fx, id) => box.handlers.click({ target: { dataset: { fx }, closest: () => (id ? { dataset: { fxId: id } } : null) } });
+  click("remove", "fx-1"); click("secret", "fx-2"); click("secret", "fx-1");
+  box.querySelector(`[data-fx="event"]`).value = "long-rest"; click("fire");
+  // a preset fills the box; Put on sends it, from the chosen source, in secret
+  box.handlers.change({ target: { dataset: { fx: "preset" }, value: "shield-of-faith" } });
+  assert.match(box.fields.json.value, /"Shield of Faith"/);
+  box.handlers.change({ target: { dataset: { fx: "source" }, value: "t-g" } });
+  box.handlers.change({ target: { dataset: { fx: "hush" }, checked: true } });
+  click("apply");
+  await tick();
+  assert.deepEqual(JSON.parse(JSON.stringify(sent)), [
+    { type: "effectRemove", instanceId: "fx-1" }, { type: "effectSecret", instanceId: "fx-2", secret: false }, { type: "effectSecret", instanceId: "fx-1", secret: true },
+    { type: "effectEvent", tokenId: "t-a", event: "long-rest" },
+    { type: "effectApply", tokenId: "t-a", effect: { id: "shield-of-faith", name: "Shield of Faith", stack: "unique", operations: [{ kind: "add", stat: "ac", value: 2 }] }, sourceId: "t-g", secret: true }]);
+  await tick();
+  assert.ok(toasts.includes("done: effectApply"), "the server's answer is said");
+  // custom JSON that is not an object is refused on the page, and nothing is sent
+  box.fields.json.value = "{not json"; click("apply");
+  box.fields.json.value = "[1]"; click("apply");
+  assert.equal(sent.length, 5);
+  assert.ok(toasts.includes("The effect is not valid JSON."));
+  // a player's card gets no fold
+  const theirs = page({ tokens, effects: dmEffects }).AE, other = element(); theirs.decorate(other, tokens[0]);
+  assert.equal(other.children.length, 0);
+});
+
+test("the Combat tab lists the room's effects for the DM only", () => {
+  const box = element();
+  page({ tokens, effects: dmEffects }, { dm: true }).AE.renderRoom(box, "/hall");
+  assert.equal(box.hidden, false);
+  assert.match(box.innerHTML, /<b>Bless<\/b> on Hero A <small>7 rounds left<\/small>/);
+  assert.match(box.innerHTML, /<b>Hexed<\/b> on Hero A <small class="fx-secret">secret<\/small> <small>until taken off<\/small>/);
+  page({ tokens, effects: dmEffects }, { dm: true }).AE.renderRoom(box, "/other");
+  assert.equal(box.hidden, true);
+  page({ tokens, effects: dmEffects }).AE.renderRoom(box, "/hall");
+  assert.deepEqual([box.hidden, box.innerHTML], [true, ""]);
+});
+
+test("the monster attack sends the AC mode: the sheet's with no AC, a typed base or final AC with it; the history says why", () => {
+  const mc = read("monster-combat.js"), from = mc.indexOf("function mcAttackerLabel("), to = mc.indexOf("function mcHeroAC()");
+  const { mcACRequest, mcResultLine, MC_AC_HINTS } = vm.runInNewContext(mc.slice(from, to) + "\nfunction mcHeroAC(){}\n" +
+    mc.slice(mc.indexOf("function mcACRequest("), mc.indexOf("let mcAbilityKey")) + "\n({ mcACRequest, mcResultLine, MC_AC_HINTS })");
+  assert.deepEqual({ ...mcACRequest("sheet", "17") }, { acMode: "sheet" });
+  assert.deepEqual({ ...mcACRequest("base", "12") }, { acMode: "base", ac: 12 });
+  assert.deepEqual({ ...mcACRequest("final", "18") }, { acMode: "final", ac: 18 });
+  assert.deepEqual(Object.keys(MC_AC_HINTS), ["sheet", "base", "final"]);
+  assert.equal(mcResultLine({ monster: "Ghoul", hero: "Hero B", attack: { total: 15 }, ac: 16, acReason: "AC 14 from the sheet → 16: effect Shield of Faith", hit: false, status: "miss" }),
+    "Ghoul → Hero B: 15 vs AC 16 (AC 14 from the sheet → 16: effect Shield of Faith) · Miss");
+});

@@ -113,6 +113,7 @@ function renderMyHero() {
       <div class="mh-hprow"><button data-a="hurt" class="danger">− I got hurt</button><input id="mhAmt" type="number" min="1" value="${mhAmt}" title="How many points"><button data-a="heal">＋ I got healed</button></div>
       <p class="hint">Type how many points, then tap hurt or healed.</p></div>
     ${s.hp <= 0 ? downBox(s) : ""}
+    ${typeof ActiveEffects === "object" ? ActiveEffects.heroPanel(s, comps) : ""}
     <h3>Roll a die</h3>
     <div class="mh-dice"><button class="d20" data-die="d20">d20</button>${["d4", "d6", "d8", "d10", "d12"].map(d => `<button data-die="${d}">${d}</button>`).join("")}</div>
     <p class="hint">The d20 is the one you roll most. Your roll pops up on the map.</p>

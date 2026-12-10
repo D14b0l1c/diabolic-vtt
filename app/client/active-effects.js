@@ -1,0 +1,150 @@
+// Diabolic VTT - active effects on the page (the server's effectApply, effectRemove, effectEvent and effectSecret; see
+// docs/effects-engine.md "Active effects in play"). Nothing is worked out here: the server decides what an effect does and
+// who is told of it, and this file only shows what this screen was sent and sends the DM's requests.
+// - The DM: an Effects fold on the token card, under Conditions. Put an effect on (a few presets, or any definition as JSON),
+//   from the DM or a token, public or secret; each effect on the token with its source, duration, rounds left, what it does
+//   and how it ends; take it off, mark it public or secret; a short rest, long rest, death or end of fight for this token;
+//   and the effects on this token that have ended, with the reason. The Combat tab lists the effects in the room.
+// - A player: the names of the public effects on the tokens their screen is sent (a mark under the token), and on the hero
+//   panel the whole of each effect on their own hero and its companions. The server never sends a player anything else.
+const ActiveEffects = (() => {
+  const h = v => String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  // A few presets the tabletop runs as written (2014 rules). Anything else: Custom, as JSON. Concentration is not tracked:
+  // take a concentration spell off when it ends.
+  const PRESETS = [
+    { id: "shield-of-faith", name: "Shield of Faith", stack: "unique", operations: [{ kind: "add", stat: "ac", value: 2 }],
+      hint: "+2 AC until taken off (concentration, up to 10 minutes)." },
+    { id: "shield", name: "Shield", stack: "unique", duration: { kind: "rounds", rounds: 1 }, operations: [{ kind: "add", stat: "ac", value: 5 }],
+      hint: "+5 AC; ends when the next round begins." },
+    { id: "longstrider", name: "Longstrider", stack: "unique", operations: [{ kind: "add", stat: "speed", value: 10 }],
+      hint: "+10 feet of speed until taken off (1 hour)." },
+    { id: "advantage-attacks", name: "Advantage on attacks", operations: [{ kind: "roll-mode", roll: "attack", mode: "advantage" }],
+      hint: "Advantage on its attack rolls until taken off." },
+    { id: "disadvantage-attacks", name: "Disadvantage on attacks", operations: [{ kind: "roll-mode", roll: "attack", mode: "disadvantage" }],
+      hint: "Disadvantage on its attack rolls until taken off." }
+  ];
+  const definition = p => { const { hint, ...d } = p; return d; };
+  const EVENTS = [["short-rest", "Short rest"], ["long-rest", "Long rest"], ["death", "Death"], ["encounter-end", "End of the fight"]];
+  const EVENT_WORDS = { "short-rest": "a short rest", "long-rest": "a long rest", "encounter-end": "the end of the fight", death: "death",
+    "campaign-end": "the end of the campaign", dismiss: "the DM takes it off" };
+  const fx = () => (typeof state === "object" && state && state.effects) || {};
+  const dm = () => typeof isDM === "function" && isDM();
+  // the effects on a token this screen was sent (the DM: all; a player: none here, only names)
+  const on = id => (fx().active || []).filter(e => e.tokenId === id);
+  // What the mark under a token reads: the names, a secret one marked for the DM's eyes.
+  function namesOn(t) {
+    if (!t) return [];
+    if (dm()) return on(t.id).map(e => e.secret ? "🔒 " + e.name : e.name);
+    const of = fx().onTokens || {};
+    return Object.hasOwn(of, t.id) && Array.isArray(of[t.id]) ? of[t.id].map(String) : [];
+  }
+  // Added to a token on the map (renderTokens): a small mark with the effect names, under the token.
+  function badge(el, t) {
+    const names = namesOn(t); if (!el || !names.length) return;
+    const d = document.createElement("div"); d.className = "fxmark";
+    d.textContent = names.length > 2 ? names.slice(0, 2).join(" · ") + " +" + (names.length - 2) : names.join(" · ");
+    d.title = "Effects: " + names.join(", ");
+    el.appendChild(d);
+  }
+  const rounds = e => e.roundsLeft === null || e.roundsLeft === undefined ? "" : e.roundsLeft + (e.roundsLeft === 1 ? " round left" : " rounds left");
+  // One effect, opened: everything the DM is sent about it.
+  function inspect(e) {
+    const row = (k, v) => v ? `<dt>${h(k)}</dt><dd>${h(v)}</dd>` : "";
+    return `<dl class="fx-inspect">${row("Source", e.source)}${row("Target", e.target)}${row("Duration", e.duration)}${row("Rounds left", e.roundsLeft === null ? "" : String(e.roundsLeft))}
+      ${row("Does", (e.does || []).join("; "))}${row("Stacking", e.stack + (e.group && e.group !== e.id ? " (group " + e.group + ")" : ""))}
+      ${row("Also ends on", (e.removeOn || []).map(x => EVENT_WORDS[x] || x).join(", "))}${row("Instance", e.instanceId)}</dl>`;
+  }
+  // The card's Effects fold keeps what the DM was doing while the card is drawn again from each update.
+  const draft = { token: null, text: "", preset: "", source: "", secret: false, open: null, inspect: new Set() };
+  function fold(t) {
+    if (draft.token !== t.id) Object.assign(draft, { token: t.id, text: "", preset: "", source: "", secret: false, inspect: new Set() });
+    const list = on(t.id), ended = (fx().ended || []).filter(x => x.tokenId === t.id).slice(-5).reverse();
+    const sources = ((typeof state === "object" && state.tokens) || []).filter(x => x.map === t.map && x.id !== t.id);
+    const open = draft.open === null ? !(typeof phone === "function" && phone()) : draft.open;
+    return `<details class="tc-fold tc-effects" data-fx="fold"${open ? " open" : ""}><summary>Effects${list.length ? ": " + h(list.map(e => e.name).join(", ")) : ""}</summary>
+      ${list.length ? `<ul class="fx-list">${list.map(e => `<li data-fx-id="${h(e.instanceId)}"><b>${h(e.name)}</b>${e.secret ? ` <small class="fx-secret">secret</small>` : ""}
+        <small>${h(e.duration)}${rounds(e) ? " · " + h(rounds(e)) : ""}${e.source ? " · from " + h(e.source) : ""}</small>
+        <span class="tc-row"><button class="mini" type="button" data-fx="inspect">${draft.inspect.has(e.instanceId) ? "Close" : "Inspect"}</button>
+        <button class="mini" type="button" data-fx="secret">${e.secret ? "Make public" : "Make secret"}</button>
+        <button class="mini danger" type="button" data-fx="remove">Remove</button></span>
+        ${draft.inspect.has(e.instanceId) ? inspect(e) : ""}</li>`).join("")}</ul>` : `<p class="hint">No active effects.</p>`}
+      <div class="fx-apply">
+        <label class="tc-row">Effect <select data-fx="preset"><option value="">Custom (JSON below)</option>${PRESETS.map(p => `<option value="${h(p.id)}"${draft.preset === p.id ? " selected" : ""}>${h(p.name)}</option>`).join("")}</select></label>
+        <p class="hint" data-fx="hint">${h((PRESETS.find(p => p.id === draft.preset) || {}).hint || "Any effect definition: id, name, operations, duration, stack, removeOn.")}</p>
+        <textarea data-fx="json" rows="4" spellcheck="false" aria-label="Effect definition as JSON" placeholder='{"id":"bless-ish","name":"Blessed","operations":[{"kind":"add","stat":"saves","value":1}],"duration":{"kind":"rounds","rounds":10}}'>${h(draft.text)}</textarea>
+        <label class="tc-row">From <select data-fx="source"><option value="">the DM</option>${sources.map(x => `<option value="${h(x.id)}"${draft.source === x.id ? " selected" : ""}>${h(x.name)}</option>`).join("")}</select></label>
+        <label class="tc-row"><input type="checkbox" data-fx="hush"${draft.secret ? " checked" : ""}> Secret: only the DM is told</label>
+        <button class="mini" type="button" data-fx="apply">Put on ${h(t.name)}</button></div>
+      <div class="tc-row fx-events"><select data-fx="event" aria-label="Event for this token">${EVENTS.map(([k, n]) => `<option value="${k}">${n}</option>`).join("")}</select>
+        <button class="mini" type="button" data-fx="fire">Send event</button></div>
+      ${ended.length ? `<details class="fx-ended"><summary>Ended here</summary><ul>${ended.map(x => `<li>${h(x.name)}: ${h(x.reason)}</li>`).join("")}</ul></details>` : ""}
+    </details>`;
+  }
+  // What the server answered, said on the screen.
+  function told(r) {
+    if (!r || !r.ok || r.status !== 200 || typeof r.json !== "function") return r;
+    return r.json().then(b => { if (b && b.message) { if (typeof toast === "function") toast(b.message); else if (typeof alertLog === "function") alertLog(b.message); } return r; }).catch(() => r);
+  }
+  const ask = a => typeof sendTold === "function" ? Promise.resolve(sendTold(a)).then(told).catch(() => null) : null;
+  // The definition the DM put in the box: JSON, an object. Answers { effect } or { error }.
+  function parse(text) {
+    let d; try { d = JSON.parse(String(text || "")); } catch { return { error: "The effect is not valid JSON." }; }
+    if (!d || typeof d !== "object" || Array.isArray(d)) return { error: "The effect is one JSON object: id, name, operations..." };
+    return { effect: d };
+  }
+  // Added to the DM's token card each time it is drawn (renderTokCard).
+  function decorate(card, t) {
+    if (!card || !t || !dm()) return;
+    const box = document.createElement("div"); box.className = "tc-fx"; box.innerHTML = fold(t);
+    const now = () => ((typeof state === "object" && state.tokens) || []).find(x => x.id === t.id);
+    const field = q => box.querySelector(`[data-fx="${q}"]`);
+    box.addEventListener("toggle", e => { if (e.target && e.target.dataset && e.target.dataset.fx === "fold") draft.open = e.target.open; }, true);
+    box.addEventListener("input", e => { const k = e.target && e.target.dataset && e.target.dataset.fx; if (k === "json") draft.text = e.target.value; });
+    box.addEventListener("change", e => {
+      const k = e.target && e.target.dataset && e.target.dataset.fx;
+      if (k === "preset") {
+        const p = PRESETS.find(p => p.id === e.target.value); draft.preset = e.target.value;
+        if (p) { draft.text = JSON.stringify(definition(p), null, 1); field("json").value = draft.text; }
+        field("hint").textContent = p ? p.hint : "Any effect definition: id, name, operations, duration, stack, removeOn.";
+      }
+      if (k === "source") draft.source = e.target.value;
+      if (k === "hush") draft.secret = !!e.target.checked;
+    });
+    box.addEventListener("click", e => {
+      const b = e.target, k = b && b.dataset && b.dataset.fx, tok = now(); if (!k || !tok || !dm()) return;
+      const li = b.closest ? b.closest("[data-fx-id]") : null, id = li && li.dataset.fxId, eff = id && on(tok.id).find(x => x.instanceId === id);
+      if (k === "inspect" && id) { draft.inspect.has(id) ? draft.inspect.delete(id) : draft.inspect.add(id); if (typeof renderTokCard === "function") renderTokCard(); return; }
+      if (k === "remove" && eff) { if (typeof confirm !== "function" || confirm(`Take ${eff.name} off ${tok.name}?`)) ask({ type: "effectRemove", instanceId: id }); return; }
+      if (k === "secret" && eff) { ask({ type: "effectSecret", instanceId: id, secret: !eff.secret }); return; }
+      if (k === "fire") { ask({ type: "effectEvent", tokenId: tok.id, event: field("event").value }); return; }
+      if (k === "apply") {
+        const p = parse(field("json").value);
+        if (p.error) { if (typeof toast === "function") toast(p.error, "bad"); else if (typeof alertLog === "function") alertLog(p.error); return; }
+        const a = { type: "effectApply", tokenId: tok.id, effect: p.effect, ...(draft.source ? { sourceId: draft.source } : {}), ...(draft.secret ? { secret: true } : {}) };
+        const sent = ask(a);
+        if (sent) sent.then(r => { if (r && r.ok) Object.assign(draft, { text: "", preset: "", secret: false }); });
+      }
+    });
+    card.appendChild(box);
+  }
+  // The player's hero panel: the effects on this hero and its companions, whole (the server sends a player only their own).
+  function heroPanel(s, companions = []) {
+    if (dm() || !s) return "";
+    const ids = new Set([s.id, ...companions.map(c => c.id)]);
+    const tokens = ((typeof state === "object" && state.tokens) || []).filter(t => ids.has(t.sheetId));
+    const list = (fx().active || []).filter(e => tokens.some(t => t.id === e.tokenId));
+    if (!list.length) return "";
+    return `<h3>Effects on ${companions.length ? "my hero and companions" : "my hero"}</h3><ul class="mh-effects">${list.map(e => `<li><b>${h(e.name)}</b>${e.target && e.target !== s.name ? ` <small>on ${h(e.target)}</small>` : ""}
+      <small>${h((e.does || []).join("; "))}</small><small>${h(e.duration)}${rounds(e) ? " · " + h(rounds(e)) : ""}${e.source ? " · from " + h(e.source) : ""}</small></li>`).join("")}</ul>`;
+  }
+  // The DM's Combat tab: every effect in the room on screen, with rounds left.
+  function renderRoom(box, map) {
+    if (!box) return;
+    const list = dm() ? (fx().active || []).filter(e => e.map === map) : [];
+    box.hidden = !list.length;
+    box.innerHTML = list.length ? `<h3>Active effects <small>(this room)</small></h3><ul class="fx-room">${list.map(e => `<li><b>${h(e.name)}</b> on ${h(e.target)}${e.secret ? ` <small class="fx-secret">secret</small>` : ""} <small>${h(rounds(e) || e.duration)}</small></li>`).join("")}</ul>
+      <p class="hint">Select a token to inspect, remove or end its effects.</p>` : "";
+  }
+  return { PRESETS, namesOn, badge, decorate, heroPanel, renderRoom, parse };
+})();
+if (typeof module === "object" && module.exports) module.exports = ActiveEffects;

@@ -82,7 +82,9 @@
 <label>Attacker <select id="mcAttacker"></select></label>
 <label>Target hero <select id="mcHero"></select></label>
 <p id="mcStats" class="hint"></p>
-<label>Effective target AC <input id="mcAC" type="number" min="0" max="100" value="10"></label>
+<label>Target AC <select id="mcACMode"><option value="sheet">Sheet AC + active effects</option><option value="base">Override base AC (effects added)</option><option value="final">Override final AC (used as typed)</option></select></label>
+<label>AC <input id="mcAC" type="number" min="0" max="100" value="10" disabled></label>
+<p id="mcACHint" class="hint"></p>
 <label>Attack adjustment <input id="mcAdj" type="number" min="-99" max="99" value="0"></label>
 <label>Mode <select id="mcAdv"><option value="">Normal</option><option value="adv">Advantage</option><option value="dis">Disadvantage</option></select></label>
 <p class="hint">Confirm eligibility, range, action economy, candy modifiers and critical rules. Baseline damage only; use the profile for special attacks.</p>
@@ -607,6 +609,8 @@
         <button class="mini" type="button" data-scene="monsterCombat" title="Open the Scene panel at Monster combat">Monster combat</button>
         <button class="mini" type="button" data-scene="encounterControls" title="Open the Scene panel at Ask a hero to roll, damage and healing">Ask a hero to roll · damage and healing</button>
       </section>
+      <!-- the active effects in this room; each token's are put on, inspected and taken off on its token card (active-effects.js) -->
+      <section id="combatEffects" hidden></section>
     </div>
 
     <!-- the keys of ui-navigation.js, in the order of the tab buttons; players are shown only their own tabs' keys -->
@@ -652,6 +656,7 @@
 <script src="scaling.js"></script>
 <script src="monsters.js"></script>
 <script src="initiative.js"></script>
+<script src="active-effects.js"></script>
 <script src="combat-tab.js"></script>
 <script src="dm-dice.js"></script>
 <script src="story.js"></script>

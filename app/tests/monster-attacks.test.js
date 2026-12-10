@@ -93,3 +93,31 @@ test("only the DM rolls a monster's attack or applies it", async t => {
   assert.equal(f.watcher.state().sheets.find(s => s.id === "hero-00a").hp, 20);
   assert.equal("monsterCombatRolls" in one.state(), false, "players are not sent the DM's attack rolls");
 });
+
+test("the Armor Class of a monster's attack: the sheet's plus effects, a typed base plus effects once, or a typed final AC as it is", async t => {
+  const f = await fixture(t, { configuration: null });
+  await f.dm({ type: "add", name: "Banshee", kind: "monster", map: HALL, x: 0.5, y: 0.2, hpMax: 45, url: "" });
+  await f.sync(f.watcher);
+  const ghost = f.token("Banshee").id;
+  await f.dm({ type: "effectApply", tokenId: f.token("Hero B").id, effect: { id: "sof", name: "Shield of Faith", operations: [{ kind: "add", stat: "ac", value: 2 }] } });
+  const attack = async extra => { await f.dm({ type: "monsterCombatRoll", map: HALL, tokenId: ghost, sheetId: "hero-00b", ...extra }); await f.sync(f.watcher);
+    const r = f.watcher.state().monsterCombatRolls.at(-1), line = f.watcher.messages.filter(m => m.type === "chat" && m.entry.roll && / vs Hero B /.test(m.entry.label)).at(-1).entry;
+    return { r, line }; };
+  const seen = async (extra, ac, mode, reason) => {
+    const { r, line } = await attack(extra);
+    assert.deepEqual([r.ac, r.acMode, r.acReason], [ac, mode, reason], JSON.stringify(extra));
+    assert.equal(r.hit, r.attack.nat === 20 || (r.attack.nat !== 1 && r.attack.total >= ac));
+    assert.equal(line.label, `Banshee vs Hero B (AC ${ac})`);
+    assert.ok(line.why.endsWith(reason), "the DM's chat line gives the AC used and why");
+    assert.equal(line.secret, true);
+  };
+  await seen({}, 16, "sheet", "AC 14 from the sheet → 16: effect Shield of Faith");
+  await seen({ acMode: "sheet", ac: 30 }, 16, "sheet", "AC 14 from the sheet → 16: effect Shield of Faith");
+  await seen({ acMode: "base", ac: 12 }, 14, "base", "AC 12 typed as the base → 14: effect Shield of Faith");
+  await seen({ acMode: "final", ac: 18 }, 18, "final", "AC 18 typed as the final AC (effects not added)");
+  // an older request with an AC and no mode: the AC is the base, as before
+  await seen({ ac: 12 }, 14, "base", "AC 12 typed as the base → 14: effect Shield of Faith");
+  assert.equal(f.watcher.state().monsterCombatRolls.at(-1).why, "AC 12 → 14: effect Shield of Faith");
+  for (const bad of [{ acMode: "final" }, { acMode: "base" }, { acMode: "cover", ac: 12 }, { acMode: "final", ac: 101 }])
+    assert.equal((await f.action({ type: "monsterCombatRoll", map: HALL, tokenId: ghost, sheetId: "hero-00b", ...bad }))[0], 400, JSON.stringify(bad));
+});

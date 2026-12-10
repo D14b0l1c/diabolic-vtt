@@ -35,14 +35,14 @@ test("the DM puts an effect on a hero: announced, shown with source, target and 
   const f = await table(t);
   const { one, two } = await f.players();
   assert.deepEqual(await put(f, "Hero A", bless(), { sourceId: f.token("Hero B").id }), [200, { message: "Bless is on Hero A." }]);
-  assert.ok(said(f).includes("Hero A: Bless (10 rounds, from Hero B)."));
+  assert.ok(said(f).includes("Hero A: Bless (from Hero B)."), "the line players read names it and its source, not its duration");
   const [e] = active(f);
   assert.deepEqual([e.name, e.target, e.source, e.duration, e.roundsLeft, e.tokenId], ["Bless", "Hero A", "Hero B", "10 rounds", 10, f.token("Hero A").id]);
   assert.deepEqual(fx(f).numbers[f.token("Hero A").id].rolls, { attack: { bonus: 1, mode: null }, save: { bonus: 1, mode: null } });
-  // the player of Hero A sees it on the hero; the other player is not sent it
+  // the player of Hero A sees the whole of it on the hero; the other player only its name on the token
   await f.sync(one, two);
-  assert.deepEqual(one.state().effects.active.map(x => [x.name, x.duration, x.roundsLeft]), [["Bless", "10 rounds", 10]]);
-  assert.equal(two.state().effects, undefined);
+  assert.deepEqual(one.state().effects.active.map(x => [x.name, x.duration, x.roundsLeft, x.source, x.does]), [["Bless", "10 rounds", 10, "Hero B", ["+1 to attack rolls", "+1 to saving throws"]]]);
+  assert.deepEqual(two.state().effects, { onTokens: { [f.token("Hero A").id]: ["Bless"] } });
   // a save and an attack get +1, said in plain words; a check does not
   const send = async a => { await post(f, a, one); await f.sync(f.watcher, one); };
   await send({ type: "roll", expr: "1d20+1", label: "Hero A: Wisdom save" });
@@ -149,6 +149,8 @@ test("effects the tabletop cannot run, conflicts and bad requests are refused in
   await refused({ id: "x", resource: { max: 1, recovery: "long-rest" }, operations: [{ kind: "add", stat: "ac", value: 1 }] }, /limited uses/);
   await refused({ id: "x", duration: { kind: "event", event: "concentration-end" }, operations: [{ kind: "add", stat: "ac", value: 1 }] }, /end of concentration/);
   await refused({ id: "x", operations: [{ kind: "script", code: "x" }] }, /not an effect the tabletop can use/);
+  // one operation the tabletop cannot run refuses the whole effect, with the ones it can
+  await refused({ id: "mixed", operations: [{ kind: "add", stat: "ac", value: 1 }, { kind: "add", stat: "damage", value: 2 }] }, /does not apply "add damage"/);
   await refused({ id: "<b>", operations: [{ kind: "add", stat: "ac", value: 1 }] }, /not an effect the tabletop can use/);
   await put(f, "Hero A", { id: "set-15", operations: [{ kind: "set", stat: "ac", value: 15 }] });
   await refused({ id: "set-18", operations: [{ kind: "set", stat: "ac", value: 18 }] }, /conflicts with an effect already there/);
@@ -190,8 +192,13 @@ test("a hidden token's effects are told to the DM only, and initiative is rolled
   const order = f.watcher.state().init[HALL].order, a = order.find(o => o.name === "Hero A");
   assert.equal(a.value, a.die + a.mod);
   assert.equal(a.mod, f.watcher.state().init[HALL].order.find(o => o.name === "Hero B").mod + 5, "the same sheets: +5 from Alert");
+  // the line the players read does not name the secret effect (its +5 is in the modifier); the DM is told on a line of its own
   const text = said(f).filter(s => /^Initiative: /.test(s)).at(-1);
-  assert.match(text, /Hero A \d+ \(d20 \d+\+\d+; \+5 effect Alert\)/);
+  assert.match(text, /Hero A \d+ \(d20 \d+\+\d+\)/);
+  assert.doesNotMatch(text, /Alert/);
+  assert.ok(said(f).includes("🔒 Hero A: Initiative: +5 effect Alert (secret, not shown to players)."));
+  await f.sync(one);
+  assert.doesNotMatch(one.raw, /Alert/, "nothing of either effect reaches the player");
 });
 
 test("effects are saved with the game, come back after a restart and a backup restore; an old game loads and saves unchanged", async t => {
@@ -242,4 +249,62 @@ test("a game saved before effects existed loads and is saved without an effects 
   // a campaign reset clears every effect and the record
   await f.dm({ type: "campaignReset" }); await f.sync(f.watcher);
   assert.equal("effects" in await f.saved(), false);
+});
+
+test("a secret effect still counts on a roll the players read, which never names it; the DM is told on a line of its own", async t => {
+  const f = await table(t);
+  const { one } = await f.players();
+  await put(f, "Hero A", { id: "curse", name: "Curse", operations: [{ kind: "add", stat: "saves", value: -2 }, { kind: "roll-mode", roll: "check", mode: "advantage" }] }, { secret: true });
+  const send = async a => { await post(f, a, one); await f.sync(f.watcher, one); };
+  await send({ type: "roll", expr: "1d20+1", label: "Hero A: Wisdom save" });
+  assert.deepEqual([lastRoll(f).roll.expr, lastRoll(f).why], ["1d20+1-2", undefined]);
+  assert.ok(said(f).includes("🔒 Hero A: Wisdom save: -2 effect Curse (secret, not shown to players)."));
+  // a secret advantage and a poisoned chip cancel: the line says "straight roll", never "disadvantage", and not why
+  await f.dm({ type: "update", id: f.token("Hero A").id, conds: ["poisoned"] });
+  await send({ type: "roll", expr: "1d20+2", label: "Hero A: Stealth" });
+  assert.deepEqual([lastRoll(f).roll.adv, lastRoll(f).why], [null, "straight roll"]);
+  // a public effect beside it is named, with its own number only
+  await put(f, "Hero A", bless());
+  await send({ type: "roll", expr: "1d20+1", label: "Hero A: Wisdom save" });
+  assert.deepEqual([lastRoll(f).roll.expr, lastRoll(f).why], ["1d20+1-1", "+1 effect Bless"]);
+  // the DM's own secret roll says it all
+  await f.dm({ type: "roll", expr: "1d20+1", label: "Hero A: Wisdom save", secret: true }); await f.sync(f.watcher);
+  assert.equal(lastRoll(f).why, "-2 effect Curse, +1 effect Bless");
+  // a save the DM asks for: the player's line does not name it either
+  await f.dm({ type: "encounterRequest", sheetId: "hero-00a", map: HALL, bonus: 1, dc: 10, kind: "save", ability: "wis", label: "Wisdom save" });
+  await f.sync(one);
+  const ask = one.state().encounterRolls[0];
+  await send({ type: "encounterRespond", id: ask.id });
+  assert.equal(lastRoll(f).why, "+1 effect Bless");
+  assert.ok(said(f).includes("🔒 Hero A: Wisdom save: -2 effect Curse (secret, not shown to players)."));
+  assert.doesNotMatch(one.raw, /Curse/, "nothing of the secret effect reaches the player");
+});
+
+test("the DM marks an effect public or secret; a secret one that replaces a public one is not named to the players", async t => {
+  const f = await table(t);
+  const { one, two } = await f.players();
+  await put(f, "Hero A", { id: "ward", name: "Ward", group: "ward", operations: [{ kind: "add", stat: "ac", value: 1 }] }, { secret: true });
+  const id = active(f)[0].instanceId;
+  await f.sync(one);
+  assert.equal(one.state().effects, undefined);
+  assert.deepEqual(await dm(f, { type: "effectSecret", instanceId: id, secret: false }), [200, { message: "Ward is now public: players who can see the token see its name." }]);
+  await f.sync(one, two);
+  assert.deepEqual(one.state().effects.active.map(e => [e.name, e.does]), [["Ward", ["+1 AC"]]]);
+  assert.deepEqual(two.state().effects.onTokens[f.token("Hero A").id], ["Ward"]);
+  assert.ok(said(f).includes("Hero A: Ward."), "made public, it is announced");
+  assert.deepEqual(await dm(f, { type: "effectSecret", instanceId: id, secret: false }), [200, { message: "Ward was already public." }]);
+  assert.deepEqual(await dm(f, { type: "effectSecret", instanceId: id, secret: true }), [200, { message: "Ward is now secret: only the DM is told of it." }]);
+  await f.sync(one, two);
+  assert.deepEqual([one.state().effects, two.state().effects], [undefined, undefined]);
+  assert.equal(active(f)[0].secret, true);
+  // public again, then replaced by a secret one: the players read "replaced by another effect"
+  await dm(f, { type: "effectSecret", instanceId: id, secret: false });
+  await put(f, "Hero A", { id: "ward-2", name: "Hidden Ward", group: "ward", stack: "replace", operations: [{ kind: "add", stat: "ac", value: 2 }] }, { secret: true });
+  await f.sync(one);
+  assert.ok(one.messages.some(m => m.type === "chat" && m.entry.text === "Ward on Hero A has ended: replaced by another effect."));
+  assert.doesNotMatch(one.raw, /Hidden Ward/);
+  assert.equal(fx(f).ended.at(-1).reason, "replaced by Hidden Ward", "the DM's record keeps the whole reason");
+  assert.equal(fx(f).ended.at(-1).tokenId, f.token("Hero A").id, "and the token it was on");
+  for (const bad of [{ instanceId: id, secret: "yes" }]) assert.equal((await f.action({ type: "effectSecret", ...bad }))[0], 400);
+  assert.equal(json(await post(f, { type: "effectSecret", instanceId: active(f)[0].instanceId, secret: false }, one))[0], 403);
 });
