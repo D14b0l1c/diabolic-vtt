@@ -486,10 +486,15 @@ test("equipment: the pickers list the catalog, and what is worn, wielded and att
   assert.deepEqual(rows.map(r => [r.name, r.kind, r.equipped, r.note]), [["Chain mail", "armor", false, "Carried, not in use."], ["Shield", "shield", false, "Carried, not in use."], ["Longsword", "weapon", true, ""], ["Leather", "armor", true, ""]]);
   assert.match(Q.rowsHtml(rows), /data-eq-equipped="2" checked> In hand/);
   assert.match(Q.summaryHtml(derived(b)), /<b>Armor Class 13<\/b><small>11 \(Leather\) \+ 2 \(Dexterity\)<\/small>/);
-  // gear is counted, light weapons stay two rows, javelins are counted
+  // gear is counted, light weapons stay two rows, javelins are counted. Two hands: with the longsword in one, the first
+  // handaxe takes the other and the rest start carried
   b = add(add(add(add(add(add(b, "gear", "rope-hempen-50-feet"), "gear", "rope-hempen-50-feet"), "weapon", "handaxe"), "weapon", "handaxe"), "weapon", "javelin"), "weapon", "javelin");
-  assert.deepEqual(b.equipment.slice(4), [{ id: "rope-hempen-50-feet", quantity: 2 }, { id: "handaxe" }, { id: "handaxe" }, { id: "javelin", quantity: 2 }]);
-  b = Q.setItem(b, 6, { offHand: true }, ctx).build;
+  assert.deepEqual(b.equipment.slice(4), [{ id: "rope-hempen-50-feet", quantity: 2 }, { id: "handaxe" }, { id: "handaxe", equipped: false }, { id: "javelin", equipped: false, quantity: 2 }]);
+  // taking the second handaxe in hand puts the longsword away, the first thing held in the list
+  const swap = Q.setItem(b, 6, { equipped: true }, ctx);
+  assert.equal(swap.warning, "A hero has two hands: Longsword is now carried, not held.");
+  assert.deepEqual(swap.build.equipment.map(e => e.equipped !== false), [false, false, false, true, true, true, true, false]);
+  b = Q.setItem(swap.build, 6, { offHand: true }, ctx).build;
   assert.deepEqual(derived(b).attacks.filter(a => a.name === "Handaxe").map(a => [a.damage, a.notes.includes("off hand")]), [["1d6+3", false], ["1d6", true]]);
   b = Q.setItem(b, 4, { quantity: 5 }, ctx).build;
   assert.deepEqual([b.equipment[4].quantity, Q.removeItem(b, 4).equipment.length, Q.setItem(b, 99, { equipped: true }, ctx).build], [5, 7, b]);
@@ -525,8 +530,29 @@ test("starting equipment: the first class's choices as drop-downs, added in one 
   assert.equal(kit.choices[1].options[0].items[0].choices.length, srd.weapons.filter(w => w.category === "martial").length);
   assert.match(Q.startingHtml(kit, []), /<select data-start="0"/);
   let b = Q.applyStarting(C.newBuild("fighter"), "fighter", [{ key: "a" }, { key: "a", picks: ["warhammer"] }, { key: "b" }, { key: "b" }], ctx);
-  assert.deepEqual(b.equipment, [{ id: "chain-mail" }, { id: "warhammer" }, { id: "shield" }, { id: "handaxe" }, { id: "handaxe" }, { id: "explorers-pack" }]);
+  // the warhammer and the shield fill both hands: the handaxes start carried
+  assert.deepEqual(b.equipment, [{ id: "chain-mail" }, { id: "warhammer" }, { id: "shield" }, { id: "handaxe", equipped: false }, { id: "handaxe", equipped: false }, { id: "explorers-pack" }]);
   assert.deepEqual([derived(b).ac.value, derived(b).attacks[0].name, derived(b).warnings.filter(w => w.code !== "armor-stealth").length], [18, "Warhammer", 0]);
+  // The Phase 1 acceptance case: battleaxe and shield, then the light crossbow. The crossbow (two-handed) starts carried and is
+  // not an attack; taking it in hand puts the battleaxe and the shield away, with a warning; Armor Class follows.
+  b = Q.applyStarting(C.newBuild("fighter"), "fighter", [{ key: "a" }, { key: "a", picks: ["battleaxe"] }, { key: "a" }, { key: "a" }], ctx);
+  assert.deepEqual(b.equipment.slice(0, 4), [{ id: "chain-mail" }, { id: "battleaxe" }, { id: "shield" }, { id: "crossbow-light", equipped: false }]);
+  let d = derived(b);
+  assert.deepEqual([d.ac.value, d.hands, d.attacks.map(a => a.name), d.warnings.filter(w => w.code === "hands-full")], [18, { used: 2, max: 2 }, ["Battleaxe", "Unarmed strike"], []]);
+  const crossbow = Q.setItem(b, 3, { equipped: true }, ctx);
+  assert.equal(crossbow.warning, "A hero has two hands: Battleaxe and Shield are now carried, not held.");
+  d = derived(crossbow.build);
+  assert.deepEqual([d.ac.value, d.hands.used, d.attacks.map(a => a.name)], [16, 2, ["Crossbow, light", "Unarmed strike"]]);
+  // a hero saved before the rule with all three marked held: the shield and the battleaxe stay, the crossbow is shown carried
+  const old = { ...b, equipment: [{ id: "chain-mail" }, { id: "battleaxe" }, { id: "crossbow-light" }, { id: "shield" }] };
+  d = derived(old);
+  assert.deepEqual([d.ac.value, d.attacks.map(a => a.name), d.warnings.filter(w => w.code === "hands-full").map(w => w.message)],
+    [18, ["Battleaxe", "Unarmed strike"], ["A hero has two hands: Crossbow, light is carried, not held (in hand: Shield, Battleaxe)"]]);
+  const oldRows = Q.rows(old, d, ctx);
+  assert.deepEqual([oldRows[2].equipped, oldRows[2].note], [false, "No free hand: carried, not held. Tick it to take it in hand instead."]);
+  assert.ok(C.steps(old, d, ctx).find(x => x.id === "equipment").warnings.length, "the equipment step says what to check");
+  // saving it marks the crossbow carried in the build; nothing is removed
+  assert.deepEqual(Q.settleHands(old, ctx).equipment, [{ id: "chain-mail" }, { id: "battleaxe" }, { id: "crossbow-light", equipped: false }, { id: "shield" }]);
   // a wizard: fixed spellbook, a focus chosen from the list
   const wiz = Q.applyStarting(C.newBuild("wizard"), "wizard", [{ key: "a" }, { key: "b", picks: ["arcane-focus-wand"] }, { key: "a" }], ctx);
   assert.deepEqual(wiz.equipment.map(e => e.id), ["quarterstaff", "arcane-focus-wand", "scholars-pack", "spellbook"]);

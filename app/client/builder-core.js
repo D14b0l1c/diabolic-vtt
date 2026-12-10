@@ -33,7 +33,7 @@
   };
   const WARNING_STEP = [[/^race-/, "race"], [/^(subclass-|multiclass-)/, "class"], [/^background-|^too-many-background/, "background"], [/^(asi-|feat-)/, "improvements"],
     [/^(skill-|too-many-skills|too-many-tools|expertise-)/, "skills"], [/^(too-many-options|option-|fighting-style-|invocation-)/, "options"], [/^hp-/, "hp"],
-    [/^(armor-|shield-|item-|too-many-attuned|not-attuned|attunement-|monk-armor|barbarian-heavy)/, "equipment"], [/^(spell-|too-many-cantrips|too-many-spells)/, "spells"]];
+    [/^(armor-|shield-|hands-|item-|too-many-attuned|not-attuned|attunement-|monk-armor|barbarian-heavy)/, "equipment"], [/^(spell-|too-many-cantrips|too-many-spells)/, "spells"]];
 
   const arr = v => (Array.isArray(v) ? v : []);
   const obj = v => (v && typeof v === "object" && !Array.isArray(v) ? v : {});

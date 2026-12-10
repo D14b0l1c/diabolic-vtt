@@ -343,7 +343,7 @@ test("the guided builder's save, in the page: the sheet sent carries the other s
   const state = { sheets: [{ ...opened, notes: "written on the phone", token: "/uploads/abc123-Hero.png", rev: 5, hp: 6 }] };
   const sent = [];
   const save = vm.runInNewContext("let B = start; function close() { B = null; }\n" + source.slice(start, end) + "\nsave", {
-    start: { sheet: opened, build: { marker: "new" }, isNew: false, rebuild: false }, C, SheetSync: Sync, state, structuredClone, confirm: () => true,
+    start: { sheet: opened, build: { marker: "new" }, isNew: false, rebuild: false }, C, Q: require("../client/builder-equipment.js"), data: { ctx: {} }, SheetSync: Sync, state, structuredClone, confirm: () => true,
     document: { querySelector: () => ({ value: "Hero" }) }, isDM: () => false, me: { name: "Player one" }, toast() {}, render() {},
     send: async a => { sent.push(JSON.parse(JSON.stringify(a))); return { ok: true, status: 204 }; },
   });

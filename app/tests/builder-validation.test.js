@@ -359,7 +359,10 @@ test("a sheet stored before these rules still loads: its bad overrides and numbe
   const sheet = { id: "x", level: 1e300, hp: null, hpMax: null, ac: null, build: plain(bad), rolls: {} };
   assert.equal(BuildSheet.repairStored(sheet, () => catalogs), true);
   assert.deepEqual([sheet.level, sheet.hp, sheet.hpMax, sheet.ac], [1, 12, 12, 18]);
-  assert.equal(BuildSheet.repairStored(sheet, () => { throw new Error("a sound sheet is not derived again"); }), false);
+  // a sound sheet is not derived again (the catalogs are read only to count its hands)
+  const before = plain(sheet);
+  assert.equal(BuildSheet.repairStored(sheet, () => catalogs), false);
+  assert.deepEqual(plain(sheet), before);
   assert.equal(BuildSheet.repairStored({ id: "y", level: 3 }, () => catalogs), false);
   assert.throws(() => BuildSheet.repairStored({ id: "z", build: { version: 9 } }, () => catalogs), /Unsupported character build/);
 });

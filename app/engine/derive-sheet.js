@@ -196,6 +196,41 @@ function resolveItem(raw,cat,warn){
  return out;
 }
 
+// ---- Hands (2014). A hero has two. A worn shield takes one; a weapon in hand takes one, or both when it has the two-handed
+// property (a bow or crossbow counts as two hands while it is held ready, a table simplification of "two hands when you attack
+// with it"). A versatile weapon held takes one; its two-handed attack is offered only while the other hand is empty. A counted
+// row (five javelins) is one weapon in one hand; ammunition, armour and other items take none. When more is marked as held
+// than two hands allow (a sheet saved before this rule, or a build sent by hand), worn shields keep their hand first, so Armor
+// Class does not change, then weapons in list order; the rest are treated as carried, not held, and a warning names them.
+// Nothing is removed from the list. Marks each item carried this way with handsFull; returns the hands used and the most.
+const HANDS=2;
+function handsFor(i){
+ if(i.kind==="shield")return 1;
+ if(i.kind==="weapon")return arr(i.weapon&&i.weapon.properties).includes("two-handed")?2:1;
+ return 0;
+}
+function fitHands(items,warn){
+ let used=0;const held=[],carried=[];
+ const order=[...items.filter(i=>i.kind==="shield"),...items.filter(i=>i.kind==="weapon")];
+ for(const i of order){
+  if(!i.equipped)continue;
+  const need=handsFor(i);
+  if(used+need<=HANDS){used+=need;held.push(i);continue;}
+  i.equipped=false;i.active=false;i.offHand=false;i.handsFull=true;carried.push(i);
+ }
+ if(carried.length)warn("hands-full","A hero has two hands: "+carried.map(i=>i.name).join(", ")+(carried.length>1?" are":" is")+" carried, not held (in hand: "+held.map(i=>i.name).join(", ")+")",{itemIds:carried.map(i=>i.id)});
+ return {used,max:HANDS};
+}
+
+// The hands each equipment entry needs and which entries have no free hand, counted as deriveSheet counts them, for the
+// builder and the server: {used, max, entries: [{name, need, held, over}]}, one entry per equipment entry in the same order.
+function heldHands(equipment,catalogs,custom){
+ const cat=indexCatalogs(obj(catalogs),obj(custom)),none=()=>{};
+ const list=arr(equipment).map(e=>resolveItem(e,cat,none));
+ const {used}=fitHands(list.filter(Boolean),none);
+ return {used,max:HANDS,entries:list.map(i=>i?{name:i.name,need:handsFor(i),held:i.equipped&&handsFor(i)>0,over:i.handsFull===true}:{name:"",need:0,held:false,over:false})};
+}
+
 // ---- Race. resolveRace is strict; here missing or surplus choices become
 // pending entries or warnings and the sheet is still derived.
 function neutralRace(id,subraceId,data){
@@ -340,6 +375,7 @@ function deriveSheet(input,catalogs){
  const race=resolveRace(core,build,cat,warn,pending);
  const background=resolveBackground(core,build,cat,warn,pending);
  const items=arr(build.equipment).map(e=>resolveItem(e,cat,warn)).filter(Boolean);
+ const hands=fitHands(items,warn);
  const attunedItems=items.filter(i=>i.attuned);
  const attunementWarnings=[];
  if(attunedItems.length>MAX_ATTUNED)attunementWarnings.push({code:"too-many-attuned",message:attunedItems.length+" attuned items, at most "+MAX_ATTUNED+" allowed"});
@@ -762,7 +798,7 @@ function deriveSheet(input,catalogs){
  for(const i of items.filter(x=>x.kind==="weapon"&&x.equipped)){
   const w=i.weapon,magicAttack=i.active?w.attackBonus:0,magicDamage=i.active?w.damageBonus:0;
   weaponLine({name:i.name,itemId:i.id,weapon:w,dice:w.damage,twoHanded:false,offHand:i.offHand,unarmed:false,magicAttack,magicDamage});
-  if(w.versatile&&!shield&&!i.offHand&&!offHandInUse)weaponLine({name:i.name+" (two-handed)",itemId:i.id,weapon:w,dice:w.versatile,twoHanded:true,offHand:false,unarmed:false,magicAttack,magicDamage});
+  if(w.versatile&&hands.used===1&&!i.offHand)weaponLine({name:i.name+" (two-handed)",itemId:i.id,weapon:w,dice:w.versatile,twoHanded:true,offHand:false,unarmed:false,magicAttack,magicDamage});
  }
  weaponLine({name:"Unarmed strike",itemId:null,weapon:{baseId:"unarmed-strike",category:null,kind:"melee",properties:[],range:null,damageType:"bludgeoning"},dice:"1",twoHanded:false,offHand:false,unarmed:true,magicAttack:0,magicDamage:0});
  const tier=SC.cantripTier(level);
@@ -899,7 +935,8 @@ function deriveSheet(input,catalogs){
   resistances:[...defenses.resistance].sort(),immunities:[...defenses.immunity].sort(),vulnerabilities:[...defenses.vulnerability].sort(),
   conditions,rollNotes,
   attunement:{used:attunedItems.length,max:MAX_ATTUNED,items:attunedItems.map(i=>i.id),warnings:attunementWarnings},
-  equipment:items.map(i=>({id:i.id,name:i.name,kind:i.kind,quantity:i.quantity,equipped:i.equipped,attuned:i.attuned,requiresAttunement:i.requiresAttunement,active:i.active,...(i.charges?{charges:i.charges}:{}),...(i.consumable?{consumable:true}:{})})),
+  equipment:items.map(i=>({id:i.id,name:i.name,kind:i.kind,quantity:i.quantity,equipped:i.equipped,attuned:i.attuned,requiresAttunement:i.requiresAttunement,active:i.active,...(i.handsFull?{handsFull:true}:{}),...(i.charges?{charges:i.charges}:{}),...(i.consumable?{consumable:true}:{})})),
+  hands,
   grants:fx.grants,limitedEffects:fx.limited,
   pending,warnings,overridden
  };
@@ -1014,7 +1051,7 @@ function toLegacySheet(derived,build){
   spellLines.push((lvl===0?"Cantrips":ordinal(lvl)+" level")+": "+names.join(", "));
  }
  const first=Object.values(sc.classes)[0]||sc.racial;
- const inventory=derived.equipment.map(i=>(i.quantity>1?i.quantity+" x ":"")+i.name+(i.attuned?" (attuned)":i.equipped?"":" (carried)"));
+ const inventory=derived.equipment.map(i=>(i.quantity>1?i.quantity+" x ":"")+i.name+(i.attuned?" (attuned)":i.equipped?"":i.handsFull?" (carried: no free hand)":" (carried)"));
  if(typeof b.inventoryNotes==="string")inventory.push(b.inventoryNotes);
  return {
   cls:text(derived.classes.map(c=>c.name+" "+c.level).join(" / "),40),
@@ -1038,5 +1075,5 @@ const effectTemplates={
  rage:()=>({id:"rage",stack:"unique",duration:{kind:"rounds",rounds:10},operations:[{kind:"grant",category:"ability",id:"rage"},...["bludgeoning","piercing","slashing"].map(damage=>({kind:"defense",damage,mode:"resistance"}))]}),
  mageArmor:()=>({id:"mage-armor",stack:"unique",duration:{kind:"event",event:"dismiss"},removeOn:["long-rest"],operations:[{kind:"grant",category:"spell",id:"mage-armor"}]})
 };
-return {deriveSheet,deriveLevelUp,toLegacySheet,rollBonuses,effectTemplates,OVERRIDES,cleanOverrides,cleanRaceCustom,cleanUses,SKILLS:{...SKILLS},CONDITIONS:Object.keys(CONDITIONS)};
+return {deriveSheet,deriveLevelUp,toLegacySheet,heldHands,HANDS,rollBonuses,effectTemplates,OVERRIDES,cleanOverrides,cleanRaceCustom,cleanUses,SKILLS:{...SKILLS},CONDITIONS:Object.keys(CONDITIONS)};
 });

@@ -212,7 +212,7 @@ Unless a row says otherwise, an action that is carried out saves the game, sends
 | `encounterRespond` | owner or DM | `id` | Rolls the requested check; the result goes to the DM. | 204; 400 |
 | `encounterCancel` | DM | `id` | Cancels a pending check request. | 204; 400 |
 | `encounterHP` | DM | `map`, `mode`, `amount`, `sheetId` or `tokenId` | Damages or heals one hero or monster token. | 204; 400 |
-| `sheet` | any (DM: `owner`, role) | `sheet`, `owner?` | Creates or replaces a whole sheet; a new hero's token goes on the map. | 204; 200 `{stale, id, rev, kept}` when stale; 400 at the sheet limit |
+| `sheet` | any (DM: `owner`, role) | `sheet`, `owner?` | Creates or replaces a whole sheet; a new hero's token goes on the map. | 204; 200 `{stale, id, rev, kept}` when stale; 400 at the sheet limit; 400 when the build holds more than two hands can (unless its equipment is unchanged from the stored sheet) |
 | `sheetPatch` | any (DM: owner and role fields) | `id`, `patch`, `owner?` | Applies only the changed sheet fields. | 204; 400 missing sheet or unknown field |
 | `sheetHp` | any | `id`, `mode`, `amount` | Damages or heals a sheet. | 204; 400 |
 | `sheetRest` | any | `id` | Long rest on a sheet; active effects on its hero that end on a long rest end. | 204; 400 missing sheet |
