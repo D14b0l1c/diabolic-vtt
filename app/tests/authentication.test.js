@@ -69,6 +69,15 @@ test("a session ends when idle too long and at its full age, and using it keeps 
   assert.equal(a.listSessions().length, 0);
 });
 
+test("asking whether a session is alive (an open screen) does not keep it alive; the full age always applies", () => {
+  const { a, c } = store({ idleMs: 2 * HOUR });
+  const { token, session } = a.login({ role: "dm", secret: "lantern and key" });
+  c.add(HOUR); assert.ok(a.sessionAlive(session.id));
+  c.add(HOUR); assert.equal(a.sessionAlive(session.id), null, "two hours with no request: ended");
+  assert.equal(a.verify(token), null);
+  assert.equal(a.sessionAlive("no-such-id"), null);
+});
+
 test("signing out, revoking one session, a player's sessions or all of them", () => {
   const { a } = store();
   const { code } = a.addPlayer("Brin");

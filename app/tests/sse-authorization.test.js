@@ -76,6 +76,12 @@ test("files: the campaign pack and uploads need a session; the DM's secret notes
   assert.equal((await s.req(MAP))[0], 401);
   assert.equal((await s.req(MAP, { cookie: brin.cookie }))[0], 200);
   assert.equal((await s.req("/content/Player%20Guide/Start.md", { cookie: brin.cookie }))[0], 200);
+  // the campaign's notes are the DM's, wherever they are; rulebooks and monster profiles too
+  for (const p of ["/content/Lairs/Crypt.md", "/books/rules.pdf", "/monster-profiles/x.json"]) assert.equal((await s.req(encodeURI(p), { cookie: brin.cookie }))[0], 403, p);
+  assert.match((await s.req("/content/Lairs/Crypt.md", { cookie: dm }))[1], /crypt/i);
+  // the sign-in records are never served, by any path
+  for (const p of ["/auth.json", "/uploads/../auth.json", "/uploads/..%2fauth.json", "/map-uploads/%2e%2e/auth.json"])
+    assert.ok(![200, 304].includes((await s.req(p, { cookie: dm }))[0]), p);
   const secret = await s.req("/content/DM%20Secrets/Plot.md", { cookie: brin.cookie });
   assert.equal(secret[0], 403); assert.ok(!String(secret[1]).includes("butler"));
   assert.match((await s.req("/content/DM%20Secrets/Plot.md", { cookie: dm }))[1], /butler/);

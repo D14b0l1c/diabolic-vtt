@@ -18,11 +18,12 @@ Set, in the server's environment (for Docker, the `environment:` of the service 
 | Variable | Needed | What it does |
 |---|---|---|
 | `AUTH_MODE=protected` | yes | turns sign-in on |
-| `DM_PASSPHRASE` | yes, 8 characters or more | the DM signs in with it |
+| `DM_PASSPHRASE` | yes, 8 characters or more (16 or more recommended) | the DM signs in with it |
 | `DM_NAME` | no (default `DM`) | the name the DM is signed in under |
 | `AUTH_SESSION_IDLE_HOURS` | no (default 12) | a session nobody used for this long ends |
 | `AUTH_SESSION_MAX_HOURS` | no (default 168, seven days) | no session lasts longer than this |
 | `AUTH_COOKIE_SECURE=1` | when served over HTTPS | the session cookie is sent over HTTPS only |
+| `AUTH_PLAYER_BOOKS=1` | no | players may open the mounted rulebooks (`/books/`); otherwise they are the DM's |
 | `TRUST_PROXY=1` | behind a reverse proxy only | the failed sign-in limits use the proxy's `X-Forwarded-For` address |
 
 The server refuses to start when `AUTH_MODE` is anything but `trusted` or `protected`, or when it is `protected` without a
@@ -50,7 +51,8 @@ To go back to the trusted table, remove `AUTH_MODE` (or set it to `trusted`) and
 | Who is the DM | the screen that asks (or gives `DM_PASSPHRASE` when set) | the DM's signed-in session only |
 | Who a player is | the name the screen types | the name of the signed-in session (the DM made their join code) |
 | Hero ownership | the honor system: any player may change any hero | a player changes only their own heroes and their heroes' companions |
-| Campaign files | anybody who can reach the server | any signed-in person; `content/DM Secrets/` the DM only |
+| Campaign files | anybody who can reach the server | players: the pictures (maps, tokens, monsters, the cover, uploaded maps and token pictures) and `content/Player Guide/`; every other campaign file (lair, monster, villain and NPC notes, `content/DM Secrets/`, room setups) and the monster profiles: the DM only |
+| Rulebooks (`/books/`) | anybody who can reach the server | the DM only, unless `AUTH_PLAYER_BOOKS=1` |
 | Saved game, backups, room setups, local AI | the DM's screen (connection) | the DM's session |
 | The page itself, health, version, API description | open | open (so the sign-in screen can load) |
 
@@ -64,8 +66,9 @@ What protected mode is built to stop, and how:
 | A player claims to be the DM (`role=dm`, `key=`, `x-role`, a body's `role`/`who`) | all ignored: the role and name come from the session |
 | A player uses another screen's connection id | a connection counts only for the session that opened it |
 | A player changes, damages, deletes or moves another player's hero or companion | `NOT_YOUR_CHARACTER` (403), decided on the server for every sheet and token action |
-| A player reads the DM's secret notes, the saved game or backups | DM-only routes and `content/DM Secrets/` answer 403 |
+| A player reads the DM's notes, the saved game or backups | a player may fetch only pictures and the player's guide from the campaign pack; notes anywhere in it, DM-only routes and rulebooks answer 403 |
 | Guessing join codes or the passphrase | 5 failures per account or 20 per address in 15 minutes, then 429 with `Retry-After`; codes are about 59 random bits |
+| Guessing `DM_PASSPHRASE` in trusted-table mode | 20 wrong passphrases from one address in 15 minutes and that address is connected as a player, without checking, until the window passes; its screen is told to wait and the server logs it once |
 | A stolen saved game or data folder | only hashes are kept: scrypt for join codes, SHA-256 for session tokens; the passphrase is never written anywhere |
 | Another web site making the browser act (CSRF) | the cookie is `SameSite=Strict`, and a changing request whose `Origin` or `Sec-Fetch-Site` names another site is refused (`CROSS_SITE`) |
 | A page script reading the session (XSS) | the cookie is `HttpOnly`; the token is never in a page's reach |
@@ -75,10 +78,16 @@ What protected mode is built to stop, and how:
 
 What it does **not** do:
 
-- **Encrypt traffic.** Plain HTTP carries the passphrase, codes and cookie in the clear. For anything beyond a private
-  network, put the game behind HTTPS (a reverse proxy, or an overlay network that encrypts) and set
-  `AUTH_COOKIE_SECURE=1`. Do not expose the server directly to the public internet.
-- **Hide rulebooks per person.** Mounted rulebooks (`/books/`) are open to every signed-in person.
+- **Encrypt traffic.** Plain HTTP carries the passphrase, codes and cookie in the clear, so plain HTTP is for a trusted
+  private network only. An untrusted deployment must be served over HTTPS (a reverse proxy, or an overlay network that
+  encrypts) with `AUTH_COOKIE_SECURE=1`. Do not expose the server directly to the public internet.
+- **Hide pictures per room.** A signed-in player may fetch any picture of the campaign pack by its address, including a
+  monster's they have not met yet; notes are never theirs. Finer, per-file rules need the campaign to say which files are
+  for players (a campaign manifest), which is later work.
+- **Choose rulebooks per player.** `AUTH_PLAYER_BOOKS=1` opens every mounted rulebook to every signed-in player.
+- **Keep the trusted-table passphrase out of addresses.** In trusted-table mode the page sends `DM_PASSPHRASE` as `key=` in
+  the event-stream address (a browser event stream cannot send headers), where it can reach browser history and proxy
+  logs. Programs should send the `x-dm-key` header; `key=` is deprecated and protected mode never uses it.
 - **Replace network access control.** Remove a departed player's network access as well.
 
 ## Chosen mechanism
@@ -91,12 +100,20 @@ What it does **not** do:
   reset.
 - **Sessions.** A random 256-bit token, kept by the browser in the `dvtt_session` cookie (`HttpOnly; SameSite=Strict;
   Path=/`, plus `Secure` with `AUTH_COOKIE_SECURE=1`), or sent by a program as `Authorization: Bearer <token>` (a sign-in with
-  `"bearer": true` answers the token). The server keeps only the token's SHA-256. A session ends after 12 idle hours, at
-  7 days whatever its use, on sign-out, when the DM ends it, or when the player's code is reset or removed. An open screen
-  counts as use; when its session ends it is sent `signedOut` and closed.
+  `"bearer": true` answers the token). The server keeps only the token's SHA-256. A session ends after 12 hours without a
+  request (an open screen that sends nothing does not keep it alive), at 7 days whatever its use, on sign-out, when the DM
+  ends it, or when the player's code is reset or removed. When it ends, its open screens are sent `signedOut` and closed
+  within a minute.
+- **Identity.** A player is their name: the DM makes it, it is unique without case, it is never the DM's, and it cannot be
+  renamed, so it is the immutable identity hero ownership is bound to (`owner` on a hero sheet). Removing a player does
+  not free their heroes; a player made again later under the same name gets them back, so the DM hands heroes over on
+  their sheets before reusing a name.
 - **Reconnecting.** The browser's event stream reconnects with the same cookie, also after a server restart: sessions and
   codes are kept in `auth.json` in the data folder (hashes only, file mode 600), never in the saved game, its backups or
   exports.
+- **Decided** with the project's design review (owner approved recommendation, 2026-12-10): per-player join codes over a shared
+  password; 12 hour idle and 7 day limits; the trusted-table passphrase limit; notes, rulebooks and monster profiles the DM's;
+  unlisted routes closed; HTTPS for any untrusted deployment.
 - **Authorization.** `app/engine/authorization.js` holds one table of what every route needs (`public`, `player` or `dm`)
   and decides each request in protected mode before any route runs, the event stream included. Inside `POST /api/action`,
   the existing DM-only action list still applies, and a hero-ownership check runs for every action on a sheet or token.

@@ -15,6 +15,7 @@
 const MODES = Object.freeze(["trusted", "protected"]);
 const NEEDS = Object.freeze(["public", "player", "dm"]);
 const RANK = { public: 0, player: 1, dm: 2 };
+const PICTURE = /\.(png|jpe?g|webp|gif)$/i; // the pictures a player's page shows
 
 // The table. Each row: a path (exact) or prefix (ends with "/"), the methods it covers (none: all), and the need.
 // The first row that matches wins, so narrower rows come before wider ones. Paths are as the server sees them after the
@@ -53,13 +54,16 @@ const ROUTES = Object.freeze([
   { path: "/api/v1/game/state", need: "dm" },
   { path: "/api/v1/game/backups", need: "dm" },
   { prefix: "/api/v1/game/backups/", need: "dm" },
-  // files. The DM's secret notes are the DM's; the rest of the campaign pack, uploads and rulebooks need a signed-in person.
-  { prefix: "/content/DM Secrets/", need: "dm" },
-  { prefix: "/content/", need: "player" },
+  // files. A player's page fetches only pictures from the campaign pack (maps, tokens, monsters, the cover) and the player's
+  // guide; every other campaign file (lair, monster, villain and NPC notes, DM Secrets, room setups) is the DM's, wherever it
+  // is. Uploaded maps and token pictures are pictures. Rulebooks are the DM's unless the DM opens them to players
+  // (AUTH_PLAYER_BOOKS=1). Monster profiles are only read by the DM's monster panel.
+  { prefix: "/content/Player Guide/", need: "player" },
+  { prefix: "/content/", need: p => (PICTURE.test(p) && !p.startsWith("/content/DM Secrets/") ? "player" : "dm") },
   { prefix: "/map-uploads/", need: "player" },
   { prefix: "/uploads/", need: "player" },
-  { prefix: "/books/", need: "player" },
-  { prefix: "/monster-profiles/", need: "player" },
+  { prefix: "/books/", need: (p, o) => (o.playerBooks ? "player" : "dm") },
+  { prefix: "/monster-profiles/", need: "dm" },
   { prefix: "/srd/", need: "public" },      // the free rules (CC BY 4.0)
   { prefix: "/engine/", need: "public" },   // program code the page loads
   { prefix: "/letter/", need: "public" },   // a drawn letter, no game data
@@ -67,11 +71,12 @@ const ROUTES = Object.freeze([
 
 // What a path needs. An /api/ path not in the table is the DM's (a route added later is closed until it is placed in the table);
 // any other path is the page's own file (index.html, app.js, style.css...) and is public, so the sign-in screen can load.
-function requirement(method, p) {
+// options.playerBooks: the DM opened the rulebooks to players (AUTH_PLAYER_BOOKS=1).
+function requirement(method, p, options = {}) {
   const m = String(method || "GET").toUpperCase(), path = String(p || "/");
   for (const r of ROUTES) {
     if (r.methods && !r.methods.includes(m)) continue;
-    if (r.path ? path === r.path : path.startsWith(r.prefix)) return r.need;
+    if (r.path ? path === r.path : path.startsWith(r.prefix)) return typeof r.need === "function" ? r.need(path, options) : r.need;
   }
   return path.startsWith("/api/") ? "dm" : "public";
 }
@@ -96,8 +101,8 @@ function decide({ mode = "trusted", need, principal = null } = {}) {
 }
 
 // A request in one call: the path as it came in, its method, the mode and the principal.
-function check({ mode, method, path, principal }) {
-  return decide({ mode, principal, need: requirement(method, routePath(path)) });
+function check({ mode, method, path, principal, options }) {
+  return decide({ mode, principal, need: requirement(method, routePath(path), options) });
 }
 
 // Hero ownership. A hero sheet (no role) is its owner's; a companion (an npc with companionOf) is its hero's owner's; the DM
@@ -113,7 +118,10 @@ function controlsSheet(principal, sheet, heroOf = () => null) {
 }
 
 // The table as rows for the docs and the tests: [path or prefix*, need].
-function matrix() { return ROUTES.map(r => [r.path || r.prefix + "*", r.need]); }
+function matrix() {
+  const say = { "/content/": "player for pictures, dm for everything else", "/books/": "dm (player with AUTH_PLAYER_BOOKS=1)" };
+  return ROUTES.map(r => [r.path || r.prefix + "*", typeof r.need === "function" ? say[r.prefix] : r.need]);
+}
 
 // AUTH_MODE as written: unset or empty is trusted. A value that is neither mode is an error, never a quiet fall back to the
 // open mode (a mistyped "protected" must not leave the game open).

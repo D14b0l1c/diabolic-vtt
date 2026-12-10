@@ -137,14 +137,12 @@ function create(options = {}) {
     return view(s);
   }
 
-  // A session by its id, for an open event stream: an open screen is in use, so this also keeps it alive. null: it has ended.
-  function touchSession(id) {
+  // A session by its id, for an open event stream: it is still alive, or null. Asking does not keep it alive: an open screen
+  // that sends nothing reaches the idle limit like any other, and the full age always applies.
+  function sessionAlive(id) {
     for (const [k, s] of sessions) {
       if (s.id !== id) continue;
-      const t = now();
-      if (expired(s, t)) { sessions.delete(k); onChange("session"); return null; }
-      s.lastSeen = t;
-      if (t - s.reported >= o.touchMs) { s.reported = t; onChange("touch"); }
+      if (expired(s)) { sessions.delete(k); onChange("session"); return null; }
       return view(s);
     }
     return null;
@@ -224,7 +222,7 @@ function create(options = {}) {
     prune();
   }
 
-  return { login, verify, touchSession, logout, addPlayer, resetCode, removePlayer, listPlayers, listSessions, revokeSession, revokeName, revokeAll,
+  return { login, verify, sessionAlive, logout, addPlayer, resetCode, removePlayer, listPlayers, listSessions, revokeSession, revokeName, revokeAll,
     toJSON, load, dmName, dmConfigured: !!dmPassphrase, options: Object.freeze({ idleMs: o.idleMs, maxAgeMs: o.maxAgeMs }) };
 }
 

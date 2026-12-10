@@ -31,6 +31,7 @@ async function game(t, { mode = "protected", env = {} } = {}) {
   fs.writeFileSync(path.join(content, "Lairs", "images", "00 Start map.png"), picture(1000, 1000));
   fs.writeFileSync(path.join(content, "DM Secrets", "Plot.md"), "# The secret\nThe butler did it.\n");
   fs.writeFileSync(path.join(content, "Player Guide", "Start.md"), "# Welcome\n");
+  fs.writeFileSync(path.join(content, "Lairs", "Crypt.md"), "# The crypt\nThe ghoul hides behind the altar.\n");
   const s = server(t, { root, data, content, books: path.join(data, "no-books"), env: mode === "protected" ? { AUTH_MODE: "protected", DM_PASSPHRASE: PASS, ...env } : { AUTH_MODE: "", ...env } });
   Object.assign(s, { root, data, content, authFile: path.join(data, "auth.json"), stateFile: path.join(data, "state.json") });
 

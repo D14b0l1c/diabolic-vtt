@@ -104,6 +104,8 @@ function connect() {
     // joined as the DM but connected as a player: the game asks for the DM passphrase. Ask once more, or go back to the join screen.
     if (m.type === "hello" && me.role === "dm" && m.you && m.you.dm === false) {
       es.close();
+      // too many wrong passphrases from this device: the server is not checking for a while, so asking again would not help
+      if (m.you.dmKeyWait) { sessionStorage.removeItem("dvtt-dm-key"); alert(`Too many wrong DM passphrases. Wait ${Math.ceil(m.you.dmKeyWait / 60)} minutes and try again.`); location.href = location.pathname; return; }
       const typed = prompt(key ? "That DM passphrase is not right. Try again:" : "This game asks for the DM passphrase:");
       if (typed) { sessionStorage.setItem("dvtt-dm-key", typed); return connect(); }
       sessionStorage.removeItem("dvtt-dm-key"); location.href = location.pathname; return;

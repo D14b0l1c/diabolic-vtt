@@ -20,12 +20,16 @@ fails when a route or an action type is missing here, so a new one is documented
 - **Who is the DM**: a screen is the DM when it joined `/api/events` with `role=dm`. When the server was started with the
   `DM_PASSPHRASE` environment variable, the screen must also give it (`key=` in the address or the `x-dm-key` header);
   without it the screen is connected as a player and its `hello.you.dm` is `false`. The passphrase is never saved or sent
-  to a screen.
+  to a screen. After 20 wrong passphrases from one address in 15 minutes, that address is connected as a player without
+  checking until the window passes, and its `hello.you` carries `dmKeyWait` (seconds). `key=` is deprecated (it can reach
+  browser history and logs); programs send `x-dm-key`.
 - **Protected mode** (`AUTH_MODE=protected`; see [the security model](security-model.md)): everybody signs in first
   (`/api/auth/...` below) and every route is checked on the server against the table in `app/engine/authorization.js`
   before it runs. Open to anybody: the sign-in routes, `/api/health`, `/api/version`, `/api/openapi.json`, `/api/docs`, the
   page's own files, `/engine/...`, `/srd/...` and `/letter/...`. Everything else needs a session (the `dvtt_session` cookie,
-  or `Authorization: Bearer <token>`); every route marked *DM connection* here needs the DM's session. Refusals are JSON:
+  or `Authorization: Bearer <token>`); every route marked *DM connection* here needs the DM's session. Of the files, a
+  player may fetch the campaign pack's pictures, `/content/Player Guide/...`, `/map-uploads/...` and `/uploads/...`; every
+  other `/content/...` file, `/monster-profiles/...` and `/books/...` (unless `AUTH_PLAYER_BOOKS=1`) are the DM's. Refusals are JSON:
   **401** `AUTH_REQUIRED` (nobody signed in, or the session ended), **403** `DM_REQUIRED` (a player), **403**
   `NOT_YOUR_CHARACTER` (a player acting on another player's hero or companion), **403** `CROSS_SITE` (a changing request
   another site's page sent). The role and name of a screen and of an action are the session's; the `role`, `name`, `key`,

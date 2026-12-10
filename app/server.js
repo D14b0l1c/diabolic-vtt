@@ -81,6 +81,7 @@ fs.mkdirSync(BACKUPS, { recursive: true });
 // protected without a DM passphrase of 8 characters or more, stops the server: a mistake never leaves a protected game open.
 const AUTH_MODE = (() => { try { return Authorization.mode(process.env.AUTH_MODE); } catch (e) { console.error(e.message); process.exit(1); } })();
 const PROTECTED = AUTH_MODE === "protected";
+const AUTH_OPTIONS = { playerBooks: process.env.AUTH_PLAYER_BOOKS === "1" }; // rulebooks are the DM's unless opened to players
 if (PROTECTED && String(process.env.DM_PASSPHRASE || "").length < 8) { console.error("AUTH_MODE=protected needs DM_PASSPHRASE, 8 characters or more."); process.exit(1); }
 // Sign-in records (join-code hashes and session-token hashes, never the codes or tokens): a file of their own beside the saved
 // game, never in it, so saved-game backups and exports never carry them. Written only in protected mode.
@@ -3811,12 +3812,26 @@ function mapDM(req) {
 // DM_PASSPHRASE (optional): when set, a screen joins as the DM only with the passphrase (x-dm-key header or key= in the
 // address); without it the screen is connected as a player. Unset: whoever asks to be the DM is (the honor system).
 // Compared in constant time; never saved, never sent to a screen.
+// Wrong passphrases are limited per address: after 20 in 15 minutes that address is connected as a player, without checking,
+// until the window passes (req.dmKeyWait says how long, for the screen's hello), and that is logged once per address and window.
+// No passphrase given is not a guess (the page connects once without one before it asks).
+const dmKeyGuesses = Authentication.createLimiter({ max: 20, windowMs: 15 * 60e3 }), dmKeyWarned = new Set();
 function dmKeyAccepted(req, url) {
   const want = process.env.DM_PASSPHRASE;
   if (!want) return true;
   const given = req.headers["x-dm-key"] || url.searchParams.get("key") || "";
+  if (!given) return false;
+  const address = remoteAddress(req), wait = dmKeyGuesses.wait(address);
+  if (wait) {
+    req.dmKeyWait = Math.ceil(wait / 1000);
+    if (!dmKeyWarned.has(address)) { dmKeyWarned.add(address); console.warn("Too many wrong DM passphrases from " + address + ": connected as a player for " + req.dmKeyWait + " s."); }
+    return false;
+  }
+  dmKeyWarned.delete(address);
   const h = v => crypto.createHash("sha256").update(String(v)).digest();
-  return crypto.timingSafeEqual(h(given), h(want));
+  const ok = crypto.timingSafeEqual(h(given), h(want));
+  if (!ok) dmKeyGuesses.fail(address);
+  return ok;
 }
 // ---------- protected mode: hero ownership, sign-in routes, ended sessions ----------
 // A player's action on a character must be on one of their own: their hero, or their hero's companion (engine/authorization.js
@@ -3848,8 +3863,9 @@ function endStreams(sessionIds) {
   for (const c of [...clients]) if (c.sessionId && ended.has(c.sessionId)) { try { send(c, { type: "signedOut" }); c.res.end(); } catch {} clients.delete(c); any = true; }
   if (any) presence();
 }
-// An open screen keeps its session alive; one whose session has ended (it expired, or ended in another way) is closed. Each minute.
-if (auth) setInterval(() => { endStreams([...clients].filter(c => c.sessionId && !auth.touchSession(c.sessionId)).map(c => c.sessionId)); }, 60e3).unref();
+// A screen whose session has ended (idle too long, at its full age, or ended in another way) is closed. Each minute. An open
+// screen does not keep its session alive by itself: only requests do (an action, a picture, a reconnect).
+if (auth) setInterval(() => { endStreams([...clients].filter(c => c.sessionId && !auth.sessionAlive(c.sessionId)).map(c => c.sessionId)); }, 60e3).unref();
 // /api/auth/...: the sign-in routes. The route gate has already let only the DM through to players and sessions.
 function authRoute(req, res, p) {
   const json = (status, out, headers = {}) => { res.writeHead(status, { "Content-Type": "application/json", "Cache-Control": "no-store", ...headers }); res.end(JSON.stringify(out)); };
@@ -4036,7 +4052,7 @@ function route(req, res, url, p) {
   // Protected mode: what the route needs (engine/authorization.js), decided here for every request before any route runs, the
   // event stream included. Trusted mode skips this: the routes keep their own checks, as before.
   if (PROTECTED) {
-    const d = Authorization.decide({ mode: AUTH_MODE, need: Authorization.requirement(req.method, p), principal: principalOf(req) });
+    const d = Authorization.decide({ mode: AUTH_MODE, need: Authorization.requirement(req.method, p, AUTH_OPTIONS), principal: principalOf(req) });
     if (!d.ok) return fail(res, d.status, d.code, d.message);
     if (!sameSite(req)) return fail(res, 403, "CROSS_SITE", "That request came from another site.");
   }
@@ -4059,7 +4075,7 @@ function route(req, res, url, p) {
     // which only this screen is told and which it sends back with its hero choice
     const maps = visionMaps(); explore(maps);
     const sight = sightFor(c, maps);
-    send(c, { type: "hello", you: { name: c.name, connection: c.id, dm: c.dm }, catalog: catalogFor(c), state: { ...viewFor(c, sight), chat: chatHistory(c, sight) } });
+    send(c, { type: "hello", you: { name: c.name, connection: c.id, dm: c.dm, ...(req.dmKeyWait ? { dmKeyWait: req.dmKeyWait } : {}) }, catalog: catalogFor(c), state: { ...viewFor(c, sight), chat: chatHistory(c, sight) } });
     clients.add(c); presence(); req.on("close", () => { clients.delete(c); presence(); }); return;
   }
   const lt = p.match(/^\/letter\/([A-Z0-9_])-(\d{1,3})\.svg$/);

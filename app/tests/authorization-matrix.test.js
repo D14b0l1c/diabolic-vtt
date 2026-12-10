@@ -30,12 +30,20 @@ const MATRIX = [
   ["/api/catalog", 401, 200, 200],
   ["/api/rules-catalog", 401, 200, 200],
   ["/api/upload", 401, 200, 200],
-  ["/content/maps/hall.png", 401, 200, 200],
+  ["/content/Lairs/images/00 Start map.png", 401, 200, 200],
+  ["/content/Monsters/images/Ghoul.JPG", 401, 200, 200],
   ["/content/Player Guide/Start.md", 401, 200, 200],
   ["/content/DM Secrets/Plot.md", 401, 403, 200],
+  ["/content/DM Secrets/villain.png", 401, 403, 200],
+  ["/content/Lairs/Crypt.md", 401, 403, 200],
+  ["/content/Monsters/Ghoul.md", 401, 403, 200],
+  ["/content/Villain/Plan.md", 401, 403, 200],
+  ["/content/content/map-configs/hall.json", 401, 403, 200],
+  ["/content/room-scenes.json", 401, 403, 200],
   ["/map-uploads/x.png", 401, 200, 200],
   ["/uploads/x.png", 401, 200, 200],
-  ["/books/x.pdf", 401, 200, 200],
+  ["/books/x.pdf", 401, 403, 200],
+  ["/monster-profiles/ghoul.json", 401, 403, 200],
   ["/api/auth/players", 401, 403, 200],
   ["/api/auth/players/reset", 401, 403, 200],
   ["/api/auth/sessions", 401, 403, 200],
@@ -58,6 +66,13 @@ const MATRIX = [
 test("protected mode: every route answers nobody, a player and the DM as the table says", () => {
   for (const [p, nobody, player, dm] of MATRIX)
     assert.deepEqual([ask(p, NOBODY), ask(p, PLAYER), ask(p, DM)], [nobody, player, dm], p);
+});
+
+test("rulebooks: the DM's unless opened to players with AUTH_PLAYER_BOOKS=1", () => {
+  const open = { playerBooks: true };
+  assert.equal(Authz.check({ mode: "protected", method: "GET", path: "/books/x.pdf", principal: PLAYER, options: open }).ok, true);
+  assert.equal(Authz.check({ mode: "protected", method: "GET", path: "/books/x.pdf", principal: NOBODY, options: open }).status, 401);
+  assert.equal(Authz.check({ mode: "protected", method: "GET", path: "/books/x.pdf", principal: PLAYER }).status, 403);
 });
 
 test("trusted mode lets everything through to the routes' own checks, as before", () => {
@@ -108,5 +123,6 @@ test("every route server.js answers has a row of its own or is covered by the DM
 test("the matrix lists every row for the docs", () => {
   const rows = Authz.matrix();
   assert.equal(rows.length, Authz.ROUTES.length);
-  assert.deepEqual(rows.find(r => r[0] === "/content/DM Secrets/*"), ["/content/DM Secrets/*", "dm"]);
+  assert.deepEqual(rows.find(r => r[0] === "/content/*"), ["/content/*", "player for pictures, dm for everything else"]);
+  assert.ok(rows.every(r => typeof r[1] === "string"));
 });

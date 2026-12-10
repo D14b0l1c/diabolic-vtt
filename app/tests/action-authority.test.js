@@ -209,3 +209,14 @@ test("protected: a player changes their own hero and makes a new one under their
   assert.equal((await s.act(dm, { type: "sheetHp", id: "hero-rowan", mode: "damage", amount: 2 }))[0], 204);
   assert.equal((await sheetOf("hero-rowan")).hp, 18);
 });
+
+test("trusted mode with DM_PASSPHRASE: after 20 wrong passphrases from one address it is a player for a while, and is told", async t => {
+  const s = await guarded(t, "lantern and key");
+  for (let i = 0; i < 20; i++) assert.equal((await s.hello("role=dm&name=Test%20DM&key=wrong" + i)).you.dm, false);
+  const held = await s.hello("role=dm&name=Test%20DM&key=" + encodeURIComponent("lantern and key"));
+  assert.equal(held.you.dm, false, "even the right passphrase waits");
+  assert.ok(held.you.dmKeyWait > 0 && held.you.dmKeyWait <= 900);
+  // no passphrase at all is not a guess, and a player is not affected
+  assert.equal((await s.hello("role=player&name=Player%20One")).you.dm, false);
+  assert.ok(!("dmKeyWait" in (await s.hello("role=player&name=Player%20One")).you));
+});
