@@ -87,3 +87,36 @@ Keep both dice systems; they do different jobs. The d20 + d10 roll decides **whi
 ## Plot-critical protection
 
 Random rolls decide what ordinary searching turns up, never whether the campaign can be completed. [[The Codex of the Five Realms]], the five relic manuscripts, [[The Architects of the Sacred Star]] and any knowledge the final resolution needs also have guaranteed routes: their district or location, [[Eldrivar]], guardian rewards, or a targeted search.
+
+## Restricted Archives access
+
+Established (owner-approved 2026-12-10); one shared system for all five restricted manuscripts. **Restricted Archives** is the location's name; **Forbidden Archives** stays as its historical alias in older notes.
+
+| Step | Requirement |
+|---|---|
+| 1 — Discovery | Find the Restricted Archives through the Library directory, ancient inscriptions or [[Eldrivar]]'s guidance |
+| 2 — Understanding | Learn the collection holds dangerous magical knowledge |
+| 3 — Preparation | Receive Eldrivar's instruction or study the inscriptions of the entrance ward |
+| 4 — Opening | Resolve the entrance ward (below) |
+| 5 — Exploration | Search the shelves and deal with any threats present |
+
+**Entrance ward.** 10 minutes out of combat: DC 15 Intelligence (Arcana), Intelligence (Religion) or Intelligence (Investigation). Failure leaves the ward closed but never locks the collection; try another approach or ask Eldrivar. **Guaranteed route:** 30 minutes of Eldrivar's instruction, then open it correctly with no check (his exhausted magic does not stop him explaining it). No guardian defeat, class or manuscript mastery is needed just to open it, though creatures and hazards inside still need handling.
+
+**Rolling a restricted book early.** If the discovery roll names a restricted manuscript before the Archives are open, it becomes a catalog reference: the book is *located but inaccessible*. Once the Archives open, a targeted 30-minute search retrieves it without rolling again. Only examining the physical book or an authenticated copy completes Stage I.
+
+**Reading risk.** Finding, reading, studying, practicing and mastering a restricted manuscript carry no inherent penalty, curse, corruption or alignment change. Disturbing an *actively enchanted* manuscript (such as [[The Inversion of Virtue]] on first discovery) before its ward is safely released triggers one Library of Whispers event, once only, not for every later reader. The same rule covers all five restricted books unless one states a different, clearly disclosed risk.
+
+### Legendary reward standard
+
+| Feature | Standard |
+|---|---|
+| Stage III DC | 16–18 |
+| Skill reward | One proficiency or the narrow lore fallback |
+| Stage IV | An advanced spell or a unique bounded non-spell ability |
+| Higher-level spells | Level gate no earlier than full-caster progression (level 5 spell at character level 9) |
+| Stage V permanent | One +1 ability increase |
+| Stage V prepared | A substantial specialized ability with explicit limits |
+| Eligibility | No class, race, subrace or caster prerequisite |
+| Plot knowledge | Always reachable by other routes |
+| Limits | Existing preparation slots and casting budget unchanged |
+

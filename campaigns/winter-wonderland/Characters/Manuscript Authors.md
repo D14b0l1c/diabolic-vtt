@@ -26,3 +26,6 @@
 | Velathrien, the Chronicler of Wandering Souls | [[Spirits Beyond the Veil]] |
 | Aeroveth, the Listener of Distant Songs | [[The Beasts of the Howling Winds]] |
 | Ignatheris, the Chronicler of Sacred Embers | [[Children of the Eternal Flame]] |
+| Dhoravell, the Keeper of the Bronze Foundry | [[Constructs of the Golden Kingdom]] |
+| Neralveth, the Watcher of the Silent Springs | [[Creatures of the Frozen Depths]] |
+| Veyrathis, the Scholar of the Fractured Soul | [[The Inversion of Virtue]] |

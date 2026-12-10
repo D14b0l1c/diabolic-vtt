@@ -54,6 +54,18 @@ Bestiary: *Creatures of the Frozen Depths*
 | Ice Revenants | Magical hatred |
 | **Crysalith, the Heartless** (guardian) | Turns allies against one another |
 
+## Guardian titles (established, owner-approved 2026-12-10)
+
+| Guardian | Historical title | Current title |
+|---|---|---|
+| Astravex | the Light of Eternity | the Hope Eater |
+| Vaeloria | the Eternal Melody | the Silent Song |
+| Ignarok | the Keeper of the Hearth | the Black Hearth |
+| Gildrath | the Guardian of Abundance | the Hoarder |
+| Crysalith | the Heart of Winter | the Heartless |
+
+Bestiaries: [[Spirits Beyond the Veil]], [[The Beasts of the Howling Winds]], [[Children of the Eternal Flame]], [[Constructs of the Golden Kingdom]], [[Creatures of the Frozen Depths]].
+
 ## Main bosses
 
 - [[Morvanna]] — perceived final boss

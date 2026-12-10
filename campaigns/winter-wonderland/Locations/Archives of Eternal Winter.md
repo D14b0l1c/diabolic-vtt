@@ -24,7 +24,7 @@ Since Santa's disappearance, parts of the library have become consumed by spirit
 | Bestiary Chambers | Creature knowledge and weaknesses | Moderate |
 | Hall of Sacred Relics | Knowledge of Santa's five items | High |
 | Head Elf's Study | Private research and historical clues | Low |
-| Forbidden Archives | Restricted magic and ancient curses | High |
+| Restricted Archives (historically the Forbidden Archives) | Restricted magic and ancient curses; access in [[Library Discovery Roll#Restricted Archives access]] | High |
 | Celestial Vault | [[Star of Hope]] and [[Astravex]] | Extreme |
 
 Proposed functional floor plan for the Library's playable battle map.
