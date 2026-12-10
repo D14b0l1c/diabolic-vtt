@@ -214,8 +214,9 @@ function placeAt(t, px, py) {
 function drawGrid() {
   const on = localStorage.getItem("dvtt-grid") !== "0", c = cell();
   $("#tokens").style.backgroundImage = on ? "linear-gradient(#0006 1px, transparent 1px), linear-gradient(90deg, #0006 1px, transparent 1px)" : "none";
-  // The DM's choice of colour and strength for this map (grid-style.js). No choice: the line above, as it always was.
-  const box = $("#tokens").style, lines = (state.gridStyle || {})[viewMap()];
+  // The DM's choice of colour and strength for this map (grid-style.js). No choice: this screen's own default from Settings
+  // (ui-settings.js), and without one the line above, as it always was.
+  const box = $("#tokens").style, lines = (state.gridStyle || {})[viewMap()] || (typeof UiSettings === "object" ? UiSettings.gridDefault(localStorage, GridStyle) : null);
   let shift = 0;
   if (on && lines) try { const look = GridStyle.css(lines, c); box.backgroundImage = look.backgroundImage; shift = (1 - look.thickness) / 2; } catch {}
   const drawn = box.backgroundImage;

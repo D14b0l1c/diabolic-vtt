@@ -190,6 +190,18 @@
   </div>
   <aside>
     <header class="menu-head"><button id="menuHide" class="mini" title="Hide the menu">▶</button><b id="gtitle"></b><span class="who"><span id="me"></span> <button id="leave" class="mini">Leave</button></span></header>
+    <!-- this screen's own settings, kept in this browser only (ui-settings.js) -->
+    <details id="settingsBox">
+      <summary>Settings</summary>
+      <label>Text size <select id="setTextSize"><option value="normal">Normal</option><option value="large">Large</option></select></label>
+      <label><input type="checkbox" id="setReduceMotion"> Reduce motion</label>
+      <fieldset><legend>Grid lines on this screen</legend>
+        <label><input type="checkbox" id="setGridOn"> Show the grid</label>
+        <label><input type="checkbox" id="setGridCustom"> My own look where the DM chose none:</label>
+        <select id="setGridColour" aria-label="Default grid line colour"></select> <select id="setGridStrength" aria-label="Default grid line strength"></select>
+      </fieldset>
+      <button id="setOnline" class="mini dm-only" type="button">Manage players (Online)</button>
+    </details>
     <div class="room">Room: <b id="roomName"></b> <span id="clock"></span></div>
     <nav id="tabs">
       <button data-tab="party"><span class="dm-only">Party</span><span class="player-only">My hero</span></button>
@@ -575,6 +587,7 @@
 <script src="grid-style.js"></script>
 <script src="app.js"></script>
 <script src="panel-resize.js"></script>
+<script src="ui-settings.js"></script>
 <script src="grid-click-align.js"></script>
 <script src="grid-alignment.js"></script>
 <script src="ruler-core.js"></script>

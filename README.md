@@ -113,6 +113,8 @@ Then open `http://<this computer's IP>:30001`.
 
 **Panel widths:** on a wide screen, drag the inner edge of the menu or of the DM's scene panel (or focus it and use the arrow keys) to make it wider or narrower, between 240 pixels and 45% of the window. Each width is remembered in that browser; double-click the edge for the normal width. Phones keep their drawers.
 
+**Settings:** the **Settings** box under the menu header sets the text size (normal or large), reduce motion, and how grid lines look on this screen: show the grid, and a colour and strength of your own for maps the DM has not styled. The DM also gets a link to the **Online** list. Settings stay in that browser; nothing is sent to the server.
+
 **Phones and tablets:** on narrow screens the sidebar becomes a slide-up **☰ Menu** and the DM's scene panel slides in from the left. Pinch to zoom, drag with two fingers to pan, tap the map to teleport a selected token, and press and hold a token for its menu. A link like `http://<IP>:30001/?join=player&name=Hero` (or `join=dm`) skips the join screen.
 
 **Rulebooks (optional):** put your own rulebook PDFs in a folder and point `DVTT_BOOKS` at it in a local `.env` file (for example `DVTT_BOOKS=/path/to/books`). They are mounted read-only and listed for everyone under **Party > Rulebooks**. Books are never part of this repo; `.env` and `books/` are git-ignored.
