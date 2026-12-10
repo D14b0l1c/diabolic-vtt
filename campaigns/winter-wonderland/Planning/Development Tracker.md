@@ -63,7 +63,7 @@ Status: "These are not yet finalized or playtested."
 | Five relics and corrupted weapons | Established |
 | 20 elemental monsters and guardians | Concept artwork created |
 | Obsidian campaign package | Created (ZIP, not downloaded) |
-| Campaign progression and village exploration | Recommended next step |
+| Campaign progression and village exploration | Chapter outline II–VIII drafted ([[Chapters II-VIII - DM Outline]]), proposed, not final |
 | Unique building encounters and puzzles | Pending |
 | Ancient books and magical knowledge | 8 of 30 drafted |
 | Relic abilities and mastery | Pending |
@@ -74,6 +74,28 @@ Status: "These are not yet finalized or playtested."
 | Campaign testing and balancing | Pending |
 
 Library location still to do: overhead library battle map, 30 covers, full book contents, four monster illustrations and tokens, level 1-20 stat blocks, Astravex's full encounter, Star of Hope final abilities.
+
+## Finishing pass (proposed, not final)
+
+Work added during the finishing pass. Everything here is proposed, not final, until the owner approves it.
+
+| Item | Note | Status |
+|---|---|---|
+| Chapters II–VIII running outline, proposals P01–P17 | [[Chapters II-VIII - DM Outline]] | Drafted — proposed, not final |
+
+## Questions for the owner
+
+1. **Crown of Eternal Frost location (P08).** Recommended: beneath the village, inside the binding, reached by a hidden passage under the Sanctum. This replaces the earlier "beyond the mountains" proposal. Approve or keep it outside?
+2. **Binding release (P15).** Recommended: after Santa is defeated, cleansed or contained, the party rebalances the five forces in the Sanctum and severs Morvanna's enchantment from the pentacle; Morvanna's death alone does not free anyone. Approve?
+3. **Chapter V trigger (P07).** Recommended: the five relics resonate in the Sanctum and reveal the route to Morvanna's domain. Approve?
+
+## Pending artwork
+
+Images and files generated for the campaign but not yet in the repository.
+
+| Title | What it shows | Status |
+|---|---|---|
+| — | — | — |
 
 ## Open contradictions
 1. Title: an early draft called it "A Not So Silent Christmas"; the repo title "Winter Wonderland: A Not So Silent Night" was later confirmed (used here).
