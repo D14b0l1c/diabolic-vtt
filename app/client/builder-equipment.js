@@ -5,7 +5,7 @@
   "use strict";
   const node = typeof module === "object" && module && module.exports;
   const Core = node ? require("./builder-core.js") : root.BuilderCore;
-  const nodeEngine = node ? { options: require("../engine/class-options-2014.js") } : null;
+  const nodeEngine = node ? { options: require("../engine/class-options-2014.js"), derive: require("../engine/derive-sheet.js") } : null;
   const E = () => nodeEngine || root.DiabolicEngine;
   const { esc, title, refOf, signed } = Core;
   const arr = v => (Array.isArray(v) ? v : []);
@@ -50,11 +50,25 @@
       const wearable = d.kind !== "item" || !!def;
       return { index, id: e.id, name: d.name, kind: d.kind, quantity: d.quantity, equipped: d.equipped, attuned: d.attuned, requiresAttunement: d.requiresAttunement, active: d.active, wearable,
         bonusChoices: def && Array.isArray(def.bonusChoices) ? def.bonusChoices : null, bonus: e.bonus ?? null, baseOptions: bases, baseItemId: e.baseItemId || "", offHand: e.offHand === true,
-        note: d.requiresAttunement && d.equipped && !d.attuned ? "Its magic does nothing until you attune to it." : !d.equipped && wearable ? "Carried, not in use." : "" };
+        note: d.requiresAttunement && d.equipped && !d.attuned ? "Its magic does nothing until you attune to it." : d.handsFull ? "No free hand: carried, not held. Tick it to take it in hand instead." : !d.equipped && wearable ? "Carried, not in use." : "" };
     });
   }
-  // Adds one rules-catalog option. A second suit of armor or shield starts out carried, not worn; an item that needs
-  // attunement starts unattuned; plain gear already carried just counts one more.
+  // ---------- hands ----------
+  // A hero has two hands (the engine's heldHands, the same count the derived sheet uses): a worn shield takes one, a weapon in
+  // hand one, a two-handed weapon (bows and crossbows included) both. {used, max, entries: [{name, need, held, over}]}
+  const hands = (b, list, context) => E().derive.heldHands(list, obj(obj(context).catalogs), obj(b.custom));
+  // The build with every weapon or shield that has no free hand (a hero saved before the rule) marked carried, not held; the
+  // same build when everything fits.
+  function settleHands(build, context) {
+    const h = hands(obj(build), entries(obj(build)), context);
+    if (!h.entries.some(x => x.over)) return build;
+    const b = clone(build), list = b.equipment = entries(b);
+    h.entries.forEach((x, i) => { if (x.over) { list[i].equipped = false; delete list[i].offHand; } });
+    return b;
+  }
+
+  // Adds one rules-catalog option. A second suit of armor or shield starts out carried, not worn; so does a weapon or shield
+  // with no free hand for it; an item that needs attunement starts unattuned; plain gear already carried just counts one more.
   function addItem(build, option, context) {
     const b = clone(build), id = refOf(option), list = b.equipment = entries(b), kind = option.kind;
     // gear, and weapons that are not light (javelins, darts), are counted; two light weapons stay two rows, one for each hand
@@ -71,10 +85,13 @@
       const bases = option.baseItem && arr(option.baseItem.ids).length !== 1 ? baseOptions(option.baseItem, context) : [];
       if (bases.length) e.baseItemId = bases[0].id;
     }
+    if (e.equipped !== false) { const need = hands(b, [e], context).entries[0].need, h = hands(b, list, context);
+      if (need && h.used + need > h.max) e.equipped = false; }
     list.push(e);
     return b;
   }
   // patch: { equipped, attuned, quantity, bonus, baseItemId, offHand }. Returns { build, warning }: a warning never stops the change.
+  // Taking a weapon or shield in hand when both hands are full puts away the first other held items in the list until it fits.
   function setItem(build, index, patch, context) {
     const b = clone(build), list = b.equipment = entries(b), e = list[index], cat = obj(obj(context).catalogs);
     if (!e) return { build };
@@ -83,7 +100,11 @@
     for (const [k, v] of Object.entries(obj(patch))) {
       if (k === "equipped") {
         if (v) { delete e.equipped; const mine = armorOf(e); // one suit of armor and one shield at a time: putting one on takes the other off
-          if (mine) list.forEach((x, i) => { const other = armorOf(x); if (i !== index && other && (other.category === "shield") === (mine.category === "shield")) x.equipped = false; }); }
+          if (mine) list.forEach((x, i) => { const other = armorOf(x); if (i !== index && other && (other.category === "shield") === (mine.category === "shield")) x.equipped = false; });
+          const h = hands(b, list, context), holding = h.entries.map((x, i) => (x.held || x.over ? x.need : 0)), away = [];
+          let total = holding.reduce((n, x) => n + x, 0);
+          for (let i = 0; i < list.length && total > h.max; i++) if (i !== index && holding[i]) { list[i].equipped = false; delete list[i].offHand; total -= holding[i]; away.push(h.entries[i].name); }
+          if (away.length) warning = "A hero has two hands: " + away.join(" and ") + (away.length > 1 ? " are" : " is") + " now carried, not held."; }
         else { e.equipped = false; delete e.attuned; delete e.offHand; }
       } else if (k === "attuned") {
         if (v) { e.attuned = true; delete e.equipped;
@@ -157,6 +178,6 @@
       <p class="hint">And always: ${esc(kit.fixed.label)}.</p><button type="button" data-start-go="1">Add this starting equipment</button></div>`;
   }
 
-  const api = { MAX_ATTUNED, pickers, baseOptions, rows, addItem, setItem, removeItem, starting, applyStarting, summaryHtml, rowsHtml, pickersHtml, startingHtml };
+  const api = { MAX_ATTUNED, pickers, baseOptions, rows, addItem, setItem, removeItem, settleHands, starting, applyStarting, summaryHtml, rowsHtml, pickersHtml, startingHtml };
   if (node) module.exports = api; else root.BuilderEquipment = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);

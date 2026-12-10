@@ -15,7 +15,8 @@ const catalogs={weapons:srd("weapons.json"),armor:srd("armor.json"),gear:srd("ge
 // levels("fighter",5,{4:{asi:{str:2}}}) -> five fighter entries, extras by class level.
 const levels=(classId,n,extra={})=>Array.from({length:n},(_,i)=>({classId,...(extra[i+1]||{})}));
 const build=(over={})=>({version:1,ruleset:"5e-2014",race:{id:"human",choices:{language:["Elvish"]}},backgroundId:"acolyte",background:{languages:["Giant","Dwarvish"]},baseAbilities:{str:10,dex:10,con:10,int:10,wis:10,cha:10},advancement:levels("fighter",1),subclasses:{},...over});
-const derive=(b,options)=>deriveSheet(b,catalogs,options);
+const built=new WeakMap(); // derived sheet -> the build it came from, for atHeld
+const derive=(b,options)=>{const s=deriveSheet(b,catalogs,options);built.set(s,b);return s;};
 // Dotted path; inside attacks, features and spells a segment matches name or id.
 function at(sheet,dotted){
  let v=sheet;
@@ -26,16 +27,34 @@ function at(sheet,dotted){
  return v;
 }
 function check(sheet,expected){
- for(const [key,value] of Object.entries(expected))assert.deepEqual(at(sheet,key),value,key);
+ for(const [key,value] of Object.entries(expected))assert.deepEqual(atHeld(sheet,key),value,key);
 }
 const codes=sheet=>sheet.warnings.map(w=>w.code);
+// A hero has two hands (derive-sheet.js, fitHands): a build holds what fits and carries the rest. An attack line of a weapon
+// the build carries (or of a versatile weapon held in both hands) is read with that weapon taken in hand and every other
+// weapon and shield put away, the way a player switches weapons in the builder.
+function grip(b,name){
+ const s=deriveSheet(b,catalogs);
+ const equipment=b.equipment.map((e,i)=>{
+  const x=typeof e==="string"?{id:e}:{...e},d=s.equipment[i];
+  if(d.kind==="weapon"||d.kind==="shield"){if(d.name===name)delete x.equipped;else x.equipped=false;}
+  return x;
+ });
+ return derive({...b,equipment});
+}
+function atHeld(sheet,key){
+ const m=/^attacks\.(.+)\.[^.]+$/.exec(key),b=built.get(sheet);
+ if(!m||!b||atHeld(sheet,"attacks."+m[1])!==undefined)return at(sheet,key);
+ const name=m[1].replace(/ \(two-handed\)$/,"");
+ return sheet.equipment.some(e=>e.name===name&&e.kind==="weapon")?at(grip(b,name),key):undefined;
+}
 
 // ---------------------------------------------------------------- one hero per class
 const heroes={
  // Half-orc: STR 17, DEX 14, CON 14, WIS 12. No armour.
  barbarian:n=>build({race:{id:"half-orc"},baseAbilities:{str:15,dex:14,con:13,int:8,wis:12,cha:10},
   advancement:levels("barbarian",n,{4:{asi:{str:1,con:1}},8:{asi:{str:2}}}),subclasses:n>=3?{barbarian:"berserker"}:{},
-  choices:{skills:{barbarian:["Athletics","Perception"]}},equipment:["greataxe",{id:"handaxe",quantity:2},"javelin"]}),
+  choices:{skills:{barbarian:["Athletics","Perception"]}},equipment:["greataxe",{id:"handaxe",quantity:2,equipped:false},{id:"javelin",equipped:false}]}),
  // Half-elf: DEX 15, CON 14, CHA 17.
  bard:n=>build({race:{id:"half-elf",choices:{ability:["dex","con"],skill:["Perception","Stealth"],language:["Dwarvish"]}},baseAbilities:{str:8,dex:14,con:13,int:12,wis:10,cha:15},
   advancement:levels("bard",n,{4:{asi:{cha:2}},8:{asi:{cha:1,dex:1}}}),subclasses:n>=3?{bard:"lore"}:{},
@@ -52,11 +71,11 @@ const heroes={
  // Human: STR 16, DEX 14, CON 15, INT 9, WIS 13, CHA 11. Champion.
  fighter:n=>build({baseAbilities:{str:15,dex:13,con:14,int:8,wis:12,cha:10},
   advancement:levels("fighter",n,{4:{asi:{str:2}},6:{asi:{str:2}},8:{asi:{con:1,wis:1}}}),subclasses:n>=3?{fighter:"champion"}:{},
-  choices:{skills:{fighter:["Athletics","Intimidation"]},options:{fighter:{"fighting-style":n>=10?["dueling","defense"]:["dueling"]}}},equipment:["chain-mail","shield","longsword","longbow"]}),
+  choices:{skills:{fighter:["Athletics","Intimidation"]},options:{fighter:{"fighting-style":n>=10?["dueling","defense"]:["dueling"]}}},equipment:["chain-mail","shield","longsword",{id:"longbow",equipped:false}]}),
  // Lightfoot halfling: DEX 17, CHA 9. Way of the Open Hand.
  monk:n=>build({race:{id:"halfling",subraceId:"lightfoot-halfling"},baseAbilities:{str:12,dex:15,con:13,int:10,wis:14,cha:8},
   advancement:levels("monk",n,{4:{asi:{dex:1,wis:1}},8:{asi:{dex:2}}}),subclasses:n>=3?{monk:"open-hand"}:{},
-  choices:{skills:{monk:["Acrobatics","Stealth"]},tools:{monk:["flute"]}},equipment:["shortsword","quarterstaff",{id:"dart",quantity:10}]}),
+  choices:{skills:{monk:["Acrobatics","Stealth"]},tools:{monk:["flute"]}},equipment:["shortsword","quarterstaff",{id:"dart",quantity:10,equipped:false}]}),
  // Red dragonborn: STR 17, CHA 15. Oath of Devotion.
  paladin:n=>build({race:{id:"dragonborn",choices:{ancestry:["red"]}},baseAbilities:{str:15,dex:10,con:13,int:8,wis:12,cha:14},
   advancement:levels("paladin",n,{4:{asi:{str:1,cha:1}},8:{asi:{str:2}}}),subclasses:n>=3?{paladin:"devotion"}:{},
@@ -65,17 +84,17 @@ const heroes={
  ranger:n=>build({baseAbilities:{str:12,dex:15,con:13,int:8,wis:14,cha:10},
   advancement:levels("ranger",n,{4:{asi:{dex:2}},8:{asi:{dex:2}}}),subclasses:n>=3?{ranger:"hunter"}:{},
   choices:{skills:{ranger:["Perception","Stealth","Survival"]},options:{ranger:{"favored-enemy":["beasts","undead"].slice(0,n>=6?2:1),language:["Sylvan","Abyssal"].slice(0,n>=6?2:1),"favored-terrain":["forest","mountain","swamp"].slice(0,n>=10?3:n>=6?2:1),...(n>=2?{"fighting-style":["archery"]}:{}),...(n>=3?{"hunters-prey":["colossus-slayer"]}:{}),...(n>=7?{"defensive-tactics":["steel-will"]}:{}),...(n>=11?{multiattack:["volley"]}:{})}}},
-  equipment:["studded-leather","longbow","shortsword",{id:"shortsword",name:"Shortsword (off hand)",offHand:true}]}),
+  equipment:["studded-leather","longbow",{id:"shortsword",equipped:false},{id:"shortsword",name:"Shortsword (off hand)",offHand:true,equipped:false}]}),
  // Tiefling: INT 14, CHA 12. Thief.
  rogue:n=>build({race:{id:"tiefling"},baseAbilities:{str:8,dex:15,con:14,int:13,wis:12,cha:10},
   advancement:levels("rogue",n,{4:{asi:{dex:2}},8:{asi:{dex:2}},10:{asi:{dex:1,con:1}}}),subclasses:n>=3?{rogue:"thief"}:{},
   choices:{skills:{rogue:["Acrobatics","Stealth","Sleight of Hand","Perception"]},options:{rogue:{expertise:n>=6?["Stealth","thieves-tools","Perception","Acrobatics"]:["Stealth","thieves-tools"]}}},
-  equipment:["leather","rapier","shortbow","dagger"]}),
+  equipment:["leather","rapier",{id:"shortbow",equipped:false},"dagger"]}),
  // Human: DEX 15, CON 14, CHA 16. Draconic Bloodline (red).
  sorcerer:n=>build({baseAbilities:{str:8,dex:14,con:13,int:10,wis:12,cha:15},
   advancement:levels("sorcerer",n,{4:{asi:{cha:2}},8:{asi:{cha:2}}}),subclasses:{sorcerer:"draconic-bloodline"},
   choices:{skills:{sorcerer:["Arcana","Persuasion"]},options:{sorcerer:{"dragon-ancestor":["red"],...(n>=3?{metamagic:n>=10?["quickened-spell","twinned-spell","subtle-spell"]:["quickened-spell","twinned-spell"]}:{})}}},
-  equipment:["dagger","crossbow-light"],spells:["fire-bolt","light","mage-hand","prestidigitation","magic-missile","shield"]}),
+  equipment:["dagger",{id:"crossbow-light",equipped:false}],spells:["fire-bolt","light","mage-hand","prestidigitation","magic-missile","shield"]}),
  // Tiefling: INT 13, CHA 17. The Fiend.
  warlock:n=>build({race:{id:"tiefling"},baseAbilities:{str:8,dex:14,con:13,int:12,wis:10,cha:15},
   advancement:levels("warlock",n,{4:{asi:{cha:2}},8:{asi:{cha:1,con:1}}}),subclasses:{warlock:"fiend"},
@@ -155,6 +174,7 @@ for(const classId of Object.keys(heroes))for(const n of [1,5,11])test(classId+" 
  const b=heroes[classId](n),copy=structuredClone(b),s=derive(b);
  assert.deepEqual(b,copy,"build not mutated");
  check(s,{level:n,proficiencyBonus:{1:2,5:3,11:4}[n],...expected[classId][n]});
+ assert.ok(s.hands.used<=2,"no more than two hands held");
  assert.deepEqual(codes(s),allowedWarnings[classId]||[],"warnings");
  assert.deepEqual(s.pending,[],"pending");
  assert.equal(s.hp.max,baseMaxHp(b.advancement,s.abilities.con.score)+s.hp.sources.slice(1).reduce((t,x)=>t+x.value,0),"same base as multiclass-2014");
@@ -254,7 +274,7 @@ test("Barbarian 5 / Fighter 11: Extra Attack does not stack",()=>{
  // STR 20, DEX 16, CON 16, WIS 13. HP 12+3 + 4x(7+3) + 11x(6+3).
  check(s,{level:16,proficiencyBonus:5,"abilities.str.score":20,"abilities.dex.score":16,"abilities.con.score":16,"hp.max":154,"hp.hitDiceText":"5d12 + 11d10","ac.value":16,speed:40,attacksPerAction:3,"features.rage.uses.max":3,"features.rage.values.damage":2,
   "proficiencies.saves.str.bonus":10,"proficiencies.saves.con.bonus":8,"proficiencies.saves.dex.proficient":false,"attacks.Greataxe.toHit":10,"attacks.Greataxe.damage":"1d12+5",criticalRange:19,initiative:6});
- assert.ok(at(s,"attacks.Greataxe.notes").includes("Great Weapon Fighting: reroll 1-2"));
+ assert.ok(atHeld(s,"attacks.Greataxe.notes").includes("Great Weapon Fighting: reroll 1-2"));
  assert.ok(!s.proficiencies.armor.includes("heavy"),"a second class never brings heavy armour");
  assert.deepEqual(codes(s),[]);
  // Raging: +2 on melee Strength attacks, and three resistances from the effect.
@@ -264,13 +284,13 @@ test("Barbarian 5 / Fighter 11: Extra Attack does not stack",()=>{
 test("Rogue 3 / Ranger 5",()=>{
  const b=build({baseAbilities:{str:10,dex:15,con:13,int:8,wis:14,cha:12},advancement:[...levels("rogue",3),...levels("ranger",5,{4:{asi:{dex:2}}})],subclasses:{rogue:"thief",ranger:"hunter"},
   choices:{skills:{rogue:["Stealth","Acrobatics","Deception","Sleight of Hand"],ranger:["Survival"]},options:{rogue:{expertise:["Stealth","thieves-tools"]},ranger:{"fighting-style":["archery"],"favored-enemy":["undead"],"favored-terrain":["forest"],language:["Abyssal"],"hunters-prey":["colossus-slayer"]}}},
-  equipment:["leather","shortsword","longbow"]});
+  equipment:["leather","shortsword",{id:"longbow",equipped:false}]});
  const s=derive(b);
  // DEX 18, CON 14, WIS 15. HP 8+2 + 2x(5+2) + 5x(6+2).
  check(s,{level:8,proficiencyBonus:3,"hp.max":64,"hp.hitDiceText":"5d10 + 3d8","ac.value":15,"proficiencies.saves.dex.proficient":true,"proficiencies.saves.int.proficient":true,"proficiencies.saves.str.proficient":false,
   "spellcasting.table":"class","spellcasting.slots":[4,2],"spellcasting.classes.ranger.saveDc":13,"spellcasting.classes.ranger.spellsKnown":4,attacksPerAction:2,"features.sneak-attack.values.dice":"2d6",
   "attacks.Shortsword.toHit":7,"attacks.Shortsword.damage":"1d6+4","attacks.Longbow.toHit":9,"proficiencies.skills.Stealth.bonus":10,"proficiencies.skills.Survival.proficient":true,"features.hunters-prey.choices":["colossus-slayer"]});
- assert.ok(at(s,"attacks.Shortsword.notes").includes("Sneak Attack +2d6"));
+ assert.ok(atHeld(s,"attacks.Shortsword.notes").includes("Sneak Attack +2d6"));
  assert.ok(s.proficiencies.armor.includes("medium")&&s.proficiencies.weapons.includes("martial")&&s.languages.includes("Abyssal")&&s.languages.includes("Thieves' Cant"));
  assert.deepEqual(s.proficiencies.tools,[{id:"thieves-tools",expertise:true}]);
  assert.deepEqual(codes(s),[]);
@@ -421,8 +441,8 @@ test("fighting styles on attack lines",()=>{
  s=styled("two-weapon-fighting",["shortsword",{id:"dagger",offHand:true}]);
  check(s,{"attacks.Dagger.damage":"1d4+3"});
  s=styled("great-weapon-fighting",["greatsword","longsword","rapier"]);
- assert.deepEqual(at(s,"attacks.Greatsword.notes"),["Great Weapon Fighting: reroll 1-2"]);assert.deepEqual(at(s,"attacks.Longsword (two-handed).notes"),["Great Weapon Fighting: reroll 1-2"]);
- assert.deepEqual(at(s,"attacks.Longsword.notes"),[]);assert.deepEqual(at(s,"attacks.Rapier.notes"),[]);
+ assert.deepEqual(atHeld(s,"attacks.Greatsword.notes"),["Great Weapon Fighting: reroll 1-2"]);assert.deepEqual(atHeld(s,"attacks.Longsword (two-handed).notes"),["Great Weapon Fighting: reroll 1-2"]);
+ assert.deepEqual(atHeld(s,"attacks.Longsword.notes"),[]);assert.deepEqual(atHeld(s,"attacks.Rapier.notes"),[]);
  // An off-hand weapon with a negative modifier keeps the penalty.
  s=derive(wearer("fighter",["club",{id:"club",name:"Club (off hand)",offHand:true}],{baseAbilities:{str:7,dex:10,con:10,int:10,wis:10,cha:10}}));
  check(s,{"attacks.Club (off hand).damage":"1d4-1"});
@@ -438,14 +458,14 @@ test("monk weapons, rage, sneak attack and smite notes",()=>{
  const b=wearer("barbarian",["greataxe","rapier","longbow"],{advancement:levels("barbarian",9),subclasses:{barbarian:"berserker"},effects:[effectTemplates.rage()]});
  let s=derive(b);
  check(s,{"attacks.Greataxe.damage":"1d12+5","attacks.Rapier.damage":"1d8+3","attacks.Longbow.damage":"1d8+3","attacks.Unarmed strike.damage":"6"});
- assert.deepEqual(at(s,"attacks.Greataxe.notes"),["Rage +3"]);
+ assert.deepEqual(atHeld(s,"attacks.Greataxe.notes"),["Rage +3"]);
  s=derive({...b,equipment:["greataxe","plate"]});
  check(s,{"attacks.Greataxe.damage":"1d12+2",resistances:[]});assert.ok(codes(s).includes("barbarian-heavy-armor"));
  assert.ok(codes(derive(wearer("fighter",[],{effects:[effectTemplates.rage()]}))).includes("rage-without-class"));
  s=derive(wearer("rogue",["rapier","mace","shortbow"],{advancement:levels("rogue",7),subclasses:{rogue:"thief"}}));
- assert.deepEqual(at(s,"attacks.Rapier.notes"),["Sneak Attack +4d6"]);assert.deepEqual(at(s,"attacks.Shortbow.notes"),["Sneak Attack +4d6"]);assert.deepEqual(at(s,"attacks.Mace.notes"),[]);
+ assert.deepEqual(atHeld(s,"attacks.Rapier.notes"),["Sneak Attack +4d6"]);assert.deepEqual(atHeld(s,"attacks.Shortbow.notes"),["Sneak Attack +4d6"]);assert.deepEqual(atHeld(s,"attacks.Mace.notes"),[]);
  s=derive(wearer("paladin",["longsword","longbow"],{advancement:levels("paladin",11),subclasses:{paladin:"devotion"},baseAbilities:{str:14,dex:15,con:13,int:10,wis:13,cha:14}}));
- assert.deepEqual(at(s,"attacks.Longsword.notes"),["Improved Divine Smite +1d8 radiant"]);assert.deepEqual(at(s,"attacks.Longbow.notes"),[]);
+ assert.deepEqual(atHeld(s,"attacks.Longsword.notes"),["Improved Divine Smite +1d8 radiant"]);assert.deepEqual(atHeld(s,"attacks.Longbow.notes"),[]);
 });
 test("damage cantrips scale with total level, from the catalog's own numbers",()=>{
  const lines=n=>Object.fromEntries(derive(wearer("wizard",[],{advancement:[...levels("wizard",1),...levels("fighter",n-1)],spells:[{id:"acid-splash",classId:"wizard"},{id:"chill-touch",classId:"wizard"},{id:"poison-spray",classId:"wizard"},{id:"ray-of-frost",classId:"wizard"},{id:"shocking-grasp",classId:"wizard"},{id:"light",classId:"wizard"}]})).attacks.filter(a=>a.kind==="spell").map(a=>[a.name,[a.damage,a.damageType,a.save]]));
@@ -594,7 +614,7 @@ test("conditions: roll notes and the numbers the SRD gives",()=>{
 test("custom campaign weapon, armour, item, feat, feature and spell work like SRD ones",()=>{
  const b=wearer("fighter",[
   {name:"Pumpkin Flail",damage:"2d4",damageType:"bludgeoning",category:"martial",kind:"melee",properties:["versatile","reach"],versatile:"2d6",attackBonus:1,damageBonus:2},
-  {id:"bone-bow",attuned:true},
+  {id:"bone-bow",attuned:true,equipped:false},
   {name:"Cobweb Mail",baseAc:15,dex:"max3",category:"medium",acBonus:1,stealthDisadvantage:false},
   {name:"Lantern Charm",acBonus:1,saveBonus:2,attackBonus:1,damageBonus:1,abilityBonus:{con:2},resistances:["necrotic"],senses:{darkvision:30},speedBonus:5}
  ],{custom:{weapons:[{id:"bone-bow",name:"Bone Bow",damage:"1d10",damageType:"necrotic",category:"martial",kind:"ranged",properties:["ammunition","two-handed"],range:[100,400],attackBonus:2,damageBonus:2,attunement:true}],
@@ -690,14 +710,16 @@ test("legacy mapping gives the flat fields the current sheet stores",()=>{
  assert.deepEqual(legacy.saves,{str:false,dex:false,con:false,int:false,wis:true,cha:true});
  assert.equal(Object.keys(legacy.skills).length,18);assert.equal(legacy.skills.Athletics,1);assert.equal(legacy.skills.Stealth,0);assert.equal(legacy.skills.Insight,1);
  assert.equal(legacy.spellAbil,"cha");
- assert.deepEqual(legacy.attacks,[{name:"Longsword",hit:7,dmg:"1d8+5 slashing"},{name:"Javelin",hit:7,dmg:"1d6+5 piercing"},{name:"Unarmed strike",hit:7,dmg:"4 bludgeoning"},{name:"Eldritch Blast",hit:7,dmg:"1d10+3 force"}]);
+ // a sheet saved holding more than two hands: the shield and the longsword fill both, the javelins are carried and say why
+ assert.deepEqual(legacy.attacks,[{name:"Longsword",hit:7,dmg:"1d8+5 slashing"},{name:"Unarmed strike",hit:7,dmg:"4 bludgeoning"},{name:"Eldritch Blast",hit:7,dmg:"1d10+3 force"}]);
  assert.ok(legacy.features.split("\n").includes("Lay on Hands (30 hit points / long rest)"));assert.ok(legacy.features.split("\n").includes("Channel Divinity (1 / short or long rest)"));
  assert.deepEqual(legacy.spells.split("\n"),["Paladin: save DC 15, attack +7","Warlock: save DC 15, attack +7","Slots: 1st 4, 2nd 2","Pact slots: 2 at 2nd level","Cantrips: Eldritch Blast","1st level: Bless, Command (unprepared), Protection from Evil and Good*, Sanctuary*","2nd level: Lesser Restoration*, Zone of Truth*"]);
- assert.deepEqual(legacy.inventory.split("\n"),["Chain mail","Shield","Longsword","5 x Javelin","Rope, hempen (50 feet) (carried)"]);
+ assert.deepEqual(legacy.inventory.split("\n"),["Chain mail","Shield","Longsword","5 x Javelin (carried: no free hand)","Rope, hempen (50 feet) (carried)"]);
  // A rogue with expertise maps to 2, and at most twelve attack lines are kept.
  const rogue=toLegacySheet(derive(heroes.rogue(11)),heroes.rogue(11));
  assert.equal(rogue.skills.Stealth,2);assert.equal(rogue.spellAbil,"cha");
- const many=toLegacySheet(derive(wearer("fighter",catalogs.weapons.slice(0,20).map(w=>w.id))),{});
+ const lines=derive(wearer("fighter",["longsword"]));lines.attacks=Array.from({length:20},(_,i)=>({...lines.attacks[0],name:"Line "+i}));
+ const many=toLegacySheet(lines,{});
  assert.equal(many.attacks.length,12);assert.ok(many.attacks.every(a=>a.name.length<=40&&a.dmg.length<=40&&Number.isInteger(a.hit)));
  // A save cantrip has no attack roll: the row carries the saving throw, and the damage text is dice and type.
  assert.deepEqual(toLegacySheet(derive(heroes.cleric(1)),{}).attacks.find(a=>a.name==="Sacred Flame"),{name:"Sacred Flame",hit:0,dmg:"1d8 radiant",save:{dc:13,abil:"dex"}});

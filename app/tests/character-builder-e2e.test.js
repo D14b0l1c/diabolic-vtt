@@ -82,6 +82,8 @@ test("a level 5 hill dwarf Life cleric, built choice by choice and saved: every 
   const lantern = ctx.options.weapon.find(o => o.source === "custom" && o.name === "Grave Lantern");
   assert.match(lantern.id, /^custom:weapon:grave-lantern-/);
   b = Q.addItem(b, lantern, ctx);
+  // two hands: the shield and the mace fill them, so the lantern starts carried
+  assert.deepEqual(b.equipment.at(-1), { id: lantern.id, equipped: false });
   // spells: four cantrips, nine prepared (level 5 + Wisdom 18); the domain's six are there without being picked
   const view = S.casting(b, derived(b), ctx)[0];
   assert.deepEqual([view.cantrips.max, view.spells.max, view.maxSpellLevel, view.always.length], [4, 9, 3, 6]);
@@ -91,6 +93,10 @@ test("a level 5 hill dwarf Life cleric, built choice by choice and saved: every 
   assert.equal(todo(b), 0, "nothing is left to choose");
   assert.deepEqual(derived(b).warnings.map(w => w.code), ["armor-stealth"]);
 
+  // the server refuses a hero that holds more than two hands can: the same build with the lantern taken in hand as well
+  const tooMuch = { ...b, equipment: b.equipment.map(e => (e.id === lantern.id ? { id: e.id } : e)) };
+  assert.deepEqual(await server.post({ type: "sheet", who: "Ann", sheet: { id: "e2e-hero-1", name: "Sister Brenna", level: 1, hp: 999, hpMax: 10, ac: 10, build: tooMuch } }),
+    [400, "Character build not saved: a hero has two hands. Untick In hand on Grave Lantern (or on something else held) first."]);
   // save, as the screen does for a new hero: full hit points are asked for and the server clamps them
   assert.deepEqual(await server.post({ type: "sheet", who: "Ann", sheet: { id: "e2e-hero-1", name: "Sister Brenna", level: 1, hp: 999, hpMax: 10, ac: 10, build: b } }), [204, ""]);
   let s = await server.sheet("e2e-hero-1");
@@ -102,13 +108,13 @@ test("a level 5 hill dwarf Life cleric, built choice by choice and saved: every 
   assert.deepEqual([s.ac, s.speed], [16 + 2, 25]); // chain mail and shield; a dwarf is not slowed by heavy armor
   assert.deepEqual(s.saves, { str: false, dex: false, con: false, int: false, wis: true, cha: true });
   assert.deepEqual(Object.keys(s.skills).filter(k => s.skills[k]).sort(), ["History", "Insight", "Medicine", "Religion"]);
-  // proficiency +3: mace with Strength +1; the lantern with its own +1
-  assert.deepEqual(s.attacks.filter(a => /Mace|Lantern/.test(a.name)).map(a => [a.name, a.hit, a.dmg]), [["Mace", 4, "1d6+1 bludgeoning"], ["Grave Lantern", 5, "1d8+1 radiant"]]);
+  // proficiency +3: mace with Strength +1; the lantern is carried, so it is not an attack until it is taken in hand
+  assert.deepEqual(s.attacks.filter(a => /Mace|Lantern/.test(a.name)).map(a => [a.name, a.hit, a.dmg]), [["Mace", 4, "1d6+1 bludgeoning"]]);
   assert.deepEqual(s.attacks.find(a => a.name === "Sacred Flame"), { name: "Sacred Flame", hit: 0, dmg: "2d8 radiant", save: { dc: 15, abil: "dex" } }); // a saving throw, two dice at level 5
   assert.match(s.spells, /save DC 15/); assert.match(s.spells, /attack \+7/); // 8 + 3 + 4
   for (const name of ["Bless", "Cure Wounds", "Spiritual Weapon", "Revivify", "Spirit Guardians", "Sacred Flame"]) assert.ok(s.spells.includes(name), name);
   for (const name of ["Channel Divinity", "Disciple of Life", "Destroy Undead", "Dwarven Resilience", "Shelter of the Faithful"]) assert.ok(s.features.includes(name), name);
-  assert.match(s.inventory, /Chain mail/); assert.match(s.inventory, /Grave Lantern/);
+  assert.match(s.inventory, /Chain mail/); assert.match(s.inventory, /Grave Lantern \(carried\)/);
   // the counters come from the same derived sheet
   const d = derived(s.build);
   assert.deepEqual(BuildSheet.trackers(d).map(t => [t.key, t.max]), [["slot:1", 4], ["slot:2", 3], ["slot:3", 2], ["f:class:cleric:channel-divinity", 1]]);

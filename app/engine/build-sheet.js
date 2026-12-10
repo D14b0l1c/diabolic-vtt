@@ -6,8 +6,9 @@
 //   catalogsFor  the catalogs deriveSheet reads: the SRD 5.1 files plus campaign and custom entries of the rules catalog
 //   applyBuild   derive and write the flat sheet fields the rest of the tabletop uses; play state is only clamped
 //   trackers / cleanPlay / restPlay   spell slots and limited-use features as counters of what has been used
+//   overHands    the weapons and shields a build marks as held that two hands cannot hold
 // Pure: no I/O, no clock, no randomness.
-const { deriveSheet, toLegacySheet, cleanOverrides, cleanRaceCustom, cleanUses, CONDITIONS } = require("./derive-sheet");
+const { deriveSheet, toLegacySheet, heldHands, cleanOverrides, cleanRaceCustom, cleanUses, CONDITIONS } = require("./derive-sheet");
 const { normalizeBuild, CLASSES, ABILITIES } = require("./character-build");
 const { normalizeDefinition } = require("./effects");
 
@@ -210,10 +211,18 @@ function repairStored(sheet, catalogs) {
   if (!sheet || typeof sheet !== "object" || sheet.build == null) return false;
   const build = cleanBuild(sheet.build);
   const sound = Number.isInteger(sheet.level) && sheet.level >= 1 && sheet.level <= 20 && Number.isFinite(sheet.hpMax) && Number.isFinite(sheet.hp) && Number.isFinite(sheet.ac) && !!sheet.rolls;
-  if (sound && sameData(build, sheet.build)) return false;
+  // A sheet saved before the two-hands rule may hold more than two hands: it is worked out again, so its attacks are those of
+  // what it can hold and the rest is listed as carried. The build itself is kept as saved; nothing is removed.
+  if (sound && sameData(build, sheet.build) && !overHands(build, catalogs()).length) return false;
   sheet.build = build;
   applyBuild(sheet, catalogs());
   return true;
+}
+// The names of the weapons and shields a build marks as held (or worn) that do not fit in two hands, in the order the derived
+// sheet puts them away (derive-sheet.js, fitHands). An empty list when everything fits.
+function overHands(build, catalogs) {
+  const b = build && typeof build === "object" ? build : {};
+  return heldHands(b.equipment, catalogs, b.custom).entries.filter(x => x.over).map(x => x.name);
 }
 function sameData(a, b) {
   if (a === b) return true;
@@ -249,4 +258,4 @@ function setClassLevels(build, rows) {
   return b;
 }
 
-module.exports = { BUILD_LIMIT, EXTRA_KINDS, cleanBuild, repairStored, catalogsFor, applyBuild, trackers, cleanPlay, restPlay, levelUp, setClassLevels };
+module.exports = { BUILD_LIMIT, EXTRA_KINDS, cleanBuild, repairStored, overHands, catalogsFor, applyBuild, trackers, cleanPlay, restPlay, levelUp, setClassLevels };

@@ -2271,6 +2271,14 @@ function act(a) {
       const stored = typeof raw.id === "string" ? state.sheets.find(x => x.id === raw.id) : null;
       const stale = !!stored && Sync.isStale(raw.rev, stored.rev);
       if (stale) raw = Sync.keepPlay(raw, stored);
+      // Two hands (2014): a build that takes more weapons and shields in hand than two hands can hold is refused. A hero saved
+      // before the rule and sent back with the same equipment is kept: its extra weapons count as carried (BuildSheet.overHands).
+      if (raw.build != null) {
+        let over = [], b = null;
+        try { b = BuildSheet.cleanBuild(raw.build); over = BuildSheet.overHands(b, deriveCatalogs()); } catch {} // an unreadable build is refused by cleanSheet
+        if (over.length && !(stored && stored.build && JSON.stringify(stored.build.equipment) === JSON.stringify(b.equipment)))
+          throw Error("Character build not saved: a hero has two hands. Untick In hand on " + over.join(" and ") + " (or on something else held) first.");
+      }
       const s = cleanSheet(raw), old = state.sheets.find(x => x.id === s.id);
       putSheet(s, dm, dm ? clean(a.owner) : "", who);
       // a built sheet whose level changed in the builder: the same note a level up gives

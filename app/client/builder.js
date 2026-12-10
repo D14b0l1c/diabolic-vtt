@@ -315,7 +315,7 @@ const Builder = (() => {
       (moved.cut ? "\n\nThe old text is too long to fit in Notes whole: your notes stay, and the copy is cut where the room ends (marked \"cut: too long\"). Copy what you need from the sheet before you go on." : ""))) return;
     const play = live ? Object.fromEntries(["rev", ...SheetSync.PLAY_FIELDS].filter(k => live[k] !== undefined).map(k => [k, structuredClone(live[k])])) : {};
     const sheet = C.saveSheet({ opened: B.sheet, live, play, typed: document.querySelector("#bdName").value.trim(), fallback: isDM() ? "New character" : me.name,
-      build: B.build, isNew: B.isNew, rebuild: B.rebuild }), name = sheet.name;
+      build: Q.settleHands(B.build, data.ctx), isNew: B.isNew, rebuild: B.rebuild }), name = sheet.name; // a weapon with no free hand is saved as carried
     button.disabled = true;
     try {
       const r = await send({ type: "sheet", sheet });

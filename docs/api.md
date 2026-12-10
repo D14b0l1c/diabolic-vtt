@@ -181,7 +181,7 @@ Unless a row says otherwise, an action that is carried out saves the game, sends
 | type | Who | Required fields | Effect | Reply |
 |---|---|---|---|---|
 | `map` | DM | `url` | Moves the whole party (heroes) to a map, with a chat note. | 204; 200 `{message}` if a lair exit seal blocks. non-DM 403 `DM_REQUIRED` |
-| `room` | DM | `id`, `url` | Sends one hero to another map. | 204; 200 `{message}` if sealed; non-DM 403 `DM_REQUIRED`; other refusals silent 204 |
+| `room` | DM | `id`, `url` | Sends one hero to another map. The DM page shows a `{message}` or error answer to the DM and puts the hero's Room select back on the hero's room. | 204; 200 `{message}` if sealed; non-DM 403 `DM_REQUIRED`; other refusals silent 204 |
 | `place` | any | `id` | Puts a hero sheet's token on its room's map (heroes only). | 204; missing or NPC sheet silent 204 |
 | `add` | any (DM: `hpMax`, NPC/monster `sheetId`) | `url`, `name`, `kind`, `sheetId?`, `map?`, `x?`, `y?`, `size?`, `hidden?`, `hpMax?` | Adds a token. | 204; 400 at the token limit |
 | `move` | DM, a `player` token's mover, or a companion's owner | `id`, `x`, `y` | Moves a token; for players a speed-0 condition (grappled, restrained, paralyzed, stunned, unconscious, petrified, exhaustion 5) or speed 0 from an active effect, walls, seals and terrain are checked. | 204; 200 `{message}` when blocked (still broadcasts) |
@@ -212,7 +212,7 @@ Unless a row says otherwise, an action that is carried out saves the game, sends
 | `encounterRespond` | owner or DM | `id` | Rolls the requested check; the result goes to the DM. | 204; 400 |
 | `encounterCancel` | DM | `id` | Cancels a pending check request. | 204; 400 |
 | `encounterHP` | DM | `map`, `mode`, `amount`, `sheetId` or `tokenId` | Damages or heals one hero or monster token. | 204; 400 |
-| `sheet` | any (DM: `owner`, role) | `sheet`, `owner?` | Creates or replaces a whole sheet; a new hero's token goes on the map. | 204; 200 `{stale, id, rev, kept}` when stale; 400 at the sheet limit |
+| `sheet` | any (DM: `owner`, role) | `sheet`, `owner?` | Creates or replaces a whole sheet; a new hero's token goes on the map. | 204; 200 `{stale, id, rev, kept}` when stale; 400 at the sheet limit; 400 when the build holds more than two hands can (unless its equipment is unchanged from the stored sheet) |
 | `sheetPatch` | any (DM: owner and role fields) | `id`, `patch`, `owner?` | Applies only the changed sheet fields. | 204; 400 missing sheet or unknown field |
 | `sheetHp` | any | `id`, `mode`, `amount` | Damages or heals a sheet. | 204; 400 |
 | `sheetRest` | any | `id` | Long rest on a sheet; active effects on its hero that end on a long rest end. | 204; 400 missing sheet |
