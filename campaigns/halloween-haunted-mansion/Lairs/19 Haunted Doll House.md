@@ -34,7 +34,7 @@ audience: dm
 - Each group rolls a D6 on the twist table in Encounter setup. Identical twist effects apply once.
 - Work out the medium DC: 12 + floor(L/3).
 - Assign the rolled Dolls to printed dolls, on distinct reachable squares: first the doll on the stair landing (column 5, row 10), then the doll slumped by the east wall (column 18, row 9), the north-east doll (column 18, row 5) and the doll west of the door (column 8, row 6).
-- Place one empty-vessel token per rolled Doll, plus one reserve per Doll at L20. Each vessel has AC 10 and HP 5. Put them on other printed dolls: column 13, row 6; column 14, row 5; the heap of doll heads at column 17, row 6; the doll at the top of the stairs at column 5, row 5. If you need more, put tokens beside the tipped chairs at column 7, row 16 and column 14, row 16. Every other printed doll is inert scenery.
+- Place one empty-vessel token per rolled Doll, plus one reserve per Doll at L20. Each vessel has AC 10 and HP 5. Put them on other printed dolls: column 13, row 6; column 14, row 5; the heap of doll heads at column 17, row 6; the doll at the top of the stairs at column 5, row 5. If you need more, put tokens beside the fallen chairs at column 8, row 18 and column 13, row 16. Every other printed doll is inert scenery.
 - **Music box:** not drawn on the map: place a token at column 6, row 13, on the edge of the west sideboard. A hero reaches it from column 7, row 13.
 - **Three thread points:** not drawn on the map: place tokens at column 14, row 7 (the north doll row), column 16, row 13 (beside the east cabinet) and column 9, row 15 (the south-west corner of the rug).
 
@@ -52,12 +52,12 @@ Tell the players that in this room their heroes are doll-sized: the dolls are bi
 |---|---|---|
 | North door | columns 10–12, top edge of row 5 | The way in and the way back. |
 | North doll row | columns 8–19, rows 4–8 | Standing dolls on both sides of the door, and a heap of small doll heads and rags at columns 16–18, rows 5–8. |
-| North-west staircase | columns 4–8, rows 5–11 | A flight with a banister, and a doll on the landing. It leads nowhere: there is no second floor. |
+| North-west staircase | columns 4–8, rows 5–11 | A flight with a banister, and a doll on the landing. Its south side is a low drop edge (columns 4–8, between rows 8 and 9); heroes get onto the stairs from their foot at column 9. It leads nowhere: there is no second floor. |
 | Central rug and tea table | rug columns 9–14, rows 9–15; table columns 11–12, rows 11–14 | The tea set, with a porcelain teapot at column 12, row 13 (DM: it matters, step 6; do not single it out). |
 | Upright chair | columns 15–17, rows 10–12 | The one chair still standing, turned toward the table. |
 | West sideboard | columns 4–6, rows 12–15 | A dresser with plates and bowls. |
 | East cabinet | columns 17–19, rows 12–15 | A tall carved cabinet with small drawers. |
-| South floor | columns 4–19, rows 16–18 | Four tipped chairs. |
+| South floor | columns 4–19, rows 16–18 | Two big chairs tipped over, at columns 4–7, rows 16–18 and columns 16–19, rows 16–18. Two small chairs lie at column 8, rows 16–17 and columns 14–15, rows 16–17. A third small chair lies by the rug at column 8, rows 13–14. |
 | Windows | north wall above columns 5–7; west wall beside rows 9–12; south wall below columns 10–12 | Sight only. None is an exit; the south window is not an exit. |
 
 Light: the room is dim. The four-candle sconce on the north wall lights the floor around column 13, row 5 (bright for 15 ft, dim to 45 ft). The south-east corner is the darkest part.
@@ -67,7 +67,7 @@ Ask the heroes what they do.
 ### 3. Exploration and roleplay
 
 - **Printed dolls:** they are inert unless you assigned a rolled Doll or an empty vessel to them in step 1. As scenery each is a low obstacle.
-- **Furniture:** the east cabinet is tall and blocks movement and sight. The sideboard, tea table, upright chair, tipped chairs and banister are low: they block movement, and give cover where they obstruct an attack.
+- **Furniture:** the east cabinet is tall and blocks movement and sight. The sideboard, tea table, upright chair, tipped chairs, small chairs, banister and the drop edge along the south side of the stairs are low: they block movement, but heroes see and shoot over them, and they give cover where they obstruct an attack.
 - **Staircase:** the stairs and railing give cover where appropriate. Do not invent a second floor.
 - **Threads:** a hero who inspects the dolls or the air above them makes a medium Arcana or Investigation check. Success identifies the threads and shows the three thread points (column 14, row 7; column 16, row 13; column 9, row 15). On a failure they are not identified.
 - **Music box:** a hero who searches the room makes a medium Perception check. Success locates the shared music box at column 6, row 13 on the west sideboard. On a failure it is not located.
