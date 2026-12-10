@@ -1,0 +1,155 @@
+"""Synthetic private vaults for the exporter and validator tests. Every name and word in them is made up."""
+import json, os
+
+TOOLS = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+CAMPAIGN = "Halloween Haunted Mansion"
+SECRET = "Zorblatt"  # the made-up forbidden word of the scrub file
+HEROES = ["Hero Alpha", "Hero Beta"]
+
+PLANNING_KEEP = ["Storyline.md", "Campaign Rules.md", "Lair Scaling.md", "Dynamic Monster Profiles.md", "Essence Collection and Corruption.md", "Candy Adjudication.md",
+                 "NPC Assistance and Trust.md", "Campaign Clock and Progression.md", "Narrative and Endings.md", "Gameplay Balance Review.md", "DM Dice and Checks.md"]
+
+HOME = """# Halloween Haunted Mansion
+
+![Cover](Handouts/Mansion%20Cover.webp)
+
+## Players
+- Player One plays [[Hero Alpha]]
+- Player Two plays [[Hero Beta]]
+
+## Heroes
+- [[Hero Alpha]]
+- [[Hero Beta]]
+
+## NPCs
+- [[Alistair Drevan]]
+
+## Planning & sessions
+- [[Campaign Status]]
+- Game room: https://app.roll20.net/join/000000
+
+## Folders
+| Folder | What |
+|---|---|
+| Heroes | the party |
+| Sessions | session logs |
+| _raw | exports |
+| Planning | Storyline, Campaign Rules, Lair Scaling, Campaign Status |
+| Lairs | the rooms |
+
+See [[Rulebooks]] for the books.
+Start with the [[Player's Guide]] and [[Lair Scaling]].
+"""
+
+BANSHEE = """---
+type: "monster"
+---
+# Banshee
+
+## Traits
+- **Detect Life** – Book text that must not be published.
+- **Incorporeal Movement** – Book text that must not be published.
+- **Horrifying Visage** — Book text that must not be published.
+- **Wail (1/day)** - Book text that must not be published.
+"""
+
+SCARECROW = """# Scarecrow
+- **False Appearance** – Book text.
+- **Terrifying Glare** – Book text.
+"""
+
+NPC = "# Alistair Drevan\n\n- **Eldritch Invocation: Gift of the Ever-Living Ones** – Book text.\n- **Familiar** – An owl.\n"
+
+
+def write(path, text, newline="\n"):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w", encoding="utf-8", newline=newline) as f:
+        f.write(text)
+
+
+def write_bytes(path, data):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "wb") as f:
+        f.write(data)
+
+
+def halloween_vault(vault, readme=False):
+    """A vault laid out like the Halloween campaign's private vault. Returns the campaign folder."""
+    c = os.path.join(vault, CAMPAIGN)
+    write(os.path.join(vault, ".obsidian", "app.json"), json.dumps({"userIgnoreFilters": ["Other/"], "showLineNumber": True, "attachmentFolderPath": "./"}))
+    write(os.path.join(vault, ".obsidian", "core-plugins.json"), json.dumps(["file-explorer", "templates"]))
+    write(os.path.join(vault, ".obsidian", "appearance.json"), "{}")
+    write(os.path.join(vault, ".obsidian", "workspace.json"), json.dumps({"lastOpenFiles": ["Heroes/Hero Alpha.md"]}))
+    write(os.path.join(vault, "Templates", "Lair Run.md"), "# Lair Run\n\n- Lair: [[ ]]\n- \nSource:\n")
+    write(os.path.join(vault, "Rulebooks.md"), "# Rulebooks\n")
+    write(os.path.join(vault, "Other Campaign", "Notes.md"), "# Another campaign\n")
+    write(os.path.join(c, "00 Campaign Home.md"), HOME)
+    if readme:
+        write(os.path.join(c, "README.md"), "# Own readme\n")
+    for h in HEROES:
+        write(os.path.join(c, "Heroes", h + ".md"), f"# {h}\n\nPlayed by a player.\n")
+    write(os.path.join(c, "Lairs", "01 Test Lair.md"), "# 01 Test Lair\n\n**Monster:** [[Banshee]]\n\n![[01 Test Lair map.webp]]\n\nThe heroes ([[Hero Alpha]]) enter.\n")
+    write(os.path.join(c, "Lairs", "02 Windows Lair.md"), "# 02 Windows Lair\r\n\r\nA note saved with Windows line endings.\r\n", newline="")
+    write(os.path.join(c, "Lairs", "03 Windows Hero Lair.md"), "# 03\r\n\r\n[[Hero Beta]] was here.\r\n", newline="")
+    write_bytes(os.path.join(c, "Lairs", "images", "01 Test Lair map.webp"), b"RIFF\x00\x00\x00\x00WEBPVP8 fake")
+    write(os.path.join(c, "Monsters", "Banshee.md"), BANSHEE)
+    write(os.path.join(c, "Monsters", "Scarecrow.md"), SCARECROW)
+    write(os.path.join(c, "Monsters", "Skeleton.md"), "# Skeleton\n\nSee [[Halloween Haunted Mansion/Lairs/01 Test Lair]].\n")
+    write_bytes(os.path.join(c, "Monsters", "images", "Skeleton token.png"), b"\x89PNG\r\n\x1a\nfake")
+    write(os.path.join(c, "NPCs", "Alistair Drevan.md"), NPC)
+    write(os.path.join(c, "Villain", "Big Bad.md"), "# Big Bad\n\nLives in [[01 Test Lair]].\n")
+    write(os.path.join(c, "Handouts", "Monster-List.md"), "| Door | Lair |\n|---|---|\n| 1 | [[01 Test Lair]] |\n")
+    write_bytes(os.path.join(c, "Handouts", "Mansion Cover.webp"), b"RIFF\x00\x00\x00\x00WEBPVP8 cover")
+    write(os.path.join(c, "Views", "Heroes.base"), "filters: Halloween Haunted Mansion/Heroes\n")
+    write(os.path.join(c, "Views", "Monsters.base"), "filters: Halloween Haunted Mansion/Monsters\n")
+    for f in PLANNING_KEEP:
+        write(os.path.join(c, "Planning", f), f"# {f[:-3]}\n\nSee [[Banshee]] and [[Lair Scaling]].\n")
+    write(os.path.join(c, "Planning", "Campaign Status.md"), f"# Status\n\nThe {SECRET} plan.\n")
+    write(os.path.join(c, "Planning", "Sessions", "Session 01.md"), "# Session 01\n\n[[Hero Alpha]] did things.\n")
+    write(os.path.join(c, "_raw", "export.md"), f"# Raw\n\n{SECRET}\n")
+    write(os.path.join(c, "content", "room-scenes.json"), json.dumps({"rooms": {"01 Test Lair": {"player": "Dark."}}}))
+    write(os.path.join(c, "Player's Guide.md"), "# Player's Guide\n\nRead the [cover](Handouts/Mansion%20Cover.webp). Heroes: [[Hero Alpha]].\n")
+    write(os.path.join(c, "Dungeon Master's Guide.md"), "# Dungeon Master's Guide\n\n1. Declare all groups\n2. Roll\n")
+    write(os.path.join(c, "Vault Validation.md"), "# Vault Validation\n\n- [x] Links checked\n")
+    return c
+
+
+def guide_folders_vault(vault):
+    """A vault in the newer layout: guides in Player Guide and DM Secrets, heroes under Characters/Heroes."""
+    c = os.path.join(vault, "Winter Test")
+    write(os.path.join(vault, ".obsidian", "app.json"), json.dumps({"userIgnoreFilters": ["x"]}))
+    write(os.path.join(c, "00 Campaign Home.md"), "# Winter Test\n\nStart with the [Player Guide](Player%20Guide/Player%20Guide.md) and [[DM Secrets/DM Guide]].\n")
+    write(os.path.join(c, "Player Guide", "Player Guide.md"), "# Player Guide\n\nWelcome.\n<!-- private:start -->\nThe twist is the mayor.\n<!-- private:end -->\nHave fun.\n")
+    write(os.path.join(c, "DM Secrets", "DM Guide.md"), "# DM Guide\n\nBack to the [[Player Guide/Player Guide|player guide]]. See [[Vault Validation]].\n")
+    write(os.path.join(c, "DM Secrets", "Drafts", "Draft.md"), "# Draft\n")
+    write(os.path.join(c, "DM Secrets", "Rulebook.pdf"), "%PDF fake")
+    write(os.path.join(c, "Lairs", "01 Bell Hall.md"), "# Bell Hall\n")
+    write(os.path.join(c, "Monsters", "Frost Imp.md"), "# Frost Imp\n")
+    write(os.path.join(c, "NPCs", "Baker.md"), "# Baker\n")
+    write(os.path.join(c, "Villain", "Ice Witch.md"), "# Ice Witch\n")
+    write(os.path.join(c, "Handouts", "Map.md"), "# Map\n")
+    write(os.path.join(c, "Planning", "Vault Validation.md"), "# Vault Validation\n")
+    write(os.path.join(c, "Planning", "Private Plans.md"), f"# Plans\n{SECRET}\n")
+    write(os.path.join(c, "Planning", "Sessions", "Session 01.md"), "# Session\n")
+    write(os.path.join(c, "Characters", "Heroes", "Hero Gamma.md"), "# Hero Gamma\n")
+    write(os.path.join(c, "Characters", "Baker Apprentice.md"), "# Apprentice\n")
+    return c
+
+
+def scrub_file(folder, words=(SECRET,)):
+    p = os.path.join(folder, "scrub.txt")
+    write(p, "# forbidden words, one per line\n" + "".join(w + "\n" for w in words))
+    return p
+
+
+def tree(root):
+    """{relative path: bytes} for every file, plus every folder as 'path/': None, to compare two exports exactly."""
+    out = {}
+    for d, dirs, files in os.walk(root):
+        rel = os.path.relpath(d, root).replace(os.sep, "/")
+        if rel != ".":
+            out[rel + "/"] = None
+        for f in files:
+            with open(os.path.join(d, f), "rb") as fh:
+                out[(f if rel == "." else rel + "/" + f)] = fh.read()
+    return out

@@ -20,6 +20,19 @@ Only the screens change: the server still accepts every action. A pack without c
 
 Omitted features default to false for explicit manifests. Legacy packs remain unchanged. Future integration must preserve existing saves and verify runtime capability before enabling any feature. The manifest alone does not make a custom pack playable.
 
+## Runtime paths and authoring folders
+
+The tabletop reads a campaign pack by fixed paths: `Lairs/` (with `Lairs/images`), `Monsters/`, `NPCs/`, `Villain/`, `Handouts/` (the door table `Monster-List.md` and the cover) and `content/` (room scenes, room checks, the rules catalog pack). These names do not change with the layout of the vault.
+
+Everything else is an authoring folder the author may organise freely. The one exception is the guides of the DM's reference menu, which are found in either supported layout:
+
+| Layout | Guides | Housekeeping notes (hidden from the menu, open by link) |
+|---|---|---|
+| Original (Halloween) | Markdown notes at the campaign root, except `README.md` | `Campaign Release Review`, `Campaign Search Index`, `Vault Validation` at the root |
+| Folders | notes directly in `Player Guide/` and `DM Secrets/` | the same three notes in `Planning/` |
+
+Both layouts can be mixed. Nothing else is read from `Planning/`, and nothing from `Characters/Heroes/`, `Planning/Sessions/` or a raw-sources folder. Wiki links with a folder path (`[[DM Secrets/DM Guide]]`) and relative Markdown links between nested guides resolve in the app. Publication from a private vault is described in [campaign publication](campaign-publication.md).
+
 ## Delivery order
 
 1. Manifest and loader contract, with tests.
