@@ -637,7 +637,7 @@ function mapVision(url) {
         const g = placementGrid(room, cols);
         if (g) {
           const grid = g.calibrated ? { width: g.width, height: g.height, squareSizePx: g.squareSizePx, offsetXPx: g.offsetXPx, offsetYPx: g.offsetYPx } : { squaresAcross: cols, width: g.width, height: g.height };
-          const config=RoomLightState.effective(DarknessDoors.effective(r.configuration,state.darknessDoorState),state.roomLightState||{});
+          const config=RoomLightState.effective(typeof DarknessDoors==="undefined"?r.configuration:DarknessDoors.effective(r.configuration,state.darknessDoorState),state.roomLightState||{});
           vision = { config, grid, obscured: r.configuration.terrain?.filter(a=>a.obscured) || [], engine: VisionRuntime.prepare(config, grid, r.configuration.terrain?.filter(a=>a.obscured) || []) };
         }
       // a stored configuration that cannot be read is not the same as no setup: the DM turned vision on for this map
@@ -678,7 +678,7 @@ function carriedVision(url, v) {
   } catch (e) {
     // the room is worked out without the carried lights: nobody is shown more than its own lights give
     if (!v.carriedLogged) { v.carriedLogged = true; console.error("Carried lights could not be added in " + url + ": that room is shown with its own lights only. " + (e && e.message)); }
-    if(v.config.doors.some(d=>d.darknessOnly)&&!v.darknessLightingTold){v.darknessLightingTold=true;chat({sys:true,secret:true,text:"Darkness doors stay hidden because the room lighting could not be worked out."});}
+    if(v.config.doors?.some(d=>d.darknessOnly)&&!v.darknessLightingTold){v.darknessLightingTold=true;chat({sys:true,secret:true,text:"Darkness doors stay hidden because the room lighting could not be worked out."});}
     return {...v,incompleteLighting:true};
   }
   if (!dropped) carriedTold.delete(url);
@@ -686,6 +686,8 @@ function carriedVision(url, v) {
     carriedTold.set(url, dropped);
     chat({ sys: true, secret: true, text: "🔒 " + roomLabel(url, "A room") + " has no place left for " + (dropped === 1 ? "1 carried light" : dropped + " carried lights") + ": " + (dropped === 1 ? "it is" : "they are") + " not shown. Fewer lights or walls in that room's vision setup would make room." });
   }
+  if(dropped&&v.config.doors?.some(d=>d.darknessOnly)&&!v.darknessBudgetTold){v.darknessBudgetTold=true;chat({sys:true,secret:true,text:"Darkness doors stay hidden until all carried lights can be counted."});}
+  if(!dropped)v.darknessBudgetTold=false;
   return dropped?{...vision,incompleteLighting:true}:vision;
 }
 // the maps vision is applied to right now: url -> mapVision(url), with the lights the heroes carry there
@@ -887,7 +889,9 @@ function heroPreview(url, heroId) {
   const sight = areas && !areas.hidden ? { ambient: "dark", see: [] } : areas && areas.hide ? { ...r.sight, hide: areas.hide } : r.sight;
   let exploredCount = r.exploredCount;
   try { text = exploredText(url, v, r.explored); if (areas) exploredCount = Exploration.count(Exploration.decode(text, v.grid)); } catch {}
-  return { ...r, tokenIds, sight, explored: text, exploredCount, map: url, choices };
+  const previewHero=state.sheets.find(h=>h.id===heroId&&!h.role);
+  const doors=typeof playerDoorsFor==="function"&&previewHero?playerDoorsFor({dm:false,name:previewHero.owner,heroId}):{};
+  return { ...r, tokenIds, sight, explored: text, exploredCount, map: url, choices, ...doors };
 }
 // What a screen is told of the map pins: { pins: { map url: [pin] } }, and nothing at all, not even the key, when there is
 // none to tell. The DM: every pin of every map that has any, whole (the DM looks at any map, and which one is the page's own
@@ -3058,6 +3062,10 @@ function route(req, res, url, p) {
   return f ? sendFile(res, f) : (res.writeHead(403), res.end());
 }
 // A campaign pack can have changed while the server was stopped.
+for(const url of Object.keys(state.darknessDoorState||{})){
+  const r=validMap(url)?resolvedMapConfig(url):null;
+  if(!r||r.configuration||!r.warnings.length){const next=DarknessDoors.reconcile(state.darknessDoorState,url,r?.configuration);if(JSON.stringify(next)!==JSON.stringify(state.darknessDoorState)){state.darknessDoorState=next;save();}}
+}
 for(const url of Object.keys(state.roomLightState||{})){
   const r=validMap(url)?resolvedMapConfig(url):null;
   if(!r||r.configuration||!r.warnings.length){
