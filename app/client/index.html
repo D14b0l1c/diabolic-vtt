@@ -104,7 +104,7 @@
         <button id="dmDiceRoll" class="mini">Roll dice</button>
         <p id="dmDiceStatus" role="status" class="hint"></p>
         <details><summary>Standard 2014 checks</summary>
-          <p>A hero notices hidden things without rolling when their Passive Perception (Party tab) beats the DC. Most checks are DC 10, 15 or 20.</p>
+          <p>A hero notices hidden things without rolling when their Passive Perception (Characters tab) beats the DC. Most checks are DC 10, 15 or 20.</p>
           <p>Ability check: d20 + ability modifier + proficiency if applicable. Roll only when the outcome is uncertain and meaningful. DC 5 / 10 / 15 / 20 / 25 / 30 from very easy to nearly impossible. A result equal to the DC succeeds.</p>
           <p>Saving throw: d20 + the specified save modifier against the effect's DC. Attack: d20 + attack modifier against AC; natural 1 misses, natural 20 hits and crits. Ordinary checks and saves have no automatic natural 1 or 20 outcome unless a rule says otherwise.</p>
           <p>Initiative: normally d20 + DEX modifier; use the campaign or creature's specific initiative rule. Death save: normally unmodified d20; 10+ success, 1 two failures, 20 regain 1 HP. Three successes stabilize; three failures mean death.</p>
@@ -192,7 +192,7 @@
     <header class="menu-head"><button id="menuHide" class="mini" title="Hide the menu">▶</button><b id="gtitle"></b><span class="who"><span id="me"></span> <button id="leave" class="mini">Leave</button></span></header>
     <div class="room">Room: <b id="roomName"></b> <span id="clock"></span></div>
     <nav id="tabs">
-      <button data-tab="party"><span class="dm-only">Party</span><span class="player-only">My hero</span></button>
+      <button data-tab="party"><span class="dm-only">Characters</span><span class="player-only">My hero</span></button>
       <button data-tab="map" class="dm-only">Map</button>
       <button data-tab="chat">Chat <span id="unread" hidden></span></button>
     </nav>
@@ -218,14 +218,22 @@
           <p class="hint">The game uses the 2014 fifth edition rules. Free rules: <a href="https://www.dndbeyond.com/sources/dnd/basic-rules-2014" target="_blank" rel="noopener noreferrer">2014 basic rules</a>.</p>
         </details>
       </section>
+      <!-- the DM's Characters tab shows one kind at a time (character-filter.js); what is not of that kind is hidden by its data-kind -->
+      <div id="charFilter" class="dm-only" role="group" aria-label="Show which characters">
+        <button class="mini" type="button" data-filter="hero" aria-pressed="true" title="Heroes the players play, who is online and the groups">Players</button>
+        <button class="mini" type="button" data-filter="npc" aria-pressed="false" title="NPCs and companions">NPCs</button>
+        <button class="mini" type="button" data-filter="monster" aria-pressed="false" title="The campaign's monsters and monsters you built">Monsters</button>
+      </div>
       <section class="player-more">
         <h3>Characters <button id="newChar" class="mini" title="A blank character sheet to fill in by hand">+ Blank sheet</button> <button id="buildChar" class="mini dm-only" title="Build a character for a player, or an NPC or monster of your own">Build a character</button></h3>
         <label class="player-only playas">Playing as <select id="playAs"></select></label>
         <select id="charPick" class="player-only"></select>
         <div id="charList" class="dm-only"></div>
-        <div class="dm-only party"><span id="partyInfo"></span> <button id="levelUp" class="mini" title="Every hero gains a level (one per Essence)">+1 level to all</button></div>
+        <p id="charFilterEmpty" class="hint dm-only" hidden></p>
+        <details class="dm-only" data-kind="hero"><summary><b>Players — Groups</b></summary><p class="hint">Make expedition groups and send them to their lairs in the Scene panel.</p><button id="openPlayerGroups" type="button" class="mini" data-scene="lairGroups">Open Groups</button></details>
+        <div class="dm-only party" data-kind="hero"><span id="partyInfo"></span> <button id="levelUp" class="mini" title="Every hero gains a level (one per Essence)">+1 level to all</button></div>
       </section>
-      <section class="dm-only">
+      <section class="dm-only" data-kind="hero">
         <h3>Online</h3>
         <div id="online"></div>
       </section>
@@ -234,6 +242,10 @@
         <div id="palettePlayer"></div>
         <label class="upload">Make a token from a picture
           <input type="file" id="uploadPlayer" accept="image/png,image/jpeg,image/webp,image/gif"></label>
+      </section>
+      <section class="dm-only" data-kind="monster">
+        <h3>Monsters</h3>
+        <select id="monsters"></select>
       </section>
       <section id="lookupBox">
         <h3>Look it up</h3>
@@ -534,10 +546,6 @@
         </form>
       </section>
       <section>
-        <h3>Monsters</h3>
-        <select id="monsters"></select>
-      </section>
-      <section>
         <h3>Initiative <small>(this room)</small></h3>
         <button id="initAsk" class="mini" title="Monsters, NPCs and companions are rolled now. Each player rolls for their own hero; you can roll for anyone who is missing.">Ask players to roll initiative</button>
         <button id="initRoll" class="mini">Roll initiative for everyone here</button>
@@ -579,6 +587,8 @@
 <script src="grid-style.js"></script>
 <script src="app.js"></script>
 <script src="map-tab-mode.js"></script>
+<script src="ui-navigation.js"></script>
+<script src="character-filter.js"></script>
 <script src="grid-click-align.js"></script>
 <script src="grid-alignment.js"></script>
 <script src="ruler-core.js"></script>

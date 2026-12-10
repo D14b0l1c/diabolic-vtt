@@ -64,7 +64,7 @@ The Scene panel walks the DM through an encounter:
 Room checks and room summaries come from the campaign pack (`content/room-checks.json`, `content/room-scenes.json`), so the tabletop itself contains no campaign-specific rooms.
 
 ## Free rules built in
-The official System Reference Document 5.1 ships with the tabletop (`app/catalogs/srd-5.1/`, CC BY 4.0). Everyone sees the PDF under **Rulebooks**, and **Look it up** in the Party tab finds any SRD spell, condition, piece of equipment or magic item by name; the DM can also look up the 317 SRD monsters. No internet needed.
+The official System Reference Document 5.1 ships with the tabletop (`app/catalogs/srd-5.1/`, CC BY 4.0). Everyone sees the PDF under **Rulebooks**, and **Look it up** in the Characters tab (**My hero** for players) finds any SRD spell, condition, piece of equipment or magic item by name; the DM can also look up the 317 SRD monsters. No internet needed.
 
 The server also offers the SRD equipment, spells and feats as option lists, together with a campaign's own entries (an optional `content/rules-catalog.json` in the campaign pack) and entries added at the table. No screen uses these lists yet; the file format and the routes are in [docs/rules-catalog.md](docs/rules-catalog.md).
 
@@ -103,7 +103,7 @@ Then open `http://<this computer's IP>:30001`.
 
 **Dice & chat:** a quantity and modifier box with d4 to d20, or type rolls like `/r 2d6+3` or `/r 1d8+2d6+4`. Chat to **Public**, **To the DM**, **Private** to one person, or a **group chat** anyone can create; rolls follow the chosen channel. The DM also has **Secret (DM only)** rolls.
 
-**DM screen (v0.3):** the right sidebar has tabs (DM: Party, Map, Chat; players: Party, Chat, with an unread badge) for heroes, monsters, initiative, tokens and chat. Scene material sits in a collapsible panel on the left of the map.
+**DM screen (v0.3):** the right sidebar has tabs (DM: Characters, Map, Chat; players: My hero, Chat, with an unread badge) for heroes, monsters, initiative, tokens and chat. Scene material sits in a collapsible panel on the left of the map.
 - **Initiative:** one tracker per room, shown as a strip over the map. Heroes roll d20 + DEX, monsters d20 + H (monster rolls are secret). The DM has Next/Prev/End and can edit values; the active token pulses. Players see hidden monsters as ???.
 - **Monster HP and conditions:** select a token for a card with HP, Damage/Heal and condition chips. Monster HP is DM-only; condition badges show to everyone.
 - **The Devil's Die:** give each hero a group number in the Expedition steps and roll: each group gets a d20 door (from the Monster List), a d4 for how many of that monster, and a d6 lair twist. Groups that land on the same door enter together and their d4s add up. Door numbers go to public chat; quantities stay secret. The monster level **locks** for the round and unlocks when the clock strikes.
@@ -112,6 +112,7 @@ Then open `http://<this computer's IP>:30001`.
 - Secret DM information (hidden tokens, monster HP, trust, clues) is never sent to players' browsers.
 
 **Side panel tabs:**
+- **Characters (DM).** Three buttons pick what the tab lists: **Players** (hero sheets, with **Online**, the party level, **+1 level to all** and **Players — Groups**, whose **Open Groups** opens the Scene panel at Groups and lairs), **NPCs** (NPC sheets, companions included) and **Monsters** (the campaign's monster list, which opens the monster card as before, then monsters built by hand). Click a character to open its sheet. Each screen remembers the choice. Players see their own **My hero** tab and never these lists.
 - **Map (DM): Play | Build.** Two buttons at the top of the Map tab. **Play** (the default) shows the map picker, **Send all heroes here**, the vision switch, **Room lighting**, **Forget what heroes explored here**, **Reveal / Hide an area**, **See the map as**, **Add a pin** and **Sketch on the map**. **Build** shows the map picker, the grid, **Line the grid up with the map art**, **Edit walls and lights**, **Room setups**, **Upload battle map** and **Rename / Delete uploaded map**. Each screen remembers its choice. Opening the wall editor (also through **Next room** or **Find … in editor** under **Check room setups**) turns the tab to Build; going back to Play only hides the editor's controls, and the drawing stays open and unsaved work is kept.
 
 **Phones and tablets:** on narrow screens the sidebar becomes a slide-up **☰ Menu** and the DM's scene panel slides in from the left. Pinch to zoom, drag with two fingers to pan, tap the map to teleport a selected token, and press and hold a token for its menu. A link like `http://<IP>:30001/?join=player&name=Hero` (or `join=dm`) skips the join screen.
