@@ -54,7 +54,7 @@ Implementation starts after `dev/vtt-phase-1-recheck` merges, on `dev/vtt-shared
 recheck runs against an unchanged screen. `active-effects.js` and the files the recheck changes are left alone. Each step is
 one commit.
 
-1. **Tokens and sizes** (`style.css`). Add `--control`, `--control-edge`, `--on-accent`, `--ok`, `--warn`, `--bad`,
+1. **Tokens and sizes** (`style.css`). Add `--control`, `--control-edge`, `--accent-ink`, `--ok`, `--warn`, `--bad`,
    `--focus`; use `--control-edge` for button and field outlines; a global `:focus-visible` ring; `.mini` at least 24px; the
    most repeated hard-coded colours replaced by tokens.
 2. **Names, labels and states** (`index.html`, `app.js`, `player.js`, `sheet-sections.js`). Labels for the fields in L1;

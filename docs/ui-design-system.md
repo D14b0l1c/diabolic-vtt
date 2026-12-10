@@ -36,14 +36,14 @@ The colours are CSS custom properties on `:root` in `style.css`. New styles use 
 | `--ink` | `#eee6d8` | text | 14.2:1 |
 | `--dim` | `#a898b4` | secondary text, hints | 6.6:1 |
 | `--accent` | `#ff7a1a` | the chosen thing, primary actions, focus | 6.8:1 |
-| `--on-accent` | `#1a0d00` | text on an accent background | 7.3:1 on accent |
+| `--accent-ink` | `#1a0d00` | text on an accent background | 7.3:1 on accent |
 | `--blood` | `#b3122e` | danger fills and badges (never text on dark) | 2.6:1 |
 | `--ok` | `#6fe08a` | success text | 10.7:1 |
 | `--warn` | `#ffb070` | warnings, things still to do | 9.8:1 |
 | `--bad` | `#ff7b6b` | errors, danger text | 7.0:1 |
-| `--focus` | `#ff7a1a` | the focus ring | 6.8:1 |
+| `--focus` | the accent | the focus ring (unset: `--accent`, so a campaign theme's accent is also its focus ring) | 6.8:1 |
 
-`--control`, `--control-edge`, `--on-accent`, `--ok`, `--warn`, `--bad` and `--focus` came with Phase 2; their values are
+`--control`, `--control-edge`, `--accent-ink`, `--ok`, `--warn`, `--bad` and `--focus` came with Phase 2; their values are
 the ones `style.css` already used (except `--control-edge`, new so that a control's outline reaches the 3:1 that WCAG 2.2
 asks of a component's edge). `ui-accessibility.test.js` computes every pair from `style.css`. Turn banners keep their own fixed pairs (green, orange, red with dark
 text, all above 6.7:1).
@@ -141,7 +141,7 @@ them.
 
 ### Focus
 
-- Focus is shown by a 2px `--focus` outline with a 2px offset on every focusable element (`:focus-visible`). No style removes
+- Focus is shown by a 2px `--focus` outline (the accent unless set) with a 2px offset on every focusable element (`:focus-visible`). No style removes
   it without a replacement of the same strength.
 - When a window closes, focus goes back to the control that opened it; if that control was redrawn away meanwhile (the hero
   panel after a new hero), to the first control of the panel it was in. When a card closes with Escape, focus goes to the

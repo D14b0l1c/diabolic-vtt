@@ -82,7 +82,9 @@ const lum = hex => { const c = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 
 const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
 
 test("the colour tokens keep their contrast on every background they are used on", () => {
-  for (const k of ["bg", "panel", "control", "control-edge", "ink", "dim", "accent", "on-accent", "ok", "warn", "bad", "focus"]) assert.ok(rootVars[k], k);
+  for (const k of ["bg", "panel", "control", "control-edge", "ink", "dim", "accent", "accent-ink", "ok", "warn", "bad"]) assert.ok(rootVars[k], k);
+  // the focus ring is the accent (a campaign theme may set --focus of its own)
+  rootVars.focus = rootVars.focus || rootVars.accent;
   const grounds = ["bg", "panel", "control"];
   for (const text of ["ink", "dim", "accent", "ok", "warn", "bad"]) for (const g of grounds)
     assert.ok(ratio(rootVars[text], rootVars[g]) >= 4.5, `${text} on ${g}: ${ratio(rootVars[text], rootVars[g]).toFixed(2)}`);
@@ -90,7 +92,7 @@ test("the colour tokens keep their contrast on every background they are used on
     assert.ok(ratio(rootVars["control-edge"], rootVars[g]) >= 3, `a control's outline on ${g}`);
     assert.ok(ratio(rootVars.focus, rootVars[g]) >= 3, `the focus ring on ${g}`);
   }
-  assert.ok(ratio(rootVars["on-accent"], rootVars.accent) >= 4.5, "text on an accent fill");
+  assert.ok(ratio(rootVars["accent-ink"], rootVars.accent) >= 4.5, "text on an accent fill");
   assert.match(css, /^button, select, input \{[^}]*border: 1px solid var\(--control-edge\);/m, "every control is outlined in the control-edge colour");
 });
 
@@ -107,7 +109,7 @@ test("every control is at least 24 pixels; touch screens and the player's hero p
 });
 
 test("one focus ring for every control, and none is taken away without one of the same strength", () => {
-  assert.match(css, /^:focus-visible \{ outline: 2px solid var\(--focus\); outline-offset: 2px; \}/m);
+  assert.match(css, /^:focus-visible \{ outline: 2px solid var\(--focus, var\(--accent\)\); outline-offset: 2px; \}/m);
   const removed = [...css.matchAll(/([^{}\n]+)\{([^}]*outline: ?none[^}]*)\}/g)].map(m => [m[1].trim(), m[2]]);
   for (const [sel, body] of removed) assert.match(body, /stroke|box-shadow|border/, `${sel} needs another visible focus mark`);
 });
