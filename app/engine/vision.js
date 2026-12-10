@@ -29,7 +29,7 @@
   }
   // A door may also be locked or secret. Both are optional and stored only when true, so a setup without them is unchanged.
   // Neither changes sight or movement here: a closed door blocks and an open one does not, whatever its kind.
-  const DOOR_FLAGS = ["locked", "secret"];
+  const DOOR_FLAGS = ["locked", "secret", "exitSealed"];
   // A wall may be one-way: blocks names the side it cannot be seen through from, "left" or "right" of the way from a to b
   // (engine/one-way.js). Optional and stored only when set, so a setup without it is unchanged.
   function segment(v, label, door = false, wall = false) {
