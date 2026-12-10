@@ -182,6 +182,8 @@ Choose **Save walls and lights** to publish the setup. Saving does not switch vi
 
 Choose **Save and keep editing** or press Ctrl+S (Command+S on a Mac) to publish without closing the editor; the tool, selection, view and undo history stay in place.
 
+Choose **Save and edit next room** to save and then view the next map in list order without moving heroes, opening its editor after its picture loads; a refused save or the last room leaves your drawing in place with an explanation.
+
 Choose **Cancel** to leave without saving. If there are unsaved changes, the editor asks before discarding them. It also asks before leaving the room with unsaved changes. Closing or reloading the page may show a browser warning.
 
 ### Open and close doors during play
