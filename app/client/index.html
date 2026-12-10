@@ -195,12 +195,15 @@
       <button data-tab="party"><span class="dm-only">Characters</span><span class="player-only">My hero</span></button>
       <button data-tab="map" class="dm-only">Map</button>
       <button data-tab="tokens">Tokens</button>
+      <button data-tab="combat" class="dm-only">Combat</button>
       <button data-tab="chat">Chat <span id="unread" hidden></span></button>
     </nav>
 
     <div class="tab" data-tab="party">
       <section id="encounterRequests" class="player-only" hidden></section>
       <section id="myHero" class="player-only"></section>
+      <!-- read only, while initiative runs in the hero's room (combat-tab.js) -->
+      <section id="playerCombat" class="player-only" aria-label="Combat" hidden></section>
       <section class="player-only" id="howTo">
         <details>
           <summary><b>New to the game? Start here</b></summary>
@@ -540,12 +543,6 @@
           <small id="mapUploadStatus" role="status" aria-live="polite">PNG, JPEG or WebP, up to 20 MB. Original artwork is preserved.</small>
         </form>
       </section>
-      <section>
-        <h3>Initiative <small>(this room)</small></h3>
-        <button id="initAsk" class="mini" title="Monsters, NPCs and companions are rolled now. Each player rolls for their own hero; you can roll for anyone who is missing.">Ask players to roll initiative</button>
-        <button id="initRoll" class="mini">Roll initiative for everyone here</button>
-        <button id="removeDefeated" class="mini" title="Take the monsters at 0 HP in this room off the map. Heroes, NPCs and companions stay.">Remove defeated monsters</button>
-      </section>
     </div>
 
     <div class="tab chat" data-tab="chat">
@@ -577,6 +574,20 @@
           <input type="file" id="upload" accept="image/png,image/jpeg,image/webp,image/gif"></label>
       </section>
     </div>
+
+    <div class="tab dm-only" data-tab="combat" hidden>
+      <section>
+        <h3>Initiative <small>(this room)</small></h3>
+        <button id="initAsk" class="mini" title="Monsters, NPCs and companions are rolled now. Each player rolls for their own hero; you can roll for anyone who is missing.">Ask players to roll initiative</button>
+        <button id="initRoll" class="mini">Roll initiative for everyone here</button>
+        <button id="removeDefeated" class="mini" title="Take the monsters at 0 HP in this room off the map. Heroes, NPCs and companions stay.">Remove defeated monsters</button>
+      </section>
+      <section>
+        <h3>In the Scene panel</h3>
+        <button class="mini" type="button" data-scene="monsterCombat" title="Open the Scene panel at Monster combat">Monster combat</button>
+        <button class="mini" type="button" data-scene="encounterControls" title="Open the Scene panel at Ask a hero to roll, damage and healing">Ask a hero to roll · damage and healing</button>
+      </section>
+    </div>
   </aside>
 </div>
 <div id="menu" hidden></div>
@@ -603,6 +614,7 @@
 <script src="scaling.js"></script>
 <script src="monsters.js"></script>
 <script src="initiative.js"></script>
+<script src="combat-tab.js"></script>
 <script src="dm-dice.js"></script>
 <script src="story.js"></script>
 <script src="player.js"></script>

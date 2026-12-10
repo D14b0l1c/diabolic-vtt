@@ -190,6 +190,9 @@ aside { overflow-y: auto; }
 #tabs { display: flex; gap: 2px; border-bottom: 1px solid var(--line); margin: 4px 0; }
 #tabs button { flex: 1; border: 0; border-radius: 6px 6px 0 0; background: transparent; color: var(--dim); padding: 6px 4px; }
 #tabs button.on { background: #2a2033; color: var(--accent); }
+#tabs { flex-wrap: wrap; } #tabs button { flex: 1 0 auto; } /* five tabs on a narrow panel: a second row, never overlapping */
+#tabs button.fight { color: var(--accent); box-shadow: inset 0 -2px 0 var(--accent); } /* a fight in the room on screen (combat-tab.js) */
+#playerCombat .combat-order { margin: 4px 0; padding-left: 1.4em; } #playerCombat .combat-order .now { color: var(--accent); font-weight: 700; }
 #unread { background: var(--blood); color: #fff; border-radius: 8px; padding: 0 5px; font-size: 10px; }
 aside .tab { display: flex; flex-direction: column; gap: 6px; min-height: 0; }
 aside .tab.chat { flex: 1; }
