@@ -1,0 +1,163 @@
+{
+  "version": 1,
+  "about": "The Trick-or-Treat tables of Handouts/Tricks-or-Treats.md for the tabletop: a d4 of 1 or 3 is a Trick (a penalty on every later monster, one shared ledger), 2 or 4 a Treat (the hero's own bonus); the d20 picks the row. stat: str, dex, con, int, wis, cha, speed (feet), ac, attack (attack rolls), crit (critical range); random (Rotten Trick) takes a d6.",
+  "treats": [
+    {
+      "lo": 1,
+      "hi": 2,
+      "name": "Candy of Strength",
+      "stat": "str",
+      "delta": 1
+    },
+    {
+      "lo": 3,
+      "hi": 4,
+      "name": "Candy of Dexterity",
+      "stat": "dex",
+      "delta": 1
+    },
+    {
+      "lo": 5,
+      "hi": 6,
+      "name": "Candy of Constitution",
+      "stat": "con",
+      "delta": 1
+    },
+    {
+      "lo": 7,
+      "hi": 8,
+      "name": "Candy of Intelligence",
+      "stat": "int",
+      "delta": 1
+    },
+    {
+      "lo": 9,
+      "hi": 10,
+      "name": "Candy of Wisdom",
+      "stat": "wis",
+      "delta": 1
+    },
+    {
+      "lo": 11,
+      "hi": 12,
+      "name": "Candy of Charisma",
+      "stat": "cha",
+      "delta": 1
+    },
+    {
+      "lo": 13,
+      "hi": 14,
+      "name": "Candy of Speed",
+      "stat": "speed",
+      "delta": 1
+    },
+    {
+      "lo": 15,
+      "hi": 16,
+      "name": "Candy of Protection",
+      "stat": "ac",
+      "delta": 1
+    },
+    {
+      "lo": 17,
+      "hi": 18,
+      "name": "Candy of Power",
+      "stat": "attack",
+      "delta": 1
+    },
+    {
+      "lo": 19,
+      "hi": 19,
+      "name": "Candy of Critical Focus",
+      "stat": "crit",
+      "delta": 1
+    },
+    {
+      "lo": 20,
+      "hi": 20,
+      "name": "Candy of Restoration",
+      "stat": null,
+      "delta": 0,
+      "note": "Fully restores a hero at 0 hit points; never stored."
+    }
+  ],
+  "tricks": [
+    {
+      "lo": 1,
+      "hi": 2,
+      "name": "Trick of Weakness",
+      "stat": "str",
+      "delta": -1
+    },
+    {
+      "lo": 3,
+      "hi": 4,
+      "name": "Trick of Clumsiness",
+      "stat": "dex",
+      "delta": -1
+    },
+    {
+      "lo": 5,
+      "hi": 6,
+      "name": "Trick of Frailty",
+      "stat": "con",
+      "delta": -1
+    },
+    {
+      "lo": 7,
+      "hi": 8,
+      "name": "Trick of Confusion",
+      "stat": "int",
+      "delta": -1
+    },
+    {
+      "lo": 9,
+      "hi": 10,
+      "name": "Trick of Misjudgment",
+      "stat": "wis",
+      "delta": -1
+    },
+    {
+      "lo": 11,
+      "hi": 12,
+      "name": "Trick of Mistrust",
+      "stat": "cha",
+      "delta": -1
+    },
+    {
+      "lo": 13,
+      "hi": 14,
+      "name": "Sticky Trick",
+      "stat": "speed",
+      "delta": -1
+    },
+    {
+      "lo": 15,
+      "hi": 16,
+      "name": "Trick of the Wrapper",
+      "stat": "ac",
+      "delta": -1
+    },
+    {
+      "lo": 17,
+      "hi": 18,
+      "name": "Trick of Weakening",
+      "stat": "attack",
+      "delta": -1
+    },
+    {
+      "lo": 19,
+      "hi": 19,
+      "name": "Trick of Blunders",
+      "stat": "crit",
+      "delta": -1
+    },
+    {
+      "lo": 20,
+      "hi": 20,
+      "name": "Rotten Trick",
+      "stat": "random",
+      "delta": -1
+    }
+  ]
+}

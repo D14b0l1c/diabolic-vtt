@@ -1,6 +1,6 @@
 # Structured room data
 
-Optional files let the tabletop offer this campaign's own colours, checks and room summaries. The lair notes remain authoritative; these files only repeat what the notes say.
+Optional files let the tabletop offer this campaign's own colours, checks, room summaries and Trick-or-Treat tables. The lair notes remain authoritative; these files only repeat what the notes say.
 
 ## theme.json
 
@@ -15,3 +15,9 @@ The 69 rows cover the checks and saves the lair notes state with a difficulty, i
 ## room-scenes.json
 
 Version 1, keyed by lair map name. Each room may have `player` (one line shown to players in that room, with no numbers or secrets), `dm` (a short summary for the DM), `rolls` (damage dice the room's own traps and twists use, written with H), and `arrival` (where arriving heroes stand, as fractions of the map image from 0 to 1: `x` preferred columns measured across the width, `y` first and last row measured down the height; never above 1). Rooms without an entry behave as before.
+
+The hall (00 Start) also has `villain`: the middle of the villain's 2 by 2 token as fractions of the map, at the altar on the central rug (columns 16–17, rows 15–16, just north of the altar token at column 16, row 17). The villain's encounter and the Fifth Toll place him there, hidden.
+
+## candy.json
+
+Version 1. The Trick-or-Treat tables of [[Tricks-or-Treats]] as rows the tabletop reads: `treats` and `tricks`, each row a d20 range (`lo`, `hi`), the candy's `name`, what it changes (`stat`: str, dex, con, int, wis, cha, speed, ac, attack, crit; `random` for Rotten Trick, which takes a d6) and by how much (`delta`). A d4 of 1 or 3 picks the Trick table, 2 or 4 the Treat table; the hidden opening reward rolls Treats with no d4. The tabletop keeps each hero's Treats and the party's shared Tricks; the DM applies them as [[Candy Adjudication]] says.
