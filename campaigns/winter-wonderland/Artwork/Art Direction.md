@@ -16,7 +16,7 @@ Required artwork:
 
 ## Visual identity and medium
 
-Cinematic Gothic Christmas dark fantasy: ancient, magical, beautiful and increasingly unsettling. Contrast the comforting traditions of Christmas with supernatural corruption and primordial winter magic. Use highly detailed, original AI-generated digital fantasy paintings with realistic materials, dimensional magical effects, intricate architecture and cinematic composition.
+Cinematic Gothic Christmas dark fantasy: ancient, magical, beautiful and increasingly unsettling. Contrast the comforting traditions of Christmas with supernatural corruption and primordial winter magic. Use highly detailed, original digital fantasy paintings with realistic materials, dimensional magical effects, intricate architecture and cinematic composition.
 
 ## Color palette
 
