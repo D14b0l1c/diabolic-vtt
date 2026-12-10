@@ -1,0 +1,88 @@
+# Release verification: proves a tag (or a version chosen by hand) is ready to release.
+# It builds and checks only. It never publishes an image, creates a GitHub release, pushes or moves a tag:
+# maintainers do those by hand after this passes (CONTRIBUTING.md).
+name: Release check
+
+on:
+  push:
+    tags: ["v*.*.*"]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version to verify, for example 0.5.0 (must match app/package.json once it exists)"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  release-gate:
+    name: Version, changelog and source checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+      - name: Work out the version
+        id: version
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = push ]; then v="$GITHUB_REF_NAME"; else v="$INPUT_VERSION"; fi
+          v="${v#v}"
+          case "$v" in *[!0-9A-Za-z.+-]*|"") echo "invalid version: $v"; exit 1;; esac
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+      - name: Release checks
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: node tools/ci/release-check.js "$VERSION"
+
+  ci:
+    name: Full CI
+    needs: release-gate
+    uses: ./.github/workflows/ci.yml
+
+  release-image:
+    name: Build and smoke-test the release image (not published)
+    needs: [release-gate, ci]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      VERSION: ${{ needs.release-gate.outputs.version }}
+      IMAGE: diabolic-vtt:verify-${{ github.run_id }}
+      CONTAINER: dvtt-release-${{ github.run_id }}
+      VOLUME: dvtt-release-data-${{ github.run_id }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+      - name: Build the image (local only, never pushed)
+        run: docker build --pull --build-arg APP_VERSION="$VERSION" -t "$IMAGE" app
+      - name: Start a throwaway container
+        run: >-
+          docker run -d --name "$CONTAINER"
+          -p 127.0.0.1:38081:3000
+          -v "$PWD/campaigns/halloween-haunted-mansion:/content:ro"
+          -v "$VOLUME:/data"
+          "$IMAGE"
+      - name: The image reports the release version and turns healthy
+        run: node tools/ci/smoke-health.js --url http://127.0.0.1:38081 --timeout 90 --expect-version "$VERSION"
+      - name: Container log
+        if: always()
+        run: docker logs "$CONTAINER" || true
+      - name: Remove the container, volume and image
+        if: always()
+        run: |
+          docker rm -f "$CONTAINER" || true
+          docker volume rm -f "$VOLUME" || true
+          docker image rm -f "$IMAGE" || true

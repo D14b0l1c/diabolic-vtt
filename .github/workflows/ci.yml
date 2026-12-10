@@ -1,0 +1,122 @@
+# Continuous integration: the same evidence for every pull request and every push to main.
+# Each step is a command you can run locally from the repository root (see CONTRIBUTING.md).
+# Read-only: no secrets, no pushes, no tags, no published images or releases.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  # Node 22 and 24 must pass. Node 26 runs and shows its result but does not block a merge until the
+  # Node 26 upgrade lands; then drop "experimental" so it is required too.
+  node-tests:
+    name: Node ${{ matrix.node }} tests${{ matrix.experimental && ' (allowed to fail)' || '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    continue-on-error: ${{ matrix.experimental }}
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ["22", "24"]
+        experimental: [false]
+        include:
+          - node: "26"
+            experimental: true
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ matrix.node }}
+      - name: Regression suite
+        run: node --test app/tests/*.test.js
+      - name: Startup smoke test (no container)
+        run: node tools/ci/smoke-health.js --server --timeout 60
+
+  # Python 3.11 to 3.14 on Linux and 3.14 on Windows must pass (the tools handle Windows paths).
+  # 3.15 runs as forward-compatibility evidence and does not block a merge.
+  python-tools:
+    name: Python ${{ matrix.python }} publication tools on ${{ matrix.os }}${{ matrix.experimental && ' (allowed to fail)' || '' }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    continue-on-error: ${{ matrix.experimental }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest]
+        python: ["3.11", "3.12", "3.13", "3.14"]
+        experimental: [false]
+        include:
+          - os: windows-latest
+            python: "3.14"
+            experimental: false
+          - os: ubuntu-latest
+            python: "3.15"
+            experimental: true
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Publication tool tests
+        run: python -I -m unittest discover -s tools/tests -v
+
+  container:
+    name: Container build and startup smoke test
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      IMAGE: diabolic-vtt:ci-${{ github.run_id }}
+      CONTAINER: dvtt-ci-${{ github.run_id }}
+      VOLUME: dvtt-ci-data-${{ github.run_id }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+      - name: Build the image (local only, never pushed)
+        run: docker build --pull --build-arg APP_VERSION=ci-${GITHUB_SHA::12} -t "$IMAGE" app
+      - name: Start a throwaway container
+        run: >-
+          docker run -d --name "$CONTAINER"
+          -p 127.0.0.1:38080:3000
+          -v "$PWD/campaigns/halloween-haunted-mansion:/content:ro"
+          -v "$VOLUME:/data"
+          "$IMAGE"
+      - name: Wait for GET /api/health
+        run: node tools/ci/smoke-health.js --url http://127.0.0.1:38080 --timeout 90 --expect-version "ci-${GITHUB_SHA::12}"
+      - name: Container health check turns healthy
+        run: |
+          for _ in $(seq 1 40); do
+            status=$(docker inspect -f '{{.State.Health.Status}}' "$CONTAINER")
+            echo "health: $status"
+            [ "$status" = healthy ] && exit 0
+            [ "$status" = unhealthy ] && exit 1
+            sleep 3
+          done
+          exit 1
+      - name: Container log
+        if: always()
+        run: docker logs "$CONTAINER" || true
+      - name: Remove the container, volume and image
+        if: always()
+        run: |
+          docker rm -f "$CONTAINER" || true
+          docker volume rm -f "$VOLUME" || true
+          docker image rm -f "$IMAGE" || true
