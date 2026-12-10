@@ -64,7 +64,7 @@ function hosted(srv, options = {}) {
     env: options.env || room(1000, 500, { squareSizePx: 50, offsetXPx: 0, offsetYPx: 0 }) };
   h.panel = Editor.controller({
     isDM: () => h.dm, viewMap: () => h.url, headers: () => ({ "X-Role": h.dm ? "dm" : "player", "X-Name": "Test DM" }),
-    ...(options.rooms?{rooms:()=>options.rooms,navigate:url=>{h.url=url;h.panel.roomShown(url);}}:{}),
+    ...(options.rooms?{rooms:()=>options.rooms,navigate:url=>{h.url=url;h.panel.roomShown(url);},waitForPicture:options.waitForPicture||(()=>Promise.resolve())}:{}),
     copyText: async text=>{h.copied=text;},
     ...(options.drafts?{readDraft:k=>options.drafts.get(k),writeDraft:(k,v)=>options.drafts.set(k,v),removeDraft:k=>options.drafts.delete(k)}:{}),
     fetch: srv.fetch, confirm: text => { h.asked.push(text); return h.answers.length ? h.answers.shift() : true; },
@@ -2834,7 +2834,7 @@ test("editor controls are grouped in tracing workflow order without changing ids
  ["Snap","OpeningWidth","WallKind","AreaKind","Tools","CloseChain","Undo","Redo","Hint"],
  ["ShowWall","ShowDoor","ShowWindow","ShowLight","ShowArea","ShowAll","EndpointDiagnostics","EndpointCount"],
  ["Ambient","LightKind","Bright","Dim"],["FindItem","FindButton","Selection","BulkWall","BulkArea","BulkDoor","BulkLight"],
- ["Check","CheckSummary","CheckRows"],["Status","Message","Save","SaveKeep","Cancel"]
+ ["Check","CheckSummary","CheckRows"],["Status","Message","Save","SaveKeep","SaveNext","Cancel"]
  ];
  groups.forEach((g,i)=>{
   const section=block.slice(g.index,groups[i+1]?.index??block.length);
@@ -2994,4 +2994,51 @@ test("browser Join endpoints is shown for wall groups only and dispatches one ed
  fire(p.part("Selection"),"click",{target:{closest:()=>button}});
  assert.equal(p.panel.session.S.doc.past.length,before.past.length+1);
  p.part("Undo").onclick();assert.equal(p.panel.session.S.doc.current,before.current);
+});
+
+// Save-next must use the normal save, then wait for the destination image before loading its setup.
+test("save and edit next room waits for the picture and opens only after a successful save",async()=>{
+ const next="/content/Lairs/images/second.jpg",rooms=[{url:URL_START},{url:next}];
+ let loaded;const picture=new Promise(resolve=>{loaded=resolve;});
+ const srv=server(null),fetch=srv.fetch;
+ srv.fetch=async(url,o)=>url.includes(encodeURIComponent(next))?{ok:true,json:async()=>({configuration:null})}:fetch(url,o);
+ const h=hosted(srv,{rooms,waitForPicture:url=>{assert.equal(url,next);return picture;}});
+ await h.panel.open();h.panel.dispatch({type:"ambient",value:"dim"});
+ const pending=h.panel.saveNext();await settle();
+ assert.equal(h.url,next);assert.equal(h.panel.session,null);assert.equal(h.panel.busy,true);
+ assert.equal(srv.requests.filter(r=>r.method==="POST").length,1);
+ assert.equal(srv.configuration.vision.ambient,"dim");
+ loaded();assert.equal(await pending,true);assert.equal(h.panel.session.url,next);
+ assert.equal(h.panel.dirty(),false);assert.equal(h.panel.busy,false);assert.deepEqual(h.asked,[]);
+ assert.equal(await h.panel.saveNext(),false);assert.match(Editor.status(h.S()).warning,/no next room/i);
+ assert.equal(srv.requests.filter(r=>r.method==="POST").length,1);
+});
+test("save and edit next room stays on the drawing after a refusal or conflict",async()=>{
+ const rooms=[{url:URL_START},{url:"/content/Lairs/images/second.jpg"}];
+ for(const conflict of [false,true]){
+  const srv=server(null,{refuse:"Save refused."}),fetch=srv.fetch;
+  if(conflict)srv.fetch=async(url,o)=>o?.method==="POST"?{ok:false,status:409,text:async()=>"This room was changed elsewhere."}:fetch(url,o);
+  const h=hosted(srv,{rooms,waitForPicture:()=>{assert.fail("must not wait after refusal");}});
+  await h.panel.open();h.panel.dispatch({type:"ambient",value:"dim"});
+  const before=h.S().doc;
+  assert.equal(await h.panel.saveNext(),false);assert.equal(h.url,URL_START);
+  assert.equal(h.S().doc,before);assert.equal(h.panel.dirty(),true);
+  assert.match(Editor.status(h.S()).warning,conflict?/changed elsewhere/:/Save refused/);
+ }
+});
+test("browser Save and edit next room waits for the destination image",async()=>{
+ const srv=server(null),fetch=srv.fetch,next="/content/Lairs/images/second.jpg";
+ srv.fetch=async(url,o)=>url.includes(encodeURIComponent(next))?{ok:true,json:async()=>({configuration:null})}:fetch(url,o);
+ const p=page(srv,"dm"),img=p.$("#map");let viewed=URL_START;
+ p.ctx.catalog.maps.push({url:next,name:"Second",cols:20});
+ p.ctx.viewMap=()=>viewed;
+ p.ctx.jumpTo=url=>{viewed=url;img.setAttribute("src",url);img.complete=false;p.panel.roomShown(url);};
+ p.part("Open").onclick();await settle();
+ p.panel.dispatch({type:"ambient",value:"dim"});
+ const pending=p.part("SaveNext").onclick();await settle();
+ assert.equal(viewed,next);assert.equal(p.panel.session,null);
+ img.complete=true;img.naturalWidth=1000;img.naturalHeight=500;
+ for(const fn of p.timers.splice(0))fn();
+ assert.equal(await pending,true);assert.equal(p.panel.session.url,next);
+ assert.equal(p.part("RoomPosition").textContent,"Room 2 of 2");
 });
