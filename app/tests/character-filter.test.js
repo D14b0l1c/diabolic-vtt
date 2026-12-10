@@ -18,12 +18,12 @@ test("the DM's tab is called Characters, players keep My hero, and the three but
   assert.match(html, /<button data-tab="party"><span class="dm-only">Characters<\/span><span class="player-only">My hero<\/span><\/button>/);
   const tab = partyTab();
   assert.match(tab, /<div id="charFilter" class="dm-only" role="group" aria-label="Show which characters">\s*<button class="mini" type="button" data-filter="hero" aria-pressed="true"[^>]*>Players<\/button>\s*<button class="mini" type="button" data-filter="npc" aria-pressed="false"[^>]*>NPCs<\/button>\s*<button class="mini" type="button" data-filter="monster" aria-pressed="false"[^>]*>Monsters<\/button>/);
-  assert.match(css, /body:not\(\.dm\) \.dm-only \{ display: none; \}/, "players see none of it");
+  assert.match(css, /body:not\(\.dm\) \.dm-only \{ display: none !important; \}/, "players see none of it, whatever the filter's own display rule says");
 });
 
 test("the Monsters list moved from the Map tab to the Characters tab unchanged, under Monsters", () => {
   assert.equal(html.split('id="monsters"').length, 2, "one Monsters list");
-  assert.match(partyTab(), /<section class="dm-only" data-kind="monster">\s*<h3>Monsters<\/h3>\s*<select id="monsters"><\/select>\s*<\/section>/);
+  assert.match(partyTab(), /<section class="dm-only" data-kind="monster">\s*<h3>Monsters<\/h3>\s*<select id="monsters" aria-label="Monster stats"><\/select>\s*<\/section>/);
   const map = html.slice(html.indexOf('<div class="tab dm-only" data-tab="map">'), html.indexOf('<div class="tab chat"'));
   assert.equal(map.includes('id="monsters"'), false);
   // the same handlers: picking opens the card, Open stats on a token card picks it

@@ -1,6 +1,7 @@
 "use strict";
 // Drag the inner edge of the DM's Scene panel or of the menu to make it wider or narrower (also with the arrow keys when the
-// edge has the focus; a double-click puts the panel back to its normal width). The width is remembered for each panel in this
+// edge has the focus; a double-click or Home puts the panel back to its normal width). The edge tells a screen reader the
+// width in pixels (aria-valuenow, between aria-valuemin and aria-valuemax). The width is remembered for each panel in this
 // browser. It is at least 240 pixels and at most 45% of the window. Phones ignore it: there the panels are drawers.
 (function(root,factory){
   if(typeof module==="object"&&module.exports)module.exports=factory();
@@ -30,6 +31,11 @@
   function dragWidth(panel,rect,clientX){
     return panel==="scene"?clientX-rect.left:rect.right-clientX;
   }
+  // What the edge tells a screen reader: the width now and the range it may take in a window this wide.
+  function values(width,viewport){
+    const max=Math.round(Math.max(MIN,Number(viewport)*MAX_SHARE))||MIN;
+    return {now:Math.round(Number(width))||0,min:MIN,max};
+  }
   // ---------- in the page ----------
   function attach(doc,win,hooks){
     const app=doc.querySelector("#app");if(!app)return null;
@@ -37,18 +43,22 @@
     const phone=()=>hooks.phone();
     // the monster card keeps clear of the menu: its distance from the right edge follows the menu's width (style.css)
     const share=()=>{const w=panels.menu&&panels.menu.style.width;if(w)doc.documentElement.style.setProperty("--menu-width",w);else doc.documentElement.style.removeProperty("--menu-width");};
-    const apply=()=>{for(const [name,el] of Object.entries(panels))if(el)el.style.width=widthFor(win.localStorage,name,win.innerWidth,phone());share();};
+    const grips={};
+    const tell=()=>{for(const [name,el] of Object.entries(panels)){const g=grips[name];if(!el||!g)continue;const v=values(el.getBoundingClientRect().width,win.innerWidth);
+      g.setAttribute("aria-valuenow",String(v.now));g.setAttribute("aria-valuemin",String(v.min));g.setAttribute("aria-valuemax",String(v.max));}};
+    const apply=()=>{for(const [name,el] of Object.entries(panels))if(el)el.style.width=widthFor(win.localStorage,name,win.innerWidth,phone());share();tell();};
     const refit=()=>{if(hooks.refit)hooks.refit();};
     for(const [name,el] of Object.entries(panels)){
       if(!el)continue;
       const grip=doc.createElement("div");
       grip.className="panel-grip "+name+(name==="scene"?" dm-only":"");
       grip.tabIndex=0;grip.setAttribute("role","separator");grip.setAttribute("aria-orientation","vertical");
-      grip.setAttribute("aria-label",(name==="scene"?"Scene panel":"Menu")+" width: drag, or use the arrow keys");
+      grip.setAttribute("aria-label",(name==="scene"?"Scene panel":"Menu")+" width: drag, or use the arrow keys; Home for the normal width");grips[name]=grip;
       grip.title="Drag to change the width. Double-click for the normal width.";
       // the Scene panel's grip sits on its right edge, the menu's on its left: both face the map
       if(name==="scene")el.after(grip);else el.before(grip);
-      const set=w=>{const c=clamp(w,win.innerWidth);if(c==null)return;el.style.width=c+"px";store(win.localStorage,name,c);share();};
+      const set=w=>{const c=clamp(w,win.innerWidth);if(c==null)return;el.style.width=c+"px";store(win.localStorage,name,c);share();tell();};
+      const normal=()=>{store(win.localStorage,name,null);el.style.width="";share();tell();refit();};
       grip.addEventListener("pointerdown",e=>{
         if(phone()||(e.pointerType==="mouse"&&e.button!==0))return;
         e.preventDefault();grip.setPointerCapture(e.pointerId);grip.classList.add("on");
@@ -58,17 +68,18 @@
       });
       grip.addEventListener("keydown",e=>{
         if(phone())return;
+        if(e.key==="Home"){e.preventDefault();return normal();}
         const d={ArrowLeft:-STEP,ArrowRight:STEP}[e.key];if(!d)return;
         e.preventDefault();set(el.getBoundingClientRect().width+(name==="scene"?d:-d));refit();
       });
-      grip.addEventListener("dblclick",()=>{store(win.localStorage,name,null);el.style.width="";share();refit();});
+      grip.addEventListener("dblclick",normal);
     }
     apply();
     // a window made narrower keeps each panel within its share; crossing into phone width drops the widths
     win.addEventListener("resize",apply);
     return {apply};
   }
-  return Object.freeze({MIN,MAX_SHARE,PANELS,clamp,stored,store,widthFor,dragWidth,attach});
+  return Object.freeze({MIN,MAX_SHARE,PANELS,clamp,stored,store,widthFor,dragWidth,values,attach});
 });
 // In the page: after app.js, which has phone() and fit().
 if(typeof document==="object"&&typeof window==="object"&&typeof module!=="object")

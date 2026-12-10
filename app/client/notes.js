@@ -119,7 +119,7 @@ function listHtml(rows, il) {
     let h = ol ? `<ol${items[p].num === 1 ? "" : ` start="${items[p].num}"`}>` : "<ul>";
     while (p < items.length && items[p].ind === ind && (items[p].num !== null) === ol) {
       const it = items[p++], task = it.text.match(/^\[([ xX])\]\s+(.*)$/);
-      h += task ? `<li class="task"><input type="checkbox" disabled${task[1] === " " ? "" : " checked"}> ${il(task[2])}` : `<li>${il(it.text)}`;
+      h += task ? `<li class="task"><label><input type="checkbox" disabled${task[1] === " " ? "" : " checked"}> ${il(task[2])}</label>` : `<li>${il(it.text)}`;
       while (p < items.length && items[p].ind > it.ind) h += build(items[p].ind);
       h += "</li>";
     }

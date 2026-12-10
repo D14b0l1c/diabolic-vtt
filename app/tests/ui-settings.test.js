@@ -86,3 +86,15 @@ test("the markup: one Settings box under the menu header, the Online link for th
   assert.match(css, /body\.reduce-motion \*[^{]*\{ animation: none !important; transition: none !important;/);
   assert.match(css, /body\.text-large aside > \*/);
 });
+
+test("the layout this screen remembers sits beside the settings, in this browser only, and a reload restores it", () => {
+  const Panels = require("../client/ui-panels.js");
+  const store = memory();
+  Settings.write(store, "textSize", "large");
+  Panels.write(store, "monsterCombat/0", true);
+  // a new page on the same browser: both come back, and neither overwrote the other
+  assert.equal(Settings.read(store).textSize, "large");
+  assert.deepEqual(Panels.read(store), { "monsterCombat/0": true });
+  assert.equal(Object.values(Settings.KEYS).includes(Panels.KEY), false);
+  assert.doesNotMatch(read("client/ui-panels.js"), /\bsend\(|fetch\(/, "nothing of the layout is sent");
+});

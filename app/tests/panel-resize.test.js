@@ -110,3 +110,17 @@ test("the page loads it after app.js, and the handles are styled, hidden on phon
   assert.match(css, /#scene\[hidden\] \+ \.panel-grip, body\.menu-closed \.panel-grip\.menu \{ display: none; \}/);
   assert.match(css, /#mpanel \{ right: calc\(var\(--menu-width, 320px\) \+ 10px\); \}/);
 });
+
+test("Home on a handle puts the panel back to its normal width, and the handle tells a screen reader the width", () => {
+  const p = page();
+  p.drag("menu", 1100);
+  assert.deepEqual([p.grip("menu").attrs["aria-valuenow"], p.grip("menu").attrs["aria-valuemin"], p.grip("menu").attrs["aria-valuemax"]], ["500", "240", "720"]);
+  let stopped = false;
+  p.grip("menu").handlers.keydown({ key: "Home", preventDefault() { stopped = true; } });
+  assert.equal(stopped, true);
+  assert.deepEqual([p.menu.style.width, p.store.getItem("dvtt-width-menu")], ["", null]);
+  assert.equal(p.grip("menu").attrs["aria-valuenow"], "320", "the normal width of the style sheet");
+  assert.match(p.grip("scene").attrs["aria-label"], /Home for the normal width/);
+  assert.deepEqual(Resize.values(333.4, 1000), { now: 333, min: 240, max: 450 });
+  assert.deepEqual(Resize.values(240, 400), { now: 240, min: 240, max: 240 }, "a narrow window: the range never ends below the minimum");
+});

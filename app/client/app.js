@@ -148,7 +148,7 @@ function renderRoomJump() {
   box.hidden = false;
   box.innerHTML = `<b>Party split</b>` + [...rooms].map(([url, names]) => {
     const m = catalog.maps.find(m => m.url === url), fight = (state.init || {})[url];
-    return `<button class="${url === viewMap() ? "on" : ""}" data-room="${esc(url)}" title="${esc(names.join(", "))}">${fight ? "⚔ " : ""}${esc(m ? m.name : "?")}<small>${esc(names.join(", "))}</small></button>`;
+    return `<button type="button" class="${url === viewMap() ? "on" : ""}" aria-pressed="${url === viewMap()}" data-room="${esc(url)}" title="${esc(names.join(", "))}">${fight ? "⚔ " : ""}${esc(m ? m.name : "?")}<small>${esc(names.join(", "))}</small></button>`;
   }).join("");
 }
 function jumpTo(url) {
@@ -168,7 +168,8 @@ function renderClock() {
 function showTab(name) {
   const buttons = [...document.querySelectorAll("#tabs button")];
   if (!buttons.some(b => b.dataset.tab === name && (isDM() || !b.classList.contains("dm-only")))) name = isDM() ? "map" : "party";
-  buttons.forEach(b => { const on = b.dataset.tab === name; b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on)); });
+  // tabs for screen readers and the keyboard (ui-navigation.js): the open one is selected and is the bar's one Tab stop
+  buttons.forEach(b => { const on = b.dataset.tab === name; b.classList.toggle("on", on); b.setAttribute("aria-selected", String(on)); b.tabIndex = on ? 0 : -1; });
   document.querySelectorAll("aside .tab").forEach(t => t.hidden = t.dataset.tab !== name);
   localStorage.setItem("dvtt-tab", name);
   if (typeof UiNav === "object" && UiNav) UiNav.announce(name); // read out by screen readers (ui-navigation.js)
@@ -490,7 +491,9 @@ function renderCatalog() {
   const pal = $(isDM() ? "#palette" : "#palettePlayer"); pal.innerHTML = "";
   for (const t of catalog.tokens) {
     if (!isDM() && t.kind !== "player") continue; // monster tokens are the DM's to place
-    const i = document.createElement("img"); i.src = t.url; i.title = t.name;
+    // a button with the token's picture, so a keyboard can place it too; the picture's alt text is the token's name
+    const i = document.createElement("button"), pic = document.createElement("img"); i.type = "button"; i.className = "pal"; i.title = t.name;
+    pic.src = t.url; pic.alt = t.name; i.appendChild(pic);
     const mon = catalog.monsters.find(m => m.name === t.name);
     i.onclick = () => sendTold({ type: "add", map: viewMap(), url: t.url, name: t.name, kind: t.kind, x: 0.5, y: 0.5, hidden: isDM() && t.kind !== "player" && t.kind !== "npc",
       hpMax: isDM() && mon ? monsterStats(mon, monsterLevel()).hp : undefined });
@@ -648,14 +651,14 @@ function renderTokCard() {
   card.hidden = false; card.dataset.id = t.id;
   const it = (state.init || {})[viewMap()], inInit = it && it.order.some(o => o.tokenId === t.id);
   const mon = cardMonster(t);
-  card.innerHTML = `<div class="tc-head"><b></b> <button class="mini" data-a="close">✕</button></div>
+  card.innerHTML = `<div class="tc-head"><b></b> <button class="mini" type="button" data-a="close" aria-label="Close the token card" title="Close">✕</button></div>
     ${isDM() && !sh ? `<div class="tc-hp">HP <input type="number" data-a="hp" value="${t.hp ?? ""}" placeholder="—"> / <input type="number" data-a="hpMax" value="${t.hpMax ?? ""}" placeholder="max"></div>
       <div class="bar big"><i style="width:${hpPct(t)}%"></i></div>
       <div class="tc-row"><input type="number" min="0" data-a="amt" placeholder="amount"><button class="mini danger" data-a="dmg">Damage</button><button class="mini" data-a="heal">Heal</button></div>` : ""}
     ${sh ? `<div class="tc-row"><span class="tc-hpline">HP ${sh.hp}/${sh.hpMax}${sh.hp <= 0 ? " · down" : ""}</span> <button class="mini" data-a="sheet">Open sheet</button></div>` : ""}
     ${carriesLight(t, sh) ? `<label class="tc-row">Carrying a light: <select data-a="light">${CARRIED_LIGHTS.map(([k, name]) => `<option value="${k}"${k === carriedLight(sh) ? " selected" : ""}>${name}</option>`).join("")}</select></label>` : ""}
     <details class="tc-fold" ${phone() ? "" : "open"}><summary>Conditions${(t.conds || []).length ? ": " + t.conds.join(", ") : ""}</summary>
-    <div class="tc-conds">${CONDS.map(c => `<button class="chip ${(t.conds || []).includes(c) ? "on" : ""}" data-c="${c}">${c}</button>`).join("")}</div></details>
+    <div class="tc-conds" role="group" aria-label="Conditions">${CONDS.map(c => `<button type="button" class="chip ${(t.conds || []).includes(c) ? "on" : ""}" aria-pressed="${(t.conds || []).includes(c)}" data-c="${c}">${c}</button>`).join("")}</div></details>
     ${isDM() ? `<div class="tc-row">
       <button class="mini" data-a="hide">${t.hidden ? "Reveal to players" : "Hide"}</button>
       ${it && !inInit ? `<button class="mini" data-a="init">Add to initiative</button>` : ""}
