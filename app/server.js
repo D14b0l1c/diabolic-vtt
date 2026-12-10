@@ -2932,8 +2932,12 @@ function act(a) {
         return freeSquare(map,p.x,p.y,state.tokens.filter(t=>t.map===map));
       };
       if (m.villain) {
+        // A campaign can say where its villain appears in a room (content/room-scenes.json: villain.x / villain.y, the middle
+        // of the token as fractions of the map); otherwise the middle of the map.
+        const spot = roomScenes()[encounterRoom.name]?.villain;
+        const at = spot && [spot.x, spot.y].every(v => typeof v === "number" && v >= 0 && v <= 1) ? { x: spot.x, y: spot.y } : centre;
         const u = Scaling.umbraeth(L), t = { id: crypto.randomUUID(), url: m.token || "/minion.svg", name: m.name, kind: "villain", owner: who,
-          map, ...encounterPosition(centre,2), size: 2, hidden: true, conds: [], hpMax: u.hp, hp: u.hp };
+          map, ...encounterPosition(at,2), size: 2, hidden: true, conds: [], hpMax: u.hp, hp: u.hp };
         state.tokens.push(t);
         chat({ sys: true, secret: true, text: `🔒 ${m.name} (L ${L}): ${u.hp} HP, AC ${u.ac}. Placed hidden: right-click to reveal.` });
         break;
