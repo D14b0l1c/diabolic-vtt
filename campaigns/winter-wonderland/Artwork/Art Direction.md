@@ -85,5 +85,6 @@ Every location gets its own name, battle map, environmental traits, and unique e
 | Individual battle maps | Concepts generated; need true overhead views; barn and Sanctum need regenerating |
 | Library interior layout | Concept sketch |
 | 30 book covers | Pending |
-| Campaign cover, cinematic illustrations, tokens | Pending |
+| Campaign cover | Village overview alternate, approved as the campaign's cover in the main README |
+| Cinematic illustrations, tokens | Pending |
 
