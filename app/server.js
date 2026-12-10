@@ -1131,10 +1131,18 @@ function playerDoorAction(a,who) {
 function clientsForDoor(id,who) {
   return typeof id==="string"&&id?[...clients].find(c=>c.id===id&&!c.dm&&c.name===who):null;
 }
+// For the DM's status line: each map vision is switched on for, "on" where players are sent what their heroes see, "failed"
+// where it cannot be worked out (they are sent their own tokens only). The DM's alone; nothing, not even the key, when vision
+// is on nowhere.
+function visionOnView() {
+  const out = {};
+  for (const [url, on] of Object.entries(state.visionEnabled || {})) if (on === true) { const v = mapVision(url); if (v) out[url] = v.failed ? "failed" : "on"; }
+  return Object.keys(out).length ? { visionOn: out } : {};
+}
 function viewFor(c, sight = sightFor(c)) {
   // a private group chat is its members' business: each screen is sent only the groups its own name is in
   const base = { map: state.map, sheets: c.dm ? state.sheets : playerSheets(sight), grid: state.grid, gridStyle: state.gridStyle, groups: state.groups.filter(g => g && Array.isArray(g.members) && g.members.includes(c.name)), teams: teamsView(), ...carriedLightsFor(c), ...pinsFor(c, sight), ...drawingsFor(c, sight) };
-  if (c.dm) return { ...base, ...(Object.keys(state.liftedExitSeals||{}).length?{liftedExitSeals:state.liftedExitSeals}:{}), ...(Object.keys(state.roomLightState||{}).length?{roomLightState:state.roomLightState}:{}), revealAreas: state.revealAreas, tokens: state.tokens, init: state.init, progress: state.progress, campaign: { ...state.campaign, partyL: partyL(), L: monsterL() },
+  if (c.dm) return { ...base, ...visionOnView(), ...(Object.keys(state.liftedExitSeals||{}).length?{liftedExitSeals:state.liftedExitSeals}:{}), ...(Object.keys(state.roomLightState||{}).length?{roomLightState:state.roomLightState}:{}), revealAreas: state.revealAreas, tokens: state.tokens, init: state.init, progress: state.progress, campaign: { ...state.campaign, partyL: partyL(), L: monsterL() },
     expedition: state.expedition, sent: state.sent || [], fought: state.fought || {}, visits: state.visits, encounterRolls: state.encounterRolls, monsterCombatRolls: state.monsterCombatRolls };
   const tokens = state.tokens.filter(t => !t.hidden && !(sight && sight.unseen.has(t.id))).map(t => isMonster(t) ? { ...t, hp: undefined, hpMax: undefined, ...(t.hpMax && t.hp <= 0 ? { down: true } : {}) } : t);
   const init = {};
