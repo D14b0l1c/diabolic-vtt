@@ -200,6 +200,9 @@ function check({config,grid,picture,arrival=[],terrain=[]}){
       else add("advice","room-no-door","A closed room has no door. Nobody can see into it or walk in.",where);
     }
   }
+  const sealedExits=(config.doors||[]).filter(d=>d?.exitSealed===true);
+  if(sealedExits.length&&!sealedExits.some(d=>d.state==="open"&&d.secret!==true))
+    add("advice","sealed-exits-no-return","No sealed exit is an open, non-secret door. No hero can be returned through a sealed exit in this setup.");
   if(config.ambient==="dark"&&!lights.some(l=>l?.dimFeet>0))
     add("advice","dark","This room has no light. Only heroes with darkvision can see.");
   const empty=!segments.length&&!lights.length&&!terrain.some(a=>a.obscured)&&config.ambient==="bright";
