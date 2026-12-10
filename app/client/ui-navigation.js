@@ -4,6 +4,7 @@
 //   player's keys for the DM's tabs (Map, Combat) do nothing. Not while typing in a field. These keys use no letter, so the
 //   map editor's V W R D N L A X O and the ruler's M are untouched.
 // - A status line read out by screen readers names the tab that was opened.
+// - Dice, beside Measure above the map, opens Chat at the dice row (no panel of its own: the rolls are Chat's as before).
 (function (root) {
   function openScene(id) {
     if (typeof isDM === "function" && !isDM()) return false;
@@ -39,12 +40,24 @@
     if (!b || (b.classList.contains("dm-only") && !dmScreen())) return null;
     return b.dataset.tab;
   }
+  // the side panel is shown before a tab is opened in it: the drawer on a phone, the menu when it was tucked away
+  function showMenu() {
+    if (typeof phone === "function" && phone()) { if (typeof drawer === "function") drawer(true); }
+    else if (typeof menuOpen === "function" && document.body.classList.contains("menu-closed")) menuOpen(true);
+  }
   document.addEventListener("keydown", e => {
     const name = keyTab(e); if (!name) return;
     e.preventDefault();
-    if (typeof phone === "function" && phone()) { if (typeof drawer === "function") drawer(true); }
-    else if (typeof menuOpen === "function" && document.body.classList.contains("menu-closed")) menuOpen(true);
+    showMenu();
     showTab(name);
   });
-  root.UiNav = { openScene, tabName, announce, keyTab };
+  function openDice() {
+    showMenu();
+    showTab("chat");
+    const row = document.querySelector(".tab.chat .qty");
+    if (row && row.scrollIntoView) row.scrollIntoView({ block: "nearest" });
+  }
+  const dice = document.getElementById("diceBtn");
+  if (dice) dice.addEventListener("click", openDice);
+  root.UiNav = { openScene, tabName, announce, keyTab, openDice };
 })(this);

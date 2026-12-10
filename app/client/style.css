@@ -107,7 +107,7 @@ body.dm .tab[data-filter="monster"] [data-kind]:not([data-kind="monster"]), body
 /* the DM's two clicks when lining the grid up: a small ring on the picture, in the colour of the preview lines */
 .grid-click-mark { position: absolute; z-index: 5; width: 14px; height: 14px; box-sizing: border-box; border: 2px solid #64dfff; border-radius: 50%; background: #0008; pointer-events: none; }
 /* the measuring ruler (ruler.js): a flat line and a small label over the map, on this screen only */
-#rulerBtn { margin: 4px 8px; } #rulerBtn.on { background: var(--accent); color: #1a0d00; }
+#rulerBtn { margin: 4px 8px; } #diceBtn { margin: 4px 8px 4px 0; } #rulerBtn.on { background: var(--accent); color: #1a0d00; }
 #stage.measuring, #stage.measuring .token, #stage.area-drawing, #stage.area-drawing .token { cursor: crosshair; }
 /* areas the DM revealed or hid by hand (reveal-areas.js): flat dashed outlines, on the DM's screen only */
 #areaMarks { position: absolute; inset: 0; pointer-events: none; }
