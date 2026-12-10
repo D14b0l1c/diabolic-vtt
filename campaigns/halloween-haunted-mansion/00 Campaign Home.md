@@ -18,13 +18,13 @@ audience: dm
 **DM only.** Monster stats, secrets and DM notes live here.
 
 ## Start here
-- **In Diabolic VTT:** the join screen shows the Diabolic VTT banner in a framed card with the name box and join buttons under it. Once someone joins, the tabletop takes this campaign's own colours: orange and purple, from `content/theme.json`.
 - [[First-Time Dungeon Master Guide]] — beginner DM preparation and session walkthrough.
 - [[Player's Guide]] — player-facing rules; distribute this document only, not the repository.
 - [[Dungeon Master's Guide]] — private DM runbook, secrets and reference library.
 - [[Storyline]]: the secret, the 3 acts, Alistair's clues and trust track, the ending, the session plan
 - [[Campaign Rules]]: compatibility link to the Player's Guide
 - [[Lair Scaling]]: one table to run any lair at any level, together or split
+- **In Diabolic VTT:** the join screen shows the Diabolic VTT banner in a framed card with the name box and join buttons under it. Once someone joins, the tabletop takes this campaign's own colours: orange and purple, from `content/theme.json`.
 
 ## The big idea
 Every lair drops an **Essence**. Gather **5 unique bottled types** to summon [[Umbraeth, Lord of Shadows]]. The **Devil's Die** (1d20, up to ten expedition rounds before midnight, 30 minutes per expedition round) decides which lairs they face, so luck and player choices decide his powers. Consuming Essences grants personal abilities but delays summoning; duplicates do not count. Summon Umbraeth with five distinct bottled types no later than midnight (the tenth round may supply the final type), then defeat him before dawn. Failure at either deadline traps the heroes forever.
