@@ -2547,7 +2547,7 @@ test("selected checkboxes precede their unchanged words and narrow panel rows ha
  const html=read("client/index.html"),start=html.indexOf('<div id="mapEditorSelection"'),block=html.slice(start,html.indexOf('<div id="mapEditorCheck"',start));
  const fields=[...block.matchAll(/<input\b[^>]*type="checkbox"[^>]*>/g)];
  const labels=[...block.matchAll(/<label><input type="checkbox" id="([^"]+)"[^>]*> ([^<]+)<\/label>/g)];
- assert.equal(fields.length,17);assert.equal(labels.length,fields.length);
+ assert.equal(fields.length,18);assert.equal(labels.length,fields.length);
  assert.deepEqual(Object.fromEntries(labels.map(m=>[m[1],m[2]])),{
   mapEditorLocked:"Locked",mapEditorSecret:"Secret (players see a wall)",mapEditorExitSealed:"Seal exit until monsters are defeated",mapEditorDarknessOnly:"Shows only in darkness",mapEditorStopsSight:"Stops sight",mapEditorStopsMovement:"Stops movement",mapEditorOneWay:"One-way wall",
   mapEditorDifficultTerrain:"Difficult terrain",mapEditorObscured:"Obscured (heroes cannot see in or through)",mapEditorHazard:"Hazard",
@@ -3101,9 +3101,9 @@ test("the page darkness-only checkbox is enabled for a closed ordinary door, dis
   box.onchange({target:{checked:true}});
   assert.equal(box.checked,true);assert.equal(p.part("Secret").disabled,true);
   p.part("Undo").onclick();pick();assert.equal(box.checked,false);
-  assert.equal(p.part("Undo").disabled,true);
+  assert.equal(p.panel.session.S.doc.past.length,0);
   p.part("Secret").onchange({target:{checked:true}});assert.equal(box.disabled,true);
   p.part("Secret").onchange({target:{checked:false}});assert.equal(box.disabled,false);
   const button=p.part("Selection").kids.find(b=>b.dataset.action==="door");
-  button.onclick();assert.equal(box.disabled,true);
+  fire(p.part("Selection"),"click",{target:{closest:()=>button}});assert.equal(box.disabled,true);
 });
