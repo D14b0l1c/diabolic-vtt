@@ -13,6 +13,14 @@ function syncInitOverlayOffset() {
   stage.style.setProperty("--init-room-top", Math.ceil(bottom - stage.getBoundingClientRect().top - stage.clientTop + gap) + "px");
   root.setAttribute("data-init-visible", "");
 }
+// The token whose turn it is in the room on screen, when this player may ask how much movement it has left: their own hero,
+// or that hero's companion with a speed. Used by the strip over the map and by the Combat block under My hero.
+function movementAskToken(it) {
+  if (isDM() || !it || it.waiting) return null;
+  const hero=playing(), activeToken=it.order[it.turn]&&state.tokens.find(t=>t.id===it.order[it.turn].tokenId&&t.map===viewMap()&&!t.hidden);
+  const activeSheet=activeToken&&state.sheets.find(s=>s.id===activeToken.sheetId);
+  return hero&&hero.owner===me.name&&activeSheet&&(activeSheet.id===hero.id||activeSheet.companionOf===hero.id&&Number.isFinite(activeSheet.speed))?activeToken:null;
+}
 function renderInit() {
   const bar = $("#initBar"), it = (state.init || {})[viewMap()];
   if (!it || !it.order.length) { bar.hidden = true; syncInitOverlayOffset(); return; }
@@ -22,9 +30,7 @@ function renderInit() {
   // Players are sent no hidden entries. While a hidden one acts nobody in their list has the turn: one line says so.
   const hiddenTurn = !dm && !waiting && !!it.hiddenTurn;
   // While the DM waits for the players' rolls there are no turns yet: the DM can roll for whoever is missing.
-  const hero=playing(), activeToken=!dm&&!waiting&&it.order[it.turn]&&state.tokens.find(t=>t.id===it.order[it.turn].tokenId&&t.map===viewMap()&&!t.hidden);
-  const activeSheet=activeToken&&state.sheets.find(s=>s.id===activeToken.sheetId);
-  const canAsk=hero&&hero.owner===me.name&&activeSheet&&(activeSheet.id===hero.id||activeSheet.companionOf===hero.id&&Number.isFinite(activeSheet.speed));
+  const activeToken=movementAskToken(it), canAsk=!!activeToken;
   const dashToken=!waiting&&it.order[it.turn]?.tokenId;
   const dash=(dm||canAsk)&&dashToken?`<button data-dash="${esc(dashToken)}">Dash</button>`:"";
   const movement=canAsk?`<button data-movement="${esc(activeToken.id)}">Movement left?</button>`:"";

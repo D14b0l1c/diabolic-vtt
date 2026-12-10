@@ -1361,7 +1361,9 @@
       b.title=target?String(target.name||target.url):"";
     }
     part("RoomNavNote").textContent=nav.blocked&&s?"Finish or close the current drawing before moving to another room.":"";
+    const opened=!!s&&part("Panel").hidden;
     part("Panel").hidden=!s;part("Notice").textContent=panel.notice;
+    if(opened&&typeof MapTabMode==="object"&&MapTabMode)MapTabMode.editorShown(); // the Map tab turns to Build, however the editor was opened
     part("CopyDrawing").hidden=!s?.external||!dm();
     part("DraftNote").textContent=s?.draftNote||"";
     for(const k of ["RestoreDraft","DiscardDraft","CopyDraft"])part(k).hidden=!s?.recovery||!dm();

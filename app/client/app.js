@@ -96,7 +96,7 @@ function connect() {
 // Everything a state update redraws. Also used when this screen changes what it looks at (a player switching hero), so that
 // no part of the page is left showing the previous hero's room.
 function renderState(newMap) { renderMap(newMap); renderSheets(); renderMonster(); renderAll(); }
-function renderAll() { renderInit(); renderStory(); renderTokCard(); renderClock(); renderRoomJump(); renderEncounterControls(); renderMonsterCombat(); renderLairGroups(); renderLairCombatGuide(); }
+function renderAll() { renderInit(); renderStory(); renderTokCard(); renderClock(); renderRoomJump(); renderEncounterControls(); renderMonsterCombat(); renderLairGroups(); renderLairCombatGuide(); if (typeof renderCombatTab === "function") renderCombatTab(); }
 // DM only, and only when the party has split up: one button per room that has heroes in it
 function renderRoomJump() {
   const box = $("#roomJump"), rooms = new Map();
@@ -119,12 +119,15 @@ function renderClock() {
 }
 
 // ---------- sidebar tabs ----------
+// A tab this screen does not have (a DM-only tab on a player's screen, or a stored name from an older layout) falls back to
+// the role's first tab: Map for the DM, My hero for a player.
 function showTab(name) {
-  if (!isDM() && name === "map") name = "party";
-  if (!document.querySelector(`#tabs button[data-tab="${name}"]`)) name = isDM() ? "map" : "party";
-  document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.tab === name));
+  const buttons = [...document.querySelectorAll("#tabs button")];
+  if (!buttons.some(b => b.dataset.tab === name && (isDM() || !b.classList.contains("dm-only")))) name = isDM() ? "map" : "party";
+  buttons.forEach(b => { const on = b.dataset.tab === name; b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on)); });
   document.querySelectorAll("aside .tab").forEach(t => t.hidden = t.dataset.tab !== name);
   localStorage.setItem("dvtt-tab", name);
+  if (typeof UiNav === "object" && UiNav) UiNav.announce(name); // read out by screen readers (ui-navigation.js)
   if (name === "chat") { for (const u of [$("#unread"), $("#unread2")]) { u.hidden = true; u.textContent = ""; } $("#log").scrollTop = 1e9; }
 }
 document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => showTab(b.dataset.tab));

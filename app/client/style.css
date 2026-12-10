@@ -94,12 +94,20 @@ body:not(.dm) .dm-only { display: none; }
 #log em { font-style: normal; color: var(--dim); }
 @media (max-width: 800px) { .sh-grid, .sh-notes { grid-template-columns: 1fr; } }
 
+/* the DM's Map tab in Play or Build (map-tab-mode.js): only what is shown changes, by id, so no control moves or is renamed */
+#mapMode { display: flex; gap: 4px; } #mapMode button { flex: 1; min-width: 0; } #mapMode button.on { background: var(--accent); color: #1a0d00; }
+.tab[data-mode="play"] :is(#mapManage, #gridRowSquares, #gridRowLines, #gridAlignment, #mapEditor, #mapSetups, #mapUploadBox),
+.tab[data-mode="build"] :is(#allHere, #mapVisionStatus, #mapVisionSwitch, #mapVisionCheck, #exitSealControls, #roomLightPanel, #mapForgetRow, #areaTools, #heroPreview, #mapPinTools, #sketchTools) { display: none !important; }
+/* the DM's Characters tab, one kind at a time (character-filter.js): the buttons name the kind, so the list's own headings go */
+#charFilter { display: flex; gap: 4px; } #charFilter button { flex: 1; min-width: 0; } #charFilter button.on { background: var(--accent); color: #1a0d00; }
+body.dm .tab[data-filter="hero"] [data-kind]:not([data-kind="hero"]), body.dm .tab[data-filter="npc"] [data-kind]:not([data-kind="npc"]),
+body.dm .tab[data-filter="monster"] [data-kind]:not([data-kind="monster"]), body.dm .tab[data-filter] .char-group { display: none !important; }
 /* grid, selection, dice qty */
 .gridrow { display: flex; gap: 10px; margin-top: 4px; font-size: 12px; color: var(--dim); align-items: center; } .gridrow input[type=number] { width: 56px; padding: 2px 4px; } .gridrow select { padding: 2px 4px; }
 /* the DM's two clicks when lining the grid up: a small ring on the picture, in the colour of the preview lines */
 .grid-click-mark { position: absolute; z-index: 5; width: 14px; height: 14px; box-sizing: border-box; border: 2px solid #64dfff; border-radius: 50%; background: #0008; pointer-events: none; }
 /* the measuring ruler (ruler.js): a flat line and a small label over the map, on this screen only */
-#rulerBtn { margin: 4px 8px; } #rulerBtn.on { background: var(--accent); color: #1a0d00; }
+#rulerBtn { margin: 4px 8px; } #diceBtn { margin: 4px 8px 4px 0; } #rulerBtn.on { background: var(--accent); color: #1a0d00; }
 #stage.measuring, #stage.measuring .token, #stage.area-drawing, #stage.area-drawing .token { cursor: crosshair; }
 /* areas the DM revealed or hid by hand (reveal-areas.js): flat dashed outlines, on the DM's screen only */
 #areaMarks { position: absolute; inset: 0; pointer-events: none; }
@@ -182,6 +190,11 @@ aside { overflow-y: auto; }
 #tabs { display: flex; gap: 2px; border-bottom: 1px solid var(--line); margin: 4px 0; }
 #tabs button { flex: 1; border: 0; border-radius: 6px 6px 0 0; background: transparent; color: var(--dim); padding: 6px 4px; }
 #tabs button.on { background: #2a2033; color: var(--accent); }
+#tabs { flex-wrap: wrap; } #tabs button { flex: 1 0 auto; } /* five tabs on a narrow panel: a second row, never overlapping */
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+#tabKeysHelp { font-size: 12px; color: var(--dim); } #tabKeysHelp ul { margin: 4px 0; padding-left: 1.2em; }
+#tabs button.fight { color: var(--accent); box-shadow: inset 0 -2px 0 var(--accent); } /* a fight in the room on screen (combat-tab.js) */
+#playerCombat .combat-order { margin: 4px 0; padding-left: 1.4em; } #playerCombat .combat-order .now { color: var(--accent); font-weight: 700; }
 #unread { background: var(--blood); color: #fff; border-radius: 8px; padding: 0 5px; font-size: 10px; }
 aside .tab { display: flex; flex-direction: column; gap: 6px; min-height: 0; }
 aside .tab.chat { flex: 1; }
