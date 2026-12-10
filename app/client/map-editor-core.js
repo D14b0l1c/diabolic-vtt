@@ -314,6 +314,44 @@
     for(const r of refs)if(r.kind!=="wall"&&r.kind!=="window")resultRefs.push(r);
     return {doc:next,refs:resultRefs};
   }
+  // Join exactly one pair of distinct selected wall ends, without changing wall direction.
+  function joinEndpoints(doc,refs,grid,minPx){
+    const w=number(grid.width,1,100000,"picture width"),h=number(grid.height,1,100000,"picture height");
+    const square=number(grid.squareSizePx,Number.MIN_VALUE,100000,"square size");
+    number(minPx,0,Number.MAX_VALUE,"minimum wall length");
+    const selected=groupItems(doc,refs);
+    if(selected.length<2||selected.some(r=>r.kind!=="wall"))throw new RangeError("Select at least two walls only.");
+    const distance=(a,b)=>Math.hypot((a.x-b.x)*w,(a.y-b.y)*h);
+    const eps=1e-7,ends=selected.flatMap(r=>["a","b"].map(end=>({r,end,p:r.item[end]})));
+    let pair=null;
+    for(let i=0;i<ends.length;i++)for(let j=i+1;j<ends.length;j++){
+      const a=ends[i],b=ends[j];
+      if(a.r.index===b.r.index)continue;
+      const d=distance(a.p,b.p);
+      if(d<=eps||d>square+eps)continue;
+      if(pair)throw new RangeError("More than one pair of wall ends is within one square.");
+      pair=[a,b];
+    }
+    if(!pair)throw new RangeError("No distinct pair of wall ends is within one square.");
+    const [a,b]=pair,mid={x:(a.p.x+b.p.x)/2,y:(a.p.y+b.p.y)/2};
+    // Protect opening ends even when the opening is hidden or unselected:
+    // neither moving endpoint may touch or pass through one on its way to the midpoint.
+    const onJoin=p=>{
+      const dx=(b.p.x-a.p.x)*w,dy=(b.p.y-a.p.y)*h;
+      const x=(p.x-a.p.x)*w,y=(p.y-a.p.y)*h,len=Math.hypot(dx,dy);
+      const t=(x*dx+y*dy)/len;
+      return Math.abs(x*dy-y*dx)<=eps*len&&t>=-eps&&t<=len+eps;
+    };
+    if([...doc.current.vision.doors,...doc.current.vision.windows].some(s=>onJoin(s.a)||onJoin(s.b)))
+      throw new RangeError("A door or window end is in the way of this join.");
+    for(const e of pair){
+      const other=e.r.item[e.end==="a"?"b":"a"],len=distance(mid,other);
+      if(len<=eps||len+eps<minPx)throw new RangeError("Joining would make a wall shorter than the minimum length.");
+    }
+    return edit(doc,s=>{
+      for(const e of pair)s.vision.walls[e.r.index][e.end]=mid;
+    });
+  }
   function splitSegment(doc,ref,t){
     number(t,0,1,"split fraction");if(t===0||t===1)throw new RangeError("Split must be inside segment");
     return edit(doc,(s,fresh)=>{const r=segmentRef(s,ref),{a,b}=r.item,p={x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t};
@@ -443,5 +481,5 @@
     return {doc:document(doc),saved:snapshot(saved),document,snapshot};
   }
   function budget(doc){const V=engine();return V?V.complexity(effectiveVision(doc.current)):null;}
-  return Object.freeze({create,addSegment,addSegments,addLight,addArea,changeArea,moveArea,moveCorner,moveEndpoint,moveSegment,moveLight,remove,setDoorState,setDoorFlag,setOneWay,setWallFlag,flipOneWay,setAmbient,convertSegment,splitSegment,snap,hitTest,undo,redo,toEnvelope,budget,refreshDoorStates,duplicate,moveGroup,removeGroup,setGroupProperties,duplicateGroup,splitAtCrossings,restoreDraft});
+  return Object.freeze({create,addSegment,addSegments,addLight,addArea,changeArea,moveArea,moveCorner,moveEndpoint,moveSegment,moveLight,remove,setDoorState,setDoorFlag,setOneWay,setWallFlag,flipOneWay,setAmbient,convertSegment,splitSegment,snap,hitTest,undo,redo,toEnvelope,budget,refreshDoorStates,duplicate,moveGroup,removeGroup,setGroupProperties,duplicateGroup,splitAtCrossings,joinEndpoints,restoreDraft});
 });
