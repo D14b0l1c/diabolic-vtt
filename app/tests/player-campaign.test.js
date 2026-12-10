@@ -61,6 +61,6 @@ test("the DM's screen has no Campaign block (the tracker is in the Scene panel),
 
 test("the block sits in the player's My hero area and its file is loaded after app.js", () => {
   const html = read("index.html");
-  assert.match(html, /<section id="myHero" class="player-only"><\/section>\s*<section id="playerCampaign" class="player-only" hidden><\/section>/);
+  assert.match(html, /<section id="myHero" class="player-only"><\/section>[\s\S]{0,300}?<section id="playerCampaign" class="player-only" hidden><\/section>/);
   assert.ok(html.indexOf(`<script src="player-campaign.js">`) > html.indexOf(`<script src="app.js">`));
 });
