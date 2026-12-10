@@ -26,6 +26,7 @@ const ExplorationStore = require("./engine/exploration-store.js");
 const HeroPreview = require("./engine/hero-preview.js");
 const CarriedLight = require("./engine/carried-light.js");
 const RoomLightState = require("./engine/room-light-state.js");
+const DarknessDoors = require("./engine/darkness-doors.js");
 const LairExitSeal = require("./engine/lair-exit-seal.js");
 const RevealAreas = require("./engine/reveal-areas.js");
 const MapPins = require("./engine/map-pins.js");
@@ -236,6 +237,7 @@ function catalog() {
 let state = { visionEnabled: {}, revealAreas: {}, map: null, tokens: [], chat: [], sheets: [], grid: {}, gridStyle: {}, groups: [], init: {}, progress: {}, visits: {}, expedition: null, encounterRolls: [], monsterCombatRolls: [],
   teams: {}, sent: [], fought: {}, // expedition group per hero id (1-6) · groups sent into a lair and not back yet · rooms fought in this round
   liftedExitSeals: {}, // DM-only room overrides; reset for a new campaign
+  darknessDoorState: {}, // discovered doors and their live state
   roomLightState: {}, // map URL -> extinguished saved light IDs; never part of a room setup
   carriedLights: {}, // the light each hero carries: hero sheet id -> a key of engine/carried-light.js sources(); no entry: none
   campaign: { round: 0, trust: 0, essences: [], clues: [false, false, false, false, false], lockL: null } };
@@ -294,6 +296,7 @@ for (const room of catalog().maps) {
 }
 const validMap = u => catalog().maps.some(m => m.url === u);
 state.roomLightState=RoomLightState.cleanStored(state.roomLightState);
+state.darknessDoorState=Object.fromEntries(Object.entries(state.darknessDoorState||{}).filter(([url])=>validMap(url)));
 state.liftedExitSeals=Object.fromEntries(Object.entries(state.liftedExitSeals||{}).filter(([url,v])=>v===true&&validMap(url)));
 // What each hero has explored: map url -> hero sheet id -> the squares that hero has seen there (engine/exploration-store.js).
 // It is saved with the game under the one key "exploration", and only while there is something in it. Kept beside state, not
@@ -622,7 +625,7 @@ function mapVision(url) {
     const room = catalog().maps.find(m => m.url === url), cols = state.grid[url] || (room && room.cols) || 30;
     const campaign = (() => { try { const n = MapConfiguration.campaignFilename(url); return n ? path.join(CONTENT, "content", "map-configs", n) : ""; } catch { return ""; } })();
     const stamp = f => { try { const st = fs.statSync(f); return st.mtimeMs + ":" + st.size; } catch (e) { return e.code || "?"; } };
-    const sig = JSON.stringify([stamp(mapConfigFile(url)), campaign && stamp(campaign), room ? [room.width, room.height, room.calibration || null] : null, cols,state.roomLightState?.[url]?.extinguished||[]]);
+    const sig = JSON.stringify([stamp(mapConfigFile(url)), campaign && stamp(campaign), room ? [room.width, room.height, room.calibration || null] : null, cols,state.roomLightState?.[url]?.extinguished||[],state.darknessDoorState?.[url]||null]);
     const kept = visionEngines.get(url);
     if (kept && kept.sig === sig) return kept.vision;
     visionLogged.delete(url);
@@ -634,7 +637,7 @@ function mapVision(url) {
         const g = placementGrid(room, cols);
         if (g) {
           const grid = g.calibrated ? { width: g.width, height: g.height, squareSizePx: g.squareSizePx, offsetXPx: g.offsetXPx, offsetYPx: g.offsetYPx } : { squaresAcross: cols, width: g.width, height: g.height };
-          const config=RoomLightState.effective(r.configuration,state.roomLightState||{});
+          const config=RoomLightState.effective(DarknessDoors.effective(r.configuration,state.darknessDoorState),state.roomLightState||{});
           vision = { config, grid, obscured: r.configuration.terrain?.filter(a=>a.obscured) || [], engine: VisionRuntime.prepare(config, grid, r.configuration.terrain?.filter(a=>a.obscured) || []) };
         }
       // a stored configuration that cannot be read is not the same as no setup: the DM turned vision on for this map
@@ -675,14 +678,15 @@ function carriedVision(url, v) {
   } catch (e) {
     // the room is worked out without the carried lights: nobody is shown more than its own lights give
     if (!v.carriedLogged) { v.carriedLogged = true; console.error("Carried lights could not be added in " + url + ": that room is shown with its own lights only. " + (e && e.message)); }
-    return v;
+    if(v.config.doors.some(d=>d.darknessOnly)&&!v.darknessLightingTold){v.darknessLightingTold=true;chat({sys:true,secret:true,text:"Darkness doors stay hidden because the room lighting could not be worked out."});}
+    return {...v,incompleteLighting:true};
   }
   if (!dropped) carriedTold.delete(url);
   else if (carriedTold.get(url) !== dropped) {
     carriedTold.set(url, dropped);
     chat({ sys: true, secret: true, text: "🔒 " + roomLabel(url, "A room") + " has no place left for " + (dropped === 1 ? "1 carried light" : dropped + " carried lights") + ": " + (dropped === 1 ? "it is" : "they are") + " not shown. Fewer lights or walls in that room's vision setup would make room." });
   }
-  return vision;
+  return dropped?{...vision,incompleteLighting:true}:vision;
 }
 // the maps vision is applied to right now: url -> mapVision(url), with the lights the heroes carry there
 function visionMaps() {
@@ -971,7 +975,7 @@ function doorContext(c, lights=false) {
   try {
     const hero=doorHero(c),url=hero?.room||state.map;
     if(!url)return null;
-    const saved=resolvedMapConfig(url),config=saved.configuration;
+    const saved=resolvedMapConfig(url),authored=saved.configuration,config=typeof DarknessDoors==="undefined"?authored:DarknessDoors.effective(authored,state.darknessDoorState);
     if(saved.warnings.length||!(lights?config?.vision.lights.length:config?.vision.doors.length))return null;
     const room=catalog().maps.find(m=>m.url===url),cols=state.grid[url]||room?.cols||30;
     const g=placementGrid(room,cols);
@@ -983,11 +987,16 @@ function doorContext(c, lights=false) {
     const owned=hero?.owner===c.name?tokens.filter(t=>t.sheetId===hero.id||companionOwner(t)===c.name&&companionHero(state.sheets.find(s=>s.id===t.sheetId))===hero):[];
     const enabled=state.visionEnabled?.[url]===true,v=enabled?carriedVision(url,mapVision(url)):null;
     if(enabled&&(!v||v.failed))return null;
-    return {url,hero,config,grid,owned,origins,v,enabled};
+    return {url,hero,config,authored,grid,owned,origins,v,enabled};
   }catch{return null;}
 }
 function doorVisible(ctx,d) {
   if(d.secret===true)return false;
+  if(d.darknessOnly){
+    if(typeof DarknessDoors==="undefined"||!ctx.enabled)return false;
+    const point=DoorInteraction.midpoint(d);
+    return DarknessDoors.revealed({enabled:ctx.enabled,vision:ctx.v,point,origins:ctx.origins.map(({token})=>({x:token.x,y:token.y})),hidden:inHiddenArea(areasFor(ctx.url,ctx.v),ctx.v,{...point,size:1})});
+  }
   if(!ctx.enabled)return true;
   const point=DoorInteraction.midpoint(d),v=ctx.v;
   if(inHiddenArea(areasFor(ctx.url,v),v,{...point,size:1}))return false;
@@ -998,7 +1007,7 @@ function doorVisible(ctx,d) {
 }
 // Remembered squares can retain a marker, but never authorize an action.
 function doorRemembered(ctx,d){
-  if(!ctx.enabled||d.secret===true)return false;
+  if(!ctx.enabled||d.secret===true||d.darknessOnly===true)return false;
   try{
     const point=DoorInteraction.midpoint(d),v=ctx.v,g=v.grid;
     if(inHiddenArea(areasFor(ctx.url,v),v,{...point,size:1}))return false;
@@ -1024,7 +1033,7 @@ function playerDoorsFor(c) {
       const visible=doorVisible(ctx,d);
       if(!visible&&!doorRemembered(ctx,d))return [];
       const token=visible&&ctx.owned.find(t=>DoorInteraction.inReach(d,t,ctx.grid));
-      return [{handle:doorHandle(ctx.url,ctx.config.doorIds[i]),...DoorInteraction.midpoint(d),state:d.state,...(token?{tokenId:token.id}:{})}];
+      return [{handle:doorHandle(ctx.url,ctx.config.doorIds[i]),...DoorInteraction.midpoint(d),state:d.state,...(d.darknessOnly?{outline:{a:d.a,b:d.b}}:{}),...(token?{tokenId:token.id}:{})}];
     });
     return doors.length?{playerDoors:{map:ctx.url,markers:doors}}:{};
   }catch{return {};}
@@ -1099,7 +1108,14 @@ function playerDoorAction(a,who) {
     const visible=state.tokens.filter(t=>t.map===ctx.url&&!t.hidden&&!(sight&&sight.unseen.has(t.id)));
     if(DoorInteraction.occupied(d,visible,ctx.grid))return {message:"The doorway is occupied."};
   }
-  const next={...ctx.config,vision:{...ctx.config.vision,doors:ctx.config.vision.doors.map((door,j)=>j===i?{...door,state:a.state}:door)}};
+  if(ctx.authored?.vision.doors[i]?.darknessOnly&&typeof DarknessDoors!=="undefined"){
+    const previous=state.darknessDoorState;
+    state.darknessDoorState=DarknessDoors.change(previous||{},ctx.url,ctx.config.doorIds[i],a.state);
+    try{save(true);}catch(e){state.darknessDoorState=previous;throw e;}
+    dropVision(ctx.url);broadcastState();return;
+  }
+  const original=ctx.authored||ctx.config;
+  const next={...original,vision:{...original.vision,doors:original.vision.doors.map((door,j)=>j===i?{...door,state:a.state}:door)}};
   const before=mapGridText(ctx.url);
   writeMapConfiguration(ctx.url,checkedMapSave(ctx.url,next));
   mapConfigChanged(ctx.url,before,false);
@@ -1112,7 +1128,7 @@ function clientsForDoor(id,who) {
 function viewFor(c, sight = sightFor(c)) {
   // a private group chat is its members' business: each screen is sent only the groups its own name is in
   const base = { map: state.map, sheets: c.dm ? state.sheets : playerSheets(sight), grid: state.grid, gridStyle: state.gridStyle, groups: state.groups.filter(g => g && Array.isArray(g.members) && g.members.includes(c.name)), teams: teamsView(), ...carriedLightsFor(c), ...pinsFor(c, sight), ...drawingsFor(c, sight) };
-  if (c.dm) return { ...base, ...(Object.keys(state.liftedExitSeals||{}).length?{liftedExitSeals:state.liftedExitSeals}:{}), ...(Object.keys(state.roomLightState||{}).length?{roomLightState:state.roomLightState}:{}), revealAreas: state.revealAreas, tokens: state.tokens, init: state.init, progress: state.progress, campaign: { ...state.campaign, partyL: partyL(), L: monsterL() },
+  if (c.dm) return { ...base, ...(Object.keys(state.darknessDoorState||{}).length?{darknessDoorState:state.darknessDoorState}:{}), ...(Object.keys(state.liftedExitSeals||{}).length?{liftedExitSeals:state.liftedExitSeals}:{}), ...(Object.keys(state.roomLightState||{}).length?{roomLightState:state.roomLightState}:{}), revealAreas: state.revealAreas, tokens: state.tokens, init: state.init, progress: state.progress, campaign: { ...state.campaign, partyL: partyL(), L: monsterL() },
     expedition: state.expedition, sent: state.sent || [], fought: state.fought || {}, visits: state.visits, encounterRolls: state.encounterRolls, monsterCombatRolls: state.monsterCombatRolls };
   const tokens = state.tokens.filter(t => !t.hidden && !(sight && sight.unseen.has(t.id))).map(t => isMonster(t) ? { ...t, hp: undefined, hpMax: undefined, ...(t.hpMax && t.hp <= 0 ? { down: true } : {}) } : t);
   const init = {};
@@ -1370,7 +1386,7 @@ function initAnnounce(entries) {
 function exitSealContext(map){
   if(typeof LairExitSeal==="undefined")return null;
   if(LairExitSeal.lifted(state.liftedExitSeals,map)||LairExitSeal.cleared(map,state.tokens,state.sheets))return null;
-  const saved=resolvedMapConfig(map),config=saved.configuration?.vision;
+  const saved=resolvedMapConfig(map),config=(typeof DarknessDoors==="undefined"?saved.configuration:DarknessDoors.effective(saved.configuration,state.darknessDoorState))?.vision;
   if(!LairExitSeal.exits(config).length)return null;
   const room=catalog().maps.find(m=>m.url===map),cols=state.grid[map]||room?.cols||30;
   const mapGrid=placementGrid(room,cols);
@@ -1408,7 +1424,7 @@ function sealedDepartures(heroes,destination){
 function playerMoveBlocked(t, to) {
   try {
     const saved = resolvedMapConfig(t.map);
-    const config = saved.configuration?.vision;
+    const config = (typeof DarknessDoors==="undefined"?saved.configuration:DarknessDoors.effective(saved.configuration,state.darknessDoorState))?.vision;
     if (saved.warnings.length || !config || !(config.walls.length || config.windows.length || config.doors.some(d => d.state === "closed"))) return false;
     const room = catalog().maps.find(m => m.url === t.map), cols = state.grid[t.map] || (room && room.cols) || 30;
     const g = placementGrid(room, cols);
@@ -2078,6 +2094,7 @@ function act(a) {
       state.campaign = { round: 0, trust: 0, essences: [], clues: [false, false, false, false, false], lockL: null };
       state.expedition = null; state.visits = {}; state.progress = {}; state.init = {}; state.encounterRolls = []; state.monsterCombatRolls = [];
       if(state.roomLightState)state.roomLightState={};
+      if(state.darknessDoorState)state.darknessDoorState={};
       if(state.liftedExitSeals)state.liftedExitSeals={};
       state.teams = {}; state.sent = []; state.fought = {}; // every hero is back in group 1, nobody is in a lair
       state.map = first;
@@ -2437,6 +2454,9 @@ function mapConfigChanged(url,gridBefore,cleared) {
     const previousLights=state.roomLightState||{};
     const nextLights=RoomLightState.reconcile(previousLights,url,resolvedMapConfig(url).configuration);
     if(JSON.stringify(nextLights)!==JSON.stringify(previousLights)){state.roomLightState=nextLights;save();}
+  }
+  if(typeof DarknessDoors!=="undefined"&&state.darknessDoorState?.[url]){
+    state.darknessDoorState=DarknessDoors.reconcile(state.darknessDoorState,url,resolvedMapConfig(url).configuration);save();
   }
   const status=mapConfigStatus(url);
   if(cleared || !status.visionSetup || mapGridText(url)!==gridBefore) { const was=explored; forgetExplored(url); if(explored!==was) save(); }
@@ -2800,6 +2820,22 @@ function route(req, res, url, p) {
   }
   // Live lighting is game state, not an editor save. Use the same connected DM
   // check as the room setup API; the authored setup and revision stay untouched.
+  if(p==="/api/darkness-door"&&req.method==="POST"){
+    if(!mapDM(req)){res.writeHead(403);return res.end("DM connection required");}
+    return mapBody(req,res,4096,b=>{
+      try{
+        const a=JSON.parse(b);
+        if(!a||Object.keys(a).some(k=>!["map","id","state"].includes(k))||!validMap(a.map)||!["open","closed"].includes(a.state))throw Error("Choose a darkness door.");
+        const config=resolvedMapConfig(a.map).configuration,i=config?.doorIds.indexOf(a.id);
+        if(!config?.vision.doors[i]?.darknessOnly)throw Error("Choose a darkness door.");
+        if(a.state==="closed"&&!DarknessDoors.entry(state.darknessDoorState,a.map,a.id))throw Error("Open the door first.");
+        const previous=state.darknessDoorState;
+        state.darknessDoorState=DarknessDoors.change(previous||{},a.map,a.id,a.state);
+        try{save(true);}catch(e){state.darknessDoorState=previous;throw e;}
+        dropVision(a.map);broadcastState();res.writeHead(204);res.end();
+      }catch(e){res.writeHead(400,{"Content-Type":"text/plain; charset=utf-8"});res.end(e.message);}
+    });
+  }
   if (p === "/api/exit-seal" && req.method === "POST") {
     if (!mapDM(req)) { res.writeHead(403); return res.end("DM connection required"); }
     return mapBody(req,res,4096,b=>{
@@ -2924,6 +2960,7 @@ function route(req, res, url, p) {
           delete state.grid[map.url]; if (state.gridStyle) delete state.gridStyle[map.url]; delete state.init[map.url]; delete state.progress[map.url];
           delete state.visionEnabled[map.url];
           if(state.roomLightState)delete state.roomLightState[map.url];
+          if(state.darknessDoorState)delete state.darknessDoorState[map.url];
           if(state.liftedExitSeals)delete state.liftedExitSeals[map.url];
           if (state.revealAreas) delete state.revealAreas[map.url];
           if (typeof setPins === "function") setPins(map.url, []); // its pins go with it
