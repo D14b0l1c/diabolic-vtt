@@ -5,7 +5,8 @@ const REQUEST_MS=20000, START_MS=20000, STOP_MS=2000, LIFE_MS=180000;
 function fetchTimed(url,options={}){
   return fetch(url,{...options,signal:options.signal?AbortSignal.any([options.signal,AbortSignal.timeout(REQUEST_MS)]):AbortSignal.timeout(REQUEST_MS)});
 }
-function server(t,{root,data,content,books=path.join(root,"books")}){
+// env: more environment for the server process (seeded-dice.js diceEnv, for one).
+function server(t,{root,data,content,books=path.join(root,"books"),env={}}){
   const s={streams:[],child:null,output:""};
   let lifetime,expired=false;
   function waitExit(child,ms){
@@ -39,7 +40,7 @@ function server(t,{root,data,content,books=path.join(root,"books")}){
   });
   s.start=async()=>{
     const child=s.child=spawn(process.execPath,[path.join(__dirname,"../server.js")],{
-      env:{...process.env,PORT:"0",DATA_DIR:data,CONTENT_DIR:content,BOOKS_DIR:books},stdio:["ignore","pipe","pipe"]});
+      env:{...process.env,...env,PORT:"0",DATA_DIR:data,CONTENT_DIR:content,BOOKS_DIR:books},stdio:["ignore","pipe","pipe"]});
     s.output="";
     lifetime=setTimeout(()=>{
       expired=true;
