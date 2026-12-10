@@ -29,3 +29,6 @@
 | Dhoravell, the Keeper of the Bronze Foundry | [[Constructs of the Golden Kingdom]] |
 | Neralveth, the Watcher of the Silent Springs | [[Creatures of the Frozen Depths]] |
 | Veyrathis, the Scholar of the Fractured Soul | [[The Inversion of Virtue]] |
+| Noctharyel, the Watcher of the Silent Firmament | [[The Grimoire of the Black Star]] |
+| Malverith, the Examiner of Broken Seals | [[The Anatomy of a Curse]] |
+| Vaeltheryn, the Witness of the Uncharted Horizon | [[The Realm Beyond the Veil]] |

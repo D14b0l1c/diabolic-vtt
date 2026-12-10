@@ -28,7 +28,7 @@ The owner approved all recommendations from the campaign planning discussion for
 - Artwork policy: every campaign image is newly generated for this campaign; no stock, sourced, traced or copied art. Existing campaign art may be used as a consistency reference.
 - Head Elf name: **Eldrivar**, the First Keeper of Christmas (established, owner-approved 2026-12-10).
 
-## Manuscripts (26 / 30 drafted)
+## Manuscripts (29 / 30 drafted)
 | # | Manuscript | Status |
 |---|---|---|
 | 01 | [[The Codex of the Five Realms]] | Drafted |
@@ -57,7 +57,10 @@ The owner approved all recommendations from the campaign planning discussion for
 | 24 | [[Constructs of the Golden Kingdom]] | Drafted — established 2026-12-10; reward [[Warden of the Golden Foundry]] |
 | 25 | [[Creatures of the Frozen Depths]] | Drafted — established 2026-12-10; reward [[Warden of the Living Waters]] |
 | 26 | [[The Inversion of Virtue]] | Drafted — established 2026-12-10; reward [[Guardian of the Unbroken Spirit]] |
-| — | 4 additional manuscripts (see [[Library Catalog]]) | Pending |
+| 27 | [[The Grimoire of the Black Star]] | Drafted — established 2026-12-10; reward [[Sentinel of the Black Star]] |
+| 28 | [[The Anatomy of a Curse]] | Drafted — established 2026-12-10; reward [[Examiner of Enduring Afflictions]] |
+| 29 | [[The Realm Beyond the Veil]] | Drafted — established 2026-12-10; reward [[Guardian of the Uncharted Horizon]] |
+| — | 1 additional manuscripts (see [[Library Catalog]]) | Pending |
 
 Book covers: The Codex of the Five Realms, The Chronicles of the First Winter and Before the First Christmas are in Artwork/Manuscript covers. Remaining covers pending.
 
@@ -68,7 +71,7 @@ Art provenance check (2026-12-10): asked whether any image given during planning
 - Class- and race-independent manuscript advancement approved as a campaign feature.
 - Five stages, universal spellcasting, preparation limits and reward tracking drafted; see [[Ancient Knowledge Progression]].
 - 14 of 30 manuscript reward specifications drafted; see [[Manuscript Mastery]].
-- Remaining 4 reward specifications to be developed with their manuscripts.
+- Remaining 1 reward specifications to be developed with their manuscripts.
 - Numeric balance limits, feats and spell access are provisional and unplaytested.
 
 ## Proposed additions — NOT FINAL
@@ -98,7 +101,7 @@ Status: "These are not yet finalized or playtested."
 | Obsidian campaign package | Created (ZIP, not downloaded) |
 | Campaign progression and village exploration | Chapter outline II–VIII established 2026-12-10 ([[Chapters II-VIII - DM Outline]]) |
 | Unique building encounters and puzzles | Pending |
-| Ancient books and magical knowledge | 26 of 30 drafted |
+| Ancient books and magical knowledge | 29 of 30 drafted |
 | Relic abilities and mastery | Pending |
 | Monster scaling — levels 1–20 | Pending |
 | Morvanna's domain and encounter | Pending |
@@ -122,6 +125,7 @@ Work added during the finishing pass. Planning recommendations are established (
 | Manuscripts 18–20 (Hearth, Giving, Sacred Heart); Lantern, Gift and Heart activation specs — all five relics complete | [[The Five Sacred Relics]] | Established 2026-12-10 |
 | Bestiaries 21–23 (Spirit, Air, Fire) and shared bestiary knowledge rules | [[Research Mechanics]] | Established 2026-12-10 |
 | Bestiaries 24–25 (Earth, Water) and The Inversion of Virtue (26); guardian historical titles; Restricted Archives access, reading risk and Legendary reward standard | [[Library Discovery Roll]] | Established 2026-12-10 |
+| Restricted manuscripts 27–29 (Black Star, Anatomy of a Curse, Realm Beyond the Veil), each with an atmospheric first-discovery ward | [[Manuscript Mastery]] | Established 2026-12-10 |
 
 ## Questions for the owner
 

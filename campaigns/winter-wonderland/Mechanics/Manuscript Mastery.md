@@ -35,5 +35,8 @@ These rewards are class- and race-independent homebrew. Reveal each reward when 
 | [[Constructs of the Golden Kingdom]] | [[Warden of the Golden Foundry]] |
 | [[Creatures of the Frozen Depths]] | [[Warden of the Living Waters]] |
 | [[The Inversion of Virtue]] | [[Guardian of the Unbroken Spirit]] |
+| [[The Grimoire of the Black Star]] | [[Sentinel of the Black Star]] |
+| [[The Anatomy of a Curse]] | [[Examiner of Enduring Afflictions]] |
+| [[The Realm Beyond the Veil]] | [[Guardian of the Uncharted Horizon]] |
 
 Each book has a separate feat note containing the complete study and reward specification. Stages I and II use the common discovery and reading rules; stages III–V are detailed in the feat notes. Benefits are cumulative, subject to the global caps and preparation requirements. Manuscripts 09 onward were added in the finishing pass and are established (owner-approved 2026-12-10). The remaining manuscripts receive their reward specifications as their texts are written.
