@@ -191,6 +191,18 @@
   </div>
   <aside>
     <header class="menu-head"><button id="menuHide" class="mini" title="Hide the menu">▶</button><b id="gtitle"></b><span class="who"><span id="me"></span> <button id="leave" class="mini">Leave</button></span></header>
+    <!-- this screen's own settings, kept in this browser only (ui-settings.js) -->
+    <details id="settingsBox">
+      <summary>Settings</summary>
+      <label>Text size <select id="setTextSize"><option value="normal">Normal</option><option value="large">Large</option></select></label>
+      <label><input type="checkbox" id="setReduceMotion"> Reduce motion</label>
+      <fieldset><legend>Grid lines on this screen</legend>
+        <label><input type="checkbox" id="setGridOn"> Show the grid</label>
+        <label><input type="checkbox" id="setGridCustom"> My own look where the DM chose none:</label>
+        <select id="setGridColour" aria-label="Default grid line colour"></select> <select id="setGridStrength" aria-label="Default grid line strength"></select>
+      </fieldset>
+      <button id="setOnline" class="mini dm-only" type="button">Manage players (Online)</button>
+    </details>
     <div class="room">Room: <b id="roomName"></b> <span id="clock"></span></div>
     <nav id="tabs">
       <button data-tab="party"><span class="dm-only">Characters</span><span class="player-only">My hero</span></button>
@@ -616,18 +628,22 @@
 <script src="sheet-roles.js"></script>
 <script src="hero-cues.js"></script>
 <script src="expedition.js"></script>
+<script src="campaign-features.js"></script>
 <script src="/engine/map-grid.js"></script>
 <script src="grid-style.js"></script>
 <script src="app.js"></script>
 <script src="map-tab-mode.js"></script>
 <script src="ui-navigation.js"></script>
 <script src="character-filter.js"></script>
+<script src="panel-resize.js"></script>
+<script src="ui-settings.js"></script>
 <script src="grid-click-align.js"></script>
 <script src="grid-alignment.js"></script>
 <script src="ruler-core.js"></script>
 <script src="map-configuration.js"></script>
 <script src="class-text.js"></script>
 <script src="sheet-sync.js"></script>
+<script src="sheet-sections.js"></script>
 <script src="sheet.js"></script>
 <script src="scaling.js"></script>
 <script src="monsters.js"></script>
@@ -636,6 +652,7 @@
 <script src="dm-dice.js"></script>
 <script src="story.js"></script>
 <script src="player.js"></script>
+<script src="lookup-index.js"></script>
 <script src="lookup.js"></script>
 <script src="encounter-controls.js"></script>
 <script src="room-check-controls.js"></script>

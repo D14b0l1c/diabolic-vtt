@@ -480,6 +480,12 @@
     };
     return {doc:document(doc),saved:snapshot(saved),document,snapshot};
   }
-  function budget(doc){const V=engine();return V?V.complexity(effectiveVision(doc.current)):null;}
+  // The vision engine's own numbers for the room, plus how many wall, door and window pieces it has (obscured area edges
+  // count as walls, as in play) and how many the engine allows at most.
+  function budget(doc){
+    const V=engine();if(!V)return null;
+    const eff=effectiveVision(doc.current);
+    return {...V.complexity(eff),pieces:eff.walls.length+eff.doors.length+eff.windows.length,maxPieces:V.LIMITS.segments};
+  }
   return Object.freeze({create,addSegment,addSegments,addLight,addArea,changeArea,moveArea,moveCorner,moveEndpoint,moveSegment,moveLight,remove,setDoorState,setDoorFlag,setOneWay,setWallFlag,flipOneWay,setAmbient,convertSegment,splitSegment,snap,hitTest,undo,redo,toEnvelope,budget,refreshDoorStates,duplicate,moveGroup,removeGroup,setGroupProperties,duplicateGroup,splitAtCrossings,joinEndpoints,restoreDraft});
 });

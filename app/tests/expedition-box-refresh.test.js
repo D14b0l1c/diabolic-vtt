@@ -72,7 +72,7 @@ test('campaign tracker stacks in the scene panel while built-sheet counters keep
   const html = fs.readFileSync(path.join(__dirname, '../client/index.html'), 'utf8');
   const css = fs.readFileSync(path.join(__dirname, '../client/style.css'), 'utf8');
   assert.match(html, /<aside id="scene"[^>]*>[\s\S]*?<section id="tracker"><\/section>/);
-  assert.match(source, /<div class="trk">\s*<div class="clock-box">/);
+  assert.match(source, /<div class="trk">\s*<div class="clock-box"( data-feature="campaignClock")?>/);
   assert.match(css, /#tracker \.trk\s*\{[^}]*display:\s*flex;[^}]*flex-direction:\s*column;/);
   assert.match(css, /#tracker \.clock-box\s*\{[^}]*grid-template-columns:\s*minmax\(0, 1fr\);/);
   assert.match(css, /\.clock-set select\s*\{[^}]*max-width:\s*100%;/);

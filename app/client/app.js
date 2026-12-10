@@ -116,6 +116,7 @@ $("#roomJump").onclick = e => { const b = e.target.closest("button"); if (b) jum
 function renderClock() {
   const r = (state.campaign || {}).round || 0, min = 19 * 60 + 30 * r, h = Math.floor(min / 60), mm = String(min % 60).padStart(2, "0");
   $("#clock").textContent = `· 🕰 ${((h + 11) % 12) + 1}:${mm} ${h >= 12 && h < 24 ? "PM" : "AM"} · ${Expedition.roundLabel(r)}`;
+  $("#clock").hidden = typeof CampaignFeatures === "object" && !CampaignFeatures.on(catalog, "campaignClock"); // campaign.json can switch the clock off
 }
 
 // ---------- sidebar tabs ----------
@@ -217,8 +218,9 @@ function placeAt(t, px, py) {
 function drawGrid() {
   const on = localStorage.getItem("dvtt-grid") !== "0", c = cell();
   $("#tokens").style.backgroundImage = on ? "linear-gradient(#0006 1px, transparent 1px), linear-gradient(90deg, #0006 1px, transparent 1px)" : "none";
-  // The DM's choice of colour and strength for this map (grid-style.js). No choice: the line above, as it always was.
-  const box = $("#tokens").style, lines = (state.gridStyle || {})[viewMap()];
+  // The DM's choice of colour and strength for this map (grid-style.js). No choice: this screen's own default from Settings
+  // (ui-settings.js), and without one the line above, as it always was.
+  const box = $("#tokens").style, lines = (state.gridStyle || {})[viewMap()] || (typeof UiSettings === "object" ? UiSettings.gridDefault(localStorage, GridStyle) : null);
   let shift = 0;
   if (on && lines) try { const look = GridStyle.css(lines, c); box.backgroundImage = look.backgroundImage; shift = (1 - look.thickness) / 2; } catch {}
   const drawn = box.backgroundImage;

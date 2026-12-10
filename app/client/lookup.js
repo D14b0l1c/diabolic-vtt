@@ -1,5 +1,6 @@
 // Diabolic VTT - rules lookup. Data: System Reference Document 5.1 (CC BY 4.0), served from /srd/. See LICENSE-SRD.md.
-// Players can search spells, conditions, equipment and magic items; the DM can also search monsters.
+// Players can search spells, conditions, equipment and magic items, and their own sheets; the DM can also search monsters,
+// every sheet, the maps and the tokens on the map on screen.
 let srdData = null, srdLoading = null;
 const SRD_FILES = [["spells", "Spell"], ["conditions", "Condition"], ["weapons", "Weapon"], ["armor", "Armor"], ["gear", "Gear"], ["tools", "Tool"], ["packs", "Equipment pack"], ["mounts-vehicles", "Mount or vehicle"], ["magic-items", "Magic item"], ["feats", "Feat"], ["monsters", "Monster"]];
 function srdLoad() {
@@ -32,14 +33,30 @@ function srdCard(e) {
     <p>${row("Saves", m.saves)}${row("Skills", m.skills)}${row("Vulnerable", m.vulnerabilities)}${row("Resists", m.resistances)}${row("Immune", m.immunities)}${row("Condition immunities", m.conditionImmunities)}${row("Senses", m.senses)}${row("Languages", m.languages)}<b>Challenge</b> ${esc(m.cr)} (${m.xp} XP)</p>
     ${list("Traits", m.traits)}${list("Actions", m.actions)}${list("Reactions", m.reactions)}${m.legendaryIntro ? `<h4>Legendary actions</h4><p>${esc(m.legendaryIntro)}</p>` : ""}${list(m.legendaryIntro ? "" : "Legendary actions", m.legendaryActions).replace("<h4></h4>", "")}${pg}`;
 }
+// Sheets, maps and tokens on this map that match (client/lookup-index.js): a button for each, above the free rules.
+function localHits(q) {
+  if (typeof LookupIndex !== "object") return [];
+  return LookupIndex.matches(q, { dm: isDM(), me: me.name, sheets: state.sheets, maps: catalog.maps, tokens: state.tokens, viewMap: viewMap() });
+}
+const localHtml = hits => hits.length ? `<div class="lk-local">${hits.map(h => `<button type="button" class="lk-go" data-lk-kind="${h.kind}" data-lk-id="${esc(h.id)}"><b>${esc(h.name)}</b> <small>${esc(h.detail)}</small></button>`).join("")}</div>` : "";
 function srdSearch() {
   const q = $("#lookupQ").value.trim().toLowerCase(), out = $("#lookupOut");
   if (q.length < 2) { out.innerHTML = ""; return; }
-  if (!srdData) { out.innerHTML = `<p class="hint">Loading the rules...</p>`; return srdLoad().then(srdSearch); }
+  const local = localHtml(localHits(q));
+  if (!srdData) { out.innerHTML = local + `<p class="hint">Loading the rules...</p>`; return srdLoad().then(srdSearch); }
   const pool = srdData.filter(e => isDM() || e._k !== "Monster");
   const hits = pool.filter(e => e.name.toLowerCase().startsWith(q)).concat(pool.filter(e => !e.name.toLowerCase().startsWith(q) && e.name.toLowerCase().includes(q))).slice(0, 15);
-  out.innerHTML = hits.length ? hits.map((e, i) => `<details class="lk" ${hits.length === 1 ? "open" : ""}><summary><b>${esc(e.name)}</b> <small>${e._k === "Monster" ? "Free-rules monster" : e._k}</small></summary><div class="note-body">${srdCard(e)}</div></details>`).join("")
-    : `<p class="hint">Nothing with that name in the free rules.</p>`;
+  out.innerHTML = local + (hits.length ? hits.map((e, i) => `<details class="lk" ${hits.length === 1 && !local ? "open" : ""}><summary><b>${esc(e.name)}</b> <small>${e._k === "Monster" ? "Free-rules monster" : e._k}</small></summary><div class="note-body">${srdCard(e)}</div></details>`).join("")
+    : local ? "" : `<p class="hint">Nothing with that name in the free rules.</p>`);
 }
+// a sheet opens; a map becomes the one the DM views; a token on this map is selected, as a click on it would
+$("#lookupOut").addEventListener("click", e => {
+  const b = e.target.closest("[data-lk-kind]"); if (!b) return;
+  const { lkKind: kind, lkId: id } = b.dataset;
+  if (!localHits($("#lookupQ").value).some(h => h.kind === kind && h.id === id)) return; // only what this screen may find
+  if (kind === "sheet") return openSheet(id);
+  if (kind === "map") return jumpTo(id);
+  if (kind === "token") { sel = id; renderTokens(); if (phone()) drawer(false); }
+});
 $("#lookupQ").addEventListener("input", srdSearch);
-$("#lookupQ").addEventListener("focus", () => { srdLoad(); $("#lookupQ").placeholder = isDM() ? "Spell, item, condition or monster..." : "Spell, item or condition..."; }, { once: true });
+$("#lookupQ").addEventListener("focus", () => { srdLoad(); $("#lookupQ").placeholder = isDM() ? "Spell, monster, character, map or token..." : "Spell, item, condition or your hero..."; }, { once: true });

@@ -92,7 +92,12 @@ body:not(.dm) .dm-only { display: none; }
 .sh-notes textarea { width: 100%; height: 110px; display: block; color: var(--ink); background: #2a2033; border: 1px solid var(--line); border-radius: 6px; padding: 6px; font: inherit; resize: vertical; }
 .ro { opacity: .75; }
 #log em { font-style: normal; color: var(--dim); }
-@media (max-width: 800px) { .sh-grid, .sh-notes { grid-template-columns: 1fr; } }
+/* the sheet in sections (sheet-sections.js): a row of buttons that wraps on a narrow screen, one section shown at a time */
+.sh-secs { display: flex; flex-wrap: wrap; gap: 4px; margin: 8px 0 4px; } .sh-secs button.on { border-color: var(--accent); color: var(--accent); background: #ff7a1a22; }
+.sh-sec { margin-top: 6px; } .sh-sec h4 { margin: 10px 0 4px; color: var(--accent); font-size: 12px; text-transform: uppercase; letter-spacing: 1px; }
+.sh-two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; } .sh-sec > label { display: block; margin-top: 6px; }
+.sh-notes.one { grid-template-columns: 1fr; } .sh-notes.one textarea { height: 200px; }
+@media (max-width: 800px) { .sh-grid, .sh-notes, .sh-two { grid-template-columns: 1fr; } }
 
 /* the DM's Map tab in Play or Build (map-tab-mode.js): only what is shown changes, by id, so no control moves or is renamed */
 #mapMode { display: flex; gap: 4px; } #mapMode button { flex: 1; min-width: 0; } #mapMode button.on { background: var(--accent); color: #1a0d00; }
@@ -421,6 +426,8 @@ button:disabled { opacity: .4; cursor: default; }
 #howTo ol { padding-left: 18px; } #howTo li, #howTo p { margin: 4px 0; }
 #lookupQ { width: 100%; font-size: 15px; padding: 7px; } .lk { border-bottom: 1px solid #ffffff14; padding: 3px 0; } .lk summary small { color: var(--dim); } .lk .note-body { font-size: 13px; max-height: 50vh; overflow: auto; }
 .lk-own { border-left: 3px solid var(--acc, #ff8c1a); padding-left: 6px; }
+/* Look it up: sheets, maps and tokens found by name (lookup-index.js) */
+.lk-local { display: flex; flex-direction: column; gap: 3px; margin: 4px 0; } .lk-go { text-align: left; overflow-wrap: anywhere; } .lk-go small { color: var(--dim); }
 
 /* Encounter group tabs */
 #lairGroupTabs { display:flex; flex-wrap:wrap; gap:5px; margin-bottom:8px; }
@@ -515,6 +522,20 @@ img.note-img { max-width: 100%; height: auto; border-radius: 4px; }
   .eq-atk { grid-template-columns: 1fr 1fr; } .eq-atk b { grid-column: 1 / -1; }
   #shTrack .trk { grid-template-columns: minmax(0, 1fr) auto auto; } .trk-num { grid-column: 1 / -1; }
 }
+/* drag handles on the inner edge of the Scene panel and the menu (panel-resize.js); phones have drawers instead */
+.panel-grip { flex: none; width: 6px; cursor: col-resize; touch-action: none; background: transparent; }
+.panel-grip:hover, .panel-grip.on, .panel-grip:focus-visible { background: var(--line); outline: none; }
+.panel-grip.scene { order: -1; }
+#scene[hidden] + .panel-grip, body.menu-closed .panel-grip.menu { display: none; }
+@media (min-width: 901px) { #mpanel { right: calc(var(--menu-width, 320px) + 10px); } }
+@media (max-width: 900px) { .panel-grip { display: none; } }
+
+/* Settings under the menu header (ui-settings.js): large text scales the panels' contents, reduce motion stops animations */
+#settingsBox { font-size: 12px; color: var(--dim); } #settingsBox summary { cursor: pointer; }
+#settingsBox label { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 4px 0; }
+#settingsBox fieldset { border: 1px solid var(--line); border-radius: 6px; margin: 4px 0; padding: 4px 6px; min-width: 0; } #settingsBox select { max-width: 100%; }
+body.text-large aside > *, body.text-large .sheet-card > *, body.text-large #tokCard > *, body.text-large #dock > * { zoom: 1.15; }
+body.reduce-motion *, body.reduce-motion *::before, body.reduce-motion *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 /* the DM's wall, door and light editor (map-editor.js): flat lines over the map picture, tools in the Map tab */
 #darkness { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 #mapEditorOverlay { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 11; }

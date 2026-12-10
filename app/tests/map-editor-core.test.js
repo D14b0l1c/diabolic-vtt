@@ -97,7 +97,7 @@ test("deep-frozen inputs remain unchanged; exported envelope is independent",()=
 });
 test("budget returns actual vision complexity numbers",()=>{
  let d=apply(start(),E.addSegment,"wall",p(.5,0),p(.5,1));d=apply(d,E.addLight,p(.25,.5),5,10);
- assert.deepEqual(E.budget(d),V.complexity(d.current.vision));assert.equal(E.budget(d).maxLights,64);
+ assert.deepEqual(E.budget(d),{...V.complexity(d.current.vision),pieces:1,maxPieces:V.LIMITS.segments});assert.equal(E.budget(d).maxLights,64);
 });
 test("scripted 00 Start editor session saves twelve walls two doors three lights",()=>{
  // Synthetic outline fixture, not an assertion about the original artwork.
@@ -318,7 +318,7 @@ test("obscured edges count exactly as sight-only walls in the vision budget and 
  assert.deepEqual(E.budget(clear),E.budget(d));
  const fog=E.changeArea(clear,0,{obscured:true});
  const edges=points.map((a,i)=>({a,b:points[(i+1)%points.length],blocksMovement:false}));
- assert.deepEqual(E.budget(fog),V.complexity({...e.vision,walls:e.vision.walls.concat(edges)}));
+ assert.deepEqual(E.budget(fog),{...V.complexity({...e.vision,walls:e.vision.walls.concat(edges)}),pieces:304,maxPieces:V.LIMITS.segments});
  assert.equal(E.budget(fog).segments,304);assert.equal(E.toEnvelope(fog).vision.walls.length,300);
  const limit=blank();limit.vision.walls=Array.from({length:498},(_,i)=>({a:p(.001+i/1000,.1),b:p(.001+i/1000,.2),blocksSight:false}));
  const full=E.addArea(E.create(limit),points,{difficultTerrain:true,obscured:false,hazard:false});
