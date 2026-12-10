@@ -62,11 +62,18 @@ function openableNotes() {
   if (typeof catalog === "undefined" || !catalog || (typeof isDM === "function" && !isDM())) return [];
   return [...(catalog.notes || []), ...(catalog.monsters || []).map(m => ({ name: m.name, url: m.note })), ...(catalog.maps || []).map(m => ({ name: m.name, url: m.note }))].filter(n => n.url);
 }
-// where a [[wikilink]] leads when it names a note this screen can open; null otherwise
+// where a [[wikilink]] leads when it names a note this screen can open; null otherwise. A link with a folder path
+// ([[DM Secrets/DM Guide]]) goes to the note at that path when there is one, otherwise to a note of that name, as before.
 function noteLink(target) {
-  const name = String(target ?? "").split("#")[0].split("/").pop().trim().toLowerCase();
+  const path = String(target ?? "").split("#")[0].trim().replace(/\.md$/i, "").toLowerCase(), name = path.split("/").pop().trim();
   if (!name) return null;
-  const hit = openableNotes().find(n => String(n.name).toLowerCase() === name);
+  const notes = openableNotes();
+  if (path.includes("/")) {
+    const tail = "/" + path.replace(/^\/+/, "") + ".md";
+    const at = notes.find(n => { try { return decodeURI(String(n.url)).toLowerCase().endsWith(tail); } catch { return false; } });
+    if (at) return at.url;
+  }
+  const hit = notes.find(n => String(n.name).toLowerCase() === name);
   return hit ? hit.url : null;
 }
 // the reference menu leaves out notes the server marks as housekeeping; they stay openable by link

@@ -1,0 +1,25 @@
+{
+  "name": "example-guide-folders",
+  "heroes": "Characters/Heroes",
+  "include": [
+    {"src": "Lairs"},
+    {"src": "Monsters"},
+    {"src": "NPCs"},
+    {"src": "Villain"},
+    {"src": "Handouts"},
+    {"src": "content", "optional": true},
+    {"src": "Player Guide"},
+    {"src": "DM Secrets"},
+    {"src": "Planning/Campaign Release Review.md", "optional": true},
+    {"src": "Planning/Campaign Search Index.md", "optional": true},
+    {"src": "Planning/Vault Validation.md", "optional": true},
+    {"src": "Templates", "from": "vault", "optional": true},
+    {"src": "*.md"}
+  ],
+  "exclude": ["DM Secrets/Drafts"],
+  "obsidian": {
+    "copy": ["core-plugins.json", "templates.json", "appearance.json"],
+    "drop": ["userIgnoreFilters"],
+    "bookmarks": [{"path": "00 Campaign Home.md", "title": "Campaign Home"}]
+  }
+}

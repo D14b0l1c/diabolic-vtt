@@ -188,6 +188,18 @@ function placementGrid(room,cols) {
   if (!Number.isInteger(cols)||cols<5||cols>120) return null;
   return MapGrid.createGrid(room.width,room.height,cols,room.calibration);
 }
+// The DM's guides. A campaign keeps them at its root (the original layout) or in a "Player Guide" and a "DM Secrets" folder;
+// both are read, each folder one level deep only. Vault housekeeping notes (release review, search index, vault validation),
+// at the root or in "Planning", are marked hidden: the reference menu leaves them out, a link to them still opens. Nothing
+// else is read from "Planning" (session notes, private planning) and nothing from any other folder (heroes, raw sources).
+const GUIDE_DIRS = ["", "Player Guide", "DM Secrets"];
+const HOUSEKEEPING_NOTE = /^(Campaign Release Review|Campaign Search Index|Vault Validation)\.md$/i;
+function guideNotes(listMd, enc) {
+  const notes = [], note = (dir, f, hidden) => notes.push({ group: "Guides", name: f.slice(0, -3), url: enc(dir ? `${dir}/${f}` : f), ...(hidden ? { hidden: true } : {}) });
+  for (const dir of GUIDE_DIRS) for (const f of listMd(dir)) if (f !== "README.md") note(dir, f, HOUSEKEEPING_NOTE.test(f));
+  for (const f of listMd("Planning")) if (HOUSEKEEPING_NOTE.test(f)) note("Planning", f, true);
+  return notes;
+}
 let catCache = null, catTime = 0;
 function catalog() {
   if (catCache && Date.now() - catTime < 10000) return catCache;
@@ -209,9 +221,7 @@ function catalog() {
         token: fs.existsSync(path.join(CONTENT, tok)) ? enc(tok) : null, profile: pr ? "/monster-profiles/" + pr.file : null });
     }
   }
-  const notes = [];
-  // vault housekeeping notes are marked hidden: the reference menu leaves them out, a link to them still opens
-  for (const f of listMd("")) if (f !== "README.md") notes.push({ group: "Guides", name: f.slice(0, -3), url: enc(f), ...(/^(Campaign Release Review|Campaign Search Index|Vault Validation)\.md$/i.test(f) ? { hidden: true } : {}) });
+  const notes = guideNotes(listMd, enc);
   for (const [dir, group] of [["Story & Rules", "Story & rules"], ["Handouts", "Handouts"], ["NPCs", "NPCs"], ["Villain", "Villain"]])
     for (const f of listMd(dir)) notes.push({ group, name: f.slice(0, -3), url: enc(`${dir}/${f}`) });
   const tokens = [];

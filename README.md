@@ -240,6 +240,7 @@ Campaign content and VTT features are maintained as separate workstreams. See th
 - [Architecture and development boundaries](docs/architecture.md)
 - [HTTP API](docs/api.md)
 - [Fork Diabolic VTT and build your own campaign](docs/campaign-authoring.md) and the [campaign framework](docs/campaign-framework.md)
+- [Publishing a campaign from a private vault](docs/campaign-publication.md)
 - [Offline and online deployment (networking)](docs/networking.md)
 - [Local AI walkthrough](docs/local-ai-walkthrough.md)
 - Map Builder: [guide](docs/map-builder-guide.md), [your first room](docs/map-builder-first-room.md), [two real lair layouts](docs/map-builder-real-lairs.md), [browser test plan](docs/map-builder-test-plan.md), [map configuration](docs/map-configuration.md), [map grid](docs/map-grid.md), [vision engine](docs/vision-engine.md)

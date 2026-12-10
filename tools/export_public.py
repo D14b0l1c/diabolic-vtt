@@ -2,173 +2,507 @@
 
 Usage:
   python export_public.py --vault <vault root> --campaign "<campaign folder>" \
-         --out <repo>/campaigns/<slug> --scrub <private file with one forbidden word per line>
+         --out <repo>/campaigns/<slug> --scrub <private file with one forbidden word per line> \
+         [--profile <publication profile .json>] [--dry-run] [--strict]
 
-Leaves out player characters (Heroes/), raw exports, sessions and private planning notes,
-rewrites paths for a stand-alone vault, swaps non-SRD book text for original summaries,
-and fails if any forbidden word (real names, handles, paths) is left in the export.
+Publication is default-deny: only what the publication profile lists is exported. Without --profile the built-in
+profile for the Halloween Haunted Mansion is used, which exports exactly what this script always has. Player characters
+(any Heroes folder), sessions, raw sources, rulebooks and private planning notes are never exported, even inside an
+allowed folder, and so are secrets (.env, credentials), .git, .trash, symbolic links and notes whose front matter says
+private: true or publish: false. <!-- private:start --> ... <!-- private:end --> blocks are cut out of every note.
+
+The export is built in a staging folder next to --out and checked (validate_public.py: forbidden words, hero names,
+links, images, scrub damage). Only when every check passes does it replace --out; a failed export leaves the
+previous one untouched. --dry-run lists what would be included, excluded and flagged, and writes nothing to --out.
+See docs/campaign-publication.md.
 """
-import argparse, json, os, re, shutil, sys
+import argparse, copy, fnmatch, json, os, re, shutil, sys, tempfile
 
-sys.stdout.reconfigure(encoding="utf-8")
-ap = argparse.ArgumentParser()
-ap.add_argument("--vault", required=True)
-ap.add_argument("--campaign", required=True)
-ap.add_argument("--out", required=True)
-ap.add_argument("--scrub", required=True)
-a = ap.parse_args()
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import validate_public  # noqa: E402  (next to this script; found even when Python runs isolated)
 
-SRC = os.path.join(a.vault, a.campaign)
-OUT = a.out
-KEEP = ["Lairs", "Monsters", "Villain", "NPCs", "Handouts", "Views"]
+# ---------- the built-in publication profile: the Halloween Haunted Mansion, as this script has always exported it ----------
 PLANNING_KEEP = ["Storyline.md", "Campaign Rules.md", "Lair Scaling.md", "Dynamic Monster Profiles.md", "Essence Collection and Corruption.md", "Candy Adjudication.md",
                  "NPC Assistance and Trust.md", "Campaign Clock and Progression.md", "Narrative and Endings.md", "Gameplay Balance Review.md", "DM Dice and Checks.md"]
-HERO_DIR = "Heroes"
 STORY_DIR = "Story & Rules"
-
-if os.path.exists(OUT):
-    shutil.rmtree(OUT)
-os.makedirs(OUT)
-
-heroes = [os.path.splitext(f)[0] for f in os.listdir(os.path.join(SRC, HERO_DIR)) if f.endswith(".md")]
-
-for d in KEEP:
-    shutil.copytree(os.path.join(SRC, d), os.path.join(OUT, d))
-os.remove(os.path.join(OUT, "Views", "Heroes.base"))
-os.makedirs(os.path.join(OUT, STORY_DIR))
-for f in PLANNING_KEEP:
-    shutil.copy2(os.path.join(SRC, "Planning", f), os.path.join(OUT, STORY_DIR, f))
-shutil.copytree(os.path.join(a.vault, "Templates"), os.path.join(OUT, "Templates"))
-# structured room data for the tabletop (room checks, room scenes), if the campaign has any
-if os.path.isdir(os.path.join(SRC, "content")):
-    shutil.copytree(os.path.join(SRC, "content"), os.path.join(OUT, "content"))
-
-# --- ROOT NOTES: guides and other top-level notes (Home is rewritten below) ---
-for f in os.listdir(SRC):
-    if f.endswith(".md") and f != "00 Campaign Home.md":
-        shutil.copy2(os.path.join(SRC, f), os.path.join(OUT, f))
-
-# --- folder README so GitHub shows the cover (only if the vault has none of its own) ---
-if not os.path.exists(os.path.join(SRC, "README.md")):
-  open(os.path.join(OUT, "README.md"), "w", encoding="utf-8", newline="\n").write(
-    "# Halloween Haunted Mansion\n\n"
-    "![Halloween Haunted Mansion](Handouts/Mansion%20Cover.webp)\n\n"
-    "A D&D 5E (2014) horror campaign for levels 1-10. Open this folder as an Obsidian vault and start at "
-    "[00 Campaign Home](00%20Campaign%20Home.md).\n\n"
-    "- Players: [Player's Guide](Player's%20Guide.md)\n"
-    "- DM: [Dungeon Master's Guide](Dungeon%20Master's%20Guide.md)\n")
-
-# --- Obsidian settings for a stand-alone vault ---
-ob = os.path.join(OUT, ".obsidian")
-os.makedirs(ob)
-for f in ("core-plugins.json", "templates.json", "appearance.json"):
-    p = os.path.join(a.vault, ".obsidian", f)
-    if os.path.exists(p):
-        shutil.copy2(p, ob)
-app = json.load(open(os.path.join(a.vault, ".obsidian", "app.json"), encoding="utf-8"))
-app.pop("userIgnoreFilters", None)
-json.dump(app, open(os.path.join(ob, "app.json"), "w", encoding="utf-8"), indent=2)
-json.dump({"items": [{"type": "file", "ctime": 0, "path": "00 Campaign Home.md", "title": "Campaign Home"}]},
-          open(os.path.join(ob, "bookmarks.json"), "w", encoding="utf-8"), indent=2)
-
-# --- non-SRD text -> original summaries ---
-SWAP = {
-    ("Monsters", "Banshee.md"): {
-        "Detect Life": "She can feel the heartbeat of every living thing for miles around.",
-        "Incorporeal Movement": "She drifts through walls, furniture and people as if they were fog (counts as difficult terrain).",
-        "Horrifying Visage": "She shows her true, ruined face. Every living creature within 60 ft that sees it: Wis save (DC 13) or frightened for 1 minute.",
-        "Wail (1/day)": "A scream of pure grief. Creatures within 30 ft: Con save (DC 13). In this campaign, a failed save deals 2 × H d10 psychic (half on a success) instead of anything deadlier; see Lair Scaling.",
-    },
-    ("Monsters", "Scarecrow.md"): {
-        "False Appearance": "Standing still in the field, it looks exactly like an ordinary scarecrow.",
-        "Terrifying Glare": "It locks its button eyes on one creature within 30 ft. Wis save (DC 11) or the target freezes in terror (paralyzed) until the end of the scarecrow's next turn; a target that saves can't be glared at again this night.",
-        "Frightful Gaze (Recharge 5-6)": "One creature within 30 ft: Wis save (DC 11) or frightened for 1 minute, repeating the save at the end of each of its turns.",
-    },
-    ("NPCs", "Alistair Drevan.md"): {
-        "Eldritch Invocation: Gift of the Ever-Living Ones": "While his familiar is close, his dark patron makes every healing he receives as strong as it can be.",
-    },
+DEFAULT_PROFILE = {
+    "name": "halloween-haunted-mansion",
+    "heroes": "Heroes",
+    "include": [{"src": d} for d in ["Lairs", "Monsters", "Villain", "NPCs", "Handouts", "Views"]]
+    + [{"src": "Planning/" + f, "dest": STORY_DIR + "/" + f} for f in PLANNING_KEEP]
+    + [{"src": "Templates", "from": "vault"},
+       {"src": "content", "optional": True},  # structured room data for the tabletop (room checks, room scenes)
+       {"src": "*.md"}],  # guides and other top-level notes (Home is rewritten below)
+    "exclude": ["Views/Heroes.base"],
+    # folder README so GitHub shows the cover (only if the vault has none of its own)
+    "readme": "# Halloween Haunted Mansion\n\n"
+              "![Halloween Haunted Mansion](Handouts/Mansion%20Cover.webp)\n\n"
+              "A D&D 5E (2014) horror campaign for levels 1-10. Open this folder as an Obsidian vault and start at "
+              "[00 Campaign Home](00%20Campaign%20Home.md).\n\n"
+              "- Players: [Player's Guide](Player's%20Guide.md)\n"
+              "- DM: [Dungeon Master's Guide](Dungeon%20Master's%20Guide.md)\n",
+    # Obsidian settings for a stand-alone vault
+    "obsidian": {"copy": ["core-plugins.json", "templates.json", "appearance.json"],
+                 "drop": ["userIgnoreFilters"],
+                 "bookmarks": [{"path": "00 Campaign Home.md", "title": "Campaign Home"}]},
+    # non-SRD text -> original summaries
+    "swaps": [
+        {"file": "Monsters/Banshee.md", "lines": {
+            "Detect Life": "She can feel the heartbeat of every living thing for miles around.",
+            "Incorporeal Movement": "She drifts through walls, furniture and people as if they were fog (counts as difficult terrain).",
+            "Horrifying Visage": "She shows her true, ruined face. Every living creature within 60 ft that sees it: Wis save (DC 13) or frightened for 1 minute.",
+            "Wail (1/day)": "A scream of pure grief. Creatures within 30 ft: Con save (DC 13). In this campaign, a failed save deals 2 × H d10 psychic (half on a success) instead of anything deadlier; see Lair Scaling.",
+        }},
+        {"file": "Monsters/Scarecrow.md", "lines": {
+            "False Appearance": "Standing still in the field, it looks exactly like an ordinary scarecrow.",
+            "Terrifying Glare": "It locks its button eyes on one creature within 30 ft. Wis save (DC 11) or the target freezes in terror (paralyzed) until the end of the scarecrow's next turn; a target that saves can't be glared at again this night.",
+            "Frightful Gaze (Recharge 5-6)": "One creature within 30 ft: Wis save (DC 11) or frightened for 1 minute, repeating the save at the end of each of its turns.",
+        }},
+        {"file": "NPCs/Alistair Drevan.md", "lines": {
+            "Eldritch Invocation: Gift of the Ever-Living Ones": "While his familiar is close, his dark patron makes every healing he receives as strong as it can be.",
+        }},
+    ],
+    "strip": ["Halloween Haunted Mansion/"],
+    # public Campaign Home
+    "home": {"src": "00 Campaign Home.md", "rewrite": [
+        {"pattern": r"## Players\n.*?(?=\n## Heroes)", "flags": "s", "replace": ""},
+        {"pattern": r"## Heroes\n.*?(?=\n## NPCs)", "flags": "s",
+         "replace": "## Heroes\nPlayers bring their own characters (any 2014 5E class, level 1–4 to start). "
+                    "The campaign scales to the highest-level hero; see [[Lair Scaling]].\n"},
+        {"pattern": r"\| Heroes \| .*\|\n", "replace": ""},
+        {"pattern": r"\| Sessions \| .*\|\n", "replace": "| Templates | Session and Lair Run note templates |\n"},
+        {"pattern": r"\| _raw \| .*\|\n", "replace": ""},
+        {"text": "| Planning | Storyline, Campaign Rules, Lair Scaling, Campaign Status |",
+         "replace": f"| {STORY_DIR} | Storyline, Campaign Rules, Lair Scaling |"},
+        {"pattern": r"## Planning & sessions\n.*?(?=\n## Folders)", "flags": "s",
+         "replace": "## Running a game\n- Before each lair, fill in a *Lair Run* note from the Templates folder.\n"},
+        {"pattern": r"^.*roll20\.net.*\n", "flags": "m", "replace": ""},  # private game links stay private
+        {"pattern": r"^.*\[\[Rulebooks\]\].*\n", "flags": "m", "replace": ""},  # private rulebook PDFs are never exported
+    ]},
 }
-for (folder, fname), swaps in SWAP.items():
-    p = os.path.join(OUT, folder, fname)
-    t = open(p, encoding="utf-8").read()
-    for name, text in swaps.items():
-        pat = re.compile(r"^(- \*\*" + re.escape(name) + r"\*\* [-–—] ).*$", re.M)
-        t, k = pat.subn(lambda m: m.group(1) + text, t)
-        if k > 1:
-            sys.exit(f"SWAP FAILED: {fname} / {name} ({k} matches)")
-        if k == 0:
-            print(f"swap not needed (book text gone): {fname} / {name}")
-    open(p, "w", encoding="utf-8", newline="\n").write(t)
 
-# --- text clean-up in every note ---
-def fix(t):
-    for h in heroes:
-        t = t.replace(f"[[{h}]]", "the heroes")
-    t = t.replace("Halloween Haunted Mansion/", "")
-    return t
+# ---------- what is never published, whatever a profile lists ----------
+# a folder or file with one of these names (a whole path part, any letter case, with or without its extension), at any
+# depth: "Heroes/" and "Heroes.md" are private, "Hall of Heroes.md" is not
+PRIVATE_NAMES = {"heroes": "heroes", "sessions": "sessions", "_raw": "raw sources", "raw": "raw sources",
+                 "raw sources": "raw sources", "raw-sources": "raw sources", "rulebooks": "rulebooks", "private": "private",
+                 "credentials": "secrets", "secrets": "secrets", ".env": "secrets",
+                 ".git": "version control", ".trash": "Obsidian trash", ".obsidian": "Obsidian settings"}
+# a note whose front matter says one of these is private wherever it is
+MARKED_PRIVATE = re.compile(r"\A\ufeff?---[ \t]*\r?\n(?:(?!---)[^\n]*\n)*?(?:private:[ \t]*true|publish:[ \t]*false)[ \t]*\r?$", re.I | re.M)
+PRIVATE_EXT = {".pdf": "PDF (rulebooks are never published)"}
+# a Planning folder holds private planning notes: its notes are only exported when a profile names them one by one
+PLANNING = "planning"
+PROFILE_KEYS = {"name", "heroes", "include", "exclude", "readme", "obsidian", "swaps", "strip", "home", "allow_pdf"}
+INCLUDE_KEYS = {"src", "dest", "from", "optional"}
+FLAGS = {"s": re.S, "m": re.M, "i": re.I}
 
-for root, _, files in os.walk(OUT):
-    for f in files:
-        if f.endswith((".md", ".base")):
-            p = os.path.join(root, f)
-            t = open(p, encoding="utf-8").read()
-            n = fix(t)
-            if n != t:
-                open(p, "w", encoding="utf-8", newline="\n").write(n)
 
-# --- public Campaign Home ---
-HOME = open(os.path.join(SRC, "00 Campaign Home.md"), encoding="utf-8").read()
-HOME = re.sub(r"## Players\n.*?(?=\n## Heroes)", "", HOME, flags=re.S)
-HOME = re.sub(r"## Heroes\n.*?(?=\n## NPCs)",
-              "## Heroes\nPlayers bring their own characters (any 2014 5E class, level 1–4 to start). "
-              "The campaign scales to the highest-level hero; see [[Lair Scaling]].\n", HOME, flags=re.S)
-HOME = re.sub(r"\| Heroes \| .*\|\n", "", HOME)
-HOME = re.sub(r"\| Sessions \| .*\|\n", "| Templates | Session and Lair Run note templates |\n", HOME)
-HOME = re.sub(r"\| _raw \| .*\|\n", "", HOME)
-HOME = HOME.replace("| Planning | Storyline, Campaign Rules, Lair Scaling, Campaign Status |",
-                    f"| {STORY_DIR} | Storyline, Campaign Rules, Lair Scaling |")
-HOME = re.sub(r"## Planning & sessions\n.*?(?=\n## Folders)",
-              "## Running a game\n- Before each lair, fill in a *Lair Run* note from the Templates folder.\n", HOME, flags=re.S)
-HOME = re.sub(r"^.*roll20\.net.*\n", "", HOME, flags=re.M)  # private game links stay private
-HOME = re.sub(r"^.*\[\[Rulebooks\]\].*\n", "", HOME, flags=re.M)  # private rulebook PDFs are never exported
-HOME = fix(HOME)
-open(os.path.join(OUT, "00 Campaign Home.md"), "w", encoding="utf-8", newline="\n").write(HOME)
+class ExportError(Exception):
+    pass
 
-# --- checks ---
-words = [w.strip() for w in open(a.scrub, encoding="utf-8") if w.strip() and not w.startswith("#")]
-bad = re.compile(r"(?i)(" + "|".join(r"\b" + re.escape(w) + r"\b" for w in words) + r"|[A-Za-z]:\\\\|[\w.+-]+@[\w-]+\.[\w.]+)")
-names, problems = {}, []
-for root, _, files in os.walk(OUT):
-    for f in files:
-        names.setdefault(f, []).append(os.path.join(root, f))
-        names.setdefault(os.path.splitext(f)[0], []).append(os.path.join(root, f))
-for root, _, files in os.walk(OUT):
-    for f in files:
-        p = os.path.join(root, f)
-        rel = os.path.relpath(p, OUT)
-        if bad.search(f):
-            problems.append(f"NAME  {rel}")
-        if os.path.getsize(p) > 50 * 1024 * 1024:
-            problems.append(f"BIG   {rel}")
-        if f.endswith((".md", ".base", ".json")):
-            t = open(p, encoding="utf-8").read()
-            for m in bad.finditer(t):
-                problems.append(f"WORD  {rel}: ...{t[max(0, m.start()-30):m.end()+30]!r}")
-            if f.endswith(".md") and "Templates" not in rel:
-                for m in re.finditer(r"!?\[\[([^\]|#]+)", t):
-                    tgt = os.path.basename(m.group(1).strip())
-                    if tgt and tgt not in names and tgt + ".md" not in names:
-                        problems.append(f"LINK  {rel}: [[{m.group(1)}]]")
-for h in heroes:
-    for root, _, files in os.walk(OUT):
+
+def _read(p):
+    with open(p, encoding="utf-8") as f:
+        return f.read()
+
+
+def _write(p, text, newline="\n"):
+    with open(p, "w", encoding="utf-8", newline=newline) as f:
+        f.write(text)
+
+
+def load_profile(path):
+    prof = json.loads(_read(path))
+    check_profile(prof, path)
+    return prof
+
+
+def check_profile(prof, where="profile"):
+    if not isinstance(prof, dict):
+        raise ExportError(f"{where}: a profile is a JSON object")
+    unknown = set(prof) - PROFILE_KEYS
+    if unknown:
+        raise ExportError(f"{where}: unknown keys {sorted(unknown)}")
+    if not isinstance(prof.get("include"), list) or not prof["include"]:
+        raise ExportError(f"{where}: 'include' must list what to export (publication is default-deny)")
+    for inc in prof["include"]:
+        if not isinstance(inc, dict) or not isinstance(inc.get("src"), str) or set(inc) - INCLUDE_KEYS:
+            raise ExportError(f"{where}: bad include entry {inc!r}")
+        for key in ("src", "dest"):
+            p = inc.get(key)
+            if p is not None and (p.startswith(("/", "\\")) or ".." in re.split(r"[/\\]", p) or re.match(r"^[A-Za-z]:", p)):
+                raise ExportError(f"{where}: {key} must be a relative path inside the folder: {p!r}")
+        if inc.get("from", "campaign") not in ("campaign", "vault"):
+            raise ExportError(f"{where}: 'from' is 'campaign' or 'vault': {inc!r}")
+
+
+def _posix(p):
+    return p.replace(os.sep, "/").strip("/")
+
+
+def private_reason(rel, explicit=False, allow_pdf=False):
+    """Why a source path is never published, or None. rel is relative to the campaign (or vault) folder.
+    explicit = the profile names this very file, which lets a single planning note through (never a private one)."""
+    parts = [p for p in _posix(rel).split("/") if p]
+    for i, part in enumerate(parts):
+        name = os.path.splitext(part)[0] if i == len(parts) - 1 else part
+        for key in (part.lower(), name.lower()):
+            if key.startswith(".env"):
+                key = ".env"
+            if key in PRIVATE_NAMES:
+                return f"private ({PRIVATE_NAMES[key]})"
+    if not explicit and any(part.lower() == PLANNING for part in parts[:-1]):
+        return "private planning (list a planning note by its own path to publish it)"
+    ext = os.path.splitext(parts[-1])[1].lower() if parts else ""
+    if ext in PRIVATE_EXT and not allow_pdf:
+        return "private " + PRIVATE_EXT[ext]
+    return None
+
+
+class Plan:
+    """What an export copies: files (source -> destination), folders to create, and what it leaves out and why."""
+    def __init__(self):
+        self.files, self.dirs, self.excluded = [], [], []
+
+    def add(self, src, dest, label):
+        self.files.append((src, dest, label))
+
+
+def file_reason(path, rel, explicit, allow_pdf, patterns):
+    """Why one source file is left out, or None: a private path, a link, a note marked private, the profile's excludes."""
+    why = private_reason(rel, explicit, allow_pdf)
+    if why:
+        return why
+    if os.path.islink(path):
+        return "private (a link to elsewhere is never followed)"
+    if path.endswith(".md"):
+        with open(path, encoding="utf-8", errors="replace") as f:
+            if MARKED_PRIVATE.match(f.read(4096)):
+                return "private (marked in its front matter)"
+    return "excluded by the profile" if _excluded_by_profile(rel, patterns) else None
+
+
+def _excluded_by_profile(rel, patterns):
+    return any(fnmatch.fnmatchcase(rel, p) or fnmatch.fnmatchcase(rel, p.rstrip("/") + "/*") for p in patterns)
+
+
+def make_plan(vault, campaign, prof):
+    """Every file the profile lets through, in profile order. Raises ExportError when a required source is missing."""
+    src_root, plan = os.path.join(vault, campaign), Plan()
+    allow_pdf, patterns = bool(prof.get("allow_pdf")), [_posix(p) for p in prof.get("exclude", [])]
+    home = (prof.get("home") or {}).get("src")
+    for inc in prof["include"]:
+        base = vault if inc.get("from") == "vault" else src_root
+        src, dest = _posix(inc["src"]), _posix(inc.get("dest", "" if any(c in inc["src"] for c in "*?[") else inc["src"]))
+        tag = "vault:" if inc.get("from") == "vault" else ""  # how a vault-level source is shown in reports
+        label = tag + src
+        if any(c in src for c in "*?["):  # a pattern: matching files in one folder, not its subfolders
+            folder, pat = os.path.split(src)
+            fdir = os.path.join(base, folder)
+            if not os.path.isdir(fdir):
+                if inc.get("optional"):
+                    continue
+                raise ExportError(f"missing folder for {src}")
+            for f in sorted(os.listdir(fdir)):
+                rel = _posix(os.path.join(folder, f))
+                if not fnmatch.fnmatchcase(f, pat) or not os.path.isfile(os.path.join(fdir, f)):
+                    continue
+                if not tag and rel == home:
+                    continue  # written by the home rewrite
+                why = file_reason(os.path.join(fdir, f), rel, False, allow_pdf, patterns)
+                if why:
+                    plan.excluded.append((tag + rel, why))
+                else:
+                    plan.add(os.path.join(fdir, f), _posix(os.path.join(dest, f)), tag + rel)
+            continue
+        path = os.path.join(base, src)
+        if os.path.isfile(path):
+            why = file_reason(path, src, True, allow_pdf, patterns)
+            if why:
+                plan.excluded.append((label, why))
+            else:
+                plan.add(path, dest, label)
+            continue
+        if not os.path.isdir(path):
+            if inc.get("optional"):
+                continue
+            raise ExportError(f"missing: {label}")
+        why = private_reason(src + "/x", False, allow_pdf) or ("private (a link to elsewhere is never followed)" if os.path.islink(path) else None)
+        if why or _excluded_by_profile(src, patterns):
+            plan.excluded.append((label + "/", why or "excluded by the profile"))
+            continue
+        plan.dirs.append(dest)
+        for d, dirs, files in os.walk(path):
+            dirs.sort()
+            rel_dir = _posix(os.path.relpath(d, path))
+            rel_dir = "" if rel_dir == "." else rel_dir
+            keep = []
+            for sub in dirs:
+                rel = _posix(os.path.join(src, rel_dir, sub))
+                why = (private_reason(rel + "/x", False, allow_pdf) or ("private (a link to elsewhere is never followed)" if os.path.islink(os.path.join(d, sub)) else None)
+                       or ("excluded by the profile" if _excluded_by_profile(rel, patterns) else None))
+                if why:
+                    plan.excluded.append((tag + rel + "/", why))
+                else:
+                    keep.append(sub)
+                    plan.dirs.append(_posix(os.path.join(dest, rel_dir, sub)))
+            dirs[:] = keep
+            for f in sorted(files):
+                rel = _posix(os.path.join(src, rel_dir, f))
+                why = file_reason(os.path.join(d, f), rel, False, allow_pdf, patterns)
+                if why:
+                    plan.excluded.append((tag + rel, why))
+                else:
+                    plan.add(os.path.join(d, f), _posix(os.path.join(dest, rel_dir, f)), tag + rel)
+    return plan
+
+
+def unlisted(src_root, plan, home):
+    """Campaign files the profile does not list (default-deny), a whole untouched folder as one line."""
+    used = {os.path.normcase(os.path.abspath(s)) for s, _, _ in plan.files}
+    if home:
+        used.add(os.path.normcase(os.path.abspath(os.path.join(src_root, home))))
+    seen = {lbl.rstrip("/") for lbl, _ in plan.excluded}
+    out = []
+
+    def walk(d, rel):
+        for name in sorted(os.listdir(d)):
+            p, r = os.path.join(d, name), _posix(os.path.join(rel, name))
+            if r in seen:
+                continue
+            if os.path.isdir(p):
+                inside = [os.path.normcase(os.path.abspath(os.path.join(x, f))) for x, _, fs in os.walk(p) for f in fs]
+                if not any(i in used for i in inside):
+                    if inside:
+                        why = private_reason(r + "/x") or "not in the publication profile"
+                        out.append((f"{r}/ ({len(inside)} files)", why))
+                else:
+                    walk(p, r)
+            elif os.path.normcase(os.path.abspath(p)) not in used:
+                out.append((r, private_reason(r) or "not in the publication profile"))
+    walk(src_root, "")
+    return out
+
+
+# a block on lines of its own goes with its lines; a block inside a line goes with the spaces before it
+_BODY = r"<!--\s*private:start\s*-->(?:(?!<!--\s*private:(?:start|end)\s*-->).)*<!--\s*private:end\s*-->"  # no marker inside
+PRIVATE_LINES = re.compile(r"^[ \t]*" + _BODY + r"[ \t]*(?:\n|\Z)", re.S | re.I | re.M)
+PRIVATE_INLINE = re.compile(r"[ \t]*" + _BODY, re.S | re.I)
+PRIVATE_MARK = re.compile(r"<!--\s*private:(start|end)\s*-->", re.I)
+
+
+def cut_private(text):
+    """text without its <!-- private:start --> ... <!-- private:end --> blocks; error when a marker is left unpaired."""
+    if not PRIVATE_MARK.search(text):
+        return text, None
+    out = PRIVATE_INLINE.sub("", PRIVATE_LINES.sub("", text))
+    left = PRIVATE_MARK.search(out)
+    return out, (f"unpaired private:{left.group(1).lower()} marker" if left else None)
+
+
+def build(stage, vault, campaign, prof, plan, log=print):
+    """Write the export into the (empty) stage folder. Returns problems found while building (unpaired private markers)."""
+    src_root, problems = os.path.join(vault, campaign), []
+    heroes_dir = os.path.join(src_root, prof["heroes"]) if prof.get("heroes") else None
+    heroes = [os.path.splitext(f)[0] for f in os.listdir(heroes_dir) if f.endswith(".md")] if heroes_dir and os.path.isdir(heroes_dir) else []
+    for d in plan.dirs:
+        os.makedirs(os.path.join(stage, d), exist_ok=True)
+    for src, dest, _ in plan.files:
+        out = os.path.join(stage, dest)
+        os.makedirs(os.path.dirname(out) or stage, exist_ok=True)
+        shutil.copy2(src, out)
+
+    if prof.get("readme") is not None and not os.path.exists(os.path.join(src_root, "README.md")):
+        _write(os.path.join(stage, "README.md"), prof["readme"])
+
+    ob_prof = prof.get("obsidian")
+    if ob_prof is not None:
+        ob = os.path.join(stage, ".obsidian")
+        os.makedirs(ob)
+        for f in ob_prof.get("copy", []):
+            p = os.path.join(vault, ".obsidian", f)
+            if os.path.exists(p):
+                shutil.copy2(p, ob)
+        app_json = os.path.join(vault, ".obsidian", "app.json")
+        if not os.path.exists(app_json):
+            raise ExportError("missing: vault:.obsidian/app.json")
+        app = json.loads(_read(app_json))
+        for k in ob_prof.get("drop", []):
+            app.pop(k, None)
+        # written with the platform's line endings, as the export always has
+        _write(os.path.join(ob, "app.json"), json.dumps(app, indent=2), newline=None)
+        _write(os.path.join(ob, "bookmarks.json"), json.dumps({"items": [{"type": "file", "ctime": 0, "path": b["path"], "title": b["title"]}
+                                                                         for b in ob_prof.get("bookmarks", [])]}, indent=2), newline=None)
+
+    for sw in prof.get("swaps", []):
+        p = os.path.join(stage, sw["file"])
+        if not os.path.exists(p):
+            raise ExportError(f"SWAP FAILED: {sw['file']} is not in the export")
+        fname = os.path.basename(sw["file"])
+        t = _read(p)
+        for name, text in sw["lines"].items():
+            pat = re.compile(r"^(- \*\*" + re.escape(name) + r"\*\* [-–—] ).*$", re.M)
+            t, k = pat.subn(lambda m: m.group(1) + text, t)
+            if k > 1:
+                raise ExportError(f"SWAP FAILED: {fname} / {name} ({k} matches)")
+            if k == 0:
+                log(f"swap not needed (book text gone): {fname} / {name}")
+        _write(p, t)
+
+    strip = prof["strip"] if "strip" in prof else [_posix(campaign) + "/"]
+
+    def fix(t, rel):
+        for h in heroes:
+            t = t.replace(f"[[{h}]]", "the heroes")
+        for s in strip:
+            t = t.replace(s, "")
+        if rel.endswith(".md"):
+            t, err = cut_private(t)
+            if err:
+                problems.append(validate_public.Problem("PRIV", rel, 0, err))
+        return t
+
+    for root, _, files in os.walk(stage):
         for f in files:
-            if f.endswith(".md") and h in open(os.path.join(root, f), encoding="utf-8").read():
-                problems.append(f"HERO  {os.path.relpath(os.path.join(root, f), OUT)}: {h}")
+            if f.endswith((".md", ".base")):
+                p = os.path.join(root, f)
+                t = _read(p)
+                n = fix(t, _posix(os.path.relpath(p, stage)))
+                if n != t:
+                    _write(p, n)
 
-count = sum(len(fs) for _, _, fs in os.walk(OUT))
-size = sum(os.path.getsize(os.path.join(r, f)) for r, _, fs in os.walk(OUT) for f in fs)
-print(f"exported {count} files, {size/1024/1024:.1f} MB -> {OUT}")
-print("PROBLEMS:" if problems else "CHECKS PASSED")
-for p in problems:
-    print("  ", p)
-sys.exit(1 if problems else 0)
+    home = prof.get("home")
+    if home:
+        hp = os.path.join(src_root, home["src"])
+        if not os.path.exists(hp):
+            raise ExportError(f"missing: {home['src']}")
+        t = _read(hp)
+        for rw in home.get("rewrite", []):
+            if "text" in rw:
+                t = t.replace(rw["text"], rw["replace"])
+            else:
+                fl = 0
+                for c in rw.get("flags", ""):
+                    fl |= FLAGS[c]
+                t = re.sub(rw["pattern"], rw["replace"], t, flags=fl)
+        dest = home.get("dest", home["src"])
+        t = fix(t, dest)
+        _write(os.path.join(stage, dest), t)
+    return problems, heroes
+
+
+def generated(stage, plan):
+    """Files in the stage that no plan entry copied (README, Obsidian settings, the rewritten home)."""
+    copied = {d for _, d, _ in plan.files}
+    out = []
+    for root, _, files in os.walk(stage):
+        for f in files:
+            rel = _posix(os.path.relpath(os.path.join(root, f), stage))
+            if rel not in copied:
+                out.append(rel)
+    return sorted(out)
+
+
+def replace_dir(stage, out):
+    """Put the checked stage in place of out. On failure the previous out is put back."""
+    backup = None
+    if os.path.exists(out):
+        backup = tempfile.mkdtemp(prefix=".export-old-", dir=os.path.dirname(out))
+        os.rmdir(backup)
+        os.replace(out, backup)
+    try:
+        os.replace(stage, out)
+    except OSError:
+        if backup:
+            os.replace(backup, out)
+        raise
+    if backup:
+        shutil.rmtree(backup)
+
+
+def export(vault, campaign, out, scrub, profile=None, dry_run=False, strict=False, log=print):
+    """Run an export. Returns the exit code: 0 when it passed (and, unless dry_run, replaced out), 1 otherwise."""
+    prof = copy.deepcopy(profile if profile is not None else DEFAULT_PROFILE)
+    check_profile(prof)
+    words = validate_public.read_words(scrub)
+    mask_re = validate_public.forbidden_pattern(words)
+    mask = lambda s: mask_re.sub("***", s)
+    src_root = os.path.join(vault, campaign)
+    if not os.path.isdir(src_root):
+        raise ExportError(f"no campaign folder: {campaign}")
+    out = os.path.abspath(out)
+    plan = make_plan(vault, campaign, prof)
+    if dry_run:
+        stage = tempfile.mkdtemp(prefix="export-dry-run-")
+    else:
+        os.makedirs(os.path.dirname(out), exist_ok=True)
+        stage = tempfile.mkdtemp(prefix=".export-", dir=os.path.dirname(out))
+        umask = os.umask(0)
+        os.umask(umask)
+        os.chmod(stage, 0o777 & ~umask)  # the published folder gets ordinary permissions, not mkdtemp's private ones
+    try:
+        problems, heroes = build(stage, vault, campaign, prof, plan, log=lambda s: log(mask(s)))
+        problems += validate_public.validate(stage, words, heroes)
+        count = sum(len(fs) for _, _, fs in os.walk(stage))
+        size = sum(os.path.getsize(os.path.join(r, f)) for r, _, fs in os.walk(stage) for f in fs)
+        errors = [p for p in problems if p.error or strict]
+        flags = [p for p in problems if not (p.error or strict)]
+        if dry_run:
+            log(f"DRY RUN: nothing is written to {out}")
+            made = generated(stage, plan)
+            log(f"INCLUDED ({len(plan.files) + len(made)} files):")
+            for _, dest, label in plan.files:
+                log(mask(f"  + {dest}" + (f"  (from {label})" if label != dest else "")))
+            for rel in made:
+                log(mask(f"  + {rel}  (written by the export)"))
+            skipped = plan.excluded + unlisted(src_root, plan, (prof.get("home") or {}).get("src"))
+            log(f"EXCLUDED ({len(skipped)}):")
+            for what, why in skipped:
+                log(mask(f"  - {what}: {why}"))
+        log(f"{'would export' if dry_run else 'exported'} {count} files, {size/1024/1024:.1f} MB -> {out}")
+        if errors:
+            log("PROBLEMS:")
+            for p in errors:
+                log("   " + str(p))
+        if flags:
+            log("FLAGGED (check by hand; --strict makes these fail):")
+            for p in flags:
+                log("   " + str(p))
+        if not errors:
+            log("CHECKS PASSED")
+        if errors or dry_run:
+            if not dry_run:
+                log(f"export failed: {out} is left as it was")
+            return 1 if errors else 0
+        replace_dir(stage, out)
+        stage = None
+        return 0
+    finally:
+        if stage and os.path.exists(stage):
+            shutil.rmtree(stage)
+
+
+def main(argv=None):
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")
+    ap = argparse.ArgumentParser(description="Export a campaign from a private vault into the public repo.")
+    ap.add_argument("--vault", required=True)
+    ap.add_argument("--campaign", required=True)
+    ap.add_argument("--out", required=True)
+    ap.add_argument("--scrub", required=True)
+    ap.add_argument("--profile", help="publication profile (.json); default: the built-in Halloween Haunted Mansion profile")
+    ap.add_argument("--dry-run", action="store_true", help="list included, excluded and flagged files; write nothing to --out")
+    ap.add_argument("--strict", action="store_true", help="flagged scrub damage fails the export too")
+    a = ap.parse_args(argv)
+    try:
+        prof = load_profile(a.profile) if a.profile else None
+        return export(a.vault, a.campaign, a.out, a.scrub, prof, a.dry_run, a.strict)
+    except ExportError as e:
+        print(f"EXPORT FAILED: {e}")
+        print(f"{a.out} is left as it was")
+        return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

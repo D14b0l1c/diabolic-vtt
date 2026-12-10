@@ -119,6 +119,21 @@ Then start it with `docker compose --profile mygame up -d --build` and open http
 
 What the tabletop reads from a campaign pack today: lair notes and their map images under `Lairs/`, monster notes under `Monsters/`, the door table in `Handouts/Monster-List.md` (one row per door, linking a lair), the villain under `Villain/`, and the guides and `Story & Rules` notes for the DM's reference list. A monster's level 1-20 numbers come from a profile file named after it in `app/monster-profiles`; a monster without one gets baseline numbers.
 
+### Runtime paths and authoring folders
+
+Some folder names are read by the tabletop and are fixed; everything else is up to you.
+
+- **Fixed runtime paths:** `Lairs/` (lair notes, `Lairs/images/<name> map.*`), `Monsters/` (notes, `Monsters/images/<name> token.*`), `NPCs/` (notes and `NPCs/images` tokens), `Villain/`, `Handouts/` (the door table `Monster-List.md` and the cover image), and `content/` (structured room data such as `room-scenes.json`, `room-checks.json` and `rules-catalog.json`). Keep these names exactly.
+- **Guides**, the notes in the DM's reference menu, are found in two layouts, and a campaign may use either or both:
+  - the original layout: Markdown notes at the root of the campaign folder (except `README.md`), as in the Halloween campaign;
+  - the folder layout: notes directly inside `Player Guide/` and `DM Secrets/` (one level deep; subfolders are not listed).
+  The housekeeping notes `Campaign Release Review`, `Campaign Search Index` and `Vault Validation` can sit at the root or in `Planning/`. They are left out of the menu but open from a link. Nothing else in `Planning/` is read, and neither is anything under `Characters/Heroes/`, `Planning/Sessions/` or a raw-sources folder.
+- **`Story & Rules/`** notes are listed in the menu as "Story & rules".
+- **Flexible authoring folders:** anything else (`Characters/`, `Locations/`, `Mechanics/`, `Artwork/`, `Planning/`, ...) is yours to organise. The tabletop does not read it, but notes can still link to the notes it lists.
+- **Links between notes:** `[[Note]]`, `[[Folder/Note]]` (the note at that path first, then any note of that name) and relative Markdown links such as `[DM Guide](../DM%20Secrets/DM%20Guide.md)` open in the app when they lead to a note the DM can open.
+
+To publish a campaign from a private vault without its private parts, see [Publishing a campaign from a private vault](campaign-publication.md).
+
 Campaign-independent configuration is an architectural goal still under development. Current monster profiles live under app/monster-profiles, and some encounter and story features are specific to Halloween. A new campaign may require configuration or separate VTT feature work before it is fully playable. Simply copying a campaign directory does not guarantee all custom mechanics are supported.
 
 Keep creative campaign changes and application changes independent so both can evolve, be tested and contributed separately. See the repository license and SRD license for the applicable terms; original campaign material is licensed CC BY-NC 4.0, not an unrestricted commercial-use grant. Check the rights for any new third-party content and assets.
@@ -146,6 +161,7 @@ A campaign kept in its own directory is not touched by those updates.
 - **Rulebooks you bought:** keep the PDFs in a folder outside the repository and point `DVTT_BOOKS` at it in a local `.env` file; they then appear for your table under **Party > Rulebooks**. `.env` and `books/` are git-ignored. Never commit them.
 - **Rules text:** only text from the D&D 5E SRD 5.1 may be copied (CC BY 4.0, see `LICENSE-SRD.md`). Describe anything else in your own words.
 - **Your players:** no real names, character sheets, join links or home network addresses in a public fork.
+- **Your vault:** publish from a private vault with `tools/export_public.py`, which exports only what a publication profile allows, cuts out `<!-- private:start -->` ... `<!-- private:end -->` blocks and refuses to replace the public folder when a check fails. See [campaign publication](campaign-publication.md).
 - **Your network:** joining as DM is on the honor system unless the server is started with a `DM_PASSPHRASE`, and there are no accounts, so do not expose the tabletop directly to the internet.
 
 Once configured, your campaign can run on your own computer or trusted local network, without an external service for ordinary play.

@@ -1,0 +1,103 @@
+# Publishing a campaign from a private vault
+
+A campaign is usually written in a private Obsidian vault that also holds things that must never be public: the players' heroes, session notes, raw exports, rulebook PDFs and private planning. `tools/export_public.py` copies the public part of one campaign into `campaigns/<slug>/` of this repository, and `tools/validate_public.py` checks the result before anything is replaced.
+
+```sh
+python tools/export_public.py --vault <vault root> --campaign "<campaign folder>" \
+       --out campaigns/<slug> --scrub <private file with one forbidden word per line> \
+       [--profile <publication profile .json>] [--dry-run] [--strict]
+```
+
+The scrub file lists the words that must never appear in the export (real names, handles, home network names), one per line; lines starting with `#` are comments. Keep it outside the repository.
+
+## What happens
+
+1. **Plan.** The publication profile says what is exported. Nothing else is (default-deny).
+2. **Build.** The export is written to a staging folder next to `--out`: the listed files are copied, book text is swapped for original summaries, hero links become "the heroes", vault path prefixes are removed, private blocks are cut out, and the campaign home is rewritten for the public.
+3. **Validate.** `validate_public.py` checks the staging folder (see below).
+4. **Replace.** Only when every check passes does the staging folder replace `--out`. A failed export deletes the staging folder and leaves the previous `--out` exactly as it was.
+
+## Publication profile
+
+Without `--profile` the built-in profile for the Halloween Haunted Mansion is used. It exports exactly what the exporter always has, so the existing command gives the same output as before.
+
+A profile is a JSON file:
+
+| Key | Meaning |
+|---|---|
+| `include` | Required. The allowlist, in order. Each entry is `{"src": ..., "dest": ..., "from": "campaign" or "vault", "optional": true}`. `src` is a folder (copied with its subfolders), a single file, or a pattern such as `*.md` (matching files in one folder, not its subfolders). `dest` defaults to `src` (to the root for a pattern). `from: "vault"` reads from the vault root instead of the campaign folder (for example shared `Templates`). A missing source fails the export unless it is `optional`. |
+| `exclude` | Paths (or `fnmatch` patterns) under an included folder to leave out, relative to the campaign folder. |
+| `heroes` | The folder of hero notes. Links to them become "the heroes", and their names must not appear anywhere in the export. |
+| `home` | `{"src": "00 Campaign Home.md", "rewrite": [...]}`: the home note is rewritten instead of copied. Each rewrite is `{"pattern": <regex>, "flags": "s", "replace": ...}` or `{"text": <literal>, "replace": ...}`. |
+| `readme` | The text of a folder README, written only when the campaign has no README of its own. |
+| `obsidian` | Settings for a stand-alone vault: `copy` (files from the vault's `.obsidian`), `drop` (keys removed from `app.json`), `bookmarks`. |
+| `swaps` | `{"file": ..., "lines": {"Trait name": "original summary"}}`: replaces the text of `- **Trait name** - ...` lines. |
+| `strip` | Text removed from every note, such as the vault prefix `Campaign Folder/` of links. Defaults to the campaign folder name followed by `/`. |
+| `allow_pdf` | `true` to publish PDF files (off by default: rulebooks are PDFs). |
+
+`tools/publication-profiles/guide-folders.example.json` is a profile for the newer vault layout, with guides in `Player Guide/` and `DM Secrets/`, heroes in `Characters/Heroes/`, and the housekeeping notes in `Planning/`.
+
+### Never published
+
+Whatever a profile lists, these are left out, at any depth and also inside an included folder:
+
+- folders or files named `Heroes`, `Sessions`, `_raw`, `raw`, `Raw Sources`, `Rulebooks` or `Private` (any letter case, with or without the extension). Names are compared as whole path parts: `Heroes.md` and `Characters/Heroes/` are private, `Hall of Heroes.md` is not;
+- secrets and tool folders: `.env` files, `credentials` and `secrets` files, `.git/`, `.trash/`, and any `.obsidian/` folder inside an included folder (the export writes its own `.obsidian` settings from the profile);
+- notes whose front matter says `private: true` or `publish: false`;
+- symbolic links, which could reach outside the vault;
+- PDF files, unless the profile sets `allow_pdf` (a `Rulebooks` folder stays private even then);
+- notes under a `Planning` folder, unless the profile names the note by its own path (`{"src": "Planning/Storyline.md"}`). Listing the whole `Planning` folder exports nothing from it.
+
+## Private blocks
+
+Anything between `<!-- private:start -->` and `<!-- private:end -->` is cut out of every exported note, markers included. A block on lines of its own takes its lines with it; a block inside a line takes the spaces before it.
+
+```markdown
+The baker sells bread at dawn.
+<!-- private:start -->
+She is the villain's cousin and will betray the party in act two.
+<!-- private:end -->
+Her shop closes at dusk. <!-- private:start -->The back door is never locked.<!-- private:end -->
+```
+
+A marker without its partner fails the export, so a forgotten `private:end` can never publish the rest of the note.
+
+## Dry run
+
+`--dry-run` builds the export in a temporary folder outside the repository, validates it, prints the report and deletes it. Nothing is written to `--out`.
+
+- `INCLUDED`: every exported file, with its source when it moves (`Story & Rules/Storyline.md (from Planning/Storyline.md)`) and the files the export writes itself (home, README, Obsidian settings).
+- `EXCLUDED`: every campaign file that is left out and why: private, excluded by the profile, or simply not in the profile. A folder left out as a whole is one line with its file count.
+- `PROBLEMS` and `FLAGGED`: what the validation found (below). The exit code is 1 when there are problems.
+
+## Validation
+
+`validate_public.py` runs on every export and also on its own, for example on a campaign that is already in the repository:
+
+```sh
+python tools/validate_public.py campaigns/<slug> [--scrub <file>] [--heroes-dir <folder of hero notes>] [--strict]
+```
+
+Problems, which stop an export:
+
+- `WORD`: a forbidden word, a Windows path (as written in JSON) or an e-mail address in a `.md`, `.base` or `.json` file. Only the file and line number are printed, never the word.
+- `NAME`: a forbidden word in a file name (printed masked as `***`).
+- `HERO`: a hero's name left in a note (file and line only).
+- `LINK`: a wiki link (`[[Note]]`, `[[Folder/Note]]`, `![[image.webp]]`), relative Markdown link (`[text](../Folder/Note.md)`) or image (`![alt](images/map.webp)`) that leads to no file of the folder, leaves the folder, or uses an absolute path; also a wiki link that several files answer to (two notes of the same name in different folders) when no folder path picks one.
+- `PRIV`: an unpaired private marker.
+- `BIG`: a file over 50 MB.
+
+Flags, which are printed but only stop an export with `--strict`. The rule of thumb: privacy and confirmed integrity problems always stop an export; uncertain content-quality findings are left to a human.
+
+- `SCRUB`: text that looks damaged by removing words or lines: an empty `>` quote line at the start or end of a quote block, two in a row, or a quote block left empty; a double space inside a line (`Note:  grouped`); an empty `Source:` label; an empty list item.
+- `LINK?`: a wiki link whose folder path is wrong but whose note name still resolves to exactly one file, or a link whose letter case differs from the file (it works on Windows and breaks on Linux).
+
+Notes under a `Templates` folder are not checked for links or scrub damage, because templates hold placeholders. Code spans and fenced code blocks are not checked either.
+
+## Tests
+
+```sh
+python -I -m unittest discover -s tools/tests
+```
+
+The tests use synthetic vaults only. One of them runs the exporter as it was before profiles (`tools/tests/legacy_export_public.py`) next to the current one on a vault laid out like the Halloween campaign's and requires byte-for-byte the same export.
