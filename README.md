@@ -235,6 +235,8 @@ The path to 1.0 runs in fifteen phases: VTT engine, shared UI, DM UI, Player UI,
 
 Campaign content and VTT features are maintained as separate workstreams. See the [contribution workflow](CONTRIBUTING.md) for branch conventions, review and testing, and the [architecture guide](docs/architecture.md) for current application boundaries and the proposed reusable campaign interface.
 
+Continuous integration runs the Node suite on Node 22 and 24 (and 26, not yet required), the publication tool tests, and a container build with a startup health check on every pull request; each job is a command you can run locally (see [Continuous integration](CONTRIBUTING.md#continuous-integration)).
+
 ## Technical documentation
 
 - [Architecture and development boundaries](docs/architecture.md)

@@ -472,7 +472,7 @@ The Player's Handbook, attached locally, is the main reference for creation and 
 
 ## Phase 12: regression, performance and security testing
 
-- [ ] All automated regression tests run.
+- [ ] All automated regression tests run. Continuous integration (`.github/workflows/ci.yml`) runs the Node suite on Node 22 and 24 (and 26, not yet required), the publication tool tests and a container startup smoke test on every pull request, and `.github/workflows/release.yml` verifies a release tag; see [CONTRIBUTING.md](../CONTRIBUTING.md#continuous-integration).
 - [ ] All test failures are resolved.
 - [ ] Performance and stability testing is complete.
 - [ ] Browser and mobile compatibility testing is complete.

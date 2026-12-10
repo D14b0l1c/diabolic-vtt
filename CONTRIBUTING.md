@@ -39,13 +39,34 @@ Prefer reusable configuration and general-purpose mechanics rather than campaign
 
 ## Verification
 
-Run the current profile regression suite from the repository root with a compatible Node installation:
+Run the full regression suite from the repository root with a supported Node version (22 or 24; 26 is being validated):
 
 ```sh
-node --test app/tests/campaign-profiles.test.js
+node --test app/tests/*.test.js
 ```
 
-For application changes, build and run the example service:
+While working, run the tests for the area you changed (for example `node --test app/tests/campaign-profiles.test.js`), then the full suite before you open a pull request.
+
+### Continuous integration
+
+Every pull request and every push to main runs `.github/workflows/ci.yml`. A pull request is ready to merge only when every job is green. Each job runs a command you can run yourself from the repository root, so a local run gives the same result:
+
+| CI job | Local command |
+|---|---|
+| Node 22 and 24 tests (Node 26 runs too, allowed to fail until the Node 26 upgrade) | `node --test app/tests/*.test.js` |
+| Startup smoke test (no container) | `node tools/ci/smoke-health.js --server` |
+| Publication tool tests (Python 3.11 to 3.14 on Linux and 3.14 on Windows; 3.15 runs too, allowed to fail) | `python -I -m unittest discover -s tools/tests -v` |
+| Container build and smoke test | `docker build -t diabolic-vtt:local-check app`, run it on a spare port with a throwaway volume, then `node tools/ci/smoke-health.js --url http://127.0.0.1:<port>` |
+
+A failing test fails its job. Jobs marked "allowed to fail" show their result without blocking a merge; each becomes required once its toolchain upgrade lands. `tools/ci/smoke-health.js` waits for `GET /api/health` to answer 200 with `"ok": true` and checks `GET /api/version`; it exits 1 if the server is not healthy in time. The container job uses its own container, port and volume and removes them afterwards; never point it at a live game.
+
+The workflows are read-only: they ask only for `contents: read`, use no secrets, drop the checkout token, pin every action to a full commit SHA (the version is in a comment), and never push, tag, publish an image or create a release. `app/tests/ci-pipeline.test.js` checks those rules and fails if a workflow breaks them.
+
+`.github/workflows/release.yml` runs when a `vX.Y.Z` tag is pushed, or by hand with a version. It runs `node tools/ci/release-check.js <version>` (SemVer, the version in `app/package.json` and a `CHANGELOG.md` section must agree), the whole CI workflow, and a build and smoke test of the image with that version. It verifies only: maintainers tag and publish by hand after it passes.
+
+`.github/dependabot.yml` opens grouped weekly update pull requests for the container base image and the workflow actions; they go through CI like any other change.
+
+For application changes, also build and run the example service:
 
 ```sh
 docker compose --profile halloween up -d --build
@@ -58,7 +79,7 @@ Open http://localhost:30001 and smoke-test the affected DM and player workflows.
 - State whether the change affects a campaign or the VTT.
 - Summarize changed files and intended behavior.
 - Identify any configuration changes, compatibility risks or migrations.
-- Report test commands, actual results and outstanding checks.
+- Report test commands, actual results and outstanding checks. CI must be green.
 - Verify rights and attribution for added assets and rules text under applicable repository licenses.
 - Exclude credentials, private player information, personal rulebook PDFs and saved game data.
 
