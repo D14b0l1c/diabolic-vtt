@@ -48,7 +48,7 @@ Picture check: the painted figures have plain sack heads, and no moon is drawn, 
 ### 2. Reveal the map and place the heroes
 
 - Do: show the map. Place the heroes on the dirt lane just inside the south gate, columns 23–24, rows 24–26.
-- Say: the south gate behind them (columns 22–27, row 27) stands open. One broken gate leaf leans by the east post at columns 25–27, rows 25–26. This gate is the way in and the way back. It is not locked.
+- Say: the south gate behind them (columns 22–27, row 27) stands open. One broken gate leaf has fallen just inside it by the east post, columns 25–26, rows 25–27. It is low: heroes see over it and go round it. This gate is the way in and the way back. It is not locked.
 - The field, so you can answer questions:
 
 | Place | Columns, rows | What it is |
@@ -60,6 +60,7 @@ Picture check: the painted figures have plain sack heads, and no moon is drawn, 
 | Corn | north-west columns 5–12, rows 2–11; north columns 23–35, rows 2–5; east columns 36–40, rows 2–26; south columns 5–21, rows 21–26; south-east columns 28–40, rows 23–26 | Dense standing corn. Blocks movement and sight. No extra terrain penalty. |
 | South-west broken fence | columns 13–18, rows 19–23 | A fallen fence panel. Low: heroes see over it and go round it. |
 | North-east broken fence | columns 30–35, rows 6–12 | A collapsed fence and flattened stalks. Low: heroes see over it and go round it. |
+| Fallen plank heap | columns 30–34, rows 6–8 | A heap of fallen fence planks against the north fence. Low: heroes see over it and go round it. |
 | North gap | columns 17–22, rows 1–3 | A dirt lane up to a closed fence gate on row 1. Unlocked, and nothing lies beyond it. It stays closed unless you choose to open it. |
 | West strip | columns 1–3, rows 1–11 and 20–27 | Bare ground outside the fence. Out of play. |
 
@@ -73,7 +74,7 @@ Picture check: the painted figures have plain sack heads, and no moon is drawn, 
 - **The Lantern Trail.** Three marked lanterns, not drawn on the map: place a token at each square.
   - Porch lantern: column 12, row 15, on the shed porch.
   - South-west lantern: column 15, row 20, at the fallen fence panel.
-  - North-east lantern: column 31, row 8, at the collapsed fence.
+  - North-east lantern: column 30, row 9, at the collapsed fence, just south of the fallen plank heap.
 - Players may: look for a lantern. Medium Survival or Investigation locates one (Investigation uses Intelligence). On a failure it is not located.
 - Players may: light or uncover a located lantern. This takes one action each.
 - Resolve: a lit lantern reveals living Scarecrows within 15 ft. (3 squares) and suppresses Terrifying Glare against heroes beside it. Ordinary light works. No fire spreads unless the Burning field twist applies.
@@ -136,7 +137,7 @@ North is the top of the original map. Place props and monsters on reachable grid
 | Central clearing and printed scarecrows (columns 13–32, rows 4–22) | Decoys by default; only rolled Scarecrows receive tokens. |
 | Dense corn on the north, east and south sides | Corn and fences are obstacles; no extra terrain penalty. The west side is the shed and a bare strip. |
 | West shed porch (columns 11–14, rows 14–17) and south-west broken fence (columns 13–18, rows 19–23) | First lantern token at column 12, row 15; second at column 15, row 20. |
-| North-east broken fence and crop edge (columns 30–35, rows 6–12) | Third lantern at column 31, row 8; mark up to three connected burning crop squares only with the active twist, away from the sole exit: column 33, row 8; column 34, row 8; column 34, row 9. |
+| North-east broken fence and crop edge (columns 30–35, rows 6–12) | Third lantern at column 30, row 9, beside the low fallen plank heap (columns 30–34, rows 6–8); mark up to three connected burning crop squares only with the active twist, away from the sole exit: column 33, row 8; column 34, row 8; column 34, row 9. |
 | North-west diagonal rail (column 17, row 2 down to column 12, row 8) and south-east leaning rail (column 36, row 19 down to column 31, row 23) | Low rails along the corn edge. Heroes see over them. |
 | Shed east wall (between columns 10 and 11, rows 15–16) | Secret door; see step 3. The straw sacks inside the shed (columns 8–9, rows 17–19) hold the Essence (step 6). |
 
@@ -160,4 +161,4 @@ Size: 41 x 27 squares
 |---|---|---|---|
 | Lantern | Porch lantern | objects | Column 12, row 15. Unlit at the start. |
 | Lantern | South-west lantern | objects | Column 15, row 20. Unlit at the start. |
-| Lantern | North-east lantern | objects | Column 31, row 8. Unlit at the start. |
+| Lantern | North-east lantern | objects | Column 30, row 9. Unlit at the start. |
