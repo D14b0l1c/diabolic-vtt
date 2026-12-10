@@ -1,5 +1,9 @@
-// Diabolic VTT - ways from the side panel's tabs to the DM's Scene panel. Navigation only: the Scene panel's own controls and
-// the game state are not touched; a closed fold-out at the place opened is unfolded so its controls can be seen.
+// Diabolic VTT - getting around the side panel. Navigation only: no control, panel or game state is changed by it.
+// - Buttons with data-scene open the DM's Scene panel at that place; a closed fold-out there is unfolded.
+// - Alt+1 ... Alt+5 (Option on a Mac) choose the tabs in the order of their buttons: the number belongs to the button, so a
+//   player's keys for the DM's tabs (Map, Combat) do nothing. Not while typing in a field. These keys use no letter, so the
+//   map editor's V W R D N L A X O and the ruler's M are untouched.
+// - A status line read out by screen readers names the tab that was opened.
 (function (root) {
   function openScene(id) {
     if (typeof isDM === "function" && !isDM()) return false;
@@ -12,5 +16,35 @@
   }
   // every button with data-scene="<id>" opens the Scene panel at that place
   for (const b of document.querySelectorAll("button[data-scene]")) b.addEventListener("click", () => openScene(b.dataset.scene));
-  root.UiNav = { openScene };
+
+  const dmScreen = () => typeof isDM === "function" && isDM();
+  const buttons = () => [...document.querySelectorAll("#tabs button")];
+  // the name on the tab's button for this role, without the unread count
+  function tabName(name) {
+    const b = buttons().find(x => x.dataset.tab === name); if (!b) return "";
+    const part = b.querySelector(dmScreen() ? ".dm-only" : ".player-only");
+    return String(part ? part.textContent : b.firstChild ? b.firstChild.textContent : "").trim();
+  }
+  function announce(name) {
+    const line = document.getElementById("tabAnnounce"), label = tabName(name);
+    if (line && label) line.textContent = label + " tab open";
+  }
+  // the tab Alt+<digit> asks for, or null; e.code, so the key is the same on every keyboard layout and with Option on a Mac
+  function keyTab(e) {
+    if (!e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || e.repeat) return null;
+    const m = /^Digit([1-9])$/.exec(e.code || ""); if (!m) return null;
+    const at = document.activeElement, tag = (at && at.tagName) || "";
+    if (/^(INPUT|TEXTAREA|SELECT)$/.test(tag) || (at && at.isContentEditable)) return null;
+    const b = buttons()[Number(m[1]) - 1];
+    if (!b || (b.classList.contains("dm-only") && !dmScreen())) return null;
+    return b.dataset.tab;
+  }
+  document.addEventListener("keydown", e => {
+    const name = keyTab(e); if (!name) return;
+    e.preventDefault();
+    if (typeof phone === "function" && phone()) { if (typeof drawer === "function") drawer(true); }
+    else if (typeof menuOpen === "function" && document.body.classList.contains("menu-closed")) menuOpen(true);
+    showTab(name);
+  });
+  root.UiNav = { openScene, tabName, announce, keyTab };
 })(this);

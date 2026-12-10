@@ -90,7 +90,7 @@ function nav({ dm = true } = {}) {
   const calls = [], fold = { open: false }, place = { tagName: "SECTION", querySelector: () => fold, scrollIntoView: o => calls.push(["scroll", o]) };
   const button = { dataset: { scene: "lairGroups" }, listeners: {}, addEventListener(t, fn) { this.listeners[t] = fn; } };
   const ctx = vm.createContext({ isDM: () => dm, sceneOpen: open => calls.push(["scene", open]),
-    document: { getElementById: id => (id === "lairGroups" ? place : null), querySelectorAll: s => (s === "button[data-scene]" ? [button] : []) } });
+    document: { addEventListener() {}, getElementById: id => (id === "lairGroups" ? place : null), querySelectorAll: s => (s === "button[data-scene]" ? [button] : []) } });
   vm.runInContext(read("ui-navigation.js"), ctx);
   return { calls, fold, click: () => button.listeners.click(), api: ctx.UiNav };
 }

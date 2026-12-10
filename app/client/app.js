@@ -127,6 +127,7 @@ function showTab(name) {
   buttons.forEach(b => { const on = b.dataset.tab === name; b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on)); });
   document.querySelectorAll("aside .tab").forEach(t => t.hidden = t.dataset.tab !== name);
   localStorage.setItem("dvtt-tab", name);
+  if (typeof UiNav === "object" && UiNav) UiNav.announce(name); // read out by screen readers (ui-navigation.js)
   if (name === "chat") { for (const u of [$("#unread"), $("#unread2")]) { u.hidden = true; u.textContent = ""; } $("#log").scrollTop = 1e9; }
 }
 document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => showTab(b.dataset.tab));

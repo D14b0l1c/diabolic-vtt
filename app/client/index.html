@@ -198,6 +198,7 @@
       <button data-tab="combat" class="dm-only">Combat</button>
       <button data-tab="chat">Chat <span id="unread" hidden></span></button>
     </nav>
+    <p id="tabAnnounce" class="visually-hidden" role="status" aria-live="polite"></p>
 
     <div class="tab" data-tab="party">
       <section id="encounterRequests" class="player-only" hidden></section>
@@ -588,6 +589,19 @@
         <button class="mini" type="button" data-scene="encounterControls" title="Open the Scene panel at Ask a hero to roll, damage and healing">Ask a hero to roll · damage and healing</button>
       </section>
     </div>
+
+    <!-- the keys of ui-navigation.js, in the order of the tab buttons; players are shown only their own tabs' keys -->
+    <details id="tabKeysHelp">
+      <summary>Keys for these tabs</summary>
+      <ul>
+        <li><b>Alt+1</b> — <span class="dm-only">Characters</span><span class="player-only">My hero</span></li>
+        <li class="dm-only"><b>Alt+2</b> — Map</li>
+        <li><b>Alt+3</b> — Tokens</li>
+        <li class="dm-only"><b>Alt+4</b> — Combat</li>
+        <li><b>Alt+5</b> — Chat</li>
+      </ul>
+      <small>On a Mac, use Option. The keys do nothing while typing in a field.</small>
+    </details>
   </aside>
 </div>
 <div id="menu" hidden></div>

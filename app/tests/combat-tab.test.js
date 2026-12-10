@@ -106,7 +106,7 @@ test("the two Scene buttons open the Scene panel at their section and unfold it,
     for (const id of ["monsterCombat", "encounterControls"]) { const fold = { open: false }; places[id] = { fold, tagName: "SECTION", querySelector: s => (s === ":scope > details" ? fold : null), scrollIntoView: o => calls.push([id, o.block]) }; }
     const buttons = [...tabOf("combat").matchAll(/data-scene="([a-zA-Z]+)"/g)].map(m => ({ dataset: { scene: m[1] }, addEventListener(t, fn) { this.click = fn; } }));
     const ctx = vm.createContext({ isDM: () => dm, sceneOpen: open => calls.push(["scene", open]),
-      document: { getElementById: id => (places[id] ? places[id] : null), querySelectorAll: s => (s === "button[data-scene]" ? buttons : []) } });
+      document: { addEventListener() {}, getElementById: id => (places[id] ? places[id] : null), querySelectorAll: s => (s === "button[data-scene]" ? buttons : []) } });
     vm.runInContext(read("ui-navigation.js"), ctx);
     for (const b of buttons) b.click();
     return { calls, places };
