@@ -279,6 +279,7 @@
         <small id="mapVisionStatus" role="status">Vision: not set up for this map</small>
         <div><label><input type="checkbox" id="mapVisionToggle" disabled> Switch vision on for this map</label> <button id="mapVisionClear" class="mini" disabled>Clear override</button></div>
         <small id="mapVisionCheck" role="status"></small>
+        <div id="exitSealControls" hidden><label><input type="checkbox" id="exitSealLift"> Lift exit seal</label> <small id="exitSealStatus" role="status"></small></div>
         <details id="roomLightPanel" hidden>
           <summary>Room lighting</summary>
           <small>Saved room lights only. Heroes turn off their carried lights separately.</small>
@@ -446,7 +447,8 @@
               <button class="mini" data-action="splitWindow">Put a window here</button>
               <button class="mini" data-action="door">Open this door</button>
               <span id="mapEditorDoorKinds"><label><input type="checkbox" id="mapEditorLocked"> Locked</label>
-                <label><input type="checkbox" id="mapEditorSecret"> Secret (players see a wall)</label></span>
+                <label><input type="checkbox" id="mapEditorSecret"> Secret (players see a wall)</label>
+                <label><input type="checkbox" id="mapEditorExitSealed"> Seal exit until monsters are defeated</label></span>
               <span id="mapEditorWallKinds"><label><input type="checkbox" id="mapEditorStopsSight" checked> Stops sight</label>
                 <label><input type="checkbox" id="mapEditorStopsMovement" checked> Stops movement</label>
                 <span class="oneway-row"><label><input type="checkbox" id="mapEditorOneWay"> One-way wall</label>

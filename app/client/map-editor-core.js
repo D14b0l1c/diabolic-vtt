@@ -144,7 +144,7 @@
   // Validate the entire proposed group before committing one history entry.
   function setGroupProperties(doc,refs,kind,patch){
     const items=groupItems(doc,refs);
-    const allowed={wall:["blocksSight","blocksMovement"],area:["difficultTerrain","obscured","hazard"],door:["locked","secret"],light:["brightFeet","dimFeet"]};
+    const allowed={wall:["blocksSight","blocksMovement"],area:["difficultTerrain","obscured","hazard"],door:["locked","secret","exitSealed"],light:["brightFeet","dimFeet"]};
     if(!Object.hasOwn(allowed,kind)||!items.length||items.some(r=>r.kind!==kind)||!Object.keys(patch).length||Object.keys(patch).some(k=>!allowed[kind].includes(k)))throw new TypeError("Invalid group properties.");
     if(kind==="light"){
       number(patch.brightFeet,0,100000,"bright radius");number(patch.dimFeet,patch.brightFeet,100000,"dim radius");
@@ -223,7 +223,7 @@
   }
   // flag: "locked" or "secret". Stored only when true. A door has to be closed to be made secret.
   function setDoorFlag(doc,indexOrId,flag,value){
-    if(!["locked","secret"].includes(flag))throw new TypeError("Unknown door setting");
+    if(!["locked","secret","exitSealed"].includes(flag))throw new TypeError("Unknown door setting");
     if(typeof value!=="boolean")throw new TypeError("Door setting must be on or off");
     return edit(doc,s=>{
       const r=doorRef(s,indexOrId),{[flag]:was,...item}=r.item;

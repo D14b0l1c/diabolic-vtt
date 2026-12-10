@@ -555,6 +555,11 @@ img.note-img { max-width: 100%; height: auto; border-radius: 4px; }
 #roomLightList > div { display:flex; align-items:center; justify-content:space-between; gap:8px; margin:4px 0; }
 .room-light-actions { display:flex; flex-wrap:wrap; gap:4px; }
 
+/* Player fixture markers use the same flat, distinct lit and unlit states. */
+.player-light-marker { min-width:18px; min-height:18px; padding:0 3px; border:2px solid #ffb020; border-radius:4px; line-height:1; font-size:12px; }
+.player-light-marker.lit { background:#ffb020; color:#191919; }
+.player-light-marker.unlit { background:#222; color:#fff; border-style:dashed; }
+.player-light-marker:focus-visible { outline:2px solid white; }
 /* the DM's preview of one hero (hero-preview-panel.js): a plain bar over the map, and dimmed tokens that hero cannot see */
 #heroPreviewBanner { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); z-index: 6; max-width: calc(100% - 20px); display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: center; background: #120d16; color: #fff; border: 2px solid var(--accent); border-radius: 8px; padding: 6px 10px; font-weight: 600; }
 #heroPreview { margin-top: 6px; } #heroPreview small { display: block; margin: 4px 0; }
