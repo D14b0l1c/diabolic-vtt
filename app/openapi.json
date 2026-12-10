@@ -37,6 +37,10 @@
     },
     {
       "name": "Sign-in (protected mode)"
+    },
+    {
+      "name": "DM dashboard",
+      "description": "The campaign library and the game instances: Start, Create, Join (docs/dm-dashboard.md)."
     }
   ],
   "paths": {
@@ -3417,6 +3421,1036 @@
           }
         }
       }
+    },
+    "/api/games/running": {
+      "get": {
+        "tags": [
+          "DM dashboard"
+        ],
+        "summary": "The running game, for the join screen",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "No code or key is told.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "mode": {
+                      "type": "string"
+                    },
+                    "needsCode": {
+                      "type": "boolean"
+                    },
+                    "dmProtected": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          }
+        }
+      }
+    },
+    "/api/join": {
+      "get": {
+        "tags": [
+          "DM dashboard"
+        ],
+        "summary": "Which game a join code belongs to",
+        "security": [],
+        "parameters": [
+          {
+            "name": "code",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The game; running says whether it is the one being played. Never switches the game.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "running": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NO_GAME",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ],
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "NO_GAME"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "429": {
+            "description": "TOO_MANY",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ],
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "TOO_MANY"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/library/campaigns": {
+      "get": {
+        "tags": [
+          "DM dashboard"
+        ],
+        "summary": "The campaign library",
+        "security": [],
+        "parameters": [
+          {
+            "name": "x-dm-key",
+            "in": "header",
+            "required": false,
+            "description": "The deployment's DM_PASSPHRASE, when it sets one.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Every campaign that can be read.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Campaign"
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "DM_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ],
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "DM_REQUIRED"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "DM dashboard"
+        ],
+        "summary": "Create: a new draft custom campaign",
+        "security": [],
+        "parameters": [
+          {
+            "name": "x-dm-key",
+            "in": "header",
+            "required": false,
+            "description": "The deployment's DM_PASSPHRASE, when it sets one.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "type": "string"
+                  },
+                  "description": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "title"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The new campaign (status draft, templateVersion 0).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Campaign"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "BAD_CAMPAIGN, BAD_REQUEST",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ],
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "BAD_CAMPAIGN",
+                            "BAD_REQUEST"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "DM_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ],
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "DM_REQUIRED"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          }
+        }
+      }
+    },
+    "/api/games": {
+      "get": {
+        "tags": [
+          "DM dashboard"
+        ],
+        "summary": "Every game, with its join code",
+        "security": [],
+        "parameters": [
+          {
+            "name": "x-dm-key",
+            "in": "header",
+            "required": false,
+            "description": "The deployment's DM_PASSPHRASE, when it sets one.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Last played first; never a key or its hash.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "running": {
+                      "type": "string"
+                    },
+                    "games": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Game"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "DM_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ],
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "DM_REQUIRED"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "DM dashboard"
+        ],
+        "summary": "Start: a new game of a campaign",
+        "description": "Needs DM authority over the running game to leave it. Every screen is sent gameChanged and disconnected.",
+        "security": [],
+        "parameters": [
+          {
+            "name": "x-dm-key",
+            "in": "header",
+            "required": false,
+            "description": "The deployment's DM_PASSPHRASE, when it sets one.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-game-key",
+            "in": "header",
+            "required": false,
+            "description": "A game's DM key (comma-separated for several: leaving one game for another needs both).",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "campaign": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "mode": {
+                    "enum": [
+                      "play",
+                      "authoring"
+                    ]
+                  }
+                },
+                "required": [
+                  "campaign"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The game and its DM key, shown this once.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "game": {
+                      "$ref": "#/components/schemas/Game"
+                    },
+                    "dmKey": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "game",
+                    "dmKey"
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "DM_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ],
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "DM_REQUIRED"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NO_CAMPAIGN",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ],
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "NO_CAMPAIGN"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "409": {
+            "description": "GAME_IN_PROGRESS, DRAFT_CAMPAIGN, READ_ONLY_CAMPAIGN",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ],
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "GAME_IN_PROGRESS",
+                            "DRAFT_CAMPAIGN",
+                            "READ_ONLY_CAMPAIGN"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "507": {
+            "description": "SAVE_FAILED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ],
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "SAVE_FAILED"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/games/{id}/resume": {
+      "post": {
+        "tags": [
+          "DM dashboard"
+        ],
+        "summary": "Join: resume a saved game as its DM",
+        "description": "No body. Needs DM authority over this game and over the running one.",
+        "security": [],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "A game id: main (the root game) or g- and ten characters.",
+            "schema": {
+              "type": "string",
+              "pattern": "^(main|g-[a-z0-9]{10})$"
+            }
+          },
+          {
+            "name": "x-dm-key",
+            "in": "header",
+            "required": false,
+            "description": "The deployment's DM_PASSPHRASE, when it sets one.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-game-key",
+            "in": "header",
+            "required": false,
+            "description": "A game's DM key (comma-separated for several: leaving one game for another needs both).",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The game is running again, exactly as saved.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "game": {
+                      "$ref": "#/components/schemas/Game"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "DM_REQUIRED, DM_KEY_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ],
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "DM_REQUIRED",
+                            "DM_KEY_REQUIRED"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NO_GAME",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ],
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "NO_GAME"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "409": {
+            "description": "GAME_IN_PROGRESS",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ],
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "GAME_IN_PROGRESS"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "507": {
+            "description": "SAVE_FAILED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ],
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "SAVE_FAILED"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/games/{id}/save-to-library": {
+      "post": {
+        "tags": [
+          "DM dashboard"
+        ],
+        "summary": "Create: Save to library from the running authoring game",
+        "description": "No body.",
+        "security": [],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "A game id: main (the root game) or g- and ten characters.",
+            "schema": {
+              "type": "string",
+              "pattern": "^(main|g-[a-z0-9]{10})$"
+            }
+          },
+          {
+            "name": "x-dm-key",
+            "in": "header",
+            "required": false,
+            "description": "The deployment's DM_PASSPHRASE, when it sets one.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-game-key",
+            "in": "header",
+            "required": false,
+            "description": "A game's DM key (comma-separated for several: leaving one game for another needs both).",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The campaign's new version.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "campaign": {
+                      "$ref": "#/components/schemas/Campaign"
+                    },
+                    "templateVersion": {
+                      "type": "integer"
+                    },
+                    "maps": {
+                      "type": "integer"
+                    },
+                    "sheets": {
+                      "type": "integer"
+                    },
+                    "tokens": {
+                      "type": "integer"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "DM_REQUIRED, DM_KEY_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ],
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "DM_REQUIRED",
+                            "DM_KEY_REQUIRED"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NO_GAME",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ],
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "NO_GAME"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "409": {
+            "description": "NOT_AUTHORING, NOT_RUNNING, READ_ONLY_CAMPAIGN, TEMPLATE_CHANGED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ],
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "NOT_AUTHORING",
+                            "NOT_RUNNING",
+                            "READ_ONLY_CAMPAIGN",
+                            "TEMPLATE_CHANGED"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "SAVE_FAILED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ],
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "SAVE_FAILED"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/games/{id}/dm-key": {
+      "post": {
+        "tags": [
+          "DM dashboard"
+        ],
+        "summary": "A new DM key for a game whose key was lost",
+        "description": "No body. Only with the deployment's passphrase; the old key stops working.",
+        "security": [],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "A game id: main (the root game) or g- and ten characters.",
+            "schema": {
+              "type": "string",
+              "pattern": "^(main|g-[a-z0-9]{10})$"
+            }
+          },
+          {
+            "name": "x-dm-key",
+            "in": "header",
+            "required": false,
+            "description": "The deployment's DM_PASSPHRASE, when it sets one.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The new key, shown this once.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "game": {
+                      "$ref": "#/components/schemas/Game"
+                    },
+                    "dmKey": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "DM_REQUIRED, PASSPHRASE_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ],
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "DM_REQUIRED",
+                            "PASSPHRASE_REQUIRED"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NO_GAME",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ],
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "NO_GAME"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "409": {
+            "description": "ROOT_GAME",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ],
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "ROOT_GAME"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -6657,6 +7691,141 @@
         ],
         "x-who": "DM",
         "x-dm-only": true
+      },
+      "Campaign": {
+        "type": "object",
+        "properties": {
+          "ref": {
+            "type": "string",
+            "description": "mounted/<id>, prebuilt/<id> or custom/<id>"
+          },
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "prebuilt",
+              "custom"
+            ]
+          },
+          "source": {
+            "enum": [
+              "deployment",
+              "library"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "schemaVersion": {
+            "type": "integer"
+          },
+          "templateVersion": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "status": {
+            "enum": [
+              "draft",
+              "published"
+            ]
+          },
+          "features": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "theme": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "description": "The campaign's colours (engine/campaign-theme.js: content/theme.json, else campaign.json \"theme\"): {version:1, name?, colors}. Null for the default palette or a theme that cannot be used."
+          }
+        },
+        "required": [
+          "ref",
+          "id",
+          "kind",
+          "source",
+          "title"
+        ]
+      },
+      "Game": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "mode": {
+            "enum": [
+              "play",
+              "authoring"
+            ]
+          },
+          "campaign": {
+            "type": "object",
+            "properties": {
+              "ref": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              },
+              "schemaVersion": {
+                "type": "integer"
+              },
+              "templateVersion": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "fingerprint": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            }
+          },
+          "createdAt": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "lastPlayedAt": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "protected": {
+            "type": "boolean"
+          },
+          "joinCode": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "mode",
+          "campaign"
+        ]
       }
     },
     "responses": {

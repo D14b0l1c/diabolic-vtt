@@ -173,7 +173,7 @@ function game(sheets = []) {
     between(server, "function putSheetToken(", "let saveTimer"), between(server, "function tokenInitMod(", "// ---------- actions ----------"),
     between(server, "function act(a)", "// ---------- http ----------")].join("\n");
   const api = vm.runInNewContext(source + "\n({ act, cleanSheet })", {
-    state, require: appRequire, save() {}, fs: { writeFileSync() {} }, path, DATA: "/test", CONDS: ["bloodied", "prone"], console, BuildSheet, deriveCatalogs: () => catalogs,
+    state, require: appRequire, save() {}, fs: { writeFileSync() {} }, path, DATA: "/test", GAME_DIR: "/test", CONDS: ["bloodied", "prone"], console, BuildSheet, deriveCatalogs: () => catalogs,
     crypto: { randomUUID: () => crypto.randomUUID(), randomBytes: n => crypto.randomBytes(n), randomInt: () => (dice.length ? dice.shift() : 10), createHash: (...x) => crypto.createHash(...x) },
     catalog: () => ({ maps: MAPS, monsters: [], doors: [] }), roomScenes: () => ({}), validMap: url => url === "/hall",
     heroUrl: sh => sh.token || "/letter/" + sh.name[0] + ".svg", d: () => 2, profileOf: () => ({}), lairTwists: () => [],

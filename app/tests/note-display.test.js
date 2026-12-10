@@ -433,7 +433,7 @@ test("the server remembers the highest count of bottled Essences, and a campaign
   assert.equal(old.campaign.essenceHigh, 4);
   // starting the campaign over
   const rs = server.indexOf('case "campaignReset":'), reset = vm.runInNewContext("(function(a, dm, state, broadcast, chat) { switch (a.type) {" + server.slice(rs, start) + "} })", {
-    fs: { writeFileSync() {} }, path, DATA: "/test", catalog: () => ({ maps: [{ url: "/first" }] }), putSheetToken() {}
+    fs: { writeFileSync() {} }, path, DATA: "/test", GAME_DIR: "/test", catalog: () => ({ maps: [{ url: "/first" }] }), putSheetToken() {}
   });
   Object.assign(state, { chat: [], sheets: [], tokens: [] });
   reset({ type: "campaignReset", heroes: "keep" }, true, state, () => {}, () => {});

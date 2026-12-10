@@ -22,7 +22,7 @@ function game() {
   const state = { map: "/hall", sheets: [], tokens: [], init: {}, visits: {}, grid: {}, campaign: {}, expedition: null, chat: [] };
   const ctx = vm.createContext({
     state, crypto, require: appRequire, save() {}, broadcastState() {}, broadcast() {}, chat() {},
-    fs: { writeFileSync() {} }, path, DATA: "/test",
+    fs: { writeFileSync() {} }, path, DATA: "/test", GAME_DIR: "/test",
     catalog: () => ({ maps: [{ url: "/hall", name: "Hall" }, { url: "/lair", name: "Lair" }], monsters: [], doors: [] }),
     validMap: url => url === "/hall" || url === "/lair",
     heroUrl: sh => sh.token || "/letter/" + sh.name[0] + ".svg",

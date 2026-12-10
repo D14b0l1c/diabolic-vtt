@@ -69,7 +69,7 @@ The manifest of [campaign-manifest.js](../app/engine/campaign-manifest.js), with
 | `schemaVersion` | The version of the pack layout. None means 1. A pack with a higher number than the server reads isn't listed. |
 | `templateVersion` | The revision of this campaign's content, as a whole number. Create writes 0, and every Save to library adds 1. A pack without it is versioned by fingerprint alone. |
 | `status` | `draft` or `published`. Only a custom campaign can be a draft. Create writes `draft`, and the first Save to library writes `published`. A draft can't be started, only opened in Create. |
-| `theme` | The campaign's colours, as CSS custom properties: `{ "--name": "#rrggbb", ... }`, 32 at most. Only colour values are kept (hex, `rgb()`, `rgba()`, `hsl()`, `hsla()`), so a pack can't add other CSS. The running game's theme goes to every screen with the catalog, and the page applies it. A pack without one uses the page's default palette. |
+| `theme` | The campaign's colours: `{ "colors": { "accent": "#rrggbb", "bg": "#rrggbb", ... } }`. The names are the page's CSS variables without `--`. Only plain names and hex colours are kept, so a pack can't add other CSS. Without it, `content/theme.json` (the same shape) is read. The running game's theme goes to every screen as `catalog.theme`, and the page applies it once the screen has joined. The join screen and the dashboard keep the default palette. A pack without a theme uses the default palette too. |
 | `createdAt`, `updatedAt` | ISO times written by Create and Save to library. |
 
 ### game.json
@@ -113,7 +113,7 @@ A game is switched in this order:
 4. Load the new game through the same checks as a restart. A game that has never been played starts from `game-start.json`. If the load fails, the previous game is bound and loaded again.
 5. End every event stream with `gameChanged`.
 
-Node handles one request at a time, so no action can run in the middle of a switch. A screen of the game that was left can't act in the next one. Its connection id is gone, so its actions are refused with 409 `STALE_CONNECTION` and it must join again. In a game started from the dashboard, an action without a connection is refused with 403 `JOIN_REQUIRED`.
+Node handles one request at a time, so no action can run in the middle of a switch. A screen of the game that was left can't act in the next one. The server remembers the connection ids of every game it has left, so an action from one of them is refused with 409 `STALE_CONNECTION` in every game, and that screen must join again. Any other unknown connection id is still treated as nobody (a player), as before. In a game started from the dashboard, an action without a connection is refused with 403 `JOIN_REQUIRED`.
 
 The server runs **one game at a time**: the game in `active.json`. Running two tables at the same hour means two deployments, which are two compose services, each with its own data volume. A game that isn't running keeps everything on disk and comes back whole on Resume.
 

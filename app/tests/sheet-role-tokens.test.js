@@ -23,7 +23,7 @@ function game(scenes = {}) {
     between("function act(a)", "// ---------- http ----------")].join("\n");
   const { act, viewFor } = vm.runInNewContext(source + "\n({ act, viewFor })", {
     state, crypto, require: appRequire, save() {}, broadcastState() {}, broadcast() {}, chat() {},
-    fs: { writeFileSync() {} }, path, DATA: "/test",
+    fs: { writeFileSync() {} }, path, DATA: "/test", GAME_DIR: "/test",
     catalog: () => ({ maps: MAPS, monsters: [], doors: [] }), roomScenes: () => scenes,
     validMap: url => MAPS.some(m => m.url === url),
     heroUrl: sh => sh.token || "/letter/" + sh.name[0] + ".svg",

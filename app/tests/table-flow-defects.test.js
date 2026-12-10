@@ -38,7 +38,7 @@ function game() {
     slice(server, "function putSheetToken(", "let saveTimer"), slice(server, "function tokenInitMod(", "// ---------- actions ----------"),
     slice(server, "function act(a)", "// ---------- http ----------")].join("\n");
   const api = vm.runInNewContext(source + "\n({ act, viewFor, clients, guestName })", {
-    state, require: appRequire, save() { saves.n++; }, fs: { writeFileSync() {} }, path, DATA: "/test", CONDS: ["bloodied", "prone"], console,
+    state, require: appRequire, save() { saves.n++; }, fs: { writeFileSync() {} }, path, DATA: "/test", GAME_DIR: "/test", CONDS: ["bloodied", "prone"], console,
     crypto: { randomUUID: () => crypto.randomUUID(), randomBytes: n => crypto.randomBytes(n), randomInt: () => 10 },
     catalog: () => CATALOG, roomScenes: () => ({}), validMap: url => MAPS.some(m => m.url === url),
     heroUrl: sh => sh.token || "/letter/" + sh.name[0] + ".svg",

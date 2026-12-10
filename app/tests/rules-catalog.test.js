@@ -381,7 +381,7 @@ function game({ pack = "", saved } = {}) {
   const state = { map: "/hall", sheets: [], tokens: [], init: {}, visits: {}, grid: {}, progress: {}, campaign: {}, expedition: null, chat: [], ...saved };
   const sent = [], warnings = [], files = { pack };
   const ctx = vm.createContext({
-    state, crypto, path, RulesCatalog: Rules, SRD: SRD_DIR, DATA: "/test", Date,
+    state, crypto, path, RulesCatalog: Rules, SRD: SRD_DIR, DATA: "/test", GAME_DIR: "/test", Date,
     fs: { readFileSync: fs.readFileSync, writeFileSync() {} },
     require: p => require(path.resolve(app, p)),
     read: rel => rel === "content/rules-catalog.json" ? files.pack : "",

@@ -32,7 +32,7 @@ function game() {
   const said = [];
   const act = vm.runInNewContext([between("const num =", "const CONDS ="), between("function act(a)", "// ---------- http ----------")].join("\n") + "\nact", {
     state, crypto, require: appRequire, save() {}, broadcastState() {}, broadcast() {}, chat: e => said.push(plain(e)), console: { error() {} },
-    fs: { writeFileSync() {} }, path, DATA: "/test", BuildSheet, deriveCatalogs: () => catalogs,
+    fs: { writeFileSync() {} }, path, DATA: "/test", GAME_DIR: "/test", BuildSheet, deriveCatalogs: () => catalogs,
     catalog: () => ({ maps: [{ url: "/hall", name: "Hall" }], monsters: [], doors: [] }), validMap: url => url === "/hall",
     heroUrl: sh => sh.token || "/letter/" + sh.name[0] + ".svg", putSheetToken() {},
   });

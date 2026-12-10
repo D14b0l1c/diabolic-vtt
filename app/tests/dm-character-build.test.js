@@ -25,7 +25,7 @@ function game() {
   const placed = [];
   const act = vm.runInNewContext(sheets + "\n" + server.slice(server.indexOf("function act(a)"), server.indexOf("// ---------- http ----------")) + "\nact", {
     state, crypto, require: appRequire, save() {}, broadcastState() {}, broadcast() {}, chat() {},
-    fs: { writeFileSync() {} }, path, DATA: "/test",
+    fs: { writeFileSync() {} }, path, DATA: "/test", GAME_DIR: "/test",
     catalog: () => ({ maps: [{ url: "/hall", name: "Hall" }, { url: "/lair", name: "Lair" }], monsters: [], doors: [{ n: 1 }] }),
     validMap: url => url === "/hall" || url === "/lair",
     heroUrl: sh => sh.token || "/letter/" + sh.name[0] + ".svg",
