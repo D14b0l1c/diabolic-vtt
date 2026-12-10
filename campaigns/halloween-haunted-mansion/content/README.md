@@ -1,6 +1,6 @@
 # Structured room data
 
-Two optional files let the tabletop offer this campaign's own checks and room summaries. The lair notes remain authoritative; these files only repeat what the notes say.
+Optional files let the tabletop offer this campaign's own colours, checks and room summaries. The lair notes remain authoritative; these files only repeat what the notes say.
 
 ## theme.json
 
