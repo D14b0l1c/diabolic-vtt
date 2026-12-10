@@ -1657,7 +1657,8 @@
           "x": 0.560547,
           "y": 0.952148
         },
-        "state": "closed"
+        "state": "closed",
+        "exitSealed": true
       },
       {
         "a": {
@@ -1668,7 +1669,8 @@
           "x": 0.541992,
           "y": 0.056641
         },
-        "state": "closed"
+        "state": "closed",
+        "exitSealed": true
       },
       {
         "a": {
@@ -1679,7 +1681,8 @@
           "x": 0.053711,
           "y": 0.592773
         },
-        "state": "closed"
+        "state": "closed",
+        "exitSealed": true
       },
       {
         "a": {
@@ -1690,7 +1693,8 @@
           "x": 0.942383,
           "y": 0.592773
         },
-        "state": "closed"
+        "state": "closed",
+        "exitSealed": true
       }
     ],
     "windows": [],

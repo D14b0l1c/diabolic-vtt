@@ -511,7 +511,8 @@
           "y": 0.202526
         },
         "state": "open",
-        "locked": false
+        "locked": false,
+        "exitSealed": true
       }
     ],
     "windows": [

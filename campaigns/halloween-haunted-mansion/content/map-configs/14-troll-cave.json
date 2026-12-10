@@ -1284,7 +1284,8 @@
           "y": 0.575
         },
         "state": "closed",
-        "locked": false
+        "locked": false,
+        "exitSealed": true
       }
     ],
     "windows": [],

@@ -2,7 +2,7 @@
   "version": 1,
   "map": "/content/Lairs/images/03%20Ghost%20Haunting%20Chamber%20map.jpg",
   "vision": {
-    "ambient": "dim",
+    "ambient": "dark",
     "walls": [
       {
         "a": {
@@ -844,7 +844,8 @@
           "x": 0.586826,
           "y": 0.125561
         },
-        "state": "closed"
+        "state": "closed",
+        "exitSealed": true
       },
       {
         "a": {
@@ -856,7 +857,7 @@
           "y": 0.919283
         },
         "state": "closed",
-        "secret": true
+        "darknessOnly": true
       },
       {
         "a": {
@@ -867,7 +868,8 @@
           "x": 0.622754,
           "y": 1.0
         },
-        "state": "closed"
+        "state": "closed",
+        "exitSealed": true
       }
     ],
     "windows": [

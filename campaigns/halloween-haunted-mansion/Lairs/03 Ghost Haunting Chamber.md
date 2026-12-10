@@ -54,7 +54,7 @@ Picture check: the rocking horse, the toys, the frost letters and the peeling wa
 | Place | Columns, rows | What it is |
 |---|---|---|
 | South gap | columns 8–9, rows 13–15 | A dark passage between a wall stub (column 7, rows 13–15) and the south-east alcove. Entry. |
-| North opening | column 8, row 2 | A glowing doorway with drawn-back curtains: the closet door back to the hall. Closed, not locked. Its light makes a bright lane down columns 7–9 to about row 6. |
+| North opening | column 8, row 2 | A glowing doorway with drawn-back curtains: the closet door back to the hall. Closed, not locked. Its light makes a bright lane down columns 7–9 to about row 6. It is the room's only light: the rest of the chamber is dark. |
 | Circular mark | column 8, row 8 | A round carved seal in the floor. The haunting's focal point. |
 | Piano and stool | piano columns 5–6, rows 3–4; stool column 5, row 5 | Tall: blocks sight. |
 | North-west alcove | columns 2–4, rows 3–4 | Broken stone and cushions. Windows in the north wall (columns 3–4) and the west wall. |
@@ -83,9 +83,9 @@ Picture check: the rocking horse, the toys, the frost letters and the peeling wa
 - Resolve: a success finds the object. Each incorrect guess or failed check triggers flying furniture: see step 4.
 - Resolve: finding all three before combat grants each participating hero advantage on their first attack in that encounter.
 - **Music box:** once discovered, a hero may use an action to play its familiar tune once per encounter. One chosen Ghost within 30 ft. (6 squares) that hears it cannot take actions or reactions until end of its next turn. If possessing, it releases its host immediately. The tune does not disclose any clue early.
-- **Hidden alcove:** the south-east alcove has no visible way in; its secret door looks like plain wall in any light. The door is in the alcove's west wall, facing the south gap: the wall between column 9 and column 10, rows 13–14.
+- **Hidden alcove:** the south-east alcove has no visible way in; its secret door shows only in darkness and looks like plain wall in any light. The door is in the alcove's west wall, facing the south gap: the wall between column 9 and column 10, rows 13–14.
   - The riddle: frost letters on the window beside it (east wall, column 14, rows 9–11) read: *"Only in darkness can you see the path."*
-  - The answer: when the heroes put out every light near the alcove and cover or douse their own, a pale doorway glows on the wall: reveal the secret door, which can be opened while it glows. The glow of the north opening does not reach this corner, so only the heroes' own lights matter.
+  - The answer: when the heroes put out every light near the alcove and cover or douse their own, a pale doorway glows on the wall. The map shows the door by itself to a hero who can see that spot (darkvision is not light); it can be opened while it glows. The glow of the north opening does not reach this corner, so only the heroes' own lights matter.
   - Light again: if light returns before it is opened, the doorway fades. Once opened it stays an ordinary door. It is not locked.
   - Fair play: darkness alone does not trigger Lights Out or an attack, and deals no damage. If the table is stuck, give one gentle nudge: a hero's light gutters for a moment and a faint line shows on the wall by the south gap.
   - Inside: a toy crate (column 10, row 14), a big round stone (columns 11–12, row 14) and a barrel (column 13, row 14). The toy crate matters (step 6); do not single it out.
@@ -153,7 +153,7 @@ Use [[Ghost]] and [[Dynamic Monster Profiles]]. One D4 per committed group, sum 
 
 | d6 | Twist |
 |---|---|
-| 1–2 | **Lights out:** the room goes dark. Normal darkness applies until light is produced; darkvision works according to 2014 rules. |
+| 1–2 | **Lights out:** the north opening's glow fails and the room goes fully dark. Normal darkness applies until light is produced; darkvision works according to 2014 rules. |
 | 3–4 | **She wants a friend:** one Ghost prioritizes a visible hero for its first available Play with Me (L2+) or Possession (L10+) action, respecting range, saves, recharge and immunity. At L1 it approaches and asks to play; no extra action. |
 | 5–6 | **Playtime:** the toys sing. Any hero starting their turn adjacent to a designated haunted toy makes a scaled Wisdom save or dances in place (speed 0) until start of their next turn. At most one save per turn across toys; a hero may use an action to silence or move a toy away. |
 

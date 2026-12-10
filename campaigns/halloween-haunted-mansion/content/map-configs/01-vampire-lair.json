@@ -2,7 +2,7 @@
   "version": 1,
   "map": "/content/Lairs/images/01%20Vampire%20Lair%20map.webp",
   "vision": {
-    "ambient": "dim",
+    "ambient": "dark",
     "walls": [
       {
         "a": {
@@ -1212,7 +1212,7 @@
           "y": 0.219727
         },
         "state": "closed",
-        "secret": true
+        "darknessOnly": true
       },
       {
         "a": {
@@ -1224,7 +1224,7 @@
           "y": 0.330078
         },
         "state": "closed",
-        "secret": true
+        "darknessOnly": true
       },
       {
         "a": {
@@ -1236,7 +1236,7 @@
           "y": 0.330078
         },
         "state": "closed",
-        "secret": true
+        "darknessOnly": true
       },
       {
         "a": {
@@ -1248,7 +1248,7 @@
           "y": 0.997059
         },
         "state": "closed",
-        "secret": true
+        "darknessOnly": true
       },
       {
         "a": {
@@ -1260,7 +1260,7 @@
           "y": 0.900391
         },
         "state": "closed",
-        "secret": true
+        "darknessOnly": true
       },
       {
         "a": {
@@ -1271,7 +1271,8 @@
           "x": 0.561523,
           "y": 1.0
         },
-        "state": "closed"
+        "state": "closed",
+        "exitSealed": true
       },
       {
         "a": {
@@ -1282,7 +1283,8 @@
           "x": 0.576172,
           "y": 0.037109
         },
-        "state": "closed"
+        "state": "closed",
+        "exitSealed": true
       },
       {
         "a": {
@@ -1293,7 +1295,8 @@
           "x": 0.048828,
           "y": 0.571289
         },
-        "state": "closed"
+        "state": "closed",
+        "exitSealed": true
       },
       {
         "a": {
@@ -1304,7 +1307,8 @@
           "x": 0.981445,
           "y": 0.566406
         },
-        "state": "closed"
+        "state": "closed",
+        "exitSealed": true
       },
       {
         "a": {
@@ -1349,7 +1353,7 @@
           "y": 0.5
         },
         "state": "closed",
-        "secret": true
+        "darknessOnly": true
       }
     ],
     "windows": [],

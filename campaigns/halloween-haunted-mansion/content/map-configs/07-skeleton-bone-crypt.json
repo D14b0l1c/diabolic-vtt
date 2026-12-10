@@ -780,7 +780,8 @@
           "y": 1.0
         },
         "state": "closed",
-        "locked": false
+        "locked": false,
+        "exitSealed": true
       }
     ],
     "windows": [],

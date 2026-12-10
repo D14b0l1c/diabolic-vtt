@@ -481,7 +481,8 @@
           "y": 0.985332
         },
         "state": "open",
-        "locked": false
+        "locked": false,
+        "exitSealed": true
       },
       {
         "a": {
@@ -493,7 +494,8 @@
           "y": 0.01148
         },
         "state": "closed",
-        "locked": false
+        "locked": false,
+        "exitSealed": true
       },
       {
         "a": {
