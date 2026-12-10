@@ -45,7 +45,7 @@ D20 result 4 leads here; 06 is the original asset identifier. Use the original 1
     - The open stone coffin in the middle, columns 7–10, rows 6–12. It blocks walking. The wrapped figure painted inside is scenery, not a monster.
     - A tight west lane (columns 6–7, rows 6–12; one square wide at row 7) and a wider east lane (columns 10–12, rows 6–12).
     - Two huge open urns on their sides in the north-west (columns 4–6, rows 6–7) and west (columns 3–5, rows 10–11). A third, lidded urn lies in the south-west (columns 4–5, rows 13–14).
-    - Two tall sealed jars in the north-east (columns 11–13, rows 4–5). (DM: the west jar, column 11, row 5, matters, step 6; do not single it out.) A small idol at columns 11–12, rows 6–7. A stone bench against the east wall at column 13, rows 8–10.
+    - Two tall sealed jars in the north-east (columns 11–13, rows 4–5). (DM: the west jar, column 11, row 5, matters, step 6; do not single it out.) A small idol at columns 11–12, rows 6–7. A stone bench against the east wall at column 13, rows 8–10. The urns, jars, idol and bench block walking; heroes can see over the idol and the bench.
     - A round carved seal set in the floor at columns 11–12, rows 11–12, and a large burial vessel in the south-east at columns 12–14, rows 13–14.
     - Six dying lanterns, painted as small orange glows: column 6, row 5; column 4, row 8; column 13, row 7; column 13, row 11; column 6, row 14; column 11, row 14. The coffin, both stairs and the insides of the urns stay dim.
     - Picture-writing on every wall.
