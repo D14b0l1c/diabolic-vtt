@@ -17,5 +17,8 @@ These rewards are class- and race-independent homebrew. Reveal each reward when 
 | [[The Architects of the Sacred Star]] | [[Architect of Harmony]] |
 | [[The Forgotten Kingdoms of Winter]] | [[Keeper of Lost Knowledge]] |
 | [[The Legacy of Saint Nicholas]] | [[Champion of Christmas]] |
+| [[The Grimoire of Eternal Frost]] | [[Frostbound Keeper]] |
+| [[The Book of Shattered Bonds]] | [[Keeper of Broken Chains]] |
+| [[The Celestial Atlas]] | [[Celestial Wayfinder]] |
 
-Each book has a separate feat note containing the complete study and reward specification. Stages I and II use the common discovery and reading rules; stages III–V are detailed in the feat notes. Benefits are cumulative, subject to the global caps and preparation requirements. The remaining 22 manuscripts will receive their own reward specifications as they are drafted.
+Each book has a separate feat note containing the complete study and reward specification. Stages I and II use the common discovery and reading rules; stages III–V are detailed in the feat notes. Benefits are cumulative, subject to the global caps and preparation requirements. Manuscripts 09 onward were added in the finishing pass and are established (owner-approved 2026-12-10). The remaining manuscripts receive their reward specifications as their texts are written.

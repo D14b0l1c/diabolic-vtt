@@ -15,7 +15,18 @@
 - Everything must be original art, with original names and titles.
 - Visual references approved: Cursed Santa (first Santa), Head Elf, Morvanna, relic design 2.
 
-## Manuscripts (8 / 30 drafted)
+### Owner approved the planning recommendations, 2026-12-10
+
+The owner approved all recommendations from the campaign planning discussion for the finishing pass (manuscripts and reading rewards, the Head Elf, monsters, map locations, story, names, lore and mechanics). Owner changes made directly in the planning discussion still override them. Items:
+
+- Chapters II–VIII running outline and design points P01–P17: [[Chapters II-VIII - DM Outline]].
+- The [[Crown of Eternal Frost]] lies beneath the village, inside the binding, reached by a concealed passage under the Sanctum (P08, P09).
+- The pentacle binding is broken by a five-force reversal in the Sanctum after Santa is defeated, cleansed or contained; Morvanna's death alone frees no one (P15).
+- Chapter V begins when the five relics resonate in the Sanctum and reveal the route to Morvanna's domain (P07).
+- Manuscripts 09 onward, their DM references and reading rewards (see the manuscript table below).
+- Head Elf name: Eldrivar stays the working name; the name itself awaits the owner's explicit confirmation (recommendation of the planning discussion).
+
+## Manuscripts (11 / 30 drafted)
 | # | Manuscript | Status |
 |---|---|---|
 | 01 | [[The Codex of the Five Realms]] | Drafted |
@@ -26,7 +37,10 @@
 | 06 | [[The Architects of the Sacred Star]] | Drafted |
 | 07 | [[The Forgotten Kingdoms of Winter]] | Drafted |
 | 08 | [[The Legacy of Saint Nicholas]] | Drafted |
-| — | 22 additional manuscripts (see [[Library Catalog]]) | Pending |
+| 09 | [[The Grimoire of Eternal Frost]] | Drafted — established 2026-12-10; reward [[Frostbound Keeper]] |
+| 10 | [[The Book of Shattered Bonds]] | Drafted — established 2026-12-10; reward [[Keeper of Broken Chains]] |
+| 11 | [[The Celestial Atlas]] | Drafted — established 2026-12-10; reward [[Celestial Wayfinder]] |
+| — | 19 additional manuscripts (see [[Library Catalog]]) | Pending |
 
 Book covers: The Codex of the Five Realms, The Chronicles of the First Winter and Before the First Christmas are in Artwork/Manuscript covers. Remaining covers pending.
 
@@ -34,8 +48,8 @@ Book covers: The Codex of the Five Realms, The Chronicles of the First Winter an
 
 - Class- and race-independent manuscript advancement approved as a campaign feature.
 - Five stages, universal spellcasting, preparation limits and reward tracking drafted; see [[Ancient Knowledge Progression]].
-- Eight of thirty manuscript reward specifications drafted; see [[Manuscript Mastery]].
-- Remaining 22 reward specifications to be developed with their manuscripts.
+- Eleven of thirty manuscript reward specifications drafted; see [[Manuscript Mastery]].
+- Remaining 19 reward specifications to be developed with their manuscripts.
 - Numeric balance limits, feats and spell access are provisional and unplaytested.
 
 ## Proposed additions — NOT FINAL
@@ -63,9 +77,9 @@ Status: "These are not yet finalized or playtested."
 | Five relics and corrupted weapons | Established |
 | 20 elemental monsters and guardians | Concept artwork created |
 | Obsidian campaign package | Created (ZIP, not downloaded) |
-| Campaign progression and village exploration | Chapter outline II–VIII drafted ([[Chapters II-VIII - DM Outline]]), proposed, not final |
+| Campaign progression and village exploration | Chapter outline II–VIII established 2026-12-10 ([[Chapters II-VIII - DM Outline]]) |
 | Unique building encounters and puzzles | Pending |
-| Ancient books and magical knowledge | 8 of 30 drafted |
+| Ancient books and magical knowledge | 11 of 30 drafted |
 | Relic abilities and mastery | Pending |
 | Monster scaling — levels 1–20 | Pending |
 | Morvanna's domain and encounter | Pending |
@@ -75,19 +89,20 @@ Status: "These are not yet finalized or playtested."
 
 Library location still to do: overhead library battle map, 30 covers, full book contents, four monster illustrations and tokens, level 1-20 stat blocks, Astravex's full encounter, Star of Hope final abilities.
 
-## Finishing pass (proposed, not final)
+## Finishing pass
 
-Work added during the finishing pass. Everything here is proposed, not final, until the owner approves it.
+Work added during the finishing pass. Planning recommendations are established (owner-approved 2026-12-10); any fill-in not taken from those recommendations is marked proposed, not final.
 
 | Item | Note | Status |
 |---|---|---|
-| Chapters II–VIII running outline, proposals P01–P17 | [[Chapters II-VIII - DM Outline]] | Drafted — proposed, not final |
+| Chapters II–VIII running outline, P01–P17 | [[Chapters II-VIII - DM Outline]] | Established 2026-12-10 |
+| Arcane manuscripts 09–11 with DM references and rewards | [[Manuscript Mastery]] | Established 2026-12-10 |
 
 ## Questions for the owner
 
-1. **Crown of Eternal Frost location (P08).** Recommended: beneath the village, inside the binding, reached by a hidden passage under the Sanctum. This replaces the earlier "beyond the mountains" proposal. Approve or keep it outside?
-2. **Binding release (P15).** Recommended: after Santa is defeated, cleansed or contained, the party rebalances the five forces in the Sanctum and severs Morvanna's enchantment from the pentacle; Morvanna's death alone does not free anyone. Approve?
-3. **Chapter V trigger (P07).** Recommended: the five relics resonate in the Sanctum and reveal the route to Morvanna's domain. Approve?
+Only items the planning discussion cannot settle.
+
+1. Head Elf name: confirm Eldrivar or choose another name.
 
 ## Pending artwork
 

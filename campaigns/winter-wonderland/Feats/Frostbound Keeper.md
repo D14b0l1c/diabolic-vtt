@@ -1,0 +1,29 @@
+---
+id: frostbound-keeper
+type: knowledge-feat
+visibility: player-discoverable
+status: established (owner-approved 2026-12-10)
+---
+# Frostbound Keeper
+
+Source: [[The Grimoire of Eternal Frost]]
+
+Reward type: elemental survival, magical protection and frostcraft. No race, subrace, class, background, ability score or spellcasting prerequisite. Follow [[Ancient Knowledge Progression]] for study time and alternate comprehension routes; [[Knowledge Rewards and Balancing]] for limits and preparation; [[Universal Knowledge Spellcasting]] for spells.
+
+| Stage | Requirement | Reward |
+|---|---|---|
+| I — Discovered | Examine the manuscript | Record discovery |
+| II — Read | 30 minutes reading or instruction | Retain its lore |
+| III — Understood | Nature or Arcana DC 12 (Intelligence) | **Winter Scholar:** proficiency in the skill used; fallback: magical frost, elemental temperature and winter preservation. |
+| IV — Practiced | Protect a creature or object from dangerous cold, investigate a thermal enchantment, or complete an equivalent supervised exercise. | **Frost Ward:** learn *Absorb Elements* (level 1, reaction, minimum character level 1, once per long rest; manuscript must be prepared; uses the shared knowledge casting budget; normal spell rules). |
+| V — Mastered | Identify and protect against a meaningful elemental hazard, then 30 minutes of reflection or instruction explaining the difference between suppressing an elemental effect and addressing its source. | Frostbound Keeper feat; benefits below |
+
+## Feat benefits
+
+Increase Constitution or Wisdom by 1.
+
+**Enduring Winter (prepared).** When you take cold damage, you can use your reaction to reduce it by your proficiency bonus plus your Constitution modifier (minimum reduction 1). Once per long rest. Apply resistance or vulnerability first. It cannot restore hit points or be combined with Frost Ward in the same reaction.
+
+*Absorb Elements* is a 2014-era 5e spell from a rules supplement rather than the core handbook; it is an approved spell option for this campaign.
+
+Prior stage rewards remain learned; their active use requires preparation where applicable. The feat is awarded once, does not consume a normal class feat choice, and grants no duplicate casting use. Ability score and proficiency rewards are subject to the global limits. Established (owner-approved 2026-12-10); not yet playtested.

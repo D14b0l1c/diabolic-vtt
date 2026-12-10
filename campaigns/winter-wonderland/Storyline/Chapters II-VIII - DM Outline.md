@@ -1,12 +1,12 @@
 ---
 type: chapter-outline
 visibility: dm-only
-status: proposed, not final
+status: established (owner-approved 2026-12-10)
 ruleset: dnd-5e-2014
 ---
 # Chapters II–VIII — DM Outline
 
-> **DM only. Proposed, not final.** Chapter-by-chapter running outline for the eight-chapter structure in [[Campaign Chapters]]. Established canon is marked as such; scene sequences, puzzles, manuscript placements and triggers are proposals (P01–P17, listed at the end) awaiting owner approval. Chapter I is in [[Chapter I - The Last Christmas Wish]].
+> **DM only. Established — owner approved these recommendations 2026-12-10.** Chapter-by-chapter running outline for the eight-chapter structure in [[Campaign Chapters]]. Scene sequences, puzzles, manuscript placements and triggers P01–P17 (listed at the end) are part of the approved outline; numbers and stat blocks they reference are defined in their own notes. Chapter I is in [[Chapter I - The Last Christmas Wish]].
 
 Knowledge matters as much as combat: what the heroes learn should give them real options in the finale, not only background lore. Chapters III and IV overlap; the party can recover a relic, study it and move to another district before finishing all five.
 
@@ -27,7 +27,7 @@ Knowledge matters as much as combat: what the heroes learn should give them real
 **Entry:** the heroes finish their introduction to Eldrivar in the [[Sanctum of the First Star]].
 
 1. **Beyond the Sanctum.** First view of the village: empty streets, flickering lights, silent bells, frozen decorations, buildings that once radiated warmth. Introduce the five landmarks and their original purposes — [[Archives of Eternal Winter]] (knowledge), [[Hall of Silent Bells]] (music and communication), [[House of the Hearth]] (Santa's home), [[Grand Workshop]] (gift-making), [[Starlit Reindeer Barn]] (reindeer and travel).
-2. **The Boundary.** Any attempt to leave fails: walking out, teleporting outside, planar travel or summoning something out (established). Proposed presentation (P01): a brief shimmer of frost and light along the boundary, no damage, no extra penalty. Morvanna's responsibility stays hidden.
+2. **The Boundary.** Any attempt to leave fails: walking out, teleporting outside, planar travel or summoning something out (established). Presentation (P01): a brief shimmer of frost and light along the boundary, no damage, no extra penalty. Morvanna's responsibility stays hidden.
 3. **Investigating the village.** Damaged decorations, abandoned workshop tools, irregular bell tones, unstable sources of warmth (P02). Atmosphere and direction, not a fight at every door.
 4. **The five relics.** Eldrivar explains that five relics — [[Star of Hope]], [[Bell of Joy]], [[Lantern of Warmth]], [[Gift of Generosity]], [[Heart of Love]] — are needed to bring Santa back, and that understanding them lets the heroes wield them. Never mention their corrupted forms.
 5. **Choosing a destination.** Eldrivar may suggest the Archives for foundational knowledge; the library is not a mandatory first stop.
@@ -50,7 +50,7 @@ Knowledge matters as much as combat: what the heroes learn should give them real
 | [[Grand Workshop]] | Earth / Generosity | Gift of Generosity | [[Gildrath, the Hoarder]] | [[Gift Mimic]], [[Corrupted Nutcracker]], [[Avarice Golem]] | [[The Covenant of Giving]], [[Constructs of the Golden Kingdom]], [[The Alchemy of Enchantment]] |
 | [[Starlit Reindeer Barn]] | Water / Love | Heart of Love | [[Crysalith, the Heartless]] | [[Frostbound Nymph]], [[Frozen Heart Elemental]], [[Ice Revenant]] | [[The Chronicles of the Sacred Heart]], [[Creatures of the Frozen Depths]], [[The Laws of Elemental Harmony]] |
 
-Copies of district manuscripts are proposed to be found in the district as well as catalogued in the library (proposal; placement in [[Library Catalog]]).
+Copies of district manuscripts are proposed to be found in the district as well as catalogued in the library (placement in [[Library Catalog]]).
 
 **Running order per district:**
 
@@ -73,7 +73,7 @@ Copies of district manuscripts are proposed to be found in the district as well 
 3. **Understanding the founders.** Morvanna as guardian of winter, Nicholas's arrival, their joint creation of the relics, Eldrivar's role, Morvanna's fading from tradition. Her plan stays hidden.
 4. **Understanding the pentacle.** [[The Architects of the Sacred Star]]: circle contains, star connects, Sanctum channels. Original protective purpose versus present imprisonment; nothing reveals that Morvanna turned it into a prison.
 5. **Understanding realm travel.** The Codex's five laws — Identity, Balance, Connection, Exchange, Preservation. The Law of Preservation (passage does not change the traveller) quietly explains the coming reveal.
-6. **Finding Morvanna.** With all five relics, the remaining component is her ashes. Proposed trigger (P07): see Recommendations below.
+6. **Finding Morvanna.** With all five relics, the remaining component is her ashes. Trigger (P07): see the decisions below.
 
 **NPC beats:** Eldrivar grows genuinely confident on the strength of accurate knowledge; he is not deceiving anyone. He pushes the heroes to learn rather than rely on raw power.
 **Encounters:** mostly research, experiment and roleplay; [[Research Mechanics]] Library of Whispers events where fitting. Study sessions are not combats.
@@ -128,7 +128,7 @@ The Crown of Eternal Frost is primordial winter, not festive Christmas: ancient 
 **Purpose:** resolve Santa's fate, the binding, the village and the heroes' choices. No mandatory combat.
 
 1. **Aftermath.** The Sanctum falls silent; Eldrivar assesses Santa and the network. The binding is still a separate problem.
-2. **Breaking the binding (P15).** See Recommendations.
+2. **Breaking the binding (P15).** See the decisions below.
 3. **Santa's fate.**
    - *Killed:* bittersweet, not a failure. Eldrivar mourns; the village must keep Christmas magic alive without Santa; the relics may be restored by a later ceremony.
    - *Cleansed:* weapons return to relics, virtues regain their resonance, Santa and Eldrivar reunite, the village begins to heal. The fullest outcome, not the only valid one.
@@ -139,17 +139,17 @@ The Crown of Eternal Frost is primordial winter, not festive Christmas: ancient 
 
 **Exit:** Santa's fate settled, the village's condition determined, and the heroes free to leave if the binding is broken.
 
-## Recommendations for the three open questions (proposed, not final)
+## Decisions on the three former open questions (established, owner-approved 2026-12-10)
 
-1. **Where is the Crown of Eternal Frost? (P08, P09)** Beneath the village, inside the binding, reached by a concealed underground passage. The palace predates the village, which was built above its elemental convergence. This keeps the prison absolute (no loophole exit) and gives the underground ley network a story purpose. It changes the earlier proposal of a fortress beyond the mountains, so it needs owner approval.
+1. **Where is the Crown of Eternal Frost? (P08, P09)** Beneath the village, inside the binding, reached by a concealed underground passage. The palace predates the village, which was built above its elemental convergence. This keeps the prison absolute (no loophole exit) and gives the underground ley network a story purpose. This replaces the earlier proposal of a fortress beyond the mountains.
 2. **What breaks the binding? (P15)** Treat three effects separately: the binding (nothing leaves), the curse (Santa's corruption) and the banishment (removed Santa until the summoning). After Santa is defeated, cleansed or contained: identify the five elemental connections that sustain the binding; neutralise the weapons' hostile resonance or recover their elemental power; rebalance the five forces in the Sanctum; sever Morvanna's enchantment from the original architecture; restore the outer circle to its protective purpose. Works for all three endings. Do not require destroying the Leystones, and do not let Morvanna's death release the party.
 3. **What triggers Chapter V? (P07)** With all five relics, Eldrivar asks the heroes back to the Sanctum. The relics resonate with their elemental foundations and reveal an ancient connection beneath the central chamber, which he identifies as leading to the Crown of Eternal Frost. Supported by [[Before the First Christmas]], [[The Architects of the Sacred Star]] and [[The Forgotten Kingdoms of Winter]], but Eldrivar can interpret it without anyone mastering them. This is not the Rite of Five Realms and needs no ashes.
 
 The pentacle ties the campaign together: in Chapter I it brings the heroes in, in Chapter VI it brings Santa back, in Chapter VIII it is restored.
 
-## Proposals awaiting approval
+## Approved design points
 
-| ID | Proposal | Chapter |
+| ID | Design point | Chapter |
 |---|---|---|
 | P01 | Sensory presentation of the prison boundary | II |
 | P02 | Introductory village disturbances | II |
