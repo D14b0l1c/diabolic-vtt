@@ -18,7 +18,7 @@ audience: dm
 
 ## Scene: Act 1 — The Invitation (DM runbook)
 
-**DM only.** Starting clock: **7:00 PM**. No combat, trap or mandatory puzzle in the entrance hall. This is the recurring hub for all expeditions until five unique bottled Essences are secured. Follow [[Storyline]], [[Campaign Rules]], [[Lair Scaling]], [[Session]] and [[Lair Run]]. Use the original 30 × 30 map.
+**DM only.** Starting clock: **7:00 PM**. No combat, trap or mandatory puzzle in the entrance hall. This is the recurring hub for all expeditions until five unique bottled Essences are secured. Follow [[Storyline]], [[Campaign Rules]], [[Lair Scaling]], [[Session]] and [[Lair Run]]. Use the original map: 30 squares across and 28 rows down. Positions in this note are written column, row: column 1 is the left edge, row 1 is the top, north is the top.
 
 ### 1. DM preparation
 
@@ -33,16 +33,25 @@ audience: dm
 
 ### 2. Map staging
 
-The original map depicts a single ornate entrance hall, a central rug and chandelier, portraits, tiled floor and stairways. It does not visibly depict twenty individual numbered portals. Keep the map intact; use VTT object markers or descriptive staging for the magical doors and other required props.
+The original map depicts a single ornate entrance hall, painted like an unfolded box: the tiled floor is in the middle and the four walls lie flat around it. It shows a central rug and chandelier, portraits, a tiled floor and one clear stair, on the south side. It does not visibly depict twenty individual numbered portals, the clock, the altar, the die or the candy bowl. Keep the map intact; use VTT object markers or descriptive staging for the magical doors and other required props.
 
-| Map area (top of image = north) | Suggested staging |
-|---|---|
-| South central stairs | Arrival threshold and eventual exit; place hero tokens just inside. |
-| Central rug | Main gathering area; place the five-hollow altar and Devil's Die where accessible without obstructing movement. |
-| West staircase | Alistair's initial position, Shadeclaw nearby. |
-| East wall / portrait area | Grandfather Clock marker and recurring portrait clues. |
-| Near entry or a side table | TRICK or TREAT bowl marker. |
-| Perimeter walls | Numbered portal markers or a separate door-selection handout; the corresponding portal manifests when rolled. |
+The floor the heroes can walk on is columns 8–23, rows 8–22. Everything outside it is wall art.
+
+| Map area (top of image = north) | Columns, rows | Suggested staging |
+|---|---|---|
+| South central stairs | columns 15–18, rows 23–27 | Arrival threshold and eventual exit; place hero tokens just inside, at the top of the stair: columns 15–17, rows 21–22. |
+| Front door | columns 14–18, row 28, at the foot of the south stairs | Locked by the story. It opens at dawn, if the master is defeated. |
+| Central rug | columns 11–21, rows 10–20 | Main gathering area; place the five-hollow altar and Devil's Die where accessible without obstructing movement. Not drawn on the map: place a token at column 16, row 17. The chandelier hangs over column 16, row 14; it is overhead and blocks nothing. |
+| West staircase | columns 4–9, rows 13–16 | The fluted panel on the west wall; it reads as a short flight seen from the side. Its end stands on the floor at columns 8–9, rows 13–16. Alistair's initial position is beside it at column 10, row 14, Shadeclaw nearby at column 10, row 15. |
+| East wall / portrait area | portraits at columns 26–28, rows 6–9, rows 13–16 (the oval) and rows 19–21 | Grandfather Clock marker and recurring portrait clues. The clock is not drawn on the map: place a token at column 23, row 14, under the oval portrait. Two more portraits hang on the west wall at columns 3–5, rows 7–9 and rows 19–21. |
+| Near entry or a side table | column 19, row 21 | TRICK or TREAT bowl marker. Not drawn on the map: place a token here. |
+| Perimeter walls | the floor edge: columns 8 and 23, rows 8 and 22 | Numbered portal markers, five to a side, or a separate door-selection handout; the corresponding portal manifests when rolled. No door is drawn on the map. |
+| North opening | columns 15–17, rows 6–7 | A pale gap in the north wall behind the chandelier chain. Scenery; not a way out. |
+| Stone block | columns 10–12, row 7 | A carved block at the north-west edge of the floor. Scenery. |
+| Dark stair well | columns 12–14, rows 23–25 | A shadowed drop left of the south stairs. Not a way out. |
+| East dark panel | columns 24–25, rows 18–21 | Wall art; not a door. |
+
+Picture check: the read-aloud speaks of black-and-white tiles; the map shows pale grey diamond tiles with dark gaps. The read-aloud puts the butler "on the staircase"; that is the west staircase above. The chandelier lights the whole floor; two small candles burn on the north wall at column 10, row 5 and column 21, row 5.
 
 These are suggested placements, not alterations to the original artwork. Do not require players to navigate an invented corridor to reach the doors.
 
@@ -88,7 +97,7 @@ Use these objects as interactive points; allow inspection without a mandatory ro
 
 | Object | What Alistair can explain |
 |---|---|
-| Front door | "It will open at dawn, if you have defeated the master." |
+| Front door (columns 14–18, row 28) | "It will open at dawn, if you have defeated the master." It is locked until then. |
 | Twenty numbered doors | "Each leads to a creature that carries an Essence." |
 | Grandfather Clock | "Every expedition round costs half an hour, whether you return with an Essence or not. By midnight, you must summon the master with five different bottled Essences. Destroy him before dawn, or the house will claim you forever." |
 | Five-hollow altar | "Five different bottled Essences will wake the master." |
@@ -213,7 +222,7 @@ Follow [[Storyline]] for the five ordered revelations and Alistair's responses. 
 >
 > *Turn it down:* At midnight five lights gather above the altar, forming Umbraeth. Your vials remain with you.
 
-Stage Umbraeth at the altar on this same 00 Start entrance map, using the original artwork and token. Choose accessible positions with the DM; do not prescribe exact squares. Explain the existing bottle suppression tactic and lighting, then begin ordinary initiative, following [[Umbraeth Final Encounter]] for phases, Alistair's trust-dependent participation and Shadeclaw's one final sacrifice. No new mechanical effect is attached to the toll.
+Stage Umbraeth at the altar (column 16, row 17 on the central rug) on this same 00 Start entrance map, using the original artwork and token. Choose accessible positions with the DM; do not prescribe exact squares. Explain the existing bottle suppression tactic and lighting, then begin ordinary initiative, following [[Umbraeth Final Encounter]] for phases, Alistair's trust-dependent participation and Shadeclaw's one final sacrifice. No new mechanical effect is attached to the toll.
 
 **Owner decision pending:** the proposed twelve-round dawn countdown, the exact recharge interpretation of once-per-day Essence powers at midnight, and exact final-fight placements. Keep the existing narrative dawn deadline and resource rules; no automatic countdown or recharge is introduced here.
 
@@ -227,7 +236,7 @@ Stage Umbraeth at the altar on this same 00 Start entrance map, using the origin
 - [ ] Essences, clues, levels, rewards, rest and clock reconciled after return.
 - [ ] At five unique bottled Essences, prepare for midnight; at midnight summon or resolve permanent failure.
 
-Size: 30 x 30 squares
+Size: 30 x 28 squares
 
 ## Tokens on this page
 
