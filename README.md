@@ -252,6 +252,7 @@ Continuous integration runs the Node suite on Node 22 and 24 (and 26, not yet re
 - [Local AI walkthrough](docs/local-ai-walkthrough.md)
 - Map Builder: [guide](docs/map-builder-guide.md), [your first room](docs/map-builder-first-room.md), [two real lair layouts](docs/map-builder-real-lairs.md), [browser test plan](docs/map-builder-test-plan.md), [map configuration](docs/map-configuration.md), [map grid](docs/map-grid.md), [vision engine](docs/vision-engine.md)
 - Rules: [rules engine modules](docs/engine-modules.md), [rules catalog](docs/rules-catalog.md), [content catalog](docs/content-catalog.md), [character and companion builders](docs/character-and-companion-builders.md), [derived sheet](docs/derive-sheet.md), [effects](docs/effects-engine.md), [abilities](docs/ability-engine.md), [races](docs/race-engine.md), [classes](docs/class-engine.md), [subclasses](docs/subclass-engine.md), [multiclassing](docs/multiclass-engine.md), [backgrounds](docs/background-engine.md)
+- [System acceptance plan](docs/system-acceptance-plan.md): performance, security, browser and connectivity targets and baselines (`node --test --test-concurrency=1 app/tests/performance/*.test.js`, and the same for `security`)
 - [Roadmap](docs/roadmap.md)
 
 ## License
