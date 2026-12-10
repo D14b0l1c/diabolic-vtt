@@ -1546,7 +1546,7 @@ function page(srv, role, storage) {
   $("#mapEditor").contains = el => !!el && el !== svg;
   const button = data => Object.assign(element("BUTTON"), { dataset: data });
   $("#mapEditorTools").kids = ["select", "wall", "room", "door", "window", "light", "area", "delete", "opening"].map(tool => button({ tool }));
-  $("#mapEditorSelection").kids = [["convert", "wall"], ["convert", "door"], ["convert", "window"], ["split"], ["splitWindow"], ["door"], ["delete"], ["duplicate"], ["splitCrossings"]].map(([action, kind]) => button(kind ? { action, kind } : { action }));
+  $("#mapEditorSelection").kids = [["convert", "wall"], ["convert", "door"], ["convert", "window"], ["split"], ["splitWindow"], ["door"], ["delete"], ["duplicate"], ["splitCrossings"], ["joinEndpoints"]].map(([action, kind]) => button(kind ? { action, kind } : { action }));
   const svg = element("svg");
   const document = { activeElement: null, listeners: {}, createElementNS: (ns, tag) => { assert.equal(ns, "http://www.w3.org/2000/svg"); assert.equal(tag, "svg"); return svg; },
     addEventListener(type, fn) { (document.listeners[type] = document.listeners[type] || []).push(fn); } };
@@ -1707,7 +1707,7 @@ test("the DM's page: door markers in play, then the editor from button to save, 
   assert.deepEqual(plain(p.panel.session.S.doc.current.vision.lights), [{ position: { x: 0.325, y: 0.65 }, brightFeet: 15, dimFeet: 30 }]);
   assert.equal(p.part("Selection").hidden, false); assert.equal(p.part("Selected").textContent, "Light selected");
   assert.equal(p.part("LightFields").hidden, false); assert.equal(p.part("SelDim").value, "30");
-  assert.deepEqual(p.part("Selection").kids.map(b => b.hidden), [true, true, true, true, true, true, false, false, true], "a light offers Delete and Duplicate");
+  assert.deepEqual(p.part("Selection").kids.map(b => b.hidden), [true, true, true, true, true, true, false, false, true, true], "a light offers Delete and Duplicate");
   p.part("SelBright").value = "5"; p.part("SelDim").value = "10"; p.part("SelDim").onchange();
   assert.equal(p.panel.session.S.doc.current.vision.lights[0].dimFeet, 10);
   p.part("Ambient").onchange({ target: { value: "dim" } });
@@ -1721,7 +1721,7 @@ test("the DM's page: door markers in play, then the editor from button to save, 
   fire(p.part("Tools"), "click", { target: { closest: () => p.part("Tools").kids[0] } });
   fire(p.svg, "pointerdown", scr(330, 101)); fire(p.svg, "pointerup", scr(330, 101));
   assert.equal(p.part("Selected").textContent, "Wall selected");
-  assert.deepEqual(p.part("Selection").kids.map(b => b.hidden), [true, false, false, false, false, true, false, false, false]);
+  assert.deepEqual(p.part("Selection").kids.map(b => b.hidden), [true, false, false, false, false, true, false, false, false, true]);
   fire(p.part("Selection"), "click", { target: { closest: () => p.part("Selection").kids[3] } });
   assert.equal(p.part("Selected").textContent, "Door selected (closed)");
   assert.equal(p.part("Selection").kids[5].textContent, "Open this door");
@@ -2945,4 +2945,53 @@ test("browser continuous opening controls cut repeatedly and Escape returns to S
  for(const clientX of [360,560]){fire(p.svg,"pointerdown",{clientX,clientY:130});fire(p.svg,"pointerup",{clientX,clientY:130});}
  assert.equal(vision(p.panel.session.S).windows.length,2);assert.equal(p.panel.session.S.doc.past.length,2);
  p.panel.dispatch({type:"escape"});assert.equal(p.panel.session.S.ui.tool,"select");
+});
+
+// Join endpoints uses picture pixels, not normalized distance or the snap mode.
+test("join endpoints preserves wall properties and selection in one undo step",()=>{
+ const env=room(1000,500,{squareSizePx:50,offsetXPx:0,offsetYPx:0});
+ const walls=[{a:{x:.1,y:.2},b:{x:.4,y:.4},blocksMovement:false,blocks:"left"},{a:{x:.43,y:.46},b:{x:.8,y:.8},blocksSight:false}];
+ const base=fresh(URL_START,{version:1,map:URL_START,vision:{ambient:"bright",walls,doors:[],windows:[],lights:[]},doorIds:[],lightIds:[]});
+ const S=send(base,env,{type:"selectAll"}),T=send(S,env,{type:"joinEndpoints"});
+ assert.equal(Editor.panelModel(S).selection.canJoinEndpoints,true);
+ assert.equal(T.doc.past.length,1);
+ const mid={x:(.4+.43)/2,y:(.4+.46)/2};
+ assert.deepEqual(vision(T).walls,[{...vision(S).walls[0],b:mid},{...vision(S).walls[1],a:mid}]);
+ assert.deepEqual(T.ui.selection,S.ui.selection);
+ const U=send(T,env,{type:"undo"});
+ assert.equal(U.doc.current,S.doc.current);assert.deepEqual(U.ui.selection,S.ui.selection);
+ assert.equal(send(U,env,{type:"redo"}).doc.current,T.doc.current);
+ assert.equal(send(T,env,{type:"joinEndpoints"}).doc,T.doc);
+});
+test("join endpoints refuses missing, ambiguous, opening-bound and short pairs atomically",()=>{
+ const env=room(1000,500,{squareSizePx:50,offsetXPx:0,offsetYPx:0});
+ const line=(a,b,y=.5)=>({a:{x:a/1000,y},b:{x:b/1000,y}});
+ const cases=[
+  {walls:[line(100,300),line(351,700)],message:/No distinct pair/},
+  {walls:[line(100,300),line(300,700)],message:/No distinct pair/},
+  {walls:[line(100,300),line(330,700),line(340,900,.54)],message:/More than one pair/},
+  {walls:[line(100,300),line(330,700)],doors:[{...line(300,330),state:"closed"}],message:/door or window/},
+  {walls:[line(100,300),line(330,700)],windows:[line(315,320)],message:/door or window/},
+  {walls:[line(330,320),line(330,700)],message:/shorter than the minimum/}
+ ];
+ for(const c of cases){
+  const base=fresh(URL_START,{version:1,map:URL_START,vision:{ambient:"bright",walls:c.walls,doors:c.doors||[],windows:c.windows||[],lights:[]},doorIds:c.doors?["door-1"]:[],lightIds:[]});
+  const S={doc:base.doc,ui:{...base.ui,selection:{kind:"group",refs:c.walls.map((_,index)=>({kind:"wall",index}))}}};
+  const T=send(S,env,{type:"joinEndpoints"});
+  assert.equal(T.doc,S.doc);assert.equal(Editor.dirty(T),false);assert.match(Editor.status(T).warning,c.message);
+ }
+});
+test("browser Join endpoints is shown for wall groups only and dispatches one edit",async()=>{
+ const e=groupSetup();
+ e.vision.walls=[{a:{x:.1,y:.4},b:{x:.4,y:.4}},{a:{x:.43,y:.4},b:{x:.8,y:.4}}];
+ e.vision.doors=[];e.doorIds=[];e.vision.windows=[];
+ const p=page(server(e),"dm");p.part("Open").onclick();await settle();
+ const button=p.part("Selection").kids.find(b=>b.dataset.action==="joinEndpoints");
+ p.panel.dispatch({type:"find",value:"Wall 1"});assert.equal(button.hidden,true);
+ p.panel.dispatch({type:"selectAll"});assert.equal(button.hidden,true); // group also contains a light
+ p.panel.dispatch({type:"visibility",kind:"light",show:false});assert.equal(button.hidden,false);
+ const before=p.panel.session.S.doc;
+ fire(p.part("Selection"),"click",{target:{closest:()=>button}});
+ assert.equal(p.panel.session.S.doc.past.length,before.past.length+1);
+ p.part("Undo").onclick();assert.equal(p.panel.session.S.doc.current,before.current);
 });
