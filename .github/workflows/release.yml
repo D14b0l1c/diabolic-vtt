@@ -67,7 +67,7 @@ jobs:
         with:
           node-version: "24"
       - name: Build the image (local only, never pushed)
-        run: docker build --pull --build-arg APP_VERSION="$VERSION" -t "$IMAGE" app
+        run: docker build --pull --build-arg APP_VERSION="$VERSION" --build-arg GIT_COMMIT=${GITHUB_SHA::12} -t "$IMAGE" app
       - name: Start a throwaway container
         run: >-
           docker run -d --name "$CONTAINER"
