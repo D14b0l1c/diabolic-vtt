@@ -1,5 +1,6 @@
 ---
 status: approved (official village structure)
+visibility: dm-only
 ---
 
 # Winter Wonderland — Village Layout
@@ -36,6 +37,14 @@ The sacred central hub of Winter Wonderland:
 - **Inner star roads:** major roads run between the districts and toward the center, forming the star inside the circle.
 
 The North Pole is at once a working village, a sacred magical diagram, and part of the summoning design. A late-campaign reveal: the players realize the village itself is ritual geometry.
+
+## The Pentacle Prison — DM only
+
+Morvanna cast a binding spell using the village's existing pentacle-shaped magical architecture. The outer circle now forms a one-way prison: anything may enter, but nothing may leave while the spell remains active. The inner star channels the binding through the village's magical infrastructure; the five elemental landmarks and central Sanctum connect that network.
+
+Eldrivar could summon adventurers from other realms into the Sanctum because inward passage is permitted. Walking out, teleporting outside, planar travel out and summoning anything out cannot bypass the barrier. Teleporting entirely within the village remains possible, subject to ordinary spell requirements. The heroes can explore freely within the boundary where other local obstacles permit.
+
+Reveal only the fact of imprisonment and the need to find a way out. Morvanna's deliberate exploitation of the pentacle remains DM-only. The exact release condition and whether her domain lies within the barrier remain open; see [[DM Guide]].
 
 ## Maps
 

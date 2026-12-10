@@ -13,6 +13,8 @@ A spoiler-free introduction and play reference for D&D 5e (2014). Your DM will p
 
 Christmas is approaching, but Santa has vanished. In a snow-covered village far from your home, an elderly elf has spent the last of his magic calling adventurers from different realms. You arrive among unfamiliar companions in a chamber lit by five glowing points. The elf asks for your help: the village's magic is fading, and Christmas is in danger.
 
+You soon discover that you are trapped within Winter Wonderland. In addition to helping the village, you must find a way out.
+
 Explore, investigate, cooperate and discover what has happened. This adventure rewards curiosity and learning as well as combat. You do not need to know the history of the village before arriving.
 
 ## 02 — What You Need to Play
