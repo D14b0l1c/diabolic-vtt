@@ -1,0 +1,115 @@
+# Local AI (optional): Ollama setup walkthrough
+
+Diabolic VTT can connect to an [Ollama](https://hub.docker.com/r/ollama/ollama) service running on your own computer or home lab. This increment is a setup and verification walkthrough for the DM: start the service, check the connection, download a model, see the installed models and run a test prompt. Normal gameplay never needs AI, and the game works the same with the feature off.
+
+- [Official Ollama Docker image](https://hub.docker.com/r/ollama/ollama)
+- [Ollama model library](https://ollama.com/library)
+
+## What it does and does not do
+
+- **DM only.** The **Local AI (optional)** block sits in the DM's area of the Party tab. Players' screens never show it, the server refuses its requests from anyone but the connected DM, and nothing about it is broadcast to players.
+- **Nothing from the game is sent.** The only text that reaches the model is what the DM types into the step 5 test box. No game state, hidden content, character sheets, chat or secrets are sent. Campaign writing, map and token generation are future work.
+- **Never in the way.** Every call to Ollama is asynchronous and time-limited. If Ollama is absent, slow or failing, the walkthrough shows the problem and the game carries on.
+- **Off by default.** Without `OLLAMA_URL` the feature is off and the `ollama` service is not started.
+
+## Before you start: hardware
+
+| | Guidance |
+|---|---|
+| **CPU only** | Works on any recent x86-64 or ARM computer. Small models (1B to 8B parameters) answer in seconds to a minute; larger ones can take several minutes per answer. The first prompt after starting also loads the model into memory, which is the slowest. |
+| **GPU** | Much faster. NVIDIA GPUs need the NVIDIA Container Toolkit on the host and a GPU reservation added to the `ollama` service; AMD GPUs need the `ollama/ollama:rocm` image and device mappings. See the Ollama Docker image page for the host-specific steps. Apple Silicon GPUs are not available inside Docker; Docker on a Mac runs Ollama on the CPU. |
+| **Memory (RAM or VRAM)** | Roughly the model's download size plus 1 to 2 GB. An 8B model such as `qwen3:8b` (about 5 GB) wants 8 GB free; a 3B model about 4 GB; a 1B model about 2 GB. If memory is short, pick a smaller model. |
+| **Disk** | Each model takes its download size on disk (1 to 10 GB for small and medium models) in the `diabolic-ollama-models` volume, plus about 4 GB for the Ollama image. |
+| **Internet** | Needed once, to download the image and each model. After that everything runs offline. |
+
+The default model in the walkthrough is `qwen3:8b`. On a small computer try `qwen3:1.7b` or `llama3.2:3b` instead.
+
+## Step by step
+
+### 1. Start the service
+
+On the computer that runs the tabletop, create (or edit) the `.env` file next to `docker-compose.yml` and add:
+
+```
+OLLAMA_URL=http://ollama:11434
+```
+
+Then start the tabletop together with Ollama:
+
+```sh
+docker compose --profile halloween --profile local-ai up -d --build
+```
+
+`http://ollama:11434` is the service's address inside the compose network. No host port is published, so Ollama is reachable only by the tabletop container. The walkthrough shows both lines with **Copy** buttons.
+
+Without the `.env` line the tabletop starts with the feature off, even if the `ollama` service is running. Without `--profile local-ai` the `ollama` service is not started.
+
+### 2. Check the connection
+
+Join as DM, open **Party > Local AI (optional)** and press **Check connection** (it also runs when you open the block). A tick and "Connected to Ollama *version*" mean the tabletop can reach the service. Steps 1 and 2 tick together, because a running service is only visible once the tabletop can reach it.
+
+### 3. Download a model
+
+Type a model name from the [model library](https://ollama.com/library) (the box starts with `qwen3:8b`) and press **Pull**. The download runs in the Ollama container; the step shows its progress and ticks when the model is installed. You can close the block and come back; the download carries on. Only one download runs at a time.
+
+From a terminal, the same thing is:
+
+```sh
+docker compose exec ollama ollama pull qwen3:8b
+```
+
+### 4. Installed models
+
+Lists the models Ollama has, with their sizes. **Use** puts a model's name in the box used by steps 3 and 5. The step ticks once at least one model is installed.
+
+### 5. Test a prompt
+
+Type a short prompt and press **Run test**. The answer appears with the time it took. A tick here means the whole chain works: tabletop, network, Ollama and the model. The first answer after a model is loaded is the slowest.
+
+## How to verify from a terminal
+
+```sh
+docker compose --profile halloween --profile local-ai ps           # both services running
+docker compose exec ollama ollama list                             # installed models
+docker compose exec diabolic-halloween printenv OLLAMA_URL         # http://ollama:11434
+docker compose logs --tail 50 ollama                               # what Ollama is doing
+```
+
+## Troubleshooting
+
+| What the step says | What to do |
+|---|---|
+| **Not configured** | `OLLAMA_URL` is empty for the tabletop. Add the `.env` line from step 1 and run the step 1 command again (the tabletop container must be recreated to see it). |
+| **Not a valid address** | `OLLAMA_URL` must start with `http://` or `https://`, for example `http://ollama:11434`. |
+| **Cannot reach Ollama** | The `ollama` container is not running, or the services were started from different compose projects. Check `docker compose ps`; start both with the step 1 command. |
+| **Did not answer in time** | Ollama is still starting, loading a model, or busy with a download. Wait a minute and check again. On CPU, large models may exceed the test timeout; try a smaller model. |
+| **Model not installed** | The model name is not installed (step 5) or does not exist in the library (step 3). Check the spelling, including the tag after `:`, and download it in step 3. |
+| **Already running** | A download or a test prompt is in progress. Wait for it to finish. |
+| **Download stops or fails** | Check free disk space and the internet connection, then press **Pull** again; Ollama resumes partial downloads. |
+
+### Timeouts
+
+The tabletop service reads these optional settings (milliseconds):
+
+| Variable | Default | Used for |
+|---|---|---|
+| `OLLAMA_STATUS_TIMEOUT_MS` | 3000 | Check connection (version and model list) |
+| `OLLAMA_GENERATE_TIMEOUT_MS` | 120000 | One test prompt |
+| `OLLAMA_PULL_IDLE_TIMEOUT_MS` | 120000 | A download that sends no progress for this long is stopped |
+
+## Privacy
+
+- Ollama runs on your own computer or LAN. Prompts and answers do not leave it; the service is started with `OLLAMA_NO_CLOUD=1`, so it does not use cloud models.
+- The only internet traffic is downloading the image and the models you choose.
+- Players never see the walkthrough, the prompts or the answers. The routes answer only the connected DM's screen and nothing is broadcast.
+- The DM role works on the honor system (anyone can join as DM), so anyone who can open the tabletop as DM can use this walkthrough. Run it only on a network you trust.
+
+## Keeping and removing models
+
+Models live in the `diabolic-ollama-models` volume and survive restarts and rebuilds. `docker compose down -v` deletes volumes, including the models and the game state; avoid `-v` if you want to keep them. To remove one model:
+
+```sh
+docker compose exec ollama ollama rm qwen3:8b
+```
+
+To turn the feature off, remove the `OLLAMA_URL` line from `.env` and start without `--profile local-ai`.
