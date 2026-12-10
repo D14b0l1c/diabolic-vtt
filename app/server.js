@@ -38,6 +38,8 @@ const CONTENT = path.resolve(process.env.CONTENT_DIR || "/content"); // campaign
 const DATA = path.resolve(process.env.DATA_DIR || "/data");          // live game state (volume)
 const CLIENT = path.join(__dirname, "client");
 const TITLE = process.env.GAME_TITLE || "Diabolic VTT";
+// The version GET /api/version reports: APP_VERSION (the image build sets it), else "dev".
+const APP_VERSION = String(process.env.APP_VERSION || "").trim().slice(0, 80) || "dev";
 const UPLOADS = path.join(DATA, "uploads");
 const MAP_UPLOADS = path.join(DATA, "map-uploads");
 const MAP_CONFIGS = path.join(DATA, "map-configs");
@@ -51,6 +53,7 @@ const MAP_NAMES = path.join(DATA, "map-names.json");
 let mapNames = {};
 try { mapNames = JSON.parse(fs.readFileSync(MAP_NAMES, "utf8")); } catch {}
 const STATE_FILE = path.join(DATA, "state.json");
+const BACKUPS = path.join(DATA, "backups"); // the DM's saved-game backups (/api/v1/game/backups)
 const PROFILES = path.join(__dirname, "monster-profiles");
 const SRD = path.join(__dirname, "catalogs", "srd-5.1"); // System Reference Document 5.1 (CC BY 4.0): the free rules and catalogs
 const BOOKS = path.resolve(process.env.BOOKS_DIR || "/books"); // optional read-only rulebook PDFs (never in the repo)
@@ -59,6 +62,7 @@ const localAi = LocalAi.create({ env: process.env });
 fs.mkdirSync(UPLOADS, { recursive: true });
 fs.mkdirSync(MAP_UPLOADS, { recursive: true });
 fs.mkdirSync(MAP_CONFIGS, { recursive: true });
+fs.mkdirSync(BACKUPS, { recursive: true });
 
 const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css",
   ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webp": "image/webp", ".gif": "image/gif",
@@ -244,6 +248,8 @@ let state = { visionEnabled: {}, revealAreas: {}, map: null, tokens: [], chat: [
   roomLightState: {}, // map URL -> extinguished saved light IDs; never part of a room setup
   carriedLights: {}, // the light each hero carries: hero sheet id -> a key of engine/carried-light.js sources(); no entry: none
   campaign: { round: 0, trust: 0, essences: [], clues: [false, false, false, false, false], lockL: null } };
+// a new, empty game; a saved game is laid over one of these (adoptStored)
+const GAME_START = JSON.stringify(state), freshGame = () => JSON.parse(GAME_START);
 // The saved game. No file yet: a new game. A file that cannot be read as a game (cut short by a full disk or a power cut, or
 // not a game at all) is never overwritten: it is set aside as state.corrupt-<time>.json for repair by hand, the reason is
 // logged, and the game starts empty. If it cannot even be set aside the server stops rather than save over it.
@@ -269,8 +275,12 @@ function setAsideState(reason) {
     "\nIt was kept as " + aside + " and the game starts EMPTY.\nTo get the game back: stop the server, repair that file (or take a backup) and put it back as state.json.\n");
   return null;
 }
-{
-  const stored = loadState(), fresh = JSON.parse(JSON.stringify(state));
+// A saved game (from state.json at start, or a backup being restored) becomes the game: laid over a new one, and every part
+// checked and repaired the same way. warn: told what was left out. The steps after this one (loadExplored, cleanStoredMarks,
+// repairPictures, healSheet and repairBuilt, reconcileRoomStates, restoreLedger) finish the job; adoptGame runs them all in order.
+function adoptStored(stored, warn) {
+  const fresh = freshGame();
+  state = freshGame();
   if (stored) {
     state = Object.assign(state, stored);
     // a part of the wrong kind (a list where a table belongs, or nothing at all) is replaced by an empty one, so the start-up cannot fail on it
@@ -280,13 +290,12 @@ function setAsideState(reason) {
     }
     state.tokens = state.tokens.filter(t => t && typeof t === "object"); state.sheets = state.sheets.filter(s => s && typeof s === "object");
   }
-}
 if (!state.visionEnabled || typeof state.visionEnabled !== "object" || Array.isArray(state.visionEnabled)) state.visionEnabled = {};
 // The areas the DM revealed or hid by hand: map url -> list of patches (engine/reveal-areas.js). A list that cannot be read
 // is left out and said; a save from before this has none.
 for (const [url, list] of Object.entries(state.revealAreas)) {
   try { const kept = RevealAreas.validate(list); if (kept.length) state.revealAreas[url] = kept; else delete state.revealAreas[url]; }
-  catch (e) { delete state.revealAreas[url]; console.warn("Saved hand-made areas for " + url + " could not be used and were left out. " + e.message); }
+  catch (e) { delete state.revealAreas[url]; warn("Saved hand-made areas for " + url + " could not be used and were left out. " + e.message); }
 }
 if (!state.map) { const m = catalog().maps[0]; state.map = m ? m.url : null; }
 state.tokens.forEach(t => { if (!t.map) t.map = state.map; });
@@ -297,26 +306,30 @@ for (const room of catalog().maps) {
   const visit = state.visits[room.name];
   if (visit && visit.open === undefined) visit.open = state.sheets.some(sh => !sh.role && sh.room === room.url);
 }
-const validMap = u => catalog().maps.some(m => m.url === u);
 state.roomLightState=RoomLightState.cleanStored(state.roomLightState);
 state.darknessDoorState=Object.fromEntries(Object.entries(state.darknessDoorState||{}).filter(([url])=>validMap(url)));
 state.liftedExitSeals=Object.fromEntries(Object.entries(state.liftedExitSeals||{}).filter(([url,v])=>v===true&&validMap(url)));
+}
+adoptStored(loadState(), m => console.warn(m));
+function validMap(u) { return catalog().maps.some(m => m.url === u); }
 // What each hero has explored: map url -> hero sheet id -> the squares that hero has seen there (engine/exploration-store.js).
 // It is saved with the game under the one key "exploration", and only while there is something in it. Kept beside state, not
 // in it: the store is replaced as a whole, never changed in place. From the saved game only entries for a map and a hero that
 // still exist are taken; anything else, and anything that cannot be read, is left out and said once. A save from before
 // this has no such key: nothing is explored yet.
-let explored = ExplorationStore.reset();
-{
+function loadExplored(warn) {
   const kept = state.exploration; delete state.exploration;
   try {
-    explored = ExplorationStore.create(kept, { maps: catalog().maps.map(m => m.url), heroIds: state.sheets.filter(s => !s.role && typeof s.id === "string").map(s => s.id) });
-    if (explored.warnings.length) console.warn("Saved exploration: " + explored.warnings.length + " part(s) could not be used and were left out. " + explored.warnings.slice(0, 5).join("; "));
-  } catch (e) { console.warn("Saved exploration could not be used and was left out. " + e.message); }
+    const store = ExplorationStore.create(kept, { maps: catalog().maps.map(m => m.url), heroIds: state.sheets.filter(s => !s.role && typeof s.id === "string").map(s => s.id) });
+    if (store.warnings.length) warn("Saved exploration: " + store.warnings.length + " part(s) could not be used and were left out. " + store.warnings.slice(0, 5).join("; "));
+    return store;
+  } catch (e) { warn("Saved exploration could not be used and was left out. " + e.message); return ExplorationStore.reset(); }
 }
+let explored = loadExplored(m => console.warn(m));
 // Map pins: the notes the DM sticks on a map (engine/map-pins.js). state.pins: map url -> that map's pins, 100 at most, saved
 // with the game. The key is there only while some map has a pin, so a game without pins is saved exactly as it was before
 // there were any. A saved list the module cannot read is left out and said once; the rest is kept.
+function cleanStoredMarks(warn) {
 if (state.pins !== undefined) {
   const kept = {}; let left = 0;
   if (state.pins && typeof state.pins === "object" && !Array.isArray(state.pins)) {
@@ -324,9 +337,12 @@ if (state.pins !== undefined) {
       try { if (!url.startsWith("/")) throw null; const pins = MapPins.validate(list); if (pins.length) kept[url] = pins; } catch { left++; }
     }
   } else left++;
-  if (left) console.warn("Saved map pins: " + left + " part(s) could not be used and were left out.");
+  if (left) warn("Saved map pins: " + left + " part(s) could not be used and were left out.");
   if (Object.keys(kept).length) state.pins = kept; else delete state.pins;
 }
+cleanStoredDrawings(warn);
+}
+cleanStoredMarks(m => console.warn(m));
 const pinsOf = url => (state.pins && typeof url === "string" && Object.hasOwn(state.pins, url) && state.pins[url]) || [];
 function setPins(url, list) {
   if (list.length) (state.pins = state.pins || {})[url] = list;
@@ -335,6 +351,7 @@ function setPins(url, list) {
 // Sketches: the lines, shapes and labels the DM draws on a map during play (engine/map-drawings.js). state.drawings: map url ->
 // that map's sketches, 200 at most, saved with the game and kept as the pins are: the key is there only while some map has a
 // sketch, and a saved list the module cannot read is left out and said once.
+function cleanStoredDrawings(warn) {
 if (state.drawings !== undefined) {
   const kept = {}; let left = 0;
   if (state.drawings && typeof state.drawings === "object" && !Array.isArray(state.drawings)) {
@@ -342,8 +359,9 @@ if (state.drawings !== undefined) {
       try { if (!url.startsWith("/")) throw null; const drawings = MapDrawings.validate(list); if (drawings.length) kept[url] = drawings; } catch { left++; }
     }
   } else left++;
-  if (left) console.warn("Saved map sketches: " + left + " part(s) could not be used and were left out.");
+  if (left) warn("Saved map sketches: " + left + " part(s) could not be used and were left out.");
   if (Object.keys(kept).length) state.drawings = kept; else delete state.drawings;
+}
 }
 const drawingsOf = url => (state.drawings && typeof url === "string" && Object.hasOwn(state.drawings, url) && state.drawings[url]) || [];
 function setDrawings(url, list) {
@@ -364,8 +382,8 @@ function forgetExplored(map, heroId) {
 }
 // the game as it is written to disk
 // Movement history is server-private, saved atomically with initiative.
-combatMovement.restore(state,state.movementLedger);
-delete state.movementLedger;
+function restoreLedger(mover) { mover.restore(state,state.movementLedger); delete state.movementLedger; }
+restoreLedger(combatMovement);
 const stateText = () => {
   const movementLedger=combatMovement.snapshot(state);
   return JSON.stringify({...state,...(Object.keys(explored.maps).length?{exploration:ExplorationStore.toJSON(explored)}:{}),...(movementLedger.length?{movementLedger}:{})});
@@ -374,7 +392,8 @@ const stateText = () => {
 const letterUrl = PictureUrl.letterUrl;
 // Pictures saved before addresses were checked (engine/picture-url.js): a token whose picture is not one the tabletop serves
 // gets a lettered one; a sheet's is cleared with the other repairs below (healSheet). Good pictures are left exactly as saved.
-state.tokens.forEach(t => { if (!PictureUrl.pictureUrl(t.url)) t.url = letterUrl(t.name); });
+function repairPictures() { state.tokens.forEach(t => { if (!PictureUrl.pictureUrl(t.url)) t.url = letterUrl(t.name); }); }
+repairPictures();
 const heroUrl = sh => sh.token || letterUrl(sh.name);
 let sceneCache = { at: 0, rooms: {} };
 function roomScenes() { // optional campaign data, re-read at most every 5 s
@@ -419,7 +438,14 @@ let saveTimer = null;
 // The game is always written to a second file first and then put in the place of state.json in one step, so a crash or a full
 // disk in the middle of a save leaves the previous save whole. save() writes a moment later (many actions arrive together);
 // save(true) writes now and lets a failure reach the caller. A later save that fails is logged and tried again.
+// How the last save went, for GET /api/health: memory only. No save yet in this run counts as fine.
+const saveHealth = { ok: true, at: null, error: null };
 function writeState() {
+  try { writeStateFile(); }
+  catch (e) { Object.assign(saveHealth, { ok: false, error: e.message }); throw e; }
+  Object.assign(saveHealth, { ok: true, at: new Date().toISOString(), error: null });
+}
+function writeStateFile() {
   const tmp = STATE_FILE + ".tmp";
   fs.writeFileSync(tmp, stateText());
   // On Windows the swap is refused for as long as another program (a backup, a virus scanner) has state.json open: try again at once
@@ -1315,6 +1341,10 @@ function healSheet(sh) {
   if (sh.token && !require("./engine/picture-url.js").pictureUrl(sh.token)) sh.token = ""; // a picture address from before they were checked
   return sh;
 }
+// A stored sheet with a build is worked out again (BuildSheet.repairStored); one that cannot be is left as stored and said.
+function repairBuilt(sh, warn) {
+  if (sh && sh.build) { try { BuildSheet.repairStored(sh, deriveCatalogs); } catch (e) { warn("sheet not derived again:", sh.id, e.message); } }
+}
 
 // ---------- scaling (Lair Scaling / Umbraeth Scaling) ----------
 // L = highest active hero level; frozen for an expedition round once the Devil's Die is rolled (unfrozen when the clock strikes)
@@ -1328,7 +1358,7 @@ state.sheets.forEach(healSheet); // sheets loaded from the state file: repair an
 // A sheet with a build that was saved before the bonus of each roll was stored with it (sheet.rolls), or before the build was
 // checked as it is now (BuildSheet.repairStored): cleaned and worked out again now, so the hero panel and the initiative tracker
 // use the derived numbers from the first roll. One that cannot be is left as stored.
-state.sheets.forEach(sh => { if (sh && sh.build) { try { BuildSheet.repairStored(sh, deriveCatalogs); } catch (e) { console.error("sheet not derived again:", sh.id, e.message); } } });
+state.sheets.forEach(sh => repairBuilt(sh, (...m) => console.error(...m)));
 
 // lair note -> its d6 twist table (rows like "| 1-2 | **Name:** effect |")
 function lairTwists(lairUrl) {
@@ -2796,6 +2826,38 @@ function route(req, res, url, p) {
   if (p === "/favicon.ico") { res.writeHead(204, { "Cache-Control": "public, max-age=86400" }); return res.end(); } // no icon: an empty answer, not a 404
   // the name for somebody who joins without typing one: "Adventurer", then "Adventurer 2", "Adventurer 3"...
   if (p === "/api/guest-name") { res.writeHead(200, { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" }); return res.end(guestName()); }
+  // Is the server well (for a container health check, or a look before the session): no sign-in. 503 while the game cannot be saved.
+  if (p === "/api/health") {
+    let writable = true;
+    try { fs.accessSync(DATA, fs.constants.W_OK); } catch { writable = false; }
+    const ok = saveHealth.ok && writable;
+    res.writeHead(ok ? 200 : 503, { "Content-Type": "application/json", "Cache-Control": "no-store" });
+    return res.end(JSON.stringify({ ok, uptimeS: Math.round(process.uptime()), clients: clients.size, dmConnected: [...clients].some(c => c.dm),
+      lastSaveOk: saveHealth.ok, lastSaveAt: saveHealth.at, ...(writable ? {} : { dataWritable: false }) }));
+  }
+  if (p === "/api/version") {
+    res.writeHead(200, { "Content-Type": "application/json", "Cache-Control": "no-store" });
+    return res.end(JSON.stringify({ app: "diabolic-vtt", version: APP_VERSION, api: "1", node: process.version, campaign: TITLE }));
+  }
+  // Saved-game backups (DM connection only): list, back up now, import a file, download one, restore one.
+  if (p === "/api/v1/game/backups" || p.startsWith("/api/v1/game/backups/")) return backupRoute(req, res, p);
+  // The game as it is now, read only (DM connection only): view=dm the whole game with exploration; view=player exactly the
+  // state message a player's screen is sent, for the hero given (none: the table's view). Nothing is recorded or saved.
+  if (p === "/api/v1/game/state") {
+    if (!mapDM(req)) return v1Error(res, 403, "DM_REQUIRED", "DM connection required");
+    if (req.method !== "GET") return v1Error(res, 405, "METHOD_NOT_ALLOWED", "Use GET.");
+    const view = url.searchParams.get("view") || "dm", heroId = url.searchParams.get("hero");
+    if (view === "dm") return v1Json(res, 200, { ...state, exploration: ExplorationStore.toJSON(explored) });
+    if (view !== "player") return v1Error(res, 400, "BAD_VIEW", "view is dm or player.");
+    let hero = null;
+    if (heroId !== null) {
+      hero = /^[\w-]{1,60}$/.test(heroId) ? state.sheets.find(s => s.id === heroId && !s.role) : null;
+      if (!hero) return v1Error(res, 404, "NO_HERO", "There is no hero with that id.");
+    }
+    // a screen that is not connected: the hero's player, with that hero chosen, as a player's screen is
+    const c = { id: "inspect", dm: false, name: hero ? clean(hero.owner) : "", heroId: hero ? hero.id : null };
+    return v1Json(res, 200, viewFor(c, sightFor(c, visionMaps())));
+  }
   // The join screen asks for this before anybody has a role: it gets the players' catalog. Only a connected DM is sent the DM's.
   if (p === "/api/catalog") { res.writeHead(200, { "Content-Type": "application/json", "Cache-Control": "no-store" }); return res.end(JSON.stringify(catalogFor({ dm: mapDM(req) }))); }
   if (p === "/api/rules-catalog" || p === "/api/rules-catalog/entry") {
@@ -3080,18 +3142,171 @@ function route(req, res, url, p) {
   const f = safeJoin(CLIENT, p === "/" ? "index.html" : p.slice(1));
   return f ? sendFile(res, f) : (res.writeHead(403), res.end());
 }
-// A campaign pack can have changed while the server was stopped.
+// ----- saved-game backups: /api/v1/game/backups (DM only) -----
+// Three kinds, all whole games as stateText() writes them: "manual" (data/backups/game-<time>.json: Back up now, or a file the DM
+// imported; newest 20 kept), "before-restore" (data/backups/before-restore-<time>.json, written before every restore; newest 10
+// kept) and "before-reset" (data/state-before-reset-<time>.json, written by a campaign reset; see backupBeforeReset). The id of a
+// backup is its file name without .json.
+const BACKUP_ID = /^[\w.-]{1,80}$/;
+const BACKUP_KINDS = [["before-reset", /^state-before-reset-.+$/, DATA, 10], ["before-restore", /^before-restore-.+$/, BACKUPS, 10], ["manual", /^game-.+$/, BACKUPS, 20]];
+function backupKind(id) { return typeof id === "string" && BACKUP_ID.test(id) && !id.startsWith(".") ? BACKUP_KINDS.find(([, re]) => re.test(id)) || null : null; }
+function backupFile(id) { const k = backupKind(id); return k ? safeJoin(k[2], id + ".json") : null; }
+function listBackups() {
+  const out = [];
+  for (const [kind, re, dir] of BACKUP_KINDS) {
+    let names = [];
+    try { names = fs.readdirSync(dir); } catch {}
+    for (const f of names) {
+      if (!f.endsWith(".json")) continue;
+      const id = f.slice(0, -5);
+      if (!re.test(id) || !BACKUP_ID.test(id)) continue;
+      try { const st = fs.statSync(path.join(dir, f)); if (st.isFile()) out.push({ id, at: st.mtime.toISOString(), bytes: st.size, kind }); } catch {}
+    }
+  }
+  return out.sort((a, b) => b.at.localeCompare(a.at) || b.id.localeCompare(a.id));
+}
+// Writes text as a new backup of the kind given (never over another file) and keeps that kind's newest ones. Answers its entry.
+function writeBackup(prefix, text) {
+  const stamp = new Date().toISOString().replace(/[:.]/g, "-");
+  for (let i = 0; i < 50; i++) {
+    const id = prefix + stamp + (i ? "-" + (i + 1) : ""), file = path.join(BACKUPS, id + ".json");
+    try { fs.writeFileSync(file, text, { flag: "wx" }); }
+    catch (e) { if (e.code === "EEXIST") continue; throw e; }
+    const [kind, re, , keep] = backupKind(id);
+    try {
+      const old = fs.readdirSync(BACKUPS).filter(f => f.endsWith(".json") && re.test(f.slice(0, -5))).sort().reverse().slice(keep);
+      for (const f of old) fs.unlinkSync(path.join(BACKUPS, f));
+    } catch {} // older backups that could not be tidied away do no harm
+    return { id, bytes: Buffer.byteLength(text), at: fs.statSync(file).mtime.toISOString(), kind };
+  }
+  throw Error("No free backup name.");
+}
+// Text that is to become the game (a backup to restore, a file to import), read and checked the way state.json is at start.
+// Throws when it cannot be read as a game.
+function parseGame(text) {
+  let stored;
+  try { stored = JSON.parse(text); } catch (e) { throw Error("The file is not a saved game (" + e.message + ")."); }
+  if (!stored || typeof stored !== "object" || Array.isArray(stored)) throw Error("The file does not hold a game.");
+  return stored;
+}
+// A saved game becomes the game, through the same steps as state.json at start (adoptStored and the ones after it). Nothing is
+// half done: when a step fails the game is exactly as it was. dryRun: only checked, the game is left as it is. Answers what was
+// left out or repaired. Saving, telling the screens and the caches are the caller's.
+function adoptGame(stored, { dryRun = false } = {}) {
+  const warnings = [], warn = (...m) => { if (warnings.length < 50) warnings.push(m.join(" ")); };
+  const before = { state, explored, ledger: combatMovement.snapshot(state) };
+  const undo = () => { state = before.state; explored = before.explored; };
+  try {
+    adoptStored(stored, warn);
+    explored = loadExplored(warn);
+    cleanStoredMarks(warn);
+    repairPictures();
+    state.customContent = RulesCatalog.cleanStored(state.customContent);
+    state.sheets.forEach(healSheet); state.sheets.forEach(sh => repairBuilt(sh, warn));
+    reconcileRoomStates();
+    restoreLedger(dryRun ? require("./engine/combat-movement.js").create() : combatMovement);
+    JSON.stringify(state); // what cannot be written as a game is not taken either
+  } catch (e) {
+    undo(); if (!dryRun) combatMovement.restore(state, before.ledger);
+    throw e;
+  }
+  if (dryRun) undo();
+  return warnings;
+}
+// Restore: the current game is backed up first, then the chosen one is taken and saved at once. A save that fails puts the
+// previous game back. Every screen is then sent the restored game afresh (as when it connects), chat included.
+function restoreBackup(id) {
+  const file = backupFile(id);
+  let text;
+  try { text = fs.readFileSync(file, "utf8"); } catch (e) { if (e.code === "ENOENT") return [404, "NOT_FOUND", "There is no backup " + id + "."]; throw e; }
+  let stored;
+  try { stored = parseGame(text); adoptGame(parseGame(text), { dryRun: true }); }
+  catch (e) { return [409, "BAD_BACKUP", "Backup " + id + " cannot be restored: " + e.message + " The game was not changed."]; }
+  let safety;
+  try { safety = writeBackup("before-restore-", stateText()); }
+  catch (e) { return [507, "BACKUP_FAILED", "The current game could not be backed up first (" + e.message + "), so nothing was restored."]; }
+  const before = { state, explored, ledger: combatMovement.snapshot(state) };
+  const warnings = adoptGame(stored);
+  try { save(true); }
+  catch (e) {
+    state = before.state; explored = before.explored; combatMovement.restore(state, before.ledger);
+    return [507, "SAVE_FAILED", "The restored game could not be saved (" + e.message + "), so the game was left as it was."];
+  }
+  dropVision(); exploredAt.clear(); rulesCache.cat = null;
+  for (const c of clients) {
+    if (c.heroId && !state.sheets.some(s => s.id === c.heroId && !s.role)) c.heroId = null;
+  }
+  const maps = visionMaps(); explore(maps);
+  for (const c of clients) {
+    const sight = sightFor(c, maps);
+    send(c, { type: "hello", you: { name: c.name, connection: c.id }, catalog: catalogFor(c), state: { ...viewFor(c, sight), chat: chatHistory(c, sight) } });
+  }
+  console.log("Game restored from backup " + id + " (the game before it: " + safety.id + ").");
+  return [200, { restored: id, before: safety.id, warnings }];
+}
+
+// The answers of the /api/v1 routes: JSON, and a refusal is {"error":{"code","message"}}.
+function v1Json(res, status, out, extra = {}) { res.writeHead(status, { "Content-Type": "application/json", "Cache-Control": "no-store", ...extra }); res.end(JSON.stringify(out)); }
+function v1Error(res, status, code, message) { v1Json(res, status, { error: { code, message } }); }
+const BACKUP_IMPORT_BYTES = 10e6;
+function backupRoute(req, res, p) {
+  if (!mapDM(req)) return v1Error(res, 403, "DM_REQUIRED", "DM connection required");
+  const one = p.match(/^\/api\/v1\/game\/backups\/([^/]+)(\/restore)?$/);
+  if (p === "/api/v1/game/backups") {
+    if (req.method === "GET") return v1Json(res, 200, listBackups());
+    if (req.method !== "POST") return v1Error(res, 405, "METHOD_NOT_ALLOWED", "Use GET or POST.");
+    let made;
+    try { made = writeBackup("game-", stateText()); }
+    catch (e) { console.error("Backup failed", e); return v1Error(res, 507, "BACKUP_FAILED", "The game could not be backed up (" + e.message + ")."); }
+    const { id, bytes, at } = made;
+    return v1Json(res, 201, { id, bytes, at });
+  }
+  if (p === "/api/v1/game/backups/import") {
+    if (req.method !== "POST") return v1Error(res, 405, "METHOD_NOT_ALLOWED", "Use POST.");
+    if (Number(req.headers["content-length"]) > BACKUP_IMPORT_BYTES) { res.setHeader("Connection", "close"); return v1Error(res, 413, "TOO_LARGE", "A saved game may be 10 MB at most."); }
+    return body(req, BACKUP_IMPORT_BYTES, b => {
+      const text = b.toString("utf8");
+      let warnings;
+      try { warnings = adoptGame(parseGame(text), { dryRun: true }); }
+      catch (e) { return v1Error(res, 400, "BAD_BACKUP", "That file cannot be used as a saved game: " + e.message); }
+      let made;
+      try { made = writeBackup("game-", text); }
+      catch (e) { console.error("Backup import failed", e); return v1Error(res, 507, "BACKUP_FAILED", "The file could not be stored (" + e.message + ")."); }
+      const { id, bytes, at } = made;
+      return v1Json(res, 201, { id, bytes, at, warnings });
+    });
+  }
+  const id = one && one[1], file = id ? backupFile(id) : null;
+  if (!file) return v1Error(res, one ? 400 : 404, one ? "BAD_ID" : "NOT_FOUND", one ? "That is not the id of a backup." : "Not found.");
+  if (one[2]) {
+    if (req.method !== "POST") return v1Error(res, 405, "METHOD_NOT_ALLOWED", "Use POST.");
+    const [status, out, message] = restoreBackup(id);
+    return status === 200 ? v1Json(res, 200, out) : v1Error(res, status, out, message);
+  }
+  if (req.method !== "GET") return v1Error(res, 405, "METHOD_NOT_ALLOWED", "Use GET.");
+  let st;
+  try { st = fs.statSync(file); } catch {}
+  if (!st || !st.isFile()) return v1Error(res, 404, "NOT_FOUND", "There is no backup " + id + ".");
+  res.writeHead(200, { "Content-Type": "application/json", "Cache-Control": "no-store", "Content-Length": st.size, "Content-Disposition": `attachment; filename="${id}.json"`, "X-Content-Type-Options": "nosniff" });
+  fs.createReadStream(file).on("error", () => res.destroy()).pipe(res);
+}
+// A campaign pack can have changed while the server was stopped (or since a backup was taken). True when something changed.
+function reconcileRoomStates() {
+let changed=false;
 for(const url of Object.keys(state.darknessDoorState||{})){
   const r=validMap(url)?resolvedMapConfig(url):null;
-  if(!r||r.configuration||!r.warnings.length){const next=DarknessDoors.reconcile(state.darknessDoorState,url,r?.configuration);if(JSON.stringify(next)!==JSON.stringify(state.darknessDoorState)){state.darknessDoorState=next;save();}}
+  if(!r||r.configuration||!r.warnings.length){const next=DarknessDoors.reconcile(state.darknessDoorState,url,r?.configuration);if(JSON.stringify(next)!==JSON.stringify(state.darknessDoorState)){state.darknessDoorState=next;changed=true;}}
 }
 for(const url of Object.keys(state.roomLightState||{})){
   const r=validMap(url)?resolvedMapConfig(url):null;
   if(!r||r.configuration||!r.warnings.length){
     const next=RoomLightState.reconcile(state.roomLightState||{},url,r?.configuration);
-    if(JSON.stringify(next)!==JSON.stringify(state.roomLightState)){state.roomLightState=next;save();}
+    if(JSON.stringify(next)!==JSON.stringify(state.roomLightState)){state.roomLightState=next;changed=true;}
   }
 }
+return changed;
+}
+if (reconcileRoomStates()) save();
 setInterval(() => broadcast({ type: "ping" }), 25000);
 // Told to stop (docker stop, Ctrl+C): write a save that is still waiting, then go.
 for (const sig of ["SIGTERM", "SIGINT"]) process.on(sig, () => { flushSave(); process.exit(0); });

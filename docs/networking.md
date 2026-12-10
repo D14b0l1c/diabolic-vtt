@@ -11,7 +11,11 @@ docker compose --profile halloween up -d --build
 docker compose --profile halloween ps
 ```
 
-The Halloween profile maps host TCP port 30001 to container port 3000. Open http://localhost:30001 on the host. Initial setup and image builds may require internet access; once built, local play does not require internet.
+The Halloween profile maps host TCP port 30001 to container port 3000. Open http://localhost:30001 on the host. Before a session, http://localhost:30001/api/health should answer `"ok":true` (503 means the game cannot be saved); `docker compose --profile halloween ps` shows the container as healthy from the same check. http://localhost:30001/api/version names the running build. Initial setup and image builds may require internet access; once built, local play does not require internet.
+
+## Saved-game backups
+
+The DM's **Party** tab has a **Saved-game backups** block: **Back up now** before a session, **Restore** after a mistake, **Download** a backup or **Import a saved game** file (10 MB at most; it is checked and kept as a backup, and played only once restored). A restore first backs up the game being played, then every screen is sent the restored game. Backups live in the data volume: `backups/game-*.json` (newest 20), `backups/before-restore-*.json` (newest 10) and the campaign reset's own `state-before-reset-*.json` (newest 10). The same is available to a connected DM screen at `/api/v1/game/backups` (see [api.md](api.md)).
 
 ## Offline: local LAN or home lab
 

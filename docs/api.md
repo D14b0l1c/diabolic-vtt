@@ -1,0 +1,218 @@
+# Diabolic VTT HTTP API
+
+This is the contract of the server in `app/server.js` as it is on main: every route `route()` answers, every message the
+live event stream sends, and every action type `POST /api/action` takes. `app/tests/api-doc.test.js` reads `server.js` and
+fails when a route or an action type is missing here, so a new one is documented in the same branch that adds it.
+
+## Conventions
+
+- **Auth `none`**: anybody who can reach the server.
+- **Auth `DM connection`**: the request carries the headers `x-role: dm` and `x-name: <name>`, and a DM screen is connected to
+  `/api/events` under that name right now (`mapDM(req)` in server.js). Anything else is refused with **403**. Older routes
+  answer the plain text `DM connection required`; the `/api/v1` routes answer
+  `{"error":{"code":"DM_REQUIRED","message":"DM connection required"}}`.
+- **Bodies** are read up to a cap. Over the cap, routes that use `mapBody` answer **413** with a plain-text reason; `/api/action`
+  and the backup import (when no `Content-Length` says so in advance) drop the connection.
+- **Errors** are `text/plain` on the older routes (400, 403, 404, 409, 413, 500, 507). The `/api/v1` routes answer JSON
+  `{"error":{"code","message"}}` for every refusal.
+- **Successes** are JSON (`application/json`, `Cache-Control: no-store` on live data) or **204** with no body.
+- Unknown addresses fall through to the static client files (`app/client/`); a path that leaves a served folder is **403**,
+  a missing file **404**.
+- Any request whose address cannot be read is **400** (`That address cannot be read.`); a handler that fails unexpectedly is
+  **500** (`The server could not do that.`).
+
+## Routes
+
+### Live channel
+
+| Method | Path | Auth | Request | Response |
+|---|---|---|---|---|
+| GET | `/api/events` | none (role is what the query says) | query `role=dm\|player`, `name`, `device` (40), `guest=1` (server picks a free guest name), `hero=<sheet id>` (players only: the hero this screen starts with) | `text/event-stream`, kept open. See [Event stream](#event-stream-sse). |
+
+### Health and version
+
+| Method | Path | Auth | Request | Response |
+|---|---|---|---|---|
+| GET | `/api/health` | none | - | 200 `{"ok":true,"uptimeS":n,"clients":n,"dmConnected":bool,"lastSaveOk":bool,"lastSaveAt":"<ISO>"\|null}`. **503** with `ok:false` while the last save failed or the data folder is not writable (then also `"dataWritable":false`). The Docker image's `HEALTHCHECK` asks this. |
+| GET | `/api/version` | none | - | 200 `{"app":"diabolic-vtt","version":"<APP_VERSION or dev>","api":"1","node":"<process.version>","campaign":"<GAME_TITLE>"}` |
+
+### Game state and backups (`/api/v1`, DM connection)
+
+Every refusal is JSON `{"error":{"code","message"}}`; a wrong method is **405** `METHOD_NOT_ALLOWED`.
+
+| Method | Path | Auth | Request | Response |
+|---|---|---|---|---|
+| GET | `/api/v1/game/state` | DM connection | query `view=dm` (default) or `view=player`, `hero=<hero sheet id>` (player view only; none: the table's view) | 200 `view=dm`: the whole game as saved (`state` plus `exploration`; the server-private movement ledger is left out). `view=player`: exactly the `state` message `viewFor()` sends a player's screen with that hero chosen, under the hero's owner's name. Reads only: nothing is recorded or saved. 400 `BAD_VIEW`, 404 `NO_HERO`. |
+| GET | `/api/v1/game/backups` | DM connection | - | 200 `[{"id","at","bytes","kind"}]`, newest first. `kind`: `manual` (`data/backups/game-*.json`, newest 20 kept), `before-restore` (`data/backups/before-restore-*.json`, newest 10), `before-reset` (`data/state-before-reset-*.json`, written by `campaignReset`, newest 10). |
+| POST | `/api/v1/game/backups` | DM connection | no body | 201 `{"id":"game-<time>","bytes":n,"at":"<ISO>"}`: the game as `stateText()` writes it. 507 `BACKUP_FAILED`. |
+| POST | `/api/v1/game/backups/import` | DM connection | body: a saved game (JSON object), 10 MB cap | 201 `{"id","bytes","at","warnings":[...]}`: checked like a restore and kept as a `manual` backup; the game being played is not changed. 400 `BAD_BACKUP`, 413 `TOO_LARGE`, 507 `BACKUP_FAILED`. |
+| GET | `/api/v1/game/backups/{id}` | DM connection | `id` matches `^[\w.-]{1,80}$` and a backup kind's prefix | 200 the file, `application/json`, `Content-Disposition: attachment`. 400 `BAD_ID`, 404 `NOT_FOUND`. |
+| POST | `/api/v1/game/backups/{id}/restore` | DM connection | no body | 200 `{"restored":id,"before":"before-restore-<time>","warnings":[...]}`. The current game is backed up first, the backup goes through the same checks as `state.json` at start, is saved at once and every screen is sent a new `hello`. 409 `BAD_BACKUP` (not a game; nothing changed), 404 `NOT_FOUND`, 400 `BAD_ID`, 507 `BACKUP_FAILED` / `SAVE_FAILED` (nothing changed). |
+
+### Join screen, catalogs and actions
+
+| Method | Path | Auth | Request | Response |
+|---|---|---|---|---|
+| GET | `/api/guest-name` | none | - | 200 `text/plain`: a free guest name (`Adventurer`, `Adventurer 2`, ...) |
+| GET | `/api/catalog` | none (DM catalog only with a DM connection) | headers `x-role`, `x-name` | 200 the campaign catalog `{title, maps, monsters, notes, doors, books, tokens, cover}`; without a DM connection `doors` (the Devil's Die table) is left out. |
+| GET | `/api/rules-catalog` | none | query `role=dm\|player`, `kind` (none: the list of kinds), `text=1` (with rules text) | 200 `{"kinds":[...]}` or `{"kind","options":[...]}`; 400 `{"error":"Unknown kind"}`; 500 `{"error":"Rules catalog unavailable"}` |
+| GET | `/api/rules-catalog/entry` | none | query `id`, `role` | 200 the entry; 404 `{"error":"No such entry"}` |
+| POST | `/api/action` | none (see [Actions](#actions-post-apiaction)) | JSON `{type, role, who, ...}`, 1e5 bytes cap | 204, or 200 JSON when the action has something to tell its sender; 400 `text/plain` with the reason when the action throws or the body is not JSON |
+| POST | `/api/upload` | none | body: PNG, JPEG, WebP or GIF (`Content-Type: image/*`), 5 MB cap; header `x-name` (file name hint) | 200 `{"url":"/uploads/...","name"}`; 400 wrong type or empty; 413; 507 picture storage full (`UPLOAD_COUNT_LIMIT`, `UPLOAD_BYTES_LIMIT`); 500 |
+
+### DM map tools (DM connection, plain-text errors)
+
+| Method | Path | Auth | Request | Response |
+|---|---|---|---|---|
+| GET | `/api/hero-preview` | DM connection | query `map` (a map URL), `hero` (sheet id, 60) | 200 what that hero would see there (`HeroPreview`); 400 `Unknown map` |
+| POST | `/api/darkness-door` | DM connection | JSON `{map, id, state:"open"\|"closed"}`, 4096 bytes | 204; 400 `Choose a darkness door.` / `Open the door first.` |
+| POST | `/api/exit-seal` | DM connection | JSON `{map, lifted:boolean}`, 4096 bytes | 204; 400 when the room has no marked exit |
+| POST | `/api/room-light-state` | DM connection | JSON `{map, mode:"set"\|"allOut"\|"relightAll"\|"reset", ids?, lit?}`, 16384 bytes | 200 `{"map","extinguished":[ids]}`; 400 |
+| GET | `/api/map-configuration` | DM connection | query `map` | 200 `{configuration, source, warnings, revision, visionSetup, enabled, runtimeActive}`; 400 `Unknown map` |
+| POST | `/api/map-configuration` | DM connection | JSON `{type:"save", url, configuration, revision?}`, `{type:"toggle", url, enabled}`, `{type:"clear", url}` or `{type:"resetGrid", url}`; 128 KB cap | 200 the new status; 409 `This room was changed elsewhere...` (stale `revision`); 400 |
+| GET | `/api/map-setups/export` | DM connection | - | 200 every room setup as one file (`attachment; filename="map-setups.json"`) |
+| GET | `/api/map-setups/status` | DM connection | - | 200 `{maps:[...], summary}`: each room's setup check |
+| POST | `/api/map-setups/import` | DM connection | query `step=check\|apply`; body: a setup bundle, 5 MB cap | 200 `{...answer, loaded:bool}` (`check` changes nothing); 400 `Unknown step`; 413; 500 |
+| POST | `/api/map-manage` | DM connection | JSON `{type:"rename", url, name}` or `{type:"delete", url}` (uploaded maps only), 10000 bytes | 204; 404 `Uploaded map not found`; 409 name taken / no start map; 400; 500 |
+| POST | `/api/map-upload` | DM connection | body: PNG, JPEG or WebP, 20 MB cap, at most 16000 px a side and 64 megapixels; header `x-map-name` | 200 the new catalog map entry; 400 type, damaged or too large; 409 name taken; 413; 507 map storage full (`MAP_COUNT_LIMIT`, `MAP_BYTES_LIMIT`); 500 |
+
+### Local AI (optional, DM connection, JSON answers)
+
+Off unless the server has `OLLAMA_URL`; see [the local AI walkthrough](local-ai-walkthrough.md). Every path under `/api/local-ai/...` needs a DM connection (403 `{"ok":false,"code":"forbidden"}` otherwise); another path there is 404.
+
+| Method | Path | Auth | Request | Response |
+|---|---|---|---|---|
+| GET | `/api/local-ai/status` | DM connection | - | 200 `{enabled, reachable, version, models:[{name,size,modified}], error, code, pull}` |
+| POST | `/api/local-ai/test` | DM connection | JSON `{model, prompt}` (prompt 1-2000 characters), 10000 bytes | 200 `{ok:true, text, ms}` or `{ok:false, code, error}`; 400 `bad-model` / `bad-prompt`; 409 `busy` |
+| POST | `/api/local-ai/pull` | DM connection | JSON `{model}`, 10000 bytes | 202 `{ok:true, started:true, pull}` (progress in status); 400 `bad-model`; 409 `busy` |
+
+### Files
+
+| Method | Path | Auth | Response |
+|---|---|---|---|
+| GET | `/` | none | the page (`app/client/index.html`); other paths not listed here are files of `app/client/` |
+| GET | `/favicon.ico` | none | 204 (no icon) |
+| GET | `/letter/{A-Z0-9_}-{hue}.svg` | none | a lettered hero token, drawn on request |
+| GET | `/engine/map-grid.js`, `/engine/map-drawings.js`, `/engine/vision.js` | none | engine modules the page uses as they are |
+| GET | `/engine/vision-check.js`, `/engine/exploration.js` | none | engine modules wrapped for the browser; 500 `engine unavailable` |
+| GET | `/engine/bundle.js` | none | the engine bundle, with `ETag` (304 when unchanged) |
+| GET | `/content/...` | none | the campaign pack (read only); `content/map-configs/` is private: 403 |
+| GET | `/srd/...`, `/books/...`, `/monster-profiles/...` | none | SRD files, rulebook PDFs (when mounted), monster profiles |
+| GET | `/map-uploads/...` | none | uploaded maps (`X-Content-Type-Options: nosniff`) |
+| GET | `/uploads/...` | none | uploaded token pictures |
+
+## Event stream (SSE)
+
+`GET /api/events` sends `data: <JSON>\n\n` lines. Every message has a `type`.
+
+| type | To | Body | When |
+|---|---|---|---|
+| `hello` | the new screen (and every screen after a backup restore) | `you:{name, connection}`, `catalog` (`catalogFor`), `state` (`viewFor` plus `chat` from `chatHistory`) | on connect; after `POST /api/v1/game/backups/{id}/restore` |
+| `state` | every screen, each its own view | `state`: `viewFor(c)` | after most actions |
+| `chat` | the screens that may see the entry | `entry`: `chatFor(entry, c)` | a chat line or roll |
+| `chatReset` | every screen | - | campaign reset clears the chat |
+| `catalog` | every screen | `catalog`: `catalogFor(c)` | maps, tokens or room setups changed |
+| `mapConfiguration` | DM screens | - | a room setup changed: reload it |
+| `playerDoorMarkers` | one player's screen | the doors that screen may click | a player's door markers changed without a full state |
+| `rulesCatalog` | every screen | `kind` | a custom rules entry changed: fetch that kind again |
+| `presence` | every screen | `users`: who is connected | a screen connects or leaves |
+| `kicked` | the kicked player's screens | - | the DM's `kick` action; the stream ends |
+| `ping` | every screen | - | every 25 s |
+
+**What a player's view leaves out.** The DM's `state`/`hello` is the whole game. A player's screen gets `viewFor(c)`:
+
+- `tokens`: no hidden token and, where vision applies to the room, none the screen's hero cannot see; monsters without `hp`/`hpMax` (only `down`).
+- `init`: each tracker through `playerInit`: hidden and unseen entries removed, `hiddenTurn:true` with `turn:-1` while one of them acts; other heroes' values are sent, monsters' are not.
+- `sheets`: `playerSheets`: every hero and companion whole; an NPC or monster sheet only while a shown, seen token of it is on a map, and then only `{id, name, role, limited, hp/hpMax (NPC) or down (monster)}`.
+- `encounterRolls`: only the screen's own pending requests, without DM notes; `monsterCombatRolls`, `revealAreas`, `darknessDoorState`, `liftedExitSeals`, `roomLightState`, `visits`, `progress`, `fought` and campaign details beyond `round` are not sent; `expedition` is `playerExpedition` (groups, door and lair name, never the monster or twist).
+- `groups`: only the chat groups the screen's name is in; `carriedLights`, pins and sketches only as that screen may see them.
+- `sight` and `explored`: where vision applies, the shape the hero sees and the squares it has seen.
+- `chat` (`chatFor`/`chatHistory`): secret rolls and private messages only to the people they are for; named parts filtered by sight.
+- `catalog` (`catalogFor`): without `doors`.
+
+`GET /api/v1/game/state?view=player&hero=<id>` answers exactly that `state` for a hero, so it can be checked without a player's screen.
+
+## Actions (`POST /api/action`)
+
+Body: JSON `{type, role, who, ...fields}`. The server today takes `role` and `who` from the body (honour system); `dm` below
+means `role:"dm"`, `owner` means `who` names the sheet's or token's owner. A refused action usually answers 204 and changes
+nothing. Most actions save the game and send every screen a new `state`.
+
+Unless a row says otherwise, an action that is carried out saves the game, sends every screen a new `state` and answers 204.
+"Silent 204" means a refused request changes nothing and is not told so. Channel fields (`to`, `group`, `dmOnly`) are read by
+`channel(a)` for `chat` and `roll`. `connection` is the screen's id from `hello.you.connection`.
+
+| type | Who | Required fields | Effect | Reply |
+|---|---|---|---|---|
+| `map` | DM | `url` | Moves the whole party (heroes) to a map, with a chat note. | 204; 200 `{message}` if a lair exit seal blocks. Non-DM: silent 204 (still saves and broadcasts) |
+| `room` | DM | `id`, `url` | Sends one hero to another map. | 204; 200 `{message}` if sealed; refusal silent 204 |
+| `place` | any | `id` | Puts a hero sheet's token on its room's map (heroes only). | 204; missing or NPC sheet silent 204 |
+| `add` | any (DM: `hpMax`, NPC/monster `sheetId`) | `url`, `name`, `kind`, `sheetId?`, `map?`, `x?`, `y?`, `size?`, `hidden?`, `hpMax?` | Adds a token. | 204; 400 at the token limit |
+| `move` | DM, a `player` token's mover, or a companion's owner | `id`, `x`, `y` | Moves a token; for players walls, seals and terrain are checked. | 204; 200 `{message}` when blocked (still broadcasts) |
+| `playerDoorMarkers` | any non-DM screen under `who` | `connection` | Read only: the door and light markers this screen may use. | 200 `{playerDoors?, ...lights}`; DM or bad connection silent 204; no save |
+| `playerLight` | non-DM screen with its token there | `connection`, `map`, `handle`, `lit`, `tokenId` | Turns a visible, reachable room light on or off. | 204; refusals silent 204 |
+| `playerDoor` | non-DM screen with its token there | `connection`, `map`, `handle`, `state`, `tokenId` | Opens or closes a visible, reachable door. | 204; 200 `{message}` if locked or the doorway is occupied |
+| `update` | any (DM: `hidden`, hit points; `conds`: DM or a player token) | `id`, `size?`, `hidden?`, `hpMax?`, `hp?`, `conds?` | Edits a token's size, visibility, hit points or conditions. | 204 |
+| `remove` | any | `id` | Deletes a token and its initiative entries. | 204 |
+| `playing` | any non-DM screen | `connection`, `id` | Records which hero this screen plays and resends its view. | 204, no save; 400 if the connection does not match `who` |
+| `team` | DM | `id`, `group` | Sets a hero's expedition group (1-6). | 204 |
+| `carryLight` | owner or DM | `id`, `source` (`""`/null clears) | Sets or clears the light a hero carries. | 204; 400 missing hero, not owner, bad source |
+| `pinAdd` | DM | `map`, `x`, `y`, `title`, `note?`, `shown?` | Adds a map pin. | 204; 400 bad map, limit or fields; non-DM silent 204 |
+| `pinUpdate` | DM | `map`, `id`, `changes` | Edits a pin. | 204; 400 |
+| `pinMove` | DM | `map`, `id`, `x`, `y` | Moves a pin. | 204; 400 |
+| `pinRemove` | DM | `map`, `id` | Deletes a pin. | 204; 400 |
+| `drawingAdd` | DM | `map`, `drawing` | Adds a sketch to a map. | 204; 400 limit or bad drawing |
+| `drawingUpdate` | DM | `map`, `id`, `changes` | Edits a sketch. | 204; 400 |
+| `drawingMove` | DM | `map`, `id`, `dx`, `dy` | Shifts a sketch. | 204; 400 |
+| `drawingRemove` | DM | `map`, `id` | Deletes a sketch. | 204; 400 |
+| `drawingsClear` | DM | `map` | Removes every sketch on a map. | 204; 400 bad map |
+| `teamsImport` | DM | `teams` | One-time import of group numbers for heroes that have none. | 204; refusal silent 204 |
+| `chat` | any | `text`, channel fields | Posts a chat line. | 204; sends `chat`, not `state` |
+| `group` | any | `name`, `members?` | Starts a group chat (sender plus up to 11 others). | 204; fewer than 2 members silent 204; 400 at the limit |
+| `roll` | any (DM: `secret`) | `expr`, `adv?`, `label?`, `secret?`, channel fields | Rolls dice into chat. | 204; sends `chat`, not `state` |
+| `monsterCombatRoll` | DM | `map`, `tokenId`, `sheetId`, `adjustment?`, `ac?`, `adv?` | Secretly rolls a monster's attack on a hero; damage waits for the DM. | 204; 400 |
+| `monsterCombatResolve` | DM | `id`, `amount`, `discard?` | Applies or discards a pending monster attack's damage. | 204; 400 |
+| `encounterRequest` | DM | `sheetId`, `map`, `bonus`, `dc?`, `adv?`, `label?` (or `hazardId`, `ability`, `dc?`) | Asks a hero's player for a check or hazard save. | 204; 400 |
+| `encounterRespond` | owner or DM | `id` | Rolls the requested check; the result goes to the DM. | 204; 400 |
+| `encounterCancel` | DM | `id` | Cancels a pending check request. | 204; 400 |
+| `encounterHP` | DM | `map`, `mode`, `amount`, `sheetId` or `tokenId` | Damages or heals one hero or monster token. | 204; 400 |
+| `sheet` | any (DM: `owner`, role) | `sheet`, `owner?` | Creates or replaces a whole sheet; a new hero's token goes on the map. | 204; 200 `{stale, id, rev, kept}` when stale; 400 at the sheet limit |
+| `sheetPatch` | any (DM: owner and role fields) | `id`, `patch`, `owner?` | Applies only the changed sheet fields. | 204; 400 missing sheet or unknown field |
+| `sheetHp` | any | `id`, `mode`, `amount` | Damages or heals a sheet. | 204; 400 |
+| `sheetRest` | any | `id` | Long rest on a sheet. | 204; 400 missing sheet |
+| `sheetClasses` | any | `id`, `classes`, `text?` | Sets class levels and works the sheet out again. | 204; 400 |
+| `sheetDelete` | any | `id` | Deletes a sheet with its tokens, exploration and carried light. | 204 |
+| `grid` | DM | `url`, `cols` | Sets or clears a map's grid; that map's vision and exploration start over. | 204; non-DM silent 204 (still saves and broadcasts) |
+| `gridStyle` | DM | `url`, `style` | Sets the grid line colour and strength. | 204; refusal silent 204 |
+| `kick` | DM | `name` | Disconnects a player's screens (they are sent `kicked`). | 204, no `state` |
+| `levelUp` | DM | - | Every hero gains a level. | 204; 400 if there are no heroes |
+| `expedition` | DM | `teams?`, `groups?` | Rolls the round's expedition dice per group and locks the monster level. | 204; 400 all rounds played or no heroes |
+| `embark` | DM | `n` | Sends a door's groups into its lair. | 204; 200 `{message}` if sealed |
+| `lairGroupOpen` | DM | `monster`, `map`, `members`, `manual?` | Opens a lair for a chosen group: hidden monsters placed, heroes moved in. | 204; 400; 200 `{message}` if sealed |
+| `encounter` | DM | `monster`, `map?`, `groups?`, `fresh?` | Places hidden monsters for a lair with a secret summary. | 204; unknown monster silent 204 |
+| `initRoll` | DM | `map` | Rolls initiative for every token on a map. | 204; refusal silent 204 |
+| `initAsk` | DM | `map` | Rolls for non-heroes and asks players to roll for their heroes. | 204 |
+| `initMine` | owner or DM (or the screen playing the hero) | `sheetId`, `connection?` | Rolls initiative for one's own hero. | 204; 200 `{message}` if not one's hero |
+| `initFill` | DM | `map` | Rolls for every hero still waiting. | 204 |
+| `initAdd` | DM | `map`, `tokenId` | Adds a token to the order. | 204 |
+| `initSet` | DM | `map`, `id`, `value` | Sets an initiative value by hand. | 204 |
+| `initRemove` | DM | `map`, `id` | Removes an entry from the order. | 204 |
+| `initNext` | DM | `map` | Next turn (not while waiting for rolls). | 204 |
+| `initPrev` | DM | `map` | Back one turn. | 204 |
+| `initDash` | owner or DM | `map`, `tokenId`, `connection?` | Uses Dash for the current turn's token. | 200 `{message}` (also when refused); no broadcast |
+| `initMovementRemaining` | owner (non-DM) | `map`, `tokenId`, `connection` | Read only: feet of movement left this turn. | 200 `{message}`; DM or refusal silent 204 |
+| `initDone` | any (checked: `sheetId` is the current hero) | `map`, `sheetId` | Ends the current hero's turn. | 204; mismatch silent 204 |
+| `initEnd` | DM | `map`, `removeDefeated?` | Ends initiative on a map. | 204; non-DM silent 204 |
+| `removeDefeated` | DM | `map` | Removes defeated campaign monsters from a map. | 204 |
+| `campaignReset` | DM | `heroes?` (`"delete"`) | Backs the game up, then starts the campaign over (heroes kept and healed, or deleted); sends `chatReset`. | 204; 400 if the backup fails |
+| `forgetExploration` | DM | `map?`, `heroId?` | Clears explored squares for a map, a hero or everything. | 204 |
+| `revealAreaAdd` | DM | `map`, `patch` | Adds an area the DM reveals or hides by hand. | 204; 400 |
+| `revealAreaRemove` | DM | `map`, `index` | Removes one such area. | 204; 400 |
+| `revealAreasClear` | DM | `map` | Clears those areas on a map. | 204 |
+| `campaign` | DM | `round?`, `reset?`, `lock?`, `trust?`, `essences?`, `clues?`, `announce?` | Changes the campaign tracker; can announce the round. | 204; non-DM silent 204 |
+| `progress` | DM | `map`, `key`, `done` | Ticks a story-progress item for a map. | 204 |
+| `customAdd` | any | `entry` | Adds a custom rules-catalog entry. | 204; 400 bad entry |
+| `customEdit` | its creator (by `who`) or DM | `id`, `entry` | Edits a custom entry. | 204; 400 |
+| `customRemove` | its creator (by `who`) or DM | `id` | Removes a custom entry. | 204; 400 |
+
+An unknown `type` answers a silent 204.
