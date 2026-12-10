@@ -2959,7 +2959,19 @@
           "tokens": {
             "type": "array"
           },
-          "cover": {}
+          "cover": {},
+          "theme": {
+            "type": "object",
+            "description": "Only when the campaign has content/theme.json: the campaign's colours, {\"colors\": {\"accent\": \"#rrggbb\", ...}}, set on the page once a screen has joined.",
+            "properties": {
+              "colors": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "string"
+                }
+              }
+            }
+          }
         }
       },
       "MapConfigurationStatus": {

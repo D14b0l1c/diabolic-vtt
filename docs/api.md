@@ -79,7 +79,7 @@ Every refusal is JSON `{"error":{"code","message"}}`; a wrong method is **405** 
 | Method | Path | Auth | Request | Response |
 |---|---|---|---|---|
 | GET | `/api/guest-name` | none | - | 200 `text/plain`: a free guest name (`Adventurer`, `Adventurer 2`, ...) |
-| GET | `/api/catalog` | none (DM catalog only with a DM connection) | headers `x-role`, `x-name` | 200 the campaign catalog `{title, maps, monsters, notes, doors, books, tokens, cover}`; without a DM connection `doors` (the Devil's Die table) is left out. |
+| GET | `/api/catalog` | none (DM catalog only with a DM connection) | headers `x-role`, `x-name` | 200 the campaign catalog `{title, maps, monsters, notes, doors, books, tokens, cover}`, plus `features` when the campaign has `campaign.json` and `theme: {colors}` when it has a colour theme (see [Start screen and colour themes](start-screen-and-themes.md)); without a DM connection `doors` (the Devil's Die table) is left out. |
 | GET | `/api/rules-catalog` | none | query `role=dm\|player`, `kind` (none: the list of kinds), `text=1` (with rules text) | 200 `{"kinds":[...]}` or `{"kind","options":[...]}`; 400 `{"error":"Unknown kind"}`; 500 `{"error":"Rules catalog unavailable"}` |
 | GET | `/api/rules-catalog/entry` | none | query `id`, `role` | 200 the entry; 404 `{"error":"No such entry"}` |
 | POST | `/api/action` | `x-connection` (see [Actions](#actions-post-apiaction)) | JSON `{type, role, who, ...}`, 1e5 bytes cap | 204, or 200 JSON when the action has something to tell its sender; 400 `text/plain` with the reason when the action throws; JSON 400 `BAD_REQUEST` / `UNKNOWN_ACTION`, 403 `DM_REQUIRED` (see [Actions](#actions-post-apiaction)) |

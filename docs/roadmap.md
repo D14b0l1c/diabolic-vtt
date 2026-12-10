@@ -72,6 +72,9 @@ The map is the main workspace; tools are grouped by category and shown only when
 - [ ] Tooltips and beginner guidance.
 - [ ] Desktop, tablet and mobile layouts.
 - [ ] Consistent icons, buttons, typography and colours.
+- [x] A start screen with the Diabolic VTT banner: one framed panel with large join buttons, on every screen size.
+- [x] Colour themes: a campaign's own colours from `content/theme.json`.
+- [ ] The banner's colours (crimson, gold, silver-grey, charcoal) as the app's own default everywhere, not only on the join screen.
 - [ ] Interface settings and preferences.
 
 ## Phase 3: complete the DM UI

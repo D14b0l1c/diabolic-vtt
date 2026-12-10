@@ -66,6 +66,7 @@ const localAi = LocalAi.create({ env: process.env });
 // The campaign pack's optional campaign.json: its feature switches go to every screen with the catalog, and the screens hide
 // what is switched off. No campaign.json (the Halloween pack): no switches are sent and everything shows, as it always has.
 // One that cannot be read is reported once and treated the same way.
+const THEME = (() => { try { return require("./engine/campaign-theme.js").loadTheme(CONTENT); } catch (e) { console.error("content/theme.json was not used: " + e.message); return null; } })();
 const MANIFEST = (() => { try { return CampaignManifest.loadManifest(CONTENT); } catch (e) { console.error("campaign.json was not used: " + e.message); return null; } })();
 fs.mkdirSync(UPLOADS, { recursive: true });
 fs.mkdirSync(MAP_UPLOADS, { recursive: true });
@@ -253,7 +254,7 @@ function catalog() {
       if (g.lastCol >= 0 && g.lastRow >= 0) map.calibration = grid;
     }
   }
-  catCache = { title: TITLE, maps, monsters, notes, doors, books, tokens: tokens.concat(uploads), cover: cover && cover.url, ...(typeof MANIFEST !== "undefined" && MANIFEST ? { features: { ...MANIFEST.features } } : {}) }; // (tests run this function on its own, without MANIFEST)
+  catCache = { title: TITLE, maps, monsters, notes, doors, books, tokens: tokens.concat(uploads), cover: cover && cover.url, ...(typeof MANIFEST !== "undefined" && MANIFEST ? { features: { ...MANIFEST.features } } : {}), ...(typeof THEME !== "undefined" && THEME ? { theme: { colors: { ...THEME.colors } } } : {}) }; // (tests run this function on its own, without MANIFEST)
   catTime = Date.now();
   return catCache;
 }

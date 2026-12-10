@@ -8,16 +8,17 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div id="join">
+<div id="join" class="banner-bg">
   <div class="card">
-    <img id="cover" alt="">
-    <h1 id="title">Diabolic VTT</h1>
-    <input id="name" placeholder="Your name" maxlength="30" autocomplete="off">
-    <div class="row">
-      <button data-role="player">Join as Player</button>
-      <button data-role="dm" class="ghost">Join as DM</button>
+    <h1 id="title" class="visually-hidden">Diabolic VTT</h1>
+    <img class="join-banner" src="diabolic-vtt-cover.webp" width="2172" height="724" alt="Diabolic VTT. Your World. Your Rules. Your Table.">
+    <div class="join-strip">
+      <input id="name" placeholder="Your name" maxlength="30" autocomplete="off">
+      <div class="row">
+        <button data-role="player">Join as Player</button>
+        <button data-role="dm" class="ghost">Join as DM</button>
+      </div>
     </div>
-    <p class="hint">Local game on your network. Everything is on the honor system.</p>
   </div>
 </div>
 
@@ -637,6 +638,7 @@
 <script src="hero-cues.js"></script>
 <script src="expedition.js"></script>
 <script src="campaign-features.js"></script>
+<script src="campaign-theme.js"></script>
 <script src="/engine/map-grid.js"></script>
 <script src="grid-style.js"></script>
 <script src="app.js"></script>

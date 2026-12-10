@@ -123,7 +123,7 @@ What the tabletop reads from a campaign pack today: lair notes and their map ima
 
 Some folder names are read by the tabletop and are fixed; everything else is up to you.
 
-- **Fixed runtime paths:** `Lairs/` (lair notes, `Lairs/images/<name> map.*`), `Monsters/` (notes, `Monsters/images/<name> token.*`), `NPCs/` (notes and `NPCs/images` tokens), `Villain/`, `Handouts/` (the door table `Monster-List.md` and the cover image), and `content/` (structured room data such as `room-scenes.json`, `room-checks.json` and `rules-catalog.json`). Keep these names exactly.
+- **Fixed runtime paths:** `Lairs/` (lair notes, `Lairs/images/<name> map.*`), `Monsters/` (notes, `Monsters/images/<name> token.*`), `NPCs/` (notes and `NPCs/images` tokens), `Villain/`, `Handouts/` (the door table `Monster-List.md` and the cover image), and `content/` (structured room data such as `room-scenes.json`, `room-checks.json` and `rules-catalog.json`, and the optional colour theme `theme.json`; see [Start screen and colour themes](start-screen-and-themes.md)). Keep these names exactly.
 - **Guides**, the notes in the DM's reference menu, are found in two layouts, and a campaign may use either or both:
   - the folder layout, used by both bundled campaigns: notes directly inside `Player Guide/` and `DM Secrets/` (one level deep; subfolders are not listed);
   - the original layout, still read for older campaigns: Markdown notes at the root of the campaign folder (except `README.md`).

@@ -64,6 +64,10 @@ For LAN, remote and hybrid play, see [Multiplayer networking](#offline-and-onlin
 
 **Settings:** the **Settings** box under the menu header sets the text size (normal or large), reduce motion, and how grid lines look on this screen: show the grid, and a colour and strength of your own for maps the DM has not styled. The DM also gets a link to the **Online** list. Settings stay in that browser; nothing is sent to the server.
 
+**Join screen:** one framed panel in the middle of any phone, tablet or TV, like the cover of a game box. It holds the Diabolic VTT banner, whole and sharp, and under it a name box and two large buttons, **Join as Player** and **Join as DM**. Behind the panel is a crimson glow with faint drifting embers, which stay still for reduced motion.
+
+**Colours:** the join screen uses the banner's colours: crimson, antique gold, silver-grey and charcoal. A campaign can bring its own colours in `content/theme.json` (or a `theme` in `campaign.json`), and they show once you have joined. The Halloween Haunted Mansion keeps its pumpkin orange and purple. See [Start screen and colour themes](docs/start-screen-and-themes.md).
+
 **Phones and tablets:** on narrow screens the sidebar becomes a slide-up **☰ Menu** and the DM's scene panel slides in from the left. Pinch to zoom, drag with two fingers to pan, tap the map to teleport a selected token, and press and hold a token for its menu. A link like `http://<IP>:30001/?join=player&name=Hero` (or `join=dm`) skips the join screen.
 
 ## Map Builder and image uploads
@@ -241,6 +245,7 @@ Continuous integration runs the Node suite on Node 22 and 24 (and 26, not yet re
 
 - [Architecture and development boundaries](docs/architecture.md)
 - [HTTP API](docs/api.md)
+- [Start screen and colour themes](docs/start-screen-and-themes.md)
 - [Fork Diabolic VTT and build your own campaign](docs/campaign-authoring.md) and the [campaign framework](docs/campaign-framework.md)
 - [Publishing a campaign from a private vault](docs/campaign-publication.md)
 - [Offline and online deployment (networking)](docs/networking.md)
