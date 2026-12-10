@@ -1,0 +1,105 @@
+# System acceptance plan
+
+Phases 11 and 12 of the [roadmap](roadmap.md) end with the whole system checked together: performance and stability, browser and mobile compatibility, offline and remote connectivity, and security. This plan says what is measured, the target each measurement must meet, how it is run, and the results so far. The baselines below were measured on 2026-12-10 on one Windows 11 host (Node 24, loopback network) on main at 0.4.0. Final verification repeats every section on the release candidate and on the deployment host.
+
+## Running the suites
+
+```sh
+node --test --test-concurrency=1 app/tests/performance/*.test.js
+node --test --test-concurrency=1 app/tests/security/*.test.js
+```
+
+Run them one file at a time (`--test-concurrency=1`) and not while another test run is busy on the same host: run side by side, the timing targets measure the other runs. Each test starts its own server on a free port from 30900 to 30999 with a temporary data folder, never the game's port or data, and removes it afterwards. The two folders are not part of the regression run (`node --test app/tests/*.test.js`), which every change must pass. The security suite is meant as a separate required check and the performance suite as a separate job run one file at a time; both are release gates. Setting them up in CI is separate work. Every measurement is printed as a test diagnostic line starting `baseline`, for example `baseline multiplayer-sync {...}`, so a run's numbers can be compared with the tables below.
+
+A test marked `todo` records a finding that is not fixed yet. It runs and reports, but does not fail the run. Fixing the finding makes it pass, and then the `todo` mark is removed.
+
+`app/tests/performance/assurance-kit.js` is the shared harness. `probe.js` is loaded into the test server with `--require` so a test can ask the server for its memory after a full garbage collection. `server.js` is not changed for testing.
+
+## Performance and stability
+
+Targets are for one host serving a table of up to eight screens (a DM, six players and a shared table screen) on a LAN. They leave room for a busy shared test host; the measured numbers are well inside them.
+
+| Area | Test | Target | Baseline 2026-12-10 |
+| --- | --- | --- | --- |
+| Multiplayer sync | `multiplayer-sync`: 40 rounds of a DM move, a player's own move and a chat line, timed until all 8 screens have it | p95 at most 150 ms, slowest at most 1 s, state message at most 256 KB | DM move p95 38 ms (max 43), player move p95 39 ms (max 52), chat p95 21 ms; state message 11 KB (30 tokens) |
+| Sync order | 30 moves of one token sent at once | every screen ends where the DM does, in the server's order | 30 moves settled on 8 screens in 0.8 s, same order everywhere |
+| Map rendering, first load | page, engine bundle, catalog and first event-stream message, 10 loads | p95 at most 1.5 s, first message at most 1 MB | p95 227 ms; page 54 KB, bundle 174 KB (cached by ETag) |
+| Map rendering, shipped campaign | the Halloween campaign: first loads as the DM and every room picture | first load as above; every room picture within 2 s on the host | first load p95 117 ms; DM first message 18 KB, catalog 15 KB; 21 rooms, 29.5 MB of pictures, largest 2.8 MB sent in 35 ms |
+| Map rendering, runtime vision | 30 moves in a 111-wall room with 34 tokens, 4 players with vision on | p95 at most 250 ms, slowest at most 1.5 s | vision off p95 27 ms; vision on p95 63 ms (max 66); player state 9 KB |
+| Concurrent requests | 640 mixed requests (page, bundle, catalog, health, a room picture, chat, moves, token letters) from 16 clients at once, 8 screens connected | all answered correctly; p95 at most 500 ms, slowest at most 3 s; at least 50 a second (the floor), 100 or more on a quiet host (the target) | about 470 a second, p95 79 ms, slowest 123 ms; no connection lost. On the busy shared host: 98 a second, p95 413 ms |
+| Memory | heap after a full collection: at start, table set up, after 2 000 actions, after 300 screens came and went | heap at start at most 96 MB; growth at most 32 MB in the session and 8 MB for the screens; resident at most 384 MB | heap 9.0, 10.3, 11.2, 11.2 MB; resident 64 to 78 MB; chat kept to 300 lines; every screen that left is gone |
+| Save reliability | an action until it is in `state.json` (20 times); a reader on the file during 600 actions | p95 at most 1 s; no reader ever sees a half-written file | p95 347 ms (the 300 ms save delay); 190 reads during the burst, none partial |
+| Save after a crash | server killed outright: after a quiet second, and in the middle of a burst | nothing lost after a quiet second; mid-burst the file is whole and only the newest actions can be missing | after a quiet second nothing lost; mid-burst the file was whole, the 200 burst actions were lost (finding P1) |
+| Large game | 200 sheets and 500 tokens (the token limit) | written within 2 s, read back whole, limit enforced | 321 KB written in 382 ms; restart 0.6 s; token 501 refused |
+| Steady play | an action every 150 ms for 4 s | the file on disk never more than 2 s behind during sustained activity | 3.9 s behind: nothing is written while actions keep coming (finding P1, `todo`) |
+
+## Security
+
+| Area | Test | Expected | Result 2026-12-10 |
+| --- | --- | --- | --- |
+| Malformed actions | `malformed-requests`: all 78 action types, 7 hostile field sets each, as a player and as the DM (1 092 requests) | never a server error; the server keeps running; nothing reaches `Object.prototype` | no 5xx (204: 417, 200: 35, 400: 283, 403: 357); no refusal leaked an internal JavaScript error |
+| Bodies | empty, broken, non-object, 49 000-deep arrays, 15 000-deep objects, `__proto__` and `constructor` keys, 2 MB | refused; a player stays a player | all refused with 400; over 100 kB the connection is reset rather than answered (finding S2) |
+| Paths | 26 attempts to leave the served folders (encoded, double-encoded, backslash, overlong UTF-8, the private map-configs folder) | nothing outside the served folders is sent | nothing leaked |
+| Connections | an oversized header, other methods, 60 half-sent bodies and 20 half-sent headers held open | other screens still answered at once | health answered in 11 to 18 ms with 80 stalled connections; oversized header reset |
+| Map uploads | `upload-security`: no DM, wrong types, truncated files, HTML after the PNG end, over 16 000 px, over 64 megapixels, over 20 MB, hostile names | refused; names made harmless; served as an image with `nosniff` | all as expected |
+| Token pictures | wrong types, empty, over 5 MB, count limit, hostile names | refused; only ever sent back as an image type | as expected, but the bytes are not checked and `nosniff` is not sent (finding S1, `todo`) |
+| Saved games | list, back up, import, restore and read the game as a player or with no connection; hostile imports; hostile backup ids | 403 for players; imports checked; 10 MB limit; ids cannot leave the folder | all as expected |
+| Long session | `long-session`: 1 500 actions with secret rolls, a hidden token, whispers, a group chat and lines to the DM, one screen dropping out 15 times | no private item ever reaches the wrong screen; chat bounded; dropped screens gone | no leak; about 240 actions a second; chat 300; 6 connections left as expected |
+| DM passphrase | 300 wrong guesses with `DM_PASSPHRASE` set | none becomes the DM; their actions are a player's | none did; the right passphrase works (finding S4: guesses are not slowed down) |
+
+Not covered yet (Phase 12): the two local assistants' permission scopes (Phases 8 and 9), and roles once player accounts exist.
+
+## Findings
+
+Each finding is fixed on a branch of its own; this plan's branch holds only tests and documentation. Unfixed critical and high findings block Phase 12 acceptance.
+
+| Id | Priority | Finding | Risk | Proposed fix |
+| --- | --- | --- | --- | --- |
+| P1 | Critical | `save()` moves its 300 ms delay later on every action, so during steady play (a token being dragged, a busy combat) nothing is written until the table pauses. Measured: 3.9 s behind after 4 s of an action every 150 ms; a server killed in the middle of a 200-action burst lost all 200. A clean stop (`docker stop`) writes the waiting save, so only a crash or power loss loses play. | A demonstrated loss of play: a crash during a long busy stretch loses that stretch | Keep the 300 ms delay, but write no later than 2 s after the first unsaved action; later actions schedule the next save; keep the atomic write, and a failed write keeps the game marked unsaved. Its test must show the file advancing during continuous play, not only after it stops |
+| S1 | High | `/api/upload` takes a token picture on its `Content-Type` alone (matched anywhere in the header: `text/plain; image/png` passes) and does not check the bytes. Any bytes, a page among them, are stored and sent back as `image/png` from the game's address, without `X-Content-Type-Options: nosniff`, which the map pictures have. Browsers do not run a page sent as an image type, so this is hardening, not a hole. | Low in today's browsers; anyone who can reach the game can store files | Check the picture's first bytes as the map upload does, and send `nosniff` for `/uploads/` |
+| S2 | Medium | An action body over 100 kB is cut off by closing the connection instead of an answer. Nothing is stored and the server keeps running. | Low: a screen sees a network error instead of a sentence | Answer 413 in words, as map uploads do |
+| S3 | Medium | The app's pages are sent without `Content-Security-Policy`, `X-Frame-Options` or `X-Content-Type-Options`. | Low on a trusted LAN or overlay | Add the headers once the pages' inline scripts and styles allow a policy |
+| S4 | High | Wrong `DM_PASSPHRASE` guesses are not slowed down: 300 took 7 s. | Low with a long passphrase; it crosses LAN HTTP in the clear anyway (see [networking](networking.md)) | Delay or limit repeated wrong guesses from one address |
+| C1 | Low | A page error on the DM's screen from the map editor (see the browser matrix). | Low: nothing visible | Skip drawing until the editor has a size |
+
+## Browser and mobile matrix
+
+The page is checked by hand with a DM and players for the final verification. The automated smoke check below opens the shipped Halloween campaign on a local test server in a headless browser, joins as the DM and as a player (`/?join=dm&name=...`), and records page errors, layout overflow and drawing frame times; it does not replace the hand check.
+
+Automated smoke check, 2026-12-10 (headless, fresh profile each time, on the busy shared test host, so load times are an upper bound):
+
+| Browser | Screen | DM | Player |
+| --- | --- | --- | --- |
+| Chrome 158 (Windows) | desktop 1366 x 768 | joins, room picture shown, frames 17.5 ms, no overflow; one page error (finding C1); loaded in 3.0 s | joins, room picture shown, frames 16.7 ms, no errors; loaded in 3.2 s |
+| Chrome 158, phone emulation | 390 x 844, touch | joins, picture shown, frames 16.7 ms, no sideways scrolling; finding C1; loaded in 6.1 s | joins, picture shown, frames 16.7 ms, no errors; loaded in 12.6 s (busy host) |
+| Edge 158 (Windows) | desktop 1366 x 768 | joins, picture shown, frames 16.7 ms; finding C1; loaded in 1.9 s | joins, no errors, frames 16.7 ms; loaded in 3.4 s (picture not yet shown when checked) |
+| Edge 158, phone emulation | 390 x 844, touch | not run (the headless browser did not open its page in two tries; check by hand) | joins, picture shown, frames 16.7 ms, no errors; loaded in 1.9 s |
+| Firefox (desktop and Android) | | not yet tested | not yet tested |
+| Safari (macOS and iPhone or iPad) | | not yet tested | not yet tested |
+| A real Android phone and a tablet on Wi-Fi | | not yet tested | not yet tested |
+
+Finding C1: on the DM's screen the page logs `<circle> attribute r: Expected length, "Infinity"` from `map-editor.js`. A light or handle radius is divided by the editor's zoom before the editor has a size, so the zoom is 0. Nothing visible breaks. The fix is to skip drawing, or clamp the zoom, until the editor has a size.
+
+The hand check for each row: join as the DM and as a player, open a room, move a token, roll, use the ruler, open a sheet, chat, rotate a phone or tablet, and reload during play.
+
+## Offline and remote connectivity
+
+| Case | How it is checked | Result 2026-12-10 |
+| --- | --- | --- |
+| Offline LAN, no internet | the host and screens on one network with the internet unplugged; join, move, roll, upload a token picture, restart the server | Not yet run for this plan. The server needs nothing from the internet once the image is built ([networking](networking.md)); the test servers above run on loopback with no internet use |
+| Remote over an overlay (Tailscale or ZeroTier) | one remote player through the overlay and local players on the LAN in one session | Not yet run for this plan |
+| Remote on a slow link | a phone on mobile data through the overlay | Not yet run. The largest Halloween room picture is 2.8 MB: about 2.3 s at 10 Mbit/s the first time a room is opened, then cached for 5 minutes; state updates are about 10 to 20 KB each |
+| Dropped connection | a screen's network drops and comes back | Automated: `long-session` drops a screen 15 times; it comes back with its own view and nothing private. By hand: not yet run on Wi-Fi |
+| Server restart mid-session | the server is restarted while screens are open | Automated: `save-reliability` restarts on the saved game. By hand: screens reconnecting by themselves, not yet run |
+
+## Final verification (Phases 11 and 12)
+
+1. Run the regression suite, then both suites above on the release candidate on a quiet host, and record the `baseline` lines against the tables.
+2. Run the same suites on the deployment host (the container's Node and disk), with the same test-only port range and a temporary data folder, never the live game.
+3. Fix or accept each finding; remove the `todo` mark from the tests of the fixed ones.
+4. Complete the browser and mobile matrix and the connectivity table by hand with a DM and players.
+5. Tick the Phase 12 items in the [roadmap](roadmap.md) that these results support.
+
+## Decisions
+
+Owner approved recommendation, 2026-12-10: the targets above are accepted for a family LAN table of up to eight screens, with the concurrent throughput floor at 50 requests a second (100 remains the target) and a two-second limit on how far the saved game may fall behind sustained play. The performance and security suites stay out of the regression run as separate release gates. This branch is tests and documentation only; P1 is fixed first, on its own branch, then S1 and S4, then S2, S3 and C1. A known finding may keep a `todo` test until it is fixed.
