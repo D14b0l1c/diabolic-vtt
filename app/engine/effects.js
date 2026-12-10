@@ -21,9 +21,16 @@ function normalizeOperation(o){
  case "roll-mode":return {kind:o.kind,roll:choice(o.roll,ROLLS),mode:choice(o.mode,["advantage","disadvantage"])};
  case "defense":return {kind:o.kind,damage:choice(o.damage,DAMAGE),mode:choice(o.mode,["resistance","immunity","vulnerability"])};
  case "grant":return {kind:o.kind,category:choice(o.category,["spell","ability","condition"]),id:id(o.id)};
+ // a die one use adds to one d20 roll of those kinds (attack, check, save): only with limited uses (see useEffect)
+ case "bonus-die":{
+  const rolls=[...new Set(list(o.rolls,6).map(r=>choice(r,BONUS_ROLLS)))];
+  if(!rolls.length)throw new RangeError("A bonus die names the rolls it is for");
+  return {kind:o.kind,die:choice(o.die,DICE),rolls:BONUS_ROLLS.filter(r=>rolls.includes(r))};
+ }
  default:throw new RangeError("Unsupported effect operation");
  }
 }
+const DICE=["d4","d6","d8","d10","d12"],BONUS_ROLLS=["attack","check","save"];
 function normalizeDefinition(d){
  record(d);
  const stack=choice(d.stack??"cumulative",["cumulative","unique","replace"]);
@@ -35,6 +42,8 @@ function normalizeDefinition(d){
  const resource=d.resource==null?null:{max:int(d.resource.max,1,1000),recovery:choice(d.resource.recovery,["short-rest","long-rest","encounter-end","never"])};
  const operations=list(d.operations).map(normalizeOperation);
  if(!operations.length)throw new RangeError("No effect operations");
+ // without limited uses a bonus die would be added to every roll for ever
+ if(!resource&&operations.some(o=>o.kind==="bonus-die"))throw new RangeError("A bonus die needs limited uses (resource)");
  return {id:id(d.id),...(d.name==null?{}:{name:label(d.name)}),stack,group:id(d.group??d.id),duration:normalizedDuration,removeOn:[...new Set(list(d.removeOn??[]).map(x=>choice(x,EVENTS)))],operations,resource};
 }
 function createLedger(){return {version:1,effects:[],seen:[]};}
@@ -61,7 +70,7 @@ function applyEffect(ledger,definition,{instanceId,targetId,sourceId,round=0,clo
  const replaced=d.stack==="replace"?ledger.effects.filter(matches):[];
  const effects=ledger.effects.filter(e=>!replaced.includes(e));
  effects.push({instanceId,targetId,sourceId,definition:d,expiresAt:d.duration.kind==="rounds"?round+d.duration.rounds:null,remaining:d.resource?.max??null,...extra});
- return {ledger:{version:1,effects,seen:[...ledger.seen,instanceId]},status:"applied",replaced};
+ return {ledger:{...ledger,version:1,effects,seen:[...ledger.seen,instanceId]},status:"applied",replaced};
 }
 // clock (optional): only the instances counting on that clock; without it, every instance (as before clocks existed).
 function advanceRound(ledger,round,clock){
@@ -117,6 +126,35 @@ function spendUse(ledger,instanceId){
  id(instanceId);const e=ledger.effects.find(e=>e.instanceId===instanceId);
  if(!e||e.remaining===null||e.remaining<1)throw new RangeError("No available effect use");
  return {...ledger,effects:ledger.effects.map(x=>x===e?{...x,remaining:x.remaining-1}:x)};
+}
+// Limited uses. An instance whose definition has a resource keeps remaining (0 to max). A use is spent once: each request
+// carries its own useId, kept in ledger.spent (the newest SPENT), so the same request repeated spends and applies nothing.
+// The ledger has spent only once a use was spent. Answers { ledger, status: "spent" | "duplicate", effect } (effect: the
+// instance after the use), or throws a RangeError naming why the use cannot be spent: no such effect, no limited uses,
+// none left, or (with roll) not a die for that kind of roll.
+const SPENT=2000;
+const USE_ROLLS={attack:"attack",check:"check",save:"save",initiative:"check","death-save":"save"};
+function useEffect(ledger,instanceId,{useId,roll}={}){
+ id(instanceId);id(useId);
+ if((ledger.spent||[]).includes(useId))return {ledger,status:"duplicate",effect:ledger.effects.find(e=>e.instanceId===instanceId)||null};
+ const e=ledger.effects.find(e=>e.instanceId===instanceId);
+ if(!e)throw new RangeError("That effect has ended");
+ if(!e.definition.resource||e.remaining===null)throw new RangeError("That effect has no limited uses");
+ if(roll!=null&&!bonusDie(e,roll))throw new RangeError("That effect gives no bonus die for this roll");
+ if(e.remaining<1)throw new RangeError("No uses left");
+ const used={...e,remaining:e.remaining-1};
+ return {ledger:{...ledger,effects:ledger.effects.map(x=>x===e?used:x),spent:[...(ledger.spent||[]),useId].slice(-SPENT)},status:"spent",effect:used};
+}
+// The bonus die an instance adds to a d20 roll of that kind (initiative is a check, a death save a save), or null.
+function bonusDie(e,roll){
+ const k=USE_ROLLS[roll];if(!k||!e.definition.resource)return null;
+ const o=e.definition.operations.find(o=>o.kind==="bonus-die"&&o.rolls.includes(k));
+ return o?o.die:null;
+}
+// A target's limited-use instances with a use left and a bonus die for that kind of roll: [{ instanceId, die, remaining }].
+function bonusDice(ledger,targetId,roll){
+ id(targetId);
+ return ledger.effects.filter(e=>e.targetId===targetId&&e.remaining>0).map(e=>({instanceId:e.instanceId,die:bonusDie(e,roll),remaining:e.remaining})).filter(x=>x.die);
 }
 // Aggregate passive modifiers; conflicts between fixed values are explicit.
 // Resource-limited effects describe availability, not automatic activation.
@@ -195,6 +233,8 @@ function restoreLedger(raw){
    effects.push(out);if(!seen.includes(out.instanceId))seen.push(out.instanceId);
   }catch(err){dropped.push("effect "+(i+1)+": "+err.message);}
  }
- return {ledger:{version:1,effects,seen},dropped};
+ // the uses already spent (useEffect), so a request repeated after a restart spends nothing
+ const spent=Array.isArray(raw.spent)?[...new Set(raw.spent.filter(s=>typeof s==="string"&&token.test(s)))].slice(-SPENT):[];
+ return {ledger:{version:1,effects,seen,...(spent.length?{spent}:{})},dropped};
 }
-module.exports={createLedger,normalizeDefinition,applyEffect,advanceRound,rebase,processEvent,processTurn,removeLinked,removeEffect,spendUse,summarizeEffects,applyStat,rollEffects,restoreLedger,EVENTS,STATS,ROLLS};
+module.exports={createLedger,normalizeDefinition,applyEffect,advanceRound,rebase,processEvent,processTurn,removeLinked,removeEffect,spendUse,useEffect,bonusDie,bonusDice,summarizeEffects,applyStat,rollEffects,restoreLedger,EVENTS,STATS,ROLLS,DICE};

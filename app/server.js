@@ -1847,13 +1847,23 @@ function effectDrop(gone, reason) {
   fx.ledger = { ...fx.ledger, effects: fx.ledger.effects.filter(e => !ids.has(e.instanceId)) };
   effectsEnded(gone, reason);
 }
-// An event for some targets (ledger ids): every effect it ends goes, with the reason. Answers how many ended.
-function effectEvent(event, targets, reason) {
-  const fx = state.effects; if (!fx) return 0;
+// An event for some targets (ledger ids): every effect it ends goes, with the reason, and limited uses it brings back are
+// regained. Answers how many ended (effectEventCounts: also how many regained uses).
+function effectEvent(event, targets, reason) { return effectEventCounts(event, targets, reason).ended; }
+function effectEventCounts(event, targets, reason) {
+  const fx = state.effects; if (!fx) return { ended: 0, regained: 0 };
   const before = fx.ledger.effects; let l = fx.ledger;
   for (const k of new Set(targets.filter(Boolean))) l = effectsEngine().processEvent(l, { event, targetId: k });
   const kept = new Set(l.effects.map(e => e.instanceId)), gone = before.filter(e => !kept.has(e.instanceId));
-  fx.ledger = l; effectsEnded(gone, reason); return gone.length;
+  fx.ledger = l; effectsEnded(gone, reason);
+  // limited uses regained on their recovery event, said as an end is (to whoever may know of the effect)
+  const was = new Map(before.map(e => [e.instanceId, e.remaining]));
+  let regained = 0;
+  for (const e of l.effects) if (e.definition.resource && was.has(e.instanceId) && e.remaining > was.get(e.instanceId)) {
+    const t = effectToken(e.targetId); regained++;
+    effectSay(e, `${effectName(e)} on ${t ? t.name : (e.note && e.note.target) || "a token"}: uses back to ${e.remaining} (${reason}).`);
+  }
+  return { ended: gone.length, regained };
 }
 // After every action (act): effects follow their targets to other rooms, leave with them, and count the rounds.
 function effectsTick() {
@@ -1948,9 +1958,17 @@ function effectDeaths() {
 }
 // The words that refuse a definition the tabletop cannot run in play, or null.
 function effectNotLive(d) {
-  if (d.resource) return "Effects with limited uses are not run by the tabletop yet.";
   for (const ev of [...d.removeOn, ...(d.duration.kind === "event" ? [d.duration.event] : [])])
     if (!EFFECT_LIVE.events.includes(ev)) return `The tabletop does not end effects on ${EFFECT_EVENT_WORDS[ev]} yet.`;
+  // limited uses (effectSpend): a bonus die for one roll, or a use that gives a spell or ability the DM rules on. Never a
+  // passive number: that would count on every roll while uses are left, or never while none are.
+  if (d.resource) {
+    for (const o of d.operations) {
+      if (o.kind === "bonus-die" || (o.kind === "grant" && ["spell", "ability"].includes(o.category))) continue;
+      return `An effect with limited uses holds bonus dice ("bonus-die") and uses that give a spell or ability ("grant") only: "${o.kind}${o.stat ? " " + o.stat : o.category ? " " + o.category : ""}" would be a lasting modifier. Put that on as an effect without uses.`;
+    }
+    return null;
+  }
   for (const o of d.operations) {
     if (o.kind === "roll-mode") continue;
     if (o.kind === "add" && EFFECT_LIVE.add.includes(o.stat)) continue;
@@ -2028,8 +2046,53 @@ function effectDoes(e) {
     if (o.kind === "set") return stat + " " + o.value + ft;
     if (o.kind === "minimum") return stat + " at least " + o.value + ft;
     if (o.kind === "maximum") return stat + " at most " + o.value + ft;
+    if (o.kind === "bonus-die") return "a " + o.die + " added to one " + effectList(o.rolls.map(r => EFFECT_BONUS_WORDS[r])) + " per use";
+    if (o.kind === "grant") return "each use: the " + o.category + " " + o.id;
     return o.kind;
   });
+}
+const EFFECT_BONUS_WORDS = { attack: "attack roll", check: "ability check", save: "saving throw" };
+const effectList = a => a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " or " + a.at(-1);
+// Limited uses, in words: "2 of 3 uses left, back on a long rest".
+const EFFECT_RECOVERY_WORDS = { "short-rest": "back on a short or long rest", "long-rest": "back on a long rest", "encounter-end": "back at the end of a fight", never: "not regained" };
+function effectUses(e) {
+  const r = e.definition.resource; if (!r) return null;
+  return { remaining: e.remaining, max: r.max, recovery: r.recovery, words: `${e.remaining} of ${r.max} ${r.max === 1 ? "use" : "uses"} left, ${EFFECT_RECOVERY_WORDS[r.recovery]}` };
+}
+// Who may spend a use of an effect: the DM; the player of the hero or companion it is on, while it is public (effectPublic).
+function effectMaySpend(e, dm, who) {
+  if (dm) return true;
+  const t = effectToken(e.targetId);
+  return !!t && effectPublic(e) && effectOwnedBy(t, who);
+}
+// effectSpend: one use of a limited-use effect (effects.js useEffect), spent once per useId. roll: the kind of d20 roll its
+// bonus die is added to (the roll action), or null (effectUse: after a roll, or a use that gives a spell or ability). The
+// server checks who may spend it, that it has a use left, and (roll) that its die is for that roll; a refusal changes
+// nothing. A use of a "never" effect that leaves none ends it. Answers { status: "spent" | "duplicate", e, die } (die: the
+// bonus die it adds, or null).
+function effectSpend(instanceId, useId, { dm, who, roll = null }) {
+  const fx = state.effects, e = fx && fx.ledger.effects.find(x => x.instanceId === instanceId);
+  if (typeof useId !== "string" || !EFFECT_ID.test(useId)) throw Error("A use needs its own useId: 1 to 120 letters, digits, '.', '_', ':' or '-'.");
+  if (fx && (fx.ledger.spent || []).includes(useId)) return { status: "duplicate", e: e || null, die: null };
+  if (!e || !effectMaySpend(e, dm, who)) throw Error("That effect is not one you can use: it has ended, or it is not on your hero.");
+  let r; try { r = effectsEngine().useEffect(fx.ledger, instanceId, { useId, roll }); }
+  catch (err) { throw Error(`${effectName(e)}: ${err.message === "No uses left" ? "no uses left" + (e.definition.resource && e.definition.resource.recovery !== "never" ? " (" + EFFECT_RECOVERY_WORDS[e.definition.resource.recovery] + ")" : "") : err.message.toLowerCase()}.`); }
+  fx.ledger = r.ledger;
+  const die = roll ? effectsEngine().bonusDie(r.effect, roll) : (r.effect.definition.operations.find(o => o.kind === "bonus-die") || {}).die || null;
+  return { status: "spent", e: r.effect, die };
+}
+// After a use is said: an effect whose uses are not regained ends with its last one.
+function effectSpentOut(use) {
+  if (use && use.status === "spent" && use.e.remaining === 0 && use.e.definition.resource.recovery === "never") effectDrop([use.e], "its last use was spent");
+}
+// The roll action's useEffect: checked before anything is rolled. The roll needs a token (rollContext) the effect is on,
+// and a secret effect's die (or one on a hidden token) goes only on the DM's secret roll, so the dice never tell players of it.
+function rollUse(a, ctx, rules, hush, dm, who) {
+  if (!ctx || !rules) throw Error("A bonus die is added to a d20 roll for a token: an attack roll, ability check or saving throw (\"Hero A: Wisdom save\").");
+  const e = state.effects && state.effects.ledger.effects.find(x => x.instanceId === a.useEffect);
+  if (e && e.targetId !== effectTarget(ctx.token)) throw Error(`${effectName(e)} is not on ${ctx.name}: its bonus die is for the creature it is on.`);
+  if (e && dm && !hush && !effectPublic(e)) throw Error(`${effectName(e)} is secret (or its token is hidden): add its die to a secret roll only, so players are not told of it.`);
+  return effectSpend(a.useEffect, a.useId, { dm, who, roll: ctx.kind });
 }
 // An effect the players may know of: not put on in secret, on a token on the map that is not hidden.
 function effectPublic(e) { const t = effectToken(e.targetId); return !!t && !t.hidden && !(e.note && e.note.secret); }
@@ -2046,7 +2109,8 @@ function effectOwnedBy(t, name) {
 function effectsView(c, sight, tokens) {
   const fx = state.effects; if (!fx) return {};
   const shown = e => { const t = effectToken(e.targetId); return { instanceId: e.instanceId, id: e.definition.id, name: effectName(e), tokenId: t ? t.id : null, map: t ? t.map : null,
-    target: t ? t.name : (e.note && e.note.target) || null, source: (e.note && e.note.source) || "the DM", duration: effectDuration(e), roundsLeft: effectRoundsLeft(e), does: effectDoes(e) }; };
+    target: t ? t.name : (e.note && e.note.target) || null, source: (e.note && e.note.source) || "the DM", duration: effectDuration(e), roundsLeft: effectRoundsLeft(e), does: effectDoes(e),
+    ...(e.definition.resource ? { uses: effectUses(e) } : {}) }; };
   if (c.dm) {
     const numbers = {}, conc = typeof concentrationView === "function" ? concentrationView(c) : {};
     for (const e of fx.ledger.effects) { const t = effectToken(e.targetId); if (t && !numbers[t.id]) numbers[t.id] = effectNumbers(t); }
@@ -2391,16 +2455,24 @@ function act(a) {
       const requested = ["adv", "dis"].includes(a.adv) ? a.adv : null, label = clean(a.label, 90), ctx = rollContext(a, label, dm, who);
       const rules = ctx ? conditionRoll(ctx.kind, ctx.ability, ctx.token, ctx.target, requested) : null;
       if (rules && rules.cannotAct && !dm) return { message: ctx.name + " cannot attack: " + rules.cannotAct + " (no actions)." };
+      const hush = dm && !!a.secret;
+      // useEffect + useId: one use of a limited-use effect on the rolling token adds its bonus die to this d20 roll (effectSpend)
+      const use = a.useEffect == null || a.useEffect === "" ? null : rollUse(a, ctx, rules, hush, dm, who);
+      if (use && use.status === "duplicate") return { message: "That use was already spent: nothing was rolled again." };
       // a critical hit (2014): "<hero>: <attack> damage" right after a natural 20 on "<hero>: <attack> to hit" by the same
       // sender, or marked by hand (crit: true), rolls the damage dice twice and adds the modifiers once
       const attackOf = label.endsWith(" to hit") ? label.slice(0, -7) : null, damageOf = (label.match(/^(.+) damage(?: \([^()]*\))?$/) || [])[1] ?? null;
       const critKey = who + "\n" + (attackOf ?? damageOf), armed = damageOf !== null && critReady.delete(critKey);
       const crit = damageOf !== null && !rules && (armed || a.crit === true);
-      const r = roll(rules ? withBonus(a.expr, rules.bonus) : crit ? critDice(a.expr) : a.expr, rules ? rules.mode : requested);
+      const expr = rules ? withBonus(a.expr, rules.bonus) : crit ? critDice(a.expr) : a.expr, r = roll(use ? expr + "+1" + use.die : expr, rules ? rules.mode : requested);
       if (r && attackOf !== null) { if (critReady.size >= 1000) critReady.clear(); if (r.nat === 20) critReady.set(critKey, true); else critReady.delete(critKey); }
       // a DM-only roll says the whole reason; any other says only what its readers may know (conditionRoll's publicWhy)
-      const hush = dm && !!a.secret, why = rules ? (hush ? rules.why : rules.publicWhy) : null, told = crit ? label + " · critical hit: damage dice doubled" : label;
+      let why = rules ? (hush ? rules.why : rules.publicWhy) : null;
+      const told = crit ? label + " · critical hit: damage dice doubled" : label;
+      // the uses left are the DM's and the owner's to know: the answer, not the line everyone reads
+      if (use) { why = [why, `+1${use.die} effect ${effectName(use.e)}`].filter(Boolean).join("; "); reply = { message: `${effectName(use.e)}: +1${use.die} added (${effectUses(use.e).words}).` }; }
       if (r) { if (rules && rules.autoFail) r.autoFail = rules.autoFail; chat({ who, roll: r, label: told, ...(why ? { why } : {}), secret: hush, ...channel(a) }); if (!hush) effectSecretNote(label || "A roll", rules); save(); }
+      if (use) { effectSpentOut(use); break; } // a use spent changes the state every screen is sent
       return;
     }
     case "monsterCombatRoll": {
@@ -3032,9 +3104,10 @@ function act(a) {
       const t = state.tokens.find(t => t.id === a.tokenId);
       if (!t) throw Error("That token is no longer on the map.");
       if (!["short-rest", "long-rest", "death", "encounter-end"].includes(a.event)) throw Error("The event is one of short-rest, long-rest, death or encounter-end.");
-      const n = effectEvent(a.event, [effectTarget(t)], EFFECT_EVENT_WORDS[a.event]);
+      const { ended: n, regained: back } = effectEventCounts(a.event, [effectTarget(t)], EFFECT_EVENT_WORDS[a.event]);
       if (a.event === "death" && typeof concentrationEnd === "function") concentrationEnd(effectTarget(t), "it died"); // the DM rules it dead
-      reply = { message: n ? `${n} ${n === 1 ? "effect" : "effects"} on ${t.name} ended.` : `No effect on ${t.name} ends on ${EFFECT_EVENT_WORDS[a.event]}.` }; break;
+      const said = [n ? `${n} ${n === 1 ? "effect" : "effects"} on ${t.name} ended.` : "", back ? `${back} ${back === 1 ? "effect" : "effects"} on ${t.name} regained ${back === 1 ? "its" : "their"} uses.` : ""].filter(Boolean).join(" ");
+      reply = { message: said || `No effect on ${t.name} ends on ${EFFECT_EVENT_WORDS[a.event]}.` }; break;
     }
     // effectSecret { instanceId, secret }: the DM marks an active effect secret (DM only) or public
     case "effectSecret": {
@@ -3042,6 +3115,24 @@ function act(a) {
       const e = state.effects && state.effects.ledger.effects.find(e => e.instanceId === a.instanceId);
       if (!e) { reply = { message: "That effect has already ended." }; break; }
       reply = { message: effectMark(e, a.secret) ? `${effectName(e)} is now ${a.secret ? "secret: only the DM is told of it" : "public: players who can see the token see its name"}.` : `${effectName(e)} was already ${a.secret ? "secret" : "public"}.` }; break;
+    }
+    // effectUse { instanceId, useId }: one use of a limited-use effect, by the DM or the player of the hero or companion it is
+    // on (effectSpend). A bonus die is rolled on its own (added after the d20 was seen); any other use is said. A repeated
+    // useId spends nothing.
+    case "effectUse": {
+      const use = effectSpend(a.instanceId, a.useId, { dm, who });
+      if (use.status === "duplicate") { reply = { message: "That use was already spent: nothing changed." }; break; }
+      const e = use.e, t = effectToken(e.targetId), name = effectName(e), on = t ? t.name : (e.note && e.note.target) || "A token";
+      if (use.die) {
+        const r = roll("1" + use.die);
+        chat({ who, roll: r, label: `${on}: ${name} (bonus die, add it to the roll)`, ...(effectPublic(e) ? {} : { secret: true }) });
+        reply = { message: `${name}: rolled ${r.total} on the ${use.die} (${effectUses(e).words}).` };
+      } else {
+        const gives = e.definition.operations.filter(o => o.kind === "grant").map(o => o.category + " " + o.id).join(", ");
+        effectSay(e, `${on} uses ${name}${gives ? ": " + gives : ""}.`);
+        reply = { message: `${name} used (${effectUses(e).words}).` };
+      }
+      effectSpentOut(use); break;
     }
     // ----- concentration (DM): see concentrationBegin -----
     // concentrationStart { tokenId, name, concentrationId?, visibility? }: the creature starts concentrating on a spell

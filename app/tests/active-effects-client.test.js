@@ -55,7 +55,8 @@ test("every preset is an effect the server runs: supported operations only, a na
   for (const p of AE.PRESETS) {
     const { hint, ...d } = p, n = Effects.normalizeDefinition(JSON.parse(JSON.stringify(d)));
     assert.ok(n.name && hint, p.id);
-    for (const o of n.operations) assert.ok(o.kind === "roll-mode" || (o.kind === "add" && ["attack", "saves", "abilityChecks", "initiative", "ac", "speed"].includes(o.stat)), p.id + " " + o.kind);
+    // limited uses: bonus dice only; otherwise the passive operations the server runs
+    for (const o of n.operations) assert.ok(n.resource ? o.kind === "bonus-die" : o.kind === "roll-mode" || (o.kind === "add" && ["attack", "saves", "abilityChecks", "initiative", "ac", "speed"].includes(o.stat)), p.id + " " + o.kind);
     assert.ok(["permanent", "rounds"].includes(n.duration.kind) || (n.duration.kind === "turn" && n.duration.of === "target"), p.id); // never the DM's turn
   }
 });
@@ -182,4 +183,41 @@ test("the hero panel says what the player's own hero concentrates on, even with 
   const out = page(state).AE.heroPanel({ id: "hero-a", name: "Hero A" }, []);
   assert.match(out, /<h3>Concentration<\/h3>/);
   assert.ok(out.includes("<b>Concentrating on Bless</b> <small>a Constitution save is asked for</small>"));
+});
+
+test("limited uses: the uses left on the DM's card and the hero panel, and Use sends effectUse with an id of its own", async () => {
+  const uses = (remaining, max) => ({ remaining, max, recovery: "long-rest", words: `${remaining} of ${max} uses left, back on a long rest` });
+  const charged = { instanceId: "fx-3", id: "staff", name: "Staff", tokenId: "t-a", map: "/hall", target: "Hero A", source: "the DM", duration: "until taken off", roundsLeft: null,
+    does: ["each use: the spell light"], operations: [{ kind: "grant", category: "spell", id: "light" }], stack: "cumulative", group: "staff", removeOn: [], uses: uses(2, 3) };
+  const spent = { ...charged, instanceId: "fx-4", name: "Empty", uses: uses(0, 3) };
+  const { AE, sent } = page({ tokens, effects: { ...dmEffects, active: [charged, spent] } }, { dm: true });
+  const card = element(); AE.decorate(card, tokens[0]);
+  const box = card.children[0];
+  assert.ok(box.innerHTML.includes('<small class="fx-uses">2 of 3 uses left, back on a long rest</small>'));
+  assert.equal((box.innerHTML.match(/data-fx="use"/g) || []).length, 1, "Use only while a use is left");
+  const click = (fx, id) => box.handlers.click({ target: { dataset: { fx }, closest: () => ({ dataset: { fxId: id } }) } });
+  click("use", "fx-3"); click("use", "fx-3"); click("use", "fx-4");
+  await tick();
+  assert.equal(sent.length, 2, "none for an effect with no use left");
+  assert.deepEqual(sent.map(a => [a.type, a.instanceId]), [["effectUse", "fx-3"], ["effectUse", "fx-3"]]);
+  assert.ok(sent.every(a => /^use-[A-Za-z0-9-]+$/.test(a.useId)) && sent[0].useId !== sent[1].useId, "each tap is a use of its own");
+  click("inspect", "fx-3");
+  const again = element(); AE.decorate(again, tokens[0]);
+  assert.ok(again.children[0].innerHTML.includes("<dt>Uses</dt><dd>2 of 3 uses left, back on a long rest</dd>"));
+  // the player's hero panel: the uses and a Use button, answered by heroClick (off until the server answers)
+  const player = page({ tokens, effects: { active: [charged, spent] } });
+  const out = player.AE.heroPanel({ id: "hero-a", name: "Hero A" }, []);
+  assert.ok(out.includes("2 of 3 uses left, back on a long rest") && out.includes('data-fx-use="fx-3"') && !out.includes('data-fx-use="fx-4"'));
+  const button = { disabled: false, getAttribute: () => "fx-3" }, ev = { target: { closest: q => q === "[data-fx-use]" ? button : null } };
+  player.AE.heroClick(ev);
+  assert.equal(button.disabled, true);
+  player.AE.heroClick(ev);
+  assert.equal(player.sent.length, 1, "a second tap while the first is on its way sends nothing");
+  assert.deepEqual([player.sent[0].type, player.sent[0].instanceId], ["effectUse", "fx-3"]);
+  await tick(); await tick();
+  assert.equal(button.disabled, false);
+  // the DM's screen answers no hero-panel button
+  const dmPage = page({ tokens, effects: { active: [charged] } }, { dm: true });
+  dmPage.AE.heroClick({ target: { closest: () => ({ disabled: false, getAttribute: () => "fx-3" }) } });
+  assert.equal(dmPage.sent.length, 0);
 });

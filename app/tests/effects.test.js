@@ -161,3 +161,63 @@ test("linked instances are taken off together, on every target, and the link is 
  assert.deepEqual([r.removed.map(e=>e.instanceId),r.ledger.effects.map(e=>e.instanceId)],[["b1","b2"],["o"]]);
  assert.throws(()=>applyEffect(l,def(),{instanceId:"x",targetId:"hero",sourceId:"cleric",link:"<bad>"}),/Invalid identifier/);
 });
+// ---------- limited uses: bonus dice and uses spent once (useEffect) ----------
+const inspiration=(extra={})=>({id:"inspiration",name:"Inspiration",resource:{max:1,recovery:"never"},operations:[{kind:"bonus-die",die:"d6",rolls:["save","attack","check","save"]}],...extra});
+test("a bonus die is validated, needs limited uses and is never a passive modifier",()=>{
+ const E=require("../engine/effects");
+ assert.deepEqual(normalizeDefinition(inspiration()).operations,[{kind:"bonus-die",die:"d6",rolls:["attack","check","save"]}],"the rolls once each, in order");
+ assert.equal(normalizeDefinition(inspiration()).resource.max,1);
+ for(const bad of [{die:"d20",rolls:["save"]},{die:"d6",rolls:[]},{die:"d6",rolls:["damage"]},{die:"d6",rolls:"save"},{die:"2d6",rolls:["save"]}])
+  assert.throws(()=>normalizeDefinition(inspiration({operations:[{kind:"bonus-die",...bad}]})),JSON.stringify(bad));
+ assert.throws(()=>normalizeDefinition(inspiration({resource:undefined})),/needs limited uses/);
+ assert.throws(()=>normalizeDefinition(inspiration({resource:{max:0,recovery:"never"}})));
+ assert.throws(()=>normalizeDefinition(inspiration({resource:{max:2,recovery:"dawn"}})));
+ const l=apply(createLedger(),inspiration(),"one").ledger;
+ assert.deepEqual(E.rollEffects(l,"hero","save"),{advantage:[],disadvantage:[],bonus:0,parts:[]},"nothing added to every roll");
+ assert.equal(summarizeEffects(l,"hero").limited[0].remaining,1);
+});
+test("a use is spent once per useId; none left, ended, unlimited and wrong-roll uses are refused; a repeat changes nothing",()=>{
+ const E=require("../engine/effects");
+ let l=apply(createLedger(),inspiration({resource:{max:2,recovery:"long-rest"}}),"one").ledger;
+ l=apply(l,def(),"plain").ledger;
+ const r=E.useEffect(l,"one",{useId:"u1",roll:"save"});
+ assert.deepEqual([r.status,r.effect.remaining,r.ledger.spent],["spent",1,["u1"]]);
+ const again=E.useEffect(r.ledger,"one",{useId:"u1",roll:"save"});
+ assert.equal(again.status,"duplicate");assert.equal(again.ledger,r.ledger,"the same ledger: nothing spent");
+ assert.equal(E.bonusDie(r.effect,"initiative"),"d6","initiative is a check");assert.equal(E.bonusDie(r.effect,"death-save"),"d6","a death save is a save");
+ assert.throws(()=>E.useEffect(r.ledger,"one",{useId:"u2",roll:"damage"}),/no bonus die/);
+ assert.throws(()=>E.useEffect(r.ledger,"plain",{useId:"u2"}),/no limited uses/);
+ assert.throws(()=>E.useEffect(r.ledger,"gone",{useId:"u2"}),/ended/);
+ assert.throws(()=>E.useEffect(r.ledger,"one",{useId:"bad id"}),/Invalid identifier/);
+ l=E.useEffect(r.ledger,"one",{useId:"u2"}).ledger;
+ assert.throws(()=>E.useEffect(l,"one",{useId:"u3"}),/No uses left/);
+ assert.deepEqual(E.bonusDice(l,"hero","save"),[],"no die offered with none left");
+ // a later application keeps the uses spent; a rest gives them back; the ledger keeps the newest 2000 ids
+ l=apply(l,def(),"later").ledger;assert.deepEqual(l.spent,["u1","u2"]);
+ l=processEvent(l,{event:"long-rest",targetId:"hero"});assert.equal(l.effects.find(e=>e.instanceId==="one").remaining,2);
+ assert.deepEqual(E.bonusDice(l,"hero","attack"),[{instanceId:"one",die:"d6",remaining:2}]);
+ for(let i=0;i<2005;i++)l=E.useEffect(processEvent(l,{event:"long-rest",targetId:"hero"}),"one",{useId:"n"+i}).ledger;
+ assert.equal(l.spent.length,2000);assert.equal(l.spent[0],"n5");
+});
+test("short-rest uses come back on a short or long rest, encounter-end ones at the end of a fight, never ones not at all",()=>{
+ const E=require("../engine/effects");
+ const back=(recovery,event)=>{let l=apply(createLedger(),inspiration({resource:{max:3,recovery}}),"one").ledger;l=E.useEffect(l,"one",{useId:"u"}).ledger;return processEvent(l,{event,targetId:"hero"}).effects[0].remaining;};
+ assert.deepEqual([back("short-rest","short-rest"),back("short-rest","long-rest"),back("long-rest","short-rest"),back("encounter-end","encounter-end"),back("never","long-rest")],[3,3,2,3,2]);
+});
+test("remaining uses and spent ids survive a saved ledger; a bad count is dropped, not trusted",()=>{
+ const E=require("../engine/effects");
+ let l=apply(createLedger(),inspiration({resource:{max:3,recovery:"long-rest"}}),"one").ledger;l=E.useEffect(l,"one",{useId:"u1"}).ledger;
+ const back=E.restoreLedger(JSON.parse(JSON.stringify(l)));
+ assert.deepEqual([back.dropped,back.ledger.effects[0].remaining,back.ledger.spent],[[],2,["u1"]]);
+ assert.equal(E.useEffect(back.ledger,"one",{useId:"u1"}).status,"duplicate","a repeat after a restart spends nothing");
+ const raw=JSON.parse(JSON.stringify(l));raw.effects[0].remaining=7;raw.spent=["ok",5,"bad id"];
+ const bad=E.restoreLedger(raw);
+ assert.equal(bad.ledger.effects.length,0);assert.match(bad.dropped[0],/Invalid integer/);assert.deepEqual(bad.ledger.spent,["ok"]);
+ assert.equal("spent" in E.restoreLedger(JSON.parse(JSON.stringify(createLedger()))).ledger,false,"an old ledger stays as it was");
+});
+test("ending the effect, or the concentration holding it, takes its uses with it",()=>{
+ const E=require("../engine/effects");
+ let l=applyEffect(createLedger(),inspiration(),{instanceId:"one",targetId:"hero",sourceId:"bard",link:"conc-1"}).ledger;
+ l=E.removeLinked(l,"conc-1").ledger;
+ assert.throws(()=>E.useEffect(l,"one",{useId:"u"}),/ended/);
+});
