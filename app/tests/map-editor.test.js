@@ -64,7 +64,7 @@ function hosted(srv, options = {}) {
     env: options.env || room(1000, 500, { squareSizePx: 50, offsetXPx: 0, offsetYPx: 0 }) };
   h.panel = Editor.controller({
     isDM: () => h.dm, viewMap: () => h.url, headers: () => ({ "X-Role": h.dm ? "dm" : "player", "X-Name": "Test DM" }),
-    ...(options.rooms?{rooms:()=>options.rooms,navigate:url=>{h.url=url;h.panel.roomShown(url);}}:{}),
+    ...(options.rooms?{rooms:()=>options.rooms,navigate:url=>{h.url=url;h.panel.roomShown(url);},waitForPicture:options.waitForPicture||(()=>Promise.resolve())}:{}),
     copyText: async text=>{h.copied=text;},
     ...(options.drafts?{readDraft:k=>options.drafts.get(k),writeDraft:(k,v)=>options.drafts.set(k,v),removeDraft:k=>options.drafts.delete(k)}:{}),
     fetch: srv.fetch, confirm: text => { h.asked.push(text); return h.answers.length ? h.answers.shift() : true; },
@@ -1546,7 +1546,7 @@ function page(srv, role, storage) {
   $("#mapEditor").contains = el => !!el && el !== svg;
   const button = data => Object.assign(element("BUTTON"), { dataset: data });
   $("#mapEditorTools").kids = ["select", "wall", "room", "door", "window", "light", "area", "delete", "opening"].map(tool => button({ tool }));
-  $("#mapEditorSelection").kids = [["convert", "wall"], ["convert", "door"], ["convert", "window"], ["split"], ["splitWindow"], ["door"], ["delete"], ["duplicate"], ["splitCrossings"]].map(([action, kind]) => button(kind ? { action, kind } : { action }));
+  $("#mapEditorSelection").kids = [["convert", "wall"], ["convert", "door"], ["convert", "window"], ["split"], ["splitWindow"], ["door"], ["delete"], ["duplicate"], ["splitCrossings"], ["joinEndpoints"]].map(([action, kind]) => button(kind ? { action, kind } : { action }));
   const svg = element("svg");
   const document = { activeElement: null, listeners: {}, createElementNS: (ns, tag) => { assert.equal(ns, "http://www.w3.org/2000/svg"); assert.equal(tag, "svg"); return svg; },
     addEventListener(type, fn) { (document.listeners[type] = document.listeners[type] || []).push(fn); } };
@@ -1707,7 +1707,7 @@ test("the DM's page: door markers in play, then the editor from button to save, 
   assert.deepEqual(plain(p.panel.session.S.doc.current.vision.lights), [{ position: { x: 0.325, y: 0.65 }, brightFeet: 15, dimFeet: 30 }]);
   assert.equal(p.part("Selection").hidden, false); assert.equal(p.part("Selected").textContent, "Light selected");
   assert.equal(p.part("LightFields").hidden, false); assert.equal(p.part("SelDim").value, "30");
-  assert.deepEqual(p.part("Selection").kids.map(b => b.hidden), [true, true, true, true, true, true, false, false, true], "a light offers Delete and Duplicate");
+  assert.deepEqual(p.part("Selection").kids.map(b => b.hidden), [true, true, true, true, true, true, false, false, true, true], "a light offers Delete and Duplicate");
   p.part("SelBright").value = "5"; p.part("SelDim").value = "10"; p.part("SelDim").onchange();
   assert.equal(p.panel.session.S.doc.current.vision.lights[0].dimFeet, 10);
   p.part("Ambient").onchange({ target: { value: "dim" } });
@@ -1721,7 +1721,7 @@ test("the DM's page: door markers in play, then the editor from button to save, 
   fire(p.part("Tools"), "click", { target: { closest: () => p.part("Tools").kids[0] } });
   fire(p.svg, "pointerdown", scr(330, 101)); fire(p.svg, "pointerup", scr(330, 101));
   assert.equal(p.part("Selected").textContent, "Wall selected");
-  assert.deepEqual(p.part("Selection").kids.map(b => b.hidden), [true, false, false, false, false, true, false, false, false]);
+  assert.deepEqual(p.part("Selection").kids.map(b => b.hidden), [true, false, false, false, false, true, false, false, false, true]);
   fire(p.part("Selection"), "click", { target: { closest: () => p.part("Selection").kids[3] } });
   assert.equal(p.part("Selected").textContent, "Door selected (closed)");
   assert.equal(p.part("Selection").kids[5].textContent, "Open this door");
@@ -2834,7 +2834,7 @@ test("editor controls are grouped in tracing workflow order without changing ids
  ["Snap","OpeningWidth","WallKind","AreaKind","Tools","CloseChain","Undo","Redo","Hint"],
  ["ShowWall","ShowDoor","ShowWindow","ShowLight","ShowArea","ShowAll","EndpointDiagnostics","EndpointCount"],
  ["Ambient","LightKind","Bright","Dim"],["FindItem","FindButton","Selection","BulkWall","BulkArea","BulkDoor","BulkLight"],
- ["Check","CheckSummary","CheckRows"],["Status","Message","Save","SaveKeep","Cancel"]
+ ["Check","CheckSummary","CheckRows"],["Status","Message","Save","SaveKeep","SaveNext","Cancel"]
  ];
  groups.forEach((g,i)=>{
   const section=block.slice(g.index,groups[i+1]?.index??block.length);
@@ -2945,4 +2945,100 @@ test("browser continuous opening controls cut repeatedly and Escape returns to S
  for(const clientX of [360,560]){fire(p.svg,"pointerdown",{clientX,clientY:130});fire(p.svg,"pointerup",{clientX,clientY:130});}
  assert.equal(vision(p.panel.session.S).windows.length,2);assert.equal(p.panel.session.S.doc.past.length,2);
  p.panel.dispatch({type:"escape"});assert.equal(p.panel.session.S.ui.tool,"select");
+});
+
+// Join endpoints uses picture pixels, not normalized distance or the snap mode.
+test("join endpoints preserves wall properties and selection in one undo step",()=>{
+ const env=room(1000,500,{squareSizePx:50,offsetXPx:0,offsetYPx:0});
+ const walls=[{a:{x:.1,y:.2},b:{x:.4,y:.4},blocksMovement:false,blocks:"left"},{a:{x:.43,y:.46},b:{x:.8,y:.8},blocksSight:false}];
+ const base=fresh(URL_START,{version:1,map:URL_START,vision:{ambient:"bright",walls,doors:[],windows:[],lights:[]},doorIds:[],lightIds:[]});
+ const S=send(base,env,{type:"selectAll"}),T=send(S,env,{type:"joinEndpoints"});
+ assert.equal(Editor.panelModel(S).selection.canJoinEndpoints,true);
+ assert.equal(T.doc.past.length,1);
+ const mid={x:(.4+.43)/2,y:(.4+.46)/2};
+ assert.deepEqual(vision(T).walls,[{...vision(S).walls[0],b:mid},{...vision(S).walls[1],a:mid}]);
+ assert.deepEqual(T.ui.selection,S.ui.selection);
+ const U=send(T,env,{type:"undo"});
+ assert.equal(U.doc.current,S.doc.current);assert.deepEqual(U.ui.selection,S.ui.selection);
+ assert.equal(send(U,env,{type:"redo"}).doc.current,T.doc.current);
+ assert.equal(send(T,env,{type:"joinEndpoints"}).doc,T.doc);
+});
+test("join endpoints refuses missing, ambiguous, opening-bound and short pairs atomically",()=>{
+ const env=room(1000,500,{squareSizePx:50,offsetXPx:0,offsetYPx:0});
+ const line=(a,b,y=.5)=>({a:{x:a/1000,y},b:{x:b/1000,y}});
+ const cases=[
+  {walls:[line(100,300),line(351,700)],message:/No distinct pair/},
+  {walls:[line(100,300),line(300,700)],message:/No distinct pair/},
+  {walls:[line(100,300),line(330,700),line(340,900,.54)],message:/More than one pair/},
+  {walls:[line(100,300),line(330,700)],doors:[{...line(300,330),state:"closed"}],message:/door or window/},
+  {walls:[line(100,300),line(330,700)],windows:[line(315,320)],message:/door or window/},
+  {walls:[line(330,320),line(330,700)],message:/shorter than the minimum/}
+ ];
+ for(const c of cases){
+  const base=fresh(URL_START,{version:1,map:URL_START,vision:{ambient:"bright",walls:c.walls,doors:c.doors||[],windows:c.windows||[],lights:[]},doorIds:c.doors?["door-1"]:[],lightIds:[]});
+  const S={doc:base.doc,ui:{...base.ui,selection:{kind:"group",refs:c.walls.map((_,index)=>({kind:"wall",index}))}}};
+  const T=send(S,env,{type:"joinEndpoints"});
+  assert.equal(T.doc,S.doc);assert.equal(Editor.dirty(T),false);assert.match(Editor.status(T).warning,c.message);
+ }
+});
+test("browser Join endpoints is shown for wall groups only and dispatches one edit",async()=>{
+ const e=groupSetup();
+ e.vision.walls=[{a:{x:.1,y:.4},b:{x:.4,y:.4}},{a:{x:.43,y:.4},b:{x:.8,y:.4}}];
+ e.vision.doors=[];e.doorIds=[];e.vision.windows=[];
+ const p=page(server(e),"dm");p.part("Open").onclick();await settle();
+ const button=p.part("Selection").kids.find(b=>b.dataset.action==="joinEndpoints");
+ p.panel.dispatch({type:"find",value:"Wall 1"});assert.equal(button.hidden,true);
+ p.panel.dispatch({type:"selectAll"});assert.equal(button.hidden,true); // group also contains a light
+ p.panel.dispatch({type:"visibility",kind:"light",show:false});assert.equal(button.hidden,false);
+ const before=p.panel.session.S.doc;
+ fire(p.part("Selection"),"click",{target:{closest:()=>button}});
+ assert.equal(p.panel.session.S.doc.past.length,before.past.length+1);
+ p.part("Undo").onclick();assert.equal(p.panel.session.S.doc.current,before.current);
+});
+
+// Save-next must use the normal save, then wait for the destination image before loading its setup.
+test("save and edit next room waits for the picture and opens only after a successful save",async()=>{
+ const next="/content/Lairs/images/second.jpg",rooms=[{url:URL_START},{url:next}];
+ let loaded;const picture=new Promise(resolve=>{loaded=resolve;});
+ const srv=server(null),fetch=srv.fetch;
+ srv.fetch=async(url,o)=>url.includes(encodeURIComponent(next))?{ok:true,json:async()=>({configuration:null})}:fetch(url,o);
+ const h=hosted(srv,{rooms,waitForPicture:url=>{assert.equal(url,next);return picture;}});
+ await h.panel.open();h.panel.dispatch({type:"ambient",value:"dim"});
+ const pending=h.panel.saveNext();await settle();
+ assert.equal(h.url,next);assert.equal(h.panel.session,null);assert.equal(h.panel.busy,true);
+ assert.equal(srv.requests.filter(r=>r.method==="POST").length,1);
+ assert.equal(srv.configuration.vision.ambient,"dim");
+ loaded();assert.equal(await pending,true);assert.equal(h.panel.session.url,next);
+ assert.equal(h.panel.dirty(),false);assert.equal(h.panel.busy,false);assert.deepEqual(h.asked,[]);
+ assert.equal(await h.panel.saveNext(),false);assert.match(Editor.status(h.S()).warning,/no next room/i);
+ assert.equal(srv.requests.filter(r=>r.method==="POST").length,1);
+});
+test("save and edit next room stays on the drawing after a refusal or conflict",async()=>{
+ const rooms=[{url:URL_START},{url:"/content/Lairs/images/second.jpg"}];
+ for(const conflict of [false,true]){
+  const srv=server(null,{refuse:"Save refused."}),fetch=srv.fetch;
+  if(conflict)srv.fetch=async(url,o)=>o?.method==="POST"?{ok:false,status:409,text:async()=>"This room was changed elsewhere."}:fetch(url,o);
+  const h=hosted(srv,{rooms,waitForPicture:()=>{assert.fail("must not wait after refusal");}});
+  await h.panel.open();h.panel.dispatch({type:"ambient",value:"dim"});
+  const before=h.S().doc;
+  assert.equal(await h.panel.saveNext(),false);assert.equal(h.url,URL_START);
+  assert.equal(h.S().doc,before);assert.equal(h.panel.dirty(),true);
+  assert.match(Editor.status(h.S()).warning,conflict?/changed elsewhere/:/Save refused/);
+ }
+});
+test("browser Save and edit next room waits for the destination image",async()=>{
+ const srv=server(null),fetch=srv.fetch,next="/content/Lairs/images/second.jpg";
+ srv.fetch=async(url,o)=>url.includes(encodeURIComponent(next))?{ok:true,json:async()=>({configuration:null})}:fetch(url,o);
+ const p=page(srv,"dm"),img=p.$("#map");let viewed=URL_START;
+ p.ctx.catalog.maps.push({url:next,name:"Second",cols:20});
+ p.ctx.viewMap=()=>viewed;
+ p.ctx.jumpTo=url=>{viewed=url;img.setAttribute("src",url);img.complete=false;p.panel.roomShown(url);};
+ p.part("Open").onclick();await settle();
+ p.panel.dispatch({type:"ambient",value:"dim"});
+ const pending=p.part("SaveNext").onclick();await settle();
+ assert.equal(viewed,next);assert.equal(p.panel.session,null);
+ img.complete=true;img.naturalWidth=1000;img.naturalHeight=500;
+ for(const fn of p.timers.splice(0))fn();
+ assert.equal(await pending,true);assert.equal(p.panel.session.url,next);
+ assert.equal(p.part("RoomPosition").textContent,"Room 2 of 2");
 });

@@ -522,6 +522,11 @@
         const next=Core.convertSegment(doc,coreRef(ui.selection),ev.kind);
         return {doc:next,ui:{...ui,selection:lastOf(next,ev.kind),grab:null}};
       }
+      case "joinEndpoints": {
+        const refs=groupRefs(ui).length?groupRefs(ui):ui.selection?[ui.selection]:[];
+        const next=Core.joinEndpoints(doc,refs,env.grid,SNAP_PX/scale(env));
+        return {doc:next,ui:{...groupHistory(S,doc,next,ui.selection),grab:null,drag:null,chain:null,hover:null}};
+      }
       case "splitCrossings": {
         const refs=groupRefs(ui).length?groupRefs(ui):ui.selection?[ui.selection]:[];
         if(!refs.some(r=>r.kind==="wall"||r.kind==="window"))return S;
@@ -718,7 +723,7 @@
   function panelModel(S){
     const r=resolve(S.doc,S.ui.selection);
     let selection=null;
-    if(groupRefs(S.ui).length)selection={kind:"group",label:groupLabel(groupRefs(S.ui)),wall:null,door:null,light:null,convert:[],canSplit:false,canSplitWindow:false,bulk:bulkProperties(S),canSplitCrossings:groupRefs(S.ui).some(r=>r.kind==="wall"||r.kind==="window")};
+    if(groupRefs(S.ui).length)selection={kind:"group",label:groupLabel(groupRefs(S.ui)),wall:null,door:null,light:null,convert:[],canSplit:false,canSplitWindow:false,bulk:bulkProperties(S),canJoinEndpoints:bulkKind(groupRefs(S.ui))==="wall",canSplitCrossings:groupRefs(S.ui).some(r=>r.kind==="wall"||r.kind==="window")};
     else if(r){
       const segment=r.kind!=="light"&&r.kind!=="area";
       selection={kind:r.kind,canSplitCrossings:r.kind==="wall"||r.kind==="window",label:selectionWords(r),number:r.index+1,itemName:NAMES[r.kind]+" "+(r.index+1),
@@ -1131,6 +1136,29 @@
         return false;
       }
     };
+    // Save using the ordinary conflict-aware path, then navigate only from the same session.
+    c.saveNext=async()=>{
+      const s=c.session;
+      if(!dm()||!s||c.busy||s.saving||s.alignment||s.recovery)return false;
+      const target=c.roomNavigation().next;
+      if(!target){
+        s.S={doc:s.S.doc,ui:{...s.S.ui,message:"There is no next room in the map list."}};draw();return false;
+      }
+      if(typeof host.navigate!=="function"||typeof host.waitForPicture!=="function")return false;
+      if(!await c.save(true))return false;
+      if(!dm()||c.session!==s||host.viewMap()!==s.url||c.dirty())return false;
+      c.busy=true;c.close();
+      try{
+        host.navigate(target.url);
+        if(!dm()||host.viewMap()!==target.url)throw Error("The next room could not be viewed.");
+        c.notice="Walls and lights saved. Waiting for the next room's picture.";draw();
+        await host.waitForPicture(target.url);
+        if(!dm()||host.viewMap()!==target.url)return false;
+      }catch(e){
+        c.notice="Walls and lights saved, but the next editor could not open. "+plain(e);return false;
+      }finally{c.busy=false;draw();}
+      return c.open();
+    };
     c.cancel=()=>{
       if(!c.session)return true;
       if(c.dirty()&&!host.confirm("Throw away your unsaved wall and light changes?"))return false;
@@ -1246,7 +1274,7 @@
 (function(){
   if(typeof document!=="object"||typeof $!=="function"||typeof MapEditor!=="object")return;
   const part=k=>$("#mapEditor"+k);
-  if(!$("#board")||!$("#map")||!$("#stage")||["Open","RoomNav","PreviousRoom","NextRoom","RoomPosition","RoomNavNote","Panel","Tools","ShowWall","ShowDoor","ShowWindow","ShowLight","ShowArea","ShowAll","Outline","CloseChain","OpeningKind","EndpointDiagnostics","EndpointCount","Undo","Redo","Snap","OpeningWidth","WallKind","WallPreset","AreaKind","AreaPreset","Ambient","Bright","Dim","LightKind","Hint","Selection","Selected","SelectedNumber","FindItem","FindButton","SelBright","SelDim","SelLightKind","LightFields","DoorKinds","Locked","Secret","WallKinds","OneWay","Flip","StopsSight","StopsMovement","AreaFields","AreaLabel","DifficultTerrain","Obscured","Hazard","BulkWall","BulkArea","BulkDoor","BulkLight","BulkSight","BulkMovement","BulkWallKind","BulkDifficult","BulkObscured","BulkHazard","BulkLocked","BulkSecret","BulkLightKind","Status","Message","Notice","CopyDrawing","DraftNote","RestoreDraft","DiscardDraft","CopyDraft","Save","SaveKeep","Cancel","CheckSummary","CheckRows"].some(k=>!part(k)))return;
+  if(!$("#board")||!$("#map")||!$("#stage")||["Open","RoomNav","PreviousRoom","NextRoom","RoomPosition","RoomNavNote","Panel","Tools","ShowWall","ShowDoor","ShowWindow","ShowLight","ShowArea","ShowAll","Outline","CloseChain","OpeningKind","EndpointDiagnostics","EndpointCount","Undo","Redo","Snap","OpeningWidth","WallKind","WallPreset","AreaKind","AreaPreset","Ambient","Bright","Dim","LightKind","Hint","Selection","Selected","SelectedNumber","FindItem","FindButton","SelBright","SelDim","SelLightKind","LightFields","DoorKinds","Locked","Secret","WallKinds","OneWay","Flip","StopsSight","StopsMovement","AreaFields","AreaLabel","DifficultTerrain","Obscured","Hazard","BulkWall","BulkArea","BulkDoor","BulkLight","BulkSight","BulkMovement","BulkWallKind","BulkDifficult","BulkObscured","BulkHazard","BulkLocked","BulkSecret","BulkLightKind","Status","Message","Notice","CopyDrawing","DraftNote","RestoreDraft","DiscardDraft","CopyDraft","Save","SaveKeep","SaveNext","Cancel","CheckSummary","CheckRows"].some(k=>!part(k)))return;
   const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");
   svg.setAttribute("id","mapEditorOverlay");svg.setAttribute("preserveAspectRatio","none");
   $("#board").appendChild(svg);
@@ -1259,6 +1287,21 @@
   }
   const panel=MapEditor.controller({
     isDM:dm, viewMap:()=>viewMap(), rooms:()=>typeof catalog==="object"?catalog.maps:[], navigate:url=>{if(typeof jumpTo==="function")jumpTo(url);}, headers:()=>({"X-Role":me.role,"X-Name":me.name}),
+    // The image element may still display the previous picture while the new source loads.
+    // Polling also detects a changed view/role even if the abandoned image never fires an event.
+    waitForPicture:url=>new Promise((resolve,reject)=>{
+      const img=$("#map");
+      const check=()=>{
+        if(!dm()||viewMap()!==url){reject(Error("The room view changed."));return;}
+        if(img.getAttribute("src")===url&&img.complete){
+          if(img.naturalWidth>0&&img.naturalHeight>0)resolve();
+          else reject(Error("The next room's picture could not be loaded."));
+          return;
+        }
+        setTimeout(check,50);
+      };
+      check();
+    }),
     fetch:(url,options)=>fetch(url,options), confirm:text=>confirm(text), env, render,
     copyText:text=>{if(typeof navigator==="undefined"||!navigator.clipboard?.writeText)throw Error("Clipboard access is unavailable in this browser.");return navigator.clipboard.writeText(text);},
     readDraft:key=>window.localStorage.getItem(key),writeDraft:(key,value)=>window.localStorage.setItem(key,value),removeDraft:key=>window.localStorage.removeItem(key),
@@ -1335,7 +1378,7 @@
       part("SelectedNumber").hidden=!m.selection.itemName;
       for(const b of part("Selection").querySelectorAll("[data-action]")){
         const a=b.dataset.action;
-        b.hidden=a==="convert"?!m.selection.convert.includes(b.dataset.kind):a==="split"?!m.selection.canSplit:a==="splitWindow"?!m.selection.canSplitWindow:a==="splitCrossings"?!m.selection.canSplitCrossings:a==="door"?!m.selection.door:a==="duplicate"?m.selection.kind==="door":a==="flip"?m.selection.kind==="group":false;
+        b.hidden=a==="convert"?!m.selection.convert.includes(b.dataset.kind):a==="split"?!m.selection.canSplit:a==="splitWindow"?!m.selection.canSplitWindow:a==="splitCrossings"?!m.selection.canSplitCrossings:a==="joinEndpoints"?!m.selection.canJoinEndpoints:a==="door"?!m.selection.door:a==="duplicate"?m.selection.kind==="door":a==="flip"?m.selection.kind==="group":false;
         if(a==="door"&&m.selection.door)b.textContent=m.selection.door.label;
       }
       const bulk=m.selection.bulk;
@@ -1364,6 +1407,7 @@
       if(m.selection.light){put(part("SelBright"),m.selection.light.brightFeet);put(part("SelDim"),m.selection.light.dimFeet);part("SelLightKind").value=m.selection.light.kind;}
     }
     part("Status").textContent=m.status.text;part("Message").textContent=m.status.warning;
+    part("SaveNext").disabled=panel.busy||s.saving||!!s.alignment||!!s.recovery;
     part("SaveKeep").disabled=s.saving||!!s.alignment||!!s.recovery;
     part("Save").disabled=s.saving||!!s.alignment||!!s.recovery;part("Save").textContent=s.saving?"Saving…":"Save walls and lights";
     if(to==="tools")for(const b of part("Tools").querySelectorAll("[data-tool]"))if(b.dataset.tool===m.tool)b.focus();
@@ -1405,6 +1449,7 @@
   part("Open").onclick=()=>panel.open();
   part("Save").onclick=()=>panel.save();
   part("SaveKeep").onclick=()=>panel.save(true);
+  part("SaveNext").onclick=()=>panel.saveNext();
   part("Cancel").onclick=()=>panel.cancel();
   part("Tools").addEventListener("click",e=>{const b=e.target.closest("[data-tool]");if(b)panel.dispatch({type:"tool",tool:b.dataset.tool});});
   part("CloseChain").onclick=()=>panel.dispatch({type:"closeChain"});
