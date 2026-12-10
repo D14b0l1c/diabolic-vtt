@@ -24,6 +24,7 @@ function renderSheets() {
   const row = (s, of) => {
     const hero = SheetRoles.isHero(s);
     const d = document.createElement("div"); d.className = "char" + (of ? " comp" : "");
+    d.dataset.kind = SheetRoles.role(s); // the DM's Players / NPCs / Monsters buttons (character-filter.js); a companion is an NPC
     const pct = Math.max(0, Math.min(100, 100 * s.hp / s.hpMax));
     d.innerHTML = `<b></b> <small></small><div class="bar"><i style="width:${pct}%"></i></div>
       <div class="roomrow">${hero ? `Room <select>${catalog.maps.map(m => `<option value="${esc(m.url)}">${esc(m.name)}</option>`).join("")}</select>
@@ -51,6 +52,7 @@ function renderSheets() {
   for (const s of groups.npcs) row(s);
   if (groups.monsters.length) head("monster");
   for (const s of groups.monsters) row(s);
+  if (typeof CharacterFilter === "object" && CharacterFilter) CharacterFilter.refresh();
   // players: character dropdown (same idea as the DM's monster dropdown). Heroes only: NPCs and monsters are not offered to play.
   const pick = $("#charPick");
   pick.innerHTML = `<option value="">${party.length ? "Pick a character to open its sheet..." : "No characters yet. Click + New."}</option>` +

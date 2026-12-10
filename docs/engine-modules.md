@@ -31,7 +31,7 @@ Every class table (hit dice, proficiencies, saving throws, skill lists, features
 
 ## SRD catalogs
 
-`app/catalogs/srd-5.1/` holds the official PDF and JSON catalogs extracted from it (319 spells, 317 stat blocks, 238 magic items, equipment tables, 15 conditions, 1 feat). The tabletop serves them at `/srd/`: the PDF appears under Rulebooks for everyone, and the **Look it up** box in the Party tab searches the catalogs. Monsters are searchable by the DM only.
+`app/catalogs/srd-5.1/` holds the official PDF and JSON catalogs extracted from it (319 spells, 317 stat blocks, 238 magic items, equipment tables, 15 conditions, 1 feat). The tabletop serves them at `/srd/`: the PDF appears under Rulebooks for everyone, and the **Look it up** box in the Characters tab (My hero for players) searches the catalogs. Monsters are searchable by the DM only.
 
 ## Campaign content comes first
 
