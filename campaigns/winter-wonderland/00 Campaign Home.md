@@ -1,6 +1,7 @@
 ---
 campaign: Winter Wonderland - A Not So Silent Night
-status: in development (private, git-excluded)
+status: in development
+visibility: dm-only
 ---
 
 # Winter Wonderland: A Not So Silent Night
@@ -57,5 +58,8 @@ This is a lore-heavy, high-magic campaign. Halloween Haunted Mansion focuses on 
 - [[Hidden Truths]] (DM only)
 - [[Art Direction]] · [[Development Tracker]]
 
-## Privacy rule
+## Repository and player visibility
 
+This campaign is maintained in the public Diabolic VTT repository under `campaigns/winter-wonderland/`, alongside the Halloween Haunted Mansion campaign. It is independently usable as an Obsidian vault.
+
+This Campaign Home is a DM-facing authoring dashboard and contains major storyline spoilers. Direct players to [[Player Guide]] and release discoverable handouts as they are unlocked. Folder names and visibility metadata are organizational labels, not access controls; published files and branches are publicly accessible.
