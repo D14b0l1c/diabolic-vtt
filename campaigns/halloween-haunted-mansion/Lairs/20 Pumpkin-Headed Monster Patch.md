@@ -54,12 +54,13 @@ The "path" is the gap between the pumpkins that leads north from the threshold i
 |---|---|---|
 | South plank threshold | columns 10–12, rows 20–21 | The way in. |
 | Central floor | columns 7–15, rows 7–16 | Bare planks and thin vines. The dimmest part of the pen. |
-| Harvest arch | columns 13–14, rows 1–3 | A glowing boarded opening in the north wall. Its door is closed but not locked. It is reached by the gap at columns 13–14, rows 4–5. |
+| Harvest arch | columns 13–14, rows 1–3 | A glowing boarded opening in the north wall. Its door is closed but not locked. It is reached by the gap at columns 13–14, rows 4–5. The pumpkin pocket east of the gap, between the arch and the wooden stair (columns 15–17, rows 2–4), is closed off. |
 | Six giant jack-o'-lanterns | columns 2–3, rows 2–3; columns 19–20, rows 2–4; columns 3–5, rows 10–12; columns 15–17, rows 14–16; columns 2–3, rows 19–20; columns 19–20, rows 19–20 | Each one turns to watch. Each sheds bright light for 15 ft and dim light to 45 ft. (DM: the inner south-east one, columns 15–17, rows 14–16, matters, step 6; do not single it out.) |
 | North-east stair and platform | stairs columns 14–17, rows 6–9; platform columns 16–19, rows 3–5 | A railed wooden stair. Step on at its foot, columns 14–15, rows 8–9. There is no upper room. |
 | West pallet and crate | pallet columns 6–8, rows 9–11; crate columns 6–8, rows 12–13 | Low cover. |
 | South-west slatted platform | columns 5–9, rows 14–17 | A low tilted deck. |
 | East barrel | columns 17–19, rows 10–13 | A big barrel on its side. A second barrel lies in the south-east heap at columns 15–17, rows 17–18. |
+| Loose pumpkins and a keg | pumpkins at column 12, rows 6–7; column 9, row 8; columns 9–10, row 6; column 16, row 11; column 11, rows 16–18; column 13, row 17. Keg at column 12, row 16 | Lying on the open floor. Low: they block movement, but heroes see and shoot over them. |
 | West glowing panel | columns 1–2, rows 10–12 | A lit shutter in the west wall. It is not a door. |
 
 Ask the heroes what they do.
@@ -67,7 +68,7 @@ Ask the heroes what they do.
 ### 3. Exploration and roleplay
 
 - **Pumpkin heaps:** the heaps round the edge are solid terrain and block movement. The printed pumpkins are not combatants; all but the inner south-east giant jack-o'-lantern (step 6) are scenery. The two skulls (column 19, rows 8–9 and column 19, row 14) are scenery.
-- **Cover:** the six giant pumpkins and the two big barrels are tall and block sight. The west pallet, the crate, the south-west platform, the stair rails, the tub (columns 9–10, rows 4–5) and the lone pumpkins on the central floor are low; they give cover where they block an attack.
+- **Cover:** the six giant pumpkins and the two big barrels are tall and block sight. The west pallet, the crate, the south-west platform, the stair rails, the tub (columns 9–10, rows 4–5) and the loose pumpkins and keg on the floor (step 2) are low; they give cover where they block an attack.
 - **Vines:** keep the central lane navigable. Vines are difficult terrain only when a twist says so.
 - **Finding the roots:** a hero who searches near a glowing pumpkin makes a medium Nature or Investigation check. Success locates that lantern root (column 8, row 7; column 18, row 5; or column 14, row 15). On a failure it is not located.
 - No premature guest identities or storyline revelations.
@@ -89,7 +90,7 @@ Roll initiative when hostilities begin. The Monsters stand where you placed them
 - Use unlocked profile abilities only. Special actions replace the Attack action.
 - The stair foot (columns 14–15, rows 8–9) is the only way to the north-east root.
 - **Rotting patch twist only:** the designated rotten squares are the orange-splashed boards at columns 9–12, rows 13–15 and columns 13–14, rows 11–12. They are difficult terrain; smell-dependent Perception is at disadvantage within them.
-- **Carving night twist only:** one carved pumpkin bears a hero's likeness (AC 10, HP 10). Use the carved pumpkin at column 12, row 5, reached from column 12, row 6. That hero makes a Wisdom save at the start of their turn or has disadvantage on their next save against Pumpkin abilities before the end of the turn. Destroy the pumpkin to end it. One active effigy.
+- **Carving night twist only:** one carved pumpkin bears a hero's likeness (AC 10, HP 10). Use the carved pumpkin at column 12, row 5, reached from column 13, row 6. That hero makes a Wisdom save at the start of their turn or has disadvantage on their next save against Pumpkin abilities before the end of the turn. Destroy the pumpkin to end it. One active effigy.
 - **The patch grows twist only:** on initiative 20, mark one empty 5-ft square on the central floor (columns 7–15, rows 7–16). On the next initiative 20, vines make it difficult terrain for two rounds; creatures there make a Strength save or are restrained until the end of their next turn. One active zone, no extra monsters.
 
 ### 6. Defeat and Essence of Harvest
