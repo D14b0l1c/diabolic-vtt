@@ -30,6 +30,9 @@ async function renderTracker() {
     clueRows = sec.split(/\r?\n/).filter(l => /^\|\s*\d/.test(l)).slice(0, 5).map(l => l.replace(/^\||\|$/g, "").split("|").map(x => x.trim()));
   }
   const essences = [...new Set((catalog.monsters || []).map(m => m.essence).filter(Boolean))].sort();
+  // the villain's powers by Essence: the campaign note whose name ends in "Essence Powers", read once the toll has rung
+  const powerNoteRef = c.finale && c.finale.types && (catalog.notes || []).find(n => / Essence Powers$/.test(n.name));
+  const powerNote = powerNoteRef ? await getNote(powerNoteRef.url) : "";
   const have = c.essences || [], n = have.length, open = cluesUnlocked(c), r = c.round || 0, trust = c.trust || 0;
   const min = 19 * 60 + 30 * r, h = Math.floor(min / 60), time = `${((h + 11) % 12) + 1}:${String(min % 60).padStart(2, "0")} ${h >= 12 && h < 24 ? "PM" : "AM"}`;
   box.innerHTML = `<h3>Campaign tracker</h3>
@@ -43,9 +46,8 @@ async function renderTracker() {
       </div>
       ${dieBox(c)}
       <div data-feature="essence">Essences bottled (unique): <b class="${n >= 5 ? "ok" : ""}">${n}/5</b>${n >= 5 ? " · ready to summon Umbraeth!" : ""}</div>
-      <details data-k="trk-ess" data-feature="essence" ${openKeys.has("trk-ess") ? "open" : ""}><summary>Pick bottled Essences</summary>
-        <div class="ess">${essences.map(e => `<label><input type="checkbox" data-ess="${esc(e)}" ${have.includes(e) ? "checked" : ""}> ${esc(e.replace(/^Essence of /, ""))}</label>`).join("")}</div></details>
-      <div>Trust (secret): <input type="range" min="-10" max="10" value="${trust}" data-a="trust" aria-label="Trust (secret)"> <b>${trust > 0 ? "+" : ""}${trust}</b></div>
+      ${typeof CampaignLedgerPanel === "object" ? `<div data-feature="essence">${CampaignLedgerPanel.html(c, state, { types: essences, open: openKeys, powerNote, tier: typeof Scaling === "object" ? Scaling.tier(Number(c.finale && c.finale.level) || 1) : 1 })}</div>` : ""}
+      <div>Trust (secret): <input type="range" min="-10" max="10" value="${trust}" data-a="trust" aria-label="Trust (secret)" ${c.finale && c.finale.types ? `disabled title="Frozen at the summoning"` : ""}> <b>${trust > 0 ? "+" : ""}${trust}</b></div>
       <details data-k="trk-clue" ${openKeys.has("trk-clue") ? "open" : ""}><summary>Clues revealed: ${(c.clues || []).filter(Boolean).length}/5 (<span title="One clue unlocks at each new highest count of unique bottled Essences. It stays unlocked if an Essence is later sacrificed.">unlocked: ${open}</span>)</summary>
         ${(clueRows || []).map((row, i) => `<label class="clue ${i < open ? "unlocked" : ""}"><input type="checkbox" data-clue="${i}" ${(c.clues || [])[i] ? "checked" : ""}>
           <span><b>${i + 1}.</b> ${inline(row[1] || "")} <small>${inline(row[2] || "")}</small></span></label>`).join("")}</details>
@@ -102,6 +104,8 @@ function dieBox(c) {
 }
 $("#tracker").addEventListener("click", e => {
   const a = e.target.dataset.a, r = (state.campaign || {}).round || 0;
+  const led = e.target.tagName === "BUTTON" && typeof CampaignLedgerPanel === "object" && CampaignLedgerPanel.act(e.target, $("#tracker"), state.campaign || {});
+  if (led) { if (e.target.disabled) return; const { confirm: ask, ...action } = led; if (ask && !confirm(ask)) return; return sendTold(action); }
   if (e.target.dataset.go) return jumpTo(e.target.dataset.go);
   if (e.target.dataset.build) {
     if (e.target.disabled) return;
@@ -138,6 +142,7 @@ $("#tracker").addEventListener("change", e => {
   if (e.target.dataset.team) { e.target.blur(); return send({ type: "team", id: e.target.dataset.team, group: Number(e.target.value) }); }
   if (e.target.dataset.a === "rset") { e.target.blur(); return send({ type: "campaign", round: Number(e.target.value) }); }
   if (e.target.dataset.a === "trust") { e.target.blur(); return send({ type: "campaign", trust: Number(e.target.value) }); }
+  if (e.target.dataset.led === "holder") { e.target.blur(); return sendTold(CampaignLedgerPanel.act(e.target, $("#tracker"), c)); }
   if (e.target.dataset.ess !== undefined) {
     const set = new Set(c.essences || []); e.target.checked ? set.add(e.target.dataset.ess) : set.delete(e.target.dataset.ess);
     e.target.blur(); return send({ type: "campaign", essences: [...set] });

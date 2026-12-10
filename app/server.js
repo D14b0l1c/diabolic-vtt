@@ -38,6 +38,7 @@ const LocalAi = require("./engine/local-ai.js");
 const CampaignManifest = require("./engine/campaign-manifest.js");
 const Authentication = require("./engine/authentication.js");
 const Authorization = require("./engine/authorization.js");
+const CampaignLedger = require("./engine/campaign-ledger.js");
 
 const PORT = Number(process.env.PORT || 3000);
 const CONTENT = path.resolve(process.env.CONTENT_DIR || "/content"); // campaign pack (read-only)
@@ -331,10 +332,13 @@ function clueTitles() {
   clueTitleCache = out; clueTitleTime = Date.now();
   return out;
 }
-function playerCampaign() {
-  const c = state.campaign || {}, titles = clueTitles(), revealed = Array.isArray(c.clues) ? c.clues : [];
-  return { round: c.round, essenceCount: Array.isArray(c.essences) ? c.essences.length : 0,
-    revealedClues: [0, 1, 2, 3, 4].filter(i => revealed[i] === true).map(i => ({ n: i + 1, title: titles[i] || "Clue " + (i + 1) })) };
+// c: the player's screen. Its own heroes' candy, absorbed powers and bottles come from the campaign ledger, never anyone else's.
+function playerCampaign(c) {
+  const camp = state.campaign || {}, titles = clueTitles(), revealed = Array.isArray(camp.clues) ? camp.clues : [];
+  const mine = c ? state.sheets.filter(sh => !sh.role && sh.owner === c.name && typeof sh.id === "string").map(sh => sh.id) : [];
+  const ledger = Array.isArray(camp.essenceLedger) || camp.candy || camp.finale || camp.fallen ? CampaignLedger.playerView(camp, mine) : {};
+  return { round: camp.round, essenceCount: Array.isArray(camp.essences) ? camp.essences.length : 0,
+    revealedClues: [0, 1, 2, 3, 4].filter(i => revealed[i] === true).map(i => ({ n: i + 1, title: titles[i] || "Clue " + (i + 1) })), ...ledger };
 }
 // ----- the player's Journal (client/player-journal.js) -----
 // A hero's room is added to its visits when views are about to be sent; a hero that is gone is forgotten.
@@ -586,6 +590,26 @@ function roomScenes() { // optional campaign data, re-read at most every 5 s
   }
   return sceneCache.rooms;
 }
+// The campaign's villain, placed hidden on a map: where room-scenes.json says for that room (villain.x / villain.y, the middle
+// of the token as fractions of the map), otherwise the middle. Snapped to the room's own grid when it has a painted one.
+function placeVillain(m, map, who, L) {
+  const room = catalog().maps.find(x => x.url === map) || {}, cols = state.grid[map] || room.cols || 30;
+  const grid = typeof placementGrid === "function" && room.calibration ? placementGrid(room, cols) : null;
+  const spot = roomScenes()[room.name]?.villain;
+  const at = spot && [spot.x, spot.y].every(v => typeof v === "number" && v >= 0 && v <= 1) ? { x: spot.x, y: spot.y } : { x: .5, y: .5 };
+  const u = Scaling.umbraeth(L), t = { id: crypto.randomUUID(), url: m.token || "/minion.svg", name: m.name, kind: "villain", owner: who,
+    map, ...(grid ? grid.snapNormalized({ x: at.x * room.width, y: at.y * room.height }, 2) : at), size: 2, hidden: true, conds: [], hpMax: u.hp, hp: u.hp };
+  state.tokens.push(t);
+  chat({ sys: true, secret: true, text: `🔒 ${m.name} (L ${L}): ${u.hp} HP, AC ${u.ac}. Placed hidden: right-click to reveal.` });
+  return t;
+}
+// The room where the villain is summoned: the one room-scenes.json gives a villain spot, otherwise the first map (the hub).
+function summoningRoom() {
+  const maps = catalog().maps, scenes = roomScenes();
+  return (maps.find(m => scenes[m.name] && scenes[m.name].villain) || maps[0] || {}).url || state.map;
+}
+const ledgerHeroes = () => state.sheets.filter(sh => !sh.role && typeof sh.id === "string").map(sh => sh.id);
+const essenceTypes = () => [...new Set(catalog().monsters.map(m => m.essence).filter(Boolean))];
 function putSheetToken(sh, map) { // move (or create) a hero's token into a room
   let t = state.tokens.find(t => t.sheetId === sh.id);
   if (!t) { t = { id: crypto.randomUUID(), url: heroUrl(sh), name: sh.name, kind: "player", owner: sh.owner, sheetId: sh.id, size: 1, hidden: false }; state.tokens.push(t); }
@@ -1365,7 +1389,7 @@ function viewFor(c, sight = sightFor(c)) {
   for (const [m, it] of Object.entries(state.init)) init[m] = playerInit(it, sight ? sight.seen.get(m) : undefined);
   // sight: where vision is applied to this screen's room, the shape of what it sees there. Without it everything is shown, as ever.
   // explored: with it, the squares its hero (or the table) has seen there before.
-  return { ...base, ...playerDoorsFor(c), ...(typeof playerLightsFor==="function"?playerLightsFor(c):{}), tokens, init, ...(sight && sight.at ? { sight: sightShapeFor(...sight.at), explored: exploredFor(...sight.at) } : {}), encounterRolls: state.encounterRolls.filter(r => r.owner === c.name && r.status === "pending" && state.sheets.some(sh => sh.id === r.sheetId && sh.owner === c.name && sh.room === r.map)).map(({id,label,sheetId,expr,adv})=>({id,label,sheetId,expr,adv})), campaign: typeof playerCampaign === "function" ? playerCampaign() : { round: state.campaign.round }, ...(typeof journalFor === "function" ? journalFor(c) : {}),
+  return { ...base, ...playerDoorsFor(c), ...(typeof playerLightsFor==="function"?playerLightsFor(c):{}), tokens, init, ...(sight && sight.at ? { sight: sightShapeFor(...sight.at), explored: exploredFor(...sight.at) } : {}), encounterRolls: state.encounterRolls.filter(r => r.owner === c.name && r.status === "pending" && state.sheets.some(sh => sh.id === r.sheetId && sh.owner === c.name && sh.room === r.map)).map(({id,label,sheetId,expr,adv})=>({id,label,sheetId,expr,adv})), campaign: typeof playerCampaign === "function" ? playerCampaign(c) : { round: state.campaign.round }, ...(typeof journalFor === "function" ? journalFor(c) : {}),
     expedition: playerExpedition(), sent: (state.sent || []).map(({ key, lair, heroes }) => ({ key, lair, heroes })), ...(typeof effectsView === "function" ? effectsView(c, sight, tokens) : {}) };
 }
 function send(c, msg) { c.res.write(`data: ${JSON.stringify(msg)}\n\n`); }
@@ -2931,17 +2955,7 @@ function act(a) {
         if(!encounterGrid)return p;
         return freeSquare(map,p.x,p.y,state.tokens.filter(t=>t.map===map));
       };
-      if (m.villain) {
-        // A campaign can say where its villain appears in a room (content/room-scenes.json: villain.x / villain.y, the middle
-        // of the token as fractions of the map); otherwise the middle of the map.
-        const spot = roomScenes()[encounterRoom.name]?.villain;
-        const at = spot && [spot.x, spot.y].every(v => typeof v === "number" && v >= 0 && v <= 1) ? { x: spot.x, y: spot.y } : centre;
-        const u = Scaling.umbraeth(L), t = { id: crypto.randomUUID(), url: m.token || "/minion.svg", name: m.name, kind: "villain", owner: who,
-          map, ...encounterPosition(at,2), size: 2, hidden: true, conds: [], hpMax: u.hp, hp: u.hp };
-        state.tokens.push(t);
-        chat({ sys: true, secret: true, text: `🔒 ${m.name} (L ${L}): ${u.hp} HP, AC ${u.ac}. Placed hidden: right-click to reveal.` });
-        break;
-      }
+      if (m.villain) { placeVillain(m, map, who, L); break; }
       const lairName = m.lair ? decodeURI(m.lair).replace(/^.*\/|\.md$/g, "") : m.name;
       // use this round's Devil's Die rolls for this lair if there are any; otherwise roll for the declared groups now
       const ex = state.expedition, dest = ex && (groupOpen || !a.fresh) && ex.dest.find(x => x.monster === m.name && !x.built && (!groupOpen || x.map===map));
@@ -3165,14 +3179,82 @@ function act(a) {
       if ("round" in a) { const r = num(a.round, 0, 10, c.round); if (r !== c.round) { c.lockL = null; if (r > c.round) { state.expedition = null; state.sent = []; state.fought = {}; clearEmptyLairs(); } } c.round = r; }
       if (a.reset) { c.round = 0; c.lockL = null; state.expedition = null; state.sent = []; state.fought = {}; state.encounterRolls = []; chat({ sys: true, secret: true, text: "🔒 Clock reset to 7:00 PM (expedition round 1 of 10)." }); }
       if ("lock" in a) c.lockL = a.lock ? partyL() : null;
-      if ("trust" in a) c.trust = num(a.trust, -10, 10, c.trust);
-      if (Array.isArray(a.essences)) { // milestones are never revoked: essenceHigh keeps the most unique Essences bottled at once (campaignReset starts a new campaign object)
+      if ("trust" in a && !(typeof CampaignLedger !== "undefined" && CampaignLedger.summoned(c))) c.trust = num(a.trust, -10, 10, c.trust); // trust is frozen at the summoning
+      if (Array.isArray(a.essences) && !Array.isArray(c.essenceLedger)) { // once the ledger keeps the Essences, the list follows it // milestones are never revoked: essenceHigh keeps the most unique Essences bottled at once (campaignReset starts a new campaign object)
         const was = (c.essences || []).length; c.essences = [...new Set(a.essences.map(e => clean(e, 40)))].slice(0, 20);
         c.essenceHigh = Math.min(5, Math.max(Number(c.essenceHigh) || 0, was, c.essences.length));
       }
       if (Array.isArray(a.clues)) c.clues = [0, 1, 2, 3, 4].map(i => !!a.clues[i]);
       // c.round counts the rounds that are over; the round now beginning is the next one (client/expedition.js roundLabel)
       if (a.announce) chat({ sys: true, text: `🕰 The Grandfather Clock strikes. ${require("./client/expedition.js").roundLabel(c.round)}.` });
+      break;
+    }
+    // ----- the campaign ledger (engine/campaign-ledger.js): Essences, candy, death and revival, the Fifth Toll, the endings -----
+    // essenceAdd { essence: type, status: "bottled"|"absorbed", holder? } · essenceChange { id, status?, holder? }
+    case "essenceAdd": case "essenceChange": {
+      if (!dm) return;
+      const c = state.campaign, high = Number(c.essenceHigh) || 0, heroes = ledgerHeroes(), name = id => (state.sheets.find(sh => sh.id === id) || {}).name || "the party";
+      if (a.type === "essenceAdd") {
+        const e = CampaignLedger.addEssence(c, { type: a.essence, status: a.status, holder: a.holder ?? null }, { id: crypto.randomUUID(), at: Date.now(), types: essenceTypes(), heroes });
+        chat({ sys: true, secret: true, text: `🔒 ${e.type}: ${e.status === "absorbed" ? "absorbed by " + name(e.holder) : "bottled" + (e.holder ? ", carried by " + name(e.holder) : "")}.` });
+      } else {
+        const e = CampaignLedger.changeEssence(c, a.id, { ...("status" in a ? { status: a.status } : {}), ...("holder" in a ? { holder: a.holder ?? null } : {}) }, { heroes });
+        chat({ sys: true, secret: true, text: `🔒 ${e.type}: ${e.status === "bottled" ? "now carried by " + name(e.holder) : e.status}.` });
+      }
+      if ((Number(c.essenceHigh) || 0) > high) chat({ sys: true, secret: true, text: `🔒 New highest count of unique bottled Essences: ${c.essenceHigh}. Reveal clue ${c.essenceHigh} and award the milestone level.` });
+      break;
+    }
+    // candy { heroId, source?, d4?, d20?, d6? }: one Trick-or-Treat roll on the campaign's table (content/candy.json). Dice the
+    // DM does not give are rolled here; source "discovery" (the hidden opening reward) has no d4 and is always a Treat.
+    case "candy": {
+      if (!dm) return;
+      let table = null; try { table = JSON.parse(read("content/candy.json") || "null"); } catch {}
+      if (!table || table.version !== 1) throw Error("This campaign has no candy table.");
+      const discovery = a.source === "discovery", given = v => v === undefined || v === null || v === "" ? null : Number(v);
+      const d4 = discovery ? null : given(a.d4) ?? d(4), d20 = given(a.d20) ?? d(20), d6 = given(a.d6) ?? d(6);
+      const r = CampaignLedger.candyRoll(state.campaign, { heroId: a.heroId, d4, d20, d6, source: discovery ? "discovery" : a.source }, { id: crypto.randomUUID(), at: Date.now(), heroes: ledgerHeroes(), table });
+      const sh = state.sheets.find(x => x.id === r.heroId);
+      chat({ sys: true, text: `🍬 ${sh.name}: ${r.d4 ? "d4 " + r.d4 + ", " : ""}d20 ${r.d20}${r.d6 ? ", d6 " + r.d6 : ""} → ${r.name}${r.kind === "trick" ? " (on every monster from now on)" : ""}.` });
+      break;
+    }
+    // heroFell { heroId }: the DM confirms a hero's death · heroRevive { heroId, bottleId? }: brought back, at half hit points
+    case "heroFell": {
+      if (!dm) return;
+      const lost = CampaignLedger.fall(state.campaign, a.heroId, { at: Date.now(), heroes: ledgerHeroes(), id: crypto.randomUUID() });
+      const sh = state.sheets.find(x => x.id === a.heroId);
+      chat({ sys: true, secret: true, text: `🔒 ${sh.name} is dead: ${lost.candy} ${lost.candy === 1 ? "Treat" : "Treats"} and ${lost.powers.length ? "the absorbed " + lost.powers.join(", ") : "no absorbed power"} lost. Bottles stay with the party; hand on the ones ${sh.name} carried.` });
+      break;
+    }
+    case "heroRevive": {
+      if (!dm) return;
+      const { bottle } = CampaignLedger.revive(state.campaign, a.heroId, { bottleId: a.bottleId ?? null });
+      const sh = state.sheets.find(x => x.id === a.heroId);
+      if (sh && Number.isFinite(sh.hpMax)) { sh.hp = Math.max(1, Math.floor(sh.hpMax / 2)); sh.death = { s: 0, f: 0 }; sh.rev = (sh.rev || 0) + 1; }
+      chat({ sys: true, text: `✨ ${sh ? sh.name : "A hero"} returns to life.` });
+      if (bottle) chat({ sys: true, secret: true, text: `🔒 ${bottle.type} bottle sacrificed. Unique bottled types now ${state.campaign.essences.length}.` });
+      break;
+    }
+    // fifthToll { types? }: the summoning. Five distinct bottled types (the party's choice when there are more), no fight running.
+    case "fifthToll": {
+      if (!dm) return;
+      if (Object.values(state.init || {}).some(it => it && it.order && it.order.length)) throw Error("End the fight first.");
+      const c = state.campaign, level = monsterL(), hall = summoningRoom();
+      const finale = CampaignLedger.toll(c, { types: a.types }, { at: Date.now(), level });
+      c.lockL = c.lockL ?? level; state.expedition = null; state.sent = []; state.fought = {};
+      for (const sh of state.sheets.filter(sh => !sh.role)) moveHero(sh, hall);
+      state.map = hall;
+      const villain = catalog().monsters.find(m => m.villain);
+      if (villain && !state.tokens.some(t => t.kind === "villain" && t.map === hall)) placeVillain(villain, hall, who, c.lockL);
+      chat({ sys: true, text: "🔔 The Fifth Toll. The Grandfather Clock strikes midnight." });
+      chat({ sys: true, secret: true, text: `🔒 Summoned with ${finale.types.join(", ")} (monster level L ${c.lockL}, trust ${finale.trust} frozen). Reveal the villain when you are ready, then call for initiative.` });
+      break;
+    }
+    // campaignEnd { outcome: "victory"|"midnight"|"defeat" }: the DM confirms how the night ends
+    case "campaignEnd": {
+      if (!dm) return;
+      const c = state.campaign, heroes = ledgerHeroes();
+      CampaignLedger.finish(c, a.outcome, { at: Date.now(), villainDown: state.tokens.some(t => t.kind === "villain" && t.hpMax && t.hp <= 0), allFallen: heroes.length > 0 && heroes.every(id => c.fallen && c.fallen[id]) });
+      chat({ sys: true, text: { victory: "🌅 The shadow breaks apart. Dawn comes to the mansion.", midnight: "🕛 The twelfth chime falls silent. The altar stays empty.", defeat: "🕯 The last light in the hall fades. The clock begins to tick again." }[a.outcome] });
       break;
     }
     case "progress": {

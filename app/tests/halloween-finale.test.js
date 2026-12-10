@@ -1,0 +1,115 @@
+// Run from repository root: node --test app/tests/halloween-finale.test.js
+// The end of a Halloween night on a server of its own with the shipped campaign: Essences in the ledger, candy, a death
+// and a revival by sacrifice, the Fifth Toll (midnight, the party in the hall, the villain hidden at the altar, trust and
+// level frozen, rung once), what each player is told, the victory, and a campaign reset that clears it all.
+"use strict";
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const os = require("node:os");
+const path = require("node:path");
+const { serve, sheet, until } = require("./darkness-kit.js");
+
+const content = path.join(__dirname, "..", "..", "campaigns", "halloween-haunted-mansion");
+
+test("a Halloween night from the first Essence to the victory, and the reset", async t => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "vtt-finale-")), data = path.join(root, "data");
+  fs.mkdirSync(data);
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const s = await serve(t, { root, data, content });
+  const dm = await s.screen("dm", "Test DM");
+  const cat = dm.hello.catalog, hall = cat.maps.find(m => m.name === "00 Start"), lair = cat.maps.find(m => m.name.startsWith("05 "));
+  const types = [...new Set(cat.monsters.map(m => m.essence).filter(Boolean))].sort();
+  assert.equal(types.length, 20, "twenty Essence types");
+  await s.dm({ type: "sheet", owner: "Player One", sheet: sheet("hero-a", "Test Hero A", { hpMax: 20 }) });
+  await s.dm({ type: "sheet", owner: "Player Two", sheet: sheet("hero-b", "Test Hero B", { hpMax: 21 }) });
+  const one = await s.screen("player", "Player One"), two = await s.screen("player", "Player Two");
+  const camp = () => dm.state().campaign;
+  const refused = async (a, words) => { const [status, body] = await s.action(a); assert.ok(status >= 400 && new RegExp(words).test(body), a.type + ": " + status + " " + body); };
+
+  // four types bottled, one absorbed; candy in and eaten
+  for (const [i, type] of types.slice(0, 4).entries()) await s.dm({ type: "essenceAdd", essence: type, status: "bottled", holder: i % 2 ? "hero-b" : "hero-a" });
+  await s.dm({ type: "essenceAdd", essence: types[5], status: "absorbed", holder: "hero-a" });
+  await refused({ type: "essenceAdd", essence: types[5], status: "absorbed", holder: "hero-a" }, "already absorbed");
+  await s.dm({ type: "candy", heroId: "hero-a", d4: 2, d20: 15 }); // Candy of Protection
+  await s.dm({ type: "candy", heroId: "hero-a", source: "discovery", d20: 1 }); // Candy of Strength, no d4
+  await s.dm({ type: "candy", heroId: "hero-b", d4: 3, d20: 17 }); // Trick of Weakening, on every monster
+  await s.dm({ type: "candy", heroId: "hero-b" }); // dice rolled by the server
+  await until("four types", () => camp().essences.length === 4 && camp().essenceHigh === 4);
+  await refused({ type: "fifthToll" }, "needs 5");
+  // a player is told its own hero's candy, bottles and powers, nobody else's, and never trust
+  await s.dm({ type: "campaign", trust: 3 });
+  await until("player one's ledger", () => one.state().campaign.heroes && one.state().campaign.heroes["hero-a"] && one.state().campaign.heroes["hero-a"].candy === 2);
+  assert.deepEqual(one.state().campaign.heroes["hero-a"].treats, { ac: 1, str: 1 });
+  assert.equal(one.state().campaign.tricks.attack <= -1, true, "the shared Tricks are told to every player");
+  assert.ok(one.said("🍬 Test Hero A: d4 2, d20 15 → Candy of Protection."));
+  const mine = one.state().campaign;
+  assert.deepEqual(Object.keys(mine.heroes), ["hero-a"]);
+  assert.deepEqual(mine.heroes["hero-a"].absorbed, [types[5]]);
+  assert.equal(mine.heroes["hero-a"].bottles.length, 2);
+  assert.ok(!("trust" in mine) && !JSON.stringify(mine).includes("essenceLedger"));
+  assert.deepEqual(Object.keys(two.state().campaign.heroes), ["hero-b"]);
+
+  // hero B dies and is brought back by sacrificing a spare bottle of a type the party already has
+  await s.dm({ type: "essenceAdd", essence: types[0], status: "bottled" });
+  await s.dm({ type: "heroFell", heroId: "hero-b" });
+  await until("B is dead", () => camp().fallen && camp().fallen["hero-b"]);
+  const spare = camp().essenceLedger.filter(e => e.type === types[0] && e.status === "bottled").at(-1);
+  await s.dm({ type: "heroRevive", heroId: "hero-b", bottleId: spare.id });
+  await until("B is back at half hit points", () => !camp().fallen["hero-b"] && dm.state().sheets.find(x => x.id === "hero-b").hp === 10);
+  assert.equal(camp().essences.length, 4, "a spare was spent: still four types");
+
+  // the fifth type; the party is in a lair when the toll rings
+  await s.dm({ type: "essenceAdd", essence: types[4], status: "bottled", holder: "hero-b" });
+  await s.dm({ type: "map", url: lair.url });
+  await until("the party is in the lair", () => dm.state().sheets.filter(x => !x.role).every(x => x.room === lair.url));
+  await s.dm({ type: "fifthToll" });
+  await until("the toll rang", () => camp().finale && camp().finale.stage === "summoned");
+  const f = camp().finale;
+  assert.deepEqual(f.types, types.slice(0, 5).sort());
+  assert.equal(f.trust, 3);
+  assert.equal(camp().round, 10, "midnight");
+  assert.ok(camp().lockL >= 1, "the monster level is locked");
+  assert.ok(dm.state().sheets.filter(x => !x.role).every(x => x.room === hall.url), "every hero is in the hall");
+  const boss = dm.state().tokens.find(k => k.kind === "villain");
+  assert.ok(boss && boss.hidden && boss.map === hall.url, "the villain waits hidden in the hall");
+  assert.ok(Math.abs(boss.x * 30 - 16) < 0.01 && Math.abs(boss.y * 28 - 15) < 0.01, "at the altar");
+  assert.ok(!one.state().tokens.some(k => k.kind === "villain"), "players do not see him yet");
+  await until("players hear the toll", () => one.state().campaign.finale && one.state().campaign.finale.stage === "summoned");
+  assert.ok(one.said("🔔 The Fifth Toll. The Grandfather Clock strikes midnight."));
+  await refused({ type: "fifthToll" }, "already rung");
+  await s.dm({ type: "campaign", trust: -8 });
+  await until("trust frozen", () => camp().trust === 3);
+  const bottle = camp().essenceLedger.find(e => e.status === "bottled");
+  await s.dm({ type: "heroFell", heroId: "hero-a" });
+  await refused({ type: "heroRevive", heroId: "hero-a", bottleId: bottle.id }, "summoned");
+  await s.dm({ type: "heroRevive", heroId: "hero-a" });
+
+  // victory only once the villain is down
+  await refused({ type: "campaignEnd", outcome: "victory" }, "down");
+  await s.dm({ type: "update", id: boss.id, hp: 0 });
+  await s.dm({ type: "campaignEnd", outcome: "victory" });
+  await until("victory", () => camp().finale.stage === "victory");
+  assert.deepEqual(camp().essenceLedger.filter(e => e.status === "absorbed"), [], "absorbed powers fade");
+  await refused({ type: "candy", heroId: "hero-a" }, "night is over");
+
+  // a reset starts a new night: no ledger, candy, deaths or ending
+  await s.dm({ type: "campaignReset", heroes: "keep" });
+  await until("a new night", () => !camp().finale);
+  const c = camp();
+  assert.deepEqual([c.essenceLedger, c.candyLog, c.fallen, c.round, c.essences.length], [undefined, undefined, undefined, 0, 0]);
+});
+
+test("midnight with too few types: the DM confirms the failure", async t => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "vtt-finale-")), data = path.join(root, "data");
+  fs.mkdirSync(data);
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const s = await serve(t, { root, data, content });
+  const dm = await s.screen("dm", "Test DM");
+  const [status, body] = await s.action({ type: "campaignEnd", outcome: "midnight" });
+  assert.ok(status >= 400 && /midnight/.test(body));
+  await s.dm({ type: "campaign", round: 10 });
+  await s.dm({ type: "campaignEnd", outcome: "midnight" });
+  await until("the night failed", () => dm.state().campaign.finale && dm.state().campaign.finale.stage === "midnight");
+  assert.ok(dm.said("🕛 The twelfth chime falls silent. The altar stays empty."));
+});
