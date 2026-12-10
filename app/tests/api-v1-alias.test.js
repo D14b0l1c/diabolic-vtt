@@ -34,7 +34,7 @@ test("GET routes answer the same under /api/v1 for a player and for the DM", asy
 
   // a player (no connection): open routes, and the DM-only ones refused alike
   for (const p of ["/version", "/guest-name", "/catalog", "/rules-catalog?kind=" + encodeURIComponent(kind), "/rules-catalog?kind=nope",
-    "/rules-catalog/entry?id=nope"]) await same(f, p);
+    "/rules-catalog/entry?id=nope", "/openapi.json", "/docs"]) await same(f, p);
   for (const p of ["/map-configuration?map=" + encodeURIComponent(map), "/map-setups/status", "/map-setups/export", "/hero-preview?map=" + encodeURIComponent(map)]) {
     const r = await same(f, p);
     assert.equal(r.status, 403, p + " refuses a player");

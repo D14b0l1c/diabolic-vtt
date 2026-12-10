@@ -42,16 +42,24 @@ fails when a route or an action type is missing here, so a new one is documented
 | GET | `/api/health` | none | - | 200 `{"ok":true,"uptimeS":n,"clients":n,"dmConnected":bool,"lastSaveOk":bool,"lastSaveAt":"<ISO>"\|null}`. **503** with `ok:false` while the last save failed or the data folder is not writable (then also `"dataWritable":false`). The Docker image's `HEALTHCHECK` asks this. |
 | GET | `/api/version` | none | - | 200 `{"app":"diabolic-vtt","version":"<APP_VERSION or dev>","api":"1","node":"<process.version>","campaign":"<GAME_TITLE>"}` |
 
-### Versioned names
+### Versioned names, OpenAPI file and docs page
 
 Every `/api/<path>` route in this document also answers as `/api/v1/<path>`: `route()` rewrites the name once, before any
 handler, so both names reach the same handler and give the same status, headers and body (`/api/v1/map-configuration`,
 `/api/v1/action`, `/api/v1/events`, ...). The old names keep working unchanged. `/api/v1/game/...` are v1's own routes and
 have no other name. Only `/api` routes get the alias; the files under [Files](#files) do not.
 
+`app/openapi.json` is a hand-written OpenAPI 3.1 description of every route here, with its auth (`dmConnection`: the
+`x-connection` header), request body and answers, including the JSON error shape `{"error":{"code","message"}}`.
+`POST /api/action` is one operation whose body is a `oneOf` with a `discriminator` on `type`, one schema per row of
+[Actions](#actions-post-apiaction). `app/tests/openapi.test.js` checks it against `server.js` both ways: every path in the file
+is a route, and every route and action type `api-doc.test.js` finds is in the file. A new route or action goes in both.
+
 | Method | Path | Auth | Request | Response |
 |---|---|---|---|---|
 | any | `/api/v1/{path}` | as `/api/{path}` | as `/api/{path}` | exactly what `/api/{path}` answers (not for `/api/v1/game/...`) |
+| GET | `/api/openapi.json` | none | - | 200 `app/openapi.json` (`application/json`) |
+| GET | `/api/docs` | none | - | 200 a plain page (`app/client/api-docs.html` with `api-docs.js`) that reads `/api/openapi.json` and lists the routes and action types, with a filter. It loads nothing from another site. |
 
 ### Game state and backups (`/api/v1`, DM connection)
 

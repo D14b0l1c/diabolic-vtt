@@ -1,0 +1,5365 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Diabolic VTT HTTP API",
+    "version": "1",
+    "description": "The HTTP API of a self-hosted Diabolic VTT server, as docs/api.md describes it.\n\n**Versioned names.** Every `/api/<path>` below also answers as `/api/v1/<path>` with the same handler, so the same status, headers and body (for example `/api/v1/map-configuration`, `/api/v1/events`, `/api/v1/action`, `/api/v1/openapi.json`). `/api/v1/game/...` are v1's own routes and have no other name.\n\n**DM requests** carry `x-connection: <id>`, the id the DM's screen was given in its event-stream `hello` (`hello.you.connection`); without it a DM-only route answers 403.\n\n**Errors.** The `/api/v1/game/...` routes and `POST /api/action`'s own refusals are JSON `{\"error\":{\"code\",\"message\"}}`; the older routes answer plain text. Any address that cannot be read is 400 `That address cannot be read.`; a handler that fails unexpectedly is 500 `The server could not do that.`"
+  },
+  "servers": [
+    {
+      "url": "/"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Live channel"
+    },
+    {
+      "name": "Health and version"
+    },
+    {
+      "name": "API description"
+    },
+    {
+      "name": "Game state and backups"
+    },
+    {
+      "name": "Join screen, catalogs and actions"
+    },
+    {
+      "name": "DM map tools"
+    },
+    {
+      "name": "Local AI"
+    },
+    {
+      "name": "Files"
+    }
+  ],
+  "paths": {
+    "/api/events": {
+      "get": {
+        "tags": [
+          "Live channel"
+        ],
+        "summary": "Open the live event stream",
+        "security": [],
+        "description": "The screen is the DM when `role=dm` (and, when the server has `DM_PASSPHRASE`, the passphrase is given as `key` or `x-dm-key`); otherwise a player.",
+        "parameters": [
+          {
+            "name": "role",
+            "in": "query",
+            "required": false,
+            "description": "dm or player",
+            "schema": {
+              "enum": [
+                "dm",
+                "player"
+              ]
+            }
+          },
+          {
+            "name": "name",
+            "in": "query",
+            "required": false,
+            "description": "The name to connect under.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "device",
+            "in": "query",
+            "required": false,
+            "description": "A device id, up to 40 characters.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "guest",
+            "in": "query",
+            "required": false,
+            "description": "1: the server picks a free guest name.",
+            "schema": {
+              "enum": [
+                "1"
+              ]
+            }
+          },
+          {
+            "name": "hero",
+            "in": "query",
+            "required": false,
+            "description": "Players only: the hero sheet id this screen starts with.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "key",
+            "in": "query",
+            "required": false,
+            "description": "The DM passphrase, when the server has one.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-dm-key",
+            "in": "header",
+            "required": false,
+            "description": "The DM passphrase, when the server has one.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Kept open. Lines `data: <JSON>` followed by a blank line; every message has a `type` (hello, state, chat, chatReset, catalog, mapConfiguration, playerDoorMarkers, rulesCatalog, presence, kicked, ping). The first is `hello`, whose `you.connection` is the id DM requests send as `x-connection`.",
+            "content": {
+              "text/event-stream": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/health": {
+      "get": {
+        "tags": [
+          "Health and version"
+        ],
+        "summary": "Is the server well",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Well.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Health"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The last save failed or the data folder is not writable (`ok:false`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Health"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/version": {
+      "get": {
+        "tags": [
+          "Health and version"
+        ],
+        "summary": "Server and API version",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "The version.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "app": {
+                      "const": "diabolic-vtt"
+                    },
+                    "version": {
+                      "type": "string"
+                    },
+                    "api": {
+                      "const": "1"
+                    },
+                    "node": {
+                      "type": "string"
+                    },
+                    "campaign": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "app",
+                    "version",
+                    "api",
+                    "node",
+                    "campaign"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/openapi.json": {
+      "get": {
+        "tags": [
+          "API description"
+        ],
+        "summary": "This OpenAPI description",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "The OpenAPI 3.1 document.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/docs": {
+      "get": {
+        "tags": [
+          "API description"
+        ],
+        "summary": "A page that shows this description",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "HTML page; it reads /api/openapi.json.",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/game/state": {
+      "get": {
+        "tags": [
+          "Game state and backups"
+        ],
+        "summary": "The game as it is now (read only)",
+        "security": [
+          {
+            "dmConnection": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "view",
+            "in": "query",
+            "required": false,
+            "description": "dm (default) or player",
+            "schema": {
+              "enum": [
+                "dm",
+                "player"
+              ],
+              "default": "dm"
+            }
+          },
+          {
+            "name": "hero",
+            "in": "query",
+            "required": false,
+            "description": "Player view only: a hero sheet id. None: the table's view.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "`view=dm`: the whole game (`state` plus `exploration`). `view=player`: exactly the `state` message a player's screen with that hero is sent.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "BAD_VIEW",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ],
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "BAD_VIEW"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/DmRequired"
+          },
+          "404": {
+            "description": "NO_HERO",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ],
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "NO_HERO"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          }
+        }
+      }
+    },
+    "/api/v1/game/backups": {
+      "get": {
+        "tags": [
+          "Game state and backups"
+        ],
+        "summary": "List backups, newest first",
+        "security": [
+          {
+            "dmConnection": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The backups.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Backup"
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/DmRequired"
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Game state and backups"
+        ],
+        "summary": "Back the game up now",
+        "security": [
+          {
+            "dmConnection": []
+          }
+        ],
+        "description": "No body.",
+        "responses": {
+          "201": {
+            "description": "The new backup.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "bytes": {
+                      "type": "integer"
+                    },
+                    "at": {
+                      "type": "string",
+                      "format": "date-time"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "bytes",
+                    "at"
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/DmRequired"
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "507": {
+            "description": "BACKUP_FAILED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ],
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "BACKUP_FAILED"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/game/backups/import": {
+      "post": {
+        "tags": [
+          "Game state and backups"
+        ],
+        "summary": "Import a saved game as a backup",
+        "security": [
+          {
+            "dmConnection": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "description": "A saved game (JSON object), 10 MB cap.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Kept as a `manual` backup; the game being played is not changed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "bytes": {
+                      "type": "integer"
+                    },
+                    "at": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "warnings": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "bytes",
+                    "at",
+                    "warnings"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "BAD_BACKUP",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ],
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "BAD_BACKUP"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/DmRequired"
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "413": {
+            "description": "TOO_LARGE (10 MB cap)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ],
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "TOO_LARGE"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "507": {
+            "description": "BACKUP_FAILED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ],
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "BACKUP_FAILED"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/game/backups/{id}": {
+      "get": {
+        "tags": [
+          "Game state and backups"
+        ],
+        "summary": "Download one backup",
+        "security": [
+          {
+            "dmConnection": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "A backup id: `^[\\w.-]{1,80}$` with a backup kind's prefix (game-, before-restore-, state-before-reset-).",
+            "schema": {
+              "type": "string",
+              "pattern": "^[\\w.-]{1,80}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The file, as an attachment.",
+            "headers": {
+              "Content-Disposition": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "BAD_ID",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ],
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "BAD_ID"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/DmRequired"
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ],
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "NOT_FOUND"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          }
+        }
+      }
+    },
+    "/api/v1/game/backups/{id}/restore": {
+      "post": {
+        "tags": [
+          "Game state and backups"
+        ],
+        "summary": "Restore one backup",
+        "security": [
+          {
+            "dmConnection": []
+          }
+        ],
+        "description": "No body.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "A backup id.",
+            "schema": {
+              "type": "string",
+              "pattern": "^[\\w.-]{1,80}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Restored; the game before it was backed up first and every screen is sent a new hello.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "restored": {
+                      "type": "string"
+                    },
+                    "before": {
+                      "type": "string"
+                    },
+                    "warnings": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "required": [
+                    "restored",
+                    "before",
+                    "warnings"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "BAD_ID",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ],
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "BAD_ID"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/DmRequired"
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ],
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "NOT_FOUND"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "409": {
+            "description": "BAD_BACKUP: not a game; nothing changed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ],
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "BAD_BACKUP"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "507": {
+            "description": "BACKUP_FAILED or SAVE_FAILED: nothing changed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ],
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "BACKUP_FAILED",
+                            "SAVE_FAILED"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/guest-name": {
+      "get": {
+        "tags": [
+          "Join screen, catalogs and actions"
+        ],
+        "summary": "A free guest name",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "`Adventurer`, `Adventurer 2`, ...",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/catalog": {
+      "get": {
+        "tags": [
+          "Join screen, catalogs and actions"
+        ],
+        "summary": "The campaign catalog",
+        "security": [
+          {},
+          {
+            "dmConnection": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "`{title, maps, monsters, notes, doors, books, tokens, cover}`; without a DM connection `doors` is left out.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Catalog"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/rules-catalog": {
+      "get": {
+        "tags": [
+          "Join screen, catalogs and actions"
+        ],
+        "summary": "Rules catalog kinds, or one kind's options",
+        "security": [],
+        "parameters": [
+          {
+            "name": "role",
+            "in": "query",
+            "required": false,
+            "description": "dm or player",
+            "schema": {
+              "enum": [
+                "dm",
+                "player"
+              ]
+            }
+          },
+          {
+            "name": "kind",
+            "in": "query",
+            "required": false,
+            "description": "A kind; none: the list of kinds.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "text",
+            "in": "query",
+            "required": false,
+            "description": "1: include rules text.",
+            "schema": {
+              "enum": [
+                "1"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "`{\"kinds\":[...]}` without `kind`, else `{\"kind\",\"options\":[...]}`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Unknown kind.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlainError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Rules catalog unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlainError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/rules-catalog/entry": {
+      "get": {
+        "tags": [
+          "Join screen, catalogs and actions"
+        ],
+        "summary": "One rules catalog entry",
+        "security": [],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "query",
+            "required": true,
+            "description": "The entry id.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "role",
+            "in": "query",
+            "required": false,
+            "description": "dm or player",
+            "schema": {
+              "enum": [
+                "dm",
+                "player"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The entry.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such entry.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlainError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/action": {
+      "post": {
+        "tags": [
+          "Join screen, catalogs and actions"
+        ],
+        "summary": "Do a game action",
+        "security": [
+          {},
+          {
+            "dmConnection": []
+          }
+        ],
+        "description": "Who sent it, and whether it is the DM, is taken from the `x-connection` header (the sender's event-stream connection), never from the body. Without a known connection the sender is a player under the body's `who`. Body cap 1e5 bytes; over it the connection is dropped. One operation for every action: the body is one of the action types below, told apart by `type`.",
+        "requestBody": {
+          "required": true,
+          "description": "One action.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Action"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The action has something to tell its sender (for example `{message}`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "204": {
+            "description": "No body."
+          },
+          "400": {
+            "description": "`BAD_REQUEST` (not a JSON object) or `UNKNOWN_ACTION` as JSON; or the action's own reason as plain text.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ],
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "BAD_REQUEST",
+                            "UNKNOWN_ACTION"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "DM_REQUIRED: a DM-only action from a screen that is not the DM's.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ],
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "DM_REQUIRED"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/upload": {
+      "post": {
+        "tags": [
+          "Join screen, catalogs and actions"
+        ],
+        "summary": "Upload a token picture",
+        "security": [],
+        "parameters": [
+          {
+            "name": "x-name",
+            "in": "header",
+            "required": false,
+            "description": "A file name hint.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "description": "PNG, JPEG, WebP or GIF, 5 MB cap.",
+          "content": {
+            "image/png": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            },
+            "image/jpeg": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            },
+            "image/webp": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            },
+            "image/gif": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Stored.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "url": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "url",
+                    "name"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Wrong type or empty.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Over 5 MB.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Could not store it.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "507": {
+            "description": "Picture storage full (UPLOAD_COUNT_LIMIT, UPLOAD_BYTES_LIMIT).",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/hero-preview": {
+      "get": {
+        "tags": [
+          "DM map tools"
+        ],
+        "summary": "What a hero would see on a map",
+        "security": [
+          {
+            "dmConnection": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "map",
+            "in": "query",
+            "required": true,
+            "description": "A map URL.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "hero",
+            "in": "query",
+            "required": false,
+            "description": "A hero sheet id (60).",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "HeroPreview.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Unknown map",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/DmRequiredText"
+          }
+        }
+      }
+    },
+    "/api/darkness-door": {
+      "post": {
+        "tags": [
+          "DM map tools"
+        ],
+        "summary": "Open or close a darkness door",
+        "security": [
+          {
+            "dmConnection": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "description": "4096 bytes cap.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "map": {
+                    "type": "string"
+                  },
+                  "id": {
+                    "type": "string"
+                  },
+                  "state": {
+                    "enum": [
+                      "open",
+                      "closed"
+                    ]
+                  }
+                },
+                "required": [
+                  "map",
+                  "id",
+                  "state"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "No body."
+          },
+          "400": {
+            "description": "Choose a darkness door. / Open the door first.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/DmRequiredText"
+          },
+          "413": {
+            "$ref": "#/components/responses/TooLargeText"
+          }
+        }
+      }
+    },
+    "/api/exit-seal": {
+      "post": {
+        "tags": [
+          "DM map tools"
+        ],
+        "summary": "Lift or set a lair's exit seal",
+        "security": [
+          {
+            "dmConnection": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "description": "4096 bytes cap.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "map": {
+                    "type": "string"
+                  },
+                  "lifted": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "map",
+                  "lifted"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "No body."
+          },
+          "400": {
+            "description": "The room has no marked exit, or a bad body.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/DmRequiredText"
+          },
+          "413": {
+            "$ref": "#/components/responses/TooLargeText"
+          }
+        }
+      }
+    },
+    "/api/room-light-state": {
+      "post": {
+        "tags": [
+          "DM map tools"
+        ],
+        "summary": "Change which room lights are lit",
+        "security": [
+          {
+            "dmConnection": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "description": "16384 bytes cap.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "map": {
+                    "type": "string"
+                  },
+                  "mode": {
+                    "enum": [
+                      "set",
+                      "allOut",
+                      "relightAll",
+                      "reset"
+                    ]
+                  },
+                  "ids": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "lit": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "map",
+                  "mode"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The lights now out.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "map": {
+                      "type": "string"
+                    },
+                    "extinguished": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "required": [
+                    "map",
+                    "extinguished"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A bad room or body.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/DmRequiredText"
+          },
+          "413": {
+            "$ref": "#/components/responses/TooLargeText"
+          }
+        }
+      }
+    },
+    "/api/map-configuration": {
+      "get": {
+        "tags": [
+          "DM map tools"
+        ],
+        "summary": "A room's setup",
+        "security": [
+          {
+            "dmConnection": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "map",
+            "in": "query",
+            "required": true,
+            "description": "A map URL.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The room's setup status.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MapConfigurationStatus"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Unknown map",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/DmRequiredText"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "DM map tools"
+        ],
+        "summary": "Save, toggle, clear or reset a room's setup",
+        "security": [
+          {
+            "dmConnection": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "description": "128 KB cap.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "const": "save"
+                      },
+                      "url": {
+                        "type": "string"
+                      },
+                      "configuration": {
+                        "type": "object"
+                      },
+                      "revision": {}
+                    },
+                    "required": [
+                      "type",
+                      "url",
+                      "configuration"
+                    ]
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "const": "toggle"
+                      },
+                      "url": {
+                        "type": "string"
+                      },
+                      "enabled": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "type",
+                      "url",
+                      "enabled"
+                    ]
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "const": "clear"
+                      },
+                      "url": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "type",
+                      "url"
+                    ]
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "const": "resetGrid"
+                      },
+                      "url": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "type",
+                      "url"
+                    ]
+                  }
+                ],
+                "discriminator": {
+                  "propertyName": "type"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The new status.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MapConfigurationStatus"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The reason.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/DmRequiredText"
+          },
+          "409": {
+            "description": "This room was changed elsewhere... (stale `revision`).",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "413": {
+            "$ref": "#/components/responses/TooLargeText"
+          }
+        }
+      }
+    },
+    "/api/map-setups/export": {
+      "get": {
+        "tags": [
+          "DM map tools"
+        ],
+        "summary": "Every room setup as one file",
+        "security": [
+          {
+            "dmConnection": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "`Content-Disposition: attachment; filename=\"map-setups.json\"`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The reason.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/DmRequiredText"
+          }
+        }
+      }
+    },
+    "/api/map-setups/status": {
+      "get": {
+        "tags": [
+          "DM map tools"
+        ],
+        "summary": "Each room's setup check",
+        "security": [
+          {
+            "dmConnection": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "`{maps:[...], summary}`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "maps": {
+                      "type": "array"
+                    },
+                    "summary": {}
+                  },
+                  "required": [
+                    "maps",
+                    "summary"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The reason.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/DmRequiredText"
+          }
+        }
+      }
+    },
+    "/api/map-setups/import": {
+      "post": {
+        "tags": [
+          "DM map tools"
+        ],
+        "summary": "Check or apply a room setup file",
+        "security": [
+          {
+            "dmConnection": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "step",
+            "in": "query",
+            "required": true,
+            "description": "check or apply",
+            "schema": {
+              "enum": [
+                "check",
+                "apply"
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "description": "A setup bundle, 5 MB cap.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "`{...answer, loaded}`; `step=check` changes nothing.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "loaded": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "loaded"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Unknown step",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/DmRequiredText"
+          },
+          "413": {
+            "$ref": "#/components/responses/TooLargeText"
+          },
+          "500": {
+            "description": "The reason.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/map-manage": {
+      "post": {
+        "tags": [
+          "DM map tools"
+        ],
+        "summary": "Rename or delete an uploaded map",
+        "security": [
+          {
+            "dmConnection": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "description": "10000 bytes cap; uploaded maps only.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "const": "rename"
+                      },
+                      "url": {
+                        "type": "string"
+                      },
+                      "name": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "type",
+                      "url",
+                      "name"
+                    ]
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "const": "delete"
+                      },
+                      "url": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "type",
+                      "url"
+                    ]
+                  }
+                ],
+                "discriminator": {
+                  "propertyName": "type"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "No body."
+          },
+          "400": {
+            "description": "Unknown map action / Map management failed",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/DmRequiredText"
+          },
+          "404": {
+            "description": "Uploaded map not found",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Name taken, or no start map to move heroes to.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "413": {
+            "$ref": "#/components/responses/TooLargeText"
+          },
+          "500": {
+            "description": "Could not remove map; game state was saved. Retry deletion.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/map-upload": {
+      "post": {
+        "tags": [
+          "DM map tools"
+        ],
+        "summary": "Upload a map",
+        "security": [
+          {
+            "dmConnection": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "x-map-name",
+            "in": "header",
+            "required": false,
+            "description": "The map's name.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "description": "PNG, JPEG or WebP, 20 MB cap.",
+          "content": {
+            "image/png": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            },
+            "image/jpeg": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            },
+            "image/webp": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The new catalog map entry.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Wrong type, damaged, or too large (16000 px a side, 64 megapixels).",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/DmRequiredText"
+          },
+          "409": {
+            "description": "A campaign room already uses that name.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "413": {
+            "$ref": "#/components/responses/TooLargeText"
+          },
+          "500": {
+            "description": "Could not store map",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "507": {
+            "description": "Map storage full (MAP_COUNT_LIMIT, MAP_BYTES_LIMIT).",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/local-ai/status": {
+      "get": {
+        "tags": [
+          "Local AI"
+        ],
+        "summary": "Local AI status",
+        "security": [
+          {
+            "dmConnection": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "`{enabled, reachable, version, models, error, code, pull}`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/LocalAiForbidden"
+          }
+        }
+      }
+    },
+    "/api/local-ai/test": {
+      "post": {
+        "tags": [
+          "Local AI"
+        ],
+        "summary": "Ask a model a short test prompt",
+        "security": [
+          {
+            "dmConnection": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "description": "10000 bytes cap.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "model": {
+                    "type": "string"
+                  },
+                  "prompt": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000
+                  }
+                },
+                "required": [
+                  "model",
+                  "prompt"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "`{ok:true, text, ms}` or `{ok:false, code, error}`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "bad-model / bad-prompt / bad-request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocalAiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/LocalAiForbidden"
+          },
+          "409": {
+            "description": "busy",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocalAiError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocalAiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/local-ai/pull": {
+      "post": {
+        "tags": [
+          "Local AI"
+        ],
+        "summary": "Start pulling a model",
+        "security": [
+          {
+            "dmConnection": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "description": "10000 bytes cap.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "model": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "model"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Started; progress in status.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "const": true
+                    },
+                    "started": {
+                      "const": true
+                    },
+                    "pull": {}
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "bad-model / bad-request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocalAiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/LocalAiForbidden"
+          },
+          "409": {
+            "description": "busy",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocalAiError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocalAiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/": {
+      "get": {
+        "tags": [
+          "Files"
+        ],
+        "summary": "The page (app/client/index.html)",
+        "security": [],
+        "description": "Other paths not listed here are files of `app/client/`; a path that leaves it is 403.",
+        "responses": {
+          "200": {
+            "description": "The file.",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFoundText"
+          }
+        }
+      }
+    },
+    "/favicon.ico": {
+      "get": {
+        "tags": [
+          "Files"
+        ],
+        "summary": "No icon",
+        "security": [],
+        "responses": {
+          "204": {
+            "description": "No body."
+          }
+        }
+      }
+    },
+    "/letter/{letter}-{hue}.svg": {
+      "get": {
+        "tags": [
+          "Files"
+        ],
+        "summary": "A lettered hero token",
+        "security": [],
+        "parameters": [
+          {
+            "name": "letter",
+            "in": "path",
+            "required": true,
+            "description": "A-Z, 0-9 or _",
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Z0-9_]$"
+            }
+          },
+          {
+            "name": "hue",
+            "in": "path",
+            "required": true,
+            "description": "0-999",
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{1,3}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The file.",
+            "content": {
+              "image/svg+xml": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFoundText"
+          }
+        }
+      }
+    },
+    "/engine/map-grid.js": {
+      "get": {
+        "tags": [
+          "Files"
+        ],
+        "summary": "Engine module",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "The file.",
+            "content": {
+              "text/javascript": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFoundText"
+          }
+        }
+      }
+    },
+    "/engine/map-drawings.js": {
+      "get": {
+        "tags": [
+          "Files"
+        ],
+        "summary": "Engine module",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "The file.",
+            "content": {
+              "text/javascript": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFoundText"
+          }
+        }
+      }
+    },
+    "/engine/vision.js": {
+      "get": {
+        "tags": [
+          "Files"
+        ],
+        "summary": "Engine module",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "The file.",
+            "content": {
+              "text/javascript": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFoundText"
+          }
+        }
+      }
+    },
+    "/engine/vision-check.js": {
+      "get": {
+        "tags": [
+          "Files"
+        ],
+        "summary": "Engine module wrapped for the browser",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "The file.",
+            "content": {
+              "text/javascript": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFoundText"
+          },
+          "500": {
+            "description": "engine unavailable",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/engine/exploration.js": {
+      "get": {
+        "tags": [
+          "Files"
+        ],
+        "summary": "Engine module wrapped for the browser",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "The file.",
+            "content": {
+              "text/javascript": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFoundText"
+          },
+          "500": {
+            "description": "engine unavailable",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/engine/bundle.js": {
+      "get": {
+        "tags": [
+          "Files"
+        ],
+        "summary": "The engine bundle (ETag; 304 when unchanged)",
+        "security": [],
+        "parameters": [
+          {
+            "name": "if-none-match",
+            "in": "header",
+            "required": false,
+            "description": "The ETag from before.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The file.",
+            "content": {
+              "text/javascript": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "304": {
+            "description": "Not changed."
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFoundText"
+          },
+          "500": {
+            "description": "engine unavailable",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/content/{path}": {
+      "get": {
+        "tags": [
+          "Files"
+        ],
+        "summary": "The campaign pack (read only)",
+        "security": [],
+        "parameters": [
+          {
+            "name": "path",
+            "in": "path",
+            "required": true,
+            "description": "A path inside that folder (may hold `/`).",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "description": "`content/map-configs/` is private: 403.",
+        "responses": {
+          "200": {
+            "description": "The file.",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/ForbiddenEmpty"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFoundText"
+          }
+        }
+      }
+    },
+    "/srd/{path}": {
+      "get": {
+        "tags": [
+          "Files"
+        ],
+        "summary": "SRD files",
+        "security": [],
+        "parameters": [
+          {
+            "name": "path",
+            "in": "path",
+            "required": true,
+            "description": "A path inside that folder (may hold `/`).",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The file.",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/ForbiddenEmpty"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFoundText"
+          }
+        }
+      }
+    },
+    "/books/{path}": {
+      "get": {
+        "tags": [
+          "Files"
+        ],
+        "summary": "Rulebook PDFs (when mounted)",
+        "security": [],
+        "parameters": [
+          {
+            "name": "path",
+            "in": "path",
+            "required": true,
+            "description": "A path inside that folder (may hold `/`).",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The file.",
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/ForbiddenEmpty"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFoundText"
+          }
+        }
+      }
+    },
+    "/monster-profiles/{path}": {
+      "get": {
+        "tags": [
+          "Files"
+        ],
+        "summary": "Monster profiles",
+        "security": [],
+        "parameters": [
+          {
+            "name": "path",
+            "in": "path",
+            "required": true,
+            "description": "A path inside that folder (may hold `/`).",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The file.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/ForbiddenEmpty"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFoundText"
+          }
+        }
+      }
+    },
+    "/map-uploads/{path}": {
+      "get": {
+        "tags": [
+          "Files"
+        ],
+        "summary": "Uploaded maps (X-Content-Type-Options: nosniff)",
+        "security": [],
+        "parameters": [
+          {
+            "name": "path",
+            "in": "path",
+            "required": true,
+            "description": "A path inside that folder (may hold `/`).",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The file.",
+            "content": {
+              "image/*": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/ForbiddenEmpty"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFoundText"
+          }
+        }
+      }
+    },
+    "/uploads/{path}": {
+      "get": {
+        "tags": [
+          "Files"
+        ],
+        "summary": "Uploaded token pictures",
+        "security": [],
+        "parameters": [
+          {
+            "name": "path",
+            "in": "path",
+            "required": true,
+            "description": "A path inside that folder (may hold `/`).",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The file.",
+            "content": {
+              "image/*": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/ForbiddenEmpty"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFoundText"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "dmConnection": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "x-connection",
+        "description": "The connection id a DM screen was given in its hello (`hello.you.connection`), while that screen is connected. For one release the older `x-role: dm` with `x-name: <the DM's name>` is still accepted (logged once as deprecated)."
+      }
+    },
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string",
+                "description": "A fixed word a program can test, e.g. DM_REQUIRED."
+              },
+              "message": {
+                "type": "string",
+                "description": "The sentence a person is shown."
+              }
+            },
+            "required": [
+              "code",
+              "message"
+            ]
+          }
+        },
+        "required": [
+          "error"
+        ]
+      },
+      "PlainError": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "error"
+        ]
+      },
+      "LocalAiError": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "const": false
+          },
+          "code": {
+            "type": "string"
+          },
+          "error": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "ok",
+          "code",
+          "error"
+        ]
+      },
+      "Health": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "uptimeS": {
+            "type": "number"
+          },
+          "clients": {
+            "type": "integer"
+          },
+          "dmConnected": {
+            "type": "boolean"
+          },
+          "lastSaveOk": {
+            "type": "boolean"
+          },
+          "lastSaveAt": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "dataWritable": {
+            "const": false
+          }
+        },
+        "required": [
+          "ok",
+          "uptimeS",
+          "clients",
+          "dmConnected",
+          "lastSaveOk",
+          "lastSaveAt"
+        ]
+      },
+      "Backup": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "bytes": {
+            "type": "integer"
+          },
+          "kind": {
+            "enum": [
+              "manual",
+              "before-restore",
+              "before-reset"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "at",
+          "bytes",
+          "kind"
+        ]
+      },
+      "Catalog": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "maps": {
+            "type": "array"
+          },
+          "monsters": {
+            "type": "array"
+          },
+          "notes": {},
+          "doors": {},
+          "books": {
+            "type": "array"
+          },
+          "tokens": {
+            "type": "array"
+          },
+          "cover": {}
+        }
+      },
+      "MapConfigurationStatus": {
+        "type": "object",
+        "properties": {
+          "configuration": {},
+          "source": {},
+          "warnings": {
+            "type": "array"
+          },
+          "revision": {},
+          "visionSetup": {},
+          "enabled": {
+            "type": "boolean"
+          },
+          "runtimeActive": {
+            "type": "boolean"
+          }
+        }
+      },
+      "ActionCommon": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string",
+            "description": "Ignored for authority; kept for older pages."
+          },
+          "who": {
+            "type": "string",
+            "description": "The sender's name when the request has no known connection."
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
+      "Action": {
+        "description": "One action, told apart by `type`. Who may send each is in its description and `x-who`; `x-dm-only` actions from a non-DM connection are 403 DM_REQUIRED.",
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/Action_map"
+          },
+          {
+            "$ref": "#/components/schemas/Action_room"
+          },
+          {
+            "$ref": "#/components/schemas/Action_place"
+          },
+          {
+            "$ref": "#/components/schemas/Action_add"
+          },
+          {
+            "$ref": "#/components/schemas/Action_move"
+          },
+          {
+            "$ref": "#/components/schemas/Action_playerDoorMarkers"
+          },
+          {
+            "$ref": "#/components/schemas/Action_playerLight"
+          },
+          {
+            "$ref": "#/components/schemas/Action_playerDoor"
+          },
+          {
+            "$ref": "#/components/schemas/Action_update"
+          },
+          {
+            "$ref": "#/components/schemas/Action_remove"
+          },
+          {
+            "$ref": "#/components/schemas/Action_playing"
+          },
+          {
+            "$ref": "#/components/schemas/Action_team"
+          },
+          {
+            "$ref": "#/components/schemas/Action_carryLight"
+          },
+          {
+            "$ref": "#/components/schemas/Action_pinAdd"
+          },
+          {
+            "$ref": "#/components/schemas/Action_pinUpdate"
+          },
+          {
+            "$ref": "#/components/schemas/Action_pinMove"
+          },
+          {
+            "$ref": "#/components/schemas/Action_pinRemove"
+          },
+          {
+            "$ref": "#/components/schemas/Action_drawingAdd"
+          },
+          {
+            "$ref": "#/components/schemas/Action_drawingUpdate"
+          },
+          {
+            "$ref": "#/components/schemas/Action_drawingMove"
+          },
+          {
+            "$ref": "#/components/schemas/Action_drawingRemove"
+          },
+          {
+            "$ref": "#/components/schemas/Action_drawingsClear"
+          },
+          {
+            "$ref": "#/components/schemas/Action_teamsImport"
+          },
+          {
+            "$ref": "#/components/schemas/Action_chat"
+          },
+          {
+            "$ref": "#/components/schemas/Action_group"
+          },
+          {
+            "$ref": "#/components/schemas/Action_roll"
+          },
+          {
+            "$ref": "#/components/schemas/Action_monsterCombatRoll"
+          },
+          {
+            "$ref": "#/components/schemas/Action_monsterCombatResolve"
+          },
+          {
+            "$ref": "#/components/schemas/Action_encounterRequest"
+          },
+          {
+            "$ref": "#/components/schemas/Action_encounterRespond"
+          },
+          {
+            "$ref": "#/components/schemas/Action_encounterCancel"
+          },
+          {
+            "$ref": "#/components/schemas/Action_encounterHP"
+          },
+          {
+            "$ref": "#/components/schemas/Action_sheet"
+          },
+          {
+            "$ref": "#/components/schemas/Action_sheetPatch"
+          },
+          {
+            "$ref": "#/components/schemas/Action_sheetHp"
+          },
+          {
+            "$ref": "#/components/schemas/Action_sheetRest"
+          },
+          {
+            "$ref": "#/components/schemas/Action_sheetClasses"
+          },
+          {
+            "$ref": "#/components/schemas/Action_sheetDelete"
+          },
+          {
+            "$ref": "#/components/schemas/Action_grid"
+          },
+          {
+            "$ref": "#/components/schemas/Action_gridStyle"
+          },
+          {
+            "$ref": "#/components/schemas/Action_kick"
+          },
+          {
+            "$ref": "#/components/schemas/Action_levelUp"
+          },
+          {
+            "$ref": "#/components/schemas/Action_expedition"
+          },
+          {
+            "$ref": "#/components/schemas/Action_embark"
+          },
+          {
+            "$ref": "#/components/schemas/Action_lairGroupOpen"
+          },
+          {
+            "$ref": "#/components/schemas/Action_encounter"
+          },
+          {
+            "$ref": "#/components/schemas/Action_initRoll"
+          },
+          {
+            "$ref": "#/components/schemas/Action_initAsk"
+          },
+          {
+            "$ref": "#/components/schemas/Action_initMine"
+          },
+          {
+            "$ref": "#/components/schemas/Action_initFill"
+          },
+          {
+            "$ref": "#/components/schemas/Action_initAdd"
+          },
+          {
+            "$ref": "#/components/schemas/Action_initSet"
+          },
+          {
+            "$ref": "#/components/schemas/Action_initRemove"
+          },
+          {
+            "$ref": "#/components/schemas/Action_initNext"
+          },
+          {
+            "$ref": "#/components/schemas/Action_initPrev"
+          },
+          {
+            "$ref": "#/components/schemas/Action_initDash"
+          },
+          {
+            "$ref": "#/components/schemas/Action_initMovementRemaining"
+          },
+          {
+            "$ref": "#/components/schemas/Action_initDone"
+          },
+          {
+            "$ref": "#/components/schemas/Action_initEnd"
+          },
+          {
+            "$ref": "#/components/schemas/Action_removeDefeated"
+          },
+          {
+            "$ref": "#/components/schemas/Action_campaignReset"
+          },
+          {
+            "$ref": "#/components/schemas/Action_forgetExploration"
+          },
+          {
+            "$ref": "#/components/schemas/Action_revealAreaAdd"
+          },
+          {
+            "$ref": "#/components/schemas/Action_revealAreaRemove"
+          },
+          {
+            "$ref": "#/components/schemas/Action_revealAreasClear"
+          },
+          {
+            "$ref": "#/components/schemas/Action_campaign"
+          },
+          {
+            "$ref": "#/components/schemas/Action_progress"
+          },
+          {
+            "$ref": "#/components/schemas/Action_customAdd"
+          },
+          {
+            "$ref": "#/components/schemas/Action_customEdit"
+          },
+          {
+            "$ref": "#/components/schemas/Action_customRemove"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "type",
+          "mapping": {
+            "map": "#/components/schemas/Action_map",
+            "room": "#/components/schemas/Action_room",
+            "place": "#/components/schemas/Action_place",
+            "add": "#/components/schemas/Action_add",
+            "move": "#/components/schemas/Action_move",
+            "playerDoorMarkers": "#/components/schemas/Action_playerDoorMarkers",
+            "playerLight": "#/components/schemas/Action_playerLight",
+            "playerDoor": "#/components/schemas/Action_playerDoor",
+            "update": "#/components/schemas/Action_update",
+            "remove": "#/components/schemas/Action_remove",
+            "playing": "#/components/schemas/Action_playing",
+            "team": "#/components/schemas/Action_team",
+            "carryLight": "#/components/schemas/Action_carryLight",
+            "pinAdd": "#/components/schemas/Action_pinAdd",
+            "pinUpdate": "#/components/schemas/Action_pinUpdate",
+            "pinMove": "#/components/schemas/Action_pinMove",
+            "pinRemove": "#/components/schemas/Action_pinRemove",
+            "drawingAdd": "#/components/schemas/Action_drawingAdd",
+            "drawingUpdate": "#/components/schemas/Action_drawingUpdate",
+            "drawingMove": "#/components/schemas/Action_drawingMove",
+            "drawingRemove": "#/components/schemas/Action_drawingRemove",
+            "drawingsClear": "#/components/schemas/Action_drawingsClear",
+            "teamsImport": "#/components/schemas/Action_teamsImport",
+            "chat": "#/components/schemas/Action_chat",
+            "group": "#/components/schemas/Action_group",
+            "roll": "#/components/schemas/Action_roll",
+            "monsterCombatRoll": "#/components/schemas/Action_monsterCombatRoll",
+            "monsterCombatResolve": "#/components/schemas/Action_monsterCombatResolve",
+            "encounterRequest": "#/components/schemas/Action_encounterRequest",
+            "encounterRespond": "#/components/schemas/Action_encounterRespond",
+            "encounterCancel": "#/components/schemas/Action_encounterCancel",
+            "encounterHP": "#/components/schemas/Action_encounterHP",
+            "sheet": "#/components/schemas/Action_sheet",
+            "sheetPatch": "#/components/schemas/Action_sheetPatch",
+            "sheetHp": "#/components/schemas/Action_sheetHp",
+            "sheetRest": "#/components/schemas/Action_sheetRest",
+            "sheetClasses": "#/components/schemas/Action_sheetClasses",
+            "sheetDelete": "#/components/schemas/Action_sheetDelete",
+            "grid": "#/components/schemas/Action_grid",
+            "gridStyle": "#/components/schemas/Action_gridStyle",
+            "kick": "#/components/schemas/Action_kick",
+            "levelUp": "#/components/schemas/Action_levelUp",
+            "expedition": "#/components/schemas/Action_expedition",
+            "embark": "#/components/schemas/Action_embark",
+            "lairGroupOpen": "#/components/schemas/Action_lairGroupOpen",
+            "encounter": "#/components/schemas/Action_encounter",
+            "initRoll": "#/components/schemas/Action_initRoll",
+            "initAsk": "#/components/schemas/Action_initAsk",
+            "initMine": "#/components/schemas/Action_initMine",
+            "initFill": "#/components/schemas/Action_initFill",
+            "initAdd": "#/components/schemas/Action_initAdd",
+            "initSet": "#/components/schemas/Action_initSet",
+            "initRemove": "#/components/schemas/Action_initRemove",
+            "initNext": "#/components/schemas/Action_initNext",
+            "initPrev": "#/components/schemas/Action_initPrev",
+            "initDash": "#/components/schemas/Action_initDash",
+            "initMovementRemaining": "#/components/schemas/Action_initMovementRemaining",
+            "initDone": "#/components/schemas/Action_initDone",
+            "initEnd": "#/components/schemas/Action_initEnd",
+            "removeDefeated": "#/components/schemas/Action_removeDefeated",
+            "campaignReset": "#/components/schemas/Action_campaignReset",
+            "forgetExploration": "#/components/schemas/Action_forgetExploration",
+            "revealAreaAdd": "#/components/schemas/Action_revealAreaAdd",
+            "revealAreaRemove": "#/components/schemas/Action_revealAreaRemove",
+            "revealAreasClear": "#/components/schemas/Action_revealAreasClear",
+            "campaign": "#/components/schemas/Action_campaign",
+            "progress": "#/components/schemas/Action_progress",
+            "customAdd": "#/components/schemas/Action_customAdd",
+            "customEdit": "#/components/schemas/Action_customEdit",
+            "customRemove": "#/components/schemas/Action_customRemove"
+          }
+        }
+      },
+      "Action_map": {
+        "title": "map",
+        "description": "Moves the whole party (heroes) to a map, with a chat note.\n\nWho: DM.\n\nReply: 204; 200 `{message}` if a lair exit seal blocks. non-DM 403 `DM_REQUIRED`.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "map"
+          },
+          "url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "url"
+        ],
+        "x-who": "DM",
+        "x-dm-only": true
+      },
+      "Action_room": {
+        "title": "room",
+        "description": "Sends one hero to another map.\n\nWho: DM.\n\nReply: 204; 200 `{message}` if sealed; non-DM 403 `DM_REQUIRED`; other refusals silent 204.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "room"
+          },
+          "id": {},
+          "url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "id",
+          "url"
+        ],
+        "x-who": "DM",
+        "x-dm-only": true
+      },
+      "Action_place": {
+        "title": "place",
+        "description": "Puts a hero sheet's token on its room's map (heroes only).\n\nWho: any.\n\nReply: 204; missing or NPC sheet silent 204.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "place"
+          },
+          "id": {}
+        },
+        "required": [
+          "type",
+          "id"
+        ],
+        "x-who": "any",
+        "x-dm-only": false
+      },
+      "Action_add": {
+        "title": "add",
+        "description": "Adds a token.\n\nWho: any (DM: `hpMax`, NPC/monster `sheetId`).\n\nReply: 204; 400 at the token limit.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "add"
+          },
+          "url": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "sheetId": {
+            "type": "string"
+          },
+          "map": {
+            "type": "string"
+          },
+          "x": {
+            "type": "number"
+          },
+          "y": {
+            "type": "number"
+          },
+          "size": {},
+          "hidden": {
+            "type": "boolean"
+          },
+          "hpMax": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "type",
+          "url",
+          "name",
+          "kind"
+        ],
+        "x-who": "any (DM: hpMax, NPC/monster sheetId)",
+        "x-dm-only": false
+      },
+      "Action_move": {
+        "title": "move",
+        "description": "Moves a token; for players walls, seals and terrain are checked.\n\nWho: DM, a `player` token's mover, or a companion's owner.\n\nReply: 204; 200 `{message}` when blocked (still broadcasts).",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "move"
+          },
+          "id": {},
+          "x": {
+            "type": "number"
+          },
+          "y": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "type",
+          "id",
+          "x",
+          "y"
+        ],
+        "x-who": "DM, a player token's mover, or a companion's owner",
+        "x-dm-only": false
+      },
+      "Action_playerDoorMarkers": {
+        "title": "playerDoorMarkers",
+        "description": "Read only: the door and light markers this screen may use.\n\nWho: any non-DM screen under `who`.\n\nReply: 200 `{playerDoors?, ...lights}`; DM or bad connection silent 204; no save.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "playerDoorMarkers"
+          },
+          "connection": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "connection"
+        ],
+        "x-who": "any non-DM screen under who",
+        "x-dm-only": false
+      },
+      "Action_playerLight": {
+        "title": "playerLight",
+        "description": "Turns a visible, reachable room light on or off.\n\nWho: non-DM screen with its token there.\n\nReply: 204; refusals silent 204.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "playerLight"
+          },
+          "connection": {
+            "type": "string"
+          },
+          "map": {
+            "type": "string"
+          },
+          "handle": {
+            "type": "string"
+          },
+          "lit": {
+            "type": "boolean"
+          },
+          "tokenId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "connection",
+          "map",
+          "handle",
+          "lit",
+          "tokenId"
+        ],
+        "x-who": "non-DM screen with its token there",
+        "x-dm-only": false
+      },
+      "Action_playerDoor": {
+        "title": "playerDoor",
+        "description": "Opens or closes a visible, reachable door.\n\nWho: non-DM screen with its token there.\n\nReply: 204; 200 `{message}` if locked or the doorway is occupied.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "playerDoor"
+          },
+          "connection": {
+            "type": "string"
+          },
+          "map": {
+            "type": "string"
+          },
+          "handle": {
+            "type": "string"
+          },
+          "state": {},
+          "tokenId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "connection",
+          "map",
+          "handle",
+          "state",
+          "tokenId"
+        ],
+        "x-who": "non-DM screen with its token there",
+        "x-dm-only": false
+      },
+      "Action_update": {
+        "title": "update",
+        "description": "Edits a token's size, visibility, hit points or conditions.\n\nWho: any (DM: `hidden`, hit points; `conds`: DM or a player token).\n\nReply: 204.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "update"
+          },
+          "id": {},
+          "size": {},
+          "hidden": {
+            "type": "boolean"
+          },
+          "hpMax": {
+            "type": "number"
+          },
+          "hp": {
+            "type": "number"
+          },
+          "conds": {
+            "type": "array"
+          }
+        },
+        "required": [
+          "type",
+          "id"
+        ],
+        "x-who": "any (DM: hidden, hit points; conds: DM or a player token)",
+        "x-dm-only": false
+      },
+      "Action_remove": {
+        "title": "remove",
+        "description": "Deletes a token and its initiative entries.\n\nWho: any (non-DM: player tokens only).\n\nReply: 204; a non-DM removing any other token: 403 `DM_REQUIRED`.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "remove"
+          },
+          "id": {}
+        },
+        "required": [
+          "type",
+          "id"
+        ],
+        "x-who": "any (non-DM: player tokens only)",
+        "x-dm-only": false
+      },
+      "Action_playing": {
+        "title": "playing",
+        "description": "Records which hero this screen plays and resends its view.\n\nWho: any non-DM screen.\n\nReply: 204, no save; 400 if the connection does not match `who`.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "playing"
+          },
+          "connection": {
+            "type": "string"
+          },
+          "id": {}
+        },
+        "required": [
+          "type",
+          "connection",
+          "id"
+        ],
+        "x-who": "any non-DM screen",
+        "x-dm-only": false
+      },
+      "Action_team": {
+        "title": "team",
+        "description": "Sets a hero's expedition group (1-6).\n\nWho: DM.\n\nReply: 204.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "team"
+          },
+          "id": {},
+          "group": {}
+        },
+        "required": [
+          "type",
+          "id",
+          "group"
+        ],
+        "x-who": "DM",
+        "x-dm-only": true
+      },
+      "Action_carryLight": {
+        "title": "carryLight",
+        "description": "Sets or clears the light a hero carries. `source` `\"\"` or null clears.\n\nWho: owner or DM.\n\nReply: 204; 400 missing hero, not owner, bad source.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "carryLight"
+          },
+          "id": {},
+          "source": {}
+        },
+        "required": [
+          "type",
+          "id"
+        ],
+        "x-who": "owner or DM",
+        "x-dm-only": false
+      },
+      "Action_pinAdd": {
+        "title": "pinAdd",
+        "description": "Adds a map pin.\n\nWho: DM.\n\nReply: 204; 400 bad map, limit or fields; non-DM 403 `DM_REQUIRED`.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "pinAdd"
+          },
+          "map": {
+            "type": "string"
+          },
+          "x": {
+            "type": "number"
+          },
+          "y": {
+            "type": "number"
+          },
+          "title": {
+            "type": "string"
+          },
+          "note": {
+            "type": "string"
+          },
+          "shown": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "type",
+          "map",
+          "x",
+          "y",
+          "title"
+        ],
+        "x-who": "DM",
+        "x-dm-only": true
+      },
+      "Action_pinUpdate": {
+        "title": "pinUpdate",
+        "description": "Edits a pin.\n\nWho: DM.\n\nReply: 204; 400.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "pinUpdate"
+          },
+          "map": {
+            "type": "string"
+          },
+          "id": {},
+          "changes": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "type",
+          "map",
+          "id",
+          "changes"
+        ],
+        "x-who": "DM",
+        "x-dm-only": true
+      },
+      "Action_pinMove": {
+        "title": "pinMove",
+        "description": "Moves a pin.\n\nWho: DM.\n\nReply: 204; 400.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "pinMove"
+          },
+          "map": {
+            "type": "string"
+          },
+          "id": {},
+          "x": {
+            "type": "number"
+          },
+          "y": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "type",
+          "map",
+          "id",
+          "x",
+          "y"
+        ],
+        "x-who": "DM",
+        "x-dm-only": true
+      },
+      "Action_pinRemove": {
+        "title": "pinRemove",
+        "description": "Deletes a pin.\n\nWho: DM.\n\nReply: 204; 400.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "pinRemove"
+          },
+          "map": {
+            "type": "string"
+          },
+          "id": {}
+        },
+        "required": [
+          "type",
+          "map",
+          "id"
+        ],
+        "x-who": "DM",
+        "x-dm-only": true
+      },
+      "Action_drawingAdd": {
+        "title": "drawingAdd",
+        "description": "Adds a sketch to a map.\n\nWho: DM.\n\nReply: 204; 400 limit or bad drawing.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "drawingAdd"
+          },
+          "map": {
+            "type": "string"
+          },
+          "drawing": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "type",
+          "map",
+          "drawing"
+        ],
+        "x-who": "DM",
+        "x-dm-only": true
+      },
+      "Action_drawingUpdate": {
+        "title": "drawingUpdate",
+        "description": "Edits a sketch.\n\nWho: DM.\n\nReply: 204; 400.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "drawingUpdate"
+          },
+          "map": {
+            "type": "string"
+          },
+          "id": {},
+          "changes": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "type",
+          "map",
+          "id",
+          "changes"
+        ],
+        "x-who": "DM",
+        "x-dm-only": true
+      },
+      "Action_drawingMove": {
+        "title": "drawingMove",
+        "description": "Shifts a sketch.\n\nWho: DM.\n\nReply: 204; 400.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "drawingMove"
+          },
+          "map": {
+            "type": "string"
+          },
+          "id": {},
+          "dx": {
+            "type": "number"
+          },
+          "dy": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "type",
+          "map",
+          "id",
+          "dx",
+          "dy"
+        ],
+        "x-who": "DM",
+        "x-dm-only": true
+      },
+      "Action_drawingRemove": {
+        "title": "drawingRemove",
+        "description": "Deletes a sketch.\n\nWho: DM.\n\nReply: 204; 400.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "drawingRemove"
+          },
+          "map": {
+            "type": "string"
+          },
+          "id": {}
+        },
+        "required": [
+          "type",
+          "map",
+          "id"
+        ],
+        "x-who": "DM",
+        "x-dm-only": true
+      },
+      "Action_drawingsClear": {
+        "title": "drawingsClear",
+        "description": "Removes every sketch on a map.\n\nWho: DM.\n\nReply: 204; 400 bad map.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "drawingsClear"
+          },
+          "map": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "map"
+        ],
+        "x-who": "DM",
+        "x-dm-only": true
+      },
+      "Action_teamsImport": {
+        "title": "teamsImport",
+        "description": "One-time import of group numbers for heroes that have none.\n\nWho: DM.\n\nReply: 204; non-DM 403 `DM_REQUIRED`; other refusals silent 204.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "teamsImport"
+          },
+          "teams": {}
+        },
+        "required": [
+          "type",
+          "teams"
+        ],
+        "x-who": "DM",
+        "x-dm-only": true
+      },
+      "Action_chat": {
+        "title": "chat",
+        "description": "Posts a chat line.\n\nWho: any.\n\nReply: 204; sends `chat`, not `state`.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "chat"
+          },
+          "text": {
+            "type": "string"
+          },
+          "to": {
+            "description": "Channel: the names it is for."
+          },
+          "group": {
+            "description": "Channel: a group chat."
+          },
+          "dmOnly": {
+            "type": "boolean",
+            "description": "Channel: only the DM."
+          }
+        },
+        "required": [
+          "type",
+          "text"
+        ],
+        "x-who": "any",
+        "x-dm-only": false
+      },
+      "Action_group": {
+        "title": "group",
+        "description": "Starts a group chat (sender plus up to 11 others).\n\nWho: any.\n\nReply: 204; fewer than 2 members silent 204; 400 at the limit.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "group"
+          },
+          "name": {
+            "type": "string"
+          },
+          "members": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "type",
+          "name"
+        ],
+        "x-who": "any",
+        "x-dm-only": false
+      },
+      "Action_roll": {
+        "title": "roll",
+        "description": "Rolls dice into chat.\n\nWho: any (DM: `secret`).\n\nReply: 204; sends `chat`, not `state`.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "roll"
+          },
+          "expr": {
+            "type": "string"
+          },
+          "adv": {},
+          "label": {
+            "type": "string"
+          },
+          "secret": {
+            "type": "boolean"
+          },
+          "to": {
+            "description": "Channel: the names it is for."
+          },
+          "group": {
+            "description": "Channel: a group chat."
+          },
+          "dmOnly": {
+            "type": "boolean",
+            "description": "Channel: only the DM."
+          }
+        },
+        "required": [
+          "type",
+          "expr"
+        ],
+        "x-who": "any (DM: secret)",
+        "x-dm-only": false
+      },
+      "Action_monsterCombatRoll": {
+        "title": "monsterCombatRoll",
+        "description": "Secretly rolls a monster's attack on a hero; damage waits for the DM.\n\nWho: DM.\n\nReply: 204; 400.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "monsterCombatRoll"
+          },
+          "map": {
+            "type": "string"
+          },
+          "tokenId": {
+            "type": "string"
+          },
+          "sheetId": {
+            "type": "string"
+          },
+          "adjustment": {},
+          "ac": {},
+          "adv": {}
+        },
+        "required": [
+          "type",
+          "map",
+          "tokenId",
+          "sheetId"
+        ],
+        "x-who": "DM",
+        "x-dm-only": true
+      },
+      "Action_monsterCombatResolve": {
+        "title": "monsterCombatResolve",
+        "description": "Applies or discards a pending monster attack's damage.\n\nWho: DM.\n\nReply: 204; 400.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "monsterCombatResolve"
+          },
+          "id": {},
+          "amount": {
+            "type": "number"
+          },
+          "discard": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "type",
+          "id",
+          "amount"
+        ],
+        "x-who": "DM",
+        "x-dm-only": true
+      },
+      "Action_encounterRequest": {
+        "title": "encounterRequest",
+        "description": "Asks a hero's player for a check or hazard save. Either `map`, `bonus` (a check) or `hazardId`, `ability` (a hazard save); `dc`, `adv`, `label` optional.\n\nWho: DM.\n\nReply: 204; 400.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "encounterRequest"
+          },
+          "sheetId": {
+            "type": "string"
+          },
+          "map": {
+            "type": "string"
+          },
+          "bonus": {
+            "type": "number"
+          },
+          "dc": {
+            "type": "number"
+          },
+          "adv": {},
+          "label": {
+            "type": "string"
+          },
+          "hazardId": {
+            "type": "string"
+          },
+          "ability": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "sheetId"
+        ],
+        "x-who": "DM",
+        "x-dm-only": true
+      },
+      "Action_encounterRespond": {
+        "title": "encounterRespond",
+        "description": "Rolls the requested check; the result goes to the DM.\n\nWho: owner or DM.\n\nReply: 204; 400.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "encounterRespond"
+          },
+          "id": {}
+        },
+        "required": [
+          "type",
+          "id"
+        ],
+        "x-who": "owner or DM",
+        "x-dm-only": false
+      },
+      "Action_encounterCancel": {
+        "title": "encounterCancel",
+        "description": "Cancels a pending check request.\n\nWho: DM.\n\nReply: 204; 400.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "encounterCancel"
+          },
+          "id": {}
+        },
+        "required": [
+          "type",
+          "id"
+        ],
+        "x-who": "DM",
+        "x-dm-only": true
+      },
+      "Action_encounterHP": {
+        "title": "encounterHP",
+        "description": "Damages or heals one hero or monster token. `sheetId` or `tokenId`.\n\nWho: DM.\n\nReply: 204; 400.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "encounterHP"
+          },
+          "map": {
+            "type": "string"
+          },
+          "mode": {
+            "enum": [
+              "damage",
+              "heal"
+            ]
+          },
+          "amount": {
+            "type": "number"
+          },
+          "sheetId": {
+            "type": "string"
+          },
+          "tokenId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "map",
+          "mode",
+          "amount"
+        ],
+        "x-who": "DM",
+        "x-dm-only": true
+      },
+      "Action_sheet": {
+        "title": "sheet",
+        "description": "Creates or replaces a whole sheet; a new hero's token goes on the map.\n\nWho: any (DM: `owner`, role).\n\nReply: 204; 200 `{stale, id, rev, kept}` when stale; 400 at the sheet limit.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "sheet"
+          },
+          "sheet": {
+            "type": "object"
+          },
+          "owner": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "sheet"
+        ],
+        "x-who": "any (DM: owner, role)",
+        "x-dm-only": false
+      },
+      "Action_sheetPatch": {
+        "title": "sheetPatch",
+        "description": "Applies only the changed sheet fields.\n\nWho: any (DM: owner and role fields).\n\nReply: 204; 400 missing sheet or unknown field.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "sheetPatch"
+          },
+          "id": {},
+          "patch": {
+            "type": "object"
+          },
+          "owner": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "id",
+          "patch"
+        ],
+        "x-who": "any (DM: owner and role fields)",
+        "x-dm-only": false
+      },
+      "Action_sheetHp": {
+        "title": "sheetHp",
+        "description": "Damages or heals a sheet.\n\nWho: any.\n\nReply: 204; 400.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "sheetHp"
+          },
+          "id": {},
+          "mode": {},
+          "amount": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "type",
+          "id",
+          "mode",
+          "amount"
+        ],
+        "x-who": "any",
+        "x-dm-only": false
+      },
+      "Action_sheetRest": {
+        "title": "sheetRest",
+        "description": "Long rest on a sheet.\n\nWho: any.\n\nReply: 204; 400 missing sheet.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "sheetRest"
+          },
+          "id": {}
+        },
+        "required": [
+          "type",
+          "id"
+        ],
+        "x-who": "any",
+        "x-dm-only": false
+      },
+      "Action_sheetClasses": {
+        "title": "sheetClasses",
+        "description": "Sets class levels and works the sheet out again.\n\nWho: any.\n\nReply: 204; 400.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "sheetClasses"
+          },
+          "id": {},
+          "classes": {},
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "id",
+          "classes"
+        ],
+        "x-who": "any",
+        "x-dm-only": false
+      },
+      "Action_sheetDelete": {
+        "title": "sheetDelete",
+        "description": "Deletes a sheet with its tokens, exploration and carried light.\n\nWho: DM, or the sheet's `owner`.\n\nReply: 204; anybody else: 403 `DM_REQUIRED`.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "sheetDelete"
+          },
+          "id": {}
+        },
+        "required": [
+          "type",
+          "id"
+        ],
+        "x-who": "DM, or the sheet's owner",
+        "x-dm-only": false
+      },
+      "Action_grid": {
+        "title": "grid",
+        "description": "Sets or clears a map's grid; that map's vision and exploration start over.\n\nWho: DM.\n\nReply: 204; non-DM 403 `DM_REQUIRED`.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "grid"
+          },
+          "url": {
+            "type": "string"
+          },
+          "cols": {}
+        },
+        "required": [
+          "type",
+          "url",
+          "cols"
+        ],
+        "x-who": "DM",
+        "x-dm-only": true
+      },
+      "Action_gridStyle": {
+        "title": "gridStyle",
+        "description": "Sets the grid line colour and strength.\n\nWho: DM.\n\nReply: 204; non-DM 403 `DM_REQUIRED`; other refusals silent 204.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "gridStyle"
+          },
+          "url": {
+            "type": "string"
+          },
+          "style": {}
+        },
+        "required": [
+          "type",
+          "url",
+          "style"
+        ],
+        "x-who": "DM",
+        "x-dm-only": true
+      },
+      "Action_kick": {
+        "title": "kick",
+        "description": "Disconnects a player's screens (they are sent `kicked`).\n\nWho: DM.\n\nReply: 204, no `state`.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "kick"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "name"
+        ],
+        "x-who": "DM",
+        "x-dm-only": true
+      },
+      "Action_levelUp": {
+        "title": "levelUp",
+        "description": "Every hero gains a level.\n\nWho: DM.\n\nReply: 204; 400 if there are no heroes.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "levelUp"
+          }
+        },
+        "required": [
+          "type"
+        ],
+        "x-who": "DM",
+        "x-dm-only": true
+      },
+      "Action_expedition": {
+        "title": "expedition",
+        "description": "Rolls the round's expedition dice per group and locks the monster level.\n\nWho: DM.\n\nReply: 204; 400 all rounds played or no heroes.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "expedition"
+          },
+          "teams": {},
+          "groups": {}
+        },
+        "required": [
+          "type"
+        ],
+        "x-who": "DM",
+        "x-dm-only": true
+      },
+      "Action_embark": {
+        "title": "embark",
+        "description": "Sends a door's groups into its lair.\n\nWho: DM.\n\nReply: 204; 200 `{message}` if sealed.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "embark"
+          },
+          "n": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "type",
+          "n"
+        ],
+        "x-who": "DM",
+        "x-dm-only": true
+      },
+      "Action_lairGroupOpen": {
+        "title": "lairGroupOpen",
+        "description": "Opens a lair for a chosen group: hidden monsters placed, heroes moved in.\n\nWho: DM.\n\nReply: 204; 400; 200 `{message}` if sealed.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "lairGroupOpen"
+          },
+          "monster": {
+            "type": "string"
+          },
+          "map": {
+            "type": "string"
+          },
+          "members": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "manual": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "type",
+          "monster",
+          "map",
+          "members"
+        ],
+        "x-who": "DM",
+        "x-dm-only": true
+      },
+      "Action_encounter": {
+        "title": "encounter",
+        "description": "Places hidden monsters for a lair with a secret summary.\n\nWho: DM.\n\nReply: 204; unknown monster silent 204.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "encounter"
+          },
+          "monster": {
+            "type": "string"
+          },
+          "map": {
+            "type": "string"
+          },
+          "groups": {},
+          "fresh": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "type",
+          "monster"
+        ],
+        "x-who": "DM",
+        "x-dm-only": true
+      },
+      "Action_initRoll": {
+        "title": "initRoll",
+        "description": "Rolls initiative for every token on a map.\n\nWho: DM.\n\nReply: 204; non-DM 403 `DM_REQUIRED`; other refusals silent 204.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "initRoll"
+          },
+          "map": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "map"
+        ],
+        "x-who": "DM",
+        "x-dm-only": true
+      },
+      "Action_initAsk": {
+        "title": "initAsk",
+        "description": "Rolls for non-heroes and asks players to roll for their heroes.\n\nWho: DM.\n\nReply: 204.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "initAsk"
+          },
+          "map": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "map"
+        ],
+        "x-who": "DM",
+        "x-dm-only": true
+      },
+      "Action_initMine": {
+        "title": "initMine",
+        "description": "Rolls initiative for one's own hero.\n\nWho: owner or DM (or the screen playing the hero).\n\nReply: 204; 200 `{message}` if not one's hero.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "initMine"
+          },
+          "sheetId": {
+            "type": "string"
+          },
+          "connection": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "sheetId"
+        ],
+        "x-who": "owner or DM (or the screen playing the hero)",
+        "x-dm-only": false
+      },
+      "Action_initFill": {
+        "title": "initFill",
+        "description": "Rolls for every hero still waiting.\n\nWho: DM.\n\nReply: 204.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "initFill"
+          },
+          "map": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "map"
+        ],
+        "x-who": "DM",
+        "x-dm-only": true
+      },
+      "Action_initAdd": {
+        "title": "initAdd",
+        "description": "Adds a token to the order.\n\nWho: DM.\n\nReply: 204.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "initAdd"
+          },
+          "map": {
+            "type": "string"
+          },
+          "tokenId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "map",
+          "tokenId"
+        ],
+        "x-who": "DM",
+        "x-dm-only": true
+      },
+      "Action_initSet": {
+        "title": "initSet",
+        "description": "Sets an initiative value by hand.\n\nWho: DM.\n\nReply: 204.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "initSet"
+          },
+          "map": {
+            "type": "string"
+          },
+          "id": {},
+          "value": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "type",
+          "map",
+          "id",
+          "value"
+        ],
+        "x-who": "DM",
+        "x-dm-only": true
+      },
+      "Action_initRemove": {
+        "title": "initRemove",
+        "description": "Removes an entry from the order.\n\nWho: DM.\n\nReply: 204.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "initRemove"
+          },
+          "map": {
+            "type": "string"
+          },
+          "id": {}
+        },
+        "required": [
+          "type",
+          "map",
+          "id"
+        ],
+        "x-who": "DM",
+        "x-dm-only": true
+      },
+      "Action_initNext": {
+        "title": "initNext",
+        "description": "Next turn (not while waiting for rolls).\n\nWho: DM.\n\nReply: 204.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "initNext"
+          },
+          "map": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "map"
+        ],
+        "x-who": "DM",
+        "x-dm-only": true
+      },
+      "Action_initPrev": {
+        "title": "initPrev",
+        "description": "Back one turn.\n\nWho: DM.\n\nReply: 204.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "initPrev"
+          },
+          "map": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "map"
+        ],
+        "x-who": "DM",
+        "x-dm-only": true
+      },
+      "Action_initDash": {
+        "title": "initDash",
+        "description": "Uses Dash for the current turn's token.\n\nWho: owner or DM.\n\nReply: 200 `{message}` (also when refused); no broadcast.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "initDash"
+          },
+          "map": {
+            "type": "string"
+          },
+          "tokenId": {
+            "type": "string"
+          },
+          "connection": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "map",
+          "tokenId"
+        ],
+        "x-who": "owner or DM",
+        "x-dm-only": false
+      },
+      "Action_initMovementRemaining": {
+        "title": "initMovementRemaining",
+        "description": "Read only: feet of movement left this turn.\n\nWho: owner (non-DM).\n\nReply: 200 `{message}`; DM or refusal silent 204.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "initMovementRemaining"
+          },
+          "map": {
+            "type": "string"
+          },
+          "tokenId": {
+            "type": "string"
+          },
+          "connection": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "map",
+          "tokenId",
+          "connection"
+        ],
+        "x-who": "owner (non-DM)",
+        "x-dm-only": false
+      },
+      "Action_initDone": {
+        "title": "initDone",
+        "description": "Ends the current hero's turn.\n\nWho: any (checked: `sheetId` is the current hero).\n\nReply: 204; mismatch silent 204.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "initDone"
+          },
+          "map": {
+            "type": "string"
+          },
+          "sheetId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "map",
+          "sheetId"
+        ],
+        "x-who": "any (checked: sheetId is the current hero)",
+        "x-dm-only": false
+      },
+      "Action_initEnd": {
+        "title": "initEnd",
+        "description": "Ends initiative on a map.\n\nWho: DM.\n\nReply: 204; non-DM 403 `DM_REQUIRED`.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "initEnd"
+          },
+          "map": {
+            "type": "string"
+          },
+          "removeDefeated": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "type",
+          "map"
+        ],
+        "x-who": "DM",
+        "x-dm-only": true
+      },
+      "Action_removeDefeated": {
+        "title": "removeDefeated",
+        "description": "Removes defeated campaign monsters from a map.\n\nWho: DM.\n\nReply: 204.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "removeDefeated"
+          },
+          "map": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "map"
+        ],
+        "x-who": "DM",
+        "x-dm-only": true
+      },
+      "Action_campaignReset": {
+        "title": "campaignReset",
+        "description": "Backs the game up, then starts the campaign over (heroes kept and healed, or deleted); sends `chatReset`.\n\nWho: DM.\n\nReply: 204; 400 if the backup fails.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "campaignReset"
+          },
+          "heroes": {
+            "enum": [
+              "delete"
+            ],
+            "description": "delete: the heroes are deleted; otherwise kept and healed."
+          }
+        },
+        "required": [
+          "type"
+        ],
+        "x-who": "DM",
+        "x-dm-only": true
+      },
+      "Action_forgetExploration": {
+        "title": "forgetExploration",
+        "description": "Clears explored squares for a map, a hero or everything.\n\nWho: DM.\n\nReply: 204.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "forgetExploration"
+          },
+          "map": {
+            "type": "string"
+          },
+          "heroId": {}
+        },
+        "required": [
+          "type"
+        ],
+        "x-who": "DM",
+        "x-dm-only": true
+      },
+      "Action_revealAreaAdd": {
+        "title": "revealAreaAdd",
+        "description": "Adds an area the DM reveals or hides by hand.\n\nWho: DM.\n\nReply: 204; 400.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "revealAreaAdd"
+          },
+          "map": {
+            "type": "string"
+          },
+          "patch": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "type",
+          "map",
+          "patch"
+        ],
+        "x-who": "DM",
+        "x-dm-only": true
+      },
+      "Action_revealAreaRemove": {
+        "title": "revealAreaRemove",
+        "description": "Removes one such area.\n\nWho: DM.\n\nReply: 204; 400.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "revealAreaRemove"
+          },
+          "map": {
+            "type": "string"
+          },
+          "index": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "type",
+          "map",
+          "index"
+        ],
+        "x-who": "DM",
+        "x-dm-only": true
+      },
+      "Action_revealAreasClear": {
+        "title": "revealAreasClear",
+        "description": "Clears those areas on a map.\n\nWho: DM.\n\nReply: 204.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "revealAreasClear"
+          },
+          "map": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "map"
+        ],
+        "x-who": "DM",
+        "x-dm-only": true
+      },
+      "Action_campaign": {
+        "title": "campaign",
+        "description": "Changes the campaign tracker; can announce the round.\n\nWho: DM.\n\nReply: 204; non-DM 403 `DM_REQUIRED`.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "campaign"
+          },
+          "round": {},
+          "reset": {},
+          "lock": {},
+          "trust": {},
+          "essences": {},
+          "clues": {},
+          "announce": {}
+        },
+        "required": [
+          "type"
+        ],
+        "x-who": "DM",
+        "x-dm-only": true
+      },
+      "Action_progress": {
+        "title": "progress",
+        "description": "Ticks a story-progress item for a map.\n\nWho: DM.\n\nReply: 204.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "progress"
+          },
+          "map": {
+            "type": "string"
+          },
+          "key": {},
+          "done": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "type",
+          "map",
+          "key",
+          "done"
+        ],
+        "x-who": "DM",
+        "x-dm-only": true
+      },
+      "Action_customAdd": {
+        "title": "customAdd",
+        "description": "Adds a custom rules-catalog entry.\n\nWho: any.\n\nReply: 204; 400 bad entry.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "customAdd"
+          },
+          "entry": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "type",
+          "entry"
+        ],
+        "x-who": "any",
+        "x-dm-only": false
+      },
+      "Action_customEdit": {
+        "title": "customEdit",
+        "description": "Edits a custom entry.\n\nWho: its creator (by `who`) or DM.\n\nReply: 204; 400.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "customEdit"
+          },
+          "id": {},
+          "entry": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "type",
+          "id",
+          "entry"
+        ],
+        "x-who": "its creator (by who) or DM",
+        "x-dm-only": false
+      },
+      "Action_customRemove": {
+        "title": "customRemove",
+        "description": "Removes a custom entry.\n\nWho: its creator (by `who`) or DM.\n\nReply: 204; 400.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "customRemove"
+          },
+          "id": {}
+        },
+        "required": [
+          "type",
+          "id"
+        ],
+        "x-who": "its creator (by who) or DM",
+        "x-dm-only": false
+      }
+    },
+    "responses": {
+      "DmRequired": {
+        "description": "DM connection required.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/Error"
+                }
+              ],
+              "properties": {
+                "error": {
+                  "properties": {
+                    "code": {
+                      "enum": [
+                        "DM_REQUIRED"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "DmRequiredText": {
+        "description": "`DM connection required`",
+        "content": {
+          "text/plain": {
+            "schema": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "MethodNotAllowed": {
+        "description": "METHOD_NOT_ALLOWED",
+        "content": {
+          "application/json": {
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/Error"
+                }
+              ],
+              "properties": {
+                "error": {
+                  "properties": {
+                    "code": {
+                      "enum": [
+                        "METHOD_NOT_ALLOWED"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "TooLargeText": {
+        "description": "The body is over the cap.",
+        "content": {
+          "text/plain": {
+            "schema": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "NotFoundText": {
+        "description": "not found",
+        "content": {
+          "text/plain": {
+            "schema": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "ForbiddenEmpty": {
+        "description": "The path leaves the served folder (or is private)."
+      },
+      "LocalAiForbidden": {
+        "description": "forbidden: DM connection required.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/LocalAiError"
+            }
+          }
+        }
+      }
+    }
+  }
+}

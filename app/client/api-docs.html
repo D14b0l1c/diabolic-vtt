@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Diabolic VTT API</title>
+<style>
+  body { font: 15px/1.45 system-ui, sans-serif; margin: 0; background: #16121a; color: #e8e2ea; }
+  main { max-width: 1100px; margin: 0 auto; padding: 1.5rem 1rem 4rem; }
+  h1 { margin: 0 0 .25rem; font-size: 1.7rem; }
+  h2 { margin: 2.2rem 0 .6rem; padding-bottom: .3rem; border-bottom: 1px solid #4a3d52; font-size: 1.25rem; }
+  a { color: #d8b4fe; }
+  code { font: 13px/1.3 ui-monospace, Consolas, monospace; background: #2a2230; padding: 0 .25em; border-radius: 3px; }
+  .intro p { margin: .5rem 0; }
+  .bar { position: sticky; top: 0; background: #16121a; padding: .6rem 0; z-index: 1; display: flex; gap: .75rem; align-items: center; flex-wrap: wrap; }
+  .bar input { flex: 1; min-width: 14rem; padding: .45rem .6rem; font: inherit; color: inherit; background: #221b28; border: 1px solid #4a3d52; border-radius: 6px; }
+  .bar a { font-size: .9rem; }
+  .op { border: 1px solid #3a3042; border-radius: 8px; margin: .6rem 0; background: #1d1722; }
+  .op > summary { cursor: pointer; padding: .55rem .75rem; display: flex; gap: .6rem; align-items: baseline; flex-wrap: wrap; list-style: none; }
+  .op > summary::-webkit-details-marker { display: none; }
+  .op .body { padding: 0 .9rem .8rem; }
+  .method { font: bold 12px ui-monospace, Consolas, monospace; padding: .15rem .45rem; border-radius: 4px; min-width: 3.2rem; text-align: center; color: #120e14; }
+  .method.get { background: #7dd3fc; } .method.post { background: #86efac; } .method.put { background: #fde68a; } .method.delete { background: #fca5a5; }
+  .path { font: 14px ui-monospace, Consolas, monospace; }
+  .auth { margin-left: auto; font-size: .8rem; padding: .1rem .45rem; border-radius: 10px; border: 1px solid #6b5a75; color: #cdbfd6; }
+  .auth.dm { border-color: #f0abfc; color: #f5d0fe; }
+  .summary { color: #c9bccf; }
+  table { border-collapse: collapse; width: 100%; margin: .4rem 0 .8rem; font-size: .9rem; }
+  th, td { text-align: left; vertical-align: top; padding: .3rem .5rem; border-bottom: 1px solid #33293a; }
+  th { color: #bfa9cc; font-weight: 600; }
+  h3 { font-size: .95rem; margin: .8rem 0 .2rem; color: #bfa9cc; }
+  .muted { color: #9d8fa6; }
+  .hidden { display: none; }
+  #status { margin: 1rem 0; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Diabolic VTT API</h1>
+  <div id="status" class="muted">Reading the API description...</div>
+  <div id="intro" class="intro"></div>
+  <div class="bar"><input id="filter" type="search" placeholder="Filter routes and actions (path, action type, words)" aria-label="Filter">
+    <a href="/api/openapi.json">openapi.json</a></div>
+  <div id="routes"></div>
+  <div id="actions"></div>
+</main>
+<script src="/api-docs.js"></script>
+</body>
+</html>

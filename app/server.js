@@ -2989,6 +2989,9 @@ function route(req, res, url, p) {
     res.writeHead(200, { "Content-Type": "application/json", "Cache-Control": "no-store" });
     return res.end(JSON.stringify({ app: "diabolic-vtt", version: APP_VERSION, api: "1", node: process.version, campaign: TITLE }));
   }
+  // The API as OpenAPI 3.1 (app/openapi.json; tests/openapi.test.js keeps it and the routes in step), and a page that shows it.
+  if (p === "/api/openapi.json") return sendFile(res, path.join(__dirname, "openapi.json"));
+  if (p === "/api/docs") return sendFile(res, path.join(CLIENT, "api-docs.html"));
   // Saved-game backups (DM connection only): list, back up now, import a file, download one, restore one.
   if (p === "/api/v1/game/backups" || p.startsWith("/api/v1/game/backups/")) return backupRoute(req, res, p);
   // The game as it is now, read only (DM connection only): view=dm the whole game with exploration; view=player exactly the
