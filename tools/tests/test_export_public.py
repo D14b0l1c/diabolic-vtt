@@ -3,12 +3,49 @@ python -I -m unittest discover -s tools/tests
 """
 import json, os, shutil, subprocess, sys, tempfile, unittest
 
-import vault_fixture as fx
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # also when run on its own, isolated, to --freeze
+import vault_fixture as fx  # noqa: E402
 
 sys.path.insert(0, fx.TOOLS)
 import export_public  # noqa: E402
 
-LEGACY = os.path.join(os.path.dirname(os.path.abspath(__file__)), "legacy_export_public.py")
+FROZEN = os.path.join(os.path.dirname(os.path.abspath(__file__)), "expected_halloween_export.json")
+# the export writes these with the platform's line endings
+PLATFORM_NEWLINES = (".obsidian/app.json", ".obsidian/bookmarks.json")
+
+
+def frozen_form(tree):
+    """An export as JSON can hold it: folders as null, text files as text (\\r\\n kept), other files as {"hex": ...}."""
+    out = {}
+    for rel, data in tree.items():
+        if data is None:
+            out[rel] = None
+            continue
+        if rel in PLATFORM_NEWLINES:
+            data = data.replace(b"\r\n", b"\n")
+        try:
+            out[rel] = data.decode("utf-8")
+        except UnicodeDecodeError:
+            out[rel] = {"hex": data.hex()}
+    return out
+
+
+def freeze():
+    """Write expected_halloween_export.json from the current exporter (only after checking its output by hand)."""
+    frozen = {}
+    for key, readme in (("default", False), ("readme", True)):
+        tmp = tempfile.mkdtemp(prefix="export-freeze-")
+        try:
+            fx.halloween_vault(os.path.join(tmp, "vault"), readme=readme)
+            out = os.path.join(tmp, "out")
+            code = export_public.export(os.path.join(tmp, "vault"), fx.CAMPAIGN, out, fx.scrub_file(tmp), log=lambda s: None)
+            assert code == 0, "the export failed"
+            frozen[key] = frozen_form(fx.tree(out))
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+    with open(FROZEN, "w", encoding="utf-8", newline="\n") as f:
+        json.dump(frozen, f, indent=1, ensure_ascii=False, sort_keys=True)
+        f.write("\n")
 
 
 def run(vault, campaign, out, scrub, profile=None, dry_run=False, strict=False):
@@ -41,48 +78,59 @@ class ExportCase(unittest.TestCase):
         return [f for f in os.listdir(self.repo) if f.startswith(".export")]
 
 
-class DefaultProfileIsUnchanged(ExportCase):
-    """The built-in profile exports byte-for-byte what the exporter did before profiles existed."""
+class DefaultProfile(ExportCase):
+    """The built-in profile on a vault in the folder layout gives exactly the frozen export in expected_halloween_export.json.
+    After a deliberate change to the profile or the exporter, check the new export by hand and refreeze it:
+    python -I tools/tests/test_export_public.py --freeze"""
 
-    def legacy(self, out):
-        p = subprocess.run([sys.executable, LEGACY, "--vault", self.vault, "--campaign", fx.CAMPAIGN, "--out", out, "--scrub", self.scrub],
-                           capture_output=True, text=True, encoding="utf-8")
-        self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
-        return p.stdout
-
-    def assertSameExport(self, readme=False):
+    def assertFrozenExport(self, readme=False):
         fx.halloween_vault(self.vault, readme=readme)
-        old_out, new_out = os.path.join(self.tmp, "legacy"), self.out()
-        old_log = self.legacy(old_out)
-        code, log = run_cli("--vault", self.vault, "--campaign", fx.CAMPAIGN, "--out", new_out, "--scrub", self.scrub)
+        code, log = run_cli("--vault", self.vault, "--campaign", fx.CAMPAIGN, "--out", self.out(), "--scrub", self.scrub)
         self.assertEqual(code, 0, log)
-        old, new = fx.tree(old_out), fx.tree(new_out)
-        self.assertEqual(sorted(old), sorted(new))
-        for rel in old:
-            self.assertEqual(old[rel], new[rel], rel)
-        self.assertIn("CHECKS PASSED", old_log)
         self.assertIn("CHECKS PASSED", log)
+        new = fx.tree(self.out())
+        with open(FROZEN, encoding="utf-8") as f:
+            frozen = json.load(f)["readme" if readme else "default"]
+        got = frozen_form(new)
+        self.assertEqual(sorted(got), sorted(frozen))
+        for rel in frozen:
+            self.assertEqual(got[rel], frozen[rel], rel)
         return new
 
-    def test_same_files_and_bytes_as_the_legacy_exporter(self):
-        new = self.assertSameExport()
-        # the things the legacy export does, all still there
+    def test_the_folder_layout_gives_the_frozen_export(self):
+        new = self.assertFrozenExport()
+        self.assertIn("Player Guide/Player's Guide.md", new)
+        self.assertIn("DM Secrets/Dungeon Master's Guide.md", new)
+        self.assertIn("DM Secrets/First-Time Dungeon Master Guide.md", new)
+        self.assertIn("Planning/Vault Validation.md", new)
+        self.assertIn("Planning/Campaign Search Index.md", new)
+        self.assertIn("Planning/Views/Lairs.base", new)
+        self.assertIn("Planning/Views/Monsters.base", new)
         self.assertIn("Story & Rules/Storyline.md", new)
         self.assertIn("Templates/Lair Run.md", new)
         self.assertIn("content/room-scenes.json", new)
         self.assertIn(".obsidian/bookmarks.json", new)
-        self.assertNotIn("Views/Heroes.base", new)
-        self.assertFalse(any(k.startswith(("Heroes", "Planning", "_raw")) for k in new))
+        # nothing private, and nothing of Planning but the notes the profile names
+        self.assertEqual(sorted(k for k in new if k.startswith("Planning")),
+                         ["Planning/", "Planning/Campaign Search Index.md", "Planning/Vault Validation.md", "Planning/Views/",
+                          "Planning/Views/Lairs.base", "Planning/Views/Monsters.base"])
+        self.assertFalse(any(k.startswith(("Characters", "Heroes", "Sessions", "_raw")) for k in new))
         self.assertIn(b"# Halloween Haunted Mansion", new["README.md"])
+        self.assertIn(b"(Player%20Guide/Player's%20Guide.md)", new["README.md"])
+        self.assertIn(b"(DM%20Secrets/Dungeon%20Master's%20Guide.md)", new["README.md"])
         self.assertNotIn(b"Book text", new["Monsters/Banshee.md"])
         self.assertIn(b"the heroes", new["Lairs/01 Test Lair.md"])
+        self.assertIn(b"the heroes", new["Player Guide/Player's Guide.md"])
         self.assertIn(b"\r\n", new["Lairs/02 Windows Lair.md"])  # untouched notes keep their bytes
-        self.assertNotIn(b"\r\n", new["Lairs/03 Windows Hero Lair.md"])  # rewritten notes get \n, as before
+        self.assertNotIn(b"\r\n", new["Lairs/03 Windows Hero Lair.md"])  # rewritten notes get \n
         self.assertNotIn(b"roll20", new["00 Campaign Home.md"])
+        self.assertNotIn(b"| Views |", new["00 Campaign Home.md"])
+        self.assertIn(b"| Planning | release review", new["00 Campaign Home.md"])
         self.assertNotIn(b"userIgnoreFilters", new[".obsidian/app.json"])
+        self.assertEqual(new["Planning/Views/Lairs.base"], b"filters: Lairs\n")
 
-    def test_same_export_when_the_vault_has_its_own_readme(self):
-        new = self.assertSameExport(readme=True)
+    def test_the_vaults_own_readme_is_used(self):
+        new = self.assertFrozenExport(readme=True)
         self.assertEqual(new["README.md"], b"# Own readme\n")
 
     def test_the_default_profile_as_a_file_gives_the_same_export(self):
@@ -99,10 +147,10 @@ class DefaultProfileIsUnchanged(ExportCase):
         out = self.out()
         self.assertEqual(run(self.vault, fx.CAMPAIGN, out, self.scrub)[0], 0)
         fx.write(os.path.join(out, "stale.md"), "# left from an older export\n")
-        os.remove(os.path.join(self.vault, fx.CAMPAIGN, "Vault Validation.md"))
+        os.remove(os.path.join(self.vault, fx.CAMPAIGN, "Planning", "Campaign Search Index.md"))
         self.assertEqual(run(self.vault, fx.CAMPAIGN, out, self.scrub)[0], 0)
         self.assertFalse(os.path.exists(os.path.join(out, "stale.md")))
-        self.assertFalse(os.path.exists(os.path.join(out, "Vault Validation.md")))
+        self.assertFalse(os.path.exists(os.path.join(out, "Planning", "Campaign Search Index.md")))
         self.assertEqual(self.leftovers(), [])
 
 
@@ -178,8 +226,9 @@ class DryRun(ExportCase):
         self.assertIn("  + Templates/Lair Run.md  (from vault:Templates/Lair Run.md)", log)
         self.assertIn("  + 00 Campaign Home.md  (written by the export)", log)
         self.assertIn("  + README.md  (written by the export)", log)
-        self.assertIn("  - Views/Heroes.base: private (heroes)", log)
-        self.assertIn("  - Heroes/ (2 files): private (heroes)", log)
+        self.assertIn("  + Planning/Views/Lairs.base", log)
+        self.assertIn("  - Planning/Views/Heroes.base: private (heroes)", log)
+        self.assertIn("  - Characters/ (2 files): private (heroes)", log)
         self.assertIn("  - _raw/ (1 files): private (raw sources)", log)
         self.assertIn("  - Planning/Campaign Status.md: private planning", log)
         self.assertIn("  - Planning/Sessions/ (1 files): private (sessions)", log)
@@ -256,12 +305,14 @@ class PrivateContent(ExportCase):
     def test_a_profile_cannot_list_a_private_file_by_name(self):
         fx.halloween_vault(self.vault)
         prof = json.loads(json.dumps(export_public.DEFAULT_PROFILE))
-        prof["include"] += [{"src": "Heroes/Hero Alpha.md", "dest": "Party.md"}, {"src": "Planning/Sessions/Session 01.md"}, {"src": "Heroes"}]
+        prof["include"] += [{"src": "Characters/Heroes/Hero Alpha.md", "dest": "Party.md"}, {"src": "Planning/Sessions/Session 01.md"},
+                            {"src": "Characters/Heroes"}, {"src": "Planning/Views/Heroes.base"}, {"src": "Planning/Views"}]
         code, log = run(self.vault, fx.CAMPAIGN, self.out(), self.scrub, profile=prof)
         self.assertEqual(code, 0, log)
         files = fx.tree(self.out())
         self.assertNotIn("Party.md", files)
-        self.assertFalse(any(k.startswith(("Planning", "Heroes")) for k in files))
+        self.assertNotIn("Planning/Views/Heroes.base", files)
+        self.assertFalse(any(k.startswith(("Planning/Sessions", "Characters")) for k in files))
 
     def test_private_blocks_are_cut_out_whole(self):
         c = fx.halloween_vault(self.vault)
@@ -315,4 +366,7 @@ class Profiles(ExportCase):
 
 
 if __name__ == "__main__":
-    unittest.main()
+    if sys.argv[1:] == ["--freeze"]:
+        freeze()
+    else:
+        unittest.main()

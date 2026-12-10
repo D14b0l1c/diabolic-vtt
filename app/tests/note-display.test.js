@@ -35,7 +35,7 @@ test("a numbered list is an ordered list that keeps its numbers", () => {
   // steps separated by blank lines keep their own numbers
   assert.equal(notes.md("1. One\n\n2. Two"), '<ol><li>One</li></ol><ol start="2"><li>Two</li></ol>');
   assert.equal(notes.md("- a\n* b"), "<ul><li>a</li><li>b</li></ul>");
-  const guide = notes.md(campText("Dungeon Master's Guide.md"));
+  const guide = notes.md(campText("DM Secrets/Dungeon Master's Guide.md"));
   assert.match(guide, /<ol><li>Declare all groups/);
 });
 
@@ -43,7 +43,7 @@ test("a numbered list is an ordered list that keeps its numbers", () => {
 test("task items are disabled checkboxes, not literal brackets", () => {
   const html = notes.md("- [ ] Resolve links\n- [x] Verify files\n- plain");
   assert.equal(html, '<ul><li class="task"><input type="checkbox" disabled> Resolve links</li><li class="task"><input type="checkbox" disabled checked> Verify files</li><li>plain</li></ul>');
-  assert.ok(!notes.md(campText("Campaign Release Review.md")).includes("[ ]"));
+  assert.ok(!notes.md(campText("Planning/Campaign Release Review.md")).includes("[ ]"));
 });
 
 test("a --- line is a rule, and a note that opens with one keeps its text", () => {
@@ -522,8 +522,8 @@ test("housekeeping notes are marked by the server and left out of the reference 
   // the menu is built from the filtered list, and a wikilink to a hidden note still resolves
   assert.match(client("story.js"), /for \(const n of menuNotes\(catalog\.notes\)\)/);
   const withHidden = vm.runInNewContext(client("notes.js") + "\n" + NOTE_API, { catalog: { notes: JSON.parse(JSON.stringify(list)) }, isDM: () => true });
-  assert.equal(withHidden.noteLink("Vault Validation"), "/content/Vault%20Validation.md");
-  assert.match(withHidden.inline("[[Vault Validation]]"), /^<a class="wl" href="\/content\/Vault%20Validation\.md"/);
+  assert.equal(withHidden.noteLink("Vault Validation"), "/content/Planning/Vault%20Validation.md");
+  assert.match(withHidden.inline("[[Vault Validation]]"), /^<a class="wl" href="\/content\/Planning\/Vault%20Validation\.md"/);
 });
 
 test("guides in Player Guide and DM Secrets folders are listed, Planning housekeeping is hidden, private folders are never read", () => {

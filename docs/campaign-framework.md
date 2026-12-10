@@ -28,10 +28,10 @@ Everything else is an authoring folder the author may organise freely. The one e
 
 | Layout | Guides | Housekeeping notes (hidden from the menu, open by link) |
 |---|---|---|
-| Original (Halloween) | Markdown notes at the campaign root, except `README.md` | `Campaign Release Review`, `Campaign Search Index`, `Vault Validation` at the root |
-| Folders | notes directly in `Player Guide/` and `DM Secrets/` | the same three notes in `Planning/` |
+| Folders (Halloween, Winter Wonderland) | notes directly in `Player Guide/` and `DM Secrets/` | `Campaign Release Review`, `Campaign Search Index`, `Vault Validation` in `Planning/` |
+| Original (older campaigns) | Markdown notes at the campaign root, except `README.md` | the same three notes at the root |
 
-Both layouts can be mixed. Nothing else is read from `Planning/`, and nothing from `Characters/Heroes/`, `Planning/Sessions/` or a raw-sources folder. Wiki links with a folder path (`[[DM Secrets/DM Guide]]`) and relative Markdown links between nested guides resolve in the app. Publication from a private vault is described in [campaign publication](campaign-publication.md).
+Both layouts can be mixed. Both bundled campaigns follow the same vault layout: guides in `Player Guide/` and `DM Secrets/`, private and housekeeping material in `Planning/` (the Obsidian views in `Planning/Views/`), heroes in `Characters/Heroes/`. Nothing else is read from `Planning/`, and nothing from `Characters/Heroes/`, `Planning/Sessions/` or a raw-sources folder. Wiki links with a folder path (`[[DM Secrets/DM Guide]]`) and relative Markdown links between nested guides resolve in the app. Publication from a private vault is described in [campaign publication](campaign-publication.md).
 
 ## Delivery order
 
