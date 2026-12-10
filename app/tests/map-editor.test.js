@@ -2503,9 +2503,9 @@ test("selected checkboxes precede their unchanged words and narrow panel rows ha
  const html=read("client/index.html"),start=html.indexOf('<div id="mapEditorSelection"'),block=html.slice(start,html.indexOf('<div id="mapEditorCheck"',start));
  const fields=[...block.matchAll(/<input\b[^>]*type="checkbox"[^>]*>/g)];
  const labels=[...block.matchAll(/<label><input type="checkbox" id="([^"]+)"[^>]*> ([^<]+)<\/label>/g)];
- assert.equal(fields.length,16);assert.equal(labels.length,fields.length);
+ assert.equal(fields.length,17);assert.equal(labels.length,fields.length);
  assert.deepEqual(Object.fromEntries(labels.map(m=>[m[1],m[2]])),{
-  mapEditorLocked:"Locked",mapEditorSecret:"Secret (players see a wall)",mapEditorExitSealed:"Seal exit until monsters are defeated",mapEditorStopsSight:"Stops sight",mapEditorStopsMovement:"Stops movement",mapEditorOneWay:"One-way wall",
+  mapEditorLocked:"Locked",mapEditorSecret:"Secret (players see a wall)",mapEditorExitSealed:"Seal exit until monsters are defeated",mapEditorDarknessOnly:"Shows only in darkness",mapEditorStopsSight:"Stops sight",mapEditorStopsMovement:"Stops movement",mapEditorOneWay:"One-way wall",
   mapEditorDifficultTerrain:"Difficult terrain",mapEditorObscured:"Obscured (heroes cannot see in or through)",mapEditorHazard:"Hazard",
   mapEditorBulkSight:"Stops sight",mapEditorBulkMovement:"Stops movement",mapEditorBulkDifficult:"Difficult terrain",mapEditorBulkObscured:"Obscured (heroes cannot see in or through)",mapEditorBulkHazard:"Hazard",mapEditorBulkLocked:"Locked",mapEditorBulkSecret:"Secret (players see a wall)"
  });
@@ -3041,4 +3041,25 @@ test("browser Save and edit next room waits for the destination image",async()=>
  for(const fn of p.timers.splice(0))fn();
  assert.equal(await pending,true);assert.equal(p.panel.session.url,next);
  assert.equal(p.part("RoomPosition").textContent,"Room 2 of 2");
+});
+
+test("the page darkness-only checkbox is enabled for a closed ordinary door, disabled for open or secret, and undoable once", async () => {
+  const grid={squareSizePx:50,offsetXPx:0,offsetYPx:0};
+  const stored={version:1,map:URL_START,grid,doorIds:["front"],lightIds:[],vision:{ambient:"dark",walls:[],windows:[],lights:[],doors:[{a:{x:.5,y:.2},b:{x:.6,y:.2},state:"closed"}]}};
+  const srv=server(plain(stored)),p=page(srv,"dm");
+  p.ctx.catalog.maps[0].calibration=grid;
+  await p.ctx.refreshMapConfiguration(URL_START);
+  p.part("Open").onclick();await settle();
+  const pick=()=>{fire(p.svg,"pointerdown",{clientX:485,clientY:80});fire(p.svg,"pointerup",{clientX:485,clientY:80});};
+  pick();
+  const box=p.part("DarknessOnly");
+  assert.equal(box.disabled,false);assert.equal(box.checked,false);
+  box.onchange({target:{checked:true}});
+  assert.equal(box.checked,true);assert.equal(p.part("Secret").disabled,true);
+  p.part("Undo").onclick();pick();assert.equal(box.checked,false);
+  assert.equal(p.part("Undo").disabled,true);
+  p.part("Secret").onchange({target:{checked:true}});assert.equal(box.disabled,true);
+  p.part("Secret").onchange({target:{checked:false}});assert.equal(box.disabled,false);
+  const button=p.part("Selection").kids.find(b=>b.dataset.action==="door");
+  button.onclick();assert.equal(box.disabled,true);
 });

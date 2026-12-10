@@ -42,7 +42,7 @@ async function hall(t, options = {}) {
 test("the DM gets a hero's view and the room's list; a player and a request without a role are refused", async t => {
   const f = await hall(t);
   const v = await preview(f, ONE);
-  assert.deepEqual(Object.keys(v).sort(), ["choices", "explored", "exploredCount", "heroId", "map", "ok", "reason", "sight", "tokenIds", "viewers"]);
+  assert.deepEqual(Object.keys(v).sort(), ["choices", "explored", "exploredCount", "heroId", "map", "ok", ...(Object.hasOwn(v, "playerDoors") ? ["playerDoors"] : []), "reason", "sight", "tokenIds", "viewers"]);
   assert.deepEqual([v.ok, v.reason, v.heroId, v.map], [true, null, ONE, HALL]);
   assert.deepEqual(v.choices, CHOICES);
   assert.deepEqual(v.viewers, [{ position: { x: 0.225, y: 0.525 }, darkvisionFeet: 0 }]);

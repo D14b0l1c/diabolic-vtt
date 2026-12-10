@@ -73,6 +73,8 @@ Ambient light can be bright, dim or dark. In a bright or dim room, heroes can se
 
 Each light has a bright radius and a dim radius, measured in feet from the same source. The dim radius is the total outer reach, not extra distance added to the bright radius. For example, bright 20 feet and dim 40 feet means bright out to 20 feet and dim from there to 40 feet.
 
+A closed, non-secret door marked **Shows only in darkness** appears when the room is dark, no saved or carried light reaches the doorway, and a hero has line of sight (darkvision does not count as light); once opened it remains discovered in the saved game without changing the map setup.
+
 Darkvision lets a hero see in darkness within its range. It also improves dim light. It does not let a hero see through walls. The game reads darkvision from the hero's built character sheet. If it cannot determine the range, it uses zero.
 
 Place walls on grid lines and tokens on square centres. A token exactly on a wall or closed door can see and be seen from either side, unless another barrier or lighting prevents it.
