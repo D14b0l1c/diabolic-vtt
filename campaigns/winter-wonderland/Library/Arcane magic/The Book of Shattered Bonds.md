@@ -5,6 +5,8 @@ category: arcane-magic
 visibility: player-discoverable
 status: established (owner-approved 2026-12-10)
 manuscript_number: 10
+discovery_roll: 9
+rarity: common
 author: Serathiel
 ---
 # The Book of Shattered Bonds

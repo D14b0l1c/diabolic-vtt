@@ -20,5 +20,8 @@ These rewards are class- and race-independent homebrew. Reveal each reward when 
 | [[The Grimoire of Eternal Frost]] | [[Frostbound Keeper]] |
 | [[The Book of Shattered Bonds]] | [[Keeper of Broken Chains]] |
 | [[The Celestial Atlas]] | [[Celestial Wayfinder]] |
+| [[The Laws of Elemental Harmony]] | [[Master of Five Currents]] |
+| [[The Ashen Covenant]] | [[Keeper of Lingering Echoes]] |
+| [[The Alchemy of Enchantment]] | [[Master of Living Runes]] |
 
 Each book has a separate feat note containing the complete study and reward specification. Stages I and II use the common discovery and reading rules; stages III–V are detailed in the feat notes. Benefits are cumulative, subject to the global caps and preparation requirements. Manuscripts 09 onward were added in the finishing pass and are established (owner-approved 2026-12-10). The remaining manuscripts receive their reward specifications as their texts are written.

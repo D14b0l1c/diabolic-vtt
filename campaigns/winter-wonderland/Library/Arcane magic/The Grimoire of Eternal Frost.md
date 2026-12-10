@@ -5,6 +5,8 @@ category: arcane-magic
 visibility: player-discoverable
 status: established (owner-approved 2026-12-10)
 manuscript_number: 9
+discovery_roll: 22
+rarity: uncommon
 author: Iskavren
 ---
 # The Grimoire of Eternal Frost

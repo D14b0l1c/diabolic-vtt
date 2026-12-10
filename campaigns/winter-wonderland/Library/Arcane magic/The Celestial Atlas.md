@@ -5,6 +5,8 @@ category: arcane-magic
 visibility: player-discoverable
 status: established (owner-approved 2026-12-10)
 manuscript_number: 11
+discovery_roll: 23
+rarity: uncommon
 author: Vaesoryn
 ---
 # The Celestial Atlas
