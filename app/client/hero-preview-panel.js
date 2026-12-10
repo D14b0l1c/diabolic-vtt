@@ -42,7 +42,7 @@
         else{
           c.name=still.name;
           if(v.ok===true&&v.sight&&Array.isArray(v.tokenIds)){
-            c.answer={map:url,heroId:hero,tokenIds:v.tokenIds.filter(id=>typeof id==="string"),sight:{map:url,...v.sight},explored:typeof v.explored==="string"?v.explored:undefined};
+            c.answer={map:url,heroId:hero,tokenIds:v.tokenIds.filter(id=>typeof id==="string"),sight:{map:url,...v.sight},explored:typeof v.explored==="string"?v.explored:undefined,...(v.playerDoors?{playerDoors:v.playerDoors}:{})};
             c.reason="";
           }else{c.answer=null;c.reason=typeof v.reason==="string"&&v.reason?v.reason:"This hero's view could not be previewed.";}
         }
