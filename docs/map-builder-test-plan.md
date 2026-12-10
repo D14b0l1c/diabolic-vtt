@@ -382,6 +382,19 @@ Use the disposable game and artificial layouts from the safe test setup. Use a s
 
 Restore the disposable room setups and leave vision off before finishing.
 
+## X. Environment during play
+
+Use the disposable game with two heroes on their own player screens and vision on for the room. Any room setup may be used; a window or lock added for a case is test data only and is not saved into the campaign. The Phase 1 recheck observed each of these once, outside this fixture (see [phase-1-acceptance-results.md](phase-1-acceptance-results.md)); the boxes stay unticked until the exact steps are run.
+
+| Done | Case | Setup | Exact steps | Must see | Failure |
+| --- | --- | --- | --- | --- | --- |
+| [ ] | 173 — Window in play | A window drawn across open floor and saved; a public probe beyond it; a second probe beyond an outer wall | Compare Hero 1's screen with the window between it and the probe. Try to move Hero 1 straight through the window from the player screen. | The probe beyond the window is shown, the one beyond the wall is not; the move is refused with **A wall is in the way.** | The window blocks sight, lets the hero walk through, or the wall probe is shown. |
+| [ ] | 174 — Low wall | A wall marked as not blocking sight between Hero 1 and open floor | Look past it from Hero 1's screen; move Hero 1 across it. | Sight passes; the move is refused with **A wall is in the way.** | Sight blocked or the move allowed. |
+| [ ] | 175 — Difficult terrain | An area marked difficult terrain | Move Hero 1 onto it from the player screen. | The line reports the feet moved and the higher movement cost through difficult terrain, and says the ground is difficult terrain. | Normal cost or no message. |
+| [ ] | 176 — Hazard and save | An area marked as a hazard | Move Hero 2 into it. As the DM, choose **Ask for save** with an ability and DC; roll it on Hero 2's screen. | Hero 2 is told only that the ground is hazardous; the DM alone gets the hazard's name with **Ask for save**; the save request reaches Hero 2 and the result reaches the DM privately. | The hazard's name reaches a player, no DM line, or the save request is lost. |
+| [ ] | 177 — Locked door, then unlocked | Hero 1 in reach of a closed door; editor closed | As DM, Shift+click the door marker. Open the door from Hero 1's screen. Shift+click again as DM, then open it from Hero 1's screen. | Locked: the player is told **This door is locked.** and nothing changes. Unlocked: the door opens and the player is offered Close door. | A locked door opens for a player, or an unlocked one stays refused. |
+| [ ] | 178 — Darkness-only door | A dark room with a closed darkness-only door, no light reaching it, a hero with line of sight | Compare the player's door markers with vision off and on. With vision on, open the door from the player's screen. Inspect the DM marker. | Vision off: no marker for it. Vision on: its marker with the door outline; it opens and the saved game records it open. The DM marker reports the door's current state. | Marker sent with vision off or in light, door cannot be opened, or the DM marker shows the wrong state. |
+
 ## Finish
 
 Turn off vision in the test room. Close all test browsers and stop the disposable server. Remove only the disposable data directory or volume after collecting the case results. Keep the campaign artwork and live game untouched.
