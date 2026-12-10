@@ -14,6 +14,7 @@ Modules in `app/engine/`. The server loads `rules-catalog.js` and `build-sheet.j
 | `backgrounds-2014.js` | [background-engine.md](background-engine.md) | Acolyte plus custom background definitions |
 | `character-build.js` | [character-and-companion-builders.md](character-and-companion-builders.md) | Versioned build records; companion builder proposal |
 | `effects.js` | [effects-engine.md](effects-engine.md) | Declarative modifiers with stacking, duration and removal events |
+| `conditions-2014.js` | [effects-engine.md](effects-engine.md#conditions-appengineconditions-2014js) | Server only: the SRD conditions on a token change d20 rolls (advantage, disadvantage, automatic failures, critical hits) and speed. Several sources cancel under the 2014 rules |
 | `content-catalog.js` | [content-catalog.md](content-catalog.md) | Registry for core, local and campaign content packs |
 | `build-sheet.js` | [derive-sheet.md](derive-sheet.md) | The link between a sheet's optional build record and the engine: build checks, catalogs, derive on save, play-state counters |
 | `derive-sheet.js` | [derive-sheet.md](derive-sheet.md) | Full sheet from a build record: hit points, AC, saves, skills, attacks, spellcasting, features, warnings; level-up choices; mapping to the current sheet fields |

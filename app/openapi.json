@@ -3414,7 +3414,7 @@
       },
       "Action_move": {
         "title": "move",
-        "description": "Moves a token; for players walls, seals and terrain are checked.\n\nWho: DM, a `player` token's mover, or a companion's owner.\n\nReply: 204; 200 `{message}` when blocked (still broadcasts).",
+        "description": "Moves a token; for players a speed-0 condition (grappled, restrained, paralyzed, stunned, unconscious, petrified, exhaustion 5), walls, seals and terrain are checked.\n\nWho: DM, a `player` token's mover, or a companion's owner.\n\nReply: 204; 200 `{message}` when blocked (still broadcasts).",
         "allOf": [
           {
             "$ref": "#/components/schemas/ActionCommon"
@@ -4036,7 +4036,7 @@
       },
       "Action_roll": {
         "title": "roll",
-        "description": "Rolls dice into chat.\n\nWho: any (DM: `secret`).\n\nReply: 204; sends `chat`, not `state`.",
+        "description": "Rolls dice into chat. A d20 roll for a token with conditions is rolled under them (engine/conditions-2014.js): the token is the one of `sheetId`, else of the name before the label's `: `, else `tokenId`, else (a player) the hero the sending screen plays; the kind is what the label says (`Strength save`, `Stealth`, `Longsword to hit`), else `kind` and `ability`. The chat entry then carries `why` (\"disadvantage: poisoned\") and a failed save `roll.autoFail`.\n\nWho: any (DM: `secret`).\n\nReply: 204; sends `chat`, not `state`. 200 `{ message }` and no roll when a player's token cannot take actions (incapacitated) and the roll is an attack.",
         "allOf": [
           {
             "$ref": "#/components/schemas/ActionCommon"
@@ -4053,6 +4053,26 @@
           "adv": {},
           "label": {
             "type": "string"
+          },
+          "sheetId": {
+            "type": "string",
+            "description": "The sheet the roll is for: its token's conditions apply."
+          },
+          "tokenId": {
+            "type": "string",
+            "description": "The token the roll is for, when there is no sheet."
+          },
+          "kind": {
+            "enum": ["attack", "check", "save", "initiative", "death-save"],
+            "description": "What the roll is, when the label does not say."
+          },
+          "ability": {
+            "enum": ["str", "dex", "con", "int", "wis", "cha"],
+            "description": "The ability of a saving throw, when the label does not say."
+          },
+          "targetId": {
+            "type": "string",
+            "description": "An attack's target token (same map, visible to the sender): its conditions apply too."
           },
           "secret": {
             "type": "boolean"
@@ -4141,7 +4161,7 @@
       },
       "Action_encounterRequest": {
         "title": "encounterRequest",
-        "description": "Asks a hero's player for a check or hazard save. Either `map`, `bonus` (a check) or `hazardId`, `ability` (a hazard save); `dc`, `adv`, `label` optional.\n\nWho: DM.\n\nReply: 204; 400.",
+        "description": "Asks a hero's player for a check or hazard save. Either `map`, `bonus` (a check) or `hazardId`, `ability` (a hazard save); `dc`, `adv`, `label`, `kind`, `ability` optional. The roll is made under the hero's token conditions when the player answers: `kind` (`check` or `save`) and `ability`, else what the label says (`DEX save`).\n\nWho: DM.\n\nReply: 204; 400.",
         "allOf": [
           {
             "$ref": "#/components/schemas/ActionCommon"
@@ -4173,6 +4193,9 @@
           },
           "ability": {
             "type": "string"
+          },
+          "kind": {
+            "enum": ["check", "save"]
           }
         },
         "required": [

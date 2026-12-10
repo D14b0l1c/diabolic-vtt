@@ -578,6 +578,8 @@ function addLog(m, old) {
     d.className = "roll" + (nat === 20 ? " crit" : nat === 1 ? " fumble" : "") + (tag(m) ? " private" : "");
     d.innerHTML = `<u></u><i></i> <em></em>${r.expr}: [${r.dice.join(", ")}]${r.adv ? ` (${r.adv === "adv" ? "advantage" : "disadvantage"}, dropped ${r.dropped})` : ""} = <b>${r.total}</b>`;
     d.querySelector("em").textContent = m.label ? m.label + " " : "rolled ";
+    // what the token's conditions did to the roll, in plain words (server: engine/conditions-2014.js)
+    if (m.why) { const w = document.createElement("small"); w.className = "roll-why"; w.textContent = " (" + m.why + ")"; d.appendChild(w); }
     d.querySelector("i").textContent = m.who;
   } else { d.innerHTML = "<u></u><i></i>: <span></span>"; d.querySelector("i").textContent = m.who; d.querySelector("span").textContent = m.text; if (tag(m)) d.className = "private"; }
   const u = d.querySelector("u"); if (u) u.textContent = tag(m) ? `[${tag(m)}] ` : "";
