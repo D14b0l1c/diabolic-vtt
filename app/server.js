@@ -2109,6 +2109,7 @@ function effectHeldBy(src, a, name, fx) {
     const id = a.concentrationId == null || a.concentrationId === "" ? "conc-" + crypto.randomUUID() : a.concentrationId;
     if (typeof id !== "string" || !EFFECT_ID.test(id)) throw Error("A concentration id is 1 to 120 letters, digits, '.', '_', ':' or '-'.");
     if (table && table.seen.includes(id)) { if (cur && cur.id === id) return { id }; throw Error("That concentration has already ended."); }
+    const cannot = concentrationBroken(k); if (cannot) throw Error(`${src.name} cannot concentrate: ${cannot}.`);
     return { id, start: { id, creature: k, name, visibility: a.secret === true ? "secret" : "indicator", since: Date.now(), source: src.name }, ending: cur || null };
   }
   if (typeof a.concentration === "string" && cur && cur.id === a.concentration) return { id: cur.id };
@@ -3042,6 +3043,8 @@ function act(a) {
       if (!concentrationEngine().VISIBILITY.includes(visibility)) throw Error("visibility is secret, indicator or named.");
       const name = typeof a.name === "string" ? a.name.replace(/[\u0000-\u001f\u007f<>]/g, "").trim() : "";
       if (!name || name.length > 60) throw Error("Name the spell: 1 to 60 characters.");
+      // a creature that is dead, at 0 hit points or incapacitated cannot start concentrating (a repeated request is answered below)
+      const cannot = !concentrationTable().seen.includes(id) && concentrationBroken(k); if (cannot) throw Error(`${t.name} cannot concentrate: ${cannot}.`);
       if (!concentrationBegin({ id, creature: k, name, visibility, since: Date.now(), source: String(t.name || "").replace(/[<>]/g, "").trim().slice(0, 60) || "a creature" }))
         reply = { message: `That concentration (${id}) was already started: nothing changed.` };
       else reply = { message: `${t.name} is concentrating on ${name}.`, concentrationId: id };

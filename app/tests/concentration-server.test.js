@@ -118,6 +118,12 @@ test("an incapacitating condition, 0 hit points and death end concentration; dea
   assert.deepEqual(conc(f), []);
   assert.ok(said(f).includes("Hero A is no longer concentrating: it is stunned."));
   assert.deepEqual(conds(f, "Hero A"), ["stunned"], "the chip came off");
+  // a creature that cannot concentrate cannot start: refused in words, nothing changes
+  const [refused, why] = await f.action({ type: "concentrationStart", tokenId: f.token("Hero A").id, name: "Bless" });
+  assert.equal(refused, 400); assert.match(why, /Hero A cannot concentrate: it is stunned/);
+  const [refused2, why2] = await f.action({ type: "effectApply", tokenId: f.token("Hero B").id, effect: { id: "b", operations: [{ kind: "add", stat: "ac", value: 1 }] }, sourceId: f.token("Hero A").id, concentration: "new" });
+  assert.equal(refused2, 400); assert.match(why2, /Hero A cannot concentrate: it is stunned/);
+  assert.deepEqual([conc(f), active(f)], [[], []]);
   await f.dm({ type: "update", id: f.token("Hero A").id, conds: [] });
   await start("Hero A", "a-2");
   await f.dm({ type: "encounterHP", map: HALL, sheetId: "hero-00a", mode: "damage", amount: 40 }); await f.sync(f.watcher);
