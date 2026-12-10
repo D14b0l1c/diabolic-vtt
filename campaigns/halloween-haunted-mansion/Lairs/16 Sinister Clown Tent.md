@@ -51,9 +51,13 @@ D20 result 17; original map 25 x 24. Follow the numbered steps in order with the
     - Central ring: cracked tiles at columns 9–20, rows 7–19. It is the dimmest part of the tent.
     - Blue clown-face stain: columns 12–19, rows 10–17, with a pale laughing face at column 14, row 13.
     - Giant clown mask lying face-up: columns 7–9, rows 8–11. A low obstacle (DM: it matters, step 6; do not single it out).
-    - North-east stairs with side rails: columns 17–20, rows 8–12, joined to a small plank platform at columns 21–23, rows 10–12.
+    - North-east stairs with side rails: columns 17–20, rows 8–12, leading up to a small plank platform at columns 21–24, rows 10–12. Heroes can climb the stair onto the platform.
     - North-east prop pile: columns 21–23, rows 5–9. Tall enough to hide behind.
     - West side: a big drum (columns 3–5, rows 6–7), a spiral disc lying flat (columns 6–7, rows 13–15) and a wagon wheel (columns 2–4, rows 17–19).
+    - A keg on its side by the west wall: columns 4–5, rows 10–11.
+    - Barrels beside the wagon wheel: columns 4–5, rows 16–17.
+    - A crate pile against the east wall: columns 23–24, rows 16–19.
+    - The keg, the barrels and the crates are low: they block movement, but heroes see and shoot over them.
     - South-west booth: columns 2–10, rows 19–24, behind a thin rail. Its only gap is at columns 7–8, row 19, where a striped ball sits.
     - South-east booth: columns 18–25, rows 20–24, with a rail on its north side and an open west side at rows 22–24.
     - Round floor grate: columns 11–12, rows 18–19.
@@ -100,7 +104,7 @@ North is the top of the original map. Place props and monsters on reachable grid
 |---|---|
 | South steps (columns 11–12, rows 20–24) and north striped curtain (columns 13–14, rows 1–5) | Enter by the south steps; the striped curtain at the north is the way back to the hall. |
 | Central blue clown-face stain (columns 12–19, rows 10–17) and northwest oversized mask (columns 7–9, rows 8–11) | Stage rolled Clowns near center (column 14, row 11; column 16, row 13; column 12, row 14); the mask holds the Essence (step 6). |
-| Northeast stairs/platform (columns 17–20, rows 8–12 and columns 21–23, rows 10–12) | First stage-control token at reachable stair base, column 19, row 12. |
+| Northeast stairs/platform (columns 17–20, rows 8–12 and columns 21–24, rows 10–12) | First stage-control token at reachable stair base, column 19, row 12. |
 | West wheel (columns 2–4, rows 17–19) and southwest booth (columns 2–10, rows 19–24) | Second and third controls beside reachable features, at column 6, row 17 and column 9, row 18. |
 | Southeast booth (columns 18–25, rows 20–24) and string lights | Mark gas/mirror/trapeze props only for selected twist; partitions block movement. |
 
