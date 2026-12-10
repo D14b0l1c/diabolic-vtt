@@ -1,0 +1,146 @@
+// Run from repository root: node --test app/tests/ci-pipeline.test.js
+// The CI helpers in tools/ci (startup smoke test, release gate) and the rules every workflow keeps: read-only
+// permissions, no secrets, nothing that pushes, tags or publishes, and only commands that exist in the repository.
+// The workflow checks skip when .github/workflows is absent (a fork or checkout without the workflow files).
+"use strict";
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const os = require("node:os");
+const path = require("node:path");
+const { execFile } = require("node:child_process");
+
+const ROOT = path.resolve(__dirname, "..", "..");
+const SMOKE = path.join(ROOT, "tools", "ci", "smoke-health.js");
+const RELEASE = path.join(ROOT, "tools", "ci", "release-check.js");
+const WORKFLOWS = path.join(ROOT, ".github", "workflows");
+const { releaseChecks, SEMVER } = require(RELEASE);
+const { parseArgs } = require(SMOKE);
+
+const readText = file => fs.readFileSync(file, "utf8").replace(/\r\n/g, "\n"); // a Windows checkout may have CRLF
+
+function run(script, args) {
+  return new Promise(resolve => {
+    execFile(process.execPath, [script, ...args], { cwd: ROOT, timeout: 90e3 }, (err, stdout, stderr) =>
+      resolve({ code: err ? (typeof err.code === "number" ? err.code : -1) : 0, stdout, stderr }));
+  });
+}
+
+test("smoke test starts the server, sees it healthy and reports its version", async () => {
+  const r = await run(SMOKE, ["--server", "--timeout", "60"]);
+  assert.equal(r.code, 0, r.stdout + r.stderr);
+  assert.match(r.stdout, /ok {3}health: \{"ok":true/);
+  assert.match(r.stdout, /ok {3}version: \{"app":"diabolic-vtt"/);
+});
+
+test("smoke test fails when the version is not the expected one", async () => {
+  const r = await run(SMOKE, ["--server", "--timeout", "60", "--expect-version", "0.0.0-not-this"]);
+  assert.equal(r.code, 1);
+  assert.match(r.stderr, /FAIL version: reports .* expected 0\.0\.0-not-this/);
+});
+
+test("smoke test fails when nothing answers before the timeout", async () => {
+  const r = await run(SMOKE, ["--url", "http://127.0.0.1:1", "--timeout", "2"]);
+  assert.equal(r.code, 1);
+  assert.match(r.stderr, /FAIL health: not healthy within 2s/);
+});
+
+test("smoke test usage errors exit 2", async () => {
+  assert.throws(() => parseArgs([]), /exactly one of/);
+  assert.throws(() => parseArgs(["--server", "--url", "http://x"]), /exactly one of/);
+  assert.throws(() => parseArgs(["--server", "--timeout", "0"]), /positive/);
+  assert.throws(() => parseArgs(["--bogus"]), /unknown argument/);
+  assert.equal((await run(SMOKE, [])).code, 2);
+});
+
+test("release gate: SemVer, package.json and CHANGELOG must agree", () => {
+  for (const v of ["0.5.0", "1.0.0", "0.5.0-rc.1", "1.2.3+build.7"]) assert.ok(SEMVER.test(v), v);
+  for (const v of ["0.5", "01.0.0", "v1.0.0", "1.0.0-", "1.0.0 ", ""]) assert.ok(!SEMVER.test(v), v);
+
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "dvtt-release-"));
+  try {
+    // neither file: only the version format is checked
+    let r = releaseChecks("v0.5.0", dir);
+    assert.equal(r.ok, true);
+    assert.equal(r.version, "0.5.0");
+    assert.equal(r.results.filter(x => x.skipped).length, 2);
+    assert.equal(releaseChecks("refs/tags/v0.5.0", dir).version, "0.5.0");
+    assert.equal(releaseChecks("v0.5", dir).ok, false);
+
+    fs.mkdirSync(path.join(dir, "app"));
+    fs.writeFileSync(path.join(dir, "app", "package.json"), JSON.stringify({ name: "diabolic-vtt", version: "0.5.0-dev" }));
+    r = releaseChecks("v0.5.0", dir);
+    assert.equal(r.ok, false, "a -dev package version is not the 0.5.0 release");
+    fs.writeFileSync(path.join(dir, "app", "package.json"), JSON.stringify({ name: "diabolic-vtt", version: "0.5.0" }));
+    assert.equal(releaseChecks("v0.5.0", dir).ok, true);
+
+    fs.writeFileSync(path.join(dir, "CHANGELOG.md"), "# Changelog\n\n## [Unreleased]\n\n## [0.4.0] - 2026-10-01\n");
+    assert.equal(releaseChecks("v0.5.0", dir).ok, false, "no section for the release");
+    fs.writeFileSync(path.join(dir, "CHANGELOG.md"), "# Changelog\n\n## [Unreleased]\n\n## [0.5.0] - 2026-12-20\n\n## [0.4.0]\n");
+    assert.equal(releaseChecks("v0.5.0", dir).ok, true);
+    assert.equal(releaseChecks("v0.5.0", dir).results.some(x => x.skipped), false);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("release gate command line passes or fails with the right exit code", async () => {
+  const bad = await run(RELEASE, ["not-a-version"]);
+  assert.equal(bad.code, 1);
+  assert.match(bad.stdout, /FAIL version "not-a-version" is SemVer/);
+  assert.equal((await run(RELEASE, [])).code, 2);
+});
+
+const workflowFiles = fs.existsSync(WORKFLOWS) ? fs.readdirSync(WORKFLOWS).filter(f => /\.ya?ml$/.test(f)) : [];
+const skip = workflowFiles.length ? false : "no .github/workflows in this checkout";
+
+test("every workflow is read-only and cannot push, tag or publish", { skip }, () => {
+  for (const f of workflowFiles) {
+    const text = readText(path.join(WORKFLOWS, f));
+    assert.match(text, /^permissions:\n {2}contents: read\n/m, `${f}: top-level permissions are contents: read`);
+    assert.doesNotMatch(text, /:\s*write\b|write-all/, `${f}: asks for no write permission`);
+    assert.doesNotMatch(text, /secrets\./, `${f}: uses no secrets`);
+    assert.doesNotMatch(text, /pull_request_target/, `${f}: never runs fork code with the base repository's rights`);
+    assert.doesNotMatch(text, /\b(git push|git tag|docker push|docker login|gh release|npm publish)\b/, `${f}: pushes, tags or publishes nothing`);
+    assert.doesNotMatch(text, /softprops\/action-gh-release|docker\/build-push-action|docker\/login-action/, `${f}: no publishing actions`);
+    const checkouts = (text.match(/uses: actions\/checkout@/g) || []).length;
+    const noCreds = (text.match(/persist-credentials: false/g) || []).length;
+    assert.equal(noCreds, checkouts, `${f}: every checkout drops its token`);
+    for (const [, ref] of text.matchAll(/uses: ([\w.-]+\/[\w.\/-]+@\S+.*)$/gm))
+      assert.match(ref, /@[0-9a-f]{40} # v\d+\.\d+\.\d+$/, `${f}: ${ref} is pinned to a full commit SHA with its version as a comment`);
+  }
+});
+
+test("workflows call only scripts that exist, and CI runs the documented local commands", { skip }, () => {
+  for (const f of workflowFiles) {
+    const text = readText(path.join(WORKFLOWS, f));
+    for (const [, script] of text.matchAll(/node (tools\/ci\/[\w.-]+\.js)/g)) assert.ok(fs.existsSync(path.join(ROOT, script)), `${f}: ${script} exists`);
+    for (const [, wf] of text.matchAll(/uses: \.\/(\.github\/workflows\/[\w.-]+)/g)) assert.ok(fs.existsSync(path.join(ROOT, wf)), `${f}: ${wf} exists`);
+  }
+  const ci = readText(path.join(WORKFLOWS, "ci.yml"));
+  // required: Node 22 and 24, Python 3.11 to 3.14 on Linux and 3.14 on Windows; allowed to fail: Node 26, Python 3.15
+  assert.match(ci, /node: \["22", "24"\]\n {8}experimental: \[false\]\n {8}include:\n {10}- node: "26"\n {12}experimental: true\n/);
+  assert.match(ci, /python: \["3\.11", "3\.12", "3\.13", "3\.14"\]\n {8}experimental: \[false\]\n/);
+  assert.match(ci, /- os: windows-latest\n {12}python: "3\.14"\n {12}experimental: false\n/);
+  assert.match(ci, /- os: ubuntu-latest\n {12}python: "3\.15"\n {12}experimental: true\n/);
+  assert.equal((ci.match(/continue-on-error: \$\{\{ matrix\.experimental \}\}/g) || []).length, 2, "only the experimental entries may fail");
+  assert.doesNotMatch(ci, /continue-on-error: true/);
+  assert.match(ci, /run: node --test app\/tests\/\*\.test\.js$/m);
+  assert.match(ci, /run: python -I -m unittest discover -s tools\/tests -v$/m);
+  assert.match(ci, /docker build .* app$/m);
+  assert.match(ci, /tools\/ci\/smoke-health\.js --url /);
+  assert.match(ci, /^ {2}pull_request:$/m);
+  assert.match(ci, /^ {2}push:\n {4}branches: \[main\]$/m);
+  const release = readText(path.join(WORKFLOWS, "release.yml"));
+  assert.doesNotMatch(release, /^ {2}(push:\n {4}branches|pull_request|schedule)/m, "release runs only on a tag or by hand");
+  assert.match(release, /tools\/ci\/release-check\.js/);
+});
+
+test("dependabot watches the base image and the workflow actions, weekly and grouped", { skip: fs.existsSync(path.join(ROOT, ".github", "dependabot.yml")) ? false : "no .github/dependabot.yml" }, () => {
+  const text = readText(path.join(ROOT, ".github", "dependabot.yml"));
+  assert.match(text, /package-ecosystem: docker\n {4}directory: \/app\n/);
+  assert.match(text, /package-ecosystem: github-actions\n {4}directory: \/\n/);
+  assert.equal((text.match(/interval: weekly/g) || []).length, 2);
+  assert.equal((text.match(/groups:/g) || []).length, 2);
+  assert.doesNotMatch(text, /package-ecosystem: npm/, "no npm dependencies to watch");
+});
