@@ -29,8 +29,10 @@ async function until(what, check) {
   assert.fail("did not happen: " + what + (last ? " (" + last.message + ")" : ""));
 }
 
-async function serve(t, { root,data,content }) {
-  const s=server(t,{root,data,content,books:path.join(data,"no-books")});
+// A server of its own with screens that stay connected (also used by campaign-play-through.test.js on the shipped campaign).
+// env: more environment for the server process.
+async function serve(t, { root,data,content,env }) {
+  const s=server(t,{root,data,content,books:path.join(data,"no-books"),env});
   s.action = async (a, who = "Test DM", role = "dm") => { const r = await fetch(s.base + "/api/action", { method: "POST", headers: await actionHeaders(s.base, role, who), body: JSON.stringify({ who, role, ...a }) }); return [r.status, await r.text()]; };
   s.dm = async a => { const [status, text] = await s.action(a); assert.ok(status === 204 || status === 200, a.type + ": " + status + " " + text); };
   // A screen that stays connected, with every message it is sent and the text exactly as it arrived (raw).
@@ -109,4 +111,4 @@ async function fixture(t, { configuration = room("closed"), enabled = true, stat
   };
   return f;
 }
-module.exports = { DM, HALL, OTHER, seg, envelope, room, sheet, until, fixture };
+module.exports = { DM, HALL, OTHER, seg, envelope, room, sheet, until, serve, fixture };
