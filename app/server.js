@@ -2476,7 +2476,7 @@ function mapSetupsStatus() {
     }
     list.push(s);
     const setupState=config?"readable":warnings.length?"unreadable":"missing";
-    let doorDetails=null;
+    let doorDetails=null,lightsOut=null,lightDetails=null;
     if(config){
       // The saved calibration takes precedence, just as in the grid step.
       // Locate the nearest grid line and the one-based squares along its span.
@@ -2502,8 +2502,14 @@ function mapSetupsStatus() {
         return [{id,axis:vertical?"vertical":"horizontal",between,from,to}];
       });
       doorDetails={secret:hidden.length,locked:doors.filter(d=>d.locked===true).length,hidden};
+      lightsOut=RoomLightState.extinguished(state.roomLightState||{},m.url,config).length;
+      lightDetails=config.vision.lights.map((light,i)=>{
+        const square=g?g.squareOf({x:light.position.x*g.width,y:light.position.y*g.height}):null;
+        const inside=square&&square.col>=0&&square.col<=g.lastCol&&square.row>=0&&square.row<=g.lastRow;
+        return {id:config.lightIds[i],col:inside?square.col+1:null,row:inside?square.row+1:null,brightFeet:light.brightFeet,dimFeet:light.dimFeet};
+      });
     }
-    return {map:m.url,name:m.name,steps:s.steps,findings,setupState,setupSource,doorDetails};
+    return {map:m.url,name:m.name,steps:s.steps,findings,setupState,setupSource,doorDetails,lightsOut,lightDetails};
   });
   return {maps,summary:MapSetupStatus.summary(list)};
 }
