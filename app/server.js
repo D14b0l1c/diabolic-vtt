@@ -30,6 +30,7 @@ const DarknessDoors = require("./engine/darkness-doors.js");
 const LairExitSeal = require("./engine/lair-exit-seal.js");
 const Conditions = require("./engine/conditions-2014.js");
 const Effects = require("./engine/effects.js");
+const Concentration = require("./engine/concentration-2014.js");
 const RevealAreas = require("./engine/reveal-areas.js");
 const MapPins = require("./engine/map-pins.js");
 const MapDrawings = require("./engine/map-drawings.js");
@@ -406,8 +407,19 @@ if (state.effects !== undefined) {
         clocks[id] = { map: c.map, clock: c.clock, ...(Number.isSafeInteger(c.round) && c.round >= 1 ? { round: c.round } : {}) };
     const ended = (Array.isArray(raw.ended) ? raw.ended : []).filter(x => x && typeof x === "object" && typeof x.name === "string" && typeof x.reason === "string").slice(-50)
       .map(x => ({ instanceId: str(x.instanceId, 120), name: str(x.name, 60), target: str(x.target, 60), source: str(x.source, 60), duration: str(x.duration, 80), reason: str(x.reason, 120), at: Number.isFinite(x.at) ? x.at : 0, ...(typeof x.tokenId === "string" && x.tokenId ? { tokenId: str(x.tokenId, 120) } : {}) }));
-    state.effects = { ledger, clocks, ended };
-    if (!ledger.effects.length && !ended.length) delete state.effects;
+    // concentration (concentration-2014.js) and the creatures known to be dead (so death ends effects once)
+    const conc = concentrationEngine().restoreTable(raw.concentration);
+    if (conc.dropped.length) warn("Saved concentration: " + conc.dropped.length + " could not be used and was left out. " + conc.dropped.slice(0, 5).join("; "));
+    const dead = [...new Set((Array.isArray(raw.dead) ? raw.dead : []).filter(k => typeof k === "string" && /^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,119}$/.test(k)))].slice(-500);
+    // the turn each room's tracker has reached (effectsTick turn events): the round, whose turn it is, and the turns that
+    // have started and ended in that round, so a restart never fires one twice
+    for (const [cid, c] of Object.entries(given)) {
+      const t = c && c.turn, ids = v => Array.isArray(v) ? [...new Set(v.filter(x => typeof x === "string" && x.length <= 200))].slice(0, 500) : [];
+      if (clocks[cid] && t && typeof t === "object" && Number.isSafeInteger(t.round) && t.round >= 1 && typeof t.now === "string")
+        clocks[cid].turn = { round: t.round, now: t.now, started: ids(t.started), ended: ids(t.ended) };
+    }
+    state.effects = { ledger, clocks, ended, ...(Object.keys(conc.table.by).length ? { concentration: conc.table } : {}), ...(dead.length ? { dead } : {}) };
+    if (effectsIdle(state.effects)) delete state.effects;
   }
 }
 }
@@ -1740,12 +1752,21 @@ function playerTerrainMessage(t,to,who) {
 // - Ends: its rounds are up, an event (the fight ends, a long rest, the DM's effectEvent), another of its group replaces it,
 //   the DM takes it off, its target leaves the game. Every end is said in chat and kept in state.effects.ended for the DM.
 function effectsEngine() { return typeof Effects !== "undefined" ? Effects : require("./engine/effects.js"); }
+function concentrationEngine() { return typeof Concentration !== "undefined" ? Concentration : require("./engine/concentration-2014.js"); }
+// Nothing left worth saving: no active effect, no record of an ended one, nobody concentrating.
+function effectsIdle(fx) { return !fx.ledger.effects.length && !fx.ended.length && !(fx.concentration && Object.keys(fx.concentration.by).length); }
+// state.effects, made when the first effect or concentration is put on. dead: the creatures already dead then, so their
+// death is not taken for a new one (effectDeaths).
+function effectsMade() {
+  if (!state.effects) state.effects = { ledger: effectsEngine().createLedger(), clocks: {}, ended: [], dead: effectDeadNow() };
+  return state.effects;
+}
 const EFFECT_LIMIT = 300, EFFECT_ENDED = 50, EFFECT_SEEN = 2000, EFFECT_ID = /^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,119}$/;
 // What the tabletop applies in play. Anything else is refused when the effect is put on, so nothing sits on a token doing nothing.
 const EFFECT_LIVE = { add: ["attack", "saves", "abilityChecks", "initiative", "ac", "speed"], bound: ["ac", "speed"],
-  events: ["short-rest", "long-rest", "encounter-end", "death", "campaign-end", "dismiss"] };
+  events: ["short-rest", "long-rest", "encounter-end", "death", "campaign-end", "dismiss", "concentration-end"] };
 const EFFECT_EVENT_WORDS = { "short-rest": "a short rest", "long-rest": "a long rest", "encounter-end": "the end of the fight", death: "death",
-  "campaign-end": "the end of the campaign", dismiss: "the DM takes it off", "concentration-end": "the end of concentration", unequip: "unequipping" };
+  "campaign-end": "the end of the campaign", dismiss: "the DM takes it off", "concentration-end": "the end of its source's concentration", unequip: "unequipping" };
 function effectTarget(t) { return !t ? null : typeof t.sheetId === "string" && t.sheetId ? "sheet:" + t.sheetId : "token:" + t.id; }
 function effectToken(target) {
   if (target.startsWith("sheet:")) return sheetToken(state.sheets.find(s => s.id === target.slice(6)));
@@ -1785,6 +1806,8 @@ function effectDuration(e) {
   const d = e.definition.duration;
   if (d.kind === "rounds") return d.rounds + (d.rounds === 1 ? " round" : " rounds");
   if (d.kind === "event") return "until " + EFFECT_EVENT_WORDS[d.event];
+  // never the creature's name: a player may be sent this for a source it cannot see
+  if (d.kind === "turn") return "until the " + d.at + " of " + (d.of === "source" ? "its source's" : "its") + " next turn";
   return "until taken off";
 }
 // The line that says an effect was put on. Players read only the name and its source (never its duration: they are sent
@@ -1808,7 +1831,8 @@ function effectsEnded(gone, reason, said) {
     const why = typeof reason === "function" ? reason(e) : reason, t = effectToken(e.targetId);
     const target = t ? t.name : (e.note && e.note.target) || "a token that has left";
     fx.ended.push({ instanceId: e.instanceId, ...(t ? { tokenId: t.id } : {}), name: effectName(e), target, source: (e.note && e.note.source) || "the DM", duration: effectDuration(e), reason: why, at: Date.now() });
-    effectSay(e, `${effectName(e)} on ${target} has ended: ${said && effectPublic(e) ? said : why}.`);
+    const told = said != null && effectPublic(e) ? said : why; // said "": the players' line gives no reason
+    effectSay(e, `${effectName(e)} on ${target} has ended${told ? ": " + told : ""}.`);
   }
   fx.ended = fx.ended.slice(-EFFECT_ENDED);
 }
@@ -1830,6 +1854,8 @@ function effectEvent(event, targets, reason) {
 function effectsTick() {
   const fx = state.effects; if (!fx) return;
   const E = effectsEngine(), clockOf = map => fx.clocks[effectClockId(map)] || (fx.clocks[effectClockId(map)] = { map, clock: 0 });
+  concentrationChecks(); // a concentration its creature can no longer hold ends, with every effect it holds
+  effectDeaths(); // a creature that has died: what ends on death ends, once
   effectDrop(fx.ledger.effects.filter(e => !effectTargetKnown(e.targetId)), "its target left the game");
   for (const e of fx.ledger.effects) {
     const t = effectToken(e.targetId);
@@ -1839,23 +1865,82 @@ function effectsTick() {
   }
   for (const [map, it] of Object.entries(state.init || {})) {
     const c = clockOf(map), round = Number.isSafeInteger(it.round) && it.round >= 1 ? it.round : 1;
-    if (c.round === undefined) { c.round = round; continue; } // a new fight: its first round is no new round for effects put on before it
-    if (round <= c.round) continue; // the DM stepping back and forward again does not count a round twice
-    c.clock += round - c.round; c.round = round;
-    const before = fx.ledger.effects;
-    fx.ledger = E.advanceRound(fx.ledger, c.clock, effectClockId(map));
-    const kept = new Set(fx.ledger.effects.map(e => e.instanceId));
-    effectsEnded(before.filter(e => !kept.has(e.instanceId)), e => effectDuration(e) + (e.definition.duration.rounds === 1 ? " is" : " are") + " up");
+    // whose turn ended and whose started: the end first, then the new round, then the start
+    const step = effectTurnStep(c, it, round);
+    if (step.end) effectTurn(step.end, "end");
+    if (c.round === undefined) c.round = round; // a new fight: its first round is no new round for effects put on before it
+    else if (round > c.round) { // the DM stepping back and forward again does not count a round twice
+      c.clock += round - c.round; c.round = round;
+      const before = fx.ledger.effects;
+      fx.ledger = E.advanceRound(fx.ledger, c.clock, effectClockId(map));
+      const kept = new Set(fx.ledger.effects.map(e => e.instanceId));
+      effectsEnded(before.filter(e => !kept.has(e.instanceId)), e => effectDuration(e) + (e.definition.duration.rounds === 1 ? " is" : " are") + " up");
+    }
+    if (step.start) effectTurn(step.start, "start");
   }
   for (const [id, c] of Object.entries(fx.clocks)) {
-    if (!state.init[c.map]) delete c.round;
+    if (!state.init[c.map]) { delete c.round; delete c.turn; }
     if (c.round === undefined && !fx.ledger.effects.some(e => e.clock === id)) delete fx.clocks[id];
   }
+  concentrationChips();
   fx.ledger = { ...fx.ledger, seen: fx.ledger.seen.slice(-EFFECT_SEEN) };
-  if (!fx.ledger.effects.length && !fx.ended.length) delete state.effects;
+  if (effectsIdle(fx)) delete state.effects;
 }
-// A fight starts (initRoll, initAsk): its first round is round 1 again for the room's counter.
-function effectsNewFight(map) { const c = state.effects && state.effects.clocks[effectClockId(map)]; if (c) delete c.round; }
+// A fight starts (initRoll, initAsk): its first round is round 1 again for the room's counter, and the turn of whoever goes
+// first is a turn that starts (turn null: effectTurnStep fires it).
+function effectsNewFight(map) {
+  const fx = state.effects; if (!fx) return;
+  const c = fx.clocks[effectClockId(map)] || (fx.clocks[effectClockId(map)] = { map, clock: 0 });
+  delete c.round; c.turn = null;
+}
+// Turns (an effect "until the start or end of a creature's next turn", effects.js processTurn). c.turn: the round the room's
+// tracker has reached, whose turn it is (now: a token id) and the turns that have started and ended in that round. A turn
+// starts only when the tracker reaches a creature whose turn has not started yet in the newest round reached, and the one
+// before it then ends; stepping back, and forward again over turns that have started, fires nothing. Answers { end, start }
+// (token ids). Without a record (effects first put on in the middle of a fight) the place is only noted.
+function effectTurnStep(c, it, round) {
+  if (it.waiting || !Array.isArray(it.order) || !it.order.length) return {};
+  const cur = it.order[it.turn], X = cur && typeof cur.tokenId === "string" ? cur.tokenId : null, t = c.turn;
+  if (!X) return {};
+  if (t === undefined) { c.turn = { round, now: X, started: [X], ended: [] }; return {}; }
+  if (t === null) { c.turn = { round, now: X, started: [X], ended: [] }; return { start: X }; }
+  if (round < t.round) return {};
+  const end = t.ended.includes(t.now) ? null : t.now;
+  if (round > t.round) { c.turn = { round, now: X, started: [X], ended: [] }; return { end, start: X }; }
+  if (X === t.now || t.started.includes(X)) return {};
+  if (end) t.ended.push(end);
+  t.started.push(X); t.now = X;
+  t.started = t.started.slice(-500); t.ended = t.ended.slice(-500);
+  return { end, start: X };
+}
+// A token's turn starts or ends: the effects timed on it end (effects.js processTurn), said with the reason.
+function effectTurn(tokenId, at) {
+  const fx = state.effects, t = state.tokens.find(x => x.id === tokenId), k = effectTarget(t);
+  if (!fx || !k || !EFFECT_ID.test(k)) return;
+  const r = effectsEngine().processTurn(fx.ledger, { creature: k, at });
+  fx.ledger = r.ledger;
+  // the players' line names the creature only when they may know of it
+  effectsEnded(r.expired, "the " + at + " of " + t.name + "'s turn", t.hidden ? "its time is up" : null);
+}
+// The creatures that are dead now (ledger ids): a hero or NPC with three failed death saves, a monster at 0 hit points.
+function effectDead(k) {
+  if (k.startsWith("sheet:")) {
+    const sh = state.sheets.find(s => s.id === k.slice(6)); if (!sh) return false;
+    return sh.role === "monster" ? Number.isFinite(sh.hp) && sh.hp <= 0 : !!(sh.death && sh.death.f >= 3);
+  }
+  const t = state.tokens.find(x => x.id === k.slice(6));
+  return !!t && isFoeToken(t) && Number.isFinite(t.hpMax) && Number.isFinite(t.hp) && t.hp <= 0;
+}
+function effectDeadNow() {
+  const all = [...state.sheets.map(s => "sheet:" + s.id), ...state.tokens.filter(t => !t.sheetId).map(t => "token:" + t.id)];
+  return all.filter(k => EFFECT_ID.test(k) && effectDead(k)).slice(-500);
+}
+// Death as an event: each creature that has died since the last action, once (state.effects.dead remembers who is dead).
+function effectDeaths() {
+  const fx = state.effects, now = effectDeadNow(), before = new Set(fx.dead || []);
+  for (const k of now) if (!before.has(k)) effectEvent("death", [k], "death");
+  if (now.length) fx.dead = now; else delete fx.dead;
+}
 // The words that refuse a definition the tabletop cannot run in play, or null.
 function effectNotLive(d) {
   if (d.resource) return "Effects with limited uses are not run by the tabletop yet.";
@@ -1871,7 +1956,8 @@ function effectNotLive(d) {
   return null;
 }
 // effectApply: a token, a definition, an optional source token, an optional instance id (a repeated request with the same id
-// changes nothing) and secret. Answers the words for the DM.
+// changes nothing) and secret. concentration: "new" (a new casting by the source token: any concentration it held ends, with
+// its effects) or the id of the source's casting now (one more target of the same casting). Answers the words for the DM.
 function effectApply(t, a) {
   const E = effectsEngine(), target = effectTarget(t);
   if (!EFFECT_ID.test(target)) throw Error(`${t.name || "This token"} cannot hold effects: its id is not one the effects ledger can keep. Make the sheet or token again.`);
@@ -1881,24 +1967,37 @@ function effectApply(t, a) {
   if (a.sourceId != null && a.sourceId !== "" && !src) throw Error("The source token is no longer on the map.");
   const sourceId = src ? effectTarget(src) : "dm";
   if (!EFFECT_ID.test(sourceId)) throw Error("The source token's id is not one the effects ledger can keep.");
+  if (d.duration.kind === "turn" && d.duration.of === "source" && !src) throw Error("An effect that ends on its source's turn needs a source token: the DM has no turn.");
   const instanceId = a.instanceId == null || a.instanceId === "" ? "fx-" + crypto.randomUUID() : a.instanceId;
   if (typeof instanceId !== "string" || !EFFECT_ID.test(instanceId)) throw Error("An effect's instance id is 1 to 120 letters, digits, '.', '_', ':' or '-'.");
+  if (state.effects && state.effects.ledger.seen.includes(instanceId)) return `That effect (${instanceId}) was already put on: nothing changed.`;
   const fx = state.effects || { ledger: E.createLedger(), clocks: {}, ended: [] };
   if (fx.ledger.effects.length >= EFFECT_LIMIT) throw Error(`The game holds ${EFFECT_LIMIT} active effects at most. Take some off first.`);
   const clock = effectClockId(t.map), c = fx.clocks[clock], name = d.name || d.id;
+  // held by concentration: the casting it joins, or the new one it starts
+  const held = a.concentration == null || a.concentration === "" ? null : effectHeldBy(src, a, name, fx);
   const note = { target: String(t.name || "").replace(/[<>]/g, "").trim().slice(0, 60) || null, source: src ? String(src.name || "").replace(/[<>]/g, "").trim().slice(0, 60) || null : null, secret: a.secret === true };
-  const r = E.applyEffect(fx.ledger, d, { instanceId, targetId: target, sourceId, round: c ? c.clock : 0, clock, note });
-  if (r.status === "duplicate") return `That effect (${instanceId}) was already put on: nothing changed.`;
+  // tried first on the ledger as it will be (a new casting takes the old casting's effects off), so a refusal changes nothing
+  const base = held && held.ending ? E.removeLinked(fx.ledger, held.ending.id).ledger : fx.ledger;
+  const opts = { instanceId, targetId: target, sourceId, round: c ? c.clock : 0, clock, note, ...(held ? { link: held.id } : {}) };
+  const r = E.applyEffect(base, d, opts);
   if (r.status === "applied") {
     try { E.summarizeEffects(r.ledger, target); } catch (e) { throw Error(`${name} cannot go on ${t.name}: it conflicts with an effect already there (${e.message}).`); }
   }
-  state.effects = fx; fx.clocks[clock] = c || { map: t.map, clock: 0 }; fx.ledger = r.ledger;
-  if (r.status === "blocked") return `${t.name} already has an effect of the group "${d.group}", which does not stack: ${name} was not put on.`;
-  const e = r.ledger.effects.at(-1);
+  if (r.status === "blocked") {
+    const made = effectsMade(); made.clocks[clock] = made.clocks[clock] || { map: t.map, clock: 0 };
+    made.ledger = { ...made.ledger, seen: [...made.ledger.seen, instanceId] };
+    return `${t.name} already has an effect of the group "${d.group}", which does not stack: ${name} was not put on.`;
+  }
+  const made = effectsMade(); made.clocks[clock] = made.clocks[clock] || { map: t.map, clock: 0 };
+  if (held && held.start) concentrationBegin(held.start); // ends the old casting with its effects first
+  const now = E.applyEffect(made.ledger, d, opts);
+  made.ledger = now.ledger;
+  const e = now.ledger.effects.at(-1);
   // a secret effect that replaces a public one is not named in the line the players read
-  effectsEnded(r.replaced, "replaced by " + name, effectPublic(e) ? null : "replaced by another effect");
+  effectsEnded(now.replaced, "replaced by " + name, effectPublic(e) ? null : "replaced by another effect");
   effectSay(e, effectStartLine(e, t.name));
-  return `${name} is on ${t.name}.`;
+  return `${name} is on ${t.name}${held ? `, held by ${src.name}'s concentration` : ""}.`;
 }
 // What the active effects do to a token's numbers: AC and speed before and after, and each roll's bonus and advantage.
 function effectNumbers(t) {
@@ -1944,10 +2043,10 @@ function effectsView(c, sight, tokens) {
   const shown = e => { const t = effectToken(e.targetId); return { instanceId: e.instanceId, id: e.definition.id, name: effectName(e), tokenId: t ? t.id : null, map: t ? t.map : null,
     target: t ? t.name : (e.note && e.note.target) || null, source: (e.note && e.note.source) || "the DM", duration: effectDuration(e), roundsLeft: effectRoundsLeft(e), does: effectDoes(e) }; };
   if (c.dm) {
-    const numbers = {};
+    const numbers = {}, conc = typeof concentrationView === "function" ? concentrationView(c) : {};
     for (const e of fx.ledger.effects) { const t = effectToken(e.targetId); if (t && !numbers[t.id]) numbers[t.id] = effectNumbers(t); }
     return { effects: { active: fx.ledger.effects.map(e => ({ ...shown(e), operations: e.definition.operations, stack: e.definition.stack, group: e.definition.group,
-      removeOn: e.definition.removeOn, ...(e.note && e.note.secret ? { secret: true } : {}) })), numbers, ended: fx.ended } };
+      removeOn: e.definition.removeOn, ...(e.note && e.note.secret ? { secret: true } : {}), ...(e.link ? { concentration: e.link } : {}) })), numbers, ended: fx.ended, ...conc } };
   }
   const sent = new Set((tokens || []).map(t => t.id)), onTokens = {};
   const pub = fx.ledger.effects.filter(effectPublic).map(e => [e, effectToken(e.targetId)]).filter(([, t]) => sent.has(t.id));
@@ -1955,7 +2054,8 @@ function effectsView(c, sight, tokens) {
   // the source is named only when this screen may know it: the DM, or a token it is sent
   const sourceKnown = e => { if (e.sourceId === "dm") return true; const src = effectToken(e.sourceId); return !!src && sent.has(src.id); };
   const mine = pub.filter(([, t]) => effectOwnedBy(t, c.name)).map(([e]) => { const v = shown(e); if (!sourceKnown(e)) delete v.source; return v; });
-  return pub.length ? { effects: { ...(mine.length ? { active: mine } : {}), onTokens } } : {};
+  const out = { ...(pub.length ? { ...(mine.length ? { active: mine } : {}), onTokens } : {}), ...(typeof concentrationView === "function" ? concentrationView(c, sent) : {}) };
+  return Object.keys(out).length ? { effects: out } : {};
 }
 // effectSecret: the DM marks an effect secret or public. Made public, it is announced to those who can see its token;
 // made secret, it is no longer sent to players (what was said before stays said).
@@ -1967,6 +2067,153 @@ function effectMark(e, secret) {
   const now = fx.ledger.effects.find(x => x.instanceId === e.instanceId), t = effectToken(e.targetId);
   if (!secret && t) effectSay(now, effectStartLine(now, t.name));
   return true;
+}
+
+// ---------- concentration in play (engine/concentration-2014.js) ----------
+// state.effects.concentration: who concentrates on what, one casting per creature (by ledger id, as effects are targeted),
+// each with its own id. The effects of a casting are linked to that id (effectApply concentration) and all come off, on every
+// target, when it ends; so do the effects from that creature that end "on the end of its source's concentration".
+// - Ends: the DM (concentrationEnd), a new casting by the same creature, a failed Constitution save, an incapacitating
+//   condition, 0 hit points, death, the creature leaving the game (concentrationChecks after every action).
+// - Damage (sheetHp, encounterHP, a confirmed monster attack, the DM lowering a token's hit points) asks for one save at
+//   DC max(10, half the damage). A hero with a player, whose concentration is not secret and whose token is not hidden, is
+//   asked through the requested-save flow (encounterRolls, rolled under its conditions and effects); every other save the
+//   DM answers from the token card (concentrationSave). An answer for a casting that has ended changes nothing.
+// - Who is told: visibility "secret" (the DM alone), "indicator" (the default: everybody who can see the token sees the
+//   concentrating chip, which the server sets and clears; the spell's name only the DM and the creature's own player) or
+//   "named" (the name too, to those who can see the token).
+function concentrationTable() { const fx = state.effects; return fx && fx.concentration ? fx.concentration : concentrationEngine().createTable(); }
+const concentrationWho = rec => { const t = effectToken(rec.creature); return t ? t.name : rec.source || "a creature that has left"; };
+// The player of the creature that concentrates: a hero's, for a companion its hero's.
+function concentrationOwner(rec) {
+  if (!rec.creature.startsWith("sheet:")) return null;
+  const sh = state.sheets.find(s => s.id === rec.creature.slice(6)); if (!sh) return null;
+  return sh.role ? (companionHero(sh) || {}).owner || null : sh.owner || null;
+}
+// A line about a concentration: full (with the spell's name) to whoever may know it, short (without) to the others.
+function concentrationSay(rec, full, short) {
+  const t = effectToken(rec.creature);
+  if (!t || t.hidden || rec.visibility === "secret") { chat({ sys: true, secret: true, text: "🔒 " + full }); return; }
+  if (rec.visibility === "named") { chat({ sys: true, text: full }, { parts: [[[t.id]]] }); return; }
+  chat({ sys: true, text: short }, { parts: [[[t.id]]] });
+  chat({ sys: true, secret: true, text: "🔒 " + full });
+  const owner = concentrationOwner(rec); if (owner) chat({ sys: true, to: [owner], text: full });
+}
+// effectApply's concentration: { id } (the casting the effect joins), with start (the new casting's record) and ending
+// (the casting it replaces) for "new".
+function effectHeldBy(src, a, name, fx) {
+  if (!src) throw Error("An effect held by concentration needs its source: the token that concentrates on it.");
+  const k = effectTarget(src), table = fx.concentration, cur = table && table.by[k];
+  if (!EFFECT_ID.test(k)) throw Error("The source token's id is not one the effects ledger can keep.");
+  if (a.concentration === "new") {
+    const id = a.concentrationId == null || a.concentrationId === "" ? "conc-" + crypto.randomUUID() : a.concentrationId;
+    if (typeof id !== "string" || !EFFECT_ID.test(id)) throw Error("A concentration id is 1 to 120 letters, digits, '.', '_', ':' or '-'.");
+    if (table && table.seen.includes(id)) { if (cur && cur.id === id) return { id }; throw Error("That concentration has already ended."); }
+    const cannot = concentrationBroken(k); if (cannot) throw Error(`${src.name} cannot concentrate: ${cannot}.`);
+    return { id, start: { id, creature: k, name, visibility: a.secret === true ? "secret" : "indicator", since: Date.now(), source: src.name }, ending: cur || null };
+  }
+  if (typeof a.concentration === "string" && cur && cur.id === a.concentration) return { id: cur.id };
+  throw Error(`${src.name} is not concentrating on that casting now. Start a new one ("new").`);
+}
+// A creature starts concentrating (rec: concentration-2014.js begin's record). Whatever it concentrated on before ends
+// first. Answers false when that id was started before (nothing changes).
+function concentrationBegin(rec) {
+  const fx = effectsMade(), C = concentrationEngine(), table = concentrationTable();
+  if (table.seen.includes(rec.id)) return false;
+  const cur = table.by[rec.creature];
+  if (cur) concentrationEnd(rec.creature, "it began concentrating on " + rec.name, "it began concentrating on something else");
+  fx.concentration = C.begin(fx.concentration || C.createTable(), rec).table;
+  const now = fx.concentration.by[rec.creature], who = concentrationWho(now);
+  concentrationSay(now, `${who} is concentrating on ${now.name}.`, `${who} is concentrating.`);
+  return true;
+}
+// A creature's concentration ends: every effect it holds comes off its targets, the creature's effects that end with its
+// concentration end, its saves still asked for are cancelled and the concentrating chip comes off. why: the reason for the
+// DM (and for whoever may know the spell); said: the reason for the others. Answers the record that ended, or null.
+function concentrationEnd(k, why, said) {
+  const fx = state.effects; if (!fx || !fx.concentration) return null;
+  const r = concentrationEngine().end(fx.concentration, k); if (!r.ended) return null;
+  const rec = r.ended, who = concentrationWho(rec), E = effectsEngine();
+  fx.concentration = r.table;
+  const open = rec.visibility !== "secret" && effectToken(k) && !effectToken(k).hidden;
+  const lk = E.removeLinked(fx.ledger, rec.id); fx.ledger = lk.ledger;
+  effectsEnded(lk.removed, `${who}'s concentration on ${rec.name} ended (${why})`, !open ? "" : rec.visibility === "named" ? null : `${who}'s concentration ended`);
+  // the effects from this creature that last until its concentration ends
+  const before = fx.ledger.effects; let l = fx.ledger;
+  for (const target of new Set(before.filter(e => e.sourceId === k).map(e => e.targetId))) l = E.processEvent(l, { event: "concentration-end", targetId: target, sourceId: k });
+  const kept = new Set(l.effects.map(e => e.instanceId)); fx.ledger = l;
+  effectsEnded(before.filter(e => !kept.has(e.instanceId)), `${who}'s concentration ended`, open ? null : "");
+  for (const q of state.encounterRolls) if (q.status === "pending" && q.concentration && q.concentration.id === rec.id) q.status = "cancelled";
+  const t = effectToken(k); if (t && Array.isArray(t.conds)) t.conds = t.conds.filter(c => c !== "concentrating");
+  concentrationSay(rec, `${who}'s concentration on ${rec.name} has ended: ${why}.`, `${who} is no longer concentrating: ${said || why}.`);
+  return rec;
+}
+// After every action: a concentration its creature can no longer hold ends.
+function concentrationBroken(k) {
+  if (!effectTargetKnown(k)) return "it left the game";
+  if (effectDead(k)) return "it died";
+  const t = effectToken(k), sh = k.startsWith("sheet:") ? state.sheets.find(s => s.id === k.slice(6)) : null;
+  const hp = sh ? sh.hp : t && Number.isFinite(t.hpMax) ? t.hp : null;
+  if (Number.isFinite(hp) && hp <= 0) return "it dropped to 0 hit points";
+  const b = t && concentrationEngine().breaker(t.conds); if (b) return "it is " + b;
+  return null;
+}
+function concentrationChecks() {
+  for (const rec of Object.values(concentrationTable().by)) { const why = concentrationBroken(rec.creature); if (why) concentrationEnd(rec.creature, why); }
+}
+// The concentrating chip on the token of each creature that concentrates (not in secret): set by the server, so it is no
+// second record of its own. A chip the DM sets by hand on a token that is not concentrating stays a label.
+function concentrationChips() {
+  for (const rec of Object.values(concentrationTable().by)) {
+    if (rec.visibility === "secret") continue;
+    const t = effectToken(rec.creature);
+    if (t && !(Array.isArray(t.conds) && t.conds.includes("concentrating"))) t.conds = tokenConds([...(Array.isArray(t.conds) ? t.conds : []), "concentrating"]);
+  }
+}
+// Damage taken by a creature (ledger id k): a concentrating one is asked for a Constitution save.
+function concentrationDamage(k, damage) {
+  const fx = state.effects, rec = fx && fx.concentration && k && fx.concentration.by[k];
+  if (!rec || !Number.isInteger(damage) || damage < 1) return;
+  const C = concentrationEngine(), saveId = "save-" + crypto.randomUUID(), dc = C.saveDc(damage), who = concentrationWho(rec);
+  const t = effectToken(k), sh = k.startsWith("sheet:") ? state.sheets.find(s => s.id === k.slice(6)) : null;
+  const player = !!sh && !sh.role && !!sh.owner && rec.visibility !== "secret" && !!t && !t.hidden;
+  let request = null;
+  if (player) {
+    const own = require("./client/hero-cues.js").derivedBonus(sh, "save", "con");
+    const bonus = own !== null ? own : Math.floor(((sh.abil && sh.abil.con) ?? 10) / 2 - 5) + (2 + Math.floor((sh.level - 1) / 4)) * Number(!!(sh.saves && sh.saves.con));
+    request = crypto.randomUUID();
+    state.encounterRolls.push({ id: request, sheetId: sh.id, owner: sh.owner, name: sh.name, map: sh.room, label: "Constitution save (concentration)", dc, expr: "1d20" + effectSign(bonus),
+      adv: null, kind: "save", ability: "con", status: "pending", created: Date.now(), concentration: { id: rec.id, save: saveId } });
+    state.encounterRolls = state.encounterRolls.slice(-300);
+  }
+  fx.concentration = C.damaged(fx.concentration, k, { saveId, damage, ...(request ? { request } : {}) }).table;
+  chat({ sys: true, secret: true, text: `🔒 ${who} took ${damage} damage while concentrating on ${rec.name}: Constitution save DC ${dc}${player ? ", asked of " + sh.owner : "; answer it on the token card"}.` });
+}
+// A concentration save answered (the player's requested save, or the DM's). Answers "held", "ended" or "stale" (the casting
+// has ended, or the save was answered before).
+function concentrationSaved(concentrationId, saveId, passed, detail) {
+  const fx = state.effects, C = concentrationEngine(); if (!fx || !fx.concentration) return "stale";
+  const rec = C.find(fx.concentration, concentrationId), sv = rec && rec.saves.find(x => x.id === saveId);
+  if (!sv) return "stale";
+  const r = C.resolve(fx.concentration, { concentrationId, saveId, passed });
+  if (r.status === "held") { fx.concentration = r.table; chat({ sys: true, secret: true, text: `🔒 ${concentrationWho(rec)} keeps concentrating on ${rec.name}: Constitution save DC ${sv.dc} passed${detail ? " (" + detail + ")" : ""}.` }); return "held"; }
+  concentrationEnd(rec.creature, `it failed a Constitution save (DC ${sv.dc}${detail ? ", " + detail : ""})`, "it failed a Constitution save");
+  return "ended";
+}
+// What a screen is sent of concentration (effectsView): the DM, every one with its saves still asked for; a player, the
+// concentration of their own heroes and companions (not secret), and the names of "named" ones on the tokens it is sent.
+function concentrationView(c, sent) {
+  const list = Object.values(concentrationTable().by); if (!list.length) return {};
+  const fx = state.effects, holds = rec => fx.ledger.effects.filter(e => e.link === rec.id).length;
+  if (c.dm) return { concentration: list.map(rec => { const t = effectToken(rec.creature); return { id: rec.id, tokenId: t ? t.id : null, map: t ? t.map : null, target: concentrationWho(rec), name: rec.name,
+    visibility: rec.visibility, since: rec.since, holds: holds(rec), saves: rec.saves.map(({ id, dc, damage, request }) => ({ id, dc, damage, ...(request ? { request } : {}) })) }; }) };
+  const mine = [], named = {};
+  for (const rec of list) {
+    const t = effectToken(rec.creature); if (rec.visibility === "secret" || !t || t.hidden) continue;
+    if (effectOwnedBy(t, c.name)) mine.push({ tokenId: t.id, target: t.name, name: rec.name, saves: rec.saves.length });
+    else if (rec.visibility === "named" && sent.has(t.id)) named[t.id] = rec.name;
+  }
+  return { ...(mine.length ? { concentration: mine } : {}), ...(Object.keys(named).length ? { concentrationOn: named } : {}) };
 }
 
 // ---------- actions ----------
@@ -2028,7 +2275,11 @@ function act(a) {
       if ((dm || t.kind === "player") && "size" in a) t.size = within(a.size, 0.5, 6, within(t.size, 0.5, 6, 1));
       if (dm && "hidden" in a) { t.hidden = !!a.hidden; for (const it of Object.values(state.init)) it.order.forEach(o => { if (o.tokenId === t.id) o.hidden = t.hidden; }); }
       if (dm && "hpMax" in a) t.hpMax = num(a.hpMax, 1, 9999, 10);
-      if (dm && "hp" in a) { const before = t.hp; t.hp = num(a.hp, -999, t.hpMax || 9999, 0); monsterFalls(t, before); }
+      if (dm && "hp" in a) {
+        const before = t.hp; t.hp = num(a.hp, -999, t.hpMax || 9999, 0); monsterFalls(t, before);
+        // a token without a sheet that loses hit points has taken damage: a concentrating one is asked for a save
+        if (!t.sheetId && Number.isFinite(before) && t.hp < before && typeof concentrationDamage === "function") concentrationDamage(effectTarget(t), before - t.hp);
+      }
       if ((dm || t.kind === "player") && Array.isArray(a.conds)) t.conds = tokenConds(a.conds);
       break;
     }
@@ -2194,6 +2445,7 @@ function act(a) {
       r.status="applied";r.applied={amount,absorbed,before,after:sh.hp};
       tellOwner(sh,"damage",amount);
       chat({sys:true,secret:true,text:r.monster+" → "+sh.name+": "+amount+" confirmed damage; HP "+before+" → "+sh.hp+". Review concentration, massive damage and other consequences."});
+      if(typeof concentrationDamage === "function")concentrationDamage("sheet:"+sh.id,amount);
       break;
     }
     case "encounterRequest": {
@@ -2230,7 +2482,10 @@ function act(a) {
       if(rules&&rules.autoFail)r.result.autoFail=rules.autoFail;
       if(rules&&rules.why)r.why=rules.why;
       // the player who rolled reads this line too: only what they may know (publicWhy); the DM is told the rest
-      chat({who,roll:r.result,label:r.name+": "+r.label,...(rules&&rules.publicWhy?{why:rules.publicWhy}:{}),toDM:true});effectSecretNote(r.name+": "+r.label,rules);break;
+      chat({who,roll:r.result,label:r.name+": "+r.label,...(rules&&rules.publicWhy?{why:rules.publicWhy}:{}),toDM:true});effectSecretNote(r.name+": "+r.label,rules);
+      // a concentration save: a failure ends the casting it was asked for (never a newer one)
+      if(r.concentration&&typeof concentrationSaved==="function")concentrationSaved(r.concentration.id,r.concentration.save,r.success===true,"rolled "+r.result.total);
+      break;
     }
     case "encounterCancel": {
       const r=state.encounterRolls.find(x=>x.id===a.id);
@@ -2258,7 +2513,8 @@ function act(a) {
         if(t)monsterFalls(t,before);
       }
       if(sh){sh.rev=(sh.rev||0)+1;tellOwner(sh,a.mode,amount);}
-      chat({sys:true,secret:true,text:target.name+": "+a.mode+" "+amount+"; HP "+before+" → "+target.hp+". Review death, concentration and other consequences."});break;
+      chat({sys:true,secret:true,text:target.name+": "+a.mode+" "+amount+"; HP "+before+" → "+target.hp+". Review death, concentration and other consequences."});
+      if(a.mode==="damage"&&typeof concentrationDamage === "function")concentrationDamage(sh?"sheet:"+sh.id:effectTarget(t),amount);break;
     }
     // ----- character sheets: see client/sheet-sync.js for the patch paths and the revision rule -----
     // sheet { sheet, owner? }: the whole sheet. Makes a new sheet; the guided builder saves this way, and so does a client from
@@ -2305,6 +2561,7 @@ function act(a) {
       if (!Number.isInteger(amount)) throw Error("Invalid HP change");
       require("./client/sheet-sync.js").hpChange(sh, a.mode, amount);
       sh.rev = (sh.rev || 0) + 1;
+      if (a.mode === "damage" && typeof concentrationDamage === "function") concentrationDamage("sheet:" + sh.id, amount); // a concentrating hero is asked for a save
       break;
     }
     // sheetRest { id }: a long rest
@@ -2642,7 +2899,13 @@ function act(a) {
     }
     case "initEnd": if (!dm) return;
       // effects that last until the end of the fight end for every token in the room
-      if (state.init[a.map] && typeof effectEvent === "function") effectEvent("encounter-end", state.tokens.filter(t => t.map === a.map).map(effectTarget), "the fight ended");
+      if (state.init[a.map] && typeof effectEvent === "function") {
+        const here = state.tokens.filter(t => t.map === a.map).map(effectTarget);
+        effectEvent("encounter-end", here, "the fight ended");
+        // an effect waiting for a turn in this fight ends with it: there are no more turns
+        const inRoom = new Set(here);
+        if (state.effects) effectDrop(state.effects.ledger.effects.filter(e => e.definition.duration.kind === "turn" && (inRoom.has(e.targetId) || inRoom.has(e.turnOf))), "the fight ended");
+      }
       delete state.init[a.map]; if (a.removeDefeated) removeDefeated(a.map); break;
     // take the defeated (0 HP) campaign monsters of one room off the map; nothing else is touched
     case "removeDefeated": if (!dm || !validMap(a.map)) return; removeDefeated(a.map); break;
@@ -2660,6 +2923,7 @@ function act(a) {
       state.campaign = { round: 0, trust: 0, essences: [], clues: [false, false, false, false, false], lockL: null };
       state.expedition = null; state.visits = {}; state.progress = {}; state.init = {}; state.encounterRolls = []; state.monsterCombatRolls = [];
       // every active effect ends with the campaign, and so does the record of ended ones
+      if (state.effects && state.effects.concentration) for (const k of Object.keys(state.effects.concentration.by)) { const t = effectToken(k); if (t && Array.isArray(t.conds)) t.conds = t.conds.filter(c => c !== "concentrating"); }
       if (state.effects) { const n = state.effects.ledger.effects.length; delete state.effects; if (n) chat({ sys: true, secret: true, text: `🔒 ${n} active ${n === 1 ? "effect" : "effects"} ended: the campaign was reset.` }); }
       delete state.visited; // the maps the heroes have been in (the Journal): a new night
       if(state.roomLightState)state.roomLightState={};
@@ -2758,6 +3022,7 @@ function act(a) {
       if (!t) throw Error("That token is no longer on the map.");
       if (!["short-rest", "long-rest", "death", "encounter-end"].includes(a.event)) throw Error("The event is one of short-rest, long-rest, death or encounter-end.");
       const n = effectEvent(a.event, [effectTarget(t)], EFFECT_EVENT_WORDS[a.event]);
+      if (a.event === "death" && typeof concentrationEnd === "function") concentrationEnd(effectTarget(t), "it died"); // the DM rules it dead
       reply = { message: n ? `${n} ${n === 1 ? "effect" : "effects"} on ${t.name} ended.` : `No effect on ${t.name} ends on ${EFFECT_EVENT_WORDS[a.event]}.` }; break;
     }
     // effectSecret { instanceId, secret }: the DM marks an active effect secret (DM only) or public
@@ -2766,6 +3031,65 @@ function act(a) {
       const e = state.effects && state.effects.ledger.effects.find(e => e.instanceId === a.instanceId);
       if (!e) { reply = { message: "That effect has already ended." }; break; }
       reply = { message: effectMark(e, a.secret) ? `${effectName(e)} is now ${a.secret ? "secret: only the DM is told of it" : "public: players who can see the token see its name"}.` : `${effectName(e)} was already ${a.secret ? "secret" : "public"}.` }; break;
+    }
+    // ----- concentration (DM): see concentrationBegin -----
+    // concentrationStart { tokenId, name, concentrationId?, visibility? }: the creature starts concentrating on a spell
+    case "concentrationStart": {
+      const t = state.tokens.find(t => t.id === a.tokenId); if (!t) throw Error("That token is no longer on the map.");
+      const k = effectTarget(t); if (!EFFECT_ID.test(k)) throw Error(`${t.name} cannot concentrate here: its id is not one the effects ledger can keep.`);
+      const id = a.concentrationId == null || a.concentrationId === "" ? "conc-" + crypto.randomUUID() : a.concentrationId;
+      if (typeof id !== "string" || !EFFECT_ID.test(id)) throw Error("A concentration id is 1 to 120 letters, digits, '.', '_', ':' or '-'.");
+      const visibility = a.visibility == null ? "indicator" : a.visibility;
+      if (!concentrationEngine().VISIBILITY.includes(visibility)) throw Error("visibility is secret, indicator or named.");
+      const name = typeof a.name === "string" ? a.name.replace(/[\u0000-\u001f\u007f<>]/g, "").trim() : "";
+      if (!name || name.length > 60) throw Error("Name the spell: 1 to 60 characters.");
+      // a creature that is dead, at 0 hit points or incapacitated cannot start concentrating (a repeated request is answered below)
+      const cannot = !concentrationTable().seen.includes(id) && concentrationBroken(k); if (cannot) throw Error(`${t.name} cannot concentrate: ${cannot}.`);
+      if (!concentrationBegin({ id, creature: k, name, visibility, since: Date.now(), source: String(t.name || "").replace(/[<>]/g, "").trim().slice(0, 60) || "a creature" }))
+        reply = { message: `That concentration (${id}) was already started: nothing changed.` };
+      else reply = { message: `${t.name} is concentrating on ${name}.`, concentrationId: id };
+      break;
+    }
+    // concentrationEnd { tokenId }: the DM ends a creature's concentration
+    case "concentrationEnd": {
+      const t = state.tokens.find(t => t.id === a.tokenId); if (!t) throw Error("That token is no longer on the map.");
+      const rec = concentrationEnd(effectTarget(t), "the DM ended it");
+      reply = { message: rec ? `${t.name} is no longer concentrating on ${rec.name}.` : `${t.name} is not concentrating.` }; break;
+    }
+    // concentrationSave { tokenId, saveId?, passed? | bonus? }: the DM answers a concentration save (the oldest one without
+    // saveId): passed as rolled at the table, or rolled here with the Constitution save bonus typed, under the token's
+    // conditions and effects
+    case "concentrationSave": {
+      const t = state.tokens.find(t => t.id === a.tokenId); if (!t) throw Error("That token is no longer on the map.");
+      const rec = concentrationTable().by[effectTarget(t)];
+      if (!rec) { reply = { message: `${t.name} is not concentrating.` }; break; }
+      const sv = a.saveId == null ? rec.saves[0] : rec.saves.find(x => x.id === a.saveId);
+      if (!sv) { reply = { message: "That save has already been answered." }; break; }
+      let passed, detail;
+      if (typeof a.passed === "boolean") { passed = a.passed; detail = "as the DM recorded it"; }
+      else {
+        const bonus = a.bonus == null ? 0 : Number(a.bonus);
+        if (!Number.isInteger(bonus) || bonus < -20 || bonus > 30) throw Error("The Constitution save bonus is a whole number from -20 to 30.");
+        const rules = conditionRoll("save", "con", t, null, null), r = roll(withBonus("1d20" + effectSign(bonus), rules.bonus), rules.mode);
+        if (rules.autoFail) r.autoFail = rules.autoFail;
+        passed = !rules.autoFail && r.total >= sv.dc; detail = "rolled " + r.total;
+        chat({ who, roll: r, label: `${t.name}: Constitution save (concentration on ${rec.name}, DC ${sv.dc})`, ...(rules.why ? { why: rules.why } : {}), secret: true });
+      }
+      if (sv.request) { const q = state.encounterRolls.find(x => x.id === sv.request); if (q && q.status === "pending") q.status = "cancelled"; }
+      const out = concentrationSaved(rec.id, sv.id, passed, detail);
+      reply = { message: out === "held" ? `${t.name} keeps concentrating on ${rec.name}.` : out === "ended" ? `${t.name} loses concentration on ${rec.name}.` : "That save has already been answered." }; break;
+    }
+    // concentrationShow { tokenId, visibility }: who is told of a creature's concentration (secret, indicator, named)
+    case "concentrationShow": {
+      const t = state.tokens.find(t => t.id === a.tokenId); if (!t) throw Error("That token is no longer on the map.");
+      if (!concentrationEngine().VISIBILITY.includes(a.visibility)) throw Error("visibility is secret, indicator or named.");
+      const fx = state.effects, k = effectTarget(t), rec = fx && fx.concentration && fx.concentration.by[k];
+      if (!rec) { reply = { message: `${t.name} is not concentrating.` }; break; }
+      if (rec.visibility === a.visibility) { reply = { message: "Nothing changed." }; break; }
+      fx.concentration = { ...fx.concentration, by: { ...fx.concentration.by, [k]: { ...rec, visibility: a.visibility } } };
+      if (a.visibility === "secret" && Array.isArray(t.conds)) t.conds = t.conds.filter(c => c !== "concentrating");
+      else if (rec.visibility === "secret" || a.visibility === "named") { const now = fx.concentration.by[k]; concentrationSay(now, `${t.name} is concentrating on ${now.name}.`, `${t.name} is concentrating.`); }
+      reply = { message: { secret: `${t.name}'s concentration is now secret: only the DM is told of it.`, indicator: `Players who can see ${t.name} see that it concentrates; only its own player sees on what.`, named: `Players who can see ${t.name} see that it concentrates on ${rec.name}.` }[a.visibility] }; break;
     }
     default: throw refusal(400, "UNKNOWN_ACTION", "That is not an action this table knows."); // nothing has changed yet
   }
@@ -2787,7 +3111,7 @@ const DM_ACTIONS = new Set(["map", "room", "team", "teamsImport", "pinAdd", "pin
   "encounterRequest", "encounterCancel", "encounterHP", "grid", "gridStyle", "kick", "levelUp", "expedition", "embark",
   "lairGroupOpen", "encounter", "initRoll", "initAsk", "initFill", "initAdd", "initSet", "initRemove", "initNext", "initPrev",
   "initEnd", "removeDefeated", "campaignReset", "forgetExploration", "revealAreaAdd", "revealAreaRemove", "revealAreasClear",
-  "campaign", "progress", "effectApply", "effectRemove", "effectEvent", "effectSecret"]);
+  "campaign", "progress", "effectApply", "effectRemove", "effectEvent", "effectSecret", "concentrationStart", "concentrationEnd", "concentrationSave", "concentrationShow"]);
 // A refusal the sender is answered with as {"error":{"code","message"}} and the given status; nothing has changed.
 function refusal(status, code, message) { const e = Error(message); e.refusal = { status, code }; return e; }
 const dmRequired = () => refusal(403, "DM_REQUIRED", "Only the DM can do that.");

@@ -147,7 +147,7 @@ test("effects the tabletop cannot run, conflicts and bad requests are refused in
   await refused({ id: "x", operations: [{ kind: "add", stat: "ability.str", value: 2 }] }, /does not apply "add ability.str" in play yet/);
   await refused({ id: "x", operations: [{ kind: "defense", damage: "fire", mode: "resistance" }] }, /does not apply "defense fire"/);
   await refused({ id: "x", resource: { max: 1, recovery: "long-rest" }, operations: [{ kind: "add", stat: "ac", value: 1 }] }, /limited uses/);
-  await refused({ id: "x", duration: { kind: "event", event: "concentration-end" }, operations: [{ kind: "add", stat: "ac", value: 1 }] }, /end of concentration/);
+  await refused({ id: "x", duration: { kind: "event", event: "unequip" }, operations: [{ kind: "add", stat: "ac", value: 1 }] }, /unequipping/);
   await refused({ id: "x", operations: [{ kind: "script", code: "x" }] }, /not an effect the tabletop can use/);
   // one operation the tabletop cannot run refuses the whole effect, with the ones it can
   await refused({ id: "mixed", operations: [{ kind: "add", stat: "ac", value: 1 }, { kind: "add", stat: "damage", value: 2 }] }, /does not apply "add damage"/);

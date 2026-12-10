@@ -3223,6 +3223,18 @@
           },
           {
             "$ref": "#/components/schemas/Action_effectSecret"
+          },
+          {
+            "$ref": "#/components/schemas/Action_concentrationStart"
+          },
+          {
+            "$ref": "#/components/schemas/Action_concentrationEnd"
+          },
+          {
+            "$ref": "#/components/schemas/Action_concentrationSave"
+          },
+          {
+            "$ref": "#/components/schemas/Action_concentrationShow"
           }
         ],
         "discriminator": {
@@ -3301,7 +3313,11 @@
             "effectApply": "#/components/schemas/Action_effectApply",
             "effectRemove": "#/components/schemas/Action_effectRemove",
             "effectEvent": "#/components/schemas/Action_effectEvent",
-            "effectSecret": "#/components/schemas/Action_effectSecret"
+            "effectSecret": "#/components/schemas/Action_effectSecret",
+            "concentrationStart": "#/components/schemas/Action_concentrationStart",
+            "concentrationEnd": "#/components/schemas/Action_concentrationEnd",
+            "concentrationSave": "#/components/schemas/Action_concentrationSave",
+            "concentrationShow": "#/components/schemas/Action_concentrationShow"
           }
         }
       },
@@ -5334,7 +5350,7 @@
       },
       "Action_effectApply": {
         "title": "effectApply",
-        "description": "Puts an active effect on a token: for some rounds of that room's initiative, until an event, or until taken off. Stacking (cumulative, unique, replace) is by target and group; a repeated instanceId changes nothing. Announced in chat (to the DM only for a hidden token or secret).\n\nWho: DM.\n\nReply: 200 `{message}`; 400 unknown token, bad or unsupported effect, conflict, limit; non-DM 403 `DM_REQUIRED`.",
+        "description": "Puts an active effect on a token: for some rounds of that room's initiative, until the start or end of its source's or target's next turn, until an event, or until taken off. Stacking (cumulative, unique, replace) is by target and group; a repeated instanceId changes nothing (checked first, so a repeated request never starts a casting again). With `concentration` the effect is held by its source token's concentration: `new` starts a new casting (the source's other one ends, with every effect it holds), the id of the source's casting now adds one more target. Announced in chat (to the DM only for a hidden token or secret).\n\nWho: DM.\n\nReply: 200 `{message}`; 400 unknown token, bad or unsupported effect, conflict, limit, a turn of the source's with the DM as source, concentration without a source token or for a casting that is not the source's now; non-DM 403 `DM_REQUIRED`.",
         "allOf": [
           {
             "$ref": "#/components/schemas/ActionCommon"
@@ -5350,7 +5366,7 @@
           },
           "effect": {
             "type": "object",
-            "description": "An effect definition (engine/effects.js). In play: roll-mode on any roll; add to attack, saves, abilityChecks, initiative, ac or speed; set, minimum or maximum on ac or speed. Limited uses, concentration-end and unequip events are refused.",
+            "description": "An effect definition (engine/effects.js). In play: roll-mode on any roll; add to attack, saves, abilityChecks, initiative, ac or speed; set, minimum or maximum on ac or speed. Limited uses and the unequip event are refused.",
             "required": [
               "id",
               "operations"
@@ -5384,7 +5400,8 @@
                     "enum": [
                       "permanent",
                       "rounds",
-                      "event"
+                      "event",
+                      "turn"
                     ]
                   },
                   "rounds": {
@@ -5399,8 +5416,23 @@
                       "encounter-end",
                       "death",
                       "campaign-end",
-                      "dismiss"
+                      "dismiss",
+                      "concentration-end"
                     ]
+                  },
+                  "at": {
+                    "enum": [
+                      "start",
+                      "end"
+                    ],
+                    "description": "turn: the start or the end of the creature's next turn (the first turn of it that begins after the effect is put on)."
+                  },
+                  "of": {
+                    "enum": [
+                      "source",
+                      "target"
+                    ],
+                    "description": "turn: whose turn: the source token's (never the DM) or the target's."
                   }
                 }
               },
@@ -5413,7 +5445,8 @@
                     "encounter-end",
                     "death",
                     "campaign-end",
-                    "dismiss"
+                    "dismiss",
+                    "concentration-end"
                   ]
                 }
               },
@@ -5478,6 +5511,15 @@
           },
           "secret": {
             "type": "boolean"
+          },
+          "concentration": {
+            "type": "string",
+            "description": "`new`, or the id of the source token's casting now (see the DM's `effects.concentration`). Needs `sourceId`."
+          },
+          "concentrationId": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,119}$",
+            "description": "With `new`: the id of the new casting (made by the server when left out)."
           }
         },
         "required": [
@@ -5569,6 +5611,139 @@
           "type",
           "instanceId",
           "secret"
+        ],
+        "x-who": "DM",
+        "x-dm-only": true
+      },
+      "Action_concentrationStart": {
+        "title": "concentrationStart",
+        "description": "A creature starts concentrating on a spell (a new casting): whatever it concentrated on before ends, with every effect it held. Announced as `visibility` says.\n\nWho: DM.\n\nReply: 200 `{message, concentrationId}`; 200 `{message}` for a `concentrationId` started before (nothing changes); 400 unknown token, no name, bad visibility or id; non-DM 403 `DM_REQUIRED`.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "concentrationStart"
+          },
+          "tokenId": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 60
+          },
+          "concentrationId": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,119}$"
+          },
+          "visibility": {
+            "enum": [
+              "secret",
+              "indicator",
+              "named"
+            ],
+            "description": "secret: the DM alone. indicator (default): others who can see the token see the concentrating chip; the spell's name goes to the creature's own player. named: the name too."
+          }
+        },
+        "required": [
+          "type",
+          "tokenId",
+          "name"
+        ],
+        "x-who": "DM",
+        "x-dm-only": true
+      },
+      "Action_concentrationEnd": {
+        "title": "concentrationEnd",
+        "description": "Ends a creature's concentration: every effect it holds comes off every target, its effects that end with its concentration end, saves still asked for are cancelled and the concentrating chip comes off.\n\nWho: DM.\n\nReply: 200 `{message}`; 400 unknown token; non-DM 403 `DM_REQUIRED`.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "concentrationEnd"
+          },
+          "tokenId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "tokenId"
+        ],
+        "x-who": "DM",
+        "x-dm-only": true
+      },
+      "Action_concentrationSave": {
+        "title": "concentrationSave",
+        "description": "Answers a Constitution save that damage asked of a concentrating creature (the oldest without `saveId`): `passed` as rolled at the table, or rolled by the server as 1d20 + `bonus` under the token's conditions and effects against the save's DC (max(10, half the damage)). A failure ends the concentration; a save for a casting that has ended changes nothing.\n\nWho: DM.\n\nReply: 200 `{message}`; 400 unknown token or a bonus outside -20 to 30; non-DM 403 `DM_REQUIRED`.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "concentrationSave"
+          },
+          "tokenId": {
+            "type": "string"
+          },
+          "saveId": {
+            "type": "string"
+          },
+          "passed": {
+            "type": "boolean"
+          },
+          "bonus": {
+            "type": "integer",
+            "minimum": -20,
+            "maximum": 30
+          }
+        },
+        "required": [
+          "type",
+          "tokenId"
+        ],
+        "x-who": "DM",
+        "x-dm-only": true
+      },
+      "Action_concentrationShow": {
+        "title": "concentrationShow",
+        "description": "Sets who is told of a creature's concentration.\n\nWho: DM.\n\nReply: 200 `{message}`; 400 unknown token or visibility; non-DM 403 `DM_REQUIRED`.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "concentrationShow"
+          },
+          "tokenId": {
+            "type": "string"
+          },
+          "visibility": {
+            "enum": [
+              "secret",
+              "indicator",
+              "named"
+            ],
+            "description": "secret: the DM alone. indicator (default): others who can see the token see the concentrating chip; the spell's name goes to the creature's own player. named: the name too."
+          }
+        },
+        "required": [
+          "type",
+          "tokenId",
+          "visibility"
         ],
         "x-who": "DM",
         "x-dm-only": true

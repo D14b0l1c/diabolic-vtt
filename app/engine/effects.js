@@ -28,8 +28,10 @@ function normalizeDefinition(d){
  record(d);
  const stack=choice(d.stack??"cumulative",["cumulative","unique","replace"]);
  const duration=record(d.duration??{kind:"permanent"});
- const kind=choice(duration.kind,["permanent","rounds","event"]);
- const normalizedDuration=kind==="rounds"?{kind,rounds:int(duration.rounds,1,10000)}:kind==="event"?{kind,event:choice(duration.event,EVENTS)}:{kind};
+ const kind=choice(duration.kind,["permanent","rounds","event","turn"]);
+ // turn: until the start or the end of the next turn of the effect's source or target (see processTurn)
+ const normalizedDuration=kind==="rounds"?{kind,rounds:int(duration.rounds,1,10000)}:kind==="event"?{kind,event:choice(duration.event,EVENTS)}
+  :kind==="turn"?{kind,at:choice(duration.at,["start","end"]),of:choice(duration.of,["source","target"])}:{kind};
  const resource=d.resource==null?null:{max:int(d.resource.max,1,1000),recovery:choice(d.resource.recovery,["short-rest","long-rest","encounter-end","never"])};
  const operations=list(d.operations).map(normalizeOperation);
  if(!operations.length)throw new RangeError("No effect operations");
@@ -46,10 +48,13 @@ function normalizeNote(n){
  if(n.secret!=null){if(typeof n.secret!=="boolean")throw new TypeError("Invalid note");if(n.secret)out.secret=true;}
  return out;
 }
-function applyEffect(ledger,definition,{instanceId,targetId,sourceId,round=0,clock,note}){
+// link (optional): the id of what holds the instance (a concentration, concentration-2014.js); removeLinked takes every
+// instance it holds off. A turn-timed instance keeps turnOf, the creature (its source or target id) whose turn ends it.
+function applyEffect(ledger,definition,{instanceId,targetId,sourceId,round=0,clock,note,link}){
  const d=normalizeDefinition(definition);
- id(instanceId);id(targetId);id(sourceId);int(round,0,100000000);if(clock!=null)id(clock);
- const extra={...(clock!=null?{clock,appliedAt:round}:{}),...(note!=null?{note:normalizeNote(note)}:{})};
+ id(instanceId);id(targetId);id(sourceId);int(round,0,100000000);if(clock!=null)id(clock);if(link!=null)id(link);
+ const extra={...(clock!=null?{clock,appliedAt:round}:{}),...(note!=null?{note:normalizeNote(note)}:{}),...(link!=null?{link}:{}),
+  ...(d.duration.kind==="turn"?{turnOf:d.duration.of==="source"?sourceId:targetId}:{})};
  if(ledger.seen.includes(instanceId))return {ledger,status:"duplicate",replaced:[]};
  const matches=e=>e.targetId===targetId&&e.definition.group===d.group;
  if(d.stack==="unique"&&ledger.effects.some(matches))return {ledger:{...ledger,seen:[...ledger.seen,instanceId]},status:"blocked",replaced:[]};
@@ -84,6 +89,28 @@ function processEvent(ledger,{event,targetId,sourceId}){
   effects.push(refresh?{...e,remaining:d.resource.max}:e);
  }
  return {...ledger,effects};
+}
+// A creature's turn starts or ends (creature: the ledger id whose turn it is). "start" instances of that creature's turn end
+// at the start of its next turn; "end" instances are armed when one of its turns starts after they were put on and end at
+// the end of that turn, so one put on during the creature's own turn lasts through its following turn ("until the end of
+// your next turn"). The caller fires each start and end once (the server never fires one twice when the initiative tracker
+// is stepped back). Answers { ledger, expired: [instances] }.
+function processTurn(ledger,{creature,at}){
+ id(creature);choice(at,["start","end"]);
+ const effects=[],expired=[];
+ for(const e of ledger.effects){
+  const d=e.definition.duration;
+  if(d.kind!=="turn"||e.turnOf!==creature){effects.push(e);continue;}
+  if(at==="start"&&d.at==="start"){expired.push(e);continue;}
+  if(at==="end"&&d.at==="end"&&e.armed){expired.push(e);continue;}
+  effects.push(at==="start"&&d.at==="end"&&!e.armed?{...e,armed:true}:e);
+ }
+ return {ledger:{...ledger,effects},expired};
+}
+// Every instance a link holds (a concentration) taken off. Answers { ledger, removed: [instances] }.
+function removeLinked(ledger,link){
+ id(link);const removed=ledger.effects.filter(e=>e.link===link);
+ return {ledger:{...ledger,effects:ledger.effects.filter(e=>e.link!==link)},removed};
 }
 function removeEffect(ledger,instanceId){id(instanceId);return {...ledger,effects:ledger.effects.filter(e=>e.instanceId!==instanceId)};}
 function spendUse(ledger,instanceId){
@@ -159,9 +186,15 @@ function restoreLedger(raw){
    const out={instanceId:e.instanceId,targetId:e.targetId,sourceId:e.sourceId,definition,expiresAt,remaining};
    if(e.clock!=null){out.clock=id(e.clock);out.appliedAt=int(e.appliedAt,0,100000000);}
    if(e.note!=null)out.note=normalizeNote(e.note);
+   if(e.link!=null)out.link=id(e.link);
+   if(definition.duration.kind==="turn"){
+    out.turnOf=id(e.turnOf);
+    if(out.turnOf!==(definition.duration.of==="source"?out.sourceId:out.targetId))throw new RangeError("The turn does not match the duration");
+    if(e.armed===true)out.armed=true;
+   }
    effects.push(out);if(!seen.includes(out.instanceId))seen.push(out.instanceId);
   }catch(err){dropped.push("effect "+(i+1)+": "+err.message);}
  }
  return {ledger:{version:1,effects,seen},dropped};
 }
-module.exports={createLedger,normalizeDefinition,applyEffect,advanceRound,rebase,processEvent,removeEffect,spendUse,summarizeEffects,applyStat,rollEffects,restoreLedger,EVENTS,STATS,ROLLS};
+module.exports={createLedger,normalizeDefinition,applyEffect,advanceRound,rebase,processEvent,processTurn,removeLinked,removeEffect,spendUse,summarizeEffects,applyStat,rollEffects,restoreLedger,EVENTS,STATS,ROLLS};

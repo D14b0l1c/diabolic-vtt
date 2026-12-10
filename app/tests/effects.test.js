@@ -131,3 +131,33 @@ test("restoreLedger: a saved ledger is checked instance by instance; what fails 
  assert.equal(E.restoreLedger([]).dropped.length,1);
  assert.equal(apply(ledger,def(),"gone").status,"duplicate");
 });
+test("turn-timed instances end at the start or the end of the named creature's next turn",()=>{
+ const E=require("../engine/effects");
+ const turn=(at,of)=>({id:"t-"+at+"-"+of,operations:[{kind:"add",stat:"ac",value:1}],duration:{kind:"turn",at,of}});
+ let l=createLedger();
+ l=applyEffect(l,turn("start","source"),{instanceId:"a",targetId:"hero",sourceId:"mage"}).ledger;
+ l=applyEffect(l,turn("end","target"),{instanceId:"b",targetId:"hero",sourceId:"mage"}).ledger;
+ assert.deepEqual(l.effects.map(e=>e.turnOf),["mage","hero"]);
+ assert.throws(()=>normalizeDefinition(turn("middle","source")),/Unsupported value/);
+ assert.throws(()=>normalizeDefinition(turn("start","caster")),/Unsupported value/);
+ // the end of the hero's turn in progress does not end "b": its next turn has not started yet
+ let r=E.processTurn(l,{creature:"hero",at:"end"});assert.deepEqual(r.expired,[]);l=r.ledger;
+ r=E.processTurn(l,{creature:"mage",at:"start"});assert.deepEqual(r.expired.map(e=>e.instanceId),["a"]);l=r.ledger;
+ r=E.processTurn(l,{creature:"hero",at:"start"});assert.deepEqual(r.expired,[]);assert.equal(r.ledger.effects[0].armed,true);l=r.ledger;
+ r=E.processTurn(l,{creature:"hero",at:"end"});assert.deepEqual(r.expired.map(e=>e.instanceId),["b"]);assert.deepEqual(r.ledger.effects,[]);
+ // saved and read back: the turn and the arming come back; a turn that does not match its duration is left out
+ const saved=JSON.parse(JSON.stringify(E.processTurn(applyEffect(createLedger(),turn("end","target"),{instanceId:"c",targetId:"hero",sourceId:"dm"}).ledger,{creature:"hero",at:"start"}).ledger));
+ assert.deepEqual(E.restoreLedger(saved).ledger.effects.map(e=>[e.turnOf,e.armed]),[["hero",true]]);
+ saved.effects[0].turnOf="someone-else";
+ assert.equal(E.restoreLedger(saved).dropped.length,1);
+});
+test("linked instances are taken off together, on every target, and the link is kept when saved",()=>{
+ const E=require("../engine/effects");
+ let l=createLedger();
+ for(const [i,t] of [["b1","hero"],["b2","friend"]])l=applyEffect(l,def({id:"bless"}),{instanceId:i,targetId:t,sourceId:"cleric",link:"conc-1"}).ledger;
+ l=applyEffect(l,def({id:"other"}),{instanceId:"o",targetId:"hero",sourceId:"cleric"}).ledger;
+ assert.deepEqual(E.restoreLedger(JSON.parse(JSON.stringify(l))).ledger.effects.map(e=>e.link??null),["conc-1","conc-1",null]);
+ const r=E.removeLinked(l,"conc-1");
+ assert.deepEqual([r.removed.map(e=>e.instanceId),r.ledger.effects.map(e=>e.instanceId)],[["b1","b2"],["o"]]);
+ assert.throws(()=>applyEffect(l,def(),{instanceId:"x",targetId:"hero",sourceId:"cleric",link:"<bad>"}),/Invalid identifier/);
+});
