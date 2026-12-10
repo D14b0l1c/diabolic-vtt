@@ -203,7 +203,7 @@
       </fieldset>
       <button id="setOnline" class="mini dm-only" type="button">Manage players (Online)</button>
     </details>
-    <div class="room">Room: <b id="roomName"></b> <span id="clock"></span></div>
+    <div class="room">Room: <b id="roomName"></b> <span id="clock"></span> <span id="sessionStatus"></span> <button id="thisRoomNotes" class="mini dm-only" title="Open the Scene panel at this room's notes" hidden>This room notes</button></div>
     <nav id="tabs">
       <button data-tab="party"><span class="dm-only">Characters</span><span class="player-only">My hero</span></button>
       <button data-tab="map" class="dm-only">Map</button>
@@ -218,6 +218,8 @@
       <section id="myHero" class="player-only"></section>
       <!-- read only, while initiative runs in the hero's room (combat-tab.js) -->
       <section id="playerCombat" class="player-only" aria-label="Combat" hidden></section>
+      <section id="playerCampaign" class="player-only" hidden></section>
+      <section id="playerJournal" class="player-only" hidden></section>
       <section class="player-only" id="howTo">
         <details>
           <summary><b>New to the game? Start here</b></summary>
@@ -653,6 +655,10 @@
 <script src="story.js"></script>
 <script src="player.js"></script>
 <script src="lookup-index.js"></script>
+<script src="token-quick-actions.js"></script>
+<script src="player-campaign.js"></script>
+<script src="session-status.js"></script>
+<script src="player-journal.js"></script>
 <script src="lookup.js"></script>
 <script src="encounter-controls.js"></script>
 <script src="room-check-controls.js"></script>

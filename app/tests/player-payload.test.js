@@ -336,3 +336,45 @@ test("a hero saved long ago under such an id still has a plain group number and 
   assert.match(chat, /Group 1 → door \d+, Group 2 → door \d+/);
   assert.ok(!/undefined|function|\[object/.test(chat), chat);
 });
+
+// ---------- the player's Campaign block ----------
+// The Storyline note's clue table as the campaign writes it: the bold words of "Clue discovered" are the title, "What it
+// reveals" is the DM's. A row without bold words has no title of its own.
+const STORYLINE = "# Storyline\n\n### Alistair clues (one per milestone)\n| Milestone | Clue discovered | What it reveals |\n|---|---|---|\n" +
+  "| 1st | A **family portrait** with a brass plate: *The Drevans*. | SECRET-REVEAL-ONE |\n| 2nd | A **diary page**: \"SECRET-QUOTE-TWO\" | SECRET-REVEAL-TWO |\n" +
+  "| 3rd | A **contract signed in blood** | SECRET-REVEAL-THREE |\n| 4th | dying words, no title here | SECRET-REVEAL-FOUR |\n| 5th | A **note tucked into the clock** | SECRET-REVEAL-FIVE |\n\n### Clue delivery (DM only)\n| 9 | **not a clue** | x |\n";
+
+test("a player's campaign: the round, the Essence count and the titles of revealed clues only; never trust, which Essences or an unrevealed clue", async t => {
+  const f = await fixture(t);
+  fs.mkdirSync(path.join(f.data, "..", "content", "Story & Rules"), { recursive: true });
+  fs.writeFileSync(path.join(f.data, "..", "content", "Story & Rules", "Storyline.md"), STORYLINE);
+  await f.dm({ type: "sheet", owner: "Player one", sheet: sheet("hero-001", "Brave Hero") });
+  const player = await f.screen("player", "Player one"), dm = await f.screen("dm", "Test DM");
+  assert.deepEqual(player.state().campaign, { round: 0, essenceCount: 0, revealedClues: [] });
+  // the DM bottles two Essences, reveals clues 2 and 4, sets a secret trust and moves the clock: the block follows the update
+  const next = player.next("state");
+  await f.dm({ type: "campaign", essences: ["Essence of Secret Dread", "Essence of Hidden Rot"], clues: [false, true, false, true, false], trust: 7, round: 3 });
+  const c = (await next).state.campaign;
+  assert.deepEqual(c, { round: 3, essenceCount: 2, revealedClues: [{ n: 2, title: "Diary page" }, { n: 4, title: "Clue 4" }] });
+  const dmCampaign = dm.state().campaign;
+  assert.equal(dmCampaign.trust, 7); assert.deepEqual(dmCampaign.clues, [false, true, false, true, false]);
+  // nothing else of the clue table, the tracker or the die reaches the player's screen, in any message
+  for (const bit of ["SECRET-", "family portrait", "Family portrait", "contract signed", "note tucked", "not a clue", "Secret Dread", "Hidden Rot", "\"trust\"", "essenceHigh", "lockL", "\"clues\"", "\"doors\""])
+    assert.ok(!player.raw.includes(bit), bit);
+  // a newly revealed clue arrives with its title; a clue taken back is gone again
+  const more = player.next("state");
+  await f.dm({ type: "campaign", clues: [true, false, false, true, true] });
+  assert.deepEqual((await more).state.campaign.revealedClues, [{ n: 1, title: "Family portrait" }, { n: 4, title: "Clue 4" }, { n: 5, title: "Note tucked into the clock" }]);
+  assert.ok(!player.raw.includes("SECRET-") && !player.raw.includes("Contract signed"));
+  // a player cannot change the campaign
+  await f.as("Player one", { type: "campaign", clues: [true, true, true, true, true], round: 9 });
+  const after = (await f.hello("player", "Player one")).state.campaign;
+  assert.equal(after.round, 3); assert.equal(after.revealedClues.length, 3);
+});
+
+test("without a Storyline note a revealed clue is only numbered", async t => {
+  const f = await fixture(t);
+  await f.dm({ type: "campaign", clues: [true, false, true, false, false], essences: ["Essence of A"] });
+  const raw = (await f.hello("player", "Player one")).raw, c = JSON.parse(raw).state.campaign;
+  assert.deepEqual(c, { round: 0, essenceCount: 1, revealedClues: [{ n: 1, title: "Clue 1" }, { n: 3, title: "Clue 3" }] });
+});

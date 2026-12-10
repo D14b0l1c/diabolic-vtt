@@ -291,8 +291,8 @@ function saveRow(a, i, f) {
 // The derived bonus the server stored with a sheet made with the guided builder (client/hero-cues.js); null on any other sheet.
 const storedBonus = (s, kind, arg) => (s.build && typeof HeroCues !== "undefined" ? HeroCues.derivedBonus(s, kind, arg) : null);
 // value of anything rollable
-function bonus(key) {
-  const s = cur, p = prof(s), [kind, arg] = key.split(":");
+function bonus(key, s = cur) {
+  const p = prof(s), [kind, arg] = key.split(":");
   // a built sheet: the derived bonus. Worked out in the page once the builder's lists are loaded, so a number typed a moment
   // ago already counts; until then the one stored with the sheet.
   const built = (s.build && typeof Builder !== "undefined" ? Builder.bonus(s, kind, arg) : null) ?? storedBonus(s, kind, arg);
@@ -304,6 +304,25 @@ function bonus(key) {
   if (kind === "spell") return s.spellAbil ? p + mod(s.abil[s.spellAbil]) : 0;
   if (kind === "atk") return s.attacks[arg].hit;
   return 0;
+}
+// The roll one of the sheet's buttons posts for sheet s: { type: "roll", expr, adv, label }. { error, bad }: there is no roll,
+// and why. null: nothing to roll (an attack row without damage dice). The sheet and the quick actions on a hero's token card
+// (token-quick-actions.js) both post what this returns, so a roll reads the same in the chat from either place.
+function sheetRoll(s, key, advantage = "") {
+  const [kind, arg] = key.split(":");
+  const info = kind === "dmg" || kind === "atk" ? HeroCues.attackInfo(s.attacks[arg]) : null; // the row's dice, and its saving throw if it has one
+  const names = { abil: n => ABILS.find(a => a[0] === n)[1] + " check", save: n => ABILS.find(a => a[0] === n)[1] + " save",
+    skill: n => n, init: () => "Initiative", spell: () => "Spell attack", atk: i => (s.attacks[i].name || "Attack") + " to hit",
+    dmg: i => (s.attacks[i].name || "Attack") + " damage" + (info.save ? ` (${info.type ? info.type + "; " : ""}${HeroCues.saveText(info.save)})` : ""), death: () => "Death save" };
+  if (kind === "atk" && info.save) return { error: `No attack roll: the target rolls a ${HeroCues.saveText(info.save)}.` };
+  let expr = "1d20" + sg(bonus(key, s)), a = advantage;
+  if (kind === "dmg") { expr = info.expr; a = ""; }
+  if (kind === "death") { // only at 0 health
+    if (!HeroCues.canDeathSave(s)) return { error: "Death saves are only rolled at 0 HP.", bad: true };
+    expr = "1d20";
+  }
+  if (!expr) return null;
+  return { type: "roll", expr, adv: a, label: `${s.name}: ${names[kind](arg)}` };
 }
 function computed() {
   const s = cur; if (!s) return;
@@ -421,20 +440,9 @@ $("#sheetBody").addEventListener("click", async e => {
   // a section button: only what is shown changes; the form is not drawn again, so nothing typed is lost
   if (t.dataset.secPick && typeof SheetSections === "object") return SheetSections.show($("#sheetBody"), SheetSections.remember(localStorage, s.id, t.dataset.secPick));
   if (t.dataset.roll) {
-    const [kind, arg] = t.dataset.roll.split(":");
-    const info = kind === "dmg" || kind === "atk" ? HeroCues.attackInfo(s.attacks[arg]) : null; // the row's dice, and its saving throw if it has one
-    const names = { abil: n => ABILS.find(a => a[0] === n)[1] + " check", save: n => ABILS.find(a => a[0] === n)[1] + " save",
-      skill: n => n, init: () => "Initiative", spell: () => "Spell attack", atk: i => (s.attacks[i].name || "Attack") + " to hit",
-      dmg: i => (s.attacks[i].name || "Attack") + " damage" + (info.save ? ` (${info.type ? info.type + "; " : ""}${HeroCues.saveText(info.save)})` : ""), death: () => "Death save" };
-    if (kind === "atk" && info.save) return toast(`No attack roll: the target rolls a ${HeroCues.saveText(info.save)}.`);
-    let expr = "1d20" + sg(bonus(t.dataset.roll)), a = adv;
-    if (kind === "dmg") { expr = info.expr; a = ""; }
-    if (kind === "death") { // only at 0 health, for the sheet that is open
-      if (!HeroCues.canDeathSave(s)) return toast("Death saves are only rolled at 0 HP.", "bad");
-      expr = "1d20";
-    }
-    if (!expr) return;
-    return send({ type: "roll", expr, adv: a, label: `${s.name}: ${names[kind](arg)}` });
+    const r = sheetRoll(s, t.dataset.roll, adv);
+    if (r && r.error) return r.bad ? toast(r.error, "bad") : toast(r.error);
+    return r ? send(r) : undefined;
   }
   if (!canEdit(s)) return;
   if (typeof Builder !== "undefined" && Builder.sheetClick(t, s)) return;

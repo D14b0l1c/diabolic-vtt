@@ -313,3 +313,71 @@ test("a player's view grows by the pins it is sent and by nothing when there are
   assert.equal(JSON.stringify(rest), before[0], "Player One: the one pin and nothing else is new");
   assert.equal(JSON.stringify(two.state()), before[1], "a player with no pin to see is sent exactly what it was sent before");
 });
+
+// ---------- the player's Journal (client/player-journal.js) ----------
+const journal = screen => (screen.state().journal || {}).pins || [];
+test("the Journal: shown pins of the other rooms a hero has visited; never a hidden pin, a room not visited, or anything for the DM", async t => {
+  const f = await fixture(t);
+  const { one, two, table } = await f.players();
+  const there = await add(f, pin(RIGHT, "Other room pin", { note: "Read me later" }), OTHER);
+  await add(f, pin(LEFT, "SECRET-OTHER-TITLE", { note: "SECRET-OTHER-NOTE", shown: false }), OTHER);
+  await f.sync(one, two, table);
+  for (const s of [one, two, table]) { assert.equal("journal" in s.state(), false, s.name); assert.equal(s.raw.includes("Other room pin"), false, s.name + ": nobody has been there"); }
+  // Hero A goes to the other room and comes back: the pin stays in Player One's journal, with its room, title and note only
+  await f.dm({ type: "room", id: ONE, url: OTHER });
+  await until("Player One is in the other room", () => titles(one, OTHER).length === 1);
+  assert.equal("journal" in one.state(), false, "the room the hero is in is in its pins, not repeated in the journal");
+  await f.dm({ type: "room", id: ONE, url: HALL });
+  await until("Player One is back in the hall", () => !(one.state().pins || {})[OTHER] && journal(one).length === 1);
+  assert.deepEqual(journal(one), [{ map: OTHER, title: there.title, note: there.note }]);
+  await f.sync(two, table);
+  assert.equal("journal" in two.state(), false, "Hero B has never been there");
+  assert.deepEqual(journal(table), [{ map: OTHER, title: there.title, note: there.note }], "a screen with no hero: where any hero has been");
+  assert.equal("journal" in f.watcher.state(), false, "the DM has every pin already");
+  for (const s of [one, two, table]) for (const word of ["SECRET-", '"shown"']) assert.equal(s.raw.includes(word), false, s.name + " was sent " + word);
+  assert.equal(two.raw.includes(there.id), false, "the journal carries no pin id");
+  // hidden by the DM afterwards: gone from the journal, not sent as hidden
+  assert.deepEqual(await f.action({ type: "pinUpdate", map: OTHER, id: there.id, changes: { shown: false } }), [204, ""]);
+  await f.sync(one, table);
+  assert.equal("journal" in one.state(), false); assert.equal("journal" in table.state(), false);
+  // a new campaign forgets the visits
+  assert.deepEqual(await f.action({ type: "pinUpdate", map: OTHER, id: there.id, changes: { shown: true } }), [204, ""]);
+  await f.sync(one);
+  assert.equal(journal(one).length, 1);
+  await f.dm({ type: "campaignReset" });
+  await f.sync(one, table);
+  assert.equal("journal" in one.state(), false); assert.equal("journal" in table.state(), false);
+});
+
+test("the Journal of a room with vision on: only the pins on squares the hero explored there, with the DM's hidden areas", async t => {
+  const f = await fixture(t);
+  const { one, two } = await f.players();
+  await add(f, pin(LEFT, "Left-hand pin")); await add(f, pin(RIGHT, "Right-hand pin"));
+  await add(f, pin({ x: 0.125, y: 0.375 }, "SECRET-HALL", { shown: false }));
+  await f.sync(one, two);
+  assert.deepEqual([titles(one), titles(two)], [["Left-hand pin"], ["Right-hand pin"]]);
+  // both heroes leave the hall: each keeps in the journal what it saw there, and nothing it did not
+  await f.dm({ type: "room", id: ONE, url: OTHER }); await f.dm({ type: "room", id: "hero-00b", url: OTHER });
+  await until("both have left", () => !(one.state().pins || {})[HALL] && journal(one).length === 1 && journal(two).length === 1);
+  assert.deepEqual(journal(one).map(p => p.title), ["Left-hand pin"]);
+  assert.deepEqual(journal(two).map(p => p.title), ["Right-hand pin"]);
+  // the DM hides the left half by hand: it counts as never seen, in the journal as on the map
+  await f.dm({ type: "revealAreaAdd", map: HALL, patch: { kind: "hide", rect: { x: LEFT.x - 0.075, y: LEFT.y - 0.075, w: 0.15, h: 0.15 } } });
+  await f.sync(one, two);
+  assert.equal("journal" in one.state(), false);
+  assert.deepEqual(journal(two).map(p => p.title), ["Right-hand pin"]);
+  for (const s of [one, two]) assert.equal(s.raw.includes("SECRET-"), false, s.name);
+});
+
+test("the maps each hero has been in are saved with the game and kept for heroes only", async t => {
+  const f = await fixture(t);
+  await f.players();
+  await f.dm({ type: "room", id: ONE, url: OTHER });
+  await f.sync(f.watcher);
+  const saved = await f.saved();
+  assert.deepEqual(saved.visited[ONE], [HALL, OTHER]);
+  assert.deepEqual(Object.keys(saved.visited).sort(), [ONE, "hero-00b"]);
+  await f.dm({ type: "sheetDelete", id: "hero-00b" });
+  await f.sync(f.watcher);
+  assert.deepEqual(Object.keys((await f.saved()).visited), [ONE], "a deleted hero's visits are forgotten");
+});
