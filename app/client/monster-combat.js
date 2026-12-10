@@ -19,6 +19,15 @@ function mcHeroAC(){const h=(state.sheets||[]).find(s=>s.id===$("#mcHero").value
 // What the Roll button sends for the AC: the mode, and the AC typed unless the sheet's is used.
 function mcACRequest(mode,typed){return mode==="base"||mode==="final"?{acMode:mode,ac:Number(typed)}:{acMode:"sheet"};}
 let mcAbilityKey="";
+// The attacker starts on the monster whose turn it is (state.init[room]: order, turn, round; nobody is up while rolls are
+// awaited). It is chosen once per turn, so a DM's own pick stands until the turn moves on; on a hero's turn, or with no
+// fight, the list keeps its pick as before. The key names the room, round, turn and creature, so any of them changing counts.
+let mcTurnKey="";
+function mcTurnPick(it,tokens,room){
+ const cur=it&&!it.waiting&&Array.isArray(it.order)?it.order[it.turn]:null;
+ const key=cur?[room,it.round,it.turn,cur.tokenId].join("|"):"";
+ return {key,tokenId:cur&&tokens.some(t=>t.id===cur.tokenId)?cur.tokenId:null};
+}
 function renderMonsterCombat(){
  if(!isDM())return;
  const room=viewMap(), L=state.campaign?.L||1;
@@ -26,6 +35,8 @@ function renderMonsterCombat(){
  const heroes=SheetRoles.heroes(state.sheets).filter(s=>s.room===room);
  const oldHero=$("#mcHero").value;
  encounterOptions($("#mcAttacker"),tokens.map(t=>[t.id,mcAttackerLabel(t,tokens)]));
+ const turn=mcTurnPick((state.init||{})[room],tokens,room);
+ if(turn.key!==mcTurnKey){mcTurnKey=turn.key;if(turn.tokenId&&$("#mcAttacker").value!==turn.tokenId){$("#mcAttacker").value=turn.tokenId;mcAbilityKey="";}}
  encounterOptions($("#mcHero"),heroes.map(h=>[h.id,h.name]));
  if(oldHero!==$("#mcHero").value)mcHeroAC();
  const t=mcToken(), m=mcProfile(t), p=m&&profCache[m.name];
