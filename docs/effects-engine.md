@@ -6,9 +6,40 @@ The shared module app/engine/effects.js is independent of any campaign. Definiti
 
 Additive modifiers, fixed values, minimum and maximum proposals for ability scores, AC, speed, attack, damage and critical threshold; broad roll advantage/disadvantage; damage resistance/immunity/vulnerability metadata; spell, ability and condition grants. A summary returns separate categories, not final combat statistics. Final precedence, stat limits, contextual targeting and damage adjudication belong to the consuming rules engines. Contradictory fixed values or bounds fail explicitly.
 
-Instances identify a target, source, definition and unique application ID. The ledger supports cumulative, unique and replacement stacking by target and group. The incoming definition selects stacking behavior; the future catalog must enforce consistent policies within a group. Replay IDs remain recorded even after removal or a blocked application. Ledger retention, validation of persisted records and concurrency protection are later server work.
+A definition may carry a `name` for display (plain text, 1 to 60 characters); without one its `id` is shown.
 
-Round expiration is based on a caller-provided monotonically advancing round, expiring at application round plus duration. Event expiration/removal supports short rest, long rest, encounter end, death, campaign end, concentration end, unequip and dismissal. Events are dispatched per target and optionally per source. The caller is responsible for dispatching events to every affected target and implementing turn-specific timing. Resources support finite uses and recovery on a short rest, long rest, encounter end or never. Long rest also refreshes short-rest resources. Resource-limited operations are returned separately from passive modifiers; spending a use does not automatically execute an action.
+Instances identify a target, source, definition and unique application ID. The ledger supports cumulative, unique and replacement stacking by target and group. The incoming definition selects stacking behavior; the future catalog must enforce consistent policies within a group. `applyEffect` answers which instances a replacement took off (`replaced`). Replay IDs remain recorded even after removal or a blocked application. An instance may also keep a `clock` (which round counter it counts on, with `appliedAt`, the round it was put on) and a `note` (`source` and `target` names, `secret`). `restoreLedger` reads a saved ledger back, checking each instance the way `applyEffect` checks a new one and naming what it leaves out.
+
+Round expiration is based on a caller-provided monotonically advancing round, expiring at application round plus duration. With a `clock`, `advanceRound(ledger, round, clock)` expires only the instances counting on that clock, and `rebase` moves an instance to another clock with the rounds it has left. Event expiration/removal supports short rest, long rest, encounter end, death, campaign end, concentration end, unequip and dismissal. Events are dispatched per target and optionally per source. The caller is responsible for dispatching events to every affected target and implementing turn-specific timing. Resources support finite uses and recovery on a short rest, long rest, encounter end or never. Long rest also refreshes short-rest resources. Resource-limited operations are returned separately from passive modifiers; spending a use does not automatically execute an action.
+
+`applyStat(summary, stat, base)` works a number out under a summary: add, then set, then minimum and maximum. The derived sheet (build effects) and the live table (active effects) both use it. `rollEffects(ledger, target, kind)` answers what a target's passive effects do to one d20 roll: the names giving advantage and disadvantage, and the additions with their names. Initiative counts `check` and `abilityChecks` effects as well as `initiative` ones (initiative is a Dexterity check); a death save counts `save` and `saves` effects.
+
+## Active effects in play
+
+The server (`app/server.js`) keeps one ledger for the game in `state.effects`, saved with the game once an effect has been put on. A game without one is saved exactly as before, and old saved games load unchanged. Each saved instance is checked again when the game loads, at start and on a backup restore; one that fails is left out and the log says so.
+
+- **Who.** Only the DM puts effects on (`effectApply`), takes them off (`effectRemove`) and sends the events that end them (`effectEvent`). A player's request is refused with `DM_REQUIRED`. A player's screen is sent the effects on that player's own heroes and companions, unless the DM put one on in secret.
+- **Target and source.** An effect goes on a token. A token with a sheet is targeted through its sheet, so the effect stays with a hero whose token is put down again. The source is a token (`sourceId`) or the DM. The names of both are kept for when either is gone.
+- **Stacking.** As the ledger has it, by target and group: cumulative effects add up, a `unique` one is not put on while its group is there, a `replace` one takes the old one off. A request repeated with the same `instanceId` changes nothing.
+- **Rounds.** Each room counts its own rounds. The counter moves on when that room's initiative tracker reaches a round it has not reached before: stepping back and forward again does not count a round twice, and a new fight starts at round 1 again. An effect counts on the room its target stands in. A target that changes room keeps the rounds it has left and counts on its new room. An effect of N rounds put on during round R ends when round R + N begins; one put on outside a fight starts counting when a fight starts there.
+- **Events.** The end of a fight (`initEnd`) for every token in that room; a long rest on the sheet (`sheetRest`) for that hero; a short rest, a long rest, death or the end of a fight for one token from the DM (`effectEvent`); `dismiss` is the DM taking it off. A campaign reset ends every effect.
+- **Ends.** Every end is said in chat with its reason ("Haste on Hero A has ended: 2 rounds are up.") and the last 50 are kept for the DM with source, target, duration and reason. Reasons: its rounds are up, the event, replaced by another, the DM took it off, its target left the game, the campaign was reset.
+- **Announcements.** To everyone who can see the token; to the DM only when the token is hidden or the effect is secret.
+
+What an active effect changes in play, worked out each time from the ledger, never written into the sheet:
+
+| Operation | What the tabletop does |
+| --- | --- |
+| `roll-mode` on `attack`, `check`, `save`, `initiative`, `death-save` | Advantage or disadvantage on the rolls the server makes for the token (the `roll` action, monster attacks, the DM's check and save requests, initiative). They count with the conditions' and the roller's own choice, and cancel under the 2014 rules: "straight roll: advantage (effect Foresight) and disadvantage (poisoned) cancel". |
+| `add` on `attack`, `saves`, `abilityChecks`, `initiative` | Added to those rolls ("1d20+5" becomes "1d20+5+1"); the chat line says "+1 effect Bless". Initiative also counts `abilityChecks`. The initiative modifier shown in the tracker includes it. |
+| `add`, `set`, `minimum`, `maximum` on `ac` | A monster's attack on a hero uses the hero's AC under its effects. The AC the DM gives is the base the effects change; the record keeps the AC used, and `why` says "AC 14 → 16: effect Shield of Faith". |
+| `add`, `set`, `minimum`, `maximum` on `speed` | The combat movement allowance and the player's move check start from that speed; speed 0 stops a player's move with the effect named. Conditions still apply on top. |
+
+Everything else is refused when the effect is put on, with the reason, so nothing sits on a token doing nothing: ability scores, damage, critical threshold, spell attack and DC, hit point maximum, damage defenses, grants, limited uses, and the `concentration-end` and `unequip` events. Concentration and triggered effects are later work.
+
+The DM's view lists every active effect with its source, target, duration, rounds left and operations, the numbers it changes per token (`ac` and `speed` before and after, each roll's bonus and advantage), and the ended ones with their reasons. See [api.md](api.md) for the fields.
+
+Test command: `node --test app/tests/effects.test.js app/tests/active-effects-server.test.js app/tests/play-derived-numbers.test.js`.
 
 ## Conditions (app/engine/conditions-2014.js)
 
@@ -55,8 +86,8 @@ Test command: `node --test app/tests/conditions-2014.test.js app/tests/token-con
 
 The proposed Halloween candy modifiers, Essence abilities and companion powers are examples of consumers, not hardcoded definitions. The campaign decides scope, eligibility, timing, stacking and removal. Do not interpret engine defaults as approval of unresolved campaign rulings. Party-wide effects require explicit target applications and unique IDs. Equipment changes, concentration loss and death must be routed by the server.
 
-Triggered actions, extra damage dice, healing, rerolls, conditional checks, concentration ownership, daily reset policy, per-turn resources, attunement and full action execution remain future work. No campaign changes, UI, persistence or Docker integration are included. Earlier foundation branches are not yet present in the inspected main; reconcile the ability resolver with these summaries during integration.
+Triggered actions, extra damage dice, healing, rerolls, conditional checks, concentration ownership, daily reset policy, per-turn resources, attunement and full action execution remain future work. Live play keeps active effects with the saved game (see above); there are no campaign definitions and no buttons on the DM's page for them yet. Earlier foundation branches are not yet present in the inspected main; reconcile the ability resolver with these summaries during integration.
 
 References for later integration: 2014 Player's Handbook chapters 7–11, Dungeon Master's Guide chapters 7–9 and Monster Manual introduction. Public rules data should use licensed SRD 5.1 content (LICENSE-SRD.md); locally supplied books and private catalogs stay outside public commits.
 
-Test command: node --test app/tests/effects.test.js. Ten tests authored; execution not verified during branch creation.
+Test command: node --test app/tests/effects.test.js.

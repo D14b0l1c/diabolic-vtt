@@ -551,6 +551,22 @@ test("effects from the ledger: add, set, minimum, maximum and roll modes",()=>{
  s=derive({...b,effects:[{id:"bad",operations:[{kind:"script"}]}]});
  assert.deepEqual(codes(s),["effect-invalid"]);
 });
+// The live table works out AC and speed under the active effects in play with effects.js applyStat; the sheet's build effects
+// go through the same function, so a number is the same whether an effect comes from the build or is put on at the table.
+test("build effects and effects in play work a number out the same way (effects.js applyStat)",()=>{
+ const E=require("../engine/effects");
+ const b=wearer("fighter",["longsword"]);
+ const plain=derive(b);
+ for(const operations of [[{kind:"add",stat:"ac",value:2},{kind:"minimum",stat:"ac",value:18}],[{kind:"add",stat:"ac",value:3},{kind:"maximum",stat:"ac",value:14}],[{kind:"set",stat:"ac",value:11},{kind:"add",stat:"ac",value:4}],
+  [{kind:"add",stat:"speed",value:10},{kind:"maximum",stat:"speed",value:35}],[{kind:"set",stat:"speed",value:0}]]){
+  const definition={id:"x",operations},stat=operations[0].stat;
+  const summary=E.summarizeEffects(applyEffect(createLedger(),definition,{instanceId:"live",targetId:"hero",sourceId:"dm"}).ledger,"hero");
+  const built=derive({...b,effects:[definition]});
+  assert.equal(stat==="ac"?built.ac.value:built.speed,E.applyStat(summary,stat,stat==="ac"?plain.ac.value:plain.speed),JSON.stringify(operations));
+ }
+ // an effect put on at the table changes nothing stored with the build: the derived sheet without it is unchanged
+ assert.deepEqual(derive(b),plain);
+});
 test("conditions: roll notes and the numbers the SRD gives",()=>{
  const b=wearer("fighter",[],{advancement:levels("fighter",3)});
  // HP 10+2 + 2x(6+2) = 28, speed 30.

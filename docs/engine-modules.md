@@ -13,7 +13,7 @@ Modules in `app/engine/`. The server loads `rules-catalog.js` and `build-sheet.j
 | `spellcasting-2014.js` | – | Cantrips and spells known, prepared-spell formulas, single-class and multiclass spell slots, pact magic, save DC and attack bonus, cantrip tiers, ritual rules, class spell lists from the spell catalog |
 | `backgrounds-2014.js` | [background-engine.md](background-engine.md) | Acolyte plus custom background definitions |
 | `character-build.js` | [character-and-companion-builders.md](character-and-companion-builders.md) | Versioned build records; companion builder proposal |
-| `effects.js` | [effects-engine.md](effects-engine.md) | Declarative modifiers with stacking, duration and removal events |
+| `effects.js` | [effects-engine.md](effects-engine.md) | Declarative modifiers with stacking, duration and removal events. The server keeps the game's active effects in it: the DM puts them on tokens, rounds count per room, and they change rolls, AC and speed in play ([active effects in play](effects-engine.md#active-effects-in-play)) |
 | `conditions-2014.js` | [effects-engine.md](effects-engine.md#conditions-appengineconditions-2014js) | Server only: the SRD conditions on a token change d20 rolls (advantage, disadvantage, automatic failures, critical hits) and speed. Several sources cancel under the 2014 rules |
 | `content-catalog.js` | [content-catalog.md](content-catalog.md) | Registry for core, local and campaign content packs |
 | `build-sheet.js` | [derive-sheet.md](derive-sheet.md) | The link between a sheet's optional build record and the engine: build checks, catalogs, derive on save, play-state counters |
@@ -40,4 +40,4 @@ The SRD catalogs are reference material only. A campaign's own monsters, scaling
 
 ## How the campaign uses them today
 
-The Halloween Haunted Mansion campaign starts heroes at levels 1 to 4 under the 2014 rules. The tabletop's new-hero steps build a level 1 hero from the class catalog facts. Candy modifiers, Essence powers and the companion are still tracked by the DM; they are the intended first users of `effects.js` and `content-catalog.js`, as campaign content packs, once those modules are connected.
+The Halloween Haunted Mansion campaign starts heroes at levels 1 to 4 under the 2014 rules. The tabletop's new-hero steps build a level 1 hero from the class catalog facts. Candy modifiers, Essence powers and the companion are still tracked by the DM; they are the intended first users of `effects.js` and `content-catalog.js`, as campaign content packs. The server now runs active effects in play (`effectApply`), but no campaign definitions exist yet.

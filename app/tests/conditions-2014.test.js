@@ -151,3 +151,15 @@ test("combat movement allowance: exhaustion 2 halves it, speed 0 conditions empt
   token.conds = [];
   assert.equal(left(), 40, "the full speed, doubled by the Dash, less the 20 feet moved");
 });
+
+test("more sources (the active effects on the roller) count and cancel like the conditions", () => {
+  const extra = { advantage: ["effect Foresight"], disadvantage: [] };
+  assert.deepEqual([C.d20({ kind: "check", extra }).mode, C.d20({ kind: "check", extra }).why], ["adv", "advantage: effect Foresight"]);
+  const both = C.d20({ kind: "check", self: ["poisoned", "frightened"], extra });
+  assert.deepEqual([both.mode, both.why], [null, "straight roll: advantage (effect Foresight) and disadvantage (frightened, poisoned) cancel"]);
+  const dis = C.d20({ kind: "save", ability: "wis", requested: "adv", extra: { disadvantage: ["effect Bane"] } });
+  assert.deepEqual([dis.mode, dis.why], [null, "straight roll: advantage (chosen) and disadvantage (effect Bane) cancel"]);
+  // an effect does not lift an automatic failure, and anything that is not a list of words is ignored
+  assert.equal(C.d20({ kind: "save", ability: "dex", self: ["stunned"], extra }).autoFail, "stunned");
+  assert.equal(C.d20({ kind: "check", extra: { advantage: "x", disadvantage: [7, ""] } }).mode, null);
+});

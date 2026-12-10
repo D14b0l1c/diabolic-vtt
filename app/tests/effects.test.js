@@ -67,3 +67,67 @@ test("saves, ability checks, spell attack, spell DC, hit point maximum and initi
  assert.equal(summarizeEffects(apply(createLedger(),def({operations:[{kind:"minimum",stat:"saves",value:3}]}),"one").ledger,"hero").minimums.saves,3);
  assert.throws(()=>normalizeDefinition(def({operations:[{kind:"add",stat:"save",value:1}]})));
 });
+// ---------- live play: names, notes, clocks per room, roll changes, saved ledgers (server.js active effects) ----------
+const E=require("../engine/effects");
+test("a definition may carry a display name; it is plain text of 1 to 60 characters",()=>{
+ assert.equal(normalizeDefinition(def({name:"  Bless <i>  "})).name,"Bless i");
+ assert.equal("name" in normalizeDefinition(def()),false,"no name: none is made up");
+ for(const name of ["","   ",7,"x".repeat(61)])assert.throws(()=>normalizeDefinition(def({name})));
+});
+test("an instance keeps its clock, the round it was put on and a checked note; replace says what it took off",()=>{
+ let r=applyEffect(createLedger(),def({stack:"replace",group:"g"}),{instanceId:"one",targetId:"hero",sourceId:"dm",round:4,clock:"room-a",note:{source:"Cleric",target:"Hero",secret:false}});
+ assert.deepEqual([r.ledger.effects[0].clock,r.ledger.effects[0].appliedAt,r.ledger.effects[0].note,r.replaced],["room-a",4,{source:"Cleric",target:"Hero"},[]]);
+ r=applyEffect(r.ledger,def({stack:"replace",group:"g"}),{instanceId:"two",targetId:"hero",sourceId:"dm",note:{secret:true}});
+ assert.deepEqual([r.replaced.map(e=>e.instanceId),r.ledger.effects.map(e=>e.instanceId),r.ledger.effects[0].note],[["one"],["two"],{secret:true}]);
+ for(const note of [{secret:"yes"},{source:""},[]])assert.throws(()=>applyEffect(createLedger(),def(),{instanceId:"x",targetId:"hero",sourceId:"dm",note}));
+ assert.throws(()=>applyEffect(createLedger(),def(),{instanceId:"x",targetId:"hero",sourceId:"dm",clock:"/a room"}));
+});
+test("rounds count per clock: a room's round expires only the instances counting on it; rebase keeps the rounds left",()=>{
+ const rounds=n=>def({duration:{kind:"rounds",rounds:n}});
+ let l=applyEffect(createLedger(),rounds(2),{instanceId:"a",targetId:"hero",sourceId:"dm",round:0,clock:"room-a"}).ledger;
+ l=applyEffect(l,rounds(2),{instanceId:"b",targetId:"other",sourceId:"dm",round:5,clock:"room-b"}).ledger;
+ l=advanceRound(l,2,"room-a");
+ assert.deepEqual(l.effects.map(e=>e.instanceId),["b"],"room b's round 5 + 2 is not room a's round 2");
+ // the creature on b goes to room a (now at round 2) with its room at round 6: one round left
+ l=E.rebase(l,"b",{clock:"room-a",round:2,fromRound:6});
+ assert.deepEqual([l.effects[0].clock,l.effects[0].expiresAt],["room-a",3]);
+ assert.equal(advanceRound(l,3,"room-b").effects.length,1);
+ assert.equal(advanceRound(l,3,"room-a").effects.length,0);
+ // without a clock, every instance counts on the one round (as before clocks existed)
+ assert.equal(advanceRound(l,3).effects.length,0);
+});
+test("rollEffects: advantage, disadvantage and additions for one roll, by name; initiative counts check effects, a death save save effects",()=>{
+ let l=createLedger();
+ const on=(id,name,operations,extra={})=>{l=applyEffect(l,{id,name,operations,...extra},{instanceId:id,targetId:"hero",sourceId:"dm"}).ledger;};
+ on("bless","Bless",[{kind:"add",stat:"attack",value:1},{kind:"add",stat:"saves",value:1}]);
+ on("guidance","Guidance",[{kind:"add",stat:"abilityChecks",value:2},{kind:"roll-mode",roll:"check",mode:"advantage"}]);
+ on("alert",null,[{kind:"add",stat:"initiative",value:5}]);
+ on("bane","Bane",[{kind:"roll-mode",roll:"save",mode:"disadvantage"}]);
+ on("charges","Charges",[{kind:"add",stat:"attack",value:9}],{resource:{max:1,recovery:"long-rest"}});
+ assert.deepEqual(E.rollEffects(l,"hero","attack"),{advantage:[],disadvantage:[],bonus:1,parts:[{name:"Bless",value:1}]},"limited uses are not passive");
+ assert.deepEqual(E.rollEffects(l,"hero","initiative"),{advantage:["Guidance"],disadvantage:[],bonus:7,parts:[{name:"Guidance",value:2},{name:"alert",value:5}]});
+ assert.deepEqual(E.rollEffects(l,"hero","death-save"),{advantage:[],disadvantage:["Bane"],bonus:1,parts:[{name:"Bless",value:1}]});
+ assert.deepEqual(E.rollEffects(l,"other","save"),{advantage:[],disadvantage:[],bonus:0,parts:[]});
+ assert.throws(()=>E.rollEffects(l,"hero","damage"));
+});
+test("applyStat: add, then set, then minimum and maximum",()=>{
+ const s=summarizeEffects(apply(createLedger(),def({operations:[{kind:"add",stat:"ac",value:2},{kind:"minimum",stat:"ac",value:18}]}),"one").ledger,"hero");
+ assert.equal(E.applyStat(s,"ac",14),18);assert.equal(E.applyStat(s,"ac",17),19);assert.equal(E.applyStat(s,"speed",30),30);
+ const set=summarizeEffects(apply(createLedger(),def({operations:[{kind:"set",stat:"speed",value:0},{kind:"add",stat:"speed",value:10}]}),"one").ledger,"hero");
+ assert.equal(E.applyStat(set,"speed",30),0,"a fixed value replaces the sum");
+});
+test("restoreLedger: a saved ledger is checked instance by instance; what fails is left out and named",()=>{
+ let l=applyEffect(createLedger(),def({duration:{kind:"rounds",rounds:3}}),{instanceId:"good",targetId:"hero",sourceId:"dm",round:2,clock:"room-a",note:{target:"Hero"}}).ledger;
+ l=removeEffect(apply(l,def(),"gone").ledger,"gone");
+ const saved=JSON.parse(JSON.stringify(l));
+ saved.effects.push({instanceId:"bad-op",targetId:"hero",sourceId:"dm",definition:{id:"x",operations:[{kind:"script"}]},expiresAt:null,remaining:null},
+  {instanceId:"bad-expiry",targetId:"hero",sourceId:"dm",definition:def(),expiresAt:4,remaining:null},
+  {...saved.effects[0]},{instanceId:"bad-note",targetId:"hero",sourceId:"dm",definition:def(),expiresAt:null,remaining:null,note:{secret:1}},"junk");
+ const {ledger,dropped}=E.restoreLedger(saved);
+ assert.deepEqual(ledger.effects,l.effects);
+ assert.deepEqual(ledger.seen,["good","gone"],"replay ids stay recorded");
+ assert.equal(dropped.length,5);
+ assert.deepEqual(E.restoreLedger(undefined),{ledger:createLedger(),dropped:[]});
+ assert.equal(E.restoreLedger([]).dropped.length,1);
+ assert.equal(apply(ledger,def(),"gone").status,"duplicate");
+});

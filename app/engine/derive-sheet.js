@@ -277,14 +277,8 @@ function effectSummary(build,warn){
  try{return E.effects.summarizeEffects(ledger,target);}
  catch(err){warn("effects-conflict","Effects ignored ("+err.message+")");return empty;}
 }
-// add, then set, then minimum and maximum.
-function applyEffectStat(fx,stat,value){
- let v=value+num(fx.additions[stat]);
- if(Object.hasOwn(fx.fixed,stat))v=fx.fixed[stat];
- if(Object.hasOwn(fx.minimums,stat))v=Math.max(v,fx.minimums[stat]);
- if(Object.hasOwn(fx.maximums,stat))v=Math.min(v,fx.maximums[stat]);
- return v;
-}
+// add, then set, then minimum and maximum: the same order the live table uses for effects in play (effects.js applyStat).
+function applyEffectStat(fx,stat,value){return E.effects.applyStat(fx,stat,value);}
 function cantripNumbers(spell){
  const text=arr(spell.description).join(" ");
  const dmg=/takes? (\d+)d(\d+) ([a-z]+) damage/.exec(text),attack=/(ranged|melee) spell attack/.exec(text),save=/(Strength|Dexterity|Constitution|Intelligence|Wisdom|Charisma) saving throw/.exec(text);

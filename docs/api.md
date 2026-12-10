@@ -151,6 +151,7 @@ Off unless the server has `OLLAMA_URL`; see [the local AI walkthrough](local-ai-
 - `sheets`: `playerSheets`: every hero and companion whole; an NPC or monster sheet only while a shown, seen token of it is on a map, and then only `{id, name, role, limited, hp/hpMax (NPC) or down (monster)}`.
 - `encounterRolls`: only the screen's own pending requests, without DM notes; `monsterCombatRolls`, `revealAreas`, `darknessDoorState`, `liftedExitSeals`, `roomLightState`, `visits`, `progress`, `fought` and campaign details beyond `round` are not sent; `expedition` is `playerExpedition` (groups, door and lair name, never the monster or twist).
 - `groups`: only the chat groups the screen's name is in; `carriedLights`, pins and sketches only as that screen may see them.
+- `effects`: the DM's view has `active` (every active effect: `instanceId`, `name`, `tokenId`, `map`, `target`, `source`, `duration`, `roundsLeft`, `operations`, `stack`, `group`, `removeOn`, `secret?`), `numbers` (per token id: `ac` and `speed` as `{base, value}`, and per roll `{bonus, mode}`) and `ended` (the last 50, each with its `reason`). A player's view has only `active` for the effects on that player's own heroes and companions, without secret ones, and only `instanceId`, `id`, `name`, `tokenId`, `map`, `target`, `source`, `duration`, `roundsLeft`. No key when there is nothing to send.
 - `sight` and `explored`: where vision applies, the shape the hero sees and the squares it has seen.
 - `chat` (`chatFor`/`chatHistory`): secret rolls and private messages only to the people they are for; named parts filtered by sight.
 - `catalog` (`catalogFor`): without `doors`.
@@ -183,7 +184,7 @@ Unless a row says otherwise, an action that is carried out saves the game, sends
 | `room` | DM | `id`, `url` | Sends one hero to another map. | 204; 200 `{message}` if sealed; non-DM 403 `DM_REQUIRED`; other refusals silent 204 |
 | `place` | any | `id` | Puts a hero sheet's token on its room's map (heroes only). | 204; missing or NPC sheet silent 204 |
 | `add` | any (DM: `hpMax`, NPC/monster `sheetId`) | `url`, `name`, `kind`, `sheetId?`, `map?`, `x?`, `y?`, `size?`, `hidden?`, `hpMax?` | Adds a token. | 204; 400 at the token limit |
-| `move` | DM, a `player` token's mover, or a companion's owner | `id`, `x`, `y` | Moves a token; for players a speed-0 condition (grappled, restrained, paralyzed, stunned, unconscious, petrified, exhaustion 5), walls, seals and terrain are checked. | 204; 200 `{message}` when blocked (still broadcasts) |
+| `move` | DM, a `player` token's mover, or a companion's owner | `id`, `x`, `y` | Moves a token; for players a speed-0 condition (grappled, restrained, paralyzed, stunned, unconscious, petrified, exhaustion 5) or speed 0 from an active effect, walls, seals and terrain are checked. | 204; 200 `{message}` when blocked (still broadcasts) |
 | `playerDoorMarkers` | any non-DM screen under `who` | `connection` | Read only: the door and light markers this screen may use. | 200 `{playerDoors?, ...lights}`; DM or bad connection silent 204; no save |
 | `playerLight` | non-DM screen with its token there | `connection`, `map`, `handle`, `lit`, `tokenId` | Turns a visible, reachable room light on or off. | 204; refusals silent 204 |
 | `playerDoor` | non-DM screen with its token there | `connection`, `map`, `handle`, `state`, `tokenId` | Opens or closes a visible, reachable door. | 204; 200 `{message}` if locked or the doorway is occupied |
@@ -204,17 +205,17 @@ Unless a row says otherwise, an action that is carried out saves the game, sends
 | `teamsImport` | DM | `teams` | One-time import of group numbers for heroes that have none. | 204; non-DM 403 `DM_REQUIRED`; other refusals silent 204 |
 | `chat` | any | `text`, channel fields | Posts a chat line. | 204; sends `chat`, not `state` |
 | `group` | any | `name`, `members?` | Starts a group chat (sender plus up to 11 others). | 204; fewer than 2 members silent 204; 400 at the limit |
-| `roll` | any (DM: `secret`) | `expr`, `adv?`, `label?`, `secret?`, `sheetId?`, `tokenId?`, `kind?`, `ability?`, `targetId?`, channel fields | Rolls dice into chat. A d20 roll for a token with conditions is rolled under them: the token of `sheetId`, else of the name before the label's `: `, else `tokenId`, else the hero the player's screen plays; the kind from the label (`Strength save`, `Stealth`, `Longsword to hit`), else `kind`/`ability`; `targetId` is an attack's target. The chat entry carries `why` and, for a failed save, `roll.autoFail`. | 204; sends `chat`, not `state`; 200 `{ message }` and no roll for a player's attack by an incapacitated token |
-| `monsterCombatRoll` | DM | `map`, `tokenId`, `sheetId`, `adjustment?`, `ac?`, `adv?` | Secretly rolls a monster's attack on a hero; damage waits for the DM. | 204; 400 |
+| `roll` | any (DM: `secret`) | `expr`, `adv?`, `label?`, `secret?`, `sheetId?`, `tokenId?`, `kind?`, `ability?`, `targetId?`, channel fields | Rolls dice into chat. A d20 roll for a token with conditions is rolled under them: the token of `sheetId`, else of the name before the label's `: `, else `tokenId`, else the hero the player's screen plays; the kind from the label (`Strength save`, `Stealth`, `Longsword to hit`), else `kind`/`ability`; `targetId` is an attack's target. The token's active effects count too: their advantage and disadvantage cancel with the conditions', and what they add is added to `expr` (`1d20+5` becomes `1d20+5+1`). The chat entry carries `why` and, for a failed save, `roll.autoFail`. | 204; sends `chat`, not `state`; 200 `{ message }` and no roll for a player's attack by an incapacitated token |
+| `monsterCombatRoll` | DM | `map`, `tokenId`, `sheetId`, `adjustment?`, `ac?`, `adv?` | Secretly rolls a monster's attack on a hero; damage waits for the DM. The monster's and the hero's conditions and the monster's active effects count; the hero's active effects change the AC given (the record's `ac` is the AC used, `why` says how). | 204; 400 |
 | `monsterCombatResolve` | DM | `id`, `amount`, `discard?` | Applies or discards a pending monster attack's damage. | 204; 400 |
-| `encounterRequest` | DM | `sheetId`, `map`, `bonus`, `dc?`, `adv?`, `label?`, `kind?`, `ability?` (or `hazardId`, `ability`, `dc?`) | Asks a hero's player for a check or hazard save. The answer is rolled under the hero's token conditions at that moment (`kind`/`ability`, else the label); an automatic failure is `success: false`. | 204; 400 |
+| `encounterRequest` | DM | `sheetId`, `map`, `bonus`, `dc?`, `adv?`, `label?`, `kind?`, `ability?` (or `hazardId`, `ability`, `dc?`) | Asks a hero's player for a check or hazard save. The answer is rolled under the hero's token conditions and active effects at that moment (`kind`/`ability`, else the label); an automatic failure is `success: false`. | 204; 400 |
 | `encounterRespond` | owner or DM | `id` | Rolls the requested check; the result goes to the DM. | 204; 400 |
 | `encounterCancel` | DM | `id` | Cancels a pending check request. | 204; 400 |
 | `encounterHP` | DM | `map`, `mode`, `amount`, `sheetId` or `tokenId` | Damages or heals one hero or monster token. | 204; 400 |
 | `sheet` | any (DM: `owner`, role) | `sheet`, `owner?` | Creates or replaces a whole sheet; a new hero's token goes on the map. | 204; 200 `{stale, id, rev, kept}` when stale; 400 at the sheet limit |
 | `sheetPatch` | any (DM: owner and role fields) | `id`, `patch`, `owner?` | Applies only the changed sheet fields. | 204; 400 missing sheet or unknown field |
 | `sheetHp` | any | `id`, `mode`, `amount` | Damages or heals a sheet. | 204; 400 |
-| `sheetRest` | any | `id` | Long rest on a sheet. | 204; 400 missing sheet |
+| `sheetRest` | any | `id` | Long rest on a sheet; active effects on its hero that end on a long rest end. | 204; 400 missing sheet |
 | `sheetClasses` | any | `id`, `classes`, `text?` | Sets class levels and works the sheet out again. | 204; 400 |
 | `sheetDelete` | DM, or the sheet's `owner` | `id` | Deletes a sheet with its tokens, exploration and carried light. | 204; anybody else: 403 `DM_REQUIRED` |
 | `grid` | DM | `url`, `cols` | Sets or clears a map's grid; that map's vision and exploration start over. | 204; non-DM 403 `DM_REQUIRED` |
@@ -237,7 +238,7 @@ Unless a row says otherwise, an action that is carried out saves the game, sends
 | `initDash` | owner or DM | `map`, `tokenId`, `connection?` | Uses Dash for the current turn's token. | 200 `{message}` (also when refused); no broadcast |
 | `initMovementRemaining` | owner (non-DM) | `map`, `tokenId`, `connection` | Read only: feet of movement left this turn. | 200 `{message}`; DM or refusal silent 204 |
 | `initDone` | any (checked: `sheetId` is the current hero) | `map`, `sheetId` | Ends the current hero's turn. | 204; mismatch silent 204 |
-| `initEnd` | DM | `map`, `removeDefeated?` | Ends initiative on a map. | 204; non-DM 403 `DM_REQUIRED` |
+| `initEnd` | DM | `map`, `removeDefeated?` | Ends initiative on a map; active effects that end with the fight end for every token there. | 204; non-DM 403 `DM_REQUIRED` |
 | `removeDefeated` | DM | `map` | Removes defeated campaign monsters from a map. | 204 |
 | `campaignReset` | DM | `heroes?` (`"delete"`) | Backs the game up, then starts the campaign over (heroes kept and healed, or deleted); sends `chatReset`. | 204; 400 if the backup fails |
 | `forgetExploration` | DM | `map?`, `heroId?` | Clears explored squares for a map, a hero or everything. | 204 |
@@ -246,6 +247,9 @@ Unless a row says otherwise, an action that is carried out saves the game, sends
 | `revealAreasClear` | DM | `map` | Clears those areas on a map. | 204 |
 | `campaign` | DM | `round?`, `reset?`, `lock?`, `trust?`, `essences?`, `clues?`, `announce?` | Changes the campaign tracker; can announce the round. | 204; non-DM 403 `DM_REQUIRED` |
 | `progress` | DM | `map`, `key`, `done` | Ticks a story-progress item for a map. | 204 |
+| `effectApply` | DM | `tokenId`, `effect`, `sourceId?`, `instanceId?`, `secret?` | Puts an active effect on a token (see [effects-engine.md](effects-engine.md#active-effects-in-play)): `effect` is an `effects.js` definition, with `name` for display; `sourceId` is the token it comes from; a repeated `instanceId` changes nothing. Rounds count on the initiative of the room the token is in. Announced in chat, to the DM only when the token is hidden or `secret`. | 200 `{message}` (also for a duplicate or a unique group already there); 400 unknown token, bad definition, an operation or event the tabletop does not run, a conflicting value, 300 active effects; non-DM 403 `DM_REQUIRED` |
+| `effectRemove` | DM | `instanceId` | Takes an active effect off; the end and its reason are said and kept. | 204; 200 `{message}` if it had already ended; non-DM 403 `DM_REQUIRED` |
+| `effectEvent` | DM | `tokenId`, `event` (`short-rest`, `long-rest`, `death`, `encounter-end`) | Ends the active effects on one token that end on that event. | 200 `{message}`; 400 unknown token or event; non-DM 403 `DM_REQUIRED` |
 | `customAdd` | any | `entry` | Adds a custom rules-catalog entry. | 204; 400 bad entry |
 | `customEdit` | its creator (by `who`) or DM | `id`, `entry` | Edits a custom entry. | 204; 400 |
 | `customRemove` | its creator (by `who`) or DM | `id` | Removes a custom entry. | 204; 400 |

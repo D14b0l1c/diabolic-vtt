@@ -174,7 +174,7 @@ function game(sheets = []) {
     between(server, "function act(a)", "// ---------- http ----------")].join("\n");
   const api = vm.runInNewContext(source + "\n({ act, cleanSheet })", {
     state, require: appRequire, save() {}, fs: { writeFileSync() {} }, path, DATA: "/test", CONDS: ["bloodied", "prone"], console, BuildSheet, deriveCatalogs: () => catalogs,
-    crypto: { randomUUID: () => crypto.randomUUID(), randomBytes: n => crypto.randomBytes(n), randomInt: () => (dice.length ? dice.shift() : 10) },
+    crypto: { randomUUID: () => crypto.randomUUID(), randomBytes: n => crypto.randomBytes(n), randomInt: () => (dice.length ? dice.shift() : 10), createHash: (...x) => crypto.createHash(...x) },
     catalog: () => ({ maps: MAPS, monsters: [], doors: [] }), roomScenes: () => ({}), validMap: url => url === "/hall",
     heroUrl: sh => sh.token || "/letter/" + sh.name[0] + ".svg", d: () => 2, profileOf: () => ({}), lairTwists: () => [],
     Scaling: { build: () => ({ hp: 10, ac: 12, atk: 2, attacks: 1, dmg: "1d6", dc: 10 }) },
@@ -249,6 +249,29 @@ test("initiative: the tracker, the chat line and the player's own roll use the d
   said = g.state.chat.at(-1);
   assert.deepEqual([said.label, said.roll.expr, said.roll.total], ["Old Hand: Initiative", "1d20+2", 6]);
   assert.deepEqual(order().filter(o => o[1] !== null), [["Lyra", 7, 3], ["Old Hand", 6, 2]]);
+});
+
+// Active effects put on at the table (server.js effectApply, engine/effects.js) change the rolls the server makes for a built
+// hero on top of its derived numbers, and change nothing stored with the sheet.
+test("an active effect adds to a built hero's derived rolls and initiative; the sheet's stored numbers stay as derived", () => {
+  const g = game();
+  g.dm({ type: "sheet", sheet: sheetFor("hero-bard", "Lyra", bard()), owner: "Player one" });
+  g.dm({ type: "place", id: "hero-bard" });
+  const before = g.sheet("hero-bard"), token = g.state.tokens.find(t => t.sheetId === "hero-bard");
+  const reply = g.dm({ type: "effectApply", tokenId: token.id, effect: { id: "blessing", name: "Blessing", duration: { kind: "rounds", rounds: 10 },
+    operations: [{ kind: "add", stat: "saves", value: 1 }, { kind: "add", stat: "initiative", value: 2 }, { kind: "add", stat: "ac", value: 2 }] } });
+  assert.deepEqual(plain(reply), { message: "Blessing is on Lyra." });
+  // the hero panel rolls the derived saving throw (Dexterity +5): the server adds the effect and says so
+  g.dice.push(10);
+  g.player("Player one", { type: "roll", expr: "1d20+" + Cues.derivedBonus(before, "save", "dex"), label: "Lyra: Dexterity save" });
+  const said = g.state.chat.at(-1);
+  assert.deepEqual([said.roll.expr, said.roll.total, said.why], ["1d20+5+1", 16, "+1 effect Blessing"]);
+  // initiative: the derived modifier (+3) and the effect (+2)
+  g.dm({ type: "initRoll", map: "/hall" });
+  assert.deepEqual(plain(g.state.init["/hall"].order.map(o => [o.name, o.value, o.mod])), [["Lyra", 15, 5]]);
+  // nothing stored with the sheet moved: its rolls, AC and build are as derived
+  assert.deepEqual(g.sheet("hero-bard"), before);
+  assert.deepEqual(g.sheet("hero-bard").rolls, rollBonuses(derive(bard())));
 });
 
 test("attack rows on the server: a built sheet's saving-throw row is stored, and a hand-filled sheet's rows are cleaned as before", () => {
