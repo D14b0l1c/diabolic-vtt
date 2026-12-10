@@ -18,6 +18,7 @@ audience: dm
 **DM only.** Monster stats, secrets and DM notes live here.
 
 ## Start here
+- **In Diabolic VTT:** the join screen shows the Diabolic VTT banner in a framed card with the name box and join buttons under it. Once someone joins, the tabletop takes this campaign's own colours: orange and purple, from `content/theme.json`.
 - [[First-Time Dungeon Master Guide]] — beginner DM preparation and session walkthrough.
 - [[Player's Guide]] — player-facing rules; distribute this document only, not the repository.
 - [[Dungeon Master's Guide]] — private DM runbook, secrets and reference library.
