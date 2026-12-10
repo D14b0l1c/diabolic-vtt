@@ -58,7 +58,7 @@ The heroes lose the weapons, but they do not lose the knowledge of how those wea
 
 ## Shared sacred relic rules
 
-Established (owner-approved 2026-12-10) for all five relics; full per-relic specifications are on each relic note ([[Star of Hope]], [[Bell of Joy]]; the other three to follow).
+Established (owner-approved 2026-12-10) for all five relics; full per-relic specifications are on each relic note ([[Star of Hope]], [[Bell of Joy]], [[Lantern of Warmth]], [[Gift of Generosity]], [[Heart of Love]]).
 
 | Rule | Specification |
 |---|---|
@@ -73,8 +73,21 @@ Established (owner-approved 2026-12-10) for all five relics; full per-relic spec
 | Nature | Magic item abilities, not spells unless stated; concentration only where stated |
 | Stacking | Identical named effects do not stack |
 | Multiple relics | A character may understand all five; normal action economy and handling apply |
+| Level scaling | Uses the activating bearer's total character level |
+| Attack or save modifier | Proficiency bonus + the character's knowledge spellcasting ability (INT, WIS or CHA); a character without one chooses it on gaining such a relic power and keeps it for the whole knowledge system |
+| Ending | Effects needing concentration or a held relic end when that stops; provisions, blessings and instantaneous effects already given keep their own durations |
 | Loss of possession | Personal knowledge and feats remain; relic powers become unavailable |
 | Virtue demonstrations | Meaningful scenes or equivalent supervised exercises; never forced moral choices |
+
+Mastery demonstrations (any class, race or alignment; never a romance, permanent sacrifice or forced moral choice; may happen in exploration, roleplay, combat or a supervised exercise):
+
+| Relic | Virtue | Demonstration |
+|---|---|---|
+| [[Star of Hope]] | Hope | Help another creature carry on through adversity |
+| [[Bell of Joy]] | Joy | Restore confidence, happiness or fellowship |
+| [[Lantern of Warmth]] | Warmth | Give shelter or meaningful protection |
+| [[Gift of Generosity]] | Generosity | Voluntarily share useful resources or help |
+| [[Heart of Love]] | Love | Show compassion, care or preserve another life |
 
 Discovered alone unlocks no active power. Every relic keeps the four-charge standard; a manuscript's rarity affects its personal reward, never the relic's strength.
 
