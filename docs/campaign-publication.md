@@ -41,8 +41,11 @@ A profile is a JSON file:
 
 Whatever a profile lists, these are left out, at any depth and also inside an included folder:
 
-- folders or notes named `Heroes`, `Sessions`, `_raw`, `raw`, `Raw Sources`, `Rulebooks` or `Private` (any letter case);
-- PDF files, unless the profile sets `allow_pdf`;
+- folders or files named `Heroes`, `Sessions`, `_raw`, `raw`, `Raw Sources`, `Rulebooks` or `Private` (any letter case, with or without the extension). Names are compared as whole path parts: `Heroes.md` and `Characters/Heroes/` are private, `Hall of Heroes.md` is not;
+- secrets and tool folders: `.env` files, `credentials` and `secrets` files, `.git/`, `.trash/`, and any `.obsidian/` folder inside an included folder (the export writes its own `.obsidian` settings from the profile);
+- notes whose front matter says `private: true` or `publish: false`;
+- symbolic links, which could reach outside the vault;
+- PDF files, unless the profile sets `allow_pdf` (a `Rulebooks` folder stays private even then);
 - notes under a `Planning` folder, unless the profile names the note by its own path (`{"src": "Planning/Storyline.md"}`). Listing the whole `Planning` folder exports nothing from it.
 
 ## Private blocks
@@ -80,14 +83,14 @@ Problems, which stop an export:
 - `WORD`: a forbidden word, a Windows path (as written in JSON) or an e-mail address in a `.md`, `.base` or `.json` file. Only the file and line number are printed, never the word.
 - `NAME`: a forbidden word in a file name (printed masked as `***`).
 - `HERO`: a hero's name left in a note (file and line only).
-- `LINK`: a wiki link (`[[Note]]`, `[[Folder/Note]]`, `![[image.webp]]`), relative Markdown link (`[text](../Folder/Note.md)`) or image (`![alt](images/map.webp)`) that leads to no file of the folder, leaves the folder, or uses an absolute path.
+- `LINK`: a wiki link (`[[Note]]`, `[[Folder/Note]]`, `![[image.webp]]`), relative Markdown link (`[text](../Folder/Note.md)`) or image (`![alt](images/map.webp)`) that leads to no file of the folder, leaves the folder, or uses an absolute path; also a wiki link that several files answer to (two notes of the same name in different folders) when no folder path picks one.
 - `PRIV`: an unpaired private marker.
 - `BIG`: a file over 50 MB.
 
-Flags, which are printed but only stop an export with `--strict`:
+Flags, which are printed but only stop an export with `--strict`. The rule of thumb: privacy and confirmed integrity problems always stop an export; uncertain content-quality findings are left to a human.
 
 - `SCRUB`: text that looks damaged by removing words or lines: an empty `>` quote line at the start or end of a quote block, two in a row, or a quote block left empty; a double space inside a line (`Note:  grouped`); an empty `Source:` label; an empty list item.
-- `LINK?`: a wiki link whose folder path is wrong but whose note name still resolves, or a link whose letter case differs from the file (it works on Windows and breaks on Linux).
+- `LINK?`: a wiki link whose folder path is wrong but whose note name still resolves to exactly one file, or a link whose letter case differs from the file (it works on Windows and breaks on Linux).
 
 Notes under a `Templates` folder are not checked for links or scrub damage, because templates hold placeholders. Code spans and fenced code blocks are not checked either.
 

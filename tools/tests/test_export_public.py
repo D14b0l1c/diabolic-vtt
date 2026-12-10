@@ -215,6 +215,44 @@ class PrivateContent(ExportCase):
             self.assertFalse(any(k.startswith(gone) for k in files), gone)
         self.assertIn("Lairs/01 Test Lair.md", files)
 
+    def test_secrets_version_control_trash_and_marked_notes_are_never_exported(self):
+        c = fx.halloween_vault(self.vault)
+        fx.write(os.path.join(c, "Lairs", "Hall of Heroes.md"), "# Hall of Heroes\n")  # only whole names count
+        fx.write(os.path.join(c, "Lairs", ".git", "config"), "[core]\n")
+        fx.write(os.path.join(c, "Lairs", ".env"), "TOKEN=x\n")
+        fx.write(os.path.join(c, "Lairs", ".env.local"), "TOKEN=x\n")
+        fx.write(os.path.join(c, "Monsters", "credentials.json"), "{}\n")
+        fx.write(os.path.join(c, "Monsters", ".trash", "Old.md"), "# Old\n")
+        fx.write(os.path.join(c, "Handouts", ".obsidian", "workspace.json"), "{}\n")
+        fx.write(os.path.join(c, "NPCs", "Spy.md"), "---\ntype: npc\nprivate: true\n---\n# Spy\n")
+        fx.write(os.path.join(c, "NPCs", "Draft.md"), "---\npublish: false\n---\n# Draft\n")
+        fx.write(os.path.join(c, "NPCs", "Open.md"), "---\ntype: npc\n---\n# Open\n\nprivate: true is just text here.\n")
+        code, log = run(self.vault, fx.CAMPAIGN, self.out(), self.scrub)
+        self.assertEqual(code, 0, log)
+        files = fx.tree(self.out())
+        self.assertIn("Lairs/Hall of Heroes.md", files)
+        self.assertIn("NPCs/Open.md", files)
+        for gone in ["Lairs/.git/", "Lairs/.env", "Lairs/.env.local", "Monsters/credentials.json", "Monsters/.trash/",
+                     "Handouts/.obsidian/", "NPCs/Spy.md", "NPCs/Draft.md"]:
+            self.assertNotIn(gone, files)
+        self.assertEqual(sorted(k for k in files if k.startswith(".obsidian/")), [".obsidian/", ".obsidian/app.json", ".obsidian/appearance.json",
+                                                                                  ".obsidian/bookmarks.json", ".obsidian/core-plugins.json"])
+
+    def test_links_to_elsewhere_are_never_followed(self):
+        c = fx.halloween_vault(self.vault)
+        outside = os.path.join(self.tmp, "outside")
+        fx.write(os.path.join(outside, "secret.md"), "# Outside the vault\n")
+        try:
+            os.symlink(os.path.join(outside, "secret.md"), os.path.join(c, "Lairs", "linked.md"))
+            os.symlink(outside, os.path.join(c, "Lairs", "linked dir"), target_is_directory=True)
+        except (OSError, NotImplementedError):
+            self.skipTest("this system cannot make symbolic links")
+        code, log = run(self.vault, fx.CAMPAIGN, self.out(), self.scrub)
+        self.assertEqual(code, 0, log)
+        files = fx.tree(self.out())
+        self.assertNotIn("Lairs/linked.md", files)
+        self.assertFalse(any(k.startswith("Lairs/linked dir") for k in files))
+
     def test_a_profile_cannot_list_a_private_file_by_name(self):
         fx.halloween_vault(self.vault)
         prof = json.loads(json.dumps(export_public.DEFAULT_PROFILE))

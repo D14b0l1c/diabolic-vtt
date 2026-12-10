@@ -8,12 +8,14 @@ Errors (the folder must not be published):
   WORD  a forbidden word, a Windows path or an e-mail address in a file. Only the file and line are printed, never the word.
   NAME  a forbidden word in a file name (printed with the word masked).
   HERO  a hero's name left in a note (file and line only).
-  LINK  a wiki link, relative Markdown link or image that leads nowhere in the folder.
+  LINK  a wiki link, relative Markdown link or image that leads nowhere in the folder, or a wiki link that several files
+        answer to when no folder path picks one.
   BIG   a file over 50 MB.
 Flags (printed; errors only with --strict):
   SCRUB text that looks damaged by scrubbing: an empty quote line at the edge of a quote block or next to another one,
         a double space where a word was taken out ("Note:  grouped"), an empty "Source:" label, an empty list item.
-  LINK? a wiki link with a folder path that only resolves by its note name, or a link whose letter case differs from the file.
+  LINK? a wiki link with a folder path that only resolves by its note name (to exactly one file), or a link whose
+        letter case differs from the file.
 
 Notes under a Templates folder are not checked for links or scrub damage: templates hold placeholders.
 Also used by export_public.py, which validates every export before it replaces the published folder.
@@ -92,19 +94,24 @@ SCHEME = re.compile(r"^[A-Za-z][A-Za-z0-9+.-]*:")
 class _Index:
     """Every file of the folder by relative path, by name and by name without extension, to resolve links against."""
     def __init__(self, root):
-        self.paths, self.lower, self.names = set(), {}, set()
+        self.paths, self.lower, self.names, self.by_name, self.md_by_stem = set(), {}, set(), {}, {}
         for _, rel in _walk(root):
             self.paths.add(rel)
             self.lower.setdefault(rel.lower(), rel)
             base = rel.rsplit("/", 1)[-1]
+            stem = os.path.splitext(base)[0]
             self.names.add(base)
-            self.names.add(os.path.splitext(base)[0])
+            self.names.add(stem)
+            self.by_name.setdefault(base, []).append(rel)
+            if base.endswith(".md"):
+                self.md_by_stem.setdefault(stem, []).append(rel)
 
     def has_path(self, rel):
         return rel in self.paths or rel + ".md" in self.paths
 
-    def has_path_other_case(self, rel):
-        return rel.lower() in self.lower or (rel + ".md").lower() in self.lower
+    def candidates(self, base):
+        """The files a wiki link by name alone may mean: that file name, else the notes of that name."""
+        return self.by_name.get(base) or self.md_by_stem.get(base) or []
 
 
 def _join(note_rel, target):
@@ -130,14 +137,19 @@ def check_links(rel, text, index):
             if not target:
                 continue
             base = os.path.basename(target)
-            by_name = base in index.names or base + ".md" in index.names
-            if not by_name:
+            if not (base in index.names or base + ".md" in index.names):
                 problems.append(Problem("LINK", rel, n, f"[[{target}]] names no file in the folder"))
-            elif "/" in target:
+                continue
+            if "/" in target:
                 t = target.lstrip("/")
                 near = _join(rel, t)
-                if not (index.has_path(t) or (near is not None and index.has_path(near))):
-                    problems.append(Problem("LINK?", rel, n, f"[[{target}]] resolves by its name only, not by its folder path", False))
+                if index.has_path(t) or (near is not None and index.has_path(near)):
+                    continue  # the folder path decides
+            many = index.candidates(base)
+            if len(many) > 1:
+                problems.append(Problem("LINK", rel, n, f"[[{target}]] is ambiguous: {len(many)} files have that name; give its folder path"))
+            elif "/" in target:
+                problems.append(Problem("LINK?", rel, n, f"[[{target}]] resolves by its name only, not by its folder path", False))
         for m in MDLINK.finditer(line):
             image, raw = m.group(1) == "!", m.group(2)
             if raw.startswith("<"):

@@ -48,6 +48,12 @@ class Links(FolderCase):
         self.assertFalse(vp.failed(problems))
         self.assertTrue(vp.failed(problems, strict=True))
 
+    def test_an_ambiguous_wiki_link_is_an_error_unless_its_folder_path_decides(self):
+        self.put("Player Guide/Overview.md", "# Overview\n")
+        self.put("DM Secrets/Overview.md", "# Overview\n")
+        self.put("Notes.md", "[[Overview]]\n[[DM Secrets/Overview]]\n[[Old/Overview]]\n")
+        self.assertEqual(self.kinds("Notes.md"), [("LINK", 1), ("LINK", 3)])
+
     def test_relative_markdown_links_and_images(self):
         self.put("Player Guide/Intro.md", "[guide](../DM%20Secrets/DM%20Guide.md) [same](Player%20Guide.md#top) "
                                           "[angle](<../Lairs/01 Hall.md>) ![map](../Lairs/images/01%20Hall%20map.webp \"Map\") "

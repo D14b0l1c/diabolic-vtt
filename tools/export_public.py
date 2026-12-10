@@ -8,7 +8,8 @@ Usage:
 Publication is default-deny: only what the publication profile lists is exported. Without --profile the built-in
 profile for the Halloween Haunted Mansion is used, which exports exactly what this script always has. Player characters
 (any Heroes folder), sessions, raw sources, rulebooks and private planning notes are never exported, even inside an
-allowed folder. <!-- private:start --> ... <!-- private:end --> blocks are cut out of every note.
+allowed folder, and so are secrets (.env, credentials), .git, .trash, symbolic links and notes whose front matter says
+private: true or publish: false. <!-- private:start --> ... <!-- private:end --> blocks are cut out of every note.
 
 The export is built in a staging folder next to --out and checked (validate_public.py: forbidden words, hero names,
 links, images, scrub damage). Only when every check passes does it replace --out; a failed export leaves the
@@ -81,9 +82,14 @@ DEFAULT_PROFILE = {
 }
 
 # ---------- what is never published, whatever a profile lists ----------
-# a folder or file with one of these names (any letter case), at any depth
+# a folder or file with one of these names (a whole path part, any letter case, with or without its extension), at any
+# depth: "Heroes/" and "Heroes.md" are private, "Hall of Heroes.md" is not
 PRIVATE_NAMES = {"heroes": "heroes", "sessions": "sessions", "_raw": "raw sources", "raw": "raw sources",
-                 "raw sources": "raw sources", "raw-sources": "raw sources", "rulebooks": "rulebooks", "private": "private"}
+                 "raw sources": "raw sources", "raw-sources": "raw sources", "rulebooks": "rulebooks", "private": "private",
+                 "credentials": "secrets", "secrets": "secrets", ".env": "secrets",
+                 ".git": "version control", ".trash": "Obsidian trash", ".obsidian": "Obsidian settings"}
+# a note whose front matter says one of these is private wherever it is
+MARKED_PRIVATE = re.compile(r"\A\ufeff?---[ \t]*\r?\n(?:(?!---)[^\n]*\n)*?(?:private:[ \t]*true|publish:[ \t]*false)[ \t]*\r?$", re.I | re.M)
 PRIVATE_EXT = {".pdf": "PDF (rulebooks are never published)"}
 # a Planning folder holds private planning notes: its notes are only exported when a profile names them one by one
 PLANNING = "planning"
@@ -142,6 +148,8 @@ def private_reason(rel, explicit=False, allow_pdf=False):
     for i, part in enumerate(parts):
         name = os.path.splitext(part)[0] if i == len(parts) - 1 else part
         for key in (part.lower(), name.lower()):
+            if key.startswith(".env"):
+                key = ".env"
             if key in PRIVATE_NAMES:
                 return f"private ({PRIVATE_NAMES[key]})"
     if not explicit and any(part.lower() == PLANNING for part in parts[:-1]):
@@ -159,6 +167,20 @@ class Plan:
 
     def add(self, src, dest, label):
         self.files.append((src, dest, label))
+
+
+def file_reason(path, rel, explicit, allow_pdf, patterns):
+    """Why one source file is left out, or None: a private path, a link, a note marked private, the profile's excludes."""
+    why = private_reason(rel, explicit, allow_pdf)
+    if why:
+        return why
+    if os.path.islink(path):
+        return "private (a link to elsewhere is never followed)"
+    if path.endswith(".md"):
+        with open(path, encoding="utf-8", errors="replace") as f:
+            if MARKED_PRIVATE.match(f.read(4096)):
+                return "private (marked in its front matter)"
+    return "excluded by the profile" if _excluded_by_profile(rel, patterns) else None
 
 
 def _excluded_by_profile(rel, patterns):
@@ -188,7 +210,7 @@ def make_plan(vault, campaign, prof):
                     continue
                 if not tag and rel == home:
                     continue  # written by the home rewrite
-                why = private_reason(rel, False, allow_pdf) or ("excluded by the profile" if _excluded_by_profile(rel, patterns) else None)
+                why = file_reason(os.path.join(fdir, f), rel, False, allow_pdf, patterns)
                 if why:
                     plan.excluded.append((tag + rel, why))
                 else:
@@ -196,7 +218,7 @@ def make_plan(vault, campaign, prof):
             continue
         path = os.path.join(base, src)
         if os.path.isfile(path):
-            why = private_reason(src, True, allow_pdf) or ("excluded by the profile" if _excluded_by_profile(src, patterns) else None)
+            why = file_reason(path, src, True, allow_pdf, patterns)
             if why:
                 plan.excluded.append((label, why))
             else:
@@ -206,7 +228,7 @@ def make_plan(vault, campaign, prof):
             if inc.get("optional"):
                 continue
             raise ExportError(f"missing: {label}")
-        why = private_reason(src + "/x", False, allow_pdf)
+        why = private_reason(src + "/x", False, allow_pdf) or ("private (a link to elsewhere is never followed)" if os.path.islink(path) else None)
         if why or _excluded_by_profile(src, patterns):
             plan.excluded.append((label + "/", why or "excluded by the profile"))
             continue
@@ -218,7 +240,8 @@ def make_plan(vault, campaign, prof):
             keep = []
             for sub in dirs:
                 rel = _posix(os.path.join(src, rel_dir, sub))
-                why = private_reason(rel + "/x", False, allow_pdf) or ("excluded by the profile" if _excluded_by_profile(rel, patterns) else None)
+                why = (private_reason(rel + "/x", False, allow_pdf) or ("private (a link to elsewhere is never followed)" if os.path.islink(os.path.join(d, sub)) else None)
+                       or ("excluded by the profile" if _excluded_by_profile(rel, patterns) else None))
                 if why:
                     plan.excluded.append((tag + rel + "/", why))
                 else:
@@ -227,7 +250,7 @@ def make_plan(vault, campaign, prof):
             dirs[:] = keep
             for f in sorted(files):
                 rel = _posix(os.path.join(src, rel_dir, f))
-                why = private_reason(rel, False, allow_pdf) or ("excluded by the profile" if _excluded_by_profile(rel, patterns) else None)
+                why = file_reason(os.path.join(d, f), rel, False, allow_pdf, patterns)
                 if why:
                     plan.excluded.append((tag + rel, why))
                 else:
