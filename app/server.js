@@ -26,6 +26,7 @@ const ExplorationStore = require("./engine/exploration-store.js");
 const HeroPreview = require("./engine/hero-preview.js");
 const CarriedLight = require("./engine/carried-light.js");
 const RoomLightState = require("./engine/room-light-state.js");
+const LairExitSeal = require("./engine/lair-exit-seal.js");
 const RevealAreas = require("./engine/reveal-areas.js");
 const MapPins = require("./engine/map-pins.js");
 const MapDrawings = require("./engine/map-drawings.js");
@@ -234,6 +235,7 @@ function catalog() {
 // ---------- state ----------
 let state = { visionEnabled: {}, revealAreas: {}, map: null, tokens: [], chat: [], sheets: [], grid: {}, gridStyle: {}, groups: [], init: {}, progress: {}, visits: {}, expedition: null, encounterRolls: [], monsterCombatRolls: [],
   teams: {}, sent: [], fought: {}, // expedition group per hero id (1-6) · groups sent into a lair and not back yet · rooms fought in this round
+  liftedExitSeals: {}, // DM-only room overrides; reset for a new campaign
   roomLightState: {}, // map URL -> extinguished saved light IDs; never part of a room setup
   carriedLights: {}, // the light each hero carries: hero sheet id -> a key of engine/carried-light.js sources(); no entry: none
   campaign: { round: 0, trust: 0, essences: [], clues: [false, false, false, false, false], lockL: null } };
@@ -292,6 +294,7 @@ for (const room of catalog().maps) {
 }
 const validMap = u => catalog().maps.some(m => m.url === u);
 state.roomLightState=RoomLightState.cleanStored(state.roomLightState);
+state.liftedExitSeals=Object.fromEntries(Object.entries(state.liftedExitSeals||{}).filter(([url,v])=>v===true&&validMap(url)));
 // What each hero has explored: map url -> hero sheet id -> the squares that hero has seen there (engine/exploration-store.js).
 // It is saved with the game under the one key "exploration", and only while there is something in it. Kept beside state, not
 // in it: the store is replaced as a whole, never changed in place. From the saved game only entries for a map and a hero that
@@ -964,12 +967,12 @@ function drawingsFor(c, sight) {
 function doorHero(c) {
   return c.heroId?state.sheets.find(h=>!h.role&&h.id===c.heroId)||null:null;
 }
-function doorContext(c) {
+function doorContext(c, lights=false) {
   try {
     const hero=doorHero(c),url=hero?.room||state.map;
     if(!url)return null;
     const saved=resolvedMapConfig(url),config=saved.configuration;
-    if(saved.warnings.length||!config?.vision.doors.length)return null;
+    if(saved.warnings.length||!(lights?config?.vision.lights.length:config?.vision.doors.length))return null;
     const room=catalog().maps.find(m=>m.url===url),cols=state.grid[url]||room?.cols||30;
     const g=placementGrid(room,cols);
     if(!g)return null;
@@ -1028,14 +1031,55 @@ function playerDoorsFor(c) {
 }
 // Compare only the public projection, so invisible changes (including a
 // secret door) do not generate a marker event. No new state broadcast is needed.
+// Saved fixtures use a separate handle namespace, never the authored ID.
+function lightHandle(url,id){return doorHandle(url,"light:"+id);}
+function lightVisible(ctx,l){
+  if(!ctx.enabled)return true;
+  const point=l.position,v=ctx.v;
+  if(inHiddenArea(areasFor(ctx.url,v),v,{...point,size:1}))return false;
+  return ctx.origins.some(({token,hero})=>{
+    const level=v.engine.classify({position:{x:token.x,y:token.y},darkvisionFeet:darkvisionFeet(hero)},point);
+    return level==="bright"||level==="dim";
+  });
+}
+function lightReach(ctx,l,t){
+  return DoorInteraction.inReach({a:l.position,b:l.position},t,ctx.grid);
+}
+function playerLightsFor(c){
+  if(c.dm)return {};
+  try{
+    const ctx=doorContext(c,true);if(!ctx)return {};
+    const off=new Set(RoomLightState.extinguished(state.roomLightState||{},ctx.url,ctx.config));
+    const markers=ctx.config.vision.lights.flatMap((l,i)=>{
+      if(!lightVisible(ctx,l))return [];
+      const id=ctx.config.lightIds[i],token=ctx.owned.find(t=>lightReach(ctx,l,t));
+      return [{handle:lightHandle(ctx.url,id),...l.position,lit:!off.has(id),...(token?{tokenId:token.id}:{})}];
+    });
+    return markers.length?{playerLights:{map:ctx.url,markers}}:{};
+  }catch{return {};}
+}
+function playerLightAction(a,who){
+  const c=clientsForDoor(a.connection,who);if(!c)return;
+  const ctx=doorContext(c,true);
+  if(!ctx||a.map!==ctx.url||typeof a.handle!=="string"||typeof a.lit!=="boolean")return;
+  const i=ctx.config.lightIds.findIndex(id=>lightHandle(ctx.url,id)===a.handle),l=ctx.config.vision.lights[i];
+  if(!l||!lightVisible(ctx,l))return;
+  const token=ctx.owned.find(t=>t.id===a.tokenId);
+  if(!token||!lightReach(ctx,l,token))return;
+  const previous=state.roomLightState;
+  const next=RoomLightState.change(previous||{},ctx.url,ctx.config,{map:ctx.url,mode:"set",ids:[ctx.config.lightIds[i]],lit:a.lit});
+  state.roomLightState=next;
+  try{save(true);}catch(e){state.roomLightState=previous;throw e;}
+  dropVision(ctx.url);broadcastState();
+}
 function doorMarkerSnapshot(urls) {
   const rooms=new Set(urls),before=new Map();
-  for(const c of clients)if(!c.dm&&rooms.has(doorHero(c)?.room||state.map))before.set(c,JSON.stringify(playerDoorsFor(c)));
+  for(const c of clients)if(!c.dm&&rooms.has(doorHero(c)?.room||state.map))before.set(c,JSON.stringify({...playerDoorsFor(c),...(typeof playerLightsFor==="function"?playerLightsFor(c):{})}));
   return before;
 }
 function refreshDoorMarkers(before) {
   for(const [c,old] of before){
-    const next=playerDoorsFor(c);
+    const next={...playerDoorsFor(c),...(typeof playerLightsFor==="function"?playerLightsFor(c):{})};
     if(JSON.stringify(next)!==old)send(c,{type:"playerDoorMarkers",...next});
   }
 }
@@ -1068,14 +1112,14 @@ function clientsForDoor(id,who) {
 function viewFor(c, sight = sightFor(c)) {
   // a private group chat is its members' business: each screen is sent only the groups its own name is in
   const base = { map: state.map, sheets: c.dm ? state.sheets : playerSheets(sight), grid: state.grid, gridStyle: state.gridStyle, groups: state.groups.filter(g => g && Array.isArray(g.members) && g.members.includes(c.name)), teams: teamsView(), ...carriedLightsFor(c), ...pinsFor(c, sight), ...drawingsFor(c, sight) };
-  if (c.dm) return { ...base, ...(Object.keys(state.roomLightState||{}).length?{roomLightState:state.roomLightState}:{}), revealAreas: state.revealAreas, tokens: state.tokens, init: state.init, progress: state.progress, campaign: { ...state.campaign, partyL: partyL(), L: monsterL() },
+  if (c.dm) return { ...base, ...(Object.keys(state.liftedExitSeals||{}).length?{liftedExitSeals:state.liftedExitSeals}:{}), ...(Object.keys(state.roomLightState||{}).length?{roomLightState:state.roomLightState}:{}), revealAreas: state.revealAreas, tokens: state.tokens, init: state.init, progress: state.progress, campaign: { ...state.campaign, partyL: partyL(), L: monsterL() },
     expedition: state.expedition, sent: state.sent || [], fought: state.fought || {}, visits: state.visits, encounterRolls: state.encounterRolls, monsterCombatRolls: state.monsterCombatRolls };
   const tokens = state.tokens.filter(t => !t.hidden && !(sight && sight.unseen.has(t.id))).map(t => isMonster(t) ? { ...t, hp: undefined, hpMax: undefined, ...(t.hpMax && t.hp <= 0 ? { down: true } : {}) } : t);
   const init = {};
   for (const [m, it] of Object.entries(state.init)) init[m] = playerInit(it, sight ? sight.seen.get(m) : undefined);
   // sight: where vision is applied to this screen's room, the shape of what it sees there. Without it everything is shown, as ever.
   // explored: with it, the squares its hero (or the table) has seen there before.
-  return { ...base, ...playerDoorsFor(c), tokens, init, ...(sight && sight.at ? { sight: sightShapeFor(...sight.at), explored: exploredFor(...sight.at) } : {}), encounterRolls: state.encounterRolls.filter(r => r.owner === c.name && r.status === "pending" && state.sheets.some(sh => sh.id === r.sheetId && sh.owner === c.name && sh.room === r.map)).map(({id,label,sheetId,expr,adv})=>({id,label,sheetId,expr,adv})), campaign: { round: state.campaign.round },
+  return { ...base, ...playerDoorsFor(c), ...(typeof playerLightsFor==="function"?playerLightsFor(c):{}), tokens, init, ...(sight && sight.at ? { sight: sightShapeFor(...sight.at), explored: exploredFor(...sight.at) } : {}), encounterRolls: state.encounterRolls.filter(r => r.owner === c.name && r.status === "pending" && state.sheets.some(sh => sh.id === r.sheetId && sh.owner === c.name && sh.room === r.map)).map(({id,label,sheetId,expr,adv})=>({id,label,sheetId,expr,adv})), campaign: { round: state.campaign.round },
     expedition: playerExpedition(), sent: (state.sent || []).map(({ key, lair, heroes }) => ({ key, lair, heroes })) };
 }
 function send(c, msg) { c.res.write(`data: ${JSON.stringify(msg)}\n\n`); }
@@ -1320,6 +1364,47 @@ function initAnnounce(entries) {
 }
 
 // Movement uses the saved room setup even when its vision is off.
+// A room transfer has no authored destination door today. The marked
+// exits identify a sealed room; explicit transfers use its nearest
+// reachable, discovered open exit for the return position.
+function exitSealContext(map){
+  if(typeof LairExitSeal==="undefined")return null;
+  if(LairExitSeal.lifted(state.liftedExitSeals,map)||LairExitSeal.cleared(map,state.tokens,state.sheets))return null;
+  const saved=resolvedMapConfig(map),config=saved.configuration?.vision;
+  if(!LairExitSeal.exits(config).length)return null;
+  const room=catalog().maps.find(m=>m.url===map),cols=state.grid[map]||room?.cols||30;
+  const mapGrid=placementGrid(room,cols);
+  const grid=mapGrid&&(mapGrid.calibrated?{width:mapGrid.width,height:mapGrid.height,squareSizePx:mapGrid.squareSizePx,offsetXPx:mapGrid.offsetXPx,offsetYPx:mapGrid.offsetYPx}:{width:mapGrid.width,height:mapGrid.height,squaresAcross:cols});
+  return {config,grid,mapGrid,tokens:state.tokens.filter(t=>t.map===map)};
+}
+function exitSealReturn(t,ctx,door){
+  if(!t||!door||!ctx.grid)return;
+  Object.assign(t,LairExitSeal.returnSquare({...ctx,door,token:t}));
+}
+function sealedMove(t,to){
+  const hero=state.sheets.find(s=>!s.role&&s.id===t.sheetId&&s.room===t.map);
+  if(!hero||t.hidden)return null;
+  const ctx=exitSealContext(t.map);
+  if(!ctx?.grid)return null;
+  const door=LairExitSeal.crossing(ctx.config,ctx.grid,t,to);
+  if(!door)return null;
+  exitSealReturn(t,ctx,door);
+  return LairExitSeal.MESSAGE;
+}
+function sealedDepartures(heroes,destination){
+  if(typeof LairExitSeal==="undefined")return false;
+  const blocked=[];
+  for(const sh of heroes){
+    if(sh.room===destination)continue;
+    const ctx=exitSealContext(sh.room);if(!ctx)continue;
+    blocked.push(sh);
+  }
+  for(const sh of blocked){
+    const recipients=[...new Set([sh.owner,...[...clients].filter(c=>!c.dm&&doorHero(c)===sh).map(c=>c.name)].filter(Boolean))];
+    if(recipients.length)chat({sys:true,to:recipients,text:LairExitSeal.MESSAGE});
+  }
+  return blocked.length>0;
+}
 function playerMoveBlocked(t, to) {
   try {
     const saved = resolvedMapConfig(t.map);
@@ -1375,8 +1460,8 @@ function act(a) {
   const priorRooms = ["map", "room", "embark", "lairGroupOpen", "sheetDelete", "campaignReset"].includes(a.type)
     ? new Set(state.sheets.filter(sh => !sh.role).map(sh => sh.room)) : null;
   switch (a.type) {
-    case "map": if (dm && validMap(a.url)) { state.map = a.url; state.sheets.filter(s => !s.role).forEach(s => moveHero(s, a.url)); chat({ sys: true, text: `The whole party moves to ${roomLabel(a.url, "a new room")}.` }); } break;
-    case "room": { const sh = state.sheets.find(s => s.id === a.id); if (!dm || !sh || sh.role || !validMap(a.url)) return; moveHero(sh, a.url); chat({ sys: true, text: `${sh.name} is sent to ${roomLabel(a.url, "another room")}.` }); break; }
+    case "map": if (dm && validMap(a.url)) { if(typeof sealedDepartures==="function"&&sealedDepartures(state.sheets.filter(s=>!s.role),a.url)){reply={message:LairExitSeal.MESSAGE};break;} state.map = a.url; state.sheets.filter(s => !s.role).forEach(s => moveHero(s, a.url)); chat({ sys: true, text: `The whole party moves to ${roomLabel(a.url, "a new room")}.` }); } break;
+    case "room": { const sh = state.sheets.find(s => s.id === a.id); if (!dm || !sh || sh.role || !validMap(a.url)) return; if(typeof sealedDepartures==="function"&&sealedDepartures([sh],a.url)){reply={message:LairExitSeal.MESSAGE};break;} moveHero(sh, a.url); chat({ sys: true, text: `${sh.name} is sent to ${roomLabel(a.url, "another room")}.` }); break; }
     case "place": { const sh = state.sheets.find(s => s.id === a.id); if (!sh || sh.role) return; /* NPC and monster sheets are placed by the DM with "add" */ putSheetToken(sh, sh.room || state.map); break; }
     case "add": {
       const Pictures = require("./engine/picture-url.js");
@@ -1399,6 +1484,8 @@ function act(a) {
         const to = { x: within(a.x, 0, 1, within(t.x, 0, 1, 0.5)), y: within(a.y, 0, 1, within(t.y, 0, 1, 0.5)) };
         if (!dm && playerMoveBlocked(t, to)) reply = { message: "A wall is in the way." };
         else {
+          const sealed=!dm&&typeof sealedMove==="function"?sealedMove(t,to):null;
+          if(sealed){reply={message:sealed};break;}
           const message=dm?null:playerTerrainMessage(t,to,who);
           if(message)reply={message};
           Object.assign(t,to);
@@ -1406,7 +1493,8 @@ function act(a) {
       }
       break; // even a refusal broadcasts the unchanged position
     }
-    case "playerDoorMarkers": { const c=clientsForDoor(a.connection,who); return !dm&&c?playerDoorsFor(c):undefined; }
+    case "playerDoorMarkers": { const c=clientsForDoor(a.connection,who); return !dm&&c?{...playerDoorsFor(c),...(typeof playerLightsFor==="function"?playerLightsFor(c):{})}:undefined; }
+    case "playerLight": { if(!dm)return playerLightAction(a,who); return; }
     case "playerDoor": { if(!dm)return playerDoorAction(a,who); return; }
     case "update": {
       const t = state.tokens.find(t => t.id === a.id); if (!t) return;
@@ -1781,6 +1869,7 @@ function act(a) {
       if (!x || !validMap(x.map)) return;
       const who2 = state.sheets.filter(s => !s.role && x.groups.some(g => (g.heroes || []).includes(s.id)));
       if (!who2.length) return;
+      if(typeof sealedDepartures==="function"&&sealedDepartures(who2,x.map)){reply={message:LairExitSeal.MESSAGE};break;}
       who2.forEach(s => moveHero(s, x.map));
       markSent(x.map, x.lair || roomLabel(x.map, "a lair"), who2.map(s => s.id));
       chat({ sys: true, text: `${who2.map(s => s.name).join(", ")} ${who2.length > 1 ? "step" : "steps"} through door ${x.n}.` });
@@ -1809,6 +1898,7 @@ function act(a) {
         } else if (a.manual!==true) throw Error("Manual encounter requires confirmation");
         if (state.init[map]?.order?.length) throw Error("End existing initiative before opening a new encounter");
         if (state.sheets.some(sh=>!sh.role&&sh.room===map&&!a.members.includes(sh.id))) throw Error("Lair already contains another hero");
+        if(typeof sealedDepartures==="function"&&sealedDepartures(selected,map)){reply={message:LairExitSeal.MESSAGE};break;}
         if (selected.some(sh=>sh.room!==map && state.init[sh.room]?.order?.length)) throw Error("A selected hero is in another active combat");
         if (state.tokens.some(t=>t.map===map&&(!t.sheetId||!a.members.includes(t.sheetId)))) throw Error("Clear existing unrelated or prior encounter tokens before opening");
       }
@@ -1988,6 +2078,7 @@ function act(a) {
       state.campaign = { round: 0, trust: 0, essences: [], clues: [false, false, false, false, false], lockL: null };
       state.expedition = null; state.visits = {}; state.progress = {}; state.init = {}; state.encounterRolls = []; state.monsterCombatRolls = [];
       if(state.roomLightState)state.roomLightState={};
+      if(state.liftedExitSeals)state.liftedExitSeals={};
       state.teams = {}; state.sent = []; state.fought = {}; // every hero is back in group 1, nobody is in a lair
       state.map = first;
       if (a.heroes === "delete") {
@@ -2476,7 +2567,7 @@ function mapSetupsStatus() {
     }
     list.push(s);
     const setupState=config?"readable":warnings.length?"unreadable":"missing";
-    let doorDetails=null,lightsOut=null,lightDetails=null;
+    let doorDetails=null,lightsOut=null,lightDetails=null,lowObstacles=null;
     if(config){
       // The saved calibration takes precedence, just as in the grid step.
       // Locate the nearest grid line and the one-based squares along its span.
@@ -2503,13 +2594,16 @@ function mapSetupsStatus() {
       });
       doorDetails={secret:hidden.length,locked:doors.filter(d=>d.locked===true).length,hidden};
       lightsOut=RoomLightState.extinguished(state.roomLightState||{},m.url,config).length;
-      lightDetails=config.vision.lights.map((light,i)=>{
-        const square=g?g.squareOf({x:light.position.x*g.width,y:light.position.y*g.height}):null;
+      const squareLocation=p=>{
+        const square=g?g.squareOf({x:p.x*g.width,y:p.y*g.height}):null;
         const inside=square&&square.col>=0&&square.col<=g.lastCol&&square.row>=0&&square.row<=g.lastRow;
-        return {id:config.lightIds[i],col:inside?square.col+1:null,row:inside?square.row+1:null,brightFeet:light.brightFeet,dimFeet:light.dimFeet};
-      });
+        return {col:inside?square.col+1:null,row:inside?square.row+1:null};
+      };
+      lightDetails=config.vision.lights.map((light,i)=>({id:config.lightIds[i],...squareLocation(light.position),brightFeet:light.brightFeet,dimFeet:light.dimFeet}));
+      lowObstacles=config.vision.walls.flatMap((w,i)=>w.blocksSight===false&&w.blocksMovement!==false?
+        [{wall:i+1,a:squareLocation(w.a),b:squareLocation(w.b)}]:[]);
     }
-    return {map:m.url,name:m.name,steps:s.steps,findings,setupState,setupSource,doorDetails,lightsOut,lightDetails};
+    return {map:m.url,name:m.name,steps:s.steps,findings,setupState,setupSource,doorDetails,lightsOut,lightDetails,lowObstacles};
   });
   return {maps,summary:MapSetupStatus.summary(list)};
 }
@@ -2704,6 +2798,21 @@ function route(req, res, url, p) {
   }
   // Live lighting is game state, not an editor save. Use the same connected DM
   // check as the room setup API; the authored setup and revision stay untouched.
+  if (p === "/api/exit-seal" && req.method === "POST") {
+    if (!mapDM(req)) { res.writeHead(403); return res.end("DM connection required"); }
+    return mapBody(req,res,4096,b=>{
+      try{
+        const a=JSON.parse(b);
+        if(!a||typeof a!=="object"||Array.isArray(a)||Object.keys(a).some(k=>!["map","lifted"].includes(k))||!validMap(a.map)||typeof a.lifted!=="boolean")throw Error("Choose a room and whether to lift its exit seal.");
+        if(!LairExitSeal.exits(resolvedMapConfig(a.map).configuration?.vision).length)throw Error("This room has no marked exit.");
+        const previous=state.liftedExitSeals,next={...previous};
+        if(a.lifted)next[a.map]=true;else delete next[a.map];
+        state.liftedExitSeals=next;
+        try{save(true);}catch(e){state.liftedExitSeals=previous;throw e;}
+        broadcastState();res.writeHead(204);res.end();
+      }catch(e){res.writeHead(400,{"Content-Type":"text/plain; charset=utf-8"});res.end(e.message);}
+    });
+  }
   if (p === "/api/room-light-state" && req.method === "POST") {
     if (!mapDM(req)) { res.writeHead(403); return res.end("DM connection required"); }
     return mapBody(req,res,16384,b=>{
@@ -2813,6 +2922,7 @@ function route(req, res, url, p) {
           delete state.grid[map.url]; if (state.gridStyle) delete state.gridStyle[map.url]; delete state.init[map.url]; delete state.progress[map.url];
           delete state.visionEnabled[map.url];
           if(state.roomLightState)delete state.roomLightState[map.url];
+          if(state.liftedExitSeals)delete state.liftedExitSeals[map.url];
           if (state.revealAreas) delete state.revealAreas[map.url];
           if (typeof setPins === "function") setPins(map.url, []); // its pins go with it
           if (typeof setDrawings === "function") setDrawings(map.url, []); // and its sketches

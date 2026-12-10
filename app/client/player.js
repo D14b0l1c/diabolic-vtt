@@ -225,15 +225,15 @@ function tellPlaying() {
   if (toldPlaying === id) return;
   toldPlaying = id;
   const screen=connection;
-  delete state.playerDoors;
+  delete state.playerDoors;delete state.playerLights;
   send({ type: "playing", id, connection }).then(async r=>{
     if(!r.ok||connection!==screen||toldPlaying!==id)return;
-    const before=state, markers=state.playerDoors;
+    const before=state, markers=state.playerDoors, lights=state.playerLights;
     const reply=await send({type:"playerDoorMarkers",connection:screen});
     if(!reply.ok||reply.status!==200)return;
     const data=await reply.json();
-    if(connection!==screen||toldPlaying!==id||(playing()?.id||"")!==id||state!==before||state.playerDoors!==markers)return;
-    delete state.playerDoors;
+    if(connection!==screen||toldPlaying!==id||(playing()?.id||"")!==id||state!==before||state.playerDoors!==markers||state.playerLights!==lights)return;
+    delete state.playerDoors;delete state.playerLights;
     Object.assign(state,data);
     renderTokens();
   }).catch(()=>{});
