@@ -2824,6 +2824,23 @@ function route(req, res, url, p) {
   }
   // Saved-game backups (DM connection only): list, back up now, import a file, download one, restore one.
   if (p === "/api/v1/game/backups" || p.startsWith("/api/v1/game/backups/")) return backupRoute(req, res, p);
+  // The game as it is now, read only (DM connection only): view=dm the whole game with exploration; view=player exactly the
+  // state message a player's screen is sent, for the hero given (none: the table's view). Nothing is recorded or saved.
+  if (p === "/api/v1/game/state") {
+    if (!mapDM(req)) return v1Error(res, 403, "DM_REQUIRED", "DM connection required");
+    if (req.method !== "GET") return v1Error(res, 405, "METHOD_NOT_ALLOWED", "Use GET.");
+    const view = url.searchParams.get("view") || "dm", heroId = url.searchParams.get("hero");
+    if (view === "dm") return v1Json(res, 200, { ...state, exploration: ExplorationStore.toJSON(explored) });
+    if (view !== "player") return v1Error(res, 400, "BAD_VIEW", "view is dm or player.");
+    let hero = null;
+    if (heroId !== null) {
+      hero = /^[\w-]{1,60}$/.test(heroId) ? state.sheets.find(s => s.id === heroId && !s.role) : null;
+      if (!hero) return v1Error(res, 404, "NO_HERO", "There is no hero with that id.");
+    }
+    // a screen that is not connected: the hero's player, with that hero chosen, as a player's screen is
+    const c = { id: "inspect", dm: false, name: hero ? clean(hero.owner) : "", heroId: hero ? hero.id : null };
+    return v1Json(res, 200, viewFor(c, sightFor(c, visionMaps())));
+  }
   // The join screen asks for this before anybody has a role: it gets the players' catalog. Only a connected DM is sent the DM's.
   if (p === "/api/catalog") { res.writeHead(200, { "Content-Type": "application/json", "Cache-Control": "no-store" }); return res.end(JSON.stringify(catalogFor({ dm: mapDM(req) }))); }
   if (p === "/api/rules-catalog" || p === "/api/rules-catalog/entry") {
