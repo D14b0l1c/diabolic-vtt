@@ -4,161 +4,111 @@
 
 A self-hosted virtual tabletop for home games, plus ready-to-run campaign packs.
 
+This README has two parts. The first describes **the Diabolic VTT platform**: the tabletop itself, which works the same for every campaign. The second, the [Campaign Library](#campaign-library), describes **what each campaign adds**: its story, maps, monsters and its own mechanics.
+
 - **Play offline** on your own network: players only need a browser.
 - **One Docker profile per campaign**: Halloween now, more to come.
 - **Campaign packs are Obsidian vaults**: read, prep and customize them in [Obsidian](https://obsidian.md), or run them on any tabletop (Roll20, Foundry, or in person).
 
 > **Status:** v0.1.0 ships the first campaign pack. The VTT app (Docker) is a playable preview (v0.4).
 
-## Fork and build your own campaign
+### Features at a glance
 
-Create your own copy of Diabolic VTT on GitHub, develop an adventure in a separate campaign directory, and run it locally with Docker. The [campaign authoring guide](docs/campaign-authoring.md) explains forking, local setup, campaign and VTT development separation, and includes a copyable prompt for repository-connected development assistants. Custom campaign support is evolving; check the current engine capabilities before introducing new mechanics.
+Available in the preview (see the [roadmap](#development-roadmap) for what is verified and what is still to come):
 
-## Campaigns
+- Maps, tokens, uploads, 5E sheets, dice, initiative and journals.
+- Split parties across rooms, with a DM screen and a player screen of large, plainly worded buttons.
+- A built-in token maker that works offline.
+- The free SRD 5.1 rules, searchable at the table without internet.
+- Optional Local AI for the DM, and LAN or private-network multiplayer.
 
-### 🎃 Halloween Haunted Mansion
+In development or planned:
 
-![Halloween Haunted Mansion](assets/halloween-haunted-mansion-cover.webp)
+- Map Builder: grid alignment, lighting, walls and doors, line of sight, fog of war (in development).
+- Rules engine modules (in development).
+- Campaign Creator with import and export (planned).
 
-*A horror campaign for D&D 5E (2014 rules), starting levels 1–4: 20 lairs behind 20 doors, with up to ten expedition rounds before midnight.*
+## Installation and deployment (Docker)
 
-Ordinary trick-or-treaters step into the wrong house. The door slams, they transform into heroes, and a polite, very old butler explains the only way out before dawn: wake the master of the house and destroy him. To wake him, they need **five Evil Essences**, torn from the monsters behind the mansion's **20 doors**.
-
-- **The Devil's Die picks the lairs.** Before each door, the heroes tell the butler whether they team up or split and who rolls; then the roller rolls 1d20 and they're committed to that lair. Each expedition round advances the clock by 30 minutes, even when groups split; a repeated number means going back in.
-- **20 Essences** with mysterious powers and difficult choices. Five distinct bottled types are required to escape.
-- A variable final encounter and a mansion full of secrets to uncover.
-- Tone: spooky-fun with gore and tension. Every read-aloud has a "turn it down" line.
-
-**Open it:** download this repo, then in Obsidian choose *Open folder as vault* → `campaigns/halloween-haunted-mansion`. DMs start at **00 Campaign Home**. Players should receive only the [Player's Guide](campaigns/halloween-haunted-mansion/Player%27s%20Guide.md), not the complete vault. Public GitHub files and the current honor-system VTT are not spoiler access controls.
-
-**What's inside:** the entrance hall plus 20 lairs, each with its map and an encounter setup (1d4 of the lair's monster per group, d6 lair twists); read-aloud openings for the hall and all 20 lairs; 20 monsters with art and tokens, the villain, NPCs, handouts (Essences, Tricks-or-Treats candy tables, Monster List), the storyline, rules and scaling tables.
-
-*Player characters aren't included: players bring their own.*
-
-### 🎄 Winter Wonderland: A Not So Silent Night
-
-![Winter Wonderland village overview](campaigns/winter-wonderland/Artwork/Village%20overview%20alternate.png)
-
-*The upcoming Christmas-themed D&D campaign. Coming soon to Diabolic VTT.*
-
-## Contributing
-
-Campaign content and VTT features are maintained as separate workstreams. See the [contribution workflow](CONTRIBUTING.md) for branch conventions, review and testing, and the [architecture guide](docs/architecture.md) for current application boundaries and the proposed reusable campaign interface.
-
-## Roadmap
-- [x] v0.1.0: Halloween Haunted Mansion content pack
-- [x] Diabolic VTT app (preview): maps, tokens, uploads, 5E sheets, dice, initiative, journals
-- [ ] Map Builder: grid alignment, lighting, walls and doors, line of sight, fog of war (in development)
-- [x] `docker compose --profile halloween up -d` → play at `http://<host>:30001`
-- [ ] Halloween Haunted Mansion as the first fully configured showcase campaign: all 21 maps set up with the Map Builder
-- [ ] Campaign Creator with import and export
-- [ ] Next campaign pack: 🎄 Winter Wonderland: A Not So Silent Night (planning notes in `campaigns/winter-wonderland/`; built after the Halloween showcase and Campaign Creator are complete)
-- [ ] More campaign packs
-
-The path to 1.0 runs in fifteen phases: VTT engine, shared UI, DM UI, Player UI, Halloween maps, Halloween campaign and guided walkthrough, APIs, the DM and player local AI assistants, Campaign Creator, system integration, testing, documentation and deployment, release, then the Christmas campaign. The checklist is in the [roadmap](docs/roadmap.md).
-
-## Running a lair as DM
-The Scene panel walks the DM through an encounter:
-
-- **Groups and lairs**: tick the characters who travel together (one player can run several), pick a lair and create the group. Click a group to open its lair.
-- **Clock**: step it 30 minutes either way, set the time directly, or strike the next round for everyone.
-- **Run this encounter**: a short checklist before combat and a reminder of what happens on each turn.
-- **Monster combat**: roll one monster's attack against a hero and apply the damage you confirm.
-- **Room-specific checks**: the campaign's own checks for the room on screen, with the difficulty worked out for the current level.
-- **Start the campaign over**: resets the clock and all progress; heroes are kept unless you choose to delete them.
-
-Room checks and room summaries come from the campaign pack (`content/room-checks.json`, `content/room-scenes.json`), so the tabletop itself contains no campaign-specific rooms.
-
-## Free rules built in
-The official System Reference Document 5.1 ships with the tabletop (`app/catalogs/srd-5.1/`, CC BY 4.0). Everyone sees the PDF under **Rulebooks**, and **Look it up** in the Characters tab (**My hero** for players) finds any SRD spell, condition, piece of equipment or magic item by name; the DM can also look up the 317 SRD monsters. No internet needed. The same box finds characters by name (it opens the sheet): players find only their own heroes and their tokens; the DM finds every sheet, every map (it switches to it) and every token on the map on screen (it selects it).
-
-The server also offers the SRD equipment, spells and feats as option lists, together with a campaign's own entries (an optional `content/rules-catalog.json` in the campaign pack) and entries added at the table. No screen uses these lists yet; the file format and the routes are in [docs/rules-catalog.md](docs/rules-catalog.md).
-
-## Rules engine modules (in development)
-`app/engine/` holds stand-alone 2014 rules modules: ability scores, races, classes, subclasses, multiclassing, backgrounds, character build records, an effects ledger and a content catalog. They are tested but not yet used by the running tabletop, except that the new-hero kits are checked against the class catalog. See [docs/engine-modules.md](docs/engine-modules.md). Run every test with `node --test app/tests/*.test.js`.
-
-## License
-- Software (`app/`, `tools/`, `docker-compose.yml`, except `app/catalogs/srd-5.1/`): **MIT** (see `LICENSE`): use it, change it, ship it, keep the notice.
-- Original writing, maps and art: © the author, licensed **CC BY-NC 4.0** (see `LICENSE-CONTENT`): play it, share it, remix it, just don't sell it.
-- Rules material from the D&D 5E System Reference Document 5.1 is used under **CC BY 4.0**. `LICENSE-SRD.md` has the required attribution and lists the files that use it.
-- Campaign packs under `campaigns/` are original writing, maps and art under the same CC BY-NC 4.0 terms unless a pack says otherwise.
-- Rulebook PDFs and anything taken from them are never part of this repository: `books/` and `local-content/` are ignored by Git.
-- Not affiliated with or endorsed by Wizards of the Coast.
-
-## Run the tabletop (Docker)
 **Preview (v0.4):** a small self-hosted tabletop that loads this campaign's maps, tokens and monsters. Players join from any browser on your network: no installs, no accounts, and no internet needed once it's built. **Everything is on the honor system**: anyone can join as DM, and everyone can open and edit every character sheet.
 
-```
-docker compose --profile halloween up -d --build
-```
-Then open `http://<this computer's IP>:30001`.
+Each campaign runs as its own Docker Compose profile, with its own port and data volume. Today that is the Halloween profile: see [Run it in Docker](#run-it-in-docker) in the Halloween section for the commands, the address to open and how to reset the game.
+
+**Rulebooks (optional):** put your own rulebook PDFs in a folder and point `DVTT_BOOKS` at it in a local `.env` file (for example `DVTT_BOOKS=/path/to/books`). They are mounted read-only and listed for everyone under **Party > Rulebooks**. Books are never part of this repo; `.env` and `books/` are git-ignored.
+
+For LAN, remote and hybrid play, see [Multiplayer networking](#offline-and-online-multiplayer--local-or-geographically-distributed).
+
+## DM interface
+
+**DM screen (v0.3):** the right sidebar has tabs (DM: Characters, Map, Tokens, Combat, Chat; players: My hero, Tokens, Chat, with an unread badge) for heroes, monsters, initiative, tokens and chat. Scene material sits in a collapsible panel on the left of the map.
+
+- **Scene panel (left):** the campaign tracker, the current room's lair note as stages you tick off, with read-aloud boxes highlighted, and a reference dropdown for the guides, story and handouts. (What the tracker holds depends on the campaign; see [Halloween](#-halloween-haunted-mansion).)
+- **Characters (DM).** Three buttons pick what the tab lists: **Players** (hero sheets, with **Online**, the party level, **+1 level to all** and **Players — Groups**, whose **Open Groups** opens the Scene panel at Groups and lairs), **NPCs** (NPC sheets, companions included) and **Monsters** (the campaign's monster list, which opens the monster card as before, then monsters built by hand). Click a character to open its sheet. Each screen remembers the choice. Players see their own **My hero** tab and never these lists.
+- Secret DM information (hidden tokens, monster HP, trust, clues) is never sent to players' browsers.
 
 **Rooms (split parties):** each hero is in a room (a lair map). Players see only their hero's room ("Playing as"). The DM views any map without moving anyone, sends each hero to a room (or **Send all heroes here**), places their tokens, and deletes players. When the party splits up, a **Party split** box appears on the DM's map with one button per occupied room (⚔ marks a room in combat) to jump between them.
 
-**Tokens:** drag them, or click to select. Arrow keys then move one square, and clicking anywhere on the map teleports it. The grid size comes from the lair note (for example "34 x 34 map") and the DM can change it. Players move player tokens only; DM-placed monsters start hidden until revealed.
-
-**Token maker (works offline):** pick any picture and the built-in maker turns it into a round token: drag the picture, zoom, choose a ring colour and thickness, then **Use this token**. It is on every character sheet (**Make token**, then **Place token** for a token linked to that hero's HP) and under **Make a token from a picture** in the Tokens tab for loose tokens. Nothing is sent anywhere but your own server. A hero with no picture gets a lettered token automatically (first letter of the name), so **Place token** always works.
+## Player interface
 
 **Players (My hero):** a player picks their hero (or makes one in three taps: name, kind of hero, start) and gets one panel with large, plainly worded buttons: health with "I got hurt / I got healed", the dice, ability checks and saving throws, initiative, attacks, "Show me on the map" and "Change my picture". Every section has a one-line hint. A player's own roll pops up on the map, and a banner says when it is their turn. Everything else sits behind **More options**.
 - **Quick actions on your token:** tap your own hero's token (or your hero's companion's). Its card has one row of the hero's ready attacks (to hit, and damage) and a **Roll a check** list of ability checks, saving throws and skills. Each posts the same roll as the button on the hero sheet, so the chat shows it the same way. Other people's heroes and the DM's characters have no quick actions on your card.
-- **Campaign (under My hero):** a read-only block with the clock and expedition round, the unique Essences bottled out of 5, and the title of each clue the DM has revealed so far. It updates as the DM changes the tracker. A clue the DM has not revealed, what a clue reveals, the trust score and the Devil's Die table are never sent to a player's screen.
 - **Session status:** the room line at the top of the menu ends with how many players are connected (a count, no names), for everyone. The DM also sees whether vision is on or off for the map being viewed.
 - **Journal (under My hero):** a read-only list of the map pins the DM marked **Show to players** on the rooms your hero has visited, grouped by room, and the clues revealed so far. Where vision is on, a pin from another room is listed only if your hero saw its square there. A pin the DM keeps hidden never reaches your screen. The DM has a **This room notes** button on the room line that opens the Scene panel at the current room's notes.
-
-**Expedition (DM):** three numbered steps in the campaign tracker. 1) give each hero a group number (same number = same door, a number of their own = solo); 2) roll the Devil's Die, one door per group; 3) **Send them in and go there** moves that group into the lair (their screens follow), then **Build the encounter**. **Go to room** on any hero, or the party-split buttons on the map, jump the DM to wherever a group is.
-
-**Monsters (DM):** every monster has its own level 1-20 build in `app/monster-profiles/*.json` (ability scores, saves, skills, defenses, and abilities that unlock by level; the Witch also has a spell list). The panel builds the monster at **L = the highest hero level** (level 1 with no heroes), shows only what it can do at that level (with a fold-out list of later unlocks), and has clickable attack, damage, save and skill rolls, the lair's encounter setup and the monster page. Umbraeth uses his own scaling.
-
-**Character sheets (5E 2014):** click any ability, save, skill, initiative, attack, damage or death save to roll it, with advantage/disadvantage. HP damage and heal, spell DC, features, inventory and notes. A token linked to a sheet shows an HP bar. The DM sees party **L / H / tier** and has **+1 level to all**. The sheet is split into **Overview**, **Abilities & Skills**, **Actions**, **Spells**, **Equipment** and **Notes** buttons; only the chosen part shows, and each sheet reopens on the part last used in that browser.
-
-**Dice & chat:** a quantity and modifier box with d4 to d20, or type rolls like `/r 2d6+3` or `/r 1d8+2d6+4`. Chat to **Public**, **To the DM**, **Private** to one person, or a **group chat** anyone can create; rolls follow the chosen channel. The DM also has **Secret (DM only)** rolls.
-
-**DM screen (v0.3):** the right sidebar has tabs (DM: Characters, Map, Tokens, Combat, Chat; players: My hero, Tokens, Chat, with an unread badge) for heroes, monsters, initiative, tokens and chat. Scene material sits in a collapsible panel on the left of the map.
-- **Initiative:** one tracker per room, shown as a strip over the map. Heroes roll d20 + DEX, monsters d20 + H (monster rolls are secret). The DM has Next/Prev/End and can edit values; the active token pulses. Players see hidden monsters as ???.
-- **Monster HP and conditions:** select a token for a card with HP, Damage/Heal and condition chips. Monster HP is DM-only; condition badges show to everyone.
-- **The Devil's Die:** give each hero a group number in the Expedition steps and roll: each group gets a d20 door (from the Monster List), a d4 for how many of that monster, and a d6 lair twist. Groups that land on the same door enter together and their d4s add up. Door numbers go to public chat; quantities stay secret. The monster level **locks** for the round and unlocks when the clock strikes.
-- **One-click encounter:** *Build here* (or *Build encounter* in the monster panel) places that many monsters with full HP (no discount for small groups), all hidden, and posts a secret summary with the twist, repeat-visit notes and merged-group notes.
-- **Scene panel (left):** the campaign tracker (clock from 7:00 PM, round n/10, unique Essences out of 5, secret trust, the 5 Alistair clues), the current room's lair note as stages you tick off, with read-aloud boxes highlighted, and a reference dropdown for the guides, story and handouts.
-- Secret DM information (hidden tokens, monster HP, trust, clues) is never sent to players' browsers.
-
-**Side panel tabs:**
-- **Characters (DM).** Three buttons pick what the tab lists: **Players** (hero sheets, with **Online**, the party level, **+1 level to all** and **Players — Groups**, whose **Open Groups** opens the Scene panel at Groups and lairs), **NPCs** (NPC sheets, companions included) and **Monsters** (the campaign's monster list, which opens the monster card as before, then monsters built by hand). Click a character to open its sheet. Each screen remembers the choice. Players see their own **My hero** tab and never these lists.
-- **Tokens (everyone).** The token pictures to click and place, and **Make a token from a picture**. The DM gets every token, a player the player tokens. A remembered tab that a screen does not have (for example after an update) falls back to Map for the DM and My hero for a player.
-- **Combat (DM).** **Ask players to roll initiative**, **Roll initiative for everyone here** and **Remove defeated monsters** for the room on screen, plus two buttons that open the Scene panel at **Monster combat** and at **Ask a hero to roll · damage and healing**. The tab's button is underlined in orange while the room on screen has an initiative order.
 - **Combat under My hero (players).** While initiative runs in the hero's room, a read-only block lists the order and whose turn it is, with **Movement left?** on the player's own turn. It is hidden when there is no fight.
+
+### Layout, settings and devices
+
 - **Keys.** **Alt+1** to **Alt+5** (Option on a Mac) open Characters / My hero, Map, Tokens, Combat and Chat, and open a hidden menu first. A player's keys for the DM's tabs do nothing, and no key works while typing in a field. The map editor's and the ruler's letter keys are unchanged. **Keys for these tabs** at the bottom of the side panel lists them, and screen readers hear the name of each tab that opens.
-- **Dice (everyone).** The **Dice** button beside **Measure** above the map opens Chat at the dice row. Rolls, Qty, Mod and the DM's **Secret** box work as before.
-- **Map (DM): Play | Build.** Two buttons at the top of the Map tab. **Play** (the default) shows the map picker, **Send all heroes here**, the vision switch, **Room lighting**, **Forget what heroes explored here**, **Reveal / Hide an area**, **See the map as**, **Add a pin** and **Sketch on the map**. **Build** shows the map picker, the grid, **Line the grid up with the map art**, **Edit walls and lights**, **Room setups**, **Upload battle map** and **Rename / Delete uploaded map**. Each screen remembers its choice. Opening the wall editor (also through **Next room** or **Find … in editor** under **Check room setups**) turns the tab to Build; going back to Play only hides the editor's controls, and the drawing stays open and unsaved work is kept.
+
 **Panel widths:** on a wide screen, drag the inner edge of the menu or of the DM's scene panel (or focus it and use the arrow keys) to make it wider or narrower, between 240 pixels and 45% of the window. Each width is remembered in that browser; double-click the edge for the normal width. Phones keep their drawers.
 
 **Settings:** the **Settings** box under the menu header sets the text size (normal or large), reduce motion, and how grid lines look on this screen: show the grid, and a colour and strength of your own for maps the DM has not styled. The DM also gets a link to the **Online** list. Settings stay in that browser; nothing is sent to the server.
 
 **Phones and tablets:** on narrow screens the sidebar becomes a slide-up **☰ Menu** and the DM's scene panel slides in from the left. Pinch to zoom, drag with two fingers to pan, tap the map to teleport a selected token, and press and hold a token for its menu. A link like `http://<IP>:30001/?join=player&name=Hero` (or `join=dm`) skips the join screen.
 
-**Rulebooks (optional):** put your own rulebook PDFs in a folder and point `DVTT_BOOKS` at it in a local `.env` file (for example `DVTT_BOOKS=/path/to/books`). They are mounted read-only and listed for everyone under **Party > Rulebooks**. Books are never part of this repo; `.env` and `books/` are git-ignored.
+## Map Builder and image uploads
 
-Game state lives in the `diabolic-halloween-data` volume. `docker compose --profile halloween down -v` resets it.
+*Status: in development.* The controls below are in the preview; the [Map Builder guide](docs/map-builder-guide.md) walks through them.
+
+- **Map (DM): Play | Build.** Two buttons at the top of the Map tab. **Play** (the default) shows the map picker, **Send all heroes here**, the vision switch, **Room lighting**, **Forget what heroes explored here**, **Reveal / Hide an area**, **See the map as**, **Add a pin** and **Sketch on the map**. **Build** shows the map picker, the grid, **Line the grid up with the map art**, **Edit walls and lights**, **Room setups**, **Upload battle map** and **Rename / Delete uploaded map**. Each screen remembers its choice. Opening the wall editor (also through **Next room** or **Find … in editor** under **Check room setups**) turns the tab to Build; going back to Play only hides the editor's controls, and the drawing stays open and unsaved work is kept.
+
+## Lighting, vision and fog of war
+
+*Status: in development* (Map Builder: grid alignment, lighting, walls and doors, line of sight, fog of war). The DM's lighting and vision controls are in the Map tab described above: the vision switch, **Room lighting**, **Forget what heroes explored here**, **Reveal / Hide an area** and **See the map as** under Play, and **Edit walls and lights** under Build. The [vision engine](docs/vision-engine.md) document covers the underlying module.
 
 Coming next: fog of war.
 
-## Halloween Haunted Mansion — Dungeons & Dragons 5e campaign
+## Tokens
 
-An original Halloween-themed haunted mansion tabletop RPG adventure for D&D 5th Edition (2014), with an Obsidian campaign vault, virtual tabletop (VTT) maps and tokens, a player guide, and a Dungeon Master's reference. Heroes explore randomized monster lairs, collect magical Essences and race a midnight deadline. Starting characters are levels 1–4.
+**Tokens:** drag them, or click to select. Arrow keys then move one square, and clicking anywhere on the map teleports it. The grid size comes from the lair note (for example "34 x 34 map") and the DM can change it. Players move player tokens only; DM-placed monsters start hidden until revealed.
 
-Explore the [Halloween Haunted Mansion campaign](campaigns/halloween-haunted-mansion/README.md) or read the [player guide](campaigns/halloween-haunted-mansion/Player%27s%20Guide.md). The public repository also contains DM spoilers; players should avoid those files.
+- **Tokens (everyone).** The token pictures to click and place, and **Make a token from a picture**. The DM gets every token, a player the player tokens. A remembered tab that a screen does not have (for example after an update) falls back to Map for the DM and My hero for a player.
 
+**Token maker (works offline):** pick any picture and the built-in maker turns it into a round token: drag the picture, zoom, choose a ring colour and thickness, then **Use this token**. It is on every character sheet (**Make token**, then **Place token** for a token linked to that hero's HP) and under **Make a token from a picture** in the Tokens tab for loose tokens. Nothing is sent anywhere but your own server. A hero with no picture gets a lettered token automatically (first letter of the name), so **Place token** always works.
 
-## Offline and online multiplayer — local or geographically distributed
+## Character sheets and rules
 
-Run Diabolic VTT offline on a local LAN or home lab, online with geographically distributed players, or in a hybrid configuration. The same self-hosted Docker campaign supports browser-based local play and remote access over private networks such as Tailscale or ZeroTier. Remote players join the chosen private network, then open the host's VTT address on port 30001. No public port forwarding is normally necessary. See the [local LAN, Tailscale and ZeroTier setup guide](docs/networking.md) for setup and security limitations.
+**Character sheets (5E 2014):** click any ability, save, skill, initiative, attack, damage or death save to roll it, with advantage/disadvantage. HP damage and heal, spell DC, features, inventory and notes. A token linked to a sheet shows an HP bar. The DM sees party **L / H / tier** and has **+1 level to all**. The sheet is split into **Overview**, **Abilities & Skills**, **Actions**, **Spells**, **Equipment** and **Notes** buttons; only the chosen part shows, and each sheet reopens on the part last used in that browser.
 
-### Official remote networking setup documentation
+### Free rules built in
 
-- **Tailscale:** [Quickstart](https://tailscale.com/docs/how-to/quickstart) · [Installation](https://tailscale.com/docs/install) · [Share a host with players](https://tailscale.com/docs/features/sharing)
-- **ZeroTier:** [Quickstart: create, join and authorize a private network](https://docs.zerotier.com/quickstart/) · [Network administration](https://docs.zerotier.com/networks/) · [CLI](https://docs.zerotier.com/cli/)
+The official System Reference Document 5.1 ships with the tabletop (`app/catalogs/srd-5.1/`, CC BY 4.0). Everyone sees the PDF under **Rulebooks**, and **Look it up** in the Characters tab (**My hero** for players) finds any SRD spell, condition, piece of equipment or magic item by name; the DM can also look up the 317 SRD monsters. No internet needed. The same box finds characters by name (it opens the sheet): players find only their own heroes and their tokens; the DM finds every sheet, every map (it switches to it) and every token on the map on screen (it selects it).
 
-These are optional third-party networking tools for geographically distributed play; neither is required for offline LAN play.
+The server also offers the SRD equipment, spells and feats as option lists, together with a campaign's own entries (an optional `content/rules-catalog.json` in the campaign pack) and entries added at the table. No screen uses these lists yet; the file format and the routes are in [docs/rules-catalog.md](docs/rules-catalog.md).
 
+### Rules engine modules (in development)
+
+`app/engine/` holds stand-alone 2014 rules modules: ability scores, races, classes, subclasses, multiclassing, backgrounds, character build records, an effects ledger and a content catalog. They are tested but not yet used by the running tabletop, except that the new-hero kits are checked against the class catalog. See [docs/engine-modules.md](docs/engine-modules.md). Run every test with `node --test app/tests/*.test.js`.
+
+## Combat, initiative, dice and chat
+
+- **Initiative:** one tracker per room, shown as a strip over the map. Heroes roll d20 + DEX, monsters d20 + H (monster rolls are secret). The DM has Next/Prev/End and can edit values; the active token pulses. Players see hidden monsters as ???.
+- **Monster HP and conditions:** select a token for a card with HP, Damage/Heal and condition chips. Monster HP is DM-only; condition badges show to everyone.
+- **Combat (DM).** **Ask players to roll initiative**, **Roll initiative for everyone here** and **Remove defeated monsters** for the room on screen, plus two buttons that open the Scene panel at **Monster combat** and at **Ask a hero to roll · damage and healing**. The tab's button is underlined in orange while the room on screen has an initiative order.
+
+**Dice & chat:** a quantity and modifier box with d4 to d20, or type rolls like `/r 2d6+3` or `/r 1d8+2d6+4`. Chat to **Public**, **To the DM**, **Private** to one person, or a **group chat** anyone can create; rolls follow the chosen channel. The DM also has **Secret (DM only)** rolls.
+
+- **Dice (everyone).** The **Dice** button beside **Measure** above the map opens Chat at the dice row. Rolls, Qty, Mod and the DM's **Secret** box work as before.
 
 ## Local AI (optional)
 
@@ -174,3 +124,133 @@ docker compose --profile halloween --profile local-ai up -d --build
 ```
 
 Join as DM and open **Party > Local AI (optional)**: five numbered steps check the connection, download a model (for example `qwen3:8b`), list installed models and run a timed test prompt, with plain help when a step fails. The internal service address is `http://ollama:11434`. No host API port is published. Models persist in the Compose model volume; avoid `down -v` if you want to keep downloaded models. Initial model downloads require internet access; after that it runs offline. CPU is the default; GPU acceleration requires host-specific configuration. Only the DM's typed test prompt is sent to the model: no game state, and players never see it. Map, token and campaign generation are future work. See the [local AI walkthrough](docs/local-ai-walkthrough.md) for hardware guidance, verification, troubleshooting and privacy.
+
+## Offline and online multiplayer — local or geographically distributed
+
+Run Diabolic VTT offline on a local LAN or home lab, online with geographically distributed players, or in a hybrid configuration. The same self-hosted Docker campaign supports browser-based local play and remote access over private networks such as Tailscale or ZeroTier. Remote players join the chosen private network, then open the host's VTT address on port 30001. No public port forwarding is normally necessary. See the [local LAN, Tailscale and ZeroTier setup guide](docs/networking.md) for setup and security limitations.
+
+### Official remote networking setup documentation
+
+- **Tailscale:** [Quickstart](https://tailscale.com/docs/how-to/quickstart) · [Installation](https://tailscale.com/docs/install) · [Share a host with players](https://tailscale.com/docs/features/sharing)
+- **ZeroTier:** [Quickstart: create, join and authorize a private network](https://docs.zerotier.com/quickstart/) · [Network administration](https://docs.zerotier.com/networks/) · [CLI](https://docs.zerotier.com/cli/)
+
+These are optional third-party networking tools for geographically distributed play; neither is required for offline LAN play.
+
+## Fork and build your own campaign
+
+Create your own copy of Diabolic VTT on GitHub, develop an adventure in a separate campaign directory, and run it locally with Docker. The [campaign authoring guide](docs/campaign-authoring.md) explains forking, local setup, campaign and VTT development separation, and includes a copyable prompt for repository-connected development assistants. Custom campaign support is evolving; check the current engine capabilities before introducing new mechanics.
+
+## Campaign Library
+
+Each campaign is a pack under `campaigns/`: an Obsidian vault with its story, maps, monsters and guides, plus any mechanics of its own. Everything below is specific to that campaign, not part of the platform.
+
+### 🎃 Halloween Haunted Mansion
+
+![Halloween Haunted Mansion](assets/halloween-haunted-mansion-cover.webp)
+
+*A horror campaign for D&D 5E (2014 rules), starting levels 1–4: 20 lairs behind 20 doors, with up to ten expedition rounds before midnight.*
+
+An original Halloween-themed haunted mansion tabletop RPG adventure for D&D 5th Edition (2014), with an Obsidian campaign vault, virtual tabletop (VTT) maps and tokens, a player guide, and a Dungeon Master's reference. *Status: playable in the VTT preview.*
+
+#### Storyline
+
+Ordinary trick-or-treaters step into the wrong house. The door slams, they transform into heroes, and a polite, very old butler explains the only way out before dawn: wake the master of the house and destroy him. To wake him, they need **five Evil Essences**, torn from the monsters behind the mansion's **20 doors**.
+
+- A variable final encounter and a mansion full of secrets to uncover.
+- Tone: spooky-fun with gore and tension. Every read-aloud has a "turn it down" line.
+
+#### Mechanics
+
+- **The Devil's Die picks the lairs.** Before each door, the heroes tell the butler whether they team up or split and who rolls; then the roller rolls 1d20 and they're committed to that lair. Each expedition round advances the clock by 30 minutes, even when groups split; a repeated number means going back in.
+- **20 Essences** with mysterious powers and difficult choices. Five distinct bottled types are required to escape.
+- **The Devil's Die in the VTT:** give each hero a group number in the Expedition steps and roll: each group gets a d20 door (from the Monster List), a d4 for how many of that monster, and a d6 lair twist. Groups that land on the same door enter together and their d4s add up. Door numbers go to public chat; quantities stay secret. The monster level **locks** for the round and unlocks when the clock strikes.
+- **One-click encounter:** *Build here* (or *Build encounter* in the monster panel) places that many monsters with full HP (no discount for small groups), all hidden, and posts a secret summary with the twist, repeat-visit notes and merged-group notes.
+- **Monsters (DM):** every monster has its own level 1-20 build in `app/monster-profiles/*.json` (ability scores, saves, skills, defenses, and abilities that unlock by level; the Witch also has a spell list). The panel builds the monster at **L = the highest hero level** (level 1 with no heroes), shows only what it can do at that level (with a fold-out list of later unlocks), and has clickable attack, damage, save and skill rolls, the lair's encounter setup and the monster page. Umbraeth uses his own scaling.
+- **Campaign tracker (Scene panel):** clock from 7:00 PM, round n/10, unique Essences out of 5, secret trust, the 5 Alistair clues.
+- **Campaign (under My hero, for players):** a read-only block with the clock and expedition round, the unique Essences bottled out of 5, and the title of each clue the DM has revealed so far. It updates as the DM changes the tracker. A clue the DM has not revealed, what a clue reveals, the trust score and the Devil's Die table are never sent to a player's screen.
+
+#### Running a lair as DM
+
+The Scene panel walks the DM through an encounter:
+
+- **Groups and lairs**: tick the characters who travel together (one player can run several), pick a lair and create the group. Click a group to open its lair.
+- **Clock**: step it 30 minutes either way, set the time directly, or strike the next round for everyone.
+- **Run this encounter**: a short checklist before combat and a reminder of what happens on each turn.
+- **Monster combat**: roll one monster's attack against a hero and apply the damage you confirm.
+- **Room-specific checks**: the campaign's own checks for the room on screen, with the difficulty worked out for the current level.
+- **Start the campaign over**: resets the clock and all progress; heroes are kept unless you choose to delete them.
+
+Room checks and room summaries come from the campaign pack (`content/room-checks.json`, `content/room-scenes.json`), so the tabletop itself contains no campaign-specific rooms.
+
+**Expedition (DM):** three numbered steps in the campaign tracker. 1) give each hero a group number (same number = same door, a number of their own = solo); 2) roll the Devil's Die, one door per group; 3) **Send them in and go there** moves that group into the lair (their screens follow), then **Build the encounter**. **Go to room** on any hero, or the party-split buttons on the map, jump the DM to wherever a group is.
+
+#### Run it in Docker
+
+```
+docker compose --profile halloween up -d --build
+```
+Then open `http://<this computer's IP>:30001`.
+
+Game state lives in the `diabolic-halloween-data` volume. `docker compose --profile halloween down -v` resets it.
+
+#### Open the vault and guides
+
+**Open it:** download this repo, then in Obsidian choose *Open folder as vault* → `campaigns/halloween-haunted-mansion`. DMs start at **00 Campaign Home**. Players should receive only the [Player's Guide](campaigns/halloween-haunted-mansion/Player%27s%20Guide.md), not the complete vault. Public GitHub files and the current honor-system VTT are not spoiler access controls.
+
+Explore the [Halloween Haunted Mansion campaign](campaigns/halloween-haunted-mansion/README.md) or read the [player guide](campaigns/halloween-haunted-mansion/Player%27s%20Guide.md). DMs: the [Dungeon Master's Guide](campaigns/halloween-haunted-mansion/Dungeon%20Master%27s%20Guide.md). The public repository also contains DM spoilers; players should avoid those files.
+
+**What's inside:** the entrance hall plus 20 lairs, each with its map and an encounter setup (1d4 of the lair's monster per group, d6 lair twists); read-aloud openings for the hall and all 20 lairs; 20 monsters with art and tokens, the villain, NPCs, handouts (Essences, Tricks-or-Treats candy tables, Monster List), the storyline, rules and scaling tables.
+
+*Player characters aren't included: players bring their own.*
+
+### 🎄 Winter Wonderland: A Not So Silent Night
+
+![Winter Wonderland village overview](campaigns/winter-wonderland/Artwork/Village%20overview%20alternate.png)
+
+*The upcoming Christmas-themed D&D campaign. Coming soon to Diabolic VTT.*
+
+Christmas is approaching, but Santa has vanished. In a snow-covered village far from home, an elderly elf has spent the last of his magic calling adventurers from different realms to help: the village's magic is fading, and Christmas is in danger. The heroes soon discover that they are trapped within Winter Wonderland, and must find a way out.
+
+**Status:** not yet playable in the VTT. Planning notes and a draft spoiler-free Player's Guide exist; the pack will be built after the Halloween showcase and Campaign Creator are complete.
+
+**Themes:** exploration, investigation and cooperation, with curiosity and learning rewarded as well as combat. Knowledge is an extra path of advancement: any character can discover and study manuscripts, regardless of race, class or background. Rules: D&D 5e (2014).
+
+- [Player's Guide (draft, spoiler-free)](campaigns/winter-wonderland/Player%20Guide/Player%20Guide.md)
+- [Campaign folder](campaigns/winter-wonderland/) (contains DM material; players should read only the Player's Guide)
+
+## Development Roadmap
+
+- [x] v0.1.0: Halloween Haunted Mansion content pack
+- [x] Diabolic VTT app (preview): maps, tokens, uploads, 5E sheets, dice, initiative, journals
+- [ ] Map Builder: grid alignment, lighting, walls and doors, line of sight, fog of war (in development)
+- [x] `docker compose --profile halloween up -d` → play at `http://<host>:30001`
+- [ ] Halloween Haunted Mansion as the first fully configured showcase campaign: all 21 maps set up with the Map Builder
+- [ ] Campaign Creator with import and export
+- [ ] Next campaign pack: 🎄 Winter Wonderland: A Not So Silent Night (planning notes in `campaigns/winter-wonderland/`; built after the Halloween showcase and Campaign Creator are complete)
+- [ ] More campaign packs
+
+The path to 1.0 runs in fifteen phases: VTT engine, shared UI, DM UI, Player UI, Halloween maps, Halloween campaign and guided walkthrough, APIs, the DM and player local AI assistants, Campaign Creator, system integration, testing, documentation and deployment, release, then the Christmas campaign. The checklist is in the [roadmap](docs/roadmap.md).
+
+## Contributing
+
+Campaign content and VTT features are maintained as separate workstreams. See the [contribution workflow](CONTRIBUTING.md) for branch conventions, review and testing, and the [architecture guide](docs/architecture.md) for current application boundaries and the proposed reusable campaign interface.
+
+## Technical documentation
+
+- [Architecture and development boundaries](docs/architecture.md)
+- [HTTP API](docs/api.md)
+- [Fork Diabolic VTT and build your own campaign](docs/campaign-authoring.md) and the [campaign framework](docs/campaign-framework.md)
+- [Offline and online deployment (networking)](docs/networking.md)
+- [Local AI walkthrough](docs/local-ai-walkthrough.md)
+- Map Builder: [guide](docs/map-builder-guide.md), [your first room](docs/map-builder-first-room.md), [two real lair layouts](docs/map-builder-real-lairs.md), [browser test plan](docs/map-builder-test-plan.md), [map configuration](docs/map-configuration.md), [map grid](docs/map-grid.md), [vision engine](docs/vision-engine.md)
+- Rules: [rules engine modules](docs/engine-modules.md), [rules catalog](docs/rules-catalog.md), [content catalog](docs/content-catalog.md), [character and companion builders](docs/character-and-companion-builders.md), [derived sheet](docs/derive-sheet.md), [effects](docs/effects-engine.md), [abilities](docs/ability-engine.md), [races](docs/race-engine.md), [classes](docs/class-engine.md), [subclasses](docs/subclass-engine.md), [multiclassing](docs/multiclass-engine.md), [backgrounds](docs/background-engine.md)
+- [Roadmap](docs/roadmap.md)
+
+## License
+
+- Software (`app/`, `tools/`, `docker-compose.yml`, except `app/catalogs/srd-5.1/`): **MIT** (see `LICENSE`): use it, change it, ship it, keep the notice.
+- Original writing, maps and art: © the author, licensed **CC BY-NC 4.0** (see `LICENSE-CONTENT`): play it, share it, remix it, just don't sell it.
+- Rules material from the D&D 5E System Reference Document 5.1 is used under **CC BY 4.0**. `LICENSE-SRD.md` has the required attribution and lists the files that use it.
+- Campaign packs under `campaigns/` are original writing, maps and art under the same CC BY-NC 4.0 terms unless a pack says otherwise.
+- Rulebook PDFs and anything taken from them are never part of this repository: `books/` and `local-content/` are ignored by Git.
+- Not affiliated with or endorsed by Wizards of the Coast.
