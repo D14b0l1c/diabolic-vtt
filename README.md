@@ -32,7 +32,7 @@ In development or planned:
 
 **Preview (v0.4):** a small self-hosted tabletop that loads this campaign's maps, tokens and monsters. Players join from any browser on your network: no installs, no accounts, and no internet needed once it's built. **Everything is on the honor system**: anyone can join as DM, and everyone can open and edit every character sheet.
 
-Each campaign runs as its own Docker Compose profile, with its own port and data volume. Today that is the Halloween profile: see [Run it in Docker](#run-it-in-docker) in the Halloween section for the commands, the address to open and how to reset the game.
+Each campaign runs as its own Docker Compose profile. Today that is the Halloween profile: see [Run it in Docker](#run-it-in-docker) in the Halloween section for the commands, the address to open and how to reset the game.
 
 **Rulebooks (optional):** put your own rulebook PDFs in a folder and point `DVTT_BOOKS` at it in a local `.env` file (for example `DVTT_BOOKS=/path/to/books`). They are mounted read-only and listed for everyone under **Party > Rulebooks**. Books are never part of this repo; `.env` and `books/` are git-ignored.
 
