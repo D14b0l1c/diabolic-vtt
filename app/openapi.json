@@ -3220,6 +3220,9 @@
           },
           {
             "$ref": "#/components/schemas/Action_effectEvent"
+          },
+          {
+            "$ref": "#/components/schemas/Action_effectSecret"
           }
         ],
         "discriminator": {
@@ -3297,7 +3300,8 @@
             "customRemove": "#/components/schemas/Action_customRemove",
             "effectApply": "#/components/schemas/Action_effectApply",
             "effectRemove": "#/components/schemas/Action_effectRemove",
-            "effectEvent": "#/components/schemas/Action_effectEvent"
+            "effectEvent": "#/components/schemas/Action_effectEvent",
+            "effectSecret": "#/components/schemas/Action_effectSecret"
           }
         }
       },
@@ -4122,7 +4126,7 @@
       },
       "Action_monsterCombatRoll": {
         "title": "monsterCombatRoll",
-        "description": "Secretly rolls a monster's attack on a hero; damage waits for the DM.\n\nWho: DM.\n\nReply: 204; 400.",
+        "description": "Secretly rolls a monster's attack on a hero; damage waits for the DM. The Armor Class: `acMode` `sheet` (the hero's sheet AC under its active effects; `ac` is ignored), `base` (`ac` is the base, the hero's active effects are added once) or `final` (`ac` is used as typed). Without `acMode`: `base` when `ac` is given, else `sheet`. The record keeps `ac` (used), `acMode`, `acBase` and `acReason`, and the DM's chat line gives the reason.\n\nWho: DM.\n\nReply: 204; 400 (also an unknown `acMode`, or `base`/`final` without `ac`).",
         "allOf": [
           {
             "$ref": "#/components/schemas/ActionCommon"
@@ -4143,7 +4147,19 @@
             "type": "string"
           },
           "adjustment": {},
-          "ac": {},
+          "ac": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100,
+            "description": "The Armor Class typed by the DM: the base (acMode base) or the AC used (acMode final)."
+          },
+          "acMode": {
+            "enum": [
+              "sheet",
+              "base",
+              "final"
+            ]
+          },
           "adv": {}
         },
         "required": [
@@ -5525,6 +5541,34 @@
           "type",
           "tokenId",
           "event"
+        ],
+        "x-who": "DM",
+        "x-dm-only": true
+      },
+      "Action_effectSecret": {
+        "title": "effectSecret",
+        "description": "Marks an active effect secret (only the DM is told of it, and players are sent nothing of it) or public (players who can see its token are sent its name; the owner of the hero or companion it is on, the whole of it). Made public, it is announced to those who can see the token.\n\nWho: DM.\n\nReply: 200 `{message}`, also when it was already so or has ended; 400 `secret` not true or false; non-DM 403 `DM_REQUIRED`.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "effectSecret"
+          },
+          "instanceId": {
+            "type": "string"
+          },
+          "secret": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "type",
+          "instanceId",
+          "secret"
         ],
         "x-who": "DM",
         "x-dm-only": true

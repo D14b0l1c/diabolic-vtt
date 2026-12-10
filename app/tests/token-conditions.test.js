@@ -189,7 +189,7 @@ test("the DM's requests and monster attacks are rolled under the conditions of b
   await conds(f, "Banshee", ["poisoned"]);
   assert.deepEqual(await attack().then(r => [r.attack.adv, r.why]), ["dis", "disadvantage: poisoned"]);
   // the attack's own line: a hit is followed by a damage line, which has no reason of its own
-  assert.equal(rolls(f).filter(e => / vs Hero B /.test(e.label)).at(-1).why, "disadvantage: poisoned", "the DM's chat line says it too");
+  assert.equal(rolls(f).filter(e => / vs Hero B /.test(e.label)).at(-1).why, "disadvantage: poisoned; AC 14 from the sheet", "the DM's chat line says it too, with the AC used and why");
   await conds(f, "Hero B", ["restrained"]);
   assert.deepEqual(await attack().then(r => [r.attack.adv, r.why]), [null, "straight roll: advantage (target restrained) and disadvantage (poisoned) cancel"]);
   await conds(f, "Banshee", []);

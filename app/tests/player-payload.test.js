@@ -379,3 +379,43 @@ test("without a Storyline note a revealed clue is only numbered", async t => {
   const raw = (await f.hello("player", "Player one")).raw, c = JSON.parse(raw).state.campaign;
   assert.deepEqual(c, { round: 0, essenceCount: 1, revealedClues: [{ n: 1, title: "Clue 1" }, { n: 3, title: "Clue 3" }] });
 });
+
+// Active effects (server.js effectsView) on a server whose hall has vision on: Hero A (Player One) on the left of a closed
+// door, Hero B (Player Two) on the right, so neither sees the other's side until the door opens.
+test("active effects: public names on the tokens a player sees, the owner's whole effects, and never a secret one or one on a hidden token", async t => {
+  const Dark = require("./darkness-kit.js");
+  const f = await Dark.fixture(t);
+  await f.dm({ type: "add", name: "Ghoul", kind: "monster", map: Dark.HALL, x: 0.3, y: 0.525, hpMax: 22, url: "" });
+  await f.sync(f.watcher);
+  const { one, two } = await f.players();
+  const put = (name, effect, extra = {}) => f.dm({ type: "effectApply", tokenId: f.token(name).id, effect, ...extra });
+  await put("Hero A", { id: "bless", name: "Bless", duration: { kind: "rounds", rounds: 10 }, operations: [{ kind: "add", stat: "attack", value: 1 }] }, { sourceId: f.token("Hero B").id });
+  await put("Hero A", { id: "hex", name: "Hexed", operations: [{ kind: "add", stat: "abilityChecks", value: -1 }] }, { secret: true });
+  await put("Ghoul", { id: "mark", name: "Marked", operations: [{ kind: "add", stat: "ac", value: -2 }] });
+  await put("Hero B", { id: "shroud", name: "Shroud", operations: [{ kind: "add", stat: "ac", value: 1 }] }, { secret: true });
+  await f.sync(one, two, f.watcher);
+  const A = f.token("Hero A").id, G = f.token("Ghoul").id;
+  // Player One: the whole of Bless on their own hero, but not its source (Hero B is out of sight); names on what they see
+  const mine = one.state().effects;
+  assert.deepEqual(mine.onTokens, { [A]: ["Bless"], [G]: ["Marked"] });
+  assert.deepEqual(mine.active.map(e => [e.name, e.duration, e.roundsLeft, e.does, "source" in e]), [["Bless", "10 rounds", 10, ["+1 to attack rolls"], false]]);
+  // Player Two sees nothing on the other side of the door, and not their own hero's secret effect
+  assert.equal(two.state().effects, undefined);
+  for (const name of ["Hexed", "Shroud"]) assert.doesNotMatch(one.raw + two.raw, new RegExp(name), name + " is never sent to a player");
+  assert.doesNotMatch(two.raw, /Bless|Marked/, "nor what is out of sight, in the state or in chat");
+  // the door opens: Player Two now sees the names, and only the names
+  await f.config({ type: "save", url: Dark.HALL, configuration: Dark.room("open") });
+  await Dark.until("Player Two sees the left side", () => two.state().effects && two.state().effects.onTokens[A]);
+  assert.deepEqual(two.state().effects, { onTokens: { [A]: ["Bless"], [G]: ["Marked"] } });
+  // Hero B is in sight now: Player One is told Bless's source
+  await Dark.until("the source is known", () => one.state().effects.active[0].source === "Hero B");
+  // the door closes: the marks go again
+  await f.config({ type: "save", url: Dark.HALL, configuration: Dark.room("closed") });
+  await Dark.until("Player Two no longer sees the left side", () => two.state().effects === undefined);
+  // a hidden token's effects go too, also for the player who could see it
+  await f.dm({ type: "update", id: G, hidden: true });
+  await f.sync(one);
+  assert.deepEqual(one.state().effects.onTokens, { [A]: ["Bless"] });
+  for (const name of ["Hexed", "Shroud"]) assert.doesNotMatch(one.raw + two.raw, new RegExp(name));
+  for (const key of ["operations", "stack", "removeOn", "numbers", "ended", "secret"]) assert.doesNotMatch(JSON.stringify(two.state().effects || {}) + JSON.stringify(one.state().effects), new RegExp('"' + key + '"'), key);
+});

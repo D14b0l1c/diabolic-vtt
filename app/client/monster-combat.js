@@ -8,9 +8,16 @@ function mcAttackerLabel(t,tokens){
 }
 // One line of the attack history. A miss says so once; other results add what happened to the damage.
 function mcResultLine(r){
- return r.monster+" → "+r.hero+": "+r.attack.total+" vs AC "+r.ac+" · "+(r.critical?"Critical":r.hit?"Hit":"Miss")+(r.damage?" · "+r.damage.total+" raw damage":"")+(r.status==="miss"?"":" · "+r.status);
+ return r.monster+" → "+r.hero+": "+r.attack.total+" vs AC "+r.ac+(r.acReason?" ("+r.acReason+")":"")+" · "+(r.critical?"Critical":r.hit?"Hit":"Miss")+(r.damage?" · "+r.damage.total+" raw damage":"")+(r.status==="miss"?"":" · "+r.status);
 }
+// The target's AC (server: monsterCombatRoll acMode). "sheet": the hero's sheet AC, which the server raises or lowers by its
+// active effects; the box shows the sheet's and cannot be typed in. "base": the AC typed, then the effects added once.
+// "final": the AC typed is the AC used, nothing added. A new hero fills the box with its sheet AC.
+const MC_AC_HINTS={sheet:"The hero's sheet AC; the server adds its active effects.",base:"The AC you type, then the hero's active effects added once (cover, a different armor).",final:"The AC you type is used as it is: no effect is added."};
+function mcACMode(){const m=$("#mcACMode").value;$("#mcAC").disabled=m==="sheet";$("#mcACHint").textContent=MC_AC_HINTS[m]||"";if(m==="sheet")mcHeroAC();}
 function mcHeroAC(){const h=(state.sheets||[]).find(s=>s.id===$("#mcHero").value);if(h)$("#mcAC").value=h.ac;}
+// What the Roll button sends for the AC: the mode, and the AC typed unless the sheet's is used.
+function mcACRequest(mode,typed){return mode==="base"||mode==="final"?{acMode:mode,ac:Number(typed)}:{acMode:"sheet"};}
 let mcAbilityKey="";
 function renderMonsterCombat(){
  if(!isDM())return;
@@ -58,5 +65,6 @@ function renderMonsterCombat(){
  }
 }
 $("#mcHero").onchange=mcHeroAC;
+$("#mcACMode").onchange=mcACMode;mcACMode();
 $("#mcAttacker").onchange=()=>{mcAbilityKey="";renderMonsterCombat();};
-$("#mcRoll").onclick=()=>{if(isDM())encounterSend({type:"monsterCombatRoll",map:viewMap(),tokenId:$("#mcAttacker").value,sheetId:$("#mcHero").value,ac:Number($("#mcAC").value),adjustment:Number($("#mcAdj").value),adv:$("#mcAdv").value},$("#mcRoll"));};
+$("#mcRoll").onclick=()=>{if(isDM())encounterSend({type:"monsterCombatRoll",map:viewMap(),tokenId:$("#mcAttacker").value,sheetId:$("#mcHero").value,...mcACRequest($("#mcACMode").value,$("#mcAC").value),adjustment:Number($("#mcAdj").value),adv:$("#mcAdv").value},$("#mcRoll"));};

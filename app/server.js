@@ -405,7 +405,7 @@ if (state.effects !== undefined) {
       if (/^room-[0-9a-f]{24}$/.test(id) && c && typeof c.map === "string" && Number.isSafeInteger(c.clock) && c.clock >= 0 && c.clock <= 100000000)
         clocks[id] = { map: c.map, clock: c.clock, ...(Number.isSafeInteger(c.round) && c.round >= 1 ? { round: c.round } : {}) };
     const ended = (Array.isArray(raw.ended) ? raw.ended : []).filter(x => x && typeof x === "object" && typeof x.name === "string" && typeof x.reason === "string").slice(-50)
-      .map(x => ({ instanceId: str(x.instanceId, 120), name: str(x.name, 60), target: str(x.target, 60), source: str(x.source, 60), duration: str(x.duration, 80), reason: str(x.reason, 120), at: Number.isFinite(x.at) ? x.at : 0 }));
+      .map(x => ({ instanceId: str(x.instanceId, 120), name: str(x.name, 60), target: str(x.target, 60), source: str(x.source, 60), duration: str(x.duration, 80), reason: str(x.reason, 120), at: Number.isFinite(x.at) ? x.at : 0, ...(typeof x.tokenId === "string" && x.tokenId ? { tokenId: str(x.tokenId, 120) } : {}) }));
     state.effects = { ledger, clocks, ended };
     if (!ledger.effects.length && !ended.length) delete state.effects;
   }
@@ -1285,14 +1285,14 @@ function viewFor(c, sight = sightFor(c)) {
   const base = { map: state.map, sheets: c.dm ? state.sheets : playerSheets(sight), grid: state.grid, gridStyle: state.gridStyle, groups: state.groups.filter(g => g && Array.isArray(g.members) && g.members.includes(c.name)), teams: teamsView(), ...carriedLightsFor(c), ...pinsFor(c, sight), ...drawingsFor(c, sight) };
   if (c.dm) return { ...base, ...visionOnView(), ...(Object.keys(state.darknessDoorState||{}).length?{darknessDoorState:state.darknessDoorState}:{}), ...(Object.keys(state.liftedExitSeals||{}).length?{liftedExitSeals:state.liftedExitSeals}:{}), ...(Object.keys(state.roomLightState||{}).length?{roomLightState:state.roomLightState}:{}), revealAreas: state.revealAreas, tokens: state.tokens, init: state.init, progress: state.progress, campaign: { ...state.campaign, partyL: partyL(), L: monsterL() },
     expedition: state.expedition, sent: state.sent || [], fought: state.fought || {}, visits: state.visits, encounterRolls: state.encounterRolls, monsterCombatRolls: state.monsterCombatRolls,
-    ...(typeof effectsView === "function" ? effectsView(c) : {}) };
+    ...(typeof effectsView === "function" ? effectsView(c, sight) : {}) };
   const tokens = state.tokens.filter(t => !t.hidden && !(sight && sight.unseen.has(t.id))).map(t => isMonster(t) ? { ...t, hp: undefined, hpMax: undefined, ...(t.hpMax && t.hp <= 0 ? { down: true } : {}) } : t);
   const init = {};
   for (const [m, it] of Object.entries(state.init)) init[m] = playerInit(it, sight ? sight.seen.get(m) : undefined);
   // sight: where vision is applied to this screen's room, the shape of what it sees there. Without it everything is shown, as ever.
   // explored: with it, the squares its hero (or the table) has seen there before.
   return { ...base, ...playerDoorsFor(c), ...(typeof playerLightsFor==="function"?playerLightsFor(c):{}), tokens, init, ...(sight && sight.at ? { sight: sightShapeFor(...sight.at), explored: exploredFor(...sight.at) } : {}), encounterRolls: state.encounterRolls.filter(r => r.owner === c.name && r.status === "pending" && state.sheets.some(sh => sh.id === r.sheetId && sh.owner === c.name && sh.room === r.map)).map(({id,label,sheetId,expr,adv})=>({id,label,sheetId,expr,adv})), campaign: typeof playerCampaign === "function" ? playerCampaign() : { round: state.campaign.round }, ...(typeof journalFor === "function" ? journalFor(c) : {}),
-    expedition: playerExpedition(), sent: (state.sent || []).map(({ key, lair, heroes }) => ({ key, lair, heroes })), ...(typeof effectsView === "function" ? effectsView(c) : {}) };
+    expedition: playerExpedition(), sent: (state.sent || []).map(({ key, lair, heroes }) => ({ key, lair, heroes })), ...(typeof effectsView === "function" ? effectsView(c, sight, tokens) : {}) };
 }
 function send(c, msg) { c.res.write(`data: ${JSON.stringify(msg)}\n\n`); }
 function broadcast(msg, dmOnly) { for (const c of clients) if (!dmOnly || c.dm) send(c, msg); }
@@ -1525,14 +1525,33 @@ function withinFive(a, b) {
   } catch { return null; }
 }
 // a d20 roll under the conditions of the token rolling and, for an attack, of its target, and under the roller's active effects
-// (effectRoll): their advantage and disadvantage count with the conditions', and bonus is what they add to the roll
+// (effectRoll): their advantage and disadvantage count with the conditions', and bonus is what they add to the roll.
+// why: the whole reason, for the DM. publicWhy: the reason a line players can read says. An effect players may not know of
+// (secret, or on a hidden token: effectPublic) still counts in full, but publicWhy never names it: it gives the mode rolled
+// ("straight roll" when a secret advantage cancels a disadvantage that is seen) and the public effects only. secretWhy: what
+// the effects players may not know of did, for a line to the DM alone (effectSecretNote); null when there are none.
 function conditionRoll(kind, ability, self, target, requested) {
-  const fx = self ? effectRoll(kind, self) : null, tag = n => "effect " + n;
-  const rules = conditionsEngine().d20({ kind, ability, self: self ? self.conds : [], target: target ? target.conds || [] : null,
+  const on = self ? effectsOn(self) : [], tag = n => "effect " + n, E = effectsEngine();
+  const of = list => list.length ? E.rollEffects({ version: 1, effects: list, seen: [] }, list[0].targetId, kind) : null;
+  const d20 = fx => conditionsEngine().d20({ kind, ability, self: self ? self.conds : [], target: target ? target.conds || [] : null,
     near: self && target ? withinFive(self, target) : null, requested, extra: fx ? { advantage: fx.advantage.map(tag), disadvantage: fx.disadvantage.map(tag) } : null });
+  const partsWhy = fx => fx && fx.parts.length ? fx.parts.map(p => effectSign(p.value) + " " + tag(p.name)).join(", ") : "";
+  const fx = of(on), rules = d20(fx);
   rules.bonus = fx ? fx.bonus : 0;
-  if (fx && fx.parts.length) rules.why = [rules.why, fx.parts.map(p => effectSign(p.value) + " " + tag(p.name)).join(", ")].filter(Boolean).join("; ");
+  if (fx && fx.parts.length) rules.why = [rules.why, partsWhy(fx)].filter(Boolean).join("; ");
+  rules.publicWhy = rules.why; rules.secretWhy = null;
+  const hiddenOn = on.filter(e => !effectPublic(e)), hfx = of(hiddenOn);
+  if (hfx && (hfx.parts.length || hfx.advantage.length || hfx.disadvantage.length)) {
+    const pfx = of(on.filter(effectPublic)), seen = d20(pfx);
+    const mode = rules.mode === "adv" ? "advantage" : rules.mode === "dis" ? "disadvantage" : "straight roll";
+    rules.publicWhy = [seen.mode === rules.mode ? seen.why : mode, partsWhy(pfx)].filter(Boolean).join("; ") || undefined;
+    rules.secretWhy = [...hfx.advantage.map(n => "advantage from " + tag(n)), ...hfx.disadvantage.map(n => "disadvantage from " + tag(n)), partsWhy(hfx)].filter(Boolean).join(", ");
+  }
   return rules;
+}
+// The DM alone is told what effects the players may not know of did to a roll they can read (conditionRoll's secretWhy).
+function effectSecretNote(label, rules) {
+  if (rules && rules.secretWhy) chat({ sys: true, secret: true, text: `🔒 ${label}: ${rules.secretWhy} (secret, not shown to players).` });
 }
 // a roll's dice with what effects add to it ("1d20+5" and +1: "1d20+5+1")
 const withBonus = (expr, bonus) => bonus ? String(expr) + effectSign(bonus) : expr;
@@ -1563,9 +1582,10 @@ function rollContext(a, label, dm, who) {
 // One d20 for an initiative entry, under the token's conditions (poisoned: disadvantage). why: what the conditions did.
 function initiativeDie(t) {
   const rules = conditionRoll("initiative", "dex", t, null, null), v = crypto.randomInt(1, 21);
-  if (!rules.mode) return { die: v, why: rules.why };
+  const out = { why: rules.why, publicWhy: rules.publicWhy, secretWhy: rules.secretWhy };
+  if (!rules.mode) return { die: v, ...out };
   const w = crypto.randomInt(1, 21);
-  return { die: rules.mode === "adv" ? Math.max(v, w) : Math.min(v, w), why: rules.why };
+  return { die: rules.mode === "adv" ? Math.max(v, w) : Math.min(v, w), ...out };
 }
 // ask: the DM asked the players to roll. A hero whose token the players can see then waits for its player (pending, no value yet).
 function initEntry(t, ask) {
@@ -1574,10 +1594,14 @@ function initEntry(t, ask) {
   const sh = t.sheetId && state.sheets.find(s => s.id === t.sheetId), secret = t.hidden && sh && sh.role;
   const pending = !!ask && !!sh && !sh.role && !t.hidden, rolled = pending ? null : initiativeDie(t), r = rolled && rolled.die;
   const e = { id: crypto.randomBytes(4).toString("hex"), tokenId: t.id, name: t.name, value: pending ? null : r + mod, mod, die: r, hero: !!t.sheetId && !secret, hidden: !!t.hidden, ...(pending ? { pending: true } : {}) };
-  return whyOnce(e, rolled && rolled.why);
+  return whyOnce(e, rolled);
 }
-// what the conditions did to an entry's die, for the announcement only: not enumerable, so never saved or sent
-function whyOnce(e, why) { if (why) Object.defineProperty(e, "why", { value: why, configurable: true }); return e; }
+// what the conditions did to an entry's die, for the announcement only: not enumerable, so never saved or sent. rolled:
+// initiativeDie's answer (why for the DM's line, publicWhy for the players', secretWhy for the DM's note)
+function whyOnce(e, rolled) {
+  for (const k of ["why", "publicWhy", "secretWhy"]) if (rolled && rolled[k]) Object.defineProperty(e, k, { value: rolled[k], configurable: true });
+  return e;
+}
 // highest first; a hero still waiting for its roll stands at the end
 const sortInit = o => o.sort((a, b) => !!a.pending - !!b.pending || b.value - a.value || b.mod - a.mod || a.name.localeCompare(b.name));
 // after a value changed: sort again and keep the turn on whoever had it (while rolls are awaited nobody has the turn yet)
@@ -1605,9 +1629,11 @@ function initDrop(it, gone) {
 }
 function initAnnounce(entries) {
   const heroes = entries.filter(e => e.hero), others = entries.filter(e => !e.hero);
-  const fmt = e => `${e.name} ${e.value} (d20 ${e.die}${e.mod >= 0 ? "+" : ""}${e.mod}${e.why ? "; " + e.why : ""})`;
-  if (heroes.length) chat({ sys: true, text: "Initiative: " + heroes.map(fmt).join(", ") }, { lead: "Initiative: ", parts: heroes.map(e => [[e.tokenId], fmt(e)]) });
-  if (others.length) chat({ sys: true, secret: true, text: "🔒 Monster initiative: " + others.map(fmt).join(", ") });
+  // the heroes' line is read by players: only what they may know (publicWhy); the DM is told the rest (effectSecretNote)
+  const fmt = (e, why) => `${e.name} ${e.value} (d20 ${e.die}${e.mod >= 0 ? "+" : ""}${e.mod}${why ? "; " + why : ""})`;
+  if (heroes.length) chat({ sys: true, text: "Initiative: " + heroes.map(e => fmt(e, e.publicWhy)).join(", ") }, { lead: "Initiative: ", parts: heroes.map(e => [[e.tokenId], fmt(e, e.publicWhy)]) });
+  for (const e of heroes) effectSecretNote(e.name + ": Initiative", e);
+  if (others.length) chat({ sys: true, secret: true, text: "🔒 Monster initiative: " + others.map(e => fmt(e, e.why)).join(", ") });
 }
 
 // Movement uses the saved room setup even when its vision is off.
@@ -1761,6 +1787,12 @@ function effectDuration(e) {
   if (d.kind === "event") return "until " + EFFECT_EVENT_WORDS[d.event];
   return "until taken off";
 }
+// The line that says an effect was put on. Players read only the name and its source (never its duration: they are sent
+// nobody's durations but their own heroes', on the hero panel); the DM's own line, for a hidden token or a secret effect, says it.
+function effectStartLine(e, target) {
+  const src = e.note && e.note.source, t = effectToken(e.targetId), dmOnly = !t || t.hidden || (e.note && e.note.secret);
+  return `${target}: ${effectName(e)}${dmOnly ? " (" + effectDuration(e) + (src ? ", from " + src : "") + ")" : src ? " (from " + src + ")" : ""}.`;
+}
 // One line about an effect: to everyone when its target's token is on the map for all to see (and only to the screens that
 // can see it), to the DM alone when the token is hidden or the effect was put on in secret.
 function effectSay(e, text) {
@@ -1768,14 +1800,15 @@ function effectSay(e, text) {
   if (!t || t.hidden || (e.note && e.note.secret)) chat({ sys: true, secret: true, text: "🔒 " + text });
   else chat({ sys: true, text }, { parts: [[[t.id]]] });
 }
-// Effects that have ended: said, and kept (the newest EFFECT_ENDED) with the reason for the DM.
-function effectsEnded(gone, reason) {
+// Effects that have ended: said, and kept (the newest EFFECT_ENDED) with the reason for the DM. said: the reason a line
+// players can read gives instead, when the reason names something they may not know of.
+function effectsEnded(gone, reason, said) {
   const fx = state.effects; if (!fx) return;
   for (const e of gone) {
     const why = typeof reason === "function" ? reason(e) : reason, t = effectToken(e.targetId);
     const target = t ? t.name : (e.note && e.note.target) || "a token that has left";
-    fx.ended.push({ instanceId: e.instanceId, name: effectName(e), target, source: (e.note && e.note.source) || "the DM", duration: effectDuration(e), reason: why, at: Date.now() });
-    effectSay(e, `${effectName(e)} on ${target} has ended: ${why}.`);
+    fx.ended.push({ instanceId: e.instanceId, ...(t ? { tokenId: t.id } : {}), name: effectName(e), target, source: (e.note && e.note.source) || "the DM", duration: effectDuration(e), reason: why, at: Date.now() });
+    effectSay(e, `${effectName(e)} on ${target} has ended: ${said && effectPublic(e) ? said : why}.`);
   }
   fx.ended = fx.ended.slice(-EFFECT_ENDED);
 }
@@ -1862,8 +1895,9 @@ function effectApply(t, a) {
   state.effects = fx; fx.clocks[clock] = c || { map: t.map, clock: 0 }; fx.ledger = r.ledger;
   if (r.status === "blocked") return `${t.name} already has an effect of the group "${d.group}", which does not stack: ${name} was not put on.`;
   const e = r.ledger.effects.at(-1);
-  effectsEnded(r.replaced, "replaced by " + name);
-  effectSay(e, `${t.name}: ${name} (${effectDuration(e)}${src ? ", from " + src.name : ""}).`);
+  // a secret effect that replaces a public one is not named in the line the players read
+  effectsEnded(r.replaced, "replaced by " + name, effectPublic(e) ? null : "replaced by another effect");
+  effectSay(e, effectStartLine(e, t.name));
   return `${name} is on ${t.name}.`;
 }
 // What the active effects do to a token's numbers: AC and speed before and after, and each roll's bonus and advantage.
@@ -1879,21 +1913,60 @@ function effectNumbers(t) {
   }
   return out;
 }
-// What a screen is sent: the DM every active effect (source, target, duration, rounds left, what it does) and the ended ones
-// with their reasons; a player the effects on their own heroes and companions, unless put on in secret.
-function effectsView(c) {
+// What an effect does, in words, one line per operation: "+2 AC", "advantage on attack rolls", "speed 0 ft".
+const EFFECT_STAT_WORDS = { ac: "AC", speed: "speed", attack: "attack rolls", saves: "saving throws", abilityChecks: "ability checks", initiative: "initiative" };
+const EFFECT_ROLL_WORDS = { attack: "attack rolls", check: "ability checks", save: "saving throws", initiative: "initiative", "death-save": "death saving throws" };
+function effectDoes(e) {
+  return e.definition.operations.map(o => {
+    const stat = EFFECT_STAT_WORDS[o.stat] || o.stat, ft = o.stat === "speed" ? " ft" : "";
+    if (o.kind === "roll-mode") return o.mode + " on " + (EFFECT_ROLL_WORDS[o.roll] || o.roll);
+    if (o.kind === "add") return ["ac", "speed"].includes(o.stat) ? effectSign(o.value) + ft + " " + stat : effectSign(o.value) + " to " + stat;
+    if (o.kind === "set") return stat + " " + o.value + ft;
+    if (o.kind === "minimum") return stat + " at least " + o.value + ft;
+    if (o.kind === "maximum") return stat + " at most " + o.value + ft;
+    return o.kind;
+  });
+}
+// An effect the players may know of: not put on in secret, on a token on the map that is not hidden.
+function effectPublic(e) { const t = effectToken(e.targetId); return !!t && !t.hidden && !(e.note && e.note.secret); }
+// Whose an effect's token is: a hero's player, for a companion its hero's player.
+function effectOwnedBy(t, name) {
+  const sh = t && t.sheetId && state.sheets.find(s => s.id === t.sheetId);
+  return !!sh && !!name && (sh.role ? companionOwner(t) === name : sh.owner === name);
+}
+// What a screen is sent. The DM: every active effect (source, target, duration, rounds left, what it does, secret) and the
+// ended ones with their reasons. A player, only of public effects (effectPublic) on the tokens that screen is sent (tokens:
+// the tokens of its view, so never a hidden one or one its hero cannot see): onTokens, the names on each token, for the
+// marks on the map; active, the whole of each effect on the player's own heroes and companions (source, duration, rounds
+// left, what it does). Nobody else's operations, numbers or durations, and nothing secret.
+function effectsView(c, sight, tokens) {
   const fx = state.effects; if (!fx) return {};
   const shown = e => { const t = effectToken(e.targetId); return { instanceId: e.instanceId, id: e.definition.id, name: effectName(e), tokenId: t ? t.id : null, map: t ? t.map : null,
-    target: t ? t.name : (e.note && e.note.target) || null, source: (e.note && e.note.source) || "the DM", duration: effectDuration(e), roundsLeft: effectRoundsLeft(e) }; };
+    target: t ? t.name : (e.note && e.note.target) || null, source: (e.note && e.note.source) || "the DM", duration: effectDuration(e), roundsLeft: effectRoundsLeft(e), does: effectDoes(e) }; };
   if (c.dm) {
     const numbers = {};
     for (const e of fx.ledger.effects) { const t = effectToken(e.targetId); if (t && !numbers[t.id]) numbers[t.id] = effectNumbers(t); }
     return { effects: { active: fx.ledger.effects.map(e => ({ ...shown(e), operations: e.definition.operations, stack: e.definition.stack, group: e.definition.group,
       removeOn: e.definition.removeOn, ...(e.note && e.note.secret ? { secret: true } : {}) })), numbers, ended: fx.ended } };
   }
-  const mine = fx.ledger.effects.filter(e => { if (e.note && e.note.secret) return false; const t = effectToken(e.targetId), sh = t && t.sheetId && state.sheets.find(s => s.id === t.sheetId);
-    return !!sh && (sh.role ? companionOwner(t) === c.name : sh.owner === c.name); });
-  return mine.length ? { effects: { active: mine.map(shown) } } : {};
+  const sent = new Set((tokens || []).map(t => t.id)), onTokens = {};
+  const pub = fx.ledger.effects.filter(effectPublic).map(e => [e, effectToken(e.targetId)]).filter(([, t]) => sent.has(t.id));
+  for (const [e, t] of pub) { const list = onTokens[t.id] || (onTokens[t.id] = []); if (!list.includes(effectName(e))) list.push(effectName(e)); }
+  // the source is named only when this screen may know it: the DM, or a token it is sent
+  const sourceKnown = e => { if (e.sourceId === "dm") return true; const src = effectToken(e.sourceId); return !!src && sent.has(src.id); };
+  const mine = pub.filter(([, t]) => effectOwnedBy(t, c.name)).map(([e]) => { const v = shown(e); if (!sourceKnown(e)) delete v.source; return v; });
+  return pub.length ? { effects: { ...(mine.length ? { active: mine } : {}), onTokens } } : {};
+}
+// effectSecret: the DM marks an effect secret or public. Made public, it is announced to those who can see its token;
+// made secret, it is no longer sent to players (what was said before stays said).
+function effectMark(e, secret) {
+  const fx = state.effects, note = { ...(e.note || {}) };
+  if (!!note.secret === secret) return false;
+  if (secret) note.secret = true; else delete note.secret;
+  fx.ledger = { ...fx.ledger, effects: fx.ledger.effects.map(x => x.instanceId === e.instanceId ? { ...x, note } : x) };
+  const now = fx.ledger.effects.find(x => x.instanceId === e.instanceId), t = effectToken(e.targetId);
+  if (!secret && t) effectSay(now, effectStartLine(now, t.name));
+  return true;
 }
 
 // ---------- actions ----------
@@ -2063,7 +2136,9 @@ function act(a) {
       const rules = ctx ? conditionRoll(ctx.kind, ctx.ability, ctx.token, ctx.target, requested) : null;
       if (rules && rules.cannotAct && !dm) return { message: ctx.name + " cannot attack: " + rules.cannotAct + " (no actions)." };
       const r = roll(rules ? withBonus(a.expr, rules.bonus) : a.expr, rules ? rules.mode : requested);
-      if (r) { if (rules && rules.autoFail) r.autoFail = rules.autoFail; chat({ who, roll: r, label, ...(rules && rules.why ? { why: rules.why } : {}), secret: dm && !!a.secret, ...channel(a) }); save(); }
+      // a DM-only roll says the whole reason; any other says only what its readers may know (conditionRoll's publicWhy)
+      const hush = dm && !!a.secret, why = rules ? (hush ? rules.why : rules.publicWhy) : null;
+      if (r) { if (rules && rules.autoFail) r.autoFail = rules.autoFail; chat({ who, roll: r, label, ...(why ? { why } : {}), secret: hush, ...channel(a) }); if (!hush) effectSecretNote(label || "A roll", rules); save(); }
       return;
     }
     case "monsterCombatRoll": {
@@ -2074,22 +2149,32 @@ function act(a) {
       const p=profileOf(t.name)?.data, L=monsterL(), boss=t.kind==="villain";
       if(!p&&!boss)throw Error("Monster profile unavailable");
       const stats=boss?Scaling.umbraeth(L):Scaling.build(p,L);
-      const adj=Number(a.adjustment??0);let ac=Number(a.ac??sh.ac);
+      // acMode: "sheet" (the hero's sheet AC, then its active effects), "base" (the AC typed is the base: effects are added
+      // once) or "final" (the AC typed is used as it is). Without acMode: "base" when ac is given, else "sheet", as before.
+      const acMode=a.acMode??(a.ac==null?"sheet":"base");
+      if(!["sheet","base","final"].includes(acMode))throw Error("acMode is sheet, base or final");
+      if(acMode!=="sheet"&&a.ac==null)throw Error("Type the Armor Class to use");
+      const adj=Number(a.adjustment??0);let ac=Number(acMode==="sheet"?sh.ac:a.ac);const acBase=ac;
       if(!Number.isInteger(adj)||Math.abs(adj)>99||!Number.isInteger(ac)||ac<0||ac>100)throw Error("Invalid attack adjustment");
       // the monster's conditions and the hero's (its token's): advantage and disadvantage, and a critical hit from within 5 feet
       const rules=conditionRoll("attack",null,t,sheetToken(sh),["adv","dis"].includes(a.adv)?a.adv:null);
       const bonus=stats.atk+adj+rules.bonus;
       // the hero's AC under its active effects: the AC given is the base the effects change
-      const heroAC=effectStat(sheetToken(sh),"ac",ac);
-      if(heroAC.names.length&&heroAC.value!==ac){rules.why=[rules.why,"AC "+ac+" → "+heroAC.value+": "+heroAC.names.map(n=>"effect "+n).join(", ")].filter(Boolean).join("; ");ac=heroAC.value;}
+      // ("final": the AC typed is the AC used, and no effect is added to it)
+      const heroAC=acMode==="final"?{value:ac,names:[]}:effectStat(sheetToken(sh),"ac",ac),changed=heroAC.names.length&&heroAC.value!==ac;
+      const acWhy=changed?"AC "+ac+" → "+heroAC.value+": "+heroAC.names.map(n=>"effect "+n).join(", "):"";
+      // the AC used and why, kept with the attack and said in the DM's chat line
+      const acReason=(acMode==="sheet"?"AC "+acBase+" from the sheet":acMode==="base"?"AC "+acBase+" typed as the base":"AC "+acBase+" typed as the final AC (effects not added)")+(changed?" → "+heroAC.value+": "+heroAC.names.map(n=>"effect "+n).join(", "):"");
+      const condWhy=rules.why;
+      if(changed){rules.why=[rules.why,acWhy].filter(Boolean).join("; ");ac=heroAC.value;}
       const attack=roll("1d20"+Scaling.sign(bonus),rules.mode);
       const hit=attack.nat===20||(attack.nat!==1&&attack.total>=ac);
       const critical=attack.nat===20||(hit&&!!rules.critical);
       const expr=boss?stats.claw:stats.dmg;
       const damage=hit?roll(critical?expr.replace(/(\d+)d(\d+)/g,(_,n,d)=>2*Number(n)+"d"+d):expr):null;
-      const rec={id:crypto.randomUUID(),map:a.map,tokenId:t.id,sheetId:sh.id,monster:t.name,hero:sh.name,L,ac,attack,hit,critical,damage,created:Date.now(),status:hit?"pending":"miss",...(rules.why?{why:rules.why}:{})};
+      const rec={id:crypto.randomUUID(),map:a.map,tokenId:t.id,sheetId:sh.id,monster:t.name,hero:sh.name,L,ac,attack,hit,critical,damage,created:Date.now(),status:hit?"pending":"miss",acMode,acBase,acReason,...(rules.why?{why:rules.why}:{})};
       state.monsterCombatRolls.push(rec);state.monsterCombatRolls=state.monsterCombatRolls.slice(-300);
-      chat({who,roll:attack,label:t.name+" vs "+sh.name+" (AC "+ac+")",...(rules.why?{why:rules.why}:{}),secret:true});
+      chat({who,roll:attack,label:t.name+" vs "+sh.name+" (AC "+ac+")",why:[condWhy,acReason].filter(Boolean).join("; "),secret:true});
       if(damage)chat({who,roll:damage,label:t.name+" baseline damage (before defenses)",secret:true});
       break;
     }
@@ -2144,7 +2229,8 @@ function act(a) {
       r.success=rules&&rules.autoFail?false:r.dc===null?null:r.result.total>=r.dc;
       if(rules&&rules.autoFail)r.result.autoFail=rules.autoFail;
       if(rules&&rules.why)r.why=rules.why;
-      chat({who,roll:r.result,label:r.name+": "+r.label,...(rules&&rules.why?{why:rules.why}:{}),toDM:true});break;
+      // the player who rolled reads this line too: only what they may know (publicWhy); the DM is told the rest
+      chat({who,roll:r.result,label:r.name+": "+r.label,...(rules&&rules.publicWhy?{why:rules.publicWhy}:{}),toDM:true});effectSecretNote(r.name+": "+r.label,rules);break;
     }
     case "encounterCancel": {
       const r=state.encounterRolls.find(x=>x.id===a.id);
@@ -2479,13 +2565,14 @@ function act(a) {
       o.mod = tokenInitMod(t) + effectInitBonus(t); // the effects on the hero now, not when the DM asked
       const rules = conditionRoll("initiative", "dex", t, null, null), r = roll("1d20" + (o.mod >= 0 ? "+" : "") + o.mod, rules.mode);
       o.die = r.nat; o.value = r.total; delete o.pending;
-      chat({ who, roll: r, label: `${sh.name}: Initiative`, ...(rules.why ? { why: rules.why } : {}) });
+      chat({ who, roll: r, label: `${sh.name}: Initiative`, ...(rules.publicWhy ? { why: rules.publicWhy } : {}) });
+      effectSecretNote(`${sh.name}: Initiative`, rules);
       initResort(it, cur); break;
     }
     case "initFill": { // the DM rolls for every hero still waiting
       const it = state.init[a.map]; if (!dm || !it) return;
       const missing = it.order.filter(o => o.pending); if (!missing.length) return;
-      for (const o of missing) { const t = state.tokens.find(t => t.id === o.tokenId), r = t ? initiativeDie(t) : { die: crypto.randomInt(1, 21) }; if (t) o.mod = tokenInitMod(t) + effectInitBonus(t); o.die = r.die; o.value = o.die + o.mod; delete o.pending; whyOnce(o, r.why); }
+      for (const o of missing) { const t = state.tokens.find(t => t.id === o.tokenId), r = t ? initiativeDie(t) : { die: crypto.randomInt(1, 21) }; if (t) o.mod = tokenInitMod(t) + effectInitBonus(t); o.die = r.die; o.value = o.die + o.mod; delete o.pending; whyOnce(o, r); }
       initAnnounce(missing); initResort(it, it.order[it.turn]); break;
     }
     case "initAdd": {
@@ -2665,6 +2752,13 @@ function act(a) {
       const n = effectEvent(a.event, [effectTarget(t)], EFFECT_EVENT_WORDS[a.event]);
       reply = { message: n ? `${n} ${n === 1 ? "effect" : "effects"} on ${t.name} ended.` : `No effect on ${t.name} ends on ${EFFECT_EVENT_WORDS[a.event]}.` }; break;
     }
+    // effectSecret { instanceId, secret }: the DM marks an active effect secret (DM only) or public
+    case "effectSecret": {
+      if (typeof a.secret !== "boolean") throw Error("secret is true or false.");
+      const e = state.effects && state.effects.ledger.effects.find(e => e.instanceId === a.instanceId);
+      if (!e) { reply = { message: "That effect has already ended." }; break; }
+      reply = { message: effectMark(e, a.secret) ? `${effectName(e)} is now ${a.secret ? "secret: only the DM is told of it" : "public: players who can see the token see its name"}.` : `${effectName(e)} was already ${a.secret ? "secret" : "public"}.` }; break;
+    }
     default: throw refusal(400, "UNKNOWN_ACTION", "That is not an action this table knows."); // nothing has changed yet
   }
   if (priorRooms) {
@@ -2685,7 +2779,7 @@ const DM_ACTIONS = new Set(["map", "room", "team", "teamsImport", "pinAdd", "pin
   "encounterRequest", "encounterCancel", "encounterHP", "grid", "gridStyle", "kick", "levelUp", "expedition", "embark",
   "lairGroupOpen", "encounter", "initRoll", "initAsk", "initFill", "initAdd", "initSet", "initRemove", "initNext", "initPrev",
   "initEnd", "removeDefeated", "campaignReset", "forgetExploration", "revealAreaAdd", "revealAreaRemove", "revealAreasClear",
-  "campaign", "progress", "effectApply", "effectRemove", "effectEvent"]);
+  "campaign", "progress", "effectApply", "effectRemove", "effectEvent", "effectSecret"]);
 // A refusal the sender is answered with as {"error":{"code","message"}} and the given status; nothing has changed.
 function refusal(status, code, message) { const e = Error(message); e.refusal = { status, code }; return e; }
 const dmRequired = () => refusal(403, "DM_REQUIRED", "Only the DM can do that.");
