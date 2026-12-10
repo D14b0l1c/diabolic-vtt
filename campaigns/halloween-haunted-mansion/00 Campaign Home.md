@@ -67,7 +67,9 @@ Start: [[00 Start]]. **The number in a lair's file name is not its door number.*
 | Handouts | Essence, Tricks-or-Treats, Monster-List |
 | Story & Rules | Storyline, Campaign Rules, Lair Scaling |
 | Templates | Session and Lair Run note templates |
-| Views | the tables shown on this page (don't edit) |
+| Player Guide | Player's Guide (the only file to give players) |
+| DM Secrets | Dungeon Master's Guide, First-Time Dungeon Master Guide |
+| Planning | release review, search index, vault validation; Views: the tables shown on this page (don't edit) |
 
 Death removes personal Treats and consumed Essence powers. Alistair can resurrect a hero in exchange for a bottled Essence; see [[Dungeon Master's Guide]].
 
