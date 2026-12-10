@@ -602,6 +602,7 @@ function renderTokCard() {
       ${it && !inInit ? `<button class="mini" data-a="init">Add to initiative</button>` : ""}
       ${mon ? `<button class="mini" data-a="stats">Open stats</button>` : ""}</div>` : ""}`;
   card.querySelector("b").textContent = t.name;
+  if (typeof TokenQuickActions === "object") TokenQuickActions.decorate(card, t, sh); // a player's own hero: ready attacks and Roll a check (token-quick-actions.js)
   if (wasOpen !== null) card.querySelector(".tc-fold").open = wasOpen;
   card.scrollTop = scroll;
 }
