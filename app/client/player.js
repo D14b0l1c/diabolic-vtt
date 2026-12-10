@@ -56,7 +56,7 @@ function addSheetOnce(sheets, sheet) {
   if (!sheets.some(x => x.id === sheet.id)) sheets.push(sheet);
   return sheets;
 }
-let mhSave = false, mhMore = false, mhChoosing = false, mhAmt = 1, mhAdv = "";
+let mhSave = false, mhMore = false, mhChoosing = false, mhAmt = 1, mhAdv = "", mhCrit = false;
 const heroTok = s => state.tokens.find(t => t.sheetId === s.id);
 // What an ability button of the panel adds to the d20. A hero made with the guided builder: the worked-out number, the same
 // one the hero sheet shows (auras, items and half proficiency included). Any other hero: the modifier, plus proficiency on a
@@ -130,7 +130,8 @@ function renderMyHero() {
       : `<button class="mh-big" data-a="init">Roll initiative <small>(practice roll: no fight yet)</small></button>`}
     ${(s.attacks || []).filter(a => a.name || a.dmg).map(heroAttack).join("")
       || `<p class="hint">No attacks yet. Tap "My hero sheet" to add your weapons and spells.</p>`}
-    ${(s.attacks || []).some(a => a.name || a.dmg) ? `<p class="hint">Tap Attack first. If the DM says it hits, tap Damage.${(s.attacks || []).some(a => a.save) ? " A spell with a saving throw has no attack roll: the DM rolls the save for the target and tells you whether to tap Damage." : ""}</p>` : ""}
+    ${(s.attacks || []).some(a => a.name || a.dmg) ? `<div class="mh-toggle"><button data-a="crit" class="${mhCrit ? "on" : ""}">Critical hit: the next Damage rolls its dice twice</button></div>
+    <p class="hint">Tap Attack first. If the DM says it hits, tap Damage. A natural 20 on Attack makes that attack's next Damage a critical hit by itself; tap Critical hit when the DM calls a critical some other way.${(s.attacks || []).some(a => a.save) ? " A spell with a saving throw has no attack roll: the DM rolls the save for the target and tells you whether to tap Damage." : ""}</p>` : ""}
     <h3>My hero</h3>
     <div class="mh-grid"><button data-a="find">Show me on the map</button><button data-a="sheet">My hero sheet</button>
       <label class="btn">Change my picture<input type="file" id="mhPic" accept="image/*" hidden></label><button data-a="rest" title="A full night's sleep: back to full health">Long rest</button></div>
@@ -168,6 +169,7 @@ $("#myHero").addEventListener("click", e => {
   if (a === "switch") { mhChoosing = true; renderMyHero(); return panelTop(); } // the chooser opens at the top: bring it into view
   if (a === "modeCheck" || a === "modeSave") { mhSave = a === "modeSave"; return renderMyHero(); }
   if ("adv" in d) { mhAdv = d.adv; return renderMyHero(); }
+  if (a === "crit") { mhCrit = !mhCrit; return renderMyHero(); }
   if (a === "death") { // only for the hero shown, and only at 0 health
     if (!HeroCues.canDeathSave(s)) { toast("Death saves are only rolled at 0 health.", "bad"); return renderMyHero(); }
     return send({ type: "roll", expr: "1d20", label: `${s.name}: Death save` });
@@ -189,7 +191,9 @@ $("#myHero").addEventListener("click", e => {
     return d20(s, Number(x.hit) || 0, `${x.name || "Attack"} to hit`); }
   if (d.dmg) { const x = s.attacks[d.dmg], info = HeroCues.attackInfo(x), expr = info.expr;
     const what = info.save ? ` (${info.type ? info.type + "; " : ""}${HeroCues.saveText(info.save)})` : ""; // a saving-throw spell: the damage type and the save
-    return expr ? send({ type: "roll", expr, label: `${s.name}: ${x.name || "Attack"} damage${what}` }) : alertLog("That attack has no damage dice yet. Add them on your hero sheet, like 1d8+3."); }
+    if (!expr) return alertLog("That attack has no damage dice yet. Add them on your hero sheet, like 1d8+3.");
+    const crit = mhCrit; mhCrit = false; // marked by hand: this one damage roll only
+    send({ type: "roll", expr, label: `${s.name}: ${x.name || "Attack"} damage${what}`, ...(crit ? { crit: true } : {}) }); return renderMyHero(); }
   if (a === "hurt" || a === "heal") {
     // sent as an amount and worked out by the server from the health the hero has at that moment: two taps at once both count
     const n = Math.min(999, Math.max(1, Math.round(Math.abs(Number($("#mhAmt").value) || 1)))), mode = a === "heal" ? "heal" : "damage";

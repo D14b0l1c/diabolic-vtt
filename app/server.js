@@ -1379,6 +1379,10 @@ function guestNameFor(wanted, device) {
 }
 function presence() { broadcast({ type: "presence", users: presenceUsers() }); }
 
+// A critical hit's damage: every die rolled twice, the modifiers once ("1d8+3" is "2d8+3").
+const critDice = expr => String(expr).replace(/(\d*)d(\d+)/gi, (_, n, d) => 2 * Number(n || 1) + "d" + d);
+// After a natural 20, the attack whose next damage roll is a critical, by sender and "<hero>: <attack>"; used once.
+const critReady = new Map();
 function roll(expr, adv) {
   const e = String(expr).replace(/\s/g, "").toLowerCase();
   if (!/^[+-]?(\d{0,2}d\d{1,3}|\d{1,3})([+-](\d{0,2}d\d{1,3}|\d{1,3}))*$/.test(e)) return null;
@@ -2386,10 +2390,16 @@ function act(a) {
       const requested = ["adv", "dis"].includes(a.adv) ? a.adv : null, label = clean(a.label, 90), ctx = rollContext(a, label, dm, who);
       const rules = ctx ? conditionRoll(ctx.kind, ctx.ability, ctx.token, ctx.target, requested) : null;
       if (rules && rules.cannotAct && !dm) return { message: ctx.name + " cannot attack: " + rules.cannotAct + " (no actions)." };
-      const r = roll(rules ? withBonus(a.expr, rules.bonus) : a.expr, rules ? rules.mode : requested);
+      // a critical hit (2014): "<hero>: <attack> damage" right after a natural 20 on "<hero>: <attack> to hit" by the same
+      // sender, or marked by hand (crit: true), rolls the damage dice twice and adds the modifiers once
+      const attackOf = label.endsWith(" to hit") ? label.slice(0, -7) : null, damageOf = (label.match(/^(.+) damage(?: \([^()]*\))?$/) || [])[1] ?? null;
+      const critKey = who + "\n" + (attackOf ?? damageOf), armed = damageOf !== null && critReady.delete(critKey);
+      const crit = damageOf !== null && !rules && (armed || a.crit === true);
+      const r = roll(rules ? withBonus(a.expr, rules.bonus) : crit ? critDice(a.expr) : a.expr, rules ? rules.mode : requested);
+      if (r && attackOf !== null) { if (critReady.size >= 1000) critReady.clear(); if (r.nat === 20) critReady.set(critKey, true); else critReady.delete(critKey); }
       // a DM-only roll says the whole reason; any other says only what its readers may know (conditionRoll's publicWhy)
-      const hush = dm && !!a.secret, why = rules ? (hush ? rules.why : rules.publicWhy) : null;
-      if (r) { if (rules && rules.autoFail) r.autoFail = rules.autoFail; chat({ who, roll: r, label, ...(why ? { why } : {}), secret: hush, ...channel(a) }); if (!hush) effectSecretNote(label || "A roll", rules); save(); }
+      const hush = dm && !!a.secret, why = rules ? (hush ? rules.why : rules.publicWhy) : null, told = crit ? label + " · critical hit: damage dice doubled" : label;
+      if (r) { if (rules && rules.autoFail) r.autoFail = rules.autoFail; chat({ who, roll: r, label: told, ...(why ? { why } : {}), secret: hush, ...channel(a) }); if (!hush) effectSecretNote(label || "A roll", rules); save(); }
       return;
     }
     case "monsterCombatRoll": {
