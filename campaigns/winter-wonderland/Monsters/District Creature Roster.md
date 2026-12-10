@@ -1,0 +1,64 @@
+# District Creature Roster
+
+> Proposed names and powers. Concept art exists as one concept sheet per district (generated in chat); individual art, tokens and stat blocks are still to make. Which approved village point each group guards is undecided (see [[Village Layout]]).
+
+Since Santa's disappearance, the creatures of each district have turned hostile, wielding corrupted versions of their element's emotion. 15 regular creatures + 5 guardian bosses = 20 district monsters.
+
+## Spirit — Hope / Despair
+Bestiary: *Spirits Beyond the Veil*
+
+| Creature | Special power |
+|---|---|
+| Hollow Spirits | Inflict supernatural fear |
+| Fallen Star Sentinels | Psychic attacks |
+| Wraiths of Despair | Prevent healing |
+| **Astravex, the Hope Eater** (guardian) | Drains hope and weakens resolve |
+
+## Air — Joy / Sorrow
+Bestiary: *The Beasts of the Howling Winds*
+
+| Creature | Special power |
+|---|---|
+| Screaming Carollers | Thunder damage |
+| Frostwind Specters | Forced movement |
+| Weeping Harpies | Magical sorrow and incapacitation |
+| **Vaeloria, the Silent Song** (guardian) | Suppresses sound and disrupts spellcasting |
+
+## Fire — Warmth / Wrath
+Bestiary: *Children of the Eternal Flame*
+
+| Creature | Special power |
+|---|---|
+| Ember Imps | Ignite enemies |
+| Molten Toy Soldiers | Burning weapon attacks |
+| Wrath Elementals | Explosive bursts of anger |
+| **Ignarok, the Black Hearth** (guardian) | Empowered by rage and destructive fire |
+
+## Earth — Generosity / Greed
+Bestiary: *Constructs of the Golden Kingdom*
+
+| Creature | Special power |
+|---|---|
+| Gift Mimics | Grapple unsuspecting heroes |
+| Corrupted Nutcrackers | Crushing physical attacks |
+| Avarice Golems | Temporarily seize equipment |
+| **Gildrath, the Hoarder** (guardian) | Empowered by stolen magical resources |
+
+## Water — Love / Hatred
+Bestiary: *Creatures of the Frozen Depths*
+
+| Creature | Special power |
+|---|---|
+| Frostbound Nymphs | Emotional manipulation |
+| Frozen Heart Elementals | Cold damage and reduced movement |
+| Ice Revenants | Magical hatred |
+| **Crysalith, the Heartless** (guardian) | Turns allies against one another |
+
+## Main bosses
+
+- [[Morvanna]] — perceived final boss
+- [[The Forsaken Claus]] — true final boss
+
+## Per-creature standards (to do for every entry)
+
+Original name and title, full-body art, portrait and token, backstory and lore, a custom D&D 5e stat block, signature weapons and abilities, and level scaling where it applies. Bestiary entries in the [[Archives of Eternal Winter]] can reveal origins, elemental affinity, powers, behavior, resistances, vulnerabilities and ways to defeat each creature.

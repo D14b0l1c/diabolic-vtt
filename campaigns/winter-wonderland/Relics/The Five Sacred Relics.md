@@ -1,0 +1,104 @@
+# The Five Sacred Relics
+
+> Relic names were proposed; the five virtues are established. Latest descriptions from [[The Testament of the Five Virtues]]. Design 2 of the generated artwork chosen.
+
+## Descriptions
+
+Chapter II — The Five Sacred Relics
+
+The relics were forged as permanent vessels capable of containing both elemental energy and emotional resonance.
+
+The [[Star of Hope]]
+
+Spirit · Celestial magic
+
+Forged from a fragment of celestial light. Its purpose is to guide those who have lost their way and strengthen those facing overwhelming darkness.
+
+The [[Bell of Joy]]
+
+Air · Resonance magic
+
+Forged from enchanted celestial silver. Its sound carries happiness, courage, and inspiration beyond physical boundaries.
+
+The [[Lantern of Warmth]]
+
+Fire · Protective magic
+
+Contains an eternal flame that requires no fuel. It shelters living beings against the cruelty of winter and provides warmth where ordinary fire cannot survive.
+
+The [[Gift of Generosity]]
+
+Earth · Creation magic
+
+An enchanted container capable of manifesting limited physical and magical resources. Its greatest power is awakened when its contents are shared.
+
+The [[Heart of Love]]
+
+Water · Restoration magic
+
+Formed from crystalline waters infused with restorative energy. It heals wounds, strengthens bonds, and protects those whose lives are threatened.
+
+## Powers by mastery
+
+The Five Sacred Relics
+
+| Relic | Basic power | Advanced power | Mastered power |
+|---|---|---|---|
+| Star of Hope | Produce magical light | Remove fear | Restore fallen allies |
+| Bell of Joy | Inspire an ally | Remove charm | Empower the entire party |
+| Lantern of Warmth | Protect against cold | Project magical fire | Create a protective sanctuary |
+| Gift of Generosity | Produce a magical resource | Restore limited resources | Distribute magical blessings |
+| Heart of Love | Heal wounds | Remove harmful conditions | Protect allies from otherwise fatal damage |
+
+## Star of Hope mastery
+
+7. Reward — Star of Hope
+
+The Star of Hope becomes available once [[Astravex]] is defeated.
+
+Its magical abilities depend on how much the party has learned from The Testament of the First Star.
+
+| Mastery | Ability | Proposed effect |
+|---|---|---|
+| I | Guiding Light | Produce magical light |
+| II | Courage of the Star | Remove the frightened condition from an ally |
+| III | Celestial Protection | Temporarily protect allies from psychic damage |
+| IV | Light of Restoration | Restore an unconscious living ally to limited HP |
+
+Usage limits, action costs, and healing amounts will be finalized during balancing.
+
+## Earlier version
+
+ list:
+
+The Five Relics of Christmas
+
+1. The Star of Hope
+
+Element: Spirit
+
+Corruption: Despair
+
+2. The Bell of Joy
+
+Element: Air
+
+Corruption: Sorrow
+
+3. The Lantern of Warmth
+
+Element: Fire
+
+Corruption: Wrath
+
+4. The Gift of Generosity
+
+Element: Earth
+
+Corruption: Greed
+
+5. The Heart of Love
+
+Element: Water
+
+Corruption: Hatred

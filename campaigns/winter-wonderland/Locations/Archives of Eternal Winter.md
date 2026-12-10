@@ -1,0 +1,248 @@
+# The Archives of Eternal Winter (Library)
+
+> Location 01. Spirit · Hope · Despair. Proposed design. Book list in [[Library Catalog]].
+
+The Archives of Eternal Winter
+Spirit · Hope · Despair
+
+Location 01 — Winter Wonderland: A Not So Silent Night
+
+The library is the oldest building in Winter Wonderland, predating Santa's workshop and the surrounding village. Its archives contain thousands of years of magical knowledge collected from different realms.
+
+The Head Elf spent centuries studying here, eventually becoming the greatest scholar of Christmas magic.
+
+Since Santa's disappearance, parts of the library have become consumed by spiritual corruption. Ancient protective guardians have turned hostile, and creatures from beyond the veil have manifested within its deepest chambers.
+
+1. Library exploration zones
+
+| Area | Purpose | Threat level |
+|---|---|---|
+| Entrance Courtyard | Initial investigation | Low |
+| Grand Reception | Library records and directories | Low |
+| Hall of Chronicles | Historical manuscripts | Moderate |
+| Arcane Athenaeum | Magical research and spell knowledge | Moderate |
+| Bestiary Chambers | Creature knowledge and weaknesses | Moderate |
+| Hall of Sacred Relics | Knowledge of Santa's five items | High |
+| Head Elf's Study | Private research and historical clues | Low |
+| Forbidden Archives | Restricted magic and ancient curses | High |
+| Celestial Vault | [[Star of Hope]] and [[Astravex]] | Extreme |
+
+Proposed functional floor plan for the Library's playable battle map.
+
+2. Entering the library
+DM read-aloud — The Forgotten Knowledge
+
+The enormous wooden doors creak open, releasing a breath of ancient, freezing air.
+
+Thousands of books line towering shelves that disappear into darkness. Candles float above abandoned reading tables, illuminating manuscripts written in unfamiliar languages.
+
+Books turn their own pages. Whispered voices echo from empty corridors. A distant purple light pulses from the deepest part of the archives.
+
+Above the entrance, an inscription reads:
+
+"Knowledge illuminates the darkness, but not all darkness wishes to be illuminated."
+
+3. Library-specific mechanics
+Research and discovery
+
+Players can search individual bookshelves, study ancient manuscripts, examine inscriptions, and recover magical knowledge.
+
+| d20 check | Knowledge discovered |
+|---|---|
+| 1–5 | Incomplete or difficult-to-understand information |
+| 6–10 | General historical knowledge |
+| 11–15 | Useful magical or creature information |
+| 16–19 | Hidden properties and advanced knowledge |
+| 20+ | Exceptional discoveries and concealed information |
+
+Apply appropriate ability modifiers and proficiency bonuses using Arcana, History, Religion, Nature, or Investigation.
+
+These are proposed homebrew research thresholds rather than official D&D rules.
+
+The Library of Whispers
+
+Certain books contain lingering spiritual energy. Interacting with them may trigger magical events.
+
+Library magical event
+1d6 environmental encounter
+
+Roll to determine what happens when a hero disturbs an enchanted manuscript.
+
+| Roll d6 | Event | Effect |
+|---|---|---|
+| 1 | Whispers of Despair | A DC 12 Wisdom save or frightened for 1 minute, with repeat saves at the end of each turn. |
+| 2 | Forgotten Memory | Witness a historical event from Winter Wonderland's past. |
+| 3 | Living Manuscript | An enchanted book attacks its reader. |
+| 4 | Ancient Revelation | Discover additional knowledge about a relic. |
+| 5 | Spiritual Disturbance | A nearby Hollow Spirit manifests. |
+| 6 | Blessing of the First Star | Gain advantage on your next research check. |
+
+4. Library creatures
+
+All four previously designed Spirit creatures inhabit the archives.
+
+| Creature | Primary ability | Emotional effect |
+|---|---|---|
+| Hollow Spirit | Spectral attacks | Fear |
+| Fallen Star Sentinel | Enchanted weapons | Loss of confidence |
+| Wraith of Despair | Psychic and necrotic magic | Hopelessness |
+| Astravex, the Hope Eater | Spiritual corruption | Despair |
+
+Unique environmental behaviors
+
+Hollow Spirits emerge from abandoned reading areas and dark passages.
+
+Fallen Star Sentinels protect entrances to restricted collections.
+
+Wraiths of Despair inhabit corrupted manuscripts and forbidden chambers.
+
+Astravex guards the Star of Hope within the Celestial Vault.
+
+5. The Celestial Vault puzzle
+
+The entrance to the vault is sealed by five ancient rotating magical symbols.
+
+The heroes must identify their meanings through research conducted throughout the library.
+
+The Seal of Elemental Harmony
+
+"The soul precedes the breath. The breath feeds the flame. The flame shapes the earth. The earth guides the waters."
+
+(Interactive widget, initial order: ♨ Fire, ≈ Water, ✦ Spirit, ≋ Air, ◆ Earth)
+
+The vault remains sealed.
+
+Tap each symbol to rotate it into its correct position.
+Reset puzzle
+
+6. Guardian encounter — Astravex, the Hope Eater
+
+Astravex was originally the celestial guardian entrusted with protecting the Star of Hope. The spiritual corruption spreading throughout Winter Wonderland has transformed him into a creature that feeds on despair.
+
+His encounter should emphasize psychological warfare rather than brute strength.
+
+| Signature ability | Effect |
+|---|---|
+| Devour Hope | Psychic damage |
+| Chains of Despair | Restricts movement |
+| Extinguish the Light | Creates magical darkness |
+| Shattered Resolve | Temporarily weakens saving throws |
+| Echoes of Failure | Creates supernatural illusions |
+| Celestial Collapse | Unleashes stored spiritual energy |
+
+Environmental combat mechanic
+
+Five celestial braziers surround the vault. Astravex draws magical strength from their corrupted flames.
+
+Heroes who discover the appropriate knowledge in the library can purify the braziers during combat, weakening his abilities.
+
+Players can therefore overcome the encounter through combat, knowledge, or a combination of both.
+
+7. Reward — Star of Hope
+
+The Star of Hope becomes available once Astravex is defeated.
+
+Its magical abilities depend on how much the party has learned from The Testament of the First Star.
+
+| Mastery | Ability | Proposed effect |
+|---|---|---|
+| I | Guiding Light | Produce magical light |
+| II | Courage of the Star | Remove the frightened condition from an ally |
+| III | Celestial Protection | Temporarily protect allies from psychic damage |
+| IV | Light of Restoration | Restore an unconscious living ally to limited HP |
+
+Usage limits, action costs, and healing amounts will be finalized during balancing.
+
+8. DM secrets
+
+The library contains subtle clues that will become important during Santa's final encounter:
+
+Sacred magical items can be corrupted.
+
+Banishment and curses are separate magical effects.
+
+Summoning a creature does not automatically purify it.
+
+Understanding an artifact can reveal how to counter its magic.
+
+Ancient emotional magic can be inverted.
+
+None of these discoveries should explicitly reveal that Santa has been cursed.
+
+9. Development remaining
+
+Original overhead library battle map.
+
+Thirty individually titled book covers.
+
+Complete written contents of all thirty books.
+
+Four individual monster illustrations and tokens.
+
+Level 1–20 monster stat blocks.
+
+Astravex's complete encounter mechanics.
+
+Star of Hope's finalized magical abilities.
+
+My recommended next step is writing the thirty ancient books, beginning with [[The Codex of the Five Realms]]. That manuscript establishes the magical laws governing the entire campaign, including the heroes' arrival, Santa's banishment, [[Morvanna]]'s ashes, and the final summoning ritual.
+
+## Library overview and research mechanics
+
+The Archives of Eternal Winter
+
+The library should be one of the most important locations in Winter Wonderland: A Not So Silent Night. It contains centuries of knowledge accumulated by Santa, Morvanna, the Head Elf, and generations of ancient scholars.
+
+Rather than making it simply another combat location, the library should serve as the campaign's primary repository of magical knowledge, history, creature weaknesses, relic abilities, and ancient rituals.
+
+The heroes may need to return to the library multiple times as they discover new items and encounter unfamiliar creatures.
+
+7. Research mechanics
+
+| Investigation difficulty | DC | Information revealed |
+|---|---|---|
+| Common | 10 | General history and basic properties |
+| Uncommon | 12 | Creature behavior and magical characteristics |
+| Advanced | 15 | Special abilities and relic activation |
+| Ancient | 18 | Hidden weaknesses and powerful magic |
+| Forbidden | 20 | Complex curses and realm manipulation |
+
+Relevant D&D skills include Arcana, History, Religion, Investigation, and Nature.
+
+I would allow players to physically take books with them, share their discoveries, and consult the Head Elf. Essential storyline information should not become permanently inaccessible because of a failed ability check.
+
+9. Artwork requirements
+
+Every book should eventually have its own cover, visible title, readable campaign-specific contents, and inventory icon. When a player discovers a book in the VTT, the DM can provide it as a readable handout.
+
+The library should contain genuine, discoverable knowledge that gives players meaningful advantages throughout the campaign—not just decorative bookshelves.
+
+Development status: The 30-book inventory, research mechanics, and interior layout are proposed designs. The full manuscripts, individual book artwork, and calibrated library battle map have not yet been created.
+
+## Accessibility recommendation
+
+5. Next major design decision: The library
+
+I recommend developing The Archives of Eternal Winter first, because it introduces the knowledge-based mechanics that distinguish this campaign from Halloween Haunted Mansion.
+
+We need to establish:
+
+Whether the library is initially accessible or completely overrun.
+
+How heroes discover and understand books.
+
+Whether ancient books require translation or magical deciphering.
+
+How players research creature weaknesses.
+
+How relic powers are unlocked.
+
+How the restricted collection becomes accessible.
+
+How Astravex guards the Star of Hope without preventing all library research.
+
+My recommendation is that the public library remains partially accessible, while the deeper archives are guarded by corrupted creatures. This allows heroes to research their enemies early in the campaign without having to defeat a guardian first.
+
+The deeper the heroes explore, the more powerful and forbidden the knowledge becomes.
+
+This should become the first fully developed location, setting the standard for the remaining five major locations.
