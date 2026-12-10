@@ -37,7 +37,7 @@ function page({ role = "dm", box = { left: 0, top: 0, width: 1000, height: 800 }
   p.catalog = { maps: [{ url: "/m" }, { url: "/other" }] };
   p.view = "/m";
   const ctx = p.ctx = vm.createContext({
-    MapGrid, catalog: p.catalog, me: { role, name: "Test DM" }, console,
+    MapGrid, catalog: p.catalog, me: { role, name: "Test DM" }, connection: "test-connection", console,
     $: sel => p.el[sel.slice(1)], isDM: () => p.role === "dm", viewMap: () => p.view, W: () => 1000, Hh: () => 800, cols: () => 20,
     drawGrid: () => { p.draws++; ctx.paintGridAlignment(true); }, renderTokens: () => {},
     send: a => { p.sent.push(a); }, fetch: async (url, options = {}) => {

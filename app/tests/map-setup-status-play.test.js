@@ -209,7 +209,7 @@ function page({ dm = true, answer = [200, ANSWER], jump = true, editor = null } 
   p.observers=[];
   const ctx = vm.createContext({
     MutationObserver: class { constructor(callback){this.callback=callback;} observe(node,options){p.observers.push({node,options,callback:this.callback});} },
-    me: { role: "dm", name: "Test DM" }, $: sel => p.el[sel.slice(1)], isDM: () => p.dm, document: { createElement: element },
+    me: { role: "dm", name: "Test DM" }, connection: "test-connection", $: sel => p.el[sel.slice(1)], isDM: () => p.dm, document: { createElement: element },
     ...(jump ? { viewMap: () => p.current, jumpTo: url => { p.jumps.push(url); if(!p.stay)p.current=url; } } : {}),
     ...(editor ? {MapEditorPanel:editor} : {}),
     fetch: async (url, options = {}) => { p.calls.push(JSON.parse(JSON.stringify({ url, method: options.method || "GET", headers: options.headers }))); return reply(...p.answer); },
@@ -233,7 +233,7 @@ test("Check room setups asks as the DM and builds the table from the answer: a r
   const p = page();
   assert.deepEqual([p.calls, p.rows(), p.line()], [[], [], ""], "nothing is asked until the button is used");
   await p.press();
-  assert.deepEqual(p.calls, [{ url: "/api/map-setups/status", method: "GET", headers: { "X-Role": "dm", "X-Name": "Test DM" } }]);
+  assert.deepEqual(p.calls, [{ url: "/api/map-setups/status", method: "GET", headers: { "X-Role": "dm", "X-Name": "Test DM", "X-Connection": "test-connection" } }]);
   assert.deepEqual(p.words(), [
     ["Room", ...SHORT_HEADINGS, "Findings", "Done"],
     ["Hall", "✓", "– 2 of 4", "✓ 2", "✓ 1", "–", "✓", "✓ 1", "✓", "✓ 1", "–", "–", "–", "7 of 10"],

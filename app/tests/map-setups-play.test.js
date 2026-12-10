@@ -256,7 +256,7 @@ function page({ dm = true, editor = null, answers = {} } = {}) {
   p.el = Object.fromEntries(IDS.map(id => [id, element(id)]));
   const answer = (status, body) => ({ ok: status === 200, status, text: async () => typeof body === "string" ? body : JSON.stringify(body), json: async () => body });
   const ctx = vm.createContext({
-    me: { role: "dm", name: "Test DM" }, $: sel => p.el[sel.slice(1)], isDM: () => p.dm, confirm: text => { p.asked.push(text); return p.yes; }, setTimeout: () => {},
+    me: { role: "dm", name: "Test DM" }, connection: "test-connection", $: sel => p.el[sel.slice(1)], isDM: () => p.dm, confirm: text => { p.asked.push(text); return p.yes; }, setTimeout: () => {},
     MapEditorPanel: editor, Blob: class { constructor(parts, options) { this.parts = parts; this.type = options.type; } }, URL: { createObjectURL: blob => { p.blob = blob; return "blob:1"; }, revokeObjectURL() {} },
     document: { createElement: tag => element(tag) },
     fetch: async (url, options = {}) => {
@@ -343,7 +343,7 @@ test("what the server refuses is said in its own words, and the file can be trie
 test("Save all room setups to a file asks as the DM and hands the answer over as map-setups.json, unchanged", async () => {
   const p = page();
   await p.el.mapSetupsSave.onclick();
-  assert.deepEqual(p.calls, [{ url: "/api/map-setups/export", method: "GET", headers: { "X-Role": "dm", "X-Name": "Test DM" } }]);
+  assert.deepEqual(p.calls, [{ url: "/api/map-setups/export", method: "GET", headers: { "X-Role": "dm", "X-Name": "Test DM", "X-Connection": "test-connection" } }]);
   assert.deepEqual(p.links, [{ href: "blob:1", download: "map-setups.json" }]);
   assert.deepEqual([Array.from(p.blob.parts), p.blob.type], [["THE FILE"], "application/json"]);
   assert.equal(p.line("mapSetupsStatus"), "Saved to map-setups.json in your downloads.");

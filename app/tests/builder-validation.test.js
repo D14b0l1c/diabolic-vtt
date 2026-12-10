@@ -15,6 +15,7 @@ const { spawn } = require("node:child_process");
 const { deriveSheet, toLegacySheet, OVERRIDES, cleanOverrides } = require("../engine/derive-sheet.js");
 const BuildSheet = require("../engine/build-sheet.js");
 const Core = require("../client/builder-core.js");
+const { actionHeaders } = require("./server-test-kit.js"); // actions carry the sender's connection, as the page sends them
 
 const app = path.join(__dirname, "..");
 const read = f => fs.readFileSync(path.join(app, f), "utf8");
@@ -61,7 +62,7 @@ async function page(server, opts = {}) {
     document: { body: { appendChild() {} }, activeElement: null, createElement: () => { const e = element(); made.push(e); return e; }, querySelector: el },
     fetch: url => fetch(server.base + url), isDM: () => !!opts.dm, me: { name: "Player one" }, state: { sheets: opts.sheets || [] }, newId: () => "page-new-0001",
     toast: text => toasts.push(text), confirm: text => { confirms.push(text); return true; }, heroWizard() {}, HeroCues: {},
-    send: a => { sent.push(plain(a)); return fetch(server.base + "/api/action", { method: "POST", body: JSON.stringify(a) }); } });
+    send: async a => { sent.push(plain(a)); return fetch(server.base + "/api/action", { method: "POST", headers: await actionHeaders(server.base, a.role, a.who), body: JSON.stringify(a) }); } });
   vm.runInContext(await (await fetch(server.base + "/engine/bundle.js")).text(), ctx);
   // opts.forge: the engine in this page hands out a derived sheet that was changed on the way (what the builder must survive)
   if (opts.forge) { ctx.forge = opts.forge; vm.runInContext("{ const real = DiabolicEngine.derive.deriveSheet; DiabolicEngine.derive.deriveSheet = (...a) => { const d = real(...a); forge(d); return d; }; }", ctx); }

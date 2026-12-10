@@ -7,6 +7,7 @@ const path = require("node:path");
 const { spawn } = require("node:child_process");
 const { once } = require("node:events");
 const http = require("node:http");
+const { actionHeaders } = require("./server-test-kit.js"); // actions carry the sender's connection, as the page sends them
 const app = path.resolve(__dirname, "..");
 const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAFklEQVR4nGOsMDrBwMDAxMDAwMDAAAARMgF27jm9cAAAAABJRU5ErkJggg==", "base64");
 const jpeg = Buffer.from("/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsLDBkSEw8UHRofHh0aHBwgJC4nICIsIxwcKDcpLDAxNDQ0Hyc5PTgyPC4zNDL/2wBDAQkJCQwLDBgNDRgyIRwhMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjL/wAARCAACAAIDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDl6KKK+4PUP//Z", "base64");
@@ -56,7 +57,7 @@ async function fixture(t, env = {}) {
   }
   const upload = (body, name = "Test map", headers = dm) => fetch(base + "/api/map-upload", { method:"POST", headers: { ...headers, "X-Map-Name": name }, body });
   const manage = (type, url, name, headers = dm) => fetch(base + "/api/map-manage", { method:"POST", headers: { ...headers, "Content-Type":"application/json" }, body:JSON.stringify({type,url,name}) });
-  const action = a => fetch(base + "/api/action", {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...a,who:"Test DM",role:"dm"})});
+  const action = async a => fetch(base + "/api/action", {method:"POST",headers:{"Content-Type":"application/json",...await actionHeaders(base,"dm")},body:JSON.stringify({...a,who:"Test DM",role:"dm"})});
   const catalog = async () => (await fetch(base + "/api/catalog")).json();
   await start();
   return { data, start, stop, connect, upload, manage, action, catalog, get: url => fetch(base+url), request: (url,options) => fetch(base+url,options), base: () => base };

@@ -8,14 +8,21 @@ let toldPlaying = null; // the hero this screen last told the server it is playi
 let connection = ""; // this screen's connection id from the server's hello: a new one after every reconnect
 const send = a => {
   if ((a.type === "chat" || a.type === "roll") && !a.channel) a.channel = $("#chan").value || "public"; // every roll follows the chat channel
-  return fetch("/api/action", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...a, who: me.name, role: me.role }) });
+  // x-connection: the server takes who is sending (and whether it is the DM) from this screen's connection, not from the body
+  return fetch("/api/action", { method: "POST", headers: { "Content-Type": "application/json", "X-Connection": connection }, body: JSON.stringify({ ...a, who: me.name, role: me.role }) });
 };
 // An action the server may refuse in words (a limit was reached, there is nothing to do it with): the refusal is shown to
 // the person who asked, as a pop-up and in their own log.
 const sendTold = a => send(a).then(async r => {
-  if (!r.ok) { const text = (await r.text()).trim() || "That could not be done."; if (typeof toast === "function") toast(text, "bad"); alertLog(text); }
+  if (!r.ok) { const text = (await refusalText(r)).trim() || "That could not be done."; if (typeof toast === "function") toast(text, "bad"); alertLog(text); }
   return r;
 });
+// What a refused request says: the message of a {"error":{"code","message"}} answer, or the plain text of an older one
+async function refusalText(r) {
+  const text = await r.text();
+  try { const m = JSON.parse(text).error.message; if (typeof m === "string") return m; } catch {}
+  return text;
+}
 const isDM = () => me.role === "dm";
 // which room this screen shows: the DM picks freely; a player sees the room of the hero they play
 function playing() { const s = SheetRoles.heroes(state.sheets), id = localStorage.getItem("dvtt-play"); return s.find(x => x.id === id) || s.find(x => x.owner === me.name) || null; }
@@ -64,12 +71,21 @@ addEventListener("load", () => { const q = new URLSearchParams(location.search),
 function connect() {
   // the hero this screen remembers goes with it, so the server's first answer is already that hero's view (the DM plays none)
   const hero = me.role === "dm" ? "" : localStorage.getItem("dvtt-play") || "";
-  const es = window.es = new EventSource(`/api/events?role=${me.role}&name=${encodeURIComponent(me.name)}` + (me.guest ? `&guest=1&device=${encodeURIComponent(deviceId())}` : "") + (hero ? `&hero=${encodeURIComponent(hero)}` : ""));
+  // a game started with DM_PASSPHRASE takes the DM only with it; this tab keeps what was typed until it is closed
+  const key = me.role === "dm" ? sessionStorage.getItem("dvtt-dm-key") || "" : "";
+  const es = window.es = new EventSource(`/api/events?role=${me.role}&name=${encodeURIComponent(me.name)}` + (key ? `&key=${encodeURIComponent(key)}` : "") + (me.guest ? `&guest=1&device=${encodeURIComponent(deviceId())}` : "") + (hero ? `&hero=${encodeURIComponent(hero)}` : ""));
   es.onmessage = e => {
     const m = JSON.parse(e.data);
     // The server gave this guest another name (the one asked for is somebody else's): take it and connect again under it, so
     // that a later reconnect asks for the new name and not the old one.
     if (m.type === "hello" && me.guest && m.you && m.you.name && m.you.name !== me.name) { es.close(); setName(m.you.name, true); return connect(); }
+    // joined as the DM but connected as a player: the game asks for the DM passphrase. Ask once more, or go back to the join screen.
+    if (m.type === "hello" && me.role === "dm" && m.you && m.you.dm === false) {
+      es.close();
+      const typed = prompt(key ? "That DM passphrase is not right. Try again:" : "This game asks for the DM passphrase:");
+      if (typed) { sessionStorage.setItem("dvtt-dm-key", typed); return connect(); }
+      sessionStorage.removeItem("dvtt-dm-key"); location.href = location.pathname; return;
+    }
     if (m.type === "hello") { toldPlaying = null; connection = (m.you && m.you.connection) || ""; catalog = m.catalog; state = m.state; $("#gtitle").textContent = catalog.title; renderCatalog(); renderMap(true); renderSheets(); renderMonster(); $("#log").innerHTML = ""; m.state.chat.forEach(e => addLog(e, true)); renderAll(); }
     if (m.type === "state") { const changed = m.state.map !== state.map; state = m.state; renderState(changed); }
     if (m.type === "playerDoorMarkers") {
@@ -457,7 +473,7 @@ async function manageMap(type) {
   if (type === "rename" && name === null) return;
   if (type === "delete" && !confirm("Delete this uploaded map? Heroes and their companions in it go back to the start room; monsters and other tokens in it are removed.")) return;
   try {
-    const r = await fetch("/api/map-manage", { method: "POST", headers: { "Content-Type": "application/json", "X-Role": me.role, "X-Name": me.name }, body: JSON.stringify({ type, url: map.url, name }) });
+    const r = await fetch("/api/map-manage", { method: "POST", headers: { "Content-Type": "application/json", "X-Role": me.role, "X-Name": me.name, "X-Connection": connection }, body: JSON.stringify({ type, url: map.url, name }) });
     if (!r.ok) throw Error(await r.text());
     $("#mapUploadStatus").textContent = type === "rename" ? "Map renamed." : "Map deleted.";
   } catch (e) { $("#mapUploadStatus").textContent = e.message; }
@@ -473,7 +489,7 @@ $("#mapUploadForm").onsubmit = async e => {
   button.disabled = true; status.textContent = "Uploading map...";
   try {
     const name = ($("#mapUploadName").value.trim() || file.name.replace(/\.[^.]+$/, "")).replace(/[^\w -]/g, "").slice(0,80) || "Custom map";
-    const r = await fetch("/api/map-upload", { method: "POST", headers: { "Content-Type": file.type || "application/octet-stream", "X-Role": me.role, "X-Name": me.name, "X-Map-Name": name }, body: file });
+    const r = await fetch("/api/map-upload", { method: "POST", headers: { "Content-Type": file.type || "application/octet-stream", "X-Role": me.role, "X-Name": me.name, "X-Connection": connection, "X-Map-Name": name }, body: file });
     if (!r.ok) throw Error(await r.text());
     const map = await r.json();
     if (!catalog.maps.some(m => m.url === map.url)) catalog.maps.push(map);

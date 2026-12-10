@@ -73,4 +73,31 @@ function server(t,{root,data,content,books=path.join(root,"books")}){
   s.close=req=>{s.streams=s.streams.filter(r=>r!==req);req.destroy();return Promise.resolve();};
   return s;
 }
-module.exports={server,fetchTimed};
+// The server takes who sent an action, and whether it is the DM, from the sender's event-stream connection (x-connection), as
+// the page sends it. dmConnection opens a DM screen on the server at base, once per address and name, and gives its
+// connection id; it stays open until that server stops. actionHeaders is what a test's action helper adds for a role.
+const dmScreens=new Map();
+function dmConnection(base,name="Test DM"){
+  const key=base+"\n"+name;
+  if(!dmScreens.has(key))dmScreens.set(key,new Promise((resolve,reject)=>{
+    const req=http.get(base+"/api/events?role=dm&name="+encodeURIComponent(name),res=>{
+      let rest="";res.setEncoding("utf8");
+      res.on("data",chunk=>{
+        rest+=chunk;
+        for(let i;(i=rest.indexOf("\n\n"))>=0;rest=rest.slice(i+2)){
+          const line=rest.slice(0,i);if(!line.startsWith("data: "))continue;
+          const m=JSON.parse(line.slice(6));if(m.type==="hello")resolve(m.you.connection);
+        }
+      });
+      res.on("error",()=>{});
+      res.on("close",()=>{dmScreens.delete(key);reject(Error("The test DM screen closed before its hello."));});
+    });
+    req.on("socket",s=>s.unref());
+    req.on("error",e=>{dmScreens.delete(key);reject(e);});
+  }));
+  return dmScreens.get(key);
+}
+async function actionHeaders(base,role,name="Test DM"){
+  return role==="dm"?{"x-connection":await dmConnection(base,name)}:{};
+}
+module.exports={server,fetchTimed,dmConnection,actionHeaders};

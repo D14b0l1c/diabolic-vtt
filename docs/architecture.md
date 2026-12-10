@@ -38,7 +38,7 @@ Do not move existing content or implement these proposals as part of a documenta
 
 The current story panel, monster profiles, expedition logic and villain scaling include Halloween-specific assumptions. A separate content directory alone does not guarantee a playable custom campaign. Manual DM adjudication remains appropriate for mechanics not implemented in the runtime.
 
-The preview uses an honor-system role model, not authenticated access control. A public repository also exposes DM notes. Do not deploy the service to untrusted users or assume interface visibility protects secrets. See [networking](networking.md) for deployment guidance.
+The preview has no player accounts. The server decides who sent an action, and whether it is the DM, from the sender's event-stream connection (`x-connection`), not from the request body; DM actions from any other screen are refused (403 `DM_REQUIRED`). Joining as the DM is honor-based unless `DM_PASSPHRASE` is set (see [networking](networking.md)). A public repository also exposes DM notes. Do not deploy the service to untrusted users or assume interface visibility protects secrets. See [networking](networking.md) for deployment guidance.
 
 ## Verification
 

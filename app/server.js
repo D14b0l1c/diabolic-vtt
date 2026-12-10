@@ -1473,8 +1473,13 @@ function playerTerrainMessage(t,to,who) {
 }
 
 // ---------- actions ----------
+// sender: who sent the action, worked out by the server from the sender's event-stream connection (actionSender), never from the
+// body. Without it (source-extraction tests that run act on its own) the body's role and who are used, as before.
 function act(a) {
-  const who = clean(a.who) || "Someone", dm = a.role === "dm";
+  const sender = arguments[1] || { dm: a.role === "dm", who: clean(a.who) }; // see the note above act; tests read "function act(a)"
+  const who = sender.who || "Someone", dm = !!sender.dm;
+  if (sender.connection) a.connection = sender.connection.id; // a screen speaks for its own connection only
+  if (!dm && DM_ACTIONS.has(a.type)) throw dmRequired();
   let reply; // what the sender is told in the answer to its request; most actions answer with nothing
   // Track departures across every room-changing action, independent of how the DM moves heroes.
   const priorRooms = ["map", "room", "embark", "lairGroupOpen", "sheetDelete", "campaignReset"].includes(a.type)
@@ -1525,7 +1530,11 @@ function act(a) {
       if ((dm || t.kind === "player") && Array.isArray(a.conds)) t.conds = [...new Set(a.conds.filter(c => CONDS.includes(c)))];
       break;
     }
-    case "remove": dropTokens(state.tokens.filter(t => t.id === a.id)); break;
+    case "remove": { // the DM removes any token; a player only a player token, as the player's screen offers
+      const gone = state.tokens.filter(t => t.id === a.id);
+      if (!dm && gone.some(t => t.kind !== "player")) throw dmRequired();
+      dropTokens(gone); break;
+    }
     // which hero a player's screen shows: kept for that screen's connection, told to the DM's Online list, not saved, no state change
     case "playing": {
       if (dm) return; // the DM plays no hero
@@ -1787,6 +1796,7 @@ function act(a) {
     }
     case "sheetDelete": {
       const x = state.sheets.find(x => x.id === a.id); if (!x) return;
+      if (!dm && x.owner !== who) throw dmRequired(); // a player deletes only a sheet of their own, as their sheet's Delete button offers
       // an NPC or monster of the DM's: the line names its tokens, so it is said while they are still on the map
       const shown = x.role && !companionHero(x) ? state.tokens.filter(t => t.sheetId === x.id && !t.hidden).map(t => t.id) : [];
       state.sheets = state.sheets.filter(y => y !== x);
@@ -2174,7 +2184,7 @@ function act(a) {
       broadcast({ type: "rulesCatalog", kind: e.kind }); // open screens fetch that kind's list again; no entry details are sent here
       break;
     }
-    default: return;
+    default: throw refusal(400, "UNKNOWN_ACTION", "That is not an action this table knows."); // nothing has changed yet
   }
   if (priorRooms) {
     const occupied = new Set(state.sheets.filter(sh => !sh.role).map(sh => sh.room));
@@ -2187,6 +2197,16 @@ function act(a) {
   save(); broadcastState();
   return reply;
 }
+// The actions only the DM may take. From any other screen they are refused (403 DM_REQUIRED) before anything is looked at.
+const DM_ACTIONS = new Set(["map", "room", "team", "teamsImport", "pinAdd", "pinUpdate", "pinMove", "pinRemove",
+  "drawingAdd", "drawingUpdate", "drawingMove", "drawingRemove", "drawingsClear", "monsterCombatRoll", "monsterCombatResolve",
+  "encounterRequest", "encounterCancel", "encounterHP", "grid", "gridStyle", "kick", "levelUp", "expedition", "embark",
+  "lairGroupOpen", "encounter", "initRoll", "initAsk", "initFill", "initAdd", "initSet", "initRemove", "initNext", "initPrev",
+  "initEnd", "removeDefeated", "campaignReset", "forgetExploration", "revealAreaAdd", "revealAreaRemove", "revealAreasClear",
+  "campaign", "progress"]);
+// A refusal the sender is answered with as {"error":{"code","message"}} and the given status; nothing has changed.
+function refusal(status, code, message) { const e = Error(message); e.refusal = { status, code }; return e; }
+const dmRequired = () => refusal(403, "DM_REQUIRED", "Only the DM can do that.");
 // ----- limits: how much one game may hold, so a mistake or a stuck script cannot fill the state file -----
 // Generous for a family game; each can be changed with an environment variable. A refusal says which limit was reached.
 const GAME_LIMITS = {
@@ -2633,8 +2653,36 @@ function mapSetupsStatus() {
   });
   return {maps,summary:MapSetupStatus.summary(list)};
 }
+// The screen a request comes from: the event-stream connection named in its x-connection header (each screen is told its own
+// id in the hello, and only it). An unknown or closed connection is nobody.
+function senderConnection(req) {
+  const id = req && req.headers ? req.headers["x-connection"] : null;
+  return typeof id === "string" && id ? [...clients].find(c => c.id === id) || null : null;
+}
+// Who sent an action: the DM only from a DM connection; the name is the connection's. A request without a connection is a
+// player, under the name in its body.
+function actionSender(req, a) {
+  const c = senderConnection(req);
+  return { dm: !!c && c.dm, who: c ? c.name : clean(a && a.who), connection: c };
+}
+// A request from the DM's screen. With an x-connection header that connection must be a DM's. Without one, the old x-role and
+// x-name headers are still accepted for one release (a page loaded before the update); that is logged once as deprecated.
+let mapDMNameWarned = false;
 function mapDM(req) {
-  return req.headers["x-role"] === "dm" && [...clients].some(c => c.dm && c.name === clean(req.headers["x-name"]));
+  if (req.headers["x-connection"]) { const c = senderConnection(req); return !!c && c.dm; }
+  const ok = req.headers["x-role"] === "dm" && [...clients].some(c => c.dm && c.name === clean(req.headers["x-name"]));
+  if (ok && !mapDMNameWarned) { mapDMNameWarned = true; console.warn("Deprecated: a DM request named the DM by x-role and x-name without x-connection. Reload the DM's page."); }
+  return ok;
+}
+// DM_PASSPHRASE (optional): when set, a screen joins as the DM only with the passphrase (x-dm-key header or key= in the
+// address); without it the screen is connected as a player. Unset: whoever asks to be the DM is (the honor system).
+// Compared in constant time; never saved, never sent to a screen.
+function dmKeyAccepted(req, url) {
+  const want = process.env.DM_PASSPHRASE;
+  if (!want) return true;
+  const given = req.headers["x-dm-key"] || url.searchParams.get("key") || "";
+  const h = v => crypto.createHash("sha256").update(String(v)).digest();
+  return crypto.timingSafeEqual(h(given), h(want));
 }
 const mb = bytes => String(Math.round(bytes / 1e5) / 10); // a size in MB (20 MB = 20e6 bytes, as the upload limit is written), one decimal at most
 // This is also used while the startup catalog is built, before clean is initialized.
@@ -2704,6 +2752,12 @@ function mapBody(req, res, limit, cb, tooBig = "Map request exceeds size limit")
     try { cb(Buffer.concat(parts)); } catch (e) { console.error("Request failed", e); answerError(res, 500, "The server could not do that."); }
   });
 }
+// A refused request: {"error":{"code","message"}} with its status. code is a fixed word a program can test (DM_REQUIRED,
+// UNKNOWN_ACTION...); message is the sentence a person is shown.
+function fail(res, status, code, message) {
+  res.writeHead(status, { "Content-Type": "application/json", "Cache-Control": "no-store" });
+  res.end(JSON.stringify({ error: { code, message } }));
+}
 // When something goes wrong while answering: say so if nothing was sent yet, otherwise end that one answer. Never an uncaught error.
 function answerError(res, status, text) {
   try {
@@ -2754,7 +2808,7 @@ http.createServer((req, res) => {
 function route(req, res, url, p) {
   if (p === "/api/events") {
     res.writeHead(200, { "Content-Type": "text/event-stream", "Cache-Control": "no-cache", Connection: "keep-alive" });
-    const c = { res, id: crypto.randomUUID(), heroId: null, dm: url.searchParams.get("role") === "dm", name: clean(url.searchParams.get("name")), device: clean(url.searchParams.get("device"), 40) };
+    const c = { res, id: crypto.randomUUID(), heroId: null, dm: url.searchParams.get("role") === "dm" && dmKeyAccepted(req, url), name: clean(url.searchParams.get("name")), device: clean(url.searchParams.get("device"), 40) };
     if (url.searchParams.get("guest") === "1") c.name = guestNameFor(c.name, c.device);
     // A player's screen may name the hero it remembers, so its very first view is that hero's and not the table's. It counts
     // only when it is the id of a sheet that is a hero now; anything else is the same as no hero. Kept for this connection, never saved.
@@ -2765,7 +2819,7 @@ function route(req, res, url, p) {
     // which only this screen is told and which it sends back with its hero choice
     const maps = visionMaps(); explore(maps);
     const sight = sightFor(c, maps);
-    send(c, { type: "hello", you: { name: c.name, connection: c.id }, catalog: catalogFor(c), state: { ...viewFor(c, sight), chat: chatHistory(c, sight) } });
+    send(c, { type: "hello", you: { name: c.name, connection: c.id, dm: c.dm }, catalog: catalogFor(c), state: { ...viewFor(c, sight), chat: chatHistory(c, sight) } });
     clients.add(c); presence(); req.on("close", () => { clients.delete(c); presence(); }); return;
   }
   const lt = p.match(/^\/letter\/([A-Z0-9_])-(\d{1,3})\.svg$/);
@@ -2808,10 +2862,17 @@ function route(req, res, url, p) {
   }
   if (p === "/api/action" && req.method === "POST") return body(req, 1e5, b => {
     try {
-      const out = act(JSON.parse(b)); // most actions answer with nothing (204); a sheet action may have something to tell its sender
+      // who sent it comes from the sender's connection (x-connection), not from the body's role and who
+      let a; try { a = JSON.parse(b); } catch { a = null; }
+      if (!a || typeof a !== "object" || Array.isArray(a)) return fail(res, 400, "BAD_REQUEST", "An action must be a JSON object.");
+      const sender = typeof actionSender === "function" ? actionSender(req, a) : undefined;
+      const out = act(a, sender); // most actions answer with nothing (204); a sheet action may have something to tell its sender
       if (out === undefined) { res.writeHead(204); res.end(); }
       else { res.writeHead(200, { "Content-Type": "application/json", "Cache-Control": "no-store" }); res.end(JSON.stringify(out)); }
-    } catch (e) { console.error(e); res.writeHead(400, { "Content-Type": "text/plain; charset=utf-8" }); res.end(e.message); }
+    } catch (e) {
+      if (e && e.refusal) return fail(res, e.refusal.status, e.refusal.code, e.message);
+      console.error(e); res.writeHead(400, { "Content-Type": "text/plain; charset=utf-8" }); res.end(e.message);
+    }
   });
   if (p === "/api/hero-preview" && req.method === "GET") {
     if (!mapDM(req)) { res.writeHead(403); return res.end("DM connection required"); }

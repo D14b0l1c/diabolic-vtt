@@ -15,6 +15,7 @@ const { spawn } = require("node:child_process");
 const { once } = require("node:events");
 const Pictures = require("../engine/picture-url.js");
 const HeroCues = require("../client/hero-cues.js");
+const { actionHeaders } = require("./server-test-kit.js"); // actions carry the sender's connection, as the page sends them
 
 const app = path.join(__dirname, "..");
 const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAFgwJ/l7sRKQAAAABJRU5ErkJggg==", "base64");
@@ -48,7 +49,7 @@ async function fixture(t, { state, env = {} } = {}) {
     fs.rmSync(root, { recursive: true, force: true });
   });
   const f = { base, data };
-  f.action = async (a, who = "Test DM", role = "dm") => { const r = await fetch(base + "/api/action", { method: "POST", body: JSON.stringify({ who, role, ...a }) }); return [r.status, await r.text()]; };
+  f.action = async (a, who = "Test DM", role = "dm") => { const r = await fetch(base + "/api/action", { method: "POST", headers: await actionHeaders(base, role, who), body: JSON.stringify({ who, role, ...a }) }); return [r.status, await r.text()]; };
   f.dm = async a => { const [status, text] = await f.action(a); assert.ok(status === 204 || status === 200, a.type + ": " + status + " " + text); };
   f.as = async (who, a) => { const [status, text] = await f.action(a, who, "player"); assert.ok(status === 204 || status === 200, a.type + ": " + status + " " + text); };
   // A screen that stays connected: every message it is sent, as text and parsed. raw is the exact bytes of the stream.

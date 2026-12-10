@@ -14,6 +14,7 @@ const BuildSheet = require("../engine/build-sheet.js");
 const C = require("../client/builder-core.js");
 const S = require("../client/builder-spells.js");
 const Q = require("../client/builder-equipment.js");
+const { actionHeaders } = require("./server-test-kit.js"); // actions carry the sender's connection, as the page sends them
 
 const app = path.join(__dirname, "..");
 const SRD_FILES = ["weapons", "armor", "gear", "tools", "packs", "magic-items", "spells", "feats", "conditions"];
@@ -47,7 +48,7 @@ async function start() {
     return { catalogs: BuildSheet.catalogsFor(srd, extras), lists: options, options };
   };
   return { stop, context, state, json,
-    post: async a => { const r = await fetch(base + "/api/action", { method: "POST", body: JSON.stringify(a) }); return [r.status, await r.text()]; },
+    post: async a => { const r = await fetch(base + "/api/action", { method: "POST", headers: await actionHeaders(base, a.role, a.who), body: JSON.stringify(a) }); return [r.status, await r.text()]; },
     sheet: async id => (await state()).sheets.find(s => s.id === id) };
 }
 

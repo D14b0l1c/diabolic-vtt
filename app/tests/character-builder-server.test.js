@@ -13,6 +13,7 @@ const vm = require("node:vm");
 const { spawn } = require("node:child_process");
 const { deriveSheet } = require("../engine/derive-sheet.js");
 const BuildSheet = require("../engine/build-sheet.js");
+const { actionHeaders } = require("./server-test-kit.js"); // actions carry the sender's connection, as the page sends them
 
 const app = path.join(__dirname, "..");
 const SRD_DIR = path.join(app, "catalogs", "srd-5.1");
@@ -41,7 +42,7 @@ async function start() {
     return JSON.parse(text.slice(text.indexOf("data: ") + 6, text.indexOf("\n\n"))).state;
   };
   return { base, out, stop, hello,
-    post: async a => { const r = await fetch(base + "/api/action", { method: "POST", body: JSON.stringify(a) }); return [r.status, await r.text()]; },
+    post: async a => { const r = await fetch(base + "/api/action", { method: "POST", headers: await actionHeaders(base, a.role, a.who), body: JSON.stringify(a) }); return [r.status, await r.text()]; },
     sheet: async id => (await hello()).sheets.find(s => s.id === id) };
 }
 

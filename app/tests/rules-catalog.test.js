@@ -12,6 +12,7 @@ const vm = require("node:vm");
 const crypto = require("node:crypto");
 const { spawn } = require("node:child_process");
 const Rules = require("../engine/rules-catalog.js");
+const { actionHeaders } = require("./server-test-kit.js"); // actions carry the sender's connection, as the page sends them
 
 const app = path.join(__dirname, "..");
 const SRD_DIR = path.join(app, "catalogs", "srd-5.1");
@@ -530,7 +531,7 @@ async function start(dirs, port) {
   if (!/ on :\d+/.test(out.text)) { await stop(); throw new Error("the server did not start: " + out.text); }
   return { out, stop,
     get: async rel => { const r = await fetch(base + rel); return [r.status, await r.json()]; },
-    post: async a => { const r = await fetch(base + "/api/action", { method: "POST", body: JSON.stringify(a) }); return [r.status, await r.text()]; } };
+    post: async a => { const r = await fetch(base + "/api/action", { method: "POST", headers: await actionHeaders(base, a.role, a.who), body: JSON.stringify(a) }); return [r.status, await r.text()]; } };
 }
 const until = async check => { for (let i = 0; i < 100; i++) { if (check()) return true; await new Promise(r => setTimeout(r, 50)); } return false; };
 
