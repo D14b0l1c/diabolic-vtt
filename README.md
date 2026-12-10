@@ -96,14 +96,14 @@ The official System Reference Document 5.1 ships with the tabletop (`app/catalog
 
 The server also offers the SRD equipment, spells and feats as option lists, together with a campaign's own entries (an optional `content/rules-catalog.json` in the campaign pack) and entries added at the table. No screen uses these lists yet; the file format and the routes are in [docs/rules-catalog.md](docs/rules-catalog.md).
 
-### Rules engine modules (in development)
+### Rules engine modules
 
-`app/engine/` holds stand-alone 2014 rules modules: ability scores, races, classes, subclasses, multiclassing, backgrounds, character build records, an effects ledger and a content catalog. They are tested but not yet used by the running tabletop, except that the new-hero kits are checked against the class catalog. See [docs/engine-modules.md](docs/engine-modules.md). Run every test with `node --test app/tests/*.test.js`.
+`app/engine/` holds the 2014 rules modules: ability scores, races, classes, subclasses, multiclassing, backgrounds, character build records, an effects ledger, conditions, concentration and a content catalog. The running tabletop uses them: the guided builder and hero sheets are worked out by `build-sheet.js` and `derive-sheet.js` from the race, class, background and spell modules; `effects.js` runs active effects in play (rolls, AC and speed); `conditions-2014.js` makes token conditions change rolls and speed; `concentration-2014.js` runs concentration. See [docs/engine-modules.md](docs/engine-modules.md). Run every test with `node --test app/tests/*.test.js`.
 
 ## Combat, initiative, dice and chat
 
 - **Initiative:** one tracker per room, shown as a strip over the map. Heroes roll d20 + DEX, monsters d20 + H (monster rolls are secret). The DM has Next/Prev/End and can edit values; the active token pulses. Players see hidden monsters as ???.
-- **Monster HP and conditions:** select a token for a card with HP, Damage/Heal and condition chips. Monster HP is DM-only; condition badges show to everyone.
+- **Monster HP and conditions:** select a token for a card with HP, Damage/Heal and condition chips. Monster HP is DM-only; condition badges show to everyone. Conditions change rolls: a poisoned token attacks and checks with disadvantage, an attack on a prone or restrained token follows the 2014 rules, a paralyzed or unconscious token fails Strength and Dexterity saves, and speed 0 (grappled, restrained and others) stops a player's move. The chat line says which condition counted.
 - **Combat (DM).** **Ask players to roll initiative**, **Roll initiative for everyone here** and **Remove defeated monsters** for the room on screen, plus two buttons that open the Scene panel at **Monster combat** and at **Ask a hero to roll · damage and healing**. The tab's button is underlined in orange while the room on screen has an initiative order.
 
 **Dice & chat:** a quantity and modifier box with d4 to d20, or type rolls like `/r 2d6+3` or `/r 1d8+2d6+4`. Chat to **Public**, **To the DM**, **Private** to one person, or a **group chat** anyone can create; rolls follow the chosen channel. The DM also has **Secret (DM only)** rolls.
