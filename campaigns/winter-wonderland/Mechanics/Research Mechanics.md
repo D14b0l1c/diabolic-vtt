@@ -56,3 +56,21 @@ Earlier research DCs:
 Relevant D&D skills include Arcana, History, Religion, Investigation, and Nature.
 
 Recommended gameplay approach: allow players to physically take books with them, share their discoveries, and consult the Head Elf. Essential storyline information should not become permanently inaccessible because of a failed ability check.
+
+## Bestiary knowledge rules
+
+Established (owner-approved 2026-12-10) for all five bestiaries.
+
+| Rule | Specification |
+|---|---|
+| Identification | Visible traits and historical origins can be researched |
+| Warning signs | Described whenever a telegraphed ability becomes observable |
+| Countermeasures | Learned from bestiaries, investigation or observation; reading the book is never required to use one |
+| Activation | Uses the monster's own action and targeting requirements |
+| Research checks | Reveal knowledge, never automatic mechanical success |
+| Hidden statistics | Hit points, AC, full stat blocks and phase thresholds stay DM-only |
+| Creature type | Elemental affinity does not set mechanical creature type |
+| Resistance and immunity | Never inferred from element alone |
+| Level scaling | Set in each monster's encounter specification |
+| Failure | A failed research check never permanently blocks a countermeasure |
+

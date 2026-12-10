@@ -29,5 +29,8 @@ These rewards are class- and race-independent homebrew. Reveal each reward when 
 | [[The Scriptures of the Eternal Hearth]] | [[Keeper of the Eternal Hearth]] |
 | [[The Covenant of Giving]] | [[Steward of Abundance]] |
 | [[The Chronicles of the Sacred Heart]] | [[Guardian of Sacred Bonds]] |
+| [[Spirits Beyond the Veil]] | [[Warden of the Veil]] |
+| [[The Beasts of the Howling Winds]] | [[Warden of the Northern Winds]] |
+| [[Children of the Eternal Flame]] | [[Warden of Sacred Embers]] |
 
 Each book has a separate feat note containing the complete study and reward specification. Stages I and II use the common discovery and reading rules; stages III–V are detailed in the feat notes. Benefits are cumulative, subject to the global caps and preparation requirements. Manuscripts 09 onward were added in the finishing pass and are established (owner-approved 2026-12-10). The remaining manuscripts receive their reward specifications as their texts are written.
