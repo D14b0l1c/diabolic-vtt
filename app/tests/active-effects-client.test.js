@@ -56,7 +56,7 @@ test("every preset is an effect the server runs: supported operations only, a na
     const { hint, ...d } = p, n = Effects.normalizeDefinition(JSON.parse(JSON.stringify(d)));
     assert.ok(n.name && hint, p.id);
     for (const o of n.operations) assert.ok(o.kind === "roll-mode" || (o.kind === "add" && ["attack", "saves", "abilityChecks", "initiative", "ac", "speed"].includes(o.stat)), p.id + " " + o.kind);
-    assert.ok(["permanent", "rounds"].includes(n.duration.kind), p.id);
+    assert.ok(["permanent", "rounds"].includes(n.duration.kind) || (n.duration.kind === "turn" && n.duration.of === "target"), p.id); // never the DM's turn
   }
 });
 
@@ -138,4 +138,48 @@ test("the monster attack sends the AC mode: the sheet's with no AC, a typed base
   assert.deepEqual(Object.keys(MC_AC_HINTS), ["sheet", "base", "final"]);
   assert.equal(mcResultLine({ monster: "Ghoul", hero: "Hero B", attack: { total: 15 }, ac: 16, acReason: "AC 14 from the sheet → 16: effect Shield of Faith", hit: false, status: "miss" }),
     "Ghoul → Hero B: 15 vs AC 16 (AC 14 from the sheet → 16: effect Shield of Faith) · Miss");
+});
+
+test("concentration on the DM's token card: start, who is told, end, the saves asked for, and an effect held by a casting", async () => {
+  const effects = { ...dmEffects, active: [{ ...dmEffects.active[0], concentration: "c-1" }],
+    concentration: [{ id: "c-1", tokenId: "t-g", map: "/hall", target: "Ghoul", name: "Darkness", visibility: "secret", holds: 1, saves: [{ id: "s-1", dc: 12, damage: 24 }] }] };
+  const { AE, sent } = page({ tokens, effects }, { dm: true });
+  // a token that concentrates: what on, the save, the controls
+  const card = element(); AE.decorate(card, tokens[1]);
+  const box = card.children[0], fold = box.innerHTML;
+  for (const s of ["Concentrating on Darkness", "holds 1 effect", "Constitution save DC 12", "(24 damage)", '<option value="secret" selected>', "End concentration"]) assert.ok(fold.includes(s), s);
+  const click = (fx, row) => box.handlers.click({ target: { dataset: { fx }, closest: q => q === "[data-fx-save]" ? row : null } });
+  const row = { dataset: { fxSave: "s-1" }, querySelector: () => ({ value: "3" }) };
+  click("croll", row); click("cpass", row); click("cfail", row); click("cend");
+  box.handlers.change({ target: { dataset: { fx: "cvis" }, value: "named" } });
+  // a token that does not: a start, and an effect held by the source's casting
+  const other = element(); AE.decorate(other, tokens[0]);
+  const ob = other.children[0];
+  assert.ok(ob.innerHTML.includes("Start concentration"));
+  assert.ok(ob.innerHTML.includes("Not held by concentration"));
+  ob.querySelector('[data-fx="spell"]').value = "Bless"; ob.handlers.click({ target: { dataset: { fx: "cstart" }, closest: () => null } });
+  ob.handlers.change({ target: { dataset: { fx: "source" }, value: "t-g" } });
+  assert.match(ob.fields.held.innerHTML, /<option value="c-1">The source&#39;s casting of Darkness<\/option>/);
+  ob.handlers.change({ target: { dataset: { fx: "held" }, value: "c-1" } });
+  ob.handlers.change({ target: { dataset: { fx: "preset" }, value: "shield-of-faith" } });
+  ob.handlers.click({ target: { dataset: { fx: "apply" }, closest: () => null } });
+  await tick();
+  assert.deepEqual(JSON.parse(JSON.stringify(sent)), [
+    { type: "concentrationSave", tokenId: "t-g", saveId: "s-1", bonus: 3 }, { type: "concentrationSave", tokenId: "t-g", saveId: "s-1", passed: true },
+    { type: "concentrationSave", tokenId: "t-g", saveId: "s-1", passed: false }, { type: "concentrationEnd", tokenId: "t-g" },
+    { type: "concentrationShow", tokenId: "t-g", visibility: "named" }, { type: "concentrationStart", tokenId: "t-a", name: "Bless" },
+    { type: "effectApply", tokenId: "t-a", effect: { id: "shield-of-faith", name: "Shield of Faith", stack: "unique", operations: [{ kind: "add", stat: "ac", value: 2 }] }, sourceId: "t-g", concentration: "c-1" }]);
+  // inspect says what holds an effect; the Combat tab lists the room's concentration
+  box.handlers.click({ target: { dataset: { fx: "inspect" }, closest: () => ({ dataset: { fxId: "fx-1" } }) } });
+  const again = element(); AE.decorate(again, tokens[0]);
+  assert.ok(again.children[0].innerHTML.includes("Ghoul&#39;s concentration on Darkness"));
+  const room = element(); AE.renderRoom(room, "/hall");
+  assert.match(room.innerHTML, /Ghoul concentrates on <b>Darkness<\/b> <small class="fx-secret">secret<\/small> <small>1 save to answer<\/small>/);
+});
+
+test("the hero panel says what the player's own hero concentrates on, even with no effect on it", () => {
+  const state = { tokens, effects: { concentration: [{ tokenId: "t-a", target: "Hero A", name: "Bless", saves: 1 }] } };
+  const out = page(state).AE.heroPanel({ id: "hero-a", name: "Hero A" }, []);
+  assert.match(out, /<h3>Concentration<\/h3>/);
+  assert.ok(out.includes("<b>Concentrating on Bless</b> <small>a Constitution save is asked for</small>"));
 });
