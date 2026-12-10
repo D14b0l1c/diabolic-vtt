@@ -4,7 +4,7 @@
 
 The Pentacle of Christmas
 
-Rather than abandoning the traditional five elements, we could give each one a Christmas-themed representation and a corresponding corruption.
+Proposed approach: rather than abandoning the traditional five elements, give each one a Christmas-themed representation and a corresponding corruption.
 
 | Element | Christmas virtue | Corrupted virtue |
 |---|---|---|
@@ -34,7 +34,7 @@ Earth: Stability, strength, nature, and physical existence.
 
 The significance of the pentacle
 
-We could establish that the same five-pointed magical symbol is used in both summoning rituals.
+Proposed campaign mechanic: the same five-pointed magical symbol is used in both summoning rituals.
 
 | First summoning | Final summoning |
 |---|---|

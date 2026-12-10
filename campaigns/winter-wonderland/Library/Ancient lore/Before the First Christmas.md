@@ -194,4 +194,4 @@ Next manuscript: The Testament of the Five Virtues. This will establish the crea
 
 New proposed lore: The five primordial orders, Morvanna's palace, primordial creature ancestry, and three forbidden magical practices.
 
-All artwork remains subject to our artwork requirement.
+All artwork remains subject to the campaign's artwork requirement.

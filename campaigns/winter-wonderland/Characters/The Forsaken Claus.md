@@ -4,7 +4,7 @@
 
 ## Baseline stat block
 
-We'll use the first Santa from the most recent two images as the visual foundation for the final boss.
+The first Santa from the most recent two images is the visual foundation for the final boss.
 
 Cursed Santa — Baseline stat block
 
@@ -66,7 +66,7 @@ Proposed level progression
 | 17–19 | Unknown realm manipulation |
 | 20 | Full manifestation of all five corrupted elements |
 
-I would also make the five points of the pentacle interactive during the final encounter. Purifying a point could disable its corresponding power, progressively weakening Santa and allowing the adventurers to break his curse.
+Proposed encounter mechanic: also make the five points of the pentacle interactive during the final encounter. Purifying a point could disable its corresponding power, progressively weakening Santa and allowing the adventurers to break his curse.
 
 These are preliminary homebrew statistics, not yet playtested or assigned a Challenge Rating. Level 1 represents the starting scaling tier, not CR 1.
 
@@ -100,9 +100,9 @@ True final boss: Santa wielding the five corrupted sacred relics that the heroes
 
 Earlier version (based on the 'second Santa' concept; superseded when the first Santa was chosen):
 
-For Winter Wonderland: A Not So Silent Night, I would use the second Santa concept—the corrupted, frost-infused Santa with chains, dark armor, and supernatural Christmas magic—as the foundation for his true final boss form.
+Proposed design for Winter Wonderland: A Not So Silent Night: use the second Santa concept—the corrupted, frost-infused Santa with chains, dark armor, and supernatural Christmas magic—as the foundation for his true final boss form.
 
-I would build him as an original, scalable D&D 5e monster, similar to our approach with Umbraeth, with a level 1 baseline and additional abilities that unlock through level 20.
+Proposed build: an original, scalable D&D 5e monster, based on the Halloween campaign's encounter design approach, with a level 1 baseline and additional abilities that unlock through level 20.
 
 However, Santa should have his own combat identity rather than being a Christmas version of Umbraeth.
 
@@ -145,7 +145,7 @@ Spell Attack Modifier: +6
 
 2. The five corrupted powers
 
-I would directly integrate the pentacle into Santa's abilities. Each point would represent a power he possessed before the witch corrupted him.
+Proposed design: directly integrate the pentacle into Santa's abilities. Each point would represent a power he possessed before the witch corrupted him.
 
 | Pentacle | Original power | Corrupted power | Combat specialty |
 |---|---|---|---|
@@ -193,7 +193,7 @@ Santa marks one hero. His next successful attack against that hero deals an addi
 
 4. Dynamic level scaling
 
-Following our previous monster development approach, Santa would have a customized progression through all 20 levels.
+Following the previous monster development approach, Santa would have a customized progression through all 20 levels.
 
 These are proposed scaling checkpoints.
 

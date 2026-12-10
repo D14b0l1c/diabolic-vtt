@@ -109,9 +109,9 @@ However, he is knowledgeable, not omniscient. Certain discoveries may challenge 
 
 ## Appearance approved
 
-We'll establish this as the official appearance of the Head Elf for Winter Wonderland: A Not So Silent Night.
+Established as the official appearance of the Head Elf for Winter Wonderland: A Not So Silent Night.
 
-Next, we should establish his name, history with Santa, and the extent of his magical abilities before and after summoning the heroes.
+Next development task: establish his name, history with Santa, and the extent of his magical abilities before and after summoning the heroes.
 
 Unlike the witch and cursed Santa, he will serve as the campaign's primary friendly NPC and guide.
 

@@ -55,4 +55,4 @@ Earlier research DCs:
 
 Relevant D&D skills include Arcana, History, Religion, Investigation, and Nature.
 
-I would allow players to physically take books with them, share their discoveries, and consult the Head Elf. Essential storyline information should not become permanently inaccessible because of a failed ability check.
+Recommended gameplay approach: allow players to physically take books with them, share their discoveries, and consult the Head Elf. Essential storyline information should not become permanently inaccessible because of a failed ability check.

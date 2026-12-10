@@ -2,7 +2,7 @@
 
 > DM only.
 
-That's a great plot twist. Unbeknownst to the heroes, the five relics they collect to summon Santa become his weapons and sources of power once he returns.
+Unbeknownst to the heroes, the five relics they collect to summon Santa become his weapons and sources of power once he returns.
 
 Neither the heroes nor the Head Elf know that Santa has been cursed.
 

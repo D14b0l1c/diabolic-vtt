@@ -115,7 +115,7 @@ When Santa is summoned, all five relics are taken from the party and transformed
 
 The knowledge the heroes acquire could also become their greatest advantage against Santa. Understanding how a sacred relic works may reveal how to counter its corrupted form.
 
-I would keep relic mastery separate from character level. A level 1 fighter who discovers and understands the ancient texts should have the same opportunity to unlock a relic as a wizard.
+Proposed approach: keep relic mastery separate from character level. A level 1 fighter who discovers and understands the ancient texts should have the same opportunity to unlock a relic as a wizard.
 
 The established mechanic is that players can use Santa's items but must learn their powers first. The mastery stages, abilities, and manuscript titles are proposed homebrew mechanics, not finalized or balanced yet.
 

@@ -185,7 +185,7 @@ Astravex's complete encounter mechanics.
 
 Star of Hope's finalized magical abilities.
 
-My recommended next step is writing the thirty ancient books, beginning with [[The Codex of the Five Realms]]. That manuscript establishes the magical laws governing the entire campaign, including the heroes' arrival, Santa's banishment, [[Morvanna]]'s ashes, and the final summoning ritual.
+Recommended next step: writing the thirty ancient books, beginning with [[The Codex of the Five Realms]]. That manuscript establishes the magical laws governing the entire campaign, including the heroes' arrival, Santa's banishment, [[Morvanna]]'s ashes, and the final summoning ritual.
 
 ## Library overview and research mechanics
 
@@ -209,7 +209,7 @@ The heroes may need to return to the library multiple times as they discover new
 
 Relevant D&D skills include Arcana, History, Religion, Investigation, and Nature.
 
-I would allow players to physically take books with them, share their discoveries, and consult the Head Elf. Essential storyline information should not become permanently inaccessible because of a failed ability check.
+Recommended gameplay approach: allow players to physically take books with them, share their discoveries, and consult the Head Elf. Essential storyline information should not become permanently inaccessible because of a failed ability check.
 
 9. Artwork requirements
 
@@ -223,9 +223,9 @@ Development status: The 30-book inventory, research mechanics, and interior layo
 
 5. Next major design decision: The library
 
-I recommend developing The Archives of Eternal Winter first, because it introduces the knowledge-based mechanics that distinguish this campaign from Halloween Haunted Mansion.
+Recommendation: develop The Archives of Eternal Winter first, because it introduces the knowledge-based mechanics that distinguish this campaign from Halloween Haunted Mansion.
 
-We need to establish:
+Still to be established:
 
 Whether the library is initially accessible or completely overrun.
 
@@ -241,7 +241,7 @@ How the restricted collection becomes accessible.
 
 How Astravex guards the Star of Hope without preventing all library research.
 
-My recommendation is that the public library remains partially accessible, while the deeper archives are guarded by corrupted creatures. This allows heroes to research their enemies early in the campaign without having to defeat a guardian first.
+Proposed approach: the public library remains partially accessible, while the deeper archives are guarded by corrupted creatures. This allows heroes to research their enemies early in the campaign without having to defeat a guardian first.
 
 The deeper the heroes explore, the more powerful and forbidden the knowledge becomes.
 

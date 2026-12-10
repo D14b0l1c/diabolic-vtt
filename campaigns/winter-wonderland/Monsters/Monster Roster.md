@@ -123,7 +123,7 @@ Campaign encounter hierarchy
 | Main antagonist — [[Morvanna]] | 1 |
 | True final boss — Cursed Santa | 1 |
 
-That gives us 22 unique hostile creature and boss profiles to develop, each with its own artwork, lore, statistics, elemental abilities, and emotional powers.
+That gives 22 unique hostile creature and boss profiles to develop, each with its own artwork, lore, statistics, elemental abilities, and emotional powers.
 
 ## Primordial ancestry (from Before the First Christmas)
 
