@@ -63,7 +63,7 @@ test("the DM is told every map in the order of the map list, with the steps of a
   assert.deepEqual(Object.keys(answer), ["maps", "summary"]);
   assert.deepEqual(listed.map(m => m.url), [HALL, OTHER, own], "the map list");
   assert.deepEqual(answer.maps.map(m => [m.map, m.name]), listed.map(m => [m.url, m.name]), "the same maps, order and names");
-  assert.deepEqual(answer.maps.map(m => Object.keys(m)), answer.maps.map(() => ["map", "name", "steps", "findings", "setupState", "setupSource", "doorDetails", "lightsOut", "lightDetails", "lowObstacles", "sealedExits", "exitSealLifted"]));
+  assert.deepEqual(answer.maps.map(m => Object.keys(m)), answer.maps.map(() => ["map", "name", "steps", "findings", "setupState", "setupSource", "doorDetails", "lightsOut", "lightDetails", "lowObstacles", "sealedExits", "exitSealLifted", "visionEnabled"]));
   // the hall: 1000 x 1000 with the 20 squares across the DM chose
   const [start, other, cellar] = answer.maps.map(m => m.steps), state = f.watcher.state();
   assert.deepEqual(start.map(s => [s.key, s.done, s.count]), [["grid", true, 1], ["outerWalls", true, 4], ["innerWalls", true, 2], ["doors", true, 2], ["lights", true, 1],
@@ -82,6 +82,7 @@ test("the DM is told every map in the order of the map list, with the steps of a
   assert.deepEqual(answer.maps.map(m=>m.lowObstacles),[[],null,[]]);
   assert.deepEqual(answer.maps.map(m=>m.sealedExits),[[],null,[]]);
   assert.deepEqual(answer.maps.map(m=>m.exitSealLifted),[false,null,false]);
+  assert.deepEqual(answer.maps.map(m=>m.visionEnabled),[true,false,false]);
   assert.deepEqual(answer.maps.map(m=>m.lightDetails),[[{id:"hall-lamp",col:5,row:11,brightFeet:15,dimFeet:35}],null,[]]);
   assert.deepEqual(cellar.map(s => [s.key, s.done, s.count]), [["grid", false, 0], ["outerWalls", false, 0], ["innerWalls", false, 0], ["doors", false, 0], ["lights", false, 0],
     ["ambient", true, 1], ["oneWay", false, 0], ["vision", false, 0], ["pins", false, 0], ["areas", false, 0], ["terrain", false, 0]]);
@@ -132,7 +133,7 @@ test("a damaged setup leaves dependent steps not set up and independent steps in
   for (const damage of ["{ not a setup", JSON.stringify(envelope(HALL, {})), JSON.stringify({ ...envelope(OTHER, {}), version: 7 }), ""]) {
     fs.writeFileSync(f.configFile(OTHER), damage);
     const answer = await told(f);
-    assert.deepEqual(answer.maps[1], { map: OTHER, name: good.maps[1].name, steps: NOT_SET, findings: null, setupState: "unreadable", setupSource: null, doorDetails: null, lightsOut: null, lightDetails: null, lowObstacles: null, sealedExits: null, exitSealLifted: null }, damage);
+    assert.deepEqual(answer.maps[1], { map: OTHER, name: good.maps[1].name, steps: NOT_SET, findings: null, setupState: "unreadable", setupSource: null, doorDetails: null, lightsOut: null, lightDetails: null, lowObstacles: null, sealedExits: null, exitSealLifted: null, visionEnabled: false }, damage);
     assert.deepEqual(answer.maps[0], good.maps[0], damage);
     assert.deepEqual(answer.summary, good.summary, damage);
     assert.equal(fs.readFileSync(f.configFile(OTHER), "utf8"), damage, "the damaged file is left as it is");
@@ -158,7 +159,7 @@ const ROOMS = [
     grid: { width: 300, height: 300, squaresAcross: 30 }, visionEnabled: true, pins: [{ id: "p", x: 0.5, y: 0.5, title: "Clue", note: "", shown: false }] }),
   Status.status({ map: "/b", config: vision({ walls: [seg(0.2, 0.2, 0.8, 0.2)] }), pins: null }),
   Status.status({ map: "/c" })];
-const ANSWER = { maps: ROOMS.map((s, i) => ({ map: s.map, name: ["Hall", "<b>Crypt</b>", "Attic"][i], steps: s.steps, findings: i === 2 ? null : [], setupState: i === 2 ? "unreadable" : "readable", setupSource: i === 2 ? null : i === 0 ? "override" : "campaign" })), summary: Status.summary(ROOMS) };
+const ANSWER = { maps: ROOMS.map((s, i) => ({ map: s.map, name: ["Hall", "<b>Crypt</b>", "Attic"][i], steps: s.steps, findings: i === 2 ? null : [], setupState: i === 2 ? "unreadable" : "readable", setupSource: i === 2 ? null : i === 0 ? "override" : "campaign", visionEnabled: i === 0 })), summary: Status.summary(ROOMS) };
 
 test("the words: the columns, a cell, a row's last cell and the line under the table", () => {
   assert.deepEqual(UI.STEPS.map(s => s[0]), KEYS, "a column for every step the module reports, in its order");
@@ -473,13 +474,13 @@ test("Done tooltip and plain report share next-step guidance without changing to
 test("all-rooms report keeps the overall line first, one warning and table order",()=>{
   const answer={...ANSWER,maps:ANSWER.maps.map((m,i)=>i===0?{...m,findings:[{code:"open-secret-door",kind:"door",index:0,message:"Close door 1 or clear its Secret setting."}]}:m)};
   const warning="DM only: reports may contain secret-door information; review before sharing.";
-  const expected=[UI.overall(answer)+"\n"+warning+"\nCoverage: 2 rooms set up; 0 rooms not set up yet; 1 room unreadable; 1 room using this game’s saved setup; 1 room using the campaign’s shipped setup.\n"+"Rooms with sealed exits: 0 of 2 readable rooms\n"+expectedStepSummary(answer)+"\n"+expectedReadiness(answer)+"\nFindings are likely mistakes in the saved setup; Check this room in the editor gives fuller advice for one room.",
+  const expected=[UI.overall(answer)+"\n"+warning+"\nCoverage: 2 rooms set up; 0 rooms not set up yet; 1 room unreadable; 1 room using this game’s saved setup; 1 room using the campaign’s shipped setup.\n"+"Rooms with sealed exits: 0 of 2 readable rooms\nVision switched on: 1 of 2 readable rooms\n"+expectedStepSummary(answer)+"\n"+expectedReadiness(answer)+"\nFindings are likely mistakes in the saved setup; Check this room in the editor gives fuller advice for one room.",
     UI.roomReport(answer.maps[0],answer.summary.maps[0],false),
     UI.roomReport(answer.maps[1],answer.summary.maps[1],false),
-    "Attic: No readable room setup. (Unreadable)\nSecret doors: ?; Locked doors: ?.\nLights currently put out: unknown.\nLow obstacles (block movement, not sight): unknown\nSealed exits: unknown"].join("\n\n");
+    "Attic: No readable room setup. (Unreadable)\nSecret doors: ?; Locked doors: ?.\nLights currently put out: unknown.\nLow obstacles (block movement, not sight): unknown\nSealed exits: unknown\nVision: switched off"].join("\n\n");
   assert.equal(UI.allRoomsReport(answer),expected);
   assert.equal(UI.allRoomsReport(answer).split(warning).length,2);
-  assert.equal(UI.allRoomsReport({maps:[],summary:{maps:[],done:0,total:0}}),"This game has no maps.\n"+warning+"\nCoverage: 0 rooms set up; 0 rooms not set up yet; 0 rooms unreadable; 0 rooms using this game’s saved setup; 0 rooms using the campaign’s shipped setup.\n"+"Rooms with sealed exits: 0 of 0 readable rooms\n"+expectedStepSummary({maps:[]})+"\n"+expectedReadiness({maps:[]})+"\nFindings are likely mistakes in the saved setup; Check this room in the editor gives fuller advice for one room.");
+  assert.equal(UI.allRoomsReport({maps:[],summary:{maps:[],done:0,total:0}}),"This game has no maps.\n"+warning+"\nCoverage: 0 rooms set up; 0 rooms not set up yet; 0 rooms unreadable; 0 rooms using this game’s saved setup; 0 rooms using the campaign’s shipped setup.\n"+"Rooms with sealed exits: 0 of 0 readable rooms\nVision switched on: 0 of 0 readable rooms\n"+expectedStepSummary({maps:[]})+"\n"+expectedReadiness({maps:[]})+"\nFindings are likely mistakes in the saved setup; Check this room in the editor gives fuller advice for one room.");
 });
 test("all-rooms report toggles below the table and clears immediately on recheck or refusal",async()=>{
   const p=page();
@@ -564,7 +565,7 @@ test("room filter preserves full reports and totals, closes only hidden details,
   const p=page({answer:[200,answer]});await p.press();
   const control=p.block.children[0],select=p.show,empty=p.empty;
   assert.equal(select.tag,"select");assert.equal(select.value,"all");
-  assert.deepEqual(select.children.map(o=>o.textContent),["All rooms","Needs work","With findings","Unreadable","Not set up yet","Set up","Not ready to play","This game’s saved setup","The campaign’s shipped setup","Has hidden doors","Without sealed exits"]);
+  assert.deepEqual(select.children.map(o=>o.textContent),["All rooms","Needs work","With findings","Unreadable","Not set up yet","Set up","Not ready to play","This game’s saved setup","The campaign’s shipped setup","Has hidden doors","Without sealed exits","Vision switched off"]);
   const panel=p.block.children[3],allButton=panel.children[0],field=panel.children[1];
   const hall=p.rows()[1],crypt=p.rows()[2],attic=p.rows()[3];
   const hallReport=hall.children.at(-1).children[1],cryptReport=crypt.children.at(-1).children[1],finding=hall.children[1+KEYS.length].children[0];
@@ -657,6 +658,57 @@ test("without sealed exits filters only readable rooms with a known empty exit l
   assert.equal(p.empty.hidden,false);
   assert.equal(next.disabled,false);assert.equal(prev.disabled,false);
   button.onclick();assert.ok(field.value.split("\n\n")[0].split("\n").includes("Rooms with sealed exits: 1 of 1 readable rooms"));
+});
+
+test("vision switch status follows the room preference through the existing DM route",async t=>{
+  const f=await fixture(t,{configuration:hall(),enabled:false});
+  const read=async()=> (await told(f)).maps.find(m=>m.map===HALL);
+  let room=await read();
+  assert.equal(room.visionEnabled,false);
+  await f.config({type:"toggle",url:HALL,enabled:true});
+  room=await read();assert.equal(room.visionEnabled,true);
+  await f.restart();room=await read();assert.equal(room.visionEnabled,true);
+  // An unreadable override does not change the stored switch preference.
+  fs.writeFileSync(f.configFile(HALL),"{");
+  room=await read();assert.equal(room.setupState,"unreadable");assert.equal(room.visionEnabled,true);
+  await f.config({type:"save",url:HALL,configuration:hall()});
+  await f.config({type:"toggle",url:HALL,enabled:false});
+  room=await read();assert.equal(room.visionEnabled,false);
+  const screens=await f.players();
+  for(const [,headers] of NOBODY)assert.equal((await asked(f,headers)).status,403);
+  for(const screen of Object.values(screens))assert.ok(!screen.raw.includes('"visionEnabled"'));
+});
+test("vision switched off filters by the switch rather than vision step completion and preserves work navigation",async()=>{
+  const make=(name,setupState,visionEnabled,done)=>({map:"/"+name,name,setupState,setupSource:"override",visionEnabled,steps:[{key:"vision",done,count:1}],findings:setupState==="readable"?[]:null});
+  const maps=[
+    make("Off","readable",false,false),
+    make("On but blocked","readable",true,false),
+    make("Unreadable","unreadable",false,false),
+    make("Missing","missing",false,false),
+    make("Unknown","readable",undefined,false),
+    make("On","readable",true,true)
+  ];
+  const answer={maps,summary:Status.summary(maps)},p=page({answer:[200,answer]});await p.press();
+  assert.deepEqual(maps.map(m=>UI.matchesRoom(m,"visionOff")),[true,false,false,false,false,false]);
+  assert.match(UI.roomReport(maps[0],null),/Setup source: This game’s saved setup\nVision: switched off\n/);
+  assert.match(UI.roomReport(maps[1],null),/Setup source: This game’s saved setup\nVision: switched on\n/);
+  assert.ok(UI.roomReport(maps[4],null).includes("Vision: switch state unknown"));
+  const panel=p.block.children[3],button=panel.children[0],field=panel.children[1];
+  const line="Vision switched on: 2 of 4 readable rooms";
+  button.onclick();assert.ok(field.value.split("\n\n")[0].split("\n").includes(line));
+  p.show.value="visionOff";p.show.onchange();
+  assert.deepEqual(p.rows().slice(1).map(tr=>tr.hidden),[false,true,true,true,true,true]);
+  assert.ok(field.value.split("\n\n")[0].split("\n").includes(line));
+  assert.ok(field.value.includes("Room setup report: On but blocked"));
+  const prev=p.nav.children[0],next=p.nav.children[1];
+  next.onclick();assert.equal(p.current,maps[0].map);
+  next.onclick();assert.equal(p.current,maps[1].map);
+  prev.onclick();assert.equal(p.current,maps[0].map);
+  assert.equal(p.calls.length,1);
+  await p.press();assert.equal(p.show.value,"visionOff");
+  p.answer=[200,{maps:[maps[1]],summary:Status.summary([maps[1]])}];await p.press();
+  assert.equal(p.empty.hidden,false);assert.equal(next.disabled,false);
+  button.onclick();assert.ok(field.value.split("\n\n")[0].split("\n").includes("Vision switched on: 1 of 1 readable rooms"));
 });
 
 test("missing and unreadable rooms have separate filters and report wording",async()=>{

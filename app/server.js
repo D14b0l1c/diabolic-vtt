@@ -2605,7 +2605,7 @@ function mapSetupsStatus() {
       lowObstacles=config.vision.walls.flatMap((w,i)=>w.blocksSight===false&&w.blocksMovement!==false?
         [{wall:i+1,a:squareLocation(w.a),b:squareLocation(w.b)}]:[]);
     }
-    return {map:m.url,name:m.name,steps:s.steps,findings,setupState,setupSource,doorDetails,lightsOut,lightDetails,lowObstacles,sealedExits,exitSealLifted};
+    return {map:m.url,name:m.name,steps:s.steps,findings,setupState,setupSource,doorDetails,lightsOut,lightDetails,lowObstacles,sealedExits,exitSealLifted,visionEnabled:state.visionEnabled[m.url]===true};
   });
   return {maps,summary:MapSetupStatus.summary(list)};
 }
