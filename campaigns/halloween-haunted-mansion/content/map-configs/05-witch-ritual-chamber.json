@@ -1,0 +1,743 @@
+{
+  "version": 1,
+  "map": "/content/Lairs/images/05%20Witch%20Ritual%20Chamber%20map.jpg",
+  "vision": {
+    "ambient": "dim",
+    "walls": [
+      {
+        "a": {
+          "x": 0.092593,
+          "y": 0.118343
+        },
+        "b": {
+          "x": 0.453704,
+          "y": 0.118343
+        }
+      },
+      {
+        "a": {
+          "x": 0.55787,
+          "y": 0.118343
+        },
+        "b": {
+          "x": 0.907407,
+          "y": 0.118343
+        }
+      },
+      {
+        "a": {
+          "x": 0.907407,
+          "y": 0.118343
+        },
+        "b": {
+          "x": 0.907407,
+          "y": 0.41716
+        }
+      },
+      {
+        "a": {
+          "x": 0.907407,
+          "y": 0.597633
+        },
+        "b": {
+          "x": 0.907407,
+          "y": 0.881657
+        }
+      },
+      {
+        "a": {
+          "x": 0.907407,
+          "y": 0.881657
+        },
+        "b": {
+          "x": 0.092593,
+          "y": 0.881657
+        }
+      },
+      {
+        "a": {
+          "x": 0.092593,
+          "y": 0.881657
+        },
+        "b": {
+          "x": 0.092593,
+          "y": 0.597633
+        }
+      },
+      {
+        "a": {
+          "x": 0.092593,
+          "y": 0.41716
+        },
+        "b": {
+          "x": 0.092593,
+          "y": 0.118343
+        }
+      },
+      {
+        "a": {
+          "x": 0.446759,
+          "y": 0.378698
+        },
+        "b": {
+          "x": 0.555556,
+          "y": 0.378698
+        },
+        "blocksSight": false
+      },
+      {
+        "a": {
+          "x": 0.555556,
+          "y": 0.378698
+        },
+        "b": {
+          "x": 0.604167,
+          "y": 0.443787
+        },
+        "blocksSight": false
+      },
+      {
+        "a": {
+          "x": 0.604167,
+          "y": 0.443787
+        },
+        "b": {
+          "x": 0.604167,
+          "y": 0.553254
+        },
+        "blocksSight": false
+      },
+      {
+        "a": {
+          "x": 0.604167,
+          "y": 0.553254
+        },
+        "b": {
+          "x": 0.555556,
+          "y": 0.612426
+        },
+        "blocksSight": false
+      },
+      {
+        "a": {
+          "x": 0.555556,
+          "y": 0.612426
+        },
+        "b": {
+          "x": 0.460648,
+          "y": 0.612426
+        },
+        "blocksSight": false
+      },
+      {
+        "a": {
+          "x": 0.460648,
+          "y": 0.612426
+        },
+        "b": {
+          "x": 0.398148,
+          "y": 0.553254
+        },
+        "blocksSight": false
+      },
+      {
+        "a": {
+          "x": 0.398148,
+          "y": 0.553254
+        },
+        "b": {
+          "x": 0.398148,
+          "y": 0.443787
+        },
+        "blocksSight": false
+      },
+      {
+        "a": {
+          "x": 0.398148,
+          "y": 0.443787
+        },
+        "b": {
+          "x": 0.446759,
+          "y": 0.378698
+        },
+        "blocksSight": false
+      },
+      {
+        "a": {
+          "x": 0.37037,
+          "y": 0.724852
+        },
+        "b": {
+          "x": 0.6875,
+          "y": 0.724852
+        },
+        "blocksSight": false
+      },
+      {
+        "a": {
+          "x": 0.6875,
+          "y": 0.724852
+        },
+        "b": {
+          "x": 0.6875,
+          "y": 0.840237
+        },
+        "blocksSight": false
+      },
+      {
+        "a": {
+          "x": 0.6875,
+          "y": 0.840237
+        },
+        "b": {
+          "x": 0.37037,
+          "y": 0.840237
+        },
+        "blocksSight": false
+      },
+      {
+        "a": {
+          "x": 0.37037,
+          "y": 0.840237
+        },
+        "b": {
+          "x": 0.37037,
+          "y": 0.724852
+        },
+        "blocksSight": false
+      },
+      {
+        "a": {
+          "x": 0.75,
+          "y": 0.459632
+        },
+        "b": {
+          "x": 0.8075,
+          "y": 0.459632
+        },
+        "blocksSight": false
+      },
+      {
+        "a": {
+          "x": 0.8075,
+          "y": 0.459632
+        },
+        "b": {
+          "x": 0.8075,
+          "y": 0.533973
+        },
+        "blocksSight": false
+      },
+      {
+        "a": {
+          "x": 0.8075,
+          "y": 0.533973
+        },
+        "b": {
+          "x": 0.75,
+          "y": 0.533973
+        },
+        "blocksSight": false
+      },
+      {
+        "a": {
+          "x": 0.75,
+          "y": 0.533973
+        },
+        "b": {
+          "x": 0.75,
+          "y": 0.459632
+        },
+        "blocksSight": false
+      },
+      {
+        "a": {
+          "x": 0.81875,
+          "y": 0.463629
+        },
+        "b": {
+          "x": 0.873125,
+          "y": 0.463629
+        },
+        "blocksSight": false
+      },
+      {
+        "a": {
+          "x": 0.873125,
+          "y": 0.463629
+        },
+        "b": {
+          "x": 0.873125,
+          "y": 0.533973
+        },
+        "blocksSight": false
+      },
+      {
+        "a": {
+          "x": 0.873125,
+          "y": 0.533973
+        },
+        "b": {
+          "x": 0.81875,
+          "y": 0.533973
+        },
+        "blocksSight": false
+      },
+      {
+        "a": {
+          "x": 0.81875,
+          "y": 0.533973
+        },
+        "b": {
+          "x": 0.81875,
+          "y": 0.463629
+        },
+        "blocksSight": false
+      },
+      {
+        "a": {
+          "x": 0.315625,
+          "y": 0.307754
+        },
+        "b": {
+          "x": 0.36875,
+          "y": 0.307754
+        },
+        "blocksSight": false
+      },
+      {
+        "a": {
+          "x": 0.36875,
+          "y": 0.307754
+        },
+        "b": {
+          "x": 0.36875,
+          "y": 0.367706
+        },
+        "blocksSight": false
+      },
+      {
+        "a": {
+          "x": 0.36875,
+          "y": 0.367706
+        },
+        "b": {
+          "x": 0.315625,
+          "y": 0.367706
+        },
+        "blocksSight": false
+      },
+      {
+        "a": {
+          "x": 0.315625,
+          "y": 0.367706
+        },
+        "b": {
+          "x": 0.315625,
+          "y": 0.307754
+        },
+        "blocksSight": false
+      },
+      {
+        "a": {
+          "x": 0.315625,
+          "y": 0.667466
+        },
+        "b": {
+          "x": 0.36375,
+          "y": 0.667466
+        },
+        "blocksSight": false
+      },
+      {
+        "a": {
+          "x": 0.36375,
+          "y": 0.667466
+        },
+        "b": {
+          "x": 0.36375,
+          "y": 0.72502
+        },
+        "blocksSight": false
+      },
+      {
+        "a": {
+          "x": 0.36375,
+          "y": 0.72502
+        },
+        "b": {
+          "x": 0.315625,
+          "y": 0.72502
+        },
+        "blocksSight": false
+      },
+      {
+        "a": {
+          "x": 0.315625,
+          "y": 0.72502
+        },
+        "b": {
+          "x": 0.315625,
+          "y": 0.667466
+        },
+        "blocksSight": false
+      },
+      {
+        "a": {
+          "x": 0.634375,
+          "y": 0.331735
+        },
+        "b": {
+          "x": 0.67625,
+          "y": 0.331735
+        },
+        "blocksSight": false
+      },
+      {
+        "a": {
+          "x": 0.67625,
+          "y": 0.331735
+        },
+        "b": {
+          "x": 0.67625,
+          "y": 0.391687
+        },
+        "blocksSight": false
+      },
+      {
+        "a": {
+          "x": 0.67625,
+          "y": 0.391687
+        },
+        "b": {
+          "x": 0.634375,
+          "y": 0.391687
+        },
+        "blocksSight": false
+      },
+      {
+        "a": {
+          "x": 0.634375,
+          "y": 0.391687
+        },
+        "b": {
+          "x": 0.634375,
+          "y": 0.331735
+        },
+        "blocksSight": false
+      }
+    ],
+    "doors": [
+      {
+        "a": {
+          "x": 0.453704,
+          "y": 0.118343
+        },
+        "b": {
+          "x": 0.55787,
+          "y": 0.118343
+        },
+        "state": "closed"
+      }
+    ],
+    "windows": [
+      {
+        "a": {
+          "x": 0.907407,
+          "y": 0.41716
+        },
+        "b": {
+          "x": 0.907407,
+          "y": 0.597633
+        }
+      },
+      {
+        "a": {
+          "x": 0.092593,
+          "y": 0.597633
+        },
+        "b": {
+          "x": 0.092593,
+          "y": 0.41716
+        }
+      }
+    ],
+    "lights": [
+      {
+        "position": {
+          "x": 0.106481,
+          "y": 0.136095
+        },
+        "brightFeet": 5,
+        "dimFeet": 10
+      },
+      {
+        "position": {
+          "x": 0.131944,
+          "y": 0.136095
+        },
+        "brightFeet": 5,
+        "dimFeet": 10
+      },
+      {
+        "position": {
+          "x": 0.203704,
+          "y": 0.136095
+        },
+        "brightFeet": 5,
+        "dimFeet": 10
+      },
+      {
+        "position": {
+          "x": 0.270833,
+          "y": 0.136095
+        },
+        "brightFeet": 5,
+        "dimFeet": 10
+      },
+      {
+        "position": {
+          "x": 0.106481,
+          "y": 0.180473
+        },
+        "brightFeet": 5,
+        "dimFeet": 10
+      },
+      {
+        "position": {
+          "x": 0.196759,
+          "y": 0.198225
+        },
+        "brightFeet": 5,
+        "dimFeet": 10
+      },
+      {
+        "position": {
+          "x": 0.226852,
+          "y": 0.260355
+        },
+        "brightFeet": 5,
+        "dimFeet": 10
+      },
+      {
+        "position": {
+          "x": 0.287037,
+          "y": 0.221893
+        },
+        "brightFeet": 5,
+        "dimFeet": 10
+      },
+      {
+        "position": {
+          "x": 0.333333,
+          "y": 0.322485
+        },
+        "brightFeet": 5,
+        "dimFeet": 10
+      },
+      {
+        "position": {
+          "x": 0.719907,
+          "y": 0.136095
+        },
+        "brightFeet": 5,
+        "dimFeet": 10
+      },
+      {
+        "position": {
+          "x": 0.863426,
+          "y": 0.136095
+        },
+        "brightFeet": 5,
+        "dimFeet": 10
+      },
+      {
+        "position": {
+          "x": 0.893519,
+          "y": 0.136095
+        },
+        "brightFeet": 5,
+        "dimFeet": 10
+      },
+      {
+        "position": {
+          "x": 0.893519,
+          "y": 0.180473
+        },
+        "brightFeet": 5,
+        "dimFeet": 10
+      },
+      {
+        "position": {
+          "x": 0.891204,
+          "y": 0.275148
+        },
+        "brightFeet": 5,
+        "dimFeet": 10
+      },
+      {
+        "position": {
+          "x": 0.849537,
+          "y": 0.316568
+        },
+        "brightFeet": 5,
+        "dimFeet": 10
+      },
+      {
+        "position": {
+          "x": 0.784722,
+          "y": 0.242604
+        },
+        "brightFeet": 5,
+        "dimFeet": 10
+      },
+      {
+        "position": {
+          "x": 0.703704,
+          "y": 0.263314
+        },
+        "brightFeet": 5,
+        "dimFeet": 10
+      },
+      {
+        "position": {
+          "x": 0.127315,
+          "y": 0.689349
+        },
+        "brightFeet": 5,
+        "dimFeet": 10
+      },
+      {
+        "position": {
+          "x": 0.171296,
+          "y": 0.757396
+        },
+        "brightFeet": 5,
+        "dimFeet": 10
+      },
+      {
+        "position": {
+          "x": 0.196759,
+          "y": 0.846154
+        },
+        "brightFeet": 5,
+        "dimFeet": 10
+      },
+      {
+        "position": {
+          "x": 0.134259,
+          "y": 0.863905
+        },
+        "brightFeet": 5,
+        "dimFeet": 10
+      },
+      {
+        "position": {
+          "x": 0.106481,
+          "y": 0.863905
+        },
+        "brightFeet": 5,
+        "dimFeet": 10
+      },
+      {
+        "position": {
+          "x": 0.106481,
+          "y": 0.837278
+        },
+        "brightFeet": 5,
+        "dimFeet": 10
+      },
+      {
+        "position": {
+          "x": 0.849537,
+          "y": 0.707101
+        },
+        "brightFeet": 5,
+        "dimFeet": 10
+      },
+      {
+        "position": {
+          "x": 0.837963,
+          "y": 0.810651
+        },
+        "brightFeet": 5,
+        "dimFeet": 10
+      },
+      {
+        "position": {
+          "x": 0.865741,
+          "y": 0.863905
+        },
+        "brightFeet": 5,
+        "dimFeet": 10
+      },
+      {
+        "position": {
+          "x": 0.893519,
+          "y": 0.863905
+        },
+        "brightFeet": 5,
+        "dimFeet": 10
+      },
+      {
+        "position": {
+          "x": 0.893519,
+          "y": 0.840237
+        },
+        "brightFeet": 5,
+        "dimFeet": 10
+      },
+      {
+        "position": {
+          "x": 0.787037,
+          "y": 0.863905
+        },
+        "brightFeet": 5,
+        "dimFeet": 10
+      },
+      {
+        "position": {
+          "x": 0.238426,
+          "y": 0.597633
+        },
+        "brightFeet": 5,
+        "dimFeet": 10
+      }
+    ]
+  },
+  "doorIds": [
+    "north-barred-door"
+  ],
+  "lightIds": [
+    "northwest-candle-1",
+    "northwest-candle-2",
+    "northwest-candle-3",
+    "northwest-candle-4",
+    "northwest-candle-5",
+    "northwest-candle-6",
+    "northwest-candle-7",
+    "northwest-candle-8",
+    "northwest-candle-9",
+    "northeast-candle-1",
+    "northeast-candle-2",
+    "northeast-candle-3",
+    "northeast-candle-4",
+    "northeast-candle-5",
+    "northeast-candle-6",
+    "northeast-candle-7",
+    "northeast-candle-8",
+    "southwest-candle-1",
+    "southwest-candle-2",
+    "southwest-candle-3",
+    "southwest-candle-4",
+    "southwest-candle-5",
+    "southwest-candle-6",
+    "southeast-candle-1",
+    "southeast-candle-2",
+    "southeast-candle-3",
+    "southeast-candle-4",
+    "southeast-candle-5",
+    "southeast-candle-6",
+    "west-stairs-candle"
+  ]
+}

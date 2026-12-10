@@ -168,7 +168,7 @@ If the tenth round resolves without five distinct bottled types, the heroes are 
 ## Next: lair scenes
 Session counts above are illustrative only; extra lairs are required for consumed and duplicate Essences. Release the five ordered clues at unique bottled progress milestones, not raw lair clears. If several new types arrive together, reveal their clues in order before midnight.
 
-Each lair's **Scene** section has a read-aloud, trap, fight, clue spot and Essence moment. See the Lairs table on [[00 Campaign Home]].
+Each lair's **Scene** section has a read-aloud, trap, fight, clue spot and Essence moment. Each Essence is trapped inside one painted object in its lair, and heroes can release it at any time during the visit. See the Lairs table on [[00 Campaign Home]].
 
 ## Death, recall and resurrection
 
@@ -191,7 +191,7 @@ Each lair's **Scene** section has a read-aloud, trap, fight, clue spot and Essen
 
 - A cocked die, a die off the table, or a roll before the plan is declared is invalid; correct it without penalty. For accidental duplicate physical or digital rolls, retain the first valid recorded result. Natural 1 and 20 select doors 01 and 20 normally.
 - The Devil's Die is a destination selector, not an attack, check or save. No advantage, disadvantage, Inspiration, magic or other reroll abilities apply. Deliberate attempts to change a committed plan or result are refused and may forfeit the short rest.
-- Tactical retreat within a lair is allowed; voluntary abandonment to return to the hall is not. The mansion releases successful expeditions and the DM resolves recovery of fallen heroes. All groups resolve before the next expedition round.
+- Tactical retreat within a lair is allowed; voluntary abandonment to return to the hall is not. Exits stay sealed until every monster in the lair is cleared; a hero who goes through one early is returned to the nearest open square just inside that exit door. The DM can lift the seal for a room. The mansion releases successful expeditions and the DM resolves recovery of fallen heroes. All groups resolve before the next expedition round.
 
 - Penalize deliberate manipulation or refusal after commitment once per meaningful violation: enforce original groups and destinations, shared trust −1, and forfeit the offending group's short rest. No penalty for genuine physical or technical errors. If no plan is declared after one real-time minute, Alistair rolls for the whole party before any valid commitment.
 - Merge all matching destinations before generating encounters. Freeze encounter scaling during simultaneous fights. Sum each original group's D4 quantity; each rolls a twist separately; identical effects apply once. Award one Essence per successful committed roll.
