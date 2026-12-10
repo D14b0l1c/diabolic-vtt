@@ -1,0 +1,160 @@
+# Artwork gallery
+
+Campaign art for Winter Wonderland. See [[Art Direction]] for the style rules.
+
+## General
+
+### Bell hall concept
+![[Bell hall concept.png|400]]
+
+### Boss comparison
+![[Boss comparison.png|400]]
+
+### Cursed Santa
+![[Cursed Santa.png|400]]
+
+### DM relic comparison
+![[DM relic comparison.png|400]]
+
+### Head Elf full body
+![[Head Elf full body.png|400]]
+
+### Head Elf portrait
+![[Head Elf portrait.png|400]]
+
+### Head Elf summoning
+![[Head Elf summoning.png|400]]
+
+### House concept
+![[House concept.png|400]]
+
+### Library concept
+![[Library concept.png|400]]
+
+### Morvanna
+![[Morvanna.png|400]]
+
+### Village overview alternate
+![[Village overview alternate.png|400]]
+
+### Village overview labeled
+![[Village overview labeled.png|400]]
+
+### Workshop concept
+![[Workshop concept.png|400]]
+
+## Relics
+
+### Bell of Joy
+![[Bell of Joy.png|400]]
+
+### Bell of Sorrow
+![[Bell of Sorrow.png|400]]
+
+### Chains of Greed
+![[Chains of Greed.png|400]]
+
+### Gift of Generosity
+![[Gift of Generosity.png|400]]
+
+### Heart of Hatred
+![[Heart of Hatred.png|400]]
+
+### Heart of Love
+![[Heart of Love.png|400]]
+
+### Lantern of Warmth
+![[Lantern of Warmth.png|400]]
+
+### Lantern of Wrath
+![[Lantern of Wrath.png|400]]
+
+### Star of Despair
+![[Star of Despair.png|400]]
+
+### Star of Hope
+![[Star of Hope.png|400]]
+
+## Monster concepts
+
+### Air
+![[Air.png|400]]
+
+### Earth
+![[Earth.png|400]]
+
+### Fire
+![[Fire.png|400]]
+
+### Spirit
+![[Spirit.png|400]]
+
+### Water
+![[Water.png|400]]
+
+## Monsters
+
+### Astravex, the Hope Eater
+![[Astravex, the Hope Eater.png|400]]
+
+### Avarice Golem
+![[Avarice Golem.png|400]]
+
+### Corrupted Nutcracker
+![[Corrupted Nutcracker.png|400]]
+
+### Crysalith, the Heartless
+![[Crysalith, the Heartless.png|400]]
+
+### Ember Imp
+![[Ember Imp.png|400]]
+
+### Fallen Star Sentinel
+![[Fallen Star Sentinel.png|400]]
+
+### Frostbound Nymph
+![[Frostbound Nymph.png|400]]
+
+### Frostwind Specter
+![[Frostwind Specter.png|400]]
+
+### Frozen Heart Elemental
+![[Frozen Heart Elemental.png|400]]
+
+### Gift Mimic
+![[Gift Mimic.png|400]]
+
+### Gildrath, the Hoarder
+![[Gildrath, the Hoarder.png|400]]
+
+### Hollow Spirit
+![[Hollow Spirit.png|400]]
+
+### Ice Revenant
+![[Ice Revenant.png|400]]
+
+### Ignarok, the Black Hearth
+![[Ignarok, the Black Hearth.png|400]]
+
+### Molten Toy Soldier
+![[Molten Toy Soldier.png|400]]
+
+### Screaming Caroller
+![[Screaming Caroller.png|400]]
+
+### Vaeloria, the Silent Song
+![[Vaeloria, the Silent Song.png|400]]
+
+### Weeping Harpy
+![[Weeping Harpy.png|400]]
+
+### Wraith of Despair
+![[Wraith of Despair.png|400]]
+
+### Wrath Elemental
+![[Wrath Elemental.png|400]]
+
+## Manuscript covers
+
+### The Codex of the Five Realms
+![[The Codex of the Five Realms.png|400]]

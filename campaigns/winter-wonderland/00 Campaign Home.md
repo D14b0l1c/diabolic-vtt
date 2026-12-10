@@ -1,0 +1,61 @@
+---
+campaign: Winter Wonderland - A Not So Silent Night
+status: in development (private, git-excluded)
+---
+
+# Winter Wonderland: A Not So Silent Night
+
+> Upcoming Christmas-themed D&D campaign for Diabolic VTT. Next campaign pack after the Halloween showcase is complete.
+
+**Genre:** Dark Christmas Fantasy, Horror, Mystery, and Adventure
+
+## Premise
+
+Christmas is approaching, but Santa Claus has mysteriously vanished. The inhabitants of the North Pole believe he has been kidnapped, unaware that a powerful witch has cursed him and banished him to an unknown realm.
+
+The [[Head Elf]], the oldest elf, uses the last of his magic to summon heroes from different realms. The adventurers must recover five sacred relics representing the points of a pentacle, confront the Christmas Witch ([[Morvanna]]), and perform a summoning ritual to bring Santa home.
+
+However, defeating the witch does not remove Santa's curse. Summoning him unknowingly unleashes the true final boss, [[The Forsaken Claus]].
+
+## The six foundations
+
+This is a lore-heavy, high-magic campaign. Halloween Haunted Mansion focuses on survival, randomized encounters and time pressure. This one rewards investigation, exploration, problem-solving and understanding magic alongside combat.
+
+| Foundation | Campaign significance |
+|---|---|
+| Ancient Lore | Forgotten civilizations, historical conflicts, and the origins of Christmas. |
+| Arcane Knowledge | Magical inscriptions, enchanted artifacts, curses, and rituals. |
+| Elemental Magic | The five elements and their relationship to Christmas magic. |
+| Realm Travel | Other dimensions, summoned heroes, and banished beings. |
+| Corruption | The transformation of benevolent magic into destructive power. |
+| Discovery | Uncovering hidden knowledge through exploration and investigation. |
+
+## Established storyline
+
+- The witch curses Santa and banishes him to an unknown realm.
+- Nobody knows Santa has been cursed.
+- The Head Elf sacrifices the last of his magic to summon heroes from different realms.
+- The heroes must investigate Santa's disappearance.
+- The witch appears to be the final boss.
+- Santa must be summoned back.
+- Cursed Santa is the true final boss.
+- The five relics the heroes collect become Santa's weapons.
+- Morvanna's ashes encircling the relics complete the summoning.
+- The Head Elf knows the ritual from his study of ancient texts.
+- The party can use Santa's relics but must learn how they work.
+
+## Navigation
+
+- [[Campaign Structure]] · [[Chapter I - The Last Christmas Wish]] · [[The Awakening]]
+- [[Head Elf]] · [[Morvanna]] · [[The Forsaken Claus]]
+- [[Village Layout]] · [[Elemental Districts (Draft)]]
+- [[The Five Sacred Relics]] · [[The Five Corrupted Weapons]]
+- [[Archives of Eternal Winter]]
+- [[The Pentacle of Christmas]] · [[The Rite of Five Realms]]
+- [[Relic Knowledge System]] · [[Knowledge and Research]]
+- [[District Creature Roster]] · [[The Forsaken Claus - Stat Block]]
+- [[Hidden Truths]] (DM only)
+- [[Art Direction]] · [[Development Tracker]]
+
+## Privacy rule
+
