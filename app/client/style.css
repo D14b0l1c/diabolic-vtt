@@ -509,6 +509,14 @@ img.note-img { max-width: 100%; height: auto; border-radius: 4px; }
   .eq-atk { grid-template-columns: 1fr 1fr; } .eq-atk b { grid-column: 1 / -1; }
   #shTrack .trk { grid-template-columns: minmax(0, 1fr) auto auto; } .trk-num { grid-column: 1 / -1; }
 }
+/* drag handles on the inner edge of the Scene panel and the menu (panel-resize.js); phones have drawers instead */
+.panel-grip { flex: none; width: 6px; cursor: col-resize; touch-action: none; background: transparent; }
+.panel-grip:hover, .panel-grip.on, .panel-grip:focus-visible { background: var(--line); outline: none; }
+.panel-grip.scene { order: -1; }
+#scene[hidden] + .panel-grip, body.menu-closed .panel-grip.menu { display: none; }
+@media (min-width: 901px) { #mpanel { right: calc(var(--menu-width, 320px) + 10px); } }
+@media (max-width: 900px) { .panel-grip { display: none; } }
+
 /* the DM's wall, door and light editor (map-editor.js): flat lines over the map picture, tools in the Map tab */
 #darkness { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 #mapEditorOverlay { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 11; }

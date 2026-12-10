@@ -111,6 +111,8 @@ Then open `http://<this computer's IP>:30001`.
 - **Scene panel (left):** the campaign tracker (clock from 7:00 PM, round n/10, unique Essences out of 5, secret trust, the 5 Alistair clues), the current room's lair note as stages you tick off, with read-aloud boxes highlighted, and a reference dropdown for the guides, story and handouts.
 - Secret DM information (hidden tokens, monster HP, trust, clues) is never sent to players' browsers.
 
+**Panel widths:** on a wide screen, drag the inner edge of the menu or of the DM's scene panel (or focus it and use the arrow keys) to make it wider or narrower, between 240 pixels and 45% of the window. Each width is remembered in that browser; double-click the edge for the normal width. Phones keep their drawers.
+
 **Phones and tablets:** on narrow screens the sidebar becomes a slide-up **☰ Menu** and the DM's scene panel slides in from the left. Pinch to zoom, drag with two fingers to pan, tap the map to teleport a selected token, and press and hold a token for its menu. A link like `http://<IP>:30001/?join=player&name=Hero` (or `join=dm`) skips the join screen.
 
 **Rulebooks (optional):** put your own rulebook PDFs in a folder and point `DVTT_BOOKS` at it in a local `.env` file (for example `DVTT_BOOKS=/path/to/books`). They are mounted read-only and listed for everyone under **Party > Rulebooks**. Books are never part of this repo; `.env` and `books/` are git-ignored.
