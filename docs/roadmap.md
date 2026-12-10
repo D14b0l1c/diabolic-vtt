@@ -77,6 +77,14 @@ The map is the main workspace; tools are grouped by category and shown only when
 - [ ] The banner's colours (crimson, gold, silver-grey, charcoal) as the app's own default everywhere, not only on the join screen.
 - [ ] Interface settings and preferences.
 
+### Phase 2 evidence
+
+The shared design is written down in [ui-design-system.md](ui-design-system.md) (tokens, components, keys, search scope and
+the audit of the screens); each item's criteria, status and browser results are in [ui-acceptance-plan.md](ui-acceptance-plan.md).
+Automated: `ui-accessibility`, `shared-panel-behavior`, `global-search-scope`, `ui-settings`, `panel-resize`, `tab-keys`,
+`tokens-tab`, `character-filter`, `map-tab-mode`, `combat-tab`, `lookup-index`. No item is ticked yet: the browser check on
+a real touch tablet and phone with two players is still to do.
+
 ## Phase 3: complete the DM UI
 
 ### Categories

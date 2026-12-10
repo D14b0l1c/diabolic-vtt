@@ -43,9 +43,9 @@ The colours are CSS custom properties on `:root` in `style.css`. New styles use 
 | `--bad` | `#ff7b6b` | errors, danger text | 7.0:1 |
 | `--focus` | `#ff7a1a` | the focus ring | 6.8:1 |
 
-`--control`, `--control-edge`, `--on-accent`, `--ok`, `--warn`, `--bad` and `--focus` are introduced by Phase 2; their
-values are the ones already used in `style.css` (except `--control-edge`, which is new so that a control's outline reaches
-the 3:1 that WCAG 2.2 asks of a component's edge). Turn banners keep their own fixed pairs (green, orange, red with dark
+`--control`, `--control-edge`, `--on-accent`, `--ok`, `--warn`, `--bad` and `--focus` came with Phase 2; their values are
+the ones `style.css` already used (except `--control-edge`, new so that a control's outline reaches the 3:1 that WCAG 2.2
+asks of a component's edge). `ui-accessibility.test.js` computes every pair from `style.css`. Turn banners keep their own fixed pairs (green, orange, red with dark
 text, all above 6.7:1).
 
 ### Type
@@ -70,6 +70,8 @@ appear in full on the token card). Settings → Text size → Large scales every
 - **Target size.** Every control is at least 24 by 24 CSS pixels (WCAG 2.2, 2.5.8). On a touch screen
   (`pointer: coarse` or a width of 900px or less) a control is at least 38px high and a small one 32px. The player's hero panel,
   the builder and the new-hero wizard use 44px for every button.
+- Markers drawn on the map (door and light markers, pins) scale with the map's zoom and are not held to the minimum; each also
+  has another way in (the door and light lists, the Journal).
 
 ## Components
 
@@ -101,8 +103,8 @@ anywhere. A player has three tabs (My hero, Tokens, Chat); the DM five.
 
 ### Dialogs
 
-Every modal (`#sheet`, the builder `#bd`, the new-hero wizard `#wiz`, the token maker `#tmaker`, the builder's small form
-`#bdForm`) has:
+Every modal (`#sheet`, the builder `#bd`, the new-hero wizard and the New character question `#wiz`, the token maker
+`#tmaker`, the builder's small forms `#bdForm`) has, from `ui-dialogs.js`:
 
 - `role="dialog"`, `aria-modal="true"` and an accessible name (`aria-labelledby` its title, or `aria-label`);
 - focus moved into it when it opens (its first field, or its title) and back to the control that opened it when it closes;
@@ -118,8 +120,8 @@ A card (`#tokCard`, `#pinCard`, `#mpanel`) is not modal: Tab can leave it, and E
 - The Scene panel and the menu can be resized by dragging their inner edge or with the arrow keys on it
   (`panel-resize.js`); the width is between 240px and 45% of the window and is remembered on this screen. A double-click or
   Home puts it back. Phones use drawers instead.
-- Which fold-outs are open is remembered on the screen for the DM's Scene panel sections (by the section's id), so a reload
-  keeps the DM's layout.
+- Which fold-outs are open is remembered on the screen for the DM's Scene panel sections (by the fold-out's id, or its
+  section's id and place, `monsterCombat/0`), so a reload keeps the DM's layout (`ui-panels.js`).
 
 ### Keyboard
 
@@ -141,8 +143,9 @@ them.
 
 - Focus is shown by a 2px `--focus` outline with a 2px offset on every focusable element (`:focus-visible`). No style removes
   it without a replacement of the same strength.
-- Focus is never lost to the page body: when the focused control disappears (a card closes, a list is redrawn) focus goes
-  to the control that opened it or to the nearest heading.
+- When a window closes, focus goes back to the control that opened it; if that control was redrawn away meanwhile (the hero
+  panel after a new hero), to the first control of the panel it was in. When a card closes with Escape, focus goes to the
+  first button above the map.
 
 ### Labels and announcements
 
@@ -171,13 +174,19 @@ both.
 | Campaign guides and room notes | yes | no |
 | Journal (pins shown to players, unlocked clues) | no (the DM has the notes) | only what the server sent to that player |
 
+Find sits at the top of the menu above the tabs, so it is in every tab; the Find button above the map and the `/` key put
+the cursor in it (opening the menu or the phone's drawer first). A map row says it carries the room notes: choosing it
+switches to the map, whose notes are under This room. A guide opens under Reference in the Scene panel. A journal row opens
+the Journal under My hero.
+
 Search runs only over what the server has already sent to that screen and filters it again by role, and the click handler
 checks again before acting, so a result can never open something the screen was not sent. A player's catalog still carries
 map, monster and guide names for other parts of the page; player search never reads them.
 
 ## Current state (audit, 2026-12-10)
 
-The audit of `app/client/` on main at `5d6a09a`. Severity: **A** blocks a Phase 2 item, **B** should be fixed in Phase 2,
+The audit of `app/client/` on main at `5d6a09a`, before the Phase 2 work. What the work changed is in the Status column
+of [ui-acceptance-plan.md](ui-acceptance-plan.md); findings left open are listed there under Open. Severity: **A** blocks a Phase 2 item, **B** should be fixed in Phase 2,
 **C** later or optional. The fix for each is planned in [ui-acceptance-plan.md](ui-acceptance-plan.md).
 
 ### Panels, expand and collapse

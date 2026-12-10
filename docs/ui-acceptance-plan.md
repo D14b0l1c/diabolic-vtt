@@ -8,20 +8,29 @@ done in a disposable game with a DM and two players, on a desktop, a tablet and 
 
 ## Criteria and status
 
-| Roadmap item | Acceptance criteria | Status on main (2026-12-10) | Work |
+| Roadmap item | Acceptance criteria | Before (main `5d6a09a`) | Now (this branch) |
 | --- | --- | --- | --- |
-| The map is the primary workspace | The map fills what the panels leave; no banner, card or pop-up covers a token for more than a moment without a way to close or move it; both panels can be tucked away. | Mostly met: dock above the map, cards at its edge, panels hide and resize. `#mpanel` can cover most of the map on a tablet (D2). | Step 6 |
-| The DM and player interfaces share one consistent design | Both roles use the same tokens and components (design system); nothing is restyled per role. | Shared style sheet, but 69 hard-coded colours and eight button looks (C5, B1). | Steps 1, 2 |
-| Category panels expand and collapse | Every category opens and closes the same way: a fold-out, or a hide/show button with `aria-expanded` and a name in words. The DM's Scene sections remember open/closed on that screen. | Three mechanisms, no `aria-expanded`, nothing remembered (P1-P3). | Step 4 |
-| Side panels can be resized | Scene panel and menu resize by drag and by keyboard (arrows, Home for normal width); width clamped and remembered; phones use drawers. | Drag, arrows and double-click work and are tested; no Home, no value for screen readers (P4). | Step 4 |
-| Controls are context-sensitive | DM-only controls never reach a player's screen; the Map tab's Play/Build modes and the Characters filter show one context at a time; fight controls show when a fight is on. | Not met: the DM's Characters filter shows on a player's screen (X1). Otherwise met in code (`map-tab-mode`, `character-filter`, `combat-tab` tests). | Step 2 |
-| Global search | One Find box reachable from every tab and by a key; covers the scopes in the design system's table; a player can never find what the server did not send to them, and the click re-checks. | Scope correct but only in one tab, no key, no notes or journal (S1, S3). | Step 5 |
-| Keyboard shortcuts | Tab order follows the screen; focus always visible; tabs, dialogs, cards and drawers fully usable by keyboard; Escape closes in a fixed order; keys listed on screen; no key while typing. | Alt+number tabs, token arrows, editor keys and ruler exist and are tested; dialogs, tabs, palette and focus ring fall short (K1-K6). | Steps 3, 4, 6 |
-| Drag-and-drop interactions | Tokens drag on mouse and touch with a click/tap alternative; panel edges drag with a keyboard alternative; editor items drag with arrow alternatives. | Met in code; keyboard alternative for placing a token from the palette missing (K4). | Step 6 |
-| Tooltips and beginner guidance | Every control's purpose is in its label or a `title`; the player's "New to the game?" guide and the DM's "Start here" line are present; no information exists only in a tooltip on touch. | Largely met; long-press for the token menu has no hint (D3). | Step 6 |
-| Desktop, tablet and mobile layouts | Each layout checked at 1440x900 (mouse), 1024x768 and 1366x1024 (touch), 390x844 (phone): nothing overlaps, every control reachable, targets meet the size rule. | Tablet never checked (D1); `.mini` below 24px on desktop (B2). | Steps 1, 7 |
-| Consistent icons, buttons, typography and colours | Tokens used for every colour; one look per button kind; toggles have `aria-pressed`; type scale followed; control edges 3:1. | Not met (C2, C5, B1, B3, L3). | Steps 1, 2 |
-| Interface settings and preferences | Text size, reduce motion and grid look per screen, kept in the browser, applied at once, survive a reload; panel widths, tab, Map mode, Characters filter and open sections remembered. | Met except open sections (P3); tested in `ui-settings`, `panel-resize`, `map-tab-mode`, `character-filter`. | Step 4 |
+| The map is the primary workspace | The map fills what the panels leave; no banner, card or pop-up covers a token for more than a moment without a way to close or move it; both panels can be tucked away. | Mostly met; `#mpanel` could cover most of the map on a tablet (D2). | Met in code: the monster card is narrower between 901 and 1400px; every card closes with Escape. Touch tablet not checked. |
+| The DM and player interfaces share one consistent design | Both roles use the same tokens and components; nothing is restyled per role. | 69 hard-coded colours, eight button looks (C5, B1). | Tokens added and used for the control fill, success, warning, error and on-accent colours; control outlines and focus shared. Remaining hard-coded shades listed under Open. |
+| Category panels expand and collapse | One way per kind: a fold-out, or a hide/show button with `aria-expanded` and a name in words; Scene sections remembered. | No `aria-expanded`, nothing remembered (P1-P3). | Met: every hide/show button names its panel (`aria-controls`) and says if it is open; Scene fold-outs remembered in the browser. |
+| Side panels can be resized | Drag and keyboard (arrows, Home); clamped and remembered; phones use drawers. | No Home, no value (P4). | Met: Home resets; the edge reports its width (`aria-valuenow`, min, max). |
+| Controls are context-sensitive | DM-only controls never reach a player's screen; one context at a time in the Map tab and Characters filter. | The Characters filter showed on players' screens (X1). | Met: hiding by role wins over any id rule; checked on two player screens (no DM control visible). |
+| Global search | One Find box reachable from every tab and by a key; covers the scope table; a player never finds what the server did not send; the click re-checks. | One tab only, no key, no guides or journal (S1, S3). | Met: Find above the tabs, Find button and `/`; guides for the DM, journal for players; a player's search never reads the catalog's maps, monsters or guides (checked in the browser). |
+| Keyboard shortcuts | Visible focus; tabs, windows, cards and drawers by keyboard; one Escape order; keys listed; nothing while typing. | Windows, tabs, palette and focus ring fell short (K1-K6). | Met: tabs pattern, windows as dialogs (focus in, Tab kept inside, Escape, focus back), palette tokens are buttons, one focus ring, one Escape order. Map pan and zoom by keyboard still open (K7). |
+| Drag-and-drop interactions | Every drag has a click or key alternative. | Palette had none (K4). | Met: a palette token is placed with Enter or Space; tokens move with the arrows; panel edges with the arrows. |
+| Tooltips and beginner guidance | Every control's purpose is in its label or `title`; beginner guides present; nothing only in a tooltip on touch. | Long-press had no hint (D3). | Met in code: a touch-only hint in the Tokens tab. Touch device not checked. |
+| Desktop, tablet and mobile layouts | Checked at 1440x900 or wider, 1024x768 and 1366x1024 touch, 390x844 phone. | Tablet never checked (D1), `.mini` under 24px (B2). | Desktop checked; 1024x768 and 390x844 checked as frames in a desktop browser (layout only, no touch input). Real tablet and phone still to check. |
+| Consistent icons, buttons, typography and colours | Tokens for colours; toggles with `aria-pressed`; control edges 3:1; type scale. | Not met (C2, C5, B1, B3, L3). | Mostly met: edges 3.2:1 or more, toggles marked, buttons 24px or more. Type sizes not yet reduced to the scale (B3). |
+| Interface settings and preferences | Text size, motion, grid look, widths, tab, Map mode, filter and open sections kept per screen. | Open sections not kept (P3). | Met. |
+
+## Open after this branch
+
+- B3: the DM's panels still use 11-13px text in places, outside the type scale.
+- C5: about 40 hard-coded shades remain in `style.css` (turn banners, map markers, builder badges).
+- K7: the map cannot be panned or zoomed by keyboard.
+- L5, L6, B4, B5: token picture alt text on the map, native `prompt`/`confirm`, inline styles in scripts, page zoom on phones.
+- S4: a player's catalog still carries map, monster and guide names (an API task: `catalogFor` in `app/server.js`).
+- The browser check on a real touch tablet and phone with two players, and the full keyboard-only pass on each layout.
 
 ## Decisions (2026-12-10)
 
@@ -90,3 +99,25 @@ screen and two player screens (one of them on a touch device or touch emulation)
 | Player alone | phone, Large text | A new player makes a hero, finds a spell, rolls when asked and ends a turn without help. |
 
 Results are recorded in this file under a dated heading, with the commit, browser, screen sizes and what failed.
+
+## Browser results, 2026-12-10
+
+Disposable game: a test server on its own port with an empty temporary data folder, the shipped Halloween campaign, desktop
+Chrome on Windows at 1920 wide. One DM screen and two player screens (one at 390x844, one at 1024x768, both as frames in the
+desktop browser, mouse and keyboard only). Branch `dev/vtt-shared-ui-acceptance` on main `b747aa9`.
+
+| Check | Result |
+| --- | --- |
+| Controls outlined, focus ring on `/`, Find above the tabs, Find button above the map | Pass |
+| `/` from the map puts the cursor in Find; a guide name finds the guide and opens it under Reference | Pass |
+| Tabs: roles set, one Tab stop; Left from Chat opens Combat; Home opens Characters | Pass |
+| New character question and hero wizard: named dialogs, focus on the first control, Escape closes the question; Quick then the sheet: focus in the sheet, Escape closes it | Pass |
+| Palette token placed with Enter from the keyboard; token card close named, condition chips report pressed | Pass |
+| Escape with the focus in the token card closes it and lets go of the token; focus to the first button above the map | Pass |
+| A Scene fold-out opened, page reloaded: still open | Pass |
+| Phone frame: Find opens the drawer with the cursor in Find; Escape closes the drawer and focus goes to the Menu button; `aria-expanded` follows | Pass |
+| Phone frame, new player makes a hero alone: every hero panel button 44px high; focus returns to the hero panel | Pass |
+| Both player frames: no DM-only element visible (X1 fixed) | Pass |
+| Player Find: own hero and token found; a guide, a map and a monster name find nothing | Pass |
+| Controls under 24px on the player frames | Only map markers (door, light), which scale with the map |
+| Real touch input (long-press hint, 38px touch sizes) | Not tested: no touch device |

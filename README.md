@@ -58,7 +58,7 @@ For LAN, remote and hybrid play, see [Multiplayer networking](#offline-and-onlin
 
 ### Layout, settings and devices
 
-- **Keys.** **Alt+1** to **Alt+5** (Option on a Mac) open Characters / My hero, Map, Tokens, Combat and Chat, and open a hidden menu first. A player's keys for the DM's tabs do nothing, and no key works while typing in a field. The map editor's and the ruler's letter keys are unchanged. **Keys for these tabs** at the bottom of the side panel lists them, and screen readers hear the name of each tab that opens.
+- **Keys.** **Alt+1** to **Alt+5** (Option on a Mac) open Characters / My hero, Map, Tokens, Combat and Chat, and open a hidden menu first. A player's keys for the DM's tabs do nothing, and no key works while typing in a field. The map editor's and the ruler's letter keys are unchanged. **Keys for these tabs** at the bottom of the side panel lists them, and screen readers hear the name of each tab that opens. On a focused tab, Left and Right (Home, End) move between tabs. `/` puts the cursor in **Find**. **Escape** closes the open window (character sheet, builder, new-hero wizard, token maker; the builder asks first), then a card the focus is in, then stops a map tool or lets go of the selected token, and last closes the menu drawer on a phone. Every control has a visible focus ring and is at least 24 pixels (38 on touch screens, 44 in the player's hero panel). The DM's open Scene sections are remembered in the browser. The shared look and these rules are in the [UI design system](docs/ui-design-system.md).
 
 **Panel widths:** on a wide screen, drag the inner edge of the menu or of the DM's scene panel (or focus it and use the arrow keys) to make it wider or narrower, between 240 pixels and 45% of the window. Each width is remembered in that browser; double-click the edge for the normal width. Phones keep their drawers.
 
@@ -96,7 +96,7 @@ Coming next: fog of war.
 
 ### Free rules built in
 
-The official System Reference Document 5.1 ships with the tabletop (`app/catalogs/srd-5.1/`, CC BY 4.0). Everyone sees the PDF under **Rulebooks**, and **Look it up** in the Characters tab (**My hero** for players) finds any SRD spell, condition, piece of equipment or magic item by name; the DM can also look up the 317 SRD monsters. No internet needed. The same box finds characters by name (it opens the sheet): players find only their own heroes and their tokens; the DM finds every sheet, every map (it switches to it) and every token on the map on screen (it selects it).
+The official System Reference Document 5.1 ships with the tabletop (`app/catalogs/srd-5.1/`, CC BY 4.0). Everyone sees the PDF under **Rulebooks**, and **Find** at the top of the menu, in every tab (also the **Find** button above the map, or the `/` key), finds any SRD spell, condition, piece of equipment or magic item by name; the DM can also look up the 317 SRD monsters. No internet needed. The same box finds characters by name (it opens the sheet): players find only their own heroes, their tokens and their own journal (the pins the DM showed them and the clues revealed); the DM finds every sheet, every map (it switches to it), every token on the map on screen (it selects it) and the campaign's guides (they open under Reference).
 
 The server also offers the SRD equipment, spells and feats as option lists, together with a campaign's own entries (an optional `content/rules-catalog.json` in the campaign pack) and entries added at the table. No screen uses these lists yet; the file format and the routes are in [docs/rules-catalog.md](docs/rules-catalog.md).
 
@@ -253,6 +253,7 @@ Continuous integration runs the Node suite on Node 22 and 24 (and 26, not yet re
 - Map Builder: [guide](docs/map-builder-guide.md), [your first room](docs/map-builder-first-room.md), [two real lair layouts](docs/map-builder-real-lairs.md), [browser test plan](docs/map-builder-test-plan.md), [map configuration](docs/map-configuration.md), [map grid](docs/map-grid.md), [vision engine](docs/vision-engine.md)
 - Rules: [rules engine modules](docs/engine-modules.md), [rules catalog](docs/rules-catalog.md), [content catalog](docs/content-catalog.md), [character and companion builders](docs/character-and-companion-builders.md), [derived sheet](docs/derive-sheet.md), [effects](docs/effects-engine.md), [abilities](docs/ability-engine.md), [races](docs/race-engine.md), [classes](docs/class-engine.md), [subclasses](docs/subclass-engine.md), [multiclassing](docs/multiclass-engine.md), [backgrounds](docs/background-engine.md)
 - [System acceptance plan](docs/system-acceptance-plan.md): performance, security, browser and connectivity targets and baselines (`node --test --test-concurrency=1 app/tests/performance/*.test.js`, and the same for `security`)
+- Interface: [UI design system](docs/ui-design-system.md), [shared UI acceptance plan](docs/ui-acceptance-plan.md)
 - [Roadmap](docs/roadmap.md)
 
 ## License
