@@ -49,7 +49,7 @@ Campaign content and VTT features are maintained as separate workstreams. See th
 - [ ] Next campaign pack: 🎄 Winter Wonderland: A Not So Silent Night (planning notes in `campaigns/winter-wonderland/`; built after the Halloween showcase and Campaign Creator are complete)
 - [ ] More campaign packs
 
-The path to 1.0 runs in eleven phases: VTT engine, shared UI, DM UI, Player UI, Halloween maps, Halloween campaign and guided walkthrough, APIs, Campaign Creator, system testing, release, then the Christmas campaign. The checklist is in the [roadmap](docs/roadmap.md).
+The path to 1.0 runs in fifteen phases: VTT engine, shared UI, DM UI, Player UI, Halloween maps, Halloween campaign and guided walkthrough, APIs, the DM and player local AI assistants, Campaign Creator, system integration, testing, documentation and deployment, release, then the Christmas campaign. The checklist is in the [roadmap](docs/roadmap.md).
 
 ## Running a lair as DM
 The Scene panel walks the DM through an encounter:

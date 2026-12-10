@@ -1,6 +1,6 @@
 # Roadmap
 
-The path to Diabolic VTT 1.0, in eleven phases:
+The path to Diabolic VTT 1.0, in fifteen phases:
 
 | Order | Phase |
 | --- | --- |
@@ -11,10 +11,14 @@ The path to Diabolic VTT 1.0, in eleven phases:
 | 5 | Complete the Halloween map integration |
 | 6 | Complete the Halloween campaign integration and guided walkthrough |
 | 7 | Finalize API development and integration |
-| 8 | Complete the Campaign Creator |
-| 9 | Complete full system testing and validation |
-| 10 | Release Diabolic VTT v1.0.0 |
-| 11 | Begin Winter Wonderland |
+| 8 | Integrate the DM local AI assistant |
+| 9 | Integrate the player local AI assistant |
+| 10 | Complete the Campaign Creator |
+| 11 | Full system integration |
+| 12 | Regression, performance and security testing |
+| 13 | Documentation and deployment validation |
+| 14 | Release Diabolic VTT v1.0.0 |
+| 15 | Begin Winter Wonderland |
 
 An item is ticked only when its acceptance criteria are verified: the regression suite passes and the behaviour has been checked in a browser with a DM and players. Many items are already implemented on main; they stay unticked until that check. This list is the agreed design and its acceptance requirements, not a statement that every item still needs building.
 
@@ -200,7 +204,228 @@ Simple enough for an elementary-school player to use alone.
 - [ ] Unused or duplicate controls are removed.
 - [ ] UI regression and usability testing is complete.
 
-## Phase 8: complete the Campaign Creator
+## Phase 8: integrate the DM local AI assistant
+
+The DM and player assistants share one local AI layer with two permission scopes, enforced on the server.
+
+A context-aware assistant for the DM, not just a chatbot or rules search. It must be campaign-independent: it understands whichever campaign, rulebooks and game state are loaded, with no campaign-specific changes to the assistant. It has read access to everything the DM is allowed to see and changes the game only through the documented VTT APIs, with the DM's approval. The DM stays the final authority.
+
+### VTT awareness
+
+- [ ] Understands every VTT feature and control, and guides the DM in using them.
+- [ ] Understands the current map, tokens and environmental setup.
+- [ ] Reads character sheets, abilities, inventory and conditions.
+- [ ] Understands active encounters, initiative and combat rounds.
+- [ ] Understands party make-up, levels and split groups.
+- [ ] Reads the game state and session history.
+- [ ] Finds setup problems and recommends fixes.
+
+### Campaign awareness
+
+- [ ] Loads the active campaign's content automatically.
+- [ ] Understands the storyline, objectives and progression.
+- [ ] Understands every lair, encounter, NPC and monster.
+- [ ] Understands campaign-specific rules and mechanics.
+- [ ] Reads current campaign progression.
+- [ ] Tracks discovered and undiscovered information.
+- [ ] Recommends encounters and narrative decisions.
+- [ ] Writes context-aware narration and NPC dialogue.
+- [ ] Helps with unexpected player decisions.
+- [ ] Guides the DM through the campaign from start to finish.
+- [ ] Adapts automatically when a different campaign is loaded.
+
+### Rulebook integration
+
+Rulebooks the DM owns are attached locally. They are never committed to this repository.
+
+- [ ] Supports locally attached rulebook PDFs.
+- [ ] Indexes attached rulebooks automatically.
+- [ ] Answers with retrieval from the attached material (RAG).
+- [ ] Searches across all attached rulebooks.
+- [ ] Can reference the Player's Handbook, Dungeon Master's Guide and Monster Manual when attached.
+- [ ] Supports further rulebooks and supplements.
+- [ ] Cites the rulebook title and page.
+- [ ] Tells official rules, campaign rules and DM house rules apart.
+- [ ] Says clearly when the attached material does not support an answer.
+- [ ] Copyrighted rulebooks stay local and out of the public repository.
+
+### Live gameplay help
+
+- [ ] Recommends ability checks, saving throws and DCs.
+- [ ] Explains combat rules and available actions.
+- [ ] Recommends monster tactics from their abilities and the surroundings.
+- [ ] Helps with spellcasting and spell effects.
+- [ ] Calculates damage, modifiers and conditions.
+- [ ] Identifies character abilities that apply.
+- [ ] Helps balance encounters.
+- [ ] Recommends loot, experience and rewards.
+- [ ] Helps with traps, puzzles and environmental interactions.
+- [ ] Explains what the DM should do next from the current game state.
+
+### Controlling the VTT
+
+- [ ] Uses the documented VTT APIs.
+- [ ] Reads the current game state through read-only tools.
+- [ ] Accepts natural-language requests to control the VTT.
+- [ ] Creates and places encounters.
+- [ ] Creates NPCs and monsters.
+- [ ] Asks players for dice rolls.
+- [ ] Manages initiative and combat.
+- [ ] Applies approved damage, healing and conditions.
+- [ ] Adjusts lighting and environmental interactions.
+- [ ] Opens, closes, locks and unlocks doors.
+- [ ] Manages campaign progression.
+- [ ] Previews each proposed change before it runs.
+- [ ] Needs the DM's confirmation before changing the game state.
+- [ ] Records every action it carries out in an audit log.
+
+### Assistant panel
+
+- [ ] A dedicated collapsible assistant panel, available from every DM workspace.
+- [ ] Receives the current workspace context automatically.
+- [ ] Keeps conversations for the session.
+- [ ] Streams its replies.
+- [ ] Shows rulebook and campaign citations.
+- [ ] Offers suggested questions for the current context.
+- [ ] Gives recommendations the DM can act on.
+- [ ] Lets the DM approve or reject each proposed action.
+- [ ] Local model choice and configuration.
+- [ ] Works without internet when the local model and documents are present.
+- [ ] DM-only information is never reachable by players.
+
+### Example requests
+
+| DM asks | The assistant |
+| --- | --- |
+| What should I do next? | Weighs campaign progression and the game state. |
+| What can this monster do? | Reads its profile, current level and unlocked abilities. |
+| What can this hero see? | Reads that hero's actual visibility. |
+| How does grappling work? | Cites the attached rulebook and page. |
+| What happens if this hero dies? | Explains the 5E and campaign rules that apply. |
+| Create an encounter for this group. | Weighs the party and proposes an encounter. |
+| Put out every candle in this room. | Proposes the matching VTT API action. |
+| Help me run Umbraeth's encounter. | Guides the DM through the active campaign's final fight. |
+| How do I make a secret door? | Explains the Map Builder controls. |
+| Summarize tonight's session. | Summarizes the recorded game events and notes. |
+
+## Phase 9: integrate the player local AI assistant
+
+A personal rules and character assistant. It knows only the rulebooks the DM has authorized for players and the player's own character. It uses the same local AI layer as the DM assistant, under a much narrower permission scope. The server enforces that scope; prompts and hidden controls are not relied on.
+
+### Rulebooks
+
+- [ ] Uses the locally attached rulebooks authorized for players.
+- [ ] Answers with retrieval from that material (RAG).
+- [ ] Explains 5E rules in beginner-friendly language.
+- [ ] Cites the rulebook title and page.
+- [ ] Explains combat, actions and saving throws.
+- [ ] Explains spells, abilities, equipment and conditions.
+- [ ] Tells official rules apart from DM rulings.
+
+### Knowing the player's character
+
+- [ ] Reads the player's selected character automatically.
+- [ ] Understands race, class, subclass and background.
+- [ ] Understands level and multiclass progression.
+- [ ] Understands ability scores, modifiers and proficiencies.
+- [ ] Understands spells, spell slots and available abilities.
+- [ ] Understands equipment, inventory and magic items.
+- [ ] Understands hit points, temporary hit points and conditions.
+- [ ] Understands movement, actions, bonus actions and reactions.
+- [ ] Understands remaining resources.
+- [ ] Updates its context when the character changes.
+
+### Help in play
+
+- [ ] Explains what the character can do on their turn.
+- [ ] Recommends actions from the character's capabilities.
+- [ ] Explains how to use the character's abilities.
+- [ ] Explains which dice to roll and the modifiers.
+- [ ] Helps choose spells and equipment.
+- [ ] Helps with character creation and levelling.
+- [ ] Explains multiclass requirements.
+- [ ] Helps players understand their character sheet.
+- [ ] Offers beginner and advanced explanations.
+
+### Character builder
+
+The Player's Handbook, attached locally, is the main reference for creation and progression. The assistant recommends and explains. The VTT rules engine validates every choice and calculates every statistic. The assistant never invents options that the rules do not support and never bypasses validation.
+
+| Mode | What happens |
+| --- | --- |
+| Manual | The player builds the character alone. |
+| Guided | The assistant explains each choice as the player makes it. |
+| Assisted | The player describes the character they want and the assistant recommends a full build. |
+
+- [ ] Guides players through character creation step by step.
+- [ ] Explains races and racial traits.
+- [ ] Recommends classes for the player's preferred play style.
+- [ ] Explains subclass options and requirements.
+- [ ] Helps assign ability scores.
+- [ ] Explains backgrounds, proficiencies and languages.
+- [ ] Recommends starting equipment and weapons.
+- [ ] Helps choose spells and cantrips.
+- [ ] Explains alignment, personality traits, ideals, bonds and flaws.
+- [ ] Helps write a backstory.
+- [ ] Checks choices against the Player's Handbook.
+- [ ] Calculates statistics with the VTT rules engine.
+- [ ] Helps level up from 1 to 20.
+- [ ] Explains eligible feats and ability score improvements.
+- [ ] Helps with multiclassing and checks its prerequisites.
+- [ ] Finds invalid or incomplete builds.
+- [ ] Gives Player's Handbook page references.
+- [ ] Previews recommended changes before they are applied.
+- [ ] Fills in the character builder with the choices the player approves.
+- [ ] Needs DM approval for any exception to the rules.
+- [ ] Manual, guided and assisted modes all work.
+
+### Assistant panel
+
+- [ ] A dedicated collapsible panel, available from every player workspace.
+- [ ] Suggested questions for the current context.
+- [ ] Conversation history that persists.
+- [ ] Streamed replies.
+- [ ] Rulebook citations.
+- [ ] Beginner-friendly explanations.
+- [ ] Local models, working offline.
+- [ ] Read-only access to the character outside the character builder.
+- [ ] Changes only the player's own character, only through the validated character builder API, and only after the player approves them. No other change to the game state.
+
+### What each assistant can reach
+
+| Information | DM assistant | Player assistant |
+| --- | --- | --- |
+| Attached rulebooks | Yes | Authorized books only |
+| Own character sheet | Yes | Yes |
+| Other character sheets | Yes | No |
+| Own inventory and abilities | Yes | Yes |
+| Other players' inventories | Yes | No |
+| Campaign storyline | Yes | No |
+| Campaign secrets | Yes | No |
+| Monster encounter profiles | Yes | No |
+| Hidden NPC information | Yes | No |
+| Hidden map setups | Yes | No |
+| Undiscovered areas | Yes | No |
+| Complete game state | Yes | No |
+| VTT administrative controls | Yes | No |
+| Changes to the game state | With DM approval | Own character, through the builder, with the player's approval |
+
+- [ ] Every row of this table is enforced on the server and covered by tests.
+
+### Example questions
+
+| Player asks | The assistant |
+| --- | --- |
+| What can I do on my turn? | Explains the character's available actions. |
+| What spells can I cast? | Reviews known spells and slots left. |
+| How much damage can I do? | Works out the weapon or spell damage. |
+| What does my class ability do? | Explains it with a rulebook reference. |
+| Can I multiclass into a paladin? | Checks the prerequisites. |
+| What should I pick when I level up? | Explains the eligible options. |
+| How does a death saving throw work? | Explains the rule. |
+| Can I use my bonus action? | Reviews the character's abilities and resources. |
+
+## Phase 10: complete the Campaign Creator
 
 - [ ] Remove remaining Halloween-specific dependencies from the core engine.
 - [ ] Complete campaign manifest integration.
@@ -219,29 +444,37 @@ Simple enough for an elementary-school player to use alone.
 - [ ] Create a generic starter campaign.
 - [ ] Verify that a custom campaign needs no core engine changes.
 
-## Phase 9: complete full system testing and validation
+## Phase 11: full system integration
 
-- [ ] Run all automated regression tests.
-- [ ] Resolve all test failures.
-- [ ] Complete live multiplayer testing.
-- [ ] Complete performance and stability testing.
-- [ ] Complete browser and mobile compatibility testing.
-- [ ] Complete Docker deployment testing.
-- [ ] Complete offline and remote connectivity testing.
-- [ ] Validate upgrades and backward compatibility.
-- [ ] Update the architecture and developer documentation.
+- [ ] Every phase works together end to end: engine, UI, campaign, API, both assistants and the Campaign Creator.
+- [ ] Live multiplayer testing is complete.
+- [ ] Upgrades and backward compatibility are validated.
 
-## Phase 10: release Diabolic VTT v1.0.0
+## Phase 12: regression, performance and security testing
 
-- [ ] Finalize the DM and player guides.
-- [ ] Finalize the campaign authoring documentation.
-- [ ] Update the README and this roadmap.
+- [ ] All automated regression tests run.
+- [ ] All test failures are resolved.
+- [ ] Performance and stability testing is complete.
+- [ ] Browser and mobile compatibility testing is complete.
+- [ ] Offline and remote connectivity testing is complete.
+- [ ] Security testing covers roles, data isolation and both assistants' permission scopes.
+
+## Phase 13: documentation and deployment validation
+
+- [ ] Docker deployment testing is complete.
+- [ ] Architecture and developer documentation are updated.
+- [ ] The DM and player guides are final.
+- [ ] The campaign authoring documentation is final.
+- [ ] The README and this roadmap are updated.
+
+## Phase 14: release Diabolic VTT v1.0.0
+
 - [ ] Publish stable API v1.
 - [ ] Publish Diabolic VTT v1.0.0.
 - [ ] Publish the Halloween Haunted Mansion as the validated showcase campaign.
 
-## Phase 11: begin Winter Wonderland
+## Phase 15: begin Winter Wonderland
 
 - [ ] Develop Winter Wonderland: A Not So Silent Night with the completed VTT engine and Campaign Creator.
 
-The Winter Wonderland notes and artwork live in [`campaigns/winter-wonderland/`](../campaigns/winter-wonderland/00%20Campaign%20Home.md). Until Phase 11 they stay notes and art only: no maps, configuration or application changes.
+The Winter Wonderland notes and artwork live in [`campaigns/winter-wonderland/`](../campaigns/winter-wonderland/00%20Campaign%20Home.md). Until Phase 15 they stay notes and art only: no maps, configuration or application changes.
