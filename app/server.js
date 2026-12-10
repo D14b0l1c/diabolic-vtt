@@ -336,7 +336,7 @@ function clueTitles() {
 function playerCampaign(c) {
   const camp = state.campaign || {}, titles = clueTitles(), revealed = Array.isArray(camp.clues) ? camp.clues : [];
   const mine = c ? state.sheets.filter(sh => !sh.role && sh.owner === c.name && typeof sh.id === "string").map(sh => sh.id) : [];
-  const ledger = Array.isArray(camp.essenceLedger) || camp.candy || camp.finale || camp.fallen ? CampaignLedger.playerView(camp, mine) : {};
+  const ledger = Array.isArray(camp.essenceLedger) || Array.isArray(camp.candyLog) || camp.finale || camp.fallen ? CampaignLedger.playerView(camp, mine) : {};
   return { round: camp.round, essenceCount: Array.isArray(camp.essences) ? camp.essences.length : 0,
     revealedClues: [0, 1, 2, 3, 4].filter(i => revealed[i] === true).map(i => ({ n: i + 1, title: titles[i] || "Clue " + (i + 1) })), ...ledger };
 }
