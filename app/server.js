@@ -636,19 +636,25 @@ function writeStateFile() {
     catch (e) { if (tries >= 20 || !["EPERM", "EBUSY", "EACCES"].includes(e.code)) throw e; }
   }
 }
+// A save waits for a quiet moment, but never longer than SAVE_MAX_WAIT_MS after the first change it holds: during steady play
+// the file on disk stays within about a second of the game (the limit is two), and a burst is still written a few times only.
+const SAVE_QUIET_MS = 300, SAVE_MAX_WAIT_MS = 1000;
+let savePendingSince = 0;
 function save(immediate = false) {
   clearTimeout(saveTimer); saveTimer = null;
-  if (immediate) return writeState();
+  if (immediate) { savePendingSince = 0; return writeState(); }
+  const now = Date.now();
+  if (!savePendingSince) savePendingSince = now;
   saveTimer = setTimeout(() => {
-    saveTimer = null;
+    saveTimer = null; savePendingSince = 0;
     try { writeState(); }
     catch (e) { console.error("THE GAME WAS NOT SAVED (" + e.message + "). Trying again shortly."); saveTimer = setTimeout(() => save(), 1000); }
-  }, 300);
+  }, Math.max(0, Math.min(SAVE_QUIET_MS, savePendingSince + SAVE_MAX_WAIT_MS - now)));
 }
 // a save that is still waiting is written now: when the server is told to stop
 function flushSave() {
   if (!saveTimer) return;
-  clearTimeout(saveTimer); saveTimer = null;
+  clearTimeout(saveTimer); saveTimer = null; savePendingSince = 0;
   try { writeState(); } catch (e) { console.error("THE GAME WAS NOT SAVED (" + e.message + ")."); }
 }
 
