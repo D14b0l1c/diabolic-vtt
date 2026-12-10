@@ -1540,7 +1540,7 @@ const settle = async () => { for (let i = 0; i < 5; i++) await new Promise(r => 
 // index.html's own script order for the DM's map tools, in a context with stand-in elements
 function page(srv, role, storage) {
   const elements = {}, timers = [], asked = [];
-  const $ = k => elements[k] || (elements[k] = element(/Bright|Dim|gridSquare|gridOffset|AreaLabel|FindItem|BulkSight|BulkMovement|BulkDifficult|BulkObscured|BulkHazard|BulkLocked|BulkSecret/.test(k) ? "INPUT" : /Snap|Ambient|LightKind|OpeningWidth|WallKind|AreaKind/.test(k) ? "SELECT" : "DIV"));
+  const $ = k => elements[k] || (elements[k] = element(/Bright|Dim|gridSquare|gridOffset|AreaLabel|FindItem|BulkSight|BulkMovement|BulkDifficult|BulkObscured|BulkHazard|BulkLocked|BulkSecret|BulkExitSealed/.test(k) ? "INPUT" : /Snap|Ambient|LightKind|OpeningWidth|WallKind|AreaKind/.test(k) ? "SELECT" : "DIV"));
   $("#map").rect = { left: 210, top: 30, width: 500, height: 250 }; // a 1000 x 500 picture at half size, panned
   $("#sheet").hidden = true;
   $("#mapEditor").contains = el => !!el && el !== svg;
@@ -2475,6 +2475,50 @@ test("homogeneous group controls expose mixed values and change all with one und
  const refused=send(S,env,{type:"bulkFlag",kind:"wall",flag:"blocksSight",value:false});
  assert.equal(refused.doc,S.doc);assert.equal(Editor.status(refused).warning,"A wall must stop sight or movement.");
 });
+test("bulk exit seal checkbox shows mixed state and changes only the selected door flags in one undo step",async()=>{
+ const e=liveDoorSetup();e.vision.doors[0].exitSealed=true;e.vision.doors[0].locked=true;
+ e.vision.doors[1].secret=true;
+ const p=page(server(e),"dm");p.part("Open").onclick();await settle();
+ const box=p.part("BulkExitSealed");
+ p.panel.dispatch({type:"find",value:"Door 1"});assert.equal(p.part("BulkDoor").hidden,true);
+ p.panel.dispatch({type:"selectAll"});assert.equal(p.part("BulkDoor").hidden,false);
+ assert.equal(p.part("DoorKinds").hidden,true);assert.equal(box.indeterminate,true);assert.equal(box.checked,false);
+ const before=p.panel.session.S.doc,selection=plain(p.panel.session.S.ui.selection);
+ box.checked=true;fire(box,"change");
+ const changed=p.panel.session.S.doc;
+ assert.equal(changed.past.length,before.past.length+1);
+ assert.deepEqual(plain(changed.current.vision.doors),plain(before.current.vision.doors.map(d=>({...d,exitSealed:true}))));
+ assert.deepEqual(plain(changed.current.doorIds),plain(before.current.doorIds));
+ assert.equal(box.indeterminate,false);assert.equal(box.checked,true);
+ assert.deepEqual(plain(p.panel.session.S.ui.selection),selection);
+ p.part("Undo").onclick();assert.equal(p.panel.session.S.doc.current,before.current);assert.equal(box.indeterminate,true);
+ p.part("Redo").onclick();assert.equal(p.panel.session.S.doc.current,changed.current);assert.equal(box.checked,true);
+ box.checked=false;fire(box,"change");assert.equal(box.indeterminate,false);assert.equal(box.checked,false);
+ assert.ok(p.panel.session.S.doc.current.vision.doors.every(d=>!Object.hasOwn(d,"exitSealed")));
+ assert.equal(p.panel.session.S.doc.past.length,before.past.length+2);
+});
+test("room check gives one non-selectable advice line only when no sealed exit is open and non-secret",()=>{
+ const env=room(1000,500),v=liveDoorSetup().vision;
+ const code="sealed-exits-no-return";
+ const check=doors=>Editor.roomCheck({...v,doors},env.grid,[]);
+ const cases=[
+  [v.doors,false],
+  [v.doors.map(d=>({...d,exitSealed:true})),true],
+  [[{...v.doors[0],exitSealed:true,secret:true},{...v.doors[1],state:"open"}],true],
+  [[{...v.doors[0],exitSealed:true,state:"open"},{...v.doors[1],exitSealed:true}],false]
+ ];
+ for(const [doors,expected] of cases){
+  const result=check(doors),rows=result.rows.filter(r=>r.code===code);
+  assert.equal(rows.length,expected?1:0);
+  if(expected){
+   assert.equal(rows[0].level,"advice");assert.equal(rows[0].count,1);
+   assert.equal(Editor.checkPick(rows[0]),null);
+   assert.match(Editor.checkMarkup(rows),/Advice:.*sealed exit/i);
+  }
+  const unsealed=check(doors.map(({exitSealed,...d})=>d));
+  assert.equal(result.problems,unsealed.problems);
+ }
+});
 test("group duplicate selects copies, reports skipped doors and restores original selection on undo",()=>{
  const env=room(1000,500),base=fresh(URL_START,groupSetup());let S=key(base,env,"a",{ctrl:true}),original=S.ui.selection;
  S=key(S,env,"d",{ctrl:true});const copies=S.ui.selection;
@@ -2507,7 +2551,7 @@ test("selected checkboxes precede their unchanged words and narrow panel rows ha
  assert.deepEqual(Object.fromEntries(labels.map(m=>[m[1],m[2]])),{
   mapEditorLocked:"Locked",mapEditorSecret:"Secret (players see a wall)",mapEditorExitSealed:"Seal exit until monsters are defeated",mapEditorDarknessOnly:"Shows only in darkness",mapEditorStopsSight:"Stops sight",mapEditorStopsMovement:"Stops movement",mapEditorOneWay:"One-way wall",
   mapEditorDifficultTerrain:"Difficult terrain",mapEditorObscured:"Obscured (heroes cannot see in or through)",mapEditorHazard:"Hazard",
-  mapEditorBulkSight:"Stops sight",mapEditorBulkMovement:"Stops movement",mapEditorBulkDifficult:"Difficult terrain",mapEditorBulkObscured:"Obscured (heroes cannot see in or through)",mapEditorBulkHazard:"Hazard",mapEditorBulkLocked:"Locked",mapEditorBulkSecret:"Secret (players see a wall)"
+  mapEditorBulkSight:"Stops sight",mapEditorBulkMovement:"Stops movement",mapEditorBulkDifficult:"Difficult terrain",mapEditorBulkObscured:"Obscured (heroes cannot see in or through)",mapEditorBulkHazard:"Hazard",mapEditorBulkLocked:"Locked",mapEditorBulkSecret:"Secret (players see a wall)",mapEditorBulkExitSealed:"Seal exit until monsters are defeated"
  });
  assert.match(block,/<span class="oneway-row"><label><input type="checkbox" id="mapEditorOneWay"> One-way wall<\/label>\s*<button class="mini" id="mapEditorFlip" data-action="flip">Flip side<\/button><\/span>/);
  const css=read("client/style.css");

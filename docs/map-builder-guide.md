@@ -178,6 +178,8 @@ When all valid arrival squares off walls and closed doors lie in the same innerm
 
 The check only advises. You can save at any time.
 
+Check this room advises when sealed exits exist but none is an open, non-secret door through which a hero can be returned.
+
 ### Save or cancel
 
 Choose **Save walls and lights** to publish the setup. Saving does not switch vision on automatically. Until saved, drawing changes stay in the editor.
@@ -200,7 +202,7 @@ Select a wall, window, light or terrain area and choose **Duplicate (Ctrl+D)** (
 
 Shift+click in Select / Move adds or removes items from the selection. Click an item normally to select only it, or click empty ground or press Escape to clear the selection. Drag any selected item to move the group together, use arrow keys to nudge it, or Delete to remove the group. The offset snaps as a group and is limited by the picture edges. Each move or deletion takes one undo step; Undo restores the group and its selection. Doors keep their IDs and states. The panel shows the item count instead of single-item controls, and corner handles appear only for a single selection.
 
-When every selected item is of the same kind, shared property controls appear. Walls offer Stops sight, Stops movement and Wall kind; terrain areas offer Difficult terrain, Obscured and Hazard; lights offer a common Kind of light; doors offer Locked and Secret, but not Open or Close. An indeterminate checkbox means values differ; clicking it applies the chosen value to every selected item. Mixed kinds offer no shared property controls. Each bulk edit is one undo step and is refused in full if any item would violate a property rule.
+When every selected item is of the same kind, shared property controls appear. Walls offer Stops sight, Stops movement and Wall kind; terrain areas offer Difficult terrain, Obscured and Hazard; lights offer a common Kind of light; doors offer Locked, Secret and Seal exit until monsters are defeated, but not Open or Close. An indeterminate checkbox means values differ; clicking it applies the chosen value to every selected item. Mixed kinds offer no shared property controls. Each bulk edit is one undo step and is refused in full if any item would violate a property rule.
 
 **Duplicate (Ctrl+D)** also works on a group. Walls, windows, lights and terrain areas are copied together by one grid square down and right, reduced as a group at picture edges. Doors are skipped and the number skipped is reported. The copies become the selection. Undo restores the original drawing and selection; Redo restores the copies. If any room limit would be exceeded, the whole duplication is refused.
 
