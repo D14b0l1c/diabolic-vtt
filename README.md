@@ -46,10 +46,10 @@ Campaign content and VTT features are maintained as separate workstreams. See th
 - [x] `docker compose --profile halloween up -d` → play at `http://<host>:30001`
 - [ ] Halloween Haunted Mansion as the first fully configured showcase campaign: all 21 maps set up with the Map Builder
 - [ ] Campaign Creator with import and export
-- [ ] Next campaign pack: 🎄 Winter Wonderland: A Not So Silent Night (coming soon, after the Halloween showcase is complete)
+- [ ] Next campaign pack: 🎄 Winter Wonderland: A Not So Silent Night (planning notes in `campaigns/winter-wonderland/`; built after the Halloween showcase and Campaign Creator are complete)
 - [ ] More campaign packs
 
-The full development order is in the [roadmap](docs/roadmap.md).
+The path to 1.0 runs in seven phases: VTT engine, Halloween maps, Halloween campaign, APIs, Campaign Creator, release, then the Christmas campaign. The checklist is in the [roadmap](docs/roadmap.md).
 
 ## Running a lair as DM
 The Scene panel walks the DM through an encounter:
