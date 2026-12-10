@@ -13,6 +13,7 @@ const path = require("node:path");
 const { spawn } = require("node:child_process");
 const { once } = require("node:events");
 const vm = require("node:vm");
+const { actionHeaders } = require("./server-test-kit.js"); // actions carry the sender's connection, as the page sends them
 
 const app = path.join(__dirname, "..");
 const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAFgwJ/l7sRKQAAAABJRU5ErkJggg==", "base64");
@@ -40,7 +41,7 @@ async function fixture(t, env = {}) {
     if (child && child.exitCode === null && child.signalCode === null) { const done = once(child, "exit"); child.kill(signal); await done; }
   };
   f.alive = () => !!f.child && f.child.exitCode === null && f.child.signalCode === null;
-  f.action = async (a, who = "Test DM", role = "dm") => { const r = await fetch(f.base + "/api/action", { method: "POST", body: JSON.stringify({ who, role, ...a }) }); return [r.status, await r.text()]; };
+  f.action = async (a, who = "Test DM", role = "dm") => { const r = await fetch(f.base + "/api/action", { method: "POST", headers: await actionHeaders(f.base, role, who), body: JSON.stringify({ who, role, ...a }) }); return [r.status, await r.text()]; };
   f.ok = async (a, who, role) => { const [status, text] = await f.action(a, who, role); assert.ok(status === 204 || status === 200, a.type + ": " + status + " " + text); };
   // the first message of the event stream: the catalog and the whole state as that person is sent it
   f.hello = async (role = "dm", name = "Test DM") => {
@@ -226,7 +227,7 @@ test("every campaign reset keeps its own backup; the newest ten stay", async t =
   assert.ok(!kept.includes(first), "the oldest went first");
   assert.equal(new Set(kept).size, 10);
   // a player cannot reset, and nothing is written for the attempt
-  await f.ok({ type: "campaignReset" }, "Player one", "player");
+  assert.equal((await f.action({ type: "campaignReset" }, "Player one", "player"))[0], 403); // a player is refused
   assert.deepEqual(backups(), kept);
 });
 

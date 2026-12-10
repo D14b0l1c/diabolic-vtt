@@ -1,0 +1,169 @@
+// Who may do what through POST /api/action and the DM's own routes: the server decides from the sender's event-stream connection
+// (the x-connection header, the id each screen is told in its hello), never from the role and who in the body.
+"use strict";
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const os = require("node:os");
+const path = require("node:path");
+const { server, fetchTimed: fetch } = require("./server-test-kit.js");
+const { DM, HALL, sheet, until, fixture } = require("./darkness-kit.js");
+
+// an action sent the way a screen sends it: from a connection, with whatever role and who the body claims
+const post = async (f, a, connection, extra = {}) => {
+  const r = await fetch(f.base + "/api/action", { method: "POST", headers: { "Content-Type": "application/json", ...(connection ? { "x-connection": connection } : {}) }, body: JSON.stringify(a), ...extra });
+  return [r.status, r.headers.get("content-type"), await r.text()];
+};
+const DM_REQUIRED = [403, "application/json", JSON.stringify({ error: { code: "DM_REQUIRED", message: "Only the DM can do that." } })];
+const backups = f => fs.readdirSync(f.data).filter(n => n.startsWith("state-before-reset-"));
+
+test("a player's screen cannot reset the campaign, kick or end initiative by claiming to be the DM", async t => {
+  const f = await fixture(t);
+  await f.dm({ type: "campaign", trust: 3 });
+  await f.dm({ type: "initRoll", map: HALL });
+  const { one } = await f.players();
+  const before = await f.saved();
+  for (const a of [{ type: "campaignReset" }, { type: "kick", name: "Player Two" }, { type: "initEnd", map: HALL }, { type: "map", url: HALL }])
+    assert.deepEqual(await post(f, { ...a, role: "dm", who: "Test DM" }, one.id), DM_REQUIRED, a.type);
+  const after = await f.saved();
+  assert.equal(after.campaign.trust, 3);
+  assert.ok(after.init[HALL]);
+  assert.deepEqual(after.chat, before.chat);
+  assert.deepEqual(backups(f), []);
+  // and the DM's own screen still can
+  assert.deepEqual((await post(f, { type: "campaignReset" }, f.watcher.id)).slice(0, 1), [204]);
+  await until("the campaign is reset", () => f.watcher.said("🕰 A new night begins. The Grandfather Clock reads 7:00 PM."));
+  assert.equal(backups(f).length, 1);
+  assert.equal((await f.saved()).campaign.trust, 0);
+});
+
+test("an unknown or closed connection, or none, is a player", async t => {
+  const f = await fixture(t);
+  await f.dm({ type: "campaign", trust: 2 });
+  assert.deepEqual(await post(f, { type: "campaign", trust: 9, role: "dm", who: "Test DM" }, "no-such-connection"), DM_REQUIRED);
+  assert.deepEqual(await post(f, { type: "campaign", trust: 9, role: "dm", who: "Test DM" }), DM_REQUIRED);
+  // a DM screen that has gone: its id no longer counts
+  const gone = await f.screen("dm", "Test DM");
+  await f.close(f.streams.at(-1));
+  let answer;
+  for (let i = 0; i < 100; i++) { // the server notices the closed stream a moment later
+    answer = await post(f, { type: "campaign", trust: 9, role: "dm", who: "Test DM" }, gone.id);
+    if (answer[0] !== 204) break;
+    await f.dm({ type: "campaign", trust: 2 });
+    await new Promise(r => setTimeout(r, 20));
+  }
+  assert.deepEqual(answer, DM_REQUIRED);
+  assert.equal((await f.saved()).campaign.trust, 2);
+  // what any player may do still works without a connection, under the name in the body
+  assert.deepEqual((await post(f, { type: "chat", text: "hello", who: "Player One" })).slice(0, 1), [204]);
+  await until("the line arrives", () => f.watcher.said("hello"));
+});
+
+test("who comes from the connection: a player cannot move another player's companion by naming its owner", async t => {
+  const f = await fixture(t);
+  await f.dm({ type: "sheet", sheet: sheet("wolf-001", "Wolf", { role: "npc", companionOf: "hero-00a" }) });
+  await f.dm({ type: "add", name: "Wolf", kind: "npc", sheetId: "wolf-001", map: HALL, x: 0.2, y: 0.2, url: "" });
+  await f.sync(f.watcher);
+  const { one, two } = await f.players();
+  const wolf = () => f.token("Wolf");
+  const at = { x: wolf().x, y: wolf().y };
+  await post(f, { type: "move", id: wolf().id, x: 0.3, y: 0.2, who: "Player One", role: "player" }, two.id);
+  await f.sync(f.watcher);
+  assert.deepEqual({ x: wolf().x, y: wolf().y }, at);
+  // the chat line is said under the connection's name, whatever the body says
+  await post(f, { type: "chat", text: "it was me", who: "Player One" }, two.id);
+  await until("the line arrives", () => f.watcher.said("it was me"));
+  const line = f.watcher.messages.filter(m => m.type === "chat").map(m => m.entry).find(e => e.text === "it was me");
+  assert.equal(line.who, "Player Two");
+  // its own player moves it
+  await post(f, { type: "move", id: wolf().id, x: 0.3, y: 0.2, who: "Player Two", role: "player" }, one.id);
+  await until("the wolf moves", () => wolf().x !== at.x);
+});
+
+test("a player removes a player token only; the DM's tokens are refused in words", async t => {
+  const f = await fixture(t);
+  await f.dm({ type: "add", name: "Ghoul", kind: "monster", map: HALL, x: 0.3, y: 0.3, hpMax: 10, url: "" });
+  await f.sync(f.watcher);
+  const { one } = await f.players();
+  assert.deepEqual(await post(f, { type: "remove", id: f.token("Ghoul").id, role: "player", who: "Player One" }, one.id), DM_REQUIRED);
+  await f.sync(f.watcher);
+  assert.ok(f.token("Ghoul"));
+  assert.deepEqual((await post(f, { type: "remove", id: f.token("Ghoul").id }, f.watcher.id)).slice(0, 1), [204]);
+  await until("the ghoul is gone", () => !f.token("Ghoul"));
+});
+
+test("a DM route refuses x-role dm with the DM's name from a player's connection", async t => {
+  const f = await fixture(t);
+  const { one } = await f.players();
+  const ask = headers => fetch(f.base + "/api/map-setups/status", { headers });
+  const spoofed = await ask({ ...DM, "x-connection": one.id });
+  assert.equal(spoofed.status, 403);
+  assert.equal(await spoofed.text(), "DM connection required");
+  assert.equal((await ask({ "x-connection": "no-such-connection" })).status, 403);
+  assert.equal((await ask({ "x-connection": f.watcher.id })).status, 200);
+  // a page loaded before the update sends no connection: the DM's name still counts, for one release
+  assert.equal((await ask(DM)).status, 200);
+});
+
+// A server of its own started with DM_PASSPHRASE set: a screen that asks to be the DM without it is connected as a player.
+async function guarded(t, passphrase) {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "vtt-dmkey-")), data = path.join(root, "data"), content = path.join(root, "content");
+  fs.mkdirSync(data); fs.mkdirSync(content);
+  const s = server(t, { root, data, content });
+  s.data = data;
+  const was = process.env.DM_PASSPHRASE;
+  process.env.DM_PASSPHRASE = passphrase;
+  try { await s.start(); } finally { if (was === undefined) delete process.env.DM_PASSPHRASE; else process.env.DM_PASSPHRASE = was; }
+  // the hello a screen is sent; headers go with the request (EventSource in a page cannot send any, a program can)
+  s.hello = async (query, headers = {}) => {
+    const ac = new AbortController(), r = await fetch(s.base + "/api/events?" + query, { headers, signal: ac.signal });
+    const reader = r.body.getReader(), decoder = new TextDecoder();
+    let rest = "";
+    for (;;) {
+      const { value, done } = await reader.read(); if (done) throw Error("The stream ended before its hello.");
+      rest += decoder.decode(value, { stream: true });
+      const m = rest.match(/^data: (.*)\n\n/);
+      if (m) { const hello = JSON.parse(m[1]); t.after(() => ac.abort()); return hello; }
+    }
+  };
+  return s;
+}
+
+test("with DM_PASSPHRASE set, the DM is only the screen that gives it", async t => {
+  const s = await guarded(t, "lantern and key");
+  const plain = await s.hello("role=dm&name=Test%20DM");
+  assert.equal(plain.you.dm, false);
+  assert.ok(!("doors" in plain.catalog), "a player's catalog");
+  const wrong = await s.hello("role=dm&name=Test%20DM&key=lantern");
+  assert.equal(wrong.you.dm, false);
+  const right = await s.hello("role=dm&name=Test%20DM&key=" + encodeURIComponent("lantern and key"));
+  assert.equal(right.you.dm, true);
+  assert.equal((await s.hello("role=dm&name=Test%20DM", { "x-dm-key": "lantern and key" })).you.dm, true);
+  assert.ok("doors" in right.catalog, "the DM's catalog");
+  assert.ok(!JSON.stringify([plain, wrong, right]).includes("lantern and key"), "the passphrase is never sent to a screen");
+  // the screen that did not give it is refused the DM's actions
+  const r = await fetch(s.base + "/api/action", { method: "POST", headers: { "x-connection": plain.you.connection }, body: JSON.stringify({ type: "campaignReset", role: "dm" }) });
+  assert.equal(r.status, 403);
+  assert.equal((await fetch(s.base + "/api/action", { method: "POST", headers: { "x-connection": right.you.connection }, body: JSON.stringify({ type: "campaign", trust: 1 }) })).status, 204);
+  // and it is never written into the saved game
+  const saved = await until("the game is saved", () => fs.existsSync(path.join(s.data, "state.json")) && fs.readFileSync(path.join(s.data, "state.json"), "utf8"));
+  assert.ok(!saved.includes("lantern"));
+});
+
+test("without DM_PASSPHRASE, asking to be the DM is enough, as before", async t => {
+  const f = await fixture(t);
+  assert.equal(f.watcher.hello.you.dm, true);
+  assert.ok("doors" in f.watcher.hello.catalog);
+});
+
+test("a player deletes only a sheet of their own; another's is refused, and the DM deletes any", async t => {
+  const f = await fixture(t);
+  const { one } = await f.players();
+  const sheets = async () => (await f.saved()).sheets.map(s => s.id).sort();
+  assert.deepEqual(await post(f, { type: "sheetDelete", id: "hero-00b", role: "dm", who: "Player Two" }, one.id), DM_REQUIRED);
+  assert.deepEqual(await sheets(), ["hero-00a", "hero-00b"]);
+  assert.deepEqual((await post(f, { type: "sheetDelete", id: "hero-00a" }, one.id)).slice(0, 1), [204]);
+  await until("Player One's hero is gone", async () => !(await sheets()).includes("hero-00a"));
+  assert.deepEqual((await post(f, { type: "sheetDelete", id: "hero-00b" }, f.watcher.id)).slice(0, 1), [204]);
+  await until("the DM deleted the other", async () => !(await sheets()).length);
+});

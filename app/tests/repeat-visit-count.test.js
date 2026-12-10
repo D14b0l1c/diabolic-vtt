@@ -32,6 +32,10 @@ function fixture() {
   return { state, hero, map, hall, lair, monster, run, build, open, move, messages, setTwist: roll => { twistRoll = roll; } };
 }
 
+// the page's own reader of a refused request (app.js), which the dialog uses
+const appSource = fs.readFileSync(path.join(__dirname, "../client/app.js"), "utf8");
+const refusalText = vm.runInNewContext(appSource.slice(appSource.indexOf("async function refusalText(r)"), appSource.indexOf("\n}\n", appSource.indexOf("async function refusalText(r)")) + 3) + "refusalText", {});
+
 test("first build counts one and rebuilding inside does not increment or advance twists", () => {
   const f = fixture();
   f.build();
@@ -150,7 +154,7 @@ test("already built expedition group rejects instead of reporting success; dialo
   const message = "This expedition encounter has already been built. Open the existing lair group instead.";
   // Use the production action and the same HTTP status/text contract as /api/action.
   vm.runInNewContext(client, {
-    $: selector => elements[selector], isDM: () => true, confirm: () => true,
+    $: selector => elements[selector], isDM: () => true, confirm: () => true, refusalText,
     catalog: { maps: [{ url: f.map, note: f.monster.lair }], monsters: [f.monster] },
     state: f.state, jumpTo: url => jumps.push(url),
     send: async action => {

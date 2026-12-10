@@ -69,7 +69,7 @@ test("a chat message, a plain dice roll and sending somebody away are written to
   // nothing to save: an empty message, a roll that is not dice, a removal by a player
   g.player("Player one", { type: "chat", text: "" });
   g.player("Player one", { type: "roll", expr: "drop table" });
-  g.player("Player one", { type: "kick", name: "DM" });
+  assert.throws(() => g.player("Player one", { type: "kick", name: "DM" }), /Only the DM can do that/); // a player is refused
   assert.equal(g.saves.n, 3);
 });
 

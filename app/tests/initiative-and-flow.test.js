@@ -10,7 +10,7 @@ const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
 const vm = require("node:vm");
-const {server,fetchTimed:fetch}=require("./server-test-kit");
+const {server,fetchTimed:fetch,actionHeaders}=require("./server-test-kit");
 const C = require("../client/builder-core.js");
 const Sync = require("../client/sheet-sync.js");
 
@@ -30,7 +30,7 @@ async function fixture(t, { state } = {}) {
   await guarded.start();
   const base=guarded.base;
   const f = { base };
-  f.action = async (a, who = "Test DM", role = "dm") => { const r = await fetch(base + "/api/action", { method: "POST", body: JSON.stringify({ who, role, ...a }) }); return [r.status, await r.text()]; };
+  f.action = async (a, who = "Test DM", role = "dm") => { const r = await fetch(base + "/api/action", { method: "POST", headers: await actionHeaders(base, role, who), body: JSON.stringify({ who, role, ...a }) }); return [r.status, await r.text()]; };
   f.dm = async a => { const [status, text] = await f.action(a); assert.ok(status === 204 || status === 200, a.type + ": " + status + " " + text); };
   f.as = async (who, a) => { const [status, text] = await f.action(a, who, "player"); assert.ok(status === 204 || status === 200, a.type + ": " + status + " " + text); };
   f.state = async (role = "dm", name = "Test DM") => {
@@ -229,7 +229,7 @@ test("+1 level to all says every hero only when it is every hero: skipped heroes
   state = await g.state();
   assert.ok(state.chat.some(e => e.text === "The Essence surges through the party: Sturdy gains a level!"));
   // a player cannot do it at all
-  await g.as("Player one", { type: "levelUp" });
+  assert.equal((await g.action({ type: "levelUp" }, "Player one", "player"))[0], 403); // a player is refused
   assert.deepEqual((await g.state()).sheets.map(s => s.level), [4, 20]);
 
   // nobody to level

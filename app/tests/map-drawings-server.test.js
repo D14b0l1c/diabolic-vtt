@@ -26,6 +26,8 @@ async function add(f, drawing, map = HALL) {
 }
 const refused = (r, text) => assert.deepEqual(r, [400, text]);
 
+const DM_REFUSED = [403, JSON.stringify({ error: { code: "DM_REQUIRED", message: "Only the DM can do that." } })]; // a DM action from a player
+
 test("a sketch that is not shown never reaches a player's screen in any form", async t => {
   for (const options of [{}, { enabled: false }]) {
     const f = await fixture(t, options);
@@ -46,7 +48,7 @@ test("a sketch that is not shown never reaches a player's screen in any form", a
     const answers = [];
     for (const a of [{ type: "drawingUpdate", map: HALL, id: note.id, changes: { shown: true } }, { type: "drawingMove", map: HALL, id: note.id, dx: -0.1, dy: 0 },
       { type: "drawingRemove", map: HALL, id: note.id }, { type: "drawingsClear", map: HALL }]) answers.push(await f.action(a, "Player One", "player"));
-    assert.deepEqual(answers, [[204, ""], [204, ""], [204, ""], [204, ""]]);
+    assert.deepEqual(answers, [DM_REFUSED, DM_REFUSED, DM_REFUSED, DM_REFUSED]); // the same refusal whether the sketch exists or not
     // screens that connect now are told no more than those that were there all along
     const late = [await f.screen("player", "Player One", ONE), await f.screen("player", "Player Two", "hero-00b"), await f.screen("player", "Table"), await f.screen("player", "A Stranger")];
     await f.sync(one, two, table, ...late, f.watcher);
@@ -196,8 +198,8 @@ test("only the DM adds, changes, moves, removes and clears sketches", async t =>
   const before = JSON.stringify(f.watcher.state().drawings);
   const actions = [{ type: "drawingAdd", map: HALL, drawing: label(RIGHT, "A player's label") }, { type: "drawingUpdate", map: HALL, id: kept.id, changes: { text: "Changed" } },
     { type: "drawingMove", map: HALL, id: kept.id, dx: 0.25, dy: 0.5 }, { type: "drawingRemove", map: HALL, id: kept.id }, { type: "drawingsClear", map: HALL }];
-  for (const a of actions) for (const [who, role] of [["Player One", "player"], ["Table", "player"], ["Test DM", "dungeon master"], ["Test DM", undefined]])
-    assert.deepEqual(await f.action({ ...a, role }, who, role), [204, ""], a.type + " as " + role + ": answered as every other DM action a player sends");
+  for (const a of actions) for (const [who, role] of [["Player One", "player"], ["Table", "player"], ["Test DM", "dungeon master"]])
+    assert.deepEqual(await f.action({ ...a, role }, who, role), DM_REFUSED, a.type + " as " + role + ": answered as every other DM action a player sends");
   await f.sync(f.watcher, one);
   assert.equal(JSON.stringify(f.watcher.state().drawings), before, "nothing was changed");
   assert.equal(JSON.stringify((await f.saved()).drawings), before);

@@ -71,7 +71,7 @@ test("the group number of each hero is stored by the server: DM only, heroes onl
   g.dm({ type: "team", id: "hero-003", group: 99 });
   g.dm({ type: "team", id: "pet-0001", group: 3 });
   g.dm({ type: "team", id: "nobody", group: 3 });
-  g.player("Player one", { type: "team", id: "hero-001", group: 5 });
+  assert.throws(() => g.player("Player one", { type: "team", id: "hero-001", group: 5 }), /Only the DM can do that/); // a player is refused
   assert.deepEqual(plain(g.state.teams), { "hero-002": 2, "hero-003": 6 });
   // it is part of the saved game: the state file holds it, and a game saved before it existed starts with none
   assert.deepEqual(JSON.parse(JSON.stringify(g.state)).teams, { "hero-002": 2, "hero-003": 6 });
@@ -99,7 +99,7 @@ test("a stored group goes with a deleted hero and with a hero turned into an NPC
 test("a group choice an older DM browser kept is taken over once, without overwriting what the server already has", () => {
   const g = game(); g.party();
   g.dm({ type: "team", id: "hero-001", group: 3 });
-  g.player("Player one", { type: "teamsImport", teams: { "hero-002": 5 } });
+  assert.throws(() => g.player("Player one", { type: "teamsImport", teams: { "hero-002": 5 } }), /Only the DM can do that/); // a player is refused
   assert.deepEqual(plain(g.state.teams), { "hero-001": 3 }, "not from a player");
   g.dm({ type: "teamsImport", teams: { "hero-001": 6, "hero-002": 2, "hero-003": "x", "pet-0001": 4, gone: 2 } });
   assert.deepEqual(plain(g.state.teams), { "hero-001": 3, "hero-002": 2 });
@@ -241,7 +241,7 @@ test("the DM asks for initiative: everyone but the heroes is rolled, each hero w
   assert.equal(Cues.initMod(g.sheet("hero-001")), 2);
   assert.deepEqual([{ abil: { dex: 8 } }, { abil: { dex: 20 } }, {}, null].map(Cues.initMod), [-1, 5, 0, 0]);
   assert.match(between("function tokenInitMod(", "function initEntry("), /require\("\.\/client\/hero-cues\.js"\)\.initMod\(sh\)/, "the server uses the same one function");
-  g.player("Player one", { type: "initAsk", map: "/lair" });
+  assert.throws(() => g.player("Player one", { type: "initAsk", map: "/lair" }), /Only the DM can do that/); // a player is refused
   assert.equal(g.state.init["/lair"], undefined, "only the DM opens it");
   g.dice.next.push(12, 5, 17); // the wolf, Creature 1, Creature 2 in token order
   g.dm({ type: "initAsk", map: "/lair" });
@@ -292,7 +292,7 @@ test("the DM asks for initiative: everyone but the heroes is rolled, each hero w
 test("the DM can roll for whoever is missing, type a value for them, or roll for everyone as before", () => {
   const g = game(), f = fight(g);
   g.dm({ type: "initAsk", map: "/lair" });
-  g.player("Player one", { type: "initFill", map: "/lair" });
+  assert.throws(() => g.player("Player one", { type: "initFill", map: "/lair" }), /Only the DM can do that/); // a player is refused
   assert.equal(f.it().waiting, true, "not a player's button");
   // a typed value answers for a waiting hero
   g.dm({ type: "initSet", map: "/lair", id: f.order().find(o => o.name === "Aldric").id, value: 21 });

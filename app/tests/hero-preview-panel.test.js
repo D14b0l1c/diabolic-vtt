@@ -78,7 +78,7 @@ function page(w, srv, { role = "dm", state = {} } = {}) {
   const ctx = vm.createContext({
     assert, atob, btoa, console: { error() {} }, $,
     document: { createElement: tag => new El(tag), addEventListener(type, fn) { if (type === "keydown") keys.push(fn); } },
-    me: { role, name: role === "dm" ? "Test DM" : "Player One" }, isDM: () => ctx.me.role === "dm", viewMap: () => ctx.shown, shown: HALL,
+    me: { role, name: role === "dm" ? "Test DM" : "Player One" }, connection: "test-connection", isDM: () => ctx.me.role === "dm", viewMap: () => ctx.shown, shown: HALL,
     catalog: { maps: [{ url: HALL, name: "Hall", cols: 20, width: 1000, height: 1000 }, { url: OTHER, name: "Other", cols: 20, width: 1000, height: 1000 }] },
     state: { map: HALL, sheets: w.sheets, grid: {}, init: {}, tokens: w.tokens, ...state },
     mapSize: () => ({ w: 1000, h: 1000 }), cols: () => 20, cell: () => 50, fetch: srv.fetch, setTimeout: (fn, ms) => { timers.push({ fn, ms }); return timers.length; },
@@ -111,7 +111,7 @@ test("the list holds the DM's own view and only the heroes with a token in the r
   assert.deepEqual(p.options(), [["", "Everyone (DM view)"]], "before the server answered");
   await p.open();
   assert.deepEqual(p.timers.length + srv.requests.length, 1);
-  assert.deepEqual(plain(srv.requests[0]), { url: "/api/hero-preview?map=" + encodeURIComponent(HALL), headers: { "X-Role": "dm", "X-Name": "Test DM" }, method: "GET" });
+  assert.deepEqual(plain(srv.requests[0]), { url: "/api/hero-preview?map=" + encodeURIComponent(HALL), headers: { "X-Role": "dm", "X-Name": "Test DM", "X-Connection": "test-connection" }, method: "GET" });
   assert.deepEqual(p.options(), [["", "Everyone (DM view)"], ["hero-1", "Hero 1"], ["hero-2", "Hero 2"]], "not the hero in the other room, not the NPC");
   assert.equal(p.pick.value, ""); assert.equal(p.pick.disabled, false);
   assert.equal(p.banner.hidden, true); assert.equal(p.calls.length, 0); assert.equal(p.canvas(), undefined);

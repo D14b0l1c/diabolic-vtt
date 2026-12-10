@@ -62,7 +62,7 @@
   const blocked=()=>editing()||(typeof clickAlign!=="undefined"&&!!clickAlign)||(typeof Ruler==="object"&&Ruler.isOn())||(typeof MapPinsView==="object"&&MapPinsView.isPlacing());
   let layer=null,drawn=null;
   const c=RoomLightControls.controller({isDM:dm,viewMap:()=>viewMap(),live:()=>state.roomLightState||{},editing,
-    headers:()=>({"X-Role":me.role,"X-Name":me.name}),fetch:(url,options)=>fetch(url,options),render});
+    headers:()=>({"X-Role":me.role,"X-Name":me.name,"X-Connection":connection}),fetch:(url,options)=>fetch(url,options),render});
   function render(){
     const rows=c.rows(),hide=!dm()||editing()||!rows.length;
     panel.hidden=hide;

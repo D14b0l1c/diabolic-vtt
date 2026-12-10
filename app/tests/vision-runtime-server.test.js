@@ -12,6 +12,7 @@ const path = require("node:path");
 const crypto = require("node:crypto");
 const { spawn, execFileSync } = require("node:child_process");
 const { once } = require("node:events");
+const { actionHeaders } = require("./server-test-kit.js"); // actions carry the sender's connection, as the page sends them
 
 const app = path.join(__dirname, ".."), repo = path.join(app, "..");
 const DM = { "X-Role": "dm", "X-Name": "Test DM" };
@@ -57,7 +58,7 @@ async function serve(t, { dir = app, data, content }) {
     if (s.child && s.child.exitCode === null && s.child.signalCode === null) { const done = once(s.child, "exit"); s.child.kill(); await done; }
   };
   t.after(s.stop);
-  s.action = async (a, who = "Test DM", role = "dm") => { const r = await fetch(s.base + "/api/action", { method: "POST", body: JSON.stringify({ who, role, ...a }) }); return [r.status, await r.text()]; };
+  s.action = async (a, who = "Test DM", role = "dm") => { const r = await fetch(s.base + "/api/action", { method: "POST", headers: await actionHeaders(s.base, role, who), body: JSON.stringify({ who, role, ...a }) }); return [r.status, await r.text()]; };
   s.dm = async a => { const [status, text] = await s.action(a); assert.ok(status === 204 || status === 200, a.type + ": " + status + " " + text); };
   // A screen that stays connected, with every message it is sent.
   s.screen = (role, name) => new Promise((resolve, reject) => {

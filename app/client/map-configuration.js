@@ -11,7 +11,7 @@ async function refreshMapConfiguration(url, force = false) {
   toggle.disabled=true; clear.disabled=true; status.textContent="Vision: checking configuration…";
   if(!url) {status.textContent="Vision: no map"; return;}
   try {
-    const r=await fetch("/api/map-configuration?map="+encodeURIComponent(url),{headers:{"X-Role":me.role,"X-Name":me.name}});
+    const r=await fetch("/api/map-configuration?map="+encodeURIComponent(url),{headers:{"X-Role":me.role,"X-Name":me.name,"X-Connection":connection}});
     if(!r.ok) throw Error(await r.text());
     const v=await r.json();
     if(seq!==configRequest||viewMap()!==url) return;
@@ -35,7 +35,7 @@ async function mapConfigurationAction(type) {
   if(type==="clear"&&!confirm("Clear saved map configuration override? Campaign defaults will remain.")) return;
   toggle.disabled=true; $("#mapVisionClear").disabled=true;
   try {
-    const r=await fetch("/api/map-configuration",{method:"POST",headers:{"Content-Type":"application/json","X-Role":me.role,"X-Name":me.name},body:JSON.stringify(action)});
+    const r=await fetch("/api/map-configuration",{method:"POST",headers:{"Content-Type":"application/json","X-Role":me.role,"X-Name":me.name,"X-Connection":connection},body:JSON.stringify(action)});
     if(!r.ok) throw Error(await r.text());
     await refreshMapConfiguration(viewMap(),true);
   } catch(e) { await refreshMapConfiguration(viewMap(),true); if(viewMap()===url) $("#mapVisionStatus").textContent += " · "+e.message; }
@@ -62,7 +62,7 @@ if($("#exitSealLift"))$("#exitSealLift").onchange=async()=>{
   if(!isDM()||exitSealBusy||exitSealSetup?.url!==url||!exitSealSetup.marked)return;
   const lifted=pick.checked;exitSealBusy=true;pick.disabled=true;status.textContent="";
   try{
-    const r=await fetch("/api/exit-seal",{method:"POST",headers:{"Content-Type":"application/json","X-Role":me.role,"X-Name":me.name},body:JSON.stringify({map:url,lifted})});
+    const r=await fetch("/api/exit-seal",{method:"POST",headers:{"Content-Type":"application/json","X-Role":me.role,"X-Name":me.name,"X-Connection":connection},body:JSON.stringify({map:url,lifted})});
     if(!r.ok)throw Error(await r.text());
   }catch(e){if(viewMap()===url)status.textContent=e.message;}
   finally{exitSealBusy=false;renderExitSeal(viewMap());}

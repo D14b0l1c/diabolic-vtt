@@ -25,6 +25,8 @@ async function add(f, p, map = HALL) {
 }
 const refused = (r, text) => assert.deepEqual(r, [400, text]);
 
+const DM_REFUSED = [403, JSON.stringify({ error: { code: "DM_REQUIRED", message: "Only the DM can do that." } })]; // a DM action from a player
+
 test("a pin that is not shown never reaches a player's screen in any form", async t => {
   for (const options of [{}, { enabled: false }]) {
     const f = await fixture(t, options);
@@ -40,7 +42,7 @@ test("a pin that is not shown never reaches a player's screen in any form", asyn
     const answers = [];
     for (const a of [{ type: "pinUpdate", map: HALL, id: secret.id, changes: { shown: true } }, { type: "pinMove", map: HALL, id: secret.id, x: 0.1, y: 0.1 }, { type: "pinRemove", map: HALL, id: secret.id }])
       answers.push(await f.action(a, "Player One", "player"));
-    assert.deepEqual(answers, [[204, ""], [204, ""], [204, ""]]);
+    assert.deepEqual(answers, [DM_REFUSED, DM_REFUSED, DM_REFUSED]); // the same refusal whether the pin exists or not
     // screens that connect now are told no more than those that were there all along
     const late = [await f.screen("player", "Player One", ONE), await f.screen("player", "Player Two", "hero-00b"), await f.screen("player", "Table"), await f.screen("player", "A Stranger")];
     await f.sync(one, two, table, ...late, f.watcher);
@@ -176,8 +178,8 @@ test("only the DM adds, changes, moves and removes pins", async t => {
   const before = JSON.stringify(f.watcher.state().pins);
   const actions = [{ type: "pinAdd", map: HALL, ...pin(RIGHT, "A player's pin") }, { type: "pinUpdate", map: HALL, id: kept.id, changes: { title: "Changed" } },
     { type: "pinMove", map: HALL, id: kept.id, x: 0.9, y: 0.9 }, { type: "pinRemove", map: HALL, id: kept.id }];
-  for (const a of actions) for (const [who, role] of [["Player One", "player"], ["Table", "player"], ["Test DM", "dungeon master"], ["Test DM", undefined]])
-    assert.deepEqual(await f.action({ ...a, role }, who, role), [204, ""], a.type + " as " + role + ": answered as every other DM action a player sends");
+  for (const a of actions) for (const [who, role] of [["Player One", "player"], ["Table", "player"], ["Test DM", "dungeon master"]])
+    assert.deepEqual(await f.action({ ...a, role }, who, role), DM_REFUSED, a.type + " as " + role + ": answered as every other DM action a player sends");
   await f.sync(f.watcher, one);
   assert.equal(JSON.stringify(f.watcher.state().pins), before, "nothing was changed");
   assert.equal(JSON.stringify((await f.saved()).pins), before);

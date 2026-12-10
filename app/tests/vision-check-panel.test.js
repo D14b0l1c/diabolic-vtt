@@ -252,7 +252,7 @@ function page(srv, { role = "dm", scene = null, answers = [] } = {}) {
   const svg = element("svg");
   const document = { activeElement: null, listeners: {}, createElementNS: () => svg, addEventListener(type, fn) { (document.listeners[type] = document.listeners[type] || []).push(fn); } };
   const map = { url: URL_START, name: "00 Start", cols: 20 };
-  const ctx = vm.createContext({ $, document, window: { addEventListener() {} }, console, me: { role, name: "Test DM" }, isDM: () => ctx.me.role === "dm", viewMap: () => map.url,
+  const ctx = vm.createContext({ $, document, window: { addEventListener() {} }, console, me: { role, name: "Test DM" }, connection: "test-connection", isDM: () => ctx.me.role === "dm", viewMap: () => map.url,
     catalog: { maps: [map] }, W: () => 1000, Hh: () => 1000, cols: () => 20,
     // an answer is read into objects of the page's own, as a browser does
     fetch: async (url, o) => { const r = await srv.fetch(url, o); return { ok: r.ok, text: r.text, json: async () => vm.runInContext("(" + JSON.stringify(await r.json()) + ")", ctx) }; }, confirm: text => { asked.push(text); return answers.length ? answers.shift() : true; },

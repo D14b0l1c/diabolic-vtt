@@ -145,7 +145,7 @@ test("removing defeated monsters takes only campaign monsters at 0 HP in that ro
   const npc = g.monster("/lair", { name: "Guide", kind: "npc", hp: 0 }), noHp = g.monster("/lair", { name: "Prop", hp: undefined, hpMax: undefined });
   g.state.init["/lair"] = { round: 2, turn: 1, order: [{ id: "a", tokenId: dead.id, name: "Creature 1" }, { id: "b", tokenId: alive.id, name: "Creature 2" }] };
   const before = g.state.tokens.length;
-  g.player("Player one", { type: "removeDefeated", map: "/lair" });
+  assert.throws(() => g.player("Player one", { type: "removeDefeated", map: "/lair" }), /Only the DM can do that/); // a player is refused
   assert.equal(g.state.tokens.length, before, "only the DM may");
   g.dm({ type: "removeDefeated", map: "/lair" });
   const left = new Set(g.state.tokens.map(t => t.id));
