@@ -33,4 +33,17 @@ This is the browser check that every Phase 1 roadmap item needs before it is tic
 | 11 | Persistence | Note the heroes, hit points, conditions, effects, initiative, vision, lifted seals and explored areas. Stop the server, start it again with the same data folder, reload every tab. | Everything noted comes back unchanged. |
 | 12 | Backups | DM: back up the game. Change something (for example add an effect). Restore the backup. | The change is undone on every screen, and a before-restore backup of the replaced game is listed. |
 
+### Recheck checks
+
+Added after the first run, for the fixes it led to and the environment cases it left untested. Results are in [phase-1-acceptance-results.md](phase-1-acceptance-results.md).
+
+| # | Check | Steps | Passes when |
+| --- | --- | --- | --- |
+| 13 | DM room select refusal | With monsters still up in a lair, change a hero's Room select on the DM page. | The DM is told the server's refusal (toast and log), the select goes back to the hero's room and the hero does not move. |
+| 14 | Two hands | In the builder, tick In hand on a third hand's worth of weapons. Save a whole sheet over two hands. Stop the server, edit a saved hero to hold too much, start it again and open the builder. Try `sheetPatch` on `build.equipment`. | The builder puts away what does not fit and AC and attacks follow; the server refuses the over-full save; the older hero loads with its extras carried, nothing lost, and a warning; `sheetPatch` cannot change a build's equipment. |
+| 15 | DM effect controls and visibility | From the token card: apply a public preset and a custom secret effect, inspect, remove one, let one run out. Look at both player pages, their logs and the raw event stream. | Apply, inspect, remove and expiry work and are told; players see public names on tokens they can see and their own heroes' effects; a secret effect is never named to a player. |
+| 16 | Monster combat | Run initiative with several monsters and a hero; step Next and Prev. Attack with each Target AC mode. | The attacker follows the monster whose turn it is and keeps the DM's pick through a hero's turn; sheet AC adds effects, a typed base adds effects, a typed final AC is used as typed. |
+| 17 | Environment | Draw a window in the editor and save; switch vision on. Move across a low wall, onto difficult terrain and into a hazard. Lock a door with Shift+click, try it as a player, unlock it. In a dark room with a darkness-only door, compare vision off and on and open the door. | A window lets sight through and stops movement; low walls stop movement; difficult terrain costs double and says so; a hazard tells the DM alone, who can ask for a save; a locked door is refused until unlocked; a darkness-only door is sent only with vision on in the dark, and opens. |
+| 18 | Player critical damage | Attack from the hero panel until a natural 20, then roll Damage twice. Tick Critical hit and roll Damage. | After the natural 20 the next damage doubles the dice only (Battleaxe 1d8+3 rolls 2d8+3), the one after is ordinary, and the hand-ticked critical doubles one roll and switches off. |
+
 At the end run `node --test app/tests/*.test.js` once and record the counts. Stop the server and delete its data folder.
