@@ -64,7 +64,7 @@ The Scene panel walks the DM through an encounter:
 Room checks and room summaries come from the campaign pack (`content/room-checks.json`, `content/room-scenes.json`), so the tabletop itself contains no campaign-specific rooms.
 
 ## Free rules built in
-The official System Reference Document 5.1 ships with the tabletop (`app/catalogs/srd-5.1/`, CC BY 4.0). Everyone sees the PDF under **Rulebooks**, and **Look it up** in the Party tab finds any SRD spell, condition, piece of equipment or magic item by name; the DM can also look up the 317 SRD monsters. No internet needed.
+The official System Reference Document 5.1 ships with the tabletop (`app/catalogs/srd-5.1/`, CC BY 4.0). Everyone sees the PDF under **Rulebooks**, and **Look it up** in the Party tab finds any SRD spell, condition, piece of equipment or magic item by name; the DM can also look up the 317 SRD monsters. No internet needed. The same box finds characters by name (it opens the sheet): players find only their own heroes and their tokens; the DM finds every sheet, every map (it switches to it) and every token on the map on screen (it selects it).
 
 The server also offers the SRD equipment, spells and feats as option lists, together with a campaign's own entries (an optional `content/rules-catalog.json` in the campaign pack) and entries added at the table. No screen uses these lists yet; the file format and the routes are in [docs/rules-catalog.md](docs/rules-catalog.md).
 

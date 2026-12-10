@@ -413,6 +413,8 @@ button:disabled { opacity: .4; cursor: default; }
 #howTo ol { padding-left: 18px; } #howTo li, #howTo p { margin: 4px 0; }
 #lookupQ { width: 100%; font-size: 15px; padding: 7px; } .lk { border-bottom: 1px solid #ffffff14; padding: 3px 0; } .lk summary small { color: var(--dim); } .lk .note-body { font-size: 13px; max-height: 50vh; overflow: auto; }
 .lk-own { border-left: 3px solid var(--acc, #ff8c1a); padding-left: 6px; }
+/* Look it up: sheets, maps and tokens found by name (lookup-index.js) */
+.lk-local { display: flex; flex-direction: column; gap: 3px; margin: 4px 0; } .lk-go { text-align: left; overflow-wrap: anywhere; } .lk-go small { color: var(--dim); }
 
 /* Encounter group tabs */
 #lairGroupTabs { display:flex; flex-wrap:wrap; gap:5px; margin-bottom:8px; }
