@@ -63,7 +63,9 @@ function incapacitated(conds) { return read(conds).any(INCAPACITATING); }
 // near: for an attack, whether the target is within 5 feet (true, false, or null when that is not known).
 // Answers { mode: "adv" | "dis" | null, advantage: [reasons], disadvantage: [reasons], autoFail: reason | null,
 // cannotAct: reason | null, critical: reason | null (a hit is a critical hit), notes: [...], why: plain text or "" }.
-function d20({ kind, ability = null, self = [], target = null, near = null, requested = null } = {}) {
+// extra: more sources of advantage and disadvantage, by reason (the active effects on the roller, engine/effects.js
+// rollEffects): they count and cancel exactly like the conditions' own.
+function d20({ kind, ability = null, self = [], target = null, near = null, requested = null, extra = null } = {}) {
   if (!KINDS.includes(kind)) throw new RangeError("Unsupported roll kind: " + kind);
   const me = read(self), them = target ? read(target) : null;
   const advantage = [], disadvantage = [], notes = [];
@@ -96,6 +98,10 @@ function d20({ kind, ability = null, self = [], target = null, near = null, requ
       if (ability === "dex" && me.has("restrained")) disadvantage.push("restrained");
     }
     disadvantage.push(...ex(3));
+  }
+  if (extra) {
+    for (const r of Array.isArray(extra.advantage) ? extra.advantage : []) if (typeof r === "string" && r) advantage.push(r);
+    for (const r of Array.isArray(extra.disadvantage) ? extra.disadvantage : []) if (typeof r === "string" && r) disadvantage.push(r);
   }
   const chose = requested === "adv" || requested === "dis" ? requested : null;
   const conditional = advantage.length + disadvantage.length > 0;

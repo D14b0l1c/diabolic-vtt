@@ -3211,6 +3211,15 @@
           },
           {
             "$ref": "#/components/schemas/Action_customRemove"
+          },
+          {
+            "$ref": "#/components/schemas/Action_effectApply"
+          },
+          {
+            "$ref": "#/components/schemas/Action_effectRemove"
+          },
+          {
+            "$ref": "#/components/schemas/Action_effectEvent"
           }
         ],
         "discriminator": {
@@ -3285,7 +3294,10 @@
             "progress": "#/components/schemas/Action_progress",
             "customAdd": "#/components/schemas/Action_customAdd",
             "customEdit": "#/components/schemas/Action_customEdit",
-            "customRemove": "#/components/schemas/Action_customRemove"
+            "customRemove": "#/components/schemas/Action_customRemove",
+            "effectApply": "#/components/schemas/Action_effectApply",
+            "effectRemove": "#/components/schemas/Action_effectRemove",
+            "effectEvent": "#/components/schemas/Action_effectEvent"
           }
         }
       },
@@ -4063,11 +4075,24 @@
             "description": "The token the roll is for, when there is no sheet."
           },
           "kind": {
-            "enum": ["attack", "check", "save", "initiative", "death-save"],
+            "enum": [
+              "attack",
+              "check",
+              "save",
+              "initiative",
+              "death-save"
+            ],
             "description": "What the roll is, when the label does not say."
           },
           "ability": {
-            "enum": ["str", "dex", "con", "int", "wis", "cha"],
+            "enum": [
+              "str",
+              "dex",
+              "con",
+              "int",
+              "wis",
+              "cha"
+            ],
             "description": "The ability of a saving throw, when the label does not say."
           },
           "targetId": {
@@ -4195,7 +4220,10 @@
             "type": "string"
           },
           "kind": {
-            "enum": ["check", "save"]
+            "enum": [
+              "check",
+              "save"
+            ]
           }
         },
         "required": [
@@ -5287,6 +5315,219 @@
         ],
         "x-who": "its creator (by who) or DM",
         "x-dm-only": false
+      },
+      "Action_effectApply": {
+        "title": "effectApply",
+        "description": "Puts an active effect on a token: for some rounds of that room's initiative, until an event, or until taken off. Stacking (cumulative, unique, replace) is by target and group; a repeated instanceId changes nothing. Announced in chat (to the DM only for a hidden token or secret).\n\nWho: DM.\n\nReply: 200 `{message}`; 400 unknown token, bad or unsupported effect, conflict, limit; non-DM 403 `DM_REQUIRED`.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "effectApply"
+          },
+          "tokenId": {
+            "type": "string"
+          },
+          "effect": {
+            "type": "object",
+            "description": "An effect definition (engine/effects.js). In play: roll-mode on any roll; add to attack, saves, abilityChecks, initiative, ac or speed; set, minimum or maximum on ac or speed. Limited uses, concentration-end and unequip events are refused.",
+            "required": [
+              "id",
+              "operations"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,119}$"
+              },
+              "name": {
+                "type": "string",
+                "maxLength": 60
+              },
+              "stack": {
+                "enum": [
+                  "cumulative",
+                  "unique",
+                  "replace"
+                ]
+              },
+              "group": {
+                "type": "string"
+              },
+              "duration": {
+                "type": "object",
+                "required": [
+                  "kind"
+                ],
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "permanent",
+                      "rounds",
+                      "event"
+                    ]
+                  },
+                  "rounds": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 10000
+                  },
+                  "event": {
+                    "enum": [
+                      "short-rest",
+                      "long-rest",
+                      "encounter-end",
+                      "death",
+                      "campaign-end",
+                      "dismiss"
+                    ]
+                  }
+                }
+              },
+              "removeOn": {
+                "type": "array",
+                "items": {
+                  "enum": [
+                    "short-rest",
+                    "long-rest",
+                    "encounter-end",
+                    "death",
+                    "campaign-end",
+                    "dismiss"
+                  ]
+                }
+              },
+              "operations": {
+                "type": "array",
+                "maxItems": 32,
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "kind"
+                  ],
+                  "properties": {
+                    "kind": {
+                      "enum": [
+                        "add",
+                        "set",
+                        "minimum",
+                        "maximum",
+                        "roll-mode"
+                      ]
+                    },
+                    "stat": {
+                      "enum": [
+                        "attack",
+                        "saves",
+                        "abilityChecks",
+                        "initiative",
+                        "ac",
+                        "speed"
+                      ]
+                    },
+                    "value": {
+                      "type": "integer"
+                    },
+                    "roll": {
+                      "enum": [
+                        "attack",
+                        "check",
+                        "save",
+                        "initiative",
+                        "death-save"
+                      ]
+                    },
+                    "mode": {
+                      "enum": [
+                        "advantage",
+                        "disadvantage"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "sourceId": {
+            "type": "string",
+            "description": "The token the effect comes from."
+          },
+          "instanceId": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,119}$"
+          },
+          "secret": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "type",
+          "tokenId",
+          "effect"
+        ],
+        "x-who": "DM",
+        "x-dm-only": true
+      },
+      "Action_effectRemove": {
+        "title": "effectRemove",
+        "description": "Takes an active effect off; the reason is said and kept.\n\nWho: DM.\n\nReply: 204; 200 `{message}` if it had already ended; non-DM 403 `DM_REQUIRED`.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "effectRemove"
+          },
+          "instanceId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "instanceId"
+        ],
+        "x-who": "DM",
+        "x-dm-only": true
+      },
+      "Action_effectEvent": {
+        "title": "effectEvent",
+        "description": "Ends the effects on one token that end on a short rest, long rest, death or the end of a fight.\n\nWho: DM.\n\nReply: 200 `{message}`; 400 unknown token or event; non-DM 403 `DM_REQUIRED`.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "effectEvent"
+          },
+          "tokenId": {
+            "type": "string"
+          },
+          "event": {
+            "enum": [
+              "short-rest",
+              "long-rest",
+              "death",
+              "encounter-end"
+            ]
+          }
+        },
+        "required": [
+          "type",
+          "tokenId",
+          "event"
+        ],
+        "x-who": "DM",
+        "x-dm-only": true
       }
     },
     "responses": {

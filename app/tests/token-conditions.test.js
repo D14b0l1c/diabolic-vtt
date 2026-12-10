@@ -188,7 +188,8 @@ test("the DM's requests and monster attacks are rolled under the conditions of b
   const attack = async (extra = {}) => { await f.dm({ type: "monsterCombatRoll", map: HALL, tokenId: f.token("Banshee").id, sheetId: "hero-00b", ...extra }); await f.sync(f.watcher); return f.watcher.state().monsterCombatRolls.at(-1); };
   await conds(f, "Banshee", ["poisoned"]);
   assert.deepEqual(await attack().then(r => [r.attack.adv, r.why]), ["dis", "disadvantage: poisoned"]);
-  assert.equal(lastRoll(f).why, "disadvantage: poisoned", "the DM's chat line says it too");
+  // the attack's own line: a hit is followed by a damage line, which has no reason of its own
+  assert.equal(rolls(f).filter(e => / vs Hero B /.test(e.label)).at(-1).why, "disadvantage: poisoned", "the DM's chat line says it too");
   await conds(f, "Hero B", ["restrained"]);
   assert.deepEqual(await attack().then(r => [r.attack.adv, r.why]), [null, "straight roll: advantage (target restrained) and disadvantage (poisoned) cancel"]);
   await conds(f, "Banshee", []);

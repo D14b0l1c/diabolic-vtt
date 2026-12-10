@@ -11,6 +11,8 @@ function int(v,min,max){if(!Number.isInteger(v)||v<min||v>max)throw new RangeErr
 function choice(v,allowed){if(!allowed.includes(v))throw new RangeError("Unsupported value: "+v);return v;}
 function list(v,max=32){if(!Array.isArray(v)||v.length>max)throw new TypeError("Invalid list");return v;}
 function record(v){if(!v||typeof v!=="object"||Array.isArray(v))throw new TypeError("Invalid record");return v;}
+// A display name: plain text, 1 to 60 characters, no control characters or angle brackets.
+function label(v){if(typeof v!=="string")throw new TypeError("Invalid name");const s=v.replace(/[\u0000-\u001f\u007f<>]/g,"").trim();if(!s||s.length>60)throw new RangeError("Invalid name");return s;}
 function normalizeOperation(o){
  record(o);
  switch(o.kind){
@@ -31,22 +33,44 @@ function normalizeDefinition(d){
  const resource=d.resource==null?null:{max:int(d.resource.max,1,1000),recovery:choice(d.resource.recovery,["short-rest","long-rest","encounter-end","never"])};
  const operations=list(d.operations).map(normalizeOperation);
  if(!operations.length)throw new RangeError("No effect operations");
- return {id:id(d.id),stack,group:id(d.group??d.id),duration:normalizedDuration,removeOn:[...new Set(list(d.removeOn??[]).map(x=>choice(x,EVENTS)))],operations,resource};
+ return {id:id(d.id),...(d.name==null?{}:{name:label(d.name)}),stack,group:id(d.group??d.id),duration:normalizedDuration,removeOn:[...new Set(list(d.removeOn??[]).map(x=>choice(x,EVENTS)))],operations,resource};
 }
 function createLedger(){return {version:1,effects:[],seen:[]};}
-function applyEffect(ledger,definition,{instanceId,targetId,sourceId,round=0}){
- const d=normalizeDefinition(definition);
- id(instanceId);id(targetId);id(sourceId);int(round,0,100000000);
- if(ledger.seen.includes(instanceId))return {ledger,status:"duplicate"};
- const matches=e=>e.targetId===targetId&&e.definition.group===d.group;
- if(d.stack==="unique"&&ledger.effects.some(matches))return {ledger:{...ledger,seen:[...ledger.seen,instanceId]},status:"blocked"};
- const effects=d.stack==="replace"?ledger.effects.filter(e=>!matches(e)):[...ledger.effects];
- effects.push({instanceId,targetId,sourceId,definition:d,expiresAt:d.duration.kind==="rounds"?round+d.duration.rounds:null,remaining:d.resource?.max??null});
- return {ledger:{version:1,effects,seen:[...ledger.seen,instanceId]},status:"applied"};
+// clock (optional): which round counter the instance counts on (the server keeps one per room); advanceRound with that clock
+// expires it. note (optional): display data kept with the instance, { source, target } names (for when either is gone) and
+// secret (announced to the DM only). replaced: the instances a "replace" application took off.
+function normalizeNote(n){
+ record(n);const out={};
+ if(n.source!=null)out.source=label(n.source);
+ if(n.target!=null)out.target=label(n.target);
+ if(n.secret!=null){if(typeof n.secret!=="boolean")throw new TypeError("Invalid note");if(n.secret)out.secret=true;}
+ return out;
 }
-function advanceRound(ledger,round){
- int(round,0,100000000);
- return {...ledger,effects:ledger.effects.filter(e=>e.expiresAt===null||round<e.expiresAt)};
+function applyEffect(ledger,definition,{instanceId,targetId,sourceId,round=0,clock,note}){
+ const d=normalizeDefinition(definition);
+ id(instanceId);id(targetId);id(sourceId);int(round,0,100000000);if(clock!=null)id(clock);
+ const extra={...(clock!=null?{clock,appliedAt:round}:{}),...(note!=null?{note:normalizeNote(note)}:{})};
+ if(ledger.seen.includes(instanceId))return {ledger,status:"duplicate",replaced:[]};
+ const matches=e=>e.targetId===targetId&&e.definition.group===d.group;
+ if(d.stack==="unique"&&ledger.effects.some(matches))return {ledger:{...ledger,seen:[...ledger.seen,instanceId]},status:"blocked",replaced:[]};
+ const replaced=d.stack==="replace"?ledger.effects.filter(matches):[];
+ const effects=ledger.effects.filter(e=>!replaced.includes(e));
+ effects.push({instanceId,targetId,sourceId,definition:d,expiresAt:d.duration.kind==="rounds"?round+d.duration.rounds:null,remaining:d.resource?.max??null,...extra});
+ return {ledger:{version:1,effects,seen:[...ledger.seen,instanceId]},status:"applied",replaced};
+}
+// clock (optional): only the instances counting on that clock; without it, every instance (as before clocks existed).
+function advanceRound(ledger,round,clock){
+ int(round,0,100000000);if(clock!=null)id(clock);
+ return {...ledger,effects:ledger.effects.filter(e=>e.expiresAt===null||(clock!=null&&e.clock!==clock)||round<e.expiresAt)};
+}
+// Moves an instance to another clock, keeping the rounds it has left: the creature it is on went to another room.
+// fromRound: the old clock's round now; round: the new clock's round now.
+function rebase(ledger,instanceId,{clock,round,fromRound}){
+ id(instanceId);id(clock);int(round,0,100000000);int(fromRound,0,100000000);
+ return {...ledger,effects:ledger.effects.map(e=>{
+  if(e.instanceId!==instanceId||e.clock===clock)return e;
+  return {...e,clock,...(e.expiresAt===null?{}:{expiresAt:round+Math.max(0,e.expiresAt-fromRound)})};
+ })};
 }
 function processEvent(ledger,{event,targetId,sourceId}){
  choice(event,EVENTS);id(targetId);if(sourceId!=null)id(sourceId);
@@ -87,4 +111,57 @@ function summarizeEffects(ledger,targetId){
  for(const k of Object.keys(minimums))if(minimums[k]>(maximums[k]??Infinity))throw new RangeError("Conflicting bounds");
  return {additions,minimums,maximums,fixed,rollModes:Object.fromEntries(Object.entries(rolls).map(([k,v])=>[k,v.size===2?"normal":[...v][0]])),defenses:Object.fromEntries(Object.entries(defenses).map(([k,v])=>[k,[...v].sort()])),grants,limited};
 }
-module.exports={createLedger,normalizeDefinition,applyEffect,advanceRound,processEvent,removeEffect,spendUse,summarizeEffects};
+// add, then set, then minimum and maximum: a stat's value under a summary.
+function applyStat(summary,stat,value){
+ const n=v=>Number.isFinite(v)?v:0;
+ let v=value+n(summary.additions[stat]);
+ if(Object.hasOwn(summary.fixed,stat))v=summary.fixed[stat];
+ if(Object.hasOwn(summary.minimums,stat))v=Math.max(v,summary.minimums[stat]);
+ if(Object.hasOwn(summary.maximums,stat))v=Math.min(v,summary.maximums[stat]);
+ return v;
+}
+// What a target's passive effects do to one d20 roll, by name, for the plain-words reason a roll shows.
+// kind: attack, check, save, initiative (a Dexterity check: check and ability-check effects count too) or death-save (a saving
+// throw: save effects count too). Answers { advantage: [names], disadvantage: [names], bonus, parts: [{ name, value }] }.
+// Names are each definition's name, else its id. Resource-limited instances are not passive and count for nothing.
+const ROLL_STATS={attack:["attack"],check:["abilityChecks"],save:["saves"],initiative:["abilityChecks","initiative"],"death-save":["saves"]};
+const ROLL_MODES={attack:["attack"],check:["check"],save:["save"],initiative:["check","initiative"],"death-save":["save","death-save"]};
+function rollEffects(ledger,targetId,kind){
+ id(targetId);const stats=ROLL_STATS[kind],modes=ROLL_MODES[kind];
+ if(!stats)throw new RangeError("Unsupported roll kind: "+kind);
+ const advantage=[],disadvantage=[],parts=[];
+ for(const e of ledger.effects.filter(e=>e.targetId===targetId&&!e.definition.resource)){
+  const name=e.definition.name||e.definition.id;let add=0;
+  for(const o of e.definition.operations){
+   if(o.kind==="roll-mode"&&modes.includes(o.roll))(o.mode==="advantage"?advantage:disadvantage).push(name);
+   else if(o.kind==="add"&&stats.includes(o.stat))add+=o.value;
+  }
+  if(add)parts.push({name,value:add});
+ }
+ const uniq=a=>[...new Set(a)];
+ return {advantage:uniq(advantage),disadvantage:uniq(disadvantage),bonus:parts.reduce((t,p)=>t+p.value,0),parts};
+}
+// A saved ledger read back: every instance checked the way applyEffect checks a new one. An instance that fails is left out
+// and named in dropped; nothing else is changed. Answers { ledger, dropped: [reasons] }.
+function restoreLedger(raw){
+ const dropped=[];
+ if(!raw||typeof raw!=="object"||Array.isArray(raw))return {ledger:createLedger(),dropped:raw==null?[]:["the ledger is not a record"]};
+ const seen=Array.isArray(raw.seen)?[...new Set(raw.seen.filter(s=>typeof s==="string"&&token.test(s)))]:[];
+ const effects=[];
+ for(const [i,e] of (Array.isArray(raw.effects)?raw.effects:[]).entries()){
+  try{
+   record(e);const definition=normalizeDefinition(e.definition);
+   id(e.instanceId);id(e.targetId);id(e.sourceId);
+   if(effects.some(x=>x.instanceId===e.instanceId))throw new RangeError("Repeated instance");
+   const expiresAt=e.expiresAt===null?null:int(e.expiresAt,0,100010000);
+   if((definition.duration.kind==="rounds")!==(expiresAt!==null))throw new RangeError("Expiry does not match the duration");
+   const remaining=definition.resource?int(e.remaining,0,definition.resource.max):null;
+   const out={instanceId:e.instanceId,targetId:e.targetId,sourceId:e.sourceId,definition,expiresAt,remaining};
+   if(e.clock!=null){out.clock=id(e.clock);out.appliedAt=int(e.appliedAt,0,100000000);}
+   if(e.note!=null)out.note=normalizeNote(e.note);
+   effects.push(out);if(!seen.includes(out.instanceId))seen.push(out.instanceId);
+  }catch(err){dropped.push("effect "+(i+1)+": "+err.message);}
+ }
+ return {ledger:{version:1,effects,seen},dropped};
+}
+module.exports={createLedger,normalizeDefinition,applyEffect,advanceRound,rebase,processEvent,removeEffect,spendUse,summarizeEffects,applyStat,rollEffects,restoreLedger,EVENTS,STATS,ROLLS};

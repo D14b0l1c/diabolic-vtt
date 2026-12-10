@@ -14,7 +14,7 @@ const MapGrid = require("./engine/map-grid.js");
 const Movement = require("./engine/movement.js");
 const Terrain = require("./engine/terrain.js");
 const TerrainCost = require("./engine/terrain-cost.js");
-const combatMovement = require("./engine/combat-movement.js").create();
+const combatMovement = require("./engine/combat-movement.js").create({ baseSpeed: (t, own) => effectSpeed(t, own) }); // speed under active effects (effectSpeed)
 const DoorInteraction = require("./engine/door-interaction.js");
 const GridStyle = require("./client/grid-style.js");
 const BuildSheet = require("./engine/build-sheet.js");
@@ -29,6 +29,7 @@ const RoomLightState = require("./engine/room-light-state.js");
 const DarknessDoors = require("./engine/darkness-doors.js");
 const LairExitSeal = require("./engine/lair-exit-seal.js");
 const Conditions = require("./engine/conditions-2014.js");
+const Effects = require("./engine/effects.js");
 const RevealAreas = require("./engine/reveal-areas.js");
 const MapPins = require("./engine/map-pins.js");
 const MapDrawings = require("./engine/map-drawings.js");
@@ -391,6 +392,24 @@ for (const room of catalog().maps) {
 state.roomLightState=RoomLightState.cleanStored(state.roomLightState);
 state.darknessDoorState=Object.fromEntries(Object.entries(state.darknessDoorState||{}).filter(([url])=>validMap(url)));
 state.liftedExitSeals=Object.fromEntries(Object.entries(state.liftedExitSeals||{}).filter(([url,v])=>v===true&&validMap(url)));
+// Active effects (engine/effects.js, effectApply): state.effects, there only once an effect has been put on. Each saved
+// instance is checked the way a new one is; what fails is left out and said. A save from before this has none.
+if (state.effects !== undefined) {
+  const raw = state.effects, str = (v, n) => String(v ?? "").replace(/[<>]/g, "").slice(0, n);
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) { warn("Saved effects could not be used and were left out."); delete state.effects; }
+  else {
+    const { ledger, dropped } = effectsEngine().restoreLedger(raw.ledger);
+    if (dropped.length) warn("Saved effects: " + dropped.length + " could not be used and were left out. " + dropped.slice(0, 5).join("; "));
+    const clocks = {}, given = raw.clocks && typeof raw.clocks === "object" && !Array.isArray(raw.clocks) ? raw.clocks : {};
+    for (const [id, c] of Object.entries(given))
+      if (/^room-[0-9a-f]{24}$/.test(id) && c && typeof c.map === "string" && Number.isSafeInteger(c.clock) && c.clock >= 0 && c.clock <= 100000000)
+        clocks[id] = { map: c.map, clock: c.clock, ...(Number.isSafeInteger(c.round) && c.round >= 1 ? { round: c.round } : {}) };
+    const ended = (Array.isArray(raw.ended) ? raw.ended : []).filter(x => x && typeof x === "object" && typeof x.name === "string" && typeof x.reason === "string").slice(-50)
+      .map(x => ({ instanceId: str(x.instanceId, 120), name: str(x.name, 60), target: str(x.target, 60), source: str(x.source, 60), duration: str(x.duration, 80), reason: str(x.reason, 120), at: Number.isFinite(x.at) ? x.at : 0 }));
+    state.effects = { ledger, clocks, ended };
+    if (!ledger.effects.length && !ended.length) delete state.effects;
+  }
+}
 }
 adoptStored(loadState(), m => console.warn(m));
 function validMap(u) { return catalog().maps.some(m => m.url === u); }
@@ -1265,14 +1284,15 @@ function viewFor(c, sight = sightFor(c)) {
   // a private group chat is its members' business: each screen is sent only the groups its own name is in
   const base = { map: state.map, sheets: c.dm ? state.sheets : playerSheets(sight), grid: state.grid, gridStyle: state.gridStyle, groups: state.groups.filter(g => g && Array.isArray(g.members) && g.members.includes(c.name)), teams: teamsView(), ...carriedLightsFor(c), ...pinsFor(c, sight), ...drawingsFor(c, sight) };
   if (c.dm) return { ...base, ...visionOnView(), ...(Object.keys(state.darknessDoorState||{}).length?{darknessDoorState:state.darknessDoorState}:{}), ...(Object.keys(state.liftedExitSeals||{}).length?{liftedExitSeals:state.liftedExitSeals}:{}), ...(Object.keys(state.roomLightState||{}).length?{roomLightState:state.roomLightState}:{}), revealAreas: state.revealAreas, tokens: state.tokens, init: state.init, progress: state.progress, campaign: { ...state.campaign, partyL: partyL(), L: monsterL() },
-    expedition: state.expedition, sent: state.sent || [], fought: state.fought || {}, visits: state.visits, encounterRolls: state.encounterRolls, monsterCombatRolls: state.monsterCombatRolls };
+    expedition: state.expedition, sent: state.sent || [], fought: state.fought || {}, visits: state.visits, encounterRolls: state.encounterRolls, monsterCombatRolls: state.monsterCombatRolls,
+    ...(typeof effectsView === "function" ? effectsView(c) : {}) };
   const tokens = state.tokens.filter(t => !t.hidden && !(sight && sight.unseen.has(t.id))).map(t => isMonster(t) ? { ...t, hp: undefined, hpMax: undefined, ...(t.hpMax && t.hp <= 0 ? { down: true } : {}) } : t);
   const init = {};
   for (const [m, it] of Object.entries(state.init)) init[m] = playerInit(it, sight ? sight.seen.get(m) : undefined);
   // sight: where vision is applied to this screen's room, the shape of what it sees there. Without it everything is shown, as ever.
   // explored: with it, the squares its hero (or the table) has seen there before.
   return { ...base, ...playerDoorsFor(c), ...(typeof playerLightsFor==="function"?playerLightsFor(c):{}), tokens, init, ...(sight && sight.at ? { sight: sightShapeFor(...sight.at), explored: exploredFor(...sight.at) } : {}), encounterRolls: state.encounterRolls.filter(r => r.owner === c.name && r.status === "pending" && state.sheets.some(sh => sh.id === r.sheetId && sh.owner === c.name && sh.room === r.map)).map(({id,label,sheetId,expr,adv})=>({id,label,sheetId,expr,adv})), campaign: typeof playerCampaign === "function" ? playerCampaign() : { round: state.campaign.round }, ...(typeof journalFor === "function" ? journalFor(c) : {}),
-    expedition: playerExpedition(), sent: (state.sent || []).map(({ key, lair, heroes }) => ({ key, lair, heroes })) };
+    expedition: playerExpedition(), sent: (state.sent || []).map(({ key, lair, heroes }) => ({ key, lair, heroes })), ...(typeof effectsView === "function" ? effectsView(c) : {}) };
 }
 function send(c, msg) { c.res.write(`data: ${JSON.stringify(msg)}\n\n`); }
 function broadcast(msg, dmOnly) { for (const c of clients) if (!dmOnly || c.dm) send(c, msg); }
@@ -1504,11 +1524,18 @@ function withinFive(a, b) {
     return Math.max(Math.abs(a.x - b.x) * g.width, Math.abs(a.y - b.y) * g.height) - half(a) - half(b) <= sq / 2 + 1e-6;
   } catch { return null; }
 }
-// a d20 roll under the conditions of the token rolling and, for an attack, of its target
+// a d20 roll under the conditions of the token rolling and, for an attack, of its target, and under the roller's active effects
+// (effectRoll): their advantage and disadvantage count with the conditions', and bonus is what they add to the roll
 function conditionRoll(kind, ability, self, target, requested) {
-  return conditionsEngine().d20({ kind, ability, self: self ? self.conds : [], target: target ? target.conds || [] : null,
-    near: self && target ? withinFive(self, target) : null, requested });
+  const fx = self ? effectRoll(kind, self) : null, tag = n => "effect " + n;
+  const rules = conditionsEngine().d20({ kind, ability, self: self ? self.conds : [], target: target ? target.conds || [] : null,
+    near: self && target ? withinFive(self, target) : null, requested, extra: fx ? { advantage: fx.advantage.map(tag), disadvantage: fx.disadvantage.map(tag) } : null });
+  rules.bonus = fx ? fx.bonus : 0;
+  if (fx && fx.parts.length) rules.why = [rules.why, fx.parts.map(p => effectSign(p.value) + " " + tag(p.name)).join(", ")].filter(Boolean).join("; ");
+  return rules;
 }
+// a roll's dice with what effects add to it ("1d20+5" and +1: "1d20+5+1")
+const withBonus = (expr, bonus) => bonus ? String(expr) + effectSign(bonus) : expr;
 // a d20 and flat modifiers only ("1d20+5", "d20-1"): the rolls conditions change
 const singleD20 = expr => /^[+]?(1)?d20([+-]\d{1,3})*$/.test(String(expr).replace(/\s/g, "").toLowerCase());
 // Who a "roll" is for and what it is, so the conditions apply even when a screen sends only the dice and the label.
@@ -1542,7 +1569,7 @@ function initiativeDie(t) {
 }
 // ask: the DM asked the players to roll. A hero whose token the players can see then waits for its player (pending, no value yet).
 function initEntry(t, ask) {
-  const mod = tokenInitMod(t);
+  const mod = tokenInitMod(t) + effectInitBonus(t); // what active effects add to initiative is part of the modifier shown
   // a hidden NPC or monster with a sheet is rolled in secret, like any other hidden monster
   const sh = t.sheetId && state.sheets.find(s => s.id === t.sheetId), secret = t.hidden && sh && sh.role;
   const pending = !!ask && !!sh && !sh.role && !t.hidden, rolled = pending ? null : initiativeDie(t), r = rolled && rolled.die;
@@ -1672,6 +1699,203 @@ function playerTerrainMessage(t,to,who) {
   }catch{return null;}
 }
 
+// ---------- active effects in play (engine/effects.js) ----------
+// The DM puts effects on tokens (effectApply): a definition checked by engine/effects.js, on one target, from a source, for a
+// number of rounds, until an event, or until taken off. They live in one ledger, state.effects, which is saved with the game
+// only once an effect has been put on: a game without one is saved exactly as before. Players cannot put effects on anything
+// or take them off (DM_ACTIONS); they are sent the effects on their own heroes and companions.
+// - Target: a token with a sheet is targeted through its sheet ("sheet:<id>"), so the effect stays with a hero whose token is
+//   put down again; any other token by its own id ("token:<id>"). A target that leaves the game takes its effects with it.
+// - Rounds: each room has its own round counter (state.effects.clocks). It moves on when that room's initiative tracker
+//   reaches a round it has not reached before, so split parties each count their own fight. An effect counts on the room its
+//   target stands in; a target that changes room keeps the rounds it has left.
+// - Rolls: an effect's advantage and disadvantage join the conditions' (conditionRoll) and cancel with them under the 2014
+//   rules; its additions are added to the roll. The chat line says why. AC and speed are worked out the same way.
+// - Ends: its rounds are up, an event (the fight ends, a long rest, the DM's effectEvent), another of its group replaces it,
+//   the DM takes it off, its target leaves the game. Every end is said in chat and kept in state.effects.ended for the DM.
+function effectsEngine() { return typeof Effects !== "undefined" ? Effects : require("./engine/effects.js"); }
+const EFFECT_LIMIT = 300, EFFECT_ENDED = 50, EFFECT_SEEN = 2000, EFFECT_ID = /^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,119}$/;
+// What the tabletop applies in play. Anything else is refused when the effect is put on, so nothing sits on a token doing nothing.
+const EFFECT_LIVE = { add: ["attack", "saves", "abilityChecks", "initiative", "ac", "speed"], bound: ["ac", "speed"],
+  events: ["short-rest", "long-rest", "encounter-end", "death", "campaign-end", "dismiss"] };
+const EFFECT_EVENT_WORDS = { "short-rest": "a short rest", "long-rest": "a long rest", "encounter-end": "the end of the fight", death: "death",
+  "campaign-end": "the end of the campaign", dismiss: "the DM takes it off", "concentration-end": "the end of concentration", unequip: "unequipping" };
+function effectTarget(t) { return !t ? null : typeof t.sheetId === "string" && t.sheetId ? "sheet:" + t.sheetId : "token:" + t.id; }
+function effectToken(target) {
+  if (target.startsWith("sheet:")) return sheetToken(state.sheets.find(s => s.id === target.slice(6)));
+  return state.tokens.find(t => t.id === target.slice(6)) || null;
+}
+function effectTargetKnown(target) { return target.startsWith("sheet:") ? state.sheets.some(s => s.id === target.slice(6)) : state.tokens.some(t => t.id === target.slice(6)); }
+const effectName = e => e.definition.name || e.definition.id;
+function effectsOn(t) { const k = effectTarget(t); return state.effects && k ? state.effects.ledger.effects.filter(e => e.targetId === k) : []; }
+const effectSign = n => (n >= 0 ? "+" : "") + n;
+// A stat (ac, speed) of a token under its effects: add, then set, then minimum and maximum. names: the effects that touch it.
+function effectStat(t, stat, base) {
+  const on = effectsOn(t).filter(e => !e.definition.resource && e.definition.operations.some(o => o.stat === stat));
+  if (!on.length) return { value: base, names: [] };
+  try {
+    const value = effectsEngine().applyStat(effectsEngine().summarizeEffects({ version: 1, effects: on, seen: [] }, on[0].targetId), stat, base);
+    return { value, names: on.map(effectName) };
+  } catch { return { value: base, names: [] }; } // conflicting values are refused when put on; a saved game can still hold them
+}
+// What a token's effects do to one d20 roll (effects.js rollEffects), or null when it has none.
+function effectRoll(kind, t) {
+  const on = t ? effectsOn(t) : [];
+  return on.length ? effectsEngine().rollEffects({ version: 1, effects: on, seen: [] }, on[0].targetId, kind) : null;
+}
+const effectInitBonus = t => { const fx = effectRoll("initiative", t); return fx ? fx.bonus : 0; };
+// A token's speed before and after its conditions, with the reasons (the move check; combat movement asks effectSpeed).
+function effectSpeed(t, own) { return Math.max(0, effectStat(t, "speed", own).value); }
+function tokenSpeed(t) {
+  const sh = t.sheetId && state.sheets.find(s => s.id === t.sheetId), own = sh && Number.isFinite(sh.speed) && sh.speed >= 0 && sh.speed <= 200 ? sh.speed : 30;
+  const fx = effectStat(t, "speed", own), s = conditionsEngine().speed(t.conds, Math.max(0, fx.value));
+  return s.speed === 0 && !s.reasons.length ? { speed: 0, reasons: fx.names.map(n => "effect " + n) } : s;
+}
+// Each room counts its own rounds. The id an effect keeps is made from the room's address (an address is no ledger id).
+function effectClockId(map) { return "room-" + crypto.createHash("sha256").update(String(map)).digest("hex").slice(0, 24); }
+function effectClock(map) { const c = state.effects && state.effects.clocks[effectClockId(map)]; return c ? c.clock : 0; }
+function effectRoundsLeft(e) { const c = state.effects && state.effects.clocks[e.clock]; return e.expiresAt === null ? null : Math.max(0, e.expiresAt - (c ? c.clock : 0)); }
+function effectDuration(e) {
+  const d = e.definition.duration;
+  if (d.kind === "rounds") return d.rounds + (d.rounds === 1 ? " round" : " rounds");
+  if (d.kind === "event") return "until " + EFFECT_EVENT_WORDS[d.event];
+  return "until taken off";
+}
+// One line about an effect: to everyone when its target's token is on the map for all to see (and only to the screens that
+// can see it), to the DM alone when the token is hidden or the effect was put on in secret.
+function effectSay(e, text) {
+  const t = effectToken(e.targetId);
+  if (!t || t.hidden || (e.note && e.note.secret)) chat({ sys: true, secret: true, text: "🔒 " + text });
+  else chat({ sys: true, text }, { parts: [[[t.id]]] });
+}
+// Effects that have ended: said, and kept (the newest EFFECT_ENDED) with the reason for the DM.
+function effectsEnded(gone, reason) {
+  const fx = state.effects; if (!fx) return;
+  for (const e of gone) {
+    const why = typeof reason === "function" ? reason(e) : reason, t = effectToken(e.targetId);
+    const target = t ? t.name : (e.note && e.note.target) || "a token that has left";
+    fx.ended.push({ instanceId: e.instanceId, name: effectName(e), target, source: (e.note && e.note.source) || "the DM", duration: effectDuration(e), reason: why, at: Date.now() });
+    effectSay(e, `${effectName(e)} on ${target} has ended: ${why}.`);
+  }
+  fx.ended = fx.ended.slice(-EFFECT_ENDED);
+}
+function effectDrop(gone, reason) {
+  if (!gone.length) return;
+  const ids = new Set(gone.map(e => e.instanceId)), fx = state.effects;
+  fx.ledger = { ...fx.ledger, effects: fx.ledger.effects.filter(e => !ids.has(e.instanceId)) };
+  effectsEnded(gone, reason);
+}
+// An event for some targets (ledger ids): every effect it ends goes, with the reason. Answers how many ended.
+function effectEvent(event, targets, reason) {
+  const fx = state.effects; if (!fx) return 0;
+  const before = fx.ledger.effects; let l = fx.ledger;
+  for (const k of new Set(targets.filter(Boolean))) l = effectsEngine().processEvent(l, { event, targetId: k });
+  const kept = new Set(l.effects.map(e => e.instanceId)), gone = before.filter(e => !kept.has(e.instanceId));
+  fx.ledger = l; effectsEnded(gone, reason); return gone.length;
+}
+// After every action (act): effects follow their targets to other rooms, leave with them, and count the rounds.
+function effectsTick() {
+  const fx = state.effects; if (!fx) return;
+  const E = effectsEngine(), clockOf = map => fx.clocks[effectClockId(map)] || (fx.clocks[effectClockId(map)] = { map, clock: 0 });
+  effectDrop(fx.ledger.effects.filter(e => !effectTargetKnown(e.targetId)), "its target left the game");
+  for (const e of fx.ledger.effects) {
+    const t = effectToken(e.targetId);
+    if (!t || e.clock === undefined || e.clock === effectClockId(t.map) || typeof t.map !== "string") continue;
+    const from = fx.clocks[e.clock];
+    fx.ledger = E.rebase(fx.ledger, e.instanceId, { clock: effectClockId(t.map), round: clockOf(t.map).clock, fromRound: from ? from.clock : 0 });
+  }
+  for (const [map, it] of Object.entries(state.init || {})) {
+    const c = clockOf(map), round = Number.isSafeInteger(it.round) && it.round >= 1 ? it.round : 1;
+    if (c.round === undefined) { c.round = round; continue; } // a new fight: its first round is no new round for effects put on before it
+    if (round <= c.round) continue; // the DM stepping back and forward again does not count a round twice
+    c.clock += round - c.round; c.round = round;
+    const before = fx.ledger.effects;
+    fx.ledger = E.advanceRound(fx.ledger, c.clock, effectClockId(map));
+    const kept = new Set(fx.ledger.effects.map(e => e.instanceId));
+    effectsEnded(before.filter(e => !kept.has(e.instanceId)), e => effectDuration(e) + (e.definition.duration.rounds === 1 ? " is" : " are") + " up");
+  }
+  for (const [id, c] of Object.entries(fx.clocks)) {
+    if (!state.init[c.map]) delete c.round;
+    if (c.round === undefined && !fx.ledger.effects.some(e => e.clock === id)) delete fx.clocks[id];
+  }
+  fx.ledger = { ...fx.ledger, seen: fx.ledger.seen.slice(-EFFECT_SEEN) };
+  if (!fx.ledger.effects.length && !fx.ended.length) delete state.effects;
+}
+// A fight starts (initRoll, initAsk): its first round is round 1 again for the room's counter.
+function effectsNewFight(map) { const c = state.effects && state.effects.clocks[effectClockId(map)]; if (c) delete c.round; }
+// The words that refuse a definition the tabletop cannot run in play, or null.
+function effectNotLive(d) {
+  if (d.resource) return "Effects with limited uses are not run by the tabletop yet.";
+  for (const ev of [...d.removeOn, ...(d.duration.kind === "event" ? [d.duration.event] : [])])
+    if (!EFFECT_LIVE.events.includes(ev)) return `The tabletop does not end effects on ${EFFECT_EVENT_WORDS[ev]} yet.`;
+  for (const o of d.operations) {
+    if (o.kind === "roll-mode") continue;
+    if (o.kind === "add" && EFFECT_LIVE.add.includes(o.stat)) continue;
+    if (["set", "minimum", "maximum"].includes(o.kind) && EFFECT_LIVE.bound.includes(o.stat)) continue;
+    return `The tabletop does not apply "${o.kind}${o.stat ? " " + o.stat : o.damage ? " " + o.damage : o.category ? " " + o.category : ""}" in play yet. ` +
+      "It applies advantage and disadvantage, additions to attack rolls, saving throws, ability checks and initiative, and AC and speed.";
+  }
+  return null;
+}
+// effectApply: a token, a definition, an optional source token, an optional instance id (a repeated request with the same id
+// changes nothing) and secret. Answers the words for the DM.
+function effectApply(t, a) {
+  const E = effectsEngine(), target = effectTarget(t);
+  if (!EFFECT_ID.test(target)) throw Error(`${t.name || "This token"} cannot hold effects: its id is not one the effects ledger can keep. Make the sheet or token again.`);
+  let d; try { d = E.normalizeDefinition(a.effect); } catch (e) { throw Error("That is not an effect the tabletop can use: " + e.message + "."); }
+  const off = effectNotLive(d); if (off) throw Error(off);
+  const src = a.sourceId == null || a.sourceId === "" ? null : state.tokens.find(s => s.id === a.sourceId);
+  if (a.sourceId != null && a.sourceId !== "" && !src) throw Error("The source token is no longer on the map.");
+  const sourceId = src ? effectTarget(src) : "dm";
+  if (!EFFECT_ID.test(sourceId)) throw Error("The source token's id is not one the effects ledger can keep.");
+  const instanceId = a.instanceId == null || a.instanceId === "" ? "fx-" + crypto.randomUUID() : a.instanceId;
+  if (typeof instanceId !== "string" || !EFFECT_ID.test(instanceId)) throw Error("An effect's instance id is 1 to 120 letters, digits, '.', '_', ':' or '-'.");
+  const fx = state.effects || { ledger: E.createLedger(), clocks: {}, ended: [] };
+  if (fx.ledger.effects.length >= EFFECT_LIMIT) throw Error(`The game holds ${EFFECT_LIMIT} active effects at most. Take some off first.`);
+  const clock = effectClockId(t.map), c = fx.clocks[clock], name = d.name || d.id;
+  const note = { target: String(t.name || "").replace(/[<>]/g, "").trim().slice(0, 60) || null, source: src ? String(src.name || "").replace(/[<>]/g, "").trim().slice(0, 60) || null : null, secret: a.secret === true };
+  const r = E.applyEffect(fx.ledger, d, { instanceId, targetId: target, sourceId, round: c ? c.clock : 0, clock, note });
+  if (r.status === "duplicate") return `That effect (${instanceId}) was already put on: nothing changed.`;
+  if (r.status === "applied") {
+    try { E.summarizeEffects(r.ledger, target); } catch (e) { throw Error(`${name} cannot go on ${t.name}: it conflicts with an effect already there (${e.message}).`); }
+  }
+  state.effects = fx; fx.clocks[clock] = c || { map: t.map, clock: 0 }; fx.ledger = r.ledger;
+  if (r.status === "blocked") return `${t.name} already has an effect of the group "${d.group}", which does not stack: ${name} was not put on.`;
+  const e = r.ledger.effects.at(-1);
+  effectsEnded(r.replaced, "replaced by " + name);
+  effectSay(e, `${t.name}: ${name} (${effectDuration(e)}${src ? ", from " + src.name : ""}).`);
+  return `${name} is on ${t.name}.`;
+}
+// What the active effects do to a token's numbers: AC and speed before and after, and each roll's bonus and advantage.
+function effectNumbers(t) {
+  const out = {}, sh = t.sheetId && state.sheets.find(s => s.id === t.sheetId);
+  if (sh && Number.isFinite(sh.ac)) { const ac = effectStat(t, "ac", sh.ac); if (ac.names.length) out.ac = { base: sh.ac, value: ac.value }; }
+  const own = sh && Number.isFinite(sh.speed) ? sh.speed : 30, sp = effectStat(t, "speed", own);
+  if (sp.names.length) out.speed = { base: own, value: Math.max(0, sp.value) };
+  for (const kind of ["attack", "check", "save", "initiative"]) {
+    const r = effectRoll(kind, t); if (!r) break;
+    const mode = r.advantage.length && r.disadvantage.length ? null : r.advantage.length ? "adv" : r.disadvantage.length ? "dis" : null;
+    if (r.bonus || mode) (out.rolls = out.rolls || {})[kind] = { bonus: r.bonus, mode };
+  }
+  return out;
+}
+// What a screen is sent: the DM every active effect (source, target, duration, rounds left, what it does) and the ended ones
+// with their reasons; a player the effects on their own heroes and companions, unless put on in secret.
+function effectsView(c) {
+  const fx = state.effects; if (!fx) return {};
+  const shown = e => { const t = effectToken(e.targetId); return { instanceId: e.instanceId, id: e.definition.id, name: effectName(e), tokenId: t ? t.id : null, map: t ? t.map : null,
+    target: t ? t.name : (e.note && e.note.target) || null, source: (e.note && e.note.source) || "the DM", duration: effectDuration(e), roundsLeft: effectRoundsLeft(e) }; };
+  if (c.dm) {
+    const numbers = {};
+    for (const e of fx.ledger.effects) { const t = effectToken(e.targetId); if (t && !numbers[t.id]) numbers[t.id] = effectNumbers(t); }
+    return { effects: { active: fx.ledger.effects.map(e => ({ ...shown(e), operations: e.definition.operations, stack: e.definition.stack, group: e.definition.group,
+      removeOn: e.definition.removeOn, ...(e.note && e.note.secret ? { secret: true } : {}) })), numbers, ended: fx.ended } };
+  }
+  const mine = fx.ledger.effects.filter(e => { if (e.note && e.note.secret) return false; const t = effectToken(e.targetId), sh = t && t.sheetId && state.sheets.find(s => s.id === t.sheetId);
+    return !!sh && (sh.role ? companionOwner(t) === c.name : sh.owner === c.name); });
+  return mine.length ? { effects: { active: mine.map(shown) } } : {};
+}
+
 // ---------- actions ----------
 // sender: who sent the action, worked out by the server from the sender's event-stream connection (actionSender), never from the
 // body. Without it (source-extraction tests that run act on its own) the body's role and who are used, as before.
@@ -1708,7 +1932,8 @@ function act(a) {
       if (t && (dm || t.kind === "player" || companionOwner(t) === who)) {
         const to = { x: within(a.x, 0, 1, within(t.x, 0, 1, 0.5)), y: within(a.y, 0, 1, within(t.y, 0, 1, 0.5)) };
         // speed 0 (grappled, restrained, paralyzed, stunned, unconscious, petrified, exhaustion 5): a player cannot move it; the DM can
-        const stuck = dm || (to.x === t.x && to.y === t.y) || typeof Conditions === "undefined" ? null : Conditions.speed(t.conds);
+        // (or speed 0 from an active effect: tokenSpeed)
+        const stuck = dm || (to.x === t.x && to.y === t.y) || typeof Conditions === "undefined" ? null : tokenSpeed(t);
         if (stuck && stuck.speed === 0) reply = { message: (t.name || "This token") + " cannot move: speed 0 (" + stuck.reasons.join(", ") + ")." };
         else if (!dm && playerMoveBlocked(t, to)) reply = { message: "A wall is in the way." };
         else {
@@ -1837,7 +2062,7 @@ function act(a) {
       const requested = ["adv", "dis"].includes(a.adv) ? a.adv : null, label = clean(a.label, 90), ctx = rollContext(a, label, dm, who);
       const rules = ctx ? conditionRoll(ctx.kind, ctx.ability, ctx.token, ctx.target, requested) : null;
       if (rules && rules.cannotAct && !dm) return { message: ctx.name + " cannot attack: " + rules.cannotAct + " (no actions)." };
-      const r = roll(a.expr, rules ? rules.mode : requested);
+      const r = roll(rules ? withBonus(a.expr, rules.bonus) : a.expr, rules ? rules.mode : requested);
       if (r) { if (rules && rules.autoFail) r.autoFail = rules.autoFail; chat({ who, roll: r, label, ...(rules && rules.why ? { why: rules.why } : {}), secret: dm && !!a.secret, ...channel(a) }); save(); }
       return;
     }
@@ -1849,11 +2074,14 @@ function act(a) {
       const p=profileOf(t.name)?.data, L=monsterL(), boss=t.kind==="villain";
       if(!p&&!boss)throw Error("Monster profile unavailable");
       const stats=boss?Scaling.umbraeth(L):Scaling.build(p,L);
-      const adj=Number(a.adjustment??0), ac=Number(a.ac??sh.ac);
+      const adj=Number(a.adjustment??0);let ac=Number(a.ac??sh.ac);
       if(!Number.isInteger(adj)||Math.abs(adj)>99||!Number.isInteger(ac)||ac<0||ac>100)throw Error("Invalid attack adjustment");
       // the monster's conditions and the hero's (its token's): advantage and disadvantage, and a critical hit from within 5 feet
       const rules=conditionRoll("attack",null,t,sheetToken(sh),["adv","dis"].includes(a.adv)?a.adv:null);
-      const bonus=stats.atk+adj;
+      const bonus=stats.atk+adj+rules.bonus;
+      // the hero's AC under its active effects: the AC given is the base the effects change
+      const heroAC=effectStat(sheetToken(sh),"ac",ac);
+      if(heroAC.names.length&&heroAC.value!==ac){rules.why=[rules.why,"AC "+ac+" → "+heroAC.value+": "+heroAC.names.map(n=>"effect "+n).join(", ")].filter(Boolean).join("; ");ac=heroAC.value;}
       const attack=roll("1d20"+Scaling.sign(bonus),rules.mode);
       const hit=attack.nat===20||(attack.nat!==1&&attack.total>=ac);
       const critical=attack.nat===20||(hit&&!!rules.critical);
@@ -1912,7 +2140,7 @@ function act(a) {
       // the hero's conditions as they are now (a request made before them still gets them): kind and ability as asked
       const said=r.kind?{kind:r.kind,ability:r.ability||null}:conditionsEngine().kindOf(r.label);
       const rules=said&&["check","save"].includes(said.kind)&&(said.kind==="check"||said.ability)?conditionRoll(said.kind,said.ability,sheetToken(sh),null,r.adv):null;
-      r.result=roll(r.expr,rules?rules.mode:r.adv);r.status="rolled";
+      r.result=roll(rules?withBonus(r.expr,rules.bonus):r.expr,rules?rules.mode:r.adv);r.status="rolled";
       r.success=rules&&rules.autoFail?false:r.dc===null?null:r.result.total>=r.dc;
       if(rules&&rules.autoFail)r.result.autoFail=rules.autoFail;
       if(rules&&rules.why)r.why=rules.why;
@@ -1991,6 +2219,7 @@ function act(a) {
       if (!sh) throw Error("That character sheet is no longer in the game.");
       require("./client/sheet-sync.js").longRest(sh);
       sh.rev = (sh.rev || 0) + 1;
+      if (typeof effectEvent === "function") effectEvent("long-rest", ["sheet:" + sh.id], "a long rest"); // and so do effects that end on one
       break;
     }
     // sheetClasses { id, classes: [{ classId, level }], text?: { field, value } }: the class editor. A sheet with a build gets
@@ -2220,6 +2449,7 @@ function act(a) {
       if (!entries.length) return;
       state.init[a.map] = { round: 1, turn: 0, order: sortInit(entries) };
       (state.fought = state.fought || {})[a.map] = true;
+      if (typeof effectsNewFight === "function") effectsNewFight(a.map);
       initAnnounce(entries); break;
     }
     // "Ask players to roll initiative": monsters, NPCs and companions are rolled now; each hero waits for its player's own roll
@@ -2231,6 +2461,7 @@ function act(a) {
       const waiting = entries.filter(e => e.pending);
       state.init[a.map] = { round: 1, turn: 0, order: sortInit(entries), ...(waiting.length ? { waiting: true } : {}) };
       (state.fought = state.fought || {})[a.map] = true;
+      if (typeof effectsNewFight === "function") effectsNewFight(a.map);
       initAnnounce(entries.filter(e => !e.pending));
       if (waiting.length) chat({ sys: true, text: `Roll initiative! Waiting for: ${waiting.map(e => e.name).join(", ")}.` }, { lead: "Roll initiative! Waiting for: ", parts: waiting.map(e => [[e.tokenId], e.name]), tail: "." });
       break;
@@ -2245,6 +2476,7 @@ function act(a) {
       if (o && !o.pending) return;
       const cur = it.order[it.turn];
       if (!o) { o = initEntry(t, true); it.order.push(o); }
+      o.mod = tokenInitMod(t) + effectInitBonus(t); // the effects on the hero now, not when the DM asked
       const rules = conditionRoll("initiative", "dex", t, null, null), r = roll("1d20" + (o.mod >= 0 ? "+" : "") + o.mod, rules.mode);
       o.die = r.nat; o.value = r.total; delete o.pending;
       chat({ who, roll: r, label: `${sh.name}: Initiative`, ...(rules.why ? { why: rules.why } : {}) });
@@ -2253,7 +2485,7 @@ function act(a) {
     case "initFill": { // the DM rolls for every hero still waiting
       const it = state.init[a.map]; if (!dm || !it) return;
       const missing = it.order.filter(o => o.pending); if (!missing.length) return;
-      for (const o of missing) { const t = state.tokens.find(t => t.id === o.tokenId), r = t ? initiativeDie(t) : { die: crypto.randomInt(1, 21) }; o.die = r.die; o.value = o.die + o.mod; delete o.pending; whyOnce(o, r.why); }
+      for (const o of missing) { const t = state.tokens.find(t => t.id === o.tokenId), r = t ? initiativeDie(t) : { die: crypto.randomInt(1, 21) }; if (t) o.mod = tokenInitMod(t) + effectInitBonus(t); o.die = r.die; o.value = o.die + o.mod; delete o.pending; whyOnce(o, r.why); }
       initAnnounce(missing); initResort(it, it.order[it.turn]); break;
     }
     case "initAdd": {
@@ -2313,7 +2545,10 @@ function act(a) {
       if (!sh || sh.id !== a.sheetId) return;
       initStep(it, 1); break;
     }
-    case "initEnd": if (!dm) return; delete state.init[a.map]; if (a.removeDefeated) removeDefeated(a.map); break;
+    case "initEnd": if (!dm) return;
+      // effects that last until the end of the fight end for every token in the room
+      if (state.init[a.map] && typeof effectEvent === "function") effectEvent("encounter-end", state.tokens.filter(t => t.map === a.map).map(effectTarget), "the fight ended");
+      delete state.init[a.map]; if (a.removeDefeated) removeDefeated(a.map); break;
     // take the defeated (0 HP) campaign monsters of one room off the map; nothing else is touched
     case "removeDefeated": if (!dm || !validMap(a.map)) return; removeDefeated(a.map); break;
 
@@ -2329,6 +2564,8 @@ function act(a) {
       const first = (catalog().maps[0] || {}).url || state.map;
       state.campaign = { round: 0, trust: 0, essences: [], clues: [false, false, false, false, false], lockL: null };
       state.expedition = null; state.visits = {}; state.progress = {}; state.init = {}; state.encounterRolls = []; state.monsterCombatRolls = [];
+      // every active effect ends with the campaign, and so does the record of ended ones
+      if (state.effects) { const n = state.effects.ledger.effects.length; delete state.effects; if (n) chat({ sys: true, secret: true, text: `🔒 ${n} active ${n === 1 ? "effect" : "effects"} ended: the campaign was reset.` }); }
       delete state.visited; // the maps the heroes have been in (the Journal): a new night
       if(state.roomLightState)state.roomLightState={};
       if(state.darknessDoorState)state.darknessDoorState={};
@@ -2407,6 +2644,27 @@ function act(a) {
       broadcast({ type: "rulesCatalog", kind: e.kind }); // open screens fetch that kind's list again; no entry details are sent here
       break;
     }
+    // ----- active effects (DM): put on, take off, and the events that end them (engine/effects.js; see effectApply) -----
+    // effectApply { tokenId, effect, sourceId?, instanceId?, secret? }: the answer says what happened, in words
+    case "effectApply": {
+      const t = state.tokens.find(t => t.id === a.tokenId);
+      if (!t) throw Error("That token is no longer on the map.");
+      reply = { message: effectApply(t, a) }; break;
+    }
+    // effectRemove { instanceId }: the DM takes an effect off
+    case "effectRemove": {
+      const e = state.effects && state.effects.ledger.effects.find(e => e.instanceId === a.instanceId);
+      if (!e) { reply = { message: "That effect has already ended." }; break; }
+      effectDrop([e], "the DM took it off"); break;
+    }
+    // effectEvent { tokenId, event }: a short rest, a long rest, death or the end of a fight for one token, as the DM rules it
+    case "effectEvent": {
+      const t = state.tokens.find(t => t.id === a.tokenId);
+      if (!t) throw Error("That token is no longer on the map.");
+      if (!["short-rest", "long-rest", "death", "encounter-end"].includes(a.event)) throw Error("The event is one of short-rest, long-rest, death or encounter-end.");
+      const n = effectEvent(a.event, [effectTarget(t)], EFFECT_EVENT_WORDS[a.event]);
+      reply = { message: n ? `${n} ${n === 1 ? "effect" : "effects"} on ${t.name} ended.` : `No effect on ${t.name} ends on ${EFFECT_EVENT_WORDS[a.event]}.` }; break;
+    }
     default: throw refusal(400, "UNKNOWN_ACTION", "That is not an action this table knows."); // nothing has changed yet
   }
   if (priorRooms) {
@@ -2417,6 +2675,7 @@ function act(a) {
     }
   }
   trackRound();
+  if (typeof effectsTick === "function") effectsTick();
   save(); broadcastState();
   return reply;
 }
@@ -2426,7 +2685,7 @@ const DM_ACTIONS = new Set(["map", "room", "team", "teamsImport", "pinAdd", "pin
   "encounterRequest", "encounterCancel", "encounterHP", "grid", "gridStyle", "kick", "levelUp", "expedition", "embark",
   "lairGroupOpen", "encounter", "initRoll", "initAsk", "initFill", "initAdd", "initSet", "initRemove", "initNext", "initPrev",
   "initEnd", "removeDefeated", "campaignReset", "forgetExploration", "revealAreaAdd", "revealAreaRemove", "revealAreasClear",
-  "campaign", "progress"]);
+  "campaign", "progress", "effectApply", "effectRemove", "effectEvent"]);
 // A refusal the sender is answered with as {"error":{"code","message"}} and the given status; nothing has changed.
 function refusal(status, code, message) { const e = Error(message); e.refusal = { status, code }; return e; }
 const dmRequired = () => refusal(403, "DM_REQUIRED", "Only the DM can do that.");
