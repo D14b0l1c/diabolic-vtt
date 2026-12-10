@@ -2503,9 +2503,9 @@ test("selected checkboxes precede their unchanged words and narrow panel rows ha
  const html=read("client/index.html"),start=html.indexOf('<div id="mapEditorSelection"'),block=html.slice(start,html.indexOf('<div id="mapEditorCheck"',start));
  const fields=[...block.matchAll(/<input\b[^>]*type="checkbox"[^>]*>/g)];
  const labels=[...block.matchAll(/<label><input type="checkbox" id="([^"]+)"[^>]*> ([^<]+)<\/label>/g)];
- assert.equal(fields.length,16);assert.equal(labels.length,fields.length);
+ assert.equal(fields.length,17);assert.equal(labels.length,fields.length);
  assert.deepEqual(Object.fromEntries(labels.map(m=>[m[1],m[2]])),{
-  mapEditorLocked:"Locked",mapEditorSecret:"Secret (players see a wall)",mapEditorExitSealed:"Seal exit until monsters are defeated",mapEditorStopsSight:"Stops sight",mapEditorStopsMovement:"Stops movement",mapEditorOneWay:"One-way wall",
+  mapEditorLocked:"Locked",mapEditorSecret:"Secret (players see a wall)",mapEditorExitSealed:"Seal exit until monsters are defeated",mapEditorDarknessOnly:"Shows only in darkness",mapEditorStopsSight:"Stops sight",mapEditorStopsMovement:"Stops movement",mapEditorOneWay:"One-way wall",
   mapEditorDifficultTerrain:"Difficult terrain",mapEditorObscured:"Obscured (heroes cannot see in or through)",mapEditorHazard:"Hazard",
   mapEditorBulkSight:"Stops sight",mapEditorBulkMovement:"Stops movement",mapEditorBulkDifficult:"Difficult terrain",mapEditorBulkObscured:"Obscured (heroes cannot see in or through)",mapEditorBulkHazard:"Hazard",mapEditorBulkLocked:"Locked",mapEditorBulkSecret:"Secret (players see a wall)"
  });
