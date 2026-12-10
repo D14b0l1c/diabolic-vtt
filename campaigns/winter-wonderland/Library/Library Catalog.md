@@ -93,7 +93,7 @@ First manuscript list:
 
 Ancient knowledge system
 
-I would introduce discoverable manuscripts throughout Winter Wonderland, each revealing a different portion of its history.
+Proposed approach: introduce discoverable manuscripts throughout Winter Wonderland, each revealing a different portion of its history.
 
 | Ancient text | Subject |
 |---|---|

@@ -17,7 +17,7 @@ The six foundations of the campaign
 
 Knowledge-based gameplay
 
-We could make several existing D&D 5e skills particularly important throughout the campaign.
+Proposed campaign mechanic: make several existing D&D 5e skills particularly important throughout the campaign.
 
 | Skill | Campaign application |
 |---|---|
@@ -33,7 +33,7 @@ Every class should still have opportunities to contribute, even those without st
 
 Ancient knowledge system
 
-I would introduce discoverable manuscripts throughout Winter Wonderland, each revealing a different portion of its history.
+Proposed approach: introduce discoverable manuscripts throughout Winter Wonderland, each revealing a different portion of its history.
 
 | Ancient text | Subject |
 |---|---|

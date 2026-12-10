@@ -42,7 +42,7 @@ The Head Elf
 
 The significance of the pentacle
 
-We could establish that the same five-pointed magical symbol is used in both summoning rituals.
+Proposed campaign mechanic: the same five-pointed magical symbol is used in both summoning rituals.
 
 | First summoning | Final summoning |
 |---|---|

@@ -46,11 +46,11 @@ When Santa is summoned, all five relics are taken from the party and transformed
 
 The knowledge the heroes acquire could also become their greatest advantage against Santa. Understanding how a sacred relic works may reveal how to counter its corrupted form.
 
-I would keep relic mastery separate from character level. A level 1 fighter who discovers and understands the ancient texts should have the same opportunity to unlock a relic as a wizard.
+Proposed approach: keep relic mastery separate from character level. A level 1 fighter who discovers and understands the ancient texts should have the same opportunity to unlock a relic as a wizard.
 
 ## Chosen design
 
-I recommend the second design for Winter Wonderland: A Not So Silent Night.
+Recommended: the second design for Winter Wonderland: A Not So Silent Night.
 
 It has a more refined, cinematic dark-fantasy aesthetic that matches [[Morvanna]] and the Head Elf.
 
@@ -71,7 +71,7 @@ Campaign artwork recommendation
 
 Use the second design as the master reference, then generate 10 individual item illustrations, each with its own title and consistent artwork style.
 
-We should also create two separate handouts:
+Two separate handouts should also be created:
 
 Player handout: [[The Five Sacred Relics]].
 

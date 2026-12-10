@@ -6,7 +6,7 @@
 
 The Christmas Witch — Morvanna, the Mother of Winter
 
-For Winter Wonderland: A Not So Silent Night, I would give the witch a personal history with Santa rather than making her evil simply because she hates Christmas. Her actions should have a purpose, and her curse should be part of a much larger plan.
+Proposed character design for Winter Wonderland: A Not So Silent Night: give the witch a personal history with Santa rather than making her evil simply because she hates Christmas. Her actions should have a purpose, and her curse should be part of a much larger plan.
 
 Her origin
 
@@ -40,7 +40,7 @@ Even if Morvanna dies, her revenge survives through Santa himself.
 
 Her appearance
 
-I envision her as an ancient, regal winter sorceress rather than a traditional witch with a pointed hat. She should look powerful, elegant, intimidating, and partially consumed by forbidden magic.
+Proposed visual characterization: an ancient, regal winter sorceress rather than a traditional witch with a pointed hat. She should look powerful, elegant, intimidating, and partially consumed by forbidden magic.
 
 16
 
@@ -72,7 +72,7 @@ She laughs as her body dissolves into black snow.
 
 The heroes may interpret her words as a dying threat, only to discover their true meaning during Santa's summoning.
 
-Morvanna, the Mother of Winter, is my proposed name and backstory. The images are visual references rather than finalized original character artwork.
+Morvanna, the Mother of Winter, is the proposed name and backstory. The images are visual references rather than finalized original character artwork.
 
 ## Current design summary
 

@@ -46,7 +46,7 @@ The campaign title is established as A Not So Silent Christmas. The act names, p
 
 ## Title confirmation
 
-The official campaign title we already put in the Diabolic VTT repository is:
+The official campaign title already in the Diabolic VTT repository is:
 
 🎄 Winter Wonderland: A Not So Silent Night
 
@@ -60,7 +60,7 @@ Next campaign pack: 🎄 Winter Wonderland: A Not So Silent Night (coming soon, 
 
 Source: Diabolic VTT — README.md
 
-We'll use this established title for our campaign development discussion, including:
+This established title is used for campaign development, including:
 
 Santa's mysterious disappearance.
 
@@ -104,7 +104,7 @@ A powerful Christmas Witch has placed a curse upon Santa and banished him to an 
 
 [[The Pentacle of Christmas]]
 
-Rather than abandoning the traditional five elements, we could give each one a Christmas-themed representation and a corresponding corruption.
+Proposed approach: rather than abandoning the traditional five elements, give each one a Christmas-themed representation and a corresponding corruption.
 
 | Element | Christmas virtue | Corrupted virtue |
 |---|---|---|

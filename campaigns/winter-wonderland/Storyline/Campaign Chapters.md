@@ -19,7 +19,7 @@ Chapters III and IV can overlap, allowing players to research and use items as t
 
 4. Make exploration open-world
 
-I recommend allowing the party to choose which buildings they investigate rather than prescribing a fixed encounter order.
+Recommended gameplay approach: allow the party to choose which buildings they investigate rather than prescribing a fixed encounter order.
 
 Each building contains:
 
