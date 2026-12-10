@@ -19,8 +19,11 @@ test("the join screen is a framed panel: the whole banner, never enlarged, with 
   const card = html.match(/<div id="join" class="banner-bg">\s*<div class="card">([\s\S]*?)<\/div>\s*<\/div>\s*<\/div>/);
   assert.ok(card, "the join panel sits on the banner backdrop");
   // the game's title is there for screen readers only (app.js writes the game's name into it), then the banner, then the
-  // name box and the two buttons: no campaign cover, nothing else
-  assert.deepEqual([...card[1].matchAll(/<(\w+)[ >]/g)].map(m => m[1]), ["h1", "img", "div", "input", "div", "button", "button"]);
+  // name box and the two buttons, and for protected mode (docs/security-model.md) the join code box and the sign-in hint,
+  // both hidden until the server says sign-in is on: no campaign cover, nothing else
+  assert.deepEqual([...card[1].matchAll(/<(\w+)[ >]/g)].map(m => m[1]), ["h1", "img", "div", "input", "input", "div", "button", "button", "p"]);
+  assert.match(card[1], /<input id="secret" type="password"[^>]* hidden>/);
+  assert.match(card[1], /<p class="hint" id="joinHint" role="status" hidden><\/p>/);
   assert.match(card[1], /<h1 id="title" class="visually-hidden">/);
   assert.match(card[1], /<img class="join-banner" src="diabolic-vtt-cover\.webp" width="2172" height="724" alt="Diabolic VTT\. [^"]+">/);
   assert.match(card[1], /<button data-role="player">Join as Player<\/button>/);
