@@ -176,7 +176,7 @@ The Scene panel walks the DM through an encounter:
 - **Groups and lairs**: tick the characters who travel together (one player can run several), pick a lair and create the group. Click a group to open its lair.
 - **Clock**: step it 30 minutes either way, set the time directly, or strike the next round for everyone.
 - **Run this encounter**: a short checklist before combat and a reminder of what happens on each turn.
-- **Monster combat**: roll one monster's attack against a hero and apply the damage you confirm.
+- **Monster combat**: roll one monster's attack against a hero and apply the damage you confirm. The attacker list starts on the monster whose turn it is; a monster you pick yourself stays picked until the turn moves on, and on a hero's turn the list keeps its pick.
 - **Room-specific checks**: the campaign's own checks for the room on screen, with the difficulty worked out for the current level.
 - **Start the campaign over**: resets the clock and all progress; heroes are kept unless you choose to delete them.
 
