@@ -2,6 +2,7 @@
 python -I -m unittest discover -s tools/tests
 """
 import json, os, shutil, subprocess, sys, tempfile, unittest
+from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # also when run on its own, isolated, to --freeze
 import vault_fixture as fx  # noqa: E402
@@ -53,6 +54,32 @@ def run(vault, campaign, out, scrub, profile=None, dry_run=False, strict=False):
     lines = []
     code = export_public.export(vault, campaign, out, scrub, profile, dry_run, strict, log=lines.append)
     return code, "\n".join(lines)
+
+
+def snapshot(root):
+    """{relative path: (bytes, mtime_ns)} for every file and folder under root (folders: (None, None))."""
+    out = {}
+    for rel, data in fx.tree(root).items():
+        out[rel] = (None, None) if data is None else (data, os.stat(os.path.join(root, rel)).st_mtime_ns)
+    return out
+
+
+def same_folder(a, b):
+    """Two os.stat results of the same folder (st_ino is the inode on POSIX and the file ID on Windows)."""
+    return a.st_ino != 0 and (a.st_ino, a.st_dev) == (b.st_ino, b.st_dev)
+
+
+def link_folder(target, link):
+    """A link to a folder: a symbolic link, or on Windows without the privilege for one a junction. False if neither."""
+    try:
+        os.symlink(target, link, target_is_directory=True)
+        return True
+    except OSError:
+        if os.name != "nt":
+            return False
+    import _winapi
+    _winapi.CreateJunction(target, link)
+    return True
 
 
 def run_cli(*args):
@@ -159,11 +186,13 @@ class StagedExport(ExportCase):
         c = fx.halloween_vault(self.vault)
         out = self.out()
         self.assertEqual(run(self.vault, fx.CAMPAIGN, out, self.scrub)[0], 0)
-        before = fx.tree(out)
+        before, ident = snapshot(out), os.stat(out)
         fx.write(os.path.join(c, "Lairs", "04 Leak.md"), f"# Leak\n\nline two\nThe {fx.SECRET} was here.\n")
+        fx.write(os.path.join(c, "NPCs", "Changed.md"), "# Changed\n")  # a change that a passing export would write
         code, log = run(self.vault, fx.CAMPAIGN, out, self.scrub)
         self.assertEqual(code, 1)
-        self.assertEqual(fx.tree(out), before)
+        self.assertEqual(snapshot(out), before)  # byte for byte, timestamps included
+        self.assertTrue(same_folder(os.stat(out), ident))
         self.assertEqual(self.leftovers(), [])
         self.assertIn("WORD  Lairs/04 Leak.md:4", log)
         self.assertNotIn(fx.SECRET, log)
@@ -211,6 +240,137 @@ class StagedExport(ExportCase):
         code, log = run(self.vault, fx.CAMPAIGN, self.out(), self.scrub, strict=True)
         self.assertEqual(code, 1)
         self.assertFalse(os.path.exists(self.out()))
+
+
+class InPlaceUpdate(ExportCase):
+    """An existing --out stays the same folder (a running game may have it mounted) and is updated in place."""
+
+    def first_export(self):
+        c = fx.halloween_vault(self.vault)
+        out = self.out()
+        self.assertEqual(run(self.vault, fx.CAMPAIGN, out, self.scrub)[0], 0)
+        return c, out
+
+    def assertMatchesAFreshExport(self, out):
+        fresh = self.out("fresh")
+        self.assertEqual(run(self.vault, fx.CAMPAIGN, fresh, self.scrub)[0], 0)
+        self.assertEqual(fx.tree(out), fx.tree(fresh))
+        shutil.rmtree(fresh)
+
+    def assertNoTempFiles(self, out):
+        self.assertEqual([k for k in fx.tree(out) if os.path.basename(k.rstrip("/")).startswith(".export")], [])
+        self.assertEqual(self.leftovers(), [])
+
+    def test_the_folder_is_kept_unchanged_files_keep_their_time_and_removed_files_go(self):
+        c, out = self.first_export()
+        ident = os.stat(out)
+        handle = os.open(out, os.O_RDONLY) if os.name != "nt" else None  # an open handle on the folder, as a mount holds
+        try:
+            same, changed = os.path.join(out, "Villain", "Big Bad.md"), os.path.join(out, "Lairs", "01 Test Lair.md")
+            os.utime(same, ns=(10**18, 10**18))
+            os.utime(changed, ns=(10**18, 10**18))
+            fx.write(os.path.join(out, "stale.md"), "# left from an older export\n")
+            fx.write(os.path.join(out, "Old", "Deep", "gone.md"), "# a folder the export no longer has\n")
+            os.remove(os.path.join(c, "Planning", "Campaign Search Index.md"))
+            fx.write(os.path.join(c, "Lairs", "01 Test Lair.md"), "# Test Lair\n\nRewritten.\n")
+            fx.write(os.path.join(c, "NPCs", "New Face.md"), "# New Face\n")
+            code, log = run(self.vault, fx.CAMPAIGN, out, self.scrub)
+            self.assertEqual(code, 0, log)
+            self.assertIn(f"updated {out} in place:", log)
+            self.assertTrue(same_folder(os.stat(out), ident))
+            if handle is not None:
+                self.assertTrue(same_folder(os.fstat(handle), os.stat(out)))
+            self.assertEqual(os.stat(same).st_mtime_ns, 10**18)  # identical bytes: left alone
+            self.assertNotEqual(os.stat(changed).st_mtime_ns, 10**18)
+            with open(changed, encoding="utf-8") as f:
+                self.assertIn("Rewritten.", f.read())
+            self.assertTrue(os.path.isfile(os.path.join(out, "NPCs", "New Face.md")))
+            for gone in ("stale.md", "Old", os.path.join("Planning", "Campaign Search Index.md")):
+                self.assertFalse(os.path.lexists(os.path.join(out, gone)), gone)
+            self.assertMatchesAFreshExport(out)
+            self.assertNoTempFiles(out)
+        finally:
+            if handle is not None:
+                os.close(handle)
+
+    def test_an_export_into_an_existing_folder_gives_the_frozen_export(self):
+        os.makedirs(self.out())
+        ident = os.stat(self.out())
+        DefaultProfile.assertFrozenExport(self)
+        self.assertTrue(same_folder(os.stat(self.out()), ident))
+
+    def test_a_folder_where_the_export_has_a_file_and_a_file_where_it_has_a_folder(self):
+        c, out = self.first_export()
+        os.remove(os.path.join(out, "README.md"))
+        fx.write(os.path.join(out, "README.md", "inner.md"), "# in the way\n")
+        shutil.rmtree(os.path.join(out, "Villain"))
+        fx.write(os.path.join(out, "Villain"), "a file in the way\n")
+        self.assertEqual(run(self.vault, fx.CAMPAIGN, out, self.scrub)[0], 0)
+        self.assertMatchesAFreshExport(out)
+
+    def test_links_inside_out_are_never_followed(self):
+        c, out = self.first_export()
+        outside = os.path.join(self.tmp, "outside")
+        fx.write(os.path.join(outside, "keep.md"), "# outside\n")
+        fx.write(os.path.join(self.tmp, "outside.md"), "# outside file\n")
+        shutil.rmtree(os.path.join(out, "Villain"))
+        if not (link_folder(outside, os.path.join(out, "Linked"))  # not in the export
+                and link_folder(outside, os.path.join(out, "Villain"))):  # a folder of the export
+            self.skipTest("this system cannot make links to folders")
+        try:
+            os.remove(os.path.join(out, "README.md"))
+            os.symlink(os.path.join(self.tmp, "outside.md"), os.path.join(out, "README.md"))  # a file the export writes
+        except OSError:
+            pass  # no file links without the privilege on Windows; the folder links are still checked
+        self.assertEqual(run(self.vault, fx.CAMPAIGN, out, self.scrub)[0], 0)
+        self.assertEqual(fx.tree(outside), {"keep.md": b"# outside\n"})
+        with open(os.path.join(self.tmp, "outside.md"), "rb") as f:
+            self.assertEqual(f.read(), b"# outside file\n")
+        for p in ("README.md", "Linked", "Villain"):
+            self.assertFalse(os.path.islink(os.path.join(out, p)), p)
+        self.assertMatchesAFreshExport(out)
+
+    def test_a_write_that_fails_part_way_is_reported_and_a_re_run_completes_it(self):
+        c, out = self.first_export()
+        for name in ("A", "B", "C"):
+            fx.write(os.path.join(c, "NPCs", f"New {name}.md"), f"# New {name}\n")
+        real, calls = os.replace, []
+
+        def flaky(src, dst):
+            calls.append(dst)
+            if len(calls) == 2:
+                raise PermissionError(13, "in use", dst)
+            return real(src, dst)
+        with mock.patch.object(export_public.os, "replace", flaky):
+            code, log = run(self.vault, fx.CAMPAIGN, out, self.scrub)
+        self.assertEqual(code, 1)
+        self.assertIn("EXPORT INCOMPLETE: writing NPCs/New B.md: in use", log)
+        self.assertIn("  + NPCs/New A.md", log)
+        self.assertIn("run the export again to complete it", log)
+        self.assertNotIn("left as it was", log)
+        self.assertTrue(os.path.exists(os.path.join(out, "NPCs", "New A.md")))
+        self.assertFalse(os.path.exists(os.path.join(out, "NPCs", "New B.md")))
+        self.assertNoTempFiles(out)
+        self.assertEqual(run(self.vault, fx.CAMPAIGN, out, self.scrub)[0], 0)
+        self.assertMatchesAFreshExport(out)
+
+    def test_an_out_that_is_a_file_or_a_link_is_refused_before_anything_is_written(self):
+        fx.halloween_vault(self.vault)
+        fx.write(self.out(), "not a folder\n")
+        code, log = run_cli("--vault", self.vault, "--campaign", fx.CAMPAIGN, "--out", self.out(), "--scrub", self.scrub)
+        self.assertEqual(code, 1)
+        self.assertIn("--out is not a folder", log)
+        with open(self.out(), encoding="utf-8") as f:
+            self.assertEqual(f.read(), "not a folder\n")
+        target = os.path.join(self.tmp, "real")
+        os.makedirs(target)
+        if not link_folder(target, self.out("linked")):
+            self.skipTest("this system cannot make links to folders")
+        code, log = run_cli("--vault", self.vault, "--campaign", fx.CAMPAIGN, "--out", self.out("linked"), "--scrub", self.scrub)
+        self.assertEqual(code, 1)
+        self.assertIn("--out is a link", log)
+        self.assertEqual(os.listdir(target), [])
+        self.assertEqual(self.leftovers(), [])
 
 
 class DryRun(ExportCase):

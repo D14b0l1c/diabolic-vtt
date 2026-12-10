@@ -1,6 +1,6 @@
 # Publishing a campaign from a private vault
 
-A campaign is usually written in a private Obsidian vault that also holds things that must never be public: the players' heroes, session notes, raw exports, rulebook PDFs and private planning. `tools/export_public.py` copies the public part of one campaign into `campaigns/<slug>/` of this repository, and `tools/validate_public.py` checks the result before anything is replaced.
+A campaign is usually written in a private Obsidian vault that also holds things that must never be public: the players' heroes, session notes, raw exports, rulebook PDFs and private planning. `tools/export_public.py` copies the public part of one campaign into `campaigns/<slug>/` of this repository, and `tools/validate_public.py` checks the result before anything in the repository is written.
 
 ```sh
 python tools/export_public.py --vault <vault root> --campaign "<campaign folder>" \
@@ -15,7 +15,11 @@ The scrub file lists the words that must never appear in the export (real names,
 1. **Plan.** The publication profile says what is exported. Nothing else is (default-deny).
 2. **Build.** The export is written to a staging folder next to `--out`: the listed files are copied, book text is swapped for original summaries, hero links become "the heroes", vault path prefixes are removed, private blocks are cut out, and the campaign home is rewritten for the public.
 3. **Validate.** `validate_public.py` checks the staging folder (see below).
-4. **Replace.** Only when every check passes does the staging folder replace `--out`. A failed export deletes the staging folder and leaves the previous `--out` exactly as it was.
+4. **Put in place.** Only when every check passes is `--out` touched. A failed check deletes the staging folder and leaves the previous `--out` exactly as it was, byte for byte and with its timestamps.
+   - When `--out` does not exist yet, the staging folder is renamed to `--out`.
+   - When `--out` exists, it stays the same folder and is updated in place, because a running game may have it mounted (a container bind-mounts `campaigns/<slug>/`, and a replaced folder would leave it looking at the removed one; on Windows a folder in use cannot be replaced at all). New and changed files are written, each one whole (through a temporary file renamed over it); files whose bytes are unchanged are left alone, timestamps included; then the files, and after them the empty folders, that the export no longer has are removed. The report says how many files were written, removed and unchanged.
+   - Links inside `--out` (symbolic links, Windows junctions) are never followed: a link where the export has a file or folder, or one the export does not have, is removed as a link, and what it points to is not touched. Nothing outside `--out` is ever written or deleted. An `--out` that is itself a link or a file is refused before anything is built.
+   - If a write fails part-way (a file locked by another program, a full disk), the export stops with exit code 1, prints `EXPORT INCOMPLETE`, and lists the files it had already written and removed. `--out` then holds part of the new export; run the same export again to complete it (files already written are unchanged the second time and are skipped).
 
 ## Publication profile
 
