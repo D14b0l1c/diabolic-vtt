@@ -503,11 +503,14 @@ test("the monster card explains L, H and Tier in tooltips", () => {
 });
 
 // ---------- A12: the reference menu ----------
+// the server's guideNotes(), run against a campaign folder on disk
+const guideSource = server.slice(server.indexOf("const GUIDE_DIRS"), server.indexOf("let catCache"));
+function guideNotesIn(dir) {
+  const listMd = sub => { try { return fs.readdirSync(path.join(dir, sub)).filter(f => f.endsWith(".md")).sort(); } catch { return []; } };
+  return vm.runInNewContext(guideSource + "\nguideNotes", {})(listMd, rel => "/content/" + encodeURI(rel));
+}
 test("housekeeping notes are marked by the server and left out of the reference menu, but stay openable by link", () => {
-  const line = server.split(/\r?\n/).find(l => l.includes('group: "Guides"'));
-  assert.ok(line, "the Guides line of the catalog");
-  const files = fs.readdirSync(camp).filter(f => f.endsWith(".md"));
-  const list = vm.runInNewContext("(function() { const notes = [];\n" + line + "\nreturn notes; })()", { listMd: () => files, enc: rel => "/content/" + encodeURI(rel) });
+  const list = guideNotesIn(camp);
   const hidden = [...list].filter(n => n.hidden).map(n => n.name).sort();
   assert.deepEqual(hidden, ["Campaign Release Review", "Campaign Search Index", "Vault Validation"]);
   assert.ok(!list.some(n => n.name === "README"));
@@ -521,4 +524,72 @@ test("housekeeping notes are marked by the server and left out of the reference 
   const withHidden = vm.runInNewContext(client("notes.js") + "\n" + NOTE_API, { catalog: { notes: JSON.parse(JSON.stringify(list)) }, isDM: () => true });
   assert.equal(withHidden.noteLink("Vault Validation"), "/content/Vault%20Validation.md");
   assert.match(withHidden.inline("[[Vault Validation]]"), /^<a class="wl" href="\/content\/Vault%20Validation\.md"/);
+});
+
+test("guides in Player Guide and DM Secrets folders are listed, Planning housekeeping is hidden, private folders are never read", () => {
+  const os = require("node:os");
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "dvtt-guides-"));
+  try {
+    const put = (rel, text = "# " + path.basename(rel, ".md") + "\n") => { fs.mkdirSync(path.join(root, path.dirname(rel)), { recursive: true }); fs.writeFileSync(path.join(root, rel), text); };
+    put("00 Campaign Home.md", "# Home\n\nStart with the [Player Guide](Player%20Guide/Player%20Guide.md) or [[DM Secrets/DM Guide|the DM guide]].\n");
+    put("README.md");
+    put("Player Guide/Player Guide.md", "# Player Guide\n\nThe DM keeps the [secrets](../DM%20Secrets/Hidden%20Truths.md). See [[Vault Validation]].\n");
+    put("Player Guide/Knowledge Record.md");
+    put("Player Guide/README.md");
+    put("DM Secrets/DM Guide.md", "# DM Guide\n\nBack to the [[Player Guide/Player Guide|player guide]] and the [index](../Planning/Campaign%20Search%20Index.md).\n");
+    put("DM Secrets/Hidden Truths.md");
+    put("DM Secrets/Deeper/Too Deep.md");
+    put("Planning/Campaign Release Review.md");
+    put("Planning/Campaign Search Index.md");
+    put("Planning/Vault Validation.md");
+    put("Planning/Private Plans.md");
+    put("Planning/Storyline Draft.md");
+    put("Planning/Sessions/Session 01.md");
+    put("Characters/Heroes/Example Hero.md");
+    put("Characters/Example Villager.md");
+    put("_raw/notes.md");
+    put("Sources/raw export.md");
+    const list = [...guideNotesIn(root)].map(n => ({ ...n }));
+    const byUrl = Object.fromEntries(list.map(n => [decodeURI(n.url), n]));
+    assert.deepEqual(Object.keys(byUrl).sort(), [
+      "/content/00 Campaign Home.md",
+      "/content/DM Secrets/DM Guide.md", "/content/DM Secrets/Hidden Truths.md",
+      "/content/Planning/Campaign Release Review.md", "/content/Planning/Campaign Search Index.md", "/content/Planning/Vault Validation.md",
+      "/content/Player Guide/Knowledge Record.md", "/content/Player Guide/Player Guide.md"
+    ]);
+    assert.ok(list.every(n => n.group === "Guides"));
+    assert.deepEqual(list.filter(n => n.hidden).map(n => n.name).sort(), ["Campaign Release Review", "Campaign Search Index", "Vault Validation"]);
+    for (const secret of ["Example Hero", "Session 01", "Private Plans", "Storyline Draft", "notes", "raw export", "Too Deep", "README", "Example Villager"])
+      assert.ok(!list.some(n => n.name === secret), secret);
+    const menu = [...notes.menuNotes(list)].map(n => n.name).sort();
+    assert.deepEqual(menu, ["00 Campaign Home", "DM Guide", "Hidden Truths", "Knowledge Record", "Player Guide"]);
+
+    // links between nested guides open in the app: relative Markdown links, folder-path wikilinks and plain-name wikilinks
+    const nested = vm.runInNewContext(client("notes.js") + "\n" + NOTE_API, { catalog: { notes: list }, isDM: () => true });
+    const opens = (html, url) => assert.match(html, new RegExp(`<a class="wl" href="${url.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}" data-note=`), html);
+    const home = nested.md(fs.readFileSync(path.join(root, "00 Campaign Home.md"), "utf8"), { base: "/content/00%20Campaign%20Home.md" });
+    opens(home, "/content/Player%20Guide/Player%20Guide.md");
+    opens(home, "/content/DM%20Secrets/DM%20Guide.md");
+    const player = nested.md(fs.readFileSync(path.join(root, "Player Guide/Player Guide.md"), "utf8"), { base: "/content/Player%20Guide/Player%20Guide.md" });
+    opens(player, "/content/DM%20Secrets/Hidden%20Truths.md");
+    opens(player, "/content/Planning/Vault%20Validation.md");
+    const dm = nested.md(fs.readFileSync(path.join(root, "DM Secrets/DM Guide.md"), "utf8"), { base: "/content/DM%20Secrets/DM%20Guide.md" });
+    opens(dm, "/content/Player%20Guide/Player%20Guide.md");
+    opens(dm, "/content/Planning/Campaign%20Search%20Index.md");
+    assert.equal(nested.noteLink("DM Secrets/DM Guide"), "/content/DM%20Secrets/DM%20Guide.md");
+    assert.equal(nested.noteLink("dm guide"), "/content/DM%20Secrets/DM%20Guide.md");
+    // a folder path that names no note falls back to the note of that name; a private note never resolves
+    assert.equal(nested.noteLink("Old Folder/Hidden Truths#Part"), "/content/DM%20Secrets/Hidden%20Truths.md");
+    assert.equal(nested.noteLink("Characters/Heroes/Example Hero"), null);
+    assert.equal(nested.noteLink("Planning/Sessions/Session 01"), null);
+  } finally { fs.rmSync(root, { recursive: true, force: true }); }
+});
+
+test("a folder-path wikilink picks the note at that path when two notes share a name", () => {
+  const twin = vm.runInNewContext(client("notes.js") + "\n" + NOTE_API, { isDM: () => true, catalog: { notes: [
+    { group: "Guides", name: "Overview", url: "/content/Player%20Guide/Overview.md" },
+    { group: "Guides", name: "Overview", url: "/content/DM%20Secrets/Overview.md" }] } });
+  assert.equal(twin.noteLink("Overview"), "/content/Player%20Guide/Overview.md");
+  assert.equal(twin.noteLink("DM Secrets/Overview"), "/content/DM%20Secrets/Overview.md");
+  assert.equal(twin.noteLink("dm secrets/overview.md#Truth"), "/content/DM%20Secrets/Overview.md");
 });
