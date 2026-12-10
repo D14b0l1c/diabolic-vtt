@@ -161,3 +161,6 @@ Campaign art for Winter Wonderland. See [[Art Direction]] for the style rules.
 
 ### The Chronicles of the First Winter
 ![[The Chronicles of the First Winter.png|400]]
+
+### Before the First Christmas
+![[Before the First Christmas.png|400]]
