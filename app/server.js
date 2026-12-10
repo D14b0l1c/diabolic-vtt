@@ -232,6 +232,28 @@ function catalog() {
   return catCache;
 }
 
+// The campaign as a player's screen may know it, for the read-only Campaign block under My hero (client/player-campaign.js):
+// the clock's round, how many unique Essences are bottled, and the title of each clue the DM has marked revealed, in order.
+// Never which Essences, the trust, the monster level, a clue not yet revealed or what a clue reveals. A title is the bold words
+// of the "Clue discovered" cell of the Storyline note's "Alistair clues" table; a row without them is "Clue n".
+let clueTitleCache = null, clueTitleTime = 0;
+function clueTitles() {
+  if (clueTitleCache && Date.now() - clueTitleTime < 10000) return clueTitleCache;
+  const text = read("Story & Rules/Storyline.md"), out = [], at = text.search(/^#{1,6}[ \t]*Alistair clues\b/m);
+  if (at >= 0) for (const line of text.slice(at).split(/\r?\n/).slice(1)) {
+    if (/^#/.test(line) || out.length >= 5) break;
+    if (!/^\|\s*\d/.test(line)) continue;
+    const bold = (line.replace(/^\||\|$/g, "").split("|")[1] || "").match(/\*\*([^*]{1,60})\*\*/);
+    out.push(bold ? bold[1].trim().replace(/^./, ch => ch.toUpperCase()) : null);
+  }
+  clueTitleCache = out; clueTitleTime = Date.now();
+  return out;
+}
+function playerCampaign() {
+  const c = state.campaign || {}, titles = clueTitles(), revealed = Array.isArray(c.clues) ? c.clues : [];
+  return { round: c.round, essenceCount: Array.isArray(c.essences) ? c.essences.length : 0,
+    revealedClues: [0, 1, 2, 3, 4].filter(i => revealed[i] === true).map(i => ({ n: i + 1, title: titles[i] || "Clue " + (i + 1) })) };
+}
 // ---------- state ----------
 let state = { visionEnabled: {}, revealAreas: {}, map: null, tokens: [], chat: [], sheets: [], grid: {}, gridStyle: {}, groups: [], init: {}, progress: {}, visits: {}, expedition: null, encounterRolls: [], monsterCombatRolls: [],
   teams: {}, sent: [], fought: {}, // expedition group per hero id (1-6) · groups sent into a lair and not back yet · rooms fought in this round
@@ -1119,7 +1141,7 @@ function viewFor(c, sight = sightFor(c)) {
   for (const [m, it] of Object.entries(state.init)) init[m] = playerInit(it, sight ? sight.seen.get(m) : undefined);
   // sight: where vision is applied to this screen's room, the shape of what it sees there. Without it everything is shown, as ever.
   // explored: with it, the squares its hero (or the table) has seen there before.
-  return { ...base, ...playerDoorsFor(c), ...(typeof playerLightsFor==="function"?playerLightsFor(c):{}), tokens, init, ...(sight && sight.at ? { sight: sightShapeFor(...sight.at), explored: exploredFor(...sight.at) } : {}), encounterRolls: state.encounterRolls.filter(r => r.owner === c.name && r.status === "pending" && state.sheets.some(sh => sh.id === r.sheetId && sh.owner === c.name && sh.room === r.map)).map(({id,label,sheetId,expr,adv})=>({id,label,sheetId,expr,adv})), campaign: { round: state.campaign.round },
+  return { ...base, ...playerDoorsFor(c), ...(typeof playerLightsFor==="function"?playerLightsFor(c):{}), tokens, init, ...(sight && sight.at ? { sight: sightShapeFor(...sight.at), explored: exploredFor(...sight.at) } : {}), encounterRolls: state.encounterRolls.filter(r => r.owner === c.name && r.status === "pending" && state.sheets.some(sh => sh.id === r.sheetId && sh.owner === c.name && sh.room === r.map)).map(({id,label,sheetId,expr,adv})=>({id,label,sheetId,expr,adv})), campaign: typeof playerCampaign === "function" ? playerCampaign() : { round: state.campaign.round },
     expedition: playerExpedition(), sent: (state.sent || []).map(({ key, lair, heroes }) => ({ key, lair, heroes })) };
 }
 function send(c, msg) { c.res.write(`data: ${JSON.stringify(msg)}\n\n`); }

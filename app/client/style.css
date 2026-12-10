@@ -338,6 +338,7 @@ body:not(.dm):not(.more-open) .player-more { display: none; }
 #myHero .btn:hover { border-color: var(--accent); }
 #myHero button.mini { min-height: 0; font-size: 12px; align-self: flex-start; }
 .mh-title { margin: 0; color: var(--accent); }
+#playerCampaign h3 { margin: 4px 0; } .pc-line { font-size: 13px; } .pc-clues { margin: 2px 0 0; padding-left: 22px; font-size: 13px; }
 .mh-pick { display: flex; flex-direction: column; gap: 6px; }
 .mh-pick button { display: flex; align-items: center; gap: 10px; text-align: left; padding: 8px; }
 .mh-pick span { display: flex; flex-direction: column; } .mh-pick small, .mh-card small { color: var(--dim); }
