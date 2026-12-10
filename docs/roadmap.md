@@ -28,34 +28,34 @@ API work continues alongside each phase: every new control goes through server-a
 
 - [ ] Resolve all outstanding bugs and regression failures.
 - [ ] Complete D&D 5E (2014) rules integration.
-- [ ] Verify character creation, leveling and multiclassing.
+- [x] Verify character creation, leveling and multiclassing.
 - [ ] Verify equipment, inventory, spells and character modifiers.
-- [ ] Validate combat, initiative, movement and conditions.
-- [ ] Finalize dynamic lighting, darkness and visibility.
+- [x] Validate combat, initiative, movement and conditions.
+- [x] Finalize dynamic lighting, darkness and visibility.
 - [ ] Finalize doors, windows, obstacles and environmental interactions.
-- [ ] Validate fog of war and persistent exploration.
+- [x] Validate fog of war and persistent exploration.
 - [ ] Validate multiplayer synchronization and split-party management.
-- [ ] Validate game persistence, backups and restoration.
+- [x] Validate game persistence, backups and restoration.
 - [ ] Complete full engine regression testing.
 - [ ] Freeze the VTT engine feature scope.
 
 ### Phase 1 automated evidence
 
-The regression suite (`node --test app/tests/*.test.js`) passes with no failures. The tests below prove each item without a browser; every item still needs its browser check with a DM and players before it is ticked.
+The regression suite (`node --test app/tests/*.test.js`) passes with no failures. The tests below prove each item without a browser. The browser check with a DM and two players is recorded in [phase-1-acceptance-results.md](phase-1-acceptance-results.md); an item is ticked only when its browser check passed with nothing left open.
 
 | Item | Automated evidence | Still open |
 | --- | --- | --- |
-| Bugs and regressions | Whole suite; `token-conditions.test.js` (two server fixes) | Browser check |
-| 5E (2014) rules | `derive-sheet`, `classes-2014`, `races-2014`, `subclasses-2014`, `backgrounds-2014`, `spellcasting-2014`, `class-options-2014`, `effects`, `active-effects-server`, `play-derived-numbers`, `monster-attacks` | Token conditions now change rolls and speed (`conditions-2014`, `token-conditions`). Active effects run in play: the DM puts them on tokens, rounds count per room, they end with a reason, are saved with the game, and change rolls, AC and speed (`effects`, `active-effects-server`). Charmed, deafened, the sight and hearing parts of blinded and deafened, exhaustion 4 (hit point maximum) and 6 (death) stay labels only, and so does incapacitated for bonus actions and reactions. Concentration, triggered effects, limited-use effects and campaign modifiers (Candy, Essence) are not run by the engine, and the DM's page has no effect controls yet. Browser check |
-| Character creation, leveling, multiclassing | `character-builder-e2e`, `character-builder-server`, `character-builder-client`, `legacy-level`, `multiclass-2014`, `hero-multiclass`, `multiclass-old-sheet` | Browser check |
-| Equipment, inventory, spells, modifiers | `character-builder-client` (equipment, attunement, spells, counters), `character-builder-server`, `derive-sheet`, `builder-validation`, `sheet-sync` | Browser check |
-| Combat, initiative, movement, conditions | `initiative-and-flow`, `initiative-request-check`, `stored-groups-and-player-initiative`, `combat-movement`, `dash-allowance`, `movement-remaining`, `player-movement`, `movement`, `monster-attacks`, `token-conditions` (conditions change attack rolls, checks, saves, initiative and monster attacks, and speed 0 stops a player's move; all of this survives a restart), `conditions-2014` (cancellation, automatic failures, exhaustion ladder, removal) | Browser check |
-| Lighting, darkness, visibility | `vision`, `vision-runtime-server`, `sight-broadcast`, `carried-light-server`, `room-light-state-play`, `darkness-doors-play`, `obscured-areas`, `one-way-walls-play`, `hero-preview-server` | Browser check |
-| Doors, windows, obstacles, environment | `door-kinds`, `player-doors`, `player-light-interaction`, `line-properties`, `terrain`, `terrain-cost`, `hazard-prompt`, `hazard-save-request`, `lair-exit-seal-play` | Browser check |
-| Fog of war and exploration | `exploration`, `exploration-store`, `exploration-persist`, `reveal-areas-server`, `darkness-overlay` | Browser check |
-| Multiplayer sync and split party | `sheet-sync`, `connection-hero`, `connect-with-hero`, `action-authority`, `split-party`, `session-status` | Browser check |
-| Persistence, backups, restoration | `game-backups`, `server-robustness`, `api-health`, and the restart cases in the server tests above | Browser check |
-| Full engine regression | Whole suite, including `campaign-play-through` (every shipped room) | Browser check |
+| Bugs and regressions | Whole suite; `token-conditions.test.js` (two server fixes) | Browser acceptance found four open issues: the DM room select hides the server's refusal, a hero can hold two weapons and a shield, the DM page has no effect controls, and the Monster combat attacker list does not follow the turn. See [phase-1-acceptance-results.md](phase-1-acceptance-results.md) |
+| 5E (2014) rules | `derive-sheet`, `classes-2014`, `races-2014`, `subclasses-2014`, `backgrounds-2014`, `spellcasting-2014`, `class-options-2014`, `effects`, `active-effects-server`, `play-derived-numbers`, `monster-attacks` | Token conditions now change rolls and speed (`conditions-2014`, `token-conditions`). Active effects run in play: the DM puts them on tokens, rounds count per room, they end with a reason, are saved with the game, and change rolls, AC and speed (`effects`, `active-effects-server`). Charmed, deafened, the sight and hearing parts of blinded and deafened, exhaustion 4 (hit point maximum) and 6 (death) stay labels only, and so does incapacitated for bonus actions and reactions. Concentration, triggered effects, limited-use effects and campaign modifiers (Candy, Essence) are not run by the engine, and the DM's page has no effect controls yet (the browser check used the API). Browser check of the remaining rules |
+| Character creation, leveling, multiclassing | `character-builder-e2e`, `character-builder-server`, `character-builder-client`, `legacy-level`, `multiclass-2014`, `hero-multiclass`, `multiclass-old-sheet` | None. Browser check passed 2026-12-10 |
+| Equipment, inventory, spells, modifiers | `character-builder-client` (equipment, attunement, spells, counters), `character-builder-server`, `derive-sheet`, `builder-validation`, `sheet-sync` | Browser check passed, but a hero can hold two weapons and a shield at once; character modifiers from active effects have no DM page control. See [phase-1-acceptance-results.md](phase-1-acceptance-results.md) |
+| Combat, initiative, movement, conditions | `initiative-and-flow`, `initiative-request-check`, `stored-groups-and-player-initiative`, `combat-movement`, `dash-allowance`, `movement-remaining`, `player-movement`, `movement`, `monster-attacks`, `token-conditions` (conditions change attack rolls, checks, saves, initiative and monster attacks, and speed 0 stops a player's move; all of this survives a restart), `conditions-2014` (cancellation, automatic failures, exhaustion ladder, removal) | None. Browser check passed 2026-12-10; a player's critical damage was not tried |
+| Lighting, darkness, visibility | `vision`, `vision-runtime-server`, `sight-broadcast`, `carried-light-server`, `room-light-state-play`, `darkness-doors-play`, `obscured-areas`, `one-way-walls-play`, `hero-preview-server` | None. Browser check passed 2026-12-10 |
+| Doors, windows, obstacles, environment | `door-kinds`, `player-doors`, `player-light-interaction`, `line-properties`, `terrain`, `terrain-cost`, `hazard-prompt`, `hazard-save-request`, `lair-exit-seal-play` | Doors, an obstacle and the exit seal passed in the browser; windows, terrain, hazards, locked and darkness-only doors still need a browser check |
+| Fog of war and exploration | `exploration`, `exploration-store`, `exploration-persist`, `reveal-areas-server`, `darkness-overlay` | None. Browser check passed 2026-12-10 |
+| Multiplayer sync and split party | `sheet-sync`, `connection-hero`, `connect-with-hero`, `action-authority`, `split-party`, `session-status` | Browser check passed, but the DM's room select hides the server's refusal (for example the lair seal) and silently reverts. See [phase-1-acceptance-results.md](phase-1-acceptance-results.md) |
+| Persistence, backups, restoration | `game-backups`, `server-robustness`, `api-health`, and the restart cases in the server tests above | None. Browser check passed 2026-12-10 |
+| Full engine regression | Whole suite, including `campaign-play-through` (every shipped room) | Browser check of every room |
 
 ## Phase 2: complete the shared UI architecture and design
 
