@@ -226,3 +226,20 @@ test("pull starts a download, reports progress through status, and refuses a sec
   for (let i = 0; i < 50; i++) { pull = (await (await s.get()).json()).pull; if (pull.state !== "running") break; await new Promise(r => setTimeout(r, 50)); }
   assert.equal(pull.state, "failed"); assert.equal(pull.code, "model-missing");
 });
+
+test("compose pins the optional ollama service to a release and digest, off by default, no host port", () => {
+  const compose = fs.readFileSync(path.join(app, "..", "docker-compose.yml"), "utf8");
+  const m = compose.match(/\n  ollama:\n([\s\S]*?)(?=\n\S|\n  [\w-]+:\n|$)/);
+  assert.ok(m, "ollama service found");
+  const svc = m[1];
+  const image = (svc.match(/^\s+image:\s*(\S+)\s*$/m) || [])[1];
+  assert.match(image, /^ollama\/ollama:\d+\.\d+\.\d+@sha256:[0-9a-f]{64}$/, "exact non-prerelease version plus digest");
+  assert.doesNotMatch(image, /latest|-rc/);
+  assert.match(svc, /profiles:\s*\["local-ai"\]/);
+  assert.match(svc, /OLLAMA_NO_CLOUD:\s*"1"/);
+  assert.match(svc, /- diabolic-ollama-models:\/root\/\.ollama/);
+  assert.doesNotMatch(svc, /^\s+ports:/m);
+  const docs = fs.readFileSync(path.join(app, "..", "docs", "local-ai-walkthrough.md"), "utf8");
+  assert.ok(docs.includes(image), "walkthrough names the same pinned image");
+  assert.match(compose, /OLLAMA_URL:\s*\$\{OLLAMA_URL:-\}/, "local AI stays off unless OLLAMA_URL is set");
+});
