@@ -5,7 +5,9 @@
 services:
   diabolic-halloween:
     profiles: ["halloween"]
-    build: ./app
+    build:
+      context: ./app
+      args: { APP_VERSION: "0.4.0" }
     image: diabolic-vtt:0.4.0
     container_name: diabolic-halloween
     restart: unless-stopped

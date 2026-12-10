@@ -11,7 +11,7 @@ docker compose --profile halloween up -d --build
 docker compose --profile halloween ps
 ```
 
-The Halloween profile maps host TCP port 30001 to container port 3000. Open http://localhost:30001 on the host. Initial setup and image builds may require internet access; once built, local play does not require internet.
+The Halloween profile maps host TCP port 30001 to container port 3000. Open http://localhost:30001 on the host. Before a session, http://localhost:30001/api/health should answer `"ok":true` (503 means the game cannot be saved); `docker compose --profile halloween ps` shows the container as healthy from the same check. http://localhost:30001/api/version names the running build. Initial setup and image builds may require internet access; once built, local play does not require internet.
 
 ## Offline: local LAN or home lab
 

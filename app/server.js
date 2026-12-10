@@ -37,6 +37,8 @@ const CONTENT = path.resolve(process.env.CONTENT_DIR || "/content"); // campaign
 const DATA = path.resolve(process.env.DATA_DIR || "/data");          // live game state (volume)
 const CLIENT = path.join(__dirname, "client");
 const TITLE = process.env.GAME_TITLE || "Diabolic VTT";
+// The version GET /api/version reports: APP_VERSION (the image build sets it), else "dev".
+const APP_VERSION = String(process.env.APP_VERSION || "").trim().slice(0, 80) || "dev";
 const UPLOADS = path.join(DATA, "uploads");
 const MAP_UPLOADS = path.join(DATA, "map-uploads");
 const MAP_CONFIGS = path.join(DATA, "map-configs");
@@ -416,7 +418,14 @@ let saveTimer = null;
 // The game is always written to a second file first and then put in the place of state.json in one step, so a crash or a full
 // disk in the middle of a save leaves the previous save whole. save() writes a moment later (many actions arrive together);
 // save(true) writes now and lets a failure reach the caller. A later save that fails is logged and tried again.
+// How the last save went, for GET /api/health: memory only. No save yet in this run counts as fine.
+const saveHealth = { ok: true, at: null, error: null };
 function writeState() {
+  try { writeStateFile(); }
+  catch (e) { Object.assign(saveHealth, { ok: false, error: e.message }); throw e; }
+  Object.assign(saveHealth, { ok: true, at: new Date().toISOString(), error: null });
+}
+function writeStateFile() {
   const tmp = STATE_FILE + ".tmp";
   fs.writeFileSync(tmp, stateText());
   // On Windows the swap is refused for as long as another program (a backup, a virus scanner) has state.json open: try again at once
@@ -2779,6 +2788,19 @@ function route(req, res, url, p) {
   if (p === "/favicon.ico") { res.writeHead(204, { "Cache-Control": "public, max-age=86400" }); return res.end(); } // no icon: an empty answer, not a 404
   // the name for somebody who joins without typing one: "Adventurer", then "Adventurer 2", "Adventurer 3"...
   if (p === "/api/guest-name") { res.writeHead(200, { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" }); return res.end(guestName()); }
+  // Is the server well (for a container health check, or a look before the session): no sign-in. 503 while the game cannot be saved.
+  if (p === "/api/health") {
+    let writable = true;
+    try { fs.accessSync(DATA, fs.constants.W_OK); } catch { writable = false; }
+    const ok = saveHealth.ok && writable;
+    res.writeHead(ok ? 200 : 503, { "Content-Type": "application/json", "Cache-Control": "no-store" });
+    return res.end(JSON.stringify({ ok, uptimeS: Math.round(process.uptime()), clients: clients.size, dmConnected: [...clients].some(c => c.dm),
+      lastSaveOk: saveHealth.ok, lastSaveAt: saveHealth.at, ...(writable ? {} : { dataWritable: false }) }));
+  }
+  if (p === "/api/version") {
+    res.writeHead(200, { "Content-Type": "application/json", "Cache-Control": "no-store" });
+    return res.end(JSON.stringify({ app: "diabolic-vtt", version: APP_VERSION, api: "1", node: process.version, campaign: TITLE }));
+  }
   // The join screen asks for this before anybody has a role: it gets the players' catalog. Only a connected DM is sent the DM's.
   if (p === "/api/catalog") { res.writeHead(200, { "Content-Type": "application/json", "Cache-Control": "no-store" }); return res.end(JSON.stringify(catalogFor({ dm: mapDM(req) }))); }
   if (p === "/api/rules-catalog" || p === "/api/rules-catalog/entry") {
