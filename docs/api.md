@@ -187,7 +187,7 @@ Unless a row says otherwise, an action that is carried out saves the game, sends
 | `playerDoorMarkers` | any non-DM screen under `who` | `connection` | Read only: the door and light markers this screen may use. | 200 `{playerDoors?, ...lights}`; DM or bad connection silent 204; no save |
 | `playerLight` | non-DM screen with its token there | `connection`, `map`, `handle`, `lit`, `tokenId` | Turns a visible, reachable room light on or off. | 204; refusals silent 204 |
 | `playerDoor` | non-DM screen with its token there | `connection`, `map`, `handle`, `state`, `tokenId` | Opens or closes a visible, reachable door. | 204; 200 `{message}` if locked or the doorway is occupied |
-| `update` | any (DM: `hidden`, hit points; `conds`: DM or a player token) | `id`, `size?`, `hidden?`, `hpMax?`, `hp?`, `conds?` | Edits a token's size, visibility, hit points or conditions. | 204 |
+| `update` | any (DM: `hidden`, hit points; `size`, `conds`: DM or a player token) | `id`, `size?`, `hidden?`, `hpMax?`, `hp?`, `conds?` | Edits a token's size, visibility, hit points or conditions. `conds` keeps known condition names once each and one exhaustion level (the last named). | 204; a field the sender may not change is ignored |
 | `remove` | any (non-DM: player tokens only) | `id` | Deletes a token and its initiative entries. | 204; a non-DM removing any other token: 403 `DM_REQUIRED` |
 | `playing` | any non-DM screen | `connection`, `id` | Records which hero this screen plays and resends its view. | 204, no save; 400 if the connection does not match `who` |
 | `team` | DM | `id`, `group` | Sets a hero's expedition group (1-6). | 204 |

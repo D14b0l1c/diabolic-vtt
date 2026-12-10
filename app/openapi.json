@@ -3546,7 +3546,7 @@
       },
       "Action_update": {
         "title": "update",
-        "description": "Edits a token's size, visibility, hit points or conditions.\n\nWho: any (DM: `hidden`, hit points; `conds`: DM or a player token).\n\nReply: 204.",
+        "description": "Edits a token's size, visibility, hit points or conditions. `conds` keeps known condition names once each and one exhaustion level (the last named).\n\nWho: any (DM: `hidden`, hit points; `size`, `conds`: DM or a player token).\n\nReply: 204; a field the sender may not change is ignored.",
         "allOf": [
           {
             "$ref": "#/components/schemas/ActionCommon"
@@ -3576,7 +3576,7 @@
           "type",
           "id"
         ],
-        "x-who": "any (DM: hidden, hit points; conds: DM or a player token)",
+        "x-who": "any (DM: hidden, hit points; size, conds: DM or a player token)",
         "x-dm-only": false
       },
       "Action_remove": {

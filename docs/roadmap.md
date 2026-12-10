@@ -39,6 +39,24 @@ API work continues alongside each phase: every new control goes through server-a
 - [ ] Complete full engine regression testing.
 - [ ] Freeze the VTT engine feature scope.
 
+### Phase 1 automated evidence
+
+The regression suite (`node --test app/tests/*.test.js`) passes with no failures. The tests below prove each item without a browser; every item still needs its browser check with a DM and players before it is ticked.
+
+| Item | Automated evidence | Still open |
+| --- | --- | --- |
+| Bugs and regressions | Whole suite; `token-conditions.test.js` (two server fixes) | Browser check |
+| 5E (2014) rules | `derive-sheet`, `classes-2014`, `races-2014`, `subclasses-2014`, `backgrounds-2014`, `spellcasting-2014`, `class-options-2014`, `effects`, `play-derived-numbers`, `monster-attacks` | Token conditions are labels only: they change no roll, speed or sheet. Concentration, triggered effects and campaign modifiers (Candy, Essence) are not run by the engine |
+| Character creation, leveling, multiclassing | `character-builder-e2e`, `character-builder-server`, `character-builder-client`, `legacy-level`, `multiclass-2014`, `hero-multiclass`, `multiclass-old-sheet` | Browser check |
+| Equipment, inventory, spells, modifiers | `character-builder-client` (equipment, attunement, spells, counters), `character-builder-server`, `derive-sheet`, `builder-validation`, `sheet-sync` | Browser check |
+| Combat, initiative, movement, conditions | `initiative-and-flow`, `initiative-request-check`, `stored-groups-and-player-initiative`, `combat-movement`, `dash-allowance`, `movement-remaining`, `player-movement`, `movement`, `monster-attacks`, `token-conditions` | Browser check |
+| Lighting, darkness, visibility | `vision`, `vision-runtime-server`, `sight-broadcast`, `carried-light-server`, `room-light-state-play`, `darkness-doors-play`, `obscured-areas`, `one-way-walls-play`, `hero-preview-server` | Browser check |
+| Doors, windows, obstacles, environment | `door-kinds`, `player-doors`, `player-light-interaction`, `line-properties`, `terrain`, `terrain-cost`, `hazard-prompt`, `hazard-save-request`, `lair-exit-seal-play` | Browser check |
+| Fog of war and exploration | `exploration`, `exploration-store`, `exploration-persist`, `reveal-areas-server`, `darkness-overlay` | Browser check |
+| Multiplayer sync and split party | `sheet-sync`, `connection-hero`, `connect-with-hero`, `action-authority`, `split-party`, `session-status` | Browser check |
+| Persistence, backups, restoration | `game-backups`, `server-robustness`, `api-health`, and the restart cases in the server tests above | Browser check |
+| Full engine regression | Whole suite, including `campaign-play-through` (every shipped room) | Browser check |
+
 ## Phase 2: complete the shared UI architecture and design
 
 The map is the main workspace; tools are grouped by category and shown only when they are needed.

@@ -1446,6 +1446,13 @@ const monsterL = () => state.campaign.lockL || partyL();
 const CONDS = ["blinded", "charmed", "deafened", "frightened", "grappled", "incapacitated", "invisible", "paralyzed",
   "petrified", "poisoned", "prone", "restrained", "stunned", "unconscious", "exhaustion 1", "exhaustion 2", "exhaustion 3",
   "exhaustion 4", "exhaustion 5", "exhaustion 6", "concentrating", "bloodied"];
+// a token's conditions as sent: known names only, each once; a creature has one level of exhaustion, so the last level named
+// (the chip just pressed, which the card adds at the end) replaces any other
+function tokenConds(list) {
+  const known = [...new Set(list.filter(c => CONDS.includes(c)))];
+  const level = known.filter(c => c.startsWith("exhaustion ")).at(-1);
+  return known.filter(c => !c.startsWith("exhaustion ") || c === level);
+}
 state.sheets.forEach(healSheet); // sheets loaded from the state file: repair any that were saved incomplete
 // A sheet with a build that was saved before the bonus of each roll was stored with it (sheet.rolls), or before the build was
 // checked as it is now (BuildSheet.repairStored): cleaned and worked out again now, so the hero panel and the initiative tracker
@@ -1648,11 +1655,12 @@ function act(a) {
     case "playerDoor": { if(!dm)return playerDoorAction(a,who); return; }
     case "update": {
       const t = state.tokens.find(t => t.id === a.id); if (!t) return;
-      if ("size" in a) t.size = within(a.size, 0.5, 6, within(t.size, 0.5, 6, 1));
+      // size and conditions: the DM for any token, a player for a player token only (as the token menu and card offer)
+      if ((dm || t.kind === "player") && "size" in a) t.size = within(a.size, 0.5, 6, within(t.size, 0.5, 6, 1));
       if (dm && "hidden" in a) { t.hidden = !!a.hidden; for (const it of Object.values(state.init)) it.order.forEach(o => { if (o.tokenId === t.id) o.hidden = t.hidden; }); }
       if (dm && "hpMax" in a) t.hpMax = num(a.hpMax, 1, 9999, 10);
       if (dm && "hp" in a) { const before = t.hp; t.hp = num(a.hp, -999, t.hpMax || 9999, 0); monsterFalls(t, before); }
-      if ((dm || t.kind === "player") && Array.isArray(a.conds)) t.conds = [...new Set(a.conds.filter(c => CONDS.includes(c)))];
+      if ((dm || t.kind === "player") && Array.isArray(a.conds)) t.conds = tokenConds(a.conds);
       break;
     }
     case "remove": { // the DM removes any token; a player only a player token, as the player's screen offers
