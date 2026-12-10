@@ -226,6 +226,8 @@ Simple enough for an elementary-school player to use alone.
 
 The DM and player assistants share one local AI layer with two permission scopes, enforced on the server.
 
+That layer runs on the optional `ollama` service, which is pinned to one tested release by tag and digest; the [local AI walkthrough](local-ai-walkthrough.md#ollama-version) explains how to bump and roll it back.
+
 A context-aware assistant for the DM, not just a chatbot or rules search. It must be campaign-independent: it understands whichever campaign, rulebooks and game state are loaded, with no campaign-specific changes to the assistant. It has read access to everything the DM is allowed to see and changes the game only through the documented VTT APIs, with the DM's approval. The DM stays the final authority.
 
 ### VTT awareness

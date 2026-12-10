@@ -97,6 +97,32 @@ The tabletop service reads these optional settings (milliseconds):
 | `OLLAMA_GENERATE_TIMEOUT_MS` | 120000 | One test prompt |
 | `OLLAMA_PULL_IDLE_TIMEOUT_MS` | 120000 | A download that sends no progress for this long is stopped |
 
+## Ollama version
+
+The `ollama` service in `docker-compose.yml` is pinned to one tested release, by tag and digest:
+
+```
+ollama/ollama:0.40.21@sha256:8079c3b9ed3c128e1eb2f5f59157f5ad895b7050eb8a9fcd4c06f496b282c3fd
+```
+
+The digest is the multi-arch image index (linux/amd64 and linux/arm64), so every computer that starts the service gets exactly the same image. Docker uses the digest; the tag is there for people to read.
+
+The image version and the model are separate things. The image is the Ollama program; models (for example `qwen3:8b`) are downloaded into the `diabolic-ollama-models` volume and are named by their own model tag. Changing the image does not change or remove any model, and a model keeps its name across image versions.
+
+### Bumping to a newer release
+
+1. Pick the newest release that is not marked pre-release on the [Ollama releases page](https://github.com/ollama/ollama/releases). Release candidates (`-rc`) are not used.
+2. Read its release notes for changes to `/api/version`, `/api/tags`, `/api/pull` or `/api/generate`, the four endpoints the tabletop calls, and for changes to `OLLAMA_HOST` or `OLLAMA_NO_CLOUD`.
+3. Find the digest of the tag on [Docker Hub](https://hub.docker.com/r/ollama/ollama/tags) (the tag's index digest, not one platform's digest). From a terminal, `docker buildx imagetools inspect ollama/ollama:<version>` prints it as `Digest:`.
+4. Change the `image:` line to `ollama/ollama:<version>@sha256:<digest>` and run `node --test app/tests/*.test.js`.
+5. Restart with the step 1 command, then run steps 2 to 5 of the walkthrough (connection, a small model download, installed models, one test prompt).
+
+Docker replaces the container and keeps the `diabolic-ollama-models` volume, so installed models stay.
+
+### Rolling back
+
+Put the previous `image:` line back (it is in the repository history: `git log -p -- docker-compose.yml`) and run the step 1 command again. Models stay in the volume. A model downloaded by a newer Ollama can, rarely, need that newer version; if a model then fails to load, remove it and download it again.
+
 ## Privacy
 
 - Ollama runs on your own computer or LAN. Prompts and answers do not leave it; the service is started with `OLLAMA_NO_CLOUD=1`, so it does not use cloud models.
@@ -106,7 +132,7 @@ The tabletop service reads these optional settings (milliseconds):
 
 ## Keeping and removing models
 
-Models live in the `diabolic-ollama-models` volume and survive restarts and rebuilds. `docker compose down -v` deletes volumes, including the models and the game state; avoid `-v` if you want to keep them. To remove one model:
+Models live in the `diabolic-ollama-models` volume and survive restarts, rebuilds and Ollama image changes. `docker compose down -v` deletes volumes, including the models and the game state; avoid `-v` if you want to keep them. To remove one model:
 
 ```sh
 docker compose exec ollama ollama rm qwen3:8b
