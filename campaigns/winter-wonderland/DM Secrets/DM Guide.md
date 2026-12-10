@@ -50,6 +50,12 @@ For each scene: describe observable details, ask for intent, resolve certain act
 
 ## 06 — Campaign-Specific Mechanics
 
+### The Pentacle Prison (established)
+
+Morvanna's binding spell deliberately exploits the village's existing pentacle-shaped magical architecture to create a one-way prison. Anything may enter, but nothing may leave while the binding remains active. Walking across the boundary, teleporting to an external destination, planar travel out of the village and summoning anything out all fail to provide escape. Teleportation entirely within the village remains possible under ordinary spell requirements. Incoming summons remain possible; this is how Eldrivar used his last magic to bring the adventurers into Winter Wonderland. His depleted reserves are a separate limitation. The barrier is not a general prohibition on magic within the village.
+
+Tell players only that they are trapped and must find a way out; adjudicate attempted departures consistently without revealing Morvanna's deliberate use of the pentacle. See [[Village Layout]] and [[The Architects of the Sacred Star - DM Reference]].
+
 The established principle is that adventurers may wield the recovered relics only after learning about them. The four-stage relic progression in [[Relic Knowledge and Mastery]] is separate from the five-stage manuscript advancement in [[Ancient Knowledge Progression]].
 
 Manuscript advancement is an approved feature with draft implementation: discovery, reading, understanding, practice and mastery. Use that note for study timing, alternative study routes and individual records. Use [[Universal Knowledge Spellcasting]] and [[Knowledge Rewards and Balancing]] for the draft preparation, casting and reward limits. Do not award the same book twice, reset spent uses through preparation changes, or require a spellcasting class. The older research tables govern clues, not duplicate advancement rewards.
@@ -58,7 +64,7 @@ Use [[Research Mechanics]] for environmental research and the proposed Library o
 
 ## 07 — Locations, Maps and Exploration
 
-The approved layout is a pentacle village with a central Sanctum, an outer ring road and crossing star roads. The working district assignments below follow the recent architecture and relic drafts; older alternative assignments remain under review.
+The approved layout is a pentacle village with a central Sanctum, an outer ring road and crossing star roads. The outer circle is the one-way containment boundary; the inner star channels the binding through the village, with the five landmarks and Sanctum forming its magical infrastructure. Exploration within the boundary remains possible. Do not depict or adjudicate an outward escape route as usable while the spell remains active. Whether Morvanna's domain lies within that boundary is unresolved. The working district assignments below follow the recent architecture and relic drafts; older alternative assignments remain under review.
 
 | Location | Working role |
 |---|---|
@@ -106,7 +112,7 @@ The manuscript progression draft states that earned knowledge belongs to the ind
 
 Privately read [[Morvanna]], [[The Rite of Five Realms]], [[Hidden Truths]], [[The Forsaken Claus - Stat Block]] and [[The Five Corrupted Weapons]]. The established ritual requires all five relics on the pentacle and Morvanna's ashes encircling them. The Head Elf's interpretation is correct: the summoning retrieves Santa but does not remove the curse. At the reveal, the relics become his weapons. Do not disclose these transformations beforehand.
 
-The precise curse transmission explanation, Morvanna combat statistics, final boss scaling, purification mechanics and ending criteria remain unfinished. The proposed restoration route may reward knowledge of the original virtues; it does not yet guarantee success or confer automatic combat actions. Prepare and obtain approval for a complete encounter and explicit outcome conditions before running the finale. Preserve the established reveal even if optional Leystone objectives are used. Record whether the party restores, defeats or otherwise resolves the threat according to approved ending rules.
+The binding spell must also be accounted for in the ending: retrieving Santa, defeating Morvanna or resolving Santa's curse does not establish by itself that the party can leave. The exact condition that breaks the binding remains open; do not declare escape possible until the approved ending resolves it. The precise curse transmission explanation, Morvanna combat statistics, final boss scaling, purification mechanics and ending criteria remain unfinished. The proposed restoration route may reward knowledge of the original virtues; it does not yet guarantee success or confer automatic combat actions. Prepare and obtain approval for a complete encounter and explicit outcome conditions before running the finale. Preserve the established reveal even if optional Leystone objectives are used. Record whether the party restores, defeats or otherwise resolves the threat according to approved ending rules.
 
 ## 14 — VTT Administration and Session Records
 
@@ -132,6 +138,11 @@ Before a scene: confirm location, accessible information, hazards, creature stat
 For ordinary 2014 rules consult the Player's Handbook chapters on ability checks, adventuring, combat and spellcasting, the Dungeon Master's Guide on running the game and the Monster Manual on creature statistics. Use authorized rules references; no commercial books are included in this campaign.
 
 ## 16 — Readiness and Outstanding Development
+
+Two open decisions for the established Pentacle Prison:
+
+- How is Morvanna's binding spell finally broken? The release condition is not yet established.
+- Does Morvanna's own domain (the proposed Crown of Eternal Frost) lie inside the barrier? Its position and accessible approach are not yet established.
 
 This guide establishes the common operational structure; it does not complete unfinished campaign content. Maintain [[Development Tracker]] as the design backlog. Before a full playtest, approve starting levels, advancement, rest and failure rules; reconcile district assignments and research tables; complete remaining manuscripts and reward specifications; finalize relic activation; complete scaled creature and boss statistics; validate maps, puzzles, encounters and final outcomes. Compare overlapping notes before any consolidation. Resolve the recorded contradictions about curse transmission, boss type and weapon names without silently replacing prior decisions.
 

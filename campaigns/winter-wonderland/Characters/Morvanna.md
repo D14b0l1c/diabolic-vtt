@@ -1,5 +1,7 @@
 # Morvanna, the Mother of Winter
 
+**DM only — hidden motives and campaign secrets.**
+
 > The Christmas Witch; perceived final boss. Name and backstory proposed, artwork generated and approved. Later lore in [[The Chronicles of the First Winter]], [[Before the First Christmas]] and [[The Testament of the Five Virtues]] expands her as co-creator of Christmas magic.
 
 The Christmas Witch — Morvanna, the Mother of Winter
@@ -23,6 +25,8 @@ She eventually discovered a forbidden realm where the five virtues of Christmas 
 Rather than killing Santa, she cursed him and banished him there.
 
 Her true intention — DM only
+
+Morvanna deliberately cast a binding spell through the village's existing pentacle-shaped magical architecture, turning Winter Wonderland into a one-way prison. Anything can enter, but nothing can leave: walking out, outward teleportation, planar travel out and outward summoning cannot bypass it. Teleportation within the village remains possible. Inward summons remain possible, which allowed Eldrivar to bring the heroes into the Sanctum. Her responsibility for the binding must remain hidden from players; they learn only that they are trapped and must find a way out. How the binding is finally broken and whether her own domain lies inside it are unresolved. See [[Village Layout]] and [[DM Guide]].
 
 Morvanna knows that the Head Elf will eventually attempt to bring Santa back.
 

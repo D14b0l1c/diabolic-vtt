@@ -36,6 +36,7 @@ This is a lore-heavy, high-magic campaign. Halloween Haunted Mansion focuses on 
 - The witch curses Santa and banishes him to an unknown realm.
 - Nobody knows Santa has been cursed.
 - The Head Elf sacrifices the last of his magic to summon heroes from different realms.
+- Morvanna uses the existing pentacle-shaped village to cast a one-way binding spell: anything can enter, nothing can leave. Outward physical travel, teleportation, planar travel and summoning cannot bypass it; teleportation within the village remains possible. This permits the Head Elf's incoming summons but traps the heroes and inhabitants. Players learn only that they are trapped and must find a way out; Morvanna's deliberate use of the pentacle is DM-only. See [[Village Layout]] and [[DM Guide]].
 - The heroes must investigate Santa's disappearance.
 - The witch appears to be the final boss.
 - Santa must be summoned back.
