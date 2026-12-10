@@ -3237,6 +3237,9 @@
             "$ref": "#/components/schemas/Action_effectSecret"
           },
           {
+            "$ref": "#/components/schemas/Action_effectUse"
+          },
+          {
             "$ref": "#/components/schemas/Action_concentrationStart"
           },
           {
@@ -3326,6 +3329,7 @@
             "effectRemove": "#/components/schemas/Action_effectRemove",
             "effectEvent": "#/components/schemas/Action_effectEvent",
             "effectSecret": "#/components/schemas/Action_effectSecret",
+            "effectUse": "#/components/schemas/Action_effectUse",
             "concentrationStart": "#/components/schemas/Action_concentrationStart",
             "concentrationEnd": "#/components/schemas/Action_concentrationEnd",
             "concentrationSave": "#/components/schemas/Action_concentrationSave",
@@ -4080,7 +4084,7 @@
       },
       "Action_roll": {
         "title": "roll",
-        "description": "Rolls dice into chat. A d20 roll for a token with conditions is rolled under them (engine/conditions-2014.js): the token is the one of `sheetId`, else of the name before the label's `: `, else `tokenId`, else (a player) the hero the sending screen plays; the kind is what the label says (`Strength save`, `Stealth`, `Longsword to hit`), else `kind` and `ability`. The chat entry then carries `why` (\"disadvantage: poisoned\") and a failed save `roll.autoFail`.\n\nWho: any (DM: `secret`).\n\nReply: 204; sends `chat`, not `state`. 200 `{ message }` and no roll when a player's token cannot take actions (incapacitated) and the roll is an attack.",
+        "description": "Rolls dice into chat. A d20 roll for a token with conditions is rolled under them (engine/conditions-2014.js): the token is the one of `sheetId`, else of the name before the label's `: `, else `tokenId`, else (a player) the hero the sending screen plays; the kind is what the label says (`Strength save`, `Stealth`, `Longsword to hit`), else `kind` and `ability`. The chat entry then carries `why` (\"disadvantage: poisoned\"), a failed save `roll.autoFail`, and `rollId` (a bonus die may be added to that roll just after, effectUse). With `useEffect` (a limited-use effect on the rolling token) and `useId` (the request's own id), one use of that effect adds its bonus die to the roll (`1d20+5+1d6`; `why` ends \"+1d6 effect Bardic Inspiration\"): checked first (the DM or the player of the hero or companion it is on, a use left, a die for that kind of roll; a secret effect only on the DM's `secret` roll), and a `useId` already spent rolls nothing.\n\nWho: any (DM: `secret`).\n\nReply: 204; sends `chat`, not `state`. With `useEffect`: 200 `{ message }` (the uses left) and a new `state`; 200 `{ message }` and no roll for a `useId` already spent; 400 a use that cannot be spent, with the reason. 200 `{ message }` and no roll when a player's token cannot take actions (incapacitated) and the roll is an attack.",
         "allOf": [
           {
             "$ref": "#/components/schemas/ActionCommon"
@@ -4130,6 +4134,14 @@
           "targetId": {
             "type": "string",
             "description": "An attack's target token (same map, visible to the sender): its conditions apply too."
+          },
+          "useEffect": {
+            "type": "string",
+            "description": "The instanceId of a limited-use effect on the rolling token whose bonus die one use adds to this roll."
+          },
+          "useId": {
+            "type": "string",
+            "description": "With useEffect: this use's own id (1 to 120 letters, digits, '.', '_', ':' or '-'); a repeat spends and rolls nothing."
           },
           "secret": {
             "type": "boolean"
@@ -5626,6 +5638,39 @@
         ],
         "x-who": "DM",
         "x-dm-only": true
+      },
+      "Action_effectUse": {
+        "title": "effectUse",
+        "description": "Spends one use of a limited-use effect (see effects-engine.md, Limited uses in play). A bonus die needs `rollId`: it is added to that roll (only the creature's newest d20 roll made with the roll action, within 2 minutes, once per effect), said in a line of its own (`rollOf`) with the new total; the natural d20 is unchanged. A spell or ability use is said in chat. Checked first: the effect is on a hero or companion of the sender's (the DM: any) and public (not secret, its token not hidden: else the DM's alone), with a use left. A use of an effect whose uses are not regained (`never`) that leaves none ends it. The `useId` is the sender's own for that effect: repeated, nothing changes; from someone else or for another effect, refused.\n\nWho: DM, or the player of the hero or companion the effect is on.\n\nReply: 200 `{message}` with the uses left (and the new total); 200 `{message}` for a `useId` already spent (nothing changes); 400 a use that cannot be spent (ended, not yours, no limited uses, none left, no roll to go on, a roll too old or not the newest, already added), with the reason.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "effectUse"
+          },
+          "instanceId": {
+            "type": "string"
+          },
+          "useId": {
+            "type": "string",
+            "description": "This use's own id: a repeat spends nothing."
+          },
+          "rollId": {
+            "type": "string",
+            "description": "For a bonus die: the rollId of the roll it is added to (from that roll's chat entry), or \"latest\" for the newest roll of the creature the effect is on."
+          }
+        },
+        "required": [
+          "type",
+          "instanceId",
+          "useId"
+        ],
+        "x-who": "owner or DM",
+        "x-dm-only": false
       },
       "Action_concentrationStart": {
         "title": "concentrationStart",
