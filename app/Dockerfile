@@ -1,6 +1,6 @@
 FROM node:22-alpine
 WORKDIR /app
-COPY server.js ./
+COPY server.js openapi.json ./
 COPY client ./client
 COPY engine ./engine
 COPY monster-profiles ./monster-profiles
