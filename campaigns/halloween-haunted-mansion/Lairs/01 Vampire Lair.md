@@ -60,7 +60,7 @@ Use the existing 34 × 34 map. Place the entering group in the south passage, co
 | North chamber east of the dance floor | columns 25–27, rows 3–11 | One long ribbed slab fills it. No visible way in. |
 | Far north-east chamber | columns 29–33, rows 3–11 | A canopied bed or large casket (columns 30–32, rows 4–10); suitable coffin/Vampire staging. Steps at columns 30–31, rows 11–12 lead down to the east gallery. |
 | West side rooms | parlour columns 3–11, rows 12–15; rug room columns 3–11, rows 16–22; long-table room columns 3–11, rows 23–28 | Exploration. The rug room opens onto the dining hall at columns 11–12, rows 19–20. |
-| East side rooms | closet columns 26–27, rows 12–17; nook columns 25–27, rows 18–22; gallery columns 29–33, rows 12–22; lounge columns 25–33, rows 23–28 | Exploration. The nook opens onto the dining hall. A door in the wall at column 28, rows 19–20 joins the nook and the gallery. |
+| East side rooms | closet columns 26–27, rows 12–17; nook columns 25–27, rows 18–22; gallery columns 29–33, rows 12–22; lounge columns 25–33, rows 23–28 | Exploration. The nook opens onto the dining hall. The closet has no visible way in: see the hidden doors in step 3. A door in the wall at column 28, rows 19–20 joins the nook and the gallery. |
 | South corner rooms | south-west columns 3–8, rows 30–34; south-east columns 26–33, rows 30–34 | Star-carved floors. No visible way in. |
 | South antechambers | south-west columns 9–15, rows 28–34; south-east columns 21–25, rows 28–34 | Behind the passage rails. A rail gate opens at column 15, row 27 and at column 21, row 27. |
 | Other outer doors | north stair columns 16–20, row 2; west door column 2, rows 18–20; east door column 34, rows 18–20 | Closed, not locked. The story does not use them, except as another way in for a matching split roll. |
@@ -80,20 +80,21 @@ Ask the heroes what they do. Do not force them to cross the dance floor or start
 - Quartet: the dancers move to the same rhythm even when obstructed. A hero observing the music can discover its connection to the dance; use the medium DC if a check is needed.
 - Coffin chamber (columns 3–8, rows 3–11): contains the resting coffin and the clue location. The coffin also holds the Essence (step 6). The clue itself follows campaign progression, not the door number.
 - Windows: describe shuttered or dark openings; only grant the damaging sunlight shaft if the Dawn Draught twist applies or a hero supplies a legitimate source of sunlight. No window is drawn on the map.
-- Hidden doors: five chambers have no visible way in: the coffin chamber, the narrow corridor beside it, the north chamber east of the dance floor, and the two south corner rooms. Each has a secret door that looks like plain wall while any light shines on it. Players see plain wall. None is locked. The table below this list says where each one is.
+- Hidden doors: six chambers have no visible way in: the coffin chamber, the narrow corridor beside it, the east closet, the north chamber east of the dance floor behind it, and the two south corner rooms. Each has a secret door that looks like plain wall while any light shines on it. Players see plain wall. None is locked. The table below this list says where each one is.
   - The riddle: scratched into the banquet table, beneath a candlestick: *"Bright flame keeps my secrets. Only in darkness can you see the path."* The table is at columns 17–19, rows 17–23; put the candlestick at column 18, row 20. A hero who looks under the candlestick or studies the table finds it; use the easy DC if a check is needed.
   - The answer: when the heroes put out the candles near a hidden door and cover or douse their own lights, a pale outline of a doorway glows on the wall. Reveal that secret door. It can be opened while it glows.
   - Light again: if any light returns before the door is opened, the outline fades and the wall is plain once more. A door that has been opened stays an ordinary door.
   - Fair play: darkness does not start combat or deal damage by itself. If the table is stuck, give one gentle nudge: the hostess glances at a candle and smiles, or a draught snuffs one candle and a faint line shows on the wall behind it.
 
-**Where the five hidden doors are:**
+**Where the six hidden doors are:**
 
 | Hidden door | Where it is | Reached from | Nearest candle |
 |---|---|---|---|
 | Narrow corridor | south wall of the corridor, columns 10–11, between rows 11 and 12 | the west parlour | column 11, row 14 |
 | Coffin chamber | east wall of the chamber, between columns 8 and 9, rows 6–8 | the narrow corridor, so this is the second door on the way to the coffin | column 10, row 3 |
-| North chamber east of the dance floor | south wall of the chamber, columns 26–27, between rows 11 and 12 | the east closet, north of the east nook | column 26, row 12 |
-| South-west corner room | east wall of the room, between columns 8 and 9, rows 30–31 | the south-west antechamber | column 9, row 34 |
+| East closet | south wall of the closet, columns 25–27, between rows 17 and 18 | the east nook | column 27, row 14 |
+| North chamber east of the dance floor | south wall of the chamber, columns 26–27, between rows 11 and 12 | the east closet, so this is the second door on the way in | column 26, row 12 |
+| South-west corner room | east wall of the room, between columns 8 and 9, rows 33–34 | the south-west antechamber | column 9, row 34 |
 | South-east corner room | west wall of the room, between columns 25 and 26, rows 30–31 | the south-east antechamber | column 21, row 32 |
 
 **Vampire dialogue (use only as appropriate):**
@@ -181,7 +182,7 @@ North is the top of the original map. Place props and monsters on reachable grid
 | Central banquet table and chairs (columns 16–20, rows 16–24) | Half cover when they obstruct an attack; goblets and guests are placed props. |
 | Northern circular chamber (columns 13–23, rows 3–11) | Existing Blood Waltz boundary (the ring, columns 15–21, rows 3–10); the ballroom has no side-room opening, so place quartet and sheet music inside it at columns 22–23, row 10, reachable from the hall steps. |
 | North-west coffin-shaped furnishing (columns 4–7, rows 4–10) | Designated resting coffin, clue and repeat Coffin Grasp. The coffin also holds the Essence (step 6). North-east long furnishings (columns 25–27, rows 3–11 and columns 30–32, rows 4–10) can stage additional coffins. |
-| Side chambers and columns | Use visible passages and walls; do not treat patterned side rooms as extra dance floor. Five chambers open only by their hidden doors; see step 3. |
+| Side chambers and columns | Use visible passages and walls; do not treat patterned side rooms as extra dance floor. Six chambers open only by their hidden doors; see step 3. |
 | Southern aisle (columns 17–19, rows 27–34) | Entry and post-victory portal. |
 
 **Run at the table:** Stage the rolled Vampires near the ballroom and banquet; at least one is initially accessible. Players can investigate the quartet, disrupt sheet music, approach the coffin or fight directly. Dawn Draught beam is a marked prop zone only when selected. Essence goblet in the north-west coffin (columns 4–7, rows 4–10), released at any time; clue at designated coffin only when earned; the south passage returns once every Vampire falls.
