@@ -243,3 +243,18 @@ test("compose pins the optional ollama service to a release and digest, off by d
   assert.ok(docs.includes(image), "walkthrough names the same pinned image");
   assert.match(compose, /OLLAMA_URL:\s*\$\{OLLAMA_URL:-\}/, "local AI stays off unless OLLAMA_URL is set");
 });
+
+// Protected mode (AUTH_MODE=protected): the local AI routes are the DM session's; nobody is 401 and a player 403 before the
+// route runs, whatever headers they send.
+test("protected: local AI routes need the DM's session", async t => {
+  const s = await require("./auth-kit.js").game(t);
+  const dmCookie = await s.dmLogin(), brin = await s.player(dmCookie, "Brin");
+  for (const [p, method] of [["/api/local-ai/status", "GET"], ["/api/local-ai/test", "POST"], ["/api/local-ai/pull", "POST"]]) {
+    const body = method === "POST" ? {} : undefined;
+    assert.equal((await s.req(p, { method, body, headers: dm }))[0], 401, p);
+    const [status, out] = await s.req(p, { method, body, cookie: brin.cookie, headers: dm });
+    assert.deepEqual([status, out.error.code], [403, "DM_REQUIRED"], p);
+  }
+  const [status] = await s.req("/api/local-ai/status", { cookie: dmCookie });
+  assert.notEqual(status, 401); assert.notEqual(status, 403);
+});

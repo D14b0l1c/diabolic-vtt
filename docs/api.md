@@ -21,6 +21,16 @@ fails when a route or an action type is missing here, so a new one is documented
   `DM_PASSPHRASE` environment variable, the screen must also give it (`key=` in the address or the `x-dm-key` header);
   without it the screen is connected as a player and its `hello.you.dm` is `false`. The passphrase is never saved or sent
   to a screen.
+- **Protected mode** (`AUTH_MODE=protected`; see [the security model](security-model.md)): everybody signs in first
+  (`/api/auth/...` below) and every route is checked on the server against the table in `app/engine/authorization.js`
+  before it runs. Open to anybody: the sign-in routes, `/api/health`, `/api/version`, `/api/openapi.json`, `/api/docs`, the
+  page's own files, `/engine/...`, `/srd/...` and `/letter/...`. Everything else needs a session (the `dvtt_session` cookie,
+  or `Authorization: Bearer <token>`); every route marked *DM connection* here needs the DM's session. Refusals are JSON:
+  **401** `AUTH_REQUIRED` (nobody signed in, or the session ended), **403** `DM_REQUIRED` (a player), **403**
+  `NOT_YOUR_CHARACTER` (a player acting on another player's hero or companion), **403** `CROSS_SITE` (a changing request
+  another site's page sent). The role and name of a screen and of an action are the session's; the `role`, `name`, `key`,
+  `guest` and `who` the request names are ignored, and an `x-connection` counts only for the session that opened it. In
+  trusted mode (the default) none of this applies and everything is as described in the rest of this document.
 - **Successes** are JSON (`application/json`, `Cache-Control: no-store` on live data) or **204** with no body.
 - Unknown addresses fall through to the static client files (`app/client/`); a path that leaves a served folder is **403**,
   a missing file **404**.
@@ -33,7 +43,23 @@ fails when a route or an action type is missing here, so a new one is documented
 
 | Method | Path | Auth | Request | Response |
 |---|---|---|---|---|
-| GET | `/api/events` | none (role is what the query says) | query `role=dm\|player`, `name`, `device` (40), `guest=1` (server picks a free guest name), `hero=<sheet id>` (players only: the hero this screen starts with) | `text/event-stream`, kept open. See [Event stream](#event-stream-sse). |
+| GET | `/api/events` | none (role is what the query says); protected mode: a session, and the role and name are the session's (401 JSON without one; a `hero` that is not the player's own is ignored) | query `role=dm\|player`, `name`, `device` (40), `guest=1` (server picks a free guest name), `hero=<sheet id>` (players only: the hero this screen starts with) | `text/event-stream`, kept open. See [Event stream](#event-stream-sse). |
+
+### Sign-in (protected mode)
+
+In trusted mode (the default) `/api/auth/session` answers `{"mode":"trusted","signedIn":false}` and every other path under
+`/api/auth/...` is **404** `AUTH_OFF`. Errors here are JSON `{"error":{"code","message"}}`.
+
+| Method | Path | Auth | Request | Response |
+|---|---|---|---|---|
+| GET | `/api/auth/session` | none | - | 200 `{"mode":"trusted"\|"protected","signedIn":bool,"role"?,"name"?,"expiresAt"?}` |
+| POST | `/api/auth/login` | none | JSON `{"role":"dm"\|"player","secret","name"?,"bearer"?}`: the DM passphrase, or a player's name and join code | 200 `{"role","name","expiresAt","token"?}` with `Set-Cookie: dvtt_session=...; Path=/; HttpOnly; SameSite=Strict; Max-Age=...` (`; Secure` with `AUTH_COOKIE_SECURE=1`); `token` only when `"bearer":true`. **400** `BAD_REQUEST`, **401** `BAD_CREDENTIALS`, **429** `RATE_LIMITED` with `Retry-After` after 5 failures for one account or 20 from one address in 15 minutes. |
+| POST | `/api/auth/logout` | none | - | 200 `{"signedIn":false}`; the session ends, its open screens are sent `signedOut` and closed, and the cookie is cleared |
+| GET | `/api/auth/players` | DM session | - | 200 `{"players":[{"name","createdAt","sessions"}]}`; never a join code |
+| POST | `/api/auth/players` | DM session | JSON `{"action":"add"\|"reset"\|"remove","name"}` | add and reset: 200 `{"name","code"}`, the join code shown this once; remove: 200 `{"name","removed":true}`. Reset and remove end the player's sessions. **409** `NAME_TAKEN`, **404** `NO_PLAYER`, **400** `BAD_NAME` / `BAD_ACTION`. |
+| GET | `/api/auth/sessions` | DM session | - | 200 `{"sessions":[{"id","role","name","createdAt","lastSeen","expiresAt","current"}]}` |
+| POST | `/api/auth/sessions` | DM session | JSON `{"action":"revoke","id"}`, `{"action":"revokePlayer","name"}` or `{"action":"revokeOthers"}` | 200 `{"ended":n}`; their open screens are sent `signedOut` and closed |
+| any | `/api/auth/...` | - | - | another path here: **404** `NOT_FOUND` |
 
 ### Health and version
 
@@ -141,7 +167,8 @@ Off unless the server has `OLLAMA_URL`; see [the local AI walkthrough](local-ai-
 | `playerDoorMarkers` | one player's screen | the doors that screen may click | a player's door markers changed without a full state |
 | `rulesCatalog` | every screen | `kind` | a custom rules entry changed: fetch that kind again |
 | `presence` | every screen | `users`: who is connected | a screen connects or leaves |
-| `kicked` | the kicked player's screens | - | the DM's `kick` action; the stream ends |
+| `kicked` | the kicked player's screens | - | the DM's `kick` action; the stream ends (protected mode: their sessions end too) |
+| `signedOut` | the screens of a session that ended | - | protected mode: signed out, revoked by the DM, a join code reset or removed, or the session expired; the stream ends |
 | `ping` | every screen | - | every 25 s |
 
 **What a player's view leaves out.** The DM's `state`/`hello` is the whole game. A player's screen gets `viewFor(c)`:
@@ -220,7 +247,7 @@ Unless a row says otherwise, an action that is carried out saves the game, sends
 | `sheetDelete` | DM, or the sheet's `owner` | `id` | Deletes a sheet with its tokens, exploration and carried light. | 204; anybody else: 403 `DM_REQUIRED` |
 | `grid` | DM | `url`, `cols` | Sets or clears a map's grid; that map's vision and exploration start over. | 204; non-DM 403 `DM_REQUIRED` |
 | `gridStyle` | DM | `url`, `style` | Sets the grid line colour and strength. | 204; non-DM 403 `DM_REQUIRED`; other refusals silent 204 |
-| `kick` | DM | `name` | Disconnects a player's screens (they are sent `kicked`). | 204, no `state` |
+| `kick` | DM | `name` | Disconnects a player's screens (they are sent `kicked`). Protected mode: also ends that player's sessions, so they sign in again. | 204, no `state` |
 | `levelUp` | DM | - | Every hero gains a level. | 204; 400 if there are no heroes |
 | `expedition` | DM | `teams?`, `groups?` | Rolls the round's expedition dice per group and locks the monster level. | 204; 400 all rounds played or no heroes |
 | `embark` | DM | `n` | Sends a door's groups into its lair. | 204; 200 `{message}` if sealed |

@@ -167,3 +167,45 @@ test("a player deletes only a sheet of their own; another's is refused, and the 
   assert.deepEqual((await post(f, { type: "sheetDelete", id: "hero-00b" }, f.watcher.id)).slice(0, 1), [204]);
   await until("the DM deleted the other", async () => !(await sheets()).length);
 });
+
+// ---------- protected mode (AUTH_MODE=protected): hero ownership on the server ----------
+const AuthKit = require("./auth-kit.js");
+async function owners(t) {
+  const s = await AuthKit.game(t);
+  const dm = await s.dmLogin(), brin = await s.player(dm, "Brin"), rowan = await s.player(dm, "Rowan");
+  assert.equal((await s.act(dm, { type: "sheet", owner: "Brin", sheet: s.sheet("hero-brin1", "Ash") }))[0], 204);
+  assert.equal((await s.act(dm, { type: "sheet", owner: "Rowan", sheet: s.sheet("hero-rowan", "Oak") }))[0], 204);
+  assert.equal((await s.act(dm, { type: "sheet", sheet: s.sheet("wolf-rowan", "Wolf", { role: "npc", companionOf: "hero-rowan" }) }))[0], 204);
+  const watcher = await s.screen(dm);
+  const sheetOf = async id => (await s.req("/api/v1/game/state", { cookie: dm }))[1].sheets.find(x => x.id === id);
+  const tokenOf = async id => (await s.req("/api/v1/game/state", { cookie: dm }))[1].tokens.find(x => x.sheetId === id);
+  return { s, dm, brin, rowan, watcher, sheetOf, tokenOf };
+}
+const NOT_YOURS = [403, "NOT_YOUR_CHARACTER"];
+const code = ([status, body]) => [status, body && body.error ? body.error.code : body];
+
+test("protected: a player cannot change, damage, rest, delete or move another player's hero or companion", async t => {
+  const { s, brin, sheetOf, tokenOf } = await owners(t);
+  const oak = await tokenOf("hero-rowan");
+  for (const a of [{ type: "sheetPatch", id: "hero-rowan", patch: { name: "Mine now" } }, { type: "sheetHp", id: "hero-rowan", mode: "damage", amount: 5 },
+    { type: "sheetRest", id: "hero-rowan" }, { type: "sheetDelete", id: "hero-rowan" }, { type: "carryLight", id: "hero-rowan", source: null },
+    { type: "sheet", sheet: s.sheet("hero-rowan", "Stolen") }, { type: "move", id: oak.id, x: 0.9, y: 0.9 }, { type: "update", id: oak.id, size: 3 },
+    { type: "remove", id: oak.id }, { type: "sheetHp", id: "wolf-rowan", mode: "damage", amount: 1 }, { type: "place", id: "hero-rowan" },
+    { type: "add", name: "Oak", kind: "player", sheetId: "hero-rowan", x: 0.5, y: 0.5, url: "" }])
+    assert.deepEqual(code(await s.act(brin.cookie, a)), NOT_YOURS, a.type);
+  const after = await sheetOf("hero-rowan");
+  assert.deepEqual([after.name, after.hp], ["Oak", 20]);
+  assert.deepEqual(await tokenOf("hero-rowan"), oak, "Oak's token did not move, grow or go");
+});
+
+test("protected: a player changes their own hero and makes a new one under their own name; the DM changes any", async t => {
+  const { s, dm, brin, rowan, sheetOf } = await owners(t);
+  assert.equal((await s.act(brin.cookie, { type: "sheetHp", id: "hero-brin1", mode: "damage", amount: 4 }))[0], 204);
+  assert.equal((await s.act(rowan.cookie, { type: "sheetHp", id: "wolf-rowan", mode: "damage", amount: 1 }))[0], 204, "a companion is its hero's player's");
+  assert.equal((await sheetOf("hero-brin1")).hp, 16);
+  // a new hero is the sender's, whatever owner the body names
+  assert.equal((await s.act(brin.cookie, { type: "sheet", owner: "Rowan", sheet: s.sheet("hero-brin2", "Birch") }))[0], 204);
+  assert.equal((await sheetOf("hero-brin2")).owner, "Brin");
+  assert.equal((await s.act(dm, { type: "sheetHp", id: "hero-rowan", mode: "damage", amount: 2 }))[0], 204);
+  assert.equal((await sheetOf("hero-rowan")).hp, 18);
+});

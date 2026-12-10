@@ -207,7 +207,7 @@ Simple enough for an elementary-school player to use alone.
 - [ ] Finalize API versioning.
 - [ ] Standardize request and response schemas.
 - [ ] Standardize validation and error responses.
-- [ ] Complete authentication and authorization for untrusted deployments.
+- [x] Complete authentication and authorization for untrusted deployments: protected mode (`AUTH_MODE=protected`) with DM and player sessions (expiry, revocation, reconnect), DM-made join codes, hero ownership, every HTTP route and the event stream checked on the server, and sign-in limits; trusted-table mode stays the default. See [the security model](security-model.md).
 - [ ] Validate DM and player data isolation.
 - [ ] Validate real-time event synchronization.
 - [ ] Complete API coverage for all engine capabilities.

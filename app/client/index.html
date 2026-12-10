@@ -14,10 +14,12 @@
     <img class="join-banner" src="diabolic-vtt-cover.webp" width="2172" height="724" alt="Diabolic VTT. Your World. Your Rules. Your Table.">
     <div class="join-strip">
       <input id="name" placeholder="Your name" maxlength="30" autocomplete="off">
+      <input id="secret" type="password" placeholder="Join code (DM: passphrase)" maxlength="200" autocomplete="off" hidden>
       <div class="row">
         <button data-role="player">Join as Player</button>
         <button data-role="dm" class="ghost">Join as DM</button>
       </div>
+      <p class="hint" id="joinHint" role="status" hidden></p>
     </div>
   </div>
 </div>
@@ -262,6 +264,7 @@
       </section>
       <details id="localAi" class="dm-only"><summary>Local AI (optional)</summary><div id="localAiBody"></div></details>
       <details id="gameBackups" class="dm-only"></details>
+      <details id="signIns" class="dm-only" hidden></details>
       <section class="dm-only" data-kind="monster">
         <h3>Monsters</h3>
         <select id="monsters"></select>
@@ -675,6 +678,7 @@
 <script src="lair-groups.js"></script>
 <script src="lair-combat-guide.js"></script>
 <script src="game-backups.js"></script>
+<script src="sign-ins.js"></script>
 <script src="/engine/vision.js"></script>
 <script src="/engine/vision-check.js"></script>
 <script src="vision-check-view.js"></script>
