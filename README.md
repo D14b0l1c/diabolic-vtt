@@ -1,6 +1,6 @@
 # Diabolic VTT
 
-![Halloween Haunted Mansion](assets/halloween-haunted-mansion-cover.webp)
+![Diabolic VTT: Your World. Your Rules. Your Table.](assets/diabolic-vtt-cover.webp)
 
 A self-hosted virtual tabletop for home games, plus ready-to-run campaign packs.
 
@@ -17,6 +17,9 @@ Create your own copy of Diabolic VTT on GitHub, develop an adventure in a separa
 ## Campaigns
 
 ### 🎃 Halloween Haunted Mansion
+
+![Halloween Haunted Mansion](assets/halloween-haunted-mansion-cover.webp)
+
 *A horror campaign for D&D 5E (2014 rules), starting levels 1–4: 20 lairs behind 20 doors, with up to ten expedition rounds before midnight.*
 
 Ordinary trick-or-treaters step into the wrong house. The door slams, they transform into heroes, and a polite, very old butler explains the only way out before dawn: wake the master of the house and destroy him. To wake him, they need **five Evil Essences**, torn from the monsters behind the mansion's **20 doors**.
@@ -33,6 +36,9 @@ Ordinary trick-or-treaters step into the wrong house. The door slams, they trans
 *Player characters aren't included: players bring their own.*
 
 ### 🎄 Winter Wonderland: A Not So Silent Night
+
+![Winter Wonderland village overview](campaigns/winter-wonderland/Artwork/Village%20overview%20alternate.png)
+
 *The upcoming Christmas-themed D&D campaign. Coming soon to Diabolic VTT.*
 
 ## Contributing
