@@ -254,6 +254,50 @@ function playerCampaign() {
   return { round: c.round, essenceCount: Array.isArray(c.essences) ? c.essences.length : 0,
     revealedClues: [0, 1, 2, 3, 4].filter(i => revealed[i] === true).map(i => ({ n: i + 1, title: titles[i] || "Clue " + (i + 1) })) };
 }
+// ----- the player's Journal (client/player-journal.js) -----
+// A hero's room is added to its visits when views are about to be sent; a hero that is gone is forgotten.
+function recordVisits() {
+  let changed = false;
+  for (const h of state.sheets) {
+    if (h.role || typeof h.id !== "string" || typeof h.room !== "string" || !h.room.startsWith("/")) continue;
+    const list = (state.visited && Object.hasOwn(state.visited, h.id) && state.visited[h.id]) || [];
+    if (list.includes(h.room)) continue;
+    (state.visited = state.visited || {})[h.id] = [...list, h.room].slice(-200); changed = true;
+  }
+  if (state.visited) {
+    for (const id of Object.keys(state.visited)) if (!state.sheets.some(s => s.id === id && !s.role)) { delete state.visited[id]; changed = true; }
+    if (!Object.keys(state.visited).length) delete state.visited;
+  }
+  if (changed) save();
+}
+// What a player's screen is told for its Journal besides the pins of the room it is in (which it has from pinsFor already):
+// { journal: { pins: [{ map, title, note }] } }, the pins marked shown on the other maps its hero has visited (for a screen
+// with no hero, the maps any hero has visited). Where vision is applied to such a map, only those on a square its hero has
+// explored there (with the DM's hidden and revealed areas, as in the room itself), and none where vision cannot be worked
+// out; where it is not, every shown pin. Never a pin that is not shown, in any form, and nothing at all, not even the key,
+// when there is none to tell. The DM is told nothing here: the DM has every pin already.
+let journalLogged = false;
+function journalFor(c) {
+  if (c.dm || !state.pins) return {};
+  try {
+    const hero = c.heroId ? state.sheets.find(s => s.id === c.heroId && !s.role) : null, room = (hero && hero.room) || state.map; // as in pinsFor
+    const heroes = hero ? [hero] : state.sheets.filter(s => !s.role && typeof s.id === "string"), urls = new Set();
+    for (const h of heroes) for (const u of (state.visited && Object.hasOwn(state.visited, h.id) && state.visited[h.id]) || []) if (u !== room) urls.add(u);
+    if (![...urls].some(url => pinsOf(url).some(p => p.shown))) return {};
+    const known = new Set(catalog().maps.map(m => m.url)), maps = visionMaps(), out = [];
+    for (const url of urls) {
+      if (!known.has(url) || !pinsOf(url).some(p => p.shown)) continue;
+      let list;
+      if (!maps.has(url)) list = shownPins(pinsOf(url));
+      else { const squares = knownSquares(url, { at: [url, maps.get(url), [], heroes.map(h => h.id)] }); list = squares ? MapPins.forPlayer({ pins: pinsOf(url), ...squares }) : []; }
+      for (const p of list) out.push({ map: url, title: p.title, note: p.note });
+    }
+    return out.length ? { journal: { pins: out } } : {};
+  } catch (e) {
+    if (!journalLogged) { journalLogged = true; console.error("The journal could not be sorted for a screen: it is sent none. " + (e && e.message)); }
+    return {};
+  }
+}
 // ---------- state ----------
 let state = { visionEnabled: {}, revealAreas: {}, map: null, tokens: [], chat: [], sheets: [], grid: {}, gridStyle: {}, groups: [], init: {}, progress: {}, visits: {}, expedition: null, encounterRolls: [], monsterCombatRolls: [],
   teams: {}, sent: [], fought: {}, // expedition group per hero id (1-6) · groups sent into a lair and not back yet · rooms fought in this round
@@ -342,6 +386,19 @@ if (state.pins !== undefined) {
   } else left++;
   if (left) console.warn("Saved map pins: " + left + " part(s) could not be used and were left out.");
   if (Object.keys(kept).length) state.pins = kept; else delete state.pins;
+}
+// The maps each hero has been in: state.visited, hero sheet id -> map urls (200 at most), for the player's Journal (journalFor).
+// Saved with the game; the key is there only while some hero has a visit, and only for sheets that are heroes. A campaign
+// reset forgets it. Recorded whenever views are about to be sent (recordVisits): a hero's room always is one of them.
+if (state.visited !== undefined) {
+  const kept = {};
+  if (state.visited && typeof state.visited === "object" && !Array.isArray(state.visited))
+    for (const [id, list] of Object.entries(state.visited)) {
+      if (!Array.isArray(list) || !state.sheets.some(s => s.id === id && !s.role)) continue;
+      const urls = [...new Set(list.filter(u => typeof u === "string" && u.startsWith("/") && u.length <= 1000))].slice(-200);
+      if (urls.length) kept[id] = urls;
+    }
+  if (Object.keys(kept).length) state.visited = kept; else delete state.visited;
 }
 const pinsOf = url => (state.pins && typeof url === "string" && Object.hasOwn(state.pins, url) && state.pins[url]) || [];
 function setPins(url, list) {
@@ -1149,13 +1206,13 @@ function viewFor(c, sight = sightFor(c)) {
   for (const [m, it] of Object.entries(state.init)) init[m] = playerInit(it, sight ? sight.seen.get(m) : undefined);
   // sight: where vision is applied to this screen's room, the shape of what it sees there. Without it everything is shown, as ever.
   // explored: with it, the squares its hero (or the table) has seen there before.
-  return { ...base, ...playerDoorsFor(c), ...(typeof playerLightsFor==="function"?playerLightsFor(c):{}), tokens, init, ...(sight && sight.at ? { sight: sightShapeFor(...sight.at), explored: exploredFor(...sight.at) } : {}), encounterRolls: state.encounterRolls.filter(r => r.owner === c.name && r.status === "pending" && state.sheets.some(sh => sh.id === r.sheetId && sh.owner === c.name && sh.room === r.map)).map(({id,label,sheetId,expr,adv})=>({id,label,sheetId,expr,adv})), campaign: typeof playerCampaign === "function" ? playerCampaign() : { round: state.campaign.round },
+  return { ...base, ...playerDoorsFor(c), ...(typeof playerLightsFor==="function"?playerLightsFor(c):{}), tokens, init, ...(sight && sight.at ? { sight: sightShapeFor(...sight.at), explored: exploredFor(...sight.at) } : {}), encounterRolls: state.encounterRolls.filter(r => r.owner === c.name && r.status === "pending" && state.sheets.some(sh => sh.id === r.sheetId && sh.owner === c.name && sh.room === r.map)).map(({id,label,sheetId,expr,adv})=>({id,label,sheetId,expr,adv})), campaign: typeof playerCampaign === "function" ? playerCampaign() : { round: state.campaign.round }, ...(typeof journalFor === "function" ? journalFor(c) : {}),
     expedition: playerExpedition(), sent: (state.sent || []).map(({ key, lair, heroes }) => ({ key, lair, heroes })) };
 }
 function send(c, msg) { c.res.write(`data: ${JSON.stringify(msg)}\n\n`); }
 function broadcast(msg, dmOnly) { for (const c of clients) if (!dmOnly || c.dm) send(c, msg); }
 // each screen gets its own view; the maps with vision are looked up once for all of them
-function broadcastState() { if(typeof combatMovement!=="undefined")combatMovement.reconcile(state); const maps = visionMaps(); explore(maps); for (const c of clients) send(c, { type: "state", state: viewFor(c, sightFor(c, maps)) }); }
+function broadcastState() { if(typeof combatMovement!=="undefined")combatMovement.reconcile(state); if (typeof recordVisits === "function") recordVisits(); const maps = visionMaps(); explore(maps); for (const c of clients) send(c, { type: "state", state: viewFor(c, sightFor(c, maps)) }); }
 
 // who may see a chat entry: public, DM-only (secret rolls), to the DM, private to people, or a group
 function canSee(e, c) {
@@ -2107,6 +2164,7 @@ function act(a) {
       const first = (catalog().maps[0] || {}).url || state.map;
       state.campaign = { round: 0, trust: 0, essences: [], clues: [false, false, false, false, false], lockL: null };
       state.expedition = null; state.visits = {}; state.progress = {}; state.init = {}; state.encounterRolls = []; state.monsterCombatRolls = [];
+      delete state.visited; // the maps the heroes have been in (the Journal): a new night
       if(state.roomLightState)state.roomLightState={};
       if(state.liftedExitSeals)state.liftedExitSeals={};
       state.teams = {}; state.sent = []; state.fought = {}; // every hero is back in group 1, nobody is in a lair
