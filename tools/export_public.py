@@ -13,11 +13,14 @@ allowed folder, and so are secrets (.env, credentials), .git, .trash, symbolic l
 private: true or publish: false. <!-- private:start --> ... <!-- private:end --> blocks are cut out of every note.
 
 The export is built in a staging folder next to --out and checked (validate_public.py: forbidden words, hero names,
-links, images, scrub damage). Only when every check passes does it replace --out; a failed export leaves the
-previous one untouched. --dry-run lists what would be included, excluded and flagged, and writes nothing to --out.
+links, images, scrub damage). Only when every check passes is --out touched: a new --out is the stage renamed; an
+existing --out stays the same folder (a running game may have it mounted) and is updated in place: new and changed files
+are written, identical files are left alone, and files and folders the export no longer has are removed. A failed check
+leaves the previous export untouched; a write that fails part-way is reported and a re-run completes it. --dry-run
+lists what would be included, excluded and flagged, and writes nothing to --out.
 See docs/campaign-publication.md.
 """
-import argparse, copy, fnmatch, json, os, re, shutil, sys, tempfile
+import argparse, copy, fnmatch, json, os, re, shutil, stat, sys, tempfile
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import validate_public  # noqa: E402  (next to this script; found even when Python runs isolated)
@@ -416,25 +419,126 @@ def generated(stage, plan):
     return sorted(out)
 
 
-def replace_dir(stage, out):
-    """Put the checked stage in place of out. On failure the previous out is put back."""
-    backup = None
-    if os.path.exists(out):
-        backup = tempfile.mkdtemp(prefix=".export-old-", dir=os.path.dirname(out))
-        os.rmdir(backup)
-        os.replace(out, backup)
+class SyncError(Exception):
+    """Writing the checked export into --out failed part-way: out holds part of the new export."""
+
+
+def _is_link(st):
+    """A symbolic link, a Windows junction or any other reparse point: never followed, never written through."""
+    return stat.S_ISLNK(st.st_mode) or bool(getattr(st, "st_file_attributes", 0) & getattr(stat, "FILE_ATTRIBUTE_REPARSE_POINT", 0))
+
+
+def check_out(out):
+    """Refuse an --out that is a link or not a folder (before anything is built or written)."""
     try:
+        st = os.lstat(out)
+    except FileNotFoundError:
+        return
+    if _is_link(st):
+        raise ExportError(f"--out is a link; give the folder itself: {out}")
+    if not stat.S_ISDIR(st.st_mode):
+        raise ExportError(f"--out is not a folder: {out}")
+
+
+def _entries(root):
+    """{relative path: "dir", "file" or "other"} under root, without following links ("other": links and special files)."""
+    found = {}
+
+    def walk(d, rel):
+        with os.scandir(d) as it:
+            for e in sorted(it, key=lambda e: e.name):
+                r = e.name if not rel else rel + "/" + e.name
+                st = e.stat(follow_symlinks=False)
+                if _is_link(st):
+                    found[r] = "other"
+                elif stat.S_ISDIR(st.st_mode):
+                    found[r] = "dir"
+                    walk(e.path, r)
+                else:
+                    found[r] = "file" if stat.S_ISREG(st.st_mode) else "other"
+    walk(root, "")
+    return found
+
+
+def _same_bytes(a, b):
+    if os.path.getsize(a) != os.path.getsize(b):
+        return False
+    with open(a, "rb") as fa, open(b, "rb") as fb:
+        while True:
+            x, y = fa.read(1 << 20), fb.read(1 << 20)
+            if x != y:
+                return False
+            if not x:
+                return True
+
+
+def sync_dir(stage, out):
+    """Make the existing folder out hold exactly what the checked stage holds, keeping out itself (the same folder, so a
+    bind mount or an open handle on it stays valid). Identical files are left alone, timestamps included; new and changed
+    files are written (each one whole, through a temporary file and a rename); then files, links and empty folders the
+    export no longer has are removed. Links inside out are never followed: one in the way is removed as an entry.
+    Returns (written, removed, unchanged). Raises SyncError, naming what was already done, when a step fails."""
+    try:
+        new, old = _entries(stage), _entries(out)
+    except OSError as e:  # nothing is written yet
+        raise ExportError(f"cannot read {out}: {e.strerror or e}") from e
+    fold = {k.casefold(): k for k in new}
+    # out entries in the way of the export: a different kind, or the same name in another letter case (one file on a
+    # case-insensitive disk); removed first, with everything under them
+    blocking = {k for k, kind in old.items() if fold.get(k.casefold()) is not None and (fold[k.casefold()] != k or new[k] != kind)}
+    blocking |= {k for k in old if any(k.startswith(b + "/") for b in blocking if old[b] == "dir")}
+    stale = {k for k in old if k not in new} - blocking
+    written, removed, unchanged = [], [], 0
+
+    def remove(keys):
+        for k in sorted(keys, key=lambda k: (old[k] == "dir", -k.count("/"), k)):  # files and links first, deepest folders next
+            p = os.path.join(out, *k.split("/"))
+            (os.rmdir if old[k] == "dir" else os.unlink)(p)  # unlink removes a link itself, never what it points to
+            removed.append(k)
+
+    step = "removing"
+    try:
+        remove(blocking)
+        for k in sorted(new):
+            target = os.path.join(out, *k.split("/"))
+            if new[k] == "dir":
+                if old.get(k) != "dir" or k in blocking:
+                    step = f"creating {k}/"
+                    os.mkdir(target)
+                    written.append(k + "/")
+                continue
+            if old.get(k) == "file" and k not in blocking and _same_bytes(os.path.join(stage, *k.split("/")), target):
+                unchanged += 1
+                continue
+            step = f"writing {k}"
+            fd, tmp = tempfile.mkstemp(prefix=".export-tmp-", dir=os.path.dirname(target))
+            os.close(fd)
+            try:
+                shutil.copy2(os.path.join(stage, *k.split("/")), tmp)
+                os.replace(tmp, target)  # replaces a link at target as an entry; never writes through it
+            except BaseException:
+                if os.path.exists(tmp):
+                    os.unlink(tmp)
+                raise
+            written.append(k)
+        step = "removing"
+        remove(stale)
+    except OSError as e:
+        raise SyncError(f"{step}: {e.strerror or e}", written, removed) from e
+    return written, removed, unchanged
+
+
+def put_in_place(stage, out, log=print):
+    """Put the checked stage at out: a new out is the stage renamed; an existing out is updated in place (sync_dir)."""
+    if not os.path.lexists(out):
         os.replace(stage, out)
-    except OSError:
-        if backup:
-            os.replace(backup, out)
-        raise
-    if backup:
-        shutil.rmtree(backup)
+        return
+    written, removed, unchanged = sync_dir(stage, out)
+    log(f"updated {out} in place: {len(written)} written, {len(removed)} removed, {unchanged} unchanged")
 
 
 def export(vault, campaign, out, scrub, profile=None, dry_run=False, strict=False, log=print):
-    """Run an export. Returns the exit code: 0 when it passed (and, unless dry_run, replaced out), 1 otherwise."""
+    """Run an export. Returns the exit code: 0 when it passed (and, unless dry_run, was put in place at out), 1 otherwise."""
     prof = copy.deepcopy(profile if profile is not None else DEFAULT_PROFILE)
     check_profile(prof)
     words = validate_public.read_words(scrub)
@@ -444,6 +548,8 @@ def export(vault, campaign, out, scrub, profile=None, dry_run=False, strict=Fals
     if not os.path.isdir(src_root):
         raise ExportError(f"no campaign folder: {campaign}")
     out = os.path.abspath(out)
+    if not dry_run:
+        check_out(out)
     plan = make_plan(vault, campaign, prof)
     if dry_run:
         stage = tempfile.mkdtemp(prefix="export-dry-run-")
@@ -487,9 +593,19 @@ def export(vault, campaign, out, scrub, profile=None, dry_run=False, strict=Fals
             if not dry_run:
                 log(f"export failed: {out} is left as it was")
             return 1 if errors else 0
-        replace_dir(stage, out)
-        stage = None
-        return 0
+        try:
+            put_in_place(stage, out, log=lambda s: log(mask(s)))
+        except SyncError as e:
+            msg, written, removed = e.args
+            log(mask(f"EXPORT INCOMPLETE: {msg}"))
+            log(f"{out} now holds part of the new export: {len(written)} written, {len(removed)} removed before the failure:")
+            for k in written:
+                log(mask(f"  + {k}"))
+            for k in removed:
+                log(mask(f"  - {k}"))
+            log("run the export again to complete it")
+            return 1
+        return 0  # the stage, if it was not renamed into place, is deleted below
     finally:
         if stage and os.path.exists(stage):
             shutil.rmtree(stage)
