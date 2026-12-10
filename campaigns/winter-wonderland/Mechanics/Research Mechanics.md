@@ -1,6 +1,6 @@
 # Research Mechanics
 
-> Proposed homebrew.
+> Proposed homebrew. Which manuscript a search turns up is decided by the owner's d20 + d10 roll in [[Library Discovery Roll]] (established 2026-12-10); the d6 Library of Whispers below is kept for events when an enchanted manuscript is disturbed, not rolled after every search.
 
 ## Library research
 

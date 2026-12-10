@@ -1,6 +1,6 @@
 # Library Catalog (The Archives of Eternal Winter)
 
-> The 30-book inventory as proposed. Proposed design, not final. Eight manuscripts have full text so far: [[The Codex of the Five Realms]], [[The Chronicles of the First Winter]], [[Before the First Christmas]], [[The Testament of the Five Virtues]], [[The Chronicles of the First Keeper]], [[The Architects of the Sacred Star]], [[The Forgotten Kingdoms of Winter]], [[The Legacy of Saint Nicholas]].
+> The 30-book inventory. Finding a book in the library uses the owner's d20 + d10 roll — see [[Library Discovery Roll]] (established, owner-approved 2026-12-10) for each book's discovery number, odds and rarity. Manuscript numbers 01–30 stay the permanent identity of each book; the discovery number is the roll result. Full texts so far: [[The Codex of the Five Realms]], [[The Chronicles of the First Winter]], [[Before the First Christmas]], [[The Testament of the Five Virtues]], [[The Chronicles of the First Keeper]], [[The Architects of the Sacred Star]], [[The Forgotten Kingdoms of Winter]], [[The Legacy of Saint Nicholas]], [[The Grimoire of Eternal Frost]], [[The Book of Shattered Bonds]], [[The Celestial Atlas]].
 
 Every manuscript supports individual character advancement regardless of race or class. See [[Ancient Knowledge Progression]] and [[Manuscript Mastery]] for the first eight reward specifications. The remaining manuscripts will receive rewards as their full texts are drafted.
 

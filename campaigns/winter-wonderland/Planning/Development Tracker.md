@@ -24,6 +24,8 @@ The owner approved all recommendations from the campaign planning discussion for
 - The pentacle binding is broken by a five-force reversal in the Sanctum after Santa is defeated, cleansed or contained; Morvanna's death alone frees no one (P15).
 - Chapter V begins when the five relics resonate in the Sanctum and reveal the route to Morvanna's domain (P07).
 - Manuscripts 09 onward, their DM references and reading rewards (see the manuscript table below).
+- Library discovery: the owner's d20 + d10 roll with discovery numbers, rarity tiers, duplicates, and the d6 Library of Whispers kept for enchanted-book events — [[Library Discovery Roll]] (the owner's dice rule; owner approved the recommendations 2026-12-10).
+- Artwork policy: every campaign image is newly generated for this campaign; no stock, sourced, traced or copied art. Existing campaign art may be used as a consistency reference.
 - Head Elf name: Eldrivar stays the working name; the name itself awaits the owner's explicit confirmation (recommendation of the planning discussion).
 
 ## Manuscripts (11 / 30 drafted)
@@ -43,6 +45,8 @@ The owner approved all recommendations from the campaign planning discussion for
 | — | 19 additional manuscripts (see [[Library Catalog]]) | Pending |
 
 Book covers: The Codex of the Five Realms, The Chronicles of the First Winter and Before the First Christmas are in Artwork/Manuscript covers. Remaining covers pending.
+
+Art provenance check (2026-12-10): asked whether any image given during planning was sourced, copied, traced or adapted from someone else's work, a website or stock art. Answer: none identified; all campaign art was generated for this campaign, though provenance of images from earlier, truncated planning sessions cannot be audited with certainty. No image has been flagged for replacement.
 
 ## Ancient Knowledge Progression
 
@@ -97,12 +101,13 @@ Work added during the finishing pass. Planning recommendations are established (
 |---|---|---|
 | Chapters II–VIII running outline, P01–P17 | [[Chapters II-VIII - DM Outline]] | Established 2026-12-10 |
 | Arcane manuscripts 09–11 with DM references and rewards | [[Manuscript Mastery]] | Established 2026-12-10 |
+| Library discovery roll (owner's d20 + d10 rule) | [[Library Discovery Roll]] | Established 2026-12-10 |
 
 ## Questions for the owner
 
 Only items the planning discussion cannot settle.
 
-1. Head Elf name: confirm Eldrivar or choose another name.
+1. Head Elf name: confirm Eldrivar or choose another name. Planning recommendation: keep Eldrivar as the working name, with the title The First Keeper of Christmas, until the owner confirms it.
 
 ## Pending artwork
 
