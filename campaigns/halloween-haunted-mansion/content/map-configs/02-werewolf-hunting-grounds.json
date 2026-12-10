@@ -10,6 +10,17 @@
           "y": 0.056641
         },
         "b": {
+          "x": 0.696523,
+          "y": 0.056641
+        },
+        "blocksSight": false
+      },
+      {
+        "a": {
+          "x": 0.739629,
+          "y": 0.056641
+        },
+        "b": {
           "x": 0.949219,
           "y": 0.056641
         },
@@ -29,6 +40,17 @@
       {
         "a": {
           "x": 0.949219,
+          "y": 0.952148
+        },
+        "b": {
+          "x": 0.610313,
+          "y": 0.952148
+        },
+        "blocksSight": false
+      },
+      {
+        "a": {
+          "x": 0.567207,
           "y": 0.952148
         },
         "b": {
@@ -1996,11 +2018,41 @@
         "blocksSight": false
       }
     ],
-    "doors": [],
+    "doors": [
+      {
+        "a": {
+          "x": 0.567207,
+          "y": 0.952148
+        },
+        "b": {
+          "x": 0.610313,
+          "y": 0.952148
+        },
+        "state": "closed",
+        "locked": false,
+        "exitSealed": true
+      },
+      {
+        "a": {
+          "x": 0.696523,
+          "y": 0.056641
+        },
+        "b": {
+          "x": 0.739629,
+          "y": 0.056641
+        },
+        "state": "closed",
+        "locked": false,
+        "exitSealed": true
+      }
+    ],
     "windows": [],
     "lights": []
   },
-  "doorIds": [],
+  "doorIds": [
+    "south-path",
+    "northeast-path"
+  ],
   "lightIds": [],
   "grid": {
     "squareSizePx": 44.14,
