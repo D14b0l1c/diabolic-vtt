@@ -1,0 +1,255 @@
+{
+  "version": 1,
+  "about": "The DM's counterplay checklist for the lairs with counted steps (Diabolic VTT engine/lair-counterplay.js). It tracks progress only; the DM applies what completing it does, from the lair notes.",
+  "lairs": {
+    "07 Skeleton Bone Crypt": {
+      "title": "The Nameless Choir",
+      "steps": [
+        {
+          "id": "guardian",
+          "label": "Guardian (shield) nameplate matched to its niche"
+        },
+        {
+          "id": "keeper",
+          "label": "Keeper (flame) nameplate matched to its niche"
+        },
+        {
+          "id": "wanderer",
+          "label": "Wanderer (star) nameplate matched to its niche"
+        }
+      ],
+      "complete": [
+        [
+          "guardian",
+          "keeper",
+          "wanderer"
+        ]
+      ],
+      "noun": "nameplates matched",
+      "done": "The Skull Choir twist falls silent and twist Reassembly is prevented, a pending one included. Skeletons are not defeated; ordinary attacks, the L13 Skull Choir action and the L14 Reassemble trait remain."
+    },
+    "09 Demon Inferno Pit": {
+      "title": "Seal the Furnace",
+      "steps": [
+        {
+          "id": "flame",
+          "label": "Flame seal disabled"
+        },
+        {
+          "id": "wrath",
+          "label": "Wrath seal disabled"
+        },
+        {
+          "id": "ruin",
+          "label": "Ruin seal disabled"
+        }
+      ],
+      "complete": [
+        [
+          "flame",
+          "wrath",
+          "ruin"
+        ]
+      ],
+      "noun": "seals disabled",
+      "done": "Fiery Aura and Lava Surge are suppressed for the encounter, a pending surge included. Lava, other fire attacks, Hellfire Eruption and ordinary attacks remain."
+    },
+    "10 Frankenstein Lab": {
+      "title": "Complete the Circuit",
+      "steps": [
+        {
+          "id": "heart",
+          "label": "Switch 1: Heart Circuit grounded (unlocks heart removal)"
+        },
+        {
+          "id": "reanimation",
+          "label": "Switch 2: Reanimation Circuit grounded"
+        },
+        {
+          "id": "power",
+          "label": "Switch 3: Power Circuit grounded"
+        }
+      ],
+      "complete": [
+        [
+          "heart",
+          "reanimation",
+          "power"
+        ]
+      ],
+      "noun": "switches grounded",
+      "done": "Lightning Absorption, Electric Surge and the coil hazards, a pending Power Surge or Overloaded Coil included, are disabled for the encounter. Stitched Regeneration is not suppressed."
+    },
+    "11 Headless Horseman Haunted Stable": {
+      "title": "The Lost Bridle",
+      "steps": [
+        {
+          "id": "plaque-1",
+          "label": "North-west stall plaque identified"
+        },
+        {
+          "id": "plaque-2",
+          "label": "South-west stall plaque identified"
+        },
+        {
+          "id": "plaque-3",
+          "label": "North-east stall plaque identified"
+        },
+        {
+          "id": "bridle",
+          "label": "Bridle hung on the south-east stall gate",
+          "after": [
+            "plaque-1",
+            "plaque-2",
+            "plaque-3"
+          ]
+        }
+      ],
+      "complete": [
+        [
+          "plaque-1",
+          "plaque-2",
+          "plaque-3",
+          "bridle"
+        ]
+      ],
+      "noun": "steps done",
+      "done": "All riders lose mounted movement until the end of their next turns. Once per encounter."
+    },
+    "13 Ghoul Cold Storage": {
+      "title": "The Empty Feast",
+      "steps": [
+        {
+          "id": "savory",
+          "label": "Savory Stew tin used on the banquet table"
+        },
+        {
+          "id": "sweet",
+          "label": "Sweet Preserves tin used on the banquet table"
+        },
+        {
+          "id": "spiced",
+          "label": "Spiced Rations tin used on the banquet table"
+        },
+        {
+          "id": "distracted",
+          "label": "A Ghoul distracted by a tin (one per round; it feeds with its next action)",
+          "round": true
+        }
+      ],
+      "complete": [],
+      "noun": "tins used",
+      "done": "",
+      "counted": [
+        "savory",
+        "sweet",
+        "spiced"
+      ]
+    },
+    "14 Troll Cave": {
+      "title": "Sour Stew",
+      "steps": [
+        {
+          "id": "apple",
+          "label": "Sour Apple Extract added to the stew"
+        },
+        {
+          "id": "brine",
+          "label": "Bitterroot Brine added to the stew"
+        },
+        {
+          "id": "syrup",
+          "label": "Black Lemon Syrup added to the stew"
+        },
+        {
+          "id": "tip",
+          "label": "Pot tipped onto a Troll within 5 ft.",
+          "after": [
+            "apple",
+            "brine",
+            "syrup"
+          ]
+        }
+      ],
+      "complete": [
+        [
+          "apple",
+          "brine",
+          "syrup",
+          "tip"
+        ]
+      ],
+      "noun": "jars added",
+      "done": "That Troll makes a Dexterity save: H d6 acid damage, half on a success, and its regeneration is suppressed on its next turn. The pot is tipped once.",
+      "counted": [
+        "apple",
+        "brine",
+        "syrup"
+      ]
+    },
+    "19 Haunted Doll House": {
+      "title": "Cut the Strings",
+      "steps": [
+        {
+          "id": "thread-1",
+          "label": "Thread severed at column 14, row 6"
+        },
+        {
+          "id": "thread-2",
+          "label": "Thread severed at column 17, row 12"
+        },
+        {
+          "id": "thread-3",
+          "label": "Thread severed at column 8, row 14"
+        },
+        {
+          "id": "music-box",
+          "label": "Music box destroyed or consecrated (instead of the threads)"
+        }
+      ],
+      "complete": [
+        [
+          "thread-1",
+          "thread-2",
+          "thread-3"
+        ],
+        [
+          "music-box"
+        ]
+      ],
+      "noun": "threads severed",
+      "done": "All Soulbound transfers are disabled.",
+      "counted": [
+        "thread-1",
+        "thread-2",
+        "thread-3"
+      ]
+    },
+    "20 Pumpkin-Headed Monster Patch": {
+      "title": "Extinguish the Harvest",
+      "steps": [
+        {
+          "id": "growth",
+          "label": "Root of Growth severed"
+        },
+        {
+          "id": "vitality",
+          "label": "Root of Vitality severed"
+        },
+        {
+          "id": "renewal",
+          "label": "Root of Renewal severed"
+        }
+      ],
+      "complete": [
+        [
+          "growth",
+          "vitality",
+          "renewal"
+        ]
+      ],
+      "noun": "roots severed",
+      "done": "Pumpkin Regeneration, Undying Harvest included, and The Patch Grows vine hazard are suppressed for the encounter. Independent monster abilities remain; fighting the monsters directly stays possible."
+    }
+  }
+}
