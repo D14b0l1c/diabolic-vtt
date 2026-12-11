@@ -276,7 +276,7 @@
     },
     "10 Frankenstein Lab": {
       "player": "Lightning flashes across the laboratory as a stitched giant rises toward a cracked Halloween mask beside a note reading 'Not finished.'",
-      "dm": "Enter through the south opening and keep the narrow aisle between the operating slabs and metal cabinets open. The cabinet banks block movement and provide cover where appropriate. Complete the Circuit: mark three switches beside the northwest, northeast and southeast glowing tanks; ground each with a separate medium Arcana or Investigation action. A failed check triggers H d8 lightning (medium Dexterity save, half on success). Grounding all three switches disables coil hazards and Lightning Absorption until the encounter ends. Mark a separate shallow water trough beside the southwest tank; the Monster has disadvantage on attacks and checks while standing there. Stage the strapped or dormant rolled Monster on a central operating slab when its twist applies; printed specimens are inert. Mark the coil hazard by the suspended cable. Place the mask, note and earned clue on a reachable table. Heroes may ground switches or fight directly. Power surge twist only: at initiative 20 telegraph one metal-armored creature or marked coil-adjacent square; at next initiative 20 Dexterity save against H d6 lightning, half on success; grounding the circuit stops surges. Not quite finished twist: one already rolled Monster starts strapped to the table and spends its first action breaking free. It's alive! twist: one already rolled Monster starts dormant at the table, remains targetable and activates at the start of round two. Neither twist adds a creature. On repeat visits mark the Overloaded Coil near the cable: hard Dexterity save against H d10 lightning, half on success; on failure no reactions until the end of the next turn; once. Award the copper heart (Essence of Malice) at the designated slab after all required Monsters fall, one per successful committed group roll; the clue is delivered only at the applicable milestone. The north barred steel door returns to the hall.",
+      "dm": "Enter through the south opening and keep the narrow aisle between the operating slabs and metal cabinets open. The cabinet banks block movement and provide cover where appropriate. Complete the Circuit: mark three switches beside the northwest, northeast and southeast glowing tanks; ground each with a separate medium Arcana or Investigation action. A failed check triggers H d8 lightning (medium Dexterity save, half on success). Grounding all three switches disables coil hazards and Lightning Absorption until the encounter ends. Mark a separate shallow water trough beside the southwest tank; the Monster has disadvantage on attacks and checks while standing there. Stage the first rolled Monster on the north-east slab where the strapped giant is drawn, strapped or dormant when its twist applies; printed specimens are inert. Mark the coil hazard by the suspended cable. Place the mask, note and earned clue on a reachable table. Heroes may ground switches or fight directly. Power surge twist only: at initiative 20 telegraph one metal-armored creature or marked coil-adjacent square; at next initiative 20 Dexterity save against H d6 lightning, half on success; grounding the circuit stops surges. Not quite finished twist: one already rolled Monster starts strapped to the table and spends its first action breaking free. It's alive! twist: one already rolled Monster starts dormant at the table, remains targetable and activates at the start of round two. Neither twist adds a creature. On repeat visits mark the Overloaded Coil near the cable: hard Dexterity save against H d10 lightning, half on success; on failure no reactions until the end of the next turn; once. Award the copper heart (Essence of Malice) from the north-west tank after all required Monsters fall, one per successful committed group roll; the clue is delivered only at the applicable milestone. The north barred steel gate returns to the hall.",
       "rolls": [
         {
           "label": "Circuit eruption (half on successful save)",
@@ -294,12 +294,12 @@
       ],
       "arrival": {
         "x": [
-          0.53,
-          0.55
+          0.479167,
+          0.520833
         ],
         "y": [
-          0.96,
-          0.74
+          0.895833,
+          0.854167
         ]
       }
     },
