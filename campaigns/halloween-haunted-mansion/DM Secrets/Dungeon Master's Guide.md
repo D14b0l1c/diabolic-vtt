@@ -31,7 +31,7 @@ Use [[DM Dice and Checks]] for the dice reference from entrance through final co
 - **Milestone**: the first time the party holds 1, 2, 3, 4 or 5 different bottled Essences. Each gives every hero a level and unlocks the next clue, once.
 - **Reunion**: everyone back in the hall after a round, where Essences, clues, levels, candy and rests are settled.
 
-Use [[Player's Guide]] as the player-facing reference. Give rules during Alistair's introduction; keep this guide and linked resources private. [[00 Start]] is the detailed entrance runbook. [[Storyline]] is the narrative authority; [[Lair Scaling]] governs encounters; [[Campaign Rules]] is the compatibility link to public rules. Existing maps, tokens, stat blocks and original artwork remain in place.
+Use [[Player's Guide]] as the player-facing reference. Give rules during Alistair's introduction; keep this guide and linked resources private. [[00 Start]] is the detailed entrance runbook. [[Storyline]] is the narrative authority; [[Lair Scaling]] governs encounters; [[Campaign Rules]] is the compatibility link to public rules.
 
 The [[Player's Guide]] and its [[Campaign Rules]] compatibility note are the only player-facing campaign notes. The campaign README is public promotional information. All other campaign notes, including handouts, maps with GM annotations, monsters, lairs, NPCs, villain, templates and search index, are DM resources. Reveal individual Essence powers, revival options, clues and other discoveries only when unlocked. Copy the Player's Guide directly; do not share the full vault as a spoiler-free package. Tags and VTT role labels are not access controls. Preserve existing Obsidian paths and wikilinks. Review audience classification for every addition or revision.
 
@@ -92,7 +92,7 @@ Do not volunteer this. If any hero asks about existing Halloween candy before th
 
 ## 07 — Locations, Maps and Exploration
 
-Use [[Monster-List]] to resolve the twenty numbered destinations, not the numbered filenames. The entrance and final encounter use the original hall; preserve all map and token paths. Read each lair's full description, observable clues, traps, twists, painted Essence object and exit conditions before the group arrives. Reveal only the geometry and hazards the characters can perceive. Apply the sealed-exit and repeat-visit rulings in section 06. For checks use [[DM Dice and Checks]] and [[Lair Scaling]]; room-specific triggers override baseline trap consequences. Do not treat narrative escalation as an extra damage or time trigger.
+Use [[Monster-List]] to resolve the twenty numbered destinations, not the numbered filenames. The entrance and final encounter both use the 00 Start hall map. Read each lair's full description, observable clues, traps, twists, painted Essence object and exit conditions before the group arrives. Reveal only the geometry and hazards the characters can perceive. Apply the sealed-exit and repeat-visit rulings in section 06. For checks use [[DM Dice and Checks]] and [[Lair Scaling]]; room-specific triggers override baseline trap consequences. Do not treat narrative escalation as an extra damage or time trigger.
 
 ## 08 — Encounters, Monsters and Combat
 

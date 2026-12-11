@@ -97,4 +97,4 @@ D20 destination 8. L = highest active hero level (1–20), locked for expedition
 
 ## Campaign identity
 
-Mortality, stolen time and lost souls define the Reaper. Its local hourglass never changes the Grandfather Clock. Preserve Essence of Mortality: once per day stabilize a dying creature within 30 ft. as a reaction; subtle black mist surrounds the hero. Original art, token and map remain. No automatic execution or death-save bypass. Playtesting pending.
+Mortality, stolen time and lost souls define the Reaper. Its local hourglass never changes the Grandfather Clock. Preserve Essence of Mortality: once per day stabilize a dying creature within 30 ft. as a reaction; subtle black mist surrounds the hero. No automatic execution or death-save bypass. Playtesting pending.

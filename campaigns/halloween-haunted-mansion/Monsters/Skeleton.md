@@ -82,4 +82,4 @@ L = locked highest active hero level (1–20); H = ceil(L/2). D20 12; D4 per gro
 
 ## Essence of Undeath
 
-Resistance to poison damage; bones occasionally crackle with energy. Original Essence rules unchanged; see [[Essence]]. Keep original art and token. Playtesting pending.
+Resistance to poison damage; bones occasionally crackle with energy. Original Essence rules unchanged; see [[Essence]]. Playtesting pending.

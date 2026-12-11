@@ -91,11 +91,11 @@ D20 result 13. The map is 24 squares across and 24 rows down. Follow the numbere
   - Repeat visit: mark the Overloaded Coil at column 12, row 6, just north of the coil between the north slabs.
   - Matching rolls: sum the D4 quantities; each group rolls its own twist and identical effects apply once. The south opening is the only entry, so the groups arrive together in the south aisle.
 
-## Original map — tactical staging
+## Map — tactical staging
 
 **Encounter identity:** Ground the circuit and fight through equipment aisles.
 
-North is the top of the map. Place props and monsters on reachable grid squares; solid terrain blocks movement, and cover applies when it obstructs an attack. Printed scenery is not an extra combatant. These staging notes use the existing scaling, traps, twists, repeat rules, clue milestones and Essence awards, not additional mandatory checks or damage. Preserve the original map, dimensions and assets.
+North is the top of the map. Place props and monsters on reachable grid squares; solid terrain blocks movement, and cover applies when it obstructs an attack. Printed scenery is not an extra combatant. These staging notes use the existing scaling, traps, twists, repeat rules, clue milestones and Essence awards, not additional mandatory checks or damage.
 
 | Visible feature | DM staging and interaction |
 |---|---|

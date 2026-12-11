@@ -81,4 +81,4 @@ L = locked highest active hero level (1–20); H = ceil(L/2). D20 19; D4 per gro
 
 ## Essence of Harvest
 
-Critical hits deal an additional die of damage; skin develops orange tint and faint pumpkin-spice scent. Original Essence rules unchanged; see [[Essence]]. Keep original art and token. Playtesting pending.
+Critical hits deal an additional die of damage; skin develops orange tint and faint pumpkin-spice scent. Original Essence rules unchanged; see [[Essence]]. Playtesting pending.

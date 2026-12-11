@@ -82,4 +82,4 @@ L = locked highest active hero level (1–20); H = ceil(L/2). D20 11; D4 per gro
 
 ## Essence of Annihilation
 
-Once per day deal an extra 2d6 fire damage on an attack; faint embers flicker around hands. Original Essence rules unchanged; see [[Essence]]. Keep original art and token. Playtesting pending.
+Once per day deal an extra 2d6 fire damage on an attack; faint embers flicker around hands. Original Essence rules unchanged; see [[Essence]]. Playtesting pending.

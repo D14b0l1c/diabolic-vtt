@@ -88,11 +88,11 @@ D20 result 11. The map is 30 squares across and 30 rows down. Follow the numbere
   - Repeat visit: the Infernal Seal trap goes in a northern alcove, separate from the three puzzle seals. Use the north corridor, column 15, row 7.
   - Matching rolls: sum the D4 quantities; each group rolls its own twist and identical effects apply once. A second group enters on the east arm, columns 24–27, row 15.
 
-## Original map — tactical staging
+## Map — tactical staging
 
 **Encounter identity:** Cross safe stone and disable infernal seals.
 
-North is the top of the map. Place props and monsters on reachable grid squares; solid terrain blocks movement, and cover applies when it obstructs an attack. Printed scenery is not an extra combatant. These staging notes use the existing scaling, traps, twists, repeat rules, clue milestones and Essence awards, not additional mandatory checks or damage. Preserve the original map, dimensions and assets.
+North is the top of the map. Place props and monsters on reachable grid squares; solid terrain blocks movement, and cover applies when it obstructs an attack. Printed scenery is not an extra combatant. These staging notes use the existing scaling, traps, twists, repeat rules, clue milestones and Essence awards, not additional mandatory checks or damage.
 
 | Visible feature | DM staging and interaction |
 |---|---|

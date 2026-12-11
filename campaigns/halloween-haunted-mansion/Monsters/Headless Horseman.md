@@ -81,4 +81,4 @@ L = locked highest active hero level (1–20); H = ceil(L/2). D20 10; D4 per gro
 
 ## Essence of Despair
 
-Once per day cause an enemy to be frightened of you for 1 minute; voice takes on a faint echo of sorrow. Original Essence rules unchanged; see [[Essence]]. Keep original art and token. Playtesting pending.
+Once per day cause an enemy to be frightened of you for 1 minute; voice takes on a faint echo of sorrow. Original Essence rules unchanged; see [[Essence]]. Playtesting pending.

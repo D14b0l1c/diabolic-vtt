@@ -83,11 +83,11 @@ D20 result 4 leads here; 06 is the original asset identifier. The map is 16 squa
   - Repeat visit: the marked sarcophagus for the sand blast is not drawn as a sarcophagus. Use the painted burial vessel beside the round seal, columns 12–13, rows 11–13, and mark it with a token.
   - Matching rolls: sum the D4 quantities. Each group rolls its own twist and identical effects apply once. A second group may come down the north stair (columns 8–9, rows 1–3), the alternate approach.
 
-## Original map — tactical staging
+## Map — tactical staging
 
 **Encounter identity:** Decipher the burial seal and maneuver around the sarcophagus.
 
-North is the top of the original map. Place props and monsters on reachable grid squares; solid terrain blocks movement, and cover applies when it obstructs an attack. Printed scenery is not an extra combatant. These staging notes use the existing scaling, traps, twists, repeat rules, clue milestones and Essence awards, not additional mandatory checks or damage. Preserve the original map, dimensions and assets.
+North is the top of the map. Place props and monsters on reachable grid squares; solid terrain blocks movement, and cover applies when it obstructs an attack. Printed scenery is not an extra combatant. These staging notes use the existing scaling, traps, twists, repeat rules, clue milestones and Essence awards, not additional mandatory checks or damage.
 
 | Visible feature | DM staging and interaction |
 |---|---|

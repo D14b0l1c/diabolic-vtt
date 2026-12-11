@@ -82,4 +82,4 @@ L = locked highest active hero level (1–20); H = ceil(L/2). D20 17; D4 per gro
 
 ## Essence of Deception
 
-Gain proficiency in Deception if not already proficient; smile becomes unnervingly wide. Original Essence rules unchanged; see [[Essence]]. Keep original art and token. Playtesting pending.
+Gain proficiency in Deception if not already proficient; smile becomes unnervingly wide. Original Essence rules unchanged; see [[Essence]]. Playtesting pending.

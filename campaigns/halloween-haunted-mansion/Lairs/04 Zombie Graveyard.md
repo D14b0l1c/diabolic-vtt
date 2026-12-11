@@ -127,11 +127,11 @@ Award one Essence of Suffering per successful committed group roll, never per mo
 - **Repeat-only hard trap — shifting headstone:** add a telegraphed hard trap: a shifting headstone tips when approached (Dexterity save DC 14 + floor(L/2), H d10 bludgeoning, half on success; once). Use the leaning stone at column 8, row 11.
 - No bonus attacks or elite minions. Follow [[Dungeon Master's Guide]] for death, reunion, milestone rewards and the shared 30-minute clock.
 
-## Original map — tactical staging
+## Map — tactical staging
 
 **Encounter identity:** Navigate graves, rescue allies and control the funeral bell.
 
-North is the top of the original map. Place props and monsters on reachable grid squares; solid terrain blocks movement, and cover applies when it obstructs an attack. Printed scenery is not an extra combatant. These staging notes use the existing scaling, traps, twists, repeat rules, clue milestones and Essence awards, not additional mandatory checks or damage. Preserve the original map, dimensions and assets.
+North is the top of the map. Place props and monsters on reachable grid squares; solid terrain blocks movement, and cover applies when it obstructs an attack. Printed scenery is not an extra combatant. These staging notes use the existing scaling, traps, twists, repeat rules, clue milestones and Essence awards, not additional mandatory checks or damage.
 
 | Visible feature | DM staging and interaction |
 |---|---|

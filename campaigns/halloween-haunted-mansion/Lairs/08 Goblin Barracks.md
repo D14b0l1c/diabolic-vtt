@@ -92,11 +92,11 @@ D20 result 15. The map is 16 squares across and 16 rows down. Follow the numbere
   - Repeat visit: the Spring-loaded Candy Chest is the painted chest in the south-west supplies, column 4, row 13. It is inside the hidden south-west room, so the heroes meet it only if they open that room.
   - Matching rolls: sum the D4 quantities; each group rolls its own twist and identical effects apply once. A second group may enter by the north alley gap, columns 8–9, row 2.
 
-## Original map — tactical staging
+## Map — tactical staging
 
 **Encounter identity:** Use cramped cover and the candy toll to outwit ambushers.
 
-North is the top of the original map. Place props and monsters on reachable grid squares; solid terrain blocks movement, and cover applies when it obstructs an attack. Printed scenery is not an extra combatant. These staging notes use the existing scaling, traps, twists, repeat rules, clue milestones and Essence awards, not additional mandatory checks or damage. Preserve the original map, dimensions and assets.
+North is the top of the map. Place props and monsters on reachable grid squares; solid terrain blocks movement, and cover applies when it obstructs an attack. Printed scenery is not an extra combatant. These staging notes use the existing scaling, traps, twists, repeat rules, clue milestones and Essence awards, not additional mandatory checks or damage.
 
 | Visible feature | DM staging and interaction |
 |---|---|

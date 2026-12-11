@@ -103,4 +103,4 @@ D20 destination 6. L = highest active hero level (1–20), locked for the expedi
 
 ## Campaign identity
 
-The Ghost embodies the mansion's stolen childhood and loneliness; it wants playmates forever. Its supernatural games, toys and music box distinguish it from the Banshee's grief. Do not reveal former identities before the appropriate ordered clue. Essence of Terror remains the ability to cast Fear once per day, with a ghostly shimmer clinging to the hero's shadow. Preserve original art, token and map. This profile supersedes fixed CR and legacy boss/minion rules. Playtesting pending.
+The Ghost embodies the mansion's stolen childhood and loneliness; it wants playmates forever. Its supernatural games, toys and music box distinguish it from the Banshee's grief. Do not reveal former identities before the appropriate ordered clue. Essence of Terror remains the ability to cast Fear once per day, with a ghostly shimmer clinging to the hero's shadow. This profile supersedes fixed CR and legacy boss/minion rules. Playtesting pending.
