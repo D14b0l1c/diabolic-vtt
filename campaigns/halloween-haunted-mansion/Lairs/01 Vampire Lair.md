@@ -43,6 +43,10 @@ audience: dm
 
 **Alistair's optional earned hint:** "The musicians are rather particular about their sheet music. I wonder what would happen if someone interrupted their performance." Do not give the hint automatically to rude groups.
 
+> *Optional expanded portal transition:* The carved vampire face smiles, revealing elongated fangs. Violins sound beyond the doorway. The scent of roses and candle wax reaches the hall. Alistair adjusts his gloves. “An invitation to dinner, it seems. Exercise caution regarding what is being served.”
+
+Additional earned hints, within the existing trust allowance: “Some secrets are best discovered after the lights go out” (hidden doors); “The lady of the house is particularly fond of her possessions” (personal chambers); “Not every invitation should be accepted” (hostile hospitality; Charm only at L3+). These supplement the existing sheet-music hint, not the number of hints earned.
+
 ### 2. Reveal the map and introduce the hostess
 
 Use the 34 × 34 map. Place the entering group in the south passage, columns 16–18, rows 30–31. The south doorway behind them (columns 16–18, at the end of row 32) stays open, but nobody can leave through it until every Vampire has fallen. Suggested staging (north = top of image):
@@ -73,6 +77,10 @@ Keep access routes consistent with the visible walls and openings. The throne, m
 > *Turn it down:* Pale dancers in old-fashioned gowns turn in slow circles, eyes glassy as if hypnotized. An elegant hostess raises her goblet in greeting.
 
 Ask the heroes what they do. Do not force them to cross the dance floor or start combat immediately.
+
+> *Optional expanded arrival:* You step into a magnificent banquet hall illuminated by flickering candles. Silver goblets surround a long table decorated with crimson fabric and roses. The scent of iron lingers beneath their fragrance. Beyond the banquet, music echoes from a circular ballroom. A pale woman watches from the shadows. “Welcome, my honored guests. You have arrived just in time.”
+
+Let heroes inspect the banquet, converse, explore or respond to the invitation before hostilities begin. Do not grant a free combat turn or require them to accept hospitality.
 
 ### 3. Exploration and roleplay
 
@@ -108,6 +116,52 @@ Ask the heroes what they do. Do not force them to cross the dance floor or start
 
 Avoid revealing Mara, the origin of the monsters or Alistair's binding ahead of the appropriate clue.
 
+#### Hostess and social interaction
+
+| Hero action | Hostess response |
+|---|---|
+| Accepts the invitation | “How delightful. Please, make yourselves comfortable.” |
+| Asks what is served | “Something exceptionally fresh.” |
+| Asks to dance | “I would be disappointed if you refused.” |
+| Asks about coffins | “My private chambers are not intended for guests.” |
+| Asks about hidden doors | “Curiosity can be such a dangerous habit.” |
+| Requests the Essence | “Surely you would not rob your gracious hostess.” |
+| Refuses hospitality | “Such dreadful manners.” |
+| Destroys the music | “You have ruined my beautiful evening!” |
+| Threatens her | “Then let us dispense with the pleasantries.” |
+
+Optional checks use easy DC 10 + floor(L/4) and medium DC 12 + floor(L/3). Wisdom (Insight), medium: recognize hostility beneath her manners. Charisma (Persuasion), medium: encourage further conversation. Charisma (Deception), medium: conceal immediate intentions. Intelligence (Religion), medium: identify applicable weaknesses in the campaign Vampire profile. Wisdom (Perception), easy: notice the dancers repeating identical movements. Failed checks reveal no extra information or fail to persuade/deceive; do not impose automatic damage or additional traps. Successful social checks cannot force surrender, grant free combat turns, or bypass victory. Ordinary manipulation is not supernatural Charm; that action unlocks at L3 and is not unrestricted mind control.
+
+#### Explore the banquet and individual rooms
+
+Give obvious details freely and allow actions in any order as access permits. Optional checks provide extra atmosphere or useful route information, never later ordered campaign clues. Failure gives no extra discovery; required access mechanics remain unchanged.
+
+| Area | Interaction and discovery |
+|---|---|
+| Central banquet | Inspect goblets (blood), abandoned place settings, unnaturally preserved roses or the candlestick covering the existing riddle. Guests give fragmented, repetitive replies. Chairs and table provide applicable cover; moving furnishings or extinguishing candles follows ordinary adjudication. No automatic poison or damage for touching objects. |
+| West parlour — waiting guests | Books, fireplace, sofa and chairs. Medium Intelligence (Investigation) detects an unnatural draught near the urn-corridor wall; the door itself is still concealed in light. |
+| West rug room — abandoned reception | Easy Intelligence (Investigation) notices traces of repeated activity around the crimson rug. Furniture provides applicable cover. No extra rug trap. |
+| West dining room — forgotten feast | Inspect place settings to discover signs of an abruptly abandoned meal. No new reward. |
+| East sitting nook — private conversation | Observe the hostess, talk or move between banquet and gallery. No special rest benefit. |
+| East portrait gallery — faces of the past | Medium Intelligence (Investigation) finds unsettling similarities between painted subjects. Do not identify former guests or reveal later clues. |
+| East lounge — drawing room | Examine books, fireplace, furnishings or adjoining passages; use applicable cover. No additional puzzle. |
+| West and east antechambers | Open existing rail gates, examine decorated floors and search walls for the established darkness-only doors. |
+
+#### Hidden chambers and darkness puzzle guidance
+
+Retain the six existing secret doors, their locations and lighting conditions above. Heroes can extinguish candles, cover lanterns, move light sources, use appropriate spells or coordinate with heroes who have darkvision (which emits no light). A concealed door appears only when its location receives no light and can be perceived under the existing rules. Once opened it remains an ordinary door. The riddle is discoverable guidance, not a separate mandatory prerequisite if players deduce the solution independently. When stuck, use the existing gentle nudge, such as the hostess glancing at a candle, a draught exposing an outline, or nearby flames flickering; no new automatic effect.
+
+| Hidden area | Gameplay |
+|---|---|
+| Urn corridor | Examine three funerary urns and search the dark wall for the second door to the main coffin. No additional trap or treasure. |
+| Main coffin chamber | Resting coffin, Essence, earned clue and existing repeat Coffin Grasp. |
+| East wardrobe | Inspect preserved robes (easy Intelligence (Investigation)) and find the existing route to the slab chamber. |
+| Ribbed slab chamber | Secondary designated resting place when assigned before combat. |
+| West star chamber | Easy Intelligence (Arcana or Religion) recognizes ritual symbolism in the star-shaped floor. |
+| East star chamber | Easy Intelligence (Arcana or Religion) recognizes complementary ritual imagery. |
+
+The star chambers are optional discoveries, not another required puzzle. Neither grants extra powers, summons, damage or Essence. The northwest Essence remains behind its two existing hidden doors.
+
 ### 4. Blood Waltz (medium trap)
 
 The dance floor is the ring at columns 14–20, rows 3–10. The first time a hero crosses the circular dance floor while the music is active, resolve the existing Dexterity (Performance or Acrobatics) check against medium DC (12 + floor(L/3)). On success, the hero passes safely. On failure, a dancer bites for H d8 necrotic and pulls the hero 10 ft toward the throne (stop at solid obstacles). Apply again if a hero leaves and deliberately crosses anew; do not charge a check for every square.
@@ -117,6 +171,10 @@ The quartet's sheet music (column 21, row 10) has AC 10 and 5 HP. Destroying it 
 > *Read aloud:* The last note shivers through the room. The dancers stop, their faces briefly clear, and one whispers, "Thank you." They collapse into dust. The hostess rises. "You have ruined my ball."
 >
 > *Turn it down:* The dancers bow, fade like candle smoke, and the hostess angrily sets down her goblet.
+
+#### Play the Blood Waltz
+
+Telegraph the dancers' synchronized movements and the quartet's supernatural rhythm. Heroes may dance across with the existing Dexterity (Performance) check, evade with Dexterity (Acrobatics), bypass the ring, investigate the music, or destroy its sheet music (AC 10, 5 HP) from the reachable outside lane. Respect the existing crossing and recrossing trigger, damage and pull; do not roll for every square. Adjudicate attacks on individual dancers and magical interference under ordinary rules without adding combatants or automatically disabling the trap. The sheet-music reward is earned once per visit when it is destroyed and the dancers freed; record the single bonus opportunity separately, with the existing suggested recipient. No repeat reward for destroying the same music again.
 
 ### 5. Combat
 
@@ -133,6 +191,27 @@ Roll initiative when hostilities begin (apply any earned advantage). Place the D
 > *Turn it down:* Her smile vanishes as shadows gather and wings rustle overhead.
 
 **DM scaling:** Use the level-gated Vampire profile. Bite healing is capped at L HP per turn cycle; maximum HP reduction cannot lower maximum HP below 1. Do not generate extra combatants except the unlocked, limited Children of the Night ability. Legendary Movement grants no extra attacks.
+
+#### Tactical guidance and weaknesses
+
+For quantities exceeding the three suggested combat positions, including merged groups, place remaining rolled Vampires on distinct accessible paving near the banquet, ballroom and adjoining passages. Keep hero arrival squares and solid furnishings clear; retain full individual HP and at least one initially visible Vampire. Conceal only the already rolled creatures permitted by the selected twist.
+
+Use the level-gated profile, not the historical fixed CR. At L1–2 use normal attacks, grapples and eligible Bite targets (Spider Climb from L2). At L3+ use Charm within its actual range and save conditions; it is not direct mind control. At L5+ use regeneration and unlocked multiattack; apply nonmagical weapon resistance only from L6. At higher levels use only unlocked forms, enhanced Bite, Misty Escape, summons and legendary traits, respecting their action costs and limits.
+
+- Approach clustered heroes along the sides of the banquet table; isolate separated heroes using ordinary movement, grapples and eligible Bite attacks.
+- Exploit the active Blood Waltz through legitimate positioning and movement; no extra forced-movement ability is granted.
+- Use pillars and furniture for applicable cover; exploit existing darkvision when heroes extinguish lights. Intercept heroes approaching coffins. Reposition away from radiant damage or sunlight when feasible.
+- Knowledge checks can reveal the profile's actual weaknesses: sunlight at turn start H d10 radiant and disadvantage on attacks and ability checks while exposed; running water at turn end H d10 acid; radiant damage or holy water suppresses unlocked regeneration at its next start; an incapacitated Vampire in its resting place can be paralyzed by a wooden stake in its heart until removal; invitation restriction applies to residences as written. Do not add garlic, mirrors, ordinary fire or generic symbols as automatic weaknesses.
+
+#### Twist presentation
+
+- **1–2, Feeding Time:** “You are fortunate. I have already dined.” One rolled Vampire begins with L temporary HP and offers a deal. Allow negotiation, deception or questions without bypassing encounter victory or introducing a compulsory bargain.
+- **3–4, The Coffins Are Open:** A lid creaks in the darkness. Designate the occupied coffins before combat, telegraph their presence with scratching or movement, and reveal up to two already rolled Vampires one per round in the first two rounds while leaving at least one initially present. No extra monsters.
+- **5–6, Dawn Draught:** Mark the supernatural sunlight beam before combat. Players may exploit it through legitimate forced movement; Vampires try to avoid it. Apply H d6 radiant when a creature is pushed into it, separately from the Vampire profile's H d10 radiant start-of-turn sunlight damage. Do not apply damage per square traversed without the applicable trigger. The original artwork has no window; the beam is the existing described/marked twist effect, not a new physical opening.
+
+#### Resting places and Misty Escape
+
+Before combat at relevant levels, assign each Vampire a reachable resting place: the northwest carved coffin, northeast canopied coffin, or ribbed slab as appropriate. If more are required, designate accessible resting-place props before combat; do not invent extra enemies or change map walls. At L1–13, 0 HP defeats the Vampire. At L14+, follow the profile's Misty Escape rules for reaching 0 HP outside its resting place; sunlight or running water prevents escape as specified. Track its retreat, two-hour limit, return to its designated coffin and one-hour recovery at 0 HP under the existing profile. These creature durations are not additional expedition rounds. A stake paralyzes an eligible incapacitated Vampire in its resting place; it does not automatically destroy it. Resolve actual destruction under applicable damage and recovery rules before counting the encounter cleared; do not award Essence merely for paralysis or an unresolved escaping Vampire.
 
 ### 6. Defeat and Essence of Corruption
 
@@ -152,6 +231,14 @@ Award one Essence of Corruption per successful committed group roll. Resolve con
 
 Ask who takes the Essence. The collector may voluntarily absorb it without a roll or attempt a DC 15 Wisdom save: success = bottled; failure = absorbed. Follow [[Essence]] for duplicate handling. See [[Essence]]: resistance to necrotic damage and unnaturally pale skin with visible dark veins. Record the recipient, mark, cumulative corruption stage, and bottled/absorbed state. Retain the absorbed ability through rests and the final fight; a filled vial can instead suppress the matching Umbraeth power when smashed as an action. Umbraeth gains the corresponding power only if this type is one of the five unique bottled summoning Essences. Consumed and duplicate Essences do not advance progress or empower him. A hero cannot absorb the same type twice.
 
+#### Discover the crimson goblet
+
+The heroes can discover the darkness riddle or deduce the solution, reveal the west parlour door, enter the urn corridor, reveal its second door and reach the carved coffin. Spend the existing action beside the coffin to lift its lid; if it resists, resolve the existing easy Athletics check, allowing another attempt on failure.
+
+> *On release:* The heavy lid slowly opens. Inside, an ornate silver goblet fills with dark crimson liquid that rises against gravity as though reaching toward your hand. A chill passes through you. This is the Essence of Corruption.
+
+Release may happen before, during or after combat. It is not victory by itself. Ensure the Essence is released and every Vampire, including applicable Misty Escape, is resolved before a successful reward. Award one Essence per successful committed group roll, not per Vampire. Resolve containment at reunion under the existing DC 15 Wisdom save or voluntary absorption procedure; preserve necrotic resistance, pale skin and dark veins, and all existing corruption and duplicate rules.
+
 ### 7. Clue and return
 
 Give the next clue in [[Storyline]] only when a new unique bottled type advances progress, not by numbered door or raw clear count. The letter-lined coffin (columns 5–7, rows 4–9) is the default clue location. It lies behind two hidden doors: if the heroes have not found the way in, deliver the earned clue at reunion instead. For clue four use the dying words "Trick or treat..." and the dated candy bag; do not use those words on earlier clears. For clue five use the note in the hall clock as specified in the storyline. Ensure the appropriate clue can be found without a mandatory successful check blocking campaign progress.
@@ -164,12 +251,26 @@ The return doorway appears at the south end of the passage, columns 16–18, row
 
 Return to [[00 Start]]. Award one Essence per cleared roll and one level to every hero only per new unique bottled type (maximum five), one optional Tricks-or-Treats D4 → D20 sequence per participating hero (plus earned trap bonus); retain and stack previous effects, and a short rest unless forfeited. Long rests only between game nights. Record trust/clue/rewards in the Lair Run note. Advance the clock 30 minutes per completed expedition round, regardless of outcome and use the matching hall escalation from [[Storyline]]. At five unique bottled types and after all committed groups return, prepare for midnight; if ten rounds resolve without five types, use the permanent failure ending.
 
+#### End the ball
+
+> *Optional completion narration:* The hostess's goblet falls to the stone floor. The music fades, and shadows withdraw into the walls. At the end of the southern passage, a stained-glass doorway begins to glow. The ball has finally ended.
+
+> *Alistair on return:* “Corruption rarely announces itself as such, honored guests. More often, it arrives dressed as something desirable.”
+
+Deliver only the earned ordered clue, with the existing reunion fallback and special fourth/fifth clue rules. Reconcile Essence, candy (including any earned sheet-music bonus), advancement, resurrection and eligible rests under the authoritative reunion procedure; close the shared expedition round once.
+
 ### 8. Repeat and simultaneous rolls
 
 - **Repeat visit:** Vampires return scarred and remember the heroes. Recalculate L at the next expedition. Roll fresh D4 quantities; no automatic elite minions or extra attacks. Reroll twist; if the same effect repeats, advance to the next distinct effect, wrapping to the first. Old Blood Waltz remains, grant advantage on its check; add a hard trap.
 - **Suggested repeat-only hard trap — Coffin Grasp:** as a hero opens the resting coffin, spectral hands reach out; Dexterity save vs hard DC (14 + floor(L/2)), H d10 necrotic on failure, half on success. Telegraphed by scratching inside the coffin. No extra condition.
 - **Matching split rolls:** groups enter from different accessible sides (the south passage; the west door at column 2, rows 17–18; the east door at column 32, rows 17–18; the north stair at columns 16–18, row 2) and fight the combined D4 Vampire quantities. Each group rolls its own twist; apply identical effects once. No extra attack or group-size HP modifier. Award one Essence per roll. Clues and levels advance only per new unique bottled type; the clock advances 30 minutes per completed expedition round after all groups return.
 - **Different split rolls:** alternate groups every 15–20 minutes, ending on a cliffhanger. Reunite in the hall when the groups finish.
+
+#### Repeat-visit presentation
+
+> *Read aloud:* The familiar waltz echoes through the halls. The candles burn lower, and the banquet appears untouched. “You have returned,” says a familiar voice. “I do hope your manners have improved.”
+
+Let the Vampires remember earlier actions, including disrupted music or discovered passages. Players retain knowledge of the riddle and door locations; if doors are concealed again, the existing darkness condition still applies. Do not require them to rediscover known information. Telegraph the existing suggested Coffin Grasp with scratching beneath the lid before opening it; if triggered, use the existing hard Dexterity save, H d10 necrotic on failure and half on success, no additional condition. Retain fresh D4 quantities, newly locked expedition scaling, familiar Blood Waltz advantage and distinct twist substitution.
 
 ## Map — tactical staging
 
