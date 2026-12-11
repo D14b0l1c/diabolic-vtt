@@ -135,6 +135,7 @@ Work added during the finishing pass. Planning recommendations are established (
 | Eldrivar NPC specification: Wizard 20 (Abjuration) reference sheet, Keeper's Exhaustion, recovery stages R0–R5, free help and limits, trust ledger and tiers, final-encounter support, death contingency, familiar Solstice (E01–E25). Still pending: Library floor plan, Spirit encounter balance, other four districts, Morvanna and Forsaken Claus combat specs | [[Eldrivar - Character Sheet]], [[Eldrivar Assistance and Trust]] | Established 2026-12-10 |
 | Library master floor plan LIB-MASTER: 153 × 91 global grid, room offsets, 16 corridor sections, 17-door register, distances, safe route SR-01, three loops (L78–L91). Still pending: Spirit district balance review, battle-map art | [[Library Master Floor Plan]] | Established 2026-12-10 |
 | Monster phase MON-01: Hollow Spirit full stat block (undead, abilities, saves, skills, immunities, senses, traits, level 1–20 table, room deployment, tactics, bestiary counters); regular-creature format for the other 19 (M01–M16). Monsters drafted: 2 of 20 with Astravex | [[Hollow Spirit]] | Established 2026-12-10 |
+| Monster phase MON-02: Fallen Star Sentinel full stat block (celestial, Str/Con saves, frightened immunity, Fractured Constellation placement and cancellation, Broken Oath, four-room deployment, bestiary research) (M17–M32). Monsters drafted: 3 of 20 | [[Fallen Star Sentinel]] | Established 2026-12-10 |
 
 ## Questions for the owner
 
