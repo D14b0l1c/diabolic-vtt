@@ -104,7 +104,7 @@ Keep the DM reference separate when handing out a manuscript. The first eight ar
 
 ## 12 — Damage, Death, Recovery and Failure
 
-Use normal 2014 HP, death saving throws, stabilization, healing and rest rules unless an approved exception is recorded. No special Winter Wonderland resurrection, death penalty, rest schedule or party-failure procedure is finalized. Agree how character replacement and recovery work before play; do not apply Halloween's candy, Essence or stasis rules.
+Use normal 2014 HP, death saving throws, stabilization, healing and rest rules unless an approved exception is recorded. Established rest, retreat, death, replacement and total party defeat rules: [[Rest, Death and Defeat]]; there is no special resurrection or death penalty. Agree how character replacement and recovery work before play; do not apply Halloween's candy, Essence or stasis rules.
 
 The manuscript progression draft states that earned knowledge belongs to the individual character: death does not transfer it to a replacement, and a returned-to-life character retains their own record. Losing a book does not erase learned knowledge. Track the party's physical relics separately. Stop and adjudicate an unexpected terminal outcome rather than secretly changing encounter results.
 
