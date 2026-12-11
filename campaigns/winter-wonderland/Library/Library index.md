@@ -1,4 +1,6 @@
-# Archives of Eternal Winter — 30 proposed books
+# Archives of Eternal Winter — 30 books
+
+Discovery: [[Library Discovery Roll]] · Catalog: [[Library Catalog]]
 
 ## Ancient lore
 - [[The Chronicles of the First Winter]]

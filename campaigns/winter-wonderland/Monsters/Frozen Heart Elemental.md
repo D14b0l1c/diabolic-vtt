@@ -1,6 +1,6 @@
 # Frozen Heart Elemental
 
-![[Frozen Heart Elemental.png]]
+![[Frozen Heart Elemental.png|400]]
 
 District: [[Starlit Reindeer Barn]]. Element: Water. Corruption: Hatred. Role: Regular creature.
 

@@ -1,5 +1,7 @@
 # Winter Wonderland Village Layout (the North Pole)
 
+![[Village overview labeled.png|400]]
+
 > Approved layout: pentacle of five landmarks, outer circle road, inner star roads, Sanctum at the center.
 
 Established as the official Winter Wonderland: A Not So Silent Night village structure.

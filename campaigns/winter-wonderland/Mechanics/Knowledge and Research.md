@@ -30,6 +30,6 @@ Relevant skills: Arcana, History, Religion, Investigation, Nature.
 
 ## Rules of thumb
 
-- Players can physically take books with them, share discoveries, and consult the [[Head Elf]].
+- Players can physically take books with them, share discoveries, and consult the [[Eldrivar|Head Elf]].
 - Essential storyline information must never become permanently inaccessible because of a failed check.
 - Manuscripts are spread through Winter Wonderland, each revealing part of its history; the main collection is the [[Archives of Eternal Winter]].

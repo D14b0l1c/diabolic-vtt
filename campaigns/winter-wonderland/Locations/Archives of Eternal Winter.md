@@ -1,5 +1,7 @@
 # The Archives of Eternal Winter (Library)
 
+![[Library concept.png|400]]
+
 > Location 01. Spirit · Hope · Despair. Proposed design. Book list in [[Library Catalog]].
 
 The Archives of Eternal Winter
@@ -15,19 +17,48 @@ Since Santa's disappearance, parts of the library have become consumed by spirit
 
 1. Library exploration zones
 
+Location specs are established (owner-approved 2026-12-10) one note per zone in Locations/Library as they are written; creature numbers in [[Spirit Creature Scaling]].
+
 | Area | Purpose | Threat level |
 |---|---|---|
-| Entrance Courtyard | Initial investigation | Low |
-| Grand Reception | Library records and directories | Low |
-| Hall of Chronicles | Historical manuscripts | Moderate |
-| Arcane Athenaeum | Magical research and spell knowledge | Moderate |
-| Bestiary Chambers | Creature knowledge and weaknesses | Moderate |
-| Hall of Sacred Relics | Knowledge of Santa's five items | High |
-| Head Elf's Study | Private research and historical clues | Low |
-| Forbidden Archives | Restricted magic and ancient curses | High |
-| Celestial Vault | [[Star of Hope]] and [[Astravex]] | Extreme |
+| [[Entrance Courtyard]] (LIB-01) | Arrival and first investigation | Low |
+| [[Grand Reception]] (LIB-02) | Directory, catalog and research base | Low |
+| [[Hall of Chronicles]] (LIB-03) | The seven Ancient Lore manuscripts | Moderate |
+| [[Arcane Athenaeum]] (LIB-04) | The eight Arcane Magic manuscripts | Moderate |
+| [[Bestiary Chambers]] (LIB-05) | The five bestiaries and creature exhibits | Moderate |
+| [[Hall of Sacred Relics]] (LIB-06) | The five relic manuscripts (knowledge only; relics come from their guardians) | High |
+| [[Eldrivar's Study]] (LIB-07) | Tutoring, copies, records; the safest research base | Low |
+| [[Restricted Archives]] (LIB-08; historically the Forbidden Archives) | The five Legendary manuscripts; access in [[Library Discovery Roll#Restricted Archives access]] | High |
+| [[Celestial Vault]] (LIB-09) | [[Star of Hope]] and [[Astravex]]; Seal of Elemental Harmony and five braziers | Extreme |
+
+How the rooms connect (global grid, corridors, doors, distances, safe route): [[Library Master Floor Plan]].
 
 Proposed functional floor plan for the Library's playable battle map.
+
+### Shared Library rules
+
+Established (owner-approved 2026-12-10).
+
+**Connections.** Courtyard ↔ [[Grand Reception]]; Grand Reception ↔ [[Hall of Chronicles]], [[Arcane Athenaeum]] and the internal corridor; the Hall of Chronicles, Athenaeum, [[Bestiary Chambers]] and [[Hall of Sacred Relics]], [[Eldrivar's Study]] and [[Restricted Archives]] all open onto the internal corridor. The corridor is circulation only (no books, no set encounter), normally 4 squares (20 ft.) wide, narrower at room doors. Exact lengths and global coordinates are fixed once all nine rooms are designed; the map may be separate room grids or one assembled map as long as doors and distances hold.
+
+**Knowing versus having a book.** Exhibits give accessible information; a directory title gives the collection; a search gives a recovery reference or the book; a guaranteed targeted search recovers that named book; examining it is Stage I, reading Stage II, and so on. Guaranteed access applies only to the designated plot-critical books: 13 across the first six rooms (3 Ancient Lore, 4 Arcane Magic, Spirits Beyond the Veil, and all 5 relic manuscripts). For optional books, knowing the collection is not the precise reference a targeted search needs; that comes from a discovery roll, the catalog-reference exchange or a room reward. None of the five restricted manuscripts is required to finish the campaign.
+
+**Exhibit exercises.** The Bestiary Chambers and Hall of Sacred Relics can host Stage IV and V demonstrations, using harmless magical images and supervised by [[Eldrivar]]. Each character meets their own requirements; no exercise grants several stages at once, substitutes a replica for a real relic, or resets spells, abilities or relic charges.
+
+**Persistence.**
+
+| Situation | Result |
+|---|---|
+| Party leaves mid-encounter | Survivors and changes stay as they are |
+| Party returns | The same encounter resumes with its original scaling lock |
+| Creature defeated | Does not respawn |
+| Short or long rest | Cleared rooms stay cleared |
+| Book removed | No new original copy appears |
+| Puzzle solved | Stays solved |
+| Manuscript ward released | Stays inert |
+| New story event | The DM may add a clearly defined new encounter |
+
+If a fight has truly ended rather than paused, a later separate encounter gets its own scaling lock. This stops farming creatures, puzzles and discovery rewards while keeping the Library open to revisit.
 
 2. Entering the library
 DM read-aloud — The Forgotten Knowledge
@@ -47,17 +78,7 @@ Research and discovery
 
 Players can search individual bookshelves, study ancient manuscripts, examine inscriptions, and recover magical knowledge.
 
-| d20 check | Knowledge discovered |
-|---|---|
-| 1–5 | Incomplete or difficult-to-understand information |
-| 6–10 | General historical knowledge |
-| 11–15 | Useful magical or creature information |
-| 16–19 | Hidden properties and advanced knowledge |
-| 20+ | Exceptional discoveries and concealed information |
-
-Apply appropriate ability modifiers and proficiency bonuses using Arcana, History, Religion, Nature, or Investigation.
-
-These are proposed homebrew research thresholds rather than official D&D rules.
+Superseded: research now uses the single DC-based rule in [[Research Mechanics]] (established 2026-12-10).
 
 The Library of Whispers
 
@@ -72,7 +93,7 @@ Roll to determine what happens when a hero disturbs an enchanted manuscript.
 |---|---|---|
 | 1 | Whispers of Despair | A DC 12 Wisdom save or frightened for 1 minute, with repeat saves at the end of each turn. |
 | 2 | Forgotten Memory | Witness a historical event from Winter Wonderland's past. |
-| 3 | Living Manuscript | An enchanted book attacks its reader. |
+| 3 | Living Manuscript | An enchanted book lashes at its reader (Dexterity save, scaled force damage; see [[Research Mechanics]]). |
 | 4 | Ancient Revelation | Discover additional knowledge about a relic. |
 | 5 | Spiritual Disturbance | A nearby Hollow Spirit manifests. |
 | 6 | Blessing of the First Star | Gain advantage on your next research check. |
@@ -100,6 +121,8 @@ Astravex guards the Star of Hope within the Celestial Vault.
 
 5. The Celestial Vault puzzle
 
+> Superseded by the full room design in [[Celestial Vault]] (LIB-09); the seal and sequence below are unchanged.
+
 The entrance to the vault is sealed by five ancient rotating magical symbols.
 
 The heroes must identify their meanings through research conducted throughout the library.
@@ -116,6 +139,8 @@ Tap each symbol to rotate it into its correct position.
 Reset puzzle
 
 6. Guardian encounter — Astravex, the Hope Eater
+
+> Superseded by the stat block in [[Astravex, the Hope Eater]] and the brazier, victory and retreat rules in [[Celestial Vault]].
 
 Astravex was originally the celestial guardian entrusted with protecting the Star of Hope. The spiritual corruption spreading throughout Winter Wonderland has transformed him into a creature that feeds on despair.
 
@@ -199,15 +224,7 @@ The heroes may need to return to the library multiple times as they discover new
 
 7. Research mechanics
 
-| Investigation difficulty | DC | Information revealed |
-|---|---|---|
-| Common | 10 | General history and basic properties |
-| Uncommon | 12 | Creature behavior and magical characteristics |
-| Advanced | 15 | Special abilities and relic activation |
-| Ancient | 18 | Hidden weaknesses and powerful magic |
-| Forbidden | 20 | Complex curses and realm manipulation |
-
-Relevant D&D skills include Arcana, History, Religion, Investigation, and Nature.
+Superseded: see the unified rule in [[Research Mechanics]] (established 2026-12-10).
 
 Recommended gameplay approach: allow players to physically take books with them, share their discoveries, and consult the Head Elf. Essential storyline information should not become permanently inaccessible because of a failed ability check.
 

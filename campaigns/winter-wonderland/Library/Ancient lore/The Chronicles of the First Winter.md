@@ -1,5 +1,7 @@
 # The Chronicles of the First Winter
 
+![[The Chronicles of the First Winter.png|400]]
+
 > Ancient Manuscript 02 of the [[Archives of Eternal Winter]]. Full text as drafted. Status: drafted; proposed lore, not final.
 
 The Chronicles of the First Winter

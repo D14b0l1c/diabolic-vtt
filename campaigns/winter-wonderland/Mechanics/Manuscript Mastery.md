@@ -17,5 +17,27 @@ These rewards are class- and race-independent homebrew. Reveal each reward when 
 | [[The Architects of the Sacred Star]] | [[Architect of Harmony]] |
 | [[The Forgotten Kingdoms of Winter]] | [[Keeper of Lost Knowledge]] |
 | [[The Legacy of Saint Nicholas]] | [[Champion of Christmas]] |
+| [[The Grimoire of Eternal Frost]] | [[Frostbound Keeper]] |
+| [[The Book of Shattered Bonds]] | [[Keeper of Broken Chains]] |
+| [[The Celestial Atlas]] | [[Celestial Wayfinder]] |
+| [[The Laws of Elemental Harmony]] | [[Master of Five Currents]] |
+| [[The Ashen Covenant]] | [[Keeper of Lingering Echoes]] |
+| [[The Alchemy of Enchantment]] | [[Master of Living Runes]] |
+| [[The Arcana of Emotion]] | [[Guardian of the Living Spirit]] |
+| [[The Testament of the First Star]] | [[Bearer of the First Light]] |
+| [[The Hymns of Eternal Joy]] | [[Keeper of Eternal Joy]] |
+| [[The Scriptures of the Eternal Hearth]] | [[Keeper of the Eternal Hearth]] |
+| [[The Covenant of Giving]] | [[Steward of Abundance]] |
+| [[The Chronicles of the Sacred Heart]] | [[Guardian of Sacred Bonds]] |
+| [[Spirits Beyond the Veil]] | [[Warden of the Veil]] |
+| [[The Beasts of the Howling Winds]] | [[Warden of the Northern Winds]] |
+| [[Children of the Eternal Flame]] | [[Warden of Sacred Embers]] |
+| [[Constructs of the Golden Kingdom]] | [[Warden of the Golden Foundry]] |
+| [[Creatures of the Frozen Depths]] | [[Warden of the Living Waters]] |
+| [[The Inversion of Virtue]] | [[Guardian of the Unbroken Spirit]] |
+| [[The Grimoire of the Black Star]] | [[Sentinel of the Black Star]] |
+| [[The Anatomy of a Curse]] | [[Examiner of Enduring Afflictions]] |
+| [[The Realm Beyond the Veil]] | [[Guardian of the Uncharted Horizon]] |
+| [[The Severance of Sacred Power]] | [[Keeper of Sacred Severance]] |
 
-Each book has a separate feat note containing the complete study and reward specification. Stages I and II use the common discovery and reading rules; stages III–V are detailed in the feat notes. Benefits are cumulative, subject to the global caps and preparation requirements. The remaining 22 manuscripts will receive their own reward specifications as they are drafted.
+Each book has a separate feat note containing the complete study and reward specification. Stages I and II use the common discovery and reading rules; stages III–V are detailed in the feat notes. Benefits are cumulative, subject to the global caps and preparation requirements. Manuscripts 09 onward were added in the finishing pass and are established (owner-approved 2026-12-10). The remaining manuscripts receive their reward specifications as their texts are written.

@@ -1,6 +1,18 @@
+---
+aliases: [Head Elf, The First Keeper of Christmas]
+title: The First Keeper of Christmas
+role: quest giver and guide
+artwork: approved (full body, close-up portrait, summoning the heroes)
+---
 # Eldrivar, the First Keeper of Christmas (the Head Elf)
 
-> Named Eldrivar in [[The Chronicles of the First Keeper]] (proposed lore). Role as the oldest elf who used his last magic to summon the heroes is established. Appearance: artwork approved (see [[Gallery]]).
+![[Head Elf portrait.png|400]]
+
+More art: ![[Head Elf full body.png|200]] ![[Head Elf summoning.png|200]]
+
+> Named Eldrivar in [[The Chronicles of the First Keeper]]; name established, owner-approved 2026-12-10. Role as the oldest elf who used his last magic to summon the heroes is established. Appearance: artwork approved (see [[Gallery]]).
+
+**Rules for play:** full level 20 build, Keeper's Exhaustion and recovery in [[Eldrivar - Character Sheet]]; free help, limits, trust, final-encounter support, death and his familiar Solstice in [[Eldrivar Assistance and Trust]].
 
 ## Identity (latest)
 
@@ -106,6 +118,22 @@ The Head Elf should be an exceptionally knowledgeable scholar, not simply a ques
 Although he has exhausted his magical energy, he retains centuries of knowledge. Heroes can return to him with discovered artifacts, ancient texts, inscriptions, and magical items for assistance interpreting their significance.
 
 However, he is knowledgeable, not omniscient. Certain discoveries may challenge even his understanding of Christmas magic.
+
+## Story
+
+- Uses the last of his magic to summon the heroes from different realms. See [[Chapter I - The Last Christmas Wish]].
+- Knows how to summon Santa back through centuries of studying ancient magical texts, especially the *Codex of the Five Realms* in the [[Archives of Eternal Winter]]. See [[The Rite of Five Realms]].
+- His knowledge is limited to the summoning ritual itself. He knows nothing of Santa's curse or Morvanna's true intentions.
+- Heroes can bring him artifacts, texts, inscriptions and magical items, including the relics ([[Relic Knowledge System]]). His Library workplace is [[Eldrivar's Study]].
+
+## DM-only
+
+The Head Elf is neither deceptive nor secretly working with Morvanna. His reading of the ancient text is correct. The ritual works exactly as intended: it retrieves Santa but does not remove his curse. See [[Hidden Truths]].
+
+## To develop
+
+- History with Santa
+- Extent of his magic before and after summoning the heroes (level-20 NPC build in progress)
 
 ## Appearance approved
 

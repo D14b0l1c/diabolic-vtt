@@ -5,6 +5,8 @@ visibility: dm-only
 
 # Winter Wonderland — Village Layout
 
+![[Village overview alternate.png|400]]
+
 The North Pole is laid out as a pentacle. Five districts sit on the points, the roads between them form the circle and the star, and the most sacred place is at the center.
 
 ## Center

@@ -1,7 +1,7 @@
 # Bell of Sorrow — DM only
 
-Transformed from [[Bell of Joy]] on Santa’s return. Corruption: Sorrow.
+![[Bell of Sorrow.png|400]]
 
-![[Bell of Sorrow.png]]
+Transformed from [[Bell of Joy]] on Santa’s return. Corruption: Sorrow.
 
 Attack, passive, resistance and scaling proposed; not finalized.

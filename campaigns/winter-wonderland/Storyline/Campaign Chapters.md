@@ -17,6 +17,8 @@
 
 Chapters III and IV can overlap, allowing players to research and use items as they discover them.
 
+Running outline for Chapters II–VIII (established, owner-approved 2026-12-10): [[Chapters II-VIII - DM Outline]].
+
 4. Make exploration open-world
 
 Recommended gameplay approach: allow the party to choose which buildings they investigate rather than prescribing a fixed encounter order.

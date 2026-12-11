@@ -11,7 +11,7 @@ Campaign art for Winter Wonderland. See [[Art Direction]] for the style rules.
 ![[Boss comparison.png|400]]
 
 ### Cursed Santa
-![[Cursed Santa.png|400]]
+![[Cursed Santa.png|400]] ![[Cursed Santa - Token.png|160]]
 
 ### DM relic comparison
 ![[DM relic comparison.png|400]]
@@ -32,7 +32,7 @@ Campaign art for Winter Wonderland. See [[Art Direction]] for the style rules.
 ![[Library concept.png|400]]
 
 ### Morvanna
-![[Morvanna.png|400]]
+![[Morvanna.png|400]] ![[Morvanna - Token.png|160]]
 
 ### Village overview alternate
 ![[Village overview alternate.png|400]]

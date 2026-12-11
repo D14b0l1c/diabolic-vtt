@@ -59,6 +59,42 @@ Pentacles, celestial stars, snowflakes, ancient runes, ornate gold filigree, Got
 - Player-facing artwork must not reveal DM-only transformations, secrets or encounters. DM-only illustrations should be clearly identified; the public repository does not enforce secrecy.
 - Preserve approved artwork and generate new assets only when needed; do not substitute internet-sourced artwork.
 
+## Token standard
+
+Established (owner-approved 2026-12-10), decisions A01–A22. Three kinds of character art stay separate: square cards (1024 × 1024, frosted ornate frame, name plate), round tactical tokens (no text), and supplemental art (any composition).
+
+| Property | Standard |
+|---|---|
+| Shape and frame | Round, ornate frosted antique silver with a thin polished silver inner ring, frost crystals and ice; the same frame on every Christmas token |
+| Ornaments | Crystalline snowflake at 12 o'clock; frosted evergreen branches at 3 and 9; a small antique-gold bell among holly and red berries at 6 (decorative, not the Bell of Joy); restrained so the character stays the focus |
+| Accents | Silver, ice blue, evergreen, muted gold |
+| Proportions | Token about 94% of the canvas width (about 3% transparent margin each side); frame 5–7% of the diameter; portrait area 86–90%; character fills 75–85% of it; nothing extends past the circle |
+| Portrait | Head and shoulders by default, front or slight three-quarter view, eye level, centered, face clear; villains head and upper torso; constructs head and upper chassis; winged creatures show wing detail; elementals their central form; mimics the whole object if needed; weapons only when they identify the character; never top-down |
+| Background | Element colour family with subdued atmosphere (table below); named characters have their own; guardians use their element's colour with more dramatic lighting, same frame |
+| Text | None: no names, titles, letters, numbers or statistics |
+| Outside the circle | Truly transparent PNG alpha in all four corners; no white, black or coloured squares, baked checkerboard or big drop shadows; the inside stays opaque even for spectral creatures |
+| Size | Generated and kept at 1024 × 1024 sRGB PNG; 512 × 512 is the table runtime size (derive it, don't regenerate); must read at 256 × 256 and stay recognizable at 128 × 128 |
+| Battlefield size | Independent of the image: Large is 2 × 2 squares, Huge 3 × 3 and so on from the same 1024 image |
+| Reference | The first accepted token (Cursed Santa) is the master frame; later tokens change only the portrait and background |
+
+| Element or character | Background | Accent | Atmosphere |
+|---|---|---|---|
+| Spirit | Deep violet `#493575` | Celestial gold `#D7B76A` | Celestial particles, spectral mist, faint starlight |
+| Air | Icy blue `#477E9F` | Silver-white `#DCEAF2` | Flowing frost, snow, gentle wind |
+| Fire | Ember red `#983C26` | Burnished orange `#F0A34A` | Embers, smoke, hearth glow |
+| Earth | Forest green `#365D43` | Antique gold `#C7A35B` | Evergreen texture, golden motes, workshop warmth |
+| Water | Deep turquoise `#246D72` | Glacial cyan `#8ADDE2` | Frozen mist, ice crystals, turquoise energy |
+| Cursed Santa | Dark crimson `#591C29` | Black and corrupted gold | Corrupted celestial energy |
+| Morvanna | Midnight violet `#302440` | Silver and icy violet | Falling frost |
+| Eldrivar | Warm antique gold `#806039` | Evergreen and soft amber | Warm workshop light, never hostile |
+| Solstice | Twilight blue `#344C70` | White and celestial gold | Golden celestial light (owl portrait) |
+
+**Inventory (24 required), in order:** TOK-001 Cursed Santa, TOK-002 Morvanna, TOK-003 Eldrivar, TOK-004 Solstice; then TOK-005 to TOK-024 for MON-01 to MON-20 in monster order. Optional later: the uncorrupted Santa (recommended for the ending), a generic Christmas elf (recommended), restored guardians only if they stay present after restoration, village folk. Player heroes and summoned creatures get their own tokens when needed. Map markers (relics, braziers, instruments, anchors, hearths, ember marks, fury charges and similar) are separate map assets, never framed tokens.
+
+**Files:** `Artwork/Tokens/Characters/` for the four named characters and `Artwork/Tokens/Spirit/`, `Air/`, `Fire/`, `Earth/` and `Water/` for monsters, named `<Full name> - Token.png` (for example `Astravex, the Hope Eater - Token.png`). Any 512 or 256 copies add ` - 512` or ` - 256`, but the table app can derive them instead. Each character or monster note embeds its token next to its card.
+
+**Acceptance:** original art; matches the approved appearance; 1024 square canvas; the frame and ornaments above; correct background; character is the focus; no text; real transparency; frame inside the canvas; readable at 256 and 128; consistent with accepted tokens; correct file name and folder.
+
 ## Rule: every asset has an original name and title
 
 Characters, monsters, weapons, relics, locations, and encounters all get campaign-specific names and titles.
@@ -77,7 +113,7 @@ Every location gets its own name, battle map, environmental traits, and unique e
 |---|---|
 | Head Elf — full body, portrait, summoning scene | Generated and approved |
 | Morvanna | Generated and approved (add a matching title frame) |
-| Cursed Santa | Original version generated (earlier web reference replaced) |
+| Cursed Santa | Name-plate card ("Cursed Santa / The Forsaken Claus") replaced 2026-12-10 by a new card generated in campaign planning in reply to the owner's own prompt; round token TOK-001 is the master token frame |
 | Five sacred relics | Second design set selected |
 | Five corrupted weapons | Second design set selected |
 | 20 district monsters | Concept sheets generated (5 sheets); individual crops/art needed |
@@ -86,5 +122,6 @@ Every location gets its own name, battle map, environmental traits, and unique e
 | Library interior layout | Concept sketch |
 | 30 book covers | Pending |
 | Campaign cover | Village overview alternate, approved as the campaign's cover in the main README |
-| Cinematic illustrations, tokens | Pending |
+| Cinematic illustrations | Pending |
+| Tokens (24) | Standard established 2026-12-10 (see Token standard); artwork in progress |
 

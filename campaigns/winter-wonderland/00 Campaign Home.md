@@ -14,7 +14,7 @@ visibility: dm-only
 
 Christmas is approaching, but Santa Claus has mysteriously vanished. The inhabitants of the North Pole believe he has been kidnapped, unaware that a powerful witch has cursed him and banished him to an unknown realm.
 
-The [[Head Elf]], the oldest elf, uses the last of his magic to summon heroes from different realms. The adventurers must recover five sacred relics representing the points of a pentacle, confront the Christmas Witch ([[Morvanna]]), and perform a summoning ritual to bring Santa home.
+The [[Eldrivar|Head Elf]], the oldest elf, uses the last of his magic to summon heroes from different realms. The adventurers must recover five sacred relics representing the points of a pentacle, confront the Christmas Witch ([[Morvanna]]), and perform a summoning ritual to bring Santa home.
 
 However, defeating the witch does not remove Santa's curse. Summoning him unknowingly unleashes the true final boss, [[The Forsaken Claus]].
 
@@ -46,10 +46,29 @@ This is a lore-heavy, high-magic campaign. Halloween Haunted Mansion focuses on 
 - The Head Elf knows the ritual from his study of ancient texts.
 - The party can use Santa's relics but must learn how they work.
 
+## Sections
+
+| Section | Start here |
+|---|---|
+| Artwork | [[Gallery]] · [[Art Direction]] |
+| Characters | [[Eldrivar]] ([[Eldrivar - Character Sheet|sheet]], [[Eldrivar Assistance and Trust|assistance and trust]]) · [[Morvanna]] · [[The Forsaken Claus]] · [[Vaelthorin]] · [[Manuscript Authors]] |
+| DM Secrets | [[DM Guide]] · [[Hidden Truths]] · [[Corrupted Weapons]] · [[Cursed Santa]] |
+| Feats | Listed with their manuscripts in [[Manuscript Mastery]] |
+| Library | [[Library index]] · [[Library Catalog]] · [[Library Discovery Roll]] |
+| Locations | [[Winter Wonderland Village]] · [[Village Layout]] · [[Archives of Eternal Winter]] (rooms: [[Entrance Courtyard]], [[Grand Reception]], [[Hall of Chronicles]], [[Arcane Athenaeum]], [[Bestiary Chambers]], [[Hall of Sacred Relics]], [[Eldrivar's Study]], [[Restricted Archives]], [[Celestial Vault]]; [[Library Master Floor Plan]]) · [[Hall of Silent Bells]] · [[House of the Hearth]] · [[Grand Workshop]] · [[Starlit Reindeer Barn]] · [[Sanctum of the First Star]] · [[Crown of Eternal Frost]] |
+| Magic | [[The Pentacle of Christmas]] · [[The Rite of Five Realms]] · [[Emotional Resonance and Forbidden Magic]] · [[Leystones and the Ley Line Network]] |
+| Maps | [[Map index]] · [[Village and Battle Maps]] |
+| Mechanics | [[Ancient Knowledge Progression]] · [[Research Mechanics]] · [[Relic Knowledge and Mastery]] · [[Universal Knowledge Spellcasting]] · [[Elemental Monster Powers]] |
+| Monsters | [[Monster index]] · [[Monster Roster]] · [[District Creature Roster]] · [[Spirit Creature Scaling]] · [[Air Creature Scaling]] · [[Fire Creature Scaling]] · [[The Forsaken Claus - Stat Block]] |
+| Planning | [[Development Tracker]] |
+| Player Guide | [[Player Guide]] · [[Knowledge Progression Record]] |
+| Relics | [[The Five Sacred Relics]] · [[Star of Hope]] · [[Bell of Joy]] · [[Lantern of Warmth]] · [[Gift of Generosity]] · [[Heart of Love]] · [[The Five Corrupted Weapons]] (DM only) |
+| Storyline | [[Storyline]] · [[Campaign Structure]] · [[Campaign Chapters]] · [[Chapters II-VIII - DM Outline]] · [[Opening scene]] |
+
 ## Navigation
 
 - [[Campaign Structure]] · [[Chapter I - The Last Christmas Wish]] · [[The Awakening]]
-- [[Head Elf]] · [[Morvanna]] · [[The Forsaken Claus]]
+- [[Eldrivar]] · [[Morvanna]] · [[The Forsaken Claus]]
 - [[Village Layout]] · [[Elemental Districts (Draft)]]
 - [[The Five Sacred Relics]] · [[The Five Corrupted Weapons]]
 - [[Archives of Eternal Winter]]

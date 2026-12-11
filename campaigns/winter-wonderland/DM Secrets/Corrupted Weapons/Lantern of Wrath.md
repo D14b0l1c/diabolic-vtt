@@ -1,7 +1,7 @@
 # Lantern of Wrath — DM only
 
-Transformed from [[Lantern of Warmth]] on Santa’s return. Corruption: Wrath.
+![[Lantern of Wrath.png|400]]
 
-![[Lantern of Wrath.png]]
+Transformed from [[Lantern of Warmth]] on Santa’s return. Corruption: Wrath.
 
 Attack, passive, resistance and scaling proposed; not finalized.

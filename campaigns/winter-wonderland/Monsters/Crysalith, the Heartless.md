@@ -3,6 +3,8 @@ aliases: [Crysalith]
 ---
 # Crysalith, the Heartless
 
+![[Crysalith, the Heartless.png|400]]
+
 > Elemental guardian boss (Water). Proposed; original identity from [[The Chronicles of the First Winter]].
 
 | Current (corrupted) title | Original title |
@@ -12,8 +14,6 @@ aliases: [Crysalith]
 Proposed signature: Turns allies against one another.
 
 See [[Monster Roster]]. Stat blocks: pending (levels 1–20 scaling not yet written).
-
-![[Crysalith, the Heartless.png]]
 
 ## Backstory
 

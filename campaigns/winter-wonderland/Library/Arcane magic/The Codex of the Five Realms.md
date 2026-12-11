@@ -1,5 +1,7 @@
 # The Codex of the Five Realms
 
+![[The Codex of the Five Realms.png|400]]
+
 > Ancient Manuscript 01 of the [[Archives of Eternal Winter]]. Full text as drafted. Status: drafted; proposed lore, not final.
 
 The Codex of the Five Realms

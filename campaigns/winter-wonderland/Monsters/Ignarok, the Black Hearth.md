@@ -3,6 +3,8 @@ aliases: [Ignarok]
 ---
 # Ignarok, the Black Hearth
 
+![[Ignarok, the Black Hearth.png|400]]
+
 > Elemental guardian boss (Fire). Proposed; original identity from [[The Chronicles of the First Winter]].
 
 | Current (corrupted) title | Original title |
@@ -12,8 +14,6 @@ aliases: [Ignarok]
 Proposed signature: Empowered by rage and destructive fire.
 
 See [[Monster Roster]]. Stat blocks: pending (levels 1–20 scaling not yet written).
-
-![[Ignarok, the Black Hearth.png]]
 
 ## Backstory
 

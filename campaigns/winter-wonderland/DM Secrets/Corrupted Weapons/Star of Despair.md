@@ -1,7 +1,7 @@
 # Star of Despair — DM only
 
-Transformed from [[Star of Hope]] on Santa’s return. Corruption: Despair.
+![[Star of Despair.png|400]]
 
-![[Star of Despair.png]]
+Transformed from [[Star of Hope]] on Santa’s return. Corruption: Despair.
 
 Attack, passive, resistance and scaling proposed; not finalized.

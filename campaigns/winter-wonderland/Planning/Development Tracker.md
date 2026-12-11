@@ -15,7 +15,20 @@
 - Everything must be original art, with original names and titles.
 - Visual references approved: Cursed Santa (first Santa), Head Elf, Morvanna, relic design 2.
 
-## Manuscripts (8 / 30 drafted)
+### Owner approved the planning recommendations, 2026-12-10
+
+The owner approved all recommendations from the campaign planning discussion for the finishing pass (manuscripts and reading rewards, the Head Elf, monsters, map locations, story, names, lore and mechanics). Owner changes made directly in the planning discussion still override them. Items:
+
+- Chapters II–VIII running outline and design points P01–P17: [[Chapters II-VIII - DM Outline]].
+- The [[Crown of Eternal Frost]] lies beneath the village, inside the binding, reached by a concealed passage under the Sanctum (P08, P09).
+- The pentacle binding is broken by a five-force reversal in the Sanctum after Santa is defeated, cleansed or contained; Morvanna's death alone frees no one (P15).
+- Chapter V begins when the five relics resonate in the Sanctum and reveal the route to Morvanna's domain (P07).
+- Manuscripts 09 onward, their DM references and reading rewards (see the manuscript table below).
+- Library discovery: the owner's d20 + d10 roll with discovery numbers, rarity tiers, duplicates, and the d6 Library of Whispers kept for enchanted-book events — [[Library Discovery Roll]] (the owner's dice rule; owner approved the recommendations 2026-12-10).
+- Artwork policy: every campaign image is newly generated for this campaign; no stock, sourced, traced or copied art. Existing campaign art may be used as a consistency reference.
+- Head Elf name: **Eldrivar**, the First Keeper of Christmas (established, owner-approved 2026-12-10).
+
+## Manuscripts (30 / 30 drafted)
 | # | Manuscript | Status |
 |---|---|---|
 | 01 | [[The Codex of the Five Realms]] | Drafted |
@@ -26,16 +39,40 @@
 | 06 | [[The Architects of the Sacred Star]] | Drafted |
 | 07 | [[The Forgotten Kingdoms of Winter]] | Drafted |
 | 08 | [[The Legacy of Saint Nicholas]] | Drafted |
-| — | 22 additional manuscripts (see [[Library Catalog]]) | Pending |
+| 09 | [[The Grimoire of Eternal Frost]] | Drafted — established 2026-12-10; reward [[Frostbound Keeper]] |
+| 10 | [[The Book of Shattered Bonds]] | Drafted — established 2026-12-10; reward [[Keeper of Broken Chains]] |
+| 11 | [[The Celestial Atlas]] | Drafted — established 2026-12-10; reward [[Celestial Wayfinder]] |
+| 12 | [[The Laws of Elemental Harmony]] | Drafted — established 2026-12-10; reward [[Master of Five Currents]] |
+| 13 | [[The Ashen Covenant]] | Drafted — established 2026-12-10; reward [[Keeper of Lingering Echoes]] |
+| 14 | [[The Alchemy of Enchantment]] | Drafted — established 2026-12-10; reward [[Master of Living Runes]] |
+| 15 | [[The Arcana of Emotion]] | Drafted — established 2026-12-10; reward [[Guardian of the Living Spirit]] |
+| 16 | [[The Testament of the First Star]] | Drafted — established 2026-12-10; reward [[Bearer of the First Light]] |
+| 17 | [[The Hymns of Eternal Joy]] | Drafted — established 2026-12-10; reward [[Keeper of Eternal Joy]] |
+| 18 | [[The Scriptures of the Eternal Hearth]] | Drafted — established 2026-12-10; reward [[Keeper of the Eternal Hearth]] |
+| 19 | [[The Covenant of Giving]] | Drafted — established 2026-12-10; reward [[Steward of Abundance]] |
+| 20 | [[The Chronicles of the Sacred Heart]] | Drafted — established 2026-12-10; reward [[Guardian of Sacred Bonds]] |
+| 21 | [[Spirits Beyond the Veil]] | Drafted — established 2026-12-10; reward [[Warden of the Veil]] |
+| 22 | [[The Beasts of the Howling Winds]] | Drafted — established 2026-12-10; reward [[Warden of the Northern Winds]] |
+| 23 | [[Children of the Eternal Flame]] | Drafted — established 2026-12-10; reward [[Warden of Sacred Embers]] |
+| 24 | [[Constructs of the Golden Kingdom]] | Drafted — established 2026-12-10; reward [[Warden of the Golden Foundry]] |
+| 25 | [[Creatures of the Frozen Depths]] | Drafted — established 2026-12-10; reward [[Warden of the Living Waters]] |
+| 26 | [[The Inversion of Virtue]] | Drafted — established 2026-12-10; reward [[Guardian of the Unbroken Spirit]] |
+| 27 | [[The Grimoire of the Black Star]] | Drafted — established 2026-12-10; reward [[Sentinel of the Black Star]] |
+| 28 | [[The Anatomy of a Curse]] | Drafted — established 2026-12-10; reward [[Examiner of Enduring Afflictions]] |
+| 29 | [[The Realm Beyond the Veil]] | Drafted — established 2026-12-10; reward [[Guardian of the Uncharted Horizon]] |
+| 30 | [[The Severance of Sacred Power]] | Drafted — established 2026-12-10; reward [[Keeper of Sacred Severance]] |
+| — | 0 additional manuscripts (see [[Library Catalog]]) | Pending |
 
 Book covers: The Codex of the Five Realms, The Chronicles of the First Winter and Before the First Christmas are in Artwork/Manuscript covers. Remaining covers pending.
+
+Art provenance check (2026-12-10): asked whether any image given during planning was sourced, copied, traced or adapted from someone else's work, a website or stock art. Answer: none identified; all campaign art was generated for this campaign, though provenance of images from earlier, truncated planning sessions cannot be audited with certainty. No image has been flagged for replacement.
 
 ## Ancient Knowledge Progression
 
 - Class- and race-independent manuscript advancement approved as a campaign feature.
 - Five stages, universal spellcasting, preparation limits and reward tracking drafted; see [[Ancient Knowledge Progression]].
-- Eight of thirty manuscript reward specifications drafted; see [[Manuscript Mastery]].
-- Remaining 22 reward specifications to be developed with their manuscripts.
+- 14 of 30 manuscript reward specifications drafted; see [[Manuscript Mastery]].
+- Remaining 0 reward specifications to be developed with their manuscripts.
 - Numeric balance limits, feats and spell access are provisional and unplaytested.
 
 ## Proposed additions — NOT FINAL
@@ -46,7 +83,7 @@ Book covers: The Codex of the Five Realms, The Chronicles of the First Winter an
 Status: "These are not yet finalized or playtested."
 
 ## Other proposed (not final)
-- Eldrivar's name, age, vows, journal and former abilities.
+- Eldrivar's age, vows, journal and former abilities (name established 2026-12-10).
 - Guardians' original identities, Head Elf apprenticeship, Santa's celestial origins.
 - Five primordial orders, [[Crown of Eternal Frost]], primordial creature ancestry, three forbidden practices.
 - Joint authorship of the Testament, relic materials, virtue demonstrations, four-stage mastery.
@@ -63,9 +100,9 @@ Status: "These are not yet finalized or playtested."
 | Five relics and corrupted weapons | Established |
 | 20 elemental monsters and guardians | Concept artwork created |
 | Obsidian campaign package | Created (ZIP, not downloaded) |
-| Campaign progression and village exploration | Recommended next step |
+| Campaign progression and village exploration | Chapter outline II–VIII established 2026-12-10 ([[Chapters II-VIII - DM Outline]]) |
 | Unique building encounters and puzzles | Pending |
-| Ancient books and magical knowledge | 8 of 30 drafted |
+| Ancient books and magical knowledge | 30 of 30 drafted |
 | Relic abilities and mastery | Pending |
 | Monster scaling — levels 1–20 | Pending |
 | Morvanna's domain and encounter | Pending |
@@ -74,6 +111,51 @@ Status: "These are not yet finalized or playtested."
 | Campaign testing and balancing | Pending |
 
 Library location still to do: overhead library battle map, 30 covers, full book contents, four monster illustrations and tokens, level 1-20 stat blocks, Astravex's full encounter, Star of Hope final abilities.
+
+## Finishing pass
+
+Work added during the finishing pass. Planning recommendations are established (owner-approved 2026-12-10); any fill-in not taken from those recommendations is marked proposed, not final.
+
+| Item | Note | Status |
+|---|---|---|
+| Chapters II–VIII running outline, P01–P17 | [[Chapters II-VIII - DM Outline]] | Established 2026-12-10 |
+| Arcane manuscripts 09–14 with DM references and rewards | [[Manuscript Mastery]] | Established 2026-12-10 |
+| Library discovery roll (owner's d20 + d10 rule) | [[Library Discovery Roll]] | Established 2026-12-10 |
+| Manuscripts 15–17 (Arcana of Emotion, two relic manuscripts) | [[Manuscript Mastery]] | Established 2026-12-10 |
+| Star of Hope and Bell of Joy activation specs; shared sacred relic rules (4 charges, per-character stages) | [[Relic Knowledge and Mastery]] | Established 2026-12-10 |
+| Manuscripts 18–20 (Hearth, Giving, Sacred Heart); Lantern, Gift and Heart activation specs — all five relics complete | [[The Five Sacred Relics]] | Established 2026-12-10 |
+| Bestiaries 21–23 (Spirit, Air, Fire) and shared bestiary knowledge rules | [[Research Mechanics]] | Established 2026-12-10 |
+| Bestiaries 24–25 (Earth, Water) and The Inversion of Virtue (26); guardian historical titles; Restricted Archives access, reading risk and Legendary reward standard | [[Library Discovery Roll]] | Established 2026-12-10 |
+| Restricted manuscripts 27–29 (Black Star, Anatomy of a Curse, Realm Beyond the Veil), each with an atmospheric first-discovery ward | [[Manuscript Mastery]] | Established 2026-12-10 |
+| Restricted manuscript 30 (The Severance of Sacred Power) and the per-manuscript ward release rule; Library manuscripts 30/30 | [[Library Discovery Roll]] | Established 2026-12-10 |
+| Unified research rule, cross-room discovery, Spirit creature baseline scaling, Library locations LIB-01 to LIB-03 (3/9) | [[Research Mechanics]], [[Spirit Creature Scaling]], [[Entrance Courtyard]], [[Grand Reception]], [[Hall of Chronicles]] | Established 2026-12-10 |
+| Library locations LIB-04 to LIB-06 (6/9), shared corridor, guaranteed-recovery and persistence rules | [[Arcane Athenaeum]], [[Bestiary Chambers]], [[Hall of Sacred Relics]] | Established 2026-12-10 |
+| Library locations LIB-07 and LIB-08 (8/9): Eldrivar's tutoring, authenticated copies, safe base, ward disturbances, multiple-Wraith rule | [[Eldrivar's Study]], [[Restricted Archives]] | Established 2026-12-10 |
+| Library location LIB-09 (9/9): Celestial Vault, Seal of Elemental Harmony, five braziers; Astravex full stat block, level 1–20 scaling, six powers with unlock levels, phases, legendary actions, restoration victory; guardian standard for the other four (L56–L77). Still pending: connected Library floor plan, encounter playtesting | [[Celestial Vault]], [[Astravex, the Hope Eater]] | Established 2026-12-10 |
+| Eldrivar NPC specification: Wizard 20 (Abjuration) reference sheet, Keeper's Exhaustion, recovery stages R0–R5, free help and limits, trust ledger and tiers, final-encounter support, death contingency, familiar Solstice (E01–E25). Still pending: Library floor plan, Spirit encounter balance, other four districts, Morvanna and Forsaken Claus combat specs | [[Eldrivar - Character Sheet]], [[Eldrivar Assistance and Trust]] | Established 2026-12-10 |
+| Library master floor plan LIB-MASTER: 153 × 91 global grid, room offsets, 16 corridor sections, 17-door register, distances, safe route SR-01, three loops (L78–L91). Still pending: Spirit district balance review, battle-map art | [[Library Master Floor Plan]] | Established 2026-12-10 |
+| Monster phase MON-01: Hollow Spirit full stat block (undead, abilities, saves, skills, immunities, senses, traits, level 1–20 table, room deployment, tactics, bestiary counters); regular-creature format for the other 19 (M01–M16). Monsters drafted: 2 of 20 with Astravex | [[Hollow Spirit]] | Established 2026-12-10 |
+| Monster phase MON-02: Fallen Star Sentinel full stat block (celestial, Str/Con saves, frightened immunity, Fractured Constellation placement and cancellation, Broken Oath, four-room deployment, bestiary research) (M17–M32). Monsters drafted: 3 of 20 | [[Fallen Star Sentinel]] | Established 2026-12-10 |
+| Monster phase MON-03: Wraith of Despair full stat block (Wis/Cha saves, Captive Radiance, exact healing-interception procedure, eligible sources, 0 HP interaction, Rekindle the Spark, deployment) (M33–M48) and Spirit district balance review with corrected combined HP tables (M49–M52). Spirit district monsters complete; 4 of 20 | [[Wraith of Despair]] | Established 2026-12-10 |
+| Monster phase MON-05: Air regular-creature baseline (M53–M58) and Screaming Caroller full stat block (humanoid, ranged Discordant Note, Discordant Noel 1d6–4d6 with reaction denial, Countermelody as temporary suppression, Silence rules, provisional encounter roles; rooms pending the map) (M59–M74). 5 of 20 | [[Screaming Caroller]], [[Air Creature Scaling]] | Established 2026-12-10 |
+| Monster phase MON-06: Frostwind Specter full stat block (elemental, fly 40 ft., cold resistance, horizontal Procession line with push resolution, Anchor the Draft reaction rules, Caroller interaction, map anchor standard and minimums for the Hall of Silent Bells) (M75–M94). 6 of 20 | [[Frostwind Specter]] | Established 2026-12-10 |
+| Monster phase MON-07: Weeping Harpy full stat block (monstrosity, winged flight, Lament hearing and termination rules, Answer the Lament, map needs) (M95–M113) and Air district balance review with control-interaction matrix and provisional encounter HP (M114–M118). Air regulars complete; 7 of 20 | [[Weeping Harpy]], [[Air Creature Scaling]] | Established 2026-12-10 |
+| Monster phase MON-08: Vaeloria, the Silent Song guardian (Large celestial; HP 35+10L / 45+12L / 55+14L; six signatures at L1–11; Restoration of the Eternal Melody: Voice, Resonance, Procession, Joy, then Unity; phases, legendary actions, arena requirements, three victory routes and Bell of Joy recovery) (M119–M149). Air district monsters complete; 8 of 20. Recommended next: Hall of Silent Bells locations | [[Vaeloria, the Silent Song]] | Established 2026-12-10 |
+| Monster phase MON-09: Fire regular baseline (Imp 8+4L / AC 11, Toy Soldier construct 12+5L / AC 13, Wrath Elemental 14+5L / AC 12; basic attacks Ember Claw, Burning Saber, Molten Slam) and the Ember Imp (Small elemental; fire and poison immunity; Spiteful Spark with one ember mark per target and check-free Extinguish the Spark; Hearth Scuttle from level 3; Quench the Hearth and fire-source map standard) (M150–M177). 9 of 20 | [[Ember Imp]], [[Fire Creature Scaling]] | Established 2026-12-10 |
+| Monster phase MON-10: Molten Toy Soldier (Medium construct; fire resistance; March of the Burning Guard with extra fire; Scorched Command one-trigger heated starting square; check-free Douse the Trail and Predict the March; marching-lane map standard) (M178–M199). 10 of 20 | [[Molten Toy Soldier]] | Established 2026-12-10 |
+| Monster phase MON-11: Wrath Elemental (Medium elemental; fire immunity; Kindled Fury once-per-round charges to three; Hearthburst with available and committed charges, delayed 10-ft. burst; check-free Vent the Hearth at Flamekeeper pressure controls) and the Fire district balance review (M200–M229). Fire regulars complete; 11 of 20 | [[Wrath Elemental]], [[Fire Creature Scaling]] | Established 2026-12-10 |
+
+## Questions for the owner
+
+Only items the planning discussion cannot settle, each with its recommendation. None open.
+
+## Pending artwork
+
+Images and files generated for the campaign but not yet in the repository.
+
+| Title | What it shows | Status |
+|---|---|---|
+| — | — | — |
 
 ## Open contradictions
 1. Title: an early draft called it "A Not So Silent Christmas"; the repo title "Winter Wonderland: A Not So Silent Night" was later confirmed (used here).

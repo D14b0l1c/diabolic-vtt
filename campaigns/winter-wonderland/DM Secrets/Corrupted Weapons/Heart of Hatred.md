@@ -1,7 +1,7 @@
 # Heart of Hatred — DM only
 
-Transformed from [[Heart of Love]] on Santa’s return. Corruption: Hatred.
+![[Heart of Hatred.png|400]]
 
-![[Heart of Hatred.png]]
+Transformed from [[Heart of Love]] on Santa’s return. Corruption: Hatred.
 
 Attack, passive, resistance and scaling proposed; not finalized.

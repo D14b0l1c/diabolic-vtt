@@ -1,6 +1,6 @@
 # Avarice Golem
 
-![[Avarice Golem.png]]
+![[Avarice Golem.png|400]]
 
 District: [[Grand Workshop]]. Element: Earth. Corruption: Greed. Role: Regular creature.
 

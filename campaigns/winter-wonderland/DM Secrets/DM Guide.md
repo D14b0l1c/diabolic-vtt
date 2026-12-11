@@ -60,7 +60,7 @@ The established principle is that adventurers may wield the recovered relics onl
 
 Manuscript advancement is an approved feature with draft implementation: discovery, reading, understanding, practice and mastery. Use that note for study timing, alternative study routes and individual records. Use [[Universal Knowledge Spellcasting]] and [[Knowledge Rewards and Balancing]] for the draft preparation, casting and reward limits. Do not award the same book twice, reset spent uses through preparation changes, or require a spellcasting class. The older research tables govern clues, not duplicate advancement rewards.
 
-Use [[Research Mechanics]] for environmental research and the proposed Library of Whispers events. Its competing threshold and DC approaches are not yet reconciled: choose and document an approved procedure before play. [[Leyline Restoration]] is optional proposed content; do not make it mandatory or let it prevent the established final reveal. Do not activate unapproved mechanics merely because they appear in a note.
+Use [[Research Mechanics]] for environmental research and Library of Whispers events; its unified DC-based research rule is established (owner-approved 2026-12-10). [[Leyline Restoration]] is optional proposed content; do not make it mandatory or let it prevent the established final reveal. Do not activate unapproved mechanics merely because they appear in a note.
 
 ## 07 — Locations, Maps and Exploration
 
@@ -135,7 +135,7 @@ Before a scene: confirm location, accessible information, hazards, creature stat
 | Finale | [[The Rite of Five Realms]], [[Hidden Truths]], [[The Forsaken Claus - Stat Block]] |
 | Readiness | [[Development Tracker]] |
 
-For ordinary 2014 rules consult the Player's Handbook chapters on ability checks, adventuring, combat and spellcasting, the Dungeon Master's Guide on running the game and the Monster Manual on creature statistics. Use authorized rules references; no commercial books are included in this campaign.
+For ordinary 2014 rules, consult the core rules on ability checks, adventuring, combat, spellcasting, running the game and creature statistics. Use authorized rules references; no commercial books are included in this campaign.
 
 ## 16 — Readiness and Outstanding Development
 

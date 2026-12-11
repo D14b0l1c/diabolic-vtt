@@ -50,6 +50,20 @@ The Five Sacred Relics
 | Gift of Generosity | Produce a magical resource | Restore limited resources | Distribute magical blessings |
 | Heart of Love | Heal wounds | Remove harmful conditions | Protect allies from otherwise fatal damage |
 
+## Relic powers (established)
+
+All five relics have full activation specifications on their notes (established, owner-approved 2026-12-10). Each holds 4 charges.
+
+| Relic | Identified | Understood | Mastered | Role |
+|---|---|---|---|---|
+| [[Star of Hope]] | Guiding Light (0) | Courage of the Star (1), Celestial Protection (1) | Light of Restoration (2) | Exploration, courage, psychic protection, reviving the fallen |
+| [[Bell of Joy]] | Hymn of Inspiration (1) | Hymn of Awakening (1) | Sacred Chorus (3) | Inspiration, charm removal, party empowerment |
+| [[Lantern of Warmth]] | Hearthward (1) | Flame of the Eternal Hearth (1) | Sanctuary of the Sacred Flame (3) | Cold protection, fire attack, defensive sanctuary |
+| [[Gift of Generosity]] | Gift of Provision (1) | Renewal of Abundance (2) | Blessing of Shared Fortune (3) | Provisions, limited resource restoration, shared assistance |
+| [[Heart of Love]] | Healing Waters (1) | Purifying Embrace (1) | Promise of the Sacred Heart (3) | Healing, condition removal, preventing death |
+
+Charge cost in brackets. The relics complement each other rather than match: only the Lantern deals damage; all five serve martial characters and casters alike.
+
 ## Star of Hope mastery
 
 7. Reward — Star of Hope
@@ -58,14 +72,14 @@ The Star of Hope becomes available once [[Astravex]] is defeated.
 
 Its magical abilities depend on how much the party has learned from The Testament of the First Star.
 
-| Mastery | Ability | Proposed effect |
+| Relic stage | Ability | Effect |
 |---|---|---|
-| I | Guiding Light | Produce magical light |
-| II | Courage of the Star | Remove the frightened condition from an ally |
-| III | Celestial Protection | Temporarily protect allies from psychic damage |
-| IV | Light of Restoration | Restore an unconscious living ally to limited HP |
+| II — Identified | Guiding Light | Magical light 20 ft. bright, 20 ft. dim |
+| III — Understood | Courage of the Star | End frightened on a creature (1 charge) |
+| III — Understood | Celestial Protection | Psychic resistance for 1–4 creatures by level (1 charge) |
+| IV — Mastered | Light of Restoration | Revive an ally at 0 hit points (2 charges) |
 
-Usage limits, action costs, and healing amounts will be finalized during balancing.
+Established (owner-approved 2026-12-10): Guiding Light moved from Mastery I to Identified so that discovery alone unlocks no active power. Full numbers on [[Star of Hope]]; the [[Bell of Joy]] equivalents are Hymn of Inspiration, Hymn of Awakening and Sacred Chorus.
 
 ## Earlier version
 
