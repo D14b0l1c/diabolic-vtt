@@ -6,7 +6,7 @@ District: [[Archives of Eternal Winter]]. Element: Spirit. Corruption: Despair. 
 
 Proposed signature: Healing suppression.
 
-Stats and scaling pending. Existing concept illustration retained until replacement upload is verified.
+Baseline stats and level 1–20 scaling: [[Spirit Creature Scaling]] (established 2026-12-10); full stat block pending. Existing concept illustration retained until replacement upload is verified.
 
 ## Backstory
 

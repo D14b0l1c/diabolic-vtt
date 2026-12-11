@@ -19,4 +19,4 @@ A creature adjacent to a marked star can use an action and a DC 12 Intelligence 
 
 Predictive positioning and celestial oath.
 
-Use [[Elemental Monster Powers]] for shared rules. Numerical damage, proficiency bonus, attack modifier, save DC scaling and guardian phase thresholds remain provisional until stat blocks are developed. These are original campaign powers, not standard spells.
+Use [[Elemental Monster Powers]] for shared rules. Numerical scaling is in [[Spirit Creature Scaling]] (established 2026-12-10). These are original campaign powers, not standard spells.

@@ -128,6 +128,7 @@ Work added during the finishing pass. Planning recommendations are established (
 | Bestiaries 24–25 (Earth, Water) and The Inversion of Virtue (26); guardian historical titles; Restricted Archives access, reading risk and Legendary reward standard | [[Library Discovery Roll]] | Established 2026-12-10 |
 | Restricted manuscripts 27–29 (Black Star, Anatomy of a Curse, Realm Beyond the Veil), each with an atmospheric first-discovery ward | [[Manuscript Mastery]] | Established 2026-12-10 |
 | Restricted manuscript 30 (The Severance of Sacred Power) and the per-manuscript ward release rule; Library manuscripts 30/30 | [[Library Discovery Roll]] | Established 2026-12-10 |
+| Unified research rule, cross-room discovery, Spirit creature baseline scaling, Library locations LIB-01 to LIB-03 (3/9) | [[Research Mechanics]], [[Spirit Creature Scaling]], [[Entrance Courtyard]], [[Grand Reception]], [[Hall of Chronicles]] | Established 2026-12-10 |
 
 ## Questions for the owner
 

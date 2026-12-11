@@ -24,6 +24,19 @@ Roll a **d20 and a d10 and add them**. The d10's "0" counts as 0, **except when 
 | Restricted books | Results 1, 2, 28, 29 and 30 are the restricted collection; it must be physically unlocked before those books can be recovered |
 | Plot-critical books | Never gated by luck (see below) |
 
+## Finding books in other rooms
+
+Established (owner-approved 2026-12-10). A discovery roll can name a manuscript shelved anywhere in the Library; physically recovering it depends on where it is shelved and whether that room is reachable. A roll of 17 in the [[Hall of Chronicles]], for example, turns up a shelf mark pointing to Spirits Beyond the Veil in the Bestiary Chambers.
+
+| Result | Resolution |
+|---|---|
+| Book shelved in the room being searched | Recover it |
+| Book in another accessible room | Record where it is; recover it with a targeted 30-minute search, no new roll |
+| Book behind a ward or unresolved obstacle | Located but inaccessible |
+| Book already found | Duplicate procedure below |
+
+This keeps the full 1–30 distribution wherever the party searches. Shelving: [[Grand Reception]] holds the directory for all 30.
+
 ## Duplicates
 
 A duplicate never grants a progression reward twice. It yields either an extra readable copy (if another hero needs one) or a **catalog reference** toward an undiscovered book. Once the party holds three catalog references, it may spend one 30-minute targeted search to recover any one accessible, undiscovered manuscript of its choice instead of rolling.

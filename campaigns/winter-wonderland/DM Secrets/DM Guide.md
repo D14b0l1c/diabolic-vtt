@@ -60,7 +60,7 @@ The established principle is that adventurers may wield the recovered relics onl
 
 Manuscript advancement is an approved feature with draft implementation: discovery, reading, understanding, practice and mastery. Use that note for study timing, alternative study routes and individual records. Use [[Universal Knowledge Spellcasting]] and [[Knowledge Rewards and Balancing]] for the draft preparation, casting and reward limits. Do not award the same book twice, reset spent uses through preparation changes, or require a spellcasting class. The older research tables govern clues, not duplicate advancement rewards.
 
-Use [[Research Mechanics]] for environmental research and the proposed Library of Whispers events. Its competing threshold and DC approaches are not yet reconciled: choose and document an approved procedure before play. [[Leyline Restoration]] is optional proposed content; do not make it mandatory or let it prevent the established final reveal. Do not activate unapproved mechanics merely because they appear in a note.
+Use [[Research Mechanics]] for environmental research and Library of Whispers events; its unified DC-based research rule is established (owner-approved 2026-12-10). [[Leyline Restoration]] is optional proposed content; do not make it mandatory or let it prevent the established final reveal. Do not activate unapproved mechanics merely because they appear in a note.
 
 ## 07 — Locations, Maps and Exploration
 

@@ -15,11 +15,13 @@ Since Santa's disappearance, parts of the library have become consumed by spirit
 
 1. Library exploration zones
 
+Location specs are established (owner-approved 2026-12-10) one note per zone in Locations/Library as they are written; creature numbers in [[Spirit Creature Scaling]].
+
 | Area | Purpose | Threat level |
 |---|---|---|
-| Entrance Courtyard | Initial investigation | Low |
-| Grand Reception | Library records and directories | Low |
-| Hall of Chronicles | Historical manuscripts | Moderate |
+| [[Entrance Courtyard]] (LIB-01) | Arrival and first investigation | Low |
+| [[Grand Reception]] (LIB-02) | Directory, catalog and research base | Low |
+| [[Hall of Chronicles]] (LIB-03) | The seven Ancient Lore manuscripts | Moderate |
 | Arcane Athenaeum | Magical research and spell knowledge | Moderate |
 | Bestiary Chambers | Creature knowledge and weaknesses | Moderate |
 | Hall of Sacred Relics | Knowledge of Santa's five items | High |
@@ -47,17 +49,7 @@ Research and discovery
 
 Players can search individual bookshelves, study ancient manuscripts, examine inscriptions, and recover magical knowledge.
 
-| d20 check | Knowledge discovered |
-|---|---|
-| 1–5 | Incomplete or difficult-to-understand information |
-| 6–10 | General historical knowledge |
-| 11–15 | Useful magical or creature information |
-| 16–19 | Hidden properties and advanced knowledge |
-| 20+ | Exceptional discoveries and concealed information |
-
-Apply appropriate ability modifiers and proficiency bonuses using Arcana, History, Religion, Nature, or Investigation.
-
-These are proposed homebrew research thresholds rather than official D&D rules.
+Superseded: research now uses the single DC-based rule in [[Research Mechanics]] (established 2026-12-10).
 
 The Library of Whispers
 
@@ -72,7 +64,7 @@ Roll to determine what happens when a hero disturbs an enchanted manuscript.
 |---|---|---|
 | 1 | Whispers of Despair | A DC 12 Wisdom save or frightened for 1 minute, with repeat saves at the end of each turn. |
 | 2 | Forgotten Memory | Witness a historical event from Winter Wonderland's past. |
-| 3 | Living Manuscript | An enchanted book attacks its reader. |
+| 3 | Living Manuscript | An enchanted book lashes at its reader (Dexterity save, scaled force damage; see [[Research Mechanics]]). |
 | 4 | Ancient Revelation | Discover additional knowledge about a relic. |
 | 5 | Spiritual Disturbance | A nearby Hollow Spirit manifests. |
 | 6 | Blessing of the First Star | Gain advantage on your next research check. |
@@ -199,15 +191,7 @@ The heroes may need to return to the library multiple times as they discover new
 
 7. Research mechanics
 
-| Investigation difficulty | DC | Information revealed |
-|---|---|---|
-| Common | 10 | General history and basic properties |
-| Uncommon | 12 | Creature behavior and magical characteristics |
-| Advanced | 15 | Special abilities and relic activation |
-| Ancient | 18 | Hidden weaknesses and powerful magic |
-| Forbidden | 20 | Complex curses and realm manipulation |
-
-Relevant D&D skills include Arcana, History, Religion, Investigation, and Nature.
+Superseded: see the unified rule in [[Research Mechanics]] (established 2026-12-10).
 
 Recommended gameplay approach: allow players to physically take books with them, share their discoveries, and consult the Head Elf. Essential storyline information should not become permanently inaccessible because of a failed ability check.
 

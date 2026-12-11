@@ -19,4 +19,4 @@ Action by a creature within 5 ft of the wraith; DC 12 Wisdom (Medicine or Insigh
 
 Healing denial with recoverable loss.
 
-Use [[Elemental Monster Powers]] for shared rules. Numerical damage, proficiency bonus, attack modifier, save DC scaling and guardian phase thresholds remain provisional until stat blocks are developed. These are original campaign powers, not standard spells.
+Use [[Elemental Monster Powers]] for shared rules. Numerical scaling is in [[Spirit Creature Scaling]] (established 2026-12-10). These are original campaign powers, not standard spells.

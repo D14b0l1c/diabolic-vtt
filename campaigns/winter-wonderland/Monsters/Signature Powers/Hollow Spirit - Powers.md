@@ -19,4 +19,4 @@ An ally within 5 ft of the frightened creature can use an action to return the s
 
 Fear and isolation; lantern is not the sacred relic.
 
-Use [[Elemental Monster Powers]] for shared rules. Numerical damage, proficiency bonus, attack modifier, save DC scaling and guardian phase thresholds remain provisional until stat blocks are developed. These are original campaign powers, not standard spells.
+Use [[Elemental Monster Powers]] for shared rules. Numerical scaling is in [[Spirit Creature Scaling]] (established 2026-12-10). These are original campaign powers, not standard spells.

@@ -1,61 +1,68 @@
 # Research Mechanics
 
-> Proposed homebrew. Which manuscript a search turns up is decided by the owner's d20 + d10 roll in [[Library Discovery Roll]] (established 2026-12-10); the d6 Library of Whispers below is kept for events when an enchanted manuscript is disturbed, not rolled after every search.
+Established (owner-approved 2026-12-10). One research system replaces the two earlier tables (a d20 result table and a separate DC table), which are retired as independent rules.
 
-## Library research
+## Three dice mechanics
 
-3. Library-specific mechanics
-Research and discovery
+| Mechanic | Dice | Purpose |
+|---|---|---|
+| Manuscript discovery | d20 + d10 | Which manuscript is found; see [[Library Discovery Roll]] (no modifiers, proficiency or DC) |
+| Knowledge research | d20 + ability modifier + proficiency if it applies | What a character understands about a subject |
+| Library of Whispers | d6 | A magical event when an enchanted manuscript is disturbed (table below) |
 
-Players can search individual bookshelves, study ancient manuscripts, examine inscriptions, and recover magical knowledge.
+Permanent character rewards stay with [[Ancient Knowledge Progression]].
 
-| d20 check | Knowledge discovered |
+## Research difficulty
+
+| Check result | Classification | Information |
+|---|---|---|
+| 5 or lower | Incomplete | Fragments; more research needed |
+| 6–9 | Preliminary | Basic context or a lead |
+| 10–11 | Foundational | General history, recognizable properties, basic principles |
+| 12–14 | Developed | Creature behavior, magical traits, practical information |
+| 15–17 | Advanced | Significant properties, activation principles, countermeasures |
+| 18–19 | Ancient | Complex relationships, hidden weaknesses, advanced enchantments |
+| 20+ | Forbidden or exceptional | Specialized, deeply hidden knowledge, where accessible |
+
+Default DCs: Foundational 10, Developed 12, Advanced 15, Ancient 18, Forbidden 20. These describe how complex the information is, not the book's rarity: a Common book may hold a DC 18 entry and a Legendary book a DC 12 one. An exact DC in a manuscript or location table always wins (a listed DC 13 needs 13, not the default 12). A high result reveals only what is relevant to the question, the source at hand and the approach chosen, not every lower entry in every book.
+
+## Procedure
+
+1. The player names what they want to learn.
+2. The DM confirms a suitable source or feature is accessible.
+3. The character spends a 30-minute research block.
+4. The DM picks the ability and skill (Arcana, History, Religion, Investigation, Nature, Insight, Medicine, Survival, Animal Handling, Performance, or another that fits the approach).
+5. The player makes the check; the DM reveals what the result supports; the player records it.
+
+Quick observations and combat countermeasure checks keep their own action costs; no 30-minute block is needed to read a visible warning sign mid-fight.
+
+## Research versus personal advancement
+
+| Activity | Outcome |
 |---|---|
-| 1–5 | Incomplete or difficult-to-understand information |
-| 6–10 | General historical knowledge |
-| 11–15 | Useful magical or creature information |
-| 16–19 | Hidden properties and advanced knowledge |
-| 20+ | Exceptional discoveries and concealed information |
+| Search for a manuscript | Find or locate a book |
+| Read a manuscript | Personal Stage II |
+| Research a question | Relevant information |
+| Comprehension block | Attempt Stage III |
+| Practice | Attempt Stage IV |
+| Demonstrate and reflect | Attempt Stage V |
 
-Apply appropriate ability modifiers and proficiency bonuses using Arcana, History, Religion, Nature, or Investigation.
+A Stage III comprehension check also reveals that book's research entries the same skill and result qualify for, so players never roll twice for the same work. It grants no extra rewards and completes no extra stages.
 
-These are proposed homebrew research thresholds rather than official D&D rules.
+**Essential knowledge.** No required clue is ever lost to a failed check. It stays reachable through [[Eldrivar]]'s instruction, exploration, inscriptions, guaranteed manuscript routes or other approaches; higher results add detail rather than decide whether the adventure continues. Players may carry books with them and share what they learn.
 
-The Library of Whispers
+## The Library of Whispers
 
-Certain books contain lingering spiritual energy. Interacting with them may trigger magical events.
+Rolled when a hero disturbs an enchanted manuscript, never just because a research block ends.
 
-Library magical event
-1d6 environmental encounter
-
-Roll to determine what happens when a hero disturbs an enchanted manuscript.
-
-| Roll d6 | Event | Effect |
+| d6 | Event | Effect |
 |---|---|---|
-| 1 | Whispers of Despair | A DC 12 Wisdom save or frightened for 1 minute, with repeat saves at the end of each turn. |
-| 2 | Forgotten Memory | Witness a historical event from Winter Wonderland's past. |
-| 3 | Living Manuscript | An enchanted book attacks its reader. |
-| 4 | Ancient Revelation | Discover additional knowledge about a relic. |
-| 5 | Spiritual Disturbance | A nearby Hollow Spirit manifests. |
-| 6 | Blessing of the First Star | Gain advantage on your next research check. |
-
-## Earlier version
-
-Earlier research DCs:
-
-7. Research mechanics
-
-| Investigation difficulty | DC | Information revealed |
-|---|---|---|
-| Common | 10 | General history and basic properties |
-| Uncommon | 12 | Creature behavior and magical characteristics |
-| Advanced | 15 | Special abilities and relic activation |
-| Ancient | 18 | Hidden weaknesses and powerful magic |
-| Forbidden | 20 | Complex curses and realm manipulation |
-
-Relevant D&D skills include Arcana, History, Religion, Investigation, and Nature.
-
-Recommended gameplay approach: allow players to physically take books with them, share their discoveries, and consult the Head Elf. Essential storyline information should not become permanently inaccessible because of a failed ability check.
+| 1 | Whispers of Despair | DC 12 Wisdom save or frightened for 1 minute; repeat the save at the end of each turn |
+| 2 | Forgotten Memory | Witness a historical event from Winter Wonderland's past |
+| 3 | Living Manuscript | The book lashes at its reader: Dexterity save, DC 10 + the scaled proficiency bonus (see [[Spirit Creature Scaling]]); on a failure, force damage 1d4 (scaling level 1–4), 2d4 (5–10), 3d4 (11–16) or 4d4 (17–20); no damage on a success. The book stays intact and readable. |
+| 4 | Ancient Revelation | Discover additional knowledge about a relic |
+| 5 | Spiritual Disturbance | One [[Hollow Spirit]] manifests within 15 ft. of the book |
+| 6 | Blessing of the First Star | Advantage on your next research check |
 
 ## Bestiary knowledge rules
 
