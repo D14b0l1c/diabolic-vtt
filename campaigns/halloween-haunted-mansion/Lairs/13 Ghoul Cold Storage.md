@@ -41,7 +41,7 @@ audience: dm
 
 ### 2. Reveal the map / Read aloud
 
-Show the map. The heroes come in through the frosted door at the north of the room (columns 12–13, row 4). It stands open. It is not locked and does not lock behind them. Put the heroes on the clear tile just inside, on columns 11–14, rows 5–6. Groups that arrive together start on separate squares by the door.
+Show the map. The heroes come in through the frosted door at the north of the room (columns 12–13, row 4). It stands open. It is physically unlocked and does not lock behind them, but the supernatural exit seal remains until all Ghouls are cleared. Put the heroes on the clear tile just inside, on columns 11–14, rows 5–6. Groups that arrive together start on separate squares by the door.
 
 > *Read aloud:* Frost coats steel drawers and trays of tools along every wall. Hooks sway overhead on rattling chains. In the middle of the tiled floor a long table draped in a white sheet is set as if for a feast, and the covered dishes scrape against their lids. A hungry figure whispers, 'Just one more bite.'
 >
@@ -118,6 +118,129 @@ Return to [[00 Start]].
 - **Repeat visits:** roll fresh D4 quantities. A repeated twist effect advances to the next distinct effect, wrapping. Familiar trap checks have advantage. Monsters remember the heroes and props rearrange. No extra attacks or automatic elite minions.
 - **Repeat-only hard trap — Swinging Hook:** add one telegraphed hard trap beside a cabinet: use column 5, row 12, by the west drawer bank. Dexterity save DC 14 + floor(L/2); H d10 piercing damage, half on a success; a failed save also pulls the target 5 ft. to safe ground; once.
 - Follow [[Dungeon Master's Guide]] for death, reunion and clock.
+
+## Expanded gameplay guidance
+
+### Arrival and earned hints
+
+> The Devil's Die settles on fourteen. Frost spreads across the carved Ghoul's face. Silverware scrapes against porcelain beyond the doorway. “Just one more bite...” Alistair adjusts his gloves. “Some appetites, honored guests, cannot be satisfied. I would strongly recommend that you decline the dinner invitation.”
+
+Within the existing trust-dependent hint allowance: “A hungry creature is remarkably easy to distract” (tins); “The table separates more than the dinner guests” (lanes); “Cold may slow you, but there is machinery keeping it that way” (active Freezer Burn only); “Do not allow a companion to become isolated” (control abilities, where unlocked); or “Something beneath the tablecloth has been preserved for a very long time” (Essence, when appropriate). No extra hints.
+
+> *Optional expanded arrival:* Steel drawers line a chamber filled with freezing mist, several hanging open. Covered silver dishes wait beneath flickering candles on a long frozen table. A gaunt figure taps its claws against a serving lid. “More guests... more food.”
+
+Use the original softer freezer-room description for younger players. Allow investigation and conversation before hostilities. Do not single out the hidden Essence before appropriate examination.
+
+### Optional environmental investigations
+
+Easy DC = 10 + floor(L/4), medium = 12 + floor(L/3), hard = 14 + floor(L/2). Describe obvious features freely. Failed optional checks give no further information, not damage or automatic hostility. Existing tin searches and release checks are not duplicated.
+
+| Feature | Optional check | Discovery |
+|---|---|---|
+| Covered dishes | Intelligence (Investigation), easy | Feast remnants and any designated healing rations. |
+| Northwest work surface | Existing medium Investigation or Survival | First pantry tin. |
+| First open drawer | Intelligence (Investigation), easy | Ordinary frozen storage. |
+| Middle open drawer | Existing medium Investigation or Survival | Second pantry tin. |
+| Third open drawer | Intelligence (Investigation), easy | Frost-covered storage. |
+| East drawer bank | Wisdom (Perception), easy | Solid boundary, no passage. |
+| Instrument tray | Wisdom (Medicine), easy | Ordinary steel instruments. |
+| Southeast chest | Existing medium Investigation or Survival | Third pantry tin. |
+| Freezer lever | Intelligence (Arcana), easy | Refrigeration control, mechanically relevant only with twist. |
+| Frozen southern sheet | Intelligence (Investigation), medium | Metallic object under ice, not release. |
+| Jack-o'-lantern | Intelligence (Investigation), easy | Ordinary Halloween decoration. |
+| Mist | Intelligence (Nature), easy | Unnaturally cold chamber. |
+| Ghoul | Intelligence (Religion), medium | Applicable profile traits and weaknesses. |
+
+The northwest work surface, middle open drawer and southeast chest offer the three tin searches. Other open drawers are ordinary low obstacles; east and west banks are solid walls. Instrument tray and chest hold ordinary tools; no additional rewards, monsters or secret tunnels. Preserve dim lighting, north door glow, candles and pumpkin. Hooks and chains are described or placed tokens, not printed features. No automatic cold damage or extra concealment from atmospheric mist.
+
+### The Empty Feast
+
+| Tin label | Existing access square |
+|---|---|
+| Savory Stew | Northwest work surface, C8 R7 |
+| Sweet Preserves | West middle drawer, C7 R14 |
+| Spiced Rations | Southeast chest, C17 R22 |
+
+These fictional labels have identical mechanics, not separate buffs or candy. Use existing medium Investigation or Survival search; failure does not find tin, a subsequent legitimate search may be attempted. Track hidden, recovered, placed and consumed tins. A hero holding a tin spends one action placing it beside the slab from an accessible square. Select one living rolled Ghoul able to reach the table for the distraction; one selection across Ghouls per round, one use per tin. It spends its next available action feeding instead of attacking; movement and legal reactions remain. No free feeding attack or healing.
+
+> The Ghoul's head snaps toward the tin. Its claws withdraw. “Mine!”
+
+Do not consume a tin to deny an action already committed to Hungry: apply the distraction to the selected Ghoul's next available action instead. Do not stack several pending tins on the same creature. Track the selected Ghoul and round; if no eligible target is available, allow the hero to retain the tin rather than waste the action effect. Tins are optional counterplay, not a victory requirement.
+
+**Savage Hunger rations:** At L3+ place one separate unattended healing ration per rolled Ghoul under the existing covered dishes, recording their accessible interaction locations and remaining quantities. Multiple rations may share a dish. They are distinct from the three player distraction tins and the illusory Hungry feast. A Ghoul must be within reach, spend its existing Savage Hunger action and consume one available ration to heal L HP (2L at L19), capped at maximum HP. Once per Ghoul per encounter, no attack during the action. Heroes may remove or secure rations using normal object interactions and action costs as appropriate; no free candy or permanent reward. No healing from tins or the illusory feast. Below L3 the dishes are atmospheric.
+
+### Banquet lanes and roleplay
+
+The slab (C11–14 R9–18) and low furniture block movement but not sight; grant cover only when actually obstructing an attack. Do not treat them as total cover. Use east and west lanes, north apron and southern crossing to reposition, block accessible squares or retreat around the table. Respect open drawer obstacles, ordinary opportunity attacks and available movement. Do not add automatic flanking, slipping or climbing shortcuts through solid terrain.
+
+The Ghoul speaks Common. Use dialogue centered on insatiable hunger and possessiveness.
+
+| Hero action | Response |
+|---|---|
+| Greets it | “A guest! Sit... sit.” |
+| Asks about feast | “It never fills me.” |
+| Opens dish | “That one is mine!” |
+| Offers food | “More. Give me more.” |
+| Refuses to eat | “Then what are you here for?” |
+| Finds tin | “I can smell it.” |
+| Distracts another | “Don't share with him!” |
+| Asks about mansion | “Always hungry. Always waiting.” |
+| Discovers fork | “My last bite!” |
+| Requests passage | “Nobody leaves before dinner.” |
+
+Optional medium Wisdom (Insight) recognizes obsessive hunger; medium Charisma (Persuasion) encourages conversation about feast; medium Charisma (Deception) conceals immediate intentions. No extra action denial, surrender, free attacks, reward or premature storyline revelation.
+
+### Combat and staging
+
+Use [[Ghoul]]: Medium Undead, HP = 12 + 9L, AC = 12 + floor(L/3), attack = 3 + H, DC = 10 + floor(L/2), damage = (1 + floor(L/4))d8 + H. Speed 30 ft., darkvision 60 ft., advantage on smell-based Perception; no air, food, drink or sleep needed. Bite piercing and Claws slashing, reach 5 ft. One attack L1–4, two L5–10, three L11–20; special actions replace Attack action. Apply shared Tricks after scaling; full individual HP. Poison damage immunity and charmed, exhaustion and poisoned condition immunity at all levels; necrotic resistance L5, cold resistance L19. No inherent damage vulnerabilities or frightened immunity. Radiant bypasses Fortitude but does not double damage.
+
+Use the existing four placements and distinct accessible squares along lanes for additional rolled Ghouls, preserving arrival and objective access. If exceptionally crowded, stage remaining rolled creatures as legal space opens, retaining quantities and full HP, without free attacks or turns. No victory while any remain to enter. Pursue isolated active threats, use unlocked movement abilities on legal paths, heal when appropriate, contest Essence through ordinary actions and exploit eligible control abilities. Do not automatically target unconscious heroes.
+
+- L2 Numbing Claw: once per turn on claw hit against living target, scaled Constitution save or no reactions until start of next turn, nonstacking.
+- L3 Savage Hunger as above; L5 Multiattack; L6 Ravenous Leap action moves up to speed toward visible living enemy, one melee attack if in reach, no bonus attack or movement through slab.
+- L7 Undead Fortitude: at 0 HP Constitution save DC 5 + damage, success leaves 1 HP; radiant or critical hit bypass. One attempt per Ghoul per encounter, two at L20. Resolve before declaring defeat.
+- L9 Foul Stench: enemies starting within 5 ft. Constitution save or poisoned until start of next turn; one save per turn across Ghouls.
+- L10 Paralyzing Claw: once per turn after claw hit on non-undead target, Constitution save or paralyzed until end of next turn; one active paralysis across encounter, successful save grants encounter immunity to paralysis. Separate from Numbing Claw; track both durations. Describe stiffening muscles; normal paralysis, healing and applicable condition removal, no extra feeding attack or permanent effect.
+- L11 Greater Multiattack; L13 Rising Hands action recharge 5–6, 10-ft square within 30 ft., Dexterity save or restrained until end of next turn; target or adjacent ally action to escape with scaled Strength check. One active zone; no extra combatants, damage or permanent obstruction.
+- L14 Feast of Torment: once per turn bite against frightened living target heals H HP, limited to damage dealt and missing HP. Verify target is actually frightened from a legitimate effect; the Ghoul does not automatically inflict fear.
+- L15 Maggot Swarm: action once per encounter, normal summoned-ally stats, one active ally across encounter, no recursion or Essence.
+- L17 Legendary Resistance once/day, twice at L20; L18 Ravenous Pursuit once per round move half speed toward visible living creature without opportunity attacks, no extra attack; L19 Frozen Hunger heals 2L via Savage Hunger and grants cold resistance; L20 Never Sated increases Fortitude and Legendary Resistance allowances only.
+
+### Existing D6 twists
+
+**1–2, Meat Hooks:** Describe rattling chains and frost-covered hanging curtains. Mark existing segments C6–8 R8, C18–20 R7 and C18–19 R19, keeping routes accessible and respecting solid scenery. Total cover only where segment intervenes. Adjacent creature spends one action moving it aside; remains displaced until deliberately repositioned with another action. No contact damage, automatic restraint or new trap. Track each curtain separately.
+
+**3–4, Freezer Burn:** At end of completed combat rounds 3, 6, 9 and so on, conscious heroes make easy Constitution save (DC 10 + floor(L/4)) or speed reduced by 10 ft. until end of their next turn, minimum zero. Telegraph frost and increasing refrigeration noise. A hero beside lever C11 R21 spends one action and makes existing medium Athletics or Arcana check; failure leaves active, retry permitted. Success ends current freezer speed penalties and prevents future pulses. No persistent exhaustion, cold damage or campaign-clock effect. Lever has no mechanical hazard to disable without this twist.
+
+**5–6, Hungry:** At start of round one all rolled Ghouls are committed to spending their first action fighting over the unattended illusory feast. Normal movement remains available. No healing, damage or extra rations. A tin distraction applies to next available action instead of duplicating Hungry's committed action. Heroes may exploit the first-round opening.
+
+Distinct twists coexist, identical effects apply once. No twist unlocks higher-level abilities.
+
+### Essence and completion
+
+> At the southern end of the slab, the sheet is frozen against steel. On closer examination, something silver glimmers beneath the ice. A faint whisper: “Never enough...”
+
+Beside C11–14 R16–18 spend the existing action and make medium Athletics or Arcana check to tear back the sheet; failure leaves frozen, retry permitted. No extra damage.
+
+> The sheet tears away. A frost-covered silver banquet fork lies beneath it. For a moment the whispers cease. This is the Essence of Torment.
+
+Release before, during or after combat; all rolled Ghouls (including resolved Fortitude) and applicable active summoned enemies must be cleared and Essence released for successful reward. One Essence per successful committed group roll. At reunion preserve DC 15 Wisdom containment or voluntary absorption, immunity to frightened and dark circles under eyes; no immunity to paralysis, psychic damage or other emotions. Follow authoritative [[Essence]] rules.
+
+> *On final defeat:* The last Ghoul falls beside the banquet. “Just... one... more...” The dishes fall silent. The frosted northern doorway glows, revealing the familiar entrance hall.
+
+Reveal the next ordered clue at the south station C11 R21 only at the new highest unique bottled milestone; no additional check or freezer disabling requirement. Use reunion fallback if milestone confirmed after return. The north doorway remains supernaturally sealed until clear despite being physically open.
+
+> *Alistair on return:* “There is a considerable difference between wanting something and needing it, honored guests. Some creatures spend eternity discovering that distinction.”
+
+Reconcile Essence, candy, clues, advancement, resurrection and eligible rests in established reunion order; close the shared expedition round once.
+
+### Repeat presentation
+
+> The table has been set again. Several dishes have changed places. The Ghouls turn toward you. “Back for seconds?”
+
+Rearrange only movable tin props on accessible squares, recording revised positions and hints. Preserve three tins, search requirements, healing-ration allocation, fixed lever, Essence and clue locations, artwork, fresh quantities, familiar-trap advantage and distinct twist substitution.
+
+**The Butcher's Reach** is the thematic name for existing repeat-only Swinging Hook, not another trap. At C5 R12 telegraph rattling chain and swinging hook. First hero entering armed square triggers hard Dexterity save (DC 14 + floor(L/2)), H d10 piercing and 5-ft pull to accessible unoccupied safe ground on failure, half damage and no pull on success. If no safe square exists, apply damage without forced movement. One activation per visit. No impalement, grapple, restraint or additional damage. Separate from Meat Hooks curtains.
 
 ## Map — tactical staging
 
