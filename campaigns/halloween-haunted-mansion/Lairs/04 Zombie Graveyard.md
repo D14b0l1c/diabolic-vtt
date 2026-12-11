@@ -25,7 +25,7 @@ audience: dm
 
 ## Scene — DM runbook
 
-**DM only.** D20 result 5 leads here; 04 is the original asset identifier. Use the existing map: 27 squares across and 27 rows down. Positions below are written column, row: column 1 is the left edge, row 1 is the top, north is the top. L is the locked highest active hero level; H = ceil(L/2). Use [[Storyline]], [[Lair Scaling]] and a fresh note from [[Lair Run]]. Place described props in accessible map positions without assuming they are printed on the map.
+**DM only.** D20 result 5 leads here; 04 is the original asset identifier. The map is 24 squares across and 24 rows down. Positions below are written column, row: column 1 is the left edge, row 1 is the top, north is the top. L is the locked highest active hero level; H = ceil(L/2). Use [[Storyline]], [[Lair Scaling]] and a fresh note from [[Lair Run]]. Place described props in accessible map positions without assuming they are printed on the map.
 
 ### 1. Before opening the door (in the entrance hall)
 
@@ -43,51 +43,50 @@ Read this as the heroes climb the south steps.
 >
 > *Turn it down:* Costumed figures wander through the mist.
 
-Picture check: the map is painted dry, sandy and sunlit. Tell the players it is dark and raining; the room setup keeps the light dim. The bell, the rusted gate, the costumed figures and the grasping hand are not drawn.
+Picture check: the map shows the graveyard at night in the rain; the room setup keeps the light dim. The funeral bell and the rusted gate are drawn. The costumed figures and the grasping hand are not.
 
 ### 2. Reveal the map and place the heroes
 
-- Do: show the map. Place the heroes at columns 14–15, rows 22–25, on and above the south steps.
-- Say: the rusted gate behind them (columns 14–15, row 26) is closed but not locked. It is the way back. No gate is drawn on the map.
-- The graveyard, so you can answer questions. The ground in play is columns 4–24, rows 5–24; the rest is the outer wall.
+- Do: show the map. Place the heroes at columns 11–14, rows 20–22, on and above the south steps.
+- Say: the rusted gate behind them (columns 11–14, row 23) is shut but not locked. It is the way back.
+- The graveyard, so you can answer questions. The ground in play is columns 2–23, rows 3–23; the rest is the outer wall.
 
 | Place | Columns, rows | What it is |
 |---|---|---|
-| South steps and gate passage | columns 14–15, rows 24–26 | Four shallow steps (row 24) up from the gate. Entry and return. |
-| Central court | columns 9–22, rows 9–23 | Paving stones and about a dozen leaning headstones. Each headstone blocks its square but is low: heroes see and shoot over it. Open lanes between cover. |
-| Central grave | columns 13–15, rows 14–16 | A large headstone on a mound of loose soil. Difficult terrain. |
-| Mausoleum (north-west raised tomb) | columns 4–9, rows 5–10 | No building is drawn: the raised terrace is the mausoleum. A coffin with a carved figure at columns 4–6, rows 5–7; a second coffin at columns 6–8, rows 7–9. |
-| Mausoleum stair | columns 8–11, rows 9–12 | A wide flight on the diagonal. Its foot is at columns 10–11, rows 10–12; its top is at columns 8–9, rows 9–10. The only easy way up. A low wall runs along the terrace edge. |
-| Old plot | columns 15–20, rows 5–9 | A shadowed corner with five or six old headstones packed close. Lots of cover. |
-| North-east sarcophagus | columns 20–23, rows 5–7 | A tilted stone coffin with a slab lid, ringed by rubble. (DM: it matters, step 6; do not single it out.) |
-| Small steps and dark pit | steps columns 17–18, rows 11–12; pit columns 19–20, rows 11–12 | The east-central stairs lead down to the pit and nowhere else. The pit is the painted warning for Open Graves. |
-| East hollow and rubble | columns 21–24, rows 11–18 | A dark sunken patch with a round carved stone at column 21, row 13; rocks and roots south of it. Scenery. |
-| Open grave frame | columns 19–21, rows 19–20 | A stone-bordered plot with loose soil inside. Difficult terrain. |
-| South-east sarcophagus | columns 22–24, rows 21–23 | A large open stone coffin with no lid. |
-| South-west stair | landing columns 4–6, rows 16–18; foot columns 9–11, rows 20–22 | A long diagonal flight with a low wall on each side. |
-| South-west hollow | columns 4–9, rows 20–24 | Below the stair: a coffin slab at columns 5–6, rows 21–23 and a pile of round rocks at columns 7–9, rows 22–23. |
-| North opening | columns 13–15, rows 2–4 | A break in the north wall. Alternate approach. |
-| West opening | columns 2–3, rows 14–16 | A break in the west wall. Alternate approach. |
-| East opening | columns 25–26, rows 14–16 | A break in the east wall. Alternate approach. |
+| South steps and gate | columns 11–14, rows 21–23 | Shallow steps (rows 21–22) up from the gate. Entry and return. |
+| Central court | columns 8–20, rows 8–21 | Paving stones and about a dozen leaning headstones. Each headstone blocks its square but is low: heroes see and shoot over it. Open lanes between cover. |
+| Central grave | columns 11–14, rows 11–14 | A large headstone (columns 12–13, rows 11–13) on a mound of loose soil (columns 11–14, rows 13–14). The soil is difficult terrain. |
+| Mausoleum (north-west raised tomb) | columns 3–7, rows 3–7 | The raised terrace is the mausoleum, with a low wall all round. A coffin with a carved figure at columns 4–5, rows 4–7; a second coffin at columns 6–7, rows 4–7. The funeral bell hangs in a stone frame at columns 8–9, rows 5–6, beside the top of the stair. |
+| Mausoleum stair | columns 8–10, rows 7–9 | A wide flight on the diagonal. Its top is at column 8, row 7; its foot is at columns 9–10, rows 9–10. The only way up: the terrace's low wall is open only here. |
+| Old plot | columns 14–17, rows 4–7 | A shadowed corner with five or six old headstones packed close. Lots of cover. |
+| North-east sarcophagus | columns 19–22, rows 3–6 | A tilted stone coffin with a slab lid, ringed by rubble. (DM: it matters, step 6; do not single it out.) |
+| Small steps and dark pit | steps column 15, row 9; pit columns 16–17, rows 8–9 | The small steps lead down into the pit and nowhere else. The pit is the painted warning for Open Graves and is marked as a hazard. |
+| East hollow and rubble | columns 19–22, rows 8–14 | A sunken ring of broken stone with a round carved stone at columns 20–21, rows 11–12. Scenery; open ground. |
+| Open grave frame | columns 16–19, rows 16–18 | A stone-bordered plot with loose soil inside (columns 17–18, rows 16–17). Difficult terrain. |
+| South-east sarcophagus | columns 19–22, rows 17–21 | A large open stone coffin with no lid. |
+| South-west hollow | columns 2–8, rows 16–21 | Behind a low wall; step over it at its east end (column 7, row 17). A coffin slab at columns 4–5, rows 17–20 and a pile of round rocks at columns 7–8, rows 18–20. |
+| North opening | columns 12–13, rows 1–2 | A break in the north wall. Alternate approach. |
+| West opening | columns 1–2, rows 12–13 | A break in the west wall. Alternate approach. |
+| East opening | columns 23–24, rows 12–13 | A break in the east wall. Alternate approach. |
 
 - The three side openings are closed in the room setup and none is locked. Open one when a matching group enters that way.
 - The map shows five stone coffins. The notes use two as sarcophagi (north-east and south-east); the two on the terrace carry the inscriptions; the south-west slab is scenery. Black paw prints on the wall top are scenery.
-- Do: stage the rolled Zombies in the tomb and headstone lanes. Good squares: column 14, row 16 (central grave); column 18, row 9 (old plot); column 7, row 10 (terrace); column 22, row 20 (by the south-east sarcophagus). Keep an approach to the bell and a bypass around marked grave hazards.
+- Do: stage the rolled Zombies in the tomb and headstone lanes. Good squares: column 12, row 14 (central grave); column 18, row 7 (by the old plot); column 6, row 7 (terrace); column 18, row 20 (by the south-east sarcophagus). Keep an approach to the bell and a bypass around marked grave hazards.
 - Players may: look around, read headstones, head for the bell, or attack.
 
 ### 3. Exploration: the bell and the costumes
 
-- **Funeral Bell:** not drawn on the map: place a token at column 9, row 8, on the terrace at the top of the mausoleum stair.
+- **Funeral Bell:** drawn on the map in a stone frame at columns 8–9, rows 5–6, at the top of the mausoleum stair: place its token at column 9, row 7, just below it.
   - Players may: a hero at the mausoleum may spend an action on Athletics DC 10 + floor(L/4) to ring it.
   - Resolve: one successful activation per encounter: all currently active Zombies are incapacitated and have speed 0 until the end of their respective next turns. Failed checks do not consume the activation. Ringing is separate from the automatic round-three twist; the twist does not override the freeze.
-- **Costumes:** one Zombie still wears a battered cardboard robot costume. Give it the central square (column 14, row 16) so everyone sees it.
+- **Costumes:** one Zombie still wears a battered cardboard robot costume. Give it the central square (column 12, row 15) so everyone sees it.
   - Players may: a hero may use an action to distract it by mimicking a toy robot or offering a harmless costume prop; medium Deception or Performance check.
   - Resolve: success gives that Zombie disadvantage on its next attack before the end of its next turn. One successful distraction per encounter. No mandatory clue or reward.
-- **Inscriptions:** the mausoleum and crypt inscriptions are on the two terrace coffins (columns 4–8, rows 5–9). See step 7 for what they may say.
+- **Inscriptions:** the mausoleum and crypt inscriptions are on the two terrace coffins (columns 4–7, rows 4–7). See step 7 for what they may say.
 
 ### 4. Open Graves (hard trap)
 
-- Do: telegraph disturbed earth. Point at the dark pit at columns 19–20, rows 11–12. Concealed pits lie only in disturbed grave ground: mark them, hidden, in the central grave (columns 13–15, rows 15–16) and the open grave frame (column 20, row 19).
+- Do: telegraph disturbed earth. Point at the dark pit at columns 16–17, rows 8–9. Concealed pits lie only in disturbed grave ground: mark them, hidden, in the central grave (columns 11–14, rows 13–14) and the open grave frame (column 18, row 17).
 - Players may: look for a concealed pit. Perception DC 14 + floor(L/2) to spot one.
 - Resolve: falling in deals H d6 bludgeoning and the grasping hands restrain the hero.
   - At the start of each turn the hero may attempt Strength DC 12 + floor(L/3) to escape, ending restraint on success; failure deals H d6 bludgeoning.
@@ -99,33 +98,33 @@ Picture check: the map is painted dry, sandy and sunlit. Tell the players it is 
 
 - Do: roll initiative when a Zombie reaches a hero or a hero attacks.
 - Combat: the D4 Zombies, each a gravedigger variant with the [[Zombie]] profile, including its unique HP and AC. Suffering Burst unlocks only at L7; Fortitude and Rot use the profile's limits. No automatic minions. Rising Dead may add a capped summoned ally at L15+.
-- Zombie moves: shuffle down the diagonal lanes between the headstones; crowd the foot of the mausoleum stair (columns 10–11, rows 11–12) to keep heroes from the bell.
+- Zombie moves: shuffle down the diagonal lanes between the headstones; crowd the foot of the mausoleum stair (columns 9–10, rows 9–10) to keep heroes from the bell.
 - Cover: headstones give cover when they obstruct an attack.
 - Twists: apply the rolled twist from the encounter setup.
-  - Fresh graves: the one concealed, already rolled Zombie starts in the north-east sarcophagus (columns 21–22, row 6) or the south-east sarcophagus (column 23, row 22).
+  - Fresh graves: the one concealed, already rolled Zombie starts in the north-east sarcophagus (columns 20–21, row 5) or the south-east sarcophagus (columns 20–21, rows 18–19).
   - The bell: a Zombie frozen by the bell cannot move, including during the bell twist.
 
 ### 6. Defeat and Essence of Suffering
 
-The Essence is trapped in the north-east stone coffin under its slab lid, columns 20–23, rows 5–7. Inside is a gray beating heart; it continues beating until the Essence is collected.
+The Essence is trapped in the north-east stone coffin under its slab lid, columns 19–22, rows 3–6. Inside is a gray beating heart; it continues beating until the Essence is collected.
 
 - **Release:** a hero next to the coffin spends an action and shoves the slab lid off with Athletics DC 10 + floor(L/4) (the easy DC). On a failure the lid grinds but holds; they can try again.
 - Heroes can do this at any time during the visit, before, during or after the fight. With the Fresh graves twist, a concealed Zombie may start in this sarcophagus; the heart is still there.
-- Nobody leaves until all the Zombies are cleared: a hero who goes out through the gate or an opening earlier is returned to the nearest open square just inside it (columns 14–15, row 25 at the south gate; columns 13–15, row 5 below the north opening; column 4, rows 14–16 inside the west opening; column 24, rows 14–16 inside the east opening). The DM can lift the seal.
+- Nobody leaves until all the Zombies are cleared: a hero who goes out through the gate or an opening earlier is returned to the nearest open square just inside it (columns 11–14, row 22 at the south gate; columns 12–13, row 3 below the north opening; column 2, rows 12–13 inside the west opening; column 23, rows 12–13 inside the east opening). The DM can lift the seal.
 
 Award one Essence of Suffering per successful committed group roll, never per monster. Resolve containment at reunion (see [[Essence]]).
 
 ### 7. Clue and return
 
-- Clues: the mausoleum and crypt inscriptions (terrace coffins, columns 4–8, rows 5–9) are potential delivery locations for the next ordered clue only. Keep identifiable children's names, dates, Drevan names and the 1952 candy bag hidden until the applicable [[Storyline]] milestone. A newly achieved highest unique bottled milestone grants the next clue without a mandatory check. Do not imply extra canon from the concealed inscriptions.
-- Exit: a rusted gate opens toward the mansion: the south gate, columns 14–15, row 26. It stays sealed until every Zombie falls (step 6). Digging sounds from inside a grave; a headstone briefly bears a hero's name.
+- Clues: the mausoleum and crypt inscriptions (terrace coffins, columns 4–7, rows 4–7) are potential delivery locations for the next ordered clue only. Keep identifiable children's names, dates, Drevan names and the 1952 candy bag hidden until the applicable [[Storyline]] milestone. A newly achieved highest unique bottled milestone grants the next clue without a mandatory check. Do not imply extra canon from the concealed inscriptions.
+- Exit: a rusted gate opens toward the mansion: the south gate, columns 11–14, row 23. It stays sealed until every Zombie falls (step 6). Digging sounds from inside a grave; a headstone briefly bears a hero's name.
 - Do: return to [[00 Start]] and follow [[Dungeon Master's Guide]] for reunion, rewards and the clock.
 
 ### 8. Repeat and simultaneous visits
 
 - **Matching destinations:** sum D4 quantities. A second group may enter by the north, west or east opening.
 - **Repeat visits:** roll fresh quantities; a repeated twist effect advances to the next distinct effect, wrapping to the first. Familiar trap checks have advantage. The graves rearrange and costumes deteriorate further.
-- **Repeat-only hard trap — shifting headstone:** add a telegraphed hard trap: a shifting headstone tips when approached (Dexterity save DC 14 + floor(L/2), H d10 bludgeoning, half on success; once). Use the leaning stone at column 10, row 13.
+- **Repeat-only hard trap — shifting headstone:** add a telegraphed hard trap: a shifting headstone tips when approached (Dexterity save DC 14 + floor(L/2), H d10 bludgeoning, half on success; once). Use the leaning stone at column 8, row 11.
 - No bonus attacks or elite minions. Follow [[Dungeon Master's Guide]] for death, reunion, milestone rewards and the shared 30-minute clock.
 
 ## Original map — tactical staging
@@ -136,13 +135,13 @@ North is the top of the original map. Place props and monsters on reachable grid
 
 | Visible feature | DM staging and interaction |
 |---|---|
-| South steps (columns 14–15, row 24); north (columns 13–15, rows 2–4), east (columns 25–26, rows 14–16) and west (columns 2–3, rows 14–16) openings | Entry and alternate reachable approaches. None is locked. |
-| Central headstones (columns 9–22, rows 9–23) | Cover when obstructing attacks; marked loose soil (columns 13–15, rows 14–16 and columns 19–21, rows 19–20) is difficult terrain. |
-| North-west raised tomb (columns 4–9, rows 5–10) and its stair (columns 8–11, rows 9–12) | North-west mausoleum staging; bell token beside reachable steps at column 9, row 8. The long south-west stair (columns 4–11, rows 16–22) leads only to its own landing. |
-| North-east (columns 20–23, rows 5–7) and south-east (columns 22–24, rows 21–23) sarcophagi | Fresh graves twist only: the one concealed, already rolled Zombie starts here. The north-east sarcophagus holds the Essence (step 6). |
-| Dark pit (columns 19–20, rows 11–12) near east-central stairs (columns 17–18, rows 11–12) | Telegraph Open Graves; additional trap squares only in disturbed grave area. |
+| South steps (columns 11–14, rows 21–22); north (columns 12–13, rows 1–2), east (columns 23–24, rows 12–13) and west (columns 1–2, rows 12–13) openings | Entry and alternate reachable approaches. None is locked. |
+| Central headstones (columns 8–20, rows 8–21) | Cover when obstructing attacks; marked loose soil (columns 11–14, rows 13–14 and columns 17–18, rows 16–17) is difficult terrain. |
+| North-west raised tomb (columns 3–7, rows 3–7) and its stair (columns 8–10, rows 7–9) | North-west mausoleum staging; the bell is drawn at columns 8–9, rows 5–6, with its token at column 9, row 7. The south-west hollow (columns 2–8, rows 16–21) is behind a low wall; step over it at its east end. |
+| North-east (columns 19–22, rows 3–6) and south-east (columns 19–22, rows 17–21) sarcophagi | Fresh graves twist only: the one concealed, already rolled Zombie starts here. The north-east sarcophagus holds the Essence (step 6). |
+| Dark pit (columns 16–17, rows 8–9) at the foot of the small steps (column 15, row 9) | Telegraph Open Graves; additional trap squares only in disturbed grave area. |
 
-**Run at the table:** Stage rolled Zombies in tomb and headstone lanes. Keep an approach to bell and a bypass around marked grave hazards. Use existing adjacent rescue and bell freeze; a Zombie frozen by the bell cannot move, including during the bell twist. Heart in the north-east sarcophagus (columns 20–23, rows 5–7), released at any time; clue in mausoleum; south gate returns.
+**Run at the table:** Stage rolled Zombies in tomb and headstone lanes. Keep an approach to bell and a bypass around marked grave hazards. Use existing adjacent rescue and bell freeze; a Zombie frozen by the bell cannot move, including during the bell twist. Heart in the north-east sarcophagus (columns 19–22, rows 3–6), released at any time; clue in mausoleum; south gate returns.
 
 ## Encounter setup
 
@@ -156,12 +155,17 @@ Use [[Zombie]] and [[Dynamic Monster Profiles]]. One D4 per committed group; add
 | 3–4 | **Fresh graves:** one already rolled Zombie begins concealed in a grave and emerges into an accessible adjacent square at the start of its first turn. A randomly selected adjacent hero makes a scaled Dexterity save or is grappled by it (escape scaled DC). No additional Zombie. |
 | 5–6 | **The bell:** the funeral bell rings on its own at the start of round 3. All active Zombies may move up to their speed toward the nearest living hero without additional attacks; ordinary opportunity attacks apply. A Zombie frozen by the bell cannot move. |
 
-Size: 27 x 27 squares
+Size: 24 x 24 squares
+Essence: columns 19–22, rows 3–6
+Windows: 0
+Terrain: Open grave pit, column 17, row 9, hazard
+Terrain: Loose soil, column 12, row 14, difficult
+Terrain: Loose soil, column 18, row 17, difficult
 
 ## Tokens on this page
 
 | Token | Represents | Layer | GM notes |
 |---|---|---|---|
-| Bell | Funeral Bell | objects | Column 9, row 8, top of the mausoleum stair. |
-| Pit | Concealed Open Graves | objects | Hidden. Columns 13–15, rows 15–16 and column 20, row 19. |
-| Heart | Gray beating heart | objects | Hidden under the slab lid of the north-east sarcophagus. Columns 20–23, rows 5–7. |
+| Bell | Funeral Bell | objects | Column 9, row 7, below the drawn bell at the top of the mausoleum stair. |
+| Pit | Concealed Open Graves | objects | Hidden. Columns 11–14, rows 13–14 and column 18, row 17. |
+| Heart | Gray beating heart | objects | Hidden under the slab lid of the north-east sarcophagus. Columns 19–22, rows 3–6. |
