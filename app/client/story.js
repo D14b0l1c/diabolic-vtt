@@ -10,6 +10,7 @@ function renderStory() {
   renderTracker();
   if (storyMap !== viewMap()) { storyMap = viewMap(); drawRoomNotes(); }
   else markProgress();
+  if (typeof CounterplayPanel === "object") CounterplayPanel.render($("#counterplay"), (state.counterplay || {})[storyMap], storyMap);
   if (!$("#refPick").options.length) {
     const groups = {};
     for (const n of menuNotes(catalog.notes)) (groups[n.group] = groups[n.group] || []).push(n);
@@ -103,6 +104,12 @@ function dieBox(c) {
   return h + `</div>`;
 }
 $("#tracker").addEventListener("click", e => {
+  // an Essence card thumbnail: the card, with its buff and visual effect from the Essence handout, on the DM's screen only
+  const card = e.target.closest && e.target.closest("[data-led-card]");
+  if (card && typeof CardReveal === "object") {
+    const type = card.dataset.ledCard, t = (state.essenceCards || {})[type] || {}, have = ((state.campaign || {}).essenceLedger || []).filter(x => x.type === type);
+    return CardReveal.show(document, { kind: "essence", reveal: false, dm: true, name: type, status: have.length ? have[have.length - 1].status : "not awarded yet", visual: t.visual ? "Visual effect: " + t.visual : "", buff: t.buff || "" });
+  }
   const a = e.target.dataset.a, r = (state.campaign || {}).round || 0;
   const led = e.target.tagName === "BUTTON" && typeof CampaignLedgerPanel === "object" && CampaignLedgerPanel.act(e.target, $("#tracker"), state.campaign || {});
   if (led) { if (e.target.disabled) return; const { confirm: ask, ...action } = led; if (ask && !confirm(ask)) return; return sendTold(action); }

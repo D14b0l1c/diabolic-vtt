@@ -12,16 +12,26 @@
 //             the hero's own; Tricks are one shared ledger against every later monster. A death clears that hero's Treats.
 //   fallen    the heroes whose death is confirmed, until they are brought back
 //   finale    the end of the night: summoned (the Fifth Toll rang; the five summoning types are frozen), then
-//             victory, midnight (the clock struck with too few types) or defeat
+//             victory, midnight (the clock struck with too few types), defeat, or dawn (the villain still stood when the
+//             twelfth final round ended)
+//   dawn      after the toll, the final rounds completed (finale.dawn, 0 to 12): the mansion moves 30 minutes at the end of
+//             each, from midnight to dawn at 6:00 AM. Counted from the summoning room's initiative (a round reached that
+//             was not reached before) or stepped by the DM; the signals at 1, 2, 3, 4 and 5 AM and the last round are told once
+//             (finale.signals). Midnight itself restores nothing.
 //
 // The campaign notes stay the rules; this keeps the state the DM rules on. Every refusal is an Error with words for the DM.
 (function (root, factory) {
   if (typeof module === "object" && module.exports) module.exports = factory();
   else root.CampaignLedger = factory();
 })(typeof globalThis === "object" ? globalThis : this, function () {
-  const SUMMON = 5, ROUNDS = 10, MAX_ENTRIES = 200, MAX_LOG = 300;
+  const SUMMON = 5, ROUNDS = 10, DAWN = 12, MAX_ENTRIES = 200, MAX_LOG = 300;
   const STATUSES = Object.freeze(["bottled", "absorbed", "destroyed", "faded"]);
-  const OUTCOMES = Object.freeze(["victory", "midnight", "defeat"]);
+  const OUTCOMES = Object.freeze(["victory", "midnight", "defeat", "dawn"]);
+  // completed final rounds -> what the mansion shows then (said once, in this order)
+  const SIGNALS = Object.freeze({ 2: "The candles in the hall flicker.", 4: "The portraits on the walls tremble.", 6: "Voices echo through the mansion.",
+    8: "The colour of the windows begins to change.", 10: "Dawn is approaching.", 11: "The final round begins: defeat the villain before dawn." });
+  // the mansion's time after n completed final rounds: "12:00 AM" ... "6:00 AM"
+  const dawnTime = n => { const m = 30 * Math.min(DAWN, Math.max(0, Number(n) || 0)), h = Math.floor(m / 60); return `${h === 0 ? 12 : h}:${String(m % 60).padStart(2, "0")} AM`; };
   const text = (v, n) => typeof v === "string" ? v.replace(/[\u0000-\u001f\u007f]/g, " ").trim().slice(0, n) : "";
   const fail = m => { throw new Error(m); };
 
@@ -160,11 +170,43 @@
     return c.finale;
   }
 
+  // The dawn countdown after the toll. round: the summoning room's initiative has reached this round, so round - 1 final
+  // rounds are complete (never fewer than already counted: a reset tracker, Previous then Next or a reroll count nothing
+  // twice). step: the DM's correction, +1 or -1. While the villain is down the countdown stands still. Answers what changed:
+  // { done, signals: [completed rounds whose signal is told now], dawn: true when the twelfth round ended the night }.
+  function dawnAdvance(c, { round, step, villainDown, at }) {
+    const f = c.finale;
+    if (!f || f.stage !== "summoned") { if (step !== undefined) fail(over(c) ? "The night is over." : "The dawn countdown starts with the Fifth Toll."); return null; }
+    const was = Number(f.dawn) || 0;
+    let done = was;
+    if (step !== undefined) {
+      if (step !== 1 && step !== -1) fail("Step the countdown by one round.");
+      if (villainDown) fail("The villain is down: confirm the victory.");
+      if (step < 0 && was <= 0) fail("No final round has been completed yet.");
+      done = was + step;
+    } else if (!villainDown && Number.isInteger(round)) done = Math.max(was, Math.min(DAWN, round - 1));
+    done = Math.min(DAWN, Math.max(0, done));
+    if (done === was) return { done, signals: [], dawn: false };
+    f.dawn = done;
+    const told = Array.isArray(f.signals) ? f.signals : (f.signals = []), signals = [];
+    for (const r of Object.keys(SIGNALS).map(Number)) if (r <= done && !told.includes(r)) { told.push(r); signals.push(r); }
+    const dawn = done >= DAWN;
+    if (dawn) { c.finale = { ...f, stage: "dawn", endedAt: at }; sync(c); }
+    return { done, signals, dawn };
+  }
+  function dawnView(c) {
+    const f = c.finale;
+    if (!f || !f.types || !["summoned", "dawn"].includes(f.stage)) return null;
+    const done = Number(f.dawn) || 0;
+    return { done, of: DAWN, time: dawnTime(done), left: DAWN - done };
+  }
+
   // How the night ends, confirmed by the DM: victory once the villain is down; midnight when the clock has struck with
   // fewer than five types and nothing was summoned; defeat in the final fight, or when every hero is dead.
   function finish(c, outcome, { at, villainDown, allFallen }) {
     open(c);
     if (!OUTCOMES.includes(outcome)) fail("Unknown ending.");
+    if (outcome === "dawn") fail("Dawn comes by itself when the twelfth final round ends.");
     if (outcome === "victory" && !(summoned(c) && villainDown)) fail("Victory comes when the summoned villain is down.");
     if (outcome === "midnight" && (summoned(c) || (Number(c.round) || 0) < ROUNDS)) fail("The midnight failure comes when the clock strikes midnight with no summoning.");
     if (outcome === "midnight" && bottledTypes(c).length >= SUMMON) fail("The party has five types: ring the Fifth Toll instead.");
@@ -176,6 +218,17 @@
     return c.finale;
   }
 
+  // { name: how many } of a list of candy rolls
+  function names(list) { const n = {}; for (const r of list) n[r.name] = (n[r.name] || 0) + 1; return n; }
+  // Every Essence the party was awarded, in the order earned: what every player may know of it (its type, what became of
+  // it, who carries or absorbed it). Never its powers: the server adds a hero's own buff for the player of that hero.
+  function found(c) { return essences(c).map(e => ({ id: e.id, type: e.type, status: e.status, holder: e.holder, at: e.at || 0 })); }
+  // The latest candy rolls, as everyone heard them in chat: for the card shown on every screen when one is rolled.
+  function recentCandy(c, n = 40) {
+    return rolls(c).slice(-n).map(r => ({ id: r.id, heroId: r.heroId, source: r.source, kind: r.kind, name: r.name, stat: r.stat, delta: r.delta,
+      ...(r.d4 != null ? { d4: r.d4 } : {}), d20: r.d20, ...(r.d6 != null ? { d6: r.d6 } : {}), at: r.at || 0 }));
+  }
+
   // What a player's screen is told: the ending's stage, and for each hero the player plays its candy, absorbed powers and
   // the bottles it carries. Never trust, the other heroes' powers or the summoning types before the toll is announced.
   function playerView(c, heroIds) {
@@ -183,11 +236,14 @@
     for (const id of heroIds) mine[id] = {
       candy: candy(c, id), treats: treatTotals(c, id), absorbed: absorbedTypes(c, id),
       bottles: essences(c).filter(e => e.status === "bottled" && e.holder === id).map(e => e.type).sort(),
+      treatNames: names(treats(c, id)),
       ...(c.fallen && c.fallen[id] ? { fallen: true } : {})
     };
-    const tricks = trickTotals(c);
-    return { ...(Object.keys(tricks).length ? { tricks } : {}), ...(c.finale ? { finale: { stage: c.finale.stage, at: c.finale.at, ...(c.finale.types ? { types: c.finale.types } : {}) } } : {}), heroes: mine };
+    const tricks = trickTotals(c), dawn = dawnView(c);
+    return { ...(Object.keys(tricks).length ? { tricks } : {}), trickNames: names(rolls(c).filter(r => r.kind === "trick")),
+      ...(c.finale ? { finale: { stage: c.finale.stage, at: c.finale.at, ...(c.finale.types ? { types: c.finale.types } : {}), ...(dawn ? { dawn } : {}) } } : {}),
+      heroes: mine, found: found(c), recentCandy: recentCandy(c) };
   }
 
-  return Object.freeze({ SUMMON, ROUNDS, STATUSES, OUTCOMES, bottledTypes, absorbedTypes, candy, treats, treatTotals, trickTotals, summoned, over, sync, addEssence, changeEssence, candyRoll, fall, revive, toll, finish, playerView });
+  return Object.freeze({ SUMMON, ROUNDS, DAWN, SIGNALS, STATUSES, OUTCOMES, dawnTime, dawnAdvance, dawnView, found, recentCandy, bottledTypes, absorbedTypes, candy, treats, treatTotals, trickTotals, summoned, over, sync, addEssence, changeEssence, candyRoll, fall, revive, toll, finish, playerView });
 });

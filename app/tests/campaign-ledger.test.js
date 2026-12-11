@@ -135,6 +135,56 @@ test("a player's view: only its own heroes, no trust", () => {
   L.candyRoll(c, { heroId: "a", d4: 2, d20: 1 }, { ...ctx(), table: TABLE });
   L.candyRoll(c, { heroId: "b", d4: 1, d20: 1 }, { ...ctx(), table: TABLE });
   const v = L.playerView(c, ["a"]);
-  assert.deepEqual(v, { tricks: { str: -1 }, heroes: { a: { candy: 1, treats: { str: 1 }, absorbed: [], bottles: [TYPES[0]] } } });
+  assert.deepEqual(v.tricks, { str: -1 });
+  assert.deepEqual(v.trickNames, { "Trick of Weakness": 1 }, "the shared Tricks by name");
+  assert.deepEqual(v.heroes, { a: { candy: 1, treats: { str: 1 }, treatNames: { "Candy of Strength": 1 }, absorbed: [], bottles: [TYPES[0]] } });
+  assert.deepEqual(v.found.map(e => [e.type, e.status, e.holder]), [[TYPES[0], "bottled", "a"], [TYPES[1], "absorbed", "b"]], "every awarded Essence, never its powers");
+  assert.deepEqual(v.recentCandy.map(r => [r.heroId, r.kind, r.name, r.d4, r.d20]), [["a", "treat", "Candy of Strength", 2, 1], ["b", "trick", "Trick of Weakness", 1, 1]]);
   assert.ok(!JSON.stringify(v).includes("trust"));
+});
+
+// The dawn countdown (Villain/Umbraeth Final Encounter, Dawn deadline): twelve final rounds from midnight, 30 minutes each.
+const summonedCamp = () => { const c = camp(); for (const t of TYPES.slice(0, 5)) add(c, t); L.toll(c, {}, { at: 5, level: 4 }); return c; };
+test("dawn: twelve final rounds from midnight, each counted once, the signals told once, dawn ends the night", () => {
+  const c = summonedCamp();
+  assert.deepEqual(L.dawnView(c), { done: 0, of: 12, time: "12:00 AM", left: 12 });
+  assert.equal(L.dawnAdvance(c, { round: 1 }).done, 0, "round 1 under way: nothing completed");
+  assert.deepEqual(L.dawnAdvance(c, { round: 3 }), { done: 2, signals: [2], dawn: false });
+  assert.equal(L.dawnView(c).time, "1:00 AM");
+  assert.deepEqual(L.dawnAdvance(c, { round: 2 }), { done: 2, signals: [], dawn: false }, "Previous, a reset tracker or a reroll count nothing twice");
+  assert.deepEqual(L.dawnAdvance(c, { round: 1 }), { done: 2, signals: [], dawn: false });
+  assert.deepEqual(L.dawnAdvance(c, { step: 1 }), { done: 3, signals: [], dawn: false }, "the DM steps it by hand");
+  assert.deepEqual(L.dawnAdvance(c, { round: 4 }), { done: 3, signals: [], dawn: false }, "the tracker catching up adds nothing");
+  assert.deepEqual(L.dawnAdvance(c, { step: -1 }), { done: 2, signals: [], dawn: false });
+  assert.deepEqual(L.dawnAdvance(c, { step: 1 }).signals, [], "a signal is told once");
+  assert.deepEqual(L.dawnAdvance(c, { round: 12 }), { done: 11, signals: [4, 6, 8, 10, 11], dawn: false });
+  assert.equal(L.dawnView(c).time, "5:30 AM");
+  assert.equal(c.finale.stage, "summoned", "victory is still possible in round 12");
+  assert.deepEqual(L.dawnAdvance(c, { round: 13, villainDown: true }), { done: 11, signals: [], dawn: false }, "the villain down stops the countdown");
+  assert.throws(() => L.dawnAdvance(c, { step: 1, villainDown: true }), /victory/);
+  assert.throws(() => L.finish(c, "dawn", { at: 9 }), /by itself/);
+  assert.deepEqual(L.dawnAdvance(c, { round: 13, at: 99 }), { done: 12, signals: [], dawn: true });
+  assert.equal(c.finale.stage, "dawn");
+  assert.equal(c.finale.endedAt, 99);
+  assert.equal(L.over(c), true, "dawn is an ending");
+  assert.deepEqual(L.dawnView(c), { done: 12, of: 12, time: "6:00 AM", left: 0 });
+  assert.equal(L.playerView(c, []).finale.dawn.time, "6:00 AM", "players see the countdown");
+  assert.throws(() => L.dawnAdvance(c, { step: -1 }), /over/);
+  assert.equal(L.dawnAdvance(c, { round: 20 }), null, "after dawn nothing moves");
+  assert.throws(() => L.finish(c, "victory", { at: 1, villainDown: true }), /over/);
+});
+test("dawn: no countdown before the toll; the toll restores nothing", () => {
+  const c = camp();
+  assert.equal(L.dawnAdvance(c, { round: 5 }), null);
+  assert.throws(() => L.dawnAdvance(c, { step: 1 }), /Fifth Toll/);
+  assert.equal(L.dawnView(c), null);
+  for (const t of TYPES.slice(0, 5)) add(c, t, "bottled", "a");
+  add(c, TYPES[5], "absorbed", "a");
+  L.candyRoll(c, { heroId: "a", d4: 2, d20: 1 }, { ...ctx(), table: TABLE });
+  const before = JSON.stringify([c.essenceLedger, c.candyLog]);
+  L.toll(c, {}, { at: 5, level: 4 });
+  assert.equal(JSON.stringify([c.essenceLedger, c.candyLog]), before, "absorbed powers, bottles and candy are as they were");
+  assert.equal(c.finale.dawn, undefined);
+  assert.throws(() => L.dawnAdvance(c, { step: -1 }), /No final round/);
+  assert.throws(() => L.dawnAdvance(c, { step: 2 }), /by one/);
 });

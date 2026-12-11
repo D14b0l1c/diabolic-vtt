@@ -324,6 +324,36 @@ body:not(.dm) #tabs .dm-only { display: none; }
 @keyframes toll-ring { 0% { opacity: 0; transform: rotate(-25deg) scale(.6); } 60% { opacity: 1; transform: rotate(15deg) scale(1.15); } 100% { opacity: 1; transform: rotate(0) scale(1); } }
 @keyframes toll-gather { 0% { opacity: 0; } 30% { opacity: 1; } 100% { opacity: 1; left: 74px; transform: scale(2.2); } }
 @media (prefers-reduced-motion: reduce) { .toll-overlay, .toll-bells span, .toll-lights i, .toll-text { animation: none; opacity: 1; } }
+/* candy and Essence cards (card-reveal.js): one at a time on every screen; a click skips it. Treat emerald, Trick crimson,
+   Essence amethyst. A card whose picture is missing is its text alone. */
+.card-overlay { position: fixed; inset: 0; z-index: 9998; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
+  background: #05010add; cursor: pointer; animation: toll-in .4s ease-out; }
+.card-box { max-width: min(420px, 92vw); max-height: 88vh; overflow: auto; }
+.card-face { --card: #7952b3; border: 3px solid var(--gold); outline: 2px solid var(--card); border-radius: 12px; padding: 12px 14px; text-align: center;
+  background: radial-gradient(circle at 50% 20%, color-mix(in srgb, var(--card) 35%, #120d16), #0b0710 75%); color: var(--ink); box-shadow: 0 0 40px color-mix(in srgb, var(--card) 60%, transparent); }
+.card-face.treat { --card: #2e8b57; } .card-face.trick { --card: #a32440; } .card-face.essence { --card: #7952b3; }
+.card-face.essence.destroyed, .card-face.essence.faded { filter: saturate(.35); }
+.card-head { margin: 0 0 6px; font: 600 13px Georgia, serif; letter-spacing: .12em; text-transform: uppercase; color: var(--gold); }
+.card-title { margin: 6px 0; font: 700 22px Georgia, serif; color: #ffe7b0; }
+.card-line { margin: 4px 0; font-size: 14px; }
+.card-pic { display: block; width: min(320px, 80vw); aspect-ratio: 1; object-fit: cover; margin: 0 auto; border-radius: 8px; }
+.card-grid { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; padding: 0; margin: 8px 0 0; }
+.card-grid li { display: flex; flex-direction: column; align-items: center; font-size: 12px; } .card-thumb { width: 72px; height: 72px; object-fit: cover; border-radius: 6px; }
+/* the player's collections and the DM's card buttons */
+.pc-thumbs { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; padding: 0; margin: 2px 0 6px; }
+.pc-thumbs .pc-thumb { position: relative; display: flex; flex-direction: column; align-items: center; width: 64px; font-size: 11px; text-align: center; cursor: pointer;
+  border: 1px solid #2e8b57; border-radius: 6px; padding: 2px; }
+.pc-thumb.trick { border-color: #a32440; } .pc-thumb.pc-ess { border-color: #7952b3; } .pc-thumb.absorbed { box-shadow: 0 0 8px #b48cff; }
+.pc-thumb.gone { opacity: .55; filter: grayscale(.7); }
+.pc-thumb img { width: 56px; height: 56px; object-fit: cover; border-radius: 4px; } .pc-thumb b { position: absolute; top: 0; right: 2px; font-size: 11px; color: var(--gold); }
+.pc-thumb.no-pic span, .card-grid li.no-pic span { padding-top: 6px; }
+.led-card img { width: 22px; height: 22px; object-fit: cover; vertical-align: middle; border-radius: 3px; }
+.led-card.no-pic::before { content: "🧪"; } .led-cards { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+.trk .dawn { margin: 4px 0; }
+/* the DM's lair counterplay box (counterplay-panel.js) */
+.counterplay { border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; margin-bottom: 8px; } .counterplay.complete { border-color: #2e8b57; }
+.counterplay ul { list-style: none; padding: 0; margin: 4px 0; } .counterplay .cp-done { margin: 4px 0; color: #9be3b4; }
+@media (prefers-reduced-motion: reduce) { .card-overlay { animation: none; } }
 .ess { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; margin: 4px 0; font-size: 11px; }
 .clue { display: flex; gap: 6px; margin: 4px 0; opacity: .55; } .clue.unlocked { opacity: 1; } .clue small { color: var(--dim); display: block; }
 .stage-group h4 { margin: 10px 0 4px; color: var(--accent); font-size: 12px; text-transform: uppercase; letter-spacing: 1px; }
