@@ -54,7 +54,7 @@ D20 result 18. The map is 26 squares across and 26 rows down. Follow the numbere
     - Three bookcases that stand out from the side walls: west at columns 3–5, rows 11–13 and columns 3–5, rows 15–17; east at columns 22–24, rows 13–15. They make dark hiding pockets. (DM: the west bookcase at columns 3–5, rows 11–13 matters, step 6; do not single it out.)
     - Wall bookcases on the north, west and east sides.
   - The bookcases block movement and provide cover where they obstruct attacks. Reading desks are obstacles; keep the surrounding aisles open.
-  - No door in the library is locked.
+  - The south doorway is physically unlocked but supernaturally sealed against departure until all Cats are cleared. The northern arch remains barred and is not an exit.
   - Ask the heroes what they do. Do not start combat yet.
 - **3. Exploration and roleplay:** Describe pages turning and a cat watching from a shelf. Let the heroes look around.
   - Printed cat shadows are scenery and impose no penalty. No extra penalty for crossing them.
@@ -85,6 +85,134 @@ D20 result 18. The map is 26 squares across and 26 rows down. Follow the numbere
 - **8. Repeat and simultaneous rolls:** Use the Repeat visits section at the end of this note for a second visit.
   - Repeat visit: mark the Cursed Ladder at column 22, row 7, at the foot of the ladders painted on the north-east bookcase.
   - Matching rolls: sum the D4 quantities; each group rolls its own twist and identical effects apply once. The south stairs are the only entry, so the groups arrive together.
+
+## Expanded gameplay guidance
+
+### Arrival and earned hints
+
+> The Devil's Die settles on eighteen. The carved Black Cat's eyes glow violet. A silver bell rings beyond the doorway. Alistair glances down. “Superstition is generally harmless, honored guests. Unfortunately, this mansion has a habit of making superstition rather inconvenient.”
+
+Within the existing trust-dependent hint allowance: “Three symbols of good fortune may undo one terrible omen” (puzzle); “Not every shadow belongs to something alive” (scenery); “There is a reason people speak of nine lives” (when returns apply); “Even the darkest shadow cannot hide everywhere” (Shadowstep); or “Some books conceal more than words” (Essence, when appropriate). No extra hints.
+
+> *Optional expanded arrival:* Violet moonlight streams through a barred arch. Candles flicker on six reading desks. Four cat-shaped shadows stretch across the floor. A black cat watches from the darkness. A fallen book turns its own pages, opening to “Nine Lives.”
+
+Use original softer narration when appropriate. Allow exploration and nonverbal interaction before a real Cat pounces or a hero attacks. Only rolled Cats act; painted shadows and the opposite-moving reflection remain harmless scenery.
+
+### Optional investigations and library locations
+
+Easy DC = 10 + floor(L/4); medium = 12 + floor(L/3); hard = 14 + floor(L/2). Describe obvious features freely. Failed optional checks give no additional information, not damage, hostility or bad luck. Do not duplicate required prop or Essence checks.
+
+| Feature | Optional check | Discovery |
+|---|---|---|
+| Fallen book C16 R21 | Investigation, easy if needed | Nine Lives hint; readable verse freely available. |
+| Northwest desk | Existing medium Investigation or Wisdom (Perception) | Horseshoe. |
+| Middle-left north desk | Existing medium Investigation or Wisdom (Perception) | Silver bell. |
+| Middle-right north desk | History, easy | Ordinary superstition research. |
+| Northeast desk | Existing medium Investigation or Wisdom (Perception) | Unbroken mirror. |
+| East middle desk | Arcana, easy | Marked assembly location. |
+| West middle desk | Investigation, easy | Ordinary reading material, no early clue. |
+| Painted shadows | Arcana, easy | Harmless scenery. |
+| Central shelf | Perception, easy | Sight barriers and alternate routes. |
+| Side shelves | Investigation, easy | Possible recesses; no automatic Essence release. |
+| Northeast ladders | Investigation, easy | Ordinary ladders or repeat warning. |
+| Barred arch | Arcana, easy | Strong supernatural light. |
+| Cat | Nature or Arcana, medium | Applicable profile traits and weaknesses. |
+
+Four northern desks hold existing objects or ordinary research; east middle desk assembles omen; west middle desk holds earned clue. Central shelf divides sight and movement; four southern shelves form five lanes; projecting side shelves provide hiding pockets. Preserve solid bookcase geometry, low desk obstacles and applicable cover. North arch passes light and sight but not creatures. Northeast ladders permit legitimate climbing, not extra destinations. No new tunnels, loot tables or creatures. Essence compartment and return passage are separate.
+
+### Reverse the Omen
+
+| Object | Narrative meaning | Existing location |
+|---|---|---|
+| Horseshoe | Fortune | C6 R8 |
+| Silver bell | Protection | C11 R8 |
+| Unbroken mirror | Restoration | C21 R8 |
+
+The fallen Nine Lives book at C16 R21 contains this optional fictional verse:
+
+> Fortune hangs above the door,  
+> Silver rings to guard once more.  
+> Let no broken image lie,  
+> And even nine lives say goodbye.
+
+Reveal freely to a hero able to read it; no mandatory roll or prerequisite if independently solved. Search each designated desk with existing medium Investigation or Wisdom (Perception). Failure leaves prop undiscovered; subsequent legitimate search permitted. Track hidden, recovered and placed. From accessible adjacent square spend one action per object placing it on east marked desk C19 R14, in any order. Harmless props, not individual buffs or rewards.
+
+> The bell rings without being touched. Violet light crosses the mirror. The Cats recoil as their shadows briefly disappear.
+
+All three placed suppress ordinary Nine Lives, additional twist return and environmental Bad Luck until encounter ends. Cross Your Path and L14 Bad Luck Aura remain independent. No partial benefit, automatic defeat or mandatory puzzle gate.
+
+### Illumination and nonverbal roleplay
+
+Preserve configured dim ambient, north arch 30-ft bright/60-ft dim light and six desk candles plus jack-o'-lantern each 5-ft bright/10-ft dim. Apply actual sight barriers and table lighting conventions. Legitimate light-producing equipment and spells can restrict Shadowstep destinations; bright light is not damage or universal disadvantage and does not suppress Nine Lives.
+
+The Cat understands Common but cannot speak. It tilts its head at greetings, cautiously approaches offered food, flicks its tail at Nine Lives, hisses at horseshoe, turns toward bell, watches mirror, seeks darker positions when illuminated, recoils at completed omen and scratches books near the Essence. Optional medium Animal Handling or Insight interprets behavior, not automatic taming of a Monstrosity. No speech, invented telepathy, surrender, free actions, rewards or premature storyline revelations.
+
+### Combat and staging
+
+Use [[Black Cat]]: Small Monstrosity, HP = 6 + 6L, AC = 14 + floor(L/3), attack = 3 + H, DC = 10 + floor(L/2), Claw = (1 + floor(L/4))d6 + H slashing, reach 5 ft. Speed 40 ft., climb 30 ft., darkvision 120 ft., advantage on smell-based Perception. One attack L1–4, two L5–10, three L11–20; special actions replace Attack action. Full individual HP; shared Tricks after scaling. Fire vulnerability and charmed immunity at all levels; cold resistance L5, thunder immunity L9, lightning immunity L10. No other inherent damage or condition immunities; not Beast or Undead.
+
+Use existing anchors C11 R12, C17 R12, C8 R7 and C20 R20. Nine Lives twist selection replaces one anchor with C4 R6. Additional rolled Cats occupy distinct accessible aisle squares; expand south arrivals C12–14 R21–22 as needed, preserving routes and no overlap. If exceptionally crowded, stage remaining rolled creatures as legal space opens, retaining full HP and quantities, no free attacks/turns and no victory while any remain to enter. No enemies from shadows or reflections.
+
+Use separate aisles, pursue isolated active threats, contest assembly desk through legal actions, retreat from fire, exploit hiding and eligible Shadowstep. Climbing uses existing climb speed on legitimate surfaces, not passage through solid shelves or an invented overhead layer. Cover only when actually obstructing an attack. Do not automatically target unconscious heroes.
+
+- L1 Claw and Keen Smell; Nimble Escape bonus action Disengage OR Hide, ordinary hiding requirements.
+- L2 Cross Your Path reaction once per encounter before one visible enemy attack within 10 ft., impose disadvantage. No death saves or campaign dice.
+- L3 Shadowstep bonus action recharge 5–6 (4–6 L20), teleport to visible unoccupied legal dim/dark square within 20 ft. No free attack; competes with Nimble Escape. Tall shelves may block destination sight.
+- L5 Multiattack, cold resistance and first Nine Lives use. L6 Ghostly Swipe action, enemies within 5 ft. Dexterity save H d6 necrotic half on success, one activation across Cats per round.
+- L7 Unlucky Footfall action, one enemy within 30 ft. Wisdom save or speed reduced 10 ft. and no reactions until end of next turn. Same-ability penalties do not stack; minimum speed zero. No cursed floor squares.
+- L9 thunder immunity; L10 lightning immunity; L11 Greater Multiattack and second total Nine Lives use.
+- L13 Shadow Kitten action once per encounter, normal summoned-ally stats, one active across encounter, no Nine Lives, recursion or Essence.
+- L14 Bad Luck Aura once per round across Cats, enemy starting within 10 ft. Wisdom save or disadvantage on next attack before end of turn. No death/campaign dice. Track separately from Cross Your Path and environmental reroll; ordinary nonstacking disadvantage.
+- L15 third total Nine Lives use; L17 Legendary Resistance once/day (twice L20); L18 Midnight Leap once per round move half speed without opportunity attacks, no extra attack.
+- L19 Stolen Fortune reaction once per encounter after enemy misses Cat, H temporary HP, normal nonstacking rules. No actual healing or theft of hero resources.
+- L20 improves Shadowstep recharge and Legendary Resistance only; Nine Lives remains three plus possible twist.
+
+### Nine Lives adjudication
+
+| Locked level | Base returns per Cat | Selected twist Cat |
+|---|---|---|
+| 1–4 | 0 | 1 |
+| 5–10 | 1 | 2 |
+| 11–14 | 2 | 3 |
+| 15–20 | 3 | 4 |
+
+At destruction, eligible Cat returns to 1 HP, not full HP. Track consumed returns individually; thresholds are total allowances, not cumulative additions. Fatal fire damage bypasses both base and twist returns, including L1–4. Completed omen disables all remaining returns. Returned Cat retains identity and consumed ability counters, no refreshed resistance or extra Essence. Resolve every eligible return before confirming victory.
+
+### Existing D6 twists
+
+**1–2, Bad Luck:** Track first eligible successful attack per hero. DM may require one reroll before damage, retaining lower result; consume allowance even if still hits. Natural 20 excluded and does not consume allowance; death saves and campaign dice excluded. No repeated rerolls or additional disadvantage stacking. Completing omen cancels unused allowances only, not resolved damage. Independent L2 reaction and L14 aura remain.
+
+**3–4, Toppling Shelves:** On initiative 20 telegraph one accessible 10-ft square near shelf end, suggested C10–11 R18–19, C16–17 R18–19 or C19–20 R17–18. Verify floor; adjust marker to nearby accessible 2-by-2 area if overlapping solid shelves, preserve bypass. Describe creaking shelf and sliding books. At next initiative 20 creatures occupying zone make scaled Dexterity save (DC 10 + floor(L/2)), H d6 bludgeoning and prone on failure, half/no prone success. One marker at a time; resolve then mark next if continuing. Momentary tilting and falling books, not permanent geometry changes, room collapse or blocked objectives. Omen does not suppress this hazard.
+
+**5–6, Nine Lives:** Choose one rolled Cat and stage at C4 R6; add one return as table above, including single return at low levels. Fatal fire bypass and omen suppression apply. No extra creature.
+
+Distinct twists coexist, identical effects apply once.
+
+### Essence and completion
+
+> On closer examination, an old volume moves slightly. Its cover bears a tiny black paw impression. Scratching comes from behind the shelf.
+
+Do not single out the west shelf before investigation. Beside C3–5 R11–13 spend existing action and medium Investigation or Wisdom (Perception) to pull correct book. Failure leaves book fixed, retry permitted.
+
+> The shelf shifts, revealing a black paw print suspended in silver mist. It briefly vanishes and reappears. This is the Essence of Mischief.
+
+The recess is a compartment, not an exit. Release before, during or after combat; all rolled Cats including eligible returns and applicable active summoned enemies cleared and Essence released for successful reward. One Essence per successful committed group roll. At reunion preserve DC 15 Wisdom containment or voluntary absorption, advantage on Sleight of Hand checks and subtle cat-like pupils. No automatic theft or advantage on all Dexterity checks/saves. Follow authoritative [[Essence]].
+
+> *On final defeat:* The last Cat dissolves into violet mist. Four painted shadows remain motionless. The bell rings once. Near the southern stairs a bookcase slides aside, revealing the familiar hall.
+
+Earned ordered clue at west middle desk C9 R14 only upon new highest unique bottled milestone, no additional check or omen requirement. Use reunion fallback if milestone confirmed after return. South doorway and separate return token C18 R23 remain supernaturally sealed until clear; north arch never an exit. Preserve original early-departure return positions and DM override.
+
+> *Alistair on return:* “Luck is a rather unreliable companion, honored guests. One moment it guides your footsteps, and the next it leads you directly into trouble. Perhaps the wiser course is to learn when not to depend upon it.”
+
+Resolve Essence, candy, clues, advancement, resurrection and eligible rests in established reunion order; close shared expedition round once.
+
+### Repeat presentation
+
+> The violet moon shines again. Several books have changed places. A black cat crosses your path and looks back. Somewhere a bell rings.
+
+Rearrange eligible movable props on accessible positions, record revised locations and retain search requirements. Preserve fixed artwork, assembly desk, Essence shelf, clue and return passage, fresh quantities, familiar-trap advantage and distinct twist substitution.
+
+**The Thirteenth Step** is the thematic name of existing repeat-only Cursed Ladder, not another trap. Mark C22 R7; telegraph shifting ladder, creaking rungs and loose support. First hero entering armed square triggers hard Dexterity save (DC 14 + floor(L/2)), H d10 bludgeoning and prone on failure, half/no prone success. One activation per visit. Ordinary detection, bypass and legitimate disarming permitted. No permanent obstruction to mirror or other objectives.
 
 ## Map — tactical staging
 
