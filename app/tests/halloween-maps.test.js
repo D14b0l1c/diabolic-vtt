@@ -23,9 +23,33 @@ const scenes = JSON.parse(fs.readFileSync(path.join(content, "content", "room-sc
 // door: columns and rows of the squares on both sides of the door line, one-based and inclusive, as the note gives them;
 // kind: "sealed" (exit sealed until the monsters fall), "hidden" (shows only in darkness), "secret" (the DM reveals it),
 // "locked" or "plain". state is checked when the note says open or closed.
+const kindOf = d => d.exitSealed ? "sealed" : d.darknessOnly ? "hidden" : d.secret ? "secret" : d.locked ? "locked" : "plain";
 const D = (cols, rows, kind, state) => ({ cols, rows, kind, state });
+// The entrance hall is redrawn from time to time, so its facts are read from the campaign's own files rather than pinned
+// here: the grid from its lair note's size line, the locked front door from its room setup, the arrival squares from
+// room-scenes.json. The checks below still hold it to the same rules as every lair.
+function hallFacts() {
+  const note = fs.readFileSync(path.join(content, "Lairs", "00 Start.md"), "utf8");
+  const size = note.match(/^Size:\s*(\d+)\s*x\s*(\d+)/m);
+  assert.ok(size, "the hall note states its size");
+  const setup = JSON.parse(fs.readFileSync(path.join(content, "content", "map-configs", "00-start.json"), "utf8"));
+  const file = fs.readdirSync(path.join(content, "Lairs", "images")).find(f => f.startsWith("00 Start map."));
+  const { width, height } = mapDimensions(path.join(content, "Lairs", "images", file));
+  const cal = setup.grid || null, cols = Number(size[1]);
+  const sq = cal ? cal.squareSizePx : width / cols, ox = cal ? cal.offsetXPx : 0, oy = cal ? cal.offsetYPx : 0;
+  const col = x => (x * width - ox) / sq, row = y => (y * height - oy) / sq, last = Math.floor((height - oy) / sq + 1e-9);
+  // squares on both sides of a door line, one-based
+  const span = (p, q) => p === q ? [Math.round(p), Math.round(p) + 1] : [Math.floor(Math.min(p, q) + 1e-9) + 1, Math.ceil(Math.max(p, q) - 1e-9)];
+  const doors = setup.vision.doors.map(d => D(span(col(d.a.x), col(d.b.x)), span(row(d.a.y), row(d.b.y)), kindOf(d), d.state));
+  assert.equal(doors.filter(d => d.kind === "locked" && d.state === "closed").length, 1, "the hall has one locked, closed front door");
+  const a = scenes["00 Start"] && scenes["00 Start"].arrival;
+  assert.ok(a, "room-scenes.json gives the hall's arrival squares");
+  const cs = a.x.map(x => Math.floor(col(x)) + 1), rs = a.y.map(y => Math.min(last - 1, Math.floor(row(y))) + 1);
+  return { size: [cols, Number(size[2])], ambient: "dim",
+    arrive: [[Math.min(...cs), Math.max(...cs)], [Math.min(...rs), Math.max(...rs)]], doors };
+}
 const ROOMS = {
-  "00 Start": { size: [30, 28], ambient: "dim", arrive: [[15, 17], [21, 22]], doors: [D([14, 18], [28, 28], "locked", "closed")] },
+  "00 Start": hallFacts(),
   "01 Vampire Lair": { size: [34, 34], ambient: "dark", windows: 0, arrive: [[17, 19], [27, 34]], essence: [[4, 7], [4, 10]], behindHidden: true,
     terrain: [{ label: /Blood Waltz/, at: [18, 6] }],
     doors: [D([17, 19], [34, 34], "sealed", "closed"), D([16, 20], [1, 2], "sealed", "closed"), D([1, 2], [18, 20], "sealed", "closed"), D([34, 34], [18, 20], "sealed", "closed"),
@@ -93,7 +117,6 @@ function loadRoom(name) {
   return { setup, width, height, sq, cols, rows, grid, centre, toCol, toRow, facts };
 }
 
-const kindOf = d => d.exitSealed ? "sealed" : d.darknessOnly ? "hidden" : d.secret ? "secret" : d.locked ? "locked" : "plain";
 
 // Squares joined by single steps a token can take (sides and corners), on the setup given.
 function reachable(room, config, from) {

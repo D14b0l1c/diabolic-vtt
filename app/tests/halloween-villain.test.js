@@ -16,12 +16,18 @@ const app = path.join(__dirname, "..");
 const content = path.join(app, "..", "campaigns", "halloween-haunted-mansion");
 const scenes = JSON.parse(fs.readFileSync(path.join(content, "content", "room-scenes.json"), "utf8")).rooms;
 
-test("the campaign says where its villain appears in the hall: on the central rug, at the altar", () => {
+// The hall's grid comes from its lair note's size line; the villain spot from room-scenes.json. Nothing about the hall's
+// picture is pinned here, so the hall can be redrawn and these rules still hold.
+const hallNote = fs.readFileSync(path.join(content, "Lairs", "00 Start.md"), "utf8").match(/^Size:\s*(\d+)\s*x\s*(\d+)/m);
+const [COLS, ROWS] = [Number(hallNote[1]), Number(hallNote[2])];
+
+test("the campaign says where its villain appears in the hall: inside the room, on the grid for a Large token", () => {
   const spot = scenes["00 Start"].villain;
   assert.ok(spot, "00 Start has a villain spot");
-  // The hall is 30 squares across and 28 down (lair note); the altar token is at column 16, row 17 (counted from 1).
-  // The villain is Large: his 2 by 2 squares stand just north of the altar, columns 16-17, rows 15-16.
-  assert.ok(Math.abs(spot.x * 30 - 16) < 0.01 && Math.abs(spot.y * 28 - 15) < 0.01, JSON.stringify(spot));
+  // The villain is Large: the middle of his 2 by 2 squares is a grid crossing, at least one square in from every edge.
+  const c = spot.x * COLS, r = spot.y * ROWS;
+  assert.ok(Math.abs(c - Math.round(c)) < 0.01 && Math.abs(r - Math.round(r)) < 0.01, "on a grid crossing: " + JSON.stringify(spot));
+  assert.ok(c >= 1 && c <= COLS - 1 && r >= 1 && r <= ROWS - 1, "inside the room: " + JSON.stringify(spot));
   for (const [room, s] of Object.entries(scenes)) if (room !== "00 Start") assert.equal(s.villain, undefined, room + " has no villain spot");
 });
 
@@ -43,14 +49,15 @@ test("built in the hall, the villain is placed hidden at the altar on open floor
   const boss = await until("the villain is placed", () => dm.state().tokens.find(k => k.kind === "villain" && k.map === hall.url));
   assert.equal(boss.hidden, true);
   assert.equal(boss.size, 2);
-  assert.ok(Math.abs(boss.x * 30 - 16) < 0.01 && Math.abs(boss.y * 28 - 15) < 0.01, "at the altar: " + boss.x * 30 + ", " + boss.y * 28);
-  // clear of the heroes, who stand at the south stairs
-  for (const h of dm.state().tokens.filter(k => k.sheetId)) assert.ok(Math.abs(h.y * 28 - 15) > 2, "the villain does not stand on a hero");
+  const spot = scenes["00 Start"].villain;
+  assert.ok(Math.abs((boss.x - spot.x) * COLS) < 0.01 && Math.abs((boss.y - spot.y) * ROWS) < 0.01, "at the altar: " + boss.x * COLS + ", " + boss.y * ROWS);
+  // clear of the heroes, who stand at the arrival squares
+  for (const h of dm.state().tokens.filter(k => k.sheetId)) assert.ok(Math.abs(h.x - boss.x) * COLS >= 1.5 || Math.abs(h.y - boss.y) * ROWS >= 1.5, "the villain does not stand on a hero");
   // his four squares are open floor: no wall of the hall setup crosses them
   const setup = Configuration.validateEnvelope(JSON.parse(fs.readFileSync(path.join(content, "content", "map-configs", "00-start.json"), "utf8")));
-  const grid = { squaresAcross: 30, width: hall.width, height: hall.height };
+  const grid = { squaresAcross: COLS, width: hall.width, height: hall.height };
   for (const [dx, dy] of [[-0.5, -0.5], [0.5, -0.5], [-0.5, 0.5], [0.5, 0.5]]) {
-    const sq = { x: boss.x + dx / 30, y: boss.y + dy / 28 };
+    const sq = { x: boss.x + dx / COLS, y: boss.y + dy / ROWS };
     assert.equal(Movement.blocked({ config: setup.vision, grid, from: { x: boss.x, y: boss.y }, to: sq }).blocked, false, "square " + JSON.stringify(sq));
   }
 

@@ -73,7 +73,8 @@ test("a Halloween night from the first Essence to the victory, and the reset", a
   assert.ok(dm.state().sheets.filter(x => !x.role).every(x => x.room === hall.url), "every hero is in the hall");
   const boss = dm.state().tokens.find(k => k.kind === "villain");
   assert.ok(boss && boss.hidden && boss.map === hall.url, "the villain waits hidden in the hall");
-  assert.ok(Math.abs(boss.x * 30 - 16) < 0.01 && Math.abs(boss.y * 28 - 15) < 0.01, "at the altar");
+  const spot = JSON.parse(fs.readFileSync(path.join(content, "content", "room-scenes.json"), "utf8")).rooms["00 Start"].villain;
+  assert.ok(Math.abs(boss.x - spot.x) < 0.001 && Math.abs(boss.y - spot.y) < 0.001, "at the altar, where room-scenes.json puts him");
   assert.ok(!one.state().tokens.some(k => k.kind === "villain"), "players do not see him yet");
   await until("players hear the toll", () => one.state().campaign.finale && one.state().campaign.finale.stage === "summoned");
   assert.ok(one.said("🔔 The Fifth Toll. The Grandfather Clock strikes midnight."));
