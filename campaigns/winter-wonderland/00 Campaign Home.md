@@ -59,7 +59,7 @@ This is a lore-heavy, high-magic campaign. Halloween Haunted Mansion focuses on 
 | Magic | [[The Pentacle of Christmas]] · [[The Rite of Five Realms]] · [[Emotional Resonance and Forbidden Magic]] · [[Leystones and the Ley Line Network]] |
 | Maps | [[Map index]] · [[Village and Battle Maps]] |
 | Mechanics | [[Ancient Knowledge Progression]] · [[Research Mechanics]] · [[Relic Knowledge and Mastery]] · [[Universal Knowledge Spellcasting]] · [[Elemental Monster Powers]] |
-| Monsters | [[Monster index]] · [[Monster Roster]] · [[District Creature Roster]] · [[Spirit Creature Scaling]] · [[Air Creature Scaling]] · [[Fire Creature Scaling]] · [[Earth Creature Scaling]] · [[The Forsaken Claus - Stat Block]] |
+| Monsters | [[Monster index]] · [[Monster Roster]] · [[District Creature Roster]] · [[Spirit Creature Scaling]] · [[Air Creature Scaling]] · [[Fire Creature Scaling]] · [[Earth Creature Scaling]] · [[Water Creature Scaling]] · [[The Forsaken Claus - Stat Block]] |
 | Planning | [[Development Tracker]] |
 | Player Guide | [[Player Guide]] · [[Knowledge Progression Record]] |
 | Relics | [[The Five Sacred Relics]] · [[Star of Hope]] · [[Bell of Joy]] · [[Lantern of Warmth]] · [[Gift of Generosity]] · [[Heart of Love]] · [[The Five Corrupted Weapons]] (DM only) |
