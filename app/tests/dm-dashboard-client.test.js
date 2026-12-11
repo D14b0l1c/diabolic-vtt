@@ -1,0 +1,84 @@
+// Run from repository root: node --test app/tests/dm-dashboard-client.test.js
+// The DM dashboard on the join screen (client/dashboard.js, docs/dm-dashboard.md): its pure helpers, the join screen's markup,
+// the page's wiring (the DM's button opens the dashboard, a ?join=dm link still goes straight in, a player brings the join
+// code, a refusal or a game change returns to the join screen without reconnecting), and the hello's game for each screen.
+"use strict";
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const Dashboard = require("../client/dashboard.js");
+const { apiFixture } = require("./api-test-kit.js");
+
+const client = path.join(__dirname, "..", "client");
+const html = fs.readFileSync(path.join(client, "index.html"), "utf8");
+const app = fs.readFileSync(path.join(client, "app.js"), "utf8");
+
+test("game id or join code: what was typed is told apart", () => {
+  assert.deepEqual(Dashboard.lookup("g-1a2b3c4d5e"), { id: "g-1a2b3c4d5e" });
+  assert.deepEqual(Dashboard.lookup(" MAIN "), { id: "main" });
+  assert.deepEqual(Dashboard.lookup("abc-234"), { code: "ABC234" });
+  assert.equal(Dashboard.lookup("ABC10O"), null, "0, O, 1 and I are never in a code");
+  assert.equal(Dashboard.lookup(""), null);
+  assert.equal(Dashboard.normalCode(" ab c2-34xyz"), "ABC234");
+});
+
+test("the Start list: published campaigns only, grouped by source, nothing written into the page", () => {
+  const groups = Dashboard.startGroups([
+    { ref: "custom/crypt", title: "Crypt", status: "published", templateVersion: 3 },
+    { ref: "mounted/halloween-haunted-mansion", title: "Halloween Haunted Mansion", status: "published", templateVersion: null },
+    { ref: "custom/draft", title: "Draft", status: "draft", templateVersion: 0 },
+    { ref: "prebuilt/winter", title: "Winter", status: "published", templateVersion: 1 },
+  ]);
+  assert.deepEqual(groups.map(g => [g.label, g.campaigns.map(c => c.ref)]), [
+    ["This server's campaign", ["mounted/halloween-haunted-mansion"]], ["Prebuilt", ["prebuilt/winter"]], ["Custom", ["custom/crypt"]]]);
+  assert.equal(groups[2].campaigns[0].title, "Crypt (version 3)");
+  assert.doesNotMatch(html, /Haunted Mansion<\/option>/, "no campaign is written into the page");
+});
+
+test("the keys a request needs come first, ten at most", () => {
+  const all = Object.fromEntries(Array.from({ length: 14 }, (_, i) => ["g-" + String(i).padStart(10, "0"), "k" + i]));
+  const ks = Dashboard.keysFor(all, ["g-0000000013", "g-0000000012"]);
+  assert.equal(ks.length, 10);
+  assert.deepEqual(ks.slice(0, 2), ["k13", "k12"]);
+  assert.deepEqual(Dashboard.keysFor({}, ["main"]), []);
+});
+
+test("a game in the Join list, in words", () => {
+  assert.equal(Dashboard.gameLine({ id: "g-1", name: "Friday", mode: "play", campaign: { title: "Crypt" }, lastPlayedAt: "2026-12-01T10:00:00Z" }, "main"), "Friday · Crypt · last played 2026-12-01");
+  assert.equal(Dashboard.gameLine({ id: "main", name: "Halloween", mode: "play", campaign: { title: "Halloween" } }, "main"), "Halloween · Halloween · running now");
+  assert.match(Dashboard.gameLine({ id: "g-2", name: "Create session", mode: "authoring", campaign: {} }, "main"), /Create session · Create session/);
+});
+
+test("the join screen has the code box and the dashboard's Start, Join and Create; the menu has the code and Save to library", () => {
+  for (const id of ["joinCode", "joinMsg", "dashboard", "dashCampaign", "dashGameName", "dashStart", "dashGames", "dashGameId", "dashJoin", "dashTitle", "dashDesc", "dashCreate", "dashDrafts", "dashKey", "dashMsg", "dashTrusted", "dashBack", "gameCode", "saveLibrary"])
+    assert.match(html, new RegExp(`id="${id}"`), id);
+  for (const tab of ["start", "join", "create"]) { assert.match(html, new RegExp(`data-dash="${tab}"`)); assert.match(html, new RegExp(`data-dash-panel="${tab}"`)); }
+  assert.ok(html.indexOf('src="dashboard.js"') < html.indexOf('src="app.js"'), "dashboard.js loads before app.js");
+});
+
+test("the page: the DM's button opens the dashboard, a ?join=dm link goes straight in, a refusal never reconnects", () => {
+  assert.match(app, /querySelectorAll\("#join \.row button\[data-role\]"\)/, "only the two join buttons, not the dashboard's");
+  assert.match(app, /role === "dm" && !direct && typeof Dashboard !== "undefined" \? Dashboard\.open\(/);
+  assert.match(app, /joinButton\(j, true\)/);
+  assert.match(app, /&gamekey=\$\{encodeURIComponent\(gameKey\)\}/);
+  assert.match(app, /&code=\$\{encodeURIComponent\(code\)\}/);
+  assert.match(app, /const code = me\.role === "dm" \? "" : sessionStorage\.getItem\("dvtt-join-code"\) \|\| "";/, "connect() reads no page element");
+  const at = app.indexOf('if (m.type === "refused" || m.type === "gameChanged")');
+  assert.ok(at > 0);
+  assert.match(app.slice(at, at + 300), /es\.close\(\)/);
+});
+
+test("the hello tells every screen the game; only the DM's screen its join code", async t => {
+  const f = await apiFixture(t);
+  const early = await f.screen("dm", "Early DM");
+  assert.equal(early.hello.game.joinCode, undefined, "nothing is made by a hello: before the join screen asked, the root game has no record yet");
+  assert.equal((await f.get("/api/games/running")).status, 200); // the join screen asks first, which makes the root game's record
+  const dm = await f.screen("dm", "Test DM");
+  assert.equal(dm.hello.game.id, "main");
+  assert.match(dm.hello.game.joinCode, /^[A-HJ-NP-Z2-9]{6}$/);
+  const player = await f.screen("player", "Player One");
+  assert.equal(player.hello.game.id, "main");
+  assert.equal(player.hello.game.joinCode, undefined);
+  assert.equal(player.hello.game.mode, "play");
+});

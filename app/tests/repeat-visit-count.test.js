@@ -125,7 +125,7 @@ test("campaign reset still clears counted visits", () => {
   const start = source.indexOf('case "campaignReset":');
   const end = source.indexOf('case "campaign":', start);
   const run = vm.runInNewContext("(function(a, dm, state) { switch(a.type) {" + source.slice(start, end) + "} })", {
-    fs: { writeFileSync() {} }, path, DATA: "/test",
+    fs: { writeFileSync() {} }, path, DATA: "/test", GAME_DIR: "/test",
     catalog: () => ({ maps: [{ url: "/hall" }] }),
     putSheetToken() {}, broadcast() {}, chat() {}
   });

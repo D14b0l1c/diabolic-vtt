@@ -10,7 +10,7 @@ Example for a future custom campaign:
 
 ## What the switches change today
 
-The server reads campaign.json from the root of the campaign pack (CONTENT_DIR) once at start and sends its `features` to every screen with the catalog. The screens hide what is switched off (client/campaign-features.js):
+The server reads campaign.json from the root of the running game's campaign pack (CONTENT_DIR for the root game, the game's pinned copy otherwise) when it starts and whenever it changes game, and sends its `features` to every screen with the catalog. The screens hide what is switched off (client/campaign-features.js):
 
 - `campaignClock`: the clock box in the DM's campaign tracker and the clock after the room's name.
 - `devilsDie`: the tracker's "Roll the Devil's Die" and "Send them in" steps, and the monster card's "Build from the Devil's Die" button (the encounter is built by hand instead).
@@ -19,6 +19,10 @@ The server reads campaign.json from the root of the campaign pack (CONTENT_DIR) 
 Only the screens change: the server still accepts every action. A pack without campaign.json (the Halloween pack) sends no switches and everything shows as before; a campaign.json that cannot be read is reported once in the server log and treated the same way.
 
 Omitted features default to false for explicit manifests. Legacy packs remain unchanged. Future integration must preserve existing saves and verify runtime capability before enabling any feature. The manifest alone does not make a custom pack playable.
+
+## Campaign library
+
+A pack is also a template in the campaign library ([DM dashboard](dm-dashboard.md)): the mounted `CONTENT_DIR` pack, `data/campaigns/prebuilt/<id>/` and `data/campaigns/custom/<id>/` all use this layout. campaign.json may add `description`, `schemaVersion`, `templateVersion`, `status` and `theme`, and `content/game-start.json` holds what a new game starts with. Each game reads a pinned copy of its campaign, so the switches above are read for the running game's pack whenever the server changes game.
 
 ## Runtime paths and authoring folders
 

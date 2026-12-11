@@ -27,7 +27,7 @@ function game() {
     between("function act(a)", "// ---------- http ----------")].join("\n");
   const { act, viewFor } = vm.runInNewContext(source + "\n({ act, viewFor })", {
     state, crypto, require: appRequire, save() {}, broadcastState() {}, broadcast() {}, chat: e => said.push(e),
-    fs: { writeFileSync() {} }, path, DATA: "/test", CONDS: ["bloodied", "prone"],
+    fs: { writeFileSync() {} }, path, DATA: "/test", GAME_DIR: "/test", CONDS: ["bloodied", "prone"],
     catalog: () => ({ maps: MAPS, monsters: [MONSTER], doors: [{ n: 1, lair: "16 Lair", monster: "Creature", map: "/lair" }] }), roomScenes: () => ({}),
     validMap: url => MAPS.some(m => m.url === url),
     heroUrl: sh => sh.token || "/letter/" + sh.name[0] + ".svg",

@@ -39,46 +39,67 @@ const CampaignManifest = require("./engine/campaign-manifest.js");
 const Authentication = require("./engine/authentication.js");
 const Authorization = require("./engine/authorization.js");
 const CampaignLedger = require("./engine/campaign-ledger.js");
+const GameLibrary = require("./engine/game-library.js");
+const CampaignExport = require("./engine/campaign-export.js");
+const CampaignTheme = require("./engine/campaign-theme.js");
 
 const PORT = Number(process.env.PORT || 3000);
-const CONTENT = path.resolve(process.env.CONTENT_DIR || "/content"); // campaign pack (read-only)
-const DATA = path.resolve(process.env.DATA_DIR || "/data");          // live game state (volume)
+const CONTENT_DIR = path.resolve(process.env.CONTENT_DIR || "/content"); // the deployment's campaign pack (read-only)
+const DATA = path.resolve(process.env.DATA_DIR || "/data");          // the data volume: the game library and every game
 const CLIENT = path.join(__dirname, "client");
-const TITLE = process.env.GAME_TITLE || "Diabolic VTT";
+const DEPLOYMENT_TITLE = process.env.GAME_TITLE || "Diabolic VTT";
 // The version GET /api/version reports comes from package.json, the only source (version.js, docs/versioning.md). The image
 // also sets APP_VERSION (checked against it) and APP_BUILD (the commit), reported as build. A contradicting APP_VERSION is
 // a wrong build: the package.json version is still reported, and the console says so.
 const APP = require("./version.js").resolveVersion({ packageVersion: require("./package.json").version,
   appVersion: process.env.APP_VERSION, appBuild: process.env.APP_BUILD });
 if (APP.problem) console.warn("Version check: " + APP.problem + ". /api/version reports " + APP.version + ".");
-const UPLOADS = path.join(DATA, "uploads");
-const MAP_UPLOADS = path.join(DATA, "map-uploads");
-const MAP_CONFIGS = path.join(DATA, "map-configs");
 const positiveLimit = (value, fallback) => Number.isSafeInteger(Number(value)) && Number(value) > 0 ? Number(value) : fallback;
 const MAP_COUNT_LIMIT = positiveLimit(process.env.MAP_COUNT_LIMIT, 100);
 const MAP_BYTES_LIMIT = positiveLimit(process.env.MAP_BYTES_LIMIT, 500e6);
 // Player token pictures (/api/upload) are limited the same way as uploaded maps.
 const UPLOAD_COUNT_LIMIT = positiveLimit(process.env.UPLOAD_COUNT_LIMIT, 500);
 const UPLOAD_BYTES_LIMIT = positiveLimit(process.env.UPLOAD_BYTES_LIMIT, 250e6);
-const MAP_NAMES = path.join(DATA, "map-names.json");
-let mapNames = {};
-try { mapNames = JSON.parse(fs.readFileSync(MAP_NAMES, "utf8")); } catch {}
-const STATE_FILE = path.join(DATA, "state.json");
-const BACKUPS = path.join(DATA, "backups"); // the DM's saved-game backups (/api/v1/game/backups)
 const PROFILES = path.join(__dirname, "monster-profiles");
 const SRD = path.join(__dirname, "catalogs", "srd-5.1"); // System Reference Document 5.1 (CC BY 4.0): the free rules and catalogs
 const BOOKS = path.resolve(process.env.BOOKS_DIR || "/books"); // optional read-only rulebook PDFs (never in the repo)
 // Optional DM-only local AI (Ollama). Off unless OLLAMA_URL is set; see docs/local-ai-walkthrough.md.
 const localAi = LocalAi.create({ env: process.env });
+// ---------- the game the server runs (docs/dm-dashboard.md) ----------
+// The campaign library and the game instances (engine/game-library.js). The server runs one game at a time: the one
+// data/games/active.json names, else the root game (state.json and its folders at the root of the data folder, on the
+// deployment's pack read live: a deployment that never uses the DM dashboard runs exactly as before). Everything below that
+// names a game's files or its pack is bound to the running game, and useGame binds them to another one.
+const library = GameLibrary.create({ dataDir: DATA, contentDir: CONTENT_DIR, title: DEPLOYMENT_TITLE, warn: m => console.warn(m) });
+let GAME_ID = library.activeId();
+let GAME_RECORD = GAME_ID === library.ROOT_ID ? null : library.game(GAME_ID); // the root game's record is made only when asked for
+let GAME_DIR, CONTENT, TITLE, THEME = null, UPLOADS, MAP_UPLOADS, MAP_CONFIGS, MAP_NAMES, STATE_FILE, BACKUPS, MANIFEST = null;
+let mapNames = {};
 // The campaign pack's optional campaign.json: its feature switches go to every screen with the catalog, and the screens hide
 // what is switched off. No campaign.json (the Halloween pack): no switches are sent and everything shows, as it always has.
 // One that cannot be read is reported once and treated the same way.
-const THEME = (() => { try { return require("./engine/campaign-theme.js").loadTheme(CONTENT); } catch (e) { console.error("content/theme.json was not used: " + e.message); return null; } })();
-const MANIFEST = (() => { try { return CampaignManifest.loadManifest(CONTENT); } catch (e) { console.error("campaign.json was not used: " + e.message); return null; } })();
-fs.mkdirSync(UPLOADS, { recursive: true });
-fs.mkdirSync(MAP_UPLOADS, { recursive: true });
-fs.mkdirSync(MAP_CONFIGS, { recursive: true });
-fs.mkdirSync(BACKUPS, { recursive: true });
+function bindGame(rec) {
+  GAME_ID = rec ? rec.id : library.ROOT_ID; GAME_RECORD = rec;
+  GAME_DIR = rec ? library.gameDir(rec) : DATA;
+  CONTENT = rec ? library.contentDir(rec) : CONTENT_DIR; // campaign pack (read-only)
+  UPLOADS = path.join(GAME_DIR, "uploads");
+  MAP_UPLOADS = path.join(GAME_DIR, "map-uploads");
+  MAP_CONFIGS = path.join(GAME_DIR, "map-configs");
+  MAP_NAMES = path.join(GAME_DIR, "map-names.json");
+  STATE_FILE = path.join(GAME_DIR, "state.json");
+  BACKUPS = path.join(GAME_DIR, "backups"); // the DM's saved-game backups (/api/v1/game/backups)
+  MANIFEST = (() => { try { return CampaignManifest.loadManifest(CONTENT); } catch (e) { console.error("campaign.json was not used: " + e.message); return null; } })();
+  // the campaign's colours (engine/campaign-theme.js: content/theme.json, else campaign.json "theme"), sent with the catalog
+  THEME = (() => { try { return CampaignTheme.loadTheme(CONTENT); } catch (e) { console.error("content/theme.json was not used: " + e.message); return null; } })();
+  TITLE = rec && rec.layout !== "root" ? (MANIFEST && MANIFEST.title) || rec.campaign.title || DEPLOYMENT_TITLE : DEPLOYMENT_TITLE;
+  mapNames = {};
+  try { mapNames = JSON.parse(fs.readFileSync(MAP_NAMES, "utf8")); } catch {}
+  fs.mkdirSync(UPLOADS, { recursive: true });
+  fs.mkdirSync(MAP_UPLOADS, { recursive: true });
+  fs.mkdirSync(MAP_CONFIGS, { recursive: true });
+  fs.mkdirSync(BACKUPS, { recursive: true });
+}
+bindGame(GAME_RECORD);
 
 // ---------- who is asking (docs/security-model.md) ----------
 // AUTH_MODE: trusted (the default, for a home table: everything works exactly as it always has) or protected (everybody signs
@@ -411,7 +432,7 @@ function loadState() {
   } catch (e) { return setAsideState(e); }
 }
 function setAsideState(reason) {
-  const aside = path.join(DATA, "state.corrupt-" + new Date().toISOString().replace(/[:.]/g, "-") + ".json");
+  const aside = path.join(GAME_DIR, "state.corrupt-" + new Date().toISOString().replace(/[:.]/g, "-") + ".json");
   try {
     try { fs.renameSync(STATE_FILE, aside); } catch { fs.copyFileSync(STATE_FILE, aside); }
   } catch (e) {
@@ -3438,13 +3459,13 @@ function backupBeforeReset() {
   const stamp = new Date().toISOString().replace(/[:.]/g, "-");
   let written = false;
   for (let i = 0; i < 20 && !written; i++) {
-    try { fs.writeFileSync(path.join(DATA, `state-before-reset-${stamp}${i ? "-" + (i + 1) : ""}.json`), typeof stateText === "function" ? stateText() : JSON.stringify(state), { flag: "wx" }); written = true; }
+    try { fs.writeFileSync(path.join(GAME_DIR, `state-before-reset-${stamp}${i ? "-" + (i + 1) : ""}.json`), typeof stateText === "function" ? stateText() : JSON.stringify(state), { flag: "wx" }); written = true; }
     catch (e) { if (e.code !== "EEXIST") throw Error("The game could not be backed up first (" + e.message + "), so it was not reset."); }
   }
   if (!written) throw Error("The game could not be backed up first, so it was not reset.");
   try {
-    const old = fs.readdirSync(DATA).filter(f => /^state-before-reset-.+\.json$/.test(f)).sort().reverse().slice(10);
-    for (const f of old) fs.unlinkSync(path.join(DATA, f));
+    const old = fs.readdirSync(GAME_DIR).filter(f => /^state-before-reset-.+\.json$/.test(f)).sort().reverse().slice(10);
+    for (const f of old) fs.unlinkSync(path.join(GAME_DIR, f));
   } catch {} // older backups that could not be tidied away do no harm
 }
 // ----- what follows from an action, kept in one place -----
@@ -4047,7 +4068,7 @@ function cleanupMapStage(dir) {
 }
 function writeUploadedMap(full, bytes) {
   // Stage in the private data directory, never in a served map filename.
-  const dir = fs.mkdtempSync(path.join(DATA, ".map-upload-")), tmp = path.join(dir, "image.tmp");
+  const dir = fs.mkdtempSync(path.join(GAME_DIR, ".map-upload-")), tmp = path.join(dir, "image.tmp");
   try {
     fs.writeFileSync(tmp, bytes, { flag: "wx" });
     if (fs.existsSync(full)) throw new Error("Map filename collision");
@@ -4058,7 +4079,7 @@ function retireUploadedMap(full) {
   // Called only after the game no longer references the room on disk.
   // Rename atomically out of the published directory, then clean up privately.
   // If cleanup is denied, the complete retired file is no longer a map.
-  const dir = fs.mkdtempSync(path.join(DATA, ".map-delete-"));
+  const dir = fs.mkdtempSync(path.join(GAME_DIR, ".map-delete-"));
   try { fs.renameSync(full, path.join(dir, "image")); }
   finally { cleanupMapStage(dir); }
 }
@@ -4159,7 +4180,24 @@ function route(req, res, url, p) {
     // protected: the role and name are the session's, whatever the address asks for; no guest names
     const signedIn = principalOf(req);
     if (signedIn) Object.assign(c, { dm: signedIn.role === "dm", name: signedIn.name, sessionId: signedIn.sessionId, device: "" });
-    else if (url.searchParams.get("guest") === "1") c.name = guestNameFor(c.name, c.device);
+    // A game started from the DM dashboard: its DM is whoever has its DM key (or the deployment's passphrase), and a player
+    // needs its join code. The root game keeps the deployment's rule (docs/dm-dashboard.md, permissions). Protected mode: the
+    // signed-in session decides, so a DM's session is the DM of every game and a signed-in player needs no game code.
+    if (!signedIn && url.searchParams.get("role") === "dm" && GAME_RECORD && GAME_RECORD.dmKeyHash) c.dm = dmOfGame(req, url, GAME_RECORD);
+    if (!signedIn && url.searchParams.get("role") === "dm" && !c.dm && GAME_RECORD && GAME_RECORD.layout !== "root") {
+      send(c, { type: "refused", code: "DM_KEY", message: "This game takes its DM only with its DM key." });
+      return res.end();
+    }
+    if (!c.dm && (url.searchParams.get("role") !== "dm" || signedIn) && GAME_RECORD && GAME_RECORD.mode === "authoring") {
+      send(c, { type: "refused", code: "AUTHORING", message: "The DM is building a campaign. Players join once a game of it is started." });
+      return res.end();
+    }
+    if (!signedIn && url.searchParams.get("role") !== "dm" && (codeLimited(req) || !joinCodeAccepted(url))) {
+      if (!codeLimited(req)) codeMissed(req);
+      send(c, { type: "refused", code: "JOIN_CODE", message: codeLimited(req) ? "Too many wrong join codes from this device. Wait a few minutes." : "That join code is not the code of the game being played. Check it with your DM." });
+      return res.end();
+    }
+    if (!signedIn && url.searchParams.get("guest") === "1") c.name = guestNameFor(c.name, c.device);
     // A player's screen may name the hero it remembers, so its very first view is that hero's and not the table's. It counts
     // only when it is the id of a sheet that is a hero now; anything else is the same as no hero. Kept for this connection, never saved.
     // Protected: only a hero of this player's own.
@@ -4171,7 +4209,7 @@ function route(req, res, url, p) {
     // which only this screen is told and which it sends back with its hero choice
     const maps = visionMaps(); explore(maps);
     const sight = sightFor(c, maps);
-    send(c, { type: "hello", you: { name: c.name, connection: c.id, dm: c.dm, ...(req.dmKeyWait ? { dmKeyWait: req.dmKeyWait } : {}) }, catalog: catalogFor(c), state: { ...viewFor(c, sight), chat: chatHistory(c, sight) } });
+    send(c, { type: "hello", you: { name: c.name, connection: c.id, dm: c.dm, ...(req.dmKeyWait ? { dmKeyWait: req.dmKeyWait } : {}) }, game: helloGame(c), catalog: catalogFor(c), state: { ...viewFor(c, sight), chat: chatHistory(c, sight) } });
     clients.add(c); presence(); req.on("close", () => { clients.delete(c); presence(); }); return;
   }
   const lt = p.match(/^\/letter\/([A-Z0-9_])-(\d{1,3})\.svg$/);
@@ -4203,6 +4241,8 @@ function route(req, res, url, p) {
   if (p === "/api/docs") return sendFile(res, path.join(CLIENT, "api-docs.html"));
   // Saved-game backups (DM connection only): list, back up now, import a file, download one, restore one.
   if (p === "/api/v1/game/backups" || p.startsWith("/api/v1/game/backups/")) return backupRoute(req, res, p);
+  // The DM dashboard (docs/dm-dashboard.md): the campaign library, the games, Start, Resume; and a player's join code.
+  if (p === "/api/games" || p.startsWith("/api/games/") || p === "/api/library/campaigns" || p === "/api/join") return dashboardRoute(req, res, url, p);
   // The game as it is now, read only (DM connection only): view=dm the whole game with exploration; view=player exactly the
   // state message a player's screen is sent, for the hero given (none: the table's view). Nothing is recorded or saved.
   if (p === "/api/v1/game/state") {
@@ -4253,6 +4293,10 @@ function route(req, res, url, p) {
       // who sent it comes from the sender's connection (x-connection), not from the body's role and who
       let a; try { a = JSON.parse(b); } catch { a = null; }
       if (!a || typeof a !== "object" || Array.isArray(a)) return fail(res, 400, "BAD_REQUEST", "An action must be a JSON object.");
+      // A screen of a game that is no longer running (its connection ended when the server changed game), or one that has
+      // disconnected, is refused rather than taken as a player of the game now running. A game started from the dashboard
+      // takes actions only from a connected screen (which needed its join code or DM key).
+      if (typeof staleAction === "function") { const stale = staleAction(req); if (stale) return fail(res, stale[0], stale[1], stale[2]); }
       const sender = typeof actionSender === "function" ? actionSender(req, a) : undefined;
       const out = act(a, sender); // most actions answer with nothing (204); a sheet action may have something to tell its sender
       if (out === undefined) { res.writeHead(204); res.end(); }
@@ -4518,12 +4562,13 @@ function route(req, res, url, p) {
 // kept) and "before-reset" (data/state-before-reset-<time>.json, written by a campaign reset; see backupBeforeReset). The id of a
 // backup is its file name without .json.
 const BACKUP_ID = /^[\w.-]{1,80}$/;
-const BACKUP_KINDS = [["before-reset", /^state-before-reset-.+$/, DATA, 10], ["before-restore", /^before-restore-.+$/, BACKUPS, 10], ["manual", /^game-.+$/, BACKUPS, 20]];
-function backupKind(id) { return typeof id === "string" && BACKUP_ID.test(id) && !id.startsWith(".") ? BACKUP_KINDS.find(([, re]) => re.test(id)) || null : null; }
+// (the folders are the running game's: read when asked, as useGame can change them)
+const backupKinds = () => [["before-reset", /^state-before-reset-.+$/, GAME_DIR, 10], ["before-restore", /^before-restore-.+$/, BACKUPS, 10], ["manual", /^game-.+$/, BACKUPS, 20]];
+function backupKind(id) { return typeof id === "string" && BACKUP_ID.test(id) && !id.startsWith(".") ? backupKinds().find(([, re]) => re.test(id)) || null : null; }
 function backupFile(id) { const k = backupKind(id); return k ? safeJoin(k[2], id + ".json") : null; }
 function listBackups() {
   const out = [];
-  for (const [kind, re, dir] of BACKUP_KINDS) {
+  for (const [kind, re, dir] of backupKinds()) {
     let names = [];
     try { names = fs.readdirSync(dir); } catch {}
     for (const f of names) {
@@ -4609,7 +4654,7 @@ function restoreBackup(id) {
   const maps = visionMaps(); explore(maps);
   for (const c of clients) {
     const sight = sightFor(c, maps);
-    send(c, { type: "hello", you: { name: c.name, connection: c.id }, catalog: catalogFor(c), state: { ...viewFor(c, sight), chat: chatHistory(c, sight) } });
+    send(c, { type: "hello", you: { name: c.name, connection: c.id }, game: helloGame(c), catalog: catalogFor(c), state: { ...viewFor(c, sight), chat: chatHistory(c, sight) } });
   }
   console.log("Game restored from backup " + id + " (the game before it: " + safety.id + ").");
   return [200, { restored: id, before: safety.id, warnings }];
@@ -4660,6 +4705,213 @@ function backupRoute(req, res, p) {
   res.writeHead(200, { "Content-Type": "application/json", "Cache-Control": "no-store", "Content-Length": st.size, "Content-Disposition": `attachment; filename="${id}.json"`, "X-Content-Type-Options": "nosniff" });
   fs.createReadStream(file).on("error", () => res.destroy()).pipe(res);
 }
+// ----- the DM dashboard: the campaign library and the game instances (docs/dm-dashboard.md) -----
+// The running game's record (the root game's is made when first asked for).
+const runningGame = () => GAME_RECORD || library.rootGame();
+// DM authority over a game: its own DM key (x-game-key, or gamekey= on the event stream), or the deployment's DM_PASSPHRASE
+// when one is set. A game without a DM key (the root game) is on the deployment's rule: the passphrase when set, else the
+// honor system, exactly as before game instances.
+// A DM who holds the keys of several games (leaving one game for another needs both) sends them comma-separated.
+function gameKeysOf(req, url) { return String(req.headers["x-game-key"] || (url && url.searchParams.get("gamekey")) || "").split(",").map(k => k.trim()).filter(Boolean).slice(0, 10); }
+function dmOfGame(req, url, rec) {
+  if (PROTECTED) return (principalOf(req) || {}).role === "dm"; // protected mode: the DM's signed-in session, for every game
+  if (rec && rec.dmKeyHash && gameKeysOf(req, url).some(k => library.dmKeyMatches(rec, k))) return true;
+  if (process.env.DM_PASSPHRASE) return dmKeyAccepted(req, url || new URL("http://x/"));
+  return !rec || !rec.dmKeyHash;
+}
+// The dashboard itself (the library, the list of games, Start, Create): the passphrase when one is set, else anybody.
+const dashboardAllowed = req => PROTECTED ? (principalOf(req) || {}).role === "dm" : !process.env.DM_PASSPHRASE || dmKeyAccepted(req, new URL("http://x/"));
+// A player's join code for the running game. A game started from the dashboard asks for it; the root game takes a player
+// without one, as it always has, but a code that is given must be its own.
+function joinCodeAccepted(url) {
+  const given = String(url.searchParams.get("code") || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+  if (!GAME_RECORD || GAME_RECORD.layout === "root") {
+    if (!given) return true;
+    const root = library.games().find(g => g.id === library.ROOT_ID);
+    return !root || root.joinCode === given;
+  }
+  return given === GAME_RECORD.joinCode;
+}
+// A new game's fresh state may start from what the campaign brings (content/game-start.json, written by the campaign
+// builder): its NPC and monster sheets, its encounter tokens and its table content. A pack without the file starts empty.
+function seedNewGame() {
+  let start = null;
+  try { start = JSON.parse(read("content/game-start.json") || "null"); } catch (e) { console.warn("content/game-start.json was not used: " + e.message); }
+  if (!start || typeof start !== "object" || start.version !== 1) return;
+  const known = new Set(catalog().maps.map(m => m.url));
+  for (const raw of Array.isArray(start.sheets) ? start.sheets.slice(0, 200) : []) {
+    if (!raw || (raw.role !== "npc" && raw.role !== "monster")) continue;
+    const sh = cleanSheet(raw); sh.id = /^[\w-]{6,40}$/.test(raw.id) ? raw.id : crypto.randomUUID(); sh.role = raw.role; sh.owner = "";
+    if (typeof raw.room === "string" && known.has(raw.room)) sh.room = raw.room; else sh.room = state.map;
+    healSheet(sh); state.sheets.push(sh);
+  }
+  for (const t of Array.isArray(start.tokens) ? start.tokens.slice(0, 500) : []) {
+    if (!t || typeof t !== "object" || !known.has(t.map) || !PictureUrl.pictureUrl(t.url)) continue;
+    const kind = ["monster", "villain", "npc"].includes(t.kind) ? t.kind : "monster";
+    const sheetId = typeof t.sheetId === "string" && state.sheets.some(s => s.id === t.sheetId) ? t.sheetId : undefined;
+    state.tokens.push({ id: crypto.randomUUID(), url: t.url, name: clean(t.name), kind, size: num(t.size, 1, 4, 1), hidden: t.hidden !== false,
+      map: t.map, x: within(t.x, 0, 1, 0.5), y: within(t.y, 0, 1, 0.5), ...(sheetId ? { sheetId } : {}),
+      ...(Number.isFinite(t.hp) ? { hp: num(t.hp, 0, 9999, 1), hpMax: num(t.hpMax ?? t.hp, 1, 9999, 1) } : {}), ...(Number.isFinite(t.ac) ? { ac: num(t.ac, 0, 40, 10) } : {}) });
+  }
+  if (start.customContent) state.customContent = RulesCatalog.cleanStored(start.customContent);
+}
+// The server leaves the running game and runs another: the one left is saved first, every screen is told the game changed
+// and disconnected (each goes back to its join screen), and the other game is loaded through the same checks as state.json
+// at start. A game that has never been played starts fresh from its pinned campaign. Nothing of the game left is changed.
+function useGame(rec) {
+  clearTimeout(saveTimer); saveTimer = null;
+  try { writeState(); } // the game left is saved now; when that fails nothing is switched
+  catch (e) { throw Object.assign(new Error("The running game could not be saved (" + e.message + "), so it was not left."), { code: "SAVE_FAILED" }); }
+  const before = GAME_RECORD;
+  bindGame(rec && rec.layout === "root" ? null : rec);
+  catCache = null; clueTitleCache = null; sceneCache = { at: 0, rooms: {} }; rulesCache = { at: 0, pack: "", cat: null, warned: "" }; mapDimensionCache.clear();
+  try {
+    const stored = loadState();
+    adoptGame(stored);
+    if (!stored) seedNewGame();
+    reconcileRoomStates();
+  } catch (e) {
+    bindGame(before);
+    catCache = null; clueTitleCache = null; sceneCache = { at: 0, rooms: {} }; rulesCache = { at: 0, pack: "", cat: null, warned: "" }; mapDimensionCache.clear();
+    adoptGame(loadState());
+    throw e;
+  }
+  dropVision(); exploredAt.clear(); carriedTold.clear();
+  if (!fs.existsSync(STATE_FILE)) save(true); // a new game is on disk from its first moment (autosave keeps it there)
+  library.setActive(GAME_ID); library.touch(GAME_ID);
+  for (const c of [...clients]) { retiredConnections.add(c.id); try { send(c, { type: "gameChanged", game: { id: GAME_ID, title: TITLE } }); c.res.end(); } catch {} clients.delete(c); }
+  if (retiredConnections.size > 5000) retiredConnections.clear();
+  presence();
+  console.log("Now running game " + GAME_ID + " (" + TITLE + ", content " + CONTENT + ").");
+}
+// The running game as a screen is told it in its hello: id, name and mode, and the players' join code for the DM's screen
+// only. Read only: the root game's record is not made here.
+function helloGame(c) {
+  const rec = GAME_RECORD || library.games().find(g => g.id === library.ROOT_ID) || null;
+  return { id: GAME_ID, name: rec ? rec.name : TITLE, mode: rec ? rec.mode : "play", ...(c.dm && rec && rec.joinCode ? { joinCode: rec.joinCode } : {}) };
+}
+// Leaving the running game for another needs DM authority over it, whether or not anybody is connected: a table that has
+// stepped away does not lose its game. (The root game is on the deployment's rule: the passphrase, or the honor system.)
+const mayLeaveRunningGame = (req, url) => dmOfGame(req, url, runningGame());
+// The connection ids of the screens of games the server has left (useGame): an action from one of them is refused in every
+// game, so a screen left behind can never act in the game running now. Any other unknown id is as before: nobody, a player.
+const retiredConnections = new Set();
+function staleAction(req) {
+  const id = req.headers["x-connection"];
+  if (id && retiredConnections.has(id)) return [409, "STALE_CONNECTION", "This screen is not connected to the game being played. Reload the page and join again."];
+  if (!PROTECTED && !req.headers["x-connection"] && GAME_RECORD && GAME_RECORD.layout !== "root") return [403, "JOIN_REQUIRED", "Join this game first: a game started from the DM dashboard takes actions only from a connected screen."];
+  return null;
+}
+// Wrong join codes are counted per address: 20 in 10 minutes and that address is refused for the rest of the 10 minutes.
+const codeMisses = new Map();
+function codeLimited(req) {
+  const ip = req.socket.remoteAddress || "?", now = Date.now(), e = codeMisses.get(ip);
+  return !!e && now - e.at < 600000 && e.n >= 20;
+}
+function codeMissed(req) {
+  const ip = req.socket.remoteAddress || "?", now = Date.now(), e = codeMisses.get(ip);
+  if (!e || now - e.at >= 600000) codeMisses.set(ip, { at: now, n: 1 }); else e.n++;
+  if (codeMisses.size > 10000) codeMisses.clear();
+}
+const DASHBOARD_BYTES = 1e4;
+function dashboardRoute(req, res, url, p) {
+  const json = (status, out) => v1Json(res, status, out), refuse = (status, code, message) => v1Error(res, status, code, message);
+  const post = handle => body(req, DASHBOARD_BYTES, b => {
+    let input;
+    try { input = JSON.parse(b.toString("utf8") || "{}"); if (!input || typeof input !== "object" || Array.isArray(input)) throw 0; }
+    catch { return refuse(400, "BAD_REQUEST", "The request could not be read."); }
+    try { return handle(input); }
+    catch (e) { console.error("Dashboard request failed", e); return refuse(500, "SERVER", "The server could not do that (" + e.message + ")."); }
+  });
+  // The join screen, before anybody has a role: the running game's name and whether a player needs its code. No code is told.
+  if (p === "/api/games/running") {
+    if (req.method !== "GET") return refuse(405, "METHOD_NOT_ALLOWED", "Use GET.");
+    const g = runningGame();
+    return json(200, { id: g.id, name: g.name, title: TITLE, mode: g.mode, needsCode: g.layout !== "root", dmProtected: !!g.dmKeyHash || !!process.env.DM_PASSPHRASE });
+  }
+  // A player's code: which game it is and whether that game is the one running now.
+  if (p === "/api/join") {
+    if (req.method !== "GET") return refuse(405, "METHOD_NOT_ALLOWED", "Use GET.");
+    if (codeLimited(req)) return refuse(429, "TOO_MANY", "Too many wrong join codes from this device. Wait a few minutes.");
+    const g = library.byCode(url.searchParams.get("code"));
+    if (!g) { codeMissed(req); return refuse(404, "NO_GAME", "No game has that code. Check it with your DM."); }
+    return json(200, { id: g.id, name: g.name, title: g.campaign.title, running: g.id === GAME_ID });
+  }
+  if (!dashboardAllowed(req)) return refuse(403, "DM_REQUIRED", "The DM dashboard needs the DM passphrase.");
+  if (p === "/api/library/campaigns") {
+    if (req.method === "GET") return json(200, library.campaigns().map(GameLibrary.publicCampaign));
+    if (req.method !== "POST") return refuse(405, "METHOD_NOT_ALLOWED", "Use GET or POST.");
+    return post(input => {
+      let c;
+      try { c = library.createCustomCampaign({ title: input.title, description: input.description }); }
+      catch (e) { if (e instanceof TypeError) return refuse(400, "BAD_CAMPAIGN", e.message); throw e; }
+      return json(201, GameLibrary.publicCampaign(c));
+    });
+  }
+  if (p === "/api/games") {
+    if (req.method === "GET") {
+      library.rootGame(); // the game from before game instances is always listed
+      return json(200, { running: GAME_ID, games: library.games().map(g => GameLibrary.publicGame(g, { withCode: true })) });
+    }
+    if (req.method !== "POST") return refuse(405, "METHOD_NOT_ALLOWED", "Use GET or POST.");
+    // Start: a new game of a campaign in the library (mode "authoring": the campaign builder's working game, see Create)
+    return post(input => {
+      const c = typeof input.campaign === "string" ? library.campaign(input.campaign) : null;
+      if (!c) return refuse(404, "NO_CAMPAIGN", "There is no campaign " + clean(input.campaign, 100) + " in the library.");
+      const mode = input.mode === "authoring" ? "authoring" : "play";
+      if (mode === "authoring" && c.kind !== "custom") return refuse(409, "READ_ONLY_CAMPAIGN", "Only a custom campaign can be edited. A prebuilt or mounted campaign is read-only.");
+      if (mode === "play" && c.status === "draft") return refuse(409, "DRAFT_CAMPAIGN", "This campaign has not been saved to the library yet. Open it in Create and use Save to library first.");
+      if (!mayLeaveRunningGame(req, url)) return refuse(409, "GAME_IN_PROGRESS", "A game is being played. Only its DM can leave it for another.");
+      const { game, dmKey } = library.createGame({ campaignRef: c.ref, name: input.name, mode });
+      try { useGame(game); }
+      catch (e) { if (e.code === "SAVE_FAILED") return refuse(507, "SAVE_FAILED", e.message + " The new game is kept and can be resumed."); throw e; }
+      return json(201, { game: GameLibrary.publicGame(library.game(game.id), { withCode: true }), dmKey });
+    });
+  }
+  const act2 = p.match(/^\/api\/games\/([^/]+)\/(dm-key|save-to-library)$/);
+  if (act2) {
+    if (req.method !== "POST") return refuse(405, "METHOD_NOT_ALLOWED", "Use POST.");
+    const g = library.game(act2[1]);
+    if (!g) return refuse(404, "NO_GAME", "There is no game " + clean(act2[1], 60) + ".");
+    // A new DM key for a game whose key was lost: only with the deployment's passphrase (docs/dm-dashboard.md, recovery)
+    if (act2[2] === "dm-key") {
+      if (!process.env.DM_PASSPHRASE || !dmKeyAccepted(req, url)) return refuse(403, "PASSPHRASE_REQUIRED", "A new DM key needs the deployment's DM passphrase.");
+      if (g.layout === "root") return refuse(409, "ROOT_GAME", "The original game has no DM key: it uses the deployment's passphrase.");
+      const dmKey = library.newDmKey(g.id);
+      if (g.id === GAME_ID) GAME_RECORD = library.game(g.id); // the running game takes only the new key from now on
+      return json(200, { game: GameLibrary.publicGame(g), dmKey });
+    }
+    if (!dmOfGame(req, url, g)) return refuse(403, "DM_KEY_REQUIRED", "Saving to the library needs this game's DM key.");
+    if (g.mode !== "authoring") return refuse(409, "NOT_AUTHORING", "Only a Create session can save to the library. A played game never changes its campaign.");
+    if (g.id !== GAME_ID) return refuse(409, "NOT_RUNNING", "Resume this Create session first.");
+    const c = library.campaign(g.campaign.ref);
+    if (!c || c.kind !== "custom") return refuse(409, "READ_ONLY_CAMPAIGN", "Only a custom campaign can be saved to the library.");
+    let out;
+    try { out = CampaignExport.exportCampaign({ base: CONTENT, gameDir: GAME_DIR, target: c.dir, state, expectVersion: g.campaign.templateVersion ?? 0 }); }
+    catch (e) {
+      if (e.code === "TEMPLATE_CHANGED") return refuse(409, "TEMPLATE_CHANGED", e.message);
+      console.error("Save to library failed", e); return refuse(500, "SAVE_FAILED", "The campaign could not be saved (" + e.message + "). The library is as it was.");
+    }
+    library.repin(g.id, out.templateVersion);
+    console.log("Campaign " + c.ref + " saved to the library as version " + out.templateVersion + ".");
+    return json(200, { campaign: GameLibrary.publicCampaign(library.campaign(c.ref)), ...out });
+  }
+  const one = p.match(/^\/api\/games\/([^/]+)\/(resume)$/);
+  if (one) {
+    if (req.method !== "POST") return refuse(405, "METHOD_NOT_ALLOWED", "Use POST.");
+    const g = library.game(one[1]);
+    if (!g) return refuse(404, "NO_GAME", "There is no game " + clean(one[1], 60) + ".");
+    if (!dmOfGame(req, url, g)) return refuse(403, "DM_KEY_REQUIRED", "Resuming this game as its DM needs its DM key.");
+    if (g.id !== GAME_ID) {
+      if (!mayLeaveRunningGame(req, url)) return refuse(409, "GAME_IN_PROGRESS", "A game is being played. Only its DM can leave it for another.");
+      try { useGame(g); }
+      catch (e) { if (e.code === "SAVE_FAILED") return refuse(507, "SAVE_FAILED", e.message); throw e; }
+    } else library.touch(g.id);
+    return json(200, { game: GameLibrary.publicGame(library.game(g.id), { withCode: true }) });
+  }
+  return refuse(404, "NOT_FOUND", "Not found.");
+}
+
 // A campaign pack can have changed while the server was stopped (or since a backup was taken). True when something changed.
 function reconcileRoomStates() {
 let changed=false;

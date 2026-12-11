@@ -104,6 +104,24 @@ Every refusal is JSON `{"error":{"code","message"}}`; a wrong method is **405** 
 | GET | `/api/v1/game/backups/{id}` | DM connection | `id` matches `^[\w.-]{1,80}$` and a backup kind's prefix | 200 the file, `application/json`, `Content-Disposition: attachment`. 400 `BAD_ID`, 404 `NOT_FOUND`. |
 | POST | `/api/v1/game/backups/{id}/restore` | DM connection | no body | 200 `{"restored":id,"before":"before-restore-<time>","warnings":[...]}`. The current game is backed up first, the backup goes through the same checks as `state.json` at start, is saved at once and every screen is sent a new `hello`. 409 `BAD_BACKUP` (not a game; nothing changed), 404 `NOT_FOUND`, 400 `BAD_ID`, 507 `BACKUP_FAILED` / `SAVE_FAILED` (nothing changed). |
 
+### DM dashboard: campaign library and games (JSON)
+
+The campaign library and the game instances ([DM dashboard](dm-dashboard.md)). Every refusal is JSON `{"error":{"code","message"}}`; a wrong method is **405** `METHOD_NOT_ALLOWED`. "Dashboard" means `x-dm-key: <DM_PASSPHRASE>` when the deployment sets one, otherwise anybody. "DM of the game" means that game's key in `x-game-key` (comma-separated for several), or the passphrase; the root game `main` has no key and keeps the deployment's rule. Leaving the running game for another always needs DM authority over the running game.
+
+| Method | Path | Auth | Request | Response |
+|---|---|---|---|---|
+| GET | `/api/games/running` | none | - | 200 `{"id","name","title","mode","needsCode","dmProtected"}`. No code or key. |
+| GET | `/api/join` | none | query `code` | 200 `{"id","name","title","running"}`. 404 `NO_GAME`; 429 `TOO_MANY` (20 wrong codes in 10 minutes from one address). Never switches the game. |
+| GET | `/api/library/campaigns` | dashboard | - | 200 `[{"ref","id","kind","source","title","description","schemaVersion","templateVersion","status","features","theme"}]` (`theme`: `{"colors":{...}}` or null). `ref` is `mounted/<id>`, `prebuilt/<id>` or `custom/<id>`. 403 `DM_REQUIRED`. |
+| POST | `/api/library/campaigns` | dashboard | `{"title","description"}` | 201 a new draft custom campaign. 400 `BAD_CAMPAIGN`. |
+| GET | `/api/games` | dashboard | - | 200 `{"running","games":[{"id","name","mode","campaign":{"ref","title","schemaVersion","templateVersion","fingerprint"},"createdAt","lastPlayedAt","protected","joinCode"}]}`, last played first. |
+| POST | `/api/games` | dashboard + leave | `{"campaign":"<ref>","name","mode":"play"\|"authoring"}` | 201 `{"game","dmKey"}`: Start (the key is shown this once). Every screen is sent `gameChanged` and disconnected. 404 `NO_CAMPAIGN`; 409 `GAME_IN_PROGRESS`, `DRAFT_CAMPAIGN`, `READ_ONLY_CAMPAIGN`; 507 `SAVE_FAILED`. |
+| POST | `/api/games/{id}/resume` | DM of that game + leave | no body | 200 `{"game"}`: the saved game is running again, exactly as saved. 403 `DM_KEY_REQUIRED`; 404 `NO_GAME`; 409 `GAME_IN_PROGRESS`; 507 `SAVE_FAILED`. |
+| POST | `/api/games/{id}/save-to-library` | DM of that game | no body | 200 `{"campaign","templateVersion","maps","sheets","tokens"}`: Create's Save to library from the running authoring game. 409 `NOT_AUTHORING`, `NOT_RUNNING`, `READ_ONLY_CAMPAIGN`, `TEMPLATE_CHANGED`; 500 `SAVE_FAILED` (the library is as it was). |
+| POST | `/api/games/{id}/dm-key` | the passphrase | no body | 200 `{"game","dmKey"}`: a new key for a game whose key was lost; the old one stops working. 403 `PASSPHRASE_REQUIRED`; 409 `ROOT_GAME`. |
+
+In a game started from the dashboard, `POST /api/action` takes actions only from a connected screen: 409 `STALE_CONNECTION` (in every game) for the connection of a screen of a game the server has left, 403 `JOIN_REQUIRED` without one.
+
 ### Join screen, catalogs and actions
 
 | Method | Path | Auth | Request | Response |
@@ -162,7 +180,9 @@ Off unless the server has `OLLAMA_URL`; see [the local AI walkthrough](local-ai-
 
 | type | To | Body | When |
 |---|---|---|---|
-| `hello` | the new screen (and every screen after a backup restore) | `you:{name, connection}`, `catalog` (`catalogFor`), `state` (`viewFor` plus `chat` from `chatHistory`) | on connect; after `POST /api/v1/game/backups/{id}/restore` |
+| `hello` | the new screen (and every screen after a backup restore) | `you:{name, connection}`, `game:{id, name, mode}` (and `joinCode`, the DM's screen only), `catalog` (`catalogFor`), `state` (`viewFor` plus `chat` from `chatHistory`) | on connect; after `POST /api/v1/game/backups/{id}/restore` |
+| `refused` | the screen that asked to connect, then the stream is closed | `code` (`JOIN_CODE`, `DM_KEY`, `AUTHORING`), `message` | a player without the running game's join code, a DM without its DM key, a player of an authoring game |
+| `gameChanged` | every screen, then every stream is closed | `game:{id, title}` | the server left this game for another (Start or Resume on the DM dashboard) |
 | `state` | every screen, each its own view | `state`: `viewFor(c)` | after most actions |
 | `chat` | the screens that may see the entry | `entry`: `chatFor(entry, c)` | a chat line or roll |
 | `chatReset` | every screen | - | campaign reset clears the chat |

@@ -19,7 +19,7 @@ function fixture(t){
  const io=new Proxy(fs,{get(target,key){const fn=target[key];if(typeof fn!=="function")return fn;return (...args)=>{const i=faults.findIndex(f=>f.key===key&&f.match(...args));if(i>=0){const f=faults.splice(i,1)[0];return f.run(...args);}return fn.apply(target,args);};}});
  const enc=rel=>"/content/"+encodeURI(rel),IMG=/\.(png|jpe?g|webp|gif)$/i;
  const state={map:enc("Lairs/images/00 Start map.png"),tokens:[],sheets:[],grid:{},init:{},progress:{},visionEnabled:{},encounterRolls:[],monsterCombatRolls:[]};
- const ctx=vm.createContext({Buffer,fs:io,path,crypto,MapGrid,DATA,CONTENT,MAP_UPLOADS,UPLOADS,MAP_NAMES,IMG,enc,state,mapNames:{},TITLE:"Test",SRD:path.join(root,"srd"),BOOKS:path.join(root,"books"),MAP_COUNT_LIMIT:100,MAP_BYTES_LIMIT:500e6,
+ const ctx=vm.createContext({Buffer,fs:io,path,crypto,MapGrid,DATA,GAME_DIR:DATA,CONTENT,MAP_UPLOADS,UPLOADS,MAP_NAMES,IMG,enc,state,mapNames:{},TITLE:"Test",SRD:path.join(root,"srd"),BOOKS:path.join(root,"books"),MAP_COUNT_LIMIT:100,MAP_BYTES_LIMIT:500e6,
   console:{error:(...args)=>errors.push(args)},listMd:()=>[],profileOf:()=>null,read:()=>"",resolvedMapConfig:()=>({configuration:null}),
   listImages:dir=>{try{return fs.readdirSync(path.join(CONTENT,dir)).filter(f=>IMG.test(f)).map(file=>({file,url:enc(dir+"/"+file)}));}catch{return[];}},
   mapDM:()=>true,mb:n=>String(Math.round(n/1e5)/10),safeJoin:(base,rel)=>{const f=path.resolve(base,rel);return f.startsWith(base+path.sep)?f:null;},

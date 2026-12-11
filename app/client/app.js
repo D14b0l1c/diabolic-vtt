@@ -43,25 +43,38 @@ fetch("/api/auth/session").then(r => (r.ok ? r.json() : null)).catch(() => null)
   $("#joinHint").textContent = "Players: your name and the join code your DM gave you. DM: the DM passphrase.";
   if (s.signedIn) joinAs(s.name, s.role, false);
 });
-async function signIn(role) {
+async function signIn(role, direct) {
   const hint = $("#joinHint"), r = await fetch("/api/auth/login", { method: "POST", headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ role, name: $("#name").value.trim(), secret: $("#secret").value }) }).catch(() => null);
   if (!r || !r.ok) { hint.textContent = r ? (await refusalText(r)).trim() || "That did not work." : "The game could not be reached."; return; }
   const s = await r.json();
   $("#secret").value = "";
-  joinAs(s.name, s.role, false);
+  // a DM who signs in from the join screen gets the DM dashboard first (the session is the DM's authority there too)
+  if (s.role === "dm" && !direct && typeof Dashboard !== "undefined") Dashboard.open(() => joinAs(s.name, s.role, false));
+  else joinAs(s.name, s.role, false);
   if (typeof SignIns === "object") SignIns.mount(document); // the DM's sign-ins panel, now that this page is signed in
 }
 // Somebody who types no name is given one by the server that nobody else has: "Adventurer", "Adventurer 2", "Adventurer 3"...
 // The name is settled when the screen connects (the server's hello says which it is): two people joining at the same moment,
 // or a guest coming back to find the name taken, get different names. A guest name that is still in the name box on a later
 // visit is still a guest name.
-document.querySelectorAll("#join button").forEach(b => b.onclick = () => {
-  if (authMode === "protected") return signIn(b.dataset.role);
+// The DM's button opens the DM dashboard (client/dashboard.js): Start, Join or Create, then the game. A ?join=dm link goes
+// straight into the game being played, as before.
+let game = null; // the running game as the server's hello tells it: { id, name, mode, joinCode (the DM's screen only) }
+function joinButton(role, direct) {
+  if (authMode === "protected") return signIn(role, direct);
   const typed = $("#name").value.trim();
-  if (typed) return joinAs(typed, b.dataset.role, typed === localStorage.getItem("dvtt-guest"));
-  fetch("/api/guest-name").then(r => (r.ok ? r.text() : "")).catch(() => "").then(n => joinAs(n.trim() || "Adventurer", b.dataset.role, true));
-});
+  // the players' join code typed on the join screen (or from a ?code= link): kept for this tab and sent when a player connects
+  if (role !== "dm") sessionStorage.setItem("dvtt-join-code", ($("#joinCode").value || "").trim());
+  const go = (name, guest) => role === "dm" && !direct && typeof Dashboard !== "undefined" ? Dashboard.open(() => joinAs(name, "dm", guest)) : joinAs(name, role, guest);
+  if (typed) return go(typed, typed === localStorage.getItem("dvtt-guest"));
+  fetch("/api/guest-name").then(r => (r.ok ? r.text() : "")).catch(() => "").then(n => go(n.trim() || "Adventurer", true));
+}
+document.querySelectorAll("#join .row button[data-role]").forEach(b => b.onclick = () => joinButton(b.dataset.role, false));
+if (typeof Dashboard !== "undefined") { Dashboard.wire(); Dashboard.loadRunning(); }
+// a link may carry the players' join code (?code=ABC234); a message from the last game is shown once (it ended, or refused us)
+{ const q = new URLSearchParams(location.search), code = q.get("code"); if (code) $("#joinCode").value = code.toUpperCase().slice(0, 8);
+  const told = sessionStorage.getItem("dvtt-join-msg"); if (told) { $("#joinMsg").textContent = told; $("#joinMsg").classList.add("bad"); sessionStorage.removeItem("dvtt-join-msg"); } }
 // this browser, so the server can tell a guest's own screens (a reconnect, a second tab) from somebody else's
 function deviceId() {
   let id = localStorage.getItem("dvtt-device");
@@ -87,7 +100,7 @@ function joinAs(name, role, guest) {
 
 // a link like /?join=dm&name=DM (or join=player) skips the join screen
 addEventListener("load", () => { const q = new URLSearchParams(location.search), j = q.get("join");
-  if (j === "dm" || j === "player") { if (q.get("name")) $("#name").value = q.get("name").slice(0, 30); document.querySelector(`#join button[data-role="${j}"]`).click(); } });
+  if (j === "dm" || j === "player") { if (q.get("name")) $("#name").value = q.get("name").slice(0, 30); joinButton(j, true); } });
 
 // ---------- live connection ----------
 function connect() {
@@ -95,13 +108,24 @@ function connect() {
   const hero = me.role === "dm" ? "" : localStorage.getItem("dvtt-play") || "";
   // a game started with DM_PASSPHRASE takes the DM only with it; this tab keeps what was typed until it is closed
   const key = me.role === "dm" ? sessionStorage.getItem("dvtt-dm-key") || "" : "";
-  const es = window.es = new EventSource(`/api/events?role=${me.role}&name=${encodeURIComponent(me.name)}` + (key ? `&key=${encodeURIComponent(key)}` : "") + (me.guest ? `&guest=1&device=${encodeURIComponent(deviceId())}` : "") + (hero ? `&hero=${encodeURIComponent(hero)}` : ""));
+  // a game started from the DM dashboard: the DM's screen brings that game's key, a player's the join code (docs/dm-dashboard.md)
+  const running = typeof Dashboard !== "undefined" && Dashboard.running(), gameKey = me.role === "dm" && running ? Dashboard.keyOf(running.id) : "";
+  const code = me.role === "dm" ? "" : sessionStorage.getItem("dvtt-join-code") || "";
+  const es = window.es = new EventSource(`/api/events?role=${me.role}&name=${encodeURIComponent(me.name)}` + (key ? `&key=${encodeURIComponent(key)}` : "") + (gameKey ? `&gamekey=${encodeURIComponent(gameKey)}` : "") + (code ? `&code=${encodeURIComponent(code)}` : "") + (me.guest ? `&guest=1&device=${encodeURIComponent(deviceId())}` : "") + (hero ? `&hero=${encodeURIComponent(hero)}` : ""));
   es.onmessage = e => {
     const m = JSON.parse(e.data);
     // The server gave this guest another name (the one asked for is somebody else's): take it and connect again under it, so
     // that a later reconnect asks for the new name and not the old one.
     if (m.type === "hello" && me.guest && m.you && m.you.name && m.you.name !== me.name) { es.close(); setName(m.you.name, true); return connect(); }
     // joined as the DM but connected as a player: the game asks for the DM passphrase. Ask once more, or go back to the join screen.
+    // Refused (a wrong join code, no DM key for this game, a Create session players cannot join), or the DM changed game:
+    // back to the join screen with the reason, and no reconnecting.
+    if (m.type === "refused" || m.type === "gameChanged") {
+      es.close();
+      sessionStorage.setItem("dvtt-join-msg", m.type === "refused" ? m.message : "The DM has changed the game. Join again.");
+      location.href = location.pathname; return;
+    }
+    if (m.type === "hello") showGame(m.game);
     if (m.type === "hello" && me.role === "dm" && m.you && m.you.dm === false) {
       es.close();
       // too many wrong passphrases from this device: the server is not checking for a while, so asking again would not help
@@ -569,6 +593,21 @@ function renderOnline() {
     box.appendChild(d);
   }
 }
+// The running game in the menu header: the players' join code for the DM, and Save to library in a Create session.
+function showGame(g) {
+  game = g || null;
+  const code = $("#gameCode"), save = $("#saveLibrary");
+  code.hidden = !(isDM() && game && game.joinCode && game.mode !== "authoring");
+  code.textContent = code.hidden ? "" : "Code " + game.joinCode;
+  save.hidden = !(isDM() && game && game.mode === "authoring");
+}
+$("#saveLibrary").onclick = async () => {
+  if (!game || typeof Dashboard === "undefined") return;
+  const b = $("#saveLibrary"); b.disabled = true;
+  try { const r = await Dashboard.saveToLibrary(game); toast(r.text, r.ok ? "" : "bad"); if (!r.ok) alertLog(r.text); }
+  catch (e) { toast(e.message, "bad"); }
+  finally { b.disabled = false; }
+};
 // back to the join screen; drop a ?join=... link from the address so the page does not walk straight back in
 function goHome() { if (window.es) window.es.close(); location.href = location.pathname; }
 // protected mode: leaving signs this browser out, or the sign-in screen would walk straight back in

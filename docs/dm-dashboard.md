@@ -1,0 +1,237 @@
+# DM dashboard: Start, Create and Join
+
+The DM dashboard is the DM's first screen. It keeps **campaign templates** (what a campaign is) apart from **game instances** (one group's run of a campaign), so one campaign can be played by several groups and a template can change without touching a game already running.
+
+| Option | What it does |
+| --- | --- |
+| **Start** | A new game of a campaign picked from the library. The list is read from the library folders, never written into the code. The game gets its own id, player join code and DM key, fresh state loaded from the campaign, autosave, and a pinned copy of the campaign. The template is not changed. |
+| **Create** | The campaign builder. A new custom campaign opens in the tabletop's own builders: map upload, the Map Builder (grid, walls, vision, fog, doors, lights), tokens, monster and NPC sheets, encounters (monsters placed on a map) and the table's items and rules. **Save to library** writes it to the custom library, and it then appears under Start. |
+| **Join** | Resume a saved game, picked from the list or typed by its id. All of its state comes back. Resuming as the DM needs DM authority over that game, not the players' join code. |
+
+Players don't see the dashboard. They type their name and the join code, and join.
+
+The Halloween Haunted Mansion is the first prebuilt campaign, not the VTT itself. It keeps every mechanic it has, and nothing in the dashboard, the library or the game instances is specific to it.
+
+## Storage
+
+Everything lives in the data volume (`DATA_DIR`, `/data` in the container), which is a persistent Docker volume:
+
+```
+data/
+  campaigns/
+    prebuilt/<campaign-id>/     packs installed into the volume (read as templates)
+    custom/<campaign-id>/       packs made with Create
+  games/
+    active.json                 { "id": "<game-id>" }: the game the server runs
+    main/game.json              the root game's record (see Migration)
+    <game-id>/
+      game.json                 the game's record
+      campaign/                 the pinned copy of the campaign
+      state.json                the saved game (autosaved)
+      backups/                  the DM's saved-game backups
+      uploads/  map-uploads/  map-configs/  map-names.json
+  state.json  backups/  uploads/  map-uploads/  map-configs/  map-names.json
+                                the root game, where it always was
+```
+
+The deployment's own pack (`CONTENT_DIR`, `/content`, mounted read-only) is listed as a prebuilt campaign too. Its id is its `campaign.json` id, or the slug of `GAME_TITLE` when the pack has no `campaign.json`.
+
+Every campaign is named by a source-qualified reference, so the same id in two places gives two entries, each shown with its source:
+
+- `mounted/<id>` is the deployment's pack. For the Halloween pack that is `mounted/halloween-haunted-mansion`.
+- `prebuilt/<id>` is a pack in `data/campaigns/prebuilt/`.
+- `custom/<id>` is a pack in `data/campaigns/custom/`.
+
+Mounted and prebuilt campaigns are read-only to the builder; only a custom campaign can be opened in Create. A pack that can't be read (a broken `campaign.json`, an id that doesn't match its folder, or a `schemaVersion` newer than the server reads) is left out of the list and logged once. It never stops the server or the other campaigns.
+
+### One campaign layout
+
+Prebuilt and custom campaigns use one layout: the campaign pack the tabletop already reads ([campaign framework](campaign-framework.md#runtime-paths-and-authoring-folders)). A campaign's parts map to that layout as follows:
+
+| Part | Where in the pack |
+| --- | --- |
+| Info | `campaign.json` (id, title, description, features, `templateVersion`) and `00 Campaign Home.md` |
+| Maps | `Lairs/images/<name> map.<ext>`, with an optional `Lairs/<name>.md` note |
+| Map setups (grid, walls, vision, fog, doors, lights) | `content/map-configs/<slug>.json` |
+| Monsters | `Monsters/<name>.md` (`type: monster`) and `Monsters/images/<name> token.<ext>` |
+| NPCs | `NPCs/<name>.md` and `NPCs/images/<name> token.<ext>` |
+| Items and rules | `content/rules-catalog.json` (engine/rules-catalog.js) |
+| Encounters and starting sheets | `content/game-start.json` (below) |
+| Handouts and assets | `Handouts/` (the cover is the image whose name contains "cover") |
+
+### campaign.json
+
+The manifest of [campaign-manifest.js](../app/engine/campaign-manifest.js), with these extra fields, which the manifest loader ignores:
+
+| Field | Meaning |
+| --- | --- |
+| `description` | One paragraph for the Start list, 500 characters at most. |
+| `schemaVersion` | The version of the pack layout. None means 1. A pack with a higher number than the server reads isn't listed. |
+| `templateVersion` | The revision of this campaign's content, as a whole number. Create writes 0, and every Save to library adds 1. A pack without it is versioned by fingerprint alone. |
+| `status` | `draft` or `published`. Only a custom campaign can be a draft. Create writes `draft`, and the first Save to library writes `published`. A draft can't be started, only opened in Create. |
+| `theme` | The campaign's colours: `{ "colors": { "accent": "#rrggbb", "bg": "#rrggbb", ... } }`. The names are the page's CSS variables without `--`. Only plain names and hex colours are kept, so a pack can't add other CSS. Without it, `content/theme.json` (the same shape) is read. The running game's theme goes to every screen as `catalog.theme`, and the page applies it once the screen has joined. The join screen and the dashboard keep the default palette. A pack without a theme uses the default palette too. |
+| `createdAt`, `updatedAt` | ISO times written by Create and Save to library. |
+
+### game.json
+
+| Field | Meaning |
+| --- | --- |
+| `version` | 1 |
+| `id` | `main` for the root game, else `g-` and ten lower-case letters or digits |
+| `name` | The DM's name for the game (80 characters) |
+| `layout` | `root` (files at the data root, pack read live) or `folder` |
+| `mode` | `play`, or `authoring` for Create's working game |
+| `campaign` | `{ ref, title, schemaVersion, templateVersion, fingerprint }`: the template and the version that was pinned. The fingerprint is a SHA-256 over the pinned files' names and contents, in a fixed order; file times don't count. Start copies the template, then checks that the copy and the template have the same fingerprint, so a template that changed during the copy is copied again once, or the Start is refused. The root game's fingerprint is `live`. |
+| `joinCode` | Six letters and digits without 0, O, 1 or I |
+| `dmKeyHash` | SHA-256 of the DM key. The key itself is given once, at Start, and is never stored. |
+| `createdAt`, `lastPlayedAt` | ISO times |
+
+### content/game-start.json
+
+This optional file is what a new game of the campaign starts with: `{ "version": 1, "sheets": [...], "tokens": [...], "customContent": {...} }`. `sheets` holds NPC and monster sheets (role `npc` or `monster`). `tokens` holds encounter tokens placed on the campaign's maps. Monsters always start hidden; an NPC keeps the visibility it was saved with. `customContent` holds the table's own rules-catalog entries. Each part is checked the way the same part of a saved game is, and anything that doesn't check is left out. A pack without the file starts empty, as a campaign reset does, so the Halloween pack starts exactly as it always has.
+
+## Lifecycle
+
+| Step | Campaign template | Game instance | Who |
+| --- | --- | --- | --- |
+| Install a prebuilt pack | Copied into `campaigns/prebuilt/<id>/`, or mounted as `CONTENT_DIR` | none | Deployment |
+| Create | `campaigns/custom/<id>/` made with `templateVersion` 0 | An authoring game pinned to it, which is then running | DM (dashboard) |
+| Build | Unchanged | The authoring game holds the uploads, setups, sheets and tokens | DM (in the tabletop) |
+| Save to library | Rewritten from the authoring game; `templateVersion` + 1 | Unchanged; it can be resumed to edit again | DM |
+| Start | Read, never changed | New folder, pinned copy, join code, DM key, fresh state from `game-start.json`, saved at once; this game is now running | DM (dashboard) |
+| Play | Unchanged | Autosaved a moment after every change, and on stop | Everyone |
+| Template updated (new image, Save to library) | Changes | **Unchanged**: the game keeps its pinned copy | Deployment or DM |
+| Leave (Start or Resume another game) | none | Saved first; if that save fails, nothing is switched. Every screen is told and returns to its join screen. | DM of the running game |
+| Resume | none | Loaded through the same checks as a restart; this game is now running | DM with authority over that game |
+| Restart the server | none | `active.json` names the game that comes back | Deployment |
+
+A game is switched in this order:
+
+1. Check authority over the game being left and over the game being opened.
+2. Save the game being left. If the save fails, stop and change nothing.
+3. Bind the running game's paths, campaign pack, title, theme and feature switches to the new game, and clear every cache that depends on them.
+4. Load the new game through the same checks as a restart. A game that has never been played starts from `game-start.json`. If the load fails, the previous game is bound and loaded again.
+5. End every event stream with `gameChanged`.
+
+Node handles one request at a time, so no action can run in the middle of a switch. A screen of the game that was left can't act in the next one. The server remembers the connection ids of every game it has left, so an action from one of them is refused with 409 `STALE_CONNECTION` in every game, and that screen must join again. Any other unknown connection id is still treated as nobody (a player), as before. In a game started from the dashboard, an action without a connection is refused with 403 `JOIN_REQUIRED`.
+
+The server runs **one game at a time**: the game in `active.json`. Running two tables at the same hour means two deployments, which are two compose services, each with its own data volume. A game that isn't running keeps everything on disk and comes back whole on Resume.
+
+## Migration
+
+No file is moved. The game that existed before game instances, with `state.json` and its folders at the root of the data volume, becomes the **root game**, with id `main`:
+
+- Its record (`games/main/game.json`, `layout: "root"`) is written the first time the dashboard or the join screen asks for the list of games. The only things written are that record and, once another game has been started, `games/active.json`.
+- Its state, backups, uploads, map setups and map names stay exactly where they were, and it keeps reading the deployment's pack (`CONTENT_DIR`) live, as it always has.
+- A deployment that never opens the dashboard runs exactly as before: same files, same join screen, players join without a code, and the DM is checked as before (`DM_PASSPHRASE` when it is set, otherwise the honor system).
+- The root game's save format isn't changed or converted, and no snapshot is made of its campaign. The id `main` is reserved: every other game id is `g-` and ten characters.
+- Rolling back to an older image should be safe: an older server ignores `games/` and `campaigns/` and opens the root game. Prove it before deploying. Back up the data volume, run the new image against a copy of it, then open that copy with the previous image (see [Release check](#release-check)).
+- If `active.json` or a game record can't be read, the server opens the root game and logs why.
+
+## API
+
+All of these are JSON, and a refusal is `{"error":{"code","message"}}`. Each one also answers under `/api/v1/`.
+
+| Method and path | Authority | What it does |
+| --- | --- | --- |
+| `GET /api/games/running` | none | The running game's id, name and title, whether a player needs a code (`needsCode`) and whether the DM is checked (`dmProtected`). No code or key is ever sent here. |
+| `GET /api/join?code=` | none | The game a join code belongs to, and whether it is the one running now (404 `NO_GAME` if no game has that code) |
+| `GET /api/library/campaigns` | dashboard | The library: `ref`, `id`, `kind` (prebuilt or custom), `source` (deployment or library), `title`, `description`, `templateVersion`, `features` |
+| `POST /api/library/campaigns` `{title, description}` | dashboard | Create: a new custom campaign (201). The title is required; a title already in use gets `-2`, `-3` and so on. |
+| `GET /api/games` | dashboard | `{ running, games: [...] }`, every game with its join code, newest played first. It never includes a key or a key's hash. |
+| `POST /api/games` `{campaign, name, mode}` | dashboard + leave | Start: 201 `{ game, dmKey }`. The DM key is shown this one time. `mode: "authoring"` (custom campaigns only) is Create's working game. 404 `NO_CAMPAIGN`; 409 `GAME_IN_PROGRESS`, `DRAFT_CAMPAIGN` or `READ_ONLY_CAMPAIGN`; 507 `SAVE_FAILED` (the running game couldn't be saved, so nothing was switched) |
+| `POST /api/games/{id}/resume` | DM of that game + leave | Join (resume): 200 `{ game }`. Restores the saved game exactly; it never reseeds or resets it. 403 `DM_KEY_REQUIRED`; 404 `NO_GAME`; 409 `GAME_IN_PROGRESS`; 507 `SAVE_FAILED` |
+| `POST /api/games/{id}/save-to-library` | DM of that game | Create's Save to library, for the running authoring game (see [Save to library](#save-to-library)): 200 `{ campaign, templateVersion, maps, sheets, tokens }`. 409 `NOT_AUTHORING`, `NOT_RUNNING`, `READ_ONLY_CAMPAIGN` or `TEMPLATE_CHANGED` |
+| `POST /api/games/{id}/dm-key` | Deployment passphrase | A new DM key for a game whose key was lost: 200 `{ game, dmKey }`. The old key stops working. |
+| `GET /api/events?role=player&code=` | join code | A player's screen. In a game started from the dashboard, a missing or wrong code gets one `refused` message (`JOIN_CODE`), and the stream is closed. |
+| `GET /api/events?role=dm&gamekey=` | DM of the running game | The DM's screen. In a game started from the dashboard, missing authority gets `refused` (`DM_KEY`). |
+
+When the server leaves a game, every screen gets `{"type":"gameChanged","game":{id,title}}` and its stream is closed.
+
+## Permissions
+
+| Authority | How it is shown | What it allows |
+| --- | --- | --- |
+| **Dashboard** | `x-dm-key: <DM_PASSPHRASE>` when the deployment sets a passphrase; otherwise anybody (trusted table) | Read the library and the list of games; Create; Start |
+| **DM of a game** | That game's DM key (`x-game-key`, or `gamekey=` on the event stream; a DM with several keys sends them comma-separated, as leaving one game for another needs both), or the deployment's `DM_PASSPHRASE`. The root game has no DM key, so it is on the deployment's rule: the passphrase, or the honor system. | Join that game as its DM; resume it; Save to library from it |
+| **Leave the running game** | DM authority over the running game, whether or not anybody is connected (a table that has stepped away keeps its game) | Start or resume another game |
+| **Player** | The game's join code (the root game also takes a player without one, as before). Players can't join an authoring game. | Join as a player |
+| **Deployment administrator** | `DM_PASSPHRASE` | Everything above, for every game. Also replaces a game's lost DM key (`POST /api/games/{id}/dm-key`). |
+
+Wrong join codes are counted per address. After 20 in ten minutes, that address is refused (429 `TOO_MANY`, or a `JOIN_CODE` refusal on the event stream) for the rest of the ten minutes.
+
+DM keys are 144 random bits. Only their SHA-256 is stored, and they are compared in constant time. They never appear in a log, a game listing, an address the server writes, or a campaign saved to the library.
+
+The join code is for players only. It never grants DM authority, and the DM key is never sent to a player's screen. A game id or a join code only says which game is meant; neither one grants authority, and a player's code for a game that isn't running never switches the server.
+
+The DM key is kept in the DM's browser (`localStorage`, one per game) so that the DM's screen can reconnect and resume the game. Browser storage is not a reliable place to keep it, so there are two ways back:
+
+- **The deployment has a passphrase:** call `POST /api/games/{id}/dm-key` with it. That gives the game a new key, and the old one stops working at once.
+- **It has no passphrase (trusted table):** whoever runs the deployment sets `DM_PASSPHRASE`, restarts the server, and then gets a new key the same way. Nobody on the LAN can recover a protected game without that step.
+
+Deployments reached from outside the home network (a VPN such as Tailscale or ZeroTier) should always set `DM_PASSPHRASE`. Running without one is trusted-table mode, and the dashboard says so.
+
+**Protected mode** (`AUTH_MODE=protected`, [security model](security-model.md)) replaces all of this with the signed-in session. Every dashboard route needs a DM session (routes not listed in engine/authorization.js are the DM's). A DM session is the DM of every game, so no DM key is asked for. A signed-in player joins the running game without its game code, except a Create session, which players can't join. The game DM keys and join codes are used only in trusted-table mode.
+
+## Save to library
+
+The authoring game's pinned copy is the base. Save to library writes that base, plus what the authoring game has made, into the campaign folder:
+
+- Uploaded maps become `Lairs/images/<name> map.<ext>`.
+- Their setups go to `content/map-configs/<slug>.json`, with the map address rewritten. Setups changed on the base's own maps are written the same way.
+- Monster and NPC sheets go to `content/game-start.json`, and each also gets a note in `Monsters/` or `NPCs/` with its picture as its token.
+- Tokens placed on a map become that map's encounter in `content/game-start.json`.
+- The table's own rules-catalog entries (items, rules) go to `customContent` in `content/game-start.json`; the pack's `content/rules-catalog.json` is kept as it was.
+- `templateVersion` goes up by one, and `updatedAt` is set.
+
+Only an authoring game can save, and only to a custom campaign. A played game never changes its campaign. What is saved is an explicit export. It never includes DM keys or their hashes, join codes, connections, chat, exploration, initiative, combat progress or the game's backups. Everything in the base that the builder can't edit yet is kept as it was: handouts, notes, room scenes, unknown `campaign.json` fields and the rest.
+
+If the template has been saved from another authoring game since this one started, the save is refused (409 `TEMPLATE_CHANGED`) rather than overwriting that work. A save runs synchronously from that version check to its last rename, so two saves can't interleave.
+
+The new version is staged beside the campaign folder as `<id>.save-<random>`. It is then put in place by two renames: the current folder becomes `<id>.old-<random>`, and the staged one becomes `<id>`. A save that stops between the two is put right the next time the library is read:
+
+- If the campaign's folder is missing, `.old` is renamed back.
+- If the campaign's folder is complete, a leftover `.old` is removed.
+- Unfinished `.save` and `.new` folders are removed.
+
+The library is never left without the campaign.
+
+## The screens
+
+- **Join screen.** **Join as Player** is unchanged. The join-code box appears when the running game needs a code. A link may carry the code (`?code=ABC234`). A refused join comes back to this screen with the reason. **Join as DM** opens the dashboard. A `?join=dm` link still goes straight into the game being played.
+- **Dashboard** (client/dashboard.js), with the default palette:
+  - **Start:** the campaign list from the library, grouped by source, drafts left out; a game name; **Start new game**. The new game's join code and DM key are shown once. This browser keeps the key (`localStorage` `dvtt-game-keys`).
+  - **Join:** the saved games, with **Continue** for the running one and **Resume** for the others, and a box for a game id or join code. A key this browser doesn't hold is asked for once.
+  - **Create:** a title and description, then a Create session. The custom campaigns are listed with **Edit**.
+  - The passphrase, when the deployment has one, is asked for once per tab.
+- **In the game.** The DM's menu header shows the players' join code (`Code ABC234`). In a Create session it shows **Save to library** instead, which reports what was written. When the DM changes game, every open screen returns to the join screen with a note.
+
+## Related work
+
+- **Server-enforced campaign manifests** (dev/vtt-campaign-runtime-contract) applies `features` on the server for the running game's pack. The pack is now chosen per game, so the switches are read again whenever the server changes game (`bindGame`).
+- **Campaign Creator and package lifecycle** (dev/vtt-campaign-creator) builds on Create and Save to library. It adds a guided wizard, package import and export with validation, handouts, objectives and triggers.
+- **Authentication** (dev/vtt-authentication) replaces the DM key and the passphrase with real identities. It keeps the permission table above as its trusted-table mode.
+
+## Decisions
+
+These are the owner-approved recommendations of 2026-12-10, given in review of this design:
+
+1. **One pack layout** for every campaign: the existing layout, plus `content/game-start.json`, `description`, `schemaVersion` and `templateVersion`. No Haunted Mansion file moves, and the engine has no second reader.
+2. **Three discovery sources** (mounted, prebuilt, custom) with source-qualified references. Mounted and prebuilt are read-only. A bad pack is isolated and reported.
+3. **One running game per deployment**, with switching done as a transaction: stale screens are refused, caches are cleared, and a failed save leaves the switch undone. Concurrent games in one deployment are future work.
+4. **Pinned snapshots** with a content-based fingerprint, and a check that the copy is a single version of the template.
+5. **The root game `main`** is preserved as it is: no move, no conversion, no snapshot, and the same entry for players and the DM. Rollback is proven by a real upgrade-and-rollback test before deploying.
+6. **Permissions** separate the deployment's authority (the passphrase) from a game's (its DM key) and from a player's (the join code). Leaving a game always needs its DM. Wrong codes are rate-limited. A lost key is recovered with the passphrase. HTTP-only sessions come with the authentication work.
+7. **Join** keeps three steps apart: finding the game (by list, id or code), authenticating, and making it the running game. Join never reseeds a game.
+8. **Create** uses an explicit authoring mode with draft and published campaigns. Save to library is a sanitized export with a version-conflict check, a recoverable swap, and nothing lost that the builder can't edit yet.
+
+## Release check
+
+Before this ships to a live deployment:
+
+- Back up the data volume.
+- Run the new image against a copy of it. Check that the root game opens with its heroes, tokens, fog and campaign progress, that players join without a code, and that the DM is checked as before.
+- Start a second game, resume the root game, and stop the server.
+- Open the same copy with the previous image, and check that the root game is unchanged.
+
+The automated part is app/tests/game-instances.test.js.

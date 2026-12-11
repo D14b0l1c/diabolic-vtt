@@ -238,7 +238,7 @@ test("without a backup there is no reset", () => {
     campaign: { round: 4, trust: 2, essences: ["Essence of Fear"], clues: [], lockL: null }, expedition: null, teams: {}, sent: [], fought: {}, progress: {} };
   const wrote = [];
   const act = vm.runInNewContext(source.slice(source.indexOf("const num ="), source.indexOf("const CONDS =")) + source.slice(source.indexOf("function act(a)"), source.indexOf("// ---------- http ----------")) + "\nact", {
-    state, crypto: require("node:crypto"), require: p => require(path.resolve(app, p)), save() {}, broadcastState() {}, broadcast() {}, chat() {}, console: { error() {} }, path, DATA: "/data",
+    state, crypto: require("node:crypto"), require: p => require(path.resolve(app, p)), save() {}, broadcastState() {}, broadcast() {}, chat() {}, console: { error() {} }, path, DATA: "/data", GAME_DIR: "/data",
     fs: { writeFileSync(file) { wrote.push(file); throw Object.assign(new Error("no space left on device"), { code: "ENOSPC" }); }, readdirSync: () => [], unlinkSync() {} },
     catalog: () => ({ maps: [{ url: "/hall", name: "Hall" }], monsters: [], doors: [] }), validMap: url => url === "/hall",
   });

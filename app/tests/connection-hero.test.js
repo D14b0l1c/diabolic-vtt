@@ -217,7 +217,7 @@ test("a player's screen is sent what it was sent before, and its own connection 
   const f = await fixture(t);
   const strip = hello => { const { connection, ...you } = hello.you; return { ...hello, you }; };
   const early = await f.screen("player", "Player One"), two = await f.screen("player", "Player Two");
-  assert.deepEqual(Object.keys(early.hello), ["type", "you", "catalog", "state"]);
+  assert.deepEqual(Object.keys(early.hello), ["type", "you", "game", "catalog", "state"]);
   assert.deepEqual(early.hello.you, { name: "Player One", connection: early.id, dm: false });
   assert.deepEqual(strip(early.hello).you, { name: "Player One", dm: false });
   await f.shown({ "Player One": null, "Player Two": null });
@@ -243,5 +243,5 @@ test("a player's screen is sent what it was sent before, and its own connection 
   }
   // the DM is told its connection id the same way and nothing else new
   assert.deepEqual(f.watcher.hello.you, { name: "Test DM", connection: f.watcher.id, dm: true });
-  assert.deepEqual(Object.keys(f.watcher.hello), ["type", "you", "catalog", "state"]);
+  assert.deepEqual(Object.keys(f.watcher.hello), ["type", "you", "game", "catalog", "state"]);
 });

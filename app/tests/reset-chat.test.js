@@ -10,7 +10,7 @@ test("campaign reset clears server chat and broadcasts a reset before the new-ni
   const start = server.indexOf('case "campaignReset":');
   const end = server.indexOf('case "campaign":', start);
   const run = vm.runInNewContext("(function(a, dm, state, broadcast, chat) { switch(a.type) {" + server.slice(start, end) + "} })", {
-    fs: { writeFileSync() {} }, path, DATA: "/test",
+    fs: { writeFileSync() {} }, path, DATA: "/test", GAME_DIR: "/test",
     catalog: () => ({ maps: [{ url: "/first" }] }),
     putSheetToken() {}
   });

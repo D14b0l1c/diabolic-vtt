@@ -21,7 +21,11 @@ test("the join screen is a framed panel: the whole banner, never enlarged, with 
   // the game's title is there for screen readers only (app.js writes the game's name into it), then the banner, then the
   // name box and the two buttons, and for protected mode (docs/security-model.md) the join code box and the sign-in hint,
   // both hidden until the server says sign-in is on: no campaign cover, nothing else
-  assert.deepEqual([...card[1].matchAll(/<(\w+)[ >]/g)].map(m => m[1]), ["h1", "img", "div", "input", "input", "div", "button", "button", "p"]);
+  // and the game's join code box (docs/dm-dashboard.md), hidden until the running game needs one. Under the strip: the
+  // line that says why a join was refused, and the DM dashboard, hidden until Join as DM opens it.
+  const tags = [...card[1].matchAll(/<(\w+)[ >]/g)].map(m => m[1]);
+  assert.deepEqual(tags.slice(0, 12), ["h1", "img", "div", "input", "input", "input", "div", "button", "button", "p", "p", "div"]);
+  assert.match(card[1], /<p id="joinMsg"[^>]*>\s*<\/p>\s*<div id="dashboard" hidden>/);
   assert.match(card[1], /<input id="secret" type="password"[^>]* hidden>/);
   assert.match(card[1], /<p class="hint" id="joinHint" role="status" hidden><\/p>/);
   assert.match(card[1], /<h1 id="title" class="visually-hidden">/);

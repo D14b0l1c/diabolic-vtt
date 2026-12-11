@@ -34,6 +34,14 @@ In development or planned:
 
 Each campaign runs as its own Docker Compose profile. Today that is the Halloween profile: see [Run it in Docker](#run-it-in-docker) in the Halloween section for the commands, the address to open and how to reset the game.
 
+**DM dashboard: Start, Join, Create.** **Join as DM** opens the DM dashboard:
+
+- **Start** begins a new game of any campaign in the library (the server's own pack, prebuilt packs and your custom campaigns). The game gets its own join code, fresh state, autosave and a pinned copy of the campaign, so one campaign can be run for several groups, and later updates to the campaign never change a game already started.
+- **Join** resumes a saved game, picked from the list or typed by its id or code.
+- **Create** opens a new campaign in the tabletop's own builders (map upload, Map Builder, sheets, tokens); **Save to library** then puts it under Start.
+
+Players type the join code the DM shows. The server runs one game at a time. Games, custom campaigns and the root game all live in the data volume, so rebuilding the image keeps them. The game that existed before the dashboard keeps running unchanged as the root game: players still join it without a code. See the [DM dashboard](docs/dm-dashboard.md) for the storage layout, the permissions and how to recover a lost DM key.
+
 **Rulebooks (optional):** put your own rulebook PDFs in a folder and point `DVTT_BOOKS` at it in a local `.env` file (for example `DVTT_BOOKS=/path/to/books`). They are mounted read-only and listed for everyone under **Party > Rulebooks**. Books are never part of this repo; `.env` and `books/` are git-ignored.
 
 For LAN, remote and hybrid play, see [Multiplayer networking](#offline-and-online-multiplayer--local-or-geographically-distributed).
@@ -146,7 +154,7 @@ Create your own copy of Diabolic VTT on GitHub, develop an adventure in a separa
 
 ## Campaign Library
 
-Each campaign is a pack under `campaigns/`: an Obsidian vault with its story, maps, monsters and guides, plus any mechanics of its own. Everything below is specific to that campaign, not part of the platform.
+Each campaign is a pack under `campaigns/`: an Obsidian vault with its story, maps, monsters and guides, plus any mechanics of its own. Everything below is specific to that campaign, not part of the platform. The pack a deployment mounts is listed in the DM dashboard's Start list next to the packs and custom campaigns in its data volume ([DM dashboard](docs/dm-dashboard.md)); the Halloween Haunted Mansion is the first prebuilt campaign, not the VTT itself.
 
 ### 🎃 Halloween Haunted Mansion
 
@@ -244,6 +252,7 @@ Continuous integration runs the Node suite on Node 22 and 24 (and 26, not yet re
 ## Technical documentation
 
 - [Architecture and development boundaries](docs/architecture.md)
+- [DM dashboard: campaign library and game instances (Start, Create, Join)](docs/dm-dashboard.md)
 - [HTTP API](docs/api.md)
 - [Start screen and colour themes](docs/start-screen-and-themes.md)
 - [Fork Diabolic VTT and build your own campaign](docs/campaign-authoring.md) and the [campaign framework](docs/campaign-framework.md)
