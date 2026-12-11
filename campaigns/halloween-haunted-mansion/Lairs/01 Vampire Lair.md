@@ -25,7 +25,7 @@ audience: dm
 
 ## Scene — DM runbook
 
-**DM only.** D20 result 2 leads here; the existing 01 filename is an asset identifier, not an encounter order. Use [[Storyline]], [[Campaign Rules]], [[Lair Scaling]] and a fresh note from [[Lair Run]]. Keep the original map and monster art; the room labels below are suggested placements on that map, not new map assets. Positions are written column, row: the map is 34 squares across and 34 rows down, column 1 is the left edge, row 1 is the top, north is the top.
+**DM only.** D20 result 2 leads here; the existing 01 filename is an asset identifier, not an encounter order. Use [[Storyline]], [[Campaign Rules]], [[Lair Scaling]] and a fresh note from [[Lair Run]]. The room labels below are placements on the map. Positions are written column, row: the map is 34 squares across and 34 rows down, column 1 is the left edge, row 1 is the top, north is the top.
 
 ![[Vampire.webp|320]] ![[Vampire token.png|120]]
 
@@ -37,7 +37,7 @@ audience: dm
 - If the actual encounter begins solo after matching groups merge, send Shadeclaw; the hero may choose one of the three aids in [[Shadeclaw]]. Remind the party of the strongest-hero rule when they first suggest splitting.
 - Lock L from the highest-level active hero in the campaign, H = ceil(L/2). Roll one d4 Vampires per independently declared group, adding quantities for matching destinations. Each Vampire uses its full scaled profile, without a party-size HP adjustment. Calculate medium trap DC. Roll the twist before revealing the room. Use the encounter setup below and log results.
 
-> *Read aloud:* The bone die stops on two. The carved vampire face opens its eyes, and a waltz drifts through the opening door. The stone beneath your feet seems to slide forward. The door draws you inside, then closes behind you.
+> *Read aloud:* The bone die stops on two. The carved vampire face opens its eyes, and a waltz drifts through the opening door. The stone beneath your feet seems to slide forward. The door draws you inside, and a cold seal settles over the doorway behind you.
 >
 > *Turn it down:* The carved face glows crimson, and distant music welcomes you through the door.
 
@@ -45,28 +45,28 @@ audience: dm
 
 ### 2. Reveal the map and introduce the hostess
 
-Use the existing 34 × 34 map. Place the entering group in the south passage, columns 17–19, rows 27–33. The south door behind them (columns 17–19, row 34) is closed, not locked. Suggested staging (north = top of image):
+Use the 34 × 34 map. Place the entering group in the south passage, columns 16–18, rows 30–31. The south doorway behind them (columns 16–18, at the end of row 32) stays open, but nobody can leave through it until every Vampire has fallen. Suggested staging (north = top of image):
 
 | Map area | Columns, rows | DM placement / purpose |
 |---|---|---|
-| South central passage | columns 17–19, rows 27–34 | Entry; place the entering group here. A pale tiled aisle between two long black rails. |
-| Central dining hall | columns 13–23, rows 16–26 | Banquet table (columns 17–19, rows 17–23), goblets, first sight of thralled guests. The goblets, guests and candles are not drawn: describe them, and place a candle token on the table at column 18, row 20. |
-| Hall steps | columns 17–19, rows 12–13 | Three squares wide, between two square pillars. The only drawn way from the dining hall into the ballroom. |
-| North circular chamber | columns 13–23, rows 3–11 | Blood Waltz dance floor; use its circular motif (columns 15–21, rows 3–10) as the trap boundary. A lane one or two squares wide runs round the ring along the walls. |
+| South central passage | columns 16–18, rows 26–32 | Entry; place the entering group here. A pale tiled aisle between two stone walls. |
+| Central dining hall | columns 12–22, rows 13–25 | Banquet table (columns 16–18, rows 14–21), goblets, first sight of thralled guests. The goblets and guests are not drawn: describe them. Two lit candelabra stand on the table; place a candlestick token on it at column 17, row 17. |
+| Hall steps | columns 16–18, rows 11–12 | Three squares wide, between two square pillars. The only way from the dining hall into the ballroom. |
+| Round ballroom | columns 12–22, rows 2–11 | Blood Waltz dance floor; use its circular motif (columns 14–20, rows 3–10) as the trap boundary. A lane one or two squares wide runs round the ring inside the walls. |
 | Throne | column 13, row 7 | Not drawn on the map: place a token here, against the ballroom's west wall, the side nearest the coffin chamber. |
-| Quartet and sheet music | columns 22–23, row 10 | Not drawn on the map: place tokens here, inside the ballroom and outside the ring. Heroes reach them from the hall steps without crossing the dance floor. |
-| North-west coffin-like chamber | columns 3–8, rows 3–11 | Vampire's resting place and letter-lined clue coffin (the stone slab at columns 4–7, rows 4–10; DM: it matters, step 6; do not single it out). No visible way in: see the hidden doors in step 3. |
-| Narrow corridor beside it | columns 9–11, rows 3–11 | A tiled hall with dark vases. No visible way in. |
-| North chamber east of the dance floor | columns 25–27, rows 3–11 | One long ribbed slab fills it. No visible way in. |
-| Far north-east chamber | columns 29–33, rows 3–11 | A canopied bed or large casket (columns 30–32, rows 4–10); suitable coffin/Vampire staging. Steps at columns 30–31, rows 11–12 lead down to the east gallery. |
-| West side rooms | parlour columns 3–11, rows 12–15; rug room columns 3–11, rows 16–22; long-table room columns 3–11, rows 23–28 | Exploration. The rug room opens onto the dining hall at columns 11–12, rows 19–20. |
-| East side rooms | closet columns 26–27, rows 12–17; nook columns 25–27, rows 18–22; gallery columns 29–33, rows 12–22; lounge columns 25–33, rows 23–28 | Exploration. The nook opens onto the dining hall. The closet has no visible way in: see the hidden doors in step 3. A door in the wall at column 28, rows 19–20 joins the nook and the gallery. |
-| South corner rooms | south-west columns 3–8, rows 30–34; south-east columns 26–33, rows 30–34 | Star-carved floors. No visible way in. |
-| South antechambers | south-west columns 9–15, rows 28–34; south-east columns 21–25, rows 28–34 | Behind the passage rails. A rail gate opens at column 15, row 27 and at column 21, row 27. |
-| Other outer doors | north stair columns 16–20, row 2; west door column 2, rows 18–20; east door column 34, rows 18–20 | Closed, not locked. The story does not use them, except as another way in for a matching split roll. |
-| South passage | columns 17–19, row 34 | Stained-glass return portal appears when every Vampire has fallen. |
+| Quartet and sheet music | columns 20–21, row 10 | Not drawn on the map: place tokens here, inside the ballroom and outside the ring. Heroes reach them from the hall steps without crossing the dance floor. |
+| North-west coffin chamber | columns 2–8, rows 2–10 | Vampire's resting place and letter-lined clue coffin (the big carved coffin at columns 5–7, rows 4–9; DM: it matters, step 6; do not single it out). No visible way in: see the hidden doors in step 3. |
+| Urn corridor beside it | columns 9–11, rows 2–10 | A tiled hall with three dark urns. No visible way in. |
+| Slab chamber east of the ballroom | columns 23–26, rows 2–10 | One long ribbed slab fills it. No visible way in. |
+| Far north-east chamber | columns 27–32, rows 2–10 | A canopied casket (columns 29–30, rows 6–9); suitable coffin/Vampire staging. Steps at columns 29–30, row 11 lead down to the east gallery. |
+| West side rooms | parlour columns 3–11, rows 11–14; rug room columns 3–11, rows 15–20; long-table room columns 3–11, rows 21–25 | Exploration. Each opens onto the dining hall: the parlour at rows 13–14, the rug room at row 18, the long-table room at rows 22–23. A narrow service strip (column 2, rows 11–25) runs behind them and opens into the rug room at rows 17–18. |
+| East side rooms | wardrobe closet columns 23–25, rows 11–16; nook columns 23–25, rows 17–20; gallery columns 26–31, rows 11–20; lounge columns 23–31, rows 21–25 | Exploration. The nook opens onto the dining hall at rows 18–19 and onto the gallery at row 18. The lounge opens onto the dining hall at rows 22–23. The closet has no visible way in: see the hidden doors in step 3. A narrow strip (column 32, rows 11–25) runs behind the gallery and lounge and opens into the gallery at rows 17–18. |
+| South corner rooms | south-west columns 2–8, rows 26–32; south-east columns 25–32, rows 27–32 | Star-carved floors. No visible way in. |
+| South antechambers | south-west columns 9–15, rows 26–32; south-east columns 19–24, rows 26–32 | Behind iron rails along the south of the dining hall. A rail gate opens at columns 13–14 and at columns 20–21, between rows 25 and 26. |
+| Other outer doors | north stair columns 16–18, row 2; west door column 2, rows 17–18; east door column 32, rows 17–18 | Closed, not locked. The story does not use them, except as another way in for a matching split roll. |
+| South passage | columns 16–18, row 32 | Stained-glass return portal appears when every Vampire has fallen. |
 
-Keep access routes consistent with the visible walls and openings. The throne, musicians, goblet and portal can be represented by tokens or described; do not assume they are printed on the map. Reveal rooms as explored. The dining hall has no lit lamp on the map; the side rooms and the ballroom have small wall candles. Away from them the room is dark: heroes without darkvision need their own light.
+Keep access routes consistent with the visible walls and openings. The throne, musicians, goblet and portal can be represented by tokens or described; do not assume they are printed on the map. Reveal rooms as explored. The dining hall is lit only by the two candelabra on the banquet table; the side rooms, the antechambers and the ballroom have wall candles, and the parlour and lounge have fires. Away from them the room is dark: heroes without darkvision need their own light.
 
 > *Read aloud:* A long banquet table waits beneath flickering candles. The silver has tarnished, and dark liquid fills the goblets. Beyond the hall, a circular chamber echoes with a waltz. Dancers in rotted silk turn in slow circles, their throats opened like red smiles, their feet barely touching the floor. A string quartet plays with bows made of finger bones. A pale, elegant woman raises a goblet from her throne near the adjoining coffin chamber. "More guests. And so warm."
 >
@@ -78,11 +78,11 @@ Ask the heroes what they do. Do not force them to cross the dance floor or start
 
 - Banquet: the goblets contain blood; the guests ignore the heroes until approached or the music is disrupted. No automatic damage for inspecting them.
 - Quartet: the dancers move to the same rhythm even when obstructed. A hero observing the music can discover its connection to the dance; use the medium DC if a check is needed.
-- Coffin chamber (columns 3–8, rows 3–11): contains the resting coffin and the clue location. The coffin also holds the Essence (step 6). The clue itself follows campaign progression, not the door number.
+- Coffin chamber (columns 2–8, rows 2–10): contains the resting coffin and the clue location. The coffin also holds the Essence (step 6). The clue itself follows campaign progression, not the door number.
 - Windows: describe shuttered or dark openings; only grant the damaging sunlight shaft if the Dawn Draught twist applies or a hero supplies a legitimate source of sunlight. No window is drawn on the map.
-- Hidden doors: six chambers have no visible way in: the coffin chamber, the narrow corridor beside it, the east closet, the north chamber east of the dance floor behind it, and the two south corner rooms. Each has a secret door that shows only in darkness: while any light reaches it, players see plain wall. None is locked. The table below this list says where each one is.
-  - The riddle: scratched into the banquet table, beneath a candlestick: *"Bright flame keeps my secrets. Only in darkness can you see the path."* The table is at columns 17–19, rows 17–23; put the candlestick at column 18, row 20. A hero who looks under the candlestick or studies the table finds it; use the easy DC if a check is needed.
-  - The answer: when the heroes put out the candles near a hidden door and cover or douse their own lights, a pale outline of a doorway glows on the wall. The map shows the door by itself to a hero who can see that spot (darkvision is not light). It can be opened while it glows. The candles nearest the narrow corridor, north chamber and south-west corner room doors light those doorways, so put them out first; the other three doorways are already dark.
+- Hidden doors: six chambers have no visible way in: the coffin chamber, the urn corridor beside it, the east closet, the slab chamber east of the ballroom behind it, and the two south corner rooms. Each has a secret door that shows only in darkness: while any light reaches it, players see plain wall. None is locked. The table below this list says where each one is.
+  - The riddle: scratched into the banquet table, beneath a candlestick: *"Bright flame keeps my secrets. Only in darkness can you see the path."* The table is at columns 16–18, rows 14–21; put the candlestick at column 17, row 17. A hero who looks under the candlestick or studies the table finds it; use the easy DC if a check is needed.
+  - The answer: when the heroes put out the candles near a hidden door and cover or douse their own lights, a pale outline of a doorway glows on the wall. The map shows the door by itself to a hero who can see that spot (darkvision is not light). It can be opened while it glows. The candles nearest the urn corridor, east closet and south-east corner room doors light those doorways, so put them out first; the other three doorways are already dark.
   - Light again: if any light returns before the door is opened, the outline fades and the wall is plain once more. A door that has been opened stays an ordinary door.
   - Fair play: darkness does not start combat or deal damage by itself. If the table is stuck, give one gentle nudge: the hostess glances at a candle and smiles, or a draught snuffs one candle and a faint line shows on the wall behind it.
 
@@ -90,12 +90,12 @@ Ask the heroes what they do. Do not force them to cross the dance floor or start
 
 | Hidden door | Where it is | Reached from | Nearest candle |
 |---|---|---|---|
-| Narrow corridor | south wall of the corridor, columns 10–11, between rows 11 and 12 | the west parlour | column 11, row 14 |
-| Coffin chamber | east wall of the chamber, between columns 8 and 9, rows 6–8 | the narrow corridor, so this is the second door on the way to the coffin | column 10, row 3 |
-| East closet | south wall of the closet, columns 25–27, between rows 17 and 18 | the east nook | column 27, row 14 |
-| North chamber east of the dance floor | south wall of the chamber, columns 26–27, between rows 11 and 12 | the east closet, so this is the second door on the way in | column 26, row 12 |
-| South-west corner room | east wall of the room, between columns 8 and 9, rows 33–34 | the south-west antechamber | column 9, row 34 |
-| South-east corner room | west wall of the room, between columns 25 and 26, rows 30–31 | the south-east antechamber | column 21, row 32 |
+| Urn corridor | south wall of the corridor, columns 10–11, between rows 10 and 11 | the west parlour | column 10, row 12 (lights it) |
+| Coffin chamber | east wall of the chamber, between columns 8 and 9, rows 7–8 | the urn corridor, so this is the second door on the way to the coffin | none: already dark |
+| East closet | south wall of the closet, columns 24–25, between rows 16 and 17 | the east nook | column 25, row 17 (lights it) |
+| Slab chamber east of the ballroom | south wall of the chamber, columns 25–26, between rows 10 and 11 | the east closet, so this is the second door on the way in | none: already dark |
+| South-west corner room | east wall of the room, between columns 8 and 9, rows 31–32 | the south-west antechamber | none: already dark |
+| South-east corner room | west wall of the room, between columns 24 and 25, rows 28–29 | the south-east antechamber | column 24, row 29 (lights it) |
 
 **Vampire dialogue (use only as appropriate):**
 
@@ -110,9 +110,9 @@ Avoid revealing Mara, the origin of the monsters or Alistair's binding ahead of 
 
 ### 4. Blood Waltz (medium trap)
 
-The dance floor is the ring at columns 15–21, rows 3–10. The first time a hero crosses the circular dance floor while the music is active, resolve the existing Dexterity (Performance or Acrobatics) check against medium DC (12 + floor(L/3)). On success, the hero passes safely. On failure, a dancer bites for H d8 necrotic and pulls the hero 10 ft toward the throne (stop at solid obstacles). Apply again if a hero leaves and deliberately crosses anew; do not charge a check for every square.
+The dance floor is the ring at columns 14–20, rows 3–10. The first time a hero crosses the circular dance floor while the music is active, resolve the existing Dexterity (Performance or Acrobatics) check against medium DC (12 + floor(L/3)). On success, the hero passes safely. On failure, a dancer bites for H d8 necrotic and pulls the hero 10 ft toward the throne (stop at solid obstacles). Apply again if a hero leaves and deliberately crosses anew; do not charge a check for every square.
 
-The quartet's sheet music (column 22, row 10) has AC 10 and 5 HP. Destroying it ends the trap and frees the enthralled ballroom dancers. They collapse into dust and whisper thanks. Award the existing +1 Tricks-or-Treats roll (record the bonus separately; suggested recipient is the hero who freed them). Dancers and bats are atmospheric features, not additional automatically generated combatants.
+The quartet's sheet music (column 21, row 10) has AC 10 and 5 HP. Destroying it ends the trap and frees the enthralled ballroom dancers. They collapse into dust and whisper thanks. Award the existing +1 Tricks-or-Treats roll (record the bonus separately; suggested recipient is the hero who freed them). Dancers and bats are atmospheric features, not additional automatically generated combatants.
 
 > *Read aloud:* The last note shivers through the room. The dancers stop, their faces briefly clear, and one whispers, "Thank you." They collapse into dust. The hostess rises. "You have ruined my ball."
 >
@@ -120,12 +120,12 @@ The quartet's sheet music (column 22, row 10) has AC 10 and 5 HP. Destroying it 
 
 ### 5. Combat
 
-Roll initiative when hostilities begin (apply any earned advantage). Place the D4 quantity of Vampires on the map, each using the level-gated [[Vampire]] profile. Good squares: the throne (column 13, row 7); the head of the banquet table (column 18, row 16); the east nook (column 26, row 20). At least one must be in plain sight.
+Roll initiative when hostilities begin (apply any earned advantage). Place the D4 quantity of Vampires on the map, each using the level-gated [[Vampire]] profile. Good squares: the throne (column 13, row 7); the head of the banquet table (column 17, row 13); the east nook (column 24, row 19). At least one must be in plain sight.
 
 - Use movement, Bite and unlocked Charm (L3+) to isolate a target; respect the scaled attack count and repeat-save conditions.
 - Radiant damage or holy water suppresses her Regeneration as described in her monster entry. Regeneration unlocks at L5 (L HP per turn), increases to 2L at L19, independently of party size.
 - Misty Escape unlocks at L14. If a Vampire reaches 0 HP and can turn to mist, resolve its retreat and designated resting coffin before the lair counts as cleared. Lower-level Vampires are defeated at 0 HP. Designate resting places before combat.
-- Use the selected twist below. For Dawn Draught, mark the sunlight square/area before combat (no window is drawn: choose a square on an outer wall, for example column 23, row 8 in the ballroom); describe the beam and apply its H d6 radiant push effect.
+- Use the selected twist below. For Dawn Draught, mark the sunlight square/area before combat (no window is drawn: choose a square on an outer wall, for example column 22, row 6 in the ballroom); describe the beam and apply its H d6 radiant push effect.
 - Roleplay beat: she becomes furious if her gown is stained during combat.
 
 > *Read aloud:* The hostess bares her fangs. Wings beat in the darkness, and the candles flicker. "If you refuse to be my guests, then you shall become my feast!"
@@ -136,11 +136,11 @@ Roll initiative when hostilities begin (apply any earned advantage). Place the D
 
 ### 6. Defeat and Essence of Corruption
 
-The Essence is trapped in the big carved coffin in the north-west coffin chamber, the stone slab at columns 4–7, rows 4–10. Inside is a goblet filling with a dark liquid that moves against the tilt of the cup.
+The Essence is trapped in the big carved coffin in the north-west coffin chamber, the big carved coffin at columns 5–7, rows 4–9. Inside is a goblet filling with a dark liquid that moves against the tilt of the cup.
 
 - **Release:** a hero beside the coffin spends an action and lifts the coffin lid. If it resists, ask for an easy Athletics check (10 + floor(L/4)); on a failure the lid stays shut and they can try again.
 - Heroes can do this at any time during the visit, before, during or after the fight. The coffin chamber lies behind two hidden doors (step 3).
-- Nobody leaves until all the Vampires are cleared, including any applicable Misty Escape: a hero who goes through an exit door earlier is returned to the nearest open square just inside it (columns 17–19, row 33 for the south door; column 3, rows 18–20 for the west door; column 33, rows 18–20 for the east door; columns 16–20, row 3 for the north stair). The DM can lift the seal.
+- Nobody leaves until all the Vampires are cleared, including any applicable Misty Escape: a hero who goes through an exit door earlier is returned to the nearest open square just inside it (columns 16–18, row 32 for the south door; column 2, rows 17–18 for the west door; column 32, rows 17–18 for the east door; columns 16–18, row 3 for the north stair). The DM can lift the seal.
 
 When the last Vampire falls:
 
@@ -154,9 +154,9 @@ Ask who takes the Essence. The collector may voluntarily absorb it without a rol
 
 ### 7. Clue and return
 
-Give the next clue in [[Storyline]] only when a new unique bottled type advances progress, not by numbered door or raw clear count. The letter-lined coffin (columns 4–7, rows 4–10) is the default clue location. It lies behind two hidden doors: if the heroes have not found the way in, deliver the earned clue at reunion instead. For clue four use the dying words "Trick or treat..." and the dated candy bag; do not use those words on earlier clears. For clue five use the note in the hall clock as specified in the storyline. Ensure the appropriate clue can be found without a mandatory successful check blocking campaign progress.
+Give the next clue in [[Storyline]] only when a new unique bottled type advances progress, not by numbered door or raw clear count. The letter-lined coffin (columns 5–7, rows 4–9) is the default clue location. It lies behind two hidden doors: if the heroes have not found the way in, deliver the earned clue at reunion instead. For clue four use the dying words "Trick or treat..." and the dated candy bag; do not use those words on earlier clears. For clue five use the note in the hall clock as specified in the storyline. Ensure the appropriate clue can be found without a mandatory successful check blocking campaign progress.
 
-The return doorway appears at the south end of the passage, columns 17–19, row 34. It stays sealed until every Vampire falls (step 6).
+The return doorway appears at the south end of the passage, columns 16–18, row 32. It stays sealed until every Vampire falls (step 6).
 
 > *Read aloud:* A stained-glass doorway appears at the end of the passage. Beyond it waits the entrance hall. Behind you a single violin note sounds. One of the fallen dancers turns her head and smiles.
 >
@@ -168,24 +168,24 @@ Return to [[00 Start]]. Award one Essence per cleared roll and one level to ever
 
 - **Repeat visit:** Vampires return scarred and remember the heroes. Recalculate L at the next expedition. Roll fresh D4 quantities; no automatic elite minions or extra attacks. Reroll twist; if the same effect repeats, advance to the next distinct effect, wrapping to the first. Old Blood Waltz remains, grant advantage on its check; add a hard trap.
 - **Suggested repeat-only hard trap — Coffin Grasp:** as a hero opens the resting coffin, spectral hands reach out; Dexterity save vs hard DC (14 + floor(L/2)), H d10 necrotic on failure, half on success. Telegraphed by scratching inside the coffin. No extra condition.
-- **Matching split rolls:** groups enter from different accessible sides (the south passage; the west door at column 2, rows 18–20; the east door at column 34, rows 18–20; the north stair at columns 16–20, row 2) and fight the combined D4 Vampire quantities. Each group rolls its own twist; apply identical effects once. No extra attack or group-size HP modifier. Award one Essence per roll. Clues and levels advance only per new unique bottled type; the clock advances 30 minutes per completed expedition round after all groups return.
+- **Matching split rolls:** groups enter from different accessible sides (the south passage; the west door at column 2, rows 17–18; the east door at column 32, rows 17–18; the north stair at columns 16–18, row 2) and fight the combined D4 Vampire quantities. Each group rolls its own twist; apply identical effects once. No extra attack or group-size HP modifier. Award one Essence per roll. Clues and levels advance only per new unique bottled type; the clock advances 30 minutes per completed expedition round after all groups return.
 - **Different split rolls:** alternate groups every 15–20 minutes, ending on a cliffhanger. Reunite in the hall when the groups finish.
 
-## Original map — tactical staging
+## Map — tactical staging
 
 **Encounter identity:** Interrupt the ball, then corner the Vampire.
 
-North is the top of the original map. Place props and monsters on reachable grid squares; solid terrain blocks movement, and cover applies when it obstructs an attack. Printed scenery is not an extra combatant. These staging notes use the existing scaling, traps, twists, repeat rules, clue milestones and Essence awards, not additional mandatory checks or damage. Preserve the original map, dimensions and assets.
+North is the top of the map. Place props and monsters on reachable grid squares; solid terrain blocks movement, and cover applies when it obstructs an attack. Printed scenery is not an extra combatant. These staging notes use the existing scaling, traps, twists, repeat rules, clue milestones and Essence awards, not additional mandatory checks or damage.
 
 | Visible feature | DM staging and interaction |
 |---|---|
-| Central banquet table and chairs (columns 16–20, rows 16–24) | Half cover when they obstruct an attack; goblets and guests are placed props. |
-| Northern circular chamber (columns 13–23, rows 3–11) | Existing Blood Waltz boundary (the ring, columns 15–21, rows 3–10); the ballroom has no side-room opening, so place quartet and sheet music inside it at columns 22–23, row 10, reachable from the hall steps. |
-| North-west coffin-shaped furnishing (columns 4–7, rows 4–10) | Designated resting coffin, clue and repeat Coffin Grasp. The coffin also holds the Essence (step 6). North-east long furnishings (columns 25–27, rows 3–11 and columns 30–32, rows 4–10) can stage additional coffins. |
+| Central banquet table and chairs (columns 16–18, rows 14–21) | Half cover when they obstruct an attack; goblets and guests are placed props. |
+| Round ballroom (columns 12–22, rows 2–11) | Blood Waltz boundary (the ring, columns 14–20, rows 3–10); the ballroom has no side-room opening, so place quartet and sheet music inside it at columns 20–21, row 10, reachable from the hall steps. |
+| North-west carved coffin (columns 5–7, rows 4–9) | Designated resting coffin, clue and repeat Coffin Grasp. The coffin also holds the Essence (step 6). The ribbed slab (columns 24–25, rows 3–9) and the canopied casket (columns 29–30, rows 6–9) can stage additional coffins. |
 | Side chambers and columns | Use visible passages and walls; do not treat patterned side rooms as extra dance floor. Six chambers open only by their hidden doors; see step 3. |
-| Southern aisle (columns 17–19, rows 27–34) | Entry and post-victory portal. |
+| Southern aisle (columns 16–18, rows 26–32) | Entry and post-victory portal. |
 
-**Run at the table:** Stage the rolled Vampires near the ballroom and banquet; at least one is initially accessible. Players can investigate the quartet, disrupt sheet music, approach the coffin or fight directly. Dawn Draught beam is a marked prop zone only when selected. Essence goblet in the north-west coffin (columns 4–7, rows 4–10), released at any time; clue at designated coffin only when earned; the south passage returns once every Vampire falls.
+**Run at the table:** Stage the rolled Vampires near the ballroom and banquet; at least one is initially accessible. Players can investigate the quartet, disrupt sheet music, approach the coffin or fight directly. Dawn Draught beam is a marked prop zone only when selected. Essence goblet in the north-west coffin (columns 5–7, rows 4–9), released at any time; clue at designated coffin only when earned; the south passage returns once every Vampire falls.
 
 ## Encounter setup
 
@@ -202,14 +202,17 @@ Build it with [[Vampire]] and [[Dynamic Monster Profiles]].
 | 5–6 | **Dawn draught:** a cracked window lets in a sliver of moonlight-turned-sunlight. Any creature pushed into it takes H d6 radiant. |
 
 Size: 34 x 34 squares
+Essence: columns 5–7, rows 4–9, behind a hidden door
+Windows: 0
+Terrain: Blood Waltz, column 18, row 7, hazard
 
 ## Tokens on this page
 
 | Token | Represents | Layer | GM notes |
 |---|---|---|---|
 | Throne | The hostess's throne | objects | Column 13, row 7. |
-| Quartet | Quartet and sheet music | objects | Columns 22–23, row 10. Sheet music AC 10, 5 HP. |
-| Candlestick | Banquet candle over the riddle | objects | Column 18, row 20. |
+| Quartet | Quartet and sheet music | objects | Columns 20–21, row 10. Sheet music AC 10, 5 HP. |
+| Candlestick | Banquet candle over the riddle | objects | Column 17, row 17. |
 
 Use [[Dungeon Master's Guide]] for death, recall and resurrection; a failed expedition grants no unearned Essence and the shared round still advances once.
 
