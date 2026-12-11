@@ -108,9 +108,9 @@ Candidates, not room assignments. Individual creatures don't scale with party si
 | The Unforgiven | 2R | 2R | 2R + 1N | 24 + 10L / same / 33 + 14L |
 | The Frozen Watch | 1E + 1R | 1E + 1R | 2R + 1E | 26 + 10L / same / 38 + 15L |
 | Combined high threat | 1N + 1E + 1R | same | 2N + 1E + 1R | 35 + 14L / same / 44 + 18L |
-| Crysalith | Guardian, pending | | | |
+| Crysalith | Guardian alone, see [[Crysalith, the Heartless]] | | | |
 
-High-threat totals (3–4 / 5 heroes): L1 49 / 62, L5 105 / 134, L10 175 / 224, L11 189 / 242, L15 245 / 314, L17 273 / 350, L20 315 / 404. Three heroes across districts: L1 Spirit 43, Air 42, Fire 48, Earth 52, Water 49; L20 290, 270, 314, 318, 315. Slightly above Fire and below Earth in raw HP; Water's difference is movement interaction, not toughness. The full Water balance review is below; [[Crysalith, the Heartless]] follows as MON-20.
+High-threat totals (3–4 / 5 heroes): L1 49 / 62, L5 105 / 134, L10 175 / 224, L11 189 / 242, L15 245 / 314, L17 273 / 350, L20 315 / 404. Three heroes across districts: L1 Spirit 43, Air 42, Fire 48, Earth 52, Water 49; L20 290, 270, 314, 318, 315. Slightly above Fire and below Earth in raw HP; Water's difference is movement interaction, not toughness. The full Water balance review is below; [[Crysalith, the Heartless]] (MON-20, established 2026-12-10) completes the district.
 
 **Key risk.** Not Poisoned Affection alone but restricted approach plus reduced speed, difficult terrain and pursuit together: a hero may have movement left but no legal route that doesn't approach the paired companion, and ice can make the remaining route impractical. Maps must keep reassurance and alternative approaches reachable.
 
