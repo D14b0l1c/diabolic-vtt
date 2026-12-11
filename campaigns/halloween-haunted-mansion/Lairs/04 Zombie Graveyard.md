@@ -35,6 +35,10 @@ audience: dm
 - Do: work out the DCs. Open Graves Perception DC 14 + floor(L/2); escape Strength DC 12 + floor(L/3); bell Athletics DC 10 + floor(L/4).
 - Do: place the bell token and choose the hidden pit squares (steps 3 and 4). The heart is in the north-east sarcophagus (step 6).
 
+> *Optional portal transition:* The Devil's Die settles on five. The carved face decays before your eyes, releasing a low groan. Cold rain splashes across the entrance hall; a funeral bell tolls beyond the doorway. Alistair warns, “The dead are particularly persistent here, honored guests. Watch where you step.”
+
+Within the existing trust-dependent hint allowance, Alistair may say: “Even the dead recognize the sound of a funeral bell” (bell); “Disturbed earth is rarely a safe place to stand” (Open Graves); “Do not mistake a fallen creature for a defeated one” (Fortitude); or “Some of these creatures remember more than they understand” (costume interaction). No additional hint allowance.
+
 ### Read aloud
 
 Read this as the heroes climb the south steps.
@@ -48,7 +52,7 @@ Picture check: the map shows the graveyard at night in the rain; the room setup 
 ### 2. Reveal the map and place the heroes
 
 - Do: show the map. Place the heroes at columns 11–14, rows 20–22, on and above the south steps.
-- Say: the rusted gate behind them (columns 11–14, row 23) is shut but not locked. It is the way back.
+- Say: the rusted gate behind them (columns 11–14, row 23) is shut but not locked. It is the way back. The gate and alternate openings are physically unlocked but supernaturally sealed against departure until every Zombie is defeated (step 6).
 - The graveyard, so you can answer questions. The ground in play is columns 2–23, rows 3–23; the rest is the outer wall.
 
 | Place | Columns, rows | What it is |
@@ -74,6 +78,12 @@ Picture check: the map shows the graveyard at night in the rain; the room setup 
 - Do: stage the rolled Zombies in the tomb and headstone lanes. Good squares: column 12, row 14 (central grave); column 18, row 7 (by the old plot); column 6, row 7 (terrace); column 18, row 20 (by the south-east sarcophagus). Keep an approach to the bell and a bypass around marked grave hazards.
 - Players may: look around, read headstones, head for the bell, or attack.
 
+> *Optional expanded arrival:* You climb into a rain-soaked graveyard. Lightning illuminates leaning headstones, broken monuments and open stone coffins. Water collects between paving stones, and disturbed earth surrounds several graves. On a raised stone platform, a funeral bell hangs beside two ancient coffins. Something moves between the headstones. A low groan answers another. The graveyard is not empty.
+>
+> *Turn it down:* Rain falls over old monuments as figures move quietly in the mist.
+
+The grasping hand in the original opening is atmosphere unless an actual Open Graves trigger occurs. Allow observation and route selection under the existing initiative procedure. For merged encounters exceeding four Zombies, place the remaining rolled creatures on distinct reachable squares among the tombs and headstone lanes, avoiding solid scenery and arrival squares. Keep an approach to the bell and a bypass around hazards. Retain every rolled creature at full individual HP.
+
 ### 3. Exploration: the bell and the costumes
 
 - **Funeral Bell:** drawn on the map in a stone frame at columns 8–9, rows 5–6, at the top of the mausoleum stair: place its token at column 9, row 7, just below it.
@@ -83,6 +93,39 @@ Picture check: the map shows the graveyard at night in the rain; the room setup 
   - Players may: a hero may use an action to distract it by mimicking a toy robot or offering a harmless costume prop; medium Deception or Performance check.
   - Resolve: success gives that Zombie disadvantage on its next attack before the end of its next turn. One successful distraction per encounter. No mandatory clue or reward.
 - **Inscriptions:** the mausoleum and crypt inscriptions are on the two terrace coffins (columns 4–7, rows 4–7). See step 7 for what they may say.
+
+#### Optional environmental investigations
+
+Describe obvious features freely. Easy DC = 10 + floor(L/4); medium DC = 12 + floor(L/3); hard DC = 14 + floor(L/2). Failed optional checks yield no additional information, not automatic damage or combat; actual trap and initiative triggers still apply. Do not reveal future ordered campaign clues.
+
+| Feature | Optional check | Discovery |
+|---|---|---|
+| Leaning headstones | Intelligence (Investigation), easy | Weathered, deteriorating stone. |
+| Central grave | Wisdom (Survival), medium | Evidence of recently disturbed earth; not automatic pit detection. |
+| Mausoleum | Intelligence (History), easy | An old ceremonial burial area. |
+| Funeral Bell | Intelligence (Religion), medium | A supernatural connection to the undead; not an activation. |
+| Old burial plot | Intelligence (Investigation), easy | Worn, largely unreadable inscriptions. |
+| Northeast sarcophagus | Wisdom (Perception), medium | A faint heartbeat beneath the lid. |
+| Eastern hollow | Intelligence (Religion or Investigation), easy | Ceremonial symbolism on the circular carved stone; no portal or additional Essence. |
+| Open grave frame | Existing hard Wisdom (Perception) | Detect an actual concealed pit at its searched location; no duplicate check. |
+| Southeast sarcophagus | Intelligence (Investigation), easy | Signs of previous disturbance. |
+| Southwest enclosure | Intelligence (Investigation), easy | Identify the protected burial plot and its existing access route. |
+| Rusted gate | Intelligence (Arcana), medium | Recognize the supernatural exit seal. |
+| Zombie remains | Intelligence (Religion), medium | Recall applicable defenses in the campaign profile. |
+
+#### Funeral Bell and raised mausoleum
+
+> A weathered rope hangs from the bronze bell. As the undead approach, several briefly turn their heads toward it. Something about the sound seems familiar to them.
+
+The normal route to the raised terrace is its diagonal staircase. Heroes may guard the stairs, use applicable cover, protect a bell-ringer, or inspect the two terrace coffins. The southwest enclosure also offers positioning and applicable cover from its existing walls and obstacles, but neither area grants automatic high-ground advantage, invulnerability or a safe rest.
+
+Use the existing action and easy Strength (Athletics) check to ring the bell. Failed attempts do not consume the single successful activation; after success additional ringing has no mechanical effect. Adjudicate legitimate magical or remote interaction by the ability's actual capabilities without automatically waiving the existing activation requirements. Track each affected Zombie: all currently active Zombies are incapacitated and have speed 0 until the end of their respective next turns. Concealed/inactive creatures are not automatically affected. This gives heroes a chance to reposition, attack, assist companions or investigate the Essence coffin, not an automatic victory. It does not release environmental grave restraint. The separate round-three twist cannot move a frozen Zombie.
+
+#### The forgotten costumes
+
+> Fragments of painted cardboard hang from one figure. A broken square helmet suggests a homemade robot costume. The creature tilts its head, then continues toward you.
+
+Assign the costume to one already rolled Zombie at the designated central square (column 12, row 15), replacing its ordinary placement rather than adding a creature. If that Zombie is concealed by Fresh Graves, respect the twist's starting position and reveal the costume when it emerges. Zombies understand languages known in life but cannot speak; use posture, gestures or familiar repeated movements. Players may speak, imitate the robot or present a harmless costume prop. Preserve the existing action, medium Deception or Performance check, single successful distraction and disadvantage on its next attack before the end of its next turn. Other roleplay is atmospheric, not an additional mechanical distraction. Do not disclose the former identity or later clues.
 
 ### 4. Open Graves (hard trap)
 
@@ -94,6 +137,12 @@ Picture check: the map shows the graveyard at night in the rain; the room setup 
 - Marked loose soil (the central grave and the open grave frame) is difficult terrain. Mud is difficult terrain everywhere only with the Rain of rot twist.
 - Avoid extra trap checks for every square.
 
+#### Telegraph and rescue
+
+> Disturbed soil shifts despite the rain. Something like a pale hand briefly appears between the clumps of earth.
+
+Point out the visible dark pit and signs of disturbed grave ground, not every concealed square. Keep the existing hard Perception detection and marked hazard locations. Heroes can bypass detected pits, jump using ordinary movement rules, or assist with a rope or another legitimate method under ordinary adjudication. On falling in, apply H d6 bludgeoning and restrained as written. At the start of each trapped hero's turn they may attempt the existing medium Strength escape check; failure deals H d6 bludgeoning. An adjacent ally may spend an action attempting the same check. Ringing the bell can create a rescue opportunity but does not automatically release the trap's grasping hands. Those hands are environmental effects, not additional Zombies. Avoid repeated checks for every square; marked loose soil remains difficult terrain, with general mud difficult terrain only under Rain of Rot.
+
 ### 5. Combat
 
 - Do: roll initiative when a Zombie reaches a hero or a hero attacks.
@@ -103,6 +152,22 @@ Picture check: the map shows the graveyard at night in the rain; the room setup 
 - Twists: apply the rolled twist from the encounter setup.
   - Fresh graves: the one concealed, already rolled Zombie starts in the north-east sarcophagus (columns 20–21, row 5) or the south-east sarcophagus (columns 20–21, rows 18–19).
   - The bell: a Zombie frozen by the bell cannot move, including during the bell twist.
+
+#### Relentless undead tactics
+
+Use [[Zombie]], including its unique HP = 20 + 12L and AC = 8 + floor(L/3), not the generic monster HP/AC formulas. Apply shared Tricks after scaling; no party-size discount. The base speed is 20 ft. Zombies advance persistently through reachable headstone lanes, approach nearby living heroes and crowd the foot of the mausoleum stair as written. They may occupy different lanes without sophisticated coordinated flanking or automatic knowledge of the weakest hero. Use ordinary movement and applicable cover; no passage through solid monuments. Describe injured Zombies continuing to advance until genuinely defeated.
+
+At L1 use Slam, Bite, Undead Fortitude and Undead Nature. From L2 Relentless Hunger may prioritize incapacitated living creatures within 30 ft. not behind total cover, using normal movement and actions; no automatic attacks or death-save exceptions. From L3 Graveyard Grasp uses the existing grapple contest. Multiattack unlocks at L5, necrotic resistance at L6, Suffering Burst at L7. At higher levels apply only the unlocked crawling, infection, grapple damage, Unearthed, summoned ally and legendary abilities within their costs, range and encounter limits. Do not add automatic minions; Rising Dead at L15+ retains its existing capped summoned ally and no Essence reward.
+
+**Undead Fortitude:** When damage reduces a Zombie to 0 HP, radiant damage or a critical hit bypasses Fortitude without spending an attempt. Otherwise, if an attempt remains, use the existing Constitution save DC 5 + damage taken; success leaves 1 HP, failure means defeat. Track attempts per Zombie: one at L1–16, two at L17–19, three at L20. On success narrate fingers moving and the fallen creature pulling itself upright. At L7+ a critical hit may trigger the existing once-per-encounter Suffering Burst even if the Zombie is destroyed; resolve it separately.
+
+**Defenses and infection:** Poison damage immunity and immunity to charmed, exhaustion, frightened and poisoned apply from L1; necrotic resistance from L6 and paralysis immunity from L10. Do not add fire vulnerability, headshot instant kills or permanent infection. Zombie Rot begins at L10 and temporarily prevents healing after its existing failed Constitution save, subject to the profile's duration, repeat saves and removal conditions. Greater Zombie Rot at L19 adds its existing extended duration and necrotic damage. Neither transforms heroes into Zombies.
+
+#### Twist presentation
+
+- **1–2, Rain of rot:** Rain intensifies and mud covers the ground. Apply existing difficult terrain everywhere and the scaled Dexterity save when a creature Dashes through mud, falling prone at the end of its movement on failure. Apply to creatures including Zombies as written; no extra damage.
+- **3–4, Fresh graves:** Telegraph scratching or shifting stone without disclosing the exact concealed position prematurely. Conceal one already rolled Zombie in one of the designated sarcophagi, even if it is the only rolled creature. Do not generate a replacement visible enemy. At the start of its first turn it emerges into an accessible adjacent square; randomly select an adjacent hero for the existing scaled Dexterity save or grapple (escape scaled DC). If no hero is adjacent, there is no eligible grapple target. Opening the coffin can reveal the creature's presence, but does not grant it an early twist activation or extra attack.
+- **5–6, The bell:** The bell moves of its own accord just before its established start-of-round-three activation. Each active Zombie may move up to its speed toward the nearest living hero, with ordinary opportunity attacks and movement restrictions. No additional attacks. Track this separately from the player-activated bell: a frozen Zombie has speed 0 and cannot move under the twist.
 
 ### 6. Defeat and Essence of Suffering
 
@@ -114,11 +179,27 @@ The Essence is trapped in the north-east stone coffin under its slab lid, column
 
 Award one Essence of Suffering per successful committed group roll, never per monster. Resolve containment at reunion (see [[Essence]]).
 
+#### Discover the gray heart
+
+Describe rainwater running down the northeastern sarcophagus and a rhythmic sound beneath its lid. Spend the existing action beside it and resolve the easy Athletics check to shift the slab; failure allows another attempt.
+
+> *On release:* The heavy slab shifts aside. Inside lies a gray heart that continues beating despite its lifeless appearance. A faint greenish light pulses with each beat. This is the Essence of Suffering.
+
+The heart remains in its designated coffin even if Fresh Graves conceals a Zombie there. Releasing it before, during or after combat is permitted, but early release is not victory. Ensure every Zombie is defeated and the Essence released before a successful reward. Award one Essence per successful committed group roll, not per monster. At reunion resolve the existing DC 15 Wisdom containment save or voluntary absorption, retaining advantage on death saving throws, the faint sickly aura and all existing corruption and duplicate rules.
+
 ### 7. Clue and return
 
 - Clues: the mausoleum and crypt inscriptions (terrace coffins, columns 4–7, rows 4–7) are potential delivery locations for the next ordered clue only. Keep identifiable children's names, dates, Drevan names and the 1952 candy bag hidden until the applicable [[Storyline]] milestone. A newly achieved highest unique bottled milestone grants the next clue without a mandatory check. Do not imply extra canon from the concealed inscriptions.
 - Exit: a rusted gate opens toward the mansion: the south gate, columns 11–14, row 23. It stays sealed until every Zombie falls (step 6). Digging sounds from inside a grave; a headstone briefly bears a hero's name.
 - Do: return to [[00 Start]] and follow [[Dungeon Master's Guide]] for reunion, rewards and the clock.
+
+> *On final defeat:* The final undead figure collapses among the headstones. Its hands stop moving. Rain weakens and distant groans fall silent. The rusted gate opens onto the familiar entrance hall. As you prepare to leave, a nearby headstone briefly bears your own name. When you look again, the inscription is gone.
+
+Preserve the digging sounds and hero-name cliffhanger. Deliver only the earned ordered clue at the terrace coffins without another mandatory investigation; use the established reunion fallback if the milestone is confirmed after returning.
+
+> *Alistair on return:* “Suffering is a curious thing, honored guests. Some endure it. Others become defined by it. I would be cautious about carrying too much of it within yourselves.”
+
+Reconcile the existing Essence, clues, candy, advancement, resurrection and eligible rests in the established reunion order; close the shared expedition round once.
 
 ### 8. Repeat and simultaneous visits
 
@@ -126,6 +207,12 @@ Award one Essence of Suffering per successful committed group roll, never per mo
 - **Repeat visits:** roll fresh quantities; a repeated twist effect advances to the next distinct effect, wrapping to the first. Familiar trap checks have advantage. The graves rearrange and costumes deteriorate further.
 - **Repeat-only hard trap — shifting headstone:** add a telegraphed hard trap: a shifting headstone tips when approached (Dexterity save DC 14 + floor(L/2), H d10 bludgeoning, half on success; once). Use the leaning stone at column 8, row 11.
 - No bonus attacks or elite minions. Follow [[Dungeon Master's Guide]] for death, reunion, milestone rewards and the shared 30-minute clock.
+
+#### Repeat-visit presentation
+
+> The rusted gate and bell are familiar, but the graveyard seems more neglected. Costumes hang in torn fragments, fresh-looking cracks mark the headstones, and somewhere beneath the ground you hear digging.
+
+Keep the apparent rearrangement atmospheric; preserve original obstacle positions. **The Weight of the Dead** is the thematic name for the existing repeat-only shifting headstone, not a second trap. Mark the leaning stone at column 8, row 11. Telegraph crumbling earth and a deep grinding sound. The first hero entering a square adjacent to the armed headstone triggers the existing hard Dexterity save (DC 14 + floor(L/2)), H d10 bludgeoning on failure, half on success; once per visit, no additional condition. Heroes may heed the warning and bypass it. Retain fresh quantities, newly locked level, familiar-trap advantage and distinct twist substitution; no additional repeat hazard.
 
 ## Map — tactical staging
 
