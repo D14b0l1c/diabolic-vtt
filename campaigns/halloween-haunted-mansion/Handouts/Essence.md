@@ -180,7 +180,7 @@ Umbraeth Buff:  Charged Malice  – Umbraeth’s attacks deal an additional 3d
 Monster: [[Ghoul]]
 Drawn from the never ending hunger and torment of the ghoul’s existence.
 
-Buff: Immunity to being frightened.
+Buff: Advantage on saving throws against becoming frightened and resistance to necrotic damage.
 
 Visual Effect: Dark circles under eyes, as if haunted by hunger.
 
@@ -200,7 +200,7 @@ Umbraeth Buff:  Master of Deception  – Umbraeth can create up to 3 illusory 
 Monster: [[Scarecrow]]
 Represents fear manifesting in the heart of those who witness its eerie presence.
 
-Buff: Immunity to fear effects.
+Buff: Immunity to the frightened condition and supernatural fear effects.
 
 Visual Effect: Your features become slightly more rigid and lifeless.
 

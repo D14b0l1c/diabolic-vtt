@@ -86,13 +86,15 @@ The original Buff and Visual Effect lines in [[Essence]] remain authoritative. T
 | 11 | Annihilation | Extra 2d6 fire on an attack once/day | Apply to one damaging hit; record spent use. |
 | 12 | Undeath | Poison resistance | Damage resistance only; no poisoned-condition immunity granted. |
 | 13 | Malice | Advantage on Strength checks | Not Strength attacks or saving throws. |
-| 14 | Torment | Immunity to frightened | Normal frightened-condition immunity. |
+| 14 | Torment | Advantage on saves against becoming frightened; necrotic resistance | Advantage on saving throws to avoid or end the frightened condition and normal resistance to necrotic damage; no immunity to fear. |
 | 15 | Trickery | Cast Invisibility once/day | Use 2014 spell rules, including concentration. |
-| 16 | Fear | Immunity to fear effects | Applies to fear effects; does not grant general psychic immunity. |
+| 16 | Fear | Immunity to the frightened condition and supernatural fear effects | The hero cannot become frightened and is immune to supernatural effects whose primary purpose is to instill fear, including Umbraeth's Fearful Gaze; no general psychic immunity or immunity to unrelated magical effects. |
 | 17 | Deception | Proficiency in Deception if absent | No extra expertise if already proficient. |
 | 18 | Mischief | Advantage on Sleight of Hand | Normal advantage. |
 | 19 | Harvest | Critical hits deal one extra damage die | Original grants one die, not a full additional damage roll. |
 | 20 | Regeneration | Bonus action, 1d4 HP at start of turns for 1 minute once/day | Only while at least 1 HP; no revival or free activation. |
+
+Torment and Fear together (separated 2026-12-11): a hero who has absorbed both is immune to the frightened condition and supernatural fear effects and resists necrotic damage; Torment's advantage against becoming frightened adds nothing while Fear's immunity applies. Essence numbers, names and Umbraeth powers are unchanged.
 
 ### Proposed defaults for underspecified benefits
 

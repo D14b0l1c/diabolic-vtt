@@ -82,4 +82,4 @@ L = locked highest active hero level (1–20); H = ceil(L/2). D20 14; D4 per gro
 
 ## Essence of Torment
 
-Immunity to being frightened; dark circles under eyes as if haunted by hunger. Original Essence rules unchanged; see [[Essence]]. Playtesting pending.
+Advantage on saving throws against becoming frightened and resistance to necrotic damage; dark circles under eyes as if haunted by hunger. Torment and Fear were separated on 2026-12-11; see [[Essence]]. Playtesting pending.

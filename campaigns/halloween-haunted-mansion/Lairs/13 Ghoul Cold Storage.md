@@ -224,7 +224,7 @@ Beside C11–14 R16–18 spend the existing action and make medium Athletics or 
 
 > The sheet tears away. A frost-covered silver banquet fork lies beneath it. For a moment the whispers cease. This is the Essence of Torment.
 
-Release before, during or after combat; all rolled Ghouls (including resolved Fortitude) and applicable active summoned enemies must be cleared and Essence released for successful reward. One Essence per successful committed group roll. At reunion preserve DC 15 Wisdom containment or voluntary absorption, immunity to frightened and dark circles under eyes; no immunity to paralysis, psychic damage or other emotions. Follow authoritative [[Essence]] rules.
+Release before, during or after combat; all rolled Ghouls (including resolved Fortitude) and applicable active summoned enemies must be cleared and Essence released for successful reward. One Essence per successful committed group roll. At reunion preserve DC 15 Wisdom containment or voluntary absorption, advantage on saving throws against becoming frightened, resistance to necrotic damage and dark circles under eyes; no immunity to fear, paralysis, psychic damage or other emotions. Follow authoritative [[Essence]] rules.
 
 > *On final defeat:* The last Ghoul falls beside the banquet. “Just... one... more...” The dishes fall silent. The frosted northern doorway glows, revealing the familiar entrance hall.
 
