@@ -27,6 +27,8 @@ To summon [[Umbraeth, Lord of Shadows|Umbraeth]], you must gather 5 unique, bott
 - At midnight Umbraeth draws an echo of each of the five unique bottled summoning Essences into himself, not their physical substance. Bottles remain with the heroes; absorbed powers remain active. Each bottle of a summoning type (including a spare) may be smashed as an action during the final fight, permanently destroying that copy and suppressing its associated boss power until the end of Umbraeth's next turn. Consumed Essences and extra copies grant Umbraeth no powers. This does not reverse summoning or change the original five-type selection.
 
 ### 1. Essence of Dread
+![[Essence of Dread.webp|240]]
+
 Monster: [[Banshee]]
 Extracted from the haunting wail that embodies fear.
 
@@ -37,6 +39,8 @@ Visual Effect: Eyes become slightly haunted or hollow.
 Umbraeth Buff:  Aura of Dread  – A 40 foot radius around Umbraeth causes creatures to be Paralyzed with fear if they fail a DC 23 Wisdom saving throw. Creatures within this aura are Frightened, and if they fail 3 saves in a row, they suffer 4d10 psychic damage and become incapacitated for 1 minute.
 
 ### 2. Essence of Corruption
+![[Essence of Corruption.webp|240]]
+
 Monster: [[Vampire]]
 Drawn from the seductive and dark power of the undead.
 
@@ -47,6 +51,8 @@ Visual Effect: Skin becomes unnaturally pale, with dark veins visible.
 Umbraeth Buff:  Corrupting Bite  – Umbraeth’s bite deals 10d6 necrotic damage, and the target's Strength and Dexterity are reduced by 1d4 for 1 minute. Those reduced to 0 in either stat become thralls of Umbraeth.
 
 ### 3. Essence of Frenzy
+![[Essence of Frenzy.webp|240]]
+
 Monster: [[Werewolf]]
 Reflects the primal, uncontrollable rage within the beast.
 
@@ -57,6 +63,8 @@ Visual Effect: Slightly sharper teeth and nails.
 Umbraeth Buff:  Blood Frenzy  – Umbraeth gains advantage on melee attack rolls against creatures that aren’t at full health. Critical hits allow him to regain hit points equal to half the damage dealt.
 
 ### 4. Essence of Decay
+![[Essence of Decay.webp|240]]
+
 Monster: [[Mummy]]
 Symbolizes the rot and decay of those who refuse to rest in death.
 
@@ -67,6 +75,8 @@ Visual Effect: Fingers appear slightly withered or cracked.
 Umbraeth Buff:  Rotting Touch  – Umbraeth’s melee attacks deal an additional 6d8 necrotic damage. Any target hit must succeed on a DC 22 Constitution saving throw or suffer the *Mummy Rot* curse, reducing healing magic effectiveness by half.
 
 ### 5. Essence of Suffering
+![[Essence of Suffering.webp|240]]
+
 Monster: [[Zombie]]
 Reflects the pain and torment of a life prolonged unnaturally.
 
@@ -77,6 +87,8 @@ Visual Effect: A faint, sickly aura surrounds you.
 Umbraeth Buff:  Undying Resilience  – Umbraeth gains resistance to all non magical damage and can make a Constitution saving throw (DC 15) when reduced to 0 hit points to drop to 1 hit point instead, up to 3 times per encounter.
 
 ### 6. Essence of Terror
+![[Essence of Terror.webp|240]]
+
 Monster: [[Ghost]]
 Captured from the unrelenting fear that the spirit brings.
 
@@ -87,6 +99,8 @@ Visual Effect: A ghostly shimmer clings to your shadow.
 Umbraeth Buff:  Spectral Terror  – Umbraeth can phase through solid objects. Once per turn, he can also cause a creature to make a DC 22 Charisma saving throw or be possessed by his spirit for 1 minute.
 
 ### 7. Essence of Witchcraft
+![[Essence of Witchcraft.webp|240]]
+
 Monster: [[Witch]]
 Drawn from the arcane and sinister magic that fuels dark sorcery.
 
@@ -97,6 +111,8 @@ Visual Effect: Eyes sparkle with arcane energy.
 Umbraeth Buff:  Dark Arcana  – Umbraeth can cast spells like *Finger of Death*, *Chain Lightning*, *True Seeing*, and *Disintegrate*. Additionally, he has advantage on all saving throws against magic.
 
 ### 8. Essence of Mortality
+![[Essence of Mortality.webp|240]]
+
 Monster: [[Grim Reaper]]
 Represents the inevitable power of death and the soul's passage.
 
@@ -107,6 +123,8 @@ Visual Effect: A subtle black mist surrounds you.
 Umbraeth Buff:  Reaper’s Scythe  – Umbraeth wields a spectral scythe. Creatures reduced to 0 hit points by it must make a DC 22 Wisdom saving throw or be instantly killed, with their souls trapped by Umbraeth.
 
 ### 9. Essence of Madness
+![[Essence of Madness.webp|240]]
+
 Monster: [[Haunted Doll]]
 Reflects the twisted, fractured mind, instilling terror through innocence warped.
 
@@ -117,6 +135,8 @@ Visual Effect: Eyes occasionally shift unnaturally.
 Umbraeth Buff:  Mind Shatter  – Umbraeth’s presence warps reality. Any creature within 20 feet of him must succeed on a DC 22 Intelligence saving throw or suffer 3d10 psychic damage and become Confused as if affected by the *Confusion* spell.
 
 ### 10. Essence of Despair
+![[Essence of Despair.webp|240]]
+
 Monster: [[Headless Horseman]]
 Symbolizes the endless search for what is lost and the despair it breeds.
 
