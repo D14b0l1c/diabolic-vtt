@@ -21,12 +21,16 @@ Available in the preview (see the [roadmap](#development-roadmap) for what is ve
 - A built-in token maker that works offline.
 - The free SRD 5.1 rules, searchable at the table without internet.
 - Optional Local AI for the DM, and LAN or private-network multiplayer.
+- A DM dashboard to start, resume and create games of any campaign in the library, one game running at a time.
+- Optional protected mode: a DM sign-in and a join code for each player, checked on the server.
+- The Map Builder: grid alignment, lighting and darkness, walls and doors, line of sight and fog of war.
+- Rules engine modules for D&D 5E (2014), used by the builder, the sheets and play.
 
 In development or planned:
 
-- Map Builder: grid alignment, lighting, walls and doors, line of sight, fog of war (in development).
-- Rules engine modules (in development).
-- Campaign Creator with import and export (planned).
+- Map Builder: doors, windows and environmental interactions are still being finished, then the engine's feature scope is frozen (in development).
+- Complete D&D 5E (2014) rules integration (in development).
+- Campaign Creator: a guided wizard and campaign package import and export (planned; **Create** and **Save to library** in the DM dashboard are the start of it).
 
 ## Installation and deployment (Docker)
 
@@ -86,9 +90,9 @@ For LAN, remote and hybrid play, see [Multiplayer networking](#offline-and-onlin
 
 ## Lighting, vision and fog of war
 
-*Status: in development* (Map Builder: grid alignment, lighting, walls and doors, line of sight, fog of war). The DM's lighting and vision controls are in the Map tab described above: the vision switch, **Room lighting**, **Forget what heroes explored here**, **Reveal / Hide an area** and **See the map as** under Play, and **Edit walls and lights** under Build. The [vision engine](docs/vision-engine.md) document covers the underlying module.
+*Status: in the preview; doors, windows and environmental interactions are still being finished.* The DM's lighting and vision controls are in the Map tab described above: the vision switch, **Room lighting**, **Forget what heroes explored here**, **Reveal / Hide an area** and **See the map as** under Play, and **Edit walls and lights** under Build. The [vision engine](docs/vision-engine.md) document covers the underlying module.
 
-Coming next: fog of war.
+Fog of war is in the preview: on a map with vision on, each hero sees only what is lit and in sight, and the tabletop remembers what the heroes have explored in each room (**Forget what heroes explored here** clears it).
 
 ## Tokens
 
@@ -106,7 +110,7 @@ Coming next: fog of war.
 
 The official System Reference Document 5.1 ships with the tabletop (`app/catalogs/srd-5.1/`, CC BY 4.0). Everyone sees the PDF under **Rulebooks**, and **Find** at the top of the menu, in every tab (also the **Find** button above the map, or the `/` key), finds any SRD spell, condition, piece of equipment or magic item by name; the DM can also look up the 317 SRD monsters. No internet needed. The same box finds characters by name (it opens the sheet): players find only their own heroes, their tokens and their own journal (the pins the DM showed them and the clues revealed); the DM finds every sheet, every map (it switches to it), every token on the map on screen (it selects it) and the campaign's guides (they open under Reference).
 
-The server also offers the SRD equipment, spells and feats as option lists, together with a campaign's own entries (an optional `content/rules-catalog.json` in the campaign pack) and entries added at the table. No screen uses these lists yet; the file format and the routes are in [docs/rules-catalog.md](docs/rules-catalog.md).
+The server also offers the SRD equipment, spells and feats as option lists, together with a campaign's own entries (an optional `content/rules-catalog.json` in the campaign pack) and entries added at the table. The character builder takes its equipment, spell and feat choices from these lists; the file format and the routes are in [docs/rules-catalog.md](docs/rules-catalog.md).
 
 ### Rules engine modules
 
@@ -223,7 +227,7 @@ Explore the [Halloween Haunted Mansion campaign](campaigns/halloween-haunted-man
 
 Christmas is approaching, but Santa has vanished. In a snow-covered village far from home, an elderly elf has spent the last of his magic calling adventurers from different realms to help: the village's magic is fading, and Christmas is in danger. The heroes soon discover that they are trapped within Winter Wonderland, and must find a way out.
 
-**Status:** not yet playable in the VTT. Planning notes and a draft spoiler-free Player's Guide exist; the pack will be built after the Halloween showcase and Campaign Creator are complete.
+**Status:** In active campaign development; not yet playable in the VTT. The campaign vault now contains the expanded storyline and final chapters, DM procedures, player guidance, character and monster definitions, relic and knowledge progression mechanics, village and location concepts, and original campaign artwork and tokens. Runtime integration, battle map configuration, encounter setup and multiplayer acceptance testing will begin after the Campaign Creator and the required reusable VTT engine capabilities are complete.
 
 **Themes:** exploration, investigation and cooperation, with curiosity and learning rewarded as well as combat. Knowledge is an extra path of advancement: any character can discover and study manuscripts, regardless of race, class or background. Rules: D&D 5e (2014).
 
@@ -234,11 +238,11 @@ Christmas is approaching, but Santa has vanished. In a snow-covered village far 
 
 - [x] v0.1.0: Halloween Haunted Mansion content pack
 - [x] Diabolic VTT app (preview): maps, tokens, uploads, 5E sheets, dice, initiative, journals
-- [ ] Map Builder: grid alignment, lighting, walls and doors, line of sight, fog of war (in development)
+- [ ] Map Builder: grid alignment, lighting, walls and doors, line of sight and fog of war are in the preview; doors, windows and environmental interactions are being finished (in development)
 - [x] `docker compose --profile halloween up -d` → play at `http://<host>:30001`
-- [ ] Halloween Haunted Mansion as the first fully configured showcase campaign: all 21 maps set up with the Map Builder
+- [ ] Halloween Haunted Mansion as the first fully configured showcase campaign: all 21 maps have been redrawn and configured with the Map Builder. Automated room-setup tests pass; multiplayer browser revalidation and final map approval remain pending.
 - [ ] Campaign Creator with import and export
-- [ ] Next campaign pack: 🎄 Winter Wonderland: A Not So Silent Night (planning notes in `campaigns/winter-wonderland/`; built after the Halloween showcase and Campaign Creator are complete)
+- [ ] Next campaign pack: Winter Wonderland: A Not So Silent Night: campaign writing, rules, monster definitions and artwork are in active development under campaigns/winter-wonderland/; playable VTT integration is planned for Phase 15, following completion of the core platform and Campaign Creator.
 - [ ] More campaign packs
 
 The path to 1.0 runs in fifteen phases: VTT engine, shared UI, DM UI, Player UI, Halloween maps, Halloween campaign and guided walkthrough, APIs, the DM and player local AI assistants, Campaign Creator, system integration, testing, documentation and deployment, release, then the Christmas campaign. The checklist is in the [roadmap](docs/roadmap.md).

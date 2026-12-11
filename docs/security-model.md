@@ -8,7 +8,9 @@ Diabolic VTT runs in one of two modes, chosen when the server starts with the `A
 | **Protected** | `protected` | any network where somebody you did not invite could reach the server | everybody signs in; every request is checked on the server |
 
 Trusted-table mode is exactly how the game has always worked. Existing games, saves, links and screens are unchanged by
-this feature; nothing new is written to the data folder. Turn protected mode on only when the game can be reached by
+this feature; nothing new is written to the data folder. A game started from the [DM dashboard](dm-dashboard.md) adds two
+checks of its own in trusted-table mode: a player joins with that game's join code, and the DM with that game's DM key (or
+`DM_PASSPHRASE`). Turn protected mode on only when the game can be reached by
 people who are not at the table.
 
 ## Turning protected mode on
@@ -48,12 +50,13 @@ To go back to the trusted table, remove `AUTH_MODE` (or set it to `trusted`) and
 | Boundary | Trusted table | Protected |
 |---|---|---|
 | Network | the private network (LAN or an overlay such as Tailscale or ZeroTier) is the boundary | the network is not trusted; the server is |
-| Who is the DM | the screen that asks (or gives `DM_PASSPHRASE` when set) | the DM's signed-in session only |
-| Who a player is | the name the screen types | the name of the signed-in session (the DM made their join code) |
+| Who is the DM | the screen that asks (or gives `DM_PASSPHRASE` when set); in a game started from the DM dashboard, the screen with that game's DM key or the passphrase | the DM's signed-in session only, which is the DM of every game |
+| Who a player is | the name the screen types; in a game started from the DM dashboard, only with that game's join code | the name of the signed-in session (the DM made their join code); no game join code is asked for |
 | Hero ownership | the honor system: any player may change any hero | a player changes only their own heroes and their heroes' companions |
 | Campaign files | anybody who can reach the server | players: the pictures (maps, tokens, monsters, the cover, uploaded maps and token pictures) and `content/Player Guide/`; every other campaign file (lair, monster, villain and NPC notes, `content/DM Secrets/`, room setups) and the monster profiles: the DM only |
 | Rulebooks (`/books/`) | anybody who can reach the server | the DM only, unless `AUTH_PLAYER_BOOKS=1` |
 | Saved game, backups, room setups, local AI | the DM's screen (connection) | the DM's session |
+| DM dashboard: the campaign library, the list of games, Start, Create, Resume, Save to library | `DM_PASSPHRASE` when set, otherwise anybody; resuming a game or saving from it needs that game's DM key or the passphrase ([permissions](dm-dashboard.md#permissions)) | the DM's session (the dashboard routes are not in the authorization table, so they are the DM's) |
 | The page itself, health, version, API description | open | open (so the sign-in screen can load) |
 
 ## Threat model
@@ -75,6 +78,7 @@ What protected mode is built to stop, and how:
 | A departed player | the DM resets or removes their code, or ends their sessions; their open screens are closed at once |
 | A mistyped setting | the server will not start |
 | A new route added without a check | any `/api/` path not in the authorization table is the DM's by default, and `authorization-matrix.test.js` reads `server.js` for routes |
+| In trusted-table mode, a player joining a dashboard game without being given its code, or a screen claiming to be its DM | the game's join code (wrong codes limited to 20 per address in ten minutes) and the game's DM key (144 random bits, only its hash stored); see the [DM dashboard](dm-dashboard.md#permissions) |
 
 What it does **not** do:
 
@@ -137,4 +141,5 @@ What it does **not** do:
 | Sign-in on the join screen | `app/client/app.js`, `app/client/index.html` |
 | The DM's Sign-ins panel | `app/client/sign-ins.js` |
 | API | [api.md](api.md) (*Sign-in*), `app/openapi.json` (`sessionCookie`, `bearerSession`) |
-| Tests | `authentication`, `authorization-matrix`, `session-security`, `sse-authorization`; protected cases in `action-authority`, `player-payload`, `game-state-api`, `local-ai-server` |
+| Game instances, join codes and DM keys of dashboard games | `app/engine/game-library.js`, `app/client/dashboard.js`; [dm-dashboard.md](dm-dashboard.md) |
+| Tests | `authentication`, `authorization-matrix`, `session-security`, `sse-authorization`; protected cases in `action-authority`, `player-payload`, `game-state-api`, `local-ai-server`, `game-instances` |

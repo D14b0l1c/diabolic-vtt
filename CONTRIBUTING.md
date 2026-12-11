@@ -11,6 +11,8 @@ Contributions are welcome to both campaign content and the tabletop application.
 | Campaign | dev/campaign-<topic> | Campaign vaults, rules, narrative, encounters, maps, tokens and guides |
 | VTT | dev/vtt-<topic> | Application, reusable engine capabilities, regression tests and infrastructure |
 
+Maintainers may gather several reviewed campaign branches into an integration branch named `campaign/<topic>` before it is merged to main.
+
 Keep these changes independent. A campaign mechanic requiring new engine behavior should have a separate application change with its own tests. Use descriptive, neutral branch names and commit messages. Do not add tool-generated attribution or unrelated metadata.
 
 ## Fork and develop locally
@@ -49,7 +51,13 @@ While working, run the tests for the area you changed (for example `node --test 
 
 ### Continuous integration
 
-Every pull request and every push to main runs `.github/workflows/ci.yml`. A pull request is ready to merge only when every job is green. Each job runs a command you can run yourself from the repository root, so a local run gives the same result:
+Every pull request and every push to main runs `.github/workflows/ci.yml`. A pull request is ready to merge only when every required job is green:
+
+- Node 22 and Node 24: the regression suite, then the startup smoke test.
+- Python 3.11, 3.12, 3.13 and 3.14 on Linux, and 3.14 on Windows: the publication tool tests.
+- The container build and smoke test.
+
+Node 26 and Python 3.15 also run, marked "allowed to fail": their results are shown but do not block a merge. Documentation-only changes run the same jobs, because some regression tests read the documents (the changelog, the release steps and the links between them). Each job runs a command you can run yourself from the repository root, so a local run gives the same result:
 
 | CI job | Local command |
 |---|---|
@@ -73,6 +81,17 @@ docker compose --profile halloween up -d --build
 ```
 
 Open http://localhost:30001 and smoke-test the affected DM and player workflows. Use a disposable game state or a separate test service and volume; do not delete a live game's data. Stop the service with docker compose --profile halloween down. Report only tests actually performed and their results. A successful build is not evidence of complete gameplay validation.
+
+## Cleaning up branches
+
+Delete a branch only after checking, one branch at a time, that its work is on `main`:
+
+1. Fetch first (`git fetch origin --prune`).
+2. Ancestry: `git merge-base --is-ancestor origin/<branch> origin/main` exits 0 when every commit of the branch is in `main`.
+3. If it is not an ancestor (for example the work was squashed, rebased or cherry-picked), check patch equivalence: `git cherry origin/main origin/<branch>` lists each commit of the branch with `-` when an equivalent change is already in `main` and `+` when it is not. Delete the branch only when no line starts with `+`, or when every `+` commit has been reviewed and is known to be superseded.
+4. Then delete that one branch (`git push origin --delete <branch>`). Record what was checked in the pull request or the maintainers' notes.
+
+Never delete branches in bulk, by age, by name pattern or because they look stale: an old branch may hold work that is not on `main` yet. Never delete `main`, a branch with an open pull request, or a branch someone else is working on without asking them. Tags are never deleted (see [Releases](#releases)).
 
 ## Pull request checklist
 

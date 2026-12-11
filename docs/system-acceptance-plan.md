@@ -1,6 +1,6 @@
 # System acceptance plan
 
-Phases 11 and 12 of the [roadmap](roadmap.md) end with the whole system checked together: performance and stability, browser and mobile compatibility, offline and remote connectivity, and security. This plan says what is measured, the target each measurement must meet, how it is run, and the results so far. The baselines below were measured on 2026-12-10 on one Windows 11 host (Node 24, loopback network) on main at 0.4.0. Final verification repeats every section on the release candidate and on the deployment host.
+Phases 11 and 12 of the [roadmap](roadmap.md) end with the whole system checked together: performance and stability, browser and mobile compatibility, offline and remote connectivity, and security. This plan says what is measured, the target each measurement must meet, how it is run, and the results so far. The baselines below were measured on 2026-12-10 on one Windows 11 host (Node 24, loopback network) and recorded in `546d0ce`, on `dev/vtt-system-assurance` from main `f256def` (before the 0.5.0 work on versioning). The fixes recorded later name their own commits. Final verification repeats every section on the release candidate and on the deployment host.
 
 ## Running the suites
 
@@ -31,7 +31,7 @@ Targets are for one host serving a table of up to eight screens (a DM, six playe
 | Save reliability | an action until it is in `state.json` (20 times); a reader on the file during 600 actions | p95 at most 1 s; no reader ever sees a half-written file | p95 347 ms (the 300 ms save delay); 190 reads during the burst, none partial |
 | Save after a crash | server killed outright: after a quiet second, and in the middle of a burst | nothing lost after a quiet second; mid-burst the file is whole and only the newest actions can be missing | after a quiet second nothing lost; mid-burst the file was whole, the 200 burst actions were lost (finding P1) |
 | Large game | 200 sheets and 500 tokens (the token limit) | written within 2 s, read back whole, limit enforced | 321 KB written in 382 ms; restart 0.6 s; token 501 refused |
-| Steady play | an action every 150 ms for 4 s | the file on disk never more than 2 s behind during sustained activity | was 3.9 s behind (finding P1); fixed: a save is written at most a second after the first unsaved action |
+| Steady play | an action every 150 ms for 4 s | the file on disk never more than 2 s behind during sustained activity | was 3.9 s behind (finding P1); fixed in `727e5e8`: a save is written at most a second after the first unsaved action, and this test passes since `e3f26ba` |
 
 ## Security
 
@@ -47,19 +47,19 @@ Targets are for one host serving a table of up to eight screens (a DM, six playe
 | Long session | `long-session`: 1 500 actions with secret rolls, a hidden token, whispers, a group chat and lines to the DM, one screen dropping out 15 times | no private item ever reaches the wrong screen; chat bounded; dropped screens gone | no leak; about 240 actions a second; chat 300; 6 connections left as expected |
 | DM passphrase | 300 wrong guesses with `DM_PASSPHRASE` set | none becomes the DM; their actions are a player's | none did; the right passphrase works (finding S4: guesses are not slowed down) |
 
-Not covered yet (Phase 12): the two local assistants' permission scopes (Phases 8 and 9), and roles once player accounts exist.
+Not covered yet (Phase 12): the two local assistants' permission scopes (Phases 8 and 9). Roles in protected mode (player sign-ins, hero ownership, the DM's routes) are tested in the regression suite (`authorization-matrix`, `session-security`, `sse-authorization`, `authentication`), not yet in these suites.
 
 ## Findings
 
-Each finding is fixed on a branch of its own; this plan's branch holds only tests and documentation. Unfixed critical and high findings block Phase 12 acceptance.
+Each finding is fixed on a branch of its own; this plan's branch holds only tests and documentation. Unfixed critical and high findings block Phase 12 acceptance. On main today P1 and S4 are fixed; S1 (still a `todo` test), S2, S3 and C1 are open.
 
 | Id | Priority | Finding | Risk | Proposed fix |
 | --- | --- | --- | --- | --- |
-| P1 | Critical | `save()` moves its 300 ms delay later on every action, so during steady play (a token being dragged, a busy combat) nothing is written until the table pauses. Measured: 3.9 s behind after 4 s of an action every 150 ms; a server killed in the middle of a 200-action burst lost all 200. A clean stop (`docker stop`) writes the waiting save, so only a crash or power loss loses play. | A demonstrated loss of play: a crash during a long busy stretch loses that stretch | Fixed: a save waits for 300 ms of quiet but never more than 1 s after the first unsaved action (`save-cadence` test, and this suite's steady-play test) |
+| P1 | Critical | `save()` moves its 300 ms delay later on every action, so during steady play (a token being dragged, a busy combat) nothing is written until the table pauses. Measured: 3.9 s behind after 4 s of an action every 150 ms; a server killed in the middle of a 200-action burst lost all 200. A clean stop (`docker stop`) writes the waiting save, so only a crash or power loss loses play. | A demonstrated loss of play: a crash during a long busy stretch loses that stretch | Fixed in `727e5e8`: a save waits for 300 ms of quiet but never more than 1 s after the first unsaved action (`save-cadence` test, and this suite's steady-play test) |
 | S1 | High | `/api/upload` takes a token picture on its `Content-Type` alone (matched anywhere in the header: `text/plain; image/png` passes) and does not check the bytes. Any bytes, a page among them, are stored and sent back as `image/png` from the game's address, without `X-Content-Type-Options: nosniff`, which the map pictures have. Browsers do not run a page sent as an image type, so this is hardening, not a hole. | Low in today's browsers; anyone who can reach the game can store files | Check the picture's first bytes as the map upload does, and send `nosniff` for `/uploads/` |
 | S2 | Medium | An action body over 100 kB is cut off by closing the connection instead of an answer. Nothing is stored and the server keeps running. | Low: a screen sees a network error instead of a sentence | Answer 413 in words, as map uploads do |
 | S3 | Medium | The app's pages are sent without `Content-Security-Policy`, `X-Frame-Options` or `X-Content-Type-Options`. | Low on a trusted LAN or overlay | Add the headers once the pages' inline scripts and styles allow a policy |
-| S4 | High | Wrong `DM_PASSPHRASE` guesses are not slowed down: 300 took 7 s. | Low with a long passphrase; it crosses LAN HTTP in the clear anyway (see [networking](networking.md)) | Fixed: after 20 wrong guesses from one address in 15 minutes that address is connected as a player until the window passes ([security model](security-model.md)) |
+| S4 | High | Wrong `DM_PASSPHRASE` guesses are not slowed down: 300 took 7 s. | Low with a long passphrase; it crosses LAN HTTP in the clear anyway (see [networking](networking.md)) | Fixed with the guess limit in `4339f7b`: after 20 wrong guesses from one address in 15 minutes that address is connected as a player until the window passes ([security model](security-model.md)) |
 | C1 | Low | A page error on the DM's screen from the map editor (see the browser matrix). | Low: nothing visible | Skip drawing until the editor has a size |
 
 ## Browser and mobile matrix
