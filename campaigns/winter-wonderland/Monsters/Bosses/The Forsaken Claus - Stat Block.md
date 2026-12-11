@@ -71,14 +71,14 @@ Encounter lock and party size as for the guardians (Eldrivar, Solstice, familiar
 | Star of Despair | Unyielding Despair: immune to frightened | Psychic | Both lost; purifying also removes all Legendary Resistance |
 | Bell of Sorrow | Mournful Passage: speed 35 ft. | Thunder | Back to 30 ft. No flight or teleport from the passive |
 | Lantern of Wrath | Burning Resentment: from **level 5**, the first Chain Strike that hits on each of his own turns deals 2 extra fire (not on opportunity or legendary attacks) | Fire | Both lost |
-| Chains of Greed | Armor of Possession: full AC and full chain damage | Force | AC −1 and Chain Strike −2 per hit |
+| Chains of Greed | Armor of Possession: full AC and full chain damage | Force | AC −1; Chain Strike bonus drops to +2 |
 | Heart of Hatred | Frozen Compassion: Frostwalk (Water standard) and Frost Grasp | Cold | All lost |
 
 Every point is therefore worth purifying even before its signature unlocks. The Lantern's extra damage waits for level 5 because at level 1 a 1d8 + 4 chain already threatens a 10 HP hero.
 
 ### Basic attacks
 
-- **Chain Strike.** Melee weapon attack (magical), reach 10 ft., bludgeoning: 1d8 + 4 (L1–4, one attack), 1d8 + 4 (5–10, two), 2d6 + 4 (11–16, two), 2d8 + 4 (17–20, three); with Earth neutralized the + becomes 2 (1d8 + 2, 2d6 + 2, 2d8 + 2). No grapple, restraint, confiscation or slowing. His opportunity attack is one Chain Strike.
+- **Chain Strike.** Melee weapon attack (magical), reach 10 ft., bludgeoning: 1d8 + 4 (L1–4, one attack), 1d8 + 5 (5–10, two), 2d6 + 7 (11–16, two), 2d8 + 10 (17–20, three), as revised by the [[Consistency Audit]] (M750); with Earth neutralized the bonus becomes +2 (1d8 + 2, 2d6 + 2, 2d8 + 2). No grapple, restraint, confiscation or slowing. His opportunity attack is one Chain Strike.
 - **Frost Grasp.** Ranged spell attack (not a spell), 60 ft., cold 1d6, 1d8, 2d6, 2d8 by band; one per action, never in Multiattack, no slowing. Only while the Heart is empowered.
 - **Multiattack (L5+).** Two Chain Strikes at L5–16, three at L17–20, split as he likes; no swapping in Frost Grasp or a signature.
 
@@ -93,7 +93,7 @@ The relics are already in the fight: they are his weapons, and the heroes have n
 | Spirit | Hope | Star of Despair | Rekindle the First Light | Int (Arcana) or Wis (Insight) | Psychic resistance and fear immunity lost; Aura of Lost Hope ends and is lost; **all Legendary Resistance lost**; Star of Hope restored |
 | Air | Joy | Bell of Sorrow | Restore the Sacred Harmony | Cha (Performance) or Int (History) | Thunder resistance and the speed bonus lost; Howling Blizzard ends and is lost; Chimney Walker lost; Bell of Joy restored |
 | Fire | Warmth | Lantern of Wrath | Return the Protective Flame | Int (Arcana) or Wis (Survival) | Fire resistance and Burning Resentment lost; a pending Black Hearth cancelled and the power lost; Lantern of Warmth restored |
-| Earth | Generosity | Chains of Greed | Release the Entrusted Gift | Str (Athletics) or Cha (Persuasion) | Force resistance lost; AC −1; Chain Strike −2; Chains of Avarice ends (items return) and is lost; Grasping Advance lost; Gift of Generosity restored |
+| Earth | Generosity | Chains of Greed | Release the Entrusted Gift | Str (Athletics) or Cha (Persuasion) | Force resistance lost; AC −1; Chain Strike bonus drops to +2; Chains of Avarice ends (items return) and is lost; Grasping Advance lost; Gift of Generosity restored |
 | Water | Love | Heart of Hatred | Restore the Living Bond | Wis (Medicine) or Wis (Insight) | Cold resistance, Frostwalk and Frost Grasp lost; Frozen Heart slowing ends and the power is lost; Heart of Love restored |
 
 Each purification also removes that weapon's share of the Fivefold Curse.
@@ -138,24 +138,24 @@ Thresholds use starting maximum HP, rounded down; purification loss can trigger 
 | 2 | +2 | 79 / 93 / 107 | 15 | +6 | 13 | 1d8+4 | 1 | 0/0/0 | 0 | 8 / 10 / 11 |
 | 3 | +2 | 91 / 107 / 123 | 15 | +6 | 13 | 1d8+4 | 1 | 0/0/0 | 0 | 10 / 11 / 13 |
 | 4 | +2 | 103 / 121 / 139 | 15 | +6 | 13 | 1d8+4 | 1 | 0/0/0 | 0 | 11 / 13 / 14 |
-| 5 | +3 | 115 / 135 / 155 | 16 | +7 | 14 | 1d8+4 | 2 | 0/1/1 | 0 | 12 / 14 / 16 |
-| 6 | +3 | 127 / 149 / 171 | 16 | +7 | 14 | 1d8+4 | 2 | 0/1/1 | 0 | 13 / 15 / 18 |
-| 7 | +3 | 139 / 163 / 187 | 16 | +7 | 14 | 1d8+4 | 2 | 0/1/1 | 0 | 14 / 17 / 19 |
-| 8 | +3 | 151 / 177 / 203 | 16 | +8 | 15 | 1d8+4 | 2 | 0/1/1 | 0 | 16 / 18 / 21 |
-| 9 | +4 | 163 / 191 / 219 | 16 | +9 | 16 | 1d8+4 | 2 | 0/1/1 | 0 | 17 / 20 / 22 |
-| 10 | +4 | 175 / 205 / 235 | 17 | +9 | 16 | 1d8+4 | 2 | 0/1/1 | 0 | 18 / 21 / 24 |
-| 11 | +4 | 187 / 219 / 251 | 17 | +9 | 16 | 2d6+4 | 2 | 1/1/2 | 1 | 19 / 22 / 26 |
-| 12 | +4 | 199 / 233 / 267 | 17 | +9 | 16 | 2d6+4 | 2 | 1/1/2 | 1 | 20 / 24 / 27 |
-| 13 | +5 | 211 / 247 / 283 | 17 | +10 | 17 | 2d6+4 | 2 | 1/1/2 | 1 | 22 / 25 / 29 |
-| 14 | +5 | 223 / 261 / 299 | 17 | +10 | 17 | 2d6+4 | 2 | 1/1/2 | 1 | 23 / 27 / 30 |
-| 15 | +5 | 235 / 275 / 315 | 18 | +10 | 17 | 2d6+4 | 2 | 1/1/2 | 1 | 24 / 28 / 32 |
-| 16 | +5 | 247 / 289 / 331 | 18 | +11 | 18 | 2d6+4 | 2 | 1/1/2 | 1 | 25 / 29 / 34 |
-| 17 | +6 | 259 / 303 / 347 | 18 | +12 | 19 | 2d8+4 | 3 | 1/2/2 | 2 | 26 / 31 / 35 |
-| 18 | +6 | 271 / 317 / 363 | 18 | +12 | 19 | 2d8+4 | 3 | 1/2/2 | 2 | 28 / 32 / 37 |
-| 19 | +6 | 283 / 331 / 379 | 18 | +12 | 19 | 2d8+4 | 3 | 1/2/2 | 2 | 29 / 34 / 38 |
-| 20 | +6 | 295 / 345 / 395 | 19 | +12 | 19 | 2d8+4 | 3 | 1/2/2 | 2 | 30 / 35 / 40 |
+| 5 | +3 | 115 / 135 / 155 | 16 | +7 | 14 | 1d8+5 | 2 | 0/1/1 | 0 | 12 / 14 / 16 |
+| 6 | +3 | 127 / 149 / 171 | 16 | +7 | 14 | 1d8+5 | 2 | 0/1/1 | 0 | 13 / 15 / 18 |
+| 7 | +3 | 139 / 163 / 187 | 16 | +7 | 14 | 1d8+5 | 2 | 0/1/1 | 0 | 14 / 17 / 19 |
+| 8 | +3 | 151 / 177 / 203 | 16 | +8 | 15 | 1d8+5 | 2 | 0/1/1 | 0 | 16 / 18 / 21 |
+| 9 | +4 | 163 / 191 / 219 | 16 | +9 | 16 | 1d8+5 | 2 | 0/1/1 | 0 | 17 / 20 / 22 |
+| 10 | +4 | 175 / 205 / 235 | 17 | +9 | 16 | 1d8+5 | 2 | 0/1/1 | 0 | 18 / 21 / 24 |
+| 11 | +4 | 187 / 219 / 251 | 17 | +9 | 16 | 2d6+7 | 2 | 1/1/2 | 1 | 19 / 22 / 26 |
+| 12 | +4 | 199 / 233 / 267 | 17 | +9 | 16 | 2d6+7 | 2 | 1/1/2 | 1 | 20 / 24 / 27 |
+| 13 | +5 | 211 / 247 / 283 | 17 | +10 | 17 | 2d6+7 | 2 | 1/1/2 | 1 | 22 / 25 / 29 |
+| 14 | +5 | 223 / 261 / 299 | 17 | +10 | 17 | 2d6+7 | 2 | 1/1/2 | 1 | 23 / 27 / 30 |
+| 15 | +5 | 235 / 275 / 315 | 18 | +10 | 17 | 2d6+7 | 2 | 1/1/2 | 1 | 24 / 28 / 32 |
+| 16 | +5 | 247 / 289 / 331 | 18 | +11 | 18 | 2d6+7 | 2 | 1/1/2 | 1 | 25 / 29 / 34 |
+| 17 | +6 | 259 / 303 / 347 | 18 | +12 | 19 | 2d8+10 | 3 | 1/2/2 | 2 | 26 / 31 / 35 |
+| 18 | +6 | 271 / 317 / 363 | 18 | +12 | 19 | 2d8+10 | 3 | 1/2/2 | 2 | 28 / 32 / 37 |
+| 19 | +6 | 283 / 331 / 379 | 18 | +12 | 19 | 2d8+10 | 3 | 1/2/2 | 2 | 29 / 34 / 38 |
+| 20 | +6 | 295 / 345 / 395 | 19 | +12 | 19 | 2d8+10 | 3 | 1/2/2 | 2 | 30 / 35 / 40 |
 
-AC and Chain Strike with the Chains empowered (−1 AC and −2 damage when Earth is neutralized). Str and Cha saves PB+4, Wis save PB+3; Athletics and Intimidation PB+4, Insight and Perception PB+3, Arcana PB+2; Con +2; passive Perception 13 + PB.
+AC and Chain Strike with the Chains empowered (−1 AC, and Chain Strike's bonus drops to +2, when Earth is neutralized). Str and Cha saves PB+4, Wis save PB+3; Athletics and Intimidation PB+4, Insight and Perception PB+3, Arcana PB+2; Con +2; passive Perception 13 + PB.
 
 | L | Aura of Lost Hope | Howling Blizzard | Black Hearth | Chains of Avarice | Frozen Heart | Fivefold Curse per weapon |
 |---|---|---|---|---|---|---|
@@ -172,7 +172,7 @@ Psychic, thunder, fire, bludgeoning, cold; the Fivefold Curse uses each empowere
 
 **Level 1 card:** AC 15; HP 67 / 79 / 91 (3/4/5 heroes); speed 35 ft. (30 with the Bell neutralized); Str +6, Wis +5, Cha +6; Athletics +6, Intimidation +6, Insight +5, Perception +5, Arcana +4; resistant to psychic, thunder, fire, force and cold while each weapon is empowered; immune to frightened while the Star is empowered; darkvision 60 ft., passive Perception 15; signature DC 13. Chain Strike +6, reach 10 ft., 1d8 + 4 bludgeoning (1d8 + 2 with Earth neutralized; no Lantern fire yet). Frost Grasp +6, 60 ft., 1d6 cold (Heart empowered). Aura of Lost Hope (1/encounter): hostile creatures within 15 ft., DC 13 Wisdom or frightened of him until the end of their next turn; no damage; Rekindle Hope (adjacent ally, action, no check) ends it. Five points to suppress or purify; each purification removes 7 / 8 / 10 HP. No Multiattack, legendary actions or resistance.
 
-**Level 20 card:** AC 19; HP 295 / 345 / 395; Str +10, Wis +9, Cha +10; Athletics +10, Intimidation +10, Insight +9, Perception +9, Arcana +8; passive Perception 19; Legendary Resistance 2; DC 19. Multiattack: three Chain Strikes, +12, 2d8 + 4 bludgeoning, the first hit on his turn +2 fire. Frost Grasp +12, 2d8 cold. Aura of Lost Hope (15-ft. radius, Wisdom, 3d6 psychic and frightened); Howling Blizzard (20 × 5-ft. line, Constitution, 4d6 thunder and brief incapacitation); Flames of the Black Hearth (delayed 15-ft. radius, Dexterity, 5d6 fire); Chains of Avarice (Strength, 4d6 bludgeoning, restraint and one held item taken); Frozen Heart (15-ft. radius, Constitution, 5d6 cold and −10 ft.); the Fivefold Curse (delayed 20-ft. radius, Dexterity, up to 10d6 mixed). Legendary actions 1 (3 heroes) or 2 (4–5): Grasping Advance, Chimney Walker, Forsaken Chain. Each point removes 30 / 35 / 40 HP.
+**Level 20 card:** AC 19; HP 295 / 345 / 395; Str +10, Wis +9, Cha +10; Athletics +10, Intimidation +10, Insight +9, Perception +9, Arcana +8; passive Perception 19; Legendary Resistance 2; DC 19. Multiattack: three Chain Strikes, +12, 2d8 + 10 bludgeoning, the first hit on his turn +2 fire. Frost Grasp +12, 2d8 cold. Aura of Lost Hope (15-ft. radius, Wisdom, 3d6 psychic and frightened); Howling Blizzard (20 × 5-ft. line, Constitution, 4d6 thunder and brief incapacitation); Flames of the Black Hearth (delayed 15-ft. radius, Dexterity, 5d6 fire); Chains of Avarice (Strength, 4d6 bludgeoning, restraint and one held item taken); Frozen Heart (15-ft. radius, Constitution, 5d6 cold and −10 ft.); the Fivefold Curse (delayed 20-ft. radius, Dexterity, up to 10d6 mixed). Legendary actions 1 (3 heroes) or 2 (4–5): Grasping Advance, Chimney Walker, Forsaken Chain. Each point removes 30 / 35 / 40 HP.
 
 ## The final arena (for the map phase)
 
@@ -254,7 +254,7 @@ He stays tied to the Sanctum's pentacle and doesn't chase the party through the 
 | Final signature at L11 / 15 / 20 | 4d6 / 5d6 / 6d6 | same | same | same | same | 5d6 / 5d8 / 10d6, minus each neutralized weapon |
 | Restoration actions | 5–10 | 6–10 | 6–10 | 6–10 | 6–10 | 5–10 plus 2 safe |
 
-Four heroes' starting HP: 79, 135, 205, 219, 275, 303, 345 at L1, 5, 10, 11, 15, 17, 20 (guardians 57–67 up to 285–295). Earth drops his AC to Ignarok's. His +1 attack and DC shift hit and save odds by 5 points; fixed DC 12 checks stay. Purification removes more HP in absolute terms (four level 10 heroes: 21 per point, 105 for five, versus 17–18 and 85–90 for the guardians). Full basic damage if all hit (empowered / Earth purified / Earth and Fire purified): 8.5 / 6.5 / 6.5 at L1–4, 19 / 15 / 13 at L5–10, 24 / 20 / 18 at L11–16, 41 / 35 / 33 at L17–20. At L1 against AC 14 he hits 65% of the time for about 5.75 expected (4.45 with Earth purified), up to 20 on a critical. The Fivefold Curse at L20 averages 35 with all five weapons, 28 / 21 / 14 / 7 with 4 / 3 / 2 / 1 and is cancelled at 0, so two neutralized weapons bring it to a guardian's 21. His extra threat comes from the whole package, not extra turns, which is why no summons.
+Four heroes' starting HP: 79, 135, 205, 219, 275, 303, 345 at L1, 5, 10, 11, 15, 17, 20 (guardians 57–67 up to 285–295). Earth drops his AC to Ignarok's. His +1 attack and DC shift hit and save odds by 5 points; fixed DC 12 checks stay. Purification removes more HP in absolute terms (four level 10 heroes: 21 per point, 105 for five, versus 17–18 and 85–90 for the guardians). Full basic damage if all hit (empowered / Earth purified / Earth and Fire purified): 8.5 / 6.5 / 6.5 at L1–4, 21 / 15 / 13 at L5–10, 30 / 20 / 18 at L11–16, 59 / 35 / 33 at L17–20 (Earth-empowered damage revised by the [[Consistency Audit]], M749–M752, so purifying Earth removes 24 at L20; the high-level values need targeted playtesting before the freeze). At L1 against AC 14 he hits 65% of the time for about 5.75 expected (4.45 with Earth purified), up to 20 on a critical. The Fivefold Curse at L20 averages 35 with all five weapons, 28 / 21 / 14 / 7 with 4 / 3 / 2 / 1 and is cancelled at 0, so two neutralized weapons bring it to a guardian's 21. His extra threat comes from the whole package, not extra turns, which is why no summons.
 
 **Risks and safeguards:** a level 1 chain can down a beginner (Lantern damage from L5; points reachable); five resistances (every point open from L1); high AC (Earth lowers it); repeated suppression (once per point); the high-level burst (delayed and concentration-based); confiscation (temporary, guaranteed ally release); incapacitation (ends at the start of the target's turn); long walks (compact pentacle); losing the relics (all knowledge kept); containment as a cheap bypass (needs nonlethal defeat, or Phase III plus every weapon neutralized); purification killing him (the suspension rule); small parties running out of actions (no summons or weapon turns). His fight needs stricter low-level testing than the guardians because the heroes lose all five relics just before it.
 
