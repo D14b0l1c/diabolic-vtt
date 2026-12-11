@@ -58,7 +58,7 @@ D20 result 13. The map is 24 squares across and 24 rows down. Follow the numbere
     - Strapped cots against the walls: west (columns 2–5, rows 7–8) and east (columns 20–23, rows 7–8).
     - Steel drums at columns 6–7, rows 3–4. A round floor drain at columns 6–7, rows 9–10. A machine of pipes and gears at columns 3–6, rows 15–18.
     - Two blue drums at column 19, rows 15–17, beside the mask table.
-  - All painted bodies and specimens are inert, except the heart in the north-west tank (step 6). The strapped giant is only a place for a token (see above). No door in the laboratory is locked.
+  - All painted bodies and specimens are inert, except the heart in the north-west tank (step 6). The strapped giant is only a place for a token (see above). No door in the laboratory is physically locked; both openings remain supernaturally sealed against departure until all Monsters are cleared.
   - Ask the heroes what they do. Do not start combat yet.
 - **3. Exploration and roleplay:** Describe the stitched giant stirring on its slab and reaching toward the mask. Let the heroes look around.
   - Mask and note: on the small table at columns 20–22, rows 15–17. A hero reaches it across open floor from the south aisle.
@@ -67,8 +67,8 @@ D20 result 13. The map is 24 squares across and 24 rows down. Follow the numbere
   - Coil hazard (columns 11–14, rows 7–10): describe sparks dropping from the coil. It matters for the Power surge twist and for step 4.
 - **4. Complete the Circuit (puzzle):** Three marked switches must be grounded with separate medium Arcana or Investigation actions. The switches are the lever consoles at column 5, rows 4–5; column 20, rows 4–5; and column 20, rows 20–21. Players may ground three switches or fight directly around cabinets.
   - A hero at a switch spends an action and makes the check.
-  - Success: that switch is grounded. All grounded switches disable coil hazards and Lightning Absorption until encounter ends.
-  - Failure: failed check triggers H d8 lightning, medium Dexterity save half.
+  - Success: that switch is grounded. All three grounded switches disable coil hazards (including pending Power Surge and repeat Overloaded Coil), Lightning Absorption and the circuit-dependent Electric Surge until encounter ends.
+  - Failure: the interacting hero takes H d8 lightning, medium Dexterity save half. The switch remains ungrounded; retry permitted.
 - **5. Combat:** Roll initiative when the Monster rises from the slab or the heroes attack. Use unlocked profile abilities only; special actions replace Attack action.
   - Stage the first rolled Monster on the strapped giant on the north-east slab, columns 14–17, rows 4–9. It is out of sight from the entry, behind the central console.
   - Stage further rolled Monsters beside the west cot at column 6, row 7 and beside the east cot at column 19, row 7.
@@ -90,6 +90,117 @@ D20 result 13. The map is 24 squares across and 24 rows down. Follow the numbere
 - **8. Repeat and simultaneous rolls:** Use the Repeat visits section at the end of this note for a second visit.
   - Repeat visit: mark the Overloaded Coil at column 12, row 6, just north of the coil between the north slabs.
   - Matching rolls: sum the D4 quantities; each group rolls its own twist and identical effects apply once. The south opening is the only entry, so the groups arrive together in the south aisle.
+
+## Expanded gameplay guidance
+
+### Arrival and earned hints
+
+> The Devil's Die settles on thirteen. Blue electricity travels across the carved face. Machinery starts beyond the door, followed by a heavy metallic heartbeat. Alistair remarks, “Creating life is one thing, honored guests. Accepting responsibility for what you create is another.”
+
+Within the existing trust-dependent hint allowance: “Three switches sustain the experiment”; “Lightning may strengthen what you intend to destroy” (L7+); “Fire is particularly unpleasant to things held together by stitches”; “Even the strongest creation may struggle in the water”; or “Perhaps it is searching for a face it remembers.” No additional hint allowance.
+
+> *Optional expanded arrival:* Four enormous glass tanks glow with cold blue light. Gauges twitch and cables pulse along the walls. Three operating tables hold motionless shapes beneath white sheets. Beyond the central machinery, leather straps creak. A heavy heartbeat breaks the silence.
+
+Do not reveal the first rolled Monster to heroes whose sight is obstructed by the central console. Describe sounds rather than unseen movement. Allow exploration before the existing initiative trigger.
+
+### Optional investigations and laboratory features
+
+Easy DC = 10 + floor(L/4); medium DC = 12 + floor(L/3); hard DC = 14 + floor(L/2). Describe obvious features and the readable “Not finished” note freely. Failed optional checks yield no further information or automatic damage. No additional mandatory checks.
+
+| Feature | Optional check | Discovery |
+|---|---|---|
+| Northwest tank | Intelligence (Arcana), medium | Copper heart connected to Switch 1. |
+| Northeast tank | Wisdom (Medicine), easy | Inert suspended specimen. |
+| Southwest tank | Intelligence (Investigation), easy | Adjacent water trough. |
+| Southeast tank | Intelligence (Arcana), easy | Connection to Switch 3. |
+| Lever consoles | Intelligence (Investigation), easy | Grounding controls. |
+| Central gauges | Intelligence (Arcana), medium | Three connected systems. |
+| Coil | Intelligence (Arcana), medium | Electrical instability. |
+| Operating slabs | Wisdom (Medicine), easy | Experimental construction. |
+| Restraints | Intelligence (Investigation), easy | How the giant was secured. |
+| Mask and note | Intelligence (Investigation), easy | Cracked Halloween mask; no early clue. |
+| Pipes and gears | Intelligence (Investigation), easy | Experimental machinery. |
+| Drain | Wisdom (Perception), easy | Floor drain and movement lanes. |
+| Shelves | Wisdom (Medicine), easy | Preserved materials. |
+| Monster | Intelligence (Arcana), medium | Applicable Construct traits and weaknesses. |
+
+Name the four tanks Heart Chamber (NW), Reanimation Chamber (NE), Immersion Chamber (SW), Power Chamber (SE). These labels are atmospheric. Three specimens and all unassigned printed bodies remain inert; breaking a tank or lifting a sheet does not spawn enemies, flood the room or grant Essence. The northwest heart alone is the designated reward. Preserve the tall console and shelves as sight/movement barriers, glass tanks as movement barriers without sight obstruction, and applicable equipment cover. Drums and canisters are not explosives; drain is not a secret exit. Ordinary object interactions do not replace grounding.
+
+### Complete the Circuit
+
+| Switch | Narrative identity | Existing location |
+|---|---|---|
+| 1 | Heart Circuit | C5 R4–5 |
+| 2 | Reanimation Circuit | C20 R4–5 |
+| 3 | Power Circuit | C20 R20–21 |
+
+Ground each with the existing adjacent action and medium Arcana or Investigation check. Any order; track successes individually. Switch 1 alone unlocks heart removal. All three disable Lightning Absorption, Electric Surge and coil hazards, including pending Power Surge and Overloaded Coil, for the encounter. Partial grounding does not suppress absorption or ordinary attacks. Completing the circuit does not suppress Stitched Regeneration.
+
+**Electrical Backlash:** Before attempting, describe vibrating lever, blue sparks and rising whine. On failure only the interacting hero makes the existing medium Dexterity save, H d8 lightning on failure, half on success. Retry permitted. Examination alone is harmless.
+
+> The final switch locks into position. Electricity races through the cables one last time. The coil stops sparking and gauges drop to zero. The giant turns toward the machinery and groans.
+
+### Water and healing counterplay
+
+The shallow trough occupies C5–6 R21–22. A Large Monster counts as standing in water when any legal footprint square overlaps the trough; disadvantage on attacks and ability checks, not saves. Heroes may lure or legally force it there using ordinary size and movement rules. No automatic lightning damage, regeneration suppression or hero resistance.
+
+At L6 Stitched Regeneration heals L HP at start of turn if at least 1 HP remains; L19 increases to 2L. Fire or radiant damage since last turn suppresses the next regeneration. At L7 Lightning Absorption converts lightning damage to healing up to L HP total per Monster per round while circuit active. Track each remaining allowance; excess lightning neither heals nor deals damage while absorption operates. Once fully grounded, lightning deals normal damage. Neither trait resurrects defeated Monsters; cap healing at maximum HP. Track the two traits independently.
+
+### Mask and silent roleplay
+
+> A cracked Halloween mask rests beside a handwritten note: “Not finished.” Beyond the machinery, the giant reaches toward the table.
+
+The Monster understands its creator's language but cannot speak. Use gestures, groans and physical expressions, not invented speech or telepathy. Showing or offering the mask elicits an uncertain reaching hand; hiding it prompts searching gestures; reading the note draws silent attention; mimicking its expression prompts a tilted head. Optional medium Wisdom (Insight) recognizes confusion and fixation on familiar faces. No automatic stun, surrender, free turns, advantage or early identity revelation. Keep the mask and note at the eastern table (C20–22 R15–17; mask C21 R16).
+
+### Combat and staging
+
+Use [[Frankenstein's Monster]]: HP = 20 + 12L, AC = 12 + floor(L/3), attack = 3 + H, DC = 10 + floor(L/2), Slam = (1 + floor(L/4))d10 + H bludgeoning, reach 5 ft. Large Construct, speed 30 ft., darkvision 60 ft. One attack L1–4, two L5–10, three L11–20; special actions replace Attack action. Full individual HP, shared Tricks after scaling. Fire vulnerability, poison damage immunity, immunity to form alteration and charmed, exhaustion, frightened and poisoned conditions at L1. Cold resistance L5, necrotic immunity L7, paralysis immunity L10. Construct, not undead; no automatic Turn Undead effect.
+
+Contest switches through ordinary actions, pursue through side aisles, reposition against fire attacks, avoid trough where practical, grapple isolated heroes and use eligible Roar against clusters. Respect equipment and sight barriers. Use the printed northeast slab as the designated starting exception for the first rolled creature; thereafter move onto legal floor. Additional creatures require distinct legal Large footprints near cots or accessible aisles, not overlapping arrival or blocking all objective routes. If exceptional merged quantities cannot fit, stage remaining rolled creatures as legal space opens, preserving full HP and quantities, no free attacks or turns and no victory while any remain to enter.
+
+- L2 Grasping Strike replaces one slam with normal 2014 grapple contest; one grapple per Monster. L10 Crushing Grip also restrains the grappled creature; Monster attacks only that creature while maintaining grip. Escape contest, incapacitation or legitimate separation can end grapple; no automatic crushing damage, suffocation or ally interaction escape.
+- L3 Unnatural Vitality gives advantage on saves against maximum-HP reduction, not damage immunity.
+- L5 Multiattack; L6 regeneration and L7 absorption as above.
+- L9 Enraged: after losing at least 2H HP in one turn, eligible bonus action once per encounter; two rounds (three at L20), advantage on first attack each turn, +10 ft. speed, no reactions, approach nearest visible enemy. No extra damage or immediate off-turn bonus action.
+- L11 Greater Multiattack; one slam may be replaced by grapple.
+- L13 Thunderous Roar: action recharge 6, enemies within 15 ft., scaled Constitution save, H d10 thunder and stunned until end of next turn on failure, half/no stun on success; one activation across Monsters per round.
+- L14 Brutal Charge: action, move up to speed along legal path, one target within reach makes Strength save, H d10 bludgeoning and prone on failure, half/no prone success. No extra attack.
+- L15 Electric Surge: action once per encounter while circuit active, one target within 30 ft., scaled Dexterity save, 2H d10 lightning half on success; one activation across Monsters per round.
+- L17 Legendary Resistance once/day, twice at L20; L18 Staggering Advance once per round move half speed without opportunity attacks, no attack; L19 Reinforced Stitches increases regeneration to 2L with same restrictions; L20 Unfinished Creation increases rage duration and Legendary Resistance only.
+
+### Existing twists
+
+**1–2, Power Surge:** Initiative 20 telegraph one metal-armored creature or C12 R6. Track the chosen creature (not all armored heroes) or square. Next initiative 20 resolve scaled Dexterity save (DC 10 + floor(L/2)), H d6 lightning half on success. Leaving a marked square avoids it; a creature-targeted surge follows its selected target. Cancel pending and future surges on complete grounding. No automatic damage for merely walking near coil.
+
+**3–4, Not Quite Finished:** One rolled Monster is strapped; first action breaks free, no free attack.
+
+**5–6, It's Alive!:** One rolled Monster dormant until start of round two, targetable before activation. No extra creature. If both awakening twists occur in merged groups, assign them to separate rolled Monsters, using the northeast slab for one and a legal accessible staging position beside another operating slab for the other. Record assignments before reveal; do not convert inert scenery to extra combatants. Distinct twists coexist, identical effects once.
+
+### Essence and return
+
+> A copper heart floats within the northwest tank. Blue electricity travels across its surface, and every pulse makes the gauges twitch.
+
+Ground Switch 1 using existing action/check and backlash, then lift heart from adjacent accessible square at tank C2–4 R2–5. No additional release check. Other two switches remain optional. Release before, during or after combat; require all rolled Monsters cleared and Essence released for successful reward. One Essence per successful committed group roll.
+
+> The copper heart emerges. Its mechanical heartbeat grows stronger for a moment. This is the Essence of Malice.
+
+At reunion preserve DC 15 Wisdom containment or voluntary absorption, advantage on all Strength checks (not attacks or saving throws), and overgrown or strained muscles. Follow authoritative [[Essence]] rules.
+
+> *On final defeat:* The final giant collapses, fingers reaching weakly toward the mask. The gauges tick in silence. The northern barred gate opens onto the familiar entrance hall.
+
+Reveal the earned ordered clue at the mask and note table only at the new highest unique bottled milestone; no mandatory extra check. Use reunion fallback if milestone confirmed after return. Both entry and return remain sealed until clear; north gate is designated return.
+
+> *Alistair on return:* “Strength can accomplish extraordinary things, honored guests. But strength without purpose can become a terrible burden. Perhaps its creator never understood that.”
+
+Resolve Essence, candy, clues, advancement, resurrection and eligible rests in established reunion order; close shared expedition round once.
+
+### Repeat presentation
+
+> The laboratory awakens again. Instruments have changed places. The note still rests beside the mask. Not finished.
+
+Rearrange eligible movable props only, recording locations and preserving fixed objectives and artwork. Retain fresh quantities, familiar-trap advantage and distinct twist substitution.
+
+**The Final Experiment** is the thematic name of existing Overloaded Coil, not an additional hazard. Mark C12 R6 and telegraph irregular humming, sparks and red gauges. First hero entering the armed square triggers hard Dexterity save (DC 14 + floor(L/2)), H d10 lightning and no reactions until end of next turn on failure, half/no penalty on success. One activation per visit. All three grounded switches disarm it. Track independently from Power Surge even when both use the same square; no extra hazard or mandatory activation.
 
 ## Map — tactical staging
 
