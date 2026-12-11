@@ -42,6 +42,8 @@ By default (trusted-table mode) the preview has no player accounts. The server d
 
 For a game others could reach, protected mode (`AUTH_MODE=protected`) adds real identities: DM and player sessions, DM-made join codes, server-side checks on every route and on hero ownership. `app/engine/authentication.js` (sign-in and sessions, Node `crypto` only) and `app/engine/authorization.js` (one table of what each route needs) are pure modules; `server.js` applies them in one gate at the top of `route()`. Trust boundaries, the threat model and how to turn it on are in [the security model](security-model.md).
 
+A game started from the [DM dashboard](dm-dashboard.md) has its own DM key and player join code. The server runs one game at a time and binds every path, cache and campaign pack to it (`bindGame` and `useGame` in server.js). The library and game records are in engine/game-library.js and Save to library is in engine/campaign-export.js. In protected mode the signed-in session is the authority instead: a DM session is the DM of every game, and a signed-in player needs no game code.
+
 ## Verification
 
 Keep campaign authoring tests separate from application regression tests where practical. Test a second, distinct campaign before claiming the engine is campaign-independent. Verify that independent content and saved-state mounts do not interfere, and retain existing profile and encounter behavior during migration.

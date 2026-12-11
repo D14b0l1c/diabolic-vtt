@@ -171,7 +171,7 @@ The DM key is kept in the DM's browser (`localStorage`, one per game) so that th
 
 Deployments reached from outside the home network (a VPN such as Tailscale or ZeroTier) should always set `DM_PASSPHRASE`. Running without one is trusted-table mode, and the dashboard says so.
 
-Exchanging the DM key for an HTTP-only session cookie, along with real accounts, expiry and revocation, belongs to the authentication work (dev/vtt-authentication, docs/security-model.md when it lands). Its trusted-table mode is the "trusted table" rows above.
+**Protected mode** (`AUTH_MODE=protected`, [security model](security-model.md)) replaces all of this with the signed-in session. Every dashboard route needs a DM session (routes not listed in engine/authorization.js are the DM's). A DM session is the DM of every game, so no DM key is asked for. A signed-in player joins the running game without its game code, except a Create session, which players can't join. The game DM keys and join codes are used only in trusted-table mode.
 
 ## Save to library
 

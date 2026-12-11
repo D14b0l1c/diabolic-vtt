@@ -519,6 +519,19 @@ The Player's Handbook, attached locally, is the main reference for creation and 
 - [ ] Create a generic starter campaign.
 - [ ] Verify that a custom campaign needs no core engine changes.
 
+### Campaign library and game instances (DM dashboard)
+
+Campaign templates are kept apart from game instances ([DM dashboard](dm-dashboard.md)). Built on dev/vtt-dm-dashboard with server tests (game-instances, dm-dashboard-client); each item below is ticked after its browser check with a DM and players.
+
+- [ ] Start: a new game of any library campaign (mounted, prebuilt, custom; nothing hard-coded) with its own id, join code, DM key, fresh state from content/game-start.json, autosave and a pinned copy of the campaign.
+- [ ] Join: resume a saved game from the list, its id or its join code; DM authority needed, never only the join code.
+- [ ] Create: a draft custom campaign built in the tabletop's own builders (map upload, Map Builder, monster and NPC sheets, encounter tokens, items) and published with Save to library.
+- [ ] Template versions: templateVersion and schemaVersion in campaign.json; a template saved later never changes a started game.
+- [ ] Migration: the existing single game opens as the root game `main` with nothing moved, and the previous image still opens it after rollback.
+- [ ] Campaign colour themes (campaign.json "theme" or content/theme.json) shown per game; the dashboard keeps the default palette.
+- [ ] Real DM sessions (HTTP-only cookie) in place of a DM key kept in the browser: with the authentication work.
+- [ ] More than one game running at once in one deployment (future; today: one deployment per table that plays at the same hour).
+
 ## Phase 11: full system integration
 
 - [ ] Every phase works together end to end: engine, UI, campaign, API, both assistants and the Campaign Creator.
