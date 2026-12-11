@@ -106,6 +106,90 @@ At dawn surviving heroes wake on the porch of a burnt-out ruin in their costumes
 
 These are alternate presentations of the established permanent trapped-souls ending. Do not grant a retry, extra expedition, free resurrection or continued player control as monsters. The new guests are a sequel hook only. Preserve prior deaths; no additional mechanical consequences are introduced by the narration.
 
+## Expanded ending runbook
+
+### Outcome order
+
+Resolve events chronologically. During expeditions, complete eligible death recovery and full reunion before checking the midnight bottle requirement; never grant an eleventh expedition. At midnight fewer than five distinct bottled types, or failure to summon, means permanent entrapment. During the finale, resolve ordinary damage, death, Shadeclaw and eligible Undying Resilience (including Legendary Resistance) before declaring victory or advancing the clock. Confirmed total party death before victory ends the campaign; unconsciousness or stabilization alone does not. Victory during round twelve before its final advance succeeds; undefeated Umbraeth at 6 AM means permanent failure. No additional victory roll, ritual check, surprise attack or extension.
+
+### Liberation
+
+> Umbraeth staggers. His five manifestations flicker and disappear. Cracks spread across his enormous shadow. Hundreds of voices emerge. His claws dissolve before finding their mark. From the portraits, carved doors and cracks in the stone, glowing figures rise. Children in costumes from decades long past smile. For the first time in centuries, the mansion echoes with the laughter of children finally going home.
+
+After confirmed victory remove pending hazards, summons, possession and dependent curses. The twenty doors become motionless, portraits empty, unnatural clock ticking ceases, altar and Devil's Die lose their glow, chandelier burns normally, and enchanted candy energy dissipates. Morning light reaches the northern window and the front door opens at dawn. These are narrative transformations, not additional objectives or mechanical effects.
+
+Use a few familiar costume echoes from completed encounters: Banshee song becoming laughter; Vampire cape; Werewolf mask; Mummy bandage; Zombie torn costume; Ghost sheet; Witch pointed hat; Grim Reaper costume scythe; Haunted Doll porcelain doll; Headless Horseman pumpkin helmet; Demon costume horns; Skeleton painted suit; Frankenstein green makeup; Ghoul forgotten candy bag; Goblin pointed ears; Scarecrow straw sleeves; Sinister Clown face paint; Black Cat ears; Pumpkin-Headed Monster carved pumpkin; Troll oversized mask. These are optional visual echoes, not newly established named identities or dates.
+
+### Alistair's fate
+
+Use locked summoning trust, without a final check or adjustment.
+
+**Trusted or Devoted:**
+
+> Alistair's hands tremble. His hair turns white and his shoulders lower as the years return to him. For the first time he appears at peace. “Two hundred and fifty years... Thank you, honored guests. Mara, I'm coming.” He fades into dust, leaving a gold pocket watch.
+
+The existing watch is a nonmagical narrative keepsake. Survivors decide who keeps it; no time manipulation or other powers. Mara's fate remains unconfirmed.
+
+**Neutral, Distrustful or Hostile:**
+
+> Alistair straightens his coat, looks toward the empty portraits and walks silently through the front door into the sunrise.
+
+No second battle, betrayal or compulsory confrontation.
+
+### Shadeclaw and fallen companions
+
+If Shadeclaw sacrificed himself, he returns at dawn on victory:
+
+> A familiar feeling enters your thoughts: warmth, safety, candy. A small shape emerges from the morning mist. Shadeclaw folds his wings and looks toward your candy bags.
+
+If sacrifice unused, optional farewell:
+
+> Shadeclaw settles beside you. He looks toward Alistair, then back at the heroes. A feeling of gratitude enters your thoughts.
+
+Leave his later destination open; no automatic familiar ownership. Failure grants no guaranteed return or rescue.
+
+Conscious, stable unconscious and unstable living heroes remain survivors; resolve ordinary death saves, stabilization and permitted aid as applicable. Confirmed dead heroes are not revived by victory. Previously resurrected living heroes participate normally. No new Alistair resurrection opportunity after summoning. Allow optional remembrance of fallen companions without defining their afterlife.
+
+### Personal transformations and campaign closure
+
+Use each survivor's actual absorbed types and corruption marks from [[Essence]] and [[Essence Collection and Corruption]], not all collected or summoned types. Describe each fading mark; allow one harmless cosmetic trace chosen from their actual marks, or none. All absorbed Essence mechanical powers expire on victory. At campaign conclusion end personal Treat modifiers and shared Trick penalties; preserve the completed record of ordinary advancement, character equipment and prior decisions. Remaining bottles provide only harmless evidence in the victory epilogue, not continuing magical inventory. These campaign-end effects do not alter combat or create an early reset. Failure remains terminal; no exported benefits for trapped characters. No extra reward rolls, XP, milestone levels or equipment grants.
+
+### Dawn awakening
+
+> You awaken to the warmth of sunlight. The cold stone floor and carved doors are gone. You are on the porch of a burnt-out ruin, wearing your Halloween costumes. Beside each of you rests a full candy bag. Inside is a small piece of glass: an empty Essence vial, or a harmless shard. You remember everything. Halloween night is over.
+
+Costumes and harmless props are epilogue imagery, not deletion of recorded character equipment. No transformation roll.
+
+Invite each surviving player to describe their first observation, strongest memory, physical evidence, optional harmless trace, words to companions and what they do when leaving. No compulsory answers, checks or additional rewards.
+
+### Midnight failure
+
+> The clock strikes twelve. Empty hollows remain in the altar. Alistair opens his mouth but no words emerge. The carved doors disappear. Reflections appear in the empty portrait frames. When the clock begins ticking again, you can no longer move.
+
+Use only after full final expedition reconciliation and inability to summon; no emergency replacement bottle, extra containment attempt or additional expedition.
+
+### Dawn failure
+
+> The first morning light appears behind the window. Then the grandfather clock strikes six. Umbraeth straightens. “You were so close.” The light disappears. Every candle goes out. The portraits turn toward you.
+
+Use after twelve completed unresolved final rounds. No extra turn or extension.
+
+### Confirmed total party death
+
+> The final light disappears. The mansion falls silent. New portraits appear along the walls, their occupants wearing familiar costumes. The clock begins ticking again.
+
+Use when all heroes have confirmed deaths under existing rules, not merely unconsciousness. Preserve prior deaths.
+
+### Eternal portrait closing scene
+
+> It is seven o'clock. Halloween night. The front door opens. Another group of trick-or-treaters enters. A familiar voice welcomes them: “Welcome, honored guests. We have been expecting you for a very long time.” From the portraits you watch them enter. No sound escapes. The Devil's Die waits upon the altar.
+
+All failure presentations lead to permanent entrapment. This sequel hook is not a retry or continued player control.
+
+### Final DM record
+
+Record outcome and reason, expedition rounds, final combat rounds and clock, starting heroes, surviving and confirmed dead heroes, locked final level and trust (if summoned), five selected types, delivered clues, Shadeclaw sacrifice/return, each surviving hero's fading marks and optional trace, keepsakes, memorable decisions and unresolved playtest observations. Mark the run concluded; no additional expedition rewards or clock changes.
+
 ## Safety and tracking
 
 Offer the gentler scene description whenever requested. No change to a mechanic is required to soften narration. Avoid revealing the whole DM reference or unused endings to players. Record clue delivery, final selected types, trust snapshot, outcome reason, surviving and confirmed dead heroes, and Shadeclaw's sacrifice status. This note adds optional dialogue and staging only; no runtime automation or playtesting is claimed.
