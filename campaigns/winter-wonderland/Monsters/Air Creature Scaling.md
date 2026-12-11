@@ -26,7 +26,7 @@ Everything offensive is the same as [[Spirit Creature Scaling]]: L is the highes
 | Signature | Discordant Noel | Procession of the Lost Wind | Lament of the Unanswered Bell |
 | Countermeasure | Countermelody | Anchor the Draft | Answer the Lament |
 
-The Caroller is the most fragile but attacks at range; the Specter sits in the middle and pushes heroes around; the Harpy has the most HP, flies, and locks down one target. Full stat blocks: [[Screaming Caroller]] and [[Frostwind Specter]] established 2026-12-10; Harpy pending. Map anchor requirements for the Specter are in [[Frostwind Specter - Powers]].
+The Caroller is the most fragile but attacks at range; the Specter sits in the middle and pushes heroes around; the Harpy has the most HP, flies, and locks down one target. Full stat blocks: [[Screaming Caroller]], [[Frostwind Specter]] and [[Weeping Harpy]], all established 2026-12-10. Map anchor requirements for the Specter are in [[Frostwind Specter - Powers]].
 
 | L | Caroller HP/AC | Specter HP/AC | Harpy HP/AC |
 |---|---|---|---|
@@ -51,4 +51,77 @@ The Hall of Silent Bells rooms are not designed yet, so these are roles, not roo
 
 **Lost Procession safeguard.** Discordant Noel can deny the reaction a hero needs for Anchor the Draft. That interaction is real, but never combine them so every countermeasure is impossible: the room needs several fixed supports, open movement paths and a chance to suppress the Caroller before the push. Answer the Lament is an action, so Discordant Noel doesn't block it.
 
-A full Air balance review follows once all three regulars are done, focusing on reaction denial, forced movement and incapacitation together.
+## Air district balance review
+
+Established (owner-approved 2026-12-10), decisions M114–M118. Analysis, not playtesting.
+
+| | Caroller | Specter | Harpy |
+|---|---|---|---|
+| Type | Humanoid | Elemental | Monstrosity |
+| Basic attack | Ranged thunder | Melee cold | Melee slashing |
+| Speed | 30 ft. | 30 ft., fly 40 ft. (hover) | 20 ft., fly 40 ft. |
+| Signature save | Constitution | Strength | Wisdom |
+| Signature | 1d6–4d6 thunder, reaction denial | 1d6–4d6 cold, 10-ft. push | Incapacitated, no damage |
+| Countermeasure (cost) | Countermelody (action, DC 12) | Anchor the Draft (reaction) | Answer the Lament (action) |
+| Strength | Ranged pressure, reaction denial | Mobility, cold resistance, displacement | Incapacitation, flight |
+| Weakness | Fragile, can be silenced | Needs heroes off anchors, single use | Damage breaks it; ordinary wings |
+
+The toughness order (Harpy > Specter > Caroller) holds at every level, though cold resistance can make the Specter tougher against some parties. Basic attack output matches the Spirit regulars (expected per action L1 2.65, L5 6.95, L11 10.7, L17 16.5, L20 15.2). Every Air signature is an action, so unlike the Wraith none can attack and use its signature in the same turn. The Lament scales only through its DC, never longer or wider.
+
+### How the controls combine
+
+| First effect | Then | Result |
+|---|---|---|
+| Discordant Noel | Anchor the Draft | Blocked while reactions are denied |
+| Discordant Noel | Answer the Lament, Countermelody | Still possible (actions) |
+| Discordant Noel | Lament | Both apply separately |
+| Lament | Anchor the Draft | Blocked; the Strength save still happens |
+| Lament | Procession or Noel damage | Damage ends the Lament; the push or reaction denial still applies |
+| Procession | Answer the Lament, Countermelody | The push may move heroes out of range |
+
+**Highest risk: Discordant Noel, then the Procession.** With an anchor, a +2 Strength save is pushed 20% (L1), 25% (L5), 36% (L11), 56% (L17–20) of the time; after reaction denial it's 45%, 50%, 60%, 75%. Keep this synergy, but mixed rooms must offer other answers: Countermelody, several routes, solid cover, enough anchors, sensible start positions and clearly marked hazards, and never denial plus push into a lethal fall.
+
+**Lament plus push** is threatening but partly self-limiting: the Specter's cold damage (and the Caroller's thunder) frees the lamenting hero. Don't change any creature so the Lament survives damage.
+
+| Hero state | Countermelody | Anchor the Draft | Answer the Lament (as helper) |
+|---|---|---|---|
+| Unaffected | Yes | Yes, beside an anchor | Yes, beside the ally |
+| Reactions denied | Yes | No | Yes |
+| Incapacitated | No | No | No |
+| Deafened | Yes, if able to vocalize | Yes | Yes, if the ally can hear |
+| Can't vocalize | No | Yes | No |
+| Grappled or restrained | Yes | Yes, if able to brace | Yes, in range |
+
+### Provisional encounter HP
+
+C = Caroller, F = Specter, H = Harpy. Candidates only, not rooms.
+
+| Encounter | 3–4 heroes | 5 heroes | HP 3–4 / 5 |
+|---|---|---|---|
+| The Broken Carol | 1C | 2C | 8+4L / 16+8L |
+| The Wandering Wind | 1F | 2F | 10+4L / 20+8L |
+| The Unanswered Messenger | 1H | 2H | 12+4L / 24+8L |
+| The Lost Procession | 1C+1F | 2C+1F | 18+8L / 26+12L |
+| The Unanswered Choir | 1C+1H | 1C+2H | 20+8L / 32+12L |
+| Windborne Lament | 1F+1H | 1F+2H | 22+8L / 34+12L |
+| Combined high-threat | 1C+1F+1H | 2C+1F+1H | 30+12L / 38+16L |
+
+| Encounter | L1 | L5 | L11 | L17 | L20 |
+|---|---|---|---|---|---|
+| Broken Carol | 12/24 | 28/56 | 52/104 | 76/152 | 88/176 |
+| Wandering Wind | 14/28 | 30/60 | 54/108 | 78/156 | 90/180 |
+| Unanswered Messenger | 16/32 | 32/64 | 56/112 | 80/160 | 92/184 |
+| Lost Procession | 26/38 | 58/86 | 106/158 | 154/230 | 178/266 |
+| Unanswered Choir | 28/44 | 60/92 | 108/164 | 156/236 | 180/272 |
+| Windborne Lament | 30/46 | 62/94 | 110/166 | 158/238 | 182/274 |
+| Combined high-threat | 42/54 | 90/118 | 162/214 | 234/310 | 270/358 |
+
+Excludes hazards, reinforcements and Vaeloria. The combined Air fight has slightly less HP than the Spirit high-threat rooms for three heroes (L1 42 vs 43–45, L20 270 vs 290–292), which suits its stronger control; HP alone doesn't measure difficulty. Against three level 1 heroes (about 10 HP, AC 14) it's 42 enemy HP, three attacks and about 7.95 expected damage per round, like the Spirit high-threat rooms; the difference is interference with the party's responses. Two harpies on different +2-Wisdom heroes both land 20% (L1) to 56% (L17+) of the time.
+
+### Safeguards
+
+Introduce each signature on its own where possible; combine them without removing every answer; keep reaction denial's effect on anchors; incapacitation keeps movement and saves; damage always ends the Lament; avoid several harpies against small parties; keep flyers engageable by melee heroes; keep the anchor minimums; telegraph drops with alternatives; write any real magical silence into the room; guarantee every counter without the manuscript; keep retreat routes open. The goal isn't to remove dangerous combinations but to let heroes see them coming and respond.
+
+**Test first:** three level 1 heroes against the combined fight; the level 5 Multiattack step; reaction denial then the push; two harpies against a small party; Lament then area damage timing; pushes near drops; concentration-heavy parties against the Lament. Then cold-focused parties against Specters, melee parties against flyers, and hearing and silence rules.
+
+**Decisions.** M114 keep all three Air formulas. M115 keep the reaction denial and anchor interaction. M116 keep damage ending the Lament when other Air creatures hit its target. M117 adopt these safeguards and test priorities. M118 all Air compositions stay provisional until the map. The main Air risk is combined control, not HP or damage, and that should guide the Hall of Silent Bells rooms.
