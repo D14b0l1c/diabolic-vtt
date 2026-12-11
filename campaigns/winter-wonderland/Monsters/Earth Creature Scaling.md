@@ -5,7 +5,7 @@ type: monster-scaling
 ---
 # Earth Creature Scaling
 
-Baseline numbers for the three regular Earth creatures of the [[Grand Workshop]]: [[Gift Mimic]], [[Corrupted Nutcracker]] and [[Avarice Golem]]. Guardian: [[Gildrath, the Hoarder]] (scales separately). Relic: [[Gift of Generosity]]. Bestiary: [[Constructs of the Golden Kingdom]]. Decisions M267–M276. Not CR-validated or playtested.
+Baseline numbers for the three regular Earth creatures of the [[Grand Workshop]]: [[Gift Mimic]], [[Corrupted Nutcracker]] and [[Avarice Golem]]. Guardian: [[Gildrath, the Hoarder]] (scales separately). Relic: [[Gift of Generosity]]. Bestiary: [[Constructs of the Golden Kingdom]]. Decisions M267–M276 and M360–M365. Not CR-validated or playtested.
 
 ## District identity
 
@@ -44,7 +44,7 @@ Offense is the same as [[Spirit Creature Scaling]], [[Air Creature Scaling]] and
 | 15 | 70 / 15 | 87 / 16 | 91 / 17 |
 | 20 | 90 / 16 | 112 / 17 | 116 / 18 |
 
-The Mimic matches the [[Frostwind Specter]] (grappling and disguise instead of flight); the Nutcracker matches the [[Fallen Star Sentinel]] and [[Molten Toy Soldier]] (delayed single-target crushing); the Golem has 2 more HP and 2 more AC than the [[Wrath Elemental]], the highest starting AC of any regular, offset by a signature that deals no damage. No blanket weapon resistance for the Golem; its full defenses come with MON-15. Full stat blocks: [[Gift Mimic]] and [[Corrupted Nutcracker]] (established 2026-12-10); the Golem is pending. The Nutcracker keeps 12 + 5L and 13 + floor(L/5) with speed 25 ft. and poison immunity.
+The Mimic matches the [[Frostwind Specter]] (grappling and disguise instead of flight); the Nutcracker matches the [[Fallen Star Sentinel]] and [[Molten Toy Soldier]] (delayed single-target crushing); the Golem has 2 more HP and 2 more AC than the [[Wrath Elemental]], the highest starting AC of any regular, offset by a signature that deals no damage. No blanket weapon resistance for the Golem; its full defenses come with MON-15. Full stat blocks: [[Gift Mimic]], [[Corrupted Nutcracker]] and [[Avarice Golem]], all established 2026-12-10. The Nutcracker keeps 12 + 5L and 13 + floor(L/5) with speed 25 ft. and poison immunity.
 
 ## Earth countermeasures
 
@@ -88,3 +88,53 @@ Candidates, not room assignments. Individual creatures don't scale with party si
 High-threat totals (3–4 / 5 heroes): L1 52 / 66, L5 108 / 138, L10 178 / 228, L11 192 / 246, L17 276 / 354, L20 318 / 408; a little above the matching Fire encounter (3 heroes: Air 42, Fire 48, Earth 52 at L1; 270, 314, 318 at L20). Raw HP doesn't settle difficulty: it depends on how the three control powers combine. Avoid a hidden three-Mimic opening against three level 1 heroes.
 
 **Key interaction to review after MON-15.** A Mimic's grapple stops a hero moving away from the Nutcracker's Crushing Inventory follow-up. That's legitimate synergy, but the party must keep alternatives (ally help, escape, Jammed Mechanism, defeating the creature), and the Golem's seizure must never remove every practical answer. The full Earth balance review comes with MON-15, then [[Gildrath, the Hoarder]] as MON-16.
+
+## Earth district balance review
+
+Established (owner-approved 2026-12-10), decisions M360–M365, with all three regulars complete. Keep all three baselines; no change to HP, AC, attack, DC or damage.
+
+| | Gift Mimic | Corrupted Nutcracker | Avarice Golem |
+|---|---|---|---|
+| Pressure | Movement | Incoming damage | Equipment |
+| Speed | 20 ft., climb 10 | 25 ft. | 20 ft. |
+| Signature damage (L1 / 5 / 11 / 17–20) | 3.5 / 5.5 / 8 / 11 | 4.5 / 6.5 / 10 / 13, then 3.5 / 7 / 10.5 / 14 | 0 |
+| Follow-up | One next-turn pull | One scheduled crush | One persistent confiscation |
+| Own counter | Escape the Ribbons (scaling) | Move, or Jammed Mechanism (12) | Reclaim the Hoard (12) |
+| Ally counter | Release the Wrapping (scaling) | Jammed Mechanism (12) | Reclaim the Hoard (12) |
+| Timing | While grappled | Before it resolves | While held |
+| Defenses | Acid, prone | Poison; construct conditions | Poison; construct conditions |
+
+Earth is about possession, narrowed options and recovering together. It is the least mobile district (no flyers, no Scuttle or March), which pays for its tougher defenses and control, so the Workshop must leave heroes room to move. All three share the basic damage bands; none gets extra attacks against grappled, marked or disarmed heroes. Only the Nutcracker's signature adds damage beyond one basic hit. No signature recharges. Earth counters lean on checks and teamwork (Fire's were check-free), but killing the source always ends its effect. No broad physical resistance: everything takes normal bludgeoning, piercing, slashing, fire, cold, thunder, force and psychic; the Mimic is immune to acid, the constructs to poison; no other district's relic is needed.
+
+**Interactions.** Ribbon + crush: can block the escape. Ribbon + seal: no automatic failed save. Covetous Wrapping: can move a hero into or out of the crush, or next to or away from the Golem. Seal + Jammed Mechanism: tools may be gone, Athletics remains. Seal doesn't stop Escape the Ribbons or Release the Wrapping. Crush and Reclaim compete for actions. Jamming doesn't free a grapple; reclaiming doesn't cancel a crush. Each creature's defeat ends only its own effect; the end of the encounter cleans up everything once.
+
+**Encounters** (M = Mimic, N = Nutcracker, G = Golem; 3 / 4 / 5 heroes; candidates only, not ten required rooms):
+
+| Encounter | Composition | HP |
+|---|---|---|
+| The Unwanted Present | 1M / 1M / 2M | 10 + 4L / same / 20 + 8L |
+| The Unregistered Inventory | 1N / 1N / 2N | 12 + 5L / same / 24 + 10L |
+| The Unclaimed Collection | 1G / 1G / 2G | 16 + 5L / same / 32 + 10L |
+| The Possessive Gifts | 2M / 2M / 3M | 20 + 8L / same / 30 + 12L |
+| The Greedy Assembly | 1M+1N / same / 2M+1N | 22 + 9L / same / 32 + 13L |
+| The Locked Collection | 1M+1G / same / 2M+1G | 26 + 9L / same / 36 + 13L |
+| The Unfinished Production Line | 2N / 2N / 2N+1M | 24 + 10L / same / 34 + 14L |
+| The Guarded Storehouse | 1M+1G / 2G / 2G+1M | 26 + 9L / 32 + 10L / 42 + 14L |
+| The Hoard's Protectors | 1N+1G / same / 2N+1G | 28 + 10L / same / 40 + 15L |
+| Combined high threat | 1M+1N+1G / same / 2M+1N+1G | 38 + 14L / same / 48 + 18L |
+
+Totals at L1 / 5 / 11 / 20 (3 / 4 / 5 heroes): Unwanted Present 14/14/28, 30/30/60, 54/54/108, 90/90/180; Unregistered Inventory 17/17/34, 37/37/74, 67/67/134, 112/112/224; Unclaimed Collection 21/21/42, 41/41/82, 71/71/142, 116/116/232; Possessive Gifts 28/28/42, 60/60/90, 108/108/162, 180/180/270; Greedy Assembly 31/31/45, 67/67/97, 121/121/175, 202/202/292; Locked Collection 35/35/49, 71/71/101, 125/125/179, 206/206/296; Production Line 34/34/48, 74/74/104, 134/134/188, 224/224/314; Guarded Storehouse 35/42/56, 71/82/112, 125/142/196, 206/232/322; Hoard's Protectors 38/38/55, 78/78/115, 138/138/205, 228/228/340; combined 52/52/66, 108/108/138, 192/192/246, 318/318/408 (no Gildrath or room hazards).
+
+**Across districts** (high-threat, 3 heroes / 5 heroes): Spirit 43, 95, 173, 251, 290 / 60, 132, 240, 348, 402; Air 42, 90, 162, 234, 270 / 54, 118, 214, 310, 358; Fire 48, 104, 188, 272, 314 / 60, 132, 240, 348, 402; Earth 52, 108, 192, 276, 318 / 66, 138, 246, 354, 408 (at L1, 5, 11, 17, 20). Earth is a constant 4 HP (6 for five heroes) above Fire, with better AC, but the Mimic and Golem trade damage for control. Keep the compositions for testing rather than cutting HP now. Districts: Spirit is fear, despair and blocked recovery (answered by restoration, history and support); Air is forced movement, reaction denial and incapacitation (anchoring, positioning, sound); Fire is ignition, heated ground and building fury (extinguishing, the room, timing); Earth is grappling, crushing and seizure (releasing together, jamming, recovering). Water is pending.
+
+**Beginners.** Three level 1 heroes (10 HP, AC 14 each; 30 total) against one of each (52 HP) take about 7.95 expected damage a round with at most one grapple, one crush and one confiscation: a real high-threat fight. A signature-heavy first round deals only about 8 on hits (3.5 + 4.5 + 0) against 13.5 if all three just attacked. The worst case is one hero grappled, marked and disarmed; the party doesn't need to clear everything at once. The crush is the urgent one (jam it or kill the Nutcracker), the grapple only matters when moving, and the item can wait (draw another, recover later); killing the sources ends it all. The DM should make clear which effect is urgent. **Low-level rule (DM behavior, not an immunity):** at levels 1–4, when all three regulars are present, don't deliberately stack every signature on one hero if other reasonable targets exist; it can still happen naturally, and coordinated focus suits higher levels or designated high-threat fights.
+
+**Equipment.** Explain seizure before the first required Golem fight, keep backup gear usable, keep non-tool recovery, protect worn gear, relics and campaign-critical items, honor recall features, guarantee return and never destroy equipment. Don't make heroes carry throwaway items; preparation should help, not be a hidden entry requirement. Two Golems each disarm different heroes but give up two actions (9 damage on hits at L1, 52 at L20); one confiscation per hero always. Several Mimics can pin several heroes, so keep M289–M297 as they are; several Nutcrackers can threaten several heroes, but marks never stack and the reach rule holds (M312–M324 unchanged). Basic attacks a round: 1–2 introductory (2–4 from L5), 2–3 moderate or multiple (4–6), 3–4 high threat (6–8); signatures and the pull replace attacks; only the crush resolves outside an action; no legendary or lair actions.
+
+**Acceptable versus excluded.** Temporary grapple, never permanent loss of movement; delayed crushing, never an unavoidable execution; temporary seizure, never destruction; checked recovery, never required tool purchases; guarded resources, never lost advancement; corrupted ownership, never removal of class features or accessibility gear.
+
+**Workshop map standard.** Ordinary wrapped gifts, explicitly assigned Mimics with detectable clues, assembly and sorting stations, visible maintenance instructions, guarded storage with accessible mechanisms, distribution records, combat lanes of at least 10 ft. where practical (main production floors 15–20 ft.; narrow storage passages allowed), several adjacent approaches, alternate paths in high-threat mixed fights, temporary effect overlays, a retreat route, and every hazard explicitly defined. Heroes must be able to reach a captured companion, a winding Nutcracker and a full Golem chest without every route blocked. Track: disguise state; Ribbon source, target and DC; pull availability; crush target, mark and timing; jam state; confiscation source, holder and item; recovery and return state; cleanup exactly once. Dynamic effects never go in the base art. Each historical station teaches its counter: the packaging area (releasing ribbons), maintenance area (jamming), storage area (recovering items) and distribution area (stewardship and Generosity), reinforcing [[Constructs of the Golden Kingdom]] and [[The Covenant of Giving]]; no regular-creature counter depends on a lucky manuscript find. No room sizes, coordinates or placements are fixed yet.
+
+**Test first:** three level 1 heroes against one Golem and against all three; all three signatures on one hero; a hero who depends on a single weapon. Then a held focus taken; attempts on a relic, accessibility gear or a protected container; two Golems on one hero; recovery before the end; retreating with an item taken; defeating the Golem with an item held; no duplicate returns; a Mimic blocking the way to the chest; a crush competing with recovery; a party without tools; the level 5 step; Weapon Bond recall; a two-handed weapon; a charged magic item; a skilled high-level recoverer. **State checks** (for later validation, not app changes now): an eligible weapon becomes unavailable; a hero holding only a relic or protected gear can't be targeted; a successful save transfers nothing but spends the seal; a failed save lets the target choose; a second Golem can't target an already-sealed hero; recovery returns the item once; defeat after recovery creates no copy; ending the encounter returns an outstanding item; retreat and return leave the item back but the seal spent; Weapon Bond clears the state without a copy; charges stay the same; attunement isn't lost to the confiscation itself.
+
+**Summary.** Mimic: deception and lasting movement control, weak body and one signature. Nutcracker: armored frontline and delayed damage, predictable and jammable. Golem: toughness and equipment disruption, slow with a harmless signature. The main risk is stacked restrictions plus lower party damage; Earth's strength is making heroes choose which possession, ally or threat comes first, rewarding teamwork without needing every counter every fight. Next: [[Gildrath, the Hoarder]] (MON-16). Challenge Ratings and playtesting pending.
