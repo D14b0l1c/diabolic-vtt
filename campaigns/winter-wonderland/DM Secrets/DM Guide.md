@@ -135,7 +135,7 @@ Before a scene: confirm location, accessible information, hazards, creature stat
 | Finale | [[The Rite of Five Realms]], [[Hidden Truths]], [[The Forsaken Claus - Stat Block]] |
 | Readiness | [[Development Tracker]] |
 
-For ordinary 2014 rules consult the Player's Handbook chapters on ability checks, adventuring, combat and spellcasting, the Dungeon Master's Guide on running the game and the Monster Manual on creature statistics. Use authorized rules references; no commercial books are included in this campaign.
+For ordinary 2014 rules, consult the core rules on ability checks, adventuring, combat, spellcasting, running the game and creature statistics. Use authorized rules references; no commercial books are included in this campaign.
 
 ## 16 — Readiness and Outstanding Development
 
