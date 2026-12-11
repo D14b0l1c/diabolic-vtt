@@ -31,5 +31,5 @@
 - [[Crysalith, the Heartless]]
 
 ## Main bosses
-- [[Morvanna]]
-- [[Cursed Santa]]
+- [[Morvanna]] (stat block: [[Morvanna - Stat Block]])
+- [[Cursed Santa]] (stat block: [[The Forsaken Claus - Stat Block]])

@@ -2,7 +2,7 @@
 
 ![[Cursed Santa.png|400]] ![[Cursed Santa - Token.png|160]]
 
-True final boss, wields five transformed relics. Proposed baseline: Large humanoid (cursed), chaotic evil while cursed; AC 15, HP 45 (6d10+12), speed 30 ft, PB +2; STR 18 DEX 12 CON 14 INT 14 WIS 16 CHA 18. Saves STR +6 WIS +5 CHA +6; Athletics +6 Intimidation +6 Perception +5; cold resistance, darkvision 60 ft. Chain strike +6, reach 10 ft, 1d8+4. Other abilities and scaling not balanced. Level 1 is scaling tier, not CR.
+True final boss, wields five transformed relics. Proposed baseline: Large humanoid (cursed), chaotic evil while cursed; AC 15, HP 45 (6d10+12), speed 30 ft, PB +2; STR 18 DEX 12 CON 14 INT 14 WIS 16 CHA 18. Saves STR +6 WIS +5 CHA +6; Athletics +6 Intimidation +6 Perception +5; cold resistance, darkvision 60 ft. Chain strike +6, reach 10 ft, 1d8+4. Superseded by the established stat block: [[The Forsaken Claus - Stat Block]] (MON-21) and [[The Forsaken Claus - Powers]].
 
 - [[Star of Despair]]
 - [[Bell of Sorrow]]

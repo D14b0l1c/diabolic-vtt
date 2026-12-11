@@ -47,5 +47,7 @@ Each creature has a unique campaign-specific power package tied to its original 
 - [[Frozen Heart Elemental - Powers]]
 - [[Ice Revenant - Powers]]
 - [[Crysalith, the Heartless - Powers]]
+- [[Morvanna - Powers]] (perceived final boss)
+- [[The Forsaken Claus - Powers]] (final boss)
 
 All packages are draft homebrew and require playtesting before release. No application code or base rules are changed.
