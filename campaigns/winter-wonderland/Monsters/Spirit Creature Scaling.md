@@ -5,7 +5,7 @@ type: monster-scaling
 ---
 # Spirit Creature Scaling
 
-Baseline numbers for the three regular Spirit creatures of the [[Archives of Eternal Winter]]: [[Hollow Spirit]], [[Fallen Star Sentinel]] and [[Wraith of Despair]]. The same creature uses the same numbers in every Library room. Full production stat blocks (saving throw proficiencies, senses, languages, condition immunities, traits) come in the monster phase; [[Astravex, the Hope Eater]] is a guardian and scales separately. Not CR-validated or playtested.
+Baseline numbers for the three regular Spirit creatures of the [[Archives of Eternal Winter]]: [[Hollow Spirit]], [[Fallen Star Sentinel]] and [[Wraith of Despair]]. The same creature uses the same numbers in every Library room. Full production stat blocks (saving throw proficiencies, senses, languages, condition immunities, traits) are in each creature note (Hollow Spirit and Fallen Star Sentinel established 2026-12-10; Wraith of Despair pending); [[Astravex, the Hope Eater]] is a guardian and scales separately. Not CR-validated or playtested.
 
 ## Scaling inputs
 
