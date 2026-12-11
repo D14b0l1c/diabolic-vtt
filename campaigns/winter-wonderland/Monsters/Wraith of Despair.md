@@ -1,27 +1,164 @@
+---
+id: MON-03
+type: monster
+element: spirit
+role: regular
+status: established (owner-approved 2026-12-10)
+---
 # Wraith of Despair
 
 ![[Wraith of Despair.png|400]]
 
-District: [[Archives of Eternal Winter]]. Element: Spirit. Corruption: Despair. Role: Regular creature.
+District: [[Archives of Eternal Winter]]. Element: Spirit. Original virtue: Hope. Corruption: Despair. Role: regular creature (healing suppression, spiritual disruption). Bestiary: [[Spirits Beyond the Veil]]. Guardian of the district: [[Astravex, the Hope Eater]]. Powers detail: [[Wraith of Despair - Powers]]. Shared numbers and the district balance review: [[Spirit Creature Scaling]]. Format and shared rules follow the [[Hollow Spirit]] (decisions M33–M48; balance M49–M52).
 
-Proposed signature: Healing suppression.
-
-Baseline stats and level 1–20 scaling: [[Spirit Creature Scaling]] (established 2026-12-10); full stat block pending. Existing concept illustration retained until replacement upload is verified.
+This is a campaign creature of its own; despite the name it has none of the broad immunities or life drain of a standard wraith.
 
 ## Backstory
 
-These spirits once relieved travelers of painful memories. Corruption made their burden an obsession, and they now consume signs of recovery and extinguish spiritual light.
+Wraiths of Despair were kind spirits that relieved travelers of painful memories and eased spiritual distress; in the Archives they helped scholars burdened by sorrow. Corruption turned that duty into an obsession with suffering, and now they consume signs of recovery and snuff out the light of renewed strength. Their old restorative purpose still shows: healing they take is not destroyed but held inside them, and heroes who know how can win it back.
 
-## Appearance and identity
+## Appearance
 
-Ragged spectral form draining golden light.
+Ragged flowing robes, an elongated shadowed humanoid shape, pale violet light around the body, spectral hands reaching toward restorative energy, and a golden spark visible inside it after it captures healing. No lantern, unlike the Hollow Spirit. Originally neutral good.
 
-- Element: Spirit
-- Original virtue: Hope
-- Corruption: Despair
-- Location: [[Archives of Eternal Winter]]
-- Bestiary: [[Spirits Beyond the Veil]]
+**Read-aloud.** A shadowed figure emerges between the ancient shelves, its translucent robes drifting silently over the floor while faint golden lights flicker inside it. It turns toward you and extends a pale hand. "Why mend what sorrow will only break again?" The gold around its fingers fades into violet dark.
 
-## Development status
+## Stat block
 
-Backstory is draft lore. Signature mechanics and level 1–20 scaling remain pending. Standalone replacement artwork requires repository upload verification. Existing illustration is retained.
+**Wraith of Despair.** Medium undead, neutral evil.
+
+| STR | DEX | CON | INT | WIS | CHA |
+|---|---|---|---|---|---|
+| 8 (−1) | 14 (+2) | 12 (+1) | 12 (+1) | 14 (+2) | 13 (+1) |
+
+- **Armor Class** 12 + floor(L/5). **Hit points** 10 + 4L.
+- **Speed** 30 ft., fly 30 ft. (hover).
+- **Saving throws** Wis PB+2, Cha PB+1. **Skills** Insight, Medicine, Perception and Stealth, each PB+2 (Medicine from its old healing role).
+- **Damage immunities** poison. No resistances or vulnerabilities (no necrotic, psychic or nonmagical-weapon resistance; its signature already drains resources).
+- **Condition immunities** exhaustion, poisoned. Fear, charm and everything else work; Turn Undead works normally.
+- **Senses** darkvision 60 ft., passive Perception 12+PB; no blindsight or truesight. It can't read thoughts, count spell slots or know exact HP.
+- **Languages** Common and Celestial; understands Elvish. No telepathy. Speaks in fragments about loss, recovery and suffering.
+- **Challenge** not assigned; campaign-scaled.
+
+Encounter lock, PB, attack and DC as for the [[Hollow Spirit]].
+
+### Traits
+
+- **Undead Nature, Spectral Manifestation, Spectral Flight.** As for the [[Hollow Spirit]]: a normal Medium body, hit by ordinary weapons, no passing through walls, doors or shelves, and it stays within reach of melee heroes rather than using the Library's high ceilings.
+- **Captive Radiance.** A successful interception shows as one golden spark inside it (dim light 5 ft.), holding up to its PB in healing for the original recipient. No HP or AC of its own and no benefit to the wraith. While holding a spark it can't intercept again.
+
+### Actions and reactions
+
+- **Withering Touch.** Melee weapon attack (magical), reach 5 ft., one creature; necrotic damage by band below. It never lowers maximum HP, takes Hit Dice or spell slots, or heals the wraith.
+- **Multiattack (L5+).** Two Withering Touch attacks, with the shared Multiattack limits.
+- **Extinguished Recovery (reaction).** When a creature it can see within 30 ft. would regain HP: Wisdom save against the signature DC, or the healing is cut by its PB (minimum zero) and the actual loss is stored as a spark. Once per round, one spark, one wraith per healing event. Countered by **Rekindle the Spark** (action within 5 ft., DC 12 Medicine or Insight) or by defeating it. Full rules: [[Wraith of Despair - Powers]].
+
+Its reaction is either an opportunity attack or Extinguished Recovery. Because its signature is a reaction, it can still attack on its own turn, which the other two Spirit regulars can't do when they use their signatures. No bonus actions, legendary or lair actions, Legendary Resistance or spellcasting. Everything is available at level 1 except Multiattack (L5); higher levels add only damage, DC and suppression.
+
+| L | Touch damage | Attacks | Healing cut |
+|---|---|---|---|
+| 1–4 | 1d6 + 1 | 1 | 2 |
+| 5–8 | 1d8 + 2 | 2 | 3 |
+| 9–10 | 1d8 + 2 | 2 | 4 |
+| 11–12 | 2d6 + 3 | 2 | 4 |
+| 13–16 | 2d6 + 3 | 2 | 5 |
+| 17–20 | 2d8 + 4 | 2 | 6 |
+
+## Level 1–20 reference
+
+| L | PB | HP | AC | Attack | DC | Wis save, skills | Cha save | Passive Perc. | Touch | Attacks | Healing cut |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | +2 | 14 | 12 | +4 | 12 | +4 | +3 | 14 | 1d6+1 | 1 | 2 |
+| 2 | +2 | 18 | 12 | +4 | 12 | +4 | +3 | 14 | 1d6+1 | 1 | 2 |
+| 3 | +2 | 22 | 12 | +4 | 12 | +4 | +3 | 14 | 1d6+1 | 1 | 2 |
+| 4 | +2 | 26 | 12 | +4 | 12 | +4 | +3 | 14 | 1d6+1 | 1 | 2 |
+| 5 | +3 | 30 | 13 | +5 | 13 | +5 | +4 | 15 | 1d8+2 | 2 | 3 |
+| 6 | +3 | 34 | 13 | +5 | 13 | +5 | +4 | 15 | 1d8+2 | 2 | 3 |
+| 7 | +3 | 38 | 13 | +5 | 13 | +5 | +4 | 15 | 1d8+2 | 2 | 3 |
+| 8 | +3 | 42 | 13 | +6 | 14 | +5 | +4 | 15 | 1d8+2 | 2 | 3 |
+| 9 | +4 | 46 | 13 | +7 | 15 | +6 | +5 | 16 | 1d8+2 | 2 | 4 |
+| 10 | +4 | 50 | 14 | +7 | 15 | +6 | +5 | 16 | 1d8+2 | 2 | 4 |
+| 11 | +4 | 54 | 14 | +7 | 15 | +6 | +5 | 16 | 2d6+3 | 2 | 4 |
+| 12 | +4 | 58 | 14 | +7 | 15 | +6 | +5 | 16 | 2d6+3 | 2 | 4 |
+| 13 | +5 | 62 | 14 | +8 | 16 | +7 | +6 | 17 | 2d6+3 | 2 | 5 |
+| 14 | +5 | 66 | 14 | +8 | 16 | +7 | +6 | 17 | 2d6+3 | 2 | 5 |
+| 15 | +5 | 70 | 15 | +8 | 16 | +7 | +6 | 17 | 2d6+3 | 2 | 5 |
+| 16 | +5 | 74 | 15 | +9 | 17 | +7 | +6 | 17 | 2d6+3 | 2 | 5 |
+| 17 | +6 | 78 | 15 | +10 | 18 | +8 | +7 | 18 | 2d8+4 | 2 | 6 |
+| 18 | +6 | 82 | 15 | +10 | 18 | +8 | +7 | 18 | 2d8+4 | 2 | 6 |
+| 19 | +6 | 86 | 15 | +10 | 18 | +8 | +7 | 18 | 2d8+4 | 2 | 6 |
+| 20 | +6 | 90 | 16 | +10 | 18 | +8 | +7 | 18 | 2d8+4 | 2 | 6 |
+
+All Withering Touch damage is necrotic. Rekindle the Spark stays DC 12.
+
+**Level 1 card:** AC 12, HP 14, speed 30 ft., fly 30 ft. (hover), Wis +4, Cha +3, Insight +4, Medicine +4, Perception +4, Stealth +4, poison immunity, immune to exhaustion and poisoned, darkvision 60 ft., passive Perception 14. Withering Touch +4, 1d6 + 1 necrotic. Extinguished Recovery DC 12, cuts healing by 2. Rekindle the Spark DC 12.
+
+**Level 20 card:** AC 16, HP 90, Wis +8, Cha +7, all four skills +8, passive Perception 18. Multiattack: two Withering Touch, +10, 2d8 + 4 necrotic. Extinguished Recovery DC 18, cuts healing by 6. Rekindle the Spark DC 12.
+
+## Party size
+
+Each wraith has full, independent HP, reaction, spark and recipient. Reference HP for one or two: L1 14/28, L5 30/60, L10 50/100, L15 70/140, L20 90/180.
+
+## Where it appears
+
+| Room | 3 heroes | 4 heroes | 5 heroes | Positions (local / global) |
+|---|---|---|---|---|
+| [[Arcane Athenaeum]] | 1 | 1 | 1 | (14,8) / (75,63) |
+| [[Hall of Sacred Relics]] | 1 | 1 | 1 | (19,12) / (72,21) |
+| [[Restricted Archives]] | 2 | 1 | 2 | (7,11) / (108,22); second (18,11) / (119,22) |
+| Total | 4 | 3 | 4 | |
+
+None in the [[Entrance Courtyard]], [[Grand Reception]], [[Bestiary Chambers]], [[Eldrivar's Study]] or [[Celestial Vault]]. The [[Hall of Chronicles]] keeps its optional, separate wraith encounter: never a reinforcement wave after the Sentinel fight. It has no fixed position; the DM places it on an open square beside a disturbed reading area before initiative.
+
+**Arcane Athenaeum, "The Stolen Restoration"** (moderate; with one Hollow Spirit, two for five heroes). The main introduction to Extinguished Recovery. The wraith holds the area around the central apparatus while the Hollow Spirits pressure heroes in the outer collections. On its first successful interception show the spark clearly and explain that the healing was captured, not destroyed; the heroes can then find Rekindle the Spark or win it back by defeating the wraith.
+
+**Hall of Sacred Relics** (high; with the Sentinels, see [[Fallen Star Sentinel]]). It stays near the central lectern and eastern exhibits and tries to cut the healing that follows blade hits and constellation damage; the Sentinel is the front line. It can't touch relic charges, mastery benefits or the inert replicas.
+
+**Restricted Archives** (high). Two wraiths hold opposite sides of the research floor and pressure different areas; the one-wraith-per-event rule prevents double suppression, and each spark is tracked and recoverable separately. They can't trigger manuscript disturbances or reactivate the entrance ward, and the southern retreat must stay open.
+
+## Tactics
+
+Priorities: interfere with visible healing, protect a held spark, pressure injured or isolated heroes, otherwise Withering Touch. It sees wounds and healing magic but doesn't know who the healer is or what resources remain.
+
+Suggested flow: approach and attack; react to healing when eligible; while holding a spark keep attacking and positioning; once the spark is recovered, it can intercept again when allowed; on a retreat the encounter state stays as it is.
+
+With a Hollow Spirit, fear makes cooperative recovery harder. With a Sentinel, its blade and lines create the healing demand. A second wraith threatens separate healing events. It has no link to Astravex. Its danger is resource interference rather than damage, so it's harder than its HP suggests.
+
+## Bestiary knowledge
+
+[[Spirits Beyond the Veil]] (manuscript 21, discovery roll 17, common, Bestiary Chambers, guaranteed recovery; rewards unchanged). Readers learn that wraiths once relieved suffering, that golden light inside one is captured healing still tied to its owner, that it can be recovered while visible, that defeating the wraith releases it, that ordinary weapons work, and above all that a wraith holding a spark can't take another, so healing is safe from that one for now. No numbers are revealed.
+
+| Skill | DC | Discovery |
+|---|---|---|
+| Religion | 10 | Its original spiritual duties |
+| Medicine | 12 | Captured healing can be recovered |
+| Insight | 12 | How to restore the captured energy |
+| Arcana | 15 | How the spark is tied to its recipient |
+
+These support the manuscript and don't replace its own research tables. Nobody needs the manuscript to try Rekindle the Spark: the visible spark, Library inscriptions, the Bestiary Chambers exhibits, [[Eldrivar]]'s free advice or simply watching the creature can reveal it. The combat check is always the action and DC 12.
+
+| Effect | Interaction |
+|---|---|
+| Protection from Evil and Good | Its attacks have disadvantage against the protected creature; doesn't stop Extinguished Recovery (not an attack, charm, fear or possession) |
+| Turn Undead | Works normally |
+| Necrotic resistance | Reduces Withering Touch |
+| Psychic resistance | No effect on suppression |
+| Black Star Aegis, Celestial Protection | Don't reduce necrotic damage |
+| Counterspell | Can't stop Extinguished Recovery (not a spell) |
+| Humanoid-only spells (such as Hold Person) | Can't target it |
+| Anything that stops reactions | Stops Extinguished Recovery while it lasts |
+| Borrowed Courage, Broken Oath | Don't recover captured healing |
+
+## Defeat, rewards and persistence
+
+At 0 HP its form unravels; the shadows leave its hands, a last trace of gold shows and its old expression returns for a moment: "May your wounds... burden you no longer." It dissolves. Describe any held spark flying home to its recipient, or fading if it can't.
+
+No relic, collectible spark, equipment, spell slot return, manuscript or mastery; advancement follows the campaign rules. A spark is recoverable healing, not an item or currency.
+
+Defeated wraiths never respawn. After a retreat a surviving wraith keeps its HP and any held spark, which keeps its storage full until recovered. Rests don't turn captured healing into wraith HP. If the recipient dies, the spark fades and can't revive them.
+
+**Track per wraith:** locked L, current HP, reaction available, the last round it intercepted, spark present, exact HP stored, original recipient and whether they're eligible (alive, within 30 ft.), position.
+
+## Balance notes
+
+Against a +2 Wisdom save with enough missing HP, expected healing lost per attempt: L1 0.9, L5 1.5, L11 2.4, L17–20 4.5. Small on a conscious hero, decisive on a fallen one, which is why all seven limits in [[Wraith of Despair - Powers]] stay. The district-wide review is in [[Spirit Creature Scaling]].
