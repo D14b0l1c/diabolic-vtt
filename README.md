@@ -30,7 +30,7 @@ In development or planned:
 
 ## Installation and deployment (Docker)
 
-**Preview (0.5.0-dev on `main`):** a small self-hosted tabletop that loads this campaign's maps, tokens and monsters. Players join from any browser on your network: no installs, no accounts (unless you turn on [protected mode](docs/security-model.md) for a game others could reach), and no internet needed once it's built. **Everything is on the honor system**: anyone can join as DM, and everyone can open and edit every character sheet.
+**Preview (0.5.0-dev on `main`):** a small self-hosted tabletop that loads this campaign's maps, tokens and monsters. Players join from any browser on your network: no installs, no accounts (unless you turn on [protected mode](docs/security-model.md) for a game others could reach), and no internet needed once it's built. By default **everything is on the honor system**: anyone can join as DM (or anyone with the DM passphrase, if one is set), and everyone can open and edit every character sheet. Protected mode replaces this with a DM sign-in and a join code for each player.
 
 Each campaign runs as its own Docker Compose profile. Today that is the Halloween profile: see [Run it in Docker](#run-it-in-docker) in the Halloween section for the commands, the address to open and how to reset the game.
 
@@ -102,7 +102,7 @@ The server also offers the SRD equipment, spells and feats as option lists, toge
 
 ### Rules engine modules
 
-`app/engine/` holds the 2014 rules modules: ability scores, races, classes, subclasses, multiclassing, backgrounds, character build records, an effects ledger, conditions, concentration and a content catalog. The running tabletop uses them: the guided builder and hero sheets are worked out by `build-sheet.js` and `derive-sheet.js` from the race, class, background and spell modules; `effects.js` runs active effects in play (rolls, AC and speed); `conditions-2014.js` makes token conditions change rolls and speed; `concentration-2014.js` runs concentration. See [docs/engine-modules.md](docs/engine-modules.md). Run every test with `node --test app/tests/*.test.js`.
+`app/engine/` holds the 2014 rules modules: ability scores, races, classes, subclasses, multiclassing, backgrounds, character build records, an effects ledger, conditions, concentration and a content catalog. The running tabletop uses them: the guided builder and hero sheets are worked out by `build-sheet.js` and `derive-sheet.js` from the race, class, background and spell modules; `effects.js` runs active effects in play (rolls, AC and speed, and limited-use effects: a bonus die such as Bardic Inspiration, or a spell or ability use, spent once and regained on a rest or at the end of a fight); `conditions-2014.js` makes token conditions change rolls and speed; `concentration-2014.js` runs concentration. See [docs/engine-modules.md](docs/engine-modules.md). Run every test with `node --test app/tests/*.test.js`.
 
 ## Combat, initiative, dice and chat
 
@@ -170,8 +170,8 @@ Ordinary trick-or-treaters step into the wrong house. The door slams, they trans
 - **The Devil's Die in the VTT:** give each hero a group number in the Expedition steps and roll: each group gets a d20 door (from the Monster List), a d4 for how many of that monster, and a d6 lair twist. Groups that land on the same door enter together and their d4s add up. Door numbers go to public chat; quantities stay secret. The monster level **locks** for the round and unlocks when the clock strikes.
 - **One-click encounter:** *Build here* (or *Build encounter* in the monster panel) places that many monsters with full HP (no discount for small groups), all hidden, and posts a secret summary with the twist, repeat-visit notes and merged-group notes.
 - **Monsters (DM):** every monster has its own level 1-20 build in `app/monster-profiles/*.json` (ability scores, saves, skills, defenses, and abilities that unlock by level; the Witch also has a spell list). The panel builds the monster at **L = the highest hero level** (level 1 with no heroes), shows only what it can do at that level (with a fold-out list of later unlocks), and has clickable attack, damage, save and skill rolls, the lair's encounter setup and the monster page. Umbraeth uses his own scaling.
-- **Campaign tracker (Scene panel):** clock from 7:00 PM, round n/10, unique Essences out of 5, secret trust, the 5 Alistair clues.
-- **Campaign (under My hero, for players):** a read-only block with the clock and expedition round, the unique Essences bottled out of 5, and the title of each clue the DM has revealed so far. It updates as the DM changes the tracker. A clue the DM has not revealed, what a clue reveals, the trust score and the Devil's Die table are never sent to a player's screen.
+- **Campaign tracker (Scene panel):** clock from 7:00 PM, round n/10, unique Essences out of 5, secret trust, the 5 Alistair clues, and the campaign ledger: every Essence (bottled, carried, absorbed or smashed), each hero's Trick-or-Treat candy rolls, a hero's death and revival, the Fifth Toll at five Essence types (trust frozen, the villain at the altar) and the three endings.
+- **Campaign (under My hero, for players):** a read-only block with the clock and expedition round, the unique Essences bottled out of 5, the title of each clue the DM has revealed so far, and their own heroes' candy, carried bottles and absorbed powers. It updates as the DM changes the tracker. A clue the DM has not revealed, what a clue reveals, the trust score and the Devil's Die table are never sent to a player's screen.
 
 #### Running a lair as DM
 
