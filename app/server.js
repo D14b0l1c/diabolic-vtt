@@ -4714,12 +4714,13 @@ const runningGame = () => GAME_RECORD || library.rootGame();
 // A DM who holds the keys of several games (leaving one game for another needs both) sends them comma-separated.
 function gameKeysOf(req, url) { return String(req.headers["x-game-key"] || (url && url.searchParams.get("gamekey")) || "").split(",").map(k => k.trim()).filter(Boolean).slice(0, 10); }
 function dmOfGame(req, url, rec) {
+  if (PROTECTED) return (principalOf(req) || {}).role === "dm"; // protected mode: the DM's signed-in session, for every game
   if (rec && rec.dmKeyHash && gameKeysOf(req, url).some(k => library.dmKeyMatches(rec, k))) return true;
   if (process.env.DM_PASSPHRASE) return dmKeyAccepted(req, url || new URL("http://x/"));
   return !rec || !rec.dmKeyHash;
 }
 // The dashboard itself (the library, the list of games, Start, Create): the passphrase when one is set, else anybody.
-const dashboardAllowed = req => !process.env.DM_PASSPHRASE || dmKeyAccepted(req, new URL("http://x/"));
+const dashboardAllowed = req => PROTECTED ? (principalOf(req) || {}).role === "dm" : !process.env.DM_PASSPHRASE || dmKeyAccepted(req, new URL("http://x/"));
 // A player's join code for the running game. A game started from the dashboard asks for it; the root game takes a player
 // without one, as it always has, but a code that is given must be its own.
 function joinCodeAccepted(url) {
@@ -4798,7 +4799,7 @@ const retiredConnections = new Set();
 function staleAction(req) {
   const id = req.headers["x-connection"];
   if (id && retiredConnections.has(id)) return [409, "STALE_CONNECTION", "This screen is not connected to the game being played. Reload the page and join again."];
-  if (!req.headers["x-connection"] && GAME_RECORD && GAME_RECORD.layout !== "root") return [403, "JOIN_REQUIRED", "Join this game first: a game started from the DM dashboard takes actions only from a connected screen."];
+  if (!PROTECTED && !req.headers["x-connection"] && GAME_RECORD && GAME_RECORD.layout !== "root") return [403, "JOIN_REQUIRED", "Join this game first: a game started from the DM dashboard takes actions only from a connected screen."];
   return null;
 }
 // Wrong join codes are counted per address: 20 in 10 minutes and that address is refused for the rest of the 10 minutes.

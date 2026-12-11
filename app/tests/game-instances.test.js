@@ -302,3 +302,19 @@ test("a broken game record or active pointer falls back to the root game", async
   const r = await fetch(s.base + "/api/games/running");
   assert.equal((await r.json()).id, "main");
 });
+
+test("protected mode: the dashboard is the signed-in DM's; a DM session is the DM of every game, with no DM key", async t => {
+  const { game: authGame } = require("./auth-kit.js");
+  const s = await authGame(t);
+  assert.equal((await s.req("/api/library/campaigns"))[0], 401, "nobody signed in");
+  const dm = await s.dmLogin();
+  const { cookie: player } = await s.player(dm, "Player One");
+  assert.equal((await s.req("/api/games", { cookie: player }))[0], 403, "a player's session is no DM's");
+  const [status, started] = await s.req("/api/games", { cookie: dm, method: "POST", body: { campaign: "mounted/" + (await s.req("/api/library/campaigns", { cookie: dm }))[1][0].id } });
+  assert.equal(status, 201, JSON.stringify(started));
+  // back to the root game with the session alone: no x-game-key needed
+  const [back] = await s.req("/api/games/main/resume", { cookie: dm, method: "POST" });
+  assert.equal(back, 200);
+  const [again] = await s.req("/api/games/" + started.game.id + "/resume", { cookie: dm, method: "POST" });
+  assert.equal(again, 200);
+});

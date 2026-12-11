@@ -48,7 +48,7 @@ button { cursor: pointer; } button:hover { border-color: var(--accent); }
 #joinMsg:empty { display: none; }
 #dashboard h2 { margin: 8px 0 4px; font-family: Georgia, serif; color: var(--accent); }
 #dashboard label { display: block; margin-bottom: 8px; }
-#dashboard select, #dashboard textarea { width: 100%; margin: 4px 0 10px; }
+#dashboard select, #dashboard textarea, #join #dashboard input { display: block; width: 100%; min-height: 40px; margin: 4px 0 10px; font-size: 15px; text-align: left; }
 .dash-tabs { display: flex; gap: 6px; margin: 8px 0; }
 .dash-tabs button { flex: 1; }
 .dash-tabs button.on { background: var(--accent); color: var(--accent-ink, #1a0d00); border-color: var(--accent); }
