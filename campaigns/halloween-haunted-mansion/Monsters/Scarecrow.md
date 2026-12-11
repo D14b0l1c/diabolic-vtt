@@ -80,4 +80,4 @@ L = locked highest active hero level (1–20); H = ceil(L/2). D20 16; D4 per gro
 
 ## Essence of Fear
 
-Immunity to fear effects; features become slightly more rigid and lifeless. Original Essence rules unchanged; see [[Essence]]. Playtesting pending.
+Immunity to the frightened condition and supernatural fear effects; features become slightly more rigid and lifeless. Torment and Fear were separated on 2026-12-11; see [[Essence]]. Playtesting pending.

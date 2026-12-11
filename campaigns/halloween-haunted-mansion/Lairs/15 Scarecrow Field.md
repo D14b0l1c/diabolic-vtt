@@ -237,7 +237,7 @@ Discover and open shed door using existing darkness puzzle. Reach sacks C5–6 R
 
 > Among the straw lies a small black button sewn into a tightly bound bundle. The whispering ceases. This is the Essence of Fear.
 
-Release before, during or after combat. Clear all rolled Scarecrows including eligible Straw Rebirth and applicable active summoned enemies; release Essence for successful reward. One Essence per successful committed group roll. At reunion preserve DC 15 Wisdom containment or voluntary absorption, immunity to fear effects and slightly rigid, lifeless features. Follow authoritative [[Essence]] rules; do not extend to all psychic damage, unrelated restraint or paralysis. Flag overlap with Essence of Torment (frightened immunity) for campaign-wide consistency review; do not rebalance either here.
+Release before, during or after combat. Clear all rolled Scarecrows including eligible Straw Rebirth and applicable active summoned enemies; release Essence for successful reward. One Essence per successful committed group roll. At reunion preserve DC 15 Wisdom containment or voluntary absorption, immunity to the frightened condition and supernatural fear effects, and slightly rigid, lifeless features. Follow authoritative [[Essence]] rules; do not extend to all psychic damage, unrelated restraint or paralysis. Essence of Torment no longer grants frightened immunity: it gives advantage on saves against becoming frightened and necrotic resistance, so the two Essences no longer overlap.
 
 > *On final defeat:* The last living Scarecrow collapses. Its mask falls among the leaves. The remaining straw figures stand perfectly still. The jack-o'-lantern by the south gate glows, revealing the familiar entrance hall.
 

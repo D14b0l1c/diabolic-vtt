@@ -268,7 +268,7 @@
       "id": "essence-of-torment",
       "name": "Essence of Torment",
       "group": "Essences",
-      "text": "Immunity to being frightened. Absorbed powers persist through rests and the final battle, disappear when Umbraeth is defeated, and are lost on confirmed death. A hero cannot absorb the same type twice.",
+      "text": "Advantage on saving throws against becoming frightened and resistance to necrotic damage. Absorbed powers persist through rests and the final battle, disappear when Umbraeth is defeated, and are lost on confirmed death. A hero cannot absorb the same type twice.",
       "dmOnly": true
     },
     {
@@ -284,7 +284,7 @@
       "id": "essence-of-fear",
       "name": "Essence of Fear",
       "group": "Essences",
-      "text": "Immunity to fear effects. Absorbed powers persist through rests and the final battle, disappear when Umbraeth is defeated, and are lost on confirmed death. A hero cannot absorb the same type twice.",
+      "text": "Immunity to the frightened condition and supernatural fear effects. Absorbed powers persist through rests and the final battle, disappear when Umbraeth is defeated, and are lost on confirmed death. A hero cannot absorb the same type twice.",
       "dmOnly": true
     },
     {
