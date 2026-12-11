@@ -26,7 +26,7 @@ Part of [[Archives of Eternal Winter]]. Threat: Low. Purpose: orientation, catal
 | Celestial mosaic | Columns 8–11, rows 8–10 | 4 × 3 |
 | Main internal corridor | Columns 8–11, rows 1–3 | 4 × 3 |
 | Passage to [[Hall of Chronicles]] | Column 1, rows 4–6 | 15-ft. opening |
-| Passage to Arcane Athenaeum | Column 18, rows 4–6 | 15-ft. opening |
+| Passage to [[Arcane Athenaeum]] | Column 18, rows 4–6 | 15-ft. opening |
 
 The internal corridor leads to the other zones (connecting corridors come with the full floor plan). No route to the public collections requires beating [[Astravex, the Hope Eater]].
 
@@ -45,9 +45,9 @@ The full public directory of all 30 manuscripts is here; no original manuscript 
 | Collection | Books | Shelved in |
 |---|---:|---|
 | Ancient Lore | 7 | [[Hall of Chronicles]] |
-| Arcane Magic | 8 | Arcane Athenaeum |
-| Creature Bestiaries | 5 | Bestiary Chambers |
-| Sacred Relic Manuscripts | 5 | Hall of Sacred Relics |
+| Arcane Magic | 8 | [[Arcane Athenaeum]] |
+| Creature Bestiaries | 5 | [[Bestiary Chambers]] |
+| Sacred Relic Manuscripts | 5 | [[Hall of Sacred Relics]] |
 | Restricted Manuscripts | 5 | Restricted Archives (titles and shelf marks only, no contents) |
 
 The Celestial Vault is listed as a protected sacred chamber, not a collection. Give the basic directory freely when players look at the desk; checks add detail rather than withholding the map.

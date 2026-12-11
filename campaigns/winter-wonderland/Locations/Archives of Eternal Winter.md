@@ -22,14 +22,39 @@ Location specs are established (owner-approved 2026-12-10) one note per zone in 
 | [[Entrance Courtyard]] (LIB-01) | Arrival and first investigation | Low |
 | [[Grand Reception]] (LIB-02) | Directory, catalog and research base | Low |
 | [[Hall of Chronicles]] (LIB-03) | The seven Ancient Lore manuscripts | Moderate |
-| Arcane Athenaeum | Magical research and spell knowledge | Moderate |
-| Bestiary Chambers | Creature knowledge and weaknesses | Moderate |
-| Hall of Sacred Relics | Knowledge of Santa's five items | High |
+| [[Arcane Athenaeum]] (LIB-04) | The eight Arcane Magic manuscripts | Moderate |
+| [[Bestiary Chambers]] (LIB-05) | The five bestiaries and creature exhibits | Moderate |
+| [[Hall of Sacred Relics]] (LIB-06) | The five relic manuscripts (knowledge only; relics come from their guardians) | High |
 | Head Elf's Study | Private research and historical clues | Low |
 | Restricted Archives (historically the Forbidden Archives) | Restricted magic and ancient curses; access in [[Library Discovery Roll#Restricted Archives access]] | High |
 | Celestial Vault | [[Star of Hope]] and [[Astravex]] | Extreme |
 
 Proposed functional floor plan for the Library's playable battle map.
+
+### Shared Library rules
+
+Established (owner-approved 2026-12-10).
+
+**Connections.** Courtyard ↔ [[Grand Reception]]; Grand Reception ↔ [[Hall of Chronicles]], [[Arcane Athenaeum]] and the internal corridor; the Hall of Chronicles, Athenaeum, [[Bestiary Chambers]] and [[Hall of Sacred Relics]] all open onto the internal corridor. The corridor is circulation only (no books, no set encounter), normally 4 squares (20 ft.) wide, narrower at room doors. Exact lengths and global coordinates are fixed once all nine rooms are designed; the map may be separate room grids or one assembled map as long as doors and distances hold.
+
+**Knowing versus having a book.** Exhibits give accessible information; a directory title gives the collection; a search gives a recovery reference or the book; a guaranteed targeted search recovers that named book; examining it is Stage I, reading Stage II, and so on. Guaranteed access applies only to the designated plot-critical books: 13 across the first six rooms (3 Ancient Lore, 4 Arcane Magic, Spirits Beyond the Veil, and all 5 relic manuscripts). For optional books, knowing the collection is not the precise reference a targeted search needs; that comes from a discovery roll, the catalog-reference exchange or a room reward. None of the five restricted manuscripts is required to finish the campaign.
+
+**Exhibit exercises.** The Bestiary Chambers and Hall of Sacred Relics can host Stage IV and V demonstrations, using harmless magical images and supervised by [[Eldrivar]]. Each character meets their own requirements; no exercise grants several stages at once, substitutes a replica for a real relic, or resets spells, abilities or relic charges.
+
+**Persistence.**
+
+| Situation | Result |
+|---|---|
+| Party leaves mid-encounter | Survivors and changes stay as they are |
+| Party returns | The same encounter resumes with its original scaling lock |
+| Creature defeated | Does not respawn |
+| Short or long rest | Cleared rooms stay cleared |
+| Book removed | No new original copy appears |
+| Puzzle solved | Stays solved |
+| Manuscript ward released | Stays inert |
+| New story event | The DM may add a clearly defined new encounter |
+
+If a fight has truly ended rather than paused, a later separate encounter gets its own scaling lock. This stops farming creatures, puzzles and discovery rewards while keeping the Library open to revisit.
 
 2. Entering the library
 DM read-aloud — The Forgotten Knowledge
