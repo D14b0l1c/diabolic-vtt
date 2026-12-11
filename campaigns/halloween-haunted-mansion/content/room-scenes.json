@@ -356,7 +356,7 @@
     },
     "13 Ghoul Cold Storage": {
       "player": "Frost coats steel drawers, hooks sway overhead, and covered dishes scrape against their lids. A hungry figure whispers, 'Just one more bite.'",
-      "dm": "Enter and return through the north open frosted door; groups arriving together start on separate squares on the open tiled floor by the door. Use the central covered examination slab as the banquet table and place feast props there. Stage rolled Ghouls on open floor around the slab. East and west specimen drawers and cabinets block movement and provide cover where appropriate; printed bodies are inert. The Empty Feast: place three marked pantry tins by accessible northwest, west-middle and southeast work surfaces. Find them with medium Investigation or Survival checks and place them on the banquet table as actions. One Ghoul per round may be distracted by a tin, spending its next action feeding rather than attacking; each tin is used once. Mark the freezer switch at a south instrument station; medium Athletics or Arcana disables it and ends freezer burn. Meat hooks twist only: designate three hanging-curtain segments beside cabinet ends as total cover, leaving a path; creatures can move them aside with an adjacent action. Freezer burn twist: every third round conscious heroes make an easy Constitution save or lose 10 ft. of speed until the end of their next turn; no persistent exhaustion. Disable the freezer to end this effect. Hungry twist: once at the start of round one all Ghouls spend their first action fighting over an unattended illusory feast; they may still move normally. Players may use tins, disable the freezer when relevant or fight normally. On repeat visits mark a telegraphed Swinging Hook beside a cabinet: hard Dexterity save against H d10 piercing damage, half on success; on failure also pull the target 5 ft. to safe ground; once. Award the frost-covered silver banquet fork (Essence of Torment) on the central slab after all required Ghouls fall, one per successful committed group roll; earned clue at the south station only at the applicable milestone. Return through the north door.",
+      "dm": "Enter and return through the north open frosted door; groups arriving together start on separate squares on the open tiled floor by the door. The central sheet-covered slab is the banquet table, with the feast's covered dishes drawn on it. Stage rolled Ghouls on open floor around the slab. East and west specimen drawers and cabinets block movement and provide cover where appropriate; printed bodies are inert. The Empty Feast: place three marked pantry tins by accessible northwest, west-middle and southeast work surfaces. Find them with medium Investigation or Survival checks and place them on the banquet table as actions. One Ghoul per round may be distracted by a tin, spending its next action feeding rather than attacking; each tin is used once. The freezer switch is the lever on the south station; medium Athletics or Arcana disables it and ends freezer burn. Meat hooks twist only: designate three hanging-curtain segments beside cabinet ends as total cover, leaving a path; creatures can move them aside with an adjacent action. Freezer burn twist: every third round conscious heroes make an easy Constitution save or lose 10 ft. of speed until the end of their next turn; no persistent exhaustion. Disable the freezer to end this effect. Hungry twist: once at the start of round one all Ghouls spend their first action fighting over an unattended illusory feast; they may still move normally. Players may use tins, disable the freezer when relevant or fight normally. On repeat visits mark a telegraphed Swinging Hook beside a cabinet: hard Dexterity save against H d10 piercing damage, half on success; on failure also pull the target 5 ft. to safe ground; once. Award the frost-covered silver banquet fork (Essence of Torment) from under the frozen sheet at the south end of the slab, released at any time by a medium Athletics or Arcana check as an action, one per successful committed group roll; nobody leaves until every Ghoul falls; earned clue at the south station only at the applicable milestone. Return through the north door.",
       "rolls": [
         {
           "label": "Swinging Hook (half on successful save)",
@@ -366,14 +366,14 @@
       ],
       "arrival": {
         "x": [
-          0.47,
-          0.49,
-          0.51,
-          0.53
+          0.4375,
+          0.479167,
+          0.520833,
+          0.5625
         ],
         "y": [
-          0.22,
-          0.28
+          0.229167,
+          0.191667
         ]
       }
     },
