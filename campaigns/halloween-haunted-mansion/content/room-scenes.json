@@ -460,7 +460,7 @@
     },
     "17 Black Cat Library": {
       "player": "Books turn their own pages beneath a crooked ladder. A black cat crosses your path, then another reflection crosses in the opposite direction. A book falls open to a page titled 'Nine Lives.'",
-      "dm": "Enter by the south-centre stairs and stage heroes on the clear floor just inside the threshold; the luminous north arch is barred. The central long bookcase, four southern freestanding shelves and perimeter shelves block movement and provide cover where they obstruct attacks. Reading desks are obstacles; keep the surrounding aisles open. Printed black cats are scenery and impose no penalty; stage only rolled Black Cats on reachable aisle squares. Reverse the Omen: place a horseshoe at the northwest reading desk, silver bell at the middle-left northern desk, and unbroken mirror at the northeast desk. Locate each with medium Investigation or Perception, then place each on the marked east middle-row reading desk as an action. The three harmless props together disable Nine Lives and the bad-luck twist for this encounter, including the additional return granted by the Nine Lives twist. Heroes may fight directly instead. Bad luck twist: the first successful attack roll by each hero may be rerolled once, keeping the lower result; exclude natural 20s, death saves and campaign dice. Toppling shelves twist: at initiative 20 telegraph one 10-ft square near a shelf end; at the next initiative 20 creatures in it make a scaled Dexterity save against H d6 bludgeoning damage, half on success; prone on failure. One marker at a time; keep a bypass open. Nine lives twist: one chosen rolled Cat gains one extra Nine Lives use if unlocked; at L1–4 it may instead return once at 1 HP. On repeat visits mark the telegraphed Cursed Ladder beside a reachable bookcase: hard Dexterity save against H d10 bludgeoning damage, half on success; prone on failure; once. Award the tiny black paw print suspended in silver mist (Essence of Mischief) at the assembly desk or last defeat after all required Cats fall, one per successful committed group roll; resolve containment at reunion. Deliver an earned clue at the west middle-row desk only at the applicable milestone. The bookcase portal near the south stairs returns to the hall.",
+      "dm": "Enter by the south-centre stairs and stage heroes on the clear floor just inside the threshold; the luminous north arch is barred. The central long bookcase, four southern freestanding shelves and perimeter shelves block movement and provide cover where they obstruct attacks. Reading desks are obstacles; keep the surrounding aisles open. Printed black cats are scenery and impose no penalty; stage only rolled Black Cats on reachable aisle squares. Reverse the Omen: place a horseshoe at the northwest reading desk, silver bell at the middle-left northern desk, and unbroken mirror at the northeast desk. Locate each with medium Investigation or Perception, then place each on the marked east middle-row reading desk as an action. The three harmless props together disable Nine Lives and the bad-luck twist for this encounter, including the additional return granted by the Nine Lives twist. Heroes may fight directly instead. Bad luck twist: the first successful attack roll by each hero may be rerolled once, keeping the lower result; exclude natural 20s, death saves and campaign dice. Toppling shelves twist: at initiative 20 telegraph one 10-ft square near a shelf end; at the next initiative 20 creatures in it make a scaled Dexterity save against H d6 bludgeoning damage, half on success; prone on failure. One marker at a time; keep a bypass open. Nine lives twist: one chosen rolled Cat gains one extra Nine Lives use if unlocked; at L1–4 it may instead return once at 1 HP. On repeat visits mark the telegraphed Cursed Ladder beside a reachable bookcase: hard Dexterity save against H d10 bludgeoning damage, half on success; prone on failure; once. Award the tiny black paw print suspended in silver mist (Essence of Mischief) from the northern bookcase on the west wall, released at any time by a medium Investigation or Perception check as an action, one per successful committed group roll; nobody leaves until every Cat falls; resolve containment at reunion. Deliver an earned clue at the west middle-row desk only at the applicable milestone. The bookcase portal near the south stairs returns to the hall.",
       "rolls": [
         {
           "label": "Toppling shelves (half on successful save)",
@@ -474,13 +474,13 @@
       ],
       "arrival": {
         "x": [
-          0.49,
-          0.52,
-          0.55
+          0.442308,
+          0.480769,
+          0.519231
         ],
         "y": [
-          0.93,
-          0.88
+          0.826923,
+          0.788462
         ]
       }
     },
