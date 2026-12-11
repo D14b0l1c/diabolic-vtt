@@ -55,7 +55,7 @@ This is a lore-heavy, high-magic campaign. Halloween Haunted Mansion focuses on 
 | DM Secrets | [[DM Guide]] · [[Hidden Truths]] · [[Corrupted Weapons]] · [[Cursed Santa]] |
 | Feats | Listed with their manuscripts in [[Manuscript Mastery]] |
 | Library | [[Library index]] · [[Library Catalog]] · [[Library Discovery Roll]] |
-| Locations | [[Winter Wonderland Village]] · [[Village Layout]] · [[Archives of Eternal Winter]] (rooms: [[Entrance Courtyard]], [[Grand Reception]], [[Hall of Chronicles]], [[Arcane Athenaeum]], [[Bestiary Chambers]], [[Hall of Sacred Relics]], [[Eldrivar's Study]], [[Restricted Archives]], [[Celestial Vault]]) · [[Hall of Silent Bells]] · [[House of the Hearth]] · [[Grand Workshop]] · [[Starlit Reindeer Barn]] · [[Sanctum of the First Star]] · [[Crown of Eternal Frost]] |
+| Locations | [[Winter Wonderland Village]] · [[Village Layout]] · [[Archives of Eternal Winter]] (rooms: [[Entrance Courtyard]], [[Grand Reception]], [[Hall of Chronicles]], [[Arcane Athenaeum]], [[Bestiary Chambers]], [[Hall of Sacred Relics]], [[Eldrivar's Study]], [[Restricted Archives]], [[Celestial Vault]]; [[Library Master Floor Plan]]) · [[Hall of Silent Bells]] · [[House of the Hearth]] · [[Grand Workshop]] · [[Starlit Reindeer Barn]] · [[Sanctum of the First Star]] · [[Crown of Eternal Frost]] |
 | Magic | [[The Pentacle of Christmas]] · [[The Rite of Five Realms]] · [[Emotional Resonance and Forbidden Magic]] · [[Leystones and the Ley Line Network]] |
 | Maps | [[Map index]] · [[Village and Battle Maps]] |
 | Mechanics | [[Ancient Knowledge Progression]] · [[Research Mechanics]] · [[Relic Knowledge and Mastery]] · [[Universal Knowledge Spellcasting]] · [[Elemental Monster Powers]] |

@@ -31,6 +31,8 @@ Location specs are established (owner-approved 2026-12-10) one note per zone in 
 | [[Restricted Archives]] (LIB-08; historically the Forbidden Archives) | The five Legendary manuscripts; access in [[Library Discovery Roll#Restricted Archives access]] | High |
 | [[Celestial Vault]] (LIB-09) | [[Star of Hope]] and [[Astravex]]; Seal of Elemental Harmony and five braziers | Extreme |
 
+How the rooms connect (global grid, corridors, doors, distances, safe route): [[Library Master Floor Plan]].
+
 Proposed functional floor plan for the Library's playable battle map.
 
 ### Shared Library rules
