@@ -38,6 +38,10 @@ audience: dm
 - **Music box:** not drawn on the map: place a token at column 4, row 13, on the edge of the west sideboard. A hero reaches it from column 5, row 13.
 - **Three thread points:** not drawn on the map: place tokens at column 14, row 6 (the north doll row), column 17, row 12 (beside the east cabinet) and column 8, row 14 (the south-west corner of the rug).
 
+> *Optional portal transition:* The Devil's Die settles on nine. The carved doll's face turns toward you, its painted smile widening. Porcelain taps against wood beyond the doorway. Alistair straightens his coat. “I would advise against accepting an invitation to tea. Particularly from someone who considers you part of their collection.”
+
+Within the existing trust-dependent hint allowance, Alistair may offer: “Not every doll in that room is alive” (active Dolls and vessels); “A puppet is only as obedient as the strings that guide it” (shared tether); “Sometimes the music is what keeps the performance going” (music box); “Porcelain tends to break rather violently” (Porcelain Shatter); or “Keep an eye on the toys, honored guests” (Don't Blink at L2+). No additional hint allowance.
+
 ### 2. Reveal the map / Read aloud
 
 Show the map. Put the heroes just inside the north door, on columns 10–12, rows 5–6, between the door and the rug. The miniature front door is in the north wall, at columns 10–11 on the top edge of row 4. It stands open. It is not locked and does not lock behind them.
@@ -65,6 +69,10 @@ Light: the room is dim. The four-candle sconce on the north wall lights the floo
 
 Ask the heroes what they do.
 
+> *Optional expanded arrival:* You step through the doorway and immediately sense that something is wrong. Furniture towers around you. Porcelain dolls line the walls beneath flickering candles. A tea set rests on a faded floral rug. One chair remains upright, waiting for a guest. Somewhere above, a childlike voice whispers, “Sit still. You will be our favorite toy.”
+
+The miniature scale is narrative: preserve mechanical creature size categories, character statistics, equipment, reach, spell ranges, carrying capacity, speed and the established five-foot grid. No shrinking save or permanent transformation. Allow observation and conversation before hostilities under the existing initiative rule. The north door is physically unlocked but supernaturally sealed against departure until all Dolls are cleared; windows are not exits.
+
 ### 3. Exploration and roleplay
 
 - **Printed dolls:** they are inert unless you assigned a rolled Doll or an empty vessel to them in step 1. As scenery each is a low obstacle.
@@ -73,6 +81,30 @@ Ask the heroes what they do.
 - **Threads:** a hero who inspects the dolls or the air above them makes a medium Arcana or Investigation check. Success identifies the threads and shows the three thread points (column 14, row 6; column 17, row 12; column 8, row 14). On a failure they are not identified.
 - **Music box:** a hero who searches the room makes a medium Perception check. Success locates the shared music box at column 4, row 13 on the west sideboard. On a failure it is not located.
 - No premature guest identities or storyline revelations.
+
+#### Optional environmental investigation
+
+Describe obvious features freely. Easy DC = 10 + floor(L/4); medium DC = 12 + floor(L/3); hard DC = 14 + floor(L/2). The scaled Doll DC is 11 + floor(L/2). Failed optional checks provide no further information, not damage or automatic hostility. Existing discovery checks are not duplicated.
+
+| Feature | Optional check | Discovery |
+|---|---|---|
+| Motionless Doll | Existing Investigation against scaled Doll DC | Identify an active Doll through False Innocence. |
+| Air above dolls | Existing medium Arcana or Investigation | Identify the three thread points. |
+| West sideboard | Existing medium Perception | Locate music box. |
+| Tea set | Intelligence (Investigation), easy | Recently disturbed porcelain. |
+| Teapot | Intelligence (Arcana), medium | Magical binding on lid, not release. |
+| Upright chair | Intelligence (Investigation), easy | Deliberately positioned for a guest. |
+| Doll-head heap | Intelligence (Investigation), easy | Broken porcelain bodies and fabric. |
+| Eastern cabinet | Intelligence (Investigation), easy | Displayed dolls and drawers; no early clue. |
+| Staircase | Intelligence (Investigation), easy | Leads nowhere. |
+| Overturned chairs | Wisdom (Perception), easy | Accessible lanes and cover. |
+| Jack-o'-lantern | Intelligence (Investigation), easy | Ordinary Halloween decoration. |
+| Windows | Wisdom (Perception), easy | Supernatural darkness outside; not exits. |
+| Spectral threads | Intelligence (Religion), medium | Undead magical manipulation; not automatic thread discovery. |
+
+**False Innocence:** Distinguish rolled active Dolls, designated empty vessels and inert scenery in DM notes. A motionless active Doll appears ordinary until identified by the existing Investigation check or revealed by movement or attack. Narrate tightening fingers or shifting eyes on discovery. Failure does not grant a free attack; use ordinary initiative and surprise rules. Empty vessels are objects and other printed dolls are inert low obstacles, never additional combatants.
+
+**Map-specific interactions:** Reach the northwest stairs from column 8, rows 6–7, respecting the banister and low drop edge. Use applicable cover, not automatic high-ground advantage. The east cabinet is tall and blocks sight and movement; its displayed dolls and reachable drawers may be inspected, but contain no additional enemies or hidden dungeon. Keep the ordered clue at its established interaction point. Other furniture is low and blocks movement while permitting sight and applicable cover as specified. Preserve the existing candle and pumpkin lighting. No invented upper floor or window passage. The tea set, cups and saucers are atmospheric; do not add a poison, charm or damage effect for drinking imaginary tea.
 
 ### 4. Cut the Strings (puzzle / counterplay)
 
@@ -85,6 +117,40 @@ Tell the players the dolls share one tether. While it holds, a defeated Doll can
 Any of the three disables all Soulbound transfers.
 
 Vessels: one empty vessel per rolled Doll, plus one reserve per Doll at L20, each AC 10, HP 5. A consecrated or destroyed vessel is unavailable.
+
+#### The three thread points
+
+> Thin strands of spectral energy become visible above the dolls, all connected to the same unseen force.
+
+Give the existing thread tokens thematic names only:
+
+| Thread | Location |
+|---|---|
+| Obedience | Column 14, row 6 |
+| Control | Column 17, row 12 |
+| Attachment | Column 8, row 14 |
+
+Use the existing discovery check, then one action and successful medium Sleight of Hand or Arcana check at each distinct point. Any order; failed severing leaves that thread intact and retry is possible. Track the three successes. On the final success narrate a hundred violin strings snapping and empty bodies trembling. Alternatively destroy the shared music box (AC 12, HP 10 + 2L) or consecrate it. All three solutions disable Soulbound only, not ordinary attacks, every string-themed ability or the separate Essence lid binding.
+
+> A faint melody comes from among the plates on the western sideboard. The music box turns without winding; each time the melody repeats, the surrounding dolls twitch.
+
+The box is a placed token at column 4, row 13, reachable from column 5, row 13. An adjacent hero may spend an action applying holy water to consecrate it, or resolve appropriate magic under normal casting, targeting and resource rules. No extra compulsory check or save. This box does not duplicate the Ghost chamber's action-denial music box.
+
+#### Empty vessels and Soulbound
+
+Track each vessel as available, destroyed, consecrated or consumed. One per rolled Doll, with one additional reserve per Doll at L20, AC 10 and HP 5. Preserve the existing placement list. Soulbound is locked below L7 despite vessels being present; at L1–6 explain the tether as dormant rather than promising resurrection. The puzzle is optional and not a victory gate.
+
+At L7+ on destruction, after resolving applicable Porcelain Shatter at the original location, an eligible Doll can transfer to an available vessel within 30 ft. only while the shared tether remains intact. Consume the vessel and return the same Doll at H HP, retaining its identity and encounter-use counters. Once per Doll per encounter, twice at L20 if eligible vessels remain. Destroyed or consecrated vessels are unavailable. No new rolled creature, refreshed limited abilities or extra Essence.
+
+> The porcelain body breaks. A pale strand escapes the remains and travels toward a motionless doll. Its eyes open: the same presence has found another body.
+
+**Porcelain Shatter:** On the first destruction of each active Doll at any level, creatures within 5 ft. of its original location make the scaled Dexterity save, H d4 piercing on failure, half on success. Resolve once even after transfer. Empty vessel destruction never triggers it. Telegraph cracking porcelain; ranged attacks and positioning are legitimate counterplay.
+
+#### Tea table and existing Tea Party twist
+
+> The porcelain tea set seems freshly prepared. The upright chair waits for a guest.
+
+The designated seats remain C12 R11, C9 R11, C12 R12 and C11 R13; treat them as existing interaction positions rather than permission to walk through solid furniture. Only when Tea Party is active, a hero may spend an action sitting once per visit to gain immunity to targeted Doll attacks until the start of their next turn, ending early if they attack. When protection ends, including early termination, resolve the existing scaled Strength save; failure restrains until the end of the hero's next turn. Track protection and restraint separately. The effect does not heal, grant a rest, block area effects, Porcelain Shatter or environmental hazards. Without the twist, seating is atmospheric.
 
 ### 5. Combat
 
