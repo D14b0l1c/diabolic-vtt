@@ -25,15 +25,18 @@ const scenes = JSON.parse(fs.readFileSync(path.join(content, "content", "room-sc
 // "locked" or "plain". state is checked when the note says open or closed.
 const kindOf = d => d.exitSealed ? "sealed" : d.darknessOnly ? "hidden" : d.secret ? "secret" : d.locked ? "locked" : "plain";
 const D = (cols, rows, kind, state) => ({ cols, rows, kind, state });
-// The entrance hall is redrawn from time to time, so its facts are read from the campaign's own files rather than pinned
-// here: the grid from its lair note's size line, the locked front door from its room setup, the arrival squares from
-// room-scenes.json. The checks below still hold it to the same rules as every lair.
-function hallFacts() {
-  const note = fs.readFileSync(path.join(content, "Lairs", "00 Start.md"), "utf8");
+// Rooms redrawn in the upgrade have their facts read from the campaign's own files rather than pinned here: the grid from
+// the lair note's size line, the doors and their kinds from the room setup, the arrival squares from room-scenes.json and,
+// for a lair, the Essence from the note's "Essence:" line, windows and marked terrain from its "Windows:" and "Terrain:" lines (columns, rows, and "behind a hidden door" when one guards it).
+// The entrance hall is always read this way; a lair is read this way once its note carries the Essence line, and until
+// then keeps its pinned row below. The checks below hold every room to the same rules either way.
+function fileFacts(name) {
+  const note = fs.readFileSync(path.join(content, "Lairs", name + ".md"), "utf8");
   const size = note.match(/^Size:\s*(\d+)\s*x\s*(\d+)/m);
-  assert.ok(size, "the hall note states its size");
-  const setup = JSON.parse(fs.readFileSync(path.join(content, "content", "map-configs", "00-start.json"), "utf8"));
-  const file = fs.readdirSync(path.join(content, "Lairs", "images")).find(f => f.startsWith("00 Start map."));
+  assert.ok(size, name + ": the note states its size");
+  const file = fs.readdirSync(path.join(content, "Lairs", "images")).find(f => f.startsWith(name + " map."));
+  const setup = JSON.parse(fs.readFileSync(path.join(content, "content", "map-configs", Configuration.campaignFilename(
+    "/content/" + encodeURI("Lairs/images/" + file))), "utf8"));
   const { width, height } = mapDimensions(path.join(content, "Lairs", "images", file));
   const cal = setup.grid || null, cols = Number(size[1]);
   const sq = cal ? cal.squareSizePx : width / cols, ox = cal ? cal.offsetXPx : 0, oy = cal ? cal.offsetYPx : 0;
@@ -41,15 +44,34 @@ function hallFacts() {
   // squares on both sides of a door line, one-based
   const span = (p, q) => p === q ? [Math.round(p), Math.round(p) + 1] : [Math.floor(Math.min(p, q) + 1e-9) + 1, Math.ceil(Math.max(p, q) - 1e-9)];
   const doors = setup.vision.doors.map(d => D(span(col(d.a.x), col(d.b.x)), span(row(d.a.y), row(d.b.y)), kindOf(d), d.state));
-  assert.equal(doors.filter(d => d.kind === "locked" && d.state === "closed").length, 1, "the hall has one locked, closed front door");
-  const a = scenes["00 Start"] && scenes["00 Start"].arrival;
-  assert.ok(a, "room-scenes.json gives the hall's arrival squares");
+  const a = scenes[name] && scenes[name].arrival;
+  assert.ok(a, "room-scenes.json gives the arrival squares of " + name);
   const cs = a.x.map(x => Math.floor(col(x)) + 1), rs = a.y.map(y => Math.min(last - 1, Math.floor(row(y))) + 1);
-  return { size: [cols, Number(size[2])], ambient: "dim",
+  const facts = { size: [cols, Number(size[2])], ambient: setup.vision.ambient,
     arrive: [[Math.min(...cs), Math.max(...cs)], [Math.min(...rs), Math.max(...rs)]], doors };
+  if (name === "00 Start") {
+    assert.equal(facts.ambient, "dim", "the hall is dimly lit");
+    assert.equal(doors.filter(d => d.kind === "locked" && d.state === "closed").length, 1, "the hall has one locked, closed front door");
+    return facts;
+  }
+  const e = essenceLine(note);
+  assert.ok(e, name + ": the note gives its Essence line");
+  // Windows and marked terrain: the note's own "Windows:" and "Terrain:" lines when it has them, otherwise the pinned row's.
+  const pinned = PINNED[name] || {}, w = note.match(/^Windows:\s*(\d+)/m);
+  const terrain = [...note.matchAll(/^Terrain:\s*(.+?),\s*column\s+(\d+(?:\.\d+)?),\s*row\s+(\d+(?:\.\d+)?)(.*)$/gm)].map(m => ({
+    label: new RegExp(m[1].replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i"), at: [+m[2], +m[3]],
+    ...(/difficult/i.test(m[4]) ? { difficult: true } : {}), ...(/hazard/i.test(m[4]) ? { hazard: true } : {}) }));
+  return { ...facts, essence: [[e.c1, e.c2], [e.r1, e.r2]], behindHidden: e.hidden,
+    windows: w ? Number(w[1]) : pinned.windows, terrain: terrain.length ? terrain : pinned.terrain };
 }
-const ROOMS = {
-  "00 Start": hallFacts(),
+// "Terrain: Blood Waltz, column 18, row 6" (", difficult" or ", hazard" after the row when the area is marked so)
+// "Essence: columns 4–7, rows 4–10, behind a hidden door" or "Essence: column 21, rows 17–18"
+function essenceLine(note) {
+  const m = note.match(/^Essence:\s*columns?\s+(\d+)(?:\s*[–-]\s*(\d+))?,\s*rows?\s+(\d+)(?:\s*[–-]\s*(\d+))?(.*)$/m);
+  if (!m) return null;
+  return { c1: +m[1], c2: +(m[2] || m[1]), r1: +m[3], r2: +(m[4] || m[3]), hidden: /behind a hidden door/i.test(m[5]) };
+}
+const PINNED = {
   "01 Vampire Lair": { size: [34, 34], ambient: "dark", windows: 0, arrive: [[17, 19], [27, 34]], essence: [[4, 7], [4, 10]], behindHidden: true,
     terrain: [{ label: /Blood Waltz/, at: [18, 6] }],
     doors: [D([17, 19], [34, 34], "sealed", "closed"), D([16, 20], [1, 2], "sealed", "closed"), D([1, 2], [18, 20], "sealed", "closed"), D([34, 34], [18, 20], "sealed", "closed"),
@@ -99,6 +121,11 @@ const ROOMS = {
   "20 Pumpkin-Headed Monster Patch": { size: [21, 21], ambient: "dim", arrive: [[11, 13], [19, 20]], essence: [[15, 17], [14, 16]],
     doors: [D([10, 12], [20, 21], "sealed", "open"), D([13, 14], [1, 3], "sealed", "closed")] }
 };
+const ROOMS = { "00 Start": fileFacts("00 Start") };
+for (const name of Object.keys(PINNED)) {
+  const note = fs.readFileSync(path.join(content, "Lairs", name + ".md"), "utf8");
+  ROOMS[name] = essenceLine(note) ? fileFacts(name) : PINNED[name];
+}
 
 function loadRoom(name) {
   const file = path.join(content, "content", "map-configs", Configuration.campaignFilename(
