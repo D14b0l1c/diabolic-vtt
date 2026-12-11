@@ -95,7 +95,7 @@ Individual numbers don't change with party size (one / two / three Nymphs: 13 / 
 - **The Fractured Fellowship** (2 Nymphs; 3 for five) introduces separate pairings; keep it optional and moderate until multiple pairings are tested, and limit the first one to two clearly distinct pairs.
 - **The Waters of Distrust** (with an Elemental) is about choosing routes, not removing movement; Mend the Bond's 30-ft. range matters because reaching adjacent squares may be hard.
 - **The Broken Promise** (with a Revenant): the paired companion can still approach the affected hero, and other heroes can still break the Revenant's fixation; Poisoned Affection must never stop every companion from helping a marked hero.
-- The combined high-threat encounter stays provisional until MON-18 and MON-19.
+- The combined high-threat encounter is reviewed in [[Water Creature Scaling]].
 
 **Places that suit her:** a restorative spring chamber, reindeer bathing area, enchanted drinking basin, caretaker infirmary, open winter paddock or sanctuary pool (candidates, not room assignments).
 
