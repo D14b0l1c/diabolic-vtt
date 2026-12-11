@@ -79,10 +79,9 @@ test("save reliability: a server killed outright starts again on a whole game; a
   assert.equal(h.ok, true);
 });
 
-// Steady play (an action every 150 ms, a token being dragged) for four seconds: how far behind the disk falls. Each action
-// moves the waiting save a moment later, so while actions keep coming nothing is written: finding P1 in
-// docs/system-acceptance-plan.md. This test passes once a save is written at most about two seconds after the first unsaved action.
-test("save reliability: during steady play the game on disk is never more than two seconds behind", { timeout: 60000, todo: "finding P1: steady play postpones every save" }, async t => {
+// Steady play (an action every 150 ms, a token being dragged) for four seconds: how far behind the disk falls. A save waits for
+// a quiet moment but never more than a second after the first unsaved action (finding P1 in docs/system-acceptance-plan.md, fixed).
+test("save reliability: during steady play the game on disk is never more than two seconds behind", { timeout: 60000 }, async t => {
   const s = await assuranceServer(t);
   await s.screen("dm", "Test DM");
   await s.dm({ type: "chat", text: "start" });
