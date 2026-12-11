@@ -29,7 +29,7 @@ Location specs are established (owner-approved 2026-12-10) one note per zone in 
 | [[Hall of Sacred Relics]] (LIB-06) | The five relic manuscripts (knowledge only; relics come from their guardians) | High |
 | [[Eldrivar's Study]] (LIB-07) | Tutoring, copies, records; the safest research base | Low |
 | [[Restricted Archives]] (LIB-08; historically the Forbidden Archives) | The five Legendary manuscripts; access in [[Library Discovery Roll#Restricted Archives access]] | High |
-| Celestial Vault | [[Star of Hope]] and [[Astravex]] | Extreme |
+| [[Celestial Vault]] (LIB-09) | [[Star of Hope]] and [[Astravex]]; Seal of Elemental Harmony and five braziers | Extreme |
 
 Proposed functional floor plan for the Library's playable battle map.
 
