@@ -7,7 +7,7 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
-const { builtinModules } = require("node:module");
+const { isBuiltin } = require("node:module"); // isBuiltin knows the prefix-only modules (node:test) on every supported Node
 
 const root = path.join(__dirname, "..", "..");
 const read = rel => fs.readFileSync(path.join(root, rel), "utf8").replace(/\r/g, "");
@@ -38,7 +38,6 @@ test("app/package.json has no dependencies of any kind", () => {
 });
 
 test("no app code requires anything but Node.js itself and its own files", () => {
-  const builtin = new Set(builtinModules.flatMap(m => [m, "node:" + m]));
   const found = [];
   (function walk(dir) {
     for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -48,7 +47,7 @@ test("no app code requires anything but Node.js itself and its own files", () =>
       const text = fs.readFileSync(p, "utf8");
       for (const m of text.matchAll(/\brequire\(\s*["']([^"']+)["']\s*\)|^\s*import\s[^;]*?\bfrom\s*["']([^"']+)["']/gm)) {
         const id = m[1] || m[2];
-        if (!id.startsWith(".") && !id.startsWith("/") && !builtin.has(id)) found.push(path.relative(root, p) + ": " + id);
+        if (!id.startsWith(".") && !id.startsWith("/") && !isBuiltin(id)) found.push(path.relative(root, p) + ": " + id);
       }
     }
   })(path.join(root, "app"));

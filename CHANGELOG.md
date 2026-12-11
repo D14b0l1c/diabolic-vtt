@@ -38,6 +38,14 @@ The next preview. This section is a draft gathered from the changes merged since
 - **DM screen.** Lair group tabs, structured room checks and scenes for every lair, clocks, campaign reset, hazard and saving-throw requests, lair exit seals, stored groups and player initiative.
 - **Player screen.** The My hero panel, a built-in token maker that works offline, lettered tokens for heroes without a picture, a knocked-out panel, advantage and long rests, and optional rulebook PDFs under Party > Rulebooks.
 - **HTTP API.** `GET /api/health` and `GET /api/version`, a Docker `HEALTHCHECK`, every `/api/<path>` route also under `/api/v1/<path>`, `GET /api/v1/game/state`, saved-game backups and restore for the DM, JSON refusals for actions, and an OpenAPI 3.1 description served at `/api/openapi.json` with a page at `/api/docs`. [docs/api.md](docs/api.md) documents every route and is checked by the tests.
+- **Protected mode.** Off by default: with `AUTH_MODE=protected` the DM signs in with a passphrase and each player with a join code the DM makes in the Sign-ins panel; every route and the event stream are checked on the server, and a player acts only on their own heroes. See [docs/security-model.md](docs/security-model.md). In the default mode, wrong DM passphrases from one device are limited.
+- **Limited-use effects.** A bonus die (Bardic Inspiration, d4 to d12) for one attack roll, check or save, on the roll or just after it, and spell or ability uses; each use is spent once, refused when none is left, and regained on a rest or at the end of a fight.
+- **Critical hits.** A hero's damage roll right after a natural 20 rolls its damage dice twice; the player can also mark a damage roll as a critical hit.
+- **Shared interface.** One look for the DM and players, keyboard and focus rules for every window, larger controls on touch screens, and Find above the tabs (the `/` key): the DM also finds guides, players also their own journal.
+- **Start screen and campaign colours.** The join screen shows the Diabolic VTT banner; a campaign may set its own colours (`content/theme.json`), which the tabletop takes once someone joins.
+- **Halloween campaign ledger.** Essences (bottled, carried, absorbed or smashed), Trick-or-Treat candy rolls, a hero's death and revival, the Fifth Toll and the three endings, in the DM's Campaign tracker; players see their own heroes' candy, bottles and powers.
+- **Continuous integration.** GitHub Actions run the Node suite on Node 22 and 24 (26 not yet required), the publication tool tests and a container smoke test; Dependabot proposes Docker and Actions updates weekly.
+- **Performance and security suites.** `app/tests/performance` and `app/tests/security`, with targets and baselines in [docs/system-acceptance-plan.md](docs/system-acceptance-plan.md).
 - **Optional local model helper for the DM.** DM-only routes to a local Ollama service (pinned image) with a setup walkthrough. Off unless configured.
 - **Campaign framework.** Campaign manifest validation, campaign profiles, and publication tools that export a public copy of a campaign vault.
 - **Licences.** MIT for the software, CC BY-NC 4.0 for campaign content, and the SRD 5.1 attribution.
@@ -47,6 +55,7 @@ The next preview. This section is a draft gathered from the changes merged since
 - DM authority comes from the sender's connection, with an optional DM passphrase; players delete only their own sheets.
 - Sheets save only what changed, so an open sheet cannot undo someone else's change.
 - Uploaded maps are stored and managed more strictly (names, dimensions and upload transactions are checked).
+- The game is saved at most about a second after a change, even during steady play (before, nothing was written until play paused).
 
 ### Fixed
 
@@ -54,7 +63,7 @@ The next preview. This section is a draft gathered from the changes merged since
 
 ### Known limitations
 
-- Preview for trusted groups only. Anyone who can reach the server can join as DM unless the DM passphrase is set, and the role selector is not authentication. See [docs/networking.md](docs/networking.md).
+- In the default (trusted) mode anyone who can reach the server can join as DM unless the DM passphrase is set, and the role selector is not authentication; use protected mode, over HTTPS, for a game others could reach. See [docs/networking.md](docs/networking.md) and [docs/security-model.md](docs/security-model.md).
 - Saved games carry no schema version yet; a later change adds one with upgrade steps. Saved games from 0.4.0 load unchanged.
 - The Map Builder is complete for the Halloween showcase only after every room has been set up and checked; see [docs/roadmap.md](docs/roadmap.md).
 - No published images: build the image locally with Docker Compose.
