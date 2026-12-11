@@ -201,7 +201,7 @@ test("a Scene without sub-headings is split into one stage per named bullet, rea
   // each stage holds its own bullet text and nothing is lost
   const fight = html.slice(html.indexOf("Scene — DM runbook / Fight"), html.indexOf("Scene — DM runbook / Essence"));
   assert.match(fight, /<div class="note-body"><p>D4 <a class="wl"[^>]*>Skeleton<\/a> per committed group/);
-  assert.match(html, /<div class="note-body"><p>D20 result 12; original map 18 x 21\./);
+  assert.match(html, /<div class="note-body"><p>D20 result 12\. The map is 18 squares across and 18 rows down;/);
   assert.match(html, /<p>bone-key arch opens to hall\.<\/p>/);
   // the line above the first section is shown, and the other sections stay as they were
   assert.match(html, /^<div class="note-body note-intro"><p><b>Monster:<\/b>/);
