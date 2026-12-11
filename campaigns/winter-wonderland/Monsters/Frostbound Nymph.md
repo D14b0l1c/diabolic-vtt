@@ -1,6 +1,6 @@
 # Frostbound Nymph
 
-![[Frostbound Nymph.png]]
+![[Frostbound Nymph.png|400]]
 
 District: [[Starlit Reindeer Barn]]. Element: Water. Corruption: Hatred. Role: Regular creature.
 

@@ -1,5 +1,7 @@
 # Lantern of Warmth
 
+![[Lantern of Warmth.png|400]]
+
 | Element | Virtue | Corrupted form (DM only) | Relic manuscript | Guardian | Location |
 |---|---|---|---|---|---|
 | Fire | Warmth | [[Corrupted Weapons\|Lantern of Wrath]] | [[The Scriptures of the Eternal Hearth]] | [[Ignarok]] | [[House of the Hearth]] |

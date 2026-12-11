@@ -1,5 +1,7 @@
 # The Archives of Eternal Winter (Library)
 
+![[Library concept.png|400]]
+
 > Location 01. Spirit · Hope · Despair. Proposed design. Book list in [[Library Catalog]].
 
 The Archives of Eternal Winter

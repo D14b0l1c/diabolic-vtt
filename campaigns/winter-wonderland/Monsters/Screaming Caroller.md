@@ -1,6 +1,6 @@
 # Screaming Caroller
 
-![[Screaming Caroller.png]]
+![[Screaming Caroller.png|400]]
 
 District: [[Hall of Silent Bells]]. Element: Air. Corruption: Sorrow. Role: Regular creature.
 

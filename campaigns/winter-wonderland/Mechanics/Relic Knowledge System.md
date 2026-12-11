@@ -13,7 +13,7 @@ The relics are more than quest items. The heroes can wield them throughout the c
 | III | Understood | Advanced magical abilities |
 | IV | Mastered | Full sacred power |
 
-Heroes gain knowledge through ancient manuscripts, magical inscriptions, talking with the [[Head Elf]], experimentation, and successful ability checks.
+Heroes gain knowledge through ancient manuscripts, magical inscriptions, talking with the [[Eldrivar|Head Elf]], experimentation, and successful ability checks.
 
 Finding a relic does not grant every ability automatically. The party must investigate its history, understand its inscriptions, and learn how to activate it. The Head Elf can help interpret the texts, but the party must recover the missing knowledge.
 

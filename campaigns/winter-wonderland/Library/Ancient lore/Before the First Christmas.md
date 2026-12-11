@@ -1,5 +1,7 @@
 # Before the First Christmas
 
+![[Before the First Christmas.png|400]]
+
 > Ancient Manuscript 03 of the [[Archives of Eternal Winter]]. Full text as drafted. Status: drafted; proposed lore, not final.
 
 Before the First Christmas

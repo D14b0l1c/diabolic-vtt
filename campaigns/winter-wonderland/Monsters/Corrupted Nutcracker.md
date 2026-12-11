@@ -1,6 +1,6 @@
 # Corrupted Nutcracker
 
-![[Corrupted Nutcracker.png]]
+![[Corrupted Nutcracker.png|400]]
 
 District: [[Grand Workshop]]. Element: Earth. Corruption: Greed. Role: Regular creature.
 

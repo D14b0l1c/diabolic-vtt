@@ -1,6 +1,6 @@
 # Fallen Star Sentinel
 
-![[Fallen Star Sentinel.png]]
+![[Fallen Star Sentinel.png|400]]
 
 District: [[Archives of Eternal Winter]]. Element: Spirit. Corruption: Despair. Role: Regular creature.
 

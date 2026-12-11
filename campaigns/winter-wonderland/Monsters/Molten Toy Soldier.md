@@ -1,6 +1,6 @@
 # Molten Toy Soldier
 
-![[Molten Toy Soldier.png]]
+![[Molten Toy Soldier.png|400]]
 
 District: [[House of the Hearth]]. Element: Fire. Corruption: Wrath. Role: Regular creature.
 

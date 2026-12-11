@@ -1,5 +1,7 @@
 # Star of Hope
 
+![[Star of Hope.png|400]]
+
 | Element | Virtue | Corrupted form (DM only) | Relic manuscript | Guardian | Location |
 |---|---|---|---|---|---|
 | Spirit | Hope | [[Corrupted Weapons\|Star of Despair]] | [[The Testament of the First Star]] | [[Astravex]] | [[Archives of Eternal Winter]] |

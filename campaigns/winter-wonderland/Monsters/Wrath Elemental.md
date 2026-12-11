@@ -1,6 +1,6 @@
 # Wrath Elemental
 
-![[Wrath Elemental.png]]
+![[Wrath Elemental.png|400]]
 
 District: [[House of the Hearth]]. Element: Fire. Corruption: Wrath. Role: Regular creature.
 

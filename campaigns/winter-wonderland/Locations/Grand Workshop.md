@@ -1,5 +1,7 @@
 # Grand Workshop
 
+![[Workshop concept.png|400]]
+
 > One of the five pentacle points (approved). Proposed alignment: Earth, [[Gift of Generosity]], guardian [[Gildrath]]. Full location design not yet written.
 
 4. The Grand Workshop

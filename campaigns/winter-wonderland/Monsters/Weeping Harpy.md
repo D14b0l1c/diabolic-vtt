@@ -1,6 +1,6 @@
 # Weeping Harpy
 
-![[Weeping Harpy.png]]
+![[Weeping Harpy.png|400]]
 
 District: [[Hall of Silent Bells]]. Element: Air. Corruption: Sorrow. Role: Regular creature.
 

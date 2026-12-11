@@ -3,6 +3,8 @@ aliases: [Gildrath]
 ---
 # Gildrath, the Hoarder
 
+![[Gildrath, the Hoarder.png|400]]
+
 > Elemental guardian boss (Earth). Proposed; original identity from [[The Chronicles of the First Winter]].
 
 | Current (corrupted) title | Original title |
@@ -12,8 +14,6 @@ aliases: [Gildrath]
 Proposed signature: Empowered by stolen magical resources.
 
 See [[Monster Roster]]. Stat blocks: pending (levels 1–20 scaling not yet written).
-
-![[Gildrath, the Hoarder.png]]
 
 ## Backstory
 

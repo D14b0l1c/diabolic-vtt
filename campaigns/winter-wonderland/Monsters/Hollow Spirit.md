@@ -1,6 +1,6 @@
 # Hollow Spirit
 
-![[Hollow Spirit.png]]
+![[Hollow Spirit.png|400]]
 
 District: [[Archives of Eternal Winter]]. Element: Spirit. Corruption: Despair. Role: Regular creature.
 

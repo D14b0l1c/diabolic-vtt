@@ -1,6 +1,6 @@
 # Frostwind Specter
 
-![[Frostwind Specter.png]]
+![[Frostwind Specter.png|400]]
 
 District: [[Hall of Silent Bells]]. Element: Air. Corruption: Sorrow. Role: Regular creature.
 

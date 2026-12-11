@@ -1,6 +1,6 @@
 # Ember Imp
 
-![[Ember Imp.png]]
+![[Ember Imp.png|400]]
 
 District: [[House of the Hearth]]. Element: Fire. Corruption: Wrath. Role: Regular creature.
 

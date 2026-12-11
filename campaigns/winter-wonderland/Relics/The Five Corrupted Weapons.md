@@ -1,5 +1,7 @@
 # The Five Corrupted Weapons
 
+![[DM relic comparison.png|400]]
+
 > DM only. Players must never see these before Santa is summoned.
 
 Established mechanic: unbeknownst to the heroes, the five relics they collect become Santa's weapons and power sources when he returns. Morvanna's ashes infuse them with dark magic during [[The Rite of Five Realms]] ([[The Awakening]]). Names and combat effects are proposed.

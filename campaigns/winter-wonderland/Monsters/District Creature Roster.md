@@ -5,6 +5,9 @@
 Since Santa's disappearance, the creatures of each district have turned hostile, wielding corrupted versions of their element's emotion. 15 regular creatures + 5 guardian bosses = 20 district monsters.
 
 ## Spirit — Hope / Despair
+
+![[Spirit.png|400]]
+
 Bestiary: *Spirits Beyond the Veil*
 
 | Creature | Special power |
@@ -15,6 +18,9 @@ Bestiary: *Spirits Beyond the Veil*
 | **Astravex, the Hope Eater** (guardian) | Drains hope and weakens resolve |
 
 ## Air — Joy / Sorrow
+
+![[Air.png|400]]
+
 Bestiary: *The Beasts of the Howling Winds*
 
 | Creature | Special power |
@@ -25,6 +31,9 @@ Bestiary: *The Beasts of the Howling Winds*
 | **Vaeloria, the Silent Song** (guardian) | Suppresses sound and disrupts spellcasting |
 
 ## Fire — Warmth / Wrath
+
+![[Fire.png|400]]
+
 Bestiary: *Children of the Eternal Flame*
 
 | Creature | Special power |
@@ -35,6 +44,9 @@ Bestiary: *Children of the Eternal Flame*
 | **Ignarok, the Black Hearth** (guardian) | Empowered by rage and destructive fire |
 
 ## Earth — Generosity / Greed
+
+![[Earth.png|400]]
+
 Bestiary: *Constructs of the Golden Kingdom*
 
 | Creature | Special power |
@@ -45,6 +57,9 @@ Bestiary: *Constructs of the Golden Kingdom*
 | **Gildrath, the Hoarder** (guardian) | Empowered by stolen magical resources |
 
 ## Water — Love / Hatred
+
+![[Water.png|400]]
+
 Bestiary: *Creatures of the Frozen Depths*
 
 | Creature | Special power |
@@ -67,6 +82,8 @@ Bestiary: *Creatures of the Frozen Depths*
 Bestiaries: [[Spirits Beyond the Veil]], [[The Beasts of the Howling Winds]], [[Children of the Eternal Flame]], [[Constructs of the Golden Kingdom]], [[Creatures of the Frozen Depths]].
 
 ## Main bosses
+
+![[Boss comparison.png|400]]
 
 - [[Morvanna]] — perceived final boss
 - [[The Forsaken Claus]] — true final boss

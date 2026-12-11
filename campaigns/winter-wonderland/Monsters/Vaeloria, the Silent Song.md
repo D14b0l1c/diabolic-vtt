@@ -3,6 +3,8 @@ aliases: [Vaeloria]
 ---
 # Vaeloria, the Silent Song
 
+![[Vaeloria, the Silent Song.png|400]]
+
 > Elemental guardian boss (Air). Proposed; original identity from [[The Chronicles of the First Winter]].
 
 | Current (corrupted) title | Original title |
@@ -12,8 +14,6 @@ aliases: [Vaeloria]
 Proposed signature: Suppresses sound and disrupts spellcasting.
 
 See [[Monster Roster]]. Stat blocks: pending (levels 1–20 scaling not yet written).
-
-![[Vaeloria, the Silent Song.png]]
 
 ## Backstory
 

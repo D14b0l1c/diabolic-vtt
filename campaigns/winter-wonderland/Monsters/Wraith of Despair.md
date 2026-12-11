@@ -1,6 +1,6 @@
 # Wraith of Despair
 
-![[Wraith of Despair.png]]
+![[Wraith of Despair.png|400]]
 
 District: [[Archives of Eternal Winter]]. Element: Spirit. Corruption: Despair. Role: Regular creature.
 

@@ -3,6 +3,8 @@ aliases: [Astravex]
 ---
 # Astravex, the Hope Eater
 
+![[Astravex, the Hope Eater.png|400]]
+
 > Elemental guardian boss (Spirit). Proposed; original identity from [[The Chronicles of the First Winter]].
 
 | Current (corrupted) title | Original title |
@@ -12,8 +14,6 @@ aliases: [Astravex]
 Proposed signature: Drains hope and weakens resolve.
 
 See [[Monster Roster]]. Stat blocks: pending (levels 1–20 scaling not yet written).
-
-![[Astravex, the Hope Eater.png]]
 
 ## Guardian encounter
 
