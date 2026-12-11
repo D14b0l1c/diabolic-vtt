@@ -8,7 +8,7 @@ status: established (owner-approved 2026-12-10)
 ---
 # Vaeloria, the Silent Song
 
-![[Vaeloria, the Silent Song.png|400]]
+![[Vaeloria, the Silent Song.png|400]] ![[Vaeloria, the Silent Song - Token.png|160]]
 
 Elemental guardian of the Air district. Original title: **Vaeloria, the Eternal Melody** ([[The Chronicles of the First Winter]]). District: [[Hall of Silent Bells]]. Original virtue: Joy. Corruption: Sorrow. Relic: [[Bell of Joy]] (manuscript [[The Hymns of Eternal Joy]]). Bestiary: [[The Beasts of the Howling Winds]]. Powers and legendary actions: [[Vaeloria, the Silent Song - Powers]]. Threat: extreme. Built to the guardian standard of [[Astravex, the Hope Eater]], with her own restoration objective (decisions M119–M149). See also [[Monster Roster]] and [[Air Creature Scaling]].
 

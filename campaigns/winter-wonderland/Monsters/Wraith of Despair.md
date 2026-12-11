@@ -7,7 +7,7 @@ status: established (owner-approved 2026-12-10)
 ---
 # Wraith of Despair
 
-![[Wraith of Despair.png|400]]
+![[Wraith of Despair.png|400]] ![[Wraith of Despair - Token.png|160]]
 
 District: [[Archives of Eternal Winter]]. Element: Spirit. Original virtue: Hope. Corruption: Despair. Role: regular creature (healing suppression, spiritual disruption). Bestiary: [[Spirits Beyond the Veil]]. Guardian of the district: [[Astravex, the Hope Eater]]. Powers detail: [[Wraith of Despair - Powers]]. Shared numbers and the district balance review: [[Spirit Creature Scaling]]. Format and shared rules follow the [[Hollow Spirit]] (decisions M33–M48; balance M49–M52).
 

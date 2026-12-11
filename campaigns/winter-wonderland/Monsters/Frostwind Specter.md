@@ -7,7 +7,7 @@ status: established (owner-approved 2026-12-10)
 ---
 # Frostwind Specter
 
-![[Frostwind Specter.png|400]]
+![[Frostwind Specter.png|400]] ![[Frostwind Specter - Token.png|160]]
 
 District: [[Hall of Silent Bells]]. Element: Air. Original virtue: Joy. Corruption: Sorrow. Role: regular creature (forced movement, positional disruption). Bestiary: [[The Beasts of the Howling Winds]]. Guardian of the district: [[Vaeloria, the Silent Song]]. Relic: [[Bell of Joy]]. Powers and map anchor rules: [[Frostwind Specter - Powers]]. Shared numbers: [[Air Creature Scaling]]. Format follows the [[Hollow Spirit]] (decisions M75–M94).
 

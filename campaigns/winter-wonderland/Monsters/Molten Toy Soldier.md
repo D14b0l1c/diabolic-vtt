@@ -7,7 +7,7 @@ status: established (owner-approved 2026-12-10)
 ---
 # Molten Toy Soldier
 
-![[Molten Toy Soldier.png|400]]
+![[Molten Toy Soldier.png|400]] ![[Molten Toy Soldier - Token.png|160]]
 
 Regular Fire creature of the [[House of the Hearth]]. Element: Fire. Original virtue: Warmth. Corruption: Wrath. Guardian: [[Ignarok, the Black Hearth]]. Relic: [[Lantern of Warmth]]. Bestiary: [[Children of the Eternal Flame]]. Powers: [[Molten Toy Soldier - Powers]]. Baseline: [[Fire Creature Scaling]]. Combat role: armored frontline and temporary area denial (decisions M178–M199).
 

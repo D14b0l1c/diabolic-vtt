@@ -7,7 +7,7 @@ status: established (owner-approved 2026-12-10)
 ---
 # Ember Imp
 
-![[Ember Imp.png|400]]
+![[Ember Imp.png|400]] ![[Ember Imp - Token.png|160]]
 
 Regular Fire creature of the [[House of the Hearth]]. Element: Fire. Original virtue: Warmth. Corruption: Wrath. Guardian: [[Ignarok, the Black Hearth]]. Relic: [[Lantern of Warmth]]. Bestiary: [[Children of the Eternal Flame]]. Powers: [[Ember Imp - Powers]]. Baseline: [[Fire Creature Scaling]]. Combat role: delayed ignition and evasive positioning (decisions M157–M177).
 
