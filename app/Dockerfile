@@ -1,4 +1,4 @@
-FROM node:22-alpine
+FROM node:25-alpine
 WORKDIR /app
 # package.json is the app's only version source (docs/versioning.md); the image has no npm dependencies to install
 COPY package.json version.js server.js openapi.json ./
