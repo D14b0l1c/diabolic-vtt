@@ -22,6 +22,9 @@ Campaign art for Winter Wonderland. See [[Art Direction]] for the style rules.
 ### Head Elf portrait
 ![[Head Elf portrait.png|400]] ![[Eldrivar - Token.png|160]]
 
+### Solstice token
+![[Solstice - Token.png|160]]
+
 ### Head Elf summoning
 ![[Head Elf summoning.png|400]]
 
