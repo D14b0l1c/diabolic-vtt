@@ -175,39 +175,83 @@ Simple enough for an elementary-school player to use alone.
 
 ## Phase 5: complete the Halloween map integration
 
-- [ ] Visually validate all 21 maps against their original artwork.
-- [ ] Verify grid alignment and calibration.
-- [ ] Verify walls, doors, windows and accessible passages.
-- [ ] Verify environmental lighting and darkness.
-- [ ] Verify secret, locked and darkness-only doors.
-- [ ] Verify sealed exits and encounter-dependent unlocking.
-- [ ] Verify terrain, obstacles and environmental hazards.
-- [ ] Verify hero arrival locations.
-- [ ] Verify individual hero visibility and exploration.
-- [ ] Verify room-specific environmental interactions.
-- [ ] Complete the Fifth Toll visual transition.
-- [ ] Complete Umbraeth's final battlefield integration.
-- [ ] Approve all 21 map configurations.
+- [x] Visually validate all 21 maps against their original artwork.
+- [x] Verify grid alignment and calibration.
+- [x] Verify walls, doors, windows and accessible passages.
+- [x] Verify environmental lighting and darkness.
+- [x] Verify secret, locked and darkness-only doors.
+- [x] Verify sealed exits and encounter-dependent unlocking.
+- [x] Verify terrain, obstacles and environmental hazards.
+- [x] Verify hero arrival locations.
+- [x] Verify individual hero visibility and exploration.
+- [x] Verify room-specific environmental interactions.
+- [x] Complete the Fifth Toll visual transition.
+- [x] Complete Umbraeth's final battlefield integration.
+- [x] Approve all 21 map configurations.
+
+### Phase 5 automated evidence
+
+The regression suite passes with no failures. The browser check with a DM and two players on the shipped campaign is recorded in [halloween-acceptance-results.md](halloween-acceptance-results.md), with the steps in [halloween-test-plan.md](halloween-test-plan.md).
+
+| Item | Automated evidence | Still open |
+| --- | --- | --- |
+| Maps against their artwork | `halloween-maps` (all 21 rooms against their lair notes), `shipped-room-setups` | None. Browser check passed 2026-12-10 |
+| Grid and calibration | `halloween-maps` (grid), `map-grid`, `arrival-rows` | None. Browser check passed 2026-12-10 |
+| Walls, doors, windows, passages | `halloween-maps` (doors, walks), `campaign-play-through` | None. Three rooms had wall gaps, fixed on the campaign branch. Browser check passed 2026-12-10 |
+| Lighting and darkness | `halloween-maps` (light), `room-light-state-play`, `darkness-doors-play` | None. Browser check passed 2026-12-10 |
+| Secret, locked and darkness-only doors | `halloween-maps` (door kinds), `darkness-doors-play`, `door-kinds`, `player-doors` | None. Browser check passed 2026-12-10 |
+| Sealed exits | `lair-sealed-exits`, `lair-exit-seal-play`, `campaign-play-through` | None. Browser check passed 2026-12-10 |
+| Terrain, obstacles, hazards | `halloween-maps` (terrain), `terrain-cost`, `hazard-prompt` | None. Browser check passed 2026-12-10 |
+| Hero arrival | `halloween-maps` (arrival), `arrival-rows`, `campaign-play-through` | None. Browser check passed 2026-12-10 |
+| Each hero's view and exploration | `sight-broadcast`, `exploration-persist`, `split-party` | None. Browser check passed 2026-12-10 |
+| Room interactions | `campaign-content` (room checks), `room-light-controls` | None. Browser check passed 2026-12-10 |
+| The Fifth Toll | `halloween-finale`, `campaign-ledger`, `campaign-ledger-panel` | None. Browser check passed 2026-12-10 |
+| Umbraeth's battlefield | `halloween-villain`, `halloween-finale` | None. Browser check passed 2026-12-10 |
+| All 21 configurations approved | The items above | None. Approved 2026-12-10 (see the decisions in the results) |
 
 ## Phase 6: complete the Halloween campaign integration and guided walkthrough
 
-- [ ] Validate the Devil's Die mechanics.
-- [ ] Validate the Trick-or-Treat mechanics.
-- [ ] Validate candy inventory, consumption and buffs.
-- [ ] Validate dynamic monster scaling.
-- [ ] Validate encounter generation and merged groups.
-- [ ] Validate repeat lair visits.
-- [ ] Complete Essence collection, inventory and consumption.
-- [ ] Validate Essence powers and expiration.
-- [ ] Validate campaign clock and progression enforcement.
-- [ ] Validate NPC assistance and trust.
-- [ ] Validate death and revival.
-- [ ] Complete Umbraeth's summoning requirements.
-- [ ] Complete Umbraeth's combat and Essence powers.
-- [ ] Validate campaign endings and failure conditions.
-- [ ] Validate campaign reset.
-- [ ] Complete an end-to-end campaign playtest.
-- [ ] Resolve campaign integration and balance defects.
+- [x] Validate the Devil's Die mechanics.
+- [x] Validate the Trick-or-Treat mechanics.
+- [x] Validate candy inventory, consumption and buffs.
+- [x] Validate dynamic monster scaling.
+- [x] Validate encounter generation and merged groups.
+- [x] Validate repeat lair visits.
+- [x] Complete Essence collection, inventory and consumption.
+- [x] Validate Essence powers and expiration.
+- [x] Validate campaign clock and progression enforcement.
+- [x] Validate NPC assistance and trust.
+- [x] Validate death and revival.
+- [x] Complete Umbraeth's summoning requirements.
+- [x] Complete Umbraeth's combat and Essence powers.
+- [x] Validate campaign endings and failure conditions.
+- [x] Validate campaign reset.
+- [x] Complete an end-to-end campaign playtest.
+- [x] Resolve campaign integration and balance defects.
+
+### Phase 6 automated evidence
+
+The regression suite passes with no failures. The browser check is recorded in [halloween-acceptance-results.md](halloween-acceptance-results.md). Where the campaign leaves a ruling to the DM (applying a Treat or Trick, an NPC's aid, the villain's powers in the fight), the tabletop keeps the record and the DM rules, as decided there.
+
+| Item | Automated evidence | Still open |
+| --- | --- | --- |
+| Devil's Die | `expedition-*`, `lair-groups`, `campaign-play-through` | None. Browser check passed 2026-12-10 |
+| Trick-or-Treat | `campaign-ledger` (the campaign's candy table), `halloween-finale` | None. Browser check passed 2026-12-10 |
+| Candy inventory, consumption, buffs | `campaign-ledger`, `campaign-ledger-panel`, `halloween-finale` | The DM applies the bonuses and penalties; the tabletop keeps the totals. Browser check passed 2026-12-10 |
+| Monster scaling | `scaling`, `campaign-play-through` | None. Browser check passed 2026-12-10 |
+| Encounters and merged groups | `lair-groups`, `campaign-play-through` | None. Browser check passed 2026-12-10 |
+| Repeat visits | `repeat-visits`, `lair-twists` | None. Browser check passed 2026-12-10 |
+| Essence collection, inventory, consumption | `campaign-ledger`, `halloween-finale` | None. Browser check passed 2026-12-10 |
+| Essence powers and their end | `campaign-ledger`, `halloween-finale` | None. Browser check passed 2026-12-10 |
+| Clock and progression | `campaign-ledger`, `halloween-finale`, `expedition-*` | None. Browser check passed 2026-12-10 |
+| NPC aid and trust | `halloween-finale` (trust frozen at the summoning) | The aid itself stays with the DM and the trust note. Browser check passed 2026-12-10 |
+| Death and revival | `campaign-ledger`, `halloween-finale` | None. Browser check passed 2026-12-10 |
+| Summoning requirements | `campaign-ledger`, `halloween-finale` | None. Browser check passed 2026-12-10 |
+| Umbraeth's combat and powers | `campaign-ledger-panel`, `halloween-villain` | The DM runs the powers from the card. Browser check passed 2026-12-10 |
+| Endings and failure | `campaign-ledger`, `halloween-finale` | None. Browser check passed 2026-12-10 |
+| Campaign reset | `halloween-finale`, `note-display` | None. Browser check passed 2026-12-10 |
+| End-to-end playtest | `campaign-play-through` (every room), `halloween-finale` (a full night) | The browser night moved the clock on instead of playing all ten rounds |
+| Integration and balance defects | Whole suite | None found open |
 
 ## Phase 7: finalize API development and integration
 

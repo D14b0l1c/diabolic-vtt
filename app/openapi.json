@@ -3861,6 +3861,27 @@
           },
           {
             "$ref": "#/components/schemas/Action_concentrationShow"
+          },
+          {
+            "$ref": "#/components/schemas/Action_essenceAdd"
+          },
+          {
+            "$ref": "#/components/schemas/Action_essenceChange"
+          },
+          {
+            "$ref": "#/components/schemas/Action_candy"
+          },
+          {
+            "$ref": "#/components/schemas/Action_heroFell"
+          },
+          {
+            "$ref": "#/components/schemas/Action_heroRevive"
+          },
+          {
+            "$ref": "#/components/schemas/Action_fifthToll"
+          },
+          {
+            "$ref": "#/components/schemas/Action_campaignEnd"
           }
         ],
         "discriminator": {
@@ -3944,7 +3965,14 @@
             "concentrationStart": "#/components/schemas/Action_concentrationStart",
             "concentrationEnd": "#/components/schemas/Action_concentrationEnd",
             "concentrationSave": "#/components/schemas/Action_concentrationSave",
-            "concentrationShow": "#/components/schemas/Action_concentrationShow"
+            "concentrationShow": "#/components/schemas/Action_concentrationShow",
+            "essenceAdd": "#/components/schemas/Action_essenceAdd",
+            "essenceChange": "#/components/schemas/Action_essenceChange",
+            "candy": "#/components/schemas/Action_candy",
+            "heroFell": "#/components/schemas/Action_heroFell",
+            "heroRevive": "#/components/schemas/Action_heroRevive",
+            "fifthToll": "#/components/schemas/Action_fifthToll",
+            "campaignEnd": "#/components/schemas/Action_campaignEnd"
           }
         }
       },
@@ -6412,6 +6440,210 @@
           "type",
           "tokenId",
           "visibility"
+        ],
+        "x-who": "DM",
+        "x-dm-only": true
+      },
+      "Action_essenceAdd": {
+        "title": "essenceAdd",
+        "description": "Adds an Essence to the campaign ledger (engine/campaign-ledger.js): bottled (a hero may carry it) or absorbed by a hero who has not absorbed that type. The tracker's unique bottled list follows the ledger.\n\nWho: DM.\n\nReply: 204; 400 with the reason (unknown type, type already absorbed by that hero, the night is over).",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "essenceAdd"
+          },
+          "essence": {
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "bottled",
+              "absorbed"
+            ]
+          },
+          "holder": {}
+        },
+        "required": [
+          "type",
+          "essence",
+          "status"
+        ],
+        "x-who": "DM",
+        "x-dm-only": true
+      },
+      "Action_essenceChange": {
+        "title": "essenceChange",
+        "description": "Hands a bottle to another hero (or nobody), smashes or sacrifices it, or ends an absorbed power.\n\nWho: DM.\n\nReply: 204; 400 with the reason.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "essenceChange"
+          },
+          "id": {
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "destroyed",
+              "faded"
+            ]
+          },
+          "holder": {}
+        },
+        "required": [
+          "type",
+          "id"
+        ],
+        "x-who": "DM",
+        "x-dm-only": true
+      },
+      "Action_candy": {
+        "title": "candy",
+        "description": "One Trick-or-Treat roll on the campaign's table (`content/candy.json`); dice not given are rolled by the server. A d4 of 1 or 3 is a Trick (one shared ledger against every later monster), 2 or 4 a Treat (the hero's own). Announced to everyone.\n\nWho: DM.\n\nReply: 204; 400 with the reason (no candy table, dead hero, a die out of range).",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "candy"
+          },
+          "heroId": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          },
+          "d4": {
+            "type": "integer"
+          },
+          "d20": {
+            "type": "integer"
+          },
+          "d6": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "type",
+          "heroId"
+        ],
+        "x-who": "DM",
+        "x-dm-only": true
+      },
+      "Action_heroFell": {
+        "title": "heroFell",
+        "description": "Confirms a hero's death: the hero's candy and absorbed powers are lost; bottles stay with the party.\n\nWho: DM.\n\nReply: 204; 400 with the reason.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "heroFell"
+          },
+          "heroId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "heroId"
+        ],
+        "x-who": "DM",
+        "x-dm-only": true
+      },
+      "Action_heroRevive": {
+        "title": "heroRevive",
+        "description": "Brings a dead hero back at half hit points; `bottleId` sacrifices that bottle (before the summoning only), without it the revival is by magic.\n\nWho: DM.\n\nReply: 204; 400 with the reason.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "heroRevive"
+          },
+          "heroId": {
+            "type": "string"
+          },
+          "bottleId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "heroId"
+        ],
+        "x-who": "DM",
+        "x-dm-only": true
+      },
+      "Action_fifthToll": {
+        "title": "fifthToll",
+        "description": "The summoning: needs five distinct bottled types and no fight. Freezes the five types, trust and the monster level, sets the clock to midnight, moves every hero to the summoning room and places the villain hidden there. Rings once.\n\nWho: DM.\n\nReply: 204; 400 with the reason (too few types, a fight running, already rung).",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "fifthToll"
+          },
+          "types": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "type"
+        ],
+        "x-who": "DM",
+        "x-dm-only": true
+      },
+      "Action_campaignEnd": {
+        "title": "campaignEnd",
+        "description": "The DM confirms how the night ends: victory once the summoned villain is down (absorbed powers fade), midnight with fewer than five types and no summoning, defeat in the final fight or with every hero dead.\n\nWho: DM.\n\nReply: 204; 400 with the reason.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "campaignEnd"
+          },
+          "outcome": {
+            "enum": [
+              "victory",
+              "midnight",
+              "defeat"
+            ]
+          }
+        },
+        "required": [
+          "type",
+          "outcome"
         ],
         "x-who": "DM",
         "x-dm-only": true
