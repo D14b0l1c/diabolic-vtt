@@ -26,7 +26,7 @@ Everything offensive is the same as [[Spirit Creature Scaling]]: L is the highes
 | Signature | Discordant Noel | Procession of the Lost Wind | Lament of the Unanswered Bell |
 | Countermeasure | Countermelody | Anchor the Draft | Answer the Lament |
 
-The Caroller is the most fragile but attacks at range; the Specter sits in the middle and pushes heroes around; the Harpy has the most HP, flies, and locks down one target. Types and basic attack names for the Specter and Harpy are set here; their full stat blocks follow in their own notes.
+The Caroller is the most fragile but attacks at range; the Specter sits in the middle and pushes heroes around; the Harpy has the most HP, flies, and locks down one target. Full stat blocks: [[Screaming Caroller]] and [[Frostwind Specter]] established 2026-12-10; Harpy pending. Map anchor requirements for the Specter are in [[Frostwind Specter - Powers]].
 
 | L | Caroller HP/AC | Specter HP/AC | Harpy HP/AC |
 |---|---|---|---|

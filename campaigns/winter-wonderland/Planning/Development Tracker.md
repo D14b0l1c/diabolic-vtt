@@ -138,6 +138,7 @@ Work added during the finishing pass. Planning recommendations are established (
 | Monster phase MON-02: Fallen Star Sentinel full stat block (celestial, Str/Con saves, frightened immunity, Fractured Constellation placement and cancellation, Broken Oath, four-room deployment, bestiary research) (M17–M32). Monsters drafted: 3 of 20 | [[Fallen Star Sentinel]] | Established 2026-12-10 |
 | Monster phase MON-03: Wraith of Despair full stat block (Wis/Cha saves, Captive Radiance, exact healing-interception procedure, eligible sources, 0 HP interaction, Rekindle the Spark, deployment) (M33–M48) and Spirit district balance review with corrected combined HP tables (M49–M52). Spirit district monsters complete; 4 of 20 | [[Wraith of Despair]] | Established 2026-12-10 |
 | Monster phase MON-05: Air regular-creature baseline (M53–M58) and Screaming Caroller full stat block (humanoid, ranged Discordant Note, Discordant Noel 1d6–4d6 with reaction denial, Countermelody as temporary suppression, Silence rules, provisional encounter roles; rooms pending the map) (M59–M74). 5 of 20 | [[Screaming Caroller]], [[Air Creature Scaling]] | Established 2026-12-10 |
+| Monster phase MON-06: Frostwind Specter full stat block (elemental, fly 40 ft., cold resistance, horizontal Procession line with push resolution, Anchor the Draft reaction rules, Caroller interaction, map anchor standard and minimums for the Hall of Silent Bells) (M75–M94). 6 of 20 | [[Frostwind Specter]] | Established 2026-12-10 |
 
 ## Questions for the owner
 
