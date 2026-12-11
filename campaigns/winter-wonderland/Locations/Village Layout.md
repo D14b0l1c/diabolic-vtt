@@ -31,7 +31,7 @@ The sacred central hub of Winter Wonderland:
 4. **The Grand Workshop** — Santa's workshop. Gift-making, constructs, storage, greed-corrupted industry. (Suggested fit: Earth / Generosity / Greed.)
 5. **The Starlit Reindeer Barn** — Santa's barn and stables. Reindeer, sleigh preparation, travel magic, open winter grounds. (Suggested fit: Air / Joy / Sorrow.)
 
-> Open: which relic, element and guardian goes to each approved point is not yet decided. An earlier draft used different district names; see [[Elemental Districts (Draft)]].
+> Established: Spirit, Archives of Eternal Winter, Astravex, Star of Hope; Air, Hall of Silent Bells, Vaeloria, Bell of Joy; Fire, House of the Hearth, Ignarok, Lantern of Warmth; Earth, Grand Workshop, Gildrath, Gift of Generosity; Water, Starlit Reindeer Barn, Crysalith, Heart of Love. Only the exact compass and map placement is pending ([[Consistency Audit]]). An earlier draft used different district names; see [[Elemental Districts (Draft)]].
 
 ## Roads
 

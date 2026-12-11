@@ -1,7 +1,7 @@
 ---
 id: knowledge-rewards-balancing
 visibility: player-open
-status: draft
+status: established (owner-approved 2026-12-10); individual rewards pending validation (M780–M782)
 ---
 # Knowledge Rewards and Balancing
 
