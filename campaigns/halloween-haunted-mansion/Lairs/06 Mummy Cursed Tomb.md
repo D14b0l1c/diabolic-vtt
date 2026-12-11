@@ -47,7 +47,7 @@ D20 result 4 leads here; 06 is the original asset identifier. The map is 16 squa
     - Two clusters of big open urns in the north-west (columns 4–6, rows 5–6) and west (columns 3–5, rows 9–11). A lidded urn stands in the south-west (columns 4–5, rows 12–13).
     - Four canopic jars with animal-head lids on a shelf in the north-east (columns 11–14, rows 3–4). (DM: the west jar, column 11, rows 3–4, matters, step 6; do not single it out.) A gold jackal idol on its own plinth at columns 11–12, rows 5–7. A stone bench by the east wall at column 13, rows 7–9. The urns, jars, idol and bench block walking; heroes can see over the idol and the bench.
     - A round gold seal set in the floor at columns 11–12, rows 10–11, and a tall burial vessel in the south-east at columns 12–13, rows 11–13.
-    - Six dying lanterns hanging from wall brackets: column 6, row 3; column 4, row 8; column 13, row 7; column 13, row 11; column 6, row 13; column 11, row 12. The coffin, both stairs and the insides of the urns stay dim.
+    - Six dying lanterns hanging from wall brackets: column 6, row 3; column 4, row 8; column 13, row 7; column 13, row 11; column 6, row 13; column 11, row 13. The coffin, both stairs and the insides of the urns stay dim.
     - Picture-writing on every wall.
   - Ask the heroes what they do. Do not start combat yet.
 - **3. Exploration and roleplay:** Describe the scratching and the whisper again, then let the heroes look around. Looking costs nothing and deals no damage.
@@ -99,7 +99,7 @@ North is the top of the original map. Place props and monsters on reachable grid
 | Southwest lidded urn (columns 4–5, rows 12–13), jackal idol (columns 11–12, rows 5–7) and east bench (column 13, rows 7–9) | Scenery and obstacles. The urns, jars and vessel are tall and block sight; the idol, bench and coffin rim are low. |
 | Six hanging lanterns (column 6, row 3; column 4, row 8; column 13, row 7; column 13, row 11; column 6, row 13; column 11, row 13) | The dying orange lanterns, drawn on wall brackets. |
 
-**Run at the table:** Stage Mummies beside the coffin and urns on separate squares. Keep path around coffin. Players can decipher or fight directly. Apply selected sand twist as written. Amber dust in the west canopic jar (column 11, rows 3–4), released at any time; earned clue by central coffin (column 10, row 12); the sand doorway back to the hall forms at the north stairs (columns 8–9, rows 2–5).
+**Run at the table:** Stage Mummies beside the coffin and urns on separate squares. Keep path around coffin. Players can decipher or fight directly. Apply selected sand twist as written. Amber dust in the west canopic jar (column 11, rows 3–4), released at any time; earned clue by central coffin (column 10, row 12); the sand doorway back to the hall forms at the north stairs (columns 8–9, rows 1–3).
 
 ## Encounter setup
 
