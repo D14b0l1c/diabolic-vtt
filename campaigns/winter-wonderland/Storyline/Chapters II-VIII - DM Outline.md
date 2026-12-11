@@ -168,3 +168,5 @@ The pentacle ties the campaign together: in Chapter I it brings the heroes in, i
 | P15 | Independent reversal of the pentacle binding | VIII |
 | P16 | Distinct consequences for kill, cleanse, banish | VIII |
 | P17 | Restored Sanctum powers the return ritual | VIII |
+
+Full procedure for Chapters V–VIII (established 2026-12-10): [[Final Chapters - DM Procedure]].

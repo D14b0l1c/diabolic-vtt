@@ -131,3 +131,5 @@ Required ritual components
 | Heart of Love | Water point |
 | Morvanna's ashes | Outer binding circle |
 | Santa | Central manifestation point |
+
+Full procedure for Chapters V–VIII (established 2026-12-10): [[Final Chapters - DM Procedure]].
