@@ -5,7 +5,7 @@ type: monster-scaling
 ---
 # Fire Creature Scaling
 
-Baseline numbers for the three regular Fire creatures of the [[House of the Hearth]]: [[Ember Imp]], [[Molten Toy Soldier]] and [[Wrath Elemental]]. Guardian: [[Ignarok, the Black Hearth]] (scales separately). Relic: [[Lantern of Warmth]]. Bestiary: [[Children of the Eternal Flame]]. Decisions M150–M156. Not CR-validated or playtested.
+Baseline numbers for the three regular Fire creatures of the [[House of the Hearth]]: [[Ember Imp]], [[Molten Toy Soldier]] and [[Wrath Elemental]]. Guardian: [[Ignarok, the Black Hearth]] (scales separately; established 2026-12-10, completing the Fire district). Relic: [[Lantern of Warmth]]. Bestiary: [[Children of the Eternal Flame]]. Decisions M150–M156. Not CR-validated or playtested.
 
 ## District identity
 

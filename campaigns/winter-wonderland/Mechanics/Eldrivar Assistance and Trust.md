@@ -111,6 +111,8 @@ These guarantee the information only; the heroes still have to act on it. He has
 
 ## Solstice
 
+![[Solstice - Token.png|160]]
+
 His familiar: a snowy owl (celestial, standard owl statistics: Tiny, AC 11, HP 1, speed 5 ft., fly 60 ft., Str 3, Dex 13, Con 8, Int 2, Wis 12, Cha 7, Perception +3, Stealth +3, darkvision 120 ft., Flyby, Keen Hearing and Sight; cannot attack; telepathy with him within 100 ft.). A new character, proposed. It was dismissed, not killed, before the summoning, so he can return it with no new casting once he reaches **R2**. If it drops to 0 HP it vanishes and cannot be recalled until R5.
 
 It stays near him, carries small messages, appears in secured Library areas and watches the area around the base. It does not fight, give Help actions, deliver spells, scout whole districts, fetch relics, open sealed rooms, cross the binding or foresee encounters, and it has no initiative or effect on scaling. It is companionship and atmosphere, with no assistance charges, protection system or sacrifice ability.
