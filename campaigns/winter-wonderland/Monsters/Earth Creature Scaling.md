@@ -5,7 +5,7 @@ type: monster-scaling
 ---
 # Earth Creature Scaling
 
-Baseline numbers for the three regular Earth creatures of the [[Grand Workshop]]: [[Gift Mimic]], [[Corrupted Nutcracker]] and [[Avarice Golem]]. Guardian: [[Gildrath, the Hoarder]] (scales separately). Relic: [[Gift of Generosity]]. Bestiary: [[Constructs of the Golden Kingdom]]. Decisions M267–M276 and M360–M365. Not CR-validated or playtested.
+Baseline numbers for the three regular Earth creatures of the [[Grand Workshop]]: [[Gift Mimic]], [[Corrupted Nutcracker]] and [[Avarice Golem]]. Guardian: [[Gildrath, the Hoarder]] (scales separately; established 2026-12-10, completing the Earth district). Relic: [[Gift of Generosity]]. Bestiary: [[Constructs of the Golden Kingdom]]. Decisions M267–M276 and M360–M365. Not CR-validated or playtested.
 
 ## District identity
 
@@ -83,7 +83,7 @@ Candidates, not room assignments. Individual creatures don't scale with party si
 | The Greedy Assembly | Moderate | 1 Mimic, 1 Nutcracker (22 + 9L) | same | 2 Mimics, 1 Nutcracker (32 + 13L) |
 | The Locked Collection | Moderate to high | 1 Mimic, 1 Golem (26 + 9L) | same | 2 Mimics, 1 Golem (36 + 13L) |
 | Sacred workshop approach | High | 1 of each (38 + 14L) | same | 2 Mimics, 1 Nutcracker, 1 Golem (48 + 18L) |
-| Gildrath | Extreme | Guardian, pending | | |
+| Gildrath | Extreme | Guardian alone, see [[Gildrath, the Hoarder]] | | |
 
 High-threat totals (3–4 / 5 heroes): L1 52 / 66, L5 108 / 138, L10 178 / 228, L11 192 / 246, L17 276 / 354, L20 318 / 408; a little above the matching Fire encounter (3 heroes: Air 42, Fire 48, Earth 52 at L1; 270, 314, 318 at L20). Raw HP doesn't settle difficulty: it depends on how the three control powers combine. Avoid a hidden three-Mimic opening against three level 1 heroes.
 
