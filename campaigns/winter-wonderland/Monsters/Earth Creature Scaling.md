@@ -44,7 +44,7 @@ Offense is the same as [[Spirit Creature Scaling]], [[Air Creature Scaling]] and
 | 15 | 70 / 15 | 87 / 16 | 91 / 17 |
 | 20 | 90 / 16 | 112 / 17 | 116 / 18 |
 
-The Mimic matches the [[Frostwind Specter]] (grappling and disguise instead of flight); the Nutcracker matches the [[Fallen Star Sentinel]] and [[Molten Toy Soldier]] (delayed single-target crushing); the Golem has 2 more HP and 2 more AC than the [[Wrath Elemental]], the highest starting AC of any regular, offset by a signature that deals no damage. No blanket weapon resistance for the Golem; its full defenses come with MON-15. Full stat blocks: [[Gift Mimic]] (established 2026-12-10); the Nutcracker and Golem are pending.
+The Mimic matches the [[Frostwind Specter]] (grappling and disguise instead of flight); the Nutcracker matches the [[Fallen Star Sentinel]] and [[Molten Toy Soldier]] (delayed single-target crushing); the Golem has 2 more HP and 2 more AC than the [[Wrath Elemental]], the highest starting AC of any regular, offset by a signature that deals no damage. No blanket weapon resistance for the Golem; its full defenses come with MON-15. Full stat blocks: [[Gift Mimic]] and [[Corrupted Nutcracker]] (established 2026-12-10); the Golem is pending. The Nutcracker keeps 12 + 5L and 13 + floor(L/5) with speed 25 ft. and poison immunity.
 
 ## Earth countermeasures
 
