@@ -16,7 +16,7 @@ The 69 rows cover the checks and saves the lair notes state with a difficulty, i
 
 Version 1, keyed by lair map name. Each room may have `player` (one line shown to players in that room, with no numbers or secrets), `dm` (a short summary for the DM), `rolls` (damage dice the room's own traps and twists use, written with H), and `arrival` (where arriving heroes stand, as fractions of the map image from 0 to 1: `x` preferred columns measured across the width, `y` first and last row measured down the height; never above 1). Rooms without an entry behave as before.
 
-The hall (00 Start) also has `villain`: the middle of the villain's 2 by 2 token as fractions of the map, at the altar on the central rug (columns 16–17, rows 15–16, just north of the altar token at column 16, row 17). The villain's encounter and the Fifth Toll place him there, hidden.
+The hall (00 Start) also has `villain`: the middle of the villain's 2 by 2 token as fractions of the map, at the altar on the central rug (columns 14–15, rows 11–12, just north of the altar token at column 14, row 13). The villain's encounter and the Fifth Toll place him there, hidden.
 
 ## candy.json
 

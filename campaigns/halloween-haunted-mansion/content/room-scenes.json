@@ -2,22 +2,22 @@
   "version": 1,
   "rooms": {
     "00 Start": {
-      "player": "A crystal chandelier throws long shadows across black-and-white tiles. Twenty carved doors line the walls, a grandfather clock ticks without hands, and a bone die waits on a stone altar. Tell the DM what you look at or who you talk to.",
+      "player": "An iron chandelier of candles throws long shadows across dark stone tiles and a red rug. Twenty carved doors line the walls, a grandfather clock ticks without hands, and a bone die waits on a stone altar. Tell the DM what you look at or who you talk to.",
       "dm": "The hub. No fight, trap or required check here. First visit: costumes, transformation, meet Alistair and Shadeclaw, candy roll, vials, then the Devil's Die. Every return: bottle or absorb each Essence, clues and levels for new bottled types, optional candy roll, short rest, then advance the clock once.",
       "arrival": {
         "x": [
-          0.5,
-          0.48,
-          0.55
+          0.517857,
+          0.482143,
+          0.553571
         ],
         "y": [
-          0.76,
-          0.72
+          0.767857,
+          0.803571
         ]
       },
       "villain": {
-        "x": 0.5333,
-        "y": 0.5357
+        "x": 0.5,
+        "y": 0.392857
       }
     },
     "01 Vampire Lair": {

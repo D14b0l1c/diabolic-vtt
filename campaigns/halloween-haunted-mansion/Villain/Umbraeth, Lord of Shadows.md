@@ -23,7 +23,7 @@ Base statistics: [[Umbraeth Scaling]]. Exactly five selected powers: [[Umbraeth 
 
 ## Manifestation
 
-His body incorporates visible motifs from the five selected types. At below half HP the shadow fractures; at one-quarter HP the trapped souls become audible. Neither threshold restores HP or grants extra attacks. Preserve the original art and token; describe the transformations aloud.
+His body incorporates visible motifs from the five selected types. At below half HP the shadow fractures; at one-quarter HP the trapped souls become audible. Neither threshold restores HP or grants extra attacks. Use his card and token as drawn; describe the transformations aloud.
 
 ## Connections
 - Servant: [[Alistair Drevan]]
