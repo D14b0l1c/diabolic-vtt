@@ -91,7 +91,7 @@ jobs:
         with:
           node-version: "24"
       - name: Build the image (local only, never pushed)
-        run: docker build --pull --build-arg APP_VERSION=ci-${GITHUB_SHA::12} -t "$IMAGE" app
+        run: docker build --pull --build-arg GIT_COMMIT=${GITHUB_SHA::12} -t "$IMAGE" app
       - name: Start a throwaway container
         run: >-
           docker run -d --name "$CONTAINER"
@@ -100,7 +100,7 @@ jobs:
           -v "$VOLUME:/data"
           "$IMAGE"
       - name: Wait for GET /api/health
-        run: node tools/ci/smoke-health.js --url http://127.0.0.1:38080 --timeout 90 --expect-version "ci-${GITHUB_SHA::12}"
+        run: node tools/ci/smoke-health.js --url http://127.0.0.1:38080 --timeout 90 --expect-version "$(node -p "require('./app/package.json').version")"
       - name: Container health check turns healthy
         run: |
           for _ in $(seq 1 40); do

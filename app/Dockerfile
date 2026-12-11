@@ -1,12 +1,23 @@
 FROM node:22-alpine
 WORKDIR /app
-COPY server.js openapi.json ./
+# package.json is the app's only version source (docs/versioning.md); the image has no npm dependencies to install
+COPY package.json version.js server.js openapi.json ./
 COPY client ./client
 COPY engine ./engine
 COPY monster-profiles ./monster-profiles
 COPY catalogs ./catalogs
-ARG APP_VERSION=dev
-ENV PORT=3000 CONTENT_DIR=/content DATA_DIR=/data APP_VERSION=$APP_VERSION
+# APP_VERSION: the version this image is built as. Optional, but when given it must be package.json's version (optionally
+# with +build metadata), or the build stops. GIT_COMMIT: the commit it is built from, reported as build by /api/version.
+ARG APP_VERSION=
+ARG GIT_COMMIT=
+RUN APP_BUILD="$GIT_COMMIT" node -e "require('./version.js').checkBuild()"
+LABEL org.opencontainers.image.title="Diabolic VTT" \
+      org.opencontainers.image.description="A self-hosted virtual tabletop for home games" \
+      org.opencontainers.image.licenses="MIT" \
+      org.opencontainers.image.source="https://github.com/D14b0l1c/diabolic-vtt" \
+      org.opencontainers.image.version="$APP_VERSION" \
+      org.opencontainers.image.revision="$GIT_COMMIT"
+ENV PORT=3000 CONTENT_DIR=/content DATA_DIR=/data APP_VERSION=$APP_VERSION APP_BUILD=$GIT_COMMIT
 RUN mkdir -p /data/uploads && chown -R node:node /data
 USER node
 EXPOSE 3000

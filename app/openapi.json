@@ -2,8 +2,8 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Diabolic VTT HTTP API",
-    "version": "1",
-    "description": "The HTTP API of a self-hosted Diabolic VTT server, as docs/api.md describes it.\n\n**Versioned names.** Every `/api/<path>` below also answers as `/api/v1/<path>` with the same handler, so the same status, headers and body (for example `/api/v1/map-configuration`, `/api/v1/events`, `/api/v1/action`, `/api/v1/openapi.json`). `/api/v1/game/...` are v1's own routes and have no other name.\n\n**DM requests** carry `x-connection: <id>`, the id the DM's screen was given in its event-stream `hello` (`hello.you.connection`); without it a DM-only route answers 403.\n\n**Errors.** The `/api/v1/game/...` routes and `POST /api/action`'s own refusals are JSON `{\"error\":{\"code\",\"message\"}}`; the older routes answer plain text. Any address that cannot be read is 400 `That address cannot be read.`; a handler that fails unexpectedly is 500 `The server could not do that.`\n\n**Protected mode.** A server started with `AUTH_MODE=protected` (and `DM_PASSPHRASE`) asks everybody to sign in (`/api/auth/...`). Every route is then checked on the server before it runs: the sign-in routes, health, version, this description and the page's own files are open; everything else needs a session (`sessionCookie` or `bearerSession`), and the DM's routes, marked `dmConnection` here, need the DM's session. Nobody signed in is 401 `AUTH_REQUIRED`; a player on a DM route is 403 `DM_REQUIRED`; a player acting on another player's character is 403 `NOT_YOUR_CHARACTER`; a changing request from another site is 403 `CROSS_SITE`. In trusted mode (the default) none of this applies. See docs/security-model.md."
+    "version": "1.0.0",
+    "description": "The HTTP API of a self-hosted Diabolic VTT server, as docs/api.md describes it.\n\n**Versioned names.** Every `/api/<path>` below also answers as `/api/v1/<path>` with the same handler, so the same status, headers and body (for example `/api/v1/map-configuration`, `/api/v1/events`, `/api/v1/action`, `/api/v1/openapi.json`). `/api/v1/game/...` are v1's own routes and have no other name.\n\n**DM requests** carry `x-connection: <id>`, the id the DM's screen was given in its event-stream `hello` (`hello.you.connection`); without it a DM-only route answers 403.\n\n**Errors.** The `/api/v1/game/...` routes and `POST /api/action`'s own refusals are JSON `{\"error\":{\"code\",\"message\"}}`; the older routes answer plain text. Any address that cannot be read is 400 `That address cannot be read.`; a handler that fails unexpectedly is 500 `The server could not do that.`\n\n**Protected mode.** A server started with `AUTH_MODE=protected` (and `DM_PASSPHRASE`) asks everybody to sign in (`/api/auth/...`). Every route is then checked on the server before it runs: the sign-in routes, health, version, this description and the page's own files are open; everything else needs a session (`sessionCookie` or `bearerSession`), and the DM's routes, marked `dmConnection` here, need the DM's session. Nobody signed in is 401 `AUTH_REQUIRED`; a player on a DM route is 403 `DM_REQUIRED`; a player acting on another player's character is 403 `NOT_YOUR_CHARACTER`; a changing request from another site is 403 `CROSS_SITE`. In trusted mode (the default) none of this applies. See docs/security-model.md.\n\n**Versions.** `info.version` is the revision of this description, in SemVer: its major is the HTTP API generation (the `1` of `/api/v1/` and `\"api\":\"1\"` in `GET /api/version`), and its minor and patch count revisions of the description within that generation. It is not the application version (`version` in `GET /api/version`) and does not by itself mean API v1 is final. See docs/versioning.md."
   },
   "servers": [
     {
@@ -182,7 +182,15 @@
                       "const": "diabolic-vtt"
                     },
                     "version": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "The application version, e.g. 0.5.0 or 0.5.0-dev."
+                    },
+                    "build": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "description": "The commit or build id the image was built from; null when none was given."
                     },
                     "api": {
                       "const": "1"
@@ -197,6 +205,7 @@
                   "required": [
                     "app",
                     "version",
+                    "build",
                     "api",
                     "node",
                     "campaign"
@@ -205,7 +214,8 @@
               }
             }
           }
-        }
+        },
+        "description": "Which build is running. `version` is the application version from `app/package.json` (SemVer; a `-dev` version is a development build between releases); `build` is the commit the image was built from, or null when the build was not given one; `api` is the HTTP API major version, the `v1` of `/api/v1/`. See docs/versioning.md."
       }
     },
     "/api/openapi.json": {

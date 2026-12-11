@@ -10,7 +10,7 @@ This README has two parts. The first describes **the Diabolic VTT platform**: th
 - **One Docker profile per campaign**: Halloween now, more to come.
 - **Campaign packs are Obsidian vaults**: read, prep and customize them in [Obsidian](https://obsidian.md), or run them on any tabletop (Roll20, Foundry, or in person).
 
-> **Status:** v0.1.0 ships the first campaign pack. The VTT app (Docker) is a playable preview (v0.4).
+> **Status:** v0.1.0 ships the first campaign pack. The VTT app (Docker) is a playable preview: 0.4.0 is the last preview, and `main` is building 0.5.0 (it reports `0.5.0-dev`). What changed is in the [changelog](CHANGELOG.md).
 
 ### Features at a glance
 
@@ -30,7 +30,7 @@ In development or planned:
 
 ## Installation and deployment (Docker)
 
-**Preview (v0.4):** a small self-hosted tabletop that loads this campaign's maps, tokens and monsters. Players join from any browser on your network: no installs, no accounts (unless you turn on [protected mode](docs/security-model.md) for a game others could reach), and no internet needed once it's built. **Everything is on the honor system**: anyone can join as DM, and everyone can open and edit every character sheet.
+**Preview (0.5.0-dev on `main`):** a small self-hosted tabletop that loads this campaign's maps, tokens and monsters. Players join from any browser on your network: no installs, no accounts (unless you turn on [protected mode](docs/security-model.md) for a game others could reach), and no internet needed once it's built. **Everything is on the honor system**: anyone can join as DM, and everyone can open and edit every character sheet.
 
 Each campaign runs as its own Docker Compose profile. Today that is the Halloween profile: see [Run it in Docker](#run-it-in-docker) in the Halloween section for the commands, the address to open and how to reset the game.
 
@@ -254,6 +254,7 @@ Continuous integration runs the Node suite on Node 22 and 24 (and 26, not yet re
 - Rules: [rules engine modules](docs/engine-modules.md), [rules catalog](docs/rules-catalog.md), [content catalog](docs/content-catalog.md), [character and companion builders](docs/character-and-companion-builders.md), [derived sheet](docs/derive-sheet.md), [effects](docs/effects-engine.md), [abilities](docs/ability-engine.md), [races](docs/race-engine.md), [classes](docs/class-engine.md), [subclasses](docs/subclass-engine.md), [multiclassing](docs/multiclass-engine.md), [backgrounds](docs/background-engine.md)
 - [System acceptance plan](docs/system-acceptance-plan.md): performance, security, browser and connectivity targets and baselines (`node --test --test-concurrency=1 app/tests/performance/*.test.js`, and the same for `security`)
 - Interface: [UI design system](docs/ui-design-system.md), [shared UI acceptance plan](docs/ui-acceptance-plan.md)
+- Releases: [changelog](CHANGELOG.md), [versioning](docs/versioning.md), [upgrade guide](docs/upgrade-guide.md) and [dependency policy](docs/dependency-policy.md)
 - [Roadmap](docs/roadmap.md)
 
 ## License

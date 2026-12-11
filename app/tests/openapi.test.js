@@ -198,3 +198,13 @@ function renderDocsPage(js) {
     };
   });
 }
+
+test("info.version is the description's SemVer revision with the API generation as its major, not the app version", () => {
+  assert.match(spec.info.version, /^1\.\d+\.\d+$/, "major 1: it describes /api/v1/");
+  assert.notEqual(spec.info.version, require("../package.json").version);
+  assert.match(spec.info.description, /`info\.version` is the revision of this description/);
+  const v = spec.paths["/api/version"].get.responses["200"].content["application/json"].schema;
+  assert.deepEqual(v.required, ["app", "version", "build", "api", "node", "campaign"]);
+  assert.deepEqual(v.properties.build.type, ["string", "null"]);
+  assert.equal(v.properties.api.const, "1");
+});

@@ -108,3 +108,12 @@ test("POST /api/v1/action takes the sender from x-connection, and /api/v1/events
   assert.deepEqual({ status: r.status, body: await r.text() }, old);
   assert.equal(old.status, 400);
 });
+
+test("/api/v1/version reports the app version from package.json and says the API is v1", async t => {
+  const version = require("../package.json").version;
+  const f = await apiFixture(t, { env: { APP_VERSION: version, APP_BUILD: "abc1234" } });
+  const v = JSON.parse((await same(f, "/version")).body);
+  assert.equal(v.version, version);
+  assert.equal(v.build, "abc1234");
+  assert.equal(v.api, "1", "the v in /api/v1/ is the api field, not the app version");
+});
