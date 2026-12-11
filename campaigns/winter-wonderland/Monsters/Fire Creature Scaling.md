@@ -29,7 +29,7 @@ Everything offensive is the same as [[Spirit Creature Scaling]] and [[Air Creatu
 | Basic attack | Ember Claw (fire) | Burning Saber (slashing) | Molten Slam (bludgeoning) |
 | Signature | Spiteful Spark | March of the Burning Guard | Hearthburst |
 | Second ability | Hearth Scuttle | Scorched Command | Kindled Fury |
-| Countermeasure | Extinguish the Spark | Avoid the heated lanes (detailed with MON-10) | Vent the Hearth |
+| Countermeasure | Extinguish the Spark | Douse the Trail, Predict the March | Vent the Hearth |
 
 | L | Imp HP / AC | Soldier HP / AC | Elemental HP / AC |
 |---|---|---|---|
@@ -39,4 +39,4 @@ Everything offensive is the same as [[Spirit Creature Scaling]] and [[Air Creatu
 | 15 | 68 / 14 | 87 / 16 | 89 / 15 |
 | 20 | 88 / 15 | 112 / 17 | 114 / 16 |
 
-The Imp matches the [[Hollow Spirit]] and [[Screaming Caroller]]; the Soldier matches the [[Fallen Star Sentinel]] but is built around movement; the Elemental has the most HP of any regular so far (it needs to survive long enough to gather three fury charges) and one less AC than the Soldier. Full stat blocks: [[Ember Imp]] established 2026-12-10; Soldier and Elemental pending.
+The Imp matches the [[Hollow Spirit]] and [[Screaming Caroller]]; the Soldier matches the [[Fallen Star Sentinel]] but is built around movement; the Elemental has the most HP of any regular so far (it needs to survive long enough to gather three fury charges) and one less AC than the Soldier. Full stat blocks: [[Ember Imp]] and [[Molten Toy Soldier]] established 2026-12-10; Elemental pending. Fire defenses: Imp immune to fire, Soldier resistant.
