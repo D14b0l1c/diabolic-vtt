@@ -27,7 +27,7 @@ audience: dm
 
 **DM only.** D20 result 3 leads here; 02 is the existing asset identifier. Use [[Werewolf]] and [[Dynamic Monster Profiles]] (L = highest active hero level locked for this expedition; H = ceil(L/2)). Use [[Storyline]], [[Lair Scaling]] and a fresh note from [[Lair Run]].
 
-**Reading the map.** Positions are written column, row. Count the squares printed on the picture: the room setup lines the grid up with them, about 23 across and 23 down. Column 1 is the white strip at the far left. Row 1 is the row holding the tops of the northern trees; the thin white strip above it is not counted. North is the top. To check your count: the lodge floor is columns 8–10, rows 6–8, and the blue barrel sits on the line between columns 8 and 9 in row 10. The white paper margin is out of play; the ground the heroes can use is columns 2–22, rows 2–22.
+**Reading the map.** Positions are written column, row. The map is 23 squares across and 23 rows down: column 1 is the left edge, row 1 is the top, north is the top. To check your count: the lodge floor is columns 8–10, rows 6–8, and the blue barrel sits on the line between columns 8 and 9 in row 10. The ground the heroes can use is the clearing inside the trees, roughly columns 2–21, rows 2–20.
 
 ### 1. Before opening the door (in the entrance hall)
 
@@ -44,34 +44,34 @@ Read this as the door opens.
 >
 > *Turn it down:* "...the trees are hung with torn cloaks and old lanterns that clatter in the wind."
 
-Picture check: the map is painted in bright daylight with no moon, and nothing hangs in the painted trees. Tell the players it is a moonlit night and that the cloaks, bones and lanterns are in the branches; the room setup keeps the light dim. If you want the old lanterns on the table, they are not drawn on the map: place a token at column 9, row 10 (lodge steps) and one at column 21, row 17 (south-east crate).
+Picture check: the map shows a moonlit night, but nothing hangs in the drawn trees. Tell the players that the cloaks, bones and lanterns are in the branches; the room setup keeps the light dim. If you want the old lanterns on the table, they are not drawn on the map: place a token at column 9, row 10 (lodge steps) and one at column 21, row 16 (on the big south-east crate).
 
 ### 2. Reveal the map and place the heroes
 
-- Do: show the map. Place the heroes on and beside the south dirt path, columns 13–15, rows 16–20.
-- Say: there is no door behind them, only the path running south into the trees (column 14, rows 18–22). That path is the way back. Nothing here is locked.
+- Do: show the map. Place the heroes on and beside the south dirt path, columns 13–15, rows 19–20.
+- Say: there is no door behind them, only the path running south into the trees (columns 13–14, rows 17–21). That path is the way back. Nothing here is locked.
 - The clearing, so you can answer questions:
 
 | Place | Columns, rows | What it is |
 |---|---|---|
 | Central clearing | columns 4–20, rows 5–20 | Short grass, twigs and small bones. Open ground. The middle (columns 11–18, rows 11–17) has no cover. |
-| South path | column 14, rows 18–22 | Hero entry and return. |
-| Short east spur | columns 15–19, row 18 | A dirt branch off the south path. |
-| North-east path | columns 17–18, rows 4–8, bending to columns 19–20, rows 9–10 | Dirt track from the north tree line to the east tree line. The alternate approach. |
+| South path | columns 13–14, rows 17–21 | Hero entry and return. It leaves the clearing through the trees at the bottom edge. |
+| Short east spur | columns 14–19, row 17 | A dirt branch off the south path, to the stores. |
+| North-east path | column 17, rows 1–9, bending east along row 9 to column 21 | Dirt track from the north edge, through the trees, to the east tree line. The alternate approach. |
 | Hunting lodge | columns 8–10, rows 6–8 | A small roofless plank hut, three squares each way, raised a step. Plank walls on its north and west sides block sight and movement. |
 | Lodge steps | column 9, rows 9–10 | Plank steps down to the grass. One square wide: a chokepoint. |
 | Lodge east deck | columns 11–12, rows 7–8 | A plank deck: the second way up. |
-| Yard west of the lodge | columns 4–6, rows 6–10 | Tree stump (column 5, row 6), tilted crate (column 4, row 8), plank pallet (column 6, rows 8–9), broken box (column 5, rows 9–10). Low cover. |
+| Yard west of the lodge | columns 5–7, rows 7–10 | Tree stump (column 5, row 7), tilted crate (column 7, row 7), plank pallet (columns 5–6, rows 8–9), broken box (column 6, row 10). Low cover. |
 | Blue barrel | columns 8–9, row 10 | Low cover; a loose object. |
 | Wrecked cart | columns 7–9, rows 13–15 | Smashed timber in a red patch. Low obstacle. |
 | Big red patch | columns 14–16, rows 10–12 | Smaller patches at column 17, row 10 and column 16, row 5. Open ground. |
 | Dark furry heap | column 12, rows 12–13 | Scenery. Not a Werewolf. |
-| South-east stores | columns 16–21, rows 15–20 | Fallen barrel (columns 18–19, row 15), big X-braced crate (column 21, rows 17–18; DM: it matters, step 6; do not single it out), crate (column 20, rows 19–20), wicker basket (column 16, row 19). Cover. |
+| South-east stores | columns 15–21, rows 14–19 | Fallen barrel (columns 18–19, rows 14–15), big X-braced crate (columns 20–21, rows 16–17; DM: it matters, step 6; do not single it out), crate (column 19, rows 18–19), wicker basket (column 15, row 18). Cover. |
 | West crate | column 3, row 13 | One crate at the tree line. |
-| Tall grass band | rows 2–4 north, columns 2–3 west, columns 20–22 east, rows 20–21 south | Long dark grass and ferns inside the tree ring. |
-| Tree ring | around the edge | Solid trunks block movement and sight. The trees are not a solid wall: there are gaps at the north-west corner (columns 2–5, rows 2–4), the west side (columns 2–3, rows 12–13), the south side (columns 11–13, rows 21–22) and the south-east corner (columns 15–22, rows 21–22). |
+| Tall grass band | rows 3–5 north, columns 2–4 west, columns 19–21 east, rows 19–20 south | Long dark grass and ferns inside the tree ring. |
+| Tree ring | around the edge | Solid trunks block movement and sight. The only ways through are the two paths: the south path at the bottom edge and the north-east track at the top edge. The Werewolves slip out from between the trunks at the tree line. |
 
-- Do: place the D4 Werewolves at distinct reachable tree-line squares. Good squares: column 12, row 4 (north grass behind the lodge); column 20, row 10 (where the east path meets the trees); column 3, row 12 (west gap by the crate); column 6, row 19 (south-west grass). Keep them hidden until they act.
+- Do: place the D4 Werewolves at distinct reachable tree-line squares. Good squares: column 12, row 4 (north grass behind the lodge); column 21, row 9 (where the east path meets the trees); column 3, row 12 (west tree line by the crate); column 6, row 19 (south-west grass). Keep them hidden until they act.
 - Players may: look around, talk, or choose a Hunt action (step 4).
 
 ### 3. Exploration and the lodge
@@ -86,7 +86,7 @@ Picture check: the map is painted in bright daylight with no moon, and nothing h
 
 - Do: before initiative, tell the players the rolled Werewolves are stalking them. Each round before the fight, the heroes choose. Suggest at most two pre-combat rounds for pacing.
   - **Move on:** Stealth, medium DC. On a fail one Werewolf rakes one hero, H d8 slashing, and vanishes.
-  - **Set a trap:** Survival or Wisdom check, medium DC. On a success one Werewolf starts the fight restrained for 1 round. The wicker basket (column 16, row 19) and the south-east crates are good places to set it.
+  - **Set a trap:** Survival or Wisdom check, medium DC. On a success one Werewolf starts the fight restrained for 1 round. The wicker basket (column 15, row 18) and the south-east crates are good places to set it.
 - **Bear traps:** snapping-jaw bear traps are hidden in the leaves. They are not drawn on the map: mark them in undergrowth, not on every red patch. Suggested hidden squares: column 3, row 6; column 19, row 13; column 12, row 19.
   - Players may: search. Hard DC Perception to spot a trap.
   - Resolve: a hero who steps on an unspotted trap takes H d10 piercing and is stuck. Strength, medium DC, to pull free.
@@ -103,23 +103,23 @@ Picture check: the map is painted in bright daylight with no moon, and nothing h
 
 ### 6. Defeat and Essence of Frenzy
 
-The **Essence of Frenzy** is trapped in the big X-braced crate in the south-east stores, column 21, rows 17–18. Inside is a hot red ember, like one lodged in a werewolf's heart.
+The **Essence of Frenzy** is trapped in the big X-braced crate in the south-east stores, columns 20–21, rows 16–17. Inside is a hot red ember, like one lodged in a werewolf's heart.
 
 - **Release:** a hero next to the crate spends an action and pries off the braced lid with a medium Strength check. On a failure the lid holds; they can try again.
 - Heroes can do this at any time during the visit, before, during or after the fight.
-- Nobody leaves until all the Werewolves are cleared: a hero who goes out along a path earlier is returned to the nearest open square just inside it (column 14, row 21 on the south path; column 17, row 5 on the north-east path). The DM can lift the seal.
+- Nobody leaves until all the Werewolves are cleared: a hero who goes out along a path earlier is returned to the nearest open square just inside it (column 13, row 20 on the south path; column 17, row 4 on the north-east path). The DM can lift the seal.
 
 Award one Essence of Frenzy per successful committed group roll, not per monster. Resolve containment/consumption at reunion.
 
 ### 7. Clue and return
 
 - Clue: reveal the next ordered clue from [[Storyline]] only for a newly achieved highest unique bottled Essence milestone, after all groups reunite. Consumed, duplicate or replacement Essences do not unlock repeated clues. When earned, it hangs among the trophies in the lodge (columns 9–10, row 6).
-- Exits: the moon goes out like a candle, and the forest becomes a hallway. The heroes walk out by the south path (column 14, rows 18–22). It stays sealed until every Werewolf falls (step 6). Cliffhanger: the heroes find **claw marks on the inside of the door** they came through.
+- Exits: the moon goes out like a candle, and the forest becomes a hallway. The heroes walk out by the south path (columns 13–14, rows 17–21). It stays sealed until every Werewolf falls (step 6). Cliffhanger: the heroes find **claw marks on the inside of the door** they came through.
 - Do: return to [[00 Start]] and follow [[Dungeon Master's Guide]] for death, rewards, rest and milestones.
 
 ### 8. Repeat and simultaneous expeditions
 
-- **Matching groups** combine their D4 quantities and enter the same encounter. A second group may arrive by the north-east path (column 17, row 5). Each original group rolls a twist; apply identical effects once.
+- **Matching groups** combine their D4 quantities and enter the same encounter. A second group may arrive by the north-east path (column 17, row 4). Each original group rolls a twist; apply identical effects once.
 - **Repeat visits** reroll quantities and use the next distinct twist if the previous effect repeats (wrap to first). Use familiar-trap advantage and the additional hard trap from the DM Guide; bear traps may serve as that extra hazard on repeat visits only if not already counted. No automatic elite minions or extra attacks.
 - Award one Essence per successful committed roll, and advance the clock once per completed expedition round after reunion. Follow [[Dungeon Master's Guide]] for death, rewards, rest and milestones; the Werewolf profile supersedes legacy boss/minion scaling for this lair.
 
@@ -131,14 +131,14 @@ North is the top of the original map. Place props and monsters on reachable grid
 
 | Visible feature | DM staging and interaction |
 |---|---|
-| South dirt path (column 14, rows 18–22), north-east path (columns 17–18, rows 4–8, to columns 19–20, rows 9–10) | Primary and alternate approach on connected ground. |
+| South dirt path (columns 13–14, rows 17–21), north-east path (column 17, rows 1–9, then east along row 9 to column 21) | Primary and alternate approach on connected ground. |
 | Surrounding tree ring | Solid trunks block movement and give cover when they stand between attacker and target. No extra terrain penalty. |
 | North-west lodge (columns 8–10, rows 6–8) and steps (column 9, rows 9–10) | Trophy/clue staging; stairs are a chokepoint. |
 | Red patches (largest at columns 14–16, rows 10–12) and broken timber (wrecked cart, columns 7–9, rows 13–15) | Telegraph stalking direction and bear traps; debris is scenery. |
-| Blue barrel (columns 8–9, row 10), crates and east barrel (columns 18–19, row 15) | Cover where appropriate; loose object can serve as existing distraction or lure. The big X-braced crate (column 21, rows 17–18) holds the Essence (step 6). |
-| Stump, pallet, wicker basket and dark furry heap | Scenery and low cover; the basket (column 16, row 19) suits the "set a trap" choice. |
+| Blue barrel (columns 8–9, row 10), crates and east barrel (columns 18–19, rows 14–15) | Cover where appropriate; loose object can serve as existing distraction or lure. The big X-braced crate (columns 20–21, rows 16–17) holds the Essence (step 6). |
+| Stump, pallet, wicker basket and dark furry heap | Scenery and low cover; the basket (column 15, row 18) suits the "set a trap" choice. |
 
-**Run at the table:** Stage D4 Werewolves at distinct reachable tree-line squares. Offer existing Hunt choices before initiative; suggest at most two precombat rounds for pacing. Mark bear traps in undergrowth, not every bloodstain. A retreating Werewolf returns via another reachable tree edge. Printed remains are scenery. Ember in the big X-braced crate (column 21, rows 17–18), released at any time; clue in lodge; south path returns to hall.
+**Run at the table:** Stage D4 Werewolves at distinct reachable tree-line squares. Offer existing Hunt choices before initiative; suggest at most two precombat rounds for pacing. Mark bear traps in undergrowth, not every bloodstain. A retreating Werewolf returns via another reachable tree edge. Printed remains are scenery. Ember in the big X-braced crate (columns 20–21, rows 16–17), released at any time; clue in lodge; south path returns to hall.
 
 ## Encounter setup
 
@@ -155,6 +155,8 @@ Build it with [[Werewolf]] and [[Dynamic Monster Profiles]].
 | 5–6 | **The hunt is on:** the rolled Werewolves surround the heroes using accessible map positions; do not add combatants. |
 
 Size: 23 x 23 squares
+Essence: columns 20–21, rows 16–17
+Windows: 0
 
 ## Tokens on this page
 
@@ -162,4 +164,4 @@ Size: 23 x 23 squares
 |---|---|---|---|
 | Bear trap | Hidden bear traps | objects | Hidden. Column 3, row 6; column 19, row 13; column 12, row 19. |
 | Mitten | Lost child's mitten | objects | Mitten twist only. Column 3, row 12. |
-| Lantern | Old lanterns (optional) | objects | Column 9, row 10 and column 21, row 17. |
+| Lantern | Old lanterns (optional) | objects | Column 9, row 10 and column 21, row 16. |

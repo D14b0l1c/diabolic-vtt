@@ -136,7 +136,7 @@ Roll initiative when hostilities begin (apply any earned advantage). Place the D
 
 ### 6. Defeat and Essence of Corruption
 
-The Essence is trapped in the big carved coffin in the north-west coffin chamber, the big carved coffin at columns 5–7, rows 4–9. Inside is a goblet filling with a dark liquid that moves against the tilt of the cup.
+The Essence is trapped in the big carved coffin in the north-west coffin chamber (columns 5–7, rows 4–9). Inside is a goblet filling with a dark liquid that moves against the tilt of the cup.
 
 - **Release:** a hero beside the coffin spends an action and lifts the coffin lid. If it resists, ask for an easy Athletics check (10 + floor(L/4)); on a failure the lid stays shut and they can try again.
 - Heroes can do this at any time during the visit, before, during or after the fight. The coffin chamber lies behind two hidden doors (step 3).
