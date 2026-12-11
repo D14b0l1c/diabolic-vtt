@@ -37,13 +37,25 @@ audience: dm
 - **Banshees:** not drawn on the map: place the rolled Banshee tokens on reachable stone. The first at column 10, row 13 (on the mosaic beside the central statue), then column 13, row 6 (on the pedestal platform), column 16, row 9 (beside the east tree) and column 15, row 7 (open paving east of the pedestal). The robed statues and the toppled figure are scenery, not Banshees.
 - **Lost locket (twist only):** it lies under the haunted lantern at column 8, row 12. No token until it is found.
 
+For merged encounters exceeding four Banshees, distribute the remaining tokens on distinct reachable paving near the mosaic, pedestal and trees. Avoid occupied squares, solid monuments and hero arrival squares; retain every rolled creature at full individual HP. Statues remain scenery.
+
+> *Portal transition:* The Devil's Die settles on one. A woman's carved face opens its eyes, and a distant sob escapes its stone mouth. Cold air spills from the doorway, carrying a sorrowful melody.
+
+Alistair may offer earned hints under the existing trust rules: “Not every sound in that courtyard comes from the dead” (lantern); “Stone may shelter you from sight, but not necessarily from sorrow” (do not promise cover against Wail); “Listen carefully before approaching the lantern” (trap); or “The dead often cling to objects they once cherished” (lost locket twist only). Do not grant additional hints beyond the existing allowance.
+
 ### 2. Reveal the map / Read aloud
 
-Show the map. Put the heroes just inside the south opening, on columns 10–12, rows 19–20. The opening is the gap in the south wall between two stone gateposts (columns 10–13, rows 21–22). It has no gate. It is not locked and does not lock behind them.
+Show the map. Put the heroes just inside the south opening, on columns 10–12, rows 19–20. The opening is the gap in the south wall between two stone gateposts (columns 10–13, rows 21–22). It has no physical gate or lock. Both openings are nevertheless supernaturally sealed against departure until the Banshees are cleared (step 6).
 
 > *Read aloud:* The courtyard lies under a motionless Halloween moon. A paper lantern swings without wind, and a tiny voice hums a tune from a forgotten doorstep. The sound becomes a woman's sob. Silver mist gathers into figures.
 >
 > *Turn it down:* Wind carries a distant song through the courtyard.
+
+> *Optional expanded arrival:* Crumbling stone arches surround an abandoned courtyard. Pale mist curls around leafless trees, broken gravestones and a fallen statue. At its centre, a stone woman bows her head over an intricate mosaic. A lantern swings beside her without wind. Somewhere among the monuments, a woman begins to weep. The sound grows closer.
+>
+> *Turn it down:* Moonlight illuminates the monuments and a distant voice sings softly.
+
+Allow a brief opportunity to observe, speak or choose a route before hostilities begin, unless the heroes provoke combat. No free movement turn or immunity is granted.
 
 Point out what the heroes see. The moon hangs in the north arch, and the forgotten doorstep is the steps below it.
 
@@ -72,6 +84,40 @@ Ask the heroes what they do.
 - **Wailing spirits:** atmospheric whispers, not additional combatants.
 - **Lost locket (twist only):** when the twist applies, a hero who searches the lantern at column 8, row 12 makes a medium Investigation check. Success reveals a locket tucked beneath it. On a failure it is not found. Do not disclose whose memory it represents before the appropriate campaign clue.
 
+#### Optional investigations
+
+Describe visible features freely. Roll only for uncertain additional discoveries. Easy DC = 10 + floor(L/4); medium DC = 12 + floor(L/3). Failure yields no extra information, not damage or a progression block. These checks do not replace the lantern trap, urn release or twist checks, and cannot reveal later ordered clues.
+
+| Feature | Optional check | Discovery |
+|---|---|---|
+| Haunted lantern | Intelligence (Arcana), medium | Recognize a psychic disturbance radiating from it. |
+| Central statue | Intelligence (Religion), easy | Recognize imagery of mourning. |
+| Mosaic | Intelligence (Investigation), easy | Interpret the design as remembrance. |
+| Funeral urn | Wisdom (Perception), medium | Hear a faint sob within; this does not release it. |
+| Grave markers | Intelligence (Investigation), easy | Find worn memorial inscriptions without identifying former guests early. |
+| Fallen statue | Intelligence (Investigation), easy | Notice damage from long ago. |
+| North pedestal | Intelligence (Religion), easy | Recognize a ceremonial platform. |
+| Moonlit arch | Intelligence (Arcana), medium | Infer its supernatural connection to the mansion. |
+| Leafless trees | Wisdom (Perception), easy | Identify useful cover and open routes. |
+| Cracked paving | Wisdom (Perception), easy | Identify routes around marked obstacles. |
+| Jack-o'-lantern | No check | Its expression seems to change when unobserved; atmosphere only. |
+
+#### Speak with the grieving spirits
+
+The Banshees remain hostile, but may respond briefly before combat or during ordinary conversation. They speak Common and Elvish. Use these responses without exposing later campaign secrets:
+
+| Hero action | Banshee response |
+|---|---|
+| Calls out | “Why have you come here?” |
+| Asks about her grief | “Everything I loved has been taken.” |
+| Offers sympathy or comfort | Her expression softens briefly, then her hostility returns. |
+| Threatens her | “You will know my sorrow.” |
+| Asks how to escape | “No one leaves. Not even the dead.” |
+| Asks about the urn | She turns toward it and recoils. |
+| Returns the lost locket | Apply the existing twist effect only when active. |
+
+Conversation alone grants no extra mechanical benefit, reward or escape. Every Banshee must still be defeated.
+
 ### 4. Whispering lantern (medium trap)
 
 The haunted lantern is at column 8, row 12.
@@ -82,6 +128,12 @@ The haunted lantern is at column 8, row 12.
 4. A hero may try to quiet the lantern with a medium Religion or Investigation check. On a success the lantern is quiet. On a failure it is still active.
 
 The heroes may also go round it.
+
+#### Telegraph and adjudicate
+
+> *Read aloud:* The flame turns pale violet. A whisper escapes the lantern in a voice you almost recognize. As you approach, it grows louder.
+
+Show the danger before the hero commits to crossing its existing trigger area. The west and east bypasses remain available. A medium Arcana check may identify the danger but does not quiet the lantern. Religion or Investigation quiets it using the existing check; resolve any triggered saving throw under the existing procedure. Apply spells such as Silence according to their normal rules; silence does not automatically prevent this psychic damage. If a hero attempts to destroy the lantern, adjudicate the object interaction without assuming ordinary damage automatically dispels the enchantment. Do not introduce extra damage or a mandatory disabling puzzle.
 
 ### 5. Combat
 
@@ -94,6 +146,22 @@ Roll initiative when hostilities begin. The Banshees stand where you placed them
 - **Her lost locket twist only:** returning the locket to one Banshee costs an action. That Banshee cannot take actions until the end of its next turn.
 - **The wail comes early twist only:** one Banshee uses Wail in round 1 if L3+; at L1–2 one uses Horrifying Visage instead. Respect the shared Wail limit.
 
+#### Banshee tactics
+
+Use only abilities unlocked at L in [[Banshee]]. At L1–2 use Spectral Touch, Detect Life, Incorporeal Movement and Horrifying Visage; at L3+ consider Wail against clustered living heroes, respecting range, daily use and the one-Wail-per-round encounter cap. At higher levels apply only the profile's unlocked defenses, pursuit, aura and scream. Special actions replace the Attack action; no bonus attacks are granted.
+
+- Against clustered heroes, threaten them with Visage or an available Wail. Against separated heroes, use flight to approach from different directions.
+- Move through solid objects as difficult terrain using Incorporeal Movement; never end a turn inside solid matter. Detect Life does not reveal exact positions through total cover.
+- Use statues and monuments for applicable cover against attacks. Do not assume cover blocks all supernatural abilities; follow each ability's targeting rules.
+- Threaten heroes approaching the urn or retreating from the lantern with existing movement and attacks. At low HP, describe desperation without changing statistics.
+- Optional medium Intelligence (Religion) check: identify the campaign Banshee's existing radiant, force and thunder vulnerabilities and resistance to nonmagical weapon damage. Failure does not prevent discovering defenses through ordinary combat feedback.
+
+#### Twist presentation
+
+- **1–2, Grief storm:** Cold winds carry fragments of mournful voices. Ranged attacks have disadvantage as written; melee attacks and saving-throw spells are options, subject to normal rules. Apply ordinary advantage/disadvantage rules.
+- **3–4, Her lost locket:** A spirit looks toward the haunted lantern and whispers of something lost. A successful existing search reveals a locket containing a faded, unidentifiable portrait. Do not reveal its identity before the appropriate campaign clue. Returning it takes an action and prevents one Banshee from taking actions until the end of its next turn, as written. The locket is not an ordered clue or additional reward.
+- **5–6, The wail comes early:** The sobbing stops and a spirit draws a supernatural breath. Telegraph the danger without granting free movement or changing initiative. Resolve the existing round-one Wail (L3+) or Horrifying Visage (L1–2), within the profile's targeting and use limits.
+
 ### 6. Defeat and Essence of Dread
 
 The Essence is trapped in the funeral urn on its stand at columns 6–7, rows 9–10. Inside is a tear of cold silver light.
@@ -104,6 +172,14 @@ The Essence is trapped in the funeral urn on its stand at columns 6–7, rows 9�
 
 Award one Essence of Dread per successful committed group roll. Resolve containment at reunion (see [[Essence]]). Preserve the original absorbed power.
 
+#### Discover the silver tear
+
+When the urn is investigated, describe trembling stone, a faint sob and a thread of silver light beneath the lid.
+
+> *On successful release:* The sobbing fades as the lid opens. A single tear of silver light hangs above the urn, carrying the echo of a woman's final cry. Even without touching it, you feel its fear reaching toward you. This is the Essence of Dread.
+
+The release check may be attempted before, during or after combat; failure leaves the lid shut and another attempt is allowed. Releasing the Essence early is not encounter completion and grants no unearned reward. After all Banshees are defeated, award the existing one Essence per successful committed group roll, not per monster. Resolve the fixed DC 15 Wisdom containment save or voluntary absorption at reunion according to [[Essence]].
+
 ### 7. Clue and return
 
 - **Clue:** reveal the next ordered clue only at a new highest unique bottled milestone. It rests on the north pedestal plinth (columns 11–12, rows 5–6), reached from the platform at column 10 or column 13, row 6.
@@ -111,12 +187,26 @@ Award one Essence of Dread per successful committed group roll. Resolve containm
 
 Return to [[00 Start]].
 
+> *On defeating the final Banshee:* The last spirit dissolves into ribbons of silver mist. For the first time, the courtyard falls silent. The haunted lantern fades and moonlight falls across the central statue. Beyond the north arch, the familiar entrance hall begins to take shape.
+
+Ensure the urn's release has been resolved for a successful reward. Reveal the next ordered clue at its earned milestone without requiring an additional check. If the milestone is confirmed only at reunion, deliver the clue then under the existing missed-clue procedure; do not disclose it prematurely.
+
+> *Alistair on return:* “The sorrow of the dead is a terrible thing to carry, honored guests. Consider carefully whether its power is worth embracing.”
+
+Resolve the established reunion sequence, including Essence decisions, earned candy, advancement, eligible rests and the single expedition clock advance once every committed group is resolved.
+
 ### 8. Repeat and simultaneous rolls
 
 - **Matching rolls:** sum matching destinations. Each group rolls one D6 twist; identical effects apply once. A second group may enter by the north arch and its steps.
 - **Repeat visits:** roll fresh D4 quantities. If the prior twist effect repeats, advance to the next distinct effect, wrapping to the first. Familiar-trap checks have advantage. No extra attacks or elite minions.
 - **Repeat-only hard trap — cracked lantern:** add a telegraphed hard trap. Not drawn on the map: place a second, cracked lantern token on the stone block at column 18, row 4. When touched it releases a shriek: Wisdom save DC 14 + floor(L/2), H d10 psychic, half on a success.
 - Follow [[Dungeon Master's Guide]] for reunion, death, rewards and clock.
+
+#### Repeat-visit presentation
+
+> *Read aloud:* The same statues stand beneath the motionless moon, but fresh-looking cracks scar the stone. A second lantern stands near the northern wall. The weeping begins again, and this time the voice seems to recognize you.
+
+The repeat-only cracked lantern is a separate prop at the existing column 18, row 4 location. Describe its fractured frame, leaking pale light and faint shriek before anyone touches it. It can be avoided; use the existing hard Wisdom save and damage only when triggered. Fresh-looking cracks are atmospheric unless already marked as obstacles. Retain fresh quantities, distinct twist substitution, familiar-trap advantage and the existing repeat rules.
 
 ## Original map — tactical staging
 
