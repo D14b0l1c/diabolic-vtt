@@ -113,7 +113,7 @@ Every location gets its own name, battle map, environmental traits, and unique e
 |---|---|
 | Head Elf — full body, portrait, summoning scene | Generated and approved |
 | Morvanna | Generated and approved (add a matching title frame) |
-| Cursed Santa | Original version generated (earlier web reference replaced) |
+| Cursed Santa | Name-plate card ("Cursed Santa / The Forsaken Claus") replaced 2026-12-10 by a new card generated in campaign planning in reply to the owner's own prompt; round token TOK-001 is the master token frame |
 | Five sacred relics | Second design set selected |
 | Five corrupted weapons | Second design set selected |
 | 20 district monsters | Concept sheets generated (5 sheets); individual crops/art needed |
