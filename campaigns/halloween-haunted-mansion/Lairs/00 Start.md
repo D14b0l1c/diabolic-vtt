@@ -61,6 +61,12 @@ These are suggested placements. Do not require players to navigate an invented c
 
 Ask each player to describe their costume and what they do. Give them a moment to interact before the adventure begins. The premise requires entering the mansion; if someone hesitates, let the others invite them or use an eerie invitation rather than forcing an unannounced action.
 
+#### Play the invitation
+
+> *Optional expanded opening:* Jack-o'-lanterns flicker along the street. Fallen leaves scatter across the pavement as the laughter of trick-or-treaters fades. At the end of the street stands a mansion none of you remember seeing before. Its iron gates stand open; orange light spills from the doorway beside a wooden sign: “One Last Trick or Treat.”
+
+Ask each player what their costume looks like, what they carry and what they do when they see the house. Resolve exploration in conversation; do not require checks or advance the clock. Looking through windows reveals flickering candles but no people; listening reveals ticking and rustling wrappers; calling out draws a distant welcome; knocking makes the door open wider; inspecting the sign reveals apparently fresh carving. A hesitant hero may be invited by companions. Agree on the adventure premise rather than forcing entry or punishing hesitation. The exterior is narrated, not a new map.
+
 Once the group crosses the threshold:
 
 > *Read aloud:* The door slams. The candles flare green. Your skin splits like a costume being torn off, and what crawls out underneath is you, but sharper: steel in your hand, magic in your blood, a heartbeat like a war drum. Above you, an iron chandelier of candles casts long shadows across the dark stone tiles. On the staircase, a tall, pale man in a butler's coat bows. "Welcome, honored guests. We have been expecting you for a very long time."
@@ -68,6 +74,10 @@ Once the group crosses the threshold:
 > *Turn it down:* Your costumes shimmer and become real: real armor, real holy symbols, real power. A tall butler bows in greeting.
 
 Pause for each hero to describe their transformation using their chosen class and character sheet. No damage, saving throw, or extra power is imposed by this transformation.
+
+#### Discovering the transformation
+
+Invite each hero to describe one visible sign of their existing character abilities: barbarian—strength; bard—resonant voice or instrument; cleric—divine energy; druid—connection to nature; fighter—weapon familiarity; monk—physical control; paladin—conviction; ranger—awareness; rogue—agility; sorcerer—innate magic; warlock—patron connection; wizard—arcane knowledge. These are optional narrative prompts, not new powers, free spells or additional equipment. Use the actual sheet and starting level; any real ability use follows its ordinary costs. No tutorial fight is required.
 
 ### 4. Meet Alistair and Shadeclaw
 
@@ -84,6 +94,25 @@ A tiny dragon, [[Shadeclaw]], emerges beside him, studies the heroes and takes a
 > *Turn it down:* A candle splashes hot wax onto his hand. He brushes it away, apparently unharmed.
 
 If attacked in the hall, Alistair simply is not there anymore; trust −1, as in the original scene. Do not start a level-20 NPC battle. He may resume the tour when the heroes are ready.
+
+#### Roleplay the caretaker and familiar
+
+Alistair descends the staircase, adjusts his gloves and bows. Let the players interrupt, ask questions and choose how to respond to the existing candle injury trust test.
+
+| Question | Alistair's answer |
+|---|---|
+| Where are we? | “You are guests of the mansion. Its hospitality is rather unconventional.” |
+| Why did we change? | “The mansion has given substance to the costumes you wore.” |
+| Who is the master? | “An ancient inhabitant. His awakening is necessary if you wish to leave.” |
+| Can you fight with us? | “My duties prevent me from accompanying you. There are other courtesies I can offer.” |
+| Can Shadeclaw come? | “Should you venture alone, I suspect he would insist upon it.” |
+| What if we refuse? | “Then I fear you will remain our guests indefinitely.” |
+
+Meaningful respectful introductions or a sincere request for help may earn +1 trust under the existing distinct-interaction rule. Concern for his injury earns the existing +1, not an additional award for the same act. Asking about his past is context-dependent; unsupported accusations alone need not alter trust. Threats, attacks or cruelty toward Shadeclaw follow existing penalties. Never award trust per sentence or repeated request.
+
+Optional checks: Wisdom (Insight) DC 12 reveals concern beneath his composure; Intelligence (Arcana) DC 12 recognizes supernatural healing after the injury; Wisdom (Perception) DC 10 notices glances toward the clock. Failure reveals no additional information and does not block hospitality or required rules.
+
+Shadeclaw accepts offered ordinary candy, approaches an extended hand cautiously, expresses pleasure at gentle affection, and answers questions with simple impressions. If frightened he retreats toward Alistair; if commanded he looks to Alistair; if asked to join he expresses enthusiasm without changing solo eligibility. Wisdom (Animal Handling) DC 10 may calm a nervous Shadeclaw; sincere kindness normally needs no roll. He is intelligent, not a pet to be commanded. Ordinary candy roleplay is not a magical Treat roll and does not grant or consume the hidden discovery reward. His existing aid, recall and sacrifice rules remain unchanged.
 
 ### 5. Tour and player questions
 
@@ -109,6 +138,27 @@ Use these objects as interactive points; allow inspection without a mandatory ro
 
 If asked about leaving, his past, the master or the origin of the house, keep the answers limited to what the heroes know. Do not reveal Mara, the bargain, the former guests, the binding, or the true meaning of the Essence marks. Those revelations follow the five ordered clues. Give the player-facing rules now.
 
+#### Optional hall investigations
+
+Let heroes move around the mapped hall and inspect objects in any order. Describe obvious features freely; roll only when uncertainty matters. A failed check provides no extra inference, never damage or a progression block. Essential explanations remain available from Alistair. Checks reveal only information permitted by the current ordered clue milestone; even a natural 20 does not bypass it.
+
+| Object | Optional check | Success |
+|---|---|---|
+| Front door | Intelligence (Arcana) DC 12 | Recognize the supernatural seal. |
+| West staircase | Wisdom (Perception) DC 10 | Notice no accessible escape route. |
+| Portraits | Intelligence (Investigation) DC 12 | Notice unsettling similarities or expressions without identifying former guests early. |
+| Clock | Intelligence (Investigation) DC 10 | Recognize that its ticking has no visible moving hands. |
+| Altar | Intelligence (Arcana) DC 12 | Recognize five magical receptacles. |
+| Devil's Die | Intelligence (Arcana) DC 12 | Infer a connection to the numbered portals. |
+| Candy bowl | Intelligence (Arcana) DC 10 | Recognize enchanted candy without revealing the hidden discovery. |
+| Creature-face doors | Intelligence (Investigation) DC 10 | Identify carvings and numbers; no advance encounter or secret roster disclosure. |
+| North window | Intelligence (Investigation) DC 10 | Recognize that it cannot provide an escape. |
+| Chandelier | Wisdom (Perception) DC 10 | Notice its flames flicker unnaturally. |
+
+#### Unconventional actions
+
+Forcing the front door or picking its lock cannot overcome the story seal. Broken window glass restores itself; unselected portals remain sealed; the enchanted Devil's Die resists destruction. An uncommitted or premature roll is not a valid expedition. Alistair politely intervenes if someone tries to take the candy bowl and explains its distribution. A deliberately extinguished candle briefly goes dark before relighting; this is opening-hall atmosphere, not a new combat lighting rule. Searching behind portraits or examining the clock grants atmosphere and currently unlocked clues only. Do not use these protections to negate legitimate class abilities elsewhere or alter final encounter mechanics. The entrance has no hostile combat, damaging traps or compulsory puzzles before the final summoning.
+
 ### 5b. Essence collection — Alistair's vials
 
 Alistair provides five empty engraved glass vials (additional vials supplied as needed) as another form of permitted hospitality. This is not trust-gated and does not grant an Essence or consume a Devil's Die roll.
@@ -118,6 +168,8 @@ Alistair provides five empty engraved glass vials (additional vials supplied as 
 > *Turn it down:* "These five vessels can hold the magic you find. You may keep it safely bottled or accept its power."
 
 Explain the fixed DC 15 Wisdom save for attempted containment, voluntary absorption without a roll, and the one-of-each-type-per-hero limit. Record only unique bottled types in the summoning pool; track every acquisition and its collector, state, buff, mark and corruption stage in the Lair Run note. Do not reveal the true origin of the Essences or the ultimate corruption consequence early. At midnight physical vials and absorbed abilities remain with the heroes; explain the opportunity to smash a filled vial to temporarily suppress the matching boss power. See [[Essence]] and [[Umbraeth Essence Powers]].
+
+Invite the players to inspect the altar and ask about the vessels. Alistair points toward the carved portals: “Within each chamber resides a creature possessing an Essence. Five different Essences safely bottled will awaken the master. These vessels can contain their power, but the Essences may tempt you with gifts of their own.” Explain the immediate choices and the midnight deadline without exposing the deeper corruption story. Physical vials remain with heroes under the existing rules.
 
 ### 6. TRICK or TREAT — opening reward
 
@@ -131,6 +183,8 @@ Explain the fixed DC 15 Wisdom save for attempted containment, voluntary absorpt
 Each hero makes one mandatory roll sequence before the first lair: **1d4** (1 or 3 = Trick; 2 or 4 = Treat), then **1d20** on the resulting table in [[Tricks-or-Treats]]. No player chooses the table. Candy rolls do not consume Devil's Die rolls.
 
 After each cleared lair, each participating hero may accept or decline another D4 → D20 sequence, plus earned bonus opportunities. All previously acquired modifiers remain and stack across the campaign; only the opportunity to roll resets. Record cumulative effects. Treats affect only the receiving hero. Tricks accumulate in a shared ledger affecting all hostile monsters, including every lair monster, any summoned ally and Umbraeth; Alistair and Shadeclaw are excluded. See [[Tricks-or-Treats]] for the authoritative rules.
+
+Give each hero a moment to describe the appearance or flavor of their result. Alistair may explain the immediate mechanical effect and record it before the next hero rolls. Do not suggest asking about brought-in candy. No new roll, item or reward is granted by this narration.
 
 ### 6b. Hidden opening reward — Existing Halloween candy (DM only)
 
@@ -173,6 +227,8 @@ This is a one-time party-wide discovery, separate from the mandatory opening D4 
 
 If the number has already been played, the carved face grins. The door locks behind its assigned heroes until the Essence is taken.
 
+For the first commitment Alistair may say: “Twenty doors. Twenty possibilities. You may face these challenges together or choose separate paths. Once fortune has chosen your destination, the mansion will not permit you to reconsider. Who shall tempt fate first?” Describe the selected creature-face carving awakening and a sound, smell or supernatural sensation from the destination, using the destination's own runbook. For split groups describe each committed portal after the established rolls. No extra choice of destination or reroll is introduced.
+
 ### 8. Returning to the hall — Act 2 hub
 
 For each resolved roll, record the Essence (bottled or absorbed, recipient and mark), the next ordered clue and one level increase for every hero only for each new unique bottled type (maximum five), one optional Tricks-or-Treats roll sequence for each participating hero plus any earned bonus opportunities (retain all previous effects), and short rest unless forfeited. Long rests only between game nights. For split groups, reunite after their lairs and apply all progress, level-ups and candy rewards after reunification. Advance the clock 30 minutes per completed expedition round regardless of Essence outcome, including simultaneous matching rolls (advance once for the entire round). Levels and clues still depend on unique bottled types.
@@ -198,6 +254,12 @@ Follow [[Storyline]] for the five ordered revelations and Alistair's responses. 
 
 **Deadline:** The mansion starts at 7:00 PM. Each expedition round costs 30 minutes total, whether the party stays together or splits into simultaneous groups. Each group rolls once; matching destinations still yield one Essence per successful committed group roll. Resolve all groups and reunite survivors before advancing the clock once, including failed rounds. Maximum ten expedition rounds, not ten individual rolls. Stop launching rounds at five unique bottled types or midnight. The tenth round may supply the final type; summon at midnight and defeat Umbraeth before dawn or be trapped forever. No extra expedition rewards while waiting for midnight. Build Umbraeth using [[Umbraeth Scaling]] and [[Umbraeth Essence Powers]], using only the five distinct summoning types and Alistair's trust-dependent participation. Use the existing Act 3 and ending text.
 
+#### Make each return a scene
+
+At reunion, Shadeclaw greets survivors with relief or shares an impression of concern for the injured and fallen. Alistair's manner follows existing trust tiers: Devoted—personally invested; Trusted—warm and encouraging; Neutral—courteous; Distrustful—reserved; Hostile—cold but still provides essential information. This changes narration only, not numerical assistance.
+
+Use the portraits, clock, altar, candy bowl and carved portals as recurring points of interaction. Let heroes discuss newly found evidence, mourn or assist companions, inspect their vials, and decide how to prepare for the next expedition. The altar's five hollows are a visible reminder of progress, not an obligation to surrender bottles. At the existing escalation times, describe watching portraits (8 PM), damp carpet (9 PM), scratching behind a door (10 PM), and echoes of the heroes' own voices (11 PM). These are atmospheric, not extra encounters or checks. Present unlocked clues at their established milestones, and never require a successful investigation to obtain them. Reconcile earned rewards, stasis/resurrection decisions, advancement, rests and the clock in the authoritative round-close order.
+
 ### 8b. The Fifth Toll — return with the final Essence
 
 **Trigger (DM only):** Begin this transition only after every committed group has resolved its encounter and returned or had its outcome and body recovery resolved, and reunion rewards and bottled inventory are reconciled. Five distinct bottled types, not five vials or absorbed powers, qualify. If a group brings a possible fifth type while others remain in lairs, let the candles tremble and Alistair say, "Your companions must return. What comes next concerns you all." This is foreshadowing only: no recall of living heroes from unfinished encounters, ritual, clock advance or new reward.
@@ -220,9 +282,9 @@ Follow [[Storyline]] for the five ordered revelations and Alistair's responses. 
 >
 > *Turn it down:* At midnight five lights gather above the altar, forming Umbraeth. Your vials remain with you.
 
-Stage Umbraeth at the altar (column 14, row 13 on the central rug) on this same 00 Start entrance map, using his card and token. Choose accessible positions with the DM; do not prescribe exact squares. Explain the existing bottle suppression tactic and lighting, then begin ordinary initiative, following [[Umbraeth Final Encounter]] for phases, Alistair's trust-dependent participation and Shadeclaw's one final sacrifice. No new mechanical effect is attached to the toll.
+Stage Umbraeth on the original entrance map using his card and token, with suggested Large footprint C14–15 R12–13 and nonblocking altar marker C14 R13 after manifestation. Heroes choose legal distinct starting squares around C10–19 R16–18; adjust positions for accessibility. Alistair and Shadeclaw use suggested narrative markers C5 R14 and C7 R13. See [[Umbraeth Final Encounter]]. Explain the existing bottle suppression tactic and lighting, then begin ordinary initiative, following [[Umbraeth Final Encounter]] for phases, Alistair's trust-dependent participation and Shadeclaw's one final sacrifice. No new mechanical effect is attached to the toll.
 
-**Owner decision pending:** the proposed twelve-round dawn countdown, the exact recharge interpretation of once-per-day Essence powers at midnight, and exact final-fight placements. Keep the existing narrative dawn deadline and resource rules; no automatic countdown or recharge is introduced here.
+**Approved final setup:** disclose the twelve-round supernatural dawn countdown before initiative (30 mansion minutes per completed unresolved final round; dawn at 6 AM). Midnight does not restore expended resources. Ordinary once-per-day Essence recovery remains a separate pending definition.
 
 ### 9. DM continuity checklist
 
@@ -247,7 +309,7 @@ Size: 28 x 28 squares
 | - | - | objects | - |
 | - | - | objects | - |
 | - | - | objects | - |
-| TRICK or TREAT | - | objects | Here’s the complete list of Tricks or Treats :  Treats (Roll d20 for +1 Candy Boost) :  1-2: Candy of Strength = +1 to Strength  3-4: Candy of Dexterity = +1 to Dexterity  5-6: Candy of Constitution = +1 to Constitution  7-8: Candy of Intelligence = +1 to Intelligence  9-10: Candy of Wisdom = +1 to Wisdom  11-12: Candy of Charisma = +1 to Charisma  13-14: Candy of Speed = +1 to Movement Speed (temporary)  15-16: Candy of Protection = +1 to AC (temporary)  17-18: Candy of Power = +1 to Attack Rolls  19: Candy of Critical Focus = +1 to Critical Hit range (e.g., crits on 19-20)  20: Candy of Restoration = Fully restores health to incapacitated player for the room.  Tricks (Roll d20 for -1 Penalty to Monsters):  1-2: Trick of Weakness = -1 to Strength  3-4: Trick of Clumsiness = -1 to Dexterity  5-6: Trick of Frailty = -1 to Constitution  7-8: Trick of Confusion = -1 to Intelligence  9-10: Trick of Misjudgment = -1 to Wisdom  11-12: Trick of Mistrust = -1 to Charisma  13-14: Sticky Trick = -1 to Movement Speed (temporary)  15-16: Trick of the Wrapper = -1 to AC (temporary)  17-18: Trick of Weakening = -1 to Attack Rolls  19: Trick of Blunders = -1 to Critical Hit range (e.g., crits only on 20)  20: Rotten Trick = -1 to a random stat (GM rolls). |
+| TRICK or TREAT | Candy bowl | objects | Follow [[Tricks-or-Treats]] and [[Candy Adjudication]] for the authoritative rolls, persistent modifiers and instantaneous Restoration. |
 
 ## Death, recall and resurrection
 

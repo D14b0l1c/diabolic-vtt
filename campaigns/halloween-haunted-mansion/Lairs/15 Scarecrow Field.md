@@ -48,7 +48,7 @@ Picture check: the harvest moon hangs over the north fence, and the nine painted
 ### 2. Reveal the map and place the heroes
 
 - Do: show the map. Place the heroes on the dirt lane just inside the south gate, columns 13–14, rows 22–23.
-- Say: the south gate behind them (columns 13–15, row 25) stands open. One broken gate leaf has fallen just inside it by the east post, columns 15–16, rows 23–24. It is low: heroes see over it and go round it. This gate is the way in and the way back. It is not locked.
+- Say: the south gate behind them (columns 13–15, row 25) stands open. One broken gate leaf has fallen just inside it by the east post, columns 15–16, rows 23–24. It is low: heroes see over it and go round it. This gate is the way in and the way back. It is physically unlocked; both exterior gates remain supernaturally sealed against departure until all Scarecrows are cleared (step 6).
 - The field, so you can answer questions:
 
 | Place | Columns, rows | What it is |
@@ -122,6 +122,138 @@ Award one Essence of Fear per successful committed group roll. Resolve containme
 - **Repeat-only hard trap — Harvest Tripline:** add one telegraphed hard trap at the south-west broken fence, columns 10–12, row 19. Dexterity save, DC 14 + floor(L/2). Failure: H d10 slashing damage and prone. Success: half damage. Once.
 - **Matching split rolls:** sum the D4 quantities. Each group rolls its own twist; identical effects apply once. Corn maze does not forcibly split groups.
 - Follow [[Dungeon Master's Guide]] for death, reunion and clock.
+
+## Expanded gameplay guidance
+
+### Arrival and earned hints
+
+> The Devil's Die settles on sixteen. The carved Scarecrow's head tilts. Dry straw rustles beyond the doorway although there is no wind. Alistair remarks, “Fear has a remarkable way of convincing us that ordinary things are extraordinary, honored guests. Of course, occasionally it is correct.”
+
+Within the existing trust-dependent hint allowance: “Count the figures before you look away” (decoys); “A little light can make a considerable difference” (lanterns); “Even fear has something it fears” (fire vulnerability); “Darkness sometimes reveals what light conceals” (shed); or “Stand together when you cannot trust your surroundings” (control abilities). No extra hints.
+
+> *Optional expanded arrival:* Golden corn surrounds a broad clearing beneath an enormous orange harvest moon. Nine masked scarecrows stand motionless among fallen leaves. Three old lanterns remain unlit. A crow cries from the northern fence. Everything falls silent. One straw figure seems to be looking directly at you.
+
+Use the original softer narration if appropriate. Do not start combat during narration; roll initiative when a hero attacks or a living Scarecrow moves or attacks.
+
+### Masked figures and optional investigations
+
+Use descriptive names for the nine printed figures: Pumpkin (northwest), Owl (north-central), Skull (upper-middle), Devil (east-middle), Jester (west-middle), Witch (lower-middle), Pale Mask (east), Jack-o'-lantern (south-central), Black Cat (southeast). These labels describe scenery, not stat blocks. Privately record rolled creatures' positions relative to decoys; only rolled creatures receive combat tokens. Printed figures and fence crows remain inert scenery. Attacking or investigating them never creates an additional enemy.
+
+Easy DC = 10 + floor(L/4); medium = 12 + floor(L/3); hard = 14 + floor(L/2). Describe obvious features freely. Failed optional checks give no additional information, not damage or hostility. Do not duplicate existing discovery checks.
+
+| Feature | Optional check | Discovery |
+|---|---|---|
+| Motionless figure | Existing Investigation, scaled DC | Identify active Scarecrow. |
+| Masks | Intelligence (Investigation), easy | Distinguish individual figures. |
+| Corn edge | Wisdom (Survival), easy | Accessible clearing routes. |
+| Lantern | Existing medium Survival or Investigation | Locate usable lantern. |
+| Porch rail | Intelligence (Investigation), easy if needed | Darkness riddle. |
+| Southwest fence | Wisdom (Perception), easy | Cover and movement obstacle. |
+| Northeast planks | Intelligence (Investigation), easy | Accessible routes around debris. |
+| Shed wall | Intelligence (Investigation), easy | Plain planks while illuminated. |
+| North gate | Intelligence (Investigation), easy | Closed unlocked dead end. |
+| Moon | Intelligence (Arcana), easy | Supernatural illumination. |
+| Leaves | Wisdom (Survival), easy | Disturbed ground consistent with movement. |
+| Straw sacks | Intelligence (Investigation), easy | Storage; whispering sack on examination. |
+| Scarecrow | Intelligence (Arcana), medium | Applicable Construct traits and weaknesses. |
+
+The southern lane is entry/return; central clearing is combat and observation; shed porch holds lantern, riddle and clue; shed contains Essence; southwest fence holds lantern and repeat trap; northeast fence holds lantern and cover; east crop edge is the twist hazard. North gate has no further destination. Dense corn blocks movement and sight; low fences and broken gate leaf block movement but not sight, with applicable cover. No new tunnels, additional rooms, crow attacks or extra terrain penalties.
+
+### Lantern Trail
+
+| Narrative lantern name | Existing square |
+|---|---|
+| Vigilance | Porch C9 R11 |
+| Courage | Southwest C12 R20 |
+| Resolve | Northeast C20 R7 |
+
+All three have identical mechanics. Use existing medium Survival or Intelligence (Investigation) to locate each; then reach it and spend one action lighting or uncovering it. Track located and lit states separately. A lit puzzle lantern reveals living Scarecrows within 15 ft., respecting sight barriers; only heroes adjacent to it receive protection against Terrifying Glare (L7+). No damage, universal fear immunity or protection throughout the full revelation radius. Ordinary lighting works; illumination is not fire damage.
+
+> Golden light spreads across the clearing. One straw figure casts a strangely moving shadow.
+
+False Appearance (L1) is broken by movement, attack, lantern revelation or successful Investigation (DC 11 + floor(L/2)). Once identified, a creature remains identified when leaving light or standing still in view; legitimate hiding may conceal its position again. Harvest Camouflage (L6) grants advantage on Stealth in crops or among props, not automatic invisibility. Respect ordinary hiding requirements and accessible terrain.
+
+### Hidden shed: Only in darkness
+
+The porch rail C8 R12 bears “Only in darkness can you see the path.” Reveal on examination, using easy check only if needed. The doorway is on the line between C6–7 R13–14. Treat its recessed position as locally dark when porch lantern and all other nearby light reaching it are extinguished, covered or blocked; ambient supernatural moonlight remains dim elsewhere. Darkvision emits no light. This preserves the existing solution rather than requiring heroes to extinguish the moon.
+
+> A pale outline appears between the wooden planks.
+
+Open while the outline is visible; light returning before opening conceals it again. Once open, it stays an ordinary unlocked door and the porch lantern may be relit. No mandatory extra check or key; independent discovery is valid. Darkness alone does not start combat or deal damage. Preserve the existing gentle cloud-over-moon hint if stuck. The porch clue remains accessible without opening the shed.
+
+### Roleplay
+
+Scarecrows speak Common; use rare unsettling statements from rolled creatures, not extra speaking enemies.
+
+| Hero action | Response |
+|---|---|
+| Greets field | “We have been waiting.” |
+| Counts figures | “Count again.” |
+| Examines mask | “Which face frightens you?” |
+| Lights lantern | “You cannot light every shadow.” |
+| Asks about shed | “Nothing grows there anymore.” |
+| Uses fire | “Keep the flame away.” |
+| Becomes frightened | “Now you understand.” |
+| Discovers door | “Darkness sees what you cannot.” |
+| Finds Essence | “Fear belongs to the harvest.” |
+| Requests passage | “The field remembers everyone.” |
+
+Optional medium Wisdom (Insight) recognizes intimidation and isolation; medium Charisma (Persuasion) encourages conversation; medium Deception or Performance supports misdirection. No surrender, free attacks, automatic immunity, additional reward or premature storyline revelation.
+
+### Combat and staging
+
+Use [[Scarecrow]]: Medium Construct, HP = 12 + 9L, AC = 11 + floor(L/3), attack = 3 + H, DC = 11 + floor(L/2), claw = (1 + floor(L/4))d8 + H slashing, reach 5 ft., speed 30 ft., darkvision 60 ft. One attack L1–4, two L5–10, three L11–20; special actions replace Attack action. Shared Tricks after scaling, full individual HP. Fire vulnerability; charmed, frightened, poisoned and exhaustion condition immunity. No inherent poison damage immunity, radiant vulnerability or Turn Undead susceptibility. L10 Woven Body adds nonmagical bludgeoning/piercing/slashing resistance and paralysis immunity.
+
+Use existing staging anchors C14 R13, C13 R10, C18 R13 and C16 R18, adjusting to distinct accessible squares near decoys as needed. Additional rolled creatures occupy legal squares, preserving arrival and objective routes. For exceptional crowding stage remaining rolled creatures as legal space opens, preserving quantity and full HP, no free turns or attacks and no victory while any remain to enter. Do not assign combat statistics to printed scenery.
+
+Remain motionless until acting, contest the unlit central clearing, reposition against fire, pressure isolated active threats, use eligible fear effects and retreat behind low northeast fences. Contest shed access using ordinary legal actions. Do not automatically target unconscious heroes or move through solid boundaries.
+
+- L2 Rustling Straw: bonus action once per encounter, move 10 ft. through legitimate accessible crop-cover positions or crop-edge squares without opportunity attacks; no passage through impassable corn perimeter, shed walls or other solid obstacles.
+- L3 Frightful Gaze: action, visible enemy within 30 ft., scaled Wisdom save or frightened until end of next turn; success grants encounter immunity to this gaze. L5 Multiattack; L6 Harvest Camouflage as above.
+- L7 Terrifying Glare: action recharge 5–6 (4–6 at L20), target within 30 ft., scaled Wisdom save or paralyzed until end of next turn; one active paralysis across encounter, success grants encounter immunity to this glare. Track separately from Frightful Gaze. Suppressed against heroes adjacent to lit puzzle lantern. Moving an already paralyzed hero beside lantern prevents new targeting but does not end existing paralysis. Use normal condition duration, companion protection, legitimate movement and applicable condition-removal magic.
+- L9 Straw Snare: action, target within 10 ft., Dexterity save or restrained until end of next turn; affected target may spend action on scaled Strength check to escape. No additional damage, suffocation or creatures.
+- L10 Woven Body; L11 Greater Multiattack; L13 Crow Swarm action once per encounter using normal summoned-ally stats, one active across encounter, no recursion or Essence.
+- L14 Harvest Moon (monster trait): once per turn first hit against frightened target adds H psychic damage. Verify target is frightened; no extra attack. Distinct from same-named environmental twist.
+- L15 Field of Terror: action once per encounter, enemies within 15 ft. Wisdom save, H d8 psychic and frightened until end of next turn on failure, half/no fear on success; one activation across Scarecrows per round.
+- L17 Legendary Resistance once/day, twice L20; L18 Silent Stalker once per round move half speed without opportunity attacks, no attack.
+- L19 Straw Rebirth: once per creature per encounter on destruction not caused by fire damage, return with H HP in adjacent accessible unoccupied square. If no legal adjacent square exists, remains defeated. Retain identity and limited-ability counters; no extra Essence or refreshed resistance. Describe straw drawing together and mask rising. Resolve before confirming defeat.
+- L20 Lord of the Harvest Field improves Legendary Resistance and Glare recharge only; shared control limits unchanged.
+
+### Existing D6 twists
+
+**1–2, Corn Maze:** Heroes choose distinct connected starting squares C13–14 R21–23 within 15 ft. of each other. For larger groups expand to nearest connected accessible positions while preserving cohesion where physically possible. No overlapping tokens, involuntary separation, new maze or movement through dense corn.
+
+**3–4, Harvest Moon (environmental twist):** Stage rolled Scarecrows immediately beside ordinary printed figures on legal squares. Reveal by movement, attack, lantern or successful scaled Investigation. Track independently from L14 damage trait; twist never unlocks that trait early. No additional creatures.
+
+**5–6, Burning Field:** Mark C22 R9–11 at east crop edge, away from gate. First fire damage during active twist ignites one designated square (e.g. middle R10); describe rising smoke and flame. On initiative 20 spread to one adjacent marked square, maximum three burning squares. Entering or starting turn in a burning square triggers scaled Dexterity save (DC 11 + floor(L/2)), H d6 fire half on success, once per turn across hazard. Adjacent creature may spend action extinguishing one square. If all extinguished, hazard ends; initial trigger occurs only once. Ordinary lantern lighting is not fire damage. Keep hazard confined to marked crop edge; no opening paths through corn, spreading beyond region, shed destruction, blocked exit or campaign countdown. Apply ordinary damage defenses, including Scarecrow fire vulnerability. Outside active twist, no environmental spread.
+
+Distinct twists coexist; identical effects apply once.
+
+### Essence and completion
+
+> Inside the bare plank shed, one straw sack rustles. A faint whisper asks, “Are you afraid?”
+
+Discover and open shed door using existing darkness puzzle. Reach sacks C5–6 R15–16 and spend one action cutting open whispering sack; no additional check.
+
+> Among the straw lies a small black button sewn into a tightly bound bundle. The whispering ceases. This is the Essence of Fear.
+
+Release before, during or after combat. Clear all rolled Scarecrows including eligible Straw Rebirth and applicable active summoned enemies; release Essence for successful reward. One Essence per successful committed group roll. At reunion preserve DC 15 Wisdom containment or voluntary absorption, immunity to fear effects and slightly rigid, lifeless features. Follow authoritative [[Essence]] rules; do not extend to all psychic damage, unrelated restraint or paralysis. Flag overlap with Essence of Torment (frightened immunity) for campaign-wide consistency review; do not rebalance either here.
+
+> *On final defeat:* The last living Scarecrow collapses. Its mask falls among the leaves. The remaining straw figures stand perfectly still. The jack-o'-lantern by the south gate glows, revealing the familiar entrance hall.
+
+Reveal only earned ordered clue at shed porch C7–8 R13–14 on new highest unique bottled milestone; no hidden-door requirement or additional check. Use reunion fallback if milestone confirmed after return. Both exterior gates remain supernaturally sealed until clear; south gate designated return.
+
+> *Alistair on return:* “Fear is quite useful, honored guests. It warns us when something deserves our attention. The danger comes when we allow it to decide everything for us.”
+
+Resolve Essence, candy, clues, advancement, resurrection and eligible rests in established reunion order; close shared expedition round once.
+
+### Repeat presentation
+
+> The nine masked figures stand beneath the harvest moon again. Several movable objects have changed places. “Did you count us last time?”
+
+Preserve fixed artwork, lantern positions, shed door, Essence and clue; rearrange eligible movable props and rolled creature tokens only, recording locations. Retain fresh quantities, familiar-trap advantage and distinct twist substitution.
+
+**The Reaper's Harvest** is the thematic name for existing repeat-only Harvest Tripline, not an additional trap. Mark C10–12 R19 at southwest fallen fence. Telegraph taut line, moving straw and metallic glint. First hero entering an accessible armed square triggers hard Dexterity save (DC 14 + floor(L/2)), H d10 slashing and prone on failure, half/no prone on success. One activation across entire region, not per square. Ordinary detection, bypass and legitimate disarming allowed. Preserve safe routes and familiar-trap advantage.
 
 ## Map — tactical staging
 

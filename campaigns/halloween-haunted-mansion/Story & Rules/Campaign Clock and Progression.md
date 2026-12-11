@@ -5,11 +5,11 @@ audience: dm
 ---
 # Campaign Clock and Progression
 
-DM-only operational reference for [[Storyline]], [[00 Start]], [[Dungeon Master's Guide]], [[Essence Collection and Corruption]], [[Candy Adjudication]] and [[Umbraeth Final Encounter]]. Preserve the ten expedition rounds and midnight ritual deadline. The final combat countdown is not approved.
+DM-only operational reference for [[Storyline]], [[00 Start]], [[Dungeon Master's Guide]], [[Essence Collection and Corruption]], [[Candy Adjudication]] and [[Umbraeth Final Encounter]]. Preserve the ten expedition rounds and midnight ritual deadline. The separate twelve-round final combat countdown is approved.
 
 ## Two distinct clocks
 
-The expedition clock begins at 7:00 PM and advances exactly 30 mansion minutes per fully resolved expedition round. The final battle begins at midnight. Ordinary combat rounds and spell durations use 2014 rules; they are not 30-minute expedition rounds. The proposed separate final countdown must not be applied without approval.
+The expedition clock begins at 7:00 PM and advances exactly 30 mansion minutes per fully resolved expedition round. The final battle begins at midnight. Ordinary combat rounds and spell durations use 2014 rules; they are not 30-minute expedition rounds. The separate final countdown advances supernatural mansion time, not ordinary combat or spell durations.
 
 | Completed expeditions | Mansion time | Remaining expedition slots |
 |---|---|---|
@@ -48,7 +48,7 @@ Once preparation is complete, move the clock directly to midnight without fabric
 
 Select exactly five distinct bottled types from the reconciled inventory, retain physical bottles, lock the final hero level and trust snapshot, and begin the ritual. No additional expedition, Alistair resurrection sacrifice or reopening of the preparation phase after summoning. If the party cannot or will not summon at midnight, resolve the permanent failure ending.
 
-For the narrative return, DM confirmation and entrance-hall staging, use [[00 Start#8b. The Fifth Toll — return with the final Essence]] and [[Umbraeth Final Encounter]]. The toll follows reconciliation; it adds no time, reward or mechanical trigger. The proposed final countdown and midnight Essence recharge interpretation remain owner decisions pending.
+For the narrative return, DM confirmation and entrance-hall staging, use [[00 Start#8b. The Fifth Toll — return with the final Essence]] and [[Umbraeth Final Encounter]]. The toll follows reconciliation; it adds no time, reward or mechanical trigger. The final countdown is approved; midnight itself restores no spent resources.
 
 ## Clock-free activity
 
@@ -62,7 +62,7 @@ Use the existing descriptions in [[00 Start]] at 8 PM, 9 PM, 10 PM, 11 PM and mi
 
 ## Final battle and dawn
 
-The established victory requirement is defeat Umbraeth before dawn. Use [[Umbraeth Final Encounter]] for initiative, phases, suppression, trust support and final outcomes. The proposal of twelve combat rounds, each consuming thirty supernatural minutes to a fixed 6 AM deadline, remains pending approval. Until approved, track combat rounds normally, do not advance the expedition clock during combat, and do not impose automatic failure on round twelve. Do not silently substitute real-world elapsed time for the deadline. The DM should disclose any approved numerical final timer before combat begins.
+The established victory requirement is defeat Umbraeth before dawn. Use [[Umbraeth Final Encounter]] for initiative, phases, suppression, trust support and final outcomes. Twelve combat rounds are available from midnight to 6 AM. Advance thirty supernatural mansion minutes at the end of each completed unresolved final round; never increment expedition count. Victory during round twelve before its clock advance succeeds; if undefeated at its end, permanent trapped-souls failure. Disclose the deadline before initiative. Ordinary turns and spell durations remain unchanged; never substitute real-world elapsed time.
 
 ## Regression scenarios
 
@@ -80,8 +80,8 @@ The established victory requirement is defeat Umbraeth before dawn. Use [[Umbrae
 | Spare copy sacrificed | Distinct count unchanged; no new milestone. |
 | Session resumes during active expedition | Same locked level, committed groups and round identifier. |
 | Same finalized round processed again | No second clock advance or reward. |
-| Final combat reaches round 12 without approved countdown | No automatic timed failure solely from round count. |
+| Final combat round 12 | Victory before end-of-round advance succeeds; otherwise dawn failure. |
 
 ## Tracking and implementation boundary
 
-Record round identifier, phase, completed-round count, clock before/after, committed groups, locked level, each group's status, reunion completion, awarded rewards and milestone flags, and whether the midnight transition occurred. At final summoning record selected types and locked trust and level. Keep the proposed final clock disabled unless approved. This is a rules and verification reference, not a claim of newly implemented runtime state transitions.
+Record round identifier, phase, completed-round count, clock before/after, committed groups, locked level, each group's status, reunion completion, awarded rewards and milestone flags, and whether the midnight transition occurred. At final summoning record selected types and locked trust and level. Track the approved final clock manually unless runtime support is separately implemented and verified. This is a rules and verification reference, not a claim of newly implemented runtime state transitions.
