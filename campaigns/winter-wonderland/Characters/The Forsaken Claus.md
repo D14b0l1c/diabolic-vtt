@@ -2,7 +2,7 @@
 
 ![[Cursed Santa.png|400]] ![[Cursed Santa - Token.png|160]]
 
-> True final boss. Santa's original name in the lore is Nicholas (see [[The Chronicles of the First Winter]]). Stats are preliminary homebrew, not playtested. Visual direction established; original artwork generated later.
+> True final boss. Santa's original name in the lore is Nicholas (see [[The Chronicles of the First Winter]]). Established stats and powers (MON-21): [[The Forsaken Claus - Stat Block]]; the baseline below is the original design record. Visual direction established; original artwork generated later.
 
 ## Baseline stat block
 
