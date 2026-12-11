@@ -130,6 +130,7 @@ Work added during the finishing pass. Planning recommendations are established (
 | Restricted manuscript 30 (The Severance of Sacred Power) and the per-manuscript ward release rule; Library manuscripts 30/30 | [[Library Discovery Roll]] | Established 2026-12-10 |
 | Unified research rule, cross-room discovery, Spirit creature baseline scaling, Library locations LIB-01 to LIB-03 (3/9) | [[Research Mechanics]], [[Spirit Creature Scaling]], [[Entrance Courtyard]], [[Grand Reception]], [[Hall of Chronicles]] | Established 2026-12-10 |
 | Library locations LIB-04 to LIB-06 (6/9), shared corridor, guaranteed-recovery and persistence rules | [[Arcane Athenaeum]], [[Bestiary Chambers]], [[Hall of Sacred Relics]] | Established 2026-12-10 |
+| Library locations LIB-07 and LIB-08 (8/9): Eldrivar's tutoring, authenticated copies, safe base, ward disturbances, multiple-Wraith rule | [[Eldrivar's Study]], [[Restricted Archives]] | Established 2026-12-10 |
 
 ## Questions for the owner
 

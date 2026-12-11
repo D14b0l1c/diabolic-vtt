@@ -25,8 +25,8 @@ Location specs are established (owner-approved 2026-12-10) one note per zone in 
 | [[Arcane Athenaeum]] (LIB-04) | The eight Arcane Magic manuscripts | Moderate |
 | [[Bestiary Chambers]] (LIB-05) | The five bestiaries and creature exhibits | Moderate |
 | [[Hall of Sacred Relics]] (LIB-06) | The five relic manuscripts (knowledge only; relics come from their guardians) | High |
-| Head Elf's Study | Private research and historical clues | Low |
-| Restricted Archives (historically the Forbidden Archives) | Restricted magic and ancient curses; access in [[Library Discovery Roll#Restricted Archives access]] | High |
+| [[Eldrivar's Study]] (LIB-07) | Tutoring, copies, records; the safest research base | Low |
+| [[Restricted Archives]] (LIB-08; historically the Forbidden Archives) | The five Legendary manuscripts; access in [[Library Discovery Roll#Restricted Archives access]] | High |
 | Celestial Vault | [[Star of Hope]] and [[Astravex]] | Extreme |
 
 Proposed functional floor plan for the Library's playable battle map.
@@ -35,7 +35,7 @@ Proposed functional floor plan for the Library's playable battle map.
 
 Established (owner-approved 2026-12-10).
 
-**Connections.** Courtyard ↔ [[Grand Reception]]; Grand Reception ↔ [[Hall of Chronicles]], [[Arcane Athenaeum]] and the internal corridor; the Hall of Chronicles, Athenaeum, [[Bestiary Chambers]] and [[Hall of Sacred Relics]] all open onto the internal corridor. The corridor is circulation only (no books, no set encounter), normally 4 squares (20 ft.) wide, narrower at room doors. Exact lengths and global coordinates are fixed once all nine rooms are designed; the map may be separate room grids or one assembled map as long as doors and distances hold.
+**Connections.** Courtyard ↔ [[Grand Reception]]; Grand Reception ↔ [[Hall of Chronicles]], [[Arcane Athenaeum]] and the internal corridor; the Hall of Chronicles, Athenaeum, [[Bestiary Chambers]] and [[Hall of Sacred Relics]], [[Eldrivar's Study]] and [[Restricted Archives]] all open onto the internal corridor. The corridor is circulation only (no books, no set encounter), normally 4 squares (20 ft.) wide, narrower at room doors. Exact lengths and global coordinates are fixed once all nine rooms are designed; the map may be separate room grids or one assembled map as long as doors and distances hold.
 
 **Knowing versus having a book.** Exhibits give accessible information; a directory title gives the collection; a search gives a recovery reference or the book; a guaranteed targeted search recovers that named book; examining it is Stage I, reading Stage II, and so on. Guaranteed access applies only to the designated plot-critical books: 13 across the first six rooms (3 Ancient Lore, 4 Arcane Magic, Spirits Beyond the Veil, and all 5 relic manuscripts). For optional books, knowing the collection is not the precise reference a targeted search needs; that comes from a discovery roll, the catalog-reference exchange or a room reward. None of the five restricted manuscripts is required to finish the campaign.
 
