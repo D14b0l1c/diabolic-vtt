@@ -1,6 +1,6 @@
 # Morvanna, the Mother of Winter
 
-![[Morvanna.png|400]]
+![[Morvanna.png|400]] ![[Morvanna - Token.png|160]]
 
 **DM only — hidden motives and campaign secrets.**
 

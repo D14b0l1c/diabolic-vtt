@@ -32,7 +32,7 @@ Campaign art for Winter Wonderland. See [[Art Direction]] for the style rules.
 ![[Library concept.png|400]]
 
 ### Morvanna
-![[Morvanna.png|400]]
+![[Morvanna.png|400]] ![[Morvanna - Token.png|160]]
 
 ### Village overview alternate
 ![[Village overview alternate.png|400]]
