@@ -5,7 +5,7 @@ audience: dm
 ---
 # Narrative and Endings
 
-DM-only companion to [[Storyline]], [[00 Start]] and [[Umbraeth Final Encounter]]. Preserve original lore, maps, tokens and encounter mechanics. The following optional narration supplies transitions and fallback clue props, not new rewards or mandatory checks.
+DM-only companion to [[Storyline]], [[00 Start]] and [[Umbraeth Final Encounter]]. Preserve original lore and encounter mechanics. The following optional narration supplies transitions and fallback clue props, not new rewards or mandatory checks.
 
 ## Revelation gates
 

@@ -20,7 +20,7 @@ The identified missing-document blocker is resolved. This is a targeted integrat
 
 ## Navigation and distribution
 
-Start at [[00 Campaign Home]] or [[Dungeon Master's Guide]]. [[Player's Guide]] and its compatibility note [[Campaign Rules]] are the player-facing rules. The public promotional README is not a spoiler-free distribution of the vault. [[Campaign Search Index]] provides lookup terms. Original maps, artwork, tokens and profile data remain unchanged by this review.
+Start at [[00 Campaign Home]] or [[Dungeon Master's Guide]]. [[Player's Guide]] and its compatibility note [[Campaign Rules]] are the player-facing rules. The public promotional README is not a spoiler-free distribution of the vault. [[Campaign Search Index]] provides lookup terms.
 
 The repository is public. DM labels and client role controls are not authorization. The inspected server accepts client-supplied role values for event streams and actions and serves content files without an authenticated role check. Operate only in a trusted group/network unless authentication and authorization are separately implemented and tested. Do not place personal player information or private secrets in the public repository or assume hidden interface elements prevent access.
 

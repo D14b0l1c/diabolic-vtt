@@ -25,7 +25,7 @@ audience: dm
 
 ## Scene — DM runbook
 
-**DM only.** D20 result 1 leads here; 12 is the original map asset identifier. The map is 22 squares across and 22 rows down. Positions below are given as column, row: column 1 is the left edge, row 1 is the top. North is the top of the map. The courtyard floor is columns 3–20, rows 4–20; the arcade walls round it are solid. Place described props only in accessible locations; they need not be printed on the map.
+**DM only.** D20 result 1 leads here. The map is 22 squares across and 22 rows down. Positions below are given as column, row: column 1 is the left edge, row 1 is the top. North is the top of the map. The courtyard floor is columns 3–20, rows 4–20; the arcade walls round it are solid. Place described props only in accessible locations; they need not be printed on the map.
 
 ### 1. Before opening the door (in the entrance hall)
 
@@ -118,11 +118,11 @@ Return to [[00 Start]].
 - **Repeat-only hard trap — cracked lantern:** add a telegraphed hard trap. Not drawn on the map: place a second, cracked lantern token on the stone block at column 18, row 4. When touched it releases a shriek: Wisdom save DC 14 + floor(L/2), H d10 psychic, half on a success.
 - Follow [[Dungeon Master's Guide]] for reunion, death, rewards and clock.
 
-## Original map — tactical staging
+## Map — tactical staging
 
 **Encounter identity:** Navigate the monuments and quiet the haunted lantern.
 
-North is the top of the map. Place props and monsters on reachable grid squares; solid terrain blocks movement, and cover applies when it obstructs an attack. Printed scenery is not an extra combatant. These staging notes use the existing scaling, traps, twists, repeat rules, clue milestones and Essence awards, not additional mandatory checks or damage. Preserve the original map, dimensions and assets.
+North is the top of the map. Place props and monsters on reachable grid squares; solid terrain blocks movement, and cover applies when it obstructs an attack. Printed scenery is not an extra combatant. These staging notes use the existing scaling, traps, twists, repeat rules, clue milestones and Essence awards, not additional mandatory checks or damage.
 
 | Visible feature | DM staging and interaction |
 |---|---|

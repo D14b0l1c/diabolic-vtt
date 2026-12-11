@@ -5,7 +5,7 @@ audience: dm
 ---
 # Umbraeth Final Encounter
 
-DM-only runbook. Use [[Umbraeth Scaling]], [[Umbraeth Essence Powers]], [[Storyline]], [[Alistair Drevan]] and [[Shadeclaw]]. Preserve the original entrance hall map and villain assets. This procedure supersedes contradictory legacy final combat mechanics, not ordinary lair rules.
+DM-only runbook. Use [[Umbraeth Scaling]], [[Umbraeth Essence Powers]], [[Storyline]], [[Alistair Drevan]] and [[Shadeclaw]]. This procedure supersedes contradictory legacy final combat mechanics, not ordinary lair rules.
 
 ## Midnight preparation
 
