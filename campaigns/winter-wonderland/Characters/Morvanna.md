@@ -4,7 +4,7 @@
 
 **DM only — hidden motives and campaign secrets.**
 
-> The Christmas Witch; perceived final boss. Name and backstory proposed, artwork generated and approved. Later lore in [[The Chronicles of the First Winter]], [[Before the First Christmas]] and [[The Testament of the Five Virtues]] expands her as co-creator of Christmas magic.
+> The Christmas Witch; perceived final boss. Name and backstory proposed, artwork generated and approved. Established stats, powers and encounter (MON-22): [[Morvanna - Stat Block]]. Later lore in [[The Chronicles of the First Winter]], [[Before the First Christmas]] and [[The Testament of the Five Virtues]] expands her as co-creator of Christmas magic.
 
 The Christmas Witch — Morvanna, the Mother of Winter
 
