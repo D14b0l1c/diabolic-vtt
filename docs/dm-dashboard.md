@@ -196,6 +196,16 @@ The new version is staged beside the campaign folder as `<id>.save-<random>`. It
 
 The library is never left without the campaign.
 
+## The screens
+
+- **Join screen.** **Join as Player** is unchanged. The join-code box appears when the running game needs a code. A link may carry the code (`?code=ABC234`). A refused join comes back to this screen with the reason. **Join as DM** opens the dashboard. A `?join=dm` link still goes straight into the game being played.
+- **Dashboard** (client/dashboard.js), with the default palette:
+  - **Start:** the campaign list from the library, grouped by source, drafts left out; a game name; **Start new game**. The new game's join code and DM key are shown once. This browser keeps the key (`localStorage` `dvtt-game-keys`).
+  - **Join:** the saved games, with **Continue** for the running one and **Resume** for the others, and a box for a game id or join code. A key this browser doesn't hold is asked for once.
+  - **Create:** a title and description, then a Create session. The custom campaigns are listed with **Edit**.
+  - The passphrase, when the deployment has one, is asked for once per tab.
+- **In the game.** The DM's menu header shows the players' join code (`Code ABC234`). In a Create session it shows **Save to library** instead, which reports what was written. When the DM changes game, every open screen returns to the join screen with a note.
+
 ## Related work
 
 - **Server-enforced campaign manifests** (dev/vtt-campaign-runtime-contract) applies `features` on the server for the running game's pack. The pack is now chosen per game, so the switches are read again whenever the server changes game (`bindGame`).

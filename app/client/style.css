@@ -42,6 +42,22 @@ button { cursor: pointer; } button:hover { border-color: var(--accent); }
 .join-banner { display: block; width: 100%; height: auto; border-bottom: 1px solid #d4a24c99; }
 .join-strip { display: flex; gap: 10px; padding: 14px; max-width: 900px; margin: 0 auto; }
 #join input { flex: 1 1 0; min-width: 0; min-height: 56px; margin: 0; font-size: 18px; text-align: center; background: #0e0c0dcc; border-color: var(--line); }
+/* the DM dashboard (client/dashboard.js) */
+#dashboard { text-align: left; max-width: 900px; margin: 0 auto; padding: 0 14px 14px; }
+#joinMsg { margin: 0 14px 10px; }
+#joinMsg:empty { display: none; }
+#dashboard h2 { margin: 8px 0 4px; font-family: Georgia, serif; color: var(--accent); }
+#dashboard label { display: block; margin-bottom: 8px; }
+#dashboard select, #dashboard textarea { width: 100%; margin: 4px 0 10px; }
+.dash-tabs { display: flex; gap: 6px; margin: 8px 0; }
+.dash-tabs button { flex: 1; }
+.dash-tabs button.on { background: var(--accent); color: var(--accent-ink, #1a0d00); border-color: var(--accent); }
+.dash-list { list-style: none; padding: 0; margin: 0 0 10px; max-height: 30vh; overflow: auto; }
+.dash-list li { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 4px 0; border-bottom: 1px solid var(--line); }
+#dashKey { border: 1px solid var(--accent); border-radius: 8px; padding: 8px; margin: 8px 0; }
+#dashKey code, #dashKey .code { font-size: 1.1em; user-select: all; word-break: break-all; }
+#dashMsg.bad, #joinMsg.bad { color: var(--blood); }
+#gameCode { font-family: ui-monospace, monospace; letter-spacing: 1px; }
 .row { display: flex; gap: 8px; } .row button { flex: 1; }
 #join .row { flex: 1.4 1 0; gap: 10px; }
 #join .row button { min-height: 56px; font-size: 18px; }

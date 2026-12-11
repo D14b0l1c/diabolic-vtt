@@ -126,7 +126,7 @@ test("a screen that connects with its hero is sent that hero's view in its very 
   assert.deepEqual(one.messages.filter(m => m.type === "state"), [], "nothing but the hello was needed");
   await f.shown({ Table: null, "Player One": "hero-00a", "Player Two": "hero-00b", Visitor: "hero-00b" });
   // the hello itself says nothing new about it
-  assert.deepEqual(Object.keys(one.hello), ["type", "you", "catalog", "state"]);
+  assert.deepEqual(Object.keys(one.hello), ["type", "you", "game", "catalog", "state"]);
   assert.deepEqual(one.hello.you, { name: "Player One", connection: one.id, dm: false });
   // the playing action works as before: the page sends the same hero again after the hello, then another, then none
   assert.deepEqual(await one.play("hero-00a"), [204, ""]);

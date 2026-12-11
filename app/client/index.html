@@ -14,12 +14,44 @@
     <img class="join-banner" src="diabolic-vtt-cover.webp" width="2172" height="724" alt="Diabolic VTT. Your World. Your Rules. Your Table.">
     <div class="join-strip">
       <input id="name" placeholder="Your name" aria-label="Your name" maxlength="30" autocomplete="off">
+      <input id="joinCode" placeholder="Join code from your DM" aria-label="Join code" maxlength="8" autocomplete="off" autocapitalize="characters" hidden>
       <input id="secret" type="password" placeholder="Join code (DM: passphrase)" aria-label="Join code, or the DM passphrase" maxlength="200" autocomplete="off" hidden>
       <div class="row">
         <button data-role="player">Join as Player</button>
         <button data-role="dm" class="ghost">Join as DM</button>
       </div>
       <p class="hint" id="joinHint" role="status" hidden></p>
+    </div>
+    <p id="joinMsg" class="hint" role="status"></p>
+    <div id="dashboard" hidden>
+      <h2>DM dashboard</h2>
+      <p id="dashRunning" class="hint"></p>
+      <div class="dash-tabs" role="tablist" aria-label="DM dashboard">
+        <button data-dash="start" role="tab" class="on">Start</button><button data-dash="join" role="tab">Join</button><button data-dash="create" role="tab">Create</button>
+      </div>
+      <section data-dash-panel="start" role="tabpanel">
+        <p class="hint">A new game of a campaign: its own join code, fresh state and autosave. The campaign itself is not changed.</p>
+        <label>Campaign <select id="dashCampaign"></select></label>
+        <input id="dashGameName" placeholder="Game name (for example: Friday group)" maxlength="80">
+        <button id="dashStart">Start new game</button>
+      </section>
+      <section data-dash-panel="join" role="tabpanel" hidden>
+        <p class="hint">Resume a saved game exactly where it was left.</p>
+        <ul id="dashGames" class="dash-list"></ul>
+        <input id="dashGameId" placeholder="Game id or join code" maxlength="20" autocomplete="off">
+        <button id="dashJoin">Join game</button>
+      </section>
+      <section data-dash-panel="create" role="tabpanel" hidden>
+        <p class="hint">A campaign of your own, built in the tabletop: upload maps, set them up in the Map Builder, add monsters, NPCs and items, place encounters, then Save to library. It then appears under Start.</p>
+        <input id="dashTitle" placeholder="Campaign title" maxlength="120">
+        <textarea id="dashDesc" placeholder="One paragraph about it (optional)" maxlength="500" rows="2"></textarea>
+        <button id="dashCreate">Create campaign</button>
+        <ul id="dashDrafts" class="dash-list"></ul>
+      </section>
+      <div id="dashKey" hidden></div>
+      <p id="dashMsg" role="status"></p>
+      <p id="dashTrusted" class="hint">Trusted table: anyone on this network can open this dashboard. Set DM_PASSPHRASE to protect it.</p>
+      <button id="dashBack" class="ghost mini">Back</button>
     </div>
   </div>
 </div>
@@ -197,7 +229,7 @@
     </div>
   </div>
   <aside id="sidePanel" aria-label="Menu">
-    <header class="menu-head"><button id="menuHide" class="mini" type="button" title="Hide the menu" aria-label="Hide the menu" aria-controls="sidePanel" aria-expanded="true">▶</button><b id="gtitle"></b><span class="who"><span id="me"></span> <button id="leave" class="mini">Leave</button></span></header>
+    <header class="menu-head"><button id="menuHide" class="mini" type="button" title="Hide the menu" aria-label="Hide the menu" aria-controls="sidePanel" aria-expanded="true">▶</button><b id="gtitle"></b><span class="who"><span id="me"></span> <span id="gameCode" class="dm-only" title="The players' join code for this game" hidden></span> <button id="saveLibrary" class="mini dm-only" title="Write this Create session's campaign to the library" hidden>Save to library</button> <button id="leave" class="mini">Leave</button></span></header>
     <!-- this screen's own settings, kept in this browser only (ui-settings.js) -->
     <details id="settingsBox">
       <summary>Settings</summary>
@@ -647,6 +679,7 @@
 <script src="campaign-theme.js"></script>
 <script src="/engine/map-grid.js"></script>
 <script src="grid-style.js"></script>
+<script src="dashboard.js"></script>
 <script src="app.js"></script>
 <script src="map-tab-mode.js"></script>
 <script src="ui-navigation.js"></script>

@@ -180,7 +180,7 @@ Off unless the server has `OLLAMA_URL`; see [the local AI walkthrough](local-ai-
 
 | type | To | Body | When |
 |---|---|---|---|
-| `hello` | the new screen (and every screen after a backup restore) | `you:{name, connection}`, `catalog` (`catalogFor`), `state` (`viewFor` plus `chat` from `chatHistory`) | on connect; after `POST /api/v1/game/backups/{id}/restore` |
+| `hello` | the new screen (and every screen after a backup restore) | `you:{name, connection}`, `game:{id, name, mode}` (and `joinCode`, the DM's screen only), `catalog` (`catalogFor`), `state` (`viewFor` plus `chat` from `chatHistory`) | on connect; after `POST /api/v1/game/backups/{id}/restore` |
 | `refused` | the screen that asked to connect, then the stream is closed | `code` (`JOIN_CODE`, `DM_KEY`, `AUTHORING`), `message` | a player without the running game's join code, a DM without its DM key, a player of an authoring game |
 | `gameChanged` | every screen, then every stream is closed | `game:{id, title}` | the server left this game for another (Start or Resume on the DM dashboard) |
 | `state` | every screen, each its own view | `state`: `viewFor(c)` | after most actions |

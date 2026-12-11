@@ -4209,7 +4209,7 @@ function route(req, res, url, p) {
     // which only this screen is told and which it sends back with its hero choice
     const maps = visionMaps(); explore(maps);
     const sight = sightFor(c, maps);
-    send(c, { type: "hello", you: { name: c.name, connection: c.id, dm: c.dm, ...(req.dmKeyWait ? { dmKeyWait: req.dmKeyWait } : {}) }, catalog: catalogFor(c), state: { ...viewFor(c, sight), chat: chatHistory(c, sight) } });
+    send(c, { type: "hello", you: { name: c.name, connection: c.id, dm: c.dm, ...(req.dmKeyWait ? { dmKeyWait: req.dmKeyWait } : {}) }, game: helloGame(c), catalog: catalogFor(c), state: { ...viewFor(c, sight), chat: chatHistory(c, sight) } });
     clients.add(c); presence(); req.on("close", () => { clients.delete(c); presence(); }); return;
   }
   const lt = p.match(/^\/letter\/([A-Z0-9_])-(\d{1,3})\.svg$/);
@@ -4654,7 +4654,7 @@ function restoreBackup(id) {
   const maps = visionMaps(); explore(maps);
   for (const c of clients) {
     const sight = sightFor(c, maps);
-    send(c, { type: "hello", you: { name: c.name, connection: c.id }, catalog: catalogFor(c), state: { ...viewFor(c, sight), chat: chatHistory(c, sight) } });
+    send(c, { type: "hello", you: { name: c.name, connection: c.id }, game: helloGame(c), catalog: catalogFor(c), state: { ...viewFor(c, sight), chat: chatHistory(c, sight) } });
   }
   console.log("Game restored from backup " + id + " (the game before it: " + safety.id + ").");
   return [200, { restored: id, before: safety.id, warnings }];
@@ -4782,6 +4782,12 @@ function useGame(rec) {
   if (retiredConnections.size > 5000) retiredConnections.clear();
   presence();
   console.log("Now running game " + GAME_ID + " (" + TITLE + ", content " + CONTENT + ").");
+}
+// The running game as a screen is told it in its hello: id, name and mode, and the players' join code for the DM's screen
+// only. Read only: the root game's record is not made here.
+function helloGame(c) {
+  const rec = GAME_RECORD || library.games().find(g => g.id === library.ROOT_ID) || null;
+  return { id: GAME_ID, name: rec ? rec.name : TITLE, mode: rec ? rec.mode : "play", ...(c.dm && rec && rec.joinCode ? { joinCode: rec.joinCode } : {}) };
 }
 // Leaving the running game for another needs DM authority over it, whether or not anybody is connected: a table that has
 // stepped away does not lose its game. (The root game is on the deployment's rule: the passphrase, or the honor system.)
