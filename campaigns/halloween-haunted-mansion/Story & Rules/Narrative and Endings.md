@@ -86,7 +86,7 @@ Optional dialogue:
 
 ## Outcome decision
 
-Use the existing final encounter victory test, including active Undying Resilience. Confirmed total party death, failure to summon at midnight, or failure to defeat Umbraeth before dawn ends the campaign permanently. Do not impose the unapproved twelve-round countdown. Resolve the encounter outcome before any optional final clock advance.
+Use the existing final encounter victory test, including active Undying Resilience. Confirmed total party death, failure to summon at midnight, or failure to defeat Umbraeth before dawn ends the campaign permanently. Apply the approved twelve-round dawn countdown in [[Umbraeth Final Encounter]]. Resolve victory or confirmed total death before advancing the final clock; victory in round twelve before its end-of-round advance succeeds.
 
 ### Victory
 
