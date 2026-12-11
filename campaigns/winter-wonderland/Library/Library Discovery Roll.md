@@ -106,6 +106,8 @@ Established (owner-approved 2026-12-10); one shared system for all five restrict
 
 **Reading risk.** Finding, reading, studying, practicing and mastering a restricted manuscript carry no inherent penalty, curse, corruption or alignment change. Disturbing an *actively enchanted* manuscript (such as [[The Inversion of Virtue]] on first discovery) before its ward is safely released triggers one Library of Whispers event, once only, not for every later reader. The same rule covers all five restricted books unless one states a different, clearly disclosed risk.
 
+**Releasing a manuscript's ward.** Established (owner-approved 2026-12-10). Each restricted book shows an observable disturbance before it is handled. Safe release: 10 minutes out of combat, DC 12 Intelligence (Arcana), Intelligence (Religion) or Intelligence (Investigation). Success stabilizes the ward; failure triggers one Library of Whispers event. Guaranteed route: 10 minutes of [[Eldrivar]]'s instruction, then release it with no check. Handling the book without stabilizing it triggers the event. Once the event is resolved the ward is inert (unless the event left an obstacle to deal with), and rereading or sharing never triggers it again.
+
 ### Legendary reward standard
 
 | Feature | Standard |

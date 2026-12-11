@@ -32,3 +32,4 @@
 | Noctharyel, the Watcher of the Silent Firmament | [[The Grimoire of the Black Star]] |
 | Malverith, the Examiner of Broken Seals | [[The Anatomy of a Curse]] |
 | Vaeltheryn, the Witness of the Uncharted Horizon | [[The Realm Beyond the Veil]] |
+| Eryndhal, the Keeper of the Unbroken Seal | [[The Severance of Sacred Power]] |
