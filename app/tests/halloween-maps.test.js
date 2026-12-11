@@ -27,7 +27,7 @@ const kindOf = d => d.exitSealed ? "sealed" : d.darknessOnly ? "hidden" : d.secr
 const D = (cols, rows, kind, state) => ({ cols, rows, kind, state });
 // Rooms redrawn in the upgrade have their facts read from the campaign's own files rather than pinned here: the grid from
 // the lair note's size line, the doors and their kinds from the room setup, the arrival squares from room-scenes.json and,
-// for a lair, the Essence from the note's "Essence:" line (columns, rows, and "behind a hidden door" when one guards it).
+// for a lair, the Essence from the note's "Essence:" line, windows and marked terrain from its "Windows:" and "Terrain:" lines (columns, rows, and "behind a hidden door" when one guards it).
 // The entrance hall is always read this way; a lair is read this way once its note carries the Essence line, and until
 // then keeps its pinned row below. The checks below hold every room to the same rules either way.
 function fileFacts(name) {
@@ -56,8 +56,15 @@ function fileFacts(name) {
   }
   const e = essenceLine(note);
   assert.ok(e, name + ": the note gives its Essence line");
-  return { ...facts, essence: [[e.c1, e.c2], [e.r1, e.r2]], behindHidden: e.hidden };
+  // Windows and marked terrain: the note's own "Windows:" and "Terrain:" lines when it has them, otherwise the pinned row's.
+  const pinned = PINNED[name] || {}, w = note.match(/^Windows:\s*(\d+)/m);
+  const terrain = [...note.matchAll(/^Terrain:\s*(.+?),\s*column\s+(\d+(?:\.\d+)?),\s*row\s+(\d+(?:\.\d+)?)(.*)$/gm)].map(m => ({
+    label: new RegExp(m[1].replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i"), at: [+m[2], +m[3]],
+    ...(/difficult/i.test(m[4]) ? { difficult: true } : {}), ...(/hazard/i.test(m[4]) ? { hazard: true } : {}) }));
+  return { ...facts, essence: [[e.c1, e.c2], [e.r1, e.r2]], behindHidden: e.hidden,
+    windows: w ? Number(w[1]) : pinned.windows, terrain: terrain.length ? terrain : pinned.terrain };
 }
+// "Terrain: Blood Waltz, column 18, row 6" (", difficult" or ", hazard" after the row when the area is marked so)
 // "Essence: columns 4–7, rows 4–10, behind a hidden door" or "Essence: column 21, rows 17–18"
 function essenceLine(note) {
   const m = note.match(/^Essence:\s*columns?\s+(\d+)(?:\s*[–-]\s*(\d+))?,\s*rows?\s+(\d+)(?:\s*[–-]\s*(\d+))?(.*)$/m);
