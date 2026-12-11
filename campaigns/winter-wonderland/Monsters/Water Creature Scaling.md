@@ -60,7 +60,7 @@ Offense is the same as [[Spirit Creature Scaling]], [[Air Creature Scaling]], [[
 | Signature | Poisoned Affection | Crystalline Heart Pulse | Vow of Bitter Winter |
 | Second ability | Mend the Bond | Frozen Basin | Grudgebound Pursuit |
 | Main threat | Restricted approach to a companion | Slowing and frozen terrain | Marked-target pursuit |
-| Cold defense | Resistance | Immunity (proposed) | Resistance (proposed) |
+| Cold defense | Resistance | Immunity (and poison) | Resistance (proposed) |
 
 | L | Nymph HP / AC | Elemental HP / AC | Revenant HP / AC |
 |---|---|---|---|
@@ -70,7 +70,7 @@ Offense is the same as [[Spirit Creature Scaling]], [[Air Creature Scaling]], [[
 | 15 | 69 / 14 | 89 / 15 | 87 / 16 |
 | 20 | 89 / 15 | 114 / 16 | 112 / 17 |
 
-The Elemental matches the [[Wrath Elemental]]; the Revenant matches the [[Fallen Star Sentinel]], [[Molten Toy Soldier]] and [[Corrupted Nutcracker]]; the Nymph has one more HP than the [[Ember Imp]] and [[Hollow Spirit]]. The Revenant's physical blade gives an alternative to the district's cold damage (its Vow of Bitter Winter keeps both slashing and cold). Not every Water creature is immune to cold, unlike the Fire district's shared immunity: cold stays a weaker but real option against two of the three, and ordinary weapons work throughout Water unless a creature's identity calls for a narrow defense. The Elemental's and Revenant's full defenses come with MON-18 and MON-19. Full stat block so far: [[Frostbound Nymph]], established 2026-12-10.
+The Elemental matches the [[Wrath Elemental]]; the Revenant matches the [[Fallen Star Sentinel]], [[Molten Toy Soldier]] and [[Corrupted Nutcracker]]; the Nymph has one more HP than the [[Ember Imp]] and [[Hollow Spirit]]. The Revenant's physical blade gives an alternative to the district's cold damage (its Vow of Bitter Winter keeps both slashing and cold). Not every Water creature is immune to cold, unlike the Fire district's shared immunity: cold stays a weaker but real option against two of the three, and ordinary weapons work throughout Water unless a creature's identity calls for a narrow defense. The Elemental's and Revenant's full defenses come with MON-18 and MON-19. Full stat blocks so far: [[Frostbound Nymph]] and [[Frozen Heart Elemental]] (cold and poison immunity confirmed), established 2026-12-10.
 
 ## Water countermeasures
 
@@ -79,7 +79,7 @@ Unlike Earth, most Water counters are about cooperation rather than mechanical s
 | Creature | Counter | How |
 |---|---|---|
 | Frostbound Nymph | Mend the Bond | The paired companion reassures the affected hero; check-free action |
-| Frozen Heart Elemental | Clear the frozen terrain | A nearby hero uses a suitable tool or heat source; formalized with MON-18 |
+| Frozen Heart Elemental | Clear the Ice | A hero beside or inside the ice clears the whole patch with one check-free action, by hand, tool, weapon or warmth; no heat item or Fire relic needed |
 | Ice Revenant | Demonstrate solidarity | A companion approaches the marked creature and breaks the fixation; check-free action |
 
 ## Starlit Reindeer Barn map standards
