@@ -42,7 +42,7 @@ audience: dm
 
 ### 2. Reveal the map / Read aloud
 
-Show the map. Put the heroes just inside the south plank threshold, on columns 10–12, rows 17–18. The threshold is the plank path through the gap in the south fence, columns 10–13, rows 19–21. It stands open. It is not locked and does not lock behind them.
+Show the map. Put the heroes just inside the south plank threshold, on columns 10–12, rows 17–18. The threshold is the plank path through the gap in the south fence, columns 10–13, rows 19–21. It stands open. It is physically unlocked and does not lock behind them; both exterior openings remain supernaturally sealed against departure until all Monsters are cleared (step 6).
 
 > *Read aloud:* Jack-o'-lanterns line a path through twisted vines. Each lantern smiles until you pass, then turns to watch. A towering pumpkin-headed figure lifts a glowing seed from the tangled vines.
 >
@@ -81,7 +81,7 @@ Once a root is found, a hero can deal with it in two ways:
 1. **Sever it.** An adjacent hero spends an action and makes a medium Athletics or Nature check. Success severs the root. On a failure the root remains.
 2. **Attack it.** Each lantern root has AC 10 and HP 5 + H. Fire damage to roots works normally.
 
-When all three roots are severed, Pumpkin Regeneration and vine hazards are suppressed for the encounter. Fighting the Monsters directly remains possible.
+When all three roots are severed, Pumpkin Regeneration (including Undying Harvest) and the environmental The Patch Grows vine hazard are suppressed for the encounter. Independent monster abilities remain available. Fighting the Monsters directly remains possible.
 
 ### 5. Combat
 
@@ -106,7 +106,7 @@ Award one Essence of Harvest per successful committed group roll. Resolve contai
 
 ### 7. Clue and return
 
-- **Clue:** an appropriate prop may deliver the next ordered clue only upon a new highest unique bottled milestone. Use the west crate (columns 3–4, rows 14–16), reached from column 4, row 16. No premature guest identities or storyline revelations.
+- **Clue:** an appropriate prop may deliver the next ordered clue only upon a new highest unique bottled milestone. Use the west crate (columns 3–4, rows 14–16), reached from a legal adjacent square, such as column 5, row 16 if clear. No premature guest identities or storyline revelations.
 - **Exit:** the harvest arch (columns 10–13, rows 1–4) opens to the hall. It stays sealed until every Monster falls (step 6).
 
 Return to [[00 Start]].
@@ -117,6 +117,122 @@ Return to [[00 Start]].
 - **Repeat visits:** roll fresh D4 quantities. A repeated twist effect advances to the next distinct effect, wrapping. Familiar trap checks have advantage. Monsters remember the heroes and props rearrange. No extra attacks or automatic elite minions.
 - **Repeat-only hard trap — Bursting Jack-o'-Lantern:** add one telegraphed hard trap at a carved pumpkin that is not the effigy: use the west giant jack-o'-lantern (columns 3–4, rows 10–12). Dexterity save DC 14 + floor(L/2); H d10 fire damage, half on a success; once. No extra monsters.
 - Follow [[Dungeon Master's Guide]] for death, reunion and clock.
+
+## Expanded gameplay guidance
+
+### Arrival and earned hints
+
+> The Devil's Die settles on nineteen. Orange light spills through the carved pumpkin's eyes. Roots seem to move beneath the doorway. Alistair steps back. “Every harvest begins with a seed, honored guests. Unfortunately, not everything that grows deserves to be cultivated.”
+
+Within the existing trust-dependent hint allowance: “The fruit is not always the source of its strength” (roots); “A harvest cannot survive forever without its roots” (puzzle); “Fire and dry vegetation are rarely good companions” (fire vulnerability); “Not every pumpkin is meant to be carved” (Essence or repeat trap, as appropriate); or “The ground itself may become your enemy” (active vine hazards). No extra hints.
+
+> *Optional expanded arrival:* Six enormous jack-o'-lanterns illuminate tangled vines inside a wooden fence. Their smiles seem to follow you. A ragged scarecrow stands motionless beneath the harvest moon. Three root clusters glow faintly. A pumpkin-headed figure rises from the clearing, its body twisting like living vines.
+
+Use the original softer narration when appropriate. Do not reveal the Essence's location or the roots' function before examination. Only rolled Monsters act. Allow exploration and preparation; roll initiative when hostilities begin.
+
+### Optional environmental investigations
+
+Easy DC = 10 + floor(L/4); medium = 12 + floor(L/3); hard = 14 + floor(L/2). Describe obvious features freely. Failed optional checks give no additional information, not damage, hostility or new creatures. Do not duplicate established discovery or release checks.
+
+| Feature | Optional check | Discovery |
+|---|---|---|
+| Glowing roots | Existing medium Nature or Investigation | Identify root sustaining a lantern. |
+| Giant pumpkins | Nature, easy | Supernatural illumination. |
+| Scarecrow | Investigation, easy | Inert scenery, except active effigy. |
+| Platform | Perception, easy | Stair access and elevated position. |
+| Harvest arch | Arcana, easy | Supernatural doorway and illumination. |
+| West pallet | Investigation, easy | Ordinary wooden cover. |
+| West crate | Investigation, easy | Harvest supplies; no premature clue. |
+| Barrels | Investigation, easy | Ordinary storage. |
+| Pumpkin heaps | Nature, easy | Inert pumpkins. |
+| Ground vines | Survival, easy | Navigable clearing routes. |
+| Inner southeast pumpkin | Investigation, easy | Unusual rind, not automatic Essence release. |
+| Monster | Nature or Arcana, medium | Applicable Plant traits and weaknesses. |
+
+### Extinguish the Harvest
+
+| Narrative identity | Existing root square | Associated giant pumpkin |
+|---|---|---|
+| Root of Growth | C6 R8 | Northwest C3–4 R4–5 |
+| Root of Vitality | C14 R7 | Northeast C19–20 R4–5, via platform |
+| Root of Renewal | C17 R12 | Inner southeast C14–15 R12–14 |
+
+Names are atmospheric; all three retain identical mechanics. Only these three of six giant pumpkins have puzzle roots. Use existing medium Nature or Investigation to identify each root; failed checks leave it unidentified, with legitimate retries permitted. After identification, adjacent hero spends action and medium Athletics or Nature to sever it, or targets it with legal attacks (AC 10, HP 5 + H). Failure leaves root intact; track each root's HP independently. Fire damage works normally against roots, not doubled by Monster vulnerability. Any order; no extra reward or partial suppression.
+
+> The final glowing root breaks. Orange light escapes from the soil. The vines become motionless and the Monsters recoil, their carved faces still glowing.
+
+All three severed suppress Pumpkin Regeneration and L19 Undying Harvest, cancel pending and active The Patch Grows zones and end restraint caused by that environmental hazard. Independent L7 Vine Entangle, L13 Seedling Servant, L18 Rootwalk, other Monster abilities, Rotting Patch and Carving Night remain available when applicable. Preserve existing configured illumination; only root glow fades narratively. No root repair during encounter, automatic defeat, mandatory puzzle completion or extra damage.
+
+### Patch locations and lighting
+
+Six giant pumpkins: northwest and northeast feed designated roots; inner southeast is Essence objective beside third root; west is repeat-trap location; southwest and far southeast are atmospheric lights. The scarecrow is scenery and active Carving Night effigy only when rolled. West pallet/crate provide low cover and earned clue; platform is an elevated combat position; clearing is the main battlefield. South threshold is entry; north arch is designated return and alternate matching-group entry where accessible. No new tunnels, upper room, treasure tables or automatic pumpkin explosions.
+
+Existing dim ambient and seven fixed lights (six giant pumpkins and harvest arch) use 15-ft bright / 45-ft dim ranges. Apply sight barriers and table lighting conventions. Root destruction does not change light radii. No extra illumination penalty, spreading fire or damage from merely approaching pumpkins.
+
+### Nonverbal roleplay
+
+The Monster understands Common but cannot speak. It turns its carved face toward greetings, extends vines toward examined roots, grimaces as heroes approach roots, recoils at severing, withdraws from fire, tilts its head at scarecrow inspection, protects the Essence pumpkin through legal actions and flickers when an effigy is destroyed. Optional medium Insight or Nature recognizes protective instincts. No invented speech, telepathy, surrender, free attacks, extra rewards or premature storyline revelations.
+
+### Combat and staging
+
+Use [[Pumpkin-Headed Monster]]: Medium Plant, HP = 17 + 10L, AC = 12 + floor(L/3), attack = 3 + H, DC = 10 + floor(L/2), Claw = (1 + floor(L/4))d8 + H slashing, reach 5 ft., speed 30 ft., darkvision 60 ft. One attack L1–4, two L5–10, three L11–20; special actions replace Attack action. Shared Tricks after scaling; full individual HP. Fire vulnerability, poison damage immunity and charmed/frightened/poisoned condition immunity. L10 adds necrotic immunity and nonmagical weapon resistance. No inherent cold resistance, radiant vulnerability or Undead/Construct/Fiend classification.
+
+Use existing staging anchors C11 R9, C13 R12, C14 R9 and C8 R12, adjusting to nearby distinct legal squares if scenery obstructs. Additional rolled Monsters use accessible clearing squares, preserving root access, arrival routes and objective paths. Expand arrival positions as needed without overlap. If exceptionally crowded, stage remaining rolled creatures as legal space opens, retaining full quantities and HP, no free attacks or turns and no victory while any remain to enter. Printed scarecrow and pumpkins never add combatants.
+
+Contest roots and Essence with ordinary actions, reposition away from fire, use eligible area abilities against clusters and pressure isolated active threats. Do not automatically target unconscious heroes. Giant pumpkins/barrels block sight and movement; low obstacles grant applicable cover, not automatic total cover. Thin vines are ordinary terrain unless twist specifies otherwise. Preserve central bypasses. Platform C16–18 R4–6 reached via stairs C16–17 R7–8 from foot C16–17 R9. Normal movement, sight, range and cover; no automatic elevation advantage, extra upper room or encounter.
+
+### Unlocked abilities and counterplay
+
+- L1 Claw and Cursed Harvest as above.
+- L2 Pumpkin Bomb action, 10-ft radius within 30 ft., Dexterity save H d6 fire half on success; one activation across Monsters per round. No separate impact damage or automatic spreading fire. Apply normal damage rules to eligible creatures under profile targeting.
+- L3 Fearful Gaze action, visible enemy within 30 ft., Wisdom save or frightened until end of next turn; success grants encounter immunity. Narrate glowing carved eyes. No paralysis or extra psychic damage.
+- L5 Multiattack.
+- L6 Pumpkin Regeneration heals L HP at start of turn while at least 1 HP remains; fire damage since previous turn suppresses next regeneration, all roots severed suppresses for encounter. Track per Monster and cap at maximum HP. At L19 Undying Harvest increases healing to 2L with same restrictions; cannot resurrect at 0 HP.
+- L7 Vine Entangle action recharge 5–6 (4–6 at L20), 10-ft radius within 30 ft., Strength save or restrained until end of next turn; target or adjacent ally may spend action making scaled Strength check to escape. One active zone across Monsters. Track independently from environmental vines; no automatic difficult terrain, additional damage, suffocation or creatures. Overlapping restraint does not stack penalties; track durations and applicable escape independently.
+- L9 Rotten Aura: enemy starting within 5 ft. Constitution save or poisoned until start of next turn; one save per turn across Monsters.
+- L10 Hardened Rind adds necrotic immunity and nonmagical weapon resistance; L11 Greater Multiattack.
+- L13 Seedling Servant action once per encounter, summon one vine ally using normal summoned-ally stats, one active across encounter, no recursion or Essence. Printed vegetation otherwise inert.
+- L14 Lantern Flare action recharge 6, enemies within 15 ft. Constitution save H d8 fire and blinded until end of next turn on failure, half/no blindness on success; one activation across Monsters per round. No persistent blindness, ignited clothing or extra environmental damage.
+- L15 Harvest Reaper action once per encounter, 15-ft radius within 30 ft., Dexterity save 2H d10 slashing half on success; one activation across Monsters per round. Narrate vines sweeping outward; instantaneous, no ongoing bleeding or permanent geometry changes.
+- L17 Legendary Resistance once/day, twice L20.
+- L18 Rootwalk once per round move half speed through accessible vegetation without opportunity attacks. Respect difficult terrain and solid fences, heaps, giant pumpkins, barrels and other barriers. No teleportation or free attack.
+- L19 Undying Harvest improves regeneration only; L20 King of the Pumpkin Patch improves Vine Entangle recharge and Legendary Resistance only.
+
+### Existing D6 twists
+
+**1–2, Rotting Patch:** Mark C10–12 R13–16 and C10–11 R11–12, accessible floor only, excluding solid scenery. Normal difficult terrain and disadvantage on smell-dependent Perception within area. Preserve bypasses. No poison damage, disease, exhaustion or automatic poisoned condition. Root completion does not remove rot.
+
+**3–4, Carving Night:** Use scarecrow carved head C10 R7, reached from C10 R8 if clear. Select one participating hero and record; describe carved face taking their likeness. Object AC 10, HP 10. Selected hero at start of turn makes scaled Wisdom save (DC 10 + floor(L/2)); failure imposes disadvantage on next save against Pumpkin Monster abilities before end of that turn. Destroying effigy ends curse and unused disadvantage. No direct damage to linked hero when effigy is struck; no stacking, additional effigies or penalty to campaign dice. Separate from roots, Essence pumpkin and repeat trap.
+
+**5–6, The Patch Grows:** Initiative 20 mark one empty accessible 5-ft square in C7–15 R7–16; describe roots gathering. Next initiative 20 activate; creatures occupying square make scaled Strength save (DC 10 + floor(L/2)) or restrained until end of next turn. Square remains difficult terrain for two rounds, expiring after two further initiative-20 counts. Later entry costs movement but does not trigger repeated restraint saves. One environmental zone at a time; after expiry may mark another at a subsequent initiative 20. All roots severed cancels pending/active zone, associated restraint and future activations. Separate from L7 Vine Entangle. No added creatures or damage.
+
+Distinct twists coexist; identical effects apply once. Environmental twists do not unlock level-gated abilities.
+
+### Essence and completion
+
+> On examination, one enormous pumpkin pulses with unusual light. Its rind is thick; something dark moves behind its carved face.
+
+Do not single out this pumpkin before investigation. Beside inner southeast giant pumpkin C14–15 R12–14 (e.g. accessible C13 R13), spend existing action and medium Athletics or Nature to carve it open. Failure leaves rind intact; retry permitted. No additional riddle or root-puzzle requirement.
+
+> The rind gives way, revealing one black pumpkin seed glowing faintly orange. This is the Essence of Harvest.
+
+Release before, during or after combat. All rolled Monsters and applicable active summoned enemies cleared and Essence released for successful reward. One Essence per successful committed group roll. At reunion preserve DC 15 Wisdom containment or voluntary absorption, critical hits deal one additional damage die, orange skin tint and pumpkin-spice scent. Follow authoritative [[Essence]]. For single-die attacks apply one additional applicable die after normal critical-hit dice (e.g. d8 weapon crit = 3d8 plus applicable modifiers); do not multiply flat modifiers or introduce another critical multiplier. Flag mixed-die selection for campaign-wide consistency review, without independently rebalancing Essence.
+
+> *On final defeat:* The last Monster unravels into motionless vines. Its carved eyes fade. The surrounding pumpkins stop turning. Boards covering the northern harvest arch shift aside, revealing the familiar entrance hall.
+
+Regeneration cannot return a Monster from 0 HP. Reveal next earned ordered clue at west crate C3–4 R14–16 only on new highest unique bottled milestone, reached from legal adjacent floor (e.g. C5 R16 if clear, not overlapping crate). No extra check or root requirement. Use reunion fallback if milestone confirmed after return. Both exterior openings remain supernaturally sealed until clear; preserve existing early-departure return positions, alternate group entry and DM override. North arch is designated return.
+
+> *Alistair on return:* “A harvest is usually the reward for patience and careful preparation, honored guests. One must simply remember to consider what has been planted.”
+
+Resolve Essence, candy, clues, advancement, resurrection and eligible rests in established reunion order; close shared expedition round once.
+
+### Repeat presentation
+
+> The harvest arch glows again. Several loose pumpkins have changed places. The carved faces turn toward you as the roots begin moving beneath the soil. The corrupted harvest has returned.
+
+Rearrange eligible movable props and rolled tokens only; record locations, preserve fixed artwork, roots, giant pumpkins, platform, Essence and clue. Retain fresh quantities, familiar-trap advantage and distinct twist substitution.
+
+**The Rotten Harvest** is the thematic name for existing repeat-only Bursting Jack-o'-Lantern, not another trap. West giant pumpkin C3–4 R10–12, distinct from effigy and Essence. Before reveal designate one legal accessible adjacent armed square (e.g. C5 R11 if clear); telegraph rattling, orange smoke and cracking rind. First hero entering armed square makes hard Dexterity save (DC 14 + floor(L/2)), H d10 fire half on success. One activation per visit, no additional area damage, spreading fire or new Monsters. Ordinary detection, bypass and legitimate disarming allowed; preserve familiar-trap advantage and safe objective access.
 
 ## Map — tactical staging
 
