@@ -162,6 +162,43 @@ Roll initiative when hostilities begin. The rolled Dolls stand where you assigne
 - **Tea party twist only:** the seats are the upright chair (column 12, row 11) and the squares beside the table at column 9, row 11; column 12, row 12; and column 11, row 13. Once per hero, spending an action sitting grants immunity to targeted Doll attacks until the start of the hero's next turn, ending early if the hero attacks. Then the hero makes a scaled Strength save or is restrained until the end of their next turn.
 - **Strings twist only:** on initiative 20, one hero makes a scaled Wisdom save or moves 10 ft. along safe accessible ground. No forced hazards.
 
+#### The puppet show: roleplay and tactics
+
+The profile does not specify languages or telepathy. Present the following as eerie room whispers, creaking mechanisms or expressive gestures, not a new communication ability. Give individual rolled Dolls distinct theatrical mannerisms: a hostess gestures toward the tea table; a watcher stares from the landing; a collector points toward the cabinet; a broken toy tilts its head. These are personalities, not separate stat blocks.
+
+| Hero action | Atmospheric response |
+|---|---|
+| Greets the dolls | “A new toy for the collection.” |
+| Examines the threads | “Don't touch our strings.” |
+| Approaches the music box | A doll turns sharply toward the sideboard. |
+| Refuses tea | “But we set a place for you.” |
+| Destroys a vessel | Nearby dolls turn their heads toward the broken porcelain. |
+| Severs the final thread | “Who will make us dance now?” |
+
+Optional medium Wisdom (Insight) recognizes manipulative behavior; easy Charisma (Performance) imitates the dolls' theatrical gestures; medium Intelligence (Religion) identifies the undead nature. No automatic surrender, stun, advantage, free attacks or early guest identities.
+
+Use [[Haunted Doll]]: HP = 8 + 7L, AC = 14 + floor(L/3), attack = 3 + H, DC = 11 + floor(L/2), Spectral Hand = (1 + floor(L/4))d6 + H necrotic, melee reach 5 ft. Small undead, speed 25 ft., darkvision 60 ft. One attack L1–4, two L5–10, three L11–20; special actions replace Attack action. Apply shared Tricks after scaling; each rolled Doll has full HP. Use the landing, chair cover and cabinet's broken sight lines to maneuver, without moving through solid obstacles. Contest the music box and thread points using legal actions only. For merged quantities beyond four, place remaining Dolls and required vessels at distinct accessible squares, maintaining paths to objectives. Record exact positions before revealing the map; do not add enemies from scenery or reduce quantities.
+
+Radiant vulnerability and doubled holy-water damage apply from L1 (do not multiply the same vulnerability twice). Charmed, exhaustion, frightened and poisoned condition immunity at L1; cold resistance L5, necrotic resistance L6, poison damage resistance L8, Magic Resistance L10, paralysis immunity L12. No unlisted damage immunity.
+
+- L2 Don't Blink: reaction when a hero within 30 ft. ends their turn unable to see the Doll; move 10 ft. without opportunity attacks. Adjudicate sight openly; looking away narratively does not automatically trigger it. Respect reaction limits.
+- L3 Pull the Strings: visible hero within 30 ft., scaled Wisdom save or move up to 10 ft. along safe accessible ground. One forced movement per hero per round; track together with Strings twist to avoid repeated forced movement. At L20 up to two heroes, separate saves. No forced hazards.
+- L6 Evil Presence: enemies starting within 10 ft. make scaled Wisdom save or frightened until start of next turn; one save per turn across Dolls, success grants encounter immunity.
+- L7 Soulbound: use existing vessel and tether guidance above.
+- L9 Curse of the Doll: action recharge 5–6, visible target within 30 ft., Charisma save; H d6 psychic and disadvantage on next attack before end of next turn on failure, half damage/no curse on success; nonstacking.
+- L13 Dollmaker's Workshop: once per encounter animate one unattended non-vessel toy with existing summoned-ally statistics; one active summoned ally across encounter, no recursive summon or Essence.
+- L14 Mirror Marionette: visible hero within 30 ft., Charisma save or disadvantage on next attack and no reactions until end of next turn. An ally within reach can spend an action severing strings; nonstacking.
+- L15 Puppet Possession: action recharge 6, humanoid within 5 ft., Charisma save. On failure control movement and one ordinary melee attack (scaled attack, H d6 bludgeoning) on the hero's next turn only. No resource expenditure or intentional self-harm. Explain the limits and keep the player involved in resolving their turn. Ends at end of that turn, adjacent ally action severing strings, or remove curse. One active possession across encounter; target immune after successful save or effect ends. This is not the Ghost's one-minute Possession.
+- L17 Legendary Resistance once per day, twice at L20; L18 Strings Unseen once per round move up to speed without opportunity attacks, no attack; L19 Living Dollhouse once per encounter places up to three temporary 5-ft wall segments within 30 ft., AC 12 HP 15, lasting three rounds, never occupying creature squares and leaving accessible routes. Separate from environmental toy-wall twist. L20 retains two Soulbound transfers if vessels remain; no additional uses beyond profile.
+
+#### Existing twists
+
+- **1–2, Dollhouse:** Toy walls rise into place like miniature stage scenery. Mark up to three existing segments (C9–10 R7, C14 R12–13, C6–7 R14), AC 12 HP 15. Leave an accessible route from entry to table and do not place over creatures. Heroes can detour or destroy them. No extra damage or automatic capture.
+- **3–4, Tea Party:** Cups rattle and a chair beckons. Use the existing once-per-hero protection and subsequent Strength save described above.
+- **5–6, Strings:** On initiative 20, describe threads pulling taut above one hero. Resolve the existing scaled Wisdom save or 10-ft movement along safe accessible ground. Never force entry into a known damaging hazard, solid obstacle or inaccessible square. If no safe route is available, do not force movement. No additional attack or damage.
+
+Track distinct twists separately; identical effects apply once. No twist unlocks a higher-level monster ability.
+
 ### 6. Defeat and Essence of Madness
 
 The Essence is trapped in the porcelain teapot on the tea table, column 11, row 11. Inside is a cracked porcelain heart containing a tiny moving marionette.
@@ -172,6 +209,16 @@ The Essence is trapped in the porcelain teapot on the tea table, column 11, row 
 
 Award one Essence of Madness per successful committed group roll. Resolve containment at reunion (see [[Essence]]).
 
+#### Discover the porcelain heart
+
+> The teapot lid rattles. Thin threads hold it shut despite the movement within. Through a crack in the porcelain, you glimpse a tiny marionette moving inside a fractured heart.
+
+From a legal adjacent interaction square, spend the existing action and make the medium Sleight of Hand or Arcana release check. Failure leaves the lid bound; retry permitted. Cutting the shared tether does not substitute for this separate lid interaction.
+
+> *On release:* The last thread parts. Inside rests a cracked porcelain heart containing a tiny moving marionette. For a moment its motions seem to mirror your own. This is the Essence of Madness.
+
+Release before, during or after combat is permitted; require all rolled Dolls cleared including valid Soulbound transfers, applicable surviving summoned enemies, and Essence released before successful reward. One Essence per successful committed group roll, not per vessel or monster. At reunion retain DC 15 Wisdom containment or voluntary absorption, psychic damage resistance and eyes occasionally shifting unnaturally. Resistance does not grant immunity to frightened or charmed.
+
 ### 7. Clue and return
 
 - **Clue:** an appropriate prop may deliver the next ordered clue only upon a new highest unique bottled milestone. Use the east cabinet: the hero finds it from column 17, row 12. No premature guest identities or storyline revelations.
@@ -179,12 +226,28 @@ Award one Essence of Madness per successful committed group roll. Resolve contai
 
 Return to [[00 Start]].
 
+> *On final defeat:* The final porcelain body falls silent. The tea cups stop rattling and the threads fade into darkness. The miniature front door opens onto the familiar entrance hall. Behind you, the upright chair creaks as though someone has taken your place.
+
+The closing movement is atmospheric, not another active enemy. Deliver only the earned ordered clue at the east cabinet from C17 R12; no extra mandatory check. Use existing reunion fallback if the milestone is confirmed after return.
+
+> *Alistair on return:* “There is a difference between holding the strings and believing you hold them, honored guests. I would remember that.”
+
+Resolve Essence, candy, ordered clues, advancement, resurrection and eligible rests in established reunion order; close the shared expedition round once.
+
 ### 8. Repeat and simultaneous rolls
 
 - **Matching rolls:** sum matching destinations. Each group rolls D6; identical twist effects apply once.
 - **Repeat visits:** roll fresh D4 quantities. A repeated twist effect advances to the next distinct effect, wrapping. Familiar trap checks have advantage. Monsters remember the heroes and props rearrange. No extra attacks or automatic elite minions.
 - **Repeat-only hard trap — Marionette's Snare:** add one telegraphed hard trap. Descending threads fall over the south half of the rug, away from the door (columns 9–12, rows 12–14). Dexterity save DC 14 + floor(L/2); H d10 piercing damage and restrained until the end of the hero's next turn on a failure, half damage on a success; once.
 - Follow [[Dungeon Master's Guide]] for death, reunion and clock.
+
+#### Repeat presentation
+
+> The dolls seem to have changed places. A porcelain cup turns slowly upon its saucer. Above the rug, fine threads descend through the violet light.
+
+Rearrange movable props and vessel tokens on accessible squares, record positions and update clues before revealing the map. Preserve permanent artwork, geometry, fixed objectives, fresh quantities, familiar-trap advantage and distinct twist substitution.
+
+**Marionette's Snare:** existing repeat-only hazard across the southern rug, C9–12 R12–14. Telegraph descending threads and taut strands before entry. Only the first hero entering an accessible square of the armed region triggers the single hard Dexterity save (DC 14 + floor(L/2)); H d10 piercing and restrained until end of their next turn on failure, half damage and no restraint on success. One activation across the entire region; solid table squares remain inaccessible. Heroes can bypass the marked area. No additional repeat hazard.
 
 ## Map — tactical staging
 
