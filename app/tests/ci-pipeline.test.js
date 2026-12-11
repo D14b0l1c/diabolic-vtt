@@ -118,16 +118,18 @@ test("workflows call only scripts that exist, and CI runs the documented local c
     for (const [, wf] of text.matchAll(/uses: \.\/(\.github\/workflows\/[\w.-]+)/g)) assert.ok(fs.existsSync(path.join(ROOT, wf)), `${f}: ${wf} exists`);
   }
   const ci = readText(path.join(WORKFLOWS, "ci.yml"));
-  // required: Node 22 and 24, Python 3.11 to 3.14 on Linux and 3.14 on Windows; allowed to fail: Node 26, Python 3.15
-  assert.match(ci, /node: \["22", "24"\]\n {8}experimental: \[false\]\n {8}include:\n {10}- node: "26"\n {12}experimental: true\n/);
+  // required: Node 22, 24 and 26, Python 3.11 to 3.14 on Linux and 3.14 on Windows; allowed to fail: Python 3.15
+  assert.match(ci, /node: \["22", "24", "26"\]\n/);
+  assert.doesNotMatch(ci, /- node: /, "every Node version is required: none is added as an allowed-to-fail entry");
   assert.match(ci, /python: \["3\.11", "3\.12", "3\.13", "3\.14"\]\n {8}experimental: \[false\]\n/);
   assert.match(ci, /- os: windows-latest\n {12}python: "3\.14"\n {12}experimental: false\n/);
   assert.match(ci, /- os: ubuntu-latest\n {12}python: "3\.15"\n {12}experimental: true\n/);
-  assert.equal((ci.match(/continue-on-error: \$\{\{ matrix\.experimental \}\}/g) || []).length, 2, "only the experimental entries may fail");
+  assert.equal((ci.match(/continue-on-error: \$\{\{ matrix\.experimental \}\}/g) || []).length, 1, "only the experimental Python entry may fail");
   assert.doesNotMatch(ci, /continue-on-error: true/);
   assert.match(ci, /run: node --test app\/tests\/\*\.test\.js$/m);
   assert.match(ci, /run: python -I -m unittest discover -s tools\/tests -v$/m);
   assert.match(ci, /docker build .* app$/m);
+  assert.match(ci, /node-version: "26"\n {6}- name: Build the image/, "the container job uses the image's Node line");
   assert.match(ci, /tools\/ci\/smoke-health\.js --url /);
   assert.match(ci, /^ {2}pull_request:$/m);
   assert.match(ci, /^ {2}push:\n {4}branches: \[main\]$/m);
@@ -143,4 +145,7 @@ test("dependabot watches the base image and the workflow actions, weekly and gro
   assert.equal((text.match(/interval: weekly/g) || []).length, 2);
   assert.equal((text.match(/groups:/g) || []).length, 2);
   assert.doesNotMatch(text, /package-ecosystem: npm/, "no npm dependencies to watch");
+  // a new Node major is a reviewed upgrade, never an automatic one; patch, minor and digest updates still come
+  assert.match(text, /package-ecosystem: docker\n(?: {4}.*\n)*? {4}ignore:\n {6}- dependency-name: node\n {8}update-types: \["version-update:semver-major"\]\n/);
+  assert.doesNotMatch(text, /semver-(minor|patch)/);
 });
