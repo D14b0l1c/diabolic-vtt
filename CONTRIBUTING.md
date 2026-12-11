@@ -41,7 +41,7 @@ Prefer reusable configuration and general-purpose mechanics rather than campaign
 
 ## Verification
 
-Run the full regression suite from the repository root with a supported Node version (22 or 24; 26 is being validated):
+Run the full regression suite from the repository root with a supported Node version (22, 24 or 26; the image runs Node 26):
 
 ```sh
 node --test app/tests/*.test.js
@@ -53,15 +53,15 @@ While working, run the tests for the area you changed (for example `node --test 
 
 Every pull request and every push to main runs `.github/workflows/ci.yml`. A pull request is ready to merge only when every required job is green:
 
-- Node 22 and Node 24: the regression suite, then the startup smoke test.
+- Node 22, 24 and 26: the regression suite, then the startup smoke test.
 - Python 3.11, 3.12, 3.13 and 3.14 on Linux, and 3.14 on Windows: the publication tool tests.
-- The container build and smoke test.
+- The container build and smoke test (on Node 26, the image's runtime).
 
-Node 26 and Python 3.15 also run, marked "allowed to fail": their results are shown but do not block a merge. Documentation-only changes run the same jobs, because some regression tests read the documents (the changelog, the release steps and the links between them). Each job runs a command you can run yourself from the repository root, so a local run gives the same result:
+Python 3.15 also runs, marked "allowed to fail": its result is shown but does not block a merge. Documentation-only changes run the same jobs, because some regression tests read the documents (the changelog, the release steps and the links between them). Each job runs a command you can run yourself from the repository root, so a local run gives the same result:
 
 | CI job | Local command |
 |---|---|
-| Node 22 and 24 tests (Node 26 runs too, allowed to fail until the Node 26 upgrade) | `node --test app/tests/*.test.js` |
+| Node 22, 24 and 26 tests | `node --test app/tests/*.test.js` |
 | Startup smoke test (no container) | `node tools/ci/smoke-health.js --server` |
 | Publication tool tests (Python 3.11 to 3.14 on Linux and 3.14 on Windows; 3.15 runs too, allowed to fail) | `python -I -m unittest discover -s tools/tests -v` |
 | Container build and smoke test | `docker build -t diabolic-vtt:local-check app`, run it on a spare port with a throwaway volume, then `node tools/ci/smoke-health.js --url http://127.0.0.1:<port>` |

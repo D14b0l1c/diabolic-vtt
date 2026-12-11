@@ -20,6 +20,7 @@ Changes on `main` that are not yet in a release. The application version on `mai
 
 ### Changed
 
+- **Node 26 LTS.** The image runs on `node:26.15.0-alpine3.25`, pinned by its digest (before: `node:22-alpine`). CI now requires the Node suite on Node 22, 24 and 26, and the container job uses Node 26. Dependabot still proposes patch, minor and digest updates of the base image but no longer a new Node major, which is a reviewed upgrade. See [docs/upgrade-guide.md](docs/upgrade-guide.md).
 - A server started from source without `APP_VERSION` reports the version in `app/package.json` (for example `0.5.0-dev`) instead of `dev`.
 - `info.version` in `app/openapi.json` is `1.0.0` instead of `1`. API v1 routes and the `"api":"1"` field are unchanged.
 - A server started with an `APP_VERSION` that contradicts `app/package.json` still starts, warns on the console and reports the `app/package.json` version.

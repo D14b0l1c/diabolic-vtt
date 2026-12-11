@@ -547,7 +547,7 @@ Campaign templates are kept apart from game instances ([DM dashboard](dm-dashboa
 
 Targets, test suites and the first measured baselines are in the [system acceptance plan](system-acceptance-plan.md); its findings are open until fixed or accepted.
 
-- [ ] All automated regression tests run. Continuous integration (`.github/workflows/ci.yml`) runs the Node suite on Node 22 and 24 (and 26, not yet required), the publication tool tests and a container startup smoke test on every pull request, and `.github/workflows/release.yml` verifies a release tag; see [CONTRIBUTING.md](../CONTRIBUTING.md#continuous-integration).
+- [ ] All automated regression tests run. Continuous integration (`.github/workflows/ci.yml`) runs the Node suite on Node 22, 24 and 26 (all required), the publication tool tests and a container startup smoke test on every pull request, and `.github/workflows/release.yml` verifies a release tag; see [CONTRIBUTING.md](../CONTRIBUTING.md#continuous-integration).
 - [ ] All test failures are resolved.
 - [ ] Performance and stability testing is complete.
 - [ ] Browser and mobile compatibility testing is complete.
