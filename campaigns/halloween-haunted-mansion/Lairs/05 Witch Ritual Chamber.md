@@ -182,13 +182,13 @@ Use [[Witch]]: HP = 10 + 8L; AC = 11 + floor(L/3); attack bonus = 3 + H; spell s
 
 | L | Maximum spell level | Leveled uses per Witch |
 |---|---|---|
-| 1–2 | 1 | 2 |
-| 3–4 | 2 | 3 |
-| 5–6 | 3 | 4 |
-| 7–8 | 4 | 4 |
-| 9–12 | 5 | 5 |
-| 13–16 | 5 | 6 |
-| 17–20 | 5 | 7 |
+| L1–2 | 1 | 2 |
+| L3–4 | 2 | 3 |
+| L5–6 | 3 | 4 |
+| L7–8 | 4 | 4 |
+| L9–12 | 5 | 5 |
+| L13–16 | 5 | 6 |
+| L17–20 | 5 | 7 |
 
 Track a separate remaining-use counter and concentration effect for each Witch. Both the spell's unlock and maximum spell level must be satisfied. Cantrips and non-spell abilities do not spend leveled uses. All leveled casts including reactions spend one use, at base level only. No bonus-action spell in addition to another leveled spell. Use the profile's 2014 spell rules, scaled attack/DC, damage caps (H d10 per affected creature per turn, 2H d10 for applicable once-per-encounter major effects, or smaller original dice), explicit Hex rule and nonstacking same-name zones. Only one active hard-control spell or ability across the encounter; no second until it ends. Save-based ongoing control lasts at most one minute with repeat saves at the end of each target's turn, including Polymorph and Dominate Person. Preserve the Polymorph beast CR 1 maximum and other profile restrictions. At most one Counterspell across all Witches per round. No instant death or unapproved spells.
 

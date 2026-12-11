@@ -175,10 +175,10 @@ Only with the Hourglass twist, start at ten glowing grains when combat begins; r
 | Grains remaining | Optional narration |
 |---|---|
 | 10 | Ten glowing grains hang within the glass. |
-| 8–9 | Each falling grain seems to whisper a name. |
-| 6–7 | “Time moves quickly.” |
-| 4–5 | Shadows lengthen across the dial. |
-| 2–3 | Voices become increasingly quiet. |
+| 8 or 9 | Each falling grain seems to whisper a name. |
+| 6 or 7 | “Time moves quickly.” |
+| 4 or 5 | Shadows lengthen across the dial. |
+| 2 or 3 | Voices become increasingly quiet. |
 | 1 | “One final moment remains.” |
 | 0 | The last grain falls; resolve expiration once. |
 

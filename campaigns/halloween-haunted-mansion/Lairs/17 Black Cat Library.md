@@ -171,10 +171,10 @@ Use separate aisles, pursue isolated active threats, contest assembly desk throu
 
 | Locked level | Base returns per Cat | Selected twist Cat |
 |---|---|---|
-| 1–4 | 0 | 1 |
-| 5–10 | 1 | 2 |
-| 11–14 | 2 | 3 |
-| 15–20 | 3 | 4 |
+| L1–4 | 0 | 1 |
+| L5–10 | 1 | 2 |
+| L11–14 | 2 | 3 |
+| L15–20 | 3 | 4 |
 
 At destruction, eligible Cat returns to 1 HP, not full HP. Track consumed returns individually; thresholds are total allowances, not cumulative additions. Fatal fire damage bypasses both base and twist returns, including L1–4. Completed omen disables all remaining returns. Returned Cat retains identity and consumed ability counters, no refreshed resistance or extra Essence. Resolve every eligible return before confirming victory.
 

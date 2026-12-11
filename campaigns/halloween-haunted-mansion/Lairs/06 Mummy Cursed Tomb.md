@@ -31,18 +31,6 @@ D20 result 4 leads here; 06 is the original asset identifier. The map is 16 squa
 >
 > *Turn it down:* Dry dust drifts across ancient stone.
 
-### Portal transition and earned advice
-
-> *Optional expanded transition:* The Devil's Die settles on four. A carved pharaoh's eyes open, and sand spills from beneath the doorway. Dry air carries the scent of dust, incense and linen. Alistair brushes a few grains from his sleeve. “The inhabitants of this chamber are rather protective of their possessions. I would advise reading before touching.”
-
-Within the existing trust-dependent hint allowance, Alistair may offer one of these hints as appropriate: “The walls may offer more wisdom than the treasures” (hieroglyphs); “Not every burial relic is intended to be disturbed” (standard curse); “Even the dead have reason to fear fire” (existing vulnerability); “Some ground remains sacred, even within this mansion” (consecrated square). No extra hint allowance.
-
-> *Optional expanded arrival, after placing heroes:* You climb a short stone staircase into a burial chamber. Golden symbols cover the walls. Hanging lanterns cast orange light over weathered stone and scattered sand. An enormous open sarcophagus contains a motionless linen-wrapped figure. Burial urns surround the chamber; four decorated jars stand beneath the northern wall, and a golden jackal watches from its pedestal. A whisper travels through the tomb: “All gifts have a price.”
->
-> *Turn it down:* Ancient stone, golden symbols and a faint whisper greet you.
-
-The faded trick-or-treat bag is ordinary-looking atmosphere at this stage. Do not reveal its dated contents, significance, or the trapped guest history before the appropriate ordered clue. The painted burial figure is scenery, never an extra Mummy. Allow exploration before hostilities.
-
 - **1. Before opening the door:** Finish the dice in the entrance hall before you show the map. Follow the round procedure in [[Dungeon Master's Guide]].
   - Roll one D4 of Mummies per declared group and sum matching destinations. Lock L. No individual HP discount.
   - Roll one D6 twist per group on the table under Encounter setup. Identical effects apply once.
@@ -98,6 +86,18 @@ The faded trick-or-treat bag is ordinary-looking atmosphere at this stage. Do no
 ## Expanded gameplay guidance by runbook step
 
 Use these optional scenes alongside the numbered procedure above, not as additional compulsory stages. Keep existing map geometry, props, quantities, damage, saves, twist effects and reward rules. L and H retain their existing meanings.
+
+### Step 1 — Portal transition and earned advice
+
+> *Optional expanded transition:* The Devil's Die settles on four. A carved pharaoh's eyes open, and sand spills from beneath the doorway. Dry air carries the scent of dust, incense and linen. Alistair brushes a few grains from his sleeve. “The inhabitants of this chamber are rather protective of their possessions. I would advise reading before touching.”
+
+Within the existing trust-dependent hint allowance, Alistair may offer one of these hints as appropriate: “The walls may offer more wisdom than the treasures” (hieroglyphs); “Not every burial relic is intended to be disturbed” (standard curse); “Even the dead have reason to fear fire” (existing vulnerability); “Some ground remains sacred, even within this mansion” (consecrated square). No extra hint allowance.
+
+> *Optional expanded arrival, after placing heroes:* You climb a short stone staircase into a burial chamber. Golden symbols cover the walls. Hanging lanterns cast orange light over weathered stone and scattered sand. An enormous open sarcophagus contains a motionless linen-wrapped figure. Burial urns surround the chamber; four decorated jars stand beneath the northern wall, and a golden jackal watches from its pedestal. A whisper travels through the tomb: “All gifts have a price.”
+>
+> *Turn it down:* Ancient stone, golden symbols and a faint whisper greet you.
+
+The faded trick-or-treat bag is ordinary-looking atmosphere at this stage. Do not reveal its dated contents, significance, or the trapped guest history before the appropriate ordered clue. The painted burial figure is scenery, never an extra Mummy. Allow exploration before hostilities.
 
 ### Step 3 — Investigation and burial artifacts
 

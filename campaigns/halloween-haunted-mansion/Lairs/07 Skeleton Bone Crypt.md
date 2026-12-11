@@ -37,10 +37,6 @@ D20 result 12. The map is 18 squares across and 18 rows down; every position in 
    - Skull choir twist only: place the choir object in the north central recess, columns 9–10, rows 3–4.
    - Bone rain twist only: choose one side of the aisle for the collapse from the bone heaps behind the rail, columns 8–9, rows 10–11 (west) or columns 10–11, rows 10–11 (east).
 
-> *Optional portal transition:* The Devil's Die settles on twelve. The carved skull begins rattling; metal scrapes against stone beyond the doorway. Somewhere in the darkness, a key turns. Alistair remarks, “Even the dead deserve to be remembered, honored guests. Unfortunately, some have forgotten who they once were.”
-
-Within the existing trust-dependent hint allowance, Alistair may offer: “Even forgotten names once belonged to someone” (Nameless Choir); “A hammer may serve you better than a sword” (bludgeoning vulnerability); “Bones scattered are more troublesome to put back together” (reconstruction); “The narrowest passage may become your greatest defense” (aisle); or “Not every door is intended to open” (sealed north architecture). No extra hint allowance.
-
 **Step 2. Reveal the map.** Show the map and place the heroes at the top of the south stairs, columns 9–10, rows 15–16. Read the read-aloud text below, or its "Turn it down" line. Then point out what the heroes see and ask what they do.
 
 - South stairs: columns 9–10, rows 15–17. A skull-carved arch with a double door is drawn at their foot (columns 9–10, row 18). The heroes have just come through it; it stands open behind them. The southern door is physically unlocked but supernaturally sealed against departure until every rolled Skeleton is cleared, including pending reconstruction. The northern architectural door is solid wall, not an exit.
@@ -92,6 +88,12 @@ Within the existing trust-dependent hint allowance, Alistair may offer: “Even 
 ## Expanded gameplay guidance by runbook step
 
 Use these optional scenes alongside the existing runbook. D20 result **12** remains unchanged; the asset identifier 07 is not a Devil's Die result. Preserve all existing map boundaries, rolled quantities, unique statistics, twist effects, clue order and rewards.
+
+### Step 1 — Portal transition and earned advice
+
+> *Optional portal transition:* The Devil's Die settles on twelve. The carved skull begins rattling; metal scrapes against stone beyond the doorway. Somewhere in the darkness, a key turns. Alistair remarks, “Even the dead deserve to be remembered, honored guests. Unfortunately, some have forgotten who they once were.”
+
+Within the existing trust-dependent hint allowance, Alistair may offer: “Even forgotten names once belonged to someone” (Nameless Choir); “A hammer may serve you better than a sword” (bludgeoning vulnerability); “Bones scattered are more troublesome to put back together” (reconstruction); “The narrowest passage may become your greatest defense” (aisle); or “Not every door is intended to open” (sealed north architecture). No extra hint allowance.
 
 ### Step 2 — Arrival and investigation
 
