@@ -39,4 +39,51 @@ Everything offensive is the same as [[Spirit Creature Scaling]] and [[Air Creatu
 | 15 | 68 / 14 | 87 / 16 | 89 / 15 |
 | 20 | 88 / 15 | 112 / 17 | 114 / 16 |
 
-The Imp matches the [[Hollow Spirit]] and [[Screaming Caroller]]; the Soldier matches the [[Fallen Star Sentinel]] but is built around movement; the Elemental has the most HP of any regular so far (it needs to survive long enough to gather three fury charges) and one less AC than the Soldier. Full stat blocks: [[Ember Imp]] and [[Molten Toy Soldier]] established 2026-12-10; Elemental pending. Fire defenses: Imp immune to fire, Soldier resistant.
+The Imp matches the [[Hollow Spirit]] and [[Screaming Caroller]]; the Soldier matches the [[Fallen Star Sentinel]] but is built around movement; the Elemental has the most HP of any regular so far (it needs to survive long enough to gather three fury charges) and one less AC than the Soldier. Full stat blocks: [[Ember Imp]], [[Molten Toy Soldier]] and [[Wrath Elemental]], all established 2026-12-10. Fire defenses: Imp immune to fire, Soldier resistant, Elemental immune.
+
+## Fire district balance review
+
+Established (owner-approved 2026-12-10), decisions M228–M229. Keep all three Fire formulas as they are; no change to HP, AC, attack, DC or damage.
+
+**Countermeasures.** Every Fire counter is check-free; the cost is the action, not a failed roll. That sets Fire apart from Spirit's checked interactions and Air's reaction-dependent defenses. Fire never takes heroes' actions or reactions away; it makes them choose how to spend them.
+
+| Counter | Cost | Does |
+|---|---|---|
+| Extinguish the Spark | Action | Stops an ember mark's delayed damage |
+| Douse the Trail | Action | Clears one heated square |
+| Quench the Hearth | Action | Switches off a fire source (no Hearth Scuttle) |
+| Vent the Hearth | Action | Removes a fury charge or cancels Hearthburst |
+| Avoid heated squares, leave a burst area | Movement | Avoid the damage |
+| Destroy the source creature | Combat | Ends its pending effect |
+
+Each counter does only its own job: Douse doesn't remove marks, Quench doesn't clear heated squares or cancel bursts, Vent doesn't touch marks. Fire-immune Fire creatures neither take damage from each other's fire nor give the Elemental charges with it, so there are no chain reactions.
+
+**Signature timing.** The Imp and Soldier can use theirs on turn one; the Elemental needs three rounds of damage first, so the three never peak together in the opening round. Average signature damage (L1 / L5 / L11 / L17–20): Spark both stages 6 / 10.5 / 17.5 / 23; March 7 / 10 / 14.5 / 20; heated square 2.5 / 3.5 / 4.5 / 7; Hearthburst per target 7 / 10.5 / 14 / 17.5. Expected basic damage per creature action against typical hero AC: 2.65, 6.95, 10.7, 16.5 (L17), 15.2 (L20).
+
+**Encounters (I Imp, S Soldier, W Elemental; all provisional, none mandatory).**
+
+| Encounter | 3–4 heroes | 5 heroes | HP 3–4 / 5 heroes | L1 | L5 | L11 | L17 | L20 |
+|---|---|---|---|---|---|---|---|---|
+| The Restless Ember | I | 2I | 8+4L / 16+8L | 12 / 24 | 28 / 56 | 52 / 104 | 76 / 152 | 88 / 176 |
+| The Household Watch | S | 2S | 12+5L / 24+10L | 17 / 34 | 37 / 74 | 67 / 134 | 97 / 194 | 112 / 224 |
+| The Restless Hearthkeeper | W | 2W | 14+5L / 28+10L | 19 / 38 | 39 / 78 | 69 / 138 | 99 / 198 | 114 / 228 |
+| The Angry Hearth | 2I | 3I | 16+8L / 24+12L | 24 / 36 | 56 / 84 | 104 / 156 | 152 / 228 | 176 / 264 |
+| The Burning Household Guard | I+S | 2I+S | 20+9L / 28+13L | 29 / 41 | 65 / 93 | 119 / 171 | 173 / 249 | 200 / 288 |
+| The Kindling of Wrath | I+W | 2I+W | 22+9L / 30+13L | 31 / 43 | 67 / 95 | 121 / 173 | 175 / 251 | 202 / 290 |
+| The Scorched Procession | 2S | 2S+I | 24+10L / 32+14L | 34 / 46 | 74 / 102 | 134 / 186 | 194 / 270 | 224 / 312 |
+| The Wrathful Guard | S+W | 2S+W | 26+10L / 38+15L | 36 / 53 | 76 / 113 | 136 / 203 | 196 / 293 | 226 / 338 |
+| Combined high threat | I+S+W | 2I+S+W | 34+14L / 42+18L | 48 / 60 | 104 / 132 | 188 / 240 | 272 / 348 | 314 / 402 |
+
+The Uncontained Hearth (two Elementals, or one plus a support creature) stays an optional extra. Excludes Ignarok and any room hazards.
+
+**Against Spirit and Air.** Three heroes, high threat (L1 / L5 / L11 / L17 / L20): Spirit Relic Hall 43 / 95 / 173 / 251 / 290; Spirit Restricted Archives 45 / 97 / 175 / 253 / 292; Air 42 / 90 / 162 / 234 / 270; Fire 48 / 104 / 188 / 272 / 314. With five heroes Fire (42 + 18L) exactly matches the Spirit Relic Hall. Fire has more raw HP for three heroes, offset by no incapacitation, reaction denial or healing denial, but its immunities and action demands also count. Districts are in any order, so Fire can't assume another relic.
+
+**Beginners.** Three level 1 heroes (10 HP, AC 14 each, 30 HP total) against the combined fight (48 HP, three enemies, about 8 expected damage a round, at most one mark, one heated square and one burst): it can drain a lot of resources. Keep it high threat and never an introductory fight.
+
+**Fire-specialized heroes.** Fire spells do nothing to Imps and Elementals and half to Soldiers; cold, thunder, force, psychic and weapons work normally on all three. That's intended, but it's a real concern: warn about fire immunity before the first intended fight, and keep weapon options, the environmental counters and ways to bypass fights available. No cold vulnerability, and the Water relic is never required.
+
+**Design rules.** No Fire encounter should require every counter to survive; avoidance, resistance, positioning, focused damage and environmental play all stay valid. The worst case (a marked hero, a heated square across the route and a fully charged Elemental at once) can overload three heroes; build rooms so that doesn't become mandatory.
+
+**Map standard (consolidated).** Designated active hearths and their controls; straight marching lanes and enough floor to go round heated squares; heated squares and burst areas as temporary overlays; pressure controls; clearly marked warning areas; several approach routes; ground-level mechanisms; guaranteed clues to every counter; a reachable retreat; any room fire damage stated explicitly. Permanent features and creature-made effects stay distinct. Details in [[Ember Imp]], [[Molten Toy Soldier]] and [[Wrath Elemental]].
+
+**Test first:** three level 1 heroes against the combined fight; a fire-specialized hero against Imps and Elementals; Hearthburst at levels 1, 5 and 20; cancelling a committed burst; several damage events in one round; early venting followed by more damage; two bursts at once; a heated square blocking a control; Hearth Scuttle among several hearths; the level 5 Multiattack step; retreating while a burst is charging. Then: a fire-immune creature in a heated square, several heroes on one control, one control linked to two Elementals. Challenge Ratings pending.
