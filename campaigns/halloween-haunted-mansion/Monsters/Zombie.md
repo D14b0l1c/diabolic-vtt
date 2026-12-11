@@ -99,4 +99,4 @@ D20 destination 5. L = highest active hero level (1–20), locked for the expedi
 
 ## Campaign identity
 
-The mansion's relentless suffering is embodied in these undead gravediggers. Some clutch deteriorating Halloween costumes or pause at a familiar bell. Do not reveal their former identities ahead of the ordered campaign clues. Essence of Suffering remains advantage on death saving throws, with a faint sickly aura. Preserve original art, token and map. This profile supersedes the fixed CR and legacy boss/minion rules; gameplay balancing is pending.
+The mansion's relentless suffering is embodied in these undead gravediggers. Some clutch deteriorating Halloween costumes or pause at a familiar bell. Do not reveal their former identities ahead of the ordered campaign clues. Essence of Suffering remains advantage on death saving throws, with a faint sickly aura. This profile supersedes the fixed CR and legacy boss/minion rules; gameplay balancing is pending.

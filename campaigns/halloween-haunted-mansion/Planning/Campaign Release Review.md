@@ -50,7 +50,7 @@ For a DM-assisted release, disclose manual procedures and use the Session and La
 
 - [x] Verify presence of the previously missing supplemental references and targeted progression/countdown corrections on the integrated tree.
 - [ ] Resolve all wiki links and asset references against the final tree, including Obsidian base views; check ambiguous basenames and aliases.
-- [ ] Verify original artwork and token paths remain intact and no private player details are introduced.
+- [ ] Verify artwork and token paths resolve and no private player details are introduced.
 - [ ] Run node --test app/tests/campaign-profiles.test.js against the final merged tree. The earlier maintainer report of 22 passing tests is historical, not a result for this baseline.
 - [ ] Add coverage for matching door/Essence/boss power numbering, reward and milestone idempotency, duplicate inventory, death and revival, and expedition deadline enforcement when implemented.
 - [ ] Confirm player handbook and DM guide agree on public mechanics; never include hidden discovery or boss secrets in player handouts.

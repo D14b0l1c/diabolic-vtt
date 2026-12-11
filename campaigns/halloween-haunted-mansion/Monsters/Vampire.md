@@ -97,4 +97,4 @@ D20 destination 2. Level L is the highest active hero level (1–20), frozen for
 - **L19 — Greater Regeneration (trait):** Regeneration becomes 2L HP per turn, same suppression rules.
 - **L20 — Vampire Lord (trait):** Legendary Resistance becomes twice per day.
 
-Retain Essence of Corruption (necrotic resistance on absorption; pale skin and dark veins), original art, token and map. This profile supersedes the legacy fixed-CR statistics and single-boss/minion encounter rules for this lair. Numerical balance requires playtesting.
+Retain Essence of Corruption (necrotic resistance on absorption; pale skin and dark veins). This profile supersedes the legacy fixed-CR statistics and single-boss/minion encounter rules for this lair. Numerical balance requires playtesting.

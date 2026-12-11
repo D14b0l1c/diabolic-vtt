@@ -82,4 +82,4 @@ L = locked highest active hero level (1–20); H = ceil(L/2). D20 18; D4 per gro
 
 ## Essence of Mischief
 
-Advantage on Sleight of Hand checks; subtle cat-like pupils. Original Essence rules unchanged; see [[Essence]]. Keep original art and token. Playtesting pending.
+Advantage on Sleight of Hand checks; subtle cat-like pupils. Original Essence rules unchanged; see [[Essence]]. Playtesting pending.

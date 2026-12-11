@@ -82,4 +82,4 @@ L = locked highest active hero level (1–20); H = ceil(L/2). D20 14; D4 per gro
 
 ## Essence of Torment
 
-Immunity to being frightened; dark circles under eyes as if haunted by hunger. Original Essence rules unchanged; see [[Essence]]. Keep original art and token. Playtesting pending.
+Immunity to being frightened; dark circles under eyes as if haunted by hunger. Original Essence rules unchanged; see [[Essence]]. Playtesting pending.

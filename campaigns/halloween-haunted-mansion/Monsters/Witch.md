@@ -133,4 +133,4 @@ Each spell must satisfy both its unlock and maximum spell level. Cantrips are at
 
 ## Campaign identity
 
-Forbidden knowledge and Halloween bargains shape the Witch's magic. Her ward, effigies and cauldron are tangible counterplay. The original Essence of Witchcraft remains learning one additional spell from any school, first level or lower; eyes sparkle with arcane energy. Preserve art, token and map. No former-guest revelation before ordered clues. Playtesting pending.
+Forbidden knowledge and Halloween bargains shape the Witch's magic. Her ward, effigies and cauldron are tangible counterplay. The original Essence of Witchcraft remains learning one additional spell from any school, first level or lower; eyes sparkle with arcane energy. No former-guest revelation before ordered clues. Playtesting pending.

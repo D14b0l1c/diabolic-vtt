@@ -123,11 +123,11 @@ Award one Essence of Witchcraft per successful committed group roll. Resolve con
 - **Repeat-only hard trap — Cursed Ingredient Cabinet:** add one telegraphed hard trap. Not drawn on the map: place a token at column 12, row 12, beside the walled south-east store. Its protective seal warns of the eruption (Dexterity save DC 14 + floor(L/2), H d10 acid, half on success; once).
 - No bonus attacks or elite minions. Follow [[Dungeon Master's Guide]] for death, reunion, milestones and clock.
 
-## Original map — tactical staging
+## Map — tactical staging
 
 **Encounter identity:** Break the ritual ward through ingredients or the cauldron.
 
-North is the top of the original map. Place props and monsters on reachable grid squares; solid terrain blocks movement, and cover applies when it obstructs an attack. Printed scenery is not an extra combatant. These staging notes use the existing scaling, traps, twists, repeat rules, clue milestones and Essence awards, not additional mandatory checks or damage. Preserve the original map, dimensions and assets.
+North is the top of the map. Place props and monsters on reachable grid squares; solid terrain blocks movement, and cover applies when it obstructs an attack. Printed scenery is not an extra combatant. These staging notes use the existing scaling, traps, twists, repeat rules, clue milestones and Essence awards, not additional mandatory checks or damage.
 
 | Visible feature | DM staging and interaction |
 |---|---|

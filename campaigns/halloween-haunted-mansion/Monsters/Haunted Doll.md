@@ -85,4 +85,4 @@ L = locked highest active hero level (1–20); H = ceil(L/2). D20 9; D4 per grou
 
 ## Essence of Madness
 
-Resistance to psychic damage; eyes occasionally shift unnaturally. Original Essence rules unchanged; see [[Essence]]. Keep original art and token. Playtesting pending.
+Resistance to psychic damage; eyes occasionally shift unnaturally. Original Essence rules unchanged; see [[Essence]]. Playtesting pending.

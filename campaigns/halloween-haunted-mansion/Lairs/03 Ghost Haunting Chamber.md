@@ -127,11 +127,11 @@ Award one Essence of Terror per successful committed group roll, not per monster
 - **Repeat-only hard trap — haunted jack-in-the-box:** add one telegraphed hard trap. Not drawn on the map: place a token at column 11, row 4, near the north-east cabinet. It springs open (Wisdom save DC 14 + floor(L/2), H d10 psychic, half on success; once).
 - No bonus attacks or elite minions. Follow [[Dungeon Master's Guide]] for death, reunion, milestones and shared clock.
 
-## Original map — tactical staging
+## Map — tactical staging
 
 **Encounter identity:** Search the haunted furniture and interrupt the Ghost's play.
 
-North is the top of the original map. Place props and monsters on reachable grid squares; solid terrain blocks movement, and cover applies when it obstructs an attack. Printed scenery is not an extra combatant. These staging notes use the existing scaling, traps, twists, repeat rules, clue milestones and Essence awards, not additional mandatory checks or damage. Preserve the original map, dimensions and assets.
+North is the top of the map. Place props and monsters on reachable grid squares; solid terrain blocks movement, and cover applies when it obstructs an attack. Printed scenery is not an extra combatant. These staging notes use the existing scaling, traps, twists, repeat rules, clue milestones and Essence awards, not additional mandatory checks or damage.
 
 | Visible feature | DM staging and interaction |
 |---|---|

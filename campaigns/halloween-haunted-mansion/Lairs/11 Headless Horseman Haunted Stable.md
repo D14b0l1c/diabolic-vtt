@@ -117,11 +117,11 @@ Return to [[00 Start]].
 - **Repeat-only hard trap — Falling Stall Gate:** add one telegraphed hard trap, marked separately from the gate in step 4: use the north-east stall gate at columns 15–16, on the aisle side. Dexterity save DC 14 + floor(L/2); H d10 bludgeoning damage and prone on a failure, half damage on a success; once.
 - Follow [[Dungeon Master's Guide]] for death, reunion and clock.
 
-## Original map — tactical staging
+## Map — tactical staging
 
 **Encounter identity:** Interrupt charge lanes and recover the bridle.
 
-North is the top of the map. Place props and monsters on reachable grid squares; solid terrain blocks movement, and cover applies when it obstructs an attack. Printed scenery is not an extra combatant. These staging notes use the existing scaling, traps, twists, repeat rules, clue milestones and Essence awards, not additional mandatory checks or damage. Preserve the original map, dimensions and assets.
+North is the top of the map. Place props and monsters on reachable grid squares; solid terrain blocks movement, and cover applies when it obstructs an attack. Printed scenery is not an extra combatant. These staging notes use the existing scaling, traps, twists, repeat rules, clue milestones and Essence awards, not additional mandatory checks or damage.
 
 | Visible feature | DM staging and interaction |
 |---|---|

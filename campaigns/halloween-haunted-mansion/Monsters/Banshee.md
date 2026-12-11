@@ -91,4 +91,4 @@ D20 destination 1. Level L is the highest active hero level, clamped to 1–20 a
 - **L19 — Deathly Chorus (trait):** Wail radius increases to 40 ft.; shared one-Wail-per-round limit remains.
 - **L20 — Harbinger of Dread (trait):** Aura of Dread radius increases to 15 ft.
 
-Retain existing Essence of Dread, art, token and map. The original resistance set is retained pending low-level playtesting. This profile overrides legacy single-boss HP/minion quantity rules for Banshee; other monsters remain under review.
+Retain existing Essence of Dread. The original resistance set is retained pending low-level playtesting. This profile overrides legacy single-boss HP/minion quantity rules for Banshee; other monsters remain under review.

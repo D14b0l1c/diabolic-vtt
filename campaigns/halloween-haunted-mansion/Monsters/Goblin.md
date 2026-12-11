@@ -81,4 +81,4 @@ L = locked highest active hero level (1–20); H = ceil(L/2). D20 15; D4 per gro
 
 ## Essence of Trickery
 
-Cast Invisibility once per day; a mischievous grin is often present. Original Essence rules unchanged; see [[Essence]]. Keep original art and token. Playtesting pending.
+Cast Invisibility once per day; a mischievous grin is often present. Original Essence rules unchanged; see [[Essence]]. Playtesting pending.

@@ -85,11 +85,11 @@ D20 result 12. The map is 18 squares across and 18 rows down; every position in 
   - Return to [[00 Start]] and follow [[Dungeon Master's Guide]] for reunion, rewards and clock.
   - Step 8, repeat and simultaneous rolls: see Repeat visits at the end of this note. Matching groups sum their D4 quantities and fight together; each group rolls its own twist.
 
-## Original map — tactical staging
+## Map — tactical staging
 
 **Encounter identity:** Name the nameless and hold the aisle.
 
-North is the top of the original map. Place props and monsters on reachable grid squares; solid terrain blocks movement, and cover applies when it obstructs an attack. Printed scenery is not an extra combatant. These staging notes use the existing scaling, traps, twists, repeat rules, clue milestones and Essence awards, not additional mandatory checks or damage. Preserve the original map, dimensions and assets.
+North is the top of the map. Place props and monsters on reachable grid squares; solid terrain blocks movement, and cover applies when it obstructs an attack. Printed scenery is not an extra combatant. These staging notes use the existing scaling, traps, twists, repeat rules, clue milestones and Essence awards, not additional mandatory checks or damage.
 
 | Visible feature | DM staging and interaction |
 |---|---|

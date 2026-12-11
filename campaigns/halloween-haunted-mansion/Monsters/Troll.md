@@ -82,4 +82,4 @@ L = locked highest active hero level (1–20); H = ceil(L/2). D20 20; D4 per gro
 
 ## Essence of Regeneration
 
-Once per day, as a bonus action, regenerate 1d4 HP at start of each turn for one minute while at least 1 HP; faint green tint and small cuts close. Original Essence rules unchanged; see [[Essence]]. Keep original art and token. Playtesting pending.
+Once per day, as a bonus action, regenerate 1d4 HP at start of each turn for one minute while at least 1 HP; faint green tint and small cuts close. Original Essence rules unchanged; see [[Essence]]. Playtesting pending.

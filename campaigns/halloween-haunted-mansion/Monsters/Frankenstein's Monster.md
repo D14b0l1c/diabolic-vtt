@@ -81,4 +81,4 @@ L = locked highest active hero level (1–20); H = ceil(L/2). D20 13; D4 per gro
 
 ## Essence of Malice
 
-Advantage on all Strength checks; muscles seem slightly overgrown or strained. Original Essence rules unchanged; see [[Essence]]. Keep original art and token. Playtesting pending.
+Advantage on all Strength checks; muscles seem slightly overgrown or strained. Original Essence rules unchanged; see [[Essence]]. Playtesting pending.

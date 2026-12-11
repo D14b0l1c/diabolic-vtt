@@ -95,7 +95,7 @@ Use these objects as interactive points; allow inspection without a mandatory ro
 
 | Object | What Alistair can explain |
 |---|---|
-| Front door (columns 14–18, row 28) | "It will open at dawn, if you have defeated the master." It is locked until then. |
+| Front door (columns 13–16, between rows 24 and 25) | "It will open at dawn, if you have defeated the master." It is locked until then. |
 | Twenty numbered doors | "Each leads to a creature that carries an Essence." |
 | Grandfather Clock | "Every expedition round costs half an hour, whether you return with an Essence or not. By midnight, you must summon the master with five different bottled Essences. Destroy him before dawn, or the house will claim you forever." |
 | Five-hollow altar | "Five different bottled Essences will wake the master." |

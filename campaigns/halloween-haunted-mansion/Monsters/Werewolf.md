@@ -97,4 +97,4 @@ D20 destination 3. Level L is the highest active hero level (1–20), frozen for
 - **L19 — Greater Regeneration (trait):** Regeneration becomes 2L HP per turn; same suppression rules.
 - **L20 — Apex Werewolf (trait):** Legendary Resistance becomes twice per day. Moon Frenzy recharges on 4–6 instead of 5–6; still cannot reactivate while active.
 
-Retain Essence of Frenzy (once per day reroll a failed attack; slightly sharper teeth and nails), original art, token and map. This profile supersedes legacy fixed-CR statistics, permanent lycanthropy, and single-boss/minion rules for this lair. Numerical balance requires playtesting.
+Retain Essence of Frenzy (once per day reroll a failed attack; slightly sharper teeth and nails). This profile supersedes legacy fixed-CR statistics, permanent lycanthropy, and single-boss/minion rules for this lair. Numerical balance requires playtesting.

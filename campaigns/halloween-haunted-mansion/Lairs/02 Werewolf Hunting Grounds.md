@@ -123,11 +123,11 @@ Award one Essence of Frenzy per successful committed group roll, not per monster
 - **Repeat visits** reroll quantities and use the next distinct twist if the previous effect repeats (wrap to first). Use familiar-trap advantage and the additional hard trap from the DM Guide; bear traps may serve as that extra hazard on repeat visits only if not already counted. No automatic elite minions or extra attacks.
 - Award one Essence per successful committed roll, and advance the clock once per completed expedition round after reunion. Follow [[Dungeon Master's Guide]] for death, rewards, rest and milestones; the Werewolf profile supersedes legacy boss/minion scaling for this lair.
 
-## Original map — tactical staging
+## Map — tactical staging
 
 **Encounter identity:** Track the predator, set an ambush and use the lodge.
 
-North is the top of the original map. Place props and monsters on reachable grid squares; solid terrain blocks movement, and cover applies when it obstructs an attack. Printed scenery is not an extra combatant. These staging notes use the existing scaling, traps, twists, repeat rules, clue milestones and Essence awards, not additional mandatory checks or damage. Preserve the original map, dimensions and assets.
+North is the top of the map. Place props and monsters on reachable grid squares; solid terrain blocks movement, and cover applies when it obstructs an attack. Printed scenery is not an extra combatant. These staging notes use the existing scaling, traps, twists, repeat rules, clue milestones and Essence awards, not additional mandatory checks or damage.
 
 | Visible feature | DM staging and interaction |
 |---|---|

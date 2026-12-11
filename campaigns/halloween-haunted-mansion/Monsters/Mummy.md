@@ -97,4 +97,4 @@ D20 destination 4. Highest active hero level L (1–20) is locked per expedition
 - **L19 — Greater Mummy Rot (trait):** Failed Rot save additionally reduces maximum HP by H until end of encounter or remove curse, minimum 1. Nonstacking.
 - **L20 — Eternal Pharaoh (trait):** Legendary Resistance twice per day.
 
-Essence of Decay remains +1d4 necrotic damage on attacks and withered/cracked fingers on absorption. Preserve art and token. This profile supersedes legacy fixed CR and single-boss scaling. Playtesting required.
+Essence of Decay remains +1d4 necrotic damage on attacks and withered/cracked fingers on absorption. This profile supersedes legacy fixed CR and single-boss scaling. Playtesting required.
