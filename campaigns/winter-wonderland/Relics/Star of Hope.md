@@ -16,7 +16,7 @@ Tracked per character. Powers are cumulative.
 
 | Relic stage | Unlock requirement | Powers |
 |---|---|---|
-| I — Discovered | Recover the Star after defeating [[Astravex]] | None (it glows faintly; no mechanical light, protection or healing) |
+| I — Discovered | Recover the Star after resolving [[Astravex]]'s encounter in the [[Celestial Vault]] (combat, full brazier restoration or both) | None (it glows faintly; no mechanical light, protection or healing) |
 | II — Identified | Hold the Star and complete manuscript Stage III | Guiding Light |
 | III — Understood | Complete manuscript Stage IV and demonstrate the activation instructions | Courage of the Star, Celestial Protection |
 | IV — Mastered | Complete manuscript Stage V and demonstrate Hope while holding the Star | Light of Restoration |

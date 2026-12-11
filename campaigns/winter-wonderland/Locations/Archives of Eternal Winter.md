@@ -119,6 +119,8 @@ Astravex guards the Star of Hope within the Celestial Vault.
 
 5. The Celestial Vault puzzle
 
+> Superseded by the full room design in [[Celestial Vault]] (LIB-09); the seal and sequence below are unchanged.
+
 The entrance to the vault is sealed by five ancient rotating magical symbols.
 
 The heroes must identify their meanings through research conducted throughout the library.
@@ -135,6 +137,8 @@ Tap each symbol to rotate it into its correct position.
 Reset puzzle
 
 6. Guardian encounter — Astravex, the Hope Eater
+
+> Superseded by the stat block in [[Astravex, the Hope Eater]] and the brazier, victory and retreat rules in [[Celestial Vault]].
 
 Astravex was originally the celestial guardian entrusted with protecting the Star of Hope. The spiritual corruption spreading throughout Winter Wonderland has transformed him into a creature that feeds on despair.
 
