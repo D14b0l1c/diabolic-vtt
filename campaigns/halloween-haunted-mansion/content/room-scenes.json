@@ -409,7 +409,7 @@
     },
     "15 Scarecrow Field": {
       "player": "A cornfield stretches beneath an impossible harvest moon. Every scarecrow wears a different Halloween mask. When you look away, the nearest one changes position.",
-      "dm": "Enter and return through the south gate; the north gap remains fenced unless you choose to open it. Stage heroes on the clear dirt passage just inside the gate. Corn and fences block movement and provide cover where appropriate, with no extra terrain penalty. Printed scarecrows are decoys; place only rolled Scarecrows on reachable squares in the central clearing. The Lantern Trail: mark three reachable lanterns beside the west shed porch, southwest broken fence and northeast crop edge. Locate each with medium Survival or Investigation, then light or uncover it as an action. Lit lanterns reveal living Scarecrows within 15 ft. and suppress Terrifying Glare against heroes beside them. Ordinary light works; no fire spread unless the burning field twist applies. Heroes may use lanterns or fight directly. Corn maze twist: designate connected accessible starting squares within 15 ft. of each other; heroes choose their positions, with no forced split. Harvest moon twist: rolled Scarecrows begin among decoys and are revealed by movement, attack, lantern light or successful Investigation against the scaled DC. Burning field twist: mark up to three connected 5-ft crop squares near the northeast crop edge, away from the south gate. First fire damage ignites one marked square; at initiative 20 fire spreads to one adjacent marked square, maximum three burning squares. Entering or starting in a burning square requires a Dexterity save against H d6 fire, half on success, once per turn; an adjacent action extinguishes one square. On repeat visits mark the telegraphed Harvest Tripline at the southwest broken fence: hard Dexterity save against H d10 slashing damage, half on success; prone on failure; once. Award the black button sewn to whispering straw (Essence of Fear) beside the last defeat after all required Scarecrows fall, one per successful committed group roll; resolve containment at reunion. Earned clue at the shed only at the applicable milestone. The lantern-lit south gate returns to the hall.",
+      "dm": "Enter and return through the south gate; the north gap remains fenced unless you choose to open it. Stage heroes on the clear dirt passage just inside the gate. Corn and fences block movement and provide cover where appropriate, with no extra terrain penalty. Printed scarecrows are decoys; place only rolled Scarecrows on reachable squares in the central clearing. The Lantern Trail: three unlit lanterns are drawn beside the west shed porch, southwest broken fence and northeast broken fence. Locate each with medium Survival or Investigation, then light or uncover it as an action. Lit lanterns reveal living Scarecrows within 15 ft. and suppress Terrifying Glare against heroes beside them. Ordinary light works; no fire spread unless the burning field twist applies. Heroes may use lanterns or fight directly. Corn maze twist: designate connected accessible starting squares within 15 ft. of each other; heroes choose their positions, with no forced split. Harvest moon twist: rolled Scarecrows begin among decoys and are revealed by movement, attack, lantern light or successful Investigation against the scaled DC. Burning field twist: mark up to three connected 5-ft crop squares near the northeast crop edge, away from the south gate. First fire damage ignites one marked square; at initiative 20 fire spreads to one adjacent marked square, maximum three burning squares. Entering or starting in a burning square requires a Dexterity save against H d6 fire, half on success, once per turn; an adjacent action extinguishes one square. On repeat visits mark the telegraphed Harvest Tripline at the southwest broken fence: hard Dexterity save against H d10 slashing damage, half on success; prone on failure; once. Award the black button sewn to whispering straw (Essence of Fear) from the straw sacks in the hidden shed, behind the darkness door, released at any time as an action, one per successful committed group roll; nobody leaves until every Scarecrow falls; resolve containment at reunion. Earned clue at the shed only at the applicable milestone. The lantern-lit south gate returns to the hall.",
       "rolls": [
         {
           "label": "Burning field (half on successful save)",
@@ -423,12 +423,12 @@
       ],
       "arrival": {
         "x": [
-          0.55,
-          0.575
+          0.480769,
+          0.519231
         ],
         "y": [
-          0.93,
-          0.85
+          0.865385,
+          0.826923
         ]
       }
     },
