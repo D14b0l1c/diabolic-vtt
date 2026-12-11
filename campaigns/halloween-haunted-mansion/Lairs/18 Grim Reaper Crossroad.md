@@ -25,7 +25,7 @@ audience: dm
 
 ## Scene — DM runbook
 
-**DM only.** D20 result 8 leads here; 18 is the original asset identifier, not an encounter order. The map is 26 squares across and 26 rows down. Positions below are given as column, row: column 1 is the left edge, row 1 is the top. North is the top of the map.
+**DM only.** D20 result 8 leads here. The map is 26 squares across and 26 rows down. Positions below are given as column, row: column 1 is the left edge, row 1 is the top. North is the top of the map.
 
 ### 1. Before opening the door (in the entrance hall)
 

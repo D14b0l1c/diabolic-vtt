@@ -39,7 +39,7 @@ The [[Player's Guide]] and its [[Campaign Rules]] compatibility note are the onl
 
 Confirm 2014 characters starting at levels 1–4, horror boundaries, sheets and tokens. Set clock 7 PM, expedition rounds 0/10, unique bottles 0/5, highest milestone 0, clues 0/5, shared trust 0. Use [[Session]] and [[Lair Run]].
 
-Read the entrance, relevant lairs, monster profiles and final encounter privately. Check map scale, token positions, doors, lighting, dice and character access. Prepare the shared and individual ledgers, empty vials, ordered clues and separate player handouts. Consult [[Campaign Release Review]] to distinguish established campaign rules from unverified automation; use manual adjudication when necessary. Keep the original maps and assets unchanged.
+Read the entrance, relevant lairs, monster profiles and final encounter privately. Check map scale, token positions, doors, lighting, dice and character access. Prepare the shared and individual ledgers, empty vials, ordered clues and separate player handouts. Consult [[Campaign Release Review]] to distinguish established campaign rules from unverified automation; use manual adjudication when necessary.
 
 ## 03 — Session Zero and Party Setup
 
