@@ -181,7 +181,7 @@ The authoring game's pinned copy is the base. Save to library writes that base, 
 - Their setups go to `content/map-configs/<slug>.json`, with the map address rewritten. Setups changed on the base's own maps are written the same way.
 - Monster and NPC sheets go to `content/game-start.json`, and each also gets a note in `Monsters/` or `NPCs/` with its picture as its token.
 - Tokens placed on a map become that map's encounter in `content/game-start.json`.
-- The table's rules-catalog entries (items, rules) go to `content/rules-catalog.json`.
+- The table's own rules-catalog entries (items, rules) go to `customContent` in `content/game-start.json`; the pack's `content/rules-catalog.json` is kept as it was.
 - `templateVersion` goes up by one, and `updatedAt` is set.
 
 Only an authoring game can save, and only to a custom campaign. A played game never changes its campaign. What is saved is an explicit export. It never includes DM keys or their hashes, join codes, connections, chat, exploration, initiative, combat progress or the game's backups. Everything in the base that the builder can't edit yet is kept as it was: handouts, notes, room scenes, unknown `campaign.json` fields and the rest.
