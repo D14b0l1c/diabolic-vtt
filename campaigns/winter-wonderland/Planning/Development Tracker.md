@@ -132,6 +132,7 @@ Work added during the finishing pass. Planning recommendations are established (
 | Library locations LIB-04 to LIB-06 (6/9), shared corridor, guaranteed-recovery and persistence rules | [[Arcane Athenaeum]], [[Bestiary Chambers]], [[Hall of Sacred Relics]] | Established 2026-12-10 |
 | Library locations LIB-07 and LIB-08 (8/9): Eldrivar's tutoring, authenticated copies, safe base, ward disturbances, multiple-Wraith rule | [[Eldrivar's Study]], [[Restricted Archives]] | Established 2026-12-10 |
 | Library location LIB-09 (9/9): Celestial Vault, Seal of Elemental Harmony, five braziers; Astravex full stat block, level 1–20 scaling, six powers with unlock levels, phases, legendary actions, restoration victory; guardian standard for the other four (L56–L77). Still pending: connected Library floor plan, encounter playtesting | [[Celestial Vault]], [[Astravex, the Hope Eater]] | Established 2026-12-10 |
+| Eldrivar NPC specification: Wizard 20 (Abjuration) reference sheet, Keeper's Exhaustion, recovery stages R0–R5, free help and limits, trust ledger and tiers, final-encounter support, death contingency, familiar Solstice (E01–E25). Still pending: Library floor plan, Spirit encounter balance, other four districts, Morvanna and Forsaken Claus combat specs | [[Eldrivar - Character Sheet]], [[Eldrivar Assistance and Trust]] | Established 2026-12-10 |
 
 ## Questions for the owner
 

@@ -12,6 +12,8 @@ More art: ![[Head Elf full body.png|200]] ![[Head Elf summoning.png|200]]
 
 > Named Eldrivar in [[The Chronicles of the First Keeper]]; name established, owner-approved 2026-12-10. Role as the oldest elf who used his last magic to summon the heroes is established. Appearance: artwork approved (see [[Gallery]]).
 
+**Rules for play:** full level 20 build, Keeper's Exhaustion and recovery in [[Eldrivar - Character Sheet]]; free help, limits, trust, final-encounter support, death and his familiar Solstice in [[Eldrivar Assistance and Trust]].
+
 ## Identity (latest)
 
 The Head Elf's identity

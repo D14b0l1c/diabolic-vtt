@@ -51,7 +51,7 @@ This is a lore-heavy, high-magic campaign. Halloween Haunted Mansion focuses on 
 | Section | Start here |
 |---|---|
 | Artwork | [[Gallery]] · [[Art Direction]] |
-| Characters | [[Eldrivar]] · [[Morvanna]] · [[The Forsaken Claus]] · [[Vaelthorin]] · [[Manuscript Authors]] |
+| Characters | [[Eldrivar]] ([[Eldrivar - Character Sheet|sheet]], [[Eldrivar Assistance and Trust|assistance and trust]]) · [[Morvanna]] · [[The Forsaken Claus]] · [[Vaelthorin]] · [[Manuscript Authors]] |
 | DM Secrets | [[DM Guide]] · [[Hidden Truths]] · [[Corrupted Weapons]] · [[Cursed Santa]] |
 | Feats | Listed with their manuscripts in [[Manuscript Mastery]] |
 | Library | [[Library index]] · [[Library Catalog]] · [[Library Discovery Roll]] |
