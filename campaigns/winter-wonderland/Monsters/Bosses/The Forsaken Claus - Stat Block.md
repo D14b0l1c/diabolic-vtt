@@ -1,6 +1,6 @@
 # The Forsaken Claus — Stat Block
 
-![[Cursed Santa.png|400]]
+![[Cursed Santa.png|400]] ![[Cursed Santa - Token.png|160]]
 
 > Preliminary homebrew, not playtested, no Challenge Rating yet. "Level 1" is the starting scaling tier, not CR 1. Lore: [[The Forsaken Claus]].
 
