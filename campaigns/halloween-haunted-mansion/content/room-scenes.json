@@ -379,7 +379,7 @@
     },
     "14 Troll Cave": {
       "player": "A damp cave smells of burnt sugar. Broken candy buckets surround a bubbling stew pot, and a huge figure grumbles, 'My treats. All mine.'",
-      "dm": "Enter and return via the southwest stone steps; stage heroes on the open ground just east of the foot of the steps. Central and western boulders block movement and provide cover where appropriate. Stage rolled Trolls near straw beds and boulder lanes. Sour Stew: place a stew pot and one sour ingredient jar on reachable squares beside the northern straw shelter; place the other two jars beside the northeast wooden ramp and southeast crate, without adding an upper floor. Find the three harmless sour jars with medium Survival or Investigation checks and add each to the stew as an action. The completed pot can be tipped once by an adjacent action onto one Troll within 5 ft.: Dexterity save against H d6 acid, half on success; suppress its regeneration next turn. Ordinary fire and acid remain alternatives. Bone pile twist only: designated bone-covered ground is difficult terrain and Stealth checks involving movement there have disadvantage; printed remains are inert. No fire here twist: nonmagical flames require a medium Survival check when lit or extinguish; magical fire is unaffected. Troll stew twist: the pot is already hot; an adjacent action tips it once onto one Troll within 5 ft., Dexterity save against H d6 fire, half on success; any damage suppresses its next regeneration. Use the pot as described by the puzzle and selected twist. On repeat visits telegraph Falling Stalactite at a marked cave edge: hard Dexterity save against H d10 bludgeoning damage, half on success; prone on failure; once. Award the self-repairing green stone (Essence of Regeneration) near the shelter after all required Trolls fall, one per successful committed group roll; earned clue at the southeast crate only at the applicable milestone. Return through the southwest cave mouth.",
+      "dm": "Enter and return via the west stone steps; stage heroes on the open ground just east of the foot of the steps. Central and western boulders block movement and provide cover where appropriate. Stage rolled Trolls near straw beds and boulder lanes. Sour Stew: the bubbling stew pot is drawn in front of the northern straw shelter; place one sour ingredient jar beside the shelter; place the other two jars beside the northeast wooden ramp and southeast crate, without adding an upper floor. Find the three harmless sour jars with medium Survival or Investigation checks and add each to the stew as an action. The completed pot can be tipped once by an adjacent action onto one Troll within 5 ft.: Dexterity save against H d6 acid, half on success; suppress its regeneration next turn. Ordinary fire and acid remain alternatives. Bone pile twist only: designated bone-covered ground is difficult terrain and Stealth checks involving movement there have disadvantage; printed remains are inert. No fire here twist: nonmagical flames require a medium Survival check when lit or extinguish; magical fire is unaffected. Troll stew twist: the pot is already hot; an adjacent action tips it once onto one Troll within 5 ft., Dexterity save against H d6 fire, half on success; any damage suppresses its next regeneration. Use the pot as described by the puzzle and selected twist. On repeat visits telegraph Falling Stalactite at a marked cave edge: hard Dexterity save against H d10 bludgeoning damage, half on success; prone on failure; once. Award the self-repairing green stone (Essence of Regeneration) from the small clay pot west of the southeast crate, released at any time by smashing the pot with fire or acid damage, one per successful committed group roll; nobody leaves until every Troll falls; earned clue at the southeast crate only at the applicable milestone. Return through the west cave mouth.",
       "rolls": [
         {
           "label": "Sour Stew (acid; half on successful save)",
@@ -397,13 +397,13 @@
       ],
       "arrival": {
         "x": [
-          0.3,
-          0.34,
-          0.37
+          0.229167,
+          0.270833,
+          0.3125
         ],
         "y": [
-          0.8,
-          0.77
+          0.645833,
+          0.604167
         ]
       }
     },
