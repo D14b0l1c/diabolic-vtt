@@ -294,14 +294,16 @@ The Monsters group closes only when: 22 profiles reviewed; 22 signature packages
 
 - **M855 MON-05** (owner-approved planning recommendation 2026-12-12). Screaming Caroller passes M808 and M816: Noel on two targets in round 1, then attacks; attack bonus governs; reaction denial is an M849 measurement, not a CR adjustment; schedule Calculated in [[Screaming Caroller]] (the same final CRs as the Hollow Spirit). No changes, no finding.
 
+- **M856 MON-06** (owner-approved planning recommendation 2026-12-12). Frostwind Specter passes M808 and M816. Damage at range for the M854 flight adjustment needs no ranged attack roll: any damaging effect that reaches beyond its own space at range qualifies, so the Procession line gives the Specter +2 effective AC. Cold resistance and poison immunity get no multiplier; forced movement is an M849 measurement. Schedule Calculated in [[Frostwind Specter]]. No changes, no finding.
+
 ### Status
 
 | Work package | Decisions | Status |
 |---|---|---|
-| A — Scope and authority | M804–M808 | Approved; validation records 5 / 22 |
-| B — Creature and reward review | M809–M818 | In progress: Spirit 4 / 4 (source review and CR closed; combat tests in Package G); Air 1 / 4 |
+| A — Scope and authority | M804–M808 | Approved; validation records 6 / 22 |
+| B — Creature and reward review | M809–M818 | In progress: Spirit 4 / 4 (source review and CR closed; combat tests in Package G); Air 2 / 4 |
 | C — CR method | M819–M829 | Approved |
-| D — CR calculation | M830–M836 | In progress: 140 / 720 Calculated |
+| D — CR calculation | M830–M836 | In progress: 160 / 720 Calculated |
 | E — Destroy Undead | M837–M840 | Approved; waits on D |
 | F — Encounter difficulty | M841–M844 | Approved; waits on D |
 | G — Combat tests | M845–M849 | Approved; not started |
