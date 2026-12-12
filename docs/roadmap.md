@@ -234,7 +234,7 @@ The regression suite passes with no failures. The browser check with a DM and tw
 
 ### Phase 6 automated evidence
 
-The regression suite passes with no failures. The browser check is recorded in [halloween-acceptance-results.md](halloween-acceptance-results.md) (merged to main in `83f2886`); the ticks above are for the campaign mechanics accepted there. Mechanics added to the campaign notes since then (for example the dawn deadline of the final battle and the lair counterplay puzzles) are run by the DM from the notes: the tabletop does not track them yet, and their support will be accepted separately. Where the campaign leaves a ruling to the DM (applying a Treat or Trick, an NPC's aid, the villain's powers in the fight), the tabletop keeps the record and the DM rules, as decided there.
+The regression suite passes with no failures. The browser check is recorded in [halloween-acceptance-results.md](halloween-acceptance-results.md) (merged to main in `83f2886`); the ticks above are for the campaign mechanics accepted there. Mechanics added to the campaign since then are now on main too (merged in `0c69318`): the candy and Essence card reveal, the dawn countdown after the Fifth Toll with its dawn ending, and the DM's lair counterplay checklist (`card-reveal`, `halloween-game-concepts`, `lair-counterplay`, `campaign-ledger`). They have automated tests only; their browser check is still to do and is not part of the ticks above. Where the campaign leaves a ruling to the DM (applying a Treat or Trick, an NPC's aid, the villain's powers in the fight), the tabletop keeps the record and the DM rules, as decided there.
 
 | Item | Automated evidence | Still open |
 | --- | --- | --- |
