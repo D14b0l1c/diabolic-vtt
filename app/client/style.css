@@ -76,14 +76,14 @@ button { cursor: pointer; } button:hover { border-color: var(--accent); }
 
 #app { display: flex; height: 100vh; }
 #stageCol { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-#stage { flex: 1; min-height: 0; overflow: hidden; position: relative; cursor: grab; background: #000; }
+#stage { flex: 1; min-height: 0; overflow: hidden; position: relative; cursor: grab; background: #000; } #stage:focus-visible { outline-offset: -3px; } /* the map takes the focus for its keys (map-keys.js) */
 /* the dock sits above the map and takes its own room, so nothing in it can cover a token */
 #dock { flex: none; background: var(--bg); }
 #board { position: absolute; transform-origin: 0 0; }
 #map { display: block; user-select: none; -webkit-user-drag: none; }
 #tokens { position: absolute; inset: 0; }
 /* Keep playable door controls above token artwork; only their own buttons take clicks. */
-#tokens > .token { z-index: 0; }
+#tokens > .token { z-index: 0; } #tokens > .token.mine { z-index: 1; } .token.mine span { font-weight: bold; color: var(--accent); }
 #tokens > .player-door-marker { z-index: 10; }
 /* a map image that did not load: the tokens are still drawn, on a plain background of the map's size */
 #board.nomap { background: #241b2c; outline: 1px dashed var(--line); } #board.nomap #map { visibility: hidden; }
@@ -96,7 +96,8 @@ button { cursor: pointer; } button:hover { border-color: var(--accent); }
 
 aside { width: 320px; display: flex; flex-direction: column; background: var(--panel); border-left: 1px solid var(--line); padding: 10px; gap: 6px; overflow: hidden; }
 aside header { display: flex; justify-content: space-between; color: var(--accent); }
-.menu-head { align-items: flex-start; gap: 6px; flex-wrap: wrap; } .menu-head #gtitle { flex: 1 1 9em; min-width: 0; } .menu-head .who { white-space: nowrap; }
+/* the game's title takes the room it needs; the name, code and Leave go to a line of their own when they do not fit beside it */
+.menu-head { align-items: flex-start; gap: 6px; flex-wrap: wrap; } .menu-head #gtitle { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; } .menu-head .who { white-space: nowrap; margin-left: auto; }
 #scene header { align-items: flex-start; }
 aside h3 { margin: 6px 0; font-size: 13px; text-transform: uppercase; letter-spacing: 1px; color: var(--dim); }
 #maps { width: 100%; }
@@ -343,6 +344,8 @@ body:not(.dm) #tabs .dm-only { display: none; }
 .pc-thumbs { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; padding: 0; margin: 2px 0 6px; }
 .candy-held { list-style: none; padding: 0; margin: 2px 0 4px; } /* a hero's held candy: one row each, its controls wrap under it */
 .candy-held li { margin: 2px 0; }
+/* on the player's hero panel: one candy's controls in a row that wraps, each a fingertip in size (44px) */
+#playerCampaign .candy-held li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 6px 0; } #playerCampaign .candy-held button, #playerCampaign .candy-held select { min-height: 44px; min-width: 44px; font-size: 15px; }
 .candy-held li.trick { color: #e3a65a; }
 .pc-thumbs .pc-thumb { position: relative; display: flex; flex-direction: column; align-items: center; width: 64px; font-size: 11px; text-align: center; cursor: pointer;
   border: 1px solid #2e8b57; border-radius: 6px; padding: 2px; }
@@ -387,6 +390,8 @@ aside#scene[hidden] { display: none; }
 #stage { touch-action: none; }
 #drawerBtn { display: none; }
 #unread2 { background: var(--blood); color: #fff; border-radius: 8px; padding: 0 5px; font-size: 11px; }
+/* fold-out headings in the side panels are controls too: 24px high or more (docs/ui-design-system.md, sizes) */
+aside summary { padding-block: 4px; }
 @media (pointer: coarse), (max-width: 900px) {
   button, select, input:not([type=checkbox]):not([type=radio]):not([type=range]) { min-height: 38px; }
   input[type=checkbox] { width: 20px; height: 20px; vertical-align: middle; }
@@ -397,6 +402,7 @@ aside#scene[hidden] { display: none; }
   .dice button { min-height: 44px; }
   .stage summary { padding: 8px 0; }
   .ini input { min-height: 30px; width: 48px; }
+  aside summary { padding-block: 10px; } /* a fingertip: Journal, "New to the game?" and the other fold-outs */
 }
 /* collapsible right-hand menu */
 body.menu-closed aside:not(#scene) { display: none; }
@@ -536,7 +542,8 @@ body:not(.dm):not(.more-open) .player-more { display: none; }
 .wz-tokbtns .on { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
 .clock-now { font-size: 15px; } .clock-btns { display: flex; gap: 4px; flex-wrap: wrap; margin: 4px 0; } .dimtxt { color: var(--dim); display: block; }
 button:disabled { opacity: .4; cursor: default; }
-.mh-toggle.three button { font-size: 13px; padding: 4px; } .mh-foot { display: flex; gap: 6px; flex-wrap: wrap; }
+/* three choices in a third of the panel each; with Large text the longest takes a row of its own rather than spill over */
+.mh-toggle.three { flex-wrap: wrap; } .mh-toggle.three button, #myHero .mh-toggle.three button { flex: 1 1 auto; font-size: 13px; padding: 4px 2px; } .mh-foot { display: flex; gap: 6px; flex-wrap: wrap; }
 .mh-down-box { border: 2px solid #ff6b6b; border-radius: 8px; padding: 8px; background: #ff6b6b14; display: flex; flex-direction: column; gap: 6px; } .mh-down-box.dead { border-color: #888; background: #0006; }
 .pips { display: flex; align-items: center; gap: 4px; } .pip { width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--dim); display: inline-block; } .pip.ok { background: #3fbf5f; border-color: #3fbf5f; } .pip.bad { background: #ff6b6b; border-color: #ff6b6b; }
 .wz-cls button { display: flex; flex-direction: column; align-items: center; justify-content: center; } .wz-cls small { font-size: 10px; color: var(--ok); }
@@ -567,6 +574,8 @@ button:disabled { opacity: .4; cursor: default; }
 .clock-set select { width: auto; max-width: 100%; }
 #tracker .clock-box { grid-template-columns: minmax(0, 1fr); }
 #tracker .trk { overflow-wrap: anywhere; }
+/* the ledger's headings and buttons keep whole words ("Absorbed", "Dead"); only long names may break */
+#tracker .trk table.ledger th, #tracker .trk table.ledger button { overflow-wrap: normal; } #tracker .trk table.ledger td { overflow-wrap: break-word; }
 #tracker .trk button, #tracker .trk select { max-width: 100%; }
 #tracker .trk button { white-space: normal; }
 button.danger { border-color: var(--bad); color: var(--bad); }

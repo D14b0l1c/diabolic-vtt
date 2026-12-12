@@ -118,8 +118,8 @@ function renderMyHero() {
     <div class="mh-dice"><button class="d20" data-die="d20">d20</button>${["d4", "d6", "d8", "d10", "d12"].map(d => `<button data-die="${d}">${d}</button>`).join("")}</div>
     <p class="hint">The d20 is the one you roll most. Your roll pops up on the map.</p>
     <h3>Try something</h3>
-    <div class="mh-toggle"><button data-a="modeCheck" class="${mhSave ? "" : "on"}">Check</button><button data-a="modeSave" class="${mhSave ? "on" : ""}">Saving throw</button></div>
-    <div class="mh-toggle three"><button data-adv="" class="${mhAdv === "" ? "on" : ""}">Normal</button><button data-adv="adv" class="${mhAdv === "adv" ? "on" : ""}">Advantage</button><button data-adv="dis" class="${mhAdv === "dis" ? "on" : ""}">Disadvantage</button></div>
+    <div class="mh-toggle"><button data-a="modeCheck" class="${mhSave ? "" : "on"}" aria-pressed="${!mhSave}">Check</button><button data-a="modeSave" class="${mhSave ? "on" : ""}" aria-pressed="${mhSave}">Saving throw</button></div>
+    <div class="mh-toggle three"><button data-adv="" class="${mhAdv === "" ? "on" : ""}" aria-pressed="${mhAdv === ""}">Normal</button><button data-adv="adv" class="${mhAdv === "adv" ? "on" : ""}" aria-pressed="${mhAdv === "adv"}">Advantage</button><button data-adv="dis" class="${mhAdv === "dis" ? "on" : ""}" aria-pressed="${mhAdv === "dis"}">Disadvantage</button></div>
     <div class="mh-abils">${ABILS.map(([k, n]) => `<button data-abil="${k}">${n} <b>${sg(heroBonus(s, k, mhSave))}</b></button>`).join("")}</div>
     <p class="hint">The DM says which one, like "roll a Dexterity ${mhSave ? "saving throw" : "check"}". Tap it. ${mhAdv ? `<b>${mhAdv === "adv" ? "Advantage" : "Disadvantage"} is on for your next roll</b>: two d20s, keep the ${mhAdv === "adv" ? "higher" : "lower"}.` : "Only pick Advantage or Disadvantage when the DM says so."}</p>
     <h3>Fight</h3>
@@ -130,7 +130,7 @@ function renderMyHero() {
       : `<button class="mh-big" data-a="init">Roll initiative <small>(practice roll: no fight yet)</small></button>`}
     ${(s.attacks || []).filter(a => a.name || a.dmg).map(heroAttack).join("")
       || `<p class="hint">No attacks yet. Tap "My hero sheet" to add your weapons and spells.</p>`}
-    ${(s.attacks || []).some(a => a.name || a.dmg) ? `<div class="mh-toggle"><button data-a="crit" class="${mhCrit ? "on" : ""}">Critical hit: the next Damage rolls its dice twice</button></div>
+    ${(s.attacks || []).some(a => a.name || a.dmg) ? `<div class="mh-toggle"><button data-a="crit" class="${mhCrit ? "on" : ""}" aria-pressed="${mhCrit}">Critical hit: the next Damage rolls its dice twice</button></div>
     <p class="hint">Tap Attack first. If the DM says it hits, tap Damage. A natural 20 on Attack makes that attack's next Damage a critical hit by itself; tap Critical hit when the DM calls a critical some other way.${(s.attacks || []).some(a => a.save) ? " A spell with a saving throw has no attack roll: the DM rolls the save for the target and tells you whether to tap Damage." : ""}</p>` : ""}
     <h3>My hero</h3>
     <div class="mh-grid"><button data-a="find">Show me on the map</button><button data-a="sheet">My hero sheet</button>
@@ -215,7 +215,7 @@ $("#myHero").addEventListener("click", e => {
 // initiative, turn banners, the hero panel), so nothing is left showing the previous hero's room.
 function switchHero(id) {
   const before = viewMap();
-  localStorage.setItem("dvtt-play", id || ""); mhChoosing = false; sel = null;
+  localStorage.setItem("dvtt-play", id || ""); localStorage.setItem("dvtt-play-by", me.name); mhChoosing = false; sel = null;
   renderState(viewMap() !== before);
   const s = playing(); if (s && !heroTok(s)) send({ type: "place", id: s.id });
   return s;
@@ -272,14 +272,14 @@ function heroWizard(opts = {}) {
   const box = document.createElement("div"); box.id = "wiz"; let cls = "", who = "hero";
   box.innerHTML = `<div class="tm-card"><h2>${dm ? "Build a character" : "Make a new hero"}</h2>
     ${dm ? `<div class="wz">1. Who is this for?
-      <div class="mh-toggle three">${[["hero", "A player"], ["npc", "An NPC"], ["monster", "A monster"]].map(([v, t]) => `<button type="button" data-for="${v}" class="${v === who ? "on" : ""}">${t}</button>`).join("")}</div>
+      <div class="mh-toggle three">${[["hero", "A player"], ["npc", "An NPC"], ["monster", "A monster"]].map(([v, t]) => `<button type="button" data-for="${v}" class="${v === who ? "on" : ""}" aria-pressed="${v === who}">${t}</button>`).join("")}</div>
       <div id="wzForHero" class="wz">${known.length ? `<select id="wzPlayer" aria-label="Player">${known.map(p => `<option value="${esc(p)}">${esc(p)}</option>`).join("")}</select>` : ""}
         <input id="wzPlayerName" maxlength="30" autocomplete="off" aria-label="Player name" placeholder="${known.length ? "or type another player's name" : "Type the player's name"}"></div>
       <div id="wzForNpc" class="wz" hidden>Companion of<select id="wzComp"><option value="">Nobody (a plain NPC)</option>${SheetRoles.heroes(state.sheets).map(h => `<option value="${esc(h.id)}">${esc(h.name)}</option>`).join("")}</select></div>
       <p class="hint" id="wzForHint">${FOR_HINT.hero}</p></div>` : ""}
     <label class="wz">${n + 1}. ${dm ? "What is the character's name?" : "What is your hero's name?"}<input id="wzName" maxlength="40" value="" placeholder="${dm ? "The character's name" : "Your hero's name"}"></label>
-    <div class="wz">${n + 2}. What kind of ${dm ? "character" : "hero"}?<div class="wz-cls">${Object.keys(KITS).map(c => `<button type="button" data-cls="${c}">${c}${KITS[c].easy ? `<small>easy to start</small>` : ""}</button>`).join("")}</div>
-      <p class="hint" id="wzAbout">Tap one to see what it is like. Not sure? Fighter is the easiest.</p></div>
+    <div class="wz">${n + 2}. What kind of ${dm ? "character" : "hero"}?<div class="wz-cls">${Object.keys(KITS).map(c => `<button type="button" data-cls="${c}" aria-pressed="false">${c}${KITS[c].easy ? `<small>easy to start</small>` : ""}</button>`).join("")}</div>
+      <p class="hint" id="wzAbout" aria-live="polite">Tap one to see what it is like. Not sure? Fighter is the easiest.</p></div>
     <div id="wzMulti" class="wz" hidden><button type="button" id="wzAddClass">Add another class</button><div id="wzClasses"></div><p id="wzClassError" class="hint" role="alert"></p></div>
     <div class="wz">${n + 3}. ${dm ? "Its" : "Your"} token on the map
       <div class="wz-tok"><span id="wzPrev" class="mh-pic mh-letter">?</span>
@@ -303,7 +303,7 @@ function heroWizard(opts = {}) {
     const p = box.querySelector("#wzPrev"), n = box.querySelector("#wzName").value.trim();
     if (blob) { p.className = "mh-pic"; p.style.backgroundImage = `url(${blobUrl})`; p.textContent = ""; }
     else { p.className = "mh-pic mh-letter"; p.style.backgroundImage = ""; p.textContent = (n.match(/[A-Za-z0-9]/) || ["?"])[0].toUpperCase(); }
-    box.querySelector("#wzLetter").classList.toggle("on", !blob); box.querySelector("#wzPicBtn").classList.toggle("on", !!blob);
+    box.querySelector("#wzLetter").classList.toggle("on", !blob); box.querySelector("#wzLetter").setAttribute("aria-pressed", String(!blob)); box.querySelector("#wzPicBtn").classList.toggle("on", !!blob);
   };
   box.querySelector("#wzName").oninput = prev;
   box.querySelector("#wzPic").onchange = async e => {
@@ -316,10 +316,10 @@ function heroWizard(opts = {}) {
     const t = e.target;
     if (t.id === "wzLetter") { blob = null; prev(); }
     const fb = t.closest("[data-for]");
-    if (fb) { who = fb.dataset.for; box.querySelectorAll("[data-for]").forEach(b => b.classList.toggle("on", b === fb));
+    if (fb) { who = fb.dataset.for; box.querySelectorAll("[data-for]").forEach(b => { b.classList.toggle("on", b === fb); b.setAttribute("aria-pressed", String(b === fb)); });
       box.querySelector("#wzForHero").hidden = who !== "hero"; box.querySelector("#wzForNpc").hidden = who !== "npc"; box.querySelector("#wzForHint").textContent = FOR_HINT[who]; }
     const cb = t.closest("[data-cls]");
-    if (cb) { cls = cb.dataset.cls; box.querySelectorAll("[data-cls]").forEach(b => b.classList.toggle("on", b === cb)); box.querySelector("#wzAbout").textContent = KITS[cls].about + " Your numbers, armor and weapon are filled in for you."; }
+    if (cb) { cls = cb.dataset.cls; box.querySelectorAll("[data-cls]").forEach(b => { b.classList.toggle("on", b === cb); b.setAttribute("aria-pressed", String(b === cb)); }); box.querySelector("#wzAbout").textContent = KITS[cls].about + " Your numbers, armor and weapon are filled in for you."; }
     if (cb) {
       box.querySelector("#wzMulti").hidden = false;
       if (classes.length) { classes = classes.filter((c, i) => i === 0 || c.name !== cls); classes[0].name = cls; drawClasses(); }

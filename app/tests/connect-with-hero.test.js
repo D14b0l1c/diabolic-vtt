@@ -234,13 +234,14 @@ test("with vision off the hello is the same with and without a hero; only the On
 test("the page puts the remembered hero in the address it connects to, a player's only", () => {
   const source = fs.readFileSync(path.join(app, "client", "app.js"), "utf8");
   const start = source.indexOf("function connect()"), end = source.indexOf("es.onmessage", start);
-  assert.ok(start >= 0 && end > start);
+  const remembered = source.slice(source.indexOf("function rememberedHero()"), source.indexOf("\n", source.indexOf("function rememberedHero()")));
+  assert.ok(start >= 0 && end > start && remembered.length > 30);
   const urls = [];
   const run = (role, stored, guest) => {
     const store = { "dvtt-play": stored };
     const context = { me: { role, name: "Player One", guest }, deviceId: () => "device-1", window: {},
       localStorage: { getItem: k => (k in store && store[k] != null ? store[k] : null) }, sessionStorage: { getItem: () => null }, EventSource: function (url) { urls.push(url); } };
-    require("node:vm").runInNewContext(source.slice(start, end) + "}\nconnect();", context);
+    require("node:vm").runInNewContext(remembered + "\n" + source.slice(start, end) + "}\nconnect();", context);
     return urls.at(-1);
   };
   assert.equal(run("player", "hero-00a"), "/api/events?role=player&name=Player%20One&hero=hero-00a");

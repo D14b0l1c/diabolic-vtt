@@ -25,8 +25,12 @@ async function refusalText(r) {
 }
 const isDM = () => me.role === "dm";
 // which room this screen shows: the DM picks freely; a player sees the room of the hero they play
-function playing() { const s = SheetRoles.heroes(state.sheets), id = localStorage.getItem("dvtt-play"); return s.find(x => x.id === id) || s.find(x => x.owner === me.name) || null; }
+function playing() { const s = SheetRoles.heroes(state.sheets), id = rememberedHero(); return s.find(x => x.id === id) || s.find(x => x.owner === me.name) || null; }
 function viewMap() { if (isDM()) return dmView || state.map; const p = playing(); return (p && p.room) || state.map; }
+// The hero this browser remembers playing, for the name joined under only: a browser shared by two players (two tabs, or one
+// tablet passed round the table) does not start the second player as the first one's hero. A choice stored before
+// "dvtt-play-by" existed carries no name and is kept.
+function rememberedHero() { const by = localStorage.getItem("dvtt-play-by"); return by === null || by === me.name ? localStorage.getItem("dvtt-play") || "" : ""; }
 
 // ---------- join ----------
 $("#name").value = me.name;
@@ -64,6 +68,10 @@ let game = null; // the running game as the server's hello tells it: { id, name,
 function joinButton(role, direct) {
   if (authMode === "protected") return signIn(role, direct);
   const typed = $("#name").value.trim();
+  // a game that asks for a join code: say so here, before the server refuses an empty one
+  if (role !== "dm" && !$("#joinCode").hidden && !$("#joinCode").value.trim()) {
+    $("#joinMsg").textContent = "Type the join code from your DM."; $("#joinMsg").classList.add("bad"); return $("#joinCode").focus();
+  }
   // the players' join code typed on the join screen (or from a ?code= link): kept for this tab and sent when a player connects
   if (role !== "dm") sessionStorage.setItem("dvtt-join-code", ($("#joinCode").value || "").trim());
   const go = (name, guest) => role === "dm" && !direct && typeof Dashboard !== "undefined" ? Dashboard.open(() => joinAs(name, "dm", guest)) : joinAs(name, role, guest);
@@ -71,9 +79,16 @@ function joinButton(role, direct) {
   fetch("/api/guest-name").then(r => (r.ok ? r.text() : "")).catch(() => "").then(n => go(n.trim() || "Adventurer", true));
 }
 document.querySelectorAll("#join .row button[data-role]").forEach(b => b.onclick = () => joinButton(b.dataset.role, false));
+// Enter in the name or join code field joins as a player, as Join as Player does (not in the protected game's code or
+// passphrase field, which is the DM's too)
+for (const f of ["#name", "#joinCode"]) $(f).addEventListener("keydown", e => {
+  if (e.key !== "Enter" || e.isComposing || !$("#secret").hidden) return;
+  e.preventDefault(); joinButton("player", false);
+});
 if (typeof Dashboard !== "undefined") { Dashboard.wire(); Dashboard.loadRunning(); }
 // a link may carry the players' join code (?code=ABC234); a message from the last game is shown once (it ended, or refused us)
-{ const q = new URLSearchParams(location.search), code = q.get("code"); if (code) $("#joinCode").value = code.toUpperCase().slice(0, 8);
+// and a page reloaded in the same tab keeps the code typed before, so a player only presses Join again
+{ const q = new URLSearchParams(location.search), code = q.get("code") || sessionStorage.getItem("dvtt-join-code"); if (code) $("#joinCode").value = code.toUpperCase().slice(0, 8);
   const told = sessionStorage.getItem("dvtt-join-msg"); if (told) { $("#joinMsg").textContent = told; $("#joinMsg").classList.add("bad"); sessionStorage.removeItem("dvtt-join-msg"); } }
 // this browser, so the server can tell a guest's own screens (a reconnect, a second tab) from somebody else's
 function deviceId() {
@@ -105,7 +120,7 @@ addEventListener("load", () => { const q = new URLSearchParams(location.search),
 // ---------- live connection ----------
 function connect() {
   // the hero this screen remembers goes with it, so the server's first answer is already that hero's view (the DM plays none)
-  const hero = me.role === "dm" ? "" : localStorage.getItem("dvtt-play") || "";
+  const hero = me.role === "dm" ? "" : rememberedHero();
   // a game started with DM_PASSPHRASE takes the DM only with it; this tab keeps what was typed until it is closed
   const key = me.role === "dm" ? sessionStorage.getItem("dvtt-dm-key") || "" : "";
   // a game started from the DM dashboard: the DM's screen brings that game's key, a player's the join code (docs/dm-dashboard.md)
@@ -123,6 +138,7 @@ function connect() {
     if (m.type === "refused" || m.type === "gameChanged") {
       es.close();
       sessionStorage.setItem("dvtt-join-msg", m.type === "refused" ? m.message : "The DM has changed the game. Join again.");
+      sessionStorage.removeItem("dvtt-join-code"); // not offered again on the join screen
       location.href = location.pathname; return;
     }
     if (m.type === "hello") showGame(m.game);
@@ -278,7 +294,7 @@ function placeAt(t, px, py) {
   if (!isDM()) request.then(async r => {
     if (r.ok && r.status === 200) {
       const result = await r.json();
-      if (result.message) alertLog(result.message);
+      if (result.message) refusedHere(result.message);
     }
   });
   renderTokens();
@@ -306,13 +322,16 @@ function drawGrid() {
 function renderTokens() {
   const box = $("#tokens"), img = $("#map");
   box.innerHTML = ""; drawGrid();
+  // a player's own hero (the one this screen plays) is drawn above the others and named in bold, so on a crowded start square
+  // the first tap takes it and not somebody else's hero standing on the same spot
+  const mine = !isDM() && typeof playing === "function" ? (playing() || {}).id : null;
   if (typeof DarknessOverlay === "object") DarknessOverlay.render(box); // a player's darkness and explored squares: under every token (darkness-overlay.js)
   for (const t of state.tokens) {
     if (t.map !== viewMap() || (t.hidden && !isDM())) continue;
     const el = document.createElement("div");
     const it = (state.init || {})[viewMap()], act = it && !it.waiting && it.order[it.turn];
     const sh = t.sheetId && (state.sheets || []).find(s => s.id === t.sheetId), down = HeroCues.isDown(t, sh); // at 0 health: greyed out, badge "Down"
-    el.className = "token" + (t.hidden ? " hidden" : "") + (t.id === sel ? " sel" : "") + (act && act.tokenId === t.id ? " turn" : "") + (down ? " down" : "") +
+    el.className = "token" + (t.hidden ? " hidden" : "") + (t.id === sel ? " sel" : "") + (act && act.tokenId === t.id ? " turn" : "") + (down ? " down" : "") + (mine && t.sheetId === mine ? " mine" : "") +
       (typeof HeroPreviewPanel === "object" && HeroPreviewPanel.unseen(t.id) ? " unseen" : ""); // the DM's preview of a hero: what that hero cannot see is dimmed (hero-preview-panel.js)
     const px = typeof currentMapGrid === "function" ? currentMapGrid().tokenSize(t.size) : cell() * t.size;
     Object.assign(el.style, { left: t.x * W() + "px", top: t.y * Hh() + "px", width: px + "px", height: px + "px" });
@@ -355,7 +374,7 @@ function renderPlayerLights(box){
     marker.onclick=async e=>{
       e.stopPropagation();
       const r=await send({type:"playerLight",connection,map:data.map,handle:l.handle,tokenId:l.tokenId,lit:!l.lit});
-      if(r.ok&&r.status===200){const result=await r.json();if(result.message)alertLog(result.message);}
+      if(r.ok&&r.status===200){const result=await r.json();if(result.message)refusedHere(result.message);}
     };
     box.appendChild(marker);
   }
@@ -380,7 +399,7 @@ function renderPlayerDoors(box) {
       e.stopPropagation();
       if(preview)return;
       const r=await send({type:"playerDoor",connection,map:data.map,handle:d.handle,tokenId:d.tokenId,state:d.state==="open"?"closed":"open"});
-      if(r.ok&&r.status===200){const result=await r.json();if(result.message)alertLog(result.message);}
+      if(r.ok&&r.status===200){const result=await r.json();if(result.message)refusedHere(result.message);}
     };
     box.appendChild(marker);
   }
@@ -581,6 +600,9 @@ $("#say").onsubmit = e => {
   $("#msg").value = "";
 };
 function alertLog(text) { addLog({ sys: true, text }); }
+// Why a move, a door or a light did not happen ("A wall is in the way.", "This door is locked."): on the map, where the player
+// is looking, as well as in Chat
+function refusedHere(text) { if (typeof toast === "function") toast(text, "bad"); alertLog(text); }
 // who is connected; the DM can send someone back to the home page
 function renderOnline() {
   const box = $("#online"); if (!box) return;
