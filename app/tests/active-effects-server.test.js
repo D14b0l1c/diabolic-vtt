@@ -257,7 +257,8 @@ test("a secret effect still counts on a roll the players read, which never names
   await put(f, "Hero A", { id: "curse", name: "Curse", operations: [{ kind: "add", stat: "saves", value: -2 }, { kind: "roll-mode", roll: "check", mode: "advantage" }] }, { secret: true });
   const send = async a => { await post(f, a, one); await f.sync(f.watcher, one); };
   await send({ type: "roll", expr: "1d20+1", label: "Hero A: Wisdom save" });
-  assert.deepEqual([lastRoll(f).roll.expr, lastRoll(f).why], ["1d20+1-2", undefined]);
+  // the secret -2 is folded into the roll's own modifier: no term of its own shows in the formula players read
+  assert.deepEqual([lastRoll(f).roll.expr, lastRoll(f).why], ["1d20-1", undefined]);
   assert.ok(said(f).includes("🔒 Hero A: Wisdom save: -2 effect Curse (secret, not shown to players)."));
   // a secret advantage and a poisoned chip cancel: the line says "straight roll", never "disadvantage", and not why
   await f.dm({ type: "update", id: f.token("Hero A").id, conds: ["poisoned"] });
@@ -266,16 +267,19 @@ test("a secret effect still counts on a roll the players read, which never names
   // a public effect beside it is named, with its own number only
   await put(f, "Hero A", bless());
   await send({ type: "roll", expr: "1d20+1", label: "Hero A: Wisdom save" });
-  assert.deepEqual([lastRoll(f).roll.expr, lastRoll(f).why], ["1d20+1-1", "+1 effect Bless"]);
+  assert.deepEqual([lastRoll(f).roll.expr, lastRoll(f).why], ["1d20-1+1", "+1 effect Bless"]);
   // the DM's own secret roll says it all
   await f.dm({ type: "roll", expr: "1d20+1", label: "Hero A: Wisdom save", secret: true }); await f.sync(f.watcher);
   assert.equal(lastRoll(f).why, "-2 effect Curse, +1 effect Bless");
+  assert.equal(lastRoll(f).roll.expr, "1d20+1-1");
   // a save the DM asks for: the player's line does not name it either
   await f.dm({ type: "encounterRequest", sheetId: "hero-00a", map: HALL, bonus: 1, dc: 10, kind: "save", ability: "wis", label: "Wisdom save" });
   await f.sync(one);
   const ask = one.state().encounterRolls[0];
   await send({ type: "encounterRespond", id: ask.id });
   assert.equal(lastRoll(f).why, "+1 effect Bless");
+  assert.match(lastRoll(f).roll.expr, /^1d20[+-]\d+\+1$/, "the requested roll folds the secret -2 into its own modifier too");
+  assert.doesNotMatch(lastRoll(f).roll.expr, /-2/);
   assert.ok(said(f).includes("🔒 Hero A: Wisdom save: -2 effect Curse (secret, not shown to players)."));
   assert.doesNotMatch(one.raw, /Curse/, "nothing of the secret effect reaches the player");
 });
@@ -307,4 +311,20 @@ test("the DM marks an effect public or secret; a secret one that replaces a publ
   assert.equal(fx(f).ended.at(-1).tokenId, f.token("Hero A").id, "and the token it was on");
   for (const bad of [{ instanceId: id, secret: "yes" }]) assert.equal((await f.action({ type: "effectSecret", ...bad }))[0], 400);
   assert.equal(json(await post(f, { type: "effectSecret", instanceId: active(f)[0].instanceId, secret: false }, one))[0], 403);
+});
+
+test("public effect names reach players only for tokens in their own room, and their own heroes' wherever they are", async t => {
+  const f = await table(t);
+  const { one, two } = await f.players();
+  await put(f, "Hero B", bless());
+  await f.sync(one, two);
+  assert.deepEqual(one.state().effects.onTokens, { [f.token("Hero B").id]: ["Bless"] }, "same room: the name is sent");
+  await f.dm({ type: "room", id: "hero-00b", url: OTHER }); await f.sync(f.watcher, one, two);
+  assert.ok(one.state().tokens.some(k => k.name === "Hero B"), "the token of the other room is still sent");
+  assert.equal(one.state().effects, undefined, "nothing of an effect on a token in another room");
+  assert.doesNotMatch(one.raw.slice(one.raw.lastIndexOf("\"type\":\"state\"")), /Bless/);
+  assert.deepEqual(two.state().effects.onTokens, { [f.token("Hero B").id]: ["Bless"] }, "a player's own hero keeps its marks in any room");
+  assert.equal(two.state().effects.active[0].name, "Bless");
+  await f.dm({ type: "room", id: "hero-00b", url: HALL }); await f.sync(f.watcher, one);
+  assert.deepEqual(one.state().effects.onTokens, { [f.token("Hero B").id]: ["Bless"] }, "back in the room: sent again");
 });

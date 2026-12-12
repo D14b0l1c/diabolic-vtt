@@ -213,12 +213,120 @@ The suite skips two tests on this machine, the same two as the first run:
 
 ## Failed, blocked and untested
 
-- Failed: player critical damage on `389b842`. Fixed on `dev/vtt-player-crit-damage` (`3ae5ec9`), not merged yet.
+- Failed: player critical damage on `389b842`. Fixed on `dev/vtt-player-crit-damage` (`3ae5ec9`), merged in `5e96722`; passed again in the closeout below.
 - Blocked: none.
 - Untested: a manual Critical hit control on the DM page (the automatic critical works from any page's hero sheet roll, since the server applies it); a light reaching a darkness door; the darkness door state after a restart.
 
 ## Findings for follow-up
 
-- F1: a secret effect's number shows in the player's roll formula (`1d20+4-1`). Recommended: fold it into the total shown to the player (`1d20+3`) and keep the breakdown in the DM-only line.
-- F2: public effect names are sent for tokens in other rooms. Recommended: send them only for tokens the player may see in the current room, plus the player's own heroes and companions.
-- O3: after a darkness door is opened, the DM marker label still says it is closed.
+- F1: a secret effect's number shows in the player's roll formula (`1d20+4-1`). Recommended: fold it into the total shown to the player (`1d20+3`) and keep the breakdown in the DM-only line. **Fixed in the closeout below.**
+- F2: public effect names are sent for tokens in other rooms. Recommended: send them only for tokens the player may see in the current room, plus the player's own heroes and companions. **Fixed in the closeout below.**
+- O3: after a darkness door is opened, the DM marker label still says it is closed. **Fixed in the closeout below.**
+
+---
+
+# Phase 1 closeout: results
+
+- Date: 2026-12-11
+- Branch: `dev/vtt-phase-1-closeout`, from main `b3cf445`. Fix commits: `eb2d6d9` (effects, F1 and F2) and `ddad63e` (map editor, C1 and O3).
+- Browser: Chrome, a DM tab (`localhost`) and a player tab (`127.0.0.1`) on a disposable server (`PORT=30807`, an empty `DATA_DIR`, `CONTENT_DIR` the Halloween campaign, no DM passphrase), running the fix commits. One made-up hero, made by the DM as a hand-filled sheet for Player One (Fighter 3, 28 hit points, AC 16, Longsword +5 for 1d8+3), and one made-up NPC token beside it.
+- Regression suite and the two assurance suites: see [Closeout test runs](#closeout-test-runs).
+
+## Closeout summary
+
+| Item | Result on main `b3cf445` | After this branch |
+| --- | --- | --- |
+| Critical damage (a hero's natural 20) | In main since `5e96722` | Browser PASS |
+| Secret effects (F1: the number in the player's roll formula) | Open | Fixed and browser PASS |
+| Cross-room visibility (F2: effect names of tokens in other rooms) | Open | Fixed, server test |
+| Concentration | In main, no browser check yet | Browser PASS |
+| Limited uses | In main, no browser check yet | Browser PASS |
+| Darkness doors (O3: the DM marker still said closed) | Open | Fixed and browser PASS |
+| Map editor page error (finding C1) | Open | Fixed, client test; no page error in the browser |
+| Resistance, immunity and vulnerability | Shown on the sheet; damage is applied as the DM types it | DM-ruled (see the rules split); typed damage listed for its own branch |
+| Environmental interactions | Browser PASS in the recheck except O3 | Difficult terrain, hazards and darkness doors browser PASS again |
+
+## Closeout fixes
+
+- F1, secret effects: a roll players read now folds what secret effects add into the roll's own modifier, so no term gives the effect away. A public effect beside it keeps its own term and its name. `1d20+4` with a secret -1 reads `1d20+3`; with a public +1 as well it reads `1d20+3+1`, "+1 effect Bless". The DM's own secret roll keeps every term, and the DM still gets the line that names the secret effect. The same applies to a roll the DM asks a hero for. Test: `active-effects-server` ("a secret effect still counts...").
+- F2, cross-room visibility: a player's screen is sent public effect names only for tokens in its room (the hero it plays, else its player's heroes' rooms, else the table's room), and for its own heroes and companions wherever they are. A named concentration of another room's token is held back the same way. The tokens of other rooms are still sent for the party list. Test: `active-effects-server` ("public effect names reach players only for tokens in their own room...").
+- O3, darkness doors: the DM's door markers are drawn again when the live state of a darkness door in the room changes, whether a player or the DM moved it. Before, only the game state changed, so nothing redrew the overlay. Test: `door-kinds` ("a darkness door opened by a player redraws the DM's marker...").
+- C1, map editor: the editor draws nothing until the picture and the grid have a size, both in its draw list and on the page, and draws on the picture's load or a resize. So no radius is divided by a zero scale. Test: `door-kinds` (same test, its last part).
+
+## Closeout browser evidence
+
+### Critical damage: PASS
+
+The player pressed Attack on the hero panel until a natural 20 ("Longsword to hit 1d20+5: [20] = 25"). The next Damage rolled "Longsword damage · critical hit: damage dice doubled 2d8+3: [5, 3] = 11", and the one after it was ordinary ("1d8+3: [1] = 4").
+
+### Secret effects: PASS
+
+The DM put a secret effect (attack -1) on the hero. The player's next attack read "Longsword to hit 1d20+4: [18] = 22", with no "-1" term. The effect's name was nowhere in the player's page or state. The DM got "Longsword to hit: -1 effect ... (secret, not shown to players)".
+
+### Limited uses: PASS
+
+- From the token card the DM put the Bardic Inspiration preset on the hero ("1 of 1 use left, not regained"). The player rolled an attack and pressed "Add Bardic Inspiration (d6) to my last roll". The toast said "+5 on the d6, the roll is now 26 (0 of 1 use left, not regained)", and the chat said the effect ended because its last use was spent.
+- A custom effect typed as JSON in the token card (one d4, back on a long rest) was spent on a Strength check. The button then went away. A second use sent by the player's screen was refused in words: "no uses left (back on a long rest)". The DM sent Long rest from the token card, and the chat said "uses back to 1 (a long rest)". The player's panel showed "1 of 1 use left".
+
+### Concentration: PASS
+
+The DM started concentration on a spell for the hero from the token card. The chat said the hero is concentrating, and the chip showed. The DM put the same spell's effect on the NPC, from the hero, held by that casting. The card read "holds 1 effects". The player then took 24 damage with "I got hurt". The player's panel asked for a Constitution save. The DM's line gave DC 12 (half of 24). The player rolled 7. The effect on the NPC ended because the hero's concentration ended. The chat said the concentration ended on a failed save, and the DM's line gave the DC and the roll.
+
+### Environment: PASS
+
+- Darkness door, 06 Ghost Haunting Chamber (dark, vision on): the DM marker read "Door 3 (shows only in darkness) is closed". The hero stood beside it, and the player pressed Open door. Without anything done on the DM page, the DM marker became "Door 3 is open". The DM then clicked it closed, and the marker read "Door 3 is closed". The game state recorded each change. (O3 fixed.)
+- Difficult terrain, 05 Zombie Graveyard: the player selected the hero and clicked onto loose soil. The message was "You moved 15 feet (21 feet of movement through difficult terrain); this ground is difficult terrain."
+- Hazard: the player then clicked into the open grave pit and was told "this ground is hazardous", with no hazard name. The DM alone got "Test Knight entered a hazard: Open grave pit. Call for a save if you wish." with Ask for save. Dexterity brought the player a "Dexterity saving throw" request, and its result went to the DM.
+
+### Map editor page error (C1)
+
+The DM page loaded and changed rooms with the editor overlay and door markers drawn. No page error was logged. The finding first came from the headless smoke run. The client test feeds the editor a picture with no width and a grid with no size, and checks that nothing is drawn and no `Infinity` reaches the markup.
+
+## The 2014 rules: automated or DM-ruled
+
+In Phase 1 the engine runs the rules below and the DM rules on the rest. This list is the scope for the freeze. A DM-ruled item is a decision for the table, not a bug. The engine gives the DM the numbers and a prompt, and the DM decides.
+
+### Automated by the engine
+
+- Character building: race, class, subclass, background, ability scores, skills, levelling up and multiclassing with its prerequisites and hit dice. Equipment changes AC and attacks; a hero has two hands; attunement has three slots. Spell slots, save DC and spell attack follow from the class.
+- d20 rolls: advantage and disadvantage from conditions and effects, cancelling each other. Automatic failures from conditions. A hero's natural 20 doubles the damage dice of the next damage roll, but not its modifiers. A monster's critical hit doubles its damage dice.
+- Conditions on tokens: they change attack rolls, checks, saves, initiative and speed (speed 0 stops a player's move). The exhaustion levels that change rolls and speed are run.
+- Active effects: bonuses to attack rolls, saves, checks and initiative, and changes to AC and speed. Durations in rounds on each room's own initiative, or until the start or end of a turn, or until an event. Effects can be public or secret, and are saved with the game.
+- Concentration: one casting per creature, holding effects on several targets. A Constitution save at DC 10 or half the damage, whichever is higher, is asked on damage. Concentration ends on a failed save, incapacitation, 0 hit points, death or by the DM.
+- Limited uses: a bonus die for one roll, or a use that grants a spell or ability. They are spent once per request, refused when none is left, regained on their rest or the end of a fight, and saved with the game.
+- Initiative and turns: monsters roll in secret, and players are asked for theirs. The order, turns and rounds are kept per room. Movement is counted per turn, with Dash. Difficult terrain costs double.
+- Monster attacks: rolled against the hero's AC (taken from the sheet, typed as a base, or typed as final), with conditions and effects counted.
+- Death saves: rolled only at 0 hit points. The count is kept, including the natural 1 and the natural 20.
+- Long rest: hit points come back in full, temporary hit points and death saves are cleared, a built hero gets back what it spent (spell slots and counters), and effects that end on a long rest end.
+- Vision and the environment: light, darkness and darkvision. Walls, doors (locked, secret, darkness-only), windows, low walls and one-way walls. Doors are used from within reach. Obscured areas and fog of war with exploration. Hazards are told to the DM with a prompt to ask for a save.
+
+### Ruled by the DM
+
+- The action economy: the engine does not count actions, bonus actions or reactions, and does not run opportunity attacks. A condition that takes away bonus actions or reactions is shown, not enforced. Movement past speed is reported, not stopped.
+- Whether an attack hits a hero is compared for the DM, but the DM confirms it. The damage the DM applies is the number typed or confirmed.
+- Damage types: resistance, immunity and vulnerability. They are worked out on the sheet and shown, and monster profiles list them. But damage is applied as the number the DM types or confirms; the engine does not halve, ignore or double it. Effects that grant a defense are refused in play with a sentence that says so.
+- Extra damage dice from effects (for example a bonus d6 of damage), and campaign modifiers (candy and Essence).
+- Cover, range and line of fire for attacks, flanking, surprise, hiding and being unseen in combat.
+- Grapple and shove contests: the DM asks for the checks. Falling, suffocation, and massive damage at 0 hit points.
+- Charmed and deafened, the sight and hearing parts of blinded, and exhaustion 4 and 6. These are shown as labels only.
+- Short rests and spending hit dice. Effects that end on a short rest end when the DM sends the event.
+- Spell effects beyond the numbers above: areas, targets, saves for half, and summoning. The DM uses the dice tools, the roll requests, and effects for any lasting bonuses.
+- Hazard saves: the DM chooses the ability and the DC, and rules on what happens.
+
+## Gaps listed for their own branches
+
+These are larger than a closeout fix. None of them blocks play: the DM rules on each one as listed above.
+
+1. Typed damage: a damage type on attacks and monster damage, with resistance, immunity and vulnerability applied when damage is confirmed. Effects that grant a defense would then run in play.
+2. Action economy tracking: an action, a bonus action and a reaction per turn, shown on the turn banner, with the conditions that take them away.
+3. Extra damage dice from effects, added to the damage roll they belong to.
+4. Short rest: spending hit dice from the hero panel, and the short-rest effect event sent with it.
+
+## Closeout test runs
+
+On the branch rebased onto main `5c3441d`:
+
+- Regression suite (`node --test app/tests/*.test.js`): 2142 tests, 2140 pass, 0 fail, 2 skipped (the same two as above).
+- Security suite (`--test-concurrency=1`): 18 tests, 18 pass, 0 fail, 0 skipped, 0 todo.
+- Performance suite (`--test-concurrency=1`): 11 tests, 11 pass, 0 fail, 0 skipped, 0 todo.
+- Assurance gate (`node tools/ci/assurance-gate.js`): passed, no open finding.

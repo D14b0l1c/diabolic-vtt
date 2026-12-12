@@ -1880,6 +1880,7 @@ function conditionRoll(kind, ability, self, target, requested) {
     const mode = rules.mode === "adv" ? "advantage" : rules.mode === "dis" ? "disadvantage" : "straight roll";
     rules.publicWhy = [seen.mode === rules.mode ? seen.why : mode, partsWhy(pfx)].filter(Boolean).join("; ") || undefined;
     rules.secretWhy = [...hfx.advantage.map(n => "advantage from " + tag(n)), ...hfx.disadvantage.map(n => "disadvantage from " + tag(n)), partsWhy(hfx)].filter(Boolean).join(", ");
+    rules.hiddenBonus = rules.bonus - (pfx ? pfx.bonus : 0); // what effects players may not know of add (publicExpr folds it in)
   }
   return rules;
 }
@@ -1889,6 +1890,17 @@ function effectSecretNote(label, rules) {
 }
 // a roll's dice with what effects add to it ("1d20+5" and +1: "1d20+5+1")
 const withBonus = (expr, bonus) => bonus ? String(expr) + effectSign(bonus) : expr;
+// The dice of a roll players read: what effects they may not know of add (conditionRoll's hiddenBonus) is folded into the
+// roll's own modifier, so no term of its own gives it away ("1d20+4" with a secret -1 and a public +1: "1d20+3+1"). A roll
+// only the DM reads (secret) keeps every term.
+function publicExpr(expr, rules, secret) {
+  if (!rules) return expr;
+  const hidden = rules.hiddenBonus || 0, m = String(expr).replace(/\s/g, "").toLowerCase().match(/^\+?(1?d20)((?:[+-]\d{1,3})*)$/);
+  if (secret || !hidden || !m) return withBonus(expr, rules.bonus);
+  let flat = hidden;
+  for (const x of m[2].matchAll(/([+-])(\d{1,3})/g)) flat += (x[1] === "-" ? -1 : 1) * Number(x[2]);
+  return withBonus(m[1] + (flat ? effectSign(flat) : ""), rules.bonus - hidden);
+}
 // a d20 and flat modifiers only ("1d20+5", "d20-1"): the rolls conditions change
 const singleD20 = expr => /^[+]?(1)?d20([+-]\d{1,3})*$/.test(String(expr).replace(/\s/g, "").toLowerCase());
 // Who a "roll" is for and what it is, so the conditions apply even when a screen sends only the dice and the label.
@@ -2454,7 +2466,7 @@ function effectOwnedBy(t, name) {
 }
 // What a screen is sent. The DM: every active effect (source, target, duration, rounds left, what it does, secret) and the
 // ended ones with their reasons. A player, only of public effects (effectPublic) on the tokens that screen is sent (tokens:
-// the tokens of its view, so never a hidden one or one its hero cannot see): onTokens, the names on each token, for the
+// the tokens of its view, so never a hidden one or one its hero cannot see) in the room it is in, or its own: onTokens, the names on each token, for the
 // marks on the map; active, the whole of each effect on the player's own heroes and companions (source, duration, rounds
 // left, what it does). Nobody else's operations, numbers or durations, and nothing secret.
 function effectsView(c, sight, tokens) {
@@ -2468,7 +2480,12 @@ function effectsView(c, sight, tokens) {
     return { effects: { active: fx.ledger.effects.map(e => ({ ...shown(e), operations: e.definition.operations, stack: e.definition.stack, group: e.definition.group,
       removeOn: e.definition.removeOn, ...(e.note && e.note.secret ? { secret: true } : {}), ...(e.link ? { concentration: e.link } : {}) })), numbers, ended: fx.ended, ...conc } };
   }
-  const sent = new Set((tokens || []).map(t => t.id)), onTokens = {};
+  // only the room this screen is in (its chosen hero's, else its player's heroes' rooms, else the table's) and its own
+  // heroes and companions wherever they are: a token of another room is sent for the party, its effects are not
+  const hero = typeof doorHero === "function" ? doorHero(c) : null;
+  const rooms = new Set(hero ? [hero.room] : state.sheets.filter(s => !s.role && s.owner && s.owner === c.name).map(s => s.room));
+  rooms.delete(undefined); rooms.delete(null); if (!rooms.size) rooms.add(state.map);
+  const sent = new Set((tokens || []).filter(t => rooms.has(t.map) || effectOwnedBy(t, c.name)).map(t => t.id)), onTokens = {};
   const pub = fx.ledger.effects.filter(effectPublic).map(e => [e, effectToken(e.targetId)]).filter(([, t]) => sent.has(t.id));
   for (const [e, t] of pub) { const list = onTokens[t.id] || (onTokens[t.id] = []); if (!list.includes(effectName(e))) list.push(effectName(e)); }
   // the source is named only when this screen may know it: the DM, or a token it is sent
@@ -2816,7 +2833,7 @@ function act(a) {
       const attackOf = label.endsWith(" to hit") ? label.slice(0, -7) : null, damageOf = (label.match(/^(.+) damage(?: \([^()]*\))?$/) || [])[1] ?? null;
       const critKey = who + "\n" + (attackOf ?? damageOf), armed = damageOf !== null && critReady.delete(critKey);
       const crit = damageOf !== null && !rules && (armed || a.crit === true);
-      const expr = rules ? withBonus(a.expr, rules.bonus) : crit ? critDice(a.expr) : a.expr, r = roll(use ? expr + "+1" + use.die : expr, rules ? rules.mode : requested);
+      const expr = rules ? publicExpr(a.expr, rules, hush) : crit ? critDice(a.expr) : a.expr, r = roll(use ? expr + "+1" + use.die : expr, rules ? rules.mode : requested);
       if (r && attackOf !== null) { if (critReady.size >= 1000) critReady.clear(); if (r.nat === 20) critReady.set(critKey, true); else critReady.delete(critKey); }
       // a DM-only roll says the whole reason; any other says only what its readers may know (conditionRoll's publicWhy)
       let why = rules ? (hush ? rules.why : rules.publicWhy) : null;
@@ -2917,7 +2934,7 @@ function act(a) {
       // the hero's conditions as they are now (a request made before them still gets them): kind and ability as asked
       const said=r.kind?{kind:r.kind,ability:r.ability||null}:conditionsEngine().kindOf(r.label);
       const rules=said&&["check","save"].includes(said.kind)&&(said.kind==="check"||said.ability)?conditionRoll(said.kind,said.ability,sheetToken(sh),null,r.adv):null;
-      r.result=roll(rules?withBonus(r.expr,rules.bonus):r.expr,rules?rules.mode:r.adv);r.status="rolled";
+      r.result=roll(rules?publicExpr(r.expr,rules,false):r.expr,rules?rules.mode:r.adv);r.status="rolled";
       r.success=rules&&rules.autoFail?false:r.dc===null?null:r.result.total>=r.dc;
       if(rules&&rules.autoFail)r.result.autoFail=rules.autoFail;
       if(rules&&rules.why)r.why=rules.why;

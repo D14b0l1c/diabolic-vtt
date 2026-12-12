@@ -334,6 +334,7 @@ function renderTokens() {
   renderPlayerDoors(box);
   if(typeof renderPlayerLights==="function")renderPlayerLights(box);
   if(typeof RoomLightPanel==="object") RoomLightPanel.render();
+  if (typeof MapEditorPanel === "object" && MapEditorPanel && typeof MapEditorPanel.stateChanged === "function") MapEditorPanel.stateChanged(); // a darkness door opened or closed: its DM marker follows
   const t = state.tokens.find(t => t.id === sel);
   $("#selInfo").textContent = t ? (canMove(t) ? `Selected: ${t.name}. Arrows move 1 square, click or tap the map to teleport, Esc to let go.` : `Selected: ${t.name}.`) : "";
   renderTokCard();
