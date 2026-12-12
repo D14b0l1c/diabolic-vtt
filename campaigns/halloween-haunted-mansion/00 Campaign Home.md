@@ -102,4 +102,4 @@ Canonical notes and runtime paths remain unchanged.
 
 - [Main Entrance — introduction, Trick-or-Treat, expeditions and Umbraeth](Locations/00%20Main%20Entrance/00%20Main.md)
 - [All twenty lair dashboards](Locations/00%20Haunted%20Mansion%20Locations.md)
-- [Individual Essence references](Mechanics/Essences/00%20Essence%20Index.md)
+- [Individual Essence references](Locations/00%20Main%20Entrance/00%20Essence%20Index.md)

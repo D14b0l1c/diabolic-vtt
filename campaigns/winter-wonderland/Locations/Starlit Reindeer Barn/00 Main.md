@@ -14,25 +14,20 @@ Map artwork pending.
 ## Monsters and guardian
 [[campaigns/winter-wonderland/Monsters/Water Creature Scaling|District scaling]]
 ### Frostbound Nymph
-[[campaigns/winter-wonderland/Monsters/Frostbound Nymph|Stat block]] · [[campaigns/winter-wonderland/Monsters/Signature Powers/Frostbound Nymph - Powers|Signature powers]]
-![[campaigns/winter-wonderland/Artwork/Monsters/Frostbound Nymph.png|220]] Token not present in repository.
+![[campaigns/winter-wonderland/Locations/Starlit Reindeer Barn/Creatures/Frostbound Nymph - Creature]]
 
 ### Frozen Heart Elemental
-[[campaigns/winter-wonderland/Monsters/Frozen Heart Elemental|Stat block]] · [[campaigns/winter-wonderland/Monsters/Signature Powers/Frozen Heart Elemental - Powers|Signature powers]]
-![[campaigns/winter-wonderland/Artwork/Monsters/Frozen Heart Elemental.png|220]] Token not present in repository.
+![[campaigns/winter-wonderland/Locations/Starlit Reindeer Barn/Creatures/Frozen Heart Elemental - Creature]]
 
 ### Ice Revenant
-[[campaigns/winter-wonderland/Monsters/Ice Revenant|Stat block]] · [[campaigns/winter-wonderland/Monsters/Signature Powers/Ice Revenant - Powers|Signature powers]]
-![[campaigns/winter-wonderland/Artwork/Monsters/Ice Revenant.png|220]] Token not present in repository.
+![[campaigns/winter-wonderland/Locations/Starlit Reindeer Barn/Creatures/Ice Revenant - Creature]]
 
 ### Crysalith, the Heartless
-[[campaigns/winter-wonderland/Monsters/Crysalith, the Heartless|Stat block]] · [[campaigns/winter-wonderland/Monsters/Signature Powers/Crysalith, the Heartless - Powers|Signature powers]]
-![[campaigns/winter-wonderland/Artwork/Monsters/Crysalith, the Heartless.png|220]] Token not present in repository.
+![[campaigns/winter-wonderland/Locations/Starlit Reindeer Barn/Creatures/Crysalith, the Heartless - Creature]]
 
 
 ## Relic and research
-![[campaigns/winter-wonderland/Artwork/Relics/Heart of Love.png|220]]
-[[campaigns/winter-wonderland/Relics/Heart of Love|Relic rules]] · [[campaigns/winter-wonderland/Mechanics/Relic Knowledge and Mastery|Relic mastery]]
+![[campaigns/winter-wonderland/Locations/Starlit Reindeer Barn/Heart of Love - Relic]] · [[campaigns/winter-wonderland/Mechanics/Relic Knowledge and Mastery|Relic mastery]]
 - [[campaigns/winter-wonderland/Library/Relic manuscripts/The Chronicles of the Sacred Heart|The Chronicles of the Sacred Heart]]
 - [[campaigns/winter-wonderland/Library/Bestiaries/Creatures of the Frozen Depths|Creatures of the Frozen Depths]]
 - [[campaigns/winter-wonderland/Library/Arcane magic/The Laws of Elemental Harmony|The Laws of Elemental Harmony]]

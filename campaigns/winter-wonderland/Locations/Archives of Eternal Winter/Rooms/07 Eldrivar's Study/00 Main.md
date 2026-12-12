@@ -12,6 +12,8 @@ type: location-dashboard
 ## Creature resources
 No standing encounter.
 
+![[ campaigns/winter-wonderland/Locations/00 Sanctum of the First Star/NPCs/Eldrivar - NPC]]
+
 ## Research, reward and maps
 [[campaigns/winter-wonderland/Mechanics/Manuscript Mastery|Relevant reference]] · [[campaigns/winter-wonderland/Locations/Library/Library Master Floor Plan|Master floor plan]] · [[campaigns/winter-wonderland/Mechanics/Research Mechanics|Research mechanics]] · [[campaigns/winter-wonderland/Mechanics/Manuscript Mastery|Manuscript mastery]]
 

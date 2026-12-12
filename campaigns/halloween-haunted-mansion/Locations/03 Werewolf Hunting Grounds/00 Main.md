@@ -4,26 +4,23 @@ type: location-dashboard
 ---
 # Werewolf Hunting Grounds
 
-**Devil's Die door 3.** DM-only operational dashboard. [Return to Main Entrance](../00%20Main%20Entrance/00%20Main.md).
+**Devil's Die door 3.** DM only. [Return to Main Entrance](../00%20Main%20Entrance/00%20Main.md).
 
 ## Battle map
 ![[campaigns/halloween-haunted-mansion/Lairs/images/02 Werewolf Hunting Grounds map.webp]]
 
 [Existing VTT map configuration](../../content/map-configs/02-werewolf-hunting-grounds.json)
 
-## Monster and token
-![[campaigns/halloween-haunted-mansion/Monsters/images/Werewolf.webp|280]] ![[campaigns/halloween-haunted-mansion/Monsters/images/Werewolf token.png|100]]
-
-[[campaigns/halloween-haunted-mansion/Monsters/Werewolf|Full monster profile and dynamic scaling]]
+## Creature, card, token and full statistics
+![[campaigns/halloween-haunted-mansion/Locations/03 Werewolf Hunting Grounds/Werewolf - Creature]]
 
 ## Play the lair
-
 ![[campaigns/halloween-haunted-mansion/Lairs/02 Werewolf Hunting Grounds]]
 
 ## Essence reward
-![[campaigns/halloween-haunted-mansion/Mechanics/Essences/Essence of Frenzy]]
+![[campaigns/halloween-haunted-mansion/Locations/03 Werewolf Hunting Grounds/Essence of Frenzy]]
 
 ## Return and progression
-[[campaigns/halloween-haunted-mansion/Story & Rules/Lair Scaling|Shared scaling]] · [[campaigns/halloween-haunted-mansion/Story & Rules/NPC Assistance and Trust|Trust and solo assistance]] · [Main Entrance: reunion, candy, advancement and clock](../00%20Main%20Entrance/00%20Main.md)
+[[campaigns/halloween-haunted-mansion/Story & Rules/Lair Scaling|Shared scaling]] · [[campaigns/halloween-haunted-mansion/Story & Rules/NPC Assistance and Trust|Trust and solo assistance]] · [Main Entrance: reunion, candy, advancement and clock](../00%20Main%20Entrance/00%20Main.md).
 
-The embedded canonical runbook contains environment, traps, twists, combat and exit procedures; do not make a second copy.
+The embedded canonical runbook contains environment, traps, twists, combat and exit procedures. Creature and reward notes belong to this location; runtime originals remain canonical.

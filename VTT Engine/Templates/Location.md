@@ -12,3 +12,5 @@
 - Missing assets, draft status, manual procedures and validation:
 
 Create `Locations/<location>/00 Main.md`; embed canonical notes rather than duplicate them. Add nested rooms or a final encounter only when needed.
+
+Keep location-owned creature and reward reference notes in the location folder. Embed their full profiles, available artwork and tokens in Main. Central hubs include NPC references, recurring procedures and any finale; nested rooms reuse parent creature resources. Keep canonical runtime assets in place until a tested migration.

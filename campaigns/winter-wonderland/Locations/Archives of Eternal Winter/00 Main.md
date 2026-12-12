@@ -15,25 +15,20 @@ Concept art only; not a calibrated overhead battle map.
 ## Monsters and guardian
 [[campaigns/winter-wonderland/Monsters/Spirit Creature Scaling|District scaling]]
 ### Hollow Spirit
-[[campaigns/winter-wonderland/Monsters/Hollow Spirit|Stat block]] · [[campaigns/winter-wonderland/Monsters/Signature Powers/Hollow Spirit - Powers|Signature powers]]
-![[campaigns/winter-wonderland/Artwork/Monsters/Hollow Spirit.png|220]] ![[campaigns/winter-wonderland/Artwork/Tokens/Spirit/Hollow Spirit - Token.png|100]]
+![[campaigns/winter-wonderland/Locations/Archives of Eternal Winter/Creatures/Hollow Spirit - Creature]]
 
 ### Fallen Star Sentinel
-[[campaigns/winter-wonderland/Monsters/Fallen Star Sentinel|Stat block]] · [[campaigns/winter-wonderland/Monsters/Signature Powers/Fallen Star Sentinel - Powers|Signature powers]]
-![[campaigns/winter-wonderland/Artwork/Monsters/Fallen Star Sentinel.png|220]] ![[campaigns/winter-wonderland/Artwork/Tokens/Spirit/Fallen Star Sentinel - Token.png|100]]
+![[campaigns/winter-wonderland/Locations/Archives of Eternal Winter/Creatures/Fallen Star Sentinel - Creature]]
 
 ### Wraith of Despair
-[[campaigns/winter-wonderland/Monsters/Wraith of Despair|Stat block]] · [[campaigns/winter-wonderland/Monsters/Signature Powers/Wraith of Despair - Powers|Signature powers]]
-![[campaigns/winter-wonderland/Artwork/Monsters/Wraith of Despair.png|220]] ![[campaigns/winter-wonderland/Artwork/Tokens/Spirit/Wraith of Despair - Token.png|100]]
+![[campaigns/winter-wonderland/Locations/Archives of Eternal Winter/Creatures/Wraith of Despair - Creature]]
 
 ### Astravex, the Hope Eater
-[[campaigns/winter-wonderland/Monsters/Astravex, the Hope Eater|Stat block]] · [[campaigns/winter-wonderland/Monsters/Signature Powers/Astravex, the Hope Eater - Powers|Signature powers]]
-![[campaigns/winter-wonderland/Artwork/Monsters/Astravex, the Hope Eater.png|220]] ![[campaigns/winter-wonderland/Artwork/Tokens/Spirit/Astravex, the Hope Eater - Token.png|100]]
+![[campaigns/winter-wonderland/Locations/Archives of Eternal Winter/Creatures/Astravex, the Hope Eater - Creature]]
 
 
 ## Relic and research
-![[campaigns/winter-wonderland/Artwork/Relics/Star of Hope.png|220]]
-[[campaigns/winter-wonderland/Relics/Star of Hope|Relic rules]] · [[campaigns/winter-wonderland/Mechanics/Relic Knowledge and Mastery|Relic mastery]]
+![[campaigns/winter-wonderland/Locations/Archives of Eternal Winter/Star of Hope - Relic]] · [[campaigns/winter-wonderland/Mechanics/Relic Knowledge and Mastery|Relic mastery]]
 - [[campaigns/winter-wonderland/Library/Relic manuscripts/The Testament of the First Star|The Testament of the First Star]]
 - [[campaigns/winter-wonderland/Library/Bestiaries/Spirits Beyond the Veil|Spirits Beyond the Veil]]
 [[campaigns/winter-wonderland/Mechanics/Leyline Restoration|Leyline restoration]] · [[campaigns/winter-wonderland/Mechanics/Rest, Death and Defeat|Rest and defeat rules]]

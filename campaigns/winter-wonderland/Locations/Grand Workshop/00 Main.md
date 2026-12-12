@@ -15,25 +15,20 @@ Concept art only; not a calibrated overhead battle map.
 ## Monsters and guardian
 [[campaigns/winter-wonderland/Monsters/Earth Creature Scaling|District scaling]]
 ### Gift Mimic
-[[campaigns/winter-wonderland/Monsters/Gift Mimic|Stat block]] · [[campaigns/winter-wonderland/Monsters/Signature Powers/Gift Mimic - Powers|Signature powers]]
-![[campaigns/winter-wonderland/Artwork/Monsters/Gift Mimic.png|220]] Token not present in repository.
+![[campaigns/winter-wonderland/Locations/Grand Workshop/Creatures/Gift Mimic - Creature]]
 
 ### Corrupted Nutcracker
-[[campaigns/winter-wonderland/Monsters/Corrupted Nutcracker|Stat block]] · [[campaigns/winter-wonderland/Monsters/Signature Powers/Corrupted Nutcracker - Powers|Signature powers]]
-![[campaigns/winter-wonderland/Artwork/Monsters/Corrupted Nutcracker.png|220]] Token not present in repository.
+![[campaigns/winter-wonderland/Locations/Grand Workshop/Creatures/Corrupted Nutcracker - Creature]]
 
 ### Avarice Golem
-[[campaigns/winter-wonderland/Monsters/Avarice Golem|Stat block]] · [[campaigns/winter-wonderland/Monsters/Signature Powers/Avarice Golem - Powers|Signature powers]]
-![[campaigns/winter-wonderland/Artwork/Monsters/Avarice Golem.png|220]] Token not present in repository.
+![[campaigns/winter-wonderland/Locations/Grand Workshop/Creatures/Avarice Golem - Creature]]
 
 ### Gildrath, the Hoarder
-[[campaigns/winter-wonderland/Monsters/Gildrath, the Hoarder|Stat block]] · [[campaigns/winter-wonderland/Monsters/Signature Powers/Gildrath, the Hoarder - Powers|Signature powers]]
-![[campaigns/winter-wonderland/Artwork/Monsters/Gildrath, the Hoarder.png|220]] Token not present in repository.
+![[campaigns/winter-wonderland/Locations/Grand Workshop/Creatures/Gildrath, the Hoarder - Creature]]
 
 
 ## Relic and research
-![[campaigns/winter-wonderland/Artwork/Relics/Gift of Generosity.png|220]]
-[[campaigns/winter-wonderland/Relics/Gift of Generosity|Relic rules]] · [[campaigns/winter-wonderland/Mechanics/Relic Knowledge and Mastery|Relic mastery]]
+![[campaigns/winter-wonderland/Locations/Grand Workshop/Gift of Generosity - Relic]] · [[campaigns/winter-wonderland/Mechanics/Relic Knowledge and Mastery|Relic mastery]]
 - [[campaigns/winter-wonderland/Library/Relic manuscripts/The Covenant of Giving|The Covenant of Giving]]
 - [[campaigns/winter-wonderland/Library/Bestiaries/Constructs of the Golden Kingdom|Constructs of the Golden Kingdom]]
 - [[campaigns/winter-wonderland/Library/Arcane magic/The Alchemy of Enchantment|The Alchemy of Enchantment]]

@@ -13,3 +13,6 @@ type: location-dashboard
 [[campaigns/winter-wonderland/Storyline/Chapters II-VIII - DM Outline|Chapter V route and ward procedure]] · [[campaigns/winter-wonderland/Storyline/Final Chapters - DM Procedure|Ashes, return, reunion and ritual]]
 
 Palace battle maps and any unestablished chamber procedures remain pending.
+
+## Boss profile and token
+![[campaigns/winter-wonderland/Locations/Crown of Eternal Frost/Morvanna - Creature]]

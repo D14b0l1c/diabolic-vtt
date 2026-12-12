@@ -15,25 +15,20 @@ Concept art only; not a calibrated overhead battle map.
 ## Monsters and guardian
 [[campaigns/winter-wonderland/Monsters/Air Creature Scaling|District scaling]]
 ### Screaming Caroller
-[[campaigns/winter-wonderland/Monsters/Screaming Caroller|Stat block]] · [[campaigns/winter-wonderland/Monsters/Signature Powers/Screaming Caroller - Powers|Signature powers]]
-![[campaigns/winter-wonderland/Artwork/Monsters/Screaming Caroller.png|220]] ![[campaigns/winter-wonderland/Artwork/Tokens/Air/Screaming Caroller - Token.png|100]]
+![[campaigns/winter-wonderland/Locations/Hall of Silent Bells/Creatures/Screaming Caroller - Creature]]
 
 ### Frostwind Specter
-[[campaigns/winter-wonderland/Monsters/Frostwind Specter|Stat block]] · [[campaigns/winter-wonderland/Monsters/Signature Powers/Frostwind Specter - Powers|Signature powers]]
-![[campaigns/winter-wonderland/Artwork/Monsters/Frostwind Specter.png|220]] ![[campaigns/winter-wonderland/Artwork/Tokens/Air/Frostwind Specter - Token.png|100]]
+![[campaigns/winter-wonderland/Locations/Hall of Silent Bells/Creatures/Frostwind Specter - Creature]]
 
 ### Weeping Harpy
-[[campaigns/winter-wonderland/Monsters/Weeping Harpy|Stat block]] · [[campaigns/winter-wonderland/Monsters/Signature Powers/Weeping Harpy - Powers|Signature powers]]
-![[campaigns/winter-wonderland/Artwork/Monsters/Weeping Harpy.png|220]] ![[campaigns/winter-wonderland/Artwork/Tokens/Air/Weeping Harpy - Token.png|100]]
+![[campaigns/winter-wonderland/Locations/Hall of Silent Bells/Creatures/Weeping Harpy - Creature]]
 
 ### Vaeloria, the Silent Song
-[[campaigns/winter-wonderland/Monsters/Vaeloria, the Silent Song|Stat block]] · [[campaigns/winter-wonderland/Monsters/Signature Powers/Vaeloria, the Silent Song - Powers|Signature powers]]
-![[campaigns/winter-wonderland/Artwork/Monsters/Vaeloria, the Silent Song.png|220]] ![[campaigns/winter-wonderland/Artwork/Tokens/Air/Vaeloria, the Silent Song - Token.png|100]]
+![[campaigns/winter-wonderland/Locations/Hall of Silent Bells/Creatures/Vaeloria, the Silent Song - Creature]]
 
 
 ## Relic and research
-![[campaigns/winter-wonderland/Artwork/Relics/Bell of Joy.png|220]]
-[[campaigns/winter-wonderland/Relics/Bell of Joy|Relic rules]] · [[campaigns/winter-wonderland/Mechanics/Relic Knowledge and Mastery|Relic mastery]]
+![[campaigns/winter-wonderland/Locations/Hall of Silent Bells/Bell of Joy - Relic]] · [[campaigns/winter-wonderland/Mechanics/Relic Knowledge and Mastery|Relic mastery]]
 - [[campaigns/winter-wonderland/Library/Relic manuscripts/The Hymns of Eternal Joy|The Hymns of Eternal Joy]]
 - [[campaigns/winter-wonderland/Library/Bestiaries/The Beasts of the Howling Winds|The Beasts of the Howling Winds]]
 - [[campaigns/winter-wonderland/Library/Arcane magic/The Arcana of Emotion|The Arcana of Emotion]]

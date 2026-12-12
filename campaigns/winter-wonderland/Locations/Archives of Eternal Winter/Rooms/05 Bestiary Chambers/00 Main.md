@@ -11,12 +11,10 @@ type: location-dashboard
 
 ## Creature resources
 ### Fallen Star Sentinel
-[[campaigns/winter-wonderland/Monsters/Fallen Star Sentinel|Stat block]] · [[campaigns/winter-wonderland/Monsters/Signature Powers/Fallen Star Sentinel - Powers|Signature powers]]
-![[campaigns/winter-wonderland/Artwork/Monsters/Fallen Star Sentinel.png|220]] ![[campaigns/winter-wonderland/Artwork/Tokens/Spirit/Fallen Star Sentinel - Token.png|100]]
+![[campaigns/winter-wonderland/Locations/Archives of Eternal Winter/Creatures/Fallen Star Sentinel - Creature]]
 
 ### Hollow Spirit
-[[campaigns/winter-wonderland/Monsters/Hollow Spirit|Stat block]] · [[campaigns/winter-wonderland/Monsters/Signature Powers/Hollow Spirit - Powers|Signature powers]]
-![[campaigns/winter-wonderland/Artwork/Monsters/Hollow Spirit.png|220]] ![[campaigns/winter-wonderland/Artwork/Tokens/Spirit/Hollow Spirit - Token.png|100]]
+![[campaigns/winter-wonderland/Locations/Archives of Eternal Winter/Creatures/Hollow Spirit - Creature]]
 
 
 ## Research, reward and maps

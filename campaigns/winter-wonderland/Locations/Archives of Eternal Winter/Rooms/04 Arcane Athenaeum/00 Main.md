@@ -11,12 +11,10 @@ type: location-dashboard
 
 ## Creature resources
 ### Wraith of Despair
-[[campaigns/winter-wonderland/Monsters/Wraith of Despair|Stat block]] · [[campaigns/winter-wonderland/Monsters/Signature Powers/Wraith of Despair - Powers|Signature powers]]
-![[campaigns/winter-wonderland/Artwork/Monsters/Wraith of Despair.png|220]] ![[campaigns/winter-wonderland/Artwork/Tokens/Spirit/Wraith of Despair - Token.png|100]]
+![[campaigns/winter-wonderland/Locations/Archives of Eternal Winter/Creatures/Wraith of Despair - Creature]]
 
 ### Hollow Spirit
-[[campaigns/winter-wonderland/Monsters/Hollow Spirit|Stat block]] · [[campaigns/winter-wonderland/Monsters/Signature Powers/Hollow Spirit - Powers|Signature powers]]
-![[campaigns/winter-wonderland/Artwork/Monsters/Hollow Spirit.png|220]] ![[campaigns/winter-wonderland/Artwork/Tokens/Spirit/Hollow Spirit - Token.png|100]]
+![[campaigns/winter-wonderland/Locations/Archives of Eternal Winter/Creatures/Hollow Spirit - Creature]]
 
 
 ## Research, reward and maps
