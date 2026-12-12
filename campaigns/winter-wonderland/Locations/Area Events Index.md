@@ -49,11 +49,11 @@ Events use existing mechanics instead of duplicating them. Read-aloud text may b
 | 03 Archives of Eternal Winter | [[Archives of Eternal Winter - Area Events]] | 16 | Established |
 | 04 Hall of Silent Bells | [[Hall of Silent Bells - Area Events]] | 16 | Established |
 | 05 House of the Hearth | [[House of the Hearth - Area Events]] | 16 | Established |
-| 06 Grand Workshop | Pending | 16 | Next |
-| 07 Starlit Reindeer Barn | Pending | 16 | Pending |
+| 06 Grand Workshop | [[Grand Workshop - Area Events]] | 16 | Established |
+| 07 Starlit Reindeer Barn | Pending | 16 | Next |
 | 08 Crown of Eternal Frost | Pending | 12 | Pending |
 | 09 Final Encounter and Recovery (note in the Sanctum's Final Encounter folder) | Pending | 10 | Pending |
-| Total | | 128 | 74 / 128 |
+| Total | | 128 | 90 / 128 |
 
 These are planning counts, not a quota for filler; an event that points to an existing mechanic counts as one event. The owner may adjust the total without renumbering.
 
@@ -169,6 +169,29 @@ The Hall's functional zones and regular encounter placements stay provisional un
 | AE-05-16 | Let the Hearth Shelter Again | Aftermath | State transition |
 
 Fire encounter compositions and the House's functional zones stay provisional until its map (AE-D38).
+
+### Area 06, Grand Workshop
+
+| ID | Event | Type | Frequency |
+|---|---|---|---|
+| AE-06-01 | The Workshop That Stopped Giving | Arrival | Once |
+| AE-06-02 | Gifts for Every Home | Historical investigation | Once |
+| AE-06-03 | The Hoarded Current | Environment | Conditional |
+| AE-06-04 | Not Every Gift Is What It Seems | Exploration | Repeatable |
+| AE-06-05 | The Guardian of Abundance | Guardian history | Once |
+| AE-06-06 | The Knowledge of the Golden Kingdom | Research | Conditional, repeatable |
+| AE-06-07 | Made to Be Shared | Virtue | Once |
+| AE-06-08 | The Workshop's Safety Instructions | Preparation | Repeatable |
+| AE-06-09 | Restore the Flow of Giving | Entrance puzzle | Once |
+| AE-06-10 | The Unwanted Present | Regular encounter | Once |
+| AE-06-11 | The Hoard's Protectors | Regular encounters | Conditional |
+| AE-06-12 | Before the Golden Treasury | Guardian preparation | Once, repeatable preparation |
+| AE-06-13 | Gildrath, the Hoarder | Guardian encounter | Once |
+| AE-06-14 | The Gift of Generosity | Relic recovery | Once |
+| AE-06-15 | Restore the Foundation of Abundance | Foundation restoration | Conditional |
+| AE-06-16 | Abundance Belongs to Everyone | Aftermath | State transition |
+
+Earth encounter compositions and the Workshop's functional zones stay provisional until its map (AE-D46).
 
 ## Still to validate
 
