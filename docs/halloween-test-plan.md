@@ -1,6 +1,6 @@
 # Halloween integration: test plan
 
-This is the check that every Phase 5 and Phase 6 roadmap item needs before it is ticked: the automated tests named below pass, and the behaviour has been seen in a browser on a disposable server, never on a live game. Results go in [halloween-acceptance-results.md](halloween-acceptance-results.md).
+This is the check that every Phase 5 and Phase 6 roadmap item needs before it is ticked: the automated tests named below pass, and the behaviour has been seen in a browser on a disposable server, never on a live game. Results go in [halloween-acceptance-results.md](halloween-acceptance-results.md); the re-acceptance after the redrawn maps is in [halloween-expanded-acceptance-results.md](halloween-expanded-acceptance-results.md).
 
 ## Campaign integrity gate (CI)
 
@@ -79,5 +79,27 @@ Automated: `node --test app/tests/campaign-ledger.test.js app/tests/campaign-led
 | 14 | Endings | Victory, defeat, midnight. | Each refused until its condition holds, then announced and final. |
 | 15 | Reset | Reset the campaign. | Ledger, candy, deaths and ending cleared; heroes kept. |
 | 16 | Playtest | One night from the first candy roll to an ending. | Nothing is lost on the way. |
+
+## Expanded re-acceptance
+
+Run after the maps are redrawn or the expedition, candy, dawn or publication rules change. Automated:
+
+```sh
+node --test app/tests/halloween-reacceptance.test.js app/tests/candy-inventory.test.js app/tests/upgrade-compatibility.test.js
+python -I -m unittest discover -s tools/tests -p test_master_vault_packs.py -v
+```
+
+| # | Group | Steps | Passes when |
+| --- | --- | --- | --- |
+| 1 | 21 maps | DM opens every room; draw each setup over its picture; party to every room with vision on. | Each picture loads with its grid and the note's squares across; the setup sits on the painting; the room check says ready. |
+| 2 | Die numbering | Roll until all 20 faces have come up; move the party and one hero into rolled lairs. | Each face leads to the DM table's lair; before a roll a player has no table, lair names or pictures; no player line names a lair by its number. |
+| 3 | Held candy | Roll, give (beside and far away), eat, crush, fall and revive, Restoration, reconnect, reset. | Tricks are held then crushed into the ledger; Treats are eaten by the eater; give only within 5 ft; nothing doubles on a reconnect or a repeated request; reset clears it all. |
+| 4 | Candy cards | Every d20 row of both tables. | 22 candies, each with its card. |
+| 5 | Essence cards | Bottle Essences during a night. | Players see a card only once awarded; the count follows the ledger. |
+| 6 | Counterplay | Each puzzle lair's checklist, the Ghoul tins, a repeat visit, two groups through one door. | Puzzles complete once; tins count and never complete; a repeat visit starts again; merged groups meet one encounter. |
+| 7 | Dawn | Hall initiative after the toll, a fight in another room, steps back, a correction, a restart, round 12. | Only completed hall rounds move dawn, 30 minutes each; signals once; dawn at round 12 by itself; a victory first in round 12 stands; it all survives a restart. |
+| 8 | Lair playability | Terrain, hazards, seals, dark and secret doors, room checks, lighting. | As in Phase 5 checks 3 to 10. |
+| 9 | Master vault | Validate each pack; resolve every link from the vault root. | No errors; no link resolves into the other pack; bases filter their own folders; templates present; a repeat export writes nothing. |
+| 10 | One night | DM and two players from the first candy to victory, with a player reload and a server restart in the middle. | Nothing is lost; every screen agrees. |
 
 At the end run `node --test app/tests/*.test.js` once and record the counts. Stop the server and delete its data folder.

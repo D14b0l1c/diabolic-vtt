@@ -178,41 +178,41 @@ Simple enough for an elementary-school player to use alone.
 
 ## Phase 5: complete the Halloween map integration
 
-- [ ] Visually validate all 21 maps against their original artwork.
-- [ ] Verify grid alignment and calibration.
-- [ ] Verify walls, doors, windows and accessible passages.
-- [ ] Verify environmental lighting and darkness.
-- [ ] Verify secret, locked and darkness-only doors.
-- [ ] Verify sealed exits and encounter-dependent unlocking.
-- [ ] Verify terrain, obstacles and environmental hazards.
-- [ ] Verify hero arrival locations.
-- [ ] Verify individual hero visibility and exploration.
-- [ ] Verify room-specific environmental interactions.
+- [x] Visually validate all 21 maps against their original artwork.
+- [x] Verify grid alignment and calibration.
+- [x] Verify walls, doors, windows and accessible passages.
+- [x] Verify environmental lighting and darkness.
+- [x] Verify secret, locked and darkness-only doors.
+- [x] Verify sealed exits and encounter-dependent unlocking.
+- [x] Verify terrain, obstacles and environmental hazards.
+- [x] Verify hero arrival locations.
+- [x] Verify individual hero visibility and exploration.
+- [x] Verify room-specific environmental interactions.
 - [x] Complete the Fifth Toll visual transition.
-- [ ] Complete Umbraeth's final battlefield integration.
-- [ ] Approve all 21 map configurations.
+- [x] Complete Umbraeth's final battlefield integration.
+- [x] Approve all 21 map configurations.
 
-Historical acceptance: all 21 original Halloween map configurations passed automated and multiplayer browser verification on 2026-12-10 (recorded in `50e4f64` on `dev/vtt-halloween-integration`, merged to main in `83f2886`). All 21 maps were then redrawn and set up again on 2026-12-10 and 2026-12-11. The automated room-setup tests pass, but the revised configurations await multiplayer browser revalidation, so the map-dependent items above are open again; each is ticked again when its recheck passes. The original acceptance record is preserved. (Owner approved recommendation, 2026-12-11.)
+Historical acceptance: all 21 original Halloween map configurations passed automated and multiplayer browser verification on 2026-12-10 (recorded in `50e4f64` on `dev/vtt-halloween-integration`, merged to main in `83f2886`). All 21 maps were then redrawn and set up again on 2026-12-10 and 2026-12-11. The automated room-setup tests pass, but the revised configurations await multiplayer browser revalidation, so the map-dependent items above are open again; each is ticked again when its recheck passes. The original acceptance record is preserved. (Owner approved recommendation, 2026-12-11.) The recheck on the redrawn maps ran on 2026-12-11 and is recorded in [halloween-expanded-acceptance-results.md](halloween-expanded-acceptance-results.md); the items are ticked again one by one as their recheck passed.
 
 ### Phase 5 automated evidence
 
-The regression suite passes with no failures. The browser check with a DM and two players on the shipped campaign is recorded in [halloween-acceptance-results.md](halloween-acceptance-results.md), with the steps in [halloween-test-plan.md](halloween-test-plan.md). It was run on the earlier maps (merged in `83f2886`); "Browser check passed" below refers to that run, and the redrawn maps still need it.
+The regression suite passes with no failures. The browser check with a DM and two players on the shipped campaign is recorded in [halloween-acceptance-results.md](halloween-acceptance-results.md), with the steps in [halloween-test-plan.md](halloween-test-plan.md). It was run on the earlier maps (merged in `83f2886`); "Browser check passed 2026-12-10" below refers to that run; the recheck of the redrawn maps on 2026-12-11 is in [halloween-expanded-acceptance-results.md](halloween-expanded-acceptance-results.md).
 
 | Item | Automated evidence | Still open |
 | --- | --- | --- |
-| Maps against their artwork | `halloween-maps` (all 21 rooms against their lair notes), `shipped-room-setups` | Browser check passed 2026-12-10 on the earlier map; recheck on the redrawn map |
-| Grid and calibration | `halloween-maps` (grid), `map-grid`, `arrival-rows` | Browser check passed 2026-12-10 on the earlier map; recheck on the redrawn map |
-| Walls, doors, windows, passages | `halloween-maps` (doors, walks), `campaign-play-through` | Three rooms had wall gaps, fixed on the campaign branch. Browser check passed 2026-12-10 on the earlier maps; recheck on the redrawn maps |
-| Lighting and darkness | `halloween-maps` (light), `room-light-state-play`, `darkness-doors-play` | Browser check passed 2026-12-10 on the earlier map; recheck on the redrawn map |
-| Secret, locked and darkness-only doors | `halloween-maps` (door kinds), `darkness-doors-play`, `door-kinds`, `player-doors` | Browser check passed 2026-12-10 on the earlier map; recheck on the redrawn map |
-| Sealed exits | `lair-sealed-exits`, `lair-exit-seal-play`, `campaign-play-through` | Browser check passed 2026-12-10 on the earlier map; recheck on the redrawn map |
-| Terrain, obstacles, hazards | `halloween-maps` (terrain), `terrain-cost`, `hazard-prompt` | Browser check passed 2026-12-10 on the earlier map; recheck on the redrawn map |
-| Hero arrival | `halloween-maps` (arrival), `arrival-rows`, `campaign-play-through` | Browser check passed 2026-12-10 on the earlier map; recheck on the redrawn map |
-| Each hero's view and exploration | `sight-broadcast`, `exploration-persist`, `split-party` | Browser check passed 2026-12-10 on the earlier map; recheck on the redrawn map |
-| Room interactions | `campaign-content` (room checks), `room-light-controls` | Browser check passed 2026-12-10 on the earlier map; recheck on the redrawn map |
+| Maps against their artwork | `halloween-maps` (all 21 rooms against their lair notes), `shipped-room-setups` | None. Browser recheck passed 2026-12-11 on the redrawn maps |
+| Grid and calibration | `halloween-maps` (grid), `map-grid`, `arrival-rows` | None. Browser recheck passed 2026-12-11 on the redrawn maps |
+| Walls, doors, windows, passages | `halloween-maps` (doors, walks), `campaign-play-through` | Three rooms had wall gaps, fixed on the campaign branch. None. Browser recheck passed 2026-12-11 on the redrawn maps |
+| Lighting and darkness | `halloween-maps` (light), `room-light-state-play`, `darkness-doors-play` | None. Browser recheck passed 2026-12-11 on the redrawn maps |
+| Secret, locked and darkness-only doors | `halloween-maps` (door kinds), `darkness-doors-play`, `door-kinds`, `player-doors` | None. Browser recheck passed 2026-12-11 on the redrawn maps |
+| Sealed exits | `lair-sealed-exits`, `lair-exit-seal-play`, `campaign-play-through` | None. Browser recheck passed 2026-12-11 on the redrawn maps |
+| Terrain, obstacles, hazards | `halloween-maps` (terrain), `terrain-cost`, `hazard-prompt` | None. Browser recheck passed 2026-12-11 on the redrawn maps; the Zombie Graveyard's pit edge also marks the stair square beside it (minor, open) |
+| Hero arrival | `halloween-maps` (arrival), `arrival-rows`, `campaign-play-through` | None. Browser recheck passed 2026-12-11 on the redrawn maps |
+| Each hero's view and exploration | `sight-broadcast`, `exploration-persist`, `split-party` | None. Browser recheck passed 2026-12-11 on the redrawn maps |
+| Room interactions | `campaign-content` (room checks), `room-light-controls` | None. Browser recheck passed 2026-12-11 on the redrawn maps |
 | The Fifth Toll | `halloween-finale`, `campaign-ledger`, `campaign-ledger-panel` | None. Browser check passed 2026-12-10 |
-| Umbraeth's battlefield | `halloween-villain`, `halloween-finale` | Browser check passed 2026-12-10 on the earlier map; recheck on the redrawn map |
-| All 21 configurations approved | The items above | The earlier configurations were approved 2026-12-10 (see the decisions in the results); the redrawn ones await approval |
+| Umbraeth's battlefield | `halloween-villain`, `halloween-finale` | None. Browser recheck passed 2026-12-11 on the redrawn maps |
+| All 21 configurations approved | The items above | None. The earlier configurations were approved 2026-12-10; the redrawn ones passed every recheck on 2026-12-11 |
 
 ## Phase 6: complete the Halloween campaign integration and guided walkthrough
 

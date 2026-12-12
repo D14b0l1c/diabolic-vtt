@@ -2667,8 +2667,8 @@ function act(a) {
   const priorRooms = ["map", "room", "embark", "lairGroupOpen", "sheetDelete", "campaignReset"].includes(a.type)
     ? new Set(state.sheets.filter(sh => !sh.role).map(sh => sh.room)) : null;
   switch (a.type) {
-    case "map": if (dm && validMap(a.url)) { if(typeof sealedDepartures==="function"&&sealedDepartures(state.sheets.filter(s=>!s.role),a.url)){reply={message:LairExitSeal.MESSAGE};break;} state.map = a.url; state.sheets.filter(s => !s.role).forEach(s => moveHero(s, a.url)); chat({ sys: true, text: `The whole party moves to ${roomLabel(a.url, "a new room")}.` }); } break;
-    case "room": { const sh = state.sheets.find(s => s.id === a.id); if (!dm || !sh || sh.role || !validMap(a.url)) return; if(typeof sealedDepartures==="function"&&sealedDepartures([sh],a.url)){reply={message:LairExitSeal.MESSAGE};break;} moveHero(sh, a.url); chat({ sys: true, text: `${sh.name} is sent to ${roomLabel(a.url, "another room")}.` }); break; }
+    case "map": if (dm && validMap(a.url)) { if(typeof sealedDepartures==="function"&&sealedDepartures(state.sheets.filter(s=>!s.role),a.url)){reply={message:LairExitSeal.MESSAGE};break;} state.map = a.url; state.sheets.filter(s => !s.role).forEach(s => moveHero(s, a.url)); chat({ sys: true, text: `The whole party moves to ${publicRoomLabel(a.url, "a new room")}.` }); } break;
+    case "room": { const sh = state.sheets.find(s => s.id === a.id); if (!dm || !sh || sh.role || !validMap(a.url)) return; if(typeof sealedDepartures==="function"&&sealedDepartures([sh],a.url)){reply={message:LairExitSeal.MESSAGE};break;} moveHero(sh, a.url); chat({ sys: true, text: `${sh.name} is sent to ${publicRoomLabel(a.url, "another room")}.` }); break; }
     case "place": { const sh = state.sheets.find(s => s.id === a.id); if (!sh || sh.role) return; /* NPC and monster sheets are placed by the DM with "add" */ putSheetToken(sh, sh.room || state.map); break; }
     case "add": {
       const Pictures = require("./engine/picture-url.js");
@@ -3839,6 +3839,8 @@ function freeSquare(map, x, y, taken) {
   return middle(c0, r0); // every square is taken
 }
 const roomLabel = (url, otherwise) => (catalog().maps.find(m => m.url === url) || {}).name || otherwise;
+// the same in a line every player reads: a Devil's Die lair by its title, since its number is its door (die-numbered-lairs)
+const publicRoomLabel = (url, otherwise) => { const n = roomLabel(url, ""); return !n ? otherwise : (catalog().doors || []).some(d => d.lair === n) ? n.replace(/^\d\d /, "") : n; };
 // ----- companions: an NPC sheet whose companionOf is a hero travels with that hero and never counts as party -----
 function companionHero(sh) { return (sh && sh.role === "npc" && sh.companionOf && state.sheets.find(h => h.id === sh.companionOf && !h.role)) || null; }
 function companionOwner(t) { const hero = t.sheetId && companionHero(state.sheets.find(s => s.id === t.sheetId)); return hero ? hero.owner : null; }

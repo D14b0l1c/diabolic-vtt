@@ -91,11 +91,39 @@ MDLINK = re.compile(r"(!?)\[(?:[^\]\[]|\[[^\]]*\])*\]\(\s*(<[^>\n]*>|(?:[^()\s]|
 SCHEME = re.compile(r"^[A-Za-z][A-Za-z0-9+.-]*:")
 
 
+FRONT = re.compile(r"\A---[ \t]*\n(.*?)\n---[ \t]*(?:\n|\Z)", re.S)
+
+
+def _aliases(text):
+    """The aliases a note's front matter gives it (aliases: [a, b], aliases: a, or a "- a" list), as Obsidian reads them."""
+    m = FRONT.match(text.replace("\r\n", "\n"))
+    if not m:
+        return []
+    lines, out = m.group(1).split("\n"), []
+    for i, line in enumerate(lines):
+        k = re.match(r"^(?:aliases|alias)\s*:\s*(.*)$", line)
+        if not k:
+            continue
+        v = k.group(1).strip()
+        if v.startswith("[") and v.endswith("]"):
+            out += [a.strip() for a in v[1:-1].split(",")]
+        elif v:
+            out.append(v)
+        else:
+            for item in lines[i + 1:]:
+                b = re.match(r"^\s*-\s*(.*)$", item)
+                if not b:
+                    break
+                out.append(b.group(1).strip())
+    return [a.strip("\"'") for a in out if a.strip("\"'")]
+
+
 class _Index:
-    """Every file of the folder by relative path, by name and by name without extension, to resolve links against."""
+    """Every file of the folder by relative path, by name and by name without extension, to resolve links against; a note's
+    front matter aliases answer to a wiki link by name too, as in Obsidian."""
     def __init__(self, root):
         self.paths, self.lower, self.names, self.by_name, self.md_by_stem = set(), {}, set(), {}, {}
-        for _, rel in _walk(root):
+        for p, rel in _walk(root):
             self.paths.add(rel)
             self.lower.setdefault(rel.lower(), rel)
             base = rel.rsplit("/", 1)[-1]
@@ -105,6 +133,10 @@ class _Index:
             self.by_name.setdefault(base, []).append(rel)
             if base.endswith(".md"):
                 self.md_by_stem.setdefault(stem, []).append(rel)
+                for alias in _aliases(_read(p)):
+                    if alias != stem:
+                        self.names.add(alias)
+                        self.md_by_stem.setdefault(alias, []).append(rel)
 
     def has_path(self, rel):
         return rel in self.paths or rel + ".md" in self.paths

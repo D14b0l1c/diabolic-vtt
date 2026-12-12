@@ -210,7 +210,7 @@ test("chat lines name the hero and the room", () => {
   g.dm({ type: "sheet", sheet: build("mon-0001", { name: "Secret brute", role: "monster" }) });
   assert.doesNotMatch(g.texts().at(-1), /Secret brute/, "a hand-built monster is not named to the players");
   g.dm({ type: "map", url: "/lair" });
-  assert.equal(g.texts().at(-1), "The whole party moves to 16 Lair.");
+  assert.equal(g.texts().at(-1), "The whole party moves to Lair.", "a Devil's Die lair by its title: its number would tell the players its door");
   g.dm({ type: "room", id: "hero-001", url: "/den" });
   assert.equal(g.texts().at(-1), "Aldric is sent to 19 Den.");
 });
