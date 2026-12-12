@@ -281,14 +281,18 @@ Reference: the 2014 *Dungeon Master's Guide* monster-creation and encounter-diff
 
 The Monsters group closes only when: 22 profiles reviewed; 22 signature packages reviewed line by line; derived cards and bestiaries reconciled; creature and manuscript rewards validated; 300 regular, 300 guardian and 120 boss CR variants calculated and validated; CR and XP schedules published; Destroy Undead resolved; compositions and adjusted XP verified; all five guardians tested at first-guardian levels; environmental routes tested; Morvanna and Santa tests done; M752 high-level Santa damage validated; retreat, restoration and persistence tested; remaining findings resolved; F011 closed; M801–M803 map dependencies consolidated; baseline approved by the owner. The freeze is a controlled baseline, not a ban on later documented fixes.
 
+### Decisions from M851
+
+- **M851 CR conventions and MON-01** (owner-approved planning recommendation 2026-12-12). AC, attack bonus and save DC adjustments move one adjacent CR table row (fractional rows included) per full two-point difference. Final CR is the numeric average of defensive and offensive CR, rounded to the nearest listed CR with exact ties rounded down: a campaign convention (the DMG's own example rounds a tie up), applied to all 720 variants and revisited if testing shows systematic underestimation. Narrow immunities get no effective-HP multiplier; flight changes effective AC only where the DMG conditions apply; three-round damage respects action economy, level gates and limited uses, and a non-damaging signature counts as the damage it gives up; unique control is assessed creature by creature, never as a blanket rule; CR stays independent of scaling proficiency. Hollow Spirit (MON-01) passes M808 and M816; its schedule is Calculated in [[Hollow Spirit]]; Destroy Undead works at equal levels 8 and 11–20. No changes, no findings; M840 and F011 stay open.
+
 ### Status
 
 | Work package | Decisions | Status |
 |---|---|---|
-| A — Scope and authority | M804–M808 | Approved; validation records not yet added to the 22 notes |
-| B — Creature and reward review | M809–M818 | Approved; not started |
+| A — Scope and authority | M804–M808 | Approved; validation records 1 / 22 |
+| B — Creature and reward review | M809–M818 | In progress: Spirit 1 / 4 (Hollow Spirit done) |
 | C — CR method | M819–M829 | Approved |
-| D — CR calculation | M830–M836 | Approved; 0 / 720 calculated |
+| D — CR calculation | M830–M836 | In progress: 20 / 720 Calculated |
 | E — Destroy Undead | M837–M840 | Approved; waits on D |
 | F — Encounter difficulty | M841–M844 | Approved; waits on D |
 | G — Combat tests | M845–M849 | Approved; not started |

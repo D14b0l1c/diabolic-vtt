@@ -36,7 +36,7 @@ A translucent hooded figure in ragged ceremonial robes that float as if in a cur
 - **Condition immunities** exhaustion, poisoned. Everything else works on it (grapple, restraint, fear, turning); creature-type restrictions apply normally (a humanoid-only spell can't target it).
 - **Senses** darkvision 60 ft., passive Perception 11+PB; no blindsight, truesight or sight through magical darkness, and it can't sense invisible or hidden creatures automatically.
 - **Languages** Common and Celestial; understands Elvish. No telepathy; its whispers do not read minds.
-- **Challenge** not assigned; campaign-scaled.
+- **Challenge** by scaling level, Calculated (see Challenge Rating below); scaling numbers are unchanged by it.
 
 L = highest participating hero level when initiative begins (encounter lock). PB: +2 (L1–4), +3 (5–8), +4 (9–12), +5 (13–16), +6 (17–20). Attack PB + 2 + floor(L/8). Signature DC 10 + PB + floor(L/8).
 
@@ -167,3 +167,39 @@ Expected damage per attack action with crits included (no advantage or other mod
 ## Tracking per spirit
 
 Encounter, locked L, current and maximum HP, position (local or global), initiative, lantern available or spent, whose courage it holds and when that fear ends, reaction used, conditions, and status (active, bypassed, unresolved, defeated). The lantern's look can show whether it holds a spark.
+
+## Validation record (M808)
+
+Source review, owner-approved planning recommendation 2026-12-12 (M809, M851). No findings; no statistic or ability changed.
+
+| Field | Result |
+|---|---|
+| Identity | MON-01, Medium undead, neutral evil while hostile |
+| Scaling | HP 8 + 4L, AC 11 + floor(L/5), attack PB + 2 + floor(L/8), DC 10 + PB + floor(L/8); all 20 table rows and both cards match the formulas and [[Spirit Creature Scaling]] |
+| Defenses | Poison immunity; exhaustion and poisoned immunity; Wisdom save only |
+| Movement | 30 ft., fly 30 ft. (hover); no ranged damage |
+| Actions | Spectral Touch; Multiattack from L5 |
+| Signatures | Lantern of Lost Courage: every completeness field stated ([[Hollow Spirit - Powers]]) |
+| Countermeasures | Borrowed Courage: an ally's action within 5 ft. of the frightened creature, no check |
+| Persistence | Spark returns on any end of the fear or the spirit's defeat; spent use and HP persist through retreat; no respawn |
+| Environment | Courtyard Guiding Lanterns and room rules as written |
+| Rewards | XP only; no relic, charges, progression or treasure |
+| CR | Calculated, pending combat validation |
+| Findings | None |
+
+## Challenge Rating (M851, Calculated)
+
+2014 DMG method with the campaign conventions in [[Consistency Audit]] (M851). Assumptions: no effective-HP multiplier (narrow poison immunity); no flight AC adjustment (no ranged damage); three-round damage is Spectral Touch every round, since the lantern deals no damage and costs the damage action; Lantern of Lost Courage gets no CR adjustment (single target, once per encounter, one round, the whole action, a check-free counter). Attack bonus governs offense.
+
+| L | HP | AC | Attack | Three-round DPR | Defensive CR | Offensive CR | CR | XP |
+|---|---|---|---|---|---|---|---|---|
+| 1–4 | 12–24 | 11 | +4 | 4.5 | 0 | 1/4 | 1/8 | 25 |
+| 5–6 | 28–32 | 12 | +5 | 13 | 1/8 | 2 | 1 | 200 |
+| 7–8 | 36–40 | 12 | +5 / +6 | 13 | 1/4 | 2 | 1 | 200 |
+| 9–10 | 44–48 | 12–13 | +7 | 13 | 1/4 | 3 | 2 | 450 |
+| 11–15 | 52–68 | 13–14 | +7 / +8 | 20 | 1/2 | 4 | 2 | 450 |
+| 16 | 72 | 14 | +9 | 20 | 1 | 5 | 3 | 700 |
+| 17–19 | 76–84 | 14 | +10 | 26 | 1 | 6 | 3 | 700 |
+| 20 | 88 | 15 | +10 | 26 | 3 | 6 | 4 | 1,100 |
+
+**Destroy Undead** at equal Cleric and scaling level: destroyed on a failed save at levels 8 and 11–20; ordinary Turn Undead at 5–7 and 9–10.
