@@ -27,8 +27,9 @@ Mechanical consistency audit of the 22 hostile profiles, the final chapters and 
 | F014 | Transformed relics | Medium | Unavailable relics don't recharge (M778) |
 | F015 | [[Wraith of Despair - Powers]] | Low | Resolution-order wording clarified to match the worked examples (M853) |
 | F016 | Guardian melee damage | Medium | The audit generalized Profile B to every guardian; two profiles recorded, no combat change (M867) |
-| F017 | Encounter difficulty | Medium | Calculated DMG difficulty sits well below the campaign threat labels campaign-wide (3,300 variants: 98.6% Easy or below; the districts, the palace and both bosses); open until combat tests (M846, M847, M849) show whether the CR method understates these fights, the encounters are too easy, or difficulty depends on party composition (M875–M881) |
+| F017 | Encounter difficulty | Medium | Calculated DMG difficulty sits well below the campaign threat labels campaign-wide (3,300 variants: 98.6% Easy or below; the districts, the palace and both bosses); regular-creature combat tests agree from level 3 (750 of 756 scenarios at least 99.5% victory with a drop in under 1% of fights, M884–M888); open until combat tests (M846, M847, M849) show whether the CR method understates these fights, the encounters are too easy, or difficulty depends on party composition (M875–M881) |
 | F018 | Advancement | Medium | Creature XP alone supplies 3–12% of the XP the milestone schedule needs; resolved by the XP option in [[Campaign Encounter and Advancement Budget]], milestones unchanged (M882) |
+| F019 | Level 1 regular encounter mortality | Medium | Combat tests put all regular-creature risk at level 1, across districts: 26 of 126 level 1 scenarios drop a hero in at least 25% of fights and 10 reach at least 1% hero death (highest Fire Combined high threat at 3 heroes, 2.65% defeat and 3.55% death); a Fire mechanism is ember damage and melee critical hits on unconscious heroes under normal 2014 rules. No rule changes; open pending the policy comparison with death causes (M884–M888, [[Combat Validation Record]]) |
 
 F011–F014 were open design requirements rather than contradictions between two current values.
 
@@ -345,6 +346,8 @@ The Monsters group closes only when: 22 profiles reviewed; 22 signature packages
 
 - **M883 Combat validation harness** (owner-approved planning recommendation 2026-12-12). Development-only, outside the campaign and the app, implementing M845–M849 without changing any rule: three layers (deterministic assertions, seeded simulations, temporary-grid walkthroughs); explicit 2014 builds (Fighter, Cleric, Wizard; plus Rogue; plus Ranger) with real class features through level 20; alternative archetypes for high-risk encounters; areas resolved by legal positions, not the M825 CR figure; Beginner, Standard and Optimized hero policies and labeled monster policies acting on observable information; 2,000 seeded fights per scenario with full distributions and confidence intervals; combat-only, environmental-only and combined guardian policies and every boss route. Findings: harness defects are fixed and rerun; campaign findings take IDs from F019; consistently trivial encounters count as F017 evidence. The verification gate passes 35 of 35 assertions. Spec and results in [[Combat Validation Record]].
 
+- **M884–M888 Regular creature combat validation** (owner-approved planning recommendation 2026-12-12). Calculated: representative simulations completed; balance review and remaining tactical validation pending. 927 scenarios (every district encounter at 3–5 heroes and levels 1, 3, 5, 8, 11, 17 and 20, plus Beginner-policy runs), 2,000 seeded fights each, 1,854,000 in all, none unresolved, after two harness defects (Wizard element choice, movement deadlock) were fixed and the first dataset superseded. From level 3, 750 of 756 scenarios are trivial for a fresh full party (F017 evidence); level 1 holds the risk across districts (F019). Low signature use is recorded under F017 for tactical review. Mechanic and numeric checks: 78 of 78 and 587 of 587. No statistics, signatures, compositions, threat labels or advancement rules changed. Results in [[Combat Validation Record]].
+
 ### Status
 
 | Work package | Decisions | Status |
@@ -355,7 +358,7 @@ The Monsters group closes only when: 22 profiles reviewed; 22 signature packages
 | D — CR calculation | M830–M836 | Calculated: 720 / 720, regression-checked (M874) |
 | E — Destroy Undead | M837–M840 | Closed (M870) |
 | F — Encounter difficulty | M841–M844 | Calculated: 3,300 / 3,300 encounter variants (M875–M881); campaign budgets Calculated (M882) |
-| G — Combat tests | M845–M849 | In progress: harness verified (M883) |
+| G — Combat tests | M845–M849 | In progress: harness verified (M883); regular creatures Calculated (M884–M888) |
 | H — Freeze | M850 | Open |
 
 Plan record confirmed complete (owner-approved planning recommendation 2026-12-12); the group stays open until M850. Next: M808 records and the M809 Spirit review, one creature at a time starting with Hollow Spirit (MON-01), then Fallen Star Sentinel, Wraith of Despair and Astravex, CR left Provisional. The Spirit gate before Air: four records, four signature packages line by line, Spirit scaling arithmetic, derived references reconciled, reward lines inspected, findings documented and corrections approved. New findings start at F015; new correction decisions start at M851, since M804–M850 are reserved.

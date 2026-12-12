@@ -32,3 +32,171 @@ Three heroes are Fighter, Cleric and Wizard; four add the Rogue; five add the Ra
 **Known abstractions** (reported with every result): an open grid per room without cover or elevation unless the test sets them; monsters start grouped at the far side about 35 ft away; heroes start fresh; spell lists are the fixed selections above.
 
 **Verification gate.** 35 of 35 assertions pass: dice means, advantage and disadvantage, seed reproducibility, natural 1 and 20, critical dice doubling without modifiers, Champion critical range, resistance and immunity, dropping to 0 HP, damage at 0 HP as one failure and a critical as two, massive damage, healing from 0 HP, concentration loss, melee hits on an unconscious hero as criticals, frightened disadvantage, Extra Attack and Multiattack progressions, hero HP, AC and slot tables, monster scaling formulas, the six F015 worked examples and delayed effects resolving at the start of the source's next turn.
+
+## Regular creatures (M884–M888, Calculated)
+
+Status: Calculated, representative combat simulations completed; balance review and the remaining tactical validation are pending (owner-approved planning recommendation 2026-12-12). Every district encounter in [[District Creature Roster]] and the Archives rooms, at three, four and five heroes and levels 1, 3, 5, 8, 11, 17 and 20 (882 scenarios), plus Beginner-policy runs of each district's combined high-threat encounter at levels 1, 5 and 11 (45 scenarios): 2,000 seeded fights each, 1,854,000 in all, none unresolved. Heroes are fresh (one fight, full resources); party resources across a route are M896.
+
+**Harness corrections before acceptance.** Death-cause attribution exposed two harness defects, fixed and rerun under M883: the Wizard kept casting fire at fire-immune and fire-resistant creatures, and greedy movement could deadlock behind an ally (236 unresolved fights). The Wizard now changes element only after observing a resistance or immunity in that fight, and movement uses shortest paths. The first dataset is superseded and is not used for any conclusion.
+
+**Checks.** Layer A now passes 35 of 35 engine assertions, 78 of 78 creature and guardian mechanic assertions (among them the Lament ending only on real damage, one Kindled Fury charge per round and none from fire, an ember mark clearing when its Imp falls, a heated square used once, grapple and restraint setting speed to 0, temporary HP absorbing first, confiscated items returning on defeat, routing around an ally, and element changes after an observed immunity) and 587 of 587 numeric checks of harness HP, AC and attack bonus against every Challenge Rating row of the 15 regular creatures, levels 1–20.
+
+### Spirit (M884)
+
+| Level | Scenarios | Lowest victory | Highest defeat | Fights with a drop | Highest death | Party HP lost | Median rounds |
+|---|---|---|---|---|---|---|---|
+| 1 | 18 | 97.9% | 2.10% | 0%–43% | 2.95% | 1%–27% | 1–5 |
+| 3 | 18 | 100.0% | 0.00% | 0%–1% | 0.00% | 0%–9% | 1–3 |
+| 5 | 18 | 100.0% | 0.00% | 0%–0% | 0.00% | 0%–9% | 1–2 |
+| 8 | 18 | 100.0% | 0.00% | 0%–0% | 0.00% | 0%–7% | 1–2 |
+| 11 | 18 | 100.0% | 0.00% | 0%–0% | 0.00% | 0%–8% | 1–2 |
+| 17 | 18 | 100.0% | 0.00% | 0%–0% | 0.00% | 0%–3% | 1–1 |
+| 20 | 18 | 100.0% | 0.00% | 0%–0% | 0.00% | 0%–2% | 1–1 |
+
+Beginner policy, combined high-threat encounter:
+
+| Party | Level | Victory | Defeat | Fights with a drop | Death |
+|---|---|---|---|---|---|
+| 3 | 1 | 95.9% | 4.10% | 49% | 2.80% |
+| 3 | 5 | 100.0% | 0.00% | 0% | 0.00% |
+| 3 | 11 | 100.0% | 0.00% | 0% | 0.00% |
+| 4 | 1 | 100.0% | 0.00% | 32% | 0.40% |
+| 4 | 5 | 100.0% | 0.00% | 0% | 0.00% |
+| 4 | 11 | 100.0% | 0.00% | 0% | 0.00% |
+| 5 | 1 | 99.9% | 0.10% | 43% | 0.95% |
+| 5 | 5 | 100.0% | 0.00% | 0% | 0.00% |
+| 5 | 11 | 100.0% | 0.00% | 0% | 0.00% |
+
+### Air (M885)
+
+| Level | Scenarios | Lowest victory | Highest defeat | Fights with a drop | Highest death | Party HP lost | Median rounds |
+|---|---|---|---|---|---|---|---|
+| 1 | 21 | 99.5% | 0.55% | 0%–41% | 1.45% | 2%–26% | 1–4 |
+| 3 | 21 | 100.0% | 0.00% | 0%–1% | 0.00% | 0%–10% | 1–3 |
+| 5 | 21 | 100.0% | 0.00% | 0%–0% | 0.00% | 0%–12% | 1–2 |
+| 8 | 21 | 100.0% | 0.00% | 0%–0% | 0.00% | 0%–9% | 1–2 |
+| 11 | 21 | 100.0% | 0.00% | 0%–0% | 0.00% | 0%–10% | 1–2 |
+| 17 | 21 | 100.0% | 0.00% | 0%–0% | 0.00% | 0%–4% | 1–1 |
+| 20 | 21 | 100.0% | 0.00% | 0%–0% | 0.00% | 0%–4% | 1–1 |
+
+Beginner policy, combined high-threat encounter:
+
+| Party | Level | Victory | Defeat | Fights with a drop | Death |
+|---|---|---|---|---|---|
+| 3 | 1 | 99.5% | 0.55% | 25% | 0.55% |
+| 3 | 5 | 100.0% | 0.00% | 0% | 0.00% |
+| 3 | 11 | 100.0% | 0.00% | 0% | 0.00% |
+| 4 | 1 | 100.0% | 0.00% | 27% | 0.25% |
+| 4 | 5 | 100.0% | 0.00% | 0% | 0.00% |
+| 4 | 11 | 100.0% | 0.00% | 0% | 0.00% |
+| 5 | 1 | 100.0% | 0.05% | 41% | 1.35% |
+| 5 | 5 | 100.0% | 0.00% | 0% | 0.00% |
+| 5 | 11 | 100.0% | 0.00% | 0% | 0.00% |
+
+### Fire (M886)
+
+| Level | Scenarios | Lowest victory | Highest defeat | Fights with a drop | Highest death | Party HP lost | Median rounds |
+|---|---|---|---|---|---|---|---|
+| 1 | 27 | 97.4% | 2.65% | 1%–59% | 3.55% | 3%–24% | 1–6 |
+| 3 | 27 | 100.0% | 0.00% | 0%–1% | 0.00% | 1%–11% | 1–3 |
+| 5 | 27 | 100.0% | 0.00% | 0%–1% | 0.05% | 1%–13% | 1–2 |
+| 8 | 27 | 100.0% | 0.00% | 0%–0% | 0.00% | 1%–10% | 1–3 |
+| 11 | 27 | 100.0% | 0.00% | 0%–0% | 0.00% | 1%–12% | 1–3 |
+| 17 | 27 | 100.0% | 0.00% | 0%–0% | 0.00% | 1%–10% | 1–2 |
+| 20 | 27 | 100.0% | 0.00% | 0%–0% | 0.00% | 1%–8% | 1–2 |
+
+Beginner policy, combined high-threat encounter:
+
+| Party | Level | Victory | Defeat | Fights with a drop | Death |
+|---|---|---|---|---|---|
+| 3 | 1 | 97.1% | 2.90% | 57% | 3.35% |
+| 3 | 5 | 100.0% | 0.00% | 1% | 0.05% |
+| 3 | 11 | 100.0% | 0.00% | 0% | 0.00% |
+| 4 | 1 | 99.9% | 0.10% | 48% | 1.60% |
+| 4 | 5 | 100.0% | 0.00% | 1% | 0.00% |
+| 4 | 11 | 100.0% | 0.00% | 0% | 0.00% |
+| 5 | 1 | 99.9% | 0.15% | 59% | 3.15% |
+| 5 | 5 | 100.0% | 0.00% | 1% | 0.00% |
+| 5 | 11 | 100.0% | 0.00% | 0% | 0.00% |
+
+### Earth (M887)
+
+| Level | Scenarios | Lowest victory | Highest defeat | Fights with a drop | Highest death | Party HP lost | Median rounds |
+|---|---|---|---|---|---|---|---|
+| 1 | 30 | 99.5% | 0.50% | 0%–41% | 0.80% | 1%–18% | 1–5 |
+| 3 | 30 | 100.0% | 0.00% | 0%–1% | 0.00% | 0%–8% | 1–3 |
+| 5 | 30 | 100.0% | 0.00% | 0%–0% | 0.00% | 0%–5% | 1–2 |
+| 8 | 30 | 100.0% | 0.00% | 0%–0% | 0.00% | 0%–4% | 1–2 |
+| 11 | 30 | 100.0% | 0.00% | 0%–0% | 0.00% | 0%–4% | 1–2 |
+| 17 | 30 | 100.0% | 0.00% | 0%–0% | 0.00% | 0%–2% | 1–2 |
+| 20 | 30 | 100.0% | 0.00% | 0%–0% | 0.00% | 0%–2% | 1–2 |
+
+Beginner policy, combined high-threat encounter:
+
+| Party | Level | Victory | Defeat | Fights with a drop | Death |
+|---|---|---|---|---|---|
+| 3 | 1 | 99.4% | 0.60% | 35% | 0.70% |
+| 3 | 5 | 100.0% | 0.00% | 0% | 0.00% |
+| 3 | 11 | 100.0% | 0.00% | 0% | 0.00% |
+| 4 | 1 | 100.0% | 0.00% | 21% | 0.05% |
+| 4 | 5 | 100.0% | 0.00% | 0% | 0.00% |
+| 4 | 11 | 100.0% | 0.00% | 0% | 0.00% |
+| 5 | 1 | 100.0% | 0.05% | 35% | 0.40% |
+| 5 | 5 | 100.0% | 0.00% | 0% | 0.00% |
+| 5 | 11 | 100.0% | 0.00% | 0% | 0.00% |
+
+### Water (M888)
+
+| Level | Scenarios | Lowest victory | Highest defeat | Fights with a drop | Highest death | Party HP lost | Median rounds |
+|---|---|---|---|---|---|---|---|
+| 1 | 30 | 98.2% | 1.75% | 0%–41% | 1.10% | 0%–26% | 1–5 |
+| 3 | 30 | 100.0% | 0.00% | 0%–1% | 0.00% | 0%–10% | 1–3 |
+| 5 | 30 | 100.0% | 0.00% | 0%–0% | 0.00% | 0%–8% | 1–2 |
+| 8 | 30 | 100.0% | 0.00% | 0%–0% | 0.00% | 0%–6% | 1–2 |
+| 11 | 30 | 100.0% | 0.00% | 0%–0% | 0.00% | 0%–7% | 1–2 |
+| 17 | 30 | 100.0% | 0.00% | 0%–0% | 0.00% | 0%–3% | 1–2 |
+| 20 | 30 | 100.0% | 0.00% | 0%–0% | 0.00% | 0%–3% | 1–2 |
+
+Beginner policy, combined high-threat encounter:
+
+| Party | Level | Victory | Defeat | Fights with a drop | Death |
+|---|---|---|---|---|---|
+| 3 | 1 | 98.2% | 1.75% | 41% | 1.10% |
+| 3 | 5 | 100.0% | 0.00% | 0% | 0.00% |
+| 3 | 11 | 100.0% | 0.00% | 0% | 0.00% |
+| 4 | 1 | 100.0% | 0.05% | 37% | 0.70% |
+| 4 | 5 | 100.0% | 0.00% | 0% | 0.00% |
+| 4 | 11 | 100.0% | 0.00% | 0% | 0.00% |
+| 5 | 1 | 100.0% | 0.00% | 37% | 0.95% |
+| 5 | 5 | 100.0% | 0.00% | 0% | 0.00% |
+| 5 | 11 | 100.0% | 0.00% | 0% | 0.00% |
+
+### Level 1 risk (F019)
+
+Every scenario with at least 1% defeat or 1% death; all are level 1.
+
+| District | Encounter | Heroes | Policy | Victory | Defeat (95% CI) | Fights with a drop | Death |
+|---|---|---|---|---|---|---|---|
+| Fire | Combined high threat | 3 | Standard | 97.4% | 2.65% (2.0%–3.4%) | 58% | 3.55% |
+| Fire | Combined high threat | 3 | Beginner | 97.1% | 2.90% (2.3%–3.7%) | 57% | 3.35% |
+| Fire | Combined high threat | 5 | Beginner | 99.9% | 0.15% (0.1%–0.4%) | 59% | 3.15% |
+| Fire | Combined high threat | 5 | Standard | 99.9% | 0.15% (0.1%–0.4%) | 59% | 3.10% |
+| Spirit | Restricted Archives | 3 | Standard | 97.9% | 2.10% (1.6%–2.8%) | 42% | 2.95% |
+| Spirit | Restricted Archives | 3 | Beginner | 95.9% | 4.10% (3.3%–5.1%) | 49% | 2.80% |
+| Spirit | Hall of Sacred Relics | 3 | Standard | 98.8% | 1.20% (0.8%–1.8%) | 31% | 2.50% |
+| Fire | Combined high threat | 4 | Beginner | 99.9% | 0.10% (0.0%–0.4%) | 48% | 1.60% |
+| Fire | The Scorched Procession | 5 | Standard | 100.0% | 0.00% (0.0%–0.2%) | 38% | 1.55% |
+| Fire | Combined high threat | 4 | Standard | 100.0% | 0.00% (0.0%–0.2%) | 48% | 1.55% |
+| Air | Combined high-threat | 5 | Standard | 100.0% | 0.05% (0.0%–0.3%) | 41% | 1.45% |
+| Air | Combined high-threat | 5 | Beginner | 100.0% | 0.05% (0.0%–0.3%) | 41% | 1.35% |
+| Fire | The Scorched Procession | 3 | Standard | 99.7% | 0.35% (0.2%–0.7%) | 28% | 1.30% |
+| Water | Combined high threat | 3 | Standard | 98.2% | 1.75% (1.3%–2.4%) | 41% | 1.10% |
+| Water | Combined high threat | 3 | Beginner | 98.2% | 1.75% (1.3%–2.4%) | 41% | 1.10% |
+| Water | The Frozen Watch | 5 | Standard | 100.0% | 0.00% (0.0%–0.2%) | 39% | 1.00% |
+
+### Summary
+
+- From level 3 upward, 750 of 756 scenarios end in victory at least 99.5% of the time with a drop in under 1% of fights; median 1–3 rounds and at most 14% of party HP lost. The creatures work as written but are consistently trivial against a full fresh party: F017 evidence, not a new finding.
+- Level 1 holds all the real risk, across districts rather than in one: 26 of 126 level 1 scenarios drop a hero in at least 25% of fights and 10 reach at least 1% death (F019).
+- Signature use, share of fights: Constellation 70% (heroes step out of a telegraphed line about 0.9 times per fight), Spiteful Spark 70%, Lament 56%, Ribbon 45%, Extinguished Recovery 2%, Covetous Wrapping 1.9%, Procession 2%, Nutcracker follow-up 0.7%, Hearthburst 0.6%. Low use mostly reflects creatures falling before the trigger; recorded under F017 with a requirement to separate short fights, missing triggers, counterplay, policy limits and impractical triggers before any change.
+- Remaining before Combat Validated status (M846): every signature and counter executed legally, checked counter failures, exact durations, source incapacitation versus defeat, retreat and re-entry, reward and persistence cleanup, mixed-level Destroy Undead and positional walkthroughs. Countermelody, Anchor the Draft, Douse the Trail, Predict the March, Vent the Hearth, Jammed Mechanism, Reclaim the Hoard and the Water counters are not yet modeled by the harness.
