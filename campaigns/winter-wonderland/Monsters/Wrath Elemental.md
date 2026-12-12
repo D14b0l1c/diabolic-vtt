@@ -151,7 +151,7 @@ Standard encounter lock and persistence: on retreat, survivors keep current HP a
 
 Earliest burst: charges in rounds 1, 2 and 3 (if it takes damage every round), activation in round 3 at best (round 4 if its turn comes before the third hit), damage in round 4 or 5. Average if everyone fails: 7, 10.5, 14 or 17.5 per target; up to 21, 31.5, 42 or 52.5 on three targets, the biggest area damage of the Fire regulars, balanced by the build-up, the warning and guaranteed cancellation. Expected per target with a +2 Dex save: about 4.9 at L1, 7.8 at L5, 11.1 at L11, 15.3 at L17–20.
 
-A strong party may kill it before it ever bursts; that's a fair reward. Don't give it starting charges, several charges a round, a death burst, mid-fight HP or a recharge after cancellation. If testing shows Hearthburst almost never matters, review the charge and HP formulas through a separate owner decision rather than quietly changing them. Challenge Rating pending.
+A strong party may kill it before it ever bursts; that's a fair reward. Don't give it starting charges, several charges a round, a death burst, mid-fight HP or a recharge after cancellation. If testing shows Hearthburst almost never matters, review the charge and HP formulas through a separate owner decision rather than quietly changing them. Challenge Rating Calculated (see below).
 
 ## Validation record (M808)
 

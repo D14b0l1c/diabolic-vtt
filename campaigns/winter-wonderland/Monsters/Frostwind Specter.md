@@ -157,7 +157,7 @@ A spent Procession doesn't return after a retreat; defeated specters don't respa
 
 ## Balance notes
 
-Compared with the Caroller: tougher (HP 10+4L, AC +1), melee rather than ranged, flies 40 ft., has cold resistance and poison immunity, and its line needs heroes lined up where the Caroller's cone catches clusters. Against cold-only damage its effective HP roughly doubles (L1 about 28, L20 about 180), but no particular relic or damage type is needed to beat it and ordinary weapons work fully, which matters because districts can be done in any order. Anchors help a lot at low levels and still matter at high levels without guaranteeing safety. Priorities to test: cold resistance, Caroller reaction denial with the push, and ledge placement. Challenge Rating pending; full Air review after the [[Weeping Harpy]].
+Compared with the Caroller: tougher (HP 10+4L, AC +1), melee rather than ranged, flies 40 ft., has cold resistance and poison immunity, and its line needs heroes lined up where the Caroller's cone catches clusters. Against cold-only damage its effective HP roughly doubles (L1 about 28, L20 about 180), but no particular relic or damage type is needed to beat it and ordinary weapons work fully, which matters because districts can be done in any order. Anchors help a lot at low levels and still matter at high levels without guaranteeing safety. Priorities to test: cold resistance, Caroller reaction denial with the push, and ledge placement. Challenge Rating Calculated (see below); full Air review after the [[Weeping Harpy]].
 
 ## Validation record (M808)
 

@@ -149,7 +149,7 @@ Standard encounter lock and persistence: on retreat, surviving Soldiers keep cur
 
 Same HP, AC, speed and slashing damage as the [[Fallen Star Sentinel]], with more situational defenses (fire resistance, poison immunity, four condition immunities) and a signature that hits one target instead of an area. March vs a full basic action (all hits): L1 7 vs 4.5; L5 10 vs 13; L11 14.5 vs 20; L17–20 20 vs 26; the heated square adds 2.5, 3.5, 4.5 or 7 only if someone steps in. So it's strongest relative to normal attacks at level 1 and afterwards worth it mainly for the movement and the hazard; keep it once per encounter. Against pure fire damage its effective HP is roughly double (34 at L1, 224 at L20).
 
-The Fire district now has fire immunity (Imp) and resistance (Soldier), so fire-heavy parties need testing; other damage types and martial attacks work normally. Fire fights compete for actions (attack, move, put out marks, douse squares, work controls) rather than taking actions or reactions away as Air does. Test level 1 signature damage and multi-Soldier terrain; run the full Fire review with MON-11. Challenge Rating pending.
+The Fire district now has fire immunity (Imp) and resistance (Soldier), so fire-heavy parties need testing; other damage types and martial attacks work normally. Fire fights compete for actions (attack, move, put out marks, douse squares, work controls) rather than taking actions or reactions away as Air does. Test level 1 signature damage and multi-Soldier terrain; run the full Fire review with MON-11. Challenge Rating Calculated (see below).
 
 ## Validation record (M808)
 

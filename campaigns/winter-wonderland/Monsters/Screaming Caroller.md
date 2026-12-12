@@ -144,7 +144,7 @@ A spent Noel doesn't come back after a retreat; Countermelody and reaction denia
 
 ## Balance notes
 
-Same HP and AC as the Hollow Spirit, but ranged, walking only, with no immunities and almost no melee. Noel on failed saves: 3.5 per target at L1 up to 14 at L17+, so 10.5 to 42 across three heroes; the single use matters at level 1. Countermelody success at DC 12 runs 45% at +0 to always at +11. Keep these values until all three Air regulars are done; the priority test is reaction denial combined with the Frostwind Specter's push. Challenge Rating pending.
+Same HP and AC as the Hollow Spirit, but ranged, walking only, with no immunities and almost no melee. Noel on failed saves: 3.5 per target at L1 up to 14 at L17+, so 10.5 to 42 across three heroes; the single use matters at level 1. Countermelody success at DC 12 runs 45% at +0 to always at +11. Keep these values until all three Air regulars are done; the priority test is reaction denial combined with the Frostwind Specter's push. Challenge Rating Calculated (see below).
 
 ## Validation record (M808)
 

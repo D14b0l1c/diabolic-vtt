@@ -147,7 +147,7 @@ A spent Lament doesn't return after a retreat; conditions expire normally; a har
 
 ## Balance notes
 
-Failed-save chance for a +2 Wisdom save: L1 45%, L5 50%, L11 60%, L17–20 75%. Kept in check by one target, one use, costing its attack, a short duration, damage ending it, a free ally answer and the hearing requirement. Losing concentration is the hidden cost; test it with concentration-heavy parties. A failed save costs at most about one turn; allies choose between spending an action to free their friend and keeping up pressure. Challenge Rating pending.
+Failed-save chance for a +2 Wisdom save: L1 45%, L5 50%, L11 60%, L17–20 75%. Kept in check by one target, one use, costing its attack, a short duration, damage ending it, a free ally answer and the hearing requirement. Losing concentration is the hidden cost; test it with concentration-heavy parties. A failed save costs at most about one turn; allies choose between spending an action to free their friend and keeping up pressure. Challenge Rating Calculated (see below).
 
 ## Validation record (M808)
 

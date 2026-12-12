@@ -155,7 +155,7 @@ Standard encounter lock and persistence: on retreat, surviving Imps keep their c
 
 Same HP and AC as the Hollow Spirit and Screaming Caroller; stronger situational defenses (fire immunity) offset by low HP and AC and fire-only damage. Spark vs a full basic action (all hits): L1 6 vs 4.5 (3.5 if the mark is put out); L5 10.5 vs 13; L11 17.5 vs 20; L17–20 23 vs 26. So it beats a normal attack only at level 1; later its value is range and forcing a choice. Extinguishing prevents on average 2.5, 3.5, 7 or 9 damage by band. Movement with Scuttle: 35 ft. walking, 40 flying, 60 / 70 with Dash; only the Scuttle's 10 ft. ignores opportunity attacks.
 
-Watch: hearth placement (evasion), fire-heavy hero builds, and how many hero actions Fire encounters soak up on marks, heated squares and Hearthburst. Keep these values until the Soldier and Elemental are done and the district review is run. Challenge Rating pending.
+Watch: hearth placement (evasion), fire-heavy hero builds, and how many hero actions Fire encounters soak up on marks, heated squares and Hearthburst. Keep these values until the Soldier and Elemental are done and the district review is run. Challenge Rating Calculated (see below).
 
 ## Validation record (M808)
 
