@@ -1,8 +1,21 @@
+---
+id: codex-of-the-five-realms
+type: manuscript
+category: arcane-magic
+visibility: player-discoverable
+status: draft
+manuscript_number: 1
+discovery_roll: 10
+rarity: common
+author: Aethrion
+---
 # The Codex of the Five Realms
 
 ![[The Codex of the Five Realms.png|400]]
 
 > Ancient Manuscript 01 of the [[Archives of Eternal Winter]]. Full text as drafted. Status: drafted; proposed lore, not final.
+
+Reading reward: [[Realmwalker]] (see [[Manuscript Mastery]]).
 
 The Codex of the Five Realms
 

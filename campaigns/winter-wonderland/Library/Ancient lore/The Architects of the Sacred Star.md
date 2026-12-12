@@ -1,6 +1,19 @@
+---
+id: architects-of-the-sacred-star
+type: manuscript
+category: ancient-lore
+visibility: player-discoverable
+status: draft
+manuscript_number: 6
+discovery_roll: 25
+rarity: uncommon
+author: Vaelthorin
+---
 # The Architects of the Sacred Star
 
 > Ancient Manuscript 06 of the [[Archives of Eternal Winter]]. Full text as drafted. Status: drafted; proposed lore, not final.
+
+Reading reward: [[Architect of Harmony]] (see [[Manuscript Mastery]]).
 
 The Architects of the Sacred Star
 

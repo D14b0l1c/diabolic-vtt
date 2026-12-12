@@ -1,6 +1,19 @@
+---
+id: chronicles-of-the-first-keeper
+type: manuscript
+category: ancient-lore
+visibility: player-discoverable
+status: draft
+manuscript_number: 5
+discovery_roll: 14
+rarity: common
+author: Eldrivar
+---
 # The Chronicles of the First Keeper
 
 > Ancient Manuscript 05 of the [[Archives of Eternal Winter]]. Full text as drafted. Status: drafted; proposed lore, not final.
+
+Reading reward: [[Ancient Scholar]] (see [[Manuscript Mastery]]).
 
 The Chronicles of the First Keeper
 

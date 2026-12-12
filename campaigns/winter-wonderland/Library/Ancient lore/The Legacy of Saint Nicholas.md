@@ -5,6 +5,8 @@ category: ancient-lore
 visibility: player-discoverable
 status: draft
 manuscript_number: 8
+discovery_roll: 16
+rarity: common
 author: Eldrivar
 ---
 # The Legacy of Saint Nicholas
@@ -15,6 +17,8 @@ author: Eldrivar
 **Location:** Hall of Chronicles  
 **Author:** Eldrivar, the First Keeper of Christmas  
 **Associated magic:** Emotional resonance, celestial enchantment, protection, realmwalking
+
+Reading reward: [[Champion of Christmas]] (see [[Manuscript Mastery]]).
 
 ## Chapter I — The Traveler Beneath the First Star
 

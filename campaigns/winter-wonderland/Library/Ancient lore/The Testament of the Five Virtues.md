@@ -1,6 +1,19 @@
+---
+id: testament-of-the-five-virtues
+type: manuscript
+category: ancient-lore
+visibility: player-discoverable
+status: draft
+manuscript_number: 4
+discovery_roll: 13
+rarity: common
+author: Nicholas and Morvanna
+---
 # The Testament of the Five Virtues
 
 > Ancient Manuscript 04 of the [[Archives of Eternal Winter]]. Full text as drafted. Status: drafted; proposed lore, not final.
+
+Reading reward: [[Bearer of the Sacred Virtues]] (see [[Manuscript Mastery]]).
 
 The Testament of the Five Virtues
 

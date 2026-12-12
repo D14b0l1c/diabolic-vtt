@@ -5,6 +5,8 @@ category: ancient-lore
 visibility: player-discoverable
 status: draft
 manuscript_number: 7
+discovery_roll: 15
+rarity: common
 author: Orynthar
 ---
 # The Forgotten Kingdoms of Winter
@@ -15,6 +17,8 @@ author: Orynthar
 **Location:** Hall of Chronicles  
 **Author:** Orynthar, the Keeper of Lost Histories  
 **Associated magic:** Primordial enchantment, elemental architecture, ancient languages and ley lines
+
+Reading reward: [[Keeper of Lost Knowledge]] (see [[Manuscript Mastery]]).
 
 ## Chapter I — The Kingdoms Beneath the Snow
 

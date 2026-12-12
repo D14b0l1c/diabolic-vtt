@@ -2,24 +2,41 @@
 id: primordial-attunement
 type: knowledge-feat
 visibility: player-discoverable
-status: draft
+status: established (owner-approved planning recommendation 2026-12-12; MR01–MR12)
 ---
 # Primordial Attunement
 
-Source: [[Before the First Christmas]]
+Source: [[Before the First Christmas]] (Ancient Manuscript 03; common, discovery roll 12)
 
-No race, class, background or ability score prerequisite. Follow [[Ancient Knowledge Progression]] for study time and alternate comprehension routes; [[Knowledge Rewards and Balancing]] for limits and preparation; [[Universal Knowledge Spellcasting]] for spells.
+Reward type: knowledge — cantrip, spellcasting, ability score improvement and a prepared elemental protection ability. No race, subrace, class, background, ability score or spellcasting prerequisite. Follow [[Ancient Knowledge Progression]] for study time and alternate comprehension routes; [[Knowledge Rewards and Balancing]] for limits and preparation; [[Universal Knowledge Spellcasting]] for spells.
 
 | Stage | Requirement | Reward |
 |---|---|---|
 | I — Discovered | Examine the manuscript | Record discovery |
 | II — Read | 30 minutes reading or instruction | Retain its lore |
-| III — Understood | Nature or Arcana DC 13 | Learn *Produce Flame* (cantrip). |
-| IV — Practiced | Identify an elemental phenomenon and demonstrate a safe way to interact with it. | Learn *Absorb Elements* (level 1, once per long rest); if the table uses only core 2014 spells, use *Protection from Evil and Good* instead, selected once for the campaign. |
-| V — Mastered | Explain the five primordial orders and demonstrate how two elements interact without causing harm. | Primordial Attunement feat; benefits below |
+| III — Understood | Intelligence (Nature) or Intelligence (Arcana) DC 13 | **First Flame:** learn *Produce Flame* (cantrip, at will while prepared, normal spell rules and cantrip damage scaling; uses your knowledge spellcasting ability; does not use the casting budget). |
+| IV — Practiced | Identify an elemental phenomenon and demonstrate a safe way to interact with it. | **Elemental Ward:** learn *Absorb Elements* (level 1, reaction, minimum character level 1, once per long rest; manuscript must be prepared; uses the shared knowledge casting budget; base level only). |
+| V — Mastered | Explain the five primordial orders and demonstrate how two elements interact without causing harm (or survive an elemental hazard or shield another creature from one), then 30 minutes of reflection. | Primordial Attunement feat; benefits below |
+
+*Absorb Elements* is a 2014-era 5e spell from a rules supplement rather than the core handbook; it is an approved spell option for this campaign (as for [[Frostbound Keeper]]). The earlier core-only substitute is retired.
 
 ## Feat benefits
 
-Increase Constitution or Wisdom by 1. While prepared, gain advantage on noncombat Nature checks concerning primordial elemental phenomena.
+Increase Constitution or Wisdom by 1 (maximum 20).
 
-Prior stage rewards remain learned; their active use requires preparation where applicable. The feat is awarded once, does not consume a normal class feat choice, and grants no duplicate casting use. Ability score and proficiency rewards are subject to the global limits. All mechanics are provisional until playtested.
+While prepared, you have advantage on noncombat Nature checks about primordial elemental phenomena.
+
+**Shelter of the Primordial Winter (prepared).** Reaction when you or a willing creature you can see within 30 feet takes acid, cold, fire, lightning or thunder damage. Reduce that damage instance by a number of d6 set by your character level, plus your proficiency bonus:
+
+| Character level | Reduction |
+|---|---|
+| 1–4 | 1d6 + PB |
+| 5–10 | 2d6 + PB |
+| 11–16 | 3d6 + PB |
+| 17–20 | 4d6 + PB |
+
+Once per long rest; no concentration, no saving throw, does not use the shared casting budget; available from character level 1.
+
+Limits: one damage type from one instance (choose if several eligible types); not below 0; apply the reduction before resistance or vulnerability, as for other damage modifiers; no lasting resistance; never psychic, necrotic, radiant, force, poison or physical damage; cannot be combined with another manuscript damage reduction (such as Frostbound Keeper's Enduring Winter) on the same instance; grants no immunity to weather or environmental hazards.
+
+Prior stage rewards remain learned; their active use requires preparation where applicable. The feat is awarded once, does not consume a normal class feat choice, and grants no duplicate casting use. Ability score and proficiency rewards are subject to the global limits. Established (owner-approved planning recommendation 2026-12-12); not yet playtested.

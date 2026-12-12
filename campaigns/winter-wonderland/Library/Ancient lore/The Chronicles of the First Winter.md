@@ -1,8 +1,21 @@
+---
+id: chronicles-of-the-first-winter
+type: manuscript
+category: ancient-lore
+visibility: player-discoverable
+status: draft
+manuscript_number: 2
+discovery_roll: 11
+rarity: common
+author: Elarion
+---
 # The Chronicles of the First Winter
 
 ![[The Chronicles of the First Winter.png|400]]
 
 > Ancient Manuscript 02 of the [[Archives of Eternal Winter]]. Full text as drafted. Status: drafted; proposed lore, not final.
+
+Reading reward: [[Keeper of History]] (see [[Manuscript Mastery]]).
 
 The Chronicles of the First Winter
 
