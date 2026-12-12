@@ -132,6 +132,7 @@ A card (`#tokCard`, `#pinCard`, `#mpanel`) is not modal: Tab can leave it, and E
 | Left, Right, Home, End | on a tab | Moves between tabs. |
 | / | anywhere but a field | Puts the cursor in Find (global search). |
 | Arrow keys | a token is selected | Moves it one square. |
+| Arrow keys, + and -, 0 | the map has the focus, no token selected | Looks around the map (80 px a press), zooms about the middle, fits the whole map (`map-keys.js`). |
 | Escape | | Closes the open dialog or card, stops the current map tool, or lets go of the selected token, in that order. |
 | M | map | Measure (ruler). |
 | V W R D N L A X O, Ctrl+Z, Ctrl+Y | map editor | Editor tools (see the editor's own key list). |

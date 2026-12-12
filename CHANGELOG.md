@@ -8,6 +8,10 @@ Campaign packs have their own versions and notes in their folders under `campaig
 
 Changes on `main` that are not yet in a release. 0.5.0 is the latest release; changes merged after it are listed here.
 
+### Added
+
+- **Shared interface, second pass (Phase 2).** Enter joins from the join screen and a reload keeps the join code; a browser shared by two players starts each on their own hero; a player's own token is drawn on top and named in bold; a refused move, door or light is said on the map; the map pans and zooms by keyboard (arrows, + and -, 0); bigger candy buttons and fold-outs on the hero panel. See [docs/ui-acceptance-plan.md](docs/ui-acceptance-plan.md).
+
 ## [0.5.0] - 2026-12-12
 
 The next preview, and the first release checked against the full release checklist ([docs/release-readiness-v0.5.0.md](docs/release-readiness-v0.5.0.md)). This section holds every change merged since 0.4.0; the release commit set the version in `app/package.json` and `docker-compose.yml` to `0.5.0`.
