@@ -302,14 +302,16 @@ The Monsters group closes only when: 22 profiles reviewed; 22 signature packages
 
 - **M859 MON-09** (owner-approved planning recommendation 2026-12-12). Ember Imp passes M808 and M816: Spark routine at L1–4, attacks from L5, attack bonus governs; fire and poison immunity get no multiplier here (judged per creature, not a blanket rule); flight with the Spark gives +2 AC; Hearth Scuttle is an M849 measurement. Schedule Calculated in [[Ember Imp]]. No changes, no finding.
 
+- **M860 MON-10** (owner-approved planning recommendation 2026-12-12). Molten Toy Soldier passes M808 and M816: March routine at L1–4, attacks from L5, attack bonus governs. Conditional terrain damage (damage that needs a creature to enter an area) is left out of baseline offense and kept as a stress scenario. Schedule Calculated in [[Molten Toy Soldier]]. No changes, no finding.
+
 ### Status
 
 | Work package | Decisions | Status |
 |---|---|---|
-| A — Scope and authority | M804–M808 | Approved; validation records 9 / 22 |
-| B — Creature and reward review | M809–M818 | In progress: Spirit 4 / 4 (source review and CR closed; combat tests in Package G); Air 4 / 4 (source review and CR closed); Fire 1 / 4 |
+| A — Scope and authority | M804–M808 | Approved; validation records 10 / 22 |
+| B — Creature and reward review | M809–M818 | In progress: Spirit 4 / 4 (source review and CR closed; combat tests in Package G); Air 4 / 4 (source review and CR closed); Fire 2 / 4 |
 | C — CR method | M819–M829 | Approved |
-| D — CR calculation | M830–M836 | In progress: 260 / 720 Calculated |
+| D — CR calculation | M830–M836 | In progress: 280 / 720 Calculated |
 | E — Destroy Undead | M837–M840 | Approved; waits on D |
 | F — Encounter difficulty | M841–M844 | Approved; waits on D |
 | G — Combat tests | M845–M849 | Approved; not started |
