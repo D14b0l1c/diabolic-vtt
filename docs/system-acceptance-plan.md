@@ -68,7 +68,7 @@ Not covered yet (Phase 12): the two local assistants' permission scopes (Phases 
 
 ## Findings
 
-Each finding is fixed on a branch of its own; this plan's branch holds only tests and documentation. Unfixed critical and high findings block Phase 12 acceptance and every release (`node tools/ci/assurance-gate.js --release`, which reads this table: a finding is open until its "Proposed fix" cell starts with "Fixed"). On main today P1, S4, S1, S2, S3 and S5 are fixed; C1 is open.
+Each finding is fixed on a branch of its own; this plan's branch holds only tests and documentation. Unfixed critical and high findings block Phase 12 acceptance and every release (`node tools/ci/assurance-gate.js --release`, which reads this table: a finding is open until its "Proposed fix" cell starts with "Fixed"). On main today P1, S4, S1, S2, S3 and S5 are fixed; C1 is fixed on `dev/vtt-phase-1-closeout`.
 
 | Id | Priority | Finding | Risk | Proposed fix |
 | --- | --- | --- | --- | --- |
@@ -78,7 +78,7 @@ Each finding is fixed on a branch of its own; this plan's branch holds only test
 | S3 | Medium | The app's pages are sent without `Content-Security-Policy`, `X-Frame-Options` or `X-Content-Type-Options`. | Low on a trusted LAN or overlay | Fixed: every answer carries a strict `Content-Security-Policy` (only the app's own scripts and styles, the API docs page's inline style by hash, no style attributes), `X-Frame-Options: DENY` with `frame-ancestors 'none'`, `nosniff` and `Referrer-Policy: same-origin` (`security-headers` tests; the DM's and a player's screens show no policy violation in the browser) |
 | S4 | High | Wrong `DM_PASSPHRASE` guesses are not slowed down: 300 took 7 s. | Low with a long passphrase; it crosses LAN HTTP in the clear anyway (see [networking](networking.md)) | Fixed with the guess limit in `4339f7b`: after 20 wrong guesses from one address in 15 minutes that address is connected as a player until the window passes ([security model](security-model.md)) |
 | S5 | Low | `dawnStep` sent by the DM without `by` before the Fifth Toll is refused with a JavaScript error (`Cannot read properties of null (reading 'done')`) instead of a sentence: `CampaignLedger.dawnAdvance` returns nothing there and the action reads it. Nothing changes and the server keeps running. Found by `malformed-requests` on 2026-12-11. | Low: the DM's own action; a screen sees an unhelpful message | Fixed: the server always hands the ledger a step (a missing or odd `by` is none, never the tracker's), so a `dawnStep` before the Fifth Toll is refused with "The dawn countdown starts with the Fifth Toll." and one without `by` or with any `by` but 1 or -1 with "Step the countdown by one round."; a refused step changes nothing and posts no chat line (`malformed-requests` and `halloween-finale` tests) |
-| C1 | Low | A page error on the DM's screen from the map editor (see the browser matrix). | Low: nothing visible | Skip drawing until the editor has a size |
+| C1 | Low | A page error on the DM's screen from the map editor (see the browser matrix). | Low: nothing visible | Fixed in `ddad63e`: the editor draws nothing until the picture and the grid have a size, and draws on the picture's load or a resize (`door-kinds` test) |
 
 ## Browser and mobile matrix
 
@@ -96,7 +96,7 @@ Automated smoke check, 2026-12-10 (headless, fresh profile each time, on the bus
 | Safari (macOS and iPhone or iPad) | | not yet tested | not yet tested |
 | A real Android phone and a tablet on Wi-Fi | | not yet tested | not yet tested |
 
-Finding C1: on the DM's screen the page logs `<circle> attribute r: Expected length, "Infinity"` from `map-editor.js`. A light or handle radius is divided by the editor's zoom before the editor has a size, so the zoom is 0. Nothing visible breaks. The fix is to skip drawing, or clamp the zoom, until the editor has a size.
+Finding C1: on the DM's screen the page logs `<circle> attribute r: Expected length, "Infinity"` from `map-editor.js`. A light or handle radius is divided by the editor's zoom before the editor has a size, so the zoom is 0. Nothing visible breaks. Fixed in `ddad63e`: the editor skips drawing until it has a size.
 
 The hand check for each row: join as the DM and as a player, open a room, move a token, roll, use the ruler, open a sheet, chat, rotate a phone or tablet, and reload during play.
 
