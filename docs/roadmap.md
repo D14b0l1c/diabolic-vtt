@@ -180,7 +180,7 @@ Simple enough for an elementary-school player to use alone.
 
 - [x] Visually validate all 21 maps against their original artwork.
 - [x] Verify grid alignment and calibration.
-- [ ] Verify walls, doors, windows and accessible passages.
+- [x] Verify walls, doors, windows and accessible passages.
 - [ ] Verify environmental lighting and darkness.
 - [ ] Verify secret, locked and darkness-only doors.
 - [ ] Verify sealed exits and encounter-dependent unlocking.
@@ -202,7 +202,7 @@ The regression suite passes with no failures. The browser check with a DM and tw
 | --- | --- | --- |
 | Maps against their artwork | `halloween-maps` (all 21 rooms against their lair notes), `shipped-room-setups` | None. Browser recheck passed 2026-12-11 on the redrawn maps |
 | Grid and calibration | `halloween-maps` (grid), `map-grid`, `arrival-rows` | None. Browser recheck passed 2026-12-11 on the redrawn maps |
-| Walls, doors, windows, passages | `halloween-maps` (doors, walks), `campaign-play-through` | Three rooms had wall gaps, fixed on the campaign branch. Browser check passed 2026-12-10 on the earlier maps; recheck on the redrawn maps |
+| Walls, doors, windows, passages | `halloween-maps` (doors, walks), `campaign-play-through` | Three rooms had wall gaps, fixed on the campaign branch. None. Browser recheck passed 2026-12-11 on the redrawn maps |
 | Lighting and darkness | `halloween-maps` (light), `room-light-state-play`, `darkness-doors-play` | Browser check passed 2026-12-10 on the earlier map; recheck on the redrawn map |
 | Secret, locked and darkness-only doors | `halloween-maps` (door kinds), `darkness-doors-play`, `door-kinds`, `player-doors` | Browser check passed 2026-12-10 on the earlier map; recheck on the redrawn map |
 | Sealed exits | `lair-sealed-exits`, `lair-exit-seal-play`, `campaign-play-through` | Browser check passed 2026-12-10 on the earlier map; recheck on the redrawn map |
