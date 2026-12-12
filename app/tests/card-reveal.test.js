@@ -55,7 +55,8 @@ test("card text: Trick or Treat, the effect, Essence Discovered or Additional, n
   const ev = R.events(player, {}, {}), cards = R.pending(ev, NOW, () => false);
   const trick = R.html(cards.find(c => c.id === "c1"));
   assert.match(trick, /card-face trick/);
-  assert.match(trick, /-1 Strength on every monster from now on/);
+  assert.match(trick, /-1 Strength on every monster of later encounters/);
+  assert.match(trick, /Held: crush it to curse the monsters of later encounters\./, "a rolled candy is held until used");
   assert.match(trick, /Candy\/Trick%20of%20Weakness\.webp/);
   const ess = cards.filter(c => c.kind === "essence").map(R.html);
   assert.match(ess[0], /Essence Discovered/); assert.match(ess[0], /Carried by Test Hero A/); assert.match(ess[0], /1 \/ 5 distinct bottled/);

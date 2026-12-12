@@ -2,7 +2,9 @@
 // Diabolic VTT - the DM's campaign ledger in the Campaign tracker (server: engine/campaign-ledger.js) and the Fifth Toll on
 // every screen. The tracker shows:
 //   the Essence ledger   every Essence earned: bottled (who carries it), absorbed (by whom), smashed or faded; add one
-//   candy                Trick-or-Treat rolls on the campaign's table: each hero's Treats, the party's shared Tricks
+//   candy                Trick-or-Treat rolls on the campaign's table: each hero's held candy (crush a Trick, eat a Treat,
+//                        give it to another hero, feed Candy of Restoration to a hero at 0 hit points), the Treats each
+//                        hero has eaten, the party's shared crushed Tricks (and those that wait for the next encounter)
 //   death and revival    confirm a hero's death (candy and absorbed powers are lost), bring a hero back (a sacrificed bottle,
 //                        or by magic)
 //   the end of the night the Fifth Toll at five types; after it the five types, the villain's powers for them from the
@@ -72,7 +74,14 @@
     const name = id => (heroes.find(h => h.id === id) || {}).name || "nobody";
     const heroOpts = (sel, none) => (none ? `<option value="">${e(none)}</option>` : "") + heroes.map(h => `<option value="${e(h.id)}" ${h.id === sel ? "selected" : ""}>${e(h.name)}</option>`).join("");
     const ledger = c.essenceLedger || [], fallen = c.fallen || {}, log = c.candyLog || [];
-    const treats = id => log.filter(r => r.kind === "treat" && r.heroId === id && !r.lost), tricks = tally(log.filter(r => r.kind === "trick"));
+    const used = r => !r.state || r.state === "used";
+    const treats = id => log.filter(r => r.kind === "treat" && used(r) && (r.eater || r.heroId) === id && !r.lost && !r.restore);
+    const crushed = log.filter(r => r.kind === "trick" && used(r)), tricks = tally(crushed);
+    // crushed during a fight still running: on the monsters of the next encounter, not that one
+    const running = Object.values(st.init || {}).map(it => it && Number.isInteger(it.encounter) ? it.encounter : 0);
+    const waiting = running.length ? tally(crushed.filter(r => (Number(r.crushedIn) || 0) >= Math.min(...running))) : "";
+    const held = id => log.filter(r => r.state === "held" && r.holder === id);
+    const downed = heroes.filter(h => !fallen[h.id] && Number.isFinite(h.hpMax) && Number(h.hp) <= 0);
     const rows = ledger.map(x => `<tr><td>${cardButton(x.type, "")} ${e(short(x.type))}</td><td>${STATUS[x.status] || e(x.status)}</td><td>${x.status === "bottled" && !over
       ? `<select data-led="holder" data-id="${e(x.id)}">${heroOpts(x.holder, "nobody")}</select> <button class="mini" data-led="smash" data-id="${e(x.id)}" title="The bottle is smashed or sacrificed">Smash</button>`
       : x.status === "absorbed" ? e(name(x.holder)) + (over ? "" : ` <button class="mini" data-led="fade" data-id="${e(x.id)}" title="The power ends">Fade</button>`) : ""}</td></tr>`).join("");
@@ -83,10 +92,14 @@
       const dead = !!fallen[h.id], spare = ledger.filter(x => x.status === "bottled");
       const life = over ? "" : dead
         ? `<b class="dead">dead</b> <select data-led-in="price-${e(h.id)}"><option value="">by magic (no bottle)</option>${c.finale ? "" : spare.map(x => `<option value="${e(x.id)}">sacrifice ${e(short(x.type))}${x.holder ? ", carried by " + e(name(x.holder)) : ""}</option>`).join("")}</select> <button class="mini" data-led="revive" data-id="${e(h.id)}">Revive</button>`
-        : `<button class="mini danger" data-led="fell" data-id="${e(h.id)}" title="Confirmed death: candy and absorbed powers are lost">Dead</button>`;
+        : `<button class="mini danger" data-led="fell" data-id="${e(h.id)}" title="Confirmed death: the Treats eaten and absorbed powers are lost; held candy stays with the hero">Dead</button>`;
       const powers = [...new Set(ledger.filter(x => x.status === "absorbed" && x.holder === h.id).map(x => short(x.type)))];
       const mine = treats(h.id);
-      return `<tr><td>${e(h.name)}</td><td><b>${mine.length}</b> ${e(tally(mine))}${over || dead ? "" : `<br><input type="number" min="1" max="4" placeholder="d4" data-led-in="c4-${e(h.id)}" title="Leave empty to roll here"> <input type="number" min="1" max="20" placeholder="d20" data-led-in="c20-${e(h.id)}" title="Leave empty to roll here"> <button class="mini" data-led="candy" data-id="${e(h.id)}" title="One Trick-or-Treat roll: d4 odd Trick, even Treat; empty dice are rolled">Candy roll</button> <button class="mini" data-led="discovery" data-id="${e(h.id)}" title="The hidden opening reward: one Treat roll, no d4">Hidden Treat</button>`}</td>
+      const bag = held(h.id).map(r => `<li class="${r.kind}">${e(r.name)}${over ? "" : `${dead ? "" : r.restore
+          ? (downed.some(x => x.id !== h.id) ? ` <select data-led-in="feed-${e(r.id)}">${downed.filter(x => x.id !== h.id).map(x => `<option value="${e(x.id)}">${e(x.name)}</option>`).join("")}</select> <button class="mini" data-led="feed" data-id="${e(r.id)}" data-hero="${e(h.id)}" title="Feed it to a hero at 0 hit points within 5 ft: back to full hit points">Feed</button>` : "")
+          : ` <button class="mini" data-led="use" data-id="${e(r.id)}" data-hero="${e(h.id)}" title="${r.kind === "trick" ? "Crush it: on every monster of later encounters" : "Eat it: the effect goes to this hero"}">${r.kind === "trick" ? "Crush" : "Eat"}</button>`}
+          <select data-led-in="give-${e(r.id)}">${heroes.filter(x => x.id !== h.id && !fallen[x.id]).map(x => `<option value="${e(x.id)}">${e(x.name)}</option>`).join("")}</select> <button class="mini" data-led="give" data-id="${e(r.id)}" data-hero="${e(h.id)}" title="Hand it to that hero">Give</button>`}</li>`).join("");
+      return `<tr><td>${e(h.name)}</td><td><b>${mine.length}</b> eaten ${e(tally(mine))}${bag ? `<ul class="candy-held">${bag}</ul>` : ""}${over || dead ? "" : `<br><input type="number" min="1" max="4" placeholder="d4" data-led-in="c4-${e(h.id)}" title="Leave empty to roll here"> <input type="number" min="1" max="20" placeholder="d20" data-led-in="c20-${e(h.id)}" title="Leave empty to roll here"> <button class="mini" data-led="candy" data-id="${e(h.id)}" title="One Trick-or-Treat roll: d4 odd Trick, even Treat; empty dice are rolled. The candy goes into the hero's inventory">Candy roll</button> <button class="mini" data-led="discovery" data-id="${e(h.id)}" title="The hidden opening reward: one Treat roll, no d4">Hidden Treat</button>`}</td>
         <td>${powers.map(e).join(", ") || "-"}</td><td>${life}</td></tr>`;
     }).join("");
     return `${finaleBox(c, st, opts)}
@@ -96,8 +109,8 @@
         <div class="led-cards">${types.map(t => cardButton(t, short(t))).join("")}</div></details>` : ""}
       <details data-k="trk-heroes" ${opts.open && opts.open.has("trk-heroes") ? "open" : ""}><summary>Heroes: candy, powers, death</summary>
         <table class="ledger"><tr><th>Hero</th><th>Treats</th><th>Absorbed</th><th></th></tr>${heroRows || `<tr><td colspan="4">No heroes yet.</td></tr>`}</table>
-        <div>Tricks on every monster: ${tricks ? `<b>${e(tricks)}</b>` : "none yet"}</div>
-        ${log.length ? `<details data-k="trk-candylog" ${opts.open && opts.open.has("trk-candylog") ? "open" : ""}><summary>Candy rolls (${log.length})</summary><ol class="candy-log">${log.slice(-40).map(r => `<li>${e(name(r.heroId))}: ${r.d4 ? "d4 " + e(r.d4) + ", " : ""}d20 ${e(r.d20)} → ${e(r.name)}${r.lost ? " (lost)" : ""}</li>`).join("")}</ol></details>` : ""}</details>`;
+        <div>Crushed Tricks on every monster of later encounters: ${tricks ? `<b>${e(tricks)}</b>` : "none yet"}${waiting ? ` · not on the fight running now: <b>${e(waiting)}</b>` : ""}</div>
+        ${log.length ? `<details data-k="trk-candylog" ${opts.open && opts.open.has("trk-candylog") ? "open" : ""}><summary>Candy rolls (${log.length})</summary><ol class="candy-log">${log.slice(-40).map(r => `<li>${e(name(r.heroId))}: ${r.d4 ? "d4 " + e(r.d4) + ", " : ""}d20 ${e(r.d20)} → ${e(r.name)}${r.state === "held" ? " (held" + (r.holder && r.holder !== r.heroId ? " by " + e(name(r.holder)) : "") + ")" : r.kind === "trick" ? " (crushed)" : r.eater && r.eater !== r.heroId ? " (eaten by " + e(name(r.eater)) + ")" : " (eaten)"}${r.lost ? " (lost)" : ""}</li>`).join("")}</ol></details>` : ""}</details>`;
   }
 
   // The action for a click on a ledger control, read from the tracker box; null when the click was not on one.
@@ -111,7 +124,10 @@
     if (k === "holder") return { type: "essenceChange", id, holder: target.value || null };
     if (k === "candy") { const d4 = val("c4-" + id), d20 = val("c20-" + id); return { type: "candy", heroId: id, ...(d4 ? { d4: Number(d4) } : {}), ...(d20 ? { d20: Number(d20) } : {}) }; }
     if (k === "discovery") { const d20 = val("c20-" + id); return { type: "candy", heroId: id, source: "discovery", ...(d20 ? { d20: Number(d20) } : {}) }; }
-    if (k === "fell") return { type: "heroFell", heroId: id, confirm: "Confirm this hero's death? Their Treats and absorbed powers are lost." };
+    if (k === "use") return { type: "candyUse", heroId: target.dataset.hero, id };
+    if (k === "give") { const to = val("give-" + id); return to ? { type: "candyGive", heroId: target.dataset.hero, id, to } : null; }
+    if (k === "feed") { const to = val("feed-" + id); return to ? { type: "candyFeed", heroId: target.dataset.hero, id, to } : null; }
+    if (k === "fell") return { type: "heroFell", heroId: id, confirm: "Confirm this hero's death? The Treats they have eaten and their absorbed powers are lost; the candy they hold stays with them for you to hand on." };
     if (k === "revive") { const b = val("price-" + id); return { type: "heroRevive", heroId: id, ...(b ? { bottleId: b } : {}) }; }
     if (k === "toll") {
       const chosen = [...box.querySelectorAll("[data-toll]")].filter(x => x.checked).map(x => x.dataset.toll);
