@@ -12,3 +12,5 @@ These templates are campaign-neutral. Copy a template into the relevant campaign
 - [Trap](Trap.md)
 - [Quest](Quest.md)
 - [Custom Mechanics](Custom%20Mechanics.md)
+
+- [Location](Location.md)

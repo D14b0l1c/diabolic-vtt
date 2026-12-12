@@ -54,3 +54,7 @@ Winter Wonderland's broader authoring folders are not automatically runtime-read
 Both bundled campaigns use common authoring sections and campaign-local templates. New campaigns follow this standard, with optional sections and compatibility folders only as needed. Move canonical files only after auditing pending branches, links, loader, publication and saved-game dependencies. Verify navigation, privacy boundaries, maps, objectives and playability before release. This layout alone does not demonstrate playability.
 
 See [campaign authoring](../docs/campaign-authoring.md), [runtime contract](../docs/campaign-framework.md) and [generic campaign template](../VTT%20Engine/Templates/Campaign.md).
+
+## Location-centric operational dashboards
+
+Each playable location has its own folder under `Locations/` with `00 Main.md`. Use canonical note embeds for a complete runbook, linked reusable monsters, artwork, tokens, map configuration and reward rules. Complex locations may have nested Rooms or Final Encounter dashboards; a central hub includes the introduction, recurring preparation/reunion mechanics, final ritual, boss and outcomes when they occur there. Do not impose Halloween-specific clocks, candy or Essences on other campaigns. Keep runtime paths intact until a tested loader migration. Mark missing assets and incomplete designs explicitly. Use fully qualified Obsidian paths for embeds and relative Markdown navigation for unique portable links.

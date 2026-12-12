@@ -96,3 +96,8 @@ This Campaign Home is a DM-facing authoring dashboard and contains major storyli
 - [Templates](Templates/00%20Winter%20Template%20Index.md)
 
 Canonical notes and runtime paths remain unchanged.
+
+## Operational location dashboards
+
+- [Sanctum — introduction, Eldrivar, rituals and final encounter](Locations/00%20Sanctum%20of%20the%20First%20Star/00%20Main.md)
+- [Village, five districts, nine library rooms and palace](Locations/00%20Winter%20Wonderland%20Locations.md)

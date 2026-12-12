@@ -97,3 +97,9 @@ Death removes personal Treats and consumed Essence powers. Alistair can resurrec
 - [Templates](Templates/00%20Haunted%20Mansion%20Template%20Index.md)
 
 Canonical notes and runtime paths remain unchanged.
+
+## Operational location dashboards
+
+- [Main Entrance — introduction, Trick-or-Treat, expeditions and Umbraeth](Locations/00%20Main%20Entrance/00%20Main.md)
+- [All twenty lair dashboards](Locations/00%20Haunted%20Mansion%20Locations.md)
+- [Individual Essence references](Mechanics/Essences/00%20Essence%20Index.md)
