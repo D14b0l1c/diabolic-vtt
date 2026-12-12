@@ -22,7 +22,7 @@ type: location-dashboard
 [[00 Haunted Mansion Locations|Open a location dashboard by door number]]
 
 ## Trick-or-Treat
-![[Tricks-or-Treats - Candy]]
+[[00 Trick-or-Treat Index|Trick-or-Treat index]]: every Treat and Trick with its card and how to use.
 [[Candy Adjudication|Candy adjudication]]
 Use the opening and return timing in the canonical entrance runbook, not an additional reward roll.
 
