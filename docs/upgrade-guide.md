@@ -56,12 +56,42 @@ Later Node 26 patch and security updates come as weekly automated update pull re
 
 ## 0.4.0 to 0.5.0
 
-Draft; completed when 0.5.0 is released.
+Follow the general steps above. What 0.5.0 changes for a running server:
 
-- No action needed for saved games: games saved by 0.4.0, and by `main` at any point since, load and are brought up to date when the server starts, when the DM restores a backup and when the DM dashboard switches to a game. See [Saved games from earlier versions](#saved-games-from-earlier-versions) below.
-- `/api/version` reports the version from `app/package.json` and adds a `build` field. A server run from source reports `0.5.0` (or `0.5.0-dev` on `main`) instead of `dev`.
-- The Compose file names the image `diabolic-vtt:<version>`. Old `diabolic-vtt:0.4.0` images can be removed with `docker image rm diabolic-vtt:0.4.0` once the new one runs.
-- Optional: set a DM passphrase if the server can be reached by anyone outside the table (see [networking.md](networking.md)).
+- **Saved games:** no action needed. Games saved by 0.4.0, and by `main` at any point since, load and are brought up to date when the server starts, when the DM restores a backup and when the DM dashboard switches to a game. See [Saved games from earlier versions](#saved-games-from-earlier-versions) below.
+- **Image base:** the image runs on Node 26 LTS; see [Node 22 to Node 26 LTS](#node-22-to-node-26-lts-image-base-050) above. Nothing in the data volume depends on it.
+- **Version report:** `/api/version` reports the version from `app/package.json` and adds a `build` field. A server run from source reports `0.5.0` (or `0.5.0-dev` on `main`) instead of `dev`.
+- **Image name:** the Compose file names the image `diabolic-vtt:<version>`. A server built from `main` before the release runs `diabolic-vtt:0.5.0-dev`; the release builds a new image, `diabolic-vtt:0.5.0`, and leaves the `0.5.0-dev` image in place. The container name (`diabolic-halloween`) and the data volume (`diabolic-halloween-data`, named in the Compose file) stay the same, so the rebuilt container finds the same game.
+- **Optional:** set a DM passphrase, or use protected mode, if the server can be reached by anyone outside the table (see [networking.md](networking.md)).
+
+### Upgrade
+
+1. Between sessions, open `/api/version` and note the version and build that run now.
+2. Make a backup: in the DM screen make a saved-game backup and download it, or stop the game (`docker compose --profile halloween stop`) and copy the data volume:
+
+   ```sh
+   docker run --rm -v diabolic-halloween-data:/data:ro -v "$PWD":/backup alpine tar czf /backup/diabolic-halloween-data.tgz -C /data .
+   ```
+
+3. Note the image the container runs now, for rollback: `docker inspect -f '{{.Config.Image}} {{.Image}}' diabolic-halloween`. Coming from `main`, it is `diabolic-vtt:0.5.0-dev` and stays on the machine. Coming from a 0.4.0 image, or any image whose name the new build reuses, tag it first so the rebuild cannot take its name: `docker image tag "$(docker inspect -f '{{.Image}}' diabolic-halloween)" diabolic-vtt:rollback-0.4.0`.
+4. Fetch the release and rebuild: `git fetch --tags`, `git switch --detach v0.5.0`, then `docker compose --profile halloween up -d --build`.
+5. Check it: `/api/health` answers `"ok":true`; `/api/version` reports `0.5.0` and the release commit as `build` (when built with `DVTT_GIT_COMMIT`); the saved game, maps and uploaded pictures load; the DM and a player can join; and a token move on one screen shows on another without reloading.
+6. Keep the old image and the backup until 0.5.0 has run at least one full session.
+
+### Rollback
+
+The data volume is never removed by an upgrade or a rollback; never use `docker compose down -v`, which deletes it.
+
+1. Stop the game: `docker compose --profile halloween stop`.
+2. Go back to the commit that was running (from step 1 of the upgrade), for example `git switch --detach <that commit>`. Its Compose file names the earlier image (`diabolic-vtt:0.5.0-dev`), which is still on the machine. For a tagged-away image, point the name that Compose file uses at it instead: `docker image tag diabolic-vtt:rollback-0.4.0 diabolic-vtt:<that version>`.
+3. Start the old image without rebuilding, on the same data volume: `docker compose --profile halloween up -d --no-build --force-recreate`.
+4. Check `/api/health`, `/api/version` (the earlier version and build) and the saved game. An older build is not promised to read a game that 0.5.0 has saved since the upgrade: if anything is missing or wrong, restore the backup from step 2 (the game returns to that moment): in the DM screen restore the downloaded backup, or with the game stopped put the copied volume back:
+
+   ```sh
+   docker run --rm -v diabolic-halloween-data:/data -v "$PWD":/backup alpine sh -c "rm -rf /data/* && tar xzf /backup/diabolic-halloween-data.tgz -C /data"
+   ```
+
+5. When 0.5.0 is wanted again, switch back to `v0.5.0` and run `docker compose --profile halloween up -d --no-build --force-recreate`: its image is still on the machine.
 
 ## Saved games from earlier versions
 
