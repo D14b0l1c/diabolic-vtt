@@ -1,5 +1,5 @@
 ---
-campaign: "[[00 Campaign Home]]"
+campaign: "[00 Campaign Home](../00%20Campaign%20Home.md)"
 type: "scene"
 order: 0
 tags:
@@ -18,7 +18,7 @@ audience: dm
 
 ## Scene: Act 1 — The Invitation (DM runbook)
 
-**DM only.** Starting clock: **7:00 PM**. No combat, trap or mandatory puzzle in the entrance hall. This is the recurring hub for all expeditions until five unique bottled Essences are secured. Follow [[Storyline]], [[Campaign Rules]], [[Lair Scaling]], [[Session]] and [[Lair Run]]. Use the entrance hall map: 28 squares across and 28 rows down. Positions in this note are written column, row: column 1 is the left edge, row 1 is the top, north is the top.
+**DM only.** Starting clock: **7:00 PM**. No combat, trap or mandatory puzzle in the entrance hall. This is the recurring hub for all expeditions until five unique bottled Essences are secured. Follow [[Story & Rules/Storyline|Storyline]], [[Campaign Rules]], [[Lair Scaling]], [[Session]] and [[Lair Run]]. Use the entrance hall map: 28 squares across and 28 rows down. Positions in this note are written column, row: column 1 is the left edge, row 1 is the top, north is the top.
 
 ### 1. DM preparation
 
@@ -132,7 +132,7 @@ Use these objects as interactive points; allow inspection without a mandatory ro
 | Candy bowl | "A little something for the journey. Let the die decide: trick or treat." |
 | Portraits | "The house has entertained many guests." Do not disclose who they were. |
 
-**Alistair's central explanation (from [[Storyline]]):**
+**Alistair's central explanation (from [[Story & Rules/Storyline|Storyline]]):**
 
 > "The master of this house sleeps. Wake him, defeat him, and the doors open at dawn. To wake him you need five different bottled Essences, and the creatures behind these doors carry them."
 
@@ -206,7 +206,7 @@ This is a one-time party-wide discovery, separate from the mandatory opening D4 
 >
 > *Turn it down:* "The house measures you by your strongest. I strongly recommend that you stay together."
 
-4. Evaluate how the plan was communicated; record trust and applicable benefits/penalties. Use the five trust tiers in [[Storyline]]: Devoted +6…+10, Trusted +3…+5, Neutral −2…+2, Distrustful −5…−3, Hostile −10…−6. Score distinct meaningful interactions once; no repeated-request farming. Trusted volunteers one hint, Devoted two, replacing the ordinary polite hint; rude plans suppress hints. Required rules, candy, vials and clues remain available at every tier.
+4. Evaluate how the plan was communicated; record trust and applicable benefits/penalties. Use the five trust tiers in [[Story & Rules/Storyline|Storyline]]: Devoted +6…+10, Trusted +3…+5, Neutral −2…+2, Distrustful −5…−3, Hostile −10…−6. Score distinct meaningful interactions once; no repeated-request farming. Trusted volunteers one hint, Devoted two, replacing the ordinary polite hint; rude plans suppress hints. Required rules, candy, vials and clues remain available at every tier.
 
 | Behavior | DM response |
 |---|---|
@@ -219,7 +219,7 @@ This is a one-time party-wide discovery, separate from the mandatory opening D4 
 
 5. Roll the Devil's Die (1d20) for each committed group. Record each result in the ten-round expedition ledger. Roll one D4 monster quantity per committed group. Open the lair identified by [[Monster-List]]; its filename number is the same as the die result. No swapping, rerolls or backing out.
 6. Open the appropriate lair note and create a Lair Run note. Build each monster using the highest active hero level locked for the expedition (excluding NPCs), H = ceil(L/2), D4 quantity, level-gated profile, twist and trap DC from [[Lair Scaling]]. No group-size HP adjustment.
-7. For same-number simultaneous rolls, sum each group's D4 monster quantity and merge identical twist effects; award an Essence per roll; release ordered clues only as new unique bottled types advance progress. For repeat visits use the repeat rules in [[Storyline]]. For different split lairs, alternate every 15–20 minutes on cliffhangers.
+7. For same-number simultaneous rolls, sum each group's D4 monster quantity and merge identical twist effects; award an Essence per roll; release ordered clues only as new unique bottled types advance progress. For repeat visits use the repeat rules in [[Story & Rules/Storyline|Storyline]]. For different split lairs, alternate every 15–20 minutes on cliffhangers.
 
 > *Read aloud:* The bone die clatters across the altar. A carved face opens its eyes. The numbered door swings open, and the air beyond it pulls you toward the darkness.
 >
@@ -250,7 +250,7 @@ Gentler alternatives: portraits glance toward the heroes; the rug feels cold and
 
 Allow questions, roleplay and trust moments. Kindness, asking about his past, gentle confrontation with discovered evidence, protecting, rescuing or showing genuine affection to Shadeclaw may earn +1; cruelty, threats, attacking or deliberately endangering Shadeclaw or using him as bait may cost −1. Score distinct interactions once. Do not reveal the numerical score. The fifth clue is the note tucked into the clock; deliver it before the midnight awakening narration. Never tie the clue to a particular door number.
 
-Follow [[Storyline]] for the five ordered revelations and Alistair's responses. Unlock one clue only per newly achieved highest unique bottled milestone; consumed and duplicate Essences do not award clues. The expedition round advances time once regardless of reward outcome. Deliver missed clues automatically, including the clock note at 5/5. Optional investigation and questions cost no clock time; meaningful distinct interactions may earn trust once, never gate required clues. Do not reveal later secrets early.
+Follow [[Story & Rules/Storyline|Storyline]] for the five ordered revelations and Alistair's responses. Unlock one clue only per newly achieved highest unique bottled milestone; consumed and duplicate Essences do not award clues. The expedition round advances time once regardless of reward outcome. Deliver missed clues automatically, including the clock note at 5/5. Optional investigation and questions cost no clock time; meaningful distinct interactions may earn trust once, never gate required clues. Do not reveal later secrets early.
 
 **Deadline:** The mansion starts at 7:00 PM. Each expedition round costs 30 minutes total, whether the party stays together or splits into simultaneous groups. Each group rolls once; matching destinations still yield one Essence per successful committed group roll. Resolve all groups and reunite survivors before advancing the clock once, including failed rounds. Maximum ten expedition rounds, not ten individual rolls. Stop launching rounds at five unique bottled types or midnight. The tenth round may supply the final type; summon at midnight and defeat Umbraeth before dawn or be trapped forever. No extra expedition rewards while waiting for midnight. Build Umbraeth using [[Umbraeth Scaling]] and [[Umbraeth Essence Powers]], using only the five distinct summoning types and Alistair's trust-dependent participation. Use the existing Act 3 and ending text.
 

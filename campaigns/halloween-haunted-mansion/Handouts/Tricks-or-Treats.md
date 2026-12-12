@@ -1,5 +1,5 @@
 ---
-campaign: "[[00 Campaign Home]]"
+campaign: "[00 Campaign Home](../00%20Campaign%20Home.md)"
 type: "handout"
 tags:
   - "dnd/handout"

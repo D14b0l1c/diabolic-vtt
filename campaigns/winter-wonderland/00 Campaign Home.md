@@ -63,7 +63,7 @@ This is a lore-heavy, high-magic campaign. Halloween Haunted Mansion focuses on 
 | Planning | [[Development Tracker]] |
 | Player Guide | [[Player Guide]] · [[Knowledge Progression Record]] |
 | Relics | [[The Five Sacred Relics]] · [[Star of Hope]] · [[Bell of Joy]] · [[Lantern of Warmth]] · [[Gift of Generosity]] · [[Heart of Love]] · [[The Five Corrupted Weapons]] (DM only) |
-| Storyline | [[Storyline]] · [[Campaign Structure]] · [[Campaign Chapters]] · [[Chapters II-VIII - DM Outline]] · [[Opening scene]] |
+| Storyline | [[Storyline/Storyline\|Storyline]] · [[Campaign Structure]] · [[Campaign Chapters]] · [[Chapters II-VIII - DM Outline]] · [[Opening scene]] |
 
 ## Navigation
 

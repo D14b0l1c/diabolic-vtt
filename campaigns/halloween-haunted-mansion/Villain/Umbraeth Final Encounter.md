@@ -1,11 +1,11 @@
 ---
-campaign: "[[00 Campaign Home]]"
+campaign: "[00 Campaign Home](../00%20Campaign%20Home.md)"
 type: rules
 audience: dm
 ---
 # Umbraeth Final Encounter
 
-DM-only runbook. Use [[Umbraeth Scaling]], [[Umbraeth Essence Powers]], [[Storyline]], [[Alistair Drevan]] and [[Shadeclaw]]. This procedure supersedes contradictory legacy final combat mechanics, not ordinary lair rules.
+DM-only runbook. Use [[Umbraeth Scaling]], [[Umbraeth Essence Powers]], [[Story & Rules/Storyline|Storyline]], [[Alistair Drevan]] and [[Shadeclaw]]. This procedure supersedes contradictory legacy final combat mechanics, not ordinary lair rules.
 
 ## Midnight preparation
 
@@ -119,7 +119,7 @@ Record the single encounter-wide use, not one per hero. No further solo aids, in
 
 ## Defeat and endings
 
-At 0 HP first resolve active Undying Resilience if applicable. Radiant damage or critical hit bypasses without spending an attempt; suppression also prevents the attempt. Otherwise spend one available attempt on Constitution save DC 5 + damage taken; available Legendary Resistance may convert a failed save, spending that resource too. Success leaves 1 HP and retains phase flags and spent resources. If no return occurs, Umbraeth is defeated. Remove pending hazards, summoned allies, possession and curses. No post-defeat legendary actions or clock advance. All confirmed hero deaths use ordinary death rules; if all heroes die first, permanent failure. Surviving heroes may use permitted normal magic, but no Alistair sacrifice after summoning. Follow [[Storyline]] for released souls, fading marks, Alistair's trust-dependent ending and dawn awakening. Do not expose secret endings in Player's Guide.
+At 0 HP first resolve active Undying Resilience if applicable. Radiant damage or critical hit bypasses without spending an attempt; suppression also prevents the attempt. Otherwise spend one available attempt on Constitution save DC 5 + damage taken; available Legendary Resistance may convert a failed save, spending that resource too. Success leaves 1 HP and retains phase flags and spent resources. If no return occurs, Umbraeth is defeated. Remove pending hazards, summoned allies, possession and curses. No post-defeat legendary actions or clock advance. All confirmed hero deaths use ordinary death rules; if all heroes die first, permanent failure. Surviving heroes may use permitted normal magic, but no Alistair sacrifice after summoning. Follow [[Story & Rules/Storyline|Storyline]] for released souls, fading marks, Alistair's trust-dependent ending and dawn awakening. Do not expose secret endings in Player's Guide.
 
 At the end of each completed unresolved round, advance 30 mansion minutes. Narrative signals: round 2 (1 AM) candles flicker; 4 (2 AM) portraits tremble; 6 (3 AM) voices echo; 8 (4 AM) window color changes; 10 (5 AM) warn dawn approaches; 11 (5:30 AM) announce final round. At end of round 12 (6 AM) undefeated boss means permanent failure. Victory during round 12 before its clock advance succeeds. No real-time deadline, extra damage, checks or movement/spell duration changes. Use normal six-second combat rounds. Check confirmed total death separately from unconsciousness/stabilization; no final Alistair resurrection or standard-lair reward.
 

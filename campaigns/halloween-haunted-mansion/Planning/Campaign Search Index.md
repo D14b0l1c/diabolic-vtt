@@ -20,7 +20,7 @@ DM reference. Search Obsidian by tag: #halloween-mansion, #dnd/5e, #audience/pla
 - Halloween candy, trick or treat, buffs, debuffs: [[Tricks-or-Treats]]
 - Encounter scaling, difficulty: [[Lair Scaling]]
 - Monsters and numbered doors: [[Monster-List]]
-- Story and clues: [[Storyline]]
+- Story and clues: [[Story & Rules/Storyline|Storyline]]
 - Alistair: [[Alistair Drevan]]
 - Familiar: [[Shadeclaw]]
 - Final boss: [[Umbraeth, Lord of Shadows]]

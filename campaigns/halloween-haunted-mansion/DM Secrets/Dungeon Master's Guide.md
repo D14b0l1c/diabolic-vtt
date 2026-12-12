@@ -31,7 +31,7 @@ Use [[DM Dice and Checks]] for the dice reference from entrance through final co
 - **Milestone**: the first time the party holds 1, 2, 3, 4 or 5 different bottled Essences. Each gives every hero a level and unlocks the next clue, once.
 - **Reunion**: everyone back in the hall after a round, where Essences, clues, levels, candy and rests are settled.
 
-Use [[Player's Guide]] as the player-facing reference. Give rules during Alistair's introduction; keep this guide and linked resources private. [[00 Start]] is the detailed entrance runbook. [[Storyline]] is the narrative authority; [[Lair Scaling]] governs encounters; [[Campaign Rules]] is the compatibility link to public rules.
+Use [[Player's Guide]] as the player-facing reference. Give rules during Alistair's introduction; keep this guide and linked resources private. [[00 Start]] is the detailed entrance runbook. [[Story & Rules/Storyline|Storyline]] is the narrative authority; [[Lair Scaling]] governs encounters; [[Campaign Rules]] is the compatibility link to public rules.
 
 The [[Player's Guide]] and its [[Campaign Rules]] compatibility note are the only player-facing campaign notes. The campaign README is public promotional information. All other campaign notes, including handouts, maps with GM annotations, monsters, lairs, NPCs, villain, templates and search index, are DM resources. Reveal individual Essence powers, revival options, clues and other discoveries only when unlocked. Copy the Player's Guide directly; do not share the full vault as a spoiler-free package. Tags and VTT role labels are not access controls. Preserve existing Obsidian paths and wikilinks. Review audience classification for every addition or revision.
 
@@ -49,7 +49,7 @@ Confirm starting levels 1–4, permitted 2014 race, class and background options
 
 1. Declare all groups and rollers before rolling; lock highest active hero level for this expedition. One d20 destination and one d4 monster quantity per group.
 2. Commit destinations; no voluntary rerolls or swaps. Matching destinations sum monster quantities; each group rolls its twist, matching effects apply once. Award one Essence per successful committed roll.
-3. Build each monster using its level-gated profile at locked L; no group-size HP adjustment; apply shared Trick modifiers after scaling. Repeat visits follow [[Storyline]] and [[Lair Scaling]].
+3. Build each monster using its level-gated profile at locked L; no group-size HP adjustment; apply shared Trick modifiers after scaling. Repeat visits follow [[Story & Rules/Storyline|Storyline]] and [[Lair Scaling]].
 4. Resolve all groups, including failures; recover bodies and reunite.
 5. Resolve collection, resurrection costs, new highest unique milestones, ordered clues, candy rewards and rests. Advance clock once by 30 minutes for the entire round, regardless of split count. Ten rounds maximum, no individual roll cap.
 6. At five unique bottles stop expeditions and prepare for midnight. At midnight summon or permanently trap the party. Defeat Umbraeth before dawn.
@@ -102,7 +102,7 @@ Establish positions, roll initiative, resolve normal movement, action, applicabl
 
 ## 09 — Characters, NPCs and Roleplaying
 
-Alistair's hospitality loophole permits candy and vials irrespective of trust. Keep one hidden score, −10 to +10, starting 0; distinct meaningful interactions only. Devoted +6…+10, Trusted +3…+5, Neutral −2…+2, Distrustful −5…−3, Hostile −10…−6. See [[Storyline]] for hints, penalties and final battle support. Solo heroes each get one Shadeclaw aid per lair: one chosen hostile monster disadvantage on its next attack, reroll attack/check/save (including Essence save), or reduce damage by d6 + proficiency bonus. No Devil's Die or candy rerolls. Simultaneous solo heroes receive projections. See [[Shadeclaw]].
+Alistair's hospitality loophole permits candy and vials irrespective of trust. Keep one hidden score, −10 to +10, starting 0; distinct meaningful interactions only. Devoted +6…+10, Trusted +3…+5, Neutral −2…+2, Distrustful −5…−3, Hostile −10…−6. See [[Story & Rules/Storyline|Storyline]] for hints, penalties and final battle support. Solo heroes each get one Shadeclaw aid per lair: one chosen hostile monster disadvantage on its next attack, reroll attack/check/save (including Essence save), or reduce damage by d6 + proficiency bonus. No Devil's Die or candy rerolls. Simultaneous solo heroes receive projections. See [[Shadeclaw]].
 
 Use [[NPC Assistance and Trust]] for meaningful trust adjustments, hints, clever-plan initiative advantage, rude-group twist adjudication and actual solo eligibility. Essential supplies and required clues are available at every trust tier. Neither NPC contributes to expedition level or receives candy modifiers; do not add unrestricted NPC combat turns.
 
@@ -119,7 +119,7 @@ Use [[Essence Collection and Corruption]] for actual bottle identity, holder, di
 
 ## 11 — Knowledge, Clues and Handouts
 
-One per highest unique bottled milestone, not per lair: Drevan portrait; Mara diary; contract; 1952 candy bag and child's voice; clock note. No mandatory check or trust gate; optional investigations may earn trust once per meaningful interaction. Never reveal unreached clues. See [[Storyline]] for full lore and dialogue.
+One per highest unique bottled milestone, not per lair: Drevan portrait; Mara diary; contract; 1952 candy bag and child's voice; clock note. No mandatory check or trust gate; optional investigations may earn trust once per meaningful interaction. Never reveal unreached clues. See [[Story & Rules/Storyline|Storyline]] for full lore and dialogue.
 
 Use [[Narrative and Endings]] for optional staging, gated clue delivery and manifestation narration. Reveal only individual earned powers and applicable information; do not distribute the full Essence list, creature sheets, hidden map annotations or future clue text. Only the Player's Guide and its Campaign Rules compatibility note are maintained as player-facing notes.
 
@@ -135,7 +135,7 @@ Use [[NPC Assistance and Trust]] and [[Essence Collection and Corruption]] for e
 
 At midnight follow [[Umbraeth Final Encounter]], [[Umbraeth Scaling]] and [[Umbraeth Essence Powers]], exactly five distinct selected bottled types. Apply the shared cross-power limits and phase rules; the proposed twelve-round dawn countdown requires approval before use. Consumed and duplicate Essences do not empower him. Bottles and absorbed hero powers remain; smash a bottle of a summoning type as an action to suppress its power until end of boss's next turn. Trust determines Alistair's support or compelled attacks. Shadeclaw once saves a hero from dropping to 0 HP, leaving 1 HP. Apply shared Tricks and surviving personal Treats. Victory releases souls and ends corruption; failure to summon or defeat before dawn traps heroes forever.
 
-At the Fifth Toll follow the entrance runbook after reunion, with no extra time or reward. Confirm the party's ritual decision and selected five types; lock living hero level and trust at summoning. Use the final runbook's single HP pool, threshold flags, initiative support, suppression and shared budgets. Do not impose automatic failure on round twelve unless the proposed countdown is approved. Resolve victory or permanent failure through [[Narrative and Endings]] and [[Storyline]].
+At the Fifth Toll follow the entrance runbook after reunion, with no extra time or reward. Confirm the party's ritual decision and selected five types; lock living hero level and trust at summoning. Use the final runbook's single HP pool, threshold flags, initiative support, suppression and shared budgets. Do not impose automatic failure on round twelve unless the proposed countdown is approved. Resolve victory or permanent failure through [[Narrative and Endings]] and [[Story & Rules/Storyline|Storyline]].
 
 ## 14 — VTT Administration and Session Records
 
@@ -145,7 +145,7 @@ Record unfinished expeditions with their original commitment and preserve all un
 
 ## 15 — Quick Reference and Campaign Index
 
-- [[00 Start]], [[Storyline]], [[Lair Scaling]]
+- [[00 Start]], [[Story & Rules/Storyline|Storyline]], [[Lair Scaling]]
 - [[Alistair Drevan]], [[Shadeclaw]]
 - [[Monster-List]], [[Essence]], [[Tricks-or-Treats]]
 - [[Umbraeth, Lord of Shadows]], [[Umbraeth Scaling]], [[Umbraeth Essence Powers]]

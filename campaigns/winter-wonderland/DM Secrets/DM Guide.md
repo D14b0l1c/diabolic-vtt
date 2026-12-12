@@ -13,7 +13,7 @@ ruleset: dnd-5e-2014
 
 A dark Christmas fantasy mystery combining exploration, research, roleplaying and combat. Santa has vanished; Winter Wonderland's magic is failing. Eldrivar, the oldest elf, sacrifices his remaining magic to summon adventurers from different realms. They recover five sacred relics, confront Morvanna and bring Santa home. The ritual succeeds, but Santa returns cursed as the Forsaken Claus.
 
-The intended experience is discovery and informed decision-making, not a race through randomized rooms. Use D&D 5e (2014) as the base rules; approved campaign rules supplement them. Consult [[00 Campaign Home]], [[Campaign Chapters]] and [[Hidden Truths]] privately. Give players only [[Player Guide]] and individually authorized handouts. The public repository and folder labels are not secrecy controls.
+The intended experience is discovery and informed decision-making, not a race through randomized rooms. Use D&D 5e (2014) as the base rules; approved campaign rules supplement them. Consult [00 Campaign Home](../00%20Campaign%20Home.md), [[Campaign Chapters]] and [[Hidden Truths]] privately. Give players only [[Player Guide]] and individually authorized handouts. The public repository and folder labels are not secrecy controls.
 
 ## 02 — Preparing the Campaign
 
