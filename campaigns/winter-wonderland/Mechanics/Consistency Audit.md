@@ -308,14 +308,16 @@ The Monsters group closes only when: 22 profiles reviewed; 22 signature packages
 
 - **M862 MON-12** (owner-approved planning recommendation 2026-12-12). Ignarok passes M808 and M816: Decree and Maul routine to L16, strikes from L17, attack bonus governs; fire immunity gets no multiplier, judged for Ignarok itself; three saves +2 AC. Wrathbound Maul averages 32 at L17–20 (an arithmetic note, no formula change). All 60 variants Calculated in [[Ignarok, the Black Hearth]]. M861 stress note confirmed (one step higher at L1–10 and L13–15). No changes, no finding.
 
+- **M863 MON-13** (owner-approved planning recommendation 2026-12-12). Gift Mimic passes M808 and M816: attacks every round, attack bonus governs, acid immunity no multiplier, grapple and disguise are M849 measurements; schedule Calculated in [[Gift Mimic]] (the same as the Wraith). No changes, no finding.
+
 ### Status
 
 | Work package | Decisions | Status |
 |---|---|---|
-| A — Scope and authority | M804–M808 | Approved; validation records 12 / 22 |
-| B — Creature and reward review | M809–M818 | In progress: Spirit 4 / 4 (source review and CR closed; combat tests in Package G); Air 4 / 4 (source review and CR closed); Fire 4 / 4 (source review and CR closed) |
+| A — Scope and authority | M804–M808 | Approved; validation records 13 / 22 |
+| B — Creature and reward review | M809–M818 | In progress: Spirit 4 / 4 (source review and CR closed; combat tests in Package G); Air 4 / 4 (source review and CR closed); Fire 4 / 4 (source review and CR closed); Earth 1 / 4 |
 | C — CR method | M819–M829 | Approved |
-| D — CR calculation | M830–M836 | In progress: 360 / 720 Calculated |
+| D — CR calculation | M830–M836 | In progress: 380 / 720 Calculated |
 | E — Destroy Undead | M837–M840 | Approved; waits on D |
 | F — Encounter difficulty | M841–M844 | Approved; waits on D |
 | G — Combat tests | M845–M849 | Approved; not started |

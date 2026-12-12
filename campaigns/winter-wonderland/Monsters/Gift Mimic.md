@@ -40,7 +40,7 @@ A large emerald-green present with ornate antique-gold ribbon and an elaborate b
 - **Condition immunities** prone (stable container body; it can still be moved, grappled or restrained). As a living monstrosity it has none of the constructs' immunities.
 - **Senses** darkvision 60 ft., passive Perception 11 + PB. It can't sense a hero's inventory, valuables or prepared abilities.
 - **Languages** speaks Common (few, possessive words); understands Terran and Elvish.
-- **Challenge** not assigned; campaign-scaled.
+- **Challenge** by scaling level, Calculated (see Challenge Rating below); scaling numbers are unchanged by it.
 
 ### Traits
 
@@ -166,4 +166,40 @@ It trades flight and signature damage for lasting control of one hero. Averages 
 
 **Keep:** one Ribbon per encounter, one grapple per Mimic, one Ribbon grapple per hero, one Covetous Wrapping chance, ordinary grappling rather than restraint, and guaranteed knowledge of cooperative release.
 
-**Test first:** three level 1 heroes against one hidden Mimic; a low-Strength hero grappled; a Mimic and a Nutcracker on the same hero. Then several Mimics against a small party, the level 5 Multiattack step, escaping before the pull, ally help in cramped space, retreating while grappled, re-disguise after a retreat, forced movement out of reach, Large and Huge heroes, and teleporting out of a grapple. Full Earth review after MON-15. Challenge Rating pending.
+**Test first:** three level 1 heroes against one hidden Mimic; a low-Strength hero grappled; a Mimic and a Nutcracker on the same hero. Then several Mimics against a small party, the level 5 Multiattack step, escaping before the pull, ally help in cramped space, retreating while grappled, re-disguise after a retreat, forced movement out of reach, Large and Huge heroes, and teleporting out of a grapple. Full Earth review after MON-15. Challenge Rating Calculated (see below).
+
+## Validation record (M808)
+
+Source review, owner-approved planning recommendation 2026-12-12. No statistic or ability changed.
+
+| Field | Result |
+|---|---|
+| Identity | MON-13, Medium monstrosity, neutral evil; a living creature in both forms |
+| Scaling | HP 10 + 4L, AC 12 + floor(L/5), attack PB + 2 + floor(L/8), DC (and escape DC) 10 + PB + floor(L/8); all 20 rows and [[Earth Creature Scaling]] agree |
+| Defenses | Acid immunity; prone immunity; Strength and Constitution saves |
+| Movement | 20 ft., climb 10 ft., no flight |
+| Actions | Gift Maw; Multiattack from L5 |
+| Signatures | Ribbon of Possession and Covetous Wrapping: every completeness field stated, including sizes, one grapple per Mimic and per hero, and the next-turn-only pull ([[Gift Mimic - Powers]]) |
+| Countermeasures | Escape the Ribbons, Release the Wrapping, Help, defeat or incapacitation, separation beyond 10 ft., Freedom of Movement |
+| Persistence | The grapple ends with the encounter and a pending pull expires; re-disguising after a retreat restores no HP or Ribbon; no respawn |
+| Environment | Disguise spotted at passive Perception 15, or DC 12 Perception or Investigation (DC 15 Arcana identifies the enchantment); normal surprise |
+| Rewards | XP; ordinary wrapping, decorations or explicitly assigned gift contents |
+| CR | Calculated, pending combat validation |
+| Findings | None |
+
+## Challenge Rating (Calculated)
+
+M851–M863 conventions. The Ribbon is below a Maw action at every level and the Wrapping deals nothing, so the routine is attacks every round; attack bonus governs. Acid immunity gets no multiplier. The grapple, pull and disguise get no CR adjustment; M849 tests measure surprise, escape rates and actions spent, weak-Athletics heroes, several Mimics, Wrapping positioning, grappled heroes under a Nutcracker's mark, separation and teleporting, and retreat.
+
+| L | HP | AC | Attack | DPR | Defensive CR | Offensive CR | CR | XP |
+|---|---|---|---|---|---|---|---|---|
+| 1–4 | 14–26 | 12 | +4 | 4.5 | 1/8 | 1/4 | 1/8 | 25 |
+| 5–6 | 30–34 | 13 | +5 | 13 | 1/8 | 2 | 1 | 200 |
+| 7–8 | 38–42 | 13 | +5 / +6 | 13 | 1/4 | 2 | 1 | 200 |
+| 9 | 46 | 13 | +7 | 13 | 1/4 | 3 | 2 | 450 |
+| 10 | 50 | 14 | +7 | 13 | 1/2 | 3 | 2 | 450 |
+| 11–14 | 54–66 | 14 | +7 / +8 | 20 | 1/2 | 4 | 2 | 450 |
+| 15 | 70 | 15 | +8 | 20 | 1 | 4 | 2 | 450 |
+| 16 | 74 | 15 | +9 | 20 | 2 | 5 | 3 | 700 |
+| 17–18 | 78–82 | 15 | +10 | 26 | 2 | 6 | 4 | 1,100 |
+| 19–20 | 86–90 | 15 / 16 | +10 | 26 | 3 | 6 | 4 | 1,100 |
