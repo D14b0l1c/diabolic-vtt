@@ -4473,7 +4473,7 @@ const CONTENT_SECURITY_POLICY = ["default-src 'self'", "script-src 'self'", "sty
   "connect-src 'self'", "font-src 'self'", "media-src 'self'", "object-src 'none'", "worker-src 'none'", "base-uri 'none'", "form-action 'self'",
   "frame-ancestors 'none'"].map(d => d.trim()).join("; ");
 const SECURITY_HEADERS = { "Content-Security-Policy": CONTENT_SECURITY_POLICY, "X-Frame-Options": "DENY", "X-Content-Type-Options": "nosniff",
-  "Referrer-Policy": "same-origin" }; // not no-referrer: with it a browser sends "Origin: null" on its own POSTs, and sameSite() would refuse them
+  "Referrer-Policy": "same-origin" }; // not no-referrer: with it a browser may send "Origin: null" on some of the page's own requests, which sameSite() refuses
 function securityHeaders(res) { for (const [k, v] of Object.entries(SECURITY_HEADERS)) res.setHeader(k, v); }
 
 // One request. An address that cannot be read (a broken %-code, a stray zero byte) is answered 400, and nothing a request does
