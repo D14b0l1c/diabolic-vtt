@@ -16,3 +16,6 @@ Map status: [[Map index]].
 
 ## Boss profile and token
 ![[Morvanna - Creature]]
+
+## Area Events
+![[Crown of Eternal Frost - Area Events]]

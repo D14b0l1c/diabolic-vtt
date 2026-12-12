@@ -51,9 +51,9 @@ Events use existing mechanics instead of duplicating them. Read-aloud text may b
 | 05 House of the Hearth | [[House of the Hearth - Area Events]] | 16 | Established |
 | 06 Grand Workshop | [[Grand Workshop - Area Events]] | 16 | Established |
 | 07 Starlit Reindeer Barn | [[Starlit Reindeer Barn - Area Events]] | 16 | Established |
-| 08 Crown of Eternal Frost | Pending | 12 | Next |
-| 09 Final Encounter and Recovery (note in the Sanctum's Final Encounter folder) | Pending | 10 | Pending |
-| Total | | 128 | 106 / 128 |
+| 08 Crown of Eternal Frost | [[Crown of Eternal Frost - Area Events]] | 12 | Established |
+| 09 Final Encounter and Recovery (note in the Sanctum's Final Encounter folder) | Pending | 10 | Next |
+| Total | | 128 | 118 / 128 |
 
 These are planning counts, not a quota for filler; an event that points to an existing mechanic counts as one event. The owner may adjust the total without renumbering.
 
@@ -215,6 +215,25 @@ Earth encounter compositions and the Workshop's functional zones stay provisiona
 | AE-07-16 | No Creature Faces Winter Alone | Aftermath | State transition |
 
 The five elemental district packages (03–07) are closed (AE-D55). Water encounter compositions and the Barn's functional zones stay provisional until its map (AE-D54).
+
+### Area 08, Crown of Eternal Frost
+
+| ID | Event | Type | Frequency |
+|---|---|---|---|
+| AE-08-01 | Beneath the Sacred Star | Underground arrival | Once |
+| AE-08-02 | The Gates of the First Winter | Entrance ward | Once |
+| AE-08-03 | Architecture Before Christmas | Historical investigation | Once |
+| AE-08-04 | The Chamber of Ancient Spirit | Elemental approach | Once |
+| AE-08-05 | The Chamber of Primordial Air | Elemental approach | Once |
+| AE-08-06 | The Chamber of the Primordial Flame | Elemental approach | Once |
+| AE-08-07 | The Chamber of Ancient Foundations | Elemental approach | Once |
+| AE-08-08 | The Chamber of Preserved Waters | Elemental approach | Once |
+| AE-08-09 | The Forbidden Research Vault | Restricted research | Conditional |
+| AE-08-10 | Audience with the Mother of Winter | Narrative confrontation | Once |
+| AE-08-11 | Severance of the Primordial Ward Network | Boss encounter | Once |
+| AE-08-12 | The Ashes of the First Winter | Recovery and return | Once |
+
+The five P10 approach chambers are separate from Morvanna's throne wards; palace encounter placement stays provisional until its map.
 
 ## Still to validate
 
