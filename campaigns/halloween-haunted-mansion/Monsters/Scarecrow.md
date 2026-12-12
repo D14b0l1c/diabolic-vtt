@@ -13,7 +13,7 @@ creature: "Medium Construct, Neutral Evil"
 ac: 11
 hp: 21
 speed: "30 ft."
-lair: "[[15 Scarecrow Field]]"
+lair: "[[16 Scarecrow Field]]"
 essence:
   - "Essence of Fear"
 image: "[[Scarecrow.webp]]"
@@ -26,7 +26,7 @@ max_level: 20
 
 ![[Scarecrow.webp|320]]  ![[Scarecrow token.png|120]]
 
-**Lair:** [[15 Scarecrow Field]] · **Drops:** Essence of Fear (see [[Essence]])
+**Lair:** [[16 Scarecrow Field]] · **Drops:** Essence of Fear (see [[Essence]])
 
 
 *Medium Construct, Neutral Evil*

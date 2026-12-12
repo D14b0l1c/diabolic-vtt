@@ -14,7 +14,7 @@ creature: "Large Construct, Neutral Evil"
 ac: 12
 hp: 32
 speed: "30 ft."
-lair: "[[10 Frankenstein Lab]]"
+lair: "[[13 Frankenstein Lab]]"
 essence:
   - "Essence of Malice"
 image: "[[Frankenstein's Monster.webp]]"
@@ -27,7 +27,7 @@ max_level: 20
 
 ![[Frankenstein's Monster.webp|320]]  ![[Frankenstein's Monster token.png|120]]
 
-**Lair:** [[10 Frankenstein Lab]] · **Drops:** Essence of Malice (see [[Essence]])
+**Lair:** [[13 Frankenstein Lab]] · **Drops:** Essence of Malice (see [[Essence]])
 
 
 *Large Construct, Neutral Evil*

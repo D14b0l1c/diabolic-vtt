@@ -22,7 +22,7 @@ DM-only reference for the Dice & Checks panel. Read [[Dungeon Master's Guide]], 
 
 | When | Dice / check | Resolution |
 |---|---|---|
-| After groups and rollers declared | 1d20 per group | Destination from [[Monster-List]], not filename number. |
+| After groups and rollers declared | 1d20 per group | Destination from [[Monster-List]]; the lair's filename number matches. |
 | Committed group | 1d4 per group | Number of full-HP monsters; sum matching destinations. |
 | Committed group | 1d6 per group | Current lair twist table; identical effects apply once after merging. |
 | Rude group | Two separate d6 twist rolls instead | Choose worse applicable effect under trust and repeat rules. |

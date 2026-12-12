@@ -14,7 +14,7 @@ creature: "Medium Humanoid (Fiend), Chaotic Evil"
 ac: 13
 hp: 18
 speed: "30 ft."
-lair: "[[16 Sinister Clown Tent]]"
+lair: "[[17 Sinister Clown Tent]]"
 essence:
   - "Essence of Deception"
 image: "[[Sinister Clown.webp]]"
@@ -27,7 +27,7 @@ max_level: 20
 
 ![[Sinister Clown.webp|320]]  ![[Sinister Clown token.png|120]]
 
-**Lair:** [[16 Sinister Clown Tent]] · **Drops:** Essence of Deception (see [[Essence]])
+**Lair:** [[17 Sinister Clown Tent]] · **Drops:** Essence of Deception (see [[Essence]])
 
 
 *Medium Humanoid (Fiend), Chaotic Evil*

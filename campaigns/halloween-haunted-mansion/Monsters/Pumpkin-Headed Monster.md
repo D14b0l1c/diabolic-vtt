@@ -14,7 +14,7 @@ creature: "Medium Plant, Neutral Evil"
 ac: 12
 hp: 27
 speed: "30 ft."
-lair: "[[20 Pumpkin-Headed Monster Patch]]"
+lair: "[[19 Pumpkin-Headed Monster Patch]]"
 essence:
   - "Essence of Harvest"
 image: "[[Pumpkin-Headed Monster.webp]]"
@@ -27,7 +27,7 @@ max_level: 20
 
 ![[Pumpkin-Headed Monster.webp|320]]  ![[Pumpkin-Headed Monster token.png|120]]
 
-**Lair:** [[20 Pumpkin-Headed Monster Patch]] · **Drops:** Essence of Harvest (see [[Essence]])
+**Lair:** [[19 Pumpkin-Headed Monster Patch]] · **Drops:** Essence of Harvest (see [[Essence]])
 
 
 *Medium Plant, Neutral Evil*

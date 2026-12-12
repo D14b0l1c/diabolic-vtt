@@ -14,7 +14,7 @@ creature: "Large Giant, Chaotic Evil"
 ac: 11
 hp: 32
 speed: "30 ft."
-lair: "[[14 Troll Cave]]"
+lair: "[[20 Troll Cave]]"
 essence:
   - "Essence of Regeneration"
 image: "[[Troll.webp]]"
@@ -27,7 +27,7 @@ max_level: 20
 
 ![[Troll.webp|320]]  ![[Troll token.png|120]]
 
-**Lair:** [[14 Troll Cave]] · **Drops:** Essence of Regeneration (see [[Essence]])
+**Lair:** [[20 Troll Cave]] · **Drops:** Essence of Regeneration (see [[Essence]])
 
 
 *Large Giant, Chaotic Evil*

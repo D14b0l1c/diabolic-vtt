@@ -16,7 +16,7 @@ creature: "Large Undead, Neutral Evil"
 ac: 12
 hp: 29
 speed: "40 ft. (fly 60 ft. hover at L7)"
-lair: "[[18 Grim Reaper Crossroad]]"
+lair: "[[08 Grim Reaper Crossroad]]"
 essence:
   - "Essence of Mortality"
 image: "[[Grim Reaper.webp]]"
@@ -26,7 +26,7 @@ audience: dm
 
 ![[Grim Reaper.webp|320]]  ![[Grim Reaper token.png|120]]
 
-**Lair:** [[18 Grim Reaper Crossroad]] · **Drops:** Essence of Mortality (see [[Essence]])
+**Lair:** [[08 Grim Reaper Crossroad]] · **Drops:** Essence of Mortality (see [[Essence]])
 
 *Large Undead, Neutral Evil*
 

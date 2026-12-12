@@ -23,7 +23,7 @@ Do not invent a specific fate for Mara beyond the established bargain and Alista
 
 ## Lair narration and fallback props
 
-The existing lair scenes take priority. The numbered column is the Devil's Die result, not the asset filename. Use the optional prop only to carry the next eligible clue (1–4), or recover it to the hall. The actual clue content remains the canonical portrait, diary, contract or candy bag. These props confer no new mechanical benefit.
+The existing lair scenes take priority. The numbered column is the Devil's Die result, which is also the lair's filename number. Use the optional prop only to carry the next eligible clue (1–4), or recover it to the hall. The actual clue content remains the canonical portrait, diary, contract or candy bag. These props confer no new mechanical benefit.
 
 | D20 | Lair | Optional clue location | Gentler atmosphere |
 |---|---|---|---|

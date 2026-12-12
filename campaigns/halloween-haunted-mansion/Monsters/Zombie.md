@@ -16,7 +16,7 @@ creature: "Medium Undead, Neutral Evil"
 ac: 8
 hp: 32
 speed: "20 ft."
-lair: "[[04 Zombie Graveyard]]"
+lair: "[[05 Zombie Graveyard]]"
 essence:
   - "Essence of Suffering"
 image: "[[Zombie.webp]]"
@@ -26,7 +26,7 @@ audience: dm
 
 ![[Zombie.webp|320]]  ![[Zombie token.png|120]]
 
-**Lair:** [[04 Zombie Graveyard]] · **Drops:** Essence of Suffering (see [[Essence]])
+**Lair:** [[05 Zombie Graveyard]] · **Drops:** Essence of Suffering (see [[Essence]])
 
 *Medium Undead, Neutral Evil*
 

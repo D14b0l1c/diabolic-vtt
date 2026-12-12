@@ -14,7 +14,7 @@ creature: "Medium Undead, Lawful Evil"
 ac: 13
 hp: 18
 speed: "30 ft."
-lair: "[[07 Skeleton Bone Crypt]]"
+lair: "[[12 Skeleton Bone Crypt]]"
 essence:
   - "Essence of Undeath"
 image: "[[Skeleton.webp]]"
@@ -27,7 +27,7 @@ max_level: 20
 
 ![[Skeleton.webp|320]]  ![[Skeleton token.png|120]]
 
-**Lair:** [[07 Skeleton Bone Crypt]] · **Drops:** Essence of Undeath (see [[Essence]])
+**Lair:** [[12 Skeleton Bone Crypt]] · **Drops:** Essence of Undeath (see [[Essence]])
 
 
 *Medium Undead, Lawful Evil*

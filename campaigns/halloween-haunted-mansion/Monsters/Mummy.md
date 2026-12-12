@@ -16,7 +16,7 @@ creature: "Medium Undead, Lawful Evil"
 ac: 12
 hp: 25
 speed: "20 ft."
-lair: "[[06 Mummy Cursed Tomb]]"
+lair: "[[04 Mummy Cursed Tomb]]"
 essence:
   - "Essence of Decay"
 image: "[[Mummy.webp]]"
@@ -26,7 +26,7 @@ audience: dm
 
 ![[Mummy.webp|320]]  ![[Mummy token.png|120]]
 
-**Lair:** [[06 Mummy Cursed Tomb]] · **Drops:** Essence of Decay (see [[Essence]])
+**Lair:** [[04 Mummy Cursed Tomb]] · **Drops:** Essence of Decay (see [[Essence]])
 
 * Medium Undead, Lawful Evil*
 
