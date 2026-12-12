@@ -25,6 +25,7 @@ Mechanical consistency audit of the 22 hostile profiles, the final chapters and 
 | F012 | Campaign | High | Advancement schedule set (M796–M800) |
 | F013 | Replacement parties | Medium | Original encounter lock kept (M761, M787) |
 | F014 | Transformed relics | Medium | Unavailable relics don't recharge (M778) |
+| F015 | [[Wraith of Despair - Powers]] | Low | Resolution-order wording clarified to match the worked examples (M853) |
 
 F011–F014 were open design requirements rather than contradictions between two current values.
 
@@ -287,14 +288,16 @@ The Monsters group closes only when: 22 profiles reviewed; 22 signature packages
 
 - **M852 MON-02 and DPR rounding** (owner-approved planning recommendation 2026-12-12). Average DPR keeps full precision and is rounded to the nearest whole number, halves up, only for the DMG table lookup; the final averaged CR still rounds ties down (M851). AC and attack adjustments are measured once against the HP- or damage-based row, not re-read after each step. Fallen Star Sentinel (MON-02) passes M808 and M816: constellation placed in round 1 and resolving on two targets in round 2, attack bonus governs; schedule Calculated in [[Fallen Star Sentinel]]; Broken Oath described as an action-based, resource-free countermeasure with its DC 12 check. No changes, no findings.
 
+- **M853 MON-03 and F015** (owner-approved planning recommendation 2026-12-12). Wraith of Despair passes M808 and M816; attacks every round, attack bonus governs, no CR adjustment for healing prevention (measured in M849 instead); schedule Calculated in [[Wraith of Despair]]; Destroy Undead at equal levels 8 and 11–20, the same as Hollow Spirit, so no fixed-level exception is needed for either (M840 waits on Ice Revenant). **F015** (wording only): Extinguished Recovery subtracts PB from the original healing before capping by missing HP, which the worked examples already showed; resolved in [[Wraith of Despair - Powers]]. Next finding F016.
+
 ### Status
 
 | Work package | Decisions | Status |
 |---|---|---|
-| A — Scope and authority | M804–M808 | Approved; validation records 2 / 22 |
-| B — Creature and reward review | M809–M818 | In progress: Spirit 2 / 4 (Hollow Spirit, Fallen Star Sentinel) |
+| A — Scope and authority | M804–M808 | Approved; validation records 3 / 22 |
+| B — Creature and reward review | M809–M818 | In progress: Spirit 3 / 4 (Hollow Spirit, Fallen Star Sentinel, Wraith of Despair) |
 | C — CR method | M819–M829 | Approved |
-| D — CR calculation | M830–M836 | In progress: 40 / 720 Calculated |
+| D — CR calculation | M830–M836 | In progress: 60 / 720 Calculated |
 | E — Destroy Undead | M837–M840 | Approved; waits on D |
 | F — Encounter difficulty | M841–M844 | Approved; waits on D |
 | G — Combat tests | M845–M849 | Approved; not started |
