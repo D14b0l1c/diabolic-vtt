@@ -22,6 +22,7 @@ Changes on `main` that are not yet in a release. The application version on `mai
 
 ### Fixed
 
+- **`dawnStep` refuses in words.** A `dawnStep` sent before the Fifth Toll is refused with "The dawn countdown starts with the Fifth Toll.", and one without `by`, or with any `by` other than 1 or -1, with "Step the countdown by one round." Before, a missing `by` was answered with a JavaScript error before the toll and, after it, posted a countdown line that changed nothing. A refused step changes nothing and posts nothing (finding S5).
 - **Games saved by earlier versions keep their Halloween lairs.** The lairs were renamed to their Devil's Die door numbers (`01 Vampire Lair` is `02 Vampire Lair`). A game saved before is brought up to date when it is loaded or restored: every saved name and address of a renamed lair (the party's room, tokens, hero rooms, trackers, visits, counterplay, the Journal, the Devil's Die doors and groups sent, pins, sketches, areas, lights, doors, exploration, effect clocks) becomes the new one, and the DM's room setups saved for those lairs move with them. Before, such a game lost those rooms and the players' screens hid the lairs the heroes stood in. A restored backup also reveals its heroes' rooms to the players' screens at once. Saved games of 0.4.0 and later are checked by `app/tests/upgrade-compatibility.test.js`; see [docs/upgrade-guide.md](docs/upgrade-guide.md).
 
 ### Changed

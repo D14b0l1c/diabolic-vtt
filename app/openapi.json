@@ -7998,7 +7998,7 @@
       },
       "Action_dawnStep": {
         "title": "dawnStep",
-        "description": "Moves the dawn countdown after the Fifth Toll by one final round (a fight run without the tracker, or a correction). The summoning room's initiative counts the rounds by itself; nothing counts twice. Each completed round is 30 mansion minutes from midnight; the twelfth ends the night with the dawn ending unless the villain is down, which stops the countdown.\n\nWho: DM.\n\nReply: 204; 400 with the reason (no toll yet, the villain is down, the night is over).",
+        "description": "Moves the dawn countdown after the Fifth Toll by one final round (a fight run without the tracker, or a correction). The summoning room's initiative counts the rounds by itself; nothing counts twice. Each completed round is 30 mansion minutes from midnight; the twelfth ends the night with the dawn ending unless the villain is down, which stops the countdown.\n\nWho: DM.\n\nReply: 204; 400 with the reason (no toll yet, a missing by or one other than 1 or -1, no final round to take back, the villain is down, the night is over); a refused step changes nothing and posts nothing.",
         "allOf": [
           {
             "$ref": "#/components/schemas/ActionCommon"
