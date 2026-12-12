@@ -1,5 +1,5 @@
 ---
-campaign: "[[00 Campaign Home]]"
+campaign: "[00 Campaign Home](../00%20Campaign%20Home.md)"
 type: "lair"
 order: 5
 door: 5
@@ -25,7 +25,7 @@ audience: dm
 
 ## Scene — DM runbook
 
-**DM only.** D20 result 5 leads here. The map is 24 squares across and 24 rows down. Positions below are written column, row: column 1 is the left edge, row 1 is the top, north is the top. L is the locked highest active hero level; H = ceil(L/2). Use [[Storyline]], [[Lair Scaling]] and a fresh note from [[Lair Run]]. Place described props in accessible map positions without assuming they are printed on the map.
+**DM only.** D20 result 5 leads here. The map is 24 squares across and 24 rows down. Positions below are written column, row: column 1 is the left edge, row 1 is the top, north is the top. L is the locked highest active hero level; H = ceil(L/2). Use [[Story & Rules/Storyline|Storyline]], [[Lair Scaling]] and a fresh note from [[Lair Run]]. Place described props in accessible map positions without assuming they are printed on the map.
 
 ### 1. Before opening the door (in the entrance hall)
 
@@ -189,7 +189,7 @@ The heart remains in its designated coffin even if Fresh Graves conceals a Zombi
 
 ### 7. Clue and return
 
-- Clues: the mausoleum and crypt inscriptions (terrace coffins, columns 4–7, rows 4–7) are potential delivery locations for the next ordered clue only. Keep identifiable children's names, dates, Drevan names and the 1952 candy bag hidden until the applicable [[Storyline]] milestone. A newly achieved highest unique bottled milestone grants the next clue without a mandatory check. Do not imply extra canon from the concealed inscriptions.
+- Clues: the mausoleum and crypt inscriptions (terrace coffins, columns 4–7, rows 4–7) are potential delivery locations for the next ordered clue only. Keep identifiable children's names, dates, Drevan names and the 1952 candy bag hidden until the applicable [[Story & Rules/Storyline|Storyline]] milestone. A newly achieved highest unique bottled milestone grants the next clue without a mandatory check. Do not imply extra canon from the concealed inscriptions.
 - Exit: a rusted gate opens toward the mansion: the south gate, columns 11–14, row 23. It stays sealed until every Zombie falls (step 6). Digging sounds from inside a grave; a headstone briefly bears a hero's name.
 - Do: return to [[00 Start]] and follow [[Dungeon Master's Guide]] for reunion, rewards and the clock.
 

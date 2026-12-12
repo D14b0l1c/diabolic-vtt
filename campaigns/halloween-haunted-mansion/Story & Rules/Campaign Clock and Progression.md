@@ -1,11 +1,11 @@
 ---
-campaign: "[[00 Campaign Home]]"
+campaign: "[00 Campaign Home](../00%20Campaign%20Home.md)"
 type: rules
 audience: dm
 ---
 # Campaign Clock and Progression
 
-DM-only operational reference for [[Storyline]], [[00 Start]], [[Dungeon Master's Guide]], [[Essence Collection and Corruption]], [[Candy Adjudication]] and [[Umbraeth Final Encounter]]. Preserve the ten expedition rounds and midnight ritual deadline. The separate twelve-round final combat countdown is approved.
+DM-only operational reference for [[Story & Rules/Storyline|Storyline]], [[00 Start]], [[Dungeon Master's Guide]], [[Essence Collection and Corruption]], [[Candy Adjudication]] and [[Umbraeth Final Encounter]]. Preserve the ten expedition rounds and midnight ritual deadline. The separate twelve-round final combat countdown is approved.
 
 ## Two distinct clocks
 

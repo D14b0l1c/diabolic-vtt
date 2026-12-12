@@ -21,7 +21,7 @@ audience: dm
 - [[First-Time Dungeon Master Guide]] — beginner DM preparation and session walkthrough.
 - [[Player's Guide]] — player-facing rules; distribute this document only, not the repository.
 - [[Dungeon Master's Guide]] — private DM runbook, secrets and reference library.
-- [[Storyline]]: the secret, the 3 acts, Alistair's clues and trust track, the ending, the session plan
+- [[Story & Rules/Storyline|Storyline]]: the secret, the 3 acts, Alistair's clues and trust track, the ending, the session plan
 - [[Campaign Rules]]: compatibility link to the Player's Guide
 - [[Lair Scaling]]: one table to run any lair at any level, together or split
 - **In Diabolic VTT:** the join screen shows the Diabolic VTT banner in a framed card with the name box and join buttons under it. Once someone joins, the tabletop takes this campaign's own colours: orange and purple, from `content/theme.json`.

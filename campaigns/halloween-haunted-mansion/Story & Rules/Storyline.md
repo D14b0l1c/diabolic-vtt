@@ -1,5 +1,5 @@
 ---
-campaign: "[[00 Campaign Home]]"
+campaign: "[00 Campaign Home](../00%20Campaign%20Home.md)"
 type: "planning"
 tags:
   - "dnd/planning"
@@ -168,7 +168,7 @@ If the tenth round resolves without five distinct bottled types, the heroes are 
 ## Next: lair scenes
 Session counts above are illustrative only; extra lairs are required for consumed and duplicate Essences. Release the five ordered clues at unique bottled progress milestones, not raw lair clears. If several new types arrive together, reveal their clues in order before midnight.
 
-Each lair's **Scene** section has a read-aloud, trap, fight, clue spot and Essence moment. Each Essence is trapped inside one painted object in its lair, and heroes can release it at any time during the visit. See the Lairs table on [[00 Campaign Home]].
+Each lair's **Scene** section has a read-aloud, trap, fight, clue spot and Essence moment. Each Essence is trapped inside one painted object in its lair, and heroes can release it at any time during the visit. See the Lairs table on [00 Campaign Home](../00%20Campaign%20Home.md).
 
 ## Death, recall and resurrection
 

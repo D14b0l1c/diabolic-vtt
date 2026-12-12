@@ -1,5 +1,5 @@
 ---
-campaign: "[[00 Campaign Home]]"
+campaign: "[00 Campaign Home](../00%20Campaign%20Home.md)"
 type: "lair"
 order: 3
 door: 3
@@ -25,7 +25,7 @@ audience: dm
 
 ## Scene — DM runbook
 
-**DM only.** D20 result 3 leads here. Use [[Werewolf]] and [[Dynamic Monster Profiles]] (L = highest active hero level locked for this expedition; H = ceil(L/2)). Use [[Storyline]], [[Lair Scaling]] and a fresh note from [[Lair Run]].
+**DM only.** D20 result 3 leads here. Use [[Werewolf]] and [[Dynamic Monster Profiles]] (L = highest active hero level locked for this expedition; H = ceil(L/2)). Use [[Story & Rules/Storyline|Storyline]], [[Lair Scaling]] and a fresh note from [[Lair Run]].
 
 **Reading the map.** Positions are written column, row. The map is 23 squares across and 23 rows down: column 1 is the left edge, row 1 is the top, north is the top. To check your count: the lodge floor is columns 8–10, rows 6–8, and the blue barrel sits on the line between columns 8 and 9 in row 10. The ground the heroes can use is the clearing inside the trees, roughly columns 2–21, rows 2–20.
 
@@ -202,7 +202,7 @@ Release before, during or after combat is permitted but is not victory. Ensure e
 
 ### 7. Clue and return
 
-- Clue: reveal the next ordered clue from [[Storyline]] only for a newly achieved highest unique bottled Essence milestone, after all groups reunite. Consumed, duplicate or replacement Essences do not unlock repeated clues. When earned, it hangs among the trophies in the lodge (columns 9–10, row 6).
+- Clue: reveal the next ordered clue from [[Story & Rules/Storyline|Storyline]] only for a newly achieved highest unique bottled Essence milestone, after all groups reunite. Consumed, duplicate or replacement Essences do not unlock repeated clues. When earned, it hangs among the trophies in the lodge (columns 9–10, row 6).
 - Exits: the moon goes out like a candle, and the forest becomes a hallway. The heroes walk out by the south path (columns 13–14, rows 17–21). It stays sealed until every Werewolf falls (step 6). Cliffhanger: the heroes find **claw marks on the inside of the door** they came through.
 - Do: return to [[00 Start]] and follow [[Dungeon Master's Guide]] for death, rewards, rest and milestones.
 

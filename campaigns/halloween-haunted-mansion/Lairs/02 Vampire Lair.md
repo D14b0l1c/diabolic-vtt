@@ -1,5 +1,5 @@
 ---
-campaign: "[[00 Campaign Home]]"
+campaign: "[00 Campaign Home](../00%20Campaign%20Home.md)"
 type: "lair"
 order: 2
 door: 2
@@ -25,7 +25,7 @@ audience: dm
 
 ## Scene — DM runbook
 
-**DM only.** D20 result 2 leads here. Use [[Storyline]], [[Campaign Rules]], [[Lair Scaling]] and a fresh note from [[Lair Run]]. The room labels below are placements on the map. Positions are written column, row: the map is 34 squares across and 34 rows down, column 1 is the left edge, row 1 is the top, north is the top.
+**DM only.** D20 result 2 leads here. Use [[Story & Rules/Storyline|Storyline]], [[Campaign Rules]], [[Lair Scaling]] and a fresh note from [[Lair Run]]. The room labels below are placements on the map. Positions are written column, row: the map is 34 squares across and 34 rows down, column 1 is the left edge, row 1 is the top, north is the top.
 
 ![[Vampire.webp|320]] ![[Vampire token.png|120]]
 
@@ -241,7 +241,7 @@ Release may happen before, during or after combat. It is not victory by itself. 
 
 ### 7. Clue and return
 
-Give the next clue in [[Storyline]] only when a new unique bottled type advances progress, not by numbered door or raw clear count. The letter-lined coffin (columns 5–7, rows 4–9) is the default clue location. It lies behind two hidden doors: if the heroes have not found the way in, deliver the earned clue at reunion instead. For clue four use the dying words "Trick or treat..." and the dated candy bag; do not use those words on earlier clears. For clue five use the note in the hall clock as specified in the storyline. Ensure the appropriate clue can be found without a mandatory successful check blocking campaign progress.
+Give the next clue in [[Story & Rules/Storyline|Storyline]] only when a new unique bottled type advances progress, not by numbered door or raw clear count. The letter-lined coffin (columns 5–7, rows 4–9) is the default clue location. It lies behind two hidden doors: if the heroes have not found the way in, deliver the earned clue at reunion instead. For clue four use the dying words "Trick or treat..." and the dated candy bag; do not use those words on earlier clears. For clue five use the note in the hall clock as specified in the storyline. Ensure the appropriate clue can be found without a mandatory successful check blocking campaign progress.
 
 The return doorway appears at the south end of the passage, columns 16–18, row 32. It stays sealed until every Vampire falls (step 6).
 
@@ -249,7 +249,7 @@ The return doorway appears at the south end of the passage, columns 16–18, row
 >
 > *Turn it down:* A faint waltz echoes once more as the return doorway opens.
 
-Return to [[00 Start]]. Award one Essence per cleared roll and one level to every hero only per new unique bottled type (maximum five), one optional Tricks-or-Treats D4 → D20 sequence per participating hero (plus earned trap bonus); retain and stack previous effects, and a short rest unless forfeited. Long rests only between game nights. Record trust/clue/rewards in the Lair Run note. Advance the clock 30 minutes per completed expedition round, regardless of outcome and use the matching hall escalation from [[Storyline]]. At five unique bottled types and after all committed groups return, prepare for midnight; if ten rounds resolve without five types, use the permanent failure ending.
+Return to [[00 Start]]. Award one Essence per cleared roll and one level to every hero only per new unique bottled type (maximum five), one optional Tricks-or-Treats D4 → D20 sequence per participating hero (plus earned trap bonus); retain and stack previous effects, and a short rest unless forfeited. Long rests only between game nights. Record trust/clue/rewards in the Lair Run note. Advance the clock 30 minutes per completed expedition round, regardless of outcome and use the matching hall escalation from [[Story & Rules/Storyline|Storyline]]. At five unique bottled types and after all committed groups return, prepare for midnight; if ten rounds resolve without five types, use the permanent failure ending.
 
 #### End the ball
 

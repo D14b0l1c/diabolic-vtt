@@ -1,11 +1,11 @@
 ---
-campaign: "[[00 Campaign Home]]"
+campaign: "[00 Campaign Home](../00%20Campaign%20Home.md)"
 type: rules
 audience: dm
 ---
 # NPC Assistance and Trust
 
-DM-only reference for [[Alistair Drevan]], [[Shadeclaw]], [[Storyline]], [[Dungeon Master's Guide]] and [[Umbraeth Final Encounter]]. The original NPC sheets are reference material, not additional combat turns. Neither NPC counts toward locked expedition level or hero membership. Never apply candy modifiers to either NPC.
+DM-only reference for [[Alistair Drevan]], [[Shadeclaw]], [[Story & Rules/Storyline|Storyline]], [[Dungeon Master's Guide]] and [[Umbraeth Final Encounter]]. The original NPC sheets are reference material, not additional combat turns. Neither NPC counts toward locked expedition level or hero membership. Never apply candy modifiers to either NPC.
 
 ## Alistair's motivation and boundaries
 
@@ -37,7 +37,7 @@ First candle incident: evaluate the meaningful response, not each individual rep
 | -5 to -3 | Distrustful | One if politely requested |
 | -10 to -6 | Hostile | One if politely requested |
 
-Polite plan communication itself qualifies for the ordinary hint under [[Storyline]]. An automatic first hint replaces that ordinary hint rather than adding to it. A second Devoted hint must be different. Hints describe the rolled lair's known hazard, weakness, puzzle or twist, never a future ordered clue or a secret unselected destination.
+Polite plan communication itself qualifies for the ordinary hint under [[Story & Rules/Storyline|Storyline]]. An automatic first hint replaces that ordinary hint rather than adding to it. A second Devoted hint must be different. Hints describe the rolled lair's known hazard, weakness, puzzle or twist, never a future ordered clue or a secret unselected destination.
 
 ## Expedition plan and commitment
 
@@ -76,7 +76,7 @@ Shadeclaw has no separate initiative, attacks, HP pool, targetable combat token 
 
 At summoning freeze the current shared trust tier. Use the initiative-10 support procedure and phase thresholds in [[Umbraeth Final Encounter]], not the original warlock sheet. Trust does not change this combat role mid-fight. Devoted/Trusted begin aiding immediately; Neutral joins when the boss first falls below half maximum HP; Distrustful/Hostile make their prescribed compelled blasts then collapse. The light revelation is a one-round radiant vulnerability, not permanent.
 
-Shadeclaw's Sacrifice is a separate party-wide once-per-final-fight intervention, unaffected by prior solo aid usage or trust. Apply it to the first qualifying damage event selected by the DM with the affected hero's agreement; it leaves a living hero who would drop to zero at 1 HP, is not healing, and does not reverse a death that already occurred. No independent NPC attack or recurring aid. Resolve victory, failure and Shadeclaw's dawn return using [[Umbraeth Final Encounter]] and [[Storyline]]. The proposed final clock remains pending approval.
+Shadeclaw's Sacrifice is a separate party-wide once-per-final-fight intervention, unaffected by prior solo aid usage or trust. Apply it to the first qualifying damage event selected by the DM with the affected hero's agreement; it leaves a living hero who would drop to zero at 1 HP, is not healing, and does not reverse a death that already occurred. No independent NPC attack or recurring aid. Resolve victory, failure and Shadeclaw's dawn return using [[Umbraeth Final Encounter]] and [[Story & Rules/Storyline|Storyline]]. The proposed final clock remains pending approval.
 
 ## Roleplay prompts
 
@@ -89,7 +89,7 @@ Shadeclaw's Sacrifice is a separate party-wide once-per-final-fight intervention
 | Fallen companion | "I can keep them here. Returning them to you will require something more." |
 | Before final summoning, after required clues | "I have waited a very long time for someone to reach this moment." |
 
-Use the existing milestone dialogue for secret revelations. The final ending remains trust-dependent as written in [[Storyline]].
+Use the existing milestone dialogue for secret revelations. The final ending remains trust-dependent as written in [[Story & Rules/Storyline|Storyline]].
 
 ## Tracking and implementation boundary
 

@@ -26,7 +26,7 @@ The 2014 Dungeon Master's Guide introduction and chapter 8 describe the DM's rol
 
 ## Before the first session
 
-- Read [[Storyline]], [[00 Start]], [[Dungeon Master's Guide]] and [[Lair Scaling]]. Review the ending and [[Umbraeth Final Encounter]] privately.
+- Read [[Story & Rules/Storyline|Storyline]], [[00 Start]], [[Dungeon Master's Guide]] and [[Lair Scaling]]. Review the ending and [[Umbraeth Final Encounter]] privately.
 - Agree on horror boundaries and a way to stop or adjust uncomfortable scenes. Confirm the 2014 rules, starting levels 1–4, available character options and optional rules.
 - Give players [[Player's Guide]] only; do not distribute this guide or the full vault. Agree on a session duration and breaks.
 - Help players check HP, AC, ability modifiers, proficiencies, attacks, spells and tokens. Use [[Session]] to record starting state.
