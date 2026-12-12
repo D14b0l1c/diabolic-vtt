@@ -285,14 +285,16 @@ The Monsters group closes only when: 22 profiles reviewed; 22 signature packages
 
 - **M851 CR conventions and MON-01** (owner-approved planning recommendation 2026-12-12). AC, attack bonus and save DC adjustments move one adjacent CR table row (fractional rows included) per full two-point difference. Final CR is the numeric average of defensive and offensive CR, rounded to the nearest listed CR with exact ties rounded down: a campaign convention (the DMG's own example rounds a tie up), applied to all 720 variants and revisited if testing shows systematic underestimation. Narrow immunities get no effective-HP multiplier; flight changes effective AC only where the DMG conditions apply; three-round damage respects action economy, level gates and limited uses, and a non-damaging signature counts as the damage it gives up; unique control is assessed creature by creature, never as a blanket rule; CR stays independent of scaling proficiency. Hollow Spirit (MON-01) passes M808 and M816; its schedule is Calculated in [[Hollow Spirit]]; Destroy Undead works at equal levels 8 and 11–20. No changes, no findings; M840 and F011 stay open.
 
+- **M852 MON-02 and DPR rounding** (owner-approved planning recommendation 2026-12-12). Average DPR keeps full precision and is rounded to the nearest whole number, halves up, only for the DMG table lookup; the final averaged CR still rounds ties down (M851). AC and attack adjustments are measured once against the HP- or damage-based row, not re-read after each step. Fallen Star Sentinel (MON-02) passes M808 and M816: constellation placed in round 1 and resolving on two targets in round 2, attack bonus governs; schedule Calculated in [[Fallen Star Sentinel]]; Broken Oath described as an action-based, resource-free countermeasure with its DC 12 check. No changes, no findings.
+
 ### Status
 
 | Work package | Decisions | Status |
 |---|---|---|
-| A — Scope and authority | M804–M808 | Approved; validation records 1 / 22 |
-| B — Creature and reward review | M809–M818 | In progress: Spirit 1 / 4 (Hollow Spirit done) |
+| A — Scope and authority | M804–M808 | Approved; validation records 2 / 22 |
+| B — Creature and reward review | M809–M818 | In progress: Spirit 2 / 4 (Hollow Spirit, Fallen Star Sentinel) |
 | C — CR method | M819–M829 | Approved |
-| D — CR calculation | M830–M836 | In progress: 20 / 720 Calculated |
+| D — CR calculation | M830–M836 | In progress: 40 / 720 Calculated |
 | E — Destroy Undead | M837–M840 | Approved; waits on D |
 | F — Encounter difficulty | M841–M844 | Approved; waits on D |
 | G — Combat tests | M845–M849 | Approved; not started |
