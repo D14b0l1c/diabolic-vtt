@@ -22,8 +22,18 @@ Alistair offers enchanted Halloween candy as a courtesy to the mansion's guests.
 - D4 results **1 or 3 = Trick** (monster penalty); **2 or 4 = Treat** (hero bonus). Players never choose the table. Once the D4 is rolled, resolve the D20 on that table; no voluntary reroll.
 - After each cleared lair, each participating hero may accept or decline one additional roll sequence, plus any earned bonus opportunities. Declining does not remove earlier effects.
 - Reset the opportunity to roll after each lair, not the accumulated effects. Keep all acquired modifiers through the campaign, including duplicates; the campaign-duration rule supersedes the older “temporary” labels for speed and AC. Restoration is an instantaneous effect, not a repeatable heal carried into later encounters.
-- Record the hero, D4, D20, effect and cumulative modifiers. Treats apply to the receiving hero. Tricks accumulate in a shared party-wide monster-penalty ledger and apply to every hostile monster in subsequent encounters, including every lair monster, any summoned ally and Umbraeth. Alistair and Shadeclaw are excluded. Apply the cumulative modifiers once per hostile creature, not once per hero. Treats remain individual to the hero who rolled them.
+- Record the hero, D4, D20, effect and cumulative modifiers. Treats apply to the receiving hero. Tricks accumulate in a shared party-wide monster-penalty ledger and apply to every hostile monster in subsequent encounters, including every lair monster, any summoned ally and Umbraeth. Alistair and Shadeclaw are excluded. Apply the cumulative modifiers once per hostile creature, not once per hero. Treats remain individual to the hero who eats them.
 - Candy rolls are separate from Devil's Die rolls.
+
+## Delivering candy
+
+A candy roll decides what the hero receives; the hero decides when to use it. Each candy is used up when activated. Unused candy stays in the hero's inventory and has no effect.
+
+- **Tricks (D4 of 1 or 3):** the hero crushes the Trick candy in their hand, releasing a cloud of enchanted purple dust that sinks into the mansion's haunted air. No target, attack roll, saving throw or monster eating it is required. Crushing it takes a **bonus action** in combat and is free outside combat. Once crushed, the Trick is recorded in the shared monster-penalty ledger and applies once to every eligible hostile monster in all **later** encounters, as above. A Trick crushed during a fight does not affect monsters already in that fight.
+- **Treats (D4 of 2 or 4):** the hero eats the Treat, or hands it to another hero within 5 feet (free object interaction) who eats it. Eating takes a **bonus action** in combat and is free outside combat. The effect applies to the hero who eats it, whoever rolled it.
+- **Passing candy:** a hero may hand any held candy, Trick or Treat, to another hero within 5 feet.
+- **Candy of Restoration:** a hero at 0 hit points cannot eat. Another hero within 5 feet may feed it to them with an **action** in combat, or freely outside combat, restoring them to full hit points. It is refused for a hero above 0 hit points.
+- **Death and held candy:** confirmed death clears only the Treats a hero has already eaten. Candy the hero still holds stays with them; the DM can hand it to living heroes, and it is usable again if the hero is revived.
 
 Here’s the complete list of Tricks or Treats :
 
@@ -31,25 +41,69 @@ Treats (Roll d20 for +1 Candy Boost) :
 
 1-2: Candy of Strength = +1 to Strength
 
+![[Candy of Strength.webp|160]]
+
+**How to use:** Eat it before a Strength attack, ability check (including Athletics) or saving throw: a bonus action in combat, free outside. The eater's Strength score rises by 1 for the rest of the campaign, stacking with earlier Strength candy; recalculate the Strength modifier and the rolls it affects. Say: “As you swallow the candy, emerald energy surges through your muscles, filling you with newfound strength.”
+
 3-4: Candy of Dexterity = +1 to Dexterity
+
+![[Candy of Dexterity.webp|160]]
+
+**How to use:** Eat it before a Dexterity attack, ability check (including Acrobatics, Stealth and Sleight of Hand) or saving throw: a bonus action in combat, free outside. The eater's Dexterity score rises by 1 for the rest of the campaign, stacking with earlier Dexterity candy; recalculate the Dexterity modifier, the rolls it affects, initiative and Armor Class where they use it. Say: “As you swallow the candy, emerald energy dances through your limbs, making your movements lighter, quicker and more precise.”
 
 5-6: Candy of Constitution = +1 to Constitution
 
+![[Candy of Constitution.webp|160]]
+
+**How to use:** Eat it before a hard fight or a Constitution saving throw: a bonus action in combat, free outside. The eater's Constitution score rises by 1 for the rest of the campaign, stacking with earlier Constitution candy; recalculate the Constitution modifier, maximum hit points, Constitution checks and saving throws, concentration saves included. Say: “As you swallow the candy, warm emerald energy flows through your body, filling you with renewed vitality and endurance.”
+
 7-8: Candy of Intelligence = +1 to Intelligence
+
+![[Candy of Intelligence.webp|160]]
+
+**How to use:** Eat it before solving a puzzle, investigating clues or making an Intelligence roll: a bonus action in combat, free outside. The eater's Intelligence score rises by 1 for the rest of the campaign, stacking with earlier Intelligence candy; recalculate the Intelligence modifier, its checks (Arcana, History, Investigation, Nature and Religion), saving throws, and Intelligence spell attacks and spell save DCs where they apply. Say: “As you swallow the candy, emerald energy sparkles through your mind, making your thoughts clearer and bringing hidden connections into focus.”
 
 9-10: Candy of Wisdom = +1 to Wisdom
 
+![[Candy of Wisdom.webp|160]]
+
+**How to use:** Eat it before exploring, watching for hidden dangers, reading someone's intentions or making a Wisdom roll: a bonus action in combat, free outside. The eater's Wisdom score rises by 1 for the rest of the campaign, stacking with earlier Wisdom candy; recalculate the Wisdom modifier, its checks (Animal Handling, Insight, Medicine, Perception and Survival), passive Perception, saving throws, and Wisdom spell attacks and spell save DCs where they apply. Say: “As you swallow the candy, gentle emerald energy awakens your senses, revealing subtle details and giving you a deeper understanding of the world around you.”
+
 11-12: Candy of Charisma = +1 to Charisma
+
+![[Candy of Charisma.webp|160]]
+
+**How to use:** Eat it before a social encounter, negotiation, performance or other Charisma roll: a bonus action in combat, free outside. The eater's Charisma score rises by 1 for the rest of the campaign, stacking with earlier Charisma candy; recalculate the Charisma modifier, its checks (Deception, Intimidation, Performance and Persuasion), saving throws, and Charisma spell attacks and spell save DCs where they apply. Say: “As you swallow the candy, warm emerald energy surrounds you, strengthening your confidence, sharpening your words and making your presence impossible to ignore.”
 
 13-14: Candy of Speed = +1 to Movement Speed
 
+![[Candy of Speed.webp|160]]
+
+**How to use:** Eat it before travelling, chasing an enemy, escaping danger or entering combat: a bonus action in combat, free outside. Each of the eater's existing movement speeds rises by 1 foot for the rest of the campaign (the proposed default in [[Candy Adjudication]]), stacking with earlier speed candy; track the exact total without rounding to five feet, and grant no new movement modes. Say: “As you swallow the candy, emerald energy rushes through your legs, making you feel lighter and allowing you to move with newfound speed.”
+
 15-16: Candy of Protection = +1 to AC
+
+![[Candy of Protection.webp|160]]
+
+**How to use:** Eat it before entering combat or facing enemy attacks: a bonus action in combat, free outside. The eater's Armor Class rises by 1 for the rest of the campaign, stacking with earlier Protection candy, so enemies need a higher attack roll to hit them. Say: “As you swallow the candy, shimmering emerald energy forms an invisible protective barrier around you, making enemy attacks harder to land.”
 
 17-18: Candy of Power = +1 to Attack Rolls
 
+![[Candy of Power.webp|160]]
+
+**How to use:** Eat it before entering combat or making an attack roll: a bonus action in combat, free outside. Add 1 to each of the eater's weapon and spell attack rolls for the rest of the campaign, stacking with earlier Power candy; apply the total once per attack roll, never to damage, saving throw DCs or ability checks. Say: “As you swallow the candy, emerald energy sharpens your focus, steadies your aim and makes every strike more precise.”
+
 19: Candy of Critical Focus = +1 to Critical Hit range (e.g., crits on 19-20)
 
+![[Candy of Critical Focus.webp|160]]
+
+**How to use:** Eat it before entering combat: a bonus action in combat, free outside. The eater's critical-hit range grows by one natural d20 face for the rest of the campaign (20 becomes 19–20, then 18–20), stacking with earlier Critical Focus candy but never below a natural 2; any qualifying roll other than a natural 20 must still hit the target's Armor Class to be a critical hit. Say: “As you swallow the candy, emerald and golden sparks sharpen your focus, revealing the perfect moment to strike with extraordinary precision.”
+
 20: Candy of Restoration = Fully restores health to incapacitated player for the room.
+
+![[Candy of Restoration.webp|160]]
+
+**How to use:** Keep it held until a living hero drops to 0 hit points; another hero within 5 feet feeds it to them with an action in combat, free outside. The hero returns to full hit points, regains consciousness and clears all death saving throw successes and failures. It is refused for a hero above 0 hit points and never resurrects the dead. Say: “As the candy dissolves, warm emerald and golden energy flows through your body, restoring your strength and awakening you with renewed vitality.”
 
 Tricks (Roll d20 for -1 Penalty to Monsters):
 
@@ -81,7 +135,7 @@ Before the first Devil's Die expedition, if any hero asks Alistair about the Hal
 
 > Alistair: "Ah, the sweets you brought with you! It appears the mansion has imbued them with a rather unusual enchantment. Allow me to show you."
 
-Each hero rolls **1d20 once for quantity** (1–20 magical Treats), then rolls **one additional d20 per Treat** on the existing Treat table. No D4 is rolled; all results are Treats. Apply the results to that hero individually, stacking duplicate modifiers with all existing and future candy effects throughout the campaign. Candy of Restoration retains its original instantaneous effect, not a stored repeatable heal.
+Each hero rolls **1d20 once for quantity** (1–20 magical Treats), then rolls **one additional d20 per Treat** on the existing Treat table. No D4 is rolled; all results are Treats. Each result is a Treat held by that hero until eaten or handed to another hero (see Delivering candy), stacking duplicate modifiers with all existing and future candy effects throughout the campaign. Candy of Restoration still works once when eaten or fed, never as a repeatable heal.
 
 This is a one-time party-wide discovery, separate from the mandatory opening D4 → D20 roll. It costs no clock time or Devil's Die slots. Record each hero's quantity, effect rolls and cumulative bonuses; mark the reward claimed so subsequent questions cannot trigger it again.
 
