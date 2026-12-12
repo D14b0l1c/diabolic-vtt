@@ -317,3 +317,24 @@ test("darkness-only door live toggle uses the DM endpoint and leaves the setup i
   assert.deepEqual(requests,["open","closed"].map(state=>({url:"/api/darkness-door",method:"POST",body:{map:HALL,id:"hall-door",state}})));
   assert.equal(JSON.stringify(held),before);
 });
+
+test("a darkness door opened by a player redraws the DM's marker with its new state; nothing is drawn before the editor has a size", () => {
+  const env = {grid:{width:1000,height:1000,squareSizePx:50,offsetXPx:0,offsetYPx:0},rect:{left:0,top:0,width:1000,height:1000}};
+  const live = {};let draws = 0;
+  const c = Editor.controller({isDM:()=>true,viewMap:()=>HALL,headers:()=>({"X-Role":"dm","X-Name":"Test DM"}),env:()=>env,render(){draws++;},refreshPanel(){},opened(){},darknessState:()=>live,fetch:async()=>({ok:true})});
+  c.roomShown(HALL);c.configurationLoaded(HALL,{configuration:hall({darknessOnly:true})});
+  const label = () => c.drawList(env).find(d=>d.role==="marker").label;
+  assert.match(label(),/shows only in darkness\) is closed/);
+  c.stateChanged();const before = draws;
+  assert.equal(c.stateChanged(),false,"the same live state draws nothing again");
+  live[HALL] = {doors:{"hall-door":{state:"open"}}}; // a player opened it: only the game state changed, not the room setup
+  assert.equal(c.stateChanged(),true);
+  assert.equal(draws,before+1,"the overlay is drawn again");
+  assert.match(label(),/^Door 1 is open\./);
+  assert.equal(c.stateChanged(),false);
+  // finding C1: the picture not laid out yet (no width) or no grid: no shape at all, so no radius of Infinity
+  for (const empty of [{...env,rect:{...env.rect,width:0,height:0}},{...env,grid:{...env.grid,width:0,height:0}}]) {
+    assert.deepEqual(c.drawList(empty),[]);
+    assert.equal(Editor.svgMarkup(c.drawList(empty)).includes("Infinity"),false);
+  }
+});

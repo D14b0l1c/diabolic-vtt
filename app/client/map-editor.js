@@ -1285,8 +1285,12 @@
     };
     c.savedProblems=()=>{try{const k=c.savedCheck(host.env());return k?k.problems:0;}catch{return 0;}};
     // What the overlay draws: in the editor its lines and lights with the check's marks after them, in play the door markers.
+    // Nothing is drawn before the editor has a size: a picture not yet laid out has no width, and handle and marker radii
+    // divided by a zero scale would be Infinity (finding C1).
     c.drawList=env=>{
       if(!dm())return [];
+      const z=env&&env.grid&&env.grid.width>0?scale(env):0;
+      if(!(z>0)||!Number.isFinite(z))return [];
       const s=c.session;
       if(!s)return c.playList(env);
       const k=c.check(env);
@@ -1303,6 +1307,15 @@
       })}};
       return doorMarkers(effective,env);
       }catch{return [];}
+    };
+    // The game state changed: a darkness door of the room shown was opened, closed or found (by a player, or the DM's own
+    // click) without the room setup changing, so the door markers are drawn again when that room's live state moved.
+    let darkSeen;
+    c.stateChanged=()=>{
+      if(!dm()||!host.darknessState)return false;
+      const url=host.viewMap(),seen=JSON.stringify([url,host.darknessState()?.[url]||null]);
+      if(seen===darkSeen)return false;
+      darkSeen=seen;draw();return true;
     };
     // One request: the stored setup with this one door changed, through the same save as the editor.
     c.toggleDoor=id=>{
@@ -1395,8 +1408,9 @@
   function render(){
     const s=dm()?panel.session:null,url=dm()?viewMap():null;
     let markup="";
-    if(url){
-      const e=env(),door=document.activeElement&&document.activeElement.dataset?document.activeElement.dataset.door:undefined;
+    const sized=url?env():null;
+    if(url&&sized.rect.width>0&&sized.rect.height>0&&sized.grid.width>0&&sized.grid.height>0){ // no size yet: draw on the picture's load or a resize
+      const e=sized,door=document.activeElement&&document.activeElement.dataset?document.activeElement.dataset.door:undefined;
       svg.setAttribute("viewBox","0 0 "+e.grid.width+" "+e.grid.height);
       markup=MapEditor.svgMarkup(panel.drawList(e));
       svg.innerHTML=markup;
