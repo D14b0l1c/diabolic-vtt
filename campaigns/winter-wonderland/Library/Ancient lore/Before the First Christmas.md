@@ -1,8 +1,21 @@
+---
+id: before-the-first-christmas
+type: manuscript
+category: ancient-lore
+visibility: player-discoverable
+status: draft
+manuscript_number: 3
+discovery_roll: 12
+rarity: common
+author: Thalorien
+---
 # Before the First Christmas
 
 ![[Before the First Christmas.png|400]]
 
 > Ancient Manuscript 03 of the [[Archives of Eternal Winter]]. Full text as drafted. Status: drafted; proposed lore, not final.
+
+Reading reward: [[Primordial Attunement]] (see [[Manuscript Mastery]]).
 
 Before the First Christmas
 
