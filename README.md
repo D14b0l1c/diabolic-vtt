@@ -162,7 +162,7 @@ Each campaign is a pack under `campaigns/`: an Obsidian vault with its story, ma
 
 ### 🎃 Halloween Haunted Mansion
 
-![Halloween Haunted Mansion](assets/halloween-haunted-mansion-cover.webp)
+![Halloween Haunted Mansion](campaigns/halloween-haunted-mansion/Handouts/Mansion%20Cover.webp)
 
 *A horror campaign for D&D 5E (2014 rules), starting levels 1–4: 20 lairs behind 20 doors, with up to ten expedition rounds before midnight.*
 
