@@ -121,25 +121,47 @@ Tricks (Roll d20 for -1 Penalty to Monsters):
 
 1-2: Trick of Weakness = -1 to Strength
 
+![[Trick of Weakness.webp|160]]
+
 3-4: Trick of Clumsiness = -1 to Dexterity
+
+![[Trick of Clumsiness.webp|160]]
 
 5-6: Trick of Frailty = -1 to Constitution
 
+![[Trick of Frailty.webp|160]]
+
 7-8: Trick of Confusion = -1 to Intelligence
+
+![[Trick of Confusion.webp|160]]
 
 9-10: Trick of Misjudgment = -1 to Wisdom
 
+![[Trick of Misjudgment.webp|160]]
+
 11-12: Trick of Mistrust = -1 to Charisma
+
+![[Trick of Mistrust.webp|160]]
 
 13-14: Sticky Trick = -1 to Movement Speed
 
+![[Sticky Trick.webp|160]]
+
 15-16: Trick of the Wrapper = -1 to AC
+
+![[Trick of the Wrapper.webp|160]]
 
 17-18: Trick of Weakening = -1 to Attack Rolls
 
+![[Trick of Weakening.webp|160]]
+
 19: Trick of Blunders = -1 to Critical Hit range (e.g., crits only on 20)
 
+![[Trick of Blunders.webp|160]]
+
 20: Rotten Trick = -1 to a random stat (DM rolls).
+
+![[Rotten Trick.webp|160]]
 
 ## 09 — Items, Knowledge and Rewards
 
