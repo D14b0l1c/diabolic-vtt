@@ -91,7 +91,7 @@ test("HTTP action response is the only movement allowance disclosure",()=>{
  const dispatch=new Function("p","req","res","act","body",route);
  const response=()=>({status:null,data:null,writeHead(status){this.status=status;},end(data){this.data=data;}});
  const mover=response(),other=response();
- dispatch("/api/action",{method:"POST"},mover,h.act,(req,limit,cb)=>cb(JSON.stringify({type:"move",id:"token",who:"Mover",role:"player",x:.4,y:.5})));
+ dispatch("/api/action",{method:"POST"},mover,h.act,(req,res,limit,cb)=>cb(JSON.stringify({type:"move",id:"token",who:"Mover",role:"player",x:.4,y:.5})));
  assert.equal(mover.status,200);assert.deepEqual(JSON.parse(mover.data),{message:"You have moved 15 of your 10 feet this turn."});
  assert.equal(other.data,null);assert.ok(h.broadcasts.every(raw=>!raw.includes("You have moved")));
  assert.match(source,/function broadcastState\(\) \{ if\(typeof combatMovement!=="undefined"\)combatMovement.reconcile\(state\)/);

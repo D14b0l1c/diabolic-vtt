@@ -38,11 +38,12 @@ function renderSheets() {
     const d = document.createElement("div"); d.className = "char" + (of ? " comp" : "");
     d.dataset.kind = SheetRoles.role(s); // the DM's Players / NPCs / Monsters buttons (character-filter.js); a companion is an NPC
     const pct = Math.max(0, Math.min(100, 100 * s.hp / s.hpMax));
-    d.innerHTML = `<b></b> <small></small><div class="bar"><i style="width:${pct}%"></i></div>
+    d.innerHTML = `<b></b> <small></small><div class="bar"><i></i></div>
       <div class="roomrow">${hero ? `Room <select>${catalog.maps.map(m => `<option value="${esc(m.url)}">${esc(m.title || m.name)}</option>`).join("")}</select>
       <button class="mini go" title="Show me the room this hero is in">Go to room</button><button class="mini place" title="Put this hero's token in the middle of their room">Place token</button>`
       : `<span class="role-note"></span><button class="mini place" title="Put this character's token on the map you are viewing${SheetRoles.tokenFor(s).hidden ? " (hidden from the players)" : ""}">Place token here</button>`}<button class="mini danger del">Delete</button></div>`;
     d.querySelector("b").textContent = s.name;
+    d.querySelector(".bar i").style.width = pct + "%";
     d.querySelector("small").textContent = `${s.cls || "?"}${s.classes ? "" : " " + s.level} · HP ${s.hp}/${s.hpMax} · AC ${s.ac} · Passive Perception ${10 + (storedBonus(s, "skill", "Perception") ?? mod((s.abil || {}).wis ?? 10) + ((s.skills || {}).Perception || 0) * prof(s))}`;
     if (hero) {
       const rs = d.querySelector("select"); rs.value = s.room || state.map;
@@ -369,7 +370,7 @@ function editHeroClasses(s) {
   document.body.appendChild(box);
   const list = box.querySelector("#classRows"), error = box.querySelector("#classError");
   function draw() {
-    list.innerHTML = rows.map((c, i) => `<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px"><label>Class <select data-class-row="${i}">${c.classId ? "" : `<option value="" selected>Choose a class...</option>`}${names.filter(n => n.toLowerCase() === c.classId || !rows.some(x => x.classId === n.toLowerCase())).map(n => `<option value="${n.toLowerCase()}" ${n.toLowerCase() === c.classId ? "selected" : ""}>${n}</option>`).join("")}</select></label><label>Level <input type="number" min="1" max="20" data-class-level="${i}" aria-label="Class level" value="${c.level}" style="width:64px"></label>${rows.length > 1 ? `<button type="button" data-class-remove="${i}">Remove</button>` : ""}</div>`).join("");
+    list.innerHTML = rows.map((c, i) => `<div class="class-row sheet-class-row"><label>Class <select data-class-row="${i}">${c.classId ? "" : `<option value="" selected>Choose a class...</option>`}${names.filter(n => n.toLowerCase() === c.classId || !rows.some(x => x.classId === n.toLowerCase())).map(n => `<option value="${n.toLowerCase()}" ${n.toLowerCase() === c.classId ? "selected" : ""}>${n}</option>`).join("")}</select></label><label>Level <input type="number" min="1" max="20" data-class-level="${i}" aria-label="Class level" value="${c.level}"></label>${rows.length > 1 ? `<button type="button" data-class-remove="${i}">Remove</button>` : ""}</div>`).join("");
     box.querySelector("#classAdd").disabled = rows.length >= names.length;
     box.querySelector("#classSave").disabled = !ClassText.ready(rows, names);
   }

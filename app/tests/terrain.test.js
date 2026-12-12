@@ -107,7 +107,7 @@ test("HTTP action response carries advice only to the requester",()=>{
   const dispatch=new Function("p","req","res","act","body",route);
   const response=()=>({status:null,data:null,writeHead(status){this.status=status;},end(data){this.data=data;}});
   const mover=response(),other=response();
-  dispatch("/api/action",{method:"POST"},mover,h.act,(req,limit,cb)=>cb(JSON.stringify(h.request)));
+  dispatch("/api/action",{method:"POST"},mover,h.act,(req,res,limit,cb)=>cb(JSON.stringify(h.request)));
   assert.equal(mover.status,200);
   assert.deepEqual(JSON.parse(mover.data),{message:"You moved 35 feet (45 feet of movement through difficult terrain); this ground is difficult terrain."});
   assert.equal(other.data,null);
@@ -196,7 +196,7 @@ test("accepted hazard entry is private and wall refusal takes precedence",()=>{
   const h=setup({terrain}),route=between('  if (p === "/api/action"','  if (p === "/api/hero-preview"');
   const dispatch=new Function("p","req","res","act","body",route);
   const response=()=>({status:null,data:null,writeHead(status){this.status=status;},end(data){this.data=data;}});
-  const send=(h,res)=>dispatch("/api/action",{method:"POST"},res,h.act,(req,limit,cb)=>cb(JSON.stringify({...h.request,x:.55})));
+  const send=(h,res)=>dispatch("/api/action",{method:"POST"},res,h.act,(req,res,limit,cb)=>cb(JSON.stringify({...h.request,x:.55})));
   const mover=response(),other=response();send(h,mover);
   assert.equal(mover.status,200);assert.deepEqual(JSON.parse(mover.data),{message:"You moved 20 feet; this ground is hazardous."});
   assert.equal(h.token.x,.55);assert.equal(other.data,null);

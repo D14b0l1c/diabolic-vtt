@@ -1,7 +1,7 @@
 // Run from repository root: node --test --test-concurrency=1 app/tests/security/*.test.js
 // Malformed requests: nothing a screen or a program can send may stop the server, corrupt the game or be answered with a
 // server error. Every action type the server knows is sent with missing, wrong-typed, out-of-range and hostile fields, as a
-// player and as the DM; bodies that are not JSON, too deep or too large; addresses that try to leave their folders; headers
+// player and as the DM; bodies that are not JSON, too deep, or over the route's size limit (413, on every route that reads a body); addresses that try to leave their folders; headers
 // that are too large; and connections that never finish their request.
 "use strict";
 const test = require("node:test");
@@ -69,12 +69,133 @@ test("malformed requests: bodies that are not an action are refused and the serv
     assert.ok([204, 400].includes((await post(body)).status));
   const [status] = await s.action({ type: "campaignReset" }, "Player One", "player");
   assert.equal(status, 403, "a player is still not the DM");
-  // a body over the action limit (100 kB) ends that request; the server does not run out of memory or stop
-  const big = await post("{\"type\":\"chat\",\"text\":\"" + "x".repeat(2e6) + "\"}").catch(e => ({ status: "reset", error: e.code }));
-  assert.ok(big.status === "reset" || big.status === 413 || big.status === 400, "too large: " + JSON.stringify(big));
+  // a body over the action limit (100 kB) is answered 413 in words; the server does not run out of memory or stop
+  const big = await post("{\"type\":\"chat\",\"text\":\"" + "x".repeat(2e6) + "\"}");
+  assert.equal(big.status, 413);
+  assert.equal(JSON.parse(big.body).error.code, "TOO_LARGE");
   assert.ok(s.alive(), s.output);
   assert.equal((await s.health()).ok, true);
   t.diagnostic("baseline oversize-action " + JSON.stringify({ answer: big.status, error: big.error || null }));
+});
+
+// A request written on a socket by hand: the head, then as much of the body as given (chunked: in chunks, with no length).
+// Resolves with the status and body of the answer as soon as the answer is complete, or with the error if the socket fails.
+function rawRequest(port, head, { body = null, chunked = false, chunk = 65536 } = {}) {
+  return new Promise(resolve => {
+    const c = net.connect(port, "127.0.0.1"); let got = Buffer.alloc(0), done = false;
+    const finish = out => { if (done) return; done = true; c.destroy(); resolve(out); };
+    c.on("data", d => {
+      got = Buffer.concat([got, d]);
+      const text = got.toString("latin1"), end = text.indexOf("\r\n\r\n"); if (end < 0) return;
+      const head = text.slice(0, end), status = Number(text.slice(9, 12));
+      if (/\r\ntransfer-encoding: *chunked/i.test(head)) {
+        let rest = got.subarray(end + 4), out = [];
+        for (;;) {
+          const line = rest.indexOf("\r\n"); if (line < 0) return;
+          const size = parseInt(rest.subarray(0, line).toString("latin1"), 16);
+          if (rest.length < line + 2 + size + 2) return;
+          if (size === 0) return finish({ status, head, body: Buffer.concat(out).toString("utf8") });
+          out.push(rest.subarray(line + 2, line + 2 + size)); rest = rest.subarray(line + 2 + size + 2);
+        }
+      }
+      const len = Number((/\r\ncontent-length: *(\d+)/i.exec(head) || [])[1] || 0);
+      if (got.length >= end + 4 + len) finish({ status, head, body: got.subarray(end + 4, end + 4 + len).toString("utf8") });
+    });
+    c.on("error", e => finish({ status: e.code }));
+    c.on("close", () => finish({ status: "closed" }));
+    c.on("connect", async () => {
+      c.write(head);
+      if (!body) return;
+      for (let i = 0; i < body.length && !done; i += chunk) {
+        const part = body.subarray(i, i + chunk);
+        const ok = c.write(chunked ? Buffer.concat([Buffer.from(part.length.toString(16) + "\r\n"), part, Buffer.from("\r\n")]) : part);
+        if (!ok) await new Promise(r => c.once("drain", r));
+      }
+      if (chunked && !done) c.write("0\r\n\r\n");
+    });
+  });
+}
+
+test("malformed requests: every route that reads a body answers 413 to one over its limit, before reading it all", { timeout: 120000 }, async t => {
+  const s = await assuranceServer(t);
+  const dm = await s.screen("dm", "Test DM");
+  const DM = "x-connection: " + dm.id + "\r\n";
+  // [address, limit in bytes, DM-only, the 413's form: json (the API's TOO_LARGE), ai (the local AI form) or text]
+  const routes = [
+    ["/api/action", 1e5, false, "json"], ["/api/v1/action", 1e5, false, "json"],
+    ["/api/local-ai/test", 1e4, true, "ai"], ["/api/games", 1e4, false, "json"], ["/api/library/campaigns", 1e4, false, "json"],
+    ["/api/v1/game/backups/import", 10e6, true, "json"],
+    ["/api/darkness-door", 4096, true, "text"], ["/api/exit-seal", 4096, true, "text"], ["/api/room-light-state", 16384, true, "text"],
+    ["/api/map-configuration", 128 * 1024, true, "text"], ["/api/map-setups/import?step=check", 5 * 1048576, true, "text"], ["/api/map-manage", 10000, true, "text"],
+    ["/api/map-upload", 20e6, true, "text"], ["/api/upload", 5e6, false, "text"],
+  ];
+  const check = (route, r, how) => {
+    const [p, , , form] = route;
+    assert.equal(r.status, 413, p + " " + how + ": " + JSON.stringify(r).slice(0, 200));
+    if (form === "json") assert.equal(JSON.parse(r.body).error.code, "TOO_LARGE", p);
+    else if (form === "ai") assert.equal(JSON.parse(r.body).code, "too-large", p);
+    else assert.match(r.head, /content-type: text\/plain/i, p);
+    assert.ok(r.body.length > 10, p + ": the answer says what went wrong");
+  };
+  const sizes = {};
+  for (const route of routes) {
+    const [p, limit, dmOnly] = route, head = "POST " + p + " HTTP/1.1\r\nHost: x\r\n" + (dmOnly ? DM : "") + "Content-Type: application/json\r\n";
+    // declared too large: refused from its Content-Length, with not a byte of the body sent
+    const started = performance.now();
+    check(route, await rawRequest(s.port, head + "Content-Length: " + (limit + 1) + "\r\n\r\n"), "declared");
+    // declared far larger than could ever be read: refused at once, and the connection is closed rather than read to its end
+    check(route, await rawRequest(s.port, head + "Content-Length: 5000000000\r\n\r\n"), "declared 5 GB");
+    // sent in chunks with no length: refused the moment it passes the limit, and the rest is not kept
+    check(route, await rawRequest(s.port, head + "Transfer-Encoding: chunked\r\n\r\n", { body: Buffer.alloc(limit + 1, 32), chunked: true }), "chunked");
+    sizes[p] = Math.round(performance.now() - started);
+    assert.ok(s.alive(), s.output);
+  }
+  // exactly at the limit is not too large (the action route: read, then refused as an action, not as a size)
+  const atLimit = await rawRequest(s.port, "POST /api/action HTTP/1.1\r\nHost: x\r\nContent-Length: 100000\r\n\r\n", { body: Buffer.alloc(1e5, 32) });
+  assert.equal(atLimit.status, 400);
+  // what an ordinary fetch sees: the answer, not a broken connection
+  const fetched = await fetch(s.base + "/api/action", { method: "POST", body: "x".repeat(1e5 + 1) });
+  assert.equal(fetched.status, 413);
+  assert.equal((await fetched.json()).error.code, "TOO_LARGE");
+  // a sender that asks before sending ("Expect: 100-continue"): too large is refused at once, never told to go on; within the
+  // limit it is told to go on
+  const ask = "POST /api/action HTTP/1.1\r\nHost: x\r\nExpect: 100-continue\r\nContent-Length: ";
+  assert.equal((await rawRequest(s.port, ask + (1e5 + 1) + "\r\n\r\n")).status, 413);
+  assert.equal((await rawRequest(s.port, ask + "20\r\n\r\n")).status, 100);
+  // an oversized action changes nothing in the game: the chat line in it is never said
+  await s.action({ type: "chat", text: "too-large-marker " + "x".repeat(2e5) });
+  await s.sync(dm);
+  assert.ok(!dm.messages.some(m => JSON.stringify(m).includes("too-large-marker")), "the refused action did nothing");
+  // a sender that goes on sending slowly after its 413 is not read for ever: the connection is closed after the drain time
+  const slow = await new Promise(resolve => {
+    const c = net.connect(s.port, "127.0.0.1"), began = performance.now(); let status = null;
+    c.on("data", d => { status = status || Number(d.toString("latin1").slice(9, 12)); });
+    c.on("error", () => {}); c.on("close", () => { clearInterval(drip); resolve({ status, ms: performance.now() - began }); });
+    c.write("POST /api/action HTTP/1.1\r\nHost: x\r\nTransfer-Encoding: chunked\r\n\r\n");
+    c.write((1e5 + 1).toString(16) + "\r\n" + "x".repeat(1e5 + 1) + "\r\n");
+    const drip = setInterval(() => { if (!c.destroyed) c.write("1\r\nx\r\n"); }, 200);
+    setTimeout(() => c.destroy(), 30000);
+  });
+  assert.equal(slow.status, 413);
+  assert.ok(slow.ms < 15000, "closed after " + Math.round(slow.ms) + " ms");
+  // the server kept none of it and is still well
+  const memory = await s.memory();
+  assert.ok(memory.heapUsed < 200 * 1048576, "heap " + Math.round(memory.heapUsed / 1048576) + " MB");
+  assert.equal((await s.health()).ok, true);
+  t.diagnostic("baseline body-limits " + JSON.stringify({ routes: routes.length, ms: sizes, slowSenderClosedMs: Math.round(slow.ms) }));
+});
+
+test("malformed requests: the sign-in routes answer 413 too (protected mode)", { timeout: 60000 }, async t => {
+  const s = await assuranceServer(t, { env: { AUTH_MODE: "protected", DM_PASSPHRASE: "a-long-test-passphrase" } });
+  for (const p of ["/api/auth/login", "/api/auth/players", "/api/auth/sessions"]) {
+    const r = await rawRequest(s.port, "POST " + p + " HTTP/1.1\r\nHost: x\r\nContent-Type: application/json\r\nTransfer-Encoding: chunked\r\n\r\n", { body: Buffer.alloc(4097, 32), chunked: true });
+    // the DM-only ones may refuse first, before any body is read; the sign-in itself reads the body and refuses its size
+    if (p === "/api/auth/login") { assert.equal(r.status, 413, p); assert.equal(JSON.parse(r.body).error.code, "TOO_LARGE"); }
+    else assert.ok([401, 403, 413].includes(r.status), p + " -> " + r.status);
+  }
+  const login = await fetch(s.base + "/api/auth/login", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ role: "dm", secret: "x".repeat(5000) }) });
+  assert.equal(login.status, 413);
+  assert.ok(s.alive(), s.output);
 });
 
 test("malformed requests: addresses that try to leave their folder are refused", { timeout: 60000 }, async t => {

@@ -1149,6 +1149,9 @@
                 }
               }
             }
+          },
+          "413": {
+            "$ref": "#/components/responses/TooLarge"
           }
         }
       }
@@ -2210,6 +2213,16 @@
               }
             }
           },
+          "413": {
+            "description": "too-large: the body is over 10 kB",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocalAiError"
+                }
+              }
+            }
+          },
           "500": {
             "description": "server",
             "content": {
@@ -2288,6 +2301,16 @@
           },
           "409": {
             "description": "busy",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocalAiError"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "too-large: the body is over 10 kB",
             "content": {
               "application/json": {
                 "schema": {
@@ -2991,6 +3014,9 @@
               }
             }
           },
+          "413": {
+            "$ref": "#/components/responses/TooLarge"
+          },
           "429": {
             "description": "RATE_LIMITED",
             "content": {
@@ -3263,6 +3289,9 @@
                 }
               }
             }
+          },
+          "413": {
+            "$ref": "#/components/responses/TooLarge"
           }
         }
       }
@@ -3436,6 +3465,9 @@
                 }
               }
             }
+          },
+          "413": {
+            "$ref": "#/components/responses/TooLarge"
           }
         }
       }
@@ -3745,6 +3777,9 @@
           },
           "405": {
             "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "413": {
+            "$ref": "#/components/responses/TooLarge"
           }
         }
       }
@@ -3974,6 +4009,9 @@
                 }
               }
             }
+          },
+          "413": {
+            "$ref": "#/components/responses/TooLarge"
           },
           "507": {
             "description": "SAVE_FAILED",
@@ -8109,6 +8147,31 @@
           "text/plain": {
             "schema": {
               "type": "string"
+            }
+          }
+        }
+      },
+      "TooLarge": {
+        "description": "`TOO_LARGE`: the body is over this route's size limit. Answered before the body is read when its Content-Length says so; nothing is kept and the request does nothing.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/Error"
+                }
+              ],
+              "properties": {
+                "error": {
+                  "properties": {
+                    "code": {
+                      "enum": [
+                        "TOO_LARGE"
+                      ]
+                    }
+                  }
+                }
+              }
             }
           }
         }

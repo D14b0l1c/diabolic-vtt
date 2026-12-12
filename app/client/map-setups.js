@@ -380,7 +380,7 @@
   const stepNote=make("small","");stepNote.id="mapSetupsStepNote";stepNote.setAttribute("role","status");stepNote.hidden=true;
   const stepSummaryBox=document.createElement("div"),stepSummaryToggle=make("button","Step summary for every room"),stepSummaryBody=make("div","");
   stepSummaryToggle.type="button";stepSummaryToggle.className="mini";stepSummaryToggle.setAttribute("aria-expanded","false");
-  stepSummaryBody.id="mapSetupsStepSummary";stepSummaryBody.setAttribute("style","white-space: pre-line;");stepSummaryToggle.setAttribute("aria-controls",stepSummaryBody.id);
+  stepSummaryBody.id="mapSetupsStepSummary";stepSummaryToggle.setAttribute("aria-controls",stepSummaryBody.id);
   stepSummaryBox.append(stepSummaryToggle,stepSummaryBody);
   // Keep each group in reading and keyboard order; only the table scrolls sideways.
   control.id="mapSetupsControls";

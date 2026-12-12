@@ -78,6 +78,8 @@ What protected mode is built to stop, and how:
 | A departed player | the DM resets or removes their code, or ends their sessions; their open screens are closed at once |
 | A mistyped setting | the server will not start |
 | A page or script stored as a "picture" and sent back from the game's own address (both modes) | a token picture (`/api/upload`) is taken only when its `Content-Type` is exactly `image/png`, `image/jpeg`, `image/webp` or `image/gif` and its bytes are a whole picture of that same type (signature and structure checked, as for uploaded maps); anything else is refused with 400 and not stored. `/uploads/` and `/map-uploads/` send a file as the picture type its extension names (the extension comes from the checked format), with `X-Content-Type-Options: nosniff`, and never look at the bytes; any other file in `/uploads/` answers 404 |
+| Another page framing the game to trick a click, or a page script injected into it (both modes) | every answer, pages, API, files, errors and the event stream alike, carries a `Content-Security-Policy` that runs only the app's own script files (no inline script, no inline event handler, no `eval`), allows the app's own style sheet and, by its SHA-256 hash, the one inline style block of the API docs page (no style attributes), and loads nothing from another site; `frame-ancestors 'none'` with `X-Frame-Options: DENY` (no other page may frame it); `X-Content-Type-Options: nosniff`; and `Referrer-Policy: same-origin`, so an address with a join code or the content key (`?ck=`) in it is never sent to another site ([security headers](#security-headers)) |
+| A request body large enough to use up the server's memory (both modes) | every route that reads a body reads it through one size check: over the route's limit it answers 413 (before reading a byte when the `Content-Length` says so) and keeps nothing more ([request bodies](#request-bodies)) |
 | A new route added without a check | any `/api/` path not in the authorization table is the DM's by default, and `authorization-matrix.test.js` reads `server.js` for routes |
 | In trusted-table mode, a player joining a dashboard game without being given its code, or a screen claiming to be its DM | the game's join code (wrong codes limited to 20 per address in ten minutes) and the game's DM key (144 random bits, only its hash stored); see the [DM dashboard](dm-dashboard.md#permissions) |
 
@@ -166,6 +168,30 @@ per-tab key over a browser cookie, since the DM and the players share one browse
 - *Accounts with personal passwords*: more to manage for a home DM, a password reset flow, and nothing gained over
   DM-issued codes for a small group.
 - *An outside identity provider*: needs the internet, which the game must not.
+
+## Security headers
+
+Sent with every answer by `securityHeaders()` in `app/server.js`, before any route runs, so 400, 404 and 413 answers, files and the event stream carry them too (`tests/security/security-headers.test.js`):
+
+| Header | Value | Why |
+|---|---|---|
+| `Content-Security-Policy` | `default-src 'self'; script-src 'self'; style-src 'self' 'sha256-...'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; media-src 'self'; object-src 'none'; worker-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'` | a script injected into a page does not run; the pages load nothing from another site |
+| `X-Frame-Options` | `DENY` | older browsers: no other page may frame the game |
+| `X-Content-Type-Options` | `nosniff` | a file is only ever the type it is sent as |
+| `Referrer-Policy` | `same-origin` | addresses (join codes, `?ck=`) never go to another site as a referrer. Not `no-referrer`: with it a browser may send `Origin: null` on some of the page's own changing requests (form posts and other non-CORS requests), which the protected-mode same-site check refuses |
+
+The client is written for the policy: every script is a file (`<script src>`), handlers are set from script, and styles come from `style.css` or are set through `element.style`, never as a `style` attribute (Safari does not honour `style-src-attr`, so allowing attributes would mean `'unsafe-inline'` for all styles). The one inline `<style>` block, in `api-docs.html`, is allowed by its SHA-256 hash, which the server works out from the file when it starts. Pictures may be data: or blob: addresses (a picture being cut into a token in the browser). A new inline script, inline handler or style attribute breaks a test; campaign content is never given an inline allowance. Owner approved recommendation, 2026-12-11: the strict policy (no `'unsafe-inline'` for styles) and `same-origin` referrers.
+
+## Request bodies
+
+Every route that reads a body (actions, sign-in, the DM dashboard, local AI, backups, map and room setup routes, map and token picture uploads) reads it through `body()` in `app/server.js`, with the route's own limit: 100 kB for an action, 4 kB for sign-in, 10 kB for the dashboard and local AI, 10 MB for a saved game, 128 KiB for a map configuration, 5 MiB for a room setup file, 20 MB for a map picture and 5 MB for a token picture.
+
+- A body whose `Content-Length` is over the limit is answered 413 before a byte of it is read; a sender that asked for `100 Continue` is never told to go on. A body sent without a length is answered 413 the moment it passes the limit.
+- Nothing past the limit is kept, and the route never runs: an oversized action changes nothing.
+- The 413 is in the route's own form: `{"error":{"code":"TOO_LARGE","message"}}` on the API routes (`{"ok":false,"code":"too-large"}` on the local AI routes), a sentence in plain text on the map, room setup and picture routes as before.
+- The rest of the body is read and dropped so the sender reads the 413 instead of a broken connection, at most 25 MB more and for at most 10 seconds; past either, or when the `Content-Length` is beyond that, the connection is closed.
+
+Owner approved recommendation, 2026-12-11: refuse early, keep each route's answer form, bound what is dropped by bytes and by time.
 
 ## Where it lives
 

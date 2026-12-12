@@ -3903,11 +3903,6 @@ function sendFile(res, file, extra = {}) {
   });
 }
 function safeJoin(root, rel) { const p = path.resolve(root, "." + path.sep + rel); return p.startsWith(root + path.sep) ? p : null; }
-function body(req, limit, cb) {
-  const parts = []; let size = 0;
-  req.on("data", d => { size += d.length; if (size > limit) req.destroy(); else parts.push(d); });
-  req.on("end", () => cb(Buffer.concat(parts)));
-}
 
 // Map configuration and the DM's opt-in preference. Runtime vision (mapVision) reads both.
 function mapConfigFile(url) {
@@ -4149,11 +4144,11 @@ function localAiRoute(req, res, p) {
   const failed = e => { console.error("Local AI request failed", e); answer(500, { ok: false, code: "server", error: "The server could not do that." }); };
   if (!mapDM(req)) return answer(403, { ok: false, code: "forbidden", error: "DM connection required" });
   if (p === "/api/local-ai/status" && req.method === "GET") return void localAi.status().then(out => answer(200, out), failed);
-  const post = handle => body(req, 1e4, b => {
+  const post = handle => body(req, res, 1e4, b => {
     let input;
     try { input = JSON.parse(b.toString("utf8") || "{}"); } catch { return answer(400, { ok: false, code: "bad-request", error: "The request could not be read." }); }
     Promise.resolve().then(() => handle(input)).then(r => answer(r.status, r.body), failed);
-  });
+  }, () => answer(413, { ok: false, code: "too-large", error: "The request is larger than the 10 kB this address takes." }));
   if (p === "/api/local-ai/test" && req.method === "POST") return post(input => localAi.test(input));
   if (p === "/api/local-ai/pull" && req.method === "POST") return post(input => localAi.startPull(input));
   return answer(404, { ok: false, code: "not-found", error: "Unknown local AI request" });
@@ -4247,7 +4242,7 @@ if (auth) setInterval(() => { endStreams([...clients].filter(c => c.sessionId &&
 function authRoute(req, res, p) {
   const json = (status, out, headers = {}) => { res.writeHead(status, { "Content-Type": "application/json", "Cache-Control": "no-store", ...headers }); res.end(JSON.stringify(out)); };
   const secure = process.env.AUTH_COOKIE_SECURE === "1";
-  const input = handle => body(req, 4096, b => {
+  const input = handle => body(req, res, 4096, b => {
     let a; try { a = JSON.parse(b.toString("utf8") || "{}"); } catch { a = null; }
     if (!a || typeof a !== "object" || Array.isArray(a)) return fail(res, 400, "BAD_REQUEST", "The request could not be read.");
     try { handle(a); } catch (e) {
@@ -4355,19 +4350,44 @@ function refreshMapClients(includeState) {
   }
   try { broadcastCatalog(); } catch (e) { console.error("Map catalog broadcast failed", e); }
 }
-// Unlike the token body reader, return a readable 413 and drain excess bytes.
-function mapBody(req, res, limit, cb, tooBig = "Map request exceeds size limit") {
-  let size = 0, rejected = false; const parts = [];
+// Every request body is read here, and only here (tests/security/malformed-requests.test.js). At most limit bytes are kept.
+// A body declared larger (Content-Length) is refused with 413 before a byte of it is read (and before "100 Continue" is sent
+// to a sender that asked for it); one sent without a length is refused the moment it passes the limit. One 413 is sent and
+// nothing more is kept or handed to the route. The rest is read and dropped so the sender reads the answer rather than a broken
+// connection (closing at once resets a sender still sending, as browsers and fetch are), but at most BODY_DRAIN_BYTES and for
+// at most BODY_DRAIN_MS: past either the connection is closed. A body declared larger than that is answered with
+// Connection: close and not drained. tooBig(res) answers the 413 in the route's own form; the default is the API's
+// {"error":{"code":"TOO_LARGE","message"}}.
+const BODY_DRAIN_BYTES = 25e6, BODY_DRAIN_MS = 10e3;
+const sizeText = n => n >= 1e6 ? Math.round(n / 1e6) + " MB" : Math.max(1, Math.round(n / 1e3)) + " kB";
+const bodyTooBig = (res, limit) => fail(res, 413, "TOO_LARGE", `The request is larger than the ${sizeText(limit)} this address takes.`);
+function body(req, res, limit, cb, tooBig = r => bodyTooBig(r, limit)) {
+  const parts = []; let size = 0, refused = false, ended = false;
+  const refuse = close => {
+    refused = true; parts.length = 0;
+    const timer = setTimeout(() => { if (!ended) req.destroy(); }, BODY_DRAIN_MS); timer.unref();
+    req.once("end", () => clearTimeout(timer)); req.once("close", () => clearTimeout(timer));
+    if (res.headersSent || res.destroyed) return;
+    try { if (close) res.setHeader("Connection", "close"); tooBig(res); } catch { answerError(res, 413, "The request is too large."); }
+  };
+  const declared = Number(req.headers["content-length"]);
+  if (Number.isFinite(declared) && declared > limit) refuse(declared > limit + BODY_DRAIN_BYTES);
+  else if (/^100-continue$/i.test(req.headers.expect || "") && !res.headersSent) res.writeContinue();
   req.on("data", d => {
-    if (rejected) return;
     size += d.length;
-    if (size > limit) { rejected = true; parts.length = 0; res.writeHead(413); res.end(tooBig); }
-    else parts.push(d);
+    if (refused) { if (size > limit + BODY_DRAIN_BYTES) req.destroy(); return; }
+    if (size > limit) refuse(false); else parts.push(d);
   });
   req.on("end", () => {
-    if (rejected) return;
+    ended = true;
+    if (refused) return;
     try { cb(Buffer.concat(parts)); } catch (e) { console.error("Request failed", e); answerError(res, 500, "The server could not do that."); }
   });
+  req.on("error", () => {});
+}
+// The map, picture and setup routes answer in plain text, their 413 included (body reads the body).
+function mapBody(req, res, limit, cb, tooBig = "Map request exceeds size limit") {
+  return body(req, res, limit, cb, r => { r.writeHead(413, { "Content-Type": "text/plain; charset=utf-8" }); r.end(tooBig); });
 }
 // A refused request: {"error":{"code","message"}} with its status. code is a fixed word a program can test (DM_REQUIRED,
 // UNKNOWN_ACTION...); message is the sentence a person is shown.
@@ -4435,9 +4455,32 @@ function checkTokenUpload(contentType, b) {
   return { ext: actual };
 }
 
+// Security headers on every answer, pages and API alike (docs/security-model.md, tests/security/security-headers.test.js).
+// The pages run only the app's own files: no inline script, no inline event handler, no eval, and nothing from another site. An
+// inline <style> block in a page the app serves is allowed by its hash, worked out here from the file itself; style attributes
+// are not allowed, so the client sets styles through element.style. Pictures may be the app's own, data: or blob: (a token
+// picture being cut out in the browser). No other site may frame a page (clickjacking), no answer is sniffed into another type,
+// and an address (a join code or content key in it) is never sent to another site as a referrer.
+function inlineStyleHashes() {
+  const hashes = new Set();
+  for (const name of ["index.html", "api-docs.html"]) {
+    let html = ""; try { html = fs.readFileSync(path.join(CLIENT, name), "utf8"); } catch {}
+    for (const m of html.matchAll(/<style>([\s\S]*?)<\/style>/g)) hashes.add("'sha256-" + crypto.createHash("sha256").update(m[1], "utf8").digest("base64") + "'");
+  }
+  return [...hashes];
+}
+const CONTENT_SECURITY_POLICY = ["default-src 'self'", "script-src 'self'", "style-src 'self' " + inlineStyleHashes().join(" "), "img-src 'self' data: blob:",
+  "connect-src 'self'", "font-src 'self'", "media-src 'self'", "object-src 'none'", "worker-src 'none'", "base-uri 'none'", "form-action 'self'",
+  "frame-ancestors 'none'"].map(d => d.trim()).join("; ");
+const SECURITY_HEADERS = { "Content-Security-Policy": CONTENT_SECURITY_POLICY, "X-Frame-Options": "DENY", "X-Content-Type-Options": "nosniff",
+  "Referrer-Policy": "same-origin" }; // not no-referrer: with it a browser may send "Origin: null" on some of the page's own requests, which sameSite() refuses
+function securityHeaders(res) { for (const [k, v] of Object.entries(SECURITY_HEADERS)) res.setHeader(k, v); }
+
 // One request. An address that cannot be read (a broken %-code, a stray zero byte) is answered 400, and nothing a request does
 // may stop the server: whatever goes wrong inside is answered 500 and logged.
-http.createServer((req, res) => {
+// A request that asks for "100 Continue" is answered as any other: body() sends the 100 only to a body it will read.
+const handleRequest = (req, res) => {
+  securityHeaders(res);
   let url, p;
   try {
     url = new URL(req.url, "http://x"); p = decodeURIComponent(url.pathname);
@@ -4445,7 +4488,8 @@ http.createServer((req, res) => {
   } catch { return answerError(res, 400, "That address cannot be read."); }
   try { return route(req, res, url, p); }
   catch (e) { console.error("Request failed", req.method, req.url, e); return answerError(res, 500, "The server could not do that."); }
-}).on("clientError", (e, socket) => { try { socket.destroy(); } catch {} }) // a request that is not HTTP at all
+};
+http.createServer(handleRequest).on("checkContinue", handleRequest).on("clientError", (e, socket) => { try { socket.destroy(); } catch {} }) // a request that is not HTTP at all
   .listen(PORT, function () { console.log(`${TITLE} on :${this.address().port} (content ${CONTENT}) Diabolic VTT ${APP.version}${APP.build ? " build " + APP.build : ""}`); });
 function route(req, res, url, p) {
   // Versioned names: every /api/<path> also answers as /api/v1/<path>, by the very same handler below, so the answer is the same.
@@ -4573,7 +4617,7 @@ function route(req, res, url, p) {
     if (req.headers["if-none-match"] === bundle.etag) { res.writeHead(304, headers); return res.end(); }
     res.writeHead(200, { ...headers, "Content-Length": bundle.body.length }); return res.end(req.method === "HEAD" ? undefined : bundle.body);
   }
-  if (p === "/api/action" && req.method === "POST") return body(req, 1e5, b => {
+  if (p === "/api/action" && req.method === "POST") return body(req, res, 1e5, b => {
     try {
       // who sent it comes from the sender's connection (x-connection), not from the body's role and who
       let a; try { a = JSON.parse(b); } catch { a = null; }
@@ -4974,8 +5018,7 @@ function backupRoute(req, res, p) {
   }
   if (p === "/api/v1/game/backups/import") {
     if (req.method !== "POST") return v1Error(res, 405, "METHOD_NOT_ALLOWED", "Use POST.");
-    if (Number(req.headers["content-length"]) > BACKUP_IMPORT_BYTES) { res.setHeader("Connection", "close"); return v1Error(res, 413, "TOO_LARGE", "A saved game may be 10 MB at most."); }
-    return body(req, BACKUP_IMPORT_BYTES, b => {
+    return body(req, res, BACKUP_IMPORT_BYTES, b => {
       const text = b.toString("utf8");
       let warnings;
       try { warnings = adoptGame(parseGame(text), { dryRun: true }); }
@@ -4985,7 +5028,7 @@ function backupRoute(req, res, p) {
       catch (e) { console.error("Backup import failed", e); return v1Error(res, 507, "BACKUP_FAILED", "The file could not be stored (" + e.message + ")."); }
       const { id, bytes, at } = made;
       return v1Json(res, 201, { id, bytes, at, warnings });
-    });
+    }, r => v1Error(r, 413, "TOO_LARGE", "A saved game may be 10 MB at most."));
   }
   const id = one && one[1], file = id ? backupFile(id) : null;
   if (!file) return v1Error(res, one ? 400 : 404, one ? "BAD_ID" : "NOT_FOUND", one ? "That is not the id of a backup." : "Not found.");
@@ -5112,7 +5155,7 @@ function codeMissed(req) {
 const DASHBOARD_BYTES = 1e4;
 function dashboardRoute(req, res, url, p) {
   const json = (status, out) => v1Json(res, status, out), refuse = (status, code, message) => v1Error(res, status, code, message);
-  const post = handle => body(req, DASHBOARD_BYTES, b => {
+  const post = handle => body(req, res, DASHBOARD_BYTES, b => {
     let input;
     try { input = JSON.parse(b.toString("utf8") || "{}"); if (!input || typeof input !== "object" || Array.isArray(input)) throw 0; }
     catch { return refuse(400, "BAD_REQUEST", "The request could not be read."); }

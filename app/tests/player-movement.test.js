@@ -96,7 +96,7 @@ test("private refusal is returned in the action HTTP response, not in a state br
   const mover=makeResponse(),other=makeResponse();
   const dispatch=(res,who,target)=>vm.runInNewContext("(function(){"+route+"})()",{
     p:"/api/action",req:{method:"POST"},res,act:a=>h.move(a.role,a.who,{x:a.x,y:a.y}),
-    body:(req,limit,cb)=>cb(JSON.stringify({type:"move",role:"player",who,...target})),JSON,console
+    body:(req,res,limit,cb)=>cb(JSON.stringify({type:"move",role:"player",who,...target})),JSON,console
   });
   dispatch(mover,"Mover",to);
   assert.equal(mover.status,200);

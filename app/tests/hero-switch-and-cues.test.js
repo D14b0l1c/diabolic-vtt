@@ -321,7 +321,7 @@ test("the DM's token card is redrawn from the state after its own Reveal and Dam
   p.ctx.state = monsterState({ hidden: false, hp: 0, conds: ["bloodied"] });
   p.render();
   assert.match(p.card.innerHTML, /data-a="hp" value="0"/);
-  assert.match(p.card.innerHTML, /<i style="width:0%">/);
+  assert.equal(p.part(".bar i").style.width, "0%"); // the bar is drawn through element.style (no style attribute: the Content-Security-Policy)
   // the buttons act on the token as it is now, not as it was when the card was first drawn
   p.part('[data-a="amt"]').value = "4";
   p.click({ a: "heal" });

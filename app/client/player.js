@@ -109,7 +109,7 @@ function renderMyHero() {
   box.innerHTML = `${strip}${group}
     <div class="mh-card">${heroPic(s, "mh-pic")}<div><b class="mh-name">${esc(s.name)}</b><small>${esc(s.cls || "Hero")}${s.classes ? "" : ` · Level ${s.level}`} · Armor ${s.ac}</small></div></div>
     <div class="mh-hp"><b>Health: ${s.hp} of ${s.hpMax}</b>${s.hp <= 0 ? ` <span class="mh-down">You are down!</span>` : ""}
-      <div class="bar big"><i style="width:${pct}%"></i></div>
+      <div class="bar big"><i></i></div>
       <div class="mh-hprow"><button data-a="hurt" class="danger">− I got hurt</button><input id="mhAmt" type="number" min="1" value="${mhAmt}" title="How many points"><button data-a="heal">＋ I got healed</button></div>
       <p class="hint">Type how many points, then tap hurt or healed.</p></div>
     ${s.hp <= 0 ? downBox(s) : ""}
@@ -139,6 +139,7 @@ function renderMyHero() {
     ${comps.length ? `<h3>${comps.length > 1 ? "My companions" : "My companion"}</h3><div class="mh-grid">${comps.map(c => `<button data-comp="${esc(c.id)}">${esc(c.name)}: open sheet</button>`).join("")}</div>
     <p class="hint">A companion travels with your hero: once the DM has put its token on the map it follows your hero from room to room, and you can move it.</p>` : ""}
     <div class="mh-foot"><button class="mini" data-a="more">${mhMore ? "Hide extra options" : "More options"}</button><button class="mini" data-a="switch">Play a different hero</button></div>`;
+  box.querySelector(".mh-hp .bar i").style.width = pct + "%"; // set here, not as a style attribute (the page's Content-Security-Policy)
 }
 
 // at 0 health: the death saving throws, explained
@@ -289,7 +290,7 @@ function heroWizard(opts = {}) {
   let blob = null, blobUrl = "", classes = [];
   const classRows = box.querySelector("#wzClasses");
   const drawClasses = () => {
-    classRows.innerHTML = classes.map((c, i) => `<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px"><label>Class <select data-wz-class="${i}" ${i === 0 ? "disabled" : ""}>${Object.keys(KITS).filter(k => k === c.name || !classes.some(x => x.name === k)).map(k => `<option ${k === c.name ? "selected" : ""}>${k}</option>`).join("")}</select></label><label>Level <input aria-label="Class level" data-wz-level="${i}" type="number" min="1" max="20" value="${c.level}" style="width:64px"></label>${i ? `<button type="button" data-wz-remove="${i}">Remove</button>` : ""}</div>`).join("");
+    classRows.innerHTML = classes.map((c, i) => `<div class="class-row wz-class-row"><label>Class <select data-wz-class="${i}" ${i === 0 ? "disabled" : ""}>${Object.keys(KITS).filter(k => k === c.name || !classes.some(x => x.name === k)).map(k => `<option ${k === c.name ? "selected" : ""}>${k}</option>`).join("")}</select></label><label>Level <input aria-label="Class level" data-wz-level="${i}" type="number" min="1" max="20" value="${c.level}"></label>${i ? `<button type="button" data-wz-remove="${i}">Remove</button>` : ""}</div>`).join("");
     box.querySelector("#wzAddClass").disabled = classes.length >= Object.keys(KITS).length;
   };
   classRows.onchange = e => {
