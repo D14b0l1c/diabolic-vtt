@@ -12,3 +12,14 @@ Purpose: Joy/Sorrow district, ritual bells, musical magic, eerie atmospheric zon
 ## Evidence of corruption / Leystone
 
 See [[The Architects of the Sacred Star]], Chapter III and Environmental investigation.
+
+## History (LR35, owner-approved planning recommendation 2026-12-12)
+
+| Attribute | Canon |
+|---|---|
+| Inherits from | Zephyros, the ancient Air kingdom |
+| Ancient landmark | Towers of the Eternal Song |
+| Original communal purpose | Communication, music, gatherings and ceremony |
+| Community | Bellkeepers and musicians |
+
+When Winter Wonderland was founded, this district took up the Air tradition the Order kept alive in Zephyros; it is that kingdom's heir, not a rebuilt copy of the old landmark. In historical narration it may simply be called the Bell Hall, from when its bells rang freely; it has no other former name. See [[Campaign Lore - Canon Reference]] and [[Winter Wonderland - Inhabitants and Traditions]].

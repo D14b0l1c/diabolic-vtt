@@ -3,7 +3,7 @@ id: chronicles-of-the-first-winter
 type: manuscript
 category: ancient-lore
 visibility: player-discoverable
-status: draft
+status: established (owner-approved planning recommendation 2026-12-12, LR37)
 manuscript_number: 2
 discovery_roll: 11
 rarity: common
@@ -13,7 +13,7 @@ author: Elarion
 
 ![[The Chronicles of the First Winter.png|400]]
 
-> Ancient Manuscript 02 of the [[Archives of Eternal Winter]]. Full text as drafted. Status: drafted; proposed lore, not final.
+> Ancient Manuscript 02 of the [[Archives of Eternal Winter]]. Established text (LR37).
 
 Reading reward: [[Keeper of History]] (see [[Manuscript Mastery]]).
 
@@ -43,7 +43,7 @@ However, winter was a season of survival rather than celebration.
 
 Chapter II — The Arrival of Nicholas
 
-One winter, a powerful celestial traveler named Nicholas arrived from a distant realm.
+One winter, a powerful traveler named Nicholas arrived from a distant realm, a master of celestial enchantment and of the roads between realms.
 
 Unlike Morvanna, Nicholas possessed magic fueled by the emotions of living beings. His power grew through acts of kindness, generosity, compassion, and hope.
 
@@ -126,49 +126,3 @@ The Mother of Winter eventually withdrew from Winter Wonderland.
 The historical record ends with the following inscription:
 
 "May we never forget that warmth cannot exist without cold, light cannot exist without darkness, and Christmas could never have been born without winter."
-
-DM-only knowledge
-
-This manuscript establishes several important connections without revealing Santa's curse.
-
-| Original guardian | Current corrupted guardian |
-|---|---|
-| Astravex, the Light of Eternity | Astravex, the Hope Eater |
-| Vaeloria, the Eternal Melody | Vaeloria, the Silent Song |
-| Ignarok, the Keeper of the Hearth | Ignarok, the Black Hearth |
-| Gildrath, the Guardian of Abundance | Gildrath, the Hoarder |
-| Crysalith, the Heart of Winter | Crysalith, the Heartless |
-
-The heroes discover that the creatures guarding the sacred relics were not always evil.
-
-This also establishes a possible alternative to killing the guardians: discovering their original identities and using ancient knowledge to weaken or potentially purify their corruption.
-
-Research checks
-
-| Skill | DC | Discovery |
-|---|---|---|
-| History | 10 | Origins of Winter Wonderland |
-| History | 12 | Morvanna's contributions |
-| Religion | 14 | Original identities of the guardians |
-| Arcana | 16 | Connection between guardians and relics |
-| Investigation | 18 | Forgotten references to Morvanna |
-| Arcana | 20 | Potential methods of disrupting guardian corruption |
-
-Manuscript development progress
-2 / 30
-Manuscripts drafted
-
-[[The Codex of the Five Realms]] (drafted)
-
-The Chronicles of the First Winter (drafted)
-
-[[Before the First Christmas]]
-
-[[The Testament of the Five Virtues]]
-
-26 remaining manuscripts
-
-Next manuscript: Before the First Christmas. This will explore the ancient civilizations, Morvanna's original domain, primordial winter creatures, and the magical world before Santa's arrival.
-
-The guardians' original identities, the Head Elf's apprenticeship, and Santa's celestial origins are new proposed lore. Individual book covers remain pending.
-

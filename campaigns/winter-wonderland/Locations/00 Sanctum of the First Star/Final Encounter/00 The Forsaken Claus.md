@@ -21,3 +21,6 @@ type: location-dashboard
 [[The Rite of Five Realms|Rite]] · [[The Awakening|Awakening]] · [[Eldrivar Assistance and Trust|NPC support]] · [[Rest, Death and Defeat|Death and defeat]]
 
 Use the existing Chapter VII and VIII choices: kill, cleanse or contain, restore the binding and settle Santa's fate and the heroes' return. No Halloween deadline or mechanics apply.
+
+## Area Events
+![[Final Encounter and Recovery - Area Events]]

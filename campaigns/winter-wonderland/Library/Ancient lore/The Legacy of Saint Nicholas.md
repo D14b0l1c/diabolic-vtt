@@ -3,7 +3,7 @@ id: legacy-of-saint-nicholas
 type: manuscript
 category: ancient-lore
 visibility: player-discoverable
-status: draft
+status: established (owner-approved planning recommendation 2026-12-12, LR37)
 manuscript_number: 8
 discovery_roll: 16
 rarity: common
@@ -102,7 +102,7 @@ The celebrations differed from world to world, but their purpose remained recogn
 
 Yet as his fame grew, remembrance of the other founder diminished. Morvanna's name appeared less often in the songs and stories of distant lands.
 
-She eventually returned to her ancient domain beyond the mountains. I cannot speak with certainty of the thoughts that led her there.
+She eventually withdrew to her ancient domain, a place older than the village and long hidden from it. I cannot speak with certainty of the thoughts that led her there.
 
 The surviving records must preserve the contributions of both founders. Neither the warmth of Christmas nor the winter that surrounds it can be understood in isolation.
 

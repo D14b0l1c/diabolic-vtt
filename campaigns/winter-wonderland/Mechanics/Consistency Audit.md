@@ -185,6 +185,8 @@ Typical encounter levels: Library and early districts 1–2, first guardian 2, s
 
 One level per milestone up to the normal maximum of 20. The complete boss package preset is for groups who want all six of Santa's signatures.
 
+Adopted as the adventure's advancement table and presets (ADV15–ADV20, owner-approved planning recommendation 2026-12-12); the first-milestone clarification and award timing are in [[Campaign Chapters]].
+
 ## Map readiness (M801–M803)
 
 Map requirements are mechanical dependencies: Spirit (clear celestial markers, reachable braziers, retreat paths), Air (draft anchors, bell structures, flight space, harmony controls), Fire (vent controls, hearth routes, temporary hazard footprints), Earth (disguise spots, machine access, distribution controls), Water (passable icy routes, basin controls, room for companions), the Crown (barriers, whiteout footprints, transposition destinations), the Sanctum (the interactive pentacle and ritual controls). Shared standard: 5-ft. squares; every required control individually identified and ground-accessible unless approved otherwise; no required flight, swimming or special tools; temporary hazards with defined footprints and expiry, separate from permanent architecture; at least one usable retreat route; normal light and cover; essential counter information always discoverable; decorative effects never deal damage unless defined. Arena sizes in the boss notes are candidates, not coordinates.
@@ -199,3 +201,97 @@ Map requirements are mechanical dependencies: Spirit (clear celestial markers, r
 6. Freeze the mechanical baseline.
 
 **Freeze checklist:** corrections approved; monster cards and attack tables agree; all 22 signature packages validated; all five relic lifecycles reconciled; manuscript rewards and caps verified; Eldrivar and Solstice integrated; CR schedules and Destroy Undead final; advancement approved; representative combat tests done; remaining balance findings resolved; environmental map requirements consolidated. Then village and district maps. Tactical artwork continues in parallel.
+
+## Monsters group plan (M804–M850)
+
+Approved work plan (owner-approved planning recommendation 2026-12-12). These decisions approve the plan and the method; each item's actual verification is tracked separately in the status column, and nothing below changes a stat block yet. The Monsters group completes, validates and freezes the 22 existing profiles; it does not redesign them.
+
+**Order of work.** Review plan (M804–M808) → creature and reward review (M809–M818, resolving source inconsistencies before any CR arithmetic) → CR method (M819–M829) → calculate all 720 CR variants (M830–M836) → Destroy Undead (M837–M840) → encounter difficulty (M841–M844) → representative combat tests (M845–M849) → mechanical freeze (M850).
+
+### A — Scope and authority (M804–M808)
+
+- **M804 Scope.** Keep the lore, encounter identities, creature types, environmental victory routes and signature concepts. Any mechanical change needs a documented finding and owner approval.
+- **M805 Source precedence.** Approved M-series decisions → individual creature notes and the two boss stat blocks → Signature Powers notes → element scaling notes → this audit (corrections, validation, CR method) → [[Monster Roster]] → [[District Creature Roster]] → area-events notes → cards and bestiaries. Derived cards never define different statistics.
+- **M806 Roster frozen.** Spirit MON-01–03 and MON-04 Astravex; Air MON-05–07 and MON-08 Vaeloria; Fire MON-09–11 and MON-12 Ignarok; Earth MON-13–15 and MON-16 Gildrath; Water MON-17–19 and MON-20 Crysalith; MON-21 the Forsaken Claus; MON-22 Morvanna. Palace manifestations reuse existing profiles; Eldrivar and Solstice stay NPCs.
+- **M807 Earlier decisions kept.** M746–M803 stand; corrected melee modifiers, Water arithmetic, creature types, encounter locking, advancement and transformed-relic charges are not reopened without a new specific discrepancy. New findings start at F015; F011 stays open until CR is calculated and validated.
+- **M808 Validation record.** Each of the 22 notes gets the same record: identity (MON ID, size, type), scaling (HP, AC, proficiency, attacks, saves, damage), defenses, movement, actions and Multiattack, signatures and unlock levels, countermeasures (action, check, range, eligibility), persistence (expiry, retreat, source defeat, cleanup), environmental interaction, rewards (XP and unique rewards), CR schedule and status, findings.
+
+### B — Creature and reward review (M809–M818)
+
+- **M809 Spirit** (first): Hollow Spirit fear duration, Lantern of Lost Courage and undead eligibility; Fallen Star Sentinel delayed constellation line, cancellation and celestial type; Wraith of Despair healing reduction and exactly-once restoration; Astravex braziers, phases, fear, healing and environmental victory. Keep the Library compositions and L01–L77.
+- **M810 Air:** Screaming Caroller reaction denial and Countermelody; Frostwind Specter forced movement, legal destinations and anchors; Weeping Harpy incapacitation, hearing and Answer the Lament; Vaeloria's four restoration movements, Unity and flight-related counters; check incapacitation, reaction denial and forced movement together.
+- **M811 Fire:** Ember Imp immediate and delayed fire, ember mark, Hearth Scuttle; Molten Toy Soldier march, attack replacement, heated starting square; Wrath Elemental available versus committed charges, Hearthburst timing and cancellation; Ignarok delayed areas, concentration, vents and Sanctuary Hearth; heated terrain must not chain or create extra charges.
+- **M812 Earth:** Gift Mimic reveal, grapple, escape DC, follow-up pull; Corrupted Nutcracker Inventory Mark and delayed crushing; Avarice Golem confiscation, temporary ownership and return; Gildrath seals, temporary HP, suppression, sharing limits and restoration. Confiscation stays temporary and never duplicates or destroys possessions.
+- **M813 Water:** Frostbound Nymph directional restriction and paired companions; Frozen Heart Elemental pulse slowing and difficult terrain; Ice Revenant source-linked mark, reaction pursuit and undead eligibility; Crysalith pair healing limits, companionship counters and delayed areas. Keep speed reduction, movement cost, voluntary restriction and reaction movement distinct.
+- **M814 Morvanna** (before Santa): four wards and Primordial Convergence, level and phase gates, Bastion and Whiteout footprints, Rune of Silence, Forbidden Transposition destinations, concentration, Collapse of the First Winter, all three victory routes, unique ashes; she stays fey.
+- **M815 the Forsaken Claus** (last): five weapon passives, six signatures, suppression, purification, legendary resources, phases, relic transformations, three resolution routes, and the revised Earth-empowered Chain Strike (M749–M752); he stays humanoid and gains no compensating powers for purification.
+- **M816 Signature completeness.** Every signature states activation cost, legal targets, level and phase prerequisites, range, timing, attack or save, damage, duration, use limits, concentration, stacking, counters, cancellation and persistence. A missing field is a finding, never a DM assumption. Target 22/22 packages.
+- **M817 Derived material.** Compare level 1 and 20 cards, intermediate tables, expected damage, bestiary types, District Creature Roster, area-event references and countermeasure summaries with the source; fix the derived copy unless the source is wrong. Art never changes for a mechanical correction.
+- **M818 Rewards.** Creature XP from final CR; encounter credit once per resolved encounter; guardian progression on valid resolution and relic recovery; unique relics; manuscript discovery from a real copy or original; permanent ability increases capped at +4 combined and 20 per ability; at most two extra skill proficiencies; existing preparation, knowledge-spellcasting and Foundation Blessing rules; equipment returned exactly once; ordinary treasure only where assigned. Regular creatures grant no new increases, mastery, charges or powers unless an approved rule says so (the M780–M782 requirement).
+
+### C — CR method (M819–M829)
+
+Reference: the 2014 *Dungeon Master's Guide* monster-creation and encounter-difficulty procedures, applied as summarized here.
+
+- **M819 Three separate values.** Scaling level (highest hero level when the encounter locks), Challenge Rating (of the actual variant) and encounter difficulty (total creature XP against the party's thresholds). A level 10 creature is not automatically CR 10; a boss's three-, four- and five-hero variants can differ; CR stays fixed during its encounter.
+- **M820 Procedure.** Defensive and offensive CR calculated separately, averaged and rounded to a listed CR, with one documented convention for fractional steps and ties; both component ratings recorded.
+- **M821 Effective HP.** Resistance and immunity multipliers by expected CR (1–4: ×2 and ×2; 5–10: ×1.5 and ×2; 11–16: ×1.25 and ×1.5; 17+: ×1 and ×1.25), applied only when the defenses broadly cover ordinary adventurer damage (one elemental immunity such as the Ember Imp's does not qualify on its own, and Santa's five resistances never stack five multipliers). Record the band and reasoning; recheck if the result changes band. Effective HP never changes combat HP.
+- **M822 Effective AC.** One CR step per full two points from the expected AC. Only features actually possessed count: Magic Resistance +2; flight with ranged damage +2 under the DMG conditions; three or four proficient saves +2, five or more +4; temporary bonuses by real availability; no blanket increase for condition immunities. A high save modifier is not automatically a proficient save.
+- **M823 Legendary Resistance.** Effective HP per use: +10 (CR 1–4), +20 (5–10), +30 (11+), counting uses actually available at the locked level. Legendary action points are not Legendary Resistance. Purification or guardian-specific removal belongs to the environmental analysis, not the starting CR.
+- **M824 Three-round damage.** Average of a legal three-round sequence including action, bonus action, reaction and legendary damage within real action economy: whole-action signatures replace Multiattack, once-per-encounter powers appear once, delayed effects resolve on schedule, locked signatures add nothing, concentration never overlaps illegally. Nominal average damage; accuracy is handled separately.
+- **M825 Area targets.** Single-target attack 1 target; line, cone or ordinary area 2 targets where legal; large delayed boss eruptions 2 targets for baseline CR; stress tests use the real plausible maximum among 3–5 heroes. Damage on a hit or failed save, with no half-damage discount on top of accuracy.
+- **M826 Phase gates.** For each boss variant record the starting Phase I routine, a legal transition scenario, the chosen three-round routine with assumptions and the maximum later-phase burst for stress tests. Charges must be legally generated; later-phase signatures need an explicit HP-transition assumption.
+- **M827 Accuracy.** After damage, adjust offensive CR one step per full two points of the governing attack bonus or save DC from the expected value; for mixed routines document which dominates; never average the two.
+- **M828 Control and mobility.** Use DMG feature guidance only where a genuine equivalent exists; record campaign-specific control (frightened, incapacitated, grappled, restrained, confiscation, slowing, difficult terrain, forced movement, healing restriction, teleportation, flight) as separate measurements. No flat +1 per control effect; a tested adjustment becomes a specific finding.
+- **M829 Starting CR versus environmental difficulty.** CR comes from the intact starting variant, never discounted for expected restoration. Track separately: starting adjusted encounter XP, restoration action count, accessible controls, capability after restoration and damage taken while restoring (especially Astravex, Morvanna and Santa).
+
+### D — Calculating and publishing CR (M830–M836)
+
+- **M830 Record per variant.** MON ID, scaling level, party-size variant (regular, 3, 4 or 5), actual HP, AC, attack bonus and signature DC from the approved formulas, effective HP and AC, defensive CR, round 1–3 damage, average DPR, governing attack or DC, offensive CR, final CR, base XP, assumptions and status. Intermediate values are kept.
+- **M831–M833 Coverage.** 300 regular rows (15 profiles × 20 levels; regular CR does not vary with party size), 300 guardian rows (5 × 20 × three party sizes) and 120 boss rows (2 × 20 × three); Santa uses the revised M749–M752 Earth values.
+- **M834 Proficiency stays with scaling.** Attack bonus and save DC keep following the M760–M762 scaling formulas; calculated CR feeds XP only and is never fed back into proficiency. This is an intentional homebrew difference from static monster building.
+- **M835 Where the schedules go.** Method and status in this audit; family summaries and encounter XP in the element scaling notes; twenty-level CR and XP tables in each regular note; tables for all three party sizes in each guardian note and boss stat block; references and status in the Monster Roster; progress in the tracker. A development-only calculator may hold the full intermediate records, kept apart from app code.
+- **M836 Regression checks.** All 720 rows, with attention at levels 1, 3, 5, 7, 8, 9, 11, 13, 16, 17 and 20. Flat stretches are normal; unexpected drops or large jumps trigger review, never automatic smoothing.
+
+**CR statuses:** Provisional (the M792–M795 ranges above), Calculated (derived by this method with assumptions recorded), Validated (calculated, checked against representative tests and owner-approved). F011 closes only at Validated.
+
+### E — Turn Undead and Destroy Undead (M837–M840)
+
+- **M837** Only Hollow Spirit (MON-01), Wraith of Despair (MON-03) and Ice Revenant (MON-19) are undead; names never decide type, and Divine Smite and every other type interaction work normally.
+- **M838** Destroy Undead uses final CR against the 2014 Cleric thresholds (5–7: 1/2; 8–10: 1; 11–13: 2; 14–16: 3; 17–20: 4), never scaling level; above the threshold, normal Turning applies. No blanket immunity.
+- **M839** After calculation, compare all sixty undead variants with equal-level and mixed-level Clerics.
+- **M840** If calculated CRs fall within thresholds, nothing changes. Rejected: lowering CR without lowering threat, replacing the feature with damage, immunity to destruction, a separate destruction rating. Fallback only if calculation proves it necessary and the owner approves: explicitly designated weaker fixed-level variants of the same three profiles, assigned before the encounter with full lower-level statistics and their own CR and XP, never adjusted because a Cleric is present and never applied globally.
+
+### F — Encounter difficulty (M841–M844)
+
+- **M841** 2014 method: sum the heroes' thresholds; base XP is the creatures' total; adjusted XP applies the count multiplier (1: ×1; 2: ×1.5; 3–6: ×2; 7–10: ×2.5; 11–14: ×3; 15+: ×4) with the DMG's treatment of much weaker creatures. Adjusted XP sets difficulty; rewards use base XP. No multiplier for environmental interactions; noncombatant NPCs never count.
+- **M842** Campaign labels (introductory, standard, high threat, guardian, final boss) stay, reported beside the DMG category (below Easy, Easy, Medium, Hard, Deadly). A Deadly guardian can still be viable through its objectives, but only testing shows that.
+- **M843** Calculate every established Spirit room composition, the Air, Fire, Earth and Water candidates, the Crown reuse encounters and all seven solo bosses for three, four and five heroes; keep established compositions unless a test finds a problem; optional candidates never become mandatory.
+- **M844** Balance targets follow the six ADV presets: first guardian at 2/4/6/7/11/14, second and third 3/5/7/8/12/15, fourth and fifth 4/6/8/9/13/16, Morvanna 5/7/9/10/14/17, Santa 6/8/10/11/15/18 (Beginner, Adventurer, Experienced, Complete boss package, Veteran, Epic). Any guardian can be first, so all five must support three level 2 heroes; level 20 bosses stay supported stress tests.
+
+### G — Representative combat tests (M845–M849)
+
+- **M845 Harness.** No need to wait for map art: temporary square grids, provisional arena sizes, defined control positions, representative sheets, deterministic dice or seeded simulation, and manual tactical play where numbers can't decide. Development-only. Each test records party, level, starting resources, monster setup, layout, actions, results and findings.
+- **M846 Regulars.** All 15: basic attack and damage, every signature, every counter succeeding and (where checked) failing, durations, source incapacitation and defeat, retreat and return, Earth confiscation, Water and Air movement limits, Fire and Spirit delayed damage, undead class features. Numerical checks across levels 1–20; tactical tests at the main breakpoints.
+- **M847 Guardians.** Each of the five: three, four and five heroes at level 2 as first guardian; later beginner levels 3–4; level 5 Multiattack; level 11; level 20; combat-only, environmental-only (no damage forcing phase changes) and combined wins; failed first restoration checks with the guaranteed correction route; retreat and rest; no mastery and extensive mastery. Record actions, movement, rounds and incoming damage.
+- **M848 Bosses.** Morvanna at 5, 7, 9, 10, 14, 17 and 20 and Santa at 6, 8, 10, 11, 15, 18 and 20, each party size. Morvanna: ward severance without damage, mixed victory, concentration interruption, displacement safeguards, silence, ashes. Santa: kill, cleanse, environmental and nonlethal containment, purification-induced containment, containment then redemption, temporary suppression, the three-point legendary reduction, Fivefold Curse cancellation, and above all the revised Earth melee (all-hit with Earth and Fire empowered: 8.5 at 1–4, 21 at 5–10, 30 at 11–16, 59 at 17–20), including focused attacks, criticals and early Earth purification. Santa's damage is not reduced before the M752 validation.
+- **M849 Findings.** Measure duration, damage per round, largest single-target burst, heroes dropped, actions lost to control, restoration attempts, movement and Dashing, resources spent, counters used, legendary actions, retreat viability, rewards and cleanup. No universal three-round or no-one-falls target: the standard is that difficulty fits the encounter's purpose, legitimate strategies work and no undocumented unavoidable failure exists. Findings take IDs from F015 with targeted M corrections (arithmetic, rule compatibility, action economy, excessive burst, counter access, contradictory persistence).
+
+### H — Mechanical freeze (M850)
+
+The Monsters group closes only when: 22 profiles reviewed; 22 signature packages reviewed line by line; derived cards and bestiaries reconciled; creature and manuscript rewards validated; 300 regular, 300 guardian and 120 boss CR variants calculated and validated; CR and XP schedules published; Destroy Undead resolved; compositions and adjusted XP verified; all five guardians tested at first-guardian levels; environmental routes tested; Morvanna and Santa tests done; M752 high-level Santa damage validated; retreat, restoration and persistence tested; remaining findings resolved; F011 closed; M801–M803 map dependencies consolidated; baseline approved by the owner. The freeze is a controlled baseline, not a ban on later documented fixes.
+
+### Status
+
+| Work package | Decisions | Status |
+|---|---|---|
+| A — Scope and authority | M804–M808 | Approved; validation records not yet added to the 22 notes |
+| B — Creature and reward review | M809–M818 | Approved; not started |
+| C — CR method | M819–M829 | Approved |
+| D — CR calculation | M830–M836 | Approved; 0 / 720 calculated |
+| E — Destroy Undead | M837–M840 | Approved; waits on D |
+| F — Encounter difficulty | M841–M844 | Approved; waits on D |
+| G — Combat tests | M845–M849 | Approved; not started |
+| H — Freeze | M850 | Open |
+
+Plan record confirmed complete (owner-approved planning recommendation 2026-12-12); the group stays open until M850. Next: M808 records and the M809 Spirit review, one creature at a time starting with Hollow Spirit (MON-01), then Fallen Star Sentinel, Wraith of Despair and Astravex, CR left Provisional. The Spirit gate before Air: four records, four signature packages line by line, Spirit scaling arithmetic, derived references reconciled, reward lines inspected, findings documented and corrections approved. New findings start at F015; new correction decisions start at M851, since M804–M850 are reserved.

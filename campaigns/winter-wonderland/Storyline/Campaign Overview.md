@@ -1,10 +1,8 @@
 # Campaign Overview
 
-> Title established from the Diabolic VTT README: Winter Wonderland: A Not So Silent Night.
+> Established title: **Winter Wonderland: A Not So Silent Night** (LR01, owner-approved planning recommendation 2026-12-12). "A Not So Silent Christmas" and "The Five Seals of Christmas" are retired working titles. The eight chapters in [[Campaign Chapters]] replace the five acts below, which are kept as history. Canon: [[Campaign Lore - Canon Reference]].
 
-## Premise and five acts
-
-A Not So Silent Christmas
+## Premise and five acts (historical)
 
 Genre: Dark Christmas Fantasy, Horror, Mystery, and Adventure
 
@@ -42,7 +40,7 @@ The players should not know Santa is cursed until they successfully summon him. 
 
 The summoning ritual becomes the campaign's major plot twist rather than its conclusion.
 
-The campaign title is established as A Not So Silent Christmas. The act names, pentacle virtues, and ritual mechanics remain proposed concepts for discussion.
+The pentacle virtues and the ritual are now established (LR25, [[Final Chapters - DM Procedure]]); the act names are superseded by the eight chapters.
 
 ## Title confirmation
 
@@ -104,7 +102,7 @@ A powerful Christmas Witch has placed a curse upon Santa and banished him to an 
 
 [[The Pentacle of Christmas]]
 
-Proposed approach: rather than abandoning the traditional five elements, give each one a Christmas-themed representation and a corresponding corruption.
+Approach (established, LR25): rather than abandoning the traditional five elements, give each one a Christmas-themed representation and a corresponding corruption.
 
 | Element | Christmas virtue | Corrupted virtue |
 |---|---|---|

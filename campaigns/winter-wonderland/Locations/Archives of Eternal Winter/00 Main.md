@@ -11,6 +11,9 @@ type: location-dashboard
 ![[Library concept.png|450]]
 [[Map index|Map status]] · [[Chapters II-VIII - DM Outline|Chapter III district sequence]]
 
+## Area Events
+![[Archives of Eternal Winter - Area Events]]
+
 ## Monsters and guardian
 [[Spirit Creature Scaling|District scaling]]
 ### Hollow Spirit

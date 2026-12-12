@@ -1,10 +1,12 @@
 # The Pentacle of Christmas
 
+> Established lore (owner-approved planning recommendation 2026-12-12). The elements and virtues have no table rule of their own; see [[Emotional Resonance and Forbidden Magic]].
+
 ## The five points (established)
 
 The Pentacle of Christmas
 
-Proposed approach: rather than abandoning the traditional five elements, give each one a Christmas-themed representation and a corresponding corruption.
+Established approach (LR25): rather than abandoning the traditional five elements, give each one a Christmas-themed representation and a corresponding corruption.
 
 | Element | Christmas virtue | Corrupted virtue |
 |---|---|---|
@@ -14,7 +16,7 @@ Proposed approach: rather than abandoning the traditional five elements, give ea
 | Earth | Generosity | Greed |
 | Water | Love | Hatred |
 
-Each point represents a fundamental part of Santa's magical existence. The witch corrupted all five before banishing him.
+Each point represents a fundamental part of Santa's magical existence. The witch's curse inverts all five within him; the relics themselves stay sacred until the Awakening unites them with his corrupted presence (LR20).
 
 ## Traditional meanings
 
@@ -34,7 +36,7 @@ Earth: Stability, strength, nature, and physical existence.
 
 The significance of the pentacle
 
-Proposed campaign mechanic: the same five-pointed magical symbol is used in both summoning rituals.
+Established: the same five-pointed symbol is used in both summonings.
 
 | First summoning | Final summoning |
 |---|---|

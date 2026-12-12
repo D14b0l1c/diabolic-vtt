@@ -4,6 +4,9 @@ Existing mechanics, magic and relic notes remain authoritative.
 
 - [Ancient Knowledge Progression](Ancient%20Knowledge%20Progression.md)
 - [Research Mechanics](Research%20Mechanics.md)
+- [Magic System - Rules Reference](Magic%20System%20-%20Rules%20Reference.md)
+- [Universal Knowledge Spellcasting](Universal%20Knowledge%20Spellcasting.md)
+- [Leyline Restoration](Leyline%20Restoration.md)
 - [Manuscript Mastery](Manuscript%20Mastery.md)
 - [Relic Knowledge System](Relic%20Knowledge%20System.md)
 - [Elemental Monster Powers](Elemental%20Monster%20Powers.md)

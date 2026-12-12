@@ -10,6 +10,8 @@ visibility: dm-only
 
 **Genre:** Dark Christmas Fantasy, Horror, Mystery, and Adventure
 
+Christmas here is a fictional magical tradition shared across many realms; heroes need not come from any particular world, religion or culture. Canon: [[Campaign Lore - Canon Reference]].
+
 ## Premise
 
 Christmas is approaching, but Santa Claus has mysteriously vanished. The inhabitants of the North Pole believe he has been kidnapped, unaware that a powerful witch has cursed him and banished him to an unknown realm.
@@ -56,7 +58,7 @@ This is a lore-heavy, high-magic campaign. Halloween Haunted Mansion focuses on 
 | Feats | Listed with their manuscripts in [[Manuscript Mastery]] |
 | Library | [[Library index]] · [[Library Catalog]] · [[Library Discovery Roll]] |
 | Locations | [[Winter Wonderland Village]] · [[Village Layout]] · [[Archives of Eternal Winter]] (rooms: [[Entrance Courtyard]], [[Grand Reception]], [[Hall of Chronicles]], [[Arcane Athenaeum]], [[Bestiary Chambers]], [[Hall of Sacred Relics]], [[Eldrivar's Study]], [[Restricted Archives]], [[Celestial Vault]]; [[Library Master Floor Plan]]) · [[Hall of Silent Bells]] · [[House of the Hearth]] · [[Grand Workshop]] · [[Starlit Reindeer Barn]] · [[Sanctum of the First Star]] · [[Crown of Eternal Frost]] |
-| Magic | [[The Pentacle of Christmas]] · [[The Rite of Five Realms]] · [[Emotional Resonance and Forbidden Magic]] · [[Leystones and the Ley Line Network]] |
+| Magic | [[Magic System - Rules Reference]] · [[The Pentacle of Christmas]] · [[The Rite of Five Realms]] · [[Emotional Resonance and Forbidden Magic]] · [[Leystones and the Ley Line Network]] · [[Leyline Restoration]] |
 | Maps | [[Map index]] · [[Village and Battle Maps]] |
 | Mechanics | [[Ancient Knowledge Progression]] · [[Research Mechanics]] · [[Relic Knowledge and Mastery]] · [[Universal Knowledge Spellcasting]] · [[Elemental Monster Powers]] |
 | Monsters | [[Monster index]] · [[Monster Roster]] · [[District Creature Roster]] · [[Spirit Creature Scaling]] · [[Air Creature Scaling]] · [[Fire Creature Scaling]] · [[Earth Creature Scaling]] · [[Water Creature Scaling]] · [[The Forsaken Claus - Stat Block]] |

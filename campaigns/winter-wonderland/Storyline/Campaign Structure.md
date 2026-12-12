@@ -1,6 +1,6 @@
 # Campaign Structure
 
-Act names are proposed concepts. The overall storyline is established.
+> **Superseded** (LR03, owner-approved planning recommendation 2026-12-12): the eight chapters in [[Campaign Chapters]] are the only active structure. This five-act outline is kept as development history. Canon: [[Campaign Lore - Canon Reference]].
 
 ## Acts
 
@@ -25,10 +25,6 @@ The summoning ritual is the campaign's major plot twist rather than its conclusi
 
 ## Endings
 
-The objective isn't necessarily to kill Santa. It is to defeat him and purify the five points of the pentacle, restoring his original spirit. Possible endings depend on whether the players:
-
-- kill Santa,
-- cleanse his curse, or
-- banish him again.
+Established endings: kill, cleanse or contain (with possible later banishment to a separate sanctuary realm); see [[Final Chapters - DM Procedure]].
 
 A party that relies entirely on combat can still progress, but a party that understands the lore may discover how to save Santa rather than simply destroy him.

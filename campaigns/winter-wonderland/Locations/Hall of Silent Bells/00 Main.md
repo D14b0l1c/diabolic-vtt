@@ -11,6 +11,9 @@ type: location-dashboard
 ![[Bell hall concept.png|450]]
 [[Map index|Map status]] · [[Chapters II-VIII - DM Outline|Chapter III district sequence]]
 
+## Area Events
+![[Hall of Silent Bells - Area Events]]
+
 ## Monsters and guardian
 [[Air Creature Scaling|District scaling]]
 ### Screaming Caroller

@@ -3,7 +3,7 @@ id: before-the-first-christmas
 type: manuscript
 category: ancient-lore
 visibility: player-discoverable
-status: draft
+status: established (owner-approved planning recommendation 2026-12-12, LR37)
 manuscript_number: 3
 discovery_roll: 12
 rarity: common
@@ -13,7 +13,7 @@ author: Thalorien
 
 ![[Before the First Christmas.png|400]]
 
-> Ancient Manuscript 03 of the [[Archives of Eternal Winter]]. Full text as drafted. Status: drafted; proposed lore, not final.
+> Ancient Manuscript 03 of the [[Archives of Eternal Winter]]. Established text (LR37).
 
 Reading reward: [[Primordial Attunement]] (see [[Manuscript Mastery]]).
 
@@ -100,7 +100,7 @@ Morvanna ordered further experimentation to be restricted until the relationship
 
 Chapter V — The Palace of the First Winter
 
-Morvanna governed the northern realm from an immense fortress beyond the surrounding mountains.
+Morvanna governed the northern realm from an immense fortress raised upon a great convergence of the elemental currents, in a land whose mountains and valleys have long since changed beneath the ice.
 
 The [[Crown of Eternal Frost]]
 
@@ -155,58 +155,3 @@ He carried no army and claimed no throne.
 His name was Nicholas.
 
 This event marked the end of the primordial age and the beginning of a new chapter in the history of winter.
-
-DM-only reference
-Campaign significance
-
-This manuscript provides the heroes with valuable knowledge about the world without exposing the final plot twist.
-
-| Discovery | Gameplay significance |
-|---|---|
-| Five primordial orders | Explains the origins of elemental magic |
-| Ancient creatures | Provides background on district monsters |
-| Emotional resonance | Helps explain enemies' supernatural abilities |
-| Crown of Eternal Frost | Provides clues to Morvanna's location |
-| Elemental Severance | Potential method of weakening powerful enemies |
-| Emotional Inversion | Explains how benevolent magic can become destructive |
-| Forced Realm Displacement | Establishes the ancient origins of banishment magic |
-
-Research checks
-
-| Skill | DC | Knowledge unlocked |
-|---|---|---|
-| History | 10 | Morvanna's original reign |
-| Nature | 12 | Primordial creature origins |
-| Religion | 14 | The five ancient orders |
-| Arcana | 16 | Emotional resonance |
-| Investigation | 18 | Location clues for Morvanna's fortress |
-| Arcana | 20 | Principles of forbidden magical practices |
-
-New campaign location
-
-The Crown of Eternal Frost — Morvanna's Palace
-
-This would become an independent location outside the pentacle-shaped village.
-
-Unlike the five village districts, her domain would represent the ancient world before Christmas. Its architecture, creatures, magical wards, and environmental challenges would reflect primordial winter rather than festive Christmas traditions.
-
-It would eventually require its own original assets, including a palace exterior, entrance courtyard, elemental chambers, forbidden research vault, and throne room battle map.
-
-Manuscript development progress
-3 / 30
-10% drafted
-[[The Codex of the Five Realms]] (drafted)
-[[The Chronicles of the First Winter]] (drafted)
-Before the First Christmas (drafted)
-
-[[The Testament of the Five Virtues]]
-
-[[The Chronicles of the First Keeper]]
-
-25 additional manuscripts
-
-Next manuscript: The Testament of the Five Virtues. This will establish the creation of Santa's five sacred relics, their original purposes, how their magic is awakened, and the relationship between elemental power and emotional energy.
-
-New proposed lore: The five primordial orders, Morvanna's palace, primordial creature ancestry, and three forbidden magical practices.
-
-All artwork remains subject to the campaign's artwork requirement.

@@ -67,6 +67,21 @@ After Morvanna, Eldrivar offers a safe place to rest, with no deadline. The part
 
 **Scaling** uses the MON-21 formulas (55 + 12L / 65 + 14L / 75 + 16L), locked when Santa's initiative is rolled, not when the first relic is placed. Eldrivar, Solstice and summoned companions don't count; an unconscious hero who is still a real party member does. Party sizes outside 3–5 go to the audit.
 
+**Pre-Rite checklist (ADV37, owner-approved planning recommendation 2026-12-12).** Records the established requirements and the DM's preparation; it adds no magical gate.
+
+- Morvanna resolved
+- Her unique ashes recovered
+- All five relics accounted for
+- Party back in the Sanctum
+- An eligible recovery opportunity offered
+- Each hero's actual resources recorded
+- Eldrivar's condition and trust recorded
+- Ritual components placed correctly
+- Hero and NPC positions recorded
+- The party explicitly authorizes activation
+
+An injured or unrested party may knowingly authorize the Rite. Encounter scale locks at initiative, not when preparation starts. If Eldrivar is unavailable, the Codex and the Sanctum's ceremonial inscriptions direct the Rite ([[Chapters II-VIII - DM Outline]], ADV34). Milestones for these chapters follow [[Campaign Chapters]] (ADV15–ADV17): Morvanna and her ashes, then the Forsaken Claus, then Chapter VIII.
+
 ## Chapter VI: The Rite of Five Realms
 
 The Rite reverses the banishment and nothing else. It works because the five elemental relics are present, the ashes hold the banishment link, the Sanctum provides the architecture, the one-way binding allows inbound travel, and the relics power it, not Eldrivar's spent reserves.
@@ -171,7 +186,7 @@ The separate ritual that frees the village. It can't start while Santa is an act
 
 **Stage II, neutralize hostile resonance.** Every connection must be free of an active corrupted weapon. Purified-secured or restored relics already qualify; dormant-corrupted weapons need safe purification or elemental extraction; contained corrupted weapons need isolation; a temporary suppression never counts. **Kill:** purify dormant weapons by their pentacle procedure (DC 12, Prepared on failure, second attempt guaranteed; no charge, no combat, no HP loss), keeping points already purified. **Cleanse:** already satisfied, a real reward for redemption. **Contain:** for each remaining weapon either purify its virtue (restores the relic) or isolate and recover its elemental power (feeds the network while the corruption stays sealed), same DC 12 procedure; neither redeems Nicholas, and recovered power is never a second relic (record any sealed vessel's custody). Stage II is complete when all five connections are restored, purified or neutralized.
 
-**Stage III, rebalance the five forces.** Five check-free ceremonial contributions, one minute each, in any order, by anyone: Spirit (steady celestial resonance), Air (the original harmonic frequency), Fire (the protective warm current), Earth (the resource and structural foundation), Water (the life-sustaining current). **Leystones (optional, pending that subsystem's own approval):** each stabilized district leystone could count as its element's contribution (see [[Leyline Restoration]]); even all five don't skip Stages I, II, IV or V, prevent the Awakening or break the binding.
+**Stage III, rebalance the five forces.** Five check-free ceremonial contributions, one minute each, in any order, by anyone: Spirit (steady celestial resonance), Air (the original harmonic frequency), Fire (the protective warm current), Earth (the resource and structural foundation), Water (the life-sustaining current). **Leystones (optional, MG18–MG20):** once Stage II is complete, each stabilized district leystone automatically satisfies its element's contribution, and each remaining element takes its one-minute contribution (all five stabilized: Stage III completes at once); see [[Leyline Restoration]]. Even all five don't skip Stages I, II, IV or V, prevent the Awakening or break the binding. Record rebalanced connections separately from stabilized leystones: a party can finish with five rebalanced connections and none stabilized.
 
 **Stage IV, sever Morvanna's enchantment.** At the central severance control: DC 12 Intelligence (Arcana or Religion), Prepared on failure, second attempt guaranteed; no sacrifice or spellcasting. **Narration:** five streams of elemental light meet under the Sanctum; a sixth pattern pulls away from the original inscriptions, its dark lines reaching to the outer boundary. Eldrivar points to the ancient seal. "There. That was never part of the sacred star." As the last inscription is released, her enchantment begins to dissolve. The village stays configured as a prison until Stage V, so nobody leaves halfway.
 
@@ -211,7 +226,7 @@ Guardian victory routes stay equal for relics and progress: combat removes the t
 
 ## The Rite of Returning Stars (P17)
 
-The heroes came through Eldrivar's inward summoning, which spent his reserves for good; the restored Sanctum and five foundations now power their return. **Requires:** Santa's fate settled, the binding removed, the Sanctum restored, the five foundations balanced, Nicholas banished first if that ending was chosen, each hero's destination known and each hero's own consent; not Eldrivar's reserves, more ashes or any relic destroyed.
+The heroes came through Eldrivar's inward summoning, which spent his reserves for good; the restored Sanctum and five foundations now power their return. **Requires:** Santa's fate settled, the binding removed, the Sanctum restored, the five foundations balanced (met by completing Stage III of the Restoration, however many leystones were stabilized; a 5 / 5 leystone tracker is never required), Nicholas banished first if that ending was chosen, each hero's destination known and each hero's own consent; not Eldrivar's reserves, more ashes or any relic destroyed.
 
 **Destinations.** Record each hero's original realm and summoning connection in Chapter I; heroes needn't share a realm. Normally a hero returns to their own realm (or an established home there) through that connection; another hero's home needs a valid shared connection and agreement; unknown realms aren't automatically available; sealed places need a legal link; a deliberately dangerous destination needs an informed choice. Not unlimited teleportation; no exact coordinates needed for heroes returning to their own stories.
 
@@ -273,4 +288,4 @@ Before maps: check the actual notes, not summaries; find discrepancies, work out
 
 **Then:** owner approval of corrections, Challenge Ratings and encounter budgets, combat simulations and playtesting, the advancement schedule, freeze the mechanical baseline, then the village, district and arena maps and end-to-end validation. Tactical artwork continues in parallel.
 
-**Still open:** exact Challenge Ratings and level schedule; the 22-profile numerical reconciliation including the two findings above; unusual relic and ash spell interactions; the leystone subsystem; party-size rebasing after total defeat; map coordinates and travel distances; and a check that every approved decision is actually in the notes, including the exact E01–E25 assistance limits.
+**Still open:** exact Challenge Ratings and level schedule; the 22-profile numerical reconciliation including the two findings above; unusual high-level magic against the binding, relics and ashes beyond the standard in [[Magic System - Rules Reference]]; party-size rebasing after total defeat; map coordinates and travel distances; and a check that every approved decision is actually in the notes, including the exact E01–E25 assistance limits.

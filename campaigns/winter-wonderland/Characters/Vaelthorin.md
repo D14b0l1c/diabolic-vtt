@@ -1,8 +1,18 @@
 # Vaelthorin, the First Architect
 
-> Proposed addition, not final. Author of [[The Architects of the Sacred Star]].
+> Established (owner-approved planning recommendation 2026-12-12, LR18). Author of [[The Architects of the Sacred Star]].
 
-Vaelthorin was entrusted with designing the settlement.
+| Attribute | Canon |
+|---|---|
+| Name | Vaelthorin |
+| Title | The First Architect |
+| Role | Designer of Winter Wonderland's sacred architecture |
+| Expertise | Ley lines, elemental engineering and sacred geometry |
+| Principal manuscript | [[The Architects of the Sacred Star]] |
+| Associates | [[Nicholas]], [[Morvanna]] and [[Eldrivar]] |
+| Whereabouts | Not preserved in surviving records (open by design) |
+
+Vaelthorin turned the founders' magical principles into buildings: he designed how the five elemental foundations, the district landmarks, the Inner Star, the Outer Circle and the central Sanctum relate. His last warning was that the architecture magnifies whatever magic passes through it, good or ill. No NPC encounter, hidden sixth guardian or founder role. History: [[Campaign Lore - Canon Reference]].
 
 Chapter VIII — The Architect's Final Warning
 

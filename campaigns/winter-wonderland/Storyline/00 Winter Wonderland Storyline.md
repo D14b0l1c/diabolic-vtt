@@ -1,7 +1,9 @@
 # Winter Wonderland storyline
 
-Established chapter and act structure; drafts retain their documented status.
+The eight chapters are the only active structure (LR03); the five-act notes are superseded history.
 
+- [Campaign Lore - Canon Reference](Campaign%20Lore%20-%20Canon%20Reference.md)
+- [Campaign Overview](Campaign%20Overview.md)
 - [Campaign Structure](Campaign%20Structure.md)
 - [Campaign Chapters](Campaign%20Chapters.md)
 - [Chapter I - The Last Christmas Wish](Chapter%20I%20-%20The%20Last%20Christmas%20Wish.md)

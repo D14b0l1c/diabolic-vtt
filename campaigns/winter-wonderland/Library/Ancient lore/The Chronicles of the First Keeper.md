@@ -3,7 +3,7 @@ id: chronicles-of-the-first-keeper
 type: manuscript
 category: ancient-lore
 visibility: player-discoverable
-status: draft
+status: established (owner-approved planning recommendation 2026-12-12, LR37)
 manuscript_number: 5
 discovery_roll: 14
 rarity: common
@@ -11,7 +11,7 @@ author: Eldrivar
 ---
 # The Chronicles of the First Keeper
 
-> Ancient Manuscript 05 of the [[Archives of Eternal Winter]]. Full text as drafted. Status: drafted; proposed lore, not final.
+> Ancient Manuscript 05 of the [[Archives of Eternal Winter]]. Established text (LR37).
 
 Reading reward: [[Ancient Scholar]] (see [[Manuscript Mastery]]).
 
@@ -108,7 +108,7 @@ Chapter V — The Departure of Morvanna
 
 I watched as the Mother of Winter became increasingly distant.
 
-Her visits to the Sanctum grew less frequent. Her teachings became guarded. Eventually, she returned to her ancient palace beyond the mountains.
+Her visits to the Sanctum grew less frequent. Her teachings became guarded. Eventually, she withdrew to her ancient palace, older than our village and long hidden from it.
 
 I believed she desired solitude.
 
@@ -201,93 +201,3 @@ I shall open the boundaries between realms and call upon those who possess the c
 I do not know who will arrive.
 
 I can only hope that Christmas has not yet been forsaken.
-
-DM-only reference
-Eldrivar's knowledge boundaries
-
-It is important to establish what Eldrivar knows and what he does not know, ensuring he remains a valuable NPC without unintentionally revealing the final encounter.
-
-| Subject | Knowledge |
-|---|---|
-| Origins of Christmas | Extensive |
-| History of Morvanna | Extensive but incomplete |
-| Five sacred relics | Extensive |
-| Relic activation | Can assist with research |
-| Elemental creatures | Extensive historical knowledge |
-| Current monster abilities | Requires investigation |
-| Santa's banishment | Aware |
-| Reversing banishment | Knows the ritual |
-| Santa's curse | Unaware |
-| Morvanna's ultimate plan | Unaware |
-| Relics becoming corrupted weapons | Unaware |
-| Santa becoming the final boss | Unaware |
-
-Eldrivar's magical abilities
-
-Before summoning the heroes, Eldrivar possessed extraordinary magical abilities.
-
-| Former ability | Function | Current availability |
-|---|---|---|
-| Realmwalker | Open interdimensional gateways | Exhausted |
-| Elemental Harmony | Manipulate all five elements | Exhausted |
-| Ancient Divination | Detect magical disturbances | Exhausted |
-| Keeper's Sanctuary | Create protective magical barriers | Exhausted |
-| Sacred Restoration | Restore magical energy and vitality | Exhausted |
-| Arcane Identification | Identify magic through scholarly knowledge | Available |
-| Ancient Translation | Interpret forgotten languages | Available |
-| Scholarly Guidance | Assist heroes with magical research | Available |
-
-His loss of magic does not diminish his knowledge.
-
-NPC interaction system
-
-Eldrivar should remain available at the Sanctum throughout the campaign.
-
-Heroes can return to him to receive assistance with:
-
-| Player interaction | Potential benefit |
-|---|---|
-| Present an ancient manuscript | Translation and interpretation |
-| Describe an encountered creature | Historical information and possible weaknesses |
-| Present a sacred relic | Assistance unlocking its magical properties |
-| Report unusual magical activity | Identification of potential elemental disturbances |
-| Present an inscription | Puzzle-solving assistance |
-| Request historical knowledge | Additional campaign lore |
-| Recover Morvanna's ashes | Instructions for the final summoning ritual |
-
-Eldrivar cannot simply reveal every answer. Heroes must discover the relevant manuscripts, artifacts, and evidence before he can interpret information that lies beyond his existing knowledge.
-
-Research checks
-
-| Skill | DC | Discovery |
-|---|---|---|
-| History | 10 | Eldrivar's role in founding the Archives |
-| Religion | 12 | The Keeper's five sacred vows |
-| Arcana | 14 | His knowledge of elemental magic |
-| Investigation | 15 | Discover his personal journal |
-| Arcana | 17 | Understand his magical sacrifice |
-| History | 20 | Discover forgotten details of his apprenticeship |
-
-Manuscript development progress
-5 / 30
-16.7% drafted
-The Codex of the Five Realms (drafted)
-[[The Chronicles of the First Winter]] (drafted)
-[[Before the First Christmas]] (drafted)
-[[The Testament of the Five Virtues]] (drafted)
-The Chronicles of the First Keeper (drafted)
-
-[[The Architects of the Sacred Star]]
-
-The Forgotten Kingdoms of Winter
-
-The Legacy of Saint Nicholas
-
-22 additional manuscripts
-
-Next manuscript: The Architects of the Sacred Star.
-
-This will explain why the entire village was constructed as a pentacle, how the five buildings channel elemental magic through the roads, and how the central Sanctum connects their combined power.
-
-New proposed lore: Eldrivar's name, age, sacred vows, personal journal, and former magical abilities. His established role as the oldest elf who sacrifices his remaining magic to summon the heroes remains unchanged.
-

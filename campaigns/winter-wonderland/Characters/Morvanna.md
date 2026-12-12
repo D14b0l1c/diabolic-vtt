@@ -4,11 +4,36 @@
 
 **DM only — hidden motives and campaign secrets.**
 
-> The Christmas Witch; perceived final boss. Name and backstory proposed, artwork generated and approved. Established stats, powers and encounter (MON-22): [[Morvanna - Stat Block]]. Later lore in [[The Chronicles of the First Winter]], [[Before the First Christmas]] and [[The Testament of the Five Virtues]] expands her as co-creator of Christmas magic.
+> The Christmas Witch; perceived final boss. Name, identity and backstory established (owner-approved planning recommendation 2026-12-12, LR12–LR14); artwork approved. Established stats, powers and encounter (MON-22): [[Morvanna - Stat Block]]. Later lore in [[The Chronicles of the First Winter]], [[Before the First Christmas]] and [[The Testament of the Five Virtues]] expands her as co-creator of Christmas magic.
 
-The Christmas Witch — Morvanna, the Mother of Winter
+## Identity (LR12)
 
-Proposed character design for Winter Wonderland: A Not So Silent Night: give the witch a personal history with Santa rather than making her evil simply because she hates Christmas. Her actions should have a purpose, and her curse should be part of a much larger plan.
+| Attribute | Canon |
+|---|---|
+| Name | Morvanna |
+| Title | The Mother of Winter |
+| Creature type | Fey (as MON-22) |
+| Original role | Steward of primordial winter |
+| Later role | Co-founder of Christmas |
+| Residence | [[Crown of Eternal Frost]] |
+| Magical tradition | Primordial elements, winter enchantment and realm boundaries |
+| Former ally | [[Nicholas]] |
+| Former apprentice | [[Eldrivar]] |
+| Campaign role | Main antagonist and perceived final boss |
+
+She was never evil because she stood for winter: her first purpose was protecting the natural cycle of cold, preservation, rest and renewal. What she later did came from resentment and her own choices. Her earliest origin is open by design. History: [[Campaign Lore - Canon Reference]].
+
+## Her fall (LR13)
+
+She governed the primordial north, welcomed Nicholas and worked with him; together they forged the five relics, and their traditions became Christmas magic. Nicholas was celebrated across many realms while her part faded from popular tradition; frustration became resentment. She withdrew to the Crown, returned to the forbidden practices she had once banned, and chose to punish Nicholas and overturn what they had built. Scholars, Eldrivar above all, still kept the record of her work: she was forgotten by popular memory, not erased from history.
+
+## Her objective (LR14, DM only)
+
+She means to prove that the virtues of Christmas turn destructive when inverted, not simply to destroy the village at once. She curses Nicholas, banishes him and exploits the village's protective architecture; by letting the relics be gathered she expects the rescue to unite them with his corrupted presence, and her ashes carry the enchantment that completes the change. Her plan outlives her, but it is no infallible prophecy: heroes can investigate, find clues and overcome it through the established mechanics, and she has no unexplained omniscience or power over their choices.
+
+## Earlier design notes
+
+The original pitch was to give the witch a personal history with Santa rather than making her evil simply because she hates Christmas, so her curse is part of a larger plan. Its story is kept below; the sections above are current canon.
 
 Her origin
 
@@ -28,7 +53,7 @@ Rather than killing Santa, she cursed him and banished him there.
 
 Her true intention — DM only
 
-Morvanna deliberately cast a binding spell through the village's existing pentacle-shaped magical architecture, turning Winter Wonderland into a one-way prison. Anything can enter, but nothing can leave: walking out, outward teleportation, planar travel out and outward summoning cannot bypass it. Teleportation within the village remains possible. Inward summons remain possible, which allowed Eldrivar to bring the heroes into the Sanctum. Her responsibility for the binding must remain hidden from players; they learn only that they are trapped and must find a way out. How the binding is finally broken and whether her own domain lies inside it are unresolved. See [[Village Layout]] and [[DM Guide]].
+Morvanna deliberately cast a binding spell through the village's existing pentacle-shaped magical architecture, turning Winter Wonderland into a one-way prison. Anything can enter, but nothing can leave: walking out, outward teleportation, planar travel out and outward summoning cannot bypass it. Teleportation within the village remains possible. Inward summons remain possible, which allowed Eldrivar to bring the heroes into the Sanctum. Her responsibility for the binding must remain hidden from players; they learn only that they are trapped and must find a way out. The binding is finally broken by the Restoration of the Sacred Star ([[Final Chapters - DM Procedure]]), and her palace lies beneath the village, inside the binding (LR33). See [[Village Layout]] and [[DM Guide]].
 
 Morvanna knows that the Head Elf will eventually attempt to bring Santa back.
 
@@ -42,9 +67,7 @@ Even if Morvanna dies, her revenge survives through Santa himself.
 
 Her appearance
 
-Proposed visual characterization: an ancient, regal winter sorceress rather than a traditional witch with a pointed hat. She should look powerful, elegant, intimidating, and partially consumed by forbidden magic.
-
-16
+Visual characterization (artwork approved): an ancient, regal winter sorceress rather than a traditional witch with a pointed hat. She should look powerful, elegant, intimidating, and partially consumed by forbidden magic.
 
 Her signature features would be:
 
@@ -74,7 +97,7 @@ She laughs as her body dissolves into black snow.
 
 The heroes may interpret her words as a dying threat, only to discover their true meaning during Santa's summoning.
 
-Morvanna, the Mother of Winter, is the proposed name and backstory. The images are visual references rather than finalized original character artwork.
+Morvanna, the Mother of Winter, is the established name and backstory; her artwork is approved.
 
 ## Current design summary
 

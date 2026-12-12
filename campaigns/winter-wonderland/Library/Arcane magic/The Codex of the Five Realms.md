@@ -3,7 +3,7 @@ id: codex-of-the-five-realms
 type: manuscript
 category: arcane-magic
 visibility: player-discoverable
-status: draft
+status: established (owner-approved planning recommendation 2026-12-12, LR37)
 manuscript_number: 1
 discovery_roll: 10
 rarity: common
@@ -13,7 +13,7 @@ author: Aethrion
 
 ![[The Codex of the Five Realms.png|400]]
 
-> Ancient Manuscript 01 of the [[Archives of Eternal Winter]]. Full text as drafted. Status: drafted; proposed lore, not final.
+> Ancient Manuscript 01 of the [[Archives of Eternal Winter]]. Established text (LR37).
 
 Reading reward: [[Realmwalker]] (see [[Manuscript Mastery]]).
 
@@ -61,11 +61,7 @@ Book IV — The Calling of Heroes
 
 Summoning willing or compatible beings from other realms requires tremendous magical energy.
 
-An experienced realmwalker may substitute their own magical reserves for physical elemental relics. However, doing so risks permanently exhausting their connection to magic.
-
-This is the ritual the Head Elf performed at the beginning of the campaign.
-
-He sacrificed his remaining magical power to bring the heroes into Winter Wonderland, leaving himself unable to perform another summoning through his own abilities.
+An experienced realmwalker may substitute their own magical reserves for physical elemental relics. However, doing so risks permanently exhausting their connection to magic. It is an exceptional ceremonial rite for a master of realmwalking in the gravest need, never a common practice.
 
 Book V — Reversing a Banishment
 
@@ -102,45 +98,3 @@ The Law of Connection: A magical link must exist between the summoner and the su
 The Law of Exchange: Opening a gateway requires an expenditure of magical energy.
 
 The Law of Preservation: Passage between realms does not inherently alter the nature of the traveler.
-
-The fifth law is particularly important. It subtly establishes that a summoning ritual cannot remove an existing curse without revealing Santa's condition.
-
-DM reference — Research mechanics
-
-| Ability check | DC | Knowledge unlocked |
-|---|---|---|
-| History | 10 | Origins of realmwalking |
-| Arcana | 12 | Functions of the five elements |
-| Religion | 14 | Meaning of the sacred geometry |
-| Investigation | 15 | Connections to the village's construction |
-| Arcana | 17 | Advanced summoning principles |
-| Arcana | 20 | Limitations of interdimensional magic |
-
-Essential information required to summon Santa will remain accessible through the Head Elf regardless of failed research checks.
-
-Hidden significance
-
-The Codex is not evil, misleading, or corrupted. Its instructions are accurate.
-
-Morvanna understood these ancient laws and designed her curse around them. She knew that anyone attempting to retrieve Santa would need her remains and the five sacred relics.
-
-Her defeat, therefore, becomes another step toward completing her plan.
-
-Archives development tracker
-1 / 30
-Manuscript content drafted
-
-The Codex of the Five Realms (drafted)
-
-[[The Chronicles of the First Winter]]
-
-[[Before the First Christmas]]
-
-[[The Testament of the Five Virtues]]
-
-26 additional manuscripts
-
-Next manuscript: The Chronicles of the First Winter, which will establish the origins of Winter Wonderland, the history between Santa and Morvanna, and the creation of Christmas magic.
-
-The Codex's author, six internal books, magical laws, and research DCs are original proposed campaign lore and homebrew mechanics. Its individual book cover is still pending.
-

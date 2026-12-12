@@ -11,6 +11,9 @@ type: location-dashboard
 ![[Workshop concept.png|450]]
 [[Map index|Map status]] · [[Chapters II-VIII - DM Outline|Chapter III district sequence]]
 
+## Area Events
+![[Grand Workshop - Area Events]]
+
 ## Monsters and guardian
 [[Earth Creature Scaling|District scaling]]
 ### Gift Mimic

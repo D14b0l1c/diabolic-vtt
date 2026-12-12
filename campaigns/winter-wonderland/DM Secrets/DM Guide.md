@@ -23,11 +23,13 @@ Use [[Village and Battle Maps]], [[Library Catalog]], [[District Creature Roster
 
 ## 03 — Session Zero and Party Setup
 
-Characters may originate in any realm; race, class and background do not restrict access to manuscript learning. Agree on permitted 2014 options, starting level, equipment, party size, multiclassing and advancement before creating sheets. No fixed starting level or party-size range is established for this campaign. Do not import Halloween's starting level, clock or advancement rules.
+Characters may originate in any realm; race, class and background do not restrict access to manuscript learning. Agree on permitted 2014 options, starting level, equipment, party size, multiclassing and advancement before creating sheets. The default is a party of three to five heroes starting at level 1, with six starting-level presets in [[Campaign Chapters]] (ADV14, ADV18). Do not import Halloween's starting level, clock or advancement rules.
 
 Discuss dark fantasy, fear, manipulation, holiday themes and boundaries; agree on a way to pause or adjust scenes. Ask players why their adventurers would cooperate and what they hope to achieve. Verify ability modifiers, HP, AC, proficiencies, attacks, spell slots and inventory. Introduce the knowledge system as an additional path, not a replacement for class progression. Record approved draft balance limits before play.
 
 ## 04 — Campaign Structure and Progression
+
+> Adventure running procedures (ADV01–ADV40, owner-approved planning recommendation 2026-12-12): route, required and optional content, advancement and presets in [[Campaign Chapters]]; Session Zero in [[Chapter I - The Last Christmas Wish]]; chapter running cards, session procedures, essential-clue sources, Eldrivar fallbacks, read-aloud register and the running record in [[Chapters II-VIII - DM Outline]]; the pre-Rite checklist in [[Final Chapters - DM Procedure]]. Where this guide differs, those notes win.
 
 Follow the eight chapters in [[Campaign Chapters]] rather than the earlier five-act outline:
 
@@ -40,7 +42,7 @@ Follow the eight chapters in [[Campaign Chapters]] rather than the earlier five-
 7. A Not So Silent Night — reveal the true final encounter.
 8. The Fate of Christmas — resolve the outcome.
 
-The proposed exploration structure permits district choice rather than a prescribed sequence. Track relic recovery, individual research progress, revealed clues, completed encounters and the party's current objective separately. Do not require a successful optional research roll for an essential plot clue. There is no approved Halloween-style deadline, expedition counter or mandatory numerical advancement schedule here.
+The established exploration structure permits district choice rather than a prescribed sequence. Track relic recovery, individual research progress, revealed clues, completed encounters and the party's current objective separately. Do not require a successful optional research roll for an essential plot clue. There is no approved Halloween-style deadline, expedition counter or mandatory numerical advancement schedule here.
 
 ## 05 — Running a Session
 
@@ -60,7 +62,7 @@ The established principle is that adventurers may wield the recovered relics onl
 
 Manuscript advancement is an established feature: discovery, reading, understanding, practice and mastery. Use that note for study timing, alternative study routes and individual records. Use [[Universal Knowledge Spellcasting]] and [[Knowledge Rewards and Balancing]] for the established preparation, casting and reward limits (individual rewards are validated before the mechanical freeze). Do not award the same book twice, reset spent uses through preparation changes, or require a spellcasting class. The older research tables govern clues, not duplicate advancement rewards.
 
-Use [[Research Mechanics]] for environmental research and Library of Whispers events; its unified DC-based research rule is established (owner-approved 2026-12-10). [[Leyline Restoration]] is optional proposed content; do not make it mandatory or let it prevent the established final reveal. Do not activate unapproved mechanics merely because they appear in a note.
+Use [[Research Mechanics]] for environmental research and Library of Whispers events; its unified DC-based research rule is established (owner-approved 2026-12-10). [[Leyline Restoration]] is an established optional objective (MG01–MG20, 2026-12-12); never make it mandatory or let it prevent the established final reveal. Shared magic interactions: [[Magic System - Rules Reference]]. Do not activate unapproved mechanics merely because they appear in a note.
 
 ## 07 — Locations, Maps and Exploration
 

@@ -1,6 +1,28 @@
 # Emotional Resonance and Forbidden Magic
 
-> Proposed lore.
+> Established lore (MG21, MG22, owner-approved planning recommendation 2026-12-12). Shared magic rules: [[Magic System - Rules Reference]].
+
+## Table rule
+
+Emotional Resonance explains how elemental magic responds to the five virtues and their corrupted opposites. It grants no bonus and imposes no penalty by itself: mechanical effects come only from explicitly defined spells, creatures, relics, environmental objectives, manuscript rewards and campaign rituals. There is no virtue or corruption meter and no emotional saving throw. A hero who shows anger, grief, fear or resentment is never corrupted for it.
+
+The campaign already expresses each resonance in play:
+
+| Element | Virtue / corruption | Where it shows up |
+|---|---|---|
+| Spirit | Hope / Despair | Fear, spiritual influence, healing interception |
+| Air | Joy / Sorrow | Harmonic disruption, control, movement |
+| Fire | Warmth / Wrath | Destructive heat, elemental damage |
+| Earth | Generosity / Greed | Confiscation, resource protection, constructs |
+| Water | Love / Hatred | Healing interference, protective bonds, cold |
+
+Also in manuscript mastery tasks, relic virtue demonstrations, guardian objectives, corrupted weapon purification and the Foundation Blessings of [[Leyline Restoration]].
+
+**Virtue in action.** An act of virtue counts toward a manuscript practice task, relic mastery requirement or environmental objective only where that rule already allows it. Examples: Hope, encouraging someone facing despair; Joy, restoring fellowship or confidence; Warmth, protecting another creature from danger; Generosity, sharing useful resources or help; Love, caring for or protecting someone vulnerable. These are examples, not required personalities; a hero of any alignment, background or class can meet them through a fitting action or supervised exercise. A virtuous act never by itself grants Inspiration, restores slots or relic charges, ends conditions, stabilizes a leystone or reduces a monster's hit points. Ordinary Inspiration under the standard rules is still available; there is no separate Christmas Inspiration.
+
+**Forbidden practices in play.** The three practices below stay lore unless reached through a defined reward or ritual: Elemental Severance through specific manuscript abilities and severance procedures; Emotional Inversion through Morvanna's curse, guardian corruption and [[The Awakening]]; Forced Realm Displacement through the original banishment, the retrieval and the ending rituals. The restricted manuscripts give only their own defined rewards. Understanding the theory of emotional inversion never lets a hero corrupt a guardian, transform an arbitrary item or recreate Morvanna's village-wide enchantment.
+
+## Lore
 
 Chapter IV — The Discovery of Emotional Magic
 

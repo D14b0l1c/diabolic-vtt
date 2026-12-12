@@ -12,3 +12,6 @@ type: location-dashboard
 [[Village Layout|Established pentacle geography]] · [[Chapters II-VIII - DM Outline|Chapter II — village investigation]] · [[00 Winter Wonderland Locations|Choose a district]]
 
 Do not impose Halloween's randomized destination rolls or expedition clock.
+
+## Area Events
+![[Winter Wonderland Village - Area Events]]

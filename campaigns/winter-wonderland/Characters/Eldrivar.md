@@ -33,6 +33,25 @@ The Head Elf's identity
 
 Eldrivar is the oldest living elf in Winter Wonderland and one of the few remaining witnesses to its creation.
 
+## History (LR15, established, owner-approved planning recommendation 2026-12-12)
+
+Morvanna noticed his elemental gift when he was young and took him as her apprentice before Nicholas came; Nicholas later taught him the ethical purpose of emotional magic, so he studied under both founders. He saw Winter Wonderland founded, and the founders trusted him to keep their discoveries. He began gathering manuscripts before the village was finished, built that collection into the Archives, became the First Keeper of Christmas and in time the Head Elf. He kept Morvanna's contributions on record even after she withdrew. His loyalty is to the village and its founding virtues, not blind obedience to Nicholas, and failing to see her revenge coming does not mean he forgot her. History: [[Campaign Lore - Canon Reference]].
+
+## The summoning and its cost (LR16)
+
+He summoned the heroes with an ancient ceremonial method that substitutes his own magical reserves for the missing sacred vessels. It permanently spent the exceptional reserves needed for realmwalking and rituals on that scale, but not his training, ordinary knowledge, approved residual abilities or E-series interventions. Actual capabilities stay governed by [[Eldrivar - Character Sheet]] and [[Eldrivar Assistance and Trust]].
+
+| Subject | What he knows |
+|---|---|
+| The founding of Christmas | Extensive |
+| His history with Morvanna | Firsthand, but incomplete about her later activities |
+| The five relics | Extensive historical understanding |
+| The original banishment | Known |
+| Nicholas's curse | Unknown until legitimately discovered |
+| The ashes' hidden purpose | Unknown |
+| The weapon transformation | Unknown |
+| The binding's origin and full release | Not fully understood until enough evidence is found |
+
 ## Knowledge boundaries, abilities and NPC interaction (latest)
 
 Eldrivar's knowledge boundaries
@@ -130,16 +149,9 @@ However, he is knowledgeable, not omniscient. Certain discoveries may challenge 
 
 The Head Elf is neither deceptive nor secretly working with Morvanna. His reading of the ancient text is correct. The ritual works exactly as intended: it retrieves Santa but does not remove his curse. See [[Hidden Truths]].
 
-## To develop
-
-- History with Santa
-- Extent of his magic before and after summoning the heroes (level-20 NPC build in progress)
-
 ## Appearance approved
 
 Established as the official appearance of the Head Elf for Winter Wonderland: A Not So Silent Night.
-
-Next development task: establish his name, history with Santa, and the extent of his magical abilities before and after summoning the heroes.
 
 Unlike the witch and cursed Santa, he will serve as the campaign's primary friendly NPC and guide.
 

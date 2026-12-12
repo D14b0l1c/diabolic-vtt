@@ -121,6 +121,10 @@ His annotated research table has three columns: what the old writings establish,
 
 None of these reveals how to break the binding; each gives a justified direction. Hints: DC 10 History (relevant history), DC 12 Investigation (link an observation to a source), DC 13 Insight (reasonable versus unsupported), DC 15 Arcana (an observed magical relationship), DC 15 Religion (sacred purpose); a supported explanation needs no roll. **Reward:** the first success gives one catalog reference; later ones give interpretations only. Eldrivar confirms what the evidence supports and names what is still unknown; he is not omniscient.
 
+## Essential instruction records (ADV34, owner-approved planning recommendation 2026-12-12)
+
+Among Eldrivar's working papers is a consolidated copy of the essential ceremonial instructions: the district objectives and relic records, the reading of the five-relic resonance, the Rite's procedure, weapon purification at the pentacle and the binding restoration. If he is incapacitated or dead, these records (and the matching inscriptions in the Sanctum) keep the campaign completable. They are written guidance, not a manuscript, item or power; they grant no reward and copy none of his abilities. See [[Chapters II-VIII - DM Outline]].
+
 ## Safe base
 
 The Library's most secure room; the [[Grand Reception]] stays the main public base.
