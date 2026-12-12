@@ -27,7 +27,7 @@ Mechanical consistency audit of the 22 hostile profiles, the final chapters and 
 | F014 | Transformed relics | Medium | Unavailable relics don't recharge (M778) |
 | F015 | [[Wraith of Despair - Powers]] | Low | Resolution-order wording clarified to match the worked examples (M853) |
 | F016 | Guardian melee damage | Medium | The audit generalized Profile B to every guardian; two profiles recorded, no combat change (M867) |
-| F017 | Encounter difficulty | Medium | Calculated DMG difficulty sits well below the campaign threat labels (Spirit: 96% of variants Easy or below); open until combat tests (M846, M847, M849) show whether the CR method understates these fights or the encounters need adjustment (M875) |
+| F017 | Encounter difficulty | Medium | Calculated DMG difficulty sits well below the campaign threat labels in all five districts (2,820 variants: 98.8% Easy or below); open until combat tests (M846, M847, M849) show whether the CR method understates these fights, the encounters are too easy, or difficulty depends on party composition (M875–M879) |
 
 F011–F014 were open design requirements rather than contradictions between two current values.
 
@@ -336,6 +336,8 @@ The Monsters group closes only when: 22 profiles reviewed; 22 signature packages
 
 - **M875 Spirit encounter difficulty and F017** (owner-approved planning recommendation 2026-12-12). All 420 variants (six room compositions and Astravex, levels 1–20, three to five heroes) calculated by M841 in [[Spirit Creature Scaling]]: below Easy 308, Easy 95, Medium 16, Hard 1, Deadly 0. **F017** (Medium, encounter balance) opened: DMG difficulty sits well below the campaign threat labels; no composition, creature or label change; combat tests decide. The quarter-CR rule for the weaker-creature exception is a screening flag, not an automatic exclusion: a flagged creature still counts if it adds healing interference, fear, incapacitation, reaction denial, forced movement, confiscation or blocked controls. Later districts extend F017 instead of opening duplicates. Next finding F018.
 
+- **M876–M879 Air, Fire, Earth and Water encounter difficulty; F017 extended** (owner-approved planning recommendation 2026-12-12). Calculated as for Spirit in each scaling note, candidates unchanged and provisional: M876 Air below Easy 431, Easy 47, Medium 2, Hard 0, Deadly 0 (of 480); M877 Fire below Easy 527, Easy 70, Medium 3, Hard 0, Deadly 0 (of 600); M878 Earth below Easy 557, Easy 93, Medium 9, Hard 1, Deadly 0 (of 660); M879 Water below Easy 602, Easy 57, Medium 1, Hard 0, Deadly 0 (of 660). With Spirit, 2,820 variants: below Easy 2,425, Easy 362, Medium 31, Hard 2, Deadly 0. F017 now covers all five districts, Medium, open. Combat measurements by district: Spirit healing interference, fear, delayed constellation damage and recovery attrition; Air reaction denial (including against Anchor the Draft), incapacitation, concentration loss, forced movement, flight access and the Lament ending on damage; Fire delayed ignition, heated terrain, pressure buildup and burst damage; Earth grappling, delayed crushing, confiscation, temporary HP and higher defenses; Water restricted approach, slowing, difficult terrain, pursuit and pair-specific healing denial; every guardian by combat-only, environmental-only and combined victories. F017 resolves as one of: the calculation underestimates difficulty (keep mechanics, revisit conventions if warranted); the encounters are too easy (targeted changes proposed for owner approval); or difficulty depends on party composition (document archetypes, breakpoints and safeguards). HP, AC, damage, numbers or signature frequency are never raised just to reach a DMG label.
+
 ### Status
 
 | Work package | Decisions | Status |
@@ -345,7 +347,7 @@ The Monsters group closes only when: 22 profiles reviewed; 22 signature packages
 | C — CR method | M819–M829 | Approved |
 | D — CR calculation | M830–M836 | Calculated: 720 / 720, regression-checked (M874) |
 | E — Destroy Undead | M837–M840 | Closed (M870) |
-| F — Encounter difficulty | M841–M844 | In progress (M875 onward) |
+| F — Encounter difficulty | M841–M844 | In progress: districts 2,820 / 2,820 Calculated (M875–M879); Crown and bosses next |
 | G — Combat tests | M845–M849 | Approved; not started |
 | H — Freeze | M850 | Open |
 

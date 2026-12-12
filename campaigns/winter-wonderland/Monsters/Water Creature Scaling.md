@@ -174,3 +174,45 @@ Water completes the move from individual survival toward cooperation between com
 **Barn map standard** (for the map phase; no rooms, sizes or coordinates fixed). Required features: restorative springs or basins, water distribution works, reindeer stalls and shelters, a caretaker infirmary, open winter grounds, a sleigh preparation area, caretaker memorials, optional controlled warming, legal spots for temporary ice, several companion approaches, caretaker instructions, and explicit movement and collision boundaries. Main lanes 15–20 ft., combat lanes at least 10 ft. where practical, open engagement areas, secondary routes in mixed fights, ground-level access to essentials, routes that keep Mend the Bond, solidarity and ice clearing reachable, and at least one accessible retreat; take special care with narrow corridors and permanently blocked companion access. Track Poisoned Affection (affected, companion, source, expiry), the pulse (source, affected, reduction, expiry), Frozen Basin (source, footprint, terrain underneath, expiry), the mark (source, marked, expiry), pursuit (unlock, use, reaction) and each counter's cancellation; clear all temporary effects at the end, and keep them out of the base artwork. Guaranteed knowledge: spring records (reassurance), basin maintenance instructions (clearing ice), caretaker memorials (standing beside the marked), reindeer protection records, winter travel instructions (avoid isolation) and district diagrams; the district is fully playable without the bestiary.
 
 **Test first:** level 1 Vow crits, overlapping movement limits, reaction timing, Water as the first district, and all three counters; then the creature-specific lists in each note.
+
+## Encounter difficulty (M879, Calculated)
+
+2014 DMG encounter budget (M841), as for Spirit ([[Spirit Creature Scaling]], M875): XP from each creature's calculated Challenge Rating, the count multiplier for adjusted XP, and the per-hero thresholds times the party size. The compositions are the candidates above, unchanged and still provisional until the map; the weaker-creature flag never triggered; campaign threat labels stay (M842). Status: Calculated, pending combat validation.
+
+| Encounter | Heroes | DMG difficulty by scaling level |
+|---|---|---|
+| The Disturbed Spring | 3 | L1–20 below Easy |
+| The Disturbed Spring | 4 | L1–20 below Easy |
+| The Disturbed Spring | 5 | L1–20 below Easy |
+| The Frozen Basin | 3 | L1–20 below Easy |
+| The Frozen Basin | 4 | L1–20 below Easy |
+| The Frozen Basin | 5 | L1–20 below Easy |
+| The Forgotten Protector | 3 | L1–20 below Easy |
+| The Forgotten Protector | 4 | L1–20 below Easy |
+| The Forgotten Protector | 5 | L1–20 below Easy |
+| The Fractured Fellowship | 3 | L1 Easy; L2–20 below Easy |
+| The Fractured Fellowship | 4 | L1–20 below Easy |
+| The Fractured Fellowship | 5 | L1 Easy; L2–20 below Easy |
+| The Waters of Distrust | 3 | L1 Easy; L2–20 below Easy |
+| The Waters of Distrust | 4 | L1–20 below Easy |
+| The Waters of Distrust | 5 | L1 Easy; L2–20 below Easy |
+| The Broken Promise | 3 | L1 Easy; L2–20 below Easy |
+| The Broken Promise | 4 | L1–20 below Easy |
+| The Broken Promise | 5 | L1 Easy; L2–20 below Easy |
+| The Silent Reservoir | 3 | L1 Easy; L2–20 below Easy |
+| The Silent Reservoir | 4 | L1–20 below Easy |
+| The Silent Reservoir | 5 | L1 Easy; L2–20 below Easy |
+| The Unforgiven | 3 | L1 Easy; L2–20 below Easy |
+| The Unforgiven | 4 | L1–20 below Easy |
+| The Unforgiven | 5 | L1 Easy; L2–20 below Easy |
+| The Frozen Watch | 3 | L1 Easy; L2–20 below Easy |
+| The Frozen Watch | 4 | L1–20 below Easy |
+| The Frozen Watch | 5 | L1 Easy; L2–17 below Easy; L18 Easy; L19–20 below Easy |
+| Combined high threat | 3 | L1 Medium; L2 Easy; L3–4 below Easy; L5–7 Easy; L8 below Easy; L9–12 Easy; L13–15 below Easy; L16 Easy; L17 below Easy; L18–20 Easy |
+| Combined high threat | 4 | L1 Easy; L2–4 below Easy; L5–6 Easy; L7–8 below Easy; L9–10 Easy; L11–17 below Easy; L18 Easy; L19–20 below Easy |
+| Combined high threat | 5 | L1 Easy; L2–4 below Easy; L5–6 Easy; L7–8 below Easy; L9–10 Easy; L11–20 below Easy |
+| [[Crysalith, the Heartless]] (solo) | 3 | L1 Easy; L2–9 below Easy; L10 Easy; L11–16 below Easy; L17–20 Easy |
+| [[Crysalith, the Heartless]] (solo) | 4 | L1–3 Easy; L4–7 below Easy; L8 Easy; L9–16 below Easy; L17–20 Easy |
+| [[Crysalith, the Heartless]] (solo) | 5 | L1 Easy; L2 below Easy; L3–4 Easy; L5–6 below Easy; L7 Easy; L8–16 below Easy; L17–19 Easy; L20 below Easy |
+
+Totals: below Easy 602, Easy 57, Medium 1, Hard 0, Deadly 0 (of 660). This district shares finding **F017** in [[Consistency Audit]]: the DMG budget rates almost every encounter Easy or below; combat tests decide whether the CR method understates these fights or they are light.

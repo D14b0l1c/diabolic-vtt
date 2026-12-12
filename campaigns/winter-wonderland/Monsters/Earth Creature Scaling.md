@@ -138,3 +138,45 @@ Totals at L1 / 5 / 11 / 20 (3 / 4 / 5 heroes): Unwanted Present 14/14/28, 30/30/
 **Test first:** three level 1 heroes against one Golem and against all three; all three signatures on one hero; a hero who depends on a single weapon. Then a held focus taken; attempts on a relic, accessibility gear or a protected container; two Golems on one hero; recovery before the end; retreating with an item taken; defeating the Golem with an item held; no duplicate returns; a Mimic blocking the way to the chest; a crush competing with recovery; a party without tools; the level 5 step; Weapon Bond recall; a two-handed weapon; a charged magic item; a skilled high-level recoverer. **State checks** (for later validation, not app changes now): an eligible weapon becomes unavailable; a hero holding only a relic or protected gear can't be targeted; a successful save transfers nothing but spends the seal; a failed save lets the target choose; a second Golem can't target an already-sealed hero; recovery returns the item once; defeat after recovery creates no copy; ending the encounter returns an outstanding item; retreat and return leave the item back but the seal spent; Weapon Bond clears the state without a copy; charges stay the same; attunement isn't lost to the confiscation itself.
 
 **Summary.** Mimic: deception and lasting movement control, weak body and one signature. Nutcracker: armored frontline and delayed damage, predictable and jammable. Golem: toughness and equipment disruption, slow with a harmless signature. The main risk is stacked restrictions plus lower party damage; Earth's strength is making heroes choose which possession, ally or threat comes first, rewarding teamwork without needing every counter every fight. Next: [[Gildrath, the Hoarder]] (MON-16). Challenge Ratings Calculated in each creature note (M863–M866); playtesting pending.
+
+## Encounter difficulty (M878, Calculated)
+
+2014 DMG encounter budget (M841), as for Spirit ([[Spirit Creature Scaling]], M875): XP from each creature's calculated Challenge Rating, the count multiplier for adjusted XP, and the per-hero thresholds times the party size. The compositions are the candidates above, unchanged and still provisional until the map; the weaker-creature flag never triggered; campaign threat labels stay (M842). Status: Calculated, pending combat validation.
+
+| Encounter | Heroes | DMG difficulty by scaling level |
+|---|---|---|
+| The Unwanted Present | 3 | L1–20 below Easy |
+| The Unwanted Present | 4 | L1–20 below Easy |
+| The Unwanted Present | 5 | L1–20 below Easy |
+| The Unregistered Inventory | 3 | L1–20 below Easy |
+| The Unregistered Inventory | 4 | L1–20 below Easy |
+| The Unregistered Inventory | 5 | L1 Easy; L2–20 below Easy |
+| The Unclaimed Collection | 3 | L1–20 below Easy |
+| The Unclaimed Collection | 4 | L1–20 below Easy |
+| The Unclaimed Collection | 5 | L1–20 below Easy |
+| The Possessive Gifts | 3 | L1 Easy; L2–20 below Easy |
+| The Possessive Gifts | 4 | L1–20 below Easy |
+| The Possessive Gifts | 5 | L1 Easy; L2–20 below Easy |
+| The Greedy Assembly | 3 | L1 Easy; L2–20 below Easy |
+| The Greedy Assembly | 4 | L1 Easy; L2–20 below Easy |
+| The Greedy Assembly | 5 | L1 Easy; L2–20 below Easy |
+| The Locked Collection | 3 | L1 Easy; L2–20 below Easy |
+| The Locked Collection | 4 | L1–20 below Easy |
+| The Locked Collection | 5 | L1 Easy; L2–20 below Easy |
+| The Unfinished Production Line | 3 | L1 Medium; L2 Easy; L3–20 below Easy |
+| The Unfinished Production Line | 4 | L1 Easy; L2–20 below Easy |
+| The Unfinished Production Line | 5 | L1 Medium; L2 Easy; L3–20 below Easy |
+| The Guarded Storehouse | 3 | L1 Easy; L2–20 below Easy |
+| The Guarded Storehouse | 4 | L1–20 below Easy |
+| The Guarded Storehouse | 5 | L1 Easy; L2–20 below Easy |
+| The Hoard's Protectors | 3 | L1 Easy; L2–20 below Easy |
+| The Hoard's Protectors | 4 | L1 Easy; L2–20 below Easy |
+| The Hoard's Protectors | 5 | L1 Medium; L2 Easy; L3–17 below Easy; L18 Easy; L19–20 below Easy |
+| Combined high threat | 3 | L1 Medium; L2 Easy; L3–4 below Easy; L5–7 Easy; L8 below Easy; L9–13 Easy; L14 below Easy; L15–20 Easy |
+| Combined high threat | 4 | L1 Medium; L2 Easy; L3–4 below Easy; L5–6 Easy; L7–8 below Easy; L9–11 Easy; L12–16 below Easy; L17–18 Easy; L19–20 below Easy |
+| Combined high threat | 5 | L1 Medium; L2 Easy; L3–4 below Easy; L5–6 Easy; L7–8 below Easy; L9–11 Easy; L12–16 below Easy; L17–18 Easy; L19–20 below Easy |
+| [[Gildrath, the Hoarder]] (solo) | 3 | L1 Medium; L2 Easy; L3 below Easy; L4–11 Easy; L12–13 below Easy; L14 Easy; L15 below Easy; L16–20 Easy |
+| [[Gildrath, the Hoarder]] (solo) | 4 | L1–2 Medium; L3 Easy; L4 below Easy; L5–11 Easy; L12 below Easy; L13–14 Easy; L15–16 below Easy; L17–20 Easy |
+| [[Gildrath, the Hoarder]] (solo) | 5 | L1 Hard; L2–9 Easy; L10 below Easy; L11–12 Easy; L13–14 below Easy; L15–20 Easy |
+
+Totals: below Easy 557, Easy 93, Medium 9, Hard 1, Deadly 0 (of 660). This district shares finding **F017** in [[Consistency Audit]]: the DMG budget rates almost every encounter Easy or below; combat tests decide whether the CR method understates these fights or they are light.

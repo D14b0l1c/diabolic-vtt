@@ -125,3 +125,36 @@ Introduce each signature on its own where possible; combine them without removin
 **Test first:** three level 1 heroes against the combined fight; the level 5 Multiattack step; reaction denial then the push; two harpies against a small party; Lament then area damage timing; pushes near drops; concentration-heavy parties against the Lament. Then cold-focused parties against Specters, melee parties against flyers, and hearing and silence rules.
 
 **Decisions.** M114 keep all three Air formulas. M115 keep the reaction denial and anchor interaction. M116 keep damage ending the Lament when other Air creatures hit its target. M117 adopt these safeguards and test priorities. M118 all Air compositions stay provisional until the map. The main Air risk is combined control, not HP or damage, and that should guide the Hall of Silent Bells rooms.
+
+## Encounter difficulty (M876, Calculated)
+
+2014 DMG encounter budget (M841), as for Spirit ([[Spirit Creature Scaling]], M875): XP from each creature's calculated Challenge Rating, the count multiplier for adjusted XP, and the per-hero thresholds times the party size. The compositions are the candidates above, unchanged and still provisional until the map; the weaker-creature flag never triggered; campaign threat labels stay (M842). Status: Calculated, pending combat validation.
+
+| Encounter | Heroes | DMG difficulty by scaling level |
+|---|---|---|
+| The Broken Carol | 3 | L1–20 below Easy |
+| The Broken Carol | 4 | L1–20 below Easy |
+| The Broken Carol | 5 | L1–20 below Easy |
+| The Wandering Wind | 3 | L1–20 below Easy |
+| The Wandering Wind | 4 | L1–20 below Easy |
+| The Wandering Wind | 5 | L1–20 below Easy |
+| The Unanswered Messenger | 3 | L1–20 below Easy |
+| The Unanswered Messenger | 4 | L1–20 below Easy |
+| The Unanswered Messenger | 5 | L1–20 below Easy |
+| The Lost Procession | 3 | L1 Easy; L2–20 below Easy |
+| The Lost Procession | 4 | L1–20 below Easy |
+| The Lost Procession | 5 | L1 Easy; L2–20 below Easy |
+| The Unanswered Choir | 3 | L1 Easy; L2–20 below Easy |
+| The Unanswered Choir | 4 | L1–20 below Easy |
+| The Unanswered Choir | 5 | L1 Easy; L2–20 below Easy |
+| Windborne Lament | 3 | L1 Easy; L2–20 below Easy |
+| Windborne Lament | 4 | L1–20 below Easy |
+| Windborne Lament | 5 | L1 Easy; L2–20 below Easy |
+| Combined high-threat | 3 | L1 Medium; L2 Easy; L3–4 below Easy; L5–7 Easy; L8 below Easy; L9–11 Easy; L12–15 below Easy; L16 Easy; L17–18 below Easy; L19 Easy; L20 below Easy |
+| Combined high-threat | 4 | L1 Easy; L2–4 below Easy; L5–6 Easy; L7–8 below Easy; L9–10 Easy; L11–20 below Easy |
+| Combined high-threat | 5 | L1 Easy; L2–4 below Easy; L5–6 Easy; L7–8 below Easy; L9–10 Easy; L11–20 below Easy |
+| [[Vaeloria, the Silent Song]] (solo) | 3 | L1–2 Easy; L3–6 below Easy; L7 Easy; L8–9 below Easy; L10 Easy; L11–13 below Easy; L14 Easy; L15–16 below Easy; L17–20 Easy |
+| [[Vaeloria, the Silent Song]] (solo) | 4 | L1 Medium; L2 Easy; L3–4 below Easy; L5 Easy; L6–7 below Easy; L8 Easy; L9–16 below Easy; L17–20 Easy |
+| [[Vaeloria, the Silent Song]] (solo) | 5 | L1 Easy; L2 below Easy; L3 Easy; L4–6 below Easy; L7–8 Easy; L9–16 below Easy; L17–18 Easy; L19–20 below Easy |
+
+Totals: below Easy 431, Easy 47, Medium 2, Hard 0, Deadly 0 (of 480). This district shares finding **F017** in [[Consistency Audit]]: the DMG budget rates almost every encounter Easy or below; combat tests decide whether the CR method understates these fights or they are light.
