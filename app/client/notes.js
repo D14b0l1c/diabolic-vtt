@@ -60,7 +60,7 @@ const sameUrl = (a, b) => { try { return decodeURI(a) === decodeURI(b); } catch 
 // the notes this screen can open: the DM's reference notes, monster pages and lair notes
 function openableNotes() {
   if (typeof catalog === "undefined" || !catalog || (typeof isDM === "function" && !isDM())) return [];
-  return [...(catalog.notes || []), ...(catalog.monsters || []).map(m => ({ name: m.name, url: m.note })), ...(catalog.maps || []).map(m => ({ name: m.name, url: m.note }))].filter(n => n.url);
+  return [...(catalog.notes || []), ...(catalog.monsters || []).map(m => ({ name: m.name, url: m.note })), ...(catalog.maps || []).map(m => ({ name: m.title || m.name, url: m.note }))].filter(n => n.url);
 }
 // where a [[wikilink]] leads when it names a note this screen can open; null otherwise. A link with a folder path
 // ([[DM Secrets/DM Guide]]) goes to the note at that path when there is one, otherwise to a note of that name, as before.

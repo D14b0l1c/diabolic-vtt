@@ -39,7 +39,7 @@ function renderSheets() {
     d.dataset.kind = SheetRoles.role(s); // the DM's Players / NPCs / Monsters buttons (character-filter.js); a companion is an NPC
     const pct = Math.max(0, Math.min(100, 100 * s.hp / s.hpMax));
     d.innerHTML = `<b></b> <small></small><div class="bar"><i style="width:${pct}%"></i></div>
-      <div class="roomrow">${hero ? `Room <select>${catalog.maps.map(m => `<option value="${esc(m.url)}">${esc(m.name)}</option>`).join("")}</select>
+      <div class="roomrow">${hero ? `Room <select>${catalog.maps.map(m => `<option value="${esc(m.url)}">${esc(m.title || m.name)}</option>`).join("")}</select>
       <button class="mini go" title="Show me the room this hero is in">Go to room</button><button class="mini place" title="Put this hero's token in the middle of their room">Place token</button>`
       : `<span class="role-note"></span><button class="mini place" title="Put this character's token on the map you are viewing${SheetRoles.tokenFor(s).hidden ? " (hidden from the players)" : ""}">Place token here</button>`}<button class="mini danger del">Delete</button></div>`;
     d.querySelector("b").textContent = s.name;

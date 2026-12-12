@@ -6,7 +6,7 @@
 const PlayerJournal = (() => {
   let open = false; // the player's fold, kept across redraws
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = String(text); return e; };
-  const mapName = url => ((catalog.maps || []).find(m => m.url === url) || {}).name || "A room";
+  const mapName = url => { const m = (catalog.maps || []).find(m => m.url === url) || {}; return m.title || m.name || "A room"; };
   function render() {
     const dmLink = $("#thisRoomNotes"); if (dmLink) dmLink.hidden = !isDM();
     const box = $("#playerJournal"); if (!box) return;

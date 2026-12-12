@@ -6,7 +6,8 @@
   // the heroes a player answers for: the ones they own, plus the one they chose to play (the honour system lets them pick any)
   const mine = (sheets, name, playingId) => (sheets || []).filter(s => isHero(s) && ((!!name && s.owner === name) || (!!playingId && s.id === playingId)));
   const owned = (sheets, name) => mine(sheets, name, null);
-  const roomName = (maps, url, otherwise) => ((maps || []).find(m => m.url === url) || {}).name || otherwise || "another room";
+  // a room by the name its screen is shown: title where the server gives one (a player's Devil's Die lair, without its number)
+  const roomName = (maps, url, otherwise) => { const m = (maps || []).find(m => m.url === url) || {}; return m.title || m.name || otherwise || "another room"; };
 
   // whose turn it is in every room that has an initiative order
   function turns(state) {

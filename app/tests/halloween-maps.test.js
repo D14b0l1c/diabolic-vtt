@@ -12,6 +12,7 @@ const path = require("node:path");
 const Configuration = require("../engine/map-configuration.js");
 const Movement = require("../engine/movement.js");
 const Terrain = require("../engine/terrain.js");
+const { byLairName } = require("./halloween-lairs.js");
 
 const content = path.join(__dirname, "..", "..", "campaigns", "halloween-haunted-mansion");
 const source = fs.readFileSync(path.join(__dirname, "..", "server.js"), "utf8");
@@ -71,7 +72,8 @@ function essenceLine(note) {
   if (!m) return null;
   return { c1: +m[1], c2: +(m[2] || m[1]), r1: +m[3], r2: +(m[4] || m[3]), hidden: /behind a hidden door/i.test(m[5]) };
 }
-const PINNED = {
+// keyed by the lair's title; byLairName gives each row the note's name as the campaign numbers it now
+const PINNED = byLairName({
   "01 Vampire Lair": { size: [34, 34], ambient: "dark", windows: 0, arrive: [[17, 19], [27, 34]], essence: [[4, 7], [4, 10]], behindHidden: true,
     terrain: [{ label: /Blood Waltz/, at: [18, 6] }],
     doors: [D([17, 19], [34, 34], "sealed", "closed"), D([16, 20], [1, 2], "sealed", "closed"), D([1, 2], [18, 20], "sealed", "closed"), D([34, 34], [18, 20], "sealed", "closed"),
@@ -120,7 +122,7 @@ const PINNED = {
     doors: [D([10, 12], [4, 5], "sealed", "open")] },
   "20 Pumpkin-Headed Monster Patch": { size: [21, 21], ambient: "dim", arrive: [[11, 13], [19, 20]], essence: [[15, 17], [14, 16]],
     doors: [D([10, 12], [20, 21], "sealed", "open"), D([13, 14], [1, 3], "sealed", "closed")] }
-};
+});
 const ROOMS = { "00 Start": fileFacts("00 Start") };
 for (const name of Object.keys(PINNED)) {
   const note = fs.readFileSync(path.join(content, "Lairs", name + ".md"), "utf8");

@@ -929,12 +929,18 @@ function playerSheets(sight) {
   return out;
 }
 // The campaign catalog as a screen may have it. The Devil's Die table (which door leads to which lair and monster) is the DM's:
-// players learn a door's lair when the die is rolled (playerExpedition) and never the monster behind it.
+// players learn a door's lair when the die is rolled (playerExpedition) and never the monster behind it. A lair's note is
+// numbered by its door (door 4 is "04 <title>"), so a player's room list shows such a lair by title only, without the
+// number, and those lairs keep their places in the list but in the order of their titles, so the order tells nothing
+// either. name and url stay as they are (rooms, visits and room scenes are keyed by them). Without a door table (a
+// campaign with no Devil's Die) the list is the DM's.
 function catalogFor(c) {
   const cat = catalog();
   if (c && c.dm) return cat;
-  const { doors, ...rest } = cat;
-  return rest;
+  const { doors, ...rest } = cat, lairs = new Set(doors.map(d => d.lair)), isLair = m => !m.custom && lairs.has(m.name);
+  const titled = rest.maps.filter(isLair).map(m => ({ ...m, title: m.name.replace(/^\d+\s+/, "") })).sort((x, y) => x.title.localeCompare(y.title));
+  let next = 0;
+  return { ...rest, maps: rest.maps.map(m => isLair(m) ? titled[next++] : m) };
 }
 function broadcastCatalog() { for (const c of clients) send(c, { type: "catalog", catalog: catalogFor(c) }); }
 // ----- runtime vision: a player's screen is sent only the tokens its hero can see (engine/vision-runtime.js) -----

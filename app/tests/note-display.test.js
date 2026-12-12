@@ -14,14 +14,17 @@ const campText = f => fs.readFileSync(path.join(camp, f), "utf8");
 const server = fs.readFileSync(path.join(__dirname, "../server.js"), "utf8");
 const Scaling = require("../client/scaling.js");
 const scenes = JSON.parse(campText("content/room-scenes.json")).rooms;
+// lairs by title: their file numbers follow the Devil's Die (halloween-lairs.js)
+const { lairName, lairNote } = require("./halloween-lairs.js");
+const CRYPT = lairName("Skeleton Bone Crypt"), REAPER = lairName("Grim Reaper Crossroad");
 
 const NOTE_API = "({ esc, stripFront, normNote, section, sections, noteIntro, inline, md, sceneStages, noteLink, menuNotes, contentUrl, safeHref })";
 // notes.js as the DM's browser has it: a catalog of notes it can open
 const dmCatalog = {
   notes: [{ group: "Story & rules", name: "Storyline", url: "/content/Story%20&%20Rules/Storyline.md" },
     { group: "Guides", name: "Dungeon Master's Guide", url: "/content/Dungeon%20Master's%20Guide.md" }],
-  monsters: [{ name: "Skeleton", note: "/content/Monsters/Skeleton.md", lair: "/content/Lairs/07%20Skeleton%20Bone%20Crypt.md" }],
-  maps: [{ name: "07 Skeleton Bone Crypt", url: "/map7", note: "/content/Lairs/07%20Skeleton%20Bone%20Crypt.md" }]
+  monsters: [{ name: "Skeleton", note: "/content/Monsters/Skeleton.md", lair: lairNote(CRYPT) }],
+  maps: [{ name: CRYPT, url: "/map7", note: lairNote(CRYPT) }]
 };
 const notes = vm.runInNewContext(client("notes.js") + "\n" + NOTE_API, { catalog: dmCatalog, isDM: () => true });
 // the same script where there is nothing to open (no catalog)
@@ -114,7 +117,7 @@ test("a wikilink is clickable when it names a note the app can open, plain text 
 });
 
 test("the lines above a note's first section are kept", () => {
-  const lair = campText("Lairs/07 Skeleton Bone Crypt.md");
+  const lair = campText(`Lairs/${CRYPT}.md`);
   const intro = notes.noteIntro(lair);
   assert.match(intro, /^\*\*Monster:\*\* \[\[Skeleton\]\] · \*\*Essence:\*\* Essence of Undeath/);
   assert.ok(!/^# /m.test(intro) && !/Scene/.test(intro));
@@ -135,12 +138,12 @@ test("a section ends at the next heading of the same or a higher level", () => {
 
 test("the callers of section() get their own section from the real notes", () => {
   // monster card: "Lair encounter setup" stops before "Repeat visits"
-  const setup = notes.section(campText("Lairs/07 Skeleton Bone Crypt.md"), "Encounter setup");
+  const setup = notes.section(campText(`Lairs/${CRYPT}.md`), "Encounter setup");
   assert.match(setup, /Each group rolls D6/);
   assert.match(setup, /Skull choir/);
   assert.ok(!/Repeat visits|Bone Lock/.test(setup), setup);
   // a lair whose setup has its own sub-headings keeps them
-  const vampire = notes.section(campText("Lairs/01 Vampire Lair.md"), "Encounter setup");
+  const vampire = notes.section(campText(`Lairs/${lairName("Vampire Lair")}.md`), "Encounter setup");
   assert.ok(vampire.trim().length > 0);
   assert.ok(!/^## /m.test(vampire));
   // clue tracker: exactly the five milestone rows, without relying on a row limit
@@ -165,7 +168,7 @@ test("front matter and sections survive Windows line endings", () => {
   assert.equal(notes.stripFront("﻿---\r\na: 1\r\n---\r\nbody"), "body");
   assert.equal(notes.stripFront("---\na: 1\n---"), "");
   // a real note, both ways
-  const real = campText("Lairs/07 Skeleton Bone Crypt.md").replace(/\r\n/g, "\n");
+  const real = campText(`Lairs/${CRYPT}.md`).replace(/\r\n/g, "\n");
   assert.equal(notes.md(real.replace(/\n/g, "\r\n")), notes.md(real));
   assert.ok(!notes.md(real).includes("campaign:"));
 });
@@ -179,7 +182,7 @@ async function roomNotes(file, state = {}) {
     $: sel => el(sel), document: { addEventListener() {}, querySelectorAll: () => [] },
     localStorage: { getItem: () => null, setItem() {} },
     state: { campaign: {}, ...state }, isDM: () => true,
-    catalog: { ...dmCatalog, maps: [{ name, url: "/map", note }], monsters: [{ name: "Skeleton", note: "/content/Monsters/Skeleton.md", lair: "/content/Lairs/07%20Skeleton%20Bone%20Crypt.md" }] },
+    catalog: { ...dmCatalog, maps: [{ name, url: "/map", note }], monsters: [{ name: "Skeleton", note: "/content/Monsters/Skeleton.md", lair: lairNote(CRYPT) }] },
     fetch: async url => ({ ok: true, text: async () => campText(decodeURI(url.replace(/^\/content\//, ""))) })
   });
   vm.runInContext(client("notes.js") + "\n" + client("story.js"), context);
@@ -188,8 +191,8 @@ async function roomNotes(file, state = {}) {
 }
 const stageTitles = html => [...html.matchAll(/<details class="stage" data-key="([^"]*)"/g)].map(m => m[1]);
 
-test("a Scene without sub-headings is split into one stage per named bullet, read-aloud first (lair 07)", async () => {
-  const html = await roomNotes("Lairs/07 Skeleton Bone Crypt.md");
+test("a Scene without sub-headings is split into one stage per named bullet, read-aloud first (the Skeleton lair)", async () => {
+  const html = await roomNotes(`Lairs/${CRYPT}.md`);
   const scene = stageTitles(html).filter(k => k.startsWith("Scene"));
   assert.deepEqual(scene, ["Read aloud", "Puzzle / counterplay", "Fight", "Essence", "Clue", "Exit"].map(t => "Scene — DM runbook / " + t));
   // the read-aloud stage holds the whole quote: the read-aloud text, then the gentler line set apart
@@ -214,7 +217,7 @@ test("every lair without sub-headings gets several Scene stages; lairs with them
     const html = await roomNotes("Lairs/" + f), scene = stageTitles(html).filter(k => /^Scene/.test(k));
     assert.ok(scene.length >= 4, `${f}: ${scene.length} Scene stages`);
     assert.equal(new Set(stageTitles(html)).size, stageTitles(html).length, f + ": stage keys are unique");
-    if (/^(00|01) /.test(f)) assert.ok(scene.length >= 7 && !scene.some(k => k.endsWith(" / Read aloud")), f + " keeps its own sub-heading stages");
+    if (/^\d\d (Start|Vampire Lair)\.md$/.test(f)) assert.ok(scene.length >= 7 && !scene.some(k => k.endsWith(" / Read aloud")), f + " keeps its own sub-heading stages");
     else assert.ok(scene.some(k => k.endsWith(" / Read aloud")), f + " has a read-aloud stage");
     assert.ok(count(html, /class="readaloud"/g) >= 1, f + " highlights its read-aloud text");
   }
@@ -299,8 +302,8 @@ test("00 Start: the hub's scene, which has no rolls and no monster, renders as a
   assert.ok(!box.children.some(e => e.tag === "button"));
 });
 
-test("room 18: the summary is a list with its labelled parts, DCs, dice and HP worked out for the current level", () => {
-  const room = "18 Grim Reaper Crossroad", scene = { ...scenes[room], title: "Grim Reaper Crossroad" };
+test("the Grim Reaper room: the summary is a list with its labelled parts, DCs, dice and HP worked out for the current level", () => {
+  const room = REAPER, scene = { ...scenes[room], title: "Grim Reaper Crossroad" };
   const { box, renderRoomScene, sceneParts } = sceneApi({ roomScene: () => scene });
   const map = { name: room, note: "/content/Lairs/18.md" };
   renderRoomScene(map, 5);
@@ -360,7 +363,7 @@ test("level formulas resolve with the campaign's scaling helper; text that is no
 });
 
 test("the scaled DC of a room comes from its own monster's profile", () => {
-  const map = { name: "18 Grim Reaper Crossroad", note: "/content/Lairs/18.md" };
+  const map = { name: REAPER, note: "/content/Lairs/18.md" };
   assert.equal(sceneApi().sceneScaledDC(map, 6), Scaling.build(null, 6).dc);
   const profCache = { "Grim Reaper": { scaling: { dc: { base: 12, levelDivisor: 2 } } } };
   assert.equal(sceneApi({ profCache }).sceneScaledDC(map, 6), 15);
@@ -392,12 +395,12 @@ test("the checks under * are offered in every room, also one with no checks of i
   let room = "/hall";
   const rows = vm.runInNewContext(src.slice(src.indexOf("function roomCheckRows()"), src.indexOf("function roomCheckLevel()")) + "\nroomCheckRows", {
     roomCheckPack: pack, viewMap: () => room,
-    catalog: { maps: [{ name: "00 Start", url: "/hall" }, { name: "07 Skeleton Bone Crypt", url: "/crypt" }] }
+    catalog: { maps: [{ name: "00 Start", url: "/hall" }, { name: CRYPT, url: "/crypt" }] }
   });
   assert.ok(!Object.hasOwn(pack.rooms, "00 Start"), "the hall has no rows of its own");
   assert.deepEqual([...rows().map(r => r.label)], ["Bottle the Essence"]);
   room = "/crypt";
-  const own = pack.rooms["07 Skeleton Bone Crypt"].map(r => r.label);
+  const own = pack.rooms[CRYPT].map(r => r.label);
   assert.ok(own.length > 0);
   assert.deepEqual([...rows().map(r => r.label)], [...own, "Bottle the Essence"]);
   room = "/nowhere";
