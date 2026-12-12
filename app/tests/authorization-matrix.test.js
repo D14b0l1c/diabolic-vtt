@@ -129,7 +129,7 @@ const content = (path, who, mode = "protected", dm = false) => {
   const r = Authz.contentAccess({ mode, path, principal: who, dm, facts: FACTS }); return r.ok ? 200 : r.status;
 };
 const E = s => "/content/Handouts/images/Essences/" + encodeURIComponent(s);
-// path, then: protected nobody, protected player, protected DM, trusted player (or nobody), trusted with the DM's pass
+// path, then: protected nobody, protected player, protected DM, trusted player (or nobody), trusted with the DM's content key
 const CONTENT_MATRIX = [
   // what players need
   ["/content/Player%20Guide/Player's%20Guide.md", 401, 200, 200, 200, 200],

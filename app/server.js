@@ -985,21 +985,20 @@ function contentFacts() {
   return { rooms, creatures: new Set(discoveredLists().creatures),
     awarded: new Set((Array.isArray(state.campaign.essenceLedger) ? state.campaign.essenceLedger : []).map(e => String(e && e.type || "").toLowerCase()).filter(Boolean)) };
 }
-// ----- the DM's pass for campaign files in trusted-table mode -----
-// Trusted-table mode has no sign-in, so a screen accepted as the DM on its event stream is given an HttpOnly, SameSite=Strict
-// cookie holding this game's pass: a random value made when the server starts or switches games, and again when the game's DM
-// key is replaced. Campaign files that are the DM's are served in trusted-table mode only with it; role=dm in an address is
-// not a pass. A player's screen in the same browser as the DM's shares the cookie (the honor system: use another browser
-// profile). Protected mode never uses it: the DM's signed-in session is the pass there.
-const DM_PASS_COOKIE = "dvtt_dm";
-let dmPass = crypto.randomBytes(32).toString("hex");
-function newDmPass() { dmPass = crypto.randomBytes(32).toString("hex"); }
-function dmPassCookie() { return `${DM_PASS_COOKIE}=${dmPass}; Path=/; HttpOnly; SameSite=Strict${process.env.AUTH_COOKIE_SECURE === "1" ? "; Secure" : ""}`; }
-function hasDmPass(req) {
-  const m = String((req.headers && req.headers.cookie) || "").match(new RegExp("(?:^|;\\s*)" + DM_PASS_COOKIE + "=([0-9a-f]{64})(?:;|$)"));
-  if (!m) return false;
+// ----- the DM's content key for campaign files in trusted-table mode -----
+// Trusted-table mode has no sign-in, so the DM's screen is told this game's content key in its hello (you.contentKey), and only
+// the DM's screen: never a player's. The DM's page keeps it for that tab alone, in memory, and adds it to every campaign file
+// address it builds (client/content-key.js: ?ck=<key>); the DM's campaign files are served in trusted-table mode only with it.
+// It is a random value made when the server starts or switches games, and again when the game's DM key is replaced, so an
+// old key stops working. Nothing about it is in a cookie, so a player's tab in the same browser as the DM's is a player.
+// role=dm in an address and the old x-role headers are not a key. Protected mode never uses it: the DM's session is the key.
+let dmContentKey = crypto.randomBytes(32).toString("hex");
+function newDmContentKey() { dmContentKey = crypto.randomBytes(32).toString("hex"); }
+function hasDmContentKey(url) {
+  const given = url.searchParams.get("ck");
+  if (typeof given !== "string" || !/^[0-9a-f]{64}$/.test(given)) return false;
   const h = v => crypto.createHash("sha256").update(v).digest();
-  return crypto.timingSafeEqual(h(m[1]), h(dmPass));
+  return crypto.timingSafeEqual(h(given), h(dmContentKey));
 }
 // ----- runtime vision: a player's screen is sent only the tokens its hero can see (engine/vision-runtime.js) -----
 // Applied to a map when the DM's preference is on (state.visionEnabled), the map has a vision setup and its picture size and
@@ -4395,8 +4394,7 @@ function route(req, res, url, p) {
     // needs its join code. The root game keeps the deployment's rule (docs/dm-dashboard.md, permissions). Protected mode: the
     // signed-in session decides, so a DM's session is the DM of every game and a signed-in player needs no game code.
     if (!signedIn && url.searchParams.get("role") === "dm" && GAME_RECORD && GAME_RECORD.dmKeyHash) c.dm = dmOfGame(req, url, GAME_RECORD);
-    // trusted-table mode: the DM's screen is given this game's pass for the DM's campaign files (dmPassCookie)
-    res.writeHead(200, { "Content-Type": "text/event-stream", "Cache-Control": "no-cache", Connection: "keep-alive", ...(c.dm && !signedIn && !PROTECTED ? { "Set-Cookie": dmPassCookie() } : {}) });
+    res.writeHead(200, { "Content-Type": "text/event-stream", "Cache-Control": "no-cache", Connection: "keep-alive" });
     if (!signedIn && url.searchParams.get("role") === "dm" && !c.dm && GAME_RECORD && GAME_RECORD.layout !== "root") {
       send(c, { type: "refused", code: "DM_KEY", message: "This game takes its DM only with its DM key." });
       return res.end();
@@ -4422,7 +4420,7 @@ function route(req, res, url, p) {
     // which only this screen is told and which it sends back with its hero choice
     recordDiscoveries(); const maps = visionMaps(); explore(maps);
     const sight = sightFor(c, maps);
-    send(c, { type: "hello", you: { name: c.name, connection: c.id, dm: c.dm, ...(req.dmKeyWait ? { dmKeyWait: req.dmKeyWait } : {}) }, game: helloGame(c), catalog: catalogFor(c), state: { ...viewFor(c, sight), chat: chatHistory(c, sight) } });
+    send(c, { type: "hello", you: { name: c.name, connection: c.id, dm: c.dm, ...(req.dmKeyWait ? { dmKeyWait: req.dmKeyWait } : {}), ...(c.dm && !PROTECTED ? { contentKey: dmContentKey } : {}) }, game: helloGame(c), catalog: catalogFor(c), state: { ...viewFor(c, sight), chat: chatHistory(c, sight) } });
     clients.add(c); presence(); req.on("close", () => { clients.delete(c); presence(); }); return;
   }
   const lt = p.match(/^\/letter\/([A-Z0-9_])-(\d{1,3})\.svg$/);
@@ -4760,7 +4758,7 @@ function route(req, res, url, p) {
     const candidate=f?.toLowerCase(),blocked=privateDir.toLowerCase();
     if(!f||candidate===blocked||candidate.startsWith(blocked+path.sep)){res.writeHead(403);return res.end();}
     // which campaign files a player's screen may have: engine/authorization.js contentAccess, in both modes (a refusal is a 404)
-    const d=Authorization.contentAccess({mode:AUTH_MODE,path:url.pathname,principal:principalOf(req),dm:!PROTECTED&&hasDmPass(req),facts:contentFacts()});
+    const d=Authorization.contentAccess({mode:AUTH_MODE,path:url.pathname,principal:principalOf(req),dm:!PROTECTED&&hasDmContentKey(url),facts:contentFacts()});
     if(!d.ok){res.writeHead(d.status,{"Cache-Control":"no-store"});return res.end(d.status===404?"not found":"");}
     // a file that is not everybody's is never kept by a shared cache, and by the browser only while the page uses it
     return sendFile(res,f,{"Cache-Control":Authorization.contentNeed(url.pathname)==="player"?"private, max-age=300":"private, no-store"});
@@ -4876,7 +4874,7 @@ function restoreBackup(id) {
   const maps = visionMaps(); explore(maps);
   for (const c of clients) {
     const sight = sightFor(c, maps);
-    send(c, { type: "hello", you: { name: c.name, connection: c.id }, game: helloGame(c), catalog: catalogFor(c), state: { ...viewFor(c, sight), chat: chatHistory(c, sight) } });
+    send(c, { type: "hello", you: { name: c.name, connection: c.id, ...(c.dm && !PROTECTED ? { contentKey: dmContentKey } : {}) }, game: helloGame(c), catalog: catalogFor(c), state: { ...viewFor(c, sight), chat: chatHistory(c, sight) } });
   }
   console.log("Game restored from backup " + id + " (the game before it: " + safety.id + ").");
   return [200, { restored: id, before: safety.id, warnings }];
@@ -4998,7 +4996,7 @@ function useGame(rec) {
     adoptGame(loadState());
     throw e;
   }
-  dropVision(); exploredAt.clear(); carriedTold.clear(); newDmPass(); // the DM's file pass is the game's own
+  dropVision(); exploredAt.clear(); carriedTold.clear(); newDmContentKey(); // the DM's content key is the game's own
   if (!fs.existsSync(STATE_FILE)) save(true); // a new game is on disk from its first moment (autosave keeps it there)
   library.setActive(GAME_ID); library.touch(GAME_ID);
   for (const c of [...clients]) { retiredConnections.add(c.id); try { send(c, { type: "gameChanged", game: { id: GAME_ID, title: TITLE } }); c.res.end(); } catch {} clients.delete(c); }
@@ -5100,7 +5098,7 @@ function dashboardRoute(req, res, url, p) {
       if (!process.env.DM_PASSPHRASE || !dmKeyAccepted(req, url)) return refuse(403, "PASSPHRASE_REQUIRED", "A new DM key needs the deployment's DM passphrase.");
       if (g.layout === "root") return refuse(409, "ROOT_GAME", "The original game has no DM key: it uses the deployment's passphrase.");
       const dmKey = library.newDmKey(g.id);
-      if (g.id === GAME_ID) { GAME_RECORD = library.game(g.id); newDmPass(); } // the running game takes only the new key from now on, and the old DM's file pass ends
+      if (g.id === GAME_ID) { GAME_RECORD = library.game(g.id); newDmContentKey(); } // the running game takes only the new key from now on, and the old DM's content key ends
       return json(200, { game: GameLibrary.publicGame(g), dmKey });
     }
     if (!dmOfGame(req, url, g)) return refuse(403, "DM_KEY_REQUIRED", "Saving to the library needs this game's DM key.");

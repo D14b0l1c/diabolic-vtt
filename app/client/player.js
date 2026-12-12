@@ -72,7 +72,7 @@ function heroAttack(a, i) {
 }
 function heroPic(s, cls) {
   const t = heroTok(s), url = s.token || (t && t.url);
-  return url ? `<img class="${cls}" src="${esc(url)}" alt="">` : `<span class="${cls} mh-letter">${esc((s.name.match(/[A-Za-z0-9]/) || ["?"])[0].toUpperCase())}</span>`;
+  return url ? `<img class="${cls}" src="${esc((typeof ContentKey === "object" ? ContentKey.src(url) : url))}" alt="">` : `<span class="${cls} mh-letter">${esc((s.name.match(/[A-Za-z0-9]/) || ["?"])[0].toUpperCase())}</span>`;
 }
 const dmNames = () => new Set(users.filter(u => u.dm).map(u => u.name));
 

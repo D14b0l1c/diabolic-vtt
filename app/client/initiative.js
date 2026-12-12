@@ -39,7 +39,7 @@ function renderInit() {
     : movement+dash+(mine ? `<button data-end="${esc(mine.hero.id)}" class="next">End my turn</button>` : "");
   bar.innerHTML = `<div class="init-head"><span class="rnd">${waiting ? "Waiting for initiative rolls" : "Round " + it.round}</span>` + (hiddenTurn ? `<span class="hid-turn" title="hidden enemy">A hidden enemy acts</span>` : "") + (ctl ? `<span class="ctl">${ctl}</span>` : "") + `</div><div class="init-list" aria-label="Initiative order">` + it.order.map((o, i) => {
     const t = state.tokens.find(t => t.id === o.tokenId);
-    const img = t && !o.hidden || dm ? (t ? `<img src="${esc(t.url)}">` : "") : `<span class="unk">?</span>`;
+    const img = t && !o.hidden || dm ? (t ? `<img src="${esc((typeof ContentKey === "object" ? ContentKey.src(t.url) : t.url))}">` : "") : `<span class="unk">?</span>`;
     return `<div class="ini ${!waiting && i === it.turn ? "now" : ""} ${o.hidden ? "hid" : ""} ${o.pending ? "wait" : ""}" data-tok="${esc(o.tokenId || "")}">
       ${img}<span class="nm">${esc(o.name)}</span>
       ${dm ? `<input type="number" data-id="${o.id}" value="${o.pending ? "" : o.value}" ${o.pending ? `placeholder="…" title="Waiting for the player's roll. Type a value to set it yourself."` : ""}><button class="x" data-rm="${o.id}" title="Remove">✕</button>`

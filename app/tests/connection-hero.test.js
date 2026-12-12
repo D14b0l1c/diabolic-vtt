@@ -241,7 +241,9 @@ test("a player's screen is sent what it was sent before, and its own connection 
     assert.deepEqual([...new Set(s.messages.map(m => m.type))].sort(), ["hello", "presence", "state"]);
     for (const m of s.messages.filter(m => m.type === "presence")) for (const u of m.users) assert.deepEqual(Object.keys(u).filter(k => !["name", "dm", "playing"].includes(k)), []);
   }
-  // the DM is told its connection id the same way and nothing else new
-  assert.deepEqual(f.watcher.hello.you, { name: "Test DM", connection: f.watcher.id, dm: true });
+  // the DM is told its connection id the same way, and (trusted-table mode) the DM's content key, and nothing else new
+  const { contentKey, ...you } = f.watcher.hello.you;
+  assert.deepEqual(you, { name: "Test DM", connection: f.watcher.id, dm: true });
+  assert.match(contentKey, /^[0-9a-f]{64}$/);
   assert.deepEqual(Object.keys(f.watcher.hello), ["type", "you", "game", "catalog", "state"]);
 });
