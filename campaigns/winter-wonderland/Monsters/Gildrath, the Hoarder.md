@@ -42,7 +42,7 @@ A towering, broad, regal celestial in elaborate emerald robes over golden ceremo
 - **Condition immunities** charmed, until the **Covenant of Stewardship** is restored.
 - **Senses** darkvision 120 ft., passive Perception 12 + PB. He can't see a hero's prepared manuscripts, spell slots, magic items or private inventory; his targeting follows what he can observe.
 - **Languages** Common, Celestial, Terran, Elvish; telepathy 60 ft.
-- **Challenge** not assigned; campaign-scaled.
+- **Challenge** by scaling level, Calculated (see Challenge Rating below); scaling numbers are unchanged by it.
 
 Encounter lock and party size as for Astravex (Eldrivar and Solstice never count). No supporting creatures in his default fight; his powers already make enough demands.
 
@@ -258,4 +258,54 @@ Gildrath sits between Vaeloria and Ignarok in raw HP (same as Astravex, 11 per o
 
 **Watch closely:** his AC 15 against three level 1 heroes of about 10 HP each (50 HP; his only signature does no damage, and restoration is a real alternative); his combined high-level defenses (armor, temporary HP, Interposition); and stacked demands (two pending seals, a suppressed manuscript, a chained hero, a lane, a restricted ally and open objectives). The safeguards that must hold: short Tribute duration, player-chosen manuscript, check-free seal breaking, grappled not restrained, passable lanes, Edict never blocking ordinary healing, free countermeasures, no reactivation and guaranteed restoration. Test with parties that have read many manuscripts and parties that have read none; both are legitimate open-world paths, and knowledge should be an advantage, never a liability.
 
-**Test first:** three level 1 heroes against AC 15; a party with no prepared manuscripts; a party heavily invested in manuscript mastery; environmental victory with no material sacrifice. Then both seals resolving, one seal broken, the Reservoir removing Treasury temporary HP, Tribute on a manuscript with a permanent proficiency reward and on an active knowledge spell, Edict on the recipient of proposed relic help, Edict not blocking ordinary healing, Chains and Toll overlapping, Golden Interposition at L11+, a level 20 party against AC 19, Collapse concentration checks, retreating during suppression and with Treasury temporary HP up, and one conscious hero finishing the distribution. Keep the proposed numbers for now; no change to the other guardians or the Earth regulars. Challenge Rating pending.
+**Test first:** three level 1 heroes against AC 15; a party with no prepared manuscripts; a party heavily invested in manuscript mastery; environmental victory with no material sacrifice. Then both seals resolving, one seal broken, the Reservoir removing Treasury temporary HP, Tribute on a manuscript with a permanent proficiency reward and on an active knowledge spell, Edict on the recipient of proposed relic help, Edict not blocking ordinary healing, Chains and Toll overlapping, Golden Interposition at L11+, a level 20 party against AC 19, Collapse concentration checks, retreating during suppression and with Treasury temporary HP up, and one conscious hero finishing the distribution. Keep the proposed numbers for now; no change to the other guardians or the Earth regulars. Challenge Rating Calculated (see below).
+
+## Validation record (M808)
+
+Source review, owner-approved planning recommendation 2026-12-12. No statistic or ability changed.
+
+| Field | Result |
+|---|---|
+| Identity | MON-16, Large celestial, lawful evil; Earth guardian of the treasury |
+| Scaling | Party-size HP (40 + 10L, 50 + 12L, 60 + 14L), AC 15 + floor(L/5), attack PB + 3 + floor(L/8), DC 10 + PB + floor(L/8); all 20 reference rows and the signature table agree; the F001 strike damage (dice + modifier + fixed force) is confirmed |
+| Defenses | Force resistance until the Treasury Reservoir; charm immunity until the Covenant of Stewardship; Strength, Wisdom and Charisma saves (Constitution not proficient); Legendary Resistance 1 (L11–16) or 2 (L17–20) |
+| Movement | 25 ft., no flight |
+| Actions | Scepter of Dominion (1, 2, 2, 3 attacks, reach 10 ft.), Golden Judgment (one per action), six signatures replacing the action, unlocking at L1/3/5/7/9/11 and phase-gated; legendary actions by level and party size |
+| Signatures | All six state every completeness field ([[Gildrath, the Hoarder - Powers]]) |
+| Countermeasures | All resource-free: Release the Tribute and Sever the Claim (action and a check), Break the Treasury Seal, Open the Passage and Share Without Price (action, no check), leaving the Collapse or breaking concentration; restoration with Prepared on failure |
+| Persistence | As for the other guardians: restoration, spent powers, used Legendary Resistance and lost legendary points persist through retreat |
+| Environment | Five objectives: one tenth of starting HP lost per objective; combat, restoration and combined victories; no player resource is ever taken permanently |
+| Rewards | The [[Gift of Generosity]]; no other loot |
+| CR | Calculated for 3, 4 and 5 heroes, pending combat validation |
+| Findings | None (F001 stays resolved) |
+
+## Challenge Rating (Calculated)
+
+M851–M866 conventions. **Offense** (the same for every party size): Tribute and Hoardbound Treasury deal no damage, so the highest-rated routine is three strike rounds plus Golden Scepter from L11, DPR 7.5 / 21 / 33.5 / 61.5 with the F001 damage. Attack bonus governs. **Defense**: party-size HP; +2 AC for three saves; no flight; Legendary Resistance by expected CR; narrow force resistance and conditional charm immunity get no adjustment; Golden Interposition gets no baseline AC. Restoration HP loss stays out of starting CR. Cells read defensive / offensive / **final**.
+
+| L | 3 heroes | 4 heroes | 5 heroes |
+|---|---|---|---|
+| 1 | 2 / 1 / **1** (200 XP) | 2 / 1 / **1** (200 XP) | 3 / 1 / **2** (450 XP) |
+| 2 | 2 / 1 / **1** (200 XP) | 3 / 1 / **2** (450 XP) | 4 / 1 / **2** (450 XP) |
+| 3 | 2 / 1 / **1** (200 XP) | 4 / 1 / **2** (450 XP) | 5 / 1 / **3** (700 XP) |
+| 4 | 3 / 1 / **2** (450 XP) | 4 / 1 / **2** (450 XP) | 5 / 1 / **3** (700 XP) |
+| 5 | 4 / 4 / **4** (1,100 XP) | 5 / 4 / **4** (1,100 XP) | 6 / 4 / **5** (1,800 XP) |
+| 6 | 4 / 4 / **4** (1,100 XP) | 6 / 4 / **5** (1,800 XP) | 6 / 4 / **5** (1,800 XP) |
+| 7 | 5 / 4 / **4** (1,100 XP) | 6 / 4 / **5** (1,800 XP) | 7 / 4 / **5** (1,800 XP) |
+| 8 | 6 / 4 / **5** (1,800 XP) | 7 / 4 / **5** (1,800 XP) | 8 / 4 / **6** (2,300 XP) |
+| 9 | 6 / 5 / **5** (1,800 XP) | 7 / 5 / **6** (2,300 XP) | 9 / 5 / **7** (2,900 XP) |
+| 10 | 7 / 5 / **6** (2,300 XP) | 9 / 5 / **7** (2,900 XP) | 10 / 5 / **7** (2,900 XP) |
+| 11 | 9 / 6 / **7** (2,900 XP) | 10 / 6 / **8** (3,900 XP) | 12 / 6 / **9** (5,000 XP) |
+| 12 | 9 / 6 / **7** (2,900 XP) | 11 / 6 / **8** (3,900 XP) | 13 / 6 / **9** (5,000 XP) |
+| 13 | 9 / 6 / **7** (2,900 XP) | 12 / 6 / **9** (5,000 XP) | 13 / 6 / **9** (5,000 XP) |
+| 14 | 10 / 6 / **8** (3,900 XP) | 13 / 6 / **9** (5,000 XP) | 14 / 6 / **10** (5,900 XP) |
+| 15 | 11 / 6 / **8** (3,900 XP) | 13 / 6 / **9** (5,000 XP) | 16 / 6 / **11** (7,200 XP) |
+| 16 | 11 / 7 / **9** (5,000 XP) | 14 / 7 / **10** (5,900 XP) | 17 / 7 / **12** (8,400 XP) |
+| 17 | 15 / 11 / **13** (10,000 XP) | 17 / 11 / **14** (11,500 XP) | 20 / 11 / **15** (13,000 XP) |
+| 18 | 15 / 11 / **13** (10,000 XP) | 18 / 11 / **14** (11,500 XP) | 20 / 11 / **15** (13,000 XP) |
+| 19 | 16 / 11 / **13** (10,000 XP) | 18 / 11 / **14** (11,500 XP) | 20 / 11 / **15** (13,000 XP) |
+| 20 | 17 / 11 / **14** (11,500 XP) | 20 / 11 / **15** (13,000 XP) | 21 / 11 / **16** (15,000 XP) |
+
+**Hoardbound Treasury scenario (M849).** Seals in round 1 with both intact (temporary HP 8 / 12 / 18 / 24), then two strike rounds (DPR 5 / 14 / 23.5 / 42.5): the final CR is one higher in four variants (3 heroes L3 and L13, 4 heroes L4 and L15), lower in 23 and unchanged in 27, so the offense-maximizing baseline stands. Tests cover zero, one and two intact seals and the actions heroes spend breaking them.
+
+**Combat validation (M847, M849)** also measures the Reservoir removing Treasury temporary HP, Golden Interposition with a spare point, Tribute with and without prepared manuscripts, Edict restrictions that never block ordinary healing, Chains with Toll, Collapse concentration on his unproficient Constitution, an environmental victory without spending player resources, retreat cleanup and one conscious hero finishing.
