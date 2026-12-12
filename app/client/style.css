@@ -96,7 +96,7 @@ button { cursor: pointer; } button:hover { border-color: var(--accent); }
 
 aside { width: 320px; display: flex; flex-direction: column; background: var(--panel); border-left: 1px solid var(--line); padding: 10px; gap: 6px; overflow: hidden; }
 aside header { display: flex; justify-content: space-between; color: var(--accent); }
-.menu-head { align-items: flex-start; gap: 6px; } .menu-head #gtitle { flex: 1; min-width: 0; } .menu-head .who { white-space: nowrap; }
+.menu-head { align-items: flex-start; gap: 6px; flex-wrap: wrap; } .menu-head #gtitle { flex: 1 1 9em; min-width: 0; } .menu-head .who { white-space: nowrap; }
 #scene header { align-items: flex-start; }
 aside h3 { margin: 6px 0; font-size: 13px; text-transform: uppercase; letter-spacing: 1px; color: var(--dim); }
 #maps { width: 100%; }

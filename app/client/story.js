@@ -35,7 +35,7 @@ async function renderTracker() {
   const powerNoteRef = c.finale && c.finale.types && (catalog.notes || []).find(n => / Essence Powers$/.test(n.name));
   const powerNote = powerNoteRef ? await getNote(powerNoteRef.url) : "";
   const have = c.essences || [], n = have.length, open = cluesUnlocked(c), r = c.round || 0, trust = c.trust || 0;
-  const min = 19 * 60 + 30 * r, h = Math.floor(min / 60), time = `${((h + 11) % 12) + 1}:${String(min % 60).padStart(2, "0")} ${h >= 12 && h < 24 ? "PM" : "AM"}`;
+  const time = Expedition.clockTime(c); // after the toll, the dawn countdown's time
   box.innerHTML = `<h3>Campaign tracker</h3>
     <div class="trk">
       <div class="clock-box" data-feature="campaignClock">

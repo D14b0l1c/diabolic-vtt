@@ -1,0 +1,15 @@
+# Every text file is stored and checked out with LF line endings, on every
+# platform. Tests slice the server and client sources by their line breaks, so
+# a CRLF checkout (Git's default on Windows) would make them fail.
+* text=auto eol=lf
+
+# Pictures and documents are never converted.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.gif binary
+*.ico binary
+*.pdf binary
+*.woff binary
+*.woff2 binary
