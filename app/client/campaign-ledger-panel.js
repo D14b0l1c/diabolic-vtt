@@ -66,7 +66,7 @@
       <button class="mini" data-led="dawn" data-v="1" ${down ? "disabled" : ""} title="One final round completed (the summoning room's initiative counts its rounds by itself)">+1</button></div>`;
   }
   // a small card thumbnail that opens the card (client/card-reveal.js); a missing picture leaves the name
-  const cardButton = (type, label) => `<button class="mini led-card" data-led-card="${e(type)}" title="Show the card of ${e(type)}"><img src="/content/Handouts/images/Essences/${e(encodeURIComponent(type))}.webp?role=dm" alt="" data-pic>${label ? `<span>${e(label)}</span>` : ""}</button>`;
+  const cardButton = (type, label) => `<button class="mini led-card" data-led-card="${e(type)}" title="Show the card of ${e(type)}"><img src="${e((typeof ContentKey === "object" ? ContentKey.src("/content/Handouts/images/Essences/" + encodeURIComponent(type) + ".webp") : "/content/Handouts/images/Essences/" + encodeURIComponent(type) + ".webp"))}" alt="" data-pic>${label ? `<span>${e(label)}</span>` : ""}</button>`;
 
   function html(c, st, opts = {}) {
     c = c || {}; st = st || {};

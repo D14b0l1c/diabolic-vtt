@@ -36,16 +36,19 @@ const picture = type => "/content/Handouts/images/Essences/" + encodeURIComponen
 
 test("Essence cards: pictures only once awarded, the buff only for the hero's own player, names on cards and candy", async t => {
   const { s, dm, one, two } = await night(t);
-  const get = async url => (await fetch(s.base + url)).status;
+  const key = dm.hello.you.contentKey; // the DM's content key, told to the DM's screen only
+  assert.match(key, /^[0-9a-f]{64}$/); assert.equal(one.hello.you.contentKey, undefined);
+  const get = async url => (await fetch(s.base + url)).status, asDm = url => url + "?ck=" + key;
   const dread = "Essence of Dread", madness = "Essence of Madness", fear = "Essence of Fear";
   assert.ok(fs.existsSync(path.join(shipped, "Handouts", "images", "Essences", dread + ".webp")), "the campaign has the Dread card");
   assert.equal(await get(picture(dread)), 404, "a player does not get a card before it is awarded");
-  assert.equal(await get(picture(dread) + "?role=dm"), 200, "the DM gets every card");
+  assert.equal(await get(asDm(picture(dread))), 200, "the DM gets every card");
+  assert.equal(await get(picture(dread) + "?role=dm"), 404, "role=dm in the address is no pass");
   assert.equal(await get("/content/Handouts/images/Essences/" + encodeURIComponent("essence of dread") + ".WEBP"), 404, "another spelling of the name is no way round");
   await s.dm({ type: "essenceAdd", essence: dread, status: "bottled", holder: "hero-a" });
   await s.dm({ type: "essenceAdd", essence: madness, status: "absorbed", holder: "hero-a" });
   assert.equal(await get(picture(dread)), 200, "awarded: every player may see it");
-  assert.equal(await get(picture(fear) + "?role=dm") === 200 || !fs.existsSync(path.join(shipped, "Handouts", "images", "Essences", fear + ".webp")), true);
+  assert.equal(await get(asDm(picture(fear))) === 200 || !fs.existsSync(path.join(shipped, "Handouts", "images", "Essences", fear + ".webp")), true);
   assert.equal(await get(picture(fear)), 404, "a type not awarded stays hidden");
   await s.dm({ type: "candy", heroId: "hero-b", d4: 1, d20: 1 });
   await until("players are told", () => (two.state().campaign.recentCandy || []).length === 1 && (two.state().campaign.found || []).length === 2);

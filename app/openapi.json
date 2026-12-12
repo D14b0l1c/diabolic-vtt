@@ -2608,7 +2608,7 @@
             }
           }
         ],
-        "description": "`content/map-configs/` is private: 403.",
+        "description": "`content/map-configs/` is private: 403. Each file is decided by `contentAccess` (app/engine/authorization.js), in both modes: the DM (protected: the DM's session; trusted: the query `ck`, the content key only the DM's screen is told in its hello) gets every file; anybody else only the Player Guide, ordinary pictures, an awarded Essence card, a revealed room's map and the pictures of a creature shown on a board. Any other file is refused with 404, as a missing file.",
         "responses": {
           "200": {
             "description": "The file.",

@@ -83,7 +83,7 @@ const PlayerCampaign = (() => {
       const ul = document.createElement("ul"); ul.className = "pc-thumbs";
       for (const it of items) {
         const li = document.createElement("li"); li.className = "pc-thumb" + (it.cls ? " " + it.cls : ""); li.tabIndex = 0; li.title = it.title || it.label;
-        const img = document.createElement("img"); img.src = it.src; img.alt = it.label; img.setAttribute("data-pic", ""); li.appendChild(img);
+        const img = document.createElement("img"); img.src = (typeof ContentKey === "object" ? ContentKey.src(it.src) : it.src); img.alt = it.label; img.setAttribute("data-pic", ""); li.appendChild(img);
         const s = document.createElement("span"); s.textContent = it.label; li.appendChild(s);
         if (it.n > 1) { const b = document.createElement("b"); b.textContent = "×" + it.n; li.appendChild(b); }
         const open = () => CardReveal.show(document, it.card);

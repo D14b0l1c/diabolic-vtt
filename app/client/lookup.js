@@ -25,7 +25,7 @@ function srdCard(e) {
   if (e._k === "Magic item") return `<p><i>${esc(e.type)}</i></p>${pars(e.description)}${pg}`;
   if (e._k === "Feat") return `<p><i>Prerequisite: ${esc(e.prerequisite)}</i></p>${pars(e.description)}<ul>${e.benefits.map(x => `<li>${esc(x)}</li>`).join("")}</ul>`;
   const own = typeof Scaling !== "undefined" && (catalog.monsters || []).find(x => Scaling.key(x.name) === Scaling.key(e.name));
-  const warn = own ? `<p class="lk-own"><b>This campaign has its own ${esc(own.name)}.</b> Use the campaign version from Map → Monsters; this free-rules stat block is only for comparison.</p>` : `<p class="hint">Free-rules creature, not part of this campaign's monster list.</p>`;
+  const warn = typeof isDM === "function" && !isDM() ? "" : own ? `<p class="lk-own"><b>This campaign has its own ${esc(own.name)}.</b> Use the campaign version from Map → Monsters; this free-rules stat block is only for comparison.</p>` : `<p class="hint">Free-rules creature, not part of this campaign's monster list.</p>`;
   const m = e, mod = v => { const x = Math.floor((v - 10) / 2); return (x >= 0 ? "+" : "") + x; }, row = (k, v) => v ? `<b>${k}</b> ${esc(v)}<br>` : "",
     list = (t, a) => a ? `<h4>${t}</h4>${a.map(x => `<p><b>${esc(x.name)}.</b> ${esc(x.text)}</p>`).join("")}` : "";
   return warn + `<p><i>${esc(m.size)} ${esc(m.type)}${m.tags ? " (" + esc(m.tags) + ")" : ""}, ${esc(m.alignment)}</i></p>

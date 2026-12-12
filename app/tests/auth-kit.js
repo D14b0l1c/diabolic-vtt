@@ -21,10 +21,12 @@ async function until(what, check) {
   assert.fail("did not happen: " + what + (last ? " (" + last.message + ")" : ""));
 }
 
-// mode: "protected" (the default here) or "trusted"; env: more environment.
-async function game(t, { mode = "protected", env = {} } = {}) {
+// mode: "protected" (the default here) or "trusted"; env: more environment; campaign: a campaign folder whose copy is the
+// content, on top of the small pack below.
+async function game(t, { mode = "protected", env = {}, campaign } = {}) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "vtt-auth-")), data = path.join(root, "data"), content = path.join(root, "content");
   fs.mkdirSync(data);
+  if (campaign) fs.cpSync(campaign, content, { recursive: true });
   fs.mkdirSync(path.join(content, "Lairs", "images"), { recursive: true });
   fs.mkdirSync(path.join(content, "DM Secrets"), { recursive: true });
   fs.mkdirSync(path.join(content, "Player Guide"), { recursive: true });
@@ -65,17 +67,17 @@ async function game(t, { mode = "protected", env = {} } = {}) {
   };
   // a screen that stays connected with a session cookie; query: what the page puts in the address. Resolves at its hello.
   s.screen = (cookie, query = "") => new Promise((resolve, reject) => {
-    const c = { messages: [], ended: false };
+    const c = { messages: [], ended: false, raw: "" };
     let rest = "", settled = false;
     const finish = (e, v) => { if (settled) return; settled = true; clearTimeout(timer); if (e) { req.destroy(); reject(e); } else resolve(v); };
     const req = http.get(s.base + "/api/events?" + query, { headers: cookie ? { Cookie: cookie } : {} }, res => {
-      c.status = res.statusCode;
+      c.status = res.statusCode; c.res = res;
       res.setEncoding("utf8");
       res.on("error", e => finish(e));
       res.on("end", () => { c.ended = true; finish(Error("The event stream ended before hello.")); });
       res.on("close", () => { c.ended = true; finish(Error("The event stream closed before hello.")); });
       res.on("data", chunk => {
-        rest += chunk;
+        rest += chunk; c.raw += chunk;
         for (let i; (i = rest.indexOf("\n\n")) >= 0; rest = rest.slice(i + 2)) {
           const line = rest.slice(0, i); if (!line.startsWith("data: ")) continue;
           const m = JSON.parse(line.slice(6)); c.messages.push(m);
@@ -86,6 +88,8 @@ async function game(t, { mode = "protected", env = {} } = {}) {
     const timer = setTimeout(() => finish(Error("Event stream handshake timed out.")), 20000);
     req.on("error", e => finish(e));
     s.streams.push(req);
+    c.state = () => (c.messages.filter(m => m.type === "state" || m.type === "hello").at(-1) || {}).state;
+    c.last = type => c.messages.filter(m => m.type === type).at(-1);
   });
   // the first answer of /api/events without opening a screen: status and body
   s.refusedStream = async (cookie, query = "") => {
