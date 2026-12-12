@@ -34,9 +34,52 @@ const PlayerCampaign = (() => {
     const tricks = Object.entries(c.tricks || {}).filter(([, v]) => v).map(([k, v]) => `${v} ${k === "speed" ? "ft speed" : k === "attack" ? "to attack" : k === "crit" ? "crit range" : k.toUpperCase()}`).join(", ");
     if (tricks) line("Tricks on every monster: " + tricks);
     const f = c.finale;
-    if (f) line({ summoned: "🔔 Midnight: the Fifth Toll has rung.", victory: "🌅 Dawn: the shadow is broken.", midnight: "🕛 Midnight: the altar stayed empty.", defeat: "🕯 The last light has faded." }[f.stage] || "");
+    if (f) line({ summoned: "🔔 Midnight: the Fifth Toll has rung.", victory: "🌅 Dawn: the shadow is broken.", midnight: "🕛 Midnight: the altar stayed empty.", defeat: "🕯 The last light has faded.", dawn: "🌄 6:00 AM: dawn broke with the villain still standing. The souls of the mansion stay trapped." }[f.stage] || "");
+    if (f && f.stage === "summoned" && f.dawn) line(dawnLine(f.dawn));
+    collections(box, c);
   }
-  return { render };
+  // the dawn countdown after the toll: "Until dawn: 3:30 AM · final round 8 of 12 · 5 rounds left"
+  function dawnLine(d) {
+    const left = Number(d.left) || 0;
+    return `🌄 Until dawn: ${d.time} · final round ${Math.min(d.of, d.done + 1)} of ${d.of} · ${left} ${left === 1 ? "round" : "rounds"} left. Defeat the villain before 6:00 AM.`;
+  }
+  // My Treats (each of this player's heroes), the party's Shared Tricks and the Essences discovered so far, as thumbnails
+  // that open their card (client/card-reveal.js); a missing picture leaves the name.
+  function collections(box, c) {
+    if (typeof CardReveal !== "object") return;
+    const recent = c.recentCandy || [], names = c.names || {};
+    const strip = (title, items) => {
+      if (!items.length) return;
+      const d = document.createElement("div"); d.className = "pc-strip";
+      const h = document.createElement("div"); h.className = "pc-line"; h.textContent = title; d.appendChild(h);
+      const ul = document.createElement("ul"); ul.className = "pc-thumbs";
+      for (const it of items) {
+        const li = document.createElement("li"); li.className = "pc-thumb" + (it.cls ? " " + it.cls : ""); li.tabIndex = 0; li.title = it.title || it.label;
+        const img = document.createElement("img"); img.src = it.src; img.alt = it.label; img.setAttribute("data-pic", ""); li.appendChild(img);
+        const s = document.createElement("span"); s.textContent = it.label; li.appendChild(s);
+        if (it.n > 1) { const b = document.createElement("b"); b.textContent = "×" + it.n; li.appendChild(b); }
+        const open = () => CardReveal.show(document, it.card);
+        li.addEventListener("click", open); li.addEventListener("keydown", ev => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); open(); } });
+        ul.appendChild(li);
+      }
+      d.appendChild(ul); box.appendChild(d);
+    };
+    const candyCard = (name, trick, heroName) => { const r = [...recent].reverse().find(x => x.name === name); return { kind: "candy", name, trick, heroName: heroName || (r && (names[r.heroId] || "a hero")) || "", dice: "", effect: r ? CardReveal.effect(r) : "" }; };
+    for (const [id, h] of Object.entries(c.heroes || {})) {
+      const sh = (state.sheets || []).find(s => s.id === id); if (!sh || !h) continue;
+      strip(`🍬 ${sh.name}'s Treats`, Object.entries(h.treatNames || {}).map(([n, k]) => ({ label: n, n: k, src: CardReveal.candyPicture(n), card: candyCard(n, false, sh.name) })));
+    }
+    strip("🎃 Shared Tricks", Object.entries(c.trickNames || {}).map(([n, k]) => ({ label: n, n: k, cls: "trick", src: CardReveal.candyPicture(n), card: candyCard(n, true) })));
+    const byType = new Map();
+    for (const x of c.found || []) (byType.get(x.type) || byType.set(x.type, []).get(x.type)).push(x);
+    strip(`🧪 Essences discovered (${Number(c.essenceCount) || 0}/5 bottled)`, [...byType].map(([type, list]) => {
+      const last = list[list.length - 1], states = list.map(x => (CardReveal.STATUS[x.status] || x.status) + (x.holder && (x.status === "bottled" || x.status === "absorbed") ? " (" + (names[x.holder] || "a hero") + ")" : ""));
+      const mine = list.find(x => x.buff);
+      return { label: type.replace(/^Essence of /, ""), title: type + ": " + states.join(", "), n: list.length, cls: "pc-ess " + (list.some(x => x.status === "bottled" || x.status === "absorbed") ? last.status : "gone " + last.status),
+        src: CardReveal.essencePicture(type), card: { kind: "essence", reveal: false, name: type, status: (mine || last).status, holderName: (mine || last).holder ? names[(mine || last).holder] || "" : "", visual: (list.find(x => x.visual) || {}).visual || "", buff: mine ? mine.buff : "" } };
+    }));
+  }
+  return { render, dawnLine };
 })();
 // drawn with everything else a state update redraws (app.js renderAll)
 renderAll = (base => function () { base(); PlayerCampaign.render(); })(renderAll);

@@ -6,13 +6,14 @@
 //   death and revival    confirm a hero's death (candy and absorbed powers are lost), bring a hero back (a sacrificed bottle,
 //                        or by magic)
 //   the end of the night the Fifth Toll at five types; after it the five types, the villain's powers for them from the
-//                        campaign's power note, and the endings
+//                        campaign's power note, the dawn countdown (12 final rounds; the DM can step it) and the endings
+//   Essence cards        a thumbnail of each Essence's card in the ledger, and every type's card, for the DM to open
 // html() is pure (tested); act() turns a click or change into the action the server checks.
 (function (root, factory) {
   if (typeof module === "object" && module.exports) module.exports = factory();
   else root.CampaignLedgerPanel = factory();
 })(typeof globalThis === "object" ? globalThis : this, function () {
-  const SUMMON = 5, ROUNDS = 10;
+  const SUMMON = 5, ROUNDS = 10, DAWN = 12;
   const e = v => String(v ?? "").replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/'/g, "&#39;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
   const short = t => String(t || "").replace(/^Essence of /, "");
   const heroesOf = st => (st.sheets || []).filter(s => s && !s.role && typeof s.id === "string");
@@ -38,11 +39,12 @@
 
   function finaleBox(c, st, opts) {
     const f = c.finale, have = bottled(c), round = Number(c.round) || 0;
-    if (f && f.stage !== "summoned") return `<div class="finale ended"><b>${{ victory: "🌅 Victory", midnight: "🕛 Midnight failure", defeat: "🕯 Defeat" }[f.stage] || e(f.stage)}</b>. The night is over. Read the ending from the campaign notes; reset the campaign to play again.</div>`;
+    if (f && f.stage !== "summoned") return `<div class="finale ended"><b>${{ victory: "🌅 Victory", midnight: "🕛 Midnight failure", defeat: "🕯 Defeat", dawn: "🌄 Dawn: the souls stay trapped" }[f.stage] || e(f.stage)}</b>. The night is over. Read the ending from the campaign notes; reset the campaign to play again.</div>`;
     if (f) {
       const down = (st.tokens || []).some(t => t.kind === "villain" && t.hpMax && t.hp <= 0);
       const rows = powerRows(opts.powerNote, f.types || [], opts.tier || 1);
       return `<div class="finale"><b>🔔 Summoned</b> at midnight with ${(f.types || []).map(t => e(short(t))).join(", ")} · trust ${e(f.trust)} and L ${e(f.level)} frozen
+        ${dawnBox(f, down)}
         ${rows.length ? `<ul class="powers">${rows.map(r => `<li><b>${e(r.power)}</b> (${e(r.essence)}): ${e(r.detail)}</li>`).join("")}</ul>` : ""}
         <div><button class="mini enc" data-led="end" data-v="victory" ${down ? "" : `disabled title="When the villain is at 0 hit points"`}>Victory</button>
         <button class="mini danger" data-led="end" data-v="defeat">Defeat</button></div></div>`;
@@ -54,6 +56,16 @@
       ${allDead ? `<button class="mini danger" data-led="end" data-v="defeat">Every hero is dead: defeat</button>` : ""}</div>`;
   }
 
+  // the dawn countdown: the mansion's time, the final round and what is left; the DM's one-round corrections
+  function dawnBox(f, down) {
+    const done = Math.min(DAWN, Math.max(0, Number(f.dawn) || 0)), m = 30 * done, h = Math.floor(m / 60), time = `${h === 0 ? 12 : h}:${String(m % 60).padStart(2, "0")} AM`;
+    return `<div class="dawn">🌄 Until dawn: <b>${time}</b> · final round ${Math.min(DAWN, done + 1)} of ${DAWN} · ${DAWN - done} left${down ? " · <b>the villain is down: the countdown stands still</b>" : ""}
+      <button class="mini" data-led="dawn" data-v="-1" ${done && !down ? "" : "disabled"} title="Take back one completed final round">−1</button>
+      <button class="mini" data-led="dawn" data-v="1" ${down ? "disabled" : ""} title="One final round completed (the summoning room's initiative counts its rounds by itself)">+1</button></div>`;
+  }
+  // a small card thumbnail that opens the card (client/card-reveal.js); a missing picture leaves the name
+  const cardButton = (type, label) => `<button class="mini led-card" data-led-card="${e(type)}" title="Show the card of ${e(type)}"><img src="/content/Handouts/images/Essences/${e(encodeURIComponent(type))}.webp?role=dm" alt="" data-pic>${label ? `<span>${e(label)}</span>` : ""}</button>`;
+
   function html(c, st, opts = {}) {
     c = c || {}; st = st || {};
     const heroes = heroesOf(st), types = opts.types || [], over = !!(c.finale && c.finale.stage !== "summoned");
@@ -61,7 +73,7 @@
     const heroOpts = (sel, none) => (none ? `<option value="">${e(none)}</option>` : "") + heroes.map(h => `<option value="${e(h.id)}" ${h.id === sel ? "selected" : ""}>${e(h.name)}</option>`).join("");
     const ledger = c.essenceLedger || [], fallen = c.fallen || {}, log = c.candyLog || [];
     const treats = id => log.filter(r => r.kind === "treat" && r.heroId === id && !r.lost), tricks = tally(log.filter(r => r.kind === "trick"));
-    const rows = ledger.map(x => `<tr><td>${e(short(x.type))}</td><td>${STATUS[x.status] || e(x.status)}</td><td>${x.status === "bottled" && !over
+    const rows = ledger.map(x => `<tr><td>${cardButton(x.type, "")} ${e(short(x.type))}</td><td>${STATUS[x.status] || e(x.status)}</td><td>${x.status === "bottled" && !over
       ? `<select data-led="holder" data-id="${e(x.id)}">${heroOpts(x.holder, "nobody")}</select> <button class="mini" data-led="smash" data-id="${e(x.id)}" title="The bottle is smashed or sacrificed">Smash</button>`
       : x.status === "absorbed" ? e(name(x.holder)) + (over ? "" : ` <button class="mini" data-led="fade" data-id="${e(x.id)}" title="The power ends">Fade</button>`) : ""}</td></tr>`).join("");
     const add = over ? "" : `<div class="led-add"><select data-led-in="type">${types.map(t => `<option value="${e(t)}">${e(short(t))}</option>`).join("")}</select>
@@ -80,6 +92,8 @@
     return `${finaleBox(c, st, opts)}
       <details data-k="trk-led" ${opts.open && opts.open.has("trk-led") ? "open" : ""}><summary>Essence ledger (${ledger.length})</summary>
         <table class="ledger"><tr><th>Essence</th><th>Now</th><th>Carried by / absorbed by</th></tr>${rows || `<tr><td colspan="3">None yet.</td></tr>`}</table>${add}</details>
+      ${types.length ? `<details data-k="trk-cards" ${opts.open && opts.open.has("trk-cards") ? "open" : ""}><summary>Essence cards (DM: every type; players see a card once it is awarded)</summary>
+        <div class="led-cards">${types.map(t => cardButton(t, short(t))).join("")}</div></details>` : ""}
       <details data-k="trk-heroes" ${opts.open && opts.open.has("trk-heroes") ? "open" : ""}><summary>Heroes: candy, powers, death</summary>
         <table class="ledger"><tr><th>Hero</th><th>Treats</th><th>Absorbed</th><th></th></tr>${heroRows || `<tr><td colspan="4">No heroes yet.</td></tr>`}</table>
         <div>Tricks on every monster: ${tricks ? `<b>${e(tricks)}</b>` : "none yet"}</div>
@@ -103,6 +117,9 @@
       const chosen = [...box.querySelectorAll("[data-toll]")].filter(x => x.checked).map(x => x.dataset.toll);
       return { type: "fifthToll", ...(chosen.length ? { types: chosen } : {}), confirm: "Ring the Fifth Toll? The clock strikes midnight, every hero goes to the hall and the villain is summoned. This cannot be undone." };
     }
+    if (k === "dawn") return Number(target.dataset.v) > 0
+      ? { type: "dawnStep", by: 1, confirm: "Count one more final round as completed? The mansion moves 30 minutes; at the twelfth, dawn ends the night." }
+      : { type: "dawnStep", by: -1, confirm: "Take back one completed final round?" };
     if (k === "end") return { type: "campaignEnd", outcome: target.dataset.v, confirm: "End the night with this outcome? Only a campaign reset starts it again." };
     return null;
   }

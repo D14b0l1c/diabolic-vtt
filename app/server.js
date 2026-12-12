@@ -39,6 +39,7 @@ const CampaignManifest = require("./engine/campaign-manifest.js");
 const Authentication = require("./engine/authentication.js");
 const Authorization = require("./engine/authorization.js");
 const CampaignLedger = require("./engine/campaign-ledger.js");
+const LairCounterplay = require("./engine/lair-counterplay.js");
 const GameLibrary = require("./engine/game-library.js");
 const CampaignExport = require("./engine/campaign-export.js");
 const CampaignTheme = require("./engine/campaign-theme.js");
@@ -362,6 +363,15 @@ function playerCampaign(c) {
   const camp = state.campaign || {}, titles = clueTitles(), revealed = Array.isArray(camp.clues) ? camp.clues : [];
   const mine = c ? state.sheets.filter(sh => !sh.role && sh.owner === c.name && typeof sh.id === "string").map(sh => sh.id) : [];
   const ledger = Array.isArray(camp.essenceLedger) || Array.isArray(camp.candyLog) || camp.finale || camp.fallen ? CampaignLedger.playerView(camp, mine) : {};
+  // the Essence cards a player may see: every awarded one with who has it, the visual effect once absorbed, and the buff only
+  // for its own hero that absorbed it; the names of the heroes the cards and candy rolls speak of
+  if (ledger.found && typeof essenceText === "function") {
+    const text = essenceText(), named = new Set();
+    ledger.found = ledger.found.map(e => { if (e.holder) named.add(e.holder); const t = text[e.type] || {}, took = e.status === "absorbed" || e.status === "faded";
+      return { ...e, ...(took && t.visual ? { visual: t.visual } : {}), ...(e.status === "absorbed" && mine.includes(e.holder) && t.buff ? { buff: t.buff } : {}) }; });
+    for (const r of ledger.recentCandy || []) named.add(r.heroId);
+    ledger.names = Object.fromEntries([...named].map(id => [id, (state.sheets.find(sh => sh.id === id) || {}).name || "a hero"]));
+  }
   return { round: camp.round, essenceCount: Array.isArray(camp.essences) ? camp.essences.length : 0,
     revealedClues: [0, 1, 2, 3, 4].filter(i => revealed[i] === true).map(i => ({ n: i + 1, title: titles[i] || "Clue " + (i + 1) })), ...ledger };
 }
@@ -415,6 +425,7 @@ let state = { visionEnabled: {}, revealAreas: {}, map: null, tokens: [], chat: [
   liftedExitSeals: {}, // DM-only room overrides; reset for a new campaign
   darknessDoorState: {}, // discovered doors and their live state
   roomLightState: {}, // map URL -> extinguished saved light IDs; never part of a room setup
+  counterplay: {}, // room name -> { visit, steps }: the DM's ticks of the lair's counterplay (engine/lair-counterplay.js)
   carriedLights: {}, // the light each hero carries: hero sheet id -> a key of engine/carried-light.js sources(); no entry: none
   campaign: { round: 0, trust: 0, essences: [], clues: [false, false, false, false, false], lockL: null } };
 // a new, empty game; a saved game is laid over one of these (adoptStored)
@@ -635,6 +646,62 @@ function summoningRoom() {
 }
 const ledgerHeroes = () => state.sheets.filter(sh => !sh.role && typeof sh.id === "string").map(sh => sh.id);
 const essenceTypes = () => [...new Set(catalog().monsters.map(m => m.essence).filter(Boolean))];
+// ----- Essence cards: the campaign's Essence handout (the note named "Essence"), each "### n. <type>" section's Buff and
+// Visual Effect lines. A player is told a buff only for its own hero that absorbed it; the visual effect once absorbed.
+// The card pictures are Handouts/images/Essences/<type>.webp: served to a player only once that type was awarded.
+let essenceNotes = { at: -1, rel: "", by: {} };
+function essenceText() {
+  const note = (catalog().notes || []).find(n => n.name === "Essence");
+  const rel = note && typeof note.url === "string" && note.url.startsWith("/content/") ? decodeURI(note.url.slice(9)) : "";
+  let at = -1; try { at = rel ? fs.statSync(path.join(CONTENT, rel)).mtimeMs : -1; } catch {}
+  if (essenceNotes.rel === rel && essenceNotes.at === at) return essenceNotes.by;
+  const by = {};
+  for (const part of (rel ? read(rel) : "").split(/^###\s+\d+\.\s+/m).slice(1)) {
+    const type = part.split(/\r?\n/)[0].trim(), line = k => ((part.match(new RegExp("^" + k + ":[ \\t]*(.+)$", "m")) || [])[1] || "").trim().slice(0, 400);
+    if (type) by[type] = { buff: line("Buff"), visual: line("Visual Effect") };
+  }
+  essenceNotes = { at, rel, by };
+  return by;
+}
+const ESSENCE_CARD = /^\/Handouts\/images\/Essences\/(Essence of [^/]+)\.(webp|png|jpe?g)$/i;
+// A request for an Essence card picture is the DM's (protected: the DM's session; trusted: role=dm, as the rules catalog) or
+// the type has been awarded this night.
+function essenceCardAllowed(rel, req, url) {
+  const m = ESSENCE_CARD.exec("/" + rel.replace(/^\/+/, "")); if (!m) return true;
+  const dm = PROTECTED ? (principalOf(req) || {}).role === "dm" : url.searchParams.get("role") === "dm";
+  return dm || (Array.isArray(state.campaign.essenceLedger) && state.campaign.essenceLedger.some(e => e.type.toLowerCase() === m[1].toLowerCase()));
+}
+// ----- lair counterplay (engine/lair-counterplay.js): the campaign's content/counterplay.json, read again when it changes;
+// state.counterplay[room name] keeps the current visit's ticks. DM only.
+let counterplayFile = { at: -2, defs: {} };
+function counterplayDefs() {
+  let at = -1; try { at = fs.statSync(path.join(CONTENT, "content", "counterplay.json")).mtimeMs; } catch {}
+  if (at !== counterplayFile.at) {
+    let raw = null; try { raw = at < 0 ? null : JSON.parse(read("content/counterplay.json")); } catch (e) { console.error("content/counterplay.json cannot be read: " + e.message); }
+    counterplayFile = { at, defs: LairCounterplay.definitions(raw) };
+  }
+  return counterplayFile.defs;
+}
+const counterplayCtx = room => ({ visit: (state.visits[room.name] || {}).count || 0, round: state.init[room.url] && !state.init[room.url].waiting ? state.init[room.url].round : undefined });
+function dmCounterplay() {
+  const defs = counterplayDefs(), out = {};
+  for (const room of catalog().maps) if (defs[room.name]) out[room.url] = LairCounterplay.view(defs[room.name], (state.counterplay || {})[room.name], counterplayCtx(room));
+  return out;
+}
+// ----- the dawn countdown after the toll (engine/campaign-ledger.js dawnAdvance): told in chat, signals once, dawn at the end
+const villainDown = () => state.tokens.some(t => t.kind === "villain" && t.hpMax && t.hp <= 0);
+function dawnTold(r) {
+  if (!r) return;
+  for (const n of r.signals) chat({ sys: true, text: `🕰 ${CampaignLedger.dawnTime(n)}. ${CampaignLedger.SIGNALS[n]}` });
+  if (r.dawn) chat({ sys: true, text: "🌄 6:00 AM. Dawn breaks with the villain still standing. The souls of the mansion stay trapped." });
+}
+// the summoning room's initiative reached a new round
+function dawnTick(map) {
+  const c = state.campaign;
+  if (!c.finale || c.finale.stage !== "summoned" || map !== summoningRoom()) return;
+  const it = state.init[map];
+  if (it && !it.waiting) dawnTold(CampaignLedger.dawnAdvance(c, { round: it.round, villainDown: villainDown(), at: Date.now() }));
+}
 function putSheetToken(sh, map) { // move (or create) a hero's token into a room
   let t = state.tokens.find(t => t.sheetId === sh.id);
   if (!t) { t = { id: crypto.randomUUID(), url: heroUrl(sh), name: sh.name, kind: "player", owner: sh.owner, sheetId: sh.id, size: 1, hidden: false }; state.tokens.push(t); }
@@ -1406,7 +1473,7 @@ function visionOnView() {
 function viewFor(c, sight = sightFor(c)) {
   // a private group chat is its members' business: each screen is sent only the groups its own name is in
   const base = { map: state.map, sheets: c.dm ? state.sheets : playerSheets(sight), grid: state.grid, gridStyle: state.gridStyle, groups: state.groups.filter(g => g && Array.isArray(g.members) && g.members.includes(c.name)), teams: teamsView(), ...carriedLightsFor(c), ...pinsFor(c, sight), ...drawingsFor(c, sight) };
-  if (c.dm) return { ...base, ...visionOnView(), ...(Object.keys(state.darknessDoorState||{}).length?{darknessDoorState:state.darknessDoorState}:{}), ...(Object.keys(state.liftedExitSeals||{}).length?{liftedExitSeals:state.liftedExitSeals}:{}), ...(Object.keys(state.roomLightState||{}).length?{roomLightState:state.roomLightState}:{}), revealAreas: state.revealAreas, tokens: state.tokens, init: state.init, progress: state.progress, campaign: { ...state.campaign, partyL: partyL(), L: monsterL() },
+  if (c.dm) return { ...base, ...visionOnView(), ...(Object.keys(state.darknessDoorState||{}).length?{darknessDoorState:state.darknessDoorState}:{}), ...(Object.keys(state.liftedExitSeals||{}).length?{liftedExitSeals:state.liftedExitSeals}:{}), ...(Object.keys(state.roomLightState||{}).length?{roomLightState:state.roomLightState}:{}), revealAreas: state.revealAreas, tokens: state.tokens, init: state.init, progress: state.progress, ...(typeof dmCounterplay === "function" ? { counterplay: dmCounterplay(), essenceCards: essenceText() } : {}), campaign: { ...state.campaign, partyL: partyL(), L: monsterL() },
     expedition: state.expedition, sent: state.sent || [], fought: state.fought || {}, visits: state.visits, encounterRolls: state.encounterRolls, monsterCombatRolls: state.monsterCombatRolls,
     ...(typeof effectsView === "function" ? effectsView(c, sight) : {}) };
   const tokens = state.tokens.filter(t => !t.hidden && !(sight && sight.unseen.has(t.id))).map(t => isMonster(t) ? { ...t, hp: undefined, hpMax: undefined, ...(t.hpMax && t.hp <= 0 ? { down: true } : {}) } : t);
@@ -3088,6 +3155,7 @@ function act(a) {
     case "initNext": case "initPrev": {
       const it = state.init[a.map]; if (!dm || !it || !it.order.length || it.waiting) return; // no turns while rolls are awaited
       initStep(it, a.type === "initNext" ? 1 : -1);
+      if (typeof dawnTick === "function") dawnTick(a.map);
       break;
     }
     // a player's "End my turn": only while the named hero is the one whose turn it is; then exactly the DM's Next.
@@ -3123,7 +3191,7 @@ function act(a) {
       const it = state.init[a.map], o = it && !it.waiting && it.order[it.turn], t = o && state.tokens.find(t => t.id === o.tokenId);
       const sh = t && t.sheetId && state.sheets.find(s => s.id === t.sheetId && !s.role);
       if (!sh || sh.id !== a.sheetId) return;
-      initStep(it, 1); break;
+      initStep(it, 1); if (typeof dawnTick === "function") dawnTick(a.map); break;
     }
     case "initEnd": if (!dm) return;
       // effects that last until the end of the fight end for every token in the room
@@ -3149,7 +3217,7 @@ function act(a) {
       if (typeof forgetExplored === "function") forgetExplored(); // a new night: nothing is explored yet
       const first = (catalog().maps[0] || {}).url || state.map;
       state.campaign = { round: 0, trust: 0, essences: [], clues: [false, false, false, false, false], lockL: null };
-      state.expedition = null; state.visits = {}; state.progress = {}; state.init = {}; state.encounterRolls = []; state.monsterCombatRolls = [];
+      state.expedition = null; state.visits = {}; state.progress = {}; state.counterplay = {}; state.init = {}; state.encounterRolls = []; state.monsterCombatRolls = [];
       // every active effect ends with the campaign, and so does the record of ended ones
       if (state.effects && state.effects.concentration) for (const k of Object.keys(state.effects.concentration.by)) { const t = effectToken(k); if (t && Array.isArray(t.conds)) t.conds = t.conds.filter(c => c !== "concentrating"); }
       if (state.effects) { const n = state.effects.ledger.effects.length; delete state.effects; if (n) chat({ sys: true, secret: true, text: `🔒 ${n} active ${n === 1 ? "effect" : "effects"} ended: the campaign was reset.` }); }
@@ -3271,10 +3339,30 @@ function act(a) {
       const villain = catalog().monsters.find(m => m.villain);
       if (villain && !state.tokens.some(t => t.kind === "villain" && t.map === hall)) placeVillain(villain, hall, who, c.lockL);
       chat({ sys: true, text: "🔔 The Fifth Toll. The Grandfather Clock strikes midnight." });
+      chat({ sys: true, text: `⏳ ${CampaignLedger.DAWN} final rounds until dawn at 6:00 AM: each completed round costs the mansion 30 minutes. Defeat the villain before dawn.` });
       chat({ sys: true, secret: true, text: `🔒 Summoned with ${finale.types.join(", ")} (monster level L ${c.lockL}, trust ${finale.trust} frozen). Reveal the villain when you are ready, then call for initiative.` });
       break;
     }
     // campaignEnd { outcome: "victory"|"midnight"|"defeat" }: the DM confirms how the night ends
+    // dawnStep { by: 1 | -1 }: the DM moves the dawn countdown by one final round (a fight run without the tracker, a correction)
+    case "dawnStep": {
+      if (!dm) return;
+      const r = CampaignLedger.dawnAdvance(state.campaign, { step: a.by, villainDown: villainDown(), at: Date.now() });
+      chat({ sys: true, secret: true, text: `🔒 Dawn countdown ${a.by > 0 ? "moved on" : "moved back"} by hand: ${r.done} of ${CampaignLedger.DAWN} final rounds completed (${CampaignLedger.dawnTime(r.done)}).` });
+      dawnTold(r);
+      break;
+    }
+    // counterplay { map, step, on }: tick a step of the room's counterplay for this visit · counterplayReset { map }: start it over
+    case "counterplay": case "counterplayReset": {
+      if (!dm) return;
+      const room = catalog().maps.find(m => m.url === a.map), def = room && counterplayDefs()[room.name];
+      if (!def) throw Error("This room has no counterplay to track.");
+      const ctx = counterplayCtx(room), was = (state.counterplay || {})[room.name];
+      (state.counterplay = state.counterplay || {})[room.name] = a.type === "counterplayReset" ? { visit: ctx.visit, steps: {} } : LairCounterplay.set(def, was, String(a.step || ""), !!a.on, ctx);
+      const before = was ? LairCounterplay.view(def, was, ctx).complete : false, now = LairCounterplay.view(def, state.counterplay[room.name], ctx);
+      if (now.complete && !before) chat({ sys: true, secret: true, text: `🔒 ${room.name}: ${now.title} complete.${now.done ? " " + now.done : ""}` });
+      break;
+    }
     case "campaignEnd": {
       if (!dm) return;
       const c = state.campaign, heroes = ledgerHeroes();
@@ -3435,7 +3523,7 @@ const DM_ACTIONS = new Set(["map", "room", "team", "teamsImport", "pinAdd", "pin
   "encounterRequest", "encounterCancel", "encounterHP", "grid", "gridStyle", "kick", "levelUp", "expedition", "embark",
   "lairGroupOpen", "encounter", "initRoll", "initAsk", "initFill", "initAdd", "initSet", "initRemove", "initNext", "initPrev",
   "initEnd", "removeDefeated", "campaignReset", "forgetExploration", "revealAreaAdd", "revealAreaRemove", "revealAreasClear",
-  "campaign", "progress", "effectApply", "effectRemove", "effectEvent", "effectSecret", "concentrationStart", "concentrationEnd", "concentrationSave", "concentrationShow"]);
+  "campaign", "progress", "dawnStep", "counterplay", "counterplayReset", "effectApply", "effectRemove", "effectEvent", "effectSecret", "concentrationStart", "concentrationEnd", "concentrationSave", "concentrationShow"]);
 // A refusal the sender is answered with as {"error":{"code","message"}} and the given status; nothing has changed.
 function refusal(status, code, message) { const e = Error(message); e.refusal = { status, code }; return e; }
 const dmRequired = () => refusal(403, "DM_REQUIRED", "Only the DM can do that.");
@@ -4546,6 +4634,7 @@ function route(req, res, url, p) {
     // Reject case aliases on every platform, including case-insensitive volumes.
     const candidate=f?.toLowerCase(),blocked=privateDir.toLowerCase();
     if(!f||candidate===blocked||candidate.startsWith(blocked+path.sep)){res.writeHead(403);return res.end();}
+    if(!essenceCardAllowed(p.slice(9),req,url)){res.writeHead(404,{"Cache-Control":"no-store"});return res.end();}
     return sendFile(res,f);
   }
   if (p.startsWith("/srd/")) { const f = safeJoin(SRD, p.slice(5)); return f ? sendFile(res, f) : (res.writeHead(403), res.end()); }
