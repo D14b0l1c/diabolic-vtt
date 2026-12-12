@@ -47,7 +47,7 @@ The Hall of Silent Bells rooms are not designed yet, so these are roles, not roo
 | The Lost Procession (wind-assisted) | Moderate | 1 Caroller, 1 Specter | same | 2 Carollers, 1 Specter | Reaction denial meets forced movement |
 | The Unanswered Choir (sorrowful choir) | High | 1 Caroller, 1 Harpy | same | 1 Caroller, 2 Harpies | Sonic pressure plus single-target control |
 | Sacred bell approach | High | 1 Caroller, 1 Specter, 1 Harpy | same | 2 Carollers, 1 Specter, 1 Harpy | All three; HP 30+12L / 30+12L / 38+16L |
-| Vaeloria | Extreme | | | | Guardian design pending |
+| Vaeloria | Extreme | | | | Guardian: [[Vaeloria, the Silent Song]] |
 
 **Lost Procession safeguard.** Discordant Noel can deny the reaction a hero needs for Anchor the Draft. That interaction is real, but never combine them so every countermeasure is impossible: the room needs several fixed supports, open movement paths and a chance to suppress the Caroller before the push. Answer the Lament is an action, so Discordant Noel doesn't block it.
 

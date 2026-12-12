@@ -21,7 +21,7 @@ Mechanical consistency audit of the 22 hostile profiles, the final chapters and 
 | F008 | [[Village Layout]] | High | District assignments marked established; only map placement pending (M757) |
 | F009 | [[Knowledge Rewards and Balancing]] | Medium | Draft label reconciled; individual rewards still to validate (M780–M782) |
 | F010 | [[Final Chapters - DM Procedure]] | Medium | Exact Eldrivar and Solstice limits added (M783–M785) |
-| F011 | All creatures | High | Formal Challenge Ratings still needed (provisional ranges below) |
+| F011 | All creatures | High | Formal Challenge Ratings needed: all 720 Calculated and regression-checked (M851–M874); open until combat validation (M845–M849) |
 | F012 | Campaign | High | Advancement schedule set (M796–M800) |
 | F013 | Replacement parties | Medium | Original encounter lock kept (M761, M787) |
 | F014 | Transformed relics | Medium | Unavailable relics don't recharge (M778) |
@@ -331,6 +331,8 @@ The Monsters group closes only when: 22 profiles reviewed; 22 signature packages
 
 - **M873 MON-22** (owner-approved planning recommendation 2026-12-12). Morvanna passes M808 and M816; her staff damage matches F003 and M749–M751: DPR 7.5 / 9.67 / 21 / 33.5 / 61.5 (L1–2 / 3–4 / 5–10 / 11–16 / 17–20), attack bonus governs, +2 AC for three saves, cold immunity and psychic resistance no multiplier; 60 variants Calculated in [[Morvanna - Stat Block]]. No changes, no finding. All 22 profiles and all 720 variants are Calculated. Next: M874, a full arithmetic regression, then reconciliation (M817–M818), encounter difficulty (M841–M844), combat tests (M845–M849) and the freeze (M850).
 
+- **M874 Full arithmetic regression (M836) and reconciliation (M817–M818)** (owner-approved planning recommendation 2026-12-12). A development-only script recomputed every published table from each note's own definitions: 300 / 300 regular and 420 / 420 guardian and boss variants match (defensive, offensive, final and XP), every final is the M851 average of its own values, and all 440 level reference rows agree with their formulas; no discrepancy. It checks arithmetic against each note's recorded DPR, not whether every selected routine is tactically achievable (left to combat tests). Obsolete pending or provisional CR wording was updated in the Crysalith, Morvanna and Claus test notes, the Claus character note, the DM Guide, the Development Tracker, the Spirit, Fire, Earth and Air scaling notes and the F011 row. Statuses stay distinct: Established (owner-approved mechanics), Calculated (CR and XP arithmetic), Combat validated, Frozen (M850). Bestiaries and manuscript notes get no formal CR values; storyline XP awards and advancement wait on encounter budgets. Next: encounter difficulty by district (M875 Spirit, M876 Air, M877 Fire, M878 Earth, M879 Water, M880 Crown, M881 Morvanna and Claus, M882 campaign-wide budgets), then the combat harness and tests, then M850.
+
 ### Status
 
 | Work package | Decisions | Status |
@@ -338,9 +340,9 @@ The Monsters group closes only when: 22 profiles reviewed; 22 signature packages
 | A — Scope and authority | M804–M808 | Approved; validation records 22 / 22 |
 | B — Creature and reward review | M809–M818 | In progress: Spirit 4 / 4 (source review and CR closed; combat tests in Package G); Air 4 / 4 (source review and CR closed); Fire 4 / 4 (source review and CR closed); Earth 4 / 4 (source review and CR closed); Water 4 / 4 (source review and CR closed); Bosses 2 / 2 (source review and CR closed) |
 | C — CR method | M819–M829 | Approved |
-| D — CR calculation | M830–M836 | Calculated: 720 / 720 (regression M874 pending) |
-| E — Destroy Undead | M837–M840 | Approved; waits on D |
-| F — Encounter difficulty | M841–M844 | Approved; waits on D |
+| D — CR calculation | M830–M836 | Calculated: 720 / 720, regression-checked (M874) |
+| E — Destroy Undead | M837–M840 | Closed (M870) |
+| F — Encounter difficulty | M841–M844 | In progress (M875 onward) |
 | G — Combat tests | M845–M849 | Approved; not started |
 | H — Freeze | M850 | Open |
 
