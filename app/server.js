@@ -930,7 +930,7 @@ function playerSheets(sight) {
 }
 // The campaign catalog as a screen may have it. The Devil's Die table (which door leads to which lair and monster) is the DM's:
 // players learn a door's lair when the die is rolled (playerExpedition) and never the monster behind it. A lair's note is
-// numbered by its door ("04 Mummy Cursed Tomb"), so a player's room list shows such a lair by title only, without the
+// numbered by its door (door 4 is "04 <title>"), so a player's room list shows such a lair by title only, without the
 // number, and those lairs keep their places in the list but in the order of their titles, so the order tells nothing
 // either. name and url stay as they are (rooms, visits and room scenes are keyed by them). Without a door table (a
 // campaign with no Devil's Die) the list is the DM's.
