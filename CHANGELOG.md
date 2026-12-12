@@ -30,6 +30,7 @@ Changes on `main` that are not yet in a release. The application version on `mai
 - A server started from source without `APP_VERSION` reports the version in `app/package.json` (for example `0.5.0-dev`) instead of `dev`.
 - `info.version` in `app/openapi.json` is `1.0.0` instead of `1`. API v1 routes and the `"api":"1"` field are unchanged.
 - A server started with an `APP_VERSION` that contradicts `app/package.json` still starts, warns on the console and reports the `app/package.json` version.
+- **CI assurance gates.** CI also requires the security and performance suites, a campaign integrity job for the Halloween campaign and an assurance gate (no skipped test; every `todo` test names an open finding), runs nightly, and runs a 15 000-action endurance job on the schedule only. The container smoke test checks that the image reports the commit it was built from (`tools/ci/smoke-health.js --expect-build`). A release is blocked while a critical or high finding of [docs/system-acceptance-plan.md](docs/system-acceptance-plan.md) is open (`tools/ci/assurance-gate.js --release`). See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ### Security
 

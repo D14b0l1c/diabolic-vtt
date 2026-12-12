@@ -45,6 +45,12 @@ test("malformed requests: every action type with hostile fields, as a player and
   t.diagnostic("baseline action-fuzz " + JSON.stringify({ types: TYPES.length, requests: order.length * HOSTILE.length * 2, statuses, internalErrorText: internal.length }));
   for (const line of [...new Set(internal)]) t.diagnostic("internal-error-text " + line);
   assert.deepEqual(errors, [], "no action is answered with a server error");
+  // a refusal is a sentence, not a JavaScript error. Finding S5 (open, low): dawnStep without "by" before the Fifth Toll
+  // answers with one (docs/system-acceptance-plan.md). Any other action that does fails this test now; S5 is a todo until fixed.
+  const s5 = line => / dawnStep: /.test(line);
+  assert.deepEqual([...new Set(internal.filter(line => !s5(line)))], [], "no other refusal is a JavaScript error");
+  await t.test("finding S5: dawnStep's refusals are sentences", { todo: "finding S5 is open" }, () =>
+    assert.deepEqual([...new Set(internal.filter(s5))], []));
   // the game is still whole and still saved
   await s.sync(dm);
   assert.equal((await s.health()).ok, true);

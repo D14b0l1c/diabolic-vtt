@@ -9,11 +9,26 @@ node --test --test-concurrency=1 app/tests/performance/*.test.js
 node --test --test-concurrency=1 app/tests/security/*.test.js
 ```
 
-Run them one file at a time (`--test-concurrency=1`) and not while another test run is busy on the same host: run side by side, the timing targets measure the other runs. Each test starts its own server on a free port from 30900 to 30999 with a temporary data folder, never the game's port or data, and removes it afterwards. The two folders are not part of the regression run (`node --test app/tests/*.test.js`), which every change must pass. The security suite is meant as a separate required check and the performance suite as a separate job run one file at a time; both are release gates. Setting them up in CI is separate work. Every measurement is printed as a test diagnostic line starting `baseline`, for example `baseline multiplayer-sync {...}`, so a run's numbers can be compared with the tables below.
+Run them one file at a time (`--test-concurrency=1`) and not while another test run is busy on the same host: run side by side, the timing targets measure the other runs. Each test starts its own server on a free port from 30900 to 30999 with a temporary data folder, never the game's port or data, and removes it afterwards. The two folders are not part of the regression run (`node --test app/tests/*.test.js`), which every change must pass. Both suites are required checks in CI and release gates (see [Continuous integration](#continuous-integration) below). Every measurement is printed as a test diagnostic line starting `baseline`, for example `baseline multiplayer-sync {...}`, so a run's numbers can be compared with the tables below.
 
-A test marked `todo` records a finding that is not fixed yet. It runs and reports, but does not fail the run. Fixing the finding makes it pass, and then the `todo` mark is removed.
+A test marked `todo` records a finding that is not fixed yet. It runs and reports, but does not fail the run. Its `todo` text names the finding's id (`todo: "finding S5 is open"`), and the finding stays in the table below until it is fixed. Fixing the finding makes it pass, and then the `todo` mark is removed. A test in these suites is never skipped: `tools/ci/assurance-gate.js` fails CI on a skipped test, on a `todo` that names no open finding and on one whose finding is fixed.
 
-`app/tests/performance/assurance-kit.js` is the shared harness. `probe.js` is loaded into the test server with `--require` so a test can ask the server for its memory after a full garbage collection. `server.js` is not changed for testing.
+`app/tests/performance/assurance-kit.js` is the shared harness. `probe.js` is loaded into the test server with `--require` so a test can ask the server for its memory after a full garbage collection. A test that starts its server with `clock: true` runs it on a test clock: `probe.js` replaces `Date.now` before `server.js` loads with the real clock plus an offset, and `s.advanceClock(ms)` moves it on, so a time-window limit is tested without waiting out the window. `server.js` is not changed for testing.
+
+## Continuous integration
+
+`.github/workflows/ci.yml` runs on every pull request, every push to main and every night (and by hand), and `release.yml` runs all of it again for a release. The jobs for this plan:
+
+| Job | Command | Blocks |
+| --- | --- | --- |
+| Security suite | `node --test --test-concurrency=1 app/tests/security/*.test.js` | every merge and every release |
+| Performance suite | `node --test --test-concurrency=1 app/tests/performance/*.test.js` | every merge and every release |
+| Container smoke test | build the image with the commit, start it on a throwaway volume, `node tools/ci/smoke-health.js --url ... --expect-version <version> --expect-build <commit>` (GET `/api/health` and `/api/version`), then the image's own health check must turn healthy | every merge and every release |
+| Assurance gate | `node tools/ci/assurance-gate.js` | every merge: no skipped test, every `todo` names an open finding |
+| Release findings | `node tools/ci/assurance-gate.js --release` (in `release.yml`) | a release, while any critical or high finding below is open |
+| Endurance | `ENDURANCE_ACTIONS=15000 node --test --test-concurrency=1 app/tests/security/long-session.test.js`, then the memory test and the whole performance suite three times in a row | nothing on its own: it runs nightly and by hand, never on a pull request; a failure is investigated and recorded here as a finding |
+
+Each job writes the commit it tested at the top of its job summary, and the container smoke test checks that the image reports that commit as its build. CI only builds and checks: it never tags, publishes an image, creates a release or deploys (`app/tests/ci-pipeline.test.js` fails a workflow that tries). An unresolved finding is documented in the table below and kept as a `todo` test; it is never skipped to make a run pass.
 
 ## Performance and stability
 
@@ -37,7 +52,7 @@ Targets are for one host serving a table of up to eight screens (a DM, six playe
 
 | Area | Test | Expected | Result 2026-12-10 |
 | --- | --- | --- | --- |
-| Malformed actions | `malformed-requests`: all 78 action types, 7 hostile field sets each, as a player and as the DM (1 092 requests) | never a server error; the server keeps running; nothing reaches `Object.prototype` | no 5xx (204: 417, 200: 35, 400: 283, 403: 357); no refusal leaked an internal JavaScript error |
+| Malformed actions | `malformed-requests`: all 78 action types, 7 hostile field sets each, as a player and as the DM (1 092 requests) | never a server error; the server keeps running; nothing reaches `Object.prototype`; no refusal is a JavaScript error | no 5xx (204: 417, 200: 35, 400: 283, 403: 357); no refusal leaked an internal JavaScript error |
 | Bodies | empty, broken, non-object, 49 000-deep arrays, 15 000-deep objects, `__proto__` and `constructor` keys, 2 MB | refused; a player stays a player | all refused with 400; over 100 kB answered 413 `TOO_LARGE` (S2 fixed) |
 | Body limits | every route that reads a body (14 routes, and sign-in in protected mode): declared over its limit, declared 5 GB, sent chunked past its limit, `Expect: 100-continue`, a sender that keeps sending slowly | 413 in the route's own form, before the body is read; nothing kept; the route does not run | all 413; no `100 Continue` for an oversized body; the slow sender is closed after 10 s (S2 fixed) |
 | Security headers | `security-headers`: pages, scripts, the style sheet, the API, files, uploads, 400, 403, 404 and 413 answers, the event stream; the pages and client scripts read for inline scripts, handlers and style attributes | `Content-Security-Policy` without `'unsafe-inline'` or `'unsafe-eval'`, `frame-ancestors 'none'`, `X-Frame-Options: DENY`, `nosniff`, `Referrer-Policy: same-origin` on all; the client needs no inline allowance | all as expected (S3 fixed); see the browser check below |
@@ -47,13 +62,13 @@ Targets are for one host serving a table of up to eight screens (a DM, six playe
 | Token pictures | wrong types, empty, over 5 MB, count limit, hostile names; an HTML or SVG body sent as `image/png`, a picture sent as another picture type (wrong extension), truncated PNG, JPEG, WebP and GIF files, a page after the PNG end, the type matched only inside the header; files in the folder that are not pictures | refused with 400 and not stored; stored under the checked format's extension; sent back byte for byte as that one image type with `nosniff`; other files in `/uploads/` answer 404 | all as expected (S1 fixed) |
 | Saved games | list, back up, import, restore and read the game as a player or with no connection; hostile imports; hostile backup ids | 403 for players; imports checked; 10 MB limit; ids cannot leave the folder | all as expected |
 | Long session | `long-session`: 1 500 actions with secret rolls, a hidden token, whispers, a group chat and lines to the DM, one screen dropping out 15 times | no private item ever reaches the wrong screen; chat bounded; dropped screens gone | no leak; about 240 actions a second; chat 300; 6 connections left as expected |
-| DM passphrase | 300 wrong guesses with `DM_PASSPHRASE` set | none becomes the DM; their actions are a player's | none did; the right passphrase works (finding S4: guesses are not slowed down) |
+| DM passphrase | the right passphrase first; then 300 wrong guesses with `DM_PASSPHRASE` set; then the right passphrase inside the guess limit's window, a minute before it passes and after it (test clock) | the right passphrase works before any guess; no guess becomes the DM and their actions are a player's; after 20 guesses the address is held as a player without checking, the right passphrase included, until the 15-minute window passes, then it works | 2026-12-10: none did; the right passphrase works (finding S4: guesses are not slowed down). 2026-12-11, after the S4 fix: as expected; 279 of the 299 guesses held without checking |
 
 Not covered yet (Phase 12): the two local assistants' permission scopes (Phases 8 and 9). Roles in protected mode (player sign-ins, hero ownership, the DM's routes) are tested in the regression suite (`authorization-matrix`, `session-security`, `sse-authorization`, `authentication`), not yet in these suites.
 
 ## Findings
 
-Each finding is fixed on a branch of its own; this plan's branch holds only tests and documentation. Unfixed critical and high findings block Phase 12 acceptance. On main today P1, S4, S1, S2 and S3 are fixed; C1 is open.
+Each finding is fixed on a branch of its own; this plan's branch holds only tests and documentation. Unfixed critical and high findings block Phase 12 acceptance and every release (`node tools/ci/assurance-gate.js --release`, which reads this table: a finding is open until its "Proposed fix" cell starts with "Fixed"). On main today P1, S4, S1, S2 and S3 are fixed; S5 and C1 are open.
 
 | Id | Priority | Finding | Risk | Proposed fix |
 | --- | --- | --- | --- | --- |
@@ -62,6 +77,7 @@ Each finding is fixed on a branch of its own; this plan's branch holds only test
 | S2 | Medium | An action body over 100 kB is cut off by closing the connection instead of an answer. Nothing is stored and the server keeps running. | Low: a screen sees a network error instead of a sentence | Fixed: one body reader for every route answers 413 in the route's own form (`TOO_LARGE` in JSON on the API routes), refused from the `Content-Length` before the body is read, nothing kept past the limit, the rest dropped within 25 MB and 10 s (`malformed-requests` tests) |
 | S3 | Medium | The app's pages are sent without `Content-Security-Policy`, `X-Frame-Options` or `X-Content-Type-Options`. | Low on a trusted LAN or overlay | Fixed: every answer carries a strict `Content-Security-Policy` (only the app's own scripts and styles, the API docs page's inline style by hash, no style attributes), `X-Frame-Options: DENY` with `frame-ancestors 'none'`, `nosniff` and `Referrer-Policy: same-origin` (`security-headers` tests; the DM's and a player's screens show no policy violation in the browser) |
 | S4 | High | Wrong `DM_PASSPHRASE` guesses are not slowed down: 300 took 7 s. | Low with a long passphrase; it crosses LAN HTTP in the clear anyway (see [networking](networking.md)) | Fixed with the guess limit in `4339f7b`: after 20 wrong guesses from one address in 15 minutes that address is connected as a player until the window passes ([security model](security-model.md)) |
+| S5 | Low | `dawnStep` sent by the DM without `by` before the Fifth Toll is refused with a JavaScript error (`Cannot read properties of null (reading 'done')`) instead of a sentence: `CampaignLedger.dawnAdvance` returns nothing there and the action reads it. Nothing changes and the server keeps running. Found by `malformed-requests` on 2026-12-11. | Low: the DM's own action; a screen sees an unhelpful message | Refuse a missing or wrong `by` in words before calling the ledger |
 | C1 | Low | A page error on the DM's screen from the map editor (see the browser matrix). | Low: nothing visible | Skip drawing until the editor has a size |
 
 ## Browser and mobile matrix

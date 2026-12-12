@@ -1,6 +1,8 @@
 # Release verification: proves a tag (or a version chosen by hand) is ready to release.
-# It builds and checks only. It never publishes an image, creates a GitHub release, pushes or moves a tag:
+# It builds and checks only. It never publishes an image, creates a GitHub release, pushes or moves a tag, or deploys:
 # maintainers do those by hand after this passes (CONTRIBUTING.md).
+# Every CI job (security, performance, campaign integrity and the container smoke test among them) must pass, and an open
+# critical or high finding in docs/system-acceptance-plan.md blocks the release.
 name: Release check
 
 on:
@@ -49,9 +51,24 @@ jobs:
     needs: release-gate
     uses: ./.github/workflows/ci.yml
 
+  release-findings:
+    name: No open critical or high finding
+    needs: release-gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+      - name: Findings of the system acceptance plan
+        run: node tools/ci/assurance-gate.js --release
+
   release-image:
     name: Build and smoke-test the release image (not published)
-    needs: [release-gate, ci]
+    needs: [release-gate, ci, release-findings]
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
@@ -66,6 +83,8 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "24"
+      - name: Name the commit
+        run: echo "Release image $VERSION for commit $GITHUB_SHA" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Build the image (local only, never pushed)
         run: docker build --pull --build-arg APP_VERSION="$VERSION" --build-arg GIT_COMMIT=${GITHUB_SHA::12} -t "$IMAGE" app
       - name: Start a throwaway container
@@ -75,8 +94,8 @@ jobs:
           -v "$PWD/campaigns/halloween-haunted-mansion:/content:ro"
           -v "$VOLUME:/data"
           "$IMAGE"
-      - name: The image reports the release version and turns healthy
-        run: node tools/ci/smoke-health.js --url http://127.0.0.1:38081 --timeout 90 --expect-version "$VERSION"
+      - name: The image reports the release version and commit and turns healthy
+        run: node tools/ci/smoke-health.js --url http://127.0.0.1:38081 --timeout 90 --expect-version "$VERSION" --expect-build "${GITHUB_SHA::12}"
       - name: Container log
         if: always()
         run: docker logs "$CONTAINER" || true

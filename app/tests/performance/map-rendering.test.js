@@ -91,10 +91,13 @@ test("map rendering: a first page load is quick and its first message small", { 
 test("map rendering: the shipped Halloween campaign loads, and every room's picture is sent in time", { timeout: 120000 }, async t => {
   const s = await assuranceServer(t, { campaign: "halloween-haunted-mansion", env: { GAME_TITLE: "Halloween Haunted Mansion" } });
   await firstLoads(t, s, "first-load-halloween", "dm");
-  const maps = (await (await fetch(s.base + "/api/catalog")).json()).maps;
-  assert.ok(Array.isArray(maps) && maps.length >= 10, "the campaign's rooms are in the catalog");
+  // the DM's catalog and content key: a player is sent a lair's map only once it is revealed
+  const dm = await s.screen("dm", "Test DM"), maps = dm.hello.catalog.maps, key = dm.hello.you.contentKey;
+  dm.close();
+  assert.ok(Array.isArray(maps) && maps.length >= 10, "the campaign's rooms are in the DM's catalog");
+  assert.match(String(key), /^[0-9a-f]{64}$/, "the DM's screen is told its content key");
   const pictures = [];
-  for (const m of maps) { const r = await timedGet(s, m.url); assert.equal(r.status, 200, m.url); pictures.push(r); }
+  for (const m of maps) { const r = await timedGet(s, m.url + "?ck=" + key); assert.equal(r.status, 200, m.url); pictures.push(r); }
   const largest = pictures.reduce((a, b) => (b.kb > a.kb ? b : a));
   const results = { rooms: maps.length, totalMB: Math.round(pictures.reduce((n, p) => n + p.kb, 0) / 102.4) / 10, largestKB: largest.kb, largestMs: Math.round(largest.ms), pictureMs: stats(pictures.map(p => p.ms)) };
   baseline(t, "halloween-room-pictures", results);

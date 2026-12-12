@@ -2,6 +2,27 @@
 
 This is the check that every Phase 5 and Phase 6 roadmap item needs before it is ticked: the automated tests named below pass, and the behaviour has been seen in a browser on a disposable server, never on a live game. Results go in [halloween-acceptance-results.md](halloween-acceptance-results.md).
 
+## Campaign integrity gate (CI)
+
+Art, renumbered lairs, moved folders and publication changes must not silently break play. The required `campaign-integrity` job of `.github/workflows/ci.yml` runs these on every pull request, every push to main and every night; run them yourself from the repository root after any such change:
+
+```sh
+node --test app/tests/campaign-integrity.test.js app/tests/die-numbered-lairs.test.js app/tests/shipped-room-setups.test.js app/tests/halloween-maps.test.js app/tests/halloween-game-concepts.test.js
+python -I tools/validate_public.py campaigns/halloween-haunted-mansion
+python -I -m unittest discover -s tools/tests -p test_export_public.py -v
+```
+
+| Check | Where |
+| --- | --- |
+| All 20 Devil's Die doors (the Monster List's door table) lead to 20 different lairs, each with its note, its map picture (served) and a monster that names it as its lair and has an Essence; each lair note's `door:` agrees with the table | `campaign-integrity`, `die-numbered-lairs` |
+| All 21 room setups in `content/map-configs` load, have the file name the server looks for, and name a picture that exists and is served; every room picture has a setup; each setup matches its lair note | `campaign-integrity`, `shipped-room-setups`, `halloween-maps` |
+| Every row of `content/candy.json` (Treats and Tricks) has its card `Handouts/images/Candy/<name>.webp`, and the server sends it | `campaign-integrity` |
+| Every Essence (one per lair monster) has its card `Handouts/images/Essences/<type>.webp`, sent to the DM, and its section in the Essence handout; a player gets a card only once that type is awarded | `campaign-integrity`, `halloween-game-concepts` |
+| Every wiki link, relative link and image in the campaign's notes leads to a file of the folder | `tools/validate_public.py` (errors fail; its flags are printed) |
+| A repeat publication writes and removes nothing, a second export replaces the first completely, and the export keeps the frozen structure | `tools/tests/test_export_public.py` |
+
+`campaign-integrity.test.js` adds only what the other files do not check; the others stay where they are and are not duplicated.
+
 ## Setup
 
 1. Start a throwaway server from a clean checkout of the commit under test, with its own data folder and the Halloween campaign:

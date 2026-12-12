@@ -61,8 +61,8 @@ function baseline(t, name, values) { t.diagnostic("baseline " + name + " " + JSO
 const mb = bytes => Math.round(bytes / 1048576 * 10) / 10;
 
 // rooms: the campaign rooms (each a 1000 x 1000 map); campaign: instead, a campaign folder of the repository (read only);
-// env: more environment for the server.
-async function assuranceServer(t, { rooms = ["00 Start"], campaign = null, env = {} } = {}) {
+// env: more environment for the server; clock: start the server on the test clock (probe.js), moved on by s.advanceClock(ms).
+async function assuranceServer(t, { rooms = ["00 Start"], campaign = null, env = {}, clock = false } = {}) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "vtt-assure-")), data = path.join(root, "data");
   const content = campaign ? path.join(APP, "..", "campaigns", campaign) : path.join(root, "content");
   fs.mkdirSync(data);
@@ -83,7 +83,7 @@ async function assuranceServer(t, { rooms = ["00 Start"], campaign = null, env =
   async function launch(port) {
     s.output = "";
     const child = s.child = spawn(process.execPath, ["--expose-gc", "--require", PROBE, path.join(APP, "server.js")], {
-      env: { ...process.env, ...env, PORT: String(port), DATA_DIR: data, CONTENT_DIR: content, BOOKS_DIR: path.join(root, "books") },
+      env: { ...process.env, ...env, VTT_TEST_CLOCK: clock ? "1" : "", PORT: String(port), DATA_DIR: data, CONTENT_DIR: content, BOOKS_DIR: path.join(root, "books") },
       stdio: ["ignore", "pipe", "pipe", "ipc"] });
     await new Promise((resolve, reject) => {
       const timer = setTimeout(() => reject(Error("Server startup timeout: " + s.output)), START_MS);
@@ -106,6 +106,13 @@ async function assuranceServer(t, { rooms = ["00 Start"], campaign = null, env =
     const child = s.child, timer = setTimeout(() => { child.off("message", got); reject(Error("no memory answer")); }, 5000);
     const got = m => { if (m && m.type === "memory") { clearTimeout(timer); child.off("message", got); resolve(m.usage); } };
     child.on("message", got); child.send({ type: "memory" });
+  });
+  // Move the server's clock (Date.now) on by ms, without waiting; only for a server started with clock: true.
+  s.advanceClock = ms => new Promise((resolve, reject) => {
+    if (!clock) return reject(Error("the server was not started on the test clock"));
+    const child = s.child, timer = setTimeout(() => { child.off("message", got); reject(Error("no clock answer")); }, 5000);
+    const got = m => { if (m && m.type === "clock") { clearTimeout(timer); child.off("message", got); resolve(m.offset); } };
+    child.on("message", got); child.send({ type: "clock", advance: ms });
   });
   s.action = async (a, who = "Test DM", role = "dm") => {
     const r = await fetch(s.base + "/api/action", { method: "POST", headers: await actionHeaders(s.base, role, who), body: JSON.stringify({ who, role, ...a }) });

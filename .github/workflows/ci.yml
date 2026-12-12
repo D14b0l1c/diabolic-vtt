@@ -1,12 +1,16 @@
-# Continuous integration: the same evidence for every pull request and every push to main.
+# Continuous integration: the same evidence for every pull request and every push to main, and every night.
 # Each step is a command you can run locally from the repository root (see CONTRIBUTING.md).
-# Read-only: no secrets, no pushes, no tags, no published images or releases.
+# Every job but endurance is required; endurance runs only on the nightly schedule or by hand.
+# Each job's summary names the commit it tested. An unresolved finding is documented and kept as a todo test, never skipped.
+# Read-only: no secrets, no pushes, no tags, no published images or releases, no deployments.
 name: CI
 
 on:
   pull_request:
   push:
     branches: [main]
+  schedule:
+    - cron: "17 7 * * *"
   workflow_dispatch:
   workflow_call:
 
@@ -34,6 +38,8 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: ${{ matrix.node }}
+      - name: Name the commit
+        run: echo "Node ${{ matrix.node }} tests for commit $GITHUB_SHA" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Regression suite
         run: node --test app/tests/*.test.js
       - name: Startup smoke test (no container)
@@ -66,8 +72,84 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: ${{ matrix.python }}
+      - name: Name the commit
+        shell: bash
+        run: echo "Python ${{ matrix.python }} on ${{ matrix.os }} for commit $GITHUB_SHA" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Publication tool tests
         run: python -I -m unittest discover -s tools/tests -v
+
+  # The security suite (docs/system-acceptance-plan.md): required for every merge and every release.
+  security:
+    name: Security suite
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "26"
+      - name: Name the commit
+        run: echo "Security suite for commit $GITHUB_SHA" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Security suite, one file at a time
+        run: node --test --test-concurrency=1 app/tests/security/*.test.js
+
+  # The performance suite (docs/system-acceptance-plan.md): required; its targets leave room for a shared runner.
+  performance:
+    name: Performance suite
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "26"
+      - name: Name the commit
+        run: echo "Performance suite for commit $GITHUB_SHA" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Performance suite, one file at a time
+        run: node --test --test-concurrency=1 app/tests/performance/*.test.js
+
+  # No skipped test in the suites, and every todo test names an open finding of the plan. Release findings: release.yml.
+  assurance-gate:
+    name: Assurance gate (findings and todo tests)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "26"
+      - name: Findings and todo tests
+        run: node tools/ci/assurance-gate.js
+
+  # Art, renumbered lairs, moved folders and publication changes must not silently break play (docs/halloween-test-plan.md).
+  campaign-integrity:
+    name: Campaign integrity (Halloween)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "26"
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.14"
+      - name: Name the commit
+        run: echo "Campaign integrity for commit $GITHUB_SHA" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Doors, rooms, pictures and cards resolve
+        run: node --test app/tests/campaign-integrity.test.js app/tests/die-numbered-lairs.test.js app/tests/shipped-room-setups.test.js app/tests/halloween-maps.test.js app/tests/halloween-game-concepts.test.js
+      - name: Campaign links
+        run: python -I tools/validate_public.py campaigns/halloween-haunted-mansion
+      - name: A repeat publication keeps the whole structure
+        run: python -I -m unittest discover -s tools/tests -p test_export_public.py -v
 
   container:
     name: Container build and startup smoke test
@@ -84,6 +166,8 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "26"
+      - name: Name the commit
+        run: echo "Container smoke test for commit $GITHUB_SHA" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Build the image (local only, never pushed)
         run: docker build --pull --build-arg GIT_COMMIT=${GITHUB_SHA::12} -t "$IMAGE" app
       - name: Start a throwaway container
@@ -93,8 +177,8 @@ jobs:
           -v "$PWD/campaigns/halloween-haunted-mansion:/content:ro"
           -v "$VOLUME:/data"
           "$IMAGE"
-      - name: Wait for GET /api/health
-        run: node tools/ci/smoke-health.js --url http://127.0.0.1:38080 --timeout 90 --expect-version "$(node -p "require('./app/package.json').version")"
+      - name: GET /api/health, then /api/version reports this version and commit
+        run: node tools/ci/smoke-health.js --url http://127.0.0.1:38080 --timeout 90 --expect-version "$(node -p "require('./app/package.json').version")" --expect-build "${GITHUB_SHA::12}"
       - name: Container health check turns healthy
         run: |
           for _ in $(seq 1 40); do
@@ -114,3 +198,31 @@ jobs:
           docker rm -f "$CONTAINER" || true
           docker volume rm -f "$VOLUME" || true
           docker image rm -f "$IMAGE" || true
+
+  # Endurance: a ten-times longer session and the performance suite three times in a row, on the nightly schedule or by
+  # hand only; never on a pull request or a release (a called workflow sees the caller's event). Not a merge gate: a failure
+  # is investigated and recorded as a finding in docs/system-acceptance-plan.md.
+  endurance:
+    name: Endurance (nightly)
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "26"
+      - name: Name the commit
+        run: echo "Endurance for commit $GITHUB_SHA" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: A 15 000-action session
+        env:
+          ENDURANCE_ACTIONS: "15000"
+        run: node --test --test-concurrency=1 app/tests/security/long-session.test.js
+      - name: The performance suite three times in a row
+        run: |
+          for pass in 1 2 3; do
+            echo "pass $pass"
+            node --test --test-concurrency=1 app/tests/performance/*.test.js
+          done

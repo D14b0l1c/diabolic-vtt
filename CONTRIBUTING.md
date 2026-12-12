@@ -51,11 +51,16 @@ While working, run the tests for the area you changed (for example `node --test 
 
 ### Continuous integration
 
-Every pull request and every push to main runs `.github/workflows/ci.yml`. A pull request is ready to merge only when every required job is green:
+Every pull request and every push to main runs `.github/workflows/ci.yml`, and it also runs every night. A pull request is ready to merge only when every required job is green:
 
 - Node 22, 24 and 26: the regression suite, then the startup smoke test.
 - Python 3.11, 3.12, 3.13 and 3.14 on Linux, and 3.14 on Windows: the publication tool tests.
-- The container build and smoke test (on Node 26, the image's runtime).
+- The security suite and the performance suite, each one file at a time ([system acceptance plan](docs/system-acceptance-plan.md)).
+- The assurance gate: no test in those suites is skipped, and every `todo` test names an open finding of the plan.
+- Campaign integrity: the Halloween campaign's Devil's Die doors, room setups and pictures, candy and Essence cards and links all resolve, and a repeat publication keeps the whole structure ([Halloween test plan](docs/halloween-test-plan.md)).
+- The container build and smoke test (on Node 26, the image's runtime): the image is built with the commit, started on a throwaway volume, `GET /api/health` must answer and `GET /api/version` must report the version and the commit, and the image's own health check must turn healthy.
+
+The endurance job (a 15 000-action session, then the performance suite three times in a row) runs only on the nightly schedule or when started by hand. It is not a merge check; a failure is investigated and recorded as a finding in the system acceptance plan.
 
 Python 3.15 also runs, marked "allowed to fail": its result is shown but does not block a merge. Documentation-only changes run the same jobs, because some regression tests read the documents (the changelog, the release steps and the links between them). Each job runs a command you can run yourself from the repository root, so a local run gives the same result:
 
@@ -64,13 +69,20 @@ Python 3.15 also runs, marked "allowed to fail": its result is shown but does no
 | Node 22, 24 and 26 tests | `node --test app/tests/*.test.js` |
 | Startup smoke test (no container) | `node tools/ci/smoke-health.js --server` |
 | Publication tool tests (Python 3.11 to 3.14 on Linux and 3.14 on Windows; 3.15 runs too, allowed to fail) | `python -I -m unittest discover -s tools/tests -v` |
-| Container build and smoke test | `docker build -t diabolic-vtt:local-check app`, run it on a spare port with a throwaway volume, then `node tools/ci/smoke-health.js --url http://127.0.0.1:<port>` |
+| Security suite | `node --test --test-concurrency=1 app/tests/security/*.test.js` |
+| Performance suite | `node --test --test-concurrency=1 app/tests/performance/*.test.js` (on a quiet machine: the targets are timings) |
+| Assurance gate | `node tools/ci/assurance-gate.js` |
+| Campaign integrity | `node --test app/tests/campaign-integrity.test.js app/tests/die-numbered-lairs.test.js app/tests/shipped-room-setups.test.js app/tests/halloween-maps.test.js app/tests/halloween-game-concepts.test.js`, `python -I tools/validate_public.py campaigns/halloween-haunted-mansion` and `python -I -m unittest discover -s tools/tests -p test_export_public.py -v` |
+| Container build and smoke test | `docker build --build-arg GIT_COMMIT=<first 12 characters of the commit> -t diabolic-vtt:local-check app`, run it on a spare port with a throwaway volume, then `node tools/ci/smoke-health.js --url http://127.0.0.1:<port> --expect-build <the same 12 characters>` |
+| Endurance (nightly, not a merge check) | `ENDURANCE_ACTIONS=15000 node --test --test-concurrency=1 app/tests/security/long-session.test.js`, then the performance suite three times |
 
-A failing test fails its job. Jobs marked "allowed to fail" show their result without blocking a merge; each becomes required once its toolchain upgrade lands. `tools/ci/smoke-health.js` waits for `GET /api/health` to answer 200 with `"ok": true` and checks `GET /api/version`; it exits 1 if the server is not healthy in time. The container job uses its own container, port and volume and removes them afterwards; never point it at a live game.
+A failing test fails its job. Jobs marked "allowed to fail" show their result without blocking a merge; each becomes required once its toolchain upgrade lands. Each job's summary names the commit it tested. `tools/ci/smoke-health.js` waits for `GET /api/health` to answer 200 with `"ok": true` and checks `GET /api/version` (with `--expect-build`, that it reports that commit); it exits 1 if the server is not healthy in time.
+
+A finding of the system acceptance plan that is not fixed yet is documented in its Findings table and may keep a `todo` test that names it (`todo: "finding S5 is open"`); it is never skipped to make a run pass. Fixing it makes the `todo` test pass; then remove the `todo` mark and mark the finding fixed in the table. The container job uses its own container, port and volume and removes them afterwards; never point it at a live game.
 
 The workflows are read-only: they ask only for `contents: read`, use no secrets, drop the checkout token, pin every action to a full commit SHA (the version is in a comment), and never push, tag, publish an image or create a release. `app/tests/ci-pipeline.test.js` checks those rules and fails if a workflow breaks them.
 
-`.github/workflows/release.yml` runs when a `vX.Y.Z` tag is pushed, or by hand with a version. It runs `node tools/ci/release-check.js <version>` (SemVer, the version in `app/package.json` and a `CHANGELOG.md` section must agree), the whole CI workflow, and a build and smoke test of the image with that version. It verifies only: maintainers tag and publish by hand after it passes.
+`.github/workflows/release.yml` runs when a `vX.Y.Z` tag is pushed, or by hand with a version. It runs `node tools/ci/release-check.js <version>` (SemVer, the version in `app/package.json` and a `CHANGELOG.md` section must agree), the whole CI workflow (the security, performance and campaign integrity jobs and the container smoke test included), `node tools/ci/assurance-gate.js --release` (an open critical or high finding in the system acceptance plan blocks the release), and a build and smoke test of the image with that version and commit. It verifies only: CI never tags, publishes or deploys; maintainers tag and publish by hand after it passes.
 
 `.github/dependabot.yml` opens grouped weekly update pull requests for the container base image and the workflow actions; they go through CI like any other change.
 
