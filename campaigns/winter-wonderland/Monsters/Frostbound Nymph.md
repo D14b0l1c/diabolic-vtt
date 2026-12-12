@@ -38,7 +38,7 @@ Luminous, translucent frost-blue skin; long hair like flowing water mixed with c
 - **Condition immunities** none; her strong Wisdom and Charisma saves already protect her against emotional magic.
 - **Senses** darkvision 60 ft., passive Perception 13 + PB. Her emotional sensitivity is not telepathy; she can't tell which bond between two characters is strongest.
 - **Languages** Common, Sylvan, Aquan; understands Elvish.
-- **Challenge** not assigned; campaign-scaled.
+- **Challenge** by scaling level, Calculated (see Challenge Rating below); scaling numbers are unchanged by it.
 
 ### Traits
 
@@ -172,4 +172,38 @@ No [[Heart of Love]], relic charges, healing resource, cold resistance or relati
 
 Less durable than the Mimic and Specter, with a no-damage signature; her value is entirely in disrupting one relationship. Wisdom save failure against DC 12 / 13 / 14 / 15 / 17 / 18 (L1 / 5 / 8 / 11 / 16 / 20) with +0 / +2 / +5: 55/45/30%, 60/50/35%, 65/55/40%, 70/60/45%, 80/70/55%, 85/75/60%; with advantage, a +2 hero fails 20%, 25%, 36%, 56% at L1, 5, 11, 20. The signature costs her whole action: ordinary attacks average 4.5, 13, 20, 26 if all hit (L1–4, 5–10, 11–16, 17–20), so after level 5 it must earn its keep positionally. Keep zero damage: adding psychic damage would blur its identity. Heroes never have to remove it if the restriction doesn't matter, so Mend the Bond is never an action tax. It is deliberately milder than grappled or restrained (speed zero) and, unlike frightened, imposes no disadvantage. Three level 1 heroes (about 10 HP, AC 14) face 13 HP, AC 11, +4 to hit, about 2.65 expected damage per action and one affected hero per Nymph: a gentle introduction.
 
-**Test first:** three level 1 heroes against one Nymph; a melee hero affected; the companion using Mend the Bond; the restriction combined with Frozen Basin; and with Revenant pursuit. Then a companion who can't communicate, an affected hero already adjacent, the companion approaching, forced movement, voluntary teleportation, charm immunity, Fey Ancestry, several Nymphs with different pairings, an attempted reciprocal pair, the affected hero healing the companion, then retreating mid-effect and a cold-immune hero. Keep the proposed numbers for now; Challenge Rating pending.
+**Test first:** three level 1 heroes against one Nymph; a melee hero affected; the companion using Mend the Bond; the restriction combined with Frozen Basin; and with Revenant pursuit. Then a companion who can't communicate, an affected hero already adjacent, the companion approaching, forced movement, voluntary teleportation, charm immunity, Fey Ancestry, several Nymphs with different pairings, an attempted reciprocal pair, the affected hero healing the companion, then retreating mid-effect and a cold-immune hero. Keep the proposed numbers for now; Challenge Rating Calculated (see below).
+
+## Validation record (M808)
+
+Source review, owner-approved planning recommendation 2026-12-12. No statistic or ability changed.
+
+| Field | Result |
+|---|---|
+| Identity | MON-17, Medium fey, neutral evil |
+| Scaling | HP 9 + 4L, AC 11 + floor(L/5), attack PB + 2 + floor(L/8), DC 10 + PB + floor(L/8); all 20 rows and [[Water Creature Scaling]] agree |
+| Defenses | Cold resistance; no condition immunities; Wisdom and Charisma saves |
+| Movement | 30 ft., swim 30 ft.; Frostwalk on ice terrain; no flight |
+| Actions | Frostweave Touch; Waterlash fallback; Multiattack from L5 |
+| Signatures | Poisoned Affection: every completeness field stated, including one-direction movement, charm interactions, forced movement, several Nymphs and no reciprocal pairs ([[Frostbound Nymph - Powers]]) |
+| Countermeasures | Mend the Bond: the paired companion's action within 30 ft., no check, guaranteed if the reassurance can be perceived (speech, sign, telepathy or gesture) |
+| Persistence | Ends on her defeat or incapacitation, either creature's death, or the end of the encounter; no respawn |
+| Environment | Frostwalk affects movement cost only |
+| Rewards | XP; at most frost crystals, established restorative water or a caretaker clue; no new healing resource |
+| CR | Calculated, pending combat validation |
+| Findings | None |
+
+## Challenge Rating (Calculated)
+
+M851–M868 conventions. Poisoned Affection deals no damage, so it counts as the attack action it gives up; attacks every round, attack bonus governs. Cold resistance gets no multiplier; Poisoned Affection and Frostwalk get no CR adjustment. M849 tests measure restricted movement and other routes, companions approaching, Mend the Bond actions, charm protections, several Nymphs, teleporting versus forced movement, Basin and Revenant combinations, healing between the pair, and cleanup on retreat or incapacitation.
+
+| L | HP | AC | Attack | DPR | Defensive CR | Offensive CR | CR | XP |
+|---|---|---|---|---|---|---|---|---|
+| 1–4 | 13–25 | 11 | +4 | 4.5 | 0 | 1/4 | 1/8 | 25 |
+| 5–6 | 29–33 | 12 | +5 | 13 | 1/8 | 2 | 1 | 200 |
+| 7–8 | 37–41 | 12 | +5 / +6 | 13 | 1/4 | 2 | 1 | 200 |
+| 9–10 | 45–49 | 12 / 13 | +7 | 13 | 1/4 | 3 | 2 | 450 |
+| 11–15 | 53–69 | 13 / 14 | +7 / +8 | 20 | 1/2 | 4 | 2 | 450 |
+| 16 | 73 | 14 | +9 | 20 | 1 | 5 | 3 | 700 |
+| 17–19 | 77–85 | 14 | +10 | 26 | 1 | 6 | 3 | 700 |
+| 20 | 89 | 15 | +10 | 26 | 3 | 6 | 4 | 1,100 |

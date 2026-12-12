@@ -319,14 +319,16 @@ The Monsters group closes only when: 22 profiles reviewed; 22 signature packages
 
 - **M867 F016, guardian melee profiles** (owner-approved planning recommendation 2026-12-12). The M836 regression found that the audit's guardian melee section generalized the modifier-inclusive damage to all guardians, while Astravex, Vaeloria and Ignarok are written as dice plus fixed elemental. Each guardian keeps its written strike: Profile A (dice + fixed elemental, 5.5 / 15 / 22 / 42) for Astravex, Vaeloria and Ignarok; Profile B (dice + modifier + fixed elemental, 7.5 / 21 / 30 / 57) for Gildrath and Crysalith. Restoration removes only the fixed elemental part. The M854, M858 and M862 schedules stand; Gildrath uses the M866 schedule; Crysalith is calculated with Profile B. No combat statistic changes; the higher profile is checked in M847–M849. Next finding F017.
 
+- **M868 MON-17** (owner-approved planning recommendation 2026-12-12). Frostbound Nymph passes M808 and M816: attacks every round, attack bonus governs, cold resistance no multiplier, Poisoned Affection an M849 measurement; schedule Calculated in [[Frostbound Nymph]]. No changes, no finding.
+
 ### Status
 
 | Work package | Decisions | Status |
 |---|---|---|
-| A — Scope and authority | M804–M808 | Approved; validation records 16 / 22 |
-| B — Creature and reward review | M809–M818 | In progress: Spirit 4 / 4 (source review and CR closed; combat tests in Package G); Air 4 / 4 (source review and CR closed); Fire 4 / 4 (source review and CR closed); Earth 4 / 4 (source review and CR closed) |
+| A — Scope and authority | M804–M808 | Approved; validation records 17 / 22 |
+| B — Creature and reward review | M809–M818 | In progress: Spirit 4 / 4 (source review and CR closed; combat tests in Package G); Air 4 / 4 (source review and CR closed); Fire 4 / 4 (source review and CR closed); Earth 4 / 4 (source review and CR closed); Water 1 / 4 |
 | C — CR method | M819–M829 | Approved |
-| D — CR calculation | M830–M836 | In progress: 480 / 720 Calculated |
+| D — CR calculation | M830–M836 | In progress: 500 / 720 Calculated |
 | E — Destroy Undead | M837–M840 | Approved; waits on D |
 | F — Encounter difficulty | M841–M844 | Approved; waits on D |
 | G — Combat tests | M845–M849 | Approved; not started |
