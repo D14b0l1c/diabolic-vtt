@@ -1,6 +1,6 @@
 filters:
   and:
-    - file.inFolder("Monsters")
+    - file.inFolder("campaigns/halloween-haunted-mansion/Monsters")
     - file.ext == "md"
 views:
   - type: table

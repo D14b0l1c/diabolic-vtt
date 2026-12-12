@@ -84,3 +84,15 @@ This is a lore-heavy, high-magic campaign. Halloween Haunted Mansion focuses on 
 This campaign is maintained in the public Diabolic VTT repository under `campaigns/winter-wonderland/`, alongside the Halloween Haunted Mansion campaign. Open the repository root as the Diabolic VTT master Obsidian vault. This campaign remains independently portable. Its campaign-specific templates belong in `Templates/`.
 
 This Campaign Home is a DM-facing authoring dashboard and contains major storyline spoilers. Direct players to [[Player Guide]] and release discoverable handouts as they are unlocked. Folder names and visibility metadata are organizational labels, not access controls; published files and branches are publicly accessible.
+
+## Standard campaign authoring sections
+
+- [Storyline](Storyline/00%20Winter%20Wonderland%20Storyline.md)
+- [Locations](Locations/00%20Winter%20Wonderland%20Locations.md)
+- [Maps](Maps/Map%20index.md)
+- [Characters](Characters/00%20Winter%20Wonderland%20Characters.md)
+- [Mechanics](Mechanics/00%20Winter%20Wonderland%20Mechanics.md)
+- [Artwork](Artwork/Gallery.md)
+- [Templates](Templates/00%20Winter%20Template%20Index.md)
+
+Canonical notes and runtime paths remain unchanged.

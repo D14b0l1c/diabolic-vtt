@@ -1,6 +1,6 @@
 # Fork Diabolic VTT and build your own campaign
 
-Diabolic VTT is a self-hosted virtual tabletop with campaign packs that can also be used as Obsidian vaults. Use the Halloween Haunted Mansion campaign as a working reference for creating your own local adventure.
+Diabolic VTT is a self-hosted virtual tabletop with independent campaign packs in one master Obsidian vault. Use the [official campaign layout](../campaigns/01%20Campaign%20Layout%20Standard.md) and both bundled campaigns as working references.
 
 ## What is a fork?
 
@@ -47,8 +47,8 @@ Guide me through developing:
 - Encounters, traps, puzzles and custom mechanics.
 - Separate player-facing and Dungeon Master guides.
 
-Use the existing campaign as a reference for directory structure, metadata,
-asset naming and navigation. Create my campaign in a separate directory
+Use campaigns/01 Campaign Layout Standard.md as the authoring structure,
+and both bundled campaigns as examples. Create my campaign in a separate directory
 under campaigns/ without overwriting the original.
 
 Keep campaign content separate from VTT feature development. Use
@@ -93,7 +93,7 @@ docker compose --profile halloween down
 
 See the [root README](../README.md) and [networking guide](networking.md) for more details. The current preview is an honor-system tabletop, not an authenticated public multiplayer service.
 
-The campaign folder is also an Obsidian vault: open `campaigns/halloween-haunted-mansion` in Obsidian and start at `00 Campaign Home`. Everything is plain Markdown, so any text editor works too.
+Open the repository root as the Diabolic VTT master vault and start at `00 Diabolic VTT Home.md`. Everything is plain Markdown, so any text editor works too.
 
 ## Build and run your own campaign
 
@@ -121,7 +121,7 @@ What the tabletop reads from a campaign pack today: lair notes and their map ima
 
 ### Runtime paths and authoring folders
 
-Some folder names are read by the tabletop and are fixed; everything else is up to you.
+Follow the [Campaign Layout Standard](../campaigns/01%20Campaign%20Layout%20Standard.md) for authoring. Preserve fixed runtime paths.
 
 - **Fixed runtime paths:** `Lairs/` (lair notes, `Lairs/images/<name> map.*`), `Monsters/` (notes, `Monsters/images/<name> token.*`), `NPCs/` (notes and `NPCs/images` tokens), `Villain/`, `Handouts/` (the door table `Monster-List.md` and the cover image), and `content/` (structured room data such as `room-scenes.json`, `room-checks.json` and `rules-catalog.json`, and the optional colour theme `theme.json`; see [Start screen and colour themes](start-screen-and-themes.md)). Keep these names exactly.
 - **Guides**, the notes in the DM's reference menu, are found in two layouts, and a campaign may use either or both:

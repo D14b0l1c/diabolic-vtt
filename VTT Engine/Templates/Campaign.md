@@ -10,3 +10,7 @@
 - Custom mechanics:
 - Rewards and progression:
 - Validation and playtest status:
+
+## Authoring layout
+
+Use the [official campaign layout](../../campaigns/01%20Campaign%20Layout%20Standard.md). Keep campaign-specific templates within the campaign. Record runtime compatibility paths, engine requirements and manual procedures.

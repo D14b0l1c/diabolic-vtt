@@ -85,3 +85,15 @@ Death removes personal Treats and consumed Essence powers. Alistair can resurrec
 - [[Campaign Clock and Progression]] — Expedition timing and milestones.
 - [[Narrative and Endings]] — Clue delivery and outcome narration.
 - [[Gameplay Balance Review]] — Balance analysis and playtest matrix.
+
+## Standard campaign authoring sections
+
+- [Storyline](Storyline/00%20Haunted%20Mansion%20Storyline.md)
+- [Locations](Locations/00%20Haunted%20Mansion%20Locations.md)
+- [Maps](Maps/00%20Haunted%20Mansion%20Maps.md)
+- [Characters](Characters/00%20Haunted%20Mansion%20Characters.md)
+- [Mechanics](Mechanics/00%20Haunted%20Mansion%20Mechanics.md)
+- [Artwork](Artwork/00%20Haunted%20Mansion%20Artwork.md)
+- [Templates](Templates/00%20Haunted%20Mansion%20Template%20Index.md)
+
+Canonical notes and runtime paths remain unchanged.

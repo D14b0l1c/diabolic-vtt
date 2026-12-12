@@ -1,0 +1,26 @@
+# Haunted Mansion locations
+
+The Devil's Die door table governs randomized expeditions, not filename order. Canonical room notes remain in Lairs/.
+
+- [Door table](../Handouts/Monster-List.md)
+- [00 Start](../Lairs/00%20Start.md)
+- [01 Vampire Lair](../Lairs/01%20Vampire%20Lair.md)
+- [02 Werewolf Hunting Grounds](../Lairs/02%20Werewolf%20Hunting%20Grounds.md)
+- [03 Ghost Haunting Chamber](../Lairs/03%20Ghost%20Haunting%20Chamber.md)
+- [04 Zombie Graveyard](../Lairs/04%20Zombie%20Graveyard.md)
+- [05 Witch Ritual Chamber](../Lairs/05%20Witch%20Ritual%20Chamber.md)
+- [06 Mummy Cursed Tomb](../Lairs/06%20Mummy%20Cursed%20Tomb.md)
+- [07 Skeleton Bone Crypt](../Lairs/07%20Skeleton%20Bone%20Crypt.md)
+- [08 Goblin Barracks](../Lairs/08%20Goblin%20Barracks.md)
+- [09 Demon Inferno Pit](../Lairs/09%20Demon%20Inferno%20Pit.md)
+- [10 Frankenstein Lab](../Lairs/10%20Frankenstein%20Lab.md)
+- [11 Headless Horseman Haunted Stable](../Lairs/11%20Headless%20Horseman%20Haunted%20Stable.md)
+- [12 Banshee Phantom Courtyard](../Lairs/12%20Banshee%20Phantom%20Courtyard.md)
+- [13 Ghoul Cold Storage](../Lairs/13%20Ghoul%20Cold%20Storage.md)
+- [14 Troll Cave](../Lairs/14%20Troll%20Cave.md)
+- [15 Scarecrow Field](../Lairs/15%20Scarecrow%20Field.md)
+- [16 Sinister Clown Tent](../Lairs/16%20Sinister%20Clown%20Tent.md)
+- [17 Black Cat Library](../Lairs/17%20Black%20Cat%20Library.md)
+- [18 Grim Reaper Crossroad](../Lairs/18%20Grim%20Reaper%20Crossroad.md)
+- [19 Haunted Doll House](../Lairs/19%20Haunted%20Doll%20House.md)
+- [20 Pumpkin-Headed Monster Patch](../Lairs/20%20Pumpkin-Headed%20Monster%20Patch.md)
