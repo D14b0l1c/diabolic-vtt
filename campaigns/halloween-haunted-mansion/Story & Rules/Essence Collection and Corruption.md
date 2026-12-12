@@ -113,7 +113,7 @@ Select exactly five distinct existing bottled types at midnight. If more than fi
 
 During combat a hero holding a selected-type filled bottle can spend an action to destroy that copy and suppress its matching power until the end of Umbraeth's next turn. Extra copies of the same selected type work. Multiple distinct suppressions can coexist; repeated suppression refreshes expiry under the boss rule, never resets limited uses. Nonselected bottles have no suppression effect. The selected set is frozen; reducing physical inventory does not undo the ritual or replace a power. Absorbed hero powers remain active. No Alistair resurrection after summoning.
 
-Track the active/suppressed state, expiry and remaining uses of each power using [[Umbraeth Final Encounter]]. The proposed explicit dawn timer remains pending approval.
+Track the active/suppressed state, expiry and remaining uses of each power using [[Umbraeth Final Encounter]]. The twelve-round dawn countdown is approved.
 
 ## Implementation boundary
 
