@@ -363,3 +363,15 @@ M851–M873 conventions. **Offense** (the same for every party size): Edict is s
 **Hierarchy (F003).** Ordinary strike damage: Morvanna 7.5 / 21 / 30 / 57, the Forsaken Claus 8.5 / 21 / 30 / 59; he also has the higher attack, DC, HP and broader resistances. Four heroes: Morvanna CR 1 / 4 / 7 / 10 / 15 against his 2 / 5 / 7 / 12 / 17 at L1 / 5 / 10 / 15 / 20; the hierarchy holds without his CR being higher at every level.
 
 **Combat validation (M848, M849).** Main concern: battlefield control combined with attrition from the palace encounters. Test a depleted party; a ward victory with no damage dealt; every first ward check failing; the Bastion on occupied squares and with no legal destination; Whiteout Corridor visibility; Rune of Silence on the main healer; Forbidden Transposition with an invalid destination; Rune Mantle protecting concentration; Legendary Resistance removed by the Throne Seal; level 20 staff damage; nonlethal and combined victories with guaranteed ashes; retreat and re-entry.
+
+## Encounter difficulty (M881, Calculated)
+
+2014 DMG encounter budget (M841) for the solo fight: her calculated XP for the party size against the per-hero thresholds times the party size (one creature, ×1). Kept separate from the Challenge Rating schedule above. Status: Calculated, pending combat validation.
+
+| Encounter | Heroes | DMG difficulty by scaling level |
+|---|---|---|
+| Solo | 3 | L1 Medium; L2 Easy; L3 Medium; L4–20 Easy |
+| Solo | 4 | L1–2 Medium; L3–20 Easy |
+| Solo | 5 | L1–9 Easy; L10 below Easy; L11–20 Easy |
+
+Totals: below Easy 1, Easy 55, Medium 4, Hard 0, Deadly 0 (of 60). At the M844 preset levels (5, 7, 9, 10, 14 and 17), 3 / 4 / 5 heroes: L5 Easy / Easy / Easy; L7 Easy / Easy / Easy; L9 Easy / Easy / Easy; L10 Easy / Easy / below Easy; L14 Easy / Easy / Easy; L17 Easy / Easy / Easy. Finding **F017** in [[Consistency Audit]] covers this fight; the ward network, phases and legendary resources are what the combat tests measure.

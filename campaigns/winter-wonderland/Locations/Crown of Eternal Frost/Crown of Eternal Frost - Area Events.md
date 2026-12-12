@@ -161,3 +161,30 @@ Edict still forces its save and possible slowing at levels 1–4 without damage.
 | Avoid the Collapse | Pending eruption | Movement or breaking concentration | Normal rules |
 | Disable a supporting ward | One of four controls | Action | DC 12, then guaranteed |
 | Sever the Convergence | Two final controls | Two actions | None |
+
+## Encounter difficulty (M880, Calculated)
+
+2014 DMG encounter budget (M841) for the palace's optional regular fights, using each reused profile's calculated Challenge Rating. Only the courtyard fight states a count (one Sentinel for three or four heroes, two for five); the same count is used for the chamber fights **as a calculation basis only**, not a required number or room assignment, so map time can still set counts. The Ice Revenant stays an alternative Water fight. By default only two or three regular fights are placed across the palace. Status: Calculated, pending combat validation.
+
+| Encounter | Heroes | DMG difficulty by scaling level |
+|---|---|---|
+| Courtyard and Spirit chamber: [[Fallen Star Sentinel]] | 3 | L1–20 below Easy |
+| Courtyard and Spirit chamber: [[Fallen Star Sentinel]] | 4 | L1–20 below Easy |
+| Courtyard and Spirit chamber: [[Fallen Star Sentinel]] | 5 | L1 Easy; L2–4 below Easy; L5 Easy; L6–20 below Easy |
+| Air chamber: [[Frostwind Specter]] | 3 | L1–20 below Easy |
+| Air chamber: [[Frostwind Specter]] | 4 | L1–20 below Easy |
+| Air chamber: [[Frostwind Specter]] | 5 | L1–20 below Easy |
+| Fire chamber: [[Wrath Elemental]] | 3 | L1–20 below Easy |
+| Fire chamber: [[Wrath Elemental]] | 4 | L1–20 below Easy |
+| Fire chamber: [[Wrath Elemental]] | 5 | L1–20 below Easy |
+| Earth chamber: [[Avarice Golem]] | 3 | L1–20 below Easy |
+| Earth chamber: [[Avarice Golem]] | 4 | L1–20 below Easy |
+| Earth chamber: [[Avarice Golem]] | 5 | L1–20 below Easy |
+| Water chamber: [[Frozen Heart Elemental]] | 3 | L1–20 below Easy |
+| Water chamber: [[Frozen Heart Elemental]] | 4 | L1–20 below Easy |
+| Water chamber: [[Frozen Heart Elemental]] | 5 | L1–20 below Easy |
+| Water alternative: [[Ice Revenant]] | 3 | L1–20 below Easy |
+| Water alternative: [[Ice Revenant]] | 4 | L1–20 below Easy |
+| Water alternative: [[Ice Revenant]] | 5 | L1–20 below Easy |
+
+Totals: below Easy 358, Easy 2, Medium 0, Hard 0, Deadly 0 (of 360). The palace fights are deliberately light so the party reaches Morvanna and the final encounter with resources; actual resource use is measured in combat tests. Finding **F017** in [[Consistency Audit]] covers the palace.

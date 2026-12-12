@@ -309,3 +309,15 @@ M851–M872 conventions. **Offense** (the same for every party size): on two tar
 **Chain Strike with points purified (M752)**, per strike action before legendary attacks: fully empowered 8.5 / 21 / 30 / 59; Earth neutralized 6.5 / 15 / 20 / 35; Earth and Fire neutralized 6.5 / 13 / 18 / 33. At L17–20 Earth removes 24 damage per action.
 
 **Combat validation (M848, M849).** The no-multiplier decision is reconsidered only if combat results show materially greater durability: test martial-heavy, spellcasting-heavy, mixed, element-specialized and manuscript-dependent parties against the five resistances. Also: the low-level Chain Strike critical; high-level empowered Multiattack against vulnerable heroes (M752); Earth and Fire suppressed before attacks; Howling Blizzard breaking concentration without costing the next turn; the Fivefold Curse with zero to five empowered weapons; Legendary Resistance removed by Spirit; legendary capacity after three purifications; Hold Person and other humanoid effects; Remove Curse as an optional purification; environmental victory without damage; nonlethal and environmental containment; relic custody; every ending followed by the Chapter VIII binding.
+
+## Encounter difficulty (M881, Calculated)
+
+2014 DMG encounter budget (M841) for the solo fight: his calculated XP for the party size against the per-hero thresholds times the party size (one creature, ×1). Kept separate from the Challenge Rating schedule above. Status: Calculated, pending combat validation.
+
+| Encounter | Heroes | DMG difficulty by scaling level |
+|---|---|---|
+| Solo | 3 | L1 Deadly; L2–3 Hard; L4–5 Easy; L6 Medium; L7–17 Easy; L18 Medium; L19–20 Easy |
+| Solo | 4 | L1 Deadly; L2 Hard; L3 Medium; L4–20 Easy |
+| Solo | 5 | L1 Deadly; L2 Medium; L3–20 Easy |
+
+Totals: below Easy 0, Easy 50, Medium 4, Hard 3, Deadly 3 (of 60). At the M844 preset levels (6, 8, 10, 11, 15 and 18), 3 / 4 / 5 heroes: L6 Medium / Easy / Easy; L8 Easy / Easy / Easy; L10 Easy / Easy / Easy; L11 Easy / Easy / Easy; L15 Easy / Easy / Easy; L18 Medium / Easy / Easy. The Deadly and Hard results at levels 1–3 are stress tests outside the campaign progression. Finding **F017** in [[Consistency Audit]] covers this fight; the pentacle, phases and legendary resources are what the combat tests measure.
