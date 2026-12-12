@@ -4,6 +4,7 @@
 - Commit tested: `aae0012` (Merge dev/vtt-active-effects)
 - Setup: a disposable server from [phase-1-test-plan.md](phase-1-test-plan.md), Halloween campaign, empty data folder, no DM passphrase. One DM tab and two player tabs on separate origins. Heroes: Brann Ironvale (Player One) and Mira Quickstep (Player Two).
 - Regression suite, run once after the browser checks: 1739 tests, 1737 pass, 0 fail, 2 skipped.
+- Lair numbers: this record uses the lair names of the build tested, from before the Halloween lairs were renumbered by their Devil's Die door (for example `13 Ghoul Cold Storage` is now `14 Ghoul Cold Storage`). The [upgrade guide](upgrade-guide.md#saved-games-from-earlier-versions) describes the renumbering. The evidence is kept as recorded.
 
 ## Summary
 

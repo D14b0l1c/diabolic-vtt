@@ -132,6 +132,7 @@ Some folder names are read by the tabletop and are fixed; everything else is up 
   The housekeeping notes `Campaign Release Review`, `Campaign Search Index` and `Vault Validation` sit in `Planning/` (or, in the original layout, at the root). They are left out of the menu but open from a link. Nothing else in `Planning/` is read, and neither is anything under `Characters/Heroes/`, `Planning/Sessions/` or a raw-sources folder.
 - **`Story & Rules/`** notes are listed in the menu as "Story & rules".
 - **Flexible authoring folders:** anything else (`Characters/`, `Locations/`, `Mechanics/`, `Artwork/`, `Planning/`, ...) is yours to organise. The tabletop does not read it, but notes can still link to the notes it lists.
+- **Image sizes:** keep a picture the tabletop sends (maps, cards, monster, NPC and villain art) to about 500 KB, and never over 1.5 MB. A 1024 px map or card as WebP or JPEG fits easily; tokens are 256 px PNGs with transparent corners. Concept or reference art kept only in an authoring folder such as `Artwork/` may be larger, as an exception noted in the campaign.
 - **Links between notes:** `[[Note]]`, `[[Folder/Note]]` (the note at that path first, then any note of that name) and relative Markdown links such as `[DM Guide](../DM%20Secrets/DM%20Guide.md)` open in the app when they lead to a note the DM can open.
 
 To publish a campaign from a private vault without its private parts, see [Publishing a campaign from a private vault](campaign-publication.md).

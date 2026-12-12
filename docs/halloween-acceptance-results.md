@@ -3,6 +3,7 @@
 - Date: 2026-12-10
 - Setup: a disposable server from [halloween-test-plan.md](halloween-test-plan.md), Halloween campaign, empty data folder, no DM passphrase. One DM tab and two player tabs on separate origins. Heroes, made with the Quick builder: Corvin Ashby (Player One, Fighter 1) and Wren Hollowell (Player Two, Rogue 1).
 - Code tested: `dev/vtt-halloween-integration` with the campaign content of `campaign/halloween-integration`.
+- Lair numbers: this record uses the lair names of the build tested, from before the Halloween lairs were renumbered by their Devil's Die door (for example `13 Ghoul Cold Storage` is now `14 Ghoul Cold Storage`). The [upgrade guide](upgrade-guide.md#saved-games-from-earlier-versions) describes the renumbering. The evidence is kept as recorded.
 
 ## Phase 5: maps
 

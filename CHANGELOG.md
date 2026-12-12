@@ -28,7 +28,7 @@ The next preview, and the first release checked against the full release checkli
 - **Critical hits.** A hero's damage roll right after a natural 20 rolls its damage dice twice; the player can also mark a damage roll as a critical hit.
 - **Shared interface.** One look for the DM and players, keyboard and focus rules for every window, larger controls on touch screens, and Find above the tabs (the `/` key): the DM also finds guides, players also their own journal.
 - **Start screen and campaign colours.** The join screen shows the Diabolic VTT banner; a campaign may set its own colours (`content/theme.json`), which the tabletop takes once someone joins.
-- **Halloween campaign ledger.** Essences (bottled, carried, absorbed or smashed), Trick-or-Treat candy rolls, a hero's death and revival, the Fifth Toll and the three endings, in the DM's Campaign tracker; players see their own heroes' candy, bottles and powers.
+- **Halloween campaign ledger.** Essences (bottled, carried, absorbed or smashed), Trick-or-Treat candy rolls, a hero's death and revival, the Fifth Toll and the four endings (victory, midnight, defeat and dawn), in the DM's Campaign tracker; players see their own heroes' candy, bottles and powers.
 - **Continuous integration.** GitHub Actions run the Node suite on Node 22, 24 and 26, the publication tool tests and a container smoke test; Dependabot proposes Docker and Actions updates weekly.
 - **Performance and security suites.** `app/tests/performance` and `app/tests/security`, with targets and baselines in [docs/system-acceptance-plan.md](docs/system-acceptance-plan.md).
 - **Optional local model helper for the DM.** DM-only routes to a local Ollama service (pinned image) with a setup walkthrough. Off unless configured.
