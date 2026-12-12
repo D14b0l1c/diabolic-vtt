@@ -40,7 +40,7 @@ A carved wooden figure in a deep evergreen and antique-gold ceremonial uniform; 
 - **Condition immunities** charmed, exhaustion, frightened, poisoned (the construct standard of the Molten Toy Soldier). It can still be grappled, restrained, knocked prone, paralyzed or stunned, and moved.
 - **Senses** darkvision 60 ft., passive Perception 10 + PB. It can't detect hidden objects, valuables or concealed creatures automatically.
 - **Languages** Common, Elvish; understands Terran. It speaks in inventory classifications, workshop instructions and ceremonial commands.
-- **Challenge** not assigned; campaign-scaled.
+- **Challenge** by scaling level, Calculated (see Challenge Rating below); scaling numbers are unchanged by it.
 
 ### Traits
 
@@ -175,4 +175,42 @@ Its slower speed pays for a potentially strong delayed hit. Averages (all hits, 
 
 **Main risk: follow-up then attacks.** It can land the crush at the start of its turn and then attack: 8 at L1, 20 at L5, 30.5 at L11, 40 at L17–20 (failed save, all hits). At level 1 the maximum from a normal follow-up plus a critical Crushing Jaw is 19, dangerous to a new hero. The warning, full negation on a save, the fixed DC and the reach rule are essential; test new parties rather than raising damage. With a Mimic, a grappled hero still acts, saves normally, can jam it, escape, attack either creature or teleport; no automatic failed saves, no extra restraint. Earth should narrow options, never remove them all: a grappled hero facing a crush always has at least one real response besides waiting. Example: three level 1 heroes (about 10 HP, AC 14; 30 total) against a Mimic (14) and a Nutcracker (17), about 5.3 expected damage a round, one grapple and one crush at most, is a real moderate fight, worse if both target one hero. Teach each creature's counter before making the pair mandatory.
 
-**Keep:** the HP and AC formulas, shared attack and DC, fixed DC 12 jamming, one use per encounter, full negation on a save, one mark per hero, the reach rule and normal action economy. **Test first:** three level 1 heroes against one Nutcracker; a Mimic and Nutcracker on one hero; follow-up then attacks; an unconscious marked hero. Then a failed jam, moving exactly 5 ft. and beyond, shoving the Nutcracker away, two Nutcrackers on one hero, the level 5 Multiattack step, a party with no thieves' or tinker's tools; then a skilled high-level jammer, retreating mid-crush and a Mimic pull out of range. Full Earth review with MON-15. Challenge Rating pending.
+**Keep:** the HP and AC formulas, shared attack and DC, fixed DC 12 jamming, one use per encounter, full negation on a save, one mark per hero, the reach rule and normal action economy. **Test first:** three level 1 heroes against one Nutcracker; a Mimic and Nutcracker on one hero; follow-up then attacks; an unconscious marked hero. Then a failed jam, moving exactly 5 ft. and beyond, shoving the Nutcracker away, two Nutcrackers on one hero, the level 5 Multiattack step, a party with no thieves' or tinker's tools; then a skilled high-level jammer, retreating mid-crush and a Mimic pull out of range. Full Earth review with MON-15. Challenge Rating Calculated (see below).
+
+## Validation record (M808)
+
+Source review, owner-approved planning recommendation 2026-12-12. No statistic or ability changed.
+
+| Field | Result |
+|---|---|
+| Identity | MON-14, Medium construct, lawful evil |
+| Scaling | HP 12 + 5L, AC 13 + floor(L/5), attack PB + 2 + floor(L/8), DC 10 + PB + floor(L/8); all 20 rows and [[Earth Creature Scaling]] agree |
+| Defenses | Poison immunity; charmed, exhaustion, frightened and poisoned immunity; Strength and Constitution saves |
+| Movement | 25 ft., no climb or flight |
+| Actions | Crushing Jaw; Multiattack from L5 |
+| Signatures | Crushing Inventory: every completeness field stated; the mark is fixed and eligibility is checked only at resolution ([[Corrupted Nutcracker - Powers]]) |
+| Countermeasures | Jammed Mechanism: action within 5 ft., DC 12 Athletics, thieves' tools or tinker's tools; no guaranteed second try |
+| Persistence | A pending mark clears when the encounter ends; the signature stays spent; the body stays as an inactive construct; no respawn |
+| Environment | Room rules as written |
+| Rewards | XP only |
+| CR | Calculated, pending combat validation |
+| Findings | None |
+
+## Challenge Rating (Calculated)
+
+M851–M864 conventions. Crushing Inventory in round 1 (a Jaw hit, then the follow-up on a failed save at the start of round 2), attacks after it, used at every level: DPR 5.67 / 13.17 / 20.17 / 26.33. The follow-up counts, because it is a legal delayed sequence against an already chosen target (as with the Sentinel's constellation), unlike terrain that needs someone to walk in. Attack bonus governs (about 79–83% of the damage). Poison immunity gets no multiplier. M849 tests measure level 1 burst, follow-ups on unconscious heroes, Mimic grapples blocking escape, jamming with and without tools, forced separation, several Nutcrackers, leaving and returning before resolution, and retreat.
+
+| L | HP | AC | Attack | DPR | Defensive CR | Offensive CR | CR | XP |
+|---|---|---|---|---|---|---|---|---|
+| 1–4 | 17–32 | 13 | +4 | 5.67 | 1/8 | 1/2 | 1/4 | 50 |
+| 5–7 | 37–47 | 14 | +5 | 13.17 | 1/4 | 2 | 1 | 200 |
+| 8 | 52 | 14 | +6 | 13.17 | 1/2 | 2 | 1 | 200 |
+| 9 | 57 | 14 | +7 | 13.17 | 1/2 | 3 | 2 | 450 |
+| 10 | 62 | 15 | +7 | 13.17 | 1 | 3 | 2 | 450 |
+| 11 | 67 | 15 | +7 | 20.17 | 1 | 4 | 2 | 450 |
+| 12–14 | 72–82 | 15 | +7 / +8 | 20.17 | 2 | 4 | 3 | 700 |
+| 15 | 87 | 16 | +8 | 20.17 | 3 | 4 | 3 | 700 |
+| 16 | 92 | 16 | +9 | 20.17 | 3 | 5 | 4 | 1,100 |
+| 17 | 97 | 16 | +10 | 26.33 | 3 | 6 | 4 | 1,100 |
+| 18–19 | 102–107 | 16 | +10 | 26.33 | 4 | 6 | 5 | 1,800 |
+| 20 | 112 | 17 | +10 | 26.33 | 5 | 6 | 5 | 1,800 |
