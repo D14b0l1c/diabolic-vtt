@@ -3840,7 +3840,7 @@ function freeSquare(map, x, y, taken) {
 }
 const roomLabel = (url, otherwise) => (catalog().maps.find(m => m.url === url) || {}).name || otherwise;
 // the same in a line every player reads: a Devil's Die lair by its title, since its number is its door (die-numbered-lairs)
-const publicRoomLabel = (url, otherwise) => { const n = roomLabel(url, ""); return !n ? otherwise : catalog().doors.some(d => d.lair === n) ? n.replace(/^\d\d /, "") : n; };
+const publicRoomLabel = (url, otherwise) => { const n = roomLabel(url, ""); return !n ? otherwise : (catalog().doors || []).some(d => d.lair === n) ? n.replace(/^\d\d /, "") : n; };
 // ----- companions: an NPC sheet whose companionOf is a hero travels with that hero and never counts as party -----
 function companionHero(sh) { return (sh && sh.role === "npc" && sh.companionOf && state.sheets.find(h => h.id === sh.companionOf && !h.role)) || null; }
 function companionOwner(t) { const hero = t.sheetId && companionHero(state.sheets.find(s => s.id === t.sheetId)); return hero ? hero.owner : null; }
