@@ -10,10 +10,10 @@ The checklist for Diabolic VTT 0.5.0, the first release checked item by item bef
 
 | # | Item | Result | Evidence |
 | --- | --- | --- | --- |
-| 1 | Owner approves the engine freeze | NEEDS-OWNER | Phase 1 "ready for freeze, pending owner approval" in [roadmap.md](roadmap.md) (`559bb6d`) |
-| 2 | Expanded Halloween acceptance merged and approved | Merged: PASS. Approval: NEEDS-OWNER | `9e73a5e`, [halloween-expanded-acceptance-results.md](halloween-expanded-acceptance-results.md) |
-| 3 | All 21 map configurations approved | PASS, with item 4 open | Phase 5 rechecks in the expanded results; roadmap ticked in `9e73a5e` |
-| 4 | Zombie Graveyard pit and the stair column | FAIL | Walk on a test server, below; the edit is in the campaign's hands |
+| 1 | Owner approves the engine freeze | PASS (owner approved recommendation, 2026-12-12) | Phase 1 "ready for freeze, pending owner approval" in [roadmap.md](roadmap.md) (`559bb6d`); [go-live recheck](#go-live-recheck-on-f591e96) |
+| 2 | Expanded Halloween acceptance merged and approved | PASS (owner approved recommendation, 2026-12-12) | `9e73a5e`, [halloween-expanded-acceptance-results.md](halloween-expanded-acceptance-results.md) |
+| 3 | All 21 map configurations approved | PASS | Phase 5 rechecks in the expanded results; roadmap ticked in `9e73a5e` |
+| 4 | Zombie Graveyard pit and the stair column | PASS (was FAIL) | The edit below, merged in `47a72a2` (`dff8198`); walked again on `f591e96` |
 | 5 | One continuous multiplayer night | PASS | Group 10 of the expanded results (`9e73a5e`) |
 | 6 | All CI, security and performance gates pass | PASS locally; container job and Node 22 and 26 NEEDS-OWNER (GitHub run) | Test counts, below |
 | 7 | The 5 historical saves pass the upgrade check | PASS | `app/tests/upgrade-compatibility.test.js`: 7 of 7 |
@@ -24,23 +24,58 @@ The checklist for Diabolic VTT 0.5.0, the first release checked item by item bef
 | 12 | Version, Docker image, CHANGELOG and README in sync | NEEDS-OWNER (the release commit) | In sync at `0.5.0-dev`; the `0.5.0` release commit dry run passes every gate |
 | 13 | Owner approves the release and the tag | NEEDS-OWNER | This document |
 
-**Before the tag:** the owner approves items 1, 2 and 13, decides item 4 (the edit below, on a campaign branch), approves deferring the version change to the release commit (item 12), and sees the container job and the Node 22 and 26 jobs pass on GitHub for the release commit (items 6 and 8).
+**Before the tag:** the owner approves items 1, 2 and 13, decides item 4 (the edit below, on a campaign branch), approves deferring the version change to the release commit (item 12), and sees the container job and the Node 22 and 26 jobs pass on GitHub for the release commit (items 6 and 8). Items 1, 2 and 4 are settled since; the gates still open are listed under [Go-live recheck](#go-live-recheck-on-f591e96).
+
+## Go-live recheck on f591e96
+
+Run on 2026-12-12 on `main` at `f591e96` (Merge campaign/winter-wonderland-library), on a Windows workstation with Node 24.19.0: a test server on its own port with a throwaway data folder and the shipped Halloween campaign read only, never the live game; a DM and two players in separate browser origins on a desktop, and the DM and a player in a 390 x 844 touch-emulated phone viewport.
+
+| Check | Result |
+| --- | --- |
+| Devil's Die | The roll sent one group to door 18; the player's catalog gained only that lair and no monster list. Sending the group in put both heroes on the lair's arrival squares with its exit seal on; the encounter placed 4 hidden monsters, none sent to the player. |
+| Candy | A Trick-or-Treat roll showed its card on the player's screen; the player crushed the held Trick from their own panel and the shared Tricks showed it. |
+| Essences | Five types bottled, each card shown on every screen; the player could fetch only awarded Essence pictures (an unawarded one answered 404). |
+| Fifth Toll and the finale | The toll moved every hero to the hall at midnight with the villain placed hidden and not sent to players; the player's view held no trust or monster level. |
+| Dawn | Twelve final rounds gave the dawn ending; a thirteenth step was refused ("The night is over."). |
+| Reset | Ledger, die, visits and revealed rooms cleared; the player lost the lair map and the Essence picture again (404). |
+| Player information | DM notes, counterplay, candy data, villain notes and unrolled lair maps answered 404 to a player. |
+| 21 map configurations | The room-setup status of every room reports a grid, walls, doors and ambient light. Rooms 02, 08 and 14 are drawn inside the picture edge without a closed outer outline in the status check; the walk tests in `halloween-maps` hold for them. |
+| Zombie Graveyard pit (item 4) | Walked by the player: columns 15 and 16, rows 7 to 10, no message; the step onto column 17, row 9: "You moved 5 feet; this ground is hazardous." |
+| Phone width | DM and player screens load with no script error and no sideways scrolling; the map fills the screen with the Menu button, the DM's Scene tab beside it. |
+
+**Defects found and fixed** on `dev/halloween-golive-fixes`, each with a test that fails without the fix:
+
+1. **Line endings.** On a Windows checkout with CRLF line endings, `sheet-id.test.js` and `repeat-visit-count.test.js` failed (they cut `server.js` and `app.js` at `"\n}\n"`); the game itself was fine, and Linux passes. `.gitattributes` now checks every text file out with LF and keeps pictures and PDFs binary; seven application files stored with CRLF are stored with LF. Test: `line-endings.test.js`.
+2. **DM menu header.** With the game title "Halloween Haunted Mansion" the title was squeezed beside the DM's name, join code and Leave, and its words were drawn over them. The header now wraps. Test: `menu-head-title.test.js`.
+3. **The clock after the Fifth Toll.** Every clock stopped at 12:00 AM: after the dawn ending the player's Campaign block said 12:00 AM beside "6:00 AM: dawn broke". The player's block, the clock by the room name and the DM's tracker now add 30 minutes for each final round (6:00 AM at dawn). Test: `dawn-clock.test.js`.
+
+**Decisions** (owner approved recommendation, 2026-12-12):
+
+- Item 1, the Phase 1 engine freeze: approved.
+- Item 2, the expanded Halloween acceptance results: accepted.
+- Item 5: group 10 satisfies the continuous-night gate; no replay is needed.
+- Halloween for live play: yes, in this order: merge the three fixes; required CI passes on the merged `main`; Docker build, health check, backup restore and rollback verified on a throwaway container; the live game backed up and its current image kept; the owner authorises the rebuild, made between sessions; saved game, connections and play checked afterwards.
+- v0.5.0: not yet. Yes once the three fixes are merged, the freeze is recorded, the release commit sets 0.5.0 and dates the changelog, the Node 22, 24 and 26, security, performance and container jobs are green on that exact commit, Docker build, health check, backup restore and rollback are verified, and the owner makes the tag with the tag's release check passing.
+
+**Counts on the branch** (`dev/halloween-golive-fixes`, three commits on `f591e96`): `node --test app/tests/*.test.js`: 2155 tests, 2153 pass, 0 fail, 2 skipped (item 11). On `f591e96` itself: 2149 tests, 2147 pass, 0 fail, 2 skipped. A checkout of the branch made with `core.autocrlf=true`: 2151 tests (before the clock fix), 2149 pass, 0 fail, 2 skipped. Security suite 18 of 18 and performance suite 11 of 11 (one file at a time, none skipped); `node tools/ci/assurance-gate.js` and `--release`: GATE PASSED both ways (7 findings, none open). Not run here: the container job, Node 22 and 26 (no Docker on this machine; GitHub CI).
 
 ## Items
 
-### 1. Engine freeze: NEEDS-OWNER
+### 1. Engine freeze: PASS (owner approved recommendation, 2026-12-12)
 
 [roadmap.md](roadmap.md) Phase 1: "Ready for freeze, pending owner approval" (closeout of 2026-12-11, `559bb6d` Merge dev/vtt-phase-1-closeout). Findings F1, F2, O3 and C1 are fixed; the scope to freeze is the [2014 rules split](phase-1-acceptance-results.md#the-2014-rules-automated-or-dm-ruled). The checkbox "Freeze the VTT engine feature scope" stays open until the owner signs off.
 
-### 2. Expanded Halloween acceptance: merged (PASS), approval NEEDS-OWNER
+### 2. Expanded Halloween acceptance: PASS (owner approved recommendation, 2026-12-12)
 
 Merged to `main` in `9e73a5e` (Merge dev/vtt-halloween-reacceptance), after `fa4454f` (Merge campaign/halloween-reacceptance-fixes). All ten groups pass; group 8 carries one minor open note, the Zombie Graveyard pit edge (item 4). Defects 1 to 3 are fixed; defect 4 is item 4. The owner's approval of the results is not recorded yet.
 
-### 3. All 21 map configurations: PASS, with item 4 open
+### 3. All 21 map configurations: PASS
 
 The Phase 5 recheck table of [halloween-expanded-acceptance-results.md](halloween-expanded-acceptance-results.md#phase-5-rechecks) passes every item on the redrawn maps, and `9e73a5e` ticks "Approve all 21 map configurations" in the roadmap. The one exception is the Zombie Graveyard pit edge (item 4), recorded there as a minor note. Automated: the campaign integrity job (`campaign-integrity`, `die-numbered-lairs`, `shipped-room-setups`, `halloween-maps`, `halloween-game-concepts`) passed 182 of 182 tests.
 
-### 4. Zombie Graveyard pit: FAIL
+### 4. Zombie Graveyard pit: PASS (was FAIL)
+
+The edit below was merged in `47a72a2` (Merge campaign/halloween-zombie-pit, `dff8198`) and walked again on `f591e96`: see [Go-live recheck](#go-live-recheck-on-f591e96). The original finding follows.
 
 The map is a 24 x 24 grid with no calibration (`Size: 24 x 24 squares` in `Lairs/05 Zombie Graveyard.md`). The hazard area "Open grave pit" in `content/map-configs/05-zombie-graveyard.json` runs from x 0.6625 to 0.716667 and y 0.325 to 0.379167: columns 16.9 to 18.2 and rows 7.8 to 9.1 in the note's one-based squares, so its west edge lies a tenth of a square inside column 16, where the painted steps end. A token's whole square counts (`app/engine/terrain.js` checks the footprint, edges included), so a hero standing on column 16 is "on" the pit.
 
