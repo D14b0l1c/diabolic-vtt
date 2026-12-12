@@ -306,14 +306,16 @@ The Monsters group closes only when: 22 profiles reviewed; 22 signature packages
 
 - **M861 MON-11** (owner-approved planning recommendation 2026-12-12). Wrath Elemental passes M808 and M816. Charge-gated signatures enter baseline offense only if they can be legally charged and resolved within the first three rounds; Hearthburst can't, so it is a stress scenario. Attacks every round, attack bonus governs; fire and poison immunity get no multiplier. Schedule Calculated in [[Wrath Elemental]]. No changes, no finding.
 
+- **M862 MON-12** (owner-approved planning recommendation 2026-12-12). Ignarok passes M808 and M816: Decree and Maul routine to L16, strikes from L17, attack bonus governs; fire immunity gets no multiplier, judged for Ignarok itself; three saves +2 AC. Wrathbound Maul averages 32 at L17–20 (an arithmetic note, no formula change). All 60 variants Calculated in [[Ignarok, the Black Hearth]]. M861 stress note confirmed (one step higher at L1–10 and L13–15). No changes, no finding.
+
 ### Status
 
 | Work package | Decisions | Status |
 |---|---|---|
-| A — Scope and authority | M804–M808 | Approved; validation records 11 / 22 |
-| B — Creature and reward review | M809–M818 | In progress: Spirit 4 / 4 (source review and CR closed; combat tests in Package G); Air 4 / 4 (source review and CR closed); Fire 3 / 4 |
+| A — Scope and authority | M804–M808 | Approved; validation records 12 / 22 |
+| B — Creature and reward review | M809–M818 | In progress: Spirit 4 / 4 (source review and CR closed; combat tests in Package G); Air 4 / 4 (source review and CR closed); Fire 4 / 4 (source review and CR closed) |
 | C — CR method | M819–M829 | Approved |
-| D — CR calculation | M830–M836 | In progress: 300 / 720 Calculated |
+| D — CR calculation | M830–M836 | In progress: 360 / 720 Calculated |
 | E — Destroy Undead | M837–M840 | Approved; waits on D |
 | F — Encounter difficulty | M841–M844 | Approved; waits on D |
 | G — Combat tests | M845–M849 | Approved; not started |

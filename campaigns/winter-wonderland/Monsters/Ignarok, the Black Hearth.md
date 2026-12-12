@@ -42,7 +42,7 @@ A towering celestial in blackened ceremonial armor, charcoal metal split by molt
 - **Condition immunities** frightened, until the **Tempering Chamber** is restored.
 - **Senses** darkvision 120 ft., passive Perception 12 + PB. He can't sense hidden creatures by heat or tell anyone's HP.
 - **Languages** Common, Celestial, Ignan, Elvish; telepathy 60 ft.
-- **Challenge** not assigned; campaign-scaled.
+- **Challenge** by scaling level, Calculated (see Challenge Rating below); scaling numbers are unchanged by it.
 
 Encounter lock and party size as for Astravex (Eldrivar and Solstice never count). No supporting creatures in his default fight.
 
@@ -250,3 +250,53 @@ Ignarok is the toughest guardian so far, Vaeloria the most mobile, Astravex in b
 **Watch closely:** Wrathbound Maul at levels 3–4 (10 average against 5.5 for a basic attack; a critical can reach 30, enough to drop or kill a beginner by massive damage; maximum crits 30, 51, 76 and 101 by band), so test the dice before release. His concentration during Rupture (Con +9 to +11, so damage alone rarely breaks it; leaving, restoring, incapacitating or killing him matter more). Four failed Decree saves at level 20 average 72, but only if it's held to Phase III with the Regulator untouched, nobody vents and everyone fails, so its warning and per-square cancellation are essential. Fire immunity is a harder restriction than the other guardians' resistances, which the Furnace Intake answers. The arena mustn't let Decree squares, a conduit lane and a Rupture together cut off every control.
 
 **Test first:** three level 1 heroes; level 3 Wrathbound Maul and its criticals; a fire-focused party before the Intake. Then the level 5 Multiattack step, cancelling Decree squares at separate vents, restoring the Regulator with several eruptions pending, the level 11 Rupture against a party without control, a conduit across a required route, a maul push into an active conduit, high-level ranged parties against a grounded guardian, Ignarok surviving with several subsystems done, one hero finishing the Sanctuary Hearth, and retreating mid-eruption. Keep the proposed numbers for now; no change to Astravex, Vaeloria or the Fire regulars. Challenge Rating pending.
+
+## Validation record (M808)
+
+Source review, owner-approved planning recommendation 2026-12-12. No statistic or ability changed.
+
+| Field | Result |
+|---|---|
+| Identity | MON-12, Large celestial, lawful evil; Fire guardian of the Eternal Hearth |
+| Scaling | Party-size HP (45 + 10L, 55 + 12L, 65 + 14L), AC 14 + floor(L/5), attack PB + 3 + floor(L/8), DC 10 + PB + floor(L/8); all 20 reference rows and the signature damage table agree |
+| Defenses | Fire immunity until the Furnace Intake (then resistance); frightened immunity until the Tempering Chamber; Strength, Constitution and Wisdom saves; Legendary Resistance 1 (L11–16) or 2 (L17–20) |
+| Movement | 30 ft., no flight |
+| Actions | Hearthforged Strike (1, 2, 2, 3 attacks, reach 10 ft.), Cinder Hurl (one per action), six signatures replacing the action, unlocking at L1/3/5/7/9/11 and phase-gated; legendary actions by level and party size |
+| Signatures | All six state every completeness field ([[Ignarok, the Black Hearth - Powers]]); Wrathbound Maul averages 10 / 16.5 / 24.5 / 32 on a hit |
+| Countermeasures | Vent the Decree, Brace Against Wrath, positioning and cover, Isolate the Conduit, Remember the Hearth, leaving the Rupture or breaking concentration; restoration with Prepared on failure and the two-action Sanctuary Hearth (one hero may do both) |
+| Persistence | Retreat keeps HP, restored and Prepared subsystems, a recorded Sanctuary Hearth part, spent and disabled powers, used Legendary Resistance and lost legendary points |
+| Environment | Five subsystems: one tenth of starting HP lost per objective; combat, restoration and combined victories |
+| Rewards | The [[Lantern of Warmth]] from its pedestal; no other loot |
+| CR | Calculated for 3, 4 and 5 heroes, pending combat validation |
+| Findings | None |
+
+## Challenge Rating (Calculated)
+
+M851–M862 conventions. **Offense** (the same for every party size), intact Phase I: Black Hearth Decree (two squares, one target each, erupting next round) 9 / 18 / 27 / 36 and Wrathbound Maul from L3. L1–2: Decree then two strike rounds, DPR 6.67. L3–16: Decree, Maul and one strike round, 8.17 (L3–4), 16.5 (L5–10), 28 with Ember Maul (L11–16). L17–20: three strike rounds plus Ember Maul, 46.5. Attack bonus governs (attack rolls give 55–68% of the damage to L16, all of it from L17). **Defense**: party-size HP; +2 AC for three saves; no flight; Legendary Resistance by expected CR; fire immunity gets no multiplier (weapons and most other types work, and the Intake turns it into resistance); conditional frightened immunity, Release Pressure, restoration HP loss and the Tempering Chamber AC drop stay out of starting CR. Cells read defensive / offensive / **final**.
+
+| L | 3 heroes | 4 heroes | 5 heroes |
+|---|---|---|---|
+| 1 | 1 / 1 / **1** (200 XP) | 1 / 1 / **1** (200 XP) | 2 / 1 / **1** (200 XP) |
+| 2 | 1 / 1 / **1** (200 XP) | 2 / 1 / **1** (200 XP) | 3 / 1 / **2** (450 XP) |
+| 3 | 2 / 1 / **1** (200 XP) | 3 / 1 / **2** (450 XP) | 4 / 1 / **2** (450 XP) |
+| 4 | 2 / 1 / **1** (200 XP) | 4 / 1 / **2** (450 XP) | 5 / 1 / **3** (700 XP) |
+| 5 | 4 / 3 / **3** (700 XP) | 5 / 3 / **4** (1,100 XP) | 6 / 3 / **4** (1,100 XP) |
+| 6 | 5 / 3 / **4** (1,100 XP) | 5 / 3 / **4** (1,100 XP) | 7 / 3 / **5** (1,800 XP) |
+| 7 | 5 / 3 / **4** (1,100 XP) | 6 / 3 / **4** (1,100 XP) | 8 / 3 / **5** (1,800 XP) |
+| 8 | 5 / 4 / **4** (1,100 XP) | 7 / 4 / **5** (1,800 XP) | 8 / 4 / **6** (2,300 XP) |
+| 9 | 6 / 4 / **5** (1,800 XP) | 8 / 4 / **6** (2,300 XP) | 9 / 4 / **6** (2,300 XP) |
+| 10 | 6 / 4 / **5** (1,800 XP) | 8 / 4 / **6** (2,300 XP) | 10 / 4 / **7** (2,900 XP) |
+| 11 | 8 / 5 / **6** (2,300 XP) | 10 / 5 / **7** (2,900 XP) | 12 / 5 / **8** (3,900 XP) |
+| 12 | 9 / 5 / **7** (2,900 XP) | 10 / 5 / **7** (2,900 XP) | 13 / 5 / **9** (5,000 XP) |
+| 13 | 10 / 6 / **8** (3,900 XP) | 11 / 6 / **8** (3,900 XP) | 14 / 6 / **10** (5,900 XP) |
+| 14 | 10 / 6 / **8** (3,900 XP) | 12 / 6 / **9** (5,000 XP) | 15 / 6 / **10** (5,900 XP) |
+| 15 | 11 / 6 / **8** (3,900 XP) | 13 / 6 / **9** (5,000 XP) | 15 / 6 / **10** (5,900 XP) |
+| 16 | 12 / 6 / **9** (5,000 XP) | 14 / 6 / **10** (5,900 XP) | 16 / 6 / **11** (7,200 XP) |
+| 17 | 13 / 9 / **11** (7,200 XP) | 17 / 9 / **13** (10,000 XP) | 20 / 9 / **14** (11,500 XP) |
+| 18 | 13 / 9 / **11** (7,200 XP) | 18 / 9 / **13** (10,000 XP) | 20 / 9 / **14** (11,500 XP) |
+| 19 | 14 / 9 / **11** (7,200 XP) | 19 / 9 / **14** (11,500 XP) | 20 / 9 / **14** (11,500 XP) |
+| 20 | 17 / 9 / **13** (10,000 XP) | 19 / 9 / **14** (11,500 XP) | 21 / 9 / **15** (13,000 XP) |
+
+**Later-phase stress scenarios (M826).** Phase II (L5–10): Furnace Exhalation on two, a three-square Decree and the Maul, DPR 21.5. Phase III (L11–16): a four-square Decree, Rupture on two and the Maul plus Ember Maul, 39 (L11–12) and 41.33 (L13–16); L17–20 the same with strikes, 53.17. Save-dominated; offensive CR one step higher at L11–12 and L16, otherwise not higher. Three- and four-square Decrees are expanded-target stress assumptions, not the M825 baseline.
+
+**Combat validation (M847, M849)** measures three, four and five level 2 heroes; Wrathbound Maul criticals at L3–4 (up to 30 damage; don't reduce it without test evidence and an approved correction); fire-focused parties and reaching the Furnace Intake; several Decree squares with warnings and per-square venting; a Maul push into an active conduit; Rupture with Release Pressure and concentration; Legendary Resistance removal; an environmental-only victory (six to ten actions); one conscious hero finishing the Sanctuary Hearth; retreat during pending eruptions.
