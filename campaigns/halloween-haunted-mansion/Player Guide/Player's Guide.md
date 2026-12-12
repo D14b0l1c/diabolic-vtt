@@ -67,7 +67,7 @@ Each expedition round costs 30 minutes total, even if the party splits or fails.
 
 ### Candy
 
-Every hero rolls d4 then d20 at the entrance. Odd d4 = Trick; even = Treat. After clearing a lair, participating heroes may accept or decline another sequence, plus earned bonus opportunities. No voluntary rerolls. Treats benefit the receiving hero; Tricks weaken hostile monsters. Modifiers stack across encounters. Restoration is instantaneous, not stored. Candy rolls cost no clock time.
+Every hero rolls d4 then d20 at the entrance. Odd d4 = Trick; even = Treat. After clearing a lair, participating heroes may accept or decline another sequence, plus earned bonus opportunities. No voluntary rerolls. You keep your candy until you use it. Eat a Treat, or hand it to another hero within 5 feet to eat, as a bonus action in combat; it helps whoever eats it. Crush a Trick in your hand as a bonus action in combat to release its purple dust; it weakens hostile monsters from the next encounter on. Outside combat, using candy is free. To use Candy of Restoration on a hero at 0 HP, another hero within 5 feet feeds it to them with an action. Modifiers stack across encounters. Candy rolls cost no clock time.
 
 Here’s the complete list of Tricks or Treats :
 
@@ -75,25 +75,47 @@ Treats (Roll d20 for +1 Candy Boost) :
 
 1-2: Candy of Strength = +1 to Strength
 
+![[Candy of Strength.webp|160]]
+
 3-4: Candy of Dexterity = +1 to Dexterity
+
+![[Candy of Dexterity.webp|160]]
 
 5-6: Candy of Constitution = +1 to Constitution
 
+![[Candy of Constitution.webp|160]]
+
 7-8: Candy of Intelligence = +1 to Intelligence
+
+![[Candy of Intelligence.webp|160]]
 
 9-10: Candy of Wisdom = +1 to Wisdom
 
+![[Candy of Wisdom.webp|160]]
+
 11-12: Candy of Charisma = +1 to Charisma
+
+![[Candy of Charisma.webp|160]]
 
 13-14: Candy of Speed = +1 to Movement Speed
 
+![[Candy of Speed.webp|160]]
+
 15-16: Candy of Protection = +1 to AC
+
+![[Candy of Protection.webp|160]]
 
 17-18: Candy of Power = +1 to Attack Rolls
 
+![[Candy of Power.webp|160]]
+
 19: Candy of Critical Focus = +1 to Critical Hit range (e.g., crits on 19-20)
 
+![[Candy of Critical Focus.webp|160]]
+
 20: Candy of Restoration = Fully restores health to incapacitated player for the room.
+
+![[Candy of Restoration.webp|160]]
 
 Tricks (Roll d20 for -1 Penalty to Monsters):
 
@@ -133,7 +155,7 @@ Keep a record of filled vials, holders, acquired powers and remaining uses. An a
 - Apply advancement only after all simultaneous groups resolve and reunite. Follow 2014 class advancement for maximum HP, Hit Dice, proficiency, features and spellcasting. For a living hero, increase current HP by the increase in maximum HP (not a full heal); this does not revive a dead hero. Newly gained spell slots and class abilities are available; previously expended resources remain expended until their normal recovery condition. An increase to a resource's capacity grants the additional capacity, not a refill of spent uses.
 - Each participating living hero receives one short rest after a successful lair, unless forfeited. Resolve it at reunion; no extra clock cost. Spend available Hit Dice and recover short-rest resources according to the class rules. No repeated discretionary rests in the hall, including while waiting for midnight.
 - A long rest is granted between real-world game sessions, not on demand. It costs no mansion clock time; apply 2014 recovery rules (full HP, spent Hit Dice up to half total, minimum one, and appropriate class resources). These are campaign-specific exceptions to normal rest durations. Dead heroes cannot rest.
-- Personal Treats, shared Tricks and absorbed Essence powers persist through rests, subject to their original usage limits. Confirmed death still removes personal Treats, absorbed powers and marks.
+- Personal Treats, shared Tricks and absorbed Essence powers persist through rests, subject to their original usage limits. Confirmed death still removes the Treats a hero has eaten, absorbed powers and marks; candy the hero still holds stays with them and the DM can hand it to living heroes.
 - Heroes who die retain earned level milestones and receive any additional pending milestones when revived. The DM explains the revival procedure when relevant.
 
 ## 10 — Health, Recovery and Death
