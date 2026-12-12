@@ -50,10 +50,10 @@ Events use existing mechanics instead of duplicating them. Read-aloud text may b
 | 04 Hall of Silent Bells | [[Hall of Silent Bells - Area Events]] | 16 | Established |
 | 05 House of the Hearth | [[House of the Hearth - Area Events]] | 16 | Established |
 | 06 Grand Workshop | [[Grand Workshop - Area Events]] | 16 | Established |
-| 07 Starlit Reindeer Barn | Pending | 16 | Next |
-| 08 Crown of Eternal Frost | Pending | 12 | Pending |
+| 07 Starlit Reindeer Barn | [[Starlit Reindeer Barn - Area Events]] | 16 | Established |
+| 08 Crown of Eternal Frost | Pending | 12 | Next |
 | 09 Final Encounter and Recovery (note in the Sanctum's Final Encounter folder) | Pending | 10 | Pending |
-| Total | | 128 | 90 / 128 |
+| Total | | 128 | 106 / 128 |
 
 These are planning counts, not a quota for filler; an event that points to an existing mechanic counts as one event. The owner may adjust the total without renumbering.
 
@@ -192,6 +192,29 @@ Fire encounter compositions and the House's functional zones stay provisional un
 | AE-06-16 | Abundance Belongs to Everyone | Aftermath | State transition |
 
 Earth encounter compositions and the Workshop's functional zones stay provisional until its map (AE-D46).
+
+### Area 07, Starlit Reindeer Barn
+
+| ID | Event | Type | Frequency |
+|---|---|---|---|
+| AE-07-01 | The Forgotten Starlit Grounds | Arrival | Once |
+| AE-07-02 | The Bonds That Carried Christmas | Historical investigation | Once |
+| AE-07-03 | The Frozen Living Current | Environment | Conditional |
+| AE-07-04 | The Caretakers of Nivareth | Exploration | Once |
+| AE-07-05 | The Heart of Winter | Guardian history | Once |
+| AE-07-06 | Chronicles of the Sacred Heart | Research | Conditional, repeatable |
+| AE-07-07 | No One Left Behind | Virtue | Once |
+| AE-07-08 | Stand Beside Your Companions | Preparation | Repeatable |
+| AE-07-09 | Rescue the Starlit Reindeer | Rescue objective | Once |
+| AE-07-10 | The Disturbed Spring | Regular encounter | Once |
+| AE-07-11 | The Frozen Watch | Regular encounters | Conditional |
+| AE-07-12 | Before the Living Waters | Guardian preparation | Once, repeatable preparation |
+| AE-07-13 | Crysalith, the Heartless | Guardian encounter | Once |
+| AE-07-14 | The Heart of Love | Relic recovery | Once |
+| AE-07-15 | Restore the Waters of Compassion | Foundation restoration | Conditional |
+| AE-07-16 | No Creature Faces Winter Alone | Aftermath | State transition |
+
+The five elemental district packages (03–07) are closed (AE-D55). Water encounter compositions and the Barn's functional zones stay provisional until its map (AE-D54).
 
 ## Still to validate
 

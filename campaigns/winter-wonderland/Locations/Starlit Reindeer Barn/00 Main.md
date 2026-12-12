@@ -11,6 +11,9 @@ type: location-dashboard
 Map status: [[Map index]].
 [[Map index|Map status]] · [[Chapters II-VIII - DM Outline|Chapter III district sequence]]
 
+## Area Events
+![[Starlit Reindeer Barn - Area Events]]
+
 ## Monsters and guardian
 [[Water Creature Scaling|District scaling]]
 ### Frostbound Nymph
