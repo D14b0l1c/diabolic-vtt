@@ -57,7 +57,7 @@ test("Essence cards: pictures only once awarded, the buff only for the hero's ow
   assert.equal(theirs.found.find(e => e.type === dread).visual, undefined, "a bottle shows no effect");
   assert.deepEqual(theirs.names, { "hero-a": "Test Hero A", "hero-b": "Test Hero B" });
   assert.equal(theirs.recentCandy[0].name, "Trick of Weakness");
-  assert.deepEqual(theirs.trickNames, { "Trick of Weakness": 1 });
+  assert.deepEqual(theirs.trickNames, {}, "a rolled Trick is held, not yet on the monsters");
   assert.ok(!JSON.stringify(theirs).includes("Umbraeth Buff") && !JSON.stringify(theirs).includes("essenceLedger"));
   assert.ok(dm.state().essenceCards[madness].buff, "the DM has every card's text");
   assert.equal(one.state().essenceCards, undefined);

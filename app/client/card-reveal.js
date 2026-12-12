@@ -6,7 +6,8 @@
 // tracker.
 //   pictures  Handouts/images/Candy/<candy name>.webp and Handouts/images/Essences/<Essence type>.webp in the campaign; a
 //             missing picture leaves the card as text. The server gives a player an Essence picture only once it is awarded.
-//   what      candy: the name, Trick or Treat, the hero, the dice and what it does. Essence: the name, Essence Discovered
+//   what      candy: the name, Trick or Treat, the hero, the dice and what it does. A rolled candy is held (held: true on
+//             the roll's card): a Trick does nothing until it is crushed, a Treat until it is eaten. Essence: the name, Essence Discovered
 //             (the first of its type) or Additional Essence Acquired, bottled or absorbed and by whom, the unique bottled
 //             count; never its powers (a player's own absorbed hero's buff is in its Campaign box).
 // events(), pending() and html() are pure (tested); the page part below them queues and shows the cards.
@@ -32,7 +33,7 @@
     const candy = (dm ? c.candyLog : c.recentCandy) || [], ess = (dm ? c.essenceLedger : c.found) || [];
     const count = dm ? (c.essences || []).length : Number(c.essenceCount) || 0;
     const out = candy.map(r => ({ kind: "candy", id: r.id, at: Number(r.at) || 0, hero: r.heroId, heroName: name(r.heroId), name: r.name, trick: r.kind === "trick",
-      discovery: r.source === "discovery", dice: [r.d4 ? "d4 " + r.d4 : "", "d20 " + r.d20, r.d6 ? "d6 " + r.d6 : ""].filter(Boolean).join(" · "), effect: effect(r) }));
+      discovery: r.source === "discovery", held: true, restore: !!r.restore, dice: [r.d4 ? "d4 " + r.d4 : "", "d20 " + r.d20, r.d6 ? "d6 " + r.d6 : ""].filter(Boolean).join(" · "), effect: effect(r) }));
     ess.forEach((x, i) => out.push({ kind: "essence", id: x.id, at: Number(x.at) || 0, name: x.type, status: x.status, holderName: x.holder ? name(x.holder) : "",
       first: !ess.slice(0, i).some(y => y.type === x.type), count, dm: !!dm }));
     return out.sort((a, b) => a.at - b.at);
@@ -66,7 +67,8 @@
     if (card.kind === "candy") return `<div class="card-face ${card.trick ? "trick" : "treat"}"><p class="card-head">${card.trick ? "Trick" : "Treat"}</p>
       ${picture(candyPicture(card.name), card.name, "card-pic")}<p class="card-title">${e(card.name)}</p>
       <p class="card-line">Rolled by ${e(card.heroName)}${card.dice ? " · " + e(card.dice) : ""}</p>
-      <p class="card-line">${card.trick ? (card.effect ? e(card.effect) + " on every monster from now on" : "On every monster from now on") : e(card.effect || "")}</p></div>`;
+      <p class="card-line">${card.trick ? (card.effect ? e(card.effect) + " on every monster of later encounters" : "On every monster of later encounters") : e(card.effect || "")}</p>
+      ${card.held ? `<p class="card-line">${card.trick ? "Held: crush it to curse the monsters of later encounters." : card.restore ? "Held: feed it to a hero at 0 hit points." : "Held: eat it, or give it to a hero within 5 ft."}</p>` : ""}</div>`;
     const status = STATUS[card.status] || card.status;
     const who = card.holderName ? (card.status === "bottled" ? "Carried by " : card.status === "absorbed" ? "Absorbed by " : "") + card.holderName : "";
     return `<div class="card-face essence ${e(card.status)}"><p class="card-head">${card.reveal === false ? "Essence" : card.first ? "Essence Discovered" : "Additional Essence Acquired"}</p>

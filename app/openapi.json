@@ -4916,6 +4916,15 @@
             "$ref": "#/components/schemas/Action_candy"
           },
           {
+            "$ref": "#/components/schemas/Action_candyUse"
+          },
+          {
+            "$ref": "#/components/schemas/Action_candyGive"
+          },
+          {
+            "$ref": "#/components/schemas/Action_candyFeed"
+          },
+          {
             "$ref": "#/components/schemas/Action_heroFell"
           },
           {
@@ -5022,6 +5031,9 @@
             "essenceAdd": "#/components/schemas/Action_essenceAdd",
             "essenceChange": "#/components/schemas/Action_essenceChange",
             "candy": "#/components/schemas/Action_candy",
+            "candyUse": "#/components/schemas/Action_candyUse",
+            "candyGive": "#/components/schemas/Action_candyGive",
+            "candyFeed": "#/components/schemas/Action_candyFeed",
             "heroFell": "#/components/schemas/Action_heroFell",
             "heroRevive": "#/components/schemas/Action_heroRevive",
             "fifthToll": "#/components/schemas/Action_fifthToll",
@@ -7565,7 +7577,7 @@
       },
       "Action_candy": {
         "title": "candy",
-        "description": "One Trick-or-Treat roll on the campaign's table (`content/candy.json`); dice not given are rolled by the server. A d4 of 1 or 3 is a Trick (one shared ledger against every later monster), 2 or 4 a Treat (the hero's own). Announced to everyone.\n\nWho: DM.\n\nReply: 204; 400 with the reason (no candy table, dead hero, a die out of range).",
+        "description": "One Trick-or-Treat roll on the campaign's table (`content/candy.json`); dice not given are rolled by the server. A d4 of 1 or 3 is a Trick, 2 or 4 a Treat. The candy goes into the hero's inventory and does nothing until it is used (`candyUse`). Announced to everyone, with its card.\n\nWho: DM.\n\nReply: 204; 400 with the reason (no candy table, dead hero, a die out of range).",
         "allOf": [
           {
             "$ref": "#/components/schemas/ActionCommon"
@@ -7599,9 +7611,98 @@
         "x-who": "DM",
         "x-dm-only": true
       },
+      "Action_candyUse": {
+        "title": "candyUse",
+        "description": "A hero uses a candy it holds: a Trick is crushed (no target; it joins the shared Tricks ledger and is on every eligible monster of later encounters only, never the fight running now; an encounter is a fight begun on an initiative tracker), a Treat is eaten (its effect goes to the eater). A bonus action in a fight, free outside one. Candy of Restoration is refused: it is fed with `candyFeed`. Told in the log. A player acts only for its own hero (protected: `NOT_YOUR_CHARACTER`), and not while that hero is at 0 hit points; the DM for anyone.\n\nWho: player (own hero), DM.\n\nReply: 204; 400 with the reason (not held by that hero, already used, dead hero, Restoration); 403 for another player's hero.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "candyUse"
+          },
+          "heroId": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "heroId",
+          "id"
+        ],
+        "x-who": "player (own hero), DM"
+      },
+      "Action_candyGive": {
+        "title": "candyGive",
+        "description": "Hands a held candy to another living hero within 5 feet (a free object interaction; refused when both tokens are on one map and farther apart). The DM may hand on what a dead hero still holds, at any distance. Told in the log.\n\nWho: player (own hero), DM.\n\nReply: 204; 400 with the reason (farther than 5 feet, dead hero, not held); 403 for another player's hero.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "candyGive"
+          },
+          "heroId": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "to": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "heroId",
+          "id",
+          "to"
+        ],
+        "x-who": "player (own hero), DM"
+      },
+      "Action_candyFeed": {
+        "title": "candyFeed",
+        "description": "Candy of Restoration fed to a hero at 0 hit points within 5 feet (an action in a fight, free outside one): that hero is back to full hit points, and the candy is spent. Refused for a hero above 0 hit points or a dead hero.\n\nWho: player (own hero), DM.\n\nReply: 204; 400 with the reason (not Restoration, not at 0 hit points, farther than 5 feet); 403 for another player's hero.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "candyFeed"
+          },
+          "heroId": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "to": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "heroId",
+          "id",
+          "to"
+        ],
+        "x-who": "player (own hero), DM"
+      },
       "Action_heroFell": {
         "title": "heroFell",
-        "description": "Confirms a hero's death: the hero's candy and absorbed powers are lost; bottles stay with the party.\n\nWho: DM.\n\nReply: 204; 400 with the reason.",
+        "description": "Confirms a hero's death: the Treats the hero has eaten and its absorbed powers are lost; bottles and the candy it still holds stay (the DM hands them on with `essenceChange` and `candyGive`).\n\nWho: DM.\n\nReply: 204; 400 with the reason.",
         "allOf": [
           {
             "$ref": "#/components/schemas/ActionCommon"

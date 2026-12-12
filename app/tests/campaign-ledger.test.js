@@ -49,7 +49,8 @@ test("a game saved before the ledger keeps its bottled types as bottles", () => 
   assert.equal(c.essenceLedger.filter(e => e.id.startsWith("earlier-")).length, 2);
 });
 
-test("candy: the d4 picks Trick or Treat, the d20 the row of the campaign's table; Tricks are shared", () => {
+const use = (c, r, heroId = r.holder) => L.useCandy(c, r.id, { heroId }, ctx());
+test("candy: the d4 picks Trick or Treat, the d20 the row of the campaign's table; Tricks are shared once crushed", () => {
   const c = camp(), roll = (heroId, d4, d20, extra = {}) => L.candyRoll(c, { heroId, d4, d20, ...extra }, { ...ctx(), table: TABLE });
   assert.deepEqual(TABLE.treats.map(r => [r.lo, r.hi]).flat().length, 22, "eleven rows, d20 1 to 20");
   const a = roll("a", 2, 1), b = roll("a", 4, 16), t = roll("b", 3, 15), u = roll("a", 1, 15);
@@ -57,10 +58,12 @@ test("candy: the d4 picks Trick or Treat, the d20 the row of the campaign's tabl
   assert.deepEqual([b.name, b.stat], ["Candy of Protection", "ac"]);
   assert.deepEqual([t.kind, t.name, t.stat, t.delta], ["trick", "Trick of the Wrapper", "ac", -1]);
   assert.equal(u.kind, "trick");
+  assert.deepEqual([L.treatTotals(c, "a"), L.trickTotals(c)], [{}, {}], "rolled candy is held and does nothing yet");
+  for (const r of [a, b, t, u]) use(c, r);
   assert.deepEqual(L.treatTotals(c, "a"), { str: 1, ac: 1 });
   assert.deepEqual(L.trickTotals(c), { ac: -2 }, "one shared ledger, whoever rolled");
   const found = L.candyRoll(c, { heroId: "b", d4: null, d20: 20, source: "discovery" }, { ...ctx(), table: TABLE });
-  assert.deepEqual([found.kind, found.name, found.stat, found.source], ["treat", "Candy of Restoration", null, "discovery"]);
+  assert.deepEqual([found.kind, found.name, found.stat, found.source, found.restore, found.state], ["treat", "Candy of Restoration", null, "discovery", true, "held"]);
   assert.throws(() => roll("a", 3, 20), /d6/, "Rotten Trick needs the d6");
   assert.equal(roll("a", 3, 20, { d6: 5 }).stat, "wis");
   assert.throws(() => roll("a", 5, 3), /d4/);
@@ -68,15 +71,22 @@ test("candy: the d4 picks Trick or Treat, the d20 the row of the campaign's tabl
   assert.equal(L.candy(c, "a"), 2);
 });
 
-test("death takes the hero's candy and absorbed powers, not the bottles; revival by sacrifice spends one bottle", () => {
+test("death takes the Treats eaten and absorbed powers, not the bottles or held candy; revival by sacrifice spends one bottle", () => {
   const c = camp();
   const carried = add(c, TYPES[0], "bottled", "a"); add(c, TYPES[1], "absorbed", "a"); add(c, TYPES[2], "absorbed", "a");
-  for (const d20 of [1, 3]) L.candyRoll(c, { heroId: "a", d4: 2, d20 }, { ...ctx(), table: TABLE });
-  L.candyRoll(c, { heroId: "a", d4: 1, d20: 13 }, { ...ctx(), table: TABLE });
+  for (const d20 of [1, 3]) use(c, L.candyRoll(c, { heroId: "a", d4: 2, d20 }, { ...ctx(), table: TABLE }));
+  use(c, L.candyRoll(c, { heroId: "a", d4: 1, d20: 13 }, { ...ctx(), table: TABLE }));
+  const kept = L.candyRoll(c, { heroId: "a", d4: 2, d20: 5 }, { ...ctx(), table: TABLE });
   const lost = L.fall(c, "a", ctx());
-  assert.deepEqual(lost, { candy: 2, powers: [TYPES[1], TYPES[2]].sort() });
+  assert.deepEqual(lost, { candy: 2, powers: [TYPES[1], TYPES[2]].sort(), held: 1 });
   assert.equal(L.candy(c, "a"), 0);
   assert.deepEqual(L.trickTotals(c), { speed: -1 }, "the shared Tricks stay");
+  assert.deepEqual(L.inventory(c, "a").map(r => r.id), [kept.id], "held candy stays with the dead hero");
+  assert.throws(() => L.useCandy(c, kept.id, { heroId: "a" }, ctx()), /dead/);
+  assert.throws(() => L.giveCandy(c, kept.id, { heroId: "a", to: "b" }, ctx()), /dead/, "only the DM hands on a dead hero's candy");
+  L.giveCandy(c, kept.id, { heroId: "a", to: "b" }, { ...ctx(), dm: true });
+  assert.deepEqual(L.inventory(c, "b").map(r => r.id), [kept.id]);
+  assert.throws(() => L.giveCandy(c, kept.id, { heroId: "b", to: "a" }, ctx()), /dead hero cannot take/);
   assert.deepEqual(L.absorbedTypes(c, "a"), []);
   assert.deepEqual(L.bottledTypes(c), [TYPES[0]], "the bottle the hero carried is still the party's");
   assert.throws(() => L.candyRoll(c, { heroId: "a", d4: 2, d20: 1 }, { ...ctx(), table: TABLE }), /dead/);
@@ -132,14 +142,17 @@ test("endings: victory only with the villain down, midnight only without a summo
 test("a player's view: only its own heroes, no trust", () => {
   const c = camp(); c.trust = -3;
   add(c, TYPES[0], "bottled", "a"); add(c, TYPES[1], "absorbed", "b");
-  L.candyRoll(c, { heroId: "a", d4: 2, d20: 1 }, { ...ctx(), table: TABLE });
-  L.candyRoll(c, { heroId: "b", d4: 1, d20: 1 }, { ...ctx(), table: TABLE });
+  use(c, L.candyRoll(c, { heroId: "a", d4: 2, d20: 1 }, { ...ctx(), table: TABLE }));
+  use(c, L.candyRoll(c, { heroId: "b", d4: 1, d20: 1 }, { ...ctx(), table: TABLE }));
+  const held = L.candyRoll(c, { heroId: "a", d4: 2, d20: 3 }, { ...ctx(), table: TABLE });
+  L.candyRoll(c, { heroId: "b", d4: 2, d20: 5 }, { ...ctx(), table: TABLE });
   const v = L.playerView(c, ["a"]);
   assert.deepEqual(v.tricks, { str: -1 });
   assert.deepEqual(v.trickNames, { "Trick of Weakness": 1 }, "the shared Tricks by name");
-  assert.deepEqual(v.heroes, { a: { candy: 1, treats: { str: 1 }, treatNames: { "Candy of Strength": 1 }, absorbed: [], bottles: [TYPES[0]] } });
+  assert.deepEqual(v.heroes, { a: { candy: 1, treats: { str: 1 }, treatNames: { "Candy of Strength": 1 }, absorbed: [], bottles: [TYPES[0]],
+    held: [{ id: held.id, kind: "treat", name: "Candy of Dexterity", stat: "dex", delta: 1, at: held.at }] } }, "its own held candy only");
   assert.deepEqual(v.found.map(e => [e.type, e.status, e.holder]), [[TYPES[0], "bottled", "a"], [TYPES[1], "absorbed", "b"]], "every awarded Essence, never its powers");
-  assert.deepEqual(v.recentCandy.map(r => [r.heroId, r.kind, r.name, r.d4, r.d20]), [["a", "treat", "Candy of Strength", 2, 1], ["b", "trick", "Trick of Weakness", 1, 1]]);
+  assert.deepEqual(v.recentCandy.slice(0, 2).map(r => [r.heroId, r.kind, r.name, r.d4, r.d20]), [["a", "treat", "Candy of Strength", 2, 1], ["b", "trick", "Trick of Weakness", 1, 1]]);
   assert.ok(!JSON.stringify(v).includes("trust"));
 });
 
@@ -187,4 +200,64 @@ test("dawn: no countdown before the toll; the toll restores nothing", () => {
   assert.equal(c.finale.dawn, undefined);
   assert.throws(() => L.dawnAdvance(c, { step: -1 }), /No final round/);
   assert.throws(() => L.dawnAdvance(c, { step: 2 }), /by one/);
+});
+
+test("held candy: only its holder uses or gives it, once; a Treat's effect goes to the eater", () => {
+  const c = camp(), roll = (heroId, d4, d20) => L.candyRoll(c, { heroId, d4, d20 }, { ...ctx(), table: TABLE });
+  const treat = roll("a", 2, 15), trick = roll("a", 1, 1);
+  assert.deepEqual(L.inventory(c, "a").map(r => r.name), ["Candy of Protection", "Trick of Weakness"]);
+  assert.throws(() => L.useCandy(c, treat.id, { heroId: "b" }, ctx()), /not in that hero's inventory/);
+  assert.throws(() => L.giveCandy(c, treat.id, { heroId: "a", to: "a" }, ctx()), /already holds/);
+  assert.throws(() => L.giveCandy(c, treat.id, { heroId: "a", to: "z" }, ctx()), /who takes it/);
+  L.giveCandy(c, treat.id, { heroId: "a", to: "b" }, ctx());
+  assert.deepEqual([L.inventory(c, "a").length, L.inventory(c, "b").length], [1, 1]);
+  L.useCandy(c, treat.id, { heroId: "b" }, ctx());
+  assert.deepEqual([L.treatTotals(c, "a"), L.treatTotals(c, "b")], [{}, { ac: 1 }], "the eater gets the effect, not the roller");
+  assert.equal(L.candy(c, "b"), 1);
+  assert.throws(() => L.useCandy(c, treat.id, { heroId: "b" }, ctx()), /already been eaten/);
+  assert.throws(() => L.giveCandy(c, treat.id, { heroId: "b", to: "a" }, ctx()), /already been eaten/, "each candy is used once");
+  L.useCandy(c, trick.id, { heroId: "a" }, ctx());
+  assert.throws(() => L.useCandy(c, trick.id, { heroId: "a" }, ctx()), /already been crushed/);
+});
+
+test("a Trick crushed mid-fight is on later encounters only, never the one running", () => {
+  const c = camp(), roll = (heroId, d4, d20) => L.candyRoll(c, { heroId, d4, d20 }, { ...ctx(), table: TABLE });
+  const before = roll("a", 1, 15), during = roll("b", 1, 1);
+  L.useCandy(c, before.id, { heroId: "a" }, ctx()); // crushed outside a fight
+  const fight = L.encounterBegins(c);
+  assert.deepEqual(L.trickTotals(c, fight), { ac: -1 }, "crushed before the fight: on its monsters");
+  L.useCandy(c, during.id, { heroId: "b" }, ctx()); // crushed mid-fight (a bonus action)
+  assert.deepEqual(L.trickTotals(c, fight), { ac: -1 }, "not on the encounter it was crushed in");
+  assert.deepEqual(L.tricksWaiting(c, [fight]).map(r => r.name), ["Trick of Weakness"]);
+  assert.deepEqual(L.playerView(c, [], { encounters: [fight] }).tricksWaiting, { "Trick of Weakness": 1 });
+  const next = L.encounterBegins(c);
+  assert.deepEqual(L.trickTotals(c, next), { ac: -1, str: -1 }, "on the next encounter");
+  assert.deepEqual(L.tricksWaiting(c, [next]), []);
+  assert.deepEqual(L.tricksWaiting(c, []), [], "no fight running: nothing waits");
+});
+
+test("Candy of Restoration is only fed to a downed hero, never eaten", () => {
+  const c = camp();
+  const r = L.candyRoll(c, { heroId: "a", d4: 2, d20: 20 }, { ...ctx(), table: TABLE });
+  assert.throws(() => L.useCandy(c, r.id, { heroId: "a" }, ctx()), /only on a hero at 0 hit points/);
+  const other = L.candyRoll(c, { heroId: "a", d4: 2, d20: 1 }, { ...ctx(), table: TABLE });
+  assert.throws(() => L.feedRestoration(c, other.id, { heroId: "a", to: "b" }, ctx()), /Only Candy of Restoration/);
+  L.fall(c, "c", ctx());
+  assert.throws(() => L.feedRestoration(c, r.id, { heroId: "a", to: "c" }, ctx()), /not on the dead/);
+  const fed = L.feedRestoration(c, r.id, { heroId: "a", to: "b" }, ctx());
+  assert.deepEqual([fed.state, fed.eater, fed.fedBy], ["used", "b", "a"]);
+  assert.equal(L.candy(c, "b"), 0, "spent, not kept as a Treat");
+});
+
+test("a game saved with candy applied at once (no inventory) is migrated: Treats eaten by the roller, Tricks on every encounter", () => {
+  const c = { ...camp(), candyLog: [
+    { id: "o1", heroId: "a", kind: "treat", name: "Candy of Strength", stat: "str", delta: 1, d4: 2, d20: 1, at: 1 },
+    { id: "o2", heroId: "b", kind: "trick", name: "Trick of the Wrapper", stat: "ac", delta: -1, d4: 1, d20: 15, at: 2 },
+    { id: "o3", heroId: "a", kind: "treat", name: "Candy of Speed", stat: "speed", delta: 1, d4: 4, d20: 13, at: 3, lost: true }] };
+  L.migrate(c);
+  assert.deepEqual(c.candyLog.map(r => [r.state, r.eater ?? null, r.crushedIn ?? null]), [["used", "a", null], ["used", null, -1], ["used", "a", null]]);
+  assert.deepEqual(L.treatTotals(c, "a"), { str: 1 }, "a Treat lost at death stays lost");
+  assert.deepEqual(L.trickTotals(c, 1), { ac: -1 }, "an old Trick is on the first counted encounter");
+  assert.deepEqual(L.inventory(c, "a"), [], "nothing held");
+  assert.equal(JSON.stringify(L.migrate(c)), JSON.stringify(c), "migrating twice changes nothing");
 });

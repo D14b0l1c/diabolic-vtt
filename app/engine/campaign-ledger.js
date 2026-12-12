@@ -8,8 +8,16 @@
 //             destroyed a vial that was smashed or sacrificed; kept in the record, never used again
 //             faded     an absorbed power that ended (the hero died, or the villain fell)
 //   candy     every Trick-or-Treat roll: hero, where it came from, the d4 (odd: Trick, even: Treat; none for the hidden
-//             opening reward, always a Treat), the d20 and the effect it gives from the campaign's candy table. Treats are
-//             the hero's own; Tricks are one shared ledger against every later monster. A death clears that hero's Treats.
+//             opening reward, always a Treat), the d20 and the effect it gives from the campaign's candy table. A rolled
+//             candy is a held item (state "held", holder: the hero carrying it) that does nothing until it is used:
+//             a Trick is crushed (state "used", crushedIn: the encounters begun so far) and joins the one shared Tricks
+//             ledger, on every eligible monster of LATER encounters only (an encounter is a fight begun on an initiative
+//             tracker, numbered by encounterBegins); a Treat is eaten (state "used", eater) and its effect goes to the eater.
+//             A held candy can be handed to another hero. Candy of Restoration is never eaten: it is fed to a hero at 0 hit
+//             points (the server checks the hit points and gives them back). A death clears the Treats that hero has eaten;
+//             the candy the hero still holds stays with them, and the DM can hand it to a living hero.
+//             (Owner approved recommendation, 2026-12-11: held candy is recoverable at death; Restoration is refused to a
+//             hero above 0 hit points.)
 //   fallen    the heroes whose death is confirmed, until they are brought back
 //   finale    the end of the night: summoned (the Fifth Toll rang; the five summoning types are frozen), then
 //             victory, midnight (the clock struck with too few types), defeat, or dawn (the villain still stood when the
@@ -45,14 +53,42 @@
   function bottledTypes(c) { return [...new Set(essences(c).filter(e => e.status === "bottled").map(e => e.type))].sort(); }
   // the distinct types one hero has absorbed and still has (the hero's corruption count)
   function absorbedTypes(c, heroId) { return [...new Set(essences(c).filter(e => e.status === "absorbed" && e.holder === heroId).map(e => e.type))].sort(); }
-  const rolls = c => Array.isArray(c.candyLog) ? c.candyLog : (c.candyLog = []);
-  // the hero's Treats still in force (a Treat lost at death no longer counts)
-  function treats(c, heroId) { return rolls(c).filter(r => r.kind === "treat" && r.heroId === heroId && !r.lost); }
+  // A game saved before candy was held kept every roll as applied at once: each such roll is migrated as used (a Treat eaten
+  // by the hero who rolled it, a Trick crushed before any encounter, so it is on every encounter, as it was).
+  function rolls(c) {
+    if (!Array.isArray(c.candyLog)) c.candyLog = [];
+    for (const r of c.candyLog) if (r && !r.state) {
+      r.state = "used"; r.holder = null;
+      if (r.kind === "trick") r.crushedIn = -1; else r.eater = r.heroId;
+    }
+    return c.candyLog;
+  }
+  // a saved game's campaign made current (the server runs it when a game is loaded or restored)
+  function migrate(c) { if (Array.isArray(c.candyLog)) rolls(c); return c; }
+  const isRestore = r => !!(r && r.restore);
+  // the Treats a hero has eaten and still has (a Treat lost at death no longer counts; Restoration is spent, not kept)
+  function treats(c, heroId) { return rolls(c).filter(r => r.kind === "treat" && r.state === "used" && r.eater === heroId && !r.lost && !isRestore(r)); }
   function candy(c, heroId) { return treats(c, heroId).length; }
+  // what a hero carries and has not used: the hero's candy inventory, in the order rolled
+  function inventory(c, heroId) { return rolls(c).filter(r => r.state === "held" && r.holder === heroId); }
   // signed totals by what they change: { str: 2, ac: 1, ... }
   function totals(list) { const t = {}; for (const r of list) if (r.stat) t[r.stat] = (t[r.stat] || 0) + r.delta; return t; }
   function treatTotals(c, heroId) { return totals(treats(c, heroId)); }
-  function trickTotals(c) { return totals(rolls(c).filter(r => r.kind === "trick")); }
+  // the crushed Tricks; with an encounter number, only those crushed before that encounter began (the ones on its monsters)
+  function crushed(c, encounter) {
+    return rolls(c).filter(r => r.kind === "trick" && r.state === "used" && (encounter == null || (Number(r.crushedIn) || 0) < encounter));
+  }
+  function trickTotals(c, encounter) { return totals(crushed(c, encounter)); }
+  // A fight begins on an initiative tracker: the next encounter number. Tricks crushed from now on wait for the one after.
+  function encounterBegins(c) { c.encounters = (Number(c.encounters) || 0) + 1; return c.encounters; }
+  // Crushed Tricks not on the monsters of a fight still running (encounters: the numbers of the running fights; a fight with
+  // no number began before encounters were counted and counts as 0)
+  function tricksWaiting(c, encounters) {
+    const running = (encounters || []).map(n => Number.isInteger(n) ? n : 0);
+    if (!running.length) return [];
+    const first = Math.min(...running);
+    return crushed(c).filter(r => (Number(r.crushedIn) || 0) >= first);
+  }
   const summoned = c => !!(c.finale && c.finale.types);
   const over = c => !!(c.finale && OUTCOMES.includes(c.finale.stage));
   const open = c => { if (over(c)) fail("The night is over. Reset the campaign to play again."); };
@@ -119,18 +155,64 @@
     if (!row) fail("The campaign has no candy table for this roll.");
     let stat = row.stat || null;
     if (stat === "random") { if (!die(d6, 6)) fail("Rotten Trick: roll a d6 for the ability."); stat = D6[d6 - 1]; }
+    const name = text(row.name, 60), restore = kind === "treat" && (row.restore === true || (!row.stat && /restoration/i.test(name)));
     const entry = { id, heroId, source: text(source, 40) || "roll", ...(d4 != null ? { d4 } : {}), d20, ...(row.stat === "random" ? { d6 } : {}),
-      kind, name: text(row.name, 60), stat, delta: Number(row.delta) || 0, at };
-    const log = rolls(c); log.push(entry); if (log.length > MAX_LOG) log.splice(0, log.length - MAX_LOG);
+      kind, name, stat, delta: Number(row.delta) || 0, ...(restore ? { restore: true } : {}), at, state: "held", holder: heroId };
+    const log = rolls(c); log.push(entry);
+    // the oldest rolls make room, never a candy still held
+    for (let i = 0; log.length > MAX_LOG && i < log.length;) if (log[i].state === "held") i++; else log.splice(i, 1);
     return entry;
   }
 
-  // Confirmed death: the hero's candy and absorbed powers are gone; bottles stay (the DM hands them on).
+  // the held candy one hero may act on now
+  function heldBy(c, id, heroId, heroes) {
+    open(c);
+    if (!(heroes || []).includes(heroId)) fail("Pick one of the heroes.");
+    const r = rolls(c).find(x => x.id === id);
+    if (!r) fail("That candy is not in the ledger.");
+    if (r.state !== "held") fail(`${r.name} has already been ${r.kind === "trick" ? "crushed" : "eaten"}.`);
+    if (r.holder !== heroId) fail(`${r.name} is not in that hero's inventory.`);
+    return r;
+  }
+  // A hero uses a held candy: a Trick is crushed (no target; on the monsters of later encounters only), a Treat is eaten
+  // (its effect goes to the eater). Candy of Restoration is fed to a hero at 0 hit points instead (feedRestoration).
+  function useCandy(c, id, { heroId }, { at, heroes }) {
+    const r = heldBy(c, id, heroId, heroes);
+    if (c.fallen && c.fallen[heroId]) fail("That hero is dead.");
+    if (isRestore(r)) fail("Candy of Restoration works only on a hero at 0 hit points: feed it to a downed hero within 5 feet.");
+    r.state = "used"; r.usedAt = at; r.holder = null;
+    if (r.kind === "trick") { r.crushedBy = heroId; r.crushedIn = Number(c.encounters) || 0; }
+    else r.eater = heroId;
+    return r;
+  }
+  // A held candy handed to another living hero. The giver is alive, unless the DM hands on what a dead hero carried (dm).
+  function giveCandy(c, id, { heroId, to }, { heroes, dm }) {
+    const r = heldBy(c, id, heroId, heroes);
+    if (c.fallen && c.fallen[heroId] && !dm) fail("That hero is dead.");
+    if (!(heroes || []).includes(to)) fail("Pick the hero who takes it.");
+    if (to === heroId) fail("That hero already holds it.");
+    if (c.fallen && c.fallen[to]) fail("A dead hero cannot take candy.");
+    r.holder = to;
+    return r;
+  }
+  // Candy of Restoration fed to a downed hero (the server has checked the hit points are 0): spent, the hero is restored.
+  function feedRestoration(c, id, { heroId, to }, { at, heroes }) {
+    const r = heldBy(c, id, heroId, heroes);
+    if (c.fallen && c.fallen[heroId]) fail("That hero is dead.");
+    if (!isRestore(r)) fail("Only Candy of Restoration is fed to a downed hero.");
+    if (!(heroes || []).includes(to)) fail("Pick the downed hero.");
+    if (c.fallen && c.fallen[to]) fail("That hero is dead: Restoration works on a hero at 0 hit points, not on the dead.");
+    r.state = "used"; r.usedAt = at; r.holder = null; r.eater = to; r.fedBy = heroId;
+    return r;
+  }
+
+  // Confirmed death: the Treats the hero has eaten and its absorbed powers are gone; bottles and the candy it still holds stay
+  // (the DM hands them on).
   function fall(c, heroId, { at, heroes, id }) {
     open(c);
     if (!(heroes || []).includes(heroId)) fail("Pick one of the heroes.");
     if (c.fallen && c.fallen[heroId]) fail("That hero is already recorded as dead.");
-    const lost = { candy: candy(c, heroId), powers: absorbedTypes(c, heroId) };
+    const lost = { candy: candy(c, heroId), powers: absorbedTypes(c, heroId), held: inventory(c, heroId).length };
     for (const r of treats(c, heroId)) r.lost = true;
     for (const e of essences(c)) if (e.status === "absorbed" && e.holder === heroId) e.status = "faded";
     (c.fallen = c.fallen || {})[heroId] = { at };
@@ -139,7 +221,7 @@
   }
 
   // Brought back. Alistair's price is one filled bottle (any type, a spare included), and only before the summoning;
-  // revival by ordinary magic names no bottle. Lost candy and powers do not come back.
+  // revival by ordinary magic names no bottle. Lost candy and powers do not come back; candy still held is usable again.
   function revive(c, heroId, { bottleId }) {
     open(c);
     if (!(c.fallen && c.fallen[heroId])) fail("That hero is not recorded as dead.");
@@ -231,19 +313,21 @@
 
   // What a player's screen is told: the ending's stage, and for each hero the player plays its candy, absorbed powers and
   // the bottles it carries. Never trust, the other heroes' powers or the summoning types before the toll is announced.
-  function playerView(c, heroIds) {
+  // A held candy as its holder's player sees it.
+  const heldView = r => ({ id: r.id, kind: r.kind, name: r.name, stat: r.stat, delta: r.delta, ...(r.restore ? { restore: true } : {}), at: r.at || 0 });
+  function playerView(c, heroIds, { encounters } = {}) {
     const mine = {};
     for (const id of heroIds) mine[id] = {
       candy: candy(c, id), treats: treatTotals(c, id), absorbed: absorbedTypes(c, id),
       bottles: essences(c).filter(e => e.status === "bottled" && e.holder === id).map(e => e.type).sort(),
-      treatNames: names(treats(c, id)),
+      treatNames: names(treats(c, id)), held: inventory(c, id).map(heldView),
       ...(c.fallen && c.fallen[id] ? { fallen: true } : {})
     };
-    const tricks = trickTotals(c), dawn = dawnView(c);
-    return { ...(Object.keys(tricks).length ? { tricks } : {}), trickNames: names(rolls(c).filter(r => r.kind === "trick")),
+    const tricks = trickTotals(c), dawn = dawnView(c), waiting = names(tricksWaiting(c, encounters));
+    return { ...(Object.keys(tricks).length ? { tricks } : {}), trickNames: names(crushed(c)), ...(Object.keys(waiting).length ? { tricksWaiting: waiting } : {}),
       ...(c.finale ? { finale: { stage: c.finale.stage, at: c.finale.at, ...(c.finale.types ? { types: c.finale.types } : {}), ...(dawn ? { dawn } : {}) } } : {}),
       heroes: mine, found: found(c), recentCandy: recentCandy(c) };
   }
 
-  return Object.freeze({ SUMMON, ROUNDS, DAWN, SIGNALS, STATUSES, OUTCOMES, dawnTime, dawnAdvance, dawnView, found, recentCandy, bottledTypes, absorbedTypes, candy, treats, treatTotals, trickTotals, summoned, over, sync, addEssence, changeEssence, candyRoll, fall, revive, toll, finish, playerView });
+  return Object.freeze({ SUMMON, ROUNDS, DAWN, SIGNALS, STATUSES, OUTCOMES, dawnTime, dawnAdvance, dawnView, found, recentCandy, bottledTypes, absorbedTypes, candy, treats, inventory, treatTotals, trickTotals, tricksWaiting, encounterBegins, summoned, over, sync, addEssence, changeEssence, candyRoll, useCandy, migrate, giveCandy, feedRestoration, fall, revive, toll, finish, playerView });
 });

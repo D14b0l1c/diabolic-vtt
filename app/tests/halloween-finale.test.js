@@ -35,6 +35,9 @@ test("a Halloween night from the first Essence to the victory, and the reset", a
   await s.dm({ type: "candy", heroId: "hero-a", source: "discovery", d20: 1 }); // Candy of Strength, no d4
   await s.dm({ type: "candy", heroId: "hero-b", d4: 3, d20: 17 }); // Trick of Weakening, on every monster
   await s.dm({ type: "candy", heroId: "hero-b" }); // dice rolled by the server
+  // rolled candy is held: the DM eats hero A's Treats and crushes hero B's Trick for them (the DM can act for anyone)
+  await until("four candies held", () => (camp().candyLog || []).length === 4);
+  for (const r of camp().candyLog.slice(0, 3)) await s.dm({ type: "candyUse", heroId: r.heroId, id: r.id });
   await until("four types", () => camp().essences.length === 4 && camp().essenceHigh === 4);
   await refused({ type: "fifthToll" }, "needs 5");
   // a player is told its own hero's candy, bottles and powers, nobody else's, and never trust
@@ -42,7 +45,8 @@ test("a Halloween night from the first Essence to the victory, and the reset", a
   await until("player one's ledger", () => one.state().campaign.heroes && one.state().campaign.heroes["hero-a"] && one.state().campaign.heroes["hero-a"].candy === 2);
   assert.deepEqual(one.state().campaign.heroes["hero-a"].treats, { ac: 1, str: 1 });
   assert.equal(one.state().campaign.tricks.attack <= -1, true, "the shared Tricks are told to every player");
-  assert.ok(one.said("🍬 Test Hero A: d4 2, d20 15 → Candy of Protection."));
+  assert.ok(one.said("🍬 Test Hero A: d4 2, d20 15 → Candy of Protection (held: eat it, or hand it to a hero within 5 ft)."));
+  assert.ok(one.said("🍬 Test Hero A eats Candy of Protection: +1 AC."), "the use is told in the log");
   const mine = one.state().campaign;
   assert.deepEqual(Object.keys(mine.heroes), ["hero-a"]);
   assert.deepEqual(mine.heroes["hero-a"].absorbed, [types[5]]);
