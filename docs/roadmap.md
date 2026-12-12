@@ -37,9 +37,9 @@ API work continues alongside each phase: every new control goes through server-a
 - [x] Validate multiplayer synchronization and split-party management.
 - [x] Validate game persistence, backups and restoration.
 - [ ] Complete full engine regression testing.
-- [ ] Freeze the VTT engine feature scope.
+- [x] Freeze the VTT engine feature scope.
 
-**Ready for freeze, pending owner approval** (closeout of 2026-12-11, `dev/vtt-phase-1-closeout`). The open Phase 1 findings are fixed: F1, F2, O3 and C1. Critical damage, concentration, limited uses, secret effects and the environment passed in the browser. The scope to freeze is the [2014 rules split](phase-1-acceptance-results.md#the-2014-rules-automated-or-dm-ruled): what the engine runs, and what the DM rules on. Four larger gaps are listed there for branches of their own: typed damage with resistance, immunity and vulnerability; action economy tracking; extra damage dice from effects; and short rests with hit dice. Each is DM-ruled until then. The full engine regression item stays open until the every-room browser check of the Halloween re-acceptance. The freeze itself is ticked only when the owner signs off.
+**Ready for freeze, pending owner approval** (closeout of 2026-12-11, `dev/vtt-phase-1-closeout`). The open Phase 1 findings are fixed: F1, F2, O3 and C1. Critical damage, concentration, limited uses, secret effects and the environment passed in the browser. The scope to freeze is the [2014 rules split](phase-1-acceptance-results.md#the-2014-rules-automated-or-dm-ruled): what the engine runs, and what the DM rules on. Four larger gaps are listed there for branches of their own: typed damage with resistance, immunity and vulnerability; action economy tracking; extra damage dice from effects; and short rests with hit dice. Each is DM-ruled until then. The full engine regression item stays open until the every-room browser check of the Halloween re-acceptance. The freeze was approved on 2026-12-12 after the go-live recheck on `f591e96` ([release readiness](release-readiness-v0.5.0.md)).
 
 ### Phase 1 automated evidence
 
@@ -206,7 +206,7 @@ The regression suite passes with no failures. The browser check with a DM and tw
 | Lighting and darkness | `halloween-maps` (light), `room-light-state-play`, `darkness-doors-play` | None. Browser recheck passed 2026-12-11 on the redrawn maps |
 | Secret, locked and darkness-only doors | `halloween-maps` (door kinds), `darkness-doors-play`, `door-kinds`, `player-doors` | None. Browser recheck passed 2026-12-11 on the redrawn maps |
 | Sealed exits | `lair-sealed-exits`, `lair-exit-seal-play`, `campaign-play-through` | None. Browser recheck passed 2026-12-11 on the redrawn maps |
-| Terrain, obstacles, hazards | `halloween-maps` (terrain), `terrain-cost`, `hazard-prompt` | None. Browser recheck passed 2026-12-11 on the redrawn maps; the Zombie Graveyard's pit edge also marks the stair square beside it (minor, open) |
+| Terrain, obstacles, hazards | `halloween-maps` (terrain), `terrain-cost`, `hazard-prompt` | None. Browser recheck passed 2026-12-11 on the redrawn maps; the Zombie Graveyard's pit edge no longer reaches the stair column (fixed in `dff8198`, walked again 2026-12-12) |
 | Hero arrival | `halloween-maps` (arrival), `arrival-rows`, `campaign-play-through` | None. Browser recheck passed 2026-12-11 on the redrawn maps |
 | Each hero's view and exploration | `sight-broadcast`, `exploration-persist`, `split-party` | None. Browser recheck passed 2026-12-11 on the redrawn maps |
 | Room interactions | `campaign-content` (room checks), `room-light-controls` | None. Browser recheck passed 2026-12-11 on the redrawn maps |
@@ -236,7 +236,7 @@ The regression suite passes with no failures. The browser check with a DM and tw
 
 ### Phase 6 automated evidence
 
-The regression suite passes with no failures. The browser check is recorded in [halloween-acceptance-results.md](halloween-acceptance-results.md) (merged to main in `83f2886`); the ticks above are for the campaign mechanics accepted there. Mechanics added to the campaign since then are now on main too (merged in `0c69318`): the candy and Essence card reveal, the dawn countdown after the Fifth Toll with its dawn ending, and the DM's lair counterplay checklist (`card-reveal`, `halloween-game-concepts`, `lair-counterplay`, `campaign-ledger`). They have automated tests only; their browser check is still to do and is not part of the ticks above. Where the campaign leaves a ruling to the DM (applying a Treat or Trick, an NPC's aid, the villain's powers in the fight), the tabletop keeps the record and the DM rules, as decided there.
+The regression suite passes with no failures. The browser check is recorded in [halloween-acceptance-results.md](halloween-acceptance-results.md) (merged to main in `83f2886`); the ticks above are for the campaign mechanics accepted there. Mechanics added to the campaign since then are now on main too (merged in `0c69318`): the candy and Essence card reveal, the dawn countdown after the Fifth Toll with its dawn ending, and the DM's lair counterplay checklist (`card-reveal`, `halloween-game-concepts`, `lair-counterplay`, `campaign-ledger`). Their browser check passed on 2026-12-12 in the go-live recheck on `f591e96` (card reveal, the twelve dawn steps to the dawn ending, and a 13th step refused), recorded in [release-readiness-v0.5.0.md](release-readiness-v0.5.0.md). Where the campaign leaves a ruling to the DM (applying a Treat or Trick, an NPC's aid, the villain's powers in the fight), the tabletop keeps the record and the DM rules, as decided there.
 
 | Item | Automated evidence | Still open |
 | --- | --- | --- |
