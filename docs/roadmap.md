@@ -178,7 +178,7 @@ Simple enough for an elementary-school player to use alone.
 
 ## Phase 5: complete the Halloween map integration
 
-- [ ] Visually validate all 21 maps against their original artwork.
+- [x] Visually validate all 21 maps against their original artwork.
 - [ ] Verify grid alignment and calibration.
 - [ ] Verify walls, doors, windows and accessible passages.
 - [ ] Verify environmental lighting and darkness.
@@ -200,7 +200,7 @@ The regression suite passes with no failures. The browser check with a DM and tw
 
 | Item | Automated evidence | Still open |
 | --- | --- | --- |
-| Maps against their artwork | `halloween-maps` (all 21 rooms against their lair notes), `shipped-room-setups` | Browser check passed 2026-12-10 on the earlier map; recheck on the redrawn map |
+| Maps against their artwork | `halloween-maps` (all 21 rooms against their lair notes), `shipped-room-setups` | None. Browser recheck passed 2026-12-11 on the redrawn maps |
 | Grid and calibration | `halloween-maps` (grid), `map-grid`, `arrival-rows` | Browser check passed 2026-12-10 on the earlier map; recheck on the redrawn map |
 | Walls, doors, windows, passages | `halloween-maps` (doors, walks), `campaign-play-through` | Three rooms had wall gaps, fixed on the campaign branch. Browser check passed 2026-12-10 on the earlier maps; recheck on the redrawn maps |
 | Lighting and darkness | `halloween-maps` (light), `room-light-state-play`, `darkness-doors-play` | Browser check passed 2026-12-10 on the earlier map; recheck on the redrawn map |
