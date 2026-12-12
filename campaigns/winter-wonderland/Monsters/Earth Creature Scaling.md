@@ -180,3 +180,7 @@ Totals at L1 / 5 / 11 / 20 (3 / 4 / 5 heroes): Unwanted Present 14/14/28, 30/30/
 | [[Gildrath, the Hoarder]] (solo) | 5 | L1 Hard; L2–9 Easy; L10 below Easy; L11–12 Easy; L13–14 below Easy; L15–20 Easy |
 
 Totals: below Easy 557, Easy 93, Medium 9, Hard 1, Deadly 0 (of 660). This district shares finding **F017** in [[Consistency Audit]]: the DMG budget rates almost every encounter Easy or below; combat tests decide whether the CR method understates these fights or they are light.
+
+## Level 1 placement (M899)
+
+Defer the Combined high threat encounter for three level 1 heroes until level 2. Introduce single signatures before combined encounters when four or five heroes start at level 1. Areas stay open to exploration, avoidance and later return; creatures attack active threats first; rescue and stabilizing guidance is in the [[DM Guide]]. No statistic changes. Results in [[Combat Validation Record]].

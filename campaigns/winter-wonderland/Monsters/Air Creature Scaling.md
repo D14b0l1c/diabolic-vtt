@@ -158,3 +158,7 @@ Introduce each signature on its own where possible; combine them without removin
 | [[Vaeloria, the Silent Song]] (solo) | 5 | L1 Easy; L2 below Easy; L3 Easy; L4–6 below Easy; L7–8 Easy; L9–16 below Easy; L17–18 Easy; L19–20 below Easy |
 
 Totals: below Easy 431, Easy 47, Medium 2, Hard 0, Deadly 0 (of 480). This district shares finding **F017** in [[Consistency Audit]]: the DMG budget rates almost every encounter Easy or below; combat tests decide whether the CR method understates these fights or they are light.
+
+## Level 1 placement (M899)
+
+Defer the Combined high-threat encounter for three level 1 heroes until level 2; at level 1 the five-hero version still reached 1.45% death. Introduce single signatures before combined encounters when four or five heroes start at level 1. Areas stay open to exploration, avoidance and later return; creatures attack active threats first; rescue and stabilizing guidance is in the [[DM Guide]]. No statistic changes. Results in [[Combat Validation Record]].

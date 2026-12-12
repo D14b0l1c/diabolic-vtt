@@ -216,3 +216,7 @@ Water completes the move from individual survival toward cooperation between com
 | [[Crysalith, the Heartless]] (solo) | 5 | L1 Easy; L2 below Easy; L3–4 Easy; L5–6 below Easy; L7 Easy; L8–16 below Easy; L17–19 Easy; L20 below Easy |
 
 Totals: below Easy 602, Easy 57, Medium 1, Hard 0, Deadly 0 (of 660). This district shares finding **F017** in [[Consistency Audit]]: the DMG budget rates almost every encounter Easy or below; combat tests decide whether the CR method understates these fights or they are light.
+
+## Level 1 placement (M899)
+
+Defer the Combined high threat encounter for three level 1 heroes until level 2 (1.75% defeat at level 1). Introduce single signatures before combined encounters when four or five heroes start at level 1. Areas stay open to exploration, avoidance and later return; creatures attack active threats first; rescue and stabilizing guidance is in the [[DM Guide]]. No statistic changes. Results in [[Combat Validation Record]].

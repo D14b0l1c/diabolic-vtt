@@ -194,9 +194,54 @@ Every scenario with at least 1% defeat or 1% death; all are level 1.
 | Water | Combined high threat | 3 | Beginner | 98.2% | 1.75% (1.3%–2.4%) | 41% | 1.10% |
 | Water | The Frozen Watch | 5 | Standard | 100.0% | 0.00% (0.0%–0.2%) | 39% | 1.00% |
 
+### F019 policy comparison (M899)
+
+4,000 seeded fights per scenario and policy. Established: creatures attack active heroes and don't deliberately strike the unconscious (the campaign baseline). Aggressive: creatures finish heroes at 0 hit points (an upper-bound stress test). Beginner: no counters. Rescue: any non-cleric hero spends its action to stabilize an adjacent dying ally (DC 10 Wisdom check) and marks are put out. Defeat and Death are the shares of fights with a party defeat or at least one hero death; the cause columns count individual hero deaths (a fight can have more than one), by the event that caused each death.
+
+| Scenario | Policy | Defeat | Death | Deaths: failed death-save rolls | Deaths: critical hits at 0 HP | Deaths: instant death | Deaths: delayed or area damage at 0 HP |
+|---|---|---|---|---|---|---|---|
+| Fire, Combined high threat, 3 heroes, L1 | Established | 2.83% | 3.08% | 104 | 0 | 23 | 17 |
+| Fire, Combined high threat, 3 heroes, L1 | Aggressive | 7.20% | 15.57% | 188 | 438 | 339 | 32 |
+| Fire, Combined high threat, 3 heroes, L1 | Beginner | 3.25% | 3.00% | 101 | 0 | 24 | 19 |
+| Fire, Combined high threat, 3 heroes, L1 | Rescue | 4.10% | 1.62% | 31 | 0 | 32 | 7 |
+| Fire, Combined high threat, 4 heroes, L1 | Established | 0.10% | 1.52% | 37 | 0 | 20 | 6 |
+| Fire, Combined high threat, 4 heroes, L1 | Aggressive | 0.27% | 9.00% | 58 | 146 | 192 | 24 |
+| Fire, Combined high threat, 4 heroes, L1 | Beginner | 0.12% | 1.47% | 37 | 0 | 18 | 6 |
+| Fire, Combined high threat, 4 heroes, L1 | Rescue | 0.43% | 0.97% | 16 | 0 | 21 | 2 |
+| Fire, Combined high threat, 5 heroes, L1 | Established | 0.00% | 2.15% | 50 | 0 | 20 | 22 |
+| Fire, Combined high threat, 5 heroes, L1 | Aggressive | 0.03% | 16.10% | 101 | 305 | 317 | 47 |
+| Fire, Combined high threat, 5 heroes, L1 | Beginner | 0.00% | 2.08% | 47 | 0 | 19 | 22 |
+| Fire, Combined high threat, 5 heroes, L1 | Rescue | 0.60% | 1.30% | 19 | 0 | 35 | 5 |
+| Fire, Scorched Procession, 5 heroes, L1 | Established | 0.00% | 1.62% | 30 | 0 | 8 | 28 |
+| Fire, Scorched Procession, 5 heroes, L1 | Aggressive | 0.00% | 7.70% | 40 | 136 | 118 | 28 |
+| Fire, Scorched Procession, 5 heroes, L1 | Beginner | 0.00% | 1.62% | 30 | 0 | 8 | 28 |
+| Fire, Scorched Procession, 5 heroes, L1 | Rescue | 0.03% | 0.68% | 14 | 0 | 9 | 4 |
+| Spirit, Restricted Archives, 3 heroes, L1 | Established | 2.23% | 2.30% | 85 | 0 | 16 | 1 |
+| Spirit, Restricted Archives, 3 heroes, L1 | Aggressive | 2.23% | 9.83% | 135 | 234 | 179 | 10 |
+| Spirit, Restricted Archives, 3 heroes, L1 | Beginner | 3.90% | 2.25% | 97 | 0 | 14 | 1 |
+| Spirit, Restricted Archives, 3 heroes, L1 | Rescue | 4.40% | 0.90% | 11 | 0 | 25 | 1 |
+| Spirit, Hall of Sacred Relics, 3 heroes, L1 | Established | 1.62% | 2.50% | 99 | 0 | 14 | 1 |
+| Spirit, Hall of Sacred Relics, 3 heroes, L1 | Aggressive | 1.12% | 7.47% | 104 | 159 | 121 | 1 |
+| Spirit, Hall of Sacred Relics, 3 heroes, L1 | Beginner | 2.20% | 1.70% | 67 | 0 | 12 | 2 |
+| Spirit, Hall of Sacred Relics, 3 heroes, L1 | Rescue | 3.48% | 0.53% | 11 | 0 | 11 | 1 |
+| Water, Combined high threat, 3 heroes, L1 | Established | 1.98% | 1.15% | 37 | 0 | 12 | 5 |
+| Water, Combined high threat, 3 heroes, L1 | Aggressive | 2.23% | 6.70% | 80 | 169 | 152 | 9 |
+| Water, Combined high threat, 3 heroes, L1 | Beginner | 1.98% | 1.15% | 37 | 0 | 12 | 5 |
+| Water, Combined high threat, 3 heroes, L1 | Rescue | 2.85% | 0.90% | 18 | 0 | 17 | 5 |
+| Air, Combined high-threat, 5 heroes, L1 | Established | 0.07% | 1.45% | 43 | 0 | 13 | 11 |
+| Air, Combined high-threat, 5 heroes, L1 | Aggressive | 0.03% | 4.95% | 44 | 67 | 93 | 30 |
+| Air, Combined high-threat, 5 heroes, L1 | Beginner | 0.07% | 1.40% | 39 | 0 | 12 | 14 |
+| Air, Combined high-threat, 5 heroes, L1 | Rescue | 0.90% | 1.05% | 18 | 0 | 15 | 10 |
+| Fire, Combined high threat, 3 heroes, L5 | Established | 0.00% | 0.03% | 0 | 0 | 0 | 1 |
+| Fire, Combined high threat, 3 heroes, L5 | Aggressive | 0.00% | 0.33% | 4 | 7 | 0 | 2 |
+| Fire, Combined high threat, 3 heroes, L5 | Beginner | 0.00% | 0.03% | 0 | 0 | 0 | 1 |
+| Fire, Combined high threat, 3 heroes, L5 | Rescue | 0.03% | 0.00% | 0 | 0 | 0 | 0 |
+
+With established tactics most deaths are downed heroes failing their own death saving throws, then massive damage at level 1 hit points. Aggressive targeting raises death to 5–16%. Rescue cuts death by 22–79% in every scenario, but defeat rises because stabilizing actions aren't attacks. Disposition: resolved by placement and rescue guidance (M899).
+
 ### Summary
 
 - From level 3 upward, 750 of 756 scenarios end in victory at least 99.5% of the time with a drop in under 1% of fights; median 1–3 rounds and at most 14% of party HP lost. The creatures work as written but are consistently trivial against a full fresh party: F017 evidence, not a new finding.
-- Level 1 holds all the real risk, across districts rather than in one: 26 of 126 level 1 scenarios drop a hero in at least 25% of fights and 10 reach at least 1% death (F019).
+- Level 1 holds all the real risk, across districts rather than in one: 26 of 126 level 1 scenarios drop a hero in at least 25% of fights and 10 reach at least 1% death (F019, resolved by placement and rescue guidance, M899).
 - Signature use, share of fights: Constellation 70% (heroes step out of a telegraphed line about 0.9 times per fight), Spiteful Spark 70%, Lament 56%, Ribbon 45%, Extinguished Recovery 2%, Covetous Wrapping 1.9%, Procession 2%, Nutcracker follow-up 0.7%, Hearthburst 0.6%. Low use mostly reflects creatures falling before the trigger; recorded under F017 with a requirement to separate short fights, missing triggers, counterplay, policy limits and impractical triggers before any change.
 - Remaining before Combat Validated status (M846): every signature and counter executed legally, checked counter failures, exact durations, source incapacitation versus defeat, retreat and re-entry, reward and persistence cleanup, mixed-level Destroy Undead and positional walkthroughs. Countermelody, Anchor the Draft, Douse the Trail, Predict the March, Vent the Hearth, Jammed Mechanism, Reclaim the Hoard and the Water counters are not yet modeled by the harness.

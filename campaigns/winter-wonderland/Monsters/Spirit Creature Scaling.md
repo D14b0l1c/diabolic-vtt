@@ -145,3 +145,7 @@ Basic attacks per round if every creature attacks: one per creature at L1–4, t
 | [[Astravex, the Hope Eater]] (solo) | 5 | L1 Hard; L2–4 Easy; L5–6 below Easy; L7–8 Easy; L9–11 below Easy; L12 Easy; L13–16 below Easy; L17–18 Easy; L19–20 below Easy |
 
 Totals: below Easy 308, Easy 95, Medium 16, Hard 1, Deadly 0 (of 420). About 96% of variants rate Easy or below, including the high-threat rooms and Astravex: finding **F017** in [[Consistency Audit]]. Example: Restricted Archives, three level 1 heroes: Sentinel 50 + two Wraiths 25 each = 100 base XP, ×2 = 200 adjusted, Medium (thresholds 75 / 150 / 225 / 300). The DMG budget doesn't capture environmental objectives, healing interference, overlapping control, counter actions or exploration attrition; the combat tests (M846, M847, M849) decide whether the CR method understates these fights or the encounters are light.
+
+## Level 1 placement (M899)
+
+Defer the Hall of Sacred Relics and Restricted Archives fights for three level 1 heroes until level 2 (at level 1 they reached 1.6–2.2% defeat and 2.3–2.5% death with established tactics). Introduce single signatures before combined encounters when four or five heroes start at level 1. Areas stay open to exploration, avoidance and later return; creatures attack active threats first; rescue and stabilizing guidance is in the [[DM Guide]]. No statistic changes. Results in [[Combat Validation Record]].

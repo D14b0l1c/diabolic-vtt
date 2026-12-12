@@ -117,6 +117,10 @@ Existing rules in [[Rest, Death and Defeat]]: short rest 1 hour, long rest 8 hou
 | Before the Forsaken Claus | Boss budget | Relic availability after the transformation |
 | Completion | Total encounters and creature XP | Final resources and advancement |
 
+## Level 1 mortality (F019, M899)
+
+Regular-creature combat tests ([[Combat Validation Record]]) place nearly all risk at level 1, chiefly downed heroes failing death saving throws, massive damage at low hit points and party action economy. Stabilizing and putting out marks cut deaths by 22–79% at a cost in tempo. Resolved by placement and rescue guidance in the [[DM Guide]] and each district scaling note; level 1 survival, massive damage, rescue access and cumulative attrition stay as M896 regression measurements.
+
 ## Findings
 
 - **F017** (open): calculated difficulty sits well below the campaign threat labels; combat tests decide.

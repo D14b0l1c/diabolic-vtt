@@ -126,3 +126,7 @@ The Uncontained Hearth (two Elementals, or one plus a support creature) stays an
 | [[Ignarok, the Black Hearth]] (solo) | 5 | L1–4 Easy; L5 below Easy; L6–8 Easy; L9–11 below Easy; L12–13 Easy; L14–16 below Easy; L17–18 Easy; L19–20 below Easy |
 
 Totals: below Easy 527, Easy 70, Medium 3, Hard 0, Deadly 0 (of 600). This district shares finding **F017** in [[Consistency Audit]]: the DMG budget rates almost every encounter Easy or below; combat tests decide whether the CR method understates these fights or they are light.
+
+## Level 1 placement (M899)
+
+Defer the Combined high threat encounter for three level 1 heroes until level 2 (2.65% defeat and 3.55% death at level 1), and treat The Scorched Procession at level 1 with care. Point out each ember mark, that an adjacent ally can put it out, and that it keeps burning on a hero at 0 hit points; putting out marks and stabilizing roughly halved deaths in testing. Introduce single signatures before combined encounters when four or five heroes start at level 1. Areas stay open to exploration, avoidance and later return; creatures attack active threats first; rescue and stabilizing guidance is in the [[DM Guide]]. No statistic changes. Results in [[Combat Validation Record]].
