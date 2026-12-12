@@ -30,16 +30,10 @@ const MATRIX = [
   ["/api/catalog", 401, 200, 200],
   ["/api/rules-catalog", 401, 200, 200],
   ["/api/upload", 401, 200, 200],
+  // the route gate lets any signed-in person ask for a campaign file; which files a player gets is the content matrix below
   ["/content/Lairs/images/00 Start map.png", 401, 200, 200],
-  ["/content/Monsters/images/Ghoul.JPG", 401, 200, 200],
-  ["/content/Player Guide/Start.md", 401, 200, 200],
-  ["/content/DM Secrets/Plot.md", 401, 403, 200],
-  ["/content/DM Secrets/villain.png", 401, 403, 200],
-  ["/content/Lairs/Crypt.md", 401, 403, 200],
-  ["/content/Monsters/Ghoul.md", 401, 403, 200],
-  ["/content/Villain/Plan.md", 401, 403, 200],
-  ["/content/content/map-configs/hall.json", 401, 403, 200],
-  ["/content/room-scenes.json", 401, 403, 200],
+  ["/content/DM Secrets/Plot.md", 401, 200, 200],
+  ["/content/content/map-configs/hall.json", 401, 200, 200],
   ["/map-uploads/x.png", 401, 200, 200],
   ["/uploads/x.png", 401, 200, 200],
   ["/books/x.pdf", 401, 403, 200],
@@ -123,6 +117,75 @@ test("every route server.js answers has a row of its own or is covered by the DM
 test("the matrix lists every row for the docs", () => {
   const rows = Authz.matrix();
   assert.equal(rows.length, Authz.ROUTES.length);
-  assert.deepEqual(rows.find(r => r[0] === "/content/*"), ["/content/*", "player for pictures, dm for everything else"]);
+  assert.deepEqual(rows.find(r => r[0] === "/content/*"), ["/content/*", "player, then each file by contentAccess"]);
   assert.ok(rows.every(r => typeof r[1] === "string"));
+});
+
+// ----- campaign files: Authz.contentAccess, file by file -----
+// What the game has revealed in these rows: the Essence of Dread awarded, the room "03 Hall" revealed (the start room has no
+// door number and is always among the rooms), a Ghoul token shown on a board.
+const FACTS = { awarded: new Set(["essence of dread"]), rooms: new Set(["lairs/images/00 start map.png", "lairs/images/03 hall map.jpg"]), creatures: new Set(["ghoul"]) };
+const content = (path, who, mode = "protected", dm = false) => {
+  const r = Authz.contentAccess({ mode, path, principal: who, dm, facts: FACTS }); return r.ok ? 200 : r.status;
+};
+const E = s => "/content/Handouts/images/Essences/" + encodeURIComponent(s);
+// path, then: protected nobody, protected player, protected DM, trusted player (or nobody), trusted with the DM's pass
+const CONTENT_MATRIX = [
+  // what players need
+  ["/content/Player%20Guide/Player's%20Guide.md", 401, 200, 200, 200, 200],
+  ["/content/Handouts/Mansion%20Cover.webp", 401, 200, 200, 200, 200],
+  ["/content/Handouts/images/Candy/Candy%20of%20Speed.webp", 401, 200, 200, 200, 200],
+  ["/content/Lairs/images/00%20Start%20map.png", 401, 200, 200, 200, 200],
+  ["/content/Lairs/images/03%20Hall%20map.jpg", 401, 200, 200, 200, 200],
+  ["/content/Monsters/images/Ghoul%20token.png", 401, 200, 200, 200, 200],
+  ["/content/Monsters/images/Ghoul.webp", 401, 200, 200, 200, 200],
+  [E("Essence of Dread.webp"), 401, 200, 200, 200, 200],
+  // undiscovered Essences, however the address is spelled
+  [E("Essence of Fear.webp"), 401, 404, 200, 404, 200],
+  [E("essence of fear.WEBP"), 401, 404, 200, 404, 200],
+  ["/content/handouts//IMAGES/./essences/Essence%20of%20Fear.png", 401, 404, 200, 404, 200],
+  ["/content/Handouts/images/x/..%2fEssences/Essence%20of%20Fear.webp", 401, 404, 200, 404, 200],
+  ["/content/Handouts/Essence.md", 401, 404, 200, 404, 200],
+  // a lair not yet revealed (its file name carries its door number), the die-to-lair table, lair notes
+  ["/content/Lairs/images/04%20Crypt%20map.jpg", 401, 404, 200, 404, 200],
+  ["/content/LAIRS/images/04%20Crypt%20map.JPG", 401, 404, 200, 404, 200],
+  ["/content/Lairs/03%20Hall.md", 401, 404, 200, 404, 200],
+  ["/content/Handouts/Monster-List.md", 401, 404, 200, 404, 200],
+  // creatures not yet shown, the DM's monster, villain and NPC notes
+  ["/content/Monsters/images/Banshee%20token.png", 401, 404, 200, 404, 200],
+  ["/content/Villain/images/Umbraeth.jpg", 401, 404, 200, 404, 200],
+  ["/content/NPCs/images/Guide.jpg", 401, 404, 200, 404, 200],
+  ["/content/Monsters/Ghoul.md", 401, 404, 200, 404, 200],
+  ["/content/Villain/Plan.md", 401, 404, 200, 404, 200],
+  // counterplay, room scenes and checks, candy, map setups, DM Secrets, story notes, anything unknown
+  ["/content/content/counterplay.json", 401, 404, 200, 404, 200],
+  ["/content/content/room-scenes.json", 401, 404, 200, 404, 200],
+  ["/content/content/room-checks.json", 401, 404, 200, 404, 200],
+  ["/content/content/candy.json", 401, 404, 200, 404, 200],
+  ["/content/content/map-configs/hall.json", 401, 404, 200, 404, 200],
+  ["/content/DM%20Secrets/Plot.md", 401, 404, 200, 404, 200],
+  ["/content/DM%20Secrets/villain.png", 401, 404, 200, 404, 200],
+  ["/content/Story%20&%20Rules/Storyline.md", 401, 404, 200, 404, 200],
+  ["/content/Player%20Guide", 401, 404, 200, 404, 200],
+  ["/content/../secret.png", 401, 404, 200, 404, 200],
+  ["/content/%E0%A4%A.png", 401, 404, 200, 404, 200],
+];
+
+test("campaign files: each answers nobody, a player and the DM, in both modes, as the content matrix says", () => {
+  for (const [p, nobody, player, dm, tPlayer, tDm] of CONTENT_MATRIX) {
+    assert.deepEqual([content(p, NOBODY), content(p, PLAYER), content(p, DM), content(p, NOBODY, "trusted"), content(p, PLAYER, "trusted"), content(p, NOBODY, "trusted", true)],
+      [nobody, player, dm, tPlayer, tPlayer, tDm], p);
+    // protected: the session decides, never a pass a player's browser happens to hold
+    assert.equal(content(p, PLAYER, "protected", true), player, p + " (protected, a pass is not a session)");
+  }
+});
+
+test("campaign files: nothing revealed reveals nothing; a refusal is a 404, the same as a missing file", () => {
+  for (const p of ["/content/Lairs/images/03%20Hall%20map.jpg", "/content/Monsters/images/Ghoul.webp", E("Essence of Dread.webp")])
+    assert.equal(Authz.contentNeed(p), "dm", p + " without facts");
+  assert.equal(Authz.contentNeed("/content/Handouts/Mansion%20Cover.webp"), "player");
+  assert.deepEqual(Authz.contentAccess({ mode: "trusted", path: E("Essence of Fear.webp"), facts: FACTS }), { ok: false, status: 404, code: "NOT_FOUND", message: "not found", need: "dm" });
+  assert.equal(Authz.contentPath("/content/a/%2e%2e/%2e%2e/b.png"), null, "climbing out of the pack is no file");
+  assert.equal(Authz.contentPath("/content/A%5Cb/C.PNG"), "a/b/c.png");
+  assert.deepEqual(Authz.contentKind("villain/images/umbraeth, lord of shadows token.png"), { kind: "creature", key: "umbraeth, lord of shadows" });
 });

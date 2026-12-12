@@ -651,7 +651,7 @@ const ledgerHeroes = () => state.sheets.filter(sh => !sh.role && typeof sh.id ==
 const essenceTypes = () => [...new Set(catalog().monsters.map(m => m.essence).filter(Boolean))];
 // ----- Essence cards: the campaign's Essence handout (the note named "Essence"), each "### n. <type>" section's Buff and
 // Visual Effect lines. A player is told a buff only for its own hero that absorbed it; the visual effect once absorbed.
-// The card pictures are Handouts/images/Essences/<type>.webp: served to a player only once that type was awarded.
+// The card pictures are Handouts/images/Essences/<type>.webp: served to a player only once that type was awarded (contentFacts).
 let essenceNotes = { at: -1, rel: "", by: {} };
 function essenceText() {
   const note = (catalog().notes || []).find(n => n.name === "Essence");
@@ -665,14 +665,6 @@ function essenceText() {
   }
   essenceNotes = { at, rel, by };
   return by;
-}
-const ESSENCE_CARD = /^\/Handouts\/images\/Essences\/(Essence of [^/]+)\.(webp|png|jpe?g)$/i;
-// A request for an Essence card picture is the DM's (protected: the DM's session; trusted: role=dm, as the rules catalog) or
-// the type has been awarded this night.
-function essenceCardAllowed(rel, req, url) {
-  const m = ESSENCE_CARD.exec("/" + rel.replace(/^\/+/, "")); if (!m) return true;
-  const dm = PROTECTED ? (principalOf(req) || {}).role === "dm" : url.searchParams.get("role") === "dm";
-  return dm || (Array.isArray(state.campaign.essenceLedger) && state.campaign.essenceLedger.some(e => e.type.toLowerCase() === m[1].toLowerCase()));
 }
 // ----- lair counterplay (engine/lair-counterplay.js): the campaign's content/counterplay.json, read again when it changes;
 // state.counterplay[room name] keeps the current visit's ticks. DM only.
@@ -937,15 +929,78 @@ function playerSheets(sight) {
 // number, and those lairs keep their places in the list but in the order of their titles, so the order tells nothing
 // either. name and url stay as they are (rooms, visits and room scenes are keyed by them). Without a door table (a
 // campaign with no Devil's Die) the list is the DM's.
+//
+// A player's catalog also holds only what a player's screen uses and may know (docs/security-model.md, player information):
+// the rooms the game has revealed (a numbered lair only once revealed, see hiddenRooms), the players' own token pictures,
+// the guides under "Player Guide", and no monster list (its notes, lair links, Essences and profiles are the DM's).
 function catalogFor(c) {
   const cat = catalog();
   if (c && c.dm) return cat;
   const { doors, ...rest } = cat, lairs = new Set(doors.map(d => d.lair)), isLair = m => !m.custom && lairs.has(m.name);
-  const titled = rest.maps.filter(isLair).map(m => ({ ...m, title: m.name.replace(/^\d+\s+/, "") })).sort((x, y) => x.title.localeCompare(y.title));
+  const hidden = typeof hiddenRooms === "function" ? hiddenRooms() : new Set(); // (tests run this function on its own)
+  const maps = rest.maps.filter(m => !hidden.has(m.url));
+  const titled = maps.filter(isLair).map(m => ({ ...m, title: m.name.replace(/^\d+\s+/, "") })).sort((x, y) => x.title.localeCompare(y.title));
   let next = 0;
-  return { ...rest, maps: rest.maps.map(m => isLair(m) ? titled[next++] : m) };
+  return { ...rest, maps: maps.map(m => isLair(m) ? titled[next++] : m), monsters: [], tokens: (rest.tokens || []).filter(t => t.kind === "player"),
+    notes: (rest.notes || []).filter(n => typeof n.url === "string" && n.url.startsWith(PLAYER_GUIDE_URL)) };
 }
+const PLAYER_GUIDE_URL = "/content/" + encodeURI("Player Guide") + "/";
 function broadcastCatalog() { for (const c of clients) send(c, { type: "catalog", catalog: catalogFor(c) }); }
+// ----- what the game has revealed to the players (docs/security-model.md, player information) -----
+// state.discovered { rooms: [map url], creatures: [name in lower case] }, saved with the game and forgotten by a campaign reset:
+// every room the table, a hero (the Journal's visits too), or a group the Devil's Die rolled has been in or sent to, and every creature (a picture under
+// Monsters/, NPCs/ or Villain/) a token of which has been shown on a board. Recorded whenever views are about to be sent and
+// before a player's file request is decided, so a revealed room or creature stays revealed after it is left, a reconnect or a
+// restart. The key is there only once something is revealed. A numbered lair (one in the Devil's Die table) is shown to a
+// player's screen only once revealed: its file name carries its door number.
+function discoveredLists() {
+  const d = state.discovered && typeof state.discovered === "object" && !Array.isArray(state.discovered) ? state.discovered : {};
+  const list = v => Array.isArray(v) ? v.filter(x => typeof x === "string" && x.length <= 1000) : [];
+  return { rooms: list(d.rooms), creatures: list(d.creatures) };
+}
+const creatureOf = url => { if (typeof Authorization === "undefined") return null; /* (source-extraction tests run the views without it) */ const k = Authorization.contentKind(Authorization.contentPath(url)); return k.kind === "creature" ? k.key : null; };
+function recordDiscoveries() {
+  const known = discoveredLists(), rooms = new Set(known.rooms), creatures = new Set(known.creatures), was = rooms.size + creatures.size;
+  if (typeof state.map === "string") rooms.add(state.map);
+  for (const h of state.sheets || []) if (!h.role && typeof h.room === "string" && h.room.startsWith("/")) rooms.add(h.room);
+  for (const x of (state.expedition && state.expedition.dest) || []) if (x && typeof x.map === "string") rooms.add(x.map);
+  for (const x of state.sent || []) if (x && typeof x.map === "string") rooms.add(x.map);
+  for (const list of Object.values(state.visited || {})) if (Array.isArray(list)) for (const u of list) if (typeof u === "string") rooms.add(u); // (a game saved before this: the Journal's rooms)
+  for (const t of state.tokens || []) if (!t.hidden && typeof t.url === "string") { const k = creatureOf(t.url); if (k) creatures.add(k); }
+  if (rooms.size + creatures.size === was) return false;
+  state.discovered = { rooms: [...rooms].slice(-500), creatures: [...creatures].slice(-500) };
+  save();
+  return true;
+}
+// The numbered lairs not yet revealed (their map urls). Without a Devil's Die table every room is open, as before.
+function hiddenRooms() {
+  const cat = catalog(), lairs = new Set(cat.doors.map(d => d.lair)), seen = new Set(discoveredLists().rooms);
+  return new Set(cat.maps.filter(m => !m.custom && lairs.has(m.name) && !seen.has(m.url)).map(m => m.url));
+}
+// The facts Authorization.contentAccess decides a player's file request by, all in lower case.
+function contentFacts() {
+  recordDiscoveries();
+  const hidden = hiddenRooms(), rooms = new Set();
+  for (const m of catalog().maps) if (!hidden.has(m.url) && typeof m.url === "string" && m.url.startsWith("/content/")) rooms.add(Authorization.contentPath(m.url));
+  return { rooms, creatures: new Set(discoveredLists().creatures),
+    awarded: new Set((Array.isArray(state.campaign.essenceLedger) ? state.campaign.essenceLedger : []).map(e => String(e && e.type || "").toLowerCase()).filter(Boolean)) };
+}
+// ----- the DM's pass for campaign files in trusted-table mode -----
+// Trusted-table mode has no sign-in, so a screen accepted as the DM on its event stream is given an HttpOnly, SameSite=Strict
+// cookie holding this game's pass: a random value made when the server starts or switches games, and again when the game's DM
+// key is replaced. Campaign files that are the DM's are served in trusted-table mode only with it; role=dm in an address is
+// not a pass. A player's screen in the same browser as the DM's shares the cookie (the honor system: use another browser
+// profile). Protected mode never uses it: the DM's signed-in session is the pass there.
+const DM_PASS_COOKIE = "dvtt_dm";
+let dmPass = crypto.randomBytes(32).toString("hex");
+function newDmPass() { dmPass = crypto.randomBytes(32).toString("hex"); }
+function dmPassCookie() { return `${DM_PASS_COOKIE}=${dmPass}; Path=/; HttpOnly; SameSite=Strict${process.env.AUTH_COOKIE_SECURE === "1" ? "; Secure" : ""}`; }
+function hasDmPass(req) {
+  const m = String((req.headers && req.headers.cookie) || "").match(new RegExp("(?:^|;\\s*)" + DM_PASS_COOKIE + "=([0-9a-f]{64})(?:;|$)"));
+  if (!m) return false;
+  const h = v => crypto.createHash("sha256").update(v).digest();
+  return crypto.timingSafeEqual(h(m[1]), h(dmPass));
+}
 // ----- runtime vision: a player's screen is sent only the tokens its hero can see (engine/vision-runtime.js) -----
 // Applied to a map when the DM's preference is on (state.visionEnabled), the map has a vision setup and its picture size and
 // grid are known. Everywhere else, and for the DM, nothing changes. One prepared engine per map is kept here, in memory only.
@@ -1485,9 +1540,12 @@ function viewFor(c, sight = sightFor(c)) {
   if (c.dm) return { ...base, ...visionOnView(), ...(Object.keys(state.darknessDoorState||{}).length?{darknessDoorState:state.darknessDoorState}:{}), ...(Object.keys(state.liftedExitSeals||{}).length?{liftedExitSeals:state.liftedExitSeals}:{}), ...(Object.keys(state.roomLightState||{}).length?{roomLightState:state.roomLightState}:{}), revealAreas: state.revealAreas, tokens: state.tokens, init: state.init, progress: state.progress, ...(typeof dmCounterplay === "function" ? { counterplay: dmCounterplay(), essenceCards: essenceText() } : {}), campaign: { ...state.campaign, partyL: partyL(), L: monsterL() },
     expedition: state.expedition, sent: state.sent || [], fought: state.fought || {}, visits: state.visits, encounterRolls: state.encounterRolls, monsterCombatRolls: state.monsterCombatRolls,
     ...(typeof effectsView === "function" ? effectsView(c, sight) : {}) };
-  const tokens = state.tokens.filter(t => !t.hidden && !(sight && sight.unseen.has(t.id))).map(t => isMonster(t) ? { ...t, hp: undefined, hpMax: undefined, ...(t.hpMax && t.hp <= 0 ? { down: true } : {}) } : t);
+  // a numbered lair not yet revealed is not named to a player's screen in any form: no tokens, grid, grid style or tracker of it
+  const hidden = typeof hiddenRooms === "function" ? hiddenRooms() : new Set(), openKeys = o => Object.fromEntries(Object.entries(o || {}).filter(([url]) => !hidden.has(url)));
+  base.grid = openKeys(base.grid); if (base.gridStyle) base.gridStyle = openKeys(base.gridStyle);
+  const tokens = state.tokens.filter(t => !t.hidden && !hidden.has(t.map) && !(sight && sight.unseen.has(t.id))).map(t => isMonster(t) ? { ...t, hp: undefined, hpMax: undefined, ...(t.hpMax && t.hp <= 0 ? { down: true } : {}) } : t);
   const init = {};
-  for (const [m, it] of Object.entries(state.init)) init[m] = playerInit(it, sight ? sight.seen.get(m) : undefined);
+  for (const [m, it] of Object.entries(state.init)) if (!hidden.has(m)) init[m] = playerInit(it, sight ? sight.seen.get(m) : undefined);
   // sight: where vision is applied to this screen's room, the shape of what it sees there. Without it everything is shown, as ever.
   // explored: with it, the squares its hero (or the table) has seen there before.
   return { ...base, ...playerDoorsFor(c), ...(typeof playerLightsFor==="function"?playerLightsFor(c):{}), tokens, init, ...(sight && sight.at ? { sight: sightShapeFor(...sight.at), explored: exploredFor(...sight.at) } : {}), encounterRolls: state.encounterRolls.filter(r => r.owner === c.name && r.status === "pending" && state.sheets.some(sh => sh.id === r.sheetId && sh.owner === c.name && sh.room === r.map)).map(({id,label,sheetId,expr,adv})=>({id,label,sheetId,expr,adv})), campaign: typeof playerCampaign === "function" ? playerCampaign(c) : { round: state.campaign.round }, ...(typeof journalFor === "function" ? journalFor(c) : {}),
@@ -1496,7 +1554,7 @@ function viewFor(c, sight = sightFor(c)) {
 function send(c, msg) { c.res.write(`data: ${JSON.stringify(msg)}\n\n`); }
 function broadcast(msg, dmOnly) { for (const c of clients) if (!dmOnly || c.dm) send(c, msg); }
 // each screen gets its own view; the maps with vision are looked up once for all of them
-function broadcastState() { if(typeof combatMovement!=="undefined")combatMovement.reconcile(state); if (typeof recordVisits === "function") recordVisits(); const maps = visionMaps(); explore(maps); for (const c of clients) send(c, { type: "state", state: viewFor(c, sightFor(c, maps)) }); }
+function broadcastState() { if(typeof combatMovement!=="undefined")combatMovement.reconcile(state); if (typeof recordVisits === "function") recordVisits(); if (typeof recordDiscoveries === "function" && recordDiscoveries()) broadcastCatalog(); const maps = visionMaps(); explore(maps); for (const c of clients) send(c, { type: "state", state: viewFor(c, sightFor(c, maps)) }); }
 
 // who may see a chat entry: public, DM-only (secret rolls), to the DM, private to people, or a group
 function canSee(e, c) {
@@ -3231,6 +3289,7 @@ function act(a) {
       if (state.effects && state.effects.concentration) for (const k of Object.keys(state.effects.concentration.by)) { const t = effectToken(k); if (t && Array.isArray(t.conds)) t.conds = t.conds.filter(c => c !== "concentrating"); }
       if (state.effects) { const n = state.effects.ledger.effects.length; delete state.effects; if (n) chat({ sys: true, secret: true, text: `🔒 ${n} active ${n === 1 ? "effect" : "effects"} ended: the campaign was reset.` }); }
       delete state.visited; // the maps the heroes have been in (the Journal): a new night
+      delete state.discovered; // the rooms and creatures revealed to the players: a new night
       if(state.roomLightState)state.roomLightState={};
       if(state.darknessDoorState)state.darknessDoorState={};
       if(state.liftedExitSeals)state.liftedExitSeals={};
@@ -3766,7 +3825,7 @@ function sendFile(res, file, extra = {}) {
   fs.stat(file, (err, st) => {
     if (err || !st.isFile()) { res.writeHead(404); return res.end("not found"); }
     res.writeHead(200, { "Content-Type": TYPES[path.extname(file).toLowerCase()] || "application/octet-stream",
-      ...extra, "Content-Length": st.size, "Cache-Control": file.startsWith(CLIENT) ? "no-cache" : "max-age=300" }); // app files: always check for a new version
+      ...extra, "Content-Length": st.size, "Cache-Control": extra["Cache-Control"] || (file.startsWith(CLIENT) ? "no-cache" : "max-age=300") }); // app files: always check for a new version
     fs.createReadStream(file).on("error", () => res.destroy()).pipe(res); // a file that vanished or cannot be read ends that one answer
   });
 }
@@ -4303,7 +4362,6 @@ function route(req, res, url, p) {
   }
   if (p.startsWith("/api/auth/")) return authRoute(req, res, p);
   if (p === "/api/events") {
-    res.writeHead(200, { "Content-Type": "text/event-stream", "Cache-Control": "no-cache", Connection: "keep-alive" });
     const c = { res, id: crypto.randomUUID(), heroId: null, dm: url.searchParams.get("role") === "dm" && dmKeyAccepted(req, url), name: clean(url.searchParams.get("name")), device: clean(url.searchParams.get("device"), 40) };
     // protected: the role and name are the session's, whatever the address asks for; no guest names
     const signedIn = principalOf(req);
@@ -4312,6 +4370,8 @@ function route(req, res, url, p) {
     // needs its join code. The root game keeps the deployment's rule (docs/dm-dashboard.md, permissions). Protected mode: the
     // signed-in session decides, so a DM's session is the DM of every game and a signed-in player needs no game code.
     if (!signedIn && url.searchParams.get("role") === "dm" && GAME_RECORD && GAME_RECORD.dmKeyHash) c.dm = dmOfGame(req, url, GAME_RECORD);
+    // trusted-table mode: the DM's screen is given this game's pass for the DM's campaign files (dmPassCookie)
+    res.writeHead(200, { "Content-Type": "text/event-stream", "Cache-Control": "no-cache", Connection: "keep-alive", ...(c.dm && !signedIn && !PROTECTED ? { "Set-Cookie": dmPassCookie() } : {}) });
     if (!signedIn && url.searchParams.get("role") === "dm" && !c.dm && GAME_RECORD && GAME_RECORD.layout !== "root") {
       send(c, { type: "refused", code: "DM_KEY", message: "This game takes its DM only with its DM key." });
       return res.end();
@@ -4335,7 +4395,7 @@ function route(req, res, url, p) {
     if (hero) { c.heroId = hero.id; c.heroPick = ++heroPicks; }
     // you: the name this screen is connected under (a guest's may differ from the one it asked for) and its connection id,
     // which only this screen is told and which it sends back with its hero choice
-    const maps = visionMaps(); explore(maps);
+    recordDiscoveries(); const maps = visionMaps(); explore(maps);
     const sight = sightFor(c, maps);
     send(c, { type: "hello", you: { name: c.name, connection: c.id, dm: c.dm, ...(req.dmKeyWait ? { dmKeyWait: req.dmKeyWait } : {}) }, game: helloGame(c), catalog: catalogFor(c), state: { ...viewFor(c, sight), chat: chatHistory(c, sight) } });
     clients.add(c); presence(); req.on("close", () => { clients.delete(c); presence(); }); return;
@@ -4389,7 +4449,7 @@ function route(req, res, url, p) {
     return v1Json(res, 200, viewFor(c, sightFor(c, visionMaps())));
   }
   // The join screen asks for this before anybody has a role: it gets the players' catalog. Only a connected DM is sent the DM's.
-  if (p === "/api/catalog") { res.writeHead(200, { "Content-Type": "application/json", "Cache-Control": "no-store" }); return res.end(JSON.stringify(catalogFor({ dm: mapDM(req) }))); }
+  if (p === "/api/catalog") { res.writeHead(200, { "Content-Type": "application/json", "Cache-Control": "no-store" }); recordDiscoveries(); return res.end(JSON.stringify(catalogFor({ dm: mapDM(req) }))); }
   if (p === "/api/rules-catalog" || p === "/api/rules-catalog/entry") {
     let status, out;
     if (PROTECTED && (principalOf(req) || {}).role !== "dm") url.searchParams.delete("role"); // role=dm is the DM's session's, not the address's
@@ -4674,8 +4734,11 @@ function route(req, res, url, p) {
     // Reject case aliases on every platform, including case-insensitive volumes.
     const candidate=f?.toLowerCase(),blocked=privateDir.toLowerCase();
     if(!f||candidate===blocked||candidate.startsWith(blocked+path.sep)){res.writeHead(403);return res.end();}
-    if(!essenceCardAllowed(p.slice(9),req,url)){res.writeHead(404,{"Cache-Control":"no-store"});return res.end();}
-    return sendFile(res,f);
+    // which campaign files a player's screen may have: engine/authorization.js contentAccess, in both modes (a refusal is a 404)
+    const d=Authorization.contentAccess({mode:AUTH_MODE,path:url.pathname,principal:principalOf(req),dm:!PROTECTED&&hasDmPass(req),facts:contentFacts()});
+    if(!d.ok){res.writeHead(d.status,{"Cache-Control":"no-store"});return res.end(d.status===404?"not found":"");}
+    // a file that is not everybody's is never kept by a shared cache, and by the browser only while the page uses it
+    return sendFile(res,f,{"Cache-Control":Authorization.contentNeed(url.pathname)==="player"?"private, max-age=300":"private, no-store"});
   }
   if (p.startsWith("/srd/")) { const f = safeJoin(SRD, p.slice(5)); return f ? sendFile(res, f) : (res.writeHead(403), res.end()); }
   if (p.startsWith("/books/")) { const f = safeJoin(BOOKS, p.slice(7)); return f ? sendFile(res, f) : (res.writeHead(403), res.end()); }
@@ -4905,7 +4968,7 @@ function useGame(rec) {
     adoptGame(loadState());
     throw e;
   }
-  dropVision(); exploredAt.clear(); carriedTold.clear();
+  dropVision(); exploredAt.clear(); carriedTold.clear(); newDmPass(); // the DM's file pass is the game's own
   if (!fs.existsSync(STATE_FILE)) save(true); // a new game is on disk from its first moment (autosave keeps it there)
   library.setActive(GAME_ID); library.touch(GAME_ID);
   for (const c of [...clients]) { retiredConnections.add(c.id); try { send(c, { type: "gameChanged", game: { id: GAME_ID, title: TITLE } }); c.res.end(); } catch {} clients.delete(c); }
@@ -5007,7 +5070,7 @@ function dashboardRoute(req, res, url, p) {
       if (!process.env.DM_PASSPHRASE || !dmKeyAccepted(req, url)) return refuse(403, "PASSPHRASE_REQUIRED", "A new DM key needs the deployment's DM passphrase.");
       if (g.layout === "root") return refuse(409, "ROOT_GAME", "The original game has no DM key: it uses the deployment's passphrase.");
       const dmKey = library.newDmKey(g.id);
-      if (g.id === GAME_ID) GAME_RECORD = library.game(g.id); // the running game takes only the new key from now on
+      if (g.id === GAME_ID) { GAME_RECORD = library.game(g.id); newDmPass(); } // the running game takes only the new key from now on, and the old DM's file pass ends
       return json(200, { game: GameLibrary.publicGame(g), dmKey });
     }
     if (!dmOfGame(req, url, g)) return refuse(403, "DM_KEY_REQUIRED", "Saving to the library needs this game's DM key.");

@@ -40,6 +40,7 @@ async function serve(t, { root,data,content,env }) {
     const c = { raw: "", messages: [], name };
     let rest = "";
     const connected=s.connect(s.base + "/api/events?role=" + role + "&name=" + encodeURIComponent(name) + (hero ? "&hero=" + hero : ""), (res,resolve) => {
+      c.res = res; // its headers: a DM's screen is given the DM's file pass (dvtt_dm) here in trusted-table mode
       res.setEncoding("utf8");
       res.on("data", chunk => {
         c.raw += chunk; rest += chunk;

@@ -2,7 +2,8 @@
 // The Halloween lair notes are numbered by their Devil's Die door ("04 Mummy Cursed Tomb" is door 4), so the number in a
 // lair's name gives the door table away. The DM's room list keeps the names and the file order (the die order); a player's
 // lists the Devil's Die lairs by title, without the number, in title order, while name and url, which rooms, visits and room
-// scenes are keyed by, stay the same. A campaign with no door table looks exactly as before, and the hall comes first.
+// scenes are keyed by, stay the same. A campaign with no door table looks exactly as before, and the hall comes first. A
+// Devil's Die lair is in a player's list only once it is revealed (the table has been in it, here): before, nothing of it.
 "use strict";
 const test = require("node:test");
 const assert = require("node:assert/strict");
@@ -18,14 +19,19 @@ async function catalogs(t, content) {
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   if (typeof content === "function") { const dir = path.join(root, "campaign"); content(dir); content = dir; }
   const s = await serve(t, { root, data, content });
-  const dm = await s.screen("dm", "Test DM"), one = await s.screen("player", "Player One");
-  return { dm: dm.hello.catalog, player: one.hello.catalog };
+  const dm = await s.screen("dm", "Test DM"), first = await s.screen("player", "Player One");
+  // the table visits every room, so every lair is revealed; then the hall again
+  const maps = dm.hello.catalog.maps;
+  for (const m of [...maps.slice(1), maps[0]]) await s.dm({ type: "map", url: m.url });
+  const one = await s.screen("player", "Player Two");
+  return { dm: dm.hello.catalog, player: one.hello.catalog, before: first.hello.catalog };
 }
 const doorOf = (cat, name) => (cat.doors.find(d => d.lair === name) || {}).n;
 
 test("the shipped Halloween lairs: the DM sees them by name in door order, a player by title only", async t => {
-  const { dm, player } = await catalogs(t, CAMPAIGN);
+  const { dm, player, before } = await catalogs(t, CAMPAIGN);
   assert.equal(dm.doors.length, 20, "the door table has its twenty lairs");
+  assert.deepEqual(before.maps.map(m => m.name), ["00 Start"], "before any lair is revealed, a player's list is the hall alone");
   assert.equal(player.doors, undefined, "the door table stays the DM's");
   // the DM: names as the files have them, the hall first, then the lairs, no title
   assert.equal(dm.maps[0].name, "00 Start");
@@ -78,7 +84,8 @@ test("a campaign without a door table: a player's room list is the DM's, unchang
 });
 
 test("old and new numbering alike: only the door table's lairs lose their number, the rest keep place and name", async t => {
-  const { dm, player } = await catalogs(t, tiny([[2, "01 Ice Hall"]]));
+  const { dm, player, before } = await catalogs(t, tiny([[2, "01 Ice Hall"]]));
+  assert.deepEqual(before.maps.map(m => m.name), ["00 Start", "02 Frozen Lake"], "a lair of the door table only once revealed");
   assert.deepEqual(dm.maps.map(m => m.name), ["00 Start", "01 Ice Hall", "02 Frozen Lake"]);
   assert.deepEqual(player.maps.map(m => [m.name, m.title]), [["00 Start", undefined], ["01 Ice Hall", "Ice Hall"], ["02 Frozen Lake", undefined]]);
 });

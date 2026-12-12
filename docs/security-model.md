@@ -53,7 +53,7 @@ To go back to the trusted table, remove `AUTH_MODE` (or set it to `trusted`) and
 | Who is the DM | the screen that asks (or gives `DM_PASSPHRASE` when set); in a game started from the DM dashboard, the screen with that game's DM key or the passphrase | the DM's signed-in session only, which is the DM of every game |
 | Who a player is | the name the screen types; in a game started from the DM dashboard, only with that game's join code | the name of the signed-in session (the DM made their join code); no game join code is asked for |
 | Hero ownership | the honor system: any player may change any hero | a player changes only their own heroes and their heroes' companions |
-| Campaign files | anybody who can reach the server | players: the pictures (maps, tokens, monsters, the cover, uploaded maps and token pictures) and `content/Player Guide/`; every other campaign file (lair, monster, villain and NPC notes, `content/DM Secrets/`, room setups) and the monster profiles: the DM only |
+| Campaign files | the same rule as protected mode, file by file ([player information](#player-information)); the DM is the screen holding the DM's pass (`dvtt_dm` cookie) | the same rule, file by file ([player information](#player-information)); the DM is the DM's session; the monster profiles: the DM only |
 | Rulebooks (`/books/`) | anybody who can reach the server | the DM only, unless `AUTH_PLAYER_BOOKS=1` |
 | Saved game, backups, room setups, local AI | the DM's screen (connection) | the DM's session |
 | DM dashboard: the campaign library, the list of games, Start, Create, Resume, Save to library | `DM_PASSPHRASE` when set, otherwise anybody; resuming a game or saving from it needs that game's DM key or the passphrase ([permissions](dm-dashboard.md#permissions)) | the DM's session (the dashboard routes are not in the authorization table, so they are the DM's) |
@@ -69,7 +69,7 @@ What protected mode is built to stop, and how:
 | A player claims to be the DM (`role=dm`, `key=`, `x-role`, a body's `role`/`who`) | all ignored: the role and name come from the session |
 | A player uses another screen's connection id | a connection counts only for the session that opened it |
 | A player changes, damages, deletes or moves another player's hero or companion | `NOT_YOUR_CHARACTER` (403), decided on the server for every sheet and token action |
-| A player reads the DM's notes, the saved game or backups | a player may fetch only pictures and the player's guide from the campaign pack; notes anywhere in it, DM-only routes and rulebooks answer 403 |
+| A player reads the DM's notes, the saved game or backups | a player may fetch only what the game has revealed from the campaign pack ([player information](#player-information)); notes anywhere in it answer 404, DM-only routes and rulebooks 403 |
 | Guessing join codes or the passphrase | 5 failures per account or 20 per address in 15 minutes, then 429 with `Retry-After`; codes are about 59 random bits |
 | Guessing `DM_PASSPHRASE` in trusted-table mode | 20 wrong passphrases from one address in 15 minutes and that address is connected as a player, without checking, until the window passes; its screen is told to wait and the server logs it once |
 | A stolen saved game or data folder | only hashes are kept: scrypt for join codes, SHA-256 for session tokens; the passphrase is never written anywhere |
@@ -85,14 +85,44 @@ What it does **not** do:
 - **Encrypt traffic.** Plain HTTP carries the passphrase, codes and cookie in the clear, so plain HTTP is for a trusted
   private network only. An untrusted deployment must be served over HTTPS (a reverse proxy, or an overlay network that
   encrypts) with `AUTH_COOKIE_SECURE=1`. Do not expose the server directly to the public internet.
-- **Hide pictures per room.** A signed-in player may fetch any picture of the campaign pack by its address, including a
-  monster's they have not met yet; notes are never theirs. Finer, per-file rules need the campaign to say which files are
-  for players (a campaign manifest), which is later work.
+- **Keep the campaign secret.** The repository and its campaign packs are public. The rules below keep play at the table
+  honest (nobody stumbles on an undiscovered Essence or the die's table on a screen or by an address); anybody can still
+  read the published campaign itself.
+- **Tell trusted-table screens apart in one browser.** The DM's pass is a cookie, so a player's screen in the same browser
+  profile as the DM's has it too. Use a separate browser profile (or device) for a player's screen.
 - **Choose rulebooks per player.** `AUTH_PLAYER_BOOKS=1` opens every mounted rulebook to every signed-in player.
 - **Keep the trusted-table passphrase out of addresses.** In trusted-table mode the page sends `DM_PASSPHRASE` as `key=` in
   the event-stream address (a browser event stream cannot send headers), where it can reach browser history and proxy
   logs. Programs should send the `x-dm-key` header; `key=` is deprecated and protected mode never uses it.
 - **Replace network access control.** Remove a departed player's network access as well.
+
+## Player information
+
+What a player's screen is sent and what a player's requests can reach, in both modes. One rule, `contentAccess` in
+`app/engine/authorization.js`, decides every `/content/...` file; `catalogFor` and `viewFor` in `app/server.js` shape what
+the event stream and `/api/catalog` send.
+
+| Kept from a player's screen until | Files refused (404) | Not in the catalog or state |
+|---|---|---|
+| an Essence type is awarded | its card `Handouts/images/Essences/<type>.<picture>`, however the address is spelled; the Essence handout | the monster list (each monster's Essence); a buff only for the player's own hero that absorbed it |
+| a numbered lair is revealed (the table, a hero or a rolled group has been in or sent to it) | its map (the file name carries the door number) | its map entry, grid, grid style, initiative tracker and tokens; the door table always |
+| always (the DM's) | monster, villain, NPC and lair notes, `Handouts/Monster-List.md`, story notes, `content/*.json` (counterplay, room scenes and checks, candy, map setups), `DM Secrets/` | monster notes, lair links, profiles; counterplay and lair progress; notes other than the Player Guide |
+| a token of the creature is shown on a board | its art and token pictures under `Monsters/`, `NPCs/`, `Villain/` | the monster tokens in the catalog |
+| always (each player's own) | | other heroes' held candy, eaten Treats, bottles and absorbed powers |
+
+A player keeps: the maps of revealed rooms, the tokens on the board, the cards the game shows (an awarded Essence, every
+candy card), the player's own hero, the Player Guide, the cover and theme pictures, uploaded maps and token pictures. What
+is revealed (`state.discovered`) is saved with the game and stays revealed after a room is left, a reconnect or a restart,
+until a campaign reset. Other games' data is never served: the server serves only the running game's pack and files, and
+the dashboard routes are the DM's (protected) or need `DM_PASSPHRASE` (trusted, when it is set).
+
+The DM's pass in trusted-table mode: a screen accepted as the DM on its event stream is given an `HttpOnly; SameSite=Strict`
+cookie (`dvtt_dm`, plus `Secure` with `AUTH_COOKIE_SECURE=1`) holding a random value made when the server starts or switches
+games, and again when the game's DM key is replaced; the DM's campaign files are served only with it. `role=dm` in an address
+is not a pass. Protected mode never uses the cookie. A refusal is a 404, the same as a missing file, so asking never confirms
+that an undiscovered file exists; a file that is not everybody's is served `Cache-Control: private, no-store`. Decided with
+the project's design review (owner approved recommendation, 2026-12-11): the server-issued pass over `role=dm`, creature
+pictures only once shown, 404 for every refusal.
 
 ## Chosen mechanism
 
@@ -142,4 +172,5 @@ What it does **not** do:
 | The DM's Sign-ins panel | `app/client/sign-ins.js` |
 | API | [api.md](api.md) (*Sign-in*), `app/openapi.json` (`sessionCookie`, `bearerSession`) |
 | Game instances, join codes and DM keys of dashboard games | `app/engine/game-library.js`, `app/client/dashboard.js`; [dm-dashboard.md](dm-dashboard.md) |
-| Tests | `authentication`, `authorization-matrix`, `session-security`, `sse-authorization`; protected cases in `action-authority`, `player-payload`, `game-state-api`, `local-ai-server`, `game-instances` |
+| What a player's screen and requests can reach | `contentAccess` in `app/engine/authorization.js`; `catalogFor`, `viewFor`, `contentFacts`, `recordDiscoveries` and the DM's pass in `app/server.js` |
+| Tests | `authentication`, `authorization-matrix` (with the campaign file matrix), `session-security`, `sse-authorization` (player information isolation in both modes, on the Halloween campaign); protected cases in `action-authority`, `player-payload`, `game-state-api`, `local-ai-server`, `game-instances` |
