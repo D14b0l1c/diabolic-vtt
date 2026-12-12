@@ -5,7 +5,7 @@ A campaign is usually written in a private Obsidian vault that also holds things
 ```sh
 python tools/export_public.py --vault <vault root> --campaign "<campaign folder>" \
        --out campaigns/<slug> --scrub <private file with one forbidden word per line> \
-       [--profile <publication profile .json>] [--dry-run] [--strict]
+       [--profile <publication profile .json>] [--dry-run] [--strict] [--prune-unknown]
 ```
 
 The scrub file lists the words that must never appear in the export (real names, handles, home network names), one per line; lines starting with `#` are comments. Keep it outside the repository.
@@ -17,9 +17,16 @@ The scrub file lists the words that must never appear in the export (real names,
 3. **Validate.** `validate_public.py` checks the staging folder (see below).
 4. **Put in place.** Only when every check passes is `--out` touched. A failed check deletes the staging folder and leaves the previous `--out` exactly as it was, byte for byte and with its timestamps.
    - When `--out` does not exist yet, the staging folder is renamed to `--out`.
-   - When `--out` exists, it stays the same folder and is updated in place, because a running game may have it mounted (a container bind-mounts `campaigns/<slug>/`, and a replaced folder would leave it looking at the removed one; on Windows a folder in use cannot be replaced at all). New and changed files are written, each one whole (through a temporary file renamed over it); files whose bytes are unchanged are left alone, timestamps included; then the files, and after them the empty folders, that the export no longer has are removed. The report says how many files were written, removed and unchanged.
+   - When `--out` exists, the export first compares it with the staging folder. A published file that would be removed and that lies outside every folder and file the profile writes (for example a folder added to the repository by hand, or a section a newer profile publishes and an older one does not) is never removed silently: the export stops with exit code 1, prints `REFUSED`, lists those files and leaves `--out` as it was. Add them to the private vault and the profile, or run again with `--prune-unknown` to delete them. Files inside a folder the profile writes (a lair note deleted or renamed in the vault) are removed as usual.
+   - When `--out` exists, it stays the same folder and is updated in place, because a running game may have it mounted (a container bind-mounts `campaigns/<slug>/`, and a replaced folder would leave it looking at the removed one; on Windows a folder in use cannot be replaced at all). New and changed files are written, each one whole (through a temporary file renamed over it); files whose bytes are unchanged are left alone, timestamps included; then the files, and after them the empty folders, that the export no longer has are removed. The report says how many files were written, removed and unchanged; an export run twice from the same vault writes and removes nothing the second time.
    - Links inside `--out` (symbolic links, Windows junctions) are never followed: a link where the export has a file or folder, or one the export does not have, is removed as a link, and what it points to is not touched. Nothing outside `--out` is ever written or deleted. An `--out` that is itself a link or a file is refused before anything is built.
    - If a write fails part-way (a file locked by another program, a full disk), the export stops with exit code 1, prints `EXPORT INCOMPLETE`, and lists the files it had already written and removed. `--out` then holds part of the new export; run the same export again to complete it (files already written are unchanged the second time and are skipped).
+
+## Master vault
+
+The repository root is the Diabolic VTT master Obsidian vault (its settings are in the root `.obsidian/`, its home is `00 Diabolic VTT Home.md`), and each folder under `campaigns/` is a campaign pack that also opens on its own as a vault. Campaign notes link inside their own pack (wiki links by note name, or by the pack-relative folder path when two notes share a name), so they work both ways. An export never writes Obsidian settings into a campaign pack, and never touches the repository root or another pack.
+
+The private vault stays the source of the Halloween Haunted Mansion pack: notes added to the pack in the repository (location hubs, index notes) are copied into the private vault before the next export, or the export refuses to delete them (see above). The layout of a pack is described in `campaigns/01 Campaign Layout Standard.md`.
 
 ## Publication profile
 
@@ -32,12 +39,14 @@ Without `--profile` the built-in profile for the Halloween Haunted Mansion is us
 | `Planning/Views/Lairs.base`, `Planning/Views/Monsters.base` | `Planning/Views/` (`Planning/Views/Heroes.base` stays private) |
 | `Planning/Campaign Release Review.md`, `Campaign Search Index.md`, `Vault Validation.md` | `Planning/` (each optional) |
 | the listed story and rules notes in `Planning/` (`Storyline.md`, `Campaign Rules.md`, `Lair Scaling.md`, ...) | `Story & Rules/` |
-| `Templates/` at the vault root | `Templates/` |
+| `Locations/`, `Storyline/`, `Maps/`, `Mechanics/`, `Artwork/` (the master-vault sections: location hubs and index notes) | the same folders |
+| `Characters/00 Haunted Mansion Characters.md` (only the index note: `Characters/` also holds the heroes) | `Characters/` |
+| `Templates/` in the campaign folder (the campaign's own templates) | `Templates/` |
 | `00 Campaign Home.md` | rewritten for the public (players, heroes, sessions and private links removed) |
 | `README.md` and other notes at the campaign root | the root |
-| `Characters/Heroes/`, `Planning/Sessions/`, the rest of `Planning/` | never published; hero names are checked against `Characters/Heroes/` |
+| `Characters/Heroes/`, the rest of `Characters/`, `Planning/Sessions/`, the rest of `Planning/`, `Templates/` at the vault root | never published; hero names are checked against `Characters/Heroes/` |
 
-A vault in the older layout (guides at the root, `Heroes/`, `Sessions/`, `Views/`) must be moved into this layout first; the default profile fails on a missing `Player Guide/` or `DM Secrets/` folder. Moving a note in a vault breaks the relative Markdown links that point to it or out of it (`[text](Note.md)`, as in a campaign `README.md`); wiki links by note name keep working.
+A vault in the older layout (guides at the root, `Heroes/`, `Sessions/`, `Views/`) must be moved into this layout first; the default profile fails on a missing `Player Guide/` or `DM Secrets/` folder, and on a missing master-vault section or campaign `Templates/` folder (these are required, so a vault that is missing them cannot publish a pack without them). Moving a note in a vault breaks the relative Markdown links that point to it or out of it (`[text](Note.md)`, as in a campaign `README.md`); wiki links by note name keep working.
 
 A profile is a JSON file:
 
@@ -48,7 +57,7 @@ A profile is a JSON file:
 | `heroes` | The folder of hero notes. Links to them become "the heroes", and their names must not appear anywhere in the export. |
 | `home` | `{"src": "00 Campaign Home.md", "rewrite": [...]}`: the home note is rewritten instead of copied. Each rewrite is `{"pattern": <regex>, "flags": "s", "replace": ...}` or `{"text": <literal>, "replace": ...}`. |
 | `readme` | The text of a folder README, written only when the campaign has no README of its own. |
-| `obsidian` | Settings for a stand-alone vault: `copy` (files from the vault's `.obsidian`), `drop` (keys removed from `app.json`), `bookmarks`. |
+| `obsidian` | Settings for a stand-alone copy outside this repository: `copy` (files from the vault's `.obsidian`), `drop` (keys removed from `app.json`), `bookmarks`. Leave it out for `campaigns/<slug>/`: the repository root holds the vault settings, and neither bundled profile sets it. |
 | `swaps` | `{"file": ..., "lines": {"Trait name": "original summary"}}`: replaces the text of `- **Trait name** - ...` lines. |
 | `strip` | Text removed from every note, such as the vault prefix `Campaign Folder/` of links. Defaults to the campaign folder name followed by `/`. |
 | `allow_pdf` | `true` to publish PDF files (off by default: rulebooks are PDFs). |
@@ -60,7 +69,7 @@ A profile is a JSON file:
 Whatever a profile lists, these are left out, at any depth and also inside an included folder:
 
 - folders or files named `Heroes`, `Sessions`, `_raw`, `raw`, `Raw Sources`, `Rulebooks` or `Private` (any letter case, with or without the extension). Names are compared as whole path parts: `Heroes.md` and `Characters/Heroes/` are private, `Hall of Heroes.md` is not;
-- secrets and tool folders: `.env` files, `credentials` and `secrets` files, `.git/`, `.trash/`, and any `.obsidian/` folder inside an included folder (the export writes its own `.obsidian` settings from the profile);
+- secrets and tool folders: `.env` files, `credentials` and `secrets` files, `.git/`, `.trash/`, and any `.obsidian/` folder inside an included folder;
 - notes whose front matter says `private: true` or `publish: false`;
 - symbolic links, which could reach outside the vault;
 - PDF files, unless the profile sets `allow_pdf` (a `Rulebooks` folder stays private even then);
@@ -86,6 +95,7 @@ A marker without its partner fails the export, so a forgotten `private:end` can 
 
 - `INCLUDED`: every exported file, with its source when it moves (`Story & Rules/Storyline.md (from Planning/Storyline.md)`) and the files the export writes itself (home, README, Obsidian settings).
 - `EXCLUDED`: every campaign file that is left out and why: private, excluded by the profile, or simply not in the profile. A folder left out as a whole is one line with its file count.
+- `WOULD REMOVE FROM`: every published file in an existing `--out` that the export no longer has. Those the profile does not know are marked; a real export refuses to remove them without `--prune-unknown`.
 - `PROBLEMS` and `FLAGGED`: what the validation found (below). The exit code is 1 when there are problems.
 
 ## Validation
@@ -118,4 +128,4 @@ Notes under a `Templates` folder are not checked for links or scrub damage, beca
 python -I -m unittest discover -s tools/tests
 ```
 
-The tests use synthetic vaults only. One of them exports a vault laid out like the Halloween campaign's with the built-in profile and requires byte-for-byte the export frozen in `tools/tests/expected_halloween_export.json` (the two Obsidian settings files the export writes with the platform's line endings are compared with `\n`). After a deliberate change to the profile or the exporter, check the new export by hand, then refreeze it with `python -I tools/tests/test_export_public.py --freeze` and review the diff of the JSON file.
+The tests use synthetic vaults only. One of them exports a vault laid out like the Halloween campaign's with the built-in profile and requires byte-for-byte the export frozen in `tools/tests/expected_halloween_export.json` (no Obsidian settings are written). After a deliberate change to the profile or the exporter, check the new export by hand, then refreeze it with `python -I tools/tests/test_export_public.py --freeze` and review the diff of the JSON file. Other tests export the same vault twice and require 0 files written and 0 removed the second time, and check that a profile without the master-vault sections is refused instead of deleting them.

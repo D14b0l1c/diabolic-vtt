@@ -1,0 +1,40 @@
+{
+  "items": [
+    {
+      "type": "file",
+      "ctime": 0,
+      "path": "00 Diabolic VTT Home.md",
+      "title": "Diabolic VTT Home"
+    },
+    {
+      "type": "file",
+      "ctime": 0,
+      "path": "VTT Engine/00 Engine Overview.md",
+      "title": "VTT Engine"
+    },
+    {
+      "type": "file",
+      "ctime": 0,
+      "path": "Reference Materials/00 D&D Reference Home.md",
+      "title": "D&D Reference Materials"
+    },
+    {
+      "type": "file",
+      "ctime": 0,
+      "path": "campaigns/00 Campaign Directory.md",
+      "title": "Campaign Directory"
+    },
+    {
+      "type": "file",
+      "ctime": 0,
+      "path": "campaigns/halloween-haunted-mansion/00 Campaign Home.md",
+      "title": "The Haunted Mansion"
+    },
+    {
+      "type": "file",
+      "ctime": 0,
+      "path": "campaigns/winter-wonderland/00 Campaign Home.md",
+      "title": "Winter Wonderland"
+    }
+  ]
+}

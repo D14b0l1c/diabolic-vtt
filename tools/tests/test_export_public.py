@@ -11,7 +11,7 @@ sys.path.insert(0, fx.TOOLS)
 import export_public  # noqa: E402
 
 FROZEN = os.path.join(os.path.dirname(os.path.abspath(__file__)), "expected_halloween_export.json")
-# the export writes these with the platform's line endings
+# an export written with a profile's "obsidian" settings has these in the platform's line endings
 PLATFORM_NEWLINES = (".obsidian/app.json", ".obsidian/bookmarks.json")
 
 
@@ -49,10 +49,10 @@ def freeze():
         f.write("\n")
 
 
-def run(vault, campaign, out, scrub, profile=None, dry_run=False, strict=False):
+def run(vault, campaign, out, scrub, profile=None, dry_run=False, strict=False, prune_unknown=False):
     """(exit code, printed lines) of one export."""
     lines = []
-    code = export_public.export(vault, campaign, out, scrub, profile, dry_run, strict, log=lines.append)
+    code = export_public.export(vault, campaign, out, scrub, profile, dry_run, strict, log=lines.append, prune_unknown=prune_unknown)
     return code, "\n".join(lines)
 
 
@@ -135,13 +135,21 @@ class DefaultProfile(ExportCase):
         self.assertIn("Planning/Views/Monsters.base", new)
         self.assertIn("Story & Rules/Storyline.md", new)
         self.assertIn("Templates/Lair Run.md", new)
+        self.assertNotIn("Templates/Vault Template.md", new)  # templates are the campaign's own, not the vault root's
         self.assertIn("content/room-scenes.json", new)
-        self.assertIn(".obsidian/bookmarks.json", new)
+        # the master-vault sections: hubs and index notes, and of Characters only its index note
+        for rel in ("Locations/00 Test Locations.md", "Locations/01 Test Lair/00 Main.md", "Locations/01 Test Lair/Banshee - Creature.md",
+                    "Storyline/00 Test Storyline.md", "Maps/00 Test Maps.md", "Mechanics/00 Test Mechanics.md",
+                    "Artwork/00 Test Artwork.md", "Characters/00 Haunted Mansion Characters.md"):
+            self.assertIn(rel, new)
+        self.assertEqual(sorted(k for k in new if k.startswith("Characters")), ["Characters/", "Characters/00 Haunted Mansion Characters.md"])
+        # the pack sits inside the repository's master vault: no Obsidian settings of its own
+        self.assertFalse(any(k.startswith(".obsidian") for k in new))
         # nothing private, and nothing of Planning but the notes the profile names
         self.assertEqual(sorted(k for k in new if k.startswith("Planning")),
                          ["Planning/", "Planning/Campaign Search Index.md", "Planning/Vault Validation.md", "Planning/Views/",
                           "Planning/Views/Lairs.base", "Planning/Views/Monsters.base"])
-        self.assertFalse(any(k.startswith(("Characters", "Heroes", "Sessions", "_raw")) for k in new))
+        self.assertFalse(any(k.startswith(("Characters/Heroes", "Heroes", "Sessions", "_raw")) for k in new))
         self.assertIn(b"# Halloween Haunted Mansion", new["README.md"])
         self.assertIn(b"(Player%20Guide/Player's%20Guide.md)", new["README.md"])
         self.assertIn(b"(DM%20Secrets/Dungeon%20Master's%20Guide.md)", new["README.md"])
@@ -153,7 +161,6 @@ class DefaultProfile(ExportCase):
         self.assertNotIn(b"roll20", new["00 Campaign Home.md"])
         self.assertNotIn(b"| Views |", new["00 Campaign Home.md"])
         self.assertIn(b"| Planning | release review", new["00 Campaign Home.md"])
-        self.assertNotIn(b"userIgnoreFilters", new[".obsidian/app.json"])
         self.assertEqual(new["Planning/Views/Lairs.base"], b"filters: Lairs\n")
 
     def test_the_vaults_own_readme_is_used(self):
@@ -179,6 +186,74 @@ class DefaultProfile(ExportCase):
         self.assertFalse(os.path.exists(os.path.join(out, "stale.md")))
         self.assertFalse(os.path.exists(os.path.join(out, "Planning", "Campaign Search Index.md")))
         self.assertEqual(self.leftovers(), [])
+
+    def test_a_repeat_export_writes_and_removes_nothing(self):
+        fx.halloween_vault(self.vault)
+        out = self.out()
+        self.assertEqual(run(self.vault, fx.CAMPAIGN, out, self.scrub)[0], 0)
+        before = snapshot(out)
+        for _ in range(2):
+            code, log = run(self.vault, fx.CAMPAIGN, out, self.scrub)
+            self.assertEqual(code, 0, log)
+            self.assertRegex(log, r"updated .* in place: 0 written, 0 removed, \d+ unchanged")
+            self.assertEqual(snapshot(out), before)  # byte for byte, timestamps included
+        self.assertEqual(self.leftovers(), [])
+
+
+class UnknownFiles(ExportCase):
+    """Published files the profile does not know are never deleted silently."""
+
+    def test_an_unknown_published_file_stops_the_export_until_pruned(self):
+        c = fx.halloween_vault(self.vault)
+        out = self.out()
+        self.assertEqual(run(self.vault, fx.CAMPAIGN, out, self.scrub)[0], 0)
+        fx.write(os.path.join(out, "Hand Made", "Hub.md"), "# added in the repo, not in the vault\n")
+        fx.write(os.path.join(out, "Characters", "Repo Only.md"), "# Characters is only known by its index note\n")
+        fx.write(os.path.join(c, "NPCs", "New Face.md"), "# New Face\n")
+        before = snapshot(out)
+        code, log = run(self.vault, fx.CAMPAIGN, out, self.scrub)
+        self.assertEqual(code, 1)
+        self.assertIn("REFUSED: 2 published files", log)
+        self.assertIn("  x Hand Made/Hub.md", log)
+        self.assertIn("  x Characters/Repo Only.md", log)
+        self.assertIn("left as it was", log)
+        self.assertEqual(snapshot(out), before)
+        self.assertEqual(self.leftovers(), [])
+        code, log = run_cli("--vault", self.vault, "--campaign", fx.CAMPAIGN, "--out", out, "--scrub", self.scrub, "--dry-run")
+        self.assertEqual(code, 0, log)
+        self.assertIn("  x Hand Made/Hub.md  (not in the publication profile: removed only with --prune-unknown)", log)
+        self.assertEqual(snapshot(out), before)
+        code, log = run_cli("--vault", self.vault, "--campaign", fx.CAMPAIGN, "--out", out, "--scrub", self.scrub, "--prune-unknown")
+        self.assertEqual(code, 0, log)
+        self.assertFalse(os.path.lexists(os.path.join(out, "Hand Made")))
+        self.assertFalse(os.path.lexists(os.path.join(out, "Characters", "Repo Only.md")))
+        self.assertTrue(os.path.isfile(os.path.join(out, "NPCs", "New Face.md")))
+
+    def test_files_in_folders_the_profile_writes_are_removed_as_before_and_listed_by_dry_run(self):
+        c = fx.halloween_vault(self.vault)
+        out = self.out()
+        self.assertEqual(run(self.vault, fx.CAMPAIGN, out, self.scrub)[0], 0)
+        os.remove(os.path.join(c, "Locations", "01 Test Lair", "Banshee - Creature.md"))
+        fx.write(os.path.join(c, "Locations", "01 Test Lair", "00 Main.md"), "# 01 Test Lair hub\n\n![[01 Test Lair]]\n")
+        code, log = run(self.vault, fx.CAMPAIGN, out, self.scrub, dry_run=True)
+        self.assertEqual(code, 0, log)
+        self.assertIn("WOULD REMOVE FROM", log)
+        self.assertIn("  x Locations/01 Test Lair/Banshee - Creature.md\n", log + "\n")
+        code, log = run(self.vault, fx.CAMPAIGN, out, self.scrub)
+        self.assertEqual(code, 0, log)
+        self.assertFalse(os.path.exists(os.path.join(out, "Locations", "01 Test Lair", "Banshee - Creature.md")))
+
+    def test_the_legacy_profile_cannot_wipe_the_master_vault_sections(self):
+        fx.halloween_vault(self.vault)
+        out = self.out()
+        self.assertEqual(run(self.vault, fx.CAMPAIGN, out, self.scrub)[0], 0)
+        legacy = json.loads(json.dumps(export_public.DEFAULT_PROFILE))
+        legacy["include"] = [i for i in legacy["include"] if i["src"].split("/")[0] not in export_public.LAYOUT_DIRS + ["Characters"]]
+        before = snapshot(out)
+        code, log = run(self.vault, fx.CAMPAIGN, out, self.scrub, profile=legacy)
+        self.assertEqual(code, 1)
+        self.assertIn("  x Locations/01 Test Lair/00 Main.md", log)
+        self.assertEqual(snapshot(out), before)
 
 
 class StagedExport(ExportCase):
@@ -274,7 +349,7 @@ class InPlaceUpdate(ExportCase):
             os.remove(os.path.join(c, "Planning", "Campaign Search Index.md"))
             fx.write(os.path.join(c, "Lairs", "01 Test Lair.md"), "# Test Lair\n\nRewritten.\n")
             fx.write(os.path.join(c, "NPCs", "New Face.md"), "# New Face\n")
-            code, log = run(self.vault, fx.CAMPAIGN, out, self.scrub)
+            code, log = run(self.vault, fx.CAMPAIGN, out, self.scrub, prune_unknown=True)  # Old/ is not in the profile
             self.assertEqual(code, 0, log)
             self.assertIn(f"updated {out} in place:", log)
             self.assertTrue(same_folder(os.stat(out), ident))
@@ -383,12 +458,15 @@ class DryRun(ExportCase):
         self.assertEqual(os.listdir(self.repo), [])
         self.assertIn("DRY RUN: nothing is written", log)
         self.assertIn("  + Story & Rules/Storyline.md  (from Planning/Storyline.md)", log)
-        self.assertIn("  + Templates/Lair Run.md  (from vault:Templates/Lair Run.md)", log)
+        self.assertIn("  + Templates/Lair Run.md\n", log)
+        self.assertIn("  + Locations/01 Test Lair/00 Main.md\n", log)
         self.assertIn("  + 00 Campaign Home.md  (written by the export)", log)
         self.assertIn("  + README.md  (written by the export)", log)
         self.assertIn("  + Planning/Views/Lairs.base", log)
         self.assertIn("  - Planning/Views/Heroes.base: private (heroes)", log)
-        self.assertIn("  - Characters/ (2 files): private (heroes)", log)
+        self.assertIn("  - Characters/Heroes/ (2 files): private (heroes)", log)
+        self.assertIn("  - Characters/Party Notes.md: not in the publication profile", log)
+        self.assertIn("WOULD REMOVE FROM", log)
         self.assertIn("  - _raw/ (1 files): private (raw sources)", log)
         self.assertIn("  - Planning/Campaign Status.md: private planning", log)
         self.assertIn("  - Planning/Sessions/ (1 files): private (sessions)", log)
@@ -444,8 +522,7 @@ class PrivateContent(ExportCase):
         for gone in ["Lairs/.git/", "Lairs/.env", "Lairs/.env.local", "Monsters/credentials.json", "Monsters/.trash/",
                      "Handouts/.obsidian/", "NPCs/Spy.md", "NPCs/Draft.md"]:
             self.assertNotIn(gone, files)
-        self.assertEqual(sorted(k for k in files if k.startswith(".obsidian/")), [".obsidian/", ".obsidian/app.json", ".obsidian/appearance.json",
-                                                                                  ".obsidian/bookmarks.json", ".obsidian/core-plugins.json"])
+        self.assertFalse(any(k.startswith(".obsidian") for k in files))
 
     def test_links_to_elsewhere_are_never_followed(self):
         c = fx.halloween_vault(self.vault)
@@ -472,7 +549,7 @@ class PrivateContent(ExportCase):
         files = fx.tree(self.out())
         self.assertNotIn("Party.md", files)
         self.assertNotIn("Planning/Views/Heroes.base", files)
-        self.assertFalse(any(k.startswith(("Planning/Sessions", "Characters")) for k in files))
+        self.assertFalse(any(k.startswith(("Planning/Sessions", "Characters/Heroes")) for k in files))
 
     def test_private_blocks_are_cut_out_whole(self):
         c = fx.halloween_vault(self.vault)
@@ -510,7 +587,7 @@ class Profiles(ExportCase):
         code, log = run_cli("--vault", self.vault, "--campaign", "Winter Test", "--out", self.out("winter-test"), "--scrub", self.scrub, "--profile", prof)
         self.assertEqual(code, 0, log)
         files = sorted(k for k, v in fx.tree(self.out("winter-test")).items() if v is not None)
-        self.assertEqual(files, [".obsidian/app.json", ".obsidian/bookmarks.json", "00 Campaign Home.md", "DM Secrets/DM Guide.md",
+        self.assertEqual(files, ["00 Campaign Home.md", "DM Secrets/DM Guide.md",
                                  "Handouts/Map.md", "Lairs/01 Bell Hall.md", "Monsters/Frost Imp.md", "NPCs/Baker.md",
                                  "Planning/Vault Validation.md", "Player Guide/Player Guide.md", "Villain/Ice Witch.md"])
         with open(os.path.join(self.out("winter-test"), "Player Guide", "Player Guide.md"), encoding="utf-8") as f:
