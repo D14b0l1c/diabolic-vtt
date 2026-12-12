@@ -2,7 +2,7 @@
 id: ancient-knowledge-progression
 type: mechanic
 visibility: player-open
-status: draft
+status: established as written (owner-approved planning recommendation 2026-12-12, MG25)
 ruleset: dnd-5e-2014
 ---
 # Ancient Knowledge Progression
@@ -42,4 +42,4 @@ Failure does not erase progress. After a failed comprehension check, spend anoth
 
 Use [[Manuscript Mastery]] for the reward index and [[Knowledge Progression Record]] for individual tracking. Each future manuscript must have a player-readable text, a linked reward specification, and a separate DM reference for hidden information. Rewards should be disclosed when earned, not used to reveal undiscovered story information.
 
-This is the campaign's draft progression standard. Existing historical research tables still govern clues and environmental discovery; they do not grant these character rewards a second time. Where older notes describe different progression assumptions, use this note for manuscript character advancement, without removing historical notes or changing their separate research and relic rules.
+This is the campaign's established progression standard (MG25); no further stages, experience system or mandatory study are added. Existing historical research tables still govern clues and environmental discovery; they do not grant these character rewards a second time. Where older notes describe different progression assumptions, use this note for manuscript character advancement, without removing historical notes or changing their separate research and relic rules.

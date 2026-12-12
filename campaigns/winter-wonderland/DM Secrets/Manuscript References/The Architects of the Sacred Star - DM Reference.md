@@ -55,7 +55,7 @@ Research checks
 | Investigation | 18 | Locate access to elemental foundations |
 | Arcana | 20 | Understand how to redirect elemental energy |
 
-Proposed mechanic — [[Leyline Restoration]]
+Mechanic — [[Leyline Restoration]] (established optional objective, 2026-12-12; that note is authoritative and supersedes the early sketch below)
 
 Each district could contain an optional objective allowing the party to stabilize its elemental foundation.
 
@@ -114,6 +114,6 @@ Next manuscript: The Forgotten Kingdoms of Winter.
 
 This will establish the ancient civilizations surrounding Winter Wonderland, abandoned settlements, forgotten ruins, extinct magical orders, and potential optional exploration locations beyond the village.
 
-New proposed additions: Vaelthorin, elemental Leystones, the underground magical network, and the optional Leyline Restoration mechanic. These are not yet finalized or playtested.
+New additions: Vaelthorin (still proposed), the elemental Leystones and the underground network (established lore), and the optional Leyline Restoration mechanic (established, unplaytested).
 
 Individual manuscript covers remain pending.

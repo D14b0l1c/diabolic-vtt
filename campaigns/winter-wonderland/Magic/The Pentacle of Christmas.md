@@ -1,5 +1,7 @@
 # The Pentacle of Christmas
 
+> Established lore (owner-approved planning recommendation 2026-12-12). The elements and virtues have no table rule of their own; see [[Emotional Resonance and Forbidden Magic]].
+
 ## The five points (established)
 
 The Pentacle of Christmas

@@ -1,6 +1,6 @@
-# Leystones and the Ley Line Network (proposed)
+# Leystones and the Ley Line Network
 
-> PROPOSED, not final: [[Vaelthorin]], elemental Leystones, the underground magical network.
+> Established lore and infrastructure (MG01, owner-approved planning recommendation 2026-12-12): the five elemental Leystones and the roads that carry their currents. Playable rules, Foundation Blessings and the tracker: [[Leyline Restoration]]. [[Vaelthorin]] as the First Architect is still proposed.
 
 Chapter I — The Convergence of the Five
 
@@ -46,7 +46,7 @@ These enchanted stones anchor their respective ley lines and regulate the flow o
 
 The five sacred relics were entrusted to guardians whose magic resonated with these foundations.
 
-The Leystones themselves are permanent structures, distinct from the portable sacred relics.
+The Leystones themselves are permanent structures, distinct from the portable sacred relics. Guardian resolution and leystone stabilization are separate accomplishments; see [[Leyline Restoration]].
 
 Chapter IV — The Roads of Power
 

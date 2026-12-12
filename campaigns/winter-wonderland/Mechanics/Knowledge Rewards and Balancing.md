@@ -1,7 +1,7 @@
 ---
 id: knowledge-rewards-balancing
 visibility: player-open
-status: established (owner-approved 2026-12-10); individual rewards pending validation (M780–M782)
+status: established (owner-approved 2026-12-10); fallback and preparation wording reconciled with MR01–MR24 (MG26, MG31–MG34, owner-approved planning recommendation 2026-12-12); individual rewards pending validation (M780–M782)
 ---
 # Knowledge Rewards and Balancing
 
@@ -9,13 +9,29 @@ All thirty manuscripts may be learned and mastered by every character. To preser
 
 ## Permanent rewards
 
-A character may gain up to four total +1 ability score improvements from knowledge feats, maximum score 20. An awarded increase that cannot be applied because of the cap or score maximum may be recorded as an unused entitlement; it cannot be converted to another reward or stacked beyond the cap. No repeat awards.
+A character may gain up to four total +1 ability score improvements from knowledge feats, maximum score 20. No repeat awards.
 
-A character may gain up to two new skill proficiencies from this system. When a reward would grant a duplicate proficiency or exceed this cap, gain the book's listed narrow lore benefit instead: advantage on one relevant noncombat research check per long rest, declared before rolling. This fallback shares a single use across all such rewards and is not expertise. Other proficiency types require explicit individual approval; no blanket saving throw proficiency or permanent damage resistance is granted by default.
+A character may gain up to two new skill proficiencies from this system.
+
+**Shared fallback (MG26).** When an awarded ability increase or skill proficiency cannot be received because of a cap, the score maximum or a duplicate proficiency, the character gains the shared research fallback instead: advantage on one relevant noncombat research check per long rest, declared before rolling. All such fallbacks share that single use. It is not expertise, does not stack with other advantage and grants no further increases or proficiencies. Unreceived increases or proficiencies are not banked: they cannot later be exchanged, accumulated or redeemed beyond the caps. A fallback never stops later stages or the manuscript's prepared ability. Other proficiency types require explicit individual approval; no blanket saving throw proficiency or permanent damage resistance is granted by default.
 
 ## Prepared knowledge
 
 At the end of a long rest, choose up to two understood or higher manuscripts (three at character level 9, four at level 17). Only prepared manuscripts grant their active abilities, cantrips, leveled spells and conditional combat or exploration benefits. Previously earned ability increases and skill proficiencies remain active regardless of preparation. Knowledge, lore and recorded mastery remain available.
+
+| Reward | Needs preparation |
+|---|---|
+| Learned lore and completed manuscript stages | No |
+| Permanent skill proficiency or ability increase | No |
+| The shared fallback | No |
+| A research advantage the feat explicitly calls permanent | No |
+| An ordinary narrow research advantage | Yes |
+| Learned cantrip or leveled spell | Yes |
+| Stage IV and Stage V active manuscript abilities | Yes |
+| Relic power | No manuscript preparation; the relic's own requirements apply |
+| Foundation Blessing | No; see [[Leyline Restoration]] |
+
+**Narrow research advantages (MG31–MG34).** A narrow advantage needs its manuscript prepared unless its feat explicitly calls it permanent. The seven narrow advantages of manuscripts 01–08 (Realmwalker, Keeper of History, Primordial Attunement, Ancient Scholar, Architect of Harmony, Keeper of Lost Knowledge, Champion of Christmas; Bearer of the Sacred Virtues has none) stay prepared-only as their feats say. Example: a hero who has mastered manuscript 05 always keeps its lore, the Investigation proficiency and any ability increase, and can read inscriptions with ordinary checks while it is unprepared; preparing manuscript 05 adds its inscription advantage, *comprehend languages* and Counsel of the First Keeper. The shared fallback needs no preparation, because it replaces a permanent reward the hero could not receive.
 
 Each prepared manuscript grants its earned stages cumulatively; a mastery feat does not duplicate an earlier spell or resource. Each ability uses its stated action economy and recharge. If no recharge is stated for an active power, it is not usable until specified. Unless expressly stated otherwise, a limited power is usable once per long rest. Unprepare/reprepare, item transfer and copying do not reset expended uses. Multiple sources of advantage do not stack. Identical named effects do not stack.
 

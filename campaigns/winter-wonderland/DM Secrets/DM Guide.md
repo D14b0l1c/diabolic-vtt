@@ -60,7 +60,7 @@ The established principle is that adventurers may wield the recovered relics onl
 
 Manuscript advancement is an established feature: discovery, reading, understanding, practice and mastery. Use that note for study timing, alternative study routes and individual records. Use [[Universal Knowledge Spellcasting]] and [[Knowledge Rewards and Balancing]] for the established preparation, casting and reward limits (individual rewards are validated before the mechanical freeze). Do not award the same book twice, reset spent uses through preparation changes, or require a spellcasting class. The older research tables govern clues, not duplicate advancement rewards.
 
-Use [[Research Mechanics]] for environmental research and Library of Whispers events; its unified DC-based research rule is established (owner-approved 2026-12-10). [[Leyline Restoration]] is optional proposed content; do not make it mandatory or let it prevent the established final reveal. Do not activate unapproved mechanics merely because they appear in a note.
+Use [[Research Mechanics]] for environmental research and Library of Whispers events; its unified DC-based research rule is established (owner-approved 2026-12-10). [[Leyline Restoration]] is an established optional objective (MG01–MG20, 2026-12-12); never make it mandatory or let it prevent the established final reveal. Shared magic interactions: [[Magic System - Rules Reference]]. Do not activate unapproved mechanics merely because they appear in a note.
 
 ## 07 — Locations, Maps and Exploration
 
