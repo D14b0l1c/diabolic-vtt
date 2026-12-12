@@ -46,14 +46,14 @@ Events use existing mechanics instead of duplicating them. Read-aloud text may b
 |---|---|---|---|
 | 01 Winter Wonderland Village | [[Winter Wonderland Village - Area Events]] | 12 | Established |
 | 02 Sanctum of the First Star | [[Sanctum of the First Star - Area Events]] | 14 | Established |
-| 03 Archives of Eternal Winter | Pending | 16 | Next |
-| 04 Hall of Silent Bells | Pending | 16 | Pending |
+| 03 Archives of Eternal Winter | [[Archives of Eternal Winter - Area Events]] | 16 | Established |
+| 04 Hall of Silent Bells | Pending | 16 | Next |
 | 05 House of the Hearth | Pending | 16 | Pending |
 | 06 Grand Workshop | Pending | 16 | Pending |
 | 07 Starlit Reindeer Barn | Pending | 16 | Pending |
 | 08 Crown of Eternal Frost | Pending | 12 | Pending |
 | 09 Final Encounter and Recovery (note in the Sanctum's Final Encounter folder) | Pending | 10 | Pending |
-| Total | | 128 | 26 / 128 |
+| Total | | 128 | 42 / 128 |
 
 These are planning counts, not a quota for filler; an event that points to an existing mechanic counts as one event. The owner may adjust the total without renumbering.
 
@@ -100,6 +100,29 @@ These are planning counts, not a quota for filler; an event that points to an ex
 | AE-02-12 | The Last Moment of Preparation | Ritual preparation | Conditional |
 | AE-02-13 | Silence After the Storm | Aftermath | Once |
 | AE-02-14 | Farewell to the First Keeper | Departure | Once per hero |
+
+### Area 03, Archives
+
+| ID | Event | Where | Frequency |
+|---|---|---|---|
+| AE-03-01 | The Forgotten Knowledge | LIB-01 | Once |
+| AE-03-02 | The Guiding Lanterns | LIB-01 | Once |
+| AE-03-03 | The Celestial Directory | LIB-02 | Once |
+| AE-03-04 | The Chronicle of the Five Guardians | LIB-03 | Once |
+| AE-03-05 | The Convergence of Five Currents | LIB-04 | Once |
+| AE-03-06 | The Five Keepers of the Natural Order | LIB-05 | Once |
+| AE-03-07 | The Testament of the Five Virtues | LIB-06 | Once |
+| AE-03-08 | The Scholar's Refuge | LIB-07 | Repeatable |
+| AE-03-09 | The Library of Whispers | Library-wide | Conditional |
+| AE-03-10 | The Guardians of Forgotten Knowledge | Guarded rooms | Conditional |
+| AE-03-11 | The Search for Ancient Knowledge | Library-wide | Repeatable |
+| AE-03-12 | Beyond the Forbidden Seal | LIB-08 | Conditional |
+| AE-03-13 | The Seal of Elemental Harmony | LIB-09 | Once |
+| AE-03-14 | Astravex, the Hope Eater | LIB-09 | Once |
+| AE-03-15 | Restore the Celestial Current | LS-01 | Conditional |
+| AE-03-16 | The Light Endures | Archives-wide | State transition |
+
+The Archives events orchestrate the existing Library rooms and L01–L77, which stay authoritative (AE-D18–AE-D22).
 
 ## Still to validate
 
