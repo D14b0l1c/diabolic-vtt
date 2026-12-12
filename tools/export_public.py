@@ -79,6 +79,8 @@ DEFAULT_PROFILE = {
             "Eldritch Invocation: Gift of the Ever-Living Ones": "While his familiar is close, his dark patron makes every healing he receives as strong as it can be.",
         }},
     ],
+    # the private map-making notes kept beside the published Maps index stay in the vault
+    "exclude": ["Maps/Map Breakdowns"],
     "strip": ["Halloween Haunted Mansion/"],
     # public Campaign Home
     "home": {"src": "00 Campaign Home.md", "rewrite": [
