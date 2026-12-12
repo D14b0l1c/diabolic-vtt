@@ -3,11 +3,14 @@
 Usage:
   python export_public.py --vault <vault root> --campaign "<campaign folder>" \
          --out <repo>/campaigns/<slug> --scrub <private file with one forbidden word per line> \
-         [--profile <publication profile .json>] [--dry-run] [--strict]
+         [--profile <publication profile .json>] [--dry-run] [--strict] [--prune-unknown]
 
 Publication is default-deny: only what the publication profile lists is exported. Without --profile the built-in
 profile for the Halloween Haunted Mansion is used: it exports the vault's folder layout (guides in Player Guide/ and
-DM Secrets/, housekeeping notes and Views in Planning/, heroes in Characters/Heroes) as the repo folder. Player characters
+DM Secrets/, housekeeping notes and Views in Planning/, heroes in Characters/Heroes, the campaign's own Templates/, and the
+master-vault sections Locations/, Storyline/, Maps/, Mechanics/, Artwork/ and the Characters index note) as the repo
+folder. The repo folder is a campaign pack inside the repository's master vault: no Obsidian settings are written into
+it (the repository root holds the vault settings). Player characters
 (any Heroes folder), sessions, raw sources, rulebooks and private planning notes are never exported, even inside an
 allowed folder, and so are secrets (.env, credentials), .git, .trash, symbolic links and notes whose front matter says
 private: true or publish: false. <!-- private:start --> ... <!-- private:end --> blocks are cut out of every note.
@@ -15,9 +18,11 @@ private: true or publish: false. <!-- private:start --> ... <!-- private:end -->
 The export is built in a staging folder next to --out and checked (validate_public.py: forbidden words, hero names,
 links, images, scrub damage). Only when every check passes is --out touched: a new --out is the stage renamed; an
 existing --out stays the same folder (a running game may have it mounted) and is updated in place: new and changed files
-are written, identical files are left alone, and files and folders the export no longer has are removed. A failed check
+are written, identical files are left alone, and files and folders the export no longer has are removed. A published
+file the profile does not know (outside every folder and file the profile writes, such as a folder added to the repo
+by hand) is never removed silently: the export refuses and lists it, and --prune-unknown removes it. A failed check
 leaves the previous export untouched; a write that fails part-way is reported and a re-run completes it. --dry-run
-lists what would be included, excluded and flagged, and writes nothing to --out.
+lists what would be included, excluded, flagged and removed from --out, and writes nothing to --out.
 See docs/campaign-publication.md.
 """
 import argparse, copy, fnmatch, json, os, re, shutil, stat, sys, tempfile
@@ -33,6 +38,10 @@ HOUSEKEEPING = ["Campaign Release Review.md", "Campaign Search Index.md", "Vault
 # the Obsidian Bases views shown on the campaign home, named one by one (Planning/Views/Heroes.base stays private)
 VIEWS = ["Lairs.base", "Monsters.base"]
 STORY_DIR = "Story & Rules"
+# master-vault authoring sections (campaigns/01 Campaign Layout Standard.md): location hubs and index notes, published
+# whole. Characters/ also holds the heroes, so only its index note is named.
+LAYOUT_DIRS = ["Locations", "Storyline", "Maps", "Mechanics", "Artwork"]
+LAYOUT_NOTES = ["Characters/00 Haunted Mansion Characters.md"]
 DEFAULT_PROFILE = {
     "name": "halloween-haunted-mansion",
     "heroes": "Characters/Heroes",
@@ -40,7 +49,9 @@ DEFAULT_PROFILE = {
     + [{"src": "Planning/Views/" + f} for f in VIEWS]
     + [{"src": "Planning/" + f, "optional": True} for f in HOUSEKEEPING]
     + [{"src": "Planning/" + f, "dest": STORY_DIR + "/" + f} for f in PLANNING_KEEP]
-    + [{"src": "Templates", "from": "vault"},
+    + [{"src": d} for d in LAYOUT_DIRS]
+    + [{"src": f} for f in LAYOUT_NOTES]
+    + [{"src": "Templates"},  # the campaign's own templates, in the campaign folder
        {"src": "content", "optional": True},  # structured room data for the tabletop (room checks, room scenes)
        {"src": "*.md"}],  # top-level notes (Home is rewritten below)
     # folder README so GitHub shows the cover (only if the vault has none of its own)
@@ -50,10 +61,7 @@ DEFAULT_PROFILE = {
               "[00 Campaign Home](00%20Campaign%20Home.md).\n\n"
               "- Players: [Player's Guide](Player%20Guide/Player's%20Guide.md)\n"
               "- DM: [Dungeon Master's Guide](DM%20Secrets/Dungeon%20Master's%20Guide.md)\n",
-    # Obsidian settings for a stand-alone vault
-    "obsidian": {"copy": ["core-plugins.json", "templates.json", "appearance.json"],
-                 "drop": ["userIgnoreFilters"],
-                 "bookmarks": [{"path": "00 Campaign Home.md", "title": "Campaign Home"}]},
+    # no "obsidian" key: the pack sits inside the repository's master vault, whose settings live at the repository root
     # non-SRD text -> original summaries
     "swaps": [
         {"file": "Monsters/Banshee.md", "lines": {
@@ -528,6 +536,45 @@ def sync_dir(stage, out):
     return written, removed, unchanged
 
 
+def profile_paths(prof):
+    """What a profile writes into --out: (folders and files by path, (folder, file-name pattern) pairs)."""
+    paths, patterns = set(), []
+    for inc in prof["include"]:
+        src = _posix(inc["src"])
+        if any(c in src for c in "*?["):
+            patterns.append((_posix(inc.get("dest", "")), os.path.basename(src)))
+        else:
+            paths.add(_posix(inc.get("dest", src)))
+    if prof.get("readme") is not None:
+        paths.add("README.md")
+    if prof.get("home"):
+        paths.add(_posix(prof["home"].get("dest", prof["home"]["src"])))
+    if prof.get("obsidian") is not None:
+        paths.add(".obsidian")
+    return paths, patterns
+
+
+def known_to_profile(rel, paths, patterns):
+    """True when rel (a path inside --out) lies in a folder or file the profile writes."""
+    parts = rel.split("/")
+    if any("/".join(parts[:i]) in paths for i in range(1, len(parts) + 1)):
+        return True
+    folder, name = (rel.rsplit("/", 1) if "/" in rel else ("", rel))
+    return any(folder == d and fnmatch.fnmatchcase(name, pat) for d, pat in patterns)
+
+
+def removals(stage, out, prof):
+    """Files in an existing out that the checked stage does not have: (all of them, those the profile does not know).
+    Links and special files are not published files: the sync removes them as entries and they are not listed."""
+    if not os.path.isdir(out) or os.path.islink(out):
+        return [], []
+    new, old = _entries(stage), _entries(out)
+    fold = {k.casefold() for k in new}
+    gone = sorted(k for k, kind in old.items() if kind == "file" and k.casefold() not in fold)
+    paths, patterns = profile_paths(prof)
+    return gone, [k for k in gone if not known_to_profile(k, paths, patterns)]
+
+
 def put_in_place(stage, out, log=print):
     """Put the checked stage at out: a new out is the stage renamed; an existing out is updated in place (sync_dir)."""
     if not os.path.lexists(out):
@@ -537,8 +584,9 @@ def put_in_place(stage, out, log=print):
     log(f"updated {out} in place: {len(written)} written, {len(removed)} removed, {unchanged} unchanged")
 
 
-def export(vault, campaign, out, scrub, profile=None, dry_run=False, strict=False, log=print):
-    """Run an export. Returns the exit code: 0 when it passed (and, unless dry_run, was put in place at out), 1 otherwise."""
+def export(vault, campaign, out, scrub, profile=None, dry_run=False, strict=False, log=print, prune_unknown=False):
+    """Run an export. Returns the exit code: 0 when it passed (and, unless dry_run, was put in place at out), 1 otherwise.
+    Published files in out that the profile does not know stop the export unless prune_unknown is set."""
     prof = copy.deepcopy(profile if profile is not None else DEFAULT_PROFILE)
     check_profile(prof)
     words = validate_public.read_words(scrub)
@@ -578,6 +626,10 @@ def export(vault, campaign, out, scrub, profile=None, dry_run=False, strict=Fals
             log(f"EXCLUDED ({len(skipped)}):")
             for what, why in skipped:
                 log(mask(f"  - {what}: {why}"))
+            gone, unknown = removals(stage, out, prof)
+            log(f"WOULD REMOVE FROM {out} ({len(gone)}):")
+            for k in gone:
+                log(mask(f"  x {k}" + ("  (not in the publication profile: removed only with --prune-unknown)" if k in unknown else "")))
         log(f"{'would export' if dry_run else 'exported'} {count} files, {size/1024/1024:.1f} MB -> {out}")
         if errors:
             log("PROBLEMS:")
@@ -593,6 +645,14 @@ def export(vault, campaign, out, scrub, profile=None, dry_run=False, strict=Fals
             if not dry_run:
                 log(f"export failed: {out} is left as it was")
             return 1 if errors else 0
+        unknown = removals(stage, out, prof)[1]
+        if unknown and not prune_unknown:
+            log(f"REFUSED: {len(unknown)} published files in {out} are not in the publication profile, and the export would delete them:")
+            for k in unknown:
+                log(mask(f"  x {k}"))
+            log("add them to the private vault and the profile, or run again with --prune-unknown to delete them")
+            log(f"export failed: {out} is left as it was")
+            return 1
         try:
             put_in_place(stage, out, log=lambda s: log(mask(s)))
         except SyncError as e:
@@ -622,10 +682,12 @@ def main(argv=None):
     ap.add_argument("--profile", help="publication profile (.json); default: the built-in Halloween Haunted Mansion profile")
     ap.add_argument("--dry-run", action="store_true", help="list included, excluded and flagged files; write nothing to --out")
     ap.add_argument("--strict", action="store_true", help="flagged scrub damage fails the export too")
+    ap.add_argument("--prune-unknown", action="store_true",
+                    help="also delete published files in --out that the profile does not know (listed by --dry-run)")
     a = ap.parse_args(argv)
     try:
         prof = load_profile(a.profile) if a.profile else None
-        return export(a.vault, a.campaign, a.out, a.scrub, prof, a.dry_run, a.strict)
+        return export(a.vault, a.campaign, a.out, a.scrub, prof, a.dry_run, a.strict, prune_unknown=a.prune_unknown)
     except ExportError as e:
         print(f"EXPORT FAILED: {e}")
         print(f"{a.out} is left as it was")

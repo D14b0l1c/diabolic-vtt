@@ -82,10 +82,21 @@ def halloween_vault(vault, readme=False):
     write(os.path.join(vault, ".obsidian", "core-plugins.json"), json.dumps(["file-explorer", "templates"]))
     write(os.path.join(vault, ".obsidian", "appearance.json"), "{}")
     write(os.path.join(vault, ".obsidian", "workspace.json"), json.dumps({"lastOpenFiles": ["Characters/Heroes/Hero Alpha.md"]}))
-    write(os.path.join(vault, "Templates", "Lair Run.md"), "# Lair Run\n\n- Lair: [[ ]]\n- \nSource:\n")
+    write(os.path.join(vault, "Templates", "Vault Template.md"), "# A template of the whole vault, not of the campaign\n")
     write(os.path.join(vault, "Rulebooks.md"), "# Rulebooks\n")
     write(os.path.join(vault, "Other Campaign", "Notes.md"), "# Another campaign\n")
     write(os.path.join(c, "00 Campaign Home.md"), HOME)
+    write(os.path.join(c, "Templates", "Lair Run.md"), "# Lair Run\n\n- Lair: [[ ]]\n- \nSource:\n")
+    # master-vault sections: location hubs and the index notes of the campaign layout standard
+    write(os.path.join(c, "Locations", "00 Test Locations.md"), "# Locations\n\n- [[Locations/01 Test Lair/00 Main|01 Test Lair]]\n")
+    write(os.path.join(c, "Locations", "01 Test Lair", "00 Main.md"), "# 01 Test Lair hub\n\n![[01 Test Lair]]\n\n![[Locations/01 Test Lair/Banshee - Creature]]\n")
+    write(os.path.join(c, "Locations", "01 Test Lair", "Banshee - Creature.md"), "# Banshee\n\n![[Banshee]]\n")
+    write(os.path.join(c, "Storyline", "00 Test Storyline.md"), "# Storyline\n\n- [[Story & Rules/Storyline|Storyline]]\n")
+    write(os.path.join(c, "Maps", "00 Test Maps.md"), "# Maps\n\n![[01 Test Lair map.webp]]\n")
+    write(os.path.join(c, "Mechanics", "00 Test Mechanics.md"), "# Mechanics\n\n- [[Lair Scaling]]\n")
+    write(os.path.join(c, "Artwork", "00 Test Artwork.md"), "# Artwork\n\n![Cover](../Handouts/Mansion%20Cover.webp)\n")
+    write(os.path.join(c, "Characters", "00 Haunted Mansion Characters.md"), "# Characters\n\n- [[Alistair Drevan]]\n")
+    write(os.path.join(c, "Characters", "Party Notes.md"), "# Party notes the profile does not name\n")
     if readme:
         write(os.path.join(c, "README.md"), "# Own readme\n")
     for h in HEROES:

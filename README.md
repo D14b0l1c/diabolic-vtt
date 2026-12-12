@@ -8,7 +8,7 @@ This README has two parts. The first describes **the Diabolic VTT platform**: th
 
 - **Play offline** on your own network: players only need a browser.
 - **One Docker profile per campaign**: Halloween now, more to come.
-- **Campaign packs are Obsidian vaults**: read, prep and customize them in [Obsidian](https://obsidian.md), or run them on any tabletop (Roll20, Foundry, or in person).
+- **One Obsidian master vault, independent campaign packs**: open the repository root in [Obsidian](https://obsidian.md) and start at [Diabolic VTT Home](00%20Diabolic%20VTT%20Home.md), or open a single campaign pack on its own. Read, prep and customize them, or run them on any tabletop (Roll20, Foundry, or in person).
 
 > **Status:** v0.1.0 ships the first campaign pack. The VTT app (Docker) is a playable preview: 0.4.0 is the last preview, and `main` is building 0.5.0 (it reports `0.5.0-dev`). What changed is in the [changelog](CHANGELOG.md).
 
@@ -215,7 +215,7 @@ Game state lives in the `diabolic-halloween-data` volume. `docker compose --prof
 
 #### Open the vault and guides
 
-**Open it:** download this repo, then in Obsidian choose *Open folder as vault* → `campaigns/halloween-haunted-mansion`. DMs start at **00 Campaign Home**. Players should receive only the [Player's Guide](campaigns/halloween-haunted-mansion/Player%20Guide/Player%27s%20Guide.md), not the complete vault. Public GitHub files and the current honor-system VTT are not spoiler access controls.
+**Open it:** download this repo, then in Obsidian choose *Open folder as vault* → `campaigns/halloween-haunted-mansion` (the campaign on its own), or the repository root (the master vault with the engine notes and every campaign; then open [Campaign Directory](campaigns/00%20Campaign%20Directory.md)). DMs start at **00 Campaign Home**. Players should receive only the [Player's Guide](campaigns/halloween-haunted-mansion/Player%20Guide/Player%27s%20Guide.md), not the complete vault. Public GitHub files and the current honor-system VTT are not spoiler access controls.
 
 Explore the [Halloween Haunted Mansion campaign](campaigns/halloween-haunted-mansion/README.md) or read the [player guide](campaigns/halloween-haunted-mansion/Player%20Guide/Player%27s%20Guide.md). DMs: the [Dungeon Master's Guide](campaigns/halloween-haunted-mansion/DM%20Secrets/Dungeon%20Master%27s%20Guide.md). The public repository also contains DM spoilers; players should avoid those files.
 
