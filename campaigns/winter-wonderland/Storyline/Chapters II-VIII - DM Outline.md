@@ -1,7 +1,7 @@
 ---
 type: chapter-outline
 visibility: dm-only
-status: established (owner-approved 2026-12-10)
+status: established (owner-approved 2026-12-10; running procedures owner-approved planning recommendation 2026-12-12, ADV01–ADV40)
 ruleset: dnd-5e-2014
 ---
 # Chapters II–VIII — DM Outline
@@ -20,6 +20,145 @@ Knowledge matters as much as combat: what the heroes learn should give them real
 | VI — The Ashen Ritual | Retrieve Santa | Complete the summoning |
 | VII — A Not So Silent Night | Confront [[The Forsaken Claus]] | Kill, cleanse or contain him |
 | VIII — The Fate of Christmas | Resolve the consequences | Santa's fate, the village's fate, the heroes' freedom |
+
+## Running the adventure (ADV01–ADV40)
+
+> Established (owner-approved planning recommendation 2026-12-12, ADV01–ADV40). This outline is the adventure's primary running guide; no separate adventure guide exists. The Adventure group organizes established material and redefines no creature statistics, magic, relic powers or manuscript rewards (ADV01).
+
+**Where things live (ADV02).** [[Campaign Chapters]]: route, required versus optional content, advancement and presets. [[Chapter I - The Last Christmas Wish]]: Session Zero and the opening. This note: chapter running cards, session procedures and the running record. [[Final Chapters - DM Procedure]]: Chapters V–VIII in detail. [[Area Events Index]] and each area's events note: the playable blocks, referenced here by ID rather than copied. [[Campaign Lore - Canon Reference]]: facts. [[Hidden Truths]]: reveals. [[Rest, Death and Defeat]]: recovery and failure. [[Consistency Audit]]: mechanical corrections. [[Development Tracker]]: decisions and status.
+
+### Chapter running cards (ADV04–ADV13)
+
+Each card gives the standard fields: purpose, entry, required scenes, optional scenes, essential information, NPC role, advancement, completion, transition, records to update and failure handling. The chapter sections below keep the scene detail.
+
+**Chapter I — The Last Christmas Wish (ADV06).** Purpose: bring the heroes together and give them the mission. Entry: Session Zero done. Required: summoning into the Sanctum; each hero describes appearance and first reaction; Eldrivar introduces himself and Nicholas's disappearance; the heroes establish relationships and reasons to cooperate; Eldrivar sets the five relic objectives; the party prepares to explore (AE-02-01 to AE-02-05). Optional: Solstice, questions, equipment, history, eligible rest. Essential: the mission. NPC: Eldrivar as host. Advancement: none for being summoned. Completion: the heroes understand the mission and choose to investigate. Transition: AE-01-01. Records: party, levels, starting preset. Failure: none possible; nothing is rolled for the mission.
+
+**Chapter II — A Wonderland Forgotten (ADV07).** Purpose: open the village hub. Entry: Chapter I complete. Required: first view of the village; the five landmarks identified; the boundary discovered or explained; relic objectives set; first district chosen (AE-01-01 to AE-01-03 and Sanctum guidance). Optional: decorations, road markers, harmless disturbances, courier help, lantern repair, the optional roadside encounter. Essential: Nicholas is missing, outward passage is blocked, where the relics are. Heroes need not test the boundary physically if they already have reliable information. NPC: Eldrivar advises, never forces a district. Advancement: none yet. Completion and transition: the party picks any district. Records: location, known destinations. Failure: information is never gated by a check.
+
+**Chapter III — The Five Sacred Relics (ADV08).** Purpose: five independent district adventures. Entry: any district investigated. Required per district: its entrance objective, a valid guardian resolution and the relic recovery — Archives AE-03 (Star of Hope), Hall AE-04 (Bell of Joy), House AE-05 (Lantern of Warmth), Workshop AE-06 (Gift of Generosity), Barn AE-07 (Heart of Love). No district is a mandatory first stop. Optional: regular encounters, research, virtue demonstrations, leystone stabilization, all independent of relic recovery. NPC: Eldrivar interprets between districts. Advancement: milestones 2 to 5 (see [[Campaign Chapters]]). Completion: all five relics. Transition: the remaining Chapter IV investigation at the Sanctum. Records: district progress, relic custody and charges, guardian outcomes. Failure: retreat and resumption under [[Rest, Death and Defeat]].
+
+**Chapter IV — Knowledge of the Ancients (ADV09).** Purpose: turn finds into usable knowledge. Entry: the first manuscript, relic or relevant inscription investigated; runs alongside Chapter III. Required: essential knowledge only — the relics' collective purpose, Morvanna's link to the banishment, the ashes as the last retrieval component and the concealed palace route. Optional: further manuscripts, comprehension, manuscript and relic mastery, the restricted archives, [[Leyline Restoration]]. NPC: Eldrivar or accessible records give the essentials without a required successful check. Completion: five relics and AE-02-10. Transition: AE-08-01. Records: knowledge, prepared manuscripts. Failure: essentials always have a guaranteed source (ADV30).
+
+**Chapter V — The Mother of Winter (ADV10).** Purpose: confront Morvanna and recover the ashes. Required: underground arrival → courtyard access → five approach-chamber wards → audience or confrontation → valid boss resolution → ash recovery → return to the Sanctum (AE-08-01 to AE-08-12). Optional: architectural research, the forbidden vault, regular palace encounters, more manuscripts. Advancement: Crown discovery (no level), Morvanna and ashes (level). Completion: Morvanna resolved, ashes recovered, relics kept, party back in the Sanctum; her defeat does not release the binding. Transition: AE-02-11 and AE-02-12. Records: encounter locks, ashes custody. Failure: retreat keeps her encounter's state.
+
+**Chapter VI — The Ashen Ritual (ADV11).** Purpose: a deliberate pause before the point of no return. Required: reunion → component check → player-authorized preparation → the Rite → the Awakening (AE-02-11, AE-02-12, AE-09-01, AE-09-02). Before activation offer eligible rest, healing, manuscript preparation, equipment and last questions; the party may delay with no countdown or penalty. Use the pre-Rite checklist in [[Final Chapters - DM Procedure]]. No research or correct ritual prevents the Awakening just by revealing the curse early; legitimately found knowledge may shape preparation. Completion: Nicholas retrieved and all five transformations recorded. Transition: final-encounter initiative.
+
+**Chapter VII — A Not So Silent Night (ADV12).** Purpose: resolve the Forsaken Claus (AE-09-03 to AE-09-05, MON-21). The heroes may attack, counter signatures, suppress weapons, purify points permanently or pursue containment; explain each environmental interaction as soon as it becomes observable. Lethal combat is never the only victory. Completion: killed, fully cleansed or validly contained; resolve any suspended redemption contributions first. Advancement: one level. Transition: AE-02-13 and AE-09-06.
+
+**Chapter VIII — The Fate of Christmas (ADV13).** Required, in order: identify the elemental connections; neutralize hostile resonance; rebalance the five forces; sever Morvanna's enchantment; restore the protective circle and release the binding; settle Nicholas's final disposition; reconcile relic custody; decide village recovery and each hero's departure (AE-09-06 to AE-09-10, AE-01-11, AE-01-12, AE-02-14). Completion: the Final Chapters completion checklist. No mandatory combat, five-leystone requirement or extra final boss; the return ritual is performed only for heroes who choose it. Advancement: completion level.
+
+### District running sequence (ADV28)
+
+A running pattern, not a demand to visit every room; each district's own events note overrides it where needed.
+
+| Step | What happens |
+|---|---|
+| 1 | Arrival and first read-aloud (AE-0x-01) |
+| 2 | Survey the district's functional zones and visible signs of corruption |
+| 3 | Optional exploration, research and selected regular encounters |
+| 4 | The entrance objective that opens the guardian's area |
+| 5 | Guardian approach and any preparation |
+| 6 | Valid guardian resolution: combat, environmental or restoration route |
+| 7 | Relic recovery and the milestone, once |
+| 8 | Optional follow-up: leystone, remaining rooms, manuscripts |
+| 9 | Return to the Sanctum or travel to the next district |
+
+Optional scenes can come before or after the guardian when their conditions allow.
+
+### Encounter selection (ADV29)
+
+The area packages list candidate regular encounters; not all of them happen in one visit. Planning baseline: village 0–1; Archives its existing L01–L77 placements and hostility conditions; each of the Air, Fire, Earth and Water districts 1–3 selected encounters; the Crown 2–3 default regular encounters; the final Sanctum no extra hostile creatures. Once an encounter is assigned to a place, don't secretly add or remove enemies because the party is winning or struggling. Formal budgets and room assignments belong to the Monsters and map work.
+
+### Essential information is never lost (ADV30)
+
+A failed check, missed manuscript or absent NPC never loses essential information. Optional bonuses and advanced discoveries keep their checks.
+
+| Essential knowledge | Guaranteed source |
+|---|---|
+| The mission | Eldrivar and the opening instructions |
+| District destinations | Village directory and road markers |
+| District entrance solutions | Accessible inscriptions and established procedures |
+| Guardian restoration | Visible controls and instruction panels |
+| Palace route | Five-relic resonance and its interpretation |
+| Retrieval ritual | The Codex and the established ritual instructions |
+| Final weapon counters | Visible pentacle controls and recorded instructions |
+| Binding restoration | Original network instructions and restored inscriptions |
+
+### Player control (ADV31)
+
+Players choose destinations, optional content, when to retreat, when to rest and when to authorize the final rituals. The DM may recommend a district but never forces an order. Still true: no random destination die, no countdown clock, no compulsory encounter on every journey, no Essence progression, no automatic encounter reset, no ban on travel inside the village. Travel time waits on the calibrated village map.
+
+### Session procedures (ADV24–ADV26)
+
+**Opening a session.** A short recap: party (heroes, levels, conditions), location and open routes, last accomplishment, current objective, relics (recovery, custody, charges), knowledge (recent discoveries and personal progress), world state (guardians, foundations, encounters) and open decisions. Ask what the players mean to do; prepare around it without stopping them changing course.
+
+**Running a scene.** 1 confirm its entry requirements; 2 read aloud or describe the visible scene; 3 point out obvious interactive features; 4 ask what the heroes do; 5 apply the established checks, actions or time costs; 6 resolve success, failure and recovery; 7 award eligible discoveries or progress; 8 update the records; 9 present the next choices. Don't roll for what players can plainly see. Read-aloud sets the scene; it never dictates the heroes' feelings or actions.
+
+**Ending a session.** Good stops: a secured location, a finished objective, a recovered relic, a major discovery or a resolved encounter. A combat may be suspended; keep initiative order, turn, round, HP, effects, concentration, resources, positions and pending actions exactly. Ending a session is not a rest or a reset. Checklist: positions; active chapter and event IDs; encounter state; relic custody and charges; manuscript progress and prepared abilities; foundation states and blessings; Eldrivar's trust and NPC conditions; in-game time and rest eligibility; milestones and rewards recorded once; next intended objective.
+
+### Recovery checkpoints (ADV32)
+
+Recommended chances to recover, never guaranteed safety: the opening Sanctum; between districts (Sanctum or a secured area); the Library's secure reading rooms and [[Eldrivar's Study]]; before a guardian where a safe area exists; before Morvanna (a secured palace spot or the Sanctum); after Morvanna (Sanctum, before the Rite); during the final encounter only by retreating somewhere genuinely safe; after Santa's resolution (Sanctum). The established short rest, long rest and eligibility rules apply unchanged.
+
+### Retreat, death and defeat (ADV33, ADV36)
+
+Whenever the party withdraws, run [[Rest, Death and Defeat]]. Persistent: locked encounter statistics, current monster HP, defeated creatures, prepared and completed objectives, spent signatures and Legendary Resistance, unique item and relic custody. Subject to their own expiry: temporary conditions, pending effects, suppression durations, interrupted concentration, temporary confiscation the encounter rules return, ordinary timed effects. The party must actually withdraw to safety; resting never heals enemies, respawns creatures or erases objectives, and an unresolved encounter keeps its original lock, even after replacements join. Death has ordinary 2014 consequences: personal knowledge stays with the hero, unique objects stay recoverable. Replacement heroes arrive by a plausible route at a calm moment, at the agreed level, without another hero's manuscript progress; Eldrivar cannot summon again. On total defeat the table chooses: end the campaign and narrate the consequences, continue with new heroes in the same world, or replay an explicitly agreed checkpoint snapshot. No automatic resurrection, hidden HP changes or forced happy ending.
+
+### When Eldrivar is unavailable (ADV34, ADV35)
+
+His incapacitation or death never blocks completion. A consolidated set of essential ceremonial instructions is kept in his Study records and inscribed in the Sanctum's ritual architecture; it is information placement, not a new item, manuscript or power, and the heroes still perform every step. His death removes his personal help; the fallback does not copy his abilities.
+
+| His function | Fallback |
+|---|---|
+| Introduce district objectives | Written mission and relic records |
+| Explain history | Accessible manuscripts and inscriptions |
+| Teach entrance solutions | Instruction panels or written procedures |
+| Interpret the five-relic resonance | Recorded architectural instructions |
+| Direct the Rite | The Codex and the Sanctum's ceremonial inscriptions |
+| Explain weapon purification | Visible pentacle controls and written instructions |
+| Explain binding restoration | Original network and protective-circle records |
+| Authorize the return | The restored Sanctum and its destination instructions |
+
+Trust, location, remaining help and condition follow [[Eldrivar Assistance and Trust]]. No automatic trust for recovering a relic, killing a guardian, finishing a mandatory puzzle or repeating the same report. Solstice stays within its NPC limits. Neither NPC rescues a defeated party, completes a guardian objective or settles the final encounter.
+
+### Read-aloud register (ADV38)
+
+One authoritative version per scene; don't keep competing copies.
+
+| Scene | Narration source |
+|---|---|
+| Hero summoning | [[Chapter I - The Last Christmas Wish]] |
+| First village view | AE-01-01 |
+| Boundary discovery | AE-01-03 |
+| Eldrivar's introduction | AE-02-02 |
+| District arrivals | AE-03-01 to AE-07-01 |
+| Guardian confrontations | Each guardian and area-events note |
+| Palace approach | AE-08-01 and AE-08-02 |
+| Morvanna's audience | AE-08-10 |
+| Morvanna's defeat | AE-08-12 |
+| Sanctum reunion | AE-02-11 |
+| Retrieval ritual | AE-09-01 |
+| The Awakening | [[The Awakening]] and AE-09-02 |
+| Final confrontation | AE-09-03 |
+| The three resolutions | AE-09-05 |
+| Binding release | AE-09-09 |
+| Final disposition | AE-09-10 |
+| Departure | AE-02-14 |
+
+### Campaign running record (ADV39)
+
+A one-page session summary; the ledgers, character sheets, encounter records and the Area Events Index stay authoritative. No app code or runtime tracker is needed.
+
+- **Session:** number, in-game date and time, current chapters, location, active area events, next objective.
+- **Party:** each hero's level, HP, conditions and status.
+- **Districts:** for Spirit, Air, Fire, Earth and Water — guardian outcome, relic recovered, leystone state.
+- **Relics:** for each of the five — form, custody, charges, availability.
+- **Knowledge:** manuscripts found, authenticated copies, individual progress, prepared manuscripts, catalogue references, research discoveries.
+- **NPCs:** Eldrivar's location, condition, trust and remaining finale help; Solstice's state.
+- **Encounters:** ID, locked level and party size, HP and phase, remaining powers, objectives, active effects, temporary custody, suspended initiative and positions.
+- **Final chapters:** Morvanna's resolution, ashes state and custody, Rite state, Nicholas's condition, purified points, binding stages, final disposition, relic custody decisions.
+- **Progression:** milestones awarded, unique rewards, Foundation Blessings, last qualifying long rest.
+- **Close:** resolved and unresolved events, newly revealed information, player decisions, next-session preparation.
 
 ## Chapter II — A Wonderland Forgotten
 
@@ -50,7 +189,7 @@ Knowledge matters as much as combat: what the heroes learn should give them real
 | [[Grand Workshop]] | Earth / Generosity | Gift of Generosity | [[Gildrath, the Hoarder]] | [[Gift Mimic]], [[Corrupted Nutcracker]], [[Avarice Golem]] | [[The Covenant of Giving]], [[Constructs of the Golden Kingdom]], [[The Alchemy of Enchantment]] |
 | [[Starlit Reindeer Barn]] | Water / Love | Heart of Love | [[Crysalith, the Heartless]] | [[Frostbound Nymph]], [[Frozen Heart Elemental]], [[Ice Revenant]] | [[The Chronicles of the Sacred Heart]], [[Creatures of the Frozen Depths]], [[The Laws of Elemental Harmony]] |
 
-Copies of district manuscripts are proposed to be found in the district as well as catalogued in the library (placement in [[Library Catalog]]).
+Copies of district manuscripts may be found in the district as well as catalogued in the library ([[Library Catalog]]); exact copy placement waits on the district maps.
 
 **Running order per district:**
 
@@ -60,7 +199,7 @@ Copies of district manuscripts are proposed to be found in the district as well 
 - **Grand Workshop.** Production halls → malfunctioning machines and enchanted gifts → constructs hoarding materials → redistribute enchanted materials to restart the intended process (P05; no permanent sacrifice of a hero's gear) → Gildrath in the central storeroom → Gift of Generosity.
 - **Starlit Reindeer Barn.** Frozen stable grounds → disrupted restorative enchantments and signs of Santa's bond with the reindeer → icy paths and frozen springs → rescue and restore endangered reindeer (P06; success grants help in the guardian fight) → Crysalith → Heart of Love. The water creatures are adapted to the barn without renaming them.
 
-**NPC beats:** Eldrivar interprets inscriptions between districts. Guardians may have discoverable former identities and duties; dialogue and nonviolent options are still to be designed.
+**NPC beats:** Eldrivar interprets inscriptions between districts. Guardians have discoverable former identities and duties ([[Campaign Lore - Canon Reference]]); their restoration and nonviolent routes are in each district's events note (AE-03 to AE-07).
 **To move on:** keep a shared relic ledger (0/5). A district counts as resolved when its relic is recovered; not every creature, book or puzzle is required.
 **Exit:** the party holds all five relics.
 
@@ -85,12 +224,12 @@ Copies of district manuscripts are proposed to be found in the district as well 
 
 The Crown of Eternal Frost is primordial winter, not festive Christmas: ancient frozen stone, black ice, silver ornament, elemental inscriptions, abandoned research into realm boundaries.
 
-1. **Discovering the palace.** Follow the route revealed by the relics. The heroes are not escaping; under the recommended design the palace lies inside the binding.
+1. **Discovering the palace.** Follow the route revealed by the relics. The heroes are not escaping; the palace lies inside the binding (established).
 2. **Entrance courtyard.** Ancient wards and hostile primordial creatures (existing creature designs may be reused).
 3. **Elemental chambers (P10).** Five chambers, each with an obstacle or ward solvable by combat, research, environment or relic powers — the last chance to use the relics before losing them.
 4. **Forbidden research vault (P11).** Possible finds: [[The Grimoire of Eternal Frost]], [[The Book of Shattered Bonds]], [[The Ashen Covenant]], [[The Realm Beyond the Veil]], [[The Anatomy of a Curse]]. General principles only; nothing states that Santa is already cursed.
 5. **Confronting Morvanna.** Allow dialogue: her role in founding Christmas, her resentment at being forgotten. She may admit the banishment but never explains what will happen when Santa returns.
-6. **Battle (P12).** Primordial winter magic, battlefield control, unstable frozen terrain, wards, phases reflecting her growing desperation. Stat block still to write.
+6. **Battle (P12).** Primordial winter magic, battlefield control, unstable frozen terrain, wards, phases reflecting her growing desperation. Stats: [[Morvanna - Stat Block]] (MON-22).
 7. **Final words (established).** "You believe you have saved Christmas? … Let him show you what Christmas has become." She dissolves into black ashes; the heroes collect them. The ashes carry her curse; nobody knows.
 
 **NPC beats:** Eldrivar stays at the Sanctum and does not join as an extra caster.
@@ -114,7 +253,7 @@ The Crown of Eternal Frost is primordial winter, not festive Christmas: ancient 
 **Purpose:** the true final battle, where everything learned pays off. **Battlefield:** the Sanctum — where the campaign began.
 
 1. **The Forsaken Claus.** The heroes recognise their own relics in his hands.
-2. **Corrupted powers.** Star of Despair (fear, psychic), Bell of Sorrow (sound, action disruption), Lantern of Wrath (destructive fire), Chains of Greed (restraint, resource theft), Heart of Hatred (cold, emotional corruption). Numbers in [[The Forsaken Claus - Stat Block]] (pending).
+2. **Corrupted powers.** Star of Despair (fear, psychic), Bell of Sorrow (sound, action disruption), Lantern of Wrath (destructive fire), Chains of Greed (restraint, resource theft), Heart of Hatred (cold, emotional corruption). Numbers in [[The Forsaken Claus - Stat Block]] (MON-21).
 3. **Applying knowledge (P13).** Each weapon has a counter drawn from its original virtue: reinforce hope; restore harmony to break the sorrowful resonance; turn wrath back into protective warmth; break possessive enchantments through cooperation and sharing; restore protective bonds. Characters without mastery still have meaningful ways to help.
 4. **Understanding the curse.** Santa's behaviour is an enchantment, not his nature. Options: defeat, cleanse, or contain for later banishment.
 5. **Weapons as objectives (P14).** Damage Santa, suppress a weapon, or purify its resonance; each countered weapon reduces its contribution. No automatic extra actions, mandatory sacrifice or one-roll victory.

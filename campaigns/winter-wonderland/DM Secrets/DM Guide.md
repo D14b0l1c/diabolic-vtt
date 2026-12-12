@@ -23,11 +23,13 @@ Use [[Village and Battle Maps]], [[Library Catalog]], [[District Creature Roster
 
 ## 03 — Session Zero and Party Setup
 
-Characters may originate in any realm; race, class and background do not restrict access to manuscript learning. Agree on permitted 2014 options, starting level, equipment, party size, multiclassing and advancement before creating sheets. No fixed starting level or party-size range is established for this campaign. Do not import Halloween's starting level, clock or advancement rules.
+Characters may originate in any realm; race, class and background do not restrict access to manuscript learning. Agree on permitted 2014 options, starting level, equipment, party size, multiclassing and advancement before creating sheets. The default is a party of three to five heroes starting at level 1, with six starting-level presets in [[Campaign Chapters]] (ADV14, ADV18). Do not import Halloween's starting level, clock or advancement rules.
 
 Discuss dark fantasy, fear, manipulation, holiday themes and boundaries; agree on a way to pause or adjust scenes. Ask players why their adventurers would cooperate and what they hope to achieve. Verify ability modifiers, HP, AC, proficiencies, attacks, spell slots and inventory. Introduce the knowledge system as an additional path, not a replacement for class progression. Record approved draft balance limits before play.
 
 ## 04 — Campaign Structure and Progression
+
+> Adventure running procedures (ADV01–ADV40, owner-approved planning recommendation 2026-12-12): route, required and optional content, advancement and presets in [[Campaign Chapters]]; Session Zero in [[Chapter I - The Last Christmas Wish]]; chapter running cards, session procedures, essential-clue sources, Eldrivar fallbacks, read-aloud register and the running record in [[Chapters II-VIII - DM Outline]]; the pre-Rite checklist in [[Final Chapters - DM Procedure]]. Where this guide differs, those notes win.
 
 Follow the eight chapters in [[Campaign Chapters]] rather than the earlier five-act outline:
 
@@ -40,7 +42,7 @@ Follow the eight chapters in [[Campaign Chapters]] rather than the earlier five-
 7. A Not So Silent Night — reveal the true final encounter.
 8. The Fate of Christmas — resolve the outcome.
 
-The proposed exploration structure permits district choice rather than a prescribed sequence. Track relic recovery, individual research progress, revealed clues, completed encounters and the party's current objective separately. Do not require a successful optional research roll for an essential plot clue. There is no approved Halloween-style deadline, expedition counter or mandatory numerical advancement schedule here.
+The established exploration structure permits district choice rather than a prescribed sequence. Track relic recovery, individual research progress, revealed clues, completed encounters and the party's current objective separately. Do not require a successful optional research roll for an essential plot clue. There is no approved Halloween-style deadline, expedition counter or mandatory numerical advancement schedule here.
 
 ## 05 — Running a Session
 

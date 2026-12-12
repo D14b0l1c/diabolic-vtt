@@ -2,6 +2,16 @@
 
 > Established (owner-approved planning recommendation 2026-12-12, LR01, LR16). The Head Elf is [[Eldrivar]]; the summoning substitutes his own reserves for the missing sacred vessels and permanently spends his realmwalking-scale magic. Canon: [[Campaign Lore - Canon Reference]].
 
+## Session Zero (ADV21, owner-approved planning recommendation 2026-12-12)
+
+Before the opening scene the DM settles: the campaign's tone and Christmas-horror themes; character creation and permitted options; the starting-level preset and party size ([[Campaign Chapters]]); the heroes' relationships and reasons to cooperate; how much exploration, research and environmental interaction matter; the homebrew knowledge and relic systems; ordinary death and retreat expectations ([[Rest, Death and Defeat]]); each player's comfort with isolation, emotional manipulation and horror, with a way to pause or adjust a scene; and session length and scheduling. Players should know combat matters but is never the only way through. Never reveal Morvanna's hidden plan, the corrupted weapon forms or the true final boss.
+
+## Opening sequence (ADV06)
+
+Summoning into the Sanctum (keep the read-aloud below) → each hero describes their appearance and first reaction → Eldrivar introduces himself and Nicholas's disappearance → the heroes establish how they relate and why they cooperate → Eldrivar sets the five relic objectives → the party prepares. Area events AE-02-01 to AE-02-05. Optional: Solstice, questions, equipment, history, an eligible rest. Being summoned grants no level. Done when the heroes understand the mission and choose to investigate; continue with AE-01-01. Running card: [[Chapters II-VIII - DM Outline]].
+
+## Background
+
 Chapter I — The Last Christmas Wish
 
 The Head Elf, the oldest and most powerful elf in the North Pole, has served Santa for centuries. With Santa's mysterious disappearance, the magic that sustains Winter Wonderland is slowly fading.

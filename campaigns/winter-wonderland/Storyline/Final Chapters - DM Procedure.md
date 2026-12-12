@@ -67,6 +67,21 @@ After Morvanna, Eldrivar offers a safe place to rest, with no deadline. The part
 
 **Scaling** uses the MON-21 formulas (55 + 12L / 65 + 14L / 75 + 16L), locked when Santa's initiative is rolled, not when the first relic is placed. Eldrivar, Solstice and summoned companions don't count; an unconscious hero who is still a real party member does. Party sizes outside 3–5 go to the audit.
 
+**Pre-Rite checklist (ADV37, owner-approved planning recommendation 2026-12-12).** Records the established requirements and the DM's preparation; it adds no magical gate.
+
+- Morvanna resolved
+- Her unique ashes recovered
+- All five relics accounted for
+- Party back in the Sanctum
+- An eligible recovery opportunity offered
+- Each hero's actual resources recorded
+- Eldrivar's condition and trust recorded
+- Ritual components placed correctly
+- Hero and NPC positions recorded
+- The party explicitly authorizes activation
+
+An injured or unrested party may knowingly authorize the Rite. Encounter scale locks at initiative, not when preparation starts. If Eldrivar is unavailable, the Codex and the Sanctum's ceremonial inscriptions direct the Rite ([[Chapters II-VIII - DM Outline]], ADV34). Milestones for these chapters follow [[Campaign Chapters]] (ADV15–ADV17): Morvanna and her ashes, then the Forsaken Claus, then Chapter VIII.
+
 ## Chapter VI: The Rite of Five Realms
 
 The Rite reverses the banishment and nothing else. It works because the five elemental relics are present, the ashes hold the banishment link, the Sanctum provides the architecture, the one-way binding allows inbound travel, and the relics power it, not Eldrivar's spent reserves.

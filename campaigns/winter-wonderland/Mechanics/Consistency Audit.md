@@ -185,6 +185,8 @@ Typical encounter levels: Library and early districts 1–2, first guardian 2, s
 
 One level per milestone up to the normal maximum of 20. The complete boss package preset is for groups who want all six of Santa's signatures.
 
+Adopted as the adventure's advancement table and presets (ADV15–ADV20, owner-approved planning recommendation 2026-12-12); the first-milestone clarification and award timing are in [[Campaign Chapters]].
+
 ## Map readiness (M801–M803)
 
 Map requirements are mechanical dependencies: Spirit (clear celestial markers, reachable braziers, retreat paths), Air (draft anchors, bell structures, flight space, harmony controls), Fire (vent controls, hearth routes, temporary hazard footprints), Earth (disguise spots, machine access, distribution controls), Water (passable icy routes, basin controls, room for companions), the Crown (barriers, whiteout footprints, transposition destinations), the Sanctum (the interactive pentacle and ritual controls). Shared standard: 5-ft. squares; every required control individually identified and ground-accessible unless approved otherwise; no required flight, swimming or special tools; temporary hazards with defined footprints and expiry, separate from permanent architecture; at least one usable retreat route; normal light and cover; essential counter information always discoverable; decorative effects never deal damage unless defined. Arena sizes in the boss notes are candidates, not coordinates.

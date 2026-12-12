@@ -10,6 +10,8 @@ type: location-dashboard
 ![[Sanctum of the First Star]]
 Map status: [[Map index]].
 
+**Ceremonial inscriptions (ADV34, owner-approved planning recommendation 2026-12-12).** The Sanctum's ritual architecture carries the essential instructions for the Rite, weapon purification at the pentacle, the binding restoration and the return, so progress never depends on Eldrivar being available. Written guidance only; the heroes still perform every step. Running reference: [[Chapters II-VIII - DM Outline]].
+
 ## Sanctum NPCs
 ![[Eldrivar - NPC]]
 ![[Solstice - NPC]]
