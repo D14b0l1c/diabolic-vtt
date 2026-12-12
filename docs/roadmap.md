@@ -187,7 +187,7 @@ Simple enough for an elementary-school player to use alone.
 - [x] Verify terrain, obstacles and environmental hazards.
 - [x] Verify hero arrival locations.
 - [x] Verify individual hero visibility and exploration.
-- [ ] Verify room-specific environmental interactions.
+- [x] Verify room-specific environmental interactions.
 - [x] Complete the Fifth Toll visual transition.
 - [ ] Complete Umbraeth's final battlefield integration.
 - [ ] Approve all 21 map configurations.
@@ -209,7 +209,7 @@ The regression suite passes with no failures. The browser check with a DM and tw
 | Terrain, obstacles, hazards | `halloween-maps` (terrain), `terrain-cost`, `hazard-prompt` | None. Browser recheck passed 2026-12-11 on the redrawn maps; the Zombie Graveyard's pit edge also marks the stair square beside it (minor, open) |
 | Hero arrival | `halloween-maps` (arrival), `arrival-rows`, `campaign-play-through` | None. Browser recheck passed 2026-12-11 on the redrawn maps |
 | Each hero's view and exploration | `sight-broadcast`, `exploration-persist`, `split-party` | None. Browser recheck passed 2026-12-11 on the redrawn maps |
-| Room interactions | `campaign-content` (room checks), `room-light-controls` | Browser check passed 2026-12-10 on the earlier map; recheck on the redrawn map |
+| Room interactions | `campaign-content` (room checks), `room-light-controls` | None. Browser recheck passed 2026-12-11 on the redrawn maps |
 | The Fifth Toll | `halloween-finale`, `campaign-ledger`, `campaign-ledger-panel` | None. Browser check passed 2026-12-10 |
 | Umbraeth's battlefield | `halloween-villain`, `halloween-finale` | Browser check passed 2026-12-10 on the earlier map; recheck on the redrawn map |
 | All 21 configurations approved | The items above | The earlier configurations were approved 2026-12-10 (see the decisions in the results); the redrawn ones await approval |
