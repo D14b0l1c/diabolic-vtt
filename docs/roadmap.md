@@ -192,11 +192,11 @@ Simple enough for an elementary-school player to use alone.
 - [ ] Complete Umbraeth's final battlefield integration.
 - [ ] Approve all 21 map configurations.
 
-Historical acceptance: all 21 original Halloween map configurations passed automated and multiplayer browser verification on 2026-12-10 (recorded in `50e4f64` on `dev/vtt-halloween-integration`, merged to main in `83f2886`). All 21 maps were then redrawn and set up again on 2026-12-10 and 2026-12-11. The automated room-setup tests pass, but the revised configurations await multiplayer browser revalidation, so the map-dependent items above are open again; each is ticked again when its recheck passes. The original acceptance record is preserved. (Owner approved recommendation, 2026-12-11.)
+Historical acceptance: all 21 original Halloween map configurations passed automated and multiplayer browser verification on 2026-12-10 (recorded in `50e4f64` on `dev/vtt-halloween-integration`, merged to main in `83f2886`). All 21 maps were then redrawn and set up again on 2026-12-10 and 2026-12-11. The automated room-setup tests pass, but the revised configurations await multiplayer browser revalidation, so the map-dependent items above are open again; each is ticked again when its recheck passes. The original acceptance record is preserved. (Owner approved recommendation, 2026-12-11.) The recheck on the redrawn maps ran on 2026-12-11 and is recorded in [halloween-expanded-acceptance-results.md](halloween-expanded-acceptance-results.md); the items are ticked again one by one as their recheck passed.
 
 ### Phase 5 automated evidence
 
-The regression suite passes with no failures. The browser check with a DM and two players on the shipped campaign is recorded in [halloween-acceptance-results.md](halloween-acceptance-results.md), with the steps in [halloween-test-plan.md](halloween-test-plan.md). It was run on the earlier maps (merged in `83f2886`); "Browser check passed" below refers to that run, and the redrawn maps still need it.
+The regression suite passes with no failures. The browser check with a DM and two players on the shipped campaign is recorded in [halloween-acceptance-results.md](halloween-acceptance-results.md), with the steps in [halloween-test-plan.md](halloween-test-plan.md). It was run on the earlier maps (merged in `83f2886`); "Browser check passed 2026-12-10" below refers to that run; the recheck of the redrawn maps on 2026-12-11 is in [halloween-expanded-acceptance-results.md](halloween-expanded-acceptance-results.md).
 
 | Item | Automated evidence | Still open |
 | --- | --- | --- |
