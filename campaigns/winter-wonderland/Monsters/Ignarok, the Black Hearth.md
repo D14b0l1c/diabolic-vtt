@@ -56,7 +56,7 @@ Encounter lock and party size as for Astravex (Eldrivar and Solstice never count
 
 ### Basic attacks
 
-- **Hearthforged Strike.** Melee weapon attack (magical), reach 10 ft.: bludgeoning plus fixed fire. 1d6 + 2 (L1–4, one attack), 1d8 + 3 (L5–10, two), 2d6 + 4 (L11–16, two), 2d8 + 5 (L17–20, three), the standard guardian progression. Restoring the **Furnace Intake** removes the fixed fire. No push, prone, burning or heated squares. His opportunity attack is one Hearthforged Strike.
+- **Hearthforged Strike.** Melee weapon attack (magical), reach 10 ft.: bludgeoning plus fixed fire. 1d6 + 2 (L1–4, one attack), 1d8 + 3 (L5–10, two), 2d6 + 4 (L11–16, two), 2d8 + 5 (L17–20, three), guardian damage Profile A (dice plus fixed fire). Restoring the **Furnace Intake** removes the fixed fire. No push, prone, burning or heated squares. His opportunity attack is one Hearthforged Strike.
 - **Cinder Hurl.** Ranged spell attack (not a spell), 60 ft., fire 1d6, 1d8, 2d6, 2d8 by the same bands; one per action, never in Multiattack, no marks or charges. Lost when the **Furnace Intake** is restored.
 - **Multiattack (L5+).** The listed number of Hearthforged Strikes; Cinder Hurl and signatures can't replace them.
 

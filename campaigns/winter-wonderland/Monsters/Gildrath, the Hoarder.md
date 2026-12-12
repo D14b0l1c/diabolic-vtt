@@ -57,7 +57,7 @@ Encounter lock and party size as for Astravex (Eldrivar and Solstice never count
 
 ### Basic attacks
 
-- **Scepter of Dominion.** Melee weapon attack (magical), reach 10 ft.: bludgeoning plus fixed force. 1d6 + 2 (L1–4, one attack), 1d8 + 3 (L5–10, two), 2d6 + 4 (L11–16, two), 2d8 + 5 (L17–20, three), the standard guardian progression. Restoring the **Treasury Reservoir** removes the fixed force. No confiscation, suppression, slowing or conditions. His opportunity attack is one Scepter of Dominion.
+- **Scepter of Dominion.** Melee weapon attack (magical), reach 10 ft.: bludgeoning plus fixed force. 1d6 + 2 (L1–4, one attack), 1d8 + 3 (L5–10, two), 2d6 + 4 (L11–16, two), 2d8 + 5 (L17–20, three), guardian damage Profile B (dice plus modifier, plus the fixed elemental). Restoring the **Treasury Reservoir** removes the fixed force. No confiscation, suppression, slowing or conditions. His opportunity attack is one Scepter of Dominion.
 - **Golden Judgment.** Ranged spell attack (not a spell), 60 ft., force 1d6, 1d8, 2d6, 2d8 by the same bands; one per action, never in Multiattack. Lost when the **Treasury Reservoir** is restored.
 - **Multiattack (L5+).** The listed number of Scepter of Dominion attacks; Golden Judgment and signatures can't replace them.
 

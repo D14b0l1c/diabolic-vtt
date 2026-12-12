@@ -59,7 +59,7 @@ Encounter lock and party size as for Astravex ([[Eldrivar]] and Solstice never c
 
 ### Basic attacks
 
-- **Heartfrost Scepter.** Melee weapon attack (magical), reach 10 ft.: bludgeoning plus fixed cold. 1d6 + 2 (L1–4, one attack), 1d8 + 3 (L5–10, two), 2d6 + 4 (L11–16, two), 2d8 + 5 (L17–20, three), the standard guardian progression. Restoring the **Restorative Wellspring** removes the fixed cold. No slowing, healing interference or relationship effect. Her opportunity attack is one Heartfrost Scepter.
+- **Heartfrost Scepter.** Melee weapon attack (magical), reach 10 ft.: bludgeoning plus fixed cold. 1d6 + 2 (L1–4, one attack), 1d8 + 3 (L5–10, two), 2d6 + 4 (L11–16, two), 2d8 + 5 (L17–20, three), guardian damage Profile B (dice plus modifier, plus the fixed elemental). Restoring the **Restorative Wellspring** removes the fixed cold. No slowing, healing interference or relationship effect. Her opportunity attack is one Heartfrost Scepter.
 - **Winter's Tear.** Ranged spell attack (not a spell), 60 ft., cold 1d6, 1d8, 2d6, 2d8 by the same bands; one per action, never in Multiattack. Lost when the **Restorative Wellspring** is restored.
 - **Multiattack (L5+).** The listed number of Heartfrost Scepter attacks; Winter's Tear and signatures can't replace them.
 

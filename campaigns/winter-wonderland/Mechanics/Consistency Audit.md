@@ -26,12 +26,13 @@ Mechanical consistency audit of the 22 hostile profiles, the final chapters and 
 | F013 | Replacement parties | Medium | Original encounter lock kept (M761, M787) |
 | F014 | Transformed relics | Medium | Unavailable relics don't recharge (M778) |
 | F015 | [[Wraith of Despair - Powers]] | Low | Resolution-order wording clarified to match the worked examples (M853) |
+| F016 | Guardian melee damage | Medium | The audit generalized Profile B to every guardian; two profiles recorded, no combat change (M867) |
 
 F011–F014 were open design requirements rather than contradictions between two current values.
 
 ## Guardian melee modifiers (F001, F002)
 
-The shared guardian progression is authoritative: 1d6 + 2 (L1–4, one attack), 1d8 + 3 (5–10, two), 2d6 + 4 (11–16, two), 2d8 + 5 (17–20, three), plus fixed elemental 2 / 3 / 4 / 5. Gildrath's and Crysalith's main attack definitions and level tables were already right; only the derivative cards and balance lines dropped the primary modifier.
+Guardians share the attack counts, primary dice and fixed elemental bonus (1d6 / 1d8 / 2d6 / 2d8 with 2 / 3 / 4 / 5 fixed elemental; one, two, two and three attacks), in two damage profiles (F016, M867). **Profile A** ([[Astravex, the Hope Eater]], [[Vaeloria, the Silent Song]], [[Ignarok, the Black Hearth]]): primary dice plus fixed elemental, all-hit 5.5 / 15 / 22 / 42. **Profile B** ([[Gildrath, the Hoarder]], [[Crysalith, the Heartless]]): primary dice plus a primary modifier (2 / 3 / 4 / 5) plus fixed elemental, all-hit 7.5 / 21 / 30 / 57. Gildrath's and Crysalith's main attack definitions and level tables were already right; only the derivative cards and balance lines dropped the primary modifier. The table below is Profile B.
 
 | | Old (incomplete) | Corrected | After the offensive restoration |
 |---|---|---|---|
@@ -40,13 +41,13 @@ The shared guardian progression is authoritative: 1d6 + 2 (L1–4, one attack), 
 | L11–16 | 22 | 30 | 22 |
 | L17–20 | 42 | 57 | 42 |
 
-The restoration (Gildrath's Treasury Reservoir, Crysalith's Restorative Wellspring) removes only the fixed elemental part, about 26% at L20 ((57 − 42) / 57), not 36%. Crysalith's level 1 expected damage against AC 14 is about 4.7 (7.5 on a hit), not 3.48. HP, AC, accuracy, signatures and restoration are unchanged.
+The restoration (Gildrath's Treasury Reservoir, Crysalith's Restorative Wellspring) removes only the fixed elemental part (a primary modifier, where a profile has one, stays), about 26% at L20 ((57 − 42) / 57), not 36%. Crysalith's level 1 expected damage against AC 14 is about 4.7 (7.5 on a hit), not 3.48. HP, AC, accuracy, signatures and restoration are unchanged.
 
 ## Principal boss melee hierarchy (F003)
 
-With the shared bands, all-hit melee for the guardians and Morvanna was 7.5 / 21 / 30 / 57 by band against Santa's 8.5 / 19 / 24 / 41: about 28% less for the true final boss at L17–20. Expected damage (natural 20 critical, dice doubled only; targets AC 14 / 16 / 18 / 20 at L1 / 5 / 11 / 20) showed his +1 accuracy closing the gap at L5 (12.33 vs 12.00) but not above (15.58 vs 17.20 at L11, 28.56 vs 35.55 at L20).
+With the higher (Profile B) guardian bands, all-hit melee for Gildrath, Crysalith and, as then compared, Morvanna was 7.5 / 21 / 30 / 57 by band against Santa's 8.5 / 19 / 24 / 41: about 28% less for the true final boss at L17–20. Expected damage (natural 20 critical, dice doubled only; targets AC 14 / 16 / 18 / 20 at L1 / 5 / 11 / 20) showed his +1 accuracy closing the gap at L5 (12.33 vs 12.00) but not above (15.58 vs 17.20 at L11, 28.56 vs 35.55 at L20).
 
-**Decision (M749–M751):** keep the guardian and Morvanna bands; raise only the part of Santa's Chain Strike that the Chains of Greed sustain. The extra damage lives in the Earth weapon, so purifying Earth is worth more; levels 1–4 don't change.
+**Decision (M749–M751):** keep the guardian and Morvanna bands (Profile A guardians hit for 5.5 / 15 / 22 / 42, below Santa at every band; Morvanna's own definition is checked in her validation); raise only the part of Santa's Chain Strike that the Chains of Greed sustain. The extra damage lives in the Earth weapon, so purifying Earth is worth more; levels 1–4 don't change.
 
 | Level | Earth empowered | Earth neutralized | Fire (from L5) | All-hit empowered | Earth purified | Earth and Fire purified |
 |---|---|---|---|---|---|---|
@@ -89,7 +90,7 @@ The encounter lock at initiative holds through unconsciousness, death, retreat, 
 
 ## Damage, conditions and action economy (M763–M773)
 
-- **Bands:** regular 1d6 + 1 (one attack) / 1d8 + 2 (two) / 2d6 + 3 (two) / 2d8 + 4 (two); guardian as above, plus fixed elemental damage.
+- **Bands:** regular 1d6 + 1 (one attack) / 1d8 + 2 (two) / 2d6 + 3 (two) / 2d8 + 4 (two); guardian Profile A or B as above (M867).
 - **Criticals:** double the attack's damage dice (including extra dice that are legally part of that attack); never fixed modifiers, fixed elemental damage, separate delayed save damage (such as the Ember Imp's ignition), environmental HP loss or a separate legendary attack.
 - **Saves:** halve each creature's damage rounded down (a 2d6 save averages 3.25 on a success, not 3.5) and apply resistances per damage type; the Fivefold Curse resolves each element separately. Expected damage always separates normal hits, criticals and misses. All balance sections use this method.
 - **Signature records:** every power states activation, minimum level, phase, targets, save or attack, damage, area, duration, uses, concentration, counter, permanent disable, cancellation, stacking and persistence after withdrawal. Cancellation stays source-specific: concentration effects end with concentration; pending effects needing a conscious source cancel if it's incapacitated at resolution; independent active effects run to their stated end; resolved damage stays; completed objectives are never reversed. Every one of the 22 signature packages still needs a line-by-line check against this record.
@@ -315,6 +316,8 @@ The Monsters group closes only when: 22 profiles reviewed; 22 signature packages
 - **M865 MON-15** (owner-approved planning recommendation 2026-12-12). Avarice Golem passes M808 and M816: attacks every round, attack bonus governs, poison immunity no multiplier, equipment denial is an M849 measurement; schedule Calculated in [[Avarice Golem]]. No changes, no finding.
 
 - **M866 MON-16** (owner-approved planning recommendation 2026-12-12). Gildrath passes M808 and M816. His intact strike includes the modifier and the fixed force (F001), DPR 7.5 / 21 / 33.5 / 61.5 with Golden Scepter; Hoardbound Treasury is a separate defensive scenario weighed with the attack action it costs. All 60 variants Calculated in [[Gildrath, the Hoarder]]. M836 regression of the earlier guardians' strike components ordered (see M867).
+
+- **M867 F016, guardian melee profiles** (owner-approved planning recommendation 2026-12-12). The M836 regression found that the audit's guardian melee section generalized the modifier-inclusive damage to all guardians, while Astravex, Vaeloria and Ignarok are written as dice plus fixed elemental. Each guardian keeps its written strike: Profile A (dice + fixed elemental, 5.5 / 15 / 22 / 42) for Astravex, Vaeloria and Ignarok; Profile B (dice + modifier + fixed elemental, 7.5 / 21 / 30 / 57) for Gildrath and Crysalith. Restoration removes only the fixed elemental part. The M854, M858 and M862 schedules stand; Gildrath uses the M866 schedule; Crysalith is calculated with Profile B. No combat statistic changes; the higher profile is checked in M847–M849. Next finding F017.
 
 ### Status
 
