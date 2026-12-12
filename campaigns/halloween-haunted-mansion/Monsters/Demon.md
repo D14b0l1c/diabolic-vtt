@@ -13,7 +13,7 @@ cr: 12
 creature: "Large Fiend (Demon), Chaotic Evil"
 ac: 12
 hp: 26
-lair: "[[09 Demon Inferno Pit]]"
+lair: "[[11 Demon Inferno Pit]]"
 essence:
   - "Essence of Annihilation"
 image: "[[Demon.webp]]"
@@ -27,7 +27,7 @@ max_level: 20
 
 ![[Demon.webp|320]]  ![[Demon token.png|120]]
 
-**Lair:** [[09 Demon Inferno Pit]] · **Drops:** Essence of Annihilation (see [[Essence]])
+**Lair:** [[11 Demon Inferno Pit]] · **Drops:** Essence of Annihilation (see [[Essence]])
 
 
 *Large Fiend (Demon), Chaotic Evil*

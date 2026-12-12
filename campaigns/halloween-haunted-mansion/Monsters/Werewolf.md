@@ -16,7 +16,7 @@ ac: 12
 creature: "Medium Humanoid (Human, Shapechanger), Chaotic Evil"
 hp: 25
 speed: "30 ft. (40 ft. in wolf form)"
-lair: "[[02 Werewolf Hunting Grounds]]"
+lair: "[[03 Werewolf Hunting Grounds]]"
 essence:
   - "Essence of Frenzy"
 image: "[[Werewolf.webp]]"
@@ -26,7 +26,7 @@ audience: dm
 
 ![[Werewolf.webp|320]]  ![[Werewolf token.png|120]]
 
-**Lair:** [[02 Werewolf Hunting Grounds]] · **Drops:** Essence of Frenzy (see [[Essence]])
+**Lair:** [[03 Werewolf Hunting Grounds]] · **Drops:** Essence of Frenzy (see [[Essence]])
 
 *Medium Humanoid (Human, Shapechanger), Chaotic Evil*
 

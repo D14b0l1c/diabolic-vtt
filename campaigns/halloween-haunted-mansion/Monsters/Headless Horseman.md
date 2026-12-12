@@ -14,7 +14,7 @@ creature: "Large Undead, Lawful Evil"
 ac: 13
 hp: 26
 speed: "40 ft."
-lair: "[[11 Headless Horseman Haunted Stable]]"
+lair: "[[10 Headless Horseman Haunted Stable]]"
 essence:
   - "Essence of Despair"
 image: "[[Headless Horseman.webp]]"
@@ -27,7 +27,7 @@ max_level: 20
 
 ![[Headless Horseman.webp|320]]  ![[Headless Horseman token.png|120]]
 
-**Lair:** [[11 Headless Horseman Haunted Stable]] · **Drops:** Essence of Despair (see [[Essence]])
+**Lair:** [[10 Headless Horseman Haunted Stable]] · **Drops:** Essence of Despair (see [[Essence]])
 
 
 *Large Undead, Lawful Evil*

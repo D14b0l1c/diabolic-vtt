@@ -14,7 +14,7 @@ creature: "Small Monstrosity, Neutral Evil"
 ac: 14
 hp: 12
 speed: "40 ft., climb 30 ft."
-lair: "[[17 Black Cat Library]]"
+lair: "[[18 Black Cat Library]]"
 essence:
   - "Essence of Mischief"
 image: "[[Black Cat.webp]]"
@@ -27,7 +27,7 @@ max_level: 20
 
 ![[Black Cat.webp|320]]  ![[Black Cat token.png|120]]
 
-**Lair:** [[17 Black Cat Library]] · **Drops:** Essence of Mischief (see [[Essence]])
+**Lair:** [[18 Black Cat Library]] · **Drops:** Essence of Mischief (see [[Essence]])
 
 
 *Small Monstrosity, Neutral Evil*

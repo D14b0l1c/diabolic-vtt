@@ -16,7 +16,7 @@ creature: "Medium Undead, Chaotic Evil"
 ac: 12
 hp: 25
 speed: "0 ft., fly 40 ft. (hover)"
-lair: "[[12 Banshee Phantom Courtyard]]"
+lair: "[[01 Banshee Phantom Courtyard]]"
 essence:
   - "Essence of Dread"
 image: "[[Banshee.webp]]"
@@ -26,7 +26,7 @@ audience: dm
 
 ![[Banshee.webp|320]]  ![[Banshee token.png|120]]
 
-**Lair:** [[12 Banshee Phantom Courtyard]] · **Drops:** Essence of Dread (see [[Essence]])
+**Lair:** [[01 Banshee Phantom Courtyard]] · **Drops:** Essence of Dread (see [[Essence]])
 
 *Medium Undead, Chaotic Evil*
 

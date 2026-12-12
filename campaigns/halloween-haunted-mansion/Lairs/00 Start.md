@@ -217,7 +217,7 @@ This is a one-time party-wide discovery, separate from the mandatory opening D4 
 | Tries to swap, reroll or change plan after rolling | Trust −1; enforce original result; no short rest after that lair. |
 | Undecided after one real-time minute | Alistair rolls for everyone as one team. |
 
-5. Roll the Devil's Die (1d20) for each committed group. Record each result in the ten-round expedition ledger. Roll one D4 monster quantity per committed group. Open the lair identified by [[Monster-List]], not the filename prefix. No swapping, rerolls or backing out.
+5. Roll the Devil's Die (1d20) for each committed group. Record each result in the ten-round expedition ledger. Roll one D4 monster quantity per committed group. Open the lair identified by [[Monster-List]]; its filename number is the same as the die result. No swapping, rerolls or backing out.
 6. Open the appropriate lair note and create a Lair Run note. Build each monster using the highest active hero level locked for the expedition (excluding NPCs), H = ceil(L/2), D4 quantity, level-gated profile, twist and trap DC from [[Lair Scaling]]. No group-size HP adjustment.
 7. For same-number simultaneous rolls, sum each group's D4 monster quantity and merge identical twist effects; award an Essence per roll; release ordered clues only as new unique bottled types advance progress. For repeat visits use the repeat rules in [[Storyline]]. For different split lairs, alternate every 15–20 minutes on cliffhangers.
 

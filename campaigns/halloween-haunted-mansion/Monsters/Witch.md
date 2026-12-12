@@ -16,7 +16,7 @@ creature: "Medium Humanoid (Spellcaster), Chaotic Evil"
 ac: 11
 hp: 18
 speed: "30 ft."
-lair: "[[05 Witch Ritual Chamber]]"
+lair: "[[07 Witch Ritual Chamber]]"
 essence:
   - "Essence of Witchcraft"
 image: "[[Witch.webp]]"
@@ -26,7 +26,7 @@ audience: dm
 
 ![[Witch.webp|320]]  ![[Witch token.png|120]]
 
-**Lair:** [[05 Witch Ritual Chamber]] · **Drops:** Essence of Witchcraft (see [[Essence]])
+**Lair:** [[07 Witch Ritual Chamber]] · **Drops:** Essence of Witchcraft (see [[Essence]])
 
 *Medium Humanoid (Spellcaster), Chaotic Evil*
 

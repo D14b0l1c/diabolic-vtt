@@ -16,7 +16,7 @@ creature: "Medium Undead (Shapechanger), Neutral Evil"
 ac: 12
 hp: 25
 speed: "30 ft."
-lair: "[[01 Vampire Lair]]"
+lair: "[[02 Vampire Lair]]"
 essence:
   - "Essence of Corruption"
 image: "[[Vampire.webp]]"
@@ -26,7 +26,7 @@ audience: dm
 
 ![[Vampire.webp|320]]  ![[Vampire token.png|120]]
 
-**Lair:** [[01 Vampire Lair]] · **Drops:** Essence of Corruption (see [[Essence]])
+**Lair:** [[02 Vampire Lair]] · **Drops:** Essence of Corruption (see [[Essence]])
 
 *Medium Undead (Shapechanger), Neutral Evil*
 

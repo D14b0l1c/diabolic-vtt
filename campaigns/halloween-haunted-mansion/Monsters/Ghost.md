@@ -16,7 +16,7 @@ creature: "Medium Undead, Neutral Evil"
 ac: 13
 hp: 20
 speed: "fly 40 ft. (hover)"
-lair: "[[03 Ghost Haunting Chamber]]"
+lair: "[[06 Ghost Haunting Chamber]]"
 essence:
   - "Essence of Terror"
 image: "[[Ghost.webp]]"
@@ -26,7 +26,7 @@ audience: dm
 
 ![[Ghost.webp|320]]  ![[Ghost token.png|120]]
 
-**Lair:** [[03 Ghost Haunting Chamber]] · **Drops:** Essence of Terror (see [[Essence]])
+**Lair:** [[06 Ghost Haunting Chamber]] · **Drops:** Essence of Terror (see [[Essence]])
 
 *Medium Undead, Neutral Evil*
 

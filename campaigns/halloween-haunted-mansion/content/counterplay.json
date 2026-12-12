@@ -2,7 +2,7 @@
   "version": 1,
   "about": "The DM's counterplay checklist for the lairs with counted steps (Diabolic VTT engine/lair-counterplay.js). It tracks progress only; the DM applies what completing it does, from the lair notes.",
   "lairs": {
-    "07 Skeleton Bone Crypt": {
+    "12 Skeleton Bone Crypt": {
       "title": "The Nameless Choir",
       "steps": [
         {
@@ -28,7 +28,7 @@
       "noun": "nameplates matched",
       "done": "The Skull Choir twist falls silent and twist Reassembly is prevented, a pending one included. Skeletons are not defeated; ordinary attacks, the L13 Skull Choir action and the L14 Reassemble trait remain."
     },
-    "09 Demon Inferno Pit": {
+    "11 Demon Inferno Pit": {
       "title": "Seal the Furnace",
       "steps": [
         {
@@ -54,7 +54,7 @@
       "noun": "seals disabled",
       "done": "Fiery Aura and Lava Surge are suppressed for the encounter, a pending surge included. Lava, other fire attacks, Hellfire Eruption and ordinary attacks remain."
     },
-    "10 Frankenstein Lab": {
+    "13 Frankenstein Lab": {
       "title": "Complete the Circuit",
       "steps": [
         {
@@ -80,7 +80,7 @@
       "noun": "switches grounded",
       "done": "Lightning Absorption, Electric Surge and the coil hazards, a pending Power Surge or Overloaded Coil included, are disabled for the encounter. Stitched Regeneration is not suppressed."
     },
-    "11 Headless Horseman Haunted Stable": {
+    "10 Headless Horseman Haunted Stable": {
       "title": "The Lost Bridle",
       "steps": [
         {
@@ -116,7 +116,7 @@
       "noun": "steps done",
       "done": "All riders lose mounted movement until the end of their next turns. Once per encounter."
     },
-    "13 Ghoul Cold Storage": {
+    "14 Ghoul Cold Storage": {
       "title": "The Empty Feast",
       "steps": [
         {
@@ -146,7 +146,7 @@
         "spiced"
       ]
     },
-    "14 Troll Cave": {
+    "20 Troll Cave": {
       "title": "Sour Stew",
       "steps": [
         {
@@ -187,7 +187,7 @@
         "syrup"
       ]
     },
-    "19 Haunted Doll House": {
+    "09 Haunted Doll House": {
       "title": "Cut the Strings",
       "steps": [
         {
@@ -225,7 +225,7 @@
         "thread-3"
       ]
     },
-    "20 Pumpkin-Headed Monster Patch": {
+    "19 Pumpkin-Headed Monster Patch": {
       "title": "Extinguish the Harvest",
       "steps": [
         {

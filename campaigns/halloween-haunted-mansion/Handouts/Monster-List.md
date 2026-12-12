@@ -58,27 +58,27 @@ List of the 20 Monsters featured in the haunted mansion campaign:
 20. Troll
 
 ## Door roll (d20)
-Each independently declared expedition group rolls one d20, followed by one d4 for the quantity of the listed monster. Matching destinations add their d4 results; one predeclared group rolls only once regardless of size. Existing lair filenames are asset identifiers, not door numbers. Ten 30-minute expedition rounds maximum; no separate cap on individual rolls.
+Each independently declared expedition group rolls one d20, followed by one d4 for the quantity of the listed monster. Matching destinations add their d4 results; one predeclared group rolls only once regardless of size. Each lair's filename number is its door number. Ten 30-minute expedition rounds maximum; no separate cap on individual rolls.
 
 | d20 | Lair |
 |---|---|
-| 1 | [[12 Banshee Phantom Courtyard]] |
-| 2 | [[01 Vampire Lair]] |
-| 3 | [[02 Werewolf Hunting Grounds]] |
-| 4 | [[06 Mummy Cursed Tomb]] |
-| 5 | [[04 Zombie Graveyard]] |
-| 6 | [[03 Ghost Haunting Chamber]] |
-| 7 | [[05 Witch Ritual Chamber]] |
-| 8 | [[18 Grim Reaper Crossroad]] |
-| 9 | [[19 Haunted Doll House]] |
-| 10 | [[11 Headless Horseman Haunted Stable]] |
-| 11 | [[09 Demon Inferno Pit]] |
-| 12 | [[07 Skeleton Bone Crypt]] |
-| 13 | [[10 Frankenstein Lab]] |
-| 14 | [[13 Ghoul Cold Storage]] |
-| 15 | [[08 Goblin Barracks]] |
-| 16 | [[15 Scarecrow Field]] |
-| 17 | [[16 Sinister Clown Tent]] |
-| 18 | [[17 Black Cat Library]] |
-| 19 | [[20 Pumpkin-Headed Monster Patch]] |
-| 20 | [[14 Troll Cave]] |
+| 1 | [[01 Banshee Phantom Courtyard]] |
+| 2 | [[02 Vampire Lair]] |
+| 3 | [[03 Werewolf Hunting Grounds]] |
+| 4 | [[04 Mummy Cursed Tomb]] |
+| 5 | [[05 Zombie Graveyard]] |
+| 6 | [[06 Ghost Haunting Chamber]] |
+| 7 | [[07 Witch Ritual Chamber]] |
+| 8 | [[08 Grim Reaper Crossroad]] |
+| 9 | [[09 Haunted Doll House]] |
+| 10 | [[10 Headless Horseman Haunted Stable]] |
+| 11 | [[11 Demon Inferno Pit]] |
+| 12 | [[12 Skeleton Bone Crypt]] |
+| 13 | [[13 Frankenstein Lab]] |
+| 14 | [[14 Ghoul Cold Storage]] |
+| 15 | [[15 Goblin Barracks]] |
+| 16 | [[16 Scarecrow Field]] |
+| 17 | [[17 Sinister Clown Tent]] |
+| 18 | [[18 Black Cat Library]] |
+| 19 | [[19 Pumpkin-Headed Monster Patch]] |
+| 20 | [[20 Troll Cave]] |

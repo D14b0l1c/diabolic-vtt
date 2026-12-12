@@ -1,7 +1,7 @@
 {
   "version": 1,
   "rooms": {
-    "01 Vampire Lair": [
+    "02 Vampire Lair": [
       {
         "label": "Blood Waltz",
         "kind": "check",
@@ -27,7 +27,7 @@
         "failure": "H d10 necrotic"
       }
     ],
-    "02 Werewolf Hunting Grounds": [
+    "03 Werewolf Hunting Grounds": [
       {
         "label": "The Hunt: move",
         "kind": "check",
@@ -88,7 +88,7 @@
         "failure": "Not found"
       }
     ],
-    "03 Ghost Haunting Chamber": [
+    "06 Ghost Haunting Chamber": [
       {
         "label": "Hide and Seek",
         "kind": "check",
@@ -122,7 +122,7 @@
         "failure": "H d10 psychic"
       }
     ],
-    "04 Zombie Graveyard": [
+    "05 Zombie Graveyard": [
       {
         "label": "Open Graves",
         "kind": "check",
@@ -181,7 +181,7 @@
         "failure": "H d10 bludgeoning"
       }
     ],
-    "05 Witch Ritual Chamber": [
+    "07 Witch Ritual Chamber": [
       {
         "label": "Identify ingredient",
         "kind": "check",
@@ -229,7 +229,7 @@
         "failure": "H d10 acid"
       }
     ],
-    "06 Mummy Cursed Tomb": [
+    "04 Mummy Cursed Tomb": [
       {
         "label": "Decipher seal",
         "kind": "check",
@@ -276,7 +276,7 @@
         "failure": "Not recognised yet"
       }
     ],
-    "07 Skeleton Bone Crypt": [
+    "12 Skeleton Bone Crypt": [
       {
         "label": "Nameless Choir",
         "kind": "check",
@@ -301,7 +301,7 @@
         "failure": "H d10 piercing; speed 0 until end of next turn"
       }
     ],
-    "08 Goblin Barracks": [
+    "15 Goblin Barracks": [
       {
         "label": "Safe sack",
         "kind": "check",
@@ -361,7 +361,7 @@
         "failure": "H d10 bludgeoning; prone"
       }
     ],
-    "09 Demon Inferno Pit": [
+    "11 Demon Inferno Pit": [
       {
         "label": "Seal the Furnace",
         "kind": "check",
@@ -396,7 +396,7 @@
         "failure": "H d10 fire"
       }
     ],
-    "10 Frankenstein Lab": [
+    "13 Frankenstein Lab": [
       {
         "label": "Complete the Circuit",
         "kind": "check",
@@ -431,7 +431,7 @@
         "failure": "H d10 lightning; no reactions until end of next turn"
       }
     ],
-    "11 Headless Horseman Haunted Stable": [
+    "10 Headless Horseman Haunted Stable": [
       {
         "label": "Lost Bridle",
         "kind": "check",
@@ -481,7 +481,7 @@
         "failure": "H d10 bludgeoning; prone"
       }
     ],
-    "12 Banshee Phantom Courtyard": [
+    "01 Banshee Phantom Courtyard": [
       {
         "label": "Whispering lantern",
         "kind": "save",
@@ -528,7 +528,7 @@
         "failure": "H d10 psychic"
       }
     ],
-    "13 Ghoul Cold Storage": [
+    "14 Ghoul Cold Storage": [
       {
         "label": "Empty Feast",
         "kind": "check",
@@ -576,7 +576,7 @@
         "failure": "H d10 piercing; pull 5 ft to safe ground"
       }
     ],
-    "14 Troll Cave": [
+    "20 Troll Cave": [
       {
         "label": "Sour Stew",
         "kind": "check",
@@ -613,7 +613,7 @@
         "failure": "H d10 bludgeoning; prone"
       }
     ],
-    "15 Scarecrow Field": [
+    "16 Scarecrow Field": [
       {
         "label": "Lantern Trail",
         "kind": "check",
@@ -638,7 +638,7 @@
         "failure": "H d10 slashing; prone"
       }
     ],
-    "16 Sinister Clown Tent": [
+    "17 Sinister Clown Tent": [
       {
         "label": "The Last Laugh",
         "kind": "check",
@@ -675,7 +675,7 @@
         "failure": "H d10 radiant; blinded until end of next turn"
       }
     ],
-    "17 Black Cat Library": [
+    "18 Black Cat Library": [
       {
         "label": "Reverse the Omen",
         "kind": "check",
@@ -700,7 +700,7 @@
         "failure": "H d10 bludgeoning; prone"
       }
     ],
-    "18 Grim Reaper Crossroad": [
+    "08 Grim Reaper Crossroad": [
       {
         "label": "Sands of Mortality",
         "kind": "check",
@@ -737,7 +737,7 @@
         "failure": "H d10 necrotic; restrained until end of next turn"
       }
     ],
-    "19 Haunted Doll House": [
+    "09 Haunted Doll House": [
       {
         "label": "Identify threads",
         "kind": "check",
@@ -787,7 +787,7 @@
         "failure": "H d10 piercing; restrained until end of next turn"
       }
     ],
-    "20 Pumpkin-Headed Monster Patch": [
+    "19 Pumpkin-Headed Monster Patch": [
       {
         "label": "Locate roots",
         "kind": "check",

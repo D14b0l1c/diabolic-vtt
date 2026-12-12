@@ -14,7 +14,7 @@ creature: "Small Undead, Chaotic Evil"
 ac: 14
 hp: 15
 speed: "25 ft."
-lair: "[[19 Haunted Doll House]]"
+lair: "[[09 Haunted Doll House]]"
 essence:
   - "Essence of Madness"
 image: "[[Haunted Doll.webp]]"
@@ -27,7 +27,7 @@ max_level: 20
 
 ![[Haunted Doll.webp|320]]  ![[Haunted Doll token.png|120]]
 
-**Lair:** [[19 Haunted Doll House]] · **Drops:** Essence of Madness (see [[Essence]])
+**Lair:** [[09 Haunted Doll House]] · **Drops:** Essence of Madness (see [[Essence]])
 
 
 *Small Undead, Chaotic Evil*

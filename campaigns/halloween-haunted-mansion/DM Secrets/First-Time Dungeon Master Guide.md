@@ -51,7 +51,7 @@ Session one, in order (everything below is in [[00 Start]]):
 5. He hands over five empty vials: bottle an Essence with a DC 15 Wisdom save, or absorb it for a power.
 6. Candy: every hero rolls 1d4 (odd = Trick, even = Treat), then 1d20 on that table in the Player's Guide.
 7. Ask for the plan: together or split, and who rolls. Then roll the Devil's Die (in the tabletop: Expedition steps 1–3).
-8. The die gives the door. Open that lair (use the door table in [[Monster-List]], not the file number) and read its read-aloud box.
+8. The die gives the door. Open that lair (the lair whose number matches the die; the door table in [[Monster-List]] lists them) and read its read-aloud box.
 9. Run the lair: trap or puzzle, fight, then the Essence appears.
 10. Back in the hall: bottle or absorb, give the next clue and a level if it is a new bottled type, offer candy, take a short rest, move the clock 30 minutes.
 

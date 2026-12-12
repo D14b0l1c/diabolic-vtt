@@ -69,7 +69,7 @@ This is on purpose: the campaign **pushes the party to team up**. A lower-level 
 
 | How they tell him | What happens |
 |---|---|
-| Politely, or they ask his advice | **Trust +1.** After the roll, he whispers one honest hint about that lair (its trap, its weakness, or its twist). Only [[01 Vampire Lair]] has a scripted hint; for any other lair, say that lair note's **Encounter identity** line in Alistair's voice. |
+| Politely, or they ask his advice | **Trust +1.** After the roll, he whispers one honest hint about that lair (its trap, its weakness, or its twist). Only [[02 Vampire Lair]] has a scripted hint; for any other lair, say that lair note's **Encounter identity** line in Alistair's voice. |
 | They explain a clever plan (who covers whom, why) | He nods approvingly. That group gets **advantage on initiative** in its lair. |
 | A hero goes **alone** | He quietly sends **[[Shadeclaw]]** with them ("He gets bored."). Each solo hero can choose one aid per lair (the three are listed in [[Shadeclaw]]), regardless of trust. |
 | Rudely, as orders, or with threats | **Trust −1.** No hint, and the lair's twist is rolled **twice** (DM picks the worse one). |

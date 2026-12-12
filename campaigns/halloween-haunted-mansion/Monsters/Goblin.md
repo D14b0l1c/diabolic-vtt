@@ -9,7 +9,7 @@ tags:
   - "campaign/halloween-haunted-mansion"
   - "audience/dm"
   - "halloween-mansion/goblin"
-lair: "[[08 Goblin Barracks]]"
+lair: "[[15 Goblin Barracks]]"
 essence:
   - "Essence of Trickery"
 image: "[[Goblin.webp]]"
@@ -26,7 +26,7 @@ max_level: 20
 
 ![[Goblin.webp|320]]  ![[Goblin token.png|120]]
 
-**Lair:** [[08 Goblin Barracks]] · **Drops:** Essence of Trickery (see [[Essence]])
+**Lair:** [[15 Goblin Barracks]] · **Drops:** Essence of Trickery (see [[Essence]])
 
 
 *Small Humanoid (Goblinoid), Neutral Evil*

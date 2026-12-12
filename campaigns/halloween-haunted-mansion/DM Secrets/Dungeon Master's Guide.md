@@ -92,7 +92,7 @@ Do not volunteer this. If any hero asks about existing Halloween candy before th
 
 ## 07 — Locations, Maps and Exploration
 
-Use [[Monster-List]] to resolve the twenty numbered destinations, not the numbered filenames. The entrance and final encounter both use the 00 Start hall map. Read each lair's full description, observable clues, traps, twists, painted Essence object and exit conditions before the group arrives. Reveal only the geometry and hazards the characters can perceive. Apply the sealed-exit and repeat-visit rulings in section 06. For checks use [[DM Dice and Checks]] and [[Lair Scaling]]; room-specific triggers override baseline trap consequences. Do not treat narrative escalation as an extra damage or time trigger.
+Use [[Monster-List]] to resolve the twenty numbered destinations; each lair's filename number is its Devil's Die result. The entrance and final encounter both use the 00 Start hall map. Read each lair's full description, observable clues, traps, twists, painted Essence object and exit conditions before the group arrives. Reveal only the geometry and hazards the characters can perceive. Apply the sealed-exit and repeat-visit rulings in section 06. For checks use [[DM Dice and Checks]] and [[Lair Scaling]]; room-specific triggers override baseline trap consequences. Do not treat narrative escalation as an extra damage or time trigger.
 
 ## 08 — Encounters, Monsters and Combat
 
@@ -150,7 +150,7 @@ Record unfinished expeditions with their original commitment and preserve all un
 - [[Monster-List]], [[Essence]], [[Tricks-or-Treats]]
 - [[Umbraeth, Lord of Shadows]], [[Umbraeth Scaling]], [[Umbraeth Essence Powers]]
 - [[Session]], [[Lair Run]]
-- Existing numbered lair filenames are asset identifiers; use [[Monster-List]] for destinations. All lairs and monster sheets remain DM resources.
+- Each lair's filename number is its Devil's Die result; [[Monster-List]] lists the destinations. All lairs and monster sheets remain DM resources.
 
 Additional references: [[DM Dice and Checks]], [[Candy Adjudication]], [[Essence Collection and Corruption]], [[NPC Assistance and Trust]], [[Campaign Clock and Progression]], [[Narrative and Endings]], [[Gameplay Balance Review]], [[Campaign Release Review]] and [[Campaign Search Index]].
 

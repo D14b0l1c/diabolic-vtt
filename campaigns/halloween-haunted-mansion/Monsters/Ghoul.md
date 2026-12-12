@@ -14,7 +14,7 @@ creature: "Medium Undead, Chaotic Evil"
 ac: 12
 hp: 21
 speed: "30 ft."
-lair: "[[13 Ghoul Cold Storage]]"
+lair: "[[14 Ghoul Cold Storage]]"
 essence:
   - "Essence of Torment"
 image: "[[Ghoul.webp]]"
@@ -27,7 +27,7 @@ max_level: 20
 
 ![[Ghoul.webp|320]]  ![[Ghoul token.png|120]]
 
-**Lair:** [[13 Ghoul Cold Storage]] · **Drops:** Essence of Torment (see [[Essence]])
+**Lair:** [[14 Ghoul Cold Storage]] · **Drops:** Essence of Torment (see [[Essence]])
 
 
 *Medium Undead, Chaotic Evil*
