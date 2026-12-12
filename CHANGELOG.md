@@ -16,9 +16,11 @@ Changes on `main` that are not yet in a release. The application version on `mai
 - Versioning, dependency and upgrade documents: [docs/versioning.md](docs/versioning.md), [docs/dependency-policy.md](docs/dependency-policy.md) and [docs/upgrade-guide.md](docs/upgrade-guide.md). Release steps in [CONTRIBUTING.md](CONTRIBUTING.md).
 - `tools/release-version.py` prints the version and checks that every place that names it agrees.
 - The OpenAPI description states what its `info.version` means: the description's own revision, `1.0.0`, whose major is the API generation (`/api/v1/`).
+- **DM dashboard.** **Join as DM** opens Start, Join and Create: start a new game of any campaign in the library (the deployment's pack, prebuilt packs and custom campaigns), each with its own id, join code, DM key, autosave and pinned copy of the campaign; resume a saved game; and create a custom campaign in the tabletop's builders and add it to the library with **Save to library**. The server runs one game at a time. The game from before the dashboard keeps running unchanged as the root game `main`, with nothing moved. In protected mode the DM's session is the DM of every game. See [docs/dm-dashboard.md](docs/dm-dashboard.md).
 
 ### Changed
 
+- **Node 26 LTS.** The image runs on `node:26.15.0-alpine3.25`, pinned by its digest (before: `node:22-alpine`). CI now requires the Node suite on Node 22, 24 and 26, and the container job uses Node 26. Dependabot still proposes patch, minor and digest updates of the base image but no longer a new Node major, which is a reviewed upgrade. See [docs/upgrade-guide.md](docs/upgrade-guide.md).
 - A server started from source without `APP_VERSION` reports the version in `app/package.json` (for example `0.5.0-dev`) instead of `dev`.
 - `info.version` in `app/openapi.json` is `1.0.0` instead of `1`. API v1 routes and the `"api":"1"` field are unchanged.
 - A server started with an `APP_VERSION` that contradicts `app/package.json` still starts, warns on the console and reports the `app/package.json` version.
@@ -38,7 +40,7 @@ The next preview. This section is a draft gathered from the changes merged since
 - **DM screen.** Lair group tabs, structured room checks and scenes for every lair, clocks, campaign reset, hazard and saving-throw requests, lair exit seals, stored groups and player initiative.
 - **Player screen.** The My hero panel, a built-in token maker that works offline, lettered tokens for heroes without a picture, a knocked-out panel, advantage and long rests, and optional rulebook PDFs under Party > Rulebooks.
 - **HTTP API.** `GET /api/health` and `GET /api/version`, a Docker `HEALTHCHECK`, every `/api/<path>` route also under `/api/v1/<path>`, `GET /api/v1/game/state`, saved-game backups and restore for the DM, JSON refusals for actions, and an OpenAPI 3.1 description served at `/api/openapi.json` with a page at `/api/docs`. [docs/api.md](docs/api.md) documents every route and is checked by the tests.
-- **Protected mode.** Off by default: with `AUTH_MODE=protected` the DM signs in with a passphrase and each player with a join code the DM makes in the Sign-ins panel; every route and the event stream are checked on the server, and a player acts only on their own heroes. See [docs/security-model.md](docs/security-model.md). In the default mode, wrong DM passphrases from one device are limited.
+- **Protected mode.** Off by default: with `AUTH_MODE=protected` the DM signs in with a passphrase and each player with a join code the DM makes in the Sign-ins panel; every route and the event stream are checked on the server, and a player acts only on their own heroes. See [docs/security-model.md](docs/security-model.md). In the default mode, wrong DM passphrases from one address are limited.
 - **Limited-use effects.** A bonus die (Bardic Inspiration, d4 to d12) for one attack roll, check or save, on the roll or just after it, and spell or ability uses; each use is spent once, refused when none is left, and regained on a rest or at the end of a fight.
 - **Critical hits.** A hero's damage roll right after a natural 20 rolls its damage dice twice; the player can also mark a damage roll as a critical hit.
 - **Shared interface.** One look for the DM and players, keyboard and focus rules for every window, larger controls on touch screens, and Find above the tabs (the `/` key): the DM also finds guides, players also their own journal.
@@ -63,10 +65,12 @@ The next preview. This section is a draft gathered from the changes merged since
 
 ### Known limitations
 
-- In the default (trusted) mode anyone who can reach the server can join as DM unless the DM passphrase is set, and the role selector is not authentication; use protected mode, over HTTPS, for a game others could reach. See [docs/networking.md](docs/networking.md) and [docs/security-model.md](docs/security-model.md).
-- Saved games carry no schema version yet; a later change adds one with upgrade steps. Saved games from 0.4.0 load unchanged.
+- In the default (trusted) mode anyone who can reach the server can join the root game as DM unless the DM passphrase is set (a game started from the DM dashboard asks for its DM key), and the role selector is not authentication; use protected mode, over HTTPS, for a game others could reach. See [docs/networking.md](docs/networking.md) and [docs/security-model.md](docs/security-model.md).
+- Saved games carry no schema version yet; a later change adds one with upgrade steps. Saved games from 0.4.0 load unchanged, as the root game.
 - The Map Builder is complete for the Halloween showcase only after every room has been set up and checked; see [docs/roadmap.md](docs/roadmap.md).
 - No published images: build the image locally with Docker Compose.
+- One game runs at a time in a deployment; two tables playing at the same hour need two deployments.
+- Campaign feature switches are applied by the screens, not yet enforced on the server.
 
 ## [0.4.0] - 2026-12-06
 

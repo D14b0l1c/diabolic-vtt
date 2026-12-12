@@ -208,9 +208,9 @@ The library is never left without the campaign.
 
 ## Related work
 
-- **Server-enforced campaign manifests** (dev/vtt-campaign-runtime-contract) applies `features` on the server for the running game's pack. The pack is now chosen per game, so the switches are read again whenever the server changes game (`bindGame`).
-- **Campaign Creator and package lifecycle** (dev/vtt-campaign-creator) builds on Create and Save to library. It adds a guided wizard, package import and export with validation, handouts, objectives and triggers.
-- **Authentication** (dev/vtt-authentication) replaces the DM key and the passphrase with real identities. It keeps the permission table above as its trusted-table mode.
+- **Campaign feature switches.** On main the running game's `campaign.json` is read again whenever the server changes game (`bindGame`), and its `features` go to every screen with the catalog, where the screens hide what is switched off. Enforcing the switches on the server is planned (Phase 10 of the [roadmap](roadmap.md)).
+- **Campaign Creator and package lifecycle** (planned, Phase 10) builds on Create and Save to library. It adds a guided wizard, package import and export with validation, handouts, objectives and triggers.
+- **Authentication** is on main as protected mode ([security model](security-model.md)): with `AUTH_MODE=protected` the signed-in session replaces the DM key, the passphrase and the game join codes, as described under [Permissions](#permissions). The permission table above is the trusted-table mode.
 
 ## Decisions
 
@@ -221,7 +221,7 @@ These are the owner-approved recommendations of 2026-12-10, given in review of t
 3. **One running game per deployment**, with switching done as a transaction: stale screens are refused, caches are cleared, and a failed save leaves the switch undone. Concurrent games in one deployment are future work.
 4. **Pinned snapshots** with a content-based fingerprint, and a check that the copy is a single version of the template.
 5. **The root game `main`** is preserved as it is: no move, no conversion, no snapshot, and the same entry for players and the DM. Rollback is proven by a real upgrade-and-rollback test before deploying.
-6. **Permissions** separate the deployment's authority (the passphrase) from a game's (its DM key) and from a player's (the join code). Leaving a game always needs its DM. Wrong codes are rate-limited. A lost key is recovered with the passphrase. HTTP-only sessions come with the authentication work.
+6. **Permissions** separate the deployment's authority (the passphrase) from a game's (its DM key) and from a player's (the join code). Leaving a game always needs its DM. Wrong codes are rate-limited. A lost key is recovered with the passphrase. HTTP-only sessions come with the authentication work (since done: protected mode).
 7. **Join** keeps three steps apart: finding the game (by list, id or code), authenticating, and making it the running game. Join never reseeds a game.
 8. **Create** uses an explicit authoring mode with draft and published campaigns. Save to library is a sanitized export with a version-conflict check, a recoverable swap, and nothing lost that the builder can't edit yet.
 
@@ -234,4 +234,4 @@ Before this ships to a live deployment:
 - Start a second game, resume the root game, and stop the server.
 - Open the same copy with the previous image, and check that the root game is unchanged.
 
-The automated part is app/tests/game-instances.test.js.
+The automated part is app/tests/game-instances.test.js. The dashboard was merged to main in `319a248`; the browser checks of its items are tracked in Phase 10 of the [roadmap](roadmap.md#campaign-library-and-game-instances-dm-dashboard).

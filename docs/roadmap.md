@@ -41,15 +41,15 @@ API work continues alongside each phase: every new control goes through server-a
 
 ### Phase 1 automated evidence
 
-The regression suite (`node --test app/tests/*.test.js`) passes with no failures. The tests below prove each item without a browser. The browser check with a DM and two players is recorded in [phase-1-acceptance-results.md](phase-1-acceptance-results.md); an item is ticked only when its browser check passed with nothing left open.
+The regression suite (`node --test app/tests/*.test.js`) passes with no failures. The tests below prove each item without a browser. The browser check with a DM and two players is recorded in [phase-1-acceptance-results.md](phase-1-acceptance-results.md): the first run on `aae0012` and the recheck of 2026-12-10 on `389b842`. An item is ticked only when its browser check passed with nothing left open.
 
 | Item | Automated evidence | Still open |
 | --- | --- | --- |
-| Bugs and regressions | Whole suite; `token-conditions.test.js` (two server fixes) | The four issues of the first browser run are fixed and passed the browser recheck of 2026-12-10. The recheck found a hero's critical hit did not double the damage dice (fix with `player-critical-damage` on its own branch, not merged yet), and two effect findings: a secret effect's number shows in the player's roll formula, and public effect names are sent for tokens in other rooms. See [phase-1-acceptance-results.md](phase-1-acceptance-results.md) |
+| Bugs and regressions | Whole suite; `token-conditions.test.js` (two server fixes) | The four issues of the first browser run are fixed and passed the browser recheck of 2026-12-10. The recheck found a hero's critical hit did not double the damage dice; the fix passed its browser check on the fix branch (`3ae5ec9`) and is merged to main in `5e96722`, with `player-critical-damage`. The recheck also found two effect findings, still open: a secret effect's number shows in the player's roll formula, and public effect names are sent for tokens in other rooms. See [phase-1-acceptance-results.md](phase-1-acceptance-results.md) |
 | 5E (2014) rules | `derive-sheet`, `classes-2014`, `races-2014`, `subclasses-2014`, `backgrounds-2014`, `spellcasting-2014`, `class-options-2014`, `effects`, `active-effects-server`, `active-effects-client`, `play-derived-numbers`, `monster-attacks`, `concentration-2014`, `concentration-server`, `limited-use-effects-server` | Token conditions now change rolls and speed (`conditions-2014`, `token-conditions`). Active effects run in play: the DM puts them on tokens, rounds count per room, they end with a reason, are saved with the game, and change rolls, AC and speed (`effects`, `active-effects-server`). Charmed, deafened, the sight and hearing parts of blinded and deafened, exhaustion 4 (hit point maximum) and 6 (death) stay labels only, and so does incapacitated for bonus actions and reactions. The DM puts effects on, inspects, removes and ends them from the token card (presets or JSON, public or secret); players see public effect names on the tokens they can see and their own heroes' effects in full, never a secret one (`active-effects-client`, `player-payload`). A monster's attack takes the sheet AC plus effects, a typed base AC plus effects, or a typed final AC (`monster-attacks`). Concentration runs in play: one casting per creature holding effects on several targets, a Constitution save at DC max(10, half the damage) asked on damage, ended by a failed save, incapacitation, 0 hit points, death or the DM, with the chip set by the server and the spell's name told only to the DM and the creature's player unless the DM names it (`concentration-2014`, `concentration-server`). Effects can end at the start or end of a creature's next turn, fired once per turn reached, and death fires once as an event. Limited-use effects run in play: a bonus die (d4 to d12) for one attack roll, check or save, or a spell or ability use, spent once per request on the roll or after it by the DM or the hero's own player, refused in words when none is left, regained on its rest or the end of a fight, gone with the effect or its concentration, and saved with the game (`effects`, `limited-use-effects-server`). Extra damage dice and campaign modifiers (Candy, Essence) are not run by the engine. The DM effect controls passed the browser recheck of 2026-12-10. Still open: the two effect findings above, and a browser check of the concentration and limited-use controls |
 | Character creation, leveling, multiclassing | `character-builder-e2e`, `character-builder-server`, `character-builder-client`, `legacy-level`, `multiclass-2014`, `hero-multiclass`, `multiclass-old-sheet` | None. Browser check passed 2026-12-10 |
 | Equipment, inventory, spells, modifiers | `character-builder-client` (equipment, attunement, spells, counters), `character-builder-server`, `derive-sheet`, `builder-validation`, `sheet-sync` | None. Browser check passed 2026-12-10, and the two-hands rule passed the recheck the same day: the builder puts away what does not fit, the server refuses such a save, `sheetPatch` cannot change a build's equipment, and a hero saved before the rule loads with the extra weapons carried and a warning (`two-hands`) |
-| Combat, initiative, movement, conditions | `initiative-and-flow`, `initiative-request-check`, `stored-groups-and-player-initiative`, `combat-movement`, `dash-allowance`, `movement-remaining`, `player-movement`, `movement`, `monster-attacks`, `token-conditions` (conditions change attack rolls, checks, saves, initiative and monster attacks, and speed 0 stops a player's move; all of this survives a restart), `conditions-2014` (cancellation, automatic failures, exhaustion ladder, removal) | None. Browser check passed 2026-12-10. A hero's critical damage failed the recheck (no dice doubling); its fix is on its own branch, with `player-critical-damage` |
+| Combat, initiative, movement, conditions | `initiative-and-flow`, `initiative-request-check`, `stored-groups-and-player-initiative`, `combat-movement`, `dash-allowance`, `movement-remaining`, `player-movement`, `movement`, `monster-attacks`, `token-conditions` (conditions change attack rolls, checks, saves, initiative and monster attacks, and speed 0 stops a player's move; all of this survives a restart), `conditions-2014` (cancellation, automatic failures, exhaustion ladder, removal) | None. Browser check passed 2026-12-10. A hero's critical damage failed the recheck on `389b842` (no dice doubling); the fix passed on `3ae5ec9` and is merged in `5e96722`, with `player-critical-damage` |
 | Lighting, darkness, visibility | `vision`, `vision-runtime-server`, `sight-broadcast`, `carried-light-server`, `room-light-state-play`, `darkness-doors-play`, `obscured-areas`, `one-way-walls-play`, `hero-preview-server` | None. Browser check passed 2026-12-10 |
 | Doors, windows, obstacles, environment | `door-kinds`, `player-doors`, `player-light-interaction`, `line-properties`, `terrain`, `terrain-cost`, `hazard-prompt`, `hazard-save-request`, `lair-exit-seal-play` | Doors, obstacles, the exit seal, a window drawn in the editor, low walls, difficult terrain, hazards, locked and darkness-only doors passed in the browser (recheck 2026-12-10). Still open: after a darkness door is opened, the DM marker still says it is closed |
 | Fog of war and exploration | `exploration`, `exploration-store`, `exploration-persist`, `reveal-areas-server`, `darkness-overlay` | None. Browser check passed 2026-12-10 |
@@ -82,8 +82,9 @@ The map is the main workspace; tools are grouped by category and shown only when
 The shared design is written down in [ui-design-system.md](ui-design-system.md) (tokens, components, keys, search scope and
 the audit of the screens); each item's criteria, status and browser results are in [ui-acceptance-plan.md](ui-acceptance-plan.md).
 Automated: `ui-accessibility`, `shared-panel-behavior`, `global-search-scope`, `ui-settings`, `panel-resize`, `tab-keys`,
-`tokens-tab`, `character-filter`, `map-tab-mode`, `combat-tab`, `lookup-index`. No item is ticked yet: the browser check on
-a real touch tablet and phone with two players is still to do.
+`tokens-tab`, `character-filter`, `map-tab-mode`, `combat-tab`, `lookup-index`. Apart from the start screen and colour themes
+([start-screen-and-themes.md](start-screen-and-themes.md), `join-banner`, `campaign-theme`), no item is ticked yet: the browser
+check on a real touch tablet and phone with two players is still to do.
 
 ## Phase 3: complete the DM UI
 
@@ -175,39 +176,41 @@ Simple enough for an elementary-school player to use alone.
 
 ## Phase 5: complete the Halloween map integration
 
-- [x] Visually validate all 21 maps against their original artwork.
-- [x] Verify grid alignment and calibration.
-- [x] Verify walls, doors, windows and accessible passages.
-- [x] Verify environmental lighting and darkness.
-- [x] Verify secret, locked and darkness-only doors.
-- [x] Verify sealed exits and encounter-dependent unlocking.
-- [x] Verify terrain, obstacles and environmental hazards.
-- [x] Verify hero arrival locations.
-- [x] Verify individual hero visibility and exploration.
-- [x] Verify room-specific environmental interactions.
+- [ ] Visually validate all 21 maps against their original artwork.
+- [ ] Verify grid alignment and calibration.
+- [ ] Verify walls, doors, windows and accessible passages.
+- [ ] Verify environmental lighting and darkness.
+- [ ] Verify secret, locked and darkness-only doors.
+- [ ] Verify sealed exits and encounter-dependent unlocking.
+- [ ] Verify terrain, obstacles and environmental hazards.
+- [ ] Verify hero arrival locations.
+- [ ] Verify individual hero visibility and exploration.
+- [ ] Verify room-specific environmental interactions.
 - [x] Complete the Fifth Toll visual transition.
-- [x] Complete Umbraeth's final battlefield integration.
-- [x] Approve all 21 map configurations.
+- [ ] Complete Umbraeth's final battlefield integration.
+- [ ] Approve all 21 map configurations.
+
+Historical acceptance: all 21 original Halloween map configurations passed automated and multiplayer browser verification on 2026-12-10 (recorded in `50e4f64` on `dev/vtt-halloween-integration`, merged to main in `83f2886`). All 21 maps were then redrawn and set up again on 2026-12-10 and 2026-12-11. The automated room-setup tests pass, but the revised configurations await multiplayer browser revalidation, so the map-dependent items above are open again; each is ticked again when its recheck passes. The original acceptance record is preserved. (Owner approved recommendation, 2026-12-11.)
 
 ### Phase 5 automated evidence
 
-The regression suite passes with no failures. The browser check with a DM and two players on the shipped campaign is recorded in [halloween-acceptance-results.md](halloween-acceptance-results.md), with the steps in [halloween-test-plan.md](halloween-test-plan.md).
+The regression suite passes with no failures. The browser check with a DM and two players on the shipped campaign is recorded in [halloween-acceptance-results.md](halloween-acceptance-results.md), with the steps in [halloween-test-plan.md](halloween-test-plan.md). It was run on the earlier maps (merged in `83f2886`); "Browser check passed" below refers to that run, and the redrawn maps still need it.
 
 | Item | Automated evidence | Still open |
 | --- | --- | --- |
-| Maps against their artwork | `halloween-maps` (all 21 rooms against their lair notes), `shipped-room-setups` | None. Browser check passed 2026-12-10 |
-| Grid and calibration | `halloween-maps` (grid), `map-grid`, `arrival-rows` | None. Browser check passed 2026-12-10 |
-| Walls, doors, windows, passages | `halloween-maps` (doors, walks), `campaign-play-through` | None. Three rooms had wall gaps, fixed on the campaign branch. Browser check passed 2026-12-10 |
-| Lighting and darkness | `halloween-maps` (light), `room-light-state-play`, `darkness-doors-play` | None. Browser check passed 2026-12-10 |
-| Secret, locked and darkness-only doors | `halloween-maps` (door kinds), `darkness-doors-play`, `door-kinds`, `player-doors` | None. Browser check passed 2026-12-10 |
-| Sealed exits | `lair-sealed-exits`, `lair-exit-seal-play`, `campaign-play-through` | None. Browser check passed 2026-12-10 |
-| Terrain, obstacles, hazards | `halloween-maps` (terrain), `terrain-cost`, `hazard-prompt` | None. Browser check passed 2026-12-10 |
-| Hero arrival | `halloween-maps` (arrival), `arrival-rows`, `campaign-play-through` | None. Browser check passed 2026-12-10 |
-| Each hero's view and exploration | `sight-broadcast`, `exploration-persist`, `split-party` | None. Browser check passed 2026-12-10 |
-| Room interactions | `campaign-content` (room checks), `room-light-controls` | None. Browser check passed 2026-12-10 |
+| Maps against their artwork | `halloween-maps` (all 21 rooms against their lair notes), `shipped-room-setups` | Browser check passed 2026-12-10 on the earlier map; recheck on the redrawn map |
+| Grid and calibration | `halloween-maps` (grid), `map-grid`, `arrival-rows` | Browser check passed 2026-12-10 on the earlier map; recheck on the redrawn map |
+| Walls, doors, windows, passages | `halloween-maps` (doors, walks), `campaign-play-through` | Three rooms had wall gaps, fixed on the campaign branch. Browser check passed 2026-12-10 on the earlier maps; recheck on the redrawn maps |
+| Lighting and darkness | `halloween-maps` (light), `room-light-state-play`, `darkness-doors-play` | Browser check passed 2026-12-10 on the earlier map; recheck on the redrawn map |
+| Secret, locked and darkness-only doors | `halloween-maps` (door kinds), `darkness-doors-play`, `door-kinds`, `player-doors` | Browser check passed 2026-12-10 on the earlier map; recheck on the redrawn map |
+| Sealed exits | `lair-sealed-exits`, `lair-exit-seal-play`, `campaign-play-through` | Browser check passed 2026-12-10 on the earlier map; recheck on the redrawn map |
+| Terrain, obstacles, hazards | `halloween-maps` (terrain), `terrain-cost`, `hazard-prompt` | Browser check passed 2026-12-10 on the earlier map; recheck on the redrawn map |
+| Hero arrival | `halloween-maps` (arrival), `arrival-rows`, `campaign-play-through` | Browser check passed 2026-12-10 on the earlier map; recheck on the redrawn map |
+| Each hero's view and exploration | `sight-broadcast`, `exploration-persist`, `split-party` | Browser check passed 2026-12-10 on the earlier map; recheck on the redrawn map |
+| Room interactions | `campaign-content` (room checks), `room-light-controls` | Browser check passed 2026-12-10 on the earlier map; recheck on the redrawn map |
 | The Fifth Toll | `halloween-finale`, `campaign-ledger`, `campaign-ledger-panel` | None. Browser check passed 2026-12-10 |
-| Umbraeth's battlefield | `halloween-villain`, `halloween-finale` | None. Browser check passed 2026-12-10 |
-| All 21 configurations approved | The items above | None. Approved 2026-12-10 (see the decisions in the results) |
+| Umbraeth's battlefield | `halloween-villain`, `halloween-finale` | Browser check passed 2026-12-10 on the earlier map; recheck on the redrawn map |
+| All 21 configurations approved | The items above | The earlier configurations were approved 2026-12-10 (see the decisions in the results); the redrawn ones await approval |
 
 ## Phase 6: complete the Halloween campaign integration and guided walkthrough
 
@@ -231,7 +234,7 @@ The regression suite passes with no failures. The browser check with a DM and tw
 
 ### Phase 6 automated evidence
 
-The regression suite passes with no failures. The browser check is recorded in [halloween-acceptance-results.md](halloween-acceptance-results.md). Where the campaign leaves a ruling to the DM (applying a Treat or Trick, an NPC's aid, the villain's powers in the fight), the tabletop keeps the record and the DM rules, as decided there.
+The regression suite passes with no failures. The browser check is recorded in [halloween-acceptance-results.md](halloween-acceptance-results.md) (merged to main in `83f2886`); the ticks above are for the campaign mechanics accepted there. Mechanics added to the campaign notes since then (for example the dawn deadline of the final battle and the lair counterplay puzzles) are run by the DM from the notes: the tabletop does not track them yet, and their support will be accepted separately. Where the campaign leaves a ruling to the DM (applying a Treat or Trick, an NPC's aid, the villain's powers in the fight), the tabletop keeps the record and the DM rules, as decided there.
 
 | Item | Automated evidence | Still open |
 | --- | --- | --- |
@@ -276,6 +279,8 @@ The regression suite passes with no failures. The browser check is recorded in [
 - [ ] Campaign feature switches are verified.
 - [ ] Unused or duplicate controls are removed.
 - [ ] UI regression and usability testing is complete.
+
+Already on main, still to be audited and checked before their items are ticked: an OpenAPI 3.1 description (`app/openapi.json`, served at `/api/openapi.json` with a page at `/api/docs`), every `/api/<path>` route also under `/api/v1/<path>`, JSON refusals with a code and a sentence, and [api.md](api.md), which documents every route and is checked by the tests (`openapi`, `api-doc`, `api-v1-alias`, `action-errors`).
 
 ## Phase 8: integrate the DM local AI assistant
 
@@ -521,7 +526,7 @@ The Player's Handbook, attached locally, is the main reference for creation and 
 
 ### Campaign library and game instances (DM dashboard)
 
-Campaign templates are kept apart from game instances ([DM dashboard](dm-dashboard.md)). Built on dev/vtt-dm-dashboard with server tests (game-instances, dm-dashboard-client); each item below is ticked after its browser check with a DM and players.
+Campaign templates are kept apart from game instances ([DM dashboard](dm-dashboard.md)). Merged to main in `319a248`, with server tests (`game-instances`, `dm-dashboard-client`); the first six items below are implemented, the seventh in protected mode only, and the last is future work. Each is ticked after its browser check with a DM and players.
 
 - [ ] Start: a new game of any library campaign (mounted, prebuilt, custom; nothing hard-coded) with its own id, join code, DM key, fresh state from content/game-start.json, autosave and a pinned copy of the campaign.
 - [ ] Join: resume a saved game from the list, its id or its join code; DM authority needed, never only the join code.
@@ -529,7 +534,7 @@ Campaign templates are kept apart from game instances ([DM dashboard](dm-dashboa
 - [ ] Template versions: templateVersion and schemaVersion in campaign.json; a template saved later never changes a started game.
 - [ ] Migration: the existing single game opens as the root game `main` with nothing moved, and the previous image still opens it after rollback.
 - [ ] Campaign colour themes (campaign.json "theme" or content/theme.json) shown per game; the dashboard keeps the default palette.
-- [ ] Real DM sessions (HTTP-only cookie) in place of a DM key kept in the browser: with the authentication work.
+- [ ] Real DM sessions (HTTP-only cookie) in place of a DM key kept in the browser: in protected mode the DM's signed-in session is the DM of every game ([security model](security-model.md)); trusted-table mode still keeps each game's DM key in the browser.
 - [ ] More than one game running at once in one deployment (future; today: one deployment per table that plays at the same hour).
 
 ## Phase 11: full system integration
@@ -542,7 +547,7 @@ Campaign templates are kept apart from game instances ([DM dashboard](dm-dashboa
 
 Targets, test suites and the first measured baselines are in the [system acceptance plan](system-acceptance-plan.md); its findings are open until fixed or accepted.
 
-- [ ] All automated regression tests run. Continuous integration (`.github/workflows/ci.yml`) runs the Node suite on Node 22 and 24 (and 26, not yet required), the publication tool tests and a container startup smoke test on every pull request, and `.github/workflows/release.yml` verifies a release tag; see [CONTRIBUTING.md](../CONTRIBUTING.md#continuous-integration).
+- [ ] All automated regression tests run. Continuous integration (`.github/workflows/ci.yml`) runs the Node suite on Node 22, 24 and 26 (all required), the publication tool tests and a container startup smoke test on every pull request, and `.github/workflows/release.yml` verifies a release tag; see [CONTRIBUTING.md](../CONTRIBUTING.md#continuous-integration).
 - [ ] All test failures are resolved.
 - [ ] Performance and stability testing is complete.
 - [ ] Browser and mobile compatibility testing is complete.
@@ -569,4 +574,6 @@ Previews before 1.0.0 are numbered 0.Y.Z and released as [versioning.md](version
 
 - [ ] Develop Winter Wonderland: A Not So Silent Night with the completed VTT engine and Campaign Creator.
 
-The Winter Wonderland notes and artwork live in [`campaigns/winter-wonderland/`](../campaigns/winter-wonderland/00%20Campaign%20Home.md). Until Phase 15 they stay notes and art only: no maps, configuration or application changes.
+Next campaign pack: Winter Wonderland: A Not So Silent Night: campaign writing, rules, monster definitions and artwork are in active development under campaigns/winter-wonderland/; playable VTT integration is planned for Phase 15, following completion of the core platform and Campaign Creator.
+
+The vault starts at [`00 Campaign Home`](../campaigns/winter-wonderland/00%20Campaign%20Home.md). Until Phase 15 it holds campaign material only: no VTT battle maps, room setups, campaign manifest or application changes.

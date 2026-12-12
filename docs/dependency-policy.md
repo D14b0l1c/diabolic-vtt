@@ -6,7 +6,7 @@ Diabolic VTT runs on Node.js and its standard library alone. The server, the eng
 
 - **Zero runtime dependencies by default.** `app/package.json` has no `dependencies` and no `devDependencies`. A test (`app/tests/release-metadata.test.js`) fails if either appears without the steps below.
 - **Built-in first.** Use `node:` modules (`node:http`, `node:test`, `node:crypto`, `node:fs`, ...) and browser APIs before reaching for a package. A few dozen lines of our own, with tests, usually beat a package.
-- **Supported runtimes** are the Node.js lines in `app/package.json` `engines` (`^22 || ^24 || ^26`) and the image's `node:22-alpine` base. Do not use a Node API that the oldest supported line lacks.
+- **Supported runtimes** are the Node.js lines in `app/package.json` `engines` (`^22 || ^24 || ^26`) and the image's base, Node 26 LTS on Alpine (`node:26.15.0-alpine3.25`, pinned by digest in `app/Dockerfile`). Do not use a Node API that the oldest supported line lacks.
 
 ## Adding a dependency anyway
 
@@ -23,7 +23,7 @@ Removing a dependency needs no review beyond the usual tests.
 
 ## Updates
 
-- Base image and CI action updates are proposed by automated update pull requests and reviewed like any other change. The base image tag is part of the app release (see [versioning](versioning.md)).
+- Base image and CI action updates are proposed by automated update pull requests and reviewed like any other change. For the base image these are patch, minor and digest updates within Node 26; a new Node major is never proposed automatically (`.github/dependabot.yml` ignores it). The base image tag is part of the app release (see [versioning](versioning.md)).
 - A Node.js major upgrade changes `engines` and the image base together, in one reviewed change, with the full test suite run on every supported line.
 - Security fixes to a dependency go out as a patch release of the app.
 
