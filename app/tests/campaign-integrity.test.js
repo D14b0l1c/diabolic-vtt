@@ -26,7 +26,10 @@ async function night(t) {
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   const s = await serve(t, { root, data, content: CAMPAIGN });
   const dm = await s.screen("dm", "Test DM");
-  const status = async url => { const r = await fetch(s.base + url); await r.arrayBuffer(); return r.status; };
+  const key = dm.hello.you.contentKey; // the DM's content key, told to the DM's screen only (client/content-key.js)
+  assert.match(key, /^[0-9a-f]{64}$/);
+  // the status of a campaign file for the DM (asDm) or for a player's screen
+  const status = async (url, asDm) => { const r = await fetch(s.base + url + (asDm ? "?ck=" + key : "")); await r.arrayBuffer(); return r.status; };
   return { s, cat: dm.hello.catalog, status };
 }
 
@@ -39,7 +42,7 @@ test("campaign integrity: the Halloween campaign's doors, rooms and cards all re
     for (const d of cat.doors) {
       if (!fs.existsSync(content("Lairs", d.lair + ".md"))) broken.push(`door ${d.n}: no lair note ${d.lair}`);
       if (!d.map) broken.push(`door ${d.n}: no map picture for ${d.lair}`);
-      else if (await status(d.map + "?role=dm") !== 200) broken.push(`door ${d.n}: ${d.map} is not served`);
+      else if (await status(d.map, true) !== 200) broken.push(`door ${d.n}: ${d.map} is not served`);
       if (!d.monster) broken.push(`door ${d.n}: no monster names ${d.lair} as its lair`);
       else if (!cat.monsters.some(m => m.name === d.monster && m.essence)) broken.push(`door ${d.n}: ${d.monster} has no Essence`);
     }
@@ -60,7 +63,7 @@ test("campaign integrity: the Halloween campaign's doors, rooms and cards all re
       named.add(setup.map);
       if (Configuration.campaignFilename(setup.map) !== f) broken.push(`${f}: the server looks for it as ${Configuration.campaignFilename(setup.map)}`);
       if (!fs.existsSync(content(served(setup.map)))) broken.push(`${f}: its picture ${served(setup.map)} is missing`);
-      else if (await status(setup.map + "?role=dm") !== 200) broken.push(`${f}: ${setup.map} is not served`);
+      else if (await status(setup.map, true) !== 200) broken.push(`${f}: ${setup.map} is not served`);
     }
     for (const m of rooms) if (!named.has(m.url)) broken.push(`${m.name}: no room setup names its picture`);
     assert.deepEqual(broken, []);
@@ -74,7 +77,7 @@ test("campaign integrity: the Halloween campaign's doors, rooms and cards all re
     for (const name of new Set(rows.map(r => r.name))) {
       const url = "/content/Handouts/images/Candy/" + encodeURIComponent(name) + ".webp"; // client/card-reveal.js candyPicture
       if (!fs.existsSync(content("Handouts", "images", "Candy", name + ".webp"))) broken.push(`${name}: no card picture`);
-      else if (await status(url) !== 200) broken.push(`${name}: ${url} is not served`);
+      else if (await status(url) !== 200) broken.push(`${name}: ${url} is not served to a player`);
     }
     assert.deepEqual(broken, []);
   });
@@ -88,7 +91,7 @@ test("campaign integrity: the Halloween campaign's doors, rooms and cards all re
     for (const type of types) {
       const url = "/content/Handouts/images/Essences/" + encodeURIComponent(type) + ".webp"; // client/card-reveal.js essencePicture
       if (!fs.existsSync(content("Handouts", "images", "Essences", type + ".webp"))) broken.push(`${type}: no card picture`);
-      else if (await status(url + "?role=dm") !== 200) broken.push(`${type}: ${url} is not served to the DM`);
+      else if (await status(url, true) !== 200) broken.push(`${type}: ${url} is not served to the DM`);
     }
     assert.deepEqual(broken, []);
   });
