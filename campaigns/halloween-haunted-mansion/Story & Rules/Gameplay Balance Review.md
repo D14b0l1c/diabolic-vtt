@@ -48,7 +48,7 @@ Normal final level is 6–9 after five milestones. Base HP 110–155, AC15–16,
 
 All 15,504 distinct five-type combinations were enumerated for membership counts only. Regeneration appears in 3,876 sets. The combination containing Suffering, Witchcraft, Trickery and Regeneration plus any fifth type occurs in 16 sets. This is structural enumeration, not a fight simulation. Test these defensive combinations, on-hit combinations, aura and control overlap, and ordinary mixed sets. Apply one empowered hit, exposure, hard-control, healing and summon limits exactly. No assumption that all combinations are balanced.
 
-The proposed 12-round countdown is not approved. If later approved, base HP alone requires average net party damage of 9.17–12.92 per round across twelve rounds at L6–9, before healing, defenses, missed actions and suppression costs. This is a lower bound, not a target or guarantee.
+The 12-round countdown is approved. Base HP alone requires average net party damage of 9.17–12.92 per round across twelve rounds at L6–9, before healing, defenses, missed actions and suppression costs. This is a lower bound, not a target or guarantee.
 
 ## Playtest matrix
 

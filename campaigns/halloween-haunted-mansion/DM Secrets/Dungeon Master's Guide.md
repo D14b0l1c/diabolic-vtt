@@ -133,9 +133,9 @@ Use [[NPC Assistance and Trust]] and [[Essence Collection and Corruption]] for e
 
 ## 13 — Final Encounters and Campaign Endings
 
-At midnight follow [[Umbraeth Final Encounter]], [[Umbraeth Scaling]] and [[Umbraeth Essence Powers]], exactly five distinct selected bottled types. Apply the shared cross-power limits and phase rules; the proposed twelve-round dawn countdown requires approval before use. Consumed and duplicate Essences do not empower him. Bottles and absorbed hero powers remain; smash a bottle of a summoning type as an action to suppress its power until end of boss's next turn. Trust determines Alistair's support or compelled attacks. Shadeclaw once saves a hero from dropping to 0 HP, leaving 1 HP. Apply shared Tricks and surviving personal Treats. Victory releases souls and ends corruption; failure to summon or defeat before dawn traps heroes forever.
+At midnight follow [[Umbraeth Final Encounter]], [[Umbraeth Scaling]] and [[Umbraeth Essence Powers]], exactly five distinct selected bottled types. Apply the shared cross-power limits and phase rules; the twelve-round dawn countdown is approved and the tabletop runs it (see [[Umbraeth Final Encounter#Dawn deadline (approved)]]). Consumed and duplicate Essences do not empower him. Bottles and absorbed hero powers remain; smash a bottle of a summoning type as an action to suppress its power until end of boss's next turn. Trust determines Alistair's support or compelled attacks. Shadeclaw once saves a hero from dropping to 0 HP, leaving 1 HP. Apply shared Tricks and surviving personal Treats. Victory releases souls and ends corruption; failure to summon or defeat before dawn traps heroes forever.
 
-At the Fifth Toll follow the entrance runbook after reunion, with no extra time or reward. Confirm the party's ritual decision and selected five types; lock living hero level and trust at summoning. Use the final runbook's single HP pool, threshold flags, initiative support, suppression and shared budgets. Do not impose automatic failure on round twelve unless the proposed countdown is approved. Resolve victory or permanent failure through [[Narrative and Endings]] and [[Story & Rules/Storyline|Storyline]].
+At the Fifth Toll follow the entrance runbook after reunion, with no extra time or reward. Confirm the party's ritual decision and selected five types; lock living hero level and trust at summoning. Use the final runbook's single HP pool, threshold flags, initiative support, suppression and shared budgets. The approved dawn countdown ends the night in failure when round twelve ends with Umbraeth still standing. Resolve victory or permanent failure through [[Narrative and Endings]] and [[Story & Rules/Storyline|Storyline]].
 
 ## 14 — VTT Administration and Session Records
 
@@ -162,7 +162,7 @@ The former Outstanding review items remain active here and in [[Campaign Release
 
 | Outstanding item | Disposition |
 |---|---|
-| Final combat timing | Pending owner approval of the proposed twelve-round countdown, exact final-fight squares and midnight daily-use recovery; use existing narrative dawn requirement and ordinary combat rounds meanwhile. See [[Umbraeth Final Encounter]] and [[Campaign Clock and Progression]]. |
+| Final combat timing | Approved: the twelve-round dawn countdown, the final-fight staging squares, and no recovery of spent resources at midnight. The tabletop runs the countdown. The ordinary recovery of once-per-day Essence powers remains a separate decision. See [[Umbraeth Final Encounter]] and [[Campaign Clock and Progression]]. |
 | Candy boundaries | Pending approval of the numerical interpretations in [[Candy Adjudication]]; preserve original effects and disclose approved table rulings before applying them. |
 | Essence powers | Resolve underspecified spell access, activation and daily-use recovery before formal comparative trials; see [[Essence Collection and Corruption]]. |
 | NPC and reunion procedures | Operational references exist in [[NPC Assistance and Trust]] and [[Campaign Clock and Progression]]; validate during play. |

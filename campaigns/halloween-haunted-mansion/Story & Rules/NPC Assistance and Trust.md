@@ -76,7 +76,7 @@ Shadeclaw has no separate initiative, attacks, HP pool, targetable combat token 
 
 At summoning freeze the current shared trust tier. Use the initiative-10 support procedure and phase thresholds in [[Umbraeth Final Encounter]], not the original warlock sheet. Trust does not change this combat role mid-fight. Devoted/Trusted begin aiding immediately; Neutral joins when the boss first falls below half maximum HP; Distrustful/Hostile make their prescribed compelled blasts then collapse. The light revelation is a one-round radiant vulnerability, not permanent.
 
-Shadeclaw's Sacrifice is a separate party-wide once-per-final-fight intervention, unaffected by prior solo aid usage or trust. Apply it to the first qualifying damage event selected by the DM with the affected hero's agreement; it leaves a living hero who would drop to zero at 1 HP, is not healing, and does not reverse a death that already occurred. No independent NPC attack or recurring aid. Resolve victory, failure and Shadeclaw's dawn return using [[Umbraeth Final Encounter]] and [[Story & Rules/Storyline|Storyline]]. The proposed final clock remains pending approval.
+Shadeclaw's Sacrifice is a separate party-wide once-per-final-fight intervention, unaffected by prior solo aid usage or trust. Apply it to the first qualifying damage event selected by the DM with the affected hero's agreement; it leaves a living hero who would drop to zero at 1 HP, is not healing, and does not reverse a death that already occurred. No independent NPC attack or recurring aid. Resolve victory, failure and Shadeclaw's dawn return using [[Umbraeth Final Encounter]] and [[Story & Rules/Storyline|Storyline]]. The twelve-round final clock is approved.
 
 ## Roleplay prompts
 
