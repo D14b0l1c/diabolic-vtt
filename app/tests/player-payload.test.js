@@ -246,7 +246,8 @@ test("the Devil's Die door table is the DM's: not in a player's catalog, however
   const doors = dm.last("hello").catalog.doors;
   assert.equal(doors.length, 20);
   assert.deepEqual(doors[0], { n: 1, lair: "Crypt of Whispers", monster: "Gravewight", map: "/content/Lairs/images/Crypt%20of%20Whispers%20map.png" });
-  const noDoors = cat => { assert.equal(Object.hasOwn(cat, "doors"), false); assert.ok(!JSON.stringify(cat).includes("\"monster\":\"Gravewight\"")); assert.ok(cat.maps.length >= 2 && cat.title, "the rest of the catalog is there"); };
+  const noDoors = cat => { assert.equal(Object.hasOwn(cat, "doors"), false); assert.ok(!JSON.stringify(cat).includes("\"monster\":\"Gravewight\"")); assert.ok(cat.maps.length >= 1 && cat.title, "the rest of the catalog is there");
+    assert.ok(!JSON.stringify(cat).includes("Crypt of Whispers"), "nor the lair the die has not rolled yet"); };
   noDoors(player.last("hello").catalog);
   assert.ok(!player.raw.includes("\"doors\""));
   // the join screen's request, with no role; a request that only claims to be the DM; the connected DM
@@ -264,11 +265,12 @@ test("the Devil's Die door table is the DM's: not in a player's catalog, however
   const [mapPlayer, mapDm] = [player.next("catalog"), dm.next("catalog")];
   assert.equal((await fetch(f.base + "/api/map-upload", { method: "POST", headers: { ...DM, "X-Map-Name": "Cellar" }, body: png })).status, 200);
   noDoors((await mapPlayer).catalog); assert.equal((await mapDm).catalog.doors.length, 20);
-  assert.equal((await mapPlayer).catalog.maps.length, 3);
+  assert.equal((await mapPlayer).catalog.maps.length, 2, "the start room and the uploaded map; the lair is not revealed");
   // the die still rolls from the table, and the players are told the door and the lair, never the monster
-  const rolled = player.next("state"), rolledDm = dm.next("state");
+  const rolled = player.next("state"), rolledDm = dm.next("state"), revealed = player.next("catalog");
   await f.dm({ type: "expedition" });
   const ex = (await rolled).state.expedition;
+  assert.ok((await revealed).catalog.maps.some(m => m.title === "Crypt of Whispers"), "a rolled lair is revealed: its room is in the player's catalog");
   assert.equal(ex.groups[0].lair, "Crypt of Whispers"); assert.deepEqual(ex.groups[0].heroes, ["hero-001"]);
   assert.ok(!JSON.stringify(ex).includes("Gravewight"));
   assert.equal((await rolledDm).state.expedition.dest[0].monster, "Gravewight");
@@ -436,4 +438,29 @@ test("protected: a player's session gets a player's payload, never the DM's", as
   const [, plain] = await s.req("/api/rules-catalog", { cookie: brin.cookie });
   assert.deepEqual(asPlayer, plain, "role=dm in a player's address changes nothing");
   assert.ok(asDm && asDm.kinds, "the DM's catalog answers");
+});
+
+test("a numbered lair not yet revealed is not named to a player's screen in any form: catalog, grid, grid style, tokens", async t => {
+  const f = await fixture(t);
+  const CRYPT = "/content/Lairs/images/Crypt%20of%20Whispers%20map.png", TOKEN = "/content/Monsters/images/Gravewight%20token.png";
+  await f.dm({ type: "sheet", owner: "Player one", sheet: sheet("hero-001", "Brave Hero") });
+  // the DM prepares the lair: its grid, its grid colour and a token shown there
+  await f.dm({ type: "grid", url: CRYPT, cols: 20 });
+  await f.dm({ type: "gridStyle", url: CRYPT, style: { colour: "white", strength: "strong" } });
+  await f.dm({ type: "add", map: CRYPT, url: TOKEN, name: "Gravewight", kind: "monster", x: 0.5, y: 0.5, hidden: false });
+  const player = await f.screen("player", "Player one"), dm = await f.screen("dm", "Test DM");
+  assert.ok(dm.raw.includes(CRYPT), "the DM's screen has the lair");
+  assert.ok(!player.raw.includes("Crypt%20of%20Whispers") && !player.raw.includes("Gravewight"), "the player's has nothing of it");
+  // a token shown on a board reveals the creature, wherever it stands; the lair's map stays hidden
+  assert.equal((await fetch(f.base + TOKEN)).status, 200);
+  assert.equal((await fetch(f.base + CRYPT)).status, 404);
+  // the DM moves everybody into the lair: it is revealed, and stays revealed after they leave
+  const moved = player.next("catalog");
+  await f.dm({ type: "map", url: CRYPT });
+  assert.ok((await moved).catalog.maps.some(m => m.url === CRYPT));
+  const st = await (async () => { for (let i = 0; i < 200; i++) { const s = player.state(); if (s.map === CRYPT && s.grid[CRYPT]) return s; await new Promise(r => setTimeout(r, 15)); } assert.fail("the move did not arrive"); })();
+  assert.equal(st.grid[CRYPT], 20); assert.ok(st.gridStyle[CRYPT]); assert.ok(st.tokens.some(x => x.map === CRYPT && x.name === "Gravewight"));
+  assert.equal((await fetch(f.base + CRYPT)).status, 200);
+  await f.dm({ type: "map", url: "/content/Lairs/images/00%20Start%20map.png" });
+  assert.equal((await fetch(f.base + CRYPT)).status, 200, "revealed for the rest of the night");
 });

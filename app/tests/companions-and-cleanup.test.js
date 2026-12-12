@@ -230,7 +230,9 @@ test("a revealed monster dropping to 0 HP is announced to everyone; a hidden one
   const other = g.monster("/lair", { name: "Creature 3" });
   g.dm({ type: "encounterHP", map: "/lair", tokenId: other.id, mode: "damage", amount: 10 });
   assert.ok(g.said.some(e => e.text === "Creature 3 falls!" && !e.secret));
-  // players see that it is down, never its numbers
+  // players see that it is down, never its numbers (the lair is one the players have been in: a lair not yet revealed is not
+  // named to them at all)
+  g.state.discovered = { rooms: ["/lair"], creatures: [] };
   const seen = g.viewFor({ dm: false, name: "Player one" }).tokens;
   assert.deepEqual(plain(seen.map(t => [t.name, t.down === true, "hp" in plain(t)])), [["Creature 1", true, false], ["Creature 3", true, false]]);
 });

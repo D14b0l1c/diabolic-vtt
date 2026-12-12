@@ -54,12 +54,11 @@ const ROUTES = Object.freeze([
   { path: "/api/v1/game/state", need: "dm" },
   { path: "/api/v1/game/backups", need: "dm" },
   { prefix: "/api/v1/game/backups/", need: "dm" },
-  // files. A player's page fetches only pictures from the campaign pack (maps, tokens, monsters, the cover) and the player's
-  // guide; every other campaign file (lair, monster, villain and NPC notes, DM Secrets, room setups) is the DM's, wherever it
-  // is. Uploaded maps and token pictures are pictures. Rulebooks are the DM's unless the DM opens them to players
-  // (AUTH_PLAYER_BOOKS=1). Monster profiles are only read by the DM's monster panel.
-  { prefix: "/content/Player Guide/", need: "player" },
-  { prefix: "/content/", need: p => (PICTURE.test(p) && !p.startsWith("/content/DM Secrets/") ? "player" : "dm") },
+  // files. The campaign pack needs a signed-in person here; which of its files a player may have is decided file by file
+  // when the file is asked for (contentAccess below: in both modes, from what the game has revealed). Uploaded maps and
+  // token pictures are pictures. Rulebooks are the DM's unless the DM opens them to players (AUTH_PLAYER_BOOKS=1). Monster
+  // profiles are only read by the DM's monster panel.
+  { prefix: "/content/", need: "player" },
   { prefix: "/map-uploads/", need: "player" },
   { prefix: "/uploads/", need: "player" },
   { prefix: "/books/", need: (p, o) => (o.playerBooks ? "player" : "dm") },
@@ -119,8 +118,71 @@ function controlsSheet(principal, sheet, heroOf = () => null) {
 
 // The table as rows for the docs and the tests: [path or prefix*, need].
 function matrix() {
-  const say = { "/content/": "player for pictures, dm for everything else", "/books/": "dm (player with AUTH_PLAYER_BOOKS=1)" };
-  return ROUTES.map(r => [r.path || r.prefix + "*", typeof r.need === "function" ? say[r.prefix] : r.need]);
+  const say = { "/books/": "dm (player with AUTH_PLAYER_BOOKS=1)" };
+  return ROUTES.map(r => [r.path || r.prefix + "*", typeof r.need === "function" ? say[r.prefix] : r.prefix === "/content/" ? "player, then each file by contentAccess" : r.need]);
+}
+
+// ----- campaign files (/content/...): what a player's screen may fetch, file by file -----
+// The repository is public, so this keeps play at the table honest; it is not secrecy. A player's screen may have:
+//   guide     anything under "Player Guide/"
+//   picture   a picture anywhere else that is not one of the kinds below (the cover, candy cards, theme pictures)
+//   essence   an Essence card (Handouts/images/Essences/<type>.<picture>): once that type has been awarded
+//   room      a picture under "Lairs/" (the room maps, whose file names carry the Devil's Die door number): only the map of a
+//             room the game has revealed (a room without a door number is always revealed)
+//   creature  a picture under "Monsters/", "NPCs/" or "Villain/" (art and tokens): once a token of that creature has been
+//             shown on a board
+// and nothing else: notes, the Monster List, lair notes, campaign data files (counterplay, room scenes, room checks, candy,
+// map setups) and anything under "DM Secrets/" are the DM's. A refusal is a 404, the same answer as a file that is not there,
+// so asking never tells a player that an undiscovered file exists.
+const CREATURE_DIRS = ["monsters", "npcs", "villain"];
+// The address as the file it names: each part decoded once, "." and empty parts dropped, ".." taken back, lower case (a
+// case-insensitive disk serves "LAIRS/x.JPG" as "Lairs/x.jpg"). null when it is not a /content/ path or climbs out of it.
+function contentPath(p) {
+  const s = String(p == null ? "" : p).replace(/[?#].*$/, "");
+  if (!s.startsWith("/content/")) return null;
+  const out = [];
+  for (const raw of s.slice(9).split("/")) {
+    let part; try { part = decodeURIComponent(raw); } catch { return null; }
+    for (const seg of part.split(/[\\/]/)) {
+      if (seg === "" || seg === ".") continue;
+      if (seg === "..") { if (!out.length) return null; out.pop(); } else out.push(seg.toLowerCase());
+    }
+  }
+  return out.length ? out.join("/") : null;
+}
+const stem = name => name.replace(/\.[^.]*$/, "");
+// rel: contentPath's answer. { kind, key }: key is what the facts are looked up by (the type, the room's path, the creature).
+function contentKind(rel) {
+  if (!rel) return { kind: "dm" };
+  const parts = rel.split("/"), top = parts[0], file = parts[parts.length - 1];
+  if (top === "dm secrets") return { kind: "dm" };
+  if (top === "player guide" && parts.length > 1) return { kind: "guide" };
+  if (!PICTURE.test(file)) return { kind: "dm" };
+  if (rel.startsWith("handouts/images/essences/")) return { kind: "essence", key: stem(file) };
+  if (top === "lairs") return { kind: "room", key: rel };
+  if (CREATURE_DIRS.includes(top)) return { kind: "creature", key: stem(file).replace(/ token$/, "") };
+  return { kind: "picture" };
+}
+// facts: what the game has revealed, all in lower case: { awarded: Set of Essence types, rooms: Set of room map paths
+// (contentPath of the map's address), creatures: Set of creature names }. Missing facts reveal nothing.
+function contentNeed(p, facts = {}) {
+  const { kind, key } = contentKind(contentPath(p)), has = set => !!set && typeof set.has === "function" && set.has(key);
+  if (kind === "guide" || kind === "picture") return "player";
+  if (kind === "essence") return has(facts.awarded) ? "player" : "dm";
+  if (kind === "room") return has(facts.rooms) ? "player" : "dm";
+  if (kind === "creature") return has(facts.creatures) ? "player" : "dm";
+  return "dm";
+}
+// One /content/ request. protected: the signed-in session decides (nobody signed in: 401, as every route). trusted: dm is
+// whether the request carries the DM's pass for this game (the server's own check, never role=dm in the address).
+// Answers { ok: true, need } or { ok: false, status, code, message, need }.
+function contentAccess({ mode = "trusted", path, principal = null, dm = false, facts } = {}) {
+  const need = contentNeed(path, facts);
+  const isDm = mode === "protected" ? !!principal && principal.role === "dm" : !!dm;
+  if (mode === "protected" && (!principal || (principal.role !== "dm" && principal.role !== "player")))
+    return { ok: false, status: 401, code: "AUTH_REQUIRED", message: "Sign in to this game first.", need };
+  if (isDm || need === "player") return { ok: true, need };
+  return { ok: false, status: 404, code: "NOT_FOUND", message: "not found", need };
 }
 
 // AUTH_MODE as written: unset or empty is trusted. A value that is neither mode is an error, never a quiet fall back to the
@@ -132,4 +194,4 @@ function mode(value) {
   return m;
 }
 
-module.exports = { MODES, NEEDS, ROUTES, requirement, routePath, decide, check, controlsSheet, matrix, mode };
+module.exports = { MODES, NEEDS, ROUTES, requirement, routePath, decide, check, controlsSheet, matrix, mode, contentPath, contentKind, contentNeed, contentAccess };

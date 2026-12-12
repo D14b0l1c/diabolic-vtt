@@ -20,7 +20,7 @@
   const LABEL = { str: "Strength", dex: "Dexterity", con: "Constitution", int: "Intelligence", wis: "Wisdom", cha: "Charisma", speed: "ft speed", ac: "AC", attack: "to attack rolls", crit: "critical range" };
   const STATUS = { bottled: "Bottled", absorbed: "Absorbed", destroyed: "Smashed", faded: "Faded" };
   const candyPicture = name => "/content/Handouts/images/Candy/" + encodeURIComponent(name) + ".webp";
-  const essencePicture = (type, dm) => "/content/Handouts/images/Essences/" + encodeURIComponent(type) + ".webp" + (dm ? "?role=dm" : "");
+  const essencePicture = type => "/content/Handouts/images/Essences/" + encodeURIComponent(type) + ".webp"; // the server decides who may have it
   // "+1 Strength" / "-2 AC"
   const effect = r => r && r.stat && r.delta ? `${r.delta > 0 ? "+" : ""}${r.delta} ${LABEL[r.stat] || r.stat}` : "";
 
@@ -72,7 +72,7 @@
     const status = STATUS[card.status] || card.status;
     const who = card.holderName ? (card.status === "bottled" ? "Carried by " : card.status === "absorbed" ? "Absorbed by " : "") + card.holderName : "";
     return `<div class="card-face essence ${e(card.status)}"><p class="card-head">${card.reveal === false ? "Essence" : card.first ? "Essence Discovered" : "Additional Essence Acquired"}</p>
-      ${picture(essencePicture(card.name, card.dm), card.name, "card-pic")}<p class="card-title">${e(card.name)}</p>
+      ${picture(essencePicture(card.name), card.name, "card-pic")}<p class="card-title">${e(card.name)}</p>
       <p class="card-line">${e(status)}${who && card.status !== "destroyed" && card.status !== "faded" ? " · " + e(who) : ""}</p>
       ${Number.isFinite(card.count) && card.reveal !== false ? `<p class="card-line">${e(card.count)} / 5 distinct bottled Essences</p>` : ""}
       ${card.visual ? `<p class="card-line">${e(card.visual)}</p>` : ""}${card.buff ? `<p class="card-line"><b>${card.dm ? "Buff" : "Your power"}:</b> ${e(card.buff)}</p>` : ""}</div>`;

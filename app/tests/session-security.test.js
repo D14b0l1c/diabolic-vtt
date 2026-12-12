@@ -4,7 +4,7 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
-const { PASS, until, game } = require("./auth-kit.js");
+const { PASS, MAP, until, game } = require("./auth-kit.js");
 
 test("the DM signs in with the passphrase; the cookie is HttpOnly and SameSite=Strict; signing out ends the session", async t => {
   const s = await game(t);
@@ -121,9 +121,12 @@ test("trusted mode (no AUTH_MODE): no sign-in, nothing saved for it, the page an
   const [status, body] = await s.req("/api/auth/login", { method: "POST", body: { role: "dm", secret: PASS } });
   assert.deepEqual([status, body.error.code], [404, "AUTH_OFF"]);
   assert.equal((await s.req("/api/catalog"))[0], 200);
-  assert.equal((await s.req("/content/DM%20Secrets/Plot.md"))[0], 200, "files are served as before");
+  assert.equal((await s.req(MAP))[0], 200, "the start room's map is everybody's");
+  assert.equal((await s.req("/content/DM%20Secrets/Plot.md"))[0], 404, "the DM's files need the DM's pass, in trusted mode too");
   const dm = await s.screen(null, "role=dm&name=Test%20DM");
   assert.equal(dm.hello.you.dm, true, "asking to be the DM is enough, as before");
+  const pass = String(dm.res.headers["set-cookie"] || "").split(";")[0];
+  assert.match((await s.req("/content/DM%20Secrets/Plot.md", { cookie: pass }))[1], /butler/, "the DM's screen holds the pass");
   assert.equal((await s.req("/api/v1/game/state", { headers: { "x-connection": dm.id } }))[0], 200);
   assert.equal(fs.existsSync(s.authFile), false);
 });
