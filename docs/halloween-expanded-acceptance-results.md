@@ -3,7 +3,7 @@
 The second acceptance of the Halloween campaign, after the 21 maps were redrawn and the expedition, candy, dawn, counterplay and master-vault work merged. The first record, [halloween-acceptance-results.md](halloween-acceptance-results.md), is kept unchanged. The steps are in [halloween-test-plan.md](halloween-test-plan.md).
 
 - **Date:** 2026-12-11
-- **Baseline:** main at `f5f7112`, with this branch's fixes on top (code commit `7fb2fd5` on `dev/vtt-halloween-reacceptance`) and the campaign link fixes on `campaign/halloween-reacceptance-fixes`.
+- **Baseline:** main at `559bb6d`, with this branch's fixes on top (last code commit `61bdaf9` on `dev/vtt-halloween-reacceptance`) and the campaign link fixes on `campaign/halloween-reacceptance-fixes`.
 - **Where:** a throwaway server on a test port with an empty scratch data folder and the shipped Halloween campaign; never the live game.
 - **Browser:** three tabs on separate origins, each with its own identity: the DM, Player One (Test Hero A) and Player Two (Test Hero B).
 - **New automated tests:** `app/tests/halloween-reacceptance.test.js` (7 tests) and `tools/tests/test_master_vault_packs.py` (5 tests).
@@ -110,6 +110,14 @@ The second acceptance of the Halloween campaign, after the 21 maps were redrawn 
 
 ## Test counts
 
-Recorded on the rebased branch, code commit `7fb2fd5`:
+Recorded on `dev/vtt-halloween-reacceptance` rebased on main `559bb6d`, last code commit `61bdaf9`:
 
-COUNTS
+| Suite | Result |
+| --- | --- |
+| `node --test app/tests/*.test.js` | 2149 tests: 2147 pass, 0 fail, 2 skipped |
+| Security (`--test-concurrency=1`) | 18 tests: 18 pass, 0 fail |
+| Performance (`--test-concurrency=1`) | 11 tests: 11 pass, 0 fail |
+| `node tools/ci/assurance-gate.js` | GATE PASSED (7 findings, none open) |
+| `python -I -m unittest discover -s tools/tests` | This branch alone: 56 tests, 1 failure (the from-root link test, which needs the campaign branch). With `campaign/halloween-reacceptance-fixes` merged in: 56 tests OK (1 skipped) |
+
+Merge `campaign/halloween-reacceptance-fixes` first; the from-root test then passes on this branch.
