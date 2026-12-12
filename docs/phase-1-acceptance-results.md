@@ -324,4 +324,9 @@ These are larger than a closeout fix. None of them blocks play: the DM rules on 
 
 ## Closeout test runs
 
-Recorded in the commit that adds this section.
+On the branch rebased onto main `5c3441d`:
+
+- Regression suite (`node --test app/tests/*.test.js`): 2142 tests, 2140 pass, 0 fail, 2 skipped (the same two as above).
+- Security suite (`--test-concurrency=1`): 18 tests, 18 pass, 0 fail, 0 skipped, 0 todo.
+- Performance suite (`--test-concurrency=1`): 11 tests, 11 pass, 0 fail, 0 skipped, 0 todo.
+- Assurance gate (`node tools/ci/assurance-gate.js`): passed, no open finding.
