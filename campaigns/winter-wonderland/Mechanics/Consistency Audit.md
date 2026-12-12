@@ -28,6 +28,7 @@ Mechanical consistency audit of the 22 hostile profiles, the final chapters and 
 | F015 | [[Wraith of Despair - Powers]] | Low | Resolution-order wording clarified to match the worked examples (M853) |
 | F016 | Guardian melee damage | Medium | The audit generalized Profile B to every guardian; two profiles recorded, no combat change (M867) |
 | F017 | Encounter difficulty | Medium | Calculated DMG difficulty sits well below the campaign threat labels campaign-wide (3,300 variants: 98.6% Easy or below; the districts, the palace and both bosses); open until combat tests (M846, M847, M849) show whether the CR method understates these fights, the encounters are too easy, or difficulty depends on party composition (M875–M881) |
+| F018 | Advancement | Medium | Creature XP alone supplies 3–12% of the XP the milestone schedule needs; resolved by the XP option in [[Campaign Encounter and Advancement Budget]], milestones unchanged (M882) |
 
 F011–F014 were open design requirements rather than contradictions between two current values.
 
@@ -340,6 +341,8 @@ The Monsters group closes only when: 22 profiles reviewed; 22 signature packages
 
 - **M880 Crown and M881 Morvanna and the Forsaken Claus encounter difficulty; F017 campaign-wide** (owner-approved planning recommendation 2026-12-12). Palace: six optional fights with the courtyard count (one creature for three or four heroes, two for five) as a provisional calculation basis, 360 variants, below Easy 358, Easy 2; table in [[Crown of Eternal Frost - Area Events]]; the default of two or three palace fights stays. Bosses: 120 solo variants, below Easy 1, Easy 105, Medium 8, Hard 3, Deadly 3, tables in each stat block; at the 36 preset-level fights, 33 Easy, 2 Medium, 1 below Easy; the Claus's level 1–3 Deadly and Hard results are stress tests outside the progression. Campaign total 3,300 variants: below Easy 2,784, Easy 469, Medium 39, Hard 5, Deadly 3. F017 now covers the whole campaign, Medium, open. Next: M882 campaign-wide encounter and advancement budgets, then the combat harness (M883) and tests (M884 onward).
 
+- **M882 Campaign encounter and advancement budgets; F018** (owner-approved planning recommendation 2026-12-12). [[Campaign Encounter and Advancement Budget]] records the milestone-based level model, three representative routes (Focused, Standard, Completionist; budget models, not requirements), 54 scenarios (six presets, three party sizes), all 120 district orders for four heroes, the advancement comparison, adventuring-day workload and recovery checkpoints. Creature base XP alone supplies at most two levels; the shortfall is 88.4–96.8% of the XP the milestone finish needs. **F018** (Medium, advancement) resolved by documentation: milestones stay the default and unchanged; the XP option awards creature base XP once per resolved encounter (environmental resolutions included, no duplicates) plus story XP at each level-granting milestone equal to the gap to that level's threshold (minimum 0; excess kept; never mixed with milestones). No creature, composition, label, milestone or recovery change. Next finding F019. Next: M883 combat harness, M884–M888 regulars by district, M889–M893 guardians, M894 Morvanna, M895 the Forsaken Claus with M752, M896 campaign attrition, M897 findings and final regression, M898 the M850 freeze.
+
 ### Status
 
 | Work package | Decisions | Status |
@@ -349,7 +352,7 @@ The Monsters group closes only when: 22 profiles reviewed; 22 signature packages
 | C — CR method | M819–M829 | Approved |
 | D — CR calculation | M830–M836 | Calculated: 720 / 720, regression-checked (M874) |
 | E — Destroy Undead | M837–M840 | Closed (M870) |
-| F — Encounter difficulty | M841–M844 | Calculated: 3,300 / 3,300 encounter variants (M875–M881); campaign budgets (M882) next |
+| F — Encounter difficulty | M841–M844 | Calculated: 3,300 / 3,300 encounter variants (M875–M881); campaign budgets Calculated (M882) |
 | G — Combat tests | M845–M849 | Approved; not started |
 | H — Freeze | M850 | Open |
 

@@ -94,7 +94,7 @@ Before combat, establish positions, visible threats and any telegraphed hazards.
 
 ## 10 — Items, Rewards and Advancement
 
-Use ordinary 2014 equipment, class progression and inventory unless an approved campaign exception applies. Advancement is by milestone: level 1 start and level 8 finish by default, with presets in [[Consistency Audit]]. Record physical relic possession separately from individual knowledge. Refer to [[The Five Sacred Relics]] and [[Relic Knowledge and Mastery]] for relic powers; relic specifications are established (four charges per relic, owned by the object).
+Use ordinary 2014 equipment, class progression and inventory unless an approved campaign exception applies. Advancement is by milestone: level 1 start and level 8 finish by default, with presets in [[Consistency Audit]]; a table choosing XP before play uses the XP option in [[Campaign Encounter and Advancement Budget]], never mixed with milestones. Record physical relic possession separately from individual knowledge. Refer to [[The Five Sacred Relics]] and [[Relic Knowledge and Mastery]] for relic powers; relic specifications are established (four charges per relic, owned by the object).
 
 For manuscript rewards use [[Manuscript Mastery]] and its linked feat specifications, with the shared caps and prepared benefits in [[Knowledge Rewards and Balancing]]. Award each stage only once per character and disclose rewards when earned. Record permanent knowledge and expended resources separately. Do not award unpublished or unspecified powers, or secretly increase monster statistics to offset a learned book.
 
