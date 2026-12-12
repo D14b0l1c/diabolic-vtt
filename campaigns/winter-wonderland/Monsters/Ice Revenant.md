@@ -38,7 +38,7 @@ A tall warrior in frost-covered plate, its spectral body visible only as pale bl
 - **Condition immunities** exhaustion, poisoned. It can be charmed, frightened, grappled, restrained, knocked prone, paralyzed, stunned and moved, subject to each effect's own targeting rules.
 - **Senses** darkvision 60 ft., passive Perception 12 + PB. It can't sense hidden routes, HP or relationships.
 - **Languages** Common and Elvish; understands Aquan. It speaks in fragments of its old oath.
-- **Challenge** not assigned; campaign-scaled.
+- **Challenge** by scaling level, Calculated (see Challenge Rating below); scaling numbers are unchanged by it.
 
 ### Traits
 
@@ -139,7 +139,7 @@ Supplementary DM research; it doesn't replace the manuscript's research table. *
 |---|---|
 | Protection from Evil and Good | Normal protection against undead |
 | Turn Undead | Can turn it; a turned Revenant can't take reactions, so it can't pursue, and can't use pursuit to break the move-away requirement; turned isn't incapacitated, so the mark stays until it expires or is otherwise ended |
-| Destroy Undead | Depends on formal CR, still pending; no arbitrary CR is assigned to force either result |
+| Destroy Undead | Uses its calculated CR (below): at equal Cleric level it is destroyed on a failed save at L8, 11, 14, 15 and 17, and turned at the other levels; no arbitrary CR is assigned to force either result (M840, M870) |
 | Divine Smite and other bonus damage against undead | Applies normally |
 | Hold Person; Charm Person | Can't target undead |
 | Hold Monster | Doesn't affect undead (2014 spell) |
@@ -183,4 +183,42 @@ The usual armored durability; its distinctive contribution is movement outside i
 
 **Three level 1 heroes** (about 10 HP, AC 14): 17 HP, AC 13, about 2.65 expected damage per Blade action, 4.15 expected from the Vow, no pursuit or legendary resources. A fair introduction.
 
-**Test first:** three level 1 heroes against one Revenant; the L1 Vow critical; the L3 pursuit unlock; choosing between opportunity attack and pursuit; pursuit provoking an opportunity attack; solidarity, including for an unconscious marked hero; a Nymph and Revenant on the same hero; Elemental and Revenant pursuing across Frozen Basin; all three Water creatures on one hero; Water as the first district. Then Disengage, voluntary withdrawal, teleporting, forced movement, two Revenants trying to mark the same hero, incapacitation during a mark, Turn Undead, retreat with a mark active, and the L5 Multiattack transition. Keep the proposed numbers; Challenge Rating pending.
+**Test first:** three level 1 heroes against one Revenant; the L1 Vow critical; the L3 pursuit unlock; choosing between opportunity attack and pursuit; pursuit provoking an opportunity attack; solidarity, including for an unconscious marked hero; a Nymph and Revenant on the same hero; Elemental and Revenant pursuing across Frozen Basin; all three Water creatures on one hero; Water as the first district. Then Disengage, voluntary withdrawal, teleporting, forced movement, two Revenants trying to mark the same hero, incapacitation during a mark, Turn Undead, retreat with a mark active, and the L5 Multiattack transition. Keep the proposed numbers; Challenge Rating Calculated (see below).
+
+## Validation record (M808)
+
+Source review, owner-approved planning recommendation 2026-12-12. No statistic or ability changed.
+
+| Field | Result |
+|---|---|
+| Identity | MON-19, Medium undead, lawful evil |
+| Scaling | HP 12 + 5L, AC 13 + floor(L/5), attack PB + 2 + floor(L/8), DC 10 + PB + floor(L/8) (unused); all 20 rows and [[Water Creature Scaling]] agree |
+| Defenses | Cold resistance, poison immunity; exhaustion and poisoned immunity; Strength and Wisdom saves |
+| Movement | 30 ft.; Frostwalk; no flight |
+| Actions | Winterbound Blade; Multiattack from L5; Grudgebound Pursuit as its reaction from L3 |
+| Signatures | Vow of Bitter Winter and Grudgebound Pursuit: every completeness field stated, including voluntary versus forced movement and the reaction trade-off ([[Ice Revenant - Powers]]) |
+| Countermeasures | Demonstrate Solidarity: another ally's action within 5 ft. of the marked creature, no check; Turn Undead stops pursuit |
+| Persistence | Its mark ends on its defeat or incapacitation (turning doesn't end it) and when the encounter ends; the Vow stays spent; no respawn |
+| Environment | Frostwalk applies during pursuit |
+| Rewards | XP; at most armor fragments, an oath inscription or a clue; the manifested sword and armor never become equipment |
+| CR | Calculated, pending combat validation |
+| Findings | None |
+
+## Challenge Rating (Calculated)
+
+M851–M870 conventions. The Vow beats a Blade action only at L1–4 (DPR 5.33); attacks every round from L5. Attack bonus governs. Cold resistance and poison immunity get no multiplier; pursuit is movement and gets no adjustment. Turn Undead and Destroy Undead never lower its CR. For mixed-level parties, Destroy Undead compares the Cleric's own level with this locked CR. M849 tests measure the low-level Vow critical, pursuit versus opportunity attacks, Disengage, forced movement and teleporting, pursuit across a Basin, and Demonstrate Solidarity.
+
+| L | HP | AC | Attack | DPR | Defensive CR | Offensive CR | CR | XP |
+|---|---|---|---|---|---|---|---|---|
+| 1–4 | 17–32 | 13 | +4 | 5.33 | 1/8 | 1/4 | 1/8 | 25 |
+| 5–7 | 37–47 | 14 | +5 | 13 | 1/4 | 2 | 1 | 200 |
+| 8 | 52 | 14 | +6 | 13 | 1/2 | 2 | 1 | 200 |
+| 9 | 57 | 14 | +7 | 13 | 1/2 | 3 | 2 | 450 |
+| 10 | 62 | 15 | +7 | 13 | 1 | 3 | 2 | 450 |
+| 11 | 67 | 15 | +7 | 20 | 1 | 4 | 2 | 450 |
+| 12–14 | 72–82 | 15 | +7 / +8 | 20 | 2 | 4 | 3 | 700 |
+| 15 | 87 | 16 | +8 | 20 | 3 | 4 | 3 | 700 |
+| 16 | 92 | 16 | +9 | 20 | 3 | 5 | 4 | 1,100 |
+| 17 | 97 | 16 | +10 | 26 | 3 | 6 | 4 | 1,100 |
+| 18–19 | 102–107 | 16 | +10 | 26 | 4 | 6 | 5 | 1,800 |
+| 20 | 112 | 17 | +10 | 26 | 5 | 6 | 5 | 1,800 |
