@@ -457,6 +457,78 @@ function setAsideState(reason) {
     "\nIt was kept as " + aside + " and the game starts EMPTY.\nTo get the game back: stop the server, repair that file (or take a backup) and put it back as state.json.\n");
   return null;
 }
+// ----- rooms the campaign pack renumbered since the game was saved (docs/upgrade-guide.md) -----
+// The Halloween lairs took their Devil's Die door numbers (the lair once numbered 01 is door 2 now). A game saved before
+// keeps the old names and addresses: the room the party stands in, tokens, hero rooms, trackers (keyed by map address), the
+// lairs' visits and counterplay (keyed by name), the Journal's rooms, the Devil's Die doors and the groups sent, pins, drawings,
+// exploration, room lights, doors, exit seals, hand-made areas, vision switches, effect clocks, the rooms revealed to players.
+// Every such name or address in the saved game, as a value or as a key, becomes the room's name or address now
+// (MapConfiguration.renumberedRooms: the one campaign room with the same title), and an effect clock (keyed by a hash of the
+// map address) follows its room. Only exact names and addresses are changed: chat lines keep their words. A key that is there
+// under both the old and the new name keeps the new one and the old one is left out and said. Run on every load and restore;
+// a game already up to date is not changed.
+const ROOM_STRING = s => s.startsWith("/content/Lairs/") || /^\d{1,3} \S/.test(s);
+function renumberSavedRooms(warn) {
+  const seen = new Set();
+  const collect = (v, depth) => {
+    if (typeof v === "string") { if (v.length <= 1024 && ROOM_STRING(v)) seen.add(v); return; }
+    if (!v || typeof v !== "object" || depth > 40) return;
+    if (Array.isArray(v)) { for (const x of v) collect(x, depth + 1); return; }
+    for (const [k, x] of Object.entries(v)) { if (k.length <= 1024 && ROOM_STRING(k)) seen.add(k); collect(x, depth + 1); }
+  };
+  collect(state, 0);
+  if (!seen.size) return 0;
+  const plan = MapConfiguration.renumberedRooms(catalog().maps, seen);
+  if (!plan.size) return 0;
+  const said = [...plan].filter(([from]) => !from.startsWith("/")).map(([from, to]) => from + " is " + to);
+  for (const [from, to] of [...plan]) if (from.startsWith("/content/Lairs/images/")) plan.set(effectClockId(from), effectClockId(to));
+  const swap = s => plan.has(s) ? plan.get(s) : s, dropped = [];
+  const fix = (v, depth) => {
+    if (!v || typeof v !== "object" || depth > 40) return;
+    if (Array.isArray(v)) { for (let i = 0; i < v.length; i++) if (typeof v[i] === "string") v[i] = swap(v[i]); else fix(v[i], depth + 1); return; }
+    for (const k of Object.keys(v)) {
+      const x = v[k], key = swap(k);
+      if (typeof x === "string") v[k] = swap(x); else fix(x, depth + 1);
+      if (key === k) continue;
+      if (Object.hasOwn(v, key)) { dropped.push(k); delete v[k]; continue; }
+      v[key] = v[k]; delete v[k];
+    }
+  };
+  fix(state, 0);
+  // lists of rooms (the Journal's per hero, the rooms revealed to players) name each room once
+  const once = list => Array.isArray(list) ? [...new Set(list)] : list;
+  if (state.visited && typeof state.visited === "object") for (const id of Object.keys(state.visited)) state.visited[id] = once(state.visited[id]);
+  if (state.discovered && typeof state.discovered === "object" && !Array.isArray(state.discovered)) state.discovered.rooms = once(state.discovered.rooms);
+  warn("Saved game: rooms the campaign renumbered were brought up to date (" + (said.length ? said.slice(0, 25).join(", ") : plan.size + " addresses") + ")." +
+    (dropped.length ? " Kept under the new name only (the old entry was left out): " + dropped.slice(0, 10).join(", ") + "." : ""));
+  return plan.size;
+}
+// The DM's own room setups (map-configs/<hash of the map address>.json) of rooms the campaign renumbered: each is moved to the
+// room's address now, with the address inside it changed and nothing else. A room that already has a setup of its own under
+// its new address keeps it, and the old file is left where it is and said. Run when a game is loaded, not on a dry run.
+function renumberMapConfigs(warn) {
+  let files;
+  try { files = fs.readdirSync(MAP_CONFIGS).filter(f => /^[0-9a-f]{64}\.json$/.test(f)); } catch { return 0; }
+  let moved = 0, maps = null;
+  for (const f of files) {
+    const file = path.join(MAP_CONFIGS, f);
+    try {
+      const raw = readMapConfigFile(file); if (!raw) continue;
+      const config = JSON.parse(raw);
+      if (!config || typeof config !== "object" || typeof config.map !== "string" || mapConfigFile(config.map) !== file) continue;
+      const to = MapConfiguration.renumberedRooms(maps = maps || catalog().maps, [config.map]).get(config.map);
+      if (!to) continue;
+      const target = mapConfigFile(to), tmp = target + ".tmp";
+      if (fs.existsSync(target)) { warn("The room setup saved for " + config.map + " was not moved: " + to + " has one of its own."); continue; }
+      try { fs.writeFileSync(tmp, JSON.stringify({ ...config, map: to })); fs.renameSync(tmp, target); }
+      finally { try { fs.unlinkSync(tmp); } catch {} }
+      fs.unlinkSync(file); moved++;
+      warn("The room setup saved for " + config.map + " now belongs to " + to + " (the campaign renumbered the room).");
+    } catch (e) { warn("A saved room setup (" + f + ") could not be looked at for renumbered rooms: " + e.message); }
+  }
+  if (moved) { catCache = null; try { dropVision(); } catch {} } // (at start-up nothing is prepared yet)
+  return moved;
+}
 // A saved game (from state.json at start, or a backup being restored) becomes the game: laid over a new one, and every part
 // checked and repaired the same way. warn: told what was left out. The steps after this one (loadExplored, cleanStoredMarks,
 // repairPictures, healSheet and repairBuilt, reconcileRoomStates, restoreLedger) finish the job; adoptGame runs them all in order.
@@ -471,6 +543,7 @@ function adoptStored(stored, warn) {
       if (Array.isArray(v) ? !Array.isArray(state[k]) : !state[k] || typeof state[k] !== "object" || Array.isArray(state[k])) state[k] = Array.isArray(v) ? [] : k === "campaign" ? v : {};
     }
     state.tokens = state.tokens.filter(t => t && typeof t === "object"); state.sheets = state.sheets.filter(s => s && typeof s === "object");
+    renumberSavedRooms(warn); // before anything below checks a room against the catalog
   }
 if (!state.visionEnabled || typeof state.visionEnabled !== "object" || Array.isArray(state.visionEnabled)) state.visionEnabled = {};
 // The areas the DM revealed or hid by hand: map url -> list of patches (engine/reveal-areas.js). A list that cannot be read
@@ -523,6 +596,7 @@ if (state.effects !== undefined) {
 }
 }
 adoptStored(loadState(), m => console.warn(m));
+renumberMapConfigs(m => console.warn(m));
 function validMap(u) { return catalog().maps.some(m => m.url === u); }
 // What each hero has explored: map url -> hero sheet id -> the squares that hero has seen there (engine/exploration-store.js).
 // It is saved with the game under the one key "exploration", and only while there is something in it. Kept beside state, not
@@ -4846,6 +4920,7 @@ function adoptGame(stored, { dryRun = false } = {}) {
     throw e;
   }
   if (dryRun) undo();
+  else renumberMapConfigs(warn); // the room setups of rooms the campaign renumbered (files: never on a dry run)
   return warnings;
 }
 // Restore: the current game is backed up first, then the chosen one is taken and saved at once. A save that fails puts the
@@ -4871,6 +4946,7 @@ function restoreBackup(id) {
   for (const c of clients) {
     if (c.heroId && !state.sheets.some(s => s.id === c.heroId && !s.role)) c.heroId = null;
   }
+  recordDiscoveries(); // a game saved before the rooms revealed to players were kept: its heroes' rooms and visits are revealed
   const maps = visionMaps(); explore(maps);
   for (const c of clients) {
     const sight = sightFor(c, maps);

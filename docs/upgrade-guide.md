@@ -58,7 +58,23 @@ Later Node 26 patch and security updates come as weekly automated update pull re
 
 Draft; completed when 0.5.0 is released.
 
-- No action needed for saved games: games saved by 0.4.0 load unchanged.
+- No action needed for saved games: games saved by 0.4.0, and by `main` at any point since, load and are brought up to date when the server starts, when the DM restores a backup and when the DM dashboard switches to a game. See [Saved games from earlier versions](#saved-games-from-earlier-versions) below.
 - `/api/version` reports the version from `app/package.json` and adds a `build` field. A server run from source reports `0.5.0` (or `0.5.0-dev` on `main`) instead of `dev`.
 - The Compose file names the image `diabolic-vtt:<version>`. Old `diabolic-vtt:0.4.0` images can be removed with `docker image rm diabolic-vtt:0.4.0` once the new one runs.
 - Optional: set a DM passphrase if the server can be reached by anyone outside the table (see [networking.md](networking.md)).
+
+## Saved games from earlier versions
+
+A saved game (`state.json`, a backup, an imported file) is taken through the same steps whatever wrote it. These are the changes since 0.4.0 that a saved game needs, and what the server does about each. Nothing is asked of the DM; what was changed is printed on the server console at start, and the answer of a backup import or restore lists it as `warnings`.
+
+- **The Halloween lairs carry their Devil's Die door numbers.** The lair notes and maps were renamed so that door 2 is `02 Vampire Lair` (before: `01 Vampire Lair`), and so on for all twenty lairs; the door table itself is unchanged. A game saved before keeps the old names and addresses. Each one, wherever it is in the game, becomes the lair's name or address now: the room the party is in, tokens, hero rooms, initiative trackers, story progress, grids and grid styles, lair visits and repeat-visit twists, counterplay ticks, the Journal's rooms, the Devil's Die doors rolled and the groups sent, rooms fought in, pins, sketches, hand-made areas, vision switches, room lights, doors, exit seals, exploration, the clocks of active effects and the rooms revealed to players. A room is matched by its title (the name without its number) to the one campaign room with that title; chat lines keep their words. The DM's own room setups saved for a renamed lair (`map-configs/` in the game's data folder) move to the lair's new address. Without this, a game saved before the renaming lost its lair rooms, their trackers, visits and setups, and the players' screens hid the lairs the heroes were in.
+- **Candy is held until used.** Candy in a game saved before was applied when it was rolled; it loads as used candy: each Treat eaten by the hero who rolled it, each Trick crushed before the first encounter (on every monster, as it was), a Treat lost at a death stays lost. Nothing is in an inventory and nothing can be used twice.
+- **The Essence ledger, the Fifth Toll and the dawn countdown.** A 0.4.0 game's bottled Essences (the tracker's list) become one bottle each that no hero carries yet. The ledger, the summoning types, the countdown's completed rounds and the signals already told carry over unchanged and keep counting.
+- **Rooms revealed to players.** A game saved before players were shown only the lairs the game had revealed has no such list. It is made on the first view: the party's room, every hero's room, every room in the Journal, the doors the Devil's Die rolled and the lairs a group was sent to. A lair nobody has been near stays hidden from the players.
+
+Good to know:
+
+- `state.json` itself is rewritten the next time the game is saved (any move, roll or chat line). Until then the server repeats the changes at every start, the same way each time.
+- A game in the DM dashboard keeps its own pinned copy of the campaign. A game pinned to a copy with the old lair names keeps them, and nothing is renamed; once it is moved to a copy with the new names, it is renamed as above.
+- A DM's map drawing kept as a local draft in the browser (not yet saved to the game) under an old lair address is not moved. Save drafts before upgrading.
+- `app/tests/upgrade-compatibility.test.js` loads saved games written by the server of each of these versions (`app/tests/fixtures/saves/`) and checks that nothing in them is lost.

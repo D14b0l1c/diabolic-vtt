@@ -77,4 +77,40 @@ function resolveConfiguration(map, readOverride, readCampaign) {
   }
   return {configuration:null,source:null,warnings};
 }
-module.exports={MAX_BYTES,validateEnvelope,validatePlay,campaignFilename,resolveConfiguration};
+// Rooms a campaign pack renumbered. A campaign room is named "NN Title" by its picture Lairs/images/NN Title map.<ext>
+// (the Halloween lairs took their Devil's Die door numbers: "01 Vampire Lair" became "02 Vampire Lair"). maps: the catalog's
+// rooms now ({ name, url, note? }); saved: strings from a saved game. Answers a Map from each saved room name, picture address
+// (map url) or note address (/content/Lairs/NN Title.md) that the pack no longer has to the same thing of the one campaign
+// room it has now with the same title (the name without its number). A name or address the pack still has, one whose title
+// no room or more than one room has, and an uploaded map are left alone, so a save already up to date and a pack that kept
+// its numbers are never changed, and running it again changes nothing.
+const CAMPAIGN_PICTURE=/^\/content\/Lairs\/images\/([^/?#]+)$/, CAMPAIGN_NOTE=/^\/content\/Lairs\/([^/?#]+)\.md$/;
+const decoded=s=>{ try { return decodeURIComponent(s); } catch { return null; } };
+const roomTitle=name=>{ const m=/^\d{1,3} (\S.*)$/.exec(name); return m ? m[1] : null; };
+function campaignRoomName(url) {
+  const m=CAMPAIGN_PICTURE.exec(url), file=m && decoded(m[1]);
+  if (!file) return null;
+  const name=file.replace(/ map\.(png|jpe?g|webp|gif)$/i,"");
+  return name===file ? null : name;
+}
+function renumberedRooms(maps, saved) {
+  const rooms=(Array.isArray(maps)?maps:[]).filter(m=>m && typeof m.name==="string" && typeof m.url==="string" && campaignRoomName(m.url)===m.name);
+  const names=new Set((maps||[]).map(m=>m && m.name)), urls=new Set((maps||[]).map(m=>m && m.url)), byTitle=new Map();
+  for (const m of rooms) { const t=roomTitle(m.name); if (t) byTitle.set(t, byTitle.has(t) ? null : m); }
+  const now=name=>{ if (typeof name!=="string" || names.has(name)) return null; const t=roomTitle(name); return t ? byTitle.get(t) || null : null; };
+  const out=new Map();
+  for (const s of saved || []) {
+    if (typeof s!=="string" || s.length>1024 || out.has(s) || urls.has(s)) continue;
+    if (s.startsWith("/content/Lairs/")) {
+      const picture=campaignRoomName(s);
+      if (picture!==null) { const m=now(picture); if (m) out.set(s, m.url); continue; }
+      const note=CAMPAIGN_NOTE.exec(s), name=note && decoded(note[1]), m=name && now(name);
+      if (m) out.set(s, typeof m.note==="string" && m.note ? m.note : "/content/"+encodeURI("Lairs/"+m.name+".md"));
+      continue;
+    }
+    const m=now(s);
+    if (m) out.set(s, m.name);
+  }
+  return out;
+}
+module.exports={MAX_BYTES,validateEnvelope,validatePlay,campaignFilename,resolveConfiguration,campaignRoomName,renumberedRooms};
