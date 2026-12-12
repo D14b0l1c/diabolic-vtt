@@ -174,7 +174,7 @@ function contentNeed(p, facts = {}) {
   return "dm";
 }
 // One /content/ request. protected: the signed-in session decides (nobody signed in: 401, as every route). trusted: dm is
-// whether the request carries the DM's pass for this game (the server's own check, never role=dm in the address).
+// whether the request carries the DM's content key for this game (the server's own check, never role=dm in the address).
 // Answers { ok: true, need } or { ok: false, status, code, message, need }.
 function contentAccess({ mode = "trusted", path, principal = null, dm = false, facts } = {}) {
   const need = contentNeed(path, facts);

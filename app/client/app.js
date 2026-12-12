@@ -134,7 +134,7 @@ function connect() {
       if (typed) { sessionStorage.setItem("dvtt-dm-key", typed); return connect(); }
       sessionStorage.removeItem("dvtt-dm-key"); location.href = location.pathname; return;
     }
-    if (m.type === "hello") { toldPlaying = null; connection = (m.you && m.you.connection) || ""; catalog = m.catalog; state = m.state; CampaignTheme.apply(document.body, catalog); $("#gtitle").textContent = catalog.title; renderCatalog(); renderMap(true); renderSheets(); renderMonster(); $("#log").innerHTML = ""; m.state.chat.forEach(e => addLog(e, true)); renderAll(); }
+    if (m.type === "hello") { toldPlaying = null; connection = (m.you && m.you.connection) || ""; if (typeof ContentKey === "object") ContentKey.set(m.you && m.you.contentKey); /* the DM's content key: this tab only */ catalog = m.catalog; state = m.state; CampaignTheme.apply(document.body, catalog); $("#gtitle").textContent = catalog.title; renderCatalog(); renderMap(true); renderSheets(); renderMonster(); $("#log").innerHTML = ""; m.state.chat.forEach(e => addLog(e, true)); renderAll(); }
     if (m.type === "state") { const changed = m.state.map !== state.map; state = m.state; renderState(changed); }
     if (m.type === "playerDoorMarkers") {
       delete state.playerDoors;
@@ -222,11 +222,11 @@ const tabNow = () => (document.querySelector("#tabs button.on") || {}).dataset?.
 function renderMap(newMap) {
   const img = $("#map");
   const vm = viewMap();
-  if (newMap || img.getAttribute("src") !== vm) {
+  if (newMap || img.getAttribute("src") !== (typeof ContentKey === "object" ? ContentKey.src(vm) : vm)) {
     sel = null;
     img.onload = () => { mapShown(true); fit(); renderTokens(); };
     img.onerror = () => { if (!vm) return; mapShown(false); fit(); renderTokens(); }; // the tokens are drawn all the same
-    img.src = vm || "";
+    img.src = vm ? (typeof ContentKey === "object" ? ContentKey.src(vm) : vm) : "";
     $("#maps").value = vm;
   } else renderTokens();
   // the room's name follows the catalog: a renamed map shows its new name at once, not at the next room change
@@ -318,7 +318,7 @@ function renderTokens() {
     Object.assign(el.style, { left: t.x * W() + "px", top: t.y * Hh() + "px", width: px + "px", height: px + "px" });
     // the picture and the name are set as properties, never written into HTML: whatever a token's address or name holds is only ever an address or a name
     const pic = document.createElement("img"), label = document.createElement("span");
-    pic.src = typeof t.url === "string" ? t.url : ""; label.textContent = t.name;
+    pic.src = typeof t.url === "string" ? (typeof ContentKey === "object" ? ContentKey.src(t.url) : t.url) : ""; label.textContent = t.name;
     el.append(pic, label);
     // a sheet the players are sent only in part (limited: an NPC or monster of the DM's) has a health bar when its hit points came along, and cannot be opened
     if (sh && (!sh.limited || Number.isFinite(sh.hp))) { const b = document.createElement("div"); b.className = "tbar"; b.innerHTML = `<i style="width:${Math.max(0, Math.min(100, 100 * sh.hp / sh.hpMax)) || 0}%"></i>`; el.appendChild(b); }
@@ -517,7 +517,7 @@ function renderCatalog() {
     if (!isDM() && t.kind !== "player") continue; // monster tokens are the DM's to place
     // a button with the token's picture, so a keyboard can place it too; the picture's alt text is the token's name
     const i = document.createElement("button"), pic = document.createElement("img"); i.type = "button"; i.className = "pal"; i.title = t.name;
-    pic.src = t.url; pic.alt = t.name; i.appendChild(pic);
+    pic.src = (typeof ContentKey === "object" ? ContentKey.src(t.url) : t.url); pic.alt = t.name; i.appendChild(pic);
     const mon = catalog.monsters.find(m => m.name === t.name);
     i.onclick = () => sendTold({ type: "add", map: viewMap(), url: t.url, name: t.name, kind: t.kind, x: 0.5, y: 0.5, hidden: isDM() && t.kind !== "player" && t.kind !== "npc",
       hpMax: isDM() && mon ? monsterStats(mon, monsterLevel()).hp : undefined });

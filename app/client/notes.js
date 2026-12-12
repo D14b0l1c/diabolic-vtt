@@ -92,14 +92,14 @@ function inline(s, opts) {
   t = t.replace(/!\[\[[^\]]*\]\]/g, "");
   t = t.replace(new RegExp("!\\[([^\\]]*)\\]" + TARGET, "g"), (_, alt, src) => {
     const url = contentUrl(unesc(src), base);
-    return url && /\.(png|jpe?g|webp|gif)$/i.test(url) ? hold(`<img class="note-img" src="${esc(url)}" alt="${alt.replace(/\u0000\d+\u0000/g, "")}" loading="lazy">`) : "";
+    return url && /\.(png|jpe?g|webp|gif)$/i.test(url) ? hold(`<img class="note-img" src="${esc((typeof ContentKey === "object" ? ContentKey.src(url) : url))}" alt="${alt.replace(/\u0000\d+\u0000/g, "")}" loading="lazy">`) : "";
   });
   t = t.replace(new RegExp("\\[([^\\]]+)\\]" + TARGET, "g"), (_, label, href) => {
     const raw = unesc(href);
     if (!safeHref(raw)) return fmt(label);
     const inside = /^https?:/i.test(raw) ? "" : contentUrl(raw, base), note = inside && openableNotes().find(n => sameUrl(n.url, inside));
     if (note) return noteA(note.url, fmt(label));
-    return hold(`<a href="${esc(inside || raw)}" target="_blank" rel="noopener noreferrer">${fmt(label)}</a>`);
+    return hold(`<a href="${esc(inside ? (typeof ContentKey === "object" ? ContentKey.src(inside) : inside) : raw)}" target="_blank" rel="noopener noreferrer">${fmt(label)}</a>`);
   });
   t = t.replace(/\[\[([^\]|\\]+)(?:\\?\|([^\]]+))?\]\]/g, (_, target, label) => {
     const url = noteLink(unesc(target)), text = fmt(label || target);

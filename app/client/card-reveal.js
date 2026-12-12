@@ -57,7 +57,7 @@
   function counts(items) { const n = {}; for (const x of items) n[x] = (n[x] || 0) + 1; return n; }
 
   // A picture that may be missing: the card keeps its text when it is (data-pic is dropped by the page on error).
-  const picture = (src, alt, cls) => `<img class="${cls}" src="${e(src)}" alt="${e(alt)}" data-pic>`;
+  const picture = (src, alt, cls) => `<img class="${cls}" src="${e((typeof ContentKey === "object" ? ContentKey.src(src) : src))}" alt="${e(alt)}" data-pic>`;
   function html(card) {
     if (card.kind === "summary") {
       const n = counts(card.items), total = card.items.length;

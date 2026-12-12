@@ -114,7 +114,8 @@ const FILES = { start: MAP, guide: "/content/Player%20Guide/Player's%20Guide.md"
 const PLAYER_GETS = ["start", "guide", "cover"];
 
 // One night: two players with a hero each, then the DM awards an Essence, shows a monster, rolls the die and a candy.
-// who: { dmScreen, dmHeaders (for a file request as the DM), playerHeaders, act(action) as the DM, screens of the two players }
+// who: { dmScreen, dm and player (how a file request is sent as each: a session cookie, or the DM's content key), act(action)
+// as the DM, screens of the two players }
 async function night(t, mode) {
   const s = await game(t, { mode, campaign: HALLOWEEN });
   let who;
@@ -127,21 +128,24 @@ async function night(t, mode) {
     who.one = await s.screen(brin.cookie, ""); who.two = await s.screen(rowan.cookie, "");
   } else {
     const dmScreen = await s.screen(null, "role=dm&name=" + encodeURIComponent("Test DM"));
-    const pass = String(dmScreen.res.headers["set-cookie"] || "").split(";")[0];
-    assert.match(pass, /^dvtt_dm=[0-9a-f]{64}$/, "trusted-table mode: the DM's screen is given the DM's file pass");
-    assert.match(String(dmScreen.res.headers["set-cookie"]), /HttpOnly; SameSite=Strict/);
-    who = { dmScreen, dm: { cookie: pass }, player: {}, act: a => s.act(null, a, dmScreen.id) };
+    const key = dmScreen.hello.you.contentKey;
+    assert.match(key, /^[0-9a-f]{64}$/, "trusted-table mode: the DM's screen is told the DM's content key in its hello");
+    assert.equal(dmScreen.res.headers["set-cookie"], undefined, "and nothing is put in the browser's cookies");
+    who = { dmScreen, dm: { key }, player: {}, act: a => s.act(null, a, dmScreen.id) };
     await who.act({ type: "sheet", owner: "Brin", sheet: s.sheet("hero-brin", "Hero One") });
     await who.act({ type: "sheet", owner: "Rowan", sheet: s.sheet("hero-rowan", "Hero Two") });
     who.one = await s.screen(null, "role=player&name=Brin"); who.two = await s.screen(null, "role=player&name=Rowan");
-    assert.equal(who.one.res.headers["set-cookie"], undefined, "a player's screen is given no pass");
+    assert.equal(who.one.res.headers["set-cookie"], undefined, "a player's screen is given no cookie");
+    assert.equal(who.one.hello.you.contentKey, undefined, "nor the key");
   }
-  const status = async (file, as) => (await s.req(file, as))[0];
-  return { s, who, status };
+  // a file request: as.key is added to the address as the DM's page adds it (client/content-key.js)
+  const get = (file, as = {}) => s.req(as.key ? file + (file.includes("?") ? "&" : "?") + "ck=" + as.key : file, as);
+  const status = async (file, as) => (await get(file, as))[0];
+  return { s, who, status, get };
 }
 
 for (const mode of ["protected", "trusted"]) test(`player information isolation (${mode}): what a player's screen and requests can reach`, async t => {
-  const { s, who, status } = await night(t, mode);
+  const { who, status, get } = await night(t, mode);
   const ok = async (r, what) => { const [st, body] = await r; assert.ok(st === 204 || st === 200, what + ": " + st + " " + JSON.stringify(body)); };
   // the payload: no door table, no monster list (notes, lair links, Essences, profiles), no numbered lair not yet revealed,
   // no Essence name, no note but the Player Guide
@@ -159,7 +163,7 @@ for (const mode of ["protected", "trusted"]) test(`player information isolation 
   }
   assert.equal(await status(FILES.dread + "?role=dm", who.player), 404, "role=dm in the address is no pass");
   assert.equal(await status(FILES.lairNote, { ...who.player, headers: { "x-role": "dm", "x-name": "Test DM" } }), 404, "nor are the old DM headers");
-  const [, , dread] = await s.req(FILES.dread, who.dm);
+  const [, , dread] = await get(FILES.dread, who.dm);
   assert.equal(dread.headers.get("cache-control"), "private, no-store", "a file not everybody's is not kept by a cache");
   // other games' data: the dashboard's game list and the saved game are the DM's
   if (mode === "protected") for (const p of ["/api/games", "/api/v1/game/state", "/api/v1/game/backups"]) assert.equal(await status(p, who.player), 403, p);
@@ -196,4 +200,29 @@ for (const mode of ["protected", "trusted"]) test(`player information isolation 
   await until("the reset reaches the player", async () => await status(FILES.dread, who.player) === 404);
   const shown = (who.dmScreen.state().tokens || []).some(x => x.url === BANSHEE && !x.hidden);
   assert.equal(await status(BANSHEE, who.player), shown ? 200 : 404, "a creature is revealed again only while a token of it is shown");
+});
+
+test("trusted-table mode: the DM's content key belongs to the DM's tab, not the browser; an old key stops at a game switch", async t => {
+  const { s, who, status } = await night(t, "trusted");
+  const key = who.dm.key;
+  // a player's tab in the same browser as the DM's sends whatever cookies that browser holds: the DM's tab was given none
+  const jar = String(who.dmScreen.res.headers["set-cookie"] || "");
+  assert.equal(jar, "");
+  assert.equal(await status(FILES.lairNote, { cookie: "dvtt_dm=" + key }), 404, "not even a cookie holding the key");
+  assert.equal(await status(FILES.lairNote, who.player), 404, "a player stays a player");
+  assert.equal(await status(FILES.lairNote, { key }), 200, "the DM's key works");
+  for (const bad of ["0".repeat(64), key.slice(0, 63), key.toUpperCase(), ""])
+    assert.equal(await status(FILES.lairNote + "?ck=" + bad), 404, "a wrong key: " + bad.length);
+  // a reconnect of the DM's screen is told the same key; the server's own restored hello too
+  assert.equal((await s.screen(null, "role=dm&name=" + encodeURIComponent("Test DM"))).hello.you.contentKey, key);
+  // the DM starts another game: every screen is closed, the old key no longer opens anything
+  const [, lib] = await s.req("/api/library/campaigns");
+  const [st, started] = await s.req("/api/games", { method: "POST", body: { campaign: lib[0].ref, name: "Second table" } });
+  assert.equal(st, 201, JSON.stringify(started));
+  await until("the old screens are told", () => who.dmScreen.last("gameChanged"));
+  assert.equal(await status(FILES.lairNote, { key }), 404, "a stale key fails after a game switch");
+  const dm2 = await s.screen(null, "role=dm&name=" + encodeURIComponent("Test DM") + "&gamekey=" + encodeURIComponent(started.dmKey));
+  const fresh = dm2.hello.you.contentKey;
+  assert.ok(dm2.hello.you.dm && /^[0-9a-f]{64}$/.test(fresh) && fresh !== key, "the new game's DM is told the new game's key");
+  assert.equal(await status(FILES.lairNote, { key: fresh }), 200);
 });

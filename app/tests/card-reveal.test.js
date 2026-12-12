@@ -36,7 +36,7 @@ test("the DM's events come from the whole ledger", () => {
     essenceLedger: [{ id: "x", type: "Essence of Dread", status: "bottled", holder: null, at: NOW }] };
   const ev = R.events(c, { sheets: [{ id: "h", name: "Hero H" }] }, { dm: true });
   assert.deepEqual(ev.map(x => [x.kind, x.heroName || x.holderName, x.dm || false]), [["candy", "Hero H", false], ["essence", "", true]]);
-  assert.match(R.html(ev[1]), /Essences\/Essence%20of%20Dread\.webp"/, "the same address for everybody: the server decides by the DM's pass, never by role=dm");
+  assert.match(R.html(ev[1]), /Essences\/Essence%20of%20Dread\.webp"/, "without a content key held the address is everybody's; never role=dm");
 });
 
 test("once each, only within a minute; the hidden opening Treats as one summary card", () => {

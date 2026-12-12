@@ -61,7 +61,7 @@ test("each hide/show button names the panel it controls and says whether it is o
 
 test("pictures and choices: palette tokens are buttons with the token's name, toggles say they are pressed", () => {
   const app = read("app.js");
-  assert.match(app, /const i = document\.createElement\("button"\), pic = document\.createElement\("img"\); i\.type = "button"; i\.className = "pal"; i\.title = t\.name;\n    pic\.src = t\.url; pic\.alt = t\.name;/);
+  assert.match(app, /const i = document\.createElement\("button"\), pic = document\.createElement\("img"\); i\.type = "button"; i\.className = "pal"; i\.title = t\.name;\n    pic\.src = \(typeof ContentKey === "object" \? ContentKey\.src\(t\.url\) : t\.url\); pic\.alt = t\.name;/);
   assert.match(read("lair-groups.js"), /querySelectorAll\("\.pal"\)\)b\.hidden=/, "the lair filter hides the buttons, not their pictures");
   assert.match(app, /class="chip \$\{[^}]*\}" aria-pressed="\$\{\(t\.conds \|\| \[\]\)\.includes\(c\)\}"/, "condition chips");
   assert.match(app, /aria-pressed="\$\{url === viewMap\(\)\}" data-room=/, "the party-split room buttons");
