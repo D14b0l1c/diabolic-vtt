@@ -298,14 +298,16 @@ The Monsters group closes only when: 22 profiles reviewed; 22 signature packages
 
 - **M857 MON-07** (owner-approved planning recommendation 2026-12-12). Weeping Harpy passes M808 and M816: attacks every round, attack bonus governs, no flight adjustment (no damage at range), incapacitation is an M849 measurement; schedule Calculated in [[Weeping Harpy]]. M856 confirmed as applied (Specter L1–4 CR 1/8). No changes, no finding.
 
+- **M858 MON-08 and routine selection** (owner-approved planning recommendation 2026-12-12). Among legal three-round routines, use the one with the highest adjusted offensive CR, not simply the highest DPR; work out each routine's damage and dominant accuracy on its own and never mix inputs between routines. Regression check (M836): no earlier profile changes, since every earlier selected routine is attack-governed and at least as damaging as its alternatives. Vaeloria passes M808 and M816; strikes at L1–4, Bell routine at L5–16; Gathering Chorus and combined later-phase signatures are M849 measurements. All 60 variants Calculated in [[Vaeloria, the Silent Song]]. No changes, no finding.
+
 ### Status
 
 | Work package | Decisions | Status |
 |---|---|---|
-| A — Scope and authority | M804–M808 | Approved; validation records 7 / 22 |
-| B — Creature and reward review | M809–M818 | In progress: Spirit 4 / 4 (source review and CR closed; combat tests in Package G); Air 3 / 4 |
+| A — Scope and authority | M804–M808 | Approved; validation records 8 / 22 |
+| B — Creature and reward review | M809–M818 | In progress: Spirit 4 / 4 (source review and CR closed; combat tests in Package G); Air 4 / 4 (source review and CR closed) |
 | C — CR method | M819–M829 | Approved |
-| D — CR calculation | M830–M836 | In progress: 180 / 720 Calculated |
+| D — CR calculation | M830–M836 | In progress: 240 / 720 Calculated |
 | E — Destroy Undead | M837–M840 | Approved; waits on D |
 | F — Encounter difficulty | M841–M844 | Approved; waits on D |
 | G — Combat tests | M845–M849 | Approved; not started |

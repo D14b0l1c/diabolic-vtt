@@ -42,7 +42,7 @@ Long flowing silver-white hair, pale celestial features, restrained sorrow in he
 - **Condition immunities** charmed, only until **Joy** is restored.
 - **Senses** darkvision 120 ft., passive Perception 13 + PB.
 - **Languages** Common, Celestial, Auran, Elvish; telepathy 60 ft. (talk only, never a substitute for being heard).
-- **Challenge** not assigned; campaign-scaled.
+- **Challenge** by scaling level, Calculated (see Challenge Rating below); scaling numbers are unchanged by it.
 
 Encounter lock and party size as for Astravex (Eldrivar and Solstice never count). No supporting creatures in her default fight, so Caroller reaction denial, Specter pushes, Harpy incapacitation and her silence are never stacked in one extreme encounter.
 
@@ -218,4 +218,54 @@ Silence hits verbal casters and singers hardest and martial heroes least; keep i
 
 HP and loss per movement, Vaeloria vs Astravex: 3 heroes L1 45 vs 50 (5 per movement); 4 heroes L1 57 vs 62 (6); 5 heroes L1 69 vs 74 (7); 3 heroes L5 85 vs 90 (9); 4 heroes L5 105 vs 110 (11); 4 heroes L11 177 vs 182 (18); 4 heroes L17 249 vs 254 (25); 5 heroes L20 335 vs 340 (34).
 
-**Test first:** three level 1 heroes; a level 1 caster-heavy party. Then the level 5 Multiattack step, Voice before Stolen Refrain, reaching the dampening controls, Final Elegy timing at level 11, high-level martial parties against her flight, overlapping silences and reactions, Unity with fallen heroes, and retreat persistence. Don't raise her HP just because it's below Astravex's. Challenge Rating pending.
+**Test first:** three level 1 heroes; a level 1 caster-heavy party. Then the level 5 Multiattack step, Voice before Stolen Refrain, reaching the dampening controls, Final Elegy timing at level 11, high-level martial parties against her flight, overlapping silences and reactions, Unity with fallen heroes, and retreat persistence. Don't raise her HP just because it's below Astravex's. Challenge Rating: see below.
+
+## Validation record (M808)
+
+Source review, owner-approved planning recommendation 2026-12-12. No statistic or ability changed.
+
+| Field | Result |
+|---|---|
+| Identity | MON-08, Large celestial, lawful evil; Air guardian of the Sanctuary of the Eternal Melody |
+| Scaling | Party-size HP (35 + 10L, 45 + 12L, 55 + 14L), AC 12 + floor(L/5), attack PB + 3 + floor(L/8), DC 10 + PB + floor(L/8); all 20 reference rows (HP, AC, attack, DC, strike dice, attacks, legendary actions, Legendary Resistance) and both cards agree |
+| Defenses | Thunder resistance until Resonance; charm immunity until Joy; Dexterity, Wisdom and Charisma saves; Legendary Resistance 1 (L11–16) or 2 (L17–20) |
+| Movement | 30 ft., fly 40 ft. (magical, hover; 30 ft. after Procession) |
+| Actions | Resonant Strike (1, 2, 2, 3 attacks), Shiver Note (one per action), six signatures replacing the action, unlocking at L1/3/5/7/9/11 and phase-gated; legendary actions by level and party size |
+| Signatures | All six state every completeness field ([[Vaeloria, the Silent Song - Powers]]); each is shut off by a movement |
+| Countermeasures | Step out of silence, Dampen the Bell, Answer the Aria, Anchor the Harmony, Restore the Chorus, leaving the Elegy, breaking concentration; restoration with Prepared on failure and Unity as two actions |
+| Persistence | Retreat keeps HP, restored and Prepared movements, a recorded Unity part, spent and disabled powers, used Legendary Resistance and lost legendary points |
+| Environment | Five movements: one tenth of starting HP lost per movement; combat, restoration and combined victories; everything workable without hearing, magic or music |
+| Rewards | The [[Bell of Joy]] from its pedestal; no other loot |
+| CR | Calculated for 3, 4 and 5 heroes, pending combat validation |
+| Findings | None |
+
+## Challenge Rating (Calculated)
+
+M851–M858 conventions. **Offense** (the same for every party size): of the legal Phase I routines the one with the highest adjusted offensive CR is used (M858). L1–4: Resonant Strike every round, DPR 5.5, attack bonus (at L3–4 the Bell routine deals 8.33 but is save-dominated and rates lower). L5–10: Bell of the Unheard marked in round 1 and pulsing on two targets in round 2, strikes in rounds 2 and 3, DPR 17. L11–16: the same plus Echo Strike, 27.5. L17–20: strikes plus Echo Strike, 46.5. Attack bonus governs from L5. **Defense**: party-size HP; +2 AC for three saves; flight with damage at range (Shiver Note, the Bell) adds +2 AC at expected CR 10 or lower; Legendary Resistance by expected CR; narrow thunder resistance and conditional charm immunity get no adjustment; Gathering Chorus gets no baseline AC adjustment. Restoration and its HP loss stay out of starting CR. Cells read defensive / offensive / **final**.
+
+| L | 3 heroes | 4 heroes | 5 heroes |
+|---|---|---|---|
+| 1 | 1/2 / 1 / **1/2** (100 XP) | 1 / 1 / **1** (200 XP) | 1 / 1 / **1** (200 XP) |
+| 2 | 1 / 1 / **1** (200 XP) | 1 / 1 / **1** (200 XP) | 2 / 1 / **1** (200 XP) |
+| 3 | 1 / 1 / **1** (200 XP) | 2 / 1 / **1** (200 XP) | 3 / 1 / **2** (450 XP) |
+| 4 | 2 / 1 / **1** (200 XP) | 3 / 1 / **2** (450 XP) | 4 / 1 / **2** (450 XP) |
+| 5 | 3 / 3 / **3** (700 XP) | 5 / 3 / **4** (1,100 XP) | 5 / 3 / **4** (1,100 XP) |
+| 6 | 4 / 3 / **3** (700 XP) | 5 / 3 / **4** (1,100 XP) | 6 / 3 / **4** (1,100 XP) |
+| 7 | 5 / 3 / **4** (1,100 XP) | 5 / 3 / **4** (1,100 XP) | 7 / 3 / **5** (1,800 XP) |
+| 8 | 5 / 4 / **4** (1,100 XP) | 6 / 4 / **5** (1,800 XP) | 8 / 4 / **6** (2,300 XP) |
+| 9 | 5 / 4 / **4** (1,100 XP) | 7 / 4 / **5** (1,800 XP) | 8 / 4 / **6** (2,300 XP) |
+| 10 | 6 / 4 / **5** (1,800 XP) | 8 / 4 / **6** (2,300 XP) | 10 / 4 / **7** (2,900 XP) |
+| 11 | 8 / 5 / **6** (2,300 XP) | 10 / 5 / **7** (2,900 XP) | 11 / 5 / **8** (3,900 XP) |
+| 12 | 8 / 5 / **6** (2,300 XP) | 10 / 5 / **7** (2,900 XP) | 12 / 5 / **8** (3,900 XP) |
+| 13 | 9 / 6 / **7** (2,900 XP) | 11 / 6 / **8** (3,900 XP) | 13 / 6 / **9** (5,000 XP) |
+| 14 | 10 / 6 / **8** (3,900 XP) | 11 / 6 / **8** (3,900 XP) | 14 / 6 / **10** (5,900 XP) |
+| 15 | 10 / 6 / **8** (3,900 XP) | 13 / 6 / **9** (5,000 XP) | 15 / 6 / **10** (5,900 XP) |
+| 16 | 11 / 6 / **8** (3,900 XP) | 13 / 6 / **9** (5,000 XP) | 16 / 6 / **11** (7,200 XP) |
+| 17 | 13 / 9 / **11** (7,200 XP) | 15 / 9 / **12** (8,400 XP) | 18 / 9 / **13** (10,000 XP) |
+| 18 | 13 / 9 / **11** (7,200 XP) | 16 / 9 / **12** (8,400 XP) | 19 / 9 / **14** (11,500 XP) |
+| 19 | 13 / 9 / **11** (7,200 XP) | 17 / 9 / **13** (10,000 XP) | 19 / 9 / **14** (11,500 XP) |
+| 20 | 15 / 9 / **12** (8,400 XP) | 19 / 9 / **14** (11,500 XP) | 20 / 9 / **14** (11,500 XP) |
+
+**Later-phase stress scenarios (M826).** Starting in Phase III, Final Elegy instead of the Bell gives DPR 27.5 (L11–12), 29.83 (L13–16) and no gain at L17–20; using both delayed powers in one three-round sequence gives 29.5 and 31.83 at L11–16, save-dominated. None raises the starting offensive CR.
+
+**Combat validation (M847, M849)** measures silence against caster-heavy parties, nonverbal restoration controls, ground-level bell dampening, Gathering Chorus with a spare legendary point (5 heroes at L11–16, 4–5 heroes at L17–20), combined delayed signatures, reaching her in flight, failed restorations, Unity with one conscious hero and retreat persistence, and a level 2 fight for three, four and five heroes, since Air may be the first district.
