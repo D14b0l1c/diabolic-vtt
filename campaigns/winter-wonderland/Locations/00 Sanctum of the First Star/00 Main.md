@@ -18,6 +18,9 @@ Map status: [[Map index]].
 ## Opening
 ![[Chapter I - The Last Christmas Wish]]
 
+## Area Events
+![[Sanctum of the First Star - Area Events]]
+
 ## Exploration, research and progression
 [[Chapters II-VIII - DM Outline|Chapters II–VIII]] · [[Library Catalog|Manuscripts]] · [[Ancient Knowledge Progression|Knowledge progression]] · [[Rest, Death and Defeat|Recovery and defeat]]
 [[The Five Sacred Relics|Five relics]]

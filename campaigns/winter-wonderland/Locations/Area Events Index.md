@@ -1,0 +1,106 @@
+---
+visibility: dm-only
+type: index
+status: established (owner-approved planning recommendation 2026-12-12, AE-D01–AE-D16)
+---
+# Area Events Index
+
+**DM only.** The register of every area event, the shared rules and the ID convention. Full events live in each location's Area Events note, embedded in its `00 Main`; this index never repeats their mechanics. [All locations](00%20Winter%20Wonderland%20Locations.md).
+
+## Event IDs
+
+`AE-AA-NN`: AE is an area event, AA the area (01–09), NN the event in that area from 01. IDs are permanent: a later event takes the next unused number, nothing is renumbered, and the number is not the order players meet events in. Approval decisions use their own namespace (AE-D01 onward) so they are never confused with events.
+
+## Shared rules
+
+| Rule | Standard |
+|---|---|
+| Activation | A narrative trigger, a player action or a defined campaign state; entering an area does not fire every available event |
+| Destinations | The players choose; no Halloween destination rolls, expedition clock or automatic encounter resets |
+| Random events | Only where a local mechanic explicitly allows it (the Library of Whispers) |
+| Mandatory events | Only the established chapter requirements |
+| Optional events | Can be skipped without blocking the campaign |
+| Checks | Ordinary 2014 ability checks and saves |
+| Essential clues and required objectives | Never depend on one successful roll |
+| Combat | Existing creature profiles and encounter scaling only |
+| Rewards | Once, unless the event says repeatable |
+| Persistence | Resolved events don't reset on departure or rest |
+| Trust | Eldrivar's existing trust ledger ([[Eldrivar Assistance and Trust]]) |
+| Virtues | The existing demonstration requirements, no separate currency |
+| Research | [[Research Mechanics]] and [[Ancient Knowledge Progression]] |
+| Restoration | The established environmental and [[Leyline Restoration]] procedures |
+| Time | Real in-game time, no campaign-wide countdown |
+| Spoilers | Only what the current chapter and discoveries allow |
+
+Events use existing mechanics instead of duplicating them. Read-aloud text may be shown to players when an event triggers; everything else is DM-only.
+
+**Frequency.** *Once*: once per campaign. *Repeatable*: may happen again when legitimately started, without repeating one-time rewards. *Conditional*: available while a stated condition holds. *State transition*: fires when a recorded campaign state changes.
+
+**Event states.** AVAILABLE, ACTIVE, RESOLVED, and where useful DEFERRED, DECLINED or UNAVAILABLE. Recurring services and conditional observations stay repeatable after first discovery. Event states add to the existing guardian, manuscript, relic, trust and leystone records; they never replace them.
+
+**Event fields.** Each event gives, where they apply: type, chapters, frequency, trigger, read-aloud, interactions, check and time, success, failure and recovery route, rewards, level scaling, guardian and leystone dependency, persistence, spoiler limits and VTT needs.
+
+## Planned allocation (AE-D13–AE-D16)
+
+| Area | Note | Events | Status |
+|---|---|---|---|
+| 01 Winter Wonderland Village | [[Winter Wonderland Village - Area Events]] | 12 | Established |
+| 02 Sanctum of the First Star | [[Sanctum of the First Star - Area Events]] | 14 | Established |
+| 03 Archives of Eternal Winter | Pending | 16 | Next |
+| 04 Hall of Silent Bells | Pending | 16 | Pending |
+| 05 House of the Hearth | Pending | 16 | Pending |
+| 06 Grand Workshop | Pending | 16 | Pending |
+| 07 Starlit Reindeer Barn | Pending | 16 | Pending |
+| 08 Crown of Eternal Frost | Pending | 12 | Pending |
+| 09 Final Encounter and Recovery (note in the Sanctum's Final Encounter folder) | Pending | 10 | Pending |
+| Total | | 128 | 26 / 128 |
+
+These are planning counts, not a quota for filler; an event that points to an existing mechanic counts as one event. The owner may adjust the total without renumbering.
+
+**Elemental district pattern (16 events).** 01 arrival and first impression; 02 evidence of the district's original purpose; 03 main environmental corruption; 04 local exploration; 05 historical or elemental clue; 06 manuscript or research opportunity; 07 virtue demonstration; 08 local help or resources; 09 main environmental puzzle; 10 regular creatures; 11 further exploration or encounter; 12 guardian approach; 13 guardian encounter; 14 Sacred Relic recovery; 15 leystone diagnosis and restoration; 16 aftermath and recovery. The order in play stays flexible (a district may reveal its leystone controls before the guardian, though stabilization waits for the guardian's resolution). The Archives list the existing Library of Whispers as one event without changing its table.
+
+**Crown of Eternal Frost (12).** Underground arrival, entrance courtyard, palace architecture and wards, the five elemental chambers, forbidden research vault, audience with Morvanna, the Morvanna encounter and ward severance, ash recovery and the way back.
+
+**Final Encounter and Recovery (10).** The Rite of Five Realms, the Awakening, the Forsaken Claus encounter, corrupted weapon countermeasures, kill, cleanse or contain, then the Restoration stages (identify, neutralize, rebalance, sever and restore the circle), and Santa's final disposition, relic custody and the return authorization. Area 09 runs these procedures; Area 02 holds the Sanctum's narrative around them and each hero's departure; Area 01 shows the results across the village.
+
+## Register
+
+### Area 01, Village
+
+| ID | Event | Type | Frequency |
+|---|---|---|---|
+| AE-01-01 | A Wonderland Forgotten | Introduction | Once |
+| AE-01-02 | The Five Crossroads | Navigation | Repeatable |
+| AE-01-03 | Beyond the Circle | Boundary | Conditional |
+| AE-01-04 | The Silent Decorations | Investigation | Once |
+| AE-01-05 | The Flickering Road Runes | Infrastructure | Repeatable |
+| AE-01-06 | Echoes Along the Inner Star | Magical disturbance | Once |
+| AE-01-07 | A Light in the Snow | Virtue | Once |
+| AE-01-08 | The Stranded Courier | NPC help | Once |
+| AE-01-09 | A Shadow at the Crossroads | Combat | Once |
+| AE-01-10 | The Returning Golden Current | Restoration | State transition |
+| AE-01-11 | The Circle Remembers | Binding release | State transition |
+| AE-01-12 | A Wonderland Remembered | Epilogue | Conditional |
+
+### Area 02, Sanctum
+
+| ID | Event | Type | Frequency |
+|---|---|---|---|
+| AE-02-01 | The Last Christmas Wish | Introduction | Once |
+| AE-02-02 | The First Keeper | NPC introduction | Once |
+| AE-02-03 | Solstice, the Silent Companion | NPC introduction | Once, then repeatable |
+| AE-02-04 | Five Relics, One Hope | Quest briefing | Once |
+| AE-02-05 | The Keeper's Counsel | Guidance | Repeatable |
+| AE-02-06 | A Place of Refuge | Recovery | Repeatable |
+| AE-02-07 | A Lesson from the First Keeper | Knowledge | Repeatable |
+| AE-02-08 | The Relic Remembered | Relic interpretation | Conditional |
+| AE-02-09 | The Keeper's Gratitude | Trust | Conditional |
+| AE-02-10 | Resonance Beneath the Star | Palace discovery | Once |
+| AE-02-11 | Ashes of the First Winter | Reunion | Once |
+| AE-02-12 | The Last Moment of Preparation | Ritual preparation | Conditional |
+| AE-02-13 | Silence After the Storm | Aftermath | Once |
+| AE-02-14 | Farewell to the First Keeper | Departure | Once per hero |
+
+## Still to validate
+
+The lantern (AE-01-07), courier (AE-01-08) and roadside Hollow Spirit (AE-01-09) are new content awaiting play. Road distances, encounter positions, the lantern and courier placement and district access geometry wait for the village map.

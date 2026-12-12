@@ -2,6 +2,8 @@
 
 The Sanctum is the central opening, reunion and finale hub; the village is the exploration hub. The five districts can be explored in the order allowed by the chapter rules.
 
+[[Area Events Index|Area Events — DM reference]]
+
 - [Sanctum of the First Star — Main](00%20Sanctum%20of%20the%20First%20Star/00%20Main.md)
 - [Winter Wonderland Village](Winter%20Wonderland%20Village/00%20Main.md)
 - [Archives of Eternal Winter](Archives%20of%20Eternal%20Winter/00%20Main.md)
