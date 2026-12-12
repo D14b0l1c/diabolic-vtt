@@ -131,7 +131,7 @@ In a game started from the dashboard, `POST /api/action` takes actions only from
 | GET | `/api/rules-catalog` | none | query `role=dm\|player`, `kind` (none: the list of kinds), `text=1` (with rules text) | 200 `{"kinds":[...]}` or `{"kind","options":[...]}`; 400 `{"error":"Unknown kind"}`; 500 `{"error":"Rules catalog unavailable"}` |
 | GET | `/api/rules-catalog/entry` | none | query `id`, `role` | 200 the entry; 404 `{"error":"No such entry"}` |
 | POST | `/api/action` | `x-connection` (see [Actions](#actions-post-apiaction)) | JSON `{type, role, who, ...}`, 1e5 bytes cap | 204, or 200 JSON when the action has something to tell its sender; 400 `text/plain` with the reason when the action throws; JSON 400 `BAD_REQUEST` / `UNKNOWN_ACTION`, 403 `DM_REQUIRED` (see [Actions](#actions-post-apiaction)) |
-| POST | `/api/upload` | none | body: PNG, JPEG, WebP or GIF (`Content-Type: image/*`), 5 MB cap; header `x-name` (file name hint) | 200 `{"url":"/uploads/...","name"}`; 400 wrong type or empty; 413; 507 picture storage full (`UPLOAD_COUNT_LIMIT`, `UPLOAD_BYTES_LIMIT`); 500 |
+| POST | `/api/upload` | none | body: a whole PNG, JPEG, WebP or GIF; `Content-Type` exactly `image/png`, `image/jpeg`, `image/webp` or `image/gif` (parameters allowed) and matching the bytes; 5 MB cap; header `x-name` (file name hint) | 200 `{"url":"/uploads/...","name"}`, stored under the checked format's extension; 400 (text) another type, empty, not a picture, a picture of another type than declared, or damaged or incomplete; 413; 507 picture storage full (`UPLOAD_COUNT_LIMIT`, `UPLOAD_BYTES_LIMIT`); 500 |
 
 ### DM map tools (DM connection, plain-text errors)
 
@@ -172,7 +172,7 @@ Off unless the server has `OLLAMA_URL`; see [the local AI walkthrough](local-ai-
 | GET | `/content/...` | none | the campaign pack (read only); `content/map-configs/` is private: 403. An Essence card picture (`Handouts/images/Essences/<type>.webp`) is the DM's (protected: the DM's session; trusted: `?role=dm`, as the rules catalog) until that type is in the night's Essence ledger: 404 before |
 | GET | `/srd/...`, `/books/...`, `/monster-profiles/...` | none | SRD files, rulebook PDFs (when mounted), monster profiles |
 | GET | `/map-uploads/...` | none | uploaded maps (`X-Content-Type-Options: nosniff`) |
-| GET | `/uploads/...` | none | uploaded token pictures |
+| GET | `/uploads/...` | none | uploaded token pictures, as the image type their extension names (`X-Content-Type-Options: nosniff`); a file without a picture extension: 404 |
 
 ## Event stream (SSE)
 

@@ -27,6 +27,10 @@ Changes on `main` that are not yet in a release. The application version on `mai
 - `info.version` in `app/openapi.json` is `1.0.0` instead of `1`. API v1 routes and the `"api":"1"` field are unchanged.
 - A server started with an `APP_VERSION` that contradicts `app/package.json` still starts, warns on the console and reports the `app/package.json` version.
 
+### Security
+
+- **Token pictures are checked.** `POST /api/upload` takes a picture only when its `Content-Type` is exactly `image/png`, `image/jpeg`, `image/webp` or `image/gif` (before: those words anywhere in the header) and its bytes are a whole picture of that same type. A page or SVG sent as a picture, a picture sent as another type, and a damaged or cut-short file are refused with 400 and a reason, and nothing is stored. `GET /uploads/...` sends a file as the image type its extension names, with `X-Content-Type-Options: nosniff`, and answers 404 for a file without a picture extension. Pictures made by the token maker upload as before.
+
 ## [0.5.0] - unreleased draft
 
 The next preview. This section is a draft gathered from the changes merged since 0.4.0; it becomes the release notes when 0.5.0 is tagged, and the `[Unreleased]` entries above move into it.

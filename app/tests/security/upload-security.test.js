@@ -1,7 +1,8 @@
 // Run from repository root: node --test --test-concurrency=1 app/tests/security/*.test.js
 // Upload security: what a screen may store on the server and how it is sent back. Maps are the DM's only and must be whole
-// pictures of a sensible size; token pictures may come from any screen, are kept to a size and a count, and are only ever sent
-// back as a picture; a saved game is imported only by the DM; no name a request gives can place a file outside its folder.
+// pictures of a sensible size; token pictures may come from any screen, must really be the picture type they are sent as, are
+// kept to a size and a count, and are only ever sent back as a picture; a saved game is imported only by
+// the DM; no name a request gives can place a file outside its folder.
 "use strict";
 const test = require("node:test");
 const assert = require("node:assert/strict");
@@ -21,6 +22,11 @@ function png(width, height, after = Buffer.alloc(0)) {
 }
 const HTML = Buffer.from("<!doctype html><html><body><script>document.title='ran'</script></body></html>");
 const SVG = Buffer.from("<svg xmlns='http://www.w3.org/2000/svg'><script>alert(1)</script></svg>");
+// one small whole picture of each type a token picture may be
+const jpeg = Buffer.from("/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsLDBkSEw8UHRofHh0aHBwgJC4nICIsIxwcKDcpLDAxNDQ0Hyc5PTgyPC4zNDL/2wBDAQkJCQwLDBgNDRgyIRwhMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjL/wAARCAACAAIDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDl6KKK+4PUP//Z", "base64");
+const webp = Buffer.from("UklGRjgAAABXRUJQVlA4ICwAAACQAQCdASoCAAIAAUAmJaACdLoAA5gA/vBsr/9g7/84D/5wH9MH9H5lyc5wAA==", "base64");
+const gif = Buffer.from("R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7", "base64");
+const PICTURES = { "image/png": PNG, "image/jpeg": jpeg, "image/webp": webp, "image/gif": gif };
 
 async function setup(t, env) {
   const s = await assuranceServer(t, { env });
@@ -76,11 +82,17 @@ test("upload security: a token picture is kept to its size and count and is only
   const made = await r.json();
   assert.match(decodeURIComponent(made.url), /^\/uploads\/[0-9a-f]{6}-[\w -]+\.png$/);
   assert.doesNotMatch(decodeURIComponent(made.url) + made.name, /\.\.|<|>|\\/);
-  // a picture is sent back as the picture type its name was given from the allowed list, never as a page or a script
-  for (const type of ["image/png", "image/jpeg", "image/webp", "image/gif"]) {
-    const up = await (await s.tokenUpload(PNG, type, "Kind")).json();
-    const back = await fetch(s.base + up.url);
-    assert.match(back.headers.get("content-type"), /^image\/(png|jpeg|webp|gif)$/);
+  // each accepted type is taken (a parameter after the type is fine), stored under its own extension and sent back as exactly
+  // that type, byte for byte, with nosniff
+  for (const [type, body] of Object.entries(PICTURES)) {
+    const up = await s.tokenUpload(body, type + "; charset=binary", "Kind");
+    assert.equal(up.status, 200, type + " -> " + up.status + " " + await up.clone().text());
+    const made = await up.json();
+    assert.match(made.url, new RegExp("\\." + { "image/png": "png", "image/jpeg": "jpg", "image/webp": "webp", "image/gif": "gif" }[type] + "$"));
+    const back = await fetch(s.base + made.url);
+    assert.equal(back.headers.get("content-type"), type);
+    assert.equal(back.headers.get("x-content-type-options"), "nosniff");
+    assert.deepEqual(Buffer.from(await back.arrayBuffer()), body);
   }
   // the count limit (5 here) holds, and nothing refused was stored
   const full = await s.tokenUpload(PNG);
@@ -88,17 +100,55 @@ test("upload security: a token picture is kept to its size and count and is only
   assert.equal(fs.readdirSync(path.join(s.data, "uploads")).length, 5);
 });
 
-// Finding S1 (docs/system-acceptance-plan.md): a token picture is taken on its Content-Type alone (and that is matched
-// anywhere in the header: "text/plain; image/png" passes). Any bytes, a page among
-// them, are stored and sent back from the game's own address as image/png, without X-Content-Type-Options: nosniff (which the
-// map pictures have). Browsers today do not run a page sent as image/png, so this is a hardening item, not a hole; this test
-// passes once the server checks the bytes or sends nosniff.
-test("upload security: a token picture must really be a picture, or be sent with nosniff", { todo: "finding S1: token pictures are not checked and are sent without nosniff" }, async t => {
+// Finding S1 (docs/system-acceptance-plan.md), closed: a token picture used to be taken on its Content-Type alone, matched
+// anywhere in the header, and its bytes were never looked at. Now the type must be a whole accepted media type and the bytes a
+// whole picture of that same type; anything else is refused with a 400 that says why, and nothing is stored.
+test("upload security: a token picture must really be the picture type it is sent as", { timeout: 60000 }, async t => {
   const s = await setup(t);
-  const r = await s.tokenUpload(HTML, "image/png", "Page");
-  if (r.status === 400) return; // checked: refused
-  const back = await fetch(s.base + (await r.json()).url);
-  assert.equal(back.headers.get("x-content-type-options"), "nosniff");
+  const refused = [
+    ["a page sent as image/png", HTML, "image/png", /not a PNG picture/],
+    ["an SVG sent as image/png", SVG, "image/png", /not a PNG picture/],
+    ["an SVG sent as image/gif", SVG, "image/gif", /not a GIF picture/],
+    ["a PNG sent as image/jpeg (wrong extension)", PNG, "image/jpeg", /sent as JPEG but is a PNG picture/],
+    ["a JPEG sent as image/png (wrong extension)", jpeg, "image/png", /sent as PNG but is a JPEG picture/],
+    ["a GIF sent as image/webp", gif, "image/webp", /sent as WebP but is a GIF picture/],
+    ["a truncated PNG", PNG.subarray(0, PNG.length - 12), "image/png", /damaged or incomplete/],
+    ["a PNG header only", PNG.subarray(0, 33), "image/png", /damaged or incomplete/],
+    ["a PNG with a page after its end", Buffer.concat([PNG, HTML]), "image/png", /damaged or incomplete/],
+    ["a truncated JPEG", jpeg.subarray(0, jpeg.length - 2), "image/jpeg", /damaged or incomplete/],
+    ["a truncated WebP", webp.subarray(0, webp.length - 4), "image/webp", /damaged or incomplete/],
+    ["a truncated GIF", gif.subarray(0, gif.length - 1), "image/gif", /damaged or incomplete/],
+    ["the type anywhere in the header", PNG, "text/plain; image/png", /PNG, JPG, WEBP or GIF/],
+    ["the type with something before it", PNG, "ximage/png", /PNG, JPG, WEBP or GIF/],
+    ["the type with something after it", PNG, "image/pngx", /PNG, JPG, WEBP or GIF/],
+    ["SVG declared", SVG, "image/svg+xml", /PNG, JPG, WEBP or GIF/],
+  ];
+  for (const [what, body, type, says] of refused) {
+    const r = await s.tokenUpload(body, type, "Bad");
+    assert.equal(r.status, 400, what + " -> " + r.status);
+    assert.match(await r.text(), says, what);
+  }
+  assert.deepEqual(fs.readdirSync(path.join(s.data, "uploads")), [], "nothing refused was stored");
+  // the declared type may be written in any case
+  assert.equal((await s.tokenUpload(PNG, "Image/PNG", "Cased")).status, 200);
+});
+
+// /uploads/ sends a file only as the picture type its extension names, with nosniff, and never looks at the bytes: a file put in
+// the folder by other means (an old upload from before the check, a hand-copied file) cannot be sent back as a page or a script.
+test("upload security: /uploads/ sends only pictures, typed by extension, with nosniff", { timeout: 60000 }, async t => {
+  const s = await setup(t);
+  const dir = path.join(s.data, "uploads");
+  fs.writeFileSync(path.join(dir, "old-page.png"), HTML);
+  for (const f of ["page.html", "drawing.svg", "script.js", "noext"]) fs.writeFileSync(path.join(dir, f), HTML);
+  const old = await fetch(s.base + "/uploads/old-page.png");
+  assert.equal(old.status, 200);
+  assert.equal(old.headers.get("content-type"), "image/png");
+  assert.equal(old.headers.get("x-content-type-options"), "nosniff");
+  for (const f of ["page.html", "drawing.svg", "script.js", "noext", "missing.png"]) {
+    const r = await fetch(s.base + "/uploads/" + f);
+    assert.equal(r.status, 404, f + " -> " + r.status);
+    assert.doesNotMatch(r.headers.get("content-type") || "", /html|svg|javascript/, f);
+  }
 });
 
 test("upload security: only the DM may list, import, download or restore a saved game, and an import is checked", { timeout: 60000 }, async t => {
