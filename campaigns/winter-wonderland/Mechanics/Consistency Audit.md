@@ -343,6 +343,8 @@ The Monsters group closes only when: 22 profiles reviewed; 22 signature packages
 
 - **M882 Campaign encounter and advancement budgets; F018** (owner-approved planning recommendation 2026-12-12). [[Campaign Encounter and Advancement Budget]] records the milestone-based level model, three representative routes (Focused, Standard, Completionist; budget models, not requirements), 54 scenarios (six presets, three party sizes), all 120 district orders for four heroes, the advancement comparison, adventuring-day workload and recovery checkpoints. Creature base XP alone supplies at most two levels; the shortfall is 88.4–96.8% of the XP the milestone finish needs. **F018** (Medium, advancement) resolved by documentation: milestones stay the default and unchanged; the XP option awards creature base XP once per resolved encounter (environmental resolutions included, no duplicates) plus story XP at each level-granting milestone equal to the gap to that level's threshold (minimum 0; excess kept; never mixed with milestones). No creature, composition, label, milestone or recovery change. Next finding F019. Next: M883 combat harness, M884–M888 regulars by district, M889–M893 guardians, M894 Morvanna, M895 the Forsaken Claus with M752, M896 campaign attrition, M897 findings and final regression, M898 the M850 freeze.
 
+- **M883 Combat validation harness** (owner-approved planning recommendation 2026-12-12). Development-only, outside the campaign and the app, implementing M845–M849 without changing any rule: three layers (deterministic assertions, seeded simulations, temporary-grid walkthroughs); explicit 2014 builds (Fighter, Cleric, Wizard; plus Rogue; plus Ranger) with real class features through level 20; alternative archetypes for high-risk encounters; areas resolved by legal positions, not the M825 CR figure; Beginner, Standard and Optimized hero policies and labeled monster policies acting on observable information; 2,000 seeded fights per scenario with full distributions and confidence intervals; combat-only, environmental-only and combined guardian policies and every boss route. Findings: harness defects are fixed and rerun; campaign findings take IDs from F019; consistently trivial encounters count as F017 evidence. The verification gate passes 35 of 35 assertions. Spec and results in [[Combat Validation Record]].
+
 ### Status
 
 | Work package | Decisions | Status |
@@ -353,7 +355,7 @@ The Monsters group closes only when: 22 profiles reviewed; 22 signature packages
 | D — CR calculation | M830–M836 | Calculated: 720 / 720, regression-checked (M874) |
 | E — Destroy Undead | M837–M840 | Closed (M870) |
 | F — Encounter difficulty | M841–M844 | Calculated: 3,300 / 3,300 encounter variants (M875–M881); campaign budgets Calculated (M882) |
-| G — Combat tests | M845–M849 | Approved; not started |
+| G — Combat tests | M845–M849 | In progress: harness verified (M883) |
 | H — Freeze | M850 | Open |
 
 Plan record confirmed complete (owner-approved planning recommendation 2026-12-12); the group stays open until M850. Next: M808 records and the M809 Spirit review, one creature at a time starting with Hollow Spirit (MON-01), then Fallen Star Sentinel, Wraith of Despair and Astravex, CR left Provisional. The Spirit gate before Air: four records, four signature packages line by line, Spirit scaling arithmetic, derived references reconciled, reward lines inspected, findings documented and corrections approved. New findings start at F015; new correction decisions start at M851, since M804–M850 are reserved.
