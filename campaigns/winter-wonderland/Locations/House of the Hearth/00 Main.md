@@ -11,6 +11,9 @@ type: location-dashboard
 ![[House concept.png|450]]
 [[Map index|Map status]] · [[Chapters II-VIII - DM Outline|Chapter III district sequence]]
 
+## Area Events
+![[House of the Hearth - Area Events]]
+
 ## Monsters and guardian
 [[Fire Creature Scaling|District scaling]]
 ### Ember Imp

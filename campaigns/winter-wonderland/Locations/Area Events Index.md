@@ -48,12 +48,12 @@ Events use existing mechanics instead of duplicating them. Read-aloud text may b
 | 02 Sanctum of the First Star | [[Sanctum of the First Star - Area Events]] | 14 | Established |
 | 03 Archives of Eternal Winter | [[Archives of Eternal Winter - Area Events]] | 16 | Established |
 | 04 Hall of Silent Bells | [[Hall of Silent Bells - Area Events]] | 16 | Established |
-| 05 House of the Hearth | Pending | 16 | Next |
-| 06 Grand Workshop | Pending | 16 | Pending |
+| 05 House of the Hearth | [[House of the Hearth - Area Events]] | 16 | Established |
+| 06 Grand Workshop | Pending | 16 | Next |
 | 07 Starlit Reindeer Barn | Pending | 16 | Pending |
 | 08 Crown of Eternal Frost | Pending | 12 | Pending |
 | 09 Final Encounter and Recovery (note in the Sanctum's Final Encounter folder) | Pending | 10 | Pending |
-| Total | | 128 | 58 / 128 |
+| Total | | 128 | 74 / 128 |
 
 These are planning counts, not a quota for filler; an event that points to an existing mechanic counts as one event. The owner may adjust the total without renumbering.
 
@@ -146,6 +146,29 @@ The Archives events orchestrate the existing Library rooms and L01–L77, which 
 | AE-04-16 | Let Every Voice Be Heard | Aftermath | State transition |
 
 The Hall's functional zones and regular encounter placements stay provisional until its map (AE-D30).
+
+### Area 05, House of the Hearth
+
+| ID | Event | Type | Frequency |
+|---|---|---|---|
+| AE-05-01 | The Home Without Warmth | Arrival | Once |
+| AE-05-02 | The Christmas That Once Was | Historical investigation | Once |
+| AE-05-03 | The Uncontained Heat | Environment | Conditional |
+| AE-05-04 | The Flamekeeper's Instructions | Exploration | Once |
+| AE-05-05 | The Keeper of the Hearth | Guardian history | Once |
+| AE-05-06 | Scriptures of the Eternal Hearth | Research | Conditional, repeatable |
+| AE-05-07 | A Place Beside the Fire | Virtue | Once |
+| AE-05-08 | The Safety of the Flame | Preparation | Repeatable |
+| AE-05-09 | Regulate the Hearths | Entrance puzzle | Once |
+| AE-05-10 | The Restless Ember | Regular encounter | Once |
+| AE-05-11 | The Burning Household Guard | Regular encounters | Conditional |
+| AE-05-12 | Before the Black Hearth | Guardian preparation | Once, repeatable preparation |
+| AE-05-13 | Ignarok, the Black Hearth | Guardian encounter | Once |
+| AE-05-14 | The Lantern of Warmth | Relic recovery | Once |
+| AE-05-15 | Restore the Eternal Hearth Current | Foundation restoration | Conditional |
+| AE-05-16 | Let the Hearth Shelter Again | Aftermath | State transition |
+
+Fire encounter compositions and the House's functional zones stay provisional until its map (AE-D38).
 
 ## Still to validate
 
