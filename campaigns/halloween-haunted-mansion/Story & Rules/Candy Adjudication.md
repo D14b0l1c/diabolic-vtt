@@ -40,7 +40,7 @@ The original tables do not specify all numerical boundaries. The following are p
 | Blunders | Narrow existing critical range by one face per Trick, never above natural 20. Against a normal natural-20-only monster, further Blunders have no immediate effect; retain the raw ledger for expanded-range monsters. |
 | Expanded critical range | Non-20 expanded critical results require a successful hit under this proposed campaign convention. Do not apply attack bonuses to the natural die face. |
 | Restoration | If the receiving hero is alive and at zero HP, restore full current maximum HP immediately and clear death saves; no effect otherwise. No resurrection, transferable heal or stored use. |
-| Rotten Trick | Roll D6 once: 1 STR, 2 DEX, 3 CON, 4 INT, 5 WIS, 6 CHA. Record the selected stat once in the shared ledger, not a new random result for each monster. |
+| Rotten Trick | Roll D6 once, together with the candy roll: 1 STR, 2 DEX, 3 CON, 4 INT, 5 WIS, 6 CHA. The result is stored on the held candy and shown on its card; when the candy is crushed, record that stat once in the shared ledger, not a new random result for each monster. |
 
 Do not enforce these defaults as approved rules without confirmation. No arbitrary mid-fight removal of earned modifiers.
 

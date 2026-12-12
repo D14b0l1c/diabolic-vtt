@@ -117,7 +117,7 @@ Tricks (Roll d20 for -1 Penalty to Monsters):
 
 ![[Rotten Trick.webp|160]]
 
-**How to use:** Crush it (a bonus action in combat, free outside); the DM rolls a d6 once (1 STR, 2 DEX, 3 CON, 4 INT, 5 WIS, 6 CHA) and records −1 to that one ability in the shared Tricks ledger for the rest of the campaign, stacking with earlier Tricks. From the next encounter on, apply that same penalty once to every hostile monster, summoned allies and Umbraeth included, Alistair and Shadeclaw excluded, with no new roll for each monster. Say: “As you crush the rotten candy, a burst of enchanted purple dust spirals into the mansion, carrying an unpredictable curse that weakens the monsters awaiting you.”
+**How to use:** The DM rolls a d6 together with the candy roll (1 STR, 2 DEX, 3 CON, 4 INT, 5 WIS, 6 CHA); that decides the ability, shown on the held candy's card. Crushing it later (a bonus action in combat, free outside) records −1 to that one ability in the shared Tricks ledger for the rest of the campaign, stacking with earlier Tricks. From the next encounter on, apply that same penalty once to every hostile monster, summoned allies and Umbraeth included, Alistair and Shadeclaw excluded, with no new roll for each monster. Say: “As you crush the rotten candy, a burst of enchanted purple dust spirals into the mansion, carrying an unpredictable curse that weakens the monsters awaiting you.”
 
 ## Hidden opening reward — Existing Halloween candy (DM only)
 
