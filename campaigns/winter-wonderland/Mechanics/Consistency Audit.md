@@ -312,14 +312,16 @@ The Monsters group closes only when: 22 profiles reviewed; 22 signature packages
 
 - **M864 MON-14** (owner-approved planning recommendation 2026-12-12). Corrupted Nutcracker passes M808 and M816. Delayed follow-ups against an already chosen target count in baseline offense (Sentinel, Spark, Nutcracker); hazards that need another creature to enter, and powers that can't resolve within three rounds, don't. Crushing Inventory used at every level, attack bonus governs; schedule Calculated in [[Corrupted Nutcracker]]. No changes, no finding.
 
+- **M865 MON-15** (owner-approved planning recommendation 2026-12-12). Avarice Golem passes M808 and M816: attacks every round, attack bonus governs, poison immunity no multiplier, equipment denial is an M849 measurement; schedule Calculated in [[Avarice Golem]]. No changes, no finding.
+
 ### Status
 
 | Work package | Decisions | Status |
 |---|---|---|
-| A — Scope and authority | M804–M808 | Approved; validation records 14 / 22 |
-| B — Creature and reward review | M809–M818 | In progress: Spirit 4 / 4 (source review and CR closed; combat tests in Package G); Air 4 / 4 (source review and CR closed); Fire 4 / 4 (source review and CR closed); Earth 2 / 4 |
+| A — Scope and authority | M804–M808 | Approved; validation records 15 / 22 |
+| B — Creature and reward review | M809–M818 | In progress: Spirit 4 / 4 (source review and CR closed; combat tests in Package G); Air 4 / 4 (source review and CR closed); Fire 4 / 4 (source review and CR closed); Earth 3 / 4 |
 | C — CR method | M819–M829 | Approved |
-| D — CR calculation | M830–M836 | In progress: 400 / 720 Calculated |
+| D — CR calculation | M830–M836 | In progress: 420 / 720 Calculated |
 | E — Destroy Undead | M837–M840 | Approved; waits on D |
 | F — Encounter difficulty | M841–M844 | Approved; waits on D |
 | G — Combat tests | M845–M849 | Approved; not started |
