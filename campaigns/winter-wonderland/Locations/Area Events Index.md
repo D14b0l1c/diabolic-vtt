@@ -47,13 +47,13 @@ Events use existing mechanics instead of duplicating them. Read-aloud text may b
 | 01 Winter Wonderland Village | [[Winter Wonderland Village - Area Events]] | 12 | Established |
 | 02 Sanctum of the First Star | [[Sanctum of the First Star - Area Events]] | 14 | Established |
 | 03 Archives of Eternal Winter | [[Archives of Eternal Winter - Area Events]] | 16 | Established |
-| 04 Hall of Silent Bells | Pending | 16 | Next |
-| 05 House of the Hearth | Pending | 16 | Pending |
+| 04 Hall of Silent Bells | [[Hall of Silent Bells - Area Events]] | 16 | Established |
+| 05 House of the Hearth | Pending | 16 | Next |
 | 06 Grand Workshop | Pending | 16 | Pending |
 | 07 Starlit Reindeer Barn | Pending | 16 | Pending |
 | 08 Crown of Eternal Frost | Pending | 12 | Pending |
 | 09 Final Encounter and Recovery (note in the Sanctum's Final Encounter folder) | Pending | 10 | Pending |
-| Total | | 128 | 42 / 128 |
+| Total | | 128 | 58 / 128 |
 
 These are planning counts, not a quota for filler; an event that points to an existing mechanic counts as one event. The owner may adjust the total without renumbering.
 
@@ -123,6 +123,29 @@ These are planning counts, not a quota for filler; an event that points to an ex
 | AE-03-16 | The Light Endures | Archives-wide | State transition |
 
 The Archives events orchestrate the existing Library rooms and L01–L77, which stay authoritative (AE-D18–AE-D22).
+
+### Area 04, Hall of Silent Bells
+
+| ID | Event | Type | Frequency |
+|---|---|---|---|
+| AE-04-01 | Where the Bells Fell Silent | Arrival | Once |
+| AE-04-02 | The Songs We Once Shared | Historical investigation | Once |
+| AE-04-03 | The Broken Resonance | Environment | Conditional |
+| AE-04-04 | The Abandoned Instruments | Exploration | Once |
+| AE-04-05 | The Eternal Melody | Guardian history | Once |
+| AE-04-06 | Hymns of Forgotten Joy | Research | Conditional, repeatable |
+| AE-04-07 | An Answer in the Silence | Virtue | Once |
+| AE-04-08 | The Supports of the Procession | Preparation | Repeatable |
+| AE-04-09 | The Ceremonial Bell Sequence | Entrance puzzle | Once |
+| AE-04-10 | The Broken Carol | Regular encounter | Once |
+| AE-04-11 | The Lost Procession and Unanswered Choir | Regular encounters | Conditional |
+| AE-04-12 | Before the Eternal Melody | Guardian preparation | Once, repeatable preparation |
+| AE-04-13 | Vaeloria, the Silent Song | Guardian encounter | Once |
+| AE-04-14 | The Bell of Joy Awakens | Relic recovery | Once |
+| AE-04-15 | Restore the Eternal Harmony | Foundation restoration | Conditional |
+| AE-04-16 | Let Every Voice Be Heard | Aftermath | State transition |
+
+The Hall's functional zones and regular encounter placements stay provisional until its map (AE-D30).
 
 ## Still to validate
 

@@ -95,6 +95,10 @@ Established (owner-approved 2026-12-10), decisions A01–A22. Three kinds of cha
 
 **Acceptance:** original art; matches the approved appearance; 1024 square canvas; the frame and ornaments above; correct background; character is the focus; no text; real transparency; frame inside the canvas; readable at 256 and 128; consistent with accepted tokens; correct file name and folder.
 
+## File sizes
+
+Owner-approved planning recommendation, 2026-12-12. Runtime art served by the tabletop (monster cards, tokens, battle maps) targets about 500 KB, with a 1.5 MB ceiling. Concept and reference illustrations in `Artwork/` are a documented exception and keep their original files, names and embeds: the ten 1536 × 1024 concept images (Village overview alternate and labeled, Bell hall, Library, Workshop and House concepts, Boss comparison, DM relic comparison, Head Elf summoning and full body, 2.6–3.9 MB each). Manuscript covers (about 1.1–1.25 MB) are under the ceiling and stay as they are. When an asset is actually served by the tabletop, make an optimized runtime copy (WebP where supported, transparent WebP for tokens) rather than replacing the original; any later optimization runs on its own art-optimization branch, apart from campaign content work.
+
 ## Rule: every asset has an original name and title
 
 Characters, monsters, weapons, relics, locations, and encounters all get campaign-specific names and titles.
@@ -123,5 +127,5 @@ Every location gets its own name, battle map, environmental traits, and unique e
 | 30 book covers | Pending |
 | Campaign cover | Village overview alternate, approved as the campaign's cover in the main README |
 | Cinematic illustrations | Pending |
-| Tokens (24) | Standard established 2026-12-10 (see Token standard); artwork in progress |
+| Tokens (24) | Standard established 2026-12-10 (see Token standard); 15 of 24 made. Missing, in order (2026-12-12): Ignarok, the Black Hearth (closes Fire), then Earth (Gift Mimic, Corrupted Nutcracker, Avarice Golem, Gildrath, the Hoarder) and Water (Frostbound Nymph, Frozen Heart Elemental, Ice Revenant, Crysalith, the Heartless) |
 
