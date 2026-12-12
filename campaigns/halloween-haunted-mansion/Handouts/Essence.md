@@ -147,6 +147,8 @@ Visual Effect: Your voice takes on a faint echo of sorrow.
 Umbraeth Buff:  Despairing Strike  – Umbraeth’s attacks cause mental anguish. Any creature hit must succeed on a DC 22 Charisma saving throw or have disadvantage on attack rolls and saving throws for 1 minute.
 
 ### 11. Essence of Annihilation
+![[Essence of Annihilation.webp|240]]
+
 Monster: [[Demon]]
 Represents pure destruction and chaos, born from infernal realms.
 
@@ -157,6 +159,8 @@ Visual Effect: Faint embers flicker around your hands.
 Umbraeth Buff:  Infernal Annihilation  – Umbraeth’s attacks deal an extra 4d10 fire or necrotic damage. Once per round, he can release a burst of chaotic energy dealing 10d8 fire and necrotic damage in a 30 foot radius.
 
 ### 12. Essence of Undeath
+![[Essence of Undeath.webp|240]]
+
 Monster: [[Skeleton]]
 Embodies the eternal, unnatural existence of animated remains.
 
@@ -167,6 +171,8 @@ Visual Effect: Your bones occasionally crackle with energy.
 Umbraeth Buff:  Raise Undead  – Umbraeth can animate up to 10 skeletons or zombies within 120 feet. These undead remain under his control for 1 hour or until destroyed.
 
 ### 13. Essence of Malice
+![[Essence of Malice.webp|240]]
+
 Monster: [[Frankenstein's Monster|Frankenstein’s Monster]]
 Represents the anger and hatred born from rejection and isolation.
 
@@ -177,6 +183,8 @@ Visual Effect: Muscles seem slightly overgrown or strained.
 Umbraeth Buff:  Charged Malice  – Umbraeth’s attacks deal an additional 3d10 lightning or necrotic damage. If struck with a melee attack, the attacker takes 2d10 lightning damage in retaliation.
 
 ### 14. Essence of Torment
+![[Essence of Torment.webp|240]]
+
 Monster: [[Ghoul]]
 Drawn from the never ending hunger and torment of the ghoul’s existence.
 
@@ -187,6 +195,8 @@ Visual Effect: Dark circles under eyes, as if haunted by hunger.
 Umbraeth Buff:  Tormented Hunger  – Umbraeth gains a hunger for flesh, dealing an extra 4d8 psychic damage with his attacks. Any creature he bites must succeed on a DC 22 Constitution saving throw or be Paralyzed for 1 minute.
 
 ### 15. Essence of Trickery
+![[Essence of Trickery.webp|240]]
+
 Monster: [[Goblin]]
 Drawn from their mischievous and deceptive nature.
 
@@ -197,6 +207,8 @@ Visual Effect: A mischievous grin is often present.
 Umbraeth Buff:  Master of Deception  – Umbraeth can create up to 3 illusory duplicates of himself as per the *Mirror Image* spell. These duplicates last for 1 minute and can be re cast as a bonus action.
 
 ### 16. Essence of Fear
+![[Essence of Fear.webp|240]]
+
 Monster: [[Scarecrow]]
 Represents fear manifesting in the heart of those who witness its eerie presence.
 
@@ -207,6 +219,8 @@ Visual Effect: Your features become slightly more rigid and lifeless.
 Umbraeth Buff:  Fearful Gaze  – Umbraeth can target one creature within 60 feet. That creature must succeed on a DC 22 Wisdom saving throw or be Frightened for 1 minute. A Frightened creature must use its turn to move away from Umbraeth.
 
 ### 17. Essence of Deception
+![[Essence of Deception.webp|240]]
+
 Monster: [[Sinister Clown]]
 Drawn from the twisted, misleading facade that clowns present.
 
@@ -217,6 +231,8 @@ Visual Effect: Your smile becomes unnervingly wide.
 Umbraeth Buff:  Illusions of Madness  – Umbraeth can cast *Phantasmal Killer* at will. Creatures affected must make a DC 23 Intelligence saving throw or be Confused and frightened for 1 minute, taking psychic damage each turn.
 
 ### 18. Essence of Mischief
+![[Essence of Mischief.webp|240]]
+
 Monster: [[Black Cat]]
 Symbolizes bad luck, superstition, and the subtle workings of chaos.
 
@@ -227,6 +243,8 @@ Visual Effect: Subtle cat like pupils in your eyes.
 Umbraeth Buff:  Bad Luck Aura  – Creatures within 20 feet of Umbraeth have disadvantage on attack rolls, saving throws, and skill checks.
 
 ### 19. Essence of Harvest
+![[Essence of Harvest.webp|240]]
+
 Monster: [[Pumpkin-Headed Monster]]
 Embodies the dark, sinister power of a cursed harvest.
 
@@ -237,6 +255,8 @@ Visual Effect: Your skin has an orange tint, and your scent has a faint pumpkin 
 Umbraeth Buff:  Harvest Reaper  – Umbraeth can summon a swarm of cursed pumpkin creatures once per round as a lair action. These creatures attack targets in the area, dealing 2d10 slashing damage each.
 
 ### 20. Essence of Regeneration
+![[Essence of Regeneration.webp|240]]
+
 Monster: [[Troll]]
 Torn from the troll's endless hunger to heal and keep fighting.
 
