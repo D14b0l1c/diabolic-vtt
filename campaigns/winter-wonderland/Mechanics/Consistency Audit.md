@@ -290,14 +290,16 @@ The Monsters group closes only when: 22 profiles reviewed; 22 signature packages
 
 - **M853 MON-03 and F015** (owner-approved planning recommendation 2026-12-12). Wraith of Despair passes M808 and M816; attacks every round, attack bonus governs, no CR adjustment for healing prevention (measured in M849 instead); schedule Calculated in [[Wraith of Despair]]; Destroy Undead at equal levels 8 and 11–20, the same as Hollow Spirit, so no fixed-level exception is needed for either (M840 waits on Ice Revenant). **F015** (wording only): Extinguished Recovery subtracts PB from the original healing before capping by missing HP, which the worked examples already showed; resolved in [[Wraith of Despair - Powers]]. Next finding F016.
 
+- **M854 MON-04 and the boss CR pattern** (owner-approved planning recommendation 2026-12-12). Astravex passes M808 and M816. For conditional defensive adjustments, expected CR comes from one preliminary rating (actual HP, unconditional AC adjustments, ordinary offense, M851 rounding); that rating sets the Legendary Resistance effective HP (+10 / +20 / +30 per use at CR 1–4 / 5–10 / 11+), damage-defense multipliers and the flight +2 AC (flight plus any ranged damage, expected CR 10 or lower). Threshold crossings are recorded for validation, never recalculated recursively. Boss offense uses the intact Phase I routine, a campaign convention; later-phase bursts are separate M826 stress scenarios. Starting CR ignores purification and other environmental progress. All 60 Astravex variants Calculated in [[Astravex, the Hope Eater]]. No changes, no finding.
+
 ### Status
 
 | Work package | Decisions | Status |
 |---|---|---|
-| A — Scope and authority | M804–M808 | Approved; validation records 3 / 22 |
-| B — Creature and reward review | M809–M818 | In progress: Spirit 3 / 4 (Hollow Spirit, Fallen Star Sentinel, Wraith of Despair) |
+| A — Scope and authority | M804–M808 | Approved; validation records 4 / 22 |
+| B — Creature and reward review | M809–M818 | In progress: Spirit 4 / 4 (source review and CR closed; combat tests in Package G) |
 | C — CR method | M819–M829 | Approved |
-| D — CR calculation | M830–M836 | In progress: 60 / 720 Calculated |
+| D — CR calculation | M830–M836 | In progress: 120 / 720 Calculated |
 | E — Destroy Undead | M837–M840 | Approved; waits on D |
 | F — Encounter difficulty | M841–M844 | Approved; waits on D |
 | G — Combat tests | M845–M849 | Approved; not started |
