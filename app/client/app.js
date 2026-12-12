@@ -181,8 +181,8 @@ function jumpTo(url) {
 }
 $("#roomJump").onclick = e => { const b = e.target.closest("button"); if (b) jumpTo(b.dataset.room); };
 function renderClock() {
-  const r = (state.campaign || {}).round || 0, min = 19 * 60 + 30 * r, h = Math.floor(min / 60), mm = String(min % 60).padStart(2, "0");
-  $("#clock").textContent = `· 🕰 ${((h + 11) % 12) + 1}:${mm} ${h >= 12 && h < 24 ? "PM" : "AM"} · ${Expedition.roundLabel(r)}`;
+  const r = (state.campaign || {}).round || 0;
+  $("#clock").textContent = `· 🕰 ${Expedition.clockTime(state.campaign)} · ${Expedition.roundLabel(r)}`;
   $("#clock").hidden = typeof CampaignFeatures === "object" && !CampaignFeatures.on(catalog, "campaignClock"); // campaign.json can switch the clock off
 }
 

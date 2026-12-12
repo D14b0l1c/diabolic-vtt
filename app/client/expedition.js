@@ -8,6 +8,16 @@
   // what is shown and announced is the round being played, which is the next one: "Expedition round 3 of 10" after two strikes.
   const roundNow = done => Math.min(ROUNDS, Math.max(0, Number(done) || 0) + 1);
   const roundLabel = done => (Number(done) || 0) >= ROUNDS ? `All ${ROUNDS} expedition rounds are played` : `Expedition round ${roundNow(done)} of ${ROUNDS}`;
+  // The mansion's time: 7:00 PM plus 30 minutes for each round that is over, up to midnight. After the Fifth Toll the dawn
+  // countdown moves it on, 30 minutes for each final round completed, to 6:00 AM at dawn. The DM's campaign keeps the
+  // completed final rounds as finale.dawn (a number), a player's view as finale.dawn.done.
+  const DAWN = 12;
+  function clockTime(campaign) {
+    const c = campaign || {}, f = c.finale, d = f && f.dawn;
+    const after = f && f.types ? Math.min(DAWN, Math.max(0, Number(d && typeof d === "object" ? d.done : d) || 0)) : 0;
+    const min = 19 * 60 + 30 * Math.min(ROUNDS, Math.max(0, Number(c.round) || 0)) + 30 * after, h = Math.floor(min / 60) % 24;
+    return `${((h + 11) % 12) + 1}:${String(min % 60).padStart(2, "0")} ${h >= 12 ? "PM" : "AM"}`;
+  }
 
   // ----- groups -----
   // The group a hero is in. After the Devil's Die was rolled this round: the group it rolled in, its door and the lair's name.
@@ -89,6 +99,6 @@
     return { hall: hall ? { url: hall.url, name: hall.name } : null, lairs, here: lairs.find(l => l.here) || null, waiting, ready: !waiting.length && round < ROUNDS };
   }
 
-  const api = { ROUNDS, roundNow, roundLabel, heroGroup, groupLine, groupShort, teamRows, groupCount, doorState, stillBusy, afterFight };
+  const api = { ROUNDS, roundNow, roundLabel, clockTime, heroGroup, groupLine, groupShort, teamRows, groupCount, doorState, stillBusy, afterFight };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.Expedition = api;
 })(this);
