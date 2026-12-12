@@ -48,7 +48,7 @@ Players bring their own characters (any 2014 5E class, level 1–4 to start). Th
 - [[Umbraeth, Lord of Shadows]]
 
 ## Lairs
-Start: [[00 Start]]. **The number in a lair's file name is not its door number.** The Devil's Die result picks the door from the *door* column below, which matches [[Monster-List]].
+Start: [[00 Start]]. **The number in a lair's file name is its Devil's Die door**, the same as the *door* column below and [[Monster-List]].
 
 ![[Lairs.base#Table]]
 
@@ -85,3 +85,21 @@ Death removes personal Treats and consumed Essence powers. Alistair can resurrec
 - [[Campaign Clock and Progression]] — Expedition timing and milestones.
 - [[Narrative and Endings]] — Clue delivery and outcome narration.
 - [[Gameplay Balance Review]] — Balance analysis and playtest matrix.
+
+## Standard campaign authoring sections
+
+- [Storyline](Storyline/00%20Haunted%20Mansion%20Storyline.md)
+- [Locations](Locations/00%20Haunted%20Mansion%20Locations.md)
+- [Maps](Maps/00%20Haunted%20Mansion%20Maps.md)
+- [Characters](Characters/00%20Haunted%20Mansion%20Characters.md)
+- [Mechanics](Mechanics/00%20Haunted%20Mansion%20Mechanics.md)
+- [Artwork](Artwork/00%20Haunted%20Mansion%20Artwork.md)
+- [Templates](Templates/00%20Haunted%20Mansion%20Template%20Index.md)
+
+Canonical notes and runtime paths remain unchanged.
+
+## Operational location dashboards
+
+- [Main Entrance — introduction, Trick-or-Treat, expeditions and Umbraeth](Locations/00%20Main%20Entrance/00%20Main.md)
+- [All twenty lair dashboards](Locations/00%20Haunted%20Mansion%20Locations.md)
+- [Individual Essence references](Locations/00%20Main%20Entrance/00%20Essence%20Index.md)

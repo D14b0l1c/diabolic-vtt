@@ -1,0 +1,25 @@
+# Haunted Mansion locations
+
+Open the Main Entrance hub for preparation, return, candy, the final encounter and endings. Door numbers below follow the canonical Devil's Die table, not asset filename numbers.
+
+- [00 Main Entrance](00%20Main%20Entrance/00%20Main.md)
+- [01 — Banshee Phantom Courtyard](01%20Banshee%20Phantom%20Courtyard/00%20Main.md)
+- [02 — Vampire Lair](02%20Vampire%20Lair/00%20Main.md)
+- [03 — Werewolf Hunting Grounds](03%20Werewolf%20Hunting%20Grounds/00%20Main.md)
+- [04 — Mummy Cursed Tomb](04%20Mummy%20Cursed%20Tomb/00%20Main.md)
+- [05 — Zombie Graveyard](05%20Zombie%20Graveyard/00%20Main.md)
+- [06 — Ghost Haunting Chamber](06%20Ghost%20Haunting%20Chamber/00%20Main.md)
+- [07 — Witch Ritual Chamber](07%20Witch%20Ritual%20Chamber/00%20Main.md)
+- [08 — Grim Reaper Crossroad](08%20Grim%20Reaper%20Crossroad/00%20Main.md)
+- [09 — Haunted Doll House](09%20Haunted%20Doll%20House/00%20Main.md)
+- [10 — Headless Horseman Haunted Stable](10%20Headless%20Horseman%20Haunted%20Stable/00%20Main.md)
+- [11 — Demon Inferno Pit](11%20Demon%20Inferno%20Pit/00%20Main.md)
+- [12 — Skeleton Bone Crypt](12%20Skeleton%20Bone%20Crypt/00%20Main.md)
+- [13 — Frankenstein Lab](13%20Frankenstein%20Lab/00%20Main.md)
+- [14 — Ghoul Cold Storage](14%20Ghoul%20Cold%20Storage/00%20Main.md)
+- [15 — Goblin Barracks](15%20Goblin%20Barracks/00%20Main.md)
+- [16 — Scarecrow Field](16%20Scarecrow%20Field/00%20Main.md)
+- [17 — Sinister Clown Tent](17%20Sinister%20Clown%20Tent/00%20Main.md)
+- [18 — Black Cat Library](18%20Black%20Cat%20Library/00%20Main.md)
+- [19 — Pumpkin-Headed Monster Patch](19%20Pumpkin-Headed%20Monster%20Patch/00%20Main.md)
+- [20 — Troll Cave](20%20Troll%20Cave/00%20Main.md)
