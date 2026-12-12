@@ -566,7 +566,7 @@ Targets, test suites and the first measured baselines are in the [system accepta
 
 ## Phase 14: release Diabolic VTT v1.0.0
 
-Previews before 1.0.0 are numbered 0.Y.Z and released as [versioning.md](versioning.md) and the release steps in [CONTRIBUTING.md](../CONTRIBUTING.md#releases) describe; the next preview is 0.5.0, and `main` reports `0.5.0-dev` until it is cut. Each release is listed in [CHANGELOG.md](../CHANGELOG.md).
+Previews before 1.0.0 are numbered 0.Y.Z and released as [versioning.md](versioning.md) and the release steps in [CONTRIBUTING.md](../CONTRIBUTING.md#releases) describe; the next preview is 0.5.0, and `main` reports `0.5.0-dev` until it is cut. Its release checklist, with the evidence for each item and what waits for the owner, is [release-readiness-v0.5.0.md](release-readiness-v0.5.0.md). Each release is listed in [CHANGELOG.md](../CHANGELOG.md).
 
 - [ ] Publish stable API v1.
 - [ ] Publish Diabolic VTT v1.0.0.

@@ -10,7 +10,7 @@ This README has two parts. The first describes **the Diabolic VTT platform**: th
 - **One Docker profile per campaign**: Halloween now, more to come.
 - **One Obsidian master vault, independent campaign packs**: open the repository root in [Obsidian](https://obsidian.md) and start at [Diabolic VTT Home](00%20Diabolic%20VTT%20Home.md), or open a single campaign pack on its own. Read, prep and customize them, or run them on any tabletop (Roll20, Foundry, or in person).
 
-> **Status:** v0.1.0 ships the first campaign pack. The VTT app (Docker) is a playable preview: 0.4.0 is the last preview, and `main` is building 0.5.0 (it reports `0.5.0-dev`). What changed is in the [changelog](CHANGELOG.md).
+> **Status:** v0.1.0 ships the first campaign pack. The VTT app (Docker) is a playable preview: 0.4.0 is the last preview, and `main` is building 0.5.0 (it reports `0.5.0-dev`), the first release to be checked against a [release checklist](docs/release-readiness-v0.5.0.md); it is tagged when the owner approves it. What changed is in the [changelog](CHANGELOG.md).
 
 ### Features at a glance
 

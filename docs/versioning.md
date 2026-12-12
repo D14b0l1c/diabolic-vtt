@@ -34,6 +34,8 @@ The application version does not move when only a campaign pack changes, and a c
 
 `main` always carries the next version with the `-dev` pre-release label, for example `0.5.0-dev` after 0.4.0. A `-dev` version is never tagged or released, so any server reporting one is a development build. `build` in `GET /api/version` names the commit when the image was built with one.
 
+The label is dropped only in the release commit the maintainer tags, never on a branch before it, so `main` never reports a release version that has no tag (`tools/release-version.py check` and `app/tests/release-metadata.test.js` also refuse a release version without a dated changelog section). That commit changes the version in `app/package.json`, the image tag, the `APP_VERSION` build argument and the `diabolic.version` label in `docker-compose.yml`, and dates the changelog section. A server rebuilt before it runs the image `diabolic-vtt:X.Y.Z-dev`, one rebuilt from the tag runs `diabolic-vtt:X.Y.Z`: two names, so the earlier image stays on the machine for a rollback ([upgrade guide](upgrade-guide.md)). [release-readiness-v0.5.0.md](release-readiness-v0.5.0.md) is the checklist for the first release made this way.
+
 ### Choosing the next number
 
 While the application is below 1.0.0:
