@@ -292,14 +292,16 @@ The Monsters group closes only when: 22 profiles reviewed; 22 signature packages
 
 - **M854 MON-04 and the boss CR pattern** (owner-approved planning recommendation 2026-12-12). Astravex passes M808 and M816. For conditional defensive adjustments, expected CR comes from one preliminary rating (actual HP, unconditional AC adjustments, ordinary offense, M851 rounding); that rating sets the Legendary Resistance effective HP (+10 / +20 / +30 per use at CR 1–4 / 5–10 / 11+), damage-defense multipliers and the flight +2 AC (flight plus any ranged damage, expected CR 10 or lower). Threshold crossings are recorded for validation, never recalculated recursively. Boss offense uses the intact Phase I routine, a campaign convention; later-phase bursts are separate M826 stress scenarios. Starting CR ignores purification and other environmental progress. All 60 Astravex variants Calculated in [[Astravex, the Hope Eater]]. No changes, no finding.
 
+- **M855 MON-05** (owner-approved planning recommendation 2026-12-12). Screaming Caroller passes M808 and M816: Noel on two targets in round 1, then attacks; attack bonus governs; reaction denial is an M849 measurement, not a CR adjustment; schedule Calculated in [[Screaming Caroller]] (the same final CRs as the Hollow Spirit). No changes, no finding.
+
 ### Status
 
 | Work package | Decisions | Status |
 |---|---|---|
-| A — Scope and authority | M804–M808 | Approved; validation records 4 / 22 |
-| B — Creature and reward review | M809–M818 | In progress: Spirit 4 / 4 (source review and CR closed; combat tests in Package G) |
+| A — Scope and authority | M804–M808 | Approved; validation records 5 / 22 |
+| B — Creature and reward review | M809–M818 | In progress: Spirit 4 / 4 (source review and CR closed; combat tests in Package G); Air 1 / 4 |
 | C — CR method | M819–M829 | Approved |
-| D — CR calculation | M830–M836 | In progress: 120 / 720 Calculated |
+| D — CR calculation | M830–M836 | In progress: 140 / 720 Calculated |
 | E — Destroy Undead | M837–M840 | Approved; waits on D |
 | F — Encounter difficulty | M841–M844 | Approved; waits on D |
 | G — Combat tests | M845–M849 | Approved; not started |
