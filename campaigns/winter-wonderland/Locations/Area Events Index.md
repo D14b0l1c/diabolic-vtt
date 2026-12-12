@@ -1,7 +1,7 @@
 ---
 visibility: dm-only
 type: index
-status: established (owner-approved planning recommendation 2026-12-12, AE-D01–AE-D16)
+status: established (owner-approved planning recommendation 2026-12-12, AE-D01–AE-D71)
 ---
 # Area Events Index
 
@@ -52,8 +52,8 @@ Events use existing mechanics instead of duplicating them. Read-aloud text may b
 | 06 Grand Workshop | [[Grand Workshop - Area Events]] | 16 | Established |
 | 07 Starlit Reindeer Barn | [[Starlit Reindeer Barn - Area Events]] | 16 | Established |
 | 08 Crown of Eternal Frost | [[Crown of Eternal Frost - Area Events]] | 12 | Established |
-| 09 Final Encounter and Recovery (note in the Sanctum's Final Encounter folder) | Pending | 10 | Next |
-| Total | | 128 | 118 / 128 |
+| 09 Final Encounter and Recovery (note in the Sanctum's Final Encounter folder) | [[Final Encounter and Recovery - Area Events]] | 10 | Established |
+| Total | | 128 | 128 / 128 |
 
 These are planning counts, not a quota for filler; an event that points to an existing mechanic counts as one event. The owner may adjust the total without renumbering.
 
@@ -234,6 +234,27 @@ The five elemental district packages (03–07) are closed (AE-D55). Water encoun
 | AE-08-12 | The Ashes of the First Winter | Recovery and return | Once |
 
 The five P10 approach chambers are separate from Morvanna's throne wards; palace encounter placement stays provisional until its map.
+
+### Area 09, Final Encounter and Recovery
+
+| ID | Event | Type | Frequency |
+|---|---|---|---|
+| AE-09-01 | The Rite of Five Realms | Retrieval ritual | Once |
+| AE-09-02 | The Awakening | Transformation | Once |
+| AE-09-03 | The Forsaken Claus | Final encounter | Once |
+| AE-09-04 | Restore the Five Virtues | Countermeasures and purification | Conditional, repeatable |
+| AE-09-05 | The Fate of Saint Nicholas | Encounter resolution | Conditional |
+| AE-09-06 | The Connections Beneath the Star | Binding Stage I | Once |
+| AE-09-07 | Silence the Corrupted Resonance | Binding Stage II | Conditional |
+| AE-09-08 | Rebalance the Five Forces | Binding Stage III | Once |
+| AE-09-09 | Restore the Protective Circle | Binding Stages IV–V | Once |
+| AE-09-10 | The Future of Christmas | Final disposition and authorization | Conditional |
+
+Area 09 organizes the established final procedures; [[Final Chapters - DM Procedure]] and MON-21 stay authoritative. Conditional resolution events allow containment followed by redemption without repeat rewards.
+
+## Group status
+
+All nine Area Events notes exist and are embedded in their dashboards, all 128 IDs are registered here, and AE-D01–AE-D71 are recorded; the Area Events design group is closed (AE-D71). Every required step has a guaranteed route, all three endings stay reachable without manuscript mastery or leystone stabilization, and no optional event blocks completion. Campaign-wide consistency validation and playtesting are separate, later work.
 
 ## Still to validate
 
