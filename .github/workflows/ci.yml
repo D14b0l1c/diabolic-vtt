@@ -18,21 +18,15 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  # Node 22 and 24 must pass. Node 26 runs and shows its result but does not block a merge until the
-  # Node 26 upgrade lands; then drop "experimental" so it is required too.
+  # Node 26 (the image's runtime) and Node 22 and 24 (still in package.json engines) must all pass.
   node-tests:
-    name: Node ${{ matrix.node }} tests${{ matrix.experimental && ' (allowed to fail)' || '' }}
+    name: Node ${{ matrix.node }} tests
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    continue-on-error: ${{ matrix.experimental }}
     strategy:
       fail-fast: false
       matrix:
-        node: ["22", "24"]
-        experimental: [false]
-        include:
-          - node: "26"
-            experimental: true
+        node: ["22", "24", "26"]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -89,7 +83,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: "24"
+          node-version: "26"
       - name: Build the image (local only, never pushed)
         run: docker build --pull --build-arg GIT_COMMIT=${GITHUB_SHA::12} -t "$IMAGE" app
       - name: Start a throwaway container

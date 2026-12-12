@@ -1,12 +1,17 @@
 # Weekly, grouped update pull requests for the container base image and the workflow actions.
 # The app has no npm dependencies (and the Python tools use only the standard library), so there is
 # nothing else to watch. Every update pull request goes through CI like any other change.
+# The base image stays on its Node major line: patch, minor and digest (security) updates are proposed,
+# a new Node major is not; moving to one is a reviewed upgrade (docs/upgrade-guide.md).
 version: 2
 updates:
   - package-ecosystem: docker
     directory: /app
     schedule:
       interval: weekly
+    ignore:
+      - dependency-name: node
+        update-types: ["version-update:semver-major"]
     groups:
       docker:
         patterns: ["*"]

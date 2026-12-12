@@ -28,6 +28,15 @@ test("app/package.json describes the app", () => {
   assert.match(pkg.scripts.test, /node --test "app\/tests\/\*\.test\.js"/);
 });
 
+test("the image base is an exact Node 26 LTS Alpine tag pinned to its digest, inside engines", () => {
+  const from = read("app/Dockerfile").match(/^FROM (\S+)$/gm);
+  assert.equal(from.length, 1, "one stage");
+  const m = from[0].match(/^FROM node:(\d+)\.(\d+)\.(\d+)-alpine(\d+\.\d+)@sha256:([0-9a-f]{64})$/);
+  assert.ok(m, from[0] + " names an exact Node version and Alpine release and pins the index digest");
+  assert.equal(m[1], "26", "the image runs Node 26 LTS");
+  assert.ok(pkg.engines.node.split("||").map(s => s.trim()).includes("^" + m[1]), "the image's Node line is in engines");
+});
+
 test("app/package.json has no dependencies of any kind", () => {
   for (const k of ["dependencies", "devDependencies", "optionalDependencies", "peerDependencies", "bundleDependencies", "bundledDependencies"])
     assert.equal(pkg[k], undefined, k + " in app/package.json: a new dependency needs the review in docs/dependency-policy.md");

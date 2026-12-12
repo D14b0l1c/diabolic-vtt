@@ -15,7 +15,7 @@ Diabolic VTT is a self-hosted tabletop preview with a working Halloween Haunted 
 | docs/ | Authoring, deployment and developer guidance |
 | docker-compose.yml | Service definitions, campaign mounts and persistent volumes |
 
-The Node 22 container copies the application and current profiles into /app. The campaign is mounted read-only at /content; saved state and uploads reside in /data. Optional locally supplied rulebooks mount at /books. The browser communicates with the server using HTTP actions and server-sent events. Each campaign service should have an independent content mount, host port and data volume.
+The Node 26 LTS container (`node:26.15.0-alpine3.25`, pinned by digest in app/Dockerfile) copies the application and current profiles into /app. The campaign is mounted read-only at /content; saved state and uploads reside in /data. Optional locally supplied rulebooks mount at /books. The browser communicates with the server using HTTP actions and server-sent events. Each campaign service should have an independent content mount, host port and data volume. The application itself runs on Node 22, 24 or 26 (`engines` in app/package.json) with the standard library only; CI tests all three.
 
 ## Development boundary
 
