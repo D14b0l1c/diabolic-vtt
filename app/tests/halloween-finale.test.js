@@ -26,6 +26,16 @@ test("a Halloween night from the first Essence to the victory, and the reset", a
   const one = await s.screen("player", "Player One"), two = await s.screen("player", "Player Two");
   const camp = () => dm.state().campaign;
   const refused = async (a, words) => { const [status, body] = await s.action(a); assert.ok(status >= 400 && new RegExp(words).test(body), a.type + ": " + status + " " + body); };
+  // dawnSteps that must be refused: the campaign is as it was and the only new line in the log is the next sync
+  const BAD_STEPS = [undefined, 0, 2, -2, "x", "1", null, 1.5, [1], { by: 1 }];
+  const dawnRefused = async (steps, words) => {
+    await s.sync(dm);
+    const before = JSON.stringify(camp()), chat = () => dm.messages.filter(m => m.type === "chat").map(m => m.entry.text), lines = chat().length;
+    for (const by of steps) await refused(by === undefined ? { type: "dawnStep" } : { type: "dawnStep", by }, words);
+    await s.sync(dm);
+    assert.equal(JSON.stringify(camp()), before, "a refused dawnStep changes nothing");
+    assert.equal(chat().slice(lines).length, 1, "a refused dawnStep posts no chat line: " + chat().slice(lines).join(" | "));
+  };
 
   // four types bottled, one absorbed; candy in and eaten
   for (const [i, type] of types.slice(0, 4).entries()) await s.dm({ type: "essenceAdd", essence: type, status: "bottled", holder: i % 2 ? "hero-b" : "hero-a" });
@@ -67,6 +77,8 @@ test("a Halloween night from the first Essence to the victory, and the reset", a
   await s.dm({ type: "essenceAdd", essence: types[4], status: "bottled", holder: "hero-b" });
   await s.dm({ type: "map", url: lair.url });
   await until("the party is in the lair", () => dm.state().sheets.filter(x => !x.role).every(x => x.room === lair.url));
+  // the dawn countdown has not started: every dawnStep, good or bad, is refused in words
+  await dawnRefused([1, -1, ...BAD_STEPS], "dawn countdown starts with the Fifth Toll");
   await s.dm({ type: "fifthToll" });
   await until("the toll rang", () => camp().finale && camp().finale.stage === "summoned");
   const f = camp().finale;
@@ -83,6 +95,14 @@ test("a Halloween night from the first Essence to the victory, and the reset", a
   await until("players hear the toll", () => one.state().campaign.finale && one.state().campaign.finale.stage === "summoned");
   assert.ok(one.said("🔔 The Fifth Toll. The Grandfather Clock strikes midnight."));
   await refused({ type: "fifthToll" }, "already rung");
+  // after the toll the DM steps the countdown by one round either way, and nothing else
+  await dawnRefused([-1], "No final round");
+  await dawnRefused(BAD_STEPS, "Step the countdown by one round");
+  await s.dm({ type: "dawnStep", by: 1 });
+  await until("one final round completed", () => camp().finale.dawn === 1);
+  await s.dm({ type: "dawnStep", by: -1 });
+  await until("taken back", () => camp().finale.dawn === 0);
+  assert.ok(dm.said("🔒 Dawn countdown moved back by hand: 0 of 12 final rounds completed (12:00 AM)."), "a good step is still told to the DM");
   await s.dm({ type: "campaign", trust: -8 });
   await until("trust frozen", () => camp().trust === 3);
   const bottle = camp().essenceLedger.find(e => e.status === "bottled");

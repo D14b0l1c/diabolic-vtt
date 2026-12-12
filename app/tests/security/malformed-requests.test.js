@@ -59,6 +59,28 @@ test("malformed requests: every action type with hostile fields, as a player and
   assert.equal(({}).dm, undefined);
 });
 
+test("malformed requests: a dawnStep without a step of one round, or before the Fifth Toll, is refused in words and changes nothing", { timeout: 60000 }, async t => {
+  const s = await assuranceServer(t);
+  const dm = await s.screen("dm", "Test DM");
+  const chat = () => dm.messages.filter(m => m.type === "chat").map(m => m.entry.text);
+  const heard = async text => { for (let i = 0; i < 100 && !chat().includes(text); i++) await new Promise(r => setTimeout(r, 50)); assert.ok(chat().includes(text), text); };
+  await s.dm({ type: "chat", text: "before the steps" });
+  await heard("before the steps");
+  const saved = () => JSON.parse(fs.readFileSync(s.stateFile, "utf8")).campaign;
+  await new Promise(r => setTimeout(r, 600));
+  const before = JSON.stringify(saved()), lines = chat().length;
+  for (const fields of [{}, { by: 0 }, { by: 2 }, { by: "x" }, { by: null }, { by: 1 }, { by: -1 }]) {
+    const [status, text] = await s.action({ type: "dawnStep", ...fields });
+    assert.equal(status, 400, JSON.stringify(fields) + " -> " + status + " " + text);
+    assert.ok(!INTERNAL.test(text) && /Fifth Toll/.test(text), JSON.stringify(fields) + " is refused in words: " + text);
+  }
+  await s.dm({ type: "chat", text: "after the steps" });
+  await heard("after the steps");
+  await new Promise(r => setTimeout(r, 600));
+  assert.equal(JSON.stringify(saved()), before, "the campaign is unchanged");
+  assert.deepEqual(chat().slice(lines), ["after the steps"], "no chat line was posted");
+});
+
 test("malformed requests: bodies that are not an action are refused and the server keeps running", { timeout: 60000 }, async t => {
   const s = await assuranceServer(t);
   const post = (body, headers = {}) => s.raw("/api/action", { method: "POST", body, headers });

@@ -3518,7 +3518,10 @@ function act(a) {
     // dawnStep { by: 1 | -1 }: the DM moves the dawn countdown by one final round (a fight run without the tracker, a correction)
     case "dawnStep": {
       if (!dm) return;
-      const r = CampaignLedger.dawnAdvance(state.campaign, { step: a.by, villainDown: villainDown(), at: Date.now() });
+      // always a step (a missing or odd by is null, never the tracker's undefined), so the ledger refuses before anything
+      // changes: no toll yet, the night over, or a step that is not one round either way
+      const step = a.by === 1 || a.by === -1 ? a.by : null;
+      const r = CampaignLedger.dawnAdvance(state.campaign, { step, villainDown: villainDown(), at: Date.now() });
       chat({ sys: true, secret: true, text: `🔒 Dawn countdown ${a.by > 0 ? "moved on" : "moved back"} by hand: ${r.done} of ${CampaignLedger.DAWN} final rounds completed (${CampaignLedger.dawnTime(r.done)}).` });
       dawnTold(r);
       break;
