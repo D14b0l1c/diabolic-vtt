@@ -245,3 +245,314 @@ With established tactics most deaths are downed heroes failing their own death s
 - Level 1 holds all the real risk, across districts rather than in one: 26 of 126 level 1 scenarios drop a hero in at least 25% of fights and 10 reach at least 1% death (F019, resolved by placement and rescue guidance, M899).
 - Signature use, share of fights: Constellation 70% (heroes step out of a telegraphed line about 0.9 times per fight), Spiteful Spark 70%, Lament 56%, Ribbon 45%, Extinguished Recovery 2%, Covetous Wrapping 1.9%, Procession 2%, Nutcracker follow-up 0.7%, Hearthburst 0.6%. Low use mostly reflects creatures falling before the trigger; recorded under F017 with a requirement to separate short fights, missing triggers, counterplay, policy limits and impractical triggers before any change.
 - Remaining before Combat Validated status (M846): every signature and counter executed legally, checked counter failures, exact durations, source incapacitation versus defeat, retreat and re-entry, reward and persistence cleanup, mixed-level Destroy Undead and positional walkthroughs. Countermelody, Anchor the Draft, Douse the Trail, Predict the March, Vent the Hearth, Jammed Mechanism, Reclaim the Hoard and the Water counters are not yet modeled by the harness.
+
+## Guardians and principal bosses (M889–M895, Calculated)
+
+Status: Calculated, representative combat simulations completed; tactical validation, balance review and outstanding mechanical coverage pending (owner-approved planning recommendation 2026-12-12). Challenge Ratings unchanged. The five guardians at levels 1, 2, 3, 4, 5, 11, 17 and 20, Morvanna at 1, 5, 7, 9, 10, 14, 17 and 20 and the Forsaken Claus at 1, 6, 8, 10, 11, 15, 18 and 20, at three, four and five heroes under five policies: combat only; restoration only, with and without manuscript mastery; and combined (the Wizard, or the Wizard and Rogue, work objectives while the others fight), with and without mastery. Added: Phase III starts at levels 11 and 17 and the M752 check of the Claus at 17–20 focusing the lowest-AC hero. 866 scenarios, 1,000 seeded fights each, 866,000 in all, none unresolved; heroes fresh.
+
+**Model.** Each boss uses its stat block: HP by party size, AC, attack, DC, saves, defenses, phases at 66% and 33%, legendary actions and Legendary Resistance by level and party size, all six signatures with unlocks, phase gates, saves, dice, delayed timing and counters, and its objectives (DC 12 checks, Prepared after a failure, one tenth of starting HP lost, the listed defenses and powers removed, and the two-part final action). Boss-specific routes are kept: Astravex ends when his five braziers are purified, with no separate final action; the Claus stops all hostile action when the fifth point is purified, and his two safe redemption actions follow, so the fight is counted as won there. Assertions check HP, AC, attack, DC, Legendary Resistance and legendary actions at levels 1, 11 and 20, phase thresholds, objective HP loss and the Claus Earth reduction.
+
+**Abstractions** (qualify every result here; to close before Combat Validated status): Large bosses occupy one anchor square with 10-ft. reach instead of a 10 × 10 ft. footprint; control-only effects are partly modeled (Sever blocks healing, Tribute slows, Echoes wastes one attack, Extinguish the Light gives darkness advantage, Stolen Refrain and Severed Chorus silence casters); lanes resolve once at activation, without entry or turn-start triggers; mastery is advantage on a hero's first restoration check; arenas use provisional control positions; the Claus suppression action and his containment routes are not modeled.
+
+### Astravex, the Hope Eater (M889)
+
+Four heroes at intended levels; Combined at three and five heroes in the last rows.
+
+| Level | Policy | Victory | Defeat | Death | Fights with a drop | Median rounds | Party HP lost | Won by restoration |
+|---|---|---|---|---|---|---|---|---|
+| 2 | Combat | 100.0% | 0.0% | 0.0% | 16% | 4 | 17% | 0% |
+| 2 | Restoration | 100.0% | 0.0% | 0.1% | 3% | 3 | 14% | 100% |
+| 2 | Restoration, mastery | 100.0% | 0.0% | 0.0% | 2% | 3 | 13% | 100% |
+| 2 | Combined | 100.0% | 0.0% | 0.0% | 0% | 5 | 12% | 58% |
+| 2 | Combined, mastery | 100.0% | 0.0% | 0.0% | 0% | 4 | 12% | 64% |
+| 3 | Combat | 100.0% | 0.0% | 0.0% | 0% | 3 | 9% | 0% |
+| 3 | Combined | 100.0% | 0.0% | 0.0% | 0% | 4 | 8% | 34% |
+| 3 | Combined, mastery | 100.0% | 0.0% | 0.0% | 0% | 4 | 8% | 39% |
+| 4 | Combat | 100.0% | 0.0% | 0.0% | 0% | 3 | 6% | 0% |
+| 4 | Combined | 100.0% | 0.0% | 0.0% | 0% | 4 | 6% | 34% |
+| 4 | Combined, mastery | 100.0% | 0.0% | 0.0% | 0% | 4 | 6% | 41% |
+| 5 | Combat | 100.0% | 0.0% | 0.0% | 1% | 3 | 11% | 0% |
+| 5 | Restoration | 100.0% | 0.0% | 0.0% | 0% | 3 | 10% | 100% |
+| 5 | Restoration, mastery | 100.0% | 0.0% | 0.0% | 0% | 3 | 9% | 100% |
+| 5 | Combined | 100.0% | 0.0% | 0.0% | 0% | 3 | 8% | 5% |
+| 5 | Combined, mastery | 100.0% | 0.0% | 0.0% | 0% | 3 | 8% | 5% |
+| 11 | Combat | 100.0% | 0.0% | 0.0% | 0% | 3 | 7% | 0% |
+| 11 | Combined | 100.0% | 0.0% | 0.0% | 0% | 3 | 7% | 3% |
+| 11 | Combined, mastery | 100.0% | 0.0% | 0.0% | 0% | 3 | 7% | 4% |
+| 17 | Combat | 100.0% | 0.0% | 0.0% | 0% | 4 | 10% | 0% |
+| 17 | Combined | 100.0% | 0.0% | 0.0% | 0% | 3 | 9% | 22% |
+| 17 | Combined, mastery | 100.0% | 0.0% | 0.0% | 0% | 3 | 9% | 23% |
+| 20 | Combat | 100.0% | 0.0% | 0.0% | 0% | 4 | 9% | 0% |
+| 20 | Restoration | 100.0% | 0.0% | 0.0% | 0% | 3 | 7% | 100% |
+| 20 | Restoration, mastery | 100.0% | 0.0% | 0.0% | 0% | 3 | 6% | 100% |
+| 20 | Combined | 100.0% | 0.0% | 0.0% | 0% | 4 | 7% | 24% |
+| 20 | Combined, mastery | 100.0% | 0.0% | 0.0% | 0% | 3 | 7% | 27% |
+| 2–20, 3 heroes | Combined | 100.0% or more | 0.0% or less | 0.0% or less | 0%–2% | 3–5 | 9%–18% | 0%–0% |
+| 2–20, 5 heroes | Combined | 100.0% or more | 0.0% or less | 0.0% or less | 0%–0% | 3–4 | 4%–9% | 0%–9% |
+
+### Vaeloria, the Silent Song (M890)
+
+Four heroes at intended levels; Combined at three and five heroes in the last rows.
+
+| Level | Policy | Victory | Defeat | Death | Fights with a drop | Median rounds | Party HP lost | Won by restoration |
+|---|---|---|---|---|---|---|---|---|
+| 2 | Combat | 100.0% | 0.0% | 0.4% | 19% | 4 | 14% | 0% |
+| 2 | Restoration | 100.0% | 0.0% | 1.1% | 14% | 4 | 14% | 100% |
+| 2 | Restoration, mastery | 100.0% | 0.0% | 0.4% | 13% | 4 | 13% | 100% |
+| 2 | Combined | 100.0% | 0.0% | 0.8% | 11% | 5 | 14% | 17% |
+| 2 | Combined, mastery | 100.0% | 0.0% | 0.2% | 8% | 5 | 14% | 18% |
+| 3 | Combat | 100.0% | 0.0% | 0.0% | 1% | 3 | 7% | 0% |
+| 3 | Combined | 100.0% | 0.0% | 0.0% | 0% | 5 | 12% | 2% |
+| 3 | Combined, mastery | 100.0% | 0.0% | 0.0% | 0% | 4 | 12% | 3% |
+| 4 | Combat | 100.0% | 0.0% | 0.0% | 0% | 3 | 5% | 0% |
+| 4 | Combined | 100.0% | 0.0% | 0.0% | 0% | 5 | 9% | 1% |
+| 4 | Combined, mastery | 100.0% | 0.0% | 0.0% | 0% | 4 | 9% | 2% |
+| 5 | Combat | 100.0% | 0.0% | 0.0% | 2% | 3 | 10% | 0% |
+| 5 | Restoration | 100.0% | 0.0% | 0.3% | 5% | 4 | 13% | 100% |
+| 5 | Restoration, mastery | 100.0% | 0.0% | 0.1% | 4% | 4 | 12% | 100% |
+| 5 | Combined | 100.0% | 0.0% | 0.2% | 2% | 3 | 12% | 0% |
+| 5 | Combined, mastery | 100.0% | 0.0% | 0.3% | 3% | 3 | 11% | 0% |
+| 11 | Combat | 100.0% | 0.0% | 0.0% | 0% | 3 | 7% | 0% |
+| 11 | Combined | 100.0% | 0.0% | 0.0% | 0% | 4 | 8% | 0% |
+| 11 | Combined, mastery | 100.0% | 0.0% | 0.0% | 0% | 4 | 8% | 0% |
+| 17 | Combat | 100.0% | 0.0% | 0.0% | 0% | 3 | 9% | 0% |
+| 17 | Combined | 100.0% | 0.0% | 0.0% | 0% | 4 | 11% | 0% |
+| 17 | Combined, mastery | 100.0% | 0.0% | 0.0% | 0% | 4 | 11% | 0% |
+| 20 | Combat | 100.0% | 0.0% | 0.0% | 0% | 4 | 8% | 0% |
+| 20 | Restoration | 100.0% | 0.0% | 0.0% | 0% | 4 | 12% | 100% |
+| 20 | Restoration, mastery | 100.0% | 0.0% | 0.0% | 0% | 4 | 12% | 100% |
+| 20 | Combined | 100.0% | 0.0% | 0.0% | 0% | 4 | 9% | 0% |
+| 20 | Combined, mastery | 100.0% | 0.0% | 0.0% | 0% | 4 | 9% | 0% |
+| 2–20, 3 heroes | Combined | 100.0% or more | 0.0% or less | 0.0% or less | 0%–4% | 3–5 | 9%–15% | 0%–0% |
+| 2–20, 5 heroes | Combined | 100.0% or more | 0.0% or less | 0.1% or less | 0%–6% | 3–4 | 5%–9% | 0%–0% |
+
+### Ignarok, the Black Hearth (M891)
+
+Four heroes at intended levels; Combined at three and five heroes in the last rows.
+
+| Level | Policy | Victory | Defeat | Death | Fights with a drop | Median rounds | Party HP lost | Won by restoration |
+|---|---|---|---|---|---|---|---|---|
+| 2 | Combat | 100.0% | 0.0% | 0.0% | 22% | 5 | 14% | 0% |
+| 2 | Restoration | 100.0% | 0.0% | 0.1% | 12% | 5 | 17% | 100% |
+| 2 | Restoration, mastery | 100.0% | 0.0% | 0.0% | 8% | 4 | 15% | 100% |
+| 2 | Combined | 100.0% | 0.0% | 0.3% | 3% | 6 | 16% | 21% |
+| 2 | Combined, mastery | 100.0% | 0.0% | 0.4% | 3% | 6 | 16% | 22% |
+| 3 | Combat | 100.0% | 0.0% | 0.0% | 2% | 4 | 9% | 0% |
+| 3 | Combined | 100.0% | 0.0% | 0.0% | 2% | 5 | 11% | 3% |
+| 3 | Combined, mastery | 100.0% | 0.0% | 0.0% | 2% | 5 | 11% | 3% |
+| 4 | Combat | 100.0% | 0.0% | 0.0% | 0% | 4 | 6% | 0% |
+| 4 | Combined | 100.0% | 0.0% | 0.0% | 0% | 5 | 9% | 2% |
+| 4 | Combined, mastery | 100.0% | 0.0% | 0.0% | 0% | 5 | 9% | 2% |
+| 5 | Combat | 100.0% | 0.0% | 0.1% | 1% | 4 | 11% | 0% |
+| 5 | Restoration | 100.0% | 0.0% | 0.6% | 7% | 5 | 13% | 100% |
+| 5 | Restoration, mastery | 100.0% | 0.0% | 0.6% | 5% | 4 | 13% | 100% |
+| 5 | Combined | 100.0% | 0.0% | 0.0% | 1% | 4 | 11% | 0% |
+| 5 | Combined, mastery | 100.0% | 0.0% | 0.0% | 1% | 4 | 11% | 0% |
+| 11 | Combat | 100.0% | 0.0% | 0.0% | 0% | 4 | 8% | 0% |
+| 11 | Combined | 100.0% | 0.0% | 0.0% | 0% | 4 | 8% | 0% |
+| 11 | Combined, mastery | 100.0% | 0.0% | 0.0% | 0% | 4 | 8% | 0% |
+| 17 | Combat | 100.0% | 0.0% | 0.0% | 0% | 4 | 12% | 0% |
+| 17 | Combined | 100.0% | 0.0% | 0.0% | 0% | 4 | 11% | 0% |
+| 17 | Combined, mastery | 100.0% | 0.0% | 0.0% | 0% | 4 | 11% | 0% |
+| 20 | Combat | 100.0% | 0.0% | 0.0% | 0% | 4 | 10% | 0% |
+| 20 | Restoration | 100.0% | 0.0% | 0.0% | 0% | 4 | 10% | 100% |
+| 20 | Restoration, mastery | 100.0% | 0.0% | 0.0% | 0% | 4 | 10% | 100% |
+| 20 | Combined | 100.0% | 0.0% | 0.0% | 0% | 4 | 9% | 0% |
+| 20 | Combined, mastery | 100.0% | 0.0% | 0.0% | 0% | 4 | 9% | 0% |
+| 2–20, 3 heroes | Combined | 100.0% or more | 0.0% or less | 0.0% or less | 0%–3% | 4–6 | 9%–13% | 0%–0% |
+| 2–20, 5 heroes | Combined | 100.0% or more | 0.0% or less | 0.1% or less | 0%–1% | 3–4 | 6%–10% | 0%–0% |
+
+### Gildrath, the Hoarder (M892)
+
+Four heroes at intended levels; Combined at three and five heroes in the last rows.
+
+| Level | Policy | Victory | Defeat | Death | Fights with a drop | Median rounds | Party HP lost | Won by restoration |
+|---|---|---|---|---|---|---|---|---|
+| 2 | Combat | 100.0% | 0.0% | 1.4% | 54% | 5 | 16% | 0% |
+| 2 | Restoration | 100.0% | 0.0% | 1.3% | 22% | 5 | 17% | 100% |
+| 2 | Restoration, mastery | 100.0% | 0.0% | 0.8% | 20% | 4 | 16% | 100% |
+| 2 | Combined | 100.0% | 0.0% | 0.0% | 12% | 5 | 19% | 13% |
+| 2 | Combined, mastery | 100.0% | 0.0% | 0.1% | 11% | 5 | 19% | 11% |
+| 3 | Combat | 100.0% | 0.0% | 0.2% | 13% | 4 | 12% | 0% |
+| 3 | Combined | 100.0% | 0.0% | 0.0% | 1% | 5 | 14% | 4% |
+| 3 | Combined, mastery | 100.0% | 0.0% | 0.0% | 1% | 5 | 13% | 5% |
+| 4 | Combat | 100.0% | 0.0% | 0.0% | 2% | 4 | 9% | 0% |
+| 4 | Combined | 100.0% | 0.0% | 0.0% | 0% | 5 | 11% | 3% |
+| 4 | Combined, mastery | 100.0% | 0.0% | 0.0% | 0% | 5 | 11% | 3% |
+| 5 | Combat | 100.0% | 0.0% | 0.2% | 12% | 4 | 14% | 0% |
+| 5 | Restoration | 100.0% | 0.0% | 0.5% | 12% | 5 | 16% | 100% |
+| 5 | Restoration, mastery | 100.0% | 0.0% | 0.1% | 9% | 4 | 15% | 100% |
+| 5 | Combined | 100.0% | 0.0% | 0.2% | 6% | 4 | 15% | 0% |
+| 5 | Combined, mastery | 100.0% | 0.0% | 0.0% | 5% | 4 | 15% | 0% |
+| 11 | Combat | 100.0% | 0.0% | 0.0% | 0% | 4 | 11% | 0% |
+| 11 | Combined | 100.0% | 0.0% | 0.0% | 0% | 4 | 11% | 0% |
+| 11 | Combined, mastery | 100.0% | 0.0% | 0.0% | 0% | 4 | 11% | 0% |
+| 17 | Combat | 100.0% | 0.0% | 0.0% | 6% | 4 | 16% | 0% |
+| 17 | Combined | 100.0% | 0.0% | 0.0% | 0% | 4 | 14% | 0% |
+| 17 | Combined, mastery | 100.0% | 0.0% | 0.0% | 0% | 4 | 14% | 0% |
+| 20 | Combat | 100.0% | 0.0% | 0.0% | 2% | 4 | 14% | 0% |
+| 20 | Restoration | 100.0% | 0.0% | 0.0% | 1% | 4 | 14% | 100% |
+| 20 | Restoration, mastery | 100.0% | 0.0% | 0.0% | 0% | 4 | 13% | 100% |
+| 20 | Combined | 100.0% | 0.0% | 0.0% | 0% | 4 | 13% | 0% |
+| 20 | Combined, mastery | 100.0% | 0.0% | 0.0% | 0% | 4 | 12% | 0% |
+| 2–20, 3 heroes | Combined | 100.0% or more | 0.0% or less | 0.0% or less | 0%–15% | 4–6 | 11%–19% | 0%–0% |
+| 2–20, 5 heroes | Combined | 100.0% or more | 0.0% or less | 0.2% or less | 0%–6% | 3–4 | 7%–13% | 0%–0% |
+
+### Crysalith, the Heartless (M893)
+
+Four heroes at intended levels; Combined at three and five heroes in the last rows.
+
+| Level | Policy | Victory | Defeat | Death | Fights with a drop | Median rounds | Party HP lost | Won by restoration |
+|---|---|---|---|---|---|---|---|---|
+| 2 | Combat | 100.0% | 0.0% | 0.3% | 43% | 4 | 16% | 0% |
+| 2 | Restoration | 100.0% | 0.0% | 1.1% | 24% | 4 | 19% | 100% |
+| 2 | Restoration, mastery | 100.0% | 0.0% | 1.4% | 24% | 4 | 18% | 100% |
+| 2 | Combined | 100.0% | 0.0% | 0.0% | 17% | 5 | 20% | 10% |
+| 2 | Combined, mastery | 100.0% | 0.0% | 0.0% | 16% | 5 | 20% | 10% |
+| 3 | Combat | 100.0% | 0.0% | 0.0% | 2% | 4 | 8% | 0% |
+| 3 | Combined | 100.0% | 0.0% | 0.1% | 1% | 5 | 13% | 3% |
+| 3 | Combined, mastery | 100.0% | 0.0% | 0.2% | 1% | 5 | 13% | 3% |
+| 4 | Combat | 100.0% | 0.0% | 0.0% | 0% | 3 | 6% | 0% |
+| 4 | Combined | 100.0% | 0.0% | 0.0% | 0% | 5 | 10% | 2% |
+| 4 | Combined, mastery | 100.0% | 0.0% | 0.0% | 0% | 5 | 10% | 3% |
+| 5 | Combat | 100.0% | 0.0% | 0.0% | 2% | 3 | 9% | 0% |
+| 5 | Restoration | 100.0% | 0.0% | 0.7% | 12% | 4 | 18% | 100% |
+| 5 | Restoration, mastery | 100.0% | 0.0% | 0.1% | 9% | 4 | 17% | 100% |
+| 5 | Combined | 100.0% | 0.0% | 0.0% | 2% | 4 | 13% | 0% |
+| 5 | Combined, mastery | 100.0% | 0.0% | 0.1% | 1% | 4 | 13% | 0% |
+| 11 | Combat | 100.0% | 0.0% | 0.0% | 0% | 3 | 8% | 0% |
+| 11 | Combined | 100.0% | 0.0% | 0.0% | 0% | 3 | 10% | 0% |
+| 11 | Combined, mastery | 100.0% | 0.0% | 0.0% | 0% | 3 | 10% | 0% |
+| 17 | Combat | 100.0% | 0.0% | 0.0% | 3% | 3 | 14% | 0% |
+| 17 | Combined | 100.0% | 0.0% | 0.1% | 2% | 4 | 15% | 0% |
+| 17 | Combined, mastery | 100.0% | 0.0% | 0.0% | 1% | 4 | 15% | 0% |
+| 20 | Combat | 100.0% | 0.0% | 0.0% | 0% | 4 | 13% | 0% |
+| 20 | Restoration | 100.0% | 0.0% | 0.0% | 2% | 4 | 16% | 100% |
+| 20 | Restoration, mastery | 100.0% | 0.0% | 0.0% | 2% | 4 | 15% | 100% |
+| 20 | Combined | 100.0% | 0.0% | 0.0% | 0% | 4 | 13% | 0% |
+| 20 | Combined, mastery | 100.0% | 0.0% | 0.0% | 0% | 4 | 13% | 0% |
+| 2–20, 3 heroes | Combined | 100.0% or more | 0.0% or less | 0.0% or less | 0%–19% | 3–6 | 9%–20% | 0%–0% |
+| 2–20, 5 heroes | Combined | 100.0% or more | 0.0% or less | 0.0% or less | 0%–9% | 3–4 | 6%–13% | 0%–0% |
+
+### Morvanna (M894)
+
+Four heroes at intended levels; Combined at three and five heroes in the last rows.
+
+| Level | Policy | Victory | Defeat | Death | Fights with a drop | Median rounds | Party HP lost | Won by restoration |
+|---|---|---|---|---|---|---|---|---|
+| 5 | Combat | 100.0% | 0.0% | 0.1% | 14% | 4 | 14% | 0% |
+| 5 | Restoration | 100.0% | 0.0% | 1.0% | 19% | 5 | 17% | 100% |
+| 5 | Restoration, mastery | 100.0% | 0.0% | 1.2% | 15% | 5 | 17% | 100% |
+| 5 | Combined | 100.0% | 0.0% | 0.0% | 8% | 4 | 15% | 0% |
+| 5 | Combined, mastery | 100.0% | 0.0% | 0.1% | 7% | 4 | 15% | 0% |
+| 7 | Combat | 100.0% | 0.0% | 0.0% | 2% | 4 | 12% | 0% |
+| 7 | Combined | 100.0% | 0.0% | 0.0% | 0% | 4 | 11% | 0% |
+| 7 | Combined, mastery | 100.0% | 0.0% | 0.0% | 0% | 4 | 11% | 0% |
+| 9 | Combat | 100.0% | 0.0% | 0.0% | 0% | 4 | 10% | 0% |
+| 9 | Combined | 100.0% | 0.0% | 0.0% | 0% | 4 | 12% | 0% |
+| 9 | Combined, mastery | 100.0% | 0.0% | 0.0% | 0% | 4 | 12% | 0% |
+| 10 | Combat | 100.0% | 0.0% | 0.0% | 0% | 4 | 10% | 0% |
+| 10 | Combined | 100.0% | 0.0% | 0.0% | 0% | 5 | 11% | 0% |
+| 10 | Combined, mastery | 100.0% | 0.0% | 0.0% | 0% | 4 | 11% | 1% |
+| 14 | Combat | 100.0% | 0.0% | 0.0% | 0% | 4 | 9% | 0% |
+| 14 | Combined | 100.0% | 0.0% | 0.0% | 0% | 4 | 10% | 0% |
+| 14 | Combined, mastery | 100.0% | 0.0% | 0.0% | 0% | 4 | 10% | 0% |
+| 17 | Combat | 100.0% | 0.0% | 0.0% | 2% | 3 | 13% | 0% |
+| 17 | Combined | 100.0% | 0.0% | 0.0% | 2% | 4 | 15% | 0% |
+| 17 | Combined, mastery | 100.0% | 0.0% | 0.0% | 1% | 4 | 15% | 0% |
+| 20 | Combat | 100.0% | 0.0% | 0.0% | 1% | 4 | 12% | 0% |
+| 20 | Restoration | 100.0% | 0.0% | 0.2% | 8% | 5 | 16% | 100% |
+| 20 | Restoration, mastery | 100.0% | 0.0% | 0.0% | 8% | 5 | 16% | 100% |
+| 20 | Combined | 100.0% | 0.0% | 0.1% | 0% | 4 | 13% | 0% |
+| 20 | Combined, mastery | 100.0% | 0.0% | 0.0% | 0% | 4 | 13% | 0% |
+| 5–20, 3 heroes | Combined | 100.0% or more | 0.0% or less | 0.1% or less | 0%–7% | 4–5 | 12%–19% | 0%–0% |
+| 5–20, 5 heroes | Combined | 100.0% or more | 0.0% or less | 0.0% or less | 0%–2% | 3–4 | 6%–9% | 0%–0% |
+
+### The Forsaken Claus (M895)
+
+Four heroes at intended levels; Combined at three and five heroes in the last rows.
+
+| Level | Policy | Victory | Defeat | Death | Fights with a drop | Median rounds | Party HP lost | Won by restoration |
+|---|---|---|---|---|---|---|---|---|
+| 6 | Combat | 100.0% | 0.0% | 0.2% | 10% | 5 | 16% | 0% |
+| 6 | Restoration | 100.0% | 0.0% | 0.4% | 7% | 5 | 12% | 100% |
+| 6 | Restoration, mastery | 100.0% | 0.0% | 0.2% | 5% | 5 | 10% | 100% |
+| 6 | Combined | 100.0% | 0.0% | 0.0% | 2% | 5 | 13% | 0% |
+| 6 | Combined, mastery | 100.0% | 0.0% | 0.0% | 1% | 5 | 13% | 0% |
+| 8 | Combat | 100.0% | 0.0% | 0.0% | 0% | 5 | 12% | 0% |
+| 8 | Combined | 100.0% | 0.0% | 0.0% | 0% | 5 | 12% | 0% |
+| 8 | Combined, mastery | 100.0% | 0.0% | 0.0% | 0% | 5 | 12% | 0% |
+| 10 | Combat | 100.0% | 0.0% | 0.0% | 0% | 5 | 12% | 0% |
+| 10 | Combined | 100.0% | 0.0% | 0.0% | 0% | 5 | 11% | 0% |
+| 10 | Combined, mastery | 100.0% | 0.0% | 0.0% | 0% | 5 | 11% | 0% |
+| 11 | Combat | 100.0% | 0.0% | 0.0% | 0% | 4 | 13% | 0% |
+| 11 | Combined | 100.0% | 0.0% | 0.0% | 0% | 5 | 12% | 0% |
+| 11 | Combined, mastery | 100.0% | 0.0% | 0.0% | 0% | 5 | 12% | 0% |
+| 15 | Combat | 100.0% | 0.0% | 0.0% | 0% | 5 | 11% | 0% |
+| 15 | Combined | 100.0% | 0.0% | 0.0% | 0% | 5 | 11% | 0% |
+| 15 | Combined, mastery | 100.0% | 0.0% | 0.0% | 0% | 5 | 11% | 0% |
+| 18 | Combat | 100.0% | 0.0% | 0.2% | 28% | 5 | 20% | 0% |
+| 18 | Combined | 100.0% | 0.0% | 0.0% | 1% | 5 | 18% | 0% |
+| 18 | Combined, mastery | 100.0% | 0.0% | 0.0% | 1% | 5 | 18% | 0% |
+| 20 | Combat | 100.0% | 0.0% | 0.0% | 16% | 5 | 19% | 0% |
+| 20 | Restoration | 100.0% | 0.0% | 0.0% | 3% | 5 | 12% | 100% |
+| 20 | Restoration, mastery | 100.0% | 0.0% | 0.0% | 3% | 5 | 11% | 100% |
+| 20 | Combined | 100.0% | 0.0% | 0.0% | 0% | 5 | 16% | 0% |
+| 20 | Combined, mastery | 100.0% | 0.0% | 0.0% | 0% | 5 | 15% | 0% |
+| 6–20, 3 heroes | Combined | 100.0% or more | 0.0% or less | 0.0% or less | 0%–2% | 5–5 | 14%–22% | 0%–0% |
+| 6–20, 5 heroes | Combined | 100.0% or more | 0.0% or less | 0.0% or less | 0%–0% | 3–4 | 6%–11% | 0%–0% |
+
+### Stress tests
+
+Level 1 is below every preset's first meeting (first guardian 2, Morvanna 5, the Claus 6): off-progression stress tests, recorded for scaling completeness.
+
+| Boss | Heroes | Policy | Victory | Defeat | Death |
+|---|---|---|---|---|---|
+| Vaeloria | 3 | Restoration | 99.6% | 0.4% | 8.2% |
+| Vaeloria | 4 | Restoration | 99.9% | 0.1% | 5.2% |
+| Ignarok | 3 | Restoration | 99.7% | 0.3% | 8.7% |
+| Gildrath | 3 | Restoration | 99.5% | 0.5% | 5.0% |
+| Gildrath | 4 | Restoration | 100.0% | 0.0% | 5.8% |
+| Crysalith | 3 | Restoration | 98.2% | 1.8% | 10.6% |
+| Crysalith | 3 | Combined | 99.5% | 0.5% | 2.6% |
+| Crysalith | 4 | Restoration | 99.5% | 0.5% | 6.2% |
+| Crysalith | 5 | Restoration | 99.9% | 0.1% | 5.8% |
+| Morvanna | 3 | Combat | 99.1% | 0.9% | 2.4% |
+| Morvanna | 3 | Restoration | 99.0% | 1.0% | 12.8% |
+| Morvanna | 3 | Combined | 98.9% | 1.1% | 2.5% |
+| Morvanna | 4 | Restoration | 100.0% | 0.0% | 9.9% |
+| Morvanna | 5 | Restoration | 100.0% | 0.0% | 9.5% |
+| Claus | 3 | Combat | 89.0% | 11.0% | 10.9% |
+| Claus | 3 | Restoration | 95.9% | 4.1% | 14.2% |
+| Claus | 3 | Combined | 98.7% | 1.3% | 5.8% |
+| Claus | 4 | Combat | 95.3% | 4.7% | 23.9% |
+| Claus | 4 | Restoration | 99.6% | 0.4% | 9.7% |
+| Claus | 4 | Combined | 99.4% | 0.6% | 5.6% |
+| Claus | 5 | Combat | 99.8% | 0.2% | 14.4% |
+| Claus | 5 | Restoration | 100.0% | 0.0% | 7.4% |
+
+Phase III starts (four heroes, Combined): every fight ends in 2 rounds with no defeat; the concentration finale is broken before it resolves in 58–95% of fights and hits at most 0.14 heroes per fight.
+
+M752, the Claus at 17–20 focusing the lowest-AC hero (combat only):
+
+| Level | Heroes | Victory | Death | Fights with a drop | Burst, 99th percentile |
+|---|---|---|---|---|---|
+| 17 | 3 | 100.0% | 0.6% | 43% | 91 |
+| 17 | 4 | 100.0% | 0.0% | 2% | 77 |
+| 17 | 5 | 100.0% | 0.0% | 1% | 78 |
+| 18 | 3 | 100.0% | 0.2% | 48% | 89 |
+| 18 | 4 | 100.0% | 0.0% | 1% | 80 |
+| 18 | 5 | 100.0% | 0.0% | 0% | 79 |
+| 19 | 3 | 100.0% | 0.0% | 40% | 88 |
+| 19 | 4 | 100.0% | 0.1% | 11% | 79 |
+| 19 | 5 | 100.0% | 0.0% | 2% | 77 |
+| 20 | 3 | 100.0% | 0.2% | 26% | 88 |
+| 20 | 4 | 100.0% | 0.0% | 8% | 79 |
+| 20 | 5 | 100.0% | 0.0% | 2% | 78 |
+
+### Summary
+
+- At intended levels no boss defeats a fresh full party under any policy except 0.1–0.5% at level 2 under restoration only; hero deaths are at most 1.4% and usually none, fights last a median 3–6 rounds and cost 6–21% of party HP. F017 evidence, not a new finding; corrections wait for M896.
+- Restoration works as a route on its own, and combined play wins by restoration in 0–58% of fights, falling with level as damage outpaces the fixed objective actions. Each route must stay a practical option; the comparison continues under F017.
+- The Claus keeps real concentrated pressure at 17–20 (a drop in 26–48% of three-hero fights, burst up to 91); no damage increase. M752 stays open for the Earth suppression, critical-hit attribution, Earth and Fire together and partial-HP checks.
+- Before Combat Validated status: real footprints, exact control effects, lane triggers, individual manuscript benefits, the Claus suppression and all six of his resolution routes (lethal, redemption, nonlethal containment, environmental containment, containment then redemption, retreat and re-entry with partial purification), persistence and rewards. Manual walkthroughs suffice where simulation adds little.

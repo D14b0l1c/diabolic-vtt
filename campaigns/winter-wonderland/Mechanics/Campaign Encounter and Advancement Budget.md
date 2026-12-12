@@ -121,6 +121,8 @@ Existing rules in [[Rest, Death and Defeat]]: short rest 1 hour, long rest 8 hou
 
 Regular-creature combat tests ([[Combat Validation Record]]) place nearly all risk at level 1, chiefly downed heroes failing death saving throws, massive damage at low hit points and party action economy. Stabilizing and putting out marks cut deaths by 22–79% at a cost in tempo. Resolved by placement and rescue guidance in the [[DM Guide]] and each district scaling note; level 1 survival, massive damage, rescue access and cumulative attrition stay as M896 regression measurements.
 
+Guardian and boss level 1 profiles (M889–M895) exist for scaling completeness, custom campaigns and stress testing, not as introductory encounters: the presets meet the first guardian at level 2 or higher, Morvanna at 5 or higher and the Forsaken Claus at 6 or higher, and the first milestone comes before the first guardian.
+
 ## Findings
 
 - **F017** (open): calculated difficulty sits well below the campaign threat labels; combat tests decide.
