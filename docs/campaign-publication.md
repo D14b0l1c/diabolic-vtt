@@ -21,6 +21,10 @@ The scrub file lists the words that must never appear in the export (real names,
    - Links inside `--out` (symbolic links, Windows junctions) are never followed: a link where the export has a file or folder, or one the export does not have, is removed as a link, and what it points to is not touched. Nothing outside `--out` is ever written or deleted. An `--out` that is itself a link or a file is refused before anything is built.
    - If a write fails part-way (a file locked by another program, a full disk), the export stops with exit code 1, prints `EXPORT INCOMPLETE`, and lists the files it had already written and removed. `--out` then holds part of the new export; run the same export again to complete it (files already written are unchanged the second time and are skipped).
 
+## Master vault layout
+
+The public repository root is the Diabolic VTT master Obsidian vault. The two campaign directories remain independent packs under `campaigns/`. The built-in exporter still supports the legacy private vault layout documented below and generates a standalone campaign export; it is not the master-vault setup command. For a private master vault, use an explicit publication profile that reads campaign-local `Templates/` (`from: "campaign"` or omitted), does not generate nested Obsidian settings, and includes the appropriate campaign folders. Do not export into the source campaign directory. See [the master vault home](../00%20Diabolic%20VTT%20Home.md).
+
 ## Publication profile
 
 Without `--profile` the built-in profile for the Halloween Haunted Mansion is used. It expects the vault's folder layout and exports it into the same places:

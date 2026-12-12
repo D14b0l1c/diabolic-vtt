@@ -1,0 +1,15 @@
+{
+  "attachmentFolderPath": "./images",
+  "newFileLocation": "current",
+  "alwaysUpdateLinks": true,
+  "showUnsupportedFiles": false,
+  "newLinkFormat": "relative",
+  "useMarkdownLinks": false,
+  "userIgnoreFilters": [
+    "app/",
+    "tools/",
+    ".github/",
+    "books/",
+    "local-content/"
+  ]
+}

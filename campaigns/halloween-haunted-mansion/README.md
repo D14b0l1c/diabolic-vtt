@@ -11,7 +11,7 @@ audience: public
 
 ![Halloween Haunted Mansion](Handouts/Mansion%20Cover.webp)
 
-A D&D 5E (2014) horror campaign for starting levels 1–4, with up to five milestone levels. DMs can open this folder as an Obsidian vault and start at [00 Campaign Home](00%20Campaign%20Home.md).
+A D&D 5E (2014) horror campaign for starting levels 1–4, with up to five milestone levels. DMs can open the repository root as the Diabolic VTT Obsidian vault and start at [00 Campaign Home](00%20Campaign%20Home.md).
 
 - Players: [Player's Guide](Player%20Guide/Player%27s%20Guide.md) (share this document only).
 - DM: [Dungeon Master's Guide](DM%20Secrets/Dungeon%20Master's%20Guide.md)
