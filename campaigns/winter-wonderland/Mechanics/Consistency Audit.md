@@ -327,14 +327,16 @@ The Monsters group closes only when: 22 profiles reviewed; 22 signature packages
 
 - **M871 MON-20** (owner-approved planning recommendation 2026-12-12). Crysalith passes M808 and M816 with the F002 strike damage as Profile B: DPR 7.5 / 9.67 / 21 / 33.5 / 61.5 (L1–2 / 3–4 / 5–10 / 11–16 / 17–20), attack bonus governs, two saves give no AC bonus, cold immunity and psychic resistance no multiplier; 60 variants Calculated in [[Crysalith, the Heartless]]. No changes, no finding. The Water package and all five guardians are closed for source review and CR.
 
+- **M872 MON-21** (owner-approved planning recommendation 2026-12-12). The Forsaken Claus passes M808 and M816 with the F003 and M750 Chain Strike damage: strikes every round, DPR 8.5 / 21 / 33.5 / 63.5, attack bonus governs, +2 AC for three saves, no multiplier for the five non-physical resistances (judged for him, to be checked in combat tests); 60 variants Calculated in [[The Forsaken Claus - Stat Block]]. No changes, no finding.
+
 ### Status
 
 | Work package | Decisions | Status |
 |---|---|---|
-| A — Scope and authority | M804–M808 | Approved; validation records 20 / 22 |
+| A — Scope and authority | M804–M808 | Approved; validation records 21 / 22 |
 | B — Creature and reward review | M809–M818 | In progress: Spirit 4 / 4 (source review and CR closed; combat tests in Package G); Air 4 / 4 (source review and CR closed); Fire 4 / 4 (source review and CR closed); Earth 4 / 4 (source review and CR closed); Water 4 / 4 (source review and CR closed) |
 | C — CR method | M819–M829 | Approved |
-| D — CR calculation | M830–M836 | In progress: 600 / 720 Calculated |
+| D — CR calculation | M830–M836 | In progress: 660 / 720 Calculated |
 | E — Destroy Undead | M837–M840 | Approved; waits on D |
 | F — Encounter difficulty | M841–M844 | Approved; waits on D |
 | G — Combat tests | M845–M849 | Approved; not started |
