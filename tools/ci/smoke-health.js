@@ -2,8 +2,9 @@
 // Startup smoke test: wait until a Diabolic VTT server answers GET /api/health with 200 and {"ok":true},
 // then check GET /api/version. Exits 0 when healthy, 1 when not healthy before the timeout, 2 on bad usage.
 //
-//   node tools/ci/smoke-health.js --url http://127.0.0.1:38080 [--timeout 60] [--expect-version 0.5.0]
-//       polls a server that is already starting (for example a throwaway container)
+//   node tools/ci/smoke-health.js --url http://127.0.0.1:38080 [--timeout 60] [--expect-version 0.5.0] [--expect-build <commit>]
+//       polls a server that is already starting (for example a throwaway container); --expect-build: /api/version must
+//       report this commit (or build id) as its build, so the result names the commit it was built from
 //   node tools/ci/smoke-health.js --server [--timeout 60]
 //       starts app/server.js itself on a free port with a temporary data folder, checks it, stops it and
 //       deletes the folder: the same check without Docker
@@ -17,13 +18,14 @@ const os = require("node:os");
 const path = require("node:path");
 
 function parseArgs(argv) {
-  const opts = { url: "", server: false, timeoutS: 60, expectVersion: "" };
+  const opts = { url: "", server: false, timeoutS: 60, expectVersion: "", expectBuild: "" };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === "--server") opts.server = true;
     else if (a === "--url") opts.url = String(argv[++i] || "");
     else if (a === "--timeout") opts.timeoutS = Number(argv[++i]);
     else if (a === "--expect-version") opts.expectVersion = String(argv[++i] || "");
+    else if (a === "--expect-build") { opts.expectBuild = String(argv[++i] || ""); if (!opts.expectBuild) throw new Error("--expect-build needs a commit"); }
     else throw new Error(`unknown argument: ${a}`);
   }
   if (opts.server === Boolean(opts.url)) throw new Error("give exactly one of --url <base> or --server");
@@ -67,6 +69,10 @@ async function check(base, opts, isAlive) {
   }
   if (opts.expectVersion && body.version !== opts.expectVersion) {
     console.error(`FAIL version: reports ${body.version}, expected ${opts.expectVersion}`);
+    return false;
+  }
+  if (opts.expectBuild && body.build !== opts.expectBuild) {
+    console.error(`FAIL build: reports ${JSON.stringify(body.build ?? null)}, expected ${opts.expectBuild}`);
     return false;
   }
   console.log(`ok   version: ${JSON.stringify(body)}`);

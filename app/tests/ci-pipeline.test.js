@@ -16,6 +16,8 @@ const RELEASE = path.join(ROOT, "tools", "ci", "release-check.js");
 const WORKFLOWS = path.join(ROOT, ".github", "workflows");
 const { releaseChecks, SEMVER } = require(RELEASE);
 const { parseArgs } = require(SMOKE);
+const GATE = path.join(ROOT, "tools", "ci", "assurance-gate.js");
+const { parseFindings, scanSuites, gate } = require(GATE);
 
 const readText = file => fs.readFileSync(file, "utf8").replace(/\r\n/g, "\n"); // a Windows checkout may have CRLF
 
@@ -50,6 +52,8 @@ test("smoke test usage errors exit 2", async () => {
   assert.throws(() => parseArgs(["--server", "--url", "http://x"]), /exactly one of/);
   assert.throws(() => parseArgs(["--server", "--timeout", "0"]), /positive/);
   assert.throws(() => parseArgs(["--bogus"]), /unknown argument/);
+  assert.throws(() => parseArgs(["--server", "--expect-build"]), /needs a commit/);
+  assert.equal(parseArgs(["--server", "--expect-build", "abc123def456"]).expectBuild, "abc123def456");
   assert.equal((await run(SMOKE, [])).code, 2);
 });
 
@@ -102,6 +106,7 @@ test("every workflow is read-only and cannot push, tag or publish", { skip }, ()
     assert.doesNotMatch(text, /secrets\./, `${f}: uses no secrets`);
     assert.doesNotMatch(text, /pull_request_target/, `${f}: never runs fork code with the base repository's rights`);
     assert.doesNotMatch(text, /\b(git push|git tag|docker push|docker login|gh release|npm publish)\b/, `${f}: pushes, tags or publishes nothing`);
+    assert.doesNotMatch(text, /\b(docker compose up|docker-compose up|kubectl|helm |ssh |scp |rsync )/, `${f}: deploys nothing`);
     assert.doesNotMatch(text, /softprops\/action-gh-release|docker\/build-push-action|docker\/login-action/, `${f}: no publishing actions`);
     const checkouts = (text.match(/uses: actions\/checkout@/g) || []).length;
     const noCreds = (text.match(/persist-credentials: false/g) || []).length;
@@ -129,13 +134,32 @@ test("workflows call only scripts that exist, and CI runs the documented local c
   assert.match(ci, /run: node --test app\/tests\/\*\.test\.js$/m);
   assert.match(ci, /run: python -I -m unittest discover -s tools\/tests -v$/m);
   assert.match(ci, /docker build .* app$/m);
-  assert.match(ci, /node-version: "26"\n {6}- name: Build the image/, "the container job uses the image's Node line");
-  assert.match(ci, /tools\/ci\/smoke-health\.js --url /);
+  assert.match(ci, /node-version: "26"\n {6}- name: Name the commit\n.*\n {6}- name: Build the image/, "the container job uses the image's Node line");
+  assert.match(ci, /tools\/ci\/smoke-health\.js --url .* --expect-build "\$\{GITHUB_SHA::12\}"$/m, "the container reports the commit it was built from");
+  // the assurance jobs: the security and performance suites one file at a time, the gate, campaign integrity, endurance
+  assert.match(ci, /run: node --test --test-concurrency=1 app\/tests\/security\/\*\.test\.js$/m);
+  assert.match(ci, /run: node --test --test-concurrency=1 app\/tests\/performance\/\*\.test\.js$/m);
+  assert.match(ci, /run: node tools\/ci\/assurance-gate\.js$/m);
+  assert.match(ci, /run: node --test app\/tests\/campaign-integrity\.test\.js .*app\/tests\/halloween-maps\.test\.js app\/tests\/halloween-game-concepts\.test\.js$/m);
+  assert.match(ci, /run: python -I tools\/validate_public\.py campaigns\/halloween-haunted-mansion$/m);
+  assert.match(ci, /run: python -I -m unittest discover -s tools\/tests -p test_export_public\.py -v$/m);
+  assert.match(ci, /^ {2}schedule:\n {4}- cron: /m);
+  const jobs = ci.split(/\n(?= {2}[\w-]+:\n)/).filter(j => /^ {2}[\w-]+:\n {4}name: /.test(j));
+  const job = id => jobs.find(j => j.startsWith("  " + id + ":\n")) || assert.fail("no job " + id);
+  for (const id of ["node-tests", "python-tools", "container", "security", "performance", "assurance-gate", "campaign-integrity"])
+    assert.doesNotMatch(job(id), /^ {4}if:/m, id + " runs on every event: required");
+  assert.match(job("endurance"), /^ {4}if: github\.event_name == 'schedule' \|\| github\.event_name == 'workflow_dispatch'$/m, "endurance only on the schedule or by hand");
+  assert.match(job("endurance"), /ENDURANCE_ACTIONS: "15000"/);
+  for (const j of jobs) if (/actions\/checkout@/.test(j) && !/^ {2}assurance-gate:/.test(j))
+    assert.match(j, /- name: Name the commit\n/, "every test job names the commit it tested: " + j.split("\n")[0]);
   assert.match(ci, /^ {2}pull_request:$/m);
   assert.match(ci, /^ {2}push:\n {4}branches: \[main\]$/m);
   const release = readText(path.join(WORKFLOWS, "release.yml"));
   assert.doesNotMatch(release, /^ {2}(push:\n {4}branches|pull_request|schedule)/m, "release runs only on a tag or by hand");
   assert.match(release, /tools\/ci\/release-check\.js/);
+  assert.match(release, /run: node tools\/ci\/assurance-gate\.js --release$/m, "open critical and high findings block a release");
+  assert.match(release, /needs: \[release-gate, ci, release-findings\]/);
+  assert.match(release, /--expect-version "\$VERSION" --expect-build "\$\{GITHUB_SHA::12\}"$/m);
 });
 
 test("dependabot watches the base image and the workflow actions, weekly and grouped", { skip: fs.existsSync(path.join(ROOT, ".github", "dependabot.yml")) ? false : "no .github/dependabot.yml" }, () => {
@@ -148,4 +172,47 @@ test("dependabot watches the base image and the workflow actions, weekly and gro
   // a new Node major is a reviewed upgrade, never an automatic one; patch, minor and digest updates still come
   assert.match(text, /package-ecosystem: docker\n(?: {4}.*\n)*? {4}ignore:\n {6}- dependency-name: node\n {8}update-types: \["version-update:semver-major"\]\n/);
   assert.doesNotMatch(text, /semver-(minor|patch)/);
+});
+
+test("assurance gate: open critical and high findings block a release; tests are never skipped; todos name open findings", () => {
+  const table = id => `# Plan\n\n## Findings\n\n| Id | Priority | Finding | Risk | Proposed fix |\n| --- | --- | --- | --- | --- |\n${id}\n\n## Next\n\n| Id | Priority | Finding | Risk | Proposed fix |\n| --- | --- | --- | --- | --- |\n| X9 | High | not a finding | x | x |\n`;
+  const rows = parseFindings(table("| P1 | Critical | a | b | Fixed in `abc` |\n| S2 | Medium | c | d | Answer 413 |\n| S9 | High | e | f | Not yet |"));
+  assert.deepEqual(rows.map(r => [r.id, r.priority, r.open]), [["P1", "critical", false], ["S2", "medium", true], ["S9", "high", true]]);
+  assert.throws(() => parseFindings("# no findings here"), /no "## Findings"/);
+
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "dvtt-gate-"));
+  try {
+    fs.mkdirSync(path.join(dir, "docs"));
+    fs.mkdirSync(path.join(dir, "app", "tests", "security"), { recursive: true });
+    const suite = text => fs.writeFileSync(path.join(dir, "app", "tests", "security", "a.test.js"), text);
+    fs.writeFileSync(path.join(dir, "docs", "system-acceptance-plan.md"), table("| S2 | Medium | c | d | Answer 413 |\n| P1 | Critical | a | b | Fixed |"));
+    suite('test("x", { todo: "finding S2 is open" }, () => {});\n');
+    assert.equal(gate(dir).ok, true);
+    assert.equal(gate(dir, { release: true }).ok, true, "only medium findings are open");
+    assert.deepEqual(gate(dir).todos, ["app/tests/security/a.test.js:1 (S2)"]);
+    const problems = text => { suite(text); return scanSuites(dir, rows).problems.join("\n"); };
+    assert.match(problems('test("x", { skip: true }, () => {});'), /skipped/);
+    assert.match(problems('test.skip("x", () => {});'), /skipped/);
+    assert.match(problems('test("x", { todo: true }, () => {});'), /must be a string/);
+    assert.match(problems('test("x", { todo: "later" }, () => {});'), /names no finding/);
+    assert.match(problems('test("x", { todo: "finding P1" }, () => {});'), /P1, which is fixed/);
+    assert.match(problems('test("x", { todo: "finding Q7" }, () => {});'), /Q7, which is not in the Findings table/);
+    fs.writeFileSync(path.join(dir, "docs", "system-acceptance-plan.md"), table("| S2 | Medium | c | d | Answer 413 |\n| S9 | High | e | f | Not yet |"));
+    suite("// nothing to skip\n");
+    assert.equal(gate(dir).ok, true, "a pull request is not blocked by an open high finding");
+    const r = gate(dir, { release: true });
+    assert.equal(r.ok, false, "a release is");
+    assert.deepEqual(r.blocking.map(f => f.id), ["S9"]);
+    assert.match(r.commit, /\S/, "the result names a commit");
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("assurance gate on this repository passes and names the commit", async () => {
+  const r = await run(GATE, []);
+  assert.equal(r.code, 0, r.stdout + r.stderr);
+  assert.match(r.stdout, /^Assurance gate \(pull request\) for commit \S+/);
+  assert.match(r.stdout, /GATE PASSED$/m);
+  assert.equal((await run(GATE, ["--bogus"])).code, 2);
 });
