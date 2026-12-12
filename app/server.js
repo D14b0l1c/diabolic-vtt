@@ -358,11 +358,13 @@ function clueTitles() {
   clueTitleCache = out; clueTitleTime = Date.now();
   return out;
 }
+// the encounter numbers of the fights running now (a crushed Trick is on the monsters of later encounters only)
+const runningEncounters = () => Object.values(state.init || {}).map(it => it && it.encounter);
 // c: the player's screen. Its own heroes' candy, absorbed powers and bottles come from the campaign ledger, never anyone else's.
 function playerCampaign(c) {
   const camp = state.campaign || {}, titles = clueTitles(), revealed = Array.isArray(camp.clues) ? camp.clues : [];
   const mine = c ? state.sheets.filter(sh => !sh.role && sh.owner === c.name && typeof sh.id === "string").map(sh => sh.id) : [];
-  const ledger = Array.isArray(camp.essenceLedger) || Array.isArray(camp.candyLog) || camp.finale || camp.fallen ? CampaignLedger.playerView(camp, mine) : {};
+  const ledger = Array.isArray(camp.essenceLedger) || Array.isArray(camp.candyLog) || camp.finale || camp.fallen ? CampaignLedger.playerView(camp, mine, { encounters: runningEncounters() }) : {};
   // the Essence cards a player may see: every awarded one with who has it, the visual effect once absorbed, and the buff only
   // for its own hero that absorbed it; the names of the heroes the cards and candy rolls speak of
   if (ledger.found && typeof essenceText === "function") {
@@ -481,6 +483,7 @@ if (!state.map) { const m = catalog().maps[0]; state.map = m ? m.url : null; }
 state.tokens.forEach(t => { if (!t.map) t.map = state.map; });
 state.sheets.forEach(s => { if (!s.room) s.room = state.map; });
 state.sheets.forEach(sh => { if (sh && !(sh.rev >= 1)) sh.rev = 1; }); // every stored sheet has a revision number (client/sheet-sync.js)
+if (state.campaign && typeof state.campaign === "object") CampaignLedger.migrate(state.campaign); // candy saved before it was held: already used
 // Older saved visits have no open flag; infer it from current hero occupancy once.
 for (const room of catalog().maps) {
   const visit = state.visits[room.name];
@@ -908,7 +911,7 @@ function playerExpedition() {
 function playerInit(it, seen) {
   const hid = o => !!o.hidden || (!!seen && !seen.has(o.tokenId));
   const cur = it.waiting ? null : it.order[it.turn], shown = it.order.filter(o => !hid(o));
-  const { order, turn, ...rest } = it;
+  const { order, turn, encounter, ...rest } = it; // encounter: the campaign ledger's count, the DM's
   return { ...rest, turn: it.waiting ? 0 : cur && !hid(cur) ? shown.indexOf(cur) : -1, ...(cur && hid(cur) ? { hiddenTurn: true } : {}),
     order: shown.map(o => ({ id: o.id, name: o.name, tokenId: o.tokenId, value: o.hero && !o.pending ? o.value : undefined, hero: o.hero, ...(o.pending ? { pending: true } : {}) })) };
 }
@@ -3099,7 +3102,7 @@ function act(a) {
       if (!dm || !validMap(a.map)) return;
       const entries = state.tokens.filter(t => t.map === a.map).map(t => initEntry(t));
       if (!entries.length) return;
-      state.init[a.map] = { round: 1, turn: 0, order: sortInit(entries) };
+      state.init[a.map] = { round: 1, turn: 0, order: sortInit(entries), ...(typeof CampaignLedger !== "undefined" ? { encounter: CampaignLedger.encounterBegins(state.campaign) } : {}) };
       (state.fought = state.fought || {})[a.map] = true;
       if (typeof effectsNewFight === "function") effectsNewFight(a.map);
       initAnnounce(entries); break;
@@ -3111,7 +3114,7 @@ function act(a) {
       const entries = state.tokens.filter(t => t.map === a.map).map(t => initEntry(t, true));
       if (!entries.length) return;
       const waiting = entries.filter(e => e.pending);
-      state.init[a.map] = { round: 1, turn: 0, order: sortInit(entries), ...(waiting.length ? { waiting: true } : {}) };
+      state.init[a.map] = { round: 1, turn: 0, order: sortInit(entries), ...(waiting.length ? { waiting: true } : {}), ...(typeof CampaignLedger !== "undefined" ? { encounter: CampaignLedger.encounterBegins(state.campaign) } : {}) };
       (state.fought = state.fought || {})[a.map] = true;
       if (typeof effectsNewFight === "function") effectsNewFight(a.map);
       initAnnounce(entries.filter(e => !e.pending));
@@ -3313,7 +3316,37 @@ function act(a) {
       const d4 = discovery ? null : given(a.d4) ?? d(4), d20 = given(a.d20) ?? d(20), d6 = given(a.d6) ?? d(6);
       const r = CampaignLedger.candyRoll(state.campaign, { heroId: a.heroId, d4, d20, d6, source: discovery ? "discovery" : a.source }, { id: crypto.randomUUID(), at: Date.now(), heroes: ledgerHeroes(), table });
       const sh = state.sheets.find(x => x.id === r.heroId);
-      chat({ sys: true, text: `🍬 ${sh.name}: ${r.d4 ? "d4 " + r.d4 + ", " : ""}d20 ${r.d20}${r.d6 ? ", d6 " + r.d6 : ""} → ${r.name}${r.kind === "trick" ? " (on every monster from now on)" : ""}.` });
+      chat({ sys: true, text: `🍬 ${sh.name}: ${r.d4 ? "d4 " + r.d4 + ", " : ""}d20 ${r.d20}${r.d6 ? ", d6 " + r.d6 : ""} → ${r.name}${r.kind === "trick" ? " (held: crush it to curse the monsters of later encounters)" : r.restore ? " (held: feed it to a hero at 0 hit points)" : " (held: eat it, or hand it to a hero within 5 ft)"}.` });
+      break;
+    }
+    // ----- held candy (engine/campaign-ledger.js useCandy, giveCandy, feedRestoration). A player acts only for its own hero
+    // (the one it owns or plays on this screen); the DM for anyone. In a fight the hero's room has a running tracker.
+    // candyUse { heroId, id }: crush a Trick (bonus action in combat, free outside it) or eat a Treat (the same)
+    // candyGive { heroId, id, to }: hand a held candy to a hero within 5 ft (free object interaction)
+    // candyFeed { heroId, id, to }: Candy of Restoration fed to a hero at 0 hit points within 5 ft (an action in combat)
+    case "candyUse": case "candyGive": case "candyFeed": {
+      const sh = state.sheets.find(x => x.id === a.heroId && !x.role);
+      if (!sh) throw Error("Pick one of the heroes.");
+      if (!dm && sh.owner !== who && doorHero(clientsForDoor(a.connection, who) || {}) !== sh) throw refusal(403, "NOT_YOUR_CHARACTER", "You can only use or give your own hero's candy.");
+      if (!dm && Number.isFinite(sh.hpMax) && Number(sh.hp) <= 0) throw Error(`${sh.name} is at 0 hit points and cannot act.`);
+      const heroes = ledgerHeroes(), at = Date.now(), c = state.campaign, inFight = !!state.init[sh.room || state.map];
+      const other = a.type === "candyUse" ? null : state.sheets.find(x => x.id === a.to && !x.role);
+      if (a.type !== "candyUse" && !other) throw Error(a.type === "candyFeed" ? "Pick the downed hero." : "Pick the hero who takes it.");
+      if (other && !dm && withinFive(sheetToken(sh), sheetToken(other)) === false) throw Error(`${other.name} is not within 5 feet of ${sh.name}.`);
+      if (a.type === "candyUse") {
+        const r = CampaignLedger.useCandy(c, a.id, { heroId: sh.id }, { at, heroes });
+        chat({ sys: true, text: r.kind === "trick"
+          ? `🎃 ${sh.name} crushes ${r.name}${inFight ? " (bonus action)" : ""}: enchanted dust sinks into the mansion. ${inFight ? "It curses the monsters of later encounters, not this one." : "It curses the monsters of every later encounter."}`
+          : `🍬 ${sh.name} eats ${r.name}${inFight ? " (bonus action)" : ""}${require("./client/card-reveal.js").effect(r) ? ": " + require("./client/card-reveal.js").effect(r) : ""}.` });
+      } else if (a.type === "candyGive") {
+        const r = CampaignLedger.giveCandy(c, a.id, { heroId: sh.id, to: other.id }, { heroes, dm });
+        chat({ sys: true, text: `🍬 ${sh.name} gives ${r.name} to ${other.name}.` });
+      } else {
+        if (!(Number.isFinite(other.hpMax) && Number(other.hp) <= 0)) throw Error(`${other.name} is not at 0 hit points: Candy of Restoration works only on a downed hero.`);
+        const r = CampaignLedger.feedRestoration(c, a.id, { heroId: sh.id, to: other.id }, { at, heroes });
+        other.hp = other.hpMax; other.death = { s: 0, f: 0 }; other.rev = (other.rev || 0) + 1;
+        chat({ sys: true, text: `✨ ${sh.name} feeds ${r.name} to ${other.name}${inFight ? " (action)" : ""}: ${other.name} is back to full hit points.` });
+      }
       break;
     }
     // heroFell { heroId }: the DM confirms a hero's death · heroRevive { heroId, bottleId? }: brought back, at half hit points
@@ -3321,7 +3354,7 @@ function act(a) {
       if (!dm) return;
       const lost = CampaignLedger.fall(state.campaign, a.heroId, { at: Date.now(), heroes: ledgerHeroes(), id: crypto.randomUUID() });
       const sh = state.sheets.find(x => x.id === a.heroId);
-      chat({ sys: true, secret: true, text: `🔒 ${sh.name} is dead: ${lost.candy} ${lost.candy === 1 ? "Treat" : "Treats"} and ${lost.powers.length ? "the absorbed " + lost.powers.join(", ") : "no absorbed power"} lost. Bottles stay with the party; hand on the ones ${sh.name} carried.` });
+      chat({ sys: true, secret: true, text: `🔒 ${sh.name} is dead: ${lost.candy} eaten ${lost.candy === 1 ? "Treat" : "Treats"} and ${lost.powers.length ? "the absorbed " + lost.powers.join(", ") : "no absorbed power"} lost. Bottles stay with the party; hand on the ones ${sh.name} carried${lost.held ? `, and the ${lost.held} held ${lost.held === 1 ? "candy" : "candies"} (Give in the tracker)` : ""}.` });
       break;
     }
     case "heroRevive": {
@@ -4055,6 +4088,7 @@ function heroOwnership(a, who) {
     case "sheet": sh = sheet(a.sheet && a.sheet.id); break;
     case "sheetPatch": case "sheetHp": case "sheetRest": case "sheetClasses": case "sheetDelete": case "carryLight": case "place": case "playing": sh = sheet(a.id); break;
     case "initMine": case "initDone": case "add": sh = sheet(a.sheetId); break; // add: a token tied to a sheet
+    case "candyUse": case "candyGive": case "candyFeed": sh = sheet(a.heroId); break; // held candy: the giver's or user's own hero
     case "move": case "update": case "remove": {
       const t = state.tokens.find(t => t.id === a.id);
       if (!t) return;

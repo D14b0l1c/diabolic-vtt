@@ -25,10 +25,34 @@ test("the ledger lists each Essence with its controls, and each hero's candy, po
   assert.match(h, /data-led="revive" data-id="b"/);
   assert.match(h, /sacrifice Dread/);
   assert.match(h, /data-led="fell" data-id="a"/);
-  assert.match(h, /<b>1<\/b> \+1 STR/, "hero A's Treats");
-  assert.match(h, /Tricks on every monster: <b>-1 AC<\/b>/);
+  assert.match(h, /<b>1<\/b> eaten \+1 STR/, "hero A's Treats");
+  assert.match(h, /Crushed Tricks on every monster of later encounters: <b>-1 AC<\/b>/);
   assert.match(h, /Hero &lt;A&gt;: d4 2, d20 1 → Candy of Strength/);
   assert.match(h, /data-led="toll" disabled/, "the toll waits for five types");
+});
+
+test("held candy: crush, eat, give and feed controls; a Trick crushed during the running fight is shown apart", () => {
+  const sheets = { sheets: [{ id: "a", name: "Hero A", hp: 10, hpMax: 10 }, { id: "b", name: "Hero B", hp: 0, hpMax: 12 }], tokens: [], init: { "/m": { encounter: 2 } } };
+  const c = { candyLog: [
+    { id: "t1", heroId: "a", kind: "trick", stat: "ac", delta: -1, name: "Trick of the Wrapper", state: "held", holder: "a" },
+    { id: "s1", heroId: "a", kind: "treat", stat: "str", delta: 1, name: "Candy of Strength", state: "held", holder: "a" },
+    { id: "r1", heroId: "a", kind: "treat", stat: null, delta: 0, name: "Candy of Restoration", restore: true, state: "held", holder: "a" },
+    { id: "t2", heroId: "b", kind: "trick", stat: "str", delta: -1, name: "Trick of Weakness", state: "used", crushedIn: 1 },
+    { id: "t3", heroId: "b", kind: "trick", stat: "dex", delta: -1, name: "Trick of Clumsiness", state: "used", crushedIn: 2 },
+    { id: "e1", heroId: "a", kind: "treat", stat: "ac", delta: 1, name: "Candy of Protection", state: "used", eater: "b" }] };
+  const h = P.html(c, sheets, {});
+  assert.match(h, /data-led="use" data-id="t1" data-hero="a"[^>]*>Crush</);
+  assert.match(h, /data-led="use" data-id="s1" data-hero="a"[^>]*>Eat</);
+  assert.ok(!/data-led="use" data-id="r1"/.test(h), "Restoration is never eaten");
+  assert.match(h, /data-led-in="feed-r1"><option value="b">Hero B<\/option><\/select> <button class="mini" data-led="feed" data-id="r1"/, "fed to the downed hero");
+  assert.match(h, /data-led-in="give-s1"><option value="b">Hero B<\/option>/);
+  assert.match(h, /later encounters: <b>-1 STR, -1 DEX<\/b> · not on the fight running now: <b>-1 DEX<\/b>/);
+  assert.match(h, /Candy of Protection \(eaten by Hero B\)/);
+  const box = { querySelector: q => ({ '[data-led-in="give-s1"]': { value: "b" }, '[data-led-in="feed-r1"]': { value: "b" } })[q] || null };
+  const btn = (led, id) => ({ dataset: { led, id, hero: "a" } });
+  assert.deepEqual(P.act(btn("use", "t1"), box), { type: "candyUse", heroId: "a", id: "t1" });
+  assert.deepEqual(P.act(btn("give", "s1"), box), { type: "candyGive", heroId: "a", id: "s1", to: "b" });
+  assert.deepEqual(P.act(btn("feed", "r1"), box), { type: "candyFeed", heroId: "a", id: "r1", to: "b" });
 });
 
 test("the toll is offered at five types, with a choice when there are more; then the powers and the endings", () => {
