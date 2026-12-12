@@ -38,7 +38,7 @@ A heavy humanoid of translucent blue and turquoise ice crystals, with irregular 
 - **Condition immunities** exhaustion, poisoned. Not the full water-elemental set: it can be charmed, frightened, grappled, restrained, knocked prone, paralyzed, stunned and moved.
 - **Senses** darkvision 60 ft., passive Perception 11 + PB. It can't tell anyone's HP, saves or relationships.
 - **Languages** Aquan; understands Common and Elvish. It speaks in fragments about cold, protection and its old duties.
-- **Challenge** not assigned; campaign-scaled.
+- **Challenge** by scaling level, Calculated (see Challenge Rating below); scaling numbers are unchanged by it.
 
 ### Traits
 
@@ -178,4 +178,40 @@ Same HP and AC as the Wrath Elemental at every level (19 / 12 at L1 to 114 / 16 
 
 **Watch closely:** combined movement pressure, not pulse damage. Poisoned Affection plus slowing plus ice can make a destination hard to reach even though nothing immobilizes anyone. The safeguards that must hold: Mend the Bond at 30 ft.; one directional pairing per hero and no reciprocal pairs; non-stacking pulse slowing; ordinary (not multiplied) difficult-terrain cost; check-free ice clearing; no heat item needed; short individual durations. Cold-specialized heroes lose most of their damage against it, but Water as a whole isn't immune to cold, and no Fire relic is needed.
 
-**Test first:** three level 1 heroes, with all three bunched in the pulse; Frozen Basin's level 3 unlock; slowing and ice together; Poisoned Affection with both; a party with no heat items; check-free physical clearing. Then two separate pulses, attempted stacking, overlapping Basins, clearing while standing in the ice, a 25-ft. hero, a cold-immune hero failing the save, Freedom of Movement, the pulse catching a Nymph, forced movement across ice, retreat with slowing and ice active, and defeat cleanup with several affected creatures. Keep the proposed numbers; the full Water review is in [[Water Creature Scaling]]. Challenge Rating pending.
+**Test first:** three level 1 heroes, with all three bunched in the pulse; Frozen Basin's level 3 unlock; slowing and ice together; Poisoned Affection with both; a party with no heat items; check-free physical clearing. Then two separate pulses, attempted stacking, overlapping Basins, clearing while standing in the ice, a 25-ft. hero, a cold-immune hero failing the save, Freedom of Movement, the pulse catching a Nymph, forced movement across ice, retreat with slowing and ice active, and defeat cleanup with several affected creatures. Keep the proposed numbers; the full Water review is in [[Water Creature Scaling]]. Challenge Rating Calculated (see below).
+
+## Validation record (M808)
+
+Source review, owner-approved planning recommendation 2026-12-12. No statistic or ability changed.
+
+| Field | Result |
+|---|---|
+| Identity | MON-18, Medium elemental, neutral evil |
+| Scaling | HP 14 + 5L, AC 12 + floor(L/5), attack PB + 2 + floor(L/8), DC 10 + PB + floor(L/8); all 20 rows and [[Water Creature Scaling]] agree |
+| Defenses | Cold and poison immunity; exhaustion and poisoned immunity; Strength and Constitution saves |
+| Movement | 25 ft., swim 25 ft.; Frostwalk; no flight |
+| Actions | Crystalline Slam; Fractured Fist fallback; Multiattack from L5 |
+| Signatures | Crystalline Heart Pulse and Frozen Basin: every completeness field stated, including non-stacking slowing, non-multiplying ice costs and the Nymph combinations ([[Frozen Heart Elemental - Powers]]) |
+| Countermeasures | Spacing, saves and Freedom of Movement against the Pulse; Clear the Ice (action, no check) ends a whole Basin |
+| Persistence | Its slowing and Basin end on its defeat or the end of the encounter (not on incapacitation); signatures stay spent; no respawn |
+| Environment | Basins only on eligible floor or shallow water; never damage |
+| Rewards | XP; at most ice or crystal fragments or an assigned clue |
+| CR | Calculated, pending combat validation |
+| Findings | None |
+
+## Challenge Rating (Calculated)
+
+M851–M869 conventions. The Pulse on two targets in round 1 beats an attack action at every level, then attacks: DPR 5.33 / 13.33 / 20.33 / 26.67; attack bonus governs (about 56–66% of the damage). Frozen Basin deals no damage and is never chosen. Cold and poison immunity get no multiplier (judged for this creature). Slowing and terrain get no CR adjustment; M849 tests measure them with Poisoned Affection and Revenant pursuit.
+
+| L | HP | AC | Attack | DPR | Defensive CR | Offensive CR | CR | XP |
+|---|---|---|---|---|---|---|---|---|
+| 1–4 | 19–34 | 12 | +4 | 5.33 | 1/8 | 1/4 | 1/8 | 25 |
+| 5–7 | 39–49 | 13 | +5 | 13.33 | 1/4 | 2 | 1 | 200 |
+| 8 | 54 | 13 | +6 | 13.33 | 1/2 | 2 | 1 | 200 |
+| 9–10 | 59–64 | 13 / 14 | +7 | 13.33 | 1/2 | 3 | 2 | 450 |
+| 11 | 69 | 14 | +7 | 20.33 | 1/2 | 4 | 2 | 450 |
+| 12–14 | 74–84 | 14 | +7 / +8 | 20.33 | 1 | 4 | 2 | 450 |
+| 15 | 89 | 15 | +8 | 20.33 | 3 | 4 | 3 | 700 |
+| 16 | 94 | 15 | +9 | 20.33 | 3 | 5 | 4 | 1,100 |
+| 17 | 99 | 15 | +10 | 26.67 | 3 | 6 | 4 | 1,100 |
+| 18–20 | 104–114 | 15 / 16 | +10 | 26.67 | 4 | 6 | 5 | 1,800 |

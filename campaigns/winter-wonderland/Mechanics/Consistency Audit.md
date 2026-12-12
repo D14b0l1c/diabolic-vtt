@@ -321,14 +321,16 @@ The Monsters group closes only when: 22 profiles reviewed; 22 signature packages
 
 - **M868 MON-17** (owner-approved planning recommendation 2026-12-12). Frostbound Nymph passes M808 and M816: attacks every round, attack bonus governs, cold resistance no multiplier, Poisoned Affection an M849 measurement; schedule Calculated in [[Frostbound Nymph]]. No changes, no finding.
 
+- **M869 MON-18** (owner-approved planning recommendation 2026-12-12). Frozen Heart Elemental passes M808 and M816: Pulse in round 1 then attacks, attack bonus governs, cold and poison immunity no multiplier, slowing and ice are M849 measurements; schedule Calculated in [[Frozen Heart Elemental]]. No changes, no finding.
+
 ### Status
 
 | Work package | Decisions | Status |
 |---|---|---|
-| A — Scope and authority | M804–M808 | Approved; validation records 17 / 22 |
-| B — Creature and reward review | M809–M818 | In progress: Spirit 4 / 4 (source review and CR closed; combat tests in Package G); Air 4 / 4 (source review and CR closed); Fire 4 / 4 (source review and CR closed); Earth 4 / 4 (source review and CR closed); Water 1 / 4 |
+| A — Scope and authority | M804–M808 | Approved; validation records 18 / 22 |
+| B — Creature and reward review | M809–M818 | In progress: Spirit 4 / 4 (source review and CR closed; combat tests in Package G); Air 4 / 4 (source review and CR closed); Fire 4 / 4 (source review and CR closed); Earth 4 / 4 (source review and CR closed); Water 2 / 4 |
 | C — CR method | M819–M829 | Approved |
-| D — CR calculation | M830–M836 | In progress: 500 / 720 Calculated |
+| D — CR calculation | M830–M836 | In progress: 520 / 720 Calculated |
 | E — Destroy Undead | M837–M840 | Approved; waits on D |
 | F — Encounter difficulty | M841–M844 | Approved; waits on D |
 | G — Combat tests | M845–M849 | Approved; not started |
