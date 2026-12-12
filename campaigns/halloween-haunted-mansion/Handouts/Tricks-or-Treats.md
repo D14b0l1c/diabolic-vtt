@@ -55,25 +55,69 @@ Tricks (Roll d20 for -1 Penalty to Monsters):
 
 1-2: Trick of Weakness = -1 to Strength
 
+![[Trick of Weakness.webp|160]]
+
+**How to use:** Crush it (a bonus action in combat, free outside) to record −1 Strength in the shared Tricks ledger for the rest of the campaign, stacking with every earlier Weakness Trick. From the next encounter on, apply the ledger total once to every hostile monster, summoned allies and Umbraeth included, Alistair and Shadeclaw excluded, and recalculate their Strength modifiers and the rolls that use them (explicit scaled attack and save DC formulas stay as scaled; see [[Candy Adjudication]]); the Troll on the card only pictures the curse. Say: “As you crush the candy, enchanted purple dust spirals into the mansion, draining the strength of the monsters awaiting you.”
+
 3-4: Trick of Clumsiness = -1 to Dexterity
+
+![[Trick of Clumsiness.webp|160]]
+
+**How to use:** Crush it (a bonus action in combat, free outside) to record −1 Dexterity in the shared Tricks ledger for the rest of the campaign, stacking with every earlier Clumsiness Trick. From the next encounter on, apply the ledger total once to every hostile monster, summoned allies and Umbraeth included, Alistair and Shadeclaw excluded, and recalculate their Dexterity modifiers, the attacks, checks and saving throws that use them, initiative and Armor Class where it applies (explicit scaled attack and save DC formulas stay as scaled; see [[Candy Adjudication]]). Say: “As you crush the candy, enchanted purple dust spirals into the mansion, robbing its monsters of their agility and turning graceful movements into clumsy stumbles.”
 
 5-6: Trick of Frailty = -1 to Constitution
 
+![[Trick of Frailty.webp|160]]
+
+**How to use:** Crush it (a bonus action in combat, free outside) to record −1 Constitution in the shared Tricks ledger for the rest of the campaign, stacking with every earlier Frailty Trick. From the next encounter on, apply the ledger total once to every hostile monster, summoned allies and Umbraeth included, Alistair and Shadeclaw excluded, and recalculate their Constitution modifiers, maximum hit points, Constitution checks and saving throws, concentration saves included. Say: “As you crush the candy, enchanted purple dust spirals into the mansion, draining the monsters' vitality and leaving them more easily exhausted.”
+
 7-8: Trick of Confusion = -1 to Intelligence
+
+![[Trick of Confusion.webp|160]]
+
+**How to use:** Crush it (a bonus action in combat, free outside) to record −1 Intelligence in the shared Tricks ledger for the rest of the campaign, stacking with every earlier Confusion Trick. From the next encounter on, apply the ledger total once to every hostile monster, summoned allies and Umbraeth included, Alistair and Shadeclaw excluded, and recalculate their Intelligence modifiers, checks, saving throws and any Intelligence-derived spell rolls (explicit scaled attack and save DC formulas stay as scaled; see [[Candy Adjudication]]). Say: “As you crush the candy, enchanted purple dust spirals into the mansion, muddling the monsters' thoughts and making even their simplest plans seem like impossible puzzles.”
 
 9-10: Trick of Misjudgment = -1 to Wisdom
 
+![[Trick of Misjudgment.webp|160]]
+
+**How to use:** Crush it (a bonus action in combat, free outside) to record −1 Wisdom in the shared Tricks ledger for the rest of the campaign, stacking with every earlier Misjudgment Trick. From the next encounter on, apply the ledger total once to every hostile monster, summoned allies and Umbraeth included, Alistair and Shadeclaw excluded, and recalculate their Wisdom modifiers, checks, passive Perception, saving throws and any Wisdom-derived spell rolls (explicit scaled attack and save DC formulas stay as scaled; see [[Candy Adjudication]]). Say: “As you crush the candy, enchanted purple dust spirals into the mansion, clouding the monsters' judgment and making even their most obvious mistakes seem like brilliant decisions.”
+
 11-12: Trick of Mistrust = -1 to Charisma
+
+![[Trick of Mistrust.webp|160]]
+
+**How to use:** Crush it (a bonus action in combat, free outside) to record −1 Charisma in the shared Tricks ledger for the rest of the campaign, stacking with every earlier Mistrust Trick. From the next encounter on, apply the ledger total once to every hostile monster, summoned allies and Umbraeth included, Alistair and Shadeclaw excluded, and recalculate their Charisma modifiers, checks, saving throws and any Charisma-derived spell rolls (explicit scaled attack and save DC formulas stay as scaled; see [[Candy Adjudication]]). Say: “As you crush the candy, enchanted purple dust spirals into the mansion, stripping its monsters of their charm and making their once-commanding presence far less convincing.”
 
 13-14: Sticky Trick = -1 to Movement Speed
 
+![[Sticky Trick.webp|160]]
+
+**How to use:** Crush it (a bonus action in combat, free outside) to record −1 foot of Movement Speed in the shared Tricks ledger for the rest of the campaign (the proposed default in [[Candy Adjudication]]), stacking with every earlier Sticky Trick. From the next encounter on, apply the ledger total once to every hostile monster, summoned allies and Umbraeth included, Alistair and Shadeclaw excluded, lowering each movement speed it already has without rounding to five feet and never below zero. Say: “As you crush the candy, enchanted purple dust spirals into the mansion, coating its monsters in invisible magical stickiness and making every movement a little slower.”
+
 15-16: Trick of the Wrapper = -1 to AC
+
+![[Trick of the Wrapper.webp|160]]
+
+**How to use:** Crush it (a bonus action in combat, free outside) to record −1 AC in the shared Tricks ledger for the rest of the campaign, stacking with every earlier Wrapper Trick. From the next encounter on, subtract the ledger total once from the scaled AC of every hostile monster, summoned allies and Umbraeth included, Alistair and Shadeclaw excluded. Say: “As you crush the candy, enchanted purple dust spirals into the mansion, weakening the monsters' defences and making their protective armor easier to overcome.”
 
 17-18: Trick of Weakening = -1 to Attack Rolls
 
+![[Trick of Weakening.webp|160]]
+
+**How to use:** Crush it (a bonus action in combat, free outside) to record −1 to Attack Rolls in the shared Tricks ledger for the rest of the campaign, stacking with every earlier Weakening Trick. From the next encounter on, subtract the ledger total once from each attack roll of every hostile monster, summoned allies and Umbraeth included, Alistair and Shadeclaw excluded, never from damage, saving throw DCs or ability checks. Say: “As you crush the candy, enchanted purple dust spirals into the mansion, spoiling the monsters' aim and making their attacks less precise.”
+
 19: Trick of Blunders = -1 to Critical Hit range (e.g., crits only on 20)
 
+![[Trick of Blunders.webp|160]]
+
+**How to use:** Crush it (a bonus action in combat, free outside) to record one critical-range face in the shared Tricks ledger for the rest of the campaign, stacking with every earlier Blunders Trick. From the next encounter on, narrow the existing critical range of every hostile monster once by the ledger total, summoned allies and Umbraeth included, Alistair and Shadeclaw excluded, never above a natural 20; extra Blunders stay in the ledger for monsters with an expanded range. Say: “As you crush the candy, enchanted purple dust spirals into the mansion, stealing the monsters' extraordinary luck and turning their perfectly timed strikes into ordinary ones.”
+
 20: Rotten Trick = -1 to a random stat (DM rolls).
+
+![[Rotten Trick.webp|160]]
+
+**How to use:** Crush it (a bonus action in combat, free outside); the DM rolls a d6 once (1 STR, 2 DEX, 3 CON, 4 INT, 5 WIS, 6 CHA) and records −1 to that one ability in the shared Tricks ledger for the rest of the campaign, stacking with earlier Tricks. From the next encounter on, apply that same penalty once to every hostile monster, summoned allies and Umbraeth included, Alistair and Shadeclaw excluded, with no new roll for each monster. Say: “As you crush the rotten candy, a burst of enchanted purple dust spirals into the mansion, carrying an unpredictable curse that weakens the monsters awaiting you.”
 
 ## Hidden opening reward — Existing Halloween candy (DM only)
 
