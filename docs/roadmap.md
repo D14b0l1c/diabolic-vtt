@@ -189,7 +189,7 @@ Simple enough for an elementary-school player to use alone.
 - [x] Verify individual hero visibility and exploration.
 - [x] Verify room-specific environmental interactions.
 - [x] Complete the Fifth Toll visual transition.
-- [ ] Complete Umbraeth's final battlefield integration.
+- [x] Complete Umbraeth's final battlefield integration.
 - [ ] Approve all 21 map configurations.
 
 Historical acceptance: all 21 original Halloween map configurations passed automated and multiplayer browser verification on 2026-12-10 (recorded in `50e4f64` on `dev/vtt-halloween-integration`, merged to main in `83f2886`). All 21 maps were then redrawn and set up again on 2026-12-10 and 2026-12-11. The automated room-setup tests pass, but the revised configurations await multiplayer browser revalidation, so the map-dependent items above are open again; each is ticked again when its recheck passes. The original acceptance record is preserved. (Owner approved recommendation, 2026-12-11.) The recheck on the redrawn maps ran on 2026-12-11 and is recorded in [halloween-expanded-acceptance-results.md](halloween-expanded-acceptance-results.md); the items are ticked again one by one as their recheck passed.
@@ -211,7 +211,7 @@ The regression suite passes with no failures. The browser check with a DM and tw
 | Each hero's view and exploration | `sight-broadcast`, `exploration-persist`, `split-party` | None. Browser recheck passed 2026-12-11 on the redrawn maps |
 | Room interactions | `campaign-content` (room checks), `room-light-controls` | None. Browser recheck passed 2026-12-11 on the redrawn maps |
 | The Fifth Toll | `halloween-finale`, `campaign-ledger`, `campaign-ledger-panel` | None. Browser check passed 2026-12-10 |
-| Umbraeth's battlefield | `halloween-villain`, `halloween-finale` | Browser check passed 2026-12-10 on the earlier map; recheck on the redrawn map |
+| Umbraeth's battlefield | `halloween-villain`, `halloween-finale` | None. Browser recheck passed 2026-12-11 on the redrawn maps |
 | All 21 configurations approved | The items above | The earlier configurations were approved 2026-12-10 (see the decisions in the results); the redrawn ones await approval |
 
 ## Phase 6: complete the Halloween campaign integration and guided walkthrough
