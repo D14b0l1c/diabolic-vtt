@@ -1173,7 +1173,7 @@
         ],
         "requestBody": {
           "required": true,
-          "description": "PNG, JPEG, WebP or GIF, 5 MB cap.",
+          "description": "A whole PNG, JPEG, WebP or GIF, 5 MB cap. The Content-Type must be exactly one of these four types (parameters allowed) and must match the picture's bytes: the signature and structure are checked.",
           "content": {
             "image/png": {
               "schema": {
@@ -1203,7 +1203,7 @@
         },
         "responses": {
           "200": {
-            "description": "Stored.",
+            "description": "Stored, under the extension of the checked format.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1225,7 +1225,7 @@
             }
           },
           "400": {
-            "description": "Wrong type or empty.",
+            "description": "Refused, with the reason in words: another Content-Type, an empty body, bytes that are not a picture, a picture of another type than declared, or a damaged or incomplete file. Nothing is stored.",
             "content": {
               "text/plain": {
                 "schema": {
@@ -2791,7 +2791,7 @@
         "tags": [
           "Files"
         ],
-        "summary": "Uploaded token pictures",
+        "summary": "Uploaded token pictures (X-Content-Type-Options: nosniff)",
         "security": [],
         "parameters": [
           {
@@ -2806,9 +2806,27 @@
         ],
         "responses": {
           "200": {
-            "description": "The file.",
+            "description": "The file, as the image type its extension names (never sniffed).",
             "content": {
-              "image/*": {
+              "image/png": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "image/jpeg": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "image/webp": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "image/gif": {
                 "schema": {
                   "type": "string",
                   "format": "binary"

@@ -77,6 +77,7 @@ What protected mode is built to stop, and how:
 | A page script reading the session (XSS) | the cookie is `HttpOnly`; the token is never in a page's reach |
 | A departed player | the DM resets or removes their code, or ends their sessions; their open screens are closed at once |
 | A mistyped setting | the server will not start |
+| A page or script stored as a "picture" and sent back from the game's own address (both modes) | a token picture (`/api/upload`) is taken only when its `Content-Type` is exactly `image/png`, `image/jpeg`, `image/webp` or `image/gif` and its bytes are a whole picture of that same type (signature and structure checked, as for uploaded maps); anything else is refused with 400 and not stored. `/uploads/` and `/map-uploads/` send a file as the picture type its extension names (the extension comes from the checked format), with `X-Content-Type-Options: nosniff`, and never look at the bytes; any other file in `/uploads/` answers 404 |
 | A new route added without a check | any `/api/` path not in the authorization table is the DM's by default, and `authorization-matrix.test.js` reads `server.js` for routes |
 | In trusted-table mode, a player joining a dashboard game without being given its code, or a screen claiming to be its DM | the game's join code (wrong codes limited to 20 per address in ten minutes) and the game's DM key (144 random bits, only its hash stored); see the [DM dashboard](dm-dashboard.md#permissions) |
 
@@ -138,6 +139,7 @@ What it does **not** do:
 | Sign-in, sessions, join codes, failed sign-in limits | `app/engine/authentication.js` |
 | What each route needs, hero ownership | `app/engine/authorization.js` |
 | Route gate, event stream, sign-in routes, hero ownership in actions | `app/server.js` |
+| Upload checks (token pictures, maps) and how `/uploads/` and `/map-uploads/` are sent | `app/server.js` (`checkTokenUpload`, `completeMapImage`); test `security/upload-security` |
 | Sign-in on the join screen | `app/client/app.js`, `app/client/index.html` |
 | The DM's Sign-ins panel | `app/client/sign-ins.js` |
 | API | [api.md](api.md) (*Sign-in*), `app/openapi.json` (`sessionCookie`, `bearerSession`) |

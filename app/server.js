@@ -4277,6 +4277,31 @@ function completeMapImage(b, ext) {
   }
   return false;
 }
+// Token pictures (/api/upload): the declared Content-Type must name an accepted picture type (the whole media type, not a match
+// anywhere in the header), and the bytes must be a whole picture of that same type. Returns the stored file's extension, or a
+// refusal. The extension then decides the type /uploads/ sends it back as; the bytes are never sniffed again.
+const TOKEN_TYPES = { "image/png": "png", "image/jpeg": "jpg", "image/webp": "webp", "image/gif": "gif" };
+const TOKEN_FORMAT_NAMES = { png: "PNG", jpg: "JPEG", webp: "WebP", gif: "GIF" };
+function tokenImageFormat(b) {
+  if (b.length >= 8 && b.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]))) return "png";
+  if (b.length >= 3 && b[0] === 255 && b[1] === 216 && b[2] === 255) return "jpg";
+  if (b.length >= 12 && b.toString("ascii", 0, 4) === "RIFF" && b.toString("ascii", 8, 12) === "WEBP") return "webp";
+  if (b.length >= 6 && /^GIF8[79]a$/.test(b.toString("ascii", 0, 6))) return "gif";
+  return null;
+}
+function completeTokenImage(b, ext) {
+  if (ext === "gif") return b.length >= 14 && b.readUInt16LE(6) > 0 && b.readUInt16LE(8) > 0 && b.includes(0x2c, 13) && b[b.length - 1] === 0x3b;
+  return !!imageDimensions(b) && completeMapImage(b, ext);
+}
+function checkTokenUpload(contentType, b) {
+  const declared = TOKEN_TYPES[String(contentType || "").split(";")[0].trim().toLowerCase()];
+  if (!declared || !b.length) return { status: 400, text: "PNG, JPG, WEBP or GIF up to 5 MB" };
+  const actual = tokenImageFormat(b);
+  if (!actual) return { status: 400, text: `This file is not a ${TOKEN_FORMAT_NAMES[declared]} picture: a token picture must be a real PNG, JPG, WEBP or GIF image.` };
+  if (actual !== declared) return { status: 400, text: `This file was sent as ${TOKEN_FORMAT_NAMES[declared]} but is a ${TOKEN_FORMAT_NAMES[actual]} picture: its type and its contents must match.` };
+  if (!completeTokenImage(b, actual)) return { status: 400, text: `This ${TOKEN_FORMAT_NAMES[actual]} file is damaged or incomplete and cannot be used as a token picture.` };
+  return { ext: actual };
+}
 
 // One request. An address that cannot be read (a broken %-code, a stray zero byte) is answered 400, and nothing a request does
 // may stop the server: whatever goes wrong inside is answered 500 and logged.
@@ -4656,14 +4681,14 @@ function route(req, res, url, p) {
   }
   if (p === "/api/upload" && req.method === "POST") return mapBody(req, res, 5e6, b => {
     const refuse = (status, text) => { res.writeHead(status, { "Content-Type": "text/plain; charset=utf-8" }); res.end(text); };
-    const ext = (req.headers["content-type"] || "").match(/image\/(png|jpeg|webp|gif)/);
-    if (!ext || !b.length) return refuse(400, "PNG, JPG, WEBP or GIF up to 5 MB");
+    const checked = checkTokenUpload(req.headers["content-type"], b);
+    if (!checked.ext) return refuse(checked.status, checked.text);
     const files = fs.readdirSync(UPLOADS, { withFileTypes: true }).filter(f => f.isFile());
     if (files.length >= UPLOAD_COUNT_LIMIT) return refuse(507, `Picture storage is full: ${UPLOAD_COUNT_LIMIT} uploaded token ${UPLOAD_COUNT_LIMIT === 1 ? "picture" : "pictures"} at most. Ask the DM to delete unused ones from the uploads folder.`);
     if (files.reduce((sum, f) => sum + fs.statSync(path.join(UPLOADS, f.name)).size, 0) + b.length > UPLOAD_BYTES_LIMIT)
       return refuse(507, `Picture storage is full: uploaded token pictures may take ${mb(UPLOAD_BYTES_LIMIT)} MB in all. Ask the DM to delete unused ones from the uploads folder.`);
     const name = clean(req.headers["x-name"], 30).replace(/[^\w -]/g, "") || "token";
-    const f = `${crypto.randomBytes(3).toString("hex")}-${name}.${ext[1] === "jpeg" ? "jpg" : ext[1]}`;
+    const f = `${crypto.randomBytes(3).toString("hex")}-${name}.${checked.ext}`;
     try { fs.writeFileSync(path.join(UPLOADS, f), b); } catch (e) { console.error("Token upload write failed", e); return refuse(500, "The picture could not be stored on the server."); }
     catCache = null;
     res.writeHead(200, { "Content-Type": "application/json" }); res.end(JSON.stringify({ url: "/uploads/" + encodeURIComponent(f), name }));
@@ -4681,7 +4706,12 @@ function route(req, res, url, p) {
   if (p.startsWith("/books/")) { const f = safeJoin(BOOKS, p.slice(7)); return f ? sendFile(res, f) : (res.writeHead(403), res.end()); }
   if (p.startsWith("/monster-profiles/")) { const f = safeJoin(PROFILES, p.slice(18)); return f ? sendFile(res, f) : (res.writeHead(403), res.end()); }
   if (p.startsWith("/map-uploads/")) { const f = safeJoin(MAP_UPLOADS, p.slice(13)); return f ? sendFile(res, f, { "X-Content-Type-Options": "nosniff" }) : (res.writeHead(403), res.end()); }
-  if (p.startsWith("/uploads/")) { const f = safeJoin(UPLOADS, p.slice(9)); return f ? sendFile(res, f) : (res.writeHead(403), res.end()); }
+  if (p.startsWith("/uploads/")) { // only picture files, sent as the type their checked extension names, never sniffed
+    const f = safeJoin(UPLOADS, p.slice(9));
+    if (!f) { res.writeHead(403); return res.end(); }
+    if (!IMG.test(f)) { res.writeHead(404, { "X-Content-Type-Options": "nosniff" }); return res.end("not found"); }
+    return sendFile(res, f, { "X-Content-Type-Options": "nosniff" });
+  }
   const f = safeJoin(CLIENT, p === "/" ? "index.html" : p.slice(1));
   return f ? sendFile(res, f) : (res.writeHead(403), res.end());
 }

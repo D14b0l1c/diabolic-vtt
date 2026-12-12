@@ -115,7 +115,9 @@ test("a token picture that cannot be taken is refused in words: wrong type, too 
   assert.match(made.url, /^\/uploads\/[0-9a-f]{6}-Tester\.png$/);
   assert.equal((await fetch(f.base + made.url)).status, 200, "the stored picture is served");
   // 2 pictures at most, 250 bytes in all: a second small one fits, a third is one too many
-  const bytes = await upload(Buffer.concat([png, Buffer.alloc(200)]));
+  // a whole picture 200 bytes larger: a 200-byte text chunk before its end (the server checks structure, not checksums)
+  const text = Buffer.alloc(212); text.writeUInt32BE(200); text.write("tEXt", 4, "ascii");
+  const bytes = await upload(Buffer.concat([png.subarray(0, png.length - 12), text, png.subarray(png.length - 12)]));
   assert.equal(bytes.status, 507); assert.match(await bytes.text(), /Picture storage is full: uploaded token pictures may take 0 MB in all/);
   assert.equal((await upload(png)).status, 200);
   const full = await upload(png);
