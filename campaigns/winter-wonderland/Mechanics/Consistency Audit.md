@@ -293,3 +293,5 @@ The Monsters group closes only when: 22 profiles reviewed; 22 signature packages
 | F — Encounter difficulty | M841–M844 | Approved; waits on D |
 | G — Combat tests | M845–M849 | Approved; not started |
 | H — Freeze | M850 | Open |
+
+Plan record confirmed complete (owner-approved planning recommendation 2026-12-12); the group stays open until M850. Next: M808 records and the M809 Spirit review, one creature at a time starting with Hollow Spirit (MON-01), then Fallen Star Sentinel, Wraith of Despair and Astravex, CR left Provisional. The Spirit gate before Air: four records, four signature packages line by line, Spirit scaling arithmetic, derived references reconciled, reward lines inspected, findings documented and corrections approved. New findings start at F015; new correction decisions start at M851, since M804–M850 are reserved.
