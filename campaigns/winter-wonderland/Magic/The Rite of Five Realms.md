@@ -1,6 +1,6 @@
 # The Rite of Five Realms (the Ashen Ritual)
 
-> Witch's ashes encircling the relics is established. Head Elf learns it from ancient texts.
+> Established lore (owner-approved planning recommendation 2026-12-12, LR28). The playable procedure is [[Final Chapters - DM Procedure]]; canon in [[Campaign Lore - Canon Reference]].
 
 ## The ritual
 
@@ -52,7 +52,7 @@ The heroes unknowingly collect Santa's weapons, defeat the witch, recover the so
 
 They believe they are saving Christmas, but they are completing the witch's ritual.
 
-The ashes encircling the five relics are now an established campaign requirement. Their role as the remaining carrier of Morvanna's curse is a proposed explanation.
+The ashes encircling the five relics are an established requirement, and their two functions are established (LR28): they keep the retrieval link to the banishment and carry the dormant enchantment that reaches the united relics.
 
 ## How the Head Elf knows
 
@@ -96,7 +96,7 @@ The ritual works exactly as intended. It retrieves Santa but does not remove his
 
 That distinction is what makes the betrayal of expectations so powerful. The Head Elf and the heroes do everything correctly, yet unknowingly unleash the true final boss.
 
-Proposed campaign assets
+Campaign assets (established)
 
 | Asset | Title |
 |---|---|
@@ -106,7 +106,7 @@ Proposed campaign assets
 | Witch's remains | Ashes of Morvanna |
 | Summoning chamber | The [[Sanctum of the First Star]] |
 
-All five titles are proposed additions. The Head Elf's knowledge coming from his study of ancient texts is now an established part of the storyline.
+All five titles are established, as is the Head Elf's knowledge coming from his study of ancient texts.
 
 ## Required components (Codex)
 

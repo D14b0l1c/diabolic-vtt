@@ -3,7 +3,7 @@ id: forgotten-kingdoms-of-winter
 type: manuscript
 category: ancient-lore
 visibility: player-discoverable
-status: draft
+status: established (owner-approved planning recommendation 2026-12-12, LR37)
 manuscript_number: 7
 discovery_roll: 15
 rarity: common

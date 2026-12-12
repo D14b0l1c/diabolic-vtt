@@ -4,7 +4,7 @@
 
 ## Latest
 
-Chapter III — [[The Awakening]] of Sacred Power
+Chapter III — The Awakening of Sacred Power
 
 Possessing a sacred relic does not grant its wielder complete control over its magic.
 

@@ -1,6 +1,6 @@
 # Manuscript Authors
 
-> Authors named in the drafted manuscripts. Authors of manuscripts 09 onward are established (owner-approved 2026-12-10).
+> All thirty authors are established: 09 onward (owner-approved 2026-12-10), 01–08 (owner-approved planning recommendation 2026-12-12, LR37–LR38). They need no character sheets, art, encounters or biographies; ages, deaths and relationships stay unspecified unless a manuscript says otherwise.
 
 | Author | Manuscript |
 |---|---|
@@ -11,6 +11,7 @@
 | [[Eldrivar]], the First Keeper of Christmas | [[The Chronicles of the First Keeper]] |
 | [[Vaelthorin]], the First Architect | [[The Architects of the Sacred Star]] |
 | Orynthar, the Keeper of Lost Histories | [[The Forgotten Kingdoms of Winter]] |
+| [[Eldrivar]], the First Keeper of Christmas | [[The Legacy of Saint Nicholas]] |
 | Iskavren, the Keeper of the Still Flame | [[The Grimoire of Eternal Frost]] |
 | Serathiel, the Unbinder of Ancient Seals | [[The Book of Shattered Bonds]] |
 | Vaesoryn, the Cartographer of Unseen Heavens | [[The Celestial Atlas]] |

@@ -1,6 +1,6 @@
 # Campaign Chapters and Progression
 
-> Latest chapter structure. Supersedes the five acts of.
+> The only active campaign structure (established, owner-approved planning recommendation 2026-12-12, LR03). Supersedes the earlier five acts. Canon: [[Campaign Lore - Canon Reference]].
 
 3. Establish the campaign chapters
 
@@ -21,7 +21,7 @@ Running outline for Chapters II–VIII (established, owner-approved 2026-12-10):
 
 4. Make exploration open-world
 
-Recommended gameplay approach: allow the party to choose which buildings they investigate rather than prescribing a fixed encounter order.
+Established approach: the party to choose which buildings they investigate rather than prescribing a fixed encounter order.
 
 Each building contains:
 

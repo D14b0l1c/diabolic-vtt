@@ -9,7 +9,7 @@ Spirit · Hope · Despair
 
 Location 01 — Winter Wonderland: A Not So Silent Night
 
-The library is the oldest building in Winter Wonderland, predating Santa's workshop and the surrounding village. Its archives contain thousands of years of magical knowledge collected from different realms.
+The library is one of the oldest institutions in Winter Wonderland: Eldrivar's first manuscript repository predates Santa's workshop and most of the surrounding village (LR34), though not all primordial civilization. Its archives contain thousands of years of magical knowledge collected from different realms.
 
 The Head Elf spent centuries studying here, eventually becoming the greatest scholar of Christmas magic.
 
@@ -263,3 +263,14 @@ Proposed approach: the public library remains partially accessible, while the de
 The deeper the heroes explore, the more powerful and forbidden the knowledge becomes.
 
 This should become the first fully developed location, setting the standard for the remaining five major locations.
+
+## History (LR35, owner-approved planning recommendation 2026-12-12)
+
+| Attribute | Canon |
+|---|---|
+| Inherits from | Aetherion, the ancient Spirit kingdom |
+| Ancient landmark | Observatory of Fallen Stars |
+| Original communal purpose | Knowledge, remembrance, teaching and spiritual guidance |
+| Community | Keepers and scholars |
+
+When Winter Wonderland was founded, this district took up the Spirit tradition the Order kept alive in Aetherion; it is that kingdom's heir, not a rebuilt copy of the old landmark. See [[Campaign Lore - Canon Reference]] and [[Winter Wonderland - Inhabitants and Traditions]].

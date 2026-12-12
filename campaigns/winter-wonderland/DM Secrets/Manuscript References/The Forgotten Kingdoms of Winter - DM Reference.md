@@ -1,6 +1,6 @@
 ---
 visibility: dm-only
-status: draft
+status: established (owner-approved planning recommendation 2026-12-12, LR37)
 type: manuscript-reference
 ---
 # The Forgotten Kingdoms of Winter - DM Reference
@@ -46,4 +46,4 @@ The five ancient ruins could become optional exploration locations or future cam
 - Vaults of Endless Creation — proposed.
 - Springs of Everlasting Winter — proposed.
 
-The kingdoms, landmarks, author and research DCs are proposed lore and homebrew design, not playtested or finalized. Do not reveal Santa's curse through the player handout.
+The kingdoms, landmarks, author and research DCs are established (LR07, LR37); the landmark art entries above stay optional backlog. The exact cause of the decline is open by design (LR08), so different records may disagree. Do not reveal Santa's curse through the player handout.

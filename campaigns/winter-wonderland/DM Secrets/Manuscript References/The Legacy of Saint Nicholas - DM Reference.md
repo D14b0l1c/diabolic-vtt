@@ -1,6 +1,6 @@
 ---
 visibility: dm-only
-status: draft
+status: established (owner-approved planning recommendation 2026-12-12, LR37)
 type: manuscript-reference
 ---
 # The Legacy of Saint Nicholas - DM Reference
@@ -54,8 +54,8 @@ After Santa's transformation, the party may recall the five statements in Chapte
 
 Do not treat these cues as automatic curse removal, guaranteed successes, or additional combat actions. Final encounter rules, purification requirements, action costs and scaling remain to be designed and balanced. The established summoning and transformation sequence is unchanged.
 
-## Continuity and proposed lore
+## Continuity
 
-Eldrivar's authorship, Nicholas's early possessions, travel traditions, additional historical titles and the Winter of Empty Cupboards anecdote are proposed additions. Nicholas's birthplace remains unknown, and this manuscript does not resolve his disputed mechanical creature type or stat block.
+Eldrivar's authorship, Nicholas's early possessions, travel traditions, additional historical titles and the Winter of Empty Cupboards anecdote are established (LR37, LR38). Nicholas's birthplace is open by design; he is humanoid in play (MON-21) and "celestial traveler" names his tradition, not his type (LR10). Morvanna's ancient domain now lies beneath the village (LR33).
 
 The manuscript cover remains pending.

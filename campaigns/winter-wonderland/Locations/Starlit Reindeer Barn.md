@@ -12,3 +12,14 @@ The Reindeer Barn represents love through Santa's bond with his reindeer, with w
 ## Evidence of corruption / Leystone
 
 See [[The Architects of the Sacred Star]], Chapter III and Environmental investigation.
+
+## History (LR35, owner-approved planning recommendation 2026-12-12)
+
+| Attribute | Canon |
+|---|---|
+| Inherits from | Nivareth, the ancient Water kingdom |
+| Ancient landmark | Springs of Everlasting Winter |
+| Original communal purpose | Care, restoration, companionship and travel preparation |
+| Community | Caretakers and reindeer handlers |
+
+When Winter Wonderland was founded, this district took up the Water tradition the Order kept alive in Nivareth; it is that kingdom's heir, not a rebuilt copy of the old landmark. See [[Campaign Lore - Canon Reference]] and [[Winter Wonderland - Inhabitants and Traditions]].

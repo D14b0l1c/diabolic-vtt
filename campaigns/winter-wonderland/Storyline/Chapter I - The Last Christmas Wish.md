@@ -1,5 +1,7 @@
 # Chapter I — The Last Christmas Wish
 
+> Established (owner-approved planning recommendation 2026-12-12, LR01, LR16). The Head Elf is [[Eldrivar]]; the summoning substitutes his own reserves for the missing sacred vessels and permanently spends his realmwalking-scale magic. Canon: [[Campaign Lore - Canon Reference]].
+
 Chapter I — The Last Christmas Wish
 
 The Head Elf, the oldest and most powerful elf in the North Pole, has served Santa for centuries. With Santa's mysterious disappearance, the magic that sustains Winter Wonderland is slowly fading.
@@ -26,12 +28,12 @@ The elderly elf struggles to stand.
 
 "You are our last hope."
 
-The Head Elf
+The Head Elf (earlier unnamed profile; current identity in [[Eldrivar]])
 
 | Attribute | Description |
 |---|---|
-| Name | To be determined |
-| Race | Ancient Christmas Elf |
+| Name | Eldrivar |
+| Race | Ancient Winter Elf |
 | Role | Head Elf and keeper of Christmas magic |
 | Alignment | Lawful Good |
 | Personality | Wise, compassionate, exhausted |
@@ -42,7 +44,7 @@ The Head Elf
 
 The significance of the pentacle
 
-Proposed campaign mechanic: the same five-pointed magical symbol is used in both summoning rituals.
+Established: the same five-pointed symbol is used in both summonings.
 
 | First summoning | Final summoning |
 |---|---|

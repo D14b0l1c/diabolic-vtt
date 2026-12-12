@@ -1,6 +1,6 @@
 # Leystones and the Ley Line Network
 
-> Established lore and infrastructure (MG01, owner-approved planning recommendation 2026-12-12): the five elemental Leystones and the roads that carry their currents. Playable rules, Foundation Blessings and the tracker: [[Leyline Restoration]]. [[Vaelthorin]] as the First Architect is still proposed.
+> Established lore and infrastructure (MG01, owner-approved planning recommendation 2026-12-12): the five elemental Leystones and the roads that carry their currents. Playable rules, Foundation Blessings and the tracker: [[Leyline Restoration]]. [[Vaelthorin]] as the First Architect is established (LR18); the guardian-fall passage below is corrected by LR21.
 
 Chapter I — The Convergence of the Five
 
@@ -84,9 +84,9 @@ The five elemental guardians were bound to their respective districts through th
 
 Their presence maintained the balance between the sacred relics, the elemental foundations, and the village's magical network.
 
-Should one guardian fall, the corresponding current shall weaken. Should all five be lost, the Star shall no longer sustain itself.
+Should a guardian fall, the corresponding current may weaken. Yet the foundations were built to endure beyond any single keeper. Through knowledge, restoration and the rebalancing of the five forces, their purpose may be preserved.
 
-The guardians were therefore more than protectors of the sacred relics. They were living components of Winter Wonderland's magical infrastructure.
+The guardians were therefore more than protectors of the sacred relics: they were the stewards of Winter Wonderland's magical infrastructure, not the source of its existence (LR21).
 
 Chapter VII — The Fracturing of Harmony
 

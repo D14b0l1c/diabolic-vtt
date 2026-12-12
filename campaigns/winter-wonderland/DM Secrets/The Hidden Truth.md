@@ -1,5 +1,7 @@
 # The Hidden Truth (DM only)
 
+> **Superseded** (owner-approved planning recommendation 2026-12-12, LR30): [[Hidden Truths]] is the only current narrative-secret reference. This note is kept as development history; where they differ, Hidden Truths and [[Final Chapters - DM Procedure]] win (for example, the ashes' two functions and the separate village binding).
+
 ## Santa is cursed
 
 The hidden truth — DM only

@@ -3,7 +3,7 @@ id: architects-of-the-sacred-star
 type: manuscript
 category: ancient-lore
 visibility: player-discoverable
-status: draft
+status: established (owner-approved planning recommendation 2026-12-12, LR37)
 manuscript_number: 6
 discovery_roll: 25
 rarity: uncommon
@@ -11,7 +11,7 @@ author: Vaelthorin
 ---
 # The Architects of the Sacred Star
 
-> Ancient Manuscript 06 of the [[Archives of Eternal Winter]]. Full text as drafted. Status: drafted; proposed lore, not final.
+> Ancient Manuscript 06 of the [[Archives of Eternal Winter]]. Established text (LR37).
 
 Reading reward: [[Architect of Harmony]] (see [[Manuscript Mastery]]).
 
@@ -128,9 +128,9 @@ The five elemental guardians were bound to their respective districts through th
 
 Their presence maintained the balance between the sacred relics, the elemental foundations, and the village's magical network.
 
-Should one guardian fall, the corresponding current shall weaken. Should all five be lost, the Star shall no longer sustain itself.
+Should a guardian fall, the corresponding current may weaken. Yet the foundations were built to endure beyond any single keeper. Through knowledge, restoration and the rebalancing of the five forces, their purpose may be preserved.
 
-The guardians were therefore more than protectors of the sacred relics. They were living components of Winter Wonderland's magical infrastructure.
+The guardians were therefore more than protectors of the sacred relics. They were the stewards of Winter Wonderland's magical infrastructure.
 
 Chapter VII — The Fracturing of Harmony
 
