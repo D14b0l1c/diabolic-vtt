@@ -143,6 +143,8 @@ class DefaultProfile(ExportCase):
                     "Artwork/00 Test Artwork.md", "Characters/00 Haunted Mansion Characters.md"):
             self.assertIn(rel, new)
         self.assertEqual(sorted(k for k in new if k.startswith("Characters")), ["Characters/", "Characters/00 Haunted Mansion Characters.md"])
+        # the private map-making notes beside the Maps index stay in the vault
+        self.assertFalse(any(k.startswith("Maps/Map Breakdowns") for k in new))
         # the pack sits inside the repository's master vault: no Obsidian settings of its own
         self.assertFalse(any(k.startswith(".obsidian") for k in new))
         # nothing private, and nothing of Planning but the notes the profile names

@@ -93,6 +93,7 @@ def halloween_vault(vault, readme=False):
     write(os.path.join(c, "Locations", "01 Test Lair", "Banshee - Creature.md"), "# Banshee\n\n![[Banshee]]\n")
     write(os.path.join(c, "Storyline", "00 Test Storyline.md"), "# Storyline\n\n- [[Story & Rules/Storyline|Storyline]]\n")
     write(os.path.join(c, "Maps", "00 Test Maps.md"), "# Maps\n\n![[01 Test Lair map.webp]]\n")
+    write(os.path.join(c, "Maps", "Map Breakdowns", "01 Test Lair - map breakdown.md"), "# private map-making notes\n")
     write(os.path.join(c, "Mechanics", "00 Test Mechanics.md"), "# Mechanics\n\n- [[Lair Scaling]]\n")
     write(os.path.join(c, "Artwork", "00 Test Artwork.md"), "# Artwork\n\n![Cover](../Handouts/Mansion%20Cover.webp)\n")
     write(os.path.join(c, "Characters", "00 Haunted Mansion Characters.md"), "# Characters\n\n- [[Alistair Drevan]]\n")
