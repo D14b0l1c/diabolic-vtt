@@ -15,12 +15,13 @@ function makeToken(file) {
         <p class="hint">Drag the picture to move it. Zoom until the face fills the circle.</p>
         <canvas width="${S}" height="${S}"></canvas>
         <label>Zoom <input type="range" id="tmZoom" min="0.5" max="5" step="0.01" value="1"></label>
-        <div class="tm-rings">${TM_RINGS.map(([n, col]) => `<button type="button" class="tm-ring" data-ring="${col}" title="${n} ring" style="background:${col}"></button>`).join("")}</div>
+        <div class="tm-rings">${TM_RINGS.map(([n, col]) => `<button type="button" class="tm-ring" data-ring="${col}" title="${n} ring"></button>`).join("")}</div>
         <div class="tm-widths">${TM_WIDTHS.map(([n, w]) => `<button type="button" class="mini" data-width="${w}">${n}</button>`).join("")}</div>
         <div class="tm-row"><button type="button" id="tmReset" class="mini">Reset</button><span></span>
           <button type="button" id="tmCancel" class="ghost">Cancel</button><button type="button" id="tmUse">Use this token</button></div>
       </div>`;
       document.body.appendChild(box);
+      for (const b of box.querySelectorAll(".tm-ring")) b.style.background = b.dataset.ring; // not a style attribute (the page's Content-Security-Policy)
       const cv = box.querySelector("canvas"), ctx = cv.getContext("2d");
       const draw = () => {
         const w = img.naturalWidth * base * st.zoom, h = img.naturalHeight * base * st.zoom, rw = S * st.width;

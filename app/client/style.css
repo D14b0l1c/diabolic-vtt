@@ -204,7 +204,7 @@ body.dm .tab[data-filter="monster"] [data-kind]:not([data-kind="monster"]), body
 #stage.sketching, #stage.sketching .token { cursor: crosshair; }
 #sketchTools { margin-top: 6px; } #sketchTools > div, #sketchLabelForm { margin: 4px 0; } #sketchTools small { display: block; margin: 4px 0; }
 #sketchTools button.on { background: var(--accent); color: var(--accent-ink); }
-#mapSetups { margin-top: 10px; } #mapSetups small { display: block; margin: 4px 0; } #mapSetupsSummary { white-space: pre-line; }
+#mapSetups { margin-top: 10px; } #mapSetups small { display: block; margin: 4px 0; } #mapSetupsSummary, #mapSetupsStepSummary { white-space: pre-line; }
 #mapSetupsControls { display: grid; gap: 8px; min-width: 0; max-width: 100%; overflow-wrap: anywhere; margin: 8px 0; }
 #mapSetupsControls .setup-control-group { min-width: 0; max-width: 100%; padding: 6px; border: 1px solid var(--line); border-radius: 6px; }
 #mapSetupsControls .setup-control-heading { display: block; margin-bottom: 4px; font-size: 12px; }
@@ -737,3 +737,9 @@ body.reduce-motion *, body.reduce-motion *::before, body.reduce-motion *::after 
 #heroPreviewPick:focus-visible, #heroPreviewBack:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .token.unseen { opacity: .35; }
 
+
+/* Set in the style sheet, not in style attributes: the page's Content-Security-Policy allows no inline styles. */
+.span-all { grid-column: 1 / -1; }
+.tc-row input.fx-bonus { width: 4em; }
+.class-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; } .class-row input[type=number] { width: 64px; }
+.wz-class-row { margin-top: 6px; } .sheet-class-row { margin-bottom: 8px; }

@@ -50,7 +50,7 @@ test("private HTTP reply does not reach state or other screens; explicit UI quer
  const a=source.indexOf('  if (p === "/api/action"'),b=source.indexOf('  if (p === "/api/hero-preview"',a);
  const dispatch=new Function("p","req","res","act","body",source.slice(a,b));
  const res={writeHead(status){this.status=status;},end(data){this.data=data;}};
- dispatch("/api/action",{method:"POST"},res,h.act,(req,limit,cb)=>cb(JSON.stringify(h.request)));
+ dispatch("/api/action",{method:"POST"},res,h.act,(req,res,limit,cb)=>cb(JSON.stringify(h.request)));
  assert.equal(res.status,200);assert.deepEqual(JSON.parse(res.data),line(20));
  assert.doesNotMatch(JSON.stringify(h.state),/movement left|costFeet|combatMovement/);
  assert.match(client,/Movement left\?/);assert.match(client,/type:"initMovementRemaining",map,tokenId,connection/);

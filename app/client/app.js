@@ -321,9 +321,9 @@ function renderTokens() {
     pic.src = typeof t.url === "string" ? (typeof ContentKey === "object" ? ContentKey.src(t.url) : t.url) : ""; label.textContent = t.name;
     el.append(pic, label);
     // a sheet the players are sent only in part (limited: an NPC or monster of the DM's) has a health bar when its hit points came along, and cannot be opened
-    if (sh && (!sh.limited || Number.isFinite(sh.hp))) { const b = document.createElement("div"); b.className = "tbar"; b.innerHTML = `<i style="width:${Math.max(0, Math.min(100, 100 * sh.hp / sh.hpMax)) || 0}%"></i>`; el.appendChild(b); }
+    if (sh && (!sh.limited || Number.isFinite(sh.hp))) { const b = document.createElement("div"); b.className = "tbar"; const i = document.createElement("i"); i.style.width = (Math.max(0, Math.min(100, 100 * sh.hp / sh.hpMax)) || 0) + "%"; b.appendChild(i); el.appendChild(b); }
     if (sh && !sh.limited) el.ondblclick = () => openSheet(sh.id);
-    if (!sh && t.hpMax && isDM()) { const b = document.createElement("div"); b.className = "tbar mon"; b.innerHTML = `<i style="width:${Math.max(0, Math.min(100, 100 * t.hp / t.hpMax))}%"></i>`; el.appendChild(b); }
+    if (!sh && t.hpMax && isDM()) { const b = document.createElement("div"); b.className = "tbar mon"; const i = document.createElement("i"); i.style.width = Math.max(0, Math.min(100, 100 * t.hp / t.hpMax)) + "%"; b.appendChild(i); el.appendChild(b); }
     const badges = tokenBadges(t.conds, down);
     if (badges.length) { const c = document.createElement("div"); c.className = "conds"; c.textContent = badges.join(" · "); c.title = [...(down ? ["down (0 HP)"] : []), ...(t.conds || [])].join(", "); el.appendChild(c); }
     if (typeof ActiveEffects === "object") ActiveEffects.badge(el, t); // the names of the active effects this screen may know of (active-effects.js)
@@ -523,7 +523,7 @@ function renderCatalog() {
       hpMax: isDM() && mon ? monsterStats(mon, monsterLevel()).hp : undefined });
     pal.appendChild(i);
   }
-  if (!pal.children.length) pal.innerHTML = `<span class="hint" style="grid-column:1/-1">No tokens yet. Make one from any picture below.</span>`;
+  if (!pal.children.length) pal.innerHTML = `<span class="hint span-all">No tokens yet. Make one from any picture below.</span>`;
   $("#storyRoom").textContent = "";
 }
 async function manageMap(type) {
@@ -692,7 +692,7 @@ function renderTokCard() {
   const mon = cardMonster(t);
   card.innerHTML = `<div class="tc-head"><b></b> <button class="mini" type="button" data-a="close" aria-label="Close the token card" title="Close">✕</button></div>
     ${isDM() && !sh ? `<div class="tc-hp">HP <input type="number" data-a="hp" value="${t.hp ?? ""}" placeholder="—"> / <input type="number" data-a="hpMax" value="${t.hpMax ?? ""}" placeholder="max"></div>
-      <div class="bar big"><i style="width:${hpPct(t)}%"></i></div>
+      <div class="bar big"><i></i></div>
       <div class="tc-row"><input type="number" min="0" data-a="amt" placeholder="amount"><button class="mini danger" data-a="dmg">Damage</button><button class="mini" data-a="heal">Heal</button></div>` : ""}
     ${sh ? `<div class="tc-row"><span class="tc-hpline">HP ${sh.hp}/${sh.hpMax}${sh.hp <= 0 ? " · down" : ""}</span> <button class="mini" data-a="sheet">Open sheet</button></div>` : ""}
     ${carriesLight(t, sh) ? `<label class="tc-row">Carrying a light: <select data-a="light">${CARRIED_LIGHTS.map(([k, name]) => `<option value="${k}"${k === carriedLight(sh) ? " selected" : ""}>${name}</option>`).join("")}</select></label>` : ""}
@@ -703,6 +703,7 @@ function renderTokCard() {
       ${it && !inInit ? `<button class="mini" data-a="init">Add to initiative</button>` : ""}
       ${mon ? `<button class="mini" data-a="stats">Open stats</button>` : ""}</div>` : ""}`;
   card.querySelector("b").textContent = t.name;
+  const hpBar = card.querySelector(".bar i"); if (hpBar) hpBar.style.width = hpPct(t) + "%"; // set here, not as a style attribute (the page's Content-Security-Policy)
   if (typeof ActiveEffects === "object") ActiveEffects.decorate(card, t); // the DM's Effects fold under Conditions (active-effects.js)
   if (typeof TokenQuickActions === "object") TokenQuickActions.decorate(card, t, sh); // a player's own hero: ready attacks and Roll a check (token-quick-actions.js)
   if (wasOpen !== null) card.querySelector(".tc-fold").open = wasOpen;

@@ -33,7 +33,7 @@ test("action endpoint returns the actual rejection reason", () => {
   const res = { writeHead(code) { status = code; }, end(value) { message = value; } };
   vm.runInNewContext("(function(){ " + server.slice(start, end) + " })()", {
     p: "/api/action", req: { method: "POST" }, res,
-    body(req, limit, cb) { cb('{"type":"lairGroupOpen"}'); },
+    body(req, res, limit, cb) { cb('{"type":"lairGroupOpen"}'); },
     act() { throw Error("Unknown hero"); }, console: { error() {} }
   });
   assert.equal(status, 400);

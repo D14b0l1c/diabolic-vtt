@@ -125,7 +125,7 @@ const ActiveEffects = (() => {
       <span class="tc-row"><select data-fx="cvis" aria-label="Who is told of this concentration">${VISIBILITY.map(([v, n]) => `<option value="${v}"${c.visibility === v ? " selected" : ""}>${n}</option>`).join("")}</select>
       <button class="mini danger" type="button" data-fx="cend">End concentration</button></span>
       ${(c.saves || []).length ? `<ul class="fx-saves">${c.saves.map(sv => `<li data-fx-save="${h(sv.id)}">Constitution save DC ${h(sv.dc)} <small>(${h(sv.damage)} damage${sv.request ? ", asked of the player" : ""})</small>
-        <span class="tc-row"><input type="number" data-fx="bonus" min="-20" max="30" value="0" aria-label="Constitution save bonus" style="width:4em">
+        <span class="tc-row"><input type="number" data-fx="bonus" min="-20" max="30" value="0" aria-label="Constitution save bonus" class="fx-bonus">
         <button class="mini" type="button" data-fx="croll">Roll</button><button class="mini" type="button" data-fx="cpass">Passed</button><button class="mini danger" type="button" data-fx="cfail">Failed</button></span></li>`).join("")}</ul>` : ""}</div>`;
   }
   // What the server answered, said on the screen.
