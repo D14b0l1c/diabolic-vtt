@@ -325,14 +325,16 @@ The Monsters group closes only when: 22 profiles reviewed; 22 signature packages
 
 - **M870 MON-19 and M840 closed** (owner-approved planning recommendation 2026-12-12). Ice Revenant passes M808 and M816: Vow routine at L1–4, attacks from L5, attack bonus governs; schedule Calculated in [[Ice Revenant]]. **M840:** Destroy Undead uses each undead's calculated CR against the Cleric's own level; at equal levels the Hollow Spirit and Wraith of Despair qualify at 11 of 16 levels (8, 11–20) and the Ice Revenant at 5 (8, 11, 14, 15, 17), which follows from its higher defensive rating. Closed with no weaker variants; standard Turn Undead and Destroy Undead stand. No changes, no finding.
 
+- **M871 MON-20** (owner-approved planning recommendation 2026-12-12). Crysalith passes M808 and M816 with the F002 strike damage as Profile B: DPR 7.5 / 9.67 / 21 / 33.5 / 61.5 (L1–2 / 3–4 / 5–10 / 11–16 / 17–20), attack bonus governs, two saves give no AC bonus, cold immunity and psychic resistance no multiplier; 60 variants Calculated in [[Crysalith, the Heartless]]. No changes, no finding. The Water package and all five guardians are closed for source review and CR.
+
 ### Status
 
 | Work package | Decisions | Status |
 |---|---|---|
-| A — Scope and authority | M804–M808 | Approved; validation records 19 / 22 |
-| B — Creature and reward review | M809–M818 | In progress: Spirit 4 / 4 (source review and CR closed; combat tests in Package G); Air 4 / 4 (source review and CR closed); Fire 4 / 4 (source review and CR closed); Earth 4 / 4 (source review and CR closed); Water 3 / 4 |
+| A — Scope and authority | M804–M808 | Approved; validation records 20 / 22 |
+| B — Creature and reward review | M809–M818 | In progress: Spirit 4 / 4 (source review and CR closed; combat tests in Package G); Air 4 / 4 (source review and CR closed); Fire 4 / 4 (source review and CR closed); Earth 4 / 4 (source review and CR closed); Water 4 / 4 (source review and CR closed) |
 | C — CR method | M819–M829 | Approved |
-| D — CR calculation | M830–M836 | In progress: 540 / 720 Calculated |
+| D — CR calculation | M830–M836 | In progress: 600 / 720 Calculated |
 | E — Destroy Undead | M837–M840 | Approved; waits on D |
 | F — Encounter difficulty | M841–M844 | Approved; waits on D |
 | G — Combat tests | M845–M849 | Approved; not started |
