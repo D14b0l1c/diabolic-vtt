@@ -1,0 +1,822 @@
+{
+ "visionEnabled": {},
+ "revealAreas": {
+  "/content/Lairs/images/02%20Vampire%20Lair%20map.webp": [
+   {
+    "kind": "hide",
+    "rect": {
+     "x": 0.1,
+     "y": 0.1,
+     "w": 0.1,
+     "h": 0.1
+    }
+   }
+  ]
+ },
+ "map": "/content/Lairs/images/00%20Start%20map.jpg",
+ "tokens": [
+  {
+   "id": "f48fe674-3d34-44ca-b1d9-affa0ff18d70",
+   "url": "/letter/A-198.svg",
+   "name": "Ash Vale",
+   "kind": "player",
+   "owner": "Player One",
+   "sheetId": "hero-ash01",
+   "size": 1,
+   "hidden": false,
+   "map": "/content/Lairs/images/02%20Vampire%20Lair%20map.webp",
+   "x": 0.4852941176470588,
+   "y": 0.8676470588235294
+  },
+  {
+   "id": "9a6e00bd-9d14-4d76-9b8e-e51be70e0596",
+   "url": "/letter/B-129.svg",
+   "name": "Bram Stone",
+   "kind": "player",
+   "owner": "Player Two",
+   "sheetId": "hero-bram02",
+   "size": 1,
+   "hidden": false,
+   "map": "/content/Lairs/images/11%20Demon%20Inferno%20Pit%20map.jpg",
+   "x": 0.18333333333333332,
+   "y": 0.48333333333333334
+  },
+  {
+   "id": "37a8075e-4bf7-4fb2-a015-8f28cc1403c3",
+   "url": "/letter/C-162.svg",
+   "name": "Cora Fen",
+   "kind": "player",
+   "owner": "Player Two",
+   "sheetId": "hero-cora03",
+   "size": 1,
+   "hidden": false,
+   "map": "/content/Lairs/images/12%20Skeleton%20Bone%20Crypt%20map.webp",
+   "x": 0.4722222222222222,
+   "y": 0.8611111111111112
+  },
+  {
+   "id": "713573be-9508-4683-95bb-14e1e8b0cebc",
+   "url": "/content/Monsters/images/Vampire%20token.png",
+   "name": "Vampire 1",
+   "kind": "monster",
+   "owner": "Test DM",
+   "map": "/content/Lairs/images/02%20Vampire%20Lair%20map.webp",
+   "x": 0.5882352941176471,
+   "y": 0.5,
+   "size": 1,
+   "hidden": true,
+   "conds": [],
+   "hpMax": 45,
+   "hp": 45
+  },
+  {
+   "id": "64c43ca4-f782-42bf-a140-6d416598d8f4",
+   "url": "/content/Monsters/images/Vampire%20token.png",
+   "name": "Vampire 2",
+   "kind": "monster",
+   "owner": "Test DM",
+   "map": "/content/Lairs/images/02%20Vampire%20Lair%20map.webp",
+   "x": 0.4558823529411765,
+   "y": 0.576414006216274,
+   "size": 1,
+   "hidden": true,
+   "conds": [],
+   "hpMax": 45,
+   "hp": 45
+  },
+  {
+   "id": "c0c9b0fb-b596-4ebc-beb3-49a3d42893c7",
+   "url": "/content/Monsters/images/Vampire%20token.png",
+   "name": "Vampire 3",
+   "kind": "monster",
+   "owner": "Test DM",
+   "map": "/content/Lairs/images/02%20Vampire%20Lair%20map.webp",
+   "x": 0.4558823529411764,
+   "y": 0.423585993783726,
+   "size": 1,
+   "hidden": true,
+   "conds": [],
+   "hpMax": 45,
+   "hp": 45
+  }
+ ],
+ "chat": [
+  {
+   "sys": true,
+   "text": "Player One created the hero Ash Vale.",
+   "t": 1797053521868
+  },
+  {
+   "sys": true,
+   "text": "Player Two created the hero Bram Stone.",
+   "t": 1797053521960
+  },
+  {
+   "sys": true,
+   "text": "Player Two created the hero Cora Fen.",
+   "t": 1797053522043
+  },
+  {
+   "sys": true,
+   "text": "🎲 The Devil's Die (expedition round 5 of 10): Group 1 → door 8, Group 2 → door 11.",
+   "t": 1797053522429
+  },
+  {
+   "sys": true,
+   "secret": true,
+   "text": "🔒 Monster level locked at L 3 until the clock strikes. Door 8 08 Grim Reaper Crossroad: 4 = 4 Grim Reaper (twist d6 5) · Door 11 11 Demon Inferno Pit: 1 = 1 Demon (twist d6 2)",
+   "t": 1797053522429
+  },
+  {
+   "sys": true,
+   "text": "Bram Stone, Cora Fen step through door 11.",
+   "t": 1797053522506
+  },
+  {
+   "sys": true,
+   "text": "Cora Fen is sent to 06 Ghost Haunting Chamber.",
+   "t": 1797053522578
+  },
+  {
+   "sys": true,
+   "text": "Cora Fen is sent to 12 Skeleton Bone Crypt.",
+   "t": 1797053522658
+  },
+  {
+   "sys": true,
+   "text": "Ash Vale steps through door 8.",
+   "t": 1797053522743
+  },
+  {
+   "sys": true,
+   "text": "Ash Vale is sent to 02 Vampire Lair.",
+   "t": 1797053522825
+  },
+  {
+   "sys": true,
+   "secret": true,
+   "text": "🔒 Encounter in 02 Vampire Lair (L 3): d4 = 3 × Vampire, each 45 HP, AC 13, +5 to hit ×1, 1d8+2, DC 11. Twist: Dawn draught: a cracked window lets in a sliver of moonlight-turned-sunlight. Any creature pushed into it takes H d6 radiant. All placed hidden: right-click to reveal.",
+   "t": 1797053522915
+  },
+  {
+   "sys": true,
+   "text": "Initiative: Ash Vale 3 (d20 3+0)",
+   "t": 1797053523137
+  },
+  {
+   "sys": true,
+   "secret": true,
+   "text": "🔒 Monster initiative: Vampire 1 16 (d20 14+2), Vampire 2 14 (d20 12+2), Vampire 3 10 (d20 8+2)",
+   "t": 1797053523137
+  },
+  {
+   "sys": true,
+   "text": "Ash Vale: Bless.",
+   "t": 1797053523564
+  },
+  {
+   "sys": true,
+   "secret": true,
+   "text": "🔒 Essence of Dread: bottled, carried by Ash Vale.",
+   "t": 1797053523778
+  },
+  {
+   "sys": true,
+   "secret": true,
+   "text": "🔒 New highest count of unique bottled Essences: 1. Reveal clue 1 and award the milestone level.",
+   "t": 1797053523778
+  },
+  {
+   "sys": true,
+   "secret": true,
+   "text": "🔒 Essence of Mischief: bottled, carried by Ash Vale.",
+   "t": 1797053523862
+  },
+  {
+   "sys": true,
+   "secret": true,
+   "text": "🔒 New highest count of unique bottled Essences: 2. Reveal clue 2 and award the milestone level.",
+   "t": 1797053523862
+  },
+  {
+   "sys": true,
+   "secret": true,
+   "text": "🔒 Essence of Annihilation: bottled, carried by Ash Vale.",
+   "t": 1797053523944
+  },
+  {
+   "sys": true,
+   "secret": true,
+   "text": "🔒 New highest count of unique bottled Essences: 3. Reveal clue 3 and award the milestone level.",
+   "t": 1797053523944
+  },
+  {
+   "sys": true,
+   "secret": true,
+   "text": "🔒 Essence of Malice: bottled, carried by Ash Vale.",
+   "t": 1797053524029
+  },
+  {
+   "sys": true,
+   "secret": true,
+   "text": "🔒 New highest count of unique bottled Essences: 4. Reveal clue 4 and award the milestone level.",
+   "t": 1797053524029
+  },
+  {
+   "sys": true,
+   "secret": true,
+   "text": "🔒 Essence of Terror: bottled, carried by Ash Vale.",
+   "t": 1797053524095
+  },
+  {
+   "sys": true,
+   "secret": true,
+   "text": "🔒 New highest count of unique bottled Essences: 5. Reveal clue 5 and award the milestone level.",
+   "t": 1797053524095
+  },
+  {
+   "sys": true,
+   "secret": true,
+   "text": "🔒 Essence of Torment: absorbed by Bram Stone.",
+   "t": 1797053524176
+  },
+  {
+   "sys": true,
+   "text": "🍬 Ash Vale: d4 2, d20 1 → Candy of Strength (held: eat it, or hand it to a hero within 5 ft).",
+   "t": 1797053524246
+  },
+  {
+   "sys": true,
+   "text": "🍬 Bram Stone: d4 1, d20 5 → Trick of Frailty (held: crush it to curse the monsters of later encounters).",
+   "t": 1797053524315
+  },
+  {
+   "sys": true,
+   "text": "🍬 Cora Fen: d4 4, d20 3 → Candy of Dexterity (held: eat it, or hand it to a hero within 5 ft).",
+   "t": 1797053524381
+  },
+  {
+   "sys": true,
+   "text": "🍬 Ash Vale eats Candy of Strength (bonus action): +1 Strength.",
+   "t": 1797053524652
+  },
+  {
+   "sys": true,
+   "secret": true,
+   "text": "🔒 Cora Fen is dead: 0 eaten Treats and no absorbed power lost. Bottles stay with the party; hand on the ones Cora Fen carried, and the 1 held candy (Give in the tracker).",
+   "t": 1797053524715
+  },
+  {
+   "who": "Player One",
+   "text": "We found the coffins.",
+   "t": 1797053524781
+  }
+ ],
+ "sheets": [
+  {
+   "id": "hero-ash01",
+   "name": "Ash Vale",
+   "cls": "Fighter",
+   "race": "",
+   "level": 3,
+   "ac": 15,
+   "hp": 24,
+   "hpMax": 24,
+   "temp": 0,
+   "speed": 30,
+   "hitDice": "",
+   "conditions": "",
+   "insp": false,
+   "abil": {
+    "str": 10,
+    "dex": 10,
+    "con": 10,
+    "int": 10,
+    "wis": 10,
+    "cha": 10
+   },
+   "saves": {
+    "str": false,
+    "dex": false,
+    "con": false,
+    "int": false,
+    "wis": false,
+    "cha": false
+   },
+   "skills": {},
+   "spellAbil": "",
+   "attacks": [],
+   "death": {
+    "s": 0,
+    "f": 0
+   },
+   "features": "",
+   "spells": "",
+   "inventory": "",
+   "notes": "",
+   "token": "",
+   "rev": 1,
+   "owner": "Player One",
+   "room": "/content/Lairs/images/02%20Vampire%20Lair%20map.webp"
+  },
+  {
+   "id": "hero-bram02",
+   "name": "Bram Stone",
+   "cls": "Fighter",
+   "race": "",
+   "level": 3,
+   "ac": 15,
+   "hp": 24,
+   "hpMax": 24,
+   "temp": 0,
+   "speed": 30,
+   "hitDice": "",
+   "conditions": "",
+   "insp": false,
+   "abil": {
+    "str": 10,
+    "dex": 10,
+    "con": 10,
+    "int": 10,
+    "wis": 10,
+    "cha": 10
+   },
+   "saves": {
+    "str": false,
+    "dex": false,
+    "con": false,
+    "int": false,
+    "wis": false,
+    "cha": false
+   },
+   "skills": {},
+   "spellAbil": "",
+   "attacks": [],
+   "death": {
+    "s": 0,
+    "f": 0
+   },
+   "features": "",
+   "spells": "",
+   "inventory": "",
+   "notes": "",
+   "token": "",
+   "rev": 1,
+   "owner": "Player Two",
+   "room": "/content/Lairs/images/11%20Demon%20Inferno%20Pit%20map.jpg"
+  },
+  {
+   "id": "hero-cora03",
+   "name": "Cora Fen",
+   "cls": "Fighter",
+   "race": "",
+   "level": 3,
+   "ac": 15,
+   "hp": 24,
+   "hpMax": 24,
+   "temp": 0,
+   "speed": 30,
+   "hitDice": "",
+   "conditions": "",
+   "insp": false,
+   "abil": {
+    "str": 10,
+    "dex": 10,
+    "con": 10,
+    "int": 10,
+    "wis": 10,
+    "cha": 10
+   },
+   "saves": {
+    "str": false,
+    "dex": false,
+    "con": false,
+    "int": false,
+    "wis": false,
+    "cha": false
+   },
+   "skills": {},
+   "spellAbil": "",
+   "attacks": [],
+   "death": {
+    "s": 0,
+    "f": 0
+   },
+   "features": "",
+   "spells": "",
+   "inventory": "",
+   "notes": "",
+   "token": "",
+   "rev": 1,
+   "owner": "Player Two",
+   "room": "/content/Lairs/images/12%20Skeleton%20Bone%20Crypt%20map.webp"
+  }
+ ],
+ "grid": {
+  "/content/Lairs/images/02%20Vampire%20Lair%20map.webp": 24
+ },
+ "gridStyle": {
+  "/content/Lairs/images/02%20Vampire%20Lair%20map.webp": {
+   "colour": "white",
+   "strength": "strong"
+  }
+ },
+ "groups": [],
+ "init": {
+  "/content/Lairs/images/02%20Vampire%20Lair%20map.webp": {
+   "round": 1,
+   "turn": 1,
+   "order": [
+    {
+     "id": "e5bc8645",
+     "tokenId": "713573be-9508-4683-95bb-14e1e8b0cebc",
+     "name": "Vampire 1",
+     "value": 16,
+     "mod": 2,
+     "die": 14,
+     "hero": false,
+     "hidden": true
+    },
+    {
+     "id": "724734b7",
+     "tokenId": "64c43ca4-f782-42bf-a140-6d416598d8f4",
+     "name": "Vampire 2",
+     "value": 14,
+     "mod": 2,
+     "die": 12,
+     "hero": false,
+     "hidden": true
+    },
+    {
+     "id": "4ca754dc",
+     "tokenId": "c0c9b0fb-b596-4ebc-beb3-49a3d42893c7",
+     "name": "Vampire 3",
+     "value": 10,
+     "mod": 2,
+     "die": 8,
+     "hero": false,
+     "hidden": true
+    },
+    {
+     "id": "4829177d",
+     "tokenId": "f48fe674-3d34-44ca-b1d9-affa0ff18d70",
+     "name": "Ash Vale",
+     "value": 3,
+     "mod": 0,
+     "die": 3,
+     "hero": true,
+     "hidden": false
+    }
+   ],
+   "encounter": 1
+  }
+ },
+ "progress": {
+  "/content/Lairs/images/02%20Vampire%20Lair%20map.webp": {
+   "coffins": true
+  }
+ },
+ "visits": {
+  "02 Vampire Lair": {
+   "count": 1,
+   "twists": [
+    2
+   ],
+   "open": true
+  }
+ },
+ "expedition": {
+  "round": 5,
+  "L": 3,
+  "groups": [
+   {
+    "g": 1,
+    "d20": 8,
+    "d4": 4,
+    "d6": 5,
+    "heroes": [
+     "hero-ash01"
+    ]
+   },
+   {
+    "g": 2,
+    "d20": 11,
+    "d4": 1,
+    "d6": 2,
+    "heroes": [
+     "hero-bram02",
+     "hero-cora03"
+    ]
+   }
+  ],
+  "dest": [
+   {
+    "n": 8,
+    "lair": "08 Grim Reaper Crossroad",
+    "monster": "Grim Reaper",
+    "map": "/content/Lairs/images/08%20Grim%20Reaper%20Crossroad%20map.jpg",
+    "groups": [
+     {
+      "g": 1,
+      "d20": 8,
+      "d4": 4,
+      "d6": 5,
+      "heroes": [
+       "hero-ash01"
+      ]
+     }
+    ],
+    "built": false,
+    "sent": true,
+    "back": true
+   },
+   {
+    "n": 11,
+    "lair": "11 Demon Inferno Pit",
+    "monster": "Demon",
+    "map": "/content/Lairs/images/11%20Demon%20Inferno%20Pit%20map.jpg",
+    "groups": [
+     {
+      "g": 2,
+      "d20": 11,
+      "d4": 1,
+      "d6": 2,
+      "heroes": [
+       "hero-bram02",
+       "hero-cora03"
+      ]
+     }
+    ],
+    "built": false,
+    "sent": true,
+    "back": false
+   }
+  ]
+ },
+ "encounterRolls": [],
+ "monsterCombatRolls": [],
+ "teams": {
+  "hero-ash01": 1,
+  "hero-bram02": 2,
+  "hero-cora03": 2
+ },
+ "sent": [
+  {
+   "key": "780076d2",
+   "map": "/content/Lairs/images/11%20Demon%20Inferno%20Pit%20map.jpg",
+   "lair": "11 Demon Inferno Pit",
+   "heroes": [
+    "hero-bram02",
+    "hero-cora03"
+   ]
+  }
+ ],
+ "fought": {
+  "/content/Lairs/images/02%20Vampire%20Lair%20map.webp": true
+ },
+ "liftedExitSeals": {},
+ "darknessDoorState": {},
+ "roomLightState": {},
+ "counterplay": {
+  "12 Skeleton Bone Crypt": {
+   "visit": 0,
+   "steps": {
+    "guardian": true,
+    "keeper": true
+   }
+  }
+ },
+ "carriedLights": {},
+ "campaign": {
+  "round": 4,
+  "trust": 3,
+  "essences": [
+   "Essence of Annihilation",
+   "Essence of Dread",
+   "Essence of Malice",
+   "Essence of Mischief",
+   "Essence of Terror"
+  ],
+  "clues": [
+   false,
+   false,
+   false,
+   false,
+   false
+  ],
+  "lockL": 3,
+  "encounters": 1,
+  "essenceLedger": [
+   {
+    "id": "805acd3d-13bc-4512-8663-ff3585e580b8",
+    "type": "Essence of Dread",
+    "status": "bottled",
+    "holder": "hero-ash01",
+    "at": 1797053523777
+   },
+   {
+    "id": "447f289c-84bc-4001-9182-7147661e3b81",
+    "type": "Essence of Mischief",
+    "status": "bottled",
+    "holder": "hero-ash01",
+    "at": 1797053523862
+   },
+   {
+    "id": "656a2277-4ca5-4be0-81d6-c8d80c65cc7e",
+    "type": "Essence of Annihilation",
+    "status": "bottled",
+    "holder": "hero-ash01",
+    "at": 1797053523944
+   },
+   {
+    "id": "db5dab4e-45dc-4735-8251-cce03424e055",
+    "type": "Essence of Malice",
+    "status": "bottled",
+    "holder": "hero-ash01",
+    "at": 1797053524029
+   },
+   {
+    "id": "3f37ad19-a378-4d9c-ad24-b11b6632f8d2",
+    "type": "Essence of Terror",
+    "status": "bottled",
+    "holder": "hero-ash01",
+    "at": 1797053524094
+   },
+   {
+    "id": "35227775-43e3-42f9-ac21-8891e51caa41",
+    "type": "Essence of Torment",
+    "status": "absorbed",
+    "holder": "hero-bram02",
+    "at": 1797053524176
+   }
+  ],
+  "essenceHigh": 5,
+  "candyLog": [
+   {
+    "id": "2b80daca-3f35-454a-bb92-2dded1c2b8bd",
+    "heroId": "hero-ash01",
+    "source": "Vampire Lair",
+    "d4": 2,
+    "d20": 1,
+    "kind": "treat",
+    "name": "Candy of Strength",
+    "stat": "str",
+    "delta": 1,
+    "at": 1797053524246,
+    "state": "used",
+    "holder": null,
+    "usedAt": 1797053524648,
+    "eater": "hero-ash01"
+   },
+   {
+    "id": "70825300-fb2d-4402-a0dc-ab12cfad5e29",
+    "heroId": "hero-bram02",
+    "source": "Ghost Haunting Chamber",
+    "d4": 1,
+    "d20": 5,
+    "kind": "trick",
+    "name": "Trick of Frailty",
+    "stat": "con",
+    "delta": -1,
+    "at": 1797053524315,
+    "state": "held",
+    "holder": "hero-bram02"
+   },
+   {
+    "id": "e780d590-74b2-4576-acc3-0c720493a9f3",
+    "heroId": "hero-cora03",
+    "source": "roll",
+    "d4": 4,
+    "d20": 3,
+    "kind": "treat",
+    "name": "Candy of Dexterity",
+    "stat": "dex",
+    "delta": 1,
+    "at": 1797053524381,
+    "state": "held",
+    "holder": "hero-cora03"
+   }
+  ],
+  "fallen": {
+   "hero-cora03": {
+    "at": 1797053524714
+   }
+  }
+ },
+ "customContent": [],
+ "visited": {
+  "hero-ash01": [
+   "/content/Lairs/images/00%20Start%20map.jpg",
+   "/content/Lairs/images/08%20Grim%20Reaper%20Crossroad%20map.jpg",
+   "/content/Lairs/images/02%20Vampire%20Lair%20map.webp"
+  ],
+  "hero-bram02": [
+   "/content/Lairs/images/00%20Start%20map.jpg",
+   "/content/Lairs/images/11%20Demon%20Inferno%20Pit%20map.jpg"
+  ],
+  "hero-cora03": [
+   "/content/Lairs/images/00%20Start%20map.jpg",
+   "/content/Lairs/images/11%20Demon%20Inferno%20Pit%20map.jpg",
+   "/content/Lairs/images/06%20Ghost%20Haunting%20Chamber%20map.jpg",
+   "/content/Lairs/images/12%20Skeleton%20Bone%20Crypt%20map.webp"
+  ]
+ },
+ "pins": {
+  "/content/Lairs/images/02%20Vampire%20Lair%20map.webp": [
+   {
+    "id": "636ab0d4-7ee1-4772-bdf2-56b2d0435d9e",
+    "x": 0.4,
+    "y": 0.4,
+    "title": "Coffin",
+    "note": "Under the altar",
+    "shown": true
+   }
+  ]
+ },
+ "drawings": {
+  "/content/Lairs/images/02%20Vampire%20Lair%20map.webp": [
+   {
+    "id": "a8e2bbc8-b961-4fb5-a242-c9d359f38aed",
+    "kind": "text",
+    "point": {
+     "x": 0.6,
+     "y": 0.6
+    },
+    "text": "Mist",
+    "colour": "orange",
+    "shown": true
+   }
+  ]
+ },
+ "effects": {
+  "ledger": {
+   "version": 1,
+   "effects": [
+    {
+     "instanceId": "fx-b64ae86a-cd7f-42ce-bc6b-a445779e09e3",
+     "targetId": "sheet:hero-ash01",
+     "sourceId": "dm",
+     "definition": {
+      "id": "bless",
+      "name": "Bless",
+      "stack": "cumulative",
+      "group": "bless",
+      "duration": {
+       "kind": "rounds",
+       "rounds": 10
+      },
+      "removeOn": [],
+      "operations": [
+       {
+        "kind": "add",
+        "stat": "attack",
+        "value": 1
+       },
+       {
+        "kind": "add",
+        "stat": "saves",
+        "value": 1
+       }
+      ],
+      "resource": null
+     },
+     "expiresAt": 10,
+     "remaining": null,
+     "clock": "room-1f4174f70aae330454434183",
+     "appliedAt": 0,
+     "note": {
+      "target": "Ash Vale"
+     }
+    }
+   ],
+   "seen": [
+    "fx-b64ae86a-cd7f-42ce-bc6b-a445779e09e3"
+   ]
+  },
+  "clocks": {
+   "room-1f4174f70aae330454434183": {
+    "map": "/content/Lairs/images/02%20Vampire%20Lair%20map.webp",
+    "clock": 0,
+    "turn": {
+     "round": 1,
+     "now": "64c43ca4-f782-42bf-a140-6d416598d8f4",
+     "started": [
+      "64c43ca4-f782-42bf-a140-6d416598d8f4"
+     ],
+     "ended": []
+    },
+    "round": 1
+   }
+  },
+  "ended": []
+ },
+ "movementLedger": [
+  {
+   "map": "/content/Lairs/images/02%20Vampire%20Lair%20map.webp",
+   "tokenId": "64c43ca4-f782-42bf-a140-6d416598d8f4",
+   "round": 1,
+   "feet": 0,
+   "warnedAt": null
+  }
+ ]
+}

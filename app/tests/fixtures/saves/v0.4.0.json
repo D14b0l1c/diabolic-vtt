@@ -1,0 +1,283 @@
+{
+ "map": "/content/Lairs/images/01%20Vampire%20Lair%20map.webp",
+ "tokens": [
+  {
+   "id": "aac13c44-ab64-4fe4-be44-ce12a1c5e640",
+   "url": "/content/Monsters/images/Vampire%20token.png",
+   "name": "Vampire 1",
+   "kind": "monster",
+   "owner": "Test DM",
+   "map": "/content/Lairs/images/01%20Vampire%20Lair%20map.webp",
+   "x": 0.625,
+   "y": 0.5,
+   "size": 1,
+   "hidden": true,
+   "conds": [],
+   "hpMax": 45,
+   "hp": 45
+  },
+  {
+   "id": "6a4561a1-65ed-4467-a2b6-b868f909fad0",
+   "url": "/content/Monsters/images/Vampire%20token.png",
+   "name": "Vampire 2",
+   "kind": "monster",
+   "owner": "Test DM",
+   "map": "/content/Lairs/images/01%20Vampire%20Lair%20map.webp",
+   "x": 0.375,
+   "y": 0.5,
+   "size": 1,
+   "hidden": true,
+   "conds": [],
+   "hpMax": 45,
+   "hp": 45
+  }
+ ],
+ "chat": [
+  {
+   "sys": true,
+   "text": "Player One created a character sheet.",
+   "t": 1797053785982
+  },
+  {
+   "sys": true,
+   "text": "Player Two created a character sheet.",
+   "t": 1797053786063
+  },
+  {
+   "sys": true,
+   "text": "The whole party moves to a new room.",
+   "t": 1797053786256
+  },
+  {
+   "sys": true,
+   "text": "🎲 The Devil's Die (expedition round 4): Group 1 → door 8, Group 2 → door 14.",
+   "t": 1797053786327
+  },
+  {
+   "sys": true,
+   "secret": true,
+   "text": "🔒 Monster level locked at L 3 until the clock strikes. Door 8 18 Grim Reaper Crossroad: 2 = 2 Grim Reaper (twist d6 1) · Door 14 13 Ghoul Cold Storage: 4 = 4 Ghoul (twist d6 2)",
+   "t": 1797053786327
+  },
+  {
+   "sys": true,
+   "secret": true,
+   "text": "🔒 Encounter in 01 Vampire Lair (L 3): d4 = 2 × Vampire, each 45 HP, AC 13, +5 to hit ×1, 1d8+2, DC 11. Twist: Feeding time: one Vampire has just fed. It begins with L temporary HP and offers a deal first. All placed hidden: right-click to reveal.",
+   "t": 1797053786394
+  },
+  {
+   "sys": true,
+   "secret": true,
+   "text": "🔒 Monster initiative: Vampire 1 22 (d20 20+2), Vampire 2 21 (d20 19+2)",
+   "t": 1797053786460
+  },
+  {
+   "who": "Player One",
+   "text": "The party enters the Vampire Lair.",
+   "t": 1797053786648
+  }
+ ],
+ "sheets": [
+  {
+   "id": "hero-ash01",
+   "name": "Ash Vale",
+   "cls": "Fighter",
+   "race": "",
+   "level": 3,
+   "ac": 15,
+   "hp": 24,
+   "hpMax": 24,
+   "temp": 0,
+   "speed": 30,
+   "hitDice": "",
+   "conditions": "",
+   "insp": false,
+   "abil": {
+    "str": 10,
+    "dex": 10,
+    "con": 10,
+    "int": 10,
+    "wis": 10,
+    "cha": 10
+   },
+   "saves": {
+    "str": false,
+    "dex": false,
+    "con": false,
+    "int": false,
+    "wis": false,
+    "cha": false
+   },
+   "skills": {},
+   "spellAbil": "",
+   "attacks": [],
+   "death": {
+    "s": 0,
+    "f": 0
+   },
+   "features": "",
+   "spells": "",
+   "inventory": "",
+   "notes": "",
+   "token": "",
+   "owner": "Player One",
+   "room": "/content/Lairs/images/01%20Vampire%20Lair%20map.webp"
+  },
+  {
+   "id": "hero-bram02",
+   "name": "Bram Stone",
+   "cls": "Fighter",
+   "race": "",
+   "level": 3,
+   "ac": 15,
+   "hp": 24,
+   "hpMax": 24,
+   "temp": 0,
+   "speed": 30,
+   "hitDice": "",
+   "conditions": "",
+   "insp": false,
+   "abil": {
+    "str": 10,
+    "dex": 10,
+    "con": 10,
+    "int": 10,
+    "wis": 10,
+    "cha": 10
+   },
+   "saves": {
+    "str": false,
+    "dex": false,
+    "con": false,
+    "int": false,
+    "wis": false,
+    "cha": false
+   },
+   "skills": {},
+   "spellAbil": "",
+   "attacks": [],
+   "death": {
+    "s": 0,
+    "f": 0
+   },
+   "features": "",
+   "spells": "",
+   "inventory": "",
+   "notes": "",
+   "token": "",
+   "owner": "Player Two",
+   "room": "/content/Lairs/images/01%20Vampire%20Lair%20map.webp"
+  }
+ ],
+ "grid": {
+  "/content/Lairs/images/01%20Vampire%20Lair%20map.webp": 24
+ },
+ "groups": [],
+ "init": {
+  "/content/Lairs/images/01%20Vampire%20Lair%20map.webp": {
+   "round": 1,
+   "turn": 1,
+   "order": [
+    {
+     "id": "c799ac63",
+     "tokenId": "aac13c44-ab64-4fe4-be44-ce12a1c5e640",
+     "name": "Vampire 1",
+     "value": 22,
+     "mod": 2,
+     "die": 20,
+     "hero": false,
+     "hidden": true
+    },
+    {
+     "id": "80b94f0c",
+     "tokenId": "6a4561a1-65ed-4467-a2b6-b868f909fad0",
+     "name": "Vampire 2",
+     "value": 21,
+     "mod": 2,
+     "die": 19,
+     "hero": false,
+     "hidden": true
+    }
+   ]
+  }
+ },
+ "progress": {
+  "/content/Lairs/images/01%20Vampire%20Lair%20map.webp": {
+   "entered": true
+  }
+ },
+ "visits": {
+  "01 Vampire Lair": {
+   "count": 1,
+   "twists": [
+    0
+   ]
+  }
+ },
+ "expedition": {
+  "round": 4,
+  "L": 3,
+  "groups": [
+   {
+    "g": 1,
+    "d20": 8,
+    "d4": 2,
+    "d6": 1
+   },
+   {
+    "g": 2,
+    "d20": 14,
+    "d4": 4,
+    "d6": 2
+   }
+  ],
+  "dest": [
+   {
+    "n": 8,
+    "lair": "18 Grim Reaper Crossroad",
+    "monster": "Grim Reaper",
+    "map": "/content/Lairs/images/18%20Grim%20Reaper%20Crossroad%20map.jpg",
+    "groups": [
+     {
+      "g": 1,
+      "d20": 8,
+      "d4": 2,
+      "d6": 1
+     }
+    ],
+    "built": false
+   },
+   {
+    "n": 14,
+    "lair": "13 Ghoul Cold Storage",
+    "monster": "Ghoul",
+    "map": "/content/Lairs/images/13%20Ghoul%20Cold%20Storage%20map.webp",
+    "groups": [
+     {
+      "g": 2,
+      "d20": 14,
+      "d4": 4,
+      "d6": 2
+     }
+    ],
+    "built": false
+   }
+  ]
+ },
+ "campaign": {
+  "round": 3,
+  "trust": 2,
+  "essences": [
+   "Essence of Dread",
+   "Essence of Mischief"
+  ],
+  "clues": [
+   true,
+   false,
+   false,
+   false,
+   false
+  ],
+  "lockL": 3
+ }
+}
