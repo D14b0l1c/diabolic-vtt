@@ -230,7 +230,7 @@ function renderMap(newMap) {
     $("#maps").value = vm;
   } else renderTokens();
   // the room's name follows the catalog: a renamed map shows its new name at once, not at the next room change
-  const m = catalog.maps.find(m => m.url === vm); $("#roomName").textContent = m ? m.name : "";
+  const m = catalog.maps.find(m => m.url === vm); $("#roomName").textContent = m ? m.title || m.name : ""; // title: the name a player is shown (server.js catalogFor)
   $("#gridCols").value = cols();
   if (typeof refreshMapConfiguration === "function") refreshMapConfiguration(vm);
   if (typeof refreshGridAlignment === "function") refreshGridAlignment(vm);
@@ -505,7 +505,7 @@ function renderCatalog() {
   const bk = catalog.books || [];
   $("#booksBox").hidden = !bk.length;
   $("#books").innerHTML = bk.map(b => `<a class="book" href="${esc(b.url)}" target="_blank" rel="noopener">${esc(b.name)}</a>`).join("");
-  $("#maps").innerHTML = catalog.maps.map(m => `<option value="${esc(m.url)}">${esc(m.name)}</option>`).join("");
+  $("#maps").innerHTML = catalog.maps.map(m => `<option value="${esc(m.url)}">${esc(m.title || m.name)}</option>`).join("");
   $("#maps").value = viewMap();
   $("#maps").onchange = e => jumpTo(e.target.value);
   $("#allHere").onclick = () => send({ type: "map", url: viewMap() });

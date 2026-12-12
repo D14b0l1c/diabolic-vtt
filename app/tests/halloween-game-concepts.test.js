@@ -11,9 +11,10 @@ const os = require("node:os");
 const path = require("node:path");
 const { serve, sheet, until } = require("./darkness-kit.js");
 const { fetchTimed: fetch } = require("./server-test-kit.js");
+const { lairName } = require("./halloween-lairs.js");
 
 const shipped = path.join(__dirname, "..", "..", "campaigns", "halloween-haunted-mansion");
-const COUNTERPLAY = { version: 1, lairs: { "09 Demon Inferno Pit": { title: "Seal the Furnace", noun: "seals disabled", done: "Fiery Aura and Lava Surge are suppressed.",
+const COUNTERPLAY = { version: 1, lairs: { [lairName("Demon Inferno Pit")]: { title: "Seal the Furnace", noun: "seals disabled", done: "Fiery Aura and Lava Surge are suppressed.",
   complete: [["flame", "wrath", "ruin", "last"]], counted: ["flame", "wrath", "ruin"],
   steps: [{ id: "flame", label: "Flame seal" }, { id: "wrath", label: "Wrath seal" }, { id: "ruin", label: "Ruin seal" }, { id: "last", label: "Final words", after: ["flame", "wrath", "ruin"] }] } } };
 
@@ -107,7 +108,7 @@ test("the dawn countdown: disclosed at the toll, counted from the hall's fight, 
 
 test("the DM's lair counterplay: steps for this visit, in order, never sent to players, cleared by a reset", async t => {
   const { s, dm, one, refused, cat } = await night(t);
-  const pit = cat.maps.find(m => m.name === "09 Demon Inferno Pit").url, other = cat.maps.find(m => m.name.startsWith("01 ")).url;
+  const pitName = lairName("Demon Inferno Pit"), pit = cat.maps.find(m => m.name === pitName).url, other = cat.maps.find(m => m.name === lairName("Vampire Lair")).url;
   await until("the DM sees the box", () => dm.state().counterplay && dm.state().counterplay[pit]);
   assert.equal(dm.state().counterplay[other], undefined, "only the lairs the campaign defines");
   assert.deepEqual([dm.state().counterplay[pit].count, dm.state().counterplay[pit].of], [0, 3]);
@@ -115,8 +116,8 @@ test("the DM's lair counterplay: steps for this visit, in order, never sent to p
   await refused({ type: "counterplay", map: other, step: "x", on: true }, "no counterplay");
   for (const step of ["flame", "wrath", "ruin", "last"]) await s.dm({ type: "counterplay", map: pit, step, on: true });
   await until("complete", () => dm.state().counterplay[pit].complete);
-  assert.ok(dm.said("🔒 09 Demon Inferno Pit: Seal the Furnace complete. Fiery Aura and Lava Surge are suppressed."));
-  assert.ok(!one.said("🔒 09 Demon Inferno Pit: Seal the Furnace complete. Fiery Aura and Lava Surge are suppressed."), "the DM's alone");
+  assert.ok(dm.said("🔒 " + pitName + ": Seal the Furnace complete. Fiery Aura and Lava Surge are suppressed."));
+  assert.ok(!one.said("🔒 " + pitName + ": Seal the Furnace complete. Fiery Aura and Lava Surge are suppressed."), "the DM's alone");
   assert.equal(one.state().counterplay, undefined, "never sent to a player");
   const [status] = await s.action({ type: "counterplay", map: pit, step: "flame", on: false }, "Player One", "player");
   assert.ok(status >= 400, "a player cannot tick it");

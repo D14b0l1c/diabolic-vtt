@@ -138,7 +138,7 @@ $("#mpanel").addEventListener("change", e => { if (e.target.id === "mGroups") { 
 
 // fromPanel: the DM picked the group count by hand, so roll fresh d4s instead of using this round's Devil's Die
 function buildEncounter(name, groups, fromPanel) {
-  const room = (catalog.maps.find(m => m.url === viewMap()) || {}).name || "this room";
+  const here = catalog.maps.find(m => m.url === viewMap()) || {}, room = here.title || here.name || "this room";
   const ex = state.expedition, dest = ex && !fromPanel && ex.dest.find(x => x.monster === name && !x.built);
   const how = dest ? `this round's rolls (${dest.groups.map(g => "d4 " + g.d4).join(" + ")})` : `${groups || 1}d4 rolled now`;
   if (!confirm(`Build the ${name} encounter in ${room} from ${how}? Monsters are placed hidden; the details go to your secret chat.`)) return false;
