@@ -9,7 +9,7 @@ tags:
 
 **DM only — full adventure spoilers.** D&D 5e (2014). Starting levels 1–4. This is the at-the-table walkthrough from arrival to the final ending, for a new or experienced Dungeon Master. It contains the existing approved scene instructions, narration, optional interactions, map staging, checks, twists, combat and completion procedures inline; it is not a new ruleset. Keep it open while you run the campaign. Only the Player's Guide and its compatibility note are player-facing.
 
-The door chapters are a reference directory, not a fixed adventure order: follow the Devil's Die. Run the entrance once, the expedition and reunion loop as needed, then the final encounter or failure ending. Use the relevant chapter again when a door repeats. The source notes linked at each chapter remain authoritative if a discrepancy is discovered. This assembled guide is a snapshot of the reviewed campaign; refresh the affected chapter when a canonical rule or room changes. No balance or pending numerical ruling is approved by this document.
+The door chapters are a reference directory, not a fixed adventure order: follow the Devil's Die. Run the entrance once, the expedition and reunion loop as needed, then the final encounter or failure ending. Use the relevant chapter again when a door repeats. The source notes linked at each chapter remain authoritative if a discrepancy is discovered. This assembled guide is a snapshot of the reviewed campaign (source branch at b3f1b737344eab76a32a07be1fc41019c5a20c7a); refresh the affected chapter when a canonical rule or room changes. The shared expedition and reunion procedures above the room chapters govern all rooms: candy is held until used, Essence containment occurs at reunion, and the clock advances once for the whole expedition. Do not interpret shorthand reward descriptions in individual rooms as additional rolls or immediate activation. No balance or pending numerical ruling is approved by this document.
 
 ## A. Before the players join
 
@@ -41,30 +41,32 @@ The door chapters are a reference directory, not a fixed adventure order: follow
 
 ## D. Door directory
 
-Open the matching numbered chapter in this document. The canonical notes remain linked for maintenance and optional detailed lookup; the room play instructions are also printed below.
+Open the matching numbered chapter in this document. In GitHub or a Markdown viewer with heading navigation, use the chapter links below; in Obsidian use the Outline or these links. In the VTT, use the active room's scene panel as the short runbook and this guide as the complete reference. The canonical notes are linked at the start of every chapter.
 
-- Entrance and reunion: [[00 Start]]
-- D20 1: [[01 Banshee Phantom Courtyard]]
-- D20 2: [[02 Vampire Lair]]
-- D20 3: [[03 Werewolf Hunting Grounds]]
-- D20 4: [[04 Mummy Cursed Tomb]]
-- D20 5: [[05 Zombie Graveyard]]
-- D20 6: [[06 Ghost Haunting Chamber]]
-- D20 7: [[07 Witch Ritual Chamber]]
-- D20 8: [[08 Grim Reaper Crossroad]]
-- D20 9: [[09 Haunted Doll House]]
-- D20 10: [[10 Headless Horseman Haunted Stable]]
-- D20 11: [[11 Demon Inferno Pit]]
-- D20 12: [[12 Skeleton Bone Crypt]]
-- D20 13: [[13 Frankenstein Lab]]
-- D20 14: [[14 Ghoul Cold Storage]]
-- D20 15: [[15 Goblin Barracks]]
-- D20 16: [[16 Scarecrow Field]]
-- D20 17: [[17 Sinister Clown Tent]]
-- D20 18: [[18 Black Cat Library]]
-- D20 19: [[19 Pumpkin-Headed Monster Patch]]
-- D20 20: [[20 Troll Cave]]
-- Final encounter and campaign endings: [[Umbraeth Final Encounter]].
+- [00 — Main Entrance, invitation and reunion](#00--main-entrance-invitation-and-reunion)
+- [01 Banshee Phantom Courtyard](#01-banshee-phantom-courtyard)
+- [02 Vampire Lair](#02-vampire-lair)
+- [03 Werewolf Hunting Grounds](#03-werewolf-hunting-grounds)
+- [04 Mummy Cursed Tomb](#04-mummy-cursed-tomb)
+- [05 Zombie Graveyard](#05-zombie-graveyard)
+- [06 Ghost Haunting Chamber](#06-ghost-haunting-chamber)
+- [07 Witch Ritual Chamber](#07-witch-ritual-chamber)
+- [08 Grim Reaper Crossroad](#08-grim-reaper-crossroad)
+- [09 Haunted Doll House](#09-haunted-doll-house)
+- [10 Headless Horseman Haunted Stable](#10-headless-horseman-haunted-stable)
+- [11 Demon Inferno Pit](#11-demon-inferno-pit)
+- [12 Skeleton Bone Crypt](#12-skeleton-bone-crypt)
+- [13 Frankenstein Lab](#13-frankenstein-lab)
+- [14 Ghoul Cold Storage](#14-ghoul-cold-storage)
+- [15 Goblin Barracks](#15-goblin-barracks)
+- [16 Scarecrow Field](#16-scarecrow-field)
+- [17 Sinister Clown Tent](#17-sinister-clown-tent)
+- [18 Black Cat Library](#18-black-cat-library)
+- [19 Pumpkin-Headed Monster Patch](#19-pumpkin-headed-monster-patch)
+- [20 Troll Cave](#20-troll-cave)
+- [Final — The Fifth Toll and Umbraeth](#final--the-fifth-toll-and-umbraeth)
+- [Campaign endings — read aloud and close](#campaign-endings--read-aloud-and-close)
+
 
 ## E. Reunion decision card
 
