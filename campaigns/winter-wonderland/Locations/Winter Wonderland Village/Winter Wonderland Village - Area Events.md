@@ -12,6 +12,8 @@ status: established (owner-approved planning recommendation 2026-12-12)
 *Introduction · Chapter II · Once · Required*
 **Trigger:** the heroes first leave the Sanctum.
 **Read-aloud:** The streets of Winter Wonderland lie under untouched snow. Decorations hang still from frozen rooftops, lanterns flicker without warmth, and the distant bell towers are silent. Five great landmarks rise around the village, joined by roads that vanish into the winter mist.
+
+![[First Sight of Winter Wonderland.png|500]]
 **Play:** observe the settlement and pick out the five destinations; no check. Reveal the five landmark names, their original purposes and the routes. Eldrivar may suggest the Archives; the party chooses.
 **Record:** VILLAGE_INTRODUCED. **Limits:** nothing about the corrupted weapons or Morvanna's plan.
 

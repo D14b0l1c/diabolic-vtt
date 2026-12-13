@@ -241,6 +241,9 @@ Campaign art for Winter Wonderland. See [[Art Direction]] for the style rules. E
 ### The Village Boundary
 ![[The Village Boundary.png|400]]
 
+### First Sight of Winter Wonderland
+![[First Sight of Winter Wonderland.png|400]]
+
 ## DM only (spoilers)
 
 Do not show these to players before the matching reveal (Morvanna, the Forsaken Claus and the corrupted weapons).
