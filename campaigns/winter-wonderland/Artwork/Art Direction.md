@@ -206,4 +206,5 @@ Every art request, so nothing is asked for twice. Check this table, the asset st
 | A01 The Rite (scene) | 2026-12-12 | made: canon relic positions, ashes rising, Eldrivar canon look, no crimson; DM-only until the Rite | `Artwork/Scenes/The Rite.png` |
 | A02 The Awakening (scene) | 2026-12-12 | made: continues A01; relics become the corrupted weapons, Claus matches his card; DM-only until the Awakening | `Artwork/Scenes/The Awakening.png` |
 | A03 Crown of Eternal Frost, entrance (scene) | 2026-12-12 | made: AE-08-02 gates, spectral protector, heroes from the passage; player-facing | `Artwork/Scenes/Crown of Eternal Frost - Entrance.png` |
-| A04 Crown of Eternal Frost, interior (scene) | 2026-12-12 | asked | `Artwork/Scenes/Crown of Eternal Frost - Interior.png` |
+| A04 Crown of Eternal Frost, interior (scene) | 2026-12-12 | made: AE-08-03 palace relief, five elemental sigils, converging silver lines; player-facing on entry | `Artwork/Scenes/Crown of Eternal Frost - Interior.png` |
+| A05 Crown of Eternal Frost, inner chamber (scene) | 2026-12-12 | asked | `Artwork/Scenes/Crown of Eternal Frost - Inner Chamber.png` |

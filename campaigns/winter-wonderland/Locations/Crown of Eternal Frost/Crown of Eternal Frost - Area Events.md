@@ -46,6 +46,8 @@ Each elemental chamber may be one room or several; information-only events need 
 *Historical investigation · Palace interior · Once · Optional*
 **Trigger:** heroes study the inscriptions, architecture or diagrams.
 **Read-aloud:** Five ancient elemental symbols surround a carved image of the palace. Below them silver lines converge and run deep into the earth. The stonework is older than every festive symbol you have seen in the village.
+
+![[Crown of Eternal Frost - Interior.png|500]]
 **Play:** basics are free; more uses the 30-minute research block: DC 10 Intelligence (History), Morvanna's original duties over winter; DC 12 Intelligence (History), the palace's first sanctuary and research roles; DC 12 Intelligence (Arcana), the four throne-chamber ward links; DC 12 Intelligence (Investigation), that release controls exist; DC 15 Intelligence (Investigation), the full ward layout; DC 18 Intelligence (Religion), the deeper elemental convergence.
 **Record:** CROWN_ARCHITECTURE_DISCOVERED and findings. **Limits:** disables none of her wards; the convergence is not LS-06; ordinary history never reveals that she made the binding or that Nicholas is already cursed; real divination still answers truthfully.
 
