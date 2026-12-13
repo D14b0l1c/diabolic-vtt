@@ -215,4 +215,5 @@ Every art request, so nothing is asked for twice. Check this table, the asset st
 | A09 Winter Wonderland Restored (scene) | 2026-12-12 | made: same aerial and LR32 geography as the cover, restored at dawn, no named characters; Chapter VIII | `Artwork/Scenes/Winter Wonderland Restored.png` |
 | A10 Nicholas Restored token | 2026-12-12 | made: master frame, same man as the Forsaken Claus restored, hearth-red background (hex values from the planning answer added to the token table); DM-only until the cleanse ending | `Artwork/Tokens/Characters/Nicholas Restored - Token.png` |
 | A11 The Departure (scene) | 2026-12-12 | made: Rite of Returning Stars, restored relics in canon positions, separate homeland gateways, no Nicholas; Chapter VIII | `Artwork/Scenes/The Departure.png` |
-| A12 The Village Boundary (scene) | 2026-12-12 | asked | `Artwork/Scenes/The Village Boundary.png` |
+| A12 The Village Boundary (scene) | 2026-12-12 | made: AE-01-03, shimmering barrier on the outer road, frost from a hero's hand, ordinary wilderness beyond, no hint of the caster; player-facing | `Artwork/Scenes/The Village Boundary.png` |
+| A13 First Sight of Winter Wonderland (scene) | 2026-12-12 | asked | `Artwork/Scenes/First Sight of Winter Wonderland.png` |
