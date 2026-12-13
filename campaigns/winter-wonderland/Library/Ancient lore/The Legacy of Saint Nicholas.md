@@ -11,6 +11,8 @@ author: Eldrivar
 ---
 # The Legacy of Saint Nicholas
 
+![[The Legacy of Saint Nicholas.png|400]]
+
 *Archives of Eternal Winter — Ancient Manuscript 08*
 
 **Classification:** Historical Biography and Sacred Lore  

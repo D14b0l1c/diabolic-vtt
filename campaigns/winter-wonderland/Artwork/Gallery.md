@@ -156,6 +156,9 @@ Campaign art for Winter Wonderland. See [[Art Direction]] for the style rules. E
 ### The Forgotten Kingdoms of Winter
 ![[The Forgotten Kingdoms of Winter.png|400]]
 
+### The Legacy of Saint Nicholas
+![[The Legacy of Saint Nicholas.png|400]]
+
 ## Monster tokens
 
 ### Astravex, the Hope Eater

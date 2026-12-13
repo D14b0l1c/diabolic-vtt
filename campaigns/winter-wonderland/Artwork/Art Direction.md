@@ -127,7 +127,7 @@ Every location gets its own name, battle map, environmental traits, and unique e
 | Village overview map | Concept generated |
 | Individual battle maps | Concepts generated; need true overhead views; Sanctum overhead map made (A07, 2026-12-12); barn concept regenerated (A08), its overhead map still needed |
 | Library interior layout | Concept sketch |
-| 30 book covers | 7 of 30 made (1024 × 1536 portrait, in `Artwork/Manuscript covers/`, embedded in each manuscript note and the Gallery); the rest follow in Library Catalog order |
+| 30 book covers | 8 of 30 made (1024 × 1536 portrait, in `Artwork/Manuscript covers/`, embedded in each manuscript note and the Gallery); the rest follow in Library Catalog order |
 | Campaign cover | Village overview alternate, approved as the campaign's cover in the main README; regenerated 2026-12-12 as an unlabeled night aerial that follows the labeled map (R1) |
 | Cinematic illustrations | A01–A13 made 2026-12-12 in `Artwork/Scenes/` (Gallery: Scenes, and Scenes (DM only until revealed)); the remaining CIN candidates are undecided |
 | Tokens (24) | Standard established 2026-12-10 (see Token standard); 24 of 24 made (2026-12-12) |
@@ -217,3 +217,4 @@ Every art request, so nothing is asked for twice. Check this table, the asset st
 | A11 The Departure (scene) | 2026-12-12 | made: Rite of Returning Stars, restored relics in canon positions, separate homeland gateways, no Nicholas; Chapter VIII | `Artwork/Scenes/The Departure.png` |
 | A12 The Village Boundary (scene) | 2026-12-12 | made: AE-01-03, shimmering barrier on the outer road, frost from a hero's hand, ordinary wilderness beyond, no hint of the caster; player-facing | `Artwork/Scenes/The Village Boundary.png` |
 | A13 First Sight of Winter Wonderland (scene) | 2026-12-12 | made: AE-01-01 from the Sanctum steps; Archives ahead, Bells right, Barn left per LR32; corrupted night; player-facing | `Artwork/Scenes/First Sight of Winter Wonderland.png` |
+| Manuscript cover 08, The Legacy of Saint Nicholas | 2026-12-12 | made | `Artwork/Manuscript covers/The Legacy of Saint Nicholas.png` |
