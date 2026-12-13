@@ -125,7 +125,7 @@ Every location gets its own name, battle map, environmental traits, and unique e
 | Individual battle maps | Concepts generated; need true overhead views; barn and Sanctum need regenerating |
 | Library interior layout | Concept sketch |
 | 30 book covers | 7 of 30 made (1024 × 1536 portrait, in `Artwork/Manuscript covers/`, embedded in each manuscript note and the Gallery); the rest follow in Library Catalog order |
-| Campaign cover | Village overview alternate, approved as the campaign's cover in the main README |
+| Campaign cover | Village overview alternate, approved as the campaign's cover in the main README; regenerated 2026-12-12 as an unlabeled night aerial that follows the labeled map (R1) |
 | Cinematic illustrations | Pending |
 | Tokens (24) | Standard established 2026-12-10 (see Token standard); 24 of 24 made (2026-12-12) |
 
@@ -174,3 +174,4 @@ Every art request, so nothing is asked for twice. Check this table, the asset st
 | Manuscript cover 06, The Architects of the Sacred Star | 2026-12-12 | made | `Artwork/Manuscript covers/The Architects of the Sacred Star.png` |
 | Manuscript cover 07, The Forgotten Kingdoms of Winter | 2026-12-12 | made | `Artwork/Manuscript covers/The Forgotten Kingdoms of Winter.png` |
 | All 24 tokens refit to the standard (review finding 9) | 2026-12-12 | done mechanically, no generation: 94% of the canvas, centred, anti-aliased alpha edges, 383–474 KB | `Artwork/Tokens/` |
+| R1 campaign cover, unlabeled night aerial (replaces Village overview alternate) | 2026-12-12 | made: follows the labeled map (LR32); same file name, so the README and Gallery embeds are unchanged | `Artwork/Village overview alternate.png` |
