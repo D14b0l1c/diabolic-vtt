@@ -238,6 +238,8 @@ The heroes came through Eldrivar's inward summoning, which spent his reserves fo
 
 **Read-aloud.** Eldrivar returns to the center of the Sanctum and the five connections light around him; this time the light stays steady. Within the restored gateways familiar colors and distant shapes begin to form. "When I brought you here, I could not promise that I would find a way to return you." He looks toward the restored village. "You found that way yourselves. Your journey here is complete. Where your next journey begins is your choice." Then let each player describe their hero's last moment in Winter Wonderland (a farewell to Eldrivar, words with Nicholas if he's there, a last visit to a district, returning a relic, or simply leaving), with no check on whether it's meaningful enough.
 
+![[The Departure.png|500]]
+
 ## Conclusion and rewards
 
 Advancement stays separate from manuscript and relic progress. Default: milestone advancement (experience points if the DM sets that up before play); the exact level schedule waits for the audit and Challenge Ratings. **Milestones:** first district, further relics, all five relics, finding the Crown, defeating Morvanna with the ashes, resolving the Forsaken Claus, removing the binding (checkpoints, not seven automatic levels).

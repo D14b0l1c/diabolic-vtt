@@ -214,4 +214,5 @@ Every art request, so nothing is asked for twice. Check this table, the asset st
 | A08 Starlit Reindeer Barn (scene) | 2026-12-12 | made: AE-07-01 arrival, corrupted basins and channels, harnesses, reindeer inside; player-facing | `Artwork/Scenes/Starlit Reindeer Barn.png` |
 | A09 Winter Wonderland Restored (scene) | 2026-12-12 | made: same aerial and LR32 geography as the cover, restored at dawn, no named characters; Chapter VIII | `Artwork/Scenes/Winter Wonderland Restored.png` |
 | A10 Nicholas Restored token | 2026-12-12 | made: master frame, same man as the Forsaken Claus restored, hearth-red background (hex values from the planning answer added to the token table); DM-only until the cleanse ending | `Artwork/Tokens/Characters/Nicholas Restored - Token.png` |
-| A11 The Departure (scene) | 2026-12-12 | asked | `Artwork/Scenes/The Departure.png` |
+| A11 The Departure (scene) | 2026-12-12 | made: Rite of Returning Stars, restored relics in canon positions, separate homeland gateways, no Nicholas; Chapter VIII | `Artwork/Scenes/The Departure.png` |
+| A12 The Village Boundary (scene) | 2026-12-12 | asked | `Artwork/Scenes/The Village Boundary.png` |

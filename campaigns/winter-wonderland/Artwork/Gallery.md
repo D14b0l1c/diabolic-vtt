@@ -235,6 +235,9 @@ Campaign art for Winter Wonderland. See [[Art Direction]] for the style rules. E
 ### Winter Wonderland Restored
 ![[Winter Wonderland Restored.png|400]]
 
+### The Departure
+![[The Departure.png|400]]
+
 ## DM only (spoilers)
 
 Do not show these to players before the matching reveal (Morvanna, the Forsaken Claus and the corrupted weapons).
