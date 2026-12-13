@@ -123,7 +123,7 @@ Every location gets its own name, battle map, environmental traits, and unique e
 | Cursed Santa | Name-plate card ("Cursed Santa / The Forsaken Claus") replaced 2026-12-10 by a new card generated in campaign planning in reply to the owner's own prompt; round token TOK-001 is the master token frame |
 | Five sacred relics | Second design set selected |
 | Five corrupted weapons | Second design set selected |
-| 20 district monsters | Done: 20 individual 1024 × 1024 monster cards with name plates in `Artwork/Monsters/`, each embedded in its monster note; the five element concept sheets stay in `Artwork/Monster concepts/` as reference (checked 2026-12-12) |
+| 20 district monsters | Done: 20 individual 1024 × 1024 monster cards with name plates in `Artwork/Monsters/`, each embedded in its monster note; the five element concept sheets in `Artwork/Monster concepts/` are the sheets the cards were cut from and must show the current cards: whenever a monster card changes, its quadrant on the element sheet is updated in the same commit (rule added 2026-12-12; the Spirit sheet's Astravex quadrant was updated to the R8 card the same day) (checked 2026-12-12) |
 | Village overview map | Concept generated |
 | Individual battle maps | Concepts generated; need true overhead views; Sanctum overhead map made (A07, 2026-12-12); barn concept regenerated (A08), its overhead map still needed |
 | Library interior layout | Concept sketch |
@@ -219,3 +219,4 @@ Every art request, so nothing is asked for twice. Check this table, the asset st
 | A13 First Sight of Winter Wonderland (scene) | 2026-12-12 | made: AE-01-01 from the Sanctum steps; Archives ahead, Bells right, Barn left, following the village layout; corrupted night; player-facing | `Artwork/Scenes/First Sight of Winter Wonderland.png` |
 | Manuscript cover 08, The Legacy of Saint Nicholas | 2026-12-12 | made | `Artwork/Manuscript covers/The Legacy of Saint Nicholas.png` |
 | Token originals, interior alpha correction (25) | 2026-12-12 | done: palette alpha of 200 or more set to 255 so the portrait area is fully opaque; RGB, edges, exterior, names and sizes unchanged; no regeneration | `Artwork/Tokens/**/<Name> - Token.png` |
+| Spirit concept sheet, Astravex quadrant | 2026-12-12 | updated without generation: the current Astravex card pasted into the bottom-right quadrant inside its frame (64 px mean difference to the card now 17, was 45) | `Artwork/Monster concepts/Spirit.png` |
