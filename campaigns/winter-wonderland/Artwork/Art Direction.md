@@ -129,3 +129,23 @@ Every location gets its own name, battle map, environmental traits, and unique e
 | Cinematic illustrations | Pending |
 | Tokens (24) | Standard established 2026-12-10 (see Token standard); 24 of 24 made (2026-12-12) |
 
+## Request ledger
+
+Every art request, so nothing is asked for twice. Check this table, the asset status above and the `Artwork/` folders before asking for any image.
+
+| Asset | Asked | Status | File |
+|---|---|---|---|
+| Ignarok, the Black Hearth token (TOK-016) | 2026-12-12 | made | `Artwork/Tokens/Fire/Ignarok, the Black Hearth - Token.png` |
+| Gift Mimic token (TOK-017) | 2026-12-12 | made | `Artwork/Tokens/Earth/Gift Mimic - Token.png` |
+| Corrupted Nutcracker token (TOK-018) | 2026-12-12 | made (asked twice: the first result had no transparency and the wrong frame) | `Artwork/Tokens/Earth/Corrupted Nutcracker - Token.png` |
+| Avarice Golem token (TOK-019) | 2026-12-12 | made | `Artwork/Tokens/Earth/Avarice Golem - Token.png` |
+| Gildrath, the Hoarder token (TOK-020) | 2026-12-12 | made | `Artwork/Tokens/Earth/Gildrath, the Hoarder - Token.png` |
+| Frostbound Nymph token (TOK-021) | 2026-12-12 | made | `Artwork/Tokens/Water/Frostbound Nymph - Token.png` |
+| Frozen Heart Elemental token (TOK-022) | 2026-12-12 | made | `Artwork/Tokens/Water/Frozen Heart Elemental - Token.png` |
+| Ice Revenant token (TOK-023) | 2026-12-12 | made | `Artwork/Tokens/Water/Ice Revenant - Token.png` |
+| Crysalith, the Heartless token (TOK-024) | 2026-12-12 | made (one failed generation retried) | `Artwork/Tokens/Water/Crysalith, the Heartless - Token.png` |
+| 20 district monster cards | 2026-12-12 | not requested: already made; status row corrected | `Artwork/Monsters/` |
+| Morvanna name-plate card | 2026-12-12 | not requested: already made; status row corrected | `Artwork/Morvanna.png` |
+| Manuscript cover 04, The Testament of the Five Virtues | 2026-12-12 | made | `Artwork/Manuscript covers/The Testament of the Five Virtues.png` |
+| Manuscript cover 05, The Chronicles of the First Keeper | 2026-12-12 | made | `Artwork/Manuscript covers/The Chronicles of the First Keeper.png` |
+| Manuscript cover 06, The Architects of the Sacred Star | 2026-12-12 | made | `Artwork/Manuscript covers/The Architects of the Sacred Star.png` |
