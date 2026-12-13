@@ -281,3 +281,6 @@ Show each only when its scene happens.
 
 ### Sanctum of the First Star - Battle Map
 ![[Sanctum of the First Star - Battle Map.png|400]]
+
+### Nicholas Restored
+![[Nicholas Restored - Token.png|160]]

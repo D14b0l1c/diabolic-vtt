@@ -88,8 +88,9 @@ Established (owner-approved 2026-12-10), decisions A01–A22. Three kinds of cha
 | Morvanna | Midnight violet `#302440` | Silver and icy violet | Falling frost |
 | Eldrivar | Warm antique gold `#806039` | Evergreen and soft amber | Warm workshop light, never hostile |
 | Solstice | Twilight blue `#344C70` | White and celestial gold | Golden celestial light (owl portrait) |
+| Nicholas restored | Warm hearth red `#A64B3C` | Celestial gold `#F4D58D`, evergreen `#2F6047` | Warm starlight; fur and beard winter ivory `#F5F2E9` (added 2026-12-12, A10) |
 
-**Inventory (24 required), in order:** TOK-001 Cursed Santa, TOK-002 Morvanna, TOK-003 Eldrivar, TOK-004 Solstice; then TOK-005 to TOK-024 for MON-01 to MON-20 in monster order. Optional later: the uncorrupted Santa (recommended for the ending), a generic Christmas elf (recommended), restored guardians only if they stay present after restoration, village folk. Player heroes and summoned creatures get their own tokens when needed. Map markers (relics, braziers, instruments, anchors, hearths, ember marks, fury charges and similar) are separate map assets, never framed tokens.
+**Inventory (24 required), in order:** TOK-001 Cursed Santa, TOK-002 Morvanna, TOK-003 Eldrivar, TOK-004 Solstice; then TOK-005 to TOK-024 for MON-01 to MON-20 in monster order. Added: the restored Nicholas token (A10, 2026-12-12, `Artwork/Tokens/Characters/Nicholas Restored - Token.png`). Optional later, a generic Christmas elf (recommended), restored guardians only if they stay present after restoration, village folk. Player heroes and summoned creatures get their own tokens when needed. Map markers (relics, braziers, instruments, anchors, hearths, ember marks, fury charges and similar) are separate map assets, never framed tokens.
 
 **Files:** `Artwork/Tokens/Characters/` for the four named characters and `Artwork/Tokens/Spirit/`, `Air/`, `Fire/`, `Earth/` and `Water/` for monsters, named `<Full name> - Token.png` (for example `Astravex, the Hope Eater - Token.png`). Any 512 or 256 copies add ` - 512` or ` - 256`, but the table app can derive them instead. Each character or monster note embeds its token next to its card.
 
@@ -212,3 +213,5 @@ Every art request, so nothing is asked for twice. Check this table, the asset st
 | A07 Sanctum of the First Star, battle map | 2026-12-12 | made: top-down roofless 1024 x 1024, no grid; five point pedestals, central dais, observation alcove, door to the village; DM-controlled reveal | `Artwork/Scenes/Sanctum of the First Star - Battle Map.png` |
 | A08 Starlit Reindeer Barn (scene) | 2026-12-12 | made: AE-07-01 arrival, corrupted basins and channels, harnesses, reindeer inside; player-facing | `Artwork/Scenes/Starlit Reindeer Barn.png` |
 | A09 Winter Wonderland Restored (scene) | 2026-12-12 | made: same aerial and LR32 geography as the cover, restored at dawn, no named characters; Chapter VIII | `Artwork/Scenes/Winter Wonderland Restored.png` |
+| A10 Nicholas Restored token | 2026-12-12 | made: master frame, same man as the Forsaken Claus restored, hearth-red background (hex values from the planning answer added to the token table); DM-only until the cleanse ending | `Artwork/Tokens/Characters/Nicholas Restored - Token.png` |
+| A11 The Departure (scene) | 2026-12-12 | asked | `Artwork/Scenes/The Departure.png` |
