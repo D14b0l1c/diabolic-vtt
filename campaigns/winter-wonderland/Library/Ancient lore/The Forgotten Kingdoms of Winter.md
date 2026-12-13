@@ -11,6 +11,8 @@ author: Orynthar
 ---
 # The Forgotten Kingdoms of Winter
 
+![[The Forgotten Kingdoms of Winter.png|400]]
+
 *Archives of Eternal Winter — Ancient Manuscript 07*
 
 **Classification:** Ancient History and Lost Civilizations  

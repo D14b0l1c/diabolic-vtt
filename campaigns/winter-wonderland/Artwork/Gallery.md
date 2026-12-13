@@ -176,3 +176,6 @@ Campaign art for Winter Wonderland. See [[Art Direction]] for the style rules.
 
 ### The Architects of the Sacred Star
 ![[The Architects of the Sacred Star.png|400]]
+
+### The Forgotten Kingdoms of Winter
+![[The Forgotten Kingdoms of Winter.png|400]]

@@ -124,7 +124,7 @@ Every location gets its own name, battle map, environmental traits, and unique e
 | Village overview map | Concept generated |
 | Individual battle maps | Concepts generated; need true overhead views; barn and Sanctum need regenerating |
 | Library interior layout | Concept sketch |
-| 30 book covers | 6 of 30 made (1024 × 1536 portrait, in `Artwork/Manuscript covers/`, embedded in each manuscript note and the Gallery); the rest follow in Library Catalog order |
+| 30 book covers | 7 of 30 made (1024 × 1536 portrait, in `Artwork/Manuscript covers/`, embedded in each manuscript note and the Gallery); the rest follow in Library Catalog order |
 | Campaign cover | Village overview alternate, approved as the campaign's cover in the main README |
 | Cinematic illustrations | Pending |
 | Tokens (24) | Standard established 2026-12-10 (see Token standard); 24 of 24 made (2026-12-12) |
@@ -149,3 +149,4 @@ Every art request, so nothing is asked for twice. Check this table, the asset st
 | Manuscript cover 04, The Testament of the Five Virtues | 2026-12-12 | made | `Artwork/Manuscript covers/The Testament of the Five Virtues.png` |
 | Manuscript cover 05, The Chronicles of the First Keeper | 2026-12-12 | made | `Artwork/Manuscript covers/The Chronicles of the First Keeper.png` |
 | Manuscript cover 06, The Architects of the Sacred Star | 2026-12-12 | made | `Artwork/Manuscript covers/The Architects of the Sacred Star.png` |
+| Manuscript cover 07, The Forgotten Kingdoms of Winter | 2026-12-12 | made | `Artwork/Manuscript covers/The Forgotten Kingdoms of Winter.png` |
