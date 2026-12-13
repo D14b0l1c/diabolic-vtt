@@ -5,7 +5,7 @@ status: established
 ---
 # Manuscript Mastery
 
-> Established 2026-12-12: all 30 manuscripts have their mastery feat below (owner-approved planning recommendation). Balance validation (M780–M782) is still pending.
+> Established 2026-12-12: all 30 manuscripts have their mastery feat below (owner-approved planning recommendation). Balance validation (M780–M782) is Calculated (analytic review 2026-12-12, findings for M897 in [[Combat Validation Record]]); playtesting is still pending.
 
 These rewards are class- and race-independent homebrew. Reveal each reward when its stage is earned. All entries use the shared requirements in [[Ancient Knowledge Progression]], [[Universal Knowledge Spellcasting]] and [[Knowledge Rewards and Balancing]].
 

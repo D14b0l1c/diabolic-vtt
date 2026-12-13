@@ -178,7 +178,7 @@ Owner-approved planning recommendation 2026-12-12: the complete, ordered list of
 | 02 | M902 Claus burst review and M752 | Done: Calculated, M752 closed with no change | Mechanical findings |
 | 03 | M901 tactical coverage (footprints, signature activation, countermeasures, control effects, delayed hazards, boss objective exceptions, manuscript benefits, the six Claus routes, relic custody, retreat, defeat, rewards) | In progress: scope approved 2026-12-12 as M901a (matched-seed simulation closing the guardian and boss abstractions, 1,000 fights per cell; deviations outside the baseline 95% interval are investigation flags) and M901b (rules walkthrough from trigger to record); findings only | Mechanical findings |
 | 04 | M903 recovery-policy sensitivity | Done: Calculated, accepted and closed 2026-12-12 with no mechanical change; precautionary level 1 sentence added to the DM Guide | Mechanical findings |
-| 05 | M780–M782 validation of the 30 manuscript rewards and shared limits (levels 1, 5, 11, 17; with and without knowledge) | Pending | Mechanical findings |
+| 05 | M780–M782 validation of the 30 manuscript rewards and shared limits (levels 1, 5, 11, 17; with and without knowledge) | Calculated 2026-12-12 (analytic, findings only): 233 of 240 cells In band, 7 Strong, no Over; ten findings for M897; playtest still needed | Mechanical findings |
 | 06 | M801–M803 environmental and map dependencies | Pending | Design acceptance |
 | 07 | M897 findings (F017 and any new) and targeted corrections | Pending | Owner |
 | 08 | Final mechanical regression | Pending | Findings only |
