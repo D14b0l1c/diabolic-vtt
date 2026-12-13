@@ -5,7 +5,7 @@ audience: dm
 ---
 # Vault Validation
 
-## Static audit
+## Historical static audit
 
 Pinned main: 028054b0a289f1ab265b8c166a0a0be6f8411943.
 
@@ -27,6 +27,10 @@ Checked every Markdown note (68) and Obsidian Base file (2) in the campaign tree
 
 The two Base files define Table and Gallery views for their respective Lairs and Monsters folders. The home-page Table embeds resolve to these files. The campaign README's four local Markdown destinations also exist, including the cover image and the player and DM guides.
 
+## Current redundancy audit (2026-12-13)
+
+See [[Vault Redundancy Audit]] for the later pinned-tree inventory, verified walkthrough duplication, consolidation candidates and CI status. The 68-note results above remain historical, not the current vault count.
+
 ## Scope and limitations
 
 This audit verifies static wiki-link file targets and asset presence, not heading or block anchors, aliases in metadata, complete Markdown-link syntax, asset decoding, visual appearance, map dimensions, or live Obsidian Base rendering. A local clone could not be obtained because the execution environment could not resolve the GitHub host. The pinned repository tree and individual note contents were inspected through the repository connection instead. No automated application tests, container smoke tests or live gameplay tests were executed.
@@ -37,7 +41,7 @@ The previous campaign final-validation branch is a separate documentation change
 
 - Verify the complete vault opens in Obsidian and inspect both Base views.
 - Open the map and token assets during the first DM preparation session.
-- Resolve pending rule proposals before applying them; do not silently activate the numerical dawn countdown.
+- Resolve pending candy and Essence rule proposals before applying them. The twelve-round dawn countdown has since been approved; see [[Umbraeth Final Encounter]].
 - Conduct actual playtesting using the Gameplay Balance Review and Session templates.
 - Record the stable campaign release revision after review.
 
