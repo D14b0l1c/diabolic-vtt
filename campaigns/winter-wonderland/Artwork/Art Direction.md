@@ -127,5 +127,5 @@ Every location gets its own name, battle map, environmental traits, and unique e
 | 30 book covers | Pending |
 | Campaign cover | Village overview alternate, approved as the campaign's cover in the main README |
 | Cinematic illustrations | Pending |
-| Tokens (24) | Standard established 2026-12-10 (see Token standard); 18 of 24 made. Missing, in order (2026-12-12): Earth (Avarice Golem, Gildrath, the Hoarder) then Water (Frostbound Nymph, Frozen Heart Elemental, Ice Revenant, Crysalith, the Heartless) |
+| Tokens (24) | Standard established 2026-12-10 (see Token standard); 19 of 24 made. Missing, in order (2026-12-12): Earth (Gildrath, the Hoarder) then Water (Frostbound Nymph, Frozen Heart Elemental, Ice Revenant, Crysalith, the Heartless) |
 
