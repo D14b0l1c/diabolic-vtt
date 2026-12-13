@@ -168,6 +168,47 @@ Work added during the finishing pass. Planning recommendations are established (
 | Adventure group ADV01–ADV40 (adventure running procedures): the DM Outline is the adventure guide with source authority, eight chapter running cards keyed to area-event IDs, the district running sequence, encounter-selection baseline, guaranteed essential-clue sources, player control, session opening, scene and ending procedures, recovery checkpoints, retreat, death and defeat, Eldrivar-independent instruction records (his Study and the Sanctum inscriptions), NPC trust limits, read-aloud register and campaign running record; [[Campaign Chapters]] gains the master route, required versus optional content, default party, the adopted M796–M800 milestone table with the first-milestone clarification (ADV16) and award timing (ADV17), advancement ownership, six presets with level-gated signatures, session estimates and three pacing styles; Session Zero in Chapter I; pre-Rite checklist in Final Chapters; obsolete outline wording reconciled; no new mechanics beyond ADV16–ADV17 | established, closed at 40/40 (owner-approved planning recommendation 2026-12-12) | Monsters group next (M-series from M804), then CV validation |
 | Monsters group plan M804–M850 recorded in [[Consistency Audit]]: scope and source precedence, frozen 22-profile roster, standard validation record, element-by-element review order (Spirit, Air, Fire, Earth, Water, Morvanna, then Santa), signature completeness and reward checks, the 2014 DMG CR method with campaign conventions (effective HP and AC, Legendary Resistance, legal three-round damage, two-target areas, phase gates, accuracy, control as separate measurements, starting CR separate from environmental difficulty), 720 calculated variants with scaling proficiency kept independent, Destroy Undead by final CR with a conditional fixed-level fallback, encounter XP against the six ADV presets, a development-only combat test harness and the M850 freeze gate | plan approved (owner-approved planning recommendation 2026-12-12); 22/22 validation records, 720/720 CR variants Calculated and regression-checked (M851–M874), Destroy Undead closed (M840); 3,300 encounter variants and 54 campaign budgets Calculated; combat harness verified (M883); regular creatures combat-tested, 1,854,000 fights (M884–M888), F019 resolved (M899); guardians and bosses combat-tested, 866,000 fights (M889–M895); campaign attrition Calculated, 21,600 campaigns (M896); adaptive recovery Calculated, 16,200 campaigns, F019 regression confirmed (M900) | Tactical coverage (M901) and the M752 checks (M902) next, then supplemental validation (M903) and findings and regression (M897); the freeze (M850, M898) is blocked pending owner approval; results in [[Combat Validation Record]] |
 
+## Phase 15A completion checklist
+
+Owner-approved planning recommendation 2026-12-12: the complete, ordered list of what remains to finish Phase 15A. Work it in this order; the covers, the independent artwork review and the development-only simulations may run alongside. Add work only when a documented finding or an owner decision requires it. Finishing every overhead map in 15A is an expanded content scope that needs the owner's explicit approval; playable VTT integration stays in Phase 15B.
+
+| # | Work package | Status | Gate |
+|---|---|---|---|
+| 01 | Manuscript covers 07–30, one at a time in Library Catalog order (restricted covers must not reveal protected contents) | In progress (6 of 30 made) | Individual artwork acceptance |
+| 02 | M902 Claus burst review and M752 | Results ready | Mechanical findings |
+| 03 | M901 tactical coverage (footprints, signature activation, countermeasures, control effects, delayed hazards, boss objective exceptions, manuscript benefits, the six Claus routes, relic custody, retreat, defeat, rewards) | Pending | Mechanical findings |
+| 04 | M903 recovery-policy sensitivity | In progress | Mechanical findings |
+| 05 | M780–M782 validation of the 30 manuscript rewards and shared limits (levels 1, 5, 11, 17; with and without knowledge) | Pending | Mechanical findings |
+| 06 | M801–M803 environmental and map dependencies | Pending | Design acceptance |
+| 07 | M897 findings (F017 and any new) and targeted corrections | Pending | Owner |
+| 08 | Final mechanical regression | Pending | Findings only |
+| 09 | M898 / M850 mechanical freeze and Monsters closure (with F011 closure) | Blocked | Owner |
+| 10 | Independent artwork review findings and corrections (regenerate only assets with a specific finding) | In progress | Owner |
+| 11 | CV01–CV25 campaign-wide consistency validation | Pending | Group closure (owner) |
+| 12 | Final cinematic illustration inventory (21 candidate scenes CIN-01 to CIN-21, reconciled with the Gallery and the review first) | Undecided | Owner |
+| 13 | Remaining cinematic illustrations | Pending | Individual acceptance |
+| 14 | Optional art decision: uncorrupted Nicholas portrait and generic elf token | Pending | Owner |
+| 15 | Shared map standard and specifications | Pending | Owner |
+| 16 | Sanctum of the First Star overhead map (regenerate) | Regeneration required | Owner |
+| 17 | Village overview | Concept only | Owner |
+| 18 | Library interior and battle maps (keep the established L78–L91 floor plan and 153 × 91 grid) | Concept and established floor plan | Owner |
+| 19 | Hall of Silent Bells maps | Concept only | Owner |
+| 20 | House of the Hearth maps | Concept only | Owner |
+| 21 | Grand Workshop maps | Concept only | Owner |
+| 22 | Starlit Reindeer Barn maps (regenerate) | Regeneration required | Owner |
+| 23 | Underground passage and Crown of Eternal Frost maps | Pending | Owner |
+| 24 | Final encounter map states | Pending | Owner |
+| 25 | Environmental markers and overlays inventory | Pending | Owner |
+| 26 | DM and Player documentation reconciliation | Pending | Final acceptance (owner) |
+| 27 | Handout and tracking-record reconciliation | Pending | Conditional |
+| 28 | Runtime artwork optimization (512 token copies, smaller copies of the ten concept images; originals kept) | Pending | Visual acceptance (owner) |
+| 29 | Manifest and theme reconciliation | Prepared on branch | Merge approval (owner) |
+| 30 | Final campaign-content regression | Pending | Findings only |
+| 31 | Tracker, Gallery, Audit and roadmap closeout | Pending | Conditional |
+| 32 | Phase 15A final acceptance | Blocked | Owner |
+
+Outside Phase 15A: VTT engine features, Map Builder runtime configuration and room integration, multiplayer browser acceptance, automating Christmas mechanics, local assistant integration and the full playable release (Phase 15B or earlier VTT phases).
+
 ## Questions for the owner
 
 Only items the planning discussion cannot settle, each with its recommendation. None open.
