@@ -201,7 +201,7 @@ Owner-approved planning recommendation 2026-12-12: the complete, ordered list of
 | 25 | Environmental markers and overlays inventory | Pending | Owner |
 | 26 | DM and Player documentation reconciliation | Pending | Final acceptance (owner) |
 | 27 | Handout and tracking-record reconciliation | Pending | Conditional |
-| 28 | Runtime artwork optimization (512 token copies, smaller copies of the ten concept images; originals kept) | Pending | Visual acceptance (owner) |
+| 28 | Runtime artwork optimization (512 token copies, smaller copies of the ten concept images; originals kept) | Done 2026-12-12 on the campaign branch: 25 token copies (512 × 512 transparent WebP) and runtime copies of the six concept images still over the ceiling; originals and embeds unchanged; File sizes updated; tabletop use is VTT work | Visual acceptance (owner) |
 | 29 | Manifest and theme reconciliation | Prepared on branch | Merge approval (owner) |
 | 30 | Final campaign-content regression | Pending | Findings only |
 | 31 | Tracker, Gallery, Audit and roadmap closeout | Pending | Conditional |
