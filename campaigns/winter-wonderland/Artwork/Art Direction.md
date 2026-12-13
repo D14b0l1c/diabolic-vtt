@@ -211,4 +211,4 @@ Every art request, so nothing is asked for twice. Check this table, the asset st
 | A06 Sanctum of the First Star, concept (scene) | 2026-12-12 | made: same chamber as the summoning image and A01; empty pedestals, Solstice on a pillar; player-facing | `Artwork/Scenes/Sanctum of the First Star - Concept.png` |
 | A07 Sanctum of the First Star, battle map | 2026-12-12 | made: top-down roofless 1024 x 1024, no grid; five point pedestals, central dais, observation alcove, door to the village; DM-controlled reveal | `Artwork/Scenes/Sanctum of the First Star - Battle Map.png` |
 | A08 Starlit Reindeer Barn (scene) | 2026-12-12 | made: AE-07-01 arrival, corrupted basins and channels, harnesses, reindeer inside; player-facing | `Artwork/Scenes/Starlit Reindeer Barn.png` |
-| A09 Winter Wonderland Restored (scene) | 2026-12-12 | asked | `Artwork/Scenes/Winter Wonderland Restored.png` |
+| A09 Winter Wonderland Restored (scene) | 2026-12-12 | made: same aerial and LR32 geography as the cover, restored at dawn, no named characters; Chapter VIII | `Artwork/Scenes/Winter Wonderland Restored.png` |

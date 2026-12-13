@@ -212,6 +212,8 @@ Long-term roles: the Star preserves the celestial and historical foundations, th
 
 ## Village recovery
 
+![[Winter Wonderland Restored.png|500]]
+
 Recovery starts with the threats gone, the virtues restored and the binding broken, and reflects what the heroes actually did, in three layers: guardian resolution (the main threat ended), environmental restoration (the district's magical functions back), foundation stabilization (optional leystones or equivalent).
 
 | District | Partial | Deeper |
