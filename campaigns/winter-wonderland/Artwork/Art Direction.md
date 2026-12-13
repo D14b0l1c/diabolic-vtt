@@ -179,3 +179,4 @@ Every art request, so nothing is asked for twice. Check this table, the asset st
 | R4 Heart of Love card, glacial-cyan | 2026-12-12 | made: clear glacial-cyan crystal, no red, same frame and silhouette | `Artwork/Relics/Heart of Love.png` |
 | R4 DM relic comparison, Heart of Love recoloured | 2026-12-12 | made: only the Heart of Love changed (glacial cyan); the other nine relics, labels and frame unchanged | `Artwork/DM relic comparison.png` |
 | R3 The Testament of the Five Virtues cover, canon relics | 2026-12-12 | made: approved relic designs on the canon pentacle, glacial-cyan Heart | `Artwork/Manuscript covers/The Testament of the Five Virtues.png` |
+| R5 Eldrivar portrait card, canon look | 2026-12-12 | made: no glasses, green and ivory robes, stern; same card frame and name plate | `Artwork/Head Elf portrait.png` |
