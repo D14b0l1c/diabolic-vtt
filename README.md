@@ -48,7 +48,7 @@ Each campaign runs as its own Docker Compose profile. Today that is the Hallowee
 
 Players type the join code the DM shows. The server runs one game at a time. Games, custom campaigns and the root game all live in the data volume, so rebuilding the image keeps them. The game that existed before the dashboard keeps running unchanged as the root game: players still join it without a code. See the [DM dashboard](docs/dm-dashboard.md) for the storage layout, the permissions and how to recover a lost DM key.
 
-**Rulebooks (optional):** put your own rulebook PDFs in a folder and point `DVTT_BOOKS` at it in a local `.env` file (for example `DVTT_BOOKS=/path/to/books`). They are mounted read-only and listed for everyone under **Party > Rulebooks**. Books are never part of this repo; `.env` and `books/` are git-ignored.
+**Rulebooks (optional):** put your own rulebook PDFs in `Reference Materials/Rulebooks/` (or any folder) and point `DVTT_BOOKS` at it in a local `.env` file (for example `DVTT_BOOKS=./Reference Materials/Rulebooks`). They are mounted read-only and listed for everyone under **Party > Rulebooks**. Books are never part of this repo; `.env`, `books/` and `Reference Materials/Rulebooks/` are git-ignored.
 
 For LAN, remote and hybrid play, see [Multiplayer networking](#offline-and-online-multiplayer--local-or-geographically-distributed).
 
