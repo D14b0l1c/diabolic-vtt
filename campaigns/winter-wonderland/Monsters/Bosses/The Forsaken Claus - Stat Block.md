@@ -49,7 +49,7 @@ Nicholas, Santa Claus. Large humanoid, originally lawful good, chaotic evil whil
 - **Condition immunities** frightened, only while the Star is empowered. Otherwise susceptible to everything, including charmed, under normal targeting rules.
 - **Senses** darkvision 60 ft., passive Perception 13 + PB. He can't read thoughts or know which hero has the fewest resources left.
 - **Languages** Common, Celestial, Sylvan, Elvish.
-- **Challenge** not assigned; campaign-scaled.
+- **Challenge** by scaling level, Calculated (see Challenge Rating below); scaling numbers are unchanged by it.
 
 Encounter lock and party size as for the guardians (Eldrivar, Solstice, familiars and other allies never count).
 
@@ -258,4 +258,66 @@ Four heroes' starting HP: 79, 135, 205, 219, 275, 303, 345 at L1, 5, 10, 11, 15,
 
 **Risks and safeguards:** a level 1 chain can down a beginner (Lantern damage from L5; points reachable); five resistances (every point open from L1); high AC (Earth lowers it); repeated suppression (once per point); the high-level burst (delayed and concentration-based); confiscation (temporary, guaranteed ally release); incapacitation (ends at the start of the target's turn); long walks (compact pentacle); losing the relics (all knowledge kept); containment as a cheap bypass (needs nonlethal defeat, or Phase III plus every weapon neutralized); purification killing him (the suspension rule); small parties running out of actions (no summons or weapon turns). His fight needs stricter low-level testing than the guardians because the heroes lose all five relics just before it.
 
-**Test first:** three level 1 heroes; a level 1 Chain Strike critical; a beginner party without a healer; Earth purified before any attacks; all five points purified without attacking him; one hero finishing purification after the others fall; a party with no relic manuscripts; protected equipment against Chains of Avarice; a level 20 Fivefold Curse with all weapons empowered and weakened during its warning; nonlethal and environmental containment; lethal defeat, redemption and containment each followed by the binding removal and, for containment, banishment. Then all five manuscript masteries, the L3 Blizzard ending before the target's next action, Blizzard breaking concentration, cancelling a Black Hearth at a control, confiscation and its return after retreat, Hold Person, Remove Curse purifying a point, the three-point legendary reduction, containment followed by redemption and retreat with relics partly purified. Keep the proposed numbers; Challenge Rating pending.
+**Test first:** three level 1 heroes; a level 1 Chain Strike critical; a beginner party without a healer; Earth purified before any attacks; all five points purified without attacking him; one hero finishing purification after the others fall; a party with no relic manuscripts; protected equipment against Chains of Avarice; a level 20 Fivefold Curse with all weapons empowered and weakened during its warning; nonlethal and environmental containment; lethal defeat, redemption and containment each followed by the binding removal and, for containment, banishment. Then all five manuscript masteries, the L3 Blizzard ending before the target's next action, Blizzard breaking concentration, cancelling a Black Hearth at a control, confiscation and its return after retreat, Hold Person, Remove Curse purifying a point, the three-point legendary reduction, containment followed by redemption and retreat with relics partly purified. Keep the proposed numbers; Challenge Rating Calculated (see below).
+
+## Validation record (M808)
+
+Source review, owner-approved planning recommendation 2026-12-12. No statistic or ability changed.
+
+| Field | Result |
+|---|---|
+| Identity | MON-21, Large humanoid, chaotic evil while cursed; the final boss |
+| Scaling | Party-size HP (55 + 12L, 65 + 14L, 75 + 16L), AC 15 + floor(L/5), attack PB + 4 + floor(L/8), DC 11 + PB + floor(L/8); all 20 reference rows and the signature table agree; the F003 and M750 Chain Strike damage is confirmed |
+| Defenses | Psychic, thunder, fire, force and cold resistance, one per empowered weapon; frightened immunity while the Star is empowered; Strength, Wisdom and Charisma saves (Constitution not proficient); Legendary Resistance 1 (L11–16) or 2 (L17–20) |
+| Movement | 35 ft. while the Bell is empowered (30 otherwise); Frostwalk while the Heart is empowered; no flight |
+| Actions | Chain Strike (1, 2, 2, 3 attacks, reach 10 ft.; Burning Resentment +2 fire on the first hit of his turn from L5), Frost Grasp (one per action), six signatures replacing the action, unlocking at L1/3/5/7/9/11 and phase-gated; legendary actions by level and party size |
+| Signatures | All six state every completeness field ([[The Forsaken Claus - Powers]]) |
+| Countermeasures | All resource-free: Rekindle Hope, Restore the Harmony and the other check-free actions, suppression once per point, leaving the Fivefold area or breaking concentration; purification with Prepared on failure |
+| Persistence | Purified points, spent powers, used Legendary Resistance, relic custody and lost legendary capacity persist through retreat |
+| Environment | Five pentacle points: one tenth of starting HP lost per purification; lethal, redemption and containment routes; none removes the village binding |
+| Rewards | No loot; the relics stay with their bearers |
+| CR | Calculated for 3, 4 and 5 heroes, pending combat validation |
+| Findings | None (F003 stays resolved) |
+
+## Challenge Rating (Calculated)
+
+M851–M872 conventions. **Offense** (the same for every party size): on two targets neither Aura of Lost Hope nor Howling Blizzard beats a strike action, so the routine is three strike rounds with Burning Resentment from L5 and Forsaken Chain from L11 (no Earth modifier or Lantern fire on it): DPR 8.5 / 21 / 33.5 / 63.5. Attack bonus governs. **Defense**: party-size HP; +2 AC for three saves; no flight; Legendary Resistance by expected CR; the five resistances get no multiplier because none is physical and each has its own suppression and purification counter (judged for him, not a general rule); conditional frightened immunity gets no adjustment. Purification HP loss and the Earth AC loss stay out of starting CR. Cells read defensive / offensive / **final**.
+
+| L | 3 heroes | 4 heroes | 5 heroes |
+|---|---|---|---|
+| 1 | 2 / 2 / **2** (450 XP) | 3 / 2 / **2** (450 XP) | 4 / 2 / **3** (700 XP) |
+| 2 | 3 / 2 / **2** (450 XP) | 4 / 2 / **3** (700 XP) | 5 / 2 / **3** (700 XP) |
+| 3 | 4 / 2 / **3** (700 XP) | 5 / 2 / **3** (700 XP) | 5 / 2 / **3** (700 XP) |
+| 4 | 5 / 2 / **3** (700 XP) | 5 / 2 / **3** (700 XP) | 6 / 2 / **4** (1,100 XP) |
+| 5 | 5 / 4 / **4** (1,100 XP) | 6 / 4 / **5** (1,800 XP) | 7 / 4 / **5** (1,800 XP) |
+| 6 | 6 / 4 / **5** (1,800 XP) | 7 / 4 / **5** (1,800 XP) | 8 / 4 / **6** (2,300 XP) |
+| 7 | 6 / 4 / **5** (1,800 XP) | 8 / 4 / **6** (2,300 XP) | 9 / 4 / **6** (2,300 XP) |
+| 8 | 7 / 5 / **6** (2,300 XP) | 9 / 5 / **7** (2,900 XP) | 10 / 5 / **7** (2,900 XP) |
+| 9 | 8 / 5 / **6** (2,300 XP) | 10 / 5 / **7** (2,900 XP) | 10 / 5 / **7** (2,900 XP) |
+| 10 | 9 / 5 / **7** (2,900 XP) | 10 / 5 / **7** (2,900 XP) | 12 / 5 / **8** (3,900 XP) |
+| 11 | 11 / 6 / **8** (3,900 XP) | 13 / 6 / **9** (5,000 XP) | 14 / 6 / **10** (5,900 XP) |
+| 12 | 11 / 6 / **8** (3,900 XP) | 13 / 6 / **9** (5,000 XP) | 15 / 6 / **10** (5,900 XP) |
+| 13 | 12 / 7 / **9** (5,000 XP) | 14 / 7 / **10** (5,900 XP) | 17 / 7 / **12** (8,400 XP) |
+| 14 | 13 / 7 / **10** (5,900 XP) | 15 / 7 / **11** (7,200 XP) | 18 / 7 / **12** (8,400 XP) |
+| 15 | 14 / 7 / **10** (5,900 XP) | 17 / 7 / **12** (8,400 XP) | 19 / 7 / **13** (10,000 XP) |
+| 16 | 15 / 7 / **11** (7,200 XP) | 17 / 7 / **12** (8,400 XP) | 20 / 7 / **13** (10,000 XP) |
+| 17 | 17 / 12 / **14** (11,500 XP) | 20 / 12 / **16** (15,000 XP) | 21 / 12 / **16** (15,000 XP) |
+| 18 | 18 / 12 / **15** (13,000 XP) | 20 / 12 / **16** (15,000 XP) | 21 / 12 / **16** (15,000 XP) |
+| 19 | 19 / 12 / **15** (13,000 XP) | 20 / 12 / **16** (15,000 XP) | 21 / 12 / **16** (15,000 XP) |
+| 20 | 20 / 12 / **16** (15,000 XP) | 22 / 12 / **17** (18,000 XP) | 23 / 12 / **17** (18,000 XP) |
+
+**Chain Strike with points purified (M752)**, per strike action before legendary attacks: fully empowered 8.5 / 21 / 30 / 59; Earth neutralized 6.5 / 15 / 20 / 35; Earth and Fire neutralized 6.5 / 13 / 18 / 33. At L17–20 Earth removes 24 damage per action.
+
+**Combat validation (M848, M849).** The no-multiplier decision is reconsidered only if combat results show materially greater durability: test martial-heavy, spellcasting-heavy, mixed, element-specialized and manuscript-dependent parties against the five resistances. Also: the low-level Chain Strike critical; high-level empowered Multiattack against vulnerable heroes (M752); Earth and Fire suppressed before attacks; Howling Blizzard breaking concentration without costing the next turn; the Fivefold Curse with zero to five empowered weapons; Legendary Resistance removed by Spirit; legendary capacity after three purifications; Hold Person and other humanoid effects; Remove Curse as an optional purification; environmental victory without damage; nonlethal and environmental containment; relic custody; every ending followed by the Chapter VIII binding.
+
+## Encounter difficulty (M881, Calculated)
+
+2014 DMG encounter budget (M841) for the solo fight: his calculated XP for the party size against the per-hero thresholds times the party size (one creature, ×1). Kept separate from the Challenge Rating schedule above. Status: Calculated, pending combat validation.
+
+| Encounter | Heroes | DMG difficulty by scaling level |
+|---|---|---|
+| Solo | 3 | L1 Deadly; L2–3 Hard; L4–5 Easy; L6 Medium; L7–17 Easy; L18 Medium; L19–20 Easy |
+| Solo | 4 | L1 Deadly; L2 Hard; L3 Medium; L4–20 Easy |
+| Solo | 5 | L1 Deadly; L2 Medium; L3–20 Easy |
+
+Totals: below Easy 0, Easy 50, Medium 4, Hard 3, Deadly 3 (of 60). At the M844 preset levels (6, 8, 10, 11, 15 and 18), 3 / 4 / 5 heroes: L6 Medium / Easy / Easy; L8 Easy / Easy / Easy; L10 Easy / Easy / Easy; L11 Easy / Easy / Easy; L15 Easy / Easy / Easy; L18 Medium / Easy / Easy. The Deadly and Hard results at levels 1–3 are stress tests outside the campaign progression. Finding **F017** in [[Consistency Audit]] covers this fight; the pentacle, phases and legendary resources are what the combat tests measure.

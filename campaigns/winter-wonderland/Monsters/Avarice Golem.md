@@ -7,7 +7,7 @@ status: established (owner-approved 2026-12-10)
 ---
 # Avarice Golem
 
-![[Avarice Golem.png|400]]
+![[Avarice Golem.png|400]] ![[Avarice Golem - Token.png|160]]
 
 Regular Earth creature of the [[Grand Workshop]]. Element: Earth. Original virtue: Generosity. Corruption: Greed. Guardian: [[Gildrath, the Hoarder]]. Relic: [[Gift of Generosity]]. Bestiary: [[Constructs of the Golden Kingdom]]. Powers: [[Avarice Golem - Powers]]. Baseline and district balance review: [[Earth Creature Scaling]]. Combat role: durable frontline and temporary equipment disruption (decisions M328–M365).
 
@@ -40,7 +40,7 @@ A heavy humanoid of dark stone with reinforced shoulders and thick arms; antique
 - **Condition immunities** charmed, exhaustion, frightened, poisoned (the construct standard). It can be grappled, restrained, knocked prone, paralyzed and stunned.
 - **Senses** darkvision 60 ft., passive Perception 11 + PB. It can't tell which hero's gear is most valuable, whether an item is magical or attuned, anyone's remaining resources, or what's in closed containers.
 - **Languages** Common, Terran; understands Elvish. It speaks in material classifications, confiscation notices and storage instructions.
-- **Challenge** not assigned; campaign-scaled.
+- **Challenge** by scaling level, Calculated (see Challenge Rating below); scaling numbers are unchanged by it.
 
 ### Traits
 
@@ -168,4 +168,41 @@ Returned equipment isn't treasure, just the old inventory restored. No relic, ch
 
 The strongest raw defenses of any regular, paid for by its slowness and a damage-free signature. It has 4 more HP and 1 more AC than the Nutcracker at every level; a +5 attacker at level 1 hits the Mimic 70%, the Nutcracker 65% and the Golem 60% of the time. **Chance a hero fails the seal** with Strength save +0 / +2 / +5: DC 12 (L1) 55 / 45 / 30%; DC 13 (L5) 60 / 50 / 35%; DC 14 (L8) 65 / 55 / 40%; DC 15 (L11) 70 / 60 / 45%; DC 17 (L16) 80 / 70 / 55%; DC 18 (L20) 85 / 75 / 60%. That's why player choice and guaranteed return matter. **Recovery** at DC 12 has the same odds as Jammed Mechanism (45% at +0 up to 100% at +11) but never runs out of time, so heroes can switch weapons or help others first. Using the seal costs it 4.5 / 13 / 20 / 26 average damage by band; don't add force damage to it.
 
-**Disruption varies:** a martial hero with one weapon feels it most; with a backup, moderately; unarmed fighters barely; casters with a held focus vary, those with a worn pouch little; recall features make it brief; holding two items lets the player give up the lesser; holding nothing makes them untargetable. Reward preparation and teamwork, but never require heroes to carry throwaway items. **Keep:** 16 + 5L, 14 + floor(L/5), 20 ft., no weapon resistance, no signature damage, one item, player choice, DC 12 recovery and automatic return. Test with the Earth list in [[Earth Creature Scaling]]. Challenge Rating pending.
+**Disruption varies:** a martial hero with one weapon feels it most; with a backup, moderately; unarmed fighters barely; casters with a held focus vary, those with a worn pouch little; recall features make it brief; holding two items lets the player give up the lesser; holding nothing makes them untargetable. Reward preparation and teamwork, but never require heroes to carry throwaway items. **Keep:** 16 + 5L, 14 + floor(L/5), 20 ft., no weapon resistance, no signature damage, one item, player choice, DC 12 recovery and automatic return. Test with the Earth list in [[Earth Creature Scaling]]. Challenge Rating Calculated (see below).
+
+## Validation record (M808)
+
+Source review, owner-approved planning recommendation 2026-12-12. No statistic or ability changed.
+
+| Field | Result |
+|---|---|
+| Identity | MON-15, Medium construct, lawful evil |
+| Scaling | HP 16 + 5L, AC 14 + floor(L/5), attack PB + 2 + floor(L/8), DC 10 + PB + floor(L/8); all 20 rows and [[Earth Creature Scaling]] agree |
+| Defenses | Poison immunity; charmed, exhaustion, frightened and poisoned immunity; Strength and Constitution saves |
+| Movement | 20 ft., no climb or flight |
+| Actions | Hoardbound Slam; Multiattack from L5 |
+| Signatures | Confiscation Seal: every completeness field stated, including eligible and protected items, player choice of item, and physical feature items versus manifestations ([[Avarice Golem - Powers]]) |
+| Countermeasures | Reclaim the Hoard: action within 5 ft., DC 12 Athletics or thieves' tools (not tinker's tools), no deadline |
+| Persistence | The item returns exactly once, to the creature it was taken from, on reclaim, defeat, release, removal, recall or the end of the encounter; incapacitation doesn't release it; after a retreat the chest is empty and the seal stays spent; one active confiscation per hero; no respawn |
+| Environment | Room rules as written |
+| Rewards | XP; at most stone fragments, assigned gold fittings, stored supplies or records; returned equipment isn't treasure |
+| CR | Calculated, pending combat validation |
+| Findings | None |
+
+## Challenge Rating (Calculated)
+
+M851–M865 conventions. The Seal deals no damage, so it counts as the attack action it gives up; attacks every round, attack bonus governs. Poison immunity gets no multiplier. Equipment denial gets no CR adjustment; M849 tests measure single-weapon martial heroes, casters losing a focus, backup weapons, player item choice, reclaim actions, several Golems, combined grapple, crush and confiscation, protected items, recall features, preserved charges and attunement, and exactly-once returns.
+
+| L | HP | AC | Attack | DPR | Defensive CR | Offensive CR | CR | XP |
+|---|---|---|---|---|---|---|---|---|
+| 1–3 | 21–31 | 14 | +4 | 4.5 | 1/8 | 1/4 | 1/8 | 25 |
+| 4 | 36 | 14 | +4 | 4.5 | 1/4 | 1/4 | 1/4 | 50 |
+| 5–6 | 41–46 | 15 | +5 | 13 | 1/2 | 2 | 1 | 200 |
+| 7–8 | 51–56 | 15 | +5 / +6 | 13 | 1 | 2 | 1 | 200 |
+| 9–10 | 61–66 | 15 / 16 | +7 | 13 | 1 | 3 | 2 | 450 |
+| 11–13 | 71–81 | 16 | +7 / +8 | 20 | 2 | 4 | 3 | 700 |
+| 14 | 86 | 16 | +8 | 20 | 3 | 4 | 3 | 700 |
+| 15 | 91 | 17 | +8 | 20 | 4 | 4 | 4 | 1,100 |
+| 16 | 96 | 17 | +9 | 20 | 4 | 5 | 4 | 1,100 |
+| 17–19 | 101–111 | 17 | +10 | 26 | 5 | 6 | 5 | 1,800 |
+| 20 | 116 | 18 | +10 | 26 | 6 | 6 | 6 | 2,300 |

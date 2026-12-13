@@ -42,7 +42,7 @@ A towering, regal feminine celestial with a crown of translucent ice; robes of t
 - **Condition immunities** charmed, until the **Covenant of Fellowship** is restored. She can be frightened, grappled, restrained, knocked prone, poisoned, exhausted, stunned and paralyzed.
 - **Senses** darkvision 120 ft., passive Perception 15 + PB. She can't tell which heroes share romantic or family ties, which companion a player values most, private fears, hidden histories, remaining healing or prepared spells.
 - **Languages** Common, Celestial, Aquan, Elvish; telepathy 60 ft.
-- **Challenge** not assigned; campaign-scaled.
+- **Challenge** by scaling level, Calculated (see Challenge Rating below); scaling numbers are unchanged by it.
 
 Encounter lock and party size as for Astravex ([[Eldrivar]] and Solstice never count). No supporting creatures in her default fight.
 
@@ -59,7 +59,7 @@ Encounter lock and party size as for Astravex ([[Eldrivar]] and Solstice never c
 
 ### Basic attacks
 
-- **Heartfrost Scepter.** Melee weapon attack (magical), reach 10 ft.: bludgeoning plus fixed cold. 1d6 + 2 (L1–4, one attack), 1d8 + 3 (L5–10, two), 2d6 + 4 (L11–16, two), 2d8 + 5 (L17–20, three), the standard guardian progression. Restoring the **Restorative Wellspring** removes the fixed cold. No slowing, healing interference or relationship effect. Her opportunity attack is one Heartfrost Scepter.
+- **Heartfrost Scepter.** Melee weapon attack (magical), reach 10 ft.: bludgeoning plus fixed cold. 1d6 + 2 (L1–4, one attack), 1d8 + 3 (L5–10, two), 2d6 + 4 (L11–16, two), 2d8 + 5 (L17–20, three), guardian damage Profile B (dice plus modifier, plus the fixed elemental). Restoring the **Restorative Wellspring** removes the fixed cold. No slowing, healing interference or relationship effect. Her opportunity attack is one Heartfrost Scepter.
 - **Winter's Tear.** Ranged spell attack (not a spell), 60 ft., cold 1d6, 1d8, 2d6, 2d8 by the same bands; one per action, never in Multiattack. Lost when the **Restorative Wellspring** is restored.
 - **Multiattack (L5+).** The listed number of Heartfrost Scepter attacks; Winter's Tear and signatures can't replace them.
 
@@ -268,7 +268,7 @@ Median HP and AC: the five guardians differ by only 10 HP at the same level and 
 
 **Watch closely:** pair-specific healing denial plus area damage, especially for a three-hero party whose main healer is paired off. The safeguards that must hold: separate Wisdom saves, one pair, short individual duration, check-free Renew the Fellowship, third-party healing, protected stabilization and self-healing, no hidden resource loss and no supporting creatures. Keep Sever's role rather than weakening it to movement only; with these limits it stays distinct from the Nymph and Gildrath.
 
-**Test first:** three level 1 heroes with one main healer; both and only one of the pair failing Sever; Sever on a companion who later falls unconscious; an affected hero renewing the fellowship themselves; third-party healing; one basin cancelling the whole Confluence; the Covenant of Abandonment avoided by adjacency; a cold-focused party entering Water first; environmental victory without any personal sacrifice. Then the Confluence on a clustered party, Frozen Paths across a restoration route, Burden on an isolated hero, the Covenant on an unconscious hero, Crystalline Shelter protecting concentration, retreat with restrictions active and one conscious hero finishing the Confluence. Keep the proposed numbers; no change to the other guardians or the Water regulars. Challenge Rating pending.
+**Test first:** three level 1 heroes with one main healer; both and only one of the pair failing Sever; Sever on a companion who later falls unconscious; an affected hero renewing the fellowship themselves; third-party healing; one basin cancelling the whole Confluence; the Covenant of Abandonment avoided by adjacency; a cold-focused party entering Water first; environmental victory without any personal sacrifice. Then the Confluence on a clustered party, Frozen Paths across a restoration route, Burden on an isolated hero, the Covenant on an unconscious hero, Crystalline Shelter protecting concentration, retreat with restrictions active and one conscious hero finishing the Confluence. Keep the proposed numbers; no change to the other guardians or the Water regulars. Challenge Rating Calculated (see below).
 
 ## Five-guardian review
 
@@ -283,3 +283,51 @@ Established 2026-12-10 with MON-20 (M567–M568). All five guardians are complet
 | Crysalith, the Heartless | Starlit Reindeer Barn | Restore protective bonds and Love | Cold immunity, psychic resistance, ice mobility | Healing access for small parties |
 
 The restoration systems share numbers but not puzzles: braziers, melody, hearth, distribution network and living waters. No guardian gets extra attacks because its corruption is thematically aggressive. Every guardian can be met in any order: none needs earlier relics, manuscripts, a particular class mix or damage type; three- and five-hero parties have their own HP and legendary numbers; low-level parties face locked signatures. The remaining balance work is testing, not more numbers. **Test matrix** for every guardian with both optimized and ordinary beginner parties: L1–2 with 3, 4 and 5 heroes; the L3 second-signature step; L5 Multiattack and first legendary action; the full set at L11; full legendary progression at L17; L20; combat, environmental and combined victories; retreat and re-entry; the guardian as the first and as the fifth district; and formal CR and experience-budget checks.
+
+## Validation record (M808)
+
+Source review, owner-approved planning recommendation 2026-12-12. No statistic or ability changed.
+
+| Field | Result |
+|---|---|
+| Identity | MON-20, Large celestial, neutral evil; Water guardian of the Starlit Reindeer Barn |
+| Scaling | Party-size HP (40 + 10L, 50 + 12L, 60 + 14L), AC 13 + floor(L/5), attack PB + 3 + floor(L/8), DC 10 + PB + floor(L/8); all 20 reference rows and the signature table agree; the F002 strike damage is confirmed as guardian Profile B (M867) |
+| Defenses | Cold immunity until the Restorative Wellspring (then resistance); psychic resistance until the Sanctuary of Care; charm immunity until the Covenant of Fellowship; Wisdom and Charisma saves (Constitution not proficient); Legendary Resistance 1 (L11–16) or 2 (L17–20) |
+| Movement | 30 ft., swim 30 ft.; Frostwalk; no flight |
+| Actions | Heartfrost Scepter (1, 2, 2, 3 attacks, reach 10 ft.), Winter's Tear (one per action), six signatures replacing the action, unlocking at L1/3/5/7/9/11 and phase-gated; legendary actions by level and party size |
+| Signatures | All six state every completeness field ([[Crysalith, the Heartless - Powers]]) |
+| Countermeasures | All resource-free: Release the Confluence and the other check-free actions, adjacency against the Covenant of Abandonment, leaving an area or breaking concentration; restoration with Prepared on failure |
+| Persistence | As for the other guardians: restoration, spent powers, used Legendary Resistance and lost legendary points persist through retreat |
+| Environment | Five objectives: one tenth of starting HP lost per objective; combat, restoration and combined victories; no relic, healing spell, swimming, manuscript or sacrifice required |
+| Rewards | The [[Heart of Love]]; no other loot |
+| CR | Calculated for 3, 4 and 5 heroes, pending combat validation |
+| Findings | None (F002 and F016 stay resolved) |
+
+## Challenge Rating (Calculated)
+
+M851–M871 conventions. **Offense** (the same for every party size): Sever deals no damage; Shattered Heart Confluence on two targets resolves in round 2 (M864), so the best routine is strikes at L1–2 (DPR 7.5), Confluence then two strike rounds at L3–4 (9.67, of which strikes 15 of 29), strikes at L5–10 (21, tying the Confluence), and strikes plus Fractured Scepter from L11 (33.5 / 61.5), with the Profile B damage. Attack bonus governs. **Defense**: party-size HP; two saves, no AC bonus; no flight; Legendary Resistance by expected CR (three heroes: 20 per use at L17–18, 30 from L19); cold immunity and psychic resistance get no multiplier; conditional charm immunity and Crystalline Shelter get no adjustment. Restoration HP loss stays out of starting CR. Cells read defensive / offensive / **final**.
+
+| L | 3 heroes | 4 heroes | 5 heroes |
+|---|---|---|---|
+| 1 | 1/2 / 1 / **1/2** (100 XP) | 1/2 / 1 / **1/2** (100 XP) | 1 / 1 / **1** (200 XP) |
+| 2 | 1/2 / 1 / **1/2** (100 XP) | 1 / 1 / **1** (200 XP) | 2 / 1 / **1** (200 XP) |
+| 3 | 1/2 / 2 / **1** (200 XP) | 2 / 2 / **2** (450 XP) | 3 / 2 / **2** (450 XP) |
+| 4 | 1 / 2 / **1** (200 XP) | 2 / 2 / **2** (450 XP) | 4 / 2 / **3** (700 XP) |
+| 5 | 2 / 4 / **3** (700 XP) | 3 / 4 / **3** (700 XP) | 4 / 4 / **4** (1,100 XP) |
+| 6 | 2 / 4 / **3** (700 XP) | 4 / 4 / **4** (1,100 XP) | 5 / 4 / **4** (1,100 XP) |
+| 7 | 3 / 4 / **3** (700 XP) | 5 / 4 / **4** (1,100 XP) | 6 / 4 / **5** (1,800 XP) |
+| 8 | 4 / 4 / **4** (1,100 XP) | 6 / 4 / **5** (1,800 XP) | 7 / 4 / **5** (1,800 XP) |
+| 9 | 4 / 5 / **4** (1,100 XP) | 6 / 5 / **5** (1,800 XP) | 7 / 5 / **6** (2,300 XP) |
+| 10 | 5 / 5 / **5** (1,800 XP) | 7 / 5 / **6** (2,300 XP) | 9 / 5 / **7** (2,900 XP) |
+| 11 | 7 / 6 / **6** (2,300 XP) | 9 / 6 / **7** (2,900 XP) | 10 / 6 / **8** (3,900 XP) |
+| 12 | 8 / 6 / **7** (2,900 XP) | 9 / 6 / **7** (2,900 XP) | 11 / 6 / **8** (3,900 XP) |
+| 13 | 8 / 6 / **7** (2,900 XP) | 10 / 6 / **8** (3,900 XP) | 12 / 6 / **9** (5,000 XP) |
+| 14 | 9 / 6 / **7** (2,900 XP) | 11 / 6 / **8** (3,900 XP) | 13 / 6 / **9** (5,000 XP) |
+| 15 | 10 / 6 / **8** (3,900 XP) | 12 / 6 / **9** (5,000 XP) | 14 / 6 / **10** (5,900 XP) |
+| 16 | 10 / 7 / **8** (3,900 XP) | 12 / 7 / **9** (5,000 XP) | 15 / 7 / **11** (7,200 XP) |
+| 17 | 12 / 11 / **11** (7,200 XP) | 16 / 11 / **13** (10,000 XP) | 19 / 11 / **15** (13,000 XP) |
+| 18 | 12 / 11 / **11** (7,200 XP) | 17 / 11 / **14** (11,500 XP) | 19 / 11 / **15** (13,000 XP) |
+| 19 | 14 / 11 / **12** (8,400 XP) | 17 / 11 / **14** (11,500 XP) | 19 / 11 / **15** (13,000 XP) |
+| 20 | 16 / 11 / **13** (10,000 XP) | 18 / 11 / **14** (11,500 XP) | 19 / 11 / **15** (13,000 XP) |
+
+**Stress scenarios and combat validation (M826, M849).** Frozen Paths, Burden of Solitude, Covenant of Abandonment and Heart of Endless Winter are later-phase stress scenarios, and Sever the Fellowship is measured for its pair-specific healing and Help limits. Priority tests: level 2 with three, four and five heroes; Profile B melee against vulnerable heroes; Sever against parties with one main healer, with both or only one of the pair failing; third-party healing, self-healing and stabilization; the Confluence against clustered parties; Frozen Paths across restoration routes; Covenant of Abandonment prevented by adjacency; Crystalline Shelter and Legendary Resistance protecting concentration; cold-focused parties; environmental-only and combined victories; retreat and single-hero restoration. A lower defensive rating is not assumed to offset healing disruption.

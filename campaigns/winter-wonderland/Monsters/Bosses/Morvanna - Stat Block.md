@@ -77,7 +77,7 @@ She reveals her grievance and her part in history, never Santa's condition, and 
 - **Damage immunities** cold (resistance once the Winter Font is severed). **Damage resistances** psychic (removed by the Rune Archive). No other resistance, vulnerability, weapon resistance or Magic Resistance.
 - **Condition immunities** charmed, while the Throne Seal is empowered. Otherwise susceptible to everything.
 - **Senses** darkvision 120 ft., passive Perception 14 + PB. **Languages** Common, Sylvan, Celestial, Elvish, Primordial; telepathy 60 ft. (communication only, no mind reading).
-- **Challenge** not assigned; campaign-scaled.
+- **Challenge** by scaling level, Calculated (see Challenge Rating below); scaling numbers are unchanged by it.
 
 Encounter lock and party size as for the guardians; familiars and summoned allies don't count. Eldrivar stays at the Sanctum (Chapter V outline).
 
@@ -308,8 +308,70 @@ Defensive identities: Astravex balanced, Vaeloria mobility, Ignarok fire immunit
 
 **Risks and safeguards:** a barrier cutting off an objective (alternate routes required); a barrier forming on a creature (safe displacement or that square doesn't form); whiteout hurting only the players (she follows the same visibility rules); Rune of Silence shutting down a key caster (one target, short, a guaranteed counter); relocation into harm (safe destinations only); unbreakable concentration (no Con proficiency, removable Rune Mantle and Legendary Resistance); a party worn down by the approach (no supporting enemies in the throne room); lost ashes (guaranteed recovery); high-level melee above Santa's (audit).
 
-**Test first:** three level 1 heroes; a party arriving low on healing; an environmental win with no damage dealt; every first ward check failing; a barrier forming on an occupied square and with no safe adjacent square; Rune of Silence on the main healer and Unweave the Rune by the silenced hero; nonlethal defeat then severance; ashes recovered after retreat and examined by ordinary magic; her defeat leaving the binding active; L20 melee against Santa's. Then the Font disabled in Phase I, whiteout against sight-based spells and her own targeting, a silenced hero using a nonverbal relic power, an occupied or out-of-range Transposition destination, Transposition on an unconscious hero, Rune Mantle on concentration, the Seal removing Legendary Resistance and environmental loss taking her to 0 HP. Keep the proposed numbers; no spell slots, lair attacks or summons before testing; Challenge Rating pending.
+**Test first:** three level 1 heroes; a party arriving low on healing; an environmental win with no damage dealt; every first ward check failing; a barrier forming on an occupied square and with no safe adjacent square; Rune of Silence on the main healer and Unweave the Rune by the silenced hero; nonlethal defeat then severance; ashes recovered after retreat and examined by ordinary magic; her defeat leaving the binding active; L20 melee against Santa's. Then the Font disabled in Phase I, whiteout against sight-based spells and her own targeting, a silenced hero using a nonverbal relic power, an occupied or out-of-range Transposition destination, Transposition on an unconscious hero, Rune Mantle on concentration, the Seal removing Legendary Resistance and environmental loss taking her to 0 HP. Keep the proposed numbers; no spell slots, lair attacks or summons before testing; Challenge Rating Calculated (see below).
 
 ## Next
 
 With M626–M675 the 22-profile roster is complete; no corrupted elves, reindeer, autonomous weapons or extra palace bosses are needed. Next: the final encounter integration (palace departure and return, Eldrivar's reunion and accurate interpretation, pre-ritual rest and readiness, the Rite and component check, the Awakening and the move to initiative, relic transformation keeping item IDs, charges and knowledge, the Santa fight sequence, Eldrivar's and Solstice's permitted help, the three endings, binding restoration (P15) as its own ritual, relic custody by ending, village recovery, the return ritual (P17) with individual hero choices, and the campaign's close), decisions from M676. Then the 22-profile consistency audit (roster, types, scaling, damage, Multiattack, signatures, conditions, legendary actions, objectives, HP loss, relics, knowledge, persistence, endings, 2014 compatibility, Challenge Ratings), covering the known issues: guardian melee modifiers, the final-boss damage order, expected-damage recalculation, the earlier Water balance arithmetic, Destroy Undead thresholds, low-level boss survival, the rest policy, total party defeat, shared forced-movement and visibility rules, ritual divination, relic custody and older notes superseded by the outline. Order: integration, audit, owner approval of corrections, Challenge Ratings, combat testing, rest and defeat policies, freeze the baseline, then the district and encounter maps.
+
+## Validation record (M808)
+
+Source review, owner-approved planning recommendation 2026-12-12. No statistic or ability changed.
+
+| Field | Result |
+|---|---|
+| Identity | MON-22, Medium fey, neutral evil; the perceived final boss |
+| Scaling | Party-size HP (50 + 11L, 60 + 13L, 70 + 15L), AC 14 + floor(L/5), attack PB + 3 + floor(L/8), DC 10 + PB + floor(L/8); all 20 reference rows and the signature table agree; the Staff of Eternal Frost (dice + modifier + fixed cold, all-hit 7.5 / 21 / 30 / 57) matches F003 and M749–M751 |
+| Defenses | Cold immunity until the Winter Font (then resistance); psychic resistance until the Rune Archive; charm immunity while the Throne Seal holds; Intelligence, Wisdom and Charisma saves (Constitution not proficient); Legendary Resistance 1 (L11–16) or 2 (L17–20) |
+| Movement | 30 ft.; Ancient Frostwalk; no flight |
+| Actions | Staff of Eternal Frost (1, 2, 2, 3 attacks), Black Ice Shard (one per action), six signatures replacing the action, unlocking at L1/3/5/7/9/11 and phase-gated; legendary actions by level and party size |
+| Signatures | All six state every completeness field ([[Morvanna - Powers]]) |
+| Countermeasures | All resource-free: Break the Frost Seal, Release the Bastion and the other check-free actions, leaving an area or breaking concentration; ward severance with Prepared on failure |
+| Persistence | Ward states, a recorded final contribution, spent powers, used Legendary Resistance and lost legendary capacity persist through retreat |
+| Environment | Four wards and the Convergence: one tenth of starting HP lost per objective; combat, ward and combined victories; the relics stay with their bearers |
+| Rewards | The Ashes of Morvanna on every valid victory; her defeat doesn't cleanse Nicholas or break the binding |
+| CR | Calculated for 3, 4 and 5 heroes, pending combat validation |
+| Findings | None (F003 stays resolved) |
+
+## Challenge Rating (Calculated)
+
+M851–M873 conventions. **Offense** (the same for every party size): Edict is single-target; Shattered Bastion on two targets resolves in round 2 (M864), so the best routine is staff strikes at L1–2 (DPR 7.5), Bastion then two strike rounds at L3–4 (9.67, of which strikes 15 of 29), strikes at L5–10 (21, tying the Bastion), and strikes plus Winter's Rebuke from L11 (33.5 / 61.5). Attack bonus governs. **Defense**: party-size HP; +2 AC for three saves; no flight; Legendary Resistance by expected CR; cold immunity and psychic resistance get no multiplier; conditional charm immunity and Rune Mantle get no adjustment. Ward HP loss stays out of starting CR. Cells read defensive / offensive / **final**.
+
+| L | 3 heroes | 4 heroes | 5 heroes |
+|---|---|---|---|
+| 1 | 1 / 1 / **1** (200 XP) | 2 / 1 / **1** (200 XP) | 2 / 1 / **1** (200 XP) |
+| 2 | 2 / 1 / **1** (200 XP) | 3 / 1 / **2** (450 XP) | 3 / 1 / **2** (450 XP) |
+| 3 | 2 / 2 / **2** (450 XP) | 3 / 2 / **2** (450 XP) | 4 / 2 / **3** (700 XP) |
+| 4 | 3 / 2 / **2** (450 XP) | 4 / 2 / **3** (700 XP) | 5 / 2 / **3** (700 XP) |
+| 5 | 5 / 4 / **4** (1,100 XP) | 5 / 4 / **4** (1,100 XP) | 6 / 4 / **5** (1,800 XP) |
+| 6 | 5 / 4 / **4** (1,100 XP) | 6 / 4 / **5** (1,800 XP) | 7 / 4 / **5** (1,800 XP) |
+| 7 | 5 / 4 / **4** (1,100 XP) | 7 / 4 / **5** (1,800 XP) | 8 / 4 / **6** (2,300 XP) |
+| 8 | 6 / 4 / **5** (1,800 XP) | 8 / 4 / **6** (2,300 XP) | 8 / 4 / **6** (2,300 XP) |
+| 9 | 7 / 5 / **6** (2,300 XP) | 8 / 5 / **6** (2,300 XP) | 9 / 5 / **7** (2,900 XP) |
+| 10 | 7 / 5 / **6** (2,300 XP) | 9 / 5 / **7** (2,900 XP) | 10 / 5 / **7** (2,900 XP) |
+| 11 | 10 / 6 / **8** (3,900 XP) | 11 / 6 / **8** (3,900 XP) | 13 / 6 / **9** (5,000 XP) |
+| 12 | 10 / 6 / **8** (3,900 XP) | 12 / 6 / **9** (5,000 XP) | 14 / 6 / **10** (5,900 XP) |
+| 13 | 10 / 6 / **8** (3,900 XP) | 12 / 6 / **9** (5,000 XP) | 15 / 6 / **10** (5,900 XP) |
+| 14 | 11 / 6 / **8** (3,900 XP) | 13 / 6 / **9** (5,000 XP) | 16 / 6 / **11** (7,200 XP) |
+| 15 | 12 / 6 / **9** (5,000 XP) | 14 / 6 / **10** (5,900 XP) | 17 / 6 / **11** (7,200 XP) |
+| 16 | 13 / 7 / **10** (5,900 XP) | 15 / 7 / **11** (7,200 XP) | 18 / 7 / **12** (8,400 XP) |
+| 17 | 16 / 11 / **13** (10,000 XP) | 19 / 11 / **15** (13,000 XP) | 20 / 11 / **15** (13,000 XP) |
+| 18 | 16 / 11 / **13** (10,000 XP) | 19 / 11 / **15** (13,000 XP) | 20 / 11 / **15** (13,000 XP) |
+| 19 | 17 / 11 / **14** (11,500 XP) | 20 / 11 / **15** (13,000 XP) | 21 / 11 / **16** (15,000 XP) |
+| 20 | 18 / 11 / **14** (11,500 XP) | 20 / 11 / **15** (13,000 XP) | 21 / 11 / **16** (15,000 XP) |
+
+**Hierarchy (F003).** Ordinary strike damage: Morvanna 7.5 / 21 / 30 / 57, the Forsaken Claus 8.5 / 21 / 30 / 59; he also has the higher attack, DC, HP and broader resistances. Four heroes: Morvanna CR 1 / 4 / 7 / 10 / 15 against his 2 / 5 / 7 / 12 / 17 at L1 / 5 / 10 / 15 / 20; the hierarchy holds without his CR being higher at every level.
+
+**Combat validation (M848, M849).** Main concern: battlefield control combined with attrition from the palace encounters. Test a depleted party; a ward victory with no damage dealt; every first ward check failing; the Bastion on occupied squares and with no legal destination; Whiteout Corridor visibility; Rune of Silence on the main healer; Forbidden Transposition with an invalid destination; Rune Mantle protecting concentration; Legendary Resistance removed by the Throne Seal; level 20 staff damage; nonlethal and combined victories with guaranteed ashes; retreat and re-entry.
+
+## Encounter difficulty (M881, Calculated)
+
+2014 DMG encounter budget (M841) for the solo fight: her calculated XP for the party size against the per-hero thresholds times the party size (one creature, ×1). Kept separate from the Challenge Rating schedule above. Status: Calculated, pending combat validation.
+
+| Encounter | Heroes | DMG difficulty by scaling level |
+|---|---|---|
+| Solo | 3 | L1 Medium; L2 Easy; L3 Medium; L4–20 Easy |
+| Solo | 4 | L1–2 Medium; L3–20 Easy |
+| Solo | 5 | L1–9 Easy; L10 below Easy; L11–20 Easy |
+
+Totals: below Easy 1, Easy 55, Medium 4, Hard 0, Deadly 0 (of 60). At the M844 preset levels (5, 7, 9, 10, 14 and 17), 3 / 4 / 5 heroes: L5 Easy / Easy / Easy; L7 Easy / Easy / Easy; L9 Easy / Easy / Easy; L10 Easy / Easy / below Easy; L14 Easy / Easy / Easy; L17 Easy / Easy / Easy. Finding **F017** in [[Consistency Audit]] covers this fight; the ward network, phases and legendary resources are what the combat tests measure.

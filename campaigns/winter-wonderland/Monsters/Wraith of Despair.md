@@ -38,7 +38,7 @@ Ragged flowing robes, an elongated shadowed humanoid shape, pale violet light ar
 - **Condition immunities** exhaustion, poisoned. Fear, charm and everything else work; Turn Undead works normally.
 - **Senses** darkvision 60 ft., passive Perception 12+PB; no blindsight or truesight. It can't read thoughts, count spell slots or know exact HP.
 - **Languages** Common and Celestial; understands Elvish. No telepathy. Speaks in fragments about loss, recovery and suffering.
-- **Challenge** not assigned; campaign-scaled.
+- **Challenge** by scaling level, Calculated (see Challenge Rating below); scaling numbers are unchanged by it.
 
 Encounter lock, PB, attack and DC as for the [[Hollow Spirit]].
 
@@ -162,3 +162,41 @@ Defeated wraiths never respawn. After a retreat a surviving wraith keeps its HP 
 ## Balance notes
 
 Against a +2 Wisdom save with enough missing HP, expected healing lost per attempt: L1 0.9, L5 1.5, L11 2.4, L17–20 4.5. Small on a conscious hero, decisive on a fallen one, which is why all seven limits in [[Wraith of Despair - Powers]] stay. The district-wide review is in [[Spirit Creature Scaling]].
+
+## Validation record (M808)
+
+Source review, owner-approved planning recommendation 2026-12-12. No statistic or ability changed.
+
+| Field | Result |
+|---|---|
+| Identity | MON-03, Medium undead, neutral evil |
+| Scaling | HP 10 + 4L, AC 12 + floor(L/5), attack PB + 2 + floor(L/8), DC 10 + PB + floor(L/8), healing cut = PB; all 20 rows and [[Spirit Creature Scaling]] agree |
+| Defenses | Poison immunity; exhaustion and poisoned immunity; Wisdom and Charisma saves |
+| Movement | 30 ft., fly 30 ft. (hover); no ranged damage |
+| Actions | Withering Touch; Multiattack from L5; Extinguished Recovery as its reaction |
+| Signatures | Extinguished Recovery: every completeness field stated ([[Wraith of Despair - Powers]]); resolution order clarified (F015) |
+| Countermeasures | Rekindle the Spark: action within 5 ft., DC 12 Medicine or Insight |
+| Persistence | Automatic return on defeat only to a living recipient within 30 ft., otherwise the spark fades; a held spark and HP persist through retreat; no respawn |
+| Environment | Room rules as written |
+| Rewards | XP only |
+| CR | Calculated, pending combat validation |
+| Findings | F015, resolved by wording only |
+
+## Challenge Rating (Calculated)
+
+M851–M853 conventions. The signature is a reaction and never costs its attack, so the three-round routine is attacks every round; attack bonus governs. No defensive adjustments (narrow poison immunity, two proficient saves, melee-only flight). Healing prevention gets no CR adjustment at this stage; M849 tests measure healing prevented and recovered, healing lost, heroes kept unconscious, actions spent recovering sparks, opportunity attacks given up and combined pressure.
+
+| L | HP | AC | Attack | DPR | Defensive CR | Offensive CR | CR | XP |
+|---|---|---|---|---|---|---|---|---|
+| 1–4 | 14–26 | 12 | +4 | 4.5 | 1/8 | 1/4 | 1/8 | 25 |
+| 5–6 | 30–34 | 13 | +5 | 13 | 1/8 | 2 | 1 | 200 |
+| 7–8 | 38–42 | 13 | +5 / +6 | 13 | 1/4 | 2 | 1 | 200 |
+| 9 | 46 | 13 | +7 | 13 | 1/4 | 3 | 2 | 450 |
+| 10 | 50 | 14 | +7 | 13 | 1/2 | 3 | 2 | 450 |
+| 11–14 | 54–66 | 14 | +7 / +8 | 20 | 1/2 | 4 | 2 | 450 |
+| 15 | 70 | 15 | +8 | 20 | 1 | 4 | 2 | 450 |
+| 16 | 74 | 15 | +9 | 20 | 2 | 5 | 3 | 700 |
+| 17–18 | 78–82 | 15 | +10 | 26 | 2 | 6 | 4 | 1,100 |
+| 19–20 | 86–90 | 15–16 | +10 | 26 | 3 | 6 | 4 | 1,100 |
+
+**Destroy Undead** at equal Cleric and scaling level: destroyed on a failed save at levels 8 and 11–20; ordinary Turn Undead at 5–7 and 9–10.

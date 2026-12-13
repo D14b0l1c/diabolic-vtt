@@ -11,7 +11,7 @@ Creature: [[Wraith of Despair]] · Element: Spirit · Shared rules: [[Elemental 
 
 Reaction, from level 1, no concentration. **Trigger:** a creature the wraith can see within 30 ft. (clear line of effect) would regain HP. **Limits:** once per round, only while the wraith holds no spark, and only one wraith may attempt it against any one healing event, even if that attempt fails (the DM picks which wraith reacts before the save). The recipient makes a Wisdom save against the signature DC. On a success the healing works normally; on a failure the healing is reduced by the wraith's PB (2 at L1–4 up to 6 at L17–20), minimum zero. The reaction is spent either way.
 
-**Resolution order:** work out the healing; work out what the recipient would actually regain (capped by missing HP); check the wraith is eligible; it spends its reaction; the recipient saves; on a failure subtract PB; apply the actual healing; store only the difference between what would have been regained and what was regained. Overhealing never creates stored energy; if nothing was prevented, no spark forms.
+**Resolution order (F015, M853):** work out the original healing (H) and the recipient's missing HP (M); check the wraith is eligible; it spends its reaction; the recipient saves. On a failure, reduce the original healing by PB (minimum 0), then cap the result by missing HP: actual recovery = min(M, max(0, H − PB)). The spark stores min(H, M) minus the actual recovery, so excess healing absorbs the reduction first and overhealing never creates stored energy. If nothing was prevented, no spark forms; the reaction and attempt are still spent. The worked examples below follow this order.
 
 | Healing | Missing HP | PB | Restored on a failed save | Stored |
 |---|---|---|---|---|

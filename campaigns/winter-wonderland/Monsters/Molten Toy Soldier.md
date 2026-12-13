@@ -36,7 +36,7 @@ A carved wooden humanoid in a crimson and antique-gold ceremonial uniform, tall 
 - **Condition immunities** charmed, exhaustion, frightened, poisoned (rigid orders). It can be grappled, restrained, knocked prone, paralyzed and stunned normally.
 - **Senses** darkvision 60 ft., passive Perception 11 + PB. It can't sense hidden creatures or tell whether a visitor means harm.
 - **Languages** Common, Elvish; understands Ignan. Speaks mostly in ceremonial orders, warnings and protection commands.
-- **Challenge** not assigned; campaign-scaled.
+- **Challenge** by scaling level, Calculated (see Challenge Rating below); scaling numbers are unchanged by it.
 
 ### Traits
 
@@ -149,4 +149,42 @@ Standard encounter lock and persistence: on retreat, surviving Soldiers keep cur
 
 Same HP, AC, speed and slashing damage as the [[Fallen Star Sentinel]], with more situational defenses (fire resistance, poison immunity, four condition immunities) and a signature that hits one target instead of an area. March vs a full basic action (all hits): L1 7 vs 4.5; L5 10 vs 13; L11 14.5 vs 20; L17–20 20 vs 26; the heated square adds 2.5, 3.5, 4.5 or 7 only if someone steps in. So it's strongest relative to normal attacks at level 1 and afterwards worth it mainly for the movement and the hazard; keep it once per encounter. Against pure fire damage its effective HP is roughly double (34 at L1, 224 at L20).
 
-The Fire district now has fire immunity (Imp) and resistance (Soldier), so fire-heavy parties need testing; other damage types and martial attacks work normally. Fire fights compete for actions (attack, move, put out marks, douse squares, work controls) rather than taking actions or reactions away as Air does. Test level 1 signature damage and multi-Soldier terrain; run the full Fire review with MON-11. Challenge Rating pending.
+The Fire district now has fire immunity (Imp) and resistance (Soldier), so fire-heavy parties need testing; other damage types and martial attacks work normally. Fire fights compete for actions (attack, move, put out marks, douse squares, work controls) rather than taking actions or reactions away as Air does. Test level 1 signature damage and multi-Soldier terrain; run the full Fire review with MON-11. Challenge Rating Calculated (see below).
+
+## Validation record (M808)
+
+Source review, owner-approved planning recommendation 2026-12-12. No statistic or ability changed.
+
+| Field | Result |
+|---|---|
+| Identity | MON-10, Medium construct, lawful evil (its enchantment doesn't make it an elemental) |
+| Scaling | HP 12 + 5L, AC 13 + floor(L/5), attack PB + 2 + floor(L/8), DC 10 + PB + floor(L/8) (unused); all 20 rows and [[Fire Creature Scaling]] agree |
+| Defenses | Fire resistance, poison immunity; charmed, exhaustion, frightened and poisoned immunity; Strength and Constitution saves |
+| Movement | 30 ft., no flight |
+| Actions | Burning Saber; Multiattack from L5 |
+| Signatures | March of the Burning Guard and Scorched Command: every completeness field stated, including the 5-ft. heat threshold, misses, interrupted marches and crits ([[Molten Toy Soldier - Powers]]) |
+| Countermeasures | Douse the Trail (action within 5 ft., no check, one square); Predict the March (positioning, no action) |
+| Persistence | Its heated square ends on its destruction or when combat ends; spent March persists through retreat; no respawn |
+| Environment | A heated square is never a hearth, never feeds Spark or Wrath Elemental charges; fire-immune creatures still use it up |
+| Rewards | XP; at most an ordinary ceremonial sword or similar |
+| CR | Calculated, pending combat validation |
+| Findings | None |
+
+## Challenge Rating (Calculated)
+
+M851–M860 conventions. L1–4: March in round 1 then sabers, DPR 5.33; from L5 attacks every round, 13 / 20 / 26. Attack bonus governs. The heated square is conditional and stays out of the baseline; as a stress scenario a triggered square gives 6.17 / 13.17 / 19.67 / 26.33 (at L1–4 offensive CR 1/2 and final CR 1/4). Fire resistance and poison immunity get no multiplier. M849 tests measure March damage at level 1, how often squares trigger, movement and actions spent on squares, opportunity attacks and interruptions during the March, several Soldiers, fire-dependent parties, alternate routes and combined Fire pressure.
+
+| L | HP | AC | Attack | DPR | Defensive CR | Offensive CR | CR | XP |
+|---|---|---|---|---|---|---|---|---|
+| 1–4 | 17–32 | 13 | +4 | 5.33 | 1/8 | 1/4 | 1/8 | 25 |
+| 5–7 | 37–47 | 14 | +5 | 13 | 1/4 | 2 | 1 | 200 |
+| 8 | 52 | 14 | +6 | 13 | 1/2 | 2 | 1 | 200 |
+| 9 | 57 | 14 | +7 | 13 | 1/2 | 3 | 2 | 450 |
+| 10 | 62 | 15 | +7 | 13 | 1 | 3 | 2 | 450 |
+| 11 | 67 | 15 | +7 | 20 | 1 | 4 | 2 | 450 |
+| 12–14 | 72–82 | 15 | +7 / +8 | 20 | 2 | 4 | 3 | 700 |
+| 15 | 87 | 16 | +8 | 20 | 3 | 4 | 3 | 700 |
+| 16 | 92 | 16 | +9 | 20 | 3 | 5 | 4 | 1,100 |
+| 17 | 97 | 16 | +10 | 26 | 3 | 6 | 4 | 1,100 |
+| 18–19 | 102–107 | 16 | +10 | 26 | 4 | 6 | 5 | 1,800 |
+| 20 | 112 | 17 | +10 | 26 | 5 | 6 | 5 | 1,800 |

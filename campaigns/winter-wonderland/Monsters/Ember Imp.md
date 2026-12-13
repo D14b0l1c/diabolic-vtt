@@ -38,7 +38,7 @@ A small humanoid elemental with curved charcoal-black horns, short wings like bu
 - **Condition immunities** exhaustion, poisoned. It can be grappled, restrained, knocked prone, charmed and frightened normally.
 - **Senses** darkvision 60 ft., passive Perception 10 + PB.
 - **Languages** Common, Ignan; understands Elvish and traditional hearth-tending commands. It doesn't know when distant fires go out.
-- **Challenge** not assigned; campaign-scaled.
+- **Challenge** by scaling level, Calculated (see Challenge Rating below); scaling numbers are unchanged by it.
 
 ### Traits
 
@@ -155,4 +155,39 @@ Standard encounter lock and persistence: on retreat, surviving Imps keep their c
 
 Same HP and AC as the Hollow Spirit and Screaming Caroller; stronger situational defenses (fire immunity) offset by low HP and AC and fire-only damage. Spark vs a full basic action (all hits): L1 6 vs 4.5 (3.5 if the mark is put out); L5 10.5 vs 13; L11 17.5 vs 20; L17–20 23 vs 26. So it beats a normal attack only at level 1; later its value is range and forcing a choice. Extinguishing prevents on average 2.5, 3.5, 7 or 9 damage by band. Movement with Scuttle: 35 ft. walking, 40 flying, 60 / 70 with Dash; only the Scuttle's 10 ft. ignores opportunity attacks.
 
-Watch: hearth placement (evasion), fire-heavy hero builds, and how many hero actions Fire encounters soak up on marks, heated squares and Hearthburst. Keep these values until the Soldier and Elemental are done and the district review is run. Challenge Rating pending.
+Watch: hearth placement (evasion), fire-heavy hero builds, and how many hero actions Fire encounters soak up on marks, heated squares and Hearthburst. Keep these values until the Soldier and Elemental are done and the district review is run. Challenge Rating Calculated (see below).
+
+## Validation record (M808)
+
+Source review, owner-approved planning recommendation 2026-12-12. No statistic or ability changed.
+
+| Field | Result |
+|---|---|
+| Identity | MON-09, Small elemental, chaotic evil |
+| Scaling | HP 8 + 4L, AC 11 + floor(L/5), attack PB + 2 + floor(L/8), DC 10 + PB + floor(L/8) (unused); all 20 rows and [[Fire Creature Scaling]] agree |
+| Defenses | Fire and poison immunity; exhaustion and poisoned immunity; Dexterity and Constitution saves |
+| Movement | 25 ft., fly 30 ft. (wings, no hover) |
+| Actions | Ember Claw; Scratching Claw fallback; Multiattack from L5; Hearth Scuttle bonus action from L3 |
+| Signatures | Spiteful Spark: every completeness field stated, including one mark per target and the miss rule ([[Ember Imp - Powers]]) |
+| Countermeasures | Extinguish the Spark (action, no check, delayed part only); Quench the Hearth (action, no check) disables a source |
+| Persistence | The originating Imp's defeat removes its mark; on retreat a mark still resolves unless removed, HP and spent Spark persist and extinguished hearths stay out; no respawn |
+| Environment | Only designated active sources enable Hearth Scuttle; relit sources work again, disabled ones need repair |
+| Rewards | XP only |
+| CR | Calculated, pending combat validation |
+| Findings | None |
+
+## Challenge Rating (Calculated)
+
+M851–M859 conventions. L1–4: Spiteful Spark in round 1 (immediate plus the mark, which resolves within the window), then claws, DPR 5; from L5 attacks every round, 13 / 20 / 26. Attack bonus governs every routine. Fire and poison immunity get no multiplier (specific to this creature's coverage, not a blanket rule). Flight with the 30-ft. Spark gives +2 effective AC at every level. Hearth Scuttle gets no adjustment. M849 tests measure immediate and delayed damage, actions spent on marks, marks removed by killing the Imp, several Imps on one hero, fire-dependent parties, Scuttle and avoided opportunity attacks, hearth placement, grappling and winged flight, and combined Fire pressure on hero actions.
+
+| L | HP | AC | Attack | DPR | Defensive CR | Offensive CR | CR | XP |
+|---|---|---|---|---|---|---|---|---|
+| 1–4 | 12–24 | 11 | +4 | 5 | 1/8 | 1/4 | 1/8 | 25 |
+| 5–6 | 28–32 | 12 | +5 | 13 | 1/8 | 2 | 1 | 200 |
+| 7–8 | 36–40 | 12 | +5 / +6 | 13 | 1/4 | 2 | 1 | 200 |
+| 9 | 44 | 12 | +7 | 13 | 1/4 | 3 | 2 | 450 |
+| 10 | 48 | 13 | +7 | 13 | 1/2 | 3 | 2 | 450 |
+| 11–15 | 52–68 | 13 / 14 | +7 / +8 | 20 | 1 | 4 | 2 | 450 |
+| 16 | 72 | 14 | +9 | 20 | 2 | 5 | 3 | 700 |
+| 17–19 | 76–84 | 14 | +10 | 26 | 2 | 6 | 4 | 1,100 |
+| 20 | 88 | 15 | +10 | 26 | 4 | 6 | 5 | 1,800 |

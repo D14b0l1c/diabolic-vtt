@@ -36,7 +36,7 @@ A large humanoid shape of swirling crimson and golden fire, laced with floating 
 - **Condition immunities** exhaustion, poisoned. Fear, charm, grapples, restraint, prone and stun work normally.
 - **Senses** darkvision 60 ft., passive Perception 11 + PB.
 - **Languages** Common, Ignan; understands Elvish. It recognizes old Flamekeeper instructions, but they don't calm it.
-- **Challenge** not assigned; campaign-scaled.
+- **Challenge** by scaling level, Calculated (see Challenge Rating below); scaling numbers are unchanged by it.
 
 ### Traits
 
@@ -151,4 +151,40 @@ Standard encounter lock and persistence: on retreat, survivors keep current HP a
 
 Earliest burst: charges in rounds 1, 2 and 3 (if it takes damage every round), activation in round 3 at best (round 4 if its turn comes before the third hit), damage in round 4 or 5. Average if everyone fails: 7, 10.5, 14 or 17.5 per target; up to 21, 31.5, 42 or 52.5 on three targets, the biggest area damage of the Fire regulars, balanced by the build-up, the warning and guaranteed cancellation. Expected per target with a +2 Dex save: about 4.9 at L1, 7.8 at L5, 11.1 at L11, 15.3 at L17–20.
 
-A strong party may kill it before it ever bursts; that's a fair reward. Don't give it starting charges, several charges a round, a death burst, mid-fight HP or a recharge after cancellation. If testing shows Hearthburst almost never matters, review the charge and HP formulas through a separate owner decision rather than quietly changing them. Challenge Rating pending.
+A strong party may kill it before it ever bursts; that's a fair reward. Don't give it starting charges, several charges a round, a death burst, mid-fight HP or a recharge after cancellation. If testing shows Hearthburst almost never matters, review the charge and HP formulas through a separate owner decision rather than quietly changing them. Challenge Rating Calculated (see below).
+
+## Validation record (M808)
+
+Source review, owner-approved planning recommendation 2026-12-12. No statistic or ability changed.
+
+| Field | Result |
+|---|---|
+| Identity | MON-11, Medium elemental, chaotic evil |
+| Scaling | HP 14 + 5L, AC 12 + floor(L/5), attack PB + 2 + floor(L/8), DC 10 + PB + floor(L/8); all 20 rows and [[Fire Creature Scaling]] agree |
+| Defenses | Fire and poison immunity; exhaustion and poisoned immunity; Strength and Constitution saves |
+| Movement | 30 ft., no flight |
+| Actions | Molten Slam; Multiattack from L5; Kindled Fury (automatic) |
+| Signatures | Hearthburst: every completeness field stated, including available and committed charges, fixed placement and cancellation ([[Wrath Elemental - Powers]]) |
+| Countermeasures | Vent the Hearth: action at a linked pressure control, no check, removes one charge and always cancels a pending burst |
+| Persistence | Incapacitation when the burst is due, defeat or the end of combat cancels it; Kindled Fury stops after the burst resolves or is cancelled, so leftover charges are only visual; no respawn |
+| Environment | Controls linked by encounter area; fire never charges it |
+| Rewards | XP; at most ordinary stone |
+| CR | Calculated, pending combat validation |
+| Findings | None |
+
+## Challenge Rating (Calculated)
+
+M851–M861 conventions. Three charges need damage in three different rounds, so the earliest burst is committed in round 3 and resolves in round 4, outside the three-round window (M826); the baseline is attacks every round, DPR 4.5 / 13 / 20 / 26, attack bonus. No starting charges are assumed. Fire and poison immunity get no multiplier. **Stress scenario:** a charged burst on two targets followed by attacks gives DPR 7.67 / 15.67 / 22.67 / 29 (save-dominated at L1–4), one offensive step higher at L1–10 and L13–15. M849 tests measure when each charge is gained, survival to rounds 3–5, focus fire before the burst, early versus committed venting, heroes left in the area, several Elementals, fire-heavy parties, Soldier hazards near controls and retreat with available or committed charges. Don't add HP or starting charges because focused attacks defeat it first; that is intended counterplay.
+
+| L | HP | AC | Attack | DPR | Defensive CR | Offensive CR | CR | XP |
+|---|---|---|---|---|---|---|---|---|
+| 1–4 | 19–34 | 12 | +4 | 4.5 | 1/8 | 1/4 | 1/8 | 25 |
+| 5–7 | 39–49 | 13 | +5 | 13 | 1/4 | 2 | 1 | 200 |
+| 8 | 54 | 13 | +6 | 13 | 1/2 | 2 | 1 | 200 |
+| 9–10 | 59–64 | 13 / 14 | +7 | 13 | 1/2 | 3 | 2 | 450 |
+| 11 | 69 | 14 | +7 | 20 | 1/2 | 4 | 2 | 450 |
+| 12–14 | 74–84 | 14 | +7 / +8 | 20 | 1 | 4 | 2 | 450 |
+| 15 | 89 | 15 | +8 | 20 | 3 | 4 | 3 | 700 |
+| 16 | 94 | 15 | +9 | 20 | 3 | 5 | 4 | 1,100 |
+| 17 | 99 | 15 | +10 | 26 | 3 | 6 | 4 | 1,100 |
+| 18–20 | 104–114 | 15 / 16 | +10 | 26 | 4 | 6 | 5 | 1,800 |

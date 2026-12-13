@@ -36,7 +36,7 @@ Heavy celestial armor with fractured star emblems, violet radiance leaking throu
 - **Condition immunities** exhaustion, frightened (its oath shuts out ordinary supernatural fear). Charm, poison and other conditions work normally.
 - **Senses** darkvision 60 ft., passive Perception 11+PB; no blindsight or truesight.
 - **Languages** Common and Celestial; understands Elvish. No telepathy. Speaks in formal declarations, warnings and fragments of its oath.
-- **Challenge** not assigned; campaign-scaled.
+- **Challenge** by scaling level, Calculated (see Challenge Rating below); scaling numbers are unchanged by it.
 
 Encounter lock, PB, attack and DC as for the [[Hollow Spirit]].
 
@@ -160,4 +160,41 @@ Defeated sentinels never respawn. After a retreat, survivors keep their HP and s
 
 ## Balance notes
 
-Two more AC than the Hollow Spirit at every level and more HP (L1 17 vs 12, L20 112 vs 88), with the same blade damage. Constellation on failed saves: one target 4.5 (L1) to 18 (L17+); three targets 13.5 to 54. Its delay, visible area, single use and free countermeasure balance that, and higher-level heroes get better at stopping it because the DC is fixed. Overlapping lines in two-sentinel rooms and Challenge Rating still need testing.
+Two more AC than the Hollow Spirit at every level and more HP (L1 17 vs 12, L20 112 vs 88), with the same blade damage. Constellation on failed saves: one target 4.5 (L1) to 18 (L17+); three targets 13.5 to 54. Its delay, visible area, single use and an accessible, resource-free countermeasure (one action and a DC 12 Intelligence (History or Arcana) check) balance that, and higher-level heroes get better at stopping it because the DC is fixed. Overlapping lines in two-sentinel rooms and Challenge Rating still need testing.
+
+## Validation record (M808)
+
+Source review, owner-approved planning recommendation 2026-12-12. No statistic or ability changed.
+
+| Field | Result |
+|---|---|
+| Identity | MON-02, Medium celestial, lawful evil |
+| Scaling | HP 12 + 5L, AC 13 + floor(L/5), attack PB + 2 + floor(L/8), DC 10 + PB + floor(L/8); all 20 rows, both cards and [[Spirit Creature Scaling]] agree |
+| Defenses | No damage resistances or immunities; exhaustion and frightened immunity; Strength and Constitution saves (two, so no AC adjustment) |
+| Movement | 30 ft., no flight |
+| Actions | Celestial Blade; Multiattack from L5 |
+| Signatures | Fractured Constellation: every completeness field stated ([[Fallen Star Sentinel - Powers]]) |
+| Countermeasures | Broken Oath: one action within 5 ft. of a star, DC 12 History or Arcana, resource-free |
+| Persistence | Canceled by Broken Oath, defeat or incapacitation; vanishes on retreat; spent use and HP persist; no respawn |
+| Environment | Guarded collections and room rules as written |
+| Rewards | XP only; defeat may open guarded areas |
+| CR | Calculated, pending combat validation |
+| Findings | None |
+
+## Challenge Rating (Calculated)
+
+M851–M852 conventions. Three-round routine: Fractured Constellation placed in round 1 (no damage), resolving at the start of round 2 on two targets, then attacks in rounds 2 and 3, which beats three rounds of attacks at every level: DPR = (2 × attack action + 2 × constellation) ÷ 3, rounded to a whole number for the table. Attack bonus governs (attacks give 50% of the damage at L1–4 and about 59% above). No damage defenses, two proficient saves: no defensive adjustments. Broken Oath gets no separate CR adjustment.
+
+| L | HP | AC | Attack | DPR | Defensive CR | Offensive CR | CR | XP |
+|---|---|---|---|---|---|---|---|---|
+| 1–4 | 17–32 | 13 | +4 | 6 | 1/8 | 1/2 | 1/4 | 50 |
+| 5–7 | 37–47 | 14 | +5 | 14.67 | 1/4 | 3 | 2 | 450 |
+| 8 | 52 | 14 | +6 | 14.67 | 1/2 | 3 | 2 | 450 |
+| 9 | 57 | 14 | +7 | 14.67 | 1/2 | 4 | 2 | 450 |
+| 10–11 | 62–67 | 15 | +7 | 14.67 / 22.33 | 1 | 4 | 2 | 450 |
+| 12 | 72 | 15 | +7 | 22.33 | 2 | 4 | 3 | 700 |
+| 13–14 | 77–82 | 15 | +8 | 22.33 | 2 | 5 | 3 | 700 |
+| 15–16 | 87–92 | 16 | +8 / +9 | 22.33 | 3 | 5 | 4 | 1,100 |
+| 17 | 97 | 16 | +10 | 29.33 | 3 | 6 | 4 | 1,100 |
+| 18–19 | 102–107 | 16 | +10 | 29.33 | 4 | 6 | 5 | 1,800 |
+| 20 | 112 | 17 | +10 | 29.33 | 5 | 6 | 5 | 1,800 |

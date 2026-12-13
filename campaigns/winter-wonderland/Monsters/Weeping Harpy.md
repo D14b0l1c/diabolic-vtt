@@ -38,7 +38,7 @@ Frost-covered wings, a humanoid upper body with bird talons, a pale mournful fac
 - **Condition immunities** none: charm, fear, deafness, grapple, restraint, prone, poison and exhaustion all work.
 - **Senses** darkvision 60 ft., passive Perception 11+PB; no special senses, and it can't sense hidden creatures through emotion or memory.
 - **Languages** Common and Auran; understands Elvish (a messenger's range). No telepathy.
-- **Challenge** not assigned; campaign-scaled.
+- **Challenge** by scaling level, Calculated (see Challenge Rating below); scaling numbers are unchanged by it.
 
 Lock and PB as for the [[Hollow Spirit]].
 
@@ -147,4 +147,40 @@ A spent Lament doesn't return after a retreat; conditions expire normally; a har
 
 ## Balance notes
 
-Failed-save chance for a +2 Wisdom save: L1 45%, L5 50%, L11 60%, L17–20 75%. Kept in check by one target, one use, costing its attack, a short duration, damage ending it, a free ally answer and the hearing requirement. Losing concentration is the hidden cost; test it with concentration-heavy parties. A failed save costs at most about one turn; allies choose between spending an action to free their friend and keeping up pressure. Challenge Rating pending.
+Failed-save chance for a +2 Wisdom save: L1 45%, L5 50%, L11 60%, L17–20 75%. Kept in check by one target, one use, costing its attack, a short duration, damage ending it, a free ally answer and the hearing requirement. Losing concentration is the hidden cost; test it with concentration-heavy parties. A failed save costs at most about one turn; allies choose between spending an action to free their friend and keeping up pressure. Challenge Rating Calculated (see below).
+
+## Validation record (M808)
+
+Source review, owner-approved planning recommendation 2026-12-12. No statistic or ability changed.
+
+| Field | Result |
+|---|---|
+| Identity | MON-07, Medium monstrosity, neutral evil |
+| Scaling | HP 12 + 4L, AC 12 + floor(L/5), attack PB + 2 + floor(L/8), DC 10 + PB + floor(L/8); all 20 rows and [[Air Creature Scaling]] agree |
+| Defenses | No resistances, immunities or condition immunities; Dexterity and Wisdom saves |
+| Movement | 20 ft., fly 40 ft. (wings, no hover; falls under the normal rules), no flyby |
+| Actions | Raking Talons; Multiattack from L5 |
+| Signatures | Lament of the Unanswered Bell: every completeness field stated, including the hearing rules, early endings and the Air-combination rule ([[Weeping Harpy - Powers]]) |
+| Countermeasures | Answer the Lament: an ally's action within 5 ft., no check; the affected hero must hear the reply |
+| Persistence | Its Lament ends on its defeat; concentration lost to it isn't restored; no respawn; nonlethal endings are a story matter |
+| Environment | Room rules as written; no default two-harpy fight for three level 1 heroes |
+| Rewards | XP; at most an ordinary pendant, feathers, clothing or a clue |
+| CR | Calculated, pending combat validation |
+| Findings | None |
+
+## Challenge Rating (Calculated)
+
+M851–M857 conventions. The Lament deals no damage, so it counts as the attack action it gives up and the routine is attacks every round; attack bonus governs. Flight without any damage at range gives no AC bonus; no other adjustments. Incapacitation gets no CR adjustment; M849 tests measure concentration lost, actions denied, allies' actions spent answering, reaching it in flight, damage ending the Lament and combined control with Carollers and Specters.
+
+| L | HP | AC | Attack | DPR | Defensive CR | Offensive CR | CR | XP |
+|---|---|---|---|---|---|---|---|---|
+| 1–4 | 16–28 | 12 | +4 | 4.5 | 1/8 | 1/4 | 1/8 | 25 |
+| 5 | 32 | 13 | +5 | 13 | 1/8 | 2 | 1 | 200 |
+| 6–8 | 36–44 | 13 | +5 / +6 | 13 | 1/4 | 2 | 1 | 200 |
+| 9 | 48 | 13 | +7 | 13 | 1/4 | 3 | 2 | 450 |
+| 10 | 52 | 14 | +7 | 13 | 1/2 | 3 | 2 | 450 |
+| 11–14 | 56–68 | 14 | +7 / +8 | 20 | 1/2 | 4 | 2 | 450 |
+| 15 | 72 | 15 | +8 | 20 | 2 | 4 | 3 | 700 |
+| 16 | 76 | 15 | +9 | 20 | 2 | 5 | 3 | 700 |
+| 17–18 | 80–84 | 15 | +10 | 26 | 2 | 6 | 4 | 1,100 |
+| 19–20 | 88–92 | 15 / 16 | +10 | 26 | 3 | 6 | 4 | 1,100 |

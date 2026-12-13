@@ -86,4 +86,47 @@ The Uncontained Hearth (two Elementals, or one plus a support creature) stays an
 
 **Map standard (consolidated).** Designated active hearths and their controls; straight marching lanes and enough floor to go round heated squares; heated squares and burst areas as temporary overlays; pressure controls; clearly marked warning areas; several approach routes; ground-level mechanisms; guaranteed clues to every counter; a reachable retreat; any room fire damage stated explicitly. Permanent features and creature-made effects stay distinct. Details in [[Ember Imp]], [[Molten Toy Soldier]] and [[Wrath Elemental]].
 
-**Test first:** three level 1 heroes against the combined fight; a fire-specialized hero against Imps and Elementals; Hearthburst at levels 1, 5 and 20; cancelling a committed burst; several damage events in one round; early venting followed by more damage; two bursts at once; a heated square blocking a control; Hearth Scuttle among several hearths; the level 5 Multiattack step; retreating while a burst is charging. Then: a fire-immune creature in a heated square, several heroes on one control, one control linked to two Elementals. Challenge Ratings pending.
+**Test first:** three level 1 heroes against the combined fight; a fire-specialized hero against Imps and Elementals; Hearthburst at levels 1, 5 and 20; cancelling a committed burst; several damage events in one round; early venting followed by more damage; two bursts at once; a heated square blocking a control; Hearth Scuttle among several hearths; the level 5 Multiattack step; retreating while a burst is charging. Then: a fire-immune creature in a heated square, several heroes on one control, one control linked to two Elementals. Challenge Ratings Calculated in each creature note (M859–M862); combat validation pending.
+
+## Encounter difficulty (M877, Calculated)
+
+2014 DMG encounter budget (M841), as for Spirit ([[Spirit Creature Scaling]], M875): XP from each creature's calculated Challenge Rating, the count multiplier for adjusted XP, and the per-hero thresholds times the party size. The compositions are the candidates above, unchanged and still provisional until the map; the weaker-creature flag never triggered; campaign threat labels stay (M842). Status: Calculated, pending combat validation.
+
+| Encounter | Heroes | DMG difficulty by scaling level |
+|---|---|---|
+| The Restless Ember | 3 | L1–20 below Easy |
+| The Restless Ember | 4 | L1–20 below Easy |
+| The Restless Ember | 5 | L1–20 below Easy |
+| The Household Watch | 3 | L1–20 below Easy |
+| The Household Watch | 4 | L1–20 below Easy |
+| The Household Watch | 5 | L1–20 below Easy |
+| The Restless Hearthkeeper | 3 | L1–20 below Easy |
+| The Restless Hearthkeeper | 4 | L1–20 below Easy |
+| The Restless Hearthkeeper | 5 | L1–20 below Easy |
+| The Angry Hearth | 3 | L1 Easy; L2–20 below Easy |
+| The Angry Hearth | 4 | L1–20 below Easy |
+| The Angry Hearth | 5 | L1 Easy; L2–20 below Easy |
+| The Burning Household Guard | 3 | L1 Easy; L2–20 below Easy |
+| The Burning Household Guard | 4 | L1–20 below Easy |
+| The Burning Household Guard | 5 | L1 Easy; L2–20 below Easy |
+| The Kindling of Wrath | 3 | L1 Easy; L2–20 below Easy |
+| The Kindling of Wrath | 4 | L1–20 below Easy |
+| The Kindling of Wrath | 5 | L1 Easy; L2–20 below Easy |
+| The Scorched Procession | 3 | L1 Easy; L2–20 below Easy |
+| The Scorched Procession | 4 | L1–20 below Easy |
+| The Scorched Procession | 5 | L1 Easy; L2–20 below Easy |
+| The Wrathful Guard | 3 | L1 Easy; L2–20 below Easy |
+| The Wrathful Guard | 4 | L1–20 below Easy |
+| The Wrathful Guard | 5 | L1 Easy; L2–17 below Easy; L18 Easy; L19–20 below Easy |
+| Combined high threat | 3 | L1 Medium; L2 Easy; L3–4 below Easy; L5–7 Easy; L8 below Easy; L9–12 Easy; L13–15 below Easy; L16–20 Easy |
+| Combined high threat | 4 | L1 Easy; L2–4 below Easy; L5–6 Easy; L7–8 below Easy; L9–10 Easy; L11–17 below Easy; L18 Easy; L19–20 below Easy |
+| Combined high threat | 5 | L1 Easy; L2–4 below Easy; L5–6 Easy; L7–8 below Easy; L9–10 Easy; L11–17 below Easy; L18 Easy; L19 below Easy; L20 Easy |
+| [[Ignarok, the Black Hearth]] (solo) | 3 | L1 Medium; L2 Easy; L3–5 below Easy; L6–7 Easy; L8 below Easy; L9–10 Easy; L11–12 below Easy; L13–14 Easy; L15 below Easy; L16–20 Easy |
+| [[Ignarok, the Black Hearth]] (solo) | 4 | L1 Medium; L2–3 Easy; L4 below Easy; L5 Easy; L6–7 below Easy; L8–9 Easy; L10–13 below Easy; L14 Easy; L15–16 below Easy; L17–20 Easy |
+| [[Ignarok, the Black Hearth]] (solo) | 5 | L1–4 Easy; L5 below Easy; L6–8 Easy; L9–11 below Easy; L12–13 Easy; L14–16 below Easy; L17–18 Easy; L19–20 below Easy |
+
+Totals: below Easy 527, Easy 70, Medium 3, Hard 0, Deadly 0 (of 600). This district shares finding **F017** in [[Consistency Audit]]: the DMG budget rates almost every encounter Easy or below; combat tests decide whether the CR method understates these fights or they are light.
+
+## Level 1 placement (M899)
+
+Defer the Combined high threat encounter for three level 1 heroes until level 2 (2.65% defeat and 3.55% death at level 1), and treat The Scorched Procession at level 1 with care. Point out each ember mark, that an adjacent ally can put it out, and that it keeps burning on a hero at 0 hit points; putting out marks and stabilizing roughly halved deaths in testing. Introduce single signatures before combined encounters when four or five heroes start at level 1. Areas stay open to exploration, avoidance and later return; creatures attack active threats first; rescue and stabilizing guidance is in the [[DM Guide]]. No statistic changes. Results in [[Combat Validation Record]].

@@ -114,4 +114,38 @@ Basic attacks per round if every creature attacks: one per creature at L1–4, t
 
 **District attrition.** Every default regular encounter, no rests: L1 184/192/271, L5 408/424/603, L11 744/772/1,101, L17 1,080/1,120/1,599, L20 1,248/1,294/1,848 HP for 3/4/5 heroes (excluding conditional Hollow Spirits, the optional Chronicles wraith, hazards and Astravex). The Library is an exploration district with safe bases, retreats, rests and a choice of collections, so the party should never be required to clear every room before Astravex.
 
-**Decisions.** M49 keep all three regulars' numbers unchanged. M50 adopt the combined HP tables above. M51 playtest level 1 three-hero rooms and the level 5 Multiattack step first. M52 keep optional rooms, safe-base recovery and retreat as core balance features. Challenge Ratings, campaign-wide resource balance and Astravex's own balance are still pending.
+**Decisions.** M49 keep all three regulars' numbers unchanged. M50 adopt the combined HP tables above. M51 playtest level 1 three-hero rooms and the level 5 Multiattack step first. M52 keep optional rooms, safe-base recovery and retreat as core balance features. Challenge Ratings are Calculated in each creature note (M851–M854); campaign-wide resource balance and combat validation are still pending.
+
+## Encounter difficulty (M875, Calculated)
+
+2014 DMG encounter budget (M841): each creature's XP from its calculated Challenge Rating, summed as base XP; the count multiplier (1: ×1, 2: ×1.5, 3–6: ×2) gives adjusted XP, compared with the per-hero thresholds times the party size. Adjusted XP measures difficulty only; awards use base XP. A creature below a quarter of the group's highest CR (when that is at least 1) is flagged for the weaker-creature exception and excluded only if it adds little tactically; none was flagged here. Compositions are the room table above, unchanged; the campaign threat labels stay (M842). Status: Calculated, pending combat validation.
+
+| Encounter | Heroes | DMG difficulty by scaling level |
+|---|---|---|
+| [[Entrance Courtyard]] | 3 | L1–20 below Easy |
+| [[Entrance Courtyard]] | 4 | L1–20 below Easy |
+| [[Entrance Courtyard]] | 5 | L1–20 below Easy |
+| [[Hall of Chronicles]] | 3 | L1 Easy; L2–4 below Easy; L5–6 Easy; L7–20 below Easy |
+| [[Hall of Chronicles]] | 4 | L1 Easy; L2–20 below Easy |
+| [[Hall of Chronicles]] | 5 | L1 Easy; L2–4 below Easy; L5–6 Easy; L7–20 below Easy |
+| [[Arcane Athenaeum]] | 3 | L1 Easy; L2–20 below Easy |
+| [[Arcane Athenaeum]] | 4 | L1–20 below Easy |
+| [[Arcane Athenaeum]] | 5 | L1 Easy; L2–20 below Easy |
+| [[Bestiary Chambers]] | 3 | L1 Easy; L2–4 below Easy; L5–6 Easy; L7–20 below Easy |
+| [[Bestiary Chambers]] | 4 | L1 Easy; L2–20 below Easy |
+| [[Bestiary Chambers]] | 5 | L1 Medium; L2 Easy; L3–4 below Easy; L5–7 Easy; L8–20 below Easy |
+| [[Hall of Sacred Relics]] | 3 | L1 Medium; L2 Easy; L3–4 below Easy; L5 Medium; L6–12 Easy; L13–15 below Easy; L16 Easy; L17 below Easy; L18–19 Easy; L20 below Easy |
+| [[Hall of Sacred Relics]] | 4 | L1 Medium; L2 Easy; L3–4 below Easy; L5 Medium; L6–10 Easy; L11–17 below Easy; L18 Easy; L19–20 below Easy |
+| [[Hall of Sacred Relics]] | 5 | L1 Medium; L2 Easy; L3–4 below Easy; L5 Medium; L6–10 Easy; L11–17 below Easy; L18 Easy; L19–20 below Easy |
+| [[Restricted Archives]] | 3 | L1 Medium; L2 Easy; L3–4 below Easy; L5 Medium; L6–12 Easy; L13–15 below Easy; L16–19 Easy; L20 below Easy |
+| [[Restricted Archives]] | 4 | L1 Medium; L2 Easy; L3–4 below Easy; L5 Medium; L6–10 Easy; L11–17 below Easy; L18 Easy; L19–20 below Easy |
+| [[Restricted Archives]] | 5 | L1 Medium; L2 Easy; L3–4 below Easy; L5 Medium; L6–10 Easy; L11–17 below Easy; L18 Easy; L19–20 below Easy |
+| [[Astravex, the Hope Eater]] (solo) | 3 | L1 Medium; L2 Easy; L3 below Easy; L4 Easy; L5–6 below Easy; L7–11 Easy; L12–16 below Easy; L17–20 Easy |
+| [[Astravex, the Hope Eater]] (solo) | 4 | L1–2 Medium; L3 Easy; L4 below Easy; L5 Easy; L6–7 below Easy; L8 Easy; L9–13 below Easy; L14 Easy; L15–16 below Easy; L17–20 Easy |
+| [[Astravex, the Hope Eater]] (solo) | 5 | L1 Hard; L2–4 Easy; L5–6 below Easy; L7–8 Easy; L9–11 below Easy; L12 Easy; L13–16 below Easy; L17–18 Easy; L19–20 below Easy |
+
+Totals: below Easy 308, Easy 95, Medium 16, Hard 1, Deadly 0 (of 420). About 96% of variants rate Easy or below, including the high-threat rooms and Astravex: finding **F017** in [[Consistency Audit]]. Example: Restricted Archives, three level 1 heroes: Sentinel 50 + two Wraiths 25 each = 100 base XP, ×2 = 200 adjusted, Medium (thresholds 75 / 150 / 225 / 300). The DMG budget doesn't capture environmental objectives, healing interference, overlapping control, counter actions or exploration attrition; the combat tests (M846, M847, M849) decide whether the CR method understates these fights or the encounters are light.
+
+## Level 1 placement (M899)
+
+Defer the Hall of Sacred Relics and Restricted Archives fights for three level 1 heroes until level 2 (at level 1 they reached 1.6–2.2% defeat and 2.3–2.5% death with established tactics). Introduce single signatures before combined encounters when four or five heroes start at level 1. Areas stay open to exploration, avoidance and later return; creatures attack active threats first; rescue and stabilizing guidance is in the [[DM Guide]]. No statistic changes. Results in [[Combat Validation Record]].

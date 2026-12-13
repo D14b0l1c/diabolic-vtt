@@ -36,7 +36,7 @@ Faded, distorted festive ceremonial clothing, weathered scarves and cloaks, an a
 - **Condition immunities** none. Charm, fear, deafness, poison and exhaustion all work, as do humanoid-only effects.
 - **Senses** passive Perception 11+PB; no darkvision or special senses, and its hearing finds nothing through walls.
 - **Languages** Common, Elvish. No telepathy.
-- **Challenge** not assigned; campaign-scaled.
+- **Challenge** by scaling level, Calculated (see Challenge Rating below); scaling numbers are unchanged by it.
 
 Charisma is highest because its magic is performance, but its attack and DC use the shared formulas. Lock and PB as for the [[Hollow Spirit]].
 
@@ -144,4 +144,38 @@ A spent Noel doesn't come back after a retreat; Countermelody and reaction denia
 
 ## Balance notes
 
-Same HP and AC as the Hollow Spirit, but ranged, walking only, with no immunities and almost no melee. Noel on failed saves: 3.5 per target at L1 up to 14 at L17+, so 10.5 to 42 across three heroes; the single use matters at level 1. Countermelody success at DC 12 runs 45% at +0 to always at +11. Keep these values until all three Air regulars are done; the priority test is reaction denial combined with the Frostwind Specter's push. Challenge Rating pending.
+Same HP and AC as the Hollow Spirit, but ranged, walking only, with no immunities and almost no melee. Noel on failed saves: 3.5 per target at L1 up to 14 at L17+, so 10.5 to 42 across three heroes; the single use matters at level 1. Countermelody success at DC 12 runs 45% at +0 to always at +11. Keep these values until all three Air regulars are done; the priority test is reaction denial combined with the Frostwind Specter's push. Challenge Rating Calculated (see below).
+
+## Validation record (M808)
+
+Source review, owner-approved planning recommendation 2026-12-12. No statistic or ability changed.
+
+| Field | Result |
+|---|---|
+| Identity | MON-05, Medium humanoid, neutral evil; a living, afflicted person |
+| Scaling | HP 8 + 4L, AC 11 + floor(L/5), attack PB + 2 + floor(L/8), DC 10 + PB + floor(L/8); all 20 rows, both cards and [[Air Creature Scaling]] agree |
+| Defenses | No resistances, immunities or condition immunities; Constitution and Charisma saves |
+| Movement | 30 ft., no flight |
+| Actions | Discordant Note (ranged); Multiattack from L5; Desperate Strike only when it can't vocalize and for opportunity attacks |
+| Signatures | Discordant Noel: every completeness field stated ([[Screaming Caroller - Powers]]) |
+| Countermeasures | Countermelody: action within 30 ft., DC 12 Performance or History; delays Noel without spending it; learnable from several sources, since [[The Beasts of the Howling Winds]] (common, discovery roll 18) isn't a guaranteed recovery |
+| Persistence | Spent Noel persists through retreat; denials expire on schedule; no respawn; nonlethal endings are a story matter |
+| Environment | Silence and room acoustics as written |
+| Rewards | XP; at most ordinary clothing, bells or a room clue |
+| CR | Calculated, pending combat validation |
+| Findings | None |
+
+## Challenge Rating (Calculated)
+
+M851–M855 conventions. Three-round routine: Discordant Noel on two targets in round 1 (replacing that attack action), then attacks in rounds 2 and 3, narrowly better than three attack rounds at every level. Attack bonus governs (attacks give about 56–66% of the damage). No defensive adjustments. Reaction denial, Silence and Countermelody get no CR adjustment; M849 tests measure reaction denial across targets, pairing with the Specter's push, defensive reactions prevented, Absorb Elements, closing into melee, vocal limits, Countermelody, overlapping cones and nonlethal endings.
+
+| L | HP | AC | Attack | DPR | Defensive CR | Offensive CR | CR | XP |
+|---|---|---|---|---|---|---|---|---|
+| 1–4 | 12–24 | 11 | +4 | 5.33 | 0 | 1/4 | 1/8 | 25 |
+| 5–6 | 28–32 | 12 | +5 | 13.33 | 1/8 | 2 | 1 | 200 |
+| 7–8 | 36–40 | 12 | +5 / +6 | 13.33 | 1/4 | 2 | 1 | 200 |
+| 9–10 | 44–48 | 12 / 13 | +7 | 13.33 | 1/4 | 3 | 2 | 450 |
+| 11–15 | 52–68 | 13 / 14 | +7 / +8 | 20.33 | 1/2 | 4 | 2 | 450 |
+| 16 | 72 | 14 | +9 | 20.33 | 1 | 5 | 3 | 700 |
+| 17–19 | 76–84 | 14 | +10 | 26.67 | 1 | 6 | 3 | 700 |
+| 20 | 88 | 15 | +10 | 26.67 | 3 | 6 | 4 | 1,100 |

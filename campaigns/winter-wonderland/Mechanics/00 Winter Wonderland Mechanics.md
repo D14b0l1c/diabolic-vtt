@@ -13,3 +13,5 @@ Existing mechanics, magic and relic notes remain authoritative.
 - [Rest, Death and Defeat](Rest,%20Death%20and%20Defeat.md)
 - [Eldrivar Assistance and Trust](Eldrivar%20Assistance%20and%20Trust.md)
 - [Consistency Audit](Consistency%20Audit.md)
+- [Campaign Encounter and Advancement Budget](Campaign%20Encounter%20and%20Advancement%20Budget.md)
+- [Combat Validation Record](Combat%20Validation%20Record.md)

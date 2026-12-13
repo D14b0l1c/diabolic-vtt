@@ -70,7 +70,7 @@ Proposed level progression
 
 Proposed encounter mechanic: also make the five points of the pentacle interactive during the final encounter. Purifying a point could disable its corresponding power, progressively weakening Santa and allowing the adventurers to break his curse.
 
-These are preliminary homebrew statistics, not yet playtested or assigned a Challenge Rating. Level 1 represents the starting scaling tier, not CR 1.
+These are preliminary homebrew statistics, not yet playtested. Challenge Ratings are calculated in [[The Forsaken Claus - Stat Block]] by level and party size, pending combat validation; level 1 is the starting scaling tier, not CR 1.
 
 ## Visual direction
 

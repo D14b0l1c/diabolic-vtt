@@ -38,7 +38,7 @@ A translucent humanoid shape of swirling winter currents, robes of frost and flo
 - **Condition immunities** exhaustion, poisoned. It can be grappled, restrained, knocked prone, charmed and frightened, so melee heroes can pin down its mobility.
 - **Senses** darkvision 60 ft., passive Perception 12+PB; no blindsight, truesight or tremorsense; it can't sense through walls, find the invisible or hear the whole district.
 - **Languages** Common and Auran; understands Elvish. No telepathy. Its speech comes in fragments carried by the wind.
-- **Challenge** not assigned; campaign-scaled.
+- **Challenge** by scaling level, Calculated (see Challenge Rating below); scaling numbers are unchanged by it.
 
 Lock and PB as for the [[Hollow Spirit]].
 
@@ -157,4 +157,40 @@ A spent Procession doesn't return after a retreat; defeated specters don't respa
 
 ## Balance notes
 
-Compared with the Caroller: tougher (HP 10+4L, AC +1), melee rather than ranged, flies 40 ft., has cold resistance and poison immunity, and its line needs heroes lined up where the Caroller's cone catches clusters. Against cold-only damage its effective HP roughly doubles (L1 about 28, L20 about 180), but no particular relic or damage type is needed to beat it and ordinary weapons work fully, which matters because districts can be done in any order. Anchors help a lot at low levels and still matter at high levels without guaranteeing safety. Priorities to test: cold resistance, Caroller reaction denial with the push, and ledge placement. Challenge Rating pending; full Air review after the [[Weeping Harpy]].
+Compared with the Caroller: tougher (HP 10+4L, AC +1), melee rather than ranged, flies 40 ft., has cold resistance and poison immunity, and its line needs heroes lined up where the Caroller's cone catches clusters. Against cold-only damage its effective HP roughly doubles (L1 about 28, L20 about 180), but no particular relic or damage type is needed to beat it and ordinary weapons work fully, which matters because districts can be done in any order. Anchors help a lot at low levels and still matter at high levels without guaranteeing safety. Priorities to test: cold resistance, Caroller reaction denial with the push, and ledge placement. Challenge Rating Calculated (see below); full Air review after the [[Weeping Harpy]].
+
+## Validation record (M808)
+
+Source review, owner-approved planning recommendation 2026-12-12. No statistic or ability changed.
+
+| Field | Result |
+|---|---|
+| Identity | MON-06, Medium elemental, neutral evil |
+| Scaling | HP 10 + 4L, AC 12 + floor(L/5), attack PB + 2 + floor(L/8), DC 10 + PB + floor(L/8); all 20 rows and [[Air Creature Scaling]] agree |
+| Defenses | Cold resistance, poison immunity; exhaustion and poisoned immunity; Strength and Dexterity saves |
+| Movement | 30 ft., fly 40 ft. (hover); solid body, no flyby, no passing barriers |
+| Actions | Frostwind Touch; Multiattack from L5 |
+| Signatures | Procession of the Lost Wind: every completeness field stated, including push limits and safe-ledge rules ([[Frostwind Specter - Powers]]) |
+| Countermeasures | Anchor the Draft: reaction beside a fixed anchor, advantage on the save |
+| Persistence | Spent Procession persists through retreat; no respawn |
+| Environment | Fixed anchors, visible ledges with other routes |
+| Rewards | XP; a room clue at most |
+| CR | Calculated, pending combat validation |
+| Findings | None |
+
+## Challenge Rating (Calculated)
+
+M851–M856 conventions. Three-round routine: Procession on two targets in round 1, then attacks in rounds 2 and 3; attack bonus governs. Cold resistance and poison immunity get no multiplier. Flight with damage at range (the 20-ft. Procession line) gives +2 effective AC at every level (M854, M856); its horizontal-only line is a limitation for combat validation. Forced movement gets no CR adjustment; M849 tests measure cold-heavy parties, the elevation limit, Anchor the Draft and reaction denial, pushes into walls and occupied squares, overlapping signatures, ledges and melee access.
+
+| L | HP | AC | Attack | DPR | Defensive CR | Offensive CR | CR | XP |
+|---|---|---|---|---|---|---|---|---|
+| 1–4 | 14–26 | 12 | +4 | 5.33 | 1/8 | 1/4 | 1/8 | 25 |
+| 5–6 | 30–34 | 13 | +5 | 13.33 | 1/4 | 2 | 1 | 200 |
+| 7–8 | 38–42 | 13 | +5 / +6 | 13.33 | 1/2 | 2 | 1 | 200 |
+| 9 | 46 | 13 | +7 | 13.33 | 1/2 | 3 | 2 | 450 |
+| 10 | 50 | 14 | +7 | 13.33 | 1 | 3 | 2 | 450 |
+| 11–14 | 54–66 | 14 | +7 / +8 | 20.33 | 1 | 4 | 2 | 450 |
+| 15 | 70 | 15 | +8 | 20.33 | 2 | 4 | 3 | 700 |
+| 16 | 74 | 15 | +9 | 20.33 | 3 | 5 | 4 | 1,100 |
+| 17–18 | 78–82 | 15 | +10 | 26.67 | 3 | 6 | 4 | 1,100 |
+| 19–20 | 86–90 | 15 / 16 | +10 | 26.67 | 4 | 6 | 5 | 1,800 |

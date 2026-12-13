@@ -45,7 +45,7 @@ Five celestial braziers surround the vault. Astravex draws magical strength from
 - **Skills** Arcana PB+2, Insight PB+4, Perception PB+4, Religion PB+2. Passive Perception 14+PB.
 - **Damage resistance** psychic while the Spirit brazier is unstable. **Condition immunity** frightened. No other immunities or vulnerabilities.
 - **Senses** darkvision 120 ft. **Languages** Common, Celestial, Elvish; telepathy 60 ft.
-- **Challenge** not assigned; campaign-scaled guardian.
+- **Challenge** by scaling level, Calculated (see Challenge Rating below); scaling numbers are unchanged by it.
 
 ## Scaling
 
@@ -169,3 +169,53 @@ Corrupted celestial guardian.
 ## Development status
 
 Backstory is draft lore. Stat block, scaling and powers established (decisions L60–L77); balance untested. Standalone replacement artwork requires repository upload verification. Existing illustration is retained.
+
+## Validation record (M808)
+
+Source review, owner-approved planning recommendation 2026-12-12. No statistic or ability changed.
+
+| Field | Result |
+|---|---|
+| Identity | MON-04, Large celestial, lawful evil while enchanted; Spirit guardian of the [[Celestial Vault]] |
+| Scaling | Party-size HP (40 + 10L, 50 + 12L, 60 + 14L), AC 13 + floor(L/5), attack PB + 3 + floor(L/8), DC 10 + PB + floor(L/8); all 20 rows, save bonuses and sample encounters agree |
+| Defenses | Psychic resistance only while the Spirit brazier is unstable; frightened immunity; Constitution, Wisdom and Charisma saves; Legendary Resistance 1 (L11–16) or 2 (L17–20) |
+| Movement | 30 ft., fly 30 ft. (hover) |
+| Actions | Celestial Strike (1, 2, 2, 3 attacks); six signature powers replacing the whole action, unlocking at L1/3/5/7/9/11, phase-gated; legendary actions by level and party size |
+| Signatures | All six state every completeness field ([[Astravex, the Hope Eater - Powers]]); each is disabled by one brazier |
+| Countermeasures | Break the Chains, Restore Resolve, revealing Echoes, leaving areas, breaking concentration, and purification with the guaranteed second action |
+| Persistence | Retreat keeps HP, purified braziers, spent and disabled powers, used Legendary Resistance and the encounter lock |
+| Environment | Five braziers: one tenth of starting HP lost per purified brazier; combat, restoration and combined victories |
+| Rewards | The [[Star of Hope]] from the pedestal; no other loot |
+| CR | Calculated for 3, 4 and 5 heroes, pending combat validation |
+| Findings | None |
+
+## Challenge Rating (Calculated)
+
+M851–M854 conventions (the boss pattern for every guardian). **Offense** (the same for every party size): the Phase I baseline is Celestial Strike every round plus one Fractured Strike per round from L11, DPR 5.5 / 15 / 25.5 / 46.5; Devour Hope is always weaker than a strike round, the other early powers deal no damage, and Celestial Collapse belongs to Phase III. Attack bonus governs. This intact-Phase-I baseline is a campaign convention, not a DMG requirement. **Defense**: party-size HP; +2 AC for three proficient saves; expected CR comes from a preliminary rating (actual HP, unconditional AC adjustments, offense, M851 rounding); at expected CR 10 or lower flight with ranged damage (Devour Hope) adds +2 AC; Legendary Resistance adds +10 / +20 / +30 effective HP per use at expected CR 1–4 / 5–10 / 11+; narrow psychic resistance gets no multiplier. The braziers and purification HP loss stay out of starting CR. Cells read defensive / offensive / **final**.
+
+| L | 3 heroes | 4 heroes | 5 heroes |
+|---|---|---|---|
+| 1 | 2 / 1 / **1** (200 XP) | 2 / 1 / **1** (200 XP) | 3 / 1 / **2** (450 XP) |
+| 2 | 2 / 1 / **1** (200 XP) | 3 / 1 / **2** (450 XP) | 4 / 1 / **2** (450 XP) |
+| 3 | 2 / 1 / **1** (200 XP) | 4 / 1 / **2** (450 XP) | 5 / 1 / **3** (700 XP) |
+| 4 | 3 / 1 / **2** (450 XP) | 4 / 1 / **2** (450 XP) | 5 / 1 / **3** (700 XP) |
+| 5 | 4 / 3 / **3** (700 XP) | 5 / 3 / **4** (1,100 XP) | 6 / 3 / **4** (1,100 XP) |
+| 6 | 4 / 3 / **3** (700 XP) | 6 / 3 / **4** (1,100 XP) | 6 / 3 / **4** (1,100 XP) |
+| 7 | 5 / 3 / **4** (1,100 XP) | 6 / 3 / **4** (1,100 XP) | 7 / 3 / **5** (1,800 XP) |
+| 8 | 6 / 4 / **5** (1,800 XP) | 7 / 4 / **5** (1,800 XP) | 8 / 4 / **6** (2,300 XP) |
+| 9 | 6 / 4 / **5** (1,800 XP) | 7 / 4 / **5** (1,800 XP) | 9 / 4 / **6** (2,300 XP) |
+| 10 | 7 / 4 / **5** (1,800 XP) | 9 / 4 / **6** (2,300 XP) | 10 / 4 / **7** (2,900 XP) |
+| 11 | 9 / 5 / **7** (2,900 XP) | 10 / 5 / **7** (2,900 XP) | 12 / 5 / **8** (3,900 XP) |
+| 12 | 9 / 5 / **7** (2,900 XP) | 11 / 5 / **8** (3,900 XP) | 13 / 5 / **9** (5,000 XP) |
+| 13 | 9 / 5 / **7** (2,900 XP) | 12 / 5 / **8** (3,900 XP) | 13 / 5 / **9** (5,000 XP) |
+| 14 | 10 / 5 / **7** (2,900 XP) | 13 / 5 / **9** (5,000 XP) | 14 / 5 / **9** (5,000 XP) |
+| 15 | 11 / 5 / **8** (3,900 XP) | 13 / 5 / **9** (5,000 XP) | 16 / 5 / **10** (5,900 XP) |
+| 16 | 11 / 6 / **8** (3,900 XP) | 14 / 6 / **10** (5,900 XP) | 17 / 6 / **11** (7,200 XP) |
+| 17 | 13 / 9 / **11** (7,200 XP) | 17 / 9 / **13** (10,000 XP) | 20 / 9 / **14** (11,500 XP) |
+| 18 | 14 / 9 / **11** (7,200 XP) | 18 / 9 / **13** (10,000 XP) | 20 / 9 / **14** (11,500 XP) |
+| 19 | 15 / 9 / **12** (8,400 XP) | 18 / 9 / **13** (10,000 XP) | 20 / 9 / **14** (11,500 XP) |
+| 20 | 16 / 9 / **12** (8,400 XP) | 19 / 9 / **14** (11,500 XP) | 20 / 9 / **14** (11,500 XP) |
+
+**Later-phase stress scenario (M826).** Starting in Phase III, Celestial Collapse placed in round 1 and resolving on two targets in round 2 gives DPR 27.5 at L11–12 and 29.83 at L13–16 (offensive CR 6 instead of 5 at L13–15), with no gain at L17–20. Recorded for combat validation, not the baseline; if later-phase damage proves regularly reachable in the first three rounds, offense is reconsidered.
+
+**Combat validation (M847, M849)** measures combat, restoration and combined victories; three, four and five level 2 heroes on a first visit; failed purifications and the guaranteed second action; reaching him and the braziers while he flies; actions lost to fear, restraint, darkness and illusions; Celestial Collapse in Phase III; Legendary Resistance removal and the legendary-action reduction; retreat persistence and the Star's recovery.

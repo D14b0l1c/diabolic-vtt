@@ -100,7 +100,7 @@ Seven level increases in all; never a level per chapter, puzzle, manuscript, gua
 
 Gaining a level is not a long rest and refreshes nothing on its own; follow the normal advancement rules for HP, slots and features.
 
-**Who advances (ADV20).** Milestones are unique accomplishments in a shared ledger; each eligible participating hero gains each one once. Replacement heroes join at the agreed party level ([[Rest, Death and Defeat]]) without another hero's manuscript progress. A table that prefers experience points decides before play; final XP awards wait on the Monsters group's CR work. Never mix milestone levels with XP.
+**Who advances (ADV20).** Milestones are unique accomplishments in a shared ledger; each eligible participating hero gains each one once. Replacement heroes join at the agreed party level ([[Rest, Death and Defeat]]) without another hero's manuscript progress. A table that prefers experience points decides before play and uses the XP option (creature base XP plus story XP at each level-granting milestone) in [[Campaign Encounter and Advancement Budget]]. Never mix milestone levels with XP.
 
 ## Starting-level presets (ADV18, ADV19)
 
