@@ -248,3 +248,10 @@ Do not show these to players before the matching reveal (Morvanna, the Forsaken 
 
 ### Star of Despair
 ![[Star of Despair.png|400]]
+
+## Scenes (DM only until revealed)
+
+Show each only when its scene happens.
+
+### The Rite
+![[The Rite.png|400]]

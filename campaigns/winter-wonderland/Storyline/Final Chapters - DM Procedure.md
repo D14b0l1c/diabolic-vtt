@@ -108,6 +108,8 @@ Spirit is at the top; the other four must match the village and Sanctum layout w
 
 **Read-aloud (invocation).** Eldrivar stands by the ancient inscriptions. One by one the five relics light their points, and their light runs along the pentacle toward the center. Morvanna's ashes rise from the circle. The Head Elf closes his eyes. "By the powers that first united winter and the virtues of Christmas, let the path between realms be restored." The chamber answers. "Nicholas. Wherever the darkness has carried you, follow the light that remembers your name." The gateway opens inward; the village binding stays in place.
 
+![[The Rite.png|500]]
+
 Then [[The Awakening]] exactly as written: the relics rise in golden light; Eldrivar, in tears of relief, "He's coming home..."; the light turns crimson, the chamber trembles, frost spreads and distant bells distort; a massive figure steps from the portal; the relics fly to him and become instruments of destruction; chains wrap his arms; his eyes ignite; Eldrivar stumbles back, "No... What have we done?"; and Santa slowly raises his head: "You've all been very naughty."
 
 **This isn't a failed summoning.** The party retrieved exactly who they meant to; the enchantment in the ashes wakes when he returns and reaches the united relic network. He was already cursed; no wrong roll caused it.

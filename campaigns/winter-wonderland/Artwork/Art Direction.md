@@ -203,3 +203,5 @@ Every art request, so nothing is asked for twice. Check this table, the asset st
 | R14 Weeping Harpy token, avian silhouette | 2026-12-12 | made: hooked talons, layered feathers, hunched stance; distinct from Vaeloria at 128 px | `Artwork/Tokens/Air/Weeping Harpy - Token.png` |
 | R16 Cursed Santa card, The Forsaken Claus leads the name plate | 2026-12-12 | made: only the name plate changed | `Artwork/Cursed Santa.png` |
 | R16 Boss comparison, The Forsaken Claus leads the name plate | 2026-12-12 | made: only the left plate changed | `Artwork/Boss comparison.png` |
+| A01 The Rite (scene) | 2026-12-12 | made: canon relic positions, ashes rising, Eldrivar canon look, no crimson; DM-only until the Rite | `Artwork/Scenes/The Rite.png` |
+| A02 The Awakening (scene) | 2026-12-12 | asked | `Artwork/Scenes/The Awakening.png` |
