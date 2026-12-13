@@ -690,3 +690,59 @@ Summary:
 - Earth suppression changes little, because it lasts only until the end of his first turn: the 99th percentile drops by at most 5 points.
 - Pressure concentrates on three-hero parties at 17–19 (a drop in 43–48% of fights) and falls to 1–12% with four heroes and 1–2% with five.
 - Conclusion: the revised Earth-empowered Chain Strike keeps real pressure on a vulnerable hero without lethal spikes at full HP; entering the fight at half HP is the real risk (a drop in up to 92% of three-hero fights). Recommendation for M752: no change; the DM Guide's advice to rest before the Claus covers it. The decision goes to the planning discussion.
+
+## Recovery sensitivity (M903, Calculated)
+
+Status: Calculated, supplemental validation, development-only (owner-approved planning recommendation 2026-12-12). No mechanical changes. The M900 adaptive-recovery campaign rerun with different recovery policies, 300 seeded campaigns per row, 36 rows (10,800 campaigns): starting levels 1 (Beginner), 6 (complete boss package) and 13 (Epic); Standard and Completionist routes; three and five heroes.
+
+- Cautious: long rest when HP < 65% or spell slots < 50% (90% / 75% before a boss), short rest below 80% (90%), withdraw when a third of the party is down or HP < 40%.
+- Resource-conserving: long rest when HP < 35% or slots < 20% (60% / 40% before a boss), short rest below 55% (70%), withdraw only when two thirds are down or HP < 12%.
+- Unsafe rooms: the M900 policy, but half of all between-fight rests first need a one-hour walk back to a verified safe place.
+
+| Policy | Start | Route | Heroes | No hero death | Completed after a replacement | Total party defeat (95% CI) | All heroes down, one still alive |
+|---|---|---|---|---|---|---|---|
+| Cautious | 1 | Standard | 3 | 299 | 0 | 0 (0.0%–1.3%) | 0 |
+| Resource-conserving | 1 | Standard | 3 | 291 | 6 | 2 (0.2%–2.4%) | 1 |
+| Cautious | 1 | Standard | 5 | 300 | 0 | 0 (0.0%–1.3%) | 0 |
+| Resource-conserving | 1 | Standard | 5 | 298 | 2 | 0 (0.0%–1.3%) | 0 |
+| Cautious | 1 | Completionist | 3 | 300 | 0 | 0 (0.0%–1.3%) | 0 |
+| Resource-conserving | 1 | Completionist | 3 | 263 | 13 | 24 (5.4%–11.6%) | 12 |
+| Cautious | 1 | Completionist | 5 | 296 | 4 | 0 (0.0%–1.3%) | 0 |
+| Resource-conserving | 1 | Completionist | 5 | 292 | 8 | 0 (0.0%–1.3%) | 0 |
+| Cautious | 6 | Standard | 3 | 300 | 0 | 0 (0.0%–1.3%) | 0 |
+| Resource-conserving | 6 | Standard | 3 | 300 | 0 | 0 (0.0%–1.3%) | 0 |
+| Cautious | 6 | Standard | 5 | 300 | 0 | 0 (0.0%–1.3%) | 0 |
+| Resource-conserving | 6 | Standard | 5 | 299 | 1 | 0 (0.0%–1.3%) | 0 |
+| Cautious | 6 | Completionist | 3 | 300 | 0 | 0 (0.0%–1.3%) | 0 |
+| Resource-conserving | 6 | Completionist | 3 | 292 | 8 | 0 (0.0%–1.3%) | 0 |
+| Cautious | 6 | Completionist | 5 | 300 | 0 | 0 (0.0%–1.3%) | 0 |
+| Resource-conserving | 6 | Completionist | 5 | 296 | 4 | 0 (0.0%–1.3%) | 0 |
+| Cautious | 13 | Standard | 3 | 300 | 0 | 0 (0.0%–1.3%) | 0 |
+| Resource-conserving | 13 | Standard | 3 | 300 | 0 | 0 (0.0%–1.3%) | 0 |
+| Cautious | 13 | Standard | 5 | 299 | 1 | 0 (0.0%–1.3%) | 0 |
+| Resource-conserving | 13 | Standard | 5 | 299 | 1 | 0 (0.0%–1.3%) | 0 |
+| Cautious | 13 | Completionist | 3 | 300 | 0 | 0 (0.0%–1.3%) | 0 |
+| Resource-conserving | 13 | Completionist | 3 | 298 | 2 | 0 (0.0%–1.3%) | 0 |
+| Cautious | 13 | Completionist | 5 | 300 | 0 | 0 (0.0%–1.3%) | 0 |
+| Resource-conserving | 13 | Completionist | 5 | 296 | 4 | 0 (0.0%–1.3%) | 0 |
+| Unsafe rooms (half of rests need a 1 h walk back) | 1 | Standard | 3 | 299 | 0 | 0 (0.0%–1.3%) | 0 |
+| Unsafe rooms (half of rests need a 1 h walk back) | 1 | Standard | 5 | 300 | 0 | 0 (0.0%–1.3%) | 0 |
+| Unsafe rooms (half of rests need a 1 h walk back) | 1 | Completionist | 3 | 295 | 5 | 0 (0.0%–1.3%) | 0 |
+| Unsafe rooms (half of rests need a 1 h walk back) | 1 | Completionist | 5 | 296 | 4 | 0 (0.0%–1.3%) | 0 |
+| Unsafe rooms (half of rests need a 1 h walk back) | 6 | Standard | 3 | 300 | 0 | 0 (0.0%–1.3%) | 0 |
+| Unsafe rooms (half of rests need a 1 h walk back) | 6 | Standard | 5 | 300 | 0 | 0 (0.0%–1.3%) | 0 |
+| Unsafe rooms (half of rests need a 1 h walk back) | 6 | Completionist | 3 | 300 | 0 | 0 (0.0%–1.3%) | 0 |
+| Unsafe rooms (half of rests need a 1 h walk back) | 6 | Completionist | 5 | 300 | 0 | 0 (0.0%–1.3%) | 0 |
+| Unsafe rooms (half of rests need a 1 h walk back) | 13 | Standard | 3 | 300 | 0 | 0 (0.0%–1.3%) | 0 |
+| Unsafe rooms (half of rests need a 1 h walk back) | 13 | Standard | 5 | 300 | 0 | 0 (0.0%–1.3%) | 0 |
+| Unsafe rooms (half of rests need a 1 h walk back) | 13 | Completionist | 3 | 300 | 0 | 0 (0.0%–1.3%) | 0 |
+| Unsafe rooms (half of rests need a 1 h walk back) | 13 | Completionist | 5 | 300 | 0 | 0 (0.0%–1.3%) | 0 |
+
+Summary:
+
+- 26 total party defeats in 10,800 campaigns, all in the resource-conserving policy at starting level 1: 24 of 300 (8.0%) for three heroes on the Completionist route and 2 of 300 for three heroes on Standard. Every cautious and unsafe-rooms row had none.
+- Half of the resource-conserving level 1 defeats (12 of 24) were fights where every hero was down but one was still making death saves, so the party lost on death saves rather than on damage alone.
+- From starting level 6 up, no policy produced a total party defeat; the resource-conserving policy only adds replacements (0–8 per 300).
+- Walking back to a safe place (about 2,700 walks per 300 Standard campaigns and 4,500 per 300 Completionist) changed nothing measurable: the time cost fits inside the one-long-rest-per-24-hours rule.
+- Conclusion: the recovery rules are robust for sensible play. The real risk is a small party at level 1 that pushes on at low HP through the Completionist route; the DM Guide's level 1 advice (rest early, take short rests, withdraw when half the party is down) covers it. No mechanical change is recommended; the decision goes to the planning discussion.
+- Not modeled here (M901 or later): relic charges, individual manuscript benefits, carrying a downed hero during a withdrawal beyond the M900 stabilization rule, and the three-withdrawal cap, which stays a documented simulation limit.
