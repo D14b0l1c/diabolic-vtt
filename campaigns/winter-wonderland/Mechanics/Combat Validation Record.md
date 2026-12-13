@@ -556,3 +556,43 @@ M752, the Claus at 17–20 focusing the lowest-AC hero (combat only):
 - Restoration works as a route on its own, and combined play wins by restoration in 0–58% of fights, falling with level as damage outpaces the fixed objective actions. Each route must stay a practical option; the comparison continues under F017.
 - The Claus keeps real concentrated pressure at 17–20 (a drop in 26–48% of three-hero fights, burst up to 91); no damage increase. M752 stays open for the Earth suppression, critical-hit attribution, Earth and Fire together and partial-HP checks.
 - Before Combat Validated status: real footprints, exact control effects, lane triggers, individual manuscript benefits, the Claus suppression and all six of his resolution routes (lethal, redemption, nonlethal containment, environmental containment, containment then redemption, retreat and re-entry with partial purification), persistence and rewards. Manual walkthroughs suffice where simulation adds little.
+
+## Campaign attrition (M896, Calculated)
+
+Status: Calculated, supplemental validation required (owner-approved planning recommendation 2026-12-12). One persistent party per campaign through a whole route: the five districts in order (Standard: the main fights; Completionist: every district fight), each guardian, the palace fights, Morvanna, a long rest, then the Forsaken Claus, at the M882 milestone levels with hit points, Hit Dice, spell slots and class resources carried between fights. Six presets × two routes × three to five heroes × two rest policies × 300 seeded campaigns: 21,600 campaigns, none unresolved. Combined policy at every guardian and boss. Rest policies: **generous**, a long rest after every guardian (a favorable-recovery comparison); **strict**, only a short rest after each guardian until the long rest before the Claus (a permitted voluntary choice, used as an attrition stress test). Neither is the campaign baseline; rules-aligned adaptive recovery (M900) is.
+
+**Reading the figures.** This harness stops a campaign at the first hero death or total party defeat, so the share below is campaigns **completed with no hero death**. It is not a campaign failure rate: under the Rest, Death and Defeat rules a party can continue after a death, with a replacement hero at a sensible point, and only total party defeat ends a campaign. M900 separates the four outcomes. The F019 level 1 placement and rescue safeguards were not applied by this harness; M900 checks them.
+
+Completed with no hero death, by preset start level (300 campaigns each):
+
+| Route | Rests | Heroes | Preset 1 | Preset 3 | Preset 5 | Preset 6 | Preset 10 | Preset 13 |
+|---|---|---|---|---|---|---|---|---|
+| Standard | Generous | 3 | 95% | 99% | 100% | 100% | 100% | 100% |
+| Standard | Generous | 4 | 100% | 99% | 100% | 100% | 100% | 100% |
+| Standard | Generous | 5 | 100% | 100% | 100% | 100% | 100% | 100% |
+| Standard | Strict | 3 | 82% | 72% | 88% | 92% | 87% | 88% |
+| Standard | Strict | 4 | 99% | 96% | 99% | 100% | 100% | 99% |
+| Standard | Strict | 5 | 98% | 97% | 99% | 100% | 99% | 98% |
+| Completionist | Generous | 3 | 60% | 96% | 98% | 98% | 98% | 99% |
+| Completionist | Generous | 4 | 94% | 99% | 100% | 100% | 100% | 100% |
+| Completionist | Generous | 5 | 91% | 100% | 99% | 100% | 100% | 100% |
+| Completionist | Strict | 3 | 19% | 24% | 38% | 34% | 24% | 12% |
+| Completionist | Strict | 4 | 81% | 83% | 98% | 97% | 93% | 91% |
+| Completionist | Strict | 5 | 60% | 87% | 97% | 97% | 90% | 81% |
+
+Party state on reaching Morvanna (mean share of the party's hit point maximum and of its spell slots, range across presets):
+
+| Route | Rests | 3 heroes, HP | 3 heroes, slots | 4–5 heroes, HP | 4–5 heroes, slots |
+|---|---|---|---|---|---|
+| Standard | Generous | 93–96% | 94–97% | 96–99% | 90–97% |
+| Standard | Strict | 59–73% | 29–47% | 73–82% | 36–51% |
+| Completionist | Generous | 93–95% | 94–97% | 97–99% | 85–97% |
+| Completionist | Strict | 45–67% | 15–35% | 60–75% | 27–44% |
+
+### Summary
+
+- Persistent parties change the picture from the single-fight tests: cumulative depletion can make the campaign hard, above all for three heroes on the Completionist route with strict rests (12–38% complete with no death; deaths spread through Earth, Water, Gildrath and Crysalith). With generous rests every route and size reaches at least 96% from preset 3, and preset 1 is the weakest start (three heroes: 95% Standard, 60% Completionist, the deaths mostly in Spirit and at Astravex).
+- Four and five heroes stay at 96–100% on the Standard route under both rest policies.
+- F017 is revised: difficulty is uneven across party size, level, recovery and optional content, and single fights are often too light for a rested higher-level party. Global HP, AC, damage or creature-count increases are not justified; any later change is targeted (M897, after M900–M902).
+- Three-hero parties are a supported baseline; required progression, restoration routes, recovery and counters must stay practical for them.
+- Still required (M900): adaptive recovery under the rules (rest when depleted, legal retreat without resetting fights, one long rest per 24 hours of tracked time), the Focused, Standard and Completionist routes, confidence intervals, full checkpoints and the four outcomes; F019 regression. M901 closes the tactical abstractions and M902 the remaining M752 checks.
