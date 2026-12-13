@@ -12,6 +12,8 @@ status: established (owner-approved planning recommendation 2026-12-12)
 *Introduction · Chapter II · Once · Required*
 **Trigger:** the heroes first leave the Sanctum.
 **Read-aloud:** The streets of Winter Wonderland lie under untouched snow. Decorations hang still from frozen rooftops, lanterns flicker without warmth, and the distant bell towers are silent. Five great landmarks rise around the village, joined by roads that vanish into the winter mist.
+
+![[First Sight of Winter Wonderland.png|500]]
 **Play:** observe the settlement and pick out the five destinations; no check. Reveal the five landmark names, their original purposes and the routes. Eldrivar may suggest the Archives; the party chooses.
 **Record:** VILLAGE_INTRODUCED. **Limits:** nothing about the corrupted weapons or Morvanna's plan.
 
@@ -26,6 +28,8 @@ status: established (owner-approved planning recommendation 2026-12-12)
 *Boundary investigation · Chapters II–VIII · Conditional*
 **Trigger:** a hero tries to pass outward through the Outer Circle or deliberately studies it.
 **Read-aloud:** Frost and golden light ripple through the air ahead. Beyond the shimmer the snowy wilderness looks perfectly ordinary, yet something unseen stops you.
+
+![[The Village Boundary.png|500]]
 **Play:** examine the barrier, try to pass, or tell Eldrivar; no check to discover the imprisonment. Inward passage works; outward passage does not. A failed crossing causes no damage, exhaustion or other penalty; spells follow [[Magic System - Rules Reference]].
 **Record:** BOUNDARY_DISCOVERED; the boundary stays until the Restoration of the Sacred Star releases it. **Limits:** teleporting inside the village still works; don't reveal Morvanna's part yet. Implements P01 ([[Chapters II-VIII - DM Outline]]).
 

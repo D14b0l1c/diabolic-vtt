@@ -88,8 +88,9 @@ Established (owner-approved 2026-12-10), decisions A01–A22. Three kinds of cha
 | Morvanna | Midnight violet `#302440` | Silver and icy violet | Falling frost |
 | Eldrivar | Warm antique gold `#806039` | Evergreen and soft amber | Warm workshop light, never hostile |
 | Solstice | Twilight blue `#344C70` | White and celestial gold | Golden celestial light (owl portrait) |
+| Nicholas restored | Warm hearth red `#A64B3C` | Celestial gold `#F4D58D`, evergreen `#2F6047` | Warm starlight; fur and beard winter ivory `#F5F2E9` (added 2026-12-12, A10) |
 
-**Inventory (24 required), in order:** TOK-001 Cursed Santa, TOK-002 Morvanna, TOK-003 Eldrivar, TOK-004 Solstice; then TOK-005 to TOK-024 for MON-01 to MON-20 in monster order. Optional later: the uncorrupted Santa (recommended for the ending), a generic Christmas elf (recommended), restored guardians only if they stay present after restoration, village folk. Player heroes and summoned creatures get their own tokens when needed. Map markers (relics, braziers, instruments, anchors, hearths, ember marks, fury charges and similar) are separate map assets, never framed tokens.
+**Inventory (24 required), in order:** TOK-001 Cursed Santa, TOK-002 Morvanna, TOK-003 Eldrivar, TOK-004 Solstice; then TOK-005 to TOK-024 for MON-01 to MON-20 in monster order. Added: the restored Nicholas token (A10, 2026-12-12, `Artwork/Tokens/Characters/Nicholas Restored - Token.png`). Optional later, a generic Christmas elf (recommended), restored guardians only if they stay present after restoration, village folk. Player heroes and summoned creatures get their own tokens when needed. Map markers (relics, braziers, instruments, anchors, hearths, ember marks, fury charges and similar) are separate map assets, never framed tokens.
 
 **Files:** `Artwork/Tokens/Characters/` for the four named characters and `Artwork/Tokens/Spirit/`, `Air/`, `Fire/`, `Earth/` and `Water/` for monsters, named `<Full name> - Token.png` (for example `Astravex, the Hope Eater - Token.png`). Any 512 or 256 copies add ` - 512` or ` - 256`, but the table app can derive them instead. Each character or monster note embeds its token next to its card.
 
@@ -97,7 +98,7 @@ Established (owner-approved 2026-12-10), decisions A01–A22. Three kinds of cha
 
 ## File sizes
 
-Owner-approved planning recommendation, 2026-12-12. Runtime art served by the tabletop (monster cards, tokens, battle maps) targets about 500 KB, with a 1.5 MB ceiling. Concept and reference illustrations in `Artwork/` are a documented exception and keep their original files, names and embeds: the ten 1536 × 1024 concept images (Village overview alternate and labeled, Bell hall, Library, Workshop and House concepts, Boss comparison, DM relic comparison, Head Elf summoning and full body, 2.6–3.9 MB each). Manuscript covers (about 1.1–1.25 MB) are under the ceiling and stay as they are. When an asset is actually served by the tabletop, make an optimized runtime copy (WebP where supported, transparent WebP for tokens) rather than replacing the original; any later optimization runs on its own art-optimization branch, apart from campaign content work.
+Owner-approved planning recommendation, 2026-12-12. Runtime art served by the tabletop (monster cards, tokens, battle maps) targets about 500 KB, with a 1.5 MB ceiling. Concept and reference illustrations in `Artwork/` are a documented exception and keep their original files, names and embeds. Measured 2026-12-12: six concept images are over the ceiling (Bell hall, Library and House concepts and Village overview labeled 3.8–3.9 MB, Head Elf summoning 3.4 MB, Head Elf full body 3.0 MB); the four regenerated in the art review are now 0.8–1.4 MB (Village overview alternate, Workshop concept, Boss comparison, DM relic comparison), as is House concept corrupted (1.4 MB). Manuscript covers are about 1.1–1.35 MB, the 13 scenes in `Artwork/Scenes/` 0.9–1.35 MB, the 20 monster cards 0.70–0.83 MB and the 25 tokens 0.39–0.46 MB; all stay as they are. Runtime copies were added 2026-12-12 beside the originals, which keep their names and embeds: `<Name> - Token - 512.webp` (512 × 512 transparent WebP, 91–107 KB) for each of the 25 tokens, and `<Name> - runtime.webp` (1536 px on the long side, 374–507 KB) for the six oversized concept images. Nothing embeds the copies yet; using them in the tabletop is VTT work on its own branch.
 
 ## Rule: every asset has an original name and title
 
@@ -124,11 +125,11 @@ Every location gets its own name, battle map, environmental traits, and unique e
 | Five corrupted weapons | Second design set selected |
 | 20 district monsters | Done: 20 individual 1024 × 1024 monster cards with name plates in `Artwork/Monsters/`, each embedded in its monster note; the five element concept sheets stay in `Artwork/Monster concepts/` as reference (checked 2026-12-12) |
 | Village overview map | Concept generated |
-| Individual battle maps | Concepts generated; need true overhead views; barn and Sanctum need regenerating |
+| Individual battle maps | Concepts generated; need true overhead views; Sanctum overhead map made (A07, 2026-12-12); barn concept regenerated (A08), its overhead map still needed |
 | Library interior layout | Concept sketch |
-| 30 book covers | 7 of 30 made (1024 × 1536 portrait, in `Artwork/Manuscript covers/`, embedded in each manuscript note and the Gallery); the rest follow in Library Catalog order |
+| 30 book covers | 8 of 30 made (1024 × 1536 portrait, in `Artwork/Manuscript covers/`, embedded in each manuscript note and the Gallery); the rest follow in Library Catalog order |
 | Campaign cover | Village overview alternate, approved as the campaign's cover in the main README; regenerated 2026-12-12 as an unlabeled night aerial that follows the labeled map (R1) |
-| Cinematic illustrations | Pending |
+| Cinematic illustrations | A01–A13 made 2026-12-12 in `Artwork/Scenes/` (Gallery: Scenes, and Scenes (DM only until revealed)); the remaining CIN candidates are undecided |
 | Tokens (24) | Standard established 2026-12-10 (see Token standard); 24 of 24 made (2026-12-12) |
 
 ## Art review decisions (2026-12-12)
@@ -203,3 +204,18 @@ Every art request, so nothing is asked for twice. Check this table, the asset st
 | R14 Weeping Harpy token, avian silhouette | 2026-12-12 | made: hooked talons, layered feathers, hunched stance; distinct from Vaeloria at 128 px | `Artwork/Tokens/Air/Weeping Harpy - Token.png` |
 | R16 Cursed Santa card, The Forsaken Claus leads the name plate | 2026-12-12 | made: only the name plate changed | `Artwork/Cursed Santa.png` |
 | R16 Boss comparison, The Forsaken Claus leads the name plate | 2026-12-12 | made: only the left plate changed | `Artwork/Boss comparison.png` |
+| A01 The Rite (scene) | 2026-12-12 | made: canon relic positions, ashes rising, Eldrivar canon look, no crimson; DM-only until the Rite | `Artwork/Scenes/The Rite.png` |
+| A02 The Awakening (scene) | 2026-12-12 | made: continues A01; relics become the corrupted weapons, Claus matches his card; DM-only until the Awakening | `Artwork/Scenes/The Awakening.png` |
+| A03 Crown of Eternal Frost, entrance (scene) | 2026-12-12 | made: AE-08-02 gates, spectral protector, heroes from the passage; player-facing | `Artwork/Scenes/Crown of Eternal Frost - Entrance.png` |
+| A04 Crown of Eternal Frost, interior (scene) | 2026-12-12 | made: AE-08-03 palace relief, five elemental sigils, converging silver lines; player-facing on entry | `Artwork/Scenes/Crown of Eternal Frost - Interior.png` |
+| A05 Crown of Eternal Frost, inner chamber (scene) | 2026-12-12 | made: Throne of the First Winter before Morvanna rises; black-ice throne, Convergence, four ward pylons, bastions; DM-only until discovered | `Artwork/Scenes/Crown of Eternal Frost - Inner Chamber.png` |
+| A06 Sanctum of the First Star, concept (scene) | 2026-12-12 | made: same chamber as the summoning image and A01; empty pedestals, Solstice on a pillar; player-facing | `Artwork/Scenes/Sanctum of the First Star - Concept.png` |
+| A07 Sanctum of the First Star, battle map | 2026-12-12 | made: top-down roofless 1024 x 1024, no grid; five point pedestals, central dais, observation alcove, door to the village; DM-controlled reveal | `Artwork/Scenes/Sanctum of the First Star - Battle Map.png` |
+| A08 Starlit Reindeer Barn (scene) | 2026-12-12 | made: AE-07-01 arrival, corrupted basins and channels, harnesses, reindeer inside; player-facing | `Artwork/Scenes/Starlit Reindeer Barn.png` |
+| A09 Winter Wonderland Restored (scene) | 2026-12-12 | made: same aerial and LR32 geography as the cover, restored at dawn, no named characters; Chapter VIII | `Artwork/Scenes/Winter Wonderland Restored.png` |
+| A10 Nicholas Restored token | 2026-12-12 | made: master frame, same man as the Forsaken Claus restored, hearth-red background (hex values from the planning answer added to the token table); DM-only until the cleanse ending | `Artwork/Tokens/Characters/Nicholas Restored - Token.png` |
+| A11 The Departure (scene) | 2026-12-12 | made: Rite of Returning Stars, restored relics in canon positions, separate homeland gateways, no Nicholas; Chapter VIII | `Artwork/Scenes/The Departure.png` |
+| A12 The Village Boundary (scene) | 2026-12-12 | made: AE-01-03, shimmering barrier on the outer road, frost from a hero's hand, ordinary wilderness beyond, no hint of the caster; player-facing | `Artwork/Scenes/The Village Boundary.png` |
+| A13 First Sight of Winter Wonderland (scene) | 2026-12-12 | made: AE-01-01 from the Sanctum steps; Archives ahead, Bells right, Barn left per LR32; corrupted night; player-facing | `Artwork/Scenes/First Sight of Winter Wonderland.png` |
+| Manuscript cover 08, The Legacy of Saint Nicholas | 2026-12-12 | made | `Artwork/Manuscript covers/The Legacy of Saint Nicholas.png` |
+| Token originals, interior alpha correction (25) | 2026-12-12 | done: palette alpha of 200 or more set to 255 so the portrait area is fully opaque; RGB, edges, exterior, names and sizes unchanged; no regeneration | `Artwork/Tokens/**/<Name> - Token.png` |

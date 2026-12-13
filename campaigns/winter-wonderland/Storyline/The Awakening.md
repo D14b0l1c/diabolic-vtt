@@ -1,5 +1,7 @@
 # The Awakening — The Final Summoning
 
+![[The Awakening.png|500]]
+
 > DM only. Established narrative (owner-approved planning recommendation 2026-12-12, LR20, LR28); combat is MON-21 ([[The Forsaken Claus - Stat Block]]) and the sequence is run from [[Final Chapters - DM Procedure]].
 
 Unbeknownst to the heroes, the five relics they collect to summon Santa become his weapons and sources of power once he returns.

@@ -156,6 +156,9 @@ Campaign art for Winter Wonderland. See [[Art Direction]] for the style rules. E
 ### The Forgotten Kingdoms of Winter
 ![[The Forgotten Kingdoms of Winter.png|400]]
 
+### The Legacy of Saint Nicholas
+![[The Legacy of Saint Nicholas.png|400]]
+
 ## Monster tokens
 
 ### Astravex, the Hope Eater
@@ -218,6 +221,32 @@ Campaign art for Winter Wonderland. See [[Art Direction]] for the style rules. E
 ### Ice Revenant
 ![[Ice Revenant - Token.png|160]]
 
+## Scenes
+
+### Crown of Eternal Frost - Entrance
+![[Crown of Eternal Frost - Entrance.png|400]]
+
+### Crown of Eternal Frost - Interior
+![[Crown of Eternal Frost - Interior.png|400]]
+
+### Sanctum of the First Star - Concept
+![[Sanctum of the First Star - Concept.png|400]]
+
+### Starlit Reindeer Barn
+![[Starlit Reindeer Barn.png|400]]
+
+### Winter Wonderland Restored
+![[Winter Wonderland Restored.png|400]]
+
+### The Departure
+![[The Departure.png|400]]
+
+### The Village Boundary
+![[The Village Boundary.png|400]]
+
+### First Sight of Winter Wonderland
+![[First Sight of Winter Wonderland.png|400]]
+
 ## DM only (spoilers)
 
 Do not show these to players before the matching reveal (Morvanna, the Forsaken Claus and the corrupted weapons).
@@ -248,3 +277,22 @@ Do not show these to players before the matching reveal (Morvanna, the Forsaken 
 
 ### Star of Despair
 ![[Star of Despair.png|400]]
+
+## Scenes (DM only until revealed)
+
+Show each only when its scene happens.
+
+### The Rite
+![[The Rite.png|400]]
+
+### The Awakening
+![[The Awakening.png|400]]
+
+### Crown of Eternal Frost - Inner Chamber
+![[Crown of Eternal Frost - Inner Chamber.png|400]]
+
+### Sanctum of the First Star - Battle Map
+![[Sanctum of the First Star - Battle Map.png|400]]
+
+### Nicholas Restored
+![[Nicholas Restored - Token.png|160]]

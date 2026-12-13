@@ -37,6 +37,8 @@ Each elemental chamber may be one room or several; information-only events need 
 *Entrance courtyard · Ancient wards · Once*
 **Trigger:** heroes reach the entrance courtyard.
 **Read-aloud:** Monumental pillars ring a courtyard of frozen stone. Old silver inscriptions run under black ice toward enormous ceremonial doors. A spectral protector stands motionless by the entrance, guarding a palace long lost from the histories of the world above.
+
+![[Crown of Eternal Frost - Entrance.png|500]]
 **Play:** release the entrance ward from its instructions: 5 minutes and DC 12 Intelligence (Arcana or Investigation); on a failure, 5 more minutes following the revealed sequence guarantees it; or a deliberate 10-minute check-free procedure. Optional courtyard fight: Fallen Star Sentinels shown as spectral ward keepers, one for 3–4 heroes, two for 5, stats unchanged.
 **Record:** CROWN_ENTRANCE_WARD_RELEASED and any encounter record. **Limits:** no lethal win or relic needed; any fight has a real way to avoid or retreat; no guardian-scale enemy, reinforcements or repeat encounter.
 
@@ -44,6 +46,8 @@ Each elemental chamber may be one room or several; information-only events need 
 *Historical investigation · Palace interior · Once · Optional*
 **Trigger:** heroes study the inscriptions, architecture or diagrams.
 **Read-aloud:** Five ancient elemental symbols surround a carved image of the palace. Below them silver lines converge and run deep into the earth. The stonework is older than every festive symbol you have seen in the village.
+
+![[Crown of Eternal Frost - Interior.png|500]]
 **Play:** basics are free; more uses the 30-minute research block: DC 10 Intelligence (History), Morvanna's original duties over winter; DC 12 Intelligence (History), the palace's first sanctuary and research roles; DC 12 Intelligence (Arcana), the four throne-chamber ward links; DC 12 Intelligence (Investigation), that release controls exist; DC 15 Intelligence (Investigation), the full ward layout; DC 18 Intelligence (Religion), the deeper elemental convergence.
 **Record:** CROWN_ARCHITECTURE_DISCOVERED and findings. **Limits:** disables none of her wards; the convergence is not LS-06; ordinary history never reveals that she made the binding or that Nicholas is already cursed; real divination still answers truthfully.
 
@@ -90,6 +94,8 @@ AE-08-04 to 08 are the five approach chambers, the party's last chance to use th
 ### AE-08-10 Audience with the Mother of Winter
 *Narrative confrontation · Throne chamber · Once · Required*
 **Trigger:** the five chambers are resolved and the heroes enter the Throne of the First Winter.
+
+![[Crown of Eternal Frost - Inner Chamber.png|500]]
 **Read-aloud:** her established throne-chamber narration from MON-22: she rises before her black-ice throne amid old silver inscriptions and the four ward structures, and greets the heroes as Nicholas's servant's new helpers, asking whether he ever explained who made his miracles possible.
 **Play:** let the heroes question her before initiative, using her established answers: she is winter, older than his celebrations; they built the traditions together; she banished him because centuries of gratitude went to him alone; the relics' oldest inscriptions show more than one hand; Nicholas is beyond this realm's boundaries; the relics were made for extraordinary things; and she will not help, since they ask the forgotten to restore the one who forgot them. Heroes may examine the mechanisms, prepare and try to negotiate; no check is needed for the history.
 **Record:** CROWN_MORVANNA_AUDIENCE_COMPLETE and what was revealed. **Limits:** no ordinary Persuasion redeems her; the audience doesn't remove the need to resolve her; no surprise attack to open; she never claims Nicholas is unharmed; her full plan, the hidden curse and the relic transformations stay hidden.

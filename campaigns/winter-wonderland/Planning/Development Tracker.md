@@ -174,10 +174,10 @@ Owner-approved planning recommendation 2026-12-12: the complete, ordered list of
 
 | # | Work package | Status | Gate |
 |---|---|---|---|
-| 01 | Manuscript covers 08–30, one at a time in Library Catalog order (restricted covers must not reveal protected contents) | In progress (7 of 30 made) | Individual artwork acceptance |
+| 01 | Manuscript covers 08–30, one at a time in Library Catalog order (restricted covers must not reveal protected contents) | In progress (8 of 30 made; 09–30 continue when image generation is available again) | Individual artwork acceptance |
 | 02 | M902 Claus burst review and M752 | Done: Calculated, M752 closed with no change | Mechanical findings |
-| 03 | M901 tactical coverage (footprints, signature activation, countermeasures, control effects, delayed hazards, boss objective exceptions, manuscript benefits, the six Claus routes, relic custody, retreat, defeat, rewards) | Pending | Mechanical findings |
-| 04 | M903 recovery-policy sensitivity | Calculated, decision pending | Mechanical findings |
+| 03 | M901 tactical coverage (footprints, signature activation, countermeasures, control effects, delayed hazards, boss objective exceptions, manuscript benefits, the six Claus routes, relic custody, retreat, defeat, rewards) | In progress: scope approved 2026-12-12 as M901a (matched-seed simulation closing the guardian and boss abstractions, 1,000 fights per cell; deviations outside the baseline 95% interval are investigation flags) and M901b (rules walkthrough from trigger to record); findings only | Mechanical findings |
+| 04 | M903 recovery-policy sensitivity | Done: Calculated, accepted and closed 2026-12-12 with no mechanical change; precautionary level 1 sentence added to the DM Guide | Mechanical findings |
 | 05 | M780–M782 validation of the 30 manuscript rewards and shared limits (levels 1, 5, 11, 17; with and without knowledge) | Pending | Mechanical findings |
 | 06 | M801–M803 environmental and map dependencies | Pending | Design acceptance |
 | 07 | M897 findings (F017 and any new) and targeted corrections | Pending | Owner |
@@ -185,23 +185,23 @@ Owner-approved planning recommendation 2026-12-12: the complete, ordered list of
 | 09 | M898 / M850 mechanical freeze and Monsters closure (with F011 closure) | Blocked | Owner |
 | 10 | Independent artwork review findings and corrections (regenerate only assets with a specific finding) | Decided (R1–R16 in [[Art Direction]]); text fixes and all image corrections R1–R16 done 2026-12-12; awaiting the reviewer's recheck | Owner |
 | 11 | CV01–CV25 campaign-wide consistency validation | Pending | Group closure (owner) |
-| 12 | Final cinematic illustration inventory (21 candidate scenes CIN-01 to CIN-21, reconciled with the Gallery and the review first) | First 13 decided (A01–A13 in [[Art Direction]]); rest undecided | Owner |
+| 12 | Final cinematic illustration inventory (21 candidate scenes CIN-01 to CIN-21, reconciled with the Gallery and the review first) | First 13 decided (A01–A13 in [[Art Direction]]) and made 2026-12-12 (`Artwork/Scenes/`, A10 in `Artwork/Tokens/Characters/`); rest undecided | Owner |
 | 13 | Remaining cinematic illustrations | Pending | Individual acceptance |
-| 14 | Optional art decision: uncorrupted Nicholas portrait and generic elf token | Pending | Owner |
+| 14 | Optional art decision: uncorrupted Nicholas portrait and generic elf token | Restored Nicholas token made (A10, 2026-12-12); portrait and elf token pending | Owner |
 | 15 | Shared map standard and specifications | Pending | Owner |
-| 16 | Sanctum of the First Star overhead map (regenerate) | Regeneration required | Owner |
+| 16 | Sanctum of the First Star overhead map (regenerate) | Regenerated 2026-12-12 (A07: top-down, roofless, no baked grid); Map Builder setup pending | Owner |
 | 17 | Village overview | Concept only | Owner |
 | 18 | Library interior and battle maps (keep the established L78–L91 floor plan and 153 × 91 grid) | Concept and established floor plan | Owner |
 | 19 | Hall of Silent Bells maps | Concept only | Owner |
 | 20 | House of the Hearth maps | Concept only | Owner |
 | 21 | Grand Workshop maps | Concept only | Owner |
-| 22 | Starlit Reindeer Barn maps (regenerate) | Regeneration required | Owner |
+| 22 | Starlit Reindeer Barn maps (regenerate) | Concept regenerated 2026-12-12 (A08); top-down map pending | Owner |
 | 23 | Underground passage and Crown of Eternal Frost maps | Pending | Owner |
 | 24 | Final encounter map states | Pending | Owner |
 | 25 | Environmental markers and overlays inventory | Pending | Owner |
 | 26 | DM and Player documentation reconciliation | Pending | Final acceptance (owner) |
 | 27 | Handout and tracking-record reconciliation | Pending | Conditional |
-| 28 | Runtime artwork optimization (512 token copies, smaller copies of the ten concept images; originals kept) | Pending | Visual acceptance (owner) |
+| 28 | Runtime artwork optimization (512 token copies, smaller copies of the ten concept images; originals kept) | Done 2026-12-12 on the campaign branch: 25 token copies (512 × 512 transparent WebP) and runtime copies of the six concept images still over the ceiling; originals and embeds unchanged; File sizes updated; tabletop use is VTT work | Visual acceptance (owner) |
 | 29 | Manifest and theme reconciliation | Prepared on branch | Merge approval (owner) |
 | 30 | Final campaign-content regression | Pending | Findings only |
 | 31 | Tracker, Gallery, Audit and roadmap closeout | Pending | Conditional |

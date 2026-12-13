@@ -108,6 +108,8 @@ Spirit is at the top; the other four must match the village and Sanctum layout w
 
 **Read-aloud (invocation).** Eldrivar stands by the ancient inscriptions. One by one the five relics light their points, and their light runs along the pentacle toward the center. Morvanna's ashes rise from the circle. The Head Elf closes his eyes. "By the powers that first united winter and the virtues of Christmas, let the path between realms be restored." The chamber answers. "Nicholas. Wherever the darkness has carried you, follow the light that remembers your name." The gateway opens inward; the village binding stays in place.
 
+![[The Rite.png|500]]
+
 Then [[The Awakening]] exactly as written: the relics rise in golden light; Eldrivar, in tears of relief, "He's coming home..."; the light turns crimson, the chamber trembles, frost spreads and distant bells distort; a massive figure steps from the portal; the relics fly to him and become instruments of destruction; chains wrap his arms; his eyes ignite; Eldrivar stumbles back, "No... What have we done?"; and Santa slowly raises his head: "You've all been very naughty."
 
 **This isn't a failed summoning.** The party retrieved exactly who they meant to; the enchantment in the ashes wakes when he returns and reaches the united relic network. He was already cursed; no wrong roll caused it.
@@ -210,6 +212,8 @@ Long-term roles: the Star preserves the celestial and historical foundations, th
 
 ## Village recovery
 
+![[Winter Wonderland Restored.png|500]]
+
 Recovery starts with the threats gone, the virtues restored and the binding broken, and reflects what the heroes actually did, in three layers: guardian resolution (the main threat ended), environmental restoration (the district's magical functions back), foundation stabilization (optional leystones or equivalent).
 
 | District | Partial | Deeper |
@@ -233,6 +237,8 @@ The heroes came through Eldrivar's inward summoning, which spent his reserves fo
 **Activation.** Ten minutes to prepare the network, then each hero departs through their own gateway, no roll for a valid connection; it stays open while everyone chooses. Choices: go home, stay in Winter Wonderland, delay, or go with another hero over a valid shared connection. No unanimity; each player decides. Companions and familiars travel by their own abilities and consent; Solstice doesn't automatically go with anyone and Eldrivar doesn't leave the village.
 
 **Read-aloud.** Eldrivar returns to the center of the Sanctum and the five connections light around him; this time the light stays steady. Within the restored gateways familiar colors and distant shapes begin to form. "When I brought you here, I could not promise that I would find a way to return you." He looks toward the restored village. "You found that way yourselves. Your journey here is complete. Where your next journey begins is your choice." Then let each player describe their hero's last moment in Winter Wonderland (a farewell to Eldrivar, words with Nicholas if he's there, a last visit to a district, returning a relic, or simply leaving), with no check on whether it's meaningful enough.
+
+![[The Departure.png|500]]
 
 ## Conclusion and rewards
 
