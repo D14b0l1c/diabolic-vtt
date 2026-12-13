@@ -15,7 +15,7 @@ Reward identity: shared resources, group endurance and teamwork. No race, subrac
 |---|---|---|
 | I — Discovered | Examine the manuscript | Record discovery |
 | II — Read | 30 minutes reading or instruction | Retain its lore |
-| III — Understood | Arcana, Investigation or Religion (Intelligence) or Insight (Wisdom) DC 13 | **Scholar of Sacred Abundance:** proficiency in the skill used; fallback: magical creation, resource enchantments, sacred distribution and enchanted containers. |
+| III — Understood | Arcana, Investigation or Religion (Intelligence) or Insight (Wisdom) DC 13 | **Scholar of Sacred Abundance:** proficiency in the skill used (alternate routes pick one of these) (M897, owner-approved planning recommendation 2026-12-12); fallback: magical creation, resource enchantments, sacred distribution and enchanted containers. |
 | IV — Practiced | Meaningfully share a resource, help restore a depleted supply, or show how a limited resource can benefit several companions (or a supervised exercise). No valuable gear or coin need be given up. | **Blessing of Abundance:** learn *Aid* (level 2, action, 30 ft., up to three creatures, +5 current and maximum hit points for 8 hours, no concentration, minimum character level 3, once per long rest; manuscript must be prepared; shared knowledge casting budget). Not temporary hit points; multiple Aids do not stack; no upcasting. |
 | V — Mastered | Voluntarily share help or resources in a meaningful situation, then 30 minutes of reflection or instruction on how it let another creature achieve what it could not alone. | Steward of Abundance feat; benefits below |
 

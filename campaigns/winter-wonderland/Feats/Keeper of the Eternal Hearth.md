@@ -15,7 +15,7 @@ Reward identity: survival, environmental protection and shelter. No race, subrac
 |---|---|---|
 | I — Discovered | Examine the manuscript | Record discovery |
 | II — Read | 30 minutes reading or instruction | Retain its lore |
-| III — Understood | Survival (Wisdom), Nature, Arcana or Religion (Intelligence) DC 13 | **Scholar of Sacred Warmth:** proficiency in the skill used; fallback: thermal enchantments, winter survival and protective hearth magic. |
+| III — Understood | Survival (Wisdom), Nature, Arcana or Religion (Intelligence) DC 13 | **Scholar of Sacred Warmth:** proficiency in the skill used (alternate routes pick one of these) (M897, owner-approved planning recommendation 2026-12-12); fallback: thermal enchantments, winter survival and protective hearth magic. |
 | IV — Practiced | Provide shelter against a meaningful environmental hazard, keep another creature warm, or a supervised exercise in protective thermal principles. | **Hearthkeeper's Shelter:** learn *Sanctuary* (level 1, bonus action, 30 ft., one creature, 1 minute, no concentration, minimum character level 1, once per long rest; manuscript must be prepared; shared knowledge casting budget). Standard rules: attackers make a Wisdom save, the ward ends if the protected creature attacks or casts at an enemy, and it does not stop area effects. |
 | V — Mastered | Give meaningful protection or shelter to another creature, then 30 minutes of reflection or instruction. | Keeper of the Eternal Hearth feat; benefits below |
 

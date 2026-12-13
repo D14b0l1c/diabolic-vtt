@@ -15,7 +15,7 @@ Reward identity: recognizing spirits, mental resilience and protection from spec
 |---|---|---|
 | I — Discovered | Examine the manuscript | Record discovery |
 | II — Read | 30 minutes reading or instruction | Retain its creature knowledge |
-| III — Understood | Religion or Arcana (Intelligence) or Insight (Wisdom) DC 12 | **Scholar of the Veil:** proficiency in the skill used; fallback: spectral creatures, celestial guardians and spiritual manifestations. |
+| III — Understood | Religion or Arcana (Intelligence) or Insight (Wisdom) DC 12 | **Scholar of the Veil:** proficiency in the skill used (alternate routes pick one of these) (M897, owner-approved planning recommendation 2026-12-12); fallback: spectral creatures, celestial guardians and spiritual manifestations. |
 | IV — Practiced | Identify a spiritual manifestation, read a spectral creature's warning signs, help a companion overcome supernatural fear, or an equivalent supervised exercise. | **Vigil of the Veil:** learn *Protection from Evil and Good* (level 1, action, touch, one willing creature, concentration up to 10 minutes, minimum character level 1, once per long rest; manuscript must be prepared; shared knowledge casting budget). Standard rules, including its consumed material component; it works only against the listed creature types, and a spirit's element does not decide its creature type. |
 | V — Mastered | Show how observation and teamwork reduce a spiritual threat, then 30 minutes of reflection or instruction on the difference between fear and supernatural influence. | Warden of the Veil feat; benefits below |
 

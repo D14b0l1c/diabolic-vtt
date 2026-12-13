@@ -15,7 +15,7 @@ Reward identity: magical equipment enhancement and practical enchantment. No rac
 |---|---|---|
 | I — Discovered | Examine the manuscript | Record discovery |
 | II — Read | 30 minutes reading or instruction | Retain its lore |
-| III — Understood | Arcana, Investigation or History DC 13 (Intelligence) | **Scholar of Enchantment:** proficiency in the skill used; fallback: enchanted objects, runic inscriptions, magical craftsmanship and artifact activation. |
+| III — Understood | Arcana, Investigation or History DC 13 (Intelligence) | **Scholar of Enchantment:** proficiency in the skill used (alternate routes pick one of these) (M897, owner-approved planning recommendation 2026-12-12); fallback: enchanted objects, runic inscriptions, magical craftsmanship and artifact activation. |
 | IV — Practiced | Examine an enchanted object or complete a supervised exercise showing how a vessel, its function and its magical energy relate — by observation, interpretation, craft or experiment. | **Runic Infusion:** learn *Magic Weapon* (level 2, bonus action, touch, concentration up to 1 hour, minimum character level 3, once per long rest; manuscript must be prepared; shared knowledge casting budget). A nonmagical weapon (yours or an ally's) gains +1 to attack and damage. It cannot raise an existing magic weapon's bonus, enchant permanently or awaken an unidentified relic. |
 | V — Mastered | Apply an enchantment to an object in practice, investigate a damaged inscription, or explain in a supervised exercise how a vessel's function can be enhanced without destroying its purpose; then 30 minutes of reflection or instruction. | Master of Living Runes feat; benefits below |
 

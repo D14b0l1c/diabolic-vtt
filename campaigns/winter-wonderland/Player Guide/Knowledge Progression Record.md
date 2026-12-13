@@ -20,4 +20,12 @@ Last long rest:
 |---|---|---|---|---|---|
 | | | | | | |
 
-Record each reward once; track per-spell and per-ability uses separately. Reset only at the stated recharge. Record pending level-gated spells. An increase or proficiency that can't be received because of a cap becomes the shared fallback instead; nothing is banked ([[Knowledge Rewards and Balancing]] › Permanent rewards). Track relic mastery separately from manuscript mastery. Retain records even when a manuscript is lost or unprepared.
+Record each reward once; track per-spell and per-ability uses separately. Reset only at the stated recharge. Record pending level-gated spells. An increase or proficiency that can't be received because of a cap becomes the shared fallback instead; nothing is banked ([[Knowledge Rewards and Balancing]] › Permanent rewards). Track relic mastery separately from manuscript mastery, in the relic table below (M897, owner-approved planning recommendation 2026-12-12). Retain records even when a manuscript is lost or unprepared.
+
+| Relic | Relic stage (Discovered / Identified / Understood / Mastered) | Unlock evidence (manuscript stage, demonstration) |
+|---|---|---|
+| Star of Hope | | |
+| Bell of Joy | | |
+| Lantern of Warmth | | |
+| Gift of Generosity | | |
+| Heart of Love | | |

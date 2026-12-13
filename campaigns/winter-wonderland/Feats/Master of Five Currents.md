@@ -15,7 +15,7 @@ Reward identity: elemental protection, team support and advanced magical control
 |---|---|---|
 | I — Discovered | Examine the manuscript | Record discovery |
 | II — Read | 30 minutes reading or instruction | Retain its lore |
-| III — Understood | Arcana, Nature or Religion DC 15 (Intelligence) | **Scholar of Elemental Harmony:** proficiency in the skill used; fallback: elemental interactions, magical resonance and energy transfer. |
+| III — Understood | Arcana, Nature or Religion DC 15 (Intelligence) | **Scholar of Elemental Harmony:** proficiency in the skill used (alternate routes pick one of these) (M897, owner-approved planning recommendation 2026-12-12); fallback: elemental interactions, magical resonance and energy transfer. |
 | IV — Practiced | Investigate an interaction between two or more elemental forces and show how it can be stabilised, redirected or understood; a supervised exercise with [[Eldrivar]] also counts. | **Elemental Sanctuary:** learn *Protection from Energy* (level 3, action, touch, concentration up to 1 hour, minimum character level 5, once per long rest; manuscript must be prepared; shared knowledge casting budget). One willing creature gains resistance to acid, cold, fire, lightning or thunder. |
 | V — Mastered | Restore or stabilise a meaningful interaction of several magical forces, then 30 minutes of reflection explaining how equilibrium differs from suppressing an opposing element. A supervised demonstration is acceptable. | Master of Five Currents feat; benefits below |
 

@@ -14,7 +14,7 @@ Reward type: elemental survival, magical protection and frostcraft. No race, sub
 |---|---|---|
 | I — Discovered | Examine the manuscript | Record discovery |
 | II — Read | 30 minutes reading or instruction | Retain its lore |
-| III — Understood | Nature or Arcana DC 12 (Intelligence) | **Winter Scholar:** proficiency in the skill used; fallback: magical frost, elemental temperature and winter preservation. |
+| III — Understood | Nature or Arcana DC 12 (Intelligence) | **Winter Scholar:** proficiency in the skill used (alternate routes pick one of these) (M897, owner-approved planning recommendation 2026-12-12); fallback: magical frost, elemental temperature and winter preservation. |
 | IV — Practiced | Protect a creature or object from dangerous cold, investigate a thermal enchantment, or complete an equivalent supervised exercise. | **Frost Ward:** learn *Absorb Elements* (level 1, reaction, minimum character level 1, once per long rest; manuscript must be prepared; uses the shared knowledge casting budget; normal spell rules). |
 | V — Mastered | Identify and protect against a meaningful elemental hazard, then 30 minutes of reflection or instruction explaining the difference between suppressing an elemental effect and addressing its source. | Frostbound Keeper feat; benefits below |
 

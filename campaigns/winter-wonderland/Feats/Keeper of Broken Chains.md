@@ -14,7 +14,7 @@ Reward type: magical recovery, protection and resistance to controlling effects.
 |---|---|---|
 | I — Discovered | Examine the manuscript | Record discovery |
 | II — Read | 30 minutes reading or instruction | Retain its lore |
-| III — Understood | Arcana, Investigation or Religion DC 14 (Intelligence) | **Scholar of Magical Bonds:** proficiency in the skill used; fallback: magical bindings, persistent enchantments and magical anchors. |
+| III — Understood | Arcana, Investigation or Religion DC 14 (Intelligence) | **Scholar of Magical Bonds:** proficiency in the skill used (alternate routes pick one of these) (M897, owner-approved planning recommendation 2026-12-12); fallback: magical bindings, persistent enchantments and magical anchors. |
 | IV — Practiced | Investigate a meaningful magical restriction, identify how an enchantment is attached to its subject, help free a creature from a restraint, or complete an equivalent supervised exercise. | **Unbinder's Touch:** learn *Lesser Restoration* (level 2, action, touch, minimum character level 3, once per long rest; manuscript must be prepared; shared knowledge casting budget). It ends one disease or the blinded, deafened, paralyzed or poisoned condition; it does not end restraints, permanent curses or unique campaign enchantments. |
 | V — Mastered | Resolve or investigate a meaningful magical restriction showing the difference between temporary suppression and permanent removal, then 30 minutes of reflection or instruction explaining its origin, anchor and subject. | Keeper of Broken Chains feat; benefits below |
 

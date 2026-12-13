@@ -46,7 +46,7 @@ Each relic maintains its own knowledge progression.
 | Stage | Name | Meaning |
 |---|---|---|
 | 1 | Discovered | Relic recovered; magical abilities remain unknown. |
-| 2 | Identified | Basic power unlocked through research. |
+| 2 | Identified | Basic power unlocked through research: manuscript Stage III, as set in the shared rules below, which take precedence (M897, owner-approved planning recommendation 2026-12-12). |
 | 3 | Understood | Advanced abilities unlocked through its dedicated manuscript. |
 | 4 | Mastered | Full sacred power unlocked through knowledge and demonstrated virtue. |
 
@@ -77,6 +77,7 @@ Established (owner-approved 2026-12-10) for all five relics; full per-relic spec
 | Attack or save modifier | Proficiency bonus + the character's knowledge spellcasting ability (INT, WIS or CHA); a character without one chooses it on gaining such a relic power and keeps it for the whole knowledge system |
 | Ending | Effects needing concentration or a held relic end when that stops; provisions, blessings and instantaneous effects already given keep their own durations |
 | Loss of possession | Personal knowledge and feats remain; relic powers become unavailable |
+| Outside custody | While a relic is outside the heroes' custody, its charges, recharge and once-per-rest limits are frozen; regaining custody resumes them as they were and resets nothing (audit M778) (M897, owner-approved planning recommendation 2026-12-12) |
 | Virtue demonstrations | Meaningful scenes or equivalent supervised exercises; never forced moral choices |
 
 Mastery demonstrations (any class, race or alignment; never a romance, permanent sacrifice or forced moral choice; may happen in exploration, roleplay, combat or a supervised exercise):

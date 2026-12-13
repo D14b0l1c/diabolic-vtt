@@ -81,7 +81,7 @@ Order changes per-hero creature XP by only a few percent; it never changes the a
 
 1. Award each resolved encounter's creature base XP once, including equivalent credit for an environmental resolution; combat followed by restoration earns no duplicate.
 2. At each level-granting accomplishment in the milestone table, award each eligible hero story XP equal to the threshold of that milestone's level minus the hero's current XP, minimum 0, after the encounter rewards tied to it. Example: a Beginner hero finishing the first relic with 250 XP receives 650 story XP, reaching 900 and level 3.
-3. No story XP for accomplishments that grant no level, a retreat from an unresolved encounter or an objective already credited. Excess XP is kept: the threshold is a floor, not a cap, so XP play may advance a hero earlier on a fight-heavy route. A level gained mid-encounter doesn't change the locked encounter. Replacement heroes follow [[Rest, Death and Defeat]]. Nothing beyond level 20.
+3. No story XP for accomplishments that grant no level, a retreat from an unresolved encounter or an objective already credited. Excess XP is kept: the threshold is a floor, not a cap, so XP play may advance a hero earlier on a fight-heavy route. A level gained mid-encounter doesn't change the locked encounter. Replacement heroes follow [[Rest, Death and Defeat]] and start at the minimum XP threshold for the party's level (M897, owner-approved planning recommendation 2026-12-12). Nothing beyond level 20.
 
 ## Adventuring-day workload
 

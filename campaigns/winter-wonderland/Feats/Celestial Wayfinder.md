@@ -14,7 +14,7 @@ Reward type: navigation, exploration and tactical mobility. No race, subrace, cl
 |---|---|---|
 | I — Discovered | Examine the manuscript | Record discovery |
 | II — Read | 30 minutes reading or instruction | Retain its lore |
-| III — Understood | Survival (Wisdom), Investigation or Arcana (Intelligence) DC 13 | **Scholar of Unseen Roads:** proficiency in the skill used; fallback: celestial navigation, magical routes, spatial connections and dimensional geography. |
+| III — Understood | Survival (Wisdom), Investigation or Arcana (Intelligence) DC 13 | **Scholar of Unseen Roads:** proficiency in the skill used (alternate routes pick one of these) (M897, owner-approved planning recommendation 2026-12-12); fallback: celestial navigation, magical routes, spatial connections and dimensional geography. |
 | IV — Practiced | Navigate an unfamiliar place by observed landmarks, interpret an ancient map, identify a meaningful magical connection between places, or complete an equivalent supervised exercise. No spellcasting, equipment or special movement needed. | **Step Between Stars:** learn *Misty Step* (level 2, bonus action, minimum character level 3, once per long rest; manuscript must be prepared; shared knowledge casting budget). Teleporting within Winter Wonderland works; it cannot carry anyone out of the pentacle prison while the binding stands. |
 | V — Mastered | Guide the party through an unfamiliar or magically complicated place, show how destinations and passage restrictions relate, then 30 minutes of reflection or instruction. A supervised route-planning exercise is an acceptable alternative. | Celestial Wayfinder feat; benefits below |
 

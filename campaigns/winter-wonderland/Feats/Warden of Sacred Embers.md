@@ -15,7 +15,7 @@ Reward identity: fire awareness, an elemental attack and environmental defense. 
 |---|---|---|
 | I — Discovered | Examine the manuscript | Record discovery |
 | II — Read | 30 minutes reading or instruction | Retain its creature knowledge |
-| III — Understood | Nature, Arcana or Investigation (Intelligence) or Survival (Wisdom) DC 12 | **Scholar of Sacred Embers:** proficiency in the skill used; fallback: fire creatures, elemental ignition, hearth constructs and unstable flame enchantments. |
+| III — Understood | Nature, Arcana or Investigation (Intelligence) or Survival (Wisdom) DC 12 | **Scholar of Sacred Embers:** proficiency in the skill used (alternate routes pick one of these) (M897, owner-approved planning recommendation 2026-12-12); fallback: fire creatures, elemental ignition, hearth constructs and unstable flame enchantments. |
 | IV — Practiced | Handle a thermal hazard safely, put out a lingering flame, study a fire creature's warning signs, or an equivalent supervised exercise. | **Embercraft:** learn the cantrip *Fire Bolt* (action, 120 ft., ranged spell attack, at will while the manuscript is prepared; does not use the casting budget). Attack bonus = proficiency bonus + your knowledge spellcasting modifier. Damage 1d10 fire at levels 1–4, 2d10 at 5–10, 3d10 at 11–16, 4d10 at 17–20. Standard components; ignites unattended flammable objects. |
 | V — Mastered | Show you understand how fire creatures use ignition, building heat and hazards, then 30 minutes of reflection or instruction on spotting and answering a growing thermal threat. | Warden of Sacred Embers feat; benefits below |
 

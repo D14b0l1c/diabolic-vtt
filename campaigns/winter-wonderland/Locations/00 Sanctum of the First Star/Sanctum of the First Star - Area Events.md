@@ -98,5 +98,5 @@ status: established (owner-approved planning recommendation 2026-12-12)
 *Departure and epilogue · Chapter VIII · Once per hero*
 **Trigger:** every requirement of the Rite of Returning Stars is met, including banishing Nicholas first if that ending was chosen.
 **Read-aloud:** Eldrivar watches the restored connections light the chamber. "When I brought you here, I could not promise that I would find a way to return you. You found that way yourselves."
-**Play:** each hero chooses: go home, stay, delay, or travel by another valid connection. The Rite takes 10 minutes to prepare, with no roll for a valid destination. Record each choice, and CAMPAIGN_RESOLVED when the conclusion requirements are met.
+**Play:** each hero chooses: go home, stay, delay, or travel by another valid connection. A delay is recorded as that player's choice; the hero may leave later through another ten-minute activation while the network remains operational (M897, owner-approved planning recommendation 2026-12-12). The Rite takes 10 minutes to prepare, with no roll for a valid destination. Record each choice, and CAMPAIGN_RESOLVED when the conclusion requirements are met.
 **Limits:** no unanimous departure, five stabilized leystones, new ashes, relic destruction or return of Eldrivar's original reserves required.
