@@ -11,6 +11,8 @@ author: Nicholas and Morvanna
 ---
 # The Testament of the Five Virtues
 
+![[The Testament of the Five Virtues.png|400]]
+
 > Ancient Manuscript 04 of the [[Archives of Eternal Winter]]. Established text (LR37).
 
 Reading reward: [[Bearer of the Sacred Virtues]] (see [[Manuscript Mastery]]).

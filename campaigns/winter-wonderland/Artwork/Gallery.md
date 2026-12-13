@@ -167,3 +167,6 @@ Campaign art for Winter Wonderland. See [[Art Direction]] for the style rules.
 
 ### Before the First Christmas
 ![[Before the First Christmas.png|400]]
+
+### The Testament of the Five Virtues
+![[The Testament of the Five Virtues.png|400]]
