@@ -1,20 +1,11 @@
 # Artwork gallery
 
-Campaign art for Winter Wonderland. See [[Art Direction]] for the style rules.
+Campaign art for Winter Wonderland. See [[Art Direction]] for the style rules. Everything above the **DM only** section is safe to show players; the DM-only images reveal the hidden antagonists and the corrupted relics.
 
 ## General
 
 ### Bell hall concept
 ![[Bell hall concept.png|400]]
-
-### Boss comparison
-![[Boss comparison.png|400]]
-
-### Cursed Santa
-![[Cursed Santa.png|400]] ![[Cursed Santa - Token.png|160]]
-
-### DM relic comparison
-![[DM relic comparison.png|400]]
 
 ### Head Elf full body
 ![[Head Elf full body.png|400]]
@@ -34,9 +25,6 @@ Campaign art for Winter Wonderland. See [[Art Direction]] for the style rules.
 ### Library concept
 ![[Library concept.png|400]]
 
-### Morvanna
-![[Morvanna.png|400]] ![[Morvanna - Token.png|160]]
-
 ### Village overview alternate
 ![[Village overview alternate.png|400]]
 
@@ -51,29 +39,14 @@ Campaign art for Winter Wonderland. See [[Art Direction]] for the style rules.
 ### Bell of Joy
 ![[Bell of Joy.png|400]]
 
-### Bell of Sorrow
-![[Bell of Sorrow.png|400]]
-
-### Chains of Greed
-![[Chains of Greed.png|400]]
-
 ### Gift of Generosity
 ![[Gift of Generosity.png|400]]
-
-### Heart of Hatred
-![[Heart of Hatred.png|400]]
 
 ### Heart of Love
 ![[Heart of Love.png|400]]
 
 ### Lantern of Warmth
 ![[Lantern of Warmth.png|400]]
-
-### Lantern of Wrath
-![[Lantern of Wrath.png|400]]
-
-### Star of Despair
-![[Star of Despair.png|400]]
 
 ### Star of Hope
 ![[Star of Hope.png|400]]
@@ -179,3 +152,96 @@ Campaign art for Winter Wonderland. See [[Art Direction]] for the style rules.
 
 ### The Forgotten Kingdoms of Winter
 ![[The Forgotten Kingdoms of Winter.png|400]]
+
+## Monster tokens
+
+### Astravex, the Hope Eater
+![[Astravex, the Hope Eater - Token.png|160]]
+
+### Fallen Star Sentinel
+![[Fallen Star Sentinel - Token.png|160]]
+
+### Hollow Spirit
+![[Hollow Spirit - Token.png|160]]
+
+### Wraith of Despair
+![[Wraith of Despair - Token.png|160]]
+
+### Frostwind Specter
+![[Frostwind Specter - Token.png|160]]
+
+### Screaming Caroller
+![[Screaming Caroller - Token.png|160]]
+
+### Vaeloria, the Silent Song
+![[Vaeloria, the Silent Song - Token.png|160]]
+
+### Weeping Harpy
+![[Weeping Harpy - Token.png|160]]
+
+### Ember Imp
+![[Ember Imp - Token.png|160]]
+
+### Ignarok, the Black Hearth
+![[Ignarok, the Black Hearth - Token.png|160]]
+
+### Molten Toy Soldier
+![[Molten Toy Soldier - Token.png|160]]
+
+### Wrath Elemental
+![[Wrath Elemental - Token.png|160]]
+
+### Avarice Golem
+![[Avarice Golem - Token.png|160]]
+
+### Corrupted Nutcracker
+![[Corrupted Nutcracker - Token.png|160]]
+
+### Gift Mimic
+![[Gift Mimic - Token.png|160]]
+
+### Gildrath, the Hoarder
+![[Gildrath, the Hoarder - Token.png|160]]
+
+### Crysalith, the Heartless
+![[Crysalith, the Heartless - Token.png|160]]
+
+### Frostbound Nymph
+![[Frostbound Nymph - Token.png|160]]
+
+### Frozen Heart Elemental
+![[Frozen Heart Elemental - Token.png|160]]
+
+### Ice Revenant
+![[Ice Revenant - Token.png|160]]
+
+## DM only (spoilers)
+
+Do not show these to players before the matching reveal (Morvanna, the Forsaken Claus and the corrupted weapons).
+
+### Boss comparison
+![[Boss comparison.png|400]]
+
+### Cursed Santa
+![[Cursed Santa.png|400]] ![[Cursed Santa - Token.png|160]]
+
+### DM relic comparison
+![[DM relic comparison.png|400]]
+
+### Morvanna
+![[Morvanna.png|400]] ![[Morvanna - Token.png|160]]
+
+### Bell of Sorrow
+![[Bell of Sorrow.png|400]]
+
+### Chains of Greed
+![[Chains of Greed.png|400]]
+
+### Heart of Hatred
+![[Heart of Hatred.png|400]]
+
+### Lantern of Wrath
+![[Lantern of Wrath.png|400]]
+
+### Star of Despair
+![[Star of Despair.png|400]]

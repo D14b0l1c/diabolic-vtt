@@ -4,7 +4,7 @@ type: location-resource
 ---
 # Frozen Heart Elemental
 
-![[Frozen Heart Elemental.png|220]]
+![[Frozen Heart Elemental.png|220]] ![[Frozen Heart Elemental - Token.png|100]]
 
 ![[Frozen Heart Elemental]]
 

@@ -66,7 +66,7 @@ Established (owner-approved 2026-12-10), decisions A01–A22. Three kinds of cha
 | Property | Standard |
 |---|---|
 | Shape and frame | Round, ornate frosted antique silver with a thin polished silver inner ring, frost crystals and ice; the same frame on every Christmas token |
-| Ornaments | Crystalline snowflake at 12 o'clock; frosted evergreen branches at 3 and 9; a small antique-gold bell among holly and red berries at 6 (decorative, not the Bell of Joy); restrained so the character stays the focus |
+| Ornaments | Crystalline snowflake at 12 o'clock; frosted evergreen branches at 3 and 9; a pair of small antique-gold bells among holly and red berries at 6 (decorative, not the Bell of Joy; corrected 2026-12-12 to match every made token); restrained so the character stays the focus |
 | Accents | Silver, ice blue, evergreen, muted gold |
 | Proportions | Token about 94% of the canvas width (about 3% transparent margin each side); frame 5–7% of the diameter; portrait area 86–90%; character fills 75–85% of it; nothing extends past the circle |
 | Portrait | Head and shoulders by default, front or slight three-quarter view, eye level, centered, face clear; villains head and upper torso; constructs head and upper chassis; winged creatures show wing detail; elementals their central form; mimics the whole object if needed; weapons only when they identify the character; never top-down |

@@ -4,7 +4,7 @@ type: location-resource
 ---
 # Gildrath, the Hoarder
 
-![[Gildrath, the Hoarder.png|220]]
+![[Gildrath, the Hoarder.png|220]] ![[Gildrath, the Hoarder - Token.png|100]]
 
 ![[Gildrath, the Hoarder]]
 
