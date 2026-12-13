@@ -18,6 +18,7 @@ audience: dm
 **DM only.** Monster stats, secrets and DM notes live here.
 
 ## Start here
+- [[Halloween Campaign DM Walkthrough]] — **start here to run the adventure**: complete step-by-step entrance, twenty lairs, reunion and finale in one DM-only guide.
 - [[First-Time Dungeon Master Guide]] — beginner DM preparation and session walkthrough.
 - [[Player's Guide]] — player-facing rules; distribute this document only, not the repository.
 - [[Dungeon Master's Guide]] — private DM runbook, secrets and reference library.
