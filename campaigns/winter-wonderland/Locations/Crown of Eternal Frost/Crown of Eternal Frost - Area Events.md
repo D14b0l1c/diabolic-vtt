@@ -37,6 +37,8 @@ Each elemental chamber may be one room or several; information-only events need 
 *Entrance courtyard · Ancient wards · Once*
 **Trigger:** heroes reach the entrance courtyard.
 **Read-aloud:** Monumental pillars ring a courtyard of frozen stone. Old silver inscriptions run under black ice toward enormous ceremonial doors. A spectral protector stands motionless by the entrance, guarding a palace long lost from the histories of the world above.
+
+![[Crown of Eternal Frost - Entrance.png|500]]
 **Play:** release the entrance ward from its instructions: 5 minutes and DC 12 Intelligence (Arcana or Investigation); on a failure, 5 more minutes following the revealed sequence guarantees it; or a deliberate 10-minute check-free procedure. Optional courtyard fight: Fallen Star Sentinels shown as spectral ward keepers, one for 3–4 heroes, two for 5, stats unchanged.
 **Record:** CROWN_ENTRANCE_WARD_RELEASED and any encounter record. **Limits:** no lethal win or relic needed; any fight has a real way to avoid or retreat; no guardian-scale enemy, reinforcements or repeat encounter.
 

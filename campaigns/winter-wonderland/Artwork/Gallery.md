@@ -258,3 +258,6 @@ Show each only when its scene happens.
 
 ### The Awakening
 ![[The Awakening.png|400]]
+
+### Crown of Eternal Frost - Entrance
+![[Crown of Eternal Frost - Entrance.png|400]]
