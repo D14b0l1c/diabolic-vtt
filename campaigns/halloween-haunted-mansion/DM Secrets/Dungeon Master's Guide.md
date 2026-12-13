@@ -17,6 +17,8 @@ tags:
 
 Halloween Haunted Mansion is a 2014 D&D 5e horror adventure in which the party must escape a supernatural mansion by collecting five distinct bottled Evil Essences, summoning its master at midnight and defeating him before dawn. The intended experience is survival, teamwork, investigation and meaningful risk under time pressure. The DM is a referee and narrator, not an adversary to the players.
 
+To run the adventure at the table, open [[Halloween Campaign DM Walkthrough]] — the full inline entrance, all twenty numbered lairs, reunion procedure, final encounter and endings. This Dungeon Master's Guide remains the rules reference.
+
 New to running D&D? Read [[First-Time Dungeon Master Guide]] before preparing the session.
 Use [[DM Dice and Checks]] for the dice reference from entrance through final combat.
 
