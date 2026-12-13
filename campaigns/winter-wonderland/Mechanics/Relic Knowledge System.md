@@ -1,5 +1,7 @@
 # Relic Knowledge System
 
+> **Design history.** This early proposal is superseded; the current relic stages, powers, charges and limits are in [[Relic Knowledge and Mastery]] › Shared sacred relic rules and each relic's own note.
+
 > Established: the party can use Santa's relics but must learn their powers first. The stages, abilities and manuscript titles are proposed homebrew, not yet balanced.
 
 The relics are more than quest items. The heroes can wield them throughout the campaign once they discover how to unlock them. This makes the finale personal: the party later faces the same powers they learned to use.

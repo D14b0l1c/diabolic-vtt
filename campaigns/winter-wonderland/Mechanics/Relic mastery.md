@@ -1,5 +1,7 @@
 # Relic mastery
 
+> **Design history.** This early proposal is superseded; the current relic stages, powers, charges and limits are in [[Relic Knowledge and Mastery]] › Shared sacred relic rules and each relic's own note.
+
 Established: party can use items but must learn them first. Proposed stages: discovered, identified, understood, mastered. Learn through manuscripts, inscriptions, experimentation and Head Elf. Mastery independent of character level.
 
 | Relic | Basic | Advanced | Mastered |

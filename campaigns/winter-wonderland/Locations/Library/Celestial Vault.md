@@ -120,7 +120,7 @@ The southern exit stays open; the seal does not close behind the party. Astravex
 
 ### Failure
 
-Retreat leaves the encounter unresolved and revisitable. A failed purification is covered by the guaranteed second action. Heroes at 0 HP use normal death saves and healing. A total party death uses the campaign-wide defeat and recovery rules (still to write). No hidden instant death, forced sacrifice or permanent loss of resources.
+Retreat leaves the encounter unresolved and revisitable. A failed purification is covered by the guaranteed second action. Heroes at 0 HP use normal death saves and healing. A total party death uses the campaign-wide defeat and recovery rules in [[Rest, Death and Defeat]]. No hidden instant death, forced sacrifice or permanent loss of resources.
 
 ## Star of Hope recovery
 

@@ -80,4 +80,4 @@ This will establish the Head Elf's identity, his apprenticeship under Santa and 
 
 New proposed mechanics and lore: Joint authorship by Santa and Morvanna, relic creation materials, virtue demonstrations, and four-stage relic mastery. These remain subject to balancing and approval.
 
-Individual manuscript covers are still pending.
+Its manuscript cover is in `Artwork/Manuscript covers/`.
