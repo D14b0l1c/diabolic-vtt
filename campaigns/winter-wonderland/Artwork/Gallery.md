@@ -255,3 +255,6 @@ Show each only when its scene happens.
 
 ### The Rite
 ![[The Rite.png|400]]
+
+### The Awakening
+![[The Awakening.png|400]]
