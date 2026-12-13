@@ -116,7 +116,7 @@ Every location gets its own name, battle map, environmental traits, and unique e
 | Asset | Status |
 |---|---|
 | Head Elf — full body, portrait, summoning scene | Generated and approved |
-| Morvanna | Generated and approved (add a matching title frame) |
+| Morvanna | Done: 1024 × 1024 name-plate card ("Morvanna / The Mother of Winter") in the same frosted frame as the Cursed Santa card, embedded in her character note, stat block, the Crown main note and the Gallery with her token (checked 2026-12-12) |
 | Cursed Santa | Name-plate card ("Cursed Santa / The Forsaken Claus") replaced 2026-12-10 by a new card generated in campaign planning in reply to the owner's own prompt; round token TOK-001 is the master token frame |
 | Five sacred relics | Second design set selected |
 | Five corrupted weapons | Second design set selected |
