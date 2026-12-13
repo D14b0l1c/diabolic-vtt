@@ -107,6 +107,7 @@ Characters, monsters, weapons, relics, locations, and encounters all get campaig
 |---|---|
 | Eldrivar (Head Elf) | The First Keeper of Christmas |
 | Morvanna | The Mother of Winter |
+| Solstice | Eldrivar's Celestial Owl |
 | Cursed Santa | The Forsaken Claus |
 
 Every location gets its own name, battle map, environmental traits, and unique encounter mechanics.
@@ -117,6 +118,7 @@ Every location gets its own name, battle map, environmental traits, and unique e
 |---|---|
 | Head Elf — full body, portrait, summoning scene | Generated and approved |
 | Morvanna | Done: 1024 × 1024 name-plate card ("Morvanna / The Mother of Winter") in the same frosted frame as the Cursed Santa card, embedded in her character note, stat block, the Crown main note and the Gallery with her token (checked 2026-12-12) |
+| Solstice | Done: 1024 × 1024 name-plate card ("Solstice / Eldrivar's Celestial Owl") in the same frosted frame as Eldrivar's card, matching the token (white snowy owl, pale-blue eyes, golden star on the breast, celestial gold, twilight blue); embedded with the token in the character note, the Sanctum NPC note and the Gallery (2026-12-12) |
 | Cursed Santa | Name-plate card ("Cursed Santa / The Forsaken Claus") replaced 2026-12-10 by a new card generated in campaign planning in reply to the owner's own prompt; round token TOK-001 is the master token frame |
 | Five sacred relics | Second design set selected |
 | Five corrupted weapons | Second design set selected |
@@ -190,3 +192,4 @@ Every art request, so nothing is asked for twice. Check this table, the asset st
 | R7 Frostbound Nymph token, master frame | 2026-12-12 | made: master frame, cyan gems, same nymph, checked at 128 px | `Artwork/Tokens/Water/Frostbound Nymph - Token.png` |
 | R7 Frozen Heart Elemental token, master frame | 2026-12-12 | made: master frame, cyan gems, same elemental, checked at 128 px | `Artwork/Tokens/Water/Frozen Heart Elemental - Token.png` |
 | R7 Ice Revenant token, master frame | 2026-12-12 | made: master frame, cyan gems, same revenant, checked at 128 px (one failed generation retried) | `Artwork/Tokens/Water/Ice Revenant - Token.png` |
+| Solstice portrait card (owner item) | 2026-12-12 | made once and checked against the token and the Sanctum read-aloud | `Artwork/Solstice.png` |

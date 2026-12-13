@@ -5,7 +5,7 @@ status: established (owner-approved planning recommendation 2026-12-12, LR17)
 ---
 # Solstice
 
-![[Solstice - Token.png|100]]
+![[Solstice.png|400]] ![[Solstice - Token.png|160]]
 
 **DM only.** Eldrivar's celestial owl companion and familiar. Play rules and limits: [[Solstice - NPC]] and [[Eldrivar Assistance and Trust]]; nothing here changes them.
 
