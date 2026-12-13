@@ -127,5 +127,5 @@ Every location gets its own name, battle map, environmental traits, and unique e
 | 30 book covers | Pending |
 | Campaign cover | Village overview alternate, approved as the campaign's cover in the main README |
 | Cinematic illustrations | Pending |
-| Tokens (24) | Standard established 2026-12-10 (see Token standard); 23 of 24 made. Missing, in order (2026-12-12): Water (Crysalith, the Heartless) |
+| Tokens (24) | Standard established 2026-12-10 (see Token standard); 24 of 24 made (2026-12-12) |
 
