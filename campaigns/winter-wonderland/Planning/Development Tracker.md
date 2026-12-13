@@ -175,17 +175,17 @@ Owner-approved planning recommendation 2026-12-12: the complete, ordered list of
 | # | Work package | Status | Gate |
 |---|---|---|---|
 | 01 | Manuscript covers 07–30, one at a time in Library Catalog order (restricted covers must not reveal protected contents) | In progress (6 of 30 made) | Individual artwork acceptance |
-| 02 | M902 Claus burst review and M752 | Results ready | Mechanical findings |
+| 02 | M902 Claus burst review and M752 | Done: Calculated, M752 closed with no change | Mechanical findings |
 | 03 | M901 tactical coverage (footprints, signature activation, countermeasures, control effects, delayed hazards, boss objective exceptions, manuscript benefits, the six Claus routes, relic custody, retreat, defeat, rewards) | Pending | Mechanical findings |
-| 04 | M903 recovery-policy sensitivity | In progress | Mechanical findings |
+| 04 | M903 recovery-policy sensitivity | Calculated, decision pending | Mechanical findings |
 | 05 | M780–M782 validation of the 30 manuscript rewards and shared limits (levels 1, 5, 11, 17; with and without knowledge) | Pending | Mechanical findings |
 | 06 | M801–M803 environmental and map dependencies | Pending | Design acceptance |
 | 07 | M897 findings (F017 and any new) and targeted corrections | Pending | Owner |
 | 08 | Final mechanical regression | Pending | Findings only |
 | 09 | M898 / M850 mechanical freeze and Monsters closure (with F011 closure) | Blocked | Owner |
-| 10 | Independent artwork review findings and corrections (regenerate only assets with a specific finding) | In progress | Owner |
+| 10 | Independent artwork review findings and corrections (regenerate only assets with a specific finding) | Decided (R1–R16 in [[Art Direction]]); text fixes done; image corrections in progress | Owner |
 | 11 | CV01–CV25 campaign-wide consistency validation | Pending | Group closure (owner) |
-| 12 | Final cinematic illustration inventory (21 candidate scenes CIN-01 to CIN-21, reconciled with the Gallery and the review first) | Undecided | Owner |
+| 12 | Final cinematic illustration inventory (21 candidate scenes CIN-01 to CIN-21, reconciled with the Gallery and the review first) | First 13 decided (A01–A13 in [[Art Direction]]); rest undecided | Owner |
 | 13 | Remaining cinematic illustrations | Pending | Individual acceptance |
 | 14 | Optional art decision: uncorrupted Nicholas portrait and generic elf token | Pending | Owner |
 | 15 | Shared map standard and specifications | Pending | Owner |

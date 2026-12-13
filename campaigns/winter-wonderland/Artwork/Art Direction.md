@@ -129,6 +129,29 @@ Every location gets its own name, battle map, environmental traits, and unique e
 | Cinematic illustrations | Pending |
 | Tokens (24) | Standard established 2026-12-10 (see Token standard); 24 of 24 made (2026-12-12) |
 
+## Art review decisions (2026-12-12)
+
+Owner-approved planning recommendation 2026-12-12, after an independent review of all 77 images. Regenerate only what is listed; keep every original that is not replaced.
+
+| # | Decision |
+|---|---|
+| R1 | Regenerate the campaign cover (Village overview alternate) as an unlabeled night aerial that follows the labeled village map (LR32: Bells upper right, Hearth lower right, Workshop lower left, Barn upper left). Keep the labeled map. |
+| R2 | Regenerate The Codex of the Five Realms cover with the canon pentacle: Spirit top, Air upper right, Fire lower right, Earth lower left, Water upper left, each gem in its element's identity. |
+| R3 | Regenerate The Testament of the Five Virtues cover with canon relic positions and the approved relic designs, using the corrected Heart of Love (after R4). |
+| R4 | The sacred Heart of Love is clear glacial-cyan crystal with no red; the Heart of Hatred stays dark crimson. Same heart silhouette, told apart by colour, light, texture and fractures. Update the DM relic comparison. |
+| R5 | Eldrivar canon: no glasses, green and ivory robes, stern, wise and dignified; no crimson cloak (it overlaps with Nicholas). Keep the full body and summoning images; regenerate his portrait, token and The Chronicles of the First Keeper cover. |
+| R6 | Regenerate the Workshop concept in the Earth/Greed language: tarnished gold, emerald-black corruption, chains, corrupted machinery, hoarded wealth; ordinary forge light only, no red corruption. |
+| R7 | Regenerate the four Earth and four Water tokens in the master (Cursed Santa) token frame, keeping each creature, its pose where practical and its element colours; Water frame gems are cyan. Check each at 128 px. |
+| R8 | Regenerate Astravex's card and token as an original fallen celestial: visible face, cracked celestial armour, broken star wings, fractured radiance; no empty hood or spiked crown. Fallen Star Sentinel shares the design language without becoming a small Astravex, and is regenerated only if it shares the problem silhouette or contradicts its description. |
+| R11 | Add a corrupted House concept (black-red hearth, scorched floors, corrupted embers, heavy shadow) as a second image of the same room; keep the original. |
+| R12 | Regenerate the Cursed Santa token (his hat, not a crown; the dark, cracked Heart of Hatred) and the Morvanna token (crown of twisted branches and black ice, not gold), in the master frame. |
+| R14 | Regenerate the Weeping Harpy token only: hooked talons, pronounced feathers, predatory stance, a clearly avian silhouette. Keep Vaeloria's token. |
+| R16 | The Forsaken Claus leads his name plate, with Cursed Santa as the secondary name. Internal identifiers and mechanics references stay unchanged. |
+
+New art, in this order (A01–A13): The Rite; The Awakening; Crown of Eternal Frost entrance, interior and inner chamber; Sanctum of the First Star concept and battle map; Starlit Reindeer Barn; Winter Wonderland Restored; Nicholas Restored token (master frame); The Departure; The Village Boundary; First Sight of Winter Wonderland. Ritual, inner-chamber and Chapter VIII images stay DM-only until their scene. Art must not add mechanics, ritual components or revelations.
+
+Order: the corrections (R1, R2, R4, R3, R5, R6, R7, R8, R11, R12, R14, R16), then A01–A13, then covers 8–25, then the restricted covers 26–30 as non-revealing symbolic compositions.
+
 ## Request ledger
 
 Every art request, so nothing is asked for twice. Check this table, the asset status above and the `Artwork/` folders before asking for any image.
