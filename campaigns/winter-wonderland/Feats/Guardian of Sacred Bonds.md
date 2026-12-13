@@ -15,7 +15,7 @@ Reward identity: healing, recovery and compassion. No race, subrace, class, back
 |---|---|---|
 | I — Discovered | Examine the manuscript | Record discovery |
 | II — Read | 30 minutes reading or instruction | Retain its lore |
-| III — Understood | Medicine, Animal Handling or Insight (Wisdom) or Religion (Intelligence) DC 13 | **Scholar of Living Bonds:** proficiency in the skill used; fallback: restorative enchantments, magical healing, protective bonds and the care of afflicted creatures. |
+| III — Understood | Medicine, Animal Handling or Insight (Wisdom) or Religion (Intelligence) DC 13 | **Scholar of Living Bonds:** proficiency in the skill used (alternate routes pick one of these) (M897, owner-approved planning recommendation 2026-12-12); fallback: restorative enchantments, magical healing, protective bonds and the care of afflicted creatures. |
 | IV — Practiced | Meaningfully care for an injured creature, help an afflicted companion recover, tend an endangered animal, or an equivalent supervised exercise. No healing spell or medical skill needed. | **Waters of Renewal:** learn *Prayer of Healing* (level 2, 10-minute casting with concentration while casting, 30 ft., up to six creatures you can see, each regains 2d8 + your knowledge spellcasting modifier hit points, minimum character level 3, once per long rest; manuscript must be prepared; shared knowledge casting budget). No effect on undead or constructs; does not grant a short rest. |
 | V — Mastered | Show Love through meaningful compassion, protection or care for another creature, then 30 minutes of reflection or instruction on the bond behind it. No sacrifice, romance or particular feeling is required. | Guardian of Sacred Bonds feat; benefits below |
 

@@ -180,7 +180,7 @@ Owner-approved planning recommendation 2026-12-12: the complete, ordered list of
 | 04 | M903 recovery-policy sensitivity | Done: Calculated, accepted and closed 2026-12-12 with no mechanical change; precautionary level 1 sentence added to the DM Guide | Mechanical findings |
 | 05 | M780–M782 validation of the 30 manuscript rewards and shared limits (levels 1, 5, 11, 17; with and without knowledge) | Calculated 2026-12-12 (analytic, findings only): 233 of 240 cells In band, 7 Strong, no Over; ten findings for M897; playtest still needed | Mechanical findings |
 | 06 | M801–M803 environmental and map dependencies | Pending | Design acceptance |
-| 07 | M897 findings (F017 and any new) and targeted corrections | Pending | Owner |
+| 07 | M897 findings (F017 and any new) and targeted corrections | In progress: part 1 (M901b findings) and part 2 (M780–M782 findings) decided and applied 2026-12-12; F017 waits for M901a | Owner |
 | 08 | Final mechanical regression | Pending | Findings only |
 | 09 | M898 / M850 mechanical freeze and Monsters closure (with F011 closure) | Blocked | Owner |
 | 10 | Independent artwork review findings and corrections (regenerate only assets with a specific finding) | Decided (R1–R16 in [[Art Direction]]); text fixes and all image corrections R1–R16 done 2026-12-12; awaiting the reviewer's recheck | Owner |

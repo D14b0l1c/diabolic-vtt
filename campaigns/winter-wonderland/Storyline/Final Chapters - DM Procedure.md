@@ -120,7 +120,7 @@ Then [[The Awakening]] exactly as written: the relics rise in golden light; Eldr
 
 Each corrupted weapon is the same object in a new state, never a new item: Star of Hope / Star of Despair (Aura of Lost Hope), Bell of Joy / Bell of Sorrow (Howling Blizzard), Lantern of Warmth / Lantern of Wrath (Flames of the Black Hearth), Gift of Generosity / Chains of Greed (Chains of Avarice), Heart of Love / Heart of Hatred (Frozen Heart).
 
-**Relic states:** Recovered (with the party), Ritual-positioned, Corrupted-empowered, Corrupted-suppressed, Purified-secured (restored but held at its point), Dormant-corrupted (Santa killed or contained, weapon unpurified), Restored, Foundation-bound (assigned to village infrastructure), Entrusted (lawfully given to a bearer), Sealed (safely isolated). Campaign records, not app work.
+**Relic states:** Recovered (with the party), Ritual-positioned, Corrupted-empowered, Corrupted-suppressed, Purified-secured (restored but held at its point), Dormant-corrupted (Santa killed or contained, weapon unpurified), Restored, Foundation-bound (assigned to village infrastructure), Entrusted (lawfully given to a bearer), Sealed (safely isolated), Held Pending Custody (kept at its pentacle point after the fight until custody is decided; see Relic custody), Village Custody (returned to the village's keepers, the default) (M897, owner-approved planning recommendation 2026-12-12). Campaign records, not app work.
 
 **Charges** stay with the object throughout: a Heart of Love placed with 2 of 4 charges still has 2 while corrupted, suppressed, purified and restored. Santa's signatures have their own once-per-encounter uses and never touch the relic's counter. **Knowledge** all survives: discoveries, reading, practice, mastery, feats, ability increases, unspent knowledge uses; only activations that need the physical relic are unavailable. The heroes lose the relics, never what they learned. Purified relics stay secured at their points until the fight resolves (M615–M616); the heroes can't use a corrupted weapon as if it were the relic.
 
@@ -134,7 +134,7 @@ MON-21 governs every number. **Start state:** HP at locked maximum, Phase I, all
 
 **Four kinds of action stay separate (P13–P14):** ordinary combat (HP), a signature counter (ends one effect), a suppression (pauses one weapon), a purification (permanently restores one virtue). Countering Aura of Lost Hope doesn't purify Spirit; cancelling Black Hearth doesn't restore the Lantern.
 
-**Resolution priority:** lethal damage to 0 HP is the kill ending; an eligible nonlethal attack to 0 HP is containment; purification loss to 0 before the fifth point is containment with purification still possible; the fifth point suspends his hostility; both redemption actions are the cleanse ending; meeting the environmental containment conditions is containment. Record what actually happened; never relabel a deliberate kill as redemption.
+**Resolution priority:** lethal damage to 0 HP is the kill ending; an eligible nonlethal attack to 0 HP is containment; purification loss to 0 before the fifth point is containment with purification still possible (record SANTA_CONTAINED, containment type held; the banishment route is open) (M897, owner-approved planning recommendation 2026-12-12); the fifth point suspends his hostility; both redemption actions are the cleanse ending; meeting the environmental containment conditions is containment. Record what actually happened; never relabel a deliberate kill as redemption.
 
 ## Eldrivar and Solstice in the finale
 
@@ -158,7 +158,7 @@ Hostility ends; pending signatures cancel; restrictions end; confiscated equipme
 
 **Read-aloud.** Nicholas falls beneath the ancient pentacle. The corrupted weapons stop; the chains around his arms go still. Eldrivar approaches slowly and for a long moment says nothing. "We brought him home." He lowers his head. "I had hoped that would be enough." Acknowledge the cost without condemning the players: they ended the threat and lost Nicholas.
 
-**Aftermath:** lay his remains to rest with respect; restore or neutralize the dormant weapons; restore elemental balance; break the binding; decide relic custody; complete the return. No new resurrection power; ordinary resurrection attempts follow the rules and need separate rulings on his unresolved supernatural state. **Epilogue.** The bells return to Winter Wonderland, not for a homecoming but in remembrance. The workshops reopen, the hearths warm their homes, the reindeer return to their shelters. Eldrivar stands under the restored star. "Christmas was never sustained by Nicholas alone." He looks toward the five landmarks. "Perhaps now it is our responsibility to remember what he taught us." Bittersweet, not a failure.
+**Aftermath:** lay his remains to rest with respect; purify the dormant weapons (Chapter VIII Stage II; purification is the only resolution for them after a kill) (M897, owner-approved planning recommendation 2026-12-12); restore elemental balance; break the binding; decide relic custody; complete the return. No new resurrection power; ordinary resurrection attempts follow the rules and need separate rulings on his unresolved supernatural state. **Epilogue.** The bells return to Winter Wonderland, not for a homecoming but in remembrance. The workshops reopen, the hearths warm their homes, the reindeer return to their shelters. Eldrivar stands under the restored star. "Christmas was never sustained by Nicholas alone." He looks toward the five landmarks. "Perhaps now it is our responsibility to remember what he taught us." Bittersweet, not a failure.
 
 ### B, The Christmas Restored (cleanse)
 
@@ -174,7 +174,7 @@ Use the M623–M624 containment conditions. Containment ends the fight but sends
 
 **Read-aloud.** The pentacle closes around him; his chains fall silent and the remaining weapons stop. Eldrivar watches the boundary steady. "We have stopped him." He studies the remaining darkness. "But we have not freed him."
 
-**After containment the party chooses:** finish purification (becomes the cleanse ending), keep him contained while restoring the binding (prepares banishment), do nothing (the campaign stays unresolved), or kill him (the kill ending if legally resolved). Using nonlethal force doesn't commit them to banishment.
+**After containment the party chooses:** finish purification (becomes the cleanse ending), keep him contained while restoring the binding (prepares banishment), do nothing (the campaign stays unresolved), but not kill him: once he is contained or suspended by the pentacle he can't be attacked, damaged or deliberately released, so the only remaining resolutions are cleansing or lawful banishment, with relic states following the containment and custody rules (M897, owner-approved planning recommendation 2026-12-12). Using nonlethal force doesn't commit them to banishment.
 
 **Destination:** not the forbidden realm that corrupted him, but a separate prepared sanctuary realm suited to magical isolation, reachable through the restored realm travel and never promised as a cure; its name and details stay open for a future adventure. **Requirements:** valid containment, binding removed, the five forces rebalanced, hostile resonance neutralized, a suitable destination identified, ritual architecture restored, the heroes' authorization; powered by the restored network, not Eldrivar; no new ashes (the originals were used for retrieval). **Procedure:** ten uninterrupted minutes once components and destination are ready; he stays suspended; no final success roll; can be aborted before final activation. On activation he goes to the destination, his presence and the containment end, the village stays free, relic custody follows Chapter VIII, and redemption stays possible.
 
@@ -198,13 +198,13 @@ The separate ritual that frees the village. It can't start while Santa is an act
 
 ## Relic custody
 
-Three separate things: **recovery** (the heroes found it), **mastery** (someone learned to use it) and **final custody** (who keeps the object). A hero can keep mastery without the object. The relics belonged to Winter Wonderland before the heroes came, so the **default** returns them to the village (the five landmarks or a safeguarded repository linked to them, under their caretakers), decided through the ending's story rather than as confiscation.
+Three separate things: **recovery** (the heroes found it), **mastery** (someone learned to use it) and **final custody** (who keeps the object). A hero can keep mastery without the object. The relics belonged to Winter Wonderland before the heroes came, so the **default** returns them to the village (the five landmarks or a safeguarded repository linked to them, under their caretakers), decided through the ending's story rather than as confiscation. **Until custody is decided** every relic is Held Pending Custody: it stays at its pentacle point, can be used only to complete Chapter VIII and doesn't recharge; the default outcome is Village Custody. After a kill, the only resolution for a dormant weapon is purification, so the kill route never seals a vessel (M897, owner-approved planning recommendation 2026-12-12).
 
 | | Kill | Cleanse | Banish |
 |---|---|---|---|
 | Restore sacred form | Through the aftermath | Done | Through purification |
 | Village custody | Default | Default | Default |
-| Seal | Possible for neutralized vessels | Rarely needed | Possible |
+| Seal | Not used (dormant weapons are purified) | Rarely needed | Possible |
 | Entrust to a hero | Exceptional, story-approved | Exceptional | Exceptional |
 | Duplicate a relic or erase mastery | Never | Never | Never |
 
@@ -230,11 +230,11 @@ Guardian victory routes stay equal for relics and progress: combat removes the t
 
 ## The Rite of Returning Stars (P17)
 
-The heroes came through Eldrivar's inward summoning, which spent his reserves for good; the restored Sanctum and five foundations now power their return. **Requires:** Santa's fate settled, the binding removed, the Sanctum restored, the five foundations balanced (met by completing Stage III of the Restoration, however many leystones were stabilized; a 5 / 5 leystone tracker is never required), Nicholas banished first if that ending was chosen, each hero's destination known and each hero's own consent; not Eldrivar's reserves, more ashes or any relic destroyed.
+The heroes came through Eldrivar's inward summoning, which spent his reserves for good; the restored Sanctum and five foundations now power their return. **Fate settled** means Nicholas has been killed, cleansed or banished; containment alone doesn't qualify (M897, owner-approved planning recommendation 2026-12-12). **Requires:** Santa's fate settled, the binding removed, the Sanctum restored, the five foundations balanced (met by completing Stage III of the Restoration, however many leystones were stabilized; a 5 / 5 leystone tracker is never required), Nicholas banished first if that ending was chosen, each hero's destination known and each hero's own consent; not Eldrivar's reserves, more ashes or any relic destroyed.
 
 **Destinations.** Record each hero's original realm and summoning connection in Chapter I; heroes needn't share a realm. Normally a hero returns to their own realm (or an established home there) through that connection; another hero's home needs a valid shared connection and agreement; unknown realms aren't automatically available; sealed places need a legal link; a deliberately dangerous destination needs an informed choice. Not unlimited teleportation; no exact coordinates needed for heroes returning to their own stories.
 
-**Activation.** Ten minutes to prepare the network, then each hero departs through their own gateway, no roll for a valid connection; it stays open while everyone chooses. Choices: go home, stay in Winter Wonderland, delay, or go with another hero over a valid shared connection. No unanimity; each player decides. Companions and familiars travel by their own abilities and consent; Solstice doesn't automatically go with anyone and Eldrivar doesn't leave the village.
+**Activation.** Ten minutes to prepare the network, then each hero departs through their own gateway, no roll for a valid connection; it stays open while everyone chooses. Choices: go home, stay in Winter Wonderland, delay, or go with another hero over a valid shared connection. A delay is recorded as that player's choice; the hero may still leave later through another ten-minute activation while the network remains operational (M897, owner-approved planning recommendation 2026-12-12). No unanimity; each player decides. Companions and familiars travel by their own abilities and consent; Solstice doesn't automatically go with anyone and Eldrivar doesn't leave the village.
 
 **Read-aloud.** Eldrivar returns to the center of the Sanctum and the five connections light around him; this time the light stays steady. Within the restored gateways familiar colors and distant shapes begin to form. "When I brought you here, I could not promise that I would find a way to return you." He looks toward the restored village. "You found that way yourselves. Your journey here is complete. Where your next journey begins is your choice." Then let each player describe their hero's last moment in Winter Wonderland (a farewell to Eldrivar, words with Nicholas if he's there, a last visit to a district, returning a relic, or simply leaving), with no check on whether it's meaningful enough.
 
@@ -242,7 +242,7 @@ The heroes came through Eldrivar's inward summoning, which spent his reserves fo
 
 ## Conclusion and rewards
 
-Advancement stays separate from manuscript and relic progress. Default: milestone advancement (experience points if the DM sets that up before play); the level schedule is the adopted one in [[Campaign Chapters]] › Default party and advancement (from the [[Consistency Audit]], M796–M800), which shows which of these milestones grant a level. **Milestones:** first district, further relics, all five relics, finding the Crown, defeating Morvanna with the ashes, resolving the Forsaken Claus, removing the binding (checkpoints, not seven automatic levels).
+Advancement stays separate from manuscript and relic progress. Default: milestone advancement (experience points if the DM sets that up before play); the level schedule is the adopted one in [[Campaign Chapters]] › Default party and advancement (from the [[Consistency Audit]], M796–M800), which shows which of these milestones grant a level. **Milestones:** first district, further relics, all five relics, finding the Crown, defeating Morvanna with the ashes, resolving the Forsaken Claus, removing the binding (checkpoints, not seven automatic levels). The Chapter VIII milestone is awarded once, when the binding is removed (VILLAGE_FREE), on every successful ending route (M897, owner-approved planning recommendation 2026-12-12).
 
 **Kept for good:** manuscript knowledge, mastery feats, earned proficiencies, ability increases, ordinary equipment, levels, discoveries, learned knowledge abilities (by their rules); relic ownership is decided separately; nothing learned is taken away on returning home. **Recognition:** the narrative title **Keeper of the Five Virtues**, with no mechanical benefit unless separately approved. **Equal credit:** all three endings complete the campaign; none gives extra levels; moving from containment to redemption doesn't award the fight twice.
 
@@ -261,6 +261,8 @@ Advancement stays separate from manuscript and relic progress. Default: mileston
 | RELICS_CORRUPTED | The five objects transformed |
 | FINAL_ENCOUNTER_ACTIVE | Santa's initiative begins |
 | SANTA_KILLED / SANTA_CLEANSED / SANTA_CONTAINED | The recorded resolution |
+| SANTA_HELD_BY_NETWORK | Purification loss takes him to 0 before the fifth point; recorded with SANTA_CONTAINED, containment type held |
+| SANTA_SUSPENDED_REDEMPTION | Fifth point purified; hostility suspended until both redemption contributions are made (then SANTA_CLEANSED) |
 | CONNECTIONS_IDENTIFIED | P15 Stage I |
 | RESONANCE_NEUTRALIZED | Stage II |
 | ELEMENTS_REBALANCED | Stage III |
@@ -271,7 +273,7 @@ Advancement stays separate from manuscript and relic progress. Default: mileston
 | RETURN_RITUAL_AVAILABLE | P17 requirements met |
 | CAMPAIGN_RESOLVED | Ending and each hero's choice recorded |
 
-Neutral labels, not an app spec. **Dependencies:** ashes need Morvanna resolved; the Rite needs the five relics and the ashes; transformation needs a successful retrieval; final combat needs the Awakening; binding restoration needs Santa killed, cleansed or contained; rebalancing needs the resonance neutralized; severance needs rebalancing; releasing the boundary needs severance and the protective pattern; banishment needs the village free and Nicholas contained; the return needs the village free and the chosen ending resolved. No state is reached just by changing a visual or moving an item.
+Neutral labels, not an app spec. **Containment type** (recorded with SANTA_CONTAINED): nonlethal, environmental or held (M897, owner-approved planning recommendation 2026-12-12). **Dependencies:** ashes need Morvanna resolved; the Rite needs the five relics and the ashes; transformation needs a successful retrieval; final combat needs the Awakening; binding restoration needs Santa killed, cleansed or contained; rebalancing needs the resonance neutralized; severance needs rebalancing; releasing the boundary needs severance and the protective pattern; banishment needs the village free and Nicholas contained; the return needs the village free and the chosen ending resolved. No state is reached just by changing a visual or moving an item.
 
 **Persistent records** (campaign level, separate from map state): party (identities, levels, health, status); relics (IDs, forms, custody, charges, cooldowns); knowledge (stages, rewards); encounters (locked scale, HP, powers, objectives); NPCs (Eldrivar's trust, Solstice, surviving characters); the ashes' lifecycle; the five-stage binding restoration; the ending; village restoration and leystones; each hero's departure choice; milestones awarded.
 

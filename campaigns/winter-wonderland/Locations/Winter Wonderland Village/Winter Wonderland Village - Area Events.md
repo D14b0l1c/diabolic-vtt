@@ -91,7 +91,7 @@ status: established (owner-approved planning recommendation 2026-12-12)
 
 ### AE-01-12 A Wonderland Remembered
 *Epilogue · Chapter VIII · Conditional*
-**Trigger:** Santa's fate is settled and the binding is released.
+**Trigger:** Santa's fate is settled (killed, cleansed or banished; see [[Final Chapters - DM Procedure]] › The Rite of Returning Stars) and the binding is released (M897, owner-approved planning recommendation 2026-12-12).
 **Read-aloud:** For the first time since you arrived, Winter Wonderland feels alive. Some streets glow brightly; others still carry the marks of the long corruption. Slowly, the village returns to the traditions it once knew.
 **Play:** revisit districts, talk with inhabitants, help with repairs or prepare to leave; no check (optional extra restoration uses its own procedures). Describe recovery from the recorded guardian, environment and leystone states and the chosen ending ([[Final Chapters - DM Procedure]]).
 **Reward:** recognition and the established conclusion rewards. **Limits:** no required return to the districts, extra level or compulsory leystone work. **Record:** epilogue decisions and each hero's choices.

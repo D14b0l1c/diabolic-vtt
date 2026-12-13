@@ -15,7 +15,7 @@ Reward identity: adapting to the environment, recovery awareness and protecting 
 |---|---|---|
 | I — Discovered | Examine the manuscript | Record discovery |
 | II — Read | 30 minutes reading or instruction | Retain its creature knowledge |
-| III — Understood | Medicine, Animal Handling or Insight (Wisdom) or Nature (Intelligence) DC 12 | **Scholar of the Frozen Depths:** proficiency in the skill used; fallback: water creatures, restorative environments, magical ice and protective bonds. |
+| III — Understood | Medicine, Animal Handling or Insight (Wisdom) or Nature (Intelligence) DC 12 | **Scholar of the Frozen Depths:** proficiency in the skill used (alternate routes pick one of these) (M897, owner-approved planning recommendation 2026-12-12); fallback: water creatures, restorative environments, magical ice and protective bonds. |
 | IV — Practiced | Investigate an enchanted water source, help a companion through a frozen hazard, care for an injured creature, or an equivalent supervised exercise. | **Step Across the Frozen Waters:** learn *Jump* (level 1, action, touch, one creature, jump distance tripled for 1 minute, no concentration, minimum character level 1, once per long rest; manuscript must be prepared; shared knowledge casting budget). Standard components and jumping rules; no flight, no immunity to falling, no crossing the pentacle boundary. |
 | V — Mastered | Show how teamwork and awareness overcome a water creature's movement restriction, cold hazard or interference with bonds, then 30 minutes of reflection or instruction on how help keeps a companion going. | Warden of the Living Waters feat; benefits below |
 

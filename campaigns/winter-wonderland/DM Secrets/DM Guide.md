@@ -124,7 +124,7 @@ The binding spell must also be accounted for in the ending: retrieving Santa, de
 
 The DM controls reveals, adjudicates checks and maintains authoritative session records. Before play, verify that the map, sheets, dice, initiative and inventory work for the group. Use manual records for manuscript stages, relic knowledge and other unsupported mechanics; do not assume the campaign has runtime automation. Do not expose hidden maps, profiles, notes or private books to players. Use a trusted deployment and share only authorized handouts.
 
-At session close record location, party composition, HP, conditions, resources, inventory, relic custody, research progress, revealed lore, encounter outcomes, unresolved rulings and next objective. Save and verify recovery of the session state; keep private records outside public campaign content. Do not assume an exported campaign package includes live game state.
+At session close record location, party composition, HP, conditions, resources, inventory, relic custody, research progress, the party's catalog-reference count (M897, owner-approved planning recommendation 2026-12-12), revealed lore, encounter outcomes, unresolved rulings and next objective. Save and verify recovery of the session state; keep private records outside public campaign content. Do not assume an exported campaign package includes live game state.
 
 ## 15 — Quick Reference and Campaign Index
 

@@ -15,7 +15,7 @@ Reward identity: mobility, reading the environment and resisting forced movement
 |---|---|---|
 | I — Discovered | Examine the manuscript | Record discovery |
 | II — Read | 30 minutes reading or instruction | Retain its creature knowledge |
-| III — Understood | Nature or Arcana (Intelligence), Survival (Wisdom) or Performance (Charisma) DC 12 | **Scholar of the Northern Winds:** proficiency in the skill used; fallback: elemental wind, magical sound, aerial creatures and harmonic enchantments. |
+| III — Understood | Nature or Arcana (Intelligence), Survival (Wisdom) or Performance (Charisma) DC 12 | **Scholar of the Northern Winds:** proficiency in the skill used (alternate routes pick one of these) (M897, owner-approved planning recommendation 2026-12-12); fallback: elemental wind, magical sound, aerial creatures and harmonic enchantments. |
 | IV — Practiced | Investigate a directional wind hazard, show how to brace against forced movement, interpret a meaningful harmonic pattern, or an equivalent supervised exercise. | **Windwalker's Stride:** learn *Longstrider* (level 1, action, touch, one creature, +10 ft. speed for 1 hour, no concentration, minimum character level 1, once per long rest; manuscript must be prepared; shared knowledge casting budget). Standard components; no flight, no immunity to opportunity attacks, no way past the pentacle binding; does not stack. |
 | V — Mastered | Show how positioning, awareness and teamwork reduce a wind or resonance threat, then 30 minutes of reflection or instruction on movement, terrain and elemental danger. | Warden of the Northern Winds feat; benefits below |
 

@@ -15,7 +15,7 @@ Reward identity: group inspiration, emotional protection and teamwork. No race, 
 |---|---|---|
 | I — Discovered | Examine the manuscript | Record discovery |
 | II — Read | 30 minutes reading or instruction | Retain its lore |
-| III — Understood | Performance (Charisma), Insight (Wisdom), Religion or Arcana (Intelligence) DC 14 | **Scholar of Sacred Harmony:** proficiency in the skill used; fallback: sacred music, magical sound, ceremonial harmony and inspiration. |
+| III — Understood | Performance (Charisma), Insight (Wisdom), Religion or Arcana (Intelligence) DC 14 | **Scholar of Sacred Harmony:** proficiency in the skill used (alternate routes pick one of these) (M897, owner-approved planning recommendation 2026-12-12); fallback: sacred music, magical sound, ceremonial harmony and inspiration. |
 | IV — Practiced | Restore confidence or happiness to another creature, lead a cooperative activity, reproduce a meaningful harmonic pattern, or an equivalent supervised exercise (music is one approach, never required). | **Chorus of Tranquility:** learn *Calm Emotions* (level 2, action, 60 ft., 20-ft.-radius sphere, concentration up to 1 minute, minimum character level 3, once per long rest; manuscript must be prepared; shared knowledge casting budget). Standard rules: Charisma save, creatures may choose to fail; suppresses charm or fear or hostility for the duration, never permanently. |
 | V — Mastered | Help companions recover confidence, celebrate a meaningful shared achievement, or restore another's happiness without forcing it, then 30 minutes of reflection or instruction. | Keeper of Eternal Joy feat; benefits below |
 

@@ -15,7 +15,7 @@ Reward identity: mental protection, emotional restoration and party support. No 
 |---|---|---|
 | I — Discovered | Examine the manuscript | Record discovery |
 | II — Read | 30 minutes reading or instruction | Retain its lore |
-| III — Understood | Insight (Wisdom), Arcana or Religion (Intelligence) DC 15 | **Scholar of Emotional Resonance:** proficiency in the skill used; fallback: emotional enchantments, spiritual resonance and magical influences on behavior. |
+| III — Understood | Insight (Wisdom), Arcana or Religion (Intelligence) DC 15 | **Scholar of Emotional Resonance:** proficiency in the skill used (alternate routes pick one of these) (M897, owner-approved planning recommendation 2026-12-12); fallback: emotional enchantments, spiritual resonance and magical influences on behavior. |
 | IV — Practiced | Help a distressed creature recover its composure, investigate a magical emotional influence, or complete an equivalent supervised exercise. | **Harmony of the Spirit:** learn *Beacon of Hope* (level 3, action, 30 ft., concentration up to 1 minute, minimum character level 5, once per long rest; manuscript must be prepared; shared knowledge casting budget). Chosen creatures gain advantage on Wisdom and death saving throws and regain maximum hit points from healing. |
 | V — Mastered | Restore confidence, determination or emotional stability in another creature without controlling its choices, then 30 minutes of reflection or instruction. | Guardian of the Living Spirit feat; benefits below |
 
