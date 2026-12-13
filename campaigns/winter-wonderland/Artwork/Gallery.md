@@ -218,6 +218,11 @@ Campaign art for Winter Wonderland. See [[Art Direction]] for the style rules. E
 ### Ice Revenant
 ![[Ice Revenant - Token.png|160]]
 
+## Scenes
+
+### Crown of Eternal Frost - Entrance
+![[Crown of Eternal Frost - Entrance.png|400]]
+
 ## DM only (spoilers)
 
 Do not show these to players before the matching reveal (Morvanna, the Forsaken Claus and the corrupted weapons).
@@ -258,6 +263,3 @@ Show each only when its scene happens.
 
 ### The Awakening
 ![[The Awakening.png|400]]
-
-### Crown of Eternal Frost - Entrance
-![[Crown of Eternal Frost - Entrance.png|400]]
