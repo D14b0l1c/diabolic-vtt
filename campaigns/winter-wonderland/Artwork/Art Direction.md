@@ -196,4 +196,5 @@ Every art request, so nothing is asked for twice. Check this table, the asset st
 | R7 Crysalith, the Heartless token, master frame | 2026-12-12 | made: master frame, cyan gems, same Crysalith, checked at 128 px | `Artwork/Tokens/Water/Crysalith, the Heartless - Token.png` |
 | R8 Astravex, the Hope Eater card, original fallen celestial | 2026-12-12 | made: visible face, cracked celestial armour, broken star wings; no hood or spiked crown | `Artwork/Monsters/Astravex, the Hope Eater.png` |
 | R8 Fallen Star Sentinel card | 2026-12-12 | not requested: kept (visored knight, no shared silhouette; decision 2026-12-12) | `Artwork/Monsters/Fallen Star Sentinel.png` |
-| R8 Astravex, the Hope Eater token | 2026-12-12 | asked | `Artwork/Tokens/Spirit/Astravex, the Hope Eater - Token.png` |
+| R8 Astravex, the Hope Eater token | 2026-12-12 | made: matches the new card, master frame, violet gems, checked at 128 px | `Artwork/Tokens/Spirit/Astravex, the Hope Eater - Token.png` |
+| R11 House concept, corrupted variant | 2026-12-12 | asked | `Artwork/House concept corrupted.png` |
