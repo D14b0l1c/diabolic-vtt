@@ -182,4 +182,5 @@ Every art request, so nothing is asked for twice. Check this table, the asset st
 | R5 Eldrivar portrait card, canon look | 2026-12-12 | made: no glasses, green and ivory robes, stern; same card frame and name plate | `Artwork/Head Elf portrait.png` |
 | R5 Eldrivar token, canon look | 2026-12-12 | made: master frame, canon look, transparent, checked at 128 px | `Artwork/Tokens/Characters/Eldrivar - Token.png` |
 | R5 The Chronicles of the First Keeper cover, canon Eldrivar | 2026-12-12 | made: same composition, Eldrivar in his canon look | `Artwork/Manuscript covers/The Chronicles of the First Keeper.png` |
-| R6 Workshop concept, Earth/Greed corruption | 2026-12-12 | asked | `Artwork/Workshop concept.png` |
+| R6 Workshop concept, Earth/Greed corruption | 2026-12-12 | made: same layout; tarnished gold, emerald-black glow, chains, hoarded gold; no red corruption | `Artwork/Workshop concept.png` |
+| R7 Avarice Golem token, master frame | 2026-12-12 | asked | `Artwork/Tokens/Earth/Avarice Golem - Token.png` |
