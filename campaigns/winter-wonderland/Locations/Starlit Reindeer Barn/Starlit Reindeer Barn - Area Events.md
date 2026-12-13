@@ -34,6 +34,8 @@ Districts stay open in any order, and none needs another finished first. Finishi
 *Arrival · Stable entrance and paddocks · Chapters III–VIII · Once*
 **Trigger:** the heroes first approach the Barn.
 **Read-aloud:** Snow covers the open paddocks around an enormous timber stable. Empty sleigh harnesses hang under frozen lanterns, and enchanted drinking basins sit locked in ice. From inside comes the faint sound of frightened reindeer.
+
+![[Starlit Reindeer Barn.png|500]]
 **Play:** introduce the entrance, shelters, winter grounds, sleigh preparation and healing works; no check to see the care systems are failing. Its purpose was protecting reindeer, preparing journeys and caring for the vulnerable.
 **Record:** WATER_DISTRICT_INTRODUCED. **Limits:** no automatic cold damage, exhaustion, slippery checks or combat.
 
