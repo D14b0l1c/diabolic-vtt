@@ -9,6 +9,10 @@ type: location-dashboard
 ## Location and environment
 ![[House of the Hearth]]
 ![[House concept.png|450]]
+
+Under the curse (before restoration):
+
+![[House concept corrupted.png|450]]
 [[Map index|Map status]] · [[Chapters II-VIII - DM Outline|Chapter III district sequence]]
 
 ## Area Events

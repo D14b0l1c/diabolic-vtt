@@ -22,6 +22,9 @@ Campaign art for Winter Wonderland. See [[Art Direction]] for the style rules. E
 ### House concept
 ![[House concept.png|400]]
 
+### House concept corrupted
+![[House concept corrupted.png|400]]
+
 ### Library concept
 ![[Library concept.png|400]]
 
