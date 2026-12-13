@@ -34,7 +34,7 @@ import validate_public  # noqa: E402  (next to this script; found even when Pyth
 PLANNING_KEEP = ["Storyline.md", "Campaign Rules.md", "Lair Scaling.md", "Dynamic Monster Profiles.md", "Essence Collection and Corruption.md", "Candy Adjudication.md",
                  "NPC Assistance and Trust.md", "Campaign Clock and Progression.md", "Narrative and Endings.md", "Gameplay Balance Review.md", "DM Dice and Checks.md"]
 # vault housekeeping notes in Planning: published where they are (the tabletop hides them from the reference menu)
-HOUSEKEEPING = ["Campaign Release Review.md", "Campaign Search Index.md", "Vault Validation.md"]
+HOUSEKEEPING = ["Campaign Release Review.md", "Campaign Search Index.md", "Vault Validation.md", "Vault Redundancy Audit.md"]
 # the Obsidian Bases views shown on the campaign home, named one by one (Planning/Views/Heroes.base stays private)
 VIEWS = ["Lairs.base", "Monsters.base"]
 STORY_DIR = "Story & Rules"
