@@ -7,7 +7,7 @@ status: established (owner-approved 2026-12-10)
 ---
 # Corrupted Nutcracker
 
-![[Corrupted Nutcracker.png|400]]
+![[Corrupted Nutcracker.png|400]] ![[Corrupted Nutcracker - Token.png|160]]
 
 Regular Earth creature of the [[Grand Workshop]]. Element: Earth. Original virtue: Generosity. Corruption: Greed. Guardian: [[Gildrath, the Hoarder]]. Relic: [[Gift of Generosity]]. Bestiary: [[Constructs of the Golden Kingdom]]. Powers: [[Corrupted Nutcracker - Powers]]. Baseline: [[Earth Creature Scaling]]. Combat role: armored frontline and delayed crushing (decisions M301–M327).
 
