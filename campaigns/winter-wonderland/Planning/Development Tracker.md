@@ -176,7 +176,7 @@ Owner-approved planning recommendation 2026-12-12: the complete, ordered list of
 |---|---|---|---|
 | 01 | Manuscript covers 08–30, one at a time in Library Catalog order (restricted covers must not reveal protected contents) | In progress (8 of 30 made; 09–30 continue when image generation is available again) | Individual artwork acceptance |
 | 02 | M902 Claus burst review and M752 | Done: Calculated, M752 closed with no change | Mechanical findings |
-| 03 | M901 tactical coverage (footprints, signature activation, countermeasures, control effects, delayed hazards, boss objective exceptions, manuscript benefits, the six Claus routes, relic custody, retreat, defeat, rewards) | Pending | Mechanical findings |
+| 03 | M901 tactical coverage (footprints, signature activation, countermeasures, control effects, delayed hazards, boss objective exceptions, manuscript benefits, the six Claus routes, relic custody, retreat, defeat, rewards) | In progress: scope approved 2026-12-12 as M901a (matched-seed simulation closing the guardian and boss abstractions, 1,000 fights per cell; deviations outside the baseline 95% interval are investigation flags) and M901b (rules walkthrough from trigger to record); findings only | Mechanical findings |
 | 04 | M903 recovery-policy sensitivity | Done: Calculated, accepted and closed 2026-12-12 with no mechanical change; precautionary level 1 sentence added to the DM Guide | Mechanical findings |
 | 05 | M780–M782 validation of the 30 manuscript rewards and shared limits (levels 1, 5, 11, 17; with and without knowledge) | Pending | Mechanical findings |
 | 06 | M801–M803 environmental and map dependencies | Pending | Design acceptance |
