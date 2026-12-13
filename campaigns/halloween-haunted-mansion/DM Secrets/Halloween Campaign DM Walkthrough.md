@@ -4679,3 +4679,1375 @@ Windows: 0
 
 ---
 
+## 17 Sinister Clown Tent
+
+Canonical source: [[17 Sinister Clown Tent]].
+
+**VTT checkpoint:** After the expedition rolls, move the committed group to this map and build once. Use the room-specific checks, monster card and initiative for the actions below. Track any counterplay manually or with the Story checklist. Confirm completion before returning the group to the hall.
+
+**Monster:** [[Sinister Clown]] · **Essence:** Essence of Deception
+
+![17 Sinister Clown Tent map](../Lairs/images/17%20Sinister%20Clown%20Tent%20map.jpg)
+
+### Scene — DM runbook
+
+D20 result 17. The map is 24 squares across and 24 rows down. Follow the numbered steps in order with the map in front of you. Squares are written as column and row: column 1 is the left edge, row 1 is the top, and north is the top. The floor in play is roughly columns 2–23, rows 4–22; striped canvas walls it in. Place props in accessible positions, not necessarily printed on map. L is locked highest active hero level, H = ceil(L/2).
+
+> *Read aloud:* String lights and one swinging spotlight show a cracked floor, a huge clown face and a raised stage. Painted smiles stare from the canvas. A balloon animal bows, and a clown announces, 'For my next trick, I make your courage disappear!'
+>
+> *Turn it down:* A spotlight sweeps across an empty ring.
+
+- **1. Before opening the door:** Finish the dice in the entrance hall before you show the map. Follow the round procedure in [[Dungeon Master's Guide]].
+  - Roll D4 [[Sinister Clown]] per committed group; sum matching destinations, full individual HP, no automatic minions.
+  - Each group rolls D6 on the twist table under Encounter setup; identical twist effects apply once.
+  - Place these tokens before the players see the map. None of them is drawn on the map.
+    - Stage control 1: column 20, row 10, at the base of the north-east stairs.
+    - Stage control 2: column 5, row 14, beside the west wagon wheel.
+    - Stage control 3: column 5, row 16, beside the south-west booth, next to the gap in its rail.
+    - Balloon animal: column 12, row 14, on the edge of the blue stain in front of the heroes.
+    - Mark gas, mirror or trapeze props only for the selected twist.
+      - Laughing gas: two 5-ft gas squares near the central stain, at column 11, row 9 and column 14, row 12.
+      - Funhouse mirrors: three illusion tokens beside one Clown. They are not extra Clowns.
+      - Big top: two trapeze endpoints, at column 14, row 8 in the clearing and column 19, row 6 on the north-east platform.
+- **2. Reveal the map:** Show the map and place the heroes just inside the south steps, columns 11–13, rows 20–21. Read the read-aloud text, or its "Turn it down" line.
+  - The swinging spotlight is not drawn on the map. Describe its beam sweeping over the ring. The "raised stage" is the platform and stair in the north-east.
+  - Point out what the heroes see:
+    - South steps: stone steps at columns 11–13, rows 23–24. The doorway at the top of them (columns 11–13, row 23) is open.
+    - North striped curtain: columns 10–15, rows 1–4, where the two big swags meet. The room setup has a closed, unlocked door there at columns 11–14, row 4.
+    - Central ring: cracked floor at columns 8–17, rows 7–16. It is the dimmest part of the tent.
+    - Blue clown-face stain: columns 8–16, rows 7–14, with a laughing face at columns 11–14, rows 9–13.
+    - Giant cracked clown mask lying face-up: columns 5–8, rows 5–8. A low obstacle (DM: it matters, step 6; do not single it out).
+    - North-east platform with side rails: columns 18–21, rows 5–7, with a stair at columns 18–19, rows 8–9. Heroes can climb the stair onto the platform.
+    - North prop pile of trunks: columns 15–16, rows 4–6, beside some juggling pins. Tall enough to hide behind.
+    - West side: a big drum (columns 3–4, rows 9–11), a spiral disc lying flat (columns 4–6, rows 11–13), a wagon wheel and two barrels (columns 2–5, rows 13–15).
+    - A crate pile against the east wall: columns 21–23, rows 12–15.
+    - The drum, the wheel, the barrels and the crates are low: they block movement, but heroes see and shoot over them.
+    - South-west booth: columns 2–8, rows 17–21, behind a thin rail. Its only gap is at columns 5–6, on the line between rows 16 and 17.
+    - South-east booth: columns 17–23, rows 17–21, with a rail on its north side and an open west side at rows 17–18.
+    - A striped ball at column 8, row 15. A round floor grate: columns 10–11, rows 15–16. A carved jack-o'-lantern glows at column 15, row 19.
+    - String lights on every side.
+  - Booth partitions block movement and provide cover when obstructing attacks. A hero can see over the rails.
+  - No door in the tent is physically locked. Both exterior openings remain supernaturally sealed against departure until all rolled Clowns are cleared (step 6).
+  - Ask the heroes what they do. Do not start combat yet.
+- **3. Exploration and roleplay:** Play the clown as a showman. The balloon animal bows at column 12, row 14. Let the heroes look around.
+  - The oversized north-west mask (columns 5–8, rows 5–8) is not a stage control and does not join the fight, but it matters (step 6).
+  - The stage controls are hidden among the props. Finding them is step 4.
+  - Heroes may fight directly instead.
+- **4. The Last Laugh (puzzle):** Locate three marked stage controls using medium Investigation or Performance. They are at column 20, row 10; column 5, row 14; and column 5, row 16.
+  - A hero who searches near a control makes the check. Use Charisma for Performance. Success: the control is located. Failure: not located.
+  - Each requires an action to switch off.
+  - A hero may instead destroy each control (AC12 HP5+H).
+  - Completing all stops environmental mirror and gas hazards, removes active illusory duplicates harmlessly, prevents further Mirror Act and disables False Finale. The independent L9 Laughing Gas action remains available.
+- **5. Combat:** Roll initiative when the clown finishes his announcement or the heroes attack. Use unlocked profile abilities only; special actions replace Attack action.
+  - Stage only rolled Clowns on reachable squares around the central blue stain. Use column 13, row 8; column 15, row 10; and column 11, row 11. A fourth can stand on the platform at column 20, row 6.
+  - Apply the rolled twist as written in the table under Encounter setup.
+    - Funhouse mirrors: one Clown begins with three illusory images. Illusion tokens are not extra Clowns. Stage controls disable images.
+    - Laughing gas: at initiative 20 telegraph the two gas squares, column 11, row 9 and column 14, row 12. Controls vent gas.
+    - Big top: the trapeze endpoints are column 14, row 8 and column 19, row 6. A swing does not cross walls.
+- **6. Defeat and Essence of Deception:** The Essence is trapped in the giant clown mask lying face-up at columns 5–8, rows 5–8. Inside is a tiny cracked comedy mask.
+  - Release: a hero next to the giant mask spends an action to make it laugh, with a medium Performance or Investigation check. On a success its mouth drops the small mask. On a failure it keeps its painted grin; they can try again.
+  - Heroes can do this at any time during the visit, before, during or after the fight.
+  - Nobody leaves until all the Clowns are cleared: a hero who goes through the north curtain or the south doorway earlier is returned to the nearest open square just inside it (columns 11–14, row 5 below the north curtain; columns 11–13, row 22 at the south steps). The DM can lift the seal.
+  - One Essence of Deception per successful committed group roll.
+  - Resolve containment at reunion.
+- **7. Clue and return:** An appropriate prop may deliver the next ordered clue only upon new highest unique bottled milestone. No premature guest identities or storyline revelations.
+  - When a clue is earned, place it at a booth. Use the south-east booth, column 18, row 19.
+  - **Exit:** striped canvas curtain opens to hall. It is the north curtain, columns 11–14, row 4, an unlocked door in the room setup. It stays sealed until every Clown falls (step 6).
+  - Return to [[00 Start]] and follow [[Dungeon Master's Guide]] for reunion, rewards and clock.
+- **8. Repeat and simultaneous rolls:** Use the Repeat visits section at the end of this note for a second visit.
+  - Repeat visit: mark the Spring-loaded Spotlight by the south string lights at column 15, row 21. The spotlight is not drawn on the map: place a token.
+  - Matching rolls: sum the D4 quantities; each group rolls its own twist and identical effects apply once. The south steps are the only entry, so the groups arrive together.
+
+### Expanded gameplay guidance
+
+#### Arrival and earned hints
+
+> The Devil's Die settles on seventeen. The carved Clown's smile stretches wider. Applause and a carnival drum echo beyond the doorway. Alistair adjusts his coat. “Never trust a performer who refuses to explain how the audience was selected.”
+
+Within the existing trust-dependent hint allowance: “Every performance has someone controlling the stage” (controls); “Not every performer you see is actually there” (images); “Laughter is not always a sign of happiness” (fear and gas); “Sometimes the best way to ruin a joke is to understand it” (mask); or “Every show must eventually come to an end” (False Finale, L19+). No extra hints.
+
+> *Optional expanded arrival:* Golden string lights illuminate a cracked carnival floor. A giant smiling mask lies to one side and a blue laughing face marks the ring. Empty booths wait along the southern wall. A drum rolls. A clown bows. “Ladies and gentlemen! Welcome to the greatest show in the mansion! For tonight's performance, I shall require a few volunteers.”
+
+Use the original turn-it-down narration when appropriate. The speaking Clown is one of the rolled creatures. Allow observation and conversation during the introduction; initiative begins when its announcement finishes or heroes attack.
+
+#### Optional investigations and carnival locations
+
+Easy DC = 10 + floor(L/4); medium = 12 + floor(L/3); hard = 14 + floor(L/2). Describe visible features freely. Failed optional checks give no additional information, not damage or automatic hostility. Existing control discovery and mask release checks are not duplicated.
+
+| Feature | Optional check | Discovery |
+|---|---|---|
+| Blue face stain | Intelligence (Arcana), easy | Supernatural decoration. |
+| Giant mask | Intelligence (Investigation), easy | Moving mouth mechanism, not Essence release. |
+| Raised stage | Wisdom (Perception), easy | Stair access and defensive position. |
+| Stage controls | Existing medium Investigation or Charisma (Performance) | Locate selected control. |
+| Juggling trunks | Intelligence (Investigation), easy | Ordinary theatrical props. |
+| Drum | Charisma (Performance), easy | Functional instrument. |
+| Spiral disc | Intelligence (Investigation), easy | Decoration, not a portal. |
+| Wagon wheel | Intelligence (Investigation), easy | Stage equipment. |
+| Balloon animal | Intelligence (Arcana), easy | Inert prop unless animated. |
+| Floor grate | Intelligence (Investigation), easy | Ordinary grate, no accessible tunnel. |
+| Southwest booth | Intelligence (Investigation), easy | Carnival supplies and nearby control. |
+| Southeast booth | Intelligence (Investigation), easy | Ordinary booth; no premature clue. |
+| String lights | Intelligence (Arcana), easy | Existing illumination. |
+| Clown | Wisdom (Insight), medium | Manipulative performance. |
+
+Name southwest booth Backstage Workshop and southeast booth Prize Booth for narration only. Preserve their rail gaps, low obstacle cover, central ring, tall north trunks, accessible northeast stairs/platform and ordinary perimeter lights. The floor stain, giant mask, spiral disc, striped ball and grate are scenery except stated interactions. No additional candy games, gambling, secret exits or automatic enemies. Balloon animal, spotlight, controls, mirrors and trapeze are placed or narrated props, not permanent artwork.
+
+#### The Last Laugh
+
+| Control | Narrative label | Existing location |
+|---|---|---|
+| 1 | Illusion Control | C20 R10, stage base |
+| 2 | Effects Control | C5 R14, wagon wheel |
+| 3 | Finale Control | C5 R16, southwest booth |
+
+Place controls on reachable squares beside the stated features; if an anchor overlaps solid furniture, use its nearest accessible approach and record before reveal. Locate each using existing medium Investigation or Charisma (Performance); failure leaves hidden. Once located, spend one action switching it off or destroy it using AC 12, HP 5 + H. Track hidden, found, off and destroyed separately. All three must be off/destroyed; labels do not grant partial suppression. No repair or reset during encounter.
+
+> The final stage control goes dark. Illusory performers flicker and disappear. Machinery winds down. “Who told you that you could touch the equipment?”
+
+All three completed cancel active environmental mirrors and gas, remove Mirror Act images harmlessly, prevent new Mirror Act and disable L19 False Finale. Independent L9 Laughing Gas, Deadly Balloon, Grand Finale, ordinary illumination and Big Top remain available when otherwise applicable. No shatter damage from dismissed images. Puzzle is optional and does not gate Essence release or clue delivery.
+
+#### Performance and dialogue
+
+Act I: welcome and introduce show. Act II: invite a joke, imitation, trick or volunteer. Act III: reveal audience is part of the show. Act IV: finish announcement and use existing initiative trigger. Keep brief; players may refuse, investigate or interrupt by attacking. No compulsory participation, free turns or mechanical reward for performing.
+
+Clowns speak Common and Infernal.
+
+| Hero action | Response |
+|---|---|
+| Greets Clown | “Finally! An audience that still has a pulse!” |
+| Asks about show | “A little laughter, a little terror, something for everyone!” |
+| Volunteers | “Excellent! Such confidence!” |
+| Tells joke | “Not bad. Perhaps you should be wearing the costume.” |
+| Examines control | “No peeking backstage!” |
+| Disables control | “That wasn't part of the act!” |
+| Destroys image | “Oh dear! You've spoiled the illusion!” |
+| Uses radiant magic | “Who turned on the house lights?” |
+| Approaches mask | “That face belongs to me!” |
+| Requests passage | “Nobody leaves before the finale!” |
+
+Optional medium Insight recognizes manipulation; Persuasion encourages discussion; Performance supports theatrical interaction. No surrender, automatic attack advantage, extra rewards or premature storyline revelation.
+
+#### Combat and staging
+
+Use [[Sinister Clown]]: existing Medium Humanoid (Fiend) classification, HP = 10 + 8L, AC = 13 + floor(L/3), attack = 3 + H, DC = 11 + floor(L/2), damage = (1 + floor(L/4))d6 + H. Speed 30 ft., darkvision 60 ft. One attack L1–4, two L5–10, three L11–20; special actions replace Attack action. Shared Tricks after scaling, full individual HP. Radiant vulnerability, charmed/frightened immunity; psychic resistance L5, necrotic resistance L10. No inherent poison immunity or other unlisted defenses.
+
+Stage existing rolled creatures at C13 R8, C15 R10, C11 R11 and C20 R6. Additional rolled Clowns occupy distinct accessible ring/stage positions. Expand south arrivals C11–13 R20–21 into nearby accessible squares as needed, avoiding overlap and keeping objective paths. If exceptionally crowded, stage remaining rolled creatures as legal space opens, full quantity and HP, no free attacks or turns; no victory while any remain to enter. No extra enemies from scenery or images.
+
+Use ranged attacks against distant threats, contest controls through legal actions, use eligible area abilities against clusters, reposition behind cover against radiant attacks. Stage C18–21 R5–7 is reached by stairs C18–19 R8–9. Rails and low furniture block movement, not sight; cover only when obstructing attack. Tall trunks block sight. Elevation does not automatically grant attack advantage. Respect normal movement, sight and hiding requirements.
+
+- L1 Slash 5-ft melee slashing; Deadly Balloon 30-ft ranged single-target necrotic, no additional explosion or area damage.
+- L2 Twisted Reflexes bonus action Disengage OR Hide; moving behind cover does not automatically hide.
+- L3 Evil Laughter: action, enemies hearing it within 15 ft., scaled Wisdom save or frightened until end of next turn; success grants encounter immunity, one activation across Clowns per round.
+- L5 Multiattack and psychic resistance; L6 Chaotic Trickster advantage on first attack each turn against target frightened or charmed by that Clown. Track source; unrelated fear does not qualify, no extra damage/attack.
+- L7 Mirror Act action once per encounter, three duplicates as 2014 Mirror Image for one minute; see below.
+- L9 Laughing Gas action recharge 5–6 (4–6 at L20), enemies within 15 ft. Constitution save, H d6 psychic and poisoned until end of next turn on failure, half/no poison success; one activation across Clowns per round. Independent of environmental gas; track durations without stacking condition penalties. No incapacitation or suffocation.
+- L10 necrotic resistance; L11 Greater Multiattack.
+- L13 Balloon Menagerie action once per encounter, normal summoned-ally stats, one active across encounter. Prefer accessible existing balloon prop C12 R14 as representation. Ordinary prop otherwise inert; no recursion or Essence.
+- L14 Wrong Punchline reaction once per encounter when hit, before damage force reroll and retain lower result per profile, no stacking or retroactive damage reversal.
+- L15 Grand Finale action once per encounter, enemies within 15 ft. Dexterity save, 2H d10 thunder and prone on failure, half/no prone success. One activation across Clowns per round. Narrate thunderous confetti burst; instantaneous, no delayed damage, debris hazard or structural collapse.
+- L17 Legendary Resistance once/day, twice L20; L18 Curtain Call once per round move up to half speed without opportunity attacks, no extra attack.
+- L19 False Finale once per encounter at 0 HP if controls unsolved, burst into confetti and return with H HP in accessible unoccupied square within 15 ft. If no legal square exists, remains defeated. Retain identity and used ability counters, no additional reward or refreshed resistance. No damage-type bypass specified; resolve before declaring victory.
+- L20 Ringmaster of Deception modifies gas recharge and Legendary Resistance only.
+
+#### Mirror adjudication
+
+Both environmental Funhouse Mirrors and Mirror Act use 2014 Mirror Image. When an eligible attack targets protected Clown, roll D20: three duplicates redirect on 6+, two on 8+, one on 11+. Duplicate AC = 10 + Clown Dexterity modifier; hit destroys one duplicate, miss leaves it. Apply ordinary Mirror Image limitations for creatures unable to see or unaffected by illusion. Images do not occupy independent combat squares, have turns, HP or independently selectable targets. Visual tokens are trackers only. No more than three simultaneous images per Clown; Mirror Act may be used after environmental images are gone if unsolved controls and use remains. Track environmental versus ability-generated images separately. Mirror Act lasts one minute and never causes shatter damage.
+
+#### Existing D6 twists
+
+**1–2, Funhouse Mirrors:** One rolled Clown starts with three environmental duplicates. When an attack destroys one, resolve adjacent creatures around protected Clown's occupied square making scaled Dexterity save (DC 11 + floor(L/2)), H d4 piercing half on success. Dismissal by controls is harmless. No extra creatures or damage from ordinary Mirror Act images.
+
+**3–4, Laughing Gas:** First initiative 20 telegraph C11 R9 and C14 R12, two 5-ft squares; next initiative 20 activate them. Thereafter creatures entering or starting there make scaled Constitution save (DC 11 + floor(L/2)) or poisoned until end of next turn, one save per turn across hazard. No damage, incapacitation, expanding clouds or suffocation. All controls completed cancel pending and active gas squares, prevent future exposure; already inflicted conditions retain stated duration. Independent L9 action remains available.
+
+**5–6, Big Top:** Mark C14 R8 and C19 R6 as trapeze endpoints. Any eligible creature at endpoint can spend sufficient remaining movement to swing up to 30 ft. along accessible route to other legal endpoint; easy Dexterity (Acrobatics) check, failure lands prone at nearest safe accessible square. No crossing walls, occupied landing, free movement, extra attack, automatic opportunity-attack immunity or additional fall damage. Exists only with twist; controls do not disable it.
+
+Distinct twists coexist, identical effects apply once. Environmental twists do not unlock level-gated abilities.
+
+#### Essence and completion
+
+> The oversized mask's painted smile twitches. A faint voice whispers, “Make me laugh.”
+
+Beside giant mask C5–8 R5–8, spend existing action and medium Performance or Investigation check. Allow joke, imitation, dance or investigation of mouth mechanism; player need not personally perform a funny joke. Failure leaves grin unchanged, retry permitted. No additional puzzle, mandatory joke or control completion.
+
+> The mask bursts into laughter. Its mouth drops a tiny cracked comedy mask. This is the Essence of Deception.
+
+Release before, during or after combat; all rolled Clowns including eligible False Finale and applicable active summoned enemies cleared and Essence released for successful reward. One Essence per successful committed group roll. At reunion preserve DC 15 Wisdom containment or voluntary absorption, Deception proficiency if not already proficient, unnervingly wide smile. No expertise, doubled proficiency or automatic check success. Flag lack of added benefit for already proficient heroes for campaign-wide audit; preserve authoritative [[Essence]].
+
+> *On final defeat:* The last Clown attempts a bow. “You've been... a wonderful audience...” Confetti drifts across the silent ring. The north curtain parts, revealing the familiar entrance hall.
+
+Reveal next earned ordered clue at southeast Prize Booth C18 R19 only on new highest unique bottled milestone, no additional check or stage puzzle. Use reunion fallback if milestone confirmed after return. Both exterior openings sealed until clear; north curtain designated return.
+
+> *Alistair on return:* “Deception is a remarkable art, honored guests. The greatest performers can convince an audience to believe almost anything. The difficulty is remembering which parts of the performance were true.”
+
+Resolve Essence, candy, clues, advancement, resurrection and eligible rests in established reunion order; close shared expedition round once.
+
+#### Repeat presentation
+
+> Carnival lights flicker. Several props have changed places. “Returning guests! Wonderful! We've prepared an entirely new ending.”
+
+Rearrange eligible movable props and rolled tokens only, record locations, preserve fixed artwork, controls, giant mask and clue. Retain fresh quantities, familiar-trap advantage and distinct twist substitution.
+
+**The Fatal Spotlight** is the thematic name for existing repeat-only Spring-loaded Spotlight, not a second trap. Mark C15 R21; telegraph turning lens, brief flash and mechanical click. First hero entering armed square triggers hard Dexterity save (DC 14 + floor(L/2)), H d10 radiant and blinded until end of next turn on failure, half/no blindness success. One activation per visit. Ordinary detection, bypass and legitimate disarming permitted. Separate from decorative spotlight and ordinary illumination; stage controls do not disarm this independent trap.
+
+### Map — tactical staging
+
+**Encounter identity:** Disable stage controls to defeat the performance's tricks.
+
+North is the top of the map. Place props and monsters on reachable grid squares; solid terrain blocks movement, and cover applies when it obstructs an attack. Printed scenery is not an extra combatant. These staging notes use the existing scaling, traps, twists, repeat rules, clue milestones and Essence awards, not additional mandatory checks or damage.
+
+| Visible feature | DM staging and interaction |
+|---|---|
+| South steps (columns 11–13, rows 23–24) and north striped curtain (columns 11–14, row 4) | Enter by the south steps; the striped curtain at the north is the way back to the hall. |
+| Central blue clown-face stain (columns 8–16, rows 7–14) and northwest oversized mask (columns 5–8, rows 5–8) | Stage rolled Clowns near center (column 13, row 8; column 15, row 10; column 11, row 11); the mask holds the Essence (step 6). |
+| Northeast stairs/platform (columns 18–19, rows 8–9 and columns 18–21, rows 5–7) | First stage-control token at reachable stair base, column 20, row 10. |
+| West wheel (columns 2–5, rows 13–15) and southwest booth (columns 2–8, rows 17–21) | Second and third controls beside reachable features, at column 5, row 14 and column 5, row 16. |
+| Southeast booth (columns 17–23, rows 17–21) and string lights | Mark gas/mirror/trapeze props only for selected twist; partitions block movement. |
+
+**Run at the table:** Players may disable/destroy controls or fight. Gas markers go near central stain (column 11, row 9 and column 14, row 12); illusion tokens are not extra Clowns. For Big Top choose two reachable swing endpoints in clearing/platform without crossing walls (column 14, row 8 and column 19, row 6). Repeat spotlight by string lights (column 15, row 21). Tiny comedy-mask Essence in the giant clown mask (columns 5–8, rows 5–8), released at any time; the clue, when earned, at a booth (column 18, row 19).
+
+### Encounter setup
+
+Each group rolls D6; identical twist effects apply once. Scaled save DC uses profile; medium DC 12 + floor(L/3), easy DC 10 + floor(L/4).
+
+| D6 | Twist |
+|---|---|
+| 1–2 | Funhouse mirrors: one Clown begins with three illusory images, using 2014 Mirror Image targeting and duplicate AC; destroyed image showers adjacent creatures (Dexterity save H d4 piercing half). Stage controls disable images. |
+| 3–4 | Laughing gas: telegraph two 5-ft gas squares at initiative 20; creatures entering or starting there Constitution save or poisoned until end of next turn; one save per turn, no incapacitation. Controls vent gas. |
+| 5–6 | Big top: a creature at trapeze can spend movement to swing up to 30 ft. between accessible points, easy Acrobatics check or lands prone at nearest safe square. |
+
+Size: 24 x 24 squares
+Essence: columns 5–8, rows 5–8
+Windows: 0
+
+### Repeat visits
+
+Roll fresh D4 quantities. Repeated twist effect advances to next distinct effect, wrapping. Familiar trap checks have advantage; add one telegraphed hard trap: Spring-loaded Spotlight: Dexterity save, radiant damage; failed save also blinds until end of next turn. DC 14 + floor(L/2), H d10 damage, half on success; once. Mark it at column 15, row 21, by the south string lights. Monsters remember heroes, props rearrange; no extra attacks or automatic elite minions. Follow [[Dungeon Master's Guide]] for death, reunion and clock.
+
+---
+
+## 18 Black Cat Library
+
+Canonical source: [[18 Black Cat Library]].
+
+**VTT checkpoint:** After the expedition rolls, move the committed group to this map and build once. Use the room-specific checks, monster card and initiative for the actions below. Track any counterplay manually or with the Story checklist. Confirm completion before returning the group to the hall.
+
+**Monster:** [[Black Cat]] · **Essence:** Essence of Mischief
+
+![18 Black Cat Library map](../Lairs/images/18%20Black%20Cat%20Library%20map.jpg)
+
+### Scene — DM runbook
+
+D20 result 18. The map is 26 squares across and 26 rows down. Follow the numbered steps in order with the map in front of you. Squares are written as column and row: column 1 is the left edge, row 1 is the top, and north is the top. The floor in play is columns 3–24, rows 6–23; wall bookcases and stone surround it. Place props in accessible positions, not necessarily printed on map. L is locked highest active hero level, H = ceil(L/2).
+
+> *Read aloud:* Books turn their own pages beneath a crooked ladder. A black cat crosses your path, then another reflection crosses in the opposite direction. A book falls open to a page titled 'Nine Lives.'
+>
+> *Turn it down:* Books turn their own pages as a cat watches.
+
+- **1. Before opening the door:** Finish the dice in the entrance hall before you show the map. Follow the round procedure in [[Dungeon Master's Guide]].
+  - Roll D4 [[Black Cat]] per committed group; sum matching destinations, full individual HP, no automatic minions.
+  - Each group rolls D6 on the twist table under Encounter setup; identical twist effects apply once.
+  - Place these tokens before the players see the map. None of them is drawn on the map.
+    - Horseshoe: column 6, row 8, on the north-west reading desk.
+    - Silver bell: column 11, row 8, on the middle-left northern desk.
+    - Unbroken mirror: column 21, row 8, on the north-east desk.
+    - Marked reading desk for the three props: the east middle-row desk; mark it at column 19, row 14.
+    - Toppling shelves twist only: one 10-ft square near a shelf end, one marker at a time. Good squares: columns 10–11, rows 18–19; columns 16–17, rows 18–19; columns 19–20, rows 17–18.
+- **2. Reveal the map:** Show the map and place the heroes on the clear floor just inside the south stairs, columns 12–14, rows 21–22. Read the read-aloud text, or its "Turn it down" line.
+  - The book titled 'Nine Lives' is not drawn as such. Use the fallen open book painted beside the heroes at column 16, row 21.
+  - The crooked ladder is drawn: two ladders lean on the north-east bookcase at columns 21–24, rows 3–6.
+  - Four cat-shaped shadows are painted on the floor. Say clearly that these are only shadows. Only the cat tokens you place are real.
+  - Point out what the heroes see:
+    - South stairs: columns 13–14, rows 25–26, dropping off the bottom edge. The doorway at their top (columns 12–15, row 24) is open.
+    - North luminous arch: columns 12–15, rows 1–5, with the moon behind it. It is barred. Light and sight pass through; creatures do not. It is the one strong light in the room and throws long beams down the floor. Candles on the six desks and a jack-o'-lantern (column 11, row 20) give small pools of light.
+    - Four northern reading desks, all on rows 8–9: columns 5–7, columns 9–12, columns 15–17 and columns 20–22. A chair stands at each.
+    - Central long bookcase: columns 13–14, rows 10–18. It splits the middle of the room in two.
+    - Middle-row desks: west at columns 7–10, rows 14–15 and east at columns 17–20, rows 14–15.
+    - Four southern freestanding shelves, all on rows 18–23: columns 5–6, columns 8–9, columns 18–19 and columns 21–22. They make five lanes. The heroes stand in the widest, columns 10–17.
+    - Three bookcases that stand out from the side walls: west at columns 3–5, rows 11–13 and columns 3–5, rows 15–17; east at columns 22–24, rows 13–15. They make dark hiding pockets. (DM: the west bookcase at columns 3–5, rows 11–13 matters, step 6; do not single it out.)
+    - Wall bookcases on the north, west and east sides.
+  - The bookcases block movement and provide cover where they obstruct attacks. Reading desks are obstacles; keep the surrounding aisles open.
+  - The south doorway is physically unlocked but supernaturally sealed against departure until all Cats are cleared. The northern arch remains barred and is not an exit.
+  - Ask the heroes what they do. Do not start combat yet.
+- **3. Exploration and roleplay:** Describe pages turning and a cat watching from a shelf. Let the heroes look around.
+  - Printed cat shadows are scenery and impose no penalty. No extra penalty for crossing them.
+  - The reflection that crosses the other way is not drawn on the map. Describe it; it does nothing.
+  - The page titled 'Nine Lives' (column 16, row 21) is a hint. It points to the puzzle in step 4.
+- **4. Reverse the Omen (puzzle):** Find a horseshoe, silver bell and unbroken mirror using medium Investigation or Perception. They are at column 6, row 8; column 11, row 8; and column 21, row 8. Heroes may fight directly instead.
+  - A hero who searches a desk makes the check. Use Wisdom for Perception. Success: the prop is found. Failure: not found.
+  - Place them on marked reading desk (one action per object). The marked desk is the east middle-row desk, column 19, row 14.
+  - Completion disables Nine Lives and bad-luck twist for encounter, including the additional return granted by the Nine lives twist.
+  - Each item is a harmless prop, not an extra reward.
+- **5. Combat:** Roll initiative when a real Cat pounces or the heroes attack. Use unlocked profile abilities only; special actions replace Attack action.
+  - Stage only rolled Black Cats on clear aisle squares. Use column 11, row 12; column 17, row 12; column 8, row 7; and column 20, row 20.
+  - Existing reroll/return limits apply.
+  - Apply the rolled twist as written in the table under Encounter setup.
+    - Bad luck: no ground effect. Ends when puzzle solved.
+    - Toppling shelves: at initiative 20 mark one of the squares from step 1. At the next initiative 20 creatures in it make the save. One marker at a time; keep a bypass open.
+    - Nine lives: choose one rolled Cat and start it furthest away, at column 4, row 6 in the north-west corner.
+- **6. Defeat and Essence of Mischief:** The Essence is trapped in the west side bookcase at columns 3–5, rows 11–13. Inside is a tiny black paw print suspended in silver mist.
+  - Release: a hero next to that bookcase spends an action and pulls the right book with a medium Investigation or Perception check. Use Wisdom for Perception. On a success the shelf swings open. On a failure the book will not move; they can try again.
+  - Heroes can do this at any time during the visit, before, during or after the fight.
+  - Nobody leaves until all the Cats are cleared: a hero who goes through the south doorway or the bookcase passage earlier is returned to the nearest open square just inside it (columns 13–14, row 24 at the south doorway; column 17, row 22 beside the bookcase passage). The DM can lift the seal.
+  - One Essence of Mischief per successful committed group roll.
+  - Resolve containment at reunion.
+- **7. Clue and return:** An appropriate prop may deliver the next ordered clue only upon new highest unique bottled milestone. No premature guest identities or storyline revelations.
+  - When a clue is earned, place it on the west middle-row desk, column 9, row 14.
+  - **Exit:** bookcase passage opens to hall. The passage is not drawn on the map: place a token at column 18, row 23, at the south end of the nearest shelf east of the south stairs. It stays sealed until every Cat falls (step 6).
+  - Return to [[00 Start]] and follow [[Dungeon Master's Guide]] for reunion, rewards and clock.
+- **8. Repeat and simultaneous rolls:** Use the Repeat visits section at the end of this note for a second visit.
+  - Repeat visit: mark the Cursed Ladder at column 22, row 7, at the foot of the ladders painted on the north-east bookcase.
+  - Matching rolls: sum the D4 quantities; each group rolls its own twist and identical effects apply once. The south stairs are the only entry, so the groups arrive together.
+
+### Expanded gameplay guidance
+
+#### Arrival and earned hints
+
+> The Devil's Die settles on eighteen. The carved Black Cat's eyes glow violet. A silver bell rings beyond the doorway. Alistair glances down. “Superstition is generally harmless, honored guests. Unfortunately, this mansion has a habit of making superstition rather inconvenient.”
+
+Within the existing trust-dependent hint allowance: “Three symbols of good fortune may undo one terrible omen” (puzzle); “Not every shadow belongs to something alive” (scenery); “There is a reason people speak of nine lives” (when returns apply); “Even the darkest shadow cannot hide everywhere” (Shadowstep); or “Some books conceal more than words” (Essence, when appropriate). No extra hints.
+
+> *Optional expanded arrival:* Violet moonlight streams through a barred arch. Candles flicker on six reading desks. Four cat-shaped shadows stretch across the floor. A black cat watches from the darkness. A fallen book turns its own pages, opening to “Nine Lives.”
+
+Use original softer narration when appropriate. Allow exploration and nonverbal interaction before a real Cat pounces or a hero attacks. Only rolled Cats act; painted shadows and the opposite-moving reflection remain harmless scenery.
+
+#### Optional investigations and library locations
+
+Easy DC = 10 + floor(L/4); medium = 12 + floor(L/3); hard = 14 + floor(L/2). Describe obvious features freely. Failed optional checks give no additional information, not damage, hostility or bad luck. Do not duplicate required prop or Essence checks.
+
+| Feature | Optional check | Discovery |
+|---|---|---|
+| Fallen book C16 R21 | Investigation, easy if needed | Nine Lives hint; readable verse freely available. |
+| Northwest desk | Existing medium Investigation or Wisdom (Perception) | Horseshoe. |
+| Middle-left north desk | Existing medium Investigation or Wisdom (Perception) | Silver bell. |
+| Middle-right north desk | History, easy | Ordinary superstition research. |
+| Northeast desk | Existing medium Investigation or Wisdom (Perception) | Unbroken mirror. |
+| East middle desk | Arcana, easy | Marked assembly location. |
+| West middle desk | Investigation, easy | Ordinary reading material, no early clue. |
+| Painted shadows | Arcana, easy | Harmless scenery. |
+| Central shelf | Perception, easy | Sight barriers and alternate routes. |
+| Side shelves | Investigation, easy | Possible recesses; no automatic Essence release. |
+| Northeast ladders | Investigation, easy | Ordinary ladders or repeat warning. |
+| Barred arch | Arcana, easy | Strong supernatural light. |
+| Cat | Nature or Arcana, medium | Applicable profile traits and weaknesses. |
+
+Four northern desks hold existing objects or ordinary research; east middle desk assembles omen; west middle desk holds earned clue. Central shelf divides sight and movement; four southern shelves form five lanes; projecting side shelves provide hiding pockets. Preserve solid bookcase geometry, low desk obstacles and applicable cover. North arch passes light and sight but not creatures. Northeast ladders permit legitimate climbing, not extra destinations. No new tunnels, loot tables or creatures. Essence compartment and return passage are separate.
+
+#### Reverse the Omen
+
+| Object | Narrative meaning | Existing location |
+|---|---|---|
+| Horseshoe | Fortune | C6 R8 |
+| Silver bell | Protection | C11 R8 |
+| Unbroken mirror | Restoration | C21 R8 |
+
+The fallen Nine Lives book at C16 R21 contains this optional fictional verse:
+
+> Fortune hangs above the door,  
+> Silver rings to guard once more.  
+> Let no broken image lie,  
+> And even nine lives say goodbye.
+
+Reveal freely to a hero able to read it; no mandatory roll or prerequisite if independently solved. Search each designated desk with existing medium Investigation or Wisdom (Perception). Failure leaves prop undiscovered; subsequent legitimate search permitted. Track hidden, recovered and placed. From accessible adjacent square spend one action per object placing it on east marked desk C19 R14, in any order. Harmless props, not individual buffs or rewards.
+
+> The bell rings without being touched. Violet light crosses the mirror. The Cats recoil as their shadows briefly disappear.
+
+All three placed suppress ordinary Nine Lives, additional twist return and environmental Bad Luck until encounter ends. Cross Your Path and L14 Bad Luck Aura remain independent. No partial benefit, automatic defeat or mandatory puzzle gate.
+
+#### Illumination and nonverbal roleplay
+
+Preserve configured dim ambient, north arch 30-ft bright/60-ft dim light and six desk candles plus jack-o'-lantern each 5-ft bright/10-ft dim. Apply actual sight barriers and table lighting conventions. Legitimate light-producing equipment and spells can restrict Shadowstep destinations; bright light is not damage or universal disadvantage and does not suppress Nine Lives.
+
+The Cat understands Common but cannot speak. It tilts its head at greetings, cautiously approaches offered food, flicks its tail at Nine Lives, hisses at horseshoe, turns toward bell, watches mirror, seeks darker positions when illuminated, recoils at completed omen and scratches books near the Essence. Optional medium Animal Handling or Insight interprets behavior, not automatic taming of a Monstrosity. No speech, invented telepathy, surrender, free actions, rewards or premature storyline revelations.
+
+#### Combat and staging
+
+Use [[Black Cat]]: Small Monstrosity, HP = 6 + 6L, AC = 14 + floor(L/3), attack = 3 + H, DC = 10 + floor(L/2), Claw = (1 + floor(L/4))d6 + H slashing, reach 5 ft. Speed 40 ft., climb 30 ft., darkvision 120 ft., advantage on smell-based Perception. One attack L1–4, two L5–10, three L11–20; special actions replace Attack action. Full individual HP; shared Tricks after scaling. Fire vulnerability and charmed immunity at all levels; cold resistance L5, thunder immunity L9, lightning immunity L10. No other inherent damage or condition immunities; not Beast or Undead.
+
+Use existing anchors C11 R12, C17 R12, C8 R7 and C20 R20. Nine Lives twist selection replaces one anchor with C4 R6. Additional rolled Cats occupy distinct accessible aisle squares; expand south arrivals C12–14 R21–22 as needed, preserving routes and no overlap. If exceptionally crowded, stage remaining rolled creatures as legal space opens, retaining full HP and quantities, no free attacks/turns and no victory while any remain to enter. No enemies from shadows or reflections.
+
+Use separate aisles, pursue isolated active threats, contest assembly desk through legal actions, retreat from fire, exploit hiding and eligible Shadowstep. Climbing uses existing climb speed on legitimate surfaces, not passage through solid shelves or an invented overhead layer. Cover only when actually obstructing an attack. Do not automatically target unconscious heroes.
+
+- L1 Claw and Keen Smell; Nimble Escape bonus action Disengage OR Hide, ordinary hiding requirements.
+- L2 Cross Your Path reaction once per encounter before one visible enemy attack within 10 ft., impose disadvantage. No death saves or campaign dice.
+- L3 Shadowstep bonus action recharge 5–6 (4–6 L20), teleport to visible unoccupied legal dim/dark square within 20 ft. No free attack; competes with Nimble Escape. Tall shelves may block destination sight.
+- L5 Multiattack, cold resistance and first Nine Lives use. L6 Ghostly Swipe action, enemies within 5 ft. Dexterity save H d6 necrotic half on success, one activation across Cats per round.
+- L7 Unlucky Footfall action, one enemy within 30 ft. Wisdom save or speed reduced 10 ft. and no reactions until end of next turn. Same-ability penalties do not stack; minimum speed zero. No cursed floor squares.
+- L9 thunder immunity; L10 lightning immunity; L11 Greater Multiattack and second total Nine Lives use.
+- L13 Shadow Kitten action once per encounter, normal summoned-ally stats, one active across encounter, no Nine Lives, recursion or Essence.
+- L14 Bad Luck Aura once per round across Cats, enemy starting within 10 ft. Wisdom save or disadvantage on next attack before end of turn. No death/campaign dice. Track separately from Cross Your Path and environmental reroll; ordinary nonstacking disadvantage.
+- L15 third total Nine Lives use; L17 Legendary Resistance once/day (twice L20); L18 Midnight Leap once per round move half speed without opportunity attacks, no extra attack.
+- L19 Stolen Fortune reaction once per encounter after enemy misses Cat, H temporary HP, normal nonstacking rules. No actual healing or theft of hero resources.
+- L20 improves Shadowstep recharge and Legendary Resistance only; Nine Lives remains three plus possible twist.
+
+#### Nine Lives adjudication
+
+| Locked level | Base returns per Cat | Selected twist Cat |
+|---|---|---|
+| L1–4 | 0 | 1 |
+| L5–10 | 1 | 2 |
+| L11–14 | 2 | 3 |
+| L15–20 | 3 | 4 |
+
+At destruction, eligible Cat returns to 1 HP, not full HP. Track consumed returns individually; thresholds are total allowances, not cumulative additions. Fatal fire damage bypasses both base and twist returns, including L1–4. Completed omen disables all remaining returns. Returned Cat retains identity and consumed ability counters, no refreshed resistance or extra Essence. Resolve every eligible return before confirming victory.
+
+#### Existing D6 twists
+
+**1–2, Bad Luck:** Track first eligible successful attack per hero. DM may require one reroll before damage, retaining lower result; consume allowance even if still hits. Natural 20 excluded and does not consume allowance; death saves and campaign dice excluded. No repeated rerolls or additional disadvantage stacking. Completing omen cancels unused allowances only, not resolved damage. Independent L2 reaction and L14 aura remain.
+
+**3–4, Toppling Shelves:** On initiative 20 telegraph one accessible 10-ft square near shelf end, suggested C10–11 R18–19, C16–17 R18–19 or C19–20 R17–18. Verify floor; adjust marker to nearby accessible 2-by-2 area if overlapping solid shelves, preserve bypass. Describe creaking shelf and sliding books. At next initiative 20 creatures occupying zone make scaled Dexterity save (DC 10 + floor(L/2)), H d6 bludgeoning and prone on failure, half/no prone success. One marker at a time; resolve then mark next if continuing. Momentary tilting and falling books, not permanent geometry changes, room collapse or blocked objectives. Omen does not suppress this hazard.
+
+**5–6, Nine Lives:** Choose one rolled Cat and stage at C4 R6; add one return as table above, including single return at low levels. Fatal fire bypass and omen suppression apply. No extra creature.
+
+Distinct twists coexist, identical effects apply once.
+
+#### Essence and completion
+
+> On closer examination, an old volume moves slightly. Its cover bears a tiny black paw impression. Scratching comes from behind the shelf.
+
+Do not single out the west shelf before investigation. Beside C3–5 R11–13 spend existing action and medium Investigation or Wisdom (Perception) to pull correct book. Failure leaves book fixed, retry permitted.
+
+> The shelf shifts, revealing a black paw print suspended in silver mist. It briefly vanishes and reappears. This is the Essence of Mischief.
+
+The recess is a compartment, not an exit. Release before, during or after combat; all rolled Cats including eligible returns and applicable active summoned enemies cleared and Essence released for successful reward. One Essence per successful committed group roll. At reunion preserve DC 15 Wisdom containment or voluntary absorption, advantage on Sleight of Hand checks and subtle cat-like pupils. No automatic theft or advantage on all Dexterity checks/saves. Follow authoritative [[Essence]].
+
+> *On final defeat:* The last Cat dissolves into violet mist. Four painted shadows remain motionless. The bell rings once. Near the southern stairs a bookcase slides aside, revealing the familiar hall.
+
+Earned ordered clue at west middle desk C9 R14 only upon new highest unique bottled milestone, no additional check or omen requirement. Use reunion fallback if milestone confirmed after return. South doorway and separate return token C18 R23 remain supernaturally sealed until clear; north arch never an exit. Preserve original early-departure return positions and DM override.
+
+> *Alistair on return:* “Luck is a rather unreliable companion, honored guests. One moment it guides your footsteps, and the next it leads you directly into trouble. Perhaps the wiser course is to learn when not to depend upon it.”
+
+Resolve Essence, candy, clues, advancement, resurrection and eligible rests in established reunion order; close shared expedition round once.
+
+#### Repeat presentation
+
+> The violet moon shines again. Several books have changed places. A black cat crosses your path and looks back. Somewhere a bell rings.
+
+Rearrange eligible movable props on accessible positions, record revised locations and retain search requirements. Preserve fixed artwork, assembly desk, Essence shelf, clue and return passage, fresh quantities, familiar-trap advantage and distinct twist substitution.
+
+**The Thirteenth Step** is the thematic name of existing repeat-only Cursed Ladder, not another trap. Mark C22 R7; telegraph shifting ladder, creaking rungs and loose support. First hero entering armed square triggers hard Dexterity save (DC 14 + floor(L/2)), H d10 bludgeoning and prone on failure, half/no prone success. One activation per visit. Ordinary detection, bypass and legitimate disarming permitted. No permanent obstruction to mirror or other objectives.
+
+### Map — tactical staging
+
+**Encounter identity:** Reverse the omen while navigating bookcase lanes.
+
+North is the top of the map. Place props and monsters on reachable grid squares; solid terrain blocks movement, and cover applies when it obstructs an attack. Printed scenery is not an extra combatant. These staging notes use the existing scaling, traps, twists, repeat rules, clue milestones and Essence awards, not additional mandatory checks or damage.
+
+| Visible feature | DM staging and interaction |
+|---|---|
+| South stairs (columns 13–14, rows 24–26) and north luminous arch (columns 12–15, rows 1–5) | Enter by the south stairs. The north arch is barred. |
+| Central long shelf (columns 13–14, rows 10–18) and southern freestanding shelves (columns 5–6, 8–9, 18–19 and 21–22, rows 18–23) | Solid obstacles and cover; mark reachable Toppling Shelves zone near shelf ends (columns 10–11, rows 18–19; columns 16–17, rows 18–19; or columns 19–20, rows 17–18). |
+| Four northern reading desks (rows 8–9; columns 5–7, 9–12, 15–17 and 20–22) | Place horseshoe, bell and mirror props at northwest, middle-left and northeast desks: column 6, row 8; column 11, row 8; column 21, row 8. |
+| Middle-row desks (west at columns 7–10, rows 14–15; east at columns 17–20, rows 14–15) | Clue location (west, column 9, row 14) and marked Reverse the Omen assembly desk (east, column 19, row 14). |
+| Printed cat shadows and wall bookcases | Printed cat shadows are scenery; only rolled Cats act; place ladder prop for repeat trap at column 22, row 7. |
+| Side bookcases (columns 3–5, rows 11–13; columns 3–5, rows 15–17; columns 22–24, rows 13–15) | Tall obstacles standing out from the west and east walls; they block movement and sight. The west bookcase at columns 3–5, rows 11–13 holds the Essence (step 6). |
+
+**Run at the table:** Stage Cats on clear aisle squares. Heroes collect props or hunt around shelves. Existing reroll/return limits apply; no extra penalty for crossing printed cat shadows. Paw-print Essence in the west side bookcase (columns 3–5, rows 11–13), released at any time; return bookcase portal near south stairs (column 18, row 23).
+
+### Encounter setup
+
+Each group rolls D6; identical twist effects apply once. Scaled save DC uses profile; medium DC 12 + floor(L/3), easy DC 10 + floor(L/4).
+
+| D6 | Twist |
+|---|---|
+| 1–2 | Bad luck: first successful attack roll by each hero may be rerolled once, keeping lower result, except natural 20, death saves and campaign dice. Ends when puzzle solved. |
+| 3–4 | Toppling shelves: mark a 10-ft square on initiative 20; at next initiative 20 Dexterity save H d6 bludgeoning half, prone on failure. One marker at a time. |
+| 5–6 | Nine lives: one chosen rolled Cat gains one additional Nine Lives use if unlocked; at L1–4 may instead return once at 1 HP. Puzzle disables this return too. |
+
+Size: 26 x 26 squares
+Essence: columns 3–5, rows 11–13
+Windows: 1
+
+### Repeat visits
+
+Roll fresh D4 quantities. Repeated twist effect advances to next distinct effect, wrapping. Familiar trap checks have advantage; add one telegraphed hard trap: Cursed Ladder: Dexterity save, bludgeoning damage; prone on failure. DC 14 + floor(L/2), H d10 damage, half on success; once. Mark it at column 22, row 7, at the foot of the painted ladders. Monsters remember heroes, props rearrange; no extra attacks or automatic elite minions. Follow [[Dungeon Master's Guide]] for death, reunion and clock.
+
+---
+
+## 19 Pumpkin-Headed Monster Patch
+
+Canonical source: [[19 Pumpkin-Headed Monster Patch]].
+
+**VTT checkpoint:** After the expedition rolls, move the committed group to this map and build once. Use the room-specific checks, monster card and initiative for the actions below. Track any counterplay manually or with the Story checklist. Confirm completion before returning the group to the hall.
+
+**Monster:** [[Pumpkin-Headed Monster]] · **Essence:** Essence of Harvest
+
+![19 Pumpkin-Headed Monster Patch map](../Lairs/images/19%20Pumpkin-Headed%20Monster%20Patch%20map.jpg)
+
+### Scene — DM runbook
+
+**DM only.** D20 result 19 leads here; the map is 22 squares across and 22 rows down. Positions below are given as column, row: column 1 is the left edge, row 1 is the top. North is the top of the map. The room is a fenced pumpkin patch under a moon; the fence is the edge of the room. The ground inside is columns 3–20, rows 4–18. Pumpkins crowd the corners and sides; the clear floor is the middle, columns 7–15, rows 7–16. Place props in accessible positions; they are not necessarily printed on the map.
+
+#### 1. Before opening the door (in the entrance hall)
+
+- Lock L from the highest active hero level. H = ceil(L/2).
+- Roll one D4 of [[Pumpkin-Headed Monster]] per committed group. Sum matching destinations. Each Monster has full individual HP. No automatic minions.
+- Each group rolls a D6 on the twist table in Encounter setup. Identical twist effects apply once.
+- Work out the medium DC: 12 + floor(L/3). The scaled save DC uses the profile.
+- **Monsters:** not drawn on the map: place the rolled Monster tokens on open floor near the lanterns, at column 11, row 9; column 13, row 12; column 14, row 9; and column 8, row 12. The scarecrow (columns 8–11, rows 6–10) is scenery, not a Monster.
+- **Three lantern roots:** drawn on the map as three glowing clumps of roots. Place a token for each. Six giant pumpkins glow on the map; only these three have roots:
+  - North-west root at column 6, row 8, trailing from the north-west giant pumpkin (columns 3–4, rows 4–5).
+  - North-east root at column 14, row 7, spreading from under the wooden stair platform that stands between it and the north-east giant pumpkin (columns 19–20, rows 4–5).
+  - South-east root at column 17, row 12, beside the inner south-east giant pumpkin (columns 14–15, rows 12–14). The corner pumpkin at columns 19–21, rows 17–18 has no root.
+- **Twist props:** see step 5.
+
+#### 2. Reveal the map / Read aloud
+
+Show the map. Put the heroes just inside the south plank threshold, on columns 10–12, rows 17–18. The threshold is the plank path through the gap in the south fence, columns 10–13, rows 19–21. It stands open. It is physically unlocked and does not lock behind them; both exterior openings remain supernaturally sealed against departure until all Monsters are cleared (step 6).
+
+> *Read aloud:* Jack-o'-lanterns line a path through twisted vines. Each lantern smiles until you pass, then turns to watch. A towering pumpkin-headed figure lifts a glowing seed from the tangled vines.
+>
+> *Turn it down:* Lanterns turn to follow the passing heroes.
+
+The "path" is the plank lane that leads north from the threshold into the clear middle of the patch. Point out what the heroes see:
+
+| Place | Columns, rows | What to say |
+|---|---|---|
+| South plank threshold | columns 10–13, rows 19–21 | The way in, between two stone gateposts. |
+| Central floor | columns 7–15, rows 7–16 | Bare earth, fallen leaves and thin vines. The dimmest part of the patch. |
+| Harvest arch | columns 10–13, rows 1–4 | A vine-covered arch in the north fence, with light blazing through its boards. Its door is closed but not locked. |
+| Six giant jack-o'-lanterns | columns 3–4, rows 4–5; columns 19–20, rows 4–5; columns 3–4, rows 10–12; columns 14–15, rows 12–14; columns 3–4, rows 17–18; columns 19–21, rows 17–18 | Each one turns to watch. Each sheds bright light for 15 ft and dim light to 45 ft. (DM: the inner south-east one, columns 14–15, rows 12–14, matters, step 6; do not single it out.) |
+| Three clumps of roots | column 6, row 8; column 14, row 7; column 17, row 12 | Twisted roots, faintly glowing. (DM: do not say what they are until a hero finds out, step 3.) |
+| Scarecrow | columns 8–11, rows 6–10 | A ragged scarecrow with a small carved pumpkin for a head, on a post at column 9, row 10. |
+| North-east stair and platform | stairs columns 16–17, rows 7–8; platform columns 16–18, rows 4–6 | A railed wooden stair. Step on at its foot, columns 16–17, row 9. There is no upper room. |
+| West pallet and crate | pallet columns 3–5, rows 13–15; crate columns 3–4, rows 14–16 | Low cover. |
+| Two barrels | columns 19–20, rows 12–14; columns 15–16, rows 18–19 | Big upright barrels. |
+| Pumpkin heaps | columns 5–8, rows 4–5; columns 3–4, rows 7–9; columns 18–20, rows 9–12; columns 5–8, rows 17–18 | Plain pumpkins, piled knee-high. |
+| Loose pumpkins | column 7, row 11; columns 12–13, row 11; column 9, row 14 | Lying on the open floor. Low: they block movement, but heroes see and shoot over them. |
+
+Ask the heroes what they do.
+
+#### 3. Exploration and roleplay
+
+- **Pumpkin heaps:** the heaps round the edge are solid terrain and block movement, but heroes see and shoot over them. The printed pumpkins and the scarecrow are not combatants; all but the inner south-east giant jack-o'-lantern (step 6) are scenery.
+- **Cover:** the six giant pumpkins and the two big barrels are tall and block sight. The west pallet, the crate, the stair rails, the scarecrow's post, the pumpkin heaps and the loose pumpkins on the floor (step 2) are low; they give cover where they block an attack.
+- **Vines:** keep the central lane navigable. Vines are difficult terrain only when a twist says so.
+- **Finding the roots:** a hero who searches near a glowing pumpkin makes a medium Nature or Investigation check. Success locates that lantern root (column 6, row 8; column 14, row 7; or column 17, row 12): the hero sees that it feeds the lantern. On a failure it is not located.
+- No premature guest identities or storyline revelations.
+
+#### 4. Extinguish the Harvest (puzzle / counterplay)
+
+Once a root is found, a hero can deal with it in two ways:
+
+1. **Sever it.** An adjacent hero spends an action and makes a medium Athletics or Nature check. Success severs the root. On a failure the root remains.
+2. **Attack it.** Each lantern root has AC 10 and HP 5 + H. Fire damage to roots works normally.
+
+When all three roots are severed, Pumpkin Regeneration (including Undying Harvest) and the environmental The Patch Grows vine hazard are suppressed for the encounter. Independent monster abilities remain available. Fighting the Monsters directly remains possible.
+
+#### 5. Combat
+
+Roll initiative when hostilities begin. The Monsters stand where you placed them in step 1.
+
+- D4 [[Pumpkin-Headed Monster]] per committed group; sum matching destinations, full individual HP, no automatic minions.
+- Use unlocked profile abilities only. Special actions replace the Attack action.
+- The stair (foot at columns 16–17, row 9) is the only way onto the platform, which looks over the north-east root.
+- **Rotting patch twist only:** the designated rotten squares are columns 10–12, rows 13–16 and columns 10–11, rows 11–12. They are not drawn on the map: mark them. They are difficult terrain; smell-dependent Perception is at disadvantage within them.
+- **Carving night twist only:** one carved pumpkin bears a hero's likeness (AC 10, HP 10). Use the scarecrow's carved head at column 10, row 7, reached from column 10, row 8. That hero makes a Wisdom save at the start of their turn or has disadvantage on their next save against Pumpkin abilities before the end of the turn. Destroy the pumpkin to end it. One active effigy.
+- **The patch grows twist only:** on initiative 20, mark one empty 5-ft square on the central floor (columns 7–15, rows 7–16). On the next initiative 20, vines make it difficult terrain for two rounds; creatures there make a Strength save or are restrained until the end of their next turn. One active zone, no extra monsters.
+
+#### 6. Defeat and Essence of Harvest
+
+The Essence is trapped in the inner south-east giant jack-o'-lantern, columns 14–15, rows 12–14. Inside is a glowing black pumpkin seed.
+
+- **Release:** a hero next to the pumpkin (for example column 13, row 13) spends an action and carves it open with a medium Athletics or Nature check. On a failure the rind holds; they can try again.
+- Heroes can do this at any time during the visit, before, during or after the fight.
+- Nobody leaves until all the Monsters are cleared: a hero who goes out through the harvest arch or the south threshold earlier is returned to the nearest open square just inside it (columns 11–12, row 5 for the arch; columns 11–12, row 21 for the threshold). The DM can lift the seal.
+
+Award one Essence of Harvest per successful committed group roll. Resolve containment at reunion (see [[Essence]]).
+
+#### 7. Clue and return
+
+- **Clue:** an appropriate prop may deliver the next ordered clue only upon a new highest unique bottled milestone. Use the west crate (columns 3–4, rows 14–16), reached from a legal adjacent square, such as column 5, row 16 if clear. No premature guest identities or storyline revelations.
+- **Exit:** the harvest arch (columns 10–13, rows 1–4) opens to the hall. It stays sealed until every Monster falls (step 6).
+
+Return to [[00 Start]].
+
+#### 8. Repeat and simultaneous rolls
+
+- **Matching rolls:** sum matching destinations. Each group rolls D6; identical twist effects apply once. A second group may enter by the harvest arch where accessible.
+- **Repeat visits:** roll fresh D4 quantities. A repeated twist effect advances to the next distinct effect, wrapping. Familiar trap checks have advantage. Monsters remember the heroes and props rearrange. No extra attacks or automatic elite minions.
+- **Repeat-only hard trap — Bursting Jack-o'-Lantern:** add one telegraphed hard trap at a carved pumpkin that is not the effigy: use the west giant jack-o'-lantern (columns 3–4, rows 10–12). Dexterity save DC 14 + floor(L/2); H d10 fire damage, half on a success; once. No extra monsters.
+- Follow [[Dungeon Master's Guide]] for death, reunion and clock.
+
+### Expanded gameplay guidance
+
+#### Arrival and earned hints
+
+> The Devil's Die settles on nineteen. Orange light spills through the carved pumpkin's eyes. Roots seem to move beneath the doorway. Alistair steps back. “Every harvest begins with a seed, honored guests. Unfortunately, not everything that grows deserves to be cultivated.”
+
+Within the existing trust-dependent hint allowance: “The fruit is not always the source of its strength” (roots); “A harvest cannot survive forever without its roots” (puzzle); “Fire and dry vegetation are rarely good companions” (fire vulnerability); “Not every pumpkin is meant to be carved” (Essence or repeat trap, as appropriate); or “The ground itself may become your enemy” (active vine hazards). No extra hints.
+
+> *Optional expanded arrival:* Six enormous jack-o'-lanterns illuminate tangled vines inside a wooden fence. Their smiles seem to follow you. A ragged scarecrow stands motionless beneath the harvest moon. Three root clusters glow faintly. A pumpkin-headed figure rises from the clearing, its body twisting like living vines.
+
+Use the original softer narration when appropriate. Do not reveal the Essence's location or the roots' function before examination. Only rolled Monsters act. Allow exploration and preparation; roll initiative when hostilities begin.
+
+#### Optional environmental investigations
+
+Easy DC = 10 + floor(L/4); medium = 12 + floor(L/3); hard = 14 + floor(L/2). Describe obvious features freely. Failed optional checks give no additional information, not damage, hostility or new creatures. Do not duplicate established discovery or release checks.
+
+| Feature | Optional check | Discovery |
+|---|---|---|
+| Glowing roots | Existing medium Nature or Investigation | Identify root sustaining a lantern. |
+| Giant pumpkins | Nature, easy | Supernatural illumination. |
+| Scarecrow | Investigation, easy | Inert scenery, except active effigy. |
+| Platform | Perception, easy | Stair access and elevated position. |
+| Harvest arch | Arcana, easy | Supernatural doorway and illumination. |
+| West pallet | Investigation, easy | Ordinary wooden cover. |
+| West crate | Investigation, easy | Harvest supplies; no premature clue. |
+| Barrels | Investigation, easy | Ordinary storage. |
+| Pumpkin heaps | Nature, easy | Inert pumpkins. |
+| Ground vines | Survival, easy | Navigable clearing routes. |
+| Inner southeast pumpkin | Investigation, easy | Unusual rind, not automatic Essence release. |
+| Monster | Nature or Arcana, medium | Applicable Plant traits and weaknesses. |
+
+#### Extinguish the Harvest
+
+| Narrative identity | Existing root square | Associated giant pumpkin |
+|---|---|---|
+| Root of Growth | C6 R8 | Northwest C3–4 R4–5 |
+| Root of Vitality | C14 R7 | Northeast C19–20 R4–5, via platform |
+| Root of Renewal | C17 R12 | Inner southeast C14–15 R12–14 |
+
+Names are atmospheric; all three retain identical mechanics. Only these three of six giant pumpkins have puzzle roots. Use existing medium Nature or Investigation to identify each root; failed checks leave it unidentified, with legitimate retries permitted. After identification, adjacent hero spends action and medium Athletics or Nature to sever it, or targets it with legal attacks (AC 10, HP 5 + H). Failure leaves root intact; track each root's HP independently. Fire damage works normally against roots, not doubled by Monster vulnerability. Any order; no extra reward or partial suppression.
+
+> The final glowing root breaks. Orange light escapes from the soil. The vines become motionless and the Monsters recoil, their carved faces still glowing.
+
+All three severed suppress Pumpkin Regeneration and L19 Undying Harvest, cancel pending and active The Patch Grows zones and end restraint caused by that environmental hazard. Independent L7 Vine Entangle, L13 Seedling Servant, L18 Rootwalk, other Monster abilities, Rotting Patch and Carving Night remain available when applicable. Preserve existing configured illumination; only root glow fades narratively. No root repair during encounter, automatic defeat, mandatory puzzle completion or extra damage.
+
+#### Patch locations and lighting
+
+Six giant pumpkins: northwest and northeast feed designated roots; inner southeast is Essence objective beside third root; west is repeat-trap location; southwest and far southeast are atmospheric lights. The scarecrow is scenery and active Carving Night effigy only when rolled. West pallet/crate provide low cover and earned clue; platform is an elevated combat position; clearing is the main battlefield. South threshold is entry; north arch is designated return and alternate matching-group entry where accessible. No new tunnels, upper room, treasure tables or automatic pumpkin explosions.
+
+Existing dim ambient and seven fixed lights (six giant pumpkins and harvest arch) use 15-ft bright / 45-ft dim ranges. Apply sight barriers and table lighting conventions. Root destruction does not change light radii. No extra illumination penalty, spreading fire or damage from merely approaching pumpkins.
+
+#### Nonverbal roleplay
+
+The Monster understands Common but cannot speak. It turns its carved face toward greetings, extends vines toward examined roots, grimaces as heroes approach roots, recoils at severing, withdraws from fire, tilts its head at scarecrow inspection, protects the Essence pumpkin through legal actions and flickers when an effigy is destroyed. Optional medium Insight or Nature recognizes protective instincts. No invented speech, telepathy, surrender, free attacks, extra rewards or premature storyline revelations.
+
+#### Combat and staging
+
+Use [[Pumpkin-Headed Monster]]: Medium Plant, HP = 17 + 10L, AC = 12 + floor(L/3), attack = 3 + H, DC = 10 + floor(L/2), Claw = (1 + floor(L/4))d8 + H slashing, reach 5 ft., speed 30 ft., darkvision 60 ft. One attack L1–4, two L5–10, three L11–20; special actions replace Attack action. Shared Tricks after scaling; full individual HP. Fire vulnerability, poison damage immunity and charmed/frightened/poisoned condition immunity. L10 adds necrotic immunity and nonmagical weapon resistance. No inherent cold resistance, radiant vulnerability or Undead/Construct/Fiend classification.
+
+Use existing staging anchors C11 R9, C13 R12, C14 R9 and C8 R12, adjusting to nearby distinct legal squares if scenery obstructs. Additional rolled Monsters use accessible clearing squares, preserving root access, arrival routes and objective paths. Expand arrival positions as needed without overlap. If exceptionally crowded, stage remaining rolled creatures as legal space opens, retaining full quantities and HP, no free attacks or turns and no victory while any remain to enter. Printed scarecrow and pumpkins never add combatants.
+
+Contest roots and Essence with ordinary actions, reposition away from fire, use eligible area abilities against clusters and pressure isolated active threats. Do not automatically target unconscious heroes. Giant pumpkins/barrels block sight and movement; low obstacles grant applicable cover, not automatic total cover. Thin vines are ordinary terrain unless twist specifies otherwise. Preserve central bypasses. Platform C16–18 R4–6 reached via stairs C16–17 R7–8 from foot C16–17 R9. Normal movement, sight, range and cover; no automatic elevation advantage, extra upper room or encounter.
+
+#### Unlocked abilities and counterplay
+
+- L1 Claw and Cursed Harvest as above.
+- L2 Pumpkin Bomb action, 10-ft radius within 30 ft., Dexterity save H d6 fire half on success; one activation across Monsters per round. No separate impact damage or automatic spreading fire. Apply normal damage rules to eligible creatures under profile targeting.
+- L3 Fearful Gaze action, visible enemy within 30 ft., Wisdom save or frightened until end of next turn; success grants encounter immunity. Narrate glowing carved eyes. No paralysis or extra psychic damage.
+- L5 Multiattack.
+- L6 Pumpkin Regeneration heals L HP at start of turn while at least 1 HP remains; fire damage since previous turn suppresses next regeneration, all roots severed suppresses for encounter. Track per Monster and cap at maximum HP. At L19 Undying Harvest increases healing to 2L with same restrictions; cannot resurrect at 0 HP.
+- L7 Vine Entangle action recharge 5–6 (4–6 at L20), 10-ft radius within 30 ft., Strength save or restrained until end of next turn; target or adjacent ally may spend action making scaled Strength check to escape. One active zone across Monsters. Track independently from environmental vines; no automatic difficult terrain, additional damage, suffocation or creatures. Overlapping restraint does not stack penalties; track durations and applicable escape independently.
+- L9 Rotten Aura: enemy starting within 5 ft. Constitution save or poisoned until start of next turn; one save per turn across Monsters.
+- L10 Hardened Rind adds necrotic immunity and nonmagical weapon resistance; L11 Greater Multiattack.
+- L13 Seedling Servant action once per encounter, summon one vine ally using normal summoned-ally stats, one active across encounter, no recursion or Essence. Printed vegetation otherwise inert.
+- L14 Lantern Flare action recharge 6, enemies within 15 ft. Constitution save H d8 fire and blinded until end of next turn on failure, half/no blindness on success; one activation across Monsters per round. No persistent blindness, ignited clothing or extra environmental damage.
+- L15 Harvest Reaper action once per encounter, 15-ft radius within 30 ft., Dexterity save 2H d10 slashing half on success; one activation across Monsters per round. Narrate vines sweeping outward; instantaneous, no ongoing bleeding or permanent geometry changes.
+- L17 Legendary Resistance once/day, twice L20.
+- L18 Rootwalk once per round move half speed through accessible vegetation without opportunity attacks. Respect difficult terrain and solid fences, heaps, giant pumpkins, barrels and other barriers. No teleportation or free attack.
+- L19 Undying Harvest improves regeneration only; L20 King of the Pumpkin Patch improves Vine Entangle recharge and Legendary Resistance only.
+
+#### Existing D6 twists
+
+**1–2, Rotting Patch:** Mark C10–12 R13–16 and C10–11 R11–12, accessible floor only, excluding solid scenery. Normal difficult terrain and disadvantage on smell-dependent Perception within area. Preserve bypasses. No poison damage, disease, exhaustion or automatic poisoned condition. Root completion does not remove rot.
+
+**3–4, Carving Night:** Use scarecrow carved head C10 R7, reached from C10 R8 if clear. Select one participating hero and record; describe carved face taking their likeness. Object AC 10, HP 10. Selected hero at start of turn makes scaled Wisdom save (DC 10 + floor(L/2)); failure imposes disadvantage on next save against Pumpkin Monster abilities before end of that turn. Destroying effigy ends curse and unused disadvantage. No direct damage to linked hero when effigy is struck; no stacking, additional effigies or penalty to campaign dice. Separate from roots, Essence pumpkin and repeat trap.
+
+**5–6, The Patch Grows:** Initiative 20 mark one empty accessible 5-ft square in C7–15 R7–16; describe roots gathering. Next initiative 20 activate; creatures occupying square make scaled Strength save (DC 10 + floor(L/2)) or restrained until end of next turn. Square remains difficult terrain for two rounds, expiring after two further initiative-20 counts. Later entry costs movement but does not trigger repeated restraint saves. One environmental zone at a time; after expiry may mark another at a subsequent initiative 20. All roots severed cancels pending/active zone, associated restraint and future activations. Separate from L7 Vine Entangle. No added creatures or damage.
+
+Distinct twists coexist; identical effects apply once. Environmental twists do not unlock level-gated abilities.
+
+#### Essence and completion
+
+> On examination, one enormous pumpkin pulses with unusual light. Its rind is thick; something dark moves behind its carved face.
+
+Do not single out this pumpkin before investigation. Beside inner southeast giant pumpkin C14–15 R12–14 (e.g. accessible C13 R13), spend existing action and medium Athletics or Nature to carve it open. Failure leaves rind intact; retry permitted. No additional riddle or root-puzzle requirement.
+
+> The rind gives way, revealing one black pumpkin seed glowing faintly orange. This is the Essence of Harvest.
+
+Release before, during or after combat. All rolled Monsters and applicable active summoned enemies cleared and Essence released for successful reward. One Essence per successful committed group roll. At reunion preserve DC 15 Wisdom containment or voluntary absorption, critical hits deal one additional damage die, orange skin tint and pumpkin-spice scent. Follow authoritative [[Essence]]. For single-die attacks apply one additional applicable die after normal critical-hit dice (e.g. d8 weapon crit = 3d8 plus applicable modifiers); do not multiply flat modifiers or introduce another critical multiplier. Flag mixed-die selection for campaign-wide consistency review, without independently rebalancing Essence.
+
+> *On final defeat:* The last Monster unravels into motionless vines. Its carved eyes fade. The surrounding pumpkins stop turning. Boards covering the northern harvest arch shift aside, revealing the familiar entrance hall.
+
+Regeneration cannot return a Monster from 0 HP. Reveal next earned ordered clue at west crate C3–4 R14–16 only on new highest unique bottled milestone, reached from legal adjacent floor (e.g. C5 R16 if clear, not overlapping crate). No extra check or root requirement. Use reunion fallback if milestone confirmed after return. Both exterior openings remain supernaturally sealed until clear; preserve existing early-departure return positions, alternate group entry and DM override. North arch is designated return.
+
+> *Alistair on return:* “A harvest is usually the reward for patience and careful preparation, honored guests. One must simply remember to consider what has been planted.”
+
+Resolve Essence, candy, clues, advancement, resurrection and eligible rests in established reunion order; close shared expedition round once.
+
+#### Repeat presentation
+
+> The harvest arch glows again. Several loose pumpkins have changed places. The carved faces turn toward you as the roots begin moving beneath the soil. The corrupted harvest has returned.
+
+Rearrange eligible movable props and rolled tokens only; record locations, preserve fixed artwork, roots, giant pumpkins, platform, Essence and clue. Retain fresh quantities, familiar-trap advantage and distinct twist substitution.
+
+**The Rotten Harvest** is the thematic name for existing repeat-only Bursting Jack-o'-Lantern, not another trap. West giant pumpkin C3–4 R10–12, distinct from effigy and Essence. Before reveal designate one legal accessible adjacent armed square (e.g. C5 R11 if clear); telegraph rattling, orange smoke and cracking rind. First hero entering armed square makes hard Dexterity save (DC 14 + floor(L/2)), H d10 fire half on success. One activation per visit, no additional area damage, spreading fire or new Monsters. Ordinary detection, bypass and legitimate disarming allowed; preserve familiar-trap advantage and safe objective access.
+
+### Map — tactical staging
+
+**Encounter identity:** Sever the glowing roots in the fenced pumpkin patch.
+
+North is the top of the map. Place props and monsters on reachable grid squares; solid terrain blocks movement, and cover applies when it obstructs an attack. Printed scenery is not an extra combatant. These staging notes use the existing scaling, traps, twists, repeat rules, clue milestones and Essence awards, not additional mandatory checks or damage.
+
+| Visible feature | DM staging and interaction |
+|---|---|
+| South plank threshold (columns 10–13, rows 19–21) and harvest arch (columns 10–13, rows 1–4) | Entry at the south; the harvest arch is the return, and alternate entry where accessible. |
+| Large glowing north-west (columns 3–4, rows 4–5), north-east (columns 19–20, rows 4–5) and inner south-east (columns 14–15, rows 12–14) pumpkins | Three drawn lantern roots on reachable floor: column 6, row 8; column 14, row 7; column 17, row 12. The inner south-east pumpkin holds the Essence (step 6). Other pumpkins are scenery. |
+| North-east wooden stair (columns 16–17, rows 7–8) and platform (columns 16–18, rows 4–6) | Beside the north-east root; no invented upper room. |
+| Central earth and tangled vines (columns 7–15, rows 7–16) | Keep a navigable lane; vines are difficult terrain only when a twist says so. |
+| West pallet and crate (columns 3–5, rows 13–16), barrels (columns 19–20, rows 12–14; columns 15–16, rows 18–19) and scarecrow (columns 8–11, rows 6–10) | Cover where they block an attack; the scarecrow's carved head at column 10, row 7 for the effigy and a different carved pumpkin, the west giant (columns 3–4, rows 10–12), for the repeat burst. |
+
+**Run at the table:** Stage rolled Monsters on open floor near lanterns. Players identify and sever or attack roots using existing rules; fighting directly remains possible. Use the active vine zone or effigy only as written. Seed Essence in the inner south-east giant jack-o'-lantern (columns 14–15, rows 12–14), released at any time; clue at the accessible west crate (columns 3–4, rows 14–16); the harvest arch returns.
+
+### Encounter setup
+
+Each group rolls D6; identical twist effects apply once. Scaled save DC uses profile; medium DC 12 + floor(L/3), easy DC 10 + floor(L/4).
+
+| D6 | Twist |
+|---|---|
+| 1–2 | Rotting patch: designated rotten squares are difficult terrain; smell-dependent Perception at disadvantage within them. |
+| 3–4 | Carving night: one carved pumpkin bears a hero's likeness, AC10 HP10. Hero Wisdom save at start of turn or disadvantage on next save against Pumpkin abilities before end of turn; destroy pumpkin to end. One active effigy. |
+| 5–6 | The patch grows: initiative 20 mark one empty 5-ft square; next initiative 20 vines make it difficult terrain for two rounds; creatures there Strength save or restrained until end of next turn. One active zone, no extra monsters. |
+
+Size: 22 x 22 squares
+Essence: columns 14–15, rows 12–14
+Windows: 0
+
+---
+
+## 20 Troll Cave
+
+Canonical source: [[20 Troll Cave]].
+
+**VTT checkpoint:** After the expedition rolls, move the committed group to this map and build once. Use the room-specific checks, monster card and initiative for the actions below. Track any counterplay manually or with the Story checklist. Confirm completion before returning the group to the hall.
+
+**Monster:** [[Troll]] · **Essence:** Essence of Regeneration
+
+![20 Troll Cave map](../Lairs/images/20%20Troll%20Cave%20map.jpg)
+
+### Scene — DM runbook
+
+**DM only.** D20 result 20 leads here. The map is 24 squares across and 24 rows down. Positions below are given as column, row: column 1 is the left edge, row 1 is the top. North is the top of the map. The open cave floor is roughly columns 3–22, rows 4–22, ringed by solid boulders. Place props in accessible positions; they are not necessarily printed on the map.
+
+#### 1. Before opening the door (in the entrance hall)
+
+- Lock L from the highest active hero level. H = ceil(L/2).
+- Roll one D4 of [[Troll]] per committed group. Sum matching destinations. Each Troll has full individual HP. No automatic minions.
+- Each group rolls a D6 on the twist table in Encounter setup. Identical twist effects apply once.
+- Work out the DCs: medium 12 + floor(L/3), easy 10 + floor(L/4). The scaled save DC uses the profile.
+- **Trolls:** not drawn on the map: place the rolled Troll tokens near the straw beds and boulder lanes. The first at column 10, row 8 (in front of the northern shelter), then column 21, row 13 (east straw bed), column 13, row 19 (central straw bed) and column 7, row 10 (north-west bone yard). They are large: keep them out of one-square gaps.
+- **Stew pot:** drawn on the map: the bubbling black pot on its fire at columns 12–14, rows 8–10. The small clay pot at column 18, rows 18–19 is not the stew pot, but it matters (step 6).
+- **Candy buckets:** drawn beside the stew pot at columns 15–17, rows 9–10.
+- **Three sour ingredient jars:** not drawn on the map: place tokens at column 10, row 7 (beside the shelter's west post), column 20, row 10 (the foot of the ramp) and column 20, row 20 (beside the south-east crate).
+
+#### 2. Reveal the map / Read aloud
+
+Show the map. The heroes come in through the stone cave mouth in the west wall (column 2, rows 14–15). It is physically open and does not lock behind them; departure remains supernaturally sealed until all Trolls are cleared (step 6). They walk down the stone steps (columns 3–5, rows 14–16). Put the heroes on the open dirt just east of the foot of the steps, on columns 6–8, rows 15–16.
+
+> *Read aloud:* A damp cave smells of burnt sugar. Broken candy buckets sit beside a bubbling stew pot. A huge figure grumbles, 'My treats. All mine.' At L2 or above, describe it scratching a wound that closes before your eyes.
+>
+> *Turn it down:* Heavy footsteps echo beyond the cavern bend.
+
+Point out what the heroes see:
+
+| Place | Columns, rows | What to say |
+|---|---|---|
+| Cave mouth and stone steps | mouth column 2, rows 14–15; steps columns 3–5, rows 14–16 | The way in and the way back. Flat stone slabs running down to the floor, in a green glow. A carved jack-o'-lantern grins at column 7, row 14. |
+| Big boulders | columns 8–10, rows 10–13 and columns 15–18, rows 14–16 | Two tall rocks in the middle of the floor. Wide lanes run round both. |
+| North-west bone yard | columns 4–9, rows 5–10 | Big loose bones, a rib cage and one boulder (columns 4–6, rows 7–9). |
+| Northern straw shelter | columns 10–17, rows 2–6 | A lean-to roofed with shaggy straw on wooden posts, with a lantern and a straw bed inside. Its south side is open. |
+| Stew pot and candy buckets | pot columns 12–14, rows 8–10; buckets columns 15–17, rows 9–10 | The pot bubbles green over its fire. Candy spills from two broken buckets. |
+| Central floor | columns 6–19, rows 11–17 | The open middle. |
+| North-east wooden ramp | columns 19–22, rows 4–9 | A plank deck with side rails. Step on at its south foot (columns 19–22, row 9). There is no upper floor. |
+| East straw bed | columns 19–23, rows 12–15 | A straw heap with a ragged blanket. |
+| Central straw bed | columns 11–15, rows 18–22 | A big straw heap with a ragged blanket. |
+| South-west bone scatter | columns 4–7, rows 19–21 | Loose bones. |
+| South-east crate | columns 21–23, rows 18–20 | An open wooden crate. A log pile lies south of it (columns 20–22, rows 20–22). A small clay pot stands to its west at column 18, rows 18–19 (DM: it matters, step 6; do not single it out). |
+
+Light: the cave is dim. The stew fire glows around column 13, row 10 (bright 10 ft, dim 20 ft). The shelter lantern (column 11, row 4) and the jack-o'-lantern (column 7, row 14) each give a little light (bright 5 ft, dim 10 ft), and the cave mouth glows (column 2, row 15; bright 5 ft, dim 15 ft).
+
+Ask the heroes what they do.
+
+#### 3. Exploration and roleplay
+
+- **Boulders:** the rock ring, the two big boulders and the bone yard boulder are solid. They block movement and sight, and provide cover where appropriate.
+- **Low cover:** the crate, the log pile, the stew pot, the candy buckets, the ramp's west rail and the edges of the steps are low.
+- **Printed remains:** the bones are inert scenery.
+- **Finding the jars:** a hero who searches near the shelter, the ramp or the crate makes a medium Survival or Investigation check. Success finds the harmless sour ingredient jar there (column 10, row 7; column 20, row 10; or column 20, row 20). On a failure it is not found.
+- No premature guest identities or storyline revelations.
+
+#### 4. Sour Stew (puzzle / counterplay)
+
+1. A hero carries a found jar to the stew pot at columns 12–14, rows 8–10 and adds it, using one action for each jar.
+2. When all three jars are in, the pot is complete. An adjacent hero can tip it once, as an action, onto one Troll within 5 ft. of the pot.
+3. That Troll makes a Dexterity save: H d6 acid damage, half on a success. Its regeneration is suppressed on its next turn.
+
+Ordinary fire and acid remain alternatives against regeneration. Sour Stew and Troll Stew share one cauldron and one tipping use; completed sour preparation replaces the twist's fire damage with acid. See expanded guidance.
+
+#### 5. Combat
+
+Roll initiative when hostilities begin. The Trolls stand where you placed them in step 1.
+
+- D4 [[Troll]] per committed group; sum matching destinations, full individual HP, no automatic minions.
+- Use unlocked profile abilities only. Special actions replace the Attack action.
+- **Bone pile twist only:** the designated bone-covered ground is the north-west bone yard (columns 4–9, rows 5–10), the central straw bed (columns 11–15, rows 18–22; describe bones in the straw) and the south-west bone scatter (columns 4–7, rows 19–21). It is difficult terrain; Stealth checks involving movement there are at disadvantage.
+- **No fire here twist only:** nonmagical flames require a medium Survival check when lit in the damp cave, or they extinguish. Magical fire is unaffected. The stew fire, the lantern and the jack-o'-lantern are already lit and stay lit.
+- **Troll stew twist only:** the pot at columns 12–14, rows 8–10 is already hot. An adjacent action tips it once onto one Troll within 5 ft.: Dexterity save, H d6 fire, half on a success. Any damage suppresses its next regeneration.
+
+#### 6. Defeat and Essence of Regeneration
+
+The Essence is trapped in the small clay pot at column 18, rows 18–19. Inside is a green stone that slowly repairs its own cracks.
+
+- **Release:** a hero next to the pot smashes it with an action or attack. Its cracks heal at once unless the blow deals fire or acid damage (a torch or a spell).
+- Heroes can do this at any time during the visit, before, during or after the fight.
+- Nobody leaves until all the Trolls are cleared: a hero who goes out through the cave mouth earlier is returned to the nearest open square just inside it, at the top of the stone steps (column 3, rows 14–15). The DM can lift the seal.
+
+Award one Essence of Regeneration per successful committed group roll. Resolve containment at reunion (see [[Essence]]).
+
+#### 7. Clue and return
+
+- **Clue:** an appropriate prop may deliver the next ordered clue only upon a new highest unique bottled milestone. Use the south-east crate (columns 21–23, rows 18–20), reached from column 20, row 18. No premature guest identities or storyline revelations.
+- **Exit:** up the stone steps; the stone cave mouth (column 2, rows 14–15) opens to the hall. It stays sealed until every Troll falls (step 6).
+
+Return to [[00 Start]].
+
+#### 8. Repeat and simultaneous rolls
+
+- **Matching rolls:** sum matching destinations. Each group rolls D6; identical twist effects apply once.
+- **Repeat visits:** roll fresh D4 quantities. A repeated twist effect advances to the next distinct effect, wrapping. Familiar trap checks have advantage. Monsters remember the heroes and props rearrange. No extra attacks or automatic elite minions.
+- **Repeat-only hard trap — Falling Stalactite:** add one telegraphed hard trap at a marked cave edge. Mark columns 8–10, row 20, just north of the green rock spikes drawn at the south edge. Dexterity save DC 14 + floor(L/2); H d10 bludgeoning damage and prone on a failure, half damage on a success; once.
+- Follow [[Dungeon Master's Guide]] for death, reunion and clock.
+
+### Expanded gameplay guidance
+
+#### Arrival and earned hints
+
+> The Devil's Die settles on twenty. Green light spreads across the carved Troll's face. A heavy thud shakes the doorway. Alistair wrinkles his nose. “Some creatures are remarkably difficult to persuade to remain defeated, honored guests. This particular inhabitant is especially stubborn.”
+
+Within the existing trust-dependent hint allowance: “A little sourness may ruin an otherwise excellent meal” (Sour Stew); “Fire and acid have rather permanent consequences for certain creatures” (weaknesses); “Large creatures cannot follow you everywhere” (lanes); “Not every cooking pot contains dinner” (Essence, when appropriate); or “Do not mistake a fallen creature for a defeated one” (Refuse to Die, L9+). No extra hints.
+
+> *Optional expanded arrival:* Green light reflects from moss-covered walls. Bones lie around enormous boulders. A black cauldron bubbles over an orange fire beside overturned candy buckets. A massive figure looks up. “My candy. You bring more?”
+
+Use original softer narration when appropriate. Describe healing wounds only at L2+; at L1 use threatening appearance without regeneration. The speaker is one rolled Troll. Allow exploration, conversation and preparation before hostilities; roll initiative when hostilities begin.
+
+#### Optional investigations and cave locations
+
+Easy DC = 10 + floor(L/4); medium = 12 + floor(L/3); hard = 14 + floor(L/2). Describe visible features freely. Failed optional checks give no additional information, not damage, hostility or new creatures. Do not duplicate established jar discovery checks.
+
+| Feature | Optional check | Discovery |
+|---|---|---|
+| Bubbling stew | Nature, easy | Supernatural mixture of candy and ingredients. |
+| Northern shelter | Existing medium Survival or Investigation | First sour ingredient. |
+| Northeast ramp | Existing medium Survival or Investigation | Second sour ingredient. |
+| Southeast crate | Existing medium Survival or Investigation | Third sour ingredient. |
+| Candy buckets | Investigation, easy | Ordinary Halloween candy props. |
+| Boulders | Perception, easy | Narrow passages and wider lanes. |
+| Northern straw bed | Survival, easy | Troll sleeping area. |
+| East straw bed | Investigation, easy | Ordinary bedding. |
+| Southern straw bed | Investigation, easy | Bedding or active Bone Pile terrain. |
+| Bone yard | Medicine, easy | Old inert remains. |
+| Log pile | Nature, easy | Ordinary wood, potential legitimate fire-bearing object. |
+| Small clay pot | Investigation, easy | Self-repairing cracks. |
+| Green glow | Arcana, easy | Supernatural illumination. |
+| Troll | Nature, medium | Applicable Giant traits and weaknesses. |
+
+The northern shelter holds a bed and first ingredient; northeast ramp holds second ingredient and elevated position; southeast crate holds third ingredient and earned clue. Central cauldron is puzzle counterplay; candy buckets are atmosphere, not automatic campaign candy or treat rolls. Central boulders divide routes; northwest bone yard and southern bone scatter are inert remains. Eastern and southern beds are staging scenery. Small clay pot is separate Essence objective; log pile is ordinary wood/cover. West cave mouth is the only entry and return. No new tunnels, upper floor, extra treasure or enemies.
+
+#### Sour Stew
+
+| Narrative ingredient | Existing token location |
+|---|---|
+| Sour Apple Extract | C10 R7, shelter west post |
+| Bitterroot Brine | C20 R10, ramp foot |
+| Black Lemon Syrup | C20 R20, southeast crate approach |
+
+Harmless fictional props, not separate powers or recipes. Locate each with existing medium Survival or Investigation; failure leaves it hidden, legitimate retries permitted. If an anchor overlaps an obstacle, place jar on nearest accessible floor beside feature and record before reveal. Carry to stew pot C12–14 R8–10; adjacent hero spends one action per jar adding it, any order. Track hidden, recovered and added states independently.
+
+> The final sour ingredient disappears beneath the bubbling stew. The liquid turns brilliant yellow. “Who ruin dinner?”
+
+No free movement or forced approach from narration. Once all three added, adjacent hero spends action tipping pot onto one Troll within 5 ft. of pot, scaled Dexterity save (DC 10 + floor(L/2)), H d6 acid damage half on success, suppress its next regeneration. Apply fire/acid vulnerability to resulting damage. No splash to other creatures.
+
+#### Shared cauldron adjudication
+
+| Pot state | Special tipping effect |
+|---|---|
+| Ordinary, unsoured | Unavailable |
+| Troll Stew twist, unsoured | H d6 fire |
+| All three ingredients added | H d6 acid, replacing twist fire |
+| Already tipped | Unavailable |
+
+One shared tipping use per encounter, not one per mechanic. Track intact/upright, ingredients added and tipped states. Completing sour preparation or tipping disables L15 Devour Stew for all Trolls; no refilling or resetting during encounter. Ordinary Devour Stew consumes personal allowance, not entire pot. The underlying fire remains lit. Puzzle optional; ordinary fire/acid remain effective. Sour jars individually grant no combat damage or buffs.
+
+#### Roleplay
+
+Trolls speak Giant and rudimentary Common. Use short possessive statements from rolled creatures only.
+
+| Hero action | Response |
+|---|---|
+| Greets Troll | “Who you?” |
+| Asks about candy | “Mine. All mine.” |
+| Offers ordinary candy | “More treats?” |
+| Approaches cauldron | “No touch dinner!” |
+| Finds jar | “That smells bad.” |
+| Adds ingredient | “What you doing?” |
+| Completes puzzle | “You ruin food!” |
+| Uses fire | “No fire! Bad fire!” |
+| Uses acid | “Burns! Stop!” |
+| Examines clay pot | “Mine too!” |
+| Requests passage | “You stay. Troll hungry.” |
+
+Optional medium Insight recognizes hunger/possessiveness; Persuasion or Deception supports ordinary bargaining or misdirection. No automatic surrender, extra action denial, free attacks, permanent candy deductions or premature storyline revelations.
+
+#### Combat and Large creature staging
+
+Use [[Troll]]: Large Giant, HP = 20 + 12L, AC = 11 + floor(L/3), attack = 3 + H, DC = 10 + floor(L/2), damage = (1 + floor(L/4))d10 + H. Speed 30 ft., darkvision 60 ft., advantage on smell-based Perception. One attack L1–4, two L5–10, three L11–20; special actions replace Attack action. Full individual HP; shared Tricks after scaling. Fire and acid vulnerability, no inherent damage immunities/resistances or condition immunities. L10 grants advantage on saves against exhaustion and forced movement, not blanket immunity or advantage on all Strength checks.
+
+Use existing anchors C10 R8, C21 R13, C13 R19 and C7 R10. Verify legal 2-by-2 footprints, adjusting to nearest legal floor if anchor overlaps solid terrain. Keep Trolls out of one-square gaps as the runbook specifies. Additional rolled Trolls occupy distinct accessible Large footprints; expand hero arrivals near C6–8 R15–16 without overlap. Preserve entry, jar, pot and Essence access. If exceptionally crowded, stage remaining rolled Trolls as legal space opens, retaining full quantities/HP, no free attacks/turns and no victory while any remain to enter. No extra enemies from scenery.
+
+Defend stew and ingredients through legal actions, pursue active threats along wide lanes, reposition against fire/acid, use Bone Throw at range when unlocked and Crushing Grip against isolated targets. Do not automatically target unconscious heroes. Boulders/walls block sight and movement; low objects grant cover only when obstructing attacks. Ramp C19–22 R4–9 reached from south foot R9 where footprint fits; normal movement/range/cover, no automatic elevation advantage or upper room.
+
+#### Regeneration and Refuse to Die
+
+| Locked level | Start-of-turn healing while HP at least 1 | Return allowance |
+|---|---|---|
+| L1 | None | 0 |
+| L2–4 | H | 0 |
+| L5–8 | L | 0 |
+| L9–18 | L | 1 |
+| L19 | 2L | 1 |
+| L20 | 2L | 2 |
+
+Track HP and fire/acid or stew suppression individually, capped at maximum HP. Any positive fire/acid damage since previous turn suppresses next regeneration; clear that interval after start-of-turn resolution. Tipped stew affects only selected Troll, not whole encounter. Ordinary regeneration never returns a creature from 0 HP; L19 only improves healing.
+
+L9 Refuse to Die: at 0 HP, if fatal damage not fire/acid, regeneration not suppressed and allowance remains, mark pending return at start of next turn. Downed Troll remains targetable but cannot act or react. Fire/acid damage while downed prevents pending return. Otherwise returns at 1 HP, retaining identity and consumed abilities. No full HP restoration, extra Essence or refreshed Legendary Resistance. Resolve pending return instead of ordinary start-of-turn healing at that same instant; track per creature. L20 permits two returns total. Confirm no eligible pending returns before victory.
+
+> The Troll collapses. Its fingers twitch and wounds begin drawing together. The creature is not finished.
+
+#### Unlocked abilities
+
+- L1 Claw (5-ft melee slashing), Bite (5-ft melee piercing), Keen Smell as above.
+- L2 Regeneration; L3 Sweeping Claw action targets one enemy within 5 ft., Strength save H d8 slashing and prone on failure, half/no prone success. Not area damage or extra Bite.
+- L5 Multiattack and improved regeneration.
+- L6 Crushing Grip replaces one claw with normal 2014 grapple contest; one held target. Grappled is not restrained; no added crushing damage or suffocation. Normal escape contest, separation and incapacitation rules apply. Remaining attacks only as legally available.
+- L7 Bone Throw action one enemy within 30 ft., Dexterity save H d8 bludgeoning half on success; no prone. Existing bones serve as narrative ammunition, not extra creatures or mandatory ammunition ledger.
+- L9 Refuse to Die as above; L10 Cave Endurance; L11 Greater Multiattack.
+- L13 Trollspawn action once per encounter, one active small Troll ally across encounter, normal summoned-ally stats, no regeneration, recursive summons or Essence.
+- L14 Rampaging Charge action moves up to speed along legal route, then one reachable target Strength save H d10 bludgeoning and prone on failure, half/no prone on success. Respect solid boulders and legal Large footprints; no free Attack action afterward.
+- L15 Devour Stew action once per Troll per encounter while adjacent to intact unsoured upright pot, heal L HP capped at missing HP. Separate from ordinary regeneration; fire/acid suppression does not independently disable it. Sour puzzle or tipped pot disables all uses. Consumes action and personal allowance, not entire pot.
+- L17 Legendary Resistance once/day; L18 Lumbering Pursuit once per round moves half speed without opportunity attacks, respecting terrain/footprint, no extra attack.
+- L19 Unending Regeneration improves healing only; L20 Indestructible Appetite increases Legendary Resistance to twice/day and Refuse to Die to twice/encounter; fire/acid bypass remains.
+
+#### Existing D6 twists and lighting
+
+**1–2, Bone Pile:** Mark C4–9 R5–10, C11–15 R18–22 and C4–7 R19–21; exclude solid rock/wall squares. Normal difficult terrain and disadvantage on Stealth involving movement within marked ground only. Large Trolls do not ignore costs. No automatic noise attacks, damage or skeletons; preserve bypasses.
+
+**3–4, No Fire Here:** Newly lit nonmagical flames require medium Survival check at ignition; failure extinguishes, legitimate retry permitted. No repeated per-round checks. Magical fire and acid unaffected. Existing stew fire, shelter lantern and jack-o'-lantern remain lit; legitimate use of existing fire source permitted, newly lit torch still checks. Preserve a usable fire/acid route to Essence.
+
+**5–6, Troll Stew:** Existing hot pot can be tipped as adjacent action once onto one Troll within 5 ft., scaled Dexterity save H d6 fire half on success; positive damage suppresses its next regeneration. Shared cauldron rule above; sour completion replaces fire with acid, never two tipping uses.
+
+Distinct twists coexist; identical effects apply once. Preserve dim ambient and configured lights: stew fire 10-ft bright/20-ft dim, shelter lantern and jack-o'-lantern 5-ft bright/10-ft dim, cave mouth 5-ft bright/15-ft dim. Apply sight barriers. Tipping does not extinguish stew fire. Green entrance glow is illumination, not damaging fire or acid.
+
+#### Essence and completion
+
+> On examination, the small clay pot develops a thin crack that closes before your eyes.
+
+Do not single out the pot before investigation. At C18 R18–19, adjacent hero spends action or applicable attack breaking it. Ordinary blow repairs immediately; fire or acid damage breaks permanently. No extra mandatory check. Allow legitimate fire-bearing object or existing available fire source to provide required fire damage under ordinary interaction rules (including carrying an existing burning object if practical); no specific spell or new guaranteed magic item required. Newly ignited nonmagical flames still follow active twist. Do not treat harmless sour jars as damaging acid. Preserve distinction from large cauldron.
+
+> The clay pot breaks and its fragments remain scattered. Inside lies a green stone whose cracks slowly disappear. This is the Essence of Regeneration.
+
+Release before, during or after combat. Clear all rolled Trolls, pending returns and applicable active summoned enemies and release Essence for successful reward. One Essence per successful committed group roll. At reunion preserve DC 15 Wisdom containment or voluntary absorption, bonus action once/day to regenerate 1d4 HP at start of each turn for one minute while at least 1 HP; faint green tint and small cuts closing. Follow authoritative [[Essence]]; no resurrection, Refuse to Die or inherited damage vulnerabilities.
+
+> *On final defeat:* The last Troll collapses. The cavern falls still. This time it does not rise. Green light spreads across the western steps, revealing the familiar entrance hall.
+
+Resolve all pending returns before victory. Reveal next earned ordered clue at southeast crate C21–23 R18–20 from C20 R18 if clear, only on new highest unique bottled milestone. No Sour Stew requirement or additional check. Use reunion fallback if milestone confirmed after return. West cave mouth remains supernaturally sealed until clear; preserve existing return positions and DM override.
+
+> *Alistair on return:* “Persistence is an admirable quality, honored guests. Although there are occasions when refusing to accept an ending becomes rather unwise.”
+
+Resolve Essence, candy, clues, advancement, resurrection and eligible rests in established reunion order; close shared expedition round once. Door 20 completion does not automatically summon Umbraeth; follow established campaign trigger.
+
+#### Repeat presentation
+
+> Fresh candy lies beside the cauldron. Several containers have changed places. “You again! No ruining dinner this time!”
+
+Rearrange eligible movable props and jar tokens on reachable floor, record locations and retain discovery requirements. Preserve fixed artwork, cauldron, Essence pot, clue and entrance. Fresh quantities, familiar-trap advantage and distinct twist substitution remain.
+
+**The Cavern's Revenge** is the thematic name for existing repeat-only Falling Stalactite, not another trap. Mark C8–10 R20 at south edge. Telegraph falling fragments, shifting stalactite and cracked base. First hero entering accessible armed square triggers hard Dexterity save (DC 14 + floor(L/2)), H d10 bludgeoning and prone on failure, half/no prone success. One activation across region, not each square. Ordinary detection, bypass and legitimate disarming permitted; preserve familiar-trap advantage and safe routes. No cave collapse, permanent obstruction or extra monsters.
+
+### Map — tactical staging
+
+**Encounter identity:** Use shelter and stew to counter regeneration.
+
+North is the top of the map. Place props and monsters on reachable grid squares; solid terrain blocks movement, and cover applies when it obstructs an attack. Printed scenery is not an extra combatant. These staging notes use the existing scaling, traps, twists, repeat rules, clue milestones and Essence awards, not additional mandatory checks or damage.
+
+| Visible feature | DM staging and interaction |
+|---|---|
+| West stone steps (columns 3–5, rows 14–16) and cave mouth (column 2, rows 14–15) | Entry and return. |
+| Boulders (columns 8–10, rows 10–13; columns 15–18, rows 14–16; columns 4–6, rows 7–9) | Solid rocks block movement and provide cover where appropriate. |
+| Northern straw shelter (columns 10–17, rows 2–6) and stew pot (columns 12–14, rows 8–10) | The pot is drawn; first sour jar at column 10, row 7. |
+| North-east wooden ramp (columns 19–22, rows 4–9) and south-east crate (columns 21–23, rows 18–20) | The other two jars beside accessible features: column 20, row 10 and column 20, row 20; no invented upper floor. The small clay pot at column 18, rows 18–19 holds the Essence (step 6). |
+| Bones and straw piles | Mark Bone Pile difficult terrain when the twist applies (columns 4–9, rows 5–10; columns 11–15, rows 18–22; columns 4–7, rows 19–21); printed remains are inert. |
+
+**Run at the table:** Stage Trolls near straw beds and boulder lanes. The pot is tipped as the scene and the Troll stew twist describe; ordinary fire and acid still work against regeneration, as the puzzle says. Telegraph the repeat stalactite at the marked cave edge (columns 8–10, row 20). Green stone in the small clay pot (column 18, rows 18–19), released at any time; clue at the south-east crate; west return.
+
+### Encounter setup
+
+Each group rolls D6; identical twist effects apply once. Scaled save DC uses profile; medium DC 12 + floor(L/3), easy DC 10 + floor(L/4).
+
+| D6 | Twist |
+|---|---|
+| 1–2 | Bone pile: designated bone-covered ground difficult terrain; Stealth checks involving movement there at disadvantage. |
+| 3–4 | No fire here: nonmagical flames require medium Survival check when lit in damp cave or extinguish; magical fire unaffected. |
+| 5–6 | Troll stew: pot already hot; adjacent action tips it once onto one Troll within 5 ft., Dexterity save H d6 fire half; any damage suppresses next regeneration. |
+
+Size: 24 x 24 squares
+Essence: column 18, rows 18–19
+Windows: 0
+
+---
+
+## Final — The Fifth Toll and Umbraeth
+
+Canonical source: [[Umbraeth Final Encounter]].
+
+**VTT checkpoint:** Return all resolved groups to the entrance. Confirm five distinct bottled types and the ritual decision. Use the tracker to prepare the Fifth Toll, select the five summoning types and verify Umbraeth's token, locked level, trust and the dawn tracker. Use the monster profile and [[Umbraeth Scaling]] and [[Umbraeth Essence Powers]] for the actual numbers and selected powers. Reveal him at the altar, stage the heroes, then start initiative. Do not double-advance the clock. Resolve any pending return before confirming victory.
+
+DM-only runbook. Use [[Umbraeth Scaling]], [[Umbraeth Essence Powers]], [[Story & Rules/Storyline|Storyline]], [[Alistair Drevan]] and [[Shadeclaw]]. This procedure supersedes contradictory legacy final combat mechanics, not ordinary lair rules.
+
+### Midnight preparation
+
+- Resolve the final expedition, body recovery, resurrection sacrifices, milestones, clues, candy and eligible short rests before the midnight ritual, including the full tenth-round reunion. Five distinct bottled types are required at summoning. If fewer, permanent trapped-souls ending. If more, party selects exactly five. No extra expeditions or free rest after objective reached.
+- Record selected types and bottle counts, absorbed powers, shared Tricks and surviving personal Treats, highest active living hero level L, H, trust snapshot and Shadeclaw availability. Lock L and trust. Do not count NPCs. Apply shared Tricks once to boss and any hostile summon.
+- Build base HP, AC, damage, saves and resources from [[Umbraeth Scaling]]. Prepare five named power cards (active/suppressed, expiry and limited uses). Record actual damage dealt and healing spent per round. No bonus HP or abilities for duplicate or consumed Essences.
+- Place heroes and Umbraeth on accessible positions on existing hall map; ensure reachable routes, describe dim light and any safe bright areas before initiative. Alistair and Shadeclaw are narrative support, not extra unrestricted combatants. Allow heroes to inspect the five manifested powers and know the bottle tactic.
+
+### The Fifth Toll — transition into the entrance battle
+
+Follow [[00 Start#8b. The Fifth Toll — return with the final Essence]] after all committed groups are resolved and reunion rewards are reconciled. An early returning group may hear Alistair ask them to wait; no living hero is pulled from an unfinished lair. The toll is narrative only. After the final round closes once, verify five distinct bottled types remain and the DM explicitly confirms preparation and the party's ritual decision. Advance directly to midnight if early, lock the existing level and trust snapshot at summoning, and manifest Umbraeth at the altar on the original 00 Start entrance map. Retain the physical vials and all surviving effects under their existing rules. Describe the five manifested motifs, explain suppression and begin initiative only after staging. Do not create a separate battlefield or an additional ritual check.
+
+**Approved final setup:** use the staging below, the twelve-round supernatural dawn deadline, and preserve spent resources at midnight. Midnight itself does not recharge once-per-day Essence powers; their ordinary recovery definition remains a separate campaign-wide decision.
+
+### Expanded final battle staging and preparation
+
+Use the original 28-by-28 entrance hall map; no new arena or artwork. C/R are one-based columns/rows. Suggested legal positions: Umbraeth occupies C14–15 R12–13, with the five-hollow altar at C14 R13 treated as a nonblocking ritual marker after manifestation. Heroes choose distinct accessible squares in C10–19 R16–18 or nearby legal floor, without overlapping the boss, objects or each other. Alistair at C5 R14 and Shadeclaw at C7 R13 are narrative support markers. Verify footprints and allow nearby legal adjustments before initiative. The stairs, portraits, clock C24–25 R15–18, candy table C12–17 R20–21 and locked south exit retain their existing geometry. The twenty portals are inactive; no further expedition or escape route. Chandelier overhead does not block movement. Preserve dim ambient, chandelier 30-ft bright/60-ft dim and four candelabra 5-ft bright/10-ft dim. No automatic extinguishing or damaging light.
+
+After all groups reconcile, deliver any earned missing clues in order, including the fifth note at the clock. Allow final questions about Alistair, Mara, the contract and former guests without additional checks or trust gates; do not invent Mara's fate. Keep trust private.
+
+> The chandelier stops swaying. Every candle leans toward the altar. The clock tolls. Alistair looks at the vials. “Five. After all these years... five.”
+
+If any committed group remains unresolved, this is foreshadowing only. Complete body recovery, resurrection sacrifices, milestones, candy and eligible rests; close the round once. If fewer than five distinct types remain, resume expeditions only when remaining slots permit. Otherwise select exactly five, record physical bottle ownership/counts, surviving absorbed powers, personal Treats, shared Tricks, living hero levels, trust and Shadeclaw. Record actual current/max HP, spent class and Essence resources; no automatic recharge, extra rest or candy at midnight. Advance directly to midnight if early. DM confirmation is bookkeeping, not a new check. Lock highest active living hero L and H, trust and five types; apply shared Tricks once to boss and each hostile summon, not NPCs.
+
+> The clock strikes twelve. Five streams rise from the vials above the altar, leaving the glass in your hands. A towering shadow forms beneath the chandelier. “Every guest leaves something behind. Tonight, you have brought me five.”
+
+Use only selected motifs from [[Narrative and Endings]], existing boss artwork/token, and authoritative scaled powers, never legacy high-level handout numbers. Explain each selected power's observable danger and bottle tactic before initiative. Essential information is available at every trust tier.
+
+> Alistair: “He has taken their echoes, not their substance. Break one, and for a brief moment the power it represents will abandon him. Choose your moment carefully.”
+
+A hero holding a filled selected-type vial spends one action to smash it; permanently decrement that bottle and immediately end matching dependent effects. Track expiry through end of Umbraeth's next turn, including if smashed during his turn (expiry is the following boss turn). Re-smashing refreshes, never stacks; no reset of uses, refund of damage/healing, change to five types or undoing summoning. Different types may be suppressed together. No Arcana check; nonselected bottles do not suppress powers.
+
+### Three narrative phases, one HP pool
+
+| Phase | Trigger | Read aloud / effect |
+|---|---|---|
+| Manifestation | Summoning | Five echoes rise from the altar; describe a visual motif for each selected Essence. All five powers active. |
+| Fracture | First time below half max HP | The shadow cracks and trapped voices emerge. Trigger Trusted/Neutral light revelation and Neutral aid as applicable. No HP reset, extra action or new power. |
+| Final hour | First time at or below one-quarter max HP | The walls tremble, portraits whisper, and the five echoes flicker. Narrative only; no extra damage, automatic attack or new ability. |
+
+Optional dialogue: Manifestation — “You believed you were collecting the means to escape.” Fracture — “You think these walls are stone? Listen to them.” Final Hour — “The house remembers. The house will not let you go.” Use gentler imagery when requested.
+
+Thresholds trigger only once even if he heals above them. If one hit crosses two thresholds resolve both in order. If final defeat occurs on the crossing, resolve victory rather than adding combat actions. Returning to 1 HP through Undying Resilience does not reset phases.
+
+### Round procedure
+
+1. Start combat round: reset empowered-hit, exposure and healing budgets; record round number. Resolve initiative normally. At initiative 20, losing ties, resolve any previous Harvest circles and place new ones if that power is active. No other free lair attack.
+2. Alistair acts at initiative 10, losing ties; use the trust rules below. Heroes act on their own initiative, including smashing selected-type bottles as actions. Suppression ends dependent effects immediately and remains through end of Umbraeth's next turn.
+3. At Umbraeth's turn start resolve pending Night's Grasp, then regeneration and other start effects; restore legendary budget, roll eligible recharge dice. One normal action, legal bonus action, movement. End turn expire suppressed powers whose timer is due; do not reset spent uses.
+4. At end of another creature's turn, he may spend legendary budget as specified in scaling note. No additional summon or special Essence action. Ordinary initiative and death-save rules apply; Shadeclaw may interrupt a qualifying damage event.
+5. At end of each completed round, check the encounter outcome. Do not advance the expedition clock or grant expedition rewards or extra rests. Advance the supernatural clock as specified below only if the encounter is still unresolved. See [[Campaign Clock and Progression]].
+
+### Dawn deadline (approved)
+
+Dawn is fixed at 6:00 AM mansion time. Twelve final combat rounds are available from midnight; the mansion consumes 30 minutes at the end of each completed final round, even though combat movement and spell durations use ordinary 2014 rounds. Victory during round 12, before its end-of-round clock advance, succeeds. If the boss is undefeated when that advance reaches 6:00 AM, trapped-souls ending. No real-world timer or waiting for players. Disclose the twelve-round deadline before initiative. The VTT runs this countdown when the summoning room's initiative advances to a new round; for a manual fight, step the countdown once per completed unresolved round. Do not also advance it manually when initiative already advanced it. Numerical balance and a full continuous multiplayer playtest remain separate release checks.
+
+### Tactical reference
+
+Use the current post-Trick statistics from [[Umbraeth Scaling]], not a second recalculation. Normal starting levels 1–4 plus five milestones give final L6–9 (T2), base HP 110–155. No secret HP or damage adjustments. One normal action, legal bonus action and movement; special actions replace claws. Claw reach 10 ft., 15 ft. only with active Mortality. Large footprint applies to movement and teleportation. Shroud applies to the first attack against him each round only if in dim/dark and unsuppressed at that attack; track first attack even in bright light. Radiant damage, light spells and Alistair suppress as written. Ordinary illumination restricts Shadow Step destinations, not damage. Shadow Step requires visible dim/dark origin and destination within 30 ft., legal Large footprint, no exit. Spectral Terror phasing never permits leaving arena. Fear at L1–2 unlocks one-target Dread Gaze until end of target's next turn; normal repeat saves at L5+.
+
+Night's Grasp: clearly mark fixed visible point within 60 ft.; resolve occupants at next boss turn start, Dexterity save, damage and restraint as scaled. Do not move marker to follow heroes. Target or adjacent ally spends action on Strength or Dexterity check versus boss DC to free target. Remove on defeat. Recharge only on subsequent turns after resolution. Harvest: initiative 20 resolve previous nonoverlapping circles then mark new ones if active; each radius 10 ft., within 60 ft. Use legal visible warning zones and preserve retreat opportunities where possible. Grasp is independent of Essence exposure cap; no extra hazard damage.
+
+Legendary budget replenishes at boss turn start; legendary attack limit resets at combat round start. Spend at most one option at end of another creature's turn. Move half speed or Shadow Step costs one; single claw costs two at T2/T3, maximum one legendary attack per combat round, never against lone conscious hero. No extra Essence action. Track empowered hit across all claws, aura/hazard damage exposure separately per hero, hard control target and per-round healing. Use only one active summoned undead, no recursive summons. Copies use 2014 Mirror Image: with three copies redirect on d20 6+, two on 8+, one on 11+; duplicate AC 10 + current Dex modifier (tier fallback per power note), hit destroys copy, no independent actions or positions. Suppression removes copies, restoration does not recreate them automatically.
+
+| Selected type | Counterplay |
+|---|---|
+| Dread | Leave aura, Wisdom save, suppression. |
+| Corruption | Necrotic resistance, suppress before empowered hit. |
+| Frenzy | Protect wounded heroes, suppress critical healing. |
+| Decay | Constitution save or suppress before healing. |
+| Suffering | Radiant finishing damage, critical hit or suppression. |
+| Terror | Charisma save, applicable protection/expulsion, suppression. |
+| Witchcraft | Spread out, applicable cover, suppress spell-save advantage. |
+| Mortality | Respect extended reach or suppress. |
+| Madness | Leave aura, psychic resistance or suppression. |
+| Despair | Charisma save, teamwork or suppression. |
+| Annihilation | Spread out, saves and applicable resistances. |
+| Undeath | Defeat summon or suppress to dismiss. |
+| Malice | Ranged attacks, lightning resistance or suppression. |
+| Torment | Constitution save, condition protection or suppression. |
+| Trickery | Mirror Image adjudication or suppression. |
+| Fear | Fear immunity, Wisdom save or suppression. |
+| Deception | Intelligence save, psychic resistance or suppression. |
+| Mischief | Attack outside aura or suppress. |
+| Harvest | Leave warning circles or suppress before eruption. |
+| Regeneration | Fire/acid or suppression before boss turn start. |
+
+Per round one empowered hit, one qualifying damaging aura/hazard exposure per hero, healing cap L/2L/3L by tier (T1/T2/T3), capped at missing HP and individual effect limits. Track actual healing in order, not requested amount; Undying Resilience return is separate. One hard-control target at a time; lone conscious hero gets existing half-speed/no-reactions substitute for possession/paralysis/incapacitation. Conditions do not stack; no instant death or extra attacks on unconscious heroes. All limits remain in [[Umbraeth Essence Powers]].
+
+### Alistair's trust snapshot
+
+| Trust | Participation |
+|---|---|
+| Devoted +6…+10 | One support each round from start; once per fight a second different support in same round. Light weakness revealed at start. |
+| Trusted +3…+5 | One support each round from start; light weakness revealed first time below half HP. |
+| Neutral −2…+2 | No aid before first time below half HP; then one support each round and light revelation. |
+| Distrustful −5…−3 | One compelled Eldritch Blast in round 1, then collapses. |
+| Hostile −10…−6 | One compelled Eldritch Blast in each of rounds 1–2, then collapses. |
+
+Support choices: free one hero from Night's Grasp; end one frightened condition; suppress Shroud of Shadow until end of Umbraeth's next turn. Choose one useful effect at his initiative; if no useful target, skip. Extra Devoted aid is different and spent only when used. Light revelation: radiant damage against Umbraeth doubles from trigger until same initiative in following round (at combat start until start of round 2); does not stack with itself. Compelled blast +7 to hit, H d10 force against a conscious hero; no additional attacks, full warlock stat block or independent spellcasting. If no conscious hero remains, skip blast. No final resurrection through Alistair.
+
+Optional dialogue: Devoted — “You have given this house hope.” Trusted — “I shall help wherever the binding permits.” Neutral before Fracture — “There are limits to what I am permitted to do”; afterward — “The binding weakens. Now, honored guests!” Distrustful — “I warned you that the house would demand its price.” Hostile — “I am bound to obey.” No extra mechanical aid. At initiative 10 use only listed support/blast; no full NPC spell list, multiple beams or Agonizing Blast. Light revelation doubles radiant damage for the existing one-round window; no stacking or permanent vulnerability.
+
+### Shadeclaw
+
+Once per final fight, independent of trust, when damage would reduce a living hero with at least 1 HP to 0, Shadeclaw intervenes and hero remains at 1 HP. This is not healing and ignores Rotting Touch. No failed death saves caused by that prevented drop; other effects of the hit still apply. Shadeclaw vanishes, returns at dawn only on victory. No independent attacks, extra solo aid or repeated sacrifice.
+
+> Shadeclaw darts between the hero and the shadow. An image of a warm hearth and a handful of candy fills their thoughts. When the light fades, he is gone. The hero is still standing.
+
+Record the single encounter-wide use, not one per hero. No further solo aids, independent attacks or resurrection.
+
+### Defeat and endings
+
+At 0 HP first resolve active Undying Resilience if applicable. Radiant damage or critical hit bypasses without spending an attempt; suppression also prevents the attempt. Otherwise spend one available attempt on Constitution save DC 5 + damage taken; available Legendary Resistance may convert a failed save, spending that resource too. Success leaves 1 HP and retains phase flags and spent resources. If no return occurs, Umbraeth is defeated. Remove pending hazards, summoned allies, possession and curses. No post-defeat legendary actions or clock advance. All confirmed hero deaths use ordinary death rules; if all heroes die first, permanent failure. Surviving heroes may use permitted normal magic, but no Alistair sacrifice after summoning. Follow [[Story & Rules/Storyline|Storyline]] for released souls, fading marks, Alistair's trust-dependent ending and dawn awakening. Do not expose secret endings in Player's Guide.
+
+At the end of each completed unresolved round, advance 30 mansion minutes. Narrative signals: round 2 (1 AM) candles flicker; 4 (2 AM) portraits tremble; 6 (3 AM) voices echo; 8 (4 AM) window color changes; 10 (5 AM) warn dawn approaches; 11 (5:30 AM) announce final round. At end of round 12 (6 AM) undefeated boss means permanent failure. Victory during round 12 before its clock advance succeeds. No real-time deadline, extra damage, checks or movement/spell duration changes. Use normal six-second combat rounds. Check confirmed total death separately from unconsciousness/stabilization; no final Alistair resurrection or standard-lair reward.
+
+### DM record
+
+- Locked L/H/tier; base/current HP, AC, attack, DC, legendary uses/resistance; trust; Shadeclaw used.
+- Five selected types, bottles by type, active/suppressed expiry, limited uses, pending hazards, copies, summons.
+- Combat round; empowered hit used; per-hero exposure; healing budget spent; hard-control target; phase flags.
+- Final clock; outcome and surviving heroes.
+
+VTT v0.4 computes base statistics. This runbook, cross-power budgets, suppression, phase flags, NPC actions and final clock are DM-adjudicated unless implemented separately. No runtime automation or balance testing is claimed.
+
+---
+
+## Campaign endings — read aloud and close
+
+Canonical source: [[Narrative and Endings]].
+
+**VTT checkpoint:** Verify the ending condition in the tracker before confirming it. Read the matching ending below, reconcile the final ledger, save the game and record any unresolved balance observations. Never reset a completed night merely to show another ending.
+
+DM-only companion to [[Story & Rules/Storyline|Storyline]], [[00 Start]] and [[Umbraeth Final Encounter]]. Preserve original lore and encounter mechanics. The following optional narration supplies transitions and fallback clue props, not new rewards or mandatory checks.
+
+### Revelation gates
+
+Use the highest reconciled unique bottled milestone, capped at five, not the door number or number of kills. Deliver each clue once in order at reunion. A replacement bottle does not repeat a previously awarded milestone. If several milestones are achieved together, deliver all newly earned clues in sequence. Do not announce an identity or date before its gate. Atmospheric hints may precede the revelation but must not confirm it.
+
+| Milestone | Required clue | Information available afterward |
+|---|---|---|
+| 1 | Drevan family portrait, 250 years old | Alistair was the family's son. |
+| 2 | Diary about Mara's fever and the cellar voice | He bargained to save his sister. |
+| 3 | Blood contract requiring five evils | His binding and need for the heroes. |
+| 4 | Child's voice saying "Trick or treat..." and candy bag dated 1952 | Former guests became monsters; marks foreshadow the heroes' fate. |
+| 5 | Note inside Grandfather Clock | His fear of failure and indirect assistance throughout the night. |
+
+Do not invent a specific fate for Mara beyond the established bargain and Alistair's hope of reunion. Do not add required checks, trust gates or another expedition to obtain missed clues. The childlike props and voices already present in lairs are foreshadowing, not proof of the guests' origin. Before milestone four, avoid explicit confirmation. If containment and sacrifices are settled only at reunion, use a recovered object or an echo of the defeated creature there. Deliver clue five at the hall clock regardless of the destination.
+
+### Lair narration and fallback props
+
+The existing lair scenes take priority. The numbered column is the Devil's Die result, which is also the lair's filename number. Use the optional prop only to carry the next eligible clue (1–4), or recover it to the hall. The actual clue content remains the canonical portrait, diary, contract or candy bag. These props confer no new mechanical benefit.
+
+| D20 | Lair | Optional clue location | Gentler atmosphere |
+|---|---|---|---|
+| 1 | Banshee Phantom Courtyard | Beneath a lantern or beside a recovered locket | Wind carries a distant song through the courtyard. |
+| 2 | Vampire Lair | Letter-lined coffin | Pale dancers circle a candlelit chamber. |
+| 3 | Werewolf Hunting Grounds | Hunting lodge trophy wall | Old lanterns sway under an enormous moon. |
+| 4 | Mummy Cursed Tomb | Loose wrapping or chamber recess | Dry dust drifts across ancient stone. |
+| 5 | Zombie Graveyard | Mausoleum or crypt inscription | Costumed figures wander through the mist. |
+| 6 | Ghost Haunting Chamber | Drawing or music-box paper | A rocking horse moves without a rider. |
+| 7 | Witch Ritual Chamber | Spellbook or concealed marginalia | Labeled ingredients bubble beside a cauldron. |
+| 8 | Grim Reaper Crossroad | At the foot of the spectral hourglass | Four roads vanish into moonlit fog. |
+| 9 | Haunted Doll House | Beneath a tea saucer | Porcelain dolls turn toward an empty chair. |
+| 10 | Headless Horseman Haunted Stable | Folded paper beside a stall | Hooves echo from an apparently empty stable. |
+| 11 | Demon Inferno Pit | A sheltered recess away from the flames | Embers rise through a cavern of glowing stone. |
+| 12 | Skeleton Bone Crypt | Beside a marked niche | Loose bones rattle in a silent crypt. |
+| 13 | Frankenstein Lab | A laboratory notebook | Instruments flicker and a shape stirs under a sheet. |
+| 14 | Ghoul Cold Storage | A tag on a discarded container | Frost covers the doors and a distant scrape echoes. |
+| 15 | Goblin Barracks | A misplaced satchel | Small voices argue over a pile of trinkets. |
+| 16 | Scarecrow Field | A folded scrap at the field edge | Straw figures sway although the wind is still. |
+| 17 | Sinister Clown Tent | Behind a painted circus sign | A spotlight sweeps across an empty ring. |
+| 18 | Black Cat Library | A loose page between books | Books turn their own pages as a cat watches. |
+| 19 | Pumpkin-Headed Monster Patch | Beside a glowing seed | Lanterns turn to follow the passing heroes. |
+| 20 | Troll Cave | Beneath an abandoned bundle | Heavy footsteps echo beyond the cavern bend. |
+
+On repeated visits describe one visible sign of recognition, such as a scar or an altered greeting. Do not add combatants, damage or penalties beyond approved repeat rules. For merged destinations narrate simultaneous arrivals without changing group membership or reward quantities.
+
+### Umbraeth's manifestation
+
+Describe only the five selected bottled types as empowered motifs, not every type collected or absorbed. These optional images do not add abilities or change existing art.
+
+| Essence | Motif |
+|---|---|
+| Dread | A hollow chorus whispers behind his eyes. |
+| Corruption | Dark crimson veins flicker under his shadow. |
+| Frenzy | His claws twitch with restless energy. |
+| Decay | Dust falls from cracked, ancient bindings. |
+| Suffering | His silhouette struggles to remain upright, then reforms. |
+| Terror | His outline blurs like a reflection in mist. |
+| Witchcraft | Arcane symbols orbit his crown. |
+| Mortality | A spectral blade glimmers along his arm. |
+| Madness | Reflections of his face move out of sync. |
+| Despair | A mournful echo follows his voice. |
+| Annihilation | Embers rise from his shoulders. |
+| Undeath | Bone-shaped shadows gather at his feet. |
+| Malice | Brief sparks trace his limbs. |
+| Torment | A hungry whisper emerges from the dark. |
+| Trickery | False silhouettes split from his outline. |
+| Fear | His gaze resembles a lantern in an empty field. |
+| Deception | A painted smile flashes across his face. |
+| Mischief | Catlike eyes appear in his shadow. |
+| Harvest | A twisted vine and orange glow frame his crown. |
+| Regeneration | Cracks in his silhouette briefly close. |
+
+Use the original summoning narration first. At the first threshold below half HP, describe the trapped voices becoming audible; apply only the existing trust effects. At or below one-quarter HP, describe the mansion trembling. No extra attack, HP pool or newly unlocked power. When a selected bottle is smashed, briefly describe its matching motif fading; follow the actual suppression rules.
+
+Optional dialogue:
+- Manifestation: "Every guest leaves something behind. Tonight, you have brought me five."
+- Fracture: "You think these walls are stone? Listen to them."
+- Final hour: "The house remembers. The house will not let you go."
+
+### Outcome decision
+
+Use the existing final encounter victory test, including active Undying Resilience. Confirmed total party death, failure to summon at midnight, or failure to defeat Umbraeth before dawn ends the campaign permanently. Apply the approved twelve-round dawn countdown in [[Umbraeth Final Encounter]]. Resolve victory or confirmed total death before advancing the final clock; victory in round twelve before its end-of-round advance succeeds.
+
+#### Victory
+
+> The shadow breaks apart. From every crack in the mansion, lights drift upward like lanterns released into the sky. The voices that once cried from the walls are laughing now. The marks on your hands fade. For the first time tonight, the house is silent.
+
+At Trusted or Devoted, Alistair ages 250 years in a heartbeat, smiles and says, "Mara, I'm coming." He leaves dust and his gold pocket watch. At Neutral, Distrustful or Hostile, he walks out into the sunrise without speaking. Use the trust snapshot at summoning; do not add a final dialogue check.
+
+At dawn surviving heroes wake on the porch of a burnt-out ruin in their costumes, with full candy bags and an empty vial or harmless shard. Shadeclaw returns if he sacrificed himself. Absorbed benefits and corruption marks fade; one harmless trace may remain. Do not turn this epilogue into an automatic resurrection of confirmed dead heroes, a new reward roll or a mechanical item grant beyond established rules. Invite each surviving hero to describe one memory or harmless trace.
+
+#### Midnight failure (insufficient distinct bottles)
+
+> The twelfth chime falls silent. The altar remains empty of the power it needs. The doors disappear one by one, and the portraits turn toward you. When the clock begins ticking again, the hall looks as it did when you arrived. Only now, your faces are on the walls.
+
+#### Final battle failure or total party death
+
+> The last light in the hall fades. The mansion settles into silence, then the clock begins to tick again. It is seven o'clock. The front door opens to another group of Halloween guests. From the wall, a familiar portrait watches them enter.
+
+These are alternate presentations of the established permanent trapped-souls ending. Do not grant a retry, extra expedition, free resurrection or continued player control as monsters. The new guests are a sequel hook only. Preserve prior deaths; no additional mechanical consequences are introduced by the narration.
+
+### Expanded ending runbook
+
+#### Outcome order
+
+Resolve events chronologically. During expeditions, complete eligible death recovery and full reunion before checking the midnight bottle requirement; never grant an eleventh expedition. At midnight fewer than five distinct bottled types, or failure to summon, means permanent entrapment. During the finale, resolve ordinary damage, death, Shadeclaw and eligible Undying Resilience (including Legendary Resistance) before declaring victory or advancing the clock. Confirmed total party death before victory ends the campaign; unconsciousness or stabilization alone does not. Victory during round twelve before its final advance succeeds; undefeated Umbraeth at 6 AM means permanent failure. No additional victory roll, ritual check, surprise attack or extension.
+
+#### Liberation
+
+> Umbraeth staggers. His five manifestations flicker and disappear. Cracks spread across his enormous shadow. Hundreds of voices emerge. His claws dissolve before finding their mark. From the portraits, carved doors and cracks in the stone, glowing figures rise. Children in costumes from decades long past smile. For the first time in centuries, the mansion echoes with the laughter of children finally going home.
+
+After confirmed victory remove pending hazards, summons, possession and dependent curses. The twenty doors become motionless, portraits empty, unnatural clock ticking ceases, altar and Devil's Die lose their glow, chandelier burns normally, and enchanted candy energy dissipates. Morning light reaches the northern window and the front door opens at dawn. These are narrative transformations, not additional objectives or mechanical effects.
+
+Use a few familiar costume echoes from completed encounters: Banshee song becoming laughter; Vampire cape; Werewolf mask; Mummy bandage; Zombie torn costume; Ghost sheet; Witch pointed hat; Grim Reaper costume scythe; Haunted Doll porcelain doll; Headless Horseman pumpkin helmet; Demon costume horns; Skeleton painted suit; Frankenstein green makeup; Ghoul forgotten candy bag; Goblin pointed ears; Scarecrow straw sleeves; Sinister Clown face paint; Black Cat ears; Pumpkin-Headed Monster carved pumpkin; Troll oversized mask. These are optional visual echoes, not newly established named identities or dates.
+
+#### Alistair's fate
+
+Use locked summoning trust, without a final check or adjustment.
+
+**Trusted or Devoted:**
+
+> Alistair's hands tremble. His hair turns white and his shoulders lower as the years return to him. For the first time he appears at peace. “Two hundred and fifty years... Thank you, honored guests. Mara, I'm coming.” He fades into dust, leaving a gold pocket watch.
+
+The existing watch is a nonmagical narrative keepsake. Survivors decide who keeps it; no time manipulation or other powers. Mara's fate remains unconfirmed.
+
+**Neutral, Distrustful or Hostile:**
+
+> Alistair straightens his coat, looks toward the empty portraits and walks silently through the front door into the sunrise.
+
+No second battle, betrayal or compulsory confrontation.
+
+#### Shadeclaw and fallen companions
+
+If Shadeclaw sacrificed himself, he returns at dawn on victory:
+
+> A familiar feeling enters your thoughts: warmth, safety, candy. A small shape emerges from the morning mist. Shadeclaw folds his wings and looks toward your candy bags.
+
+If sacrifice unused, optional farewell:
+
+> Shadeclaw settles beside you. He looks toward Alistair, then back at the heroes. A feeling of gratitude enters your thoughts.
+
+Leave his later destination open; no automatic familiar ownership. Failure grants no guaranteed return or rescue.
+
+Conscious, stable unconscious and unstable living heroes remain survivors; resolve ordinary death saves, stabilization and permitted aid as applicable. Confirmed dead heroes are not revived by victory. Previously resurrected living heroes participate normally. No new Alistair resurrection opportunity after summoning. Allow optional remembrance of fallen companions without defining their afterlife.
+
+#### Personal transformations and campaign closure
+
+Use each survivor's actual absorbed types and corruption marks from [[Essence]] and [[Essence Collection and Corruption]], not all collected or summoned types. Describe each fading mark; allow one harmless cosmetic trace chosen from their actual marks, or none. All absorbed Essence mechanical powers expire on victory. At campaign conclusion end personal Treat modifiers and shared Trick penalties; preserve the completed record of ordinary advancement, character equipment and prior decisions. Remaining bottles provide only harmless evidence in the victory epilogue, not continuing magical inventory. These campaign-end effects do not alter combat or create an early reset. Failure remains terminal; no exported benefits for trapped characters. No extra reward rolls, XP, milestone levels or equipment grants.
+
+#### Dawn awakening
+
+> You awaken to the warmth of sunlight. The cold stone floor and carved doors are gone. You are on the porch of a burnt-out ruin, wearing your Halloween costumes. Beside each of you rests a full candy bag. Inside is a small piece of glass: an empty Essence vial, or a harmless shard. You remember everything. Halloween night is over.
+
+Costumes and harmless props are epilogue imagery, not deletion of recorded character equipment. No transformation roll.
+
+Invite each surviving player to describe their first observation, strongest memory, physical evidence, optional harmless trace, words to companions and what they do when leaving. No compulsory answers, checks or additional rewards.
+
+#### Midnight failure
+
+> The clock strikes twelve. Empty hollows remain in the altar. Alistair opens his mouth but no words emerge. The carved doors disappear. Reflections appear in the empty portrait frames. When the clock begins ticking again, you can no longer move.
+
+Use only after full final expedition reconciliation and inability to summon; no emergency replacement bottle, extra containment attempt or additional expedition.
+
+#### Dawn failure
+
+> The first morning light appears behind the window. Then the grandfather clock strikes six. Umbraeth straightens. “You were so close.” The light disappears. Every candle goes out. The portraits turn toward you.
+
+Use after twelve completed unresolved final rounds. No extra turn or extension.
+
+#### Confirmed total party death
+
+> The final light disappears. The mansion falls silent. New portraits appear along the walls, their occupants wearing familiar costumes. The clock begins ticking again.
+
+Use when all heroes have confirmed deaths under existing rules, not merely unconsciousness. Preserve prior deaths.
+
+#### Eternal portrait closing scene
+
+> It is seven o'clock. Halloween night. The front door opens. Another group of trick-or-treaters enters. A familiar voice welcomes them: “Welcome, honored guests. We have been expecting you for a very long time.” From the portraits you watch them enter. No sound escapes. The Devil's Die waits upon the altar.
+
+All failure presentations lead to permanent entrapment. This sequel hook is not a retry or continued player control.
+
+#### Final DM record
+
+Record outcome and reason, expedition rounds, final combat rounds and clock, starting heroes, surviving and confirmed dead heroes, locked final level and trust (if summoned), five selected types, delivered clues, Shadeclaw sacrifice/return, each surviving hero's fading marks and optional trace, keepsakes, memorable decisions and unresolved playtest observations. Mark the run concluded; no additional expedition rewards or clock changes.
+
+### Safety and tracking
+
+Offer the gentler scene description whenever requested. No change to a mechanic is required to soften narration. Avoid revealing the whole DM reference or unused endings to players. Record clue delivery, final selected types, trust snapshot, outcome reason, surviving and confirmed dead heroes, and Shadeclaw's sacrifice status. This note adds optional dialogue and staging only; no runtime automation or playtesting is claimed.
+
+---
+
+## Reference desk and maintenance
+
+- [[Dungeon Master's Guide]] — authoritative campaign adjudication and unresolved decisions.
+- [[First-Time Dungeon Master Guide]] — ordinary DM responsibilities and player setup.
+- [[DM Dice and Checks]] — roll and DC reference; exact room/profile rules take precedence.
+- [[Tricks-or-Treats]] and [[Candy Adjudication]] — full candy tables, activation and pending numerical interpretations.
+- [[Essence]] and [[Essence Collection and Corruption]] — individual absorbed powers, corruption, collection and physical inventories.
+- [[Lair Scaling]] and [[Dynamic Monster Profiles]] — locked monster statistics and level-gated abilities.
+- [[NPC Assistance and Trust]], [[Campaign Clock and Progression]], [[Umbraeth Scaling]], [[Umbraeth Essence Powers]] — detailed mechanics as needed.
+- [[Campaign Release Review]] and [[Gameplay Balance Review]] — release gates, pending rulings and playtest matrix.
+
+This walkthrough includes the complete canonical entrance, all twenty door runbooks, and the final encounter and ending procedures as inline text. It does not replace the live monster stat blocks, character sheets, individual power/candy cards or their source rules. Do not invent an answer for an unresolved numerical rule. Before future revisions, compare the relevant chapter to its linked canonical note; update both in the same campaign change. Browser and balance validation remain separate from documentation assembly.
