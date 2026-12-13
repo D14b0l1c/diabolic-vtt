@@ -10,7 +10,7 @@ This README has two parts. The first describes **the Diabolic VTT platform**: th
 - **One Docker profile per campaign**: Halloween now, more to come.
 - **One Obsidian master vault, independent campaign packs**: open the repository root in [Obsidian](https://obsidian.md) and start at [Diabolic VTT Home](00%20Diabolic%20VTT%20Home.md), or open a single campaign pack on its own. Read, prep and customize them, or run them on any tabletop (Roll20, Foundry, or in person).
 
-> **Status:** v0.1.0 ships the first campaign pack. The VTT app (Docker) is a playable preview: 0.4.0 is the last preview, and `main` is building 0.5.0 (it reports `0.5.0-dev`), the first release to be checked against a [release checklist](docs/release-readiness-v0.5.0.md); it is tagged when the owner approves it. What changed is in the [changelog](CHANGELOG.md).
+> **Status:** v0.1.0 ships the first campaign pack. The VTT app (Docker) is a playable preview: 0.5.0 (tagged `v0.5.0`) is the first release checked against a [release checklist](docs/release-readiness-v0.5.0.md). What changed is in the [changelog](CHANGELOG.md).
 
 ### Features at a glance
 
@@ -34,7 +34,9 @@ In development or planned:
 
 ## Installation and deployment (Docker)
 
-**Preview (0.5.0-dev on `main`):** a small self-hosted tabletop that loads this campaign's maps, tokens and monsters. Players join from any browser on your network: no installs, no accounts (unless you turn on [protected mode](docs/security-model.md) for a game others could reach), and no internet needed once it's built. By default **everything is on the honor system**: anyone can join as DM (or anyone with the DM passphrase, if one is set), and everyone can open and edit every character sheet. Protected mode replaces this with a DM sign-in and a join code for each player.
+**New to GitHub or Docker?** Follow [Getting started](docs/getting-started.md): installing Docker on Windows, macOS or Linux, downloading this project (ZIP, Git over HTTPS or SSH), starting a game and running it without Docker.
+
+**Preview (0.5.0):** a small self-hosted tabletop that loads this campaign's maps, tokens and monsters. Players join from any browser on your network: no installs, no accounts (unless you turn on [protected mode](docs/security-model.md) for a game others could reach), and no internet needed once it's built. By default **everything is on the honor system**: anyone can join as DM (or anyone with the DM passphrase, if one is set), and everyone can open and edit every character sheet. Protected mode replaces this with a DM sign-in and a join code for each player.
 
 Each campaign runs as its own Docker Compose profile. Today that is the Halloween profile: see [Run it in Docker](#run-it-in-docker) in the Halloween section for the commands, the address to open and how to reset the game.
 
@@ -259,6 +261,7 @@ The image runs on Node 26 LTS; continuous integration runs the Node suite on Nod
 
 ## Technical documentation
 
+- [Getting started: download and run it on Windows, macOS or Linux](docs/getting-started.md)
 - [Architecture and development boundaries](docs/architecture.md)
 - [DM dashboard: campaign library and game instances (Start, Create, Join)](docs/dm-dashboard.md)
 - [HTTP API](docs/api.md)
