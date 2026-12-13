@@ -177,3 +177,4 @@ Every art request, so nothing is asked for twice. Check this table, the asset st
 | R1 campaign cover, unlabeled night aerial (replaces Village overview alternate) | 2026-12-12 | made: follows the labeled map (LR32); same file name, so the README and Gallery embeds are unchanged | `Artwork/Village overview alternate.png` |
 | R2 The Codex of the Five Realms cover, canon pentacle | 2026-12-12 | made: canon pentacle checked (Spirit top, Air upper right, Fire lower right, Earth lower left, Water upper left) | `Artwork/Manuscript covers/The Codex of the Five Realms.png` |
 | R4 Heart of Love card, glacial-cyan | 2026-12-12 | made: clear glacial-cyan crystal, no red, same frame and silhouette | `Artwork/Relics/Heart of Love.png` |
+| R4 DM relic comparison, Heart of Love recoloured | 2026-12-12 | made: only the Heart of Love changed (glacial cyan); the other nine relics, labels and frame unchanged | `Artwork/DM relic comparison.png` |
