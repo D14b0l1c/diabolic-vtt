@@ -188,7 +188,7 @@ Owner-approved planning recommendation 2026-12-12: the complete, ordered list of
 | 12 | Final cinematic illustration inventory (21 candidate scenes CIN-01 to CIN-21, reconciled with the Gallery and the review first) | First 13 decided (A01–A13 in [[Art Direction]]) and made 2026-12-12 (`Artwork/Scenes/`, A10 in `Artwork/Tokens/Characters/`); rest undecided | Owner |
 | 13 | Remaining cinematic illustrations | Pending | Individual acceptance |
 | 14 | Optional art decision: uncorrupted Nicholas portrait and generic elf token | Restored Nicholas token made (A10, 2026-12-12); portrait and elf token pending | Owner |
-| 15 | Shared map standard and specifications | Pending | Owner |
+| 15 | Shared map standard and specifications | Done 2026-12-12: [[VTT Map Standard]] (artwork shapes, map numbers and names, Lairs/ room notes, map setups, order of making, twelve-point acceptance gate for items 16–25) | Owner |
 | 16 | Sanctum of the First Star overhead map (regenerate) | Regenerated 2026-12-12 (A07: top-down, roofless, no baked grid); Map Builder setup pending | Owner |
 | 17 | Village overview | Concept only | Owner |
 | 18 | Library interior and battle maps (keep the established L78–L91 floor plan and 153 × 91 grid) | Concept and established floor plan | Owner |

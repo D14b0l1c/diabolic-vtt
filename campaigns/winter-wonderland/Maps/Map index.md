@@ -1,5 +1,7 @@
 # Map inventory
 
+Standard for all battle maps: [[VTT Map Standard]].
+
 ![[Village overview labeled.png]]
 
 Canonical overview concept; alternate positions differ.

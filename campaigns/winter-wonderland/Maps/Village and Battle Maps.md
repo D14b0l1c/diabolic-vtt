@@ -40,6 +40,8 @@ Proposed functional floor plan for the Library's playable battle map.
 
 ## Status
 
+The shared standard for every battle map, its numbers, room notes, map setups and acceptance gate is [[VTT Map Standard]] (established 2026-12-12).
+
 The battle maps need true overhead perspectives and Map Builder configuration. The barn and central Sanctum maps also need to be generated again or completed.
 
 Images: see [[Gallery]].
