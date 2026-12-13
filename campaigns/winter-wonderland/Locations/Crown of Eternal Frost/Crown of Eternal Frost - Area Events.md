@@ -94,6 +94,8 @@ AE-08-04 to 08 are the five approach chambers, the party's last chance to use th
 ### AE-08-10 Audience with the Mother of Winter
 *Narrative confrontation · Throne chamber · Once · Required*
 **Trigger:** the five chambers are resolved and the heroes enter the Throne of the First Winter.
+
+![[Crown of Eternal Frost - Inner Chamber.png|500]]
 **Read-aloud:** her established throne-chamber narration from MON-22: she rises before her black-ice throne amid old silver inscriptions and the four ward structures, and greets the heroes as Nicholas's servant's new helpers, asking whether he ever explained who made his miracles possible.
 **Play:** let the heroes question her before initiative, using her established answers: she is winter, older than his celebrations; they built the traditions together; she banished him because centuries of gratitude went to him alone; the relics' oldest inscriptions show more than one hand; Nicholas is beyond this realm's boundaries; the relics were made for extraordinary things; and she will not help, since they ask the forgotten to restore the one who forgot them. Heroes may examine the mechanisms, prepare and try to negotiate; no check is needed for the history.
 **Record:** CROWN_MORVANNA_AUDIENCE_COMPLETE and what was revealed. **Limits:** no ordinary Persuasion redeems her; the audience doesn't remove the need to resolve her; no surprise attack to open; she never claims Nicholas is unharmed; her full plan, the hidden curse and the relic transformations stay hidden.

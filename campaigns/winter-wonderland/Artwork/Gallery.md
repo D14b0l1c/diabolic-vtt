@@ -266,3 +266,6 @@ Show each only when its scene happens.
 
 ### The Awakening
 ![[The Awakening.png|400]]
+
+### Crown of Eternal Frost - Inner Chamber
+![[Crown of Eternal Frost - Inner Chamber.png|400]]
