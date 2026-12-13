@@ -161,7 +161,7 @@ A campaign kept in its own directory is not touched by those updates.
 
 ## Keep private things out of the repository
 
-- **Rulebooks you bought:** keep the PDFs in a folder outside the repository and point `DVTT_BOOKS` at it in a local `.env` file; they then appear for your table under **Party > Rulebooks**. `.env` and `books/` are git-ignored. Never commit them.
+- **Rulebooks you bought:** keep the PDFs in `Reference Materials/Rulebooks/` (git-ignored, so they stay on your computer) or any folder outside the repository, and point `DVTT_BOOKS` at it in a local `.env` file; they then appear for your table under **Party > Rulebooks**. `.env`, `books/` and `Reference Materials/Rulebooks/` are git-ignored. Never commit them.
 - **Rules text:** only text from the D&D 5E SRD 5.1 may be copied (CC BY 4.0, see `LICENSE-SRD.md`). Describe anything else in your own words.
 - **Your players:** no real names, character sheets, join links or home network addresses in a public fork.
 - **Your vault:** publish from a private vault with `tools/export_public.py`, which exports only what a publication profile allows, cuts out `<!-- private:start -->` ... `<!-- private:end -->` blocks and refuses to replace the public folder when a check fails. See [campaign publication](campaign-publication.md).
