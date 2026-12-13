@@ -25,7 +25,7 @@ Reward identity: advanced mental protection, emotional liberation and reversing 
 
 Increase Intelligence, Wisdom or Charisma by 1.
 
-**Severance of the Intrusive Will (prepared).** Action, 30 ft., yourself or a living ally you can see: end one effect causing charmed, frightened, or incapacitated by magical emotional influence, and the target gains protection against the chosen condition for 1 minute. Once per long rest; minimum level 1; no concentration. A non-spell ability; no knowledge casting budget.
+**Severance of the Intrusive Will (prepared).** Action, 30 ft., yourself or a living ally you can see: end one effect causing charmed, frightened, or incapacitated by magical emotional influence, and the target gains protection against the chosen condition for 1 minute. Magical emotional influence means magical charm, magical fear or an effect that explicitly alters emotions (M897, owner-approved planning recommendation 2026-12-12). A spell of 3rd level or lower ends; for each higher-level spell, make the same check as [[Keeper of Sacred Severance]]'s *Dispel Magic*: a knowledge spellcasting ability check (no automatic proficiency bonus) against DC 10 + the spell's level. For each effect that is not a spell, make that check against the save DC of the effect that caused it instead (M897, owner-approved planning recommendation 2026-12-12). Once per long rest; minimum level 1; no concentration. A non-spell ability; no knowledge casting budget.
 
 | Character level | 1–4 | 5–10 | 11–16 | 17–20 |
 |---|---|---|---|---|

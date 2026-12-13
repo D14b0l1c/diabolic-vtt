@@ -22,6 +22,6 @@ Reward type: magical recovery, protection and resistance to controlling effects.
 
 Increase Intelligence or Wisdom by 1.
 
-**Severing Resolve (prepared).** When you fail a saving throw against an effect that would impose the charmed, frightened, paralyzed or restrained condition, you can use your reaction to reroll it and must use the new result. Declare it before the failure's consequences are resolved. Once per long rest. It grants no immunity, no save against an effect that allows none, and does not end an existing condition.
+**Severing Resolve (prepared).** When you fail a saving throw against an effect that would impose the charmed, frightened, paralyzed or restrained condition, you can use your reaction to reroll it and must use the new result. Declare it before the failure's consequences are resolved. Once per long rest; minimum level 1; no concentration (M897, owner-approved planning recommendation 2026-12-12). It grants no immunity, no save against an effect that allows none, and does not end an existing condition.
 
 Prior stage rewards remain learned; their active use requires preparation where applicable. The feat is awarded once, does not consume a normal class feat choice, and grants no duplicate casting use. Ability score and proficiency rewards are subject to the global limits. Established (owner-approved 2026-12-10); not yet playtested.

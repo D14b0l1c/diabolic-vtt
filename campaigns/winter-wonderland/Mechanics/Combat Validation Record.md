@@ -978,3 +978,65 @@ Status: Calculated, analytic review, findings only, no mechanical change (owner-
 - Whether players prepare the eight thin books at all, or treat them as permanent-reward-only reading.
 - Party-wide stacking in practice (Findings 1, 2 and 4) at levels 5, 11 and 17 with four heroes and different prepared sets.
 - Whether the readings chosen for Findings 3 and 6 change any rating. Under the "two castings" reading, *absorb elements* twice a day moves [[Primordial Attunement]] with [[Frostbound Keeper]] toward Strong at level 5.
+
+### Re-run after M897 part 2 (2026-12-12)
+
+Status: Calculated, analytic review against the rules as corrected in M897 part 2 (owner-approved planning recommendation 2026-12-12). Same method, yardstick, levels, heroes and rating scale as above; the table and findings above are kept as the original record.
+
+**What changed.**
+
+- Findings 1, 2 and 4: all five manuscript damage reductions ([[Primordial Attunement]], [[Frostbound Keeper]], [[Master of Five Currents]], [[Keeper of the Eternal Hearth]], [[Sentinel of the Black Star]]) now apply after resistance and vulnerability and never combine with another manuscript, relic or blessing damage reduction against the same damage instance. [[Knowledge Rewards and Balancing]] now allows at most one manuscript numerical bonus per d20 roll (the hero chooses which) and one manuscript reroll per roll.
+- Finding 3: a spell learned from two books gives no additional free casting; class spellcasting is unaffected. Noted in [[Realmwalker]], [[Celestial Wayfinder]], [[Primordial Attunement]], [[Frostbound Keeper]], [[Champion of Christmas]] and [[Bearer of the First Light]].
+- Finding 5: Severance of the Intrusive Will ([[Guardian of the Unbroken Spirit]]) ends a spell of 3rd level or lower outright; a higher-level spell needs the [[Keeper of Sacred Severance]] *dispel magic* check (knowledge ability, no automatic proficiency, DC 10 + spell level), and a non-spell effect needs the same check against that effect's save DC. Emotional influence means magical charm, magical fear or an effect that explicitly alters emotions.
+- Finding 6: each book grants its increase once, to a listed ability or to a primary ability of one of the hero's existing classes. Caps, MG26 and no banking are unchanged.
+- Finding 7: at most +2 from knowledge increases before character level 5; an eligible increase beyond that becomes the shared fallback.
+- Finding 8: the six Stage V abilities now state minimum level 1 and no concentration. None of them casts a spell, so none needs concentration; the minute spent with Echo of Origin is examination, not concentration.
+- Findings 9 and 10: no change. The shared budget is noted as a safeguard for future books in [[Universal Knowledge Spellcasting]].
+
+**Rating counts (240 cells):** 234 In band, 6 Strong, 0 Under, 0 Over (was 233 / 7 / 0 / 0). One cell moved:
+
+| Feat | Level | Old (martial/caster) | New | Why |
+|---|---|---|---|---|
+| [[Guardian of the Unbroken Spirit]] | 17 | S/S | S/B | Severance's immunity now follows a check. A level 17 caster (+5) succeeds about 35–50% of the time against a 6th–9th level spell (DC 16–19) and about 25–40% against a high-CR creature's fear or charm (save DC about 18–21). Its expected value falls to about half a feat, and it no longer stands in for Aura of Courage. The martial cell stays Strong because of *greater restoration*. |
+
+No other cell moved:
+
+- [[Master of Five Currents]] at level 5 (S/S) keeps its hour of resistance. Resistance is not a damage reduction, so Intercession still lands on a warded hit.
+- The martial Strong cells at level 11 ([[Guardian of the Unbroken Spirit]], [[Sentinel of the Black Star]], [[Guardian of the Uncharted Horizon]]) come from their spells, which were not changed.
+- [[Primordial Attunement]] gains value against a resisted hit (Shelter now removes its full 10 at level 5 instead of 5), but stays In band.
+- At levels 1–10 Severance becomes weaker for martials against creature effects (for example about 30–45% against DC 13–15), but the cells were already In band on the permanent package.
+- The duplicate-spell rule makes the second book's Stage IV spell worthless to a hero who has the first. The table rates each feat on its own, so no cell moves; the "two castings" concern in the playtest list no longer applies.
+
+Two cases change while the table's assumptions stay the same:
+
+- **Before level 5.** "Within the caps" now means the first two increases. A hero's third and fourth book mastered before level 5 read as the "caps spent" case, so the eight thin feats are Under for those books.
+- **Martial heroes.** Increases can now go to a class's primary ability, so a Strength martial can actually place the half-feat value of each book's increase where the ratings assumed it.
+
+**Shared limits, revised.**
+
+- **Ability parity.** Any hero can now put all four increases into a primary class ability. A Strength fighter can reach +2 to its attack ability, the same as a caster's casting ability. The caster bias in Finding 6 is gone.
+- **Pacing.** A hero with a 16 in its main ability reaches 18 at most before level 5 and 20 only from books mastered at level 5 or later.
+- **Stacking.** Party-wide stacking from Findings 1, 2 and 4 is capped:
+  - The level 17 attack roll example falls from +10.5 to +6, since the hero chooses Runic Precision over the d8.
+  - A 50% fear save failure falls to 25% with one manuscript reroll, not 12.5%.
+  - The level 11 cold-hit chain stops after one reduction: 45 → 22 (*protection from energy*) → 11 (Intercession), with no second hero's Shelter from the Storm.
+- **Shared spell budget.** It still never binds. Prepared leveled castings stay 2 / 2 / 3 / 4 against a budget of 2 / 3 / 4 / 6, and duplicate spells can only lower the castings.
+
+**Worst combinations, revised.**
+
+- **Level 5 (two prepared, budget 3).** [[Master of Five Currents]] + [[Primordial Attunement]] still prevents roughly 50–55 hit points per long rest, about 1.3 feats from preparation alone. Shelter and Intercession can no longer reduce the same hit, but they still work on separate hits in separate rounds. The permanent side drops:
+  - Increases gained before level 5 are capped at +2 (one feat). A typical level 5 hero carries about **three feat-equivalents**: +2 (1), two skills (0.67) and the prepared pair (1.3).
+  - The old ceiling of about four needs two further books mastered at level 5 itself, after the earlier ones. At levels 1–4 the ceiling falls from about 3.7 to about 2.7.
+  - Rating: **Strong**. **Over** only in that single-element case with two books mastered at level 5.
+- **Level 11 (three prepared, budget 4).** [[Guardian of the Unbroken Spirit]] + [[Sentinel of the Black Star]] + [[Guardian of the Uncharted Horizon]] keeps its three high-level castings. Severance now succeeds about 30–40% of the time for a martial (+0 to +1) against a 4th–5th level spell and about 20–35% against a CR 8–12 creature's effect (DC 15–17); a caster (+5) succeeds about 55–60% and 45–55%. Ratings: **Strong** (martial), **In band** (caster), unchanged. The elemental alternative still prevents about 34 hit points across three separate hits (0.6 feat). The same-hit chain from Finding 1 is gone.
+- **Level 17 (four prepared, budget 6).** The level 11 set plus [[Master of Five Currents]] or [[Keeper of Sacred Severance]] still uses four of six castings. Aegis 23.5 and Anchor 90 ft are unchanged, but Severance's immunity now follows a check of roughly 35–50% (caster) and 10–30% (martial). Ratings: **In band** (caster) and **Strong** (martial), unchanged. Party-wide stacking is no longer the bigger risk: each damage instance, d20 bonus and reroll is capped at one manuscript source.
+
+**Findings after the re-run.**
+
+1. **"After resistance" is not the handbook order.** All five reductions now apply after resistance and vulnerability, so the notes agree with each other. But the 2014 handbook applies resistance and vulnerability after all other damage modifiers, so this order is the campaign's own, despite the decision's "handbook order" label. The effect: against a resisted hit a reduction removes its full value (28 fire, resisted: 14 − 10 = 4, against 9 in the handbook order). No rating moves at the tested levels. *Suggestion for later decision:* confirm the campaign order as intended, or switch all five to before resistance.
+2. **Does resistance from a knowledge spell count as a damage reduction?** The new sentence covers "damage reduction". Resistance from *protection from energy* or *absorb elements* is not a reduction under the 2014 rules, and [[Leyline Restoration]] keeps the normal resistance rules, so it still combines with one manuscript reduction on the same hit (45 → 22 → 11 at level 11). *Suggestion for later decision:* state in [[Knowledge Rewards and Balancing]] that resistance from a knowledge spell is not a damage reduction for this rule, if that is the intent.
+3. **A failed Severance check.** [[Guardian of the Unbroken Spirit]] does not say whether a failed check spends the use, whether the 1-minute protection still applies, or which DC to use for a non-spell effect that has no save DC. *Suggestion for later decision:* a failed check spends the use and grants no protection, as Sever the Sacred Bond is spent on a failed attempt. An effect with no save DC uses its creature's highest save DC.
+4. **Pacing rewards waiting.** Because blocked increases are not banked, a hero who masters four books at levels 1–4 keeps +2 from them, while one who finishes the same books at level 5 keeps +4. Players may delay their Stage V demonstrations until level 5. *Suggestion for later decision:* watch for this in playtest. If it happens, either accept it or let an increase blocked only by the level 5 pacing apply on reaching level 5, as a stated exception to no banking.
+5. **Low-level stacking remains** (original Finding 7, reduced). A level 5 hero still carries about three feat-equivalents from knowledge against one class ASI, about four at the ceiling. This is now the same for martials and casters. Reassess in playtest as decided.
+6. **Thin books remain** (original Finding 11). The same eight feats are Under once the caps are spent, and before level 5 that now happens after two increases. This remains a design choice.
+7. **F017 is unaffected** and stays open pending M901a. F009 stays open until the rewards are playtested.

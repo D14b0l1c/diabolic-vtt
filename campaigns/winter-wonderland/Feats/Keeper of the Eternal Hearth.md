@@ -23,7 +23,7 @@ Reward identity: survival, environmental protection and shelter. No race, subrac
 
 Increase Constitution or Wisdom by 1.
 
-**Shelter from the Storm (prepared).** Reaction, when a creature you can see within 30 feet (including you) takes fire or cold damage: reduce that damage by 1d8 + your proficiency bonus, applied after resistance and vulnerability, never below 0. Once per long rest; minimum level 1; no concentration. A non-spell ability, independent of the relic.
+**Shelter from the Storm (prepared).** Reaction, when a creature you can see within 30 feet (including you) takes fire or cold damage: reduce that damage by 1d8 + your proficiency bonus, applied after resistance and vulnerability, never below 0. Once per long rest; minimum level 1; no concentration. A non-spell ability, independent of the relic. It never combines with another manuscript, relic or blessing damage reduction against the same damage instance (M897, owner-approved planning recommendation 2026-12-12).
 
 Rarity: practical protection from a level-1 spell and a limited defensive reaction; less than the Rare elemental protection of [[Master of Five Currents]].
 

@@ -16,7 +16,7 @@ A character chooses Intelligence, Wisdom or Charisma as their knowledge spellcas
 - Spell attack modifier = proficiency bonus + chosen ability modifier.
 - Cantrips from prepared manuscripts may be cast at will and scale with total character level as normal for D&D 5e (2014).
 - Leveled knowledge spells are cast at their lowest level without spell slots, using the listed per-spell limit and the shared knowledge casting budget.
-- The shared budget is proficiency bonus leveled castings per long rest across all prepared knowledge manuscripts. One casting consumes one use, in addition to any per-spell limit; neither pool resets when a different manuscript is prepared.
+- The shared budget is proficiency bonus leveled castings per long rest across all prepared knowledge manuscripts. One casting consumes one use, in addition to any per-spell limit; neither pool resets when a different manuscript is prepared, and the budget is kept as a safeguard for future books (M897, owner-approved planning recommendation 2026-12-12).
 - Normal casting time, range, targeting, components (including costs), duration, concentration and interruption rules apply. A character can use a component pouch or provide the required components; a class-specific focus is not automatically granted.
 - No spell slots may be spent on knowledge spells unless another feature independently permits that spell. Knowledge spells cannot be upcast through this system.
 - Restrictions on casting and concentration, including Rage, still apply. Class features that require a class spell do not automatically apply to a knowledge spell.

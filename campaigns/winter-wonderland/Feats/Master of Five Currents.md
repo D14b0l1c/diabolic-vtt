@@ -23,7 +23,7 @@ Reward identity: elemental protection, team support and advanced magical control
 
 Increase Intelligence or Wisdom by 1.
 
-**Harmonic Intercession (prepared).** When you or a creature you can see within 30 feet takes acid, cold, fire, lightning or thunder damage, you can use your reaction to reduce that damage by 2d6 + your proficiency bonus (after resistance and vulnerability; not below 0). Once per long rest. A non-spell ability: no concentration, no knowledge casting budget.
+**Harmonic Intercession (prepared).** When you or a creature you can see within 30 feet takes acid, cold, fire, lightning or thunder damage, you can use your reaction to reduce that damage by 2d6 + your proficiency bonus (after resistance and vulnerability; not below 0). Once per long rest; minimum level 1 (M897, owner-approved planning recommendation 2026-12-12). A non-spell ability: no concentration, no knowledge casting budget. It never combines with another manuscript, relic or blessing damage reduction against the same damage instance (M897, owner-approved planning recommendation 2026-12-12).
 
 Rarity: a Rare book gives a third-level protective spell and a reaction that can shield an ally — strength through team support and versatility, not permanent resistance.
 

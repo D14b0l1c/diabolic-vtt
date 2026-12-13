@@ -15,7 +15,7 @@ Reward type: knowledge — cantrip, spellcasting, skill proficiency, ability sco
 | I — Discovered | Examine the manuscript | Record discovery |
 | II — Read | 30 minutes reading or instruction | Retain its lore |
 | III — Understood | Wisdom (Insight) or Intelligence (Religion) DC 12 | **Kind Word:** learn *Guidance* (cantrip, at will while prepared, the 2014 version; does not use the casting budget; ability checks only). |
-| IV — Practiced | Offer meaningful aid or demonstrate a virtue in a supervised exercise. | **Steadfast Heart:** learn *Heroism* (level 1, minimum character level 1, once per long rest, base level only; manuscript must be prepared; uses the shared knowledge casting budget; uses your knowledge spellcasting ability). |
+| IV — Practiced | Offer meaningful aid or demonstrate a virtue in a supervised exercise. | **Steadfast Heart:** learn *Heroism* (level 1, minimum character level 1, once per long rest, base level only; manuscript must be prepared; uses the shared knowledge casting budget; uses your knowledge spellcasting ability). Also granted by [[Bearer of the First Light]]; learning it from both books gives no additional free casting (see [[Knowledge Rewards and Balancing]]) (M897, owner-approved planning recommendation 2026-12-12). |
 | V — Mastered | Explain Nicholas's five teachings and demonstrate how two virtues can guide a difficult decision, then 30 minutes of reflection. | Champion of Christmas feat; benefits below |
 
 ## Feat benefits
