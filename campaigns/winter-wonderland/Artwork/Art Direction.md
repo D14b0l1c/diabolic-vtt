@@ -188,4 +188,5 @@ Every art request, so nothing is asked for twice. Check this table, the asset st
 | R7 Gift Mimic token, master frame | 2026-12-12 | made: master frame, emerald gems, same mimic, checked at 128 px | `Artwork/Tokens/Earth/Gift Mimic - Token.png` |
 | R7 Gildrath, the Hoarder token, master frame | 2026-12-12 | made: master frame, emerald gems, same Gildrath, checked at 128 px | `Artwork/Tokens/Earth/Gildrath, the Hoarder - Token.png` |
 | R7 Frostbound Nymph token, master frame | 2026-12-12 | made: master frame, cyan gems, same nymph, checked at 128 px | `Artwork/Tokens/Water/Frostbound Nymph - Token.png` |
-| R7 Frozen Heart Elemental token, master frame | 2026-12-12 | asked | `Artwork/Tokens/Water/Frozen Heart Elemental - Token.png` |
+| R7 Frozen Heart Elemental token, master frame | 2026-12-12 | made: master frame, cyan gems, same elemental, checked at 128 px | `Artwork/Tokens/Water/Frozen Heart Elemental - Token.png` |
+| R7 Ice Revenant token, master frame | 2026-12-12 | asked | `Artwork/Tokens/Water/Ice Revenant - Token.png` |
