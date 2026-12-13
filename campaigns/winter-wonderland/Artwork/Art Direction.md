@@ -175,3 +175,4 @@ Every art request, so nothing is asked for twice. Check this table, the asset st
 | Manuscript cover 07, The Forgotten Kingdoms of Winter | 2026-12-12 | made | `Artwork/Manuscript covers/The Forgotten Kingdoms of Winter.png` |
 | All 24 tokens refit to the standard (review finding 9) | 2026-12-12 | done mechanically, no generation: 94% of the canvas, centred, anti-aliased alpha edges, 383–474 KB | `Artwork/Tokens/` |
 | R1 campaign cover, unlabeled night aerial (replaces Village overview alternate) | 2026-12-12 | made: follows the labeled map (LR32); same file name, so the README and Gallery embeds are unchanged | `Artwork/Village overview alternate.png` |
+| R2 The Codex of the Five Realms cover, canon pentacle | 2026-12-12 | made: canon pentacle checked (Spirit top, Air upper right, Fire lower right, Earth lower left, Water upper left) | `Artwork/Manuscript covers/The Codex of the Five Realms.png` |
