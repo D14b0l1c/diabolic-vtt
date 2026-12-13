@@ -218,3 +218,4 @@ Every art request, so nothing is asked for twice. Check this table, the asset st
 | A12 The Village Boundary (scene) | 2026-12-12 | made: AE-01-03, shimmering barrier on the outer road, frost from a hero's hand, ordinary wilderness beyond, no hint of the caster; player-facing | `Artwork/Scenes/The Village Boundary.png` |
 | A13 First Sight of Winter Wonderland (scene) | 2026-12-12 | made: AE-01-01 from the Sanctum steps; Archives ahead, Bells right, Barn left per LR32; corrupted night; player-facing | `Artwork/Scenes/First Sight of Winter Wonderland.png` |
 | Manuscript cover 08, The Legacy of Saint Nicholas | 2026-12-12 | made | `Artwork/Manuscript covers/The Legacy of Saint Nicholas.png` |
+| Token originals, interior alpha correction (25) | 2026-12-12 | done: palette alpha of 200 or more set to 255 so the portrait area is fully opaque; RGB, edges, exterior, names and sizes unchanged; no regeneration | `Artwork/Tokens/**/<Name> - Token.png` |
