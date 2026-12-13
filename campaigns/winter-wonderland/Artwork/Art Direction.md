@@ -108,7 +108,7 @@ Characters, monsters, weapons, relics, locations, and encounters all get campaig
 | Eldrivar (Head Elf) | The First Keeper of Christmas |
 | Morvanna | The Mother of Winter |
 | Solstice | Eldrivar's Celestial Owl |
-| Cursed Santa | The Forsaken Claus |
+| Cursed Santa | The Forsaken Claus (leads on name plates since R16, with Cursed Santa as the secondary name; internal identifiers unchanged) |
 
 Every location gets its own name, battle map, environmental traits, and unique encounter mechanics.
 
@@ -201,4 +201,5 @@ Every art request, so nothing is asked for twice. Check this table, the asset st
 | R12 Cursed Santa token, hat and dark Heart of Hatred | 2026-12-12 | made: Santa hat, dark cracked Heart of Hatred, same master frame, checked at 128 px | `Artwork/Tokens/Characters/Cursed Santa - Token.png` |
 | R12 Morvanna token, crown of branches and black ice | 2026-12-12 | made: dark branch and black-ice crown, no gold, master frame, checked at 128 px | `Artwork/Tokens/Characters/Morvanna - Token.png` |
 | R14 Weeping Harpy token, avian silhouette | 2026-12-12 | made: hooked talons, layered feathers, hunched stance; distinct from Vaeloria at 128 px | `Artwork/Tokens/Air/Weeping Harpy - Token.png` |
-| R16 Cursed Santa card, The Forsaken Claus leads the name plate | 2026-12-12 | asked | `Artwork/Cursed Santa.png` |
+| R16 Cursed Santa card, The Forsaken Claus leads the name plate | 2026-12-12 | made: only the name plate changed | `Artwork/Cursed Santa.png` |
+| R16 Boss comparison, The Forsaken Claus leads the name plate | 2026-12-12 | asked | `Artwork/Boss comparison.png` |
