@@ -1448,3 +1448,1704 @@ Roll fresh quantities and twists; repeated effect advances to next distinct effe
 
 ---
 
+## 05 Zombie Graveyard
+
+Canonical source: [[05 Zombie Graveyard]].
+
+**VTT checkpoint:** After the expedition rolls, move the committed group to this map and build once. Use the room-specific checks, monster card and initiative for the actions below. Track any counterplay manually or with the Story checklist. Confirm completion before returning the group to the hall.
+
+**Monster:** [[Zombie]] · **Essence:** Essence of Suffering
+
+![05 Zombie Graveyard map](../Lairs/images/05%20Zombie%20Graveyard%20map.webp)
+
+### Scene — DM runbook
+
+**DM only.** D20 result 5 leads here. The map is 24 squares across and 24 rows down. Positions below are written column, row: column 1 is the left edge, row 1 is the top, north is the top. L is the locked highest active hero level; H = ceil(L/2). Use [[Story & Rules/Storyline|Storyline]], [[Lair Scaling]] and a fresh note from [[Lair Run]]. Place described props in accessible map positions without assuming they are printed on the map.
+
+#### 1. Before opening the door (in the entrance hall)
+
+- Do: take the group plan and the rollers before the Devil's Die is rolled. Lock L and work out H.
+- Do: roll one D4 of [[Zombie]] per committed group; add matching quantities, no group-size HP discount.
+- Do: one twist roll per group on the D6 table in the encounter setup below, before you reveal the room. Identical effects apply once.
+- Do: work out the DCs. Open Graves Perception DC 14 + floor(L/2); escape Strength DC 12 + floor(L/3); bell Athletics DC 10 + floor(L/4).
+- Do: place the bell token and choose the hidden pit squares (steps 3 and 4). The heart is in the north-east sarcophagus (step 6).
+
+> *Optional portal transition:* The Devil's Die settles on five. The carved face decays before your eyes, releasing a low groan. Cold rain splashes across the entrance hall; a funeral bell tolls beyond the doorway. Alistair warns, “The dead are particularly persistent here, honored guests. Watch where you step.”
+
+Within the existing trust-dependent hint allowance, Alistair may say: “Even the dead recognize the sound of a funeral bell” (bell); “Disturbed earth is rarely a safe place to stand” (Open Graves); “Do not mistake a fallen creature for a defeated one” (Fortitude); or “Some of these creatures remember more than they understand” (costume interaction). No additional hint allowance.
+
+#### Read aloud
+
+Read this as the heroes climb the south steps.
+
+> *Read aloud:* Cold rain falls beneath an impossible ceiling. A graveyard stretches beneath a bruised sky. Headstones lean in the mud, their names and dates worn away. A muddy hand pushes from the earth and grasps at your ankle. Somewhere in the darkness a funeral bell tolls.
+>
+> *Turn it down:* Costumed figures wander through the mist.
+
+Picture check: the map shows the graveyard at night in the rain; the room setup keeps the light dim. The funeral bell and the rusted gate are drawn. The costumed figures and the grasping hand are not.
+
+#### 2. Reveal the map and place the heroes
+
+- Do: show the map. Place the heroes at columns 11–14, rows 20–22, on and above the south steps.
+- Say: the rusted gate behind them (columns 11–14, row 23) is shut but not locked. It is the way back. The gate and alternate openings are physically unlocked but supernaturally sealed against departure until every Zombie is defeated (step 6).
+- The graveyard, so you can answer questions. The ground in play is columns 2–23, rows 3–23; the rest is the outer wall.
+
+| Place | Columns, rows | What it is |
+|---|---|---|
+| South steps and gate | columns 11–14, rows 21–23 | Shallow steps (rows 21–22) up from the gate. Entry and return. |
+| Central court | columns 8–20, rows 8–21 | Paving stones and about a dozen leaning headstones. Each headstone blocks its square but is low: heroes see and shoot over it. Open lanes between cover. |
+| Central grave | columns 11–14, rows 11–14 | A large headstone (columns 12–13, rows 11–13) on a mound of loose soil (columns 11–14, rows 13–14). The soil is difficult terrain. |
+| Mausoleum (north-west raised tomb) | columns 3–7, rows 3–7 | The raised terrace is the mausoleum, with a low wall all round. A coffin with a carved figure at columns 4–5, rows 4–7; a second coffin at columns 6–7, rows 4–7. The funeral bell hangs in a stone frame at columns 8–9, rows 5–6, beside the top of the stair. |
+| Mausoleum stair | columns 8–10, rows 7–9 | A wide flight on the diagonal. Its top is at column 8, row 7; its foot is at columns 9–10, rows 9–10. The only way up: the terrace's low wall is open only here. |
+| Old plot | columns 14–17, rows 4–7 | A shadowed corner with five or six old headstones packed close. Lots of cover. |
+| North-east sarcophagus | columns 19–22, rows 3–6 | A tilted stone coffin with a slab lid, ringed by rubble. (DM: it matters, step 6; do not single it out.) |
+| Small steps and dark pit | steps column 15, row 9; pit columns 16–17, rows 8–9 | The small steps lead down into the pit and nowhere else. The pit is the painted warning for Open Graves and is marked as a hazard. |
+| East hollow and rubble | columns 19–22, rows 8–14 | A sunken ring of broken stone with a round carved stone at columns 20–21, rows 11–12. Scenery; open ground. |
+| Open grave frame | columns 16–19, rows 16–18 | A stone-bordered plot with loose soil inside (columns 17–18, rows 16–17). Difficult terrain. |
+| South-east sarcophagus | columns 19–22, rows 17–21 | A large open stone coffin with no lid. |
+| South-west hollow | columns 2–8, rows 16–21 | Behind a low wall; step over it at its east end (column 7, row 17). A coffin slab at columns 4–5, rows 17–20 and a pile of round rocks at columns 7–8, rows 18–20. |
+| North opening | columns 12–13, rows 1–2 | A break in the north wall. Alternate approach. |
+| West opening | columns 1–2, rows 12–13 | A break in the west wall. Alternate approach. |
+| East opening | columns 23–24, rows 12–13 | A break in the east wall. Alternate approach. |
+
+- The three side openings are closed in the room setup and none is locked. Open one when a matching group enters that way.
+- The map shows five stone coffins. The notes use two as sarcophagi (north-east and south-east); the two on the terrace carry the inscriptions; the south-west slab is scenery. Black paw prints on the wall top are scenery.
+- Do: stage the rolled Zombies in the tomb and headstone lanes. Good squares: column 12, row 14 (central grave); column 18, row 7 (by the old plot); column 6, row 7 (terrace); column 18, row 20 (by the south-east sarcophagus). Keep an approach to the bell and a bypass around marked grave hazards.
+- Players may: look around, read headstones, head for the bell, or attack.
+
+> *Optional expanded arrival:* You climb into a rain-soaked graveyard. Lightning illuminates leaning headstones, broken monuments and open stone coffins. Water collects between paving stones, and disturbed earth surrounds several graves. On a raised stone platform, a funeral bell hangs beside two ancient coffins. Something moves between the headstones. A low groan answers another. The graveyard is not empty.
+>
+> *Turn it down:* Rain falls over old monuments as figures move quietly in the mist.
+
+The grasping hand in the original opening is atmosphere unless an actual Open Graves trigger occurs. Allow observation and route selection under the existing initiative procedure. For merged encounters exceeding four Zombies, place the remaining rolled creatures on distinct reachable squares among the tombs and headstone lanes, avoiding solid scenery and arrival squares. Keep an approach to the bell and a bypass around hazards. Retain every rolled creature at full individual HP.
+
+#### 3. Exploration: the bell and the costumes
+
+- **Funeral Bell:** drawn on the map in a stone frame at columns 8–9, rows 5–6, at the top of the mausoleum stair: place its token at column 9, row 7, just below it.
+  - Players may: a hero at the mausoleum may spend an action on Athletics DC 10 + floor(L/4) to ring it.
+  - Resolve: one successful activation per encounter: all currently active Zombies are incapacitated and have speed 0 until the end of their respective next turns. Failed checks do not consume the activation. Ringing is separate from the automatic round-three twist; the twist does not override the freeze.
+- **Costumes:** one Zombie still wears a battered cardboard robot costume. Give it the central square (column 12, row 15) so everyone sees it.
+  - Players may: a hero may use an action to distract it by mimicking a toy robot or offering a harmless costume prop; medium Deception or Performance check.
+  - Resolve: success gives that Zombie disadvantage on its next attack before the end of its next turn. One successful distraction per encounter. No mandatory clue or reward.
+- **Inscriptions:** the mausoleum and crypt inscriptions are on the two terrace coffins (columns 4–7, rows 4–7). See step 7 for what they may say.
+
+##### Optional environmental investigations
+
+Describe obvious features freely. Easy DC = 10 + floor(L/4); medium DC = 12 + floor(L/3); hard DC = 14 + floor(L/2). Failed optional checks yield no additional information, not automatic damage or combat; actual trap and initiative triggers still apply. Do not reveal future ordered campaign clues.
+
+| Feature | Optional check | Discovery |
+|---|---|---|
+| Leaning headstones | Intelligence (Investigation), easy | Weathered, deteriorating stone. |
+| Central grave | Wisdom (Survival), medium | Evidence of recently disturbed earth; not automatic pit detection. |
+| Mausoleum | Intelligence (History), easy | An old ceremonial burial area. |
+| Funeral Bell | Intelligence (Religion), medium | A supernatural connection to the undead; not an activation. |
+| Old burial plot | Intelligence (Investigation), easy | Worn, largely unreadable inscriptions. |
+| Northeast sarcophagus | Wisdom (Perception), medium | A faint heartbeat beneath the lid. |
+| Eastern hollow | Intelligence (Religion or Investigation), easy | Ceremonial symbolism on the circular carved stone; no portal or additional Essence. |
+| Open grave frame | Existing hard Wisdom (Perception) | Detect an actual concealed pit at its searched location; no duplicate check. |
+| Southeast sarcophagus | Intelligence (Investigation), easy | Signs of previous disturbance. |
+| Southwest enclosure | Intelligence (Investigation), easy | Identify the protected burial plot and its existing access route. |
+| Rusted gate | Intelligence (Arcana), medium | Recognize the supernatural exit seal. |
+| Zombie remains | Intelligence (Religion), medium | Recall applicable defenses in the campaign profile. |
+
+##### Funeral Bell and raised mausoleum
+
+> A weathered rope hangs from the bronze bell. As the undead approach, several briefly turn their heads toward it. Something about the sound seems familiar to them.
+
+The normal route to the raised terrace is its diagonal staircase. Heroes may guard the stairs, use applicable cover, protect a bell-ringer, or inspect the two terrace coffins. The southwest enclosure also offers positioning and applicable cover from its existing walls and obstacles, but neither area grants automatic high-ground advantage, invulnerability or a safe rest.
+
+Use the existing action and easy Strength (Athletics) check to ring the bell. Failed attempts do not consume the single successful activation; after success additional ringing has no mechanical effect. Adjudicate legitimate magical or remote interaction by the ability's actual capabilities without automatically waiving the existing activation requirements. Track each affected Zombie: all currently active Zombies are incapacitated and have speed 0 until the end of their respective next turns. Concealed/inactive creatures are not automatically affected. This gives heroes a chance to reposition, attack, assist companions or investigate the Essence coffin, not an automatic victory. It does not release environmental grave restraint. The separate round-three twist cannot move a frozen Zombie.
+
+##### The forgotten costumes
+
+> Fragments of painted cardboard hang from one figure. A broken square helmet suggests a homemade robot costume. The creature tilts its head, then continues toward you.
+
+Assign the costume to one already rolled Zombie at the designated central square (column 12, row 15), replacing its ordinary placement rather than adding a creature. If that Zombie is concealed by Fresh Graves, respect the twist's starting position and reveal the costume when it emerges. Zombies understand languages known in life but cannot speak; use posture, gestures or familiar repeated movements. Players may speak, imitate the robot or present a harmless costume prop. Preserve the existing action, medium Deception or Performance check, single successful distraction and disadvantage on its next attack before the end of its next turn. Other roleplay is atmospheric, not an additional mechanical distraction. Do not disclose the former identity or later clues.
+
+#### 4. Open Graves (hard trap)
+
+- Do: telegraph disturbed earth. Point at the dark pit at columns 16–17, rows 8–9. Concealed pits lie only in disturbed grave ground: mark them, hidden, in the central grave (columns 11–14, rows 13–14) and the open grave frame (column 18, row 17).
+- Players may: look for a concealed pit. Perception DC 14 + floor(L/2) to spot one.
+- Resolve: falling in deals H d6 bludgeoning and the grasping hands restrain the hero.
+  - At the start of each turn the hero may attempt Strength DC 12 + floor(L/3) to escape, ending restraint on success; failure deals H d6 bludgeoning.
+  - An adjacent ally may spend an action to attempt the same check to free them.
+- Marked loose soil (the central grave and the open grave frame) is difficult terrain. Mud is difficult terrain everywhere only with the Rain of rot twist.
+- Avoid extra trap checks for every square.
+
+##### Telegraph and rescue
+
+> Disturbed soil shifts despite the rain. Something like a pale hand briefly appears between the clumps of earth.
+
+Point out the visible dark pit and signs of disturbed grave ground, not every concealed square. Keep the existing hard Perception detection and marked hazard locations. Heroes can bypass detected pits, jump using ordinary movement rules, or assist with a rope or another legitimate method under ordinary adjudication. On falling in, apply H d6 bludgeoning and restrained as written. At the start of each trapped hero's turn they may attempt the existing medium Strength escape check; failure deals H d6 bludgeoning. An adjacent ally may spend an action attempting the same check. Ringing the bell can create a rescue opportunity but does not automatically release the trap's grasping hands. Those hands are environmental effects, not additional Zombies. Avoid repeated checks for every square; marked loose soil remains difficult terrain, with general mud difficult terrain only under Rain of Rot.
+
+#### 5. Combat
+
+- Do: roll initiative when a Zombie reaches a hero or a hero attacks.
+- Combat: the D4 Zombies, each a gravedigger variant with the [[Zombie]] profile, including its unique HP and AC. Suffering Burst unlocks only at L7; Fortitude and Rot use the profile's limits. No automatic minions. Rising Dead may add a capped summoned ally at L15+.
+- Zombie moves: shuffle down the diagonal lanes between the headstones; crowd the foot of the mausoleum stair (columns 9–10, rows 9–10) to keep heroes from the bell.
+- Cover: headstones give cover when they obstruct an attack.
+- Twists: apply the rolled twist from the encounter setup.
+  - Fresh graves: the one concealed, already rolled Zombie starts in the north-east sarcophagus (columns 20–21, row 5) or the south-east sarcophagus (columns 20–21, rows 18–19).
+  - The bell: a Zombie frozen by the bell cannot move, including during the bell twist.
+
+##### Relentless undead tactics
+
+Use [[Zombie]], including its unique HP = 20 + 12L and AC = 8 + floor(L/3), not the generic monster HP/AC formulas. Apply shared Tricks after scaling; no party-size discount. The base speed is 20 ft. Zombies advance persistently through reachable headstone lanes, approach nearby living heroes and crowd the foot of the mausoleum stair as written. They may occupy different lanes without sophisticated coordinated flanking or automatic knowledge of the weakest hero. Use ordinary movement and applicable cover; no passage through solid monuments. Describe injured Zombies continuing to advance until genuinely defeated.
+
+At L1 use Slam, Bite, Undead Fortitude and Undead Nature. From L2 Relentless Hunger may prioritize incapacitated living creatures within 30 ft. not behind total cover, using normal movement and actions; no automatic attacks or death-save exceptions. From L3 Graveyard Grasp uses the existing grapple contest. Multiattack unlocks at L5, necrotic resistance at L6, Suffering Burst at L7. At higher levels apply only the unlocked crawling, infection, grapple damage, Unearthed, summoned ally and legendary abilities within their costs, range and encounter limits. Do not add automatic minions; Rising Dead at L15+ retains its existing capped summoned ally and no Essence reward.
+
+**Undead Fortitude:** When damage reduces a Zombie to 0 HP, radiant damage or a critical hit bypasses Fortitude without spending an attempt. Otherwise, if an attempt remains, use the existing Constitution save DC 5 + damage taken; success leaves 1 HP, failure means defeat. Track attempts per Zombie: one at L1–16, two at L17–19, three at L20. On success narrate fingers moving and the fallen creature pulling itself upright. At L7+ a critical hit may trigger the existing once-per-encounter Suffering Burst even if the Zombie is destroyed; resolve it separately.
+
+**Defenses and infection:** Poison damage immunity and immunity to charmed, exhaustion, frightened and poisoned apply from L1; necrotic resistance from L6 and paralysis immunity from L10. Do not add fire vulnerability, headshot instant kills or permanent infection. Zombie Rot begins at L10 and temporarily prevents healing after its existing failed Constitution save, subject to the profile's duration, repeat saves and removal conditions. Greater Zombie Rot at L19 adds its existing extended duration and necrotic damage. Neither transforms heroes into Zombies.
+
+##### Twist presentation
+
+- **1–2, Rain of rot:** Rain intensifies and mud covers the ground. Apply existing difficult terrain everywhere and the scaled Dexterity save when a creature Dashes through mud, falling prone at the end of its movement on failure. Apply to creatures including Zombies as written; no extra damage.
+- **3–4, Fresh graves:** Telegraph scratching or shifting stone without disclosing the exact concealed position prematurely. Conceal one already rolled Zombie in one of the designated sarcophagi, even if it is the only rolled creature. Do not generate a replacement visible enemy. At the start of its first turn it emerges into an accessible adjacent square; randomly select an adjacent hero for the existing scaled Dexterity save or grapple (escape scaled DC). If no hero is adjacent, there is no eligible grapple target. Opening the coffin can reveal the creature's presence, but does not grant it an early twist activation or extra attack.
+- **5–6, The bell:** The bell moves of its own accord just before its established start-of-round-three activation. Each active Zombie may move up to its speed toward the nearest living hero, with ordinary opportunity attacks and movement restrictions. No additional attacks. Track this separately from the player-activated bell: a frozen Zombie has speed 0 and cannot move under the twist.
+
+#### 6. Defeat and Essence of Suffering
+
+The Essence is trapped in the north-east stone coffin under its slab lid, columns 19–22, rows 3–6. Inside is a gray beating heart; it continues beating until the Essence is collected.
+
+- **Release:** a hero next to the coffin spends an action and shoves the slab lid off with Athletics DC 10 + floor(L/4) (the easy DC). On a failure the lid grinds but holds; they can try again.
+- Heroes can do this at any time during the visit, before, during or after the fight. With the Fresh graves twist, a concealed Zombie may start in this sarcophagus; the heart is still there.
+- Nobody leaves until all the Zombies are cleared: a hero who goes out through the gate or an opening earlier is returned to the nearest open square just inside it (columns 11–14, row 22 at the south gate; columns 12–13, row 3 below the north opening; column 2, rows 12–13 inside the west opening; column 23, rows 12–13 inside the east opening). The DM can lift the seal.
+
+Award one Essence of Suffering per successful committed group roll, never per monster. Resolve containment at reunion (see [[Essence]]).
+
+##### Discover the gray heart
+
+Describe rainwater running down the northeastern sarcophagus and a rhythmic sound beneath its lid. Spend the existing action beside it and resolve the easy Athletics check to shift the slab; failure allows another attempt.
+
+> *On release:* The heavy slab shifts aside. Inside lies a gray heart that continues beating despite its lifeless appearance. A faint greenish light pulses with each beat. This is the Essence of Suffering.
+
+The heart remains in its designated coffin even if Fresh Graves conceals a Zombie there. Releasing it before, during or after combat is permitted, but early release is not victory. Ensure every Zombie is defeated and the Essence released before a successful reward. Award one Essence per successful committed group roll, not per monster. At reunion resolve the existing DC 15 Wisdom containment save or voluntary absorption, retaining advantage on death saving throws, the faint sickly aura and all existing corruption and duplicate rules.
+
+#### 7. Clue and return
+
+- Clues: the mausoleum and crypt inscriptions (terrace coffins, columns 4–7, rows 4–7) are potential delivery locations for the next ordered clue only. Keep identifiable children's names, dates, Drevan names and the 1952 candy bag hidden until the applicable [[Story & Rules/Storyline|Storyline]] milestone. A newly achieved highest unique bottled milestone grants the next clue without a mandatory check. Do not imply extra canon from the concealed inscriptions.
+- Exit: a rusted gate opens toward the mansion: the south gate, columns 11–14, row 23. It stays sealed until every Zombie falls (step 6). Digging sounds from inside a grave; a headstone briefly bears a hero's name.
+- Do: return to [[00 Start]] and follow [[Dungeon Master's Guide]] for reunion, rewards and the clock.
+
+> *On final defeat:* The final undead figure collapses among the headstones. Its hands stop moving. Rain weakens and distant groans fall silent. The rusted gate opens onto the familiar entrance hall. As you prepare to leave, a nearby headstone briefly bears your own name. When you look again, the inscription is gone.
+
+Preserve the digging sounds and hero-name cliffhanger. Deliver only the earned ordered clue at the terrace coffins without another mandatory investigation; use the established reunion fallback if the milestone is confirmed after returning.
+
+> *Alistair on return:* “Suffering is a curious thing, honored guests. Some endure it. Others become defined by it. I would be cautious about carrying too much of it within yourselves.”
+
+Reconcile the existing Essence, clues, candy, advancement, resurrection and eligible rests in the established reunion order; close the shared expedition round once.
+
+#### 8. Repeat and simultaneous visits
+
+- **Matching destinations:** sum D4 quantities. A second group may enter by the north, west or east opening.
+- **Repeat visits:** roll fresh quantities; a repeated twist effect advances to the next distinct effect, wrapping to the first. Familiar trap checks have advantage. The graves rearrange and costumes deteriorate further.
+- **Repeat-only hard trap — shifting headstone:** add a telegraphed hard trap: a shifting headstone tips when approached (Dexterity save DC 14 + floor(L/2), H d10 bludgeoning, half on success; once). Use the leaning stone at column 8, row 11.
+- No bonus attacks or elite minions. Follow [[Dungeon Master's Guide]] for death, reunion, milestone rewards and the shared 30-minute clock.
+
+##### Repeat-visit presentation
+
+> The rusted gate and bell are familiar, but the graveyard seems more neglected. Costumes hang in torn fragments, fresh-looking cracks mark the headstones, and somewhere beneath the ground you hear digging.
+
+Keep the apparent rearrangement atmospheric; preserve original obstacle positions. **The Weight of the Dead** is the thematic name for the existing repeat-only shifting headstone, not a second trap. Mark the leaning stone at column 8, row 11. Telegraph crumbling earth and a deep grinding sound. The first hero entering a square adjacent to the armed headstone triggers the existing hard Dexterity save (DC 14 + floor(L/2)), H d10 bludgeoning on failure, half on success; once per visit, no additional condition. Heroes may heed the warning and bypass it. Retain fresh quantities, newly locked level, familiar-trap advantage and distinct twist substitution; no additional repeat hazard.
+
+### Map — tactical staging
+
+**Encounter identity:** Navigate graves, rescue allies and control the funeral bell.
+
+North is the top of the map. Place props and monsters on reachable grid squares; solid terrain blocks movement, and cover applies when it obstructs an attack. Printed scenery is not an extra combatant. These staging notes use the existing scaling, traps, twists, repeat rules, clue milestones and Essence awards, not additional mandatory checks or damage.
+
+| Visible feature | DM staging and interaction |
+|---|---|
+| South steps (columns 11–14, rows 21–22); north (columns 12–13, rows 1–2), east (columns 23–24, rows 12–13) and west (columns 1–2, rows 12–13) openings | Entry and alternate reachable approaches. None is locked. |
+| Central headstones (columns 8–20, rows 8–21) | Cover when obstructing attacks; marked loose soil (columns 11–14, rows 13–14 and columns 17–18, rows 16–17) is difficult terrain. |
+| North-west raised tomb (columns 3–7, rows 3–7) and its stair (columns 8–10, rows 7–9) | North-west mausoleum staging; the bell is drawn at columns 8–9, rows 5–6, with its token at column 9, row 7. The south-west hollow (columns 2–8, rows 16–21) is behind a low wall; step over it at its east end. |
+| North-east (columns 19–22, rows 3–6) and south-east (columns 19–22, rows 17–21) sarcophagi | Fresh graves twist only: the one concealed, already rolled Zombie starts here. The north-east sarcophagus holds the Essence (step 6). |
+| Dark pit (columns 16–17, rows 8–9) at the foot of the small steps (column 15, row 9) | Telegraph Open Graves; additional trap squares only in disturbed grave area. |
+
+**Run at the table:** Stage rolled Zombies in tomb and headstone lanes. Keep an approach to bell and a bypass around marked grave hazards. Use existing adjacent rescue and bell freeze; a Zombie frozen by the bell cannot move, including during the bell twist. Heart in the north-east sarcophagus (columns 19–22, rows 3–6), released at any time; clue in mausoleum; south gate returns.
+
+### Encounter setup
+
+Use [[Zombie]] and [[Dynamic Monster Profiles]]. One D4 per committed group; add matching quantities, no group-size HP discount. One twist roll per group; identical effects apply once.
+
+- **Lair twist (roll 1d6):**
+
+| d6 | Twist |
+|---|---|
+| 1–2 | **Rain of rot:** the ground is mud; difficult terrain everywhere. A creature that Dashes through mud makes a scaled Dexterity save or falls prone at the end of its movement. |
+| 3–4 | **Fresh graves:** one already rolled Zombie begins concealed in a grave and emerges into an accessible adjacent square at the start of its first turn. A randomly selected adjacent hero makes a scaled Dexterity save or is grappled by it (escape scaled DC). No additional Zombie. |
+| 5–6 | **The bell:** the funeral bell rings on its own at the start of round 3. All active Zombies may move up to their speed toward the nearest living hero without additional attacks; ordinary opportunity attacks apply. A Zombie frozen by the bell cannot move. |
+
+Size: 24 x 24 squares
+Essence: columns 19–22, rows 3–6
+Windows: 0
+Terrain: Open grave pit, column 17, row 9, hazard
+Terrain: Loose soil, column 12, row 14, difficult
+Terrain: Loose soil, column 18, row 17, difficult
+
+### Tokens on this page
+
+| Token | Represents | Layer | GM notes |
+|---|---|---|---|
+| Bell | Funeral Bell | objects | Column 9, row 7, below the drawn bell at the top of the mausoleum stair. |
+| Pit | Concealed Open Graves | objects | Hidden. Columns 11–14, rows 13–14 and column 18, row 17. |
+| Heart | Gray beating heart | objects | Hidden under the slab lid of the north-east sarcophagus. Columns 19–22, rows 3–6. |
+
+---
+
+## 06 Ghost Haunting Chamber
+
+Canonical source: [[06 Ghost Haunting Chamber]].
+
+**VTT checkpoint:** After the expedition rolls, move the committed group to this map and build once. Use the room-specific checks, monster card and initiative for the actions below. Track any counterplay manually or with the Story checklist. Confirm completion before returning the group to the hall.
+
+**Monster:** [[Ghost]] · **Essence:** Essence of Terror
+
+![06 Ghost Haunting Chamber map](../Lairs/images/06%20Ghost%20Haunting%20Chamber%20map.jpg)
+
+### Scene — DM runbook
+
+**DM only.** D20 result 6 leads here. The map is 16 squares across and 16 rows down. Positions below are written column, row: column 1 is the left edge, row 1 is the top, north is the top. L is locked highest active hero level; H = ceil(L/2). Use [[Story & Rules/Storyline|Storyline]], [[Lair Scaling]] and a fresh note from [[Lair Run]]. Place props on accessible squares, not necessarily printed on the map.
+
+#### 1. Before opening the door (in the entrance hall)
+
+- Do: take the group plan and the rollers before the Devil's Die is rolled. Lock L and work out H.
+- Do: roll one D4 of [[Ghost]] per committed group; sum matching quantities, no group-size discount.
+- Do: each group rolls a twist on the D6 table in the encounter setup below, before you reveal the room. Identical effects apply once.
+- Do: work out the DCs. Investigation DC 10 + floor(L/4), which is the easy DC.
+- Do: place the three favorite objects as hidden tokens (step 3). None of them is drawn on the map.
+
+> *Optional portal transition:* The Devil's Die settles on six. The carved Ghost face becomes translucent. A faint melody and a child's laughter drift through the doorway. The laughter stops. “Will you play with me?” Alistair becomes solemn. “Some inhabitants of this mansion have forgotten that games are supposed to end.”
+
+Within the existing trust-dependent hint allowance, Alistair may offer: “Children often remember their favorite toys” (Hide and Seek); “A familiar melody can be surprisingly comforting” (music box); “Not every doorway wishes to be seen” (hidden alcove); or “Be cautious when something asks to become your friend” (Play with Me at L2+, Possession at L10+). No extra hint allowance.
+
+#### Read aloud
+
+Read this as the heroes step out of the south gap.
+
+> *Read aloud:* A ruined music room that was once a playroom, frozen in time. A broken piano strikes a note by itself; a rocking horse can be heard in the shadows. Your breath fogs. Letters form in frost on the window: G E T O U T. Wallpaper peels by itself. A little voice asks, 'Will you play with me? Forever?'
+>
+> *Turn it down:* A rocking horse moves without a rider.
+
+Picture check: the toys, the frost letters and the peeling wallpaper are only partly drawn. The frost letters G E T O U T form on the upper east window (column 15, rows 6–8). The rocking horse is drawn at columns 11–12, rows 9–10. The north-west bedroom (columns 1–4, rows 1–5) and the small south-west room (columns 1–4, rows 13–15) are bricked up: walls all round, no way in. They are scenery.
+
+#### 2. Reveal the map and place the heroes
+
+- Do: show the map. Place the heroes in the south gap, columns 8–9, rows 13–15.
+- Say: the door at the south end of the gap (columns 8–9, row 16) has closed behind them. It is not locked. Both exits remain supernaturally sealed against departure until every Ghost is cleared (step 6).
+- The room, so you can answer questions. The open floor is columns 5–14, rows 2–11.
+
+| Place | Columns, rows | What it is |
+|---|---|---|
+| South gap | columns 8–9, rows 13–15 | A dark passage between a wall stub (column 7, rows 13–15) and the south-east alcove's west wall. Entry. |
+| North opening | columns 8–9, row 1 | A glowing doorway with drawn-back curtains: the closet door back to the hall. Closed, not locked. Its light makes a bright lane down columns 7–10 to about row 6. It is the room's only light: the rest of the chamber is dark. |
+| Circular mark | columns 8–9, rows 7–9 | A round carved seal in the floor. The haunting's focal point. |
+| Piano and stool | piano columns 5–7, rows 2–4; stool column 6, row 5 | The piano is tall: it blocks sight. |
+| Bricked-up rooms | north-west columns 1–4, rows 1–5; south-west columns 1–4, rows 13–15 | Walled off with no way in. Scenery: a ruined bedroom and an empty closet. |
+| West recess | columns 2–4, rows 6–8 | A long wooden table (column 3, rows 6–8), a chair (column 2, row 7) and a round plate on the table (column 3, row 7). Walls close it off at the top and at the bottom; it is open to the east. |
+| South-west alcove | columns 2–4, rows 9–12 | Shelves on the west wall (column 2, rows 9–12) and a painted spirit at columns 3–4, rows 9–12. Open to the east. |
+| Loose chairs | column 5, row 7; columns 5–6, rows 10–11 | Low obstacles. |
+| South-west desk | columns 5–7, rows 12–13 | A stone-topped desk with a fallen chair beside it (column 6, row 14). A hiding spot underneath. |
+| North-east corner | columns 10–15, rows 2–4 | Shelf cabinet on the north wall (columns 11–13, rows 2–3), wicker hamper (column 10, row 3), round pot (column 12, row 3), big tilted dresser (columns 13–15, rows 2–4). Tall cover. |
+| East wall | columns 14–15, rows 6–8 | A second painted spirit beside the upper east window (column 15, rows 6–8). |
+| East stairs | columns 13–15, rows 8–10 | A short slanted flight against the east wall. Low. The stairs do not lead to another floor. |
+| Frosted east window | column 15, rows 10–11 | Beside the south-east alcove, below the stairs. |
+| South-east alcove | columns 10–15, rows 12–15 | A walled room with no visible way in: a toy crate (columns 10–11, rows 13–14; DM: it matters, step 6; do not single it out), a big round stone and a barrel. See the hidden alcove in step 3. |
+
+- The map shows two windows, both in the east wall (column 15, rows 6–8 and rows 10–11). Heroes see through them and cannot climb through them.
+- The two painted spirits are scenery, not extra Ghosts.
+- Do: place the rolled Ghosts near the painted spirits on open squares. Good squares: column 4, row 10 (south-west); column 11, row 7 (east); column 7, row 6 (by the piano); column 8, row 8 (the circular mark).
+- Players may: look around, answer the little voice, search, or attack. No mandatory puzzle gate.
+
+> *Optional expanded arrival:* You enter a ruined playroom beneath an unnatural violet glow. A piano stands against the northern wall. Scattered chairs and forgotten toys litter the dusty floor. A rocking horse moves without a rider. Frost spreads across the upper eastern window, spelling GET OUT. A little voice whispers, “You're here! I was beginning to think nobody wanted to play.”
+>
+> *Turn it down:* A quiet melody drifts across an abandoned playroom.
+
+Allow observation and conversation before combat under established initiative triggers. For merged encounters exceeding four Ghosts, place remaining rolled creatures on distinct accessible open squares near the piano, shelves, seal or eastern furniture. Keep arrivals and routes clear; retain full individual HP. The painted spirits are scenery, not enemies.
+
+#### 3. Exploration: Hide and Seek
+
+- **Hide and Seek:** find three favorite objects: music box, faceless doll, hidden drawing beneath fallen furniture. They are not drawn on the map: place a hidden token for each.
+  - Music box: column 7, row 5, beside the piano.
+  - Faceless doll: column 4, row 7, near the west table.
+  - Hidden drawing: column 6, row 13, beneath the south-west desk. The map shows an upright desk with a fallen chair beside it: the drawing is under the desk.
+- Players may: search for an object. Each discovery uses Investigation DC 10 + floor(L/4). Resolve one attempt per object per hero. The party may stop searching and begin combat at any time.
+- Resolve: a success finds the object. Each incorrect guess or failed check triggers flying furniture: see step 4.
+- Resolve: finding all three before combat grants each participating hero advantage on their first attack in that encounter.
+- **Music box:** once discovered, a hero may use an action to play its familiar tune once per encounter. One chosen Ghost within 30 ft. (6 squares) that hears it cannot take actions or reactions until end of its next turn. If possessing, it releases its host immediately. The tune does not disclose any clue early.
+- **Hidden alcove:** the south-east alcove has no visible way in; its secret door shows only in darkness and looks like plain wall in any light. The door is in the alcove's west wall, facing the south gap: the wall on the line between column 9 and column 10, rows 13–14.
+  - The riddle: frost letters on the frosted window near it (east wall, column 15, rows 10–11) read: *"Only in darkness can you see the path."*
+  - The answer: when the heroes put out every light near the alcove and cover or douse their own, a pale doorway glows on the wall. The map shows the door by itself to a hero who can see that spot (darkvision is not light); it can be opened while it glows. The glow of the north opening does not reach this corner, so only the heroes' own lights matter.
+  - Light again: if light returns before it is opened, the doorway fades. Once opened it stays an ordinary door. It is not locked.
+  - Fair play: darkness alone does not trigger Lights Out or an attack, and deals no damage. If the table is stuck, give one gentle nudge: a hero's light gutters for a moment and a faint line shows on the wall by the south gap.
+  - Inside: a toy crate (columns 10–11, rows 13–14), a big round stone (columns 12–13, rows 13–14) and a barrel (column 14, rows 13–14). The toy crate matters (step 6); do not single it out.
+- **Other objects:** the rocking horse indicates nearby spectral activity; light can counter Lights Out. Toys are environmental props unless animated by Living Playthings. The Ghost cheats at games and protests when called a cheater. Drawings and music-box paper can deliver the next ordered clue only; no premature names, dates or revelations.
+
+##### Optional environmental investigations
+
+Describe obvious features freely. Easy DC = 10 + floor(L/4); medium DC = 12 + floor(L/3). Optional checks reveal extra information, not additional rewards or automatic Hide and Seek success. Failure yields no further information unless the action is a committed Hide and Seek attempt, which uses its existing trap procedure.
+
+| Feature | Optional check | Discovery |
+|---|---|---|
+| Piano | Intelligence (Investigation), easy | Notes sound without anyone touching the keys. |
+| Piano melody | Charisma (Performance), easy | A repeating children's tune; reproducing it is atmospheric, not a music-box activation. |
+| West recessed table | Intelligence (Investigation), easy | Evidence of an abandoned play area. |
+| Bookshelf | Intelligence (Investigation), easy | Worn children's books and forgotten toys. |
+| Stone-topped desk | Intelligence (Investigation), easy | Signs something was hidden underneath. |
+| Central circular seal | Intelligence (Arcana), medium | The haunting's focal point. |
+| Rocking horse | Wisdom (Perception), easy | Movement corresponds with spectral activity. |
+| Northeast dresser | Intelligence (Investigation), easy | Deteriorating children's belongings. |
+| Wicker hamper | Intelligence (Investigation), easy | Harmless cloth and costume fragments. |
+| East staircase | Intelligence (Investigation), easy | It leads nowhere. |
+| Lower frosted east window | Intelligence (Investigation), easy, if uncertain | Existing darkness riddle; give readable lettering freely when examined. |
+| Spectral manifestations | Intelligence (Religion), medium | Recall applicable campaign Ghost defenses and weaknesses. |
+
+The floor seal may shimmer as spirits approach, but grants no sanctuary, summoning ritual or damaging effect. The north-west bedroom and south-west closet remain inaccessible scenery; do not invent passages or encounters. Keep all names, dates and former identities restricted to earned ordered clues.
+
+##### Run Hide and Seek
+
+> “Let's play Hide and Seek! I've hidden my favorite things. Find them before I find you. But no cheating!”
+
+Offer environmental hints: a faint melody beside the piano (music box, column 7, row 5); the Ghost glances toward the recessed west table (faceless doll, column 4, row 7); a corner of old paper protrudes beneath the desk (drawing, column 6, row 13). Adapt hints to documented repeat-visit positions. These guide searches, not automatic discoveries.
+
+Track the three objects separately and each hero's one attempt per object. Resolve the existing easy Investigation check for a committed search. Each incorrect committed guess or failed check triggers Flying Furniture; ordinary questions and inspections do not. If all three are found before combat, each participating hero gains advantage on their first attack. Heroes may stop searching and fight whenever they choose. No mandatory game gate, extra candy or automatic surrender.
+
+##### Music-box counterplay
+
+> The box plays a gentle tune. The Ghost's expression changes from anger to confusion. “I remember that song...”
+
+Once found, use the existing one-action, once-per-encounter activation targeting one Ghost within 30 ft. that hears it. It cannot take actions or reactions until the end of its next turn; it can still move. If possessing, it immediately releases its host. Track the single use across the encounter. Heroes can save it for rescue, interrupt a threatening spirit, reposition or approach the Essence. It does not immobilize, destroy or affect every Ghost; reproducing the melody elsewhere does not duplicate the effect. Do not automatically destroy the box or reveal the Ghost's identity.
+
+##### Hidden toy alcove
+
+Preserve the darkness-only secret door between columns 9 and 10, rows 13–14. The lower east window carries the existing riddle; the upper carries GET OUT. Heroes may deduce the answer independently. North-door illumination does not reach the secret door. Extinguish, cover or move nearby personal light sources using legitimate actions; darkvision emits no light. Once revealed in darkness, the door can be opened; afterwards it remains an ordinary unlocked door. If light returns before opening, the outline fades. Darkness alone is harmless and does not trigger Lights Out. If stuck, use the existing single gentle nudge: a light gutters, briefly exposing the outline; alternatively the Ghost protests, “You're not supposed to look there.” No new mandatory check or puzzle. The crate, round stone and barrel remain inside.
+
+#### 4. Flying furniture (easy trap)
+
+- Do: when a hero guesses wrong or fails a Hide and Seek check, a loose chair flies at that hero. The chairs at column 5, row 7 and columns 5–6, rows 10–11 are the natural missiles.
+- Resolve: Dexterity save at easy DC, H d6 bludgeoning, half on success.
+
+##### Telegraph Flying Furniture
+
+> “No! That's not where I hid it!” A nearby chair lifts from the floor and flies toward you.
+
+Resolve each incorrect committed Hide and Seek guess or failed search with the existing easy Dexterity save, H d6 bludgeoning on failure, half on success. Casual questions, visible scenery and unrelated optional checks are not guesses. Track the existing per-object per-hero attempts. This environmental trap is distinct from the L3+ Poltergeist combat action; neither grants an additional free combat attack.
+
+#### 5. Combat
+
+- Do: roll initiative when a Ghost attacks, a hero attacks, or the party chooses to stop searching and fight.
+- Combat: use D4 Ghosts, each with the locked [[Ghost]] profile, unique HP and AC. Only unlocked abilities apply. Possession L10+, maximum one concurrent across the encounter; player agency restored by repeated saves, duration cap or exorcism. No automatic toys or other minions.
+- Ghost moves: drift through the wall ledges and the piano so heroes lose sight of it; stay out of the bright north lane and fight from the dark south-west.
+- Players may: play the music box from the middle of the room (column 7, row 8), where almost the whole room is within 30 ft.; stand in the north light lane if the lights go out.
+- Twists: apply the rolled twist from the encounter setup. For Playtime, mark the designated haunted toy by the west furniture: not drawn on the map, place a token at column 4, row 6.
+
+##### Ghost dialogue and roleplay
+
+| Hero action | Ghost response |
+|---|---|
+| Greets the Ghost | “You came to play with me!” |
+| Asks its name | “I don't remember. Do you?” |
+| Asks what happened | “Everyone went away.” |
+| Finds the music box | “That's mine! Can you play it?” |
+| Finds the doll | “She doesn't talk much anymore.” |
+| Finds the drawing | “I made that a long time ago.” |
+| Refuses to play | “But everybody leaves!” |
+| Accuses it of cheating | “I'm not cheating! You're playing wrong!” |
+| Asks to leave | “You can stay forever. Wouldn't that be better?” |
+| Threatens it | “You're being mean!” |
+
+Optional medium Wisdom (Insight) recognizes loneliness; medium Charisma (Persuasion) encourages conversation about toys; easy Charisma (Performance) entertains it with a familiar song or gesture; medium Charisma (Deception) conceals immediate intentions. Failure yields no additional information or influence. Dialogue provides atmosphere, not surrender, free turns, extra candy or noncombat victory. Respect initiative once hostilities begin and ordered clue restrictions.
+
+##### Level-dependent combat tactics and defenses
+
+Use [[Ghost]], including unique HP = 12 + 8L and AC = 13 + floor(L/3), not generic formulas. Retain full individual HP, shared Trick modifiers, fly 40 ft. (hover) and only unlocked abilities. Drift around or through the piano and wall ledges, approach separated heroes and prefer darker positions when useful. Do not grant attacks through total cover or automatic disappearance. Incorporeal Movement treats creatures and objects as difficult terrain; ending inside an object deals the existing 1d10 force damage and displaces the Ghost as specified. The supernatural exit seal prevents encounter escape; inaccessible rooms remain scenery rather than unreachable combat arenas. At L7+ Etherealness retains its once-per-encounter action and automatic return at the start of the next turn.
+
+At L1 use Withering Touch and existing traits; L2 unlocks Play with Me; L3 Poltergeist; L5 multiattack; L6 Phantom Chill; L7 Etherealness; L9 You're It!; L10 Possession; L13 Living Playthings; L14 Spectral Grasp; L15 Terrifying Shriek; L17 Legendary Resistance; L18 Flicker; L19 Forgotten Memories; L20 Forever Playtime. Follow all profile action costs, recharge, saves, targeting, immunity and encounter-wide limits. No new attacks or automatic toys.
+
+Haunting Weaknesses impose disadvantage on attacks against a creature visibly presenting a holy symbol, and on attack rolls and ability checks in actual sunlight. The violet north-door glow is illumination, not established sunlight. Poison immunity applies at L1, cold immunity at L5, necrotic immunity at L6, acid/fire/lightning/thunder resistance at L8 and nonmagical bludgeoning/piercing/slashing resistance at L10. Charmed, exhaustion, frightened, grappled, poisoned, prone and restrained immunity apply from L1; paralysis and petrification immunity at L10. No extra vulnerabilities. React to a discovered music box without automatically destroying it; describe desperation at low HP without altering statistics.
+
+##### Supernatural combat games
+
+- **Play with Me (L2):** On a failed scaled Wisdom save, the visible target within 30 ft. uses up to half available movement on its next turn toward a visible haunted toy by a safe route. No forced movement into known damaging hazards; no effect without a safe route. One application per target per round.
+- **You're It! (L9):** Narrate the mark as supernatural tag. Preserve its bonus action, range, duration, pursuit movement and one-mark encounter limit. Transfer only through the specified action touching a willing ally or touch attack; no extra damage or stacked speed.
+- **Living Playthings (L13):** Animate one nearby unattended haunted toy only via the existing action and summoned-ally statistics. One active summoned toy across the encounter, no recursive summons or extra Essence.
+- **Forgotten Memories (L19):** Invite a player to describe a harmless familiar memory rather than inventing personal history. Apply only the existing illusion's range, area, save, reaction and attack penalties and once-per-encounter limit; no premature clue.
+
+##### Possession and player agency
+
+Possession is locked below L10. At L10+ a visible humanoid within 5 ft. makes the scaled Charisma save; initial success grants immunity for the encounter. On failure the Ghost disappears into the aware but incapacitated host for up to one minute. Explain the effect and let the player make their own end-of-turn Charisma saves. On the host's turn the Ghost may use the host's movement and one specified melee attack (scaled attack bonus, H d6 bludgeoning); never use class features, spell slots or intentional self-harm. The Ghost cannot be directly targeted while possessing except by applicable expulsion or turning effects.
+
+End Possession on successful repeated save, duration expiry, host reaching 0 HP, Ghost voluntarily ending it as a bonus action, applicable Turn Undead/exorcism, or the existing music-box counterplay when the possessing Ghost hears it within range. Reappear in accessible unoccupied space within 5 ft. The released hero is immune for the encounter. Track one concurrent Possession across all Ghosts; respect recharge 6, changing to 5–6 only at L20. No extra control or extended duration.
+
+##### Twist presentation
+
+- **1–2, Lights out:** The north doorway's glow fails. Apply normal darkness and darkvision until legitimate light is produced. Heroes may relight, coordinate or remain in darkness to search for the alcove. No extra damage or automatic attack.
+- **3–4, She wants a friend:** “You look nice. Will you stay with me?” One Ghost prioritizes a visible hero for its first available Play with Me at L2+ or Possession at L10+, respecting profile limits. At L1 it approaches and asks to play; no extra action.
+- **5–6, Playtime:** Toys sing in distorted voices. Mark the designated haunted toy at column 4, row 6. A hero starting a turn adjacent makes the existing scaled Wisdom save or dances in place with speed 0 until the start of their next turn. At most one save per hero per turn across toys. A hero may spend an action silencing or moving the toy away. Not every toy is hazardous; speed 0 is not incapacitation, restraint or a prohibition on attacks.
+
+#### 6. Defeat and Essence of Terror
+
+The Essence is trapped in the toy crate in the hidden south-east alcove, columns 10–11, rows 13–14, behind the secret door (step 3). Inside is a snow globe that holds the Ghosts' final scream; shaking it makes creatures within 10 ft. shiver narratively.
+
+- **Release:** a hero next to the crate spends an action and opens it with an Investigation check, DC 10 + floor(L/4) (the easy DC). On a failure the lid sticks; they can try again.
+- Heroes can do this at any time during the visit, before, during or after the fight.
+- Nobody leaves until all the Ghosts are cleared: a hero who goes out through the north opening or the south door earlier is returned to the nearest open square just inside it (column 8, row 2 below the north opening; columns 8–9, row 15 in the south gap). The DM can lift the seal.
+
+Award one Essence of Terror per successful committed group roll, not per monster. Resolve containment at reunion (see [[Essence]]).
+
+##### Discover the snow globe
+
+> The hidden passage opens into a forgotten storage room. A worn teddy bear rests in a crate of abandoned toys. Beneath them, something catches the light: a snow globe containing a miniature figure surrounded by mist.
+
+Use the existing darkness-door procedure, then spend an action beside the crate (columns 10–11, rows 13–14) and make the easy Investigation release check. Failure leaves the lid stuck; another attempt is allowed.
+
+> *On release:* The mist swirls and a silent scream seems briefly audible. The tiny figure vanishes. This is the Essence of Terror.
+
+Shaking the globe makes creatures within 10 ft. shiver narratively, not take damage, become frightened or activate Fear. Release before, during or after combat is permitted but is not victory. Ensure the Essence is released and every Ghost cleared before awarding one Essence per successful committed group roll. Resolve containment at reunion with the existing DC 15 Wisdom save or voluntary absorption; retain the once-per-day Fear power, ghostly shimmer around the shadow, corruption and duplicate rules.
+
+#### 7. Clue and return
+
+- Clue: reveal the next ordered clue only on a new highest unique bottled milestone. It arrives through the drawing or the music-box paper.
+- Exit: the closet opens onto the mansion hall: the glowing north opening, columns 8–9, row 1. It stays sealed until every Ghost falls (step 6). The rocking horse continues to rock after departure, audible down the corridor.
+- Do: return to [[00 Start]] and follow [[Dungeon Master's Guide]] for reunion, rewards and the clock.
+
+> *On final defeat:* The final Ghost pauses. “Is the game over?” Before you can answer, the spirit fades. The piano plays one final note and the northern curtains draw apart, revealing the entrance hall.
+>
+> *Closing cliffhanger:* As you leave, the rocking horse begins moving again. Back and forth. A familiar voice whispers, “Come back soon.”
+
+Reveal only the earned ordered clue through the drawing or music-box paper without another mandatory check. If the milestone is confirmed at reunion, use the established clue fallback.
+
+> *Alistair on return:* “Some fears never truly leave us, honored guests. They merely learn to wait.”
+
+His reaction is atmospheric, not a revelation of his relationship with the mansion. Reconcile Essence, clues, candy, advancement, resurrection and eligible rests in established reunion order; close the shared expedition round once.
+
+#### 8. Repeat and simultaneous visits
+
+- **Matching destinations:** sum matching D4 quantities. Every group enters by the south gap.
+- **Repeat visits:** roll fresh quantities. Furniture and favorite object placements rearrange within accessible squares. Ghosts remember previous games; the rocking horse moves before the door opens. A repeated twist effect advances to the next distinct effect, wrapping. Familiar trap checks have advantage.
+- **Repeat-only hard trap — haunted jack-in-the-box:** add one telegraphed hard trap. Not drawn on the map: place a token at column 11, row 4, near the north-east cabinet. It springs open (Wisdom save DC 14 + floor(L/2), H d10 psychic, half on success; once).
+- No bonus attacks or elite minions. Follow [[Dungeon Master's Guide]] for death, reunion, milestones and shared clock.
+
+##### Repeat-visit presentation
+
+> Before the door opens, the familiar rocking horse sounds. “You came back!” The toys seem to have changed places. “This time, I'm hiding them somewhere better.”
+
+Retain existing repeat rearrangement of movable furniture and favorite-object props on accessible squares. Record new positions before revealing the encounter, update search hints, and preserve permanent walls, major printed furniture, hidden doorway and original artwork. No additional obstacles or altered permanent geometry. Fresh quantities, locked level, familiar-trap advantage and distinct twist substitution remain unchanged.
+
+**One Last Surprise** is the thematic name for the existing repeat-only haunted jack-in-the-box, not a second trap. Place its token at column 11, row 4, near the cabinet. Telegraph a slowly turning handle and distorted melody. A hero deliberately opening the armed box or operating its handle triggers its existing hard Wisdom save (DC 14 + floor(L/2)): H d10 psychic on failure, half on success. One activation per visit; no additional condition. Ordinary observation or walking nearby does not trigger it. Heroes can heed the warning and leave it alone. No extra repeat hazard.
+
+### Map — tactical staging
+
+**Encounter identity:** Search the haunted furniture and interrupt the Ghost's play.
+
+North is the top of the map. Place props and monsters on reachable grid squares; solid terrain blocks movement, and cover applies when it obstructs an attack. Printed scenery is not an extra combatant. These staging notes use the existing scaling, traps, twists, repeat rules, clue milestones and Essence awards, not additional mandatory checks or damage.
+
+| Visible feature | DM staging and interaction |
+|---|---|
+| South gap (columns 8–9, rows 13–15), glowing north opening (columns 8–9, row 1) | Enter by the south gap. The closet door back to the hall is the glowing north opening. Neither is locked. |
+| North-west piano and stool (columns 5–7, rows 2–5) | Place music box token beside furniture (column 7, row 5). |
+| West recessed table (column 3, rows 6–8), south-west desk (columns 5–7, rows 12–13) | Place doll near west table (column 4, row 7) and drawing beneath south-west desk (column 6, row 13), adapting the described fallen furniture to what is drawn. |
+| North-east cabinet (columns 11–13, rows 2–3), east stairs (columns 13–15, rows 8–10) | Spots for the repeat-visit jack-in-the-box (column 11, row 4) and spare search props; the stairs do not lead to another floor. |
+| Central circular mark (columns 8–9, rows 7–9) and scattered chairs | Haunting focal point; debris/cover as appropriate. |
+| Printed spectral figures (columns 3–4, rows 9–12 and columns 14–15, rows 6–8) | Scenery, not extra Ghosts. |
+| South-east alcove (columns 10–15, rows 12–15) | Walled room behind the secret door; see step 3. The toy crate inside (columns 10–11, rows 13–14) holds the Essence (step 6). |
+
+**Run at the table:** Place rolled Ghosts near printed spectral figures on open squares. Use existing Hide and Seek checks and music-box counterplay; no compulsory puzzle. For Playtime mark the designated haunted toy by the west furniture. Snow globe in the toy crate in the hidden south-east alcove (columns 10–11, rows 13–14), released at any time; clue via drawing or music box only at earned milestone.
+
+### Encounter setup
+
+Use [[Ghost]] and [[Dynamic Monster Profiles]]. One D4 per committed group, sum matching quantities, no group-size discount. Each group rolls a twist; identical effects apply once.
+
+- **Lair twist (roll 1d6):**
+
+| d6 | Twist |
+|---|---|
+| 1–2 | **Lights out:** the north opening's glow fails and the room goes fully dark. Normal darkness applies until light is produced; darkvision works according to 2014 rules. |
+| 3–4 | **She wants a friend:** one Ghost prioritizes a visible hero for its first available Play with Me (L2+) or Possession (L10+) action, respecting range, saves, recharge and immunity. At L1 it approaches and asks to play; no extra action. |
+| 5–6 | **Playtime:** the toys sing. Any hero starting their turn adjacent to a designated haunted toy makes a scaled Wisdom save or dances in place (speed 0) until start of their next turn. At most one save per turn across toys; a hero may use an action to silence or move a toy away. |
+
+Size: 16 x 16 squares
+Essence: columns 10–11, rows 13–14, behind a hidden door
+Windows: 2
+
+### Tokens on this page
+
+| Token | Represents | Layer | GM notes |
+|---|---|---|---|
+| Music box | Favorite object | objects | Hidden. Column 7, row 5. |
+| Doll | Faceless doll | objects | Hidden. Column 4, row 7. |
+| Drawing | Hidden drawing | objects | Hidden. Column 6, row 13. |
+| Rocking horse | Rocking horse (optional) | objects | Drawn on the map at columns 11–12, rows 9–10; a token is only needed to move it. |
+| Snow globe | Essence of Terror | objects | Hidden in the toy crate. Columns 10–11, rows 13–14. |
+
+---
+
+## 07 Witch Ritual Chamber
+
+Canonical source: [[07 Witch Ritual Chamber]].
+
+**VTT checkpoint:** After the expedition rolls, move the committed group to this map and build once. Use the room-specific checks, monster card and initiative for the actions below. Track any counterplay manually or with the Story checklist. Confirm completion before returning the group to the hall.
+
+**Monster:** [[Witch]] · **Essence:** Essence of Witchcraft
+
+![07 Witch Ritual Chamber map](../Lairs/images/07%20Witch%20Ritual%20Chamber%20map.jpg)
+
+### Scene — DM runbook
+
+**DM only.** D20 result 7 leads here. The map is 18 squares across and 18 rows down. Positions below are written column, row: column 1 is the left edge, row 1 is the top, north is the top. L locked highest active hero level; H = ceil(L/2). Use [[Story & Rules/Storyline|Storyline]], [[Lair Scaling]] and a fresh note from [[Lair Run]]. Place props on accessible squares; do not assume printed positions.
+
+#### 1. Before opening the door (in the entrance hall)
+
+- Do: take the group plan and the rollers before the Devil's Die is rolled. Lock L and work out H.
+- Do: roll one D4 of [[Witch]] per committed group; sum matching quantities. No party-size reduction.
+- Do: each group rolls one twist on the D6 table in the encounter setup below, before you reveal the room. Identical effects apply once.
+- Do: work out the DCs. Ingredient Arcana or Nature DC 12 + floor(L/3), which is the medium DC. Cauldron AC 12, HP 10 + 2L.
+- Do: place the cauldron token on the drawn cauldron and the three ingredient tokens (steps 2 and 3). The ingredients are not drawn on the map.
+
+> *Optional portal transition:* The Devil's Die settles on seven. The carved Witch laughs. Green smoke escapes beneath the doorway, carrying the scent of herbs, burnt sugar and something unpleasantly sweet. Alistair steps back. “I would recommend declining anything she offers you to eat.”
+
+Within the existing trust-dependent hint allowance, Alistair may offer: “A Witch is only as powerful as the magic protecting her” (ward); “Recipes are sometimes written to confuse the uninitiated” (ingredient interpretation); “Her books may prove more useful than your weapons” (recipe); “If her protections trouble you, consider their source” (cauldron); or “Never allow her to make something in your likeness” (Voodoo Effigy at L9+). No extra hint allowance.
+
+#### Read aloud
+
+Read this as the heroes come down the north steps.
+
+> *Read aloud:* A stone ritual chamber glows around a pentagram altar; beside it bubbles a green cauldron. A little rubber duck bobs among herbs and mysterious ingredients. A pickled hand waves from a shelf. The Witch smiles: 'Fresh ingredients. Toes first, I think.'
+>
+> *Turn it down:* Labeled ingredients bubble beside a cauldron.
+
+Picture check: the cauldron, the shelves of jars, the pickled hand, the toad and the brooms are drawn; the rubber duck is not: it bobs in the cauldron token. The hand, the toad and the brooms sit on the shelves of the walled south-east store (columns 14–17, rows 12–17), which has no way in: describe them glimpsed through a gap in its stones. The little iron gate at the foot of the south niche (columns 9–10, rows 16–18) belongs to the shrine; it is not a way out.
+
+#### 2. Reveal the map and place the heroes
+
+- Do: show the map. Place the heroes on the north steps, columns 8–10, rows 3–4.
+- Say: the barred doorway behind them (columns 8–10, on the line between rows 2 and 3) has swung shut. It is closed, not locked, but remains supernaturally sealed against departure until every Witch is cleared (step 6).
+- The chamber, so you can answer questions. The floor in play is columns 2–16, rows 2–16.
+
+| Place | Columns, rows | What it is |
+|---|---|---|
+| North barred doorway and steps | door columns 8–10, row 2; steps columns 8–10, rows 3–4 | Entry. Three squares wide. |
+| Pentagram altar | columns 8–11, rows 6–10 | A dark eight-sided slab with a chalk star. Low: heroes see over it. |
+| Chalk circle | columns 6–13, rows 5–11 | A white ring around the altar. Open floor. |
+| Cauldron | columns 8–10, rows 10–11 | A big iron cauldron of green brew, drawn below the altar inside the chalk circle. Place the cauldron token on it (column 9, row 11). The return trapdoor is beneath it (not drawn). |
+| South table | columns 7–12, rows 13–14 | A long stone table with two open books (columns 8–9, row 13 and columns 10–11, row 13). Low obstacle. |
+| West slab steps | columns 2–5, rows 8–10 | Long stone slabs rising toward the west grate. One candle at column 3, row 9. |
+| West grate | column 1, rows 8–10 | Barred, like a window into darkness. Heroes can see through it. Not an entrance. |
+| East grate | column 17, rows 8–10 | Barred, like a window into darkness. Heroes can see through it. Not an entrance. |
+| East pedestals | column 13, rows 8–9 and column 15, rows 8–9 | A skull and a pale crystal globe on round stands. (DM: the crystal globe at column 15, rows 8–9 matters, step 6; do not single it out.) |
+| Ring stands | column 5, rows 5–6; column 13, rows 5–6; column 5, rows 11–12 | Three round dark stands, each with lit candles. |
+| East stain | columns 12–13, row 11 | A dark red patch beside the cauldron. Deals no damage. |
+| Candle corners | north-west columns 2–5, rows 2–5; north-east columns 14–17, rows 2–5; south-west alcove columns 2–4, rows 13–17 | Candles, skulls, jars and bones. Bright light and clutter. The south-west alcove is walled, open at its north-east corner (column 4, row 13). |
+| South-east store | columns 14–17, rows 12–17 | A walled store with no way in: shelves of jars, the pickled hand, the toad in a jar and two brooms. Scenery. |
+| South niche | columns 9–10, rows 16–17 | A small hooded figure in the wall behind a little iron gate. Not a door. |
+
+- Light: the candles in the four corners are lit. The altar, the table and the north steps are dim.
+- Do: stage the Witches around the altar and workspace. Good squares: column 11, row 11 (beside the cauldron); column 6, row 8 (west side); column 14, row 7 (by the east pedestals); column 9, row 5 if there is a fourth. Preserve access to the books and the cauldron.
+- Players may: talk to the Witch, read the books, look for ingredients, go for the cauldron, or attack.
+
+> *Optional expanded arrival:* You descend into a chamber illuminated by dozens of candles. A pentagram marks an octagonal stone altar, surrounded by chalk symbols. Below it, a black iron cauldron bubbles with green liquid. Shelves overflow with strange jars and dried herbs. Two open spellbooks rest on a nearby table. A Witch turns toward you. “Oh, wonderful! Fresh ingredients have arrived. Toes first, I think.”
+>
+> *Turn it down:* A Witch tends a bubbling cauldron beside labeled ingredients.
+
+Allow observation, conversation and investigation before hostilities under the existing initiative rules. For merged encounters exceeding four Witches, place remaining rolled creatures on distinct reachable open floor near the workspace and perimeter, clear of arrival squares, solid props and essential approaches to books, ingredients, cauldron and globe. Retain full individual HP; no extra creatures.
+
+#### 3. Exploration: the Recipe
+
+- **The Recipe:** the spellbook on the south table (columns 8–9, row 13) lists 'Eye of newt, tooth of child, hair of the one who smiles the wild.'
+- Do: use harmless labeled prop substitutes; do not require harming a creature. They are not drawn on the map: place a token for each.
+  - Newt-shaped bead: column 4, row 4 (north-west candle corner).
+  - Tooth-shaped candy: column 16, row 4 (north-east candle corner).
+  - Ribbon from a smiling mask: column 4, row 12 (at the mouth of the south-west alcove).
+- Players may: identify each using Arcana or Nature DC 12 + floor(L/3), or correct interpretation without a roll. Then carry it to the cauldron and add it. One interaction action per attempt in combat.
+- Resolve: adding three correct props removes the ward from every Witch.
+- **Effigies:** place a visible doll when Voodoo Effigy succeeds; the linked hero can identify the tether without a check. Use the profile's object AC and HP.
+- Brooms, jars, three-eyed toad and waving hand are atmospheric unless Double, Double animates an object. Cursed Confection never changes the permanent Tricks-or-Treats ledger.
+
+##### Optional environmental investigations
+
+Describe obvious features and readable text freely. Easy DC = 10 + floor(L/4); medium DC = 12 + floor(L/3); hard DC = 14 + floor(L/2). Failed optional checks provide no further information, not automatic damage. These discoveries do not replace ingredient identification, disabling or Essence release checks; keep ordered clue restrictions.
+
+| Feature | Optional check | Discovery |
+|---|---|---|
+| Pentagram altar | Intelligence (Arcana), medium | Its connection to the ritual ward. |
+| Chalk circle | Intelligence (Arcana), easy | Protective magical symbolism. |
+| Cauldron | Intelligence (Arcana), medium | The source of the Witches' spell-save protection. |
+| Western recipe book | Intelligence (Investigation), easy if uncertain | Existing ingredient riddle; give readable text freely. |
+| Eastern spellbook | Intelligence (Arcana), easy | Ritual notation, not extra spells or treasure. |
+| Northwest supplies | Intelligence (Nature), easy | Ordinary herbs and harmless prop substitutes. |
+| Northeast supplies | Intelligence (Investigation), easy | Confectionery and labeled containers. |
+| Southwest alcove | Wisdom (Perception), easy | Discarded fabric and decorative ribbons. |
+| Skull pedestal | Intelligence (Religion), easy | Ceremonial symbolism. |
+| Crystal globe | Intelligence (Arcana), medium | A magical binding; does not release the Essence. |
+| Southern shrine | Intelligence (Religion), easy | Ceremonial imagery behind the gate. |
+| East stain | Intelligence (Investigation), easy | Old stain; no inherent damage. |
+| Sealed southeast store | Wisdom (Perception), easy | Waving hand, toad and brooms glimpsed through the existing gap. |
+
+##### Run the recipe
+
+Read the existing riddle verbatim: “Eye of newt, tooth of child, hair of the one who smiles the wild.” Give environmental hints: glass beads among dried herbs (newt-shaped bead, C4 R4); oddly shaped sweets (tooth-shaped candy, C16 R4); a discarded smiling mask with ribbon (C4 R12). These are harmless placed props, never require harming creatures, and do not consume the permanent candy ledger. Players can deduce the correct interpretation without a roll or use the existing medium Arcana or Nature identification check. Track each correct prop added to the cauldron separately; any order works. Carry props to the cauldron and use the existing one interaction action per attempt in combat. Failed identification alone does not trigger an eruption.
+
+When all three are added, describe the protective threads of light fading. The ward is removed from every Witch, but the cauldron remains active. The recipe is optional: heroes may disable or destroy the cauldron instead, or fight without removing the ward. No additional Essence or automatic victory.
+
+##### Ritual workspace and scenery
+
+Describe green light threading between altar, chalk circle and brew. Examining symbols may explain the ward; stepping inside the circle does not automatically harm or impose conditions. Erasing chalk or attacking the altar is ordinary object adjudication, not a new automatic ward-removal procedure. Use the low altar and south table for cover only where they obstruct attacks. The western book contains the recipe and earned family-tree clue; the eastern book contains atmospheric ritual notation. Neither gives extra spells, slots or items. Conceal family-tree names and marginalia until the earned milestone.
+
+Candles may be manipulated under ordinary lighting rules. West steps provide positioning, not automatic high-ground advantage. The side grates permit sight through bars but are not exits. The southwest alcove is accessible through its existing opening; the southeast store is not. The gated shrine is scenery, not a passage. The rubber duck is a placed atmospheric cauldron prop. The hand, toad and brooms are scenery unless an existing unlocked animation ability affects an eligible accessible object; no additional combatants or encounters from scenery.
+
+#### 4. Wrong ingredients and the cauldron (medium trap)
+
+- **Wrong ingredient:** it erupts within 10 ft. (2 squares) of the cauldron; medium Dexterity save, H d8 acid on failure, half on success. A failed attempt does not block completion or combat.
+- **Cauldron:** AC 12, HP 10 + 2L, immune to poison and psychic.
+  - Players may: attack it. Damage to 0 disables it, stops the ward, spill hazards and Cauldron of Misfortune.
+  - Players may: alternatively an adjacent hero may spend an action on a medium Arcana or Athletics check to safely disable it; failure triggers one recipe eruption.
+  - One Witch may spend an action drinking a potion once per encounter, restoring L HP if the cauldron is active. This is not automatic regeneration.
+
+##### Telegraph and distinguish the cauldron options
+
+> The brew bubbles violently as the ingredient approaches. The Witch smiles. “Are you quite certain that belongs in there?”
+
+Only adding a wrong ingredient to the active cauldron or failing the existing safe-disable check triggers the standard eruption: creatures within 10 ft. make the medium Dexterity save, H d8 acid on failure, half on success. Looking at a wrong ingredient or failing identification does not trigger damage. Heroes can reposition before an attempt using ordinary movement and actions.
+
+| Effect | Complete recipe | Disable or destroy cauldron |
+|---|---|---|
+| Remove ward from all Witches | Yes | Yes |
+| Stop Bubbling Over and recipe eruptions | No | Yes |
+| End Cauldron of Misfortune | No | Yes |
+| Prevent cauldron-dependent potion healing | No | Yes |
+| Block Essence release or return trapdoor | No | No |
+
+For safe disabling, an adjacent hero spends an action and makes the existing medium Arcana or Athletics check; failure triggers one eruption. Alternatively attack the cauldron (AC 12, HP 10 + 2L, immune to poison and psychic); 0 HP disables it. Track active/disabled state independently from ward state. One Witch may spend an action drinking a potion once per encounter, restoring L HP while the cauldron is active; no automatic regeneration. The standard eruption, initiative-20 spill and L15 cursed zone remain distinct effects.
+
+#### 5. Combat
+
+- Do: roll initiative when hostilities begin.
+- Combat: D4 Witches, locked [[Witch]] profile, restricted spells, one spell or attack per action. No automatic minions. Enforce shared control and Counterspell limits. The cauldron ward provides counterplay; breaking it does not award extra Essence.
+- Witch moves: keep the altar between themselves and the heroes; back into the candle corners.
+- Cover: nothing in the room is tall. The altar and the table give cover only when they obstruct an attack.
+- Twists: apply the rolled twist from the encounter setup. For Bubbling over, mark the spill line on the east stain and open floor: columns 12–14, row 11. The stain alone does not deal damage.
+
+##### Witch dialogue and bargains
+
+| Hero action | Witch response |
+|---|---|
+| Greets her | “Such polite ingredients!” |
+| Asks about the cauldron | “A little of this, a little of that, and a great deal of magic.” |
+| Asks about the recipe | “Surely someone here knows how to read.” |
+| Requests the Essence | “Knowledge always comes with a price.” |
+| Offers a bargain | “And what are you willing to give me?” |
+| Finds a correct ingredient | “Clever little thing, aren't you?” |
+| Adds a wrong ingredient | “Oh dear. That was expensive.” |
+| Removes the ward | “You've ruined my protections!” |
+| Attacks the cauldron | “Leave my beautiful brew alone!” |
+| Asks about the hand | “It used to be much more helpful.” |
+| Threatens her | “Let's see how brave you are without your magic.” |
+
+Optional medium Wisdom (Insight) identifies deceptive intentions; medium Charisma (Persuasion) encourages recipe discussion; medium Charisma (Deception) conceals immediate intentions; easy Charisma (Performance) engages her theatrical behavior; medium Intelligence (Arcana) identifies applicable ward limitations. Failed checks yield no extra information or influence. Bargains are narrative deception, not new contracts, permanent curses, soul exchanges, sacrifices, rewards or alternate victory. No free combat turns or premature ordered clues.
+
+##### Level-dependent tactics and spell budget
+
+Use [[Witch]]: HP = 10 + 8L; AC = 11 + floor(L/3); attack bonus = 3 + H; spell save DC = 11 + floor(L/2); normal damage = (1 + floor(L/4))d8 + H. Apply shared Tricks after scaling. Each Witch retains full HP, speed 30 ft., one attack or spell per action at every level; no automatic multiattack. Keep the altar between attackers and the Witch where it offers cover, back toward candle corners, target isolated heroes, protect the workspace through legal actions and use Chill Touch against healing when appropriate. Do not interrupt recipe actions for free or grant extra attacks. When leveled uses run out, use cantrips, claws and unlocked non-spell abilities. Charmed immunity at L1, poison resistance L5, necrotic resistance L7, frightened immunity L9.
+
+| L | Maximum spell level | Leveled uses per Witch |
+|---|---|---|
+| L1–2 | 1 | 2 |
+| L3–4 | 2 | 3 |
+| L5–6 | 3 | 4 |
+| L7–8 | 4 | 4 |
+| L9–12 | 5 | 5 |
+| L13–16 | 5 | 6 |
+| L17–20 | 5 | 7 |
+
+Track a separate remaining-use counter and concentration effect for each Witch. Both the spell's unlock and maximum spell level must be satisfied. Cantrips and non-spell abilities do not spend leveled uses. All leveled casts including reactions spend one use, at base level only. No bonus-action spell in addition to another leveled spell. Use the profile's 2014 spell rules, scaled attack/DC, damage caps (H d10 per affected creature per turn, 2H d10 for applicable once-per-encounter major effects, or smaller original dice), explicit Hex rule and nonstacking same-name zones. Only one active hard-control spell or ability across the encounter; no second until it ends. Save-based ongoing control lasts at most one minute with repeat saves at the end of each target's turn, including Polymorph and Dominate Person. Preserve the Polymorph beast CR 1 maximum and other profile restrictions. At most one Counterspell across all Witches per round. No instant death or unapproved spells.
+
+At L1 use claws, Chill Touch, minor cantrips, ward and eligible spells; L2 Cursed Confection (no candy ledger change); L3 Hex and Witch Bolt; L5 Mirror Image, Hold Person and Invisibility; L6 Curse of Weakness; L7 Witch's Flight and Fly; L9 Voodoo Effigy; L10 Counterspell; L11 Fear, Polymorph and Phantasmal Killer; L13 Double, Double; L14 Nightmare Touch; L15 Cauldron of Misfortune and Cloudkill; L17 Cursed Resistance; L18 Legendary Flight; L19 Coven of Shadows and Dominate Person; L20 Mistress of Witchcraft. Respect profile range, saves, concentration, action costs, recharge and shared limits.
+
+##### Tangible magical counterplay
+
+**Voodoo Effigy (L9):** Once per encounter, link a doll within reach to a visible hero within 60 ft. on a failed scaled Wisdom save. Place a visible doll token (AC 10, HP 5 + H); the linked hero identifies the tether without a check. Later actions require the caster within 60 ft. of both doll and hero, using the existing scaled Wisdom save (H d8 psychic, half on success). Destroying the doll, remove curse, caster defeat or encounter end breaks the link. Moving out of applicable range prevents subsequent damage while the requirement is unmet, not automatic permanent unlinking. One active effigy across all Witches.
+
+**Witch's Flight (L7):** Bonus action, recharge 5–6, spectral broom fly speed 60 ft. for up to one minute; no reactivation while active. Respect chamber boundaries and movement; Fly spell separately costs a use.
+
+**Counterspell (L10):** Reaction, base third level, costs one leveled use; one across Witches per round.
+
+**Double, Double (L13):** Use existing action and summoned-ally statistics to animate one eligible unattended accessible chamber object, such as a jar or broom prop. One active summoned object across the encounter, no recursive summons or Essence; no access through the sealed store.
+
+**Cauldron of Misfortune (L15):** Once per encounter while within 30 ft. of active cauldron, use an action to create a marked 15-ft-radius zone centered within 30 ft., concentration up to one minute. On first entry on a turn or starting a turn there, scaled Constitution save, H d8 poison on failure, half on success. One exposure per turn across Witch zones and one such zone per encounter. Heroes may leave the area, break concentration or disable the cauldron, which ends the zone. Completing the recipe alone does not end it.
+
+**Cursed Resistance (L17):** At 0 HP use the existing trait to remain at 1 HP and teleport to accessible unoccupied space within 30 ft., or remain in place if none. Once per encounter per Witch, twice at L20. Resolve before counting defeat. Legendary Flight (L18) is movement only, with flight requiring active flight; Coven of Shadows (L19) retains its shared round limit or lone-Witch temporary HP option. Do not grant extra attacks or spells.
+
+##### Twist presentation
+
+- **1–2, Bubbling over:** Telegraph rising brew and mark the existing spill line at columns 12–14, row 11. On initiative 20 resolve the existing 10-ft line and scaled Dexterity save, H d6 acid on failure, half on success. The stain alone is harmless. Disabling the cauldron stops spills; the recipe alone does not.
+- **3–4, Hexed:** “You're particularly interesting. I think I'll start with you.” At L3+ one Witch starts with Hex on the highest-Charisma hero if within normal range and concentration requirements. Deduct one leveled use from that Witch before combat. At L1–2 use only the harmless illusory omen.
+- **5–6, Recipe card:** Correct labels and recipe are visible among the books; no identification checks. All three props still must be added to remove the ward. The Witch knows the heroes saw the recipe. No automatic ward removal.
+
+#### 6. Defeat and Essence of Witchcraft
+
+The Essence is trapped in the crystal globe on its stand by the east pedestals, column 15, rows 8–9. Inside is purple smoke in a jar that resembles a screaming face.
+
+- **Release:** a hero next to the globe spends an action on a medium Arcana check to undo its binding, then breaks the globe. On a failure the glass will not crack; they can try again.
+- Heroes can do this at any time during the visit, before, during or after the fight.
+- Nobody leaves until all the Witches are cleared: a hero who goes up through the north doorway earlier is returned to the nearest open square just inside it, columns 8–10, row 3; a hero who drops through the trapdoor earlier is returned to the nearest open square beside it, column 11, row 11. The DM can lift the seal.
+
+Award one Essence of Witchcraft per successful committed group roll. Resolve containment at reunion (see [[Essence]]).
+
+##### Discover the crystal globe
+
+> Purple smoke swirls inside a pale globe on the eastern pedestal, occasionally forming the outline of a screaming face. Tiny sparks travel across the glass.
+
+Use the existing action beside the globe at column 15, rows 8–9 and medium Arcana release check. On failure the glass remains intact; another attempt is allowed.
+
+> *On release:* The globe cracks, revealing the jar of swirling purple smoke. Arcane symbols seem to form within it. For a moment, unfamiliar magic seems understandable. This is the Essence of Witchcraft.
+
+Release before, during or after combat is permitted but does not constitute victory. Ensure every Witch is cleared (including applicable Cursed Resistance) and Essence released before a successful reward. Award one Essence per successful committed group roll, not per Witch. Resolve the existing DC 15 Wisdom containment save or voluntary absorption at reunion. Preserve learning one additional spell from any school, first level or lower, and eyes sparkling with arcane energy. Do not infer unlimited castings, extra slots or unrestricted spellcasting; defer unresolved casting-resource interpretation to authoritative [[Essence]] rules.
+
+#### 7. Clue and return
+
+- Clue: the spellbook family tree (south table, columns 8–9, row 13) can deliver the next ordered clue only at the appropriate highest unique bottled milestone; conceal names and marginalia until then. Never reveal former guests or Alistair's history prematurely.
+- Exit: the trapdoor beneath the cauldron (column 9, row 11) returns to the hall whether the cauldron is active or disabled. It is not drawn on the map. It stays sealed until every Witch falls (step 6). The pickled hand slips out and follows unnoticed as a narrative beat, not a hostile token.
+- Do: return to [[00 Start]] and follow [[Dungeon Master's Guide]] for reunion, rewards and the clock.
+
+> *On final defeat:* The last Witch staggers. “My beautiful magic...” The candles flicker and the chamber falls silent. Beneath the cauldron, the outline of a hidden trapdoor appears, leading to the familiar entrance hall.
+
+The return trapdoor remains at column 9, row 11, available after all Witches fall whether the cauldron is active or disabled. Allow the established return without an extra mandatory movement puzzle. The pickled hand slips out and follows unnoticed as the existing narrative cliffhanger, not a hostile token. Deliver the earned ordered clue through the western spellbook family tree only at the applicable milestone, without another mandatory check; use the existing reunion fallback if confirmed after returning.
+
+> *Alistair on return:* “Knowledge can be a wonderful gift, honored guests. Unfortunately, knowledge and wisdom are not always the same thing. Be certain you understand what you are choosing.”
+
+Reconcile Essence, clues, candy, advancement, resurrection and eligible rests under the established reunion order; close the shared expedition round once.
+
+#### 8. Repeat and simultaneous visits
+
+- **Matching destinations:** sum matching D4 quantities. Every group enters by the north doorway; it is the only way in.
+- **Repeat visits:** roll fresh quantities; a repeated twist effect advances to the next distinct effect, wrapping. Ingredients change places and labels become misleading, but clues remain fair. Familiar trap checks have advantage.
+- **Repeat-only hard trap — Cursed Ingredient Cabinet:** add one telegraphed hard trap. Not drawn on the map: place a token at column 12, row 12, beside the walled south-east store. Its protective seal warns of the eruption (Dexterity save DC 14 + floor(L/2), H d10 acid, half on success; once).
+- No bonus attacks or elite minions. Follow [[Dungeon Master's Guide]] for death, reunion, milestones and clock.
+
+##### Repeat-visit presentation
+
+> The Witch looks up from her cauldron. “Back again? How delightful.” Several ingredient containers have been rearranged. “I do hope you weren't planning to use the same recipe.”
+
+The recipe remains unchanged. Rearrange the three placed ingredient props on accessible squares, document their positions before revealing the room, and adapt hints to misleading labels while keeping physical clues fair. Do not alter permanent artwork or move essential fixed objectives. Retain fresh quantities, familiar-trap advantage and distinct twist substitution.
+
+**Forbidden Ingredients** is the thematic name for the existing repeat-only Cursed Ingredient Cabinet, not a second trap. Place its token at column 12, row 12 outside the inaccessible southeast store. Telegraph a glowing protective seal and green liquid seeping around its doors. A hero deliberately opening the armed cabinet or breaking its seal triggers the existing hard Dexterity save (DC 14 + floor(L/2)), H d10 acid on failure, half on success. Once per visit; no extra condition. Ordinary observation or passing nearby does not trigger it. Heroes may avoid it. No additional repeat hazard.
+
+### Map — tactical staging
+
+**Encounter identity:** Break the ritual ward through ingredients or the cauldron.
+
+North is the top of the map. Place props and monsters on reachable grid squares; solid terrain blocks movement, and cover applies when it obstructs an attack. Printed scenery is not an extra combatant. These staging notes use the existing scaling, traps, twists, repeat rules, clue milestones and Essence awards, not additional mandatory checks or damage.
+
+| Visible feature | DM staging and interaction |
+|---|---|
+| North barred doorway (columns 8–10, row 2) and steps (columns 8–10, rows 3–4) | Entry. Closed, not locked. The west and east grates (column 1 and column 17, rows 8–10) are barred and are not entrances. |
+| Central octagonal pentagram altar (columns 8–11, rows 6–10) | The cauldron is drawn below it (columns 8–10, rows 10–11): place the cauldron token on it at column 9, row 11. |
+| South table and open books (columns 7–12, rows 13–14) | Recipe and clue; place labeled ingredients near table/perimeter. |
+| Perimeter candles, skulls and jars (the corners) | Lighting and atmosphere; place repeat cabinet token beside the walled south-east store (column 12, row 12). |
+| East bloodstain and open floor (columns 12–13, row 11) | Mark spill line here when Bubbling Over applies; stain alone does not deal damage. |
+| West slab steps (columns 2–5, rows 8–10) | Raised stone slabs; scenery. |
+| East pedestals (column 13, rows 8–9 and column 15, rows 8–9) | The crystal globe at column 15, rows 8–9 holds the Essence (step 6). |
+
+**Run at the table:** Stage Witches around altar/workspace; preserve access to books and cauldron. The heroes can work out the recipe, roll the ingredient checks or disable the cauldron, as the scene describes. Effigies use tokens. Essence jar in the crystal globe by the east pedestals (column 15, rows 8–9), released at any time; the return trapdoor opens beneath the cauldron token once every Witch falls; no additional attacks from scenery.
+
+### Encounter setup
+
+Use [[Witch]] and [[Dynamic Monster Profiles]]. One D4 per committed group; sum matching quantities. No party-size reduction. Each group rolls one twist; identical effects apply once.
+
+- **Lair twist (roll 1d6):**
+
+| d6 | Twist |
+|---|---|
+| 1–2 | **Bubbling over:** on initiative 20, active cauldron spills in one telegraphed 10-ft line; scaled Dexterity save, H d6 acid on failure, half on success. Disabled cauldron stops spills. |
+| 3–4 | **Hexed:** one Witch starts with Hex on highest-Charisma hero if L3+, within normal range and concentration; consumes one spell use. At L1–2 harmless illusory omen instead. |
+| 5–6 | **Recipe card:** correct ingredient labels and recipe visible; no identification checks, still requires adding ingredients. Witch knows heroes saw it. |
+
+Size: 18 x 18 squares
+Essence: column 15, rows 8–9
+Windows: 2
+
+### Tokens on this page
+
+| Token | Represents | Layer | GM notes |
+|---|---|---|---|
+| Cauldron | Green cauldron and return trapdoor | objects | Column 9, row 11, on the drawn cauldron. |
+| Ingredient | Bead, candy and ribbon | objects | Column 4, row 4; column 16, row 4; column 4, row 12. |
+| Jar | Essence of Witchcraft | objects | Inside the crystal globe, column 15, rows 8–9; place it when the globe is broken. |
+
+---
+
+## 08 Grim Reaper Crossroad
+
+Canonical source: [[08 Grim Reaper Crossroad]].
+
+**VTT checkpoint:** After the expedition rolls, move the committed group to this map and build once. Use the room-specific checks, monster card and initiative for the actions below. Track any counterplay manually or with the Story checklist. Confirm completion before returning the group to the hall.
+
+**Monster:** [[Grim Reaper]] · **Essence:** Essence of Mortality
+
+![08 Grim Reaper Crossroad map](../Lairs/images/08%20Grim%20Reaper%20Crossroad%20map.jpg)
+
+### Scene — DM runbook
+
+**DM only.** D20 result 8 leads here. The map is 26 squares across and 26 rows down. Positions below are given as column, row: column 1 is the left edge, row 1 is the top. North is the top of the map.
+
+#### 1. Before opening the door (in the entrance hall)
+
+- Lock L from the highest active hero level. H = ceil(L/2).
+- Roll one D4 of Reapers per committed group. Sum matching quantities. There is no group-size discount.
+- Each group rolls one twist on the table in Encounter setup. Identical effects apply once.
+- Work out the medium DC: 12 + floor(L/3).
+- Place the props before the heroes see the room:
+  - **Hourglass:** drawn on the map: it stands at the centre of the round dial, columns 13–14, rows 11–14. Place a token at column 13, row 13.
+  - **Three seals:** not drawn on the map: place tokens at column 8, row 7 (north-west court, below the tall headstone), column 18, row 6 (north-east court, below the headstone) and column 8, row 21 (south-west court, beside the two urns).
+  - **Consecrated stones:** drawn on the map: the circle of light on the flat slab at column 20, row 19, beside the standing headstone in the south-east court.
+  - **Road markers:** no signs are drawn on the map. Label the four roads yourself (step 2).
+
+> *Optional portal transition:* The Devil's Die settles on eight. The carved Reaper lowers its scythe. A bell tolls beyond the doorway, followed by the quiet movement of falling sand. Alistair stops smiling. “Time is a valuable thing, honored guests. I suggest you do not allow him to convince you that yours has already expired.”
+
+Within the existing trust-dependent hint allowance, Alistair may offer: “Even death cannot endure certain kinds of light” (radiant vulnerability); “The hourglass measures more than sand, but less than eternity” or “Three bindings hold the passing moments together” (active Hourglass twist only); “Some ground remains sacred even to death itself” (consecrated square); or “A fallen companion is not necessarily a lost companion” (rescue). No extra hint allowance.
+
+#### 2. Reveal the map / Read aloud
+
+Show the map. Put the heroes at the bottom of the south road, columns 12–14, rows 25–26. They arrive through the open doorway at the south road end (columns 12–15, bottom edge of row 26). It is not physically locked and does not lock behind them, but the supernatural exit seal remains until every Reaper is cleared (step 6).
+
+> *Read aloud:* Four roads stretch into darkness beneath a moon like a broken clock face. An enormous hourglass stands at their intersection. Each falling grain whispers a name. A cloaked figure steps forward, dragging a scythe across the stones. 'The house has borrowed your time. I have come to collect it.'
+>
+> *Turn it down:* Four roads vanish into moonlit fog.
+
+Then tell the players what their heroes see, and name the roads:
+
+| Place | Columns, rows | What to say |
+|---|---|---|
+| South road, Road of Return | columns 12–15, rows 18–26 | Where the heroes stand. A carved jack-o'-lantern grins at column 15, row 23. |
+| North road, Road of Memory | columns 12–15, rows 1–8 | Runs off into darkness. |
+| East road, Road of Regret | columns 19–26, rows 12–15 | Runs off into darkness. |
+| West road, Road of Forgotten | columns 1–8, rows 12–15 | Runs off into darkness. |
+| Round stone dial | columns 9–18, rows 9–17 | The crossing. Its rings and spokes look like a broken clock face, under a moon half lost in cloud. |
+| Hourglass | columns 13–14, rows 11–14 | Towers over the crossing. It is visible, but its sand only counts down with the Hourglass twist. |
+| Four stairs | columns 9–10 or 16–18, rows 9–10 or 16–18 | One beside each corner of the dial. Each is the way into a walled graveyard court. |
+| Four courts | north-west (columns 3–10, rows 4–10), north-east (columns 17–24, rows 4–10), south-west (columns 3–10, rows 17–23), south-east (columns 17–24, rows 17–23) | Dead trees, headstones and urns behind low stone walls. In the north-west court a lone urn stands at column 4, rows 7–8 (DM: it matters, step 6; do not single it out). Two urns stand in the south-west court at column 9, row 20 and column 9, row 22. A tipped-over headstone lies in the south-east court at columns 18–19, rows 21–22, and a slab with a glowing circle at columns 19–21, rows 19–20. |
+
+The north, east and west roads are closed at the map edge: nobody leaves that way. The low court walls block movement but not sight, so heroes on a road can see into the courts. To enter a court a creature must use its stair.
+
+Ask the heroes what they do. Do not start combat until hostilities begin.
+
+> *Optional expanded arrival:* Four stone roads stretch into moonlit darkness. Dead trees rise behind graveyard walls. Lanterns flicker despite the absence of wind. An enormous hourglass stands upon a circular stone dial. A carved pumpkin glows beside the road behind you. Across the intersection, a cloaked figure raises its head and drags a scythe across the stones. “The house has borrowed your time. I have come to collect it.”
+>
+> *Turn it down:* Four roads vanish into moonlit fog.
+
+Allow conversation, investigation and route selection before hostilities, under the existing initiative trigger.
+
+#### 3. Exploration and roleplay
+
+- **Four roads:** tell the players the names: north Memory, east Regret, west Forgotten, south Return. Whispers and drifting souls are atmospheric, not automatic combatants. Do not invent personal history or reveal ordered campaign secrets.
+- **A friendly soul:** only when the Friendly face twist applies, a lost soul offers one tactical hint about radiant damage, the hourglass or the consecrated stones. Invite the player to describe a familiar harmless figure, or use an anonymous soul. It is not a combatant and gives no extra reward.
+- **Consecrated stones (column 20, row 19):** one 5-ft square with a visible glowing protective circle, beside the standing headstone at columns 21–22, rows 16–18 in the south-east court. The rest of the slab and the fallen stone at columns 18–19, rows 21–22 are plain scenery. A hero who studies the square makes a medium Religion check (DC 12 + floor(L/3)), or simply observes it if you prefer. On a success, tell them: Reapers standing there lose Aura of Dread and cannot use Reaping Soul or The Last Grain. On a failure it is not identified.
+- **Cover:** the four tree trunks (column 5, row 6; column 23, rows 7–8; columns 4–5, rows 21–22; column 23, rows 22–23) and the three standing headstones (columns 7–9, rows 4–6; columns 18–19, rows 3–5; columns 21–22, rows 16–18) block movement and sight. The hourglass, the urns (column 4, row 8; column 9, rows 20 and 22), the fallen stone (columns 18–19, rows 21–22) and the court walls are low: they block movement, but heroes see and shoot over them.
+- **Light:** the map is dim. The lanterns on the court posts and the jack-o'-lantern each give a little light (bright 5 ft, dim 10 ft).
+
+##### The roads and courts
+
+| Road | Atmosphere and optional character interaction |
+|---|---|
+| North — Memory | Faint voices recall happy moments. Invite a player to describe a harmless pleasant memory. |
+| East — Regret | Whispers suggest alternate choices. Invite a player to describe a decision their character might reconsider. |
+| West — Forgotten | Voices fade before their words can be understood. Invite a player to describe something their character wishes to remember. |
+| South — Return | The familiar jack-o'-lantern glows through fog. Invite a player to describe what motivates escape. |
+
+Participation is optional. Do not invent traumatic personal histories, deceased loved ones or unearned campaign revelations. Roads have no new mechanical effects. North, east and west remain closed at map edges; only the south road returns to the mansion.
+
+Name the existing courts thematically without adding destinations or changing geometry:
+
+| Court | Existing features and purpose |
+|---|---|
+| Northwest — Court of Memory | Dead tree, headstone, first seal, lone Essence urn. |
+| Northeast — Court of Regret | Dead tree, headstone, second seal and applicable cover. |
+| Southwest — Court of Forgotten | Dead tree, two ordinary burial urns and third seal. |
+| Southeast — Court of Return | Standing and fallen headstones, dead tree, consecrated square and earned clue. No fourth seal. |
+
+Use the existing stairs for court access and preserve impassable low walls, tall obstacles, cover and lighting. Lanterns and the pumpkin are ordinary illumination, not radiant damage. Ambient whispers, fog and drifting souls do not grant extra concealment, attacks or combatants.
+
+##### Optional environmental investigations
+
+Describe obvious features freely. Easy DC = 10 + floor(L/4); medium DC = 12 + floor(L/3); hard DC = 14 + floor(L/2). Failed optional checks give no additional information, damage or countdown advancement. Do not disclose ordered clues early.
+
+| Feature | Optional check | Discovery |
+|---|---|---|
+| Central dial | Intelligence (Investigation), easy | Markings resemble a supernatural clock. |
+| Hourglass | Intelligence (Arcana), medium | Recognize its magical function if the twist is active; otherwise no active countdown. |
+| Dead trees | Intelligence (Nature), easy | Unnaturally lifeless wood. |
+| Northwest headstone | Intelligence (Religion), easy | Funerary symbolism. |
+| Northeast headstone | Intelligence (Investigation), easy | Worn, unreadable inscriptions. |
+| Northwest urn | Intelligence (Arcana), medium | Faint magical presence; not an Essence release. |
+| Southwest urns | Intelligence (Investigation), easy | Ordinary burial remains. |
+| Consecrated circle | Existing medium Religion or direct observation | Identify existing suppression effect; no duplicate check. |
+| Fallen headstone | Intelligence (History), easy | Old burial monument. |
+| Lanterns | Wisdom (Perception), easy | Lit paths and darker areas. |
+| Jack-o'-lantern | Intelligence (Investigation), easy | Familiar Halloween decoration. |
+| Spectral voices | Intelligence (Religion), medium | Manifestations, not extra combatants. |
+| Reaper | Intelligence (Religion), medium | Applicable profile weaknesses and defenses. |
+
+##### Consecrated stones
+
+> The glowing circle remains untouched by darkness. Its markings emit a gentle white light. As the Reaper approaches, its shadow seems to recoil.
+
+The existing consecrated square is column 20, row 19 only. A Large Reaper counts as occupying it if any square of its legal footprint overlaps that square. While it does, suppress Aura of Dread (L6), Reaping Soul (L15) and The Last Grain (L19). A hero standing there is not automatically protected; no healing, AC bonus, immunity or suppression of other attacks. Heroes may lure or legitimately shove a Reaper onto it using normal size and forced-movement rules. The effect ends when the Reaper leaves the square.
+
+##### Reaper dialogue
+
+The Reaper speaks all languages and has telepathy 120 ft. Use its interest in mortality and borrowed time without revealing the mansion's secrets.
+
+| Hero action | Reaper response |
+|---|---|
+| Greets it | “All living things greet me eventually.” |
+| Asks whether they are dead | “Not yet.” |
+| Asks about the mansion | “It has taken something that does not belong to it.” |
+| Asks about Alistair | “Some debts cannot be settled with words.” |
+| Requests passage | “Every road has a destination.” |
+| Asks about the hourglass | “A measure of borrowed moments.” |
+| Attempts a bargain | “You possess very little that time has not already claimed.” |
+| Heals a companion | “A moment reclaimed. Nothing more.” |
+| Disrupts a seal | “You interfere with forces you scarcely understand.” |
+| Destroys the hourglass | “You have broken a vessel. Not the passage of time.” |
+| Threatens it | “I have heard those words countless times.” |
+
+Optional medium Wisdom (Insight) recognizes its interest in stolen time; medium Intelligence (Religion) understands its supernatural nature; medium Charisma (Persuasion) encourages discussion of its duties; medium Charisma (Deception) conceals immediate intentions; easy Intelligence (History) recognizes symbolic depictions of death. Failure gives no additional information or influence. No automatic surrender, extra Essence, permanent bargains, free turns or early revelations about Umbraeth or Alistair.
+
+##### A Friendly Face (twist only)
+
+> A pale figure emerges beside a lantern. Unlike the Reaper, it carries no weapon. “You still have time. Do not waste it.”
+
+Give one relevant tactical hint: “Bring light that darkness cannot endure” (radiant damage); “Break the glass, or undo what binds it” (only if Hourglass twist is also active); or “There is still sacred ground here. Lead him toward it” (consecrated square). Use an anonymous soul or a harmless familiar figure voluntarily supplied by a player. No fabricated personal loss, summoned ally, additional combatant or reward.
+
+#### 4. The Sands of Mortality (Hourglass twist only)
+
+Run this step only if the Hourglass twist was rolled. Otherwise the hourglass is visible but does nothing.
+
+1. When combat starts, tell the players ten glowing grains hang in the hourglass. Remove one at the end of each combat round.
+2. The heroes can stop the countdown in two ways:
+   - **Disrupt the three seals** at column 8, row 7; column 18, row 6; and column 8, row 21. Each seal takes one action from an adjacent hero and a medium Arcana or Religion check (DC 12 + floor(L/3)). On a failure the seal remains. Three disrupted seals stop the countdown.
+   - **Destroy the hourglass** (AC 12, HP 10 + 2L, immune to poison and psychic).
+3. If the grains reach zero, each conscious living hero makes a scaled Wisdom save or is frightened of the nearest visible Reaper until the end of their next turn. If no Reaper is visible, there is no effect. Resolve this once.
+
+No automatic failed death saves. No campaign clock change.
+
+##### Run the ten-round countdown
+
+Only with the Hourglass twist, start at ten glowing grains when combat begins; remove one at the end of each combat round. Track remaining grains, each disrupted seal, hourglass HP, and whether expiration has already resolved. No local countdown during precombat investigation. If a legal precombat disruption or destruction is completed under step 4, retain that state when combat starts.
+
+| Grains remaining | Optional narration |
+|---|---|
+| 10 | Ten glowing grains hang within the glass. |
+| 8 or 9 | Each falling grain seems to whisper a name. |
+| 6 or 7 | “Time moves quickly.” |
+| 4 or 5 | Shadows lengthen across the dial. |
+| 2 or 3 | Voices become increasingly quiet. |
+| 1 | “One final moment remains.” |
+| 0 | The last grain falls; resolve expiration once. |
+
+The narration adds no intermediate penalties. At zero, apply the existing scaled Wisdom save (Reaper DC 11 + floor(L/2)) to conscious living heroes, frightening a failing hero of their nearest visible Reaper until end of next turn. No visible Reaper means no effect. Expiration never repeats, even if the glass remains intact. No automatic death, failed death saves or Grandfather Clock change.
+
+##### Three thematic seals and alternate solution
+
+| Seal | Symbol | Existing location |
+|---|---|---|
+| Memory | Spiral | Northwest, column 8, row 7 |
+| Regret | Scales | Northeast, column 18, row 6 |
+| Forgotten | Broken circle | Southwest, column 8, row 21 |
+
+> A faint symbol pulses against the stone. Pale threads of light extend toward the central hourglass.
+
+When the twist is active, an adjacent hero spends one action and makes the existing medium Arcana or Religion check to disrupt a seal. Any order is valid; failure leaves it active and another attempt is permitted. Three successful disruptions stop the countdown. No fourth seal, sacrifice, mandatory personal confession or separate puzzle gate.
+
+Alternatively destroy the active hourglass using existing object statistics: AC 12, HP 10 + 2L, immune to poison and psychic. At 0 HP the countdown stops.
+
+> The glass shatters and luminous sand vanishes before touching the ground. The Reaper turns toward you. “You cannot stop time forever.”
+
+Neither solution damages Reapers, removes their other abilities, grants Essence or changes the mansion clock. When the twist is inactive, the hourglass is scenery without an active countdown or required objective.
+
+#### 5. Combat
+
+Roll initiative when hostilities begin. Place the rolled Reapers on the dial ring and the roads: the first at column 13, row 9 (the dial's north edge), then column 7, row 13 (west road) and column 20, row 14 (east road), and a fourth at column 14, row 5 (north road).
+
+- Use the D4 Reapers at the locked [[Grim Reaper]] profile, including the custom d10 scythe damage and radiant vulnerability.
+- No automatic lost-soul minions. Observe all shared caps and normal death-save rules.
+- Spectral Soul Cage chains can be broken per the profile.
+- A Reaper standing on the consecrated square (column 20, row 19) loses Aura of Dread and cannot use Reaping Soul or The Last Grain.
+- **Crossroads twist only:** mark one road square on each road: column 14, row 4; column 22, row 14; column 5, row 14; column 13, row 22. Once per round across all Reapers, one Reaper standing on a marked road may use a bonus action to teleport to an accessible unoccupied marked road square within 60 ft. No extra attack.
+- Keep the stairs into the courts open. Teleport only to legal marked road squares.
+
+##### Tactical combat and scaling
+
+Use [[Grim Reaper]] at the locked profile: HP = 18 + 11L, AC = 12 + floor(L/3), attack = 3 + H, DC = 11 + floor(L/2), scythe damage = (1 + floor(L/4))d10 + H. Apply shared Tricks after scaling. One attack L1–4, two L5–10, three L11–20; special actions replace Attack action. Full individual HP, no group-size discount. Large undead, walk 40 ft., darkvision 120 ft., flight 60 ft. (hover) unlocked L7, truesight 60 ft. unlocked L15.
+
+Use the dial and roads to contest movement; exploit 10-ft reach, legal stair approaches and applicable cover. Pursue separated heroes, target visible enemies with unlocked ranged powers, and use applicable area abilities against clustered targets. Reposition intelligently against radiant attacks and avoid the consecrated square when practical. React to rescue attempts through legal actions only. Multiple Reapers may contest different roads without exceeding shared caps. No automatic lost-soul minions.
+
+For merged quantities beyond the four listed placements, assign distinct legal 2-by-2 footprints on connected roads and the dial, clear of solid obstacles, hero arrivals and essential stair approaches. Adjust the listed token anchors if needed so the entire footprint is legal. Do not overlap occupied squares or permanently block access to essential props. Respect normal size, squeezing and movement rules, and existing map barriers. If the available area cannot fit every rolled creature at once, stage remaining rolled Reapers at legal road positions as space opens, without bonus attacks or free turns; retain full quantities and HP and do not declare victory while any remain to enter.
+
+**Death's Scythe (L1):** Magical melee, reach 10 ft. Split total rolled damage into slashing rounded up and necrotic rounded down (e.g. 17 becomes 9 slashing and 8 necrotic). Apply each type's resistance, vulnerability or immunity separately. No instant execution or special death-save penalty.
+
+**Defenses:** Radiant vulnerability at all levels; cold and poison damage resistance L5; necrotic resistance L7; psychic damage immunity L9; nonmagical bludgeoning, piercing and slashing resistance L10. Charmed, exhaustion, frightened and poisoned condition immunity at L1; paralyzed immunity L13; stunned immunity L15. No additional silver, fire or holy-symbol vulnerability. Ordinary lantern light is not radiant damage.
+
+##### Soul Cage and companion rescue
+
+> Pale chains rise from the stones and form a spectral cage. “Your time belongs to you no longer.”
+
+At L3+ use the existing action against one visible enemy within 30 ft.: scaled Dexterity save or restrained until end of its next turn. The target may spend an action repeating the save; an adjacent ally may spend an action making a medium Athletics or Arcana check to break the chains. One active cage across the encounter. No automatic damage, Essence consumption or soul removal. Apply normal restrained rules and allow legitimate rescue and healing.
+
+##### Level-dependent mortality abilities
+
+Use only unlocked profile abilities and their stated costs, ranges, durations and limits:
+
+- L1 The Final Toll: senses living creatures at 0 HP within 60 ft. on same plane unless behind total cover; no automatic attack, damage or failed death save.
+- L2 Marked for Death: bonus action once per encounter, one visible living enemy within 60 ft., up to three rounds, location known on same plane within 60 ft., +10 ft. movement while pursuing. One active mark across encounter; ends when target or marker defeated. No execution.
+- L5 Multiattack; L6 Aura of Dread: enemies starting within 10 ft. make scaled Wisdom save or frightened until start of next turn; one save per turn across Reapers, success grants immunity to this aura for encounter. Suppressed on consecrated ground.
+- L7 Ethereal Jaunt: bonus action recharge 5–6, Border Ethereal movement using remaining movement up to current speed, return at start of next turn to accessible unoccupied space. No attacks after shifting that turn or interaction with Material Plane while shifted. No escape from encounter through sealed edges.
+- L9 Stolen Seconds: action, visible hero within 30 ft., scaled Wisdom save or half speed and no reactions until end of next turn, nonstacking; no mansion clock advancement.
+- L10 Soul Rend: action recharge 6, visible enemy within 30 ft., scaled Constitution save; H d10 necrotic and paralysis until end of next turn on failure, half damage and no paralysis on success. One active Soul Rend paralysis across encounter.
+- L11 Greater Multiattack; L13 Necrotic Fog: action once per encounter, heavily obscured 20-ft-radius fog within 60 ft. up to three rounds. Enemies first entering on a turn or starting there make scaled Constitution save, H d6 necrotic half on success. One exposure per turn and one active fog across encounter.
+- L14 Deathly Wail: action recharge 5–6, enemies within 30 ft. who hear it make scaled Wisdom save; H d10 psychic and frightened until end of next turn on failure, half damage/no fear on success. One Wail across Reapers per round.
+- L15 Reaping Soul: action once per encounter per Reaper, visible living target with at least 1 HP within 60 ft., scaled Charisma save, 2H d10 necrotic on failure, half on success. One activation across Reapers per round. Suppressed on consecrated ground. No automatic reduction to 0 HP, instant death or resistance bypass.
+- L17 Legendary Resistance once per day; L18 Misty Escape: once per round at end of another creature's turn, move up to 30 ft. using current movement mode without opportunity attacks. No additional attack or spell.
+- L19 The Last Grain: action once per encounter per Reaper, living unconscious creature at 0 HP within 10 ft., regain L HP. No damage, failed death save or automatic death for target. One activation across Reapers per round; suppressed on consecrated ground.
+- L20 Master of the Final Hour: Legendary Resistance twice per day, Stolen Seconds may target up to two visible heroes within range with separate saves, nonstacking. Other limits unchanged.
+
+Normal death and dying rules remain in effect. Preserve opportunities to heal, stabilize and rescue companions. Do not infer automatic execution, forced death-save failures or campaign time costs from ability names.
+
+##### Crossroads mobility (twist only)
+
+| Marker | Column, row |
+|---|---|
+| North — Memory | 14, 4 |
+| East — Regret | 22, 14 |
+| West — Forgotten | 5, 14 |
+| South — Return | 13, 22 |
+
+Once per round across all Reapers, an eligible Reaper occupying a marker may use a bonus action to teleport to another marked road square within 60 ft. Use the table's normal grid-distance convention between markers; do not treat all four as automatically in range. With standard 5-ft diagonals, north–south is 90 ft. and east–west is 85 ft., so neither direct opposite-road pair is legal. Treat each marker as an anchor within the Large footprint; the complete destination footprint must be accessible and unoccupied. No additional attack, arbitrary unmarked destination, or teleport outside the encounter. This does not grant Ethereal Jaunt or Misty Escape below their unlock levels.
+
+##### Track the three existing twists
+
+- **1–2, The Hourglass:** local ten-round countdown and existing two solutions; expiration once, no death-save or mansion-clock cost.
+- **3–4, A Friendly Face:** one relevant tactical hint from a noncombatant soul; no extra reward.
+- **5–6, Crossroads:** legal marker teleportation, one bonus-action use across Reapers per round.
+
+Different rolled twists may coexist in merged encounters; identical effects apply once. Track each separately. No twist silently unlocks a level-gated ability.
+
+#### 6. Defeat and Essence of Mortality
+
+The Essence is trapped in the lone urn in the north-west court, column 4, rows 7–8. Inside is a black grain suspended in a miniature spectral hourglass.
+
+- **Release:** a hero next to the urn spends an action and tips out the ashes with a medium Arcana or Religion check (DC 12 + floor(L/3)). On a failure the ashes cling to the urn; they can try again.
+- Heroes can do this at any time during the visit, before, during or after the fight.
+- Nobody leaves until all the Reapers are cleared: a hero who goes out through the south road doorway earlier is returned to the nearest open square just inside it, columns 12–15, row 26. The DM can lift the seal.
+
+Award one Essence of Mortality per successful committed group roll, not per monster. Resolve containment at reunion (see [[Essence]]).
+
+##### Discover the miniature hourglass
+
+> A solitary urn rests beneath the dead tree. It feels unnaturally cold. A faint ticking comes from within; beneath the ashes you glimpse a miniature spectral hourglass.
+
+Use the northwest court's stair approach and existing adjacent action at the lone urn (column 4, rows 7–8). Make the medium Arcana or Religion release check. On failure the ashes cling to the urn; retry permitted.
+
+> *On release:* The ashes spill into the mist. A single black grain hangs motionless inside a miniature hourglass. For a moment, the surrounding sounds seem to stop. This is the Essence of Mortality.
+
+The miniature hourglass is distinct from the central object. Release before, during or after combat is permitted, but is not victory. Ensure all rolled Reapers are cleared and Essence released for a successful reward. Award one Essence per successful committed group roll, not per creature. Resolve the existing DC 15 Wisdom containment save or voluntary absorption at reunion. Preserve the once-per-day reaction to stabilize a dying creature within 30 ft. and subtle black mist corruption mark. Stabilization does not heal, resurrect or automatically restore consciousness; retain authoritative [[Essence]] rules.
+
+#### 7. Clue and return
+
+- **Clue:** ordered clues follow the highest unique bottled milestones only. When a clue is earned, it is found at the standing headstone in the south-east court (columns 21–22, row 18).
+- **Exit:** the Road of Return (south road, columns 12–15, row 26) opens to the hall. It stays sealed until every Reaper falls (step 6). The other roads fade. A distant voice counts down to midnight; this is purely narrative.
+
+Return to [[00 Start]].
+
+> *On final defeat:* The final Reaper lowers its scythe. “Your time has not yet come.” Its cloak dissolves into the mist. The southern lanterns brighten as the other roads fade, leaving the way back to the entrance hall.
+>
+> *Closing cliffhanger:* A distant voice counts, “Ten... nine... eight...” The pumpkin flickers. “Midnight approaches.”
+
+The closing countdown is narrative only. No additional campaign clock advancement. Reveal the next ordered clue at the standing southeast headstone (columns 21–22, row 18) only at the earned highest unique bottled milestone, without an extra mandatory check. Use the established reunion fallback if the milestone is confirmed after returning.
+
+> *Alistair on return:* “Time is perhaps the only thing none of us can truly possess, honored guests. And yet this house seems determined to steal it.”
+
+Reconcile Essence, candy, clues, advancement, resurrection and eligible rests in established reunion order; close the shared expedition round once.
+
+#### 8. Repeat and simultaneous rolls
+
+- **Matching rolls:** sum matching D4 quantities. Each group rolls one twist; identical effects apply once.
+- **Repeat visits:** roll fresh quantities. A repeated twist effect advances to the next distinct effect, wrapping. Road signs bear the heroes' names and souls remember prior encounters. Familiar trap checks have advantage.
+- **Repeat-only hard trap — Chains of the Departed:** add one telegraphed hard trap. Chains rise from a marked road: use the west road, columns 6–7, rows 13–14. Dexterity save DC 14 + floor(L/2); H d10 necrotic, half on a success; a failed save also restrains until the end of the hero's next turn. Once. No bonus attacks or elite minions.
+- Follow [[Dungeon Master's Guide]] for death, reunion, milestones and the shared clock.
+
+##### Repeat-visit presentation
+
+> The familiar crossroads emerge from the mist. Lanterns flicker. This time the road signs bear your names. “You have returned,” says the Reaper. “Few receive so many borrowed moments.”
+
+Use current heroes' names only; no premature former guest identities. Preserve fixed artwork, terrain and essential objective locations, fresh quantities, familiar-trap advantage and distinct twist substitution.
+
+**Chains of the Departed:** the existing repeat-only trap remains one armed region on the west road, columns 6–7, rows 13–14. Telegraph rattling stones and chains scraping beneath the fog. The first hero entering the armed region triggers its hard Dexterity save (DC 14 + floor(L/2)): H d10 necrotic and restrained until end of the hero's next turn on failure; half damage and no restraint on success. One activation across the four squares, not four independent traps. Heroes may heed the warning and bypass the area. No extra hazard or bonus attack.
+
+### Map — tactical staging
+
+**Encounter identity:** Contest road mobility and disrupt the hourglass.
+
+North is the top of the map. Place props and monsters on reachable grid squares; solid terrain blocks movement, and cover applies when it obstructs an attack. Printed scenery is not an extra combatant. These staging notes use the existing scaling, traps, twists, repeat rules, clue milestones and Essence awards, not additional mandatory checks or damage.
+
+| Visible feature | DM staging and interaction |
+|---|---|
+| Four cardinal roads, each four squares wide | North Memory (columns 12–15, rows 1–8), east Regret (columns 19–26, rows 12–15), west Forgotten (columns 1–8, rows 12–15), south Return (columns 12–15, rows 18–26); south entry at row 26. |
+| Central circular dial (columns 9–18, rows 9–17) and hourglass (columns 13–14, rows 11–14) | The hourglass is drawn at the centre; token at column 13, row 13. |
+| Four stairways beside the dial | Connected approaches into the corner courts; the only way through the low walls. Preserve the walls. |
+| Dead trees and headstones | Seals at column 8, row 7 (north-west court), column 18, row 6 (north-east court) and column 8, row 21 (south-west court); cover where appropriate. The lone urn in the north-west court (column 4, rows 7–8) holds the Essence (step 6). |
+| South-east court standing headstone (columns 21–22, rows 16–18) | Consecrated square beside it: the glowing circle at column 20, row 19. |
+
+**Run at the table:** Stage rolled Reapers on the ring and connected roads. Keep routes from the courts open; teleport only to legal marked road squares. The countdown only activates with the Hourglass twist; use the existing disruption or destruction. Black grain in the lone north-west urn (column 4, rows 7–8), released at any time; the clue, when earned, at the south-east headstone (columns 21–22, row 18). On a repeat visit, Chains of the Departed rise from one marked road (west road, columns 6–7, rows 13–14); the south Road of Return leads to the hall.
+
+### Encounter setup
+
+Use [[Grim Reaper]] and [[Dynamic Monster Profiles]]. One D4 per committed group; sum matching quantities; no group-size discount. Each group rolls one twist; identical effects apply once.
+
+- **Lair twist (roll 1d6):**
+
+| d6 | Twist |
+|---|---|
+| 1–2 | **The hourglass:** activate the ten-round Sands of Mortality puzzle above. No death-save penalty or extra clock cost. |
+| 3–4 | **A friendly face:** a lost soul offers one tactical hint about radiant damage, the hourglass or consecrated stones. Player may suggest a familiar figure; otherwise anonymous. No combatant or extra reward. |
+| 5–6 | **Crossroads:** once per round across Reapers, one Reaper standing on a marked road may use a bonus action to teleport to an accessible unoccupied marked road square within 60 ft. No extra attack. |
+
+Size: 26 x 26 squares
+Essence: column 4, rows 7–8
+Windows: 0
+
+### Tokens on this page
+
+| Token | Represents | Layer | GM notes |
+|---|---|---|---|
+| - | - | objects | - |
+| - | - | objects | - |
+| - | - | objects | - |
+
+---
+
+## 09 Haunted Doll House
+
+Canonical source: [[09 Haunted Doll House]].
+
+**VTT checkpoint:** After the expedition rolls, move the committed group to this map and build once. Use the room-specific checks, monster card and initiative for the actions below. Track any counterplay manually or with the Story checklist. Confirm completion before returning the group to the hall.
+
+**Monster:** [[Haunted Doll]] · **Essence:** Essence of Madness
+
+![09 Haunted Doll House map](../Lairs/images/09%20Haunted%20Doll%20House%20map.jpg)
+
+### Scene — DM runbook
+
+**DM only.** D20 result 9 leads here; the map is 20 squares across and 20 rows down. Positions below are given as column, row: column 1 is the left edge, row 1 is the top. North is the top of the map. Only the wooden floor is walkable: columns 3–18, rows 4–18. The walls, door and windows are painted around it, outside the floor. Place props in accessible positions; they are not necessarily printed on the map.
+
+#### 1. Before opening the door (in the entrance hall)
+
+- Lock L from the highest active hero level. H = ceil(L/2).
+- Roll one D4 of [[Haunted Doll]] per committed group. Sum matching destinations. Each Doll has full individual HP. No automatic minions.
+- Each group rolls a D6 on the twist table in Encounter setup. Identical twist effects apply once.
+- Work out the medium DC: 12 + floor(L/3).
+- Assign the rolled Dolls to printed dolls, on distinct reachable squares: first the doll on the stair landing (column 4, row 6), then the doll by the east wall (column 17, row 8), the north-east doll (column 18, row 5) and the doll west of the door (column 8, row 5).
+- Place one empty-vessel token per rolled Doll, plus one reserve per Doll at L20. Each vessel has AC 10 and HP 5. Put them on other printed dolls: column 13, row 5; column 15, row 5; the heap of doll heads at column 16, row 6. If you need more, put tokens beside the fallen chairs at column 7, row 17; column 14, row 17; column 6, row 15; and column 15, row 15. Every other printed doll is inert scenery.
+- **Music box:** not drawn on the map: place a token at column 4, row 13, on the edge of the west sideboard. A hero reaches it from column 5, row 13.
+- **Three thread points:** not drawn on the map: place tokens at column 14, row 6 (the north doll row), column 17, row 12 (beside the east cabinet) and column 8, row 14 (the south-west corner of the rug).
+
+> *Optional portal transition:* The Devil's Die settles on nine. The carved doll's face turns toward you, its painted smile widening. Porcelain taps against wood beyond the doorway. Alistair straightens his coat. “I would advise against accepting an invitation to tea. Particularly from someone who considers you part of their collection.”
+
+Within the existing trust-dependent hint allowance, Alistair may offer: “Not every doll in that room is alive” (active Dolls and vessels); “A puppet is only as obedient as the strings that guide it” (shared tether); “Sometimes the music is what keeps the performance going” (music box); “Porcelain tends to break rather violently” (Porcelain Shatter); or “Keep an eye on the toys, honored guests” (Don't Blink at L2+). No additional hint allowance.
+
+#### 2. Reveal the map / Read aloud
+
+Show the map. Put the heroes just inside the north door, on columns 10–12, rows 5–6, between the door and the rug. The miniature front door is in the north wall, at columns 10–11 on the top edge of row 4. It stands open. It is not locked and does not lock behind them.
+
+> *Read aloud:* A miniature tea set waits on a table in the middle of a worn rug. Porcelain dolls stand along the walls and beside the staircase, every painted face turned toward you. The chairs lie tipped over, all but one, which waits upright at the table. Above you, a voice whispers, 'Sit still. You will be our favorite toy.'
+>
+> *Turn it down:* Porcelain dolls turn toward an empty chair.
+
+Tell the players that in this room their heroes are doll-sized: the dolls are nearly as big as the chairs. Then point out what they see:
+
+| Place | Columns, rows | What to say |
+|---|---|---|
+| North door | columns 10–11, top edge of row 4 | The way in and the way back. |
+| North doll row | columns 8–18, rows 4–9 | Dolls on both sides of the door, and a heap of small doll heads and rags at columns 15–17, rows 6–7. |
+| North-west staircase | columns 3–7, rows 4–7 | A flight with a banister, and a doll on the landing. Its south side is a low drop edge (columns 3–7, between rows 7 and 8); heroes get onto the stairs from their foot at column 8, rows 6–7. It leads nowhere: there is no second floor. |
+| Central rug and tea table | rug columns 8–13, rows 7–14; table columns 10–11, rows 9–12 | The tea set, with a porcelain teapot at column 11, row 11 (DM: it matters, step 6; do not single it out). |
+| Upright chair | columns 12–13, rows 10–11 | The one chair still standing, drawn up to the table. |
+| West sideboard | columns 3–4, rows 11–14 | A dresser set with plates. |
+| East cabinet | columns 18–19, rows 10–14 | A tall carved cabinet with little dolls behind its glass and drawers below. |
+| Jack-o'-lantern | column 6, rows 10–11 | A carved pumpkin grinning on the bare floor. |
+| South floor | columns 3–18, rows 15–18 | Two big chairs tipped over, at columns 3–6, rows 16–18 and columns 16–18, rows 16–18. Two small chairs lie at columns 7–8, rows 15–16 and columns 13–14, rows 15–16. |
+| Windows | north wall above columns 4–6; west wall beside rows 9–12; south wall below columns 9–12 | Sight only. None is an exit; the south window is not an exit. |
+
+Light: the room is dim. The four-candle sconce on the north wall lights the floor around column 14, row 4 (bright for 15 ft, dim to 45 ft). The jack-o'-lantern gives a little light (bright 5 ft, dim 10 ft). The south-east corner is the darkest part.
+
+Ask the heroes what they do.
+
+> *Optional expanded arrival:* You step through the doorway and immediately sense that something is wrong. Furniture towers around you. Porcelain dolls line the walls beneath flickering candles. A tea set rests on a faded floral rug. One chair remains upright, waiting for a guest. Somewhere above, a childlike voice whispers, “Sit still. You will be our favorite toy.”
+
+The miniature scale is narrative: preserve mechanical creature size categories, character statistics, equipment, reach, spell ranges, carrying capacity, speed and the established five-foot grid. No shrinking save or permanent transformation. Allow observation and conversation before hostilities under the existing initiative rule. The north door is physically unlocked but supernaturally sealed against departure until all Dolls are cleared; windows are not exits.
+
+#### 3. Exploration and roleplay
+
+- **Printed dolls:** they are inert unless you assigned a rolled Doll or an empty vessel to them in step 1. As scenery each is a low obstacle.
+- **Furniture:** the east cabinet is tall and blocks movement and sight. The sideboard, tea table, upright chair, tipped chairs, small chairs, banister and the drop edge along the south side of the stairs are low: they block movement, but heroes see and shoot over them, and they give cover where they obstruct an attack.
+- **Staircase:** the stairs and railing give cover where appropriate. Do not invent a second floor.
+- **Threads:** a hero who inspects the dolls or the air above them makes a medium Arcana or Investigation check. Success identifies the threads and shows the three thread points (column 14, row 6; column 17, row 12; column 8, row 14). On a failure they are not identified.
+- **Music box:** a hero who searches the room makes a medium Perception check. Success locates the shared music box at column 4, row 13 on the west sideboard. On a failure it is not located.
+- No premature guest identities or storyline revelations.
+
+##### Optional environmental investigation
+
+Describe obvious features freely. Easy DC = 10 + floor(L/4); medium DC = 12 + floor(L/3); hard DC = 14 + floor(L/2). The scaled Doll DC is 11 + floor(L/2). Failed optional checks provide no further information, not damage or automatic hostility. Existing discovery checks are not duplicated.
+
+| Feature | Optional check | Discovery |
+|---|---|---|
+| Motionless Doll | Existing Investigation against scaled Doll DC | Identify an active Doll through False Innocence. |
+| Air above dolls | Existing medium Arcana or Investigation | Identify the three thread points. |
+| West sideboard | Existing medium Perception | Locate music box. |
+| Tea set | Intelligence (Investigation), easy | Recently disturbed porcelain. |
+| Teapot | Intelligence (Arcana), medium | Magical binding on lid, not release. |
+| Upright chair | Intelligence (Investigation), easy | Deliberately positioned for a guest. |
+| Doll-head heap | Intelligence (Investigation), easy | Broken porcelain bodies and fabric. |
+| Eastern cabinet | Intelligence (Investigation), easy | Displayed dolls and drawers; no early clue. |
+| Staircase | Intelligence (Investigation), easy | Leads nowhere. |
+| Overturned chairs | Wisdom (Perception), easy | Accessible lanes and cover. |
+| Jack-o'-lantern | Intelligence (Investigation), easy | Ordinary Halloween decoration. |
+| Windows | Wisdom (Perception), easy | Supernatural darkness outside; not exits. |
+| Spectral threads | Intelligence (Religion), medium | Undead magical manipulation; not automatic thread discovery. |
+
+**False Innocence:** Distinguish rolled active Dolls, designated empty vessels and inert scenery in DM notes. A motionless active Doll appears ordinary until identified by the existing Investigation check or revealed by movement or attack. Narrate tightening fingers or shifting eyes on discovery. Failure does not grant a free attack; use ordinary initiative and surprise rules. Empty vessels are objects and other printed dolls are inert low obstacles, never additional combatants.
+
+**Map-specific interactions:** Reach the northwest stairs from column 8, rows 6–7, respecting the banister and low drop edge. Use applicable cover, not automatic high-ground advantage. The east cabinet is tall and blocks sight and movement; its displayed dolls and reachable drawers may be inspected, but contain no additional enemies or hidden dungeon. Keep the ordered clue at its established interaction point. Other furniture is low and blocks movement while permitting sight and applicable cover as specified. Preserve the existing candle and pumpkin lighting. No invented upper floor or window passage. The tea set, cups and saucers are atmospheric; do not add a poison, charm or damage effect for drinking imaginary tea.
+
+#### 4. Cut the Strings (puzzle / counterplay)
+
+Tell the players the dolls share one tether. While it holds, a defeated Doll can transfer to an empty vessel (Soulbound). The heroes can end that in three ways:
+
+1. **Sever the threads.** Three distinct medium Sleight of Hand or Arcana successes, one action each, one at each thread point (column 14, row 6; column 17, row 12; column 8, row 14). On a failure that thread remains.
+2. **Destroy the music box** at column 4, row 13 (AC 12, HP 10 + 2L).
+3. **Consecrate the music box** with holy water or appropriate magic.
+
+Any of the three disables all Soulbound transfers.
+
+Vessels: one empty vessel per rolled Doll, plus one reserve per Doll at L20, each AC 10, HP 5. A consecrated or destroyed vessel is unavailable.
+
+##### The three thread points
+
+> Thin strands of spectral energy become visible above the dolls, all connected to the same unseen force.
+
+Give the existing thread tokens thematic names only:
+
+| Thread | Location |
+|---|---|
+| Obedience | Column 14, row 6 |
+| Control | Column 17, row 12 |
+| Attachment | Column 8, row 14 |
+
+Use the existing discovery check, then one action and successful medium Sleight of Hand or Arcana check at each distinct point. Any order; failed severing leaves that thread intact and retry is possible. Track the three successes. On the final success narrate a hundred violin strings snapping and empty bodies trembling. Alternatively destroy the shared music box (AC 12, HP 10 + 2L) or consecrate it. All three solutions disable Soulbound only, not ordinary attacks, every string-themed ability or the separate Essence lid binding.
+
+> A faint melody comes from among the plates on the western sideboard. The music box turns without winding; each time the melody repeats, the surrounding dolls twitch.
+
+The box is a placed token at column 4, row 13, reachable from column 5, row 13. An adjacent hero may spend an action applying holy water to consecrate it, or resolve appropriate magic under normal casting, targeting and resource rules. No extra compulsory check or save. This box does not duplicate the Ghost chamber's action-denial music box.
+
+##### Empty vessels and Soulbound
+
+Track each vessel as available, destroyed, consecrated or consumed. One per rolled Doll, with one additional reserve per Doll at L20, AC 10 and HP 5. Preserve the existing placement list. Soulbound is locked below L7 despite vessels being present; at L1–6 explain the tether as dormant rather than promising resurrection. The puzzle is optional and not a victory gate.
+
+At L7+ on destruction, after resolving applicable Porcelain Shatter at the original location, an eligible Doll can transfer to an available vessel within 30 ft. only while the shared tether remains intact. Consume the vessel and return the same Doll at H HP, retaining its identity and encounter-use counters. Once per Doll per encounter, twice at L20 if eligible vessels remain. Destroyed or consecrated vessels are unavailable. No new rolled creature, refreshed limited abilities or extra Essence.
+
+> The porcelain body breaks. A pale strand escapes the remains and travels toward a motionless doll. Its eyes open: the same presence has found another body.
+
+**Porcelain Shatter:** On the first destruction of each active Doll at any level, creatures within 5 ft. of its original location make the scaled Dexterity save, H d4 piercing on failure, half on success. Resolve once even after transfer. Empty vessel destruction never triggers it. Telegraph cracking porcelain; ranged attacks and positioning are legitimate counterplay.
+
+##### Tea table and existing Tea Party twist
+
+> The porcelain tea set seems freshly prepared. The upright chair waits for a guest.
+
+The designated seats remain C12 R11, C9 R11, C12 R12 and C11 R13; treat them as existing interaction positions rather than permission to walk through solid furniture. Only when Tea Party is active, a hero may spend an action sitting once per visit to gain immunity to targeted Doll attacks until the start of their next turn, ending early if they attack. When protection ends, including early termination, resolve the existing scaled Strength save; failure restrains until the end of the hero's next turn. Track protection and restraint separately. The effect does not heal, grant a rest, block area effects, Porcelain Shatter or environmental hazards. Without the twist, seating is atmospheric.
+
+#### 5. Combat
+
+Roll initiative when hostilities begin. The rolled Dolls stand where you assigned them in step 1.
+
+- D4 [[Haunted Doll]] per committed group; sum matching destinations, full individual HP, no automatic minions.
+- Use unlocked profile abilities only. Special actions replace the Attack action.
+- **Dollhouse twist only:** place up to three destructible toy wall segments (AC 12, HP 15) at columns 9–10, row 7; column 14, rows 12–13; and columns 6–7, row 14. They leave an accessible route from the door to the table.
+- **Tea party twist only:** the seats are the upright chair (column 12, row 11) and the squares beside the table at column 9, row 11; column 12, row 12; and column 11, row 13. Once per hero, spending an action sitting grants immunity to targeted Doll attacks until the start of the hero's next turn, ending early if the hero attacks. Then the hero makes a scaled Strength save or is restrained until the end of their next turn.
+- **Strings twist only:** on initiative 20, one hero makes a scaled Wisdom save or moves 10 ft. along safe accessible ground. No forced hazards.
+
+##### The puppet show: roleplay and tactics
+
+The profile does not specify languages or telepathy. Present the following as eerie room whispers, creaking mechanisms or expressive gestures, not a new communication ability. Give individual rolled Dolls distinct theatrical mannerisms: a hostess gestures toward the tea table; a watcher stares from the landing; a collector points toward the cabinet; a broken toy tilts its head. These are personalities, not separate stat blocks.
+
+| Hero action | Atmospheric response |
+|---|---|
+| Greets the dolls | “A new toy for the collection.” |
+| Examines the threads | “Don't touch our strings.” |
+| Approaches the music box | A doll turns sharply toward the sideboard. |
+| Refuses tea | “But we set a place for you.” |
+| Destroys a vessel | Nearby dolls turn their heads toward the broken porcelain. |
+| Severs the final thread | “Who will make us dance now?” |
+
+Optional medium Wisdom (Insight) recognizes manipulative behavior; easy Charisma (Performance) imitates the dolls' theatrical gestures; medium Intelligence (Religion) identifies the undead nature. No automatic surrender, stun, advantage, free attacks or early guest identities.
+
+Use [[Haunted Doll]]: HP = 8 + 7L, AC = 14 + floor(L/3), attack = 3 + H, DC = 11 + floor(L/2), Spectral Hand = (1 + floor(L/4))d6 + H necrotic, melee reach 5 ft. Small undead, speed 25 ft., darkvision 60 ft. One attack L1–4, two L5–10, three L11–20; special actions replace Attack action. Apply shared Tricks after scaling; each rolled Doll has full HP. Use the landing, chair cover and cabinet's broken sight lines to maneuver, without moving through solid obstacles. Contest the music box and thread points using legal actions only. For merged quantities beyond four, place remaining Dolls and required vessels at distinct accessible squares, maintaining paths to objectives. Record exact positions before revealing the map; do not add enemies from scenery or reduce quantities.
+
+Radiant vulnerability and doubled holy-water damage apply from L1 (do not multiply the same vulnerability twice). Charmed, exhaustion, frightened and poisoned condition immunity at L1; cold resistance L5, necrotic resistance L6, poison damage resistance L8, Magic Resistance L10, paralysis immunity L12. No unlisted damage immunity.
+
+- L2 Don't Blink: reaction when a hero within 30 ft. ends their turn unable to see the Doll; move 10 ft. without opportunity attacks. Adjudicate sight openly; looking away narratively does not automatically trigger it. Respect reaction limits.
+- L3 Pull the Strings: visible hero within 30 ft., scaled Wisdom save or move up to 10 ft. along safe accessible ground. One forced movement per hero per round; track together with Strings twist to avoid repeated forced movement. At L20 up to two heroes, separate saves. No forced hazards.
+- L6 Evil Presence: enemies starting within 10 ft. make scaled Wisdom save or frightened until start of next turn; one save per turn across Dolls, success grants encounter immunity.
+- L7 Soulbound: use existing vessel and tether guidance above.
+- L9 Curse of the Doll: action recharge 5–6, visible target within 30 ft., Charisma save; H d6 psychic and disadvantage on next attack before end of next turn on failure, half damage/no curse on success; nonstacking.
+- L13 Dollmaker's Workshop: once per encounter animate one unattended non-vessel toy with existing summoned-ally statistics; one active summoned ally across encounter, no recursive summon or Essence.
+- L14 Mirror Marionette: visible hero within 30 ft., Charisma save or disadvantage on next attack and no reactions until end of next turn. An ally within reach can spend an action severing strings; nonstacking.
+- L15 Puppet Possession: action recharge 6, humanoid within 5 ft., Charisma save. On failure control movement and one ordinary melee attack (scaled attack, H d6 bludgeoning) on the hero's next turn only. No resource expenditure or intentional self-harm. Explain the limits and keep the player involved in resolving their turn. Ends at end of that turn, adjacent ally action severing strings, or remove curse. One active possession across encounter; target immune after successful save or effect ends. This is not the Ghost's one-minute Possession.
+- L17 Legendary Resistance once per day, twice at L20; L18 Strings Unseen once per round move up to speed without opportunity attacks, no attack; L19 Living Dollhouse once per encounter places up to three temporary 5-ft wall segments within 30 ft., AC 12 HP 15, lasting three rounds, never occupying creature squares and leaving accessible routes. Separate from environmental toy-wall twist. L20 retains two Soulbound transfers if vessels remain; no additional uses beyond profile.
+
+##### Existing twists
+
+- **1–2, Dollhouse:** Toy walls rise into place like miniature stage scenery. Mark up to three existing segments (C9–10 R7, C14 R12–13, C6–7 R14), AC 12 HP 15. Leave an accessible route from entry to table and do not place over creatures. Heroes can detour or destroy them. No extra damage or automatic capture.
+- **3–4, Tea Party:** Cups rattle and a chair beckons. Use the existing once-per-hero protection and subsequent Strength save described above.
+- **5–6, Strings:** On initiative 20, describe threads pulling taut above one hero. Resolve the existing scaled Wisdom save or 10-ft movement along safe accessible ground. Never force entry into a known damaging hazard, solid obstacle or inaccessible square. If no safe route is available, do not force movement. No additional attack or damage.
+
+Track distinct twists separately; identical effects apply once. No twist unlocks a higher-level monster ability.
+
+#### 6. Defeat and Essence of Madness
+
+The Essence is trapped in the porcelain teapot on the tea table, column 11, row 11. Inside is a cracked porcelain heart containing a tiny moving marionette.
+
+- **Release:** a hero beside the table spends an action and cuts the doll threads tying the lid down with a medium Sleight of Hand or Arcana check. On a failure the threads hold; they can try again.
+- Heroes can do this at any time during the visit, before, during or after the fight.
+- Nobody leaves until all the Dolls are cleared: a hero who goes out through the north door earlier is returned to the nearest open square just inside it, columns 10–11, row 4. The DM can lift the seal.
+
+Award one Essence of Madness per successful committed group roll. Resolve containment at reunion (see [[Essence]]).
+
+##### Discover the porcelain heart
+
+> The teapot lid rattles. Thin threads hold it shut despite the movement within. Through a crack in the porcelain, you glimpse a tiny marionette moving inside a fractured heart.
+
+From a legal adjacent interaction square, spend the existing action and make the medium Sleight of Hand or Arcana release check. Failure leaves the lid bound; retry permitted. Cutting the shared tether does not substitute for this separate lid interaction.
+
+> *On release:* The last thread parts. Inside rests a cracked porcelain heart containing a tiny moving marionette. For a moment its motions seem to mirror your own. This is the Essence of Madness.
+
+Release before, during or after combat is permitted; require all rolled Dolls cleared including valid Soulbound transfers, applicable surviving summoned enemies, and Essence released before successful reward. One Essence per successful committed group roll, not per vessel or monster. At reunion retain DC 15 Wisdom containment or voluntary absorption, psychic damage resistance and eyes occasionally shifting unnaturally. Resistance does not grant immunity to frightened or charmed.
+
+#### 7. Clue and return
+
+- **Clue:** an appropriate prop may deliver the next ordered clue only upon a new highest unique bottled milestone. Use the east cabinet: the hero finds it from column 17, row 12. No premature guest identities or storyline revelations.
+- **Exit:** the miniature front door in the north wall (columns 10–11, top edge of row 4) opens to the hall. It stays sealed until every Doll falls (step 6).
+
+Return to [[00 Start]].
+
+> *On final defeat:* The final porcelain body falls silent. The tea cups stop rattling and the threads fade into darkness. The miniature front door opens onto the familiar entrance hall. Behind you, the upright chair creaks as though someone has taken your place.
+
+The closing movement is atmospheric, not another active enemy. Deliver only the earned ordered clue at the east cabinet from C17 R12; no extra mandatory check. Use existing reunion fallback if the milestone is confirmed after return.
+
+> *Alistair on return:* “There is a difference between holding the strings and believing you hold them, honored guests. I would remember that.”
+
+Resolve Essence, candy, ordered clues, advancement, resurrection and eligible rests in established reunion order; close the shared expedition round once.
+
+#### 8. Repeat and simultaneous rolls
+
+- **Matching rolls:** sum matching destinations. Each group rolls D6; identical twist effects apply once.
+- **Repeat visits:** roll fresh D4 quantities. A repeated twist effect advances to the next distinct effect, wrapping. Familiar trap checks have advantage. Monsters remember the heroes and props rearrange. No extra attacks or automatic elite minions.
+- **Repeat-only hard trap — Marionette's Snare:** add one telegraphed hard trap. Descending threads fall over the south half of the rug, away from the door (columns 9–12, rows 12–14). Dexterity save DC 14 + floor(L/2); H d10 piercing damage and restrained until the end of the hero's next turn on a failure, half damage on a success; once.
+- Follow [[Dungeon Master's Guide]] for death, reunion and clock.
+
+##### Repeat presentation
+
+> The dolls seem to have changed places. A porcelain cup turns slowly upon its saucer. Above the rug, fine threads descend through the violet light.
+
+Rearrange movable props and vessel tokens on accessible squares, record positions and update clues before revealing the map. Preserve permanent artwork, geometry, fixed objectives, fresh quantities, familiar-trap advantage and distinct twist substitution.
+
+**Marionette's Snare:** existing repeat-only hazard across the southern rug, C9–12 R12–14. Telegraph descending threads and taut strands before entry. Only the first hero entering an accessible square of the armed region triggers the single hard Dexterity save (DC 14 + floor(L/2)); H d10 piercing and restrained until end of their next turn on failure, half damage and no restraint on success. One activation across the entire region; solid table squares remain inaccessible. Heroes can bypass the marked area. No additional repeat hazard.
+
+### Map — tactical staging
+
+**Encounter identity:** Cut the shared tether before dolls transfer to spare bodies.
+
+North is the top of the map. Place props and monsters on reachable grid squares; solid terrain blocks movement, and cover applies when it obstructs an attack. Printed scenery is not an extra combatant. These staging notes use the existing scaling, traps, twists, repeat rules, clue milestones and Essence awards, not additional mandatory checks or damage.
+
+| Visible feature | DM staging and interaction |
+|---|---|
+| North door (columns 10–11, top edge of row 4) | Entry and return; the south window (below columns 9–12) is not an exit. |
+| North-west staircase and railing (columns 3–7, rows 4–7) | Cover where appropriate; no invented second floor. |
+| Central rug (columns 8–13, rows 7–14) and tea table (columns 10–11, rows 9–12) | Tea Party interaction at reachable adjacent seats: column 12, row 11; column 9, row 11; column 12, row 12; column 11, row 13. The porcelain teapot on the table at column 11, row 11 holds the Essence (step 6). |
+| West sideboard (columns 3–4, rows 11–14) and east cabinet (columns 18–19, rows 10–14) | Music box token at the accessible west sideboard edge, column 4, row 13; clue at the cabinet, reached from column 17, row 12. |
+| Printed dolls along the walls and by the staircase, and scattered chairs | Assign rolled Dolls and empty-vessel tokens to distinct accessible squares (step 1); other printed figures inert. |
+
+**Run at the table:** Mark three thread interaction points at the north doll row (column 14, row 6), east cabinet (column 17, row 12) and rug edge (column 8, row 14); use the existing Cut the Strings or box counterplay and exact vessel limits. Dollhouse walls leave a path to entry and table; Strings moves only on safe ground. Repeat snare over the rug, away from the door (columns 9–12, rows 12–14). Heart Essence in the porcelain teapot on the tea table (column 11, row 11), released at any time; the north door returns.
+
+### Encounter setup
+
+Each group rolls D6; identical twist effects apply once.
+
+| D6 | Twist |
+|---|---|
+| 1–2 | Dollhouse: place up to three destructible toy wall segments, AC12 HP15, leaving an accessible route. |
+| 3–4 | Tea party: once per hero, spending an action sitting grants immunity to targeted Doll attacks until start of next turn, ending early if hero attacks; then scaled Strength save or restrained until end of next turn. |
+| 5–6 | Strings: initiative 20, one hero makes scaled Wisdom save or moves 10 ft. along safe accessible ground; no forced hazards. |
+
+Size: 20 x 20 squares
+Essence: column 11, row 11
+Windows: 3
+
+---
+
+## 10 Headless Horseman Haunted Stable
+
+Canonical source: [[10 Headless Horseman Haunted Stable]].
+
+**VTT checkpoint:** After the expedition rolls, move the committed group to this map and build once. Use the room-specific checks, monster card and initiative for the actions below. Track any counterplay manually or with the Story checklist. Confirm completion before returning the group to the hall.
+
+**Monster:** [[Headless Horseman]] · **Essence:** Essence of Despair
+
+![10 Headless Horseman Haunted Stable map](../Lairs/images/10%20Headless%20Horseman%20Haunted%20Stable%20map.jpg)
+
+### Scene — DM runbook
+
+**DM only.** D20 result 10 leads here. The map is 20 squares across and 20 rows down. Positions below are given as column, row: column 1 is the left edge, row 1 is the top. North is the top of the map. The stable fills columns 2–19, rows 2–18; column 1 is the cobbles and steps outside. Place props in accessible positions; they are not necessarily printed on the map.
+
+#### 1. Before opening the door (in the entrance hall)
+
+- Lock L from the highest active hero level. H = ceil(L/2).
+- Roll one D4 of [[Headless Horseman]] per committed group. Sum matching destinations. Each rider has full individual HP. No automatic minions.
+- Each group rolls a D6 on the twist table in Encounter setup. Identical twist effects apply once.
+- Work out the medium DC: 12 + floor(L/3).
+- **Riders:** not drawn on the map: place the rolled rider tokens in the aisle. The first at column 11, row 11 (beside the jack-o'-lantern), then column 17, row 11 (east end of the aisle), column 12, row 9 (in front of the tack room) and column 15, row 12 (in front of the south-east stall gate).
+- **The ghost horses are scenery.** The eight pale horses drawn in the stalls (three north-west, one north-east, four south-west) are apparitions, not monsters and not staging cues: no token goes on them and they never act. The riders are only the tokens you place.
+- **Carved lantern:** drawn on the map: the jack-o'-lantern on the aisle planks at column 11, row 10.
+- **Three horse-name plaques:** not drawn on the map: place tokens at column 4, row 8 (the broken gate of the north-west stall), column 4, row 13 (the swung gate of the south-west stall) and column 15, row 8 (the gate of the north-east stall).
+- **Bridle:** drawn on the map among the harness on the tack room pegs; place a token at column 10, row 4.
+- **Consecrated threshold:** not drawn on the map: mark columns 9–10, row 8, the mouth of the tack room where it opens onto the aisle.
+
+> *Optional portal transition:* The Devil's Die settles on ten. The carved rider raises its axe. Galloping hooves grow louder beyond the doorway. Alistair steps aside. “He has spent a very long time searching for something he lost. I suggest you keep a firm hold of your own head.”
+
+Within the existing trust-dependent hint allowance, Alistair may offer: “Even a rider must sometimes leave his horse behind” (mounted counterplay, L6+); “Every horse once answered to a name” (plaques); “An empty stall may still have an owner” (bridle); “Do not stand where the hooves are headed” (charge lanes); or “Sacred ground can interrupt even the most determined pursuit” (threshold). No extra hint allowance.
+
+#### 2. Reveal the map / Read aloud
+
+Show the map. The heroes climb the stone steps outside the west wall (column 1, rows 10–11) and come in through the open stable doorway (column 2, rows 10–12). It is not physically locked and does not lock behind them, but the supernatural exit seal remains until all riders are cleared (step 6). Put the heroes on the aisle just inside, columns 3–4, rows 10–11.
+
+> *Read aloud:* Stalls rattle with invisible hooves; ghostly horse shapes stand in the moonlight. A headless rider turns toward you as a lantern carved into a grinning face rolls across the hay.
+>
+> *Turn it down:* Hooves echo from an apparently empty stable.
+
+Point out what the heroes see:
+
+| Place | Columns, rows | What to say |
+|---|---|---|
+| West end of the aisle | columns 3–4, rows 10–11 | Where the heroes stand. |
+| Central aisle | columns 3–19, rows 8–13 | The wide plank floor through the middle of the stable. A carved jack-o'-lantern grins at column 11, row 10. Fallen planks lie at columns 13–15, rows 9–10. A low hitching rail runs along columns 15–19, row 9, and a low workbench with a horseshoe and a lantern stands at columns 8–10, row 12. |
+| North-west stall | columns 2–7, rows 2–7 | Three pale ghost horses in a warm golden glow from the barred window. Its gate hangs broken and open at columns 4–6, on the aisle side. |
+| Tack room | columns 9–13, rows 2–8 | Open to the aisle. Harness and bridles hang on pegs along its north wall (columns 9–12, rows 3–4) beside a hanging rope net (column 13, rows 3–5) and a lantern (column 9, row 4). A barrel, a coiled rope, a chest and a crate stand on the floor (rows 5–6). |
+| North-east stall | columns 14–19, rows 2–7 | Cold blue moonbeams and a ghost horse. Closed off by a slatted fence along the aisle; its gate is at columns 15–16, closed but not locked. A tangled harness lies in the straw at columns 17–18, rows 5–6 (it matters, step 6). |
+| South-west stall | columns 2–7, rows 14–18 | Four ghost horses. Its gate is swung open at columns 4–6, on the aisle side. |
+| South store | columns 9–13, rows 14–18 | Open to the aisle. Crates, a hay bin, a barrel and sacks. A dead end. |
+| South-east hay stall | columns 14–19, rows 14–18 | No horses: the empty stall. Heaps of hay at columns 16–19, rows 15–18. Closed off by a slatted fence along the aisle; its gate is at columns 15–16, closed but not locked. |
+
+The barred windows in the north wall (above columns 5–6, 11–12 and 17–18) let light in; nobody fits through. The solid plank walls between the stalls, the tack room and the store block movement and sight. The slatted fences and gates block movement but not sight.
+
+Light: the stable is dim. The moonbeam is bright around column 17, row 4 (bright 10 ft, dim 20 ft). The north-west window glows around column 6, row 3 (bright 10 ft, dim 25 ft). The tack room window gives a little light around column 12, row 2 (bright 5 ft, dim 15 ft).
+
+Ask the heroes what they do.
+
+> *Optional expanded arrival:* Pale horses stand beneath barred windows, translucent bodies illuminated by golden light and cold moonbeams. Harnesses hang in the tack room. A broken gate swings on its hinges. A carved pumpkin grins in the aisle. Invisible hooves strike the floor. A headless figure raises its axe. “Where is it?”
+
+Allow observation, route selection and conversation before hostilities; roll initiative under the existing trigger.
+
+#### 3. Exploration and roleplay
+
+- **Printed horses:** they are apparitions and scenery (see step 1). They are not additional mount combatants and do not mark where riders stand.
+- **Plaques:** a hero who reads a plaque makes a medium Investigation or Animal Handling check. Success identifies that horse's name. On a failure it is not identified. The plaques are at column 4, row 8; column 4, row 13; and column 15, row 8.
+- **Tack:** harness hangs in the tack room and lies in the north-east stall (columns 17–18, rows 5–6). The bridle that matters for the puzzle is the one on the tack room pegs at column 10, row 4. The tangled harness in the north-east stall holds the Essence (step 6).
+- **Cover:** the solid plank walls block movement and sight. The fences, gates, hitching rail and workbench are low: half cover where they obstruct an attack. Crates give cover for one hero. The fallen planks give no cover.
+- No premature guest identities or storyline revelations.
+
+##### Optional investigations and stall identities
+
+Describe obvious features freely. Easy DC = 10 + floor(L/4); medium DC = 12 + floor(L/3); hard DC = 14 + floor(L/2). Failed optional checks give no additional information, not damage. No separate first-visit trap.
+
+| Feature | Optional check | Discovery |
+|---|---|---|
+| Ghost horses | Intelligence (Religion), easy | Spectral scenery, not physical mounts. |
+| Plaques | Existing medium Investigation or Animal Handling | Identify each horse's name. |
+| Hanging bridles | Wisdom (Animal Handling), easy | Differences between harnesses. |
+| Matching bridle | Intelligence (Investigation), easy | Markings correspond to plaques; not a mandatory extra check. |
+| Workbench horseshoe | Intelligence (History), easy | Ordinary stable equipment. |
+| Broken northwest gate | Intelligence (Investigation), easy | Previous damage. |
+| Consecrated threshold | Intelligence (Religion), medium | Existing suppression properties. |
+| Moonlit harness | Intelligence (Arcana), medium | Supernatural energy; not Essence release. |
+| Empty hay stall | Wisdom (Survival), easy | Prepared for another horse. |
+| Rope net | Intelligence (Investigation), easy | Ordinary storage equipment. |
+| Fallen planks | Wisdom (Perception), easy | Clear movement lanes. |
+| Carved pumpkin | Intelligence (Investigation), easy | Halloween decoration. |
+
+The northwest stall contains three ghost horses and Ember's plaque; northeast contains Moonshadow's plaque, a ghost horse and the tangled Essence harness; southwest contains four ghost horses and Thunder's plaque; southeast is the empty bridle destination and Burning Stable area. Tack room contains the bridle, threshold and earned clue; south store offers applicable crate cover but is a dead end. The aisle is the mounted combat arena. All eight painted horses are scenery; they may react atmospherically to Animal Handling but never act, become mounts or grant extra combatants. Preserve solid partitions, barred windows, low fences and normal gate access. Lanterns and moonlight are not radiant damage. The carved pumpkin is scenery, not a required objective.
+
+#### 4. The Lost Bridle (puzzle / counterplay)
+
+The heroes have three ways to blunt the riders. Tell the players about each one when their heroes look for it.
+
+1. **Hang the bridle.** First identify all three horse-name plaques (step 3). Then a hero carries the matching bridle from column 10, row 4 to the empty stall and hangs it on the south-east stall gate, standing at column 15 or 16, row 13 (one action). All riders lose mounted movement until the end of their next turns. Once per encounter.
+2. **Open a marked stall gate.** Mark the south-east stall gate (columns 15–16, north side of row 14). A hero beside it makes a medium Athletics check. Success swings it open to create half cover; leave the route open. On a failure the gate remains.
+3. **Use the consecrated threshold** at columns 9–10, row 8. It suppresses Fear Aura and Phantom Charge while a rider stands there.
+
+##### Run the Lost Bridle
+
+| Plaque | Symbol | Existing position |
+|---|---|---|
+| Ember | Sun | C4 R8, northwest |
+| Moonshadow | Crescent | C15 R8, northeast |
+| Thunder | Lightning | C4 R13, southwest |
+
+These fictional horse names and symbols do not reveal former guests. Use the existing medium Investigation or Animal Handling check for each plaque; track three successes, retry failed identification as appropriate. The matching bridle at C10 R4 bears all three symbols. No fourth plaque or extra mandatory matching check. After all three names are identified, carry the bridle to the empty southeast gate, standing at C15 or C16 R13, and spend the existing action hanging it.
+
+> A distant horse neighs. Spectral hooves fall silent and the rider's mount begins fading. “You dare interfere with my pursuit?”
+
+Once per encounter, all riders lose mounted movement until the end of their respective next turns. Below L6 the mount ability is locked; the puzzle grants no artificial speed penalty. Preserve ordinary walking speed and existing pursuit modifiers. Do not treat the bridle as automatic victory or an extra reward.
+
+At the southeast gate, an adjacent hero uses the existing medium Athletics check to swing it open, providing half cover where it obstructs an attack while leaving the route open. Failure leaves it in place. This gate is distinct from the repeat-only northeast trap. Ordinary cover does not automatically negate all charges.
+
+The consecrated threshold occupies C9–10 R8. A Large rider counts as standing there when its legal footprint overlaps either square. Suppress only Phantom Charge (L7) and Fear Aura (L10) while occupied; no healing, immunity or suppression of ordinary axe attacks. Apply normal size and movement rules when heroes lure or move a rider there.
+
+#### 5. Combat
+
+Roll initiative when hostilities begin. The riders stand where you placed them in step 1.
+
+- D4 [[Headless Horseman]] per committed group; sum matching destinations, full individual HP, no automatic minions.
+- Use unlocked profile abilities only. Special actions replace the Attack action.
+- **The ride twist only:** on initiative 20, telegraph one reachable 30-ft lane that crosses no walls. Use row 11 from column 12 to column 17 (east half of the aisle) or row 10 from column 3 to column 8 (west half of the aisle). On the next initiative 20, spectral hoofprints rush through it: Dexterity save or H d8 bludgeoning and prone; half damage and no prone on a success. Repeat with a different lane.
+- **Looking for a head twist only:** one rider prioritizes a visible hero chosen by costume or distinctive mask. No extra attacks or soul capture.
+- **Burning stable twist only:** mark the hay heaps at columns 16–19, rows 15–18; the south-east stall is the marked stall. Smoke lightly obscures the room. After three rounds it heavily obscures the marked stall. An adjacent hero's action and a medium Athletics or Survival check extinguishes the fire; on a failure the fire remains. No escalating automatic damage.
+
+##### Roleplay and combat tactics
+
+The Horseman speaks Common and Infernal. Use the following dialogue without premature storyline revelations.
+
+| Hero action | Response |
+|---|---|
+| Greets rider | “Stand aside.” |
+| Asks what it seeks | “What was taken from me.” |
+| Shows a mask | “That face... let me see it.” |
+| Reads plaque | “Those names are not yours to speak.” |
+| Retrieves bridle | “Return it to me.” |
+| Offers help | “Many have offered. None have returned.” |
+| Asks about mansion | “My road always leads back here.” |
+| Uses radiant magic | “Keep that light away.” |
+| Dismounts rider | “I will pursue you on foot if I must.” |
+| Requests passage | “There is no escape from the hunt.” |
+
+Optional medium Wisdom (Insight) recognizes obsessive pursuit; medium Charisma (Persuasion) encourages conversation; easy Wisdom (Animal Handling) interprets spectral horse gestures. No surrender, additional rewards, free actions or compulsory bargains.
+
+Use [[Headless Horseman]]: HP = 16 + 10L, AC = 13 + floor(L/3), attack = 3 + H, save DC = 10 + floor(L/2), normal damage = (1 + floor(L/4))d8 + H. Large undead, base speed 40 ft., darkvision 120 ft. One attack L1–4, two L5–10, three L11–20; special actions replace Attack action. Apply shared Tricks after scaling, full individual HP. Contest open lanes, use Throwing Head against distant targets when unlocked, protect the tack room through legal actions, pursue separated heroes and reposition against radiant attacks. No movement through solid walls. For merged encounters beyond four riders, assign distinct legal Large footprints in connected accessible spaces, keeping arrival and essential objective approaches usable. If exceptionally crowded, stage remaining rolled riders as legal space becomes available; no bonus attacks or turns, no reduced quantities or HP, no victory while riders remain to enter. Respect normal squeezing and cover rules.
+
+Cursed Axe: 5-ft melee, split total damage into slashing rounded up and necrotic rounded down. Throwing Head (L3): ranged 30/90 ft., split normal damage into bludgeoning rounded up and psychic rounded down, head returns at end of attack. Apply defenses to each component separately. The carved pumpkin is not the thrown head. No instant death, decapitation, soul capture or special death-save penalty.
+
+Radiant vulnerability and poison damage immunity at all levels; charmed, exhaustion, frightened and poisoned condition immunity. Cold resistance L5, necrotic resistance L10, psychic immunity and nonmagical weapon resistance L15, paralysis immunity L17. No unlisted defenses.
+
+##### Level-gated abilities and mounted counterplay
+
+- L2 Revenant's Vengeance: once per encounter mark attacker within 60 ft. for three rounds; knows direction on same plane, +10 ft. movement while pursuing, one mark per rider.
+- L3 Throwing Head; L5 Multiattack (two axe/head attacks); L6 Spectral Rider: bonus action once per encounter summon integrated steed, mounted speed 60 ft. No separate mount HP, turn, attack or Essence. Radiant hit or bridle temporarily dismisses the mount until end of next turn as specified; track each rider's mounted state and summon use, restore temporary state when duration ends without granting extra summons.
+- L7 Phantom Charge: action recharge 5–6 (4–6 at L20), mounted move up to speed in accessible lane, one target within reach makes scaled Dexterity save; H d10 slashing and prone on failure, half/no prone on success. Suppressed on threshold; do not grant extra attacks or hit every creature along route. No illegal path through walls or occupied terrain.
+- L9 Dullahan's Curse: visible enemy within 30 ft., Wisdom save or disadvantage on next attack and ability check before end of next turn. No permanent curse or death trigger.
+- L10 Fear Aura: enemies starting within 10 ft. make Wisdom save or frightened until start of next turn; one save per turn across riders, success grants encounter immunity to aura. Suppressed on threshold.
+- L11 Greater Multiattack; L13 Deathly Fog: action once per encounter, heavily obscured 15-ft radius within 30 ft. for two rounds, one active fog across encounter.
+- L14 Terrifying Visage: enemy within 30 ft., Wisdom save or frightened until end of next turn, failure by 5 also speed 0. No paralysis.
+- L15 Galloping Specters: action recharge 6, 30-ft line Dexterity save, H d10 necrotic and prone on failure, half/no prone on success; one use across riders per round. Separate from Ride twist and Phantom Charge.
+- L17 Legendary Resistance once/day, twice at L20; L18 Relentless Ride once per round move half current speed without opportunity attacks, no attack; L19 Despairing Strike once per turn on axe hit, Wisdom save or no reactions until end of next turn, nonstacking. L20 improves Phantom Charge recharge and Legendary Resistance only.
+
+##### Existing twist presentation
+
+**1–2, The Ride:** On initiative 20 mark one existing 30-ft lane: east C12–17 R11 or west C3–8 R10. Describe spectral hoofprints and approaching hooves; resolve at next initiative 20, scaled Dexterity save (DC 10 + floor(L/2)), H d8 bludgeoning and prone on failure, half/no prone on success. Then telegraph a different reachable lane. If no legal alternate exists, do not invent a path through solid terrain. One exposure per resolution, not per square. This environmental effect is independent of level-gated mount abilities.
+
+**3–4, Looking for a Head:** One rider prioritizes a visible hero by distinctive costume or mask. “That face... could it be mine?” Ordinary targeting and attacks only; no additional damage, compulsory costume change or soul capture.
+
+**5–6, Burning Stable:** Mark southeast hay C16–19 R15–18. Smoke lightly obscures the room, and after three completed rounds heavily obscures only the marked stall. Describe growing smoke without extra penalties. An adjacent hero spends an action and makes the existing medium Athletics or Survival check to extinguish; failure leaves fire active, success removes fire-generated obscuration. No spreading damage, suffocation, collapse or escalating automatic fire damage. Track separately from Deathly Fog.
+
+Distinct twists coexist; identical effects apply once.
+
+#### 6. Defeat and Essence of Despair
+
+The Essence is trapped in the tangled harness in the moonlit north-east stall, columns 17–18, rows 5–6, reached through the stall gate at columns 15–16. Inside is a spectral riding spur filled with cold blue flame.
+
+- **Release:** a hero next to the harness spends an action and makes a medium Animal Handling or Investigation check to untangle the spur. On a failure it stays tangled; they can try again.
+- Heroes can do this at any time during the visit, before, during or after the fight.
+- Nobody leaves until all the riders are cleared: a hero who goes out through the west doorway earlier is returned to the nearest open square just inside it, column 3, rows 10–11. The DM can lift the seal.
+
+Award one Essence of Despair per successful committed group roll. Resolve containment at reunion (see [[Essence]]).
+
+##### Discover the spectral spur
+
+> Beneath the cold moonlight a tangled harness lies abandoned in the straw. Something glows between the straps: a riding spur filled with pale blue flame. A distant voice sighs.
+
+Reach the northeast stall through its existing unlocked gate. Adjacent to the harness at C17–18 R5–6, spend one action and make the existing medium Animal Handling or Investigation check. Failure leaves it tangled; retry permitted.
+
+> *On release:* The straps fall away and blue flame curls around the spur. This is the Essence of Despair.
+
+Release before, during or after combat; all rolled riders must be cleared and Essence released for successful reward. One Essence per successful committed group roll, never per rider or steed. At reunion retain DC 15 Wisdom containment or voluntary absorption, once-per-day power to frighten an enemy for one minute and voice echoing with sorrow. No new targeting or saving throw requirement; defer to authoritative [[Essence]] rules.
+
+#### 7. Clue and return
+
+- **Clue:** an appropriate prop may deliver the next ordered clue only upon a new highest unique bottled milestone. Use the tack room, column 11, row 7. No premature guest identities or storyline revelations.
+- **Exit:** the stable doorway at the west steps (column 2, rows 10–12) opens to the hall. It stays sealed until every rider falls (step 6).
+
+Return to [[00 Start]].
+
+> *On final defeat:* The last rider lowers its axe. Spectral hooves fall silent, and the ghost horses fade into the moonlight. The carved pumpkin flickers. Beyond the western doorway comes one final gallop, then the familiar entrance hall appears.
+
+Reveal only the earned ordered clue at tack room C11 R7, without another mandatory check; use reunion fallback if milestone confirmed after return.
+
+> *Alistair on return:* “Despair can turn even the most determined soul into a prisoner of its own pursuits, honored guests. Remember what you are searching for, lest you forget why you began.”
+
+Reconcile Essence, candy, clues, advancement, resurrection and eligible rests under established reunion order; close the shared expedition round once.
+
+#### 8. Repeat and simultaneous rolls
+
+- **Matching rolls:** sum matching destinations. Each group rolls D6; identical twist effects apply once.
+- **Repeat visits:** roll fresh D4 quantities. A repeated twist effect advances to the next distinct effect, wrapping. Familiar trap checks have advantage. Monsters remember the heroes and props rearrange. No extra attacks or automatic elite minions.
+- **Repeat-only hard trap — Falling Stall Gate:** add one telegraphed hard trap, marked separately from the gate in step 4: use the north-east stall gate at columns 15–16, on the aisle side. Dexterity save DC 14 + floor(L/2); H d10 bludgeoning damage and prone on a failure, half damage on a success; once.
+- Follow [[Dungeon Master's Guide]] for death, reunion and clock.
+
+##### Repeat presentation
+
+> The familiar horses stand motionless beneath the windows. Several harnesses have changed places. “You cannot outrun me forever.”
+
+Rearrange movable props only on reachable squares; retain fixed objectives and record any moved props and hints. Preserve fresh quantities, familiar-trap advantage, distinct twist substitution and original artwork.
+
+**The Last Gallop** is the thematic name for existing Falling Stall Gate, not a second trap. At the northeast gate C15–16 on the aisle side, telegraph uneven hinges, creaking wood and broken nails. First deliberate opening or attempted passage through the armed gate triggers the existing hard Dexterity save (DC 14 + floor(L/2)), H d10 bludgeoning and prone on failure, half damage/no prone on success. One activation per visit, not per square. Ordinary observation does not trigger it. Leave the existing stall approach usable after activation so Essence remains accessible. Distinguish this from the southeast gate counterplay.
+
+### Map — tactical staging
+
+**Encounter identity:** Interrupt charge lanes and recover the bridle.
+
+North is the top of the map. Place props and monsters on reachable grid squares; solid terrain blocks movement, and cover applies when it obstructs an attack. Printed scenery is not an extra combatant. These staging notes use the existing scaling, traps, twists, repeat rules, clue milestones and Essence awards, not additional mandatory checks or damage.
+
+| Visible feature | DM staging and interaction |
+|---|---|
+| West steps (column 1, rows 10–11) and the doorway at column 2 | Entry and return. |
+| North-west stall (columns 2–7, rows 2–7), south-west stall (columns 2–7, rows 14–18) and north-east moonlit stall (columns 14–19, rows 2–7) | Three plaque tokens by the stall gates: column 4, row 8; column 4, row 13; column 15, row 8. The south-east hay stall (columns 14–19, rows 14–18; no horses printed) is the empty stall for the bridle; printed horses are scenery, not monsters or staging cues. |
+| Central aisle (columns 3–19, rows 8–13) | Reachable 30-ft Ride lanes that cross no walls: row 11, columns 12–17; row 10, columns 3–8. |
+| Stall gates and partitions | Use the existing gate interaction at the south-east stall gate (columns 15–16) to create half cover, leaving the route open. |
+| Hay, tack and the store | Bridle on the tack room pegs at column 10, row 4; hay at columns 16–19, rows 15–18 for the fire twist; north-east gate (columns 15–16) for the repeat trap; the tangled harness in the north-east stall (columns 17–18, rows 5–6) holds the Essence (step 6). The south store is a dead end. |
+
+**Run at the table:** Stage Riders in clear aisles. Players may recover the bridle or fight from cover; the consecrated threshold is at columns 9–10, row 8, at the mouth of the tack room. Printed horses are scenery, not additional mount combatants. Essence spur in the tangled north-east harness (columns 17–18, rows 5–6), released at any time; the clue, when earned, in the tack room (column 11, row 7); return via the entry.
+
+### Encounter setup
+
+Each group rolls D6; identical twist effects apply once.
+
+| D6 | Twist |
+|---|---|
+| 1–2 | The ride: initiative 20 telegraph one 30-ft lane; next initiative 20 spectral hoofprints rush through it, Dexterity save or H d8 bludgeoning and prone, half damage and no prone on success; repeat with a different lane. |
+| 3–4 | Looking for a head: one rider prioritizes a visible hero chosen by costume or distinctive mask; no extra attacks or soul capture. |
+| 5–6 | Burning stable: smoke lightly obscures room; after three rounds heavily obscures one marked stall. Adjacent action and medium Athletics or Survival check extinguishes fire; no escalating automatic damage. |
+
+Size: 20 x 20 squares
+Essence: columns 17–18, rows 5–6
+Windows: 3
+
+---
+
