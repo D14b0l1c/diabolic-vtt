@@ -13,7 +13,7 @@ DM-only reference for the Dice & Checks panel. Read [[Dungeon Master's Guide]], 
 
 | When | Dice / check | Resolution |
 |---|---|---|
-| Mandatory opening candy, each hero | 1d4 then 1d20 | Odd D4 Trick; even Treat. Resolve the matching table in [[Tricks-or-Treats]]. |
+| Mandatory opening candy, each hero | 1d4 then 1d20 | Odd D4 Trick; even Treat. Record held candy from the matching table in [[Tricks-or-Treats]]; a roll does not activate its effect. |
 | Hidden reward, only if discovered before first expedition | 1d20 quantity per hero, then that many individual d20 Treat rolls | No D4. Record once; do not volunteer this reward. |
 | Rotten Trick result | Random stat roll | See [[Candy Adjudication]] for proposed D6 mapping; confirm pending rulings before applying. |
 | Talking to Alistair | Roleplay; check only if specified or meaningful uncertainty | Record meaningful trust events under [[NPC Assistance and Trust]]; no automatic roll for every conversation. |
@@ -82,7 +82,7 @@ Use each monster's level-gated profile rather than inventing damage or DCs. Base
 | When | Dice / check | Resolution |
 |---|---|---|
 | Eligible collector attempts containment | Wisdom saving throw DC 15 | Success bottles; failure absorbs. Voluntary absorption needs no roll. If no eligible collector remains, bottle without a save. Resolve allowed reroll before committing. |
-| Optional candy after successful lair | 1d4 then 1d20 per eligible participating hero | Decide before rolling. Apply matching table once per opportunity. |
+| Optional candy after successful lair | 1d4 then 1d20 per eligible participating hero | Decide before rolling. Record one held candy from the matching table per opportunity; activate it separately under [[Tricks-or-Treats]]. |
 | Eligible short rest | Available class Hit Dice + CON modifier | Spend dice, heal up to maximum HP, recover appropriate resources. |
 | Newly earned highest milestone | Class HP die or approved fixed average | Apply class advancement; no duplicate milestone or full automatic heal. |
 
@@ -90,7 +90,7 @@ Resolve all groups, recover bodies, reconcile bottles and resurrection, award ne
 
 ## Final battle
 
-Use [[Umbraeth Final Encounter]], [[Umbraeth Scaling]] and [[Umbraeth Essence Powers]] for exactly the selected five summoning types. Roll only the attacks, saves, damage, healing and other dice specified by active powers and NPC assistance. Track suppression and phase triggers; do not add a dawn countdown unless the proposed rule is approved. The generic dice panel records rolls, not automatic campaign outcomes.
+Use [[Umbraeth Final Encounter]], [[Umbraeth Scaling]] and [[Umbraeth Essence Powers]] for exactly the selected five summoning types. Roll only the attacks, saves, damage, healing and other dice specified by active powers and NPC assistance. Track suppression and phase triggers. Disclose the approved twelve-round dawn deadline before initiative: each completed unresolved final combat round advances the mansion clock by 30 minutes. Use the VTT countdown if available; if running manually, advance it once per completed round, not both ways. Victory during round 12 succeeds before its end-of-round advance; an undefeated Umbraeth at 6 AM triggers the dawn failure ending. Midnight does not restore expended resources. The generic dice panel records rolls, not automatic campaign outcomes.
 
 ## Reference and scope
 
