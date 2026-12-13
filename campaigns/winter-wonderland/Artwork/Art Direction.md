@@ -202,4 +202,4 @@ Every art request, so nothing is asked for twice. Check this table, the asset st
 | R12 Morvanna token, crown of branches and black ice | 2026-12-12 | made: dark branch and black-ice crown, no gold, master frame, checked at 128 px | `Artwork/Tokens/Characters/Morvanna - Token.png` |
 | R14 Weeping Harpy token, avian silhouette | 2026-12-12 | made: hooked talons, layered feathers, hunched stance; distinct from Vaeloria at 128 px | `Artwork/Tokens/Air/Weeping Harpy - Token.png` |
 | R16 Cursed Santa card, The Forsaken Claus leads the name plate | 2026-12-12 | made: only the name plate changed | `Artwork/Cursed Santa.png` |
-| R16 Boss comparison, The Forsaken Claus leads the name plate | 2026-12-12 | asked | `Artwork/Boss comparison.png` |
+| R16 Boss comparison, The Forsaken Claus leads the name plate | 2026-12-12 | made: only the left plate changed | `Artwork/Boss comparison.png` |
