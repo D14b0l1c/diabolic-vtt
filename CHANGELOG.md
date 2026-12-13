@@ -6,11 +6,11 @@ Campaign packs have their own versions and notes in their folders under `campaig
 
 ## [Unreleased]
 
-Changes on `main` that are not yet in a release. The application version on `main` is `0.5.0-dev`. Every change merged since 0.4.0 is in the [0.5.0] section below; changes merged after this point are listed here.
+Changes on `main` that are not yet in a release. 0.5.0 is the latest release; changes merged after it are listed here.
 
-## [0.5.0] - unreleased draft
+## [0.5.0] - 2026-12-12
 
-The next preview, and the first release checked against the full release checklist ([docs/release-readiness-v0.5.0.md](docs/release-readiness-v0.5.0.md)). This section holds every change merged since 0.4.0. It is dated, and the version in `app/package.json` and `docker-compose.yml` becomes `0.5.0`, in the release commit the owner makes when 0.5.0 is tagged.
+The next preview, and the first release checked against the full release checklist ([docs/release-readiness-v0.5.0.md](docs/release-readiness-v0.5.0.md)). This section holds every change merged since 0.4.0; the release commit set the version in `app/package.json` and `docker-compose.yml` to `0.5.0`.
 
 ### Added
 
@@ -118,7 +118,7 @@ Preview. Recorded in the commit history, not tagged.
 The tag `v0.1.0` (2026-12-05) predates this versioning policy and marks the first Halloween Haunted Mansion content pack, not an application release. It stays where it is.
 
 [Unreleased]: https://github.com/D14b0l1c/diabolic-vtt/commits/main
-[0.5.0]: https://github.com/D14b0l1c/diabolic-vtt/commits/main
+[0.5.0]: https://github.com/D14b0l1c/diabolic-vtt/releases/tag/v0.5.0
 [0.4.0]: https://github.com/D14b0l1c/diabolic-vtt/commit/79a2066
 [0.3.0]: https://github.com/D14b0l1c/diabolic-vtt/commit/ea7bd01
 [0.2.0]: https://github.com/D14b0l1c/diabolic-vtt/commit/88d2353
