@@ -145,7 +145,7 @@ For ordinary 2014 rules, consult the core rules on ability checks, adventuring, 
 
 ## 16 — Readiness and Outstanding Development
 
-Two open decisions for the established Pentacle Prison:
+The two former open decisions for the established Pentacle Prison are settled:
 
 - How Morvanna's binding ends is established: [[Final Chapters - DM Procedure]] › Chapter VIII: The Restoration of the Sacred Star (Stages IV and V).
 - Where the Crown lies is established: Morvanna's palace beneath the village, inside the binding, reached by the descending passage ([[Crown of Eternal Frost - Area Events]]; precedence in [[The Forsaken Claus - Stat Block]] › Roster and sources).
