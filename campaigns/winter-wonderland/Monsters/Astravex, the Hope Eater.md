@@ -1,5 +1,10 @@
 ---
 aliases: [Astravex]
+id: MON-04
+type: monster
+element: spirit
+role: guardian
+status: established (owner-approved 2026-12-10)
 ---
 # Astravex, the Hope Eater
 
