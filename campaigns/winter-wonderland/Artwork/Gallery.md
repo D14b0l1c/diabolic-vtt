@@ -226,6 +226,9 @@ Campaign art for Winter Wonderland. See [[Art Direction]] for the style rules. E
 ### Crown of Eternal Frost - Interior
 ![[Crown of Eternal Frost - Interior.png|400]]
 
+### Sanctum of the First Star - Concept
+![[Sanctum of the First Star - Concept.png|400]]
+
 ## DM only (spoilers)
 
 Do not show these to players before the matching reveal (Morvanna, the Forsaken Claus and the corrupted weapons).

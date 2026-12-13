@@ -28,6 +28,8 @@ The distant sound of sleigh bells echoes through the darkness before falling com
 
 As your vision returns, you find yourself standing within an ancient ceremonial chamber. Five glowing points surround you, forming a pentacle carved into the frozen stone floor.
 
+![[Sanctum of the First Star - Concept.png|500]]
+
 Other unfamiliar figures stand beside you. Before you kneels an elderly elf, leaning heavily upon a wooden staff. The magical light surrounding their body begins to fade.
 
 "It worked... By the grace of Christmas, it worked."

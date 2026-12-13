@@ -208,3 +208,5 @@ Every art request, so nothing is asked for twice. Check this table, the asset st
 | A03 Crown of Eternal Frost, entrance (scene) | 2026-12-12 | made: AE-08-02 gates, spectral protector, heroes from the passage; player-facing | `Artwork/Scenes/Crown of Eternal Frost - Entrance.png` |
 | A04 Crown of Eternal Frost, interior (scene) | 2026-12-12 | made: AE-08-03 palace relief, five elemental sigils, converging silver lines; player-facing on entry | `Artwork/Scenes/Crown of Eternal Frost - Interior.png` |
 | A05 Crown of Eternal Frost, inner chamber (scene) | 2026-12-12 | made: Throne of the First Winter before Morvanna rises; black-ice throne, Convergence, four ward pylons, bastions; DM-only until discovered | `Artwork/Scenes/Crown of Eternal Frost - Inner Chamber.png` |
+| A06 Sanctum of the First Star, concept (scene) | 2026-12-12 | made: same chamber as the summoning image and A01; empty pedestals, Solstice on a pillar; player-facing | `Artwork/Scenes/Sanctum of the First Star - Concept.png` |
+| A07 Sanctum of the First Star, battle map | 2026-12-12 | asked | `Artwork/Scenes/Sanctum of the First Star - Battle Map.png` |
