@@ -95,7 +95,7 @@ Status: "These are not yet finalized or playtested."
 | Main characters and antagonists | Established |
 | Pentacle village layout | Approved |
 | Five relics and corrupted weapons | Established |
-| 20 elemental monsters and guardians | Concept artwork created |
+| 20 elemental monsters and guardians | Established: stat blocks, Powers notes, cards and tokens; roster [[Monster index]] |
 | Obsidian campaign package | Created (ZIP, not downloaded) |
 | Campaign progression and village exploration | Chapter outline II–VIII established 2026-12-10 ([[Chapters II-VIII - DM Outline]]) |
 | Unique building encounters and puzzles | Pending |
@@ -188,7 +188,7 @@ Owner-approved planning recommendation 2026-12-12: the complete, ordered list of
 | 12 | Final cinematic illustration inventory (21 candidate scenes CIN-01 to CIN-21, reconciled with the Gallery and the review first) | First 13 decided (A01–A13 in [[Art Direction]]) and made 2026-12-12 (`Artwork/Scenes/`, A10 in `Artwork/Tokens/Characters/`); rest undecided | Owner |
 | 13 | Remaining cinematic illustrations | Pending | Individual acceptance |
 | 14 | Optional art decision: uncorrupted Nicholas portrait and generic elf token | Restored Nicholas token made (A10, 2026-12-12); portrait and elf token pending | Owner |
-| 15 | Shared map standard and specifications | Done 2026-12-12: [[VTT Map Standard]] (artwork shapes, map numbers and names, Lairs/ room notes, map setups, order of making, twelve-point acceptance gate for items 16–25) | Owner |
+| 15 | Shared map standard and specifications | Done 2026-12-12: [[VTT Map Standard]] (artwork shapes, map numbers and names, Lairs/ room notes, map setups, order of making, twelve-point acceptance gate for items 16–25); one-line generation specs for all 20 map assets (section 8; maps come before covers 09–30); Crown split into 16 Entrance, 17 Interior, 18 Throne; Library navigation map at 153 × 102 plus nine room maps; no extra final-state pictures (section 9) | Owner |
 | 16 | Sanctum of the First Star overhead map (regenerate) | Regenerated 2026-12-12 (A07: top-down, roofless, no baked grid); Map Builder setup pending | Owner |
 | 17 | Village overview | Concept only | Owner |
 | 18 | Library interior and battle maps (keep the established L78–L91 floor plan and 153 × 91 grid) | Concept and established floor plan | Owner |
@@ -197,7 +197,7 @@ Owner-approved planning recommendation 2026-12-12: the complete, ordered list of
 | 21 | Grand Workshop maps | Concept only | Owner |
 | 22 | Starlit Reindeer Barn maps (regenerate) | Concept regenerated 2026-12-12 (A08); top-down map pending | Owner |
 | 23 | Underground passage and Crown of Eternal Frost maps | Pending | Owner |
-| 24 | Final encounter map states | Pending | Owner |
+| 24 | Final encounter map states | Settled 2026-12-12: no extra pictures; every state uses map 00 with DM-controlled states ([[VTT Map Standard]] section 9); setup pending | Owner |
 | 25 | Environmental markers and overlays inventory | Pending | Owner |
 | 26 | DM and Player documentation reconciliation | Pending | Final acceptance (owner) |
 | 27 | Handout and tracking-record reconciliation | Pending | Conditional |
