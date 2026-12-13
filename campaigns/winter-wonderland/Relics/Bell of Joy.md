@@ -16,7 +16,7 @@ Tracked per character. Powers are cumulative.
 
 | Relic stage | Unlock requirement | Powers |
 |---|---|---|
-| I — Discovered | Recover the Bell after defeating [[Vaeloria]] | None (it rings with ordinary sound) |
+| I — Discovered | Recover the Bell after resolving the [[Vaeloria]] encounter by any valid victory | None (it rings with ordinary sound) |
 | II — Identified | Hold the Bell and complete manuscript Stage III | Hymn of Inspiration (inspire an ally) |
 | III — Understood | Complete manuscript Stage IV and demonstrate the activation instructions | Hymn of Awakening (remove charm) |
 | IV — Mastered | Complete manuscript Stage V and demonstrate Joy while holding the Bell | Sacred Chorus (empower the entire party) |

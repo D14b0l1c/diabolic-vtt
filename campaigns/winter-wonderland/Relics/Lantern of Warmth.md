@@ -16,7 +16,7 @@ Tracked per character. Powers are cumulative.
 
 | Relic stage | Unlock requirement | Powers |
 |---|---|---|
-| I — Discovered | Recover the Lantern after defeating [[Ignarok]] | None (the flame is visible but gives no mechanical protection, damage or cold resistance) |
+| I — Discovered | Recover the Lantern after resolving the [[Ignarok]] encounter by any valid victory | None (the flame is visible but gives no mechanical protection, damage or cold resistance) |
 | II — Identified | Hold the Lantern and complete manuscript Stage III | Hearthward (protect against cold) |
 | III — Understood | Complete manuscript Stage IV and demonstrate the activation instructions | Flame of the Eternal Hearth (project magical fire) |
 | IV — Mastered | Complete manuscript Stage V and demonstrate Warmth while holding the Lantern | Sanctuary of the Sacred Flame (protective sanctuary) |
