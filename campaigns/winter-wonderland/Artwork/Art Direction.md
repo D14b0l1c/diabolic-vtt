@@ -199,4 +199,5 @@ Every art request, so nothing is asked for twice. Check this table, the asset st
 | R8 Astravex, the Hope Eater token | 2026-12-12 | made: matches the new card, master frame, violet gems, checked at 128 px | `Artwork/Tokens/Spirit/Astravex, the Hope Eater - Token.png` |
 | R11 House concept, corrupted variant | 2026-12-12 | made: same place and viewpoint, black-red hearth, scorched floors; the original stays as the restored look | `Artwork/House concept corrupted.png` |
 | R12 Cursed Santa token, hat and dark Heart of Hatred | 2026-12-12 | made: Santa hat, dark cracked Heart of Hatred, same master frame, checked at 128 px | `Artwork/Tokens/Characters/Cursed Santa - Token.png` |
-| R12 Morvanna token, crown of branches and black ice | 2026-12-12 | asked | `Artwork/Tokens/Characters/Morvanna - Token.png` |
+| R12 Morvanna token, crown of branches and black ice | 2026-12-12 | made: dark branch and black-ice crown, no gold, master frame, checked at 128 px | `Artwork/Tokens/Characters/Morvanna - Token.png` |
+| R14 Weeping Harpy token, avian silhouette | 2026-12-12 | asked | `Artwork/Tokens/Air/Weeping Harpy - Token.png` |
