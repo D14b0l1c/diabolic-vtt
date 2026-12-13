@@ -176,6 +176,8 @@ Psychic, thunder, fire, bludgeoning, cold; the Fivefold Curse uses each empowere
 
 ## The final arena (for the map phase)
 
+![[Sanctum of the First Star - Battle Map.png|500]]
+
 The **[[Sanctum of the First Star]]**, the same chamber where Eldrivar first summoned the heroes; never a new final dungeon. Provisionally about 28 × 28 squares (140 × 140 ft.), ceiling about 40 ft., to be reconciled with the opening scene so it feels familiar. Center: the ceremonial pentacle and his manifestation point; around it Morvanna's ash circle; no supporting enemies.
 
 **Features:** the five point controls (Spirit at the top; the other four must match the village orientation, never an arbitrary one); the central ritual control and the ash-circle release control; at least three connected Fire controls in different sectors, including the Fire point (for Temper the Wrath); five restored-relic pedestals; at least one complete set of ritual instructions. The chamber pentacle is a small version of the village-wide one.

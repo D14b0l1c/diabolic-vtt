@@ -272,3 +272,6 @@ Show each only when its scene happens.
 
 ### Crown of Eternal Frost - Inner Chamber
 ![[Crown of Eternal Frost - Inner Chamber.png|400]]
+
+### Sanctum of the First Star - Battle Map
+![[Sanctum of the First Star - Battle Map.png|400]]
