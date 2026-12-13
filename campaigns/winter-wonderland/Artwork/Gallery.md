@@ -170,3 +170,6 @@ Campaign art for Winter Wonderland. See [[Art Direction]] for the style rules.
 
 ### The Testament of the Five Virtues
 ![[The Testament of the Five Virtues.png|400]]
+
+### The Chronicles of the First Keeper
+![[The Chronicles of the First Keeper.png|400]]
