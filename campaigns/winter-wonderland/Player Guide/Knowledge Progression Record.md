@@ -9,8 +9,9 @@ Character:
 Level:  
 Proficiency bonus:  
 Knowledge spellcasting ability (INT/WIS/CHA, chosen once):  
-Ability increases earned/applied (maximum +4 applied):  
+Ability increases applied (maximum +4, no score above 20):  
 New skill proficiencies (maximum two):  
+Shared research fallback (MG26; one use per long rest, used since last long rest?):  
 Prepared manuscripts (2; 3 at level 9; 4 at level 17):  
 Shared leveled knowledge spell uses remaining / proficiency bonus:  
 Last long rest:  
@@ -19,4 +20,4 @@ Last long rest:
 |---|---|---|---|---|---|
 | | | | | | |
 
-Record each reward once; track per-spell and per-ability uses separately. Reset only at the stated recharge. Record pending level-gated spells and unused ability score entitlements. Track relic mastery separately from manuscript mastery. Retain records even when a manuscript is lost or unprepared.
+Record each reward once; track per-spell and per-ability uses separately. Reset only at the stated recharge. Record pending level-gated spells. An increase or proficiency that can't be received because of a cap becomes the shared fallback instead; nothing is banked ([[Knowledge Rewards and Balancing]] › Permanent rewards). Track relic mastery separately from manuscript mastery. Retain records even when a manuscript is lost or unprepared.

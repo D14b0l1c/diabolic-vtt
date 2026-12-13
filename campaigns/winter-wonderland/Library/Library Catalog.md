@@ -85,7 +85,7 @@ Every book should eventually have its own cover, visible title, readable campaig
 
 The library should contain genuine, discoverable knowledge that gives players meaningful advantages throughout the campaign—not just decorative bookshelves.
 
-Development status: The 30-book inventory, research mechanics, and interior layout are proposed designs. The full manuscripts, individual book artwork, and calibrated library battle map have not yet been created.
+Development status: the 30 manuscripts, their research stages and mastery feats ([[Manuscript Mastery]]) and the library floor plan ([[Library Master Floor Plan]]) are established. Still to make: the remaining manuscript covers and the calibrated library battle map.
 
 ## Earlier version
 

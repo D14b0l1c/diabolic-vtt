@@ -104,7 +104,7 @@ For manuscript rewards use [[Manuscript Mastery]] and its linked feat specificat
 
 ## 11 — Knowledge, Clues and Handouts
 
-The library contains a planned thirty manuscripts: seven ancient lore, eight arcane, five bestiaries, five relic and five restricted. Use [[Library Catalog]] for discovery locations and [[Ancient Knowledge Progression]] for individual learning. Each earned stage is recorded on [[Knowledge Progression Record]]. Allow accurate translation, instruction and sharing under the common rules.
+The library contains thirty manuscripts (all written, with mastery feats in [[Manuscript Mastery]]): seven ancient lore, eight arcane, five bestiaries, five relic and five restricted. Use [[Library Catalog]] for discovery locations and [[Ancient Knowledge Progression]] for individual learning. Each earned stage is recorded on [[Knowledge Progression Record]]. Allow accurate translation, instruction and sharing under the common rules.
 
 Keep the DM reference separate when handing out a manuscript. All thirty manuscripts are established; individual rewards are validated before the mechanical freeze. Never substitute an unfinished catalog entry for a complete player handout. A failed check can withhold optional interpretation, but not permanently block the main adventure. Restricted lore may explain general magical principles without identifying Santa's condition. Review images and link destinations before release; never hand players the complete gallery or vault.
 
@@ -147,8 +147,8 @@ For ordinary 2014 rules, consult the core rules on ability checks, adventuring, 
 
 Two open decisions for the established Pentacle Prison:
 
-- How is Morvanna's binding spell finally broken? The release condition is not yet established.
-- Does Morvanna's own domain (the proposed Crown of Eternal Frost) lie inside the barrier? Its position and accessible approach are not yet established.
+- How Morvanna's binding ends is established: [[Final Chapters - DM Procedure]] › Chapter VIII: The Restoration of the Sacred Star (Stages IV and V).
+- Where the Crown lies is established: Morvanna's palace beneath the village, inside the binding, reached by the descending passage ([[Crown of Eternal Frost - Area Events]]; precedence in [[The Forsaken Claus - Stat Block]] › Roster and sources).
 
 This guide establishes the common operational structure; it does not complete unfinished campaign content. Maintain [[Development Tracker]] as the design backlog. Before maps and a full playtest, complete the gates in [[Consistency Audit]]: validated signature packages and manuscript rewards, formal Challenge Ratings, representative combat tests, then the mechanical freeze. Compare overlapping notes before any consolidation. Resolve the recorded contradictions about curse transmission, boss type and weapon names without silently replacing prior decisions.
 
