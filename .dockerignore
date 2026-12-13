@@ -1,0 +1,10 @@
+# Applies only when the repository root is a build context: the named context "licenses" in docker-compose.yml and the
+# --build-context licenses=. of a plain build. The image itself is built from ./app (app/Dockerfile), which this file
+# does not affect. Only the licence notices that app/Dockerfile copies are let in, so rulebooks, .env and campaign files
+# never reach the builder.
+*
+!LICENSE
+!LICENSE-CONTENT
+!LICENSE-SRD.md
+!THIRD-PARTY-NOTICES.md
+!ASSET-LICENSES.md

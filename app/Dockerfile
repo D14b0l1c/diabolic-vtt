@@ -8,6 +8,10 @@ COPY client ./client
 COPY engine ./engine
 COPY monster-profiles ./monster-profiles
 COPY catalogs ./catalogs
+# The licence notices live at the repository root, outside the ./app build context. They come from the named build
+# context "licenses": docker-compose.yml sets it (additional_contexts), and a plain build passes --build-context licenses=.
+# from the repository root. The root .dockerignore lets only these files into that context.
+COPY --from=licenses LICENSE LICENSE-CONTENT LICENSE-SRD.md THIRD-PARTY-NOTICES.md ASSET-LICENSES.md ./licenses/
 # APP_VERSION: the version this image is built as. Optional, but when given it must be package.json's version (optionally
 # with +build metadata), or the build stops. GIT_COMMIT: the commit it is built from, reported as build by /api/version.
 ARG APP_VERSION=
