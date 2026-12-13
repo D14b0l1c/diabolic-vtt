@@ -150,3 +150,4 @@ Every art request, so nothing is asked for twice. Check this table, the asset st
 | Manuscript cover 05, The Chronicles of the First Keeper | 2026-12-12 | made | `Artwork/Manuscript covers/The Chronicles of the First Keeper.png` |
 | Manuscript cover 06, The Architects of the Sacred Star | 2026-12-12 | made | `Artwork/Manuscript covers/The Architects of the Sacred Star.png` |
 | Manuscript cover 07, The Forgotten Kingdoms of Winter | 2026-12-12 | made | `Artwork/Manuscript covers/The Forgotten Kingdoms of Winter.png` |
+| All 24 tokens refit to the standard (review finding 9) | 2026-12-12 | done mechanically, no generation: 94% of the canvas, centred, anti-aliased alpha edges, 383–474 KB | `Artwork/Tokens/` |
