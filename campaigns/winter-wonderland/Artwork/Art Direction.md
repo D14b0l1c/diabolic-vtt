@@ -178,3 +178,4 @@ Every art request, so nothing is asked for twice. Check this table, the asset st
 | R2 The Codex of the Five Realms cover, canon pentacle | 2026-12-12 | made: canon pentacle checked (Spirit top, Air upper right, Fire lower right, Earth lower left, Water upper left) | `Artwork/Manuscript covers/The Codex of the Five Realms.png` |
 | R4 Heart of Love card, glacial-cyan | 2026-12-12 | made: clear glacial-cyan crystal, no red, same frame and silhouette | `Artwork/Relics/Heart of Love.png` |
 | R4 DM relic comparison, Heart of Love recoloured | 2026-12-12 | made: only the Heart of Love changed (glacial cyan); the other nine relics, labels and frame unchanged | `Artwork/DM relic comparison.png` |
+| R3 The Testament of the Five Virtues cover, canon relics | 2026-12-12 | made: approved relic designs on the canon pentacle, glacial-cyan Heart | `Artwork/Manuscript covers/The Testament of the Five Virtues.png` |
