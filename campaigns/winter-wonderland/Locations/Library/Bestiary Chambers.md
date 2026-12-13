@@ -105,8 +105,8 @@ The Sentinel by the guardian exhibit treats study of the guardian records as int
 
 | Heroes | 3 | 4 | 5 |
 |---|---|---|---|
-| Fallen Star Sentinels | 1 | 1 | 2 |
-| Hollow Spirits | 1 | 1 | 1 |
+| [[Fallen Star Sentinel]] | 1 | 1 | 2 |
+| [[Hollow Spirit]] | 1 | 1 | 1 |
 
 Full HP, locked scaling ([[Spirit Creature Scaling]]). Start: Sentinel (11,5) before the guardian exhibit; second Sentinel (14,5) for 5 heroes; spirit (7,13) by the western exhibits.
 

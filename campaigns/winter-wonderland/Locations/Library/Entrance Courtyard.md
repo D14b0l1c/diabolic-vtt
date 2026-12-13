@@ -75,7 +75,7 @@ Introduces the Hollow Spirit and the idea that understanding a creature's origin
 
 | Heroes | 3 | 4 | 5 |
 |---|---|---|---|
-| Hollow Spirits | 1 | 1 | 2 |
+| [[Hollow Spirit]] | 1 | 1 | 2 |
 
 Stats and level 1–20 scaling: [[Spirit Creature Scaling]] (locked at initiative). Start: first spirit at (6,7) by the fountain, second at (12,5) by the eastern garden; heroes stay where they are.
 

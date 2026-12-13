@@ -279,7 +279,7 @@ what relic belongs where,
 which monsters guard each district,
 and a clean travel flow through the village.
 
-The original five elemental districts (Celestial Sanctuary, District of Endless Bells, Eternal Hearth, Grand Workshop, Frozen Heart Gardens): see [[Monster Roster]] for the full district text.
+The original five elemental districts (Celestial Sanctuary, District of Endless Bells, Eternal Hearth, Grand Workshop, Frozen Heart Gardens) are a superseded draft ([[Elemental Districts (Draft)]]); the current districts and their monsters are in [[Monster index]].
 
 Winter Wonderland: A Not So Silent Night
 The Five Districts of the North Pole

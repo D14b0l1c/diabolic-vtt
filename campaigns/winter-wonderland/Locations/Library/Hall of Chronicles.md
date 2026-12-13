@@ -104,8 +104,8 @@ Introduces the Sentinel and its telegraphed attacks. It turns hostile when it ju
 
 | Heroes | 3 | 4 | 5 |
 |---|---|---|---|
-| Fallen Star Sentinels | 1 | 1 | 1 |
-| Hollow Spirits | 1 | 1 | 2 |
+| [[Fallen Star Sentinel]] | 1 | 1 | 1 |
+| [[Hollow Spirit]] | 1 | 1 | 2 |
 
 Every creature uses full individual HP from [[Spirit Creature Scaling]] (locked at initiative); never cut HP because there are more creatures. Start: Sentinel at (10,4) by the lectern, first spirit at (7,9) by the western shelves, second at (14,12) by the eastern shelves, adjusted around the heroes' positions.
 

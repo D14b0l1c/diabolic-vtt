@@ -56,6 +56,8 @@ Campaign art for Winter Wonderland. See [[Art Direction]] for the style rules. E
 
 ## Monster concepts
 
+Element concept sheets: the group sheets the individual monster cards were cut from, kept matching the current cards. Current roster: [[Monster index]].
+
 ### Air
 ![[Air.png|400]]
 

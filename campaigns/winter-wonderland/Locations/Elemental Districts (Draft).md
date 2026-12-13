@@ -43,7 +43,7 @@ Once a beautiful district of enchanted fountains, frozen lakes and magical garde
 
 Creatures: Frostbound Nymphs, Frozen Heart Elementals, Ice Revenants. Guardian: Crysalith, the Heartless. Knowledge: *The Chronicles of the Sacred Heart*.
 
-Creature powers: [[District Creature Roster]].
+Current creatures, powers and districts: [[Monster index]].
 
 ## District gameplay loop
 

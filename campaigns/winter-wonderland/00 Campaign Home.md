@@ -66,7 +66,7 @@ This is a lore-heavy, high-magic campaign. Halloween Haunted Mansion focuses on 
 | Room and event data | [Winter Wonderland Room & Event Data](content/README.md) |
 | Maps | [[Map index]] · [[Village and Battle Maps]] |
 | Mechanics | [[Ancient Knowledge Progression]] · [[Research Mechanics]] · [[Relic Knowledge and Mastery]] · [[Universal Knowledge Spellcasting]] · [[Elemental Monster Powers]] |
-| Monsters | [[Monster index]] · [[Monster Roster]] · [[District Creature Roster]] · [[Spirit Creature Scaling]] · [[Air Creature Scaling]] · [[Fire Creature Scaling]] · [[Earth Creature Scaling]] · [[Water Creature Scaling]] · [[The Forsaken Claus - Stat Block]] |
+| Monsters | [[Monster index]] (current roster) · [[Spirit Creature Scaling]] · [[Air Creature Scaling]] · [[Fire Creature Scaling]] · [[Earth Creature Scaling]] · [[Water Creature Scaling]] · [[The Forsaken Claus - Stat Block]] |
 | Planning | [[Development Tracker]] |
 | Player Guide | [[Player Guide]] · [[Knowledge Progression Record]] |
 | Relics | [[The Five Sacred Relics]] · [[Star of Hope]] · [[Bell of Joy]] · [[Lantern of Warmth]] · [[Gift of Generosity]] · [[Heart of Love]] · [[The Five Corrupted Weapons]] (DM only) |
@@ -82,7 +82,7 @@ This is a lore-heavy, high-magic campaign. Halloween Haunted Mansion focuses on 
 - [[The Pentacle of Christmas]] · [[The Rite of Five Realms]]
 - [[Relic Knowledge System]] · [[Knowledge and Research]]
 - [[Ancient Knowledge Progression]] · [[Manuscript Mastery]] · [[Universal Knowledge Spellcasting]] · [[Knowledge Rewards and Balancing]]
-- [[District Creature Roster]] · [[The Forsaken Claus - Stat Block]]
+- [[Monster index]] · [[The Forsaken Claus - Stat Block]]
 - [[Hidden Truths]] (DM only)
 - [[Art Direction]] · [[Development Tracker]]
 
