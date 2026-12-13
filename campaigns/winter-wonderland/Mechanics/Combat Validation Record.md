@@ -657,3 +657,36 @@ Party state at the checkpoints (group means, range across presets and party size
 - Read with M896: the hard cases there came from declining to rest. Under rules-aligned recovery the pressure that remains is per-fight, not cumulative, which supports F017's revised scope.
 - F019 regression: with placement as written (no level 1 party meets a combined high-threat fight, the Hall of Sacred Relics or the Restricted Archives; the first milestone comes before the first guardian), rescue and active-threat targeting, there were no level 1 deaths.
 - Not modeled by this harness: relic charges, manuscript benefits and individual manuscript use, later death saving throws when the whole party is down at once (no such case occurred), and rooms that aren't safe to rest in; the three-withdrawal cap is a simulation limit only. M903 covers them.
+
+## The Claus burst checks (M902, Calculated)
+
+Status: Calculated, development-only (owner-approved planning recommendation 2026-12-12). No mechanical changes. The Forsaken Claus fights 3, 4 and 5 heroes at levels 5, 11, 17, 18, 19 and 20, focusing the lowest-AC hero, combat only, 1,000 seeded fights per row (90 rows, 90,000 fights). Each row records defeat, any hero death, any hero dropped to 0 HP, the 99th-percentile and largest single-round damage one hero took from monsters, and how much of the worst 1% of rounds came from critical hits. Variants: baseline; Earth suppressed (Earth-empowered Chain Strike off, AC −1 and force resistance off until the end of his first turn); Earth purified; Earth and Fire purified; heroes entering at half HP.
+
+Three heroes, by level (defeat / any death / any drop / 99th-percentile burst / largest burst):
+
+| Variant | L5 | L11 | L17 | L18 | L19 | L20 |
+|---|---|---|---|---|---|---|
+| Baseline | 0.0% / 0.6% / 30% / 34 / 42 | 0.0% / 0.0% / 2% / 46 / 57 | 0.0% / 0.6% / 45% / 89 / 125 | 0.0% / 0.4% / 48% / 89 / 107 | 0.0% / 0.3% / 43% / 89 / 118 | 0.0% / 0.0% / 24% / 88 / 98 |
+| Earth suppressed (first turn) | 0.0% / 0.6% / 30% / 31 / 42 | 0.0% / 0.0% / 2% / 44 / 57 | 0.0% / 0.3% / 45% / 88 / 125 | 0.0% / 0.1% / 48% / 88 / 107 | 0.0% / 0.2% / 42% / 88 / 97 | 0.0% / 0.0% / 24% / 87 / 97 |
+| Earth purified | 0.0% / 0.0% / 5% / 26 / 30 | 0.0% / 0.0% / 0% / 36 / 46 | 0.0% / 0.0% / 0% / 60 / 71 | 0.0% / 0.0% / 0% / 61 / 68 | 0.0% / 0.0% / 0% / 61 / 81 | 0.0% / 0.0% / 0% / 60 / 98 |
+| Earth and Fire purified | 0.0% / 0.0% / 2% / 25 / 34 | 0.0% / 0.0% / 0% / 33 / 40 | 0.0% / 0.0% / 0% / 56 / 63 | 0.0% / 0.0% / 0% / 56 / 63 | 0.0% / 0.0% / 0% / 58 / 72 | 0.0% / 0.0% / 0% / 57 / 72 |
+| Heroes at half HP | 0.0% / 0.7% / 64% / 30 / 42 | 0.0% / 0.3% / 26% / 44 / 54 | 0.0% / 1.4% / 91% / 86 / 128 | 0.1% / 1.3% / 92% / 89 / 128 | 0.0% / 0.7% / 90% / 84 / 108 | 0.0% / 0.9% / 80% / 90 / 108 |
+
+Chance any hero drops to 0 HP, baseline, at levels 17–20 (three / four / five heroes):
+
+| Level | 3 heroes | 4 heroes | 5 heroes |
+|---|---|---|---|
+| 17 | 45% | 2% | 1% |
+| 18 | 48% | 2% | 1% |
+| 19 | 43% | 12% | 2% |
+| 20 | 24% | 8% | 1% |
+
+Summary:
+
+- No party defeat in any baseline, suppressed or purified row (0 of 72,000 fights). With heroes at half HP, 3 defeats in 18,000 fights (two in four-hero fights at level 5, one in a three-hero fight at level 18; worst row 0.2%).
+- No massive-damage deaths in any row. Hero deaths are rare: at most 0.6% of fights at full HP and 2.7% at half HP (four heroes, level 5).
+- The single-round burst on one hero tops out at a 99th percentile of 89 and a maximum of 125 at full HP (three heroes, level 17). Purifying Earth cuts the 99th percentile at 17–20 from 77–89 to 48–61 and removes almost every drop; Earth and Fire together cut it to 50–58.
+- Critical hits are 8–20% of all monster damage, but they are in almost every one of the worst 1% of rounds (40–100% of those rounds include a crit, and crits supply 16–77% of their damage). The worst bursts are crit-driven, not a flat damage excess.
+- Earth suppression changes little, because it lasts only until the end of his first turn: the 99th percentile drops by at most 5 points.
+- Pressure concentrates on three-hero parties at 17–19 (a drop in 43–48% of fights) and falls to 1–12% with four heroes and 1–2% with five.
+- Conclusion: the revised Earth-empowered Chain Strike keeps real pressure on a vulnerable hero without lethal spikes at full HP; entering the fight at half HP is the real risk (a drop in up to 92% of three-hero fights). Recommendation for M752: no change; the DM Guide's advice to rest before the Claus covers it. The decision goes to the planning discussion.
