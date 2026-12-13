@@ -22,7 +22,7 @@ Reward type: elemental survival, magical protection and frostcraft. No race, sub
 
 Increase Constitution or Wisdom by 1.
 
-**Enduring Winter (prepared).** When you take cold damage, you can use your reaction to reduce it by your proficiency bonus plus your Constitution modifier (minimum reduction 1). Once per long rest; minimum level 1; no concentration (M897, owner-approved planning recommendation 2026-12-12). Apply resistance or vulnerability first. It cannot restore hit points or be combined with Frost Ward in the same reaction, and it never combines with another manuscript, relic or blessing damage reduction against the same damage instance (M897, owner-approved planning recommendation 2026-12-12).
+**Enduring Winter (prepared).** When you take cold damage, you can use your reaction to reduce it by your proficiency bonus plus your Constitution modifier (minimum reduction 1). Once per long rest; minimum level 1; no concentration (M897, owner-approved planning recommendation 2026-12-12). Apply the reduction first, then resistance or vulnerability (the standard 2014 order (M897 follow-up, owner-approved planning recommendation 2026-12-12)). It cannot restore hit points or be combined with Frost Ward in the same reaction, and it never combines with another manuscript, relic or blessing damage reduction against the same damage instance (M897, owner-approved planning recommendation 2026-12-12).
 
 *Absorb Elements* is a 2014-era 5e spell from a rules supplement rather than the core handbook; it is an approved spell option for this campaign.
 

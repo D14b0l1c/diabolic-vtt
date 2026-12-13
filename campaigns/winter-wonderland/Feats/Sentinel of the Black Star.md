@@ -23,7 +23,7 @@ Reward identity: advanced psychic defense, mental resilience and protecting the 
 
 Increase Intelligence, Wisdom or Charisma by 1.
 
-**Black Star Aegis (prepared).** Reaction, when you or a creature you can see within 30 feet would take psychic damage: reduce that damage (after resistance and vulnerability, never below 0), and the creature has advantage on Intelligence, Wisdom and Charisma saves against magical effects until the start of your next turn. Once per long rest; minimum level 1; no concentration. It grants no extra save against an existing effect and heals nothing. Its reduction never combines with another manuscript, relic or blessing damage reduction against the same damage instance (M897, owner-approved planning recommendation 2026-12-12). A non-spell ability.
+**Black Star Aegis (prepared).** Reaction, when you or a creature you can see within 30 feet would take psychic damage: reduce that damage (applied before resistance and vulnerability, the standard 2014 order (M897 follow-up, owner-approved planning recommendation 2026-12-12); never below 0), and the creature has advantage on Intelligence, Wisdom and Charisma saves against magical effects until the start of your next turn. Once per long rest; minimum level 1; no concentration. It grants no extra save against an existing effect and heals nothing. Its reduction never combines with another manuscript, relic or blessing damage reduction against the same damage instance (M897, owner-approved planning recommendation 2026-12-12). A non-spell ability.
 
 | Character level | 1–4 | 5–10 | 11–16 | 17–20 |
 |---|---|---|---|---|
