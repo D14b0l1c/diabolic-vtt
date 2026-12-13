@@ -1,6 +1,6 @@
 # Contributing to Diabolic VTT
 
-By contributing you agree that software changes are licensed under MIT (`LICENSE`) and campaign content under CC BY-NC 4.0 (`LICENSE-CONTENT`). Use only rules material from the official System Reference Document 5.1 (`LICENSE-SRD.md` names the source).
+By contributing original material you agree that software changes are licensed under MIT (`LICENSE`) and original campaign content under CC BY-NC 4.0 (`LICENSE-CONTENT`). SRD-derived material stays under CC BY 4.0 and keeps the attribution in `LICENSE-SRD.md`, also when it is embedded in software. Contribute only material you have the right to share under these terms. Every new image is original artwork created for this project and gets a row in `ASSET-LICENSES.md` (folder, count, subject, how it was made, license); a new third-party component is listed in `THIRD-PARTY-NOTICES.md`. Use only rules material from the official System Reference Document 5.1 (`LICENSE-SRD.md` names the source).
 
 Contributions are welcome to both campaign content and the tabletop application. Begin with the [campaign authoring guide](docs/campaign-authoring.md) and [architecture guide](docs/architecture.md).
 
