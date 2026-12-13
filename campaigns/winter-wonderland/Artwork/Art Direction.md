@@ -184,4 +184,5 @@ Every art request, so nothing is asked for twice. Check this table, the asset st
 | R5 The Chronicles of the First Keeper cover, canon Eldrivar | 2026-12-12 | made: same composition, Eldrivar in his canon look | `Artwork/Manuscript covers/The Chronicles of the First Keeper.png` |
 | R6 Workshop concept, Earth/Greed corruption | 2026-12-12 | made: same layout; tarnished gold, emerald-black glow, chains, hoarded gold; no red corruption | `Artwork/Workshop concept.png` |
 | R7 Avarice Golem token, master frame | 2026-12-12 | made: master frame, emerald gems, same golem, checked at 128 px | `Artwork/Tokens/Earth/Avarice Golem - Token.png` |
-| R7 Corrupted Nutcracker token, master frame | 2026-12-12 | asked | `Artwork/Tokens/Earth/Corrupted Nutcracker - Token.png` |
+| R7 Corrupted Nutcracker token, master frame | 2026-12-12 | made: master frame, emerald gems, same nutcracker, checked at 128 px | `Artwork/Tokens/Earth/Corrupted Nutcracker - Token.png` |
+| R7 Gift Mimic token, master frame | 2026-12-12 | asked | `Artwork/Tokens/Earth/Gift Mimic - Token.png` |
