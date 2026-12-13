@@ -11,6 +11,8 @@ author: Vaelthorin
 ---
 # The Architects of the Sacred Star
 
+![[The Architects of the Sacred Star.png|400]]
+
 > Ancient Manuscript 06 of the [[Archives of Eternal Winter]]. Established text (LR37).
 
 Reading reward: [[Architect of Harmony]] (see [[Manuscript Mastery]]).

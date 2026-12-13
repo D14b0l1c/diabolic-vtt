@@ -173,3 +173,6 @@ Campaign art for Winter Wonderland. See [[Art Direction]] for the style rules.
 
 ### The Chronicles of the First Keeper
 ![[The Chronicles of the First Keeper.png|400]]
+
+### The Architects of the Sacred Star
+![[The Architects of the Sacred Star.png|400]]
