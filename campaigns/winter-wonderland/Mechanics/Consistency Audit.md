@@ -59,7 +59,7 @@ With the higher (Profile B) guardian bands, all-hit melee for Gildrath, Crysalit
 | 11–16 | 2d6 + 7 | 2d6 + 2 | +2 once | 30 | 20 | 18 |
 | 17–20 | 2d8 + 10 | 2d8 + 2 | +2 once | 59 | 35 | 33 |
 
-At L20 purifying Earth now removes 24 points of all-hit damage instead of 6. Attack count, HP, AC, attack bonus, DC, legendary capacity, Legendary Resistance and the Fivefold Curse are unchanged. **M752:** the high-level values need targeted playtesting against vulnerable heroes before the freeze.
+At L20 purifying Earth now removes 24 points of all-hit damage instead of 6. Attack count, HP, AC, attack bonus, DC, legendary capacity, Legendary Resistance and the Fivefold Curse are unchanged. **M752:** closed with no change after the M902 burst checks (owner-approved planning recommendation 2026-12-12).
 
 ## Water arithmetic (F004)
 
