@@ -158,7 +158,7 @@ Once the Light of Eternity, Astravex guarded the Star of Hope and illuminated th
 
 ## Appearance and identity
 
-Corrupted celestial guardian.
+Corrupted celestial guardian. An immense figure in celestial armor, cracked so that fractured light leaks through the seams, with great star wings broken and edged in shadow. Violet corruption covers what was once radiant gold, the faint gold still showing beneath it. He stands before the Star of Hope's pedestal among the five violet braziers of the [[Celestial Vault]] (as the vault read-aloud describes him). Art direction: an original fallen-celestial design; avoid any hooded, faceless or spiked-crown silhouette that could resemble an existing film villain (art review 2026-12-12; card regenerated to this section).
 
 - Element: Spirit
 - Original virtue: Hope

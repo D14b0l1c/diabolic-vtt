@@ -4,7 +4,7 @@ type: location-resource
 ---
 # Avarice Golem
 
-![[Avarice Golem.png|220]]
+![[Avarice Golem.png|220]] ![[Avarice Golem - Token.png|100]]
 
 ![[Avarice Golem]]
 

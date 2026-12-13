@@ -66,7 +66,7 @@ Established (owner-approved 2026-12-10), decisions A01–A22. Three kinds of cha
 | Property | Standard |
 |---|---|
 | Shape and frame | Round, ornate frosted antique silver with a thin polished silver inner ring, frost crystals and ice; the same frame on every Christmas token |
-| Ornaments | Crystalline snowflake at 12 o'clock; frosted evergreen branches at 3 and 9; a small antique-gold bell among holly and red berries at 6 (decorative, not the Bell of Joy); restrained so the character stays the focus |
+| Ornaments | Crystalline snowflake at 12 o'clock; frosted evergreen branches at 3 and 9; a pair of small antique-gold bells among holly and red berries at 6 (decorative, not the Bell of Joy; corrected 2026-12-12 to match every made token); restrained so the character stays the focus |
 | Accents | Silver, ice blue, evergreen, muted gold |
 | Proportions | Token about 94% of the canvas width (about 3% transparent margin each side); frame 5–7% of the diameter; portrait area 86–90%; character fills 75–85% of it; nothing extends past the circle |
 | Portrait | Head and shoulders by default, front or slight three-quarter view, eye level, centered, face clear; villains head and upper torso; constructs head and upper chassis; winged creatures show wing detail; elementals their central form; mimics the whole object if needed; weapons only when they identify the character; never top-down |
@@ -107,7 +107,8 @@ Characters, monsters, weapons, relics, locations, and encounters all get campaig
 |---|---|
 | Eldrivar (Head Elf) | The First Keeper of Christmas |
 | Morvanna | The Mother of Winter |
-| Cursed Santa | The Forsaken Claus |
+| Solstice | Eldrivar's Celestial Owl |
+| Cursed Santa | The Forsaken Claus (leads on name plates since R16, with Cursed Santa as the secondary name; internal identifiers unchanged) |
 
 Every location gets its own name, battle map, environmental traits, and unique encounter mechanics.
 
@@ -116,16 +117,89 @@ Every location gets its own name, battle map, environmental traits, and unique e
 | Asset | Status |
 |---|---|
 | Head Elf — full body, portrait, summoning scene | Generated and approved |
-| Morvanna | Generated and approved (add a matching title frame) |
+| Morvanna | Done: 1024 × 1024 name-plate card ("Morvanna / The Mother of Winter") in the same frosted frame as the Cursed Santa card, embedded in her character note, stat block, the Crown main note and the Gallery with her token (checked 2026-12-12) |
+| Solstice | Done: 1024 × 1024 name-plate card ("Solstice / Eldrivar's Celestial Owl") in the same frosted frame as Eldrivar's card, matching the token (white snowy owl, pale-blue eyes, golden star on the breast, celestial gold, twilight blue); embedded with the token in the character note, the Sanctum NPC note and the Gallery (2026-12-12) |
 | Cursed Santa | Name-plate card ("Cursed Santa / The Forsaken Claus") replaced 2026-12-10 by a new card generated in campaign planning in reply to the owner's own prompt; round token TOK-001 is the master token frame |
 | Five sacred relics | Second design set selected |
 | Five corrupted weapons | Second design set selected |
-| 20 district monsters | Concept sheets generated (5 sheets); individual crops/art needed |
+| 20 district monsters | Done: 20 individual 1024 × 1024 monster cards with name plates in `Artwork/Monsters/`, each embedded in its monster note; the five element concept sheets stay in `Artwork/Monster concepts/` as reference (checked 2026-12-12) |
 | Village overview map | Concept generated |
 | Individual battle maps | Concepts generated; need true overhead views; barn and Sanctum need regenerating |
 | Library interior layout | Concept sketch |
-| 30 book covers | Pending |
-| Campaign cover | Village overview alternate, approved as the campaign's cover in the main README |
+| 30 book covers | 7 of 30 made (1024 × 1536 portrait, in `Artwork/Manuscript covers/`, embedded in each manuscript note and the Gallery); the rest follow in Library Catalog order |
+| Campaign cover | Village overview alternate, approved as the campaign's cover in the main README; regenerated 2026-12-12 as an unlabeled night aerial that follows the labeled map (R1) |
 | Cinematic illustrations | Pending |
-| Tokens (24) | Standard established 2026-12-10 (see Token standard); 21 of 24 made. Missing, in order (2026-12-12): Water (Frozen Heart Elemental, Ice Revenant, Crysalith, the Heartless) |
+| Tokens (24) | Standard established 2026-12-10 (see Token standard); 24 of 24 made (2026-12-12) |
 
+## Art review decisions (2026-12-12)
+
+Owner-approved planning recommendation 2026-12-12, after an independent review of all 77 images. Regenerate only what is listed; keep every original that is not replaced.
+
+| # | Decision |
+|---|---|
+| R1 | Regenerate the campaign cover (Village overview alternate) as an unlabeled night aerial that follows the labeled village map (LR32: Bells upper right, Hearth lower right, Workshop lower left, Barn upper left). Keep the labeled map. |
+| R2 | Regenerate The Codex of the Five Realms cover with the canon pentacle: Spirit top, Air upper right, Fire lower right, Earth lower left, Water upper left, each gem in its element's identity. |
+| R3 | Regenerate The Testament of the Five Virtues cover with canon relic positions and the approved relic designs, using the corrected Heart of Love (after R4). |
+| R4 | The sacred Heart of Love is clear glacial-cyan crystal with no red; the Heart of Hatred stays dark crimson. Same heart silhouette, told apart by colour, light, texture and fractures. Update the DM relic comparison. |
+| R5 | Eldrivar canon: no glasses, green and ivory robes, stern, wise and dignified; no crimson cloak (it overlaps with Nicholas). Keep the full body and summoning images; regenerate his portrait, token and The Chronicles of the First Keeper cover. |
+| R6 | Regenerate the Workshop concept in the Earth/Greed language: tarnished gold, emerald-black corruption, chains, corrupted machinery, hoarded wealth; ordinary forge light only, no red corruption. |
+| R7 | Regenerate the four Earth and four Water tokens in the master (Cursed Santa) token frame, keeping each creature, its pose where practical and its element colours; Water frame gems are cyan. Check each at 128 px. |
+| R8 | Regenerate Astravex's card and token as an original fallen celestial: visible face, cracked celestial armour, broken star wings, fractured radiance; no empty hood or spiked crown. Fallen Star Sentinel shares the design language without becoming a small Astravex, and is regenerated only if it shares the problem silhouette or contradicts its description. |
+| R11 | Add a corrupted House concept (black-red hearth, scorched floors, corrupted embers, heavy shadow) as a second image of the same room; keep the original. |
+| R12 | Regenerate the Cursed Santa token (his hat, not a crown; the dark, cracked Heart of Hatred) and the Morvanna token (crown of twisted branches and black ice, not gold), in the master frame. |
+| R14 | Regenerate the Weeping Harpy token only: hooked talons, pronounced feathers, predatory stance, a clearly avian silhouette. Keep Vaeloria's token. |
+| R16 | The Forsaken Claus leads his name plate, with Cursed Santa as the secondary name. Internal identifiers and mechanics references stay unchanged. |
+
+New art, in this order (A01–A13): The Rite; The Awakening; Crown of Eternal Frost entrance, interior and inner chamber; Sanctum of the First Star concept and battle map; Starlit Reindeer Barn; Winter Wonderland Restored; Nicholas Restored token (master frame); The Departure; The Village Boundary; First Sight of Winter Wonderland. Ritual, inner-chamber and Chapter VIII images stay DM-only until their scene. Art must not add mechanics, ritual components or revelations.
+
+Order: the corrections (R1, R2, R4, R3, R5, R6, R7, R8, R11, R12, R14, R16), then A01–A13, then covers 8–25, then the restricted covers 26–30 as non-revealing symbolic compositions.
+
+## Request ledger
+
+Every art request, so nothing is asked for twice. Check this table, the asset status above and the `Artwork/` folders before asking for any image.
+
+| Asset | Asked | Status | File |
+|---|---|---|---|
+| Ignarok, the Black Hearth token (TOK-016) | 2026-12-12 | made | `Artwork/Tokens/Fire/Ignarok, the Black Hearth - Token.png` |
+| Gift Mimic token (TOK-017) | 2026-12-12 | made | `Artwork/Tokens/Earth/Gift Mimic - Token.png` |
+| Corrupted Nutcracker token (TOK-018) | 2026-12-12 | made (asked twice: the first result had no transparency and the wrong frame) | `Artwork/Tokens/Earth/Corrupted Nutcracker - Token.png` |
+| Avarice Golem token (TOK-019) | 2026-12-12 | made | `Artwork/Tokens/Earth/Avarice Golem - Token.png` |
+| Gildrath, the Hoarder token (TOK-020) | 2026-12-12 | made | `Artwork/Tokens/Earth/Gildrath, the Hoarder - Token.png` |
+| Frostbound Nymph token (TOK-021) | 2026-12-12 | made | `Artwork/Tokens/Water/Frostbound Nymph - Token.png` |
+| Frozen Heart Elemental token (TOK-022) | 2026-12-12 | made | `Artwork/Tokens/Water/Frozen Heart Elemental - Token.png` |
+| Ice Revenant token (TOK-023) | 2026-12-12 | made | `Artwork/Tokens/Water/Ice Revenant - Token.png` |
+| Crysalith, the Heartless token (TOK-024) | 2026-12-12 | made (one failed generation retried) | `Artwork/Tokens/Water/Crysalith, the Heartless - Token.png` |
+| 20 district monster cards | 2026-12-12 | not requested: already made; status row corrected | `Artwork/Monsters/` |
+| Morvanna name-plate card | 2026-12-12 | not requested: already made; status row corrected | `Artwork/Morvanna.png` |
+| Manuscript cover 04, The Testament of the Five Virtues | 2026-12-12 | made | `Artwork/Manuscript covers/The Testament of the Five Virtues.png` |
+| Manuscript cover 05, The Chronicles of the First Keeper | 2026-12-12 | made | `Artwork/Manuscript covers/The Chronicles of the First Keeper.png` |
+| Manuscript cover 06, The Architects of the Sacred Star | 2026-12-12 | made | `Artwork/Manuscript covers/The Architects of the Sacred Star.png` |
+| Manuscript cover 07, The Forgotten Kingdoms of Winter | 2026-12-12 | made | `Artwork/Manuscript covers/The Forgotten Kingdoms of Winter.png` |
+| All 24 tokens refit to the standard (review finding 9) | 2026-12-12 | done mechanically, no generation: 94% of the canvas, centred, anti-aliased alpha edges, 383–474 KB | `Artwork/Tokens/` |
+| R1 campaign cover, unlabeled night aerial (replaces Village overview alternate) | 2026-12-12 | made: follows the labeled map (LR32); same file name, so the README and Gallery embeds are unchanged | `Artwork/Village overview alternate.png` |
+| R2 The Codex of the Five Realms cover, canon pentacle | 2026-12-12 | made: canon pentacle checked (Spirit top, Air upper right, Fire lower right, Earth lower left, Water upper left) | `Artwork/Manuscript covers/The Codex of the Five Realms.png` |
+| R4 Heart of Love card, glacial-cyan | 2026-12-12 | made: clear glacial-cyan crystal, no red, same frame and silhouette | `Artwork/Relics/Heart of Love.png` |
+| R4 DM relic comparison, Heart of Love recoloured | 2026-12-12 | made: only the Heart of Love changed (glacial cyan); the other nine relics, labels and frame unchanged | `Artwork/DM relic comparison.png` |
+| R3 The Testament of the Five Virtues cover, canon relics | 2026-12-12 | made: approved relic designs on the canon pentacle, glacial-cyan Heart | `Artwork/Manuscript covers/The Testament of the Five Virtues.png` |
+| R5 Eldrivar portrait card, canon look | 2026-12-12 | made: no glasses, green and ivory robes, stern; same card frame and name plate | `Artwork/Head Elf portrait.png` |
+| R5 Eldrivar token, canon look | 2026-12-12 | made: master frame, canon look, transparent, checked at 128 px | `Artwork/Tokens/Characters/Eldrivar - Token.png` |
+| R5 The Chronicles of the First Keeper cover, canon Eldrivar | 2026-12-12 | made: same composition, Eldrivar in his canon look | `Artwork/Manuscript covers/The Chronicles of the First Keeper.png` |
+| R6 Workshop concept, Earth/Greed corruption | 2026-12-12 | made: same layout; tarnished gold, emerald-black glow, chains, hoarded gold; no red corruption | `Artwork/Workshop concept.png` |
+| R7 Avarice Golem token, master frame | 2026-12-12 | made: master frame, emerald gems, same golem, checked at 128 px | `Artwork/Tokens/Earth/Avarice Golem - Token.png` |
+| R7 Corrupted Nutcracker token, master frame | 2026-12-12 | made: master frame, emerald gems, same nutcracker, checked at 128 px | `Artwork/Tokens/Earth/Corrupted Nutcracker - Token.png` |
+| R7 Gift Mimic token, master frame | 2026-12-12 | made: master frame, emerald gems, same mimic, checked at 128 px | `Artwork/Tokens/Earth/Gift Mimic - Token.png` |
+| R7 Gildrath, the Hoarder token, master frame | 2026-12-12 | made: master frame, emerald gems, same Gildrath, checked at 128 px | `Artwork/Tokens/Earth/Gildrath, the Hoarder - Token.png` |
+| R7 Frostbound Nymph token, master frame | 2026-12-12 | made: master frame, cyan gems, same nymph, checked at 128 px | `Artwork/Tokens/Water/Frostbound Nymph - Token.png` |
+| R7 Frozen Heart Elemental token, master frame | 2026-12-12 | made: master frame, cyan gems, same elemental, checked at 128 px | `Artwork/Tokens/Water/Frozen Heart Elemental - Token.png` |
+| R7 Ice Revenant token, master frame | 2026-12-12 | made: master frame, cyan gems, same revenant, checked at 128 px (one failed generation retried) | `Artwork/Tokens/Water/Ice Revenant - Token.png` |
+| Solstice portrait card (owner item) | 2026-12-12 | made once and checked against the token and the Sanctum read-aloud | `Artwork/Solstice.png` |
+| R7 Crysalith, the Heartless token, master frame | 2026-12-12 | made: master frame, cyan gems, same Crysalith, checked at 128 px | `Artwork/Tokens/Water/Crysalith, the Heartless - Token.png` |
+| R8 Astravex, the Hope Eater card, original fallen celestial | 2026-12-12 | made: visible face, cracked celestial armour, broken star wings; no hood or spiked crown | `Artwork/Monsters/Astravex, the Hope Eater.png` |
+| R8 Fallen Star Sentinel card | 2026-12-12 | not requested: kept (visored knight, no shared silhouette; decision 2026-12-12) | `Artwork/Monsters/Fallen Star Sentinel.png` |
+| R8 Astravex, the Hope Eater token | 2026-12-12 | made: matches the new card, master frame, violet gems, checked at 128 px | `Artwork/Tokens/Spirit/Astravex, the Hope Eater - Token.png` |
+| R11 House concept, corrupted variant | 2026-12-12 | made: same place and viewpoint, black-red hearth, scorched floors; the original stays as the restored look | `Artwork/House concept corrupted.png` |
+| R12 Cursed Santa token, hat and dark Heart of Hatred | 2026-12-12 | made: Santa hat, dark cracked Heart of Hatred, same master frame, checked at 128 px | `Artwork/Tokens/Characters/Cursed Santa - Token.png` |
+| R12 Morvanna token, crown of branches and black ice | 2026-12-12 | made: dark branch and black-ice crown, no gold, master frame, checked at 128 px | `Artwork/Tokens/Characters/Morvanna - Token.png` |
+| R14 Weeping Harpy token, avian silhouette | 2026-12-12 | made: hooked talons, layered feathers, hunched stance; distinct from Vaeloria at 128 px | `Artwork/Tokens/Air/Weeping Harpy - Token.png` |
+| R16 Cursed Santa card, The Forsaken Claus leads the name plate | 2026-12-12 | made: only the name plate changed | `Artwork/Cursed Santa.png` |
+| R16 Boss comparison, The Forsaken Claus leads the name plate | 2026-12-12 | made: only the left plate changed | `Artwork/Boss comparison.png` |

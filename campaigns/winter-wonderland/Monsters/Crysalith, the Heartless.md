@@ -8,7 +8,7 @@ status: established (owner-approved 2026-12-10)
 ---
 # Crysalith, the Heartless
 
-![[Crysalith, the Heartless.png|400]]
+![[Crysalith, the Heartless.png|400]] ![[Crysalith, the Heartless - Token.png|160]]
 
 Elemental guardian of the Water district. Original title: **Crysalith, the Heart of Winter** ([[The Chronicles of the First Winter]]). District: [[Starlit Reindeer Barn]]. Original virtue: Love. Corruption: Hatred. Relic: [[Heart of Love]] (manuscript [[The Chronicles of the Sacred Heart]]). Bestiary: [[Creatures of the Frozen Depths]]. Powers and legendary actions: [[Crysalith, the Heartless - Powers]]. Threat: extreme. Built to the guardian standard of [[Astravex, the Hope Eater]], [[Vaeloria, the Silent Song]], [[Ignarok, the Black Hearth]] and [[Gildrath, the Hoarder]], with her own restoration objective (decisions M523–M566; the five-guardian review is M567–M568). See also [[Monster Roster]] and [[Water Creature Scaling]].
 

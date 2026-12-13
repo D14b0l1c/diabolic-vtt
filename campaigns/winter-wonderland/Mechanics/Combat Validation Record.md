@@ -596,3 +596,153 @@ Party state on reaching Morvanna (mean share of the party's hit point maximum an
 - F017 is revised: difficulty is uneven across party size, level, recovery and optional content, and single fights are often too light for a rested higher-level party. Global HP, AC, damage or creature-count increases are not justified; any later change is targeted (M897, after M900–M902).
 - Three-hero parties are a supported baseline; required progression, restoration routes, recovery and counters must stay practical for them.
 - Still required (M900): adaptive recovery under the rules (rest when depleted, legal retreat without resetting fights, one long rest per 24 hours of tracked time), the Focused, Standard and Completionist routes, confidence intervals, full checkpoints and the four outcomes; F019 regression. M901 closes the tactical abstractions and M902 the remaining M752 checks.
+
+## Adaptive recovery (M900, Calculated)
+
+Status: Calculated, supplemental validation required (owner-approved planning recommendation 2026-12-12). The rules-aligned recovery baseline asked for in M896; the rest thresholds and withdrawal trigger are harness policies, not campaign rules. One persistent party per campaign at the M882 milestone levels, combined policy at every guardian and boss, standard creature targeting (active threats first) and the rescue policy (stabilize with DC 10 Wisdom (Medicine), put out ember marks). Six presets × Focused, Standard and Completionist routes × three to five heroes × 300 seeded campaigns: 16,200 campaigns, none unresolved.
+
+**Recovery under [[Rest, Death and Defeat]].** Time is tracked: each fight or room 1 hour, each guardian 1 hour, travel between districts 2 hours, a short rest 1 hour, a long rest 8 hours and at most one long rest per 24 hours. After a won fight the area is secure: a long rest if the party is below half its hit points or a third of its spell slots and 24 hours have passed, otherwise a short rest below 70% hit points; before a guardian or boss the thresholds are 75% hit points and 60% of slots for a long rest and 85% for a short rest. The party long-rests in the Sanctum before the final summoning, waiting out the 24 hours if needed.
+
+**Retreat with persistence.** At the end of a round the party withdraws if half or more of it is down or its hit points are under 25% while the enemies keep more than 20% of theirs, unless every conscious hero is grappled or restrained. Each adjacent enemy gets its opportunity attack; downed heroes are carried out and stabilized between death saving throws. The party rests (waiting for the long rest if needed) and re-enters the same encounter: monster hit points, deaths, spent signatures, objectives and Legendary Resistance persist. After three withdrawals the party fights it out.
+
+**Deaths and replacements.** A dead hero stays dead; a replacement of the same class joins at the party's level with fresh resources at the next district, the palace or the final summoning, never mid-encounter. Total party defeat is every hero down or dead at once (counted as defeat without resolving later death saves).
+
+Outcomes (300 campaigns each; total party defeat was 0 in every group, Wilson 95% upper bound 1.3%):
+
+| Route | Heroes | Preset 1 | Preset 3 | Preset 5 | Preset 6 | Preset 10 | Preset 13 |
+|---|---|---|---|---|---|---|---|
+| Focused | 3 | 99.7% (1 with a death) | 99.7% (1 with a death) | 100.0% | 100.0% | 100.0% | 100.0% |
+| Focused | 4 | 99.3% (2 with a death) | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% |
+| Focused | 5 | 100.0% | 99.7% (1 with a death) | 99.7% (1 with a death) | 100.0% | 100.0% | 100.0% |
+| Standard | 3 | 99.7% (1 with a death) | 98.0% (6 with a death) | 100.0% | 100.0% | 100.0% | 100.0% |
+| Standard | 4 | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% |
+| Standard | 5 | 100.0% | 99.0% (3 with a death) | 99.7% (1 with a death) | 100.0% | 100.0% | 100.0% |
+| Completionist | 3 | 99.0% (3 with a death) | 98.7% (4 with a death) | 100.0% | 99.7% (1 with a death) | 99.7% (1 with a death) | 100.0% |
+| Completionist | 4 | 98.3% (5 with a death) | 99.7% (1 with a death) | 99.3% (2 with a death) | 100.0% | 100.0% | 100.0% |
+| Completionist | 5 | 98.3% (5 with a death) | 99.7% (1 with a death) | 99.3% (2 with a death) | 100.0% | 99.7% (1 with a death) | 100.0% |
+
+Cells: campaigns completed with no hero death; in brackets, campaigns completed after a death (one without a replacement, the rest with one).
+
+| Measure | Focused | Standard | Completionist |
+|---|---|---|---|
+| Elapsed time, hours | 26–36 | 51–66 | 76–84 |
+| Short rests | 1.4–2.8 | 1.4–5.8 | 3.1–8.5 |
+| Long rests | 1.0–1.5 | 2.2–3.0 | 3.0–3.7 |
+| Hours waited for a long rest | 0.1–5.4 | 1.9–10.1 | 3.2–9.3 |
+| Campaigns with a withdrawal | 0% | 0.0–0.7% | 0.0–4.0% |
+| Mean rounds per fight | 3.3–5.0 | 2.3–4.0 | 2.4–3.8 |
+| Guardian and boss wins by restoration | 0.00–0.65 | 0.00–0.72 | 0.00–0.76 |
+
+Party state at the checkpoints (group means, range across presets and party sizes; lowest single campaign in brackets):
+
+| Checkpoint | Route | Hit points | Hit Dice | Class resources | 1st-level slots |
+|---|---|---|---|---|---|
+| Before Astravex | Focused | 100–100% (100%) | 100–100% | 100–100% | 100–100% |
+| Before Astravex | Standard | 92–100% (80%) | 84–100% | 58–100% | 74–100% |
+| Before Astravex | Completionist | 90–100% (75%) | 73–100% | 66–100% | 78–100% |
+| Before Crysalith | Focused | 88–92% (76%) | 73–94% | 76–96% | 61–98% |
+| Before Crysalith | Standard | 88–98% (53%) | 66–96% | 70–100% | 68–100% |
+| Before Crysalith | Completionist | 87–97% (55%) | 63–90% | 88–99% | 63–100% |
+| Before Morvanna | Focused | 88–92% (62%) | 69–89% | 82–95% | 61–98% |
+| Before Morvanna | Standard | 89–95% (67%) | 71–97% | 72–94% | 62–100% |
+| Before Morvanna | Completionist | 87–96% (69%) | 67–89% | 79–91% | 72–100% |
+| Before Claus | Focused | 100–100% (100%) | 93–100% | 100–100% | 100–100% |
+| Before Claus | Standard | 100–100% (100%) | 90–100% | 100–100% | 100–100% |
+| Before Claus | Completionist | 100–100% (100%) | 86–99% | 100–100% | 100–100% |
+
+### Summary
+
+- Under the recovery rules the campaign is survivable for every preset, route and party size: no total party defeat in 16,200 campaigns, and 98.0–100% complete with no hero death. 43 campaigns lost a hero (47 deaths: 36 failed death saving throws, 9 hits at 0 hit points, 2 ember marks at 0; none at level 1, no massive-damage death); 42 continued with a replacement and finished.
+- Parties meet every guardian and boss close to full strength (80–100% of hit points at initiative); withdrawals are rare (34 in all, at most 4% of campaigns in a group) and the 5 boss re-entries all succeeded.
+- Read with M896: the hard cases there came from declining to rest. Under rules-aligned recovery the pressure that remains is per-fight, not cumulative, which supports F017's revised scope.
+- F019 regression: with placement as written (no level 1 party meets a combined high-threat fight, the Hall of Sacred Relics or the Restricted Archives; the first milestone comes before the first guardian), rescue and active-threat targeting, there were no level 1 deaths.
+- Not modeled by this harness: relic charges, manuscript benefits and individual manuscript use, later death saving throws when the whole party is down at once (no such case occurred), and rooms that aren't safe to rest in; the three-withdrawal cap is a simulation limit only. M903 covers them.
+
+## The Claus burst checks (M902, Calculated)
+
+Status: Calculated, development-only; accepted and M752 closed with no change (owner-approved planning recommendation 2026-12-12). No mechanical changes. The Forsaken Claus fights 3, 4 and 5 heroes at levels 5, 11, 17, 18, 19 and 20, focusing the lowest-AC hero, combat only, 1,000 seeded fights per row (90 rows, 90,000 fights). Each row records defeat, any hero death, any hero dropped to 0 HP, the 99th-percentile and largest single-round damage one hero took from monsters, and how much of the worst 1% of rounds came from critical hits. Variants: baseline; Earth suppressed (Earth-empowered Chain Strike off, AC −1 and force resistance off until the end of his first turn); Earth purified; Earth and Fire purified; heroes entering at half HP.
+
+Three heroes, by level (defeat / any death / any drop / 99th-percentile burst / largest burst):
+
+| Variant | L5 | L11 | L17 | L18 | L19 | L20 |
+|---|---|---|---|---|---|---|
+| Baseline | 0.0% / 0.6% / 30% / 34 / 42 | 0.0% / 0.0% / 2% / 46 / 57 | 0.0% / 0.6% / 45% / 89 / 125 | 0.0% / 0.4% / 48% / 89 / 107 | 0.0% / 0.3% / 43% / 89 / 118 | 0.0% / 0.0% / 24% / 88 / 98 |
+| Earth suppressed (first turn) | 0.0% / 0.6% / 30% / 31 / 42 | 0.0% / 0.0% / 2% / 44 / 57 | 0.0% / 0.3% / 45% / 88 / 125 | 0.0% / 0.1% / 48% / 88 / 107 | 0.0% / 0.2% / 42% / 88 / 97 | 0.0% / 0.0% / 24% / 87 / 97 |
+| Earth purified | 0.0% / 0.0% / 5% / 26 / 30 | 0.0% / 0.0% / 0% / 36 / 46 | 0.0% / 0.0% / 0% / 60 / 71 | 0.0% / 0.0% / 0% / 61 / 68 | 0.0% / 0.0% / 0% / 61 / 81 | 0.0% / 0.0% / 0% / 60 / 98 |
+| Earth and Fire purified | 0.0% / 0.0% / 2% / 25 / 34 | 0.0% / 0.0% / 0% / 33 / 40 | 0.0% / 0.0% / 0% / 56 / 63 | 0.0% / 0.0% / 0% / 56 / 63 | 0.0% / 0.0% / 0% / 58 / 72 | 0.0% / 0.0% / 0% / 57 / 72 |
+| Heroes at half HP | 0.0% / 0.7% / 64% / 30 / 42 | 0.0% / 0.3% / 26% / 44 / 54 | 0.0% / 1.4% / 91% / 86 / 128 | 0.1% / 1.3% / 92% / 89 / 128 | 0.0% / 0.7% / 90% / 84 / 108 | 0.0% / 0.9% / 80% / 90 / 108 |
+
+Chance any hero drops to 0 HP, baseline, at levels 17–20 (three / four / five heroes):
+
+| Level | 3 heroes | 4 heroes | 5 heroes |
+|---|---|---|---|
+| 17 | 45% | 2% | 1% |
+| 18 | 48% | 2% | 1% |
+| 19 | 43% | 12% | 2% |
+| 20 | 24% | 8% | 1% |
+
+Summary:
+
+- No party defeat in any baseline, suppressed or purified row (0 of 72,000 fights). With heroes at half HP, 3 defeats in 18,000 fights (two in four-hero fights at level 5, one in a three-hero fight at level 18; worst row 0.2%).
+- No massive-damage deaths in any row. Hero deaths are rare: at most 0.6% of fights at full HP and 2.7% at half HP (four heroes, level 5).
+- The single-round burst on one hero tops out at a 99th percentile of 89 and a maximum of 125 at full HP (three heroes, level 17). Purifying Earth cuts the 99th percentile at 17–20 from 77–89 to 48–61 and removes almost every drop; Earth and Fire together cut it to 50–58.
+- Critical hits are 8–20% of all monster damage, but they are in almost every one of the worst 1% of rounds (40–100% of those rounds include a crit, and crits supply 16–77% of their damage). The worst bursts are crit-driven, not a flat damage excess.
+- Earth suppression changes little, because it lasts only until the end of his first turn: the 99th percentile drops by at most 5 points.
+- Pressure concentrates on three-hero parties at 17–19 (a drop in 43–48% of fights) and falls to 1–12% with four heroes and 1–2% with five.
+- Conclusion: the revised Earth-empowered Chain Strike keeps real pressure on a vulnerable hero without lethal spikes at full HP; entering the fight at half HP is the real risk (a drop in up to 92% of three-hero fights). Recommendation for M752: no change; the DM Guide's advice to rest before the Claus covers it. The decision goes to the planning discussion.
+
+## Recovery sensitivity (M903, Calculated)
+
+Status: Calculated, supplemental validation, development-only (owner-approved planning recommendation 2026-12-12). No mechanical changes. The M900 adaptive-recovery campaign rerun with different recovery policies, 300 seeded campaigns per row, 36 rows (10,800 campaigns): starting levels 1 (Beginner), 6 (complete boss package) and 13 (Epic); Standard and Completionist routes; three and five heroes.
+
+- Cautious: long rest when HP < 65% or spell slots < 50% (90% / 75% before a boss), short rest below 80% (90%), withdraw when a third of the party is down or HP < 40%.
+- Resource-conserving: long rest when HP < 35% or slots < 20% (60% / 40% before a boss), short rest below 55% (70%), withdraw only when two thirds are down or HP < 12%.
+- Unsafe rooms: the M900 policy, but half of all between-fight rests first need a one-hour walk back to a verified safe place.
+
+| Policy | Start | Route | Heroes | No hero death | Completed after a replacement | Total party defeat (95% CI) | All heroes down, one still alive |
+|---|---|---|---|---|---|---|---|
+| Cautious | 1 | Standard | 3 | 299 | 0 | 0 (0.0%–1.3%) | 0 |
+| Resource-conserving | 1 | Standard | 3 | 291 | 6 | 2 (0.2%–2.4%) | 1 |
+| Cautious | 1 | Standard | 5 | 300 | 0 | 0 (0.0%–1.3%) | 0 |
+| Resource-conserving | 1 | Standard | 5 | 298 | 2 | 0 (0.0%–1.3%) | 0 |
+| Cautious | 1 | Completionist | 3 | 300 | 0 | 0 (0.0%–1.3%) | 0 |
+| Resource-conserving | 1 | Completionist | 3 | 263 | 13 | 24 (5.4%–11.6%) | 12 |
+| Cautious | 1 | Completionist | 5 | 296 | 4 | 0 (0.0%–1.3%) | 0 |
+| Resource-conserving | 1 | Completionist | 5 | 292 | 8 | 0 (0.0%–1.3%) | 0 |
+| Cautious | 6 | Standard | 3 | 300 | 0 | 0 (0.0%–1.3%) | 0 |
+| Resource-conserving | 6 | Standard | 3 | 300 | 0 | 0 (0.0%–1.3%) | 0 |
+| Cautious | 6 | Standard | 5 | 300 | 0 | 0 (0.0%–1.3%) | 0 |
+| Resource-conserving | 6 | Standard | 5 | 299 | 1 | 0 (0.0%–1.3%) | 0 |
+| Cautious | 6 | Completionist | 3 | 300 | 0 | 0 (0.0%–1.3%) | 0 |
+| Resource-conserving | 6 | Completionist | 3 | 292 | 8 | 0 (0.0%–1.3%) | 0 |
+| Cautious | 6 | Completionist | 5 | 300 | 0 | 0 (0.0%–1.3%) | 0 |
+| Resource-conserving | 6 | Completionist | 5 | 296 | 4 | 0 (0.0%–1.3%) | 0 |
+| Cautious | 13 | Standard | 3 | 300 | 0 | 0 (0.0%–1.3%) | 0 |
+| Resource-conserving | 13 | Standard | 3 | 300 | 0 | 0 (0.0%–1.3%) | 0 |
+| Cautious | 13 | Standard | 5 | 299 | 1 | 0 (0.0%–1.3%) | 0 |
+| Resource-conserving | 13 | Standard | 5 | 299 | 1 | 0 (0.0%–1.3%) | 0 |
+| Cautious | 13 | Completionist | 3 | 300 | 0 | 0 (0.0%–1.3%) | 0 |
+| Resource-conserving | 13 | Completionist | 3 | 298 | 2 | 0 (0.0%–1.3%) | 0 |
+| Cautious | 13 | Completionist | 5 | 300 | 0 | 0 (0.0%–1.3%) | 0 |
+| Resource-conserving | 13 | Completionist | 5 | 296 | 4 | 0 (0.0%–1.3%) | 0 |
+| Unsafe rooms (half of rests need a 1 h walk back) | 1 | Standard | 3 | 299 | 0 | 0 (0.0%–1.3%) | 0 |
+| Unsafe rooms (half of rests need a 1 h walk back) | 1 | Standard | 5 | 300 | 0 | 0 (0.0%–1.3%) | 0 |
+| Unsafe rooms (half of rests need a 1 h walk back) | 1 | Completionist | 3 | 295 | 5 | 0 (0.0%–1.3%) | 0 |
+| Unsafe rooms (half of rests need a 1 h walk back) | 1 | Completionist | 5 | 296 | 4 | 0 (0.0%–1.3%) | 0 |
+| Unsafe rooms (half of rests need a 1 h walk back) | 6 | Standard | 3 | 300 | 0 | 0 (0.0%–1.3%) | 0 |
+| Unsafe rooms (half of rests need a 1 h walk back) | 6 | Standard | 5 | 300 | 0 | 0 (0.0%–1.3%) | 0 |
+| Unsafe rooms (half of rests need a 1 h walk back) | 6 | Completionist | 3 | 300 | 0 | 0 (0.0%–1.3%) | 0 |
+| Unsafe rooms (half of rests need a 1 h walk back) | 6 | Completionist | 5 | 300 | 0 | 0 (0.0%–1.3%) | 0 |
+| Unsafe rooms (half of rests need a 1 h walk back) | 13 | Standard | 3 | 300 | 0 | 0 (0.0%–1.3%) | 0 |
+| Unsafe rooms (half of rests need a 1 h walk back) | 13 | Standard | 5 | 300 | 0 | 0 (0.0%–1.3%) | 0 |
+| Unsafe rooms (half of rests need a 1 h walk back) | 13 | Completionist | 3 | 300 | 0 | 0 (0.0%–1.3%) | 0 |
+| Unsafe rooms (half of rests need a 1 h walk back) | 13 | Completionist | 5 | 300 | 0 | 0 (0.0%–1.3%) | 0 |
+
+Summary:
+
+- 26 total party defeats in 10,800 campaigns, all in the resource-conserving policy at starting level 1: 24 of 300 (8.0%) for three heroes on the Completionist route and 2 of 300 for three heroes on Standard. Every cautious and unsafe-rooms row had none.
+- Half of the resource-conserving level 1 defeats (12 of 24) were fights where every hero was down but one was still making death saves, so the party lost on death saves rather than on damage alone.
+- From starting level 6 up, no policy produced a total party defeat; the resource-conserving policy only adds replacements (0–8 per 300).
+- Walking back to a safe place (about 2,700 walks per 300 Standard campaigns and 4,500 per 300 Completionist) changed nothing measurable: the time cost fits inside the one-long-rest-per-24-hours rule.
+- Conclusion: the recovery rules are robust for sensible play. The real risk is a small party at level 1 that pushes on at low HP through the Completionist route; the DM Guide's level 1 advice (rest early, take short rests, withdraw when half the party is down) covers it. No mechanical change is recommended; the decision goes to the planning discussion.
+- Not modeled here (M901 or later): relic charges, individual manuscript benefits, carrying a downed hero during a withdrawal beyond the M900 stabilization rule, and the three-withdrawal cap, which stays a documented simulation limit.

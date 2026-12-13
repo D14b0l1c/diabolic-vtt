@@ -4,6 +4,6 @@ type: location-resource
 ---
 # Solstice
 
-![[Solstice - Token.png|100]]
+![[Solstice.png|400]] ![[Solstice - Token.png|160]]
 
 ![[Eldrivar Assistance and Trust#Solstice]]

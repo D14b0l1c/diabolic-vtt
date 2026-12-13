@@ -7,7 +7,7 @@ status: established (owner-approved 2026-12-10)
 ---
 # Ice Revenant
 
-![[Ice Revenant.png|400]]
+![[Ice Revenant.png|400]] ![[Ice Revenant - Token.png|160]]
 
 Regular Water creature of the [[Starlit Reindeer Barn]]. Element: Water. Original virtue: Love. Corruption: Hatred. Guardian: [[Crysalith, the Heartless]]. Relic: [[Heart of Love]]. Bestiary: [[Creatures of the Frozen Depths]]. Powers: [[Ice Revenant - Powers]]. Baseline: [[Water Creature Scaling]]. Combat role: armored frontline and marked-target pursuit (decisions M483–M517; the district-wide review is M518–M522). Where the [[Frostbound Nymph]] separates companions emotionally and the [[Frozen Heart Elemental]] physically, the Revenant follows a hero who tries to withdraw alone, and a companion standing beside that hero breaks its fixation.
 

@@ -4,7 +4,7 @@ type: location-resource
 ---
 # Frostbound Nymph
 
-![[Frostbound Nymph.png|220]]
+![[Frostbound Nymph.png|220]] ![[Frostbound Nymph - Token.png|100]]
 
 ![[Frostbound Nymph]]
 

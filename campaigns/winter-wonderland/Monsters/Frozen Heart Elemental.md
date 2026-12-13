@@ -7,7 +7,7 @@ status: established (owner-approved 2026-12-10)
 ---
 # Frozen Heart Elemental
 
-![[Frozen Heart Elemental.png|400]]
+![[Frozen Heart Elemental.png|400]] ![[Frozen Heart Elemental - Token.png|160]]
 
 Regular Water creature of the [[Starlit Reindeer Barn]]. Element: Water. Original virtue: Love. Corruption: Hatred. Guardian: [[Crysalith, the Heartless]]. Relic: [[Heart of Love]]. Bestiary: [[Creatures of the Frozen Depths]]. Powers: [[Frozen Heart Elemental - Powers]]. Baseline: [[Water Creature Scaling]]. Combat role: area cold damage, slowing and temporary frozen terrain (decisions M450–M482). Where the [[Frostbound Nymph]] separates companions emotionally, the Elemental separates them physically: its ice makes it harder to reach and protect a friend, but never stops movement for good or requires the Fire district.
 
