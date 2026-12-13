@@ -125,11 +125,11 @@ Every location gets its own name, battle map, environmental traits, and unique e
 | Five corrupted weapons | Second design set selected |
 | 20 district monsters | Done: 20 individual 1024 × 1024 monster cards with name plates in `Artwork/Monsters/`, each embedded in its monster note; the five element concept sheets stay in `Artwork/Monster concepts/` as reference (checked 2026-12-12) |
 | Village overview map | Concept generated |
-| Individual battle maps | Concepts generated; need true overhead views; barn and Sanctum need regenerating |
+| Individual battle maps | Concepts generated; need true overhead views; Sanctum overhead map made (A07, 2026-12-12); barn concept regenerated (A08), its overhead map still needed |
 | Library interior layout | Concept sketch |
 | 30 book covers | 7 of 30 made (1024 × 1536 portrait, in `Artwork/Manuscript covers/`, embedded in each manuscript note and the Gallery); the rest follow in Library Catalog order |
 | Campaign cover | Village overview alternate, approved as the campaign's cover in the main README; regenerated 2026-12-12 as an unlabeled night aerial that follows the labeled map (R1) |
-| Cinematic illustrations | Pending |
+| Cinematic illustrations | A01–A13 made 2026-12-12 in `Artwork/Scenes/` (Gallery: Scenes, and Scenes (DM only until revealed)); the remaining CIN candidates are undecided |
 | Tokens (24) | Standard established 2026-12-10 (see Token standard); 24 of 24 made (2026-12-12) |
 
 ## Art review decisions (2026-12-12)

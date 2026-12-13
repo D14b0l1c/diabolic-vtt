@@ -185,17 +185,17 @@ Owner-approved planning recommendation 2026-12-12: the complete, ordered list of
 | 09 | M898 / M850 mechanical freeze and Monsters closure (with F011 closure) | Blocked | Owner |
 | 10 | Independent artwork review findings and corrections (regenerate only assets with a specific finding) | Decided (R1–R16 in [[Art Direction]]); text fixes and all image corrections R1–R16 done 2026-12-12; awaiting the reviewer's recheck | Owner |
 | 11 | CV01–CV25 campaign-wide consistency validation | Pending | Group closure (owner) |
-| 12 | Final cinematic illustration inventory (21 candidate scenes CIN-01 to CIN-21, reconciled with the Gallery and the review first) | First 13 decided (A01–A13 in [[Art Direction]]); rest undecided | Owner |
+| 12 | Final cinematic illustration inventory (21 candidate scenes CIN-01 to CIN-21, reconciled with the Gallery and the review first) | First 13 decided (A01–A13 in [[Art Direction]]) and made 2026-12-12 (`Artwork/Scenes/`, A10 in `Artwork/Tokens/Characters/`); rest undecided | Owner |
 | 13 | Remaining cinematic illustrations | Pending | Individual acceptance |
-| 14 | Optional art decision: uncorrupted Nicholas portrait and generic elf token | Pending | Owner |
+| 14 | Optional art decision: uncorrupted Nicholas portrait and generic elf token | Restored Nicholas token made (A10, 2026-12-12); portrait and elf token pending | Owner |
 | 15 | Shared map standard and specifications | Pending | Owner |
-| 16 | Sanctum of the First Star overhead map (regenerate) | Regeneration required | Owner |
+| 16 | Sanctum of the First Star overhead map (regenerate) | Regenerated 2026-12-12 (A07: top-down, roofless, no baked grid); Map Builder setup pending | Owner |
 | 17 | Village overview | Concept only | Owner |
 | 18 | Library interior and battle maps (keep the established L78–L91 floor plan and 153 × 91 grid) | Concept and established floor plan | Owner |
 | 19 | Hall of Silent Bells maps | Concept only | Owner |
 | 20 | House of the Hearth maps | Concept only | Owner |
 | 21 | Grand Workshop maps | Concept only | Owner |
-| 22 | Starlit Reindeer Barn maps (regenerate) | Regeneration required | Owner |
+| 22 | Starlit Reindeer Barn maps (regenerate) | Concept regenerated 2026-12-12 (A08); top-down map pending | Owner |
 | 23 | Underground passage and Crown of Eternal Frost maps | Pending | Owner |
 | 24 | Final encounter map states | Pending | Owner |
 | 25 | Environmental markers and overlays inventory | Pending | Owner |
