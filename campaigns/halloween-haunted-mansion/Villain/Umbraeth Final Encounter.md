@@ -60,7 +60,7 @@ Thresholds trigger only once even if he heals above them. If one hit crosses two
 
 ## Dawn deadline (approved)
 
-Dawn is fixed at 6:00 AM mansion time. Twelve final combat rounds are available from midnight; the mansion consumes 30 minutes at the end of each completed final round, even though combat movement and spell durations use ordinary 2014 rounds. Victory during round 12, before its end-of-round clock advance, succeeds. If the boss is undefeated when that advance reaches 6:00 AM, trapped-souls ending. No real-world timer or waiting for players. Disclose the twelve-round deadline before initiative. Track it manually; runtime implementation and numerical balance remain untested.
+Dawn is fixed at 6:00 AM mansion time. Twelve final combat rounds are available from midnight; the mansion consumes 30 minutes at the end of each completed final round, even though combat movement and spell durations use ordinary 2014 rounds. Victory during round 12, before its end-of-round clock advance, succeeds. If the boss is undefeated when that advance reaches 6:00 AM, trapped-souls ending. No real-world timer or waiting for players. Disclose the twelve-round deadline before initiative. The VTT runs this countdown when the summoning room's initiative advances to a new round; for a manual fight, step the countdown once per completed unresolved round. Do not also advance it manually when initiative already advanced it. Numerical balance and a full continuous multiplayer playtest remain separate release checks.
 
 ## Tactical reference
 
