@@ -120,7 +120,7 @@ Every location gets its own name, battle map, environmental traits, and unique e
 | Cursed Santa | Name-plate card ("Cursed Santa / The Forsaken Claus") replaced 2026-12-10 by a new card generated in campaign planning in reply to the owner's own prompt; round token TOK-001 is the master token frame |
 | Five sacred relics | Second design set selected |
 | Five corrupted weapons | Second design set selected |
-| 20 district monsters | Concept sheets generated (5 sheets); individual crops/art needed |
+| 20 district monsters | Done: 20 individual 1024 × 1024 monster cards with name plates in `Artwork/Monsters/`, each embedded in its monster note; the five element concept sheets stay in `Artwork/Monster concepts/` as reference (checked 2026-12-12) |
 | Village overview map | Concept generated |
 | Individual battle maps | Concepts generated; need true overhead views; barn and Sanctum need regenerating |
 | Library interior layout | Concept sketch |
