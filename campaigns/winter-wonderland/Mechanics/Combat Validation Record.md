@@ -1042,3 +1042,60 @@ Two cases change while the table's assumptions stay the same:
 7. **F017 is unaffected** and stays open pending M901a. F009 stays open until the rewards are playtested.
 
 **M897 part 2 follow-up (2026-12-12, owner-approved planning recommendation).** Re-run findings 1–3 decided: (1) manuscript damage reductions now use the standard 2014 order, the reduction first and then resistance or vulnerability, in all five feats (correcting the earlier 'after resistance' wording); (2) resistance from a knowledge spell isn't a damage reduction for the non-stacking rule and combines with one eligible reduction, while several resistances to one damage type never stack ([[Knowledge Rewards and Balancing]] › Stacking between manuscripts); (3) [[Guardian of the Unbroken Spirit]]: a failed check expends the use and the effect remains; a non-spell effect without a save DC uses DC 10 + the originating creature's proficiency bonus, or DC 15 if no creature can be identified. Effect on the re-run: reductions are smaller against resisted damage (a 28-point hit on a resisting target now leaves 9 rather than 4), so the damage-reduction cells can only move down; no cell rated Strong moves up and no cell becomes Over. Findings 4–7 of the re-run stay open for playtest (F009) and M901a (F017).
+
+### Damage-reduction cells under the 2014 order (2026-12-12)
+
+Status: Calculated, analytic re-run of the five damage-reduction feats against their current text (owner-approved planning recommendation 2026-12-12). Same method, yardstick (one feat ≈ 20 / 40 / 60 / 65 points at levels 1 / 5 / 11 / 17), heroes and rating scale as above; the manuscript is prepared and the hero still receives the permanent rewards.
+
+**Current rules checked.** [[Primordial Attunement]] (Shelter of the Primordial Winter), [[Frostbound Keeper]] (Enduring Winter), [[Master of Five Currents]] (Harmonic Intercession), [[Keeper of the Eternal Hearth]] (Shelter from the Storm) and [[Sentinel of the Black Star]] (Black Star Aegis) each subtract their reduction first and then apply resistance or vulnerability, never below 0, once per long rest by reaction. Only one manuscript, relic or blessing reduction applies to one damage instance. Resistance from a knowledge spell (*absorb elements*, *protection from energy*) is not a reduction, so it still combines with one reduction, and several resistances to one type never stack ([[Knowledge Rewards and Balancing]] › Stacking between manuscripts).
+
+**Assumptions.**
+
+- **Hit sizes.** One level-appropriate damage instance of the eligible type: **10 / 28 / 45 / 60** at levels 1 / 5 / 11 / 17. These follow the 2014 guide's damage per round for CR 1/2–1, 4–5, 8–11 and 13–17 creatures (6–14, 27–38, 51–74, 93–110), taken as one area effect or about half a round's damage. The 28 and 45 figures are the examples already used in Findings 1 above. Psychic hits are assumed to be the same size.
+- **Reductions (average).** Shelter 1d6–4d6 + PB = 5.5 / 10 / 14.5 / 20; Enduring Winter PB + Con ≈ 4 / 5 / 7 / 9 (self, cold only); Intercession 2d6 + PB = 9 / 10 / 11 / 13; Shelter from the Storm 1d8 + PB = 6.5 / 7.5 / 8.5 / 10.5 (fire or cold); Aegis 2d6–5d6 + PB = 9 / 13.5 / 18 / 23.5 (psychic only).
+- **Prevented.** Against a non-resisting target, the expected reduction capped by the hit. Against a resisting target, the halved hit minus the halved remainder (rounded down), which is about half the reduction. One use per long rest, so the per-long-rest figure equals the per-use figure for each hero; the prepared spells are unchanged and are valued as above.
+- **Martial and caster** receive the same reduction (none of the five uses the knowledge modifier), so both columns move together; only the spell value differs.
+
+| Feat | Level | Martial old→new | Caster old→new | Prevented per use non-resisting / resisting |
+|---|---|---|---|---|
+| [[Primordial Attunement]] | 1 | B → B | B → B | 5.5 / 3 (0.28 / 0.15 feat) |
+| [[Primordial Attunement]] | 5 | B → B | B → B | 10 / 5 (0.25 / 0.13) |
+| [[Primordial Attunement]] | 11 | B → B | B → B | 14.5 / 7 (0.24 / 0.12) |
+| [[Primordial Attunement]] | 17 | B → B | B → B | 20 / 10 (0.31 / 0.16) |
+| [[Frostbound Keeper]] | 1 | B → B | B → B | 4 / 2 (0.20 / 0.10) |
+| [[Frostbound Keeper]] | 5 | B → B | B → B | 5 / 3 (0.13 / 0.08) |
+| [[Frostbound Keeper]] | 11 | B → B | B → B | 7 / 3 (0.12 / 0.05) |
+| [[Frostbound Keeper]] | 17 | B → B | B → B | 9 / 5 (0.14 / 0.08) |
+| [[Master of Five Currents]] | 1 | B → B | B → B | 8.5 / 4.5 (0.42 / 0.22; a 10-point hit caps the 2d6 + 2) |
+| [[Master of Five Currents]] | 5 | S → S | S → S | 10 / 5 (0.25 / 0.13) |
+| [[Master of Five Currents]] | 11 | B → B | B → B | 11 / 5 (0.18 / 0.09) |
+| [[Master of Five Currents]] | 17 | B → B | B → B | 13 / 7 (0.20 / 0.10) |
+| [[Keeper of the Eternal Hearth]] | 1 | B → B | B → B | 6.5 / 3.5 (0.33 / 0.18) |
+| [[Keeper of the Eternal Hearth]] | 5 | B → B | B → B | 7.5 / 4 (0.19 / 0.10) |
+| [[Keeper of the Eternal Hearth]] | 11 | B → B | B → B | 8.5 / 4 (0.14 / 0.07) |
+| [[Keeper of the Eternal Hearth]] | 17 | B → B | B → B | 10.5 / 5.5 (0.16 / 0.08) |
+| [[Sentinel of the Black Star]] | 1 | B → B | B → B | 8.5 / 4.5 (0.42 / 0.22) |
+| [[Sentinel of the Black Star]] | 5 | B → B | B → B | 13.5 / 7 (0.34 / 0.18) |
+| [[Sentinel of the Black Star]] | 11 | S → S | B → B | 18 / 9 (0.30 / 0.15) |
+| [[Sentinel of the Black Star]] | 17 | B → B | B → B | 23.5 / 12 (0.36 / 0.18) |
+
+**Why nothing moved.** Against a non-resisting target the order makes no difference, so those figures match the original table. Against a resisting target each reduction now prevents about half its value, against its full value under the part 2 wording. No reduction was ever worth more than about 0.45 feat on its own, so the change moves each package by at most about 0.2 feat. Every cell keeps the half-feat floor of its permanent rewards, so none can fall to Under while the caps allow them, and no value went up, so none can reach Over. The two Strong cells come from spells, not reductions: *protection from energy* for a level 5 hero ([[Master of Five Currents]]; the reaction can still be spent on an unwarded ally for its full 10) and *resilient sphere* for a level 11 martial ([[Sentinel of the Black Star]]; no knowledge spell grants psychic resistance, so Aegis nearly always meets a non-resisting target).
+
+**Party-wide worst case on one hit.** Several heroes can no longer spend their reactions on the same damage instance; only the single largest eligible reduction applies.
+
+| Level | Hit | Largest single reduction | Before the one-reduction limit (all four elemental reactions) | With knowledge-spell resistance on the target |
+|---|---|---|---|---|
+| 1 | 10 | about 8.5 (Intercession) | whole hit | 10 → about 1.5 → 0 |
+| 5 | 28 | 10 (Shelter or Intercession) | whole hit (about 32 available) | 28 → 18 → 9 |
+| 11 | 45 | 14.5 (Shelter) | about 41 | 45 → 30.5 → 15 |
+| 17 | 60 | 20 (Shelter) | about 52.5 | 60 → 40 → 20 |
+
+The Finding 1 cold-hit chain at level 11 now reads 45 → 34 (Intercession) → 17 (*protection from energy*), against 45 → 22 → 11 under the part 2 wording and about 2.5 before any limit. Per long rest the party total is unchanged in kind: each hero's reaction still works once, on a different hit.
+
+**Worst combinations, updated where these feats are part of them.**
+
+- **Level 5** ([[Master of Five Currents]] + [[Primordial Attunement]]). With both reactions spent on unwarded hits (on an ally if needed), the pair still prevents about 54 per long rest: *protection from energy* 20 (on 40 warded points), *absorb elements* about 14, Shelter 10, Intercession 10. If both reactions have to land on the warded hero, they prevent 5 each, so about 44. That is about 1.1–1.35 feats from preparation, against 1.3 before. Rating **Strong**, unchanged; the narrow **Over** case comes from the permanent increases at the level 5 ceiling, not from these reductions.
+- **Level 11.** The main set ([[Guardian of the Unbroken Spirit]] + [[Sentinel of the Black Star]] + [[Guardian of the Uncharted Horizon]]) is unchanged: Aegis 18 against a non-resisting target. **Strong** (martial), **In band** (caster). The elemental alternative ([[Primordial Attunement]] + [[Master of Five Currents]] + [[Keeper of the Eternal Hearth]]) prevents about 34 on three unwarded hits (0.57 feat), or about 17 if every hit is already resisted (0.28 feat).
+- **Level 17.** The level 11 set plus [[Master of Five Currents]] adds Intercession 13 / 7. Aegis 23.5 / 12. **In band** (caster), **Strong** (martial), unchanged.
+
+**Conclusion.** All 40 cells of the five feats keep their ratings: 37 In band and 3 Strong ([[Master of Five Currents]] at level 5 for both heroes and [[Sentinel of the Black Star]] at level 11 for the martial). No cell is Over; the full table remains 234 In band, 6 Strong, 0 Under, 0 Over. With this re-run every analytic item of the manuscript reward validation is settled, so it stays **Calculated** with only playtest items open: the list under "Unresolved / needs playtest" and re-run findings 4–6 remain under F009, which stays open for playtest. F017 is separate and stays open pending M901a.
