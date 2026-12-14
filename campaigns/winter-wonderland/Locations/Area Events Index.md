@@ -255,7 +255,7 @@ The five P10 approach chambers are separate from Morvanna's throne wards; palace
 | Restore the Protective Circle | Binding Stages IV–V | Once |
 | The Future of Christmas | Final disposition and authorization | Conditional |
 
-Area 09 organizes the established final procedures; [[Final Chapters - DM Procedure]] and MON-21 stay authoritative. Conditional resolution events allow containment followed by redemption without repeat rewards.
+Area 09 organizes the established final procedures; [[Final Chapters - DM Procedure]] and [[The Forsaken Claus - Stat Block]] stay authoritative. Conditional resolution events allow containment followed by redemption without repeat rewards.
 
 ## Group status
 

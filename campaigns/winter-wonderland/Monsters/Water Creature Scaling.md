@@ -51,7 +51,6 @@ Offense is the same as [[Spirit Creature Scaling]], [[Air Creature Scaling]], [[
 
 | Statistic | Frostbound Nymph | Frozen Heart Elemental | Ice Revenant |
 |---|---|---|---|
-| ID | MON-17 | MON-18 | MON-19 |
 | Type | Medium fey | Medium elemental | Medium undead |
 | Role | Lowest durability; relationship manipulation | Highest HP; area and terrain control | Highest AC; armored pursuit |
 | HP | 9 + 4L | 14 + 5L | 12 + 5L |
@@ -110,13 +109,13 @@ Candidates, not room assignments. Individual creatures don't scale with party si
 | Combined high threat | 1N + 1E + 1R | same | 2N + 1E + 1R | 35 + 14L / same / 44 + 18L |
 | Crysalith | Guardian alone, see [[Crysalith, the Heartless]] | | | |
 
-High-threat totals (3–4 / 5 heroes): L1 49 / 62, L5 105 / 134, L10 175 / 224, L11 189 / 242, L15 245 / 314, L17 273 / 350, L20 315 / 404. Three heroes across districts: L1 Spirit 43, Air 42, Fire 48, Earth 52, Water 49; L20 290, 270, 314, 318, 315. Slightly above Fire and below Earth in raw HP; Water's difference is movement interaction, not toughness. The full Water balance review is below; [[Crysalith, the Heartless]] (MON-20, established 2026-12-10) completes the district.
+High-threat totals (3–4 / 5 heroes): L1 49 / 62, L5 105 / 134, L10 175 / 224, L11 189 / 242, L15 245 / 314, L17 273 / 350, L20 315 / 404. Three heroes across districts: L1 Spirit 43, Air 42, Fire 48, Earth 52, Water 49; L20 290, 270, 314, 318, 315. Slightly above Fire and below Earth in raw HP; Water's difference is movement interaction, not toughness. The full Water balance review is below; [[Crysalith, the Heartless]] (established 2026-12-10) completes the district.
 
 **Key risk.** Not Poisoned Affection alone but restricted approach plus reduced speed, difficult terrain and pursuit together: a hero may have movement left but no legal route that doesn't approach the paired companion, and ice can make the remaining route impractical. Maps must keep reassurance and alternative approaches reachable.
 
 ## Water district balance review
 
-Established 2026-12-10 with MON-19 (decisions M518–M522). All three regulars keep their approved baselines; no numerical increase before playtesting.
+Established 2026-12-10 with Ice Revenant (decisions M518–M522). All three regulars keep their approved baselines; no numerical increase before playtesting.
 
 | | Frostbound Nymph | Frozen Heart Elemental | Ice Revenant |
 |---|---|---|---|

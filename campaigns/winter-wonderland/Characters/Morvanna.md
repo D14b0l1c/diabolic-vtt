@@ -4,7 +4,7 @@
 
 **DM only — hidden motives and campaign secrets.**
 
-> The Christmas Witch; perceived final boss. Name, identity and backstory established (owner-approved planning recommendation 2026-12-12); artwork approved. Established stats, powers and encounter (MON-22): [[Morvanna - Stat Block]]. Later lore in [[The Chronicles of the First Winter]], [[Before the First Christmas]] and [[The Testament of the Five Virtues]] expands her as co-creator of Christmas magic.
+> The Christmas Witch; perceived final boss. Name, identity and backstory established (owner-approved planning recommendation 2026-12-12); artwork approved. Established stats, powers and encounter: [[Morvanna - Stat Block]]. Later lore in [[The Chronicles of the First Winter]], [[Before the First Christmas]] and [[The Testament of the Five Virtues]] expands her as co-creator of Christmas magic.
 
 ## Identity
 
@@ -12,7 +12,7 @@
 |---|---|
 | Name | Morvanna |
 | Title | The Mother of Winter |
-| Creature type | Fey (as MON-22) |
+| Creature type | Fey |
 | Original role | Steward of primordial winter |
 | Later role | Co-founder of Christmas |
 | Residence | [[Crown of Eternal Frost]] |

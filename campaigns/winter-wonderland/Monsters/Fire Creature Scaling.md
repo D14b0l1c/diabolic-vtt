@@ -21,7 +21,6 @@ Everything offensive is the same as [[Spirit Creature Scaling]] and [[Air Creatu
 
 | Statistic | Ember Imp | Molten Toy Soldier | Wrath Elemental |
 |---|---|---|---|
-| ID | MON-09 | MON-10 | MON-11 |
 | Role | Ignition and evasion | Armored frontline | Escalating area threat |
 | Type | Small elemental | Medium construct | Medium elemental |
 | HP | 8 + 4L | 12 + 5L | 14 + 5L |

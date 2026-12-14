@@ -178,7 +178,7 @@ Soldier: March of the Burning Guard is up to 10 feet of straight walking then on
 *Guardian encounter · Sanctum of the Eternal Hearth · Once · Required*
 **Trigger:** heroes engage Ignarok or meet his initiative conditions.
 **Read-aloud:** A towering armored figure stands before the corrupted furnace, molten light running through the cracks in his armor. He lifts a massive ceremonial maul whose burning head lights the stone around him. The guardian who once protected this home is ready to destroy anyone he sees as a threat.
-**Play:** MON-12 (M230–M266) unchanged; no regular Fire creatures by default. **Restoration of the Eternal Hearth:** objectives I–IV in any order, each an action within 5 feet and a DC 12 check (failure makes it Prepared; the next action restores it; failures cost nothing):
+**Play:** Use [[Ignarok, the Black Hearth]] (M230–M266); no regular Fire creatures by default. **Restoration of the Eternal Hearth:** objectives I–IV in any order, each an action within 5 feet and a DC 12 check (failure makes it Prepared; the next action restores it; failures cost nothing):
 
 | Objective | Check | Effect |
 |---|---|---|

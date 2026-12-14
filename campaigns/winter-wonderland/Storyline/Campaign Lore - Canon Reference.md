@@ -186,7 +186,7 @@ Studied in the primordial age; Morvanna banned their uncontrolled use once schol
 | Original banishment | Removes Nicholas from the village | The Rite of Five Realms |
 | Forsaken Curse | Corrupts Nicholas and later the united relics | The final encounter's resolution |
 | Village binding | Turns the protective architecture into a one-way prison | The Restoration of the Sacred Star |
-| Primordial Ward Network | Sustains Morvanna's hostile manifestation and defenses | MON-22 combat or ward severance |
+| Primordial Ward Network | Sustains Morvanna's hostile manifestation and defenses | Resolve Morvanna’s encounter through combat or ward severance |
 
 Linked through Morvanna's knowledge but never the same spell. Defeating her undoes none of the other three; retrieving Nicholas ends only the banishment; cleansing him doesn't release the binding.
 

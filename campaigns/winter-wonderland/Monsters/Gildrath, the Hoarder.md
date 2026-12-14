@@ -1,6 +1,6 @@
 ---
 aliases: [Gildrath]
-id: MON-16
+id: gildrath-the-hoarder
 type: monster
 element: earth
 role: guardian
@@ -230,7 +230,7 @@ No manuscript, spell, relic or wealth is required, and the Earth district can co
 
 **C, combined.** Some objectives done and he reaches 0 HP: also a full victory. Completed subsystems stay restored and the rest go dormant; finishing them afterward is story only, with no extra advancement, relic rewards or charges, treasure or defeat credit.
 
-All three resolve MON-16, complete the Earth guardian objective, allow the Gift's recovery, count toward the relic milestones, keep normal advancement and prevent reward farming. Restoring him may count as one positive trust event under [[Eldrivar Assistance and Trust]]; winning by combat doesn't lower trust, and no route is required for the best ending.
+All three resolve the encounter, complete the Earth guardian objective, allow the Gift's recovery, count toward the relic milestones, keep normal advancement and prevent reward farming. Restoring him may count as one positive trust event under [[Eldrivar Assistance and Trust]]; winning by combat doesn't lower trust, and no route is required for the best ending.
 
 **The Gift.** A golden vessel on an old pedestal, its emerald decoration lighting as the last protective seal disappears; inside, a small golden light moves gently, neither gathering nor demanding more. An inscription appears beneath it: "Abundance is not measured by what remains in your hands. It is measured by what others may achieve because you shared." Any hero can pick it up with an object interaction once he's resolved. It has 4 charges on recovery; its stages, powers (Gift of Provision, Renewal of Abundance, Blessing of Shared Fortune) and costs are unchanged (see [[Gift of Generosity]]), and defeating him unlocks no mastery stage by itself. Recovering it doesn't reverse the Earth leystone, release the pentacle binding, reveal the final corruption, complete the Rite of Five Realms, restore other guardians or restore Eldrivar beyond the relic milestone.
 
@@ -266,7 +266,7 @@ Source review, owner-approved planning recommendation 2026-12-12. No statistic o
 
 | Field | Result |
 |---|---|
-| Identity | MON-16, Large celestial, lawful evil; Earth guardian of the treasury |
+| Identity | Large celestial, lawful evil; Earth guardian of the treasury |
 | Scaling | Party-size HP (40 + 10L, 50 + 12L, 60 + 14L), AC 15 + floor(L/5), attack PB + 3 + floor(L/8), DC 10 + PB + floor(L/8); all 20 reference rows and the signature table agree; the F001 strike damage (dice + modifier + fixed force) is confirmed |
 | Defenses | Force resistance until the Treasury Reservoir; charm immunity until the Covenant of Stewardship; Strength, Wisdom and Charisma saves (Constitution not proficient); Legendary Resistance 1 (L11–16) or 2 (L17–20) |
 | Movement | 25 ft., no flight |

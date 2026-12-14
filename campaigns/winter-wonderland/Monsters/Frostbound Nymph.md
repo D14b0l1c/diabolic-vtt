@@ -1,5 +1,5 @@
 ---
-id: MON-17
+id: frostbound-nymph
 type: monster
 element: water
 role: regular
@@ -180,7 +180,7 @@ Source review, owner-approved planning recommendation 2026-12-12. No statistic o
 
 | Field | Result |
 |---|---|
-| Identity | MON-17, Medium fey, neutral evil |
+| Identity | Medium fey, neutral evil |
 | Scaling | HP 9 + 4L, AC 11 + floor(L/5), attack PB + 2 + floor(L/8), DC 10 + PB + floor(L/8); all 20 rows and [[Water Creature Scaling]] agree |
 | Defenses | Cold resistance; no condition immunities; Wisdom and Charisma saves |
 | Movement | 30 ft., swim 30 ft.; Frostwalk on ice terrain; no flight |

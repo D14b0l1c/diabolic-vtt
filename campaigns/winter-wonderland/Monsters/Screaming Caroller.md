@@ -1,5 +1,5 @@
 ---
-id: MON-05
+id: screaming-caroller
 type: monster
 element: air
 role: regular
@@ -152,7 +152,7 @@ Source review, owner-approved planning recommendation 2026-12-12. No statistic o
 
 | Field | Result |
 |---|---|
-| Identity | MON-05, Medium humanoid, neutral evil; a living, afflicted person |
+| Identity | Medium humanoid, neutral evil; a living, afflicted person |
 | Scaling | HP 8 + 4L, AC 11 + floor(L/5), attack PB + 2 + floor(L/8), DC 10 + PB + floor(L/8); all 20 rows, both cards and [[Air Creature Scaling]] agree |
 | Defenses | No resistances, immunities or condition immunities; Constitution and Charisma saves |
 | Movement | 30 ft., no flight |

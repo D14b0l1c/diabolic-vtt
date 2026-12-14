@@ -174,7 +174,7 @@ Scaling (L = highest hero level, locked at initiative): Mimic 10 + 4L hit points
 *Guardian encounter · Sanctum of the Golden Treasury · Once · Required*
 **Trigger:** heroes engage Gildrath or meet his initiative conditions.
 **Read-aloud:** A towering celestial guardian stands on the treasury platform in emerald robes and golden ceremonial armor. Streams of enchanted power flow into his crown and scepter, and the sealed storehouses around him pulse with the plenty he refuses to release.
-**Play:** MON-16 (M366–M408) unchanged; no regular Earth creatures by default. **Restoration of the Golden Distribution Network:** objectives I–IV in any order, each an action within 5 feet and a DC 12 check (failure makes it Prepared; the next action restores it; failures cost nothing and give him nothing):
+**Play:** Use [[Gildrath, the Hoarder]] (M366–M408); no regular Earth creatures by default. **Restoration of the Golden Distribution Network:** objectives I–IV in any order, each an action within 5 feet and a DC 12 check (failure makes it Prepared; the next action restores it; failures cost nothing and give him nothing):
 
 | Objective | Check | Effect |
 |---|---|---|

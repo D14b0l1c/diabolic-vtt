@@ -1,5 +1,5 @@
 ---
-id: MON-14
+id: corrupted-nutcracker
 type: monster
 element: earth
 role: regular
@@ -108,7 +108,7 @@ Individual numbers never change with party size (one Nutcracker: 17 HP at L1, 37
 
 **Machinery** doesn't interact with Crushing Inventory by default: conveyors don't move people, presses don't crush, benches are ordinary cover, decorative gears and maintenance levers don't stop it, tool cabinets don't hand out tools, inventory records can be clues. An emergency shutdown could become a room feature in the map phase, but never assume it stops every Nutcracker.
 
-**Tracking each pending crush:** mark ID, Nutcracker ID, original target ID, local and global marked coordinates and elevation, the 5-ft. boundary, 5-ft. physical reach, resolution at the start of its next turn, damage, locked DC, and state (pending, interrupted, expired, resolved). The mark is a temporary overlay, never part of the map art. Visual language: Mimic ribbons are a golden line to the hero; the Inventory Mark is a golden geometric sign on the original square; a prepared crush shows winding gears; a jammed mechanism stops and the mark vanishes; Confiscation Seal gets its own look (MON-15); permanent machinery is ordinary art.
+**Tracking each pending crush:** mark ID, Nutcracker ID, original target ID, local and global marked coordinates and elevation, the 5-ft. boundary, 5-ft. physical reach, resolution at the start of its next turn, damage, locked DC, and state (pending, interrupted, expired, resolved). The mark is a temporary overlay, never part of the map art. Visual language: Mimic ribbons are a golden line to the hero; the Inventory Mark is a golden geometric sign on the original square; a prepared crush shows winding gears; a jammed mechanism stops and the mark vanishes; Confiscation Seal gets its own look; permanent machinery is ordinary art.
 
 ## Tactics
 
@@ -175,7 +175,7 @@ Its slower speed pays for a potentially strong delayed hit. Averages (all hits, 
 
 **Main risk: follow-up then attacks.** It can land the crush at the start of its turn and then attack: 8 at L1, 20 at L5, 30.5 at L11, 40 at L17–20 (failed save, all hits). At level 1 the maximum from a normal follow-up plus a critical Crushing Jaw is 19, dangerous to a new hero. The warning, full negation on a save, the fixed DC and the reach rule are essential; test new parties rather than raising damage. With a Mimic, a grappled hero still acts, saves normally, can jam it, escape, attack either creature or teleport; no automatic failed saves, no extra restraint. Earth should narrow options, never remove them all: a grappled hero facing a crush always has at least one real response besides waiting. Example: three level 1 heroes (about 10 HP, AC 14; 30 total) against a Mimic (14) and a Nutcracker (17), about 5.3 expected damage a round, one grapple and one crush at most, is a real moderate fight, worse if both target one hero. Teach each creature's counter before making the pair mandatory.
 
-**Keep:** the HP and AC formulas, shared attack and DC, fixed DC 12 jamming, one use per encounter, full negation on a save, one mark per hero, the reach rule and normal action economy. **Test first:** three level 1 heroes against one Nutcracker; a Mimic and Nutcracker on one hero; follow-up then attacks; an unconscious marked hero. Then a failed jam, moving exactly 5 ft. and beyond, shoving the Nutcracker away, two Nutcrackers on one hero, the level 5 Multiattack step, a party with no thieves' or tinker's tools; then a skilled high-level jammer, retreating mid-crush and a Mimic pull out of range. Full Earth review with MON-15. Challenge Rating Calculated (see below).
+**Keep:** the HP and AC formulas, shared attack and DC, fixed DC 12 jamming, one use per encounter, full negation on a save, one mark per hero, the reach rule and normal action economy. **Test first:** three level 1 heroes against one Nutcracker; a Mimic and Nutcracker on one hero; follow-up then attacks; an unconscious marked hero. Then a failed jam, moving exactly 5 ft. and beyond, shoving the Nutcracker away, two Nutcrackers on one hero, the level 5 Multiattack step, a party with no thieves' or tinker's tools; then a skilled high-level jammer, retreating mid-crush and a Mimic pull out of range. Full Earth review with Avarice Golem. Challenge Rating Calculated (see below).
 
 ## Validation record (M808)
 
@@ -183,7 +183,7 @@ Source review, owner-approved planning recommendation 2026-12-12. No statistic o
 
 | Field | Result |
 |---|---|
-| Identity | MON-14, Medium construct, lawful evil |
+| Identity | Medium construct, lawful evil |
 | Scaling | HP 12 + 5L, AC 13 + floor(L/5), attack PB + 2 + floor(L/8), DC 10 + PB + floor(L/8); all 20 rows and [[Earth Creature Scaling]] agree |
 | Defenses | Poison immunity; charmed, exhaustion, frightened and poisoned immunity; Strength and Constitution saves |
 | Movement | 25 ft., no climb or flight |

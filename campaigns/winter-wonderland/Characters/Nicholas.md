@@ -5,7 +5,7 @@ status: established (owner-approved planning recommendation 2026-12-12)
 ---
 # Nicholas, the First Christmas Traveler
 
-**DM only.** Nicholas before his corruption and after any successful cleansing. Corrupted, he is [[The Forsaken Claus]] (MON-21); there is no second stat block for him uncorrupted. History: [[Campaign Lore - Canon Reference]].
+**DM only.** Nicholas before his corruption and after any successful cleansing. Corrupted, he is [[The Forsaken Claus]]; there is no second stat block for him uncorrupted. History: [[Campaign Lore - Canon Reference]].
 
 ![[Nicholas Restored - Token.png|160]] Restored token (Chapter VIII, cleanse ending).
 
@@ -15,7 +15,7 @@ status: established (owner-approved planning recommendation 2026-12-12)
 | Other names | Winter Traveler, Keeper of Gifts, Saint Nicholas, Santa Claus |
 | Role | Co-founder of Christmas and of Winter Wonderland |
 | Original alignment | Lawful good |
-| Creature type | Humanoid (as MON-21) |
+| Creature type | Humanoid |
 | Origin | A distant realm whose name is not preserved |
 | Magical tradition | Celestial enchantment, emotional resonance and realmwalking |
 | Closest associates | [[Morvanna]], [[Eldrivar]] and the five guardians |

@@ -17,7 +17,6 @@ Everything offensive is the same as [[Spirit Creature Scaling]]: L is the highes
 
 | Statistic | Screaming Caroller | Frostwind Specter | Weeping Harpy |
 |---|---|---|---|
-| ID | MON-05 | MON-06 | MON-07 |
 | Role | Sonic disruption | Directional displacement | Single-target control |
 | Type | Medium humanoid | Medium elemental | Medium monstrosity |
 | HP | 8 + 4L | 10 + 4L | 12 + 4L |

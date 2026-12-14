@@ -1,6 +1,6 @@
 ---
 aliases: [Vaeloria]
-id: MON-08
+id: vaeloria-the-silent-song
 type: monster
 element: air
 role: guardian
@@ -200,7 +200,7 @@ No manuscript, spell or relic is required, and the party may face her before any
 
 **C, combined.** Some movements done and she reaches 0 HP: also a full victory. Completed movements stay restored and the rest go dormant; finishing them afterward is story only, with no extra reward and no repeat fight.
 
-All three resolve MON-08, complete the Air guardian objective, allow the Bell's recovery, keep normal advancement, count toward Eldrivar's relic milestones and prevent reward farming. Restoring her instead of destroying her may count as one positive trust event under [[Eldrivar Assistance and Trust]]; winning by combat doesn't lower trust.
+All three resolve the encounter, complete the Air guardian objective, allow the Bell's recovery, keep normal advancement, count toward Eldrivar's relic milestones and prevent reward farming. Restoring her instead of destroying her may count as one positive trust event under [[Eldrivar Assistance and Trust]]; winning by combat doesn't lower trust.
 
 **The Bell.** It rests on a pedestal carved with the realm's musical traditions, untouched by the corruption around it, and rings softly as heroes approach; an inscription lights up: "Let no voice be forgotten, and no Joy be kept for oneself alone." Any hero can pick it up. It has 4 charges on recovery; its stages and powers are unchanged (see [[Bell of Joy]]). Recovering it doesn't grant manuscript rewards, restore the Air leystone, undo the pentacle binding or reveal the final twist.
 
@@ -226,7 +226,7 @@ Source review, owner-approved planning recommendation 2026-12-12. No statistic o
 
 | Field | Result |
 |---|---|
-| Identity | MON-08, Large celestial, lawful evil; Air guardian of the Sanctuary of the Eternal Melody |
+| Identity | Large celestial, lawful evil; Air guardian of the Sanctuary of the Eternal Melody |
 | Scaling | Party-size HP (35 + 10L, 45 + 12L, 55 + 14L), AC 12 + floor(L/5), attack PB + 3 + floor(L/8), DC 10 + PB + floor(L/8); all 20 reference rows (HP, AC, attack, DC, strike dice, attacks, legendary actions, Legendary Resistance) and both cards agree |
 | Defenses | Thunder resistance until Resonance; charm immunity until Joy; Dexterity, Wisdom and Charisma saves; Legendary Resistance 1 (L11–16) or 2 (L17–20) |
 | Movement | 30 ft., fly 40 ft. (magical, hover; 30 ft. after Procession) |

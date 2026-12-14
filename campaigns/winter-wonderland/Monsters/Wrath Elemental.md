@@ -1,5 +1,5 @@
 ---
-id: MON-11
+id: wrath-elemental
 type: monster
 element: fire
 role: regular
@@ -159,7 +159,7 @@ Source review, owner-approved planning recommendation 2026-12-12. No statistic o
 
 | Field | Result |
 |---|---|
-| Identity | MON-11, Medium elemental, chaotic evil |
+| Identity | Medium elemental, chaotic evil |
 | Scaling | HP 14 + 5L, AC 12 + floor(L/5), attack PB + 2 + floor(L/8), DC 10 + PB + floor(L/8); all 20 rows and [[Fire Creature Scaling]] agree |
 | Defenses | Fire and poison immunity; exhaustion and poisoned immunity; Strength and Constitution saves |
 | Movement | 30 ft., no flight |

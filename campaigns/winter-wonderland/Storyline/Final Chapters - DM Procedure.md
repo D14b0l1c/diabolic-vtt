@@ -5,7 +5,7 @@ status: established (owner-approved 2026-12-10)
 ---
 # Final Chapters - DM Procedure
 
-How Chapters V–VIII run as one sequence, from Morvanna's defeat to the heroes' choice to leave (decisions M676–M745). Builds on [[Chapters II-VIII - DM Outline]] (P07–P17), [[Morvanna - Stat Block]] (MON-22), [[The Rite of Five Realms]], [[The Awakening]], [[The Forsaken Claus - Stat Block]] (MON-21) and [[Eldrivar Assistance and Trust]] (E01–E25). Rest, death and party defeat: [[Rest, Death and Defeat]]. Nothing here changes a monster's numbers. **Players never see this note.**
+How Chapters V–VIII run as one sequence, from Morvanna's defeat to the heroes' choice to leave (decisions M676–M745). Builds on [[Chapters II-VIII - DM Outline]] (P07–P17), [[Morvanna - Stat Block]], [[The Rite of Five Realms]], [[The Awakening]], [[The Forsaken Claus - Stat Block]] and [[Eldrivar Assistance and Trust]] (E01–E25). Rest, death and party defeat: [[Rest, Death and Defeat]]. Nothing here changes a monster's numbers. **Players never see this note.**
 
 ## Four separate magical systems
 
@@ -22,7 +22,7 @@ Resolving one never resolves another. This is the core rule of the last four cha
 
 ## Chapter V: leaving the palace
 
-After any valid MON-22 resolution: Morvanna's encounter is resolved and her manifestation gone for this campaign; palace combat effects end; completed ward objectives stay; the ashes are recoverable; the relics stay with the heroes; the banishment, the curse (still secret) and the binding remain; the Rite hasn't happened.
+After any valid resolution of Morvanna's encounter: Morvanna's encounter is resolved and her manifestation gone for this campaign; palace combat effects end; completed ward objectives stay; the ashes are recoverable; the relics stay with the heroes; the banishment, the curse (still secret) and the binding remain; the Rite hasn't happened.
 
 **Ashes.** Confirm before leaving that the party has the one complete ashes component (no check; not split as individual rewards; held by a named hero or the party; destined for the Sanctum). Ordinary bookkeeping never loses it; deliberate tampering is covered below.
 
@@ -65,7 +65,7 @@ After Morvanna, Eldrivar offers a safe place to rest, with no deadline. The part
 
 **Readiness ledger** (so the transformation never erases progress): participating heroes and their levels; current, maximum and temporary HP; spell slots; class resources; prepared knowledge abilities; manuscript stages; each relic's ID, bearer, charges, cooldowns and running effects; the ashes present; Eldrivar's trust and assistance state; Solstice's state.
 
-**Scaling** uses the MON-21 formulas (55 + 12L / 65 + 14L / 75 + 16L), locked when Santa's initiative is rolled, not when the first relic is placed. Eldrivar, Solstice and summoned companions don't count; an unconscious hero who is still a real party member does. Party sizes outside 3–5 go to the audit.
+**Scaling** uses the formulas in [[The Forsaken Claus - Stat Block]] (55 + 12L / 65 + 14L / 75 + 16L), locked when Santa's initiative is rolled, not when the first relic is placed. Eldrivar, Solstice and summoned companions don't count; an unconscious hero who is still a real party member does. Party sizes outside 3–5 go to the audit.
 
 **Pre-Rite checklist (ADV37, owner-approved planning recommendation 2026-12-12).** Records the established requirements and the DM's preparation; it adds no magical gate.
 
@@ -126,7 +126,7 @@ Each corrupted weapon is the same object in a new state, never a new item: Star 
 
 ## Chapter VII: the Forsaken Claus
 
-MON-21 governs every number. **Start state:** HP at locked maximum, Phase I, all five weapons empowered, 0/5 purified, 0/5 suppressions used, no signatures spent, 0/2 redemption actions, relics in corrupted state, binding active. All five purification points open at any level.
+Use the numbers from [[The Forsaken Claus - Stat Block]]. **Start state:** HP at locked maximum, Phase I, all five weapons empowered, 0/5 purified, 0/5 suppressions used, no signatures spent, 0/2 redemption actions, relics in corrupted state, binding active. All five purification points open at any level.
 
 **Each turn:** resolve start-of-turn pending effects; refresh his legendary points at the start of his turn; resolve movement, actions, bonus actions and reactions; apply environmental interactions; record purification HP loss; recheck phase; expire effects; allow legendary actions at the end of other creatures' turns; check for resolution at once. No separate initiative for the pentacle or the weapons.
 
@@ -253,7 +253,7 @@ Advancement stays separate from manuscript and relic progress. Default: mileston
 | State | Reached when |
 |---|---|
 | PALACE_DISCOVERED | The relics reveal the underground route |
-| MORVANNA_RESOLVED | MON-22 validly defeated |
+| MORVANNA_RESOLVED | Morvanna validly defeated |
 | ASHES_RECOVERED | The component collected |
 | RITUAL_READY | Components and the party's authorization confirmed |
 | RITE_ACTIVATED | Retrieval ceremony complete |

@@ -1,6 +1,6 @@
 ---
 aliases: [Crysalith]
-id: MON-20
+id: crysalith-the-heartless
 type: monster
 element: water
 role: guardian
@@ -240,7 +240,7 @@ No manuscript, spell, relic, heat source or swim speed is required, and Water ca
 
 **C, combined.** Some objectives done and she reaches 0 HP: also a full victory. Completed subsystems stay restored and the rest go dormant; finishing them afterward is story only, with no extra advancement, treasure, relic charges or victory credit.
 
-All three resolve MON-20, complete the Water guardian objective, allow the Heart's recovery, count toward the relic milestones, keep normal advancement and prevent reward farming. Restoring her may count as one positive trust event under [[Eldrivar Assistance and Trust]]; winning by combat doesn't lower trust, and no route is required for the best ending.
+All three resolve the encounter, complete the Water guardian objective, allow the Heart's recovery, count toward the relic milestones, keep normal advancement and prevent reward farming. Restoring her may count as one positive trust event under [[Eldrivar Assistance and Trust]]; winning by combat doesn't lower trust, and no route is required for the best ending.
 
 **The Heart.** A crystalline heart of gentle blue light rests in the alcove; the last frost dissolves and its restorative currents move freely, answering protective intent rather than possession. An inscription appears beneath the pedestal: "No life is without worth. Let those who protect others remember that they, too, deserve protection." Any hero can pick it up with an object interaction once she's resolved. It has 4 charges on recovery; its stages, powers (Healing Waters, Purifying Embrace, Promise of the Sacred Heart), costs and the once-per-long-rest limit on Promise are unchanged (see [[Heart of Love]]), and defeating her unlocks no mastery stage by itself. The Heart protects an ally from falling and heals those who still have HP; the [[Star of Hope]] keeps its own role for an ally already at 0 HP. Recovering it doesn't reverse the Water leystone, break the pentacle binding, restore other guardians, complete the Rite of Five Realms, reveal every secret, grant full relic mastery or trigger the final Santa encounter.
 
@@ -272,7 +272,7 @@ Median HP and AC: the five guardians differ by only 10 HP at the same level and 
 
 ## Five-guardian review
 
-Established 2026-12-10 with MON-20 (M567–M568). All five guardians are complete and keep the shared framework: level 1–20 scaling, party-size HP, the shared attack and DC formulas and damage bands, six once-per-encounter signatures at levels 1, 3, 5, 7, 9 and 11, phases at 66% and 33%, Legendary Resistance 0/1/2, party-size legendary points, five restoration objectives at 10% HP each, three equal victory routes, relic recovery, persistence and no required supporting creatures. Formal Challenge Ratings and playtesting are pending.
+Established 2026-12-10 with Crysalith, the Heartless (M567–M568). All five guardians are complete and keep the shared framework: level 1–20 scaling, party-size HP, the shared attack and DC formulas and damage bands, six once-per-encounter signatures at levels 1, 3, 5, 7, 9 and 11, phases at 66% and 33%, Legendary Resistance 0/1/2, party-size legendary points, five restoration objectives at 10% HP each, three equal victory routes, relic recovery, persistence and no required supporting creatures. Formal Challenge Ratings and playtesting are pending.
 
 | Guardian | District | Challenge | Defensive distinction | Main balance concern |
 |---|---|---|---|---|
@@ -290,7 +290,7 @@ Source review, owner-approved planning recommendation 2026-12-12. No statistic o
 
 | Field | Result |
 |---|---|
-| Identity | MON-20, Large celestial, neutral evil; Water guardian of the Starlit Reindeer Barn |
+| Identity | Large celestial, neutral evil; Water guardian of the Starlit Reindeer Barn |
 | Scaling | Party-size HP (40 + 10L, 50 + 12L, 60 + 14L), AC 13 + floor(L/5), attack PB + 3 + floor(L/8), DC 10 + PB + floor(L/8); all 20 reference rows and the signature table agree; the F002 strike damage is confirmed as guardian Profile B (M867) |
 | Defenses | Cold immunity until the Restorative Wellspring (then resistance); psychic resistance until the Sanctuary of Care; charm immunity until the Covenant of Fellowship; Wisdom and Charisma saves (Constitution not proficient); Legendary Resistance 1 (L11–16) or 2 (L17–20) |
 | Movement | 30 ft., swim 30 ft.; Frostwalk; no flight |

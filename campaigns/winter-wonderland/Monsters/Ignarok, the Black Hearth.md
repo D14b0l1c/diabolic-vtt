@@ -1,6 +1,6 @@
 ---
 aliases: [Ignarok]
-id: MON-12
+id: ignarok-the-black-hearth
 type: monster
 element: fire
 role: guardian
@@ -222,7 +222,7 @@ No manuscript, spell or relic is required, and the Fire district can come before
 
 **C, combined.** Some objectives done and he reaches 0 HP: also a full victory. Completed subsystems stay restored and the rest go dormant; finishing them afterward is story only.
 
-All three resolve MON-12, complete the Fire guardian objective, allow the Lantern's recovery, count toward the relic milestones, keep normal advancement and prevent reward farming. Restoring him may count as one positive trust event under [[Eldrivar Assistance and Trust]]; winning by combat doesn't lower trust.
+All three resolve the encounter, complete the Fire guardian objective, allow the Lantern's recovery, count toward the relic milestones, keep normal advancement and prevent reward farming. Restoring him may count as one positive trust event under [[Eldrivar Assistance and Trust]]; winning by combat doesn't lower trust.
 
 **The Lantern.** A golden lantern on an old pedestal holds a small steady flame, gentle and welcoming unlike the corrupted fires around it. An inscription lights up beneath it: "Let no traveler be abandoned to the cold. Let no hearth burn only for itself." Any hero can pick it up once its protection has ended. It has 4 charges on recovery; its stages (Discovered, Identified, Understood, Mastered), powers and costs are unchanged (see [[Lantern of Warmth]]). Recovering it doesn't reverse the Fire leystone, release the pentacle binding, reveal Morvanna's deception, complete the Rite of Five Realms or restore Eldrivar beyond the relic milestone.
 
@@ -257,7 +257,7 @@ Source review, owner-approved planning recommendation 2026-12-12. No statistic o
 
 | Field | Result |
 |---|---|
-| Identity | MON-12, Large celestial, lawful evil; Fire guardian of the Eternal Hearth |
+| Identity | Large celestial, lawful evil; Fire guardian of the Eternal Hearth |
 | Scaling | Party-size HP (45 + 10L, 55 + 12L, 65 + 14L), AC 14 + floor(L/5), attack PB + 3 + floor(L/8), DC 10 + PB + floor(L/8); all 20 reference rows and the signature damage table agree |
 | Defenses | Fire immunity until the Furnace Intake (then resistance); frightened immunity until the Tempering Chamber; Strength, Constitution and Wisdom saves; Legendary Resistance 1 (L11–16) or 2 (L17–20) |
 | Movement | 30 ft., no flight |

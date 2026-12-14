@@ -11,7 +11,7 @@ DM-only material separated from the player-discoverable manuscript (owner-approv
 
 ## Separated DM notes
 
-"Celestial" describes Nicholas's magical tradition, not his creature type; he is humanoid in play (MON-21). Guardian corruption is an emotional inversion separate from the relics' later inversion.
+"Celestial" describes Nicholas's magical tradition, not his creature type; he is humanoid in play. Guardian corruption is an emotional inversion separate from the relics' later inversion.
 
 
 DM-only knowledge

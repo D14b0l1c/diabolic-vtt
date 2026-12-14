@@ -176,7 +176,7 @@ Source review, owner-approved planning recommendation 2026-12-12. No statistic o
 
 | Field | Result |
 |---|---|
-| Identity | MON-04, Large celestial, lawful evil while enchanted; Spirit guardian of the [[Celestial Vault]] |
+| Identity | Large celestial, lawful evil while enchanted; Spirit guardian of the [[Celestial Vault]] |
 | Scaling | Party-size HP (40 + 10L, 50 + 12L, 60 + 14L), AC 13 + floor(L/5), attack PB + 3 + floor(L/8), DC 10 + PB + floor(L/8); all 20 rows, save bonuses and sample encounters agree |
 | Defenses | Psychic resistance only while the Spirit brazier is unstable; frightened immunity; Constitution, Wisdom and Charisma saves; Legendary Resistance 1 (L11–16) or 2 (L17–20) |
 | Movement | 30 ft., fly 30 ft. (hover) |

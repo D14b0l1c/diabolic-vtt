@@ -1,5 +1,5 @@
 ---
-id: MON-02
+id: fallen-star-sentinel
 type: monster
 element: spirit
 role: regular
@@ -168,7 +168,7 @@ Source review, owner-approved planning recommendation 2026-12-12. No statistic o
 
 | Field | Result |
 |---|---|
-| Identity | MON-02, Medium celestial, lawful evil |
+| Identity | Medium celestial, lawful evil |
 | Scaling | HP 12 + 5L, AC 13 + floor(L/5), attack PB + 2 + floor(L/8), DC 10 + PB + floor(L/8); all 20 rows, both cards and [[Spirit Creature Scaling]] agree |
 | Defenses | No damage resistances or immunities; exhaustion and frightened immunity; Strength and Constitution saves (two, so no AC adjustment) |
 | Movement | 30 ft., no flight |

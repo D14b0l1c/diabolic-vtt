@@ -2,7 +2,7 @@
 
 ![[The Awakening.png|500]]
 
-> DM only. Established narrative (owner-approved planning recommendation 2026-12-12); combat is MON-21 ([[The Forsaken Claus - Stat Block]]) and the sequence is run from [[Final Chapters - DM Procedure]].
+> DM only. Established narrative (owner-approved planning recommendation 2026-12-12); use [[The Forsaken Claus - Stat Block]] for combat and the sequence is run from [[Final Chapters - DM Procedure]].
 
 Unbeknownst to the heroes, the five relics they collect to summon Santa become his weapons and sources of power once he returns.
 
@@ -61,7 +61,7 @@ This means the heroes have unknowingly spent the entire campaign assembling the 
 
 Unlike the Halloween campaign, where the collected Essences help summon Umbraeth, the collected relics in Winter Wonderland: A Not So Silent Night both summon and arm the true final boss.
 
-Established: all five relics become Santa's weapons on summoning. Their corrupted names and transformation sequence are established; their combat effects are MON-21's.
+Established: all five relics become Santa's weapons on summoning. Their corrupted names and transformation sequence are established; their combat effects are in [[The Forsaken Claus - Stat Block]].
 
 ## [[Morvanna]]'s final words
 

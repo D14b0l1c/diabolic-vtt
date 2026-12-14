@@ -1,5 +1,5 @@
 ---
-id: MON-10
+id: molten-toy-soldier
 type: monster
 element: fire
 role: regular
@@ -95,7 +95,7 @@ Party size changes the number of creatures, never their statistics. Soldier HP: 
 | The Household Watch | Low to moderate | 1 Soldier | 1 Soldier | 2 Soldiers | Teaches durability, predictable movement and the heated square; room for one clear 10-ft. march without making the hazard unavoidable |
 | The Burning Household Guard | Moderate | Imp + Soldier | Imp + Soldier | 2 Imps + Soldier | As in [[Ember Imp]] (20 + 9L or 28 + 13L) |
 | The Scorched Procession | Moderate to high | 2 Soldiers | 2 Soldiers | 2 Soldiers + Imp | Optional, never a reinforcement wave; two hazards must not block every approach (24 + 10L or 32 + 14L) |
-| The Wrathful Guard | High | Soldier + Elemental | Soldier + Elemental | 2 Soldiers + Elemental | Heated squares get in the way of the Elemental's controls (26 + 10L or 38 + 15L); pending MON-11 |
+| The Wrathful Guard | High | Soldier + Elemental | Soldier + Elemental | 2 Soldiers + Elemental | Heated squares get in the way of the Elemental's controls (26 + 10L or 38 + 15L); pending Wrath Elemental |
 | Sacred hearth approach | High | Imp, Soldier, Elemental | same | 2 Imps, Soldier, Elemental | 34 + 14L or 42 + 18L |
 
 Effects stay separate: destroying a Soldier doesn't remove an Imp's ember mark, destroying an Imp doesn't clear a heated square, Quench the Hearth doesn't clear heated squares and Douse the Trail doesn't clear ember marks.
@@ -105,7 +105,7 @@ Effects stay separate: destroying a Soldier doesn't remove an Imp's ember mark, 
 - **Marching lanes** (clear straight runs of at least 10 ft.; ordinary floor, not special objects): at least 2 for one Soldier, 3 for a moderate mixed fight, 4 for several Soldiers or the high-threat fight.
 - **Circulation:** ordinary lanes preferably 10 ft. wide, main fighting areas 15–20 ft. where space allows; alternative paths around important controls; at least one usable retreat route; ground-level reachable hearth controls; raised platforms reachable without flying; clearly marked passable and blocked furniture. Narrow 5-ft. passages are fine, but no critical control should be reachable only through a square a Soldier could heat.
 - **Heated squares are temporary overlays**, not part of the map art, so maps stay reusable. Track per square: hazard ID, originating Soldier, local and global coordinates, elevation, damage, used or not, expiry, state (active, doused, expired), and "never a Hearth Scuttle source".
-- **Three separate fire states on Fire maps:** active hearths (persist until put out or disabled), heated squares (one trigger or one round), and Wrath Elemental pressure controls (MON-11). The Soldier needs no hearth to march, but any fight with Imps still needs the hearths and controls from [[Ember Imp]].
+- **Three separate fire states on Fire maps:** active hearths (persist until put out or disabled), heated squares (one trigger or one round), and Wrath Elemental pressure controls. The Soldier needs no hearth to march, but any fight with Imps still needs the hearths and controls from [[Ember Imp]].
 
 ## Tactics
 
@@ -149,7 +149,7 @@ Standard encounter lock and persistence: on retreat, surviving Soldiers keep cur
 
 Same HP, AC, speed and slashing damage as the [[Fallen Star Sentinel]], with more situational defenses (fire resistance, poison immunity, four condition immunities) and a signature that hits one target instead of an area. March vs a full basic action (all hits): L1 7 vs 4.5; L5 10 vs 13; L11 14.5 vs 20; L17–20 20 vs 26; the heated square adds 2.5, 3.5, 4.5 or 7 only if someone steps in. So it's strongest relative to normal attacks at level 1 and afterwards worth it mainly for the movement and the hazard; keep it once per encounter. Against pure fire damage its effective HP is roughly double (34 at L1, 224 at L20).
 
-The Fire district now has fire immunity (Imp) and resistance (Soldier), so fire-heavy parties need testing; other damage types and martial attacks work normally. Fire fights compete for actions (attack, move, put out marks, douse squares, work controls) rather than taking actions or reactions away as Air does. Test level 1 signature damage and multi-Soldier terrain; run the full Fire review with MON-11. Challenge Rating Calculated (see below).
+The Fire district now has fire immunity (Imp) and resistance (Soldier), so fire-heavy parties need testing; other damage types and martial attacks work normally. Fire fights compete for actions (attack, move, put out marks, douse squares, work controls) rather than taking actions or reactions away as Air does. Test level 1 signature damage and multi-Soldier terrain; run the full Fire review with Wrath Elemental. Challenge Rating Calculated (see below).
 
 ## Validation record (M808)
 
@@ -157,7 +157,7 @@ Source review, owner-approved planning recommendation 2026-12-12. No statistic o
 
 | Field | Result |
 |---|---|
-| Identity | MON-10, Medium construct, lawful evil (its enchantment doesn't make it an elemental) |
+| Identity | Medium construct, lawful evil (its enchantment doesn't make it an elemental) |
 | Scaling | HP 12 + 5L, AC 13 + floor(L/5), attack PB + 2 + floor(L/8), DC 10 + PB + floor(L/8) (unused); all 20 rows and [[Fire Creature Scaling]] agree |
 | Defenses | Fire resistance, poison immunity; charmed, exhaustion, frightened and poisoned immunity; Strength and Constitution saves |
 | Movement | 30 ft., no flight |

@@ -1,5 +1,5 @@
 ---
-id: MON-15
+id: avarice-golem
 type: monster
 element: earth
 role: regular
@@ -176,7 +176,7 @@ Source review, owner-approved planning recommendation 2026-12-12. No statistic o
 
 | Field | Result |
 |---|---|
-| Identity | MON-15, Medium construct, lawful evil |
+| Identity | Medium construct, lawful evil |
 | Scaling | HP 16 + 5L, AC 14 + floor(L/5), attack PB + 2 + floor(L/8), DC 10 + PB + floor(L/8); all 20 rows and [[Earth Creature Scaling]] agree |
 | Defenses | Poison immunity; charmed, exhaustion, frightened and poisoned immunity; Strength and Constitution saves |
 | Movement | 20 ft., no climb or flight |

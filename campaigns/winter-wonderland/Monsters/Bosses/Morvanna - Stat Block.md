@@ -1,6 +1,6 @@
 ---
 visibility: dm-only
-id: MON-22
+id: morvanna
 type: monster
 role: perceived-final-boss
 status: established (owner-approved 2026-12-10)
@@ -9,7 +9,7 @@ status: established (owner-approved 2026-12-10)
 
 ![[Morvanna.png|400]] ![[Morvanna - Token.png|160]]
 
-Perceived final boss (MON-22), the last of the 22 hostile profiles. Lore: [[Morvanna]]. Powers and legendary actions: [[Morvanna - Powers]]. Palace: [[Crown of Eternal Frost]]. Ritual: [[The Rite of Five Realms]], [[The Awakening]]. True final boss: [[The Forsaken Claus - Stat Block]]. Decisions M626–M675. **Players never see this note.**
+Perceived final boss, the last of the 22 hostile profiles. Lore: [[Morvanna]]. Powers and legendary actions: [[Morvanna - Powers]]. Palace: [[Crown of Eternal Frost]]. Ritual: [[The Rite of Five Realms]], [[The Awakening]]. True final boss: [[The Forsaken Claus - Stat Block]]. Decisions M626–M675. **Players never see this note.**
 
 The encounter has four jobs: be a convincing final boss without overshadowing the real one, deliver the phased environmental fight of P12, leave her ashes for the Rite, and keep Santa's cursed state hidden until the summoning. Her identity is primordial winter, forbidden enchantment and control of ancient ritual architecture, not a copy of Santa's corrupted weapons.
 
@@ -320,7 +320,7 @@ Source review, owner-approved planning recommendation 2026-12-12. No statistic o
 
 | Field | Result |
 |---|---|
-| Identity | MON-22, Medium fey, neutral evil; the perceived final boss |
+| Identity | Medium fey, neutral evil; the perceived final boss |
 | Scaling | Party-size HP (50 + 11L, 60 + 13L, 70 + 15L), AC 14 + floor(L/5), attack PB + 3 + floor(L/8), DC 10 + PB + floor(L/8); all 20 reference rows and the signature table agree; the Staff of Eternal Frost (dice + modifier + fixed cold, all-hit 7.5 / 21 / 30 / 57) matches F003 and M749–M751 |
 | Defenses | Cold immunity until the Winter Font (then resistance); psychic resistance until the Rune Archive; charm immunity while the Throne Seal holds; Intelligence, Wisdom and Charisma saves (Constitution not proficient); Legendary Resistance 1 (L11–16) or 2 (L17–20) |
 | Movement | 30 ft.; Ancient Frostwalk; no flight |

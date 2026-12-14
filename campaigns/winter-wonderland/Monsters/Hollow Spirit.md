@@ -1,5 +1,5 @@
 ---
-id: MON-01
+id: hollow-spirit
 type: monster
 element: spirit
 role: regular
@@ -174,7 +174,7 @@ Source review, owner-approved planning recommendation 2026-12-12 (M809, M851). N
 
 | Field | Result |
 |---|---|
-| Identity | MON-01, Medium undead, neutral evil while hostile |
+| Identity | Medium undead, neutral evil while hostile |
 | Scaling | HP 8 + 4L, AC 11 + floor(L/5), attack PB + 2 + floor(L/8), DC 10 + PB + floor(L/8); all 20 table rows and both cards match the formulas and [[Spirit Creature Scaling]] |
 | Defenses | Poison immunity; exhaustion and poisoned immunity; Wisdom save only |
 | Movement | 30 ft., fly 30 ft. (hover); no ranged damage |

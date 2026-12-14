@@ -1,6 +1,6 @@
 ---
 visibility: dm-only
-id: MON-21
+id: the-forsaken-claus
 type: monster
 role: final-boss
 status: established (owner-approved 2026-12-10)
@@ -9,13 +9,13 @@ status: established (owner-approved 2026-12-10)
 
 ![[Cursed Santa.png|400]] ![[Cursed Santa - Token.png|160]]
 
-True final boss (MON-21). Lore: [[The Forsaken Claus]] and [[Cursed Santa]]. Powers and legendary actions: [[The Forsaken Claus - Powers]]. Corrupted weapons: [[Corrupted Weapons]]. Ritual: [[The Rite of Five Realms]], [[The Awakening]], [[The Pentacle of Christmas]]. Arena: [[Sanctum of the First Star]]. Decisions M569–M625. **Players never see this note before the summoning.**
+True final boss. Lore: [[The Forsaken Claus]] and [[Cursed Santa]]. Powers and legendary actions: [[The Forsaken Claus - Powers]]. Corrupted weapons: [[Corrupted Weapons]]. Ritual: [[The Rite of Five Realms]], [[The Awakening]], [[The Pentacle of Christmas]]. Arena: [[Sanctum of the First Star]]. Decisions M569–M625. **Players never see this note before the summoning.**
 
 He is the culmination of the five corrupted virtues, not a sixth guardian with more HP: the fight brings together the knowledge and counters the heroes gathered across Winter Wonderland, and the redemption route runs through the five relics and the interactive pentacle without destroying a relic or costing any permanent resource.
 
 ## Roster and sources
 
-The campaign needs **22 hostile profiles**: the fifteen elemental regulars, five guardians, the Forsaken Claus (MON-21) and [[Morvanna - Stat Block|Morvanna]] (MON-22, perceived final boss). IDs follow development order, not play order. The five corrupted weapons are his power sources and the pentacle's objectives, not monsters; the pentacle is a ritual system, not a creature. The earlier draft's Summon Corrupted Elves and Reindeer of the Damned are **archived**: no extra creatures, no extra tokens (the 24 tokens are the 22 profiles plus [[Eldrivar]] and Solstice). Morvanna's palace may reuse existing elemental creatures; her wards are environmental mechanics. Morvanna doesn't return as a second boss here; her part survives in the curse carried by her ashes.
+The campaign needs **22 hostile profiles**: the fifteen elemental regulars, five guardians, the Forsaken Claus and [[Morvanna - Stat Block|Morvanna]] (perceived final boss). The five corrupted weapons are his power sources and the pentacle's objectives, not monsters; the pentacle is a ritual system, not a creature. The earlier draft's Summon Corrupted Elves and Reindeer of the Damned are **archived**: no extra creatures, no extra tokens (the 24 tokens are the 22 profiles plus [[Eldrivar]] and Solstice). Morvanna's palace may reuse existing elemental creatures; her wards are environmental mechanics. Morvanna doesn't return as a second boss here; her part survives in the curse carried by her ashes.
 
 **Two earlier drafts.** The chosen design (Large humanoid, the ability scores, Str/Wis/Cha saves, AC 15 at level 1, Chain Strike at 10 ft.) is kept. The superseded celestial draft is design history only: its 500 HP / AC 22 / DC 24 ceiling and rising ability scores are replaced by the shared formulas; Chimney Walker becomes bounded legendary movement; The Fivefold Curse becomes the final signature; The Death of Christmas survives only as a line of dialogue. Frost Grasp splits into a plain ranged attack and the Frozen Heart signature; Black Hearth loses its recharge and becomes a once-per-encounter delayed eruption; Chains of Avarice is normalized to the shared DC. **Chain names:** Chains of the Forsaken are the whole cursed manifestation binding him; the Chains of Greed are the transformed Gift of Generosity that reinforces them; Chains of Avarice is the Earth signature. One item, three names for its parts.
 
@@ -268,7 +268,7 @@ Source review, owner-approved planning recommendation 2026-12-12. No statistic o
 
 | Field | Result |
 |---|---|
-| Identity | MON-21, Large humanoid, chaotic evil while cursed; the final boss |
+| Identity | Large humanoid, chaotic evil while cursed; the final boss |
 | Scaling | Party-size HP (55 + 12L, 65 + 14L, 75 + 16L), AC 15 + floor(L/5), attack PB + 4 + floor(L/8), DC 11 + PB + floor(L/8); all 20 reference rows and the signature table agree; the F003 and M750 Chain Strike damage is confirmed |
 | Defenses | Psychic, thunder, fire, force and cold resistance, one per empowered weapon; frightened immunity while the Star is empowered; Strength, Wisdom and Charisma saves (Constitution not proficient); Legendary Resistance 1 (L11–16) or 2 (L17–20) |
 | Movement | 35 ft. while the Bell is empowered (30 otherwise); Frostwalk while the Heart is empowered; no flight |

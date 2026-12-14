@@ -178,7 +178,7 @@ Scaling (L = highest hero level, locked at initiative): Nymph 9 + 4L hit points,
 *Guardian encounter · Sanctum of the Living Waters · Once · Required*
 **Trigger:** heroes engage Crysalith or meet her initiative conditions.
 **Read-aloud:** A towering celestial figure stands among the frozen healing waters. Pale crystal light surrounds her scepter, and crimson cracks spread across her heart and ceremonial armor. She watches the companions approach together, the guardian who once protected their bonds now set on proving none can last.
-**Play:** MON-20 (M523–M566) unchanged; no regular Water creatures or reindeer by default. **Restoration of the Covenant of Living Waters:** objectives I–IV in any order, each an action within 5 feet and a DC 12 check (failure makes it Prepared; the next action restores it; failures cost nothing and give her nothing):
+**Play:** Use [[Crysalith, the Heartless]] (M523–M566); no regular Water creatures or reindeer by default. **Restoration of the Covenant of Living Waters:** objectives I–IV in any order, each an action within 5 feet and a DC 12 check (failure makes it Prepared; the next action restores it; failures cost nothing and give her nothing):
 
 | Objective | Check | Effect |
 |---|---|---|

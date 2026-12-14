@@ -1,5 +1,5 @@
 ---
-id: MON-09
+id: ember-imp
 type: monster
 element: fire
 role: regular
@@ -102,7 +102,7 @@ Party size changes how many creatures appear, never their statistics. Imp HP: on
 | The Burning Household Guard | Moderate | Imp + Soldier | Imp + Soldier | 2 Imps + Soldier | Soldier presses, Imp creates delayed threats (20 + 9L or 28 + 13L) |
 | The Kindling of Wrath | Moderate to high | Imp + Elemental | Imp + Elemental | 2 Imps + Elemental | Two kinds of delayed pressure (22 + 9L or 30 + 13L) |
 | Sacred hearth approach | High | Imp, Soldier, Elemental | same | 2 Imps, Soldier, Elemental | All three (34 + 14L or 42 + 18L) |
-| Ignarok | Extreme | Guardian, pending MON-12 | | | |
+| Ignarok | Extreme | Guardian, pending Ignarok, the Black Hearth | | | |
 
 The high-threat totals (48 / 60 at L1, 104 / 132 at L5, 314 / 402 at L20) are a little above the matching Air encounter; review them after the Soldier and Elemental are done. With a Soldier present, a hero must be able to reach a marked ally without crossing every heated square.
 
@@ -110,7 +110,7 @@ The high-threat totals (48 / 60 at L1, 104 / 132 at L5, 314 / 402 at L20) are a 
 
 - **Designated fire sources** (see [[Ember Imp - Powers]] for which count): 1–2 for a single Imp, 2–3 for several Imps or Imp + Soldier, 3 for Imp + Elemental, 3–4 for the high-threat encounter. Active and extinguished must look different; a glowing mark or orange light isn't a hearth.
 - **Placement:** each source has an accessible ground-level control or safe extinguishing position, ideally with two reachable adjacent squares; no cluster of fires that lets an Imp hop forever out of melee reach; alternate paths between major sources; marked hot floor areas; at least one safe route; no fire resistance needed to work a control.
-- **Control types kept distinct:** ordinary hearth shutters (Quench the Hearth), ceremonial furnace controls (larger sources), elemental pressure controls (Wrath Elemental charges, MON-11) and Ignarok's restoration mechanism (MON-12). One control does more than one job only if its location note says so, and no single shutter clears every fire effect in a room.
+- **Control types kept distinct:** ordinary hearth shutters (Quench the Hearth), ceremonial furnace controls (larger sources), elemental pressure controls (Wrath Elemental charges) and Ignarok's restoration mechanism. One control does more than one job only if its location note says so, and no single shutter clears every fire effect in a room.
 - **Data per source:** ID, type, local and global coordinates, elevation, state (active, extinguished, disabled), interaction squares, control ID, any separately defined hazard area and damage, whether it enables Hearth Scuttle, and which countermeasure it serves. Being a hearth doesn't by itself define damage for entering it.
 
 ## Tactics
@@ -163,7 +163,7 @@ Source review, owner-approved planning recommendation 2026-12-12. No statistic o
 
 | Field | Result |
 |---|---|
-| Identity | MON-09, Small elemental, chaotic evil |
+| Identity | Small elemental, chaotic evil |
 | Scaling | HP 8 + 4L, AC 11 + floor(L/5), attack PB + 2 + floor(L/8), DC 10 + PB + floor(L/8) (unused); all 20 rows and [[Fire Creature Scaling]] agree |
 | Defenses | Fire and poison immunity; exhaustion and poisoned immunity; Dexterity and Constitution saves |
 | Movement | 25 ft., fly 30 ft. (wings, no hover) |

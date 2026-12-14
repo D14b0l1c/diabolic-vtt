@@ -229,7 +229,7 @@ The Crown of Eternal Frost is primordial winter, not festive Christmas: ancient 
 3. **Elemental chambers (P10).** Five chambers, each with an obstacle or ward solvable by combat, research, environment or relic powers — the last chance to use the relics before losing them.
 4. **Forbidden research vault (P11).** Possible finds: [[The Grimoire of Eternal Frost]], [[The Book of Shattered Bonds]], [[The Ashen Covenant]], [[The Realm Beyond the Veil]], [[The Anatomy of a Curse]]. General principles only; nothing states that Santa is already cursed.
 5. **Confronting Morvanna.** Allow dialogue: her role in founding Christmas, her resentment at being forgotten. She may admit the banishment but never explains what will happen when Santa returns.
-6. **Battle (P12).** Primordial winter magic, battlefield control, unstable frozen terrain, wards, phases reflecting her growing desperation. Stats: [[Morvanna - Stat Block]] (MON-22).
+6. **Battle (P12).** Primordial winter magic, battlefield control, unstable frozen terrain, wards, phases reflecting her growing desperation. Stats: [[Morvanna - Stat Block]].
 7. **Final words (established).** "You believe you have saved Christmas? … Let him show you what Christmas has become." She dissolves into black ashes; the heroes collect them. The ashes carry her curse; nobody knows.
 
 **NPC beats:** Eldrivar stays at the Sanctum and does not join as an extra caster.
@@ -253,7 +253,7 @@ The Crown of Eternal Frost is primordial winter, not festive Christmas: ancient 
 **Purpose:** the true final battle, where everything learned pays off. **Battlefield:** the Sanctum — where the campaign began.
 
 1. **The Forsaken Claus.** The heroes recognise their own relics in his hands.
-2. **Corrupted powers.** Star of Despair (fear, psychic), Bell of Sorrow (sound, action disruption), Lantern of Wrath (destructive fire), Chains of Greed (restraint, resource theft), Heart of Hatred (cold, emotional corruption). Numbers in [[The Forsaken Claus - Stat Block]] (MON-21).
+2. **Corrupted powers.** Star of Despair (fear, psychic), Bell of Sorrow (sound, action disruption), Lantern of Wrath (destructive fire), Chains of Greed (restraint, resource theft), Heart of Hatred (cold, emotional corruption). Numbers in [[The Forsaken Claus - Stat Block]].
 3. **Applying knowledge (P13).** Each weapon has a counter drawn from its original virtue: reinforce hope; restore harmony to break the sorrowful resonance; turn wrath back into protective warmth; break possessive enchantments through cooperation and sharing; restore protective bonds. Characters without mastery still have meaningful ways to help.
 4. **Understanding the curse.** Santa's behaviour is an enchantment, not his nature. Options: defeat, cleanse, or contain for later banishment.
 5. **Weapons as objectives (P14).** Damage Santa, suppress a weapon, or purify its resonance; each countered weapon reduces its contribution. No automatic extra actions, mandatory sacrifice or one-roll victory.

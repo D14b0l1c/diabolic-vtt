@@ -1,5 +1,5 @@
 ---
-id: MON-13
+id: gift-mimic
 type: monster
 element: earth
 role: regular
@@ -166,7 +166,7 @@ It trades flight and signature damage for lasting control of one hero. Averages 
 
 **Keep:** one Ribbon per encounter, one grapple per Mimic, one Ribbon grapple per hero, one Covetous Wrapping chance, ordinary grappling rather than restraint, and guaranteed knowledge of cooperative release.
 
-**Test first:** three level 1 heroes against one hidden Mimic; a low-Strength hero grappled; a Mimic and a Nutcracker on the same hero. Then several Mimics against a small party, the level 5 Multiattack step, escaping before the pull, ally help in cramped space, retreating while grappled, re-disguise after a retreat, forced movement out of reach, Large and Huge heroes, and teleporting out of a grapple. Full Earth review after MON-15. Challenge Rating Calculated (see below).
+**Test first:** three level 1 heroes against one hidden Mimic; a low-Strength hero grappled; a Mimic and a Nutcracker on the same hero. Then several Mimics against a small party, the level 5 Multiattack step, escaping before the pull, ally help in cramped space, retreating while grappled, re-disguise after a retreat, forced movement out of reach, Large and Huge heroes, and teleporting out of a grapple. Full Earth review after Avarice Golem. Challenge Rating Calculated (see below).
 
 ## Validation record (M808)
 
@@ -174,7 +174,7 @@ Source review, owner-approved planning recommendation 2026-12-12. No statistic o
 
 | Field | Result |
 |---|---|
-| Identity | MON-13, Medium monstrosity, neutral evil; a living creature in both forms |
+| Identity | Medium monstrosity, neutral evil; a living creature in both forms |
 | Scaling | HP 10 + 4L, AC 12 + floor(L/5), attack PB + 2 + floor(L/8), DC (and escape DC) 10 + PB + floor(L/8); all 20 rows and [[Earth Creature Scaling]] agree |
 | Defenses | Acid immunity; prone immunity; Strength and Constitution saves |
 | Movement | 20 ft., climb 10 ft., no flight |

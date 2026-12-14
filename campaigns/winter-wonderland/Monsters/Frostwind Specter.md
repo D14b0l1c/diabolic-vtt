@@ -1,5 +1,5 @@
 ---
-id: MON-06
+id: frostwind-specter
 type: monster
 element: air
 role: regular
@@ -165,7 +165,7 @@ Source review, owner-approved planning recommendation 2026-12-12. No statistic o
 
 | Field | Result |
 |---|---|
-| Identity | MON-06, Medium elemental, neutral evil |
+| Identity | Medium elemental, neutral evil |
 | Scaling | HP 10 + 4L, AC 12 + floor(L/5), attack PB + 2 + floor(L/8), DC 10 + PB + floor(L/8); all 20 rows and [[Air Creature Scaling]] agree |
 | Defenses | Cold resistance, poison immunity; exhaustion and poisoned immunity; Strength and Dexterity saves |
 | Movement | 30 ft., fly 40 ft. (hover); solid body, no flyby, no passing barriers |

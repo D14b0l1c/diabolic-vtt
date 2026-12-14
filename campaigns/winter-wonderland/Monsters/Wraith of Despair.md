@@ -1,5 +1,5 @@
 ---
-id: MON-03
+id: wraith-of-despair
 type: monster
 element: spirit
 role: regular
@@ -169,7 +169,7 @@ Source review, owner-approved planning recommendation 2026-12-12. No statistic o
 
 | Field | Result |
 |---|---|
-| Identity | MON-03, Medium undead, neutral evil |
+| Identity | Medium undead, neutral evil |
 | Scaling | HP 10 + 4L, AC 12 + floor(L/5), attack PB + 2 + floor(L/8), DC 10 + PB + floor(L/8), healing cut = PB; all 20 rows and [[Spirit Creature Scaling]] agree |
 | Defenses | Poison immunity; exhaustion and poisoned immunity; Wisdom and Charisma saves |
 | Movement | 30 ft., fly 30 ft. (hover); no ranged damage |

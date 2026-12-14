@@ -1,5 +1,5 @@
 ---
-id: MON-19
+id: ice-revenant
 type: monster
 element: water
 role: regular
@@ -191,7 +191,7 @@ Source review, owner-approved planning recommendation 2026-12-12. No statistic o
 
 | Field | Result |
 |---|---|
-| Identity | MON-19, Medium undead, lawful evil |
+| Identity | Medium undead, lawful evil |
 | Scaling | HP 12 + 5L, AC 13 + floor(L/5), attack PB + 2 + floor(L/8), DC 10 + PB + floor(L/8) (unused); all 20 rows and [[Water Creature Scaling]] agree |
 | Defenses | Cold resistance, poison immunity; exhaustion and poisoned immunity; Strength and Wisdom saves |
 | Movement | 30 ft.; Frostwalk; no flight |

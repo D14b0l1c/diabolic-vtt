@@ -1,5 +1,5 @@
 ---
-id: MON-07
+id: weeping-harpy
 type: monster
 element: air
 role: regular
@@ -155,7 +155,7 @@ Source review, owner-approved planning recommendation 2026-12-12. No statistic o
 
 | Field | Result |
 |---|---|
-| Identity | MON-07, Medium monstrosity, neutral evil |
+| Identity | Medium monstrosity, neutral evil |
 | Scaling | HP 12 + 4L, AC 12 + floor(L/5), attack PB + 2 + floor(L/8), DC 10 + PB + floor(L/8); all 20 rows and [[Air Creature Scaling]] agree |
 | Defenses | No resistances, immunities or condition immunities; Dexterity and Wisdom saves |
 | Movement | 20 ft., fly 40 ft. (wings, no hover; falls under the normal rules), no flyby |
