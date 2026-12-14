@@ -1,8 +1,21 @@
-# System Reference Document 5.1 catalogs
+# D&D 5E SRD 5.1 catalogs
+
+The tabletop uses these catalogs for D&D 5E (2014) spells, monsters, magic items, equipment, conditions and feats. Each JSON entry points to its source page. Use the PDF to read tables in their original layout.
+
+| Start here | What you'll find |
+| --- | --- |
+| [SRD 5.1 PDF](SRD_CC_v5.1.pdf) | The official rules reference |
+| [Rules catalog guide](../../../docs/rules-catalog.md) | How the tabletop uses catalog entries |
+| [SRD license](../../../LICENSE-SRD.md) | Attribution and license for this folder |
+
+## Attribution
 
 This work includes material taken from the System Reference Document 5.1 ("SRD 5.1") by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.
 
-Everything in this folder is SRD 5.1 material under CC BY 4.0, not the MIT licence that covers the software.
+The files in this folder are covered by CC BY 4.0. The tabletop software uses the [MIT license](../../../LICENSE).
+
+<details>
+<summary>Catalog files and verification</summary>
 
 | File | Contents |
 |---|---|
@@ -16,4 +29,12 @@ Everything in this folder is SRD 5.1 material under CC BY 4.0, not the MIT licen
 | `conditions.json` | The 15 conditions |
 | `feats.json` | The one feat in the SRD |
 
-The JSON files were extracted from the PDF by script. Wording is the SRD's own; each entry has the PDF `page` it came from. Tables inside a description (for example in Teleport or Reincarnate) are flattened into running text, so check the PDF page for those. Run `node --test app/tests/srd-catalog.test.js app/tests/catalog-ids.test.js` to check counts, shapes and that ids used by the rules engine resolve.
+The JSON files were extracted from the PDF and retain the SRD wording. Each entry includes its source `page`. Tables inside descriptions, such as those for Teleport and Reincarnate, appear as running text in the JSON.
+
+From the repository root, check entry counts, data shapes and the IDs the rules engine uses.
+
+```sh
+node --test app/tests/srd-catalog.test.js app/tests/catalog-ids.test.js
+```
+
+</details>
