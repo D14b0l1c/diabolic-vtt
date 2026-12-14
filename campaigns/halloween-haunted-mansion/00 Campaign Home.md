@@ -18,8 +18,9 @@ audience: dm
 **DM only.** Monster stats, secrets and DM notes live here.
 
 ## Start here
-- [[Halloween Campaign DM Walkthrough]] — **start here to run the adventure**: complete step-by-step entrance, twenty lairs, reunion and finale in one DM-only guide.
-- [[First-Time Dungeon Master Guide]] — beginner DM preparation and session walkthrough.
+- [[First-Time Dungeon Master Guide]] — **new DM? Start here.** Physical-table setup, worked first encounter, combat and the final battle; VTT optional.
+- [[Halloween Campaign DM Walkthrough]] — **run the adventure here**: complete step-by-step entrance, twenty lairs, reunion and finale in one DM-only guide.
+- [[Tabletop Play Sheets]] — paper campaign ledger, encounter tracking and Umbraeth battle worksheet. Print or copy before play.
 - [[Player's Guide]] — player-facing rules; distribute this document only, not the repository.
 - [[Dungeon Master's Guide]] — private DM runbook, secrets and reference library.
 - [[Story & Rules/Storyline|Storyline]]: the secret, the 3 acts, Alistair's clues and trust track, the ending, the session plan
