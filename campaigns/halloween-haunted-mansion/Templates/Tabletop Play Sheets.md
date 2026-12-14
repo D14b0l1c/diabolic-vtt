@@ -82,7 +82,7 @@ Individual eaten Treat totals (one row per hero; retain underlying reward record
 Shared crushed Trick totals: STR ___ DEX ___ CON ___ INT ___ WIS ___ CHA ___ Speed ___ AC ___ Attacks ___ Crit range ___
 Other effects/notes: __________
 
-Death erases the deceased's eaten Treats, absorbed powers and marks, not held candy or the shared Trick ledger. Recompute derived stats under the approved candy rulings. Do not use a pending proposal as an approved rule.
+Death erases the deceased's eaten Treats, absorbed powers and marks, not held candy or the shared Trick ledger. Recompute derived stats under the approved candy rulings. Use the numerical adjudication in [[Candy Adjudication]]; record any separate house-rule deviation.
 
 ## Sheet 2 — Expedition commitment and reunion (one per expedition)
 
@@ -126,7 +126,7 @@ Map / entry square(s): __________  Trap or counterplay: __________
 
 Easy DC: ____  Medium DC: ____  Hard DC: ____  Use [[DM Dice and Checks]] for the locked level; explicit room rules override.
 
-Creature profile: __________  Base HP: ____  AC: ____  Attack: ____  DC: ____  Normal damage: ____  Attacks: ____
+Creature profile / level block from [[Monster Stat Blocks]]: __________  Base HP: ____  AC: ____  Attack: ____  DC: ____  Normal damage: ____  Attacks: ____
 Speed / senses / resistance / immunity / vulnerability: __________
 Unlocked traits and actions / recharge / use caps: __________
 Shared Tricks applied once (record final numbers): __________

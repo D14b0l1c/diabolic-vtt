@@ -41,7 +41,7 @@ The previous campaign final-validation branch is a separate documentation change
 
 - Verify the complete vault opens in Obsidian and inspect both Base views.
 - Open the map and token assets during the first DM preparation session.
-- Resolve pending candy and Essence rule proposals before applying them. The twelve-round dawn countdown has since been approved; see [[Umbraeth Final Encounter]].
+- Candy and player Essence adjudication is now recorded in [[Candy Adjudication]] and [[Essence Collection and Corruption]]. Use it in the playtest. The twelve-round dawn countdown is approved; see [[Umbraeth Final Encounter]].
 - Conduct actual playtesting using the Gameplay Balance Review and Session templates.
 - Record the stable campaign release revision after review.
 

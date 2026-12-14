@@ -18,7 +18,7 @@ DM-only runbook. Use [[Umbraeth Scaling]], [[Umbraeth Essence Powers]], [[Story 
 
 Follow [[00 Start#8b. The Fifth Toll — return with the final Essence]] after all committed groups are resolved and reunion rewards are reconciled. An early returning group may hear Alistair ask them to wait; no living hero is pulled from an unfinished lair. The toll is narrative only. After the final round closes once, verify five distinct bottled types remain and the DM explicitly confirms preparation and the party's ritual decision. Advance directly to midnight if early, lock the existing level and trust snapshot at summoning, and manifest Umbraeth at the altar on the original 00 Start entrance map. Retain the physical vials and all surviving effects under their existing rules. Describe the five manifested motifs, explain suppression and begin initiative only after staging. Do not create a separate battlefield or an additional ritual check.
 
-**Approved final setup:** use the staging below, the twelve-round supernatural dawn deadline, and preserve spent resources at midnight. Midnight itself does not recharge once-per-day Essence powers; their ordinary recovery definition remains a separate campaign-wide decision.
+**Approved final setup:** use the staging below, the twelve-round supernatural dawn deadline, and preserve spent resources at midnight. Midnight does not recharge once-per-day absorbed hero Essence powers; they refresh at the permitted between-session long rest, under [[Essence Collection and Corruption]].
 
 ## Expanded final battle staging and preparation
 

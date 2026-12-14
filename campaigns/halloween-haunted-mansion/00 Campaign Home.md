@@ -21,6 +21,7 @@ audience: dm
 - [[First-Time Dungeon Master Guide]] — **new DM? Start here.** Physical-table setup, worked first encounter, combat and the final battle; VTT optional.
 - [[Halloween Campaign DM Walkthrough]] — **run the adventure here**: complete step-by-step entrance, twenty lairs, reunion and finale in one DM-only guide.
 - [[Tabletop Play Sheets]] — paper campaign ledger, encounter tracking and Umbraeth battle worksheet. Print or copy before play.
+- [[Monster Stat Blocks]] — 400 generated, printable stat blocks (20 creatures, levels 1–20); no manual monster scaling calculations.
 - [[Player's Guide]] — player-facing rules; distribute this document only, not the repository.
 - [[Dungeon Master's Guide]] — private DM runbook, secrets and reference library.
 - [[Story & Rules/Storyline|Storyline]]: the secret, the 3 acts, Alistair's clues and trust track, the ending, the session plan
@@ -65,7 +66,7 @@ Start: [[00 Start]]. **The number in a lair's file name is its Devil's Die door*
 |---|---|
 | NPCs | Alistair and Shadeclaw |
 | Villain | Umbraeth and his scaling rules |
-| Monsters | 20 monster stat blocks |
+| Monsters | 20 canonical creature notes and 400 generated level-specific stat blocks |
 | Lairs | 21 maps and scenes (00 Start to 20) |
 | Handouts | Essence, Tricks-or-Treats, Monster-List |
 | Story & Rules | Storyline, Campaign Rules, Lair Scaling |
@@ -79,7 +80,7 @@ Death removes personal Treats and consumed Essence powers. Alistair can resurrec
 ## Release verification
 - [[Campaign Release Review]] — integration gaps, manual VTT procedures and release gates.
 - [[Essence Collection and Corruption]] — inventory and milestone adjudication.
-- [[Candy Adjudication]] — cumulative modifiers and pending numerical defaults.
+- [[Candy Adjudication]] — cumulative modifiers and resolved numerical adjudication.
 - [[Umbraeth Final Encounter]] — final combat procedure.
 
 ## Integrated campaign references (DM only)

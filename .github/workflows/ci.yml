@@ -150,6 +150,8 @@ jobs:
         run: python -I tools/validate_public.py campaigns/halloween-haunted-mansion
       - name: Generated DM walkthrough is current
         run: python -I tools/generate_dm_walkthrough.py --check
+      - name: Generated printable monster stat blocks are current
+        run: node tools/generate_monster_stat_blocks.js --check
       - name: A repeat publication keeps the whole structure
         run: python -I -m unittest discover -s tools/tests -p test_export_public.py -v
 
