@@ -5,6 +5,8 @@ visibility: dm-only
 
 **DM only · Contains the full story and ending.** Run this adventure with the D&D 5e (2014) rules, character sheets, dice and paper. Use the links to prepare, then bring the pages you need in print or as offline copies.
 
+[First time running the game? Start with the first-session walkthrough.](../DM%20Secrets/First-Time%20DM%20Guide%20-%20Winter%20Wonderland.md)
+
 ## Before the first session
 
 - Give players the [Player Guide](../Player%20Guide/Player%20Guide.md). Use [Chapter I](Chapter%20I%20-%20The%20Last%20Christmas%20Wish.md) for Session Zero. The default is three to five heroes starting at level 1. Record each hero's home realm for the ending.
