@@ -5,7 +5,7 @@ type: monster-powers
 ---
 # Ember Imp - Powers
 
-Creature: [[Ember Imp]] · Element: Fire · Shared rules: [[Elemental Monster Powers]] and [[Fire Creature Scaling]]. Original campaign powers, not standard spells; both keep their original function (decisions M166–M175).
+Creature: [[Ember Imp]] · Element: Fire · Shared rules: [[Elemental Monster Powers]] and [[Fire Creature Scaling]]. Original campaign powers, not standard spells; both keep their original function.
 
 ## Spiteful Spark (level 1, signature)
 

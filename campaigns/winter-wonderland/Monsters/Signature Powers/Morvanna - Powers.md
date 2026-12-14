@@ -5,7 +5,7 @@ type: monster-powers
 ---
 # Morvanna - Powers
 
-Creature: [[Morvanna - Stat Block]] · Affinity: primordial winter · Shared rules: [[Elemental Monster Powers]]. Original campaign powers, not standard spells. Six signatures, each an action usable once per encounter (no recharge), unlocking at levels 1, 3, 5, 7, 9 and 11; they stand for primordial winter, palace architecture and forbidden experiment, not Santa's five virtues (decisions M647–M659, M668). DC = 10 + PB + floor(L/8). A signature needs its ward active. No counter needs a check, relic, spell or resource.
+Creature: [[Morvanna - Stat Block]] · Affinity: primordial winter · Shared rules: [[Elemental Monster Powers]]. Original campaign powers, not standard spells. Six signatures, each an action usable once per encounter (no recharge), unlocking at levels 1, 3, 5, 7, 9 and 11; they stand for primordial winter, palace architecture and forbidden experiment, not Santa's five virtues. DC = 10 + PB + floor(L/8). A signature needs its ward active. No counter needs a check, relic, spell or resource.
 
 | Level | Power | Ward | Effect | Immediate counter | Permanent end |
 |---|---|---|---|---|---|

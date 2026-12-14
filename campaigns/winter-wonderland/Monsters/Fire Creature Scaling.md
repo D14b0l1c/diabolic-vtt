@@ -5,7 +5,7 @@ type: monster-scaling
 ---
 # Fire Creature Scaling
 
-Baseline numbers for the three regular Fire creatures of the [[House of the Hearth]]: [[Ember Imp]], [[Molten Toy Soldier]] and [[Wrath Elemental]]. Guardian: [[Ignarok, the Black Hearth]] (scales separately; established 2026-12-10, completing the Fire district). Relic: [[Lantern of Warmth]]. Bestiary: [[Children of the Eternal Flame]]. Decisions M150–M156. Not CR-validated or playtested.
+Baseline numbers for the three regular Fire creatures of the [[House of the Hearth]]: [[Ember Imp]], [[Molten Toy Soldier]] and [[Wrath Elemental]]. Guardian: [[Ignarok, the Black Hearth]] (scales separately; established 2026-12-10, completing the Fire district). Relic: [[Lantern of Warmth]]. Bestiary: [[Children of the Eternal Flame]]. Not CR-validated or playtested.
 
 ## District identity
 
@@ -21,7 +21,6 @@ Everything offensive is the same as [[Spirit Creature Scaling]] and [[Air Creatu
 
 | Statistic | Ember Imp | Molten Toy Soldier | Wrath Elemental |
 |---|---|---|---|
-| ID | MON-09 | MON-10 | MON-11 |
 | Role | Ignition and evasion | Armored frontline | Escalating area threat |
 | Type | Small elemental | Medium construct | Medium elemental |
 | HP | 8 + 4L | 12 + 5L | 14 + 5L |
@@ -43,7 +42,7 @@ The Imp matches the [[Hollow Spirit]] and [[Screaming Caroller]]; the Soldier ma
 
 ## Fire district balance review
 
-Established (owner-approved 2026-12-10), decisions M228–M229. Keep all three Fire formulas as they are; no change to HP, AC, attack, DC or damage.
+Established (owner-approved 2026-12-10), Keep all three Fire formulas as they are; no change to HP, AC, attack, DC or damage.
 
 **Countermeasures.** Every Fire counter is check-free; the cost is the action, not a failed roll. That sets Fire apart from Spirit's checked interactions and Air's reaction-dependent defenses. Fire never takes heroes' actions or reactions away; it makes them choose how to spend them.
 
@@ -86,11 +85,11 @@ The Uncontained Hearth (two Elementals, or one plus a support creature) stays an
 
 **Map standard (consolidated).** Designated active hearths and their controls; straight marching lanes and enough floor to go round heated squares; heated squares and burst areas as temporary overlays; pressure controls; clearly marked warning areas; several approach routes; ground-level mechanisms; guaranteed clues to every counter; a reachable retreat; any room fire damage stated explicitly. Permanent features and creature-made effects stay distinct. Details in [[Ember Imp]], [[Molten Toy Soldier]] and [[Wrath Elemental]].
 
-**Test first:** three level 1 heroes against the combined fight; a fire-specialized hero against Imps and Elementals; Hearthburst at levels 1, 5 and 20; cancelling a committed burst; several damage events in one round; early venting followed by more damage; two bursts at once; a heated square blocking a control; Hearth Scuttle among several hearths; the level 5 Multiattack step; retreating while a burst is charging. Then: a fire-immune creature in a heated square, several heroes on one control, one control linked to two Elementals. Challenge Ratings Calculated in each creature note (M859–M862); combat validation pending.
+**Test first:** three level 1 heroes against the combined fight; a fire-specialized hero against Imps and Elementals; Hearthburst at levels 1, 5 and 20; cancelling a committed burst; several damage events in one round; early venting followed by more damage; two bursts at once; a heated square blocking a control; Hearth Scuttle among several hearths; the level 5 Multiattack step; retreating while a burst is charging. Then: a fire-immune creature in a heated square, several heroes on one control, one control linked to two Elementals. Challenge Ratings Calculated in each creature note; combat validation pending.
 
-## Encounter difficulty (M877, Calculated)
+## Encounter difficulty (Calculated)
 
-2014 DMG encounter budget (M841), as for Spirit ([[Spirit Creature Scaling]], M875): XP from each creature's calculated Challenge Rating, the count multiplier for adjusted XP, and the per-hero thresholds times the party size. The compositions are the candidates above, unchanged and still provisional until the map; the weaker-creature flag never triggered; campaign threat labels stay (M842). Status: Calculated, pending combat validation.
+2014 DMG encounter budget, as for Spirit ([[Spirit Creature Scaling]]): XP from each creature's calculated Challenge Rating, the count multiplier for adjusted XP, and the per-hero thresholds times the party size. The compositions are the candidates above, unchanged and still provisional until the map; the weaker-creature flag never triggered; campaign threat labels stay. Status: Calculated, pending combat validation.
 
 | Encounter | Heroes | DMG difficulty by scaling level |
 |---|---|---|
@@ -125,8 +124,8 @@ The Uncontained Hearth (two Elementals, or one plus a support creature) stays an
 | [[Ignarok, the Black Hearth]] (solo) | 4 | L1 Medium; L2–3 Easy; L4 below Easy; L5 Easy; L6–7 below Easy; L8–9 Easy; L10–13 below Easy; L14 Easy; L15–16 below Easy; L17–20 Easy |
 | [[Ignarok, the Black Hearth]] (solo) | 5 | L1–4 Easy; L5 below Easy; L6–8 Easy; L9–11 below Easy; L12–13 Easy; L14–16 below Easy; L17–18 Easy; L19–20 below Easy |
 
-Totals: below Easy 527, Easy 70, Medium 3, Hard 0, Deadly 0 (of 600). This district shares finding **F017** in [[Consistency Audit]]: the DMG budget rates almost every encounter Easy or below; combat tests decide whether the CR method understates these fights or they are light.
+Totals: below Easy 527, Easy 70, Medium 3, Hard 0, Deadly 0 (of 600). This district shares the encounter-difficulty finding in [[Consistency Audit]]: the DMG budget rates almost every encounter Easy or below; combat tests decide whether the CR method understates these fights or they are light.
 
-## Level 1 placement (M899)
+## Level 1 placement
 
 Defer the Combined high threat encounter for three level 1 heroes until level 2 (2.65% defeat and 3.55% death at level 1), and treat The Scorched Procession at level 1 with care. Point out each ember mark, that an adjacent ally can put it out, and that it keeps burning on a hero at 0 hit points; putting out marks and stabilizing roughly halved deaths in testing. Introduce single signatures before combined encounters when four or five heroes start at level 1. Areas stay open to exploration, avoidance and later return; creatures attack active threats first; rescue and stabilizing guidance is in the [[DM Guide]]. No statistic changes. Results in [[Combat Validation Record]].

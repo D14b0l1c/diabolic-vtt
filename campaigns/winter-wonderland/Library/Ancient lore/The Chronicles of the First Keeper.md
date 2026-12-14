@@ -3,7 +3,7 @@ id: chronicles-of-the-first-keeper
 type: manuscript
 category: ancient-lore
 visibility: player-discoverable
-status: established (owner-approved planning recommendation 2026-12-12, LR37)
+status: established (owner-approved planning recommendation 2026-12-12)
 manuscript_number: 5
 discovery_roll: 14
 rarity: common
@@ -13,7 +13,7 @@ author: Eldrivar
 
 ![[The Chronicles of the First Keeper.png|400]]
 
-> Ancient Manuscript 05 of the [[Archives of Eternal Winter]]. Established text (LR37).
+> Ancient Manuscript 05 of the [[Archives of Eternal Winter]]. Established text.
 
 Reading reward: [[Ancient Scholar]] (see [[Manuscript Mastery]]).
 

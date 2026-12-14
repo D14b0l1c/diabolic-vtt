@@ -1,6 +1,6 @@
 ---
 visibility: dm-only
-status: established (owner-approved planning recommendation 2026-12-12, LR37)
+status: established (owner-approved planning recommendation 2026-12-12)
 type: manuscript-reference
 ---
 # The Legacy of Saint Nicholas - DM Reference
@@ -56,6 +56,6 @@ Do not treat these cues as automatic curse removal, guaranteed successes, or add
 
 ## Continuity
 
-Eldrivar's authorship, Nicholas's early possessions, travel traditions, additional historical titles and the Winter of Empty Cupboards anecdote are established (LR37, LR38). Nicholas's birthplace is open by design; he is humanoid in play (MON-21) and "celestial traveler" names his tradition, not his type (LR10). Morvanna's ancient domain now lies beneath the village (LR33).
+Eldrivar's authorship, Nicholas's early possessions, travel traditions, additional historical titles and the Winter of Empty Cupboards anecdote are established. Nicholas's birthplace is open by design; he is humanoid in play and "celestial traveler" names his tradition, not his type. Morvanna's ancient domain now lies beneath the village.
 
 The manuscript cover remains pending.

@@ -1,6 +1,6 @@
 # Campaign Chapters and Progression
 
-> The only active campaign structure (established, owner-approved planning recommendation 2026-12-12, LR03). Supersedes the earlier five acts. Canon: [[Campaign Lore - Canon Reference]].
+> The only active campaign structure (established, owner-approved planning recommendation 2026-12-12). Supersedes the earlier five acts. Canon: [[Campaign Lore - Canon Reference]].
 
 3. Establish the campaign chapters
 
@@ -19,9 +19,9 @@ Chapters III and IV can overlap, allowing players to research and use items as t
 
 Running outline for Chapters II–VIII (established, owner-approved 2026-12-10): [[Chapters II-VIII - DM Outline]].
 
-## Master adventure route (ADV05)
+## Master adventure route
 
-Established (owner-approved planning recommendation 2026-12-12, ADV05, ADV14–ADV23, ADV27). The logical progression, not a fixed order of every area event; Chapters III and IV overlap, and optional exploration and research continue wherever locations stay open. Running cards: [[Chapters II-VIII - DM Outline]].
+Established (owner-approved planning recommendation 2026-12-12). The logical progression, not a fixed order of every area event; Chapters III and IV overlap, and optional exploration and research continue wherever locations stay open. Running cards: [[Chapters II-VIII - DM Outline]].
 
 | Step | Chapter | Gate to the next step |
 |---|---|---|
@@ -33,7 +33,7 @@ Established (owner-approved planning recommendation 2026-12-12, ADV05, ADV14–A
 | The Forsaken Claus | VII | Killed, cleansed or contained |
 | Restoration, disposition and departure | VIII | The completion checklist |
 
-## Required and optional content (ADV27)
+## Required and optional content
 
 Optional content gives real choices, benefits and world restoration, but never becomes required through an undocumented dependency.
 
@@ -52,7 +52,7 @@ Optional content gives real choices, benefits and world restoration, but never b
 | Binding restoration | Stabilizing all five leystones |
 | Final disposition and conclusion | Going home rather than staying |
 
-## Default party and advancement (ADV14–ADV17, ADV20)
+## Default party and advancement
 
 | Setting | Default |
 |---|---|
@@ -65,7 +65,7 @@ Optional content gives real choices, benefits and world restoration, but never b
 | District order | Players choose |
 | Campaign countdown | None |
 
-Parties outside three to five heroes need an explicit DM balance adjustment; they are outside the current baseline. The milestone schedule is the one in the [[Consistency Audit]] (M796–M800), adopted as the adventure's table:
+Parties outside three to five heroes need an explicit DM balance adjustment; they are outside the current baseline. The milestone schedule is the one in the [[Consistency Audit]], adopted as the adventure's table:
 
 | Accomplishment | Level after | Level gained? |
 |---|---|---|
@@ -83,9 +83,9 @@ Parties outside three to five heroes need an explicit DM balance adjustment; the
 
 Seven level increases in all; never a level per chapter, puzzle, manuscript, guardian restoration objective or leystone.
 
-**The first milestone (ADV16).** The first substantive district challenge can be met by combat, exploration, an environmental objective or another established meaningful interaction; it never requires killing a regular creature. If the party skips every optional challenge and heads straight for its first guardian, award the milestone once the entrance objective is done and before guardian initiative, so the first guardian is normally met at level 2.
+**The first milestone.** The first substantive district challenge can be met by combat, exploration, an environmental objective or another established meaningful interaction; it never requires killing a regular creature. If the party skips every optional challenge and heads straight for its first guardian, award the milestone once the entrance objective is done and before guardian initiative, so the first guardian is normally met at level 2.
 
-**When to award (ADV17).** When the accomplishment is actually complete and the party reaches a calm pause.
+**When to award.** When the accomplishment is actually complete and the party reaches a calm pause.
 
 | Situation | Ruling |
 |---|---|
@@ -100,9 +100,9 @@ Seven level increases in all; never a level per chapter, puzzle, manuscript, gua
 
 Gaining a level is not a long rest and refreshes nothing on its own; follow the normal advancement rules for HP, slots and features.
 
-**Who advances (ADV20).** Milestones are unique accomplishments in a shared ledger; each eligible participating hero gains each one once. Eligible means alive and in the active party when the milestone is awarded; a replacement enters at the party's level and never receives a milestone that level already includes (M897, owner-approved planning recommendation 2026-12-12). Replacement heroes join at the agreed party level ([[Rest, Death and Defeat]]) without another hero's manuscript progress. A table that prefers experience points decides before play and uses the XP option (creature base XP plus story XP at each level-granting milestone) in [[Campaign Encounter and Advancement Budget]]. Never mix milestone levels with XP.
+**Who advances.** Milestones are unique accomplishments in a shared ledger; each eligible participating hero gains each one once. Eligible means alive and in the active party when the milestone is awarded; a replacement enters at the party's level and never receives a milestone that level already includes (owner-approved planning recommendation 2026-12-12). Replacement heroes join at the agreed party level ([[Rest, Death and Defeat]]) without another hero's manuscript progress. A table that prefers experience points decides before play and uses the XP option (creature base XP plus story XP at each level-granting milestone) in [[Campaign Encounter and Advancement Budget]]. Never mix milestone levels with XP.
 
-## Starting-level presets (ADV18, ADV19)
+## Starting-level presets
 
 | Preset | Start | Typical Santa level | Finish | Level-eligible Santa signatures |
 |---|---|---|---|---|
@@ -115,7 +115,7 @@ Gaining a level is not a long rest and refreshes nothing on its own; follow the 
 
 A beginner party meets Santa at level 6 and sees Aura of Lost Hope, Howling Blizzard and Flames of the Black Hearth, but not the higher signatures; that gating is intended. Actual use still depends on phase, weapon state, action economy and circumstance, and signatures are never unlocked just because they are written down. Every environmental objective and victory route is open from level 1. Higher presets still need monster balance testing.
 
-## Sessions and pacing (ADV22, ADV23)
+## Sessions and pacing
 
 Planning estimates for three- to four-hour sessions, not playtested:
 

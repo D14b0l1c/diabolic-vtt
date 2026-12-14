@@ -578,7 +578,7 @@ Phase 15 has two parts. 15A, campaign data only, started on 2026-12-12; 15B, pla
 
 ### 15A: campaign design and data (in progress)
 
-- [x] Magic rules (MG01–MG34), area events (128 of 128), lore (LR01–LR40) and adventure running procedures (ADV01–ADV40) established in the vault.
+- [x] Magic rules, area events (128 of 128), [campaign lore](../campaigns/winter-wonderland/Storyline/Campaign%20Lore%20-%20Canon%20Reference.md) and adventure running procedures established in the vault.
 - [ ] Monsters: all 22 creature profiles checked and their 720 Challenge Rating variants calculated; campaign-wide attrition and tactical validation still open, and creature statistics are not frozen.
 - [ ] Remaining creature tokens and runtime-sized copies of the concept art.
 - [ ] Campaign manifest and theme (prepared on a branch; merged with the first overhead battle map, starting with the Sanctum of the First Star).

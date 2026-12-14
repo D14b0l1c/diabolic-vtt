@@ -1,5 +1,5 @@
 ---
-id: MON-18
+id: frozen-heart-elemental
 type: monster
 element: water
 role: regular
@@ -9,7 +9,7 @@ status: established (owner-approved 2026-12-10)
 
 ![[Frozen Heart Elemental.png|400]] ![[Frozen Heart Elemental - Token.png|160]]
 
-Regular Water creature of the [[Starlit Reindeer Barn]]. Element: Water. Original virtue: Love. Corruption: Hatred. Guardian: [[Crysalith, the Heartless]]. Relic: [[Heart of Love]]. Bestiary: [[Creatures of the Frozen Depths]]. Powers: [[Frozen Heart Elemental - Powers]]. Baseline: [[Water Creature Scaling]]. Combat role: area cold damage, slowing and temporary frozen terrain (decisions M450–M482). Where the [[Frostbound Nymph]] separates companions emotionally, the Elemental separates them physically: its ice makes it harder to reach and protect a friend, but never stops movement for good or requires the Fire district.
+Regular Water creature of the [[Starlit Reindeer Barn]]. Element: Water. Original virtue: Love. Corruption: Hatred. Guardian: [[Crysalith, the Heartless]]. Relic: [[Heart of Love]]. Bestiary: [[Creatures of the Frozen Depths]]. Powers: [[Frozen Heart Elemental - Powers]]. Baseline: [[Water Creature Scaling]]. Combat role: area cold damage, slowing and temporary frozen terrain. Where the [[Frostbound Nymph]] separates companions emotionally, the Elemental separates them physically: its ice makes it harder to reach and protect a friend, but never stops movement for good or requires the Fire district.
 
 ## Backstory
 
@@ -180,13 +180,13 @@ Same HP and AC as the Wrath Elemental at every level (19 / 12 at L1 to 114 / 16 
 
 **Test first:** three level 1 heroes, with all three bunched in the pulse; Frozen Basin's level 3 unlock; slowing and ice together; Poisoned Affection with both; a party with no heat items; check-free physical clearing. Then two separate pulses, attempted stacking, overlapping Basins, clearing while standing in the ice, a 25-ft. hero, a cold-immune hero failing the save, Freedom of Movement, the pulse catching a Nymph, forced movement across ice, retreat with slowing and ice active, and defeat cleanup with several affected creatures. Keep the proposed numbers; the full Water review is in [[Water Creature Scaling]]. Challenge Rating Calculated (see below).
 
-## Validation record (M808)
+## Validation record
 
 Source review, owner-approved planning recommendation 2026-12-12. No statistic or ability changed.
 
 | Field | Result |
 |---|---|
-| Identity | MON-18, Medium elemental, neutral evil |
+| Identity | Medium elemental, neutral evil |
 | Scaling | HP 14 + 5L, AC 12 + floor(L/5), attack PB + 2 + floor(L/8), DC 10 + PB + floor(L/8); all 20 rows and [[Water Creature Scaling]] agree |
 | Defenses | Cold and poison immunity; exhaustion and poisoned immunity; Strength and Constitution saves |
 | Movement | 25 ft., swim 25 ft.; Frostwalk; no flight |
@@ -201,7 +201,7 @@ Source review, owner-approved planning recommendation 2026-12-12. No statistic o
 
 ## Challenge Rating (Calculated)
 
-M851–M869 conventions. The Pulse on two targets in round 1 beats an attack action at every level, then attacks: DPR 5.33 / 13.33 / 20.33 / 26.67; attack bonus governs (about 56–66% of the damage). Frozen Basin deals no damage and is never chosen. Cold and poison immunity get no multiplier (judged for this creature). Slowing and terrain get no CR adjustment; M849 tests measure them with Poisoned Affection and Revenant pursuit.
+The Challenge Rating conventions in [[Consistency Audit]] apply. The Pulse on two targets in round 1 beats an attack action at every level, then attacks: DPR 5.33 / 13.33 / 20.33 / 26.67; attack bonus governs (about 56–66% of the damage). Frozen Basin deals no damage and is never chosen. Cold and poison immunity get no multiplier (judged for this creature). Slowing and terrain get no CR adjustment; Combat tests measure them with Poisoned Affection and Revenant pursuit.
 
 | L | HP | AC | Attack | DPR | Defensive CR | Offensive CR | CR | XP |
 |---|---|---|---|---|---|---|---|---|

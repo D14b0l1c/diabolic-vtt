@@ -1,5 +1,5 @@
 ---
-id: MON-01
+id: hollow-spirit
 type: monster
 element: spirit
 role: regular
@@ -9,7 +9,7 @@ status: established (owner-approved 2026-12-10)
 
 ![[Hollow Spirit.png|400]] ![[Hollow Spirit - Token.png|160]]
 
-District: [[Archives of Eternal Winter]]. Element: Spirit. Original virtue: Hope. Corruption: Despair. Role: regular creature (fear, isolation, spiritual disruption). Bestiary: [[Spirits Beyond the Veil]]. Guardian of the district: [[Astravex, the Hope Eater]]. Powers detail: [[Hollow Spirit - Powers]]. Shared numbers: [[Spirit Creature Scaling]]. This note sets the regular-creature stat block format for the other nineteen elemental creatures (decisions M01–M16).
+District: [[Archives of Eternal Winter]]. Element: Spirit. Original virtue: Hope. Corruption: Despair. Role: regular creature (fear, isolation, spiritual disruption). Bestiary: [[Spirits Beyond the Veil]]. Guardian of the district: [[Astravex, the Hope Eater]]. Powers detail: [[Hollow Spirit - Powers]]. Shared numbers: [[Spirit Creature Scaling]]. This note sets the regular-creature stat block format for the other nineteen elemental creatures.
 
 ## Backstory
 
@@ -168,13 +168,13 @@ Expected damage per attack action with crits included (no advantage or other mod
 
 Encounter, locked L, current and maximum HP, position (local or global), initiative, lantern available or spent, whose courage it holds and when that fear ends, reaction used, conditions, and status (active, bypassed, unresolved, defeated). The lantern's look can show whether it holds a spark.
 
-## Validation record (M808)
+## Validation record
 
-Source review, owner-approved planning recommendation 2026-12-12 (M809, M851). No findings; no statistic or ability changed.
+Source review, owner-approved planning recommendation 2026-12-12. No findings; no statistic or ability changed.
 
 | Field | Result |
 |---|---|
-| Identity | MON-01, Medium undead, neutral evil while hostile |
+| Identity | Medium undead, neutral evil while hostile |
 | Scaling | HP 8 + 4L, AC 11 + floor(L/5), attack PB + 2 + floor(L/8), DC 10 + PB + floor(L/8); all 20 table rows and both cards match the formulas and [[Spirit Creature Scaling]] |
 | Defenses | Poison immunity; exhaustion and poisoned immunity; Wisdom save only |
 | Movement | 30 ft., fly 30 ft. (hover); no ranged damage |
@@ -187,9 +187,9 @@ Source review, owner-approved planning recommendation 2026-12-12 (M809, M851). N
 | CR | Calculated, pending combat validation |
 | Findings | None |
 
-## Challenge Rating (M851, Calculated)
+## Challenge Rating (Calculated)
 
-2014 DMG method with the campaign conventions in [[Consistency Audit]] (M851). Assumptions: no effective-HP multiplier (narrow poison immunity); no flight AC adjustment (no ranged damage); three-round damage is Spectral Touch every round, since the lantern deals no damage and costs the damage action; Lantern of Lost Courage gets no CR adjustment (single target, once per encounter, one round, the whole action, a check-free counter). Attack bonus governs offense.
+2014 DMG method with the campaign conventions in [[Consistency Audit]]. Assumptions: no effective-HP multiplier (narrow poison immunity); no flight AC adjustment (no ranged damage); three-round damage is Spectral Touch every round, since the lantern deals no damage and costs the damage action; Lantern of Lost Courage gets no CR adjustment (single target, once per encounter, one round, the whole action, a check-free counter). Attack bonus governs offense.
 
 | L | HP | AC | Attack | Three-round DPR | Defensive CR | Offensive CR | CR | XP |
 |---|---|---|---|---|---|---|---|---|

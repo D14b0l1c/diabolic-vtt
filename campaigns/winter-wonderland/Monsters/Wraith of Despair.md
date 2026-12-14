@@ -1,5 +1,5 @@
 ---
-id: MON-03
+id: wraith-of-despair
 type: monster
 element: spirit
 role: regular
@@ -9,7 +9,7 @@ status: established (owner-approved 2026-12-10)
 
 ![[Wraith of Despair.png|400]] ![[Wraith of Despair - Token.png|160]]
 
-District: [[Archives of Eternal Winter]]. Element: Spirit. Original virtue: Hope. Corruption: Despair. Role: regular creature (healing suppression, spiritual disruption). Bestiary: [[Spirits Beyond the Veil]]. Guardian of the district: [[Astravex, the Hope Eater]]. Powers detail: [[Wraith of Despair - Powers]]. Shared numbers and the district balance review: [[Spirit Creature Scaling]]. Format and shared rules follow the [[Hollow Spirit]] (decisions M33–M48; balance M49–M52).
+District: [[Archives of Eternal Winter]]. Element: Spirit. Original virtue: Hope. Corruption: Despair. Role: regular creature (healing suppression, spiritual disruption). Bestiary: [[Spirits Beyond the Veil]]. Guardian of the district: [[Astravex, the Hope Eater]]. Powers detail: [[Wraith of Despair - Powers]]. Shared numbers and the district balance review: [[Spirit Creature Scaling]]. Format and shared rules follow the [[Hollow Spirit]] (Spirit balance review).
 
 This is a campaign creature of its own; despite the name it has none of the broad immunities or life drain of a standard wraith.
 
@@ -163,28 +163,28 @@ Defeated wraiths never respawn. After a retreat a surviving wraith keeps its HP 
 
 Against a +2 Wisdom save with enough missing HP, expected healing lost per attempt: L1 0.9, L5 1.5, L11 2.4, L17–20 4.5. Small on a conscious hero, decisive on a fallen one, which is why all seven limits in [[Wraith of Despair - Powers]] stay. The district-wide review is in [[Spirit Creature Scaling]].
 
-## Validation record (M808)
+## Validation record
 
 Source review, owner-approved planning recommendation 2026-12-12. No statistic or ability changed.
 
 | Field | Result |
 |---|---|
-| Identity | MON-03, Medium undead, neutral evil |
+| Identity | Medium undead, neutral evil |
 | Scaling | HP 10 + 4L, AC 12 + floor(L/5), attack PB + 2 + floor(L/8), DC 10 + PB + floor(L/8), healing cut = PB; all 20 rows and [[Spirit Creature Scaling]] agree |
 | Defenses | Poison immunity; exhaustion and poisoned immunity; Wisdom and Charisma saves |
 | Movement | 30 ft., fly 30 ft. (hover); no ranged damage |
 | Actions | Withering Touch; Multiattack from L5; Extinguished Recovery as its reaction |
-| Signatures | Extinguished Recovery: every completeness field stated ([[Wraith of Despair - Powers]]); resolution order clarified (F015) |
+| Signatures | Extinguished Recovery: every completeness field stated ([[Wraith of Despair - Powers]]); resolution order clarified  |
 | Countermeasures | Rekindle the Spark: action within 5 ft., DC 12 Medicine or Insight |
 | Persistence | Automatic return on defeat only to a living recipient within 30 ft., otherwise the spark fades; a held spark and HP persist through retreat; no respawn |
 | Environment | Room rules as written |
 | Rewards | XP only |
 | CR | Calculated, pending combat validation |
-| Findings | F015, resolved by wording only |
+| Findings | Healing resolution order clarified without changing the mechanic |
 
 ## Challenge Rating (Calculated)
 
-M851–M853 conventions. The signature is a reaction and never costs its attack, so the three-round routine is attacks every round; attack bonus governs. No defensive adjustments (narrow poison immunity, two proficient saves, melee-only flight). Healing prevention gets no CR adjustment at this stage; M849 tests measure healing prevented and recovered, healing lost, heroes kept unconscious, actions spent recovering sparks, opportunity attacks given up and combined pressure.
+The Challenge Rating conventions in [[Consistency Audit]] apply. The signature is a reaction and never costs its attack, so the three-round routine is attacks every round; attack bonus governs. No defensive adjustments (narrow poison immunity, two proficient saves, melee-only flight). Healing prevention gets no CR adjustment at this stage; Combat tests measure healing prevented and recovered, healing lost, heroes kept unconscious, actions spent recovering sparks, opportunity attacks given up and combined pressure.
 
 | L | HP | AC | Attack | DPR | Defensive CR | Offensive CR | CR | XP |
 |---|---|---|---|---|---|---|---|---|

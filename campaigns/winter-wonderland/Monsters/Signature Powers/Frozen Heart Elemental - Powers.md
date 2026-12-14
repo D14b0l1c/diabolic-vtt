@@ -5,7 +5,7 @@ type: monster-powers
 ---
 # Frozen Heart Elemental - Powers
 
-Creature: [[Frozen Heart Elemental]] · Element: Water · Shared rules: [[Elemental Monster Powers]] and [[Water Creature Scaling]]. Original campaign powers, not standard spells. DC = 10 + PB + floor(L/8). Crystalline Heart Pulse and Frozen Basin are the original pair, kept in their roles (decisions M463–M479). The pulse's 10-ft. radius, Constitution save, half damage on a success and 10-ft. slowing, and the Basin's 10-ft. square, 30-ft. range, difficult terrain, duration and tool-or-heat clearing are original; the damage dice, level 3 unlock, placement rules, check-free physical clearing and interaction rules are added.
+Creature: [[Frozen Heart Elemental]] · Element: Water · Shared rules: [[Elemental Monster Powers]] and [[Water Creature Scaling]]. Original campaign powers, not standard spells. DC = 10 + PB + floor(L/8). Crystalline Heart Pulse and Frozen Basin are the original pair, kept in their roles. The pulse's 10-ft. radius, Constitution save, half damage on a success and 10-ft. slowing, and the Basin's 10-ft. square, 30-ft. range, difficult terrain, duration and tool-or-heat clearing are original; the damage dice, level 3 unlock, placement rules, check-free physical clearing and interaction rules are added.
 
 ## Crystalline Heart Pulse (level 1, once per encounter)
 

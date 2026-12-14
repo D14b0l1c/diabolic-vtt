@@ -5,7 +5,7 @@ type: monster-powers
 ---
 # Gildrath, the Hoarder - Powers
 
-Creature: [[Gildrath, the Hoarder]] · Element: Earth · Shared rules: [[Elemental Monster Powers]]. Original campaign powers, not standard spells. Six signatures, each an action usable once per encounter, unlocking at levels 1, 3, 5, 7, 9 and 11 (the guardian schedule of [[Astravex, the Hope Eater]]). Tribute of the Golden Vault and Hoardbound Treasury are the original two, kept in their original roles; the other four complete the set (decisions M381–M396). DC = 10 + PB + floor(L/8). No countermeasure ever costs equipment, coin, a spell slot or another resource.
+Creature: [[Gildrath, the Hoarder]] · Element: Earth · Shared rules: [[Elemental Monster Powers]]. Original campaign powers, not standard spells. Six signatures, each an action usable once per encounter, unlocking at levels 1, 3, 5, 7, 9 and 11 (the guardian schedule of [[Astravex, the Hope Eater]]). Tribute of the Golden Vault and Hoardbound Treasury are the original two, kept in their original roles; the other four complete the set. DC = 10 + PB + floor(L/8). No countermeasure ever costs equipment, coin, a spell slot or another resource.
 
 | Level | Power | Effect | Counter | Shut off by |
 |---|---|---|---|---|

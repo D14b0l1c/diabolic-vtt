@@ -5,7 +5,7 @@ type: monster-powers
 ---
 # The Forsaken Claus - Powers
 
-Creature: [[The Forsaken Claus - Stat Block]] · Elements: all five · Shared rules: [[Elemental Monster Powers]]. Original campaign powers, not standard spells. Six signatures, each an action usable once per encounter (no recharge), unlocking at levels 1, 3, 5, 7, 9 and 11; the first five keep the chosen draft's names, one per corrupted weapon, and the Fivefold Curse adapts the earlier draft's combined power (decisions M591–M606, M620). DC = 11 + PB + floor(L/8). A signature is available only while its weapon is empowered (not suppressed or purified). No counter needs a check (except the optional self-release), equipment, coin, a spell slot or a relic charge.
+Creature: [[The Forsaken Claus - Stat Block]] · Elements: all five · Shared rules: [[Elemental Monster Powers]]. Original campaign powers, not standard spells. Six signatures, each an action usable once per encounter (no recharge), unlocking at levels 1, 3, 5, 7, 9 and 11; the first five keep the chosen draft's names, one per corrupted weapon, and the Fivefold Curse adapts the earlier draft's combined power. DC = 11 + PB + floor(L/8). A signature is available only while its weapon is empowered (not suppressed or purified). No counter needs a check (except the optional self-release), equipment, coin, a spell slot or a relic charge.
 
 | Level | Power | Weapon | Effect | Immediate counter | Permanent end |
 |---|---|---|---|---|---|

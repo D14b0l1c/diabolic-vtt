@@ -3,7 +3,7 @@ id: chronicles-of-the-first-winter
 type: manuscript
 category: ancient-lore
 visibility: player-discoverable
-status: established (owner-approved planning recommendation 2026-12-12, LR37)
+status: established (owner-approved planning recommendation 2026-12-12)
 manuscript_number: 2
 discovery_roll: 11
 rarity: common
@@ -13,7 +13,7 @@ author: Elarion
 
 ![[The Chronicles of the First Winter.png|400]]
 
-> Ancient Manuscript 02 of the [[Archives of Eternal Winter]]. Established text (LR37).
+> Ancient Manuscript 02 of the [[Archives of Eternal Winter]]. Established text.
 
 Reading reward: [[Keeper of History]] (see [[Manuscript Mastery]]).
 

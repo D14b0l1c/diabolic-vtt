@@ -1,6 +1,6 @@
 # Emotional Resonance and Forbidden Magic
 
-> Established lore (MG21, MG22, owner-approved planning recommendation 2026-12-12). Shared magic rules: [[Magic System - Rules Reference]].
+> Established lore (owner-approved planning recommendation 2026-12-12). Shared magic rules: [[Magic System - Rules Reference]].
 
 ## Table rule
 

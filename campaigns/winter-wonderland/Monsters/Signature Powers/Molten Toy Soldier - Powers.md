@@ -5,7 +5,7 @@ type: monster-powers
 ---
 # Molten Toy Soldier - Powers
 
-Creature: [[Molten Toy Soldier]] · Element: Fire · Shared rules: [[Elemental Monster Powers]] and [[Fire Creature Scaling]]. Original campaign powers, not standard spells; both keep their original function (decisions M187–M196).
+Creature: [[Molten Toy Soldier]] · Element: Fire · Shared rules: [[Elemental Monster Powers]] and [[Fire Creature Scaling]]. Original campaign powers, not standard spells; both keep their original function.
 
 ## March of the Burning Guard (level 1, signature)
 
