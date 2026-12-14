@@ -26,29 +26,32 @@ Before the first committed expedition, a question about existing Halloween candy
 
 Maintain raw signed totals separately for STR, DEX, CON, INT, WIS, CHA, speed, AC, attacks and critical range. Store the unmodified character or scaled creature statistics separately. Rebuild effective statistics from these values whenever level or ledger changes; never add a cumulative total to a value that already includes it. Use normal 2014 ability modifiers and applicable proficiency. Do not change the locked expedition level, number of attacks, damage dice or ability unlock level merely because a candy changes an attribute. Explicit scaled monster attack and save DC formulas are separate from ability-derived rolls; apply direct attack penalties to attack rolls once. Do not retroactively change resolved encounters.
 
-## Proposed numerical defaults (approval required)
+## Campaign numerical adjudication
 
-The original tables do not specify all numerical boundaries. The following are proposed for playtesting, not active replacements until approved. Announce any ruling consistently before the first candy roll.
+The following campaign rulings adopt the previously proposed interpretations for consistent tabletop play. They do not replace the original reward tables or change the approved scaling formulas. Explain them before the first candy roll; use the same values for the entire trial.
 
-| Effect | Proposed interpretation |
+| Effect | Campaign ruling |
 |---|---|
 | Ability score | Bound effective scores to 1–30, retaining raw accumulated totals. Normal class advancement rules are separate. |
-| Constitution | Recalculate hero maximum HP using the effective Constitution modifier difference times character level; change current HP by the same difference without reviving a hero at zero. Explicit scaled monster HP remains independent of Constitution. |
-| Speed | Each modifier is one foot; minimum zero. Track exact feet even on a five-foot grid; do not round each candy to five feet. Apply to existing movement modes only. |
-| AC | Add signed ledger total to normal AC; no extra candy cap proposed, subject to balance review. |
+| Constitution | Recalculate hero maximum HP using the effective Constitution modifier difference times character level (minimum 1 maximum HP); change current HP by the same actual maximum-HP difference, bounded by 0 and the new maximum. A hero already at 0 stays at 0. Explicit scaled monster HP remains independent of Constitution. |
+| Speed | Each modifier is one foot; minimum zero. Track exact feet even on a five-foot grid; do not round each candy to five feet. Apply only to movement modes with a positive unmodified speed (a creature with no walking speed does not gain walking). |
+| AC | Add signed ledger total to normal AC; no additional candy cap. Ordinary attack rules still apply. |
 | Attack | Add signed direct modifier once to each attack roll, not damage, save DC or checks. |
 | Critical Focus | Expand existing critical range by one natural face per candy, never below natural 2; natural 1 misses and natural 20 retains its normal critical result. |
 | Blunders | Narrow existing critical range by one face per Trick, never above natural 20. Against a normal natural-20-only monster, further Blunders have no immediate effect; retain the raw ledger for expanded-range monsters. |
-| Expanded critical range | Non-20 expanded critical results require a successful hit under this proposed campaign convention. Do not apply attack bonuses to the natural die face. |
+| Expanded critical range | Non-20 results in a candy-modified expanded critical range require a successful hit under this campaign convention. Do not apply attack bonuses to the natural die face. |
 | Restoration | If the receiving hero is alive and at zero HP, restore full current maximum HP immediately and clear death saves; refused for a hero above zero HP, so the candy stays held. A hero at zero HP cannot eat; another hero within 5 feet feeds it with an action in combat, or freely outside combat. No resurrection or repeatable heal. |
 | Rotten Trick | Roll D6 once, together with the candy roll: 1 STR, 2 DEX, 3 CON, 4 INT, 5 WIS, 6 CHA. The result is stored on the held candy and shown on its card; when the candy is crushed, record that stat once in the shared ledger, not a new random result for each monster. |
 
-Do not enforce these defaults as approved rules without confirmation. No arbitrary mid-fight removal of earned modifiers.
+These are the campaign's current tabletop interpretations. Retain raw totals even beyond an effective bound; never remove earned modifiers mid-fight. Do not fabricate ability scores or ability-derived rolls for a creature whose campaign stat block supplies an explicit fixed modifier instead. When a digital tool does not implement a ruling, the DM uses the manual ledger and records the adjusted result exactly once.
 
 ## Worked cases
 
-- Two heroes roll Trick of the Wrapper, and a third rolls Candy of Protection: each hostile has its scaled AC reduced by two; only the third hero gains one AC.
+- Two heroes crush Trick of the Wrapper, and a third eats Candy of Protection: each later hostile has its scaled AC reduced by two; only the eater gains one AC. Held candy has no modifier.
 - A hero declines the next candy opportunity: all earlier modifiers remain.
+- A level-4 hero with Constitution 13 and 30/32 HP eats one Constitution candy. Effective modifier rises from +1 to +2, so the hero has 34/36 HP. A second candy raises the score to 15 but does not change the modifier or HP. A scaled monster with Constitution 13 that receives Frailty loses its applicable Constitution modifier only if the new score crosses a modifier boundary; its explicit scaled HP does not change.
+- A hero with critical threshold 19 eats two Critical Focus candies: threshold 17. A natural 17 must hit AC; natural 1 still misses, natural 20 still crits. A hostile whose normal threshold is 20 cannot lose natural-20 criticals through Blunders.
+- A creature with base walking speed 0 and flying speed 40 receives two Sticky Tricks: walking remains 0, flying is 38 feet. On a five-foot grid track leftover feet within that move.
 - Two independent successful lairs in a split round: each eligible participant receives their own opportunity; the shared Trick ledger updates at reunion, not halfway through another group's fight.
 - A hero rolls a quantity of 20 in the hidden discovery: resolve exactly twenty Treat results in addition to their mandatory opening sequence.
 - A dead hero returns through an Essence sacrifice: prior Treat totals stay erased; other heroes and the shared ledger are unchanged.

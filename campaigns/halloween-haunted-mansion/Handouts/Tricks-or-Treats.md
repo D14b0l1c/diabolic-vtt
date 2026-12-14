@@ -95,7 +95,7 @@ Treats (Roll d20 for +1 Candy Boost) :
 
 ![[Candy of Speed.webp|160]]
 
-**How to use:** Eat it before travelling, chasing an enemy, escaping danger or entering combat: a bonus action in combat, free outside. Each of the eater's existing movement speeds rises by 1 foot for the rest of the campaign (the proposed default in [[Candy Adjudication]]), stacking with earlier speed candy; track the exact total without rounding to five feet, and grant no new movement modes. Say: “As you swallow the candy, emerald energy rushes through your legs, making you feel lighter and allowing you to move with newfound speed.”
+**How to use:** Eat it before travelling, chasing an enemy, escaping danger or entering combat: a bonus action in combat, free outside. Each of the eater's existing movement speeds rises by 1 foot for the rest of the campaign (see [[Candy Adjudication]]), stacking with earlier speed candy; track the exact total without rounding to five feet, and grant no new movement modes. Say: “As you swallow the candy, emerald energy rushes through your legs, making you feel lighter and allowing you to move with newfound speed.”
 
 ### Candy of Protection
 
@@ -155,7 +155,7 @@ Tricks (Roll d20 for -1 Penalty to Monsters):
 
 ![[Trick of Frailty.webp|160]]
 
-**How to use:** Crush it (a bonus action in combat, free outside) to record −1 Constitution in the shared Tricks ledger for the rest of the campaign, stacking with every earlier Frailty Trick. From the next encounter on, apply the ledger total once to every hostile monster, summoned allies and Umbraeth included, Alistair and Shadeclaw excluded, and recalculate their Constitution modifiers, maximum hit points, Constitution checks and saving throws, concentration saves included. Say: “As you crush the candy, enchanted purple dust spirals into the mansion, draining the monsters' vitality and leaving them more easily exhausted.”
+**How to use:** Crush it (a bonus action in combat, free outside) to record −1 Constitution in the shared Tricks ledger for the rest of the campaign, stacking with every earlier Frailty Trick. From the next encounter on, apply the ledger total once to every hostile monster, summoned allies and Umbraeth included, Alistair and Shadeclaw excluded, and recalculate their Constitution modifiers, Constitution checks and saving throws, concentration saves included; explicit scaled monster maximum HP does not change. Say: “As you crush the candy, enchanted purple dust spirals into the mansion, draining the monsters' vitality and leaving them more easily exhausted.”
 
 ### Trick of Confusion
 
@@ -187,7 +187,7 @@ Tricks (Roll d20 for -1 Penalty to Monsters):
 
 ![[Sticky Trick.webp|160]]
 
-**How to use:** Crush it (a bonus action in combat, free outside) to record −1 foot of Movement Speed in the shared Tricks ledger for the rest of the campaign (the proposed default in [[Candy Adjudication]]), stacking with every earlier Sticky Trick. From the next encounter on, apply the ledger total once to every hostile monster, summoned allies and Umbraeth included, Alistair and Shadeclaw excluded, lowering each movement speed it already has without rounding to five feet and never below zero. Say: “As you crush the candy, enchanted purple dust spirals into the mansion, coating its monsters in invisible magical stickiness and making every movement a little slower.”
+**How to use:** Crush it (a bonus action in combat, free outside) to record −1 foot of Movement Speed in the shared Tricks ledger for the rest of the campaign (see [[Candy Adjudication]]), stacking with every earlier Sticky Trick. From the next encounter on, apply the ledger total once to every hostile monster, summoned allies and Umbraeth included, Alistair and Shadeclaw excluded, lowering each movement speed it already has without rounding to five feet and never below zero. Say: “As you crush the candy, enchanted purple dust spirals into the mansion, coating its monsters in invisible magical stickiness and making every movement a little slower.”
 
 ### Trick of the Wrapper
 
@@ -231,4 +231,4 @@ Each hero rolls **1d20 once for quantity** (1–20 magical Treats), then rolls *
 
 This is a one-time party-wide discovery, separate from the mandatory opening D4 → D20 roll. It costs no clock time or Devil's Die slots. Record each hero's quantity, effect rolls and cumulative bonuses; mark the reward claimed so subsequent questions cannot trigger it again.
 
-See [[Candy Adjudication]] for cumulative tracking, reward resolution and proposed numerical boundaries. The original table remains authoritative.
+See [[Candy Adjudication]] for cumulative tracking, reward resolution and numerical adjudication. The original table remains authoritative.

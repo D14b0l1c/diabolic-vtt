@@ -64,7 +64,7 @@ Shadeclaw has no separate initiative, attacks, HP pool, targetable combat token 
 ## Death, recall and stasis
 
 - Stabilization or unconsciousness is not confirmed death. Resolve ordinary 2014 death rules and any eligible Shadeclaw aid first.
-- Confirmed death clears personal Treats, absorbed powers and marks, not levels, equipment, bottled Essences or the shared Trick ledger. Recalculate derived character statistics as needed, retain normal class progression and record the body location.
+- Confirmed death clears eaten Treat modifiers, absorbed powers and marks, not levels, equipment, held unused candy, bottled Essences or the shared Trick ledger. The DM may transfer held candy to living heroes. Recalculate derived character statistics as needed, retain normal class progression and record the body location.
 - Recall a dead solo hero and equipment automatically, regardless of trust or spent aid. Survivors recover fallen companions in a group; recall an entire failed split group's bodies as fallback while other groups continue. These are body transfers, not revival, and grant no unearned Essence. If all heroes die, permanent failure takes precedence.
 - At reunion reconcile earned bottles and costs before awarding newly reached highest unique bottled milestones. The party may sacrifice one actual bottled copy for each resurrection before summoning, including a duplicate spare. Never use an absorbed type, empty vial or the same bottle twice. Show the resulting unique-type count before confirming the sacrifice.
 - Remove the sacrificed copy permanently. If it was the last copy of its type, current unique progress decreases by one. Previously awarded milestones and clues remain recorded and cannot be farmed again.

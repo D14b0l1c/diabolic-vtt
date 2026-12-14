@@ -15,7 +15,7 @@ DM-only reference for the Dice & Checks panel. Read [[Dungeon Master's Guide]], 
 |---|---|---|
 | Mandatory opening candy, each hero | 1d4 then 1d20 | Odd D4 Trick; even Treat. Record held candy from the matching table in [[Tricks-or-Treats]]; a roll does not activate its effect. |
 | Hidden reward, only if discovered before first expedition | 1d20 quantity per hero, then that many individual d20 Treat rolls | No D4. Record once; do not volunteer this reward. |
-| Rotten Trick result | Random stat roll | See [[Candy Adjudication]] for proposed D6 mapping; confirm pending rulings before applying. |
+| Rotten Trick result | Random stat roll | Roll D6 once with candy: 1 STR, 2 DEX, 3 CON, 4 INT, 5 WIS, 6 CHA. Record on held candy; see [[Candy Adjudication]]. |
 | Talking to Alistair | Roleplay; check only if specified or meaningful uncertainty | Record meaningful trust events under [[NPC Assistance and Trust]]; no automatic roll for every conversation. |
 
 ## Before entering each lair

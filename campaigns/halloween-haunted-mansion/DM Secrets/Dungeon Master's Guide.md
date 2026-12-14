@@ -205,8 +205,8 @@ The former Outstanding review items remain active here and in [[Campaign Release
 | Outstanding item | Disposition |
 |---|---|
 | Final combat timing | Approved: the twelve-round dawn countdown, the final-fight staging squares, and no recovery of spent resources at midnight. The tabletop runs the countdown. The ordinary recovery of once-per-day Essence powers remains a separate decision. See [[Umbraeth Final Encounter]] and [[Campaign Clock and Progression]]. |
-| Candy boundaries | Pending approval of the numerical interpretations in [[Candy Adjudication]]; preserve original effects and disclose approved table rulings before applying them. |
-| Essence powers | Resolve underspecified spell access, activation and daily-use recovery before formal comparative trials; see [[Essence Collection and Corruption]]. |
+| Candy boundaries | Resolved tabletop interpretations in [[Candy Adjudication]]; preserve original effects and use the recorded numerical boundaries. |
+| Essence powers | Resolved spell access, activation and daily-use recovery in [[Essence Collection and Corruption]]; refresh once-per-day powers at the permitted between-session long rest. |
 | NPC and reunion procedures | Operational references exist in [[NPC Assistance and Trust]] and [[Campaign Clock and Progression]]; validate during play. |
 | Narrative and endings | Reference established in [[Narrative and Endings]]; validate staging and outcomes without changing mechanics. |
 | Balance | [[Gameplay Balance Review]] contains the pending playtest matrix; prioritize low-level solo maximum quantities, level five, merged encounters, candy extremes and final defensive/control combinations. No numerical balance change is approved by the review. |

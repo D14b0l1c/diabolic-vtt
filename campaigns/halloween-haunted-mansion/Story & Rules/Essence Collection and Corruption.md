@@ -69,7 +69,7 @@ The stage name Consumed is descriptive, not confirmed death or automatic loss of
 
 ## Original player benefits: table adjudication
 
-The original Buff and Visual Effect lines in [[Essence]] remain authoritative. The following are interpretation notes, not replacement effects. Use normal 2014 rules where the original benefit names a spell or condition. Distinct benefits coexist, but identical advantage, resistance, immunity and proficiency do not multiply. Track once-per-day uses per hero and per type; no short-rest recharge. Proposed table defaults for underspecified spell/activation details below require approval before enforcing; do not silently alter an existing character's power.
+The original Buff and Visual Effect lines in [[Essence]] remain authoritative. The following are interpretation notes, not replacement effects. Use normal 2014 rules where the original benefit names a spell or condition. Distinct benefits coexist, but identical advantage, resistance, immunity and proficiency do not multiply. Track once-per-day uses per hero and per type; no short-rest recharge. Use the campaign spell/activation rulings below, while preserving the original powers. Record the selected spell and spellcasting ability on acquisition.
 
 | Door | Essence | Existing benefit | Adjudication |
 |---|---|---|---|
@@ -79,10 +79,10 @@ The original Buff and Visual Effect lines in [[Essence]] remain authoritative. T
 | 4 | Decay | Extra 1d4 necrotic on attacks | Apply on a damaging hit, not on a miss or ability check. |
 | 5 | Suffering | Advantage on death saves | Normal death saves and advantage; not automatic stabilization. |
 | 6 | Terror | Cast Fear once/day | Use 2014 spell rules, including concentration. |
-| 7 | Witchcraft | Learn one extra spell, level 1 or lower, any school | No automatic extra spell slot or free cast stated; see proposed defaults. |
+| 7 | Witchcraft | Learn one extra spell, level 1 or lower, any school | No automatic extra spell slot or free cast stated; see the campaign rulings. |
 | 8 | Mortality | Stabilize dying creature within 30 ft. as reaction once/day | Stabilizes a living creature at 0 HP; does not heal or resurrect. |
 | 9 | Madness | Psychic resistance | Normal resistance. |
-| 10 | Despair | Frighten an enemy for 1 minute once/day | Original text lacks range, action and saving throw; see proposed defaults. |
+| 10 | Despair | Frighten an enemy for 1 minute once/day | Original text lacks range, action and saving throw; see the campaign rulings. |
 | 11 | Annihilation | Extra 2d6 fire on an attack once/day | Apply to one damaging hit; record spent use. |
 | 12 | Undeath | Poison resistance | Damage resistance only; no poisoned-condition immunity granted. |
 | 13 | Malice | Advantage on Strength checks | Not Strength attacks or saving throws. |
@@ -96,16 +96,19 @@ The original Buff and Visual Effect lines in [[Essence]] remain authoritative. T
 
 Torment and Fear together (separated 2026-12-11): a hero who has absorbed both is immune to the frightened condition and supernatural fear effects and resists necrotic damage; Torment's advantage against becoming frightened adds nothing while Fear's immunity applies. Essence numbers, names and Umbraeth powers are unchanged.
 
-### Proposed defaults for underspecified benefits
+### Campaign rulings for underspecified benefits
 
-For review only; until approved, the DM should announce a consistent ruling before a hero chooses or receives the affected benefit.
+Use these previously proposed defaults as the consistent tabletop interpretation. They preserve the original player benefits, distinguish actual spell slots from granted casts, and define recovery without adding mansion time. Do not modify the boss's separate powers.
 
 - Once-per-day powers refresh after the permitted between-session long rest, not a short rest or the midnight chime. Ordinary spellcasting resource recovery follows class rules.
-- Terror and Trickery are granted single casts without spending spell slots; normal casting time, range, components and concentration apply. Choose the hero's existing spellcasting ability, or Charisma if none; use DC 8 + proficiency + ability modifier. No minimum spellcaster level for these expressly granted casts.
-- Witchcraft adds a chosen cantrip or first-level spell to the hero's known/available spells without counting against normal known/prepared limits. A cantrip is at will; a first-level spell uses an available normal spell slot. A hero with no spell slots may select a cantrip; a first-level spell remains learned but requires a slot from a later feature. No extra slot is added. This distinction needs approval because the original does not specify noncaster access.
-- Despair: action, one visible enemy within 30 ft., Wisdom save against the above DC, frightened for up to one minute, repeat save at end of each target turn. This proposed save and action are not in the original text and require approval.
+- Terror and Trickery are granted single casts without spending spell slots; normal casting time, range, components and concentration apply. When first gaining a spell-based Essence, choose one of the hero's existing class spellcasting abilities, or Charisma if none; record it for that power. Use spell attack proficiency + that modifier and save DC 8 + proficiency + that modifier, updated with level and effective score. No minimum spellcaster level for these expressly granted casts.
+- Witchcraft adds a chosen cantrip or first-level spell to the hero's known/available spells without counting against normal known/prepared limits. A cantrip is at will; a first-level spell uses an available normal spell slot. A hero with no spell slots may select a cantrip; a first-level spell remains learned but requires a slot from a later feature. No extra slot is added. Use the recorded spellcasting ability as above. For a learned first-level spell, use a compatible available Spellcasting or Pact Magic slot under the normal 2014 slot rules; the grant does not waive components, concentration or other ordinary casting restrictions. Choosing a spell requires no extra die roll.
+- Despair: once per permitted long rest, spend an action to choose one visible enemy within 30 ft. Wisdom save against DC 8 + proficiency + the recorded spellcasting ability modifier (Charisma if none); on failure frightened for up to one minute, repeating the save at the end of each target turn and ending on success. Apply ordinary fear immunity. Spend the use when activated.
 - Harvest: one additional die of a damage type already dealt by the critical attack, chosen from its existing damage dice; do not double this bonus die again.
-- Frenzy: reroll underlying failed attack with original modifiers and advantage/disadvantage, before consequences, accepting new result.
+- Frenzy: once per permitted long rest, reroll the underlying failed attack with original modifiers and advantage/disadvantage before resolving consequences, accepting the new result. This is not a second attack or a reroll of any campaign-table die.
+- Annihilation: choose one successful damaging attack to add 2d6 fire before damage is rolled; spend the one use then. Mortality: use the reaction to stabilize a living dying creature at 0 HP within 30 ft.; no healing. Regeneration: activate with a bonus action, track ten ordinary combat rounds (one minute), heal 1d4 at the start of the hero's turns while at least 1 HP, never above maximum. Each is available once per permitted long rest. Use ordinary action, reaction and concentration rules; do not grant another normal action.
+
+**Paper example:** A level-5 noncaster who acquires Terror with Charisma 14 has proficiency +3, spell save DC 13 and a single slot-free Fear cast. Record the use as spent once cast; neither reunion nor midnight restores it. At the permitted between-session long rest refresh the use. If that hero instead acquires Witchcraft and selects a cantrip, cast it at will using the recorded ability and normal cantrip rules; learning a first-level spell would not create a slot.
 
 ## Summoning and suppression
 

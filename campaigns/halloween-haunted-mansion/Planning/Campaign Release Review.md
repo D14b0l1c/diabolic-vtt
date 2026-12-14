@@ -54,7 +54,7 @@ For a DM-assisted release, disclose manual procedures and use the Session and La
 - [ ] Run node --test app/tests/campaign-profiles.test.js against the final merged tree. The earlier maintainer report of 22 passing tests is historical, not a result for this baseline.
 - [ ] Add coverage for matching door/Essence/boss power numbering, reward and milestone idempotency, duplicate inventory, death and revival, and expedition deadline enforcement when implemented.
 - [ ] Confirm player handbook and DM guide agree on public mechanics; never include hidden discovery or boss secrets in player handouts.
-- [ ] Approve or revise proposed candy boundaries and underspecified Essence powers before enforcing them. The final countdown is approved.
+- [x] Resolve candy boundaries and underspecified Essence powers for consistent tabletop adjudication. See [[Candy Adjudication]] and [[Essence Collection and Corruption]]. The final countdown is approved.
 - [ ] Complete the balance playtest matrix, including solo low-level maximum quantities, level five breakpoint, merged groups, hidden discovery, final defensive and control combinations.
 - [ ] Rebuild the container and smoke-test DM and player views, map assets, initiative, encounter generation, save/reload and manual campaign workflow.
 - [ ] For public deployment, implement and verify server-side authentication, authorization and content access policy; otherwise restrict operation to a trusted environment.
@@ -66,4 +66,4 @@ Campaign content development is complete for the planned scope. The identified i
 
 ## Campaign playtest freeze
 
-Do not expand the storyline, add lairs or change approved numerical scaling during final validation. Record the chosen DM rulings for unresolved candy boundaries, granted Essence spells and daily use recovery. The separate final countdown is approved and active. Use the existing gameplay balance matrix to record observations and propose changes after a trial. Separate campaign corrections from application defects; route the latter to independent dev/vtt-* branches. No new rule is approved merely by this checklist.
+Do not expand the storyline, add lairs or change approved numerical scaling during final validation. Use the recorded candy, granted Essence spell and daily recovery rulings during trials; do not treat them as a completed balance test. The separate final countdown is approved and active. Use the existing gameplay balance matrix to record observations and propose changes after a trial. Separate campaign corrections from application defects; route the latter to independent dev/vtt-* branches. No new rule is approved merely by this checklist.
