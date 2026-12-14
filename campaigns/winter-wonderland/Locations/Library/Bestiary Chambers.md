@@ -7,7 +7,7 @@ status: established (owner-approved 2026-12-10)
 threat: moderate
 element: spirit
 ---
-# Bestiary Chambers (LIB-05)
+# Bestiary Chambers
 
 Part of [[Archives of Eternal Winter]]. Threat: Moderate. Purpose: identifying creatures, history and tactical preparation. Encounter: [[Fallen Star Sentinel]] with [[Hollow Spirit]] support.
 

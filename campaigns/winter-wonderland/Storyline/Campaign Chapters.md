@@ -27,7 +27,7 @@ Established (owner-approved planning recommendation 2026-12-12, ADV05, ADV14–A
 |---|---|---|
 | Session Zero and summoning | I | The heroes accept the mission |
 | The village and the boundary | II | The party chooses a district |
-| Five districts in any order, with research alongside | III and IV | Five relics, the essential knowledge and AE-02-10 |
+| Five districts in any order, with research alongside | III and IV | Five relics, the essential knowledge and Resonance Beneath the Star |
 | The Crown of Eternal Frost | V | Morvanna resolved, ashes recovered, back at the Sanctum |
 | Preparation, the Rite and the Awakening | VI | The party authorizes the Rite |
 | The Forsaken Claus | VII | Killed, cleansed or contained |

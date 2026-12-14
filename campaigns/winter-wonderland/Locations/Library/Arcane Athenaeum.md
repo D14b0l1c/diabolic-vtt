@@ -7,7 +7,7 @@ status: established (owner-approved 2026-12-10)
 threat: moderate
 element: spirit
 ---
-# Arcane Athenaeum (LIB-04)
+# Arcane Athenaeum
 
 Part of [[Archives of Eternal Winter]]. Threat: Moderate. Purpose: magical research, elemental theory and the Arcane Magic collection. Encounter: the [[Wraith of Despair]]'s main introduction, with [[Hollow Spirit]] support.
 

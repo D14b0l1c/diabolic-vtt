@@ -7,7 +7,7 @@ status: established (owner-approved 2026-12-10)
 threat: moderate
 element: spirit
 ---
-# Hall of Chronicles (LIB-03)
+# Hall of Chronicles
 
 Part of [[Archives of Eternal Winter]]. Threat: Moderate. Purpose: history and the Ancient Lore collection. Encounter: [[Fallen Star Sentinel]] with [[Hollow Spirit]] support; optional [[Wraith of Despair]].
 
