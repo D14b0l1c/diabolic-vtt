@@ -5,7 +5,7 @@ type: monster-powers
 ---
 # Ice Revenant - Powers
 
-Creature: [[Ice Revenant]] · Element: Water · Shared rules: [[Elemental Monster Powers]] and [[Water Creature Scaling]]. Original campaign powers, not standard spells. DC = 10 + PB + floor(L/8), recorded for consistency; neither power uses a save. Vow of Bitter Winter and Grudgebound Pursuit are the original pair, kept in their roles (decisions M496–M512). The Vow's melee strike, slashing plus cold damage, on-hit mark lasting to the end of the Revenant's next turn, the once-per-mark 10-ft. pursuit under ordinary opportunity attack rules and the adjacent solidarity counter are original; the level 3 unlock, the voluntary-movement trigger, post-step timing, the teleportation exclusion, the single-mark rule, the damage dice and Frostwalk compatibility are added.
+Creature: [[Ice Revenant]] · Element: Water · Shared rules: [[Elemental Monster Powers]] and [[Water Creature Scaling]]. Original campaign powers, not standard spells. DC = 10 + PB + floor(L/8), recorded for consistency; neither power uses a save. Vow of Bitter Winter and Grudgebound Pursuit are the original pair, kept in their roles. The Vow's melee strike, slashing plus cold damage, on-hit mark lasting to the end of the Revenant's next turn, the once-per-mark 10-ft. pursuit under ordinary opportunity attack rules and the adjacent solidarity counter are original; the level 3 unlock, the voluntary-movement trigger, post-step timing, the teleportation exclusion, the single-mark rule, the damage dice and Frostwalk compatibility are added.
 
 ## Vow of Bitter Winter (level 1, once per encounter)
 

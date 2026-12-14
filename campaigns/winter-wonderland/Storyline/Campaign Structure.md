@@ -1,6 +1,6 @@
 # Campaign Structure
 
-> **Superseded** (LR03, owner-approved planning recommendation 2026-12-12): the eight chapters in [[Campaign Chapters]] are the only active structure. This five-act outline is kept as development history. Canon: [[Campaign Lore - Canon Reference]].
+> **Superseded** (owner-approved planning recommendation 2026-12-12): the eight chapters in [[Campaign Chapters]] are the only active structure. This five-act outline is kept as development history. Canon: [[Campaign Lore - Canon Reference]].
 
 ## Acts
 

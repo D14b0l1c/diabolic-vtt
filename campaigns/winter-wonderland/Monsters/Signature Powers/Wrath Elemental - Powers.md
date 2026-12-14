@@ -5,7 +5,7 @@ type: monster-powers
 ---
 # Wrath Elemental - Powers
 
-Creature: [[Wrath Elemental]] · Element: Fire · Shared rules: [[Elemental Monster Powers]] and [[Fire Creature Scaling]]. Original campaign powers, not standard spells; both keep their original function (three charges, once-per-round gain, delayed 10-ft. Dexterity burst, cancellation by a hearth control). The available/committed charge states settle the old note's conflict between "spends all three" and "a hero can remove one before the burst" (decisions M210–M225).
+Creature: [[Wrath Elemental]] · Element: Fire · Shared rules: [[Elemental Monster Powers]] and [[Fire Creature Scaling]]. Original campaign powers, not standard spells; both keep their original function (three charges, once-per-round gain, delayed 10-ft. Dexterity burst, cancellation by a hearth control). The available/committed charge states settle the old note's conflict between "spends all three" and "a hero can remove one before the burst".
 
 ## Kindled Fury (level 1, automatic)
 

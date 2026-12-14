@@ -158,4 +158,4 @@ Wizard 20 (Abjuration), Lawful Good; HP 28/42 (reference 142); AC 13; speed 30 f
 
 ## Design notes
 
-Decisions E01–E25. Name, age, alignment, mentors, scholarly identity, depleted state and knowledge boundaries are preserved from the earlier notes; the build, recovery numbers, trust rules, support interventions and Solstice are new. The class mechanics follow the 2014 rules; the depletion, recovery and assistance rules are campaign homebrew. Recovery and final assistance still need checking against the Forsaken Claus encounter once that is written.
+Name, age, alignment, mentors, scholarly identity, depleted state and knowledge boundaries are preserved from the earlier notes; the build, recovery numbers, trust rules, support interventions and Solstice are new. The class mechanics follow the 2014 rules; the depletion, recovery and assistance rules are campaign homebrew. Recovery and final assistance still need checking against the Forsaken Claus encounter once that is written.

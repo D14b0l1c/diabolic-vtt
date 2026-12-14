@@ -1,5 +1,5 @@
 ---
-id: MON-05
+id: screaming-caroller
 type: monster
 element: air
 role: regular
@@ -9,7 +9,7 @@ status: established (owner-approved 2026-12-10)
 
 ![[Screaming Caroller.png|400]] ![[Screaming Caroller - Token.png|160]]
 
-District: [[Hall of Silent Bells]]. Element: Air. Original virtue: Joy. Corruption: Sorrow. Role: regular creature (ranged sonic disruption). Bestiary: [[The Beasts of the Howling Winds]]. Guardian of the district: [[Vaeloria, the Silent Song]]. Relic: [[Bell of Joy]]. Powers detail: [[Screaming Caroller - Powers]]. Shared numbers: [[Air Creature Scaling]]. Format follows the [[Hollow Spirit]] (decisions M59–M74).
+District: [[Hall of Silent Bells]]. Element: Air. Original virtue: Joy. Corruption: Sorrow. Role: regular creature (ranged sonic disruption). Bestiary: [[The Beasts of the Howling Winds]]. Guardian of the district: [[Vaeloria, the Silent Song]]. Relic: [[Bell of Joy]]. Powers detail: [[Screaming Caroller - Powers]]. Shared numbers: [[Air Creature Scaling]]. Format follows the [[Hollow Spirit]].
 
 ## Backstory
 
@@ -146,13 +146,13 @@ A spent Noel doesn't come back after a retreat; Countermelody and reaction denia
 
 Same HP and AC as the Hollow Spirit, but ranged, walking only, with no immunities and almost no melee. Noel on failed saves: 3.5 per target at L1 up to 14 at L17+, so 10.5 to 42 across three heroes; the single use matters at level 1. Countermelody success at DC 12 runs 45% at +0 to always at +11. Keep these values until all three Air regulars are done; the priority test is reaction denial combined with the Frostwind Specter's push. Challenge Rating Calculated (see below).
 
-## Validation record (M808)
+## Validation record
 
 Source review, owner-approved planning recommendation 2026-12-12. No statistic or ability changed.
 
 | Field | Result |
 |---|---|
-| Identity | MON-05, Medium humanoid, neutral evil; a living, afflicted person |
+| Identity | Medium humanoid, neutral evil; a living, afflicted person |
 | Scaling | HP 8 + 4L, AC 11 + floor(L/5), attack PB + 2 + floor(L/8), DC 10 + PB + floor(L/8); all 20 rows, both cards and [[Air Creature Scaling]] agree |
 | Defenses | No resistances, immunities or condition immunities; Constitution and Charisma saves |
 | Movement | 30 ft., no flight |
@@ -167,7 +167,7 @@ Source review, owner-approved planning recommendation 2026-12-12. No statistic o
 
 ## Challenge Rating (Calculated)
 
-M851–M855 conventions. Three-round routine: Discordant Noel on two targets in round 1 (replacing that attack action), then attacks in rounds 2 and 3, narrowly better than three attack rounds at every level. Attack bonus governs (attacks give about 56–66% of the damage). No defensive adjustments. Reaction denial, Silence and Countermelody get no CR adjustment; M849 tests measure reaction denial across targets, pairing with the Specter's push, defensive reactions prevented, Absorb Elements, closing into melee, vocal limits, Countermelody, overlapping cones and nonlethal endings.
+The Challenge Rating conventions in [[Consistency Audit]] apply. Three-round routine: Discordant Noel on two targets in round 1 (replacing that attack action), then attacks in rounds 2 and 3, narrowly better than three attack rounds at every level. Attack bonus governs (attacks give about 56–66% of the damage). No defensive adjustments. Reaction denial, Silence and Countermelody get no CR adjustment; Combat tests measure reaction denial across targets, pairing with the Specter's push, defensive reactions prevented, Absorb Elements, closing into melee, vocal limits, Countermelody, overlapping cones and nonlethal endings.
 
 | L | HP | AC | Attack | DPR | Defensive CR | Offensive CR | CR | XP |
 |---|---|---|---|---|---|---|---|---|

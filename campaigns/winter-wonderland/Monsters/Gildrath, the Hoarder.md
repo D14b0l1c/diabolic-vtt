@@ -1,6 +1,6 @@
 ---
 aliases: [Gildrath]
-id: MON-16
+id: gildrath-the-hoarder
 type: monster
 element: earth
 role: guardian
@@ -10,7 +10,7 @@ status: established (owner-approved 2026-12-10)
 
 ![[Gildrath, the Hoarder.png|400]] ![[Gildrath, the Hoarder - Token.png|160]]
 
-Elemental guardian of the Earth district. Original title: **Gildrath, the Guardian of Abundance** ([[The Chronicles of the First Winter]]). District: [[Grand Workshop]]. Original virtue: Generosity. Corruption: Greed. Relic: [[Gift of Generosity]] (manuscript [[The Covenant of Giving]]). Bestiary: [[Constructs of the Golden Kingdom]]. Powers and legendary actions: [[Gildrath, the Hoarder - Powers]]. Threat: extreme. Built to the guardian standard of [[Astravex, the Hope Eater]], [[Vaeloria, the Silent Song]] and [[Ignarok, the Black Hearth]], with his own restoration objective (decisions M366–M408). See also [[Monster Roster]] and [[Earth Creature Scaling]].
+Elemental guardian of the Earth district. Original title: **Gildrath, the Guardian of Abundance** ([[The Chronicles of the First Winter]]). District: [[Grand Workshop]]. Original virtue: Generosity. Corruption: Greed. Relic: [[Gift of Generosity]] (manuscript [[The Covenant of Giving]]). Bestiary: [[Constructs of the Golden Kingdom]]. Powers and legendary actions: [[Gildrath, the Hoarder - Powers]]. Threat: extreme. Built to the guardian standard of [[Astravex, the Hope Eater]], [[Vaeloria, the Silent Song]] and [[Ignarok, the Black Hearth]], with his own restoration objective. See also [[Monster Roster]] and [[Earth Creature Scaling]].
 
 Astravex restores Hope by purification, Vaeloria Joy through harmony and Ignarok Warmth by regulating the hearth; Gildrath's fight is about putting shared resources back into circulation. The heroes never pay anything to do it: no equipment, money, relic charges or permanent character resources.
 
@@ -230,7 +230,7 @@ No manuscript, spell, relic or wealth is required, and the Earth district can co
 
 **C, combined.** Some objectives done and he reaches 0 HP: also a full victory. Completed subsystems stay restored and the rest go dormant; finishing them afterward is story only, with no extra advancement, relic rewards or charges, treasure or defeat credit.
 
-All three resolve MON-16, complete the Earth guardian objective, allow the Gift's recovery, count toward the relic milestones, keep normal advancement and prevent reward farming. Restoring him may count as one positive trust event under [[Eldrivar Assistance and Trust]]; winning by combat doesn't lower trust, and no route is required for the best ending.
+All three resolve the encounter, complete the Earth guardian objective, allow the Gift's recovery, count toward the relic milestones, keep normal advancement and prevent reward farming. Restoring him may count as one positive trust event under [[Eldrivar Assistance and Trust]]; winning by combat doesn't lower trust, and no route is required for the best ending.
 
 **The Gift.** A golden vessel on an old pedestal, its emerald decoration lighting as the last protective seal disappears; inside, a small golden light moves gently, neither gathering nor demanding more. An inscription appears beneath it: "Abundance is not measured by what remains in your hands. It is measured by what others may achieve because you shared." Any hero can pick it up with an object interaction once he's resolved. It has 4 charges on recovery; its stages, powers (Gift of Provision, Renewal of Abundance, Blessing of Shared Fortune) and costs are unchanged (see [[Gift of Generosity]]), and defeating him unlocks no mastery stage by itself. Recovering it doesn't reverse the Earth leystone, release the pentacle binding, reveal the final corruption, complete the Rite of Five Realms, restore other guardians or restore Eldrivar beyond the relic milestone.
 
@@ -260,14 +260,14 @@ Gildrath sits between Vaeloria and Ignarok in raw HP (same as Astravex, 11 per o
 
 **Test first:** three level 1 heroes against AC 15; a party with no prepared manuscripts; a party heavily invested in manuscript mastery; environmental victory with no material sacrifice. Then both seals resolving, one seal broken, the Reservoir removing Treasury temporary HP, Tribute on a manuscript with a permanent proficiency reward and on an active knowledge spell, Edict on the recipient of proposed relic help, Edict not blocking ordinary healing, Chains and Toll overlapping, Golden Interposition at L11+, a level 20 party against AC 19, Collapse concentration checks, retreating during suppression and with Treasury temporary HP up, and one conscious hero finishing the distribution. Keep the proposed numbers for now; no change to the other guardians or the Earth regulars. Challenge Rating Calculated (see below).
 
-## Validation record (M808)
+## Validation record
 
 Source review, owner-approved planning recommendation 2026-12-12. No statistic or ability changed.
 
 | Field | Result |
 |---|---|
-| Identity | MON-16, Large celestial, lawful evil; Earth guardian of the treasury |
-| Scaling | Party-size HP (40 + 10L, 50 + 12L, 60 + 14L), AC 15 + floor(L/5), attack PB + 3 + floor(L/8), DC 10 + PB + floor(L/8); all 20 reference rows and the signature table agree; the F001 strike damage (dice + modifier + fixed force) is confirmed |
+| Identity | Large celestial, lawful evil; Earth guardian of the treasury |
+| Scaling | Party-size HP (40 + 10L, 50 + 12L, 60 + 14L), AC 15 + floor(L/5), attack PB + 3 + floor(L/8), DC 10 + PB + floor(L/8); all 20 reference rows and the signature table agree; the strike damage (dice + modifier + fixed force) is confirmed |
 | Defenses | Force resistance until the Treasury Reservoir; charm immunity until the Covenant of Stewardship; Strength, Wisdom and Charisma saves (Constitution not proficient); Legendary Resistance 1 (L11–16) or 2 (L17–20) |
 | Movement | 25 ft., no flight |
 | Actions | Scepter of Dominion (1, 2, 2, 3 attacks, reach 10 ft.), Golden Judgment (one per action), six signatures replacing the action, unlocking at L1/3/5/7/9/11 and phase-gated; legendary actions by level and party size |
@@ -277,11 +277,11 @@ Source review, owner-approved planning recommendation 2026-12-12. No statistic o
 | Environment | Five objectives: one tenth of starting HP lost per objective; combat, restoration and combined victories; no player resource is ever taken permanently |
 | Rewards | The [[Gift of Generosity]]; no other loot |
 | CR | Calculated for 3, 4 and 5 heroes, pending combat validation |
-| Findings | None (F001 stays resolved) |
+| Findings | None (strike damage reconciled) |
 
 ## Challenge Rating (Calculated)
 
-M851–M866 conventions. **Offense** (the same for every party size): Tribute and Hoardbound Treasury deal no damage, so the highest-rated routine is three strike rounds plus Golden Scepter from L11, DPR 7.5 / 21 / 33.5 / 61.5 with the F001 damage. Attack bonus governs. **Defense**: party-size HP; +2 AC for three saves; no flight; Legendary Resistance by expected CR; narrow force resistance and conditional charm immunity get no adjustment; Golden Interposition gets no baseline AC. Restoration HP loss stays out of starting CR. Cells read defensive / offensive / **final**.
+The Challenge Rating conventions in [[Consistency Audit]] apply. **Offense** (the same for every party size): Tribute and Hoardbound Treasury deal no damage, so the highest-rated routine is three strike rounds plus Golden Scepter from L11, DPR 7.5 / 21 / 33.5 / 61.5 with the approved strike damage. Attack bonus governs. **Defense**: party-size HP; +2 AC for three saves; no flight; Legendary Resistance by expected CR; narrow force resistance and conditional charm immunity get no adjustment; Golden Interposition gets no baseline AC. Restoration HP loss stays out of starting CR. Cells read defensive / offensive / **final**.
 
 | L | 3 heroes | 4 heroes | 5 heroes |
 |---|---|---|---|
@@ -306,6 +306,6 @@ M851–M866 conventions. **Offense** (the same for every party size): Tribute an
 | 19 | 16 / 11 / **13** (10,000 XP) | 18 / 11 / **14** (11,500 XP) | 20 / 11 / **15** (13,000 XP) |
 | 20 | 17 / 11 / **14** (11,500 XP) | 20 / 11 / **15** (13,000 XP) | 21 / 11 / **16** (15,000 XP) |
 
-**Hoardbound Treasury scenario (M849).** Seals in round 1 with both intact (temporary HP 8 / 12 / 18 / 24), then two strike rounds (DPR 5 / 14 / 23.5 / 42.5): the final CR is one higher in four variants (3 heroes L3 and L13, 4 heroes L4 and L15), lower in 23 and unchanged in 27, so the offense-maximizing baseline stands. Tests cover zero, one and two intact seals and the actions heroes spend breaking them.
+**Hoardbound Treasury scenario.** Seals in round 1 with both intact (temporary HP 8 / 12 / 18 / 24), then two strike rounds (DPR 5 / 14 / 23.5 / 42.5): the final CR is one higher in four variants (3 heroes L3 and L13, 4 heroes L4 and L15), lower in 23 and unchanged in 27, so the offense-maximizing baseline stands. Tests cover zero, one and two intact seals and the actions heroes spend breaking them.
 
-**Combat validation (M847, M849)** also measures the Reservoir removing Treasury temporary HP, Golden Interposition with a spare point, Tribute with and without prepared manuscripts, Edict restrictions that never block ordinary healing, Chains with Toll, Collapse concentration on his unproficient Constitution, an environmental victory without spending player resources, retreat cleanup and one conscious hero finishing.
+**Combat validation** also measures the Reservoir removing Treasury temporary HP, Golden Interposition with a spare point, Tribute with and without prepared manuscripts, Edict restrictions that never block ordinary healing, Chains with Toll, Collapse concentration on his unproficient Constitution, an environmental victory without spending player resources, retreat cleanup and one conscious hero finishing.

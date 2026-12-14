@@ -1,6 +1,6 @@
 # Manuscript Authors
 
-> All thirty authors are established: 09 onward (owner-approved 2026-12-10), 01–08 (owner-approved planning recommendation 2026-12-12, LR37–LR38). They need no character sheets, art, encounters or biographies; ages, deaths and relationships stay unspecified unless a manuscript says otherwise.
+> All thirty authors are established: 09 onward (owner-approved 2026-12-10), 01–08 (owner-approved planning recommendation 2026-12-12). They need no character sheets, art, encounters or biographies; ages, deaths and relationships stay unspecified unless a manuscript says otherwise.
 
 | Author | Manuscript |
 |---|---|

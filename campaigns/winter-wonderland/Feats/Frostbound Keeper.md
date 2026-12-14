@@ -14,15 +14,15 @@ Reward type: elemental survival, magical protection and frostcraft. No race, sub
 |---|---|---|
 | I — Discovered | Examine the manuscript | Record discovery |
 | II — Read | 30 minutes reading or instruction | Retain its lore |
-| III — Understood | Nature or Arcana DC 12 (Intelligence) | **Winter Scholar:** proficiency in the skill used (alternate routes pick one of these) (M897, owner-approved planning recommendation 2026-12-12); fallback: magical frost, elemental temperature and winter preservation. |
-| IV — Practiced | Protect a creature or object from dangerous cold, investigate a thermal enchantment, or complete an equivalent supervised exercise. | **Frost Ward:** learn *Absorb Elements* (level 1, reaction, minimum character level 1, once per long rest; manuscript must be prepared; uses the shared knowledge casting budget; normal spell rules). Also granted by [[Primordial Attunement]]; learning it from both books gives no additional free casting (see [[Knowledge Rewards and Balancing]]) (M897, owner-approved planning recommendation 2026-12-12). |
+| III — Understood | Nature or Arcana DC 12 (Intelligence) | **Winter Scholar:** proficiency in the skill used (alternate routes pick one of these) (owner-approved planning recommendation 2026-12-12); fallback: magical frost, elemental temperature and winter preservation. |
+| IV — Practiced | Protect a creature or object from dangerous cold, investigate a thermal enchantment, or complete an equivalent supervised exercise. | **Frost Ward:** learn *Absorb Elements* (level 1, reaction, minimum character level 1, once per long rest; manuscript must be prepared; uses the shared knowledge casting budget; normal spell rules). Also granted by [[Primordial Attunement]]; learning it from both books gives no additional free casting (see [[Knowledge Rewards and Balancing]]) (owner-approved planning recommendation 2026-12-12). |
 | V — Mastered | Identify and protect against a meaningful elemental hazard, then 30 minutes of reflection or instruction explaining the difference between suppressing an elemental effect and addressing its source. | Frostbound Keeper feat; benefits below |
 
 ## Feat benefits
 
 Increase Constitution or Wisdom by 1.
 
-**Enduring Winter (prepared).** When you take cold damage, you can use your reaction to reduce it by your proficiency bonus plus your Constitution modifier (minimum reduction 1). Once per long rest; minimum level 1; no concentration (M897, owner-approved planning recommendation 2026-12-12). Apply the reduction first, then resistance or vulnerability (the standard 2014 order (M897 follow-up, owner-approved planning recommendation 2026-12-12)). It cannot restore hit points or be combined with Frost Ward in the same reaction, and it never combines with another manuscript, relic or blessing damage reduction against the same damage instance (M897, owner-approved planning recommendation 2026-12-12).
+**Enduring Winter (prepared).** When you take cold damage, you can use your reaction to reduce it by your proficiency bonus plus your Constitution modifier (minimum reduction 1). Once per long rest; minimum level 1; no concentration (owner-approved planning recommendation 2026-12-12). Apply the reduction first, then resistance or vulnerability (the standard 2014 order (owner-approved planning recommendation 2026-12-12)). It cannot restore hit points or be combined with Frost Ward in the same reaction, and it never combines with another manuscript, relic or blessing damage reduction against the same damage instance (owner-approved planning recommendation 2026-12-12).
 
 *Absorb Elements* is a 2014-era 5e spell from a rules supplement rather than the core handbook; it is an approved spell option for this campaign.
 

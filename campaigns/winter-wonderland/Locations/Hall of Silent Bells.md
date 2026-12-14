@@ -13,7 +13,7 @@ Purpose: Joy/Sorrow district, ritual bells, musical magic, eerie atmospheric zon
 
 See [[The Architects of the Sacred Star]], Chapter III and Environmental investigation.
 
-## History (LR35, owner-approved planning recommendation 2026-12-12)
+## History
 
 | Attribute | Canon |
 |---|---|

@@ -1,5 +1,5 @@
 ---
-status: historical draft (LR04) — district names superseded by the approved [[Village Layout]]; creatures and relic assignments still apply
+status: historical draft — district names superseded by the approved [[Village Layout]]; creatures and relic assignments still apply
 ---
 
 # The Five Elemental Districts (Draft)

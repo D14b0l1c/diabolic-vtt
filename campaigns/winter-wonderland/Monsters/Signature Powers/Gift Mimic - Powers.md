@@ -5,7 +5,7 @@ type: monster-powers
 ---
 # Gift Mimic - Powers
 
-Creature: [[Gift Mimic]] · Element: Earth · Shared rules: [[Elemental Monster Powers]] and [[Earth Creature Scaling]]. Original campaign powers, not standard spells. Both powers are available from level 1 as one linked mechanic (like the [[Wrath Elemental]]'s Kindled Fury and Hearthburst); nothing new unlocks later, only attack, damage and escape DC scale (decisions M289–M297).
+Creature: [[Gift Mimic]] · Element: Earth · Shared rules: [[Elemental Monster Powers]] and [[Earth Creature Scaling]]. Original campaign powers, not standard spells. Both powers are available from level 1 as one linked mechanic (like the [[Wrath Elemental]]'s Kindled Fury and Hearthburst); nothing new unlocks later, only attack, damage and escape DC scale.
 
 ## Ribbon of Possession (level 1, once per encounter)
 

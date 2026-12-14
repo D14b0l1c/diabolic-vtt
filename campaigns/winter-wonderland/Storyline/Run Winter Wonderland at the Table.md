@@ -25,6 +25,8 @@ visibility: dm-only
 | VII · A Not So Silent Night | [The Forsaken Claus](../Locations/00%20Sanctum%20of%20the%20First%20Star/Final%20Encounter/00%20The%20Forsaken%20Claus.md). Run the boss with the corrupted weapon controls in reach. | The party kills, cleanses, or contains him. |
 | VIII · The Fate of Christmas | [Final chapters procedure](Final%20Chapters%20-%20DM%20Procedure.md). Restore the Sacred Star, break the binding, settle Santa's fate, and handle relic custody and each hero's choice to stay or leave. | The binding is gone, the chosen ending is settled, and the epilogue and any returns are resolved. If the party chose banishment, complete it before any hero returns home. |
 
+For the books that matter in each part of the story, what lore to reveal, and which abilities heroes can earn, use [Manuscripts at the Table](Manuscripts%20at%20the%20Table.md).
+
 Use the [milestone table](Campaign%20Chapters.md) for level awards. A guardian resolution and its relic recovery form one checkpoint. Follow the [final chapters procedure](Final%20Chapters%20-%20DM%20Procedure.md#completion-checklist) to close out the adventure.
 
 ## Run a district

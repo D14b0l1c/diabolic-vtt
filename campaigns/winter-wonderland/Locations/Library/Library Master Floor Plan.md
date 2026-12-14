@@ -7,7 +7,7 @@ status: established (owner-approved 2026-12-10)
 ---
 # Library Master Floor Plan
 
-How the nine rooms of the [[Archives of Eternal Winter]] connect. Each room note stays authoritative for its furniture, terrain, creatures, manuscripts and interactions; this note governs connectivity and navigation only. Decisions L78–L91.
+How the nine rooms of the [[Archives of Eternal Winter]] connect. Each room note stays authoritative for its furniture, terrain, creatures, manuscripts and interactions; this note governs connectivity and navigation only.
 
 ## Grid
 

@@ -5,7 +5,7 @@ type: monster-scaling
 ---
 # Earth Creature Scaling
 
-Baseline numbers for the three regular Earth creatures of the [[Grand Workshop]]: [[Gift Mimic]], [[Corrupted Nutcracker]] and [[Avarice Golem]]. Guardian: [[Gildrath, the Hoarder]] (scales separately; established 2026-12-10, completing the Earth district). Relic: [[Gift of Generosity]]. Bestiary: [[Constructs of the Golden Kingdom]]. Decisions M267–M276 and M360–M365. Not CR-validated or playtested.
+Baseline numbers for the three regular Earth creatures of the [[Grand Workshop]]: [[Gift Mimic]], [[Corrupted Nutcracker]] and [[Avarice Golem]]. Guardian: [[Gildrath, the Hoarder]] (scales separately; established 2026-12-10, completing the Earth district). Relic: [[Gift of Generosity]]. Bestiary: [[Constructs of the Golden Kingdom]]. Not CR-validated or playtested.
 
 ## District identity
 
@@ -25,7 +25,6 @@ Offense is the same as [[Spirit Creature Scaling]], [[Air Creature Scaling]] and
 
 | Statistic | Gift Mimic | Corrupted Nutcracker | Avarice Golem |
 |---|---|---|---|
-| ID | MON-13 | MON-14 | MON-15 |
 | Type | Medium monstrosity | Medium construct | Medium construct |
 | Role | Ambush and grappling | Crushing frontline | Durable equipment disruption |
 | HP | 10 + 4L | 12 + 5L | 16 + 5L |
@@ -44,7 +43,7 @@ Offense is the same as [[Spirit Creature Scaling]], [[Air Creature Scaling]] and
 | 15 | 70 / 15 | 87 / 16 | 91 / 17 |
 | 20 | 90 / 16 | 112 / 17 | 116 / 18 |
 
-The Mimic matches the [[Frostwind Specter]] (grappling and disguise instead of flight); the Nutcracker matches the [[Fallen Star Sentinel]] and [[Molten Toy Soldier]] (delayed single-target crushing); the Golem has 2 more HP and 2 more AC than the [[Wrath Elemental]], the highest starting AC of any regular, offset by a signature that deals no damage. No blanket weapon resistance for the Golem; its full defenses come with MON-15. Full stat blocks: [[Gift Mimic]], [[Corrupted Nutcracker]] and [[Avarice Golem]], all established 2026-12-10. The Nutcracker keeps 12 + 5L and 13 + floor(L/5) with speed 25 ft. and poison immunity.
+The Mimic matches the [[Frostwind Specter]] (grappling and disguise instead of flight); the Nutcracker matches the [[Fallen Star Sentinel]] and [[Molten Toy Soldier]] (delayed single-target crushing); the Golem has 2 more HP and 2 more AC than the [[Wrath Elemental]], the highest starting AC of any regular, offset by a signature that deals no damage. No blanket weapon resistance for the Golem; its full defenses come with Avarice Golem. Full stat blocks: [[Gift Mimic]], [[Corrupted Nutcracker]] and [[Avarice Golem]], all established 2026-12-10. The Nutcracker keeps 12 + 5L and 13 + floor(L/5) with speed 25 ft. and poison immunity.
 
 ## Earth countermeasures
 
@@ -60,7 +59,7 @@ Tool proficiency can help, but no essential counter needs tools without an alter
 
 ## Equipment protection
 
-Set now for the whole district; full rules with MON-15. Ordinary Earth powers can never take sacred relics, accessibility equipment, class features, spell slots or racial abilities; worn equipment is excluded from Confiscation Seal; only eligible **held** equipment can be taken, temporarily, under its own rules; no ordinary Earth signature destroys an item; everything taken comes back when the encounter ends; no duplication. When Confiscation Seal succeeds, the **player** chooses which eligible held item is affected (as the original power says); the DM never picks the most valuable one.
+Set now for the whole district; full rules with Avarice Golem. Ordinary Earth powers can never take sacred relics, accessibility equipment, class features, spell slots or racial abilities; worn equipment is excluded from Confiscation Seal; only eligible **held** equipment can be taken, temporarily, under its own rules; no ordinary Earth signature destroys an item; everything taken comes back when the encounter ends; no duplication. When Confiscation Seal succeeds, the **player** chooses which eligible held item is affected (as the original power says); the DM never picks the most valuable one.
 
 ## Grand Workshop map standards
 
@@ -87,11 +86,11 @@ Candidates, not room assignments. Individual creatures don't scale with party si
 
 High-threat totals (3–4 / 5 heroes): L1 52 / 66, L5 108 / 138, L10 178 / 228, L11 192 / 246, L17 276 / 354, L20 318 / 408; a little above the matching Fire encounter (3 heroes: Air 42, Fire 48, Earth 52 at L1; 270, 314, 318 at L20). Raw HP doesn't settle difficulty: it depends on how the three control powers combine. Avoid a hidden three-Mimic opening against three level 1 heroes.
 
-**Key interaction to review after MON-15.** A Mimic's grapple stops a hero moving away from the Nutcracker's Crushing Inventory follow-up. That's legitimate synergy, but the party must keep alternatives (ally help, escape, Jammed Mechanism, defeating the creature), and the Golem's seizure must never remove every practical answer. The full Earth balance review comes with MON-15, then [[Gildrath, the Hoarder]] as MON-16.
+**Key interaction to review after Avarice Golem.** A Mimic's grapple stops a hero moving away from the Nutcracker's Crushing Inventory follow-up. That's legitimate synergy, but the party must keep alternatives (ally help, escape, Jammed Mechanism, defeating the creature), and the Golem's seizure must never remove every practical answer. The full Earth balance review comes with Avarice Golem, then [[Gildrath, the Hoarder]].
 
 ## Earth district balance review
 
-Established (owner-approved 2026-12-10), decisions M360–M365, with all three regulars complete. Keep all three baselines; no change to HP, AC, attack, DC or damage.
+Established (owner-approved 2026-12-10), with all three regulars complete. Keep all three baselines; no change to HP, AC, attack, DC or damage.
 
 | | Gift Mimic | Corrupted Nutcracker | Avarice Golem |
 |---|---|---|---|
@@ -129,7 +128,7 @@ Totals at L1 / 5 / 11 / 20 (3 / 4 / 5 heroes): Unwanted Present 14/14/28, 30/30/
 
 **Beginners.** Three level 1 heroes (10 HP, AC 14 each; 30 total) against one of each (52 HP) take about 7.95 expected damage a round with at most one grapple, one crush and one confiscation: a real high-threat fight. A signature-heavy first round deals only about 8 on hits (3.5 + 4.5 + 0) against 13.5 if all three just attacked. The worst case is one hero grappled, marked and disarmed; the party doesn't need to clear everything at once. The crush is the urgent one (jam it or kill the Nutcracker), the grapple only matters when moving, and the item can wait (draw another, recover later); killing the sources ends it all. The DM should make clear which effect is urgent. **Low-level rule (DM behavior, not an immunity):** at levels 1–4, when all three regulars are present, don't deliberately stack every signature on one hero if other reasonable targets exist; it can still happen naturally, and coordinated focus suits higher levels or designated high-threat fights.
 
-**Equipment.** Explain seizure before the first required Golem fight, keep backup gear usable, keep non-tool recovery, protect worn gear, relics and campaign-critical items, honor recall features, guarantee return and never destroy equipment. Don't make heroes carry throwaway items; preparation should help, not be a hidden entry requirement. Two Golems each disarm different heroes but give up two actions (9 damage on hits at L1, 52 at L20); one confiscation per hero always. Several Mimics can pin several heroes, so keep M289–M297 as they are; several Nutcrackers can threaten several heroes, but marks never stack and the reach rule holds (M312–M324 unchanged). Basic attacks a round: 1–2 introductory (2–4 from L5), 2–3 moderate or multiple (4–6), 3–4 high threat (6–8); signatures and the pull replace attacks; only the crush resolves outside an action; no legendary or lair actions.
+**Equipment.** Explain seizure before the first required Golem fight, keep backup gear usable, keep non-tool recovery, protect worn gear, relics and campaign-critical items, honor recall features, guarantee return and never destroy equipment. Don't make heroes carry throwaway items; preparation should help, not be a hidden entry requirement. Two Golems each disarm different heroes but give up two actions (9 damage on hits at L1, 52 at L20); one confiscation per hero always. Several Mimics can pin several heroes, so keep the Gift Mimic's approved restrictions; several Nutcrackers can threaten several heroes, but marks never stack and the reach rule holds. Basic attacks a round: 1–2 introductory (2–4 from L5), 2–3 moderate or multiple (4–6), 3–4 high threat (6–8); signatures and the pull replace attacks; only the crush resolves outside an action; no legendary or lair actions.
 
 **Acceptable versus excluded.** Temporary grapple, never permanent loss of movement; delayed crushing, never an unavoidable execution; temporary seizure, never destruction; checked recovery, never required tool purchases; guarded resources, never lost advancement; corrupted ownership, never removal of class features or accessibility gear.
 
@@ -137,11 +136,11 @@ Totals at L1 / 5 / 11 / 20 (3 / 4 / 5 heroes): Unwanted Present 14/14/28, 30/30/
 
 **Test first:** three level 1 heroes against one Golem and against all three; all three signatures on one hero; a hero who depends on a single weapon. Then a held focus taken; attempts on a relic, accessibility gear or a protected container; two Golems on one hero; recovery before the end; retreating with an item taken; defeating the Golem with an item held; no duplicate returns; a Mimic blocking the way to the chest; a crush competing with recovery; a party without tools; the level 5 step; Weapon Bond recall; a two-handed weapon; a charged magic item; a skilled high-level recoverer. **State checks** (for later validation, not app changes now): an eligible weapon becomes unavailable; a hero holding only a relic or protected gear can't be targeted; a successful save transfers nothing but spends the seal; a failed save lets the target choose; a second Golem can't target an already-sealed hero; recovery returns the item once; defeat after recovery creates no copy; ending the encounter returns an outstanding item; retreat and return leave the item back but the seal spent; Weapon Bond clears the state without a copy; charges stay the same; attunement isn't lost to the confiscation itself.
 
-**Summary.** Mimic: deception and lasting movement control, weak body and one signature. Nutcracker: armored frontline and delayed damage, predictable and jammable. Golem: toughness and equipment disruption, slow with a harmless signature. The main risk is stacked restrictions plus lower party damage; Earth's strength is making heroes choose which possession, ally or threat comes first, rewarding teamwork without needing every counter every fight. Next: [[Gildrath, the Hoarder]] (MON-16). Challenge Ratings Calculated in each creature note (M863–M866); playtesting pending.
+**Summary.** Mimic: deception and lasting movement control, weak body and one signature. Nutcracker: armored frontline and delayed damage, predictable and jammable. Golem: toughness and equipment disruption, slow with a harmless signature. The main risk is stacked restrictions plus lower party damage; Earth's strength is making heroes choose which possession, ally or threat comes first, rewarding teamwork without needing every counter every fight. Next: [[Gildrath, the Hoarder]]. Challenge Ratings Calculated in each creature note; playtesting pending.
 
-## Encounter difficulty (M878, Calculated)
+## Encounter difficulty (Calculated)
 
-2014 DMG encounter budget (M841), as for Spirit ([[Spirit Creature Scaling]], M875): XP from each creature's calculated Challenge Rating, the count multiplier for adjusted XP, and the per-hero thresholds times the party size. The compositions are the candidates above, unchanged and still provisional until the map; the weaker-creature flag never triggered; campaign threat labels stay (M842). Status: Calculated, pending combat validation.
+2014 DMG encounter budget, as for Spirit ([[Spirit Creature Scaling]]): XP from each creature's calculated Challenge Rating, the count multiplier for adjusted XP, and the per-hero thresholds times the party size. The compositions are the candidates above, unchanged and still provisional until the map; the weaker-creature flag never triggered; campaign threat labels stay. Status: Calculated, pending combat validation.
 
 | Encounter | Heroes | DMG difficulty by scaling level |
 |---|---|---|
@@ -179,8 +178,8 @@ Totals at L1 / 5 / 11 / 20 (3 / 4 / 5 heroes): Unwanted Present 14/14/28, 30/30/
 | [[Gildrath, the Hoarder]] (solo) | 4 | L1–2 Medium; L3 Easy; L4 below Easy; L5–11 Easy; L12 below Easy; L13–14 Easy; L15–16 below Easy; L17–20 Easy |
 | [[Gildrath, the Hoarder]] (solo) | 5 | L1 Hard; L2–9 Easy; L10 below Easy; L11–12 Easy; L13–14 below Easy; L15–20 Easy |
 
-Totals: below Easy 557, Easy 93, Medium 9, Hard 1, Deadly 0 (of 660). This district shares finding **F017** in [[Consistency Audit]]: the DMG budget rates almost every encounter Easy or below; combat tests decide whether the CR method understates these fights or they are light.
+Totals: below Easy 557, Easy 93, Medium 9, Hard 1, Deadly 0 (of 660). This district shares the encounter-difficulty finding in [[Consistency Audit]]: the DMG budget rates almost every encounter Easy or below; combat tests decide whether the CR method understates these fights or they are light.
 
-## Level 1 placement (M899)
+## Level 1 placement
 
 Defer the Combined high threat encounter for three level 1 heroes until level 2. Introduce single signatures before combined encounters when four or five heroes start at level 1. Areas stay open to exploration, avoidance and later return; creatures attack active threats first; rescue and stabilizing guidance is in the [[DM Guide]]. No statistic changes. Results in [[Combat Validation Record]].

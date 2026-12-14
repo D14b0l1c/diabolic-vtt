@@ -1,6 +1,6 @@
 ---
 visibility: dm-only
-status: established (owner-approved planning recommendation 2026-12-12, LR37)
+status: established (owner-approved planning recommendation 2026-12-12)
 type: manuscript-reference
 ---
 # The Architects of the Sacred Star - DM Reference
@@ -114,6 +114,6 @@ Next manuscript: The Forgotten Kingdoms of Winter.
 
 This will establish the ancient civilizations surrounding Winter Wonderland, abandoned settlements, forgotten ruins, extinct magical orders, and potential optional exploration locations beyond the village.
 
-New additions: Vaelthorin (established, LR18), the elemental Leystones and the underground network (established lore), and the optional Leyline Restoration mechanic (established, unplaytested).
+New additions: Vaelthorin (established), the elemental Leystones and the underground network (established lore), and the optional Leyline Restoration mechanic (established, unplaytested).
 
 Individual manuscript covers remain pending.

@@ -5,7 +5,7 @@ type: monster-powers
 ---
 # Corrupted Nutcracker - Powers
 
-Creature: [[Corrupted Nutcracker]] · Element: Earth · Shared rules: [[Elemental Monster Powers]] and [[Earth Creature Scaling]]. Original campaign powers, not standard spells. The full mechanic is available from level 1 (one target, one pending crush, one counter); nothing new unlocks later (decisions M311–M324).
+Creature: [[Corrupted Nutcracker]] · Element: Earth · Shared rules: [[Elemental Monster Powers]] and [[Earth Creature Scaling]]. Original campaign powers, not standard spells. The full mechanic is available from level 1 (one target, one pending crush, one counter); nothing new unlocks later.
 
 ## Crushing Inventory (level 1, once per encounter)
 

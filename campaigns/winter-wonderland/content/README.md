@@ -5,7 +5,7 @@ visibility: dm-only
 
 **DM reference · VTT integration pending**
 
-Find the campaign notes that define what heroes see, what can happen in each location, and what to record before they leave. The VTT data files for this campaign are planned. You can use the linked notes to prepare and run the adventure manually.
+Find the campaign notes that define what heroes see, what can happen in each location, and what to record before they leave. Use the linked notes to prepare and run the adventure manually.
 
 | Start here | What it covers |
 | --- | --- |
@@ -20,12 +20,18 @@ Find the campaign notes that define what heroes see, what can happen in each loc
 
 Let the heroes choose where to go. Open the location and use its events when the party takes the relevant action or meets the stated conditions. For example, **The Silent Decorations** offers a check when the heroes investigate the fading enchantments. Record the result so a return visit reflects what they already learned.
 
+## First data file
+
+[Area event data](area-events.json) indexes 28 events across Winter Wonderland Village and the Archives of Eternal Winter. Each area points to its source note. The event entries include the original ID, title, event context, DM trigger, and authored read-aloud where available.
+
+This is campaign data for the DM. The trigger and context describe when an event applies. The source note gives the full checks, timing, effects, and persistence rules. Show read-aloud to players only when the DM reveals the event. The VTT has yet to load this file.
+
 ## Planned VTT data
 
 | Data | What it will describe |
 | --- | --- |
 | Room scenes and map setups | Player descriptions, DM notes, entrances, routes, doors, lights, and what each hero can see |
-| Events and checks | When an event is available, what to reveal, what to roll, and what changes afterward |
+| Events and checks | Remaining areas, plus runtime controls for event availability, rolls, reveals, and outcomes |
 | Encounters and roll tables | Creature profiles, placements, and the campaign's existing local dice procedures |
 | Campaign progress | Resolved events, guardian outcomes, relic recovery, manuscript discoveries, and leystone restoration |
 

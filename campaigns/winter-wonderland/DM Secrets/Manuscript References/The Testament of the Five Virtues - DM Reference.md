@@ -1,17 +1,17 @@
 ---
 visibility: dm-only
-status: established (owner-approved planning recommendation 2026-12-12, LR37)
+status: established (owner-approved planning recommendation 2026-12-12)
 type: manuscript-reference
 ---
 # The Testament of the Five Virtues - DM Reference
 
 Manuscript: [[The Testament of the Five Virtues]]
 
-DM-only material separated from the player-discoverable manuscript (LR39, owner-approved planning recommendation 2026-12-12). Players who acquire the manuscript get its in-world chapters only. Rewards and research checks are unchanged; current canon is [[Campaign Lore - Canon Reference]].
+DM-only material separated from the player-discoverable manuscript (owner-approved planning recommendation 2026-12-12). Players who acquire the manuscript get its in-world chapters only. Rewards and research checks are unchanged; current canon is [[Campaign Lore - Canon Reference]].
 
 ## Separated DM notes
 
-Virtue demonstrations never require a permanent sacrifice and create no relic powers beyond the established relic rules (LR37). The chapter title "The Awakening of Sacred Power" is plain text so it cannot open the DM-only [[The Awakening]] note (LR39).
+Virtue demonstrations never require a permanent sacrifice and create no relic powers beyond the established relic rules. The chapter title "The Awakening of Sacred Power" is plain text so it cannot open the DM-only [[The Awakening]] note.
 
 
 DM-only reference
