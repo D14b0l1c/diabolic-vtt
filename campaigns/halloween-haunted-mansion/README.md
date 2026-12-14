@@ -11,11 +11,21 @@ audience: public
 
 ![Halloween Haunted Mansion](Handouts/Mansion%20Cover.webp)
 
-A D&D 5E (2014) horror campaign for starting levels 1–4, with up to five milestone levels. DMs can open this folder as an Obsidian vault, or the repository root as the Diabolic VTT master vault, and start at [00 Campaign Home](00%20Campaign%20Home.md).
+**Playable preview · D&D 5E (2014) · Starting levels 1–4**
 
-- Players: [Player's Guide](Player%20Guide/Player%27s%20Guide.md) (share this document only).
-- DM: [Dungeon Master's Guide](DM%20Secrets/Dungeon%20Master's%20Guide.md)
+Explore a haunted mansion with 20 monster lairs, magical candy and secrets to uncover before dawn. Heroes can gain up to five milestone levels.
 
-**Licence:** original writing, maps and art © the author, CC BY-NC 4.0 (see the repository `LICENSE-CONTENT`). Rules terms from the System Reference Document 5.1 are used under CC BY 4.0 (see `LICENSE-SRD.md`). Not affiliated with or endorsed by Wizards of the Coast.
+| I'm a player | I'm a Dungeon Master |
+| --- | --- |
+| [Read the Player's Guide](Player%20Guide/Player%27s%20Guide.md) | [Read the Dungeon Master's Guide (spoilers)](DM%20Secrets/Dungeon%20Master%27s%20Guide.md) |
+| [Join a game](https://github.com/D14b0l1c/diabolic-vtt/blob/main/README.md#join-as-a-player) | [Start a game](https://github.com/D14b0l1c/diabolic-vtt/blob/main/README.md#start-a-game) |
 
-**Spoiler notice:** All other campaign reference notes are DM-only except the player rules compatibility note. The public repository and VTT preview do not enforce access restrictions. Players should receive only the handbook and individually revealed information.
+## Prepare the adventure
+
+Open the campaign folder or repository root in Obsidian and start at [Campaign Home (DM spoilers)](00%20Campaign%20Home.md).
+
+Share the Player's Guide, the player rules compatibility note and any information you reveal during play. Other campaign notes contain DM spoilers. The repository is public, so share the guide directly to help players avoid spoilers.
+
+## Licenses
+
+Original writing, maps and art are licensed under [CC BY-NC 4.0](https://github.com/D14b0l1c/diabolic-vtt/blob/main/LICENSE-CONTENT). D&D SRD 5.1 material is licensed under [CC BY 4.0](https://github.com/D14b0l1c/diabolic-vtt/blob/main/LICENSE-SRD.md). Diabolic VTT is independent of Wizards of the Coast.

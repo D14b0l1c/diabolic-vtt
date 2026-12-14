@@ -1,6 +1,19 @@
-# Structured room data
+# Halloween Haunted Mansion room data
 
-Optional files let the tabletop offer this campaign's own colours, checks, room summaries and Trick-or-Treat tables. The lair notes remain authoritative; these files only repeat what the notes say.
+These files give the tabletop its Halloween colors and help the DM run lairs. Use the [lair notes](../Locations/00%20Haunted%20Mansion%20Locations.md) for the full rules. The DM decides when to call for checks and when to apply their results.
+
+| File | What it does |
+| --- | --- |
+| [Theme](theme.json) | Sets the campaign colors after you join |
+| [Room checks](room-checks.json) | Offers ability checks and saving throws for each lair |
+| [Room scenes](room-scenes.json) | Provides player descriptions, DM summaries, damage dice and arrival positions |
+| [Trick-or-Treat tables](candy.json) | Looks up candy outcomes and tracks heroes' Treats and the party's Tricks |
+| [Counterplay](counterplay.json) | Gives the DM step-by-step checklists for eight lairs |
+
+[Dungeon Master's Guide (spoilers)](../DM%20Secrets/Dungeon%20Master%27s%20Guide.md) · [Start screen and themes guide](https://github.com/D14b0l1c/diabolic-vtt/blob/main/docs/start-screen-and-themes.md)
+
+<details>
+<summary>File formats and table behavior (DM spoilers)</summary>
 
 ## theme.json
 
@@ -20,8 +33,10 @@ The hall (00 Start) also has `villain`: the middle of the villain's 2 by 2 token
 
 ## candy.json
 
-Version 1. The Trick-or-Treat tables of [[Tricks-or-Treats]] as rows the tabletop reads: `treats` and `tricks`, each row a d20 range (`lo`, `hi`), the candy's `name`, what it changes (`stat`: str, dex, con, int, wis, cha, speed, ac, attack, crit; `random` for Rotten Trick, which takes a d6) and by how much (`delta`). A d4 of 1 or 3 picks the Trick table, 2 or 4 the Treat table; the hidden opening reward rolls Treats with no d4. The tabletop keeps each hero's Treats and the party's shared Tricks; the DM applies them as [[Candy Adjudication]] says.
+Version 1. The Trick-or-Treat tables of [Trick-or-Treats handout](../Handouts/Tricks-or-Treats.md) as rows the tabletop reads: `treats` and `tricks`, each row a d20 range (`lo`, `hi`), the candy's `name`, what it changes (`stat`: str, dex, con, int, wis, cha, speed, ac, attack, crit; `random` for Rotten Trick, which takes a d6) and by how much (`delta`). A d4 of 1 or 3 picks the Trick table, 2 or 4 the Treat table; the hidden opening reward rolls Treats with no d4. The tabletop keeps each hero's Treats and the party's shared Tricks; the DM applies them as [Candy Adjudication](../Story%20%26%20Rules/Candy%20Adjudication.md) says.
 
 ## counterplay.json
 
 Version 1, keyed by lair map name. The DM's counterplay checklist for the eight lairs whose counterplay is completed one step at a time: the Skeleton nameplates, the Demon's furnace seals, the Frankenstein circuit switches, the Headless Horseman's plaques and bridle, the Ghoul's pantry tins, the Troll's sour stew jars and pot, the Doll House threads (or the music box) and the Pumpkin roots. Each lair has a `title`, its `steps` (`id`, `label`, optional `after`: steps that must be done first, and `round`: a step that holds for one round of the fight only, as one Ghoul distracted per round), `complete` (each list is one way to complete it; none for the tins, which are only counted), optional `counted` (the steps counted in "n of m"), the `noun` for that count and `done`: what completing it does, as the lair note says. The tabletop shows the DM the box for the room on screen, keeps the ticks for the lair's current visit (a repeat visit starts fresh) and clears them with a campaign reset. It applies nothing: the DM applies the effect. Players never see it. The Scarecrow's Lantern Trail, traps, twists and every other situational rule stay with the DM and the lair notes.
+
+</details>
