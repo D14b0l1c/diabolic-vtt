@@ -7,9 +7,9 @@ ruleset: dnd-5e-2014
 ---
 # Magic System - Rules Reference
 
-The one place that says which note controls each magical system, and the interaction rules they share (decisions MG21–MG34). It does not repeat individual spells, monster powers or relic specifications. For standard spells, use the D&D 5e (2014) spell descriptions.
+The one place that says which note controls each magical system, and the interaction rules they share. It does not repeat individual spells, monster powers or relic specifications. For standard spells, use the D&D 5e (2014) spell descriptions.
 
-## Which note controls what (MG30)
+## Which note controls what
 
 | Subject | Authoritative note |
 |---|---|
@@ -31,7 +31,7 @@ The one place that says which note controls each magical system, and the interac
 
 **Precedence.** Where an older general or historical note conflicts with a newer approved specific rule, the newer specific rule wins. Historical lore notes stay for worldbuilding, but superseded gameplay proposals are marked as superseded. There is one playable definition of each ritual: the short [[Rite of Five Realms]] proposal is superseded by [[The Rite of Five Realms]] and the Final Chapters procedure.
 
-## Magic categories (MG27)
+## Magic categories
 
 Being magical does not make an effect a spell. Every campaign effect belongs to one category, and every new one names its category.
 
@@ -48,7 +48,7 @@ Being magical does not make an effect a spell. Every campaign effect belongs to 
 
 The category decides how *counterspell*, *dispel magic*, Magic Resistance, *antimagic field* and class features interact with it. Existing abilities keep their approved categories.
 
-## Ordinary spells against campaign magic (MG27)
+## Ordinary spells against campaign magic
 
 Players may use their normal spells creatively; campaign magic gets explicit interaction rules, not unexplained immunity.
 
@@ -69,7 +69,7 @@ Players may use their normal spells creatively; campaign magic gets explicit int
 
 **No false answers to protect a twist.** The default is that the heroes and Eldrivar don't know Santa is cursed. A legitimately applicable divination may still reveal it early; never give a knowingly false answer to keep the surprise. Learning about the curse is not removing it, and the campaign stays playable if the heroes suspect or know the truth before the Rite.
 
-## Relic and ash protections (MG28)
+## Relic and ash protections
 
 **Sacred Relics.** Each relic has a persistent, unique magical identity.
 
@@ -90,7 +90,7 @@ Unavailable relics (ritual-placed, corrupted or secured) do not recharge, as the
 
 **Ashes of Morvanna.** One unique ritual component, not an ordinary spell component or reusable resource. They exist only after Morvanna is resolved as established; they can be collected, contained and handed over. Dividing them never makes a second complete component. Water, fire, handling or cleaning never removes the underlying banishment connection. If scattered, a 10-minute, check-free collection at the accessible location recovers the magical residue. Activation and consumption follow the Final Chapters procedure. Unusual spells used to investigate, suppress or purify them get truthful results consistent with the spell and the curse rules; no single ordinary spell permanently erases a required story component.
 
-## Concentration (MG29)
+## Concentration
 
 | Effect | Concentration |
 |---|---|
@@ -104,7 +104,7 @@ Unavailable relics (ritual-placed, corrupted or secured) do not recharge, as the
 
 For example, the manuscript 06 *mending* has no lasting duration, but its 1-minute casting time needs concentration while casting. A character cannot keep one concentration effect while starting another that needs concentration. Damage, incapacitation and other losses of concentration follow the normal rules.
 
-## Who owns each resource (MG29)
+## Who owns each resource
 
 | Resource | Owner | Recharge |
 |---|---|---|
@@ -117,7 +117,7 @@ For example, the manuscript 06 *mending* has no lasting duration, but its 1-minu
 | Monster signature uses | That creature in that encounter | Its encounter rules |
 | Environmental objective | The encounter or district state | Never resets by itself |
 
-## Spell components (MG29)
+## Spell components
 
 Knowledge spells use normal components, including priced ones, so the campaign supplies them without requiring a spellcasting class. Proposed starting stock, tracked and finite, not restocked on a rest:
 
@@ -130,11 +130,11 @@ Knowledge spells use normal components, including priced ones, so the campaign s
 
 Without a component the spell may be unavailable, but progress always continues through the check-based and guaranteed no-check procedures. No ending ever needs *greater restoration*.
 
-## Emotional magic and forbidden practices (MG21, MG22)
+## Emotional magic and forbidden practices
 
 Emotional Resonance is lore and grants no bonus or penalty by itself; mechanical effects come only from defined spells, creatures, relics, objectives, manuscript rewards and rituals. There is no virtue or corruption meter and no separate Christmas Inspiration; ordinary Inspiration works as normal. The forbidden practices are usable only through explicitly defined abilities and rituals. Details: [[Emotional Resonance and Forbidden Magic]].
 
-## Persistent tracking (MG30)
+## Persistent tracking
 
 Campaign data the game must keep, separate from map state. This is a requirement list for later VTT work, not an application change.
 

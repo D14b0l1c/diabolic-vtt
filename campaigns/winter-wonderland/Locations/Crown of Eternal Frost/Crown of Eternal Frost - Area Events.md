@@ -4,7 +4,7 @@ type: area-events
 area: AE-08
 element: primordial-winter
 ruleset: dnd-5e-2014
-status: established (owner-approved planning recommendation 2026-12-12, AE-D56–AE-D63)
+status: established (owner-approved planning recommendation 2026-12-12)
 event_count: 12
 ---
 # Crown of Eternal Frost - Area Events
@@ -34,7 +34,7 @@ Each elemental chamber may be one room or several; information-only events need 
 **Trigger:** the party completes **Resonance Beneath the Star** and enters the revealed passage.
 **Read-aloud:** The passage descends beneath Winter Wonderland's foundations. Festive ornament gives way to ancient stone and silver inscriptions. The deeper you go, the older the stonework becomes, until the familiar magic of Christmas is replaced by something far older.
 **Play:** follow the passage opened by the five relics' resonance; no navigation check, charge or ritual. Introduce the palace's underground exterior and approach.
-**Record:** CROWN_ENTERED. **Limits:** still inside the binding; no leystone, planar travel or Rite of Five Realms; Eldrivar and Solstice stay at the Sanctum. Implements P07–P09.
+**Record:** CROWN_ENTERED. **Limits:** still inside the binding; no leystone, planar travel or Rite of Five Realms; Eldrivar and Solstice stay at the Sanctum.
 
 ### The Gates of the First Winter
 
@@ -60,7 +60,7 @@ Each elemental chamber may be one room or several; information-only events need 
 **Play:** basics are free; more uses the 30-minute research block: DC 10 Intelligence (History), Morvanna's original duties over winter; DC 12 Intelligence (History), the palace's first sanctuary and research roles; DC 12 Intelligence (Arcana), the four throne-chamber ward links; DC 12 Intelligence (Investigation), that release controls exist; DC 15 Intelligence (Investigation), the full ward layout; DC 18 Intelligence (Religion), the deeper elemental convergence.
 **Record:** CROWN_ARCHITECTURE_DISCOVERED and findings. **Limits:** disables none of her wards; the convergence is not LS-06; ordinary history never reveals that she made the binding or that Nicholas is already cursed; real divination still answers truthfully.
 
-### The five elemental chambers (P10)
+### The five elemental chambers
 These are the five approach chambers, the party's last chance to use the relics before the transformation sequence. Each holds one persistent ward or obstacle: 5 minutes and a DC 12 check; a failure makes it Prepared and 5 more minutes resolves it with no check; or 10 minutes check-free. No resources, no damage or lockout for mistakes, completed obstacles stay done. Matching manuscript advantages and class abilities may help checks; a relic helps only where its existing power applies, with no new mode or free charge. Any order the layout allows; the throne route opens when all five are resolved. These are not Morvanna's encounter objectives, and none needs a particular class, prepared manuscript, relic mastery or a successful first check. Optional fights are one creature for 3–4 heroes, two for 5.
 
 ### The Chamber of Ancient Spirit
@@ -112,7 +112,7 @@ These are the five approach chambers, the party's last chance to use the relics 
 
 <!-- Event ID: AE-08-09 -->
 
-*Restricted research · P11 · Conditional · Optional*
+*Restricted research · Conditional · Optional*
 **Trigger:** heroes find and study the abandoned research vault.
 **Read-aloud:** Ancient research tables stand beneath hanging crystal structures. Diagrams show elemental forces crossing into unfamiliar realms, and sealed writings describe experiments abandoned long before Winter Wonderland was founded.
 **Play:** release the entrance ward: 10 minutes and DC 15 Intelligence (Arcana, Religion or Investigation); on a failure, 10 more minutes following the exposed instructions guarantees access; or 20 minutes check-free. Inside, an accessible research extract of each of [[The Grimoire of Eternal Frost]] (primordial winter enchantment), [[The Book of Shattered Bonds]] (breaking magical connections), [[The Ashen Covenant]] (connections that persist in remains), [[The Realm Beyond the Veil]] (realm boundaries and forbidden displacement) and [[The Anatomy of a Curse]] (persistent and distributed enchantments), all part of the existing thirty; full authenticated copies only where assigned in the inventory phase. An extract informs but doesn't count as acquiring the manuscript for progression.
@@ -137,7 +137,7 @@ These are the five approach chambers, the party's last chance to use the relics 
 *Boss encounter · Throne of the First Winter · Once · Required*
 **Trigger:** heroes engage Morvanna or meet her initiative conditions after the audience.
 **Read-aloud:** Morvanna raises her staff. The inscriptions under your feet light one after another; the crystal structures answer her; frost spreads over the stone as violet light gathers. "You have carried the powers of Christmas into my oldest sanctuary." Her staff strikes the floor. "Now learn what winter was before Nicholas gave it a name." Point out the four ward controls and the central convergence.
-**Play:** Use [[Morvanna - Stat Block|Morvanna]] (M626–M675); she is the only default combatant. Scaling (L = highest hero level, locked at initiative; familiars and summons don't count): hit points 50 + 11L / 60 + 13L / 70 + 15L for 3 / 4 / 5 heroes, AC 14 + ⌊L/5⌋, attack +PB + 3 + ⌊L/8⌋, signature DC 10 + PB + ⌊L/8⌋, environmental DC 12, speed 30 feet, darkvision 120 feet, Constitution +3 for concentration. Staff of Eternal Frost (5-foot reach): 1d6+2 bludgeoning and 2 cold, one attack / 1d8+3 and 3, two / 2d6+4 and 4, two / 2d8+5 and 5, three at levels 1–4 / 5–10 / 11–16 / 17–20; Black Ice Shard, one ranged magical attack at 60 feet, 1d6 / 1d8 / 2d6 / 2d8 cold. No spell list, slots, bonus actions, summons or wards that attack on their own.
+**Play:** Use [[Morvanna - Stat Block|Morvanna]]; she is the only default combatant. Scaling (L = highest hero level, locked at initiative; familiars and summons don't count): hit points 50 + 11L / 60 + 13L / 70 + 15L for 3 / 4 / 5 heroes, AC 14 + ⌊L/5⌋, attack +PB + 3 + ⌊L/8⌋, signature DC 10 + PB + ⌊L/8⌋, environmental DC 12, speed 30 feet, darkvision 120 feet, Constitution +3 for concentration. Staff of Eternal Frost (5-foot reach): 1d6+2 bludgeoning and 2 cold, one attack / 1d8+3 and 3, two / 2d6+4 and 4, two / 2d8+5 and 5, three at levels 1–4 / 5–10 / 11–16 / 17–20; Black Ice Shard, one ranged magical attack at 60 feet, 1d6 / 1d8 / 2d6 / 2d8 cold. No spell list, slots, bonus actions, summons or wards that attack on their own.
 
 | Objective | Check (DC 12) | Effect when disabled |
 |---|---|---|
@@ -176,7 +176,7 @@ Edict still forces its save and possible slowing at levels 1–4 without damage.
 **Legendary resources** (3 / 4 / 5 heroes): levels 1–4, none; 5–10, 0 / 1 / 1 actions; 11–16, 1 / 1 / 2 and 1 Legendary Resistance; 17–20, 1 / 2 / 2 and 2. Capacity drops by one once three objectives are done. Each costs one point: Glacial Passage (L5, move 15 feet without opportunity attacks, needs an active Lattice); Winter's Rebuke (L11, ranged magical attack at 30 feet, 1d6 force, 1d8 at L17, once per round); Rune Mantle (L11, advantage on her next Constitution save, needs an active Archive, once per round).
 
 **Spell notes:** Protection from Evil and Good works (fey); Hold Person and Charm Person can't target her; Hold Monster works; Charm Monster needs the Throne Seal broken first; Counterspell can't stop her signatures (they aren't spells); Freedom of Movement prevents her magical slowing; nonverbal spells still work under Rune of Silence. She has no Magic Resistance, no blanket weapon immunity and no improvised spells.
-**Victory:** combat (0 hit points), environmental (all five objectives) or combined; every valid victory leaves the Ashes of Morvanna. **Record:** scale, hit points, phases, defenses, wards, final contributions, signatures, temporary effects, legendary resources, route. **Limits:** no extra enemies, ward resets, lasting spell suppression, destroyed manuscripts or relic confiscation; she can't leave the chamber or restore disabled wards; her defeat doesn't break the binding, retrieve Nicholas or end his hidden curse. Implements P12.
+**Victory:** combat (0 hit points), environmental (all five objectives) or combined; every valid victory leaves the Ashes of Morvanna. **Record:** scale, hit points, phases, defenses, wards, final contributions, signatures, temporary effects, legendary resources, route. **Limits:** no extra enemies, ward resets, lasting spell suppression, destroyed manuscripts or relic confiscation; she can't leave the chamber or restore disabled wards; her defeat doesn't break the binding, retrieve Nicholas or end his hidden curse.
 
 **Arena (map inputs, from [[Morvanna - Stat Block]]):** about 26 × 26 squares, 5-foot squares, about 40-foot ceiling, Morvanna starting near the black-ice throne, the Convergence central, four ward controls and two final controls, at least three Shattered Bastion footprints (20 × 5 feet, barrier 10 feet high) and three Whiteout footprints (20 × 10 feet, 10 feet high), each with one release control or vent, at least one transposition control, explicitly designated relocation destinations, main lanes 15–20 feet wide and ordinary lanes at least 10 feet where practical, two standing positions per control where possible, at least one complete inscription panel, ash recovery where she falls, no supporting enemies, retreat always open. Every Bastion footprint has a way around and safe adjacent squares to be pushed to; Whiteouts never hide every ward control at once; every essential interaction is on foot; her start position never threatens every control at once, especially for levels 1–4; barriers, obscurement, transposition markers and effects are runtime states, never baked into the art.
 
@@ -188,7 +188,7 @@ Edict still forces its save and possible slowing at levels 1–4 without damage.
 **Trigger:** Morvanna is resolved by any valid victory.
 **Read-aloud:** her established final dialogue: she asks whether they believe they have saved Christmas, tells them to gather their relics and bring their beloved Santa home, and to let him show them what Christmas has become. She laughs as her form dissolves into black snow and enchanted ash; the throne chamber falls silent and the hostile power behind her fades.
 **Play:** heroes collect the ashes with ordinary interaction, no check: one complete ritual component held by a named hero or the party. They may explore what's left, recover missed research, study dormant mechanisms or go straight back by the same passage. Leaving requires Morvanna resolved, the ashes recovered and all five relics (Star of Hope, Bell of Joy, Lantern of Warmth, Gift of Generosity, Heart of Love) still held; Chapter V ends on the return to the Sanctum, not at her defeat.
-**Record:** MORVANNA_RESOLVED, ASHES_RECOVERED, custody and the relic ledger. **Transition:** **Ashes of the First Winter**, then **The Last Moment of Preparation**. **Limits:** no duplicate ashes or extra components; she doesn't return; her staff, crown and robes are part of her manifestation, not loot; unresolved encounters keep their states and solved wards don't reset; the ashes follow the MG01–MG30 artifact and component protections; relics keep identities, charges and mastery; no immediate retrieval ritual or final encounter; Eldrivar's reunion, rest and preparation stay at the Sanctum.
+**Record:** MORVANNA_RESOLVED, ASHES_RECOVERED, custody and the relic ledger. **Transition:** **Ashes of the First Winter**, then **The Last Moment of Preparation**. **Limits:** no duplicate ashes or extra components; she doesn't return; her staff, crown and robes are part of her manifestation, not loot; unresolved encounters keep their states and solved wards don't reset; the ashes follow the artifact and component protections in [[Magic System - Rules Reference]]; relics keep identities, charges and mastery; no immediate retrieval ritual or final encounter; Eldrivar's reunion, rest and preparation stay at the Sanctum.
 
 ## Crown counters at a glance
 
@@ -204,9 +204,9 @@ Edict still forces its save and possible slowing at levels 1–4 without damage.
 | Disable a supporting ward | One of four controls | Action | DC 12, then guaranteed |
 | Sever the Convergence | Two final controls | Two actions | None |
 
-## Encounter difficulty (M880, Calculated)
+## Encounter difficulty (Calculated)
 
-2014 DMG encounter budget (M841) for the palace's optional regular fights, using each reused profile's calculated Challenge Rating. Only the courtyard fight states a count (one Sentinel for three or four heroes, two for five); the same count is used for the chamber fights **as a calculation basis only**, not a required number or room assignment, so map time can still set counts. The Ice Revenant stays an alternative Water fight. By default only two or three regular fights are placed across the palace. Status: Calculated, pending combat validation.
+2014 DMG encounter budget for the palace's optional regular fights, using each reused profile's calculated Challenge Rating. Only the courtyard fight states a count (one Sentinel for three or four heroes, two for five); the same count is used for the chamber fights **as a calculation basis only**, not a required number or room assignment, so map time can still set counts. The Ice Revenant stays an alternative Water fight. By default only two or three regular fights are placed across the palace. Status: Calculated, pending combat validation.
 
 | Encounter | Heroes | DMG difficulty by scaling level |
 |---|---|---|
@@ -229,4 +229,4 @@ Edict still forces its save and possible slowing at levels 1–4 without damage.
 | Water alternative: [[Ice Revenant]] | 4 | L1–20 below Easy |
 | Water alternative: [[Ice Revenant]] | 5 | L1–20 below Easy |
 
-Totals: below Easy 358, Easy 2, Medium 0, Hard 0, Deadly 0 (of 360). The palace fights are deliberately light so the party reaches Morvanna and the final encounter with resources; actual resource use is measured in combat tests. Finding **F017** in [[Consistency Audit]] covers the palace.
+Totals: below Easy 358, Easy 2, Medium 0, Hard 0, Deadly 0 (of 360). The palace fights are deliberately light so the party reaches Morvanna and the final encounter with resources; actual resource use is measured in combat tests. See the encounter-difficulty finding in [[Consistency Audit]] covers the palace.

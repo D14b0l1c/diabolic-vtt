@@ -5,7 +5,7 @@ type: monster-scaling
 ---
 # Water Creature Scaling
 
-Baseline numbers for the three regular Water creatures of the [[Starlit Reindeer Barn]]: [[Frostbound Nymph]], [[Frozen Heart Elemental]] and [[Ice Revenant]]. Guardian: [[Crysalith, the Heartless]] (original title Crysalith, the Heart of Winter; scales separately). Relic: [[Heart of Love]]. Bestiary: [[Creatures of the Frozen Depths]]. Ancient civilization: Nivareth. Decisions M409–M421 and M518–M522. Not CR-validated or playtested.
+Baseline numbers for the three regular Water creatures of the [[Starlit Reindeer Barn]]: [[Frostbound Nymph]], [[Frozen Heart Elemental]] and [[Ice Revenant]]. Guardian: [[Crysalith, the Heartless]] (original title Crysalith, the Heart of Winter; scales separately). Relic: [[Heart of Love]]. Bestiary: [[Creatures of the Frozen Depths]]. Ancient civilization: Nivareth. Not CR-validated or playtested.
 
 ## District identity
 
@@ -115,7 +115,7 @@ High-threat totals (3–4 / 5 heroes): L1 49 / 62, L5 105 / 134, L10 175 / 224, 
 
 ## Water district balance review
 
-Established 2026-12-10 with Ice Revenant (decisions M518–M522). All three regulars keep their approved baselines; no numerical increase before playtesting.
+Established 2026-12-10 with Ice Revenant. All three regulars keep their approved baselines; no numerical increase before playtesting.
 
 | | Frostbound Nymph | Frozen Heart Elemental | Ice Revenant |
 |---|---|---|---|
@@ -135,7 +135,7 @@ The defensive order holds (Nymph least durable, Elemental most HP, Revenant high
 
 **Interactions.** Poisoned Affection with the pulse, the Basin or the mark: each restriction coexists. Pulse slowing limits the Revenant's own pursuit only if its speed drops below 10 ft. The Nymph and Revenant cross the Basin freely. Clear the Ice ends one Basin; Mend the Bond ends Poisoned Affection; solidarity ends the mark and unused pursuit. Voluntary withdrawal may trigger one pursuit; forced movement and teleportation never do. A defeated creature's own effects end; the end of the encounter ends all temporary Water effects. No interaction multiplies damage.
 
-**Encounter HP** (three / four / five heroes; compositions in the table above, unchanged from M420):
+**Encounter HP** (three / four / five heroes; compositions in the table above, as defined above):
 
 | Encounter | L1 | L5 | L11 | L20 |
 |---|---|---|---|---|
@@ -168,15 +168,15 @@ Water completes the move from individual survival toward cooperation between com
 
 **Worst legal case** (L3+, from separate legal actions, never automatic): a hero who can't approach the paired companion, is slowed, faces an iced alternative route and is marked. They still have their action; companions can still move, talk, heal and use counters. Pick the counter that matters: Mend the Bond to reach the companion, Clear the Ice for the route, solidarity to withdraw without pursuit, Dash or waiting for speed, forced movement or help for an urgent rescue, or simply fighting. Ending one effect often makes another irrelevant. No Water regular removes an action or imposes incapacitated or stunned.
 
-**Running it.** In introductory mixed Water fights at L1–4, don't deliberately stack every relationship, movement and pursuit effect on the same vulnerable hero when other reasonable targets exist (the Earth principle, extended). A DM guideline, not an immunity; deliberately high-threat fights may coordinate more if counters stay reachable. Several Elementals: one pulse each, non-stacking, non-refreshing slowing, ordinary terrain cost, friendly fire, check-free clearing (M463–M478 unchanged). Several Nymphs: one Poisoned Affection per creature, no reciprocal pairs, short duration, check-free Mend the Bond, charm defenses (unchanged). Several Revenants: never the same hero twice, each pursuit uses its own reaction, no attack, the hero keeps their movement.
+**Running it.** In introductory mixed Water fights at L1–4, don't deliberately stack every relationship, movement and pursuit effect on the same vulnerable hero when other reasonable targets exist (the Earth principle, extended). A DM guideline, not an immunity; deliberately high-threat fights may coordinate more if counters stay reachable. Several Elementals: one pulse each, non-stacking, non-refreshing slowing, ordinary terrain cost, friendly fire, check-free clearing. Several Nymphs: one Poisoned Affection per creature, no reciprocal pairs, short duration, check-free Mend the Bond, charm defenses (unchanged). Several Revenants: never the same hero twice, each pursuit uses its own reaction, no attack, the hero keeps their movement.
 
 **Barn map standard** (for the map phase; no rooms, sizes or coordinates fixed). Required features: restorative springs or basins, water distribution works, reindeer stalls and shelters, a caretaker infirmary, open winter grounds, a sleigh preparation area, caretaker memorials, optional controlled warming, legal spots for temporary ice, several companion approaches, caretaker instructions, and explicit movement and collision boundaries. Main lanes 15–20 ft., combat lanes at least 10 ft. where practical, open engagement areas, secondary routes in mixed fights, ground-level access to essentials, routes that keep Mend the Bond, solidarity and ice clearing reachable, and at least one accessible retreat; take special care with narrow corridors and permanently blocked companion access. Track Poisoned Affection (affected, companion, source, expiry), the pulse (source, affected, reduction, expiry), Frozen Basin (source, footprint, terrain underneath, expiry), the mark (source, marked, expiry), pursuit (unlock, use, reaction) and each counter's cancellation; clear all temporary effects at the end, and keep them out of the base artwork. Guaranteed knowledge: spring records (reassurance), basin maintenance instructions (clearing ice), caretaker memorials (standing beside the marked), reindeer protection records, winter travel instructions (avoid isolation) and district diagrams; the district is fully playable without the bestiary.
 
 **Test first:** level 1 Vow crits, overlapping movement limits, reaction timing, Water as the first district, and all three counters; then the creature-specific lists in each note.
 
-## Encounter difficulty (M879, Calculated)
+## Encounter difficulty (Calculated)
 
-2014 DMG encounter budget (M841), as for Spirit ([[Spirit Creature Scaling]], M875): XP from each creature's calculated Challenge Rating, the count multiplier for adjusted XP, and the per-hero thresholds times the party size. The compositions are the candidates above, unchanged and still provisional until the map; the weaker-creature flag never triggered; campaign threat labels stay (M842). Status: Calculated, pending combat validation.
+2014 DMG encounter budget, as for Spirit ([[Spirit Creature Scaling]]): XP from each creature's calculated Challenge Rating, the count multiplier for adjusted XP, and the per-hero thresholds times the party size. The compositions are the candidates above, unchanged and still provisional until the map; the weaker-creature flag never triggered; campaign threat labels stay. Status: Calculated, pending combat validation.
 
 | Encounter | Heroes | DMG difficulty by scaling level |
 |---|---|---|
@@ -214,8 +214,8 @@ Water completes the move from individual survival toward cooperation between com
 | [[Crysalith, the Heartless]] (solo) | 4 | L1–3 Easy; L4–7 below Easy; L8 Easy; L9–16 below Easy; L17–20 Easy |
 | [[Crysalith, the Heartless]] (solo) | 5 | L1 Easy; L2 below Easy; L3–4 Easy; L5–6 below Easy; L7 Easy; L8–16 below Easy; L17–19 Easy; L20 below Easy |
 
-Totals: below Easy 602, Easy 57, Medium 1, Hard 0, Deadly 0 (of 660). This district shares finding **F017** in [[Consistency Audit]]: the DMG budget rates almost every encounter Easy or below; combat tests decide whether the CR method understates these fights or they are light.
+Totals: below Easy 602, Easy 57, Medium 1, Hard 0, Deadly 0 (of 660). This district shares the encounter-difficulty finding in [[Consistency Audit]]: the DMG budget rates almost every encounter Easy or below; combat tests decide whether the CR method understates these fights or they are light.
 
-## Level 1 placement (M899)
+## Level 1 placement
 
 Defer the Combined high threat encounter for three level 1 heroes until level 2 (1.75% defeat at level 1). Introduce single signatures before combined encounters when four or five heroes start at level 1. Areas stay open to exploration, avoidance and later return; creatures attack active threats first; rescue and stabilizing guidance is in the [[DM Guide]]. No statistic changes. Results in [[Combat Validation Record]].

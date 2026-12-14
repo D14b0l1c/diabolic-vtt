@@ -168,9 +168,9 @@ Corrupted celestial guardian. An immense figure in celestial armor, cracked so t
 
 ## Development status
 
-Backstory is draft lore. Stat block, scaling and powers established (decisions L60–L77); balance untested. Standalone replacement artwork requires repository upload verification. Existing illustration is retained.
+Backstory is draft lore. Stat block, scaling and powers established; balance untested. Standalone replacement artwork requires repository upload verification. Existing illustration is retained.
 
-## Validation record (M808)
+## Validation record
 
 Source review, owner-approved planning recommendation 2026-12-12. No statistic or ability changed.
 
@@ -191,7 +191,7 @@ Source review, owner-approved planning recommendation 2026-12-12. No statistic o
 
 ## Challenge Rating (Calculated)
 
-M851–M854 conventions (the boss pattern for every guardian). **Offense** (the same for every party size): the Phase I baseline is Celestial Strike every round plus one Fractured Strike per round from L11, DPR 5.5 / 15 / 25.5 / 46.5; Devour Hope is always weaker than a strike round, the other early powers deal no damage, and Celestial Collapse belongs to Phase III. Attack bonus governs. This intact-Phase-I baseline is a campaign convention, not a DMG requirement. **Defense**: party-size HP; +2 AC for three proficient saves; expected CR comes from a preliminary rating (actual HP, unconditional AC adjustments, offense, M851 rounding); at expected CR 10 or lower flight with ranged damage (Devour Hope) adds +2 AC; Legendary Resistance adds +10 / +20 / +30 effective HP per use at expected CR 1–4 / 5–10 / 11+; narrow psychic resistance gets no multiplier. The braziers and purification HP loss stay out of starting CR. Cells read defensive / offensive / **final**.
+The Challenge Rating conventions in [[Consistency Audit]] apply (the boss pattern for every guardian). **Offense** (the same for every party size): the Phase I baseline is Celestial Strike every round plus one Fractured Strike per round from L11, DPR 5.5 / 15 / 25.5 / 46.5; Devour Hope is always weaker than a strike round, the other early powers deal no damage, and Celestial Collapse belongs to Phase III. Attack bonus governs. This intact-Phase-I baseline is a campaign convention, not a DMG requirement. **Defense**: party-size HP; +2 AC for three proficient saves; expected CR comes from a preliminary rating (actual HP, unconditional AC adjustments, offense, the campaign’s CR rounding convention); at expected CR 10 or lower flight with ranged damage (Devour Hope) adds +2 AC; Legendary Resistance adds +10 / +20 / +30 effective HP per use at expected CR 1–4 / 5–10 / 11+; narrow psychic resistance gets no multiplier. The braziers and purification HP loss stay out of starting CR. Cells read defensive / offensive / **final**.
 
 | L | 3 heroes | 4 heroes | 5 heroes |
 |---|---|---|---|
@@ -216,6 +216,6 @@ M851–M854 conventions (the boss pattern for every guardian). **Offense** (the 
 | 19 | 15 / 9 / **12** (8,400 XP) | 18 / 9 / **13** (10,000 XP) | 20 / 9 / **14** (11,500 XP) |
 | 20 | 16 / 9 / **12** (8,400 XP) | 19 / 9 / **14** (11,500 XP) | 20 / 9 / **14** (11,500 XP) |
 
-**Later-phase stress scenario (M826).** Starting in Phase III, Celestial Collapse placed in round 1 and resolving on two targets in round 2 gives DPR 27.5 at L11–12 and 29.83 at L13–16 (offensive CR 6 instead of 5 at L13–15), with no gain at L17–20. Recorded for combat validation, not the baseline; if later-phase damage proves regularly reachable in the first three rounds, offense is reconsidered.
+**Later-phase stress scenario.** Starting in Phase III, Celestial Collapse placed in round 1 and resolving on two targets in round 2 gives DPR 27.5 at L11–12 and 29.83 at L13–16 (offensive CR 6 instead of 5 at L13–15), with no gain at L17–20. Recorded for combat validation, not the baseline; if later-phase damage proves regularly reachable in the first three rounds, offense is reconsidered.
 
-**Combat validation (M847, M849)** measures combat, restoration and combined victories; three, four and five level 2 heroes on a first visit; failed purifications and the guaranteed second action; reaching him and the braziers while he flies; actions lost to fear, restraint, darkness and illusions; Celestial Collapse in Phase III; Legendary Resistance removal and the legendary-action reduction; retreat persistence and the Star's recovery.
+**Combat validation** measures combat, restoration and combined victories; three, four and five level 2 heroes on a first visit; failed purifications and the guaranteed second action; reaching him and the braziers while he flies; actions lost to fear, restraint, darkness and illusions; Celestial Collapse in Phase III; Legendary Resistance removal and the legendary-action reduction; retreat persistence and the Star's recovery.

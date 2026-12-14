@@ -4,12 +4,12 @@ type: area-events
 area: AE-04
 element: air
 ruleset: dnd-5e-2014
-status: established (owner-approved planning recommendation 2026-12-12, AE-D24–AE-D31)
+status: established (owner-approved planning recommendation 2026-12-12)
 event_count: 16
 ---
 # Hall of Silent Bells - Area Events
 
-**DM only.** Area 04, the Air district (Joy / Sorrow): guardian [[Vaeloria, the Silent Song]] (originally the Eternal Melody), the [[Bell of Joy]], the Resonant Leystone (LS-02); Chapters III–IV, restoration through VIII. Combat identity: sound, displacement, positioning and cooperation. Shared rules and register: [[Area Events Index]]. The Hall has no established room definitions yet, so the zones below are functional, not room IDs; the map phase may merge or split them, and sixteen events never mean sixteen maps. Creature profiles, countermeasures and scaling ([[Air Creature Scaling]]) and Vaeloria's M119–M149 specification are unchanged.
+**DM only.** Area 04, the Air district (Joy / Sorrow): guardian [[Vaeloria, the Silent Song]] (originally the Eternal Melody), the [[Bell of Joy]], the Resonant Leystone (LS-02); Chapters III–IV, restoration through VIII. Combat identity: sound, displacement, positioning and cooperation. Shared rules and register: [[Area Events Index]]. The Hall has no established room definitions yet, so the zones below are functional, not room IDs; the map phase may merge or split them, and sixteen events never mean sixteen maps. Creature profiles, countermeasures and scaling ([[Air Creature Scaling]]) and Vaeloria's stat block are unchanged.
 
 | Functional zone | Events |
 |---|---|
@@ -113,7 +113,7 @@ event_count: 16
 **Trigger:** the heroes reach the sealed entrance to the Sanctuary of the Eternal Melody.
 **Read-aloud:** Five ceremonial symbols surround the entrance, each linked to an old musical mechanism. The inscriptions tell how single notes became a shared melody: "Let the voice awaken. Let resonance give it clarity. Let rhythm carry it onward. Let Joy give it purpose. Let all voices become one."
 **Play:** set the order Voice (expression), Resonance (clarity), Procession (rhythm), Joy (purpose), Unity (cooperation). Hints: DC 10 Intelligence (Religion), Voice begins; DC 12 Intelligence (Arcana), Resonance follows Voice; DC 12 Charisma (Performance), Procession is rhythm; DC 15 Intelligence (Investigation), the whole relationship. The right order opens it with no check; wrong orders cost nothing; Eldrivar or the inscriptions give the full answer if needed.
-**Record:** AIR_CEREMONIAL_SEQUENCE_SOLVED. **Limits:** this entrance completes none of Vaeloria's restoration movements; inside, the first four remain restorable in any order. Implements P03; the puzzle controls and hint DCs are new.
+**Record:** AIR_CEREMONIAL_SEQUENCE_SOLVED. **Limits:** this entrance completes none of Vaeloria's restoration movements; inside, the first four remain restorable in any order. the puzzle controls and hint DCs are new.
 
 ### The Broken Carol
 
@@ -141,7 +141,7 @@ event_count: 16
 | Sacred Bell Approach | 1 C, 1 F, 1 H | 2 C, 1 F, 1 H |
 
 Counters: Countermelody (action, 30 feet, DC 12 Performance or History); Anchor the Draft (reaction beside a fixed anchor, advantage on the Strength save); Answer the Lament (an ally's action within 5 feet of the affected hero, who must hear; no check). The Specter's Procession of the Lost Wind keeps its 20 × 5-foot line, scaled cold damage and up to 10 feet of push; the Harpy's Lament keeps its Wisdom save, hearing requirement and incapacitation, ended early by damage, Answer the Lament or defeating that Harpy.
-**Limits:** never merge them into one oversized fight; keep reaction denial's interaction with Anchor the Draft and damage ending the Lament; no unavoidable lethal drops, unreachable fliers or blocked retreats. Room assignments stay provisional (M118) until the map.
+**Limits:** never merge them into one oversized fight; keep reaction denial's interaction with Anchor the Draft and damage ending the Lament; no unavoidable lethal drops, unreachable fliers or blocked retreats. Room assignments stay provisional until the map.
 
 ### Before the Eternal Melody
 
@@ -160,7 +160,7 @@ Counters: Countermelody (action, 30 feet, DC 12 Performance or History); Anchor 
 *Guardian encounter · Sanctuary · Once · Required*
 **Trigger:** heroes engage Vaeloria or meet her initiative conditions.
 **Read-aloud:** her established entrance narration; she believes ending music will spare others the sorrow that follows every celebration.
-**Play:** Use [[Vaeloria, the Silent Song]] (M119–M149): locked scale, hit points, AC, attacks, signatures, phases and legendary actions; no supporting Air creatures by default. **Restoration of the Eternal Melody:** the first four movements in any order, each one action within 5 feet and a DC 12 check (success restores, failure makes it Prepared, the next action restores a Prepared mechanism):
+**Play:** Use [[Vaeloria, the Silent Song]]: locked scale, hit points, AC, attacks, signatures, phases and legendary actions; no supporting Air creatures by default. **Restoration of the Eternal Melody:** the first four movements in any order, each one action within 5 feet and a DC 12 check (success restores, failure makes it Prepared, the next action restores a Prepared mechanism):
 
 | Movement | Mechanism | Check | Effect |
 |---|---|---|---|

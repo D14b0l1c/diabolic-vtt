@@ -9,7 +9,7 @@ status: established (owner-approved 2026-12-10)
 
 ![[Ember Imp.png|400]] ![[Ember Imp - Token.png|160]]
 
-Regular Fire creature of the [[House of the Hearth]]. Element: Fire. Original virtue: Warmth. Corruption: Wrath. Guardian: [[Ignarok, the Black Hearth]]. Relic: [[Lantern of Warmth]]. Bestiary: [[Children of the Eternal Flame]]. Powers: [[Ember Imp - Powers]]. Baseline: [[Fire Creature Scaling]]. Combat role: delayed ignition and evasive positioning (decisions M157–M177).
+Regular Fire creature of the [[House of the Hearth]]. Element: Fire. Original virtue: Warmth. Corruption: Wrath. Guardian: [[Ignarok, the Black Hearth]]. Relic: [[Lantern of Warmth]]. Bestiary: [[Children of the Eternal Flame]]. Powers: [[Ember Imp - Powers]]. Baseline: [[Fire Creature Scaling]]. Combat role: delayed ignition and evasive positioning.
 
 ## Backstory
 
@@ -157,7 +157,7 @@ Same HP and AC as the Hollow Spirit and Screaming Caroller; stronger situational
 
 Watch: hearth placement (evasion), fire-heavy hero builds, and how many hero actions Fire encounters soak up on marks, heated squares and Hearthburst. Keep these values until the Soldier and Elemental are done and the district review is run. Challenge Rating Calculated (see below).
 
-## Validation record (M808)
+## Validation record
 
 Source review, owner-approved planning recommendation 2026-12-12. No statistic or ability changed.
 
@@ -178,7 +178,7 @@ Source review, owner-approved planning recommendation 2026-12-12. No statistic o
 
 ## Challenge Rating (Calculated)
 
-M851–M859 conventions. L1–4: Spiteful Spark in round 1 (immediate plus the mark, which resolves within the window), then claws, DPR 5; from L5 attacks every round, 13 / 20 / 26. Attack bonus governs every routine. Fire and poison immunity get no multiplier (specific to this creature's coverage, not a blanket rule). Flight with the 30-ft. Spark gives +2 effective AC at every level. Hearth Scuttle gets no adjustment. M849 tests measure immediate and delayed damage, actions spent on marks, marks removed by killing the Imp, several Imps on one hero, fire-dependent parties, Scuttle and avoided opportunity attacks, hearth placement, grappling and winged flight, and combined Fire pressure on hero actions.
+The Challenge Rating conventions in [[Consistency Audit]] apply. L1–4: Spiteful Spark in round 1 (immediate plus the mark, which resolves within the window), then claws, DPR 5; from L5 attacks every round, 13 / 20 / 26. Attack bonus governs every routine. Fire and poison immunity get no multiplier (specific to this creature's coverage, not a blanket rule). Flight with the 30-ft. Spark gives +2 effective AC at every level. Hearth Scuttle gets no adjustment. Combat tests measure immediate and delayed damage, actions spent on marks, marks removed by killing the Imp, several Imps on one hero, fire-dependent parties, Scuttle and avoided opportunity attacks, hearth placement, grappling and winged flight, and combined Fire pressure on hero actions.
 
 | L | HP | AC | Attack | DPR | Defensive CR | Offensive CR | CR | XP |
 |---|---|---|---|---|---|---|---|---|

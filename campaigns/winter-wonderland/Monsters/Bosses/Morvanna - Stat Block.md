@@ -9,13 +9,13 @@ status: established (owner-approved 2026-12-10)
 
 ![[Morvanna.png|400]] ![[Morvanna - Token.png|160]]
 
-Perceived final boss, the last of the 22 hostile profiles. Lore: [[Morvanna]]. Powers and legendary actions: [[Morvanna - Powers]]. Palace: [[Crown of Eternal Frost]]. Ritual: [[The Rite of Five Realms]], [[The Awakening]]. True final boss: [[The Forsaken Claus - Stat Block]]. Decisions M626–M675. **Players never see this note.**
+Perceived final boss, the last of the 22 hostile profiles. Lore: [[Morvanna]]. Powers and legendary actions: [[Morvanna - Powers]]. Palace: [[Crown of Eternal Frost]]. Ritual: [[The Rite of Five Realms]], [[The Awakening]]. True final boss: [[The Forsaken Claus - Stat Block]]. **Players never see this note.**
 
-The encounter has four jobs: be a convincing final boss without overshadowing the real one, deliver the phased environmental fight of P12, leave her ashes for the Rite, and keep Santa's cursed state hidden until the summoning. Her identity is primordial winter, forbidden enchantment and control of ancient ritual architecture, not a copy of Santa's corrupted weapons.
+The encounter has four jobs: be a convincing final boss without overshadowing the real one, deliver the phased environmental fight, leave her ashes for the Rite, and keep Santa's cursed state hidden until the summoning. Her identity is primordial winter, forbidden enchantment and control of ancient ritual architecture, not a copy of Santa's corrupted weapons.
 
 ## Sources and precedence
 
-The approved [[Chapters II-VIII - DM Outline]] governs: P07 (the five relics' resonance reveals the entrance), P08–P09 (the Crown lies beneath Winter Wonderland, inside the binding, through a concealed underground passage), P10 (five elemental chambers with obstacles and wards, solvable several ways), P11 (forbidden research manuscripts in the palace), P12 (phased environmental encounter with primordial winter magic, battlefield control, frozen terrain and wards) and P15 (her defeat doesn't break the village binding). The older palace note's fortress beyond the mountains is superseded by P08–P09.
+The approved [[Chapters II-VIII - DM Outline]] governs: the five relics' resonance reveals the entrance, the Crown lies beneath Winter Wonderland, inside the binding, through a concealed underground passage, five elemental chambers with obstacles and wards, solvable several ways, forbidden research manuscripts in the palace, phased environmental encounter with primordial winter magic, battlefield control, frozen terrain and wards and her defeat doesn't break the village binding. The older palace note's fortress beyond the mountains is superseded by the approved location beneath the village.
 
 | | Morvanna | The Forsaken Claus |
 |---|---|---|
@@ -104,7 +104,7 @@ One action, one reaction (opportunity attack), no bonus actions, lair actions, s
 
 The throne chamber sits on the elemental convergence older than Winter Wonderland. Its ward network was built to protect the palace, stabilize primordial magic and safeguard research into realm boundaries; Morvanna has bent it to feed her manifestation. The heroes can undo that configuration without destroying the palace, its knowledge or the village's foundations.
 
-**Not a replay of P10.** The Spirit, Air, Fire, Earth and Water chambers are separate approach encounters that test relic knowledge on the way in; they add no combatants to the throne fight. The throne objectives below implement P12.
+**The five approach chambers are separate.** The Spirit, Air, Fire, Earth and Water chambers are separate approach encounters that test relic knowledge on the way in; they add no combatants to the throne fight. The throne objectives below govern the fight.
 
 **Procedure.** An action within 5 ft. of the ward's control and a DC 12 check. Failure marks it **Prepared** and the next completed action (by anyone) disables it. No failure damage; no relic charge, manuscript, spell slot or other resource needed. She can't reverse Prepared or disabled states. The four supporting wards in any order; the Convergence last.
 
@@ -194,7 +194,7 @@ Cold, piercing, cold, psychic, force, cold; Collapse loses 1d6 per completed obj
 
 ## The palace and arena (for the map phase)
 
-Provisional palace sequence (Chapter V outline; not a final room count): concealed underground entrance (revealed by the relics' resonance); entrance courtyard (ancient defensive wards and primordial creatures); the Spirit, Air, Fire, Earth and Water chambers (each may span several rooms); the forbidden research vault (P11); the throne chamber; the ash recovery spot.
+Provisional palace sequence (Chapter V outline; not a final room count): concealed underground entrance (revealed by the relics' resonance); entrance courtyard (ancient defensive wards and primordial creatures); the Spirit, Air, Fire, Earth and Water chambers (each may span several rooms); the forbidden research vault; the throne chamber; the ash recovery spot.
 
 **Palace creatures.** The outline allows existing elemental profiles as primordial palace threats, restyled for the pre-Christmas architecture (no mechanical changes without review): ancient spectral ward keeper ([[Fallen Star Sentinel]]), frozen air current ([[Frostwind Specter]]), primordial furnace ([[Wrath Elemental]]), ancient treasury construct ([[Avarice Golem]]), frozen restorative guardian ([[Frozen Heart Elemental]]), oathbound palace protector ([[Ice Revenant]]). Candidates only; none joins the throne fight.
 
@@ -216,7 +216,7 @@ Hold the throne chamber, slow a hero heading for a control, block passages with 
 
 ## Knowledge
 
-Relevant reading: [[The Chronicles of the First Winter]] (her original role), [[Before the First Christmas]] (primordial history), [[The Testament of the Five Virtues]] (the joint foundation of Christmas magic), [[The Forgotten Kingdoms of Winter]] (the palace's history), [[The Architects of the Sacred Star]] (the convergence and architecture), [[The Grimoire of Eternal Frost]] (primordial winter enchantment), [[The Book of Shattered Bonds]] (breaking magical connections), [[The Ashen Covenant]] (magic that persists in remains), [[The Realm Beyond the Veil]] (forbidden realm research), [[The Anatomy of a Curse]] (how curses persist), [[The Laws of Elemental Harmony]] (rebalancing), [[The Severance of Sacred Power]] (disconnecting enchanted structures) and [[The Codex of the Five Realms]] (reversing banishment). The vault keeps the P11 placement; no palace manuscript confirms Nicholas's cursed state before the reveal.
+Relevant reading: [[The Chronicles of the First Winter]] (her original role), [[Before the First Christmas]] (primordial history), [[The Testament of the Five Virtues]] (the joint foundation of Christmas magic), [[The Forgotten Kingdoms of Winter]] (the palace's history), [[The Architects of the Sacred Star]] (the convergence and architecture), [[The Grimoire of Eternal Frost]] (primordial winter enchantment), [[The Book of Shattered Bonds]] (breaking magical connections), [[The Ashen Covenant]] (magic that persists in remains), [[The Realm Beyond the Veil]] (forbidden realm research), [[The Anatomy of a Curse]] (how curses persist), [[The Laws of Elemental Harmony]] (rebalancing), [[The Severance of Sacred Power]] (disconnecting enchanted structures) and [[The Codex of the Five Realms]] (reversing banishment). The manuscripts remain in the palace vault; no palace manuscript confirms Nicholas's cursed state before the reveal.
 
 | Skill | DC | Discovery |
 |---|---|---|
@@ -312,16 +312,16 @@ Defensive identities: Astravex balanced, Vaeloria mobility, Ignarok fire immunit
 
 ## Next
 
-With M626–M675 the 22-profile roster is complete; no corrupted elves, reindeer, autonomous weapons or extra palace bosses are needed. Next: the final encounter integration (palace departure and return, Eldrivar's reunion and accurate interpretation, pre-ritual rest and readiness, the Rite and component check, the Awakening and the move to initiative, relic transformation keeping item IDs, charges and knowledge, the Santa fight sequence, Eldrivar's and Solstice's permitted help, the three endings, binding restoration (P15) as its own ritual, relic custody by ending, village recovery, the return ritual (P17) with individual hero choices, and the campaign's close), decisions from M676. Then the 22-profile consistency audit (roster, types, scaling, damage, Multiattack, signatures, conditions, legendary actions, objectives, HP loss, relics, knowledge, persistence, endings, 2014 compatibility, Challenge Ratings), covering the known issues: guardian melee modifiers, the final-boss damage order, expected-damage recalculation, the earlier Water balance arithmetic, Destroy Undead thresholds, low-level boss survival, the rest policy, total party defeat, shared forced-movement and visibility rules, ritual divination, relic custody and older notes superseded by the outline. Order: integration, audit, owner approval of corrections, Challenge Ratings, combat testing, rest and defeat policies, freeze the baseline, then the district and encounter maps.
+With Morvanna, the 22-profile roster is complete; no corrupted elves, reindeer, autonomous weapons or extra palace bosses are needed. Next: the final encounter integration (palace departure and return, Eldrivar's reunion and accurate interpretation, pre-ritual rest and readiness, the Rite and component check, the Awakening and the move to initiative, relic transformation keeping item IDs, charges and knowledge, the Santa fight sequence, Eldrivar's and Solstice's permitted help, the three endings, binding restoration as its own ritual, relic custody by ending, village recovery, the return ritual with individual hero choices, and the campaign's close), see [[Final Chapters - DM Procedure]]. Then the 22-profile consistency audit (roster, types, scaling, damage, Multiattack, signatures, conditions, legendary actions, objectives, HP loss, relics, knowledge, persistence, endings, 2014 compatibility, Challenge Ratings), covering the known issues: guardian melee modifiers, the final-boss damage order, expected-damage recalculation, the earlier Water balance arithmetic, Destroy Undead thresholds, low-level boss survival, the rest policy, total party defeat, shared forced-movement and visibility rules, ritual divination, relic custody and older notes superseded by the outline. Order: integration, audit, owner approval of corrections, Challenge Ratings, combat testing, rest and defeat policies, freeze the baseline, then the district and encounter maps.
 
-## Validation record (M808)
+## Validation record
 
 Source review, owner-approved planning recommendation 2026-12-12. No statistic or ability changed.
 
 | Field | Result |
 |---|---|
 | Identity | Medium fey, neutral evil; the perceived final boss |
-| Scaling | Party-size HP (50 + 11L, 60 + 13L, 70 + 15L), AC 14 + floor(L/5), attack PB + 3 + floor(L/8), DC 10 + PB + floor(L/8); all 20 reference rows and the signature table agree; the Staff of Eternal Frost (dice + modifier + fixed cold, all-hit 7.5 / 21 / 30 / 57) matches F003 and M749–M751 |
+| Scaling | Party-size HP (50 + 11L, 60 + 13L, 70 + 15L), AC 14 + floor(L/5), attack PB + 3 + floor(L/8), DC 10 + PB + floor(L/8); all 20 reference rows and the signature table agree; the Staff of Eternal Frost (dice + modifier + fixed cold, all-hit 7.5 / 21 / 30 / 57) matches the damage reconciliation in [[Consistency Audit]] |
 | Defenses | Cold immunity until the Winter Font (then resistance); psychic resistance until the Rune Archive; charm immunity while the Throne Seal holds; Intelligence, Wisdom and Charisma saves (Constitution not proficient); Legendary Resistance 1 (L11–16) or 2 (L17–20) |
 | Movement | 30 ft.; Ancient Frostwalk; no flight |
 | Actions | Staff of Eternal Frost (1, 2, 2, 3 attacks), Black Ice Shard (one per action), six signatures replacing the action, unlocking at L1/3/5/7/9/11 and phase-gated; legendary actions by level and party size |
@@ -331,11 +331,11 @@ Source review, owner-approved planning recommendation 2026-12-12. No statistic o
 | Environment | Four wards and the Convergence: one tenth of starting HP lost per objective; combat, ward and combined victories; the relics stay with their bearers |
 | Rewards | The Ashes of Morvanna on every valid victory; her defeat doesn't cleanse Nicholas or break the binding |
 | CR | Calculated for 3, 4 and 5 heroes, pending combat validation |
-| Findings | None (F003 stays resolved) |
+| Findings | None (boss strike damage reconciled) |
 
 ## Challenge Rating (Calculated)
 
-M851–M873 conventions. **Offense** (the same for every party size): Edict is single-target; Shattered Bastion on two targets resolves in round 2 (M864), so the best routine is staff strikes at L1–2 (DPR 7.5), Bastion then two strike rounds at L3–4 (9.67, of which strikes 15 of 29), strikes at L5–10 (21, tying the Bastion), and strikes plus Winter's Rebuke from L11 (33.5 / 61.5). Attack bonus governs. **Defense**: party-size HP; +2 AC for three saves; no flight; Legendary Resistance by expected CR; cold immunity and psychic resistance get no multiplier; conditional charm immunity and Rune Mantle get no adjustment. Ward HP loss stays out of starting CR. Cells read defensive / offensive / **final**.
+The Challenge Rating conventions in [[Consistency Audit]] apply. **Offense** (the same for every party size): Edict is single-target; Shattered Bastion on two targets resolves in round 2, so the best routine is staff strikes at L1–2 (DPR 7.5), Bastion then two strike rounds at L3–4 (9.67, of which strikes 15 of 29), strikes at L5–10 (21, tying the Bastion), and strikes plus Winter's Rebuke from L11 (33.5 / 61.5). Attack bonus governs. **Defense**: party-size HP; +2 AC for three saves; no flight; Legendary Resistance by expected CR; cold immunity and psychic resistance get no multiplier; conditional charm immunity and Rune Mantle get no adjustment. Ward HP loss stays out of starting CR. Cells read defensive / offensive / **final**.
 
 | L | 3 heroes | 4 heroes | 5 heroes |
 |---|---|---|---|
@@ -360,13 +360,13 @@ M851–M873 conventions. **Offense** (the same for every party size): Edict is s
 | 19 | 17 / 11 / **14** (11,500 XP) | 20 / 11 / **15** (13,000 XP) | 21 / 11 / **16** (15,000 XP) |
 | 20 | 18 / 11 / **14** (11,500 XP) | 20 / 11 / **15** (13,000 XP) | 21 / 11 / **16** (15,000 XP) |
 
-**Hierarchy (F003).** Ordinary strike damage: Morvanna 7.5 / 21 / 30 / 57, the Forsaken Claus 8.5 / 21 / 30 / 59; he also has the higher attack, DC, HP and broader resistances. Four heroes: Morvanna CR 1 / 4 / 7 / 10 / 15 against his 2 / 5 / 7 / 12 / 17 at L1 / 5 / 10 / 15 / 20; the hierarchy holds without his CR being higher at every level.
+**Boss damage comparison.** Ordinary strike damage: Morvanna 7.5 / 21 / 30 / 57, the Forsaken Claus 8.5 / 21 / 30 / 59; he also has the higher attack, DC, HP and broader resistances. Four heroes: Morvanna CR 1 / 4 / 7 / 10 / 15 against his 2 / 5 / 7 / 12 / 17 at L1 / 5 / 10 / 15 / 20; the hierarchy holds without his CR being higher at every level.
 
-**Combat validation (M848, M849).** Main concern: battlefield control combined with attrition from the palace encounters. Test a depleted party; a ward victory with no damage dealt; every first ward check failing; the Bastion on occupied squares and with no legal destination; Whiteout Corridor visibility; Rune of Silence on the main healer; Forbidden Transposition with an invalid destination; Rune Mantle protecting concentration; Legendary Resistance removed by the Throne Seal; level 20 staff damage; nonlethal and combined victories with guaranteed ashes; retreat and re-entry.
+**Combat validation.** Main concern: battlefield control combined with attrition from the palace encounters. Test a depleted party; a ward victory with no damage dealt; every first ward check failing; the Bastion on occupied squares and with no legal destination; Whiteout Corridor visibility; Rune of Silence on the main healer; Forbidden Transposition with an invalid destination; Rune Mantle protecting concentration; Legendary Resistance removed by the Throne Seal; level 20 staff damage; nonlethal and combined victories with guaranteed ashes; retreat and re-entry.
 
-## Encounter difficulty (M881, Calculated)
+## Encounter difficulty (Calculated)
 
-2014 DMG encounter budget (M841) for the solo fight: her calculated XP for the party size against the per-hero thresholds times the party size (one creature, ×1). Kept separate from the Challenge Rating schedule above. Status: Calculated, pending combat validation.
+2014 DMG encounter budget for the solo fight: her calculated XP for the party size against the per-hero thresholds times the party size (one creature, ×1). Kept separate from the Challenge Rating schedule above. Status: Calculated, pending combat validation.
 
 | Encounter | Heroes | DMG difficulty by scaling level |
 |---|---|---|
@@ -374,4 +374,4 @@ M851–M873 conventions. **Offense** (the same for every party size): Edict is s
 | Solo | 4 | L1–2 Medium; L3–20 Easy |
 | Solo | 5 | L1–9 Easy; L10 below Easy; L11–20 Easy |
 
-Totals: below Easy 1, Easy 55, Medium 4, Hard 0, Deadly 0 (of 60). At the M844 preset levels (5, 7, 9, 10, 14 and 17), 3 / 4 / 5 heroes: L5 Easy / Easy / Easy; L7 Easy / Easy / Easy; L9 Easy / Easy / Easy; L10 Easy / Easy / below Easy; L14 Easy / Easy / Easy; L17 Easy / Easy / Easy. Finding **F017** in [[Consistency Audit]] covers this fight; the ward network, phases and legendary resources are what the combat tests measure.
+Totals: below Easy 1, Easy 55, Medium 4, Hard 0, Deadly 0 (of 60). At the preset levels (5, 7, 9, 10, 14 and 17), 3 / 4 / 5 heroes: L5 Easy / Easy / Easy; L7 Easy / Easy / Easy; L9 Easy / Easy / Easy; L10 Easy / Easy / below Easy; L14 Easy / Easy / Easy; L17 Easy / Easy / Easy. See the encounter-difficulty finding in [[Consistency Audit]] covers this fight; the ward network, phases and legendary resources are what the combat tests measure.

@@ -10,7 +10,7 @@ status: established (owner-approved 2026-12-10)
 
 ![[Crysalith, the Heartless.png|400]] ![[Crysalith, the Heartless - Token.png|160]]
 
-Elemental guardian of the Water district. Original title: **Crysalith, the Heart of Winter** ([[The Chronicles of the First Winter]]). District: [[Starlit Reindeer Barn]]. Original virtue: Love. Corruption: Hatred. Relic: [[Heart of Love]] (manuscript [[The Chronicles of the Sacred Heart]]). Bestiary: [[Creatures of the Frozen Depths]]. Powers and legendary actions: [[Crysalith, the Heartless - Powers]]. Threat: extreme. Built to the guardian standard of [[Astravex, the Hope Eater]], [[Vaeloria, the Silent Song]], [[Ignarok, the Black Hearth]] and [[Gildrath, the Hoarder]], with her own restoration objective (decisions M523–M566; the five-guardian review is M567–M568). See also [[Monster Roster]] and [[Water Creature Scaling]].
+Elemental guardian of the Water district. Original title: **Crysalith, the Heart of Winter** ([[The Chronicles of the First Winter]]). District: [[Starlit Reindeer Barn]]. Original virtue: Love. Corruption: Hatred. Relic: [[Heart of Love]] (manuscript [[The Chronicles of the Sacred Heart]]). Bestiary: [[Creatures of the Frozen Depths]]. Powers and legendary actions: [[Crysalith, the Heartless - Powers]]. Threat: extreme. Built to the guardian standard of [[Astravex, the Hope Eater]], [[Vaeloria, the Silent Song]], [[Ignarok, the Black Hearth]] and [[Gildrath, the Hoarder]], with her own restoration objective (see the five-guardian review in [[Consistency Audit]]). See also [[Monster Roster]] and [[Water Creature Scaling]].
 
 Astravex restores Hope by purification, Vaeloria Joy through harmony, Ignarok Warmth by regulating the hearth and Gildrath Generosity by putting resources back into circulation; Crysalith's fight is about reconnecting the restorative waters with the places and creatures they once cared for. Love here means protection, care and companionship: never romance, forced emotional roleplay or permanent sacrifice of anything a hero owns.
 
@@ -272,7 +272,7 @@ Median HP and AC: the five guardians differ by only 10 HP at the same level and 
 
 ## Five-guardian review
 
-Established 2026-12-10 with Crysalith, the Heartless (M567–M568). All five guardians are complete and keep the shared framework: level 1–20 scaling, party-size HP, the shared attack and DC formulas and damage bands, six once-per-encounter signatures at levels 1, 3, 5, 7, 9 and 11, phases at 66% and 33%, Legendary Resistance 0/1/2, party-size legendary points, five restoration objectives at 10% HP each, three equal victory routes, relic recovery, persistence and no required supporting creatures. Formal Challenge Ratings and playtesting are pending.
+Established 2026-12-10 with Crysalith, the Heartless. All five guardians are complete and keep the shared framework: level 1–20 scaling, party-size HP, the shared attack and DC formulas and damage bands, six once-per-encounter signatures at levels 1, 3, 5, 7, 9 and 11, phases at 66% and 33%, Legendary Resistance 0/1/2, party-size legendary points, five restoration objectives at 10% HP each, three equal victory routes, relic recovery, persistence and no required supporting creatures. Formal Challenge Ratings and playtesting are pending.
 
 | Guardian | District | Challenge | Defensive distinction | Main balance concern |
 |---|---|---|---|---|
@@ -284,14 +284,14 @@ Established 2026-12-10 with Crysalith, the Heartless (M567–M568). All five gua
 
 The restoration systems share numbers but not puzzles: braziers, melody, hearth, distribution network and living waters. No guardian gets extra attacks because its corruption is thematically aggressive. Every guardian can be met in any order: none needs earlier relics, manuscripts, a particular class mix or damage type; three- and five-hero parties have their own HP and legendary numbers; low-level parties face locked signatures. The remaining balance work is testing, not more numbers. **Test matrix** for every guardian with both optimized and ordinary beginner parties: L1–2 with 3, 4 and 5 heroes; the L3 second-signature step; L5 Multiattack and first legendary action; the full set at L11; full legendary progression at L17; L20; combat, environmental and combined victories; retreat and re-entry; the guardian as the first and as the fifth district; and formal CR and experience-budget checks.
 
-## Validation record (M808)
+## Validation record
 
 Source review, owner-approved planning recommendation 2026-12-12. No statistic or ability changed.
 
 | Field | Result |
 |---|---|
 | Identity | Large celestial, neutral evil; Water guardian of the Starlit Reindeer Barn |
-| Scaling | Party-size HP (40 + 10L, 50 + 12L, 60 + 14L), AC 13 + floor(L/5), attack PB + 3 + floor(L/8), DC 10 + PB + floor(L/8); all 20 reference rows and the signature table agree; the F002 strike damage is confirmed as guardian Profile B (M867) |
+| Scaling | Party-size HP (40 + 10L, 50 + 12L, 60 + 14L), AC 13 + floor(L/5), attack PB + 3 + floor(L/8), DC 10 + PB + floor(L/8); all 20 reference rows and the signature table agree; the strike damage is confirmed as guardian Profile B |
 | Defenses | Cold immunity until the Restorative Wellspring (then resistance); psychic resistance until the Sanctuary of Care; charm immunity until the Covenant of Fellowship; Wisdom and Charisma saves (Constitution not proficient); Legendary Resistance 1 (L11–16) or 2 (L17–20) |
 | Movement | 30 ft., swim 30 ft.; Frostwalk; no flight |
 | Actions | Heartfrost Scepter (1, 2, 2, 3 attacks, reach 10 ft.), Winter's Tear (one per action), six signatures replacing the action, unlocking at L1/3/5/7/9/11 and phase-gated; legendary actions by level and party size |
@@ -301,11 +301,11 @@ Source review, owner-approved planning recommendation 2026-12-12. No statistic o
 | Environment | Five objectives: one tenth of starting HP lost per objective; combat, restoration and combined victories; no relic, healing spell, swimming, manuscript or sacrifice required |
 | Rewards | The [[Heart of Love]]; no other loot |
 | CR | Calculated for 3, 4 and 5 heroes, pending combat validation |
-| Findings | None (F002 and F016 stay resolved) |
+| Findings | None (strike damage and tribute timing reconciled) |
 
 ## Challenge Rating (Calculated)
 
-M851–M871 conventions. **Offense** (the same for every party size): Sever deals no damage; Shattered Heart Confluence on two targets resolves in round 2 (M864), so the best routine is strikes at L1–2 (DPR 7.5), Confluence then two strike rounds at L3–4 (9.67, of which strikes 15 of 29), strikes at L5–10 (21, tying the Confluence), and strikes plus Fractured Scepter from L11 (33.5 / 61.5), with the Profile B damage. Attack bonus governs. **Defense**: party-size HP; two saves, no AC bonus; no flight; Legendary Resistance by expected CR (three heroes: 20 per use at L17–18, 30 from L19); cold immunity and psychic resistance get no multiplier; conditional charm immunity and Crystalline Shelter get no adjustment. Restoration HP loss stays out of starting CR. Cells read defensive / offensive / **final**.
+The Challenge Rating conventions in [[Consistency Audit]] apply. **Offense** (the same for every party size): Sever deals no damage; Shattered Heart Confluence on two targets resolves in round 2, so the best routine is strikes at L1–2 (DPR 7.5), Confluence then two strike rounds at L3–4 (9.67, of which strikes 15 of 29), strikes at L5–10 (21, tying the Confluence), and strikes plus Fractured Scepter from L11 (33.5 / 61.5), with the Profile B damage. Attack bonus governs. **Defense**: party-size HP; two saves, no AC bonus; no flight; Legendary Resistance by expected CR (three heroes: 20 per use at L17–18, 30 from L19); cold immunity and psychic resistance get no multiplier; conditional charm immunity and Crystalline Shelter get no adjustment. Restoration HP loss stays out of starting CR. Cells read defensive / offensive / **final**.
 
 | L | 3 heroes | 4 heroes | 5 heroes |
 |---|---|---|---|
@@ -330,4 +330,4 @@ M851–M871 conventions. **Offense** (the same for every party size): Sever deal
 | 19 | 14 / 11 / **12** (8,400 XP) | 17 / 11 / **14** (11,500 XP) | 19 / 11 / **15** (13,000 XP) |
 | 20 | 16 / 11 / **13** (10,000 XP) | 18 / 11 / **14** (11,500 XP) | 19 / 11 / **15** (13,000 XP) |
 
-**Stress scenarios and combat validation (M826, M849).** Frozen Paths, Burden of Solitude, Covenant of Abandonment and Heart of Endless Winter are later-phase stress scenarios, and Sever the Fellowship is measured for its pair-specific healing and Help limits. Priority tests: level 2 with three, four and five heroes; Profile B melee against vulnerable heroes; Sever against parties with one main healer, with both or only one of the pair failing; third-party healing, self-healing and stabilization; the Confluence against clustered parties; Frozen Paths across restoration routes; Covenant of Abandonment prevented by adjacency; Crystalline Shelter and Legendary Resistance protecting concentration; cold-focused parties; environmental-only and combined victories; retreat and single-hero restoration. A lower defensive rating is not assumed to offset healing disruption.
+**Stress scenarios and combat validation.** Frozen Paths, Burden of Solitude, Covenant of Abandonment and Heart of Endless Winter are later-phase stress scenarios, and Sever the Fellowship is measured for its pair-specific healing and Help limits. Priority tests: level 2 with three, four and five heroes; Profile B melee against vulnerable heroes; Sever against parties with one main healer, with both or only one of the pair failing; third-party healing, self-healing and stabilization; the Confluence against clustered parties; Frozen Paths across restoration routes; Covenant of Abandonment prevented by adjacency; Crystalline Shelter and Legendary Resistance protecting concentration; cold-focused parties; environmental-only and combined victories; retreat and single-hero restoration. A lower defensive rating is not assumed to offset healing disruption.

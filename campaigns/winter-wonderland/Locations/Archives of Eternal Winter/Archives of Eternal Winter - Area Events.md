@@ -4,12 +4,12 @@ type: area-events
 area: AE-03
 element: spirit
 ruleset: dnd-5e-2014
-status: established (owner-approved planning recommendation 2026-12-12, AE-D17–AE-D23)
+status: established (owner-approved planning recommendation 2026-12-12)
 event_count: 16
 ---
 # Archives of Eternal Winter - Area Events
 
-**DM only.** Area 03, the Spirit district (Hope / Despair): guardian Astravex, the Star of Hope, the Celestial Leystone; Chapters III–IV, with research and restoration through Chapter VIII. Shared rules and register: [[Area Events Index]]. These events organize the established Library design (the nine LIB rooms, L01–L77, [[Library Master Floor Plan]], [[Library Discovery Roll]], [[Research Mechanics]]); they never add competing encounters, puzzles or research rules, and the room notes stay authoritative. The sixteen events are not a sequence: the Library is freely explorable with a guaranteed path, and a party may research deeply or go almost straight to the Vault with Eldrivar's or the inscriptions' instructions.
+**DM only.** Area 03, the Spirit district (Hope / Despair): guardian Astravex, the Star of Hope, the Celestial Leystone; Chapters III–IV, with research and restoration through Chapter VIII. Shared rules and register: [[Area Events Index]]. These events organize the established Library design (the nine LIB rooms, [[Library Master Floor Plan]], [[Library Discovery Roll]], [[Research Mechanics]]); they never add competing encounters, puzzles or research rules, and the room notes stay authoritative. The sixteen events are not a sequence: the Library is freely explorable with a guaranteed path, and a party may research deeply or go almost straight to the Vault with Eldrivar's or the inscriptions' instructions.
 
 | Room | Events |
 |---|---|
@@ -172,14 +172,14 @@ Full individual hit points, the locked encounter scale and the approved abilitie
 *Guardian encounter and relic recovery · Celestial Vault · Once · Required*
 **Trigger:** the heroes enter and meet Astravex's established initiative conditions.
 **Read-aloud:** Five corrupted celestial flames surround a towering figure in ancient armor. Violet light spills from its fractured star emblem. Beyond it, a sacred pedestal holds the last surviving light of Hope.
-**Play:** the approved [[Astravex, the Hope Eater]] stat block and Celestial Vault procedure (L56–L77), keeping the locked scale, phases, signature limits and legendary action rules. Any hero may purify an adjacent brazier with an action and DC 12 Intelligence (Arcana or Religion) or Wisdom (Insight); a failure prepares it for a guaranteed second action. The Stage III advantage from [[Spirits Beyond the Veil]] or [[The Testament of the First Star]] applies to a hero's first purification check, once per encounter. Brazier effects: Spirit disables Devour Hope, ends its fear, removes psychic resistance and remaining Legendary Resistance; Air ends and disables Extinguish the Light; Fire removes the fixed radiant strike damage and cancels and disables Celestial Collapse; Earth ends and disables Chains of Despair and lowers AC by 1; Water ends and disables Shattered Resolve and Echoes of Failure. Each purification also applies its established hit point loss and adjustments. Five purifications resolve him by restoration; 0 hit points resolves the combat route; combined resolution follows the existing rules.
+**Play:** the approved [[Astravex, the Hope Eater]] stat block and Celestial Vault procedure, keeping the locked scale, phases, signature limits and legendary action rules. Any hero may purify an adjacent brazier with an action and DC 12 Intelligence (Arcana or Religion) or Wisdom (Insight); a failure prepares it for a guaranteed second action. The Stage III advantage from [[Spirits Beyond the Veil]] or [[The Testament of the First Star]] applies to a hero's first purification check, once per encounter. Brazier effects: Spirit disables Devour Hope, ends its fear, removes psychic resistance and remaining Legendary Resistance; Air ends and disables Extinguish the Light; Fire removes the fixed radiant strike damage and cancels and disables Celestial Collapse; Earth ends and disables Chains of Despair and lowers AC by 1; Water ends and disables Shattered Resolve and Echoes of Failure. Each purification also applies its established hit point loss and adjustments. Five purifications resolve him by restoration; 0 hit points resolves the combat route; combined resolution follows the existing rules.
 **Reward:** after any valid victory, the [[Star of Hope]] by an ordinary object interaction, with four charges and Discovered status. **Record:** encounter state, purified braziers, resolution route, relic recovery. **Limits:** no lethal requirement, manuscript gate, automatic mastery or leystone stabilization; retreat keeps progress; the Star stays protected until he is resolved. **VTT:** the guardian encounter, five braziers, a relic recovery control.
 
 ### Restore the Celestial Current
 
 <!-- Event ID: AE-03-15 -->
 
-*Foundation restoration · LS-01 · Chapters III–VIII · Conditional · Optional*
+*Foundation restoration · Celestial Leystone · Chapters III–VIII · Conditional · Optional*
 **Trigger:** the heroes find the Celestial Leystone's control assembly beneath the Archives.
 **Read-aloud:** Violet energy moves unevenly through ancient celestial inscriptions. Beneath the corruption, a golden star pattern is still partly visible.
 **Play:** [[Leyline Restoration]], LS-01: diagnose (10 minutes, no check) at any time; after Astravex is resolved, attempt (10 minutes, DC 12 Intelligence (Arcana, Investigation or Religion)), then the guaranteed 10-minute correction on a failure, or the 20-minute check-free route.

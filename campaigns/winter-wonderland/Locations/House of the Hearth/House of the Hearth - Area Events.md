@@ -4,12 +4,12 @@ type: area-events
 area: AE-05
 element: fire
 ruleset: dnd-5e-2014
-status: established (owner-approved planning recommendation 2026-12-12, AE-D32–AE-D39)
+status: established (owner-approved planning recommendation 2026-12-12)
 event_count: 16
 ---
 # House of the Hearth - Area Events
 
-**DM only.** Area 05, the Fire district (Warmth / Wrath): guardian [[Ignarok, the Black Hearth]] (originally the Keeper of the Hearth), the [[Lantern of Warmth]], the Ember Leystone (LS-03); Chapters III–IV, restoration through VIII. Combat identity: delayed ignition, heated terrain, building fury and environmental regulation. The district stays Santa's home and the source of the village's protective warmth, not just a furnace dungeon: exploration moves from abandoned family rooms into the corrupted heating works and ends in Ignarok's furnace sanctuary. Shared rules and register: [[Area Events Index]]. Zones are functional, not room IDs; the map phase may combine them. Creature profiles, signatures and counters ([[Fire Creature Scaling]]) and Ignarok's M230–M266 specification are unchanged.
+**DM only.** Area 05, the Fire district (Warmth / Wrath): guardian [[Ignarok, the Black Hearth]] (originally the Keeper of the Hearth), the [[Lantern of Warmth]], the Ember Leystone (LS-03); Chapters III–IV, restoration through VIII. Combat identity: delayed ignition, heated terrain, building fury and environmental regulation. The district stays Santa's home and the source of the village's protective warmth, not just a furnace dungeon: exploration moves from abandoned family rooms into the corrupted heating works and ends in Ignarok's furnace sanctuary. Shared rules and register: [[Area Events Index]]. Zones are functional, not room IDs; the map phase may combine them. Creature profiles, signatures and counters ([[Fire Creature Scaling]]) and Ignarok's stat block are unchanged.
 
 | Functional zone | Events |
 |---|---|
@@ -117,7 +117,7 @@ Required progression never depends on optional study, regular victories or the l
 **Trigger:** the heroes reach the regulated entrance to the Sanctum of the Eternal Hearth.
 **Read-aloud:** Three Flamekeeper mechanisms stand by the entrance. Sacred fire pours into the system faster than it can escape, the distribution channels are out of line, and the safety indicators flicker under layers of soot.
 **Play:** restore three controls in any order: the supply shutter (balance the incoming flame), the relief valve (release the built-up pressure), the distribution selector (send warmth into the shelter channels). Each is an ordinary interaction out of combat or an action within 5 feet in combat. Hints: DC 10 Intelligence (Investigation), the shutter; DC 12 Intelligence (Arcana), pressure release; DC 12 Wisdom (Survival), safe distribution; DC 15 Intelligence (Investigation), the whole arrangement. Diagrams and feedback are visible; correct settings need no check; wrong ones cost nothing. Eldrivar or the full instruction panel guarantees the answer.
-**Record:** FIRE_ENTRANCE_HEARTH_REGULATED. **Limits:** separate from Ignarok's five objectives and from LS-03; doesn't put out the Eternal Hearth, weaken him or change his starting hit points. Implements P04; the three controls and hint DCs are new.
+**Record:** FIRE_ENTRANCE_HEARTH_REGULATED. **Limits:** separate from Ignarok's five objectives and from LS-03; doesn't put out the Eternal Hearth, weaken him or change his starting hit points. the three controls and hint DCs are new.
 
 ### The Restless Ember
 
@@ -178,7 +178,7 @@ Soldier: March of the Burning Guard is up to 10 feet of straight walking then on
 *Guardian encounter · Sanctum of the Eternal Hearth · Once · Required*
 **Trigger:** heroes engage Ignarok or meet his initiative conditions.
 **Read-aloud:** A towering armored figure stands before the corrupted furnace, molten light running through the cracks in his armor. He lifts a massive ceremonial maul whose burning head lights the stone around him. The guardian who once protected this home is ready to destroy anyone he sees as a threat.
-**Play:** Use [[Ignarok, the Black Hearth]] (M230–M266); no regular Fire creatures by default. **Restoration of the Eternal Hearth:** objectives I–IV in any order, each an action within 5 feet and a DC 12 check (failure makes it Prepared; the next action restores it; failures cost nothing):
+**Play:** Use [[Ignarok, the Black Hearth]]; no regular Fire creatures by default. **Restoration of the Eternal Hearth:** objectives I–IV in any order, each an action within 5 feet and a DC 12 check (failure makes it Prepared; the next action restores it; failures cost nothing):
 
 | Objective | Check | Effect |
 |---|---|---|
@@ -221,7 +221,7 @@ Sanctuary Hearth, after I–IV: Open the Hearth (action within 5 feet of the fin
 **Trigger:** heroes find the Ember Leystone's control assembly beneath the House.
 **Read-aloud:** Deep under the house an ancient elemental foundation glows through a web of heating channels. Its power is still strong, but destructive heat keeps flowing where protective warmth was meant to go.
 **Play:** [[Leyline Restoration]], LS-03: diagnose in 10 minutes with no check; after Ignarok is resolved, a 10-minute DC 12 Intelligence (Arcana or Investigation) or Wisdom (Survival) attempt, then the guaranteed 10-minute correction, or the 20-minute check-free route.
-**Reward:** a Stabilized Ember Leystone, its designated hazards gone, golden markers, the Blessing of Warmth (reaction when the bearer or a visible ally within 30 feet takes fire or cold damage: reduce it by 1d6 / 2d6 / 3d6 / 4d6 + PB at levels 1–4 / 5–10 / 11–16 / 17–20, before resistance and vulnerability; one shared use per qualifying long-rest cycle, under MG01–MG30) and the Fire contribution to Stage III. **Limits:** his furnace controls aren't LS-03; restoring the Sanctuary Hearth doesn't stabilize it; no relic charges, spells or fuel sacrifice; the binding stays until its own release. Control placement waits for the map.
+**Reward:** a Stabilized Ember Leystone, its designated hazards gone, golden markers, the Blessing of Warmth (reaction when the bearer or a visible ally within 30 feet takes fire or cold damage: reduce it by 1d6 / 2d6 / 3d6 / 4d6 + PB at levels 1–4 / 5–10 / 11–16 / 17–20, before resistance and vulnerability; one shared use per qualifying long-rest cycle) and the Fire contribution to Stage III. **Limits:** his furnace controls aren't LS-03; restoring the Sanctuary Hearth doesn't stabilize it; no relic charges, spells or fuel sacrifice; the binding stays until its own release. Control placement waits for the map.
 
 ### Let the Hearth Shelter Again
 

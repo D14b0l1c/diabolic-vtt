@@ -9,7 +9,7 @@ status: established (owner-approved 2026-12-10)
 
 ![[Avarice Golem.png|400]] ![[Avarice Golem - Token.png|160]]
 
-Regular Earth creature of the [[Grand Workshop]]. Element: Earth. Original virtue: Generosity. Corruption: Greed. Guardian: [[Gildrath, the Hoarder]]. Relic: [[Gift of Generosity]]. Bestiary: [[Constructs of the Golden Kingdom]]. Powers: [[Avarice Golem - Powers]]. Baseline and district balance review: [[Earth Creature Scaling]]. Combat role: durable frontline and temporary equipment disruption (decisions M328–M365).
+Regular Earth creature of the [[Grand Workshop]]. Element: Earth. Original virtue: Generosity. Corruption: Greed. Guardian: [[Gildrath, the Hoarder]]. Relic: [[Gift of Generosity]]. Bestiary: [[Constructs of the Golden Kingdom]]. Powers: [[Avarice Golem - Powers]]. Baseline and district balance review: [[Earth Creature Scaling]]. Combat role: durable frontline and temporary equipment disruption.
 
 Temporary possession creates pressure without ever costing a player their equipment or progression. It has the most HP and AC of the three Earth regulars, balanced by a signature that deals no damage.
 
@@ -170,7 +170,7 @@ The strongest raw defenses of any regular, paid for by its slowness and a damage
 
 **Disruption varies:** a martial hero with one weapon feels it most; with a backup, moderately; unarmed fighters barely; casters with a held focus vary, those with a worn pouch little; recall features make it brief; holding two items lets the player give up the lesser; holding nothing makes them untargetable. Reward preparation and teamwork, but never require heroes to carry throwaway items. **Keep:** 16 + 5L, 14 + floor(L/5), 20 ft., no weapon resistance, no signature damage, one item, player choice, DC 12 recovery and automatic return. Test with the Earth list in [[Earth Creature Scaling]]. Challenge Rating Calculated (see below).
 
-## Validation record (M808)
+## Validation record
 
 Source review, owner-approved planning recommendation 2026-12-12. No statistic or ability changed.
 
@@ -191,7 +191,7 @@ Source review, owner-approved planning recommendation 2026-12-12. No statistic o
 
 ## Challenge Rating (Calculated)
 
-M851–M865 conventions. The Seal deals no damage, so it counts as the attack action it gives up; attacks every round, attack bonus governs. Poison immunity gets no multiplier. Equipment denial gets no CR adjustment; M849 tests measure single-weapon martial heroes, casters losing a focus, backup weapons, player item choice, reclaim actions, several Golems, combined grapple, crush and confiscation, protected items, recall features, preserved charges and attunement, and exactly-once returns.
+The Challenge Rating conventions in [[Consistency Audit]] apply. The Seal deals no damage, so it counts as the attack action it gives up; attacks every round, attack bonus governs. Poison immunity gets no multiplier. Equipment denial gets no CR adjustment; Combat tests measure single-weapon martial heroes, casters losing a focus, backup weapons, player item choice, reclaim actions, several Golems, combined grapple, crush and confiscation, protected items, recall features, preserved charges and attunement, and exactly-once returns.
 
 | L | HP | AC | Attack | DPR | Defensive CR | Offensive CR | CR | XP |
 |---|---|---|---|---|---|---|---|---|

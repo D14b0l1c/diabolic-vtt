@@ -9,7 +9,7 @@ status: established (owner-approved 2026-12-10)
 
 ![[Ice Revenant.png|400]] ![[Ice Revenant - Token.png|160]]
 
-Regular Water creature of the [[Starlit Reindeer Barn]]. Element: Water. Original virtue: Love. Corruption: Hatred. Guardian: [[Crysalith, the Heartless]]. Relic: [[Heart of Love]]. Bestiary: [[Creatures of the Frozen Depths]]. Powers: [[Ice Revenant - Powers]]. Baseline: [[Water Creature Scaling]]. Combat role: armored frontline and marked-target pursuit (decisions M483–M517; the district-wide review is M518–M522). Where the [[Frostbound Nymph]] separates companions emotionally and the [[Frozen Heart Elemental]] physically, the Revenant follows a hero who tries to withdraw alone, and a companion standing beside that hero breaks its fixation.
+Regular Water creature of the [[Starlit Reindeer Barn]]. Element: Water. Original virtue: Love. Corruption: Hatred. Guardian: [[Crysalith, the Heartless]]. Relic: [[Heart of Love]]. Bestiary: [[Creatures of the Frozen Depths]]. Powers: [[Ice Revenant - Powers]]. Baseline: [[Water Creature Scaling]]. Combat role: armored frontline and marked-target pursuit (the district-wide review is in [[Water Creature Scaling]]). Where the [[Frostbound Nymph]] separates companions emotionally and the [[Frozen Heart Elemental]] physically, the Revenant follows a hero who tries to withdraw alone, and a companion standing beside that hero breaks its fixation.
 
 ## Backstory
 
@@ -139,7 +139,7 @@ Supplementary DM research; it doesn't replace the manuscript's research table. *
 |---|---|
 | Protection from Evil and Good | Normal protection against undead |
 | Turn Undead | Can turn it; a turned Revenant can't take reactions, so it can't pursue, and can't use pursuit to break the move-away requirement; turned isn't incapacitated, so the mark stays until it expires or is otherwise ended |
-| Destroy Undead | Uses its calculated CR (below): at equal Cleric level it is destroyed on a failed save at L8, 11, 14, 15 and 17, and turned at the other levels; no arbitrary CR is assigned to force either result (M840, M870) |
+| Destroy Undead | Uses its calculated CR (below): at equal Cleric level it is destroyed on a failed save at L8, 11, 14, 15 and 17, and turned at the other levels; no arbitrary CR is assigned to force either result |
 | Divine Smite and other bonus damage against undead | Applies normally |
 | Hold Person; Charm Person | Can't target undead |
 | Hold Monster | Doesn't affect undead (2014 spell) |
@@ -185,7 +185,7 @@ The usual armored durability; its distinctive contribution is movement outside i
 
 **Test first:** three level 1 heroes against one Revenant; the L1 Vow critical; the L3 pursuit unlock; choosing between opportunity attack and pursuit; pursuit provoking an opportunity attack; solidarity, including for an unconscious marked hero; a Nymph and Revenant on the same hero; Elemental and Revenant pursuing across Frozen Basin; all three Water creatures on one hero; Water as the first district. Then Disengage, voluntary withdrawal, teleporting, forced movement, two Revenants trying to mark the same hero, incapacitation during a mark, Turn Undead, retreat with a mark active, and the L5 Multiattack transition. Keep the proposed numbers; Challenge Rating Calculated (see below).
 
-## Validation record (M808)
+## Validation record
 
 Source review, owner-approved planning recommendation 2026-12-12. No statistic or ability changed.
 
@@ -206,7 +206,7 @@ Source review, owner-approved planning recommendation 2026-12-12. No statistic o
 
 ## Challenge Rating (Calculated)
 
-M851–M870 conventions. The Vow beats a Blade action only at L1–4 (DPR 5.33); attacks every round from L5. Attack bonus governs. Cold resistance and poison immunity get no multiplier; pursuit is movement and gets no adjustment. Turn Undead and Destroy Undead never lower its CR. For mixed-level parties, Destroy Undead compares the Cleric's own level with this locked CR. M849 tests measure the low-level Vow critical, pursuit versus opportunity attacks, Disengage, forced movement and teleporting, pursuit across a Basin, and Demonstrate Solidarity.
+The Challenge Rating conventions in [[Consistency Audit]] apply. The Vow beats a Blade action only at L1–4 (DPR 5.33); attacks every round from L5. Attack bonus governs. Cold resistance and poison immunity get no multiplier; pursuit is movement and gets no adjustment. Turn Undead and Destroy Undead never lower its CR. For mixed-level parties, Destroy Undead compares the Cleric's own level with this locked CR. Combat tests measure the low-level Vow critical, pursuit versus opportunity attacks, Disengage, forced movement and teleporting, pursuit across a Basin, and Demonstrate Solidarity.
 
 | L | HP | AC | Attack | DPR | Defensive CR | Offensive CR | CR | XP |
 |---|---|---|---|---|---|---|---|---|

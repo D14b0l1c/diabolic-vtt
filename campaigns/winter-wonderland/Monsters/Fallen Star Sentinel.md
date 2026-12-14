@@ -9,7 +9,7 @@ status: established (owner-approved 2026-12-10)
 
 ![[Fallen Star Sentinel.png|400]] ![[Fallen Star Sentinel - Token.png|160]]
 
-District: [[Archives of Eternal Winter]]. Element: Spirit. Original virtue: Hope. Corruption: Despair. Role: regular creature (defensive guardian, battlefield control). Bestiary: [[Spirits Beyond the Veil]]. Guardian of the district: [[Astravex, the Hope Eater]]. Powers detail: [[Fallen Star Sentinel - Powers]]. Shared numbers: [[Spirit Creature Scaling]]. Format and shared rules follow the [[Hollow Spirit]] (decisions M17–M32).
+District: [[Archives of Eternal Winter]]. Element: Spirit. Original virtue: Hope. Corruption: Despair. Role: regular creature (defensive guardian, battlefield control). Bestiary: [[Spirits Beyond the Veil]]. Guardian of the district: [[Astravex, the Hope Eater]]. Powers detail: [[Fallen Star Sentinel - Powers]]. Shared numbers: [[Spirit Creature Scaling]]. Format and shared rules follow the [[Hollow Spirit]].
 
 ## Backstory
 
@@ -162,7 +162,7 @@ Defeated sentinels never respawn. After a retreat, survivors keep their HP and s
 
 Two more AC than the Hollow Spirit at every level and more HP (L1 17 vs 12, L20 112 vs 88), with the same blade damage. Constellation on failed saves: one target 4.5 (L1) to 18 (L17+); three targets 13.5 to 54. Its delay, visible area, single use and an accessible, resource-free countermeasure (one action and a DC 12 Intelligence (History or Arcana) check) balance that, and higher-level heroes get better at stopping it because the DC is fixed. Overlapping lines in two-sentinel rooms and Challenge Rating still need testing.
 
-## Validation record (M808)
+## Validation record
 
 Source review, owner-approved planning recommendation 2026-12-12. No statistic or ability changed.
 
@@ -183,7 +183,7 @@ Source review, owner-approved planning recommendation 2026-12-12. No statistic o
 
 ## Challenge Rating (Calculated)
 
-M851–M852 conventions. Three-round routine: Fractured Constellation placed in round 1 (no damage), resolving at the start of round 2 on two targets, then attacks in rounds 2 and 3, which beats three rounds of attacks at every level: DPR = (2 × attack action + 2 × constellation) ÷ 3, rounded to a whole number for the table. Attack bonus governs (attacks give 50% of the damage at L1–4 and about 59% above). No damage defenses, two proficient saves: no defensive adjustments. Broken Oath gets no separate CR adjustment.
+The Challenge Rating conventions in [[Consistency Audit]] apply. Three-round routine: Fractured Constellation placed in round 1 (no damage), resolving at the start of round 2 on two targets, then attacks in rounds 2 and 3, which beats three rounds of attacks at every level: DPR = (2 × attack action + 2 × constellation) ÷ 3, rounded to a whole number for the table. Attack bonus governs (attacks give 50% of the damage at L1–4 and about 59% above). No damage defenses, two proficient saves: no defensive adjustments. Broken Oath gets no separate CR adjustment.
 
 | L | HP | AC | Attack | DPR | Defensive CR | Offensive CR | CR | XP |
 |---|---|---|---|---|---|---|---|---|

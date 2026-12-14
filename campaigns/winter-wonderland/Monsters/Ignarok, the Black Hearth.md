@@ -10,7 +10,7 @@ status: established (owner-approved 2026-12-10)
 
 ![[Ignarok, the Black Hearth.png|400]] ![[Ignarok, the Black Hearth - Token.png|160]]
 
-Elemental guardian of the Fire district. Original title: **Ignarok, the Keeper of the Hearth** ([[The Chronicles of the First Winter]]). District: [[House of the Hearth]]. Original virtue: Warmth. Corruption: Wrath. Relic: [[Lantern of Warmth]] (manuscript [[The Scriptures of the Eternal Hearth]]). Bestiary: [[Children of the Eternal Flame]]. Powers and legendary actions: [[Ignarok, the Black Hearth - Powers]]. Threat: extreme. Built to the guardian standard of [[Astravex, the Hope Eater]] and [[Vaeloria, the Silent Song]], with his own restoration objective (decisions M230–M266). See also [[Monster Roster]] and [[Fire Creature Scaling]].
+Elemental guardian of the Fire district. Original title: **Ignarok, the Keeper of the Hearth** ([[The Chronicles of the First Winter]]). District: [[House of the Hearth]]. Original virtue: Warmth. Corruption: Wrath. Relic: [[Lantern of Warmth]] (manuscript [[The Scriptures of the Eternal Hearth]]). Bestiary: [[Children of the Eternal Flame]]. Powers and legendary actions: [[Ignarok, the Black Hearth - Powers]]. Threat: extreme. Built to the guardian standard of [[Astravex, the Hope Eater]] and [[Vaeloria, the Silent Song]], with his own restoration objective. See also [[Monster Roster]] and [[Fire Creature Scaling]].
 
 Astravex restores Hope by purification and Vaeloria restores Joy through harmony; Ignarok's fight is about regulating and restoring the Eternal Hearth, so its fire warms instead of destroying. The heroes never need to put the hearth out.
 
@@ -251,7 +251,7 @@ Ignarok is the toughest guardian so far, Vaeloria the most mobile, Astravex in b
 
 **Test first:** three level 1 heroes; level 3 Wrathbound Maul and its criticals; a fire-focused party before the Intake. Then the level 5 Multiattack step, cancelling Decree squares at separate vents, restoring the Regulator with several eruptions pending, the level 11 Rupture against a party without control, a conduit across a required route, a maul push into an active conduit, high-level ranged parties against a grounded guardian, Ignarok surviving with several subsystems done, one hero finishing the Sanctuary Hearth, and retreating mid-eruption. Keep the proposed numbers for now; no change to Astravex, Vaeloria or the Fire regulars. Challenge Rating Calculated (see below).
 
-## Validation record (M808)
+## Validation record
 
 Source review, owner-approved planning recommendation 2026-12-12. No statistic or ability changed.
 
@@ -272,7 +272,7 @@ Source review, owner-approved planning recommendation 2026-12-12. No statistic o
 
 ## Challenge Rating (Calculated)
 
-M851–M862 conventions. **Offense** (the same for every party size), intact Phase I: Black Hearth Decree (two squares, one target each, erupting next round) 9 / 18 / 27 / 36 and Wrathbound Maul from L3. L1–2: Decree then two strike rounds, DPR 6.67. L3–16: Decree, Maul and one strike round, 8.17 (L3–4), 16.5 (L5–10), 28 with Ember Maul (L11–16). L17–20: three strike rounds plus Ember Maul, 46.5. Attack bonus governs (attack rolls give 55–68% of the damage to L16, all of it from L17). **Defense**: party-size HP; +2 AC for three saves; no flight; Legendary Resistance by expected CR; fire immunity gets no multiplier (weapons and most other types work, and the Intake turns it into resistance); conditional frightened immunity, Release Pressure, restoration HP loss and the Tempering Chamber AC drop stay out of starting CR. Cells read defensive / offensive / **final**.
+The Challenge Rating conventions in [[Consistency Audit]] apply. **Offense** (the same for every party size), intact Phase I: Black Hearth Decree (two squares, one target each, erupting next round) 9 / 18 / 27 / 36 and Wrathbound Maul from L3. L1–2: Decree then two strike rounds, DPR 6.67. L3–16: Decree, Maul and one strike round, 8.17 (L3–4), 16.5 (L5–10), 28 with Ember Maul (L11–16). L17–20: three strike rounds plus Ember Maul, 46.5. Attack bonus governs (attack rolls give 55–68% of the damage to L16, all of it from L17). **Defense**: party-size HP; +2 AC for three saves; no flight; Legendary Resistance by expected CR; fire immunity gets no multiplier (weapons and most other types work, and the Intake turns it into resistance); conditional frightened immunity, Release Pressure, restoration HP loss and the Tempering Chamber AC drop stay out of starting CR. Cells read defensive / offensive / **final**.
 
 | L | 3 heroes | 4 heroes | 5 heroes |
 |---|---|---|---|
@@ -297,6 +297,6 @@ M851–M862 conventions. **Offense** (the same for every party size), intact Pha
 | 19 | 14 / 9 / **11** (7,200 XP) | 19 / 9 / **14** (11,500 XP) | 20 / 9 / **14** (11,500 XP) |
 | 20 | 17 / 9 / **13** (10,000 XP) | 19 / 9 / **14** (11,500 XP) | 21 / 9 / **15** (13,000 XP) |
 
-**Later-phase stress scenarios (M826).** Phase II (L5–10): Furnace Exhalation on two, a three-square Decree and the Maul, DPR 21.5. Phase III (L11–16): a four-square Decree, Rupture on two and the Maul plus Ember Maul, 39 (L11–12) and 41.33 (L13–16); L17–20 the same with strikes, 53.17. Save-dominated; offensive CR one step higher at L11–12 and L16, otherwise not higher. Three- and four-square Decrees are expanded-target stress assumptions, not the M825 baseline.
+**Later-phase stress scenarios.** Phase II (L5–10): Furnace Exhalation on two, a three-square Decree and the Maul, DPR 21.5. Phase III (L11–16): a four-square Decree, Rupture on two and the Maul plus Ember Maul, 39 (L11–12) and 41.33 (L13–16); L17–20 the same with strikes, 53.17. Save-dominated; offensive CR one step higher at L11–12 and L16, otherwise not higher. Three- and four-square Decrees are expanded-target stress assumptions, not the standard combat baseline.
 
-**Combat validation (M847, M849)** measures three, four and five level 2 heroes; Wrathbound Maul criticals at L3–4 (up to 30 damage; don't reduce it without test evidence and an approved correction); fire-focused parties and reaching the Furnace Intake; several Decree squares with warnings and per-square venting; a Maul push into an active conduit; Rupture with Release Pressure and concentration; Legendary Resistance removal; an environmental-only victory (six to ten actions); one conscious hero finishing the Sanctuary Hearth; retreat during pending eruptions.
+**Combat validation** measures three, four and five level 2 heroes; Wrathbound Maul criticals at L3–4 (up to 30 damage; don't reduce it without test evidence and an approved correction); fire-focused parties and reaching the Furnace Intake; several Decree squares with warnings and per-square venting; a Maul push into an active conduit; Rupture with Release Pressure and concentration; Legendary Resistance removal; an environmental-only victory (six to ten actions); one conscious hero finishing the Sanctuary Hearth; retreat during pending eruptions.

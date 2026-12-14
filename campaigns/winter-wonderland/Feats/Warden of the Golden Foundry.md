@@ -15,7 +15,7 @@ Reward identity: material protection, construct knowledge and equipment support.
 |---|---|---|
 | I — Discovered | Examine the manuscript | Record discovery |
 | II — Read | 30 minutes reading or instruction | Retain its creature knowledge |
-| III — Understood | Arcana, Investigation or History (Intelligence) DC 12 | **Scholar of the Golden Kingdom:** proficiency in the skill used (alternate routes pick one of these) (M897, owner-approved planning recommendation 2026-12-12); fallback: animated constructs, enchanted containers, magical mechanisms and Terravorn craft. |
+| III — Understood | Arcana, Investigation or History (Intelligence) DC 12 | **Scholar of the Golden Kingdom:** proficiency in the skill used (alternate routes pick one of these) (owner-approved planning recommendation 2026-12-12); fallback: animated constructs, enchanted containers, magical mechanisms and Terravorn craft. |
 | IV — Practiced | Study an animated construct, show how a magical mechanism can be interrupted, safely recover an object from a restraining container, or an equivalent supervised exercise. | **Armor of the Foundry:** learn *Shield of Faith* (level 1, bonus action, 60 ft., one creature, +2 AC, concentration up to 10 minutes, minimum character level 1, once per long rest; manuscript must be prepared; shared knowledge casting budget). Standard components; does not stack; does not stop grapples, confiscation or hazards that don't attack AC. |
 | V — Mastered | Show you understand animated mechanisms by investigating, safely interrupting, or recovering a seized resource, then 30 minutes of reflection or instruction on how a creation's original purpose shapes how it works. | Warden of the Golden Foundry feat; benefits below |
 

@@ -2,7 +2,7 @@
 id: ancient-knowledge-progression
 type: mechanic
 visibility: player-open
-status: established as written (owner-approved planning recommendation 2026-12-12, MG25)
+status: established as written (owner-approved planning recommendation 2026-12-12)
 ruleset: dnd-5e-2014
 ---
 # Ancient Knowledge Progression
@@ -23,7 +23,7 @@ Stages are sequential; each character tracks their own progress. The same manusc
 
 ## Study and checks
 
-A study block is 30 minutes of uninterrupted activity outside combat, not a short rest. Stage II reading may take place during a long rest within its light-activity limits; Stages III–V need study time separate from any rest ([[Rest, Death and Defeat]] › Rest) (M897, owner-approved planning recommendation 2026-12-12). Group instruction can occur simultaneously; each learner completes their own comprehension and application requirements. A tutor with the relevant knowledge may provide advantage on a comprehension check, as may an appropriate proficient helper at DM discretion; advantage does not stack. Apply normal ability and proficiency modifiers. The listed skills are default examples; the DM may accept an equivalent ability/skill combination supported by the character's approach.
+A study block is 30 minutes of uninterrupted activity outside combat, not a short rest. Stage II reading may take place during a long rest within its light-activity limits; Stages III–V need study time separate from any rest ([[Rest, Death and Defeat]] › Rest) (owner-approved planning recommendation 2026-12-12). Group instruction can occur simultaneously; each learner completes their own comprehension and application requirements. A tutor with the relevant knowledge may provide advantage on a comprehension check, as may an appropriate proficient helper at DM discretion; advantage does not stack. Apply normal ability and proficiency modifiers. The listed skills are default examples; the DM may accept an equivalent ability/skill combination supported by the character's approach.
 
 Failure does not erase progress. After a failed comprehension check, spend another 30 minutes with a tutor, or two additional 30-minute self-study blocks, and explain or demonstrate the concept; the stage then succeeds without another roll. A practice or mastery demonstration may be resolved through roleplay or a relevant check if the outcome is uncertain; a failed attempt can be retried in a new meaningful scene or supervised exercise. Do not require a specific class feature, access to a particular spell, or a forced moral choice. No essential plot clue is locked behind a mechanical reward.
 
@@ -42,4 +42,4 @@ Failure does not erase progress. After a failed comprehension check, spend anoth
 
 Use [[Manuscript Mastery]] for the reward index and [[Knowledge Progression Record]] for individual tracking. Each future manuscript must have a player-readable text, a linked reward specification, and a separate DM reference for hidden information. Rewards should be disclosed when earned, not used to reveal undiscovered story information.
 
-This is the campaign's established progression standard (MG25); no further stages, experience system or mandatory study are added. Existing historical research tables still govern clues and environmental discovery; they do not grant these character rewards a second time. Where older notes describe different progression assumptions, use this note for manuscript character advancement, without removing historical notes or changing their separate research and relic rules.
+This is the campaign's established progression standard; no further stages, experience system or mandatory study are added. Existing historical research tables still govern clues and environmental discovery; they do not grant these character rewards a second time. Where older notes describe different progression assumptions, use this note for manuscript character advancement, without removing historical notes or changing their separate research and relic rules.

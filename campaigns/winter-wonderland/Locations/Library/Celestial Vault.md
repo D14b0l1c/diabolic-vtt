@@ -132,4 +132,4 @@ Reached by an internal Library corridor; the vault opens with the Seal; the exit
 
 ## Design notes
 
-Decisions L56–L77. The six signature powers, the Seal and the brazier concept are preserved from the original design; the stat block, formulas, unlocks, legendary actions, brazier effects, HP loss, guaranteed second action and restoration victory are new. Numbers are untested: level 1 survivability, high-level solo action economy and purification versus damage efficiency need playtesting. Room 9 of 9; the connected Library floor plan is still pending.
+The six signature powers, the Seal and the brazier concept are preserved from the original design; the stat block, formulas, unlocks, legendary actions, brazier effects, HP loss, guaranteed second action and restoration victory are new. Numbers are untested: level 1 survivability, high-level solo action economy and purification versus damage efficiency need playtesting. Room 9 of 9; the connected Library floor plan is still pending.

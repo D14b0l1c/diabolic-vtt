@@ -9,7 +9,7 @@ status: established (owner-approved 2026-12-10)
 
 ![[Frostwind Specter.png|400]] ![[Frostwind Specter - Token.png|160]]
 
-District: [[Hall of Silent Bells]]. Element: Air. Original virtue: Joy. Corruption: Sorrow. Role: regular creature (forced movement, positional disruption). Bestiary: [[The Beasts of the Howling Winds]]. Guardian of the district: [[Vaeloria, the Silent Song]]. Relic: [[Bell of Joy]]. Powers and map anchor rules: [[Frostwind Specter - Powers]]. Shared numbers: [[Air Creature Scaling]]. Format follows the [[Hollow Spirit]] (decisions M75–M94).
+District: [[Hall of Silent Bells]]. Element: Air. Original virtue: Joy. Corruption: Sorrow. Role: regular creature (forced movement, positional disruption). Bestiary: [[The Beasts of the Howling Winds]]. Guardian of the district: [[Vaeloria, the Silent Song]]. Relic: [[Bell of Joy]]. Powers and map anchor rules: [[Frostwind Specter - Powers]]. Shared numbers: [[Air Creature Scaling]]. Format follows the [[Hollow Spirit]].
 
 Despite the name it is an elemental, not undead, which sets it apart from the Hollow Spirit and Wraith of Despair.
 
@@ -159,7 +159,7 @@ A spent Procession doesn't return after a retreat; defeated specters don't respa
 
 Compared with the Caroller: tougher (HP 10+4L, AC +1), melee rather than ranged, flies 40 ft., has cold resistance and poison immunity, and its line needs heroes lined up where the Caroller's cone catches clusters. Against cold-only damage its effective HP roughly doubles (L1 about 28, L20 about 180), but no particular relic or damage type is needed to beat it and ordinary weapons work fully, which matters because districts can be done in any order. Anchors help a lot at low levels and still matter at high levels without guaranteeing safety. Priorities to test: cold resistance, Caroller reaction denial with the push, and ledge placement. Challenge Rating Calculated (see below); full Air review after the [[Weeping Harpy]].
 
-## Validation record (M808)
+## Validation record
 
 Source review, owner-approved planning recommendation 2026-12-12. No statistic or ability changed.
 
@@ -180,7 +180,7 @@ Source review, owner-approved planning recommendation 2026-12-12. No statistic o
 
 ## Challenge Rating (Calculated)
 
-M851–M856 conventions. Three-round routine: Procession on two targets in round 1, then attacks in rounds 2 and 3; attack bonus governs. Cold resistance and poison immunity get no multiplier. Flight with damage at range (the 20-ft. Procession line) gives +2 effective AC at every level (M854, M856); its horizontal-only line is a limitation for combat validation. Forced movement gets no CR adjustment; M849 tests measure cold-heavy parties, the elevation limit, Anchor the Draft and reaction denial, pushes into walls and occupied squares, overlapping signatures, ledges and melee access.
+The Challenge Rating conventions in [[Consistency Audit]] apply. Three-round routine: Procession on two targets in round 1, then attacks in rounds 2 and 3; attack bonus governs. Cold resistance and poison immunity get no multiplier. Flight with damage at range (the 20-ft. Procession line) gives +2 effective AC at every level; its horizontal-only line is a limitation for combat validation. Forced movement gets no CR adjustment; Combat tests measure cold-heavy parties, the elevation limit, Anchor the Draft and reaction denial, pushes into walls and occupied squares, overlapping signatures, ledges and melee access.
 
 | L | HP | AC | Attack | DPR | Defensive CR | Offensive CR | CR | XP |
 |---|---|---|---|---|---|---|---|---|

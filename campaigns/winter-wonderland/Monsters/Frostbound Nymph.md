@@ -9,7 +9,7 @@ status: established (owner-approved 2026-12-10)
 
 ![[Frostbound Nymph.png|400]] ![[Frostbound Nymph - Token.png|160]]
 
-Regular Water creature of the [[Starlit Reindeer Barn]]. Element: Water. Original virtue: Love. Corruption: Hatred. Guardian: [[Crysalith, the Heartless]]. Relic: [[Heart of Love]]. Bestiary: [[Creatures of the Frozen Depths]]. Powers: [[Frostbound Nymph - Powers]]. Baseline: [[Water Creature Scaling]]. Combat role: emotional manipulation and temporary separation of companions (decisions M422–M449). A living fey; "Water" describes her history and magic, not an elemental creature type.
+Regular Water creature of the [[Starlit Reindeer Barn]]. Element: Water. Original virtue: Love. Corruption: Hatred. Guardian: [[Crysalith, the Heartless]]. Relic: [[Heart of Love]]. Bestiary: [[Creatures of the Frozen Depths]]. Powers: [[Frostbound Nymph - Powers]]. Baseline: [[Water Creature Scaling]]. Combat role: emotional manipulation and temporary separation of companions. A living fey; "Water" describes her history and magic, not an elemental creature type.
 
 ## Backstory
 
@@ -174,7 +174,7 @@ Less durable than the Mimic and Specter, with a no-damage signature; her value i
 
 **Test first:** three level 1 heroes against one Nymph; a melee hero affected; the companion using Mend the Bond; the restriction combined with Frozen Basin; and with Revenant pursuit. Then a companion who can't communicate, an affected hero already adjacent, the companion approaching, forced movement, voluntary teleportation, charm immunity, Fey Ancestry, several Nymphs with different pairings, an attempted reciprocal pair, the affected hero healing the companion, then retreating mid-effect and a cold-immune hero. Keep the proposed numbers for now; Challenge Rating Calculated (see below).
 
-## Validation record (M808)
+## Validation record
 
 Source review, owner-approved planning recommendation 2026-12-12. No statistic or ability changed.
 
@@ -195,7 +195,7 @@ Source review, owner-approved planning recommendation 2026-12-12. No statistic o
 
 ## Challenge Rating (Calculated)
 
-M851–M868 conventions. Poisoned Affection deals no damage, so it counts as the attack action it gives up; attacks every round, attack bonus governs. Cold resistance gets no multiplier; Poisoned Affection and Frostwalk get no CR adjustment. M849 tests measure restricted movement and other routes, companions approaching, Mend the Bond actions, charm protections, several Nymphs, teleporting versus forced movement, Basin and Revenant combinations, healing between the pair, and cleanup on retreat or incapacitation.
+The Challenge Rating conventions in [[Consistency Audit]] apply. Poisoned Affection deals no damage, so it counts as the attack action it gives up; attacks every round, attack bonus governs. Cold resistance gets no multiplier; Poisoned Affection and Frostwalk get no CR adjustment. Combat tests measure restricted movement and other routes, companions approaching, Mend the Bond actions, charm protections, several Nymphs, teleporting versus forced movement, Basin and Revenant combinations, healing between the pair, and cleanup on retreat or incapacitation.
 
 | L | HP | AC | Attack | DPR | Defensive CR | Offensive CR | CR | XP |
 |---|---|---|---|---|---|---|---|---|

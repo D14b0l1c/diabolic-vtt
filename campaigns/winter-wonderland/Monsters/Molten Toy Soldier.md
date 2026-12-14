@@ -9,7 +9,7 @@ status: established (owner-approved 2026-12-10)
 
 ![[Molten Toy Soldier.png|400]] ![[Molten Toy Soldier - Token.png|160]]
 
-Regular Fire creature of the [[House of the Hearth]]. Element: Fire. Original virtue: Warmth. Corruption: Wrath. Guardian: [[Ignarok, the Black Hearth]]. Relic: [[Lantern of Warmth]]. Bestiary: [[Children of the Eternal Flame]]. Powers: [[Molten Toy Soldier - Powers]]. Baseline: [[Fire Creature Scaling]]. Combat role: armored frontline and temporary area denial (decisions M178–M199).
+Regular Fire creature of the [[House of the Hearth]]. Element: Fire. Original virtue: Warmth. Corruption: Wrath. Guardian: [[Ignarok, the Black Hearth]]. Relic: [[Lantern of Warmth]]. Bestiary: [[Children of the Eternal Flame]]. Powers: [[Molten Toy Soldier - Powers]]. Baseline: [[Fire Creature Scaling]]. Combat role: armored frontline and temporary area denial.
 
 ## Backstory
 
@@ -151,7 +151,7 @@ Same HP, AC, speed and slashing damage as the [[Fallen Star Sentinel]], with mor
 
 The Fire district now has fire immunity (Imp) and resistance (Soldier), so fire-heavy parties need testing; other damage types and martial attacks work normally. Fire fights compete for actions (attack, move, put out marks, douse squares, work controls) rather than taking actions or reactions away as Air does. Test level 1 signature damage and multi-Soldier terrain; run the full Fire review with Wrath Elemental. Challenge Rating Calculated (see below).
 
-## Validation record (M808)
+## Validation record
 
 Source review, owner-approved planning recommendation 2026-12-12. No statistic or ability changed.
 
@@ -172,7 +172,7 @@ Source review, owner-approved planning recommendation 2026-12-12. No statistic o
 
 ## Challenge Rating (Calculated)
 
-M851–M860 conventions. L1–4: March in round 1 then sabers, DPR 5.33; from L5 attacks every round, 13 / 20 / 26. Attack bonus governs. The heated square is conditional and stays out of the baseline; as a stress scenario a triggered square gives 6.17 / 13.17 / 19.67 / 26.33 (at L1–4 offensive CR 1/2 and final CR 1/4). Fire resistance and poison immunity get no multiplier. M849 tests measure March damage at level 1, how often squares trigger, movement and actions spent on squares, opportunity attacks and interruptions during the March, several Soldiers, fire-dependent parties, alternate routes and combined Fire pressure.
+The Challenge Rating conventions in [[Consistency Audit]] apply. L1–4: March in round 1 then sabers, DPR 5.33; from L5 attacks every round, 13 / 20 / 26. Attack bonus governs. The heated square is conditional and stays out of the baseline; as a stress scenario a triggered square gives 6.17 / 13.17 / 19.67 / 26.33 (at L1–4 offensive CR 1/2 and final CR 1/4). Fire resistance and poison immunity get no multiplier. Combat tests measure March damage at level 1, how often squares trigger, movement and actions spent on squares, opportunity attacks and interruptions during the March, several Soldiers, fire-dependent parties, alternate routes and combined Fire pressure.
 
 | L | HP | AC | Attack | DPR | Defensive CR | Offensive CR | CR | XP |
 |---|---|---|---|---|---|---|---|---|

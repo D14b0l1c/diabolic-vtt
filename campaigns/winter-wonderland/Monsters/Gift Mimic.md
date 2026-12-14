@@ -9,7 +9,7 @@ status: established (owner-approved 2026-12-10)
 
 ![[Gift Mimic.png|400]] ![[Gift Mimic - Token.png|160]]
 
-Regular Earth creature of the [[Grand Workshop]]. Element: Earth. Original virtue: Generosity. Corruption: Greed. Guardian: [[Gildrath, the Hoarder]]. Relic: [[Gift of Generosity]]. Bestiary: [[Constructs of the Golden Kingdom]]. Powers: [[Gift Mimic - Powers]]. Baseline: [[Earth Creature Scaling]]. Combat role: deception, ambush and single-target grappling (decisions M277–M300).
+Regular Earth creature of the [[Grand Workshop]]. Element: Earth. Original virtue: Generosity. Corruption: Greed. Guardian: [[Gildrath, the Hoarder]]. Relic: [[Gift of Generosity]]. Bestiary: [[Constructs of the Golden Kingdom]]. Powers: [[Gift Mimic - Powers]]. Baseline: [[Earth Creature Scaling]]. Combat role: deception, ambush and single-target grappling.
 
 ## Backstory
 
@@ -168,7 +168,7 @@ It trades flight and signature damage for lasting control of one hero. Averages 
 
 **Test first:** three level 1 heroes against one hidden Mimic; a low-Strength hero grappled; a Mimic and a Nutcracker on the same hero. Then several Mimics against a small party, the level 5 Multiattack step, escaping before the pull, ally help in cramped space, retreating while grappled, re-disguise after a retreat, forced movement out of reach, Large and Huge heroes, and teleporting out of a grapple. Full Earth review after Avarice Golem. Challenge Rating Calculated (see below).
 
-## Validation record (M808)
+## Validation record
 
 Source review, owner-approved planning recommendation 2026-12-12. No statistic or ability changed.
 
@@ -189,7 +189,7 @@ Source review, owner-approved planning recommendation 2026-12-12. No statistic o
 
 ## Challenge Rating (Calculated)
 
-M851–M863 conventions. The Ribbon is below a Maw action at every level and the Wrapping deals nothing, so the routine is attacks every round; attack bonus governs. Acid immunity gets no multiplier. The grapple, pull and disguise get no CR adjustment; M849 tests measure surprise, escape rates and actions spent, weak-Athletics heroes, several Mimics, Wrapping positioning, grappled heroes under a Nutcracker's mark, separation and teleporting, and retreat.
+The Challenge Rating conventions in [[Consistency Audit]] apply. The Ribbon is below a Maw action at every level and the Wrapping deals nothing, so the routine is attacks every round; attack bonus governs. Acid immunity gets no multiplier. The grapple, pull and disguise get no CR adjustment; Combat tests measure surprise, escape rates and actions spent, weak-Athletics heroes, several Mimics, Wrapping positioning, grappled heroes under a Nutcracker's mark, separation and teleporting, and retreat.
 
 | L | HP | AC | Attack | DPR | Defensive CR | Offensive CR | CR | XP |
 |---|---|---|---|---|---|---|---|---|

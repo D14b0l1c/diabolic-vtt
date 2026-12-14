@@ -9,7 +9,7 @@ status: established (owner-approved 2026-12-10)
 
 ![[Wrath Elemental.png|400]] ![[Wrath Elemental - Token.png|160]]
 
-Regular Fire creature of the [[House of the Hearth]]. Element: Fire. Original virtue: Warmth. Corruption: Wrath. Guardian: [[Ignarok, the Black Hearth]]. Relic: [[Lantern of Warmth]]. Bestiary: [[Children of the Eternal Flame]]. Powers: [[Wrath Elemental - Powers]]. Baseline and Fire review: [[Fire Creature Scaling]]. Combat role: sustained frontline pressure and escalating area damage (decisions M200–M229).
+Regular Fire creature of the [[House of the Hearth]]. Element: Fire. Original virtue: Warmth. Corruption: Wrath. Guardian: [[Ignarok, the Black Hearth]]. Relic: [[Lantern of Warmth]]. Bestiary: [[Children of the Eternal Flame]]. Powers: [[Wrath Elemental - Powers]]. Baseline and Fire review: [[Fire Creature Scaling]]. Combat role: sustained frontline pressure and escalating area damage.
 
 ## Backstory
 
@@ -153,7 +153,7 @@ Earliest burst: charges in rounds 1, 2 and 3 (if it takes damage every round), a
 
 A strong party may kill it before it ever bursts; that's a fair reward. Don't give it starting charges, several charges a round, a death burst, mid-fight HP or a recharge after cancellation. If testing shows Hearthburst almost never matters, review the charge and HP formulas through a separate owner decision rather than quietly changing them. Challenge Rating Calculated (see below).
 
-## Validation record (M808)
+## Validation record
 
 Source review, owner-approved planning recommendation 2026-12-12. No statistic or ability changed.
 
@@ -174,7 +174,7 @@ Source review, owner-approved planning recommendation 2026-12-12. No statistic o
 
 ## Challenge Rating (Calculated)
 
-M851–M861 conventions. Three charges need damage in three different rounds, so the earliest burst is committed in round 3 and resolves in round 4, outside the three-round window (M826); the baseline is attacks every round, DPR 4.5 / 13 / 20 / 26, attack bonus. No starting charges are assumed. Fire and poison immunity get no multiplier. **Stress scenario:** a charged burst on two targets followed by attacks gives DPR 7.67 / 15.67 / 22.67 / 29 (save-dominated at L1–4), one offensive step higher at L1–10 and L13–15. M849 tests measure when each charge is gained, survival to rounds 3–5, focus fire before the burst, early versus committed venting, heroes left in the area, several Elementals, fire-heavy parties, Soldier hazards near controls and retreat with available or committed charges. Don't add HP or starting charges because focused attacks defeat it first; that is intended counterplay.
+The Challenge Rating conventions in [[Consistency Audit]] apply. Three charges need damage in three different rounds, so the earliest burst is committed in round 3 and resolves in round 4, outside the three-round window; the baseline is attacks every round, DPR 4.5 / 13 / 20 / 26, attack bonus. No starting charges are assumed. Fire and poison immunity get no multiplier. **Stress scenario:** a charged burst on two targets followed by attacks gives DPR 7.67 / 15.67 / 22.67 / 29 (save-dominated at L1–4), one offensive step higher at L1–10 and L13–15. Combat tests measure when each charge is gained, survival to rounds 3–5, focus fire before the burst, early versus committed venting, heroes left in the area, several Elementals, fire-heavy parties, Soldier hazards near controls and retreat with available or committed charges. Don't add HP or starting charges because focused attacks defeat it first; that is intended counterplay.
 
 | L | HP | AC | Attack | DPR | Defensive CR | Offensive CR | CR | XP |
 |---|---|---|---|---|---|---|---|---|

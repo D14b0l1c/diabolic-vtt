@@ -9,7 +9,7 @@ status: established (owner-approved 2026-12-10)
 
 ![[Weeping Harpy.png|400]] ![[Weeping Harpy - Token.png|160]]
 
-District: [[Hall of Silent Bells]]. Element: Air. Original virtue: Joy. Corruption: Sorrow. Role: regular creature (aerial mobility, single-target incapacitation). Bestiary: [[The Beasts of the Howling Winds]]. Guardian of the district: [[Vaeloria, the Silent Song]]. Relic: [[Bell of Joy]]. Powers detail: [[Weeping Harpy - Powers]]. Shared numbers and the Air balance review: [[Air Creature Scaling]]. Format follows the [[Hollow Spirit]] (decisions M95–M113; Air balance M114–M118).
+District: [[Hall of Silent Bells]]. Element: Air. Original virtue: Joy. Corruption: Sorrow. Role: regular creature (aerial mobility, single-target incapacitation). Bestiary: [[The Beasts of the Howling Winds]]. Guardian of the district: [[Vaeloria, the Silent Song]]. Relic: [[Bell of Joy]]. Powers detail: [[Weeping Harpy - Powers]]. Shared numbers and the Air balance review: [[Air Creature Scaling]]. Format follows the [[Hollow Spirit]] (Air balance review).
 
 A campaign creature of its own; it has none of a standard harpy's luring song or other abilities.
 
@@ -149,7 +149,7 @@ A spent Lament doesn't return after a retreat; conditions expire normally; a har
 
 Failed-save chance for a +2 Wisdom save: L1 45%, L5 50%, L11 60%, L17–20 75%. Kept in check by one target, one use, costing its attack, a short duration, damage ending it, a free ally answer and the hearing requirement. Losing concentration is the hidden cost; test it with concentration-heavy parties. A failed save costs at most about one turn; allies choose between spending an action to free their friend and keeping up pressure. Challenge Rating Calculated (see below).
 
-## Validation record (M808)
+## Validation record
 
 Source review, owner-approved planning recommendation 2026-12-12. No statistic or ability changed.
 
@@ -170,7 +170,7 @@ Source review, owner-approved planning recommendation 2026-12-12. No statistic o
 
 ## Challenge Rating (Calculated)
 
-M851–M857 conventions. The Lament deals no damage, so it counts as the attack action it gives up and the routine is attacks every round; attack bonus governs. Flight without any damage at range gives no AC bonus; no other adjustments. Incapacitation gets no CR adjustment; M849 tests measure concentration lost, actions denied, allies' actions spent answering, reaching it in flight, damage ending the Lament and combined control with Carollers and Specters.
+The Challenge Rating conventions in [[Consistency Audit]] apply. The Lament deals no damage, so it counts as the attack action it gives up and the routine is attacks every round; attack bonus governs. Flight without any damage at range gives no AC bonus; no other adjustments. Incapacitation gets no CR adjustment; Combat tests measure concentration lost, actions denied, allies' actions spent answering, reaching it in flight, damage ending the Lament and combined control with Carollers and Specters.
 
 | L | HP | AC | Attack | DPR | Defensive CR | Offensive CR | CR | XP |
 |---|---|---|---|---|---|---|---|---|

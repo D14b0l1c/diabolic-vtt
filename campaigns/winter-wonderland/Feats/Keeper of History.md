@@ -2,7 +2,7 @@
 id: keeper-of-history
 type: knowledge-feat
 visibility: player-discoverable
-status: established (owner-approved planning recommendation 2026-12-12; MR01–MR12)
+status: established (owner-approved planning recommendation 2026-12-12)
 ---
 # Keeper of History
 

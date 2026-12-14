@@ -129,7 +129,7 @@ Morvanna's interference with the village network corrupted the guardians' emotio
 
 ## Guardians and the foundations
 
-A guardian is the steward of its leystone, not the source of its existence. If a guardian falls the current may weaken, but the foundations were built to outlast any single keeper and can be preserved through knowledge, restoration and the rebalancing of the five forces. Restoring a guardian keeps its original service; defeating it in combat removes the threat but may leave restoration work undone. Neither route destroys a foundation or blocks completion ([[Leyline Restoration]], MG01–MG34).
+A guardian is the steward of its leystone, not the source of its existence. If a guardian falls the current may weaken, but the foundations were built to outlast any single keeper and can be preserved through knowledge, restoration and the rebalancing of the five forces. Restoring a guardian keeps its original service; defeating it in combat removes the threat but may leave restoration work undone. Neither route destroys a foundation or blocks completion ([[Leyline Restoration]]).
 
 ## Where the regular creatures come from
 

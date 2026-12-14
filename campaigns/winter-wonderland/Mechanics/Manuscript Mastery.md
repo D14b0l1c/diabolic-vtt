@@ -5,7 +5,7 @@ status: established
 ---
 # Manuscript Mastery
 
-> Established 2026-12-12: all 30 manuscripts have their mastery feat below (owner-approved planning recommendation). Balance validation (M780–M782) is Calculated (analytic review 2026-12-12, findings for M897 in [[Combat Validation Record]]); playtesting is still pending.
+> Established 2026-12-12: all 30 manuscripts have their mastery feat below (owner-approved planning recommendation). Balance validation is Calculated (analytic review 2026-12-12, the findings in [[Combat Validation Record]]); playtesting is still pending.
 
 These rewards are class- and race-independent homebrew. Reveal each reward when its stage is earned. All entries use the shared requirements in [[Ancient Knowledge Progression]], [[Universal Knowledge Spellcasting]] and [[Knowledge Rewards and Balancing]].
 
@@ -42,4 +42,4 @@ These rewards are class- and race-independent homebrew. Reveal each reward when 
 | [[The Realm Beyond the Veil]] | [[Guardian of the Uncharted Horizon]] |
 | [[The Severance of Sacred Power]] | [[Keeper of Sacred Severance]] |
 
-Each book has a separate feat note containing the complete study and reward specification. Stages I and II use the common discovery and reading rules; stages III–V are detailed in the feat notes. Benefits are cumulative, subject to the global caps and preparation requirements. Manuscripts 09 onward were added in the finishing pass and are established (owner-approved 2026-12-10). Manuscripts 01–08 were brought to the same standard (reward type, explicit activation and a named Stage V prepared ability) and are established (owner-approved planning recommendation 2026-12-12; MR01–MR24). All thirty reward specifications are complete; all remain unplaytested.
+Each book has a separate feat note containing the complete study and reward specification. Stages I and II use the common discovery and reading rules; stages III–V are detailed in the feat notes. Benefits are cumulative, subject to the global caps and preparation requirements. Manuscripts 09 onward were added in the finishing pass and are established (owner-approved 2026-12-10). Manuscripts 01–08 were brought to the same standard (reward type, explicit activation and a named Stage V prepared ability) and are established (owner-approved planning recommendation 2026-12-12). All thirty reward specifications are complete; all remain unplaytested.

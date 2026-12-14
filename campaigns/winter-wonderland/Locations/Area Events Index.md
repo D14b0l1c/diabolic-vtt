@@ -1,7 +1,7 @@
 ---
 visibility: dm-only
 type: index
-status: established (owner-approved planning recommendation 2026-12-12, AE-D01–AE-D71)
+status: established (owner-approved planning recommendation 2026-12-12)
 ---
 # Area Events Index
 
@@ -10,7 +10,7 @@ status: established (owner-approved planning recommendation 2026-12-12, AE-D01�
 <details>
 <summary>Reference IDs</summary>
 
-`AE-AA-NN`: AE is an area event, AA the area (01–09), NN the event in that area from 01. IDs are permanent: a later event takes the next unused number, nothing is renumbered, and the number is not the order players meet events in. Approval decisions use their own namespace (AE-D01 onward) so they are never confused with events.
+`AE-AA-NN`: AE is an area event, AA the area (01–09), NN the event in that area from 01. IDs are permanent: a later event takes the next unused number, nothing is renumbered, and the number is not the order players meet events in.
 
 Each event keeps its permanent ID in the source of its area note.
 
@@ -150,7 +150,7 @@ Use the Library room notes for their layouts, hazards, and encounter details.
 | Restore the Eternal Harmony | Foundation restoration | Conditional |
 | Let Every Voice Be Heard | Aftermath | State transition |
 
-The Hall's functional zones and regular encounter placements stay provisional until its map (AE-D30).
+The Hall's functional zones and regular encounter placements stay provisional until its map.
 
 ### House of the Hearth
 
@@ -173,7 +173,7 @@ The Hall's functional zones and regular encounter placements stay provisional un
 | Restore the Eternal Hearth Current | Foundation restoration | Conditional |
 | Let the Hearth Shelter Again | Aftermath | State transition |
 
-Fire encounter compositions and the House's functional zones stay provisional until its map (AE-D38).
+Fire encounter compositions and the House's functional zones stay provisional until its map.
 
 ### Grand Workshop
 
@@ -196,7 +196,7 @@ Fire encounter compositions and the House's functional zones stay provisional un
 | Restore the Foundation of Abundance | Foundation restoration | Conditional |
 | Abundance Belongs to Everyone | Aftermath | State transition |
 
-Earth encounter compositions and the Workshop's functional zones stay provisional until its map (AE-D46).
+Earth encounter compositions and the Workshop's functional zones stay provisional until its map.
 
 ### Starlit Reindeer Barn
 
@@ -219,7 +219,7 @@ Earth encounter compositions and the Workshop's functional zones stay provisiona
 | Restore the Waters of Compassion | Foundation restoration | Conditional |
 | No Creature Faces Winter Alone | Aftermath | State transition |
 
-Water encounter compositions and the Barn's functional zones stay provisional until its map (AE-D54).
+Water encounter compositions and the Barn's functional zones stay provisional until its map.
 
 ### Crown of Eternal Frost
 
@@ -238,7 +238,7 @@ Water encounter compositions and the Barn's functional zones stay provisional un
 | Severance of the Primordial Ward Network | Boss encounter | Once |
 | The Ashes of the First Winter | Recovery and return | Once |
 
-The five P10 approach chambers are separate from Morvanna's throne wards; palace encounter placement stays provisional until its map.
+The five elemental approach chambers are separate from Morvanna's throne wards; palace encounter placement stays provisional until its map.
 
 ### Final Encounter and Recovery
 

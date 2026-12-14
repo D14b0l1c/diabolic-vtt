@@ -9,7 +9,7 @@ status: established (owner-approved 2026-12-10)
 
 ![[Corrupted Nutcracker.png|400]] ![[Corrupted Nutcracker - Token.png|160]]
 
-Regular Earth creature of the [[Grand Workshop]]. Element: Earth. Original virtue: Generosity. Corruption: Greed. Guardian: [[Gildrath, the Hoarder]]. Relic: [[Gift of Generosity]]. Bestiary: [[Constructs of the Golden Kingdom]]. Powers: [[Corrupted Nutcracker - Powers]]. Baseline: [[Earth Creature Scaling]]. Combat role: armored frontline and delayed crushing (decisions M301–M327).
+Regular Earth creature of the [[Grand Workshop]]. Element: Earth. Original virtue: Generosity. Corruption: Greed. Guardian: [[Gildrath, the Hoarder]]. Relic: [[Gift of Generosity]]. Bestiary: [[Constructs of the Golden Kingdom]]. Powers: [[Corrupted Nutcracker - Powers]]. Baseline: [[Earth Creature Scaling]]. Combat role: armored frontline and delayed crushing.
 
 The heroes must spot a coming crushing blow and then move, jam the mechanism or destroy the construct before it lands.
 
@@ -177,7 +177,7 @@ Its slower speed pays for a potentially strong delayed hit. Averages (all hits, 
 
 **Keep:** the HP and AC formulas, shared attack and DC, fixed DC 12 jamming, one use per encounter, full negation on a save, one mark per hero, the reach rule and normal action economy. **Test first:** three level 1 heroes against one Nutcracker; a Mimic and Nutcracker on one hero; follow-up then attacks; an unconscious marked hero. Then a failed jam, moving exactly 5 ft. and beyond, shoving the Nutcracker away, two Nutcrackers on one hero, the level 5 Multiattack step, a party with no thieves' or tinker's tools; then a skilled high-level jammer, retreating mid-crush and a Mimic pull out of range. Full Earth review with Avarice Golem. Challenge Rating Calculated (see below).
 
-## Validation record (M808)
+## Validation record
 
 Source review, owner-approved planning recommendation 2026-12-12. No statistic or ability changed.
 
@@ -198,7 +198,7 @@ Source review, owner-approved planning recommendation 2026-12-12. No statistic o
 
 ## Challenge Rating (Calculated)
 
-M851–M864 conventions. Crushing Inventory in round 1 (a Jaw hit, then the follow-up on a failed save at the start of round 2), attacks after it, used at every level: DPR 5.67 / 13.17 / 20.17 / 26.33. The follow-up counts, because it is a legal delayed sequence against an already chosen target (as with the Sentinel's constellation), unlike terrain that needs someone to walk in. Attack bonus governs (about 79–83% of the damage). Poison immunity gets no multiplier. M849 tests measure level 1 burst, follow-ups on unconscious heroes, Mimic grapples blocking escape, jamming with and without tools, forced separation, several Nutcrackers, leaving and returning before resolution, and retreat.
+The Challenge Rating conventions in [[Consistency Audit]] apply. Crushing Inventory in round 1 (a Jaw hit, then the follow-up on a failed save at the start of round 2), attacks after it, used at every level: DPR 5.67 / 13.17 / 20.17 / 26.33. The follow-up counts, because it is a legal delayed sequence against an already chosen target (as with the Sentinel's constellation), unlike terrain that needs someone to walk in. Attack bonus governs (about 79–83% of the damage). Poison immunity gets no multiplier. Combat tests measure level 1 burst, follow-ups on unconscious heroes, Mimic grapples blocking escape, jamming with and without tools, forced separation, several Nutcrackers, leaving and returning before resolution, and retreat.
 
 | L | HP | AC | Attack | DPR | Defensive CR | Offensive CR | CR | XP |
 |---|---|---|---|---|---|---|---|---|

@@ -5,7 +5,7 @@ type: monster-scaling
 ---
 # Air Creature Scaling
 
-Baseline numbers for the three regular Air creatures of the [[Hall of Silent Bells]]: [[Screaming Caroller]], [[Frostwind Specter]] and [[Weeping Harpy]]. Guardian: [[Vaeloria, the Silent Song]] (scales separately). Relic: [[Bell of Joy]]. Bestiary: [[The Beasts of the Howling Winds]]. Decisions M53–M58. Not CR-validated or playtested.
+Baseline numbers for the three regular Air creatures of the [[Hall of Silent Bells]]: [[Screaming Caroller]], [[Frostwind Specter]] and [[Weeping Harpy]]. Guardian: [[Vaeloria, the Silent Song]] (scales separately). Relic: [[Bell of Joy]]. Bestiary: [[The Beasts of the Howling Winds]]. Not CR-validated or playtested.
 
 ## District identity
 
@@ -52,7 +52,7 @@ The Hall of Silent Bells rooms are not designed yet, so these are roles, not roo
 
 ## Air district balance review
 
-Established (owner-approved 2026-12-10), decisions M114–M118. Analysis, not playtesting.
+Established (owner-approved 2026-12-10), Analysis, not playtesting.
 
 | | Caroller | Specter | Harpy |
 |---|---|---|---|
@@ -123,11 +123,11 @@ Introduce each signature on its own where possible; combine them without removin
 
 **Test first:** three level 1 heroes against the combined fight; the level 5 Multiattack step; reaction denial then the push; two harpies against a small party; Lament then area damage timing; pushes near drops; concentration-heavy parties against the Lament. Then cold-focused parties against Specters, melee parties against flyers, and hearing and silence rules.
 
-**Decisions.** M114 keep all three Air formulas. M115 keep the reaction denial and anchor interaction. M116 keep damage ending the Lament when other Air creatures hit its target. M117 adopt these safeguards and test priorities. M118 all Air compositions stay provisional until the map. The main Air risk is combined control, not HP or damage, and that should guide the Hall of Silent Bells rooms.
+**Decisions.** Keep all three Air formulas. Keep the reaction denial and anchor interaction. Keep damage ending the Lament when other Air creatures hit its target. Adopt these safeguards and test priorities. All Air compositions stay provisional until the map. The main Air risk is combined control, not HP or damage, and that should guide the Hall of Silent Bells rooms.
 
-## Encounter difficulty (M876, Calculated)
+## Encounter difficulty (Calculated)
 
-2014 DMG encounter budget (M841), as for Spirit ([[Spirit Creature Scaling]], M875): XP from each creature's calculated Challenge Rating, the count multiplier for adjusted XP, and the per-hero thresholds times the party size. The compositions are the candidates above, unchanged and still provisional until the map; the weaker-creature flag never triggered; campaign threat labels stay (M842). Status: Calculated, pending combat validation.
+2014 DMG encounter budget, as for Spirit ([[Spirit Creature Scaling]]): XP from each creature's calculated Challenge Rating, the count multiplier for adjusted XP, and the per-hero thresholds times the party size. The compositions are the candidates above, unchanged and still provisional until the map; the weaker-creature flag never triggered; campaign threat labels stay. Status: Calculated, pending combat validation.
 
 | Encounter | Heroes | DMG difficulty by scaling level |
 |---|---|---|
@@ -156,8 +156,8 @@ Introduce each signature on its own where possible; combine them without removin
 | [[Vaeloria, the Silent Song]] (solo) | 4 | L1 Medium; L2 Easy; L3–4 below Easy; L5 Easy; L6–7 below Easy; L8 Easy; L9–16 below Easy; L17–20 Easy |
 | [[Vaeloria, the Silent Song]] (solo) | 5 | L1 Easy; L2 below Easy; L3 Easy; L4–6 below Easy; L7–8 Easy; L9–16 below Easy; L17–18 Easy; L19–20 below Easy |
 
-Totals: below Easy 431, Easy 47, Medium 2, Hard 0, Deadly 0 (of 480). This district shares finding **F017** in [[Consistency Audit]]: the DMG budget rates almost every encounter Easy or below; combat tests decide whether the CR method understates these fights or they are light.
+Totals: below Easy 431, Easy 47, Medium 2, Hard 0, Deadly 0 (of 480). This district shares the encounter-difficulty finding in [[Consistency Audit]]: the DMG budget rates almost every encounter Easy or below; combat tests decide whether the CR method understates these fights or they are light.
 
-## Level 1 placement (M899)
+## Level 1 placement
 
 Defer the Combined high-threat encounter for three level 1 heroes until level 2; at level 1 the five-hero version still reached 1.45% death. Introduce single signatures before combined encounters when four or five heroes start at level 1. Areas stay open to exploration, avoidance and later return; creatures attack active threats first; rescue and stabilizing guidance is in the [[DM Guide]]. No statistic changes. Results in [[Combat Validation Record]].

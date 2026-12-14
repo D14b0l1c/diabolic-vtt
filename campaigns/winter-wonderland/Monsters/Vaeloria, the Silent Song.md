@@ -10,7 +10,7 @@ status: established (owner-approved 2026-12-10)
 
 ![[Vaeloria, the Silent Song.png|400]] ![[Vaeloria, the Silent Song - Token.png|160]]
 
-Elemental guardian of the Air district. Original title: **Vaeloria, the Eternal Melody** ([[The Chronicles of the First Winter]]). District: [[Hall of Silent Bells]]. Original virtue: Joy. Corruption: Sorrow. Relic: [[Bell of Joy]] (manuscript [[The Hymns of Eternal Joy]]). Bestiary: [[The Beasts of the Howling Winds]]. Powers and legendary actions: [[Vaeloria, the Silent Song - Powers]]. Threat: extreme. Built to the guardian standard of [[Astravex, the Hope Eater]], with her own restoration objective (decisions M119–M149). See also [[Monster Roster]] and [[Air Creature Scaling]].
+Elemental guardian of the Air district. Original title: **Vaeloria, the Eternal Melody** ([[The Chronicles of the First Winter]]). District: [[Hall of Silent Bells]]. Original virtue: Joy. Corruption: Sorrow. Relic: [[Bell of Joy]] (manuscript [[The Hymns of Eternal Joy]]). Bestiary: [[The Beasts of the Howling Winds]]. Powers and legendary actions: [[Vaeloria, the Silent Song - Powers]]. Threat: extreme. Built to the guardian standard of [[Astravex, the Hope Eater]], with her own restoration objective. See also [[Monster Roster]] and [[Air Creature Scaling]].
 
 Astravex restores Hope through purification; Vaeloria restores Joy through harmony.
 
@@ -220,7 +220,7 @@ HP and loss per movement, Vaeloria vs Astravex: 3 heroes L1 45 vs 50 (5 per move
 
 **Test first:** three level 1 heroes; a level 1 caster-heavy party. Then the level 5 Multiattack step, Voice before Stolen Refrain, reaching the dampening controls, Final Elegy timing at level 11, high-level martial parties against her flight, overlapping silences and reactions, Unity with fallen heroes, and retreat persistence. Don't raise her HP just because it's below Astravex's. Challenge Rating: see below.
 
-## Validation record (M808)
+## Validation record
 
 Source review, owner-approved planning recommendation 2026-12-12. No statistic or ability changed.
 
@@ -241,7 +241,7 @@ Source review, owner-approved planning recommendation 2026-12-12. No statistic o
 
 ## Challenge Rating (Calculated)
 
-M851–M858 conventions. **Offense** (the same for every party size): of the legal Phase I routines the one with the highest adjusted offensive CR is used (M858). L1–4: Resonant Strike every round, DPR 5.5, attack bonus (at L3–4 the Bell routine deals 8.33 but is save-dominated and rates lower). L5–10: Bell of the Unheard marked in round 1 and pulsing on two targets in round 2, strikes in rounds 2 and 3, DPR 17. L11–16: the same plus Echo Strike, 27.5. L17–20: strikes plus Echo Strike, 46.5. Attack bonus governs from L5. **Defense**: party-size HP; +2 AC for three saves; flight with damage at range (Shiver Note, the Bell) adds +2 AC at expected CR 10 or lower; Legendary Resistance by expected CR; narrow thunder resistance and conditional charm immunity get no adjustment; Gathering Chorus gets no baseline AC adjustment. Restoration and its HP loss stay out of starting CR. Cells read defensive / offensive / **final**.
+The Challenge Rating conventions in [[Consistency Audit]] apply. **Offense** (the same for every party size): of the legal Phase I routines the one with the highest adjusted offensive CR is used. L1–4: Resonant Strike every round, DPR 5.5, attack bonus (at L3–4 the Bell routine deals 8.33 but is save-dominated and rates lower). L5–10: Bell of the Unheard marked in round 1 and pulsing on two targets in round 2, strikes in rounds 2 and 3, DPR 17. L11–16: the same plus Echo Strike, 27.5. L17–20: strikes plus Echo Strike, 46.5. Attack bonus governs from L5. **Defense**: party-size HP; +2 AC for three saves; flight with damage at range (Shiver Note, the Bell) adds +2 AC at expected CR 10 or lower; Legendary Resistance by expected CR; narrow thunder resistance and conditional charm immunity get no adjustment; Gathering Chorus gets no baseline AC adjustment. Restoration and its HP loss stay out of starting CR. Cells read defensive / offensive / **final**.
 
 | L | 3 heroes | 4 heroes | 5 heroes |
 |---|---|---|---|
@@ -266,6 +266,6 @@ M851–M858 conventions. **Offense** (the same for every party size): of the leg
 | 19 | 13 / 9 / **11** (7,200 XP) | 17 / 9 / **13** (10,000 XP) | 19 / 9 / **14** (11,500 XP) |
 | 20 | 15 / 9 / **12** (8,400 XP) | 19 / 9 / **14** (11,500 XP) | 20 / 9 / **14** (11,500 XP) |
 
-**Later-phase stress scenarios (M826).** Starting in Phase III, Final Elegy instead of the Bell gives DPR 27.5 (L11–12), 29.83 (L13–16) and no gain at L17–20; using both delayed powers in one three-round sequence gives 29.5 and 31.83 at L11–16, save-dominated. None raises the starting offensive CR.
+**Later-phase stress scenarios.** Starting in Phase III, Final Elegy instead of the Bell gives DPR 27.5 (L11–12), 29.83 (L13–16) and no gain at L17–20; using both delayed powers in one three-round sequence gives 29.5 and 31.83 at L11–16, save-dominated. None raises the starting offensive CR.
 
-**Combat validation (M847, M849)** measures silence against caster-heavy parties, nonverbal restoration controls, ground-level bell dampening, Gathering Chorus with a spare legendary point (5 heroes at L11–16, 4–5 heroes at L17–20), combined delayed signatures, reaching her in flight, failed restorations, Unity with one conscious hero and retreat persistence, and a level 2 fight for three, four and five heroes, since Air may be the first district.
+**Combat validation** measures silence against caster-heavy parties, nonverbal restoration controls, ground-level bell dampening, Gathering Chorus with a spare legendary point (5 heroes at L11–16, 4–5 heroes at L17–20), combined delayed signatures, reaching her in flight, failed restorations, Unity with one conscious hero and retreat persistence, and a level 2 fight for three, four and five heroes, since Air may be the first district.

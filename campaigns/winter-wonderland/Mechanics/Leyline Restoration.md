@@ -7,9 +7,9 @@ ruleset: dnd-5e-2014
 ---
 # Leyline Restoration
 
-Optional, party-wide district restoration objective (decisions MG01–MG20). Campaign-specific homebrew for D&D 5e (2014); any hero can take part. The five leystones and their history are in [[Leystones and the Ley Line Network]]; shared magic rules are in [[Magic System - Rules Reference]]. Stabilization is never required for any relic, the Rite, any ending or the heroes' return.
+Optional, party-wide district restoration objective. Campaign-specific homebrew for D&D 5e (2014); any hero can take part. The five leystones and their history are in [[Leystones and the Ley Line Network]]; shared magic rules are in [[Magic System - Rules Reference]]. Stabilization is never required for any relic, the Rite, any ending or the heroes' return.
 
-## The five foundations (MG01)
+## The five foundations
 
 The leystones are permanent elemental foundations beneath the five landmarks. They are not portable items, additional Sacred Relics or a source of unlimited spellcasting. Each stays physically tied to its district whether its guardian survives, is defeated or is restored.
 
@@ -25,7 +25,7 @@ Each district has an accessible control assembly (a foundation chamber, maintena
 
 The objective never requires an extra mandatory boss encounter, a particular class or race, a particular spell or mastered manuscript, a relic charge, the destruction or sacrifice of an item, or the survival of the original guardian.
 
-## When a leystone can be stabilized (MG03, MG04)
+## When a leystone can be stabilized
 
 Guardian resolution and stabilization are separate accomplishments. Defeating a guardian ends the hostile influence but does not repair the foundation; stabilizing a foundation does not need the guardian alive.
 
@@ -41,7 +41,7 @@ Guardian resolution and stabilization are separate accomplishments. Defeating a 
 
 A leystone is never a shortcut around a guardian's signature mechanics. For example, purifying Astravex's five celestial braziers stays part of his encounter; stabilizing the Celestial Leystone is a separate objective afterward. Restoration already completed during a guardian encounter stays completed and is not repeated.
 
-## States (MG05, MG16)
+## States
 
 | State | Meaning | Road markers |
 |---|---|---|
@@ -52,7 +52,7 @@ A leystone is never a shortcut around a guardian's signature mechanics. For exam
 
 Diagnosed and Prepared persist through rests, departures and returns. A Stabilized leystone stays stabilized for the rest of the campaign unless an established narrative event says otherwise; the Awakening of the Forsaken Claus does not reset it.
 
-## Procedure (MG06–MG09)
+## Procedure
 
 **1. Diagnose.** 10 minutes at the stone or its control assembly; one lead hero, others may assist; no check, knowledge or cost. The leystone becomes Diagnosed. Inscriptions, environmental evidence and the original controls are enough; manuscripts, Eldrivar and earlier research can add history but are never needed. Explain the available approaches before asking for any roll.
 
@@ -72,7 +72,7 @@ A failed attempt never deals damage, spends Hit Dice, spell slots or relic charg
 
 The roll only saves time. None of these activities is a short rest, and they cannot double as manuscript study, ritual casting or another incompatible activity. Leystone work is uninterrupted activity, not spell concentration.
 
-## Individual tasks (MG10)
+## Individual tasks
 
 All checks are DC 12. Listed manuscripts give useful background; none is required.
 
@@ -86,7 +86,7 @@ All checks are DC 12. Listed manuscripts give useful background; none is require
 
 **LS-05, Restore the Waters of Compassion (Starlit Reindeer Barn, Water).** Warning signs: blackened ice, interrupted restorative currents, fractured basins. The heroes clear the restorative channels and restart their circulation. Approaches: Intelligence (Arcana) to read the restorative enchantments, Intelligence (Investigation) to trace the circulation, Wisdom (Medicine) to understand its restorative purpose. A failure shows a misaligned channel or blocked return. Correction: follow the indicated circulation sequence until clear, luminous water fills the basins. No healing spell, relic charge or sacrifice is needed.
 
-## District environment (MG11, MG12)
+## District environment
 
 After stabilization, hazards *designated as coming from that leystone* end in the district:
 
@@ -102,7 +102,7 @@ It does not suppress active monsters or their powers, independent traps, unsolve
 
 An unstabilized leystone is unresolved scenery, not a punishment. Its local signs stay (Spirit: flickering lights and whispers; Air: distorted sound and stray winds; Fire: unstable temperatures; Earth: faltering machinery; Water: blackened ice and disrupted waters), and any district hazard already established stays until its own procedure resolves it. It adds no new damage, saves or penalties: no automatic exhaustion, travel damage, blanket disadvantage, reduced healing, stronger guardians, extra spawns, lost manuscript or relic powers, or worsening countdown. A party that stabilizes nothing can still recover all five relics, find the Crown, defeat Morvanna, retrieve Santa and reach any ending.
 
-## Foundation Blessings (MG13–MG15)
+## Foundation Blessings
 
 A stabilized leystone grants one Foundation Blessing, a small expression of the restored virtue. Blessings are separate from relic powers and manuscript rewards.
 
@@ -124,7 +124,7 @@ No foundation grants two copies at once. Reassigning an unspent blessing means r
 
 **Blessing of Joy (LS-02).** Bonus action on the bearer's turn: one other willing creature within 30 feet that the bearer can see and that can hear the bearer gains a bonus die until the end of its next turn, added to its next ability check (1d4 at levels 1–4, 1d6 at 5–10, 1d8 at 11–20). The die may be added after the d20 roll, before the result is announced. Not for attacks, saves, initiative or random discovery rolls; it gives no automatic knowledge, puzzle solution or mastery.
 
-**Blessing of Warmth (LS-03).** Reaction when the bearer or a visible ally within 30 feet takes fire or cold damage: reduce that damage instance by 1d6 + PB at levels 1–4, 2d6 + PB at 5–10, 3d6 + PB at 11–16, 4d6 + PB at 17–20. Apply it before resistance and vulnerability, as with the MR01–MR12 reductions. No continuing resistance, immunity or environmental protection; damage cannot go below 0.
+**Blessing of Warmth (LS-03).** Reaction when the bearer or a visible ally within 30 feet takes fire or cold damage: reduce that damage instance by 1d6 + PB at levels 1–4, 2d6 + PB at 5–10, 3d6 + PB at 11–16, 4d6 + PB at 17–20. Apply it before resistance and vulnerability, as with the manuscript-based reductions. No continuing resistance, immunity or environmental protection; damage cannot go below 0.
 
 **Blessing of Generosity (LS-04).** Action on the bearer's turn: one other willing living creature within 30 feet that the bearer can see gains temporary hit points equal to twice the bearer's proficiency bonus (4, 6, 8, 10, 12 by tier) for 10 minutes. Temporary hit points do not stack; nothing else (hit points, Hit Dice, slots, charges) is restored.
 
@@ -134,7 +134,7 @@ No foundation grants two copies at once. Reassigning an unspent blessing means r
 
 **Shared rest cycle.** The cycle advances only when the continuing adventuring party finishes a qualifying long rest under [[Rest, Death and Defeat]]. Heroes resting separately don't recharge a foundation on their own, and a new or replacement hero cannot refresh spent blessings.
 
-## Tracker (MG16)
+## Tracker
 
 Party-wide; counts only fully stabilized leystones.
 
@@ -159,7 +159,7 @@ These thresholds are descriptive only: no cumulative bonuses, weaker monsters or
 
 **Road markers.** Anyone can see whether a marker's foundation is stable, with no check. Markers linked to several foundations show a mix of their states. A stabilized foundation's markers stay gold even while other districts are corrupted, but the outer circle keeps showing Morvanna's binding until the Restoration of the Sacred Star is complete: golden markers never mean the way out is open. A hero who spends 1 minute at a marker can make a DC 10 Intelligence (Arcana or Investigation) check to learn its element and the direction of its connection; on a failure, one more minute following the inscriptions reveals it. No roll if the hero already understands the network from research.
 
-## Final encounter and ending (MG17–MG20)
+## Final encounter and ending
 
 **Before the Rite.** Stabilized leystones don't replace any relic or the ashes, change the Rite's requirements, or prevent Santa's return, the Forsaken Curse or the relics' transformation. The Rite runs exactly as in [[Final Chapters - DM Procedure]].
 
