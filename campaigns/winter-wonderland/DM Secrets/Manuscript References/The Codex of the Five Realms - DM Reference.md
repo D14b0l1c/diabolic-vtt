@@ -1,17 +1,19 @@
 ---
 visibility: dm-only
-status: established (owner-approved planning recommendation 2026-12-12, LR37)
+status: established (owner-approved planning recommendation 2026-12-12)
 type: manuscript-reference
 ---
 # The Codex of the Five Realms - DM Reference
 
+<!-- Lore decisions: LR37, LR39, LR16 -->
+
 Manuscript: [[The Codex of the Five Realms]]
 
-DM-only material separated from the player-discoverable manuscript (LR39, owner-approved planning recommendation 2026-12-12). Players who acquire the manuscript get its in-world chapters only. Rewards and research checks are unchanged; current canon is [[Campaign Lore - Canon Reference]].
+DM-only material separated from the player-discoverable manuscript (owner-approved planning recommendation 2026-12-12). Players who acquire the manuscript get its in-world chapters only. Rewards and research checks are unchanged; current canon is [[Campaign Lore - Canon Reference]].
 
 ## Separated DM notes
 
-Book IV: this is the ritual the Head Elf performed at the start of the campaign. He spent his remaining reserves to bring the heroes in and cannot perform another summoning by his own power (LR16). The personal-reserve method is exceptional ceremonial magic, not a player ability; [[Realmwalker]] grants only what [[Manuscript Mastery]] states.
+Book IV: this is the ritual the Head Elf performed at the start of the campaign. He spent his remaining reserves to bring the heroes in and cannot perform another summoning by his own power. The personal-reserve method is exceptional ceremonial magic, not a player ability; [[Realmwalker]] grants only what [[Manuscript Mastery]] states.
 
 Book VI: the fifth law quietly establishes that a summoning cannot remove an existing curse, without revealing Santa's condition.
 
@@ -53,4 +55,4 @@ The Codex of the Five Realms (drafted)
 
 Next manuscript: The Chronicles of the First Winter, which will establish the origins of Winter Wonderland, the history between Santa and Morvanna, and the creation of Christmas magic.
 
-The Codex's author, six internal books, magical laws and research DCs are established (LR37).
+The Codex's author, six internal books, magical laws and research DCs are established.

@@ -3,7 +3,7 @@ id: codex-of-the-five-realms
 type: manuscript
 category: arcane-magic
 visibility: player-discoverable
-status: established (owner-approved planning recommendation 2026-12-12, LR37)
+status: established (owner-approved planning recommendation 2026-12-12)
 manuscript_number: 1
 discovery_roll: 10
 rarity: common
@@ -11,9 +11,11 @@ author: Aethrion
 ---
 # The Codex of the Five Realms
 
+<!-- Lore decisions: LR37 -->
+
 ![[The Codex of the Five Realms.png|400]]
 
-> Ancient Manuscript 01 of the [[Archives of Eternal Winter]]. Established text (LR37).
+> Ancient Manuscript 01 of the [[Archives of Eternal Winter]]. Established text.
 
 Reading reward: [[Realmwalker]] (see [[Manuscript Mastery]]).
 

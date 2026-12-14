@@ -1,6 +1,8 @@
 # Chapter I — The Last Christmas Wish
 
-> Established (owner-approved planning recommendation 2026-12-12, LR01, LR16). The Head Elf is [[Eldrivar]]; the summoning substitutes his own reserves for the missing sacred vessels and permanently spends his realmwalking-scale magic. Canon: [[Campaign Lore - Canon Reference]].
+<!-- Lore decisions: LR01, LR16 -->
+
+> Established (owner-approved planning recommendation 2026-12-12). The Head Elf is [[Eldrivar]]; the summoning substitutes his own reserves for the missing sacred vessels and permanently spends his realmwalking-scale magic. Canon: [[Campaign Lore - Canon Reference]].
 
 ## Session Zero (ADV21, owner-approved planning recommendation 2026-12-12)
 

@@ -1,6 +1,8 @@
 # Vaelthorin, the First Architect
 
-> Established (owner-approved planning recommendation 2026-12-12, LR18). Author of [[The Architects of the Sacred Star]].
+<!-- Lore decisions: LR18 -->
+
+> Established (owner-approved planning recommendation 2026-12-12). Author of [[The Architects of the Sacred Star]].
 
 | Attribute | Canon |
 |---|---|

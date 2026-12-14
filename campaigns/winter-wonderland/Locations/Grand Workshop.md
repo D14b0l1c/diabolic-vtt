@@ -1,5 +1,7 @@
 # Grand Workshop
 
+<!-- Lore decisions: LR35 -->
+
 ![[Workshop concept.png|400]]
 
 > One of the five pentacle points (approved). Proposed alignment: Earth, [[Gift of Generosity]], guardian [[Gildrath]]. Full location design not yet written.
@@ -13,7 +15,7 @@ Purpose: Gift-making, constructs, storage, greed-corrupted industry
 
 See [[The Architects of the Sacred Star]], Chapter III and Environmental investigation.
 
-## History (LR35, owner-approved planning recommendation 2026-12-12)
+## History
 
 | Attribute | Canon |
 |---|---|

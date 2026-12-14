@@ -1,9 +1,11 @@
 ---
 visibility: dm-only
 type: character
-status: established (owner-approved planning recommendation 2026-12-12, LR17)
+status: established (owner-approved planning recommendation 2026-12-12)
 ---
 # Solstice
+
+<!-- Lore decisions: LR17 -->
 
 ![[Solstice.png|400]] ![[Solstice - Token.png|160]]
 

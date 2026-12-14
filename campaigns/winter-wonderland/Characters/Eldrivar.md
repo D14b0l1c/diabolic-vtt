@@ -6,6 +6,8 @@ artwork: approved (full body, close-up portrait, summoning the heroes)
 ---
 # Eldrivar, the First Keeper of Christmas (the Head Elf)
 
+<!-- Lore decisions: LR15, LR16 -->
+
 ![[Head Elf portrait.png|400]] ![[Eldrivar - Token.png|160]]
 
 More art: ![[Head Elf full body.png|200]] ![[Head Elf summoning.png|200]]
@@ -33,11 +35,11 @@ The Head Elf's identity
 
 Eldrivar is the oldest living elf in Winter Wonderland and one of the few remaining witnesses to its creation.
 
-## History (LR15, established, owner-approved planning recommendation 2026-12-12)
+## History
 
 Morvanna noticed his elemental gift when he was young and took him as her apprentice before Nicholas came; Nicholas later taught him the ethical purpose of emotional magic, so he studied under both founders. He saw Winter Wonderland founded, and the founders trusted him to keep their discoveries. He began gathering manuscripts before the village was finished, built that collection into the Archives, became the First Keeper of Christmas and in time the Head Elf. He kept Morvanna's contributions on record even after she withdrew. His loyalty is to the village and its founding virtues, not blind obedience to Nicholas, and failing to see her revenge coming does not mean he forgot her. History: [[Campaign Lore - Canon Reference]].
 
-## The summoning and its cost (LR16)
+## The summoning and its cost
 
 He summoned the heroes with an ancient ceremonial method that substitutes his own magical reserves for the missing sacred vessels. It permanently spent the exceptional reserves needed for realmwalking and rituals on that scale, but not his training, ordinary knowledge, approved residual abilities or E-series interventions. Actual capabilities stay governed by [[Eldrivar - Character Sheet]] and [[Eldrivar Assistance and Trust]].
 

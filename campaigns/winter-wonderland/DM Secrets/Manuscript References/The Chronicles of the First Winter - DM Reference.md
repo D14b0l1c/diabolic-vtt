@@ -1,17 +1,19 @@
 ---
 visibility: dm-only
-status: established (owner-approved planning recommendation 2026-12-12, LR37)
+status: established (owner-approved planning recommendation 2026-12-12)
 type: manuscript-reference
 ---
 # The Chronicles of the First Winter - DM Reference
 
+<!-- Lore decisions: LR37, LR39, LR10, LR20, LR15, LR19 -->
+
 Manuscript: [[The Chronicles of the First Winter]]
 
-DM-only material separated from the player-discoverable manuscript (LR39, owner-approved planning recommendation 2026-12-12). Players who acquire the manuscript get its in-world chapters only. Rewards and research checks are unchanged; current canon is [[Campaign Lore - Canon Reference]].
+DM-only material separated from the player-discoverable manuscript (owner-approved planning recommendation 2026-12-12). Players who acquire the manuscript get its in-world chapters only. Rewards and research checks are unchanged; current canon is [[Campaign Lore - Canon Reference]].
 
 ## Separated DM notes
 
-"Celestial" describes Nicholas's magical tradition, not his creature type; he is humanoid in play (MON-21, LR10). Guardian corruption is an emotional inversion separate from the relics' later inversion (LR20).
+"Celestial" describes Nicholas's magical tradition, not his creature type; he is humanoid in play (MON-21). Guardian corruption is an emotional inversion separate from the relics' later inversion.
 
 
 DM-only knowledge
@@ -57,4 +59,4 @@ The Chronicles of the First Winter (drafted)
 
 Next manuscript: Before the First Christmas. This will explore the ancient civilizations, Morvanna's original domain, primordial winter creatures, and the magical world before Santa's arrival.
 
-The guardians' original identities, the Head Elf's apprenticeship and Santa's celestial tradition are established (LR15, LR19, LR37).
+The guardians' original identities, the Head Elf's apprenticeship and Santa's celestial tradition are established.

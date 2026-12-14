@@ -1,8 +1,10 @@
 ---
-status: historical draft (LR04) — district names superseded by the approved [[Village Layout]]; creatures and relic assignments still apply
+status: historical draft — district names superseded by the approved [[Village Layout]]; creatures and relic assignments still apply
 ---
 
 # The Five Elemental Districts (Draft)
+
+<!-- Lore decisions: LR04 -->
 
 Winter Wonderland is an interconnected village to investigate and explore, not randomized lairs like Halloween Haunted Mansion. Each district represents one element and its Christmas virtue. Each holds a sacred relic, heavily guarded by elemental creatures with emotion-based powers, plus the ancient knowledge that teaches the heroes to wield it.
 

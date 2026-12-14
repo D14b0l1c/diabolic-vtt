@@ -3,13 +3,15 @@ id: forgotten-kingdoms-of-winter
 type: manuscript
 category: ancient-lore
 visibility: player-discoverable
-status: established (owner-approved planning recommendation 2026-12-12, LR37)
+status: established (owner-approved planning recommendation 2026-12-12)
 manuscript_number: 7
 discovery_roll: 15
 rarity: common
 author: Orynthar
 ---
 # The Forgotten Kingdoms of Winter
+
+<!-- Lore decisions: LR37 -->
 
 ![[The Forgotten Kingdoms of Winter.png|400]]
 

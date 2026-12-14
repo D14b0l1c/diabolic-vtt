@@ -1,6 +1,8 @@
 # Hidden Truths — DM Only
 
-> The only current narrative-secret reference (owner-approved planning recommendation 2026-12-12, LR30–LR31). [[The Hidden Truth]] is superseded by this note. World history: [[Campaign Lore - Canon Reference]]; rituals and endings: [[Final Chapters - DM Procedure]]. Keep all of this out of player-facing notes and handouts.
+<!-- Lore decisions: LR30–LR31, LR31 -->
+
+> The only current narrative-secret reference (owner-approved planning recommendation 2026-12-12). [[The Hidden Truth]] is superseded by this note. World history: [[Campaign Lore - Canon Reference]]; rituals and endings: [[Final Chapters - DM Procedure]]. Keep all of this out of player-facing notes and handouts.
 
 ## The partnership and the grievance
 
@@ -38,7 +40,7 @@ The Rite succeeds: Nicholas is retrieved and the banishment ends. In [[The Awake
 
 The restricted books may teach the heroes how to save Santa (that sacred items can be corrupted, that banishment and curses are separate, that summoning doesn't purify, that understanding an artifact reveals its counter, that emotional magic can be inverted), but none ordinarily reveals that he is already cursed. See [[Archives of Eternal Winter]].
 
-## Revelation register (LR31)
+## Revelation register
 
 Ordinary moments to reveal each truth, not absolute bans: if legitimate magic or investigation finds something sooner, follow the no-false-divination rule. Eldrivar never lies to protect the twist.
 

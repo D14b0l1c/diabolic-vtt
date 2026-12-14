@@ -3,13 +3,15 @@ id: legacy-of-saint-nicholas
 type: manuscript
 category: ancient-lore
 visibility: player-discoverable
-status: established (owner-approved planning recommendation 2026-12-12, LR37)
+status: established (owner-approved planning recommendation 2026-12-12)
 manuscript_number: 8
 discovery_roll: 16
 rarity: common
 author: Eldrivar
 ---
 # The Legacy of Saint Nicholas
+
+<!-- Lore decisions: LR37 -->
 
 ![[The Legacy of Saint Nicholas.png|400]]
 

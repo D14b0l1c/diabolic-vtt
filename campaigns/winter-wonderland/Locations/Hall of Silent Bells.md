@@ -1,5 +1,7 @@
 # Hall of Silent Bells
 
+<!-- Lore decisions: LR35 -->
+
 ![[Bell hall concept.png|400]]
 
 > One of the five pentacle points (approved). Proposed alignment: Air, [[Bell of Joy]], guardian [[Vaeloria]]. Full location design not yet written.
@@ -13,7 +15,7 @@ Purpose: Joy/Sorrow district, ritual bells, musical magic, eerie atmospheric zon
 
 See [[The Architects of the Sacred Star]], Chapter III and Environmental investigation.
 
-## History (LR35, owner-approved planning recommendation 2026-12-12)
+## History
 
 | Attribute | Canon |
 |---|---|

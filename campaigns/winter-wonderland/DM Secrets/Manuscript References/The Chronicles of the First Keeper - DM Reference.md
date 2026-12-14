@@ -1,17 +1,19 @@
 ---
 visibility: dm-only
-status: established (owner-approved planning recommendation 2026-12-12, LR37)
+status: established (owner-approved planning recommendation 2026-12-12)
 type: manuscript-reference
 ---
 # The Chronicles of the First Keeper - DM Reference
 
+<!-- Lore decisions: LR37, LR39, LR15–LR16, LR34, LR33, LR15 -->
+
 Manuscript: [[The Chronicles of the First Keeper]]
 
-DM-only material separated from the player-discoverable manuscript (LR39, owner-approved planning recommendation 2026-12-12). Players who acquire the manuscript get its in-world chapters only. Rewards and research checks are unchanged; current canon is [[Campaign Lore - Canon Reference]].
+DM-only material separated from the player-discoverable manuscript (owner-approved planning recommendation 2026-12-12). Players who acquire the manuscript get its in-world chapters only. Rewards and research checks are unchanged; current canon is [[Campaign Lore - Canon Reference]].
 
 ## Separated DM notes
 
-Current canon for his history, knowledge and the cost of the summoning: [[Eldrivar]] (LR15–LR16); his play rules stay in [[Eldrivar - Character Sheet]]. He began gathering manuscripts before the village was finished; the collection became the Archives (LR34). Morvanna's palace lies beneath the village (LR33).
+Current canon for his history, knowledge and the cost of the summoning: [[Eldrivar]]; his play rules stay in [[Eldrivar - Character Sheet]]. He began gathering manuscripts before the village was finished; the collection became the Archives. Morvanna's palace lies beneath the village.
 
 
 DM-only reference
@@ -101,4 +103,4 @@ Next manuscript: The Architects of the Sacred Star.
 
 This will explain why the entire village was constructed as a pentacle, how the five buildings channel elemental magic through the roads, and how the central Sanctum connects their combined power.
 
-Established lore (LR15, LR37): Eldrivar's name, age, sacred vows, personal journal and former magical abilities. His established role as the oldest elf who sacrifices his remaining magic to summon the heroes remains unchanged.
+Established lore: Eldrivar's name, age, sacred vows, personal journal and former magical abilities. His established role as the oldest elf who sacrifices his remaining magic to summon the heroes remains unchanged.

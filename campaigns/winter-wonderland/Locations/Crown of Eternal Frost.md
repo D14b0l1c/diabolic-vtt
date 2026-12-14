@@ -1,12 +1,14 @@
 # The Crown of Eternal Frost (Morvanna's Palace)
 
+<!-- Lore decisions: LR33 -->
+
 > Established location (P07–P09, [[Consistency Audit]]): beneath Winter Wonderland, inside the binding, reached through a concealed underground passage revealed by the five relics' resonance. Encounter: [[Morvanna - Stat Block]].
 
 Chapter V — The Palace of the First Winter
 
 [[Morvanna]] governed winter from an immense palace on a primordial elemental convergence, now lying beneath Winter Wonderland (the earlier idea of a fortress beyond the surrounding mountains is superseded).
 
-## History of the site (LR33, owner-approved planning recommendation 2026-12-12)
+## History of the site
 
 The Crown first stood in the ancient northern landscape before the village existed. As the primordial age ended its entrances were sealed and the old structures were buried under ice, stone and later building; Winter Wonderland was founded above the same convergence of currents, and Morvanna kept her way in. Records placing it "beyond the mountains" reflect a lost landscape and incomplete geography. Today it lies beneath the village, inside the binding. See [[Campaign Lore - Canon Reference]].
 

@@ -1,5 +1,7 @@
 # House of the Hearth
 
+<!-- Lore decisions: LR35 -->
+
 ![[House concept.png|400]]
 
 > One of the five pentacle points (approved). Proposed alignment: Fire, [[Lantern of Warmth]], guardian [[Ignarok]]. Full location design not yet written.
@@ -13,7 +15,7 @@ Purpose: Warmth, family, memory, comfort, domestic Christmas magic
 
 See [[The Architects of the Sacred Star]], Chapter III and Environmental investigation.
 
-## History (LR35, owner-approved planning recommendation 2026-12-12)
+## History
 
 | Attribute | Canon |
 |---|---|
