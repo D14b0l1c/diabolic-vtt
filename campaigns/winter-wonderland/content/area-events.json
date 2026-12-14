@@ -1,0 +1,215 @@
+{
+  "version": 1,
+  "visibility": "dm-only",
+  "areas": [
+    {
+      "id": "winter-wonderland-village",
+      "title": "Winter Wonderland Village",
+      "source": "Locations/Winter Wonderland Village/Winter Wonderland Village - Area Events.md",
+      "events": [
+        {
+          "id": "AE-01-01",
+          "title": "A Wonderland Forgotten",
+          "context": "Introduction · Chapter II · Once · Required",
+          "trigger": "the heroes first leave the Sanctum.",
+          "readAloud": "The streets of Winter Wonderland lie under untouched snow. Decorations hang still from frozen rooftops, lanterns flicker without warmth, and the distant bell towers are silent. Five great landmarks rise around the village, joined by roads that vanish into the winter mist."
+        },
+        {
+          "id": "AE-01-02",
+          "title": "The Five Crossroads",
+          "context": "Navigation · Chapters II–VIII · Repeatable",
+          "trigger": "the party reaches a junction or picks another destination.",
+          "readAloud": "Snow-covered signposts point toward the great landmarks. Under the ice, faint golden inscriptions trace the roads."
+        },
+        {
+          "id": "AE-01-03",
+          "title": "Beyond the Circle",
+          "context": "Boundary investigation · Chapters II–VIII · Conditional",
+          "trigger": "a hero tries to pass outward through the Outer Circle or deliberately studies it.",
+          "readAloud": "Frost and golden light ripple through the air ahead. Beyond the shimmer the snowy wilderness looks perfectly ordinary, yet something unseen stops you."
+        },
+        {
+          "id": "AE-01-04",
+          "title": "The Silent Decorations",
+          "context": "Environmental investigation · Chapters II–IV · Once · Optional",
+          "trigger": "the party examines abandoned decorations, work areas or gathering places.",
+          "readAloud": "A string of enchanted lights pulses weakly above snow-covered gift boxes. On an abandoned workbench, tools lie as if their owner stepped away mid-task."
+        },
+        {
+          "id": "AE-01-05",
+          "title": "The Flickering Road Runes",
+          "context": "Magical infrastructure · Chapters II–VIII · Repeatable",
+          "trigger": "a hero examines a runic road marker.",
+          "readAloud": "Beneath the snow an engraved stone flickers with uneven elemental light; between the corrupted pulses, traces of its old golden glow remain."
+        },
+        {
+          "id": "AE-01-06",
+          "title": "Echoes Along the Inner Star",
+          "context": "Magical disturbance · Chapters II–IV · Once · Optional",
+          "trigger": "an early trip along an Inner Star road, ideally when the players first wonder at its geometry.",
+          "readAloud": "A faint pulse runs under your feet. For a moment several distant landmarks answer with flashes of coloured light, then the road falls silent."
+        },
+        {
+          "id": "AE-01-07",
+          "title": "A Light in the Snow",
+          "context": "Virtue demonstration · Chapters II–IV · Once · Optional",
+          "trigger": "the party finds a damaged communal lantern beside a road.",
+          "readAloud": "A small lantern lies half-buried in the snow, its frame bent, the last of its magic light straining against the dark."
+        },
+        {
+          "id": "AE-01-08",
+          "title": "The Stranded Courier",
+          "context": "NPC help · Chapters II–IV · Once · Optional",
+          "trigger": "the DM places this on a road during an early expedition.",
+          "readAloud": "Beside an overturned handcart, a frightened village courier struggles to free a bundle of supplies pinned under its frame."
+        },
+        {
+          "id": "AE-01-09",
+          "title": "A Shadow at the Crossroads",
+          "context": "Optional encounter · Chapters II–IV · Once",
+          "trigger": "the party investigates a lone spectral disturbance near the Archives approach while Astravex is unresolved.",
+          "readAloud": "A violet figure drifts between two snow-covered pillars, a faint lantern glow trailing it. The air turns unnaturally still as it faces you."
+        },
+        {
+          "id": "AE-01-10",
+          "title": "The Returning Golden Current",
+          "context": "Leystone feedback · Chapters III–VIII · State transition",
+          "trigger": "any district leystone becomes Stabilized (up to five times, once each).",
+          "readAloud": "Golden light flows through the nearby inscriptions. The flickering fades, and a steady glow follows the restored current toward the heart of the village."
+        },
+        {
+          "id": "AE-01-11",
+          "title": "The Circle Remembers",
+          "context": "Village restoration · Chapter VIII · Once · State transition",
+          "trigger": "Stage V of the Restoration of the Sacred Star is complete (VILLAGE_FREE).",
+          "readAloud": "Light runs around the village's outer road. The frost-bound boundary shimmers one last time and dissolves into a gentle golden glow. Beyond the circle, the winter land lies open again."
+        },
+        {
+          "id": "AE-01-12",
+          "title": "A Wonderland Remembered",
+          "context": "Epilogue · Chapter VIII · Conditional",
+          "trigger": "Santa's fate is settled (killed, cleansed or banished; see [[Final Chapters - DM Procedure]] › The Rite of Returning Stars) and the binding is released (owner-approved planning recommendation 2026-12-12).",
+          "readAloud": "For the first time since you arrived, Winter Wonderland feels alive. Some streets glow brightly; others still carry the marks of the long corruption. Slowly, the village returns to the traditions it once knew."
+        }
+      ]
+    },
+    {
+      "id": "archives-of-eternal-winter",
+      "title": "Archives of Eternal Winter",
+      "source": "Locations/Archives of Eternal Winter/Archives of Eternal Winter - Area Events.md",
+      "events": [
+        {
+          "id": "AE-03-01",
+          "title": "The Forgotten Knowledge",
+          "context": "Arrival · Entrance Courtyard · Chapters III–VIII · Once",
+          "trigger": "the heroes first approach the Archives.",
+          "readAloud": "Beyond the snow-covered courtyard rises an ancient building of towering stone and celestial ornament. Golden lanterns flicker violet beside enormous wooden doors. Above the entrance an inscription reads: \"Knowledge illuminates the darkness, but not all darkness wishes to be illuminated.\""
+        },
+        {
+          "id": "AE-03-02",
+          "title": "The Guiding Lanterns",
+          "context": "Environmental puzzle · Entrance Courtyard · Once · Optional",
+          "trigger": "a hero examines the four flickering courtyard lanterns.",
+          "readAloud": "The lanterns alternate between warm gold and an unnatural violet glow. Their engraved housings look made to turn toward something."
+        },
+        {
+          "id": "AE-03-03",
+          "title": "The Celestial Directory",
+          "context": "Orientation and optional puzzle · Grand Reception · Once",
+          "trigger": "the heroes examine the Grand Reception's central directory.",
+          "readAloud": "Catalog pages turn with no librarian, and five rotating symbols glow above a mosaic of a golden star."
+        },
+        {
+          "id": "AE-03-04",
+          "title": "The Chronicle of the Five Guardians",
+          "context": "Historical exploration · Hall of Chronicles · Once · Optional",
+          "trigger": "the party studies the Hall of Chronicles mosaic.",
+          "readAloud": "Five ancient figures stand around a celestial settlement. Their names have faded, but their emblems still show beneath centuries of frost."
+        },
+        {
+          "id": "AE-03-05",
+          "title": "The Convergence of Five Currents",
+          "context": "Elemental research puzzle · Arcane Athenaeum · Once · Optional",
+          "trigger": "the heroes study the Arcane Athenaeum's convergence apparatus.",
+          "readAloud": "Five channels of elemental energy flow toward an intricate celestial mechanism. Several inscriptions look wrongly connected, and its light pulses unevenly."
+        },
+        {
+          "id": "AE-03-06",
+          "title": "The Five Keepers of the Natural Order",
+          "context": "Bestiary research · Bestiary Chambers · Once · Optional",
+          "trigger": "the heroes examine the Bestiary Chambers' classification table and guardian exhibits.",
+          "readAloud": "Illustrations of creatures from the five elemental realms surround a celestial classification table. Each display keeps clues to how its magic may be understood and opposed."
+        },
+        {
+          "id": "AE-03-07",
+          "title": "The Testament of the Five Virtues",
+          "context": "Virtue and relic research · Hall of Sacred Relics · Once · Optional",
+          "trigger": "the party examines the Hall of Sacred Relics' lectern and five exhibits.",
+          "readAloud": "Five luminous replicas stand beneath pictures of the original sacred artifacts. Their inscriptions speak not of conquest or power, but of the duties carried by those trusted with Christmas magic."
+        },
+        {
+          "id": "AE-03-08",
+          "title": "The Scholar's Refuge",
+          "context": "NPC help, recovery and supplies · Eldrivar's Study · Repeatable",
+          "trigger": "the party reaches Eldrivar's Study by an accessible route.",
+          "readAloud": "Golden lanterns light neatly kept journals, translations and celestial diagrams. A gentle fire warms the room. Here, at last, the whispers of the Archives fall silent."
+        },
+        {
+          "id": "AE-03-09",
+          "title": "The Library of Whispers",
+          "context": "Supernatural disturbance · Accessible collections · Conditional",
+          "trigger": "a hero disturbs an actively enchanted manuscript before its ward is safely released.",
+          "readAloud": "The inscriptions shift as the book is disturbed. A faint whisper rises from its pages, and the celestial light around you changes."
+        },
+        {
+          "id": "AE-03-10",
+          "title": "The Guardians of Forgotten Knowledge",
+          "context": "Regular encounters · Entrance Courtyard, Hall of Chronicles, Arcane Athenaeum, Bestiary Chambers, Hall of Sacred Relics, Restricted Archives · Conditional",
+          "trigger": "the heroes meet a guarded room's established hostility conditions."
+        },
+        {
+          "id": "AE-03-11",
+          "title": "The Search for Ancient Knowledge",
+          "context": "Exploration and manuscript discovery · Library-wide · Repeatable",
+          "trigger": "a hero searches an accessible collection, catalog or supporting source.",
+          "readAloud": "Rows of manuscripts, catalog references and annotated shelf marks offer fragments of what the Archives preserve."
+        },
+        {
+          "id": "AE-03-12",
+          "title": "Beyond the Forbidden Seal",
+          "context": "Restricted exploration · Restricted Archives · Conditional · Optional",
+          "trigger": "the heroes find the Restricted Archives and study its entrance.",
+          "readAloud": "Ancient protective inscriptions surround a sealed doorway. Beyond it lie records of magic once thought too dangerous to leave unguarded."
+        },
+        {
+          "id": "AE-03-13",
+          "title": "The Seal of Elemental Harmony",
+          "context": "Guardian approach · Celestial Vault · Once · Required",
+          "trigger": "the heroes reach the Celestial Vault entrance.",
+          "readAloud": "Five ancient symbols surround the sealed entrance. Above them a celestial inscription remains untouched by the corruption: \"The soul precedes the breath. The breath feeds the flame. The flame shapes the earth. The earth guides the waters.\""
+        },
+        {
+          "id": "AE-03-14",
+          "title": "Astravex, the Hope Eater",
+          "context": "Guardian encounter and relic recovery · Celestial Vault · Once · Required",
+          "trigger": "the heroes enter and meet Astravex's established initiative conditions.",
+          "readAloud": "Five corrupted celestial flames surround a towering figure in ancient armor. Violet light spills from its fractured star emblem. Beyond it, a sacred pedestal holds the last surviving light of Hope."
+        },
+        {
+          "id": "AE-03-15",
+          "title": "Restore the Celestial Current",
+          "context": "Foundation restoration · Celestial Leystone · Chapters III–VIII · Conditional · Optional",
+          "trigger": "the heroes find the Celestial Leystone's control assembly beneath the Archives.",
+          "readAloud": "Violet energy moves unevenly through ancient celestial inscriptions. Beneath the corruption, a golden star pattern is still partly visible."
+        },
+        {
+          "id": "AE-03-16",
+          "title": "The Light Endures",
+          "context": "District aftermath · Chapters III–VIII · State transition",
+          "trigger": "the Star of Hope is recovered after Astravex is resolved.",
+          "readAloud": "The oppressive violet light draws back from the Celestial Vault, and the ancient inscriptions regain some of their old brilliance. For the first time, the silence of the Archives feels less like despair and more like remembrance."
+        }
+      ]
+    }
+  ]
+}

@@ -65,8 +65,11 @@ class ReleaseVersion(unittest.TestCase):
                 text = f.read()
             with open(p, "w", encoding="utf-8") as f:
                 f.write(text.replace(self.version, core))
-        self.assertTrue(any("no dated section" in x for x in rv.problems(self.root)))
-        self.edit("CHANGELOG.md", "## [%s] - unreleased draft" % core, "## [%s] - 2027-01-01" % core)
+        draft = f"## [{core}] - unreleased draft"
+        with open(os.path.join(self.root, "CHANGELOG.md"), "w", encoding="utf-8") as f:
+            f.write(f"# Changelog\n\n## [Unreleased]\n\n{draft}\n")
+        self.assertEqual(rv.problems(self.root), [f"CHANGELOG.md has no dated section for the release {core}"])
+        self.edit("CHANGELOG.md", draft, f"## [{core}] - 2027-01-01")
         self.assertEqual(rv.problems(self.root), [])
 
     def test_dockerfile_must_copy_package_json_and_label_the_image(self):

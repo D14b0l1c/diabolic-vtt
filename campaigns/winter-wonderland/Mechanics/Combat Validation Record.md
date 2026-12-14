@@ -752,11 +752,11 @@ Summary:
 
 Status: Rules walkthrough, findings only, no mechanical change (owner-approved planning recommendation 2026-12-12)
 
-Six areas walked from trigger to record against the current notes. Each row names the governing rule as [[Note]] › heading. Finding codes: **OK** (covered and consistent), **Gap** (no rule or no record field), **Contradiction** (two current notes disagree), **Ambiguous** (the trigger or outcome can be read two ways), **Abstraction** (left to DM judgment or simplified in validation). Nothing here changes a rule; every correction below is a suggestion for later decision.
+Six areas walked from trigger to record against the current notes. Each row names the governing rule as `[[Note]]` › heading. Finding codes: **OK** (covered and consistent), **Gap** (no rule or no record field), **Contradiction** (two current notes disagree), **Ambiguous** (the trigger or outcome can be read two ways), **Abstraction** (left to DM judgment or simplified in validation). Nothing here changes a rule; every correction below is a suggestion for later decision.
 
 ### 1. Manuscript benefits (30 books)
 
-| Step | Trigger | Governing rule ([[Note]] › heading) | Record kept | Finding |
+| Step | Trigger | Governing rule (`[[Note]]` › heading) | Record kept | Finding |
 |---|---|---|---|---|
 | M1 Discover a book | A hero completes a 30-minute search block in the Library | [[Library Discovery Roll]] › The roll; › Searching; › Finding books in other rooms | Stage I on [[Knowledge Progression Record]] | OK. One d20 + d10 roll per hero per block, no skill. |
 | M2 Restricted and plot-critical books | A roll names results 1, 2, 28–30, or a book the ending needs | [[Library Discovery Roll]] › Restricted Archives access; › Plot-critical protection | Catalog reference; located-but-inaccessible note | OK. The entrance ward has a guaranteed route, and plot books never depend on luck. |
@@ -777,7 +777,7 @@ Six areas walked from trigger to record against the current notes. Each row name
 
 The notes name three endings: **A, The Last Gift** (kill), **B, The Christmas Restored** (cleanse) and **C, The Winter Yet to Come** (contain, then banish). They also list six resolution events in [[Final Chapters - DM Procedure]] › Chapter VII (resolution priority) and in the AE-09-05 table in [[Final Encounter and Recovery - Area Events]]: lethal defeat, nonlethal defeat, purification loss to 0 before the fifth point, fifth point purified, both redemption actions, and environmental containment. Rows C2–C7 walk those six events.
 
-| Step | Trigger | Governing rule ([[Note]] › heading) | Record kept | Finding |
+| Step | Trigger | Governing rule (`[[Note]]` › heading) | Record kept | Finding |
 |---|---|---|---|---|
 | C1 Start and lock | Initiative after the Awakening | [[Final Chapters - DM Procedure]] › Preparing for the Rite (scaling); › Chapter VII | Readiness ledger; FINAL_ENCOUNTER_ACTIVE | OK. Scale locks at initiative, starting from 0/5 purified and 0/5 suppressions used. |
 | C2 Lethal defeat (A, The Last Gift) | Lethal damage takes him to 0 HP | [[Final Chapters - DM Procedure]] › A, The Last Gift; [[The Forsaken Claus - Stat Block]] › Victory and endings; AE-09-05 | SANTA_KILLED | OK. |
@@ -794,7 +794,7 @@ The notes name three endings: **A, The Last Gift** (kill), **B, The Christmas Re
 
 ### 3. Relic custody
 
-| Step | Trigger | Governing rule ([[Note]] › heading) | Record kept | Finding |
+| Step | Trigger | Governing rule (`[[Note]]` › heading) | Record kept | Finding |
 |---|---|---|---|---|
 | R1 Recovery | A guardian is resolved | Each relic note › Relic advancement (I, Discovered); district Area Events (for example AE-07-14 in [[Starlit Reindeer Barn - Area Events]]) | Relic ID, bearer, four charges, Discovered | Ambiguous. Four relic notes say "after defeating" the guardian, while the Area Events and [[Campaign Chapters]] (ADV17) accept any valid victory, including restoration. |
 | R2 Relic stages | Manuscript Stage III, IV or V, plus a demonstration while holding the relic | [[Relic Knowledge and Mastery]] › Shared sacred relic rules | None per hero | Gap. Relic stages are tracked per character, but no record template, readiness ledger or persistent-records list has a field for them. |
@@ -812,7 +812,7 @@ The notes name three endings: **A, The Last Gift** (kill), **B, The Christmas Re
 
 ### 4. Retreat
 
-| Step | Trigger | Governing rule ([[Note]] › heading) | Record kept | Finding |
+| Step | Trigger | Governing rule (`[[Note]]` › heading) | Record kept | Finding |
 |---|---|---|---|---|
 | T1 Decide to withdraw | The party chooses to leave an unresolved encounter | [[Rest, Death and Defeat]] › Retreat and persistence; [[Chapters II-VIII - DM Outline]] › Retreat, death and defeat (ADV33, ADV36) | Encounter record | OK. Retreat must be physically possible: not while trapped in melee. |
 | T2 Opportunity attacks | A hero leaves an enemy's reach | [[Rest, Death and Defeat]] › Retreat and persistence; [[The Forsaken Claus - Stat Block]] › Basic attacks (one Chain Strike, 10-ft. reach) | None needed | OK. Ordinary rules, with each creature's opportunity attack named on its card. |
@@ -826,7 +826,7 @@ The notes name three endings: **A, The Last Gift** (kill), **B, The Christmas Re
 
 ### 5. Defeat
 
-| Step | Trigger | Governing rule ([[Note]] › heading) | Record kept | Finding |
+| Step | Trigger | Governing rule (`[[Note]]` › heading) | Record kept | Finding |
 |---|---|---|---|---|
 | D1 0 HP and death saves | A hero drops to 0 HP | [[Rest, Death and Defeat]] › Character death; [[Bearer of the First Light]] › Feat benefits; [[Final Chapters - DM Procedure]] › Eldrivar and Solstice in the finale | Party health and status | OK. Ordinary 2014 rules apply. Campaign effects that save a life are bounded, and Eldrivar makes his own death saves on initiative 10. |
 | D2 A hero dies | A hero fails three death saves or dies outright | [[Rest, Death and Defeat]] › Character death | Knowledge record kept; relic custody | OK. |
@@ -841,7 +841,7 @@ The notes name three endings: **A, The Last Gift** (kill), **B, The Christmas Re
 
 ### 6. Rewards
 
-| Step | Trigger | Governing rule ([[Note]] › heading) | Record kept | Finding |
+| Step | Trigger | Governing rule (`[[Note]]` › heading) | Record kept | Finding |
 |---|---|---|---|---|
 | W1 Milestone schedule | Any accomplishment | [[Campaign Chapters]] › Default party and advancement; [[Consistency Audit]] › Advancement; [[Final Chapters - DM Procedure]] › Conclusion and rewards; › Next: the consistency audit | Milestones awarded | Contradiction. The procedure says the level schedule still waits for the audit and lists it as open, but the schedule is adopted (ADV15–ADV20). The procedure's milestone list also doesn't mark which entries grant a level. |
 | W2 Award timing | An accomplishment completes and the party reaches a calm pause | [[Campaign Chapters]] › Default party and advancement (when to award, ADV17) | Milestone ledger | OK. Covers a pending relic, a pending ashes milestone, environmental resolution and retreat. |
