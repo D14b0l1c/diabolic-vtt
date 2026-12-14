@@ -11,8 +11,6 @@ author: Thalorien
 ---
 # Before the First Christmas
 
-<!-- Lore decisions: LR37 -->
-
 ![[Before the First Christmas.png|400]]
 
 > Ancient Manuscript 03 of the [[Archives of Eternal Winter]]. Established text.

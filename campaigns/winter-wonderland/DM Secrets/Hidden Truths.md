@@ -1,7 +1,5 @@
 # Hidden Truths — DM Only
 
-<!-- Lore decisions: LR30–LR31, LR31 -->
-
 > The only current narrative-secret reference (owner-approved planning recommendation 2026-12-12). [[The Hidden Truth]] is superseded by this note. World history: [[Campaign Lore - Canon Reference]]; rituals and endings: [[Final Chapters - DM Procedure]]. Keep all of this out of player-facing notes and handouts.
 
 ## The partnership and the grievance

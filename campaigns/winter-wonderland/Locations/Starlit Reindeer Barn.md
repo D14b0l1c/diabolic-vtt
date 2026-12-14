@@ -1,7 +1,5 @@
 # Starlit Reindeer Barn
 
-<!-- Lore decisions: LR35 -->
-
 > One of the five pentacle points (approved). Proposed alignment: Water, [[Heart of Love]], guardian [[Crysalith]]. Full location design not yet written.
 
 5. The Starlit Reindeer Barn

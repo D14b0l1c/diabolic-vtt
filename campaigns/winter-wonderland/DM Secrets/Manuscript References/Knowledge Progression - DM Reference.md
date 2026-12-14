@@ -4,8 +4,6 @@ status: established (owner-approved planning recommendation 2026-12-12)
 ---
 # Knowledge Progression - DM Reference
 
-<!-- Lore decisions: LR37, LR39 -->
-
 Use [[Manuscript Mastery]] as the reward specification for the eight foundational manuscripts. Existing manuscript research DCs remain information-discovery checks, not a second reward path. The separate comprehension DC is for advancement. Do not require prior proficiency or a successful lore check to read a manuscript. Eldrivar may tutor heroes without casting spells or recovering his depleted magic.
 
 Release the player-safe reward note only as appropriate. The foundational manuscripts' DM sections now live in their own DM References, so each manuscript note is player-safe to hand out. No manuscript reward or feat should reveal Santa's curse or the corrupted weapons before the summoning.

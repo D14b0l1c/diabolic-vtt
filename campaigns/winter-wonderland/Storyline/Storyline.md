@@ -1,7 +1,5 @@
 # Storyline — DM only
 
-<!-- Lore decisions: LR04, LR13, LR03 -->
-
 > **Historical draft**: the original one-paragraph pitch. Current canon: [[Campaign Lore - Canon Reference]], [[Hidden Truths]] and [[Final Chapters - DM Procedure]].
 
 Morvanna curses Santa and banishes him to an unknown realm. No one knows he is cursed. The oldest elf spends his last magic summoning heroes from different realms. His study of ancient texts reveals the retrieval ritual. The party investigates the North Pole, finds five heavily guarded elemental relics, learns their magic, and can wield them. Morvanna appears to be the final boss. Her ashes encircle the five relics on the pentacle to summon Santa. The ritual succeeds but does not remove his curse. The relics become his corrupted weapons; he is the true final boss.

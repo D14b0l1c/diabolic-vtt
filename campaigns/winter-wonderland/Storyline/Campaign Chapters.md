@@ -1,7 +1,5 @@
 # Campaign Chapters and Progression
 
-<!-- Lore decisions: LR03 -->
-
 > The only active campaign structure (established, owner-approved planning recommendation 2026-12-12). Supersedes the earlier five acts. Canon: [[Campaign Lore - Canon Reference]].
 
 3. Establish the campaign chapters

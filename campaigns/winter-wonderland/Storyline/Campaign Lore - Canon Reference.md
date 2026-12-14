@@ -5,13 +5,9 @@ status: established (owner-approved planning recommendation 2026-12-12)
 ---
 # Campaign Lore - Canon Reference
 
-<!-- Lore decisions: LR01–LR40 -->
-
 **DM only.** The single reference for the world's history, identities, mythology and narrative relationships. It states facts about the world; it never overrides approved mechanics.
 
 ## Campaign identity
-
-<!-- Lore decisions: LR01 -->
 
 | Attribute | Canon |
 |---|---|
@@ -28,8 +24,6 @@ status: established (owner-approved planning recommendation 2026-12-12)
 
 ## Where each kind of truth lives
 
-<!-- Lore decisions: LR02 -->
-
 | Subject | Authoritative source |
 |---|---|
 | History and mythology | This note |
@@ -44,8 +38,6 @@ status: established (owner-approved planning recommendation 2026-12-12)
 | Historical testimony | The in-world manuscripts themselves (which may be partial or disagree) |
 
 ## The eight chapters
-
-<!-- Lore decisions: LR03 -->
 
 | Chapter | Title |
 |---|---|
@@ -62,8 +54,6 @@ Chapters III and IV overlap and the districts have no fixed order. The older fiv
 
 ## Document statuses
 
-<!-- Lore decisions: LR04 -->
-
 | Status | Meaning |
 |---|---|
 | Established | Approved current canon |
@@ -74,8 +64,6 @@ Chapters III and IV overlap and the districts have no fixed order. The older fiv
 Superseded and historical notes keep their file names, places and links, with a notice at the top.
 
 ## The historical ages
-
-<!-- Lore decisions: LR05 -->
 
 A relative order, not a calendar; no timekeeping mechanic.
 
@@ -91,8 +79,6 @@ A relative order, not a calendar; no timekeeping mechanic.
 
 ## The five primordial orders
 
-<!-- Lore decisions: LR06 -->
-
 From [[Before the First Christmas]]. They predate Christmas, worked independently, and recognized Morvanna's stewardship of the north; their duties were elemental, not the later virtues.
 
 | Order | Element | Original responsibility |
@@ -106,8 +92,6 @@ From [[Before the First Christmas]]. They predate Christmas, worked independentl
 No ranks, memberships, rewards or subclasses come with them.
 
 ## The five forgotten kingdoms
-
-<!-- Lore decisions: LR07, LR08 -->
 
 From Orynthar's [[The Forgotten Kingdoms of Winter]]. The orders kept and developed each kingdom's elemental tradition. They are history, not extra districts.
 
@@ -123,8 +107,6 @@ Their decline: elemental instability troubled the old northern settlements, quar
 
 ## The origin of Christmas magic
 
-<!-- Lore decisions: LR09 -->
-
 Elemental magic is older than Nicholas, and ancient scholars already knew emotion could sway it. Nicholas and Morvanna invented neither; their achievement was a stable, cooperative tradition in which five constructive virtues guide the five elemental forces. Nicholas brought his understanding of emotional magic, Morvanna her primordial elemental knowledge, and both are equally its founders. This reconciles [[Before the First Christmas]] with [[The Chronicles of the First Winter]].
 
 ## Principal figures
@@ -132,8 +114,6 @@ Elemental magic is older than Nicholas, and ancient scholars already knew emotio
 Full entries: [[Nicholas]], [[Morvanna]], [[Eldrivar]], [[Solstice]], [[Vaelthorin]], [[Manuscript Authors]].
 
 ## The Guardian Covenant
-
-<!-- Lore decisions: LR19, LR20 -->
 
 After the relics were made, Nicholas and Morvanna appointed five guardians to keep each relic's purpose and regulate its elemental foundation, drawing on the old orders' traditions. Their birthplaces and ages are not needed.
 
@@ -149,13 +129,9 @@ Morvanna's interference with the village network corrupted the guardians' emotio
 
 ## Guardians and the foundations
 
-<!-- Lore decisions: LR21 -->
-
 A guardian is the steward of its leystone, not the source of its existence. If a guardian falls the current may weaken, but the foundations were built to outlast any single keeper and can be preserved through knowledge, restoration and the rebalancing of the five forces. Restoring a guardian keeps its original service; defeating it in combat removes the threat but may leave restoration work undone. Neither route destroys a foundation or blocks completion ([[Leyline Restoration]], MG01–MG34).
 
 ## Where the regular creatures come from
-
-<!-- Lore decisions: LR22 -->
 
 Cultural and magical origins only; the bestiaries and monster notes stay authoritative for biology, type, powers and counters.
 
@@ -179,13 +155,9 @@ Cultural and magical origins only; the bestiaries and monster notes stay authori
 
 ## The people of the village
 
-<!-- Lore decisions: LR23, LR24 -->
-
 See [[Winter Wonderland - Inhabitants and Traditions]].
 
 ## Virtues and their inversions
-
-<!-- Lore decisions: LR25 -->
 
 | Element | Virtue | Inversion |
 |---|---|---|
@@ -199,8 +171,6 @@ Ordinary grief, anger, fear, loneliness or sadness is not corrupting. Magical co
 
 ## The three forbidden practices
 
-<!-- Lore decisions: LR26 -->
-
 | Practice | Meaning |
 |---|---|
 | Elemental Severance | Cutting a magical being or artifact off from the power that sustains it |
@@ -210,8 +180,6 @@ Ordinary grief, anger, fear, loneliness or sadness is not corrupting. Magical co
 Studied in the primordial age; Morvanna banned their uncontrolled use once scholars found their effects could outlast the casting. Knowing them is not evil, and studying them can help repair their harm; restricted manuscripts never grant the power to perform the original experiments.
 
 ## Four separate magical systems
-
-<!-- Lore decisions: LR27 -->
 
 | System | Purpose | Resolved by |
 |---|---|---|
@@ -224,13 +192,9 @@ Linked through Morvanna's knowledge but never the same spell. Defeating her undo
 
 ## The Ashes of Morvanna
 
-<!-- Lore decisions: LR28 -->
-
 The ashes do two things at once: they keep the link between Morvanna and the one she banished (the retrieval link), and they carry the dormant enchantment that reaches the united relics when Nicholas returns. Eldrivar correctly identifies the first and never knowingly triggers the second. They are a unique ritual component, not a resurrection vessel or a sixth relic; their lifecycle and protections follow the magic rules and [[Final Chapters - DM Procedure]]. No further Morvanna encounter or possession mechanic.
 
 ## Two unnamed realms
-
-<!-- Lore decisions: LR29 -->
 
 | Realm | Canon |
 |---|---|
@@ -241,13 +205,9 @@ The sanctuary realm is never the place that first received Nicholas; it offers s
 
 ## The hidden truth and its reveals
 
-<!-- Lore decisions: LR30, LR31 -->
-
 [[Hidden Truths]] is the only current narrative-secret reference, with the revelation register. [[The Hidden Truth]] is superseded.
 
 ## Village geography
-
-<!-- Lore decisions: LR32 -->
 
 An elemental orientation, not a measured map.
 
@@ -265,19 +225,13 @@ The Outer Circle contains and protects, the Inner Star carries elemental power, 
 
 ## The Crown's location
 
-<!-- Lore decisions: LR33 -->
-
 The Crown of Eternal Frost first stood in the ancient northern landscape before the village existed. As the primordial age ended its entrances were sealed, and the old structures were buried under ice, stone and later building; Winter Wonderland was founded above the same convergence of currents, and Morvanna kept her way in. Old records placing the fortress "beyond the mountains" reflect a lost landscape and incomplete geography. Today it lies beneath the village, inside the binding, reached by the concealed passage. No teleport event or extra realm.
 
 ## The Archives and the Sanctum
 
-<!-- Lore decisions: LR34 -->
-
 Eldrivar began gathering and guarding ancient manuscripts before the settlement was finished; that early repository predates the Grand Workshop and most of the village, and later became the Archives of Eternal Winter as a formal institution, which Vaelthorin built into the Spirit foundation. The central Sanctum was raised as the chief convergence and ritual chamber. The Archives is one of the village's oldest institutions and buildings, but not older than all primordial civilization. [[Eldrivar's Study]] is his workplace; the Sanctum is his home and the heroes' base.
 
 ## The districts' inheritance
-
-<!-- Lore decisions: LR35 -->
 
 | District | Inherits from | Original communal purpose |
 |---|---|---|
@@ -291,13 +245,9 @@ In historical narration the Hall may simply be called the Bell Hall, from when i
 
 ## Reindeer and travel
 
-<!-- Lore decisions: LR36 -->
-
 Nicholas's reindeer are his traveling companions and part of the village's old travel traditions, and the Barn keeps Nivareth's ways of animal care, restoration and companionship. They help guide his journeys but are not a source of free planar travel: realmwalking still needs a valid destination, a magical connection, enough power and suitable passage architecture. Neither reindeer nor sleigh bypasses the binding. No mount stat blocks, extra companions or travel subsystem.
 
 ## The three legacies
-
-<!-- Lore decisions: LR40 -->
 
 All three endings share the same past and shape different futures.
 

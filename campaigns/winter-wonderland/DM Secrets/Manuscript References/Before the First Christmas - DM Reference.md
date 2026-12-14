@@ -5,8 +5,6 @@ type: manuscript-reference
 ---
 # Before the First Christmas - DM Reference
 
-<!-- Lore decisions: LR37, LR39, LR33, LR06, LR26 -->
-
 Manuscript: [[Before the First Christmas]]
 
 DM-only material separated from the player-discoverable manuscript (owner-approved planning recommendation 2026-12-12). Players who acquire the manuscript get its in-world chapters only. Rewards and research checks are unchanged; current canon is [[Campaign Lore - Canon Reference]].

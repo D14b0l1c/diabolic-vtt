@@ -11,8 +11,6 @@ author: Elarion
 ---
 # The Chronicles of the First Winter
 
-<!-- Lore decisions: LR37 -->
-
 ![[The Chronicles of the First Winter.png|400]]
 
 > Ancient Manuscript 02 of the [[Archives of Eternal Winter]]. Established text.

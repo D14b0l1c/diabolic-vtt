@@ -6,8 +6,6 @@ artwork: approved (full body, close-up portrait, summoning the heroes)
 ---
 # Eldrivar, the First Keeper of Christmas (the Head Elf)
 
-<!-- Lore decisions: LR15, LR16 -->
-
 ![[Head Elf portrait.png|400]] ![[Eldrivar - Token.png|160]]
 
 More art: ![[Head Elf full body.png|200]] ![[Head Elf summoning.png|200]]

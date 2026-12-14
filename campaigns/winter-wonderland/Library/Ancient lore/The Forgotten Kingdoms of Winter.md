@@ -11,8 +11,6 @@ author: Orynthar
 ---
 # The Forgotten Kingdoms of Winter
 
-<!-- Lore decisions: LR37 -->
-
 ![[The Forgotten Kingdoms of Winter.png|400]]
 
 *Archives of Eternal Winter — Ancient Manuscript 07*

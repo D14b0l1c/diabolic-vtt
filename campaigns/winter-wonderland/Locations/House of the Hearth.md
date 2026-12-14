@@ -1,7 +1,5 @@
 # House of the Hearth
 
-<!-- Lore decisions: LR35 -->
-
 ![[House concept.png|400]]
 
 > One of the five pentacle points (approved). Proposed alignment: Fire, [[Lantern of Warmth]], guardian [[Ignarok]]. Full location design not yet written.

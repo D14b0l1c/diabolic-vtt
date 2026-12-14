@@ -11,8 +11,6 @@ author: Eldrivar
 ---
 # The Chronicles of the First Keeper
 
-<!-- Lore decisions: LR37 -->
-
 ![[The Chronicles of the First Keeper.png|400]]
 
 > Ancient Manuscript 05 of the [[Archives of Eternal Winter]]. Established text.

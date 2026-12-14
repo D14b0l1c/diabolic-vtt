@@ -1,7 +1,5 @@
 # Hall of Silent Bells
 
-<!-- Lore decisions: LR35 -->
-
 ![[Bell hall concept.png|400]]
 
 > One of the five pentacle points (approved). Proposed alignment: Air, [[Bell of Joy]], guardian [[Vaeloria]]. Full location design not yet written.

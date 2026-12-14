@@ -5,8 +5,6 @@ type: manuscript-reference
 ---
 # The Forgotten Kingdoms of Winter - DM Reference
 
-<!-- Lore decisions: LR37, LR07, LR08 -->
-
 Manuscript: [[The Forgotten Kingdoms of Winter]]
 
 ## Historical connections

@@ -11,8 +11,6 @@ author: Vaelthorin
 ---
 # The Architects of the Sacred Star
 
-<!-- Lore decisions: LR37 -->
-
 ![[The Architects of the Sacred Star.png|400]]
 
 > Ancient Manuscript 06 of the [[Archives of Eternal Winter]]. Established text.

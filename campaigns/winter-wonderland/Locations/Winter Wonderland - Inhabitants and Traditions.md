@@ -5,8 +5,6 @@ status: established (owner-approved planning recommendation 2026-12-12)
 ---
 # Winter Wonderland - Inhabitants and Traditions
 
-<!-- Lore decisions: LR23–LR24 -->
-
 **DM only.** The village's people as narrative groups. History: [[Campaign Lore - Canon Reference]].
 
 | Community | Responsibility |

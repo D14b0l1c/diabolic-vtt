@@ -5,8 +5,6 @@ type: manuscript-reference
 ---
 # The Architects of the Sacred Star - DM Reference
 
-<!-- Lore decisions: LR37, LR18 -->
-
 Manuscript: [[The Architects of the Sacred Star]]
 
 ## The Pentacle Prison (established)

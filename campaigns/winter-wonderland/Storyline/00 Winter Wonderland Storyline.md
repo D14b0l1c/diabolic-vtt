@@ -1,7 +1,5 @@
 # Winter Wonderland storyline
 
-<!-- Lore decisions: LR03 -->
-
 The eight chapters are the only active structure; the five-act notes are superseded history.
 
 - [Campaign Lore - Canon Reference](Campaign%20Lore%20-%20Canon%20Reference.md)

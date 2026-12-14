@@ -1,7 +1,5 @@
 # The Crown of Eternal Frost (Morvanna's Palace)
 
-<!-- Lore decisions: LR33 -->
-
 > Established location (P07–P09, [[Consistency Audit]]): beneath Winter Wonderland, inside the binding, reached through a concealed underground passage revealed by the five relics' resonance. Encounter: [[Morvanna - Stat Block]].
 
 Chapter V — The Palace of the First Winter

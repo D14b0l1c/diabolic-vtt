@@ -1,7 +1,5 @@
 # The Rite of Five Realms (the Ashen Ritual)
 
-<!-- Lore decisions: LR28 -->
-
 > Established lore (owner-approved planning recommendation 2026-12-12). The playable procedure is [[Final Chapters - DM Procedure]]; canon in [[Campaign Lore - Canon Reference]].
 
 ## The ritual

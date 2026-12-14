@@ -1,7 +1,5 @@
 # Campaign Overview
 
-<!-- Lore decisions: LR01, LR25 -->
-
 > Established title: **Winter Wonderland: A Not So Silent Night** (owner-approved planning recommendation 2026-12-12). "A Not So Silent Christmas" and "The Five Seals of Christmas" are retired working titles. The eight chapters in [[Campaign Chapters]] replace the five acts below, which are kept as history. Canon: [[Campaign Lore - Canon Reference]].
 
 ## Premise and five acts (historical)

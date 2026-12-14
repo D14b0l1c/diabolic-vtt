@@ -11,8 +11,6 @@ author: Nicholas and Morvanna
 ---
 # The Testament of the Five Virtues
 
-<!-- Lore decisions: LR37 -->
-
 ![[The Testament of the Five Virtues.png|400]]
 
 > Ancient Manuscript 04 of the [[Archives of Eternal Winter]]. Established text.

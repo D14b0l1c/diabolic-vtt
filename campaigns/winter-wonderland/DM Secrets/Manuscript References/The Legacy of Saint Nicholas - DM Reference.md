@@ -5,8 +5,6 @@ type: manuscript-reference
 ---
 # The Legacy of Saint Nicholas - DM Reference
 
-<!-- Lore decisions: LR37, LR38, LR10, LR33 -->
-
 Manuscript: [[The Legacy of Saint Nicholas]]
 
 ## Narrative purpose

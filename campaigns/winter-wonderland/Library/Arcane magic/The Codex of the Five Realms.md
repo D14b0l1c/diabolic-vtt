@@ -11,8 +11,6 @@ author: Aethrion
 ---
 # The Codex of the Five Realms
 
-<!-- Lore decisions: LR37 -->
-
 ![[The Codex of the Five Realms.png|400]]
 
 > Ancient Manuscript 01 of the [[Archives of Eternal Winter]]. Established text.

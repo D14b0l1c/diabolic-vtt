@@ -5,8 +5,6 @@ status: established (owner-approved planning recommendation 2026-12-12)
 ---
 # Nicholas, the First Christmas Traveler
 
-<!-- Lore decisions: LR10–LR11, LR11 -->
-
 **DM only.** Nicholas before his corruption and after any successful cleansing. Corrupted, he is [[The Forsaken Claus]] (MON-21); there is no second stat block for him uncorrupted. History: [[Campaign Lore - Canon Reference]].
 
 ![[Nicholas Restored - Token.png|160]] Restored token (Chapter VIII, cleanse ending).

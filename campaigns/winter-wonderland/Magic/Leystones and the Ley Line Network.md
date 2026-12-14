@@ -1,7 +1,5 @@
 # Leystones and the Ley Line Network
 
-<!-- Lore decisions: LR18, LR21 -->
-
 > Established lore and infrastructure (MG01, owner-approved planning recommendation 2026-12-12): the five elemental Leystones and the roads that carry their currents. Playable rules, Foundation Blessings and the tracker: [[Leyline Restoration]]. [[Vaelthorin]] as the First Architect is established; the guardian-fall passage below is clarified in [[Campaign Lore - Canon Reference#Guardians and the foundations]].
 
 Chapter I — The Convergence of the Five

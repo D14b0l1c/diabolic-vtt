@@ -5,8 +5,6 @@ type: manuscript-reference
 ---
 # The Testament of the Five Virtues - DM Reference
 
-<!-- Lore decisions: LR37, LR39 -->
-
 Manuscript: [[The Testament of the Five Virtues]]
 
 DM-only material separated from the player-discoverable manuscript (owner-approved planning recommendation 2026-12-12). Players who acquire the manuscript get its in-world chapters only. Rewards and research checks are unchanged; current canon is [[Campaign Lore - Canon Reference]].

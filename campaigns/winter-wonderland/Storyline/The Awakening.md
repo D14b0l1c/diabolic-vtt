@@ -1,7 +1,5 @@
 # The Awakening — The Final Summoning
 
-<!-- Lore decisions: LR20, LR28 -->
-
 ![[The Awakening.png|500]]
 
 > DM only. Established narrative (owner-approved planning recommendation 2026-12-12); combat is MON-21 ([[The Forsaken Claus - Stat Block]]) and the sequence is run from [[Final Chapters - DM Procedure]].

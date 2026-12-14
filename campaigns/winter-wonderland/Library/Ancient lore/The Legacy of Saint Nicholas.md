@@ -11,8 +11,6 @@ author: Eldrivar
 ---
 # The Legacy of Saint Nicholas
 
-<!-- Lore decisions: LR37 -->
-
 ![[The Legacy of Saint Nicholas.png|400]]
 
 *Archives of Eternal Winter — Ancient Manuscript 08*
