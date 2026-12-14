@@ -12,6 +12,10 @@ visibility: dm-only
 
 Christmas here is a fictional magical tradition shared across many realms; heroes need not come from any particular world, religion or culture. Canon: [[Campaign Lore - Canon Reference]].
 
+## Start a session
+
+[Run Winter Wonderland at the table](Storyline/Run%20Winter%20Wonderland%20at%20the%20Table.md) for the Session Zero checklist, chapter-by-chapter route, district encounters, and a paper campaign record. Begin with that guide when preparing to play.
+
 ## Premise
 
 Christmas is approaching, but Santa Claus has mysteriously vanished. The inhabitants of the North Pole believe he has been kidnapped, unaware that a powerful witch has cursed him and banished him to an unknown realm.

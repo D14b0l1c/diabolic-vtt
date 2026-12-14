@@ -19,7 +19,7 @@ Explore, investigate, cooperate and discover what has happened. This adventure r
 
 ## 02 — What You Need to Play
 
-Bring an approved character sheet, a token, dice or the tabletop dice roller, and a way to record inventory and discoveries. Use the 2014 D&D rules and the campaign rulings your DM explains. A licensed or authorized rules reference is useful but you do not need to memorize a rulebook. Ask questions whenever a rule is unclear.
+For in-person play, bring an approved character sheet, dice, a pencil and paper for inventory and discoveries. If your DM uses a grid, a token, miniature or counter can mark your position. Use the 2014 D&D rules and the campaign rulings your DM explains. A licensed or authorized rules reference is useful but you do not need to memorize a rulebook. Ask questions whenever a rule is unclear.
 
 ## 03 — Creating Your Character
 
@@ -77,9 +77,9 @@ At zero HP, ordinary 2014 death saves apply unless your DM has explained an appr
 
 Use normal short and long rests as circumstances permit and your DM confirms. Track Hit Dice, spell slots and feature recovery. A returned-to-life character retains their own learned knowledge; a replacement character does not inherit another character's learning. Ask the DM about recovery and replacement options if needed.
 
-## 11 — Using Diabolic VTT
+## 11 — Playing online with Diabolic VTT
 
-Join as directed by your DM, select your character and verify the sheet and token. Use the map to view your current surroundings, move when permitted, and use the dice controls for requested rolls. Follow initiative and record actions, HP, conditions, inventory and resources. Keep an individual record of manuscript stages and learned abilities; use the separate record supplied by the DM if the tabletop does not track them. Report a duplicate roll, incorrect statistic or unexpected movement rather than attempting to correct shared state yourself. Some campaign mechanics are tracked manually.
+If your DM runs the session in Diabolic VTT, join as directed, select your character and verify the sheet and token. Use the map to view your current surroundings, move when permitted, and use the dice controls for requested rolls. Follow initiative and record actions, HP, conditions, inventory and resources. Keep an individual record of manuscript stages and learned abilities; use the separate record supplied by the DM if the tabletop does not track them. Report a duplicate roll, incorrect statistic or unexpected movement rather than attempting to correct shared state yourself. Keep those same records on paper when playing in person.
 
 ## 12 — Teamwork and Table Expectations
 
