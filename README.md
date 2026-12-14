@@ -1,82 +1,118 @@
 # Diabolic VTT
 
-![Diabolic VTT: Your World. Your Rules. Your Table.](assets/diabolic-vtt-cover.webp)
+![Diabolic VTT — Your World. Your Rules. Your Table.](assets/diabolic-vtt-cover.webp)
 
-**Play Dungeons & Dragons with your friends, at home or online.**
+<p align="center"><strong>Free to use · D&D 5E (2014) · Self-hosted · Offline or online</strong></p>
 
-Diabolic VTT is a virtual tabletop: a game board on your screen. Move your hero, explore maps, roll dice and fight monsters. The Dungeon Master (DM) tells the story and runs the game.
+## Your next adventure starts here
 
-Run a ready-made adventure or build your own. Only the person hosting the game needs to install anything.
+Play Dungeons & Dragons with your friends on a computer, tablet or phone. Explore magical worlds, roll dice, fight monsters and create your own adventures.
 
-## Start here
+Diabolic VTT is a virtual tabletop — a game board on your screen. The Dungeon Master (DM) tells the story and runs the game. No subscription is required, and players don't need to install anything.
 
-| I want to… | Where to go |
-| --- | --- |
-| Join my friends' game | [Join as a player](#join-as-a-player) |
-| Run a game | [Start a game](#start-a-game) |
-| Pick an adventure | [Campaigns](#campaigns) |
-| Make my own adventure | [Create a campaign](#create-a-campaign) |
+| 🎲 I'm a player | 📖 I'm a Dungeon Master |
+| :--- | :--- |
+| Create a hero and join your friends. | Start a game and lead an adventure. |
+| [Join a game](#join-as-a-player) | [Start a game](#start-a-game) |
 
-## Join as a player
+## What can I do?
+
+| Play with friends | Build your world |
+| :--- | :--- |
+| 🗺️ Explore maps and hidden rooms | 🖼️ Upload your own maps |
+| 🎲 Roll dice and battle monsters | 🧙 Create characters and tokens |
+| ❤️ Track your hero's health | 🕯️ Add lights, walls and hidden areas |
+| 🏠 Play at home or with distant friends | 📖 Run ready-made or custom adventures |
+
+## Getting started
+
+### Join as a player
 
 1. Ask your DM for the game link and join code (if needed).
-2. Open the link on your computer, tablet or phone.
-3. Enter your name and choose **Join as Player**.
-4. Pick or create your hero. Follow your DM's story!
+2. Open the link in your browser.
+3. Enter your name and select **Join as Player**.
+4. Pick or create your hero and start playing!
 
-No download needed. You can move your hero, roll dice and check your health right on the screen.
+### Start a game
 
-## Start a game
+Only the host needs to install anything. Ask an adult for help if needed.
 
-Only the host needs to do this. Ask an adult for help installing software if needed.
+**Step 1 — Install Docker**
 
-1. Install and open [Docker](https://www.docker.com/get-started/).
-2. [Download Diabolic VTT](https://github.com/D14b0l1c/diabolic-vtt/archive/refs/heads/main.zip) and unzip the folder.
-3. Open a terminal in the unzipped folder (the one with `docker-compose.yml`). [Show me how](docs/getting-started.md#step-3-open-a-terminal-in-the-project-folder).
-4. Copy this command, paste it into the terminal and press Enter:
+[Download Docker](https://www.docker.com/get-started/), install it and open it. Linux users can follow the [Linux setup guide](docs/getting-started.md#linux).
 
-   ```sh
-   docker compose --profile halloween up -d --build
-   ```
+**Step 2 — Download Diabolic VTT**
 
-5. Open [http://localhost:30001](http://localhost:30001), choose **Join as DM**, then **Start** and pick a campaign.
-6. Share your computer's game address and the game's join code with your friends. [Find your game address](docs/getting-started.md#step-4-start-the-game).
+[Download Diabolic VTT (ZIP)](https://github.com/D14b0l1c/diabolic-vtt/archive/refs/heads/main.zip) and unzip the folder.
 
-[Full setup guide for Windows, Mac and Linux](docs/getting-started.md) · [Play with friends far away](docs/networking.md)
+**Step 3 — Start the game**
 
-Keep your game on a trusted private network. For games others can reach, read [protected mode](docs/security-model.md) first. The first installation needs internet; local play can work offline afterward.
+[Open a terminal in the downloaded folder](docs/getting-started.md#step-3-open-a-terminal-in-the-project-folder) (the folder containing `docker-compose.yml`). Copy this command, paste it into the terminal and press Enter.
 
-## Campaigns
+```sh
+docker compose --profile halloween up -d --build
+```
 
-| Adventure | Status |
-| --- | --- |
-| [🎃 Halloween Haunted Mansion](campaigns/halloween-haunted-mansion/README.md) — Explore 20 spooky lairs and find a way out. | Playable preview · D&D 5e (2014) |
-| [🎄 Winter Wonderland: A Not So Silent Night](campaigns/winter-wonderland/) — Help save Christmas. | In development · Not yet playable |
+**Step 4 — Open Diabolic VTT**
 
-Players: read the [Halloween Player's Guide](campaigns/halloween-haunted-mansion/Player%20Guide/Player%27s%20Guide.md) or [Winter Wonderland Player's Guide (draft)](campaigns/winter-wonderland/Player%20Guide/Player%20Guide.md). Avoid DM-only files to keep the surprises!
+Open [http://localhost:30001](http://localhost:30001) on the host computer. Choose **Join as DM**, then **Start** and pick an adventure.
 
-## Create a campaign
+**Step 5 — Invite your friends**
 
-In the DM dashboard, choose **Create**. Upload a map, make characters and tokens, and build your adventure. Choose **Save to library** to keep it for later.
+Share your computer's game address and the game's join code. [Find your game address](docs/getting-started.md#step-4-start-the-game) or [connect friends who live far away](docs/networking.md).
 
-- [DM dashboard guide](docs/dm-dashboard.md)
-- [Map Builder guide](docs/map-builder-guide.md)
-- [Build and share your own campaign](docs/campaign-authoring.md)
+[Full setup guide for Windows, Mac and Linux](docs/getting-started.md)
+
+> Keep your game on a trusted private network. Read the [protected mode guide](docs/security-model.md) before allowing others to reach it. Internet is needed for the first Docker setup; local play can work offline afterward.
+
+## Choose your adventure
+
+### 🎃 Halloween Haunted Mansion
+
+<img src="campaigns/halloween-haunted-mansion/Handouts/Mansion%20Cover.webp" alt="Halloween Haunted Mansion campaign artwork" width="480">
+
+**Playable preview · D&D 5E (2014) · Starting levels 1–4**
+
+Enter a mysterious mansion filled with monsters, magical candy, hidden secrets and 20 spooky lairs. Can you escape before dawn?
+
+[Explore campaign](campaigns/halloween-haunted-mansion/README.md) · [Player's Guide](campaigns/halloween-haunted-mansion/Player%20Guide/Player%27s%20Guide.md) · [DM Guide (spoilers)](campaigns/halloween-haunted-mansion/DM%20Secrets/Dungeon%20Master%27s%20Guide.md)
+
+### 🎄 Winter Wonderland: A Not So Silent Night
+
+<img src="campaigns/winter-wonderland/Artwork/Village%20overview%20alternate.png" alt="Winter Wonderland village artwork" width="480">
+
+**In development · Not yet playable in the VTT**
+
+Santa is missing, the village is losing its magic, and Christmas needs saving. Discover an adventure filled with mystery and wonder.
+
+[Explore campaign (DM spoilers)](campaigns/winter-wonderland/) · [Player's Guide (draft)](campaigns/winter-wonderland/Player%20Guide/Player%20Guide.md)
+
+## Create your own adventure
+
+Have a story of your own? Choose **Create** in the DM dashboard. Upload maps, build rooms, make characters and monsters, and choose **Save to library** to keep your adventure.
+
+[DM dashboard](docs/dm-dashboard.md) · [Map Builder](docs/map-builder-guide.md) · [Campaign authoring and sharing](docs/campaign-authoring.md)
 
 The full Campaign Creator and some map tools are still in development.
 
 ## Need help?
 
 | Guide | What it covers |
-| --- | --- |
-| [Getting started](docs/getting-started.md) | Install, update, stop or troubleshoot the game |
-| [DM and player reference](docs/tabletop-reference.md) | Gameplay tools, rules, campaigns and optional extras |
+| :--- | :--- |
+| [Getting started](docs/getting-started.md) | Install, update, stop or fix the game |
+| [Player's Guide](campaigns/halloween-haunted-mansion/Player%20Guide/Player%27s%20Guide.md) | Learn to play the Halloween adventure |
+| [Dungeon Master's Guide (spoilers)](campaigns/halloween-haunted-mansion/DM%20Secrets/Dungeon%20Master%27s%20Guide.md) | Run the Halloween adventure |
+| [Map Builder](docs/map-builder-guide.md) | Build maps and rooms |
+| [Networking](docs/networking.md) | Connect with friends |
+| [Tabletop reference](docs/tabletop-reference.md) | All gameplay tools and technical guides |
 | [Obsidian vault](00%20Diabolic%20VTT%20Home.md) | Read and prepare adventures |
-| [Roadmap](docs/roadmap.md) | What's ready and what's coming |
-| [Contributing](CONTRIBUTING.md) | Help build Diabolic VTT |
+| [Contributing](CONTRIBUTING.md) | Help improve Diabolic VTT |
+| [Roadmap](docs/roadmap.md) | See what's coming next |
 
-**Status:** Playable preview. See the [changelog](CHANGELOG.md) and [releases](https://github.com/D14b0l1c/diabolic-vtt/tags).
+**Status:** Playable preview. [Releases](https://github.com/D14b0l1c/diabolic-vtt/tags) · [Changelog](CHANGELOG.md)
 
-## License
+## Free and open source
 
-Software: [MIT](LICENSE). Original campaign writing, maps and art: [CC BY-NC 4.0](LICENSE-CONTENT). D&D SRD 5.1 material: [CC BY 4.0](LICENSE-SRD.md). Rulebook PDFs are not included. Not affiliated with or endorsed by Wizards of the Coast.
+Software: [MIT](LICENSE). Original campaign writing, maps and art: [CC BY-NC 4.0](LICENSE-CONTENT) (noncommercial). D&D SRD 5.1 material: [CC BY 4.0](LICENSE-SRD.md). Rulebook PDFs are not included. Not affiliated with or endorsed by Wizards of the Coast.
+
+*Built for adventurers, storytellers and world builders.*
