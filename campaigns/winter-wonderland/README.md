@@ -14,6 +14,8 @@ Santa is missing, and the village is losing its magic. Investigate what happened
 
 Open the campaign folder or repository root in Obsidian and start at Campaign Home. Keep restricted manuscripts and DM notes for your own preparation. Follow the [development tracker](Planning/Development%20Tracker.md) for progress.
 
+[Winter Wonderland Room & Event Data (DM spoilers)](content/README.md)
+
 ## Licenses
 
 Original campaign material follows the [content license](https://github.com/D14b0l1c/diabolic-vtt/blob/main/LICENSE-CONTENT). D&D SRD 5.1 material follows the [SRD license](https://github.com/D14b0l1c/diabolic-vtt/blob/main/LICENSE-SRD.md).

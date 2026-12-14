@@ -7,7 +7,7 @@ status: established (owner-approved 2026-12-10)
 threat: high
 element: spirit
 ---
-# Restricted Archives (LIB-08)
+# Restricted Archives
 
 Part of [[Archives of Eternal Winter]]; historical alias the Forbidden Archives. Threat: High. Purpose: restricted research, advanced knowledge progression and persistent enchantments. Encounter: [[Fallen Star Sentinel]]s and [[Wraith of Despair|Wraiths of Despair]]. Holds the five Legendary manuscripts.
 

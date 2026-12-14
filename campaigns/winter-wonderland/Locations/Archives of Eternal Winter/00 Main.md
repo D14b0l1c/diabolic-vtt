@@ -36,15 +36,15 @@ type: location-dashboard
 [[Leyline Restoration|Leyline restoration]] · [[Rest, Death and Defeat|Rest and defeat rules]]
 
 ## Library room dashboards
-- [LIB-01 Entrance Courtyard](Rooms/01%20Entrance%20Courtyard/00%20Main.md)
-- [LIB-02 Grand Reception](Rooms/02%20Grand%20Reception/00%20Main.md)
-- [LIB-03 Hall of Chronicles](Rooms/03%20Hall%20of%20Chronicles/00%20Main.md)
-- [LIB-04 Arcane Athenaeum](Rooms/04%20Arcane%20Athenaeum/00%20Main.md)
-- [LIB-05 Bestiary Chambers](Rooms/05%20Bestiary%20Chambers/00%20Main.md)
-- [LIB-06 Hall of Sacred Relics](Rooms/06%20Hall%20of%20Sacred%20Relics/00%20Main.md)
-- [LIB-07 Eldrivar's Study](Rooms/07%20Eldrivar's%20Study/00%20Main.md)
-- [LIB-08 Restricted Archives](Rooms/08%20Restricted%20Archives/00%20Main.md)
-- [LIB-09 Celestial Vault](Rooms/09%20Celestial%20Vault/00%20Main.md)
+- [Entrance Courtyard](Rooms/01%20Entrance%20Courtyard/00%20Main.md)
+- [Grand Reception](Rooms/02%20Grand%20Reception/00%20Main.md)
+- [Hall of Chronicles](Rooms/03%20Hall%20of%20Chronicles/00%20Main.md)
+- [Arcane Athenaeum](Rooms/04%20Arcane%20Athenaeum/00%20Main.md)
+- [Bestiary Chambers](Rooms/05%20Bestiary%20Chambers/00%20Main.md)
+- [Hall of Sacred Relics](Rooms/06%20Hall%20of%20Sacred%20Relics/00%20Main.md)
+- [Eldrivar's Study](Rooms/07%20Eldrivar's%20Study/00%20Main.md)
+- [Restricted Archives](Rooms/08%20Restricted%20Archives/00%20Main.md)
+- [Celestial Vault](Rooms/09%20Celestial%20Vault/00%20Main.md)
 
 [[Library Master Floor Plan|Library master floor plan]] · [[Library Catalog|Library catalog]] · [[Library Discovery Roll|Discovery rolls]] · [[Research Mechanics|Research mechanics]]
 

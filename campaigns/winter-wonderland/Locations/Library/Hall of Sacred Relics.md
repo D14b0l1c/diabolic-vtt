@@ -7,7 +7,7 @@ status: established (owner-approved 2026-12-10)
 threat: high
 element: spirit
 ---
-# Hall of Sacred Relics (LIB-06)
+# Hall of Sacred Relics
 
 Part of [[Archives of Eternal Winter]]. Threat: High. Purpose: relic history, activation instruction and virtue-based learning. **Knowledge only:** each physical relic is recovered from its guardian, never here. Encounter: [[Fallen Star Sentinel]]s with [[Wraith of Despair]] and [[Hollow Spirit]] support.
 

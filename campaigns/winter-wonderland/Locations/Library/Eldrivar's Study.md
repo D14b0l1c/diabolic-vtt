@@ -7,7 +7,7 @@ status: established (owner-approved 2026-12-10)
 threat: low
 element: spirit
 ---
-# Eldrivar's Study (LIB-07)
+# Eldrivar's Study
 
 Part of [[Archives of Eternal Winter]] (the "Head Elf's Study" in older notes). Threat: Low; the Library's safest research base. Purpose: instruction, manuscript advancement, historical investigation and preparation. NPC: [[Eldrivar]], the First Keeper of Christmas. No standing encounter.
 

@@ -5,7 +5,7 @@ parent: archives-of-eternal-winter
 visibility: dm-only
 status: established (owner-approved 2026-12-10)
 ---
-# Library Master Floor Plan (LIB-MASTER)
+# Library Master Floor Plan
 
 How the nine rooms of the [[Archives of Eternal Winter]] connect. Each room note stays authoritative for its furniture, terrain, creatures, manuscripts and interactions; this note governs connectivity and navigation only. Decisions L78–L91.
 
@@ -15,17 +15,17 @@ How the nine rooms of the [[Archives of Eternal Winter]] connect. Each room note
 
 Every room keeps its own grid (column 1, row 1 at its northwest corner) with no rotation or mirroring. **Global X = local X + X offset; global Y = local Y + Y offset.**
 
-| ID | Room | Local grid | Offset | Global X | Global Y |
-|---|---|---|---|---|---|
-| LIB-01 | [[Entrance Courtyard]] | 16 × 14 | (40,77) | 41–56 | 78–91 |
-| LIB-02 | [[Grand Reception]] | 18 × 14 | (39,59) | 40–57 | 60–73 |
-| LIB-03 | [[Hall of Chronicles]] | 20 × 18 | (7,39) | 8–27 | 40–57 |
-| LIB-04 | [[Arcane Athenaeum]] | 24 × 18 | (61,55) | 62–85 | 56–73 |
-| LIB-05 | [[Bestiary Chambers]] | 22 × 20 | (27,11) | 28–49 | 12–31 |
-| LIB-06 | [[Hall of Sacred Relics]] | 26 × 22 | (53,9) | 54–79 | 10–31 |
-| LIB-07 | [[Eldrivar's Study]] | 14 × 12 | (83,19) | 84–97 | 20–31 |
-| LIB-08 | [[Restricted Archives]] | 24 × 20 | (101,11) | 102–125 | 12–31 |
-| LIB-09 | [[Celestial Vault]] | 24 × 24 | (129,7) | 130–153 | 8–31 |
+| Room | Local grid | Offset | Global X | Global Y |
+|---|---|---|---|---|
+| [[Entrance Courtyard]] | 16 × 14 | (40,77) | 41–56 | 78–91 |
+| [[Grand Reception]] | 18 × 14 | (39,59) | 40–57 | 60–73 |
+| [[Hall of Chronicles]] | 20 × 18 | (7,39) | 8–27 | 40–57 |
+| [[Arcane Athenaeum]] | 24 × 18 | (61,55) | 62–85 | 56–73 |
+| [[Bestiary Chambers]] | 22 × 20 | (27,11) | 28–49 | 12–31 |
+| [[Hall of Sacred Relics]] | 26 × 22 | (53,9) | 54–79 | 10–31 |
+| [[Eldrivar's Study]] | 14 × 12 | (83,19) | 84–97 | 20–31 |
+| [[Restricted Archives]] | 24 × 20 | (101,11) | 102–125 | 12–31 |
+| [[Celestial Vault]] | 24 × 24 | (129,7) | 130–153 | 8–31 |
 
 Sectors: southern public (Courtyard, Reception); historical and arcane wings (Chronicles, Athenaeum); northern instruction (Bestiary, Relics, Study); eastern protected (Restricted Archives, Vault). The main corridor links them without passing through any room's encounter area, and reaching the Vault never requires entering the Restricted Archives.
 

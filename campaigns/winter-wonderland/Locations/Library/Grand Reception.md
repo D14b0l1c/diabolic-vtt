@@ -7,7 +7,7 @@ status: established (owner-approved 2026-12-10)
 threat: low
 element: spirit
 ---
-# Grand Reception (LIB-02)
+# Grand Reception
 
 Part of [[Archives of Eternal Winter]]. Threat: Low. Purpose: orientation, catalog access and the party's main research base. No standing encounter; a [[Hollow Spirit]] only if a Library of Whispers event calls one.
 

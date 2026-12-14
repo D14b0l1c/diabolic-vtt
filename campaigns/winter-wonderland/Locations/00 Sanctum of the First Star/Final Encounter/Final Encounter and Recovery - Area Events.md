@@ -15,37 +15,46 @@ The Sanctum stays the same room the campaign began in, not a new dungeon; its lo
 
 | Functional zone | Events |
 |---|---|
-| Five ceremonial points | 01, 02, 04, 07, 08 |
-| Outer ash circle | 01, 02, 05 |
-| Central manifestation area | 02, 03, 05 |
-| Connected Fire controls | 04 |
-| Central ritual control | 05, 09 |
-| Ash-circle release control | 05 |
-| Elemental network inscriptions | 06, 07, 08 |
-| Protective-circle controls | 09 |
-| Relic custody and ritual architecture | 10 |
-| Village recovery | 09, 10, then AE-01-11 and AE-01-12 |
-| Return ceremony | 10, then AE-02-14 |
+| Five ceremonial points | The Rite of Five Realms, The Awakening, Restore the Five Virtues, Silence the Corrupted Resonance, Rebalance the Five Forces |
+| Outer ash circle | The Rite of Five Realms, The Awakening, The Fate of Saint Nicholas |
+| Central manifestation area | The Awakening, The Forsaken Claus, The Fate of Saint Nicholas |
+| Connected Fire controls | Restore the Five Virtues |
+| Central ritual control | The Fate of Saint Nicholas, Restore the Protective Circle |
+| Ash-circle release control | The Fate of Saint Nicholas |
+| Elemental network inscriptions | The Connections Beneath the Star, Silence the Corrupted Resonance, Rebalance the Five Forces |
+| Protective-circle controls | Restore the Protective Circle |
+| Relic custody and ritual architecture | The Future of Christmas |
+| Village recovery | Restore the Protective Circle, The Future of Christmas, then **The Circle Remembers** and **A Wonderland Remembered** |
+| Return ceremony | The Future of Christmas, then **Farewell to the First Keeper** |
 
 All three endings lead to the same binding restoration, and containment may still become redemption before the final disposition.
 
-### AE-09-01 The Rite of Five Realms
+### The Rite of Five Realms
+
+<!-- Event ID: AE-09-01 -->
+
 *Retrieval ritual · Chapter VI · Once · Required*
-**Trigger:** AE-02-11 and AE-02-12 are done: Morvanna resolved, all five relics and her ashes present, and the party explicitly authorizes the Rite.
+**Trigger:** **Ashes of the First Winter** and **The Last Moment of Preparation** are done: Morvanna resolved, all five relics and her ashes present, and the party explicitly authorizes the Rite.
 **Read-aloud:** Eldrivar stands by the ancient inscriptions as the five relics light their ceremonial points. Golden light runs along the pentacle toward its center, and Morvanna's ashes begin to rise from the circle around it.
 **Play:** place the components on the village pentacle's orientation: Star of Hope at Spirit, Bell of Joy at Air, Lantern of Warmth at Fire, Gift of Generosity at Earth, Heart of Love at Water, the ashes in the outer circle, Nicholas's manifestation at the center. Eldrivar interprets and directs; the heroes place, prepare the ash circle and authorize. The relics give the power, the ashes the link to the original banishment, the Sanctum channels it. Ten minutes of ceremony after correct placement and authorization; no check: correct assembly guarantees retrieval, Eldrivar corrects misplacements, and missing components simply prevent activation with nothing spent. See [[The Rite of Five Realms]].
-**Reward:** Nicholas is retrieved through the inward gateway; his original banishment ends. **Record:** RITUAL_READY, RITE_ACTIVATED, placement, the ashes absorbed into the network. **Limits:** no spellcaster or mastery needed; no charges, slots, Hit Dice, gear or knowledge spent; ordinary durations and concentration keep running; components can be taken back before final activation; interrupting the invocation returns the Rite to Prepared; final activation leads to AE-09-02; neither the curse nor the binding is removed.
+**Reward:** Nicholas is retrieved through the inward gateway; his original banishment ends. **Record:** RITUAL_READY, RITE_ACTIVATED, placement, the ashes absorbed into the network. **Limits:** no spellcaster or mastery needed; no charges, slots, Hit Dice, gear or knowledge spent; ordinary durations and concentration keep running; components can be taken back before final activation; interrupting the invocation returns the Rite to Prepared; final activation leads to **The Awakening**; neither the curse nor the binding is removed.
 
-### AE-09-02 The Awakening
+### The Awakening
+
+<!-- Event ID: AE-09-02 -->
+
 *Narrative transformation · Chapter VI · Once · Required*
 **Trigger:** final activation of the Rite.
 **Read-aloud:** use [[The Awakening]] exactly as written: the relics rise in golden light and Eldrivar weeps with relief that Santa is coming home; the light turns crimson, the chamber shakes, frost spreads and the bells distort; a massive figure steps from the portal, the relics fly to him and change, chains wrap his arms and his eyes ignite; Eldrivar stumbles back, horrified at what they have done, and Santa raises his head to tell them they have all been very naughty.
 **Play:** the five relic objects transform: Star of Hope to Star of Despair (Spirit), Bell of Joy to Bell of Sorrow (Air), Lantern of Warmth to Lantern of Wrath (Fire), Gift of Generosity to Chains of Greed (Earth), Heart of Love to Heart of Hatred (Water); see [[Corrupted Weapons]] and [[The Five Corrupted Weapons]]. Each keeps its own identity and charge record; the heroes lose access to the relics but keep all earned knowledge. Nicholas stands at the center with all five weapons empowered, and the corrupted connections become visible. Confirm real hero and NPC positions, lock scaling and roll initiative.
 **Record:** SANTA_MANIFESTED, RELICS_CORRUPTED, FINAL_ENCOUNTER_ACTIVE. **Limits:** the Rite succeeded; no failed roll caused this; no damage, Chain Strike, signature, surprise round or extra hero action before initiative; no loss of manuscript stages, mastery, feats, proficiencies or ability increases; no moving heroes into set dangerous positions; no weapon handouts before this moment. **VTT:** transform the existing relic records rather than creating new items.
 
-### AE-09-03 The Forsaken Claus
+### The Forsaken Claus
+
+<!-- Event ID: AE-09-03 -->
+
 *Final boss encounter · Chapter VII · Once · Required*
-**Trigger:** AE-09-02 ends and initiative begins.
+**Trigger:** **The Awakening** ends and initiative begins.
 **Read-aloud:** The chains around Nicholas tighten. Five corrupted streams of elemental power reach from his weapons to the points of the pentacle. The relics you spent your journey recovering now answer to the figure before you, yet their original markings still show through the corruption.
 **Play:** MON-21 unchanged; no other hostile creatures. Scaling (L = highest hero level, locked at initiative; Eldrivar, Solstice, familiars and summons don't count): hit points 55 + 12L / 65 + 14L / 75 + 16L for 3 / 4 / 5 heroes, AC 15 + ⌊L/5⌋, attack +PB + 4 + ⌊L/8⌋, signature DC 11 + PB + ⌊L/8⌋, environmental DC 12, speed 30 feet (35 while Air is empowered), darkvision 60 feet, Constitution +2. Chain Strike (magical bludgeoning, 10-foot reach): empowered 1d8+4 / 1d8+5 / 2d6+7 / 2d8+10, with Earth neutralized 1d8+2 / 1d8+2 / 2d6+2 / 2d8+2, at 1 / 2 / 2 / 3 attacks for levels 1–4 / 5–10 / 11–16 / 17–20; from level 5, while Fire is empowered, his first Chain Strike hit on each of his turns adds 2 fire. Frost Grasp: one ranged magical attack at 60 feet, 1d6 / 1d8 / 2d6 / 2d8 cold, only while the Heart of Hatred is empowered. Neither Frost Grasp nor signatures replace attacks in Multiattack.
 **Opening state:** locked starting maximum, full hit points, Phase I, 5/5 weapons empowered, 0/5 purified, 0/5 suppressions used, 0/2 redemption contributions, no signatures spent, binding active, hostility active.
@@ -54,7 +63,10 @@ All three endings lead to the same binding restoration, and containment may stil
 **Eldrivar and Solstice ([[Eldrivar Assistance and Trust]]):** his explanations of the connections, counters and purification cost no hero action. Finale assistance uses, locked when Santa appears: 1 at Estranged, Wary or Neutral, 2 at Trusted, 3 at Devoted. He acts on initiative 10 (losing ties) with up to 15 feet of movement, at most one approved intervention per round and one reaction between support turns, and makes death saves on 10 at 0 hit points; Keeper's Guidance, Protection and Reassurance keep their E-series rules. Solstice is a Tiny celestial owl (AC 11, 1 hit point) with no attacks, Help, initiative or charges, vanishing at 0. Neither purifies a point or completes redemption for the heroes.
 **Record:** scale, hit points, phase, weapon states, passives, signatures, legendary resources, NPC support, temporary effects, and at each point whether each hero has used their once-per-point manuscript advantage (M897, owner-approved planning recommendation 2026-12-12). **Limits:** no reinforcements, autonomous weapon turns, spell list, lair actions, hero relic activations in the fight or summoning by Eldrivar.
 
-### AE-09-04 Restore the Five Virtues
+### Restore the Five Virtues
+
+<!-- Event ID: AE-09-04 -->
+
 *Countermeasures and purification · Pentacle of Corruption · Conditional, repeatable*
 **Trigger:** heroes study a weapon connection, answer a signature or use a pentacle control in the fight.
 **Read-aloud:** Under the corrupted inscriptions the old symbols of Hope, Joy, Warmth, Generosity and Love still show. The connections have been turned inside out, but their purpose has not been destroyed.
@@ -107,7 +119,10 @@ Each purification cancels that weapon's pending and ongoing effects, removes its
 **Spell notes:** Hold Person and Charm Person work (humanoid; Legendary Resistance applies; charm lifts neither curse nor hostility toward others); Protection from Evil and Good gives nothing special; Turn Undead doesn't apply; Counterspell can't stop his signatures; Dispel Magic within 5 feet of a point can perform its ordinary suppression with the same limits (tell the player suppression is already free first); Remove Curse within 5 feet of an unpurified point purifies it with no check at normal cost; Freedom of Movement covers eligible Chains restraint and Frozen Heart slowing; teleporting within the village works, outward teleporting stays blocked until the binding is released. No spell alone completes redemption or the whole restoration.
 **Limits:** no permanent sacrifice, destroyed weapons, duplicate relics, charge restoration or use of a purified relic in the fight. Implements P13–P14.
 
-### AE-09-05 The Fate of Saint Nicholas
+### The Fate of Saint Nicholas
+
+<!-- Event ID: AE-09-05 -->
+
 *Encounter resolution · Chapter VII · Conditional · Required*
 **Trigger:** a valid lethal defeat, nonlethal defeat, environmental containment or fifth purification.
 **Play:** decide by the real encounter state; never force a preferred ending.
@@ -129,44 +144,59 @@ Purification can never accidentally kill him. **Reward:** final encounter advanc
 **Retreat:** the party may retreat; he stays in the Sanctum and never pursues into the districts. Locked level and party size, hit points, phase, purified and Prepared points, secured relics, spent signatures, used suppressions, removed defenses, spent Legendary Resistance, reduced legendary capacity, redemption progress and completed containment all persist. Fear, incapacitation, restraint, slowing, pending Black Hearth and Fivefold, active suppression, confiscation and other MON-21 temporary effects end; merely suppressed weapons return to empowered unless he is contained or otherwise resolved. Nothing is restored (hit points, signatures, suppressions, Eldrivar's spent uses); a suspended Nicholas stays suspended. Rest, death, replacement and total party defeat follow [[Rest, Death and Defeat]].
 
 ### Restoration of the Sacred Star (P15)
-AE-09-06 to 09 are the five-stage binding restoration. They begin only once Nicholas is killed, cleansed or validly contained (suspended redemption must be finished first), with no further required combat.
+The following events cover the five-stage binding restoration. They begin only once Nicholas is killed, cleansed or validly contained (suspended redemption must be finished first), with no further required combat.
 
-### AE-09-06 The Connections Beneath the Star
+### The Connections Beneath the Star
+
+<!-- Event ID: AE-09-06 -->
+
 *Binding restoration, Stage I · Chapter VIII · Once · Required*
 **Trigger:** Nicholas is no longer fighting and the party turns to the binding.
 **Read-aloud:** The lines of the sacred star light beneath the chamber, each reaching toward one of Winter Wonderland's landmarks. Eldrivar studies the original inscriptions as they surface under the corrupted pattern, saying the circle was never made to imprison them; someone changed what it was meant to protect.
 **Play:** identify the five connections (Spirit, Archives of Eternal Winter; Air, Hall of Silent Bells; Fire, House of the Hearth; Earth, Grand Workshop; Water, Starlit Reindeer Barn), joined through the Sanctum's Inner Star and Outer Circle. DC 12 Intelligence (Arcana, Investigation or History), with manuscript benefits; on a failure Eldrivar explains, no further roll. This is when the whole truth of the binding comes out: Morvanna turned the protective network into a one-way prison.
 **Record:** CONNECTIONS_IDENTIFIED. **Limits:** no purification, stabilization, release or outward travel yet.
 
-### AE-09-07 Silence the Corrupted Resonance
+### Silence the Corrupted Resonance
+
+<!-- Event ID: AE-09-07 -->
+
 *Binding restoration, Stage II · Chapter VIII · Conditional · Required*
 **Trigger:** Stage I is complete.
 **Read-aloud:** The five connections answer the restored inscriptions. Where corruption remains, their light breaks into unstable crimson currents; the old network can't find its balance while those hostile links stay active.
-**Play:** neutralize each remaining corrupted connection by ending: after a kill, purify the Dormant-corrupted weapons by their pentacle procedure; after a cleanse, already done; after containment, purify the remaining weapons or isolate their corruption and recover the elemental power. Already purified or restored relics satisfy their connections. Each remaining connection uses the same DC 12 pentacle check as AE-09-04, with a guaranteed second attempt; no combat, damage, hit point loss, charges or permanent cost. Isolation may satisfy a connection without restoring the sacred form; record any sealed vessel's custody; recovered power never makes a second relic.
+**Play:** neutralize each remaining corrupted connection by ending: after a kill, purify the Dormant-corrupted weapons by their pentacle procedure; after a cleanse, already done; after containment, purify the remaining weapons or isolate their corruption and recover the elemental power. Already purified or restored relics satisfy their connections. Each remaining connection uses the same DC 12 pentacle check as **Restore the Five Virtues**, with a guaranteed second attempt; no combat, damage, hit point loss, charges or permanent cost. Isolation may satisfy a connection without restoring the sacred form; record any sealed vessel's custody; recovered power never makes a second relic.
 **Record:** each connection, vessel custody, RESONANCE_NEUTRALIZED. **Limits:** suppression never counts; purified points aren't repeated; no boss or resurrection; this doesn't cleanse a contained Nicholas; the binding remains.
 
-### AE-09-08 Rebalance the Five Forces
+### Rebalance the Five Forces
+
+<!-- Event ID: AE-09-08 -->
+
 *Binding restoration, Stage III · Chapter VIII · Once · Required*
 **Trigger:** all five connections are identified and neutralized.
 **Read-aloud:** The corrupted currents fall silent. Five streams of elemental light wait beneath the Sanctum to be returned to their old balance.
 **Play:** five ceremonial contributions, one minute each, no check, any hero, any order: steady the celestial resonance (Spirit), restore the harmonic frequency (Air), re-establish the protective warm current (Fire), restore the resource and structural foundation (Earth), restore the life-giving current (Water). Under MG18–MG20 each stabilized district leystone already satisfies its contribution, so 0 to 5 stabilized leystones leave 5 to 0 minutes of ceremony. See [[Leyline Restoration]].
 **Record:** five contributions, ELEMENTS_REBALANCED. **Limits:** Rebalanced and Stabilized stay separate; the ceremony doesn't physically stabilize a district leystone; no revisits, destruction, charges or sacrifice; even five stabilized leystones skip no other stage.
 
-### AE-09-09 Restore the Protective Circle
+### Restore the Protective Circle
+
+<!-- Event ID: AE-09-09 -->
+
 *Binding restoration, Stages IV–V · Chapter VIII · Once · Required*
 **Trigger:** Stages I–III are complete.
 **Stage IV, Sever Morvanna's Enchantment.** *Read-aloud:* five streams of light meet beneath the Sanctum, and a separate pattern pulls away from the original inscriptions, its dark lines reaching for the village boundary; Eldrivar points at the central seal: that was never part of the sacred star. *Play:* the central severance control, DC 12 Intelligence (Arcana or Religion); a failure makes it Prepared and the second attempt is guaranteed; no cost. Record BINDING_ENCHANTMENT_SEVERED; the boundary holds until Stage V.
 **Stage V, Restore the Outer Circle.** In order, one minute each, check-free, one hero or several: Restore the Protective Pattern, then Release the Containment Boundary. *Read-aloud:* the five connections light together; beyond the Sanctum golden light runs along the village's old roads and the dark inscriptions peel from the Outer Circle; for the first time since the heroes arrived, the weight over Winter Wonderland lifts; Eldrivar watches the light settle into the stone, says the circle remembers what it was made to protect, and tells them they are no longer prisoners here.
-**Reward:** the original circle restored and the binding released for good. **Record:** PROTECTIVE_CIRCLE_RESTORED, VILLAGE_FREE; outward walking, teleportation, planar travel and summoning work normally; trigger AE-01-11 The Circle Remembers. **Limits:** no confirmation roll, restored summoning reserves, physical stabilization, forced district cleanup or combat; a contained Nicholas stays contained until his fate is settled.
+**Reward:** the original circle restored and the binding released for good. **Record:** PROTECTIVE_CIRCLE_RESTORED, VILLAGE_FREE; outward walking, teleportation, planar travel and summoning work normally; trigger **The Circle Remembers**. **Limits:** no confirmation roll, restored summoning reserves, physical stabilization, forced district cleanup or combat; a contained Nicholas stays contained until his fate is settled.
 
-### AE-09-10 The Future of Christmas
+### The Future of Christmas
+
+<!-- Event ID: AE-09-10 -->
+
 *Final disposition, relic custody and return authorization · Chapter VIII · Conditional · Required*
 **Trigger:** VILLAGE_FREE is set.
 **Nicholas's fate:** after The Last Gift, honor his remains and finish the village's recovery decisions; after The Christmas Restored, Nicholas and Eldrivar reunite and the restored relics' custody is decided; after The Winter Yet to Come, finish redemption if chosen or perform the authorized outbound banishment. Containment alone doesn't complete the campaign.
 **Outbound banishment:** requires Nicholas validly contained, the binding removed, resonance neutralized, the five forces rebalanced, the ritual architecture restored, a suitable sanctuary realm identified and the heroes' authorization. The destination is a separate prepared sanctuary realm for magical isolation, never the forbidden realm that corrupted him; its identity and any later adventure stay open. Ten uninterrupted minutes, no check, no new ashes, relic destruction or Eldrivar reserves; it may be aborted before final activation. He goes, containment ends and the village stays free. *Read-aloud:* the restored pentacle lights once more, and this time its light holds steady; as the gateway forms around Nicholas, Eldrivar says they could not restore him today, then looks to the heroes: but they have not abandoned him. Record SANTA_BANISHED.
 **Relic custody** (recovery, mastery and final ownership stay separate): village custody (default; returned to rightful keepers or a safe repository), foundation-bound (given its village infrastructure role), sealed (leftover neutralized corruption isolated) or entrusted (exceptional, story-approved gift to a hero, only if its sacred form is fully restored, hostile resonance gone, the rightful keepers agree and its village foundation stays stable without it). No replacement relics; charges and cooldowns stay as they are.
-**Village recovery:** apply AE-01-12 A Wonderland Remembered from the district records: guardian resolution, environmental restoration where completed, and any optional leystone stabilization. No ending requires revisiting all five districts.
-**Rite of Returning Stars authorization:** requires Nicholas's fate settled (killed, cleansed or banished, as defined in [[Final Chapters - DM Procedure]] › The Rite of Returning Stars) (M897, owner-approved planning recommendation 2026-12-12), the binding removed, the Sanctum restored, the forces rebalanced through Stage III, Nicholas banished first if that was chosen, valid destinations for each hero and each departing hero's consent. It runs on the restored Sanctum and network, not Eldrivar's exhausted reserves, and doesn't need five physically stabilized leystones. Record RETURN_RITUAL_AVAILABLE, then go to AE-02-14 Farewell to the First Keeper, which runs the ten-minute preparation and each hero's choice to leave, stay or wait; don't duplicate it here.
+**Village recovery:** apply **A Wonderland Remembered** from the district records: guardian resolution, environmental restoration where completed, and any optional leystone stabilization. No ending requires revisiting all five districts.
+**Rite of Returning Stars authorization:** requires Nicholas's fate settled (killed, cleansed or banished, as defined in [[Final Chapters - DM Procedure]] › The Rite of Returning Stars) (M897, owner-approved planning recommendation 2026-12-12), the binding removed, the Sanctum restored, the forces rebalanced through Stage III, Nicholas banished first if that was chosen, valid destinations for each hero and each departing hero's consent. It runs on the restored Sanctum and network, not Eldrivar's exhausted reserves, and doesn't need five physically stabilized leystones. Record RETURN_RITUAL_AVAILABLE, then go to **Farewell to the First Keeper**, which runs the ten-minute preparation and each hero's choice to leave, stay or wait; don't duplicate it here.
 **Campaign rewards:** all three endings earn equal completion credit; heroes keep earned advancement, manuscripts, knowledge, mastery feats, ability increases, proficiencies and ordinary gear; the narrative title Keeper of the Five Virtues carries no mechanical benefit. **Record:** Nicholas's fate, relic custody, village recovery, each hero's departure choice, milestones, then CAMPAIGN_RESOLVED once every applicable requirement is met. **Limits:** no forced departure, unanimous vote, automatic relic ownership, repeat rewards or extra required adventure. Implements P16–P17.
 
 ## Final encounter arena (map inputs)

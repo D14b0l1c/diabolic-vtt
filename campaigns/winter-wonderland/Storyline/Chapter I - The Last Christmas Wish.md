@@ -8,7 +8,7 @@ Before the opening scene the DM settles: the campaign's tone and Christmas-horro
 
 ## Opening sequence (ADV06)
 
-Summoning into the Sanctum (keep the read-aloud below) → each hero describes their appearance and first reaction → Eldrivar introduces himself and Nicholas's disappearance → the heroes establish how they relate and why they cooperate → Eldrivar sets the five relic objectives → the party prepares. Area events AE-02-01 to AE-02-05. Optional: Solstice, questions, equipment, history, an eligible rest. Being summoned grants no level. Done when the heroes understand the mission and choose to investigate; continue with AE-01-01. Running card: [[Chapters II-VIII - DM Outline]].
+Summoning into the Sanctum (keep the read-aloud below) → each hero describes their appearance and first reaction → Eldrivar introduces himself and Nicholas's disappearance → the heroes establish how they relate and why they cooperate → Eldrivar sets the five relic objectives → the party prepares. Area events The Last Christmas Wish to The Keeper's Counsel. Optional: Solstice, questions, equipment, history, an eligible rest. Being summoned grants no level. Done when the heroes understand the mission and choose to investigate; continue with A Wonderland Forgotten. Running card: [[Chapters II-VIII - DM Outline]].
 
 ## Background
 

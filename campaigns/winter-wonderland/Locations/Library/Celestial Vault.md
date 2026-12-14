@@ -7,7 +7,7 @@ status: established (owner-approved 2026-12-10)
 threat: extreme
 element: spirit
 ---
-# Celestial Vault (LIB-09)
+# Celestial Vault
 
 Part of [[Archives of Eternal Winter]]. Threat: Extreme (elemental guardian encounter). Guardian: [[Astravex, the Hope Eater]] (historically the Light of Eternity). Protects the [[Star of Hope]]. Entrance puzzle: the Seal of Elemental Harmony. Combat mechanic: five celestial braziers.
 

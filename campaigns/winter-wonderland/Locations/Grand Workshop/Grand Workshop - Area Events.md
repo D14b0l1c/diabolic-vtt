@@ -13,94 +13,127 @@ event_count: 16
 
 | Functional zone | Events |
 |---|---|
-| Workshop entrance | 01 |
-| Production gallery | 02 |
-| Distribution corridors | 03, 08 |
-| Gift storage | 04, 10 |
-| Memorial and inventory records | 05 |
-| Crafting archive and component supplies | 06 |
-| Communal distribution preparation | 07 |
-| Maintenance and assembly stations | 08, 11 |
-| Guarded production and storage | 11 |
-| Distribution-controlled sanctuary entrance | 09 |
-| Sanctum threshold | 12 |
-| Sanctum of the Golden Treasury | 13, 14 |
-| Foundation Leystone control assembly | 15 |
-| District-wide | 16 |
+| Workshop entrance | The Workshop That Stopped Giving |
+| Production gallery | Gifts for Every Home |
+| Distribution corridors | The Hoarded Current, The Workshop's Safety Instructions |
+| Gift storage | Not Every Gift Is What It Seems, The Unwanted Present |
+| Memorial and inventory records | The Guardian of Abundance |
+| Crafting archive and component supplies | The Knowledge of the Golden Kingdom |
+| Communal distribution preparation | Made to Be Shared |
+| Maintenance and assembly stations | The Workshop's Safety Instructions, The Hoard's Protectors |
+| Guarded production and storage | The Hoard's Protectors |
+| Distribution-controlled sanctuary entrance | Restore the Flow of Giving |
+| Sanctum threshold | Before the Golden Treasury |
+| Sanctum of the Golden Treasury | Gildrath, the Hoarder, The Gift of Generosity |
+| Foundation Leystone control assembly | Restore the Foundation of Abundance |
+| District-wide | Abundance Belongs to Everyone |
 
 Required progression never depends on optional research, virtue scenes, regular victories or the leystone, whatever the party's makeup, level or relics: explore everything first, or take the guaranteed instructions, resolve Gildrath, take the Gift and move on.
 
-### AE-06-01 The Workshop That Stopped Giving
+### The Workshop That Stopped Giving
+
+<!-- Event ID: AE-06-01 -->
+
 *Arrival · Workshop entrance · Chapters III–VIII · Once*
 **Trigger:** the heroes first approach the Workshop.
 **Read-aloud:** Past the snowy entrance stands an enormous workshop of silent machinery, abandoned assembly tables and towering stacks of wrapped gifts. Golden light flickers along the distribution channels, but the conveyors carry nothing toward the doors.
 **Play:** introduce the entrance, production floors, storage and the distribution works below; no check to see that gift-making has stopped. Its purpose was making and sending gifts across the village.
 **Record:** EARTH_DISTRICT_INTRODUCED. **Limits:** decorative presents are not automatically Mimics or treasure; entering starts no encounter.
 
-### AE-06-02 Gifts for Every Home
+### Gifts for Every Home
+
+<!-- Event ID: AE-06-02 -->
+
 *Historical investigation · Production gallery · Once · Optional*
 **Trigger:** heroes examine production records, illustrations or delivery manifests.
 **Read-aloud:** A huge illustrated register shows gifts leaving the workshop for distant homes. Each destination has its own symbol, but every shipment bears the same words: "Made to be given."
 **Play:** basics are free. Optional 5 minutes: DC 10 Intelligence (History) gives the old distribution traditions; DC 12 Intelligence (Investigation) shows how making and sending were linked.
 **Record:** EARTH_ORIGINAL_PURPOSE_DISCOVERED. **Limits:** no manuscript progress, valuables or magic items.
 
-### AE-06-03 The Hoarded Current
+### The Hoarded Current
+
+<!-- Event ID: AE-06-03 -->
+
 *Environmental investigation · Distribution corridors · Conditional*
 **Trigger:** heroes investigate machinery touched by the unstable Foundation Leystone.
 **Read-aloud:** Golden energy runs through the mechanisms, but instead of reaching the assembly stations it keeps turning back toward the central storehouse. Machines stand still beside all that power.
 **Play:** 5 minutes and DC 12 Intelligence (Arcana or Investigation) identifies the broken distribution network; failure still shows the energy piling up.
 **Record:** EARTH_DISTRIBUTION_DISTURBANCE_DISCOVERED. **Limits:** no automatic damage, restraint, confiscation or movement penalty; any hazard needs its own location rule. **VTT:** indicators linked to LS-04 and designated machinery.
 
-### AE-06-04 Not Every Gift Is What It Seems
+### Not Every Gift Is What It Seems
+
+<!-- Event ID: AE-06-04 -->
+
 *Exploration and identification · Gift storage · Repeatable*
 **Trigger:** heroes deliberately examine suspicious gifts.
 **Read-aloud:** Among the neat stacks, one package looks strangely misshapen. Its ribbon shifts with no breeze, and the wrapping seems to tighten around whatever is inside.
 **Play:** describe a designated [[Gift Mimic]]'s established tells; heroes may examine, avoid or approach carefully. Optional DC 12 Wisdom (Perception) or Intelligence (Investigation) adds detail. A fight starts only under the creature's and room's hostility conditions.
 **Reward:** how Mimics disguise themselves and the warning signs of Ribbon of Possession. **Limits:** no random Mimic roll per gift; a failed check never hides visible tells or imposes surprise; ordinary gifts stay ordinary and safe containers stay safe. **VTT:** ordinary props, safe containers and hidden creatures kept separate.
 
-### AE-06-05 The Guardian of Abundance
+### The Guardian of Abundance
+
+<!-- Event ID: AE-06-05 -->
+
 *Guardian history · Memorial and inventory records · Once · Optional*
 **Trigger:** heroes research Gildrath.
 **Read-aloud:** A golden relief shows a crowned guardian before open storehouses as craftsmen, travelers and families receive supplies under his gaze. The inscription names him their steward, not their owner.
 **Play:** the normal 30-minute research block. Gives his original title, the Guardian of Abundance, and the difference between guarding shared stores and hoarding them; better results may give counters from his knowledge table.
 **Limits:** no statistics, manuscript targets, phase thresholds or unrevealed story.
 
-### AE-06-06 The Knowledge of the Golden Kingdom
+### The Knowledge of the Golden Kingdom
+
+<!-- Event ID: AE-06-06 -->
+
 *Research · Crafting archive · Conditional, repeatable*
 **Trigger:** heroes study crafting records, enchanted production diagrams or distribution instructions.
 **Read-aloud:** Ordered diagrams describe enchanted containers, tireless craftsmen and machines that could share resources across the village. Beside them lie writings on the duties of those trusted with abundance.
 **Play:** guaranteed access to [[The Covenant of Giving]] (the Gift and stewardship) through an accessible original or authenticated copy; related sources are [[Constructs of the Golden Kingdom]] (Earth creatures and counters) and [[The Alchemy of Enchantment]] (material enchantment and magical storage). Ordinary spell components come from the approved Workshop stock. Reading, study, practice and mastery keep their procedures.
 **Limits:** no duplicate rewards, unlimited or costly components; no Library discovery or disturbance rolls. **VTT:** finite component inventory.
 
-### AE-06-07 Made to Be Shared
+### Made to Be Shared
+
+<!-- Event ID: AE-06-07 -->
+
 *Virtue demonstration · Distribution preparation · Once · Optional*
 **Trigger:** heroes find communal supplies that never reached their destinations.
 **Read-aloud:** Crates sit beside an idle distribution machine. Their labels name homes, shelters and workshops, yet everything has been heaped into one forgotten store.
 **Play:** 5 minutes sorting the supplies by their labels, no check; heroes may cooperate or show a fitting act of Generosity, which may count for manuscript practice or mastery. The supplies return to their communal use.
 **Record:** EARTH_COMMUNAL_SUPPLIES_SORTED and any qualifying demonstrations. **Limits:** never requires giving up gear, coins, spell slots, Hit Dice or anything else of a hero's; no feat, mastery, Inspiration or treasure.
 
-### AE-06-08 The Workshop's Safety Instructions
+### The Workshop's Safety Instructions
+
+<!-- Event ID: AE-06-08 -->
+
 *Environmental preparation · Maintenance and assembly · Repeatable*
 **Trigger:** heroes examine maintenance stations, construct diagrams or storage mechanisms.
 **Read-aloud:** Engraved panels explain how to free tangled wrapping, stop a faulty assembly arm and open enchanted retaining locks. They were plainly written to keep workers safe.
 **Play:** the Earth counters, no manuscript needed: a Mimic's grapple (Escape the Ribbons), an ally held by a Mimic (Release the Wrapping), a Nutcracker's pending crush (Jammed Mechanism), a Golem's confiscated item (Reclaim the Hoard). Explain the difference between creature-attached effects, fixed marks, temporary item transfers and ordinary machinery.
 **Limits:** knowing a counter doesn't make it succeed; costs, positioning and checks unchanged; no control shuts down every construct at once.
 
-### AE-06-09 Restore the Flow of Giving
+### Restore the Flow of Giving
+
+<!-- Event ID: AE-06-09 -->
+
 *Main environmental puzzle · Distribution approach · Once · Required*
 **Trigger:** the heroes reach the distribution-controlled entrance to the Sanctum of the Golden Treasury.
 **Read-aloud:** An ancient distribution machine stands before the central storehouse. Four marked resource containers have all been turned toward one locked reservoir, though their true destinations are still engraved on the controls.
 **Play:** reconnect four channels, any order: nourishment to homes and travelers; raw materials to workshops and craftsmen; protective supplies to shelters and households; magical energy to enchanted mechanisms and communal protections. Each is an ordinary interaction out of combat or an action within 5 feet in combat. Hints: DC 10 Intelligence (Investigation), one match; DC 12 Intelligence (History), the old practices; DC 12 Intelligence (Arcana), the energy route; DC 15 Intelligence (Investigation), all four. Correct settings need no check; wrong ones show feedback with no damage, loss or lockout; the diagram or Eldrivar guarantees the answer.
 **Record:** EARTH_DISTRIBUTION_PUZZLE_SOLVED. **Limits:** the resources belong to the Workshop, never the heroes; this restores none of Gildrath's objectives, costs him no hit points and doesn't stabilize LS-04. Implements P05; the four channels and hint DCs are new.
 
-### AE-06-10 The Unwanted Present
+### The Unwanted Present
+
+<!-- Event ID: AE-06-10 -->
+
 *Introductory encounter · Gift storage · Once · Optional*
 **Trigger:** heroes approach a designated Gift Mimic and meet its hostility conditions.
 **Read-aloud:** The ribbons suddenly unravel. The package twists toward you, showing a mouth hidden under its wrapping as golden tendrils reach out to seize anything near.
 **Play:** Gift Mimic: one for 3–4 heroes, two for 5. Ribbon of Possession, once per encounter: an action, magical melee weapon attack, 10-foot reach; on a hit bludgeoning damage (1d4+1 / 1d6+2 / 2d4+3 / 2d6+4 at levels 1–4 / 5–10 / 11–16 / 17–20) and, if eligible, grappled (escape DC 10 + PB + ⌊L/8⌋). Covetous Wrapping allows one check-free 5-foot pull as an action on its next turn only, if the grapple holds; no damage, no extra bite. Counters: Escape the Ribbons (captive's action, Strength (Athletics) or Dexterity (Acrobatics) against the escape DC); Release the Wrapping (ally's action within 5 feet, Strength (Athletics) against it); or defeat or incapacitate the Mimic, separate them beyond 10 feet, or use fitting ordinary magic.
 **Limits:** grappled isn't restrained; one Ribbon grapple per Mimic and per hero; no swallowing, gear destruction or free attacks on the grappled; no hidden Mimics beyond the record.
 
-### AE-06-11 The Hoard's Protectors
+### The Hoard's Protectors
+
+<!-- Event ID: AE-06-11 -->
+
 *Regular encounters · Assembly, storage and distribution · Conditional · Optional*
 **Trigger:** heroes approach an occupied production line, storehouse or guarded mechanism.
 **Read-aloud:** Enchanted craftsmen go on with their old duties with unsettling precision. Wooden soldiers log everything as inventory, while huge storage guardians draw belongings toward their sealed chests.
@@ -124,14 +157,20 @@ Scaling (L = highest hero level, locked at initiative): Mimic 10 + 4L hit points
 **Golem:** Confiscation Seal, once per encounter, action, one visible creature within 10 feet holding an eligible item: on a failed Strength save the player picks one eligible held item, which moves into the Golem's chest; no damage or movement limit. Reclaim the Hoard: action within 5 feet, DC 12 Strength (Athletics) or Dexterity with thieves' tools; success returns it, failure costs only the action, retries allowed. Never confiscated: Sacred Relics and campaign-critical objects, worn or attached gear, accessibility equipment, extradimensional or multi-item containers, class abilities, spell slots and manifested class-feature equipment. Taken items keep their properties, charges and attunement, can't be used or harmed by the Golem, and all return exactly once when the encounter ends, retreat or bypass included.
 **Limits:** no permanent confiscation, duplicates, forced sacrifice or respawns; at levels 1–4 don't stack all three signatures on one hero when others are available; the combined fight is High threat and optional. Placements stay provisional until the map.
 
-### AE-06-12 Before the Golden Treasury
+### Before the Golden Treasury
+
+<!-- Event ID: AE-06-12 -->
+
 *Guardian preparation · Sanctum threshold · Once, preparation repeatable*
 **Trigger:** heroes open the entrance and study Gildrath's sanctuary.
 **Read-aloud:** Beyond lies an immense distribution chamber. Golden conduits carry stored power to a raised treasury platform while the storehouses around it stay sealed. Old instructions tell how abundance was once entrusted to the guardian for the good of all.
 **Play:** reveal the four subsystems, two final controls, the destination indicators and how they connect, using Gildrath's established inscription; the first four in any order, the Covenant of Distribution only after all four.
 **Record:** EARTH_RESTORATION_METHOD_DISCOVERED. **Limits:** looking restores nothing; no sacrifice, relic, spell, tool proficiency or manuscript needed; decorative treasure isn't wealth unless designated.
 
-### AE-06-13 Gildrath, the Hoarder
+### Gildrath, the Hoarder
+
+<!-- Event ID: AE-06-13 -->
+
 *Guardian encounter · Sanctum of the Golden Treasury · Once · Required*
 **Trigger:** heroes engage Gildrath or meet his initiative conditions.
 **Read-aloud:** A towering celestial guardian stands on the treasury platform in emerald robes and golden ceremonial armor. Streams of enchanted power flow into his crown and scepter, and the sealed storehouses around him pulse with the plenty he refuses to release.
@@ -161,25 +200,34 @@ Tribute pauses only the prepared benefit the player picks, never knowledge, prof
 
 **Arena (map inputs, from his specification):** a corrupted communal distribution complex, not a treasure vault. About 24 × 24 squares, 5-foot squares, about 35-foot ceiling, south entrance 20 feet wide, a central raised platform reachable on foot, the Gift's protected north alcove, four subsystem controls and two final operations, at least three 20 × 5-foot distribution lanes each with one reachable gate control, four destination indicators, main lanes 15–20 feet wide, two standing squares per control where possible, at least one instruction panel, no default support enemies, a retreat route his powers can't seal. Every legal seal position is reachable on foot during its warning; Toll lanes are ordinary floor until activated; no obstruction or active lane cuts off every required control. The map marks decorative treasure (scenery), communal reserves (restoration resources), Workshop supplies (environment objects), optional treasure (only where placed and recorded) and heroes' possessions (protected) separately; restoration never creates collectible wealth.
 
-### AE-06-14 The Gift of Generosity
+### The Gift of Generosity
+
+<!-- Event ID: AE-06-14 -->
+
 *Relic recovery · Protected north alcove · Once · Required*
 **Trigger:** Gildrath is resolved by any valid victory.
 **Read-aloud:** The enchantment over the north alcove fades. Inside rests an ancient enchanted box decorated with golden symbols of plenty. Its light no longer flows to the treasury platform but outward, into the workshop's channels.
 **Play:** any hero takes it with an ordinary object interaction: four charges, Discovered. Progression and activation follow the [[Gift of Generosity]] note (I Discovered, nothing; II Identified, Gift of Provision, 1 charge; III Understood, Renewal of Abundance, 2 charges; IV Mastered, Blessing of Shared Fortune, 3 charges).
 **Limits:** not bottomless storage; makes no coins, permanent gear, costly components or magic items; Renewal can't restore manuscript resources, relic charges or other excluded abilities; no automatic mastery or duplicate.
 
-### AE-06-15 Restore the Foundation of Abundance
+### Restore the Foundation of Abundance
+
+<!-- Event ID: AE-06-15 -->
+
 *Foundation restoration · LS-04 · Conditional · Optional*
 **Trigger:** heroes find the Foundation Leystone's control assembly beneath the Workshop.
 **Read-aloud:** Ancient structural mechanisms surround a foundation lit with emerald and gold. Its power pools in a corrupted reservoir instead of reaching the workshop's production and distribution lines.
 **Play:** [[Leyline Restoration]], LS-04: diagnose in 10 minutes with no check; after Gildrath is resolved, a 10-minute DC 12 Intelligence (Arcana or Investigation) or Strength (Athletics) attempt, then the guaranteed 10-minute correction, or the 20-minute check-free route.
 **Reward:** a Stabilized Foundation Leystone, its designated machinery and structural hazards gone, golden markers, the Blessing of Generosity (action, one other visible willing living creature within 30 feet gains temporary hit points equal to twice the bearer's proficiency bonus, 4 / 6 / 8 / 10 / 12 at levels 1–4 / 5–8 / 9–12 / 13–16 / 17–20, for up to 10 minutes; one shared use per qualifying long-rest cycle, under MG01–MG30) and the Earth contribution to Stage III. **Limits:** his controls and LS-04 are separate; no personal resources or Gift charges; temporary hit points restore nothing else; the binding stays. Control placement waits for the map.
 
-### AE-06-16 Abundance Belongs to Everyone
+### Abundance Belongs to Everyone
+
+<!-- Event ID: AE-06-16 -->
+
 *District aftermath · Workshop-wide · State transition*
 **Trigger:** Gildrath is resolved and the Gift of Generosity recovered.
 **Read-aloud:** The golden light that once poured into the treasury begins to flow outward. Old machines fall quiet or, where restored, return to their work. For the first time since the corruption, the Workshop's stores may reach the people they were meant for.
-**Play:** describe the district by the real route: combat ends his hostile influence but unfinished repairs stay separate work; restoration returns the network to its communal purpose; a combined victory acknowledges the objectives completed and the actual outcome. Remaining foundation work is AE-06-15.
+**Play:** describe the district by the real route: combat ends his hostile influence but unfinished repairs stay separate work; restoration returns the network to its communal purpose; a combined victory acknowledges the objectives completed and the actual outcome. Remaining foundation work is **Restore the Foundation of Abundance**.
 **Record:** Earth district resolution, Gift recovery, outcome, environment, and LS-04 separately. **Limits:** no despawn of regular creatures, unlimited wealth, extra level, automatic stabilization or compulsory cleanup; outstanding confiscations follow their own encounter rules.
 
 ## Earth counters at a glance

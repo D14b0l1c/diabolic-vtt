@@ -7,7 +7,7 @@ status: established (owner-approved 2026-12-10)
 threat: low
 element: spirit
 ---
-# Entrance Courtyard (LIB-01)
+# Entrance Courtyard
 
 Part of [[Archives of Eternal Winter]]. Threat: Low. Purpose: arrival, orientation and first investigation. Encounter: [[Hollow Spirit]]. Dimensions are original layout specs, not measured from existing art.
 
