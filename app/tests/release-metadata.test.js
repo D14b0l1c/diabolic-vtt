@@ -114,5 +114,10 @@ test("the versioning, dependency and upgrade documents exist and are linked", ()
   assert.match(contributing, /tools\/release-version\.py check/);
   assert.match(contributing, /docs\/dependency-policy\.md/);
   const readme = read("README.md");
-  for (const f of ["CHANGELOG.md", "docs/versioning.md", "docs/upgrade-guide.md", "docs/dependency-policy.md"]) assert.ok(readme.includes("(" + f + ")"), "README.md links " + f);
+  assert.match(readme, /\(CHANGELOG\.md\)/);
+  assert.match(readme, /\(docs\/tabletop-reference\.md\)/);
+  const reference = read("docs/tabletop-reference.md");
+  for (const f of ["versioning.md", "upgrade-guide.md", "dependency-policy.md"]) {
+    assert.ok(reference.includes("(../docs/" + f + ")"), "Tabletop reference links " + f);
+  }
 });

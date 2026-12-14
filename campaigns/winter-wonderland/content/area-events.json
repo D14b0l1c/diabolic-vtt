@@ -88,7 +88,7 @@
           "id": "AE-01-12",
           "title": "A Wonderland Remembered",
           "context": "Epilogue · Chapter VIII · Conditional",
-          "trigger": "Santa's fate is settled (killed, cleansed or banished; see [[Final Chapters - DM Procedure]] › The Rite of Returning Stars) and the binding is released (M897, owner-approved planning recommendation 2026-12-12).",
+          "trigger": "Santa's fate is settled (killed, cleansed or banished; see [[Final Chapters - DM Procedure]] › The Rite of Returning Stars) and the binding is released (owner-approved planning recommendation 2026-12-12).",
           "readAloud": "For the first time since you arrived, Winter Wonderland feels alive. Some streets glow brightly; others still carry the marks of the long corruption. Slowly, the village returns to the traditions it once knew."
         }
       ]
@@ -198,7 +198,7 @@
         {
           "id": "AE-03-15",
           "title": "Restore the Celestial Current",
-          "context": "Foundation restoration · LS-01 · Chapters III–VIII · Conditional · Optional",
+          "context": "Foundation restoration · Celestial Leystone · Chapters III–VIII · Conditional · Optional",
           "trigger": "the heroes find the Celestial Leystone's control assembly beneath the Archives.",
           "readAloud": "Violet energy moves unevenly through ancient celestial inscriptions. Beneath the corruption, a golden star pattern is still partly visible."
         },

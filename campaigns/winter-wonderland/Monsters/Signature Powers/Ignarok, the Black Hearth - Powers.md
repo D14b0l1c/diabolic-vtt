@@ -5,7 +5,7 @@ type: monster-powers
 ---
 # Ignarok, the Black Hearth - Powers
 
-Creature: [[Ignarok, the Black Hearth]] · Element: Fire · Shared rules: [[Elemental Monster Powers]]. Original campaign powers, not standard spells. Six signatures, each an action usable once per encounter, unlocking at levels 1, 3, 5, 7, 9 and 11 (the guardian schedule of [[Astravex, the Hope Eater]]). Black Hearth Decree and Wrathbound Maul are the original two, kept in their original roles; the other four complete the set (decisions M243–M252). DC = 10 + PB + floor(L/8).
+Creature: [[Ignarok, the Black Hearth]] · Element: Fire · Shared rules: [[Elemental Monster Powers]]. Original campaign powers, not standard spells. Six signatures, each an action usable once per encounter, unlocking at levels 1, 3, 5, 7, 9 and 11 (the guardian schedule of [[Astravex, the Hope Eater]]). Black Hearth Decree and Wrathbound Maul are the original two, kept in their original roles; the other four complete the set. DC = 10 + PB + floor(L/8).
 
 | Level | Power | Effect | Counter | Shut off by |
 |---|---|---|---|---|

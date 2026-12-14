@@ -5,7 +5,7 @@ type: monster-powers
 ---
 # Frostbound Nymph - Powers
 
-Creature: [[Frostbound Nymph]] · Element: Water · Shared rules: [[Elemental Monster Powers]] and [[Water Creature Scaling]]. Original campaign powers, not standard spells. DC = 10 + PB + floor(L/8). Poisoned Affection and Mend the Bond are the original pair, kept in their roles (decisions M434–M446); the paired selection, Wisdom save, restriction on willing approach, duration, no forced attacks and check-free counter are original; the teleportation, charm, stacking, reciprocal and cancellation rules are added.
+Creature: [[Frostbound Nymph]] · Element: Water · Shared rules: [[Elemental Monster Powers]] and [[Water Creature Scaling]]. Original campaign powers, not standard spells. DC = 10 + PB + floor(L/8). Poisoned Affection and Mend the Bond are the original pair, kept in their roles; the paired selection, Wisdom save, restriction on willing approach, duration, no forced attacks and check-free counter are original; the teleportation, charm, stacking, reciprocal and cancellation rules are added.
 
 ## Poisoned Affection (level 1, once per encounter)
 

@@ -1,6 +1,6 @@
 # The Rite of Five Realms (the Ashen Ritual)
 
-> Established lore (owner-approved planning recommendation 2026-12-12, LR28). The playable procedure is [[Final Chapters - DM Procedure]]; canon in [[Campaign Lore - Canon Reference]].
+> Established lore (owner-approved planning recommendation 2026-12-12). The playable procedure is [[Final Chapters - DM Procedure]]; canon in [[Campaign Lore - Canon Reference]].
 
 ## The ritual
 
@@ -52,7 +52,7 @@ The heroes unknowingly collect Santa's weapons, defeat the witch, recover the so
 
 They believe they are saving Christmas, but they are completing the witch's ritual.
 
-The ashes encircling the five relics are an established requirement, and their two functions are established (LR28): they keep the retrieval link to the banishment and carry the dormant enchantment that reaches the united relics.
+The ashes encircling the five relics are an established requirement, and their two functions are established: they keep the retrieval link to the banishment and carry the dormant enchantment that reaches the united relics.
 
 ## How the Head Elf knows
 

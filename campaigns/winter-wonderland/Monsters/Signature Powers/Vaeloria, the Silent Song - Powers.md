@@ -5,7 +5,7 @@ type: monster-powers
 ---
 # Vaeloria, the Silent Song - Powers
 
-Creature: [[Vaeloria, the Silent Song]] · Element: Air · Shared rules: [[Elemental Monster Powers]]. Original campaign powers, not standard spells. Six signatures, each an action usable once per encounter, unlocking at levels 1, 3, 5, 7, 9 and 11 (the same schedule as [[Astravex, the Hope Eater]]). Stolen Refrain and Bell of the Unheard are the original two; the other four were added to complete the set (decisions M131–M137). DC = 10 + PB + floor(L/8).
+Creature: [[Vaeloria, the Silent Song]] · Element: Air · Shared rules: [[Elemental Monster Powers]]. Original campaign powers, not standard spells. Six signatures, each an action usable once per encounter, unlocking at levels 1, 3, 5, 7, 9 and 11 (the same schedule as [[Astravex, the Hope Eater]]). Stolen Refrain and Bell of the Unheard are the original two; the other four were added to complete the set. DC = 10 + PB + floor(L/8).
 
 | Level | Power | Effect | Needs her voice | Shut off by |
 |---|---|---|---|---|

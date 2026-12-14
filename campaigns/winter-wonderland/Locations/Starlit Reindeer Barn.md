@@ -13,7 +13,7 @@ The Reindeer Barn represents love through Santa's bond with his reindeer, with w
 
 See [[The Architects of the Sacred Star]], Chapter III and Environmental investigation.
 
-## History (LR35, owner-approved planning recommendation 2026-12-12)
+## History
 
 | Attribute | Canon |
 |---|---|

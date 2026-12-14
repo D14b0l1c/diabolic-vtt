@@ -40,7 +40,7 @@ status: established (owner-approved planning recommendation 2026-12-12)
 
 ![[The Village Boundary.png|500]]
 **Play:** examine the barrier, try to pass, or tell Eldrivar; no check to discover the imprisonment. Inward passage works; outward passage does not. A failed crossing causes no damage, exhaustion or other penalty; spells follow [[Magic System - Rules Reference]].
-**Record:** BOUNDARY_DISCOVERED; the boundary stays until the Restoration of the Sacred Star releases it. **Limits:** teleporting inside the village still works; don't reveal Morvanna's part yet. Implements P01 ([[Chapters II-VIII - DM Outline]]).
+**Record:** BOUNDARY_DISCOVERED; the boundary stays until the Restoration of the Sacred Star releases it. **Limits:** teleporting inside the village still works; don't reveal Morvanna's part yet.
 
 ### The Silent Decorations
 
@@ -50,7 +50,7 @@ status: established (owner-approved planning recommendation 2026-12-12)
 **Trigger:** the party examines abandoned decorations, work areas or gathering places.
 **Read-aloud:** A string of enchanted lights pulses weakly above snow-covered gift boxes. On an abandoned workbench, tools lie as if their owner stepped away mid-task.
 **Play:** 5 minutes; optional DC 10 Intelligence (Investigation or Arcana). Success: the village's ordinary enchantments are losing stability, not simply running down. Failure: the interrupted work and obvious disturbances are still seen.
-**Reward:** evidence of the disrupted magical network; may count toward a research or practice task. Once only. Implements part of P02.
+**Reward:** evidence of the disrupted magical network; may count toward a research or practice task. Once only.
 
 ### The Flickering Road Runes
 
@@ -127,7 +127,7 @@ status: established (owner-approved planning recommendation 2026-12-12)
 <!-- Event ID: AE-01-12 -->
 
 *Epilogue · Chapter VIII · Conditional*
-**Trigger:** Santa's fate is settled (killed, cleansed or banished; see [[Final Chapters - DM Procedure]] › The Rite of Returning Stars) and the binding is released (M897, owner-approved planning recommendation 2026-12-12).
+**Trigger:** Santa's fate is settled (killed, cleansed or banished; see [[Final Chapters - DM Procedure]] › The Rite of Returning Stars) and the binding is released (owner-approved planning recommendation 2026-12-12).
 **Read-aloud:** For the first time since you arrived, Winter Wonderland feels alive. Some streets glow brightly; others still carry the marks of the long corruption. Slowly, the village returns to the traditions it once knew.
 **Play:** revisit districts, talk with inhabitants, help with repairs or prepare to leave; no check (optional extra restoration uses its own procedures). Describe recovery from the recorded guardian, environment and leystone states and the chosen ending ([[Final Chapters - DM Procedure]]).
 **Reward:** recognition and the established conclusion rewards. **Limits:** no required return to the districts, extra level or compulsory leystone work. **Record:** epilogue decisions and each hero's choices.

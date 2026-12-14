@@ -4,12 +4,12 @@ type: area-events
 area: AE-06
 element: earth
 ruleset: dnd-5e-2014
-status: established (owner-approved planning recommendation 2026-12-12, AE-D40–AE-D47)
+status: established (owner-approved planning recommendation 2026-12-12)
 event_count: 16
 ---
 # Grand Workshop - Area Events
 
-**DM only.** Area 06, the Earth district (Generosity / Greed): guardian [[Gildrath, the Hoarder]] (originally the Guardian of Abundance), the [[Gift of Generosity]], the Foundation Leystone (LS-04); Chapters III–IV, restoration through VIII. Combat identity: ambush, grappling, delayed crushing, temporary confiscation and cooperative recovery. The Workshop stays Santa's enchanted gift-making and distribution center, not a treasure dungeon: corruption turned protection into possession, so gifts seize visitors, craftsmen confiscate materials and storehouses withhold what they were built to hand out. Generosity never costs a hero their own equipment, wealth or abilities. Shared rules and register: [[Area Events Index]]. Zones are functional, not room IDs; maps should run from production through storage and distribution to the central treasury, with no map per zone required. Creature profiles, signatures, equipment protections and counters ([[Earth Creature Scaling]]) and Gildrath's M366–M408 specification are unchanged.
+**DM only.** Area 06, the Earth district (Generosity / Greed): guardian [[Gildrath, the Hoarder]] (originally the Guardian of Abundance), the [[Gift of Generosity]], the Foundation Leystone (LS-04); Chapters III–IV, restoration through VIII. Combat identity: ambush, grappling, delayed crushing, temporary confiscation and cooperative recovery. The Workshop stays Santa's enchanted gift-making and distribution center, not a treasure dungeon: corruption turned protection into possession, so gifts seize visitors, craftsmen confiscate materials and storehouses withhold what they were built to hand out. Generosity never costs a hero their own equipment, wealth or abilities. Shared rules and register: [[Area Events Index]]. Zones are functional, not room IDs; maps should run from production through storage and distribution to the central treasury, with no map per zone required. Creature profiles, signatures, equipment protections and counters ([[Earth Creature Scaling]]) and Gildrath's stat block are unchanged.
 
 | Functional zone | Events |
 |---|---|
@@ -118,7 +118,7 @@ Required progression never depends on optional research, virtue scenes, regular 
 **Trigger:** the heroes reach the distribution-controlled entrance to the Sanctum of the Golden Treasury.
 **Read-aloud:** An ancient distribution machine stands before the central storehouse. Four marked resource containers have all been turned toward one locked reservoir, though their true destinations are still engraved on the controls.
 **Play:** reconnect four channels, any order: nourishment to homes and travelers; raw materials to workshops and craftsmen; protective supplies to shelters and households; magical energy to enchanted mechanisms and communal protections. Each is an ordinary interaction out of combat or an action within 5 feet in combat. Hints: DC 10 Intelligence (Investigation), one match; DC 12 Intelligence (History), the old practices; DC 12 Intelligence (Arcana), the energy route; DC 15 Intelligence (Investigation), all four. Correct settings need no check; wrong ones show feedback with no damage, loss or lockout; the diagram or Eldrivar guarantees the answer.
-**Record:** EARTH_DISTRIBUTION_PUZZLE_SOLVED. **Limits:** the resources belong to the Workshop, never the heroes; this restores none of Gildrath's objectives, costs him no hit points and doesn't stabilize LS-04. Implements P05; the four channels and hint DCs are new.
+**Record:** EARTH_DISTRIBUTION_PUZZLE_SOLVED. **Limits:** the resources belong to the Workshop, never the heroes; this restores none of Gildrath's objectives, costs him no hit points and doesn't stabilize LS-04. the four channels and hint DCs are new.
 
 ### The Unwanted Present
 
@@ -174,7 +174,7 @@ Scaling (L = highest hero level, locked at initiative): Mimic 10 + 4L hit points
 *Guardian encounter · Sanctum of the Golden Treasury · Once · Required*
 **Trigger:** heroes engage Gildrath or meet his initiative conditions.
 **Read-aloud:** A towering celestial guardian stands on the treasury platform in emerald robes and golden ceremonial armor. Streams of enchanted power flow into his crown and scepter, and the sealed storehouses around him pulse with the plenty he refuses to release.
-**Play:** MON-16 (M366–M408) unchanged; no regular Earth creatures by default. **Restoration of the Golden Distribution Network:** objectives I–IV in any order, each an action within 5 feet and a DC 12 check (failure makes it Prepared; the next action restores it; failures cost nothing and give him nothing):
+**Play:** Use [[Gildrath, the Hoarder]]; no regular Earth creatures by default. **Restoration of the Golden Distribution Network:** objectives I–IV in any order, each an action within 5 feet and a DC 12 check (failure makes it Prepared; the next action restores it; failures cost nothing and give him nothing):
 
 | Objective | Check | Effect |
 |---|---|---|
@@ -218,7 +218,7 @@ Tribute pauses only the prepared benefit the player picks, never knowledge, prof
 **Trigger:** heroes find the Foundation Leystone's control assembly beneath the Workshop.
 **Read-aloud:** Ancient structural mechanisms surround a foundation lit with emerald and gold. Its power pools in a corrupted reservoir instead of reaching the workshop's production and distribution lines.
 **Play:** [[Leyline Restoration]], LS-04: diagnose in 10 minutes with no check; after Gildrath is resolved, a 10-minute DC 12 Intelligence (Arcana or Investigation) or Strength (Athletics) attempt, then the guaranteed 10-minute correction, or the 20-minute check-free route.
-**Reward:** a Stabilized Foundation Leystone, its designated machinery and structural hazards gone, golden markers, the Blessing of Generosity (action, one other visible willing living creature within 30 feet gains temporary hit points equal to twice the bearer's proficiency bonus, 4 / 6 / 8 / 10 / 12 at levels 1–4 / 5–8 / 9–12 / 13–16 / 17–20, for up to 10 minutes; one shared use per qualifying long-rest cycle, under MG01–MG30) and the Earth contribution to Stage III. **Limits:** his controls and LS-04 are separate; no personal resources or Gift charges; temporary hit points restore nothing else; the binding stays. Control placement waits for the map.
+**Reward:** a Stabilized Foundation Leystone, its designated machinery and structural hazards gone, golden markers, the Blessing of Generosity (action, one other visible willing living creature within 30 feet gains temporary hit points equal to twice the bearer's proficiency bonus, 4 / 6 / 8 / 10 / 12 at levels 1–4 / 5–8 / 9–12 / 13–16 / 17–20, for up to 10 minutes; one shared use per qualifying long-rest cycle) and the Earth contribution to Stage III. **Limits:** his controls and LS-04 are separate; no personal resources or Gift charges; temporary hit points restore nothing else; the binding stays. Control placement waits for the map.
 
 ### Abundance Belongs to Everyone
 

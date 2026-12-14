@@ -5,7 +5,7 @@ type: monster-powers
 ---
 # Avarice Golem - Powers
 
-Creature: [[Avarice Golem]] · Element: Earth · Shared rules: [[Elemental Monster Powers]] and [[Earth Creature Scaling]]. Original campaign powers, not standard spells. Available from level 1; only the DC scales; range, capacity, protections and recovery never change (decisions M339–M359).
+Creature: [[Avarice Golem]] · Element: Earth · Shared rules: [[Elemental Monster Powers]] and [[Earth Creature Scaling]]. Original campaign powers, not standard spells. Available from level 1; only the DC scales; range, capacity, protections and recovery never change.
 
 ## Confiscation Seal (level 1, once per encounter)
 

@@ -2,7 +2,7 @@
 id: realmwalker
 type: knowledge-feat
 visibility: player-discoverable
-status: established (owner-approved planning recommendation 2026-12-12; MR01–MR12)
+status: established (owner-approved planning recommendation 2026-12-12)
 ---
 # Realmwalker
 
@@ -15,7 +15,7 @@ Reward type: knowledge — skill proficiency, spellcasting, ability score improv
 | I — Discovered | Examine the manuscript | Record discovery |
 | II — Read | 30 minutes reading or instruction | Retain its lore |
 | III — Understood | Intelligence (Arcana) or Intelligence (Investigation) DC 14 | **Planar Scholar:** Arcana proficiency; fallback: planar inscriptions and gateways. |
-| IV — Practiced | Trace a safe gateway diagram or explain all five elemental functions to a tutor. | **Step Between:** learn *Misty Step* (level 2, bonus action, minimum character level 3, once per long rest; manuscript must be prepared; uses the shared knowledge casting budget; normal spell rules). Also granted by [[Celestial Wayfinder]]; learning it from both books gives no additional free casting (see [[Knowledge Rewards and Balancing]]) (M897, owner-approved planning recommendation 2026-12-12). |
+| IV — Practiced | Trace a safe gateway diagram or explain all five elemental functions to a tutor. | **Step Between:** learn *Misty Step* (level 2, bonus action, minimum character level 3, once per long rest; manuscript must be prepared; uses the shared knowledge casting budget; normal spell rules). Also granted by [[Celestial Wayfinder]]; learning it from both books gives no additional free casting (see [[Knowledge Rewards and Balancing]]) (owner-approved planning recommendation 2026-12-12). |
 | V — Mastered | Correctly explain identity, balance, connection, exchange and preservation using a model ritual (or interpret elemental architecture, cross a magical obstruction or help solve an elemental harmony puzzle), then 30 minutes of reflection. | Realmwalker feat; benefits below |
 
 *Misty Step* from this book cannot cross the pentacle binding, prohibited planar boundaries or campaign seals; teleporting within the village follows the ordinary spell.

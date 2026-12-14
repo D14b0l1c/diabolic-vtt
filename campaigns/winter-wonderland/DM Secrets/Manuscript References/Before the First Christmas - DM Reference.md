@@ -1,13 +1,13 @@
 ---
 visibility: dm-only
-status: established (owner-approved planning recommendation 2026-12-12, LR37)
+status: established (owner-approved planning recommendation 2026-12-12)
 type: manuscript-reference
 ---
 # Before the First Christmas - DM Reference
 
 Manuscript: [[Before the First Christmas]]
 
-DM-only material separated from the player-discoverable manuscript (LR39, owner-approved planning recommendation 2026-12-12). Players who acquire the manuscript get its in-world chapters only. Rewards and research checks are unchanged; current canon is [[Campaign Lore - Canon Reference]].
+DM-only material separated from the player-discoverable manuscript (owner-approved planning recommendation 2026-12-12). Players who acquire the manuscript get its in-world chapters only. Rewards and research checks are unchanged; current canon is [[Campaign Lore - Canon Reference]].
 
 ## Separated DM notes
 
@@ -37,7 +37,7 @@ Research checks
 | Investigation | 18 | Location clues for Morvanna's fortress |
 | Arcana | 20 | Principles of forbidden magical practices |
 
-Original location pitch (historical; superseded by LR33: the Crown now lies beneath the village, inside the binding)
+Original location pitch (historical; superseded by the current placement: the Crown now lies beneath the village, inside the binding)
 
 The Crown of Eternal Frost — Morvanna's Palace
 
@@ -62,6 +62,6 @@ Before the First Christmas (drafted)
 
 Next manuscript: The Testament of the Five Virtues. This will establish the creation of Santa's five sacred relics, their original purposes, how their magic is awakened, and the relationship between elemental power and emotional energy.
 
-Established lore (LR06, LR26, LR33, LR37): the five primordial orders, Morvanna's palace, primordial creature ancestry and the three forbidden practices.
+Established lore: the five primordial orders, Morvanna's palace, primordial creature ancestry and the three forbidden practices.
 
 All artwork remains subject to the campaign's artwork requirement.

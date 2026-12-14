@@ -6,7 +6,7 @@
 
 The Pentacle of Christmas
 
-Established approach (LR25): rather than abandoning the traditional five elements, give each one a Christmas-themed representation and a corresponding corruption.
+Established approach: rather than abandoning the traditional five elements, give each one a Christmas-themed representation and a corresponding corruption.
 
 | Element | Christmas virtue | Corrupted virtue |
 |---|---|---|
@@ -16,7 +16,7 @@ Established approach (LR25): rather than abandoning the traditional five element
 | Earth | Generosity | Greed |
 | Water | Love | Hatred |
 
-Each point represents a fundamental part of Santa's magical existence. The witch's curse inverts all five within him; the relics themselves stay sacred until the Awakening unites them with his corrupted presence (LR20).
+Each point represents a fundamental part of Santa's magical existence. The witch's curse inverts all five within him; the relics themselves stay sacred until the Awakening unites them with his corrupted presence.
 
 ## Traditional meanings
 
