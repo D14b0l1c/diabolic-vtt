@@ -9,6 +9,8 @@ ruleset: dnd-5e-2014
 
 **DM only. Contains the complete narrative premise and hidden encounters. Do not distribute to players.** This guide is a complete operational outline for the campaign in development, not a claim that its encounters are finished or balanced.
 
+[Running your first session? Start here.](First-Time%20DM%20Guide%20-%20Winter%20Wonderland.md)
+
 ## 01 — Introduction and Campaign Overview
 
 A dark Christmas fantasy mystery combining exploration, research, roleplaying and combat. Santa has vanished; Winter Wonderland's magic is failing. Eldrivar, the oldest elf, sacrifices his remaining magic to summon adventurers from different realms. They recover five sacred relics, confront Morvanna and bring Santa home. The ritual succeeds, but Santa returns cursed as the Forsaken Claus.
