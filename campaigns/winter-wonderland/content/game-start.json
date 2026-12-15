@@ -1,0 +1,86 @@
+{
+  "version": 1,
+  "sheets": [
+    {
+      "id": "eldrivar-first-keeper",
+      "role": "npc",
+      "room": "/content/Lairs/images/00%20Sanctum%20of%20the%20First%20Star%20map.webp",
+      "name": "Eldrivar",
+      "cls": "Wizard",
+      "race": "Ancient Winter Elf",
+      "level": 20,
+      "ac": 13,
+      "hp": 28,
+      "hpMax": 42,
+      "speed": 30,
+      "abil": {
+        "str": 8,
+        "dex": 16,
+        "con": 16,
+        "int": 20,
+        "wis": 16,
+        "cha": 10
+      },
+      "saves": {
+        "int": true,
+        "wis": true
+      },
+      "notes": "The First Keeper of Christmas, run by the DM. He guides the party and does not fight beside it.",
+      "token": "/content/Artwork/Tokens/Characters/Eldrivar%20-%20Token%20-%20512.webp"
+    },
+    {
+      "id": "solstice-snowy-owl",
+      "role": "npc",
+      "room": "/content/Lairs/images/00%20Sanctum%20of%20the%20First%20Star%20map.webp",
+      "name": "Solstice",
+      "cls": "",
+      "race": "Snowy owl",
+      "level": 1,
+      "ac": 11,
+      "hp": 1,
+      "hpMax": 1,
+      "speed": 5,
+      "abil": {
+        "str": 3,
+        "dex": 13,
+        "con": 8,
+        "int": 2,
+        "wis": 12,
+        "cha": 7
+      },
+      "notes": "Eldrivar's owl companion, run by the DM. It does not fight. Dismissed at the start: no token is on the map until it returns.",
+      "token": "/content/Artwork/Tokens/Characters/Solstice%20-%20Token%20-%20512.webp"
+    }
+  ],
+  "tokens": [
+    {
+      "map": "/content/Lairs/images/00%20Sanctum%20of%20the%20First%20Star%20map.webp",
+      "url": "/content/Artwork/Tokens/Characters/Eldrivar%20-%20Token%20-%20512.webp",
+      "name": "Eldrivar",
+      "kind": "npc",
+      "size": 1,
+      "hidden": false,
+      "x": 0.482143,
+      "y": 0.375,
+      "sheetId": "eldrivar-first-keeper"
+    }
+  ],
+  "pins": [
+    {
+      "map": "/content/Lairs/images/00%20Sanctum%20of%20the%20First%20Star%20map.webp",
+      "x": 0.5,
+      "y": 0.5,
+      "shown": true,
+      "title": "The Last Christmas Wish",
+      "note": "Without warning, your world fades into swirling snow and golden light. The sound of sleigh bells falls silent. You stand with strangers in an ancient chamber, five points glowing beneath your feet. An elderly elf leans heavily on his staff.\n\nTell the DM what the others see when your hero appears, and what your hero does first."
+    },
+    {
+      "map": "/content/Lairs/images/00%20Sanctum%20of%20the%20First%20Star%20map.webp",
+      "x": 0.517857,
+      "y": 0.375,
+      "shown": false,
+      "title": "Five Relics, One Hope",
+      "note": "Eldrivar, the First Keeper of Christmas, asks for your help. Santa has vanished and the magic of Winter Wonderland is fading. Christmas was founded on five sacred virtues, and their power was entrusted to five relics. To find him, recover what remains of that power.\n\nStar of Hope (Spirit, Hope): Archives of Eternal Winter\nBell of Joy (Air, Joy): Hall of Silent Bells\nLantern of Warmth (Fire, Warmth): House of the Hearth\nGift of Generosity (Earth, Generosity): Grand Workshop\nHeart of Love (Water, Love): Starlit Reindeer Barn\n\nRelics recovered: 0 of 5. You choose where to begin. Bring a recovered relic back to Eldrivar when you need guidance: finding a relic and learning to wield it are separate things."
+    }
+  ]
+}

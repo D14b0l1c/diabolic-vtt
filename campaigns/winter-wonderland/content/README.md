@@ -47,15 +47,21 @@ Files the tabletop reads from this campaign pack, laid out like the Halloween pa
 |---|---|---|
 | `../campaign.json` (pack root) | The campaign manifest: version 1, ruleset 5e-2014, id `winter-wonderland`, the title, and the switches. Lighting, personal fog, doors, scaling and split party are on; the Halloween-only clock, Devil's Die, Tricks-or-Treats, Essence and final progression are off. | Present; passes the tabletop's manifest check |
 | `theme.json` | The campaign's colours: version 1, name and one hex colour per tabletop colour name. Deep winter navy (`#101827` page, `#142235` panels, `#45617d` lines), frost-white text `#f1f8ff`, pale blue hints `#b6c9dc`, ice-blue accent `#b6dff5` with navy text on it, gold `#eacb78` and holly red `#a52332`. The join screen keeps the app's own colours. | Present; passes the tabletop's theme check |
+| `../Lairs/00 Sanctum of the First Star.md` and `../Lairs/images/00 Sanctum of the First Star map.webp` | The opening room: the DM's room note (scene steps, layout, starting tokens, the grid size line the tabletop reads) and the map picture, a runtime copy of the Sanctum overhead map in `Artwork/Scenes/` | Present |
+| `map-configs/00-sanctum-of-the-first-star.json` | The Sanctum's walls, low pedestals and balustrade, the village doors, six star lanterns, two candle stands and dim ambient light | Present; passes the tabletop's map setup check |
+| `room-scenes.json` | Keyed by map name: one player line, a DM summary and arrival squares per room | The Sanctum only |
+| `room-checks.json` | Keyed by map name: the checks the notes give with a DC | The Sanctum only |
+| `game-start.json` | What a new game starts with: Eldrivar's and Solstice's sheets, Eldrivar's token, and two pinned notes for the players (the opening, shown; the five-relic mission, hidden until the DM shows it) | Present |
+| `dm-only-pictures.json` | The pictures kept from players' screens until a token wearing them is shown: the bosses, the corrupted relics, the monsters and the final scenes | Present |
 
 ### Still to make, map by map
 
 | File | What it will hold | Made with |
 |---|---|---|
-| `map-configs/nn-title.json` | One per battle map: walls, doors (sealed exits for the binding), windows, lights, ambient light and terrain, as fractions of the picture | Each map in [[VTT Map Standard]] section 8, after it passes the gate in section 6 |
-| `room-scenes.json` | Keyed by map name: one player line, a DM summary and arrival squares per room; the Sanctum also records where the manifestation stands | The room notes in `Lairs/` |
-| `room-checks.json` | Keyed by map name: the checks and saves the location and area-events notes give with a DC (labels, ability, skills, DC, trigger, success, failure) | The area-events notes; DCs as written there, never new ones |
-| `game-start.json` | Optional: the sheets and hidden encounter tokens a new game starts with | After the maps and monster sheets are in the tabletop |
+| `map-configs/nn-title.json` | One per remaining battle map: walls, doors (sealed exits for the binding), windows, lights, ambient light and terrain, as fractions of the picture | Each map in [[VTT Map Standard]] section 8, after it passes the gate in section 6 |
+| `room-scenes.json` | The remaining rooms, added to the file above | The room notes in `Lairs/` |
+| `room-checks.json` | The remaining rooms' checks and saves (labels, ability, skills, DC, trigger, success, failure) | The area-events notes; DCs as written there, never new ones |
+| `game-start.json` | The monster sheets and hidden encounter tokens of later maps, added to the file above | After the maps and monster sheets are in the tabletop |
 | `rules-catalog.json` | Optional: the campaign's own items, feats and abilities for the character builder (relics, manuscript rewards) | Only if the owner wants them in the builder |
 
 Halloween's `candy.json` and `counterplay.json` belong to its Tricks-or-Treats and lair counterplay and have no Christmas use.
@@ -64,7 +70,7 @@ Halloween's `candy.json` and `counterplay.json` belong to its Tricks-or-Treats a
 
 These are reported to the tabletop side; nothing in the campaign is moved or renamed for them.
 
-- **Battle maps** are found only as `Lairs/images/NN Title map.<ext>`, with the grid read from `Size: C x R squares` in `Lairs/NN Title.md`. This pack has no `Lairs/` folder yet; it is created as each map is made ([[VTT Map Standard]] section 3).
+- **Battle maps** are found only as `Lairs/images/NN Title map.<ext>`, with the grid read from `Size: C x R squares` in `Lairs/NN Title.md`. This pack's `Lairs/` folder holds the Sanctum so far; the rest is added as each map is made ([[VTT Map Standard]] section 3).
 - **Monster tokens** are found only as `Monsters/images/<Name> token.png`. This pack keeps its tokens in `Artwork/Tokens/<Element>/<Name> - Token.png`.
 - **Monster notes** are listed from `Monsters/` itself (not its subfolders) when they carry `type: monster`. All 20 district monsters do; the two boss stat blocks are in `Monsters/Bosses/`.
 - **Handouts and cover** come from `Handouts/`; the door table `Handouts/Monster-List.md` drives the Devil's Die, which this campaign switches off.

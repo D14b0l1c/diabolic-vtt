@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "rooms": {
+    "00 Sanctum of the First Star": [
+      {
+        "label": "Eldrivar's exhaustion",
+        "kind": "check",
+        "ability": "wis",
+        "skills": [
+          "Medicine"
+        ],
+        "dc": 10,
+        "trigger": "Optional: a hero examines Eldrivar after the summoning",
+        "success": "Confirms his severe magical exhaustion",
+        "failure": "His exhaustion is plain to see anyway; no essential information is withheld"
+      }
+    ]
+  }
+}

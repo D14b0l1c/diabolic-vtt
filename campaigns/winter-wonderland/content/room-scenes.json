@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "rooms": {
+    "00 Sanctum of the First Star": {
+      "player": "An ancient ceremonial chamber of frozen stone. Five glowing points surround you, joined in a golden pentacle carved into the floor, and star lanterns throw a steady light on the walls. An elderly elf leans on a wooden staff before you. Tell the DM what your hero looks like, how they react and what they do.",
+      "dm": "The opening and the campaign's hub. No fight, trap or required check here. Heroes arrive together on the central dais; Eldrivar kneels just north of it. Run The Last Christmas Wish, The First Keeper and Five Relics, One Hope from Chapter I: read the opening, let each hero describe their arrival, introduce Eldrivar and give the five relics and their landmarks freely. Two notes are pinned on the map for the players: The Last Christmas Wish is shown from the start; show Five Relics, One Hope when Eldrivar gives the mission. The Keeper's Counsel answers questions; A Place of Refuge covers a rest. Solstice is dismissed at the start and is not on the map: place its token from its sheet when it lawfully returns. The south doors lead down the stair to the village; when the heroes first leave, run A Wonderland Forgotten. Record each hero's home realm and the relic count of 0 of 5.",
+      "arrival": {
+        "x": [
+          0.482143,
+          0.517857,
+          0.446429,
+          0.553571
+        ],
+        "y": [
+          0.482143,
+          0.517857
+        ]
+      },
+      "villain": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    }
+  }
+}

@@ -107,7 +107,7 @@ Historical planning snapshot below; the later Finishing pass, Phase 15A completi
 | Morvanna's domain and encounter | Established; tactical map and remaining validation pending |
 | Santa's final encounter and curse mechanics | Established; tactical map states and remaining validation pending |
 | Corrupted Elf roaming creature (six forms, routes, bestiary) | Drafted as a proposal 2026-12-15; decisions confirmed in the design review (2026-12-15); unvalidated, no art |
-| Battle maps and Map Builder configuration | Concepts created; playable maps pending (barn and Sanctum maps need regenerating) |
+| Battle maps and Map Builder configuration | The Sanctum overhead map is set up for the opening session (map 00); the other playable maps are pending |
 | Campaign testing and balancing | Pending |
 
 Library location still to do: overhead library battle map, 30 covers, full book contents, four monster illustrations and tokens, level 1-20 stat blocks, Astravex's full encounter, Star of Hope final abilities.
@@ -220,7 +220,7 @@ Owner-approved planning recommendation 2026-12-12: the complete, ordered list of
 | 13 | Remaining cinematic illustrations | Pending | Individual acceptance |
 | 14 | Optional art decision: uncorrupted Nicholas portrait and generic elf token | Restored Nicholas token made (A10, 2026-12-12); portrait and elf token pending | Owner |
 | 15 | Shared map standard and specifications | Done 2026-12-12: [[VTT Map Standard]] (artwork shapes, map numbers and names, Lairs/ room notes, map setups, order of making, twelve-point acceptance gate for items 16–25); one-line generation specs for all 20 map assets (section 8; maps come before covers 09–30); Crown split into 16 Entrance, 17 Interior, 18 Throne; Library navigation map at 153 × 102 plus nine room maps; no extra final-state pictures (section 9) | Owner |
-| 16 | Sanctum of the First Star overhead map (regenerate) | Regenerated 2026-12-12 (A07: top-down, roofless, no baked grid); Map Builder setup pending | Owner |
+| 16 | Sanctum of the First Star overhead map (regenerate) | Regenerated 2026-12-12 (top-down, roofless, no baked grid); set up for the opening session 2026-12-15 as map 00, with folded wall faces and pedestal fronts accepted as cosmetic exceptions (owner-approved design recommendation); final-encounter states pending | Owner |
 | 17 | Village overview | Concept only | Owner |
 | 18 | Library interior and battle maps (keep the established L78–L91 floor plan and 153 × 91 grid) | Concept and established floor plan | Owner |
 | 19 | Hall of Silent Bells maps | Concept only | Owner |
