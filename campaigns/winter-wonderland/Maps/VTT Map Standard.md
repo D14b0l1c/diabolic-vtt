@@ -1,7 +1,7 @@
 ---
 visibility: dm-only
 type: standard
-status: established (owner-approved planning recommendation 2026-12-12, Phase 15A item 15)
+status: established (owner-approved planning recommendation 2026-12-12)
 ---
 # VTT Map Standard
 
@@ -20,7 +20,7 @@ status: established (owner-approved planning recommendation 2026-12-12, Phase 15
 
 The campaign's map numbers. They stay the same whatever the encounter or restoration state.
 
-| ID | Location | Map type |
+| Map | Location | Map type |
 |---|---|---|
 | 00 | [[Sanctum of the First Star]] | Tactical |
 | 01 | [[Winter Wonderland Village]] | Travel overview |
@@ -36,7 +36,7 @@ The campaign's map numbers. They stay the same whatever the encounter or restora
 | 18 | Throne of the First Winter | Tactical |
 
 - Picture: `Lairs/images/NN Title map.webp`; room note: `Lairs/NN Title.md`; map setup: `content/map-configs/nn-title.json` (the title in lower case with hyphens). The Library navigation map is `Lairs/images/Archives of Eternal Winter map.webp`.
-- The 153 × 91 Library master plan (L78–L91) stays the authoritative geometry. The navigation map follows it room by room and is not used for token-scale fights; each room is fought on its own map. Moving between rooms keeps exploration, encounter states, defeated creatures and boss locks.
+- The 153 × 91 Library master plan stays the authoritative geometry. The navigation map follows it room by room and is not used for token-scale fights; each room is fought on its own map. Moving between rooms keeps exploration, encounter states, defeated creatures and boss locks.
 - LR32 stays the authoritative village geography ([[Village Layout]]).
 - The final-encounter states use map 00 throughout: the architecture never changes, so no extra Sanctum pictures are made (section 9).
 - The village overview gets no combat grid. If the engine needs one to show a map, that is recorded as a VTT integration requirement, not solved by inventing a grid.
@@ -45,7 +45,7 @@ The campaign's map numbers. They stay the same whatever the encounter or restora
 
 A new `Lairs/` folder holds one short note per tactical map. It moves nothing: the location and encounter notes stay authoritative, and the room note only points to them and gives positions. Each room note has:
 
-- the map title and its ID;
+- the map title and its number;
 - the exact line `Size: C x R squares`;
 - named areas with column and row ranges;
 - arrival squares, including other entrances;
@@ -75,7 +75,7 @@ A new `Lairs/` folder holds one short note per tactical map. It moves nothing: t
 
 ## 5. Order of making
 
-Sanctum of the First Star (A07 if it passes); Winter Wonderland Village; Archives navigation map; the nine Library rooms; Hall of Silent Bells; House of the Hearth; Grand Workshop; Starlit Reindeer Barn; Underground Passage; Crown entrance; Crown interior; Throne of the First Winter. 20 map assets, 19 of them new. Covers 09–30 resume only after the whole queue is made, checked and in the ledger. Each map is finished and accepted before the next. The existing Sanctum battle map (A07) is kept if it passes the gate below; accepted art is not regenerated without a reason.
+Sanctum of the First Star (the existing overhead map if it passes); Winter Wonderland Village; Archives navigation map; the nine Library rooms; Hall of Silent Bells; House of the Hearth; Grand Workshop; Starlit Reindeer Barn; Underground Passage; Crown entrance; Crown interior; Throne of the First Winter. 20 map assets, 19 of them new. Covers 09–30 resume only after the whole queue is made, checked and in the ledger. Each map is finished and accepted before the next. The existing Sanctum battle map (A07) is kept if it passes the gate below; accepted art is not regenerated without a reason.
 
 Appended to the queue (confirmed in the design review (2026-12-15)): the eleven elf route maps follow the original queue above, which keeps its order and its count of 20. Order: the five outer links clockwise from the Archives (Archives to Bells, Bells to Hearth, Hearth to Workshop, Workshop to Barn, Barn to Archives), then the five inner links (Archives to Hearth, Archives to Workshop, Bells to Workshop, Bells to Barn, Hearth to Barn), then the central Convergence region last, with its access points marked on the route maps. The joins are verified against the labelled village overview before any route map is generated. List and status: [[Map index]]. Where the route maps and the covers fall in the overall work is set by the finish list in the [[Development Tracker]].
 
@@ -109,9 +109,9 @@ Settled 2026-12-12 (owner-approved planning recommendation). Every request also 
 
 | Map | Grid | Picture | Spec |
 |---|---|---|---|
-| 00 Sanctum of the First Star | 28 × 28 | 1024 × 1024 | Keep A07 if it passes. Central manifestation circle and ritual dais; five relic pedestals and point controls oriented Spirit north, Air northeast, Fire southeast, Earth southwest, Water northwest; faint ash circle; protected observation alcove; 15–20-ft. circulation lanes; south exit to the village. |
+| 00 Sanctum of the First Star | 28 × 28 | 1024 × 1024 | Keep the existing overhead map if it passes. Central manifestation circle and ritual dais; five relic pedestals and point controls oriented Spirit north, Air northeast, Fire southeast, Earth southwest, Water northwest; faint ash circle; protected observation alcove; 15–20-ft. circulation lanes; south exit to the village. |
 | 01 Winter Wonderland Village | none | 1024 × 1024 | Snowy village overview following LR32 exactly: Sanctum at the centre, Archives north, Bells northeast, Hearth southeast, Workshop southwest, Barn northwest; pentacle star roads inside a circular outer road; cottages; each district's entrance recognisable; no tactical grid. |
-| Archives of Eternal Winter (navigation) | 153 × 102 | 1536 × 1024 | The [[Library Master Floor Plan]] room by room (positions, corridors, doors as L78–L91), 11 extra rows of solid stone; navigation only. The generator is not trusted to be exact: every room and connection is checked against the plan. |
+| Archives of Eternal Winter (navigation) | 153 × 102 | 1536 × 1024 | The [[Library Master Floor Plan]] room by room (positions, corridors, doors as established there), 11 extra rows of solid stone; navigation only. The generator is not trusted to be exact: every room and connection is checked against the plan. |
 | 02 Entrance Courtyard | 16 × 14 → 16 × 16 | 1024 × 1024 | Twilight walled courtyard: village gate south and Library doors north (columns 7–10), central walkway, celestial fountain (7–10, rows 6–8), west and east gardens, two memorials, four lanterns; 2 rows of padding. |
 | 03 Grand Reception | 18 × 14 → 21 × 14 | 1536 × 1024 | Public hall with floating candles: courtyard entrance south, central catalog desk (7–12, rows 4–6), west and east reading areas, directory cabinets, celestial mosaic, internal corridor north, passages west and east; 3 columns of padding. |
 | 04 Hall of Chronicles | 20 × 18 → 20 × 20 | 1024 × 1024 | Historical hall: entrance south and corridor exit north on the central aisle (9–12), historical mosaic, four shelf banks, two reading alcoves, historical lectern, two guardian alcoves; 2 rows of padding. |
@@ -126,15 +126,15 @@ Settled 2026-12-12 (owner-approved planning recommendation). Every request also 
 | 13 Grand Workshop | 24 × 24 | 1024 × 1024 | Tarnished gold and emerald-black workshop: 20-ft. south entrance, raised central platform reachable on foot, Gift alcove north, four corner subsystem controls, three 20 × 5-ft. distribution lanes with gate controls, four destination indicators, chained machinery, workbenches, toy lines. |
 | 14 Starlit Reindeer Barn | 36 × 24 | 1536 × 1024 | Glacial-cyan and frosted-timber stable complex: western 10 columns of stables and a protected reindeer area, eastern 26 × 24 healing sanctuary with central confluence platform, Heart alcove north, four basins, three 20 × 10-ft. frozen-path footprints, shallow water channels, 20-ft. south entrance. |
 | 15 Underground Passage | 36 × 24 | 1536 × 1024 | Ancient descending stone passage from the Sanctum stair (west) to the Crown entrance (east): silver inscriptions under frost, two widened landings, continuous walkable floor, solid rock around it, no permanent hazards. |
-| 16 Crown of Eternal Frost - Entrance | 30 × 30 (working) | 1024 × 1024 | Monumental frozen underground courtyard matching A03: descending entrance passage, black-ice stone floor, silver inscriptions, perimeter pillars, ceremonial palace gates, room for the spectral protector encounter, clear approach and retreat. |
-| 17 Crown of Eternal Frost - Interior | 36 × 24 (working) | 1536 × 1024 | Ancient palace hall matching A04: carved palace relief, five elemental sigils, silver lines converging into the floor, galleries to the five elemental chambers and the Forbidden Research Vault, rooms clearly separated by walkable corridors. |
-| 18 Throne of the First Winter | 26 × 26 | 1024 × 1024 | Black-ice throne chamber matching A05: throne and dais north, central Convergence, four crystal ward controls, two final controls, broken stone bastions, clear floor for three 20 × 5-ft. Bastion and three 20 × 10-ft. Whiteout footprints, 15–20-ft. lanes, southern retreat. |
+| 16 Crown of Eternal Frost - Entrance | 30 × 30 (working) | 1024 × 1024 | Monumental frozen underground courtyard matching the entrance scene art: descending entrance passage, black-ice stone floor, silver inscriptions, perimeter pillars, ceremonial palace gates, room for the spectral protector encounter, clear approach and retreat. |
+| 17 Crown of Eternal Frost - Interior | 36 × 24 (working) | 1536 × 1024 | Ancient palace hall matching the interior scene art: carved palace relief, five elemental sigils, silver lines converging into the floor, galleries to the five elemental chambers and the Forbidden Research Vault, rooms clearly separated by walkable corridors. |
+| 18 Throne of the First Winter | 26 × 26 | 1024 × 1024 | Black-ice throne chamber matching the inner chamber scene art: throne and dais north, central Convergence, four crystal ward controls, two final controls, broken stone bastions, clear floor for three 20 × 5-ft. Bastion and three 20 × 10-ft. Whiteout footprints, 15–20-ft. lanes, southern retreat. |
 
 The Library sizes come from each room's Layout table and are padded to a picture shape with solid stone (or the corridor stub where a door opens); the room note records the offset. The Crown entrance and interior sizes are working sizes: the location notes give none, so they are confirmed when the map is checked.
 
 ## 9. Final-encounter states on map 00
 
-No extra Sanctum pictures. The chamber's architecture never changes, so every stage uses map 00 with DM-controlled states; the cinematic moments already have scene art (A01, A02, A06, A11).
+No extra Sanctum pictures. The chamber's architecture never changes, so every stage uses map 00 with DM-controlled states; the cinematic moments already have scene art (The Rite, The Awakening, the Sanctum concept and The Departure).
 
 | State | Shown by |
 |---|---|

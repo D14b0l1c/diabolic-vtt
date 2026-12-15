@@ -22,7 +22,7 @@ Let the heroes choose where to go. Open the location and use its events when the
 
 ## First data file
 
-[Area event data](area-events.json) indexes 28 events across Winter Wonderland Village and the Archives of Eternal Winter. Each area points to its source note. The event entries include the original ID, title, event context, DM trigger, and authored read-aloud where available.
+[Area event data](area-events.json) indexes 28 events across Winter Wonderland Village and the Archives of Eternal Winter. Each area points to its source note. The event entries include the data file's own event id, title, event context, DM trigger, and authored read-aloud where available.
 
 This is campaign data for the DM. The trigger and context describe when an event applies. The source note gives the full checks, timing, effects, and persistence rules. Show read-aloud to players only when the DM reveals the event. The VTT has yet to load this file.
 
@@ -35,7 +35,7 @@ This is campaign data for the DM. The trigger and context describe when an event
 | Encounters and roll tables | Creature profiles, placements, and the campaign's existing local dice procedures |
 | Campaign progress | Resolved events, guardian outcomes, relic recovery, manuscript discoveries, and leystone restoration |
 
-Use the existing event IDs in the data so a saved game can recognize completed events. Show room and event names at the table. The linked campaign notes define the rules.
+Keep the existing event ids in the data file so a saved game can recognize completed events. Show room and event names at the table. The linked campaign notes define the rules.
 
 ## Structured campaign data
 
