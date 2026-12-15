@@ -37,7 +37,7 @@ The campaign's map numbers. They stay the same whatever the encounter or restora
 
 - Picture: `Lairs/images/NN Title map.webp`; room note: `Lairs/NN Title.md`; map setup: `content/map-configs/nn-title.json` (the title in lower case with hyphens). The Library navigation map is `Lairs/images/Archives of Eternal Winter map.webp`.
 - The 153 × 91 Library master plan stays the authoritative geometry. The navigation map follows it room by room and is not used for token-scale fights; each room is fought on its own map. Moving between rooms keeps exploration, encounter states, defeated creatures and boss locks.
-- LR32 stays the authoritative village geography ([[Village Layout]]).
+- [[Village Layout]] stays the authoritative village geography.
 - The final-encounter states use map 00 throughout: the architecture never changes, so no extra Sanctum pictures are made (section 9).
 - The village overview gets no combat grid. If the engine needs one to show a map, that is recorded as a VTT integration requirement, not solved by inventing a grid.
 
@@ -75,7 +75,7 @@ A new `Lairs/` folder holds one short note per tactical map. It moves nothing: t
 
 ## 5. Order of making
 
-Sanctum of the First Star (the existing overhead map if it passes); Winter Wonderland Village; Archives navigation map; the nine Library rooms; Hall of Silent Bells; House of the Hearth; Grand Workshop; Starlit Reindeer Barn; Underground Passage; Crown entrance; Crown interior; Throne of the First Winter. 20 map assets, 19 of them new. Covers 09–30 resume only after the whole queue is made, checked and in the ledger. Each map is finished and accepted before the next. The existing Sanctum battle map (A07) is kept if it passes the gate below; accepted art is not regenerated without a reason.
+Sanctum of the First Star (the existing overhead map if it passes); Winter Wonderland Village; Archives navigation map; the nine Library rooms; Hall of Silent Bells; House of the Hearth; Grand Workshop; Starlit Reindeer Barn; Underground Passage; Crown entrance; Crown interior; Throne of the First Winter. 20 map assets, 19 of them new. Covers 09–30 resume only after the whole queue is made, checked and in the ledger. Each map is finished and accepted before the next. The existing Sanctum battle map is kept if it passes the gate below; accepted art is not regenerated without a reason.
 
 Appended to the queue (confirmed in the design review (2026-12-15)): the eleven elf route maps follow the original queue above, which keeps its order and its count of 20. Order: the five outer links clockwise from the Archives (Archives to Bells, Bells to Hearth, Hearth to Workshop, Workshop to Barn, Barn to Archives), then the five inner links (Archives to Hearth, Archives to Workshop, Bells to Workshop, Bells to Barn, Hearth to Barn), then the central Convergence region last, with its access points marked on the route maps. The joins are verified against the labelled village overview before any route map is generated. List and status: [[Map index]]. Where the route maps and the covers fall in the overall work is set by the finish list in the [[Development Tracker]].
 
@@ -110,7 +110,7 @@ Settled 2026-12-12 (owner-approved planning recommendation). Every request also 
 | Map | Grid | Picture | Spec |
 |---|---|---|---|
 | 00 Sanctum of the First Star | 28 × 28 | 1024 × 1024 | Keep the existing overhead map if it passes. Central manifestation circle and ritual dais; five relic pedestals and point controls oriented Spirit north, Air northeast, Fire southeast, Earth southwest, Water northwest; faint ash circle; protected observation alcove; 15–20-ft. circulation lanes; south exit to the village. |
-| 01 Winter Wonderland Village | none | 1024 × 1024 | Snowy village overview following LR32 exactly: Sanctum at the centre, Archives north, Bells northeast, Hearth southeast, Workshop southwest, Barn northwest; pentacle star roads inside a circular outer road; cottages; each district's entrance recognisable; no tactical grid. |
+| 01 Winter Wonderland Village | none | 1024 × 1024 | Snowy village overview following [[Village Layout]] exactly: Sanctum at the centre, Archives north, Bells northeast, Hearth southeast, Workshop southwest, Barn northwest; pentacle star roads inside a circular outer road; cottages; each district's entrance recognisable; no tactical grid. |
 | Archives of Eternal Winter (navigation) | 153 × 102 | 1536 × 1024 | The [[Library Master Floor Plan]] room by room (positions, corridors, doors as established there), 11 extra rows of solid stone; navigation only. The generator is not trusted to be exact: every room and connection is checked against the plan. |
 | 02 Entrance Courtyard | 16 × 14 → 16 × 16 | 1024 × 1024 | Twilight walled courtyard: village gate south and Library doors north (columns 7–10), central walkway, celestial fountain (7–10, rows 6–8), west and east gardens, two memorials, four lanterns; 2 rows of padding. |
 | 03 Grand Reception | 18 × 14 → 21 × 14 | 1536 × 1024 | Public hall with floating candles: courtyard entrance south, central catalog desk (7–12, rows 4–6), west and east reading areas, directory cabinets, celestial mosaic, internal corridor north, passages west and east; 3 columns of padding. |
