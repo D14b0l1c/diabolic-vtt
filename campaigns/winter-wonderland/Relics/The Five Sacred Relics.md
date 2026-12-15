@@ -1,6 +1,6 @@
 # The Five Sacred Relics
 
-> Relic names were proposed; the five virtues are established. Latest descriptions from [[The Testament of the Five Virtues]]. Design 2 of the generated artwork chosen.
+> Relic names, virtues and activation specifications are established (owner-approved 2026-12-10; each relic's own note). Latest descriptions from [[The Testament of the Five Virtues]]. Design 2 of the generated artwork chosen.
 
 ## Descriptions
 

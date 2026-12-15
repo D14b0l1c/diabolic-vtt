@@ -2,7 +2,7 @@
 
 ![[Library concept.png|400]]
 
-> Location 01. Spirit · Hope · Despair. Proposed design. Book list in [[Library Catalog]].
+> Location 01. Spirit · Hope · Despair. Established district (LR32); the 30-book inventory, research mechanics and interior layout are established ([[Library Catalog]], [[Library Master Floor Plan]]).
 
 The Archives of Eternal Winter
 Spirit · Hope · Despair
@@ -234,7 +234,7 @@ Every book should eventually have its own cover, visible title, readable campaig
 
 The library should contain genuine, discoverable knowledge that gives players meaningful advantages throughout the campaign—not just decorative bookshelves.
 
-Development status: The 30-book inventory, research mechanics, and interior layout are proposed designs. The full manuscripts, individual book artwork, and calibrated library battle map have not yet been created.
+Development status: the 30-book inventory, research mechanics and interior layout are established and all 30 manuscripts are drafted ([[Library Catalog]]). Individual book artwork is partly made (8 of 30 covers, [[Art Direction]]); the calibrated library battle map is still to make ([[Map index]]).
 
 ## Accessibility recommendation
 

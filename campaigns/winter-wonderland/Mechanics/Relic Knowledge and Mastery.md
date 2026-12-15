@@ -1,6 +1,6 @@
 # Relic Knowledge and Mastery
 
-> Established: players can use Santa's items but must learn them. Mastery stages are proposed homebrew, not balanced.
+> Established: players can use Santa's items but must learn them. The mastery stages and the shared sacred relic rules below are established (owner-approved 2026-12-10) homebrew, not yet playtested.
 
 ## Latest
 
