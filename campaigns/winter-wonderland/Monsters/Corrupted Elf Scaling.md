@@ -83,11 +83,11 @@ Party size never changes an elf's own numbers; it changes how many appear (the d
 
 ## Challenge Rating
 
-Not calculated, for levels 1, 5, 10, 15 or 20. The method in [[Consistency Audit]] (M819–M829, M851) needs a three-round damage routine, and the elf's spell save DC, spell attack bonus and the damage caps of its destructive spells are not set, so any CR figure would need invented numbers. The target 1/4 at level 1 stays as a target only; status: target, not calculated. Provisional recommendation (2026-12-15), to be confirmed in the design review.
+Not calculated, for levels 1, 5, 10, 15 or 20. The method in [[Consistency Audit]] (M819–M829, M851) needs a three-round damage routine, and the elf's spell save DC, spell attack bonus and the damage caps of its destructive spells are not set, so any CR figure would need invented numbers. The target 1/4 at level 1 stays as a target only; status: target, not calculated. Confirmed in the design review (2026-12-15): the 1/4 stays a target until it is calculated.
 
 ## Rewards
 
-None: Corrupted Elves drop no items, and the campaign advances by milestones, so there is no per-kill XP (provisional recommendation (2026-12-15), to be confirmed in the design review).
+None: Corrupted Elves drop no items, and the campaign advances by milestones, so there is no per-kill XP (confirmed in the design review (2026-12-15)).
 
 ## Not yet established
 

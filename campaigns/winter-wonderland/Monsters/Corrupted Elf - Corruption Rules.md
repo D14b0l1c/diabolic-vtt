@@ -6,11 +6,11 @@ type: monster-rules
 
 The resource rules of the [[Corrupted Elf]]: the corruption charges that pay for its named powers, and the spell points that pay for its spells. Both are shared by all six forms and neither resets when the elf transforms. The two pools are separate: signature powers cost corruption charges only and never spell points; spell points pay for spells only. Numbers: [[Corrupted Elf Scaling]]. Powers: [[Corrupted Elf - Powers]].
 
-Status. Corruption charges belong to the approved mechanical build (owner-approved planning recommendation 2026-12-15). The spell point system and the spell lists are a later recommendation in the same design thread and are proposed, not final (the held-spell and spell-point decisions below are provisional): every spell still needs verification against the 2014 Player's Handbook, damage balancing and playtesting before it becomes a campaign rule.
+Status. Corruption charges belong to the approved mechanical build (owner-approved planning recommendation 2026-12-15). The spell point system and the spell lists are a later recommendation in the same design thread and are proposed, not final (the held-spell and spell-point decisions below are confirmed in the design review (2026-12-15)): every spell still needs verification against the 2014 Player's Handbook, damage balancing and playtesting before it becomes a campaign rule.
 
 ## Corruption charges
 
-Signature powers use corruption charges only; they never cost spell points. Spell points pay for spells only (provisional recommendation (2026-12-15), to be confirmed in the design review).
+Signature powers use corruption charges only; they never cost spell points. Spell points pay for spells only (confirmed in the design review (2026-12-15)).
 
 All named active signature powers draw on one pool of corruption charges per encounter, whatever the form: one charge at levels 1–4 and two from level 5. Basic attacks, passive features, reactions marked as passive and countermeasures cost no charge. The pool is shared so that an elf never gets a fresh supply of powers each time it transforms. Convergence Burst uses one charge. A charge spent in one form stays spent in the next.
 
@@ -131,9 +131,9 @@ Earth elves rely on Gilded Fist, Golden Shackles and Hardened Avarice rather tha
 
 Concentration on a spell continues after a transformation under the normal rules. A spell already cast keeps its original damage type and effects. New spells come only from the current form's list. The Convergence form uses the list of its current influence, never every list at once. Spell points, corruption charges, reactions and actions do not reset.
 
-## Decisions taken (provisional)
+## Decisions taken
 
-Each item below is a provisional recommendation (2026-12-15), to be confirmed in the design review.
+Each item below is confirmed in the design review (2026-12-15).
 
 - **Held spells.** Chain Lightning, Sunbeam, Otiluke's Freezing Sphere, Stone Shape, Stoneskin, Wall of Stone and Move Earth exceed their form's spell-level cap and stay excluded from the lists. No substitute spells are added, so the Earth list ends at Meld into Stone (level 5), the Air list at Telekinesis (13), the Fire list at Flame Strike (13) and the Water list at Cone of Cold (13).
 - **Powers and points.** Signature powers cost corruption charges only and never spell points; spell points pay for spells only.

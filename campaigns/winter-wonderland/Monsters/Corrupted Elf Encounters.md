@@ -12,6 +12,12 @@ This is the explicit local mechanic that allows random events on the roads (see 
 
 Roll once when the party enters a new road segment: a stretch of a route between two districts, or between a district and the center. Do not roll each combat round, and do not roll each time an elemental boundary is crossed. Use the circular and the direct roads alike.
 
+Repeats and later trips (confirmed in the design review (2026-12-15)):
+
+- The same result may come up on different segments in one trip.
+- Roll once for each eligible segment in a trip, and keep that result if the party backtracks along the segment or crosses a boundary on it.
+- On a later trip, roll again only for eligible unresolved segments. Where a surviving patrol is recorded, resume that patrol with its saved state. Skip cleared segments.
+
 The elf's form is not rolled. Geography decides it ([[Corrupted Elf#Transformation]]); the dice decide whether, how many, how they behave and, for the center, which element is dominant.
 
 ## d20: does an encounter happen?
@@ -24,15 +30,15 @@ The elf's form is not rolled. Geography decides it ([[Corrupted Elf#Transformati
 | 17–19 | Corrupted Elf ambush | 15% |
 | 20 | Enhanced corruption encounter | 5% |
 
-The environmental corruption event and the enhanced corruption encounter are written below (provisional recommendation (2026-12-15), to be confirmed in the design review). A patrol is met out in the open; an ambush is prepared against the party (see the behavior die).
+The environmental corruption event and the enhanced corruption encounter are written below, confirmed in the design review (2026-12-15). A patrol is met out in the open; an ambush is prepared against the party (see the behavior die).
 
 ### Environmental corruption event (d20 9–12)
 
-A sign, not a fight. The DM reads a short atmospheric clue that fits the form the elves wear on that stretch of road (a hush and pale violet light for Spirit, wind-chimes and sudden quiet for Air, scorched stone and heat for Fire, gilded scraps and chain marks for Earth, rimed ice and a bitter chill for Water, all of them mingling in the center). Then a DC 12 Wisdom (Perception) or Intelligence (Investigation) check, made by any hero, tells the party which form's region the elf wears there and reveals one of its five countermeasures ([[Corrupted Elf - Powers]]): the countermeasure of that form, or one the DM picks in the center. A failure reveals nothing more. There is no damage, no penalty and no elf; no clue or objective depends on the roll ([[Area Events Index]]). Provisional recommendation (2026-12-15), to be confirmed in the design review.
+A sign, not a fight. The DM reads a short atmospheric clue that fits the form the elves wear on that stretch of road (a hush and pale violet light for Spirit, wind-chimes and sudden quiet for Air, scorched stone and heat for Fire, gilded scraps and chain marks for Earth, rimed ice and a bitter chill for Water, all of them mingling in the center). The sign reveals the identified form's countermeasure ([[Corrupted Elf - Powers]]): a successful DC 12 Wisdom (Perception) or Intelligence (Investigation) check, made by any hero, links the sign to the form to expect on that stretch of road. In the central region the DM picks one influence evident in the sign and reveals its countermeasure. A failure reveals nothing more. The sign is harmless (no damage, no penalty, no elf), and essential progress never depends on the check ([[Area Events Index]]). Confirmed in the design review (2026-12-15).
 
 ### Enhanced corruption encounter (d20 20)
 
-Run it as a patrol or ambush, rolling the d4 and d6 below as usual, with one extra elf added. Before level 3 the total stays within the cap of two elves. Every elf in an enhanced encounter starts with a full spell-point pool ([[Corrupted Elf - Corruption Rules]]), even when the group was met before and had spent points. Nothing else changes: the numbers are those of [[Corrupted Elf Scaling]]. Provisional recommendation (2026-12-15), to be confirmed in the design review.
+For a fresh encounter, run it as a patrol or ambush, rolling the d4 and d6 below as usual, with one extra elf added. Below level 3 the total stays within the cap of two elves. The group starts at full spell points ([[Corrupted Elf - Corruption Rules]]). A previously encountered patrol is not refreshed: it keeps its recorded spell points and other state. Nothing else changes: the numbers are those of [[Corrupted Elf Scaling]]. Confirmed in the design review (2026-12-15).
 
 ## d4: how many elves?
 
@@ -106,7 +112,7 @@ The most magically advanced elves are around the Archives, where manuscripts and
 
 ## Running it (first-time DM)
 
-1. Roll the d20 when the party enters a new segment. On 9–12 read the clue and call for the DC 12 check; on 20 add one elf and fill its spell points.
+1. Roll the d20 when the party enters a new segment. On 9–12 read the clue and call for the DC 12 check; on 20, for a fresh encounter, add one elf and start the group at full spell points. On a later trip follow the rule under When to roll.
 2. On a patrol, ambush or enhanced encounter, roll the d4 for the number (cap two for a beginner party under level 3) and the d6 for behavior.
 3. Lock the scaling when initiative is rolled ([[Corrupted Elf Scaling]]) and set each elf's form from where it stands.
 4. Describe the elf's look before the fight; say what the powers do before they are used. Telegraph delayed hazards.
@@ -117,9 +123,8 @@ The mechanic works without Diabolic VTT; the tabletop needs only the dice, the f
 
 ## Rewards
 
-Provisional recommendation (2026-12-15), to be confirmed in the design review: Corrupted Elves drop no items, and the campaign advances by milestones, so there is no per-kill XP. Defeating an elf is its own reward: a safer road. The first corrupted-elf encounter also brings Eldrivar's gift of a manuscript ([[The Five Faces of Corruption]]).
+Confirmed in the design review (2026-12-15): Corrupted Elves drop no items, and the campaign advances by milestones, so there is no per-kill XP. Defeating an elf is its own reward: a safer road. The first actual elf encounter also brings Eldrivar's guaranteed gift of a manuscript ([[The Five Faces of Corruption]]).
 
 ## Not yet settled
 
 - A Challenge Rating and encounter difficulty for each group size and level ([[Corrupted Elf Scaling]]: the Challenge Rating could not be calculated without inventing numbers).
-- Whether the route d20 repeats every time the heroes re-enter a cleared segment (cleared patrols stay defeated; the rest of the table is unspecified).

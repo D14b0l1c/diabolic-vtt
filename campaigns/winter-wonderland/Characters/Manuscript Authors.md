@@ -34,4 +34,4 @@
 | Malverith, the Examiner of Broken Seals | [[The Anatomy of a Curse]] |
 | Vaeltheryn, the Witness of the Uncharted Horizon | [[The Realm Beyond the Veil]] |
 | Eryndhal, the Keeper of the Unbroken Seal | [[The Severance of Sacred Power]] |
-| [[Eldrivar]], the First Keeper of Christmas | [[The Five Faces of Corruption]] (manuscript 31, outside the thirty; provisional recommendation (2026-12-15), to be confirmed in the design review) |
+| [[Eldrivar]], the First Keeper of Christmas | [[The Five Faces of Corruption]] (manuscript 31, outside the thirty; confirmed in the design review (2026-12-15)) |

@@ -4,7 +4,7 @@ type: location-dashboard
 ---
 # Inner Star Routes
 
-The direct roads of the pentacle. Each of the five segments joins two districts that are not neighbors, straight across the village, so a party can cross without going round the ring. Overview: [[Elf Routes]]. Outer ring: [[Outer Circular Route]]. Creature: [[Corrupted Elf]]. Encounters: [[Corrupted Elf Encounters]]. Status: proposed design, no route maps made yet. The pairs follow from the compass in the [[VTT Map Standard]] (Archives north, Hall of Silent Bells northeast, House of the Hearth southeast, Grand Workshop southwest, Starlit Reindeer Barn northwest); the pairs are kept as they are (provisional recommendation (2026-12-15), to be confirmed in the design review) and are to be checked against the labelled village overview when the route maps are made.
+The direct roads of the pentacle. Each of the five segments joins two districts that are not neighbors, straight across the village, so a party can cross without going round the ring. Overview: [[Elf Routes]]. Outer ring: [[Outer Circular Route]]. Creature: [[Corrupted Elf]]. Encounters: [[Corrupted Elf Encounters]]. Status: proposed design, no route maps made yet. The pairs follow from the compass in the [[VTT Map Standard]] (Archives north, Hall of Silent Bells northeast, House of the Hearth southeast, Grand Workshop southwest, Starlit Reindeer Barn northwest); the pairs are kept as they are (confirmed in the design review (2026-12-15)) and the joins are verified against the labelled village overview before the route maps are generated. The five inner maps follow the five outer ones in the queue, in this order: Archives to Hearth, Archives to Workshop, Bells to Workshop, Bells to Barn, Hearth to Barn ([[Map index]]).
 
 The star roads run across the village between the districts and toward the center, crossing one another. Along a direct road an elf wears the form of the nearest district and changes at the route's boundary (default: just past the midpoint toward the district ahead). Only the central region around the [[Sanctum of the First Star]] is mixed-element, where every elf is Convergence. Countermeasures are in [[Corrupted Elf - Powers]].
 
@@ -50,11 +50,11 @@ The star roads run across the village between the districts and toward the cente
 
 ## The central region and its access routes
 
-The Sanctum of the First Star stands at the center of the pentacle. Around it the five elements converge, and every elf there is Convergence; at the start of each of its turns it rolls the affinity d6 ([[Corrupted Elf - Powers]]). Elves keep out of any protected sanctuary. The access routes from the Sanctum to the star roads are shown as markers on the route maps, with no maps of their own; the central region is one map (provisional recommendation (2026-12-15), to be confirmed in the design review).
+The Sanctum of the First Star stands at the center of the pentacle. Around it the five elements converge, and every elf there is Convergence; at the start of each of its turns it rolls the affinity d6 ([[Corrupted Elf - Powers]]). Elves keep out of any protected sanctuary. The access routes from the Sanctum to the star roads are shown as markers on the route maps, with no maps of their own; the central region is one map, made last of the eleven, with its access points marked on the route maps (confirmed in the design review (2026-12-15)).
 
 ## Encounter notes
 
-- One roll on entering each segment, and one when the party enters the central region ([[Corrupted Elf Encounters]]).
+- One roll on entering each segment, and one when the party enters the central region, once per trip; the result stands on a backtrack or a boundary crossing. Later trips: [[Corrupted Elf Encounters#When to roll]].
 - A star road crosses other roads; crossings are good places for guarding groups.
 - Convergence elves are met only in the central region, where the "dominant element" d6 applies.
 - Route map status: five maps to make, plus one map for the central region, with access routes as markers on the route maps ([[Map index]]).
