@@ -151,5 +151,5 @@ test("held candy is used with fingertip-size buttons; fold-outs are big enough t
 });
 
 test("the game's title in the menu takes its own line when the name, code and Leave do not fit beside it", () => {
-  assert.match(css, /\.menu-head \{ align-items: flex-start; gap: 6px; flex-wrap: wrap; \} \.menu-head #gtitle \{ flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; \} \.menu-head \.who \{ white-space: nowrap; margin-left: auto; \}/);
+  assert.match(css, /\.menu-head \{ align-items: flex-start; gap: 6px; flex-wrap: wrap; \} \.menu-head #gtitle \{ flex: 1 1 9em; min-width: 0; overflow-wrap: anywhere; \} \.menu-head \.who \{ white-space: nowrap; margin-left: auto; \}/);
 });

@@ -96,8 +96,8 @@ button { cursor: pointer; } button:hover { border-color: var(--accent); }
 
 aside { width: 320px; display: flex; flex-direction: column; background: var(--panel); border-left: 1px solid var(--line); padding: 10px; gap: 6px; overflow: hidden; }
 aside header { display: flex; justify-content: space-between; color: var(--accent); }
-/* the game's title takes the room it needs; the name, code and Leave go to a line of their own when they do not fit beside it */
-.menu-head { align-items: flex-start; gap: 6px; flex-wrap: wrap; } .menu-head #gtitle { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; } .menu-head .who { white-space: nowrap; margin-left: auto; }
+/* the game's title keeps at least about two words of room; the name, code and Leave go to a line of their own when they do not fit beside it */
+.menu-head { align-items: flex-start; gap: 6px; flex-wrap: wrap; } .menu-head #gtitle { flex: 1 1 9em; min-width: 0; overflow-wrap: anywhere; } .menu-head .who { white-space: nowrap; margin-left: auto; }
 #scene header { align-items: flex-start; }
 aside h3 { margin: 6px 0; font-size: 13px; text-transform: uppercase; letter-spacing: 1px; color: var(--dim); }
 #maps { width: 100%; }
