@@ -3,7 +3,7 @@ type: monster
 ---
 # Corrupted Elf
 
-Roaming creature of the village roads: the [[Outer Circular Route]], the [[Inner Star Routes]] and the central region. One creature with six elemental forms (Spirit, Air, Fire, Earth, Water, Convergence), not six species. Powers detail: [[Corrupted Elf - Powers]]. Spells and charges: [[Corrupted Elf - Corruption Rules]]. Shared numbers: [[Corrupted Elf Scaling]]. Encounters: [[Corrupted Elf Encounters]]. Bestiary: [[The Five Faces of Corruption]]. Status: proposed design (owner-approved planning recommendation 2026-12-15); no card, token or artwork yet, and no Challenge Rating has been calculated.
+Roaming creature of the village roads: the [[Outer Circular Route]], the [[Inner Star Routes]] and the central region. One creature with six elemental forms (Spirit, Air, Fire, Earth, Water, Convergence), not six species. Powers detail: [[Corrupted Elf - Powers]]. Spells and charges: [[Corrupted Elf - Corruption Rules]]. Shared numbers: [[Corrupted Elf Scaling]]. Encounters: [[Corrupted Elf Encounters]]. Bestiary: [[The Five Faces of Corruption]]. Status: proposed design (owner-approved planning recommendation 2026-12-15), with later decisions marked provisional; no card, token or artwork yet, and no Challenge Rating has been calculated.
 
 ## Backstory
 
@@ -13,7 +13,13 @@ Corruption, not a curse: the elf's own virtue was turned into its dark counterpa
 
 ## Appearance
 
-A Medium elf in the tattered remains of Christmas clothing whose look follows its form. The **Spirit** form is pale and translucent, with hollow violet eyes, blackened fingertips, wisps of spiritual energy and deteriorating Christmas clothing. The looks of the other five forms are not yet designed; they are set before any artwork is made, and the artwork follows the powers, not the other way round.
+A Medium elf in the tattered remains of Christmas clothing whose look follows its form. The **Spirit** form is pale and translucent, with hollow violet eyes, blackened fingertips, wisps of spiritual energy and deteriorating Christmas clothing. The looks of the other five forms are written below as text (provisional recommendation (2026-12-15), to be confirmed in the design review); artwork stays on hold, and any artwork follows the powers, not the other way round.
+
+- **Air (Sorrow), the Bell Hall.** Skin with a cold silver-blue sheen, small bells and chimes sewn into the clothing that never ring, hair and torn cloth stirring in a wind that is not there, and a mouth open in a soundless wail.
+- **Fire (Wrath), the Hearth.** Ember-orange light glowing through cracks in the skin, clothing singed and smoking at the hems, hands that glow like coals and leave scorch marks, and a flush of heat around the elf.
+- **Earth (Greed), the Workshop.** Flecks of gold leaf across green-tinged skin, clothing stiff with gift-wrap scraps and gilt ribbon, knuckles armored in hammered gold and a hunched, grasping posture.
+- **Water (Hatred), the Barn.** Ice-turquoise rime crusting the shoulders, fingers and lashes, straw-stained clothing frozen stiff, a clouded breath that does not warm, and a fixed, bitter stare.
+- **Convergence, the center.** A shifting blend of all five: violet, silver-blue, ember-orange, gold-green and turquoise drift across the body, and the one uppermost at the moment shows strongest while the others fade behind it. The clothing is a patchwork of all five districts' ruin.
 
 A change of form is visible: appearance and token change at once when the elf crosses into a new region, and a hero who watches can tell which district's power it now wears.
 
@@ -31,7 +37,7 @@ A change of form is visible: appearance and token change at once when the elf cr
 - **Resistances** none at levels 1–4; from level 5 the current form's resistance (Spirit psychic, Air thunder, Fire fire, Earth force, Water cold). Convergence takes the resistance of its current influence.
 - **Senses** darkvision 60 ft., passive Perception 10 + PB (level 1: 12).
 - **Languages** Common, Elvish.
-- **Challenge** target 1/4 at level 1, pending validation; not calculated for any level.
+- **Challenge** target 1/4 at level 1, kept as a target; not calculated for any level (see Challenge Rating below).
 
 L = highest participating hero level when initiative begins (encounter lock). PB: +2 (L1–4), +3 (5–8), +4 (9–12), +5 (13–16), +6 (17–20). Attack PB + 2 + floor(L/8). Signature DC 10 + PB + floor(L/8).
 
@@ -125,11 +131,15 @@ Every form has an answer that needs no manuscript, relic or spell, in the style 
 
 ## Bestiary knowledge
 
-[[The Five Faces of Corruption]] explains who the elves were, the five manifestations, why they change as they cross the village, their connection to the pentacle, their weaknesses and the central Convergence form. DM notes and the discovery table: [[The Five Faces of Corruption - DM Reference]]. No numbers are revealed to players.
+[[The Five Faces of Corruption]] explains who the elves were, the five manifestations, why they change as they cross the village, their connection to the pentacle, their weaknesses and the central Convergence form. It is provisional manuscript 31, outside the 30-book shelf and not on the discovery roll: Eldrivar gives it to the party after their first corrupted-elf encounter. DM notes and the discovery table: [[The Five Faces of Corruption - DM Reference]]. No numbers are revealed to players.
 
 ## Defeat, rewards and persistence
 
-Defeated patrols stay defeated: they do not respawn when the heroes use the road again, so clearing a route is meaningful. A group the heroes have already met keeps its state (current HP, spent charges, spell points and powers) if the heroes retreat and meet the same group later. Rewards and what, if anything, an elf drops are not yet set; advancement follows the campaign-wide rules.
+Defeated patrols stay defeated: they do not respawn when the heroes use the road again, so clearing a route is meaningful. A group the heroes have already met keeps its state (current HP, spent charges, spell points and powers) if the heroes retreat and meet the same group later. Corrupted Elves drop no items and give no per-kill XP: the campaign advances by milestones (provisional recommendation (2026-12-15), to be confirmed in the design review).
+
+## Challenge Rating
+
+Not calculated. The Consistency Audit method (defensive and offensive CR averaged, M819–M829 and M851) needs a legal three-round damage routine, and the elf's best routine depends on numbers that are not set: the spell save DC and spell attack bonus (the shared ability scores give Intelligence, Wisdom and Charisma modifiers of +0 or +1, unlike the signature DC), the damage caps for Fireball, Lightning Bolt and the other destructive spells, and which spell each form casts in which round. Choosing them here would be inventing numbers. The target 1/4 at level 1 therefore stays as the target, and no level 5, 10, 15 or 20 value is given. Status: target only, not calculated; the calculation waits for the spell numbers and the design review (provisional recommendation (2026-12-15), to be confirmed in the design review).
 
 ## Tracking per elf
 
@@ -146,6 +156,8 @@ Proposed design, not validated.
 | Forms | Six, one creature; state preserved across changes |
 | Powers | Listed per form with unlock levels and countermeasures ([[Corrupted Elf - Powers]]) |
 | Spellcasting | Proposed; spell verification and damage caps pending |
-| CR | Not calculated (target 1/4 at level 1) |
+| CR | Not calculated: target 1/4 at level 1; method blocked by unset spell numbers (see Challenge Rating) |
 | Combat testing | Not done |
+| Looks of the five other forms | Written as text, provisional; no art |
+| Rewards | None (no drops, milestone advancement), provisional |
 | Art, card, token | Not made (artwork on hold) |

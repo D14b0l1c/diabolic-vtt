@@ -3,19 +3,25 @@ id: five-faces-of-corruption
 type: manuscript
 category: bestiary
 visibility: player-discoverable
-status: proposed (owner-approved planning recommendation 2026-12-15; manuscript number, discovery roll, rarity, author and reading reward not yet assigned)
+status: provisional (text drafted from an owner-approved planning recommendation 2026-12-15; number, shelf, author, rarity, award and reward are a provisional recommendation (2026-12-15), to be confirmed in the design review)
+manuscript_number: 31
+discovery_roll: none (awarded by Eldrivar, not rolled)
+rarity: common
+author: Eldrivar
 ---
 # The Five Faces of Corruption
 
-*Archives of Eternal Winter — Bestiary manuscript (number to be assigned)*
+*Archives of Eternal Winter — Ancient Manuscript 31 (provisional, outside the 30-book shelf)*
 
 **Classification:** Corrupted Inhabitants and Elemental Adaptation  
-**Location:** to be decided (the other bestiaries are shelved in the Bestiary Chambers); see [[Library Catalog]]  
-**Discovery roll:** not on the [[Library Discovery Roll]] table, which names thirty books; how this book is found is not yet decided  
+**Location:** Bestiary Chambers, shelf Bestiaries; see [[Library Catalog]]  
+**Discovery roll:** none. It is not on the [[Library Discovery Roll]] table, which names thirty books, and cannot be rolled; [[Eldrivar]] gives it to the party after their first corrupted-elf encounter (a guaranteed award, no roll). Recognition DC 12  
+**Author:** [[Eldrivar]], the First Keeper of Christmas  
+**Rarity:** Common (as the other bestiary manuscripts)  
 **Associated magic:** Corruption, elemental adaptation and the pentacle  
 **Districts:** all five, and the center
 
-Creature: [[Corrupted Elf]]. DM notes: [[The Five Faces of Corruption - DM Reference]].
+Number, shelf, author, rarity and award are a provisional recommendation (2026-12-15), to be confirmed in the design review. Creature: [[Corrupted Elf]]. DM notes: [[The Five Faces of Corruption - DM Reference]].
 
 ## Chapter I — The Ones Who Could Not Hold
 

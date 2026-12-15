@@ -24,7 +24,15 @@ The elf's form is not rolled. Geography decides it ([[Corrupted Elf#Transformati
 | 17–19 | Corrupted Elf ambush | 15% |
 | 20 | Enhanced corruption encounter | 5% |
 
-The environmental corruption event and the enhanced corruption encounter are listed in the design but not yet written; see Not yet settled below. A patrol is met out in the open; an ambush is prepared against the party (see the behavior die).
+The environmental corruption event and the enhanced corruption encounter are written below (provisional recommendation (2026-12-15), to be confirmed in the design review). A patrol is met out in the open; an ambush is prepared against the party (see the behavior die).
+
+### Environmental corruption event (d20 9–12)
+
+A sign, not a fight. The DM reads a short atmospheric clue that fits the form the elves wear on that stretch of road (a hush and pale violet light for Spirit, wind-chimes and sudden quiet for Air, scorched stone and heat for Fire, gilded scraps and chain marks for Earth, rimed ice and a bitter chill for Water, all of them mingling in the center). Then a DC 12 Wisdom (Perception) or Intelligence (Investigation) check, made by any hero, tells the party which form's region the elf wears there and reveals one of its five countermeasures ([[Corrupted Elf - Powers]]): the countermeasure of that form, or one the DM picks in the center. A failure reveals nothing more. There is no damage, no penalty and no elf; no clue or objective depends on the roll ([[Area Events Index]]). Provisional recommendation (2026-12-15), to be confirmed in the design review.
+
+### Enhanced corruption encounter (d20 20)
+
+Run it as a patrol or ambush, rolling the d4 and d6 below as usual, with one extra elf added. Before level 3 the total stays within the cap of two elves. Every elf in an enhanced encounter starts with a full spell-point pool ([[Corrupted Elf - Corruption Rules]]), even when the group was met before and had spent points. Nothing else changes: the numbers are those of [[Corrupted Elf Scaling]]. Provisional recommendation (2026-12-15), to be confirmed in the design review.
 
 ## d4: how many elves?
 
@@ -35,7 +43,7 @@ The environmental corruption event and the enhanced corruption encounter are lis
 | 3 | 3 |
 | 4 | 4 |
 
-For beginner parties cap the first encounters at two elves until the party reaches level 3. Every elf has full HP and its own state ([[Corrupted Elf Scaling]]).
+For beginner parties cap the first encounters at two elves until the party reaches level 3 (an enhanced encounter's extra elf counts toward the cap). Every elf has full HP and its own state ([[Corrupted Elf Scaling]]).
 
 ## d6: what are they doing?
 
@@ -98,8 +106,8 @@ The most magically advanced elves are around the Archives, where manuscripts and
 
 ## Running it (first-time DM)
 
-1. Roll the d20 when the party enters a new segment.
-2. On a patrol or ambush, roll the d4 for the number (cap two for a beginner party under level 3) and the d6 for behavior.
+1. Roll the d20 when the party enters a new segment. On 9–12 read the clue and call for the DC 12 check; on 20 add one elf and fill its spell points.
+2. On a patrol, ambush or enhanced encounter, roll the d4 for the number (cap two for a beginner party under level 3) and the d6 for behavior.
 3. Lock the scaling when initiative is rolled ([[Corrupted Elf Scaling]]) and set each elf's form from where it stands.
 4. Describe the elf's look before the fight; say what the powers do before they are used. Telegraph delayed hazards.
 5. Keep the countermeasures in view ([[Corrupted Elf - Powers]]): none needs a check, relic or manuscript except as stated.
@@ -107,9 +115,11 @@ The most magically advanced elves are around the Archives, where manuscripts and
 
 The mechanic works without Diabolic VTT; the tabletop needs only the dice, the form tables and a route sheet.
 
+## Rewards
+
+Provisional recommendation (2026-12-15), to be confirmed in the design review: Corrupted Elves drop no items, and the campaign advances by milestones, so there is no per-kill XP. Defeating an elf is its own reward: a safer road. The first corrupted-elf encounter also brings Eldrivar's gift of a manuscript ([[The Five Faces of Corruption]]).
+
 ## Not yet settled
 
-- What an environmental corruption event is and what it does.
-- What an enhanced corruption encounter is (a stronger group, a special elf or another effect).
-- A Challenge Rating and encounter difficulty for each group size and level ([[Corrupted Elf Scaling]]).
+- A Challenge Rating and encounter difficulty for each group size and level ([[Corrupted Elf Scaling]]: the Challenge Rating could not be calculated without inventing numbers).
 - Whether the route d20 repeats every time the heroes re-enter a cleared segment (cleared patrols stay defeated; the rest of the table is unspecified).

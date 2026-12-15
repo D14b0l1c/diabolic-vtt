@@ -29,7 +29,9 @@ Planned top-down battle maps for the roads where the [[Corrupted Elf]] roams ([[
 | Inner star route: Hall of Silent Bells to Grand Workshop | To make |
 | Inner star route: Hall of Silent Bells to Starlit Reindeer Barn | To make |
 | Inner star route: House of the Hearth to Starlit Reindeer Barn | To make |
-| Central region and its access routes (count depends on the village artwork) | To make |
+| Central region (one map; its access routes are markers on the route maps) | To make |
 | Elemental boundary configuration for every route | To configure |
 
-Route descriptions: [[Outer Circular Route]], [[Inner Star Routes]]. Encounter placement and boundaries: [[Corrupted Elf Encounters]]. The route geometry has not been checked against the labeled village overview.
+Eleven route maps in all: five outer circular, five inner star and one for the central region. Access routes are shown as markers on the route maps, with no extra access maps. This supersedes the older 13-map checklist figure (6 + 7). Provisional recommendation (2026-12-15), to be confirmed in the design review.
+
+Route descriptions: [[Outer Circular Route]], [[Inner Star Routes]]. Encounter placement and boundaries: [[Corrupted Elf Encounters]]. The five district pairs are kept from the [[VTT Map Standard]] compass (provisional recommendation (2026-12-15), to be confirmed in the design review); the geometry is to be checked against the labelled village overview when the route maps are made.

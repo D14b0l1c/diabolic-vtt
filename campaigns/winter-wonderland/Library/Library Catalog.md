@@ -54,9 +54,9 @@ Instead of automatically knowing a monster's statistics, players can research cr
 | Children of the Eternal Flame | Ember Imp, Molten Toy Soldier, Wrath Elemental, [[Ignarok]] |
 | Constructs of the Golden Kingdom | Gift Mimic, Corrupted Nutcracker, Avarice Golem, [[Gildrath]] |
 | Creatures of the Frozen Depths | Frostbound Nymph, Frozen Heart Elemental, Ice Revenant, [[Crysalith]] |
-| [[The Five Faces of Corruption]] (proposed addition, not one of the 30) | [[Corrupted Elf]]: all six forms, why they change, the pentacle, countermeasures |
+| [[The Five Faces of Corruption]] (provisional, outside the 30; manuscript 31) | [[Corrupted Elf]]: all six forms, why they change, the pentacle, countermeasures |
 
-Proposed: a sixth bestiary, [[The Five Faces of Corruption]], for the roaming [[Corrupted Elf]] (design recommended 2026-12-15). It has no manuscript number, discovery roll, rarity, author or reading reward yet, and it is not counted in the inventory below; where it is shelved and how it is found are open ([[The Five Faces of Corruption - DM Reference]]).
+Provisional, outside the 30: a sixth bestiary, [[The Five Faces of Corruption]], manuscript 31, for the roaming [[Corrupted Elf]]. It is shelved with the Bestiaries, written by Eldrivar, common, not on the discovery roll, and not counted in the inventory below; Eldrivar gives it to the party after their first corrupted-elf encounter, and reading it gives advantage on the DC 12 recognition checks against elf forms and knowledge of the five countermeasures. Provisional recommendation (2026-12-15), to be confirmed in the design review ([[The Five Faces of Corruption - DM Reference]]).
 
 Each creature entry could reveal its origins, elemental affinity, special powers, behavior, resistances, vulnerabilities, and potential methods of defeating it.
 

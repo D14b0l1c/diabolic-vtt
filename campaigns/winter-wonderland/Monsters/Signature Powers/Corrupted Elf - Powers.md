@@ -6,7 +6,7 @@ type: monster-powers
 
 Creature: [[Corrupted Elf]] · Elements: Spirit, Air, Fire, Earth, Water and Convergence · Shared rules: [[Elemental Monster Powers]] · Numbers: [[Corrupted Elf Scaling]] · Corruption charges and spellcasting: [[Corrupted Elf - Corruption Rules]]. Original campaign powers, not standard spells. Status: proposed design (owner-approved planning recommendation 2026-12-15), not CR-validated or playtested.
 
-The elf is one creature in six forms. The form is set by the region it stands in; it picks the basic attack, the powers listed below, the resistance and the combat behavior. Unlock levels are the scaling level (L). DC = 10 + PB + floor(L/8). "Signature damage" is the dice on [[Corrupted Elf Scaling]]: 1d8 (L1–4), 2d8 (5–10), 3d8 (11–16), 4d8 (17–20). A named active power uses one corruption charge; the pool is shared by all forms.
+The elf is one creature in six forms. The form is set by the region it stands in; it picks the basic attack, the powers listed below, the resistance and the combat behavior. Unlock levels are the scaling level (L). DC = 10 + PB + floor(L/8). "Signature damage" is the dice on [[Corrupted Elf Scaling]]: 1d8 (L1–4), 2d8 (5–10), 3d8 (11–16), 4d8 (17–20). A named active power uses one corruption charge and never costs spell points; the pool is shared by all forms (provisional recommendation (2026-12-15), to be confirmed in the design review).
 
 Level pattern, the same for every form: level 1 basic attack and a primary signature power; level 5 Multiattack, a secondary signature power and the form's resistance; level 9 an enhanced passive feature; level 13 an advanced signature power; level 17 a mastered elemental feature.
 
