@@ -199,7 +199,7 @@ Copies of district manuscripts may be found in the district as well as catalogue
 - **Grand Workshop.** Production halls → malfunctioning machines and enchanted gifts → constructs hoarding materials → redistribute enchanted materials to restart the intended process (no permanent sacrifice of a hero's gear) → Gildrath in the central storeroom → Gift of Generosity.
 - **Starlit Reindeer Barn.** Frozen stable grounds → disrupted restorative enchantments and signs of Santa's bond with the reindeer → icy paths and frozen springs → rescue and restore endangered reindeer (success grants help in the guardian fight) → Crysalith → Heart of Love. The water creatures are adapted to the barn without renaming them.
 
-**NPC beats:** Eldrivar interprets inscriptions between districts. Guardians have discoverable former identities and duties ([[Campaign Lore - Canon Reference]]); their restoration and nonviolent routes are in each district's events note (AE-03 to AE-07).
+**NPC beats:** Eldrivar interprets inscriptions between districts. Guardians have discoverable former identities and duties ([[Campaign Lore - Canon Reference]]); their restoration and nonviolent routes are in each district's Area Events note.
 **To move on:** keep a shared relic ledger (0/5). A district counts as resolved when its relic is recovered; not every creature, book or puzzle is required.
 **Exit:** the party holds all five relics.
 

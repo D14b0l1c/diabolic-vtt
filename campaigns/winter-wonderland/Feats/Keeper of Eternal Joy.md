@@ -1,5 +1,4 @@
 ---
-id: keeper-of-eternal-joy
 type: knowledge-feat
 visibility: player-discoverable
 status: established (owner-approved 2026-12-10)

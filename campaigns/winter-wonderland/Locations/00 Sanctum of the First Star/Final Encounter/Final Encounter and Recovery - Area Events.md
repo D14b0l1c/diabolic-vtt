@@ -1,7 +1,7 @@
 ---
 visibility: dm-only
 type: area-events
-area: AE-09
+area: 9
 element: all-five
 ruleset: dnd-5e-2014
 status: established (owner-approved planning recommendation 2026-12-12)
@@ -31,8 +31,6 @@ All three endings lead to the same binding restoration, and containment may stil
 
 ### The Rite of Five Realms
 
-<!-- Event ID: AE-09-01 -->
-
 *Retrieval ritual · Chapter VI · Once · Required*
 **Trigger:** **Ashes of the First Winter** and **The Last Moment of Preparation** are done: Morvanna resolved, all five relics and her ashes present, and the party explicitly authorizes the Rite.
 **Read-aloud:** Eldrivar stands by the ancient inscriptions as the five relics light their ceremonial points. Golden light runs along the pentacle toward its center, and Morvanna's ashes begin to rise from the circle around it.
@@ -41,8 +39,6 @@ All three endings lead to the same binding restoration, and containment may stil
 
 ### The Awakening
 
-<!-- Event ID: AE-09-02 -->
-
 *Narrative transformation · Chapter VI · Once · Required*
 **Trigger:** final activation of the Rite.
 **Read-aloud:** use [[The Awakening]] exactly as written: the relics rise in golden light and Eldrivar weeps with relief that Santa is coming home; the light turns crimson, the chamber shakes, frost spreads and the bells distort; a massive figure steps from the portal, the relics fly to him and change, chains wrap his arms and his eyes ignite; Eldrivar stumbles back, horrified at what they have done, and Santa raises his head to tell them they have all been very naughty.
@@ -50,8 +46,6 @@ All three endings lead to the same binding restoration, and containment may stil
 **Record:** SANTA_MANIFESTED, RELICS_CORRUPTED, FINAL_ENCOUNTER_ACTIVE. **Limits:** the Rite succeeded; no failed roll caused this; no damage, Chain Strike, signature, surprise round or extra hero action before initiative; no loss of manuscript stages, mastery, feats, proficiencies or ability increases; no moving heroes into set dangerous positions; no weapon handouts before this moment. **VTT:** transform the existing relic records rather than creating new items.
 
 ### The Forsaken Claus
-
-<!-- Event ID: AE-09-03 -->
 
 *Final boss encounter · Chapter VII · Once · Required*
 **Trigger:** **The Awakening** ends and initiative begins.
@@ -64,8 +58,6 @@ All three endings lead to the same binding restoration, and containment may stil
 **Record:** scale, hit points, phase, weapon states, passives, signatures, legendary resources, NPC support, temporary effects, and at each point whether each hero has used their once-per-point manuscript advantage (owner-approved planning recommendation 2026-12-12). **Limits:** no reinforcements, autonomous weapon turns, spell list, lair actions, hero relic activations in the fight or summoning by Eldrivar.
 
 ### Restore the Five Virtues
-
-<!-- Event ID: AE-09-04 -->
 
 *Countermeasures and purification · Pentacle of Corruption · Conditional, repeatable*
 **Trigger:** heroes study a weapon connection, answer a signature or use a pentacle control in the fight.
@@ -121,8 +113,6 @@ Each purification cancels that weapon's pending and ongoing effects, removes its
 
 ### The Fate of Saint Nicholas
 
-<!-- Event ID: AE-09-05 -->
-
 *Encounter resolution · Chapter VII · Conditional · Required*
 **Trigger:** a valid lethal defeat, nonlethal defeat, environmental containment or fifth purification.
 **Play:** decide by the real encounter state; never force a preferred ending.
@@ -148,8 +138,6 @@ The following events cover the five-stage binding restoration. They begin only o
 
 ### The Connections Beneath the Star
 
-<!-- Event ID: AE-09-06 -->
-
 *Binding restoration, Stage I · Chapter VIII · Once · Required*
 **Trigger:** Nicholas is no longer fighting and the party turns to the binding.
 **Read-aloud:** The lines of the sacred star light beneath the chamber, each reaching toward one of Winter Wonderland's landmarks. Eldrivar studies the original inscriptions as they surface under the corrupted pattern, saying the circle was never made to imprison them; someone changed what it was meant to protect.
@@ -157,8 +145,6 @@ The following events cover the five-stage binding restoration. They begin only o
 **Record:** CONNECTIONS_IDENTIFIED. **Limits:** no purification, stabilization, release or outward travel yet.
 
 ### Silence the Corrupted Resonance
-
-<!-- Event ID: AE-09-07 -->
 
 *Binding restoration, Stage II · Chapter VIII · Conditional · Required*
 **Trigger:** Stage I is complete.
@@ -168,8 +154,6 @@ The following events cover the five-stage binding restoration. They begin only o
 
 ### Rebalance the Five Forces
 
-<!-- Event ID: AE-09-08 -->
-
 *Binding restoration, Stage III · Chapter VIII · Once · Required*
 **Trigger:** all five connections are identified and neutralized.
 **Read-aloud:** The corrupted currents fall silent. Five streams of elemental light wait beneath the Sanctum to be returned to their old balance.
@@ -178,8 +162,6 @@ The following events cover the five-stage binding restoration. They begin only o
 
 ### Restore the Protective Circle
 
-<!-- Event ID: AE-09-09 -->
-
 *Binding restoration, Stages IV–V · Chapter VIII · Once · Required*
 **Trigger:** Stages I–III are complete.
 **Stage IV, Sever Morvanna's Enchantment.** *Read-aloud:* five streams of light meet beneath the Sanctum, and a separate pattern pulls away from the original inscriptions, its dark lines reaching for the village boundary; Eldrivar points at the central seal: that was never part of the sacred star. *Play:* the central severance control, DC 12 Intelligence (Arcana or Religion); a failure makes it Prepared and the second attempt is guaranteed; no cost. Record BINDING_ENCHANTMENT_SEVERED; the boundary holds until Stage V.
@@ -187,8 +169,6 @@ The following events cover the five-stage binding restoration. They begin only o
 **Reward:** the original circle restored and the binding released for good. **Record:** PROTECTIVE_CIRCLE_RESTORED, VILLAGE_FREE; outward walking, teleportation, planar travel and summoning work normally; trigger **The Circle Remembers**. **Limits:** no confirmation roll, restored summoning reserves, physical stabilization, forced district cleanup or combat; a contained Nicholas stays contained until his fate is settled.
 
 ### The Future of Christmas
-
-<!-- Event ID: AE-09-10 -->
 
 *Final disposition, relic custody and return authorization · Chapter VIII · Conditional · Required*
 **Trigger:** VILLAGE_FREE is set.

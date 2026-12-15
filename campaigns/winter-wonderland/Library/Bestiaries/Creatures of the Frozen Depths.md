@@ -1,5 +1,4 @@
 ---
-id: creatures-of-the-frozen-depths
 type: manuscript
 category: bestiary
 visibility: player-discoverable

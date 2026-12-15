@@ -1,5 +1,4 @@
 ---
-id: ancient-knowledge-progression
 type: mechanic
 visibility: player-open
 status: established as written (owner-approved planning recommendation 2026-12-12)

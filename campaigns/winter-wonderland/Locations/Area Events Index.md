@@ -5,16 +5,9 @@ status: established (owner-approved planning recommendation 2026-12-12)
 ---
 # Area Events Index
 
-**DM only.** The register of every area event, the shared rules and the ID convention. Full events live in each location's Area Events note, embedded in its `00 Main`; this index never repeats their mechanics. [All locations](00%20Winter%20Wonderland%20Locations.md).
+**DM only.** The register of every area event, and the shared rules. Full events live in each location's Area Events note, embedded in its `00 Main`; this index never repeats their mechanics. [All locations](00%20Winter%20Wonderland%20Locations.md).
 
-<details>
-<summary>Reference IDs</summary>
-
-`AE-AA-NN`: AE is an area event, AA the area (01–09), NN the event in that area from 01. IDs are permanent: a later event takes the next unused number, nothing is renumbered, and the number is not the order players meet events in.
-
-Each event keeps its permanent ID in the source of its area note.
-
-</details>
+Events are known by their titles; each area note lists its events in a fixed order.
 
 ## Shared rules
 
@@ -47,7 +40,7 @@ Events use existing mechanics instead of duplicating them. Read-aloud text may b
 
 ## Route encounters
 
-The roads between the districts have one explicit random mechanic, the Corrupted Elf encounter dice (a d20 for occurrence and three more dice for number, behavior and the center). It is the local mechanic the shared rule on random events refers to, applies only on the routes, has no event IDs and is not counted below: [[Corrupted Elf Encounters]], [[Elf Routes]]. Proposed design, not final.
+The roads between the districts have one explicit random mechanic, the Corrupted Elf encounter dice (a d20 for occurrence and three more dice for number, behavior and the center). It is the local mechanic the shared rule on random events refers to, applies only on the routes, is not an area event and is not counted below: [[Corrupted Elf Encounters]], [[Elf Routes]]. Proposed design, not final.
 
 ## Areas at a glance
 
@@ -64,7 +57,7 @@ The roads between the districts have one explicit random mechanic, the Corrupted
 | 09 Final Encounter and Recovery (note in the Sanctum's Final Encounter folder) | [[Final Encounter and Recovery - Area Events]] | 10 | Established |
 | Total | | 128 | 128 / 128 |
 
-These are planning counts, not a quota for filler; an event that points to an existing mechanic counts as one event. The owner may adjust the total without renumbering.
+These are planning counts, not a quota for filler; an event that points to an existing mechanic counts as one event. The owner may adjust the total.
 
 **Elemental district pattern (16 events).** 01 arrival and first impression; 02 evidence of the district's original purpose; 03 main environmental corruption; 04 local exploration; 05 historical or elemental clue; 06 manuscript or research opportunity; 07 virtue demonstration; 08 local help or resources; 09 main environmental puzzle; 10 regular creatures; 11 further exploration or encounter; 12 guardian approach; 13 guardian encounter; 14 Sacred Relic recovery; 15 leystone diagnosis and restoration; 16 aftermath and recovery. The order in play stays flexible (a district may reveal its leystone controls before the guardian, though stabilization waits for the guardian's resolution). The Archives list the existing Library of Whispers as one event without changing its table.
 

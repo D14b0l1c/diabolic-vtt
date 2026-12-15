@@ -1,5 +1,4 @@
 ---
-id: laws-of-elemental-harmony
 type: manuscript
 category: arcane-magic
 visibility: player-discoverable

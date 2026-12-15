@@ -1,7 +1,7 @@
 ---
 visibility: dm-only
 type: area-events
-area: AE-08
+area: 8
 element: primordial-winter
 ruleset: dnd-5e-2014
 status: established (owner-approved planning recommendation 2026-12-12)
@@ -28,8 +28,6 @@ Each elemental chamber may be one room or several; information-only events need 
 
 ### Beneath the Sacred Star
 
-<!-- Event ID: AE-08-01 -->
-
 *Underground arrival · Concealed passage · Chapter V · Once · Required*
 **Trigger:** the party completes **Resonance Beneath the Star** and enters the revealed passage.
 **Read-aloud:** The passage descends beneath Winter Wonderland's foundations. Festive ornament gives way to ancient stone and silver inscriptions. The deeper you go, the older the stonework becomes, until the familiar magic of Christmas is replaced by something far older.
@@ -37,8 +35,6 @@ Each elemental chamber may be one room or several; information-only events need 
 **Record:** CROWN_ENTERED. **Limits:** still inside the binding; no leystone, planar travel or Rite of Five Realms; Eldrivar and Solstice stay at the Sanctum.
 
 ### The Gates of the First Winter
-
-<!-- Event ID: AE-08-02 -->
 
 *Entrance courtyard · Ancient wards · Once*
 **Trigger:** heroes reach the entrance courtyard.
@@ -50,15 +46,13 @@ Each elemental chamber may be one room or several; information-only events need 
 
 ### Architecture Before Christmas
 
-<!-- Event ID: AE-08-03 -->
-
 *Historical investigation · Palace interior · Once · Optional*
 **Trigger:** heroes study the inscriptions, architecture or diagrams.
 **Read-aloud:** Five ancient elemental symbols surround a carved image of the palace. Below them silver lines converge and run deep into the earth. The stonework is older than every festive symbol you have seen in the village.
 
 ![[Crown of Eternal Frost - Interior.png|500]]
 **Play:** basics are free; more uses the 30-minute research block: DC 10 Intelligence (History), Morvanna's original duties over winter; DC 12 Intelligence (History), the palace's first sanctuary and research roles; DC 12 Intelligence (Arcana), the four throne-chamber ward links; DC 12 Intelligence (Investigation), that release controls exist; DC 15 Intelligence (Investigation), the full ward layout; DC 18 Intelligence (Religion), the deeper elemental convergence.
-**Record:** CROWN_ARCHITECTURE_DISCOVERED and findings. **Limits:** disables none of her wards; the convergence is not LS-06; ordinary history never reveals that she made the binding or that Nicholas is already cursed; real divination still answers truthfully.
+**Record:** CROWN_ARCHITECTURE_DISCOVERED and findings. **Limits:** disables none of her wards; the convergence is not a sixth leystone; ordinary history never reveals that she made the binding or that Nicholas is already cursed; real divination still answers truthfully.
 
 ### The five elemental chambers
 These are the five approach chambers, the party's last chance to use the relics before the transformation sequence. **Shared trigger for the five approach chambers:** the heroes reach the respective chamber and choose to investigate its unresolved approach ward. Each holds one persistent ward or obstacle: 5 minutes and a DC 12 check; a failure makes it Prepared and 5 more minutes resolves it with no check; or 10 minutes check-free. No resources, no damage or lockout for mistakes, completed obstacles stay done. Matching manuscript advantages and class abilities may help checks; a relic helps only where its existing power applies, with no new mode or free charge. Any order the layout allows; the throne route opens when all five are resolved. These are not Morvanna's encounter objectives, and none needs a particular class, prepared manuscript, relic mastery or a successful first check. Optional fights are one creature for 3–4 heroes, two for 5.
@@ -70,16 +64,12 @@ These are the five approach chambers, the party's last chance to use the relics 
 
 ### The Chamber of Primordial Air
 
-<!-- Event ID: AE-08-05 -->
-
 *Approach ward · Air chamber · Once · Required*
 **Read-aloud:** Ancient vents carry pale currents between monumental pillars. Turning silver mechanisms struggle to keep the flow steady, and flakes of frost drift through the hanging inscriptions.
 **Play:** realign the vents with Intelligence (Arcana or Investigation) or Wisdom (Perception). Context from [[The Beasts of the Howling Winds]] and [[The Laws of Elemental Harmony]]; the Bell's Hymn of Inspiration may aid a check at its normal cost. Optional fight: frozen air currents (Frostwind Specter), with fixed anchors where that creature needs them.
 **Record:** CROWN_AIR_CHAMBER_RESOLVED. **Limits:** no automatic forced movement, silence, lethal drops or required Bell use; doesn't disable her Bastion Lattice.
 
 ### The Chamber of the Primordial Flame
-
-<!-- Event ID: AE-08-06 -->
 
 *Approach ward · Fire chamber · Once · Required*
 **Read-aloud:** An ancient furnace burns under layers of frozen stone. Its flame is older than the village hearths and once kept the palace's scholars and creatures alive. Corrupted currents now gather around its pressure works.
@@ -88,8 +78,6 @@ These are the five approach chambers, the party's last chance to use the relics 
 
 ### The Chamber of Ancient Foundations
 
-<!-- Event ID: AE-08-07 -->
-
 *Approach ward · Earth chamber · Once · Required*
 **Read-aloud:** Enormous stone supports surround an ancient storage mechanism. Crystal inscriptions carry elemental power through the foundations, but several retaining locks are out of line.
 **Play:** release the locks and reconnect the structural channels with Strength (Athletics) or Intelligence (Investigation or Arcana). Context from [[The Architects of the Sacred Star]], [[The Forgotten Kingdoms of Winter]] and [[Constructs of the Golden Kingdom]]; the Gift keeps its normal support. Optional fight: treasury constructs (Avarice Golem) with all equipment protections and exactly-once return.
@@ -97,16 +85,12 @@ These are the five approach chambers, the party's last chance to use the relics 
 
 ### The Chamber of Preserved Waters
 
-<!-- Event ID: AE-08-08 -->
-
 *Approach ward · Water chamber · Once · Required*
 **Read-aloud:** Ancient basins hold crystal water under clear layers of ice. Silver channels link them to inscriptions about preservation, recovery and life carried through the longest winters.
 **Play:** reopen the circulation and its protective alignment with Wisdom (Medicine or Survival) or Intelligence (Arcana). Context from [[Creatures of the Frozen Depths]], [[The Laws of Elemental Harmony]] and [[The Chronicles of the Sacred Heart]]; the Heart heals or protects as usual. Optional fight: restorative guardians (Frozen Heart Elemental), or an oathbound protector (Ice Revenant) instead if assigned at map time, never as a reinforcement.
-**Record:** CROWN_WATER_CHAMBER_RESOLVED. **Limits:** no swimming, magical heat, healing spell, Fire relic or sacrifice; basins give no unlimited healing; separate from Crysalith's covenant and LS-05.
+**Record:** CROWN_WATER_CHAMBER_RESOLVED. **Limits:** no swimming, magical heat, healing spell, Fire relic or sacrifice; basins give no unlimited healing; separate from Crysalith's covenant and the Glacial Leystone.
 
 ### The Forbidden Research Vault
-
-<!-- Event ID: AE-08-09 -->
 
 *Restricted research · Conditional · Optional*
 **Trigger:** heroes find and study the abandoned research vault.
@@ -115,8 +99,6 @@ These are the five approach chambers, the party's last chance to use the relics 
 **Record:** CROWN_RESEARCH_VAULT_OPEN, recovered copies, discoveries. **Limits:** no Library discovery roll or Library of Whispers, required mastery, new forbidden spells, duplicate originals, corruption from reading or extra boss. Its records may explain how curses persist, how banishment links survive and how passage between realms works, but never name Nicholas as already cursed, the ashes' hidden purpose or the corrupted weapon forms; real investigation stays truthful.
 
 ### Audience with the Mother of Winter
-
-<!-- Event ID: AE-08-10 -->
 
 *Narrative confrontation · Throne chamber · Once · Required*
 **Trigger:** the five chambers are resolved and the heroes enter the Throne of the First Winter.
@@ -127,8 +109,6 @@ These are the five approach chambers, the party's last chance to use the relics 
 **Record:** CROWN_MORVANNA_AUDIENCE_COMPLETE and what was revealed. **Limits:** no ordinary Persuasion redeems her; the audience doesn't remove the need to resolve her; no surprise attack to open; she never claims Nicholas is unharmed; her full plan, the hidden curse and the relic transformations stay hidden.
 
 ### Severance of the Primordial Ward Network
-
-<!-- Event ID: AE-08-11 -->
 
 *Boss encounter · Throne of the First Winter · Once · Required*
 **Trigger:** heroes engage Morvanna or meet her initiative conditions after the audience.
@@ -177,8 +157,6 @@ Edict still forces its save and possible slowing at levels 1–4 without damage.
 **Arena (map inputs, from [[Morvanna - Stat Block]]):** about 26 × 26 squares, 5-foot squares, about 40-foot ceiling, Morvanna starting near the black-ice throne, the Convergence central, four ward controls and two final controls, at least three Shattered Bastion footprints (20 × 5 feet, barrier 10 feet high) and three Whiteout footprints (20 × 10 feet, 10 feet high), each with one release control or vent, at least one transposition control, explicitly designated relocation destinations, main lanes 15–20 feet wide and ordinary lanes at least 10 feet where practical, two standing positions per control where possible, at least one complete inscription panel, ash recovery where she falls, no supporting enemies, retreat always open. Every Bastion footprint has a way around and safe adjacent squares to be pushed to; Whiteouts never hide every ward control at once; every essential interaction is on foot; her start position never threatens every control at once, especially for levels 1–4; barriers, obscurement, transposition markers and effects are runtime states, never baked into the art.
 
 ### The Ashes of the First Winter
-
-<!-- Event ID: AE-08-12 -->
 
 *Boss aftermath, recovery and return · Chapter V · Once · Required*
 **Trigger:** Morvanna is resolved by any valid victory.

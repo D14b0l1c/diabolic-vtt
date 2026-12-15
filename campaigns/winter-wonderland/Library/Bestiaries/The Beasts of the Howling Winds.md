@@ -1,5 +1,4 @@
 ---
-id: beasts-of-the-howling-winds
 type: manuscript
 category: bestiary
 visibility: player-discoverable

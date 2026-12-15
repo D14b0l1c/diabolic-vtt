@@ -1,5 +1,4 @@
 ---
-id: five-faces-of-corruption
 type: manuscript
 category: bestiary
 visibility: player-discoverable

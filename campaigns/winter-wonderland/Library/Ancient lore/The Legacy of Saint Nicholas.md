@@ -1,5 +1,4 @@
 ---
-id: legacy-of-saint-nicholas
 type: manuscript
 category: ancient-lore
 visibility: player-discoverable

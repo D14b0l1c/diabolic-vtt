@@ -1,5 +1,4 @@
 ---
-id: before-the-first-christmas
 type: manuscript
 category: ancient-lore
 visibility: player-discoverable

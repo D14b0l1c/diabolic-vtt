@@ -1,5 +1,4 @@
 ---
-id: chronicles-of-the-first-keeper
 type: manuscript
 category: ancient-lore
 visibility: player-discoverable

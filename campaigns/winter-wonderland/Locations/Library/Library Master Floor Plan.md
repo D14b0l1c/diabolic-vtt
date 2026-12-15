@@ -1,7 +1,6 @@
 ---
-id: LIB-MASTER
 type: location
-parent: archives-of-eternal-winter
+parent: Archives of Eternal Winter
 visibility: dm-only
 status: established (owner-approved 2026-12-10)
 ---
@@ -110,7 +109,7 @@ Movement turns at speed 30 without Dashing: gate to Reception 4; Reception north
 
 Reception → COR-04 → COR-05 → COR-10 → Study, 355 ft. from the Reception north door. No permanent enemies, puzzles, wards, manuscripts, relics or guardian defeats along it; it bypasses Chronicles, Athenaeum, Bestiary, Relic Hall, Restricted Archives and Vault, so the heroes can reach Eldrivar without clearing every room.
 
-It counts as safe once the heroes have reached the Reception, explored COR-04 and the relevant part of COR-05, nothing hostile is pursuing them on it, and the Study is open. It stays safe under Library persistence (no respawns) unless a later story event changes it. Eldrivar can start using the Study once the gate–Reception–Study route is reasonably secure; he never needs an escort through hostile rooms and may travel between the Study and the Sanctum when the story suits. Solstice can come with him from R2 (see [[Eldrivar Assistance and Trust]]). Neither clears rooms. The route is not magically protected: pursued heroes can be chased into corridors. Astravex never leaves the Vault.
+It counts as safe once the heroes have reached the Reception, explored COR-04 and the relevant part of COR-05, nothing hostile is pursuing them on it, and the Study is open. It stays safe under Library persistence (no respawns) unless a later story event changes it. Eldrivar can start using the Study once the gate–Reception–Study route is reasonably secure; he never needs an escort through hostile rooms and may travel between the Study and the Sanctum when the story suits. Solstice can come with him from Returning Strength (see [[Eldrivar Assistance and Trust]]). Neither clears rooms. The route is not magically protected: pursued heroes can be chased into corridors. Astravex never leaves the Vault.
 
 ## Loops and exits
 

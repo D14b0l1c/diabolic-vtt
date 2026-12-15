@@ -1,5 +1,4 @@
 ---
-id: severance-of-sacred-power
 type: manuscript
 category: restricted
 visibility: player-discoverable

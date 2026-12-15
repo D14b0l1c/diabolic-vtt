@@ -39,7 +39,7 @@ Explain d20 + relevant ability modifier + applicable proficiency against the DC.
 | Five relics | All unrecovered; no hero custody or charges available |
 | Manuscripts | No campaign manuscript stages or prepared benefits earned |
 | Milestones | None awarded |
-| Eldrivar | R0; HP 28/42, AC 13, 0 Hit Dice, slots and cantrips; ward inactive; trust 0 (Neutral); no finale assistance allocated |
+| Eldrivar | Exhausted stage; HP 28/42, AC 13, 0 Hit Dice, slots and cantrips; ward inactive; trust 0 (Neutral); no finale assistance allocated |
 | Solstice | Dismissed, not dead |
 | Binding | Active in world; not necessarily discovered |
 | Palace / ashes / Rite / final encounter | Not available at opening |
@@ -51,7 +51,7 @@ Explain d20 + relevant ability modifier + applicable proficiency against the DC.
 
 **Trigger:** Session Zero complete; players ready.
 
-**Setup:** reveal only the opening chamber. Heroes arrive together at the ceremonial pentacle; Eldrivar kneels nearby. The five points are visible; the exit to the village is accessible. No recovered relic occupies a point. Keep future encounter overlays, palace access and finale artwork hidden. Solstice is absent at R0.
+**Setup:** reveal only the opening chamber. Heroes arrive together at the ceremonial pentacle; Eldrivar kneels nearby. The five points are visible; the exit to the village is accessible. No recovered relic occupies a point. Keep future encounter overlays, palace access and finale artwork hidden. Solstice is absent at the Exhausted stage.
 
 **Read aloud:** use the original opening scene under Background below, unchanged. Heroes arrive safely. No save, initiative, damage, spell slot cost, equipment loss or landing check.
 
@@ -59,7 +59,7 @@ Go around the players. Ask: “What do the others see when you appear, and what 
 
 If a hero examines the pentacle, describe the five carved points and fading light. Do not reveal future controls, the underground passage or a cursed purpose. The completed summons cannot be restarted by touching the floor.
 
-**Record:** The Last Christmas Wish resolved; arrivals and original realms recorded; R0 reserves spent. No milestone or manuscript reward.
+**Record:** The Last Christmas Wish resolved; arrivals and original realms recorded; Exhausted-stage reserves spent. No milestone or manuscript reward.
 
 **Next:** introduce Eldrivar.
 
@@ -67,7 +67,7 @@ If a hero examines the pentacle, describe the five carved points and fading ligh
 
 **Trigger:** heroes approach, question him or finish their initial reactions. Eldrivar volunteers his introduction if they do not approach.
 
-**Read aloud:** use The First Keeper. He is compassionate, sincere, exhausted and capable of scholarship. His Keeper's Exhaustion is not the standard six-level exhaustion rule. Use the R0 character sheet, not the restored wizard's spell resources.
+**Read aloud:** use The First Keeper. He is compassionate, sincere, exhausted and capable of scholarship. His Keeper's Exhaustion is not the standard six-level exhaustion rule. Use the Exhausted-stage character sheet, not the restored wizard's spell resources.
 
 | Player action | Resolution |
 |---|---|
@@ -76,7 +76,7 @@ If a hero examines the pentacle, describe the five carved points and fading ligh
 | Offer ordinary healing | Resolve actual resource use normally; HP capped at 42, no new slots or recovery stage |
 | Offer meaningful assistance | Existing trust ledger only if genuinely eligible, normally +1 once; introductions alone do not score |
 | Demand immediate return home | He cannot repeat the realmwalking summons; no check restores it |
-| Ask for a spell or combat companion | No active spell resources at R0; he cannot join district fights |
+| Ask for a spell or combat companion | No active spell resources at the Exhausted stage; he cannot join district fights |
 | Suspect deception | Adjudicate genuine uncertainty normally; do not invent evidence that he knows the curse or the witch's full plan |
 
 **Record:** The First Keeper resolved after introduction; record any actual healing, trust or resource changes. No automatic trust for accepting the quest.
@@ -122,7 +122,7 @@ Describe the relics as sacred vessels tied to fading magic. Recovery and learnin
 
 If he cannot establish something, say so; do not invent evidence or require a successful roll for essential information. Adjudicate actual spells and class features under 2014 rules and [[Magic System - Rules Reference]]; track their resources.
 
-**Solstice (Solstice, the Silent Companion):** familiar dismissed at R0. Eldrivar may mention his snowy owl companion; no active token, scouting, Help or physical greeting. The meeting becomes available only upon its lawful return at R2 or later. Use [[Eldrivar Assistance and Trust]].
+**Solstice (Solstice, the Silent Companion):** familiar dismissed at the Exhausted stage. Eldrivar may mention his snowy owl companion; no active token, scouting, Help or physical greeting. The meeting becomes available only upon its lawful return at Returning Strength or later. Use [[Eldrivar Assistance and Trust]].
 
 **Record:** questions, actual discoveries, spent resources and eligible trust. Repeated discussion cannot duplicate rewards.
 
@@ -138,7 +138,7 @@ If ready, ask who leads out and what the party intends. Do not force a district 
 
 **If the party declines:** hear their reasons, allow ordinary questions and exploration within the binding, and discuss the agreed premise. If nobody wants the adventure, pause the game to agree on direction; no coerced acceptance, punishment or invented alternate quest. Do not mark Chapter I complete merely because the briefing was spoken.
 
-**If a hero attacks Eldrivar:** no scheduled combat exists, but genuine hostility may trigger ordinary 2014 combat. Use his R0 sheet, trust, injury, death and written-information contingencies. Do not spawn guards, invoke Solstice or restore his magic. This edge case is not a balanced encounter.
+**If a hero attacks Eldrivar:** no scheduled combat exists, but genuine hostility may trigger ordinary 2014 combat. Use his Exhausted-stage sheet, trust, injury, death and written-information contingencies. Do not spawn guards, invoke Solstice or restore his magic. This edge case is not a balanced encounter.
 
 **Completion gate**
 
@@ -160,7 +160,7 @@ Desk-walkthrough cases (not combat simulations or live tests):
 | Cooperative party, no optional rolls | The Last Christmas Wish, The First Keeper and Five Relics, One Hope resolve; choose to investigate; A Wonderland Forgotten available |
 | Nobody asks questions | Eldrivar volunteers introduction and briefing |
 | Medicine fails | Obvious exhaustion and essential briefing remain available |
-| Healing or rest | Normal eligible recovery only; R0 suppression unchanged |
+| Healing or rest | Normal eligible recovery only; Exhausted-stage suppression unchanged |
 | Ask to meet or command owl | Physical introduction deferred; no mechanical benefit |
 | Eldrivar unavailable | Written mission records; personal help unavailable |
 | Refuse mission / leave before briefing | Gate remains outstanding; fallback and discussion available |

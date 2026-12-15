@@ -1,5 +1,4 @@
 ---
-id: codex-of-the-five-realms
 type: manuscript
 category: arcane-magic
 visibility: player-discoverable

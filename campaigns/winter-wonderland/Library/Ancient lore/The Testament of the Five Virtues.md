@@ -1,5 +1,4 @@
 ---
-id: testament-of-the-five-virtues
 type: manuscript
 category: ancient-lore
 visibility: player-discoverable

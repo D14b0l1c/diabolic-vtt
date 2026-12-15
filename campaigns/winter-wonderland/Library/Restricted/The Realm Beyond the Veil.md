@@ -1,5 +1,4 @@
 ---
-id: realm-beyond-the-veil
 type: manuscript
 category: restricted
 visibility: player-discoverable

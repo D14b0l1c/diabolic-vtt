@@ -1,7 +1,7 @@
 ---
 visibility: dm-only
 type: area-events
-area: AE-04
+area: 4
 element: air
 ruleset: dnd-5e-2014
 status: established (owner-approved planning recommendation 2026-12-12)
@@ -9,7 +9,7 @@ event_count: 16
 ---
 # Hall of Silent Bells - Area Events
 
-**DM only.** Area 04, the Air district (Joy / Sorrow): guardian [[Vaeloria, the Silent Song]] (originally the Eternal Melody), the [[Bell of Joy]], the Resonant Leystone (LS-02); Chapters III–IV, restoration through VIII. Combat identity: sound, displacement, positioning and cooperation. Shared rules and register: [[Area Events Index]]. The Hall has no established room definitions yet, so the zones below are functional, not room IDs; the map phase may merge or split them, and sixteen events never mean sixteen maps. Creature profiles, countermeasures and scaling ([[Air Creature Scaling]]) and Vaeloria's stat block are unchanged.
+**DM only.** Area 04, the Air district (Joy / Sorrow): guardian [[Vaeloria, the Silent Song]] (originally the Eternal Melody), the [[Bell of Joy]], the Resonant Leystone; Chapters III–IV, restoration through VIII. Combat identity: sound, displacement, positioning and cooperation. Shared rules and register: [[Area Events Index]]. The Hall has no established room definitions yet, so the zones below are functional, not fixed rooms; the map phase may merge or split them, and sixteen events never mean sixteen maps. Creature profiles, countermeasures and scaling ([[Air Creature Scaling]]) and Vaeloria's stat block are unchanged.
 
 | Functional zone | Events |
 |---|---|
@@ -27,8 +27,6 @@ event_count: 16
 
 ### Where the Bells Fell Silent
 
-<!-- Event ID: AE-04-01 -->
-
 *Arrival · Entrance · Chapters III–VIII · Once*
 **Trigger:** the heroes first approach the Hall.
 **Read-aloud:** Silver bell towers rise above frost-covered arches. Hundreds of bells hang motionless under the winter sky, and not one answers the wind. A faint, broken melody drifts from somewhere deep inside.
@@ -36,8 +34,6 @@ event_count: 16
 **Record:** AIR_DISTRICT_INTRODUCED. **Limits:** no silence condition, hearing penalty, save or combat. **VTT:** reveal the entrance and first exploration area.
 
 ### The Songs We Once Shared
-
-<!-- Event ID: AE-04-02 -->
 
 *Historical investigation · Ceremonial gallery · Once · Optional*
 **Trigger:** heroes examine the reliefs, ceremonial instruments or inscriptions.
@@ -47,17 +43,13 @@ event_count: 16
 
 ### The Broken Resonance
 
-<!-- Event ID: AE-04-03 -->
-
 *Environmental investigation · Resonating corridors · Conditional*
 **Trigger:** heroes enter an area touched by the unstable Resonant Leystone.
 **Read-aloud:** Loose ribbons rise against the wind. A bell trembles without ringing, and a faint vibration runs through the stone.
 **Play:** 5 minutes and DC 12 Intelligence (Arcana or Investigation) ties the disturbance to the damaged distribution network; failure still shows the visible effects.
-**Record:** AIR_RESONANCE_DISTURBANCE_DISCOVERED. **Limits:** no thunder damage, forced movement, deafness or silence from this event; mechanical hazards only where separately designated. **VTT:** effects linked to LS-02; designated ones end on stabilization.
+**Record:** AIR_RESONANCE_DISTURBANCE_DISCOVERED. **Limits:** no thunder damage, forced movement, deafness or silence from this event; mechanical hazards only where separately designated. **VTT:** effects linked to the Resonant Leystone; designated ones end on stabilization.
 
 ### The Abandoned Instruments
-
-<!-- Event ID: AE-04-04 -->
 
 *Exploration · Storage and rehearsal · Once · Optional*
 **Trigger:** the party investigates the abandoned ceremonial instruments.
@@ -67,8 +59,6 @@ event_count: 16
 
 ### The Eternal Melody
 
-<!-- Event ID: AE-04-05 -->
-
 *Guardian history · Memorial · Once · Optional*
 **Trigger:** heroes study Vaeloria's memorial or historical accounts.
 **Read-aloud:** The inscription honors the Eternal Melody, whose songs once reached even those kept from their families by distance and winter.
@@ -76,8 +66,6 @@ event_count: 16
 **Reward:** her former purpose and, where the evidence supports it, how Sorrow twisted her belief into thinking silence protects others from loss. **Limits:** no hit points, phase thresholds or stat block; failure never blocks the sanctuary's guaranteed restoration instructions.
 
 ### Hymns of Forgotten Joy
-
-<!-- Event ID: AE-04-06 -->
 
 *Research · Musical archive · Conditional, repeatable*
 **Trigger:** heroes search the Hall's surviving musical records.
@@ -87,8 +75,6 @@ event_count: 16
 
 ### An Answer in the Silence
 
-<!-- Event ID: AE-04-07 -->
-
 *Virtue demonstration · Rehearsal or memorial · Once · Optional*
 **Trigger:** heroes find an old call-and-response inscription.
 **Read-aloud:** Two figures are engraved on a silver panel. One stands alone beneath a silent bell; the other answers from across the chamber. Beneath them: "No voice should remain unanswered."
@@ -96,8 +82,6 @@ event_count: 16
 **Reward:** the principle behind Answer the Lament; may count toward a Joy-based manuscript task. **Record:** AIR_CALL_AND_RESPONSE_LEARNED. **Limits:** doesn't end a Harpy's Lament by itself (the real counter keeps its hearing, range and action rules); no forced emotion, Inspiration or relic mastery.
 
 ### The Supports of the Procession
-
-<!-- Event ID: AE-04-08 -->
 
 *Environmental preparation · Processional routes · Repeatable*
 **Trigger:** heroes examine the bell supports, ceremonial posts or anchored railings.
@@ -107,8 +91,6 @@ event_count: 16
 
 ### The Ceremonial Bell Sequence
 
-<!-- Event ID: AE-04-09 -->
-
 *Main environmental puzzle · Sanctuary entrance · Once · Required*
 **Trigger:** the heroes reach the sealed entrance to the Sanctuary of the Eternal Melody.
 **Read-aloud:** Five ceremonial symbols surround the entrance, each linked to an old musical mechanism. The inscriptions tell how single notes became a shared melody: "Let the voice awaken. Let resonance give it clarity. Let rhythm carry it onward. Let Joy give it purpose. Let all voices become one."
@@ -117,8 +99,6 @@ event_count: 16
 
 ### The Broken Carol
 
-<!-- Event ID: AE-04-10 -->
-
 *Introductory encounter · Performance area · Once · Optional*
 **Trigger:** heroes approach the performance area and its Screaming Caroller turns hostile.
 **Read-aloud:** A lone figure stands beneath a motionless ceremonial bell. Fragments of an old Christmas melody leave its lips before twisting into a harsh, broken cry.
@@ -126,8 +106,6 @@ event_count: 16
 **Record:** AIR_BROKEN_CAROL_ENCOUNTER and creature states. **Limits:** full hit points and existing scaling; no extra monsters or reinforcements; winning isn't needed to enter the district; Countermelody never undoes a resolved attack.
 
 ### The Lost Procession and Unanswered Choir
-
-<!-- Event ID: AE-04-11 -->
 
 *Regular encounters · Processional and choir areas · Conditional · Optional*
 **Trigger:** heroes approach an occupied processional route, choir chamber or the sacred bell approach.
@@ -145,8 +123,6 @@ Counters: Countermelody (action, 30 feet, DC 12 Performance or History); Anchor 
 
 ### Before the Eternal Melody
 
-<!-- Event ID: AE-04-12 -->
-
 *Guardian preparation · Sanctuary threshold · Once, preparation repeatable*
 **Trigger:** the entrance opens and heroes study the sanctuary before engaging Vaeloria.
 **Read-aloud:** Beyond the entrance lies an immense ceremonial chamber. Silver chimes, a great bell, a rhythm pedestal and an ancient harp surround a conductor's lectern, their violet glow tied to a figure standing on the performance floor.
@@ -154,8 +130,6 @@ Counters: Countermelody (action, 30 feet, DC 12 Performance or History); Anchor 
 **Record:** AIR_RESTORATION_METHOD_DISCOVERED. **Limits:** looking restores nothing; operating the controls needs no manuscript, instrument proficiency, hearing or relic. **VTT:** mechanism markers, bell dampening controls, anchors, instructions, retreat route.
 
 ### Vaeloria, the Silent Song
-
-<!-- Event ID: AE-04-13 -->
 
 *Guardian encounter · Sanctuary · Once · Required*
 **Trigger:** heroes engage Vaeloria or meet her initiative conditions.
@@ -177,8 +151,6 @@ Unity needs the other four. Two conscious heroes each use an action, one conduct
 
 ### The Bell of Joy Awakens
 
-<!-- Event ID: AE-04-14 -->
-
 *Relic recovery · Sanctuary pedestal · Once · Required*
 **Trigger:** Vaeloria is resolved by any valid victory.
 **Read-aloud:** The enchantment around the pedestal fades. A magnificent silver bell rests in the returning golden light, engraved with symbols of fellowship and celebration.
@@ -187,20 +159,16 @@ Unity needs the other four. Two conscious heroes each use an action, one conduct
 
 ### Restore the Eternal Harmony
 
-<!-- Event ID: AE-04-15 -->
-
-*Foundation restoration · LS-02 · Conditional · Optional*
+*Foundation restoration · Resonant Leystone · Conditional · Optional*
 **Trigger:** heroes find the Resonant Leystone's control assembly beneath the Hall.
 **Read-aloud:** Ancient resonators ring a foundation of luminous stone. Their tones clash, breaking the golden current that once carried harmony through the village.
-**Play:** [[Leyline Restoration]], LS-02: diagnose in 10 minutes with no check; after Vaeloria is resolved, a 10-minute DC 12 Intelligence (Arcana or Investigation) or Charisma (Performance) attempt, then the guaranteed 10-minute correction, or the 20-minute check-free route.
+**Play:** [[Leyline Restoration]], the Resonant Leystone: diagnose in 10 minutes with no check; after Vaeloria is resolved, a 10-minute DC 12 Intelligence (Arcana or Investigation) or Charisma (Performance) attempt, then the guaranteed 10-minute correction, or the 20-minute check-free route.
 **Reward:** a Stabilized Resonant Leystone, its designated wind and sound hazards gone, golden markers, the Blessing of Joy, and the Air contribution to Stage III. **Limits:** her movements are not the leystone controls; the Bell is neither needed nor spent; no release of the binding. Control placement waits for the map.
 
 ### Let Every Voice Be Heard
-
-<!-- Event ID: AE-04-16 -->
 
 *District aftermath · Hall-wide · State transition*
 **Trigger:** Vaeloria is resolved and the Bell of Joy recovered.
 **Read-aloud:** The oppressive silence begins to lift. A distant bell lets out one clear, gentle note. For the first time, the Hall feels able to carry a melody instead of swallowing it.
 **Play:** describe the district by the real route: combat ends her hostile influence; restoration returns her original melody and protective purpose; a combined victory acknowledges the movements completed and the actual outcome. Remaining foundation work is **Restore the Eternal Harmony**.
-**Record:** Air district resolution, Bell recovery, guardian outcome, environment, and LS-02 separately. **Limits:** no automatic stabilization, despawn of regular creatures, extra level or compulsory cleanup; the party may research, return to the Sanctum or move on.
+**Record:** Air district resolution, Bell recovery, guardian outcome, environment, and the Resonant Leystone separately. **Limits:** no automatic stabilization, despawn of regular creatures, extra level or compulsory cleanup; the party may research, return to the Sanctum or move on.

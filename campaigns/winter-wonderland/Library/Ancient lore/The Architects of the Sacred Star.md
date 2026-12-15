@@ -1,5 +1,4 @@
 ---
-id: architects-of-the-sacred-star
 type: manuscript
 category: ancient-lore
 visibility: player-discoverable

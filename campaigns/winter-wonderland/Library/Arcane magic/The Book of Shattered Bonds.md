@@ -1,5 +1,4 @@
 ---
-id: book-of-shattered-bonds
 type: manuscript
 category: arcane-magic
 visibility: player-discoverable

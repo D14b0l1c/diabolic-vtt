@@ -1,5 +1,4 @@
 ---
-id: cv-validation
 visibility: dm-only
 type: validation
 status: run 2026-12-15: 25 of 25 checks run, 6 corrected as text, 1 deferred and 6 questions queued for the owner; group closure pending the owner

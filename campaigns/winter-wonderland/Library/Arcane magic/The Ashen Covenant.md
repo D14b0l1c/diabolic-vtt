@@ -1,5 +1,4 @@
 ---
-id: ashen-covenant
 type: manuscript
 category: arcane-magic
 visibility: player-discoverable

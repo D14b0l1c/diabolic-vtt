@@ -1,6 +1,6 @@
 # Starlit Reindeer Barn
 
-> One of the five pentacle points (approved). Established alignment (LR32): Water, [[Heart of Love]], guardian [[Crysalith]]. The playable design is in the location dashboard and [[Starlit Reindeer Barn - Area Events]].
+> One of the five pentacle points (approved). Established alignment: Water, [[Heart of Love]], guardian [[Crysalith]]. The playable design is in the location dashboard and [[Starlit Reindeer Barn - Area Events]].
 
 5. The Starlit Reindeer Barn
 

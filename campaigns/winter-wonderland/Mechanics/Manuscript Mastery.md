@@ -1,5 +1,4 @@
 ---
-id: manuscript-mastery
 visibility: player-discoverable
 status: established
 ---

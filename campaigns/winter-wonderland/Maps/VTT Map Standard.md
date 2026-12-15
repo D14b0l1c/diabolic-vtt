@@ -1,5 +1,4 @@
 ---
-id: vtt-map-standard
 visibility: dm-only
 type: standard
 status: established (owner-approved planning recommendation 2026-12-12, Phase 15A item 15)

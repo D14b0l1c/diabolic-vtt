@@ -1,5 +1,4 @@
 ---
-id: children-of-the-eternal-flame
 type: manuscript
 category: bestiary
 visibility: player-discoverable

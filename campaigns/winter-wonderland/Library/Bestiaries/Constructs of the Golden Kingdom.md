@@ -1,5 +1,4 @@
 ---
-id: constructs-of-the-golden-kingdom
 type: manuscript
 category: bestiary
 visibility: player-discoverable

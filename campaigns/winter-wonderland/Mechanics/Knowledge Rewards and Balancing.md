@@ -1,5 +1,4 @@
 ---
-id: knowledge-rewards-balancing
 visibility: player-open
 status: established (owner-approved 2026-12-10); fallback and preparation wording reconciled with [[Manuscript Mastery]] (owner-approved planning recommendation 2026-12-12); individual rewards pending validation
 ---

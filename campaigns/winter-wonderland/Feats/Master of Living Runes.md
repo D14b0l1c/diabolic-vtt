@@ -1,5 +1,4 @@
 ---
-id: master-of-living-runes
 type: knowledge-feat
 visibility: player-discoverable
 status: established (owner-approved 2026-12-10)

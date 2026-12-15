@@ -1,5 +1,4 @@
 ---
-id: grimoire-of-eternal-frost
 type: manuscript
 category: arcane-magic
 visibility: player-discoverable

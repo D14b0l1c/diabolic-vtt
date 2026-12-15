@@ -83,7 +83,7 @@ Party size never changes an elf's own numbers; it changes how many appear (the d
 
 ## Challenge Rating
 
-Not calculated, for levels 1, 5, 10, 15 or 20. The method in [[Consistency Audit]] (M819–M829, M851) needs a three-round damage routine, and the elf's spell save DC, spell attack bonus and the damage caps of its destructive spells are not set, so any CR figure would need invented numbers. The target 1/4 at level 1 stays as a target only; status: target, not calculated. Confirmed in the design review (2026-12-15): the 1/4 stays a target until it is calculated.
+Not calculated, for levels 1, 5, 10, 15 or 20. The Challenge Rating method and conventions in [[Consistency Audit]] needs a three-round damage routine, and the elf's spell save DC, spell attack bonus and the damage caps of its destructive spells are not set, so any CR figure would need invented numbers. The target 1/4 at level 1 stays as a target only; status: target, not calculated. Confirmed in the design review (2026-12-15): the 1/4 stays a target until it is calculated.
 
 ## Rewards
 

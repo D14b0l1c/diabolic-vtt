@@ -4,7 +4,7 @@ type: roster
 ---
 # Monster index
 
-The campaign's one current monster roster: the 20 district monsters and the two final bosses, 22 hostile profiles in all. Districts follow the established village layout (LR32, [[Village Layout]]). Every profile has an established stat block whose Challenge is **Calculated by scaling level** (see each stat block's Challenge Rating section). [[Monster Roster]] and [[District Creature Roster]] are superseded design records that point here.
+The campaign's one current monster roster: the 20 district monsters and the two final bosses, 22 hostile profiles in all. Districts follow the established village layout ([[Village Layout]]). Every profile has an established stat block whose Challenge is **Calculated by scaling level** (see each stat block's Challenge Rating section). [[Monster Roster]] and [[District Creature Roster]] are superseded design records that point here.
 
 ## Spirit — Archives of Eternal Winter
 

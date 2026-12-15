@@ -1,5 +1,4 @@
 ---
-id: scriptures-of-the-eternal-hearth
 type: manuscript
 category: relic-manuscript
 visibility: player-discoverable

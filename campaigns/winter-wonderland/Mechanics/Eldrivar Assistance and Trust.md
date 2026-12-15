@@ -33,7 +33,7 @@ Enter districts to defeat guardians; travel as a permanent combat companion; use
 
 ## Discretionary utility magic
 
-From R1, at the Sanctum or a secured Study, with trust Neutral or higher: one utility casting between distinct guardian milestones, using a spell permitted at his current stage, a real available slot, and a prepared spell. No rituals until R5 and no routine pre-buffing before fights. Essential guidance never depends on him having a slot left.
+From First Rekindling, at the Sanctum or a secured Study, with trust Neutral or higher: one utility casting between distinct guardian milestones, using a spell permitted at his current stage, a real available slot, and a prepared spell. No rituals until Christmas Restored and no routine pre-buffing before fights. Essential guidance never depends on him having a slot left.
 
 ## Trust ledger
 
@@ -83,7 +83,7 @@ He stays at the Sanctum while the heroes face Morvanna, gives the Rite's instruc
 | Intervention | When | Effect | Cost |
 |---|---|---|---|
 | Keeper's Guidance | His support turn; a hero within 60 ft. who can hear him | Advantage on that hero's next check for an established countermeasure, environmental interaction or purification, until the end of the hero's next turn. Never completes the objective or reveals an undiscovered property | 1 use |
-| Keeper's Protection (R4+) | Reaction when a hero within 30 ft. he can see would take damage | Reduce the damage by 1d6 + the hero's proficiency bonus, after resistance and vulnerability, minimum 0 | 1 use and one available 1st-level slot |
+| Keeper's Protection (Keeper's Resolve or later) | Reaction when a hero within 30 ft. he can see would take damage | Reduce the damage by 1d6 + the hero's proficiency bonus, after resistance and vulnerability, minimum 0 | 1 use and one available 1st-level slot |
 | Keeper's Reassurance | Reaction when a hero within 30 ft. who can hear him fails a save against being charmed or frightened | The hero rerolls and must use the new roll (same modifiers and advantage state). No auto-success, curse removal or undoing a confirmed death | 1 use |
 
 Unused uses do not carry over; recovering power does not refill them; he cannot intervene while unconscious or incapacitated.
@@ -113,7 +113,7 @@ These guarantee the information only; the heroes still have to act on it. He has
 
 ![[Solstice - Token.png|160]]
 
-His familiar: a snowy owl (celestial, standard owl statistics: Tiny, AC 11, HP 1, speed 5 ft., fly 60 ft., Str 3, Dex 13, Con 8, Int 2, Wis 12, Cha 7, Perception +3, Stealth +3, darkvision 120 ft., Flyby, Keen Hearing and Sight; cannot attack; telepathy with him within 100 ft.). A new character, proposed. It was dismissed, not killed, before the summoning, so he can return it with no new casting once he reaches **R2**. If it drops to 0 HP it vanishes and cannot be recalled until R5.
+His familiar: a snowy owl (celestial, standard owl statistics: Tiny, AC 11, HP 1, speed 5 ft., fly 60 ft., Str 3, Dex 13, Con 8, Int 2, Wis 12, Cha 7, Perception +3, Stealth +3, darkvision 120 ft., Flyby, Keen Hearing and Sight; cannot attack; telepathy with him within 100 ft.). A new character, proposed. It was dismissed, not killed, before the summoning, so he can return it with no new casting once he reaches **Returning Strength**. If it drops to 0 HP it vanishes and cannot be recalled until Christmas Restored.
 
 It stays near him, carries small messages, appears in secured Library areas and watches the area around the base. It does not fight, give Help actions, deliver spells, scout whole districts, fetch relics, open sealed rooms, cross the binding or foresee encounters, and it has no initiative or effect on scaling. It is companionship and atmosphere, with no assistance charges, protection system or sacrifice ability.
 
@@ -121,14 +121,14 @@ It stays near him, carries small messages, appears in secured Library areas and 
 
 | Chapter | Stage | Eldrivar's part |
 |---|---|---|
-| I The Last Christmas Wish | R0 | Summons the heroes, explains the fading magic and Santa's disappearance, sends them to the five districts; does not mention a curse. "You come from different realms, yet you stand together beneath the same fading star." |
-| II A Wonderland Forgotten | R0 | Explains the protective architecture when the heroes find they cannot leave, but cannot yet say how the binding changed; offers no way out. |
-| III The Five Sacred Relics | R0–R3 | Interprets each relic; R1 after the first, R2 after the third, R3 when all five are united; any order. |
-| IV Knowledge of the Ancients | alongside III | Research and manuscript support; at R3 reads the relics' combined resonance to reveal the hidden palace route, not before. |
-| V Mother of Winter | R3 | Stays at the Sanctum; after Morvanna falls, recognises her ashes as the ritual's final component, unaware of the curse in them. |
-| VI The Ashen Ritual | R3 → R4 | Gives the established ritual instructions; the Rite works and Santa returns. |
-| VII A Not So Silent Night | R4 | Witnesses the transformation ("We brought him home... But something came home with him."); limited interpretation and final assistance; cannot lift the curse alone. |
-| VIII The Fate of Christmas | R4 → R5 | Helps read the original elemental arrangement and inscriptions and tell the protective foundations from the intrusive enchantment; the heroes do the restoration; Keeper's Exhaustion ends when both the threat and the binding are resolved. |
+| I The Last Christmas Wish | Exhausted | Summons the heroes, explains the fading magic and Santa's disappearance, sends them to the five districts; does not mention a curse. "You come from different realms, yet you stand together beneath the same fading star." |
+| II A Wonderland Forgotten | Exhausted | Explains the protective architecture when the heroes find they cannot leave, but cannot yet say how the binding changed; offers no way out. |
+| III The Five Sacred Relics | Exhausted to Sacred Convergence | Interprets each relic; First Rekindling after the first, Returning Strength after the third, Sacred Convergence when all five are united; any order. |
+| IV Knowledge of the Ancients | alongside III | Research and manuscript support; at Sacred Convergence reads the relics' combined resonance to reveal the hidden palace route, not before. |
+| V Mother of Winter | Sacred Convergence | Stays at the Sanctum; after Morvanna falls, recognises her ashes as the ritual's final component, unaware of the curse in them. |
+| VI The Ashen Ritual | Sacred Convergence → Keeper's Resolve | Gives the established ritual instructions; the Rite works and Santa returns. |
+| VII A Not So Silent Night | Keeper's Resolve | Witnesses the transformation ("We brought him home... But something came home with him."); limited interpretation and final assistance; cannot lift the curse alone. |
+| VIII The Fate of Christmas | Keeper's Resolve → Christmas Restored | Helps read the original elemental arrangement and inscriptions and tell the protective foundations from the intrusive enchantment; the heroes do the restoration; Keeper's Exhaustion ends when both the threat and the binding are resolved. |
 
 ## Knowledge boundaries
 

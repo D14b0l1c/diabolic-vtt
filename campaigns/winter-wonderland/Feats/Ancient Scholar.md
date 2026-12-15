@@ -1,5 +1,4 @@
 ---
-id: ancient-scholar
 type: knowledge-feat
 visibility: player-discoverable
 status: established (owner-approved planning recommendation 2026-12-12)

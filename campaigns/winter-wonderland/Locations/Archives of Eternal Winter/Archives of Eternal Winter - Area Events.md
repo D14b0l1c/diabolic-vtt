@@ -1,7 +1,7 @@
 ---
 visibility: dm-only
 type: area-events
-area: AE-03
+area: 3
 element: spirit
 ruleset: dnd-5e-2014
 status: established (owner-approved planning recommendation 2026-12-12)
@@ -26,8 +26,6 @@ event_count: 16
 
 ### The Forgotten Knowledge
 
-<!-- Event ID: AE-03-01 -->
-
 *Arrival · Entrance Courtyard · Chapters III–VIII · Once*
 **Trigger:** the heroes first approach the Archives.
 **Read-aloud:** Beyond the snow-covered courtyard rises an ancient building of towering stone and celestial ornament. Golden lanterns flicker violet beside enormous wooden doors. Above the entrance an inscription reads: "Knowledge illuminates the darkness, but not all darkness wishes to be illuminated."
@@ -35,8 +33,6 @@ event_count: 16
 **Record:** SPIRIT_INTRODUCED. **Limits:** no manuscript discovery, automatic combat, mandatory puzzle or knowledge prerequisite; the Wandering Guide is **The Guardians of Forgotten Knowledge**. **VTT:** reveal Entrance Courtyard and the entrance to Grand Reception.
 
 ### The Guiding Lanterns
-
-<!-- Event ID: AE-03-02 -->
 
 *Environmental puzzle · Entrance Courtyard · Once · Optional*
 **Trigger:** a hero examines the four flickering courtyard lanterns.
@@ -46,8 +42,6 @@ event_count: 16
 
 ### The Celestial Directory
 
-<!-- Event ID: AE-03-03 -->
-
 *Orientation and optional puzzle · Grand Reception · Once*
 **Trigger:** the heroes examine the Grand Reception's central directory.
 **Read-aloud:** Catalog pages turn with no librarian, and five rotating symbols glow above a mosaic of a golden star.
@@ -55,8 +49,6 @@ event_count: 16
 **Reward:** one catalog reference toward the three-reference targeted search, and the elemental order clue. **Record:** SPIRIT_DIRECTORY_DISCOVERED, SPIRIT_DIRECTORY_PUZZLE_SOLVED, reference awarded. **Limits:** no original manuscript is recovered here; seeing a title is not Stage I; not needed for the public collections. **VTT:** directory, collection navigation, five rotating symbols.
 
 ### The Chronicle of the Five Guardians
-
-<!-- Event ID: AE-03-04 -->
 
 *Historical exploration · Hall of Chronicles · Once · Optional*
 **Trigger:** the party studies the Hall of Chronicles mosaic.
@@ -66,8 +58,6 @@ event_count: 16
 
 ### The Convergence of Five Currents
 
-<!-- Event ID: AE-03-05 -->
-
 *Elemental research puzzle · Arcane Athenaeum · Once · Optional*
 **Trigger:** the heroes study the Arcane Athenaeum's convergence apparatus.
 **Read-aloud:** Five channels of elemental energy flow toward an intricate celestial mechanism. Several inscriptions look wrongly connected, and its light pulses unevenly.
@@ -75,8 +65,6 @@ event_count: 16
 **Reward:** an annotated elemental resonance reference, one catalog reference, and the knowledge that matching elemental vessels can reveal hidden magical connections. **Record:** SPIRIT_CONVERGENCE_SOLVED. **Limits:** doesn't weaken the Wraith, open the Crown or replace uniting the five relics. **VTT:** five movable inscriptions and a saved state.
 
 ### The Five Keepers of the Natural Order
-
-<!-- Event ID: AE-03-06 -->
 
 *Bestiary research · Bestiary Chambers · Once · Optional*
 **Trigger:** the heroes examine the Bestiary Chambers' classification table and guardian exhibits.
@@ -86,8 +74,6 @@ event_count: 16
 
 ### The Testament of the Five Virtues
 
-<!-- Event ID: AE-03-07 -->
-
 *Virtue and relic research · Hall of Sacred Relics · Once · Optional*
 **Trigger:** the party examines the Hall of Sacred Relics' lectern and five exhibits.
 **Read-aloud:** Five luminous replicas stand beneath pictures of the original sacred artifacts. Their inscriptions speak not of conquest or power, but of the duties carried by those trusted with Christmas magic.
@@ -95,8 +81,6 @@ event_count: 16
 **Reward:** one catalog reference, the relics' shared history, and confirmation that the five authentic relics must one day be united at the Sanctum. **Record:** SPIRIT_SACRED_TESTAMENT_SOLVED. **Limits:** explaining a virtue solves the puzzle but completes no personal mastery; replicas have no relic powers; no sacrifice, alignment test or permanent cost. **VTT:** five relationships and a virtue explanation.
 
 ### The Scholar's Refuge
-
-<!-- Event ID: AE-03-08 -->
 
 *NPC help, recovery and supplies · Eldrivar's Study · Repeatable*
 **Trigger:** the party reaches Eldrivar's Study by an accessible route.
@@ -106,8 +90,6 @@ event_count: 16
 
 ### The Library of Whispers
 
-<!-- Event ID: AE-03-09 -->
-
 *Supernatural disturbance · Accessible collections · Conditional*
 **Trigger:** a hero disturbs an actively enchanted manuscript before its ward is safely released.
 **Read-aloud:** The inscriptions shift as the book is disturbed. A faint whisper rises from its pages, and the celestial light around you changes.
@@ -115,8 +97,6 @@ event_count: 16
 **Record:** the manuscript's ward state, the resolved disturbance, any surviving creature or unused advantage. **Limits:** never roll after every search or study block; a resolved disturbance doesn't recur through rereading, copying, sharing or resting; memories and revelations keep to chapter limits and never give away the twist. **VTT:** the d6 table, per-manuscript ward state, conditional creature.
 
 ### The Guardians of Forgotten Knowledge
-
-<!-- Event ID: AE-03-10 -->
 
 *Regular encounters · Entrance Courtyard, Hall of Chronicles, Arcane Athenaeum, Bestiary Chambers, Hall of Sacred Relics, Restricted Archives · Conditional*
 **Trigger:** the heroes meet a guarded room's established hostility conditions.
@@ -137,8 +117,6 @@ Full individual hit points, the locked encounter scale and the approved abilitie
 
 ### The Search for Ancient Knowledge
 
-<!-- Event ID: AE-03-11 -->
-
 *Exploration and manuscript discovery · Library-wide · Repeatable*
 **Trigger:** a hero searches an accessible collection, catalog or supporting source.
 **Read-aloud:** Rows of manuscripts, catalog references and annotated shelf marks offer fragments of what the Archives preserve.
@@ -146,8 +124,6 @@ Full individual hit points, the locked encounter scale and the approved abilitie
 **Record:** original locations, discoveries, copies and references. **Limits:** discovery is not comprehension or mastery; originals never respawn; reading and study keep their own times; ordinary searches don't trigger **The Library of Whispers**. **VTT:** the d20 + d10 lookup, reference counter and discovery records.
 
 ### Beyond the Forbidden Seal
-
-<!-- Event ID: AE-03-12 -->
 
 *Restricted exploration · Restricted Archives · Conditional · Optional*
 **Trigger:** the heroes find the Restricted Archives and study its entrance.
@@ -157,8 +133,6 @@ Full individual hit points, the locked encounter scale and the approved abilitie
 
 ### The Seal of Elemental Harmony
 
-<!-- Event ID: AE-03-13 -->
-
 *Guardian approach · Celestial Vault · Once · Required*
 **Trigger:** the heroes reach the Celestial Vault entrance.
 **Read-aloud:** Five ancient symbols surround the sealed entrance. Above them a celestial inscription remains untouched by the corruption: "The soul precedes the breath. The breath feeds the flame. The flame shapes the earth. The earth guides the waters."
@@ -166,8 +140,6 @@ Full individual hit points, the locked encounter scale and the approved abilitie
 **Record:** SPIRIT_CELESTIAL_SEAL_OPEN; it stays open. **Limits:** wrong orders cause no damage, cost, creatures or resets elsewhere. **VTT:** five rotating symbols and an unlocked-door state.
 
 ### Astravex, the Hope Eater
-
-<!-- Event ID: AE-03-14 -->
 
 *Guardian encounter and relic recovery · Celestial Vault · Once · Required*
 **Trigger:** the heroes enter and meet Astravex's established initiative conditions.
@@ -177,17 +149,13 @@ Full individual hit points, the locked encounter scale and the approved abilitie
 
 ### Restore the Celestial Current
 
-<!-- Event ID: AE-03-15 -->
-
 *Foundation restoration · Celestial Leystone · Chapters III–VIII · Conditional · Optional*
 **Trigger:** the heroes find the Celestial Leystone's control assembly beneath the Archives.
 **Read-aloud:** Violet energy moves unevenly through ancient celestial inscriptions. Beneath the corruption, a golden star pattern is still partly visible.
-**Play:** [[Leyline Restoration]], LS-01: diagnose (10 minutes, no check) at any time; after Astravex is resolved, attempt (10 minutes, DC 12 Intelligence (Arcana, Investigation or Religion)), then the guaranteed 10-minute correction on a failure, or the 20-minute check-free route.
-**Reward:** a Stabilized Celestial Leystone, removal of its designated hazards, golden road markers, the Blessing of Hope, and the Spirit contribution to Stage III of the Restoration. **Record:** LS-01 state, the tracker, blessing assignment and use. **Limits:** investigation before the guardian, stabilization only after; the Vault braziers are not the leystone; no Star recharge, research advantage or release of the binding. **VTT:** the foundation interaction, four-state record, blessing acquisition. Control assembly placement waits for the battle map.
+**Play:** [[Leyline Restoration]], the Celestial Leystone: diagnose (10 minutes, no check) at any time; after Astravex is resolved, attempt (10 minutes, DC 12 Intelligence (Arcana, Investigation or Religion)), then the guaranteed 10-minute correction on a failure, or the 20-minute check-free route.
+**Reward:** a Stabilized Celestial Leystone, removal of its designated hazards, golden road markers, the Blessing of Hope, and the Spirit contribution to Stage III of the Restoration. **Record:** Celestial Leystone state, the tracker, blessing assignment and use. **Limits:** investigation before the guardian, stabilization only after; the Vault braziers are not the leystone; no Star recharge, research advantage or release of the binding. **VTT:** the foundation interaction, four-state record, blessing acquisition. Control assembly placement waits for the battle map.
 
 ### The Light Endures
-
-<!-- Event ID: AE-03-16 -->
 
 *District aftermath · Chapters III–VIII · State transition*
 **Trigger:** the Star of Hope is recovered after Astravex is resolved.

@@ -1,5 +1,4 @@
 ---
-id: chronicles-of-the-sacred-heart
 type: manuscript
 category: relic-manuscript
 visibility: player-discoverable

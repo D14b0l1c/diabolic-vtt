@@ -1,7 +1,7 @@
 ---
 visibility: dm-only
 type: area-events
-area: AE-06
+area: 6
 element: earth
 ruleset: dnd-5e-2014
 status: established (owner-approved planning recommendation 2026-12-12)
@@ -9,7 +9,7 @@ event_count: 16
 ---
 # Grand Workshop - Area Events
 
-**DM only.** Area 06, the Earth district (Generosity / Greed): guardian [[Gildrath, the Hoarder]] (originally the Guardian of Abundance), the [[Gift of Generosity]], the Foundation Leystone (LS-04); Chapters III–IV, restoration through VIII. Combat identity: ambush, grappling, delayed crushing, temporary confiscation and cooperative recovery. The Workshop stays Santa's enchanted gift-making and distribution center, not a treasure dungeon: corruption turned protection into possession, so gifts seize visitors, craftsmen confiscate materials and storehouses withhold what they were built to hand out. Generosity never costs a hero their own equipment, wealth or abilities. Shared rules and register: [[Area Events Index]]. Zones are functional, not room IDs; maps should run from production through storage and distribution to the central treasury, with no map per zone required. Creature profiles, signatures, equipment protections and counters ([[Earth Creature Scaling]]) and Gildrath's stat block are unchanged.
+**DM only.** Area 06, the Earth district (Generosity / Greed): guardian [[Gildrath, the Hoarder]] (originally the Guardian of Abundance), the [[Gift of Generosity]], the Foundation Leystone; Chapters III–IV, restoration through VIII. Combat identity: ambush, grappling, delayed crushing, temporary confiscation and cooperative recovery. The Workshop stays Santa's enchanted gift-making and distribution center, not a treasure dungeon: corruption turned protection into possession, so gifts seize visitors, craftsmen confiscate materials and storehouses withhold what they were built to hand out. Generosity never costs a hero their own equipment, wealth or abilities. Shared rules and register: [[Area Events Index]]. Zones are functional, not fixed rooms; maps should run from production through storage and distribution to the central treasury, with no map per zone required. Creature profiles, signatures, equipment protections and counters ([[Earth Creature Scaling]]) and Gildrath's stat block are unchanged.
 
 | Functional zone | Events |
 |---|---|
@@ -32,8 +32,6 @@ Required progression never depends on optional research, virtue scenes, regular 
 
 ### The Workshop That Stopped Giving
 
-<!-- Event ID: AE-06-01 -->
-
 *Arrival · Workshop entrance · Chapters III–VIII · Once*
 **Trigger:** the heroes first approach the Workshop.
 **Read-aloud:** Past the snowy entrance stands an enormous workshop of silent machinery, abandoned assembly tables and towering stacks of wrapped gifts. Golden light flickers along the distribution channels, but the conveyors carry nothing toward the doors.
@@ -41,8 +39,6 @@ Required progression never depends on optional research, virtue scenes, regular 
 **Record:** EARTH_DISTRICT_INTRODUCED. **Limits:** decorative presents are not automatically Mimics or treasure; entering starts no encounter.
 
 ### Gifts for Every Home
-
-<!-- Event ID: AE-06-02 -->
 
 *Historical investigation · Production gallery · Once · Optional*
 **Trigger:** heroes examine production records, illustrations or delivery manifests.
@@ -52,17 +48,13 @@ Required progression never depends on optional research, virtue scenes, regular 
 
 ### The Hoarded Current
 
-<!-- Event ID: AE-06-03 -->
-
 *Environmental investigation · Distribution corridors · Conditional*
 **Trigger:** heroes investigate machinery touched by the unstable Foundation Leystone.
 **Read-aloud:** Golden energy runs through the mechanisms, but instead of reaching the assembly stations it keeps turning back toward the central storehouse. Machines stand still beside all that power.
 **Play:** 5 minutes and DC 12 Intelligence (Arcana or Investigation) identifies the broken distribution network; failure still shows the energy piling up.
-**Record:** EARTH_DISTRIBUTION_DISTURBANCE_DISCOVERED. **Limits:** no automatic damage, restraint, confiscation or movement penalty; any hazard needs its own location rule. **VTT:** indicators linked to LS-04 and designated machinery.
+**Record:** EARTH_DISTRIBUTION_DISTURBANCE_DISCOVERED. **Limits:** no automatic damage, restraint, confiscation or movement penalty; any hazard needs its own location rule. **VTT:** indicators linked to the Foundation Leystone and designated machinery.
 
 ### Not Every Gift Is What It Seems
-
-<!-- Event ID: AE-06-04 -->
 
 *Exploration and identification · Gift storage · Repeatable*
 **Trigger:** heroes deliberately examine suspicious gifts.
@@ -72,8 +64,6 @@ Required progression never depends on optional research, virtue scenes, regular 
 
 ### The Guardian of Abundance
 
-<!-- Event ID: AE-06-05 -->
-
 *Guardian history · Memorial and inventory records · Once · Optional*
 **Trigger:** heroes research Gildrath.
 **Read-aloud:** A golden relief shows a crowned guardian before open storehouses as craftsmen, travelers and families receive supplies under his gaze. The inscription names him their steward, not their owner.
@@ -81,8 +71,6 @@ Required progression never depends on optional research, virtue scenes, regular 
 **Limits:** no statistics, manuscript targets, phase thresholds or unrevealed story.
 
 ### The Knowledge of the Golden Kingdom
-
-<!-- Event ID: AE-06-06 -->
 
 *Research · Crafting archive · Conditional, repeatable*
 **Trigger:** heroes study crafting records, enchanted production diagrams or distribution instructions.
@@ -92,8 +80,6 @@ Required progression never depends on optional research, virtue scenes, regular 
 
 ### Made to Be Shared
 
-<!-- Event ID: AE-06-07 -->
-
 *Virtue demonstration · Distribution preparation · Once · Optional*
 **Trigger:** heroes find communal supplies that never reached their destinations.
 **Read-aloud:** Crates sit beside an idle distribution machine. Their labels name homes, shelters and workshops, yet everything has been heaped into one forgotten store.
@@ -101,8 +87,6 @@ Required progression never depends on optional research, virtue scenes, regular 
 **Record:** EARTH_COMMUNAL_SUPPLIES_SORTED and any qualifying demonstrations. **Limits:** never requires giving up gear, coins, spell slots, Hit Dice or anything else of a hero's; no feat, mastery, Inspiration or treasure.
 
 ### The Workshop's Safety Instructions
-
-<!-- Event ID: AE-06-08 -->
 
 *Environmental preparation · Maintenance and assembly · Repeatable*
 **Trigger:** heroes examine maintenance stations, construct diagrams or storage mechanisms.
@@ -112,17 +96,13 @@ Required progression never depends on optional research, virtue scenes, regular 
 
 ### Restore the Flow of Giving
 
-<!-- Event ID: AE-06-09 -->
-
 *Main environmental puzzle · Distribution approach · Once · Required*
 **Trigger:** the heroes reach the distribution-controlled entrance to the Sanctum of the Golden Treasury.
 **Read-aloud:** An ancient distribution machine stands before the central storehouse. Four marked resource containers have all been turned toward one locked reservoir, though their true destinations are still engraved on the controls.
 **Play:** reconnect four channels, any order: nourishment to homes and travelers; raw materials to workshops and craftsmen; protective supplies to shelters and households; magical energy to enchanted mechanisms and communal protections. Each is an ordinary interaction out of combat or an action within 5 feet in combat. Hints: DC 10 Intelligence (Investigation), one match; DC 12 Intelligence (History), the old practices; DC 12 Intelligence (Arcana), the energy route; DC 15 Intelligence (Investigation), all four. Correct settings need no check; wrong ones show feedback with no damage, loss or lockout; the diagram or Eldrivar guarantees the answer.
-**Record:** EARTH_DISTRIBUTION_PUZZLE_SOLVED. **Limits:** the resources belong to the Workshop, never the heroes; this restores none of Gildrath's objectives, costs him no hit points and doesn't stabilize LS-04. the four channels and hint DCs are new.
+**Record:** EARTH_DISTRIBUTION_PUZZLE_SOLVED. **Limits:** the resources belong to the Workshop, never the heroes; this restores none of Gildrath's objectives, costs him no hit points and doesn't stabilize the Foundation Leystone. the four channels and hint DCs are new.
 
 ### The Unwanted Present
-
-<!-- Event ID: AE-06-10 -->
 
 *Introductory encounter · Gift storage · Once · Optional*
 **Trigger:** heroes approach a designated Gift Mimic and meet its hostility conditions.
@@ -131,8 +111,6 @@ Required progression never depends on optional research, virtue scenes, regular 
 **Limits:** grappled isn't restrained; one Ribbon grapple per Mimic and per hero; no swallowing, gear destruction or free attacks on the grappled; no hidden Mimics beyond the record.
 
 ### The Hoard's Protectors
-
-<!-- Event ID: AE-06-11 -->
 
 *Regular encounters · Assembly, storage and distribution · Conditional · Optional*
 **Trigger:** heroes approach an occupied production line, storehouse or guarded mechanism.
@@ -159,8 +137,6 @@ Scaling (L = highest hero level, locked at initiative): Mimic 10 + 4L hit points
 
 ### Before the Golden Treasury
 
-<!-- Event ID: AE-06-12 -->
-
 *Guardian preparation · Sanctum threshold · Once, preparation repeatable*
 **Trigger:** heroes open the entrance and study Gildrath's sanctuary.
 **Read-aloud:** Beyond lies an immense distribution chamber. Golden conduits carry stored power to a raised treasury platform while the storehouses around it stay sealed. Old instructions tell how abundance was once entrusted to the guardian for the good of all.
@@ -168,8 +144,6 @@ Scaling (L = highest hero level, locked at initiative): Mimic 10 + 4L hit points
 **Record:** EARTH_RESTORATION_METHOD_DISCOVERED. **Limits:** looking restores nothing; no sacrifice, relic, spell, tool proficiency or manuscript needed; decorative treasure isn't wealth unless designated.
 
 ### Gildrath, the Hoarder
-
-<!-- Event ID: AE-06-13 -->
 
 *Guardian encounter · Sanctum of the Golden Treasury · Once · Required*
 **Trigger:** heroes engage Gildrath or meet his initiative conditions.
@@ -202,8 +176,6 @@ Tribute pauses only the prepared benefit the player picks, never knowledge, prof
 
 ### The Gift of Generosity
 
-<!-- Event ID: AE-06-14 -->
-
 *Relic recovery · Protected north alcove · Once · Required*
 **Trigger:** Gildrath is resolved by any valid victory.
 **Read-aloud:** The enchantment over the north alcove fades. Inside rests an ancient enchanted box decorated with golden symbols of plenty. Its light no longer flows to the treasury platform but outward, into the workshop's channels.
@@ -213,23 +185,19 @@ Tribute pauses only the prepared benefit the player picks, never knowledge, prof
 
 ### Restore the Foundation of Abundance
 
-<!-- Event ID: AE-06-15 -->
-
-*Foundation restoration · LS-04 · Conditional · Optional*
+*Foundation restoration · Foundation Leystone · Conditional · Optional*
 **Trigger:** heroes find the Foundation Leystone's control assembly beneath the Workshop.
 **Read-aloud:** Ancient structural mechanisms surround a foundation lit with emerald and gold. Its power pools in a corrupted reservoir instead of reaching the workshop's production and distribution lines.
-**Play:** [[Leyline Restoration]], LS-04: diagnose in 10 minutes with no check; after Gildrath is resolved, a 10-minute DC 12 Intelligence (Arcana or Investigation) or Strength (Athletics) attempt, then the guaranteed 10-minute correction, or the 20-minute check-free route.
-**Reward:** a Stabilized Foundation Leystone, its designated machinery and structural hazards gone, golden markers, the Blessing of Generosity (action, one other visible willing living creature within 30 feet gains temporary hit points equal to twice the bearer's proficiency bonus, 4 / 6 / 8 / 10 / 12 at levels 1–4 / 5–8 / 9–12 / 13–16 / 17–20, for up to 10 minutes; one shared use per qualifying long-rest cycle) and the Earth contribution to Stage III. **Limits:** his controls and LS-04 are separate; no personal resources or Gift charges; temporary hit points restore nothing else; the binding stays. Control placement waits for the map.
+**Play:** [[Leyline Restoration]], the Foundation Leystone: diagnose in 10 minutes with no check; after Gildrath is resolved, a 10-minute DC 12 Intelligence (Arcana or Investigation) or Strength (Athletics) attempt, then the guaranteed 10-minute correction, or the 20-minute check-free route.
+**Reward:** a Stabilized Foundation Leystone, its designated machinery and structural hazards gone, golden markers, the Blessing of Generosity (action, one other visible willing living creature within 30 feet gains temporary hit points equal to twice the bearer's proficiency bonus, 4 / 6 / 8 / 10 / 12 at levels 1–4 / 5–8 / 9–12 / 13–16 / 17–20, for up to 10 minutes; one shared use per qualifying long-rest cycle) and the Earth contribution to Stage III. **Limits:** his controls and the Foundation Leystone are separate; no personal resources or Gift charges; temporary hit points restore nothing else; the binding stays. Control placement waits for the map.
 
 ### Abundance Belongs to Everyone
-
-<!-- Event ID: AE-06-16 -->
 
 *District aftermath · Workshop-wide · State transition*
 **Trigger:** Gildrath is resolved and the Gift of Generosity recovered.
 **Read-aloud:** The golden light that once poured into the treasury begins to flow outward. Old machines fall quiet or, where restored, return to their work. For the first time since the corruption, the Workshop's stores may reach the people they were meant for.
 **Play:** describe the district by the real route: combat ends his hostile influence but unfinished repairs stay separate work; restoration returns the network to its communal purpose; a combined victory acknowledges the objectives completed and the actual outcome. Remaining foundation work is **Restore the Foundation of Abundance**.
-**Record:** Earth district resolution, Gift recovery, outcome, environment, and LS-04 separately. **Limits:** no despawn of regular creatures, unlimited wealth, extra level, automatic stabilization or compulsory cleanup; outstanding confiscations follow their own encounter rules.
+**Record:** Earth district resolution, Gift recovery, outcome, environment, and the Foundation Leystone separately. **Limits:** no despawn of regular creatures, unlimited wealth, extra level, automatic stabilization or compulsory cleanup; outstanding confiscations follow their own encounter rules.
 
 ## Earth counters at a glance
 
