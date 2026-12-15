@@ -4,7 +4,7 @@ type: location-dashboard
 ---
 # Elf Routes
 
-The roads where the [[Corrupted Elf]] roams: the [[Outer Circular Route]] and the [[Inner Star Routes]], with the central region between them. Status: proposed design (owner-approved planning recommendation 2026-12-15). The route maps are not made yet (see [[Map index]]); everything here is a text note for the table.
+The roads where the [[Corrupted Elf]] roams: the [[Outer Circular Route]] and the [[Inner Star Routes]], with the central region between them. Status: proposed design (owner-approved planning recommendation 2026-12-15). The route maps are not made yet (see [[Map index]]); everything here is a text note for the table. The route-map count is settled as eleven (see Maps still to make).
 
 ## The village roads
 
@@ -14,7 +14,7 @@ The village is laid out as a pentacle ([[Village Layout]]): the Sanctum of the F
 |---|---|---|
 | Outer circle | The ring road. Each segment joins two neighboring districts, and the last one closes the circle. Heroes can travel it clockwise or counterclockwise without going back to the center | 5 |
 | Inner star | The direct roads. Each segment joins two districts that are not neighbors, straight across the village | 5 |
-| Center | The mixed-element region around the [[Sanctum of the First Star]], reached by access routes | 1 region, with access routes |
+| Center | The mixed-element region around the [[Sanctum of the First Star]], reached by access routes shown as markers on the route maps | 1 region (one map) |
 
 The Pentacle Prison ([[Village Layout]]) is unchanged: the outer circle is the one-way boundary, and these roads lie inside it.
 
@@ -44,10 +44,9 @@ The roads add no new check. The checks that matter are the countermeasures of th
 
 ## Maps still to make
 
-All text, no artwork yet: five outer route maps, five inner star route maps, the central region and its access routes (the count depends on the village artwork), and the elemental boundary setup for each route. Full list with status: [[Map index]].
+All text, no artwork yet: eleven route maps in all (five outer, five inner star, and one for the central region), plus the elemental boundary setup for each route. Access routes to the center are shown as markers on the route maps, with no extra access maps (provisional recommendation (2026-12-15), to be confirmed in the design review). Full list with status: [[Map index]].
 
 ## Not yet settled
 
-- The exact route geometry has not been checked against the labeled village overview; the segments here follow the district compass.
-- The final count of central access maps.
-- Whether any route needs more than one map (long segments, crossings).
+- Route geometry: the five district pairs are kept from the compass in the [[VTT Map Standard]] (provisional recommendation (2026-12-15), to be confirmed in the design review) and the geometry is to be checked against the labelled village overview when the route maps are made.
+- Whether any route needs more than one map (long segments, crossings). The working count stays eleven.

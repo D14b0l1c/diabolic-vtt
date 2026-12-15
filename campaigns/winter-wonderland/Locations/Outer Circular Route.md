@@ -63,4 +63,4 @@ Each road is described from the district a party leaves to the district ahead. T
 - One roll on entering each segment.
 - Elves along a segment change form at its boundary; a group moving toward the next district (behavior 6) can be caught changing.
 - Heroes need not go all the way around: the star roads cut across the village ([[Inner Star Routes]]).
-- Route map status: five maps to make ([[Map index]]).
+- Route map status: five maps to make ([[Map index]]). The district pairs follow the compass in the [[VTT Map Standard]] (provisional recommendation (2026-12-15), to be confirmed in the design review); the geometry is to be checked against the labelled village overview when the route maps are made.
