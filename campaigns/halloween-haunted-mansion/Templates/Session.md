@@ -74,7 +74,8 @@ audience: dm
 - Between-session long rest recorded (no clock cost):
 ## Candy ledger
 - Hero identifier / reward identifier / source / D4 (if applicable) / D20 / effect:
-- Personal cumulative Treat totals by attribute, speed, AC, attack and critical range:
+- Held candy per hero (reward ID, kind, effect, owner, held/used/transferred; record Rotten Trick stat at roll):
+- Personal cumulative eaten Treat totals by attribute, speed, AC, attack and critical range:
 - Shared cumulative Trick totals by attribute, speed, AC, attack and critical range:
 - Rotten Trick selected statistic / Restoration resolution / death-related personal reset:
 - Hidden discovery claimed / quantity and resolved result count per hero:
@@ -88,7 +89,7 @@ audience: dm
 - Completed-round count / clock before and after / all encounters resolved:
 - Reunion finalized / reward identifiers / milestones awarded / clock advanced once:
 - Early completion / midnight transition recorded / final selected types:
-- Final countdown approved? If not, no automatic twelve-round deadline:
+- Final countdown (approved): 12 rounds maximum, 30 supernatural minutes per completed unresolved round; round / time / outcome:
 
 ## Narrative outcome
 - Clues unlocked / delivered / fallback prop / disclosed information:

@@ -18,7 +18,7 @@ DM-only runbook. Use [[Umbraeth Scaling]], [[Umbraeth Essence Powers]], [[Story 
 
 Follow [[00 Start#8b. The Fifth Toll — return with the final Essence]] after all committed groups are resolved and reunion rewards are reconciled. An early returning group may hear Alistair ask them to wait; no living hero is pulled from an unfinished lair. The toll is narrative only. After the final round closes once, verify five distinct bottled types remain and the DM explicitly confirms preparation and the party's ritual decision. Advance directly to midnight if early, lock the existing level and trust snapshot at summoning, and manifest Umbraeth at the altar on the original 00 Start entrance map. Retain the physical vials and all surviving effects under their existing rules. Describe the five manifested motifs, explain suppression and begin initiative only after staging. Do not create a separate battlefield or an additional ritual check.
 
-**Approved final setup:** use the staging below, the twelve-round supernatural dawn deadline, and preserve spent resources at midnight. Midnight itself does not recharge once-per-day Essence powers; their ordinary recovery definition remains a separate campaign-wide decision.
+**Approved final setup:** use the staging below, the twelve-round supernatural dawn deadline, and preserve spent resources at midnight. Midnight does not recharge once-per-day absorbed hero Essence powers; they refresh at the permitted between-session long rest, under [[Essence Collection and Corruption]].
 
 ## Expanded final battle staging and preparation
 
@@ -60,7 +60,7 @@ Thresholds trigger only once even if he heals above them. If one hit crosses two
 
 ## Dawn deadline (approved)
 
-Dawn is fixed at 6:00 AM mansion time. Twelve final combat rounds are available from midnight; the mansion consumes 30 minutes at the end of each completed final round, even though combat movement and spell durations use ordinary 2014 rounds. Victory during round 12, before its end-of-round clock advance, succeeds. If the boss is undefeated when that advance reaches 6:00 AM, trapped-souls ending. No real-world timer or waiting for players. Disclose the twelve-round deadline before initiative. Track it manually; runtime implementation and numerical balance remain untested.
+Dawn is fixed at 6:00 AM mansion time. Twelve final combat rounds are available from midnight; the mansion consumes 30 minutes at the end of each completed final round, even though combat movement and spell durations use ordinary 2014 rounds. Victory during round 12, before its end-of-round clock advance, succeeds. If the boss is undefeated when that advance reaches 6:00 AM, trapped-souls ending. No real-world timer or waiting for players. Disclose the twelve-round deadline before initiative. The VTT runs this countdown when the summoning room's initiative advances to a new round; for a manual fight, step the countdown once per completed unresolved round. Do not also advance it manually when initiative already advanced it. Numerical balance and a full continuous multiplayer playtest remain separate release checks.
 
 ## Tactical reference
 

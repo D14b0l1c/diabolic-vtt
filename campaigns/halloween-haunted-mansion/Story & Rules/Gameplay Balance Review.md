@@ -40,7 +40,7 @@ DC15 Wisdom save succeeds on 15 or higher without modifiers (30%); +3 yields 45%
 
 ## Candy pressure
 
-Hidden opening discovery averages 10.5 Treats per hero, including 6.3 ability-score increments, 1.05 each speed, AC and attack increments, 0.525 critical-range increments and 0.525 instantaneous Restoration results. Expected values are not guarantees. Test no-discovery and discovery paths, twenty-result extremes, persistent shared Tricks and repeated critical modifiers. Numerical defaults in [[Candy Adjudication]] remain proposals. No silent caps or resets.
+Hidden opening discovery averages 10.5 Treats per hero, including 6.3 ability-score increments, 1.05 each speed, AC and attack increments, 0.525 critical-range increments and 0.525 instantaneous Restoration results. Expected values are not guarantees. Test no-discovery and discovery paths, twenty-result extremes, persistent shared Tricks and repeated critical modifiers. Use the recorded campaign defaults in [[Candy Adjudication]] consistently during trials. No silent caps or resets.
 
 ## Final encounter
 
@@ -72,4 +72,4 @@ Record actual party size, class, levels, AC, HP, attack bonuses, spells, candy l
 
 ## Recommendations pending evidence
 
-Keep existing mechanics. Prioritize low-level solo tests and L5 breakpoint; encourage meaningful planning and legal counterplay instead of unannounced HP reductions. Measure actual bottling success and survival together before altering ten rounds, DC15 or the D4. Resolve proposed candy boundaries and spell adjudication before formal comparative tests. Do not enforce a final combat timer before approval. Any numerical change requires explicit review and a separate implementation/test pass.
+Keep existing mechanics. Prioritize low-level solo tests and L5 breakpoint; encourage meaningful planning and legal counterplay instead of unannounced HP reductions. Measure actual bottling success and survival together before altering ten rounds, DC15 or the D4. Use the resolved candy boundaries and Essence spell adjudication for formal comparative tests. The approved twelve-round supernatural finale countdown applies. Any numerical change requires explicit review and a separate implementation/test pass.

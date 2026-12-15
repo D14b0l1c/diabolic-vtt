@@ -74,7 +74,7 @@ Half damage on a success unless the trap says otherwise.
 
 ## After each lair
 
-For simultaneous expeditions, settle new level-ups, clock milestones, ordered clues and candy effects after all committed groups return. Do not change another group's encounter stats mid-fight. Advance the clock 30 minutes per completed expedition round regardless of Essence outcome; allow at most ten expedition rounds. Levels and clues still follow unique bottled milestones.
+For simultaneous expeditions, settle new level-ups, clock milestones, ordered clues and held candy rewards after all committed groups return. Do not change another group's encounter stats mid-fight. Advance the clock 30 minutes per completed expedition round regardless of Essence outcome; allow at most ten expedition rounds. Levels and clues still follow unique bottled milestones.
 - The party gains **1 Essence** ([[Essence]]) per cleared roll ; **everyone gains 1 level only per new unique bottled type**, up to five total (see [[Campaign Rules]]). The collector chooses voluntary absorption or attempts containment (DC 15 Wisdom save); apply duplicate limits and record the vial or cumulative hero power and mark.
 - The hero(es) who cleared it may take **1 additional Tricks-or-Treats roll sequence (D4 → D20)** each, retaining and stacking previous effects ([[Tricks-or-Treats]]).
 - One **short rest** per participating living hero after a cleared lair, unless forfeited; resolve at reunion. **Long rest** only between game nights. Neither advances the clock.
@@ -88,7 +88,7 @@ At L4, a group of two rolls D20=2 and D4=3; a solo rolls D20=2 and D4=2. Five Va
 - Apply advancement only after all simultaneous groups resolve and reunite. Follow 2014 class advancement for maximum HP, Hit Dice, proficiency, features and spellcasting. For a living hero, increase current HP by the increase in maximum HP (not a full heal); this does not revive a dead hero. Newly gained spell slots and class abilities are available; previously expended resources remain expended until their normal recovery condition. An increase to a resource's capacity grants the additional capacity, not a refill of spent uses.
 - Each participating living hero receives one short rest after a successful lair, unless forfeited. Resolve it at reunion; no extra clock cost. Spend available Hit Dice and recover short-rest resources according to the class rules. No repeated discretionary rests in the hall, including while waiting for midnight.
 - A long rest is granted between real-world game sessions, not on demand. It costs no mansion clock time; apply 2014 recovery rules (full HP, spent Hit Dice up to half total, minimum one, and appropriate class resources). These are campaign-specific exceptions to normal rest durations. Dead heroes cannot rest.
-- Personal Treats, shared Tricks and absorbed Essence powers persist through rests, subject to their original usage limits. Confirmed death still removes personal Treats, absorbed powers and marks.
+- Personal Treats, shared Tricks and absorbed Essence powers persist through rests, subject to their original usage limits. Confirmed death removes eaten Treat modifiers, absorbed powers and marks; unused candy remains held.
 - Record pending milestone levels for heroes in Alistair's stasis. Apply them upon resurrection before calculating half maximum HP (rounded down, minimum 1); do not restore lost buffs or grant a second award. 
 
 Follow [[Dungeon Master's Guide]] for validation, commitment, retreat, actual solo eligibility and reunion order.

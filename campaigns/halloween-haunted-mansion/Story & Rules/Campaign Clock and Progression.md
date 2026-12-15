@@ -32,7 +32,7 @@ Clock time before the ritual equals 7 PM plus 30 minutes times the completed-rou
 1. Hall preparation: confirm at least one surviving hero, fewer than five distinct bottled types, fewer than ten completed rounds, and no active expedition. Record groups and designated rollers.
 2. Commitment: lock highest active hero level for all encounters. Record one valid destination and quantity per group, plus twist adjudication. Merge matching doors before determining actual encounter membership. Invalid or duplicate technical rolls create no extra commitment.
 3. Active expedition: resolve each committed encounter independently or as a merged encounter. No new expedition while any committed encounter remains unresolved. Keep clock and locked level unchanged. Use separate combat initiative and duration tracking per encounter.
-4. Reunion: resolve all successes and failures, recover bodies, collect earned rewards, reconcile bottles and resurrection sacrifices, award new highest ordinal milestones and ordered clues, apply candy and eligible short rests.
+4. Reunion: resolve all successes and failures, recover bodies, collect earned rewards, reconcile bottles and resurrection sacrifices, award new highest ordinal milestones and ordered clues, award held candy and resolve eligible short rests.
 5. Close the round exactly once: increment completed rounds and advance 30 mansion minutes. Record outcome and finalization of the round identifier. Reloading a session or retrying an operation must not produce another increment or duplicate rewards.
 6. Evaluate transition: all heroes confirmed dead means permanent failure. Otherwise, five or more distinct bottles permits midnight preparation. If fewer than five and ten rounds are complete, permanent failure. Otherwise return to hall preparation.
 
@@ -54,7 +54,7 @@ For the narrative return, DM confirmation and entrance-hall staging, use [[00 St
 
 Opening roleplay, mandatory candy, the hidden opening discovery, optional investigations, reward processing, vial transfers, permitted resurrection, level advancement and earned rests do not separately advance the mansion clock. The one-real-minute indecision procedure concerns commitment, not the fictional clock. Real-world session duration and split-party spotlight time are not mansion time.
 
-One short rest is granted per eligible participating living hero after a successful lair, unless forfeited. Resolve at reunion. Long rests occur between real-world sessions only under the established campaign rule, not on demand or by waiting in the hall. Dead heroes cannot rest. Apply standard class recovery with campaign-specific rest timing. Do not treat midnight as an automatic recovery event. The exact recharge interpretation of underspecified once-per-day Essence powers remains pending approval.
+One short rest is granted per eligible participating living hero after a successful lair, unless forfeited. Resolve at reunion. Long rests occur between real-world sessions only under the established campaign rule, not on demand or by waiting in the hall. Dead heroes cannot rest. Apply standard class recovery with campaign-specific rest timing. Do not treat midnight as an automatic recovery event. Once-per-day absorbed hero Essence powers refresh after the permitted between-session long rest only; see [[Essence Collection and Corruption]].
 
 ## Hall escalation
 

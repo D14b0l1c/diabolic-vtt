@@ -29,6 +29,8 @@ audience: dm
 ## Numbers from [[Lair Scaling]]
 - Individual monster HP: · AC: · Attack: · DC: · Damage:
 - Monster IDs · current/max HP · unlocked abilities · usage/recharge · conditions · summoned allies if applicable:
+- Ordinary combat round / initiative order / active effects and expiry / concentration / death saves:
+- Triggered traps, optional clues and counterplay steps (track per hero where specified):
 - Trap DC:
 
 ## What happened
@@ -44,7 +46,8 @@ audience: dm
 - Trust track change: (now: )
 
 ## Loot & candy
-- Tricks-or-Treats: hero · accept/decline · D4 · D20 · effect · cumulative modifiers:
+- Tricks-or-Treats: hero · accept/decline · D4 · D20 · held candy ID · effect · owner · activation/transfer status:
+- Apply eaten Treat or crushed Trick only when used under the candy rules; record existing active totals separately:
 - Existing modifiers retained; monster penalty ledger:
 
 ## Cliffhanger / next

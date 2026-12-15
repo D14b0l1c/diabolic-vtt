@@ -17,6 +17,8 @@ tags:
 
 Halloween Haunted Mansion is a 2014 D&D 5e horror adventure in which the party must escape a supernatural mansion by collecting five distinct bottled Evil Essences, summoning its master at midnight and defeating him before dawn. The intended experience is survival, teamwork, investigation and meaningful risk under time pressure. The DM is a referee and narrator, not an adversary to the players.
 
+To run the adventure at the table, open [[Halloween Campaign DM Walkthrough]] — the full inline entrance, all twenty numbered lairs, reunion procedure, final encounter and endings. This Dungeon Master's Guide remains the rules reference.
+
 New to running D&D? Read [[First-Time Dungeon Master Guide]] before preparing the session.
 Use [[DM Dice and Checks]] for the dice reference from entrance through final combat.
 
@@ -84,7 +86,7 @@ Use [[Essence Collection and Corruption]] for collector eligibility, the separat
 
 ### Candy
 
-Use the mandatory opening and optional successful-lair sequences in [[Player's Guide]] and the original tables in [[Tricks-or-Treats]]. Maintain personal Treat totals and one shared Trick ledger; apply the latter once per hostile after scaling, including final hostile summons, excluding the friendly NPCs. Resolve earned opportunities after advancement and before rests. A merged encounter grants one ordinary opportunity per eligible living participant, not per monster or originating group. See [[Candy Adjudication]] for numerical boundaries that still require approval.
+Use the mandatory opening and optional successful-lair sequences in [[Player's Guide]] and the original tables in [[Tricks-or-Treats]]. Rolls grant held candy, not immediate modifiers. Track held inventory separately from eaten Treats and the shared ledger of crushed Tricks. Treats benefit their eater; Tricks apply once per eligible hostile after scaling in later encounters, including final hostile summons, never the fight already running, excluding friendly NPCs. Follow the authoritative passing and Restoration procedures in [[Tricks-or-Treats]]. Resolve earned opportunities after advancement and before rests. A merged encounter grants one ordinary opportunity per eligible living participant, not per monster or originating group. See [[Candy Adjudication]] for numerical boundaries that still require approval.
 
 ### Hidden opening reward — DM only
 
@@ -127,7 +129,7 @@ Use [[Narrative and Endings]] for optional staging, gated clue delivery and mani
 
 At zero HP use ordinary 2014 death saving throws, stabilization and damage rules. Unconsciousness is not confirmed death. Apply the campaign's rest timing and advancement rules in section 10.
 
-Confirmed death removes personal Treats, absorbed powers and marks; retain shared Tricks, levels, equipment and bottles. No repeat hidden candy reward. Shadeclaw recalls dead solo heroes automatically; surviving companions recover group bodies; entire failed split groups may be recalled. No unearned Essence. Entire party death ends campaign. Alistair preserves bodies in stasis; sacrifice one bottle per resurrection before summoning, revive at half maximum HP rounded down (minimum 1). No extra clock cost. Losing the last bottle of a type reduces progress; highest milestone never repeats. No Alistair resurrection during final combat. Reveal revival options when relevant.
+Confirmed death removes eaten Treat modifiers, absorbed powers and marks; retain unused held candy, shared Tricks, levels, equipment and bottles. The DM may transfer held candy to living heroes. No repeat hidden candy reward. Shadeclaw recalls dead solo heroes automatically; surviving companions recover group bodies; entire failed split groups may be recalled. No unearned Essence. Entire party death ends campaign. Alistair preserves bodies in stasis; sacrifice one bottle per resurrection before summoning, revive at half maximum HP rounded down (minimum 1). No extra clock cost. Losing the last bottle of a type reduces progress; highest milestone never repeats. No Alistair resurrection during final combat. Reveal revival options when relevant.
 
 Use [[NPC Assistance and Trust]] and [[Essence Collection and Corruption]] for exact recovery, eligible sacrifice, pending levels and half-HP sequencing. Show the cost and resulting unique count before a sacrifice is confirmed. No unearned reward, repeated milestone or automatic resource refill.
 
@@ -152,6 +154,46 @@ Record unfinished expeditions with their original commitment and preserve all un
 - [[Session]], [[Lair Run]]
 - Each lair's filename number is its Devil's Die result; [[Monster-List]] lists the destinations. All lairs and monster sheets remain DM resources.
 
+### Play the adventure from this guide
+
+Start with [[00 Start]] in the entrance hall. Use its preparation, invitation, transformation, NPC dialogue, optional investigations, vials and candy steps in order; do not roll a destination until the players declare their groups. For a first-time DM, keep this guide open alongside the active room note. In the VTT, use the Scene panel; at a physical table, use [[Session]] and [[Lair Run]].
+
+For each committed destination:
+
+1. Read the linked room's complete DM runbook and encounter setup, including its twist and repeat-visit rules. Record original group rolls, locked L, quantities, applied twists and solo eligibility after merges. Do not roll twice if the VTT already generated the encounter.
+2. Stage heroes, hidden monsters and interactive objects using the room's map coordinates. Read the opening or gentler version, invite player intent, reveal only observable details and apply the room's actual check triggers, DCs and consequences. The table below is a navigation aid, not a substitute for those instructions.
+3. Resolve environmental counterplay and traps as players encounter them; do not require optional puzzles unless the room specifies an objective dependency. Track completed steps and apply their documented effects; the VTT counterplay checklist itself does not apply them.
+4. Run normal 2014 combat with the locked monster profiles. Track all rolled enemies and relevant unresolved returns or summons under the room's completion rules. Do not add combatants from decorative artwork.
+5. Find and release the designated Essence using the room's stated procedure (before, during or after combat). Early release alone is not victory. Confirm the room's completion conditions before awarding one Essence per successful committed roll; merged participants do not receive one per monster.
+6. Return to the hall only when the room's exit seal permits it. Resolve all groups before reunion. Follow [[Campaign Clock and Progression]] for collection, resurrection, milestones, clues, candy, rests and a single 30-minute clock advance.
+
+**Door directory (DM only).** Door numbers are the Devil's Die results, not legacy asset numbering. C = column, R = row, measured from the top-left of each room's own grid.
+
+| Door / full runbook | Principal playable interaction | Essence container |
+|---|---|---|
+| [[01 Banshee Phantom Courtyard]] | Whispering lantern; grieving spirits | Funeral urn C6–7 R9–10 |
+| [[02 Vampire Lair]] | Blood Waltz; sheet music; hidden coffin chambers | Carved coffin C5–7 R4–9 |
+| [[03 Werewolf Hunting Grounds]] | The Hunt; lodge; bear traps | X-braced crate C20–21 R16–17 |
+| [[04 Mummy Cursed Tomb]] | Curse of the Pharaoh; burial inscriptions | West canopic jar C11 R3–4 |
+| [[05 Zombie Graveyard]] | Open Graves; Funeral Bell; costumes | North-east coffin C19–22 R3–6 |
+| [[06 Ghost Haunting Chamber]] | Hide and Seek; flying furniture; music box | Hidden toy crate C10–11 R13–14 |
+| [[07 Witch Ritual Chamber]] | Recipe; ingredients and cauldron | Crystal globe C15 R8–9 |
+| [[08 Grim Reaper Crossroad]] | Consecrated stones; Hourglass twist; Soul Cage | North-west urn C4 R7–8 |
+| [[09 Haunted Doll House]] | Cut the Strings; tea table | Porcelain teapot C11 R11 |
+| [[10 Headless Horseman Haunted Stable]] | Lost Bridle; stall plaques | Tangled harness C17–18 R5–6 |
+| [[11 Demon Inferno Pit]] | Seal the Furnace; lava | Fire bowl C9–10 R10–11 |
+| [[12 Skeleton Bone Crypt]] | Nameless Choir; nameplates; reconstruction | Painted skeleton C9–10 R3–4 |
+| [[13 Frankenstein Lab]] | Complete the Circuit; three switches | Heart tank C2–4 R2–5 |
+| [[14 Ghoul Cold Storage]] | Empty Feast; ration tins | Frozen sheet C11–14 R16–18 |
+| [[15 Goblin Barracks]] | Only in Darkness; Candy Toll | Hidden chest C4 R13 |
+| [[16 Scarecrow Field]] | Lantern Trail; darkness door | Hidden straw sacks C5–6 R15–16 |
+| [[17 Sinister Clown Tent]] | Last Laugh; mirrors | Giant clown mask C5–8 R5–8 |
+| [[18 Black Cat Library]] | Reverse the Omen; Nine Lives | West bookcase C3–5 R11–13 |
+| [[19 Pumpkin-Headed Monster Patch]] | Extinguish the Harvest; roots | Inner south-east pumpkin C14–15 R12–14 |
+| [[20 Troll Cave]] | Sour Stew; regeneration | Clay pot C18 R18–19 |
+
+When five distinct bottled types remain after reunion, follow the Fifth Toll in [[00 Start]] and [[Umbraeth Final Encounter]]. Do not run an extra expedition, restore spent resources or begin a separate battlefield. If ten expeditions finish without five distinct types, use the midnight failure ending; if the master is summoned, use the approved twelve-round dawn deadline. End with [[Narrative and Endings]].
+
 Additional references: [[DM Dice and Checks]], [[Candy Adjudication]], [[Essence Collection and Corruption]], [[NPC Assistance and Trust]], [[Campaign Clock and Progression]], [[Narrative and Endings]], [[Gameplay Balance Review]], [[Campaign Release Review]] and [[Campaign Search Index]].
 
 Before a round: confirm eligibility, declare groups, lock level and commit dice. During: resolve each encounter and track resources. After: recover bodies, reconcile bottles and sacrifices, award new milestones and clues, apply candy and rests, advance the clock once and evaluate the transition. For ordinary rules consult authorized 2014 D&D rules references.
@@ -163,8 +205,8 @@ The former Outstanding review items remain active here and in [[Campaign Release
 | Outstanding item | Disposition |
 |---|---|
 | Final combat timing | Approved: the twelve-round dawn countdown, the final-fight staging squares, and no recovery of spent resources at midnight. The tabletop runs the countdown. The ordinary recovery of once-per-day Essence powers remains a separate decision. See [[Umbraeth Final Encounter]] and [[Campaign Clock and Progression]]. |
-| Candy boundaries | Pending approval of the numerical interpretations in [[Candy Adjudication]]; preserve original effects and disclose approved table rulings before applying them. |
-| Essence powers | Resolve underspecified spell access, activation and daily-use recovery before formal comparative trials; see [[Essence Collection and Corruption]]. |
+| Candy boundaries | Resolved tabletop interpretations in [[Candy Adjudication]]; preserve original effects and use the recorded numerical boundaries. |
+| Essence powers | Resolved spell access, activation and daily-use recovery in [[Essence Collection and Corruption]]; refresh once-per-day powers at the permitted between-session long rest. |
 | NPC and reunion procedures | Operational references exist in [[NPC Assistance and Trust]] and [[Campaign Clock and Progression]]; validate during play. |
 | Narrative and endings | Reference established in [[Narrative and Endings]]; validate staging and outcomes without changing mechanics. |
 | Balance | [[Gameplay Balance Review]] contains the pending playtest matrix; prioritize low-level solo maximum quantities, level five, merged encounters, candy extremes and final defensive/control combinations. No numerical balance change is approved by the review. |

@@ -182,9 +182,9 @@ Invite the players to inspect the altar and ask about the vessels. Alistair poin
 
 Each hero makes one mandatory roll sequence before the first lair: **1d4** (1 or 3 = Trick; 2 or 4 = Treat), then **1d20** on the resulting table in [[Tricks-or-Treats]]. No player chooses the table. Candy rolls do not consume Devil's Die rolls.
 
-After each cleared lair, each participating hero may accept or decline another D4 → D20 sequence, plus earned bonus opportunities. All previously acquired modifiers remain and stack across the campaign; only the opportunity to roll resets. Record cumulative effects. Treats affect only the receiving hero. Tricks accumulate in a shared ledger affecting all hostile monsters, including every lair monster, any summoned ally and Umbraeth; Alistair and Shadeclaw are excluded. See [[Tricks-or-Treats]] for the authoritative rules.
+After each cleared lair, each participating hero may accept or decline another D4 → D20 sequence, plus earned bonus opportunities. A roll grants held candy, not an immediate modifier. Previously activated modifiers remain and stack; only the opportunity to roll resets. Record held candy separately from activated effects. A Treat benefits its eater; a crushed Trick enters the shared ledger for later encounters, including hostile summons and Umbraeth, never the fight already running. Alistair and Shadeclaw are excluded. Use the activation, passing and Restoration procedures in [[Tricks-or-Treats]]. See [[Tricks-or-Treats]] for the authoritative rules.
 
-Give each hero a moment to describe the appearance or flavor of their result. Alistair may explain the immediate mechanical effect and record it before the next hero rolls. Do not suggest asking about brought-in candy. No new roll, item or reward is granted by this narration.
+Give each hero a moment to describe the appearance or flavor of their result. Alistair may explain the candy's effect when used and record the held item before the next hero rolls. Do not suggest asking about brought-in candy. No new roll, item or reward is granted by this narration.
 
 ### 6b. Hidden opening reward — Existing Halloween candy (DM only)
 
@@ -192,9 +192,9 @@ Before the first Devil's Die expedition, if any hero asks Alistair about the Hal
 
 > Alistair: "Ah, the sweets you brought with you! It appears the mansion has imbued them with a rather unusual enchantment. Allow me to show you."
 
-Each hero rolls **1d20 once for quantity** (1–20 magical Treats), then rolls **one additional d20 per Treat** on the existing Treat table. No D4 is rolled; all results are Treats. Apply the results to that hero individually, stacking duplicate modifiers with all existing and future candy effects throughout the campaign. Candy of Restoration retains its original instantaneous effect, not a stored repeatable heal.
+Each hero rolls **1d20 once for quantity** (1–20 magical Treats), then rolls **one additional d20 per Treat** on the existing Treat table. No D4 is rolled; all results are Treats. Record each result as a held Treat for that hero. Duplicate modifiers stack when eaten. Candy of Restoration is held until fed to a living hero at 0 HP according to [[Tricks-or-Treats]]; it is not a repeatable heal.
 
-This is a one-time party-wide discovery, separate from the mandatory opening D4 → D20 roll. It costs no clock time or Devil's Die slots. Record each hero's quantity, effect rolls and cumulative bonuses; mark the reward claimed so subsequent questions cannot trigger it again.
+This is a one-time party-wide discovery, separate from the mandatory opening D4 → D20 roll. It costs no clock time or Devil's Die slots. Record each hero's quantity, effect rolls and held candy; mark the reward claimed so subsequent questions cannot trigger it again.
 
 ### 7. Launch a lair — repeat this every time
 
@@ -217,7 +217,7 @@ This is a one-time party-wide discovery, separate from the mandatory opening D4 
 | Tries to swap, reroll or change plan after rolling | Trust −1; enforce original result; no short rest after that lair. |
 | Undecided after one real-time minute | Alistair rolls for everyone as one team. |
 
-5. Roll the Devil's Die (1d20) for each committed group. Record each result in the ten-round expedition ledger. Roll one D4 monster quantity per committed group. Open the lair identified by [[Monster-List]]; its filename number is the same as the die result. No swapping, rerolls or backing out.
+5. Roll the Devil's Die (1d20) for each committed group. Record each result in the ten-round expedition ledger. Roll one D4 monster quantity and one D6 twist per committed group (apply the rude-plan and repeat rules where applicable). Open the lair identified by [[Monster-List]]; its filename number is the same as the die result. No swapping, rerolls or backing out.
 6. Open the appropriate lair note and create a Lair Run note. Build each monster using the highest active hero level locked for the expedition (excluding NPCs), H = ceil(L/2), D4 quantity, level-gated profile, twist and trap DC from [[Lair Scaling]]. No group-size HP adjustment.
 7. For same-number simultaneous rolls, sum each group's D4 monster quantity and merge identical twist effects; award an Essence per roll; release ordered clues only as new unique bottled types advance progress. For repeat visits use the repeat rules in [[Story & Rules/Storyline|Storyline]]. For different split lairs, alternate every 15–20 minutes on cliffhangers.
 
@@ -314,7 +314,7 @@ Size: 28 x 28 squares
 ## Death, recall and resurrection
 
 - Use D&D 5e (2014) death saves: at the start of an unstable hero's turn at 0 HP roll d20; 1 = two failures, 2–9 = one failure, 10–19 = one success, 20 = regain 1 HP. Three successes stabilize; three failures kill. Normal damage-at-zero and massive-damage death rules apply, subject to existing campaign monster scaling. Confirmed death means actual death, not unconsciousness or stabilization.
-- On confirmed death immediately remove all personal Treat modifiers, consumed Essence abilities and corruption marks. Retain level, equipment, bottled Essence inventory and shared Trick penalties. The hidden opening candy conversion cannot be claimed again. Lost consumed types may be absorbed again after revival.
+- On confirmed death immediately remove all personal Treat modifiers, consumed Essence abilities and corruption marks. Retain level, equipment, bottled Essence inventory, unused held candy and shared Trick penalties. The DM may transfer held candy to living heroes. The hidden opening candy conversion cannot be claimed again. Lost consumed types may be absorbed again after revival.
 - Shadeclaw automatically recalls a deceased solo hero and their equipment to Alistair in the entrance hall, independent of trust or remaining solo aid. This does not revive the hero. A failed expedition grants no unearned Essence; already acquired bottles are retained. Surviving group members may finish their encounter and bring back fallen companions. If an entire split group dies, recover their bodies to the hall by the same recall as a DM fallback. Other groups continue. If the entire party dies, the mansion claims them forever.
 - Alistair preserves dead heroes in magical stasis until the party can sacrifice one bottled Essence per resurrection in the entrance hall. The party chooses the bottle; a duplicate spare can be used. Destroy the bottle permanently, reducing summoning progress only if it was the last bottle of its type. Revive at half maximum HP (round down, minimum 1), with no restored Treat or consumed Essence powers. No additional clock cost. Resolve resurrection before midnight summoning; no resurrection through Alistair during the final battle. Other permitted resurrection magic does not restore lost buffs.
 - Level and clue milestones are awarded only once per ordinal progress milestone (1–5), even if a sacrificed bottle later has to be replaced. No level or clue farming. A revived hero may earn new buffs normally.

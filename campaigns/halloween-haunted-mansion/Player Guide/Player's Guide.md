@@ -182,7 +182,7 @@ Keep a record of filled vials, holders, acquired powers and remaining uses. An a
 
 ## 10 — Health, Recovery and Death
 
-At 0 HP, use standard 2014 death saving throws: 1 = two failures; 2–9 = one failure; 10–19 = one success; 20 = regain 1 HP. Three successes stabilize; three failures kill. Normal damage and massive-damage rules apply. Unconsciousness is not death. Confirmed death removes all personal Treats, consumed Essence powers and marks; shared Tricks, levels, equipment and bottles remain. The DM resolves body recovery and explains available revival options when relevant. If the entire party dies, it is trapped forever.
+At 0 HP, use standard 2014 death saving throws: 1 = two failures; 2–9 = one failure; 10–19 = one success; 20 = regain 1 HP. Three successes stabilize; three failures kill. Normal damage and massive-damage rules apply. Unconsciousness is not death. Confirmed death removes eaten Treat modifiers, consumed Essence powers and marks; unused held candy, shared Tricks, levels, equipment and bottles remain. The DM may transfer held candy to living heroes. The DM resolves body recovery and explains available revival options when relevant. If the entire party dies, it is trapped forever.
 
 Use only the campaign rest schedule in section 09; ordinary discretionary resting does not override it. Record HP, spent Hit Dice, conditions and feature recovery. Ask the DM before treating an incapacitated character as dead or applying a revival option.
 
