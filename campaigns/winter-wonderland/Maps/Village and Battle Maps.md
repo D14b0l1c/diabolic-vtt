@@ -1,6 +1,6 @@
 # Village and Battle Maps
 
-> Village overview and district concepts exist. The Sanctum overhead artwork was regenerated; playable Map Builder configuration remains pending. See the Phase 15A checklist in [[Development Tracker]] for current status.
+> Village overview and district concepts exist. The Sanctum overhead map is set up for the opening session (map 00); its final-encounter states and every other playable map remain pending. See the Phase 15A checklist in [[Development Tracker]] for current status.
 
 ## Map Builder requirements (proposed)
 
@@ -42,6 +42,6 @@ Functional zone overview only. [[Library Master Floor Plan]] is the established 
 
 The shared standard for every battle map, its numbers, room notes, map setups and acceptance gate is [[VTT Map Standard]] (established 2026-12-12).
 
-The Sanctum overhead art was regenerated (A07, 2026-12-12); its Map Builder setup and final encounter states remain pending. The Barn concept was regenerated (A08), but its top-down map remains pending. Village and other district concepts are not calibrated tactical maps. Refer to the Phase 15A checklist for the remaining map and environmental gates; runtime configuration is Phase 15B.
+The Sanctum overhead map was regenerated on 2026-12-12 and set up for the opening session on 2026-12-15 (walls, the village doors, lights, arrival squares and pinned notes; see [[00 Sanctum of the First Star]]); its final-encounter states remain pending. The Barn concept was regenerated, but its top-down map remains pending. Village and other district concepts are not calibrated tactical maps. Refer to the Phase 15A checklist for the remaining map and environmental gates; runtime configuration is Phase 15B.
 
 Images: see [[Gallery]].
