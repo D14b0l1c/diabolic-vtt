@@ -15,3 +15,4 @@ Existing mechanics, magic and relic notes remain authoritative.
 - [Consistency Audit](Consistency%20Audit.md)
 - [Campaign Encounter and Advancement Budget](Campaign%20Encounter%20and%20Advancement%20Budget.md)
 - [Combat Validation Record](Combat%20Validation%20Record.md)
+- [Corrupted Elf Encounters](../Monsters/Corrupted%20Elf%20Encounters.md) and [Corruption Rules](../Monsters/Corrupted%20Elf%20-%20Corruption%20Rules.md) (proposed)

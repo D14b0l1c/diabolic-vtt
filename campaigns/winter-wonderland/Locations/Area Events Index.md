@@ -45,6 +45,10 @@ Events use existing mechanics instead of duplicating them. Read-aloud text may b
 
 **Event fields.** Each event gives, where they apply: type, chapters, frequency, trigger, read-aloud, interactions, check and time, success, failure and recovery route, rewards, level scaling, guardian and leystone dependency, persistence, spoiler limits and VTT needs.
 
+## Route encounters
+
+The roads between the districts have one explicit random mechanic, the Corrupted Elf encounter dice (a d20 for occurrence and three more dice for number, behavior and the center). It is the local mechanic the shared rule on random events refers to, applies only on the routes, has no event IDs and is not counted below: [[Corrupted Elf Encounters]], [[Elf Routes]]. Proposed design, not final.
+
 ## Areas at a glance
 
 | Area | Note | Events | Status |
