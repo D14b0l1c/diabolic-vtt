@@ -43,6 +43,11 @@ def read_words(path):
         return [w.strip() for w in f if w.strip() and not w.startswith("#")]
 
 
+# The project's own public repository address (README links, "join a game" links) names its owner and is meant to be public:
+# it is not searched for forbidden words. The same word anywhere else in a line still is.
+PROJECT_URL = re.compile(r"https://github\.com/D14b0l1c/diabolic-vtt(?:[/#?][^\s)\]>\"']*)?", re.I)
+
+
 def forbidden_pattern(words):
     """The forbidden words as whole words, plus Windows paths (as written in JSON) and e-mail addresses."""
     alts = [r"\b" + re.escape(w) + r"\b" for w in words] + [r"[A-Za-z]:\\\\", r"[\w.+-]+@[\w-]+\.[\w.]+"]
@@ -275,7 +280,7 @@ def validate(root, words=(), heroes=()):
             continue
         text = _read(p)
         for n, line in enumerate(text.split("\n"), 1):
-            if bad.search(line):
+            if bad.search(PROJECT_URL.sub("", line)):
                 problems.append(Problem("WORD", rel, n, "forbidden word, Windows path or e-mail address"))
             if f.endswith(".md") and any(h in line for h in heroes):
                 problems.append(Problem("HERO", rel, n, "a hero's name"))

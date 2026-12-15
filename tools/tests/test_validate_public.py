@@ -135,6 +135,18 @@ class ForbiddenWords(FolderCase):
         self.assertIn("WORD  NPCs/Contact.md:1: forbidden word, Windows path or e-mail address", found)
         self.assertFalse(any(fx.SECRET.lower() in f.lower() for f in found))
 
+    def test_the_projects_own_public_repository_address_is_not_a_forbidden_word(self):
+        owner = "D14b0l1c"
+        url = "https://github.com/" + owner + "/diabolic-vtt/blob/main/README.md#join-as-a-player"
+        self.put("README.md", "# Read me\n\n[Join a game](" + url + ") and [License](https://github.com/" + owner + "/diabolic-vtt).\n")
+        self.assertEqual([f for f in self.found([owner]) if f.startswith("WORD")], [])
+        self.put("NPCs/Owner.md", "Made by " + owner + ", see " + url + "\n")
+        self.put("NPCs/Other.md", "https://github.com/" + owner + "/another-project\n")
+        found = self.found([owner])
+        self.assertIn("WORD  NPCs/Owner.md:1: forbidden word, Windows path or e-mail address", found)
+        self.assertIn("WORD  NPCs/Other.md:1: forbidden word, Windows path or e-mail address", found)
+        self.assertFalse(any(f.startswith("WORD  README.md") for f in found))
+
     def test_a_forbidden_word_in_a_file_name_or_link_target_is_masked(self):
         self.put(f"Lairs/{fx.SECRET} Den.md", "# Den\n")
         self.put("Notes.md", f"[[{fx.SECRET} Gone]]\n")
