@@ -1,0 +1,53 @@
+---
+visibility: dm-only
+type: location-dashboard
+---
+# Elf Routes
+
+The roads where the [[Corrupted Elf]] roams: the [[Outer Circular Route]] and the [[Inner Star Routes]], with the central region between them. Status: proposed design (owner-approved planning recommendation 2026-12-15). The route maps are not made yet (see [[Map index]]); everything here is a text note for the table.
+
+## The village roads
+
+The village is laid out as a pentacle ([[Village Layout]]): the Sanctum of the First Star at the center, five districts on the points, an outer ring road joining all five and star roads crossing the village between them. Compass of the points, from the [[VTT Map Standard]]: Archives north, Hall of Silent Bells northeast, House of the Hearth southeast, Grand Workshop southwest, Starlit Reindeer Barn northwest.
+
+| Network | Description | Segments |
+|---|---|---|
+| Outer circle | The ring road. Each segment joins two neighboring districts, and the last one closes the circle. Heroes can travel it clockwise or counterclockwise without going back to the center | 5 |
+| Inner star | The direct roads. Each segment joins two districts that are not neighbors, straight across the village | 5 |
+| Center | The mixed-element region around the [[Sanctum of the First Star]], reached by access routes | 1 region, with access routes |
+
+The Pentacle Prison ([[Village Layout]]) is unchanged: the outer circle is the one-way boundary, and these roads lie inside it.
+
+## Elemental influence along a road
+
+Each district's element reaches along the roads toward its neighbors. An elf takes the form of the nearest district's element; it changes form where the DM's fixed boundary lies, by default just past the midpoint toward the district ahead. In the center every elf is Convergence. Details and the boundary rule: [[Corrupted Elf Encounters#Elemental boundaries]].
+
+| District | Element | Form of the elf nearby |
+|---|---|---|
+| [[Archives of Eternal Winter]] | Spirit | Spirit — Despair |
+| [[Hall of Silent Bells]] | Air | Air — Sorrow |
+| [[House of the Hearth]] | Fire | Fire — Wrath |
+| [[Grand Workshop]] | Earth | Earth — Greed |
+| [[Starlit Reindeer Barn]] | Water | Water — Hatred |
+| Center | All five | Convergence |
+
+## Placing encounters
+
+- Roll when the party enters a new segment, not at every boundary ([[Corrupted Elf Encounters]]).
+- Put a "guarding the route" group at the boundary or at a crossing; a "moving toward another region" group on the road itself, heading for its boundary; an ambush near cover and obstacles.
+- A fight on or beside a boundary is the moment to let the heroes see a form change; pushing or luring an elf across the line is a legitimate tactic.
+- A cleared segment stays cleared. Write down each group the party leaves alive.
+
+## Checks on the roads
+
+The roads add no new check. The checks that matter are the countermeasures of the forms the party meets on a segment, listed with each segment in the route notes and in [[Corrupted Elf - Powers]]: DC 12 Charisma (Performance) against Air, DC 12 Strength (Athletics) against Earth, and DC 12 Strength (Athletics) or Wisdom (Medicine) against Water; Spirit and Fire need no check. An essential clue or objective never depends on one roll ([[Area Events Index]]).
+
+## Maps still to make
+
+All text, no artwork yet: five outer route maps, five inner star route maps, the central region and its access routes (the count depends on the village artwork), and the elemental boundary setup for each route. Full list with status: [[Map index]].
+
+## Not yet settled
+
+- The exact route geometry has not been checked against the labeled village overview; the segments here follow the district compass.
+- The final count of central access maps.
+- Whether any route needs more than one map (long segments, crossings).
