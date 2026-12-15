@@ -4,7 +4,7 @@
 
 | Author | Manuscript |
 |---|---|
-| Aethrion, the First Realmwalker | [[The Codex of the Five Realms]] |
+| Aetherion, the First Realmwalker | [[The Codex of the Five Realms]] |
 | Elarion, the Keeper of Ages | [[The Chronicles of the First Winter]] |
 | Thalorien, the Last Winter Scribe | [[Before the First Christmas]] |
 | Nicholas and [[Morvanna]] | [[The Testament of the Five Virtues]] |

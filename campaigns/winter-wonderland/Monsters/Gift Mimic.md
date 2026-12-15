@@ -1,5 +1,5 @@
 ---
-id: gift-mimic
+id: MON-13
 type: monster
 element: earth
 role: regular

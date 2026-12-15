@@ -1,6 +1,6 @@
 ---
 aliases: [Vaeloria]
-id: vaeloria-the-silent-song
+id: MON-08
 type: monster
 element: air
 role: guardian

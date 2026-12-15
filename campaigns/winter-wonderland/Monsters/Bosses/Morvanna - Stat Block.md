@@ -1,6 +1,6 @@
 ---
 visibility: dm-only
-id: morvanna
+id: MON-22
 type: monster
 role: perceived-final-boss
 status: established (owner-approved 2026-12-10)

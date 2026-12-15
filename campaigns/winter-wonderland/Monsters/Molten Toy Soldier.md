@@ -1,5 +1,5 @@
 ---
-id: molten-toy-soldier
+id: MON-10
 type: monster
 element: fire
 role: regular

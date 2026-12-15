@@ -1,5 +1,5 @@
 ---
-id: weeping-harpy
+id: MON-07
 type: monster
 element: air
 role: regular

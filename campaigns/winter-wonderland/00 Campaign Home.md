@@ -1,12 +1,12 @@
 ---
-campaign: Winter Wonderland - A Not So Silent Night
+campaign: "Winter Wonderland: A Not So Silent Night"
 status: in development
 visibility: dm-only
 ---
 
 # Winter Wonderland: A Not So Silent Night
 
-> Upcoming Christmas-themed D&D campaign for Diabolic VTT. Next campaign pack after the Halloween showcase is complete.
+> Christmas-themed D&D campaign for Diabolic VTT, in development.
 
 **Genre:** Dark Christmas Fantasy, Horror, Mystery, and Adventure
 

@@ -1,5 +1,5 @@
 ---
-id: frostbound-nymph
+id: MON-17
 type: monster
 element: water
 role: regular

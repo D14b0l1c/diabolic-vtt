@@ -1,5 +1,5 @@
 ---
-id: wraith-of-despair
+id: MON-03
 type: monster
 element: spirit
 role: regular

@@ -1,5 +1,5 @@
 ---
-id: avarice-golem
+id: MON-15
 type: monster
 element: earth
 role: regular

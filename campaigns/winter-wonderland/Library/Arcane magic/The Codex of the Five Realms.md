@@ -7,7 +7,7 @@ status: established (owner-approved planning recommendation 2026-12-12)
 manuscript_number: 1
 discovery_roll: 10
 rarity: common
-author: Aethrion
+author: Aetherion
 ---
 # The Codex of the Five Realms
 
@@ -24,7 +24,7 @@ Archives of Eternal Winter — Ancient Manuscript 01
 Campaign: Winter Wonderland: A Not So Silent Night
 Classification: Ancient Arcane Knowledge
 Location: Arcane Athenaeum
-Author: Aethrion, the First Realmwalker
+Author: Aetherion, the First Realmwalker
 Associated magic: Conjuration, banishment, summoning, elemental magic
 
 This is the foundational manuscript governing interdimensional magic in the campaign. It is the same ancient text the Head Elf studied to summon the heroes and discover how to retrieve Santa.

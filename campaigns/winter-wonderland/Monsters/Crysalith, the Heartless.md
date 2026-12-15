@@ -1,6 +1,6 @@
 ---
 aliases: [Crysalith]
-id: crysalith-the-heartless
+id: MON-20
 type: monster
 element: water
 role: guardian
