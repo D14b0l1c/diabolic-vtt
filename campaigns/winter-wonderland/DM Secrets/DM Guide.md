@@ -78,9 +78,9 @@ The approved layout is a pentacle village with a central Sanctum, an outer ring 
 | [[House of the Hearth]] | Fire, Warmth |
 | [[Grand Workshop]] | Earth, Generosity |
 | [[Starlit Reindeer Barn]] | Water, Love |
-| [[Crown of Eternal Frost]] | Proposed domain of Morvanna |
+| [[Crown of Eternal Frost]] | Morvanna's domain beneath the village (established) |
 
-Read the location note before the visit. Establish visible entrances, terrain, lighting, obstacles, potential interactions and exits. Reveal secret routes only when found. The library is proposed to remain partly accessible while deeper chambers are guarded; allow research before guardian combat. Its seal puzzle and five-brazier encounter belong to its location and power notes, not this guide. Validate map scale, walls, doors, tokens and individual visibility before using a tactical map; otherwise use a described scene and agreed distances. See [[Village Layout]] and [[Village and Battle Maps]].
+Read the location note before the visit. Establish visible entrances, terrain, lighting, obstacles, potential interactions and exits. Reveal secret routes only when found. The library stays partly accessible while its deeper chambers are guarded (the Archives room notes); allow research before guardian combat. Its seal puzzle and five-brazier encounter belong to its location and power notes, not this guide. Validate map scale, walls, doors, tokens and individual visibility before using a tactical map; otherwise use a described scene and agreed distances. See [[Village Layout]] and [[Village and Battle Maps]].
 
 ## 08 — Encounters, Monsters and Combat
 

@@ -19,7 +19,7 @@ Reward identity: magical diagnosis, curse removal and temporary containment. No 
 | IV — Practiced | Examine a meaningful magical affliction, identify its manifestations and explain how to tell its sustaining connection from its immediate effects (a harmless simulated enchantment is fine; no real curse needed). | **Rite of Release:** learn *Remove Curse* (level 3, action, touch, one creature or object, minimum character level 5, once per long rest; manuscript must be prepared; shared knowledge casting budget). Standard rules: ends all curses on a creature or object; on a cursed magic item it breaks the owner's attunement instead. Below level 5 it is recorded but cannot be cast. |
 | V — Mastered | Show you can distinguish an affliction's origin, anchor, expression and persistence through a real investigation or supervised exercise, and explain how to contain it while its removal is studied; then 30 minutes of reflection or instruction. | Examiner of Enduring Afflictions feat; benefits below |
 
-**Campaign limit on Remove Curse.** It works normally on ordinary curses. Against Santa's curse, the pentacle binding or another defined major enchantment, it may satisfy a stated purification or severance objective but never resolves the story by itself. Tell the player any known limit before they cast.
+**Campaign limit on Remove Curse.** It works normally on ordinary curses. Against a defined major story curse, the pentacle binding or another defined major enchantment, it may satisfy a stated purification or severance objective but never resolves the story by itself. Tell the player any known limit before they cast.
 
 ## Feat benefits
 

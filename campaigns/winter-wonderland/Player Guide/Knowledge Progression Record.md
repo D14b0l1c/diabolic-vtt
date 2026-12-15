@@ -9,7 +9,7 @@ Character:
 Level:  
 Proficiency bonus:  
 Knowledge spellcasting ability (INT/WIS/CHA, chosen once):  
-Ability increases applied (maximum +4, no score above 20):  
+Ability increases applied (maximum +4, at most +2 before level 5, no score above 20):  
 New skill proficiencies (maximum two):  
 Shared research fallback (one use per long rest, used since last long rest?):
 Prepared manuscripts (2; 3 at level 9; 4 at level 17):  

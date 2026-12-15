@@ -25,11 +25,11 @@ The sacred central hub of Winter Wonderland:
 
 ## The five outer points
 
-1. **The [[Archives of Eternal Winter]]** — the Library. Lore, ancient texts, magical research, the Head Elf's studies. (Suggested fit: Spirit / Hope / Despair.)
-2. **The Hall of Silent Bells** — bell district. Joy/Sorrow, ritual bells, musical magic, eerie atmosphere. Recommended as the fifth point: a uniquely Christmas landmark with its own silhouette that ties to the Bell of Joy / Bell of Sorrow.
-3. **The House of the Hearth** — Santa's house. Warmth, family, memory, comfort, domestic Christmas magic. (Suggested fit: Fire / Warmth / Wrath, or Love.)
-4. **The Grand Workshop** — Santa's workshop. Gift-making, constructs, storage, greed-corrupted industry. (Suggested fit: Earth / Generosity / Greed.)
-5. **The Starlit Reindeer Barn** — Santa's barn and stables. Reindeer, sleigh preparation, travel magic, open winter grounds. (Suggested fit: Air / Joy / Sorrow.)
+1. **The [[Archives of Eternal Winter]]** — the Library. Lore, ancient texts, magical research, the Head Elf's studies. (Spirit / Hope / Despair.)
+2. **The Hall of Silent Bells** — bell district. Air / Joy / Sorrow, ritual bells, musical magic, eerie atmosphere. Recommended as the fifth point: a uniquely Christmas landmark with its own silhouette that ties to the Bell of Joy / Bell of Sorrow.
+3. **The House of the Hearth** — Santa's house. Warmth, family, memory, comfort, domestic Christmas magic. (Fire / Warmth / Wrath.)
+4. **The Grand Workshop** — Santa's workshop. Gift-making, constructs, storage, greed-corrupted industry. (Earth / Generosity / Greed.)
+5. **The Starlit Reindeer Barn** — Santa's barn and stables. Reindeer, sleigh preparation, travel magic, open winter grounds. (Water / Love / Hatred.)
 
 > Established: Spirit, Archives of Eternal Winter, Astravex, Star of Hope; Air, Hall of Silent Bells, Vaeloria, Bell of Joy; Fire, House of the Hearth, Ignarok, Lantern of Warmth; Earth, Grand Workshop, Gildrath, Gift of Generosity; Water, Starlit Reindeer Barn, Crysalith, Heart of Love. Only the exact compass and map placement is pending ([[Consistency Audit]]). An earlier draft used different district names; see [[Elemental Districts (Draft)]].
 

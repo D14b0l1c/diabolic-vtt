@@ -18,7 +18,7 @@ Reward type: knowledge — cantrip, spellcasting, ability score improvement and 
 | IV — Practiced | Identify or model a runic pathway, elemental foundation or structural enchantment. | **Read the Runes:** learn *Detect Magic* (level 1, minimum character level 1, once per long rest; manuscript must be prepared; uses the shared knowledge casting budget; no ritual casting). |
 | V — Mastered | Explain the outer circle, inner star and central convergence and demonstrate a safe repair or model, then 30 minutes of reflection. | Architect of Harmony feat; benefits below |
 
-*Mending* can mend a physical break in a magic item or construct but never restores lost magic, leystone enchantments, celestial braziers, a corrupted Sacred Relic or the pentacle binding. *Detect Magic* shows auras and schools only; it does not explain an enchantment's purpose, countermeasure or link to the binding.
+*Mending* can mend a physical break in a magic item or construct but never restores lost magic, leystone enchantments, celestial braziers, a Sacred Relic or the pentacle binding. *Detect Magic* shows auras and schools only; it does not explain an enchantment's purpose, countermeasure or link to the binding.
 
 ## Feat benefits
 
