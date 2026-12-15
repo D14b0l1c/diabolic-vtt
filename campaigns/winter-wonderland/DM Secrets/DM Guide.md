@@ -117,7 +117,7 @@ Open the linked Area Events note before a scene. The nine notes contain 128 regi
 
 The five districts are interchangeable in order; Chapter IV research overlaps their exploration. The running cards in [[Chapters II-VIII - DM Outline]] remain authoritative, including the guaranteed sources of essential clues. District arrival and visible scene information should still be narrated even when the route table emphasizes completion gates.
 
-**District encounter preparation:** use the local event note's encounter composition and countermeasures, the relevant scaled profile and its signature powers. Establish accessible controls, warning footprints, distances and a retreat route before initiative. Use the calculated encounter budgets; avoid selecting all candidate regular fights as if mandatory. In an uncalibrated scene, record agreed distances and positions before resolving movement or area effects; do not claim the provisional functional zones are final room IDs.
+**District encounter preparation:** use the local event note's encounter composition and countermeasures, the relevant scaled profile and its signature powers. Establish accessible controls, warning footprints, distances and a retreat route before initiative. Use the calculated encounter budgets; avoid selecting all candidate regular fights as if mandatory. In an uncalibrated scene, record agreed distances and positions before resolving movement or area effects; do not claim the provisional functional zones are final rooms.
 
 ## 08 — Encounters, Monsters and Combat
 
@@ -176,11 +176,11 @@ Use the full running record in [[Chapters II-VIII - DM Outline]]; the following 
 | Session / in-game time / next eligible long rest | |
 | Party / preset / advancement method / hero levels | |
 | Hero original realms and summoning connections | |
-| Current chapter / location / event IDs and states | |
+| Current chapter / location / events and their states | |
 | Active encounters: locked scale, HP, turn, conditions, spent powers, pending effects, objective state | |
 | Map positions / doors / controls / retreat route | |
 | Five district entrance, guardian and relic recovery states | |
-| Relic IDs / forms / custody / charges / per-hero knowledge | |
+| Relics / forms / custody / charges / per-hero knowledge | |
 | Manuscripts / individual stages / prepared benefits / spent uses / catalog references | |
 | Eldrivar trust / assistance uses / Solstice / NPC status | |
 | Optional leystones / foundation states / blessings | |

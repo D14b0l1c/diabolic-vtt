@@ -12,7 +12,7 @@ Summoning into the Sanctum (keep the read-aloud below) → each hero describes t
 
 ## Step-by-step DM procedure — Session Zero and opening
 
-**DM only.** Run this at the table. It implements the Chapter I and Session Zero rules, the opening Sanctum events (The Last Christmas Wish to A Place of Refuge), the existing NPC and recovery rules and the Chapter II handoff. It introduces no new campaign mechanic. Step numbers are guide navigation, not new event IDs. Optional conversations may occur in any order. Read only player-facing passages, never the entire note or Sanctum dashboard (which contains the finale).
+**DM only.** Run this at the table. It implements the Chapter I and Session Zero rules, the opening Sanctum events (The Last Christmas Wish to A Place of Refuge), the existing NPC and recovery rules and the Chapter II handoff. It introduces no new campaign mechanic. Step numbers are guide navigation, not new events. Optional conversations may occur in any order. Read only player-facing passages, never the entire note or Sanctum dashboard (which contains the finale).
 
 ### 00 — Prepare the session
 
